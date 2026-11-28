@@ -7,6 +7,7 @@ import { readQuotaHeader } from './budget-helpers.js';
 import { oddsDigest, reachableCollisions as reachableOf } from './collision-reach.js';
 import { stampKickoff, kickoffMark } from './odds-kickoff.js';
 import { forwardBsdFields } from './bsd-fields.js';
+import { buildGameLine, computeLiveGameHash } from './game-line.js';
 // A closing line captured after kickoff is an in-play price. Prose must not
 // call it a close -- MEASURED 2026-09-14: 126 debrief rows would have.
 import { knownPostKickoff, parseOddsJSON, debriefOddsLine, openingOddsParts, knownLateOpening } from './odds-consumer-rules.js';
@@ -5932,90 +5933,7 @@ const RELAY_STYLE_RULES = [
 ].join('\n');
 
 // ── Fix 5: richer game context from ESPN scoreboard ───────────────────────────
-function buildGameLine(ev, league) {
-  const comp = ev.competitions?.[0];
-  if (!comp) return null;
-  const teams = comp.competitors || [];
-  const home = teams.find(t => t.homeAway === 'home') || teams[0];
-  const away = teams.find(t => t.homeAway === 'away') || teams[1];
-  if (!home || !away) return null;
-
-  const homeName = home.team?.shortDisplayName || home.team?.abbreviation || '';
-  const awayName = away.team?.shortDisplayName || away.team?.abbreviation || '';
-  const homeScore = home.score ?? '';
-  const awayScore = away.score ?? '';
-  const status = comp.status?.type?.description || '';
-  const broadcast = comp.broadcasts?.[0]?.names?.[0] || league.toUpperCase();
-
-  // Team records (overall W-L) — context for the model: standings position
-  const homeRec = (home.records || []).find(r => r.type === 'total')?.summary || '';
-  const awayRec = (away.records || []).find(r => r.type === 'total')?.summary || '';
-
-  // Venue (with indoor flag) — relevant for weather context and atmosphere
-  const venueName = comp.venue?.fullName || '';
-  const indoorFlag = comp.venue?.indoor ? ' [indoor]' : '';
-
-  // Series record (playoffs) — include round name to prevent AI series confusion
-  const seriesSummary = comp.series?.summary || comp.series?.type?.text || '';
-  const roundName = comp.type?.text || comp.notes?.[0]?.headline || '';
-  const series = [roundName, seriesSummary].filter(Boolean).join(' — ') || seriesSummary;
-
-  // Extended leader extraction: top 3 categories per team (was top 1).
-  // For MLB: BA, HR, RBI. For NBA/WNBA: PPG, RPG, APG. For NHL: G, A, PTS.
-  // Voice diversity in the brief depends on the model having multiple stat
-  // types to draw from — single-category extraction was forcing batting-average
-  // monotony across nine MLB games.
-  const leaders = [];
-  for (const team of [home, away]) {
-    const teamAbbr = team.team?.abbreviation || '';
-    const teamLeaders = [];
-    const leaderCategories = team.leaders || [];
-    for (const lg of leaderCategories.slice(0, 3)) {
-      const top = lg.leaders?.[0];
-      if (top?.displayValue && top?.athlete?.displayName) {
-        const cat = lg.shortDisplayName || lg.abbreviation || '';
-        const nameStat = `${top.athlete.displayName} ${top.displayValue}${cat ? ' '+cat : ''}`.trim();
-        teamLeaders.push(nameStat);
-      }
-    }
-    if (teamLeaders.length) leaders.push(`${teamAbbr}: ${teamLeaders.join(', ')}`);
-  }
-
-  // Probable starting pitchers (MLB only — empty for other sports, populated
-  // inconsistently within MLB depending on ESPN's data lag). Provides a hook
-  // for the model to lead per-game writing with pitching matchup context.
-  const probables = [];
-  for (const team of [home, away]) {
-    const prob = team.probables?.[0];
-    const ath = prob?.athlete;
-    if (!ath?.displayName) continue;
-    const stats = prob.statistics || [];
-    const wins = stats.find(s => s.abbreviation === 'W')?.displayValue;
-    const losses = stats.find(s => s.abbreviation === 'L')?.displayValue;
-    const era = stats.find(s => s.abbreviation === 'ERA')?.displayValue;
-    const teamAbbr = team.team?.abbreviation || '';
-    const recStr = (wins !== undefined && losses !== undefined && era !== undefined)
-      ? `${wins}-${losses}, ${era} ERA`
-      : era ? `${era} ERA` : '';
-    probables.push(recStr ? `${ath.displayName} (${teamAbbr}, ${recStr})` : `${ath.displayName} (${teamAbbr})`);
-  }
-
-  // Situation context (live games: period + clock)
-  const situation = comp.status?.type?.state === 'in'
-    ? (comp.status?.displayClock ? `(${comp.status.displayClock} ${comp.status?.period ? 'P'+comp.status.period : ''})` : '')
-    : '';
-
-  // Format: team (record) score @ team (record) score · status · venue · broadcast · series · leaders · probables
-  const awayLabel = `${awayName}${awayRec ? ` (${awayRec})` : ''} ${awayScore}`.trim();
-  const homeLabel = `${homeName}${homeRec ? ` (${homeRec})` : ''} ${homeScore}`.trim();
-  let line = `${awayLabel} @ ${homeLabel} · ${status}${situation ? ' '+situation : ''}`;
-  if (venueName) line += ` · ${venueName}${indoorFlag}`;
-  line += ` · ${broadcast}`;
-  if (series) line += ` · ${series}`;
-  if (leaders.length) line += ` · ${leaders.join(' · ')}`;
-  if (probables.length) line += ` · Probables: ${probables.join(', ')}`;
-  return line;
-}
+// buildGameLine moved to src/game-line.js (cross-sport universal + sport-family fact extractors).
 
 // ── Content hash for game-brief queue cache validation (2026-07-03) ────────
 // Shared by all 6 real enqueue sites for JOURNALISM_QUEUE type:'game-brief'.
@@ -9864,7 +9782,8 @@ async function handleJournalismCycle(env, opts = {}) {
     // Falls back to old sync path if Queue not bound.
     const gameBriefResults = [];
     if (env.JOURNALISM_QUEUE) {
-      for (const {sport, league, label} of LEAGUES) {
+      for (const {sport, league, label, individual} of LEAGUES) {
+        if (individual) continue;
         try {
           const r = await fetch(`${ESPN_API_BASE}/sports/${sport}/${league}/scoreboard?dates=${espnDate}`);
           if (!r.ok) continue;
@@ -9876,7 +9795,7 @@ async function handleJournalismCycle(env, opts = {}) {
             if (!eventId) continue;
 
             // Skip if already cached and context unchanged
-            const gameHash = (ev.id + (comp.status?.type?.description||'') + (comp.competitors?.map(c=>c.score).join('|')||'')).split('').reduce((h,c)=>(Math.imul(31,h)+c.charCodeAt(0))|0,0).toString(16);
+            const gameHash = computeLiveGameHash(ev, label);
             let existingGame;
             try {
               existingGame = await env.FIELD_JOURNALISM.get(`brief:game:${eventId}`);
