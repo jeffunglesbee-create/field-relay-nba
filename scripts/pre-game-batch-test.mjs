@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import { chunk, buildPreGameBatchPrompt, parsePreGameBatch, validatePreGameBrief } from '../src/pre-game-batch.js';
+assert.deepEqual(chunk([1,2,3,4,5], 2), [[1,2],[3,4],[5]]);
+const p = buildPreGameBatchPrompt('NBA', [{ id: 'a1', away: 'Celtics', home: 'Cavaliers', broadcast: 'ESPN', gameLine: 'x' }]);
+assert.match(p, /ID a1: Celtics @ Cavaliers/);
+assert.equal(parsePreGameBatch('```json\n[{"id":"a1","brief":"Hi"}]\n```').get('a1'), 'Hi');
+assert.equal(parsePreGameBatch('nope').size, 0);
+const gl = 'Celtics (14-4 season) @ Cavaliers (15-3 season)';
+const ctx = { label: 'NBA', home: 'Cavaliers', away: 'Celtics', gameLine: gl, banned: ['thriller'] };
+const good = 'The Celtics arrive 14-4 and meet a Cavaliers side that is 15-3, the best record in the East.';
+assert.equal(validatePreGameBrief(good, ctx).ok, true);
+assert.equal(validatePreGameBrief('Nobody is named in this otherwise long sentence about basketball.', ctx).reason, 'names neither team');
+assert.equal(validatePreGameBrief('The Celtics are 20-1 and this is a thriller against Cavaliers tonight.', ctx).ok, false);
+assert.match(validatePreGameBrief('The Celtics at 20-1 face the Cavaliers tonight in Cleveland.', ctx).reason, /figure not in data/);
+assert.equal(validatePreGameBrief('The Celtics will win this game over the Cavaliers tonight easily.', ctx).reason, 'prediction');
+assert.equal(validatePreGameBrief('The Celtics and Cavaliers could see an offside call tonight, surely.', ctx).reason, 'cross-sport vocabulary');
+console.log('pre-game-batch-test: all assertions passed');

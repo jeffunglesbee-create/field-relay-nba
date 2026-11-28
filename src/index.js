@@ -8,6 +8,7 @@ import { oddsDigest, reachableCollisions as reachableOf } from './collision-reac
 import { stampKickoff, kickoffMark } from './odds-kickoff.js';
 import { forwardBsdFields } from './bsd-fields.js';
 import { buildGameLine, computeLiveGameHash } from './game-line.js';
+import { chunk as pgChunk, buildPreGameBatchPrompt, parsePreGameBatch, validatePreGameBrief } from './pre-game-batch.js';
 // A closing line captured after kickoff is an in-play price. Prose must not
 // call it a close -- MEASURED 2026-09-14: 126 debrief rows would have.
 import { knownPostKickoff, parseOddsJSON, debriefOddsLine, openingOddsParts, knownLateOpening } from './odds-consumer-rules.js';
@@ -9659,7 +9660,8 @@ async function handleJournalismCycle(env, opts = {}) {
     ].join('\n');
 
     let _lastProxyStatus = '';
-    const callProxy = async (promptText) => {
+    let _lastProxyModel = null;  // X-FIELD-Model of the last answered call, persisted with each brief it writes
+    const callProxy = async (promptText, maxTokens = 1000) => {
       const resp = await fetch(JOURNALISM_CLAUDE_PROXY, {
         method: 'POST',
         headers: {
@@ -9669,10 +9671,11 @@ async function handleJournalismCycle(env, opts = {}) {
         },
         body: JSON.stringify({
           model: 'claude-haiku-4-5-20251001',
-          max_tokens: 1000,
+          max_tokens: maxTokens,
           messages: [{role: 'user', content: promptText}],
         }),
       });
+      _lastProxyModel = resp.headers.get('X-FIELD-Model') || null;
       if (!resp.ok) {
         const body = await resp.text().catch(()=>'');
         _lastProxyStatus = `HTTP ${resp.status} ${body.slice(0,200)}`;
@@ -9781,6 +9784,7 @@ async function handleJournalismCycle(env, opts = {}) {
     // Consumer handles AI call + quality chain + KV write (same path as wc-morning).
     // Falls back to old sync path if Queue not bound.
     const gameBriefResults = [];
+    const _pgDeferred = [];
     if (env.JOURNALISM_QUEUE) {
       for (const {sport, league, label, individual} of LEAGUES) {
         if (individual) continue;
@@ -9904,7 +9908,7 @@ async function handleJournalismCycle(env, opts = {}) {
             // findBriefs can surface it as pre_game_brief in the debrief context later.
             // Only writes if the game row already exists in D1 (espn_event_id lookup).
             // Archive failure must NEVER break journalism (Rule 5).
-            if (!comp.status?.type?.completed && (isPlayoff || nationalBroadcast) && env.ARCHIVE_DB) {
+            if (comp.status?.type?.state === 'pre' && env.ARCHIVE_DB) {
               try {
                 const _pgArchRow = await env.ARCHIVE_DB.prepare(
                   `SELECT id FROM regular_season_games WHERE espn_event_id = ?
@@ -9917,6 +9921,12 @@ async function handleJournalismCycle(env, opts = {}) {
                     `SELECT id FROM briefs WHERE game_id = ? AND brief_type = 'pre_game' LIMIT 1`
                   ).bind(_pgArchRow.id).first();
                   if (!_pgExisting) {
+                    if (!(isPlayoff || nationalBroadcast)) {
+                      // Every other scheduled game: deferred to ONE batched call per sport
+                      // (12 games a call) instead of one call each.
+                      _pgDeferred.push({ label, id: String(eventId), rowId: _pgArchRow.id, away: awayName, home: homeName,
+                        broadcast, gameLine, dateStr: (ev.date || new Date().toISOString()).slice(0, 10) });
+                    } else {
                     const _pgPrompt = [
                       `Write a FIELD pre-game brief (2-3 sentences) for this ${label} game.`,
                       `${awayName} @ ${homeName}.`,
@@ -9930,12 +9940,12 @@ async function handleJournalismCycle(env, opts = {}) {
                       'Write only from data above. No invented stats.',
                     ].filter(Boolean).join('\n');
                     const _pgProse = await callProxy(_pgPrompt);
-                    if (_pgProse && _pgProse.length >= 30) {
+                    if (_pgProse && _pgProse.length >= 30 && validatePreGameBrief(_pgProse, { label, home: homeName, away: awayName, gameLine, banned: RELAY_BANNED }).ok) {
                       const _pgStripped = stripMarkdown(_pgProse);
                       const _pgDateStr = (ev.date || new Date().toISOString()).slice(0, 10);
                       await env.ARCHIVE_DB.prepare(
                         `INSERT INTO briefs (id, date, brief_type, sport, game_id, brief_text, model, quality_score, word_count, source)
-                         VALUES (?, ?, 'pre_game', ?, ?, ?, 'gemini-3.1-flash-lite', NULL, ?, 'cron')
+                         VALUES (?, ?, 'pre_game', ?, ?, ?, ?, NULL, ?, 'cron')
                          ON CONFLICT(id) DO NOTHING`
                       ).bind(
                         `pre_game_${_pgArchRow.id}`,
@@ -9953,9 +9963,11 @@ async function handleJournalismCycle(env, opts = {}) {
                         // Same bug class CC-CMD-2026-07-15 fixed at the kv_capture
                         // site, recurring here -- hence the guard, not just the fix.
                         _pgDateStr, canonicalizeBriefSport(label), eventId, _pgStripped,
+                        _lastProxyModel || 'proxy-model-unreported',
                         _pgStripped.split(/\s+/).length
                       ).run();
                       console.log(`[GAME-BRIEF-ENQUEUE] pre-game brief written for ${eventId} (${_pgArchRow.id})`);
+                    }
                     }
                   }
                 }
@@ -10005,6 +10017,34 @@ async function handleJournalismCycle(env, opts = {}) {
           console.warn(`[journalism-cycle] game briefs enqueue ${label} error:`, e.message);
         }
       }
+      // Batched pre-game briefs for every non-playoff, non-national scheduled game.
+      // One call per <=12 games per sport; each brief is validated ($0) before its own
+      // D1 insert, and a brief that fails validation is simply not written.
+      let _pgWritten = 0, _pgRejected = 0;
+      try {
+        const bySport = new Map();
+        for (const g of _pgDeferred) { if (!bySport.has(g.label)) bySport.set(g.label, []); bySport.get(g.label).push(g); }
+        for (const [lbl, games] of bySport) {
+          for (const group of pgChunk(games)) {
+            const answer = await callProxy(buildPreGameBatchPrompt(lbl, group, proseStyleFor(lbl)), 1800);
+            const model = _lastProxyModel || 'proxy-model-unreported';
+            const briefs = parsePreGameBatch(answer);
+            for (const g of group) {
+              const text = briefs.get(g.id);
+              const verdict = text ? validatePreGameBrief(text, { label: lbl, home: g.home, away: g.away, gameLine: g.gameLine, banned: RELAY_BANNED }) : { ok: false, reason: 'missing from batch' };
+              if (!verdict.ok) { _pgRejected++; console.warn(`[PRE-GAME-BATCH] ${g.id} not written: ${verdict.reason}`); continue; }
+              const stripped = stripMarkdown(text);
+              await env.ARCHIVE_DB.prepare(
+                `INSERT INTO briefs (id, date, brief_type, sport, game_id, brief_text, model, quality_score, word_count, source)
+                 VALUES (?, ?, 'pre_game', ?, ?, ?, ?, NULL, ?, 'cron')
+                 ON CONFLICT(id) DO NOTHING`
+              ).bind(`pre_game_${g.rowId}`, g.dateStr, canonicalizeBriefSport(lbl), g.id, stripped, model, stripped.split(/\s+/).length).run();
+              _pgWritten++;
+            }
+          }
+        }
+      } catch (e) { console.error('[PRE-GAME-BATCH] failed (non-fatal):', e.message); }
+      if (_pgDeferred.length) console.log(`[PRE-GAME-BATCH] ${_pgWritten} written, ${_pgRejected} not written, of ${_pgDeferred.length} deferred`);
     }
 
     return {ok:true, reason:'written', score:finalScore, gameCount:gameLines.length, briefLen:prose.length, gameBriefs:gameBriefResults.length};
