@@ -198,7 +198,10 @@ function bodyOf(startLine) {
   // returned a ONE-LINE body -- the dispatch line itself. Which contains no
   // sources, so the route was reported as reading nothing. An unbalanced block
   // must say it did not parse, not hand back an empty answer that reads as fact.
-  const WINDOW = 1500;
+  // 2000 since 2026-11-29: /archive/ reached 1501 lines (the gate's own margin line said -1 of headroom) and the pre-deploy gate
+  // "The brace counter reads structure, not prose" went red. The cause is length, not an unbalanced brace (see above): the same
+  // thing happened at exactly 1500 on 2026-09-14. 2000 leaves about 500 lines; scripts/check-brace-balance.mjs prints the headroom.
+  const WINDOW = 2000;
   let depth = 0, started = false, end = startLine, balanced = false, inBlockComment = false;
   for (let k = startLine - 1; k < Math.min(startLine + WINDOW, lines.length); k++) {
     let line = lines[k];

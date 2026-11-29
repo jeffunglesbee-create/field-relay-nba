@@ -87,10 +87,10 @@ for (const [label, line, want] of CASES) {
     // hunting for a brace imbalance — the failure this check was written for —
     // when the cause was length. The number says which it is on sight.
     const _bodyLines = b.text.split('\n').length;
-    check('/archive/ parses whole — no truncation at WINDOW 1500', !b.truncated,
+    check('/archive/ parses whole — no truncation at WINDOW 2000', !b.truncated,
           `still truncated at ${_bodyLines} lines; if that is 1501 the block is`
         + ` LONGER than the window, not unbalanced — the counter fix is not the suspect`);
-    console.log(`        /archive/ body is ${_bodyLines} lines; ${1500 - _bodyLines}`
+    console.log(`        /archive/ body is ${_bodyLines} lines; ${2000 - _bodyLines}`
               + ` line(s) of headroom before this gate goes red.`);
     check('/archive/ body does not reach the /cfl/ routes',
           !/pathname\.startsWith\('\/cfl\//.test(b.text),

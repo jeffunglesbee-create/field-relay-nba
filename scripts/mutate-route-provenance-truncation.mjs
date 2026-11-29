@@ -28,7 +28,7 @@ const ASSERTION = 'every partial read says so';
 const MUTATIONS = [
   { file: 'scripts/lib/route-scan.mjs',
     name: 'M1  the window shrinks to 200 lines — many more routes truncate',
-    anchor: '  const WINDOW = 1500;',
+    anchor: '  const WINDOW = 2000;',
     replace: '  const WINDOW = 200;',
     why: 'a forced truncation, not a deleted flag: the manifest on disk now under-reports partial reads' },
   { file: 'scripts/lib/route-scan.mjs',
