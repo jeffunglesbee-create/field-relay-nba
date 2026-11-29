@@ -128,6 +128,12 @@ const MUTANTS = [
   M('summaryToEspn: the rows are replaced', 'return { rows: c0.details, competitors };', 'return { rows: [], competitors };'),
   M('registry: every sport accepted', "sport:\\s*'soccer',", "sport:\\s*'[a-z]+',"),
   M('registry: last entry wins', 'if (out[m[1]] === undefined) out[m[1]] = m[2];', 'out[m[1]] = m[2];'),
+  M('firstLeagueDaysOf: takes latest day instead of earliest', 'if (first[slug] === undefined || d < first[slug]) first[slug] = d;', 'if (first[slug] === undefined || d > first[slug]) first[slug] = d;'),
+  M('firstLeagueDaysOf: any sport counts for every slug', 'if (!SLUG_LABELS[slug].includes(r.sport)) continue;', ''),
+  M('zeroBeforeFirstLeagueRow: boundary day counted as before', "const bucket = firstDay === undefined ? 'noLeagueRowsInWindow' : callDays.slice().sort()[0] < firstDay ? 'before' : 'onOrAfter';", "const bucket = firstDay === undefined ? 'noLeagueRowsInWindow' : callDays.slice().sort()[0] <= firstDay ? 'before' : 'onOrAfter';"),
+  M('zeroBeforeFirstLeagueRow: unsorted first listed call day used', "callDays.slice().sort()[0] < firstDay ? 'before' : 'onOrAfter'", "callDays[0] < firstDay ? 'before' : 'onOrAfter'"),
+  M('zeroBeforeFirstLeagueRow: noLeagueRowsInWindow collapsed into before', "firstDay === undefined ? 'noLeagueRowsInWindow' : callDays.slice().sort()[0] < firstDay ? 'before' : 'onOrAfter'", "firstDay === undefined ? 'before' : callDays.slice().sort()[0] < firstDay ? 'before' : 'onOrAfter'"),
+  M('zeroBeforeFirstLeagueRow: before and onOrAfter swapped', "callDays.slice().sort()[0] < firstDay ? 'before' : 'onOrAfter'", "callDays.slice().sort()[0] < firstDay ? 'onOrAfter' : 'before'"),
 ];
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'espn-task0-mutate-'));

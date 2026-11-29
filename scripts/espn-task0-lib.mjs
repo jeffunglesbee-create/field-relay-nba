@@ -149,14 +149,31 @@ export function reachEach({ matches, dayRows, boundaryDay = BOUNDARY_DAY }) {
   });
 }
 
+/** Earliest valid read day in `dayRows` that holds at least one row of `SLUG_LABELS[slug]`, per slug. Internal only — no date leaves reachOf. */
+function firstLeagueDaysOf(dayRows) {
+  const first = proto();
+  for (const [d, rs] of dayRows.entries()) {
+    if (rs === null || dayOf(d) !== d) continue;
+    for (const r of rs) {
+      if (!isObj(r)) continue;
+      for (const slug of Object.keys(SLUG_LABELS)) {
+        if (!SLUG_LABELS[slug].includes(r.sport)) continue;
+        if (first[slug] === undefined || d < first[slug]) first[slug] = d;
+      }
+    }
+  }
+  return first;
+}
+
 /**
  * @param matches  [{ key: string (the BSD event id), slug: string, callDays: ['YYYY-MM-DD', ...] }]  one per distinct match
  * @param dayRows  Map<'YYYY-MM-DD', rows[] | null>  null = that day's read failed
  * Every match lands in exactly one of: noDay, unread, zero (with one named reason), one, many.
  */
 export function reachOf({ matches, dayRows, boundaryDay = BOUNDARY_DAY }) {
-  const out = { matches: matches.length, noDay: 0, unread: 0, zero: 0, one: 0, many: 0, bySlug: proto(), zeroReasons: proto(), oneRow: { withEspnId: 0, withoutEspnId: 0 }, espnIds: { one: 0, none: 0, conflict: 0 }, espnBySlug: proto(), daysNeeded: 0 };
+  const out = { matches: matches.length, noDay: 0, unread: 0, zero: 0, one: 0, many: 0, bySlug: proto(), zeroReasons: proto(), zeroBeforeFirstLeagueRow: proto(), oneRow: { withEspnId: 0, withoutEspnId: 0 }, espnIds: { one: 0, none: 0, conflict: 0 }, espnBySlug: proto(), daysNeeded: 0 };
   const allDays = new Set();
+  const firstLeagueDay = firstLeagueDaysOf(dayRows);
   for (const m of matches) {
     const slug = isStr(m.slug) && SAFE_SLUG.test(m.slug) ? m.slug : '(other)';
     if (out.bySlug[slug] === undefined) out.bySlug[slug] = { matches: 0, noDay: 0, unread: 0, zero: 0, one: 0, many: 0 };
@@ -168,7 +185,16 @@ export function reachOf({ matches, dayRows, boundaryDay = BOUNDARY_DAY }) {
     for (const d of days) allDays.add(d);
     if (days.some((d) => !dayRows.has(d) || dayRows.get(d) === null)) { out.unread++; s.unread++; continue; }
     const hits = hitsFor(m, days, dayRows);
-    if (hits.length === 0) { out.zero++; s.zero++; bump(out.zeroReasons, zeroReason(slug, callDays.slice().sort()[0], boundaryDay, days, dayRows)); }
+    if (hits.length === 0) {
+      out.zero++; s.zero++;
+      bump(out.zeroReasons, zeroReason(slug, callDays.slice().sort()[0], boundaryDay, days, dayRows));
+      if (SLUG_LABELS[slug] !== undefined) {
+        if (out.zeroBeforeFirstLeagueRow[slug] === undefined) out.zeroBeforeFirstLeagueRow[slug] = { before: 0, onOrAfter: 0, noLeagueRowsInWindow: 0 };
+        const firstDay = firstLeagueDay[slug];
+        const bucket = firstDay === undefined ? 'noLeagueRowsInWindow' : callDays.slice().sort()[0] < firstDay ? 'before' : 'onOrAfter';
+        out.zeroBeforeFirstLeagueRow[slug][bucket]++;
+      }
+    }
     else if (hits.length === 1) { out.one++; s.one++; if (has(hits[0].espn_event_id)) out.oneRow.withEspnId++; else out.oneRow.withoutEspnId++; }
     else { out.many++; s.many++; }
     if (hits.length >= 1) {
@@ -182,9 +208,15 @@ export function reachOf({ matches, dayRows, boundaryDay = BOUNDARY_DAY }) {
   }
   out.daysNeeded = allDays.size;
   const reasons = Object.values(out.zeroReasons).reduce((a, n) => a + n, 0);
+  const zeroWindowOk = Object.keys(SLUG_LABELS).every((slug) => {
+    const z = out.bySlug[slug] === undefined ? 0 : out.bySlug[slug].zero;
+    const w = out.zeroBeforeFirstLeagueRow[slug];
+    return z === 0 ? w === undefined : w !== undefined && z === w.before + w.onOrAfter + w.noLeagueRowsInWindow;
+  });
   out.partitions = out.matches === out.noDay + out.unread + out.zero + out.one + out.many
     && out.zero === reasons && out.one === out.oneRow.withEspnId + out.oneRow.withoutEspnId
-    && out.one + out.many === out.espnIds.one + out.espnIds.none + out.espnIds.conflict;
+    && out.one + out.many === out.espnIds.one + out.espnIds.none + out.espnIds.conflict
+    && zeroWindowOk;
   return out;
 }
 

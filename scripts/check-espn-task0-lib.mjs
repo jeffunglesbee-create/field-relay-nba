@@ -135,6 +135,32 @@ eq('zero reasons by measurement: reachEach gives the same reason per match, in o
   [L.REASONS.uefaUnjoined, L.REASONS.uefaUnjoined, L.REASONS.eflchampUnjoined, L.REASONS.uefa, L.REASONS.eflchamp, L.REASONS.uefaUnjoined, L.REASONS.uefaUnjoined, L.REASONS.uefa, L.REASONS.uefa]);
 eq('zero reasons: the four reason texts name what was measured, and none says the join excludes a league', Object.values(L.REASONS).filter((t) => /join's sports/.test(t)), []);
 
+// ---- zeroBeforeFirstLeagueRow: counts-only partition of zero-hit matches for SLUG_LABELS slugs against earliest day holding a row of that slug's labels
+// In dayU, earliest row of ucl is 2026-10-25, europa is 2026-10-25, eflchamp is 2026-10-25. mU[8] is ucl on 2026-10-24 (before); all others are on or after.
+eq('zeroBeforeFirstLeagueRow: dayU splits ucl 1 before (10-24) and 3 onOrAfter (10-25, 12-05, 12-10), europa 3 onOrAfter, eflchamp 2 onOrAfter',
+  rU.zeroBeforeFirstLeagueRow,
+  { ucl: { before: 1, onOrAfter: 3, noLeagueRowsInWindow: 0 }, europa: { before: 0, onOrAfter: 3, noLeagueRowsInWindow: 0 }, eflchamp: { before: 0, onOrAfter: 2, noLeagueRowsInWindow: 0 } });
+eq('zeroBeforeFirstLeagueRow: when no row of a slug exists in dayRows, every zero of that slug is noLeagueRowsInWindow',
+  r.zeroBeforeFirstLeagueRow,
+  { eflchamp: { before: 0, onOrAfter: 0, noLeagueRowsInWindow: 1 }, ucl: { before: 0, onOrAfter: 0, noLeagueRowsInWindow: 1 }, europa: { before: 0, onOrAfter: 0, noLeagueRowsInWindow: 1 } });
+eq('zeroBeforeFirstLeagueRow: prototype is null and no date string leaks', [Object.getPrototypeOf(rU.zeroBeforeFirstLeagueRow), /\d{4}-\d{2}-\d{2}/.test(JSON.stringify(rU.zeroBeforeFirstLeagueRow))], [null, false]);
+const dayW = new Map([
+  ['2026-08-10', []], ['2026-08-11', []], ['2026-08-18', []],
+  ['2026-08-19', [rowU('q1', 'UEFA Champions League Qualifying')]],   // earliest ucl row is 08-19; europa has NO rows in dayW
+  ['2026-09-14', []], ['2026-09-15', [rowU('c1', 'UEFA Champions League')]], // later ucl row (must not overwrite 08-19 as earliest)
+  ['2026-09-16', null],                                               // unread day skipped
+]);
+const mW = [
+  { key: '1', slug: 'ucl', callDays: ['2026-08-11'] },                        // before 08-19
+  { key: '2', slug: 'ucl', callDays: ['2026-08-19'] },                        // on 08-19 (not before)
+  { key: '3', slug: 'ucl', callDays: ['2026-09-15', '2026-08-11'] },          // unsorted callDays: earliest 08-11 is before 08-19
+  { key: '4', slug: 'europa', callDays: ['2026-08-11'] },                     // no europa rows in window (ucl row must not count for europa)
+];
+const rW = L.reachOf({ matches: mW, dayRows: dayW });
+eq('zeroBeforeFirstLeagueRow: earliest qualifying row, boundary day, unsorted callDays, and cross-slug isolation',
+  [rW.zeroBeforeFirstLeagueRow, rW.partitions],
+  [{ ucl: { before: 2, onOrAfter: 1, noLeagueRowsInWindow: 0 }, europa: { before: 0, onOrAfter: 0, noLeagueRowsInWindow: 1 } }, true]);
+
 // ---- reachEach: the same matches, one verdict each, with the ESPN id
 const ee = L.reachEach({ matches, dayRows });
 eq('reachEach: one row with an espn id is reached, and the id comes with it', ee[0], { reached: true, reason: null, espnId: '900' });
