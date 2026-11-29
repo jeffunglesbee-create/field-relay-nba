@@ -1,0 +1,24 @@
+=== undeployed src  repo=jeffunglesbee-create/field-relay-nba  utc=2026-11-29T02:35:17.802Z ===
+
+  deploy triggers on : src/**, wrangler.toml, workers/**   (read from deploy.yml)
+  last GREEN deploy  : 2df6cd8  2026-11-27T09:02:59Z
+  a deploy running   : false
+
+  verdict            : undeployed
+  commits unbuilt    : 4   oldest 3.2h ago
+      3d80105  2026-11-29T00:57:23Z  journalism cycle: unchanged game hash no longer skips the pre_game write
+      b0b0a80  2026-11-29T00:10:03Z  pre-game validator: match figures as whole tokens, not substrings
+      a9f509a  2026-11-28T23:46:03Z  Pre-game briefs for every scheduled game: batched calls, write-time validation, real model stored
+      3c3654a  2026-11-28T23:23:30Z  journalism: cross-sport buildGameLine extractors and inflection-point live gameHash
+
+COVERAGE: compares HEAD against the last SUCCESSFUL deploy run's head_sha
+over 3 declared path(s), reading those paths from deploy.yml rather
+than restating them. It does NOT verify the running worker matches that SHA —
+no build stamp exists to check — only that every deploy-triggering commit has
+been through a successful run.
+
+FAIL: 4 commit(s) touch a deploy path and no successful deploy has built them.
+      Oldest is 3.2h old. A red deploy followed by a docs-only fix leaves
+      exactly this state and nothing else reports it: the failed run scrolls
+      away, the fix commit runs no workflows, and git log looks finished.
+      Re-run deploy.yml at HEAD (it accepts workflow_dispatch).
