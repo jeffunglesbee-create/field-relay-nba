@@ -28,8 +28,15 @@ import { execSync } from 'node:child_process'
 // bootstrap-relay-secret.yml on 2026-08-24: it makes the same POST and was
 // invisible to this check, which is the coverage gap that lets the next literal
 // land in the file nobody scans.
+// set-field-tonight-secret.yml added 2026-11-29. It was created 2026-11-27 (82fa59b5) as a one-shot for the field-tonight
+// CLOUDFLARE_API_TOKEN sync and never added here, so this check's "every workflow calling the Courier is scanned" step went red
+// and, being a pre-deploy gate, stopped every relay deploy after it: runs 1135 to 1139 (the four Phase 3 journalism commits among
+// them) never reached "Deploy to Cloudflare Workers". It sends `$CF_TOKEN`, a variable, so scanning it passes; the self-test now
+// proves a literal pasted into IT is caught (1c), which a join of the files never mutated.
+const ONE_SHOT = '.github/workflows/set-field-tonight-secret.yml'
 const WFS = [
   '.github/workflows/deploy.yml',
+  ONE_SHOT,
 ]
 const COURIER = 'field-deploy.jeffunglesbee.workers.dev/secret'
 
@@ -101,6 +108,15 @@ if (process.argv.includes('--self-test')) {
   check('a pasted literal in an inline sync is caught',
     pastedInline !== yaml && a2.literal.length >= 1,
     `mutation changed nothing, or the check did not see it: ${JSON.stringify(a2.literal)}`)
+
+  // 1c. A literal pasted into the field-tonight one-shot. Cases 1 and 1b mutate the FIRST match in the joined text, which is
+  //     deploy.yml's; before this case nothing had ever shown the check can see a literal in the one-shot.
+  const oneShotText = readFileSync(ONE_SHOT, 'utf8')
+  const pastedOneShot = yaml.replace(oneShotText, () => oneShotText.replace('\\"value\\":\\"$CF_TOKEN\\"', () => '\\"value\\":\\"some-literal-value\\"'))
+  const a3 = verdict(syncs(pastedOneShot), scriptVerdict(script, pastedOneShot))
+  check('a pasted literal in the field-tonight one-shot is caught',
+    pastedOneShot !== yaml && a3.literal.some(x => x.repo === 'field-tonight'),
+    `mutation changed nothing, or the check did not see it: ${JSON.stringify(a3.literal)}`)
 
   // 2. The field-laboratory write deleted from deploy.yml.
   const dropped = yaml.replace(/(bash scripts\/distribute-relay-secret\.sh[^\n]*?)\s*\bfield-laboratory\b/, '$1')
