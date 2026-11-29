@@ -121,12 +121,19 @@ export function golfBuilderState(src) {
 // and the final-score loop's gate satisfied it for every loop. This one is scoped to
 // the sweep's own loop and to the ESPN call it must precede.
 export function yesterdayGateState(src) {
-  const head = src.indexOf('for (const {sport, league, label, individual} of LEAGUES) {');
-  if (head < 0) return { destructured: false, gatedBeforeFetch: false };
-  const win = src.slice(head, head + 2500);
-  const g = win.indexOf('if (individual) continue;');
-  const f = win.indexOf('/scoreboard?dates=${yesterdayEspnDate}');
-  return { destructured: true, gatedBeforeFetch: g >= 0 && f >= 0 && g < f };
+  // THE SWEEP'S LOOP IS THE ONE NEAREST BEFORE ITS OWN FETCH, not the first loop with this head in the file. Until 2026-11-28
+  // there was exactly one such head, so indexOf found the sweep's. 3c3654ad gave the journalism-queue loop the same head
+  // (`for (const {sport, league, label, individual} of LEAGUES) {`), so with `individual` dropped from the SWEEP's head the
+  // function found the other loop and still read "destructured": the self-test case "dropping individual from the sweep's
+  // loop head is detected" went red, and the real check had become blind to exactly that deletion.
+  const f = src.indexOf('/scoreboard?dates=${yesterdayEspnDate}');
+  if (f < 0) return { destructured: false, gatedBeforeFetch: false };
+  const heads = /for \(const \{[^}]*\} of LEAGUES\) \{/g;
+  let head = -1, headText = '', m;
+  while ((m = heads.exec(src)) !== null && m.index < f) { head = m.index; headText = m[0]; }
+  if (head < 0 || f - head > 2500) return { destructured: false, gatedBeforeFetch: false };
+  const g = src.indexOf('if (individual) continue;', head);
+  return { destructured: /\bindividual\b/.test(headText), gatedBeforeFetch: g >= 0 && g < f };
 }
 
 export function gateState(src) {
