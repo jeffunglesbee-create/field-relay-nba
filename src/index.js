@@ -9800,6 +9800,10 @@ async function handleJournalismCycle(env, opts = {}) {
 
             // Skip if already cached and context unchanged
             const gameHash = computeLiveGameHash(ev, label);
+            // Unchanged context skips the game-brief ENQUEUE only. It used to `continue` the whole
+            // iteration, which also skipped the pre_game D1 write below, so a game whose KV brief
+            // already existed never got a pre_game row if its D1 game row appeared later.
+            let _unchangedGame = false;
             let existingGame;
             try {
               existingGame = await env.FIELD_JOURNALISM.get(`brief:game:${eventId}`);
@@ -9810,7 +9814,7 @@ async function handleJournalismCycle(env, opts = {}) {
             if (existingGame) {
               try {
                 const eg = JSON.parse(existingGame);
-                if (eg.contextHash === gameHash) continue;
+                if (eg.contextHash === gameHash) _unchangedGame = true;
               } catch (e) { console.error("[GAME-BRIEF-ENQUEUE] cached game-hash parse failed:", e.message); }
             }
 
@@ -9858,7 +9862,7 @@ async function handleJournalismCycle(env, opts = {}) {
             // Debrief context for final games — same proven pattern as completion-trigger
             // path (L13473). Archive failure must NEVER break journalism (Rule 5).
             let _cronDebriefBlock = null;
-            if (comp.status?.type?.completed && env.ARCHIVE_DB) {
+            if (!_unchangedGame && comp.status?.type?.completed && env.ARCHIVE_DB) {
               try {
                 const _archRow = await env.ARCHIVE_DB.prepare(
                   `SELECT id FROM regular_season_games WHERE espn_event_id = ?
@@ -9973,6 +9977,8 @@ async function handleJournalismCycle(env, opts = {}) {
                 }
               } catch (e) { console.error('[GAME-BRIEF-ENQUEUE] pre-game brief failed (non-fatal):', e.message); }
             }
+
+            if (_unchangedGame) continue;  // pre_game write above has run; nothing to enqueue
 
             const gamePrompt = [
               `Write a FIELD Game Brief for this ${label} game.`,
