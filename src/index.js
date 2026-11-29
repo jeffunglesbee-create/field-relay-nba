@@ -6629,7 +6629,7 @@ async function runBsdGameJoinWindow(env, dateKey) {
     let result;
     try { result = await runBsdGameJoinForDate(env, date); }
     catch (e) { result = { ok: false, reason: `the pass threw: ${e.message}`, date }; }
-    console.log(`[BSD-GAME-JOIN] ${JSON.stringify({ ...result, unmatched: result.unmatched ? result.unmatched.length : undefined })}`);
+    console.log(`[BSD-GAME-JOIN] ${JSON.stringify({ ...result, unmatched: result.unmatched ? result.unmatched.length : undefined, unmatchedPairs: result.unmatched?.length ? result.unmatched : undefined })}`);
     // What a pass LEFT decides how long its date is held. The archive creates a day's game rows at about 10:00Z, and a date's
     // first pass of each UTC day runs near 00:00Z, ten hours earlier. A pass that held the date for 36 h, whatever it found,
     // kept the whole day's games without a lineup source until the next midnight UTC. Measured 2026-11-06 for a date that was

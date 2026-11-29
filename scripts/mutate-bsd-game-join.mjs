@@ -81,6 +81,7 @@ const WIRING = [
   { id: 'W17 a throwing pass left uncaught (no marker, retried every tick, the dates behind never visited)', find: "try { result = await runBsdGameJoinForDate(env, date); }\n    catch (e) { result = { ok: false, reason: `the pass threw: ${e.message}`, date }; }", replace: "result = await runBsdGameJoinForDate(env, date);" },
   { id: 'W8 a failed date retried every tick (no failure marker)', find: "else await env.FIELD_JOURNALISM.put(failKey, String(result.reason || 'failed'), { expirationTtl: 3600 });", replace: "" },
   { id: 'W9 an unparseable body swallowed as null (a bare catch)', find: "try { body = await request.json(); }\n            catch (e) {\n                return new Response(JSON.stringify({ ok: false, error: `body is not JSON: ${e.message}` }),\n                    { status: 400, headers: { 'Content-Type': 'application/json', ...CORS } });\n            }", replace: "body = await request.json().catch(() => null);" },
+  { id: 'W18 unmatchedPairs stripped from window log', find: "unmatched: result.unmatched ? result.unmatched.length : undefined, unmatchedPairs: result.unmatched?.length ? result.unmatched : undefined", replace: "unmatched: result.unmatched ? result.unmatched.length : undefined" },
 ]
 const runWiring = srcPath => spawnSync('node', ['scripts/check-bsd-game-join-wiring.mjs', ...(srcPath ? ['--source', srcPath] : [])], { encoding: 'utf8' })
 let wiringCaught = 0
