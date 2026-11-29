@@ -1,5 +1,15 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-11-29 (05:40Z) — the relay has not deployed since 2026-11-28: four pre-deploy gates were red, each hiding the next; all fixed; the deploy and the live read of the Phase 3 journalism code are the open items
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · one generated `src/route-provenance.js` change (a deploy-trigger path), the rest is gate scripts and docs.
+**Session doc:** outbox/cc-session-2026-11-29-relay-deploy-unblock.md (task: the field-tonight session's handoff of 2026-11-28 said the Phase 3 relay commits were pushed and needed a live observation; none had been deployed)
+
+- **Found:** `Deploy RELAY Worker` runs 1134 to 1139 all failed and skipped "Deploy to Cloudflare Workers"; the last green deploy is `2df6cd8` (2026-11-27 09:02Z). A failing pre-deploy gate skips every gate after it, so four were red and hidden behind one another: (1) the Courier-sync gate did not scan `set-field-tonight-secret.yml`; (2) `/archive/` reached 1501 lines against a 1500-line scan window; (3) the truncation mutation harness depended on the live manifest being partial; (4) the individual-sports check followed the first loop head, which `3c3654ad` duplicated. Each was reproduced, fixed and shown failing then passing; the session doc has the table.
+- **Phase 3, recorded here because HANDOFF had nothing (built by another session, authored `Antigravity`, read not rebuilt):** `3c3654ad` `src/game-line.js` (`buildGameLine`, `computeLiveGameHash`, zero extra fetches, individual sports refused); `a9f509a1` `src/pre-game-batch.js`, a pre_game brief for every scheduled game with a D1 row (playoff/national: one call; the rest: batched, up to 12 games a call), validated at write time, real `X-FIELD-Model` stored; `b0b0a806` whole-token figure matching; `3d80105c` an unchanged KV hash no longer skips the pre_game write.
+- **A finding the handoff did not state:** a rejected pre-game brief is not written, so the next 15-minute cycle batches it again. Bounded, unmeasured. Read the rejection rate first.
+- **STAGED (Rule 74):** (1) the deploy: green `Deploy RELAY Worker` for this push, then the undeployed-src watch reading `commits unbuilt : 0`; (2) the live observation: after a cycle on the deployed code, `SELECT model, COUNT(*) FROM briefs WHERE brief_type='pre_game' AND created_at > '<deploy time>' GROUP BY model` and the `[PRE-GAME-BATCH] N written, M not written` log line.
+
 ## SESSION CLOSE-OUT — 2026-11-27 (20:20Z) — the 524-row UEFA history write is DONE on the owner's word: 186 + 186 + 150 + 2 written, 0 failed; `uefa_history_written` PASS (579 rows); the claim is marked done
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · production write via `archive-league-history-backfill.yml`, no code changed.
