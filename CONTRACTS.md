@@ -1864,6 +1864,27 @@ game-to-BSD join was live-only (`g.bsdEventId` in `handleV2Games`) and a pre-mat
   absence on an older cached payload is tolerated. The laboratory's copy of this contract must be synced when the
   field is first consumed (`field-laboratory` `docs/CC-CMD-2026-10-27-lineups-on-game-cards.md`).
 
+## `home_team_id`, `away_team_id`, and `phase` on `/context/date` game rows (relay-owned, additive)
+
+**Added 2026-11-29.** Additive nullable string columns on `regular_season_games` and `postseason_games` (added lazily
+via `ensureTeamIdentityColumns(env)` in `src/index.js`), served automatically on `/context/date/{date}` rows (`SELECT *`).
+Club display names vary across competition rounds and seasons (e.g. `Paris Saint-Germain` in finals vs `PSG` in league
+phase, or `Man United` vs `Man Utd`); ESPN's competitor `team.id` is stable across name changes, and `phase` records the
+event's competition stage (`season.slug` or competition note headline).
+
+| field | shape | meaning |
+|---|---|---|
+| `games.regular[].home_team_id`, `games.postseason[].home_team_id` | string (ESPN competitor `team.id`) or `null` | immutable ESPN team identifier for the home side; `null` or absent on historical rows written before 2026-11-29 or non-ESPN sources |
+| `games.regular[].away_team_id`, `games.postseason[].away_team_id` | string (ESPN competitor `team.id`) or `null` | immutable ESPN team identifier for the away side; `null` or absent on historical rows written before 2026-11-29 or non-ESPN sources |
+| `games.regular[].phase`, `games.postseason[].phase` | string or `null` | ESPN `event.season.slug` (e.g. `league-phase`, `round-of-16`, `qualifying`) falling back to `competitions[0].notes[0].headline`; `null` when neither is present |
+
+- **Upsert semantics:** `POST /archive/game` uses `COALESCE(excluded.<col>, <col>)` on conflict so a later write that
+  omits these fields never clobbers an already-persisted value, while a later write that supplies them fills a `NULL`.
+- **Writers:** `POST /archive/game`, the journalism cron (`[ARCHIVE-CATCHUP]`, `[ARCHIVE-SEED]`, `[ARCHIVE-YDAY]`), and
+  `scripts/run-archive-league-history-backfill.mjs`.
+- **Producer:** field-relay-nba. **Consumers:** must read all three fields as optional/nullable; jubilant-bassoon and
+  field-laboratory copies of `CONTRACTS.md` should be synced when a consumer starts reading them.
+
 ## GET /v2/golf/enriched — round start times and ESPN's time flag (added 2026-11-18)
 
 `docs/CC-CMD-2026-11-16-golf-tee-times.md`, Task 2. Fields added to the active-tournament response (KV key `golf:enriched:v10:<date>` since 2026-11-24, 180 s):

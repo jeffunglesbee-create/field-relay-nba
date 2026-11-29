@@ -54,6 +54,9 @@ export function completedOf(board) {
     out.push({
       home: home?.team?.shortDisplayName || home?.team?.displayName || '',
       away: away?.team?.shortDisplayName || away?.team?.displayName || '',
+      homeTeamId: home?.team?.id != null && String(home.team.id) !== '' ? String(home.team.id) : null,
+      awayTeamId: away?.team?.id != null && String(away.team.id) !== '' ? String(away.team.id) : null,
+      phase: ev?.season?.slug || comp?.notes?.[0]?.headline || null,
       homeScore: home?.score ?? null, awayScore: away?.score ?? null,
       startTime: comp?.date || null, venue: comp?.venue?.fullName || '', eventId: String(ev.id || ''),
     });
@@ -63,7 +66,7 @@ export function completedOf(board) {
 
 /** The body /archive/game takes, from the collector's own POST: `sport` is the LABEL (not ESPN's top-level sport), went_to_ot is null for a label the OT table does not map. */
 export function bodyOf(label, date, g) {
-  return { sport: label, league: label, date, home: g.home, away: g.away, home_score: g.homeScore, away_score: g.awayScore, venue: g.venue, start_time: g.startTime || null, source_id: g.eventId, went_to_ot: null };
+  return { sport: label, league: label, date, home: g.home, away: g.away, home_team_id: g.homeTeamId ?? null, away_team_id: g.awayTeamId ?? null, phase: g.phase ?? null, home_score: g.homeScore, away_score: g.awayScore, venue: g.venue, start_time: g.startTime || null, source_id: g.eventId, went_to_ot: null };
 }
 
 async function jget(url, ms = 30000) {
@@ -136,18 +139,20 @@ async function selfTest() {
   throws('datesBetween: reversed', () => datesBetween('2026-09-02', '2026-09-01'), /reversed/);
   throws('datesBetween: not a date', () => datesBetween('2026-02-30', '2026-03-02'), /not dates/);
   throws('datesBetween: more than a year', () => datesBetween('2025-01-01', '2026-06-01'), /more than a year/);
-  const ev = (id, completed, h, a, hs, as) => ({ id, competitions: [{ date: '2026-09-12T14:00Z', status: { type: { completed } }, venue: { fullName: 'Ground' }, competitors: [{ homeAway: 'away', score: as, team: { shortDisplayName: a, displayName: `${a} FC` } }, { homeAway: 'home', score: hs, team: { displayName: `${h} Town` } }] }] });
-  const board = { events: [ev(1, true, 'Leeds', 'Hull', '2', '0'), ev(2, false, 'A', 'B', '0', '0'), ev(3, true, 'C', 'D', '0', '0'), { id: 4, competitions: [] }] };
+  const ev = (id, completed, h, a, hs, as, extra = {}) => ({ id, ...(extra.slug ? { season: { slug: extra.slug } } : {}), competitions: [{ date: '2026-09-12T14:00Z', status: { type: { completed } }, venue: { fullName: 'Ground' }, ...(extra.note ? { notes: [{ headline: extra.note }] } : {}), competitors: [{ homeAway: 'away', score: as, team: { ...(extra.aid !== undefined ? { id: extra.aid } : {}), shortDisplayName: a, displayName: `${a} FC` } }, { homeAway: 'home', score: hs, team: { ...(extra.hid !== undefined ? { id: extra.hid } : {}), displayName: `${h} Town` } }] }] });
+  const board = { events: [ev(1, true, 'Leeds', 'Hull', '2', '0', { hid: 357, aid: '306', slug: 'league-phase' }), ev(2, false, 'A', 'B', '0', '0'), ev(3, true, 'C', 'D', '0', '0', { note: 'Quarterfinal - 1st Leg' }), { id: 4, competitions: [] }] };
   eq('completedOf: finals only, home by homeAway, short name else display name, the competitor\'s own score as text, the event id as text',
     completedOf(board).map((g) => [g.eventId, g.home, g.away, g.homeScore, g.awayScore]), [['1', 'Leeds Town', 'Hull', '2', '0'], ['3', 'C Town', 'D', '0', '0']]);
+  eq('completedOf: team ids as text (or null when absent) and phase from season.slug else notes headline',
+    completedOf(board).map((g) => [g.homeTeamId, g.awayTeamId, g.phase]), [['357', '306', 'league-phase'], [null, null, 'Quarterfinal - 1st Leg']]);
   const two = completedOf({ events: [{ id: 7, competitions: [{ status: { type: { completed: true } }, competitors: [{ homeAway: 'home', score: '1', team: { shortDisplayName: 'Leeds', displayName: 'Leeds United' } }, { homeAway: 'away', score: '0', team: { shortDisplayName: 'Hull', displayName: 'Hull City' } }] }] }] })[0];
   eq('completedOf: the home side listed FIRST is still home, the away side second is still away, and the short name wins over the display name on both', [two.home, two.away, two.homeScore, two.awayScore], ['Leeds', 'Hull', '1', '0']);
   eq('completedOf: a 0-0 final is a final (football has them)', completedOf(board).some((g) => g.eventId === '3'), true);
   eq('completedOf: a board with no events, or no board, is nothing', [completedOf({}), completedOf(null), completedOf({ events: 'x' })], [[], [], []]);
   eq('completedOf: with no homeAway the first two competitors are the sides', completedOf({ events: [{ id: 9, competitions: [{ status: { type: { completed: true } }, competitors: [{ score: '1', team: { shortDisplayName: 'X' } }, { score: '0', team: { shortDisplayName: 'Y' } }] }] }] })[0].home, 'X');
   const g0 = completedOf(board)[0];
-  eq('bodyOf: the label is the sport and the league; the event id is source_id; went_to_ot is null', bodyOf('EFL Championship', '2026-09-12', g0),
-    { sport: 'EFL Championship', league: 'EFL Championship', date: '2026-09-12', home: 'Leeds Town', away: 'Hull', home_score: '2', away_score: '0', venue: 'Ground', start_time: '2026-09-12T14:00Z', source_id: '1', went_to_ot: null });
+  eq('bodyOf: the label is the sport and the league; the event id is source_id; team ids and phase are forwarded; went_to_ot is null', bodyOf('EFL Championship', '2026-09-12', g0),
+    { sport: 'EFL Championship', league: 'EFL Championship', date: '2026-09-12', home: 'Leeds Town', away: 'Hull', home_team_id: '357', away_team_id: '306', phase: 'league-phase', home_score: '2', away_score: '0', venue: 'Ground', start_time: '2026-09-12T14:00Z', source_id: '1', went_to_ot: null });
   // a stub ESPN and a stub archive
   const noId = ev(undefined, true, 'G', 'H', '3', '1');
   const boards = { '20260912': [200, board], '20260913': [200, { events: [ev(5, true, 'E', 'F', '1', '1')] }], '20260919': [403, null], '20260918': [200, { events: [ev(6, true, 'I', 'J', '2', '2'), noId] }], '20260914': [429, null], '20260915': [200, { events: [] }], '20260916': [500, null] };

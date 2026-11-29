@@ -11,7 +11,7 @@
 // returns an acknowledgement, or a pure computation. That is a real answer, not
 // a gap, and the gate checks it stays true.
 
-export const ROUTE_PROVENANCE_GENERATED_AT = "2026-11-23T03:10:10.538Z";
+export const ROUTE_PROVENANCE_GENERATED_AT = "2026-11-29T04:36:40.321Z";
 export const ROUTE_PROVENANCE = {
   "/admin/archive/backfill-went-to-ot": { k: "trigger", s: "d1:ARCHIVE_DB" },
   "/admin/bsd-game-join": { k: "trigger", s: "d1:ARCHIVE_DB" },
@@ -27,7 +27,7 @@ export const ROUTE_PROVENANCE = {
   "/analytics/record-streak/recompute": { k: "trigger", s: "d1:ARCHIVE_DB" },
   "/analytics/run": { k: "store", s: "d1:ARCHIVE_DB + kv:FIELD_JOURNALISM" },
   "/analytics/status": { k: "store", s: "kv:FIELD_JOURNALISM" },
-  "/archive/": { k: "upstream", s: "api.the-odds-api.com + d1:ARCHIVE_DB + field-claude-proxy.jeffunglesbee.workers.dev + kv:FIELD_JOURNALISM", p: 1 },
+  "/archive/": { k: "upstream", s: "api.the-odds-api.com + d1:ARCHIVE_DB + field-claude-proxy.jeffunglesbee.workers.dev + kv:FIELD_JOURNALISM", p: 1, t: 1 },
   "/archive/backfill": { k: "trigger", s: "d1:ARCHIVE_DB + field-claude-proxy.jeffunglesbee.workers.dev" },
   "/archive/backfill-enrich": { k: "trigger", s: "d1:ARCHIVE_DB" },
   "/archive/bracket-replay": { k: "store", s: "d1:ARCHIVE_DB" },
@@ -221,7 +221,7 @@ export const ROUTE_PROVENANCE = {
 // `t: 1` marks an entry whose sources are a PARTIAL READ. The scanner walks
 // forward at most 1500 lines looking for brace balance; when a handler block is
 // longer than that the scan gives up, and `s` describes only what fitted inside
-// the window. 1 of 191 entries are in that state.
+// the window. 2 of 191 entries are in that state.
 //
 // It is not cosmetic. /archive/'s window ended nine lines past the /cfl/ routes,
 // so the entry claimed echo.pims.cfl.ca and www.cfl.ca — hosts /archive/* never

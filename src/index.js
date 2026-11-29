@@ -6523,6 +6523,25 @@ async function ensureBsdEventIdColumn(env) {
   _bsdEventIdColReady = true;
 }
 
+// ── ESPN team identity + competition phase on archived rows ──────────────────────────────────────────
+// Club display names vary across rounds/seasons (e.g. "Paris Saint-Germain" in finals vs "PSG" in
+// league phase, or "Man United" vs "Man Utd"). Persisting ESPN's immutable competitor team.id and
+// event phase (season.slug / competition note) lets consumers group by team id and separate phases
+// without name-alias heuristics.
+let _teamIdentityColsReady = false;
+async function ensureTeamIdentityColumns(env) {
+  if (_teamIdentityColsReady) return;
+  if (!env.ARCHIVE_DB) return;
+  for (const table of ['regular_season_games', 'postseason_games']) {
+    for (const col of ['home_team_id', 'away_team_id', 'phase']) {
+      try {
+        await env.ARCHIVE_DB.prepare(`ALTER TABLE ${table} ADD COLUMN ${col} TEXT DEFAULT NULL`).run();
+      } catch (e) { console.warn(`[TEAM-IDENTITY] ${table}.${col}: ${e.message} (expected once the column exists)`); }
+    }
+  }
+  _teamIdentityColsReady = true;
+}
+
 // One UTC day of BSD events, every page, through the SAME edge-cache key /bsd/events/by-date uses (the query string is
 // built in that route's order: date_from, date_to, offset, limit), so a cache hit costs no upstream call. Returns
 // null on any page that does not answer 200: a partial event list can turn an ambiguous pair into a unique one, so a
@@ -8883,6 +8902,9 @@ async function handleJournalismCycle(env, opts = {}) {
               individual,
               home: homeName,
               away: awayName,
+              homeTeamId: home?.team?.id != null && String(home.team.id) !== '' ? String(home.team.id) : null,
+              awayTeamId: away?.team?.id != null && String(away.team.id) !== '' ? String(away.team.id) : null,
+              phase: ev.season?.slug || comp?.notes?.[0]?.headline || null,
               ...mlsIds,
               // Captured for context-assembler R2 key lookups (NBA clutch +
               // NHL series + MLB ABS all key by 3-letter team abbreviation).
@@ -8971,6 +8993,9 @@ async function handleJournalismCycle(env, opts = {}) {
             date: dateKey,
             home: gm.home,
             away: gm.away,
+            home_team_id: gm.homeTeamId || null,
+            away_team_id: gm.awayTeamId || null,
+            phase: gm.phase || null,
             home_score: gm.homeScore,
             away_score: gm.awayScore,
             venue: gm.venue,
@@ -9086,6 +9111,9 @@ async function handleJournalismCycle(env, opts = {}) {
             date: dateKey,
             home: gm.home,
             away: gm.away,
+            home_team_id: gm.homeTeamId || null,
+            away_team_id: gm.awayTeamId || null,
+            phase: gm.phase || null,
             venue: gm.venue,
             start_time: gm.startTime || null,
             streams: (gm.broadcasts && gm.broadcasts.length) ? gm.broadcasts.join(', ') : null,
@@ -9135,6 +9163,9 @@ async function handleJournalismCycle(env, opts = {}) {
               league: label,
               home: home?.team?.shortDisplayName || home?.team?.displayName || '',
               away: away?.team?.shortDisplayName || away?.team?.displayName || '',
+              homeTeamId: home?.team?.id != null && String(home.team.id) !== '' ? String(home.team.id) : null,
+              awayTeamId: away?.team?.id != null && String(away.team.id) !== '' ? String(away.team.id) : null,
+              phase: ev.season?.slug || comp?.notes?.[0]?.headline || null,
               homeScore: home?.score ?? null,
               awayScore: away?.score ?? null,
               periodNum: comp?.status?.period ?? null,
@@ -9196,6 +9227,9 @@ async function handleJournalismCycle(env, opts = {}) {
             date: yesterdayKey,
             home: gm.home,
             away: gm.away,
+            home_team_id: gm.homeTeamId || null,
+            away_team_id: gm.awayTeamId || null,
+            phase: gm.phase || null,
             home_score: gm.homeScore,
             away_score: gm.awayScore,
             venue: gm.venue,
@@ -13851,6 +13885,7 @@ export default {
                     sport, league, date, home, away, home_score, away_score,
                     venue, streams, note, crew, series_key, series_record,
                     game_number, round, importance, source_id, start_time, went_to_ot,
+                    home_team_id, away_team_id, phase,
                 } = body || {};
                 if (!sport || !date) {
                     return new Response(JSON.stringify({ ok: false, error: 'missing required fields (sport, date)' }),
@@ -13978,6 +14013,10 @@ export default {
                 // marked finalized). First-write-wins, same COALESCE semantics
                 // score-by-id already uses.
                 await ensureFinalizedAtColumn(env);
+                await ensureTeamIdentityColumns(env);
+                const homeTeamIdVal = home_team_id != null && String(home_team_id) !== '' ? String(home_team_id) : null;
+                const awayTeamIdVal = away_team_id != null && String(away_team_id) !== '' ? String(away_team_id) : null;
+                const phaseVal = typeof phase === 'string' && phase.trim() !== '' ? phase.trim() : null;
 
                 try {
                     if (series_key) {
@@ -13985,9 +14024,11 @@ export default {
                             `INSERT INTO postseason_games
                                (id, sport, series_key, round, game_number, date, home, away,
                                 home_score, away_score, venue, streams, note, series_record,
-                                importance, league, crew, espn_event_id, went_to_ot, start_time, finalized_at)
+                                importance, league, crew, espn_event_id, went_to_ot, start_time, finalized_at,
+                                home_team_id, away_team_id, phase)
                              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                                     CASE WHEN ? IS NOT NULL THEN datetime('now') ELSE NULL END)
+                                     CASE WHEN ? IS NOT NULL THEN datetime('now') ELSE NULL END,
+                                     ?, ?, ?)
                              ON CONFLICT(id) DO UPDATE SET
                                home          = COALESCE(excluded.home, home),
                                away          = COALESCE(excluded.away, away),
@@ -14002,7 +14043,10 @@ export default {
                                espn_event_id = COALESCE(excluded.espn_event_id, espn_event_id),
                                went_to_ot    = COALESCE(excluded.went_to_ot, went_to_ot),
                                start_time    = COALESCE(excluded.start_time, start_time),
-                               finalized_at  = COALESCE(finalized_at, excluded.finalized_at)`
+                               finalized_at  = COALESCE(finalized_at, excluded.finalized_at),
+                               home_team_id  = COALESCE(excluded.home_team_id, home_team_id),
+                               away_team_id  = COALESCE(excluded.away_team_id, away_team_id),
+                               phase         = COALESCE(excluded.phase, phase)`
                         ).bind(
                             id, sport, series_key,
                             round || null, game_number ?? null, date,
@@ -14014,16 +14058,19 @@ export default {
                             source_id ? String(source_id) : null,
                             went_to_ot ?? null,
                             start_time || null,
-                            home_score ?? null
+                            home_score ?? null,
+                            homeTeamIdVal, awayTeamIdVal, phaseVal
                         ).run();
                         recordD1Write(env, request, { site: '/archive/game:postseason', verb: 'INSERT', table: 'postseason_games', id: id });
                     } else {
                         await env.ARCHIVE_DB.prepare(
                             `INSERT INTO regular_season_games
                                (id, sport, league, date, home, away,
-                                home_score, away_score, venue, streams, note, crew, espn_event_id, went_to_ot, start_time, finalized_at)
+                                home_score, away_score, venue, streams, note, crew, espn_event_id, went_to_ot, start_time, finalized_at,
+                                home_team_id, away_team_id, phase)
                              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                                     CASE WHEN ? IS NOT NULL THEN datetime('now') ELSE NULL END)
+                                     CASE WHEN ? IS NOT NULL THEN datetime('now') ELSE NULL END,
+                                     ?, ?, ?)
                              ON CONFLICT(id) DO UPDATE SET
                                home          = COALESCE(excluded.home, home),
                                away          = COALESCE(excluded.away, away),
@@ -14036,7 +14083,10 @@ export default {
                                espn_event_id = COALESCE(excluded.espn_event_id, espn_event_id),
                                went_to_ot    = COALESCE(excluded.went_to_ot, went_to_ot),
                                start_time    = COALESCE(excluded.start_time, start_time),
-                               finalized_at  = COALESCE(finalized_at, excluded.finalized_at)`
+                               finalized_at  = COALESCE(finalized_at, excluded.finalized_at),
+                               home_team_id  = COALESCE(excluded.home_team_id, home_team_id),
+                               away_team_id  = COALESCE(excluded.away_team_id, away_team_id),
+                               phase         = COALESCE(excluded.phase, phase)`
                         ).bind(
                             id, sport, league || null, date,
                             home || null, away || null,
@@ -14046,7 +14096,8 @@ export default {
                             source_id ? String(source_id) : null,
                             went_to_ot ?? null,
                             start_time || null,
-                            home_score ?? null
+                            home_score ?? null,
+                            homeTeamIdVal, awayTeamIdVal, phaseVal
                         ).run();
                         recordD1Write(env, request, { site: '/archive/game:regular', verb: 'INSERT', table: 'regular_season_games', id: id });
                     }

@@ -43,6 +43,13 @@ const MUTANTS = [
   M('the dedup reads the wrong id', '[g.eventId, g.eventId]);', "['0', '0']);"),
   M('every date is asked of the same day', 'dates=${date.replace(/-/g, \'\')}`', 'dates=${dates[0].replace(/-/g, \'\')}`'),
   M('the league is not asked for', '/sports/soccer/${league}/scoreboard', '/sports/soccer/eng.1/scoreboard'),
+  M('homeTeamId dropped in completedOf', "homeTeamId: home?.team?.id != null && String(home.team.id) !== '' ? String(home.team.id) : null,", "homeTeamId: null,"),
+  M('awayTeamId dropped in completedOf', "awayTeamId: away?.team?.id != null && String(away.team.id) !== '' ? String(away.team.id) : null,", "awayTeamId: null,"),
+  M('phase ignores season.slug', "phase: ev?.season?.slug || comp?.notes?.[0]?.headline || null,", "phase: comp?.notes?.[0]?.headline || null,"),
+  M('phase ignores comp.notes headline fallback', "phase: ev?.season?.slug || comp?.notes?.[0]?.headline || null,", "phase: ev?.season?.slug || null,"),
+  M('home_team_id dropped in bodyOf', "home_team_id: g.homeTeamId ?? null,", "home_team_id: null,"),
+  M('away_team_id dropped in bodyOf', "away_team_id: g.awayTeamId ?? null,", "away_team_id: null,"),
+  M('phase dropped in bodyOf', "phase: g.phase ?? null,", "phase: null,"),
 ];
 let bad = 0;
 const problems = [];
