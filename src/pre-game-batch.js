@@ -64,7 +64,10 @@ export function validatePreGameBrief(text, { label, home, away, gameLine, banned
   // Every "N-N" token (a record or scoreline) must exist in the game data it was written from.
   const data = String(gameLine || '');
   for (const m of t.match(/\b\d{1,3}\s*[-–]\s*\d{1,3}(?:\s*[-–]\s*\d{1,3})?\b/g) || []) {
-    if (!data.includes(m.replace(/\s+/g, ''))  && !data.includes(m)) return { ok: false, reason: `figure not in data: ${m}` };
+    const tok = m.replace(/\s+/g, '').replace(/–/g, '-');
+    // Whole-token match: "3-0" must not be satisfied by the tail of "11-3-0".
+    const present = new RegExp(`(^|[^\\d-])${tok.replace(/-/g, '[-–]')}(?![\\d]|-\\d)`).test(data);
+    if (!present) return { ok: false, reason: `figure not in data: ${m}` };
   }
   return { ok: true };
 }

@@ -14,4 +14,9 @@ assert.equal(validatePreGameBrief('The Celtics are 20-1 and this is a thriller a
 assert.match(validatePreGameBrief('The Celtics at 20-1 face the Cavaliers tonight in Cleveland.', ctx).reason, /figure not in data/);
 assert.equal(validatePreGameBrief('The Celtics will win this game over the Cavaliers tonight easily.', ctx).reason, 'prediction');
 assert.equal(validatePreGameBrief('The Celtics and Cavaliers could see an offside call tonight, surely.', ctx).reason, 'cross-sport vocabulary');
+const gl3 = 'Jets (14-9-4 season, 7-4-2 road) @ Devils (18-8-0 season, 11-3-0 home)';
+const c3 = { label: 'NHL', home: 'Devils', away: 'Jets', gameLine: gl3, banned: [] };
+assert.equal(validatePreGameBrief('The Jets are 7-4-2 on the road against the Devils, who are 11-3-0 at home.', c3).ok, true);
+assert.match(validatePreGameBrief('The Devils are 3-0 type favorites over the Jets here.', c3).reason, /figure not in data: 3-0/);
+assert.match(validatePreGameBrief('The Jets are 14-9 against the Devils this year, quite good.', c3).reason, /figure not in data: 14-9/);
 console.log('pre-game-batch-test: all assertions passed');
