@@ -1,0 +1,85 @@
+{
+  "probed_at": "2026-11-30T21:50:50.556Z",
+  "ok": false,
+  "error": null,
+  "stage1_dictionary": {
+    "season_clubs": 20,
+    "dictionary_entries": 23,
+    "unmapped_this_season": [],
+    "entries_for_clubs_not_in_this_season": [
+      "BUR",
+      "WHU",
+      "WOL"
+    ],
+    "espn_abbreviations_observed": [
+      "ARS (Arsenal)",
+      "AVL (Aston Villa)",
+      "BHA (Brighton & Hove Albion)",
+      "BOU (AFC Bournemouth)",
+      "BRE (Brentford)",
+      "CHE (Chelsea)",
+      "COV (Coventry City)",
+      "CRY (Crystal Palace)",
+      "EVE (Everton)",
+      "FUL (Fulham)",
+      "HUL (Hull City)",
+      "IPS (Ipswich Town)",
+      "LEE (Leeds United)",
+      "LIV (Liverpool)",
+      "MAN (Manchester United)",
+      "MNC (Manchester City)",
+      "NEW (Newcastle United)",
+      "NFO (Nottingham Forest)",
+      "SUN (Sunderland)",
+      "TOT (Tottenham Hotspur)"
+    ]
+  },
+  "stage2_builder": {
+    "gameweek": 12,
+    "fixtures_built": 4,
+    "non_empty": 4,
+    "with_table_line": 4,
+    "with_wdl_triple": [],
+    "sample": "\n[FPL MATCH EVENTS]\nGoals: Gibbs-White (NFO) 2, Emegha (CHE) 2, Igor Jesus (NFO)\nAssists: Neto (CHE) 2, Delap (NFO), Muñoz (NFO), Schlager (NFO)\nYellow cards: Delap (NFO), I.Sangaré (NFO), Henderson (CHE), Fofana (CHE), Neto (CHE)\nSaves: Martinez (CHE) 4, Sels (NFO) 1\nFPL bonus: Emegha (CHE) +3, Neto (CHE) +2, Gibbs-White (NFO) +1\nTop BPS: Emegha (CHE) 55, Neto (CHE) 42, Gibbs-White (NFO) 39\nLeague table: Nott'm Forest 14th on 0 points from 0 | Chelsea 11th on 0 points from 0\n(FPL carries no goal timings — do not state minutes from this block.)"
+  },
+  "stage3_archive": {
+    "baseline": "2026-08-23T05:33:53Z",
+    "briefs_total": 20,
+    "briefs_governed": 20,
+    "briefs_predating_the_fix": 0,
+    "historical_findings": {
+      "cite_wdl": 0,
+      "banned_phrases": []
+    },
+    "cite_wdl": [
+      "game_recap_epl_401879224",
+      "game_recap_epl_401879230",
+      "game_recap_epl_401879231",
+      "game_recap_epl_401879229",
+      "game_recap_epl_401879226",
+      "game_recap_epl_401879227",
+      "game_recap_epl_401879225",
+      "game_recap_epl_401879237",
+      "game_recap_epl_401878755",
+      "game_recap_epl_401879234",
+      "game_recap_epl_401879232",
+      "game_recap_epl_401878754",
+      "game_recap_epl_401879235",
+      "game_recap_epl_401878756",
+      "game_recap_epl_401879236",
+      "game_recap_epl_401879238",
+      "game_recap_epl_401879233"
+    ],
+    "claim_minute": [
+      "game_recap_epl_401878753",
+      "game_recap_epl_401879228"
+    ],
+    "say_stalemate": [],
+    "banned_phrases": [
+      "game_recap_epl_401878752: overcome the",
+      "game_recap_epl_401878752: to overcome"
+    ],
+    "note": null
+  },
+  "verdict": "FAIL — archived briefs cite a W-D-L record: game_recap_epl_401879224, game_recap_epl_401879230, game_recap_epl_401879231 | archived briefs claim a minute: game_recap_epl_401878753, game_recap_epl_401879228 | archived briefs use a banned phrase: game_recap_epl_401878752: overcome the, game_recap_epl_401878752: to overcome"
+}
