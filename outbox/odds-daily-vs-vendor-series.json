@@ -602,5 +602,14 @@
     "vendor_month_used": 12245,
     "ledger_month_used": 9151,
     "ledger_source": "d1"
+  },
+  {
+    "at": "2026-11-30T08:02:32.944Z",
+    "day": "2026-11-29",
+    "day_used": 309,
+    "ceiling": 3800,
+    "vendor_month_used": 12734,
+    "ledger_month_used": 9460,
+    "ledger_source": "d1"
   }
 ]
