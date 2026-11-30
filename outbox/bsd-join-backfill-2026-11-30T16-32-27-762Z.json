@@ -1,0 +1,64 @@
+{
+  "ts": "2026-11-30T16:32:27.762Z",
+  "dryRun": true,
+  "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
+  "from": "2026-02-17",
+  "to": "2026-04-30",
+  "maxDates": 10,
+  "pageCap": 40,
+  "survey": {
+    "daysInRange": 73,
+    "daysRead": 73,
+    "unreadDays": [],
+    "statuses": {
+      "200": 73
+    },
+    "daysToAttempt": 21,
+    "rowsToAttempt": 126,
+    "attemptedStillPending": 0,
+    "pendingRowsAllDays": 247,
+    "scopeSports": [
+      "EPL",
+      "La Liga",
+      "Serie A",
+      "Bundesliga",
+      "Ligue 1",
+      "UEFA Champions League",
+      "UEFA Europa League",
+      "UEFA Europa Conference League",
+      "UEFA Champions League Qualifying",
+      "UEFA Europa League Qualifying",
+      "UEFA Europa Conference League Qualifying",
+      "EFL Championship",
+      "EFL Cup"
+    ],
+    "includePostseason": false,
+    "outOfScopeDays": 5,
+    "outOfScopeRows": 11
+  },
+  "chosen": [
+    "2026-02-17",
+    "2026-02-18",
+    "2026-02-19",
+    "2026-02-24",
+    "2026-02-25",
+    "2026-02-26",
+    "2026-03-10",
+    "2026-03-11",
+    "2026-03-12",
+    "2026-03-17"
+  ],
+  "dates": [],
+  "pagesUsed": 0,
+  "written": 0,
+  "stoppedBecause": null,
+  "remainingToAttempt": 21,
+  "complete": false,
+  "runner": {
+    "gitSha": "52fce52eeca37fe10fc76447297110649aafab88",
+    "runId": "46462536436",
+    "scriptSha256": "85f74020157b36b6ada3e6d398771cb77a73ef0f873b73f1b7ffb3d258ef604d",
+    "libSha256": "a551c2d78039168c6e93ca2096c92654b10a11407810df6417c7d455a307425e"
+  },
+  "coverageLine": "DRY RUN: 73 of 73 days read (0 unread) | scope 13 sports (MLS not included), regular-season rows choose a date: to attempt 21 days / 126 rows, 0 days attempted before and still pending | out of scope (pending rows in sports outside the scope only) 5 days / 11 rows | this run: 0 dates posted, 0 rows written, 0 upstream pages (cap 40), 0 verified | no stop | remaining to attempt 21"
+}
