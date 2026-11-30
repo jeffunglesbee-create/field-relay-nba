@@ -1,5 +1,5 @@
 {
-  "probed_at_utc": "20261130T180133Z",
+  "probed_at_utc": "20261130T184425Z",
   "base": "https://field-relay-nba.jeffunglesbee.workers.dev",
   "date": "2026-11-30",
   "calls": [
@@ -22,13 +22,18 @@
     },
     {
       "name": "/nhl-stats/team/summary answers with 32 teams and PP% / PK% as fractions",
-      "verdict": "FAIL",
-      "status": 403,
-      "routeState": "refused",
-      "rows": null,
+      "verdict": "PASS",
+      "status": 200,
+      "routeState": "answered",
+      "rows": 32,
       "seasonId": "20262027",
-      "fields": null,
-      "xState": null
+      "fields": {
+        "powerPlayPct": 0.242424,
+        "penaltyKillPct": 0.756411,
+        "faceoffWinPct": 0.491696,
+        "teamFullName": "Washington Capitals"
+      },
+      "xState": "vendor"
     },
     {
       "name": "/nhl-stats/* refuses a path outside the allow-list, in its own words",
@@ -37,7 +42,7 @@
       "routeState": "refused",
       "ownRefusalShape": true,
       "refusedBy": "nhlStatsAllowed",
-      "body": "{\"error\":\"path not allowed\",\"path\":\"/zzz-not-a-real-prefix\",\"allowed\":[\"/shiftcharts\"]}"
+      "body": "{\"error\":\"path not allowed\",\"path\":\"/zzz-not-a-real-prefix\",\"allowed\":[\"/shiftcharts\",\"/team/summary\"]}"
     },
     {
       "name": "/bsd/events/by-date discovers an event id",
@@ -70,8 +75,8 @@
     }
   ],
   "summary": {
-    "pass": 5,
-    "fail": 1,
+    "pass": 6,
+    "fail": 0,
     "unmeasured": 1,
     "surfaces": 7
   },
