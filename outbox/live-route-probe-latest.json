@@ -1,13 +1,14 @@
 {
-  "probed_at_utc": "20261011T073330Z",
+  "probed_at_utc": "20261130T180133Z",
   "base": "https://field-relay-nba.jeffunglesbee.workers.dev",
-  "date": "2026-10-11",
+  "date": "2026-11-30",
   "calls": [
     "/nhl-stats/shiftcharts?cayenneExp=gameId%3D2026020053&final=1",
+    "/nhl-stats/team/summary?limit=-1&cayenneExp=seasonId%3D20262027%20and%20gameTypeId%3D2",
     "/nhl-stats/zzz-not-a-real-prefix",
-    "/bsd/events/by-date?date=2026-10-11",
-    "/bsd/events/220230/lineups",
-    "/bsd/events/220230/broadcasts"
+    "/bsd/events/by-date?date=2026-11-30",
+    "/bsd/events/654811/lineups",
+    "/bsd/events/654811/broadcasts"
   ],
   "findings": [
     {
@@ -15,9 +16,19 @@
       "verdict": "PASS",
       "status": 200,
       "routeState": "answered",
-      "rows": 692,
+      "rows": 699,
       "xState": "vendor",
-      "xRows": "692"
+      "xRows": "699"
+    },
+    {
+      "name": "/nhl-stats/team/summary answers with 32 teams and PP% / PK% as fractions",
+      "verdict": "FAIL",
+      "status": 403,
+      "routeState": "refused",
+      "rows": null,
+      "seasonId": "20262027",
+      "fields": null,
+      "xState": null
     },
     {
       "name": "/nhl-stats/* refuses a path outside the allow-list, in its own words",
@@ -32,8 +43,8 @@
       "name": "/bsd/events/by-date discovers an event id",
       "verdict": "PASS",
       "status": 200,
-      "rows": 50,
-      "eventId": 220230
+      "rows": 21,
+      "eventId": 654811
     },
     {
       "name": "/bsd/events/:id/lineups states one of four",
@@ -48,8 +59,8 @@
       "name": "/bsd/events/:id/broadcasts states territory coverage",
       "verdict": "PASS",
       "status": 200,
-      "rows": 2,
-      "xTerritory": "2/2",
+      "rows": 0,
+      "xTerritory": "0/0",
       "channelId": null
     },
     {
@@ -60,9 +71,9 @@
   ],
   "summary": {
     "pass": 5,
-    "fail": 0,
+    "fail": 1,
     "unmeasured": 1,
-    "surfaces": 6
+    "surfaces": 7
   },
   "coverage_note": "4 route blocks, 6 surfaces. The odds-refusal document ships no route."
 }
