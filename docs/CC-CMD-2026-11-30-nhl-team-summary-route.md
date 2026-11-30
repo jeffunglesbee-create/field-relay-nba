@@ -4,7 +4,7 @@
 **Repo:** field-relay-nba
 **Branch:** main — commit directly, no feature branch, no PR
 **Owner direction:** "NHL change approved" (2026-11-30), in answer to the decision list at `field-tonight/outbox/cc-session-2026-11-30-scout-gate-c-probe.md`.
-**Status:** IN PROGRESS 2026-11-30. Done condition below; this line changes when it is met.
+**Status:** DONE 2026-11-30. Done condition met: before the route change `outbox/live-route-probe-*.json` (run 46479705999, `1810f71`) has the new block as FAIL (403 refused); after the deploy of `1161611` it has it as PASS (run 46487562897, `outbox/live-route-probe-20261130T184425Z.json`): 200, 32 rows, seasonId 20262027, powerPlayPct 0.242424 and penaltyKillPct 0.756411 for Washington (fractions).
 
 ## Why
 field-tonight's Scout Gate C (a stat anomaly) needs each NHL team's power-play and penalty-kill rate against the league. The client's source is a hardcoded
