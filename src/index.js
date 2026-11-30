@@ -479,7 +479,16 @@ function nhlAllowed(path) {
 const NHL_STATS_BASE = 'https://api.nhle.com/stats/rest/en';
 const NHL_STATS_ALLOWED_PREFIXES = [
     '/shiftcharts',   // ?cayenneExp=gameId=NNNNNNNNNN
+    // docs/CC-CMD-2026-11-30-nhl-team-summary-route.md. ONE team-aggregate path, added on the owner's
+    // approval of 2026-11-30 for field-tonight's Scout Gate C (a stat anomaly: PP% and PK% against the
+    // league). Measured 2026-11-30 DIRECT from a runner (outbox/gate-c-probe-latest.json in
+    // field-tonight): HTTP 200, 32 teams, powerPlayPct, penaltyKillPct, faceoffWinPct. VALUES ARE
+    // FRACTIONS (0.292), not percents. /team/powerplay and /team/penaltykill answered too but add
+    // nothing /team/summary lacks; /team/shotshares answered 500 and is NOT added.
+    '/team/summary',  // ?limit=-1&cayenneExp=seasonId=20262027 and gameTypeId=2
 ];
+// A team aggregate changes once per game, so it is cached longer than a live shift chart (30 s).
+const NHL_STATS_TEAM_TTL = 1800;
 function nhlStatsAllowed(path) {
     return NHL_STATS_ALLOWED_PREFIXES.some(p => path.startsWith(p));
 }
@@ -17770,7 +17779,7 @@ export default {
                     allowed: NHL_STATS_ALLOWED_PREFIXES,
                 }), { status: 403, headers: { 'Content-Type': 'application/json', ...CORS } });
             }
-            const ttl = url.searchParams.get('final') === '1' ? 86400 : 30;
+            const ttl = statsPath.startsWith('/team/') ? NHL_STATS_TEAM_TTL : (url.searchParams.get('final') === '1' ? 86400 : 30);
             const upstream = `${NHL_STATS_BASE}${statsPath}${url.search}`;
             try {
                 const r = await fetch(upstream, {
