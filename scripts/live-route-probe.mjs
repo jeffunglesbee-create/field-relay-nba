@@ -138,6 +138,24 @@ console.log(`date    ${today}\n`)
       xRows: r.headers['x-nhlstats-rows'] ?? null })
 }
 
+// 1b — /nhl-stats/team/summary (docs/CC-CMD-2026-11-30-nhl-team-summary-route.md). Added on the owner's approval for field-tonight's Scout Gate C.
+// What it must show is what the consumer READS, not that the status was 200: 32 teams, and powerPlayPct / penaltyKillPct as FRACTIONS in 0..1 (a consumer that treats
+// 0.292 as 29.2 is wrong by a factor of 100 and nothing else would say so). The season is the NHL's: October to June belong to the year that started them.
+{
+  const d = new Date(today + 'T12:00:00Z')
+  const y = d.getUTCMonth() + 1 >= 9 ? d.getUTCFullYear() : d.getUTCFullYear() - 1
+  const seasonId = `${y}${y + 1}`
+  const r = await get(`/nhl-stats/team/summary?limit=-1&cayenneExp=${encodeURIComponent(`seasonId=${seasonId} and gameTypeId=2`)}`)
+  const rows = rowsOf(r.body)
+  const st = routeState({ status: r.status, headers: r.headers, rows })
+  const first = Array.isArray(r.body?.data) ? r.body.data[0] : null
+  const fraction = v => typeof v === 'number' && v >= 0 && v <= 1
+  const fields = first ? { powerPlayPct: first.powerPlayPct, penaltyKillPct: first.penaltyKillPct, faceoffWinPct: first.faceoffWinPct, teamFullName: first.teamFullName } : null
+  record('/nhl-stats/team/summary answers with 32 teams and PP% / PK% as fractions',
+    st === 'answered' && rows === 32 && first && fraction(first.powerPlayPct) && fraction(first.penaltyKillPct) ? 'PASS' : 'FAIL',
+    { status: r.status, routeState: st, rows, seasonId, fields, xState: r.headers['x-nhlstats-state'] ?? null })
+}
+
 // 2 — THE NEGATIVE CONTROL, AND A 403 IS NOT ENOUGH TO PASS IT.
 //
 // Run 38120962865 is why. This control reported PASS while the route above
