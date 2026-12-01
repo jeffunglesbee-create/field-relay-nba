@@ -198,6 +198,7 @@ import { analyticsEngine, recomputeNightStars, recomputePhase, recomputeMorningR
 import { validateUrl as validateBrowserUrl, browserQuick } from './browser-quick.js';
 // TEST-ONLY — drama score CPU cost measurement. Remove before any real migration ships.
 import { dramaScoreLive as dramaScoreLiveTest } from './drama-score-test.js';
+import { competitionNote } from './competition-note.js';
 
 // ── relayOperation() — field-relay-nba's analog of jubilant-bassoon's
 // fieldOperation() (CC-CMD-2026-07-12-relay-operation-primitive) ───────────
@@ -8914,6 +8915,7 @@ async function handleJournalismCycle(env, opts = {}) {
               homeTeamId: home?.team?.id != null && String(home.team.id) !== '' ? String(home.team.id) : null,
               awayTeamId: away?.team?.id != null && String(away.team.id) !== '' ? String(away.team.id) : null,
               phase: ev.season?.slug || comp?.notes?.[0]?.headline || null,
+              note: competitionNote(label, comp),
               ...mlsIds,
               // Captured for context-assembler R2 key lookups (NBA clutch +
               // NHL series + MLB ABS all key by 3-letter team abbreviation).
@@ -9005,6 +9007,7 @@ async function handleJournalismCycle(env, opts = {}) {
             home_team_id: gm.homeTeamId || null,
             away_team_id: gm.awayTeamId || null,
             phase: gm.phase || null,
+            note: gm.note || null,
             home_score: gm.homeScore,
             away_score: gm.awayScore,
             venue: gm.venue,
@@ -9123,6 +9126,7 @@ async function handleJournalismCycle(env, opts = {}) {
             home_team_id: gm.homeTeamId || null,
             away_team_id: gm.awayTeamId || null,
             phase: gm.phase || null,
+            note: gm.note || null,
             venue: gm.venue,
             start_time: gm.startTime || null,
             streams: (gm.broadcasts && gm.broadcasts.length) ? gm.broadcasts.join(', ') : null,
@@ -9175,6 +9179,7 @@ async function handleJournalismCycle(env, opts = {}) {
               homeTeamId: home?.team?.id != null && String(home.team.id) !== '' ? String(home.team.id) : null,
               awayTeamId: away?.team?.id != null && String(away.team.id) !== '' ? String(away.team.id) : null,
               phase: ev.season?.slug || comp?.notes?.[0]?.headline || null,
+              note: competitionNote(label, comp),
               homeScore: home?.score ?? null,
               awayScore: away?.score ?? null,
               periodNum: comp?.status?.period ?? null,
@@ -9239,6 +9244,7 @@ async function handleJournalismCycle(env, opts = {}) {
             home_team_id: gm.homeTeamId || null,
             away_team_id: gm.awayTeamId || null,
             phase: gm.phase || null,
+            note: gm.note || null,
             home_score: gm.homeScore,
             away_score: gm.awayScore,
             venue: gm.venue,

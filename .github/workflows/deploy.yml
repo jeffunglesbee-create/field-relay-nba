@@ -524,6 +524,13 @@ jobs:
           node scripts/check-aflw-archive-seed.mjs
           node scripts/check-aflw-archive-seed.mjs --mutate
 
+      # docs/CC-CMD-2026-12-01-game-note-from-espn-competition-notes.md. An NBA Cup game's note comes from ESPN's competition notes (NBA only), computed on both ESPN walks
+      # and sent by all three /archive/game bodies; field-tonight's Scout Gate D reads it.
+      - name: An NBA Cup game's note reaches the archive, for the NBA only
+        run: |
+          node scripts/check-competition-note.mjs
+          node scripts/check-competition-note.mjs --mutate
+
       # docs/CC-CMD-2026-11-07-wc-results-club-contamination.md. writeWCResult ran
       # for every soccer final and the live loop read the World Cup group table for
       # every live soccer game, so production wc_results held club cup rows (58
