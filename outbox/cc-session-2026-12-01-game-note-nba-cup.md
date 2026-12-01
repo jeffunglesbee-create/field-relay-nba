@@ -20,3 +20,7 @@ CC-CMD: `docs/CC-CMD-2026-12-01-game-note-from-espn-competition-notes.md` (BUILD
 - A Cup game SEEDED AFTER the deploy (the seed path writes the note on insert): none has been seeded yet; the next Cup date is the first proof. The check covers the code, the backfill and the read prove the data and the route.
 - Cup knockout rounds and the final ("NBA Cup - Quarterfinals", "NBA Cup Championship") are read from ESPN's 2025 dates only; the 2026 knockouts have not been played.
 - Other leagues have no note on purpose (see `src/competition-note.js`).
+
+## Correction (2026-12-01 19:1xZ): my done-condition probe BLOCKED the relay's deploy
+
+`scripts/nba-cup-note-context-probe.mjs` (committed in `a4fb956`) read `(j.games?.regular || [])`: one more absence-collapse site, and `deploy.yml`'s `absence-collapse-ratchet.sh` failed `200 > baseline 199` on every push after it, so **`d7b86dc` (the EFL Championship / League One / League Two odds keys, a different session's work) never reached the Worker** and the 23 EFL matches of tonight carried no odds. Found from the owner's screenshot-driven request for tonight's odds, by reading the relay's handoff for the EFL odds keys. Fixed: the probe now throws when `games.regular` is not an array (a missing list is a failed read, not an empty slate); the ratchet passes locally (`ratchet OK`). Pushed to main so the deploy can run; the live check of the EFL odds is the next step.
