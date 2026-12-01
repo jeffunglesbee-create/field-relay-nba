@@ -2,7 +2,7 @@
 
 **Repo:** field-relay-nba (reading) and jubilant-bassoon (`src/legacy/field.js`, the lists that drift) · **Branch:** main — commit directly, no feature branch or PR
 **Type:** B (a detector reporting a real mismatch between the relay and the client; no data is wrong) · **Filed:** 2026-11-24, by the 20:00Z daily read of the watches (0 credits, reads only)
-**Status:** PARTIAL — landed 2026-11-27 (relay `d6db52f2`, client `a5907ad5` to `5ef50c4d`; the owner's order "Approved to fix dead crons. Rule 42" chose the run-time decision, option 1). The live replay on the deployed client is `ok` with `clientSplitDrift` `[]` (run 45922733341). Not done: the watch clears only on a green SCHEDULED run, the first being Monday 2026-11-30 (`10 5 * * 1`); close this CC-CMD after reading it. **Confidence gate:** >= 95 before any commit.
+**Status:** DONE 2026-12-01 — read from the first scheduled run after the fix: `tennis-tier-ladders.yml` run 46465797534 (event schedule, created 2026-11-30T16:46Z, head `ea1c55a`) concluded success; its committed reading `outbox/tennis-tier-ladders-2026-11-30T16-47-06-357Z.json` has `summary.clientSplitDrift` equal to `[]` and `summary.clientDecisionReplay` with status `ok`, ran true, and coverage "checked 10 days, 9 with a drawable event, 9 I1 checks, 9 I2 checks; 9 had a candidate; pins reproduced 4 of 4". The watch's next log (`outbox/silently-dead-crons-2026-12-01T01-55-54-492Z.log`, run 46556768314) carries no `tennis-tier-ladders.yml` key in its new, carried or failing lists. Landed 2026-11-27 (relay `d6db52f2`, client `a5907ad5` to `5ef50c4d`; the owner's order "Approved to fix dead crons. Rule 42" chose the run-time decision, option 1). **Confidence gate:** >= 95 before any commit.
 
 ## What was read (2026-11-24)
 
