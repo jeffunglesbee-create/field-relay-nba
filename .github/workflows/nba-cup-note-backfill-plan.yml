@@ -1,0 +1,15 @@
+name: NBA Cup note backfill plan (dispatch only, read-only)
+
+# CC-CMD-2026-12-01-game-note-from-espn-competition-notes Task 4: reads ESPN for every date the archive holds NBA rows for and writes the (event id, note) pairs. Applies nothing.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    uses: ./.github/workflows/_reusable-probe.yml
+    with:
+      script: scripts/nba-cup-note-backfill-plan.mjs
+      commit_message: "chore: NBA Cup note backfill plan"
