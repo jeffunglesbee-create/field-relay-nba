@@ -16,16 +16,23 @@
 
   PASS  LEAGUES_LOCAL contains nothing the cron does not seed
 
-  Live half, 2026-11-26 (4 day(s) ago)
+  Live half, 2026-11-28 (3 day(s) ago)
 
   PASS  the archive answers for that date
   PASS  the payload carries games.regular / games.postseason, not a bare array
   competition            ESPN  archive
-  EFL League One            1        1
-  UEFA Europa League       18       18
-  UEFA Europa Conference League   18       18
-  NFL                       3        3
-  CFB                       1        1
+  NBA                       5        5
+  NHL                      13       14
+  EPL                       3        3
+  MLS                       6       12
+  La Liga                   4        4
+  Serie A                   3        3
+  Bundesliga                5        5
+  Ligue 1                   5        5
+  EFL Championship         10       10
+  EFL League One           11       11
+  EFL League Two           12       12
+  CFB                      53       53
 
   PASS  the date carried fixtures somewhere — otherwise a clean run is vacuous
   PASS  the archive returned rows for that date

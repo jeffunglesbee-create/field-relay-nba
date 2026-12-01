@@ -32,6 +32,28 @@ broadcast and `keyEvents` minutes.
 
 ---
 
+## GET /nhl-stats/team/summary (relay passthrough to api.nhle.com)
+
+Producer: the `/nhl-stats/*` route in `src/index.js` (`NHL_STATS_ALLOWED_PREFIXES`), a byte-for-byte passthrough of
+`https://api.nhle.com/stats/rest/en/team/summary`. Consumer: field-tonight, Scout's Gate C (a stat anomaly). Added 2026-11-30
+(`docs/CC-CMD-2026-11-30-nhl-team-summary-route.md`); the consumer's copy of this shape must be synced if it changes.
+
+Request the consumer sends: `?limit=-1&cayenneExp=seasonId=<YYYYYYYY> and gameTypeId=2` (regular season; `seasonId` is the two years run
+together, `20262027`).
+
+```
+{ "data": [ { "teamFullName": "Vegas Golden Knights", "teamId": 54, "seasonId": 20262027, "gamesPlayed": 28,
+              "powerPlayPct": 0.29213, "penaltyKillPct": 0.8..., "faceoffWinPct": 0.5..., "pointPct": 0.66071, ... } ], "total": 32 }
+```
+
+**THE PERCENTAGES ARE FRACTIONS (0..1), not percents.** `0.292` is 29.2%. A consumer that compares them with a percent-valued league
+average is wrong by a factor of 100. Measured 2026-11-30 (a runner, direct to the vendor): 32 rows, `powerPlayPct 0.29213` for Vegas.
+Not served: possession (`/team/shotshares` answered 500) and `/team/powerplay`, `/team/penaltykill` (nothing `/team/summary` lacks).
+A 200 with zero rows is a real answer and a different one from a failure; the relay states which in `X-NhlStats-State`.
+Cache: 1800 s (a team aggregate changes once per game).
+
+---
+
 ## bracket:updated (WebSocket)
 
 Producer: BracketDO (`src/bracket-do.js`)

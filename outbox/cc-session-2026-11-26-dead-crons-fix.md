@@ -90,3 +90,13 @@ Each is the recommendation filed in `docs/CC-CMD-2026-11-27-dead-crons-carry-for
 **Update 2026-11-27 20:05Z, read from the run:** the orphan STAGED claim below now has a verifier (another session's commits) and Repo guards is green on `e76bd1a2`, run 46058361014. The paragraph below is what was true at 02:00Z.
 
 **Not decided here, and not this session's:** the orphan STAGED claim in `docs/CC-CMD-2026-10-27-bsd-event-id-on-game-rows.md` (UEFA rows, waiting on the owner's word for a production archive write) that keeps Repo guards red; the delegation was read as covering the five items above and the CFL read, not another session's production write.
+
+## 9. Update 2026-12-01 (02:01Z) — Monday's tennis run and the watch, read
+
+**Tennis, as expected.** `tennis-tier-ladders.yml`, newest scheduled run: 46465797534, created 2026-11-30T16:46:47Z, head `ea1c55a`, concluded success (the two scheduled runs before it, 2026-11-23 and 2026-11-16, were failures). Reading `outbox/tennis-tier-ladders-2026-11-30T16-47-06-357Z.json`: `summary.clientSplitDrift` is `[]`; `summary.clientDecisionReplay` is `status ok`, `ran true`, coverage line "checked 10 days, 9 with a drawable event, 9 I1 checks, 9 I2 checks; 9 had a candidate; pins reproduced 4 of 4; trailing window: 7 of 7 read; vocabulary: 7 main-draw name(s) offered, 4 outside name(s) refused".
+
+**The watch, read from `outbox/silently-dead-crons-2026-12-01T01-55-54-492Z.log` (run 46556768314, scheduled, 01:52Z, conclusion failure):** `tennis-tier-ladders.yml` is in none of the new, carried or failing lists; `carried, already admitted : 0`; `NEW, not in the baseline : 1` (`field-laboratory` `drift-sentinel.yml`, red since at least 2026-11-29T20:16:56Z, latest 2026-12-01T01:38:33Z); `baseline entries resolved : 0`; `reviews overdue : 0`; `UNREAD (could not be read after retries ...) : 0 workflow(s), 0 whole repo(s)`. The failure conclusion is the one new key, which this session did not fix or admit.
+
+**What changed since the 2026-11-29 20:28Z log, which listed three new keys:** the tennis key and `field-laboratory` `live-check.yml` are gone. `live-check.yml` failed three scheduled runs (2026-11-27, 11-28, 11-29) and succeeded on 2026-11-30 at 14:21Z; why it recovered was not investigated.
+
+**Open, with unblock criteria (Rule 74):** `drift-sentinel.yml`. Blocked by the owner's decision to model the three EFL labels (Championship, League One, League Two) in the laboratory's `Sport` union, or to admit the key. Unblocked when: the owner says which. Verify: the next watch log lists no `drift-sentinel.yml` key and `NEW, not in the baseline : 0`.
