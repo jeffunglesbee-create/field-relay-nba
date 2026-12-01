@@ -1,0 +1,15 @@
+name: NBA Cup note, deployed /context/date probe (dispatch only, read-only)
+
+# CC-CMD-2026-12-01-game-note-from-espn-competition-notes done condition: a Group Play date's NBA rows carry "NBA Cup - Group Play" and a non-Cup date's carry none.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    uses: ./.github/workflows/_reusable-probe.yml
+    with:
+      script: scripts/nba-cup-note-context-probe.mjs
+      commit_message: "chore: NBA Cup note, deployed /context/date probe result"
