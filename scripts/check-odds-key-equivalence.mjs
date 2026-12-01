@@ -130,19 +130,24 @@ if (!shared) {
     nba: 'basketball_nba', wnba: 'basketball_wnba', nhl: 'icehockey_nhl', mlb: 'baseball_mlb',
     epl: 'soccer_epl', mls: 'soccer_usa_mls', 'la liga': 'soccer_spain_la_liga',
     'ligue 1': 'soccer_france_ligue_one', bundesliga: 'soccer_germany_bundesliga',
-    'serie a': 'soccer_italy_serie_a', cfl: 'americanfootball_cfl', cfb: 'americanfootball_ncaaf',
+    'serie a': 'soccer_italy_serie_a', 'efl championship': 'soccer_efl_champ',
+    'efl league one': 'soccer_england_league1', 'efl league two': 'soccer_england_league2',
+    cfl: 'americanfootball_cfl', cfb: 'americanfootball_ncaaf',
     nfl: 'americanfootball_nfl', ufl: 'americanfootball_ufl', afl: 'aussierules_afl', ipl: 'cricket_ipl',
   }
   const BASELINE_CRON = {
     'basketball|nba': 'basketball_nba', 'basketball|wnba': 'basketball_wnba',
     'hockey|nhl': 'icehockey_nhl', 'baseball|mlb': 'baseball_mlb',
-    'soccer|eng.1': 'soccer_epl', 'soccer|fifa.world': 'soccer_fifa_world_cup',
+    'soccer|eng.1': 'soccer_epl', 'soccer|eng.2': 'soccer_efl_champ',
+    'soccer|eng.3': 'soccer_england_league1', 'soccer|eng.4': 'soccer_england_league2',
+    'soccer|fifa.world': 'soccer_fifa_world_cup',
   }
   const BASELINE_AMBIENT = {
     nba: 'basketball_nba', nhl: 'icehockey_nhl', mlb: 'baseball_mlb', wnba: 'basketball_wnba',
     wc26: 'soccer_fifa_world_cup', epl: 'soccer_epl', mls: 'soccer_usa_mls',
     laliga: 'soccer_spain_la_liga', seriea: 'soccer_italy_serie_a',
     bundesliga: 'soccer_germany_bundesliga', ligue1: 'soccer_france_ligue_one',
+    eflchamp: 'soccer_efl_champ', eflone: 'soccer_england_league1', efltwo: 'soccer_england_league2',
   }
   for (const [name, base, now] of [
     ['archive', BASELINE_ARCHIVE, archiveShared],

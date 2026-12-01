@@ -48,13 +48,16 @@ export const ARCHIVE_SPORT_TO_ODDS_KEY = {
   'la liga':  'soccer_spain_la_liga',
   'ligue 1':  'soccer_france_ligue_one',
   bundesliga: 'soccer_germany_bundesliga',
-  'serie a':  'soccer_italy_serie_a',
-  cfl:        'americanfootball_cfl',
-  cfb:        'americanfootball_ncaaf',
-  nfl:        'americanfootball_nfl',
-  ufl:        'americanfootball_ufl',
-  afl:        'aussierules_afl',
-  ipl:        'cricket_ipl',
+  'serie a':          'soccer_italy_serie_a',
+  'efl championship': 'soccer_efl_champ',
+  'efl league one':   'soccer_england_league1',
+  'efl league two':   'soccer_england_league2',
+  cfl:                'americanfootball_cfl',
+  cfb:                'americanfootball_ncaaf',
+  nfl:                'americanfootball_nfl',
+  ufl:                'americanfootball_ufl',
+  afl:                'aussierules_afl',
+  ipl:                'cricket_ipl',
 };
 
 // Cron LEAGUES (sport, league) -> Odds API sport_key. Used when the journalism
@@ -66,6 +69,9 @@ export const CRON_SPORT_LEAGUE_TO_ODDS_KEY = {
   'hockey|nhl':           'icehockey_nhl',
   'baseball|mlb':         'baseball_mlb',
   'soccer|eng.1':         'soccer_epl',
+  'soccer|eng.2':         'soccer_efl_champ',
+  'soccer|eng.3':         'soccer_england_league1',
+  'soccer|eng.4':         'soccer_england_league2',
   'soccer|fifa.world':    'soccer_fifa_world_cup',
 };
 
@@ -84,6 +90,9 @@ export const AMBIENT_SPORT_TO_ODDS_KEY = {
   seriea:     'soccer_italy_serie_a',
   bundesliga: 'soccer_germany_bundesliga',
   ligue1:     'soccer_france_ligue_one',
+  eflchamp:   'soccer_efl_champ',
+  eflone:     'soccer_england_league1',
+  efltwo:     'soccer_england_league2',
 };
 
 /** Archive short code -> Odds API key. Case-insensitive; the column is uppercase. */
