@@ -1,0 +1,2777 @@
+{
+ "probedAt": "2026-12-01T14:02:51.249Z",
+ "dates": {
+  "20251031": {
+   "status": 200,
+   "events": [
+    {
+     "id": "401809502",
+     "name": "ATL @ IND",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809503",
+     "name": "BOS @ PHI",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": {
+      "type": "playoff",
+      "title": "Playoff Series",
+      "summary": "PHI wins series 4-3",
+      "completed": true,
+      "totalCompetitions": 7,
+      "competitors": [
+       {
+        "id": "20",
+        "uid": "s:40~l:46~t:20",
+        "wins": 4,
+        "ties": 0,
+        "href": "http://sports.core.api.espn.pvt/v2/sports/basketball/leagues/nba/seasons/2026/teams/20?lang=en&region=us"
+       },
+       {
+        "id": "2",
+        "uid": "s:40~l:46~t:2",
+        "wins": 3,
+        "ties": 0,
+        "href": "http://sports.core.api.espn.pvt/v2/sports/basketball/leagues/nba/seasons/2026/teams/2?lang=en&region=us"
+       }
+      ]
+     },
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809504",
+     "name": "TOR @ CLE",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": {
+      "type": "playoff",
+      "title": "Playoff Series",
+      "summary": "CLE wins series 4-3",
+      "completed": true,
+      "totalCompetitions": 7,
+      "competitors": [
+       {
+        "id": "5",
+        "uid": "s:40~l:46~t:5",
+        "wins": 4,
+        "ties": 0,
+        "href": "http://sports.core.api.espn.pvt/v2/sports/basketball/leagues/nba/seasons/2026/teams/5?lang=en&region=us"
+       },
+       {
+        "id": "28",
+        "uid": "s:40~l:46~t:28",
+        "wins": 3,
+        "ties": 0,
+        "href": "http://sports.core.api.espn.pvt/v2/sports/basketball/leagues/nba/seasons/2026/teams/28?lang=en&region=us"
+       }
+      ]
+     },
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809505",
+     "name": "NY @ CHI",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809506",
+     "name": "LAL @ MEM",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809507",
+     "name": "UTAH @ PHX",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809508",
+     "name": "DEN @ POR",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809509",
+     "name": "NO @ LAC",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    }
+   ]
+  },
+  "20251107": {
+   "status": 200,
+   "events": [
+    {
+     "id": "401809510",
+     "name": "BOS @ ORL",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809511",
+     "name": "CLE @ WSH",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809512",
+     "name": "TOR @ ATL",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809773",
+     "name": "DET @ BKN",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809774",
+     "name": "HOU @ SA",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809775",
+     "name": "CHA @ MIA",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809776",
+     "name": "DAL @ MEM",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809777",
+     "name": "CHI @ MIL",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809778",
+     "name": "UTAH @ MIN",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809779",
+     "name": "GS @ DEN",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809780",
+     "name": "OKC @ SAC",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    }
+   ]
+  },
+  "20251110": {
+   "status": 200,
+   "events": [
+    {
+     "id": "401810053",
+     "name": "LAL @ CHA",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401810054",
+     "name": "WSH @ DET",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401810055",
+     "name": "POR @ ORL",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401810056",
+     "name": "CLE @ MIA",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401810057",
+     "name": "SA @ CHI",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401810058",
+     "name": "MIL @ DAL",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401810059",
+     "name": "NO @ PHX",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401810060",
+     "name": "MIN @ UTAH",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401810061",
+     "name": "ATL @ LAC",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    }
+   ]
+  },
+  "20251114": {
+   "status": 200,
+   "events": [
+    {
+     "id": "401809781",
+     "name": "MIA @ NY",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809782",
+     "name": "BKN @ ORL",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809783",
+     "name": "PHI @ DET",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809784",
+     "name": "POR @ HOU",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809785",
+     "name": "CHA @ MIL",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809786",
+     "name": "SAC @ MIN",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809787",
+     "name": "LAL @ NO",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809788",
+     "name": "LAC @ DAL",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809789",
+     "name": "GS @ SA",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    }
+   ]
+  },
+  "20251121": {
+   "status": 200,
+   "events": [
+    {
+     "id": "401809790",
+     "name": "IND @ CLE",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809791",
+     "name": "BKN @ BOS",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809792",
+     "name": "WSH @ TOR",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809793",
+     "name": "MIA @ CHI",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809794",
+     "name": "NO @ DAL",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809795",
+     "name": "MIN @ PHX",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809796",
+     "name": "DEN @ HOU",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809797",
+     "name": "OKC @ UTAH",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809798",
+     "name": "POR @ GS",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    }
+   ]
+  },
+  "20251128": {
+   "status": 200,
+   "events": [
+    {
+     "id": "401809811",
+     "name": "CLE @ ATL",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809812",
+     "name": "PHI @ BKN",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809813",
+     "name": "CHI @ CHA",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809814",
+     "name": "ORL @ DET",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": {
+      "type": "playoff",
+      "title": "Playoff Series",
+      "summary": "DET wins series 4-3",
+      "completed": true,
+      "totalCompetitions": 7,
+      "competitors": [
+       {
+        "id": "8",
+        "uid": "s:40~l:46~t:8",
+        "wins": 4,
+        "ties": 0,
+        "href": "http://sports.core.api.espn.pvt/v2/sports/basketball/leagues/nba/seasons/2026/teams/8?lang=en&region=us"
+       },
+       {
+        "id": "19",
+        "uid": "s:40~l:46~t:19",
+        "wins": 3,
+        "ties": 0,
+        "href": "http://sports.core.api.espn.pvt/v2/sports/basketball/leagues/nba/seasons/2026/teams/19?lang=en&region=us"
+       }
+      ]
+     },
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809815",
+     "name": "WSH @ IND",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809816",
+     "name": "MIL @ NY",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809817",
+     "name": "PHX @ OKC",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": {
+      "type": "playoff",
+      "title": "Playoff Series",
+      "summary": "OKC wins series 4-0",
+      "completed": true,
+      "totalCompetitions": 7,
+      "competitors": [
+       {
+        "id": "25",
+        "uid": "s:40~l:46~t:25",
+        "wins": 4,
+        "ties": 0,
+        "href": "http://sports.core.api.espn.pvt/v2/sports/basketball/leagues/nba/seasons/2026/teams/25?lang=en&region=us"
+       },
+       {
+        "id": "21",
+        "uid": "s:40~l:46~t:21",
+        "wins": 0,
+        "ties": 0,
+        "href": "http://sports.core.api.espn.pvt/v2/sports/basketball/leagues/nba/seasons/2026/teams/21?lang=en&region=us"
+       }
+      ]
+     },
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809818",
+     "name": "SA @ DEN",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809819",
+     "name": "SAC @ UTAH",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809820",
+     "name": "DAL @ LAL",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809821",
+     "name": "MEM @ LAC",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    }
+   ]
+  },
+  "20251209": {
+   "status": 200,
+   "events": [
+    {
+     "id": "401809833",
+     "name": "MIA @ ORL",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Quarterfinals"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809834",
+     "name": "NY @ TOR",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Quarterfinals"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    }
+   ]
+  },
+  "20251210": {
+   "status": 200,
+   "events": [
+    {
+     "id": "401809835",
+     "name": "PHX @ OKC",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Quarterfinals"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": {
+      "type": "playoff",
+      "title": "Playoff Series",
+      "summary": "OKC wins series 4-0",
+      "completed": true,
+      "totalCompetitions": 7,
+      "competitors": [
+       {
+        "id": "25",
+        "uid": "s:40~l:46~t:25",
+        "wins": 4,
+        "ties": 0,
+        "href": "http://sports.core.api.espn.pvt/v2/sports/basketball/leagues/nba/seasons/2026/teams/25?lang=en&region=us"
+       },
+       {
+        "id": "21",
+        "uid": "s:40~l:46~t:21",
+        "wins": 0,
+        "ties": 0,
+        "href": "http://sports.core.api.espn.pvt/v2/sports/basketball/leagues/nba/seasons/2026/teams/21?lang=en&region=us"
+       }
+      ]
+     },
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809836",
+     "name": "SA @ LAL",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Quarterfinals"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    }
+   ]
+  },
+  "20251213": {
+   "status": 200,
+   "events": [
+    {
+     "id": "401809837",
+     "name": "NY VS ORL",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Semifinals"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401809838",
+     "name": "SA VS OKC",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Semifinals"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": {
+      "type": "playoff",
+      "title": "Playoff Series",
+      "summary": "SA wins series 4-3",
+      "completed": true,
+      "totalCompetitions": 7,
+      "competitors": [
+       {
+        "id": "25",
+        "uid": "s:40~l:46~t:25",
+        "wins": 3,
+        "ties": 0,
+        "href": "http://sports.core.api.espn.pvt/v2/sports/basketball/leagues/nba/seasons/2026/teams/25?lang=en&region=us"
+       },
+       {
+        "id": "24",
+        "uid": "s:40~l:46~t:24",
+        "wins": 4,
+        "ties": 0,
+        "href": "http://sports.core.api.espn.pvt/v2/sports/basketball/leagues/nba/seasons/2026/teams/24?lang=en&region=us"
+       }
+      ]
+     },
+     "groupId": null,
+     "leagueSlug": null
+    }
+   ]
+  },
+  "20251216": {
+   "status": 200,
+   "events": [
+    {
+     "id": "401809839",
+     "name": "SA VS NY",
+     "season": {
+      "year": 2026,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup Championship"
+      }
+     ],
+     "competitionType": {
+      "id": "39",
+      "abbreviation": "CC"
+     },
+     "series": {
+      "type": "playoff",
+      "title": "Playoff Series",
+      "summary": "NY wins series 4-1",
+      "completed": true,
+      "totalCompetitions": 7,
+      "competitors": [
+       {
+        "id": "18",
+        "uid": "s:40~l:46~t:18",
+        "wins": 4,
+        "ties": 0,
+        "href": "http://sports.core.api.espn.pvt/v2/sports/basketball/leagues/nba/seasons/2026/teams/18?lang=en&region=us"
+       },
+       {
+        "id": "24",
+        "uid": "s:40~l:46~t:24",
+        "wins": 1,
+        "ties": 0,
+        "href": "http://sports.core.api.espn.pvt/v2/sports/basketball/leagues/nba/seasons/2026/teams/24?lang=en&region=us"
+       }
+      ]
+     },
+     "groupId": null,
+     "leagueSlug": null
+    }
+   ]
+  },
+  "20261030": {
+   "status": 200,
+   "events": [
+    {
+     "id": "401909277",
+     "name": "CHA @ WSH",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909278",
+     "name": "CHI @ BOS",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909279",
+     "name": "DET @ BKN",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909280",
+     "name": "NY @ PHI",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909281",
+     "name": "ORL @ TOR",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909282",
+     "name": "IND @ MIA",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909283",
+     "name": "HOU @ DAL",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909284",
+     "name": "LAC @ MIN",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909285",
+     "name": "LAL @ GS",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909286",
+     "name": "DEN @ PHX",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    }
+   ]
+  },
+  "20261106": {
+   "status": 200,
+   "events": [
+    {
+     "id": "401909287",
+     "name": "WSH @ ATL",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909288",
+     "name": "BOS @ CHA",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909289",
+     "name": "PHI @ CLE",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909290",
+     "name": "UTAH @ DAL",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909291",
+     "name": "OKC @ MEM",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909292",
+     "name": "TOR @ MIL",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909293",
+     "name": "MIN @ NO",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909294",
+     "name": "POR @ LAL",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909295",
+     "name": "SA @ SAC",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    }
+   ]
+  },
+  "20261113": {
+   "status": 200,
+   "events": [
+    {
+     "id": "401909296",
+     "name": "NY @ IND",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909297",
+     "name": "MIL @ ORL",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909298",
+     "name": "CLE @ MIA",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909299",
+     "name": "ATL @ CHI",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909300",
+     "name": "MEM @ NO",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909301",
+     "name": "UTAH @ HOU",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909302",
+     "name": "GS @ SA",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909303",
+     "name": "POR @ SAC",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909304",
+     "name": "OKC @ LAC",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    }
+   ]
+  },
+  "20261120": {
+   "status": 200,
+   "events": [
+    {
+     "id": "401909305",
+     "name": "CHA @ ATL",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909306",
+     "name": "ORL @ BKN",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909307",
+     "name": "IND @ CLE",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909308",
+     "name": "TOR @ DET",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909309",
+     "name": "WSH @ CHI",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909310",
+     "name": "NO @ OKC",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909311",
+     "name": "PHX @ UTAH",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909312",
+     "name": "HOU @ DEN",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909313",
+     "name": "SAC @ LAL",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    }
+   ]
+  },
+  "20261127": {
+   "status": 200,
+   "events": [
+    {
+     "id": "401909326",
+     "name": "MIA @ NY",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909327",
+     "name": "MIL @ DET",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909328",
+     "name": "PHI @ IND",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909329",
+     "name": "BKN @ TOR",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909330",
+     "name": "ATL @ BOS",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909331",
+     "name": "MEM @ MIN",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909332",
+     "name": "DAL @ PHX",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909333",
+     "name": "LAL @ SA",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909334",
+     "name": "DEN @ UTAH",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909335",
+     "name": "NO @ LAC",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401909336",
+     "name": "GS @ POR",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    }
+   ]
+  },
+  "20261130": {
+   "status": 200,
+   "events": [
+    {
+     "id": "401910061",
+     "name": "WSH @ CHA",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401910062",
+     "name": "DEN @ DET",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401910063",
+     "name": "OKC @ BKN",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401910064",
+     "name": "LAL @ HOU",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401910065",
+     "name": "BOS @ DAL",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401910066",
+     "name": "SA @ MIL",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    },
+    {
+     "id": "401910067",
+     "name": "NO @ SAC",
+     "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "notes": [],
+     "competitionType": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "series": null,
+     "groupId": null,
+     "leagueSlug": null
+    }
+   ]
+  }
+ }
+}
