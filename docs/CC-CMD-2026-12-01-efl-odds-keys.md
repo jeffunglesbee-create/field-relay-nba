@@ -1,6 +1,6 @@
 # CC-CMD-2026-12-01 — Enable The Odds API for EFL Championship, League One, and League Two
 
-**Status:** EXECUTED (owner approved 2026-12-01; code landed on `main`)
+**Status:** PARTIAL — code landed on `main` (`d7b86dc`, owner approved 2026-12-01); live Worker deploy blocked by pre-existing absence-collapse ratchet in `scripts/nba-cup-note-context-probe.mjs`
 **Repo:** `jeffunglesbee-create/field-relay-nba`
 
 ## 1. Verified Premises (probed 2026-12-01)
