@@ -1,0 +1,129 @@
+{
+ "probedAt": "2026-12-01T14:18:24.212Z",
+ "cupDate": {
+  "date": "2026-11-27",
+  "status": 200,
+  "nba": [
+   {
+    "id": "NBA_2026-11-27_e401909326",
+    "home": "Knicks",
+    "away": "Heat",
+    "note": "NBA Cup - Group Play"
+   },
+   {
+    "id": "NBA_2026-11-27_e401909327",
+    "home": "Pistons",
+    "away": "Bucks",
+    "note": "NBA Cup - Group Play"
+   },
+   {
+    "id": "NBA_2026-11-27_e401909328",
+    "home": "Pacers",
+    "away": "76ers",
+    "note": "NBA Cup - Group Play"
+   },
+   {
+    "id": "NBA_2026-11-27_e401909329",
+    "home": "Raptors",
+    "away": "Nets",
+    "note": "NBA Cup - Group Play"
+   },
+   {
+    "id": "NBA_2026-11-27_e401909330",
+    "home": "Celtics",
+    "away": "Hawks",
+    "note": "NBA Cup - Group Play"
+   },
+   {
+    "id": "NBA_2026-11-27_e401909331",
+    "home": "Timberwolves",
+    "away": "Grizzlies",
+    "note": "NBA Cup - Group Play"
+   },
+   {
+    "id": "NBA_2026-11-27_e401909332",
+    "home": "Suns",
+    "away": "Mavericks",
+    "note": "NBA Cup - Group Play"
+   },
+   {
+    "id": "NBA_2026-11-27_e401909333",
+    "home": "Spurs",
+    "away": "Lakers",
+    "note": "NBA Cup - Group Play"
+   },
+   {
+    "id": "NBA_2026-11-27_e401909334",
+    "home": "Jazz",
+    "away": "Nuggets",
+    "note": "NBA Cup - Group Play"
+   },
+   {
+    "id": "NBA_2026-11-27_e401909335",
+    "home": "Clippers",
+    "away": "Pelicans",
+    "note": "NBA Cup - Group Play"
+   },
+   {
+    "id": "NBA_2026-11-27_e401909336",
+    "home": "Trail Blazers",
+    "away": "Warriors",
+    "note": "NBA Cup - Group Play"
+   }
+  ]
+ },
+ "controlDate": {
+  "date": "2026-11-30",
+  "status": 200,
+  "nba": [
+   {
+    "id": "NBA_2026-11-30_e401910061",
+    "home": "Hornets",
+    "away": "Wizards",
+    "note": null
+   },
+   {
+    "id": "NBA_2026-11-30_e401910062",
+    "home": "Pistons",
+    "away": "Nuggets",
+    "note": null
+   },
+   {
+    "id": "NBA_2026-11-30_e401910063",
+    "home": "Nets",
+    "away": "Thunder",
+    "note": null
+   },
+   {
+    "id": "NBA_2026-11-30_e401910064",
+    "home": "Rockets",
+    "away": "Lakers",
+    "note": null
+   },
+   {
+    "id": "NBA_2026-11-30_e401910065",
+    "home": "Mavericks",
+    "away": "Celtics",
+    "note": null
+   },
+   {
+    "id": "NBA_2026-11-30_e401910066",
+    "home": "Bucks",
+    "away": "Spurs",
+    "note": null
+   },
+   {
+    "id": "NBA_2026-11-30_e401910067",
+    "home": "Kings",
+    "away": "Pelicans",
+    "note": null
+   }
+  ]
+ },
+ "assertions": {
+  "cupDateEveryNbaRowHasACupNote": true,
+  "controlDateNbaRowsHaveNoNote": true,
+  "cupRows": 11,
+  "controlRows": 7
+ }
+}
