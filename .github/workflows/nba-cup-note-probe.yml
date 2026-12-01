@@ -1,0 +1,15 @@
+name: NBA Cup note probe (dispatch only)
+
+# CC-CMD-2026-12-01-game-note-from-espn-competition-notes, Rule 68 pre-build probe: what ESPN's public NBA scoreboard carries on an NBA Cup event. The sandbox cannot reach ESPN, so a runner reads it.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    uses: ./.github/workflows/_reusable-probe.yml
+    with:
+      script: scripts/nba-cup-note-probe.mjs
+      commit_message: "chore: NBA Cup note probe result"
