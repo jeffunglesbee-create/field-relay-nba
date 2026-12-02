@@ -1,0 +1,531 @@
+{
+  "at": "2026-12-02T17:27:35.151Z",
+  "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
+  "date": "2026-12-02",
+  "season": 2027,
+  "counts": {
+    "events": 71,
+    "sides": 142,
+    "teams": 365,
+    "ratings": 365,
+    "conferences": 34
+  },
+  "teamKeys": [
+    "id",
+    "sourceId",
+    "school",
+    "mascot",
+    "abbreviation",
+    "displayName",
+    "shortDisplayName",
+    "primaryColor",
+    "secondaryColor",
+    "currentVenueId",
+    "currentVenue",
+    "currentCity",
+    "currentState",
+    "conferenceId",
+    "conference",
+    "logos"
+  ],
+  "ratingsKeys": [
+    "season",
+    "teamId",
+    "team",
+    "conference",
+    "offensiveRating",
+    "defensiveRating",
+    "netRating",
+    "rankings"
+  ],
+  "joins": [
+    {
+      "method": "ESPN team id = vendor sourceId",
+      "sides": 142,
+      "matched": 134,
+      "ambiguous": 0,
+      "unmatched": 8,
+      "unmatchedKeys": [
+        "3243 (none)",
+        "2496 (none)",
+        "112706 (none)",
+        "130198 (none)",
+        "3174 (none)",
+        "3090 (none)",
+        "535 (none)",
+        "2202 (none)"
+      ]
+    },
+    {
+      "method": "displayName",
+      "sides": 142,
+      "matched": 134,
+      "ambiguous": 0,
+      "unmatched": 8,
+      "unmatchedKeys": [
+        "Bob Jones Bruins (none)",
+        "Piedmont Lions (none)",
+        "Penn State York Nittany Lions (none)",
+        "Penn State Scranton Nittany Lions (none)",
+        "Trinity College of Jacksonville Eagles (none)",
+        "Randall Saints (none)",
+        "Haskell Jayhawks (none)",
+        "Eastern Oregon Mountaineers (none)"
+      ]
+    },
+    {
+      "method": "shortDisplayName",
+      "sides": 142,
+      "matched": 132,
+      "ambiguous": 0,
+      "unmatched": 10,
+      "unmatchedKeys": [
+        "Bob Jones (none)",
+        "Piedmont (none)",
+        "PSU York (none)",
+        "PSU Scranton (none)",
+        "Trinity Co Jax (none)",
+        "Coastal (none)",
+        "West Florida (none)",
+        "Randall (none)",
+        "Haskell (none)",
+        "Eastern Oregon (none)"
+      ]
+    },
+    {
+      "method": "abbreviation",
+      "sides": 142,
+      "matched": 132,
+      "ambiguous": 0,
+      "unmatched": 10,
+      "unmatchedKeys": [
+        "BOBJ (none)",
+        "PDMT (none)",
+        "PSUY (none)",
+        "PSSC (none)",
+        "TCJ (none)",
+        "UWF (none)",
+        "BTLR (none)",
+        "RDLL (none)",
+        "HSKL (none)",
+        "EOU (none)"
+      ]
+    }
+  ],
+  "ratingsJoin": {
+    "teams": 365,
+    "ratings": 365,
+    "ratingsWithATeam": 365,
+    "teamsWithARating": 365
+  },
+  "conferenceTable": [
+    {
+      "conference": "Big Ten",
+      "teams": 18,
+      "unranked": 0,
+      "best": 1,
+      "median": 58,
+      "worst": 187
+    },
+    {
+      "conference": "Big 12",
+      "teams": 16,
+      "unranked": 0,
+      "best": 2,
+      "median": 40.5,
+      "worst": 263
+    },
+    {
+      "conference": "SEC",
+      "teams": 16,
+      "unranked": 0,
+      "best": 3,
+      "median": 38.5,
+      "worst": 151
+    },
+    {
+      "conference": "Big East",
+      "teams": 11,
+      "unranked": 0,
+      "best": 8,
+      "median": 51,
+      "worst": 111
+    },
+    {
+      "conference": "ACC",
+      "teams": 18,
+      "unranked": 0,
+      "best": 9,
+      "median": 62.5,
+      "worst": 259
+    },
+    {
+      "conference": "Pac-12",
+      "teams": 9,
+      "unranked": 0,
+      "best": 9,
+      "median": 69,
+      "worst": 220
+    },
+    {
+      "conference": "WCC",
+      "teams": 10,
+      "unranked": 0,
+      "best": 33,
+      "median": 135.5,
+      "worst": 255
+    },
+    {
+      "conference": "Big West",
+      "teams": 12,
+      "unranked": 0,
+      "best": 36,
+      "median": 168.5,
+      "worst": 357
+    },
+    {
+      "conference": "Mountain West",
+      "teams": 10,
+      "unranked": 0,
+      "best": 37,
+      "median": 136.5,
+      "worst": 286
+    },
+    {
+      "conference": "American",
+      "teams": 13,
+      "unranked": 0,
+      "best": 40,
+      "median": 195,
+      "worst": 272
+    },
+    {
+      "conference": "SoCon",
+      "teams": 11,
+      "unranked": 0,
+      "best": 49,
+      "median": 218,
+      "worst": 266
+    },
+    {
+      "conference": "MAC",
+      "teams": 12,
+      "unranked": 0,
+      "best": 51,
+      "median": 173,
+      "worst": 255
+    },
+    {
+      "conference": "Horizon",
+      "teams": 12,
+      "unranked": 0,
+      "best": 53,
+      "median": 242.5,
+      "worst": 363
+    },
+    {
+      "conference": "A-10",
+      "teams": 14,
+      "unranked": 0,
+      "best": 53,
+      "median": 98.5,
+      "worst": 307
+    },
+    {
+      "conference": "MVC",
+      "teams": 11,
+      "unranked": 0,
+      "best": 73,
+      "median": 200,
+      "worst": 299
+    },
+    {
+      "conference": "Big South",
+      "teams": 9,
+      "unranked": 0,
+      "best": 74,
+      "median": 283,
+      "worst": 339
+    },
+    {
+      "conference": "Southland",
+      "teams": 12,
+      "unranked": 0,
+      "best": 76,
+      "median": 247.5,
+      "worst": 335
+    },
+    {
+      "conference": "CUSA",
+      "teams": 10,
+      "unranked": 0,
+      "best": 82,
+      "median": 199,
+      "worst": 290
+    },
+    {
+      "conference": "Sun Belt",
+      "teams": 14,
+      "unranked": 0,
+      "best": 96,
+      "median": 230,
+      "worst": 339
+    },
+    {
+      "conference": "OVC",
+      "teams": 9,
+      "unranked": 0,
+      "best": 98,
+      "median": 299,
+      "worst": 360
+    },
+    {
+      "conference": "Summit",
+      "teams": 8,
+      "unranked": 0,
+      "best": 104,
+      "median": 257.5,
+      "worst": 327
+    },
+    {
+      "conference": "Big Sky",
+      "teams": 11,
+      "unranked": 0,
+      "best": 105,
+      "median": 263,
+      "worst": 352
+    },
+    {
+      "conference": "Patriot",
+      "teams": 10,
+      "unranked": 0,
+      "best": 112,
+      "median": 285.5,
+      "worst": 355
+    },
+    {
+      "conference": "UAC",
+      "teams": 9,
+      "unranked": 0,
+      "best": 114,
+      "median": 201,
+      "worst": 315
+    },
+    {
+      "conference": "Am. East",
+      "teams": 9,
+      "unranked": 0,
+      "best": 117,
+      "median": 239,
+      "worst": 358
+    },
+    {
+      "conference": "Ivy",
+      "teams": 8,
+      "unranked": 0,
+      "best": 127,
+      "median": 187.5,
+      "worst": 258
+    },
+    {
+      "conference": "CAA",
+      "teams": 13,
+      "unranked": 0,
+      "best": 133,
+      "median": 173,
+      "worst": 313
+    },
+    {
+      "conference": "MEAC",
+      "teams": 8,
+      "unranked": 0,
+      "best": 148,
+      "median": 311,
+      "worst": 359
+    },
+    {
+      "conference": "Metro",
+      "teams": 13,
+      "unranked": 0,
+      "best": 151,
+      "median": 297,
+      "worst": 361
+    },
+    {
+      "conference": "SWAC",
+      "teams": 12,
+      "unranked": 0,
+      "best": 169,
+      "median": 335,
+      "worst": 365
+    },
+    {
+      "conference": "ASUN",
+      "teams": 8,
+      "unranked": 0,
+      "best": 180,
+      "median": 259.5,
+      "worst": 337
+    },
+    {
+      "conference": "NEC",
+      "teams": 9,
+      "unranked": 0,
+      "best": 283,
+      "median": 311,
+      "worst": 331
+    }
+  ],
+  "tonight": [
+    {
+      "conference": "(unjoined)",
+      "gamesWithEitherSide": 8,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "Patriot",
+      "gamesWithEitherSide": 7,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "Big South",
+      "gamesWithEitherSide": 7,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "American",
+      "gamesWithEitherSide": 7,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "CAA",
+      "gamesWithEitherSide": 7,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "Sun Belt",
+      "gamesWithEitherSide": 7,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "MAC",
+      "gamesWithEitherSide": 6,
+      "gamesWithBothSides": 6
+    },
+    {
+      "conference": "ACC",
+      "gamesWithEitherSide": 6,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "ASUN",
+      "gamesWithEitherSide": 5,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "SEC",
+      "gamesWithEitherSide": 5,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "Am. East",
+      "gamesWithEitherSide": 4,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "Big Ten",
+      "gamesWithEitherSide": 4,
+      "gamesWithBothSides": 3
+    },
+    {
+      "conference": "Horizon",
+      "gamesWithEitherSide": 4,
+      "gamesWithBothSides": 4
+    },
+    {
+      "conference": "UAC",
+      "gamesWithEitherSide": 4,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "OVC",
+      "gamesWithEitherSide": 4,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "MVC",
+      "gamesWithEitherSide": 4,
+      "gamesWithBothSides": 1
+    },
+    {
+      "conference": "Big 12",
+      "gamesWithEitherSide": 4,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "A-10",
+      "gamesWithEitherSide": 4,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "Mountain West",
+      "gamesWithEitherSide": 4,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "SWAC",
+      "gamesWithEitherSide": 3,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "Ivy",
+      "gamesWithEitherSide": 3,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "Big East",
+      "gamesWithEitherSide": 3,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "Pac-12",
+      "gamesWithEitherSide": 3,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "WCC",
+      "gamesWithEitherSide": 3,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "SoCon",
+      "gamesWithEitherSide": 2,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "MEAC",
+      "gamesWithEitherSide": 2,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "CUSA",
+      "gamesWithEitherSide": 2,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "NEC",
+      "gamesWithEitherSide": 2,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "Southland",
+      "gamesWithEitherSide": 2,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "Metro",
+      "gamesWithEitherSide": 1,
+      "gamesWithBothSides": 1
+    }
+  ]
+}

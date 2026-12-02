@@ -1,0 +1,81 @@
+relay https://field-relay-nba.jeffunglesbee.workers.dev  date 2026-12-02  season 2027
+reads: ESPN board 200 (1277579 bytes)  /cbbd/teams 200 (495467)  /cbbd/ratings/adjusted 200 (67588)  /cbbd/conferences 200 (3404)
+counts: 71 events, 142 sides, 365 vendor teams, 365 ratings rows, 34 vendor conferences
+vendor team row keys: id, sourceId, school, mascot, abbreviation, displayName, shortDisplayName, primaryColor, secondaryColor, currentVenueId, currentVenue, currentCity, currentState, conferenceId, conference, logos
+vendor ratings row keys: season, teamId, team, conference, offensiveRating, defensiveRating, netRating, rankings   rankings keys: offense, defense, net
+
+JOIN of every side on ESPN's board to the vendor's team table, by key:
+  ESPN team id = vendor sourceId     matched  134 of 142   ambiguous 0   none 8   e.g. 3243 (none); 2496 (none); 112706 (none); 130198 (none); 3174 (none); 3090 (none); 535 (none); 2202 (none)
+  displayName                        matched  134 of 142   ambiguous 0   none 8   e.g. Bob Jones Bruins (none); Piedmont Lions (none); Penn State York Nittany Lions (none); Penn State Scranton Nittany Lions (none); Trinity College of Jacksonville Eagles (none); Randall Saints (none); Haskell Jayhawks (none); Eastern Oregon Mountaineers (none)
+  shortDisplayName                   matched  132 of 142   ambiguous 0   none 10   e.g. Bob Jones (none); Piedmont (none); PSU York (none); PSU Scranton (none); Trinity Co Jax (none); Coastal (none); West Florida (none); Randall (none)
+  abbreviation                       matched  132 of 142   ambiguous 0   none 10   e.g. BOBJ (none); PDMT (none); PSUY (none); PSSC (none); TCJ (none); UWF (none); BTLR (none); RDLL (none)
+ratings rows with a team row: 365 of 365; team rows with a rating: 365 of 365
+
+CONFERENCES on the vendor's ratings rows (teams; best / median / worst of the vendor's own net rank), best first:
+  Big Ten                       18 teams      1 /    58 /  187
+  Big 12                        16 teams      2 /  40.5 /  263
+  SEC                           16 teams      3 /  38.5 /  151
+  Big East                      11 teams      8 /    51 /  111
+  ACC                           18 teams      9 /  62.5 /  259
+  Pac-12                         9 teams      9 /    69 /  220
+  WCC                           10 teams     33 / 135.5 /  255
+  Big West                      12 teams     36 / 168.5 /  357
+  Mountain West                 10 teams     37 / 136.5 /  286
+  American                      13 teams     40 /   195 /  272
+  SoCon                         11 teams     49 /   218 /  266
+  MAC                           12 teams     51 /   173 /  255
+  Horizon                       12 teams     53 / 242.5 /  363
+  A-10                          14 teams     53 /  98.5 /  307
+  MVC                           11 teams     73 /   200 /  299
+  Big South                      9 teams     74 /   283 /  339
+  Southland                     12 teams     76 / 247.5 /  335
+  CUSA                          10 teams     82 /   199 /  290
+  Sun Belt                      14 teams     96 /   230 /  339
+  OVC                            9 teams     98 /   299 /  360
+  Summit                         8 teams    104 / 257.5 /  327
+  Big Sky                       11 teams    105 /   263 /  352
+  Patriot                       10 teams    112 / 285.5 /  355
+  UAC                            9 teams    114 /   201 /  315
+  Am. East                       9 teams    117 /   239 /  358
+  Ivy                            8 teams    127 / 187.5 /  258
+  CAA                           13 teams    133 /   173 /  313
+  MEAC                           8 teams    148 /   311 /  359
+  Metro                         13 teams    151 /   297 /  361
+  SWAC                          12 teams    169 /   335 /  365
+  ASUN                           8 teams    180 / 259.5 /  337
+  NEC                            9 teams    283 /   311 /  331
+
+CONFERENCES TONIGHT (2026-12-02, joined by ESPN team id = vendor sourceId): games with either side / both sides in it
+  (unjoined)                     8 /   0
+  Patriot                        7 /   0
+  Big South                      7 /   0
+  American                       7 /   0
+  CAA                            7 /   0
+  Sun Belt                       7 /   0
+  MAC                            6 /   6
+  ACC                            6 /   0
+  ASUN                           5 /   0
+  SEC                            5 /   0
+  Am. East                       4 /   0
+  Big Ten                        4 /   3
+  Horizon                        4 /   4
+  UAC                            4 /   0
+  OVC                            4 /   0
+  MVC                            4 /   1
+  Big 12                         4 /   0
+  A-10                           4 /   0
+  Mountain West                  4 /   0
+  SWAC                           3 /   0
+  Ivy                            3 /   0
+  Big East                       3 /   0
+  Pac-12                         3 /   0
+  WCC                            3 /   0
+  SoCon                          2 /   0
+  MEAC                           2 /   0
+  CUSA                           2 /   0
+  NEC                            2 /   0
+  Southland                      2 /   0
+  Metro                          1 /   1
+
+COVERAGE: 142 sides over 71 events on ONE day (2026-12-02); the join keys are tried against 365 vendor team rows of season 2027; four keys. NOT covered: another day, a team the vendor lacks for this season, a name ESPN changes tomorrow, and whether the vendor's ratings are current to the day (its rows carry no date).
+wrote outbox/cbb-board-probe-20261202T172735Z.json
