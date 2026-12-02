@@ -4,7 +4,7 @@ relay https://field-relay-nba.jeffunglesbee.workers.dev  date 2026-12-02  season
   PASS  cache-hit-on-second-read   second read x-field-proxy=relay-cbbd-kv, byte-identical=true
   PASS  ratings-200                status 200, rows 365
   PASS  teams-200                  status 200, rows 365
-  FAIL  scoreboard-200             status 429, games n/a
+  PASS  scoreboard-200             status 200, games 152
   PASS  refuse-path                status 403, x-relay-error=cbbd-path-not-allowed
   PASS  refuse-param               status 400, x-relay-error=cbbd-param-not-allowed
   PASS  refuse-season              status 400, x-relay-error=cbbd-param-invalid
@@ -15,8 +15,8 @@ relay https://field-relay-nba.jeffunglesbee.workers.dev  date 2026-12-02  season
   PASS  v2-ids-match-espn          relay 71 games, ESPN groups=50&limit=400 71 events: 0 ESPN event(s) missing from the relay, 0 relay game(s) not on ESPN's board
   PASS  v2-query-discriminates     ESPN default board 7 vs groups=50&limit=400 71: a relay that dropped the query would be caught today
   PASS  v2-shape                   0 game(s) off shape
-  PASS  v2-live-labels             0 live: none (VACUOUS: no game was live, so no live label was judged)
+  PASS  v2-live-labels             2 live: H1
   PASS  v2-source-stamped          x-field-source=aflapi.afl.com.au + api-web.nhle.com + api.squiggle.com.au + api.the-odds-api.com + d1:ARCHIVE_DB + d1:WC2026_DB + do:BRACKET_DO + do:GAME_DO + espn-primary-forced-failure.invalid + kaliaflstats.com + kv:FIELD_JOURNALISM + kv:JOURNALISM_QUEUE + r2:FIELD_DATA + site.api.espn.com + sports.bzzoiro.com
 COVERAGE: 18 checks over 12 relay responses and two ESPN reads (the full board is judged by event id; the default board only to show the day can tell a relay that kept the query from one that dropped it), one date (2026-12-02). NOT covered: a live OT game (none is guaranteed on the day), v2-live-labels is VACUOUS when nothing is live, STATUS_END_PERIOD, the 20 s vendor timeout, a cold KV edge, and whether ESPN's Division I group is itself complete.
-17 of 18 passed.
-wrote outbox/cbb-live-verify-20261202T153557Z.json
+18 of 18 passed.
+wrote outbox/cbb-live-verify-20261202T163130Z.json
