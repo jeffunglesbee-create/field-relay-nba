@@ -1,0 +1,82 @@
+=== symmetric collision merge  relay=https://field-relay-nba.jeffunglesbee.workers.dev  apply=false  utc=2026-12-02T12:22:01.389Z ===
+
+--- 0. live census: scanned 7593 of 7593 rows across 2 tables
+    collisions 292, rows_total 7593
+    plan: 92 update(s) across 91 pair(s), 128 skipped, 73 conflict(s)
+    CONFLICT regular_season_games 2026-08-22 MLS  2026-08-22-mls-rbny-chi vs MLS_2026-08-22_redbullny_chicago  both rows carry DIFFERENT opening_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-08-29 MLS  2026-08-29-mls-mia-mtl vs MLS_2026-08-29_miami_cfmontral  both rows carry DIFFERENT opening_odds, closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-08-29 MLS  2026-08-29-mls-rbny-phi vs MLS_2026-08-29_redbullny_philadelphia  both rows carry DIFFERENT opening_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-08-30 MLS  2026-08-30-mls-stl-dal vs MLS_2026-08-30_stlouis_dallas  both rows carry DIFFERENT opening_odds, closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-09-05 MLS  2026-09-05-mls-phi-mtl vs MLS_2026-09-05_e761772  both rows carry DIFFERENT opening_odds, closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-09-09 MLS  2026-09-09-mls-mtl-clt vs MLS_2026-09-09_e761785  both rows carry DIFFERENT opening_odds, closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-09-09 MLS  2026-09-09-mls-phi-cin vs MLS_2026-09-09_e761786  both rows carry DIFFERENT opening_odds, closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-09-09 MLS  2026-09-09-mls-tor-nsh vs MLS_2026-09-09_e761790  both rows carry DIFFERENT opening_odds, closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-09-12 MLS  2026-09-12-mls-cin-clt vs MLS_2026-09-12_e761802  both rows carry DIFFERENT opening_odds, closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-09-12 MLS  2026-09-12-mls-mia-nsh vs MLS_2026-09-12_e761800  both rows carry DIFFERENT opening_odds, closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-09-13 MLS  2026-09-13-mls-van-atx vs MLS_2026-09-13_e761813  both rows carry DIFFERENT opening_odds, closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-09-19 MLS  2026-09-19-mls-dc-clt vs MLS_2026-09-19_e761819  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-09-19 MLS  2026-09-19-mls-mtl-clb vs MLS_2026-09-19_e761818  both rows carry DIFFERENT opening_odds, closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-09-19 MLS  2026-09-19-mls-ne-orl vs MLS_2026-09-19_e761816  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-09-20 MLS  2026-09-20-mls-mia-sd vs MLS_2026-09-20_e761829  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-09-26 MLS  2026-09-26-mls-atx-sd vs MLS_2026-09-26_e761839  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-09-26 MLS  2026-09-26-mls-la-col vs MLS_2026-09-26_e761841  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-09-26 MLS  2026-09-26-mls-mtl-cin vs MLS_2026-09-26_e761831  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-09-26 MLS  2026-09-26-mls-nsh-tor vs MLS_2026-09-26_e761838  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-09-26 MLS  2026-09-26-mls-phi-orl vs MLS_2026-09-26_e761834  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-09-26 MLS  2026-09-26-mls-rsl-ne vs MLS_2026-09-26_e761840  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-09-26 MLS  2026-09-26-mls-sea-min vs MLS_2026-09-26_e761837  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-09-26 MLS  2026-09-26-mls-sj-por vs MLS_2026-09-26_e761843  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-09-26 MLS  2026-09-26-mls-van-dc vs MLS_2026-09-26_e761842  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-09-27 MLS  2026-09-27-mls-clb-mia vs MLS_2026-09-27_e761844  both rows carry DIFFERENT opening_odds, closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-10 MLS  2026-10-10-mls-atl-cin vs MLS_2026-10-10_e761850  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-10 MLS  2026-10-10-mls-atx-nsh vs MLS_2026-10-10_e761856  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-10 MLS  2026-10-10-mls-clt-dal vs MLS_2026-10-10_e761852  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-10 MLS  2026-10-10-mls-col-sj vs MLS_2026-10-10_e761857  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-10 MLS  2026-10-10-mls-mia-dc vs MLS_2026-10-10_e761847  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-10 MLS  2026-10-10-mls-ne-sea vs MLS_2026-10-10_e761851  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-10 MLS  2026-10-10-mls-orl-clb vs MLS_2026-10-10_e761848  both rows carry DIFFERENT opening_odds, closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-10 MLS  2026-10-10-mls-phi-rsl vs MLS_2026-10-10_e761849  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-10 MLS  2026-10-10-mls-skc-por vs MLS_2026-10-10_e761855  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-11 MLS  2026-10-11-mls-stl-la vs MLS_2026-10-11_e761859  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-14 MLS  2026-10-14-mls-cin-ne vs MLS_2026-10-14_e761862  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-14 MLS  2026-10-14-mls-clb-clt vs MLS_2026-10-14_e761865  both rows carry DIFFERENT opening_odds, closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-14 MLS  2026-10-14-mls-col-min vs MLS_2026-10-14_e761871  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-14 MLS  2026-10-14-mls-dal-sea vs MLS_2026-10-14_e761867  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-14 MLS  2026-10-14-mls-la-por vs MLS_2026-10-14_e761874  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-14 MLS  2026-10-14-mls-mtl-atl vs MLS_2026-10-14_e761864  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-14 MLS  2026-10-14-mls-nsh-skc vs MLS_2026-10-14_e761866  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-14 MLS  2026-10-14-mls-rsl-sj vs MLS_2026-10-14_e761870  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-14 MLS  2026-10-14-mls-stl-van vs MLS_2026-10-14_e761868  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-14 MLS  2026-10-14-mls-tor-orl vs MLS_2026-10-14_e761860  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-17 MLS  2026-10-17-mls-atl-mia vs MLS_2026-10-17_e761880  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-17 MLS  2026-10-17-mls-atx-van vs MLS_2026-10-17_e761882  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-17 MLS  2026-10-17-mls-la-sd vs MLS_2026-10-17_e761887  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-17 MLS  2026-10-17-mls-nyc-lafc vs MLS_2026-10-17_e761877  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-17 MLS  2026-10-17-mls-orl-dc vs MLS_2026-10-17_e761881  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-17 MLS  2026-10-17-mls-por-col vs MLS_2026-10-17_e761888  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-17 MLS  2026-10-17-mls-sea-mtl vs MLS_2026-10-17_e761885  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-17 MLS  2026-10-17-mls-sj-nsh vs MLS_2026-10-17_e761886  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-17 MLS  2026-10-17-mls-skc-rsl vs MLS_2026-10-17_e761884  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-21 MLS  2026-10-21-mls-cin-dc vs MLS_2026-10-21_e761773  both rows carry DIFFERENT opening_odds, closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-24 MLS  2026-10-24-mls-col-van vs MLS_2026-10-24_e761897  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-24 MLS  2026-10-24-mls-dal-sj vs MLS_2026-10-24_e761900  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-24 MLS  2026-10-24-mls-dc-cin vs MLS_2026-10-24_e761895  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-24 MLS  2026-10-24-mls-phi-ne vs MLS_2026-10-24_e761894  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-24 MLS  2026-10-24-mls-por-clt vs MLS_2026-10-24_e761902  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-24 MLS  2026-10-24-mls-rsl-stl vs MLS_2026-10-24_e761898  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-24 MLS  2026-10-24-mls-sd-sea vs MLS_2026-10-24_e761901  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-24 MLS  2026-10-24-mls-skc-atx vs MLS_2026-10-24_e761899  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-28 MLS  2026-10-28-mls-atx-rsl vs MLS_2026-10-28_e761910  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-28 MLS  2026-10-28-mls-clt-mtl vs MLS_2026-10-28_e761907  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-28 MLS  2026-10-28-mls-dal-clb vs MLS_2026-10-28_e761912  both rows carry DIFFERENT opening_odds, closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-28 MLS  2026-10-28-mls-mia-cin vs MLS_2026-10-28_e761908  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-28 MLS  2026-10-28-mls-min-skc vs MLS_2026-10-28_e761913  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-28 MLS  2026-10-28-mls-nsh-phi vs MLS_2026-10-28_e761914  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-28 MLS  2026-10-28-mls-sj-col vs MLS_2026-10-28_e761917  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-28 MLS  2026-10-28-mls-stl-por vs MLS_2026-10-28_e761915  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-28 MLS  2026-10-28-mls-tor-dc vs MLS_2026-10-28_e761906  both rows carry DIFFERENT closing_odds — no fill can resolve this
+    CONFLICT regular_season_games 2026-10-28 MLS  2026-10-28-mls-van-sd vs MLS_2026-10-28_e761918  both rows carry DIFFERENT closing_odds — no fill can resolve this
+
+STOP: 73 pair(s) hold two DIFFERENT lines in the same column.
+      No fill resolves that — COALESCE writes only into a NULL, and overwriting
+      either side destroys a real price. These need a human.

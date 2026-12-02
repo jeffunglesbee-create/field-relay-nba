@@ -1,0 +1,1012 @@
+=== collision odds conflicts  2026-12-02T12:22:07.972Z ===
+73 conflicting pair(s) of 292 collisions
+
+--- regular_season_games 2026-08-22 MLS  [opening_odds]
+    2026-08-22-mls-rbny-chi
+      Red Bull New York null - null Chicago Fire FC   espn=none
+      start_time=none  finalized_at=none
+      opening_odds: {"source":"draftkings","captured_at":"2026-08-22T11:55:38Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":155,"away":135,"draw":285}}
+    MLS_2026-08-22_redbullny_chicago
+      Red Bull NY 1 - 1 Chicago   espn=761744
+      start_time=2026-08-22T23:30Z  finalized_at=2026-08-23 01:45:48
+      opening_odds: {"source":"draftkings","captured_at":"2026-08-22T10:01:21.633Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":155,"away":135}}
+      kickoff (from whichever row has it): 2026-08-22T23:30Z
+      2026-08-22-mls-rbny-chi opening_odds: captured 2026-08-22T11:55:38Z -> before kickoff: a closing price
+      MLS_2026-08-22_redbullny_chicago opening_odds: captured 2026-08-22T10:01:21.633Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-08-29 MLS  [opening_odds, closing_odds]
+    2026-08-29-mls-mia-mtl
+      Inter Miami CF null - null CF Montréal   espn=none
+      start_time=none  finalized_at=none
+      opening_odds: {"source":"fanduel","captured_at":"2026-08-29T23:55:30Z","moneyline":{"home":-263,"away":500,"draw":430},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+      closing_odds: {"source":"fanduel","captured_at":"2026-08-29T23:55:30Z","moneyline":{"home":-263,"away":500,"draw":430},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-08-29_miami_cfmontral
+      Miami 7 - 1 CF Montréal   espn=761757
+      start_time=2026-08-29T23:30Z  finalized_at=2026-08-30 01:45:32
+      opening_odds: {"source":"draftkings","captured_at":"2026-08-29T10:01:46.114Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":-255,"away":475,"draw":425}}
+      closing_odds: {"source":"draftkings","captured_at":"2026-08-29T11:55:38Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":-255,"away":475,"draw":425},"_kickoff":{"at":"2026-08-29T23:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-08-29T23:30Z
+      2026-08-29-mls-mia-mtl opening_odds: captured 2026-08-29T23:55:30Z -> AFTER kickoff: an IN-PLAY price
+      2026-08-29-mls-mia-mtl closing_odds: captured 2026-08-29T23:55:30Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-08-29_miami_cfmontral opening_odds: captured 2026-08-29T10:01:46.114Z -> before kickoff: a closing price
+      MLS_2026-08-29_miami_cfmontral closing_odds: captured 2026-08-29T11:55:38Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-08-29 MLS  [opening_odds]
+    2026-08-29-mls-rbny-phi
+      Red Bull New York null - null Philadelphia Union   espn=none
+      start_time=none  finalized_at=none
+      opening_odds: {"source":"draftkings","captured_at":"2026-08-29T11:55:38Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":185,"away":110,"draw":290}}
+    MLS_2026-08-29_redbullny_philadelphia
+      Red Bull NY 1 - 3 Philadelphia   espn=761761
+      start_time=2026-08-29T23:30Z  finalized_at=2026-08-30 01:45:33
+      opening_odds: {"source":"draftkings","captured_at":"2026-08-29T10:01:46.114Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":185,"away":110,"draw":290}}
+      kickoff (from whichever row has it): 2026-08-29T23:30Z
+      2026-08-29-mls-rbny-phi opening_odds: captured 2026-08-29T11:55:38Z -> before kickoff: a closing price
+      MLS_2026-08-29_redbullny_philadelphia opening_odds: captured 2026-08-29T10:01:46.114Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-08-30 MLS  [opening_odds, closing_odds]
+    2026-08-30-mls-stl-dal
+      St. Louis CITY SC null - null FC Dallas   espn=none
+      start_time=none  finalized_at=none
+      opening_odds: {"source":"mybookieag","captured_at":"2026-08-30T23:55:00Z","moneyline":{"home":125,"away":210,"draw":180},"total":{"over":3.5,"under":3.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+      closing_odds: {"source":"mybookieag","captured_at":"2026-08-30T23:55:00Z","moneyline":{"home":125,"away":210,"draw":180},"total":{"over":3.5,"under":3.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-08-30_stlouis_dallas
+      St. Louis 3 - 3 Dallas   espn=761769
+      start_time=2026-08-30T23:00Z  finalized_at=2026-08-31 01:15:29
+      opening_odds: {"source":"draftkings","captured_at":"2026-08-30T10:01:13.768Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":-110,"away":240,"draw":270}}
+      closing_odds: {"source":"draftkings","captured_at":"2026-08-30T11:55:39Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":-105,"away":235,"draw":265},"_kickoff":{"at":"2026-08-30T23:00Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-08-30T23:00Z
+      2026-08-30-mls-stl-dal opening_odds: captured 2026-08-30T23:55:00Z -> AFTER kickoff: an IN-PLAY price
+      2026-08-30-mls-stl-dal closing_odds: captured 2026-08-30T23:55:00Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-08-30_stlouis_dallas opening_odds: captured 2026-08-30T10:01:13.768Z -> before kickoff: a closing price
+      MLS_2026-08-30_stlouis_dallas closing_odds: captured 2026-08-30T11:55:39Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-09-05 MLS  [opening_odds, closing_odds]
+    2026-09-05-mls-phi-mtl
+      Philadelphia Union null - null CF Montréal   espn=none
+      start_time=none  finalized_at=none
+      opening_odds: {"source":"mybookieag","captured_at":"2026-09-05T23:55:01Z","moneyline":{"home":-200,"away":400,"draw":330},"total":{"over":2.5,"under":2.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+      closing_odds: {"source":"mybookieag","captured_at":"2026-09-05T23:55:01Z","moneyline":{"home":-200,"away":400,"draw":330},"total":{"over":2.5,"under":2.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-09-05_e761772
+      Philadelphia 2 - 0 CF Montréal   espn=761772
+      start_time=2026-09-05T23:30Z  finalized_at=2026-09-06 01:45:33
+      opening_odds: {"source":"draftkings","captured_at":"2026-09-05T10:01:14.238Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":-245,"away":500,"draw":380}}
+      closing_odds: {"source":"draftkings","captured_at":"2026-09-05T11:55:39Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":-245,"away":500,"draw":380},"_kickoff":{"at":"2026-09-05T23:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-09-05T23:30Z
+      2026-09-05-mls-phi-mtl opening_odds: captured 2026-09-05T23:55:01Z -> AFTER kickoff: an IN-PLAY price
+      2026-09-05-mls-phi-mtl closing_odds: captured 2026-09-05T23:55:01Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-09-05_e761772 opening_odds: captured 2026-09-05T10:01:14.238Z -> before kickoff: a closing price
+      MLS_2026-09-05_e761772 closing_odds: captured 2026-09-05T11:55:39Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-09-09 MLS  [opening_odds, closing_odds]
+    2026-09-09-mls-mtl-clt
+      CF Montréal null - null Charlotte FC   espn=none
+      start_time=none  finalized_at=none
+      opening_odds: {"source":"fanduel","captured_at":"2026-09-09T23:55:26Z","moneyline":{"home":160,"away":145,"draw":270},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+      closing_odds: {"source":"fanduel","captured_at":"2026-09-09T23:55:26Z","moneyline":{"home":160,"away":145,"draw":270},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-09-09_e761785
+      CF Montréal 1 - 2 Charlotte   espn=761785
+      start_time=2026-09-09T23:30Z  finalized_at=2026-09-10 01:45:33
+      opening_odds: {"source":"draftkings","captured_at":"2026-09-09T10:02:19.686Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":130,"away":170,"draw":265}}
+      closing_odds: {"source":"draftkings","captured_at":"2026-09-09T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":130,"away":170,"draw":265},"_kickoff":{"at":"2026-09-09T23:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-09-09T23:30Z
+      2026-09-09-mls-mtl-clt opening_odds: captured 2026-09-09T23:55:26Z -> AFTER kickoff: an IN-PLAY price
+      2026-09-09-mls-mtl-clt closing_odds: captured 2026-09-09T23:55:26Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-09-09_e761785 opening_odds: captured 2026-09-09T10:02:19.686Z -> before kickoff: a closing price
+      MLS_2026-09-09_e761785 closing_odds: captured 2026-09-09T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-09-09 MLS  [opening_odds, closing_odds]
+    2026-09-09-mls-phi-cin
+      Philadelphia Union null - null FC Cincinnati   espn=none
+      start_time=none  finalized_at=none
+      opening_odds: {"source":"fanduel","captured_at":"2026-09-09T23:50:45Z","moneyline":{"home":-169,"away":370,"draw":340},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+      closing_odds: {"source":"fanduel","captured_at":"2026-09-09T23:50:45Z","moneyline":{"home":-169,"away":370,"draw":340},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-09-09_e761786
+      Philadelphia 5 - 0 Cincinnati   espn=761786
+      start_time=2026-09-09T23:45Z  finalized_at=2026-09-10 02:00:45
+      opening_odds: {"source":"draftkings","captured_at":"2026-09-09T10:02:19.686Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":-150,"away":310,"draw":330}}
+      closing_odds: {"source":"draftkings","captured_at":"2026-09-09T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":-150,"away":310,"draw":330},"_kickoff":{"at":"2026-09-09T23:45Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-09-09T23:45Z
+      2026-09-09-mls-phi-cin opening_odds: captured 2026-09-09T23:50:45Z -> AFTER kickoff: an IN-PLAY price
+      2026-09-09-mls-phi-cin closing_odds: captured 2026-09-09T23:50:45Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-09-09_e761786 opening_odds: captured 2026-09-09T10:02:19.686Z -> before kickoff: a closing price
+      MLS_2026-09-09_e761786 closing_odds: captured 2026-09-09T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-09-09 MLS  [opening_odds, closing_odds]
+    2026-09-09-mls-tor-nsh
+      Toronto FC null - null Nashville SC   espn=none
+      start_time=none  finalized_at=none
+      opening_odds: {"source":"fanduel","captured_at":"2026-09-09T23:55:26Z","moneyline":{"home":500,"away":-208,"draw":340},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+      closing_odds: {"source":"fanduel","captured_at":"2026-09-09T23:55:26Z","moneyline":{"home":500,"away":-208,"draw":340},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-09-09_e761790
+      Toronto 2 - 1 Nashville   espn=761790
+      start_time=2026-09-09T23:30Z  finalized_at=2026-09-10 01:45:37
+      opening_odds: {"source":"draftkings","captured_at":"2026-09-09T10:02:19.686Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":190,"away":120,"draw":255}}
+      closing_odds: {"source":"draftkings","captured_at":"2026-09-09T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":190,"away":120,"draw":255},"_kickoff":{"at":"2026-09-09T23:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-09-09T23:30Z
+      2026-09-09-mls-tor-nsh opening_odds: captured 2026-09-09T23:55:26Z -> AFTER kickoff: an IN-PLAY price
+      2026-09-09-mls-tor-nsh closing_odds: captured 2026-09-09T23:55:26Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-09-09_e761790 opening_odds: captured 2026-09-09T10:02:19.686Z -> before kickoff: a closing price
+      MLS_2026-09-09_e761790 closing_odds: captured 2026-09-09T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-09-12 MLS  [opening_odds, closing_odds]
+    2026-09-12-mls-cin-clt
+      FC Cincinnati null - null Charlotte FC   espn=none
+      start_time=none  finalized_at=none
+      opening_odds: {"source":"mybookieag","captured_at":"2026-09-12T23:53:31Z","moneyline":{"home":120,"away":140,"draw":275},"total":{"over":5.5,"under":5.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+      closing_odds: {"source":"mybookieag","captured_at":"2026-09-12T23:53:31Z","moneyline":{"home":120,"away":140,"draw":275},"total":{"over":5.5,"under":5.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-09-12_e761802
+      Cincinnati 3 - 3 Charlotte   espn=761802
+      start_time=2026-09-12T23:30Z  finalized_at=2026-09-13 01:45:46
+      opening_odds: {"source":"draftkings","captured_at":"2026-09-12T10:03:02.736Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":100,"away":200,"draw":300}}
+      closing_odds: {"source":"draftkings","captured_at":"2026-09-12T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":100,"away":200,"draw":300},"_kickoff":{"at":"2026-09-12T23:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-09-12T23:30Z
+      2026-09-12-mls-cin-clt opening_odds: captured 2026-09-12T23:53:31Z -> AFTER kickoff: an IN-PLAY price
+      2026-09-12-mls-cin-clt closing_odds: captured 2026-09-12T23:53:31Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-09-12_e761802 opening_odds: captured 2026-09-12T10:03:02.736Z -> before kickoff: a closing price
+      MLS_2026-09-12_e761802 closing_odds: captured 2026-09-12T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-09-12 MLS  [opening_odds, closing_odds]
+    2026-09-12-mls-mia-nsh
+      Inter Miami CF null - null Nashville SC   espn=none
+      start_time=none  finalized_at=none
+      opening_odds: {"source":"mybookieag","captured_at":"2026-09-12T23:53:31Z","moneyline":{"home":155,"away":115,"draw":285},"total":{"over":4.5,"under":4.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+      closing_odds: {"source":"mybookieag","captured_at":"2026-09-12T23:53:31Z","moneyline":{"home":155,"away":115,"draw":285},"total":{"over":4.5,"under":4.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-09-12_e761800
+      Miami 2 - 2 Nashville   espn=761800
+      start_time=2026-09-12T23:30Z  finalized_at=2026-09-13 01:45:50
+      opening_odds: {"source":"draftkings","captured_at":"2026-09-12T10:03:02.736Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":105,"away":200,"draw":290}}
+      closing_odds: {"source":"draftkings","captured_at":"2026-09-12T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":105,"away":200,"draw":290},"_kickoff":{"at":"2026-09-12T23:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-09-12T23:30Z
+      2026-09-12-mls-mia-nsh opening_odds: captured 2026-09-12T23:53:31Z -> AFTER kickoff: an IN-PLAY price
+      2026-09-12-mls-mia-nsh closing_odds: captured 2026-09-12T23:53:31Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-09-12_e761800 opening_odds: captured 2026-09-12T10:03:02.736Z -> before kickoff: a closing price
+      MLS_2026-09-12_e761800 closing_odds: captured 2026-09-12T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-09-13 MLS  [opening_odds, closing_odds]
+    2026-09-13-mls-van-atx
+      Vancouver Whitecaps FC null - null Austin FC   espn=none
+      start_time=none  finalized_at=none
+      opening_odds: {"source":"mybookieag","captured_at":"2026-09-13T23:54:54Z","moneyline":{"home":-222,"away":575,"draw":230},"total":{"over":3.5,"under":3.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+      closing_odds: {"source":"mybookieag","captured_at":"2026-09-13T23:54:54Z","moneyline":{"home":-222,"away":575,"draw":230},"total":{"over":3.5,"under":3.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-09-13_e761813
+      Vancouver 1 - 2 Austin   espn=761813
+      start_time=2026-09-13T22:30Z  finalized_at=2026-09-14 00:45:50
+      opening_odds: {"source":"draftkings","captured_at":"2026-09-13T10:01:15.125Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":-380,"away":750,"draw":475}}
+      closing_odds: {"source":"draftkings","captured_at":"2026-09-13T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":-380,"away":750,"draw":475},"_kickoff":{"at":"2026-09-13T22:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-09-13T22:30Z
+      2026-09-13-mls-van-atx opening_odds: captured 2026-09-13T23:54:54Z -> AFTER kickoff: an IN-PLAY price
+      2026-09-13-mls-van-atx closing_odds: captured 2026-09-13T23:54:54Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-09-13_e761813 opening_odds: captured 2026-09-13T10:01:15.125Z -> before kickoff: a closing price
+      MLS_2026-09-13_e761813 closing_odds: captured 2026-09-13T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-09-19 MLS  [closing_odds]
+    2026-09-19-mls-dc-clt
+      D.C. United null - null Charlotte FC   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"mybookieag","captured_at":"2026-09-19T23:54:56Z","moneyline":{"home":180,"away":130,"draw":235},"total":{"over":2.5,"under":2.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-09-19_e761819
+      D.C. United 1 - 2 Charlotte   espn=761819
+      start_time=2026-09-19T23:30Z  finalized_at=2026-09-20 01:45:44
+      closing_odds: {"source":"draftkings","captured_at":"2026-09-19T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":175,"away":130,"draw":260},"_kickoff":{"at":"2026-09-19T23:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-09-19T23:30Z
+      2026-09-19-mls-dc-clt closing_odds: captured 2026-09-19T23:54:56Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-09-19_e761819 closing_odds: captured 2026-09-19T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-09-19 MLS  [opening_odds, closing_odds]
+    2026-09-19-mls-mtl-clb
+      CF Montréal null - null Columbus Crew   espn=none
+      start_time=none  finalized_at=none
+      opening_odds: {"source":"betmgm","captured_at":"2026-09-19T23:54:34Z","moneyline":{"home":160,"away":138,"draw":220},"total":{"over":2.5,"under":2.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+      closing_odds: {"source":"betmgm","captured_at":"2026-09-19T23:54:34Z","moneyline":{"home":160,"away":138,"draw":220},"total":{"over":2.5,"under":2.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-09-19_e761818
+      CF Montréal 0 - 2 Columbus   espn=761818
+      start_time=2026-09-19T23:30Z  finalized_at=2026-09-20 01:45:42
+      opening_odds: {"source":"betmgm","captured_at":"2026-09-19T23:54:34Z","moneyline":{"home":160,"away":138,"draw":220},"total":{"over":2.5,"under":2.5},"_kickoff":{"at":"2026-09-19T23:30Z","verified":false,"late_minutes":25}}
+      closing_odds: {"source":"betmgm","captured_at":"2026-09-19T23:54:34Z","moneyline":{"home":160,"away":138,"draw":220},"total":{"over":2.5,"under":2.5},"_kickoff":{"at":"2026-09-19T23:30Z","verified":false,"late_minutes":25}}
+      kickoff (from whichever row has it): 2026-09-19T23:30Z
+      2026-09-19-mls-mtl-clb opening_odds: captured 2026-09-19T23:54:34Z -> AFTER kickoff: an IN-PLAY price
+      2026-09-19-mls-mtl-clb closing_odds: captured 2026-09-19T23:54:34Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-09-19_e761818 opening_odds: captured 2026-09-19T23:54:34Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-09-19_e761818 closing_odds: captured 2026-09-19T23:54:34Z -> AFTER kickoff: an IN-PLAY price
+
+--- regular_season_games 2026-09-19 MLS  [closing_odds]
+    2026-09-19-mls-ne-orl
+      New England Revolution null - null Orlando City   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"mybookieag","captured_at":"2026-09-19T23:54:56Z","moneyline":{"home":-125,"away":255,"draw":295},"total":{"over":3.5,"under":3.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-09-19_e761816
+      New England 4 - 2 Orlando   espn=761816
+      start_time=2026-09-19T23:30Z  finalized_at=2026-09-20 01:45:46
+      closing_odds: {"source":"draftkings","captured_at":"2026-09-19T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":-140,"away":290,"draw":320},"_kickoff":{"at":"2026-09-19T23:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-09-19T23:30Z
+      2026-09-19-mls-ne-orl closing_odds: captured 2026-09-19T23:54:56Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-09-19_e761816 closing_odds: captured 2026-09-19T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-09-20 MLS  [closing_odds]
+    2026-09-20-mls-mia-sd
+      Inter Miami CF null - null San Diego FC   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"betmgm","captured_at":"2026-09-20T23:55:08Z","moneyline":{"home":-200,"away":525,"draw":250},"total":{"over":4.5,"under":4.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-09-20_e761829
+      Miami 2 - 2 San Diego   espn=761829
+      start_time=2026-09-20T23:00Z  finalized_at=2026-09-21 01:16:40
+      closing_odds: {"source":"draftkings","captured_at":"2026-09-20T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":-230,"away":425,"draw":425},"_kickoff":{"at":"2026-09-20T23:00Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-09-20T23:00Z
+      2026-09-20-mls-mia-sd closing_odds: captured 2026-09-20T23:55:08Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-09-20_e761829 closing_odds: captured 2026-09-20T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-09-26 MLS  [closing_odds]
+    2026-09-26-mls-atx-sd
+      Austin FC null - null San Diego FC   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"mybookieag","captured_at":"2026-09-26T23:53:57Z","moneyline":{"home":160,"away":150,"draw":260},"total":{"over":3,"under":3},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-09-26_e761839
+      Austin 3 - 3 San Diego   espn=761839
+      start_time=2026-09-27T00:30Z  finalized_at=2026-09-27 02:45:20
+      closing_odds: {"source":"draftkings","captured_at":"2026-09-26T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":140,"away":165,"draw":250},"_kickoff":{"at":"2026-09-27T00:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-09-27T00:30Z
+      2026-09-26-mls-atx-sd closing_odds: captured 2026-09-26T23:53:57Z -> before kickoff: a closing price
+      MLS_2026-09-26_e761839 closing_odds: captured 2026-09-26T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-09-26 MLS  [closing_odds]
+    2026-09-26-mls-la-col
+      LA Galaxy null - null Colorado Rapids   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"betmgm","captured_at":"2026-09-26T23:55:18Z","moneyline":{"home":120,"away":195,"draw":260},"total":{"over":2.5,"under":2.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-09-26_e761841
+      LA Galaxy 3 - 2 Colorado   espn=761841
+      start_time=2026-09-27T02:30Z  finalized_at=2026-09-27 10:01:51
+      closing_odds: {"source":"draftkings","captured_at":"2026-09-26T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":115,"away":180,"draw":285},"_kickoff":{"at":"2026-09-27T02:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-09-27T02:30Z
+      2026-09-26-mls-la-col closing_odds: captured 2026-09-26T23:55:18Z -> before kickoff: a closing price
+      MLS_2026-09-26_e761841 closing_odds: captured 2026-09-26T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-09-26 MLS  [closing_odds]
+    2026-09-26-mls-mtl-cin
+      CF Montréal null - null FC Cincinnati   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"mybookieag","captured_at":"2026-09-26T23:53:57Z","moneyline":{"home":175,"away":125,"draw":250},"total":{"over":2.5,"under":2.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-09-26_e761831
+      CF Montréal 3 - 1 Cincinnati   espn=761831
+      start_time=2026-09-26T23:30Z  finalized_at=2026-09-27 01:45:47
+      closing_odds: {"source":"draftkings","captured_at":"2026-09-26T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":160,"away":135,"draw":270},"_kickoff":{"at":"2026-09-26T23:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-09-26T23:30Z
+      2026-09-26-mls-mtl-cin closing_odds: captured 2026-09-26T23:53:57Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-09-26_e761831 closing_odds: captured 2026-09-26T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-09-26 MLS  [closing_odds]
+    2026-09-26-mls-nsh-tor
+      Nashville SC null - null Toronto FC   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"betmgm","captured_at":"2026-09-26T23:55:18Z","moneyline":{"home":-278,"away":600,"draw":400},"total":{"over":3.5,"under":3.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-09-26_e761838
+      Nashville 2 - 0 Toronto   espn=761838
+      start_time=2026-09-27T00:30Z  finalized_at=2026-09-27 02:45:36
+      closing_odds: {"source":"draftkings","captured_at":"2026-09-26T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":-245,"away":500,"draw":380},"_kickoff":{"at":"2026-09-27T00:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-09-27T00:30Z
+      2026-09-26-mls-nsh-tor closing_odds: captured 2026-09-26T23:55:18Z -> before kickoff: a closing price
+      MLS_2026-09-26_e761838 closing_odds: captured 2026-09-26T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-09-26 MLS  [closing_odds]
+    2026-09-26-mls-phi-orl
+      Philadelphia Union null - null Orlando City   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"mybookieag","captured_at":"2026-09-26T23:49:32Z","moneyline":{"home":-154,"away":300,"draw":315},"total":{"over":3.5,"under":3.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-09-26_e761834
+      Philadelphia 4 - 2 Orlando   espn=761834
+      start_time=2026-09-26T23:30Z  finalized_at=2026-09-27 01:45:58
+      closing_odds: {"source":"draftkings","captured_at":"2026-09-26T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":-225,"away":425,"draw":400},"_kickoff":{"at":"2026-09-26T23:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-09-26T23:30Z
+      2026-09-26-mls-phi-orl closing_odds: captured 2026-09-26T23:49:32Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-09-26_e761834 closing_odds: captured 2026-09-26T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-09-26 MLS  [closing_odds]
+    2026-09-26-mls-rsl-ne
+      Real Salt Lake null - null New England Revolution   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"mybookieag","captured_at":"2026-09-26T23:53:57Z","moneyline":{"home":120,"away":202,"draw":265},"total":{"over":3,"under":3},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-09-26_e761840
+      Salt Lake 3 - 0 New England   espn=761840
+      start_time=2026-09-27T01:30Z  finalized_at=2026-09-27 10:01:47
+      closing_odds: {"source":"draftkings","captured_at":"2026-09-26T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":145,"away":150,"draw":265},"_kickoff":{"at":"2026-09-27T01:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-09-27T01:30Z
+      2026-09-26-mls-rsl-ne closing_odds: captured 2026-09-26T23:53:57Z -> before kickoff: a closing price
+      MLS_2026-09-26_e761840 closing_odds: captured 2026-09-26T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-09-26 MLS  [closing_odds]
+    2026-09-26-mls-sea-min
+      Seattle Sounders FC null - null Minnesota United FC   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"betmgm","captured_at":"2026-09-26T23:55:18Z","moneyline":{"home":105,"away":225,"draw":260},"total":{"over":3.5,"under":3.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-09-26_e761837
+      Seattle 3 - 1 Minnesota   espn=761837
+      start_time=2026-09-27T00:30Z  finalized_at=2026-09-27 02:45:41
+      closing_odds: {"source":"draftkings","captured_at":"2026-09-26T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":120,"away":185,"draw":265},"_kickoff":{"at":"2026-09-27T00:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-09-27T00:30Z
+      2026-09-26-mls-sea-min closing_odds: captured 2026-09-26T23:55:18Z -> before kickoff: a closing price
+      MLS_2026-09-26_e761837 closing_odds: captured 2026-09-26T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-09-26 MLS  [closing_odds]
+    2026-09-26-mls-sj-por
+      San Jose Earthquakes null - null Portland Timbers   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"mybookieag","captured_at":"2026-09-26T23:53:57Z","moneyline":{"home":100,"away":224,"draw":295},"total":{"over":3.5,"under":3.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-09-26_e761843
+      San Jose 3 - 1 Portland   espn=761843
+      start_time=2026-09-27T02:30Z  finalized_at=2026-09-27 10:01:56
+      closing_odds: {"source":"draftkings","captured_at":"2026-09-26T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":-105,"away":230,"draw":280},"_kickoff":{"at":"2026-09-27T02:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-09-27T02:30Z
+      2026-09-26-mls-sj-por closing_odds: captured 2026-09-26T23:53:57Z -> before kickoff: a closing price
+      MLS_2026-09-26_e761843 closing_odds: captured 2026-09-26T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-09-26 MLS  [closing_odds]
+    2026-09-26-mls-van-dc
+      Vancouver Whitecaps FC null - null D.C. United   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"mybookieag","captured_at":"2026-09-26T23:53:57Z","moneyline":{"home":-417,"away":870,"draw":550},"total":{"over":3.5,"under":3.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-09-26_e761842
+      Vancouver 3 - 3 D.C. United   espn=761842
+      start_time=2026-09-27T02:30Z  finalized_at=2026-09-27 10:02:00
+      closing_odds: {"source":"draftkings","captured_at":"2026-09-26T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":-425,"away":800,"draw":500},"_kickoff":{"at":"2026-09-27T02:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-09-27T02:30Z
+      2026-09-26-mls-van-dc closing_odds: captured 2026-09-26T23:53:57Z -> before kickoff: a closing price
+      MLS_2026-09-26_e761842 closing_odds: captured 2026-09-26T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-09-27 MLS  [opening_odds, closing_odds]
+    2026-09-27-mls-clb-mia
+      Columbus Crew null - null Inter Miami CF   espn=none
+      start_time=none  finalized_at=none
+      opening_odds: {"source":"mybookieag","captured_at":"2026-09-27T23:55:03Z","moneyline":{"home":195,"away":110,"draw":210},"total":{"over":4.5,"under":4.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+      closing_odds: {"source":"mybookieag","captured_at":"2026-09-27T23:55:03Z","moneyline":{"home":195,"away":110,"draw":210},"total":{"over":4.5,"under":4.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-09-27_e761844
+      Columbus 2 - 1 Miami   espn=761844
+      start_time=2026-09-27T23:00Z  finalized_at=2026-09-28 01:30:29
+      opening_odds: {"source":"mybookieag","captured_at":"2026-09-27T23:55:03Z","moneyline":{"home":195,"away":110,"draw":210},"total":{"over":4.5,"under":4.5},"_kickoff":{"at":"2026-09-27T23:00Z","verified":false,"late_minutes":55}}
+      closing_odds: {"source":"mybookieag","captured_at":"2026-09-27T23:55:03Z","moneyline":{"home":195,"away":110,"draw":210},"total":{"over":4.5,"under":4.5},"_kickoff":{"at":"2026-09-27T23:00Z","verified":false,"late_minutes":55}}
+      kickoff (from whichever row has it): 2026-09-27T23:00Z
+      2026-09-27-mls-clb-mia opening_odds: captured 2026-09-27T23:55:03Z -> AFTER kickoff: an IN-PLAY price
+      2026-09-27-mls-clb-mia closing_odds: captured 2026-09-27T23:55:03Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-09-27_e761844 opening_odds: captured 2026-09-27T23:55:03Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-09-27_e761844 closing_odds: captured 2026-09-27T23:55:03Z -> AFTER kickoff: an IN-PLAY price
+
+--- regular_season_games 2026-10-10 MLS  [closing_odds]
+    2026-10-10-mls-atl-cin
+      Atlanta United null - null FC Cincinnati   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"mybookieag","captured_at":"2026-10-10T23:53:36Z","moneyline":{"home":120,"away":175,"draw":265},"total":{"over":3.5,"under":3.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-10_e761850
+      Atlanta 1 - 3 Cincinnati   espn=761850
+      start_time=2026-10-10T23:30Z  finalized_at=2026-10-11 01:46:28
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-10T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":125,"away":165,"draw":290},"_kickoff":{"at":"2026-10-10T23:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-10T23:30Z
+      2026-10-10-mls-atl-cin closing_odds: captured 2026-10-10T23:53:36Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-10-10_e761850 closing_odds: captured 2026-10-10T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-10 MLS  [closing_odds]
+    2026-10-10-mls-atx-nsh
+      Austin FC null - null Nashville SC   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"fanduel","captured_at":"2026-10-10T23:55:30Z","moneyline":{"home":340,"away":-145,"draw":290},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-10_e761856
+      Austin 1 - 4 Nashville   espn=761856
+      start_time=2026-10-11T00:30Z  finalized_at=2026-10-11 02:46:28
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-10T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":260,"away":-110,"draw":260},"_kickoff":{"at":"2026-10-11T00:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-11T00:30Z
+      2026-10-10-mls-atx-nsh closing_odds: captured 2026-10-10T23:55:30Z -> before kickoff: a closing price
+      MLS_2026-10-10_e761856 closing_odds: captured 2026-10-10T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-10 MLS  [closing_odds]
+    2026-10-10-mls-clt-dal
+      Charlotte FC null - null FC Dallas   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"fanduel","captured_at":"2026-10-10T23:55:30Z","moneyline":{"home":110,"away":230,"draw":240},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-10_e761852
+      Charlotte 3 - 2 Dallas   espn=761852
+      start_time=2026-10-10T23:30Z  finalized_at=2026-10-11 01:46:30
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-10T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":115,"away":185,"draw":275},"_kickoff":{"at":"2026-10-10T23:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-10T23:30Z
+      2026-10-10-mls-clt-dal closing_odds: captured 2026-10-10T23:55:30Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-10-10_e761852 closing_odds: captured 2026-10-10T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-10 MLS  [closing_odds]
+    2026-10-10-mls-col-sj
+      Colorado Rapids null - null San Jose Earthquakes   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"mybookieag","captured_at":"2026-10-10T23:53:36Z","moneyline":{"home":-108,"away":260,"draw":275},"total":{"over":2.5,"under":2.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-10_e761857
+      Colorado 1 - 1 San Jose   espn=761857
+      start_time=2026-10-11T01:30Z  finalized_at=2026-10-11 10:00:33
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-10T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":-115,"away":255,"draw":270},"_kickoff":{"at":"2026-10-11T01:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-11T01:30Z
+      2026-10-10-mls-col-sj closing_odds: captured 2026-10-10T23:53:36Z -> before kickoff: a closing price
+      MLS_2026-10-10_e761857 closing_odds: captured 2026-10-10T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-10 MLS  [closing_odds]
+    2026-10-10-mls-mia-dc
+      Inter Miami CF null - null D.C. United   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"mybookieag","captured_at":"2026-10-10T23:53:36Z","moneyline":{"home":-556,"away":850,"draw":600},"total":{"over":4.5,"under":4.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-10_e761847
+      Miami 4 - 0 D.C. United   espn=761847
+      start_time=2026-10-10T23:30Z  finalized_at=2026-10-11 01:46:32
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-10T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":-240,"away":475,"draw":400},"_kickoff":{"at":"2026-10-10T23:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-10T23:30Z
+      2026-10-10-mls-mia-dc closing_odds: captured 2026-10-10T23:53:36Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-10-10_e761847 closing_odds: captured 2026-10-10T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-10 MLS  [closing_odds]
+    2026-10-10-mls-ne-sea
+      New England Revolution null - null Seattle Sounders FC   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"fanduel","captured_at":"2026-10-10T23:55:30Z","moneyline":{"home":125,"away":210,"draw":240},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-10_e761851
+      New England 0 - 3 Seattle   espn=761851
+      start_time=2026-10-10T23:30Z  finalized_at=2026-10-11 01:46:34
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-10T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":-115,"away":245,"draw":285},"_kickoff":{"at":"2026-10-10T23:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-10T23:30Z
+      2026-10-10-mls-ne-sea closing_odds: captured 2026-10-10T23:55:30Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-10-10_e761851 closing_odds: captured 2026-10-10T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-10 MLS  [opening_odds, closing_odds]
+    2026-10-10-mls-orl-clb
+      Orlando City null - null Columbus Crew   espn=none
+      start_time=none  finalized_at=none
+      opening_odds: {"source":"fanduel","captured_at":"2026-10-10T23:55:30Z","moneyline":{"home":125,"away":190,"draw":260},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+      closing_odds: {"source":"fanduel","captured_at":"2026-10-10T23:55:30Z","moneyline":{"home":125,"away":190,"draw":260},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-10_e761848
+      Orlando 3 - 2 Columbus   espn=761848
+      start_time=2026-10-10T23:30Z  finalized_at=2026-10-11 01:46:36
+      opening_odds: {"source":"fanduel","captured_at":"2026-10-10T23:55:30Z","moneyline":{"home":125,"away":190,"draw":260},"_kickoff":{"at":"2026-10-10T23:30Z","verified":false,"late_minutes":26}}
+      closing_odds: {"source":"fanduel","captured_at":"2026-10-10T23:55:30Z","moneyline":{"home":125,"away":190,"draw":260},"_kickoff":{"at":"2026-10-10T23:30Z","verified":false,"late_minutes":26}}
+      kickoff (from whichever row has it): 2026-10-10T23:30Z
+      2026-10-10-mls-orl-clb opening_odds: captured 2026-10-10T23:55:30Z -> AFTER kickoff: an IN-PLAY price
+      2026-10-10-mls-orl-clb closing_odds: captured 2026-10-10T23:55:30Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-10-10_e761848 opening_odds: captured 2026-10-10T23:55:30Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-10-10_e761848 closing_odds: captured 2026-10-10T23:55:30Z -> AFTER kickoff: an IN-PLAY price
+
+--- regular_season_games 2026-10-10 MLS  [closing_odds]
+    2026-10-10-mls-phi-rsl
+      Philadelphia Union null - null Real Salt Lake   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"fanduel","captured_at":"2026-10-10T23:55:30Z","moneyline":{"home":-303,"away":700,"draw":400},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-10_e761849
+      Philadelphia 2 - 1 Salt Lake   espn=761849
+      start_time=2026-10-10T23:30Z  finalized_at=2026-10-11 01:46:37
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-10T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":-285,"away":550,"draw":425},"_kickoff":{"at":"2026-10-10T23:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-10T23:30Z
+      2026-10-10-mls-phi-rsl closing_odds: captured 2026-10-10T23:55:30Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-10-10_e761849 closing_odds: captured 2026-10-10T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-10 MLS  [closing_odds]
+    2026-10-10-mls-skc-por
+      Sporting Kansas City null - null Portland Timbers   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"mybookieag","captured_at":"2026-10-10T23:53:36Z","moneyline":{"home":181,"away":121,"draw":295},"total":{"over":3.5,"under":3.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-10_e761855
+      Kansas City 3 - 3 Portland   espn=761855
+      start_time=2026-10-11T00:30Z  finalized_at=2026-10-11 02:46:32
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-10T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":135,"away":150,"draw":300},"_kickoff":{"at":"2026-10-11T00:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-11T00:30Z
+      2026-10-10-mls-skc-por closing_odds: captured 2026-10-10T23:53:36Z -> before kickoff: a closing price
+      MLS_2026-10-10_e761855 closing_odds: captured 2026-10-10T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-11 MLS  [closing_odds]
+    2026-10-11-mls-stl-la
+      St. Louis CITY SC null - null LA Galaxy   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"fanduel","captured_at":"2026-10-11T23:55:22Z","moneyline":{"home":-2000,"away":3000,"draw":1100},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-11_e761859
+      St. Louis 6 - 2 LA Galaxy   espn=761859
+      start_time=2026-10-11T23:00Z  finalized_at=2026-10-12 01:15:25
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-11T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":-210,"away":425,"draw":380},"_kickoff":{"at":"2026-10-11T23:00Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-11T23:00Z
+      2026-10-11-mls-stl-la closing_odds: captured 2026-10-11T23:55:22Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-10-11_e761859 closing_odds: captured 2026-10-11T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-14 MLS  [closing_odds]
+    2026-10-14-mls-cin-ne
+      FC Cincinnati null - null New England Revolution   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"fanduel","captured_at":"2026-10-14T23:55:20Z","moneyline":{"home":-185,"away":420,"draw":330},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-14_e761862
+      Cincinnati 2 - 3 New England   espn=761862
+      start_time=2026-10-14T23:30Z  finalized_at=2026-10-15 01:46:11
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-14T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":-150,"away":300,"draw":330},"_kickoff":{"at":"2026-10-14T23:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-14T23:30Z
+      2026-10-14-mls-cin-ne closing_odds: captured 2026-10-14T23:55:20Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-10-14_e761862 closing_odds: captured 2026-10-14T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-14 MLS  [opening_odds, closing_odds]
+    2026-10-14-mls-clb-clt
+      Columbus Crew null - null Charlotte FC   espn=none
+      start_time=none  finalized_at=none
+      opening_odds: {"source":"mybookieag","captured_at":"2026-10-14T23:54:49Z","moneyline":{"home":-133,"away":270,"draw":305},"total":{"over":3.5,"under":3.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+      closing_odds: {"source":"mybookieag","captured_at":"2026-10-14T23:54:49Z","moneyline":{"home":-133,"away":270,"draw":305},"total":{"over":3.5,"under":3.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-14_e761865
+      Columbus 3 - 1 Charlotte   espn=761865
+      start_time=2026-10-14T23:30Z  finalized_at=2026-10-15 01:46:03
+      opening_odds: {"source":"mybookieag","captured_at":"2026-10-14T23:54:49Z","moneyline":{"home":-133,"away":270,"draw":305},"total":{"over":3.5,"under":3.5},"_kickoff":{"at":"2026-10-14T23:30Z","verified":false,"late_minutes":25}}
+      closing_odds: {"source":"mybookieag","captured_at":"2026-10-14T23:54:49Z","moneyline":{"home":-133,"away":270,"draw":305},"total":{"over":3.5,"under":3.5},"_kickoff":{"at":"2026-10-14T23:30Z","verified":false,"late_minutes":25}}
+      kickoff (from whichever row has it): 2026-10-14T23:30Z
+      2026-10-14-mls-clb-clt opening_odds: captured 2026-10-14T23:54:49Z -> AFTER kickoff: an IN-PLAY price
+      2026-10-14-mls-clb-clt closing_odds: captured 2026-10-14T23:54:49Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-10-14_e761865 opening_odds: captured 2026-10-14T23:54:49Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-10-14_e761865 closing_odds: captured 2026-10-14T23:54:49Z -> AFTER kickoff: an IN-PLAY price
+
+--- regular_season_games 2026-10-14 MLS  [closing_odds]
+    2026-10-14-mls-col-min
+      Colorado Rapids null - null Minnesota United FC   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"mybookieag","captured_at":"2026-10-14T23:54:49Z","moneyline":{"home":-120,"away":300,"draw":280},"total":{"over":2.5,"under":2.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-14_e761871
+      Colorado 2 - 2 Minnesota   espn=761871
+      start_time=2026-10-15T01:30Z  finalized_at=2026-10-15 10:02:17
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-14T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":105,"away":220,"draw":260},"_kickoff":{"at":"2026-10-15T01:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-15T01:30Z
+      2026-10-14-mls-col-min closing_odds: captured 2026-10-14T23:54:49Z -> before kickoff: a closing price
+      MLS_2026-10-14_e761871 closing_odds: captured 2026-10-14T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-14 MLS  [closing_odds]
+    2026-10-14-mls-dal-sea
+      FC Dallas null - null Seattle Sounders FC   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"mybookieag","captured_at":"2026-10-14T23:54:49Z","moneyline":{"home":101,"away":228,"draw":290},"total":{"over":3.5,"under":3.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-14_e761867
+      Dallas 1 - 0 Seattle   espn=761867
+      start_time=2026-10-15T00:30Z  finalized_at=2026-10-15 02:46:18
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-14T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":-125,"away":265,"draw":295},"_kickoff":{"at":"2026-10-15T00:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-15T00:30Z
+      2026-10-14-mls-dal-sea closing_odds: captured 2026-10-14T23:54:49Z -> before kickoff: a closing price
+      MLS_2026-10-14_e761867 closing_odds: captured 2026-10-14T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-14 MLS  [closing_odds]
+    2026-10-14-mls-la-por
+      LA Galaxy null - null Portland Timbers   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"fanduel","captured_at":"2026-10-14T23:55:20Z","moneyline":{"home":105,"away":200,"draw":310},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-14_e761874
+      LA Galaxy 2 - 0 Portland   espn=761874
+      start_time=2026-10-15T02:30Z  finalized_at=2026-10-15 10:02:25
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-14T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":100,"away":210,"draw":280},"_kickoff":{"at":"2026-10-15T02:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-15T02:30Z
+      2026-10-14-mls-la-por closing_odds: captured 2026-10-14T23:55:20Z -> before kickoff: a closing price
+      MLS_2026-10-14_e761874 closing_odds: captured 2026-10-14T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-14 MLS  [closing_odds]
+    2026-10-14-mls-mtl-atl
+      CF Montréal null - null Atlanta United   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"mybookieag","captured_at":"2026-10-14T23:54:49Z","moneyline":{"home":185,"away":120,"draw":240},"total":{"over":2.5,"under":2.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-14_e761864
+      CF Montréal 0 - 3 Atlanta   espn=761864
+      start_time=2026-10-14T23:30Z  finalized_at=2026-10-15 01:45:58
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-14T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":130,"away":170,"draw":260},"_kickoff":{"at":"2026-10-14T23:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-14T23:30Z
+      2026-10-14-mls-mtl-atl closing_odds: captured 2026-10-14T23:54:49Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-10-14_e761864 closing_odds: captured 2026-10-14T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-14 MLS  [closing_odds]
+    2026-10-14-mls-nsh-skc
+      Nashville SC null - null Sporting Kansas City   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"fanduel","captured_at":"2026-10-14T23:55:20Z","moneyline":{"home":-714,"away":1100,"draw":700},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-14_e761866
+      Nashville 4 - 0 Kansas City   espn=761866
+      start_time=2026-10-15T00:30Z  finalized_at=2026-10-15 02:46:22
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-14T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":-450,"away":800,"draw":550},"_kickoff":{"at":"2026-10-15T00:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-15T00:30Z
+      2026-10-14-mls-nsh-skc closing_odds: captured 2026-10-14T23:55:20Z -> before kickoff: a closing price
+      MLS_2026-10-14_e761866 closing_odds: captured 2026-10-14T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-14 MLS  [closing_odds]
+    2026-10-14-mls-rsl-sj
+      Real Salt Lake null - null San Jose Earthquakes   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"fanduel","captured_at":"2026-10-14T23:55:20Z","moneyline":{"home":-110,"away":250,"draw":290},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-14_e761870
+      Salt Lake 1 - 1 San Jose   espn=761870
+      start_time=2026-10-15T01:30Z  finalized_at=2026-10-15 10:02:21
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-14T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":-110,"away":235,"draw":285},"_kickoff":{"at":"2026-10-15T01:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-15T01:30Z
+      2026-10-14-mls-rsl-sj closing_odds: captured 2026-10-14T23:55:20Z -> before kickoff: a closing price
+      MLS_2026-10-14_e761870 closing_odds: captured 2026-10-14T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-14 MLS  [closing_odds]
+    2026-10-14-mls-stl-van
+      St. Louis CITY SC null - null Vancouver Whitecaps FC   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"mybookieag","captured_at":"2026-10-14T23:54:49Z","moneyline":{"home":125,"away":183,"draw":280},"total":{"over":3.5,"under":3.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-14_e761868
+      St. Louis 0 - 0 Vancouver   espn=761868
+      start_time=2026-10-15T00:30Z  finalized_at=2026-10-15 02:46:26
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-14T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":110,"away":195,"draw":275},"_kickoff":{"at":"2026-10-15T00:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-15T00:30Z
+      2026-10-14-mls-stl-van closing_odds: captured 2026-10-14T23:54:49Z -> before kickoff: a closing price
+      MLS_2026-10-14_e761868 closing_odds: captured 2026-10-14T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-14 MLS  [closing_odds]
+    2026-10-14-mls-tor-orl
+      Toronto FC null - null Orlando City   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"mybookieag","captured_at":"2026-10-14T23:54:49Z","moneyline":{"home":125,"away":160,"draw":270},"total":{"over":3.5,"under":3.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-14_e761860
+      Toronto 3 - 3 Orlando   espn=761860
+      start_time=2026-10-14T23:30Z  finalized_at=2026-10-15 01:46:19
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-14T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":130,"away":165,"draw":270},"_kickoff":{"at":"2026-10-14T23:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-14T23:30Z
+      2026-10-14-mls-tor-orl closing_odds: captured 2026-10-14T23:54:49Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-10-14_e761860 closing_odds: captured 2026-10-14T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-17 MLS  [closing_odds]
+    2026-10-17-mls-atl-mia
+      Atlanta United null - null Inter Miami CF   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"mybookieag","captured_at":"2026-10-17T23:54:37Z","moneyline":{"home":245,"away":-118,"draw":285},"total":{"over":3.5,"under":3.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-17_e761880
+      Atlanta 1 - 3 Miami   espn=761880
+      start_time=2026-10-17T23:30Z  finalized_at=2026-10-18 01:45:39
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-17T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":215,"away":-110,"draw":320},"_kickoff":{"at":"2026-10-17T23:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-17T23:30Z
+      2026-10-17-mls-atl-mia closing_odds: captured 2026-10-17T23:54:37Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-10-17_e761880 closing_odds: captured 2026-10-17T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-17 MLS  [closing_odds]
+    2026-10-17-mls-atx-van
+      Austin FC null - null Vancouver Whitecaps FC   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"betrivers","captured_at":"2026-10-17T23:55:16Z","moneyline":{"home":410,"away":-179,"draw":325},"total":{"over":3.5,"under":3.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-17_e761882
+      Austin 1 - 2 Vancouver   espn=761882
+      start_time=2026-10-18T00:30Z  finalized_at=2026-10-18 02:45:29
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-17T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":360,"away":-170,"draw":320},"_kickoff":{"at":"2026-10-18T00:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-18T00:30Z
+      2026-10-17-mls-atx-van closing_odds: captured 2026-10-17T23:55:16Z -> before kickoff: a closing price
+      MLS_2026-10-17_e761882 closing_odds: captured 2026-10-17T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-17 MLS  [closing_odds]
+    2026-10-17-mls-la-sd
+      LA Galaxy null - null San Diego FC   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"betrivers","captured_at":"2026-10-17T23:55:16Z","moneyline":{"home":108,"away":190,"draw":300},"total":{"over":3.5,"under":3.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-17_e761887
+      LA Galaxy 2 - 2 San Diego   espn=761887
+      start_time=2026-10-18T02:30Z  finalized_at=2026-10-18 10:01:27
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-17T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":120,"away":170,"draw":285},"_kickoff":{"at":"2026-10-18T02:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-18T02:30Z
+      2026-10-17-mls-la-sd closing_odds: captured 2026-10-17T23:55:16Z -> before kickoff: a closing price
+      MLS_2026-10-17_e761887 closing_odds: captured 2026-10-17T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-17 MLS  [closing_odds]
+    2026-10-17-mls-nyc-lafc
+      New York City Football Club null - null Los Angeles Football Club   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"mybookieag","captured_at":"2026-10-17T23:42:14.405Z","moneyline":{"home":160,"away":135,"draw":245},"spread":{"home":0.5,"away":-0.5},"total":{"over":2.5,"under":2.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-17_e761877
+      NYCFC 1 - 1 LAFC   espn=761877
+      start_time=2026-10-17T23:30Z  finalized_at=2026-10-18 01:45:48
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-17T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":165,"away":140,"draw":240},"_kickoff":{"at":"2026-10-17T23:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-17T23:30Z
+      2026-10-17-mls-nyc-lafc closing_odds: captured 2026-10-17T23:42:14.405Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-10-17_e761877 closing_odds: captured 2026-10-17T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-17 MLS  [closing_odds]
+    2026-10-17-mls-orl-dc
+      Orlando City null - null D.C. United   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"mybookieag","captured_at":"2026-10-17T23:54:37Z","moneyline":{"home":-133,"away":265,"draw":290},"total":{"over":3.5,"under":3.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-17_e761881
+      Orlando 4 - 1 D.C. United   espn=761881
+      start_time=2026-10-17T23:30Z  finalized_at=2026-10-18 01:45:52
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-17T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":-155,"away":310,"draw":330},"_kickoff":{"at":"2026-10-17T23:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-17T23:30Z
+      2026-10-17-mls-orl-dc closing_odds: captured 2026-10-17T23:54:37Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-10-17_e761881 closing_odds: captured 2026-10-17T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-17 MLS  [closing_odds]
+    2026-10-17-mls-por-col
+      Portland Timbers null - null Colorado Rapids   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"betrivers","captured_at":"2026-10-17T23:55:16Z","moneyline":{"home":-108,"away":235,"draw":275},"total":{"over":2.5,"under":2.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-17_e761888
+      Portland 0 - 0 Colorado   espn=761888
+      start_time=2026-10-18T02:30Z  finalized_at=2026-10-18 10:01:31
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-17T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":-110,"away":245,"draw":280},"_kickoff":{"at":"2026-10-18T02:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-18T02:30Z
+      2026-10-17-mls-por-col closing_odds: captured 2026-10-17T23:55:16Z -> before kickoff: a closing price
+      MLS_2026-10-17_e761888 closing_odds: captured 2026-10-17T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-17 MLS  [closing_odds]
+    2026-10-17-mls-sea-mtl
+      Seattle Sounders FC null - null CF Montréal   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"betrivers","captured_at":"2026-10-17T23:55:16Z","moneyline":{"home":-278,"away":600,"draw":400},"total":{"over":3.5,"under":3.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-17_e761885
+      Seattle 1 - 1 CF Montréal   espn=761885
+      start_time=2026-10-18T02:30Z  finalized_at=2026-10-18 10:01:38
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-17T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":-290,"away":600,"draw":400},"_kickoff":{"at":"2026-10-18T02:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-18T02:30Z
+      2026-10-17-mls-sea-mtl closing_odds: captured 2026-10-17T23:55:16Z -> before kickoff: a closing price
+      MLS_2026-10-17_e761885 closing_odds: captured 2026-10-17T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-17 MLS  [closing_odds]
+    2026-10-17-mls-sj-nsh
+      San Jose Earthquakes null - null Nashville SC   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"betrivers","captured_at":"2026-10-17T23:55:16Z","moneyline":{"home":225,"away":-103,"draw":280},"total":{"over":3.5,"under":3.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-17_e761886
+      San Jose 1 - 1 Nashville   espn=761886
+      start_time=2026-10-18T02:30Z  finalized_at=2026-10-18 10:01:34
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-17T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":235,"away":-110,"draw":280},"_kickoff":{"at":"2026-10-18T02:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-18T02:30Z
+      2026-10-17-mls-sj-nsh closing_odds: captured 2026-10-17T23:55:16Z -> before kickoff: a closing price
+      MLS_2026-10-17_e761886 closing_odds: captured 2026-10-17T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-17 MLS  [closing_odds]
+    2026-10-17-mls-skc-rsl
+      Sporting Kansas City null - null Real Salt Lake   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"betrivers","captured_at":"2026-10-17T23:55:16Z","moneyline":{"home":175,"away":125,"draw":275},"total":{"over":3.5,"under":3.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-17_e761884
+      Kansas City 1 - 3 Salt Lake   espn=761884
+      start_time=2026-10-18T00:30Z  finalized_at=2026-10-18 02:45:38
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-17T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":175,"away":120,"draw":275},"_kickoff":{"at":"2026-10-18T00:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-18T00:30Z
+      2026-10-17-mls-skc-rsl closing_odds: captured 2026-10-17T23:55:16Z -> before kickoff: a closing price
+      MLS_2026-10-17_e761884 closing_odds: captured 2026-10-17T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-21 MLS  [opening_odds, closing_odds]
+    2026-10-21-mls-cin-dc
+      FC Cincinnati null - null D.C. United   espn=none
+      start_time=none  finalized_at=none
+      opening_odds: {"source":"draftkings","captured_at":"2026-10-21T10:00:51.150Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":-150,"away":290,"draw":350}}
+      closing_odds: {"source":"fanatics","captured_at":"2026-10-21T23:51:02Z","moneyline":{"home":-323,"away":800,"draw":400},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-21_e761773
+      Cincinnati 2 - 1 D.C. United   espn=761773
+      start_time=2026-10-21T23:00Z  finalized_at=2026-10-22 01:15:25
+      opening_odds: {"source":"fanatics","captured_at":"2026-10-21T23:51:02Z","moneyline":{"home":-323,"away":800,"draw":400},"_kickoff":{"at":"2026-10-21T23:00Z","verified":false,"late_minutes":51}}
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-21T11:55:36Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":-150,"away":290,"draw":350},"_kickoff":{"at":"2026-10-21T23:00Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-21T23:00Z
+      2026-10-21-mls-cin-dc opening_odds: captured 2026-10-21T10:00:51.150Z -> before kickoff: a closing price
+      2026-10-21-mls-cin-dc closing_odds: captured 2026-10-21T23:51:02Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-10-21_e761773 opening_odds: captured 2026-10-21T23:51:02Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-10-21_e761773 closing_odds: captured 2026-10-21T11:55:36Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-24 MLS  [closing_odds]
+    2026-10-24-mls-col-van
+      Colorado Rapids null - null Vancouver Whitecaps FC   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"betrivers","captured_at":"2026-10-24T23:55:30Z","moneyline":{"home":200,"away":117,"draw":250},"total":{"over":2.5,"under":2.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-24_e761897
+      Colorado 1 - 0 Vancouver   espn=761897
+      start_time=2026-10-25T01:30Z  finalized_at=2026-10-25 10:00:59
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-25T01:20:13.811Z","moneyline":{"home":195,"away":120,"draw":245},"_kickoff":{"at":"2026-10-25T01:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-25T01:30Z
+      2026-10-24-mls-col-van closing_odds: captured 2026-10-24T23:55:30Z -> before kickoff: a closing price
+      MLS_2026-10-24_e761897 closing_odds: captured 2026-10-25T01:20:13.811Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-24 MLS  [closing_odds]
+    2026-10-24-mls-dal-sj
+      FC Dallas null - null San Jose Earthquakes   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"betrivers","captured_at":"2026-10-24T23:55:30Z","moneyline":{"home":-135,"away":300,"draw":300},"total":{"over":3.5,"under":3.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-24_e761900
+      Dallas 3 - 0 San Jose   espn=761900
+      start_time=2026-10-25T00:30Z  finalized_at=2026-10-25 02:45:28
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-25T00:20:14.168Z","moneyline":{"home":-120,"away":270,"draw":285},"_kickoff":{"at":"2026-10-25T00:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-25T00:30Z
+      2026-10-24-mls-dal-sj closing_odds: captured 2026-10-24T23:55:30Z -> before kickoff: a closing price
+      MLS_2026-10-24_e761900 closing_odds: captured 2026-10-25T00:20:14.168Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-24 MLS  [closing_odds]
+    2026-10-24-mls-dc-cin
+      D.C. United null - null FC Cincinnati   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"betmgm","captured_at":"2026-10-24T23:55:32Z","moneyline":{"home":170,"away":120,"draw":240},"total":{"over":3.5,"under":3.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-24_e761895
+      D.C. United 0 - 2 Cincinnati   espn=761895
+      start_time=2026-10-24T23:30Z  finalized_at=2026-10-25 01:45:31
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-24T23:20:11.580Z","moneyline":{"home":165,"away":120,"draw":290},"_kickoff":{"at":"2026-10-24T23:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-24T23:30Z
+      2026-10-24-mls-dc-cin closing_odds: captured 2026-10-24T23:55:32Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-10-24_e761895 closing_odds: captured 2026-10-24T23:20:11.580Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-24 MLS  [closing_odds]
+    2026-10-24-mls-phi-ne
+      Philadelphia Union null - null New England Revolution   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"fanduel","captured_at":"2026-10-24T23:55:31Z","moneyline":{"home":-189,"away":430,"draw":330},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-24_e761894
+      Philadelphia 1 - 2 New England   espn=761894
+      start_time=2026-10-24T23:30Z  finalized_at=2026-10-25 02:00:29
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-24T23:20:11.780Z","moneyline":{"home":-205,"away":425,"draw":360},"_kickoff":{"at":"2026-10-24T23:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-24T23:30Z
+      2026-10-24-mls-phi-ne closing_odds: captured 2026-10-24T23:55:31Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-10-24_e761894 closing_odds: captured 2026-10-24T23:20:11.780Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-24 MLS  [closing_odds]
+    2026-10-24-mls-por-clt
+      Portland Timbers null - null Charlotte FC   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"betrivers","captured_at":"2026-10-24T23:55:30Z","moneyline":{"home":-127,"away":260,"draw":320},"total":{"over":3.5,"under":3.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-24_e761902
+      Portland 3 - 2 Charlotte   espn=761902
+      start_time=2026-10-25T02:30Z  finalized_at=2026-10-25 10:01:00
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-25T02:20:09.123Z","moneyline":{"home":-105,"away":220,"draw":295},"_kickoff":{"at":"2026-10-25T02:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-25T02:30Z
+      2026-10-24-mls-por-clt closing_odds: captured 2026-10-24T23:55:30Z -> before kickoff: a closing price
+      MLS_2026-10-24_e761902 closing_odds: captured 2026-10-25T02:20:09.123Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-24 MLS  [closing_odds]
+    2026-10-24-mls-rsl-stl
+      Real Salt Lake null - null St. Louis CITY SC   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"fanduel","captured_at":"2026-10-24T23:55:31Z","moneyline":{"home":100,"away":220,"draw":300},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-24_e761898
+      Salt Lake 3 - 0 St. Louis   espn=761898
+      start_time=2026-10-25T01:30Z  finalized_at=2026-10-25 10:01:00
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-25T01:20:14.032Z","moneyline":{"home":-110,"away":240,"draw":285},"_kickoff":{"at":"2026-10-25T01:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-25T01:30Z
+      2026-10-24-mls-rsl-stl closing_odds: captured 2026-10-24T23:55:31Z -> before kickoff: a closing price
+      MLS_2026-10-24_e761898 closing_odds: captured 2026-10-25T01:20:14.032Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-24 MLS  [closing_odds]
+    2026-10-24-mls-sd-sea
+      San Diego FC null - null Seattle Sounders FC   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"betrivers","captured_at":"2026-10-24T23:55:30Z","moneyline":{"home":116,"away":185,"draw":285},"total":{"over":3.5,"under":3.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-24_e761901
+      San Diego 2 - 2 Seattle   espn=761901
+      start_time=2026-10-25T02:30Z  finalized_at=2026-10-25 10:01:01
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-25T02:20:09.219Z","moneyline":{"home":125,"away":170,"draw":280},"_kickoff":{"at":"2026-10-25T02:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-25T02:30Z
+      2026-10-24-mls-sd-sea closing_odds: captured 2026-10-24T23:55:30Z -> before kickoff: a closing price
+      MLS_2026-10-24_e761901 closing_odds: captured 2026-10-25T02:20:09.219Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-24 MLS  [closing_odds]
+    2026-10-24-mls-skc-atx
+      Sporting Kansas City null - null Austin FC   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"betrivers","captured_at":"2026-10-24T23:55:30Z","moneyline":{"home":112,"away":195,"draw":280},"total":{"over":3.5,"under":3.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-24_e761899
+      Kansas City 1 - 2 Austin   espn=761899
+      start_time=2026-10-25T00:30Z  finalized_at=2026-10-25 02:45:29
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-25T00:20:14.376Z","moneyline":{"home":105,"away":200,"draw":290},"_kickoff":{"at":"2026-10-25T00:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-25T00:30Z
+      2026-10-24-mls-skc-atx closing_odds: captured 2026-10-24T23:55:30Z -> before kickoff: a closing price
+      MLS_2026-10-24_e761899 closing_odds: captured 2026-10-25T00:20:14.376Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-28 MLS  [closing_odds]
+    2026-10-28-mls-atx-rsl
+      Austin FC null - null Real Salt Lake   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"betrivers","captured_at":"2026-10-28T23:54:40Z","moneyline":{"home":185,"away":125,"draw":265},"total":{"over":3.5,"under":3.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-28_e761910
+      Austin 1 - 2 Salt Lake   espn=761910
+      start_time=2026-10-29T00:30Z  finalized_at=2026-10-29 02:45:27
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-29T00:20:09.331Z","moneyline":{"home":220,"away":100,"draw":270},"_kickoff":{"at":"2026-10-29T00:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-29T00:30Z
+      2026-10-28-mls-atx-rsl closing_odds: captured 2026-10-28T23:54:40Z -> before kickoff: a closing price
+      MLS_2026-10-28_e761910 closing_odds: captured 2026-10-29T00:20:09.331Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-28 MLS  [closing_odds]
+    2026-10-28-mls-clt-mtl
+      Charlotte FC null - null CF Montréal   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"mybookieag","captured_at":"2026-10-28T23:54:40Z","moneyline":{"home":-333,"away":650,"draw":450},"total":{"over":4.5,"under":4.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-28_e761907
+      Charlotte 4 - 0 CF Montréal   espn=761907
+      start_time=2026-10-28T23:30Z  finalized_at=2026-10-29 01:45:29
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-28T23:20:07.404Z","moneyline":{"home":-155,"away":330,"draw":320},"_kickoff":{"at":"2026-10-28T23:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-28T23:30Z
+      2026-10-28-mls-clt-mtl closing_odds: captured 2026-10-28T23:54:40Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-10-28_e761907 closing_odds: captured 2026-10-28T23:20:07.404Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-28 MLS  [opening_odds, closing_odds]
+    2026-10-28-mls-dal-clb
+      FC Dallas null - null Columbus Crew   espn=none
+      start_time=none  finalized_at=none
+      opening_odds: {"source":"betrivers","captured_at":"2026-10-28T23:54:40Z","moneyline":{"home":104,"away":215,"draw":280},"total":{"over":3.5,"under":3.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+      closing_odds: {"source":"betrivers","captured_at":"2026-10-28T23:54:40Z","moneyline":{"home":104,"away":215,"draw":280},"total":{"over":3.5,"under":3.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-28_e761912
+      Dallas 0 - 2 Columbus   espn=761912
+      start_time=2026-10-29T00:30Z  finalized_at=2026-10-29 02:45:28
+      opening_odds: {"source":"draftkings","captured_at":"2026-10-28T10:00:51.001Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":110,"away":195,"draw":275}}
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-29T00:20:09.572Z","moneyline":{"home":120,"away":185,"draw":265},"_kickoff":{"at":"2026-10-29T00:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-29T00:30Z
+      2026-10-28-mls-dal-clb opening_odds: captured 2026-10-28T23:54:40Z -> before kickoff: a closing price
+      2026-10-28-mls-dal-clb closing_odds: captured 2026-10-28T23:54:40Z -> before kickoff: a closing price
+      MLS_2026-10-28_e761912 opening_odds: captured 2026-10-28T10:00:51.001Z -> before kickoff: a closing price
+      MLS_2026-10-28_e761912 closing_odds: captured 2026-10-29T00:20:09.572Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-28 MLS  [closing_odds]
+    2026-10-28-mls-mia-cin
+      Inter Miami CF null - null FC Cincinnati   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"fanduel","captured_at":"2026-10-28T23:55:12Z","moneyline":{"home":-169,"away":380,"draw":330},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-28_e761908
+      Miami 2 - 2 Cincinnati   espn=761908
+      start_time=2026-10-28T23:30Z  finalized_at=2026-10-29 01:45:31
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-28T23:20:07.509Z","moneyline":{"home":-190,"away":360,"draw":380},"_kickoff":{"at":"2026-10-28T23:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-28T23:30Z
+      2026-10-28-mls-mia-cin closing_odds: captured 2026-10-28T23:55:12Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-10-28_e761908 closing_odds: captured 2026-10-28T23:20:07.509Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-28 MLS  [closing_odds]
+    2026-10-28-mls-min-skc
+      Minnesota United FC null - null Sporting Kansas City   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"betrivers","captured_at":"2026-10-28T23:54:40Z","moneyline":{"home":-263,"away":550,"draw":410},"total":{"over":3.5,"under":3.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-28_e761913
+      Minnesota 3 - 1 Kansas City   espn=761913
+      start_time=2026-10-29T00:30Z  finalized_at=2026-10-29 02:45:28
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-29T00:20:09.692Z","moneyline":{"home":-250,"away":500,"draw":400},"_kickoff":{"at":"2026-10-29T00:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-29T00:30Z
+      2026-10-28-mls-min-skc closing_odds: captured 2026-10-28T23:54:40Z -> before kickoff: a closing price
+      MLS_2026-10-28_e761913 closing_odds: captured 2026-10-29T00:20:09.692Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-28 MLS  [closing_odds]
+    2026-10-28-mls-nsh-phi
+      Nashville SC null - null Philadelphia Union   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"betrivers","captured_at":"2026-10-28T23:54:40Z","moneyline":{"home":-127,"away":300,"draw":280},"total":{"over":2.5,"under":2.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-28_e761914
+      Nashville 0 - 0 Philadelphia   espn=761914
+      start_time=2026-10-29T00:30Z  finalized_at=2026-10-29 02:45:29
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-29T00:20:09.809Z","moneyline":{"home":-105,"away":255,"draw":250},"_kickoff":{"at":"2026-10-29T00:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-29T00:30Z
+      2026-10-28-mls-nsh-phi closing_odds: captured 2026-10-28T23:54:40Z -> before kickoff: a closing price
+      MLS_2026-10-28_e761914 closing_odds: captured 2026-10-29T00:20:09.809Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-28 MLS  [closing_odds]
+    2026-10-28-mls-sj-col
+      San Jose Earthquakes null - null Colorado Rapids   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"betrivers","captured_at":"2026-10-28T23:54:40Z","moneyline":{"home":120,"away":195,"draw":250},"total":{"over":2.5,"under":2.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-28_e761917
+      San Jose 2 - 2 Colorado   espn=761917
+      start_time=2026-10-29T02:30Z  finalized_at=2026-10-29 10:00:45
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-29T02:20:14.683Z","moneyline":{"home":120,"away":195,"draw":250},"_kickoff":{"at":"2026-10-29T02:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-29T02:30Z
+      2026-10-28-mls-sj-col closing_odds: captured 2026-10-28T23:54:40Z -> before kickoff: a closing price
+      MLS_2026-10-28_e761917 closing_odds: captured 2026-10-29T02:20:14.683Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-28 MLS  [closing_odds]
+    2026-10-28-mls-stl-por
+      St. Louis CITY SC null - null Portland Timbers   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"betrivers","captured_at":"2026-10-28T23:54:40Z","moneyline":{"home":-112,"away":245,"draw":290},"total":{"over":3.5,"under":3.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-28_e761915
+      St. Louis 2 - 3 Portland   espn=761915
+      start_time=2026-10-29T00:30Z  finalized_at=2026-10-29 02:45:30
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-29T00:20:09.925Z","moneyline":{"home":-110,"away":240,"draw":280},"_kickoff":{"at":"2026-10-29T00:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-29T00:30Z
+      2026-10-28-mls-stl-por closing_odds: captured 2026-10-28T23:54:40Z -> before kickoff: a closing price
+      MLS_2026-10-28_e761915 closing_odds: captured 2026-10-29T00:20:09.925Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-28 MLS  [closing_odds]
+    2026-10-28-mls-tor-dc
+      Toronto FC null - null D.C. United   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"fanduel","captured_at":"2026-10-28T23:55:12Z","moneyline":{"home":-115,"away":300,"draw":250},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-28_e761906
+      Toronto 2 - 1 D.C. United   espn=761906
+      start_time=2026-10-28T23:30Z  finalized_at=2026-10-29 01:45:36
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-28T23:20:07.858Z","moneyline":{"home":-120,"away":275,"draw":275},"_kickoff":{"at":"2026-10-28T23:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-28T23:30Z
+      2026-10-28-mls-tor-dc closing_odds: captured 2026-10-28T23:55:12Z -> AFTER kickoff: an IN-PLAY price
+      MLS_2026-10-28_e761906 closing_odds: captured 2026-10-28T23:20:07.858Z -> before kickoff: a closing price
+
+--- regular_season_games 2026-10-28 MLS  [closing_odds]
+    2026-10-28-mls-van-sd
+      Vancouver Whitecaps FC null - null San Diego FC   espn=none
+      start_time=none  finalized_at=none
+      closing_odds: {"source":"betrivers","captured_at":"2026-10-28T23:54:40Z","moneyline":{"home":-233,"away":500,"draw":400},"total":{"over":3.5,"under":3.5},"_kickoff":{"at":null,"verified":false,"late_minutes":null}}
+    MLS_2026-10-28_e761918
+      Vancouver 4 - 1 San Diego   espn=761918
+      start_time=2026-10-29T02:30Z  finalized_at=2026-10-29 10:00:46
+      closing_odds: {"source":"draftkings","captured_at":"2026-10-29T02:20:14.895Z","moneyline":{"home":-190,"away":380,"draw":360},"_kickoff":{"at":"2026-10-29T02:30Z","verified":true,"late_minutes":null}}
+      kickoff (from whichever row has it): 2026-10-29T02:30Z
+      2026-10-28-mls-van-sd closing_odds: captured 2026-10-28T23:54:40Z -> before kickoff: a closing price
+      MLS_2026-10-28_e761918 closing_odds: captured 2026-10-29T02:20:14.895Z -> before kickoff: a closing price
+
