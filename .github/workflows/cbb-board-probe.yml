@@ -1,0 +1,51 @@
+name: CBB board probe
+
+# Dispatch-only, NO schedule. A measurement, run before anything is built on it (docs/CC-CMD-2026-12-02-cbb-client-step-2.md, "field-tonight", option C): does ESPN's college basketball
+# board join the vendor's team table, by which key, and which conferences are on the day's board. It reads ESPN's Division I board (the cloud sandbox cannot reach ESPN or *.workers.dev)
+# and, from the DEPLOYED relay with the admin bearer (FIELD_MCP_SECRET: /cbbd has been the bearer's route since 2026-12-02, the vendor's Terms of Use sections 2 and 5), the vendor's
+# /teams, /ratings/adjusted and /conferences, which the relay serves from its KV cache (24 h, 6 h, 24 h): a run normally spends no vendor call, and at most three when the caches are cold,
+# from the shared pool of 75,000 a month. It prints counts and decides nothing. scripts/cbb-board-probe.mjs: its pure functions are self-tested and 14 mutants of them were each caught.
+
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: 'ET day YYYY-MM-DD to read ESPN''s board for. Default: today (ET). Pick a day with games.'
+        required: false
+
+permissions:
+  contents: write
+
+# One run at a time: both runs write outbox/cbb-board-probe-latest.txt, a fixed name, so overlapping dispatches would conflict on it.
+concurrency:
+  group: cbb-board-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: The instrument proves itself first
+        run: node scripts/cbb-board-probe.mjs --self-test
+      - name: Measure
+        env:
+          FIELD_MCP_SECRET: ${{ secrets.FIELD_MCP_SECRET }}
+          DATE: ${{ inputs.date }}
+        run: |
+          node scripts/cbb-board-probe.mjs 2>&1 | tee outbox/cbb-board-probe-latest.txt
+          exit ${PIPESTATUS[0]}
+      # The repo's one commit-with-retry loop (scripts/probe-commit-retry.sh, tested by scripts/check-probe-commit-retry.sh): a conflict on a regenerated -latest.txt keeps THIS run's copy,
+      # a rebase that cannot resolve is aborted to a clean branch, a pathspec that matches nothing is skipped (a run whose only artifact is its crash log still commits it), and success is the
+      # push itself, never where HEAD is.
+      - name: Commit the artifact
+        if: always()
+        env:
+          PROBE_AUTHOR_NAME: cbb-board-probe
+          PROBE_AUTHOR_EMAIL: actions@github.com
+          PROBE_PATHS: outbox/cbb-board-probe-latest.txt outbox/cbb-board-probe-*.json
+        run: |
+          bash scripts/probe-commit-retry.sh "probe: cbb board join and conferences"
