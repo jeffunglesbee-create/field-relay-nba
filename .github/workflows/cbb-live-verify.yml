@@ -2,7 +2,8 @@ name: CBB live verify
 
 # Dispatch-only, NO schedule. Run once after the deploy that carries /cbbd/* and /v2/games?sport=cbb (2026-12-02), and again whenever either is touched.
 # It reads the DEPLOYED relay and ESPN, which the cloud sandbox cannot (HTTP 000 to *.workers.dev and ESPN), and holds the real CBBD key as a secret ONLY to prove it
-# appears in no response. The cost is five metered CBBD calls (the relay's own reads of /conferences, /ratings/adjusted and /teams for the current season, and /teams and /ratings/adjusted for season 1949; /scoreboard consumed 0) from a
+# appears in no response. It also holds the relay's admin bearer (FIELD_MCP_SECRET): /cbbd has been the admin bearer's route since 2026-12-02 (the vendor's Terms of Use, sections 2 and 5),
+# so its /cbbd reads send it, one read sends none on purpose to see the 401, and it is searched for in every response too. The cost is five metered CBBD calls (the relay's own reads of /conferences, /ratings/adjusted and /teams for the current season, and /teams and /ratings/adjusted for season 1949; /scoreboard consumed 0) from a
 # pool of 75,000 a month shared with CFBD; the second /conferences read is served from KV and costs nothing.
 # scripts/cbb-live-verify.mjs: the checks are pure (judge) and its --self-test breaks each on purpose; scripts/mutate-cbb-live-verify.mjs mutates the judge.
 
@@ -36,6 +37,7 @@ jobs:
       - name: Read the deployed relay
         env:
           CBBD_API_KEY: ${{ secrets.CBBD_API_KEY }}
+          FIELD_MCP_SECRET: ${{ secrets.FIELD_MCP_SECRET }}
           DATE: ${{ inputs.date }}
         run: |
           node scripts/cbb-live-verify.mjs 2>&1 | tee outbox/cbb-live-verify-latest.txt
