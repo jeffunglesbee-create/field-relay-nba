@@ -188,3 +188,26 @@ dates, or with a name that folds differently, are invisible to it.
 2. **A keeper rule must carry the stub's odds.** In 2 of those 37 pairs the stub holds an `opening_odds` line its ESPN twin does not (both Red Bull New York: `2026-08-29-mls-rbny-phi`, twin `MLS_2026-08-29_redbullny_philadelphia`; `2026-10-10-mls-rbny-sd`, twin `MLS_2026-10-10_e761853`), so deleting the stub loses the only price. It is the same shape as item 1 of the 2026-11-18 findings above, in the games row itself.
 3. **Two NHL matches of 2026-11-21 are two rows that both carry an id.** `NHL_2026-11-21_e401892754` (Hurricanes v Oilers, 7-4, `start_time` 2026-11-21T18:00Z) with `nhl_2026-11-21_e2026020359` (Carolina Hurricanes v Edmonton Oilers, 7-4, no `start_time`), and `NHL_2026-11-21_e401892755` (Flames v Blackhawks, 3-4) with `nhl_2026-11-21_e2026020360`. The lowercase rows carry an NHL API id in `espn_event_id`, are scored and finalised. The same sweep over every row pair of one sport and day in the six committed `context-*` captures finds no other pair in which both rows carry an id.
 4. **The laboratory hides the stub on the page; that is not a fix.** Owner ruling 2026-11-22 ("Option b", `field-laboratory` `docs/CC-CMD-2026-11-11-soccer-live-scores.md` Open question 3), built in `field-laboratory` `519af51a`: a row with no ESPN id and no score is not drawn when a row with an ESPN id is the same match. It hides nothing once the archive has no stub, so merging here retires it. Nothing in this repository changed for it.
+
+## Addendum 2026-12-02 — the symmetric merge's dry run is red again, and it is TELLING THE TRUTH
+
+`symmetric-collision-merge.yml` was dispatched with its default (a dry run, read-only) on 2026-12-02 12:21Z, run 46880338140, because its last run (2026-09-14, red) had been recorded as "the 2 conflicts, resolved by the owner (`8309fc4`)". Those two ARE resolved (the 09-14 conflict probe read 0 of 115). The workflow is red now for a different reason:
+
+```
+live census: scanned 7593 rows across 2 tables;   collisions 292
+plan: 92 update(s) across 91 pair(s), 128 skipped, 73 conflict(s)
+the 73: all regular_season_games, all MLS, 2026-08-22 to 2026-10-28, dash-scheme row (2026-08-22-mls-rbny-chi) against cron-scheme row (MLS_2026-08-22_redbullny_chicago)
+        closing_odds only 56, opening_odds and closing_odds 15, opening_odds only 2
+```
+
+The executor refuses to apply anything while a conflict stands, by design ("COALESCE writes only into a NULL, and overwriting either side destroys a real price"). So the red is the gate working, not a defect to quiet. It was NOT turned green by changing its exit code or by deleting the workflow: that would be hiding the finding (Rule 77).
+
+**Not done here, and why:** resolving 73 odds conflicts and then deduplicating is a live mutation of archive rows, and this CC-CMD's own first line says nothing in it is authorised until the owner approves the deletion. The 2026-12-02 delegation ("go with Claude's best recommendations") covered the nine decisions put to the owner that day, not this. It is the next piece of work, with the policy below recommended.
+
+**Recommended policy (for the owner to confirm in one word, then build):**
+1. `opening_odds` conflict: keep the blob with the EARLIEST `captured_at` (an opening line is the first price seen).
+2. `closing_odds` conflict: keep the blob with the LATEST `captured_at` strictly BEFORE kickoff; when every candidate is at or after kickoff, move both to `inplay_odds` (the 2026-09-14 precedent, `8309fc4`, which also taught `archive_game_closing` to skip rows carrying `inplay_odds`).
+3. The losing blob is written to `change_log` before anything is changed, so no price is destroyed; the executor's existing gates (UPDATE-only, an explicit id list, `odds_disagree` must reach 0) apply unchanged.
+4. Only then the 92 fills, and last, with the owner's approval, the deletion of the dash-scheme twins.
+
+**First probe, before building (Rule 100):** is the dash-scheme writer still producing rows? The latest conflicting date is 2026-10-28; Task 1 of this CC-CMD names two producers (`/archive/game`'s three id shapes, and one external writer this repository cannot write from). If one is still active the count grows while it is being cleaned, and the fix is the writer, not the merge.
