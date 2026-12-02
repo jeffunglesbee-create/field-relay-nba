@@ -1,0 +1,122 @@
+=== worker cpu read  utc=2026-12-02T12:21:58Z  days=7  mode=summary ===
+COVERAGE: 5 Worker(s), 7 UTC day(s), per Worker and per DO namespace. CPU per route or per cron handler is NOT measured (the dataset is per Worker). Counts are Cloudflare's sampled estimates.
+
+Units, from the schema's own descriptions:
+  cpuTimeP25: CPU time 25th percentile - microseconds
+  cpuTimeP50: CPU time 50th percentile - microseconds
+  cpuTimeP75: CPU time 75th percentile - microseconds
+  cpuTimeP90: CPU time 90th percentile - microseconds
+  cpuTimeP95: CPU time 95th percentile - microseconds
+  cpuTimeP99: CPU time 99th percentile - microseconds
+  cpuTimeP999: CPU time 99.9th percentile - microseconds
+  wallTimeP25: Wall time 25th percentile - microseconds
+  wallTimeP50: Wall time 50th percentile - microseconds
+  wallTimeP75: Wall time 75th percentile - microseconds
+  wallTimeP90: Wall time 90th percentile - microseconds
+  wallTimeP95: Wall time 95th percentile - microseconds
+  wallTimeP99: Wall time 99th percentile - microseconds
+  wallTimeP999: Wall time 99.9th percentile - microseconds
+
+== field-relay-nba  requests 713770  errors 28  limit hits 0  days with traffic 7  [cpu_ms limit 300000 (wrangler.toml)]
+   by status: success 677348, clientDisconnected 36337, responseStreamDisconnected 57, scriptThrewException 28
+   success, worst daily cpuTimeP25: 1265 on 2026-11-30
+   success, worst daily cpuTimeP50: 2157 on 2026-11-29
+   success, worst daily cpuTimeP75: 3428 on 2026-11-28
+   success, worst daily cpuTimeP90: 5641 on 2026-11-28
+   success, worst daily cpuTimeP95: 12247 on 2026-11-28
+   success, worst daily cpuTimeP99: 39746 on 2026-12-01
+   success, worst daily cpuTimeP999: 296338 on 2026-12-01
+   success, worst daily wallTimeP25: 95015 on 2026-12-01
+   success, worst daily wallTimeP50: 229614 on 2026-11-29
+   success, worst daily wallTimeP75: 285875 on 2026-11-29
+   success, worst daily wallTimeP90: 377587 on 2026-11-27
+   success, worst daily wallTimeP95: 548517 on 2026-11-27
+   success, worst daily wallTimeP99: 4476546 on 2026-11-28
+   success, worst daily wallTimeP999: 48038924 on 2026-12-01
+   clientDisconnected (36337): worst daily cpuTimeP50 1073 on 2026-11-29, cpuTimeP99 500327 on 2026-11-25
+   responseStreamDisconnected (57): worst daily cpuTimeP50 24596 on 2026-12-01, cpuTimeP99 65791 on 2026-12-01
+   scriptThrewException (28): worst daily cpuTimeP50 972 on 2026-11-27, cpuTimeP99 1808 on 2026-11-27
+== field-claude-proxy  requests 90536  errors 3  limit hits 0  days with traffic 7  [limit not read]
+   by status: success 88845, clientDisconnected 1688, scriptThrewException 3
+   success, worst daily cpuTimeP25: 1039 on 2026-12-01
+   success, worst daily cpuTimeP50: 1382 on 2026-12-01
+   success, worst daily cpuTimeP75: 1724 on 2026-12-01
+   success, worst daily cpuTimeP90: 2216 on 2026-12-01
+   success, worst daily cpuTimeP95: 2600 on 2026-12-01
+   success, worst daily cpuTimeP99: 3593 on 2026-11-30
+   success, worst daily cpuTimeP999: 5817 on 2026-11-27
+   success, worst daily wallTimeP25: 1014438 on 2026-12-01
+   success, worst daily wallTimeP50: 1245985 on 2026-12-01
+   success, worst daily wallTimeP75: 1615805 on 2026-12-01
+   success, worst daily wallTimeP90: 2072482 on 2026-12-01
+   success, worst daily wallTimeP95: 2404584 on 2026-12-01
+   success, worst daily wallTimeP99: 3757345 on 2026-12-01
+   success, worst daily wallTimeP999: 21428394 on 2026-12-01
+   clientDisconnected (1688): worst daily cpuTimeP50 821 on 2026-11-27, cpuTimeP99 3058 on 2026-11-27
+   scriptThrewException (3): worst daily cpuTimeP50 1449 on 2026-11-25, cpuTimeP99 2316 on 2026-11-25
+== stat-job-watcher  requests 10070  errors 125  limit hits 125 (exceededResources 125)  days with traffic 7  [limit not read]
+   by status: success 9945, exceededResources 125
+   success, worst daily cpuTimeP25: 11310 on 2026-11-25
+   success, worst daily cpuTimeP50: 14455 on 2026-11-26
+   success, worst daily cpuTimeP75: 18324 on 2026-11-25
+   success, worst daily cpuTimeP90: 22313 on 2026-11-25
+   success, worst daily cpuTimeP95: 26681 on 2026-11-25
+   success, worst daily cpuTimeP99: 35165 on 2026-11-25
+   success, worst daily cpuTimeP999: 28536758 on 2026-12-01
+   success, worst daily wallTimeP25: 3479375 on 2026-11-25
+   success, worst daily wallTimeP50: 4566133 on 2026-11-25
+   success, worst daily wallTimeP75: 5903445 on 2026-11-25
+   success, worst daily wallTimeP90: 6818992 on 2026-11-25
+   success, worst daily wallTimeP95: 8624599 on 2026-11-25
+   success, worst daily wallTimeP99: 10164280 on 2026-11-25
+   success, worst daily wallTimeP999: 37476904 on 2026-12-01
+   exceededResources (125): worst daily cpuTimeP50 32500000 on 2026-11-26, cpuTimeP99 32500000 on 2026-11-25
+== jubilant-bassoon  requests 3401  errors 0  limit hits 0  days with traffic 7  [limit not read]
+   by status: success 3391, clientDisconnected 10
+   success, worst daily cpuTimeP25: 410 on 2026-11-25
+   success, worst daily cpuTimeP50: 569 on 2026-11-25
+   success, worst daily cpuTimeP75: 749 on 2026-11-25
+   success, worst daily cpuTimeP90: 994 on 2026-11-25
+   success, worst daily cpuTimeP95: 1244 on 2026-11-25
+   success, worst daily cpuTimeP99: 2049 on 2026-11-25
+   success, worst daily cpuTimeP999: 4239 on 2026-11-27
+   success, worst daily wallTimeP25: 11839 on 2026-11-25
+   success, worst daily wallTimeP50: 23663 on 2026-11-25
+   success, worst daily wallTimeP75: 44080 on 2026-11-25
+   success, worst daily wallTimeP90: 84453 on 2026-12-01
+   success, worst daily wallTimeP95: 140711 on 2026-11-29
+   success, worst daily wallTimeP99: 831078 on 2026-11-29
+   success, worst daily wallTimeP999: 831078 on 2026-11-29
+   clientDisconnected (10): worst daily cpuTimeP50 448 on 2026-11-26, cpuTimeP99 606 on 2026-11-27
+== field-deploy  requests 108  errors 0  limit hits 0  days with traffic 7  [limit not read]
+   by status: success 108
+   success, worst daily cpuTimeP25: 1715 on 2026-11-27
+   success, worst daily cpuTimeP50: 4886 on 2026-11-27
+   success, worst daily cpuTimeP75: 6005 on 2026-11-26
+   success, worst daily cpuTimeP90: 8480 on 2026-11-27
+   success, worst daily cpuTimeP95: 9410 on 2026-11-27
+   success, worst daily cpuTimeP99: 11643 on 2026-11-26
+   success, worst daily cpuTimeP999: 11643 on 2026-11-26
+   success, worst daily wallTimeP25: 2103 on 2026-11-27
+   success, worst daily wallTimeP50: 1015300 on 2026-11-30
+   success, worst daily wallTimeP75: 1172391 on 2026-11-30
+   success, worst daily wallTimeP90: 1500566 on 2026-12-01
+   success, worst daily wallTimeP95: 1674443 on 2026-12-01
+   success, worst daily wallTimeP99: 1674443 on 2026-12-01
+   success, worst daily wallTimeP999: 1674443 on 2026-12-01
+
+Durable Objects, summed cpuTime per namespace (12 namespace(s); unit: Sum of CPU time - microseconds):
+  StateStoreDO (stat-job-watcher): total 493522251, worst day 2026-11-30 at 90511362
+  TaleoDO (stat-job-watcher): total 214889332, worst day 2026-11-30 at 40674189
+  GameDO (field-relay-nba): total 157351185, worst day 2026-11-27 at 30316518
+  GreenhouseDO (stat-job-watcher): total 139348064, worst day 2026-11-30 at 28208272
+  AmbientDO (field-relay-nba): total 114843650, worst day 2026-11-29 at 25269239
+  IcimsDO (stat-job-watcher): total 106020183, worst day 2026-11-25 at 20873160
+  WorkdayDO (stat-job-watcher): total 56098294, worst day 2026-11-30 at 11568360
+  BatchPollerDO (stat-job-watcher): total 42528625, worst day 2026-11-25 at 6619470
+  SalaryInferenceDO (stat-job-watcher): total 21271367, worst day 2026-12-01 at 4785259
+  SuccessFactorsDO (stat-job-watcher): total 15723442, worst day 2026-11-30 at 2735162
+  BracketDO (field-relay-nba): total 7524287, worst day 2026-11-26 at 2330079
+  UserDO (field-relay-nba): total 490922, worst day 2026-11-26 at 256077
+
+VERDICT: 1 of 5 Worker(s) hit a runtime limit in 7 day(s): stat-job-watcher (exceededResources 125)
