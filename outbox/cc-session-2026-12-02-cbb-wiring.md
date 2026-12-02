@@ -132,6 +132,8 @@ Blocked by: Step 2 (the owner's next ask). Unblocked when: it lands those. Verif
 
 ## Decisions for the owner
 
+**SUPERSEDED the same day: the owner delegated every one of these ("Fix all reds, decisions: Go with Claudes best recommendations and state what they are"). What was decided, why, and what was measured is in the Addendum at the end. The list below is the question as it was put.**
+
 1. **A rate limit on `/cbbd/*`.** Without one, a flood spends the shared pool (20 overlapping cold requests made 20 vendor calls on a stub, and a reviewer's 50 made 50). A Workers rate-limit binding is a `wrangler.toml` change, which I did not make; a WAF rule does not reach a workers.dev hostname. Say yes and I add it.
 2. Seed `cbb` into the archive cron? (`UNDECIDED` in `src/seed-manifest.js`, with the cost and the espnQuery trap.) 3. Add `cbb` to AmbientDO's sport list? 4. `conference=` / `team=` parameters (each widens the URL set the bound counts)?
 5. Step 2, the client. 6. Rename `KALI_CACHE` (needs `wrangler.toml` approval). 7. The commit identity (`noreply@anthropic.com` against `claude@field.dev`).
@@ -143,3 +145,49 @@ Blocked by: Step 2 (the owner's next ask). Unblocked when: it lands those. Verif
 1. `node scripts/check-cbbd-proxy.mjs` prints `285 of 285 passed.`; `mutate-cbbd-proxy.mjs` prints `196 mutations: 196 caught, 0 survived`. 2. The pre-deploy sweeps of `deploy.yml` (134 steps run, 4 secret-only steps skipped) and `guards.yml` (64 run, 2 skipped) exit 0 on the pushed tree; so did the Deploy and Repo guards runs on the runners.
 3. **Done condition of the ask, from a runner:** `/cbbd/conferences` returns 200 with `X-FIELD-Source: api.collegebasketballdata.com`, and `/v2/games?sport=cbb` returns normalized games with `curatedRank` on both sides and `H1`/`H2`/`OT` labels in the label set: `outbox/cbb-live-verify-20261202T065945Z.json`, `ok: true`, 17 of 17. **Residual, said plainly:** a game IN PROGRESS was not on the board at the time, so the live labels are proven on real captured events and not on the deployed route; the reminder above covers it.
 4. Not done, and why: the `CONTRACTS.md` sync to the client (a write to another repo's `main`: yours to say yes to); the rate-limit binding and `[observability]` (`wrangler.toml`); the 14 workflows in `docs/CC-CMD-2026-12-02-ancestor-guard-false-green-on-conflict.md` (filed with its first task, which needs no runner: it is the next thing to build, and was not built here because it touches workflows this ask did not name, Rule 69).
+
+
+## Addendum 2026-12-02 (13:00 to 14:00Z): the delegated decisions, the reds, and what the work found
+
+The owner's instruction: *"Fix all reds, decisions: Go with Claudes best recommendations and state what they are."* Everything below was done under it. Nothing here was asked of the owner except the items in "Owner-only residual".
+
+### The nine decisions, each with its reason and what was measured
+
+| # | Question | Decision | Reason, and what was measured |
+|---|---|---|---|
+| 1 | A rate limit on `/cbbd/*` | **Yes.** `CBBD_RATE`, an `[[unsafe.bindings]]` `ratelimit` (the only form Wrangler 3.90 takes), 5 per 10 s per vendor URL per location, asked only on a cache miss, fails closed (a missing or throwing binding is a 503). | Overlapping cold requests each called the vendor (20 for 20 on a stub). Deployed: run 46887263443, `Unsafe Metadata: ratelimit: CBBD_RATE`. **Measured live, and it changed the claim:** `cbbd-limiter-verify.yml` run 46892032469 (`outbox/cbbd-limiter-verify-20261202T133051Z.json`): 30 simultaneous cold reads from one runner, location SEA, **23 reached the vendor and 7 were refused**, each refusal of the documented shape. So the limiter works and is a partial mitigation, not a cap; the three places that said "5 per 10 s" now say what was measured (`a30911b`). What would cap it: one pending fetch shared between requests, which needs a Durable Object, a `wrangler.toml` migration and the owner's approval. |
+| 2 | Seed `cbb` into the archive cron | **Not now.** `EXCLUDED.cbb` in `src/seed-manifest.js` with its unblock criteria. | No consumer, and the cron's LEAGUES walkers do not read `espnQuery`, so a row would archive ESPN's default board: 11 of 66 events on 2026-12-01 and 1 of 76 on 2026-11-28. A quiet partial archive is worse than none. |
+| 3 | Add `cbb` to AmbientDO's sport list | **No.** | No consumer reads `cbb`; same unblock as 2 (the client gets a cbb section). Not measured beyond that, and not argued from anything else. |
+| 4 | `conference=` / `team=` on `/cbbd` | **No.** | Each widens the set of distinct URLs the monthly bound counts (12,431 calls a month for the table as it is). A client can filter the array it gets back. |
+| 5 | Step 2, the client | **Filed, not built:** `docs/CC-CMD-2026-12-02-cbb-client-step-2.md`. | The owner's scope for it is unknown (a section? ranked only?), and the live H1/H2/OT labels are proven on captured events, not on the deployed route (nothing was live at 02:00 ET). Tonight's check is scheduled (below). |
+| 6 | Rename `KALI_CACHE` | **No.** | Cosmetic; a `wrangler.toml` binding rename with no behavior gain. |
+| 7 | Commit identity | **`FIELD CI <claude@field.dev>`** plus the two attribution trailers. | What the relay's CLAUDE.md says. |
+| 8 | Sync `CONTRACTS.md` to jubilant-bassoon | **Done, three times** as the relay's copy changed (client commits `5544872`, `3ab93ea`, `49e8e36`). | Both identity checks green; the copies are byte-identical. |
+| 9 | `[observability]` | **Enabled, `head_sampling_rate = 0.1`.** | Until now no console line from the Worker was kept anywhere. Accepted by Wrangler 3.90 (dry run, then the deploy). |
+
+### The reds, by repository
+
+**field-relay-nba.** ESPN core mirror (cancelled and postponed fixtures are `post` with `completed: false`: fixed in the script with 10 checks and 10 mutants, run 46879257158 green). Rule 90 monitor (a stale registry, flipped with the evidence in each row). Brief-label migration (78 rows, verify clean, read back from D1). CONTRACTS identity (both repos green). `cbb-source-probe` (green, and green again with its corrected coverage line, run 46888838842: `CBBD reads made: 6 of 6 planned`). `r2-init.yml` retired: its POSTs are refused by the method gate at `src/index.js:14873-14896`, which names neither `/nba-clutch-update` nor `/mlb-savant-update`. `whoop-tokens-probe.yml` retired: the table was read directly (exists, 1 row, token columns non-empty, nothing selected or printed), which is the one outcome the 09-20 note called the owner's: `outbox/2026-12-02-whoop-tokens-measured.md`. **Left red on purpose:** the symmetric collision merge's dry run, which is the gate working (73 MLS odds conflicts): `docs/CC-CMD-2026-09-13-archive-duplicate-rows.md`, addendum.
+
+**field-laboratory.** `verify` was red on one commit that changed source without an outbox entry (`043673a`); the repository's documented route (move the boundary, a ninth time, `5d2bf6ef` at 02:16Z today) had already absorbed it, and the same step passes locally on today's main over 4063 commits, but docs-only pushes skip `verify`, so the red run stays the latest until the next source push. `live-check` was red because that `verify` red kept the deploy from publishing `043673a`: the lab's documented manual route (a `deploy` dispatch, run 46890355460) published, and `live-check` run 46890568741 is green. `probe-url` (a 404 from one URL it was given) and `live-score-probe` (`NOTHING-TO-JUDGE`: no game was live at 09:17Z) are dispatch probes whose red IS their answer; `live-score-probe` is scheduled again for tonight.
+
+**field-playground.** `Open-Meteo Probe` went red at its commit step: a bare `git push` rejected because another writer landed during the run. Reproduced against a bare origin, fixed with the repository's own retry convention, and the same fix applied to the five other workflows with that bare push (six commits). Verified by dispatch run 46890096911: the new step ran and succeeded. That run's own conclusion is `cancelled` for a different reason, an external one the probe exists to record: Open-Meteo did not answer from the runner (`curl: (28) Connection timed out`).
+
+### Found while fixing (built, per BUILD-ON-A)
+
+1. **The ancestor-guard defect was 23 workflows, not 14.** Running the commit steps instead of reading them (`scripts/check-ancestor-guard-census.mjs`, 129 steps in 127 workflows now) found 23 that ended green with the artifact lost when another run changed the same file first. All 23 plus one more were moved onto `scripts/probe-commit-retry.sh`, one commit each; the census and its 26 mutants are gates. After: 14 land over a conflict, 12 end red (refusing to guess), 0 green with the artifact lost. `docs/CC-CMD-2026-12-02-ancestor-guard-false-green-on-conflict.md` has the table, the re-scoped Task 3 and four residuals.
+2. **My own regression, found on the first live run.** The first rewritten workflow to run (Scoreboard P0 Probe, run 46894156623) ended red: two probes pushed `main` in the same instant, GitHub answered `cannot lock ref ... is at <new> but expected <old>`, and the shared script's race test knew four texts but not this one, so it did not retry (the inline loops it replaced retried on any failure). Fixed in `37dbc29` with a check that drives the exact sentence and two mutants, one of which keeps the match from widening to every lock failure.
+3. **A flaky mutant on the runner.** The first dispatch of the limiter verifier failed at its own instrument step: one mutant survived on a runner and not on a laptop, because the stub relay used wall-clock windows. The stub is now deterministic and the script measures the wait it really took (`9699dc6`); three copies of the harness run at once imitated a slow runner, 44 of 44 caught each. The same gate is in `deploy.yml`, so the next source push would have been blocked.
+
+### Owner-only residual, each with what unblocks it
+
+1. **Rule 45 (not assessed here):** whether serving CBBD data from a public route is within the vendor's terms. For human review.
+2. **`whoop_tokens` (1 row of live OAuth tokens).** Unblocked when you have revoked the app's access at Whoop and say "drop"; then `DROP TABLE whoop_tokens` on `f26669de-e772-4b56-a6d1-f8fdea08a4d4`; done when `SELECT count(*) FROM sqlite_master WHERE name = 'whoop_tokens'` is 0.
+3. **The 73 odds conflicts** in the symmetric collision merge: confirm the four-step policy in the CC-CMD addendum in one word.
+4. **A cap on `/cbbd` cold reads** (item 1 above): a Durable Object, which needs a `wrangler.toml` migration.
+5. **The method gate** at `src/index.js:14873` does not name `/nba-clutch-update` or `/mlb-savant-update`, so those two POST handlers cannot be reached over HTTP (the Monday cron calls the function directly). Changing the gate is a routing change CLAUDE.md puts behind your authorization.
+6. **Tonight, 8:30 PM ET (a scheduled reminder, `trig_01UbEJSg2fkX4rj8STNXwiG1`):** `cbb-live-verify.yml` while games are live (done = `v2-live-labels` says `N live: H1|H2|OT` with N at least 1, 17 of 17), and the lab's `live-score-probe` (done = verdict PASS).
+
+### Verified, with the artifact
+
+Deploy RELAY Worker `46887263443` success (version carrying the limiter and Workers Logs); `cbbd-limiter-verify` run `46892032469`, 30 reads, `PASS limiter-live live` (`outbox/cbbd-limiter-verify-20261202T133051Z.json`); `cbb-live-verify` run `46893292041`, **17 of 17** on the deployed limiter (`v2-live-labels` still vacuous: nothing live at 08:30 ET); lab deploy `46890355460` and `live-check` `46890568741` success; both CONTRACTS identity checks success (relay dispatch `46894223687`, client `46894214516`).
