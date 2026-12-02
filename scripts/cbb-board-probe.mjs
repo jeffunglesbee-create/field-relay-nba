@@ -152,6 +152,54 @@ export function listImpact(pairs, list) {
   return { games: pairs.length, either, both, neither: pairs.length - either }
 }
 
+// WHAT KIND of value a field holds, as a word. A whole number and a fractional one are told apart, and so are an empty string and a string, because the board's guards (src/cbbd.js, cbbdBoardMap) test exactly these and a
+// guard that rejects the vendor's real type reads as "no value" on every team.
+export const kindOf = (v) => {
+  if (v === undefined) return 'absent'
+  if (v === null) return 'null'
+  if (typeof v === 'number') return Number.isFinite(v) ? (Number.isInteger(v) ? 'integer' : 'number') : 'non-finite'
+  if (typeof v === 'string') return v.trim() === '' ? 'empty-string' : 'string'
+  return typeof v
+}
+const field = (row, name) => (row !== null && typeof row === 'object' ? row[name] : undefined)
+const tally = (rows, pick) => {
+  const out = {}
+  for (const r of rows) { const k = kindOf(pick(r)); out[k] = (Object.hasOwn(out, k) ? out[k] : 0) + 1 }
+  return out
+}
+// The kinds of the fields the board would forward or join on, counted over every row. Kinds only: the VALUES are the vendor's data, and a committed artifact is not a place to keep them.
+export function valueKinds(teams, ratings) {
+  const net = (r) => { const k = field(r, 'rankings'); return k !== null && typeof k === 'object' ? k.net : undefined }
+  return {
+    teams: { id: tally(teams, (t) => field(t, 'id')), sourceId: tally(teams, (t) => field(t, 'sourceId')), conference: tally(teams, (t) => field(t, 'conference')) },
+    ratings: { teamId: tally(ratings, (r) => field(r, 'teamId')), conference: tally(ratings, (r) => field(r, 'conference')), netRating: tally(ratings, (r) => field(r, 'netRating')), 'rankings.net': tally(ratings, net) },
+  }
+}
+
+// Keys that more than one row holds: the join refuses such a key instead of choosing one of its rows.
+export function duplicateKeys(rows, pick) {
+  const seen = new Map()
+  for (const r of rows) { const k = keyOf(pick(r)); if (k !== null && k !== '') seen.set(k, (seen.has(k) ? seen.get(k) : 0) + 1) }
+  return [...seen.values()].filter((n) => n > 1).length
+}
+
+// For every team row that has a ratings row (by the team's id and the rating's teamId), whether the two rows name the same conference. Both rows carry one, so the board has to pick: this says whether the pick matters.
+export function conferenceAgreement(teams, ratings) {
+  const byTeam = new Map()
+  for (const r of ratings) { const k = keyOf(field(r, 'teamId')); if (k !== null && k !== '') byTeam.set(k, r) }
+  let compared = 0, agree = 0
+  const different = []
+  for (const t of teams) {
+    const k = keyOf(field(t, 'id'))
+    if (k === null || !byTeam.has(k)) continue
+    compared++
+    const a = field(t, 'conference'), b = field(byTeam.get(k), 'conference')
+    if (a === b) agree++
+    else different.push(`${a} / ${b}`)
+  }
+  return { compared, agree, different: different.length, examples: different.slice(0, 8) }
+}
+
 export const MAJOR = ['ACC', 'Big 12', 'Big East', 'Big Ten', 'Pac-12', 'SEC']
 export const MID = ['American', 'A-10', 'Mountain West', 'WCC', 'MVC', 'CUSA', 'Sun Belt', 'MAC', 'CAA', 'Big West']
 
@@ -205,6 +253,15 @@ if (process.argv.includes('--self-test')) {
   ok(listImpact(pairs, []).either === 0 && listImpact(pairs, []).neither === 2, 'impact: an empty list shows nothing')
   ok(listImpact([ { sides: [ { conference: null }, { conference: null } ] } ], ['SEC']).either === 0, 'impact: a null conference is not in any list')
   ok(MAJOR.length === 6 && new Set([...MAJOR, ...MID]).size === MAJOR.length + MID.length, 'the two candidate lists name 6 and 10 conferences and share none')
+  ok([kindOf(undefined), kindOf(null), kindOf(3), kindOf(3.5), kindOf(NaN), kindOf('  '), kindOf('x'), kindOf(true), kindOf({})].join() === 'absent,null,integer,number,non-finite,empty-string,string,boolean,object', 'kindOf names every kind: absent, null, integer, number, non-finite, empty-string, string, boolean, object')
+  ok(kindOf(Infinity) === 'non-finite' && kindOf(0) === 'integer' && kindOf(-2.5) === 'number' && kindOf('0') === 'string', 'kindOf: infinity is non-finite, zero is an integer, a negative fraction is a number, the string "0" is a string and not a number')
+  const vk = valueKinds([ { id: 1, sourceId: '333', conference: 'SEC' }, { id: 2, sourceId: 150, conference: '' }, { id: 3 }, null ],
+                        [ { teamId: 1, conference: 'SEC', netRating: 12.5, rankings: { net: 4 } }, { teamId: 2, netRating: 7, rankings: {} }, { teamId: '3', netRating: null }, undefined ])
+  ok(JSON.stringify(vk.teams.sourceId) === '{"string":1,"integer":1,"absent":2}' && JSON.stringify(vk.teams.conference) === '{"string":1,"empty-string":1,"absent":2}' && JSON.stringify(vk.teams.id) === '{"integer":3,"absent":1}', 'valueKinds, teams: a string and a number sourceId are told apart, an empty conference is not a conference, and a null row counts as absent rather than throwing')
+  ok(JSON.stringify(vk.ratings.netRating) === '{"number":1,"integer":1,"null":1,"absent":1}' && JSON.stringify(vk.ratings['rankings.net']) === '{"integer":1,"absent":3}' && JSON.stringify(vk.ratings.teamId) === '{"integer":2,"string":1,"absent":1}', 'valueKinds, ratings: a fractional and a whole netRating are told apart, rankings.net is absent when rankings is empty or missing, and a string teamId is not an integer')
+  ok(duplicateKeys([ { sourceId: '1' }, { sourceId: 1 }, { sourceId: '2' }, { sourceId: null }, { sourceId: '' }, { sourceId: '' } ], (t) => t.sourceId) === 1 && duplicateKeys([], (t) => t.sourceId) === 0, 'duplicateKeys: "1" and 1 are one key held twice, a null or empty key is not a key, and no rows is none')
+  const ca = conferenceAgreement([ { id: 1, conference: 'SEC' }, { id: 2, conference: 'ACC' }, { id: 3, conference: 'MAC' }, { id: 9, conference: 'X' } ], [ { teamId: 1, conference: 'SEC' }, { teamId: 2, conference: 'Big East' }, { teamId: 3, conference: null } ])
+  ok(ca.compared === 3 && ca.agree === 1 && ca.different === 2 && ca.examples.join('|') === 'ACC / Big East|MAC / null', 'conferenceAgreement: three teams have a rating (the fourth is not compared), one agrees, a different conference and a null one both count as differing')
   ok(seasonOf(new Date('2026-12-02T12:00:00Z')) === 2027 && seasonOf(new Date('2027-03-01T12:00:00Z')) === 2027 && seasonOf(new Date('2027-06-30T23:59:00Z')) === 2027 && seasonOf(new Date('2027-07-01T00:00:00Z')) === 2028, 'the season is the ending year, June is still this one, and July starts the next')
   console.log(`self-test: ${n - bad} of ${n} passed`)
   process.exit(bad === 0 ? 0 : 1)
@@ -251,6 +308,14 @@ line(`vendor team row keys: ${Object.keys(teams[0]).join(', ')}`)
 line(`vendor ratings row keys: ${Object.keys(ratings[0]).join(', ')}   rankings keys: ${ratings[0].rankings ? Object.keys(ratings[0].rankings).join(', ') : 'none'}`)
 out.teamKeys = Object.keys(teams[0])
 out.ratingsKeys = Object.keys(ratings[0])
+out.kinds = valueKinds(teams, ratings)
+out.duplicates = { teamsBySourceId: duplicateKeys(teams, (t) => field(t, 'sourceId')), ratingsByTeamId: duplicateKeys(ratings, (r) => field(r, 'teamId')) }
+out.conferenceAgreement = conferenceAgreement(teams, ratings)
+line('')
+line('VALUE KINDS over every vendor row (the kinds, never the values; integer = a whole number, number = a fractional one):')
+for (const [group, fields] of Object.entries(out.kinds)) for (const [name, t] of Object.entries(fields)) line(`  ${group}.${name}`.padEnd(28) + JSON.stringify(t))
+line(`keys held by more than one row: teams by sourceId ${out.duplicates.teamsBySourceId}, ratings by teamId ${out.duplicates.ratingsByTeamId}`)
+line(`conference named by the team row and by the ratings row of the same team: ${out.conferenceAgreement.agree} of ${out.conferenceAgreement.compared} agree${out.conferenceAgreement.different ? `; differ: ${out.conferenceAgreement.examples.join('; ')}` : ''}`)
 out.joins = METHODS.map((m) => ({ method: m.name, ...joinBy(sides, teams, m.espn, m.cbbd) }))
 line('')
 line('JOIN of every side on ESPN\'s board to the vendor\'s team table, by key:')
