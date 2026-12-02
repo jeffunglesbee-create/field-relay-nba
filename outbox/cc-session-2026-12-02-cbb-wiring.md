@@ -73,14 +73,36 @@ Step 64 (HANDOFF stale) was red for the same runs; this entry is its fix.
 
 ## What was built (origin/main `a4fe561` ...)
 
-COMMITS_PLACEHOLDER
+origin/main `a4fe561` to `75af744` (hashes as pushed; bots committed between them):
+
+| commit | what |
+|---|---|
+| `91134a0` ci | `CBBD_API_KEY` added to the wrangler-action `secrets:` list and its `env:` mapping in `deploy.yml` (the only deploy path) |
+| `0ee99a9` fix | the probe keeps an absent secret absent (the absence-collapse ratchet had gone red on three pushes) and redacts every spelling of a present one |
+| `c427885` fix | round 2 on the probe and its workflow: artifact scanned before it is written, `redactDeep`, ET calendar days, NOT OBSERVABLE exits, the commit step on the shared loop |
+| `985c226` feat | `GET /cbbd/*` (`src/cbbd.js`): allow-list, KV cache, refusal memory by meaning, redirects not followed, hit headers, the vendor's remaining-calls number, exposed headers; manifest regenerated |
+| `2d0923d` feat | `cbb` on `/v2/games`: `V2_LEAGUES.cbb`, `adaptESPNBasketball` (curatedRank, H1/H2/OT, NCAAM), the BSD gate, the seed-manifest question |
+| `6c49347` ci | the checks (`check-cbbd-proxy`, `check-cbb-sinks`, `check-cbb-commit-step` and their mutation harnesses), the runner verifier and its workflow, the real events |
+| `8d19615` docs | `CONTRACTS.md` for both routes (the identity check against the client copy is red: owner decision 8) |
+| `789327b` docs | `CC-CMD-2026-12-02-ancestor-guard-false-green-on-conflict` (14 workflows, OPEN) |
+| `8c3c641` docs | bold `Status:` marker of another session's CC-CMD (the ratchet counts only the bold form) |
+| `f103715` docs | this session doc and the HANDOFF entry |
+| `75af744` fix | the two runner workflows did not parse (a colon-space in a plain scalar) and the check that reads them now parses them first |
 
 ## Verified, and what is STAGED (Rules 61, 74)
 
 **Verified** (counts from the final runs): `check-cbbd-proxy.mjs` 285 of 285 over the real worker; `mutate-cbbd-proxy.mjs` 196 of 196 caught; `cbb-live-verify.mjs --self-test` 103 of 103, `mutate-cbb-live-verify.mjs` 55 of 55;
 `cbb-source-probe.mjs --self-test` 32 of 32, `mutate-cbb-source-probe.mjs` 32 of 32; `check-cbb-sinks.mjs` 30 of 30 (the probe and the verifier as child processes), `mutate-cbb-sinks.mjs` 52 caught and 6 proven equivalent (redundant redaction layers, each required to pass, with combined mutants that remove several layers and are caught), 0 survived;
 `check-cbb-commit-step.mjs` 18 of 18, `mutate-cbb-commit-step.mjs` 24 of 24; route provenance 192 routes, gate PASS; `check-seed-coverage` 8 of 8.
-RUNNER_PLACEHOLDER
+**Ran on runners, per the owner's standing instruction (nothing below was run from the sandbox):**
+- Push `f103715`: **Deploy RELAY Worker** run `46826337453`: success, 175 of 175 steps, including the College basketball gate (step 27), the route provenance gate (66) and the wrangler-action step (140): `Successfully created secret for key: CBBD_API_KEY` (12 secrets uploaded), `Uploaded field-relay-nba`, `Current Version ID: 517522a7-544c-4ce3-8803-fdc2404e0a0d`. **Repo guards** `46826337311` success.
+- The same push also started: **Workflow YAML Gate** `46826337434`: **failure, MINE**: the two runner workflows did not parse (a colon-space in a one-line `run:`), so GitHub ran neither (their runs are named for the file path). The pre-push sweep covered `deploy.yml` and `guards.yml` only; this gate is a separate workflow. Fixed in `75af744` (Workflow YAML Gate `46826828843` success, Repo guards `46826828958` success); the check now parses the YAML first. **CONTRACTS.md identity check** `46826337302`: failure, expected and pre-existing (owner decision 8).
+- Not mine: **ESPN core API mirror** was already failing at `a4fe561` (run `46819433331`) and failed again on later runs (`46821280482`, `46823222948`, `46827137672`); I did not investigate it.
+- **cbb-live-verify.yml** run `46828984789` (dispatched after the deploy, on the relay at version `517522a7`): success, **17 of 17 checks passed**, artifact `outbox/cbb-live-verify-20261202T065945Z.json`, committed by the shared loop under the author `cbb-live-verify`:
+  `/cbbd/conferences` 200, 34 rows, `X-FIELD-Source: api.collegebasketballdata.com`, `X-FIELD-Kind: upstream`; the second read `X-FIELD-Proxy: relay-cbbd-kv`, byte-identical; `/cbbd/ratings/adjusted?season=2027` 200, 365 rows; **`/cbbd/teams?season=2027` 200, 365 rows, 495 KB (the first read of `season` on `/teams`)**; `/cbbd/scoreboard` 200, 152 games; the three refusals (403 path, 400 param, 400 season); the key in none of 11 responses (3 spellings searched);
+  the first season of each path: **`/cbbd/teams?season=1949` 200, 194 KB; `/cbbd/ratings/adjusted?season=1949` 200, `[]`** (recorded, unjudged);
+  `/v2/games?sport=cbb&date=2026-12-02`: 71 games, **71 of 71 event ids equal ESPN's own `groups=50&limit=400` board**, ESPN's default board that day 7 (so the day could tell a relay that kept the query from one that dropped it), every game `league: NCAAM` with `curatedRank` on both sides and a label in `H1|H2|OT|OT2|F|NS`.
+- **NOT proven live: the H1/H2/OT labels of a game in progress.** At 02:00 ET nothing was live (`v2-live-labels`: "0 live: none (VACUOUS)"). They are asserted over five REAL ESPN events kept from 22:58 ET on 12-01 and over synthetic overtimes. To prove them live: dispatch `cbb-live-verify.yml` while a game is on (7 to 11 PM ET) and read `v2-live-labels` for a non-zero live count: `gh api -X POST repos/jeffunglesbee-create/field-relay-nba/actions/workflows/cbb-live-verify.yml/dispatches -f ref=main`, then `outbox/cbb-live-verify-latest.txt`. A one-shot reminder into this session was scheduled for 2026-12-03T01:30Z (8:30 PM ET; trigger `trig_01UbEJSg2fkX4rj8STNXwiG1`); if the session is gone by then, the command above is the whole task.
 
 **STAGED:** the consumers of both routes. `/cbbd/*`: no client reads it. `/v2/games?sport=cbb`: the client has no `FIELD_V2_SOURCES.cbb`, no `V2_PERIOD_PREFIX.cbb`, no `injectV2SportSection('cbb', ...)`; field-laboratory's `LiveFeed.fs` has no cbb.
 Blocked by: Step 2 (the owner's next ask). Unblocked when: it lands those. Verify (CONTRACTS.md carries both): `cbb-live-verify.yml` for the relay side; for the client, `curl -s "$RELAY/v2/games?sport=cbb&date=$(date +%F)"` shows every game `league: NCAAM`, `curatedRank` on both sides, `periodLabel` in `H1|H2|OT|OT2|F|NS`.
@@ -118,4 +140,6 @@ Blocked by: Step 2 (the owner's next ask). Unblocked when: it lands those. Verif
 
 ## Done condition (Rule 87) and result
 
-DONE_PLACEHOLDER
+1. `node scripts/check-cbbd-proxy.mjs` prints `285 of 285 passed.`; `mutate-cbbd-proxy.mjs` prints `196 mutations: 196 caught, 0 survived`. 2. The pre-deploy sweeps of `deploy.yml` (134 steps run, 4 secret-only steps skipped) and `guards.yml` (64 run, 2 skipped) exit 0 on the pushed tree; so did the Deploy and Repo guards runs on the runners.
+3. **Done condition of the ask, from a runner:** `/cbbd/conferences` returns 200 with `X-FIELD-Source: api.collegebasketballdata.com`, and `/v2/games?sport=cbb` returns normalized games with `curatedRank` on both sides and `H1`/`H2`/`OT` labels in the label set: `outbox/cbb-live-verify-20261202T065945Z.json`, `ok: true`, 17 of 17. **Residual, said plainly:** a game IN PROGRESS was not on the board at the time, so the live labels are proven on real captured events and not on the deployed route; the reminder above covers it.
+4. Not done, and why: the `CONTRACTS.md` sync to the client (a write to another repo's `main`: yours to say yes to); the rate-limit binding and `[observability]` (`wrangler.toml`); the 14 workflows in `docs/CC-CMD-2026-12-02-ancestor-guard-false-green-on-conflict.md` (filed with its first task, which needs no runner: it is the next thing to build, and was not built here because it touches workflows this ask did not name, Rule 69).
