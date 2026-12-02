@@ -1,0 +1,27 @@
+
+ESPN mens-college-basketball scoreboard: which query returns the whole slate?
+  date      bare  limit=50  groups=50  groups=50&limit=400   in-bare-not-in-full  in-full-not-in-bare
+  ------------------------------------------------------------------------------------------------
+  20261201   11        11         66                   66                     0                   55
+  20261130    1         1         15                   15                     0                   14
+  20261129    2         2         50                   50                     0                   48
+  20261128    1         1         76                   76                     0                   75
+  20261127   14        14         55                   55                     0                   41
+  20261126   11        11         21                   21                     0                   10
+  20261125    8         8         69                   69                     0                   61
+
+  fullest slate: 20261128, 76 event(s). league abbreviation: NCAAM
+  statuses: {"STATUS_FINAL":76}
+  period by status: {"STATUS_FINAL|period=2":74,"STATUS_FINAL|period=3":2}
+  home linescore length by status: {"STATUS_FINAL|n=2":74,"STATUS_FINAL|n=3":2}
+  curatedRank on 152 of 152 competitors: {"99(unranked)":151,"ranked(1-25)":1}
+
+CBBD (key present: yes)
+  surrounding whitespace in the secret: false  printable-ASCII only: true
+  /info -> 200  {"patronLevel":3,"resetAt":"2027-01-01T00:00:00.000Z","sharedPool":true,"products":["cfb","cbb"],"tierName":"Tier 3","monthlyLimit":75000,"remainingCalls":75000,"usedCalls":0}
+  /teams -> 200  1303750 bytes  X-CallLimit-Remaining=74999  consumed=1  
+  /conferences -> 200  3404 bytes  X-CallLimit-Remaining=74998  consumed=1  
+  /ratings/adjusted?season=2027 -> 200  67609 bytes  X-CallLimit-Remaining=74997  consumed=1  
+  /scoreboard -> 200  98645 bytes  X-CallLimit-Remaining=74997  consumed=0  
+
+wrote outbox/cbb-source-probe-20261202T035424Z.json (34459 bytes)

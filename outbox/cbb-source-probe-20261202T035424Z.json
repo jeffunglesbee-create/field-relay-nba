@@ -1,0 +1,1235 @@
+{
+  "probedAt": "2026-12-02T03:54:20.923Z",
+  "espn": {
+    "20261125": {
+      "bare": {
+        "events": 8,
+        "leagueAbbreviation": "NCAAM",
+        "leagueName": "NCAA Men's Basketball",
+        "leagueSlug": "mens-college-basketball",
+        "statusNames": {
+          "STATUS_FINAL": 8
+        },
+        "periodByStatus": {
+          "STATUS_FINAL|period=2": 7,
+          "STATUS_FINAL|period=4": 1
+        },
+        "homeLinescoreLengthByStatus": {
+          "STATUS_FINAL|n=2": 7,
+          "STATUS_FINAL|n=4": 1
+        },
+        "competitorsTotal": 16,
+        "curatedRankPresent": 16,
+        "curatedRankHistogram": {
+          "99(unranked)": 7,
+          "ranked(1-25)": 9
+        },
+        "competitorsWithoutCuratedRank": 0,
+        "weekNumberPresent": 0,
+        "venueFullNamePresent": 8
+      },
+      "limit50": {
+        "events": 8,
+        "leagueAbbreviation": "NCAAM",
+        "leagueName": "NCAA Men's Basketball",
+        "leagueSlug": "mens-college-basketball",
+        "statusNames": {
+          "STATUS_FINAL": 8
+        },
+        "periodByStatus": {
+          "STATUS_FINAL|period=2": 7,
+          "STATUS_FINAL|period=4": 1
+        },
+        "homeLinescoreLengthByStatus": {
+          "STATUS_FINAL|n=2": 7,
+          "STATUS_FINAL|n=4": 1
+        },
+        "competitorsTotal": 16,
+        "curatedRankPresent": 16,
+        "curatedRankHistogram": {
+          "99(unranked)": 7,
+          "ranked(1-25)": 9
+        },
+        "competitorsWithoutCuratedRank": 0,
+        "weekNumberPresent": 0,
+        "venueFullNamePresent": 8
+      },
+      "groups50": {
+        "events": 69,
+        "leagueAbbreviation": "NCAAM",
+        "leagueName": "NCAA Men's Basketball",
+        "leagueSlug": "mens-college-basketball",
+        "statusNames": {
+          "STATUS_FINAL": 69
+        },
+        "periodByStatus": {
+          "STATUS_FINAL|period=2": 63,
+          "STATUS_FINAL|period=4": 1,
+          "STATUS_FINAL|period=3": 5
+        },
+        "homeLinescoreLengthByStatus": {
+          "STATUS_FINAL|n=2": 63,
+          "STATUS_FINAL|n=4": 1,
+          "STATUS_FINAL|n=3": 5
+        },
+        "competitorsTotal": 138,
+        "curatedRankPresent": 138,
+        "curatedRankHistogram": {
+          "99(unranked)": 129,
+          "ranked(1-25)": 9
+        },
+        "competitorsWithoutCuratedRank": 0,
+        "weekNumberPresent": 0,
+        "venueFullNamePresent": 69
+      },
+      "groups50limit400": {
+        "events": 69,
+        "leagueAbbreviation": "NCAAM",
+        "leagueName": "NCAA Men's Basketball",
+        "leagueSlug": "mens-college-basketball",
+        "statusNames": {
+          "STATUS_FINAL": 69
+        },
+        "periodByStatus": {
+          "STATUS_FINAL|period=2": 63,
+          "STATUS_FINAL|period=4": 1,
+          "STATUS_FINAL|period=3": 5
+        },
+        "homeLinescoreLengthByStatus": {
+          "STATUS_FINAL|n=2": 63,
+          "STATUS_FINAL|n=4": 1,
+          "STATUS_FINAL|n=3": 5
+        },
+        "competitorsTotal": 138,
+        "curatedRankPresent": 138,
+        "curatedRankHistogram": {
+          "99(unranked)": 129,
+          "ranked(1-25)": 9
+        },
+        "competitorsWithoutCuratedRank": 0,
+        "weekNumberPresent": 0,
+        "venueFullNamePresent": 69
+      },
+      "inBareNotInFull": 0,
+      "inFullNotInBare": 61
+    },
+    "20261126": {
+      "bare": {
+        "events": 11,
+        "leagueAbbreviation": "NCAAM",
+        "leagueName": "NCAA Men's Basketball",
+        "leagueSlug": "mens-college-basketball",
+        "statusNames": {
+          "STATUS_FINAL": 11
+        },
+        "periodByStatus": {
+          "STATUS_FINAL|period=2": 10,
+          "STATUS_FINAL|period=3": 1
+        },
+        "homeLinescoreLengthByStatus": {
+          "STATUS_FINAL|n=2": 10,
+          "STATUS_FINAL|n=3": 1
+        },
+        "competitorsTotal": 22,
+        "curatedRankPresent": 22,
+        "curatedRankHistogram": {
+          "99(unranked)": 10,
+          "ranked(1-25)": 12
+        },
+        "competitorsWithoutCuratedRank": 0,
+        "weekNumberPresent": 0,
+        "venueFullNamePresent": 11
+      },
+      "limit50": {
+        "events": 11,
+        "leagueAbbreviation": "NCAAM",
+        "leagueName": "NCAA Men's Basketball",
+        "leagueSlug": "mens-college-basketball",
+        "statusNames": {
+          "STATUS_FINAL": 11
+        },
+        "periodByStatus": {
+          "STATUS_FINAL|period=2": 10,
+          "STATUS_FINAL|period=3": 1
+        },
+        "homeLinescoreLengthByStatus": {
+          "STATUS_FINAL|n=2": 10,
+          "STATUS_FINAL|n=3": 1
+        },
+        "competitorsTotal": 22,
+        "curatedRankPresent": 22,
+        "curatedRankHistogram": {
+          "99(unranked)": 10,
+          "ranked(1-25)": 12
+        },
+        "competitorsWithoutCuratedRank": 0,
+        "weekNumberPresent": 0,
+        "venueFullNamePresent": 11
+      },
+      "groups50": {
+        "events": 21,
+        "leagueAbbreviation": "NCAAM",
+        "leagueName": "NCAA Men's Basketball",
+        "leagueSlug": "mens-college-basketball",
+        "statusNames": {
+          "STATUS_FINAL": 21
+        },
+        "periodByStatus": {
+          "STATUS_FINAL|period=2": 20,
+          "STATUS_FINAL|period=3": 1
+        },
+        "homeLinescoreLengthByStatus": {
+          "STATUS_FINAL|n=2": 20,
+          "STATUS_FINAL|n=3": 1
+        },
+        "competitorsTotal": 42,
+        "curatedRankPresent": 42,
+        "curatedRankHistogram": {
+          "99(unranked)": 30,
+          "ranked(1-25)": 12
+        },
+        "competitorsWithoutCuratedRank": 0,
+        "weekNumberPresent": 0,
+        "venueFullNamePresent": 21
+      },
+      "groups50limit400": {
+        "events": 21,
+        "leagueAbbreviation": "NCAAM",
+        "leagueName": "NCAA Men's Basketball",
+        "leagueSlug": "mens-college-basketball",
+        "statusNames": {
+          "STATUS_FINAL": 21
+        },
+        "periodByStatus": {
+          "STATUS_FINAL|period=2": 20,
+          "STATUS_FINAL|period=3": 1
+        },
+        "homeLinescoreLengthByStatus": {
+          "STATUS_FINAL|n=2": 20,
+          "STATUS_FINAL|n=3": 1
+        },
+        "competitorsTotal": 42,
+        "curatedRankPresent": 42,
+        "curatedRankHistogram": {
+          "99(unranked)": 30,
+          "ranked(1-25)": 12
+        },
+        "competitorsWithoutCuratedRank": 0,
+        "weekNumberPresent": 0,
+        "venueFullNamePresent": 21
+      },
+      "inBareNotInFull": 0,
+      "inFullNotInBare": 10
+    },
+    "20261127": {
+      "bare": {
+        "events": 14,
+        "leagueAbbreviation": "NCAAM",
+        "leagueName": "NCAA Men's Basketball",
+        "leagueSlug": "mens-college-basketball",
+        "statusNames": {
+          "STATUS_FINAL": 14
+        },
+        "periodByStatus": {
+          "STATUS_FINAL|period=2": 13,
+          "STATUS_FINAL|period=3": 1
+        },
+        "homeLinescoreLengthByStatus": {
+          "STATUS_FINAL|n=2": 13,
+          "STATUS_FINAL|n=3": 1
+        },
+        "competitorsTotal": 28,
+        "curatedRankPresent": 28,
+        "curatedRankHistogram": {
+          "ranked(1-25)": 16,
+          "99(unranked)": 12
+        },
+        "competitorsWithoutCuratedRank": 0,
+        "weekNumberPresent": 0,
+        "venueFullNamePresent": 14
+      },
+      "limit50": {
+        "events": 14,
+        "leagueAbbreviation": "NCAAM",
+        "leagueName": "NCAA Men's Basketball",
+        "leagueSlug": "mens-college-basketball",
+        "statusNames": {
+          "STATUS_FINAL": 14
+        },
+        "periodByStatus": {
+          "STATUS_FINAL|period=2": 13,
+          "STATUS_FINAL|period=3": 1
+        },
+        "homeLinescoreLengthByStatus": {
+          "STATUS_FINAL|n=2": 13,
+          "STATUS_FINAL|n=3": 1
+        },
+        "competitorsTotal": 28,
+        "curatedRankPresent": 28,
+        "curatedRankHistogram": {
+          "ranked(1-25)": 16,
+          "99(unranked)": 12
+        },
+        "competitorsWithoutCuratedRank": 0,
+        "weekNumberPresent": 0,
+        "venueFullNamePresent": 14
+      },
+      "groups50": {
+        "events": 55,
+        "leagueAbbreviation": "NCAAM",
+        "leagueName": "NCAA Men's Basketball",
+        "leagueSlug": "mens-college-basketball",
+        "statusNames": {
+          "STATUS_FINAL": 55
+        },
+        "periodByStatus": {
+          "STATUS_FINAL|period=2": 51,
+          "STATUS_FINAL|period=3": 3,
+          "STATUS_FINAL|period=4": 1
+        },
+        "homeLinescoreLengthByStatus": {
+          "STATUS_FINAL|n=2": 51,
+          "STATUS_FINAL|n=3": 3,
+          "STATUS_FINAL|n=4": 1
+        },
+        "competitorsTotal": 110,
+        "curatedRankPresent": 110,
+        "curatedRankHistogram": {
+          "ranked(1-25)": 16,
+          "99(unranked)": 94
+        },
+        "competitorsWithoutCuratedRank": 0,
+        "weekNumberPresent": 0,
+        "venueFullNamePresent": 55
+      },
+      "groups50limit400": {
+        "events": 55,
+        "leagueAbbreviation": "NCAAM",
+        "leagueName": "NCAA Men's Basketball",
+        "leagueSlug": "mens-college-basketball",
+        "statusNames": {
+          "STATUS_FINAL": 55
+        },
+        "periodByStatus": {
+          "STATUS_FINAL|period=2": 51,
+          "STATUS_FINAL|period=3": 3,
+          "STATUS_FINAL|period=4": 1
+        },
+        "homeLinescoreLengthByStatus": {
+          "STATUS_FINAL|n=2": 51,
+          "STATUS_FINAL|n=3": 3,
+          "STATUS_FINAL|n=4": 1
+        },
+        "competitorsTotal": 110,
+        "curatedRankPresent": 110,
+        "curatedRankHistogram": {
+          "ranked(1-25)": 16,
+          "99(unranked)": 94
+        },
+        "competitorsWithoutCuratedRank": 0,
+        "weekNumberPresent": 0,
+        "venueFullNamePresent": 55
+      },
+      "inBareNotInFull": 0,
+      "inFullNotInBare": 41
+    },
+    "20261128": {
+      "bare": {
+        "events": 1,
+        "leagueAbbreviation": "NCAAM",
+        "leagueName": "NCAA Men's Basketball",
+        "leagueSlug": "mens-college-basketball",
+        "statusNames": {
+          "STATUS_FINAL": 1
+        },
+        "periodByStatus": {
+          "STATUS_FINAL|period=2": 1
+        },
+        "homeLinescoreLengthByStatus": {
+          "STATUS_FINAL|n=2": 1
+        },
+        "competitorsTotal": 2,
+        "curatedRankPresent": 2,
+        "curatedRankHistogram": {
+          "99(unranked)": 1,
+          "ranked(1-25)": 1
+        },
+        "competitorsWithoutCuratedRank": 0,
+        "weekNumberPresent": 0,
+        "venueFullNamePresent": 1
+      },
+      "limit50": {
+        "events": 1,
+        "leagueAbbreviation": "NCAAM",
+        "leagueName": "NCAA Men's Basketball",
+        "leagueSlug": "mens-college-basketball",
+        "statusNames": {
+          "STATUS_FINAL": 1
+        },
+        "periodByStatus": {
+          "STATUS_FINAL|period=2": 1
+        },
+        "homeLinescoreLengthByStatus": {
+          "STATUS_FINAL|n=2": 1
+        },
+        "competitorsTotal": 2,
+        "curatedRankPresent": 2,
+        "curatedRankHistogram": {
+          "99(unranked)": 1,
+          "ranked(1-25)": 1
+        },
+        "competitorsWithoutCuratedRank": 0,
+        "weekNumberPresent": 0,
+        "venueFullNamePresent": 1
+      },
+      "groups50": {
+        "events": 76,
+        "leagueAbbreviation": "NCAAM",
+        "leagueName": "NCAA Men's Basketball",
+        "leagueSlug": "mens-college-basketball",
+        "statusNames": {
+          "STATUS_FINAL": 76
+        },
+        "periodByStatus": {
+          "STATUS_FINAL|period=2": 74,
+          "STATUS_FINAL|period=3": 2
+        },
+        "homeLinescoreLengthByStatus": {
+          "STATUS_FINAL|n=2": 74,
+          "STATUS_FINAL|n=3": 2
+        },
+        "competitorsTotal": 152,
+        "curatedRankPresent": 152,
+        "curatedRankHistogram": {
+          "99(unranked)": 151,
+          "ranked(1-25)": 1
+        },
+        "competitorsWithoutCuratedRank": 0,
+        "weekNumberPresent": 0,
+        "venueFullNamePresent": 76
+      },
+      "groups50limit400": {
+        "events": 76,
+        "leagueAbbreviation": "NCAAM",
+        "leagueName": "NCAA Men's Basketball",
+        "leagueSlug": "mens-college-basketball",
+        "statusNames": {
+          "STATUS_FINAL": 76
+        },
+        "periodByStatus": {
+          "STATUS_FINAL|period=2": 74,
+          "STATUS_FINAL|period=3": 2
+        },
+        "homeLinescoreLengthByStatus": {
+          "STATUS_FINAL|n=2": 74,
+          "STATUS_FINAL|n=3": 2
+        },
+        "competitorsTotal": 152,
+        "curatedRankPresent": 152,
+        "curatedRankHistogram": {
+          "99(unranked)": 151,
+          "ranked(1-25)": 1
+        },
+        "competitorsWithoutCuratedRank": 0,
+        "weekNumberPresent": 0,
+        "venueFullNamePresent": 76
+      },
+      "inBareNotInFull": 0,
+      "inFullNotInBare": 75
+    },
+    "20261129": {
+      "bare": {
+        "events": 2,
+        "leagueAbbreviation": "NCAAM",
+        "leagueName": "NCAA Men's Basketball",
+        "leagueSlug": "mens-college-basketball",
+        "statusNames": {
+          "STATUS_FINAL": 2
+        },
+        "periodByStatus": {
+          "STATUS_FINAL|period=2": 2
+        },
+        "homeLinescoreLengthByStatus": {
+          "STATUS_FINAL|n=2": 2
+        },
+        "competitorsTotal": 4,
+        "curatedRankPresent": 4,
+        "curatedRankHistogram": {
+          "ranked(1-25)": 2,
+          "99(unranked)": 2
+        },
+        "competitorsWithoutCuratedRank": 0,
+        "weekNumberPresent": 0,
+        "venueFullNamePresent": 2
+      },
+      "limit50": {
+        "events": 2,
+        "leagueAbbreviation": "NCAAM",
+        "leagueName": "NCAA Men's Basketball",
+        "leagueSlug": "mens-college-basketball",
+        "statusNames": {
+          "STATUS_FINAL": 2
+        },
+        "periodByStatus": {
+          "STATUS_FINAL|period=2": 2
+        },
+        "homeLinescoreLengthByStatus": {
+          "STATUS_FINAL|n=2": 2
+        },
+        "competitorsTotal": 4,
+        "curatedRankPresent": 4,
+        "curatedRankHistogram": {
+          "ranked(1-25)": 2,
+          "99(unranked)": 2
+        },
+        "competitorsWithoutCuratedRank": 0,
+        "weekNumberPresent": 0,
+        "venueFullNamePresent": 2
+      },
+      "groups50": {
+        "events": 50,
+        "leagueAbbreviation": "NCAAM",
+        "leagueName": "NCAA Men's Basketball",
+        "leagueSlug": "mens-college-basketball",
+        "statusNames": {
+          "STATUS_FINAL": 50
+        },
+        "periodByStatus": {
+          "STATUS_FINAL|period=2": 46,
+          "STATUS_FINAL|period=3": 3,
+          "STATUS_FINAL|period=5": 1
+        },
+        "homeLinescoreLengthByStatus": {
+          "STATUS_FINAL|n=2": 46,
+          "STATUS_FINAL|n=3": 3,
+          "STATUS_FINAL|n=5": 1
+        },
+        "competitorsTotal": 100,
+        "curatedRankPresent": 100,
+        "curatedRankHistogram": {
+          "ranked(1-25)": 2,
+          "99(unranked)": 98
+        },
+        "competitorsWithoutCuratedRank": 0,
+        "weekNumberPresent": 0,
+        "venueFullNamePresent": 50
+      },
+      "groups50limit400": {
+        "events": 50,
+        "leagueAbbreviation": "NCAAM",
+        "leagueName": "NCAA Men's Basketball",
+        "leagueSlug": "mens-college-basketball",
+        "statusNames": {
+          "STATUS_FINAL": 50
+        },
+        "periodByStatus": {
+          "STATUS_FINAL|period=2": 46,
+          "STATUS_FINAL|period=3": 3,
+          "STATUS_FINAL|period=5": 1
+        },
+        "homeLinescoreLengthByStatus": {
+          "STATUS_FINAL|n=2": 46,
+          "STATUS_FINAL|n=3": 3,
+          "STATUS_FINAL|n=5": 1
+        },
+        "competitorsTotal": 100,
+        "curatedRankPresent": 100,
+        "curatedRankHistogram": {
+          "ranked(1-25)": 2,
+          "99(unranked)": 98
+        },
+        "competitorsWithoutCuratedRank": 0,
+        "weekNumberPresent": 0,
+        "venueFullNamePresent": 50
+      },
+      "inBareNotInFull": 0,
+      "inFullNotInBare": 48
+    },
+    "20261130": {
+      "bare": {
+        "events": 1,
+        "leagueAbbreviation": "NCAAM",
+        "leagueName": "NCAA Men's Basketball",
+        "leagueSlug": "mens-college-basketball",
+        "statusNames": {
+          "STATUS_FINAL": 1
+        },
+        "periodByStatus": {
+          "STATUS_FINAL|period=2": 1
+        },
+        "homeLinescoreLengthByStatus": {
+          "STATUS_FINAL|n=2": 1
+        },
+        "competitorsTotal": 2,
+        "curatedRankPresent": 2,
+        "curatedRankHistogram": {
+          "ranked(1-25)": 1,
+          "99(unranked)": 1
+        },
+        "competitorsWithoutCuratedRank": 0,
+        "weekNumberPresent": 0,
+        "venueFullNamePresent": 1
+      },
+      "limit50": {
+        "events": 1,
+        "leagueAbbreviation": "NCAAM",
+        "leagueName": "NCAA Men's Basketball",
+        "leagueSlug": "mens-college-basketball",
+        "statusNames": {
+          "STATUS_FINAL": 1
+        },
+        "periodByStatus": {
+          "STATUS_FINAL|period=2": 1
+        },
+        "homeLinescoreLengthByStatus": {
+          "STATUS_FINAL|n=2": 1
+        },
+        "competitorsTotal": 2,
+        "curatedRankPresent": 2,
+        "curatedRankHistogram": {
+          "ranked(1-25)": 1,
+          "99(unranked)": 1
+        },
+        "competitorsWithoutCuratedRank": 0,
+        "weekNumberPresent": 0,
+        "venueFullNamePresent": 1
+      },
+      "groups50": {
+        "events": 15,
+        "leagueAbbreviation": "NCAAM",
+        "leagueName": "NCAA Men's Basketball",
+        "leagueSlug": "mens-college-basketball",
+        "statusNames": {
+          "STATUS_FINAL": 15
+        },
+        "periodByStatus": {
+          "STATUS_FINAL|period=2": 15
+        },
+        "homeLinescoreLengthByStatus": {
+          "STATUS_FINAL|n=2": 15
+        },
+        "competitorsTotal": 30,
+        "curatedRankPresent": 30,
+        "curatedRankHistogram": {
+          "ranked(1-25)": 1,
+          "99(unranked)": 29
+        },
+        "competitorsWithoutCuratedRank": 0,
+        "weekNumberPresent": 0,
+        "venueFullNamePresent": 15
+      },
+      "groups50limit400": {
+        "events": 15,
+        "leagueAbbreviation": "NCAAM",
+        "leagueName": "NCAA Men's Basketball",
+        "leagueSlug": "mens-college-basketball",
+        "statusNames": {
+          "STATUS_FINAL": 15
+        },
+        "periodByStatus": {
+          "STATUS_FINAL|period=2": 15
+        },
+        "homeLinescoreLengthByStatus": {
+          "STATUS_FINAL|n=2": 15
+        },
+        "competitorsTotal": 30,
+        "curatedRankPresent": 30,
+        "curatedRankHistogram": {
+          "ranked(1-25)": 1,
+          "99(unranked)": 29
+        },
+        "competitorsWithoutCuratedRank": 0,
+        "weekNumberPresent": 0,
+        "venueFullNamePresent": 15
+      },
+      "inBareNotInFull": 0,
+      "inFullNotInBare": 14
+    },
+    "20261201": {
+      "bare": {
+        "events": 11,
+        "leagueAbbreviation": "NCAAM",
+        "leagueName": "NCAA Men's Basketball",
+        "leagueSlug": "mens-college-basketball",
+        "statusNames": {
+          "STATUS_IN_PROGRESS": 4,
+          "STATUS_END_PERIOD": 1,
+          "STATUS_HALFTIME": 1,
+          "STATUS_FINAL": 5
+        },
+        "periodByStatus": {
+          "STATUS_IN_PROGRESS|period=2": 4,
+          "STATUS_END_PERIOD|period=2": 1,
+          "STATUS_HALFTIME|period=1": 1,
+          "STATUS_FINAL|period=2": 5
+        },
+        "homeLinescoreLengthByStatus": {
+          "STATUS_IN_PROGRESS|n=2": 4,
+          "STATUS_END_PERIOD|n=2": 1,
+          "STATUS_HALFTIME|n=1": 1,
+          "STATUS_FINAL|n=2": 5
+        },
+        "competitorsTotal": 22,
+        "curatedRankPresent": 22,
+        "curatedRankHistogram": {
+          "ranked(1-25)": 13,
+          "99(unranked)": 9
+        },
+        "competitorsWithoutCuratedRank": 0,
+        "weekNumberPresent": 0,
+        "venueFullNamePresent": 11
+      },
+      "limit50": {
+        "events": 11,
+        "leagueAbbreviation": "NCAAM",
+        "leagueName": "NCAA Men's Basketball",
+        "leagueSlug": "mens-college-basketball",
+        "statusNames": {
+          "STATUS_IN_PROGRESS": 6,
+          "STATUS_FINAL": 5
+        },
+        "periodByStatus": {
+          "STATUS_IN_PROGRESS|period=2": 5,
+          "STATUS_IN_PROGRESS|period=1": 1,
+          "STATUS_FINAL|period=2": 5
+        },
+        "homeLinescoreLengthByStatus": {
+          "STATUS_IN_PROGRESS|n=2": 5,
+          "STATUS_IN_PROGRESS|n=1": 1,
+          "STATUS_FINAL|n=2": 5
+        },
+        "competitorsTotal": 22,
+        "curatedRankPresent": 22,
+        "curatedRankHistogram": {
+          "ranked(1-25)": 13,
+          "99(unranked)": 9
+        },
+        "competitorsWithoutCuratedRank": 0,
+        "weekNumberPresent": 0,
+        "venueFullNamePresent": 11
+      },
+      "groups50": {
+        "events": 66,
+        "leagueAbbreviation": "NCAAM",
+        "leagueName": "NCAA Men's Basketball",
+        "leagueSlug": "mens-college-basketball",
+        "statusNames": {
+          "STATUS_IN_PROGRESS": 10,
+          "STATUS_END_PERIOD": 1,
+          "STATUS_HALFTIME": 2,
+          "STATUS_FINAL": 52,
+          "STATUS_CANCELED": 1
+        },
+        "periodByStatus": {
+          "STATUS_IN_PROGRESS|period=2": 10,
+          "STATUS_END_PERIOD|period=2": 1,
+          "STATUS_HALFTIME|period=1": 2,
+          "STATUS_FINAL|period=2": 49,
+          "STATUS_FINAL|period=3": 3,
+          "STATUS_CANCELED|period=0": 1
+        },
+        "homeLinescoreLengthByStatus": {
+          "STATUS_IN_PROGRESS|n=2": 10,
+          "STATUS_END_PERIOD|n=2": 1,
+          "STATUS_HALFTIME|n=1": 2,
+          "STATUS_FINAL|n=2": 49,
+          "STATUS_FINAL|n=3": 3,
+          "STATUS_CANCELED|n=0": 1
+        },
+        "competitorsTotal": 132,
+        "curatedRankPresent": 132,
+        "curatedRankHistogram": {
+          "ranked(1-25)": 13,
+          "99(unranked)": 119
+        },
+        "competitorsWithoutCuratedRank": 0,
+        "weekNumberPresent": 0,
+        "venueFullNamePresent": 66
+      },
+      "groups50limit400": {
+        "events": 66,
+        "leagueAbbreviation": "NCAAM",
+        "leagueName": "NCAA Men's Basketball",
+        "leagueSlug": "mens-college-basketball",
+        "statusNames": {
+          "STATUS_IN_PROGRESS": 10,
+          "STATUS_END_PERIOD": 1,
+          "STATUS_HALFTIME": 2,
+          "STATUS_FINAL": 52,
+          "STATUS_CANCELED": 1
+        },
+        "periodByStatus": {
+          "STATUS_IN_PROGRESS|period=2": 10,
+          "STATUS_END_PERIOD|period=2": 1,
+          "STATUS_HALFTIME|period=1": 2,
+          "STATUS_FINAL|period=2": 49,
+          "STATUS_FINAL|period=3": 3,
+          "STATUS_CANCELED|period=0": 1
+        },
+        "homeLinescoreLengthByStatus": {
+          "STATUS_IN_PROGRESS|n=2": 10,
+          "STATUS_END_PERIOD|n=2": 1,
+          "STATUS_HALFTIME|n=1": 2,
+          "STATUS_FINAL|n=2": 49,
+          "STATUS_FINAL|n=3": 3,
+          "STATUS_CANCELED|n=0": 1
+        },
+        "competitorsTotal": 132,
+        "curatedRankPresent": 132,
+        "curatedRankHistogram": {
+          "ranked(1-25)": 13,
+          "99(unranked)": 119
+        },
+        "competitorsWithoutCuratedRank": 0,
+        "weekNumberPresent": 0,
+        "venueFullNamePresent": 66
+      },
+      "inBareNotInFull": 0,
+      "inFullNotInBare": 55
+    }
+  },
+  "cbbd": {
+    "keyPresent": true,
+    "keyHasSurroundingWhitespace": false,
+    "keyLooksBearerSafe": true,
+    "info": {
+      "status": 200,
+      "body": {
+        "patronLevel": 3,
+        "resetAt": "2027-01-01T00:00:00.000Z",
+        "sharedPool": true,
+        "products": [
+          "cfb",
+          "cbb"
+        ],
+        "tierName": "Tier 3",
+        "monthlyLimit": 75000,
+        "remainingCalls": 75000,
+        "usedCalls": 0
+      },
+      "errorText": null,
+      "headers": {
+        "cf-cache-status": "DYNAMIC",
+        "content-type": "application/json; charset=utf-8",
+        "x-calllimit-remaining": "75000",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-xss-protection": "0"
+      }
+    },
+    "calls": [
+      {
+        "path": "/teams",
+        "status": 200,
+        "ms": 228,
+        "bytes": 1303750,
+        "headers": {
+          "cf-cache-status": "DYNAMIC",
+          "content-type": "application/json; charset=utf-8",
+          "x-calllimit-remaining": "74999",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "off",
+          "x-download-options": "noopen",
+          "x-frame-options": "SAMEORIGIN",
+          "x-permitted-cross-domain-policies": "none",
+          "x-xss-protection": "0"
+        },
+        "shape": {
+          "kind": "array",
+          "length": 1546,
+          "firstKeys": [
+            "id",
+            "sourceId",
+            "school",
+            "mascot",
+            "abbreviation",
+            "displayName",
+            "shortDisplayName",
+            "primaryColor",
+            "secondaryColor",
+            "currentVenueId",
+            "currentVenue",
+            "currentCity",
+            "currentState",
+            "conferenceId",
+            "conference",
+            "logos"
+          ]
+        },
+        "errorText": null,
+        "callsConsumed": 1
+      },
+      {
+        "path": "/conferences",
+        "status": 200,
+        "ms": 119,
+        "bytes": 3404,
+        "headers": {
+          "cf-cache-status": "DYNAMIC",
+          "content-type": "application/json; charset=utf-8",
+          "x-calllimit-remaining": "74998",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "off",
+          "x-download-options": "noopen",
+          "x-frame-options": "SAMEORIGIN",
+          "x-permitted-cross-domain-policies": "none",
+          "x-xss-protection": "0"
+        },
+        "shape": {
+          "kind": "array",
+          "length": 34,
+          "firstKeys": [
+            "id",
+            "sourceId",
+            "name",
+            "abbreviation",
+            "shortName"
+          ]
+        },
+        "errorText": null,
+        "callsConsumed": 1
+      },
+      {
+        "path": "/ratings/adjusted?season=2027",
+        "status": 200,
+        "ms": 143,
+        "bytes": 67609,
+        "headers": {
+          "cf-cache-status": "DYNAMIC",
+          "content-type": "application/json; charset=utf-8",
+          "x-calllimit-remaining": "74997",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "off",
+          "x-download-options": "noopen",
+          "x-frame-options": "SAMEORIGIN",
+          "x-permitted-cross-domain-policies": "none",
+          "x-xss-protection": "0"
+        },
+        "shape": {
+          "kind": "array",
+          "length": 365,
+          "firstKeys": [
+            "season",
+            "teamId",
+            "team",
+            "conference",
+            "offensiveRating",
+            "defensiveRating",
+            "netRating",
+            "rankings"
+          ]
+        },
+        "errorText": null,
+        "callsConsumed": 1
+      },
+      {
+        "path": "/scoreboard",
+        "status": 200,
+        "ms": 89,
+        "bytes": 98645,
+        "headers": {
+          "cf-cache-status": "DYNAMIC",
+          "content-type": "application/json; charset=utf-8",
+          "x-calllimit-remaining": "74997",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "off",
+          "x-download-options": "noopen",
+          "x-frame-options": "SAMEORIGIN",
+          "x-permitted-cross-domain-policies": "none",
+          "x-xss-protection": "0"
+        },
+        "shape": {
+          "kind": "array",
+          "length": 152,
+          "firstKeys": [
+            "id",
+            "startDate",
+            "startTimeTbd",
+            "tv",
+            "neutralSite",
+            "conferenceGame",
+            "status",
+            "period",
+            "clock",
+            "venue",
+            "city",
+            "state",
+            "homeTeam",
+            "awayTeam",
+            "betting"
+          ]
+        },
+        "errorText": null,
+        "callsConsumed": 0,
+        "scoreboard": {
+          "games": 152,
+          "status": {
+            "final": 64,
+            "cancelled": 1,
+            "in_progress": 14,
+            "scheduled": 73
+          },
+          "periodAndLineScores": {
+            "period=null|home=2": 61,
+            "period=null|home=3": 3,
+            "period=null|home=0": 74,
+            "period=2|home=2": 12,
+            "period=1|home=1": 2
+          },
+          "firstKeys": [
+            "id",
+            "startDate",
+            "startTimeTbd",
+            "tv",
+            "neutralSite",
+            "conferenceGame",
+            "status",
+            "period",
+            "clock",
+            "venue",
+            "city",
+            "state",
+            "homeTeam",
+            "awayTeam",
+            "betting"
+          ],
+          "bettingKeys": [
+            "spread",
+            "overUnder",
+            "homeMoneyline",
+            "awayMoneyline"
+          ]
+        }
+      }
+    ]
+  },
+  "espnShape": {
+    "date": "20261128",
+    "summary": {
+      "events": 76,
+      "leagueAbbreviation": "NCAAM",
+      "leagueName": "NCAA Men's Basketball",
+      "leagueSlug": "mens-college-basketball",
+      "statusNames": {
+        "STATUS_FINAL": 76
+      },
+      "periodByStatus": {
+        "STATUS_FINAL|period=2": 74,
+        "STATUS_FINAL|period=3": 2
+      },
+      "homeLinescoreLengthByStatus": {
+        "STATUS_FINAL|n=2": 74,
+        "STATUS_FINAL|n=3": 2
+      },
+      "competitorsTotal": 152,
+      "curatedRankPresent": 152,
+      "curatedRankHistogram": {
+        "99(unranked)": 151,
+        "ranked(1-25)": 1
+      },
+      "competitorsWithoutCuratedRank": 0,
+      "weekNumberPresent": 0,
+      "venueFullNamePresent": 76
+    },
+    "exampleRanked": {
+      "id": "401920536",
+      "name": "Louisville Cardinals at Creighton Bluejays",
+      "date": "2026-11-29T03:30Z",
+      "week": null,
+      "seasonType": 2,
+      "status": {
+        "name": "STATUS_FINAL",
+        "state": "post",
+        "period": 2,
+        "displayClock": "0:00",
+        "shortDetail": "Final"
+      },
+      "competitors": [
+        {
+          "homeAway": "home",
+          "score": "69",
+          "curatedRank": {
+            "current": 99
+          },
+          "linescores": [
+            {
+              "value": 27,
+              "displayValue": "27",
+              "period": 1
+            },
+            {
+              "value": 42,
+              "displayValue": "42",
+              "period": 2
+            }
+          ],
+          "team": {
+            "abbreviation": "CREI",
+            "displayName": "Creighton Bluejays"
+          }
+        },
+        {
+          "homeAway": "away",
+          "score": "96",
+          "curatedRank": {
+            "current": 25
+          },
+          "linescores": [
+            {
+              "value": 54,
+              "displayValue": "54",
+              "period": 1
+            },
+            {
+              "value": 42,
+              "displayValue": "42",
+              "period": 2
+            }
+          ],
+          "team": {
+            "abbreviation": "LOU",
+            "displayName": "Louisville Cardinals"
+          }
+        }
+      ]
+    },
+    "exampleFinal": {
+      "id": "401920536",
+      "name": "Louisville Cardinals at Creighton Bluejays",
+      "date": "2026-11-29T03:30Z",
+      "week": null,
+      "seasonType": 2,
+      "status": {
+        "name": "STATUS_FINAL",
+        "state": "post",
+        "period": 2,
+        "displayClock": "0:00",
+        "shortDetail": "Final"
+      },
+      "competitors": [
+        {
+          "homeAway": "home",
+          "score": "69",
+          "curatedRank": {
+            "current": 99
+          },
+          "linescores": [
+            {
+              "value": 27,
+              "displayValue": "27",
+              "period": 1
+            },
+            {
+              "value": 42,
+              "displayValue": "42",
+              "period": 2
+            }
+          ],
+          "team": {
+            "abbreviation": "CREI",
+            "displayName": "Creighton Bluejays"
+          }
+        },
+        {
+          "homeAway": "away",
+          "score": "96",
+          "curatedRank": {
+            "current": 25
+          },
+          "linescores": [
+            {
+              "value": 54,
+              "displayValue": "54",
+              "period": 1
+            },
+            {
+              "value": 42,
+              "displayValue": "42",
+              "period": 2
+            }
+          ],
+          "team": {
+            "abbreviation": "LOU",
+            "displayName": "Louisville Cardinals"
+          }
+        }
+      ]
+    },
+    "exampleOvertimeFinal": {
+      "id": "401917954",
+      "name": "Austin Peay Governors at Furman Paladins",
+      "date": "2026-11-28T21:00Z",
+      "week": null,
+      "seasonType": 2,
+      "status": {
+        "name": "STATUS_FINAL",
+        "state": "post",
+        "period": 3,
+        "displayClock": "0:00",
+        "shortDetail": "Final/OT"
+      },
+      "competitors": [
+        {
+          "homeAway": "home",
+          "score": "90",
+          "curatedRank": {
+            "current": 99
+          },
+          "linescores": [
+            {
+              "value": 30,
+              "displayValue": "30",
+              "period": 1
+            },
+            {
+              "value": 45,
+              "displayValue": "45",
+              "period": 2
+            },
+            {
+              "value": 15,
+              "displayValue": "15",
+              "period": 3
+            }
+          ],
+          "team": {
+            "abbreviation": "FUR",
+            "displayName": "Furman Paladins"
+          }
+        },
+        {
+          "homeAway": "away",
+          "score": "86",
+          "curatedRank": {
+            "current": 99
+          },
+          "linescores": [
+            {
+              "value": 37,
+              "displayValue": "37",
+              "period": 1
+            },
+            {
+              "value": 38,
+              "displayValue": "38",
+              "period": 2
+            },
+            {
+              "value": 11,
+              "displayValue": "11",
+              "period": 3
+            }
+          ],
+          "team": {
+            "abbreviation": "APSU",
+            "displayName": "Austin Peay Governors"
+          }
+        }
+      ]
+    },
+    "exampleLive": null
+  }
+}
