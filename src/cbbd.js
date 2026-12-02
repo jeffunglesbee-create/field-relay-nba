@@ -1,0 +1,269 @@
+// src/cbbd.js -- GET /cbbd/<path>[?season=YYYY]: a keyed, cached, allow-listed read of api.collegebasketballdata.com (CBBD).
+//
+// STAGED (Rules 63, 74): no consumer yet. The owner's ask is Step 1 (the relay); the client is Step 2, a separate ask. Blocked by: jubilant-bassoon reading nothing from /cbbd.
+// Unblocked when: it does. Verify when it does (or at any time, from a runner): .github/workflows/cbb-live-verify.yml; docs: CONTRACTS.md "GET /cbbd/<path>".
+//
+// The owner added the CBBD key as the GitHub secret CBBD_API_KEY on 2026-12-02 and asked for a /cbbd proxy "mirroring
+// /bdl". It mirrors /bdl's shape (a path prefix, a vendor base, a Bearer key from env). It departs from /bdl in four
+// places, each because of something found the same day. The cloud sandbox reaches neither CBBD nor ESPN, so what was MEASURED is a
+// runner's (outbox/cbb-source-probe-*.json); what an adversarial review found by running the real worker over stubs is said to be that,
+// and what is INHERITED from an earlier session is said to be that.
+//
+//   1. THE CACHE IS KV, NOT caches.default. /bdl goes through relayFetch, which caches with caches.default; this Worker
+//      has no custom domain and no [[routes]] (wrangler.toml), and the Cache API does not hit on *.workers.dev
+//      (src/cache-helpers.js, header of relayFetchKV, "confirmed live 2026-07-08" on another route; wrangler.toml, the
+//      KALI_CACHE comment). That premise is INHERITED: nothing on 2026-12-02 measured it, for /bdl or /cbbd, and /cbbd does not depend on it
+//      being true, because it uses KV. A fetch() carrying an Authorization header is not edge-cached either (same source). If the premise holds, /bdl's "cache" is a
+//      no-op, which nobody noticed because BDL allows a million rows a month. CBBD allows 75,000 calls (below), so here
+//      every request would have been a metered call. The body is kept in KV (binding KALI_CACHE, the one the Kali read
+//      uses) and a hit says so: X-FIELD-Proxy: relay-cbbd-kv (a read from the vendor says relay-cbbd). That header is
+//      the proof the cache works.
+//
+//   2. THE KV READ AND WRITE ARE THIS FILE'S, NOT relayFetchKV'S. relayFetchKV keeps only the vendor fetch() inside its
+//      try/catch. Reproduced over stubs, 2026-12-02: a failed kv.put, a kv.get that rejects, or a body that fails mid-read
+//      (a 20 s timeout that fires after the headers, 1.3 MB for /teams) is an uncaught exception, so the client gets the
+//      platform's 500 with no CORS header, the answer the route just paid for is thrown away, and the next request buys
+//      again (a stub with KV's one-write-per-second-per-key rule threw for the concurrent requests behind the first; the rule is documented, its effect here is a stub's, not measured). It also puts
+//      err.message in the response. Here: a cache that cannot be READ is a 503 and the vendor is not asked (a KV outage
+//      must not turn every request into a metered call); a cache that cannot be WRITTEN still serves the answer, marked
+//      X-FIELD-Cache: put-failed; nothing a vendor or a thrown error says is ever put in a response.
+//
+//   3. THE PATHS AND PARAMETERS ARE AN ALLOW-LIST, AND THE PARAMETERS ARE FEW ON PURPOSE. The account is Tier 3 with
+//      75,000 calls a month in ONE pool shared with CFBD (/info 2026-12-02: sharedPool true, products cfb+cbb, 0 used;
+//      the vendor's docs, same day: a free key is 1,000). The route is public (CORS *), so a free-form query string is a
+//      way for anyone to spend the owner's pool one distinct URL at a time. The only parameter accepted is `season`,
+//      range-checked, so the number of DISTINCT upstream URLs is finite and small, and worstCaseMonthlyCalls() below is
+//      the ceiling that implies, computed from this table and asserted by scripts/check-cbbd-proxy.mjs. `team=` and
+//      `conference=` are refused: a client can filter the array it gets back (/ratings/adjusted is 365 rows, 68 KB).
+//      WHAT THAT CEILING IS NOT: it holds for requests that do not overlap. Requests that arrive while a URL is cold each
+//      call the vendor: sharing one pending fetch between requests is not something to build blind (the platform refuses a
+//      request the use of I/O another request started, "Cannot perform I/O on behalf of a different request"; not exercised
+//      here, there is no workerd in this sandbox), and KV has no compare-and-set. Measured on a stub, 2026-12-02:
+//      20 concurrent cold requests made 20 vendor calls, and a review's run of 50 made 50 (scripts/check-cbbd-proxy.mjs Q3 pins the 20, so a change that
+//      fixes it has to say so). A flood is bounded by the flood, not by this table. The real mitigation is a rate limit
+//      on /cbbd/* in front of the route, and a Workers rate-limit binding is a wrangler.toml change, which is the
+//      owner's to approve; a WAF rule does not reach a workers.dev hostname.
+//      Failures are remembered too, for a time that depends on what they mean (refusalTtl): a client error about the URL (400, 404, 410, 422) for the route's own TTL, so it
+//      is bounded like an answer; 401 and 403 (the key or the tier, which the owner can fix) for 5 minutes; 429 (the pool is empty, and the vendor's docs say pause) for 10; a
+//      5xx, a redirect, a non-JSON body, a vendor that does not answer and a body that fails mid-read for 60 s (KV's floor). So the table's ceiling holds for URLs the vendor
+//      answers or refuses for good. It is NOT a ceiling for a URL that keeps failing for a short-lived reason (at most one call a minute for that URL), and whether the vendor
+//      meters a non-2xx answer is UNMEASURED: all 17 vendor responses the probe saw were 200. One more hole, said plainly: a cache that cannot be WRITTEN re-buys on every
+//      request until it can (the answer is served, X-FIELD-Cache: put-failed, and nothing can be remembered in the store that is failing).
+//
+//   4. A REDIRECT IS NOT FOLLOWED. The vendor read carries the Bearer key, and fetch() follows redirects unless told not to. The Fetch spec strips Authorization on a
+//      cross-origin redirect, but this runtime's behavior is not exercised here (no workerd), and a JSON API has no reason to redirect: `redirect: 'manual'`, and a 3xx is a 502
+//      'cbbd-redirect', remembered for 60 s like any refusal. Nothing the vendor's Location header says is read, followed or echoed.
+//
+//   5. NO LITERAL KEY FALLBACK. /bdl falls back to a key written in the source. This returns 503, naming the secret, when
+//      CBBD_API_KEY is missing or is not one printable-ASCII token.
+//
+// RELAY-IS-DUMB (Rule 47): nothing here computes. The vendor's own ratings and scoreboard are forwarded as sent, on a
+// pull, never pushed. /games is not allow-listed (nothing asked for it; it carries the vendor's `excitement` index).
+//
+// THE VENDOR'S WORDS (read 2026-12-02, api.collegebasketballdata.com/authentication and /usage-and-access): "Authorization:
+// Bearer <key>"; "Metered responses include the X-CallLimit-Remaining header"; 429 "Monthly call quota exceeded." means
+// pause; 429 "Too many concurrent requests for this endpoint." means wait; /info "consumes no calls". Whether
+// redistributing CBBD data through a public route is within its terms is not assessed here: flagged for human review
+// (Rule 45).
+
+export const CBBD_BASE = 'https://api.collegebasketballdata.com';
+
+// Cloudflare KV refuses an expirationTtl under 60 seconds, so no route here may ask for less, and a remembered failure is kept for exactly the floor.
+export const CBBD_KV_MIN_TTL = 60;
+const CBBD_TIMEOUT_MS = 20000;
+const MISS = 'cbbd-miss:';   // KV key prefix of a remembered failure; its value is the vendor's 4xx or 5xx status, or one of MEMORY_WORDS
+const MEMORY_WORDS = ['not-json', 'redirect', 'network', 'body'];
+// Headers this route sets that a cross-origin browser client could not read unless they are exposed (the global CORS constant exposes four; the provenance stamp adds its own).
+// X-CallLimit-Remaining is the VENDOR's number, forwarded as sent and only when it is plain digits: the shared pool is otherwise invisible in production (no observability block in
+// wrangler.toml, and a 429 leaves only a 60 s memory key). On a hit it is the value as of the data's written-at, which the same response carries.
+const EXPOSE = 'X-FIELD-Cache, X-RELAY-Error, X-Cache-TTL, X-CallLimit-Remaining';
+const digitsOrNull = (v) => (typeof v === 'string' && /^\d{1,9}$/.test(v) ? v : null);
+// How long a refusal is remembered, by what it means. The floor is KV's 60 s; a client error about the URL itself is as stable as an answer, so it lasts the route's TTL.
+export function refusalTtl(status, routeTtl) {
+  if ([400, 404, 410, 422].includes(status)) return Math.max(routeTtl, CBBD_KV_MIN_TTL);
+  if (status === 401 || status === 403) return 300;
+  if (status === 429) return 600;
+  return CBBD_KV_MIN_TTL;
+}
+
+// The vendor's season is the ENDING year ("season=2027 means 2026-27", docs/data-availability, 2026-12-02), and its
+// earliest game data is 1949 (same page). The upper bound is next year: in August 2026 the 2026-27 season is already 2027.
+// The upper bound moves with the clock: from 2027-01-01T00:00Z (also the vendor's own reset instant) 2028 is accepted, so the set of
+// URLs, and the ceiling below, grow by one season each January.
+const SEASON_FIRST = 1949;
+const SEASON = {
+  check: (v, now) => {
+    if (!/^\d{4}$/.test(v)) return 'must be a four-digit year, the ending year of the season (2027 is 2026-27)';
+    const n = Number(v), last = now.getUTCFullYear() + 1;
+    return n < SEASON_FIRST || n > last ? `must be between ${SEASON_FIRST} and ${last}` : null;
+  },
+  count: (now) => now.getUTCFullYear() + 1 - SEASON_FIRST + 1,
+};
+
+// path -> { ttl, params, metered }. `params` is the declared order, which is also the canonical order of the upstream
+// query, so ?a=1&b=2 and ?b=2&a=1 are one cache key and one call.
+//   ttl: /teams and /conferences are reference data (a day). /ratings/adjusted is a daily snapshot (the vendor's
+//     /ratings/history says its job runs at 10:00 UTC), so six hours is well inside its own cadence. /scoreboard is
+//     live, so it is the shortest the KV floor allows.
+//   metered: whether a call spends the pool. /teams, /conferences and /ratings/adjusted each consumed exactly 1 on each
+//     of three probe runs (the free /info balance read before and after each call, 2026-12-02). /scoreboard consumed 0 on
+//     all five of its reads (one in each of the first two runs, three in the third), and its response carried the same
+//     X-CallLimit-Remaining as the call before it. That is five readings on one Tier 3 key, not a documented guarantee:
+//     if it ever spends, worstCaseMonthlyCalls() goes to 44,640 for it alone, which scripts/check-cbbd-proxy.mjs would
+//     show the moment `metered` is flipped. A route marked metered:false is left out of the worst case.
+//   Only ONE season URL was ever read, and it was /ratings/adjusted?season=2027: the one /teams read had NO season parameter (so that the vendor accepts `season` on /teams, and what
+//   it then costs, is unmeasured until cbb-live-verify.yml reads /cbbd/teams?season=<this year> and the 1949 edge of both). That every season from 1949 answers a 200 is not measured.
+export const CBBD_ROUTES = {
+  '/teams':            { ttl: 86400, params: { season: SEASON }, metered: true },
+  '/conferences':      { ttl: 86400, params: {},                 metered: true },
+  '/ratings/adjusted': { ttl: 21600, params: { season: SEASON }, metered: true },
+  '/scoreboard':       { ttl: 60,    params: {},                 metered: false },
+};
+
+// The most upstream calls this route's TABLE allows in a month: every distinct URL it accepts, fetched once per ttl
+// window, for the routes that spend the pool. A ceiling for requests that do not overlap (see the header, 3): overlapping cold
+// requests each make their own call, a URL refused for a short-lived reason costs up to one call a minute (refusalTtl), and whether the vendor meters a refusal is
+// unmeasured. Not an estimate of the relay's spend.
+export function worstCaseMonthlyCalls(now = new Date(), days = 31) {
+  const per = {};
+  let total = 0;
+  for (const [path, r] of Object.entries(CBBD_ROUTES)) {
+    let urls = 1;
+    for (const rule of Object.values(r.params)) urls *= rule.count(now) + 1;   // + 1: the parameter absent
+    per[path] = urls * Math.ceil((days * 86400) / r.ttl);
+    if (r.metered) total += per[path];
+  }
+  return { total, per };
+}
+
+// Validate a /cbbd request into the one upstream URL it may become, or say why not. Pure, so it is tested without a Worker.
+// `subpath` is the path after /cbbd and starts with '/'. `params` is a URLSearchParams.
+// NAMED cbbdUrl, and CALLED IN THE ROUTE BLOCK of src/index.js, on purpose: the provenance generator (scripts/build-route-provenance.mjs) reads a
+// route's own body plus the callees whose names end in Url, and resolves a `return handleX(` delegation only against functions in index.js. A handler
+// in this module behind such a delegation is not read at all, and its route is left out of the manifest and stamped `unmapped` (measured 2026-12-02:
+// the first version of this route did exactly that).
+export function cbbdUrl(subpath, params, now = new Date()) {
+  if (!Object.hasOwn(CBBD_ROUTES, subpath)) {
+    return { ok: false, status: 403, code: 'path-not-allowed', message: `not an allowed path; allowed: ${Object.keys(CBBD_ROUTES).join(', ')}` };
+  }
+  const route = CBBD_ROUTES[subpath];
+  for (const name of new Set(params.keys())) {
+    if (!Object.hasOwn(route.params, name)) {
+      return { ok: false, status: 400, code: 'param-not-allowed', message: `${String(name).slice(0, 40)} is not accepted on ${subpath}; accepted: ${Object.keys(route.params).join(', ') || 'none'}` };
+    }
+  }
+  const query = [];
+  for (const [name, rule] of Object.entries(route.params)) {
+    const vs = params.getAll(name);
+    if (vs.length === 0) continue;
+    if (vs.length > 1) return { ok: false, status: 400, code: 'param-repeated', message: `${name} may be given once` };
+    const bad = rule.check(vs[0], now);
+    if (bad) return { ok: false, status: 400, code: 'param-invalid', message: `${name} ${bad}` };
+    query.push(`${name}=${vs[0]}`);
+  }
+  return { ok: true, path: subpath, ttl: route.ttl, url: `${CBBD_BASE}${subpath}${query.length ? `?${query.join('&')}` : ''}` };
+}
+
+// The secret as the Worker will send it: trimmed (a pasted secret often ends in a newline, and a control character in a
+// header value throws), and one printable-ASCII token or nothing. 'set' | 'unset' | 'invalid'; the value only when set.
+export function cbbdKey(env) {
+  const raw = env && typeof env.CBBD_API_KEY === 'string' ? env.CBBD_API_KEY.trim() : '';
+  if (raw === '') return { state: 'unset', key: null };
+  return /^[\x21-\x7e]+$/.test(raw) ? { state: 'set', key: raw } : { state: 'invalid', key: null };
+}
+
+// Methods: the worker's own gate in src/index.js ("Method not allowed", 405) refuses everything but GET before any route runs, and
+// /cbbd/* is on no POST allow-list, so this does not repeat it (an in-route check was written first and was unreachable: the check
+// that runs the real worker found it, scripts/check-cbbd-proxy.mjs R7).
+// `req` is what cbbdUrl() returned for this request.
+export async function cbbdServe(req, env, cors0) {
+  const exposed = cors0 && cors0['Access-Control-Expose-Headers'];
+  const cors = { ...cors0, 'Access-Control-Expose-Headers': exposed ? `${exposed}, ${EXPOSE}` : EXPOSE };
+  const text = (status, code, message, extra = {}) => new Response(JSON.stringify({ error: code, message }), {
+    status, headers: { 'Content-Type': 'application/json', 'X-RELAY-Error': `cbbd-${code}`, ...cors, ...extra },
+  });
+  if (!req.ok) return text(req.status, req.code, req.message);
+  const k = cbbdKey(env);
+  if (k.state === 'unset') return text(503, 'key-missing', 'CBBD_API_KEY is not set on this Worker');
+  if (k.state === 'invalid') return text(503, 'key-invalid', 'CBBD_API_KEY is not one printable-ASCII token');
+  const kv = env.KALI_CACHE;
+  // No uncached fallback: without the KV binding every request would be a metered call.
+  if (!kv) return text(503, 'cache-missing', 'the KALI_CACHE KV binding is not available');
+  // `at` is whatever the cache's metadata held (our own ISO stamp when it is ours, anything or nothing when it is not). The data's age is known only when it is a real date: an
+  // unreadable stamp is UNKNOWN, never zero, and the header carries the parsed instant re-written as ISO, never the stored text. A hit says how much of its life is LEFT
+  // (max-age and X-Cache-TTL), not the route's whole TTL: a /teams answer 23 h 59 m old must not be told to keep another 24 h by a browser or an edge. Unknown age is max-age 0.
+  const ok = (body, proxy, at, rem, extra = {}) => {
+    const t = typeof at === 'string' ? Date.parse(at) : NaN;
+    const age = Number.isFinite(t) ? Math.max(0, Math.round((Date.now() - t) / 1000)) : null;
+    const left = proxy === 'relay-cbbd-kv' ? (age === null ? 0 : Math.max(0, req.ttl - age)) : req.ttl;
+    return new Response(body, {
+      status: 200,
+      headers: { 'Content-Type': 'application/json', ...cors, 'Cache-Control': `public, max-age=${left}`, 'X-Cache-TTL': String(left), 'X-FIELD-Proxy': proxy,
+                 ...(age === null ? {} : { 'X-FIELD-Data-Written-At': new Date(t).toISOString(), 'X-FIELD-Data-Age-Seconds': String(age) }),
+                 ...(rem === null || rem === undefined ? {} : { 'X-CallLimit-Remaining': rem }), ...extra },
+    });
+  };
+  // What the vendor said, as this route says it: a status and a fixed line, never the vendor's own body or a thrown error's message.
+  const refused = (status, proxy, rem = null) => new Response(`cbbd returned ${status}`, { status, headers: { 'X-RELAY-Error': `cbbd-${status}`, 'X-FIELD-Proxy': proxy, ...(rem === null ? {} : { 'X-CallLimit-Remaining': rem }), ...cors } });
+  const notJson = (proxy) => new Response('cbbd returned a non-JSON body', { status: 502, headers: { 'X-RELAY-Error': 'cbbd-not-json', 'X-FIELD-Proxy': proxy, ...cors } });
+  const redirected = (proxy) => text(502, 'redirect', 'the vendor answered with a redirect, which is not followed', { 'X-FIELD-Proxy': proxy });
+  const unreached = (proxy) => text(502, 'network', 'the vendor did not answer', { 'X-FIELD-Proxy': proxy });
+  const unread = (proxy) => text(502, 'body', 'the vendor answer could not be read', { 'X-FIELD-Proxy': proxy });
+  const remember = async (what, ttl = CBBD_KV_MIN_TTL) => {   // best effort: a failure to remember costs calls, it does not lose the answer
+    try { await kv.put(MISS + req.url, String(what), { expirationTtl: ttl }); } catch (e) { console.error('[CBBD] could not remember a failure:', e && e.name); }
+  };
+
+  // 1. The cache. One that cannot be read is not a miss: asking the vendor then would spend the pool on every request of a KV outage.
+  // The value's metadata says when it was written, so a hit says how old its DATA is (X-FIELD-Data-Written-At and -Age-Seconds, the stamp's own names):
+  // KALI_CACHE is not a binding the provenance wrap covers, so without these a day-old /teams reads X-FIELD-Served-At: now.
+  let hit, written, missed, remembered;
+  try {
+    const got = await kv.getWithMetadata(req.url);
+    hit = got && got.value ? got.value : null;   // a miss is null, and an empty string is not an answer either
+    written = got && got.metadata ? got.metadata.at : null;
+    remembered = got && got.metadata ? digitsOrNull(got.metadata.rem) : null;
+    if (hit === null) missed = await kv.get(MISS + req.url);
+  } catch (e) {
+    console.error('[CBBD] KV read failed:', e && e.name);
+    return text(503, 'cache-unreadable', 'the cache could not be read, so the vendor was not asked');
+  }
+  if (hit !== null) return ok(hit, 'relay-cbbd-kv', written, remembered);
+  if (typeof missed === 'string') {
+    if (missed === 'not-json') return notJson('relay-cbbd-kv');
+    if (missed === 'redirect') return redirected('relay-cbbd-kv');
+    if (missed === 'network') return unreached('relay-cbbd-kv');
+    if (missed === 'body') return unread('relay-cbbd-kv');
+    const s = /^\d{3}$/.test(missed) ? Number(missed) : NaN;   // anything else in the memory (a corrupted or older value) is no memory at all
+    if (s >= 400 && s <= 599) return refused(s, 'relay-cbbd-kv');
+  }
+
+  // 2. The vendor.
+  let up;
+  try {
+    up = await fetch(req.url, { headers: { Authorization: `Bearer ${k.key}`, Accept: 'application/json' }, redirect: 'manual', signal: AbortSignal.timeout(CBBD_TIMEOUT_MS) });
+  } catch (e) {
+    console.error('[CBBD] vendor read failed:', e && e.name);
+    await remember('network');
+    return unreached('relay-cbbd');
+  }
+  // Said in the log with the STATUS and nothing else (never the vendor's body, a header value or an error's message): `wrangler tail` shows an exhausted pool or a refused key.
+  if (up.status >= 300 && up.status < 400) { console.warn('[CBBD] vendor answered', up.status); await remember('redirect'); return redirected('relay-cbbd'); }
+  if (!up.ok) { console.warn('[CBBD] vendor answered', up.status); await remember(up.status, refusalTtl(up.status, req.ttl)); return refused(up.status, 'relay-cbbd', digitsOrNull(up.headers.get('X-CallLimit-Remaining'))); }
+  let body;
+  try { body = await up.text(); } catch (e) {
+    console.error('[CBBD] vendor body failed:', e && e.name);
+    await remember('body');
+    return unread('relay-cbbd');
+  }
+  // A 2xx is not a promise of JSON (a 204 has no body at all), and every hit above is served as application/json.
+  try { JSON.parse(body); } catch (_) { await remember('not-json'); return notJson('relay-cbbd'); }
+
+  // 3. Keep it. A cache that cannot be written still serves the answer that was just bought, and says so.
+  const at = new Date().toISOString();
+  const rem = digitsOrNull(up.headers.get('X-CallLimit-Remaining'));
+  try { await kv.put(req.url, body, { expirationTtl: req.ttl, metadata: rem === null ? { at } : { at, rem } }); } catch (e) {
+    console.error('[CBBD] KV write failed:', e && e.name);
+    return ok(body, 'relay-cbbd', at, rem, { 'X-FIELD-Cache': 'put-failed' });
+  }
+  return ok(body, 'relay-cbbd', at, rem);
+}

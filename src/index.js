@@ -149,6 +149,7 @@ import { stampProvenance } from './provenance-stamp.js';
 import { squiggleTipForGame, squiggleHomePct, squiggleHeaders, squiggleContactState, isPlainAddress } from './afl-squiggle.js';
 import { withKvProvenance } from './kv-provenance.js';
 import { relayFetch, relayFetchKV } from './cache-helpers.js';
+import { cbbdUrl, cbbdServe } from './cbbd.js';
 import { drawPriceFrom, spreadFrom } from './odds-shape.js';
 import { summariseGolfTeeTimes, teeTimeRound } from './golf-tee-times.js';
 import { golfRoundLine, regularToPar, golfPlayoffFrom } from './golf-round-line.js';
@@ -18136,6 +18137,13 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
                 });
             }
             return bdlResp;
+        }
+
+        // /cbbd/* -> api.collegebasketballdata.com (CBBD): keyed with env.CBBD_API_KEY, allow-listed, KV-cached. All of it, and why it is
+        // not /bdl's shape, is in src/cbbd.js.
+        if (pathname.startsWith('/cbbd/')) {
+            const cbbdTarget = cbbdUrl(pathname.slice('/cbbd'.length), url.searchParams);   // the one vendor URL this request may become, or why not
+            return cbbdServe(cbbdTarget, env, CORS);
         }
 
 
