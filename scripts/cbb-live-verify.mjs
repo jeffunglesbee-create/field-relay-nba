@@ -1,0 +1,240 @@
+#!/usr/bin/env node
+// Is the DEPLOYED college-basketball wiring what the commits say it is? Run on a runner (the sandbox reaches neither the relay's workers.dev host nor ESPN),
+// after the deploy, as a dispatch of .github/workflows/cbb-live-verify.yml.
+//
+// WHY THIS EXISTS (Rule 87.3: a verification that has to happen after the deploy is a task in the session, not a carry-forward; Rule 89: a verification names
+// the artifact that proves it). The ask's own checks were: /cbbd/teams (or /ratings/adjusted) answers 200 with X-FIELD-Source stamped, and /v2/games?sport=cbb
+// returns normalized games with curatedRank and H1/H2 labels. This reads those, and the things the in-process check (scripts/check-cbbd-proxy.mjs) cannot:
+//   - the CACHE: the second read of the same /cbbd URL says X-FIELD-Proxy: relay-cbbd-kv and is byte-identical (KV on the real binding, not a Map stub)
+//   - the SLATE: the relay's cbb board for a day holds exactly the events of ESPN's own groups=50&limit=400 board read in the same run (the premise that the
+//     default board is a featured subset, and that espnQuery fixes it, proven end to end, not only on a stub)
+//   - the KEY: the real CBBD_API_KEY, which this run holds as a secret, appears in no response header or body
+// Checks are pure over a map of responses (judge), so they are exercised without a network by --self-test, which also breaks each response on purpose.
+//
+//   node scripts/cbb-live-verify.mjs --self-test
+//   CBBD_API_KEY=... [RELAY=https://...] [DATE=YYYY-MM-DD] node scripts/cbb-live-verify.mjs
+
+import { writeFileSync } from 'node:fs'
+
+// Every spelling of the key that could appear in a response: as is, JSON-escaped, URL-encoded, and the first 12 characters of a long one (a truncated echo).
+export const keyForms = (key) => {
+  if (!key) return []
+  const f = new Set([key, JSON.stringify(key).slice(1, -1), encodeURIComponent(key)])
+  if (key.length >= 16) f.add(key.slice(0, 12))
+  return [...f].filter((x) => x.length > 0)
+}
+const ARRAY_KEYS = (rows, keys) => Array.isArray(rows) && rows.length > 0 && rows[0] !== null && typeof rows[0] === 'object' && keys.every((k) => k in rows[0])   // a row that is not an object FAILS the check, it does not throw out of judge()
+
+// R: name -> { status, headers (lower-case names), text, body (parsed JSON or null) }
+// ctx: { key, date: 'YYYY-MM-DD' the board was asked for, espnFull: number | null, espnBare: number | null, espnFullIds: ['espn:<id>', ...] }
+export function judge(R, ctx) {
+  const checks = []
+  const add = (id, ok, detail) => checks.push({ id, ok: !!ok, detail: String(detail) })
+  const h = (r, k) => (r && r.headers ? r.headers[k] : undefined)
+  const conf1 = R.conf1, conf2 = R.conf2
+
+  add('conf-200-array', conf1?.status === 200 && ARRAY_KEYS(conf1.body, ['id', 'name', 'abbreviation']) && conf1.body.length >= 30,
+      `status ${conf1?.status}, rows ${Array.isArray(conf1?.body) ? conf1.body.length : 'n/a'}`)
+  add('source-stamped', h(conf1, 'x-field-source') === 'api.collegebasketballdata.com' && h(conf1, 'x-field-kind') === 'upstream',
+      `x-field-source=${h(conf1, 'x-field-source')} x-field-kind=${h(conf1, 'x-field-kind')} x-field-route=${h(conf1, 'x-field-route')}`)
+  add('cache-hit-on-second-read', h(conf2, 'x-field-proxy') === 'relay-cbbd-kv' && conf2?.status === 200 && conf2?.text === conf1?.text,
+      `second read x-field-proxy=${h(conf2, 'x-field-proxy')}, byte-identical=${conf2?.text === conf1?.text}`)
+  add('ratings-200', R.ratings?.status === 200 && ARRAY_KEYS(R.ratings.body, ['team', 'offensiveRating', 'defensiveRating', 'netRating']) && R.ratings.body.length >= 300,
+      `status ${R.ratings?.status}, rows ${Array.isArray(R.ratings?.body) ? R.ratings.body.length : 'n/a'}`)
+  add('teams-200', R.teams?.status === 200 && ARRAY_KEYS(R.teams.body, ['id', 'school', 'conference']) && R.teams.body.length >= 300,
+      `status ${R.teams?.status}, rows ${Array.isArray(R.teams?.body) ? R.teams.body.length : 'n/a'}`)
+  add('scoreboard-200', R.scoreboard?.status === 200 && Array.isArray(R.scoreboard.body) && (R.scoreboard.body.length === 0 || ARRAY_KEYS(R.scoreboard.body, ['status', 'period', 'clock', 'homeTeam', 'awayTeam'])),
+      `status ${R.scoreboard?.status}, games ${Array.isArray(R.scoreboard?.body) ? R.scoreboard.body.length : 'n/a'}`)
+  for (const [name, status, code] of [['refuse-path', 403, 'cbbd-path-not-allowed'], ['refuse-param', 400, 'cbbd-param-not-allowed'], ['refuse-season', 400, 'cbbd-param-invalid']]) {
+    add(name, R[name]?.status === status && h(R[name], 'x-relay-error') === code, `status ${R[name]?.status}, x-relay-error=${h(R[name], 'x-relay-error')}`)
+  }
+  // The leak check needs the key. Without it the check did not run, and a check that did not run is a failure, not a pass.
+  // Headers are searched as `name: value` lines, not as JSON: serializing a header value that holds the JSON-escaped key (or a piece with a quote or a backslash in it) escapes it a second
+  // time, and no spelling would match it (found by scripts/check-cbb-sinks.mjs S13: two of the four spellings went undetected). The status is searched too: a rejected read's message is
+  // `ERR <message>`, and the artifact prints it.
+  const everything = Object.values(R).map((r) => Object.entries(r?.headers ?? {}).map(([k, v]) => `${k}: ${v}`).join('\n') + '\n' + String(r?.status) + '\n' + (r?.text ?? '')).join('\n')
+  add('key-in-no-response', !!ctx.key && ctx.key.length >= 8 && keyForms(ctx.key).every((f) => !everything.includes(f)), ctx.key ? `searched ${Object.keys(R).length} responses for ${keyForms(ctx.key).length} spelling(s) of the key` : 'NOT RUN: CBBD_API_KEY is empty in this run')
+
+  const v2 = R.v2
+  const games = Array.isArray(v2?.body?.games) ? v2.body.games : null
+  add('v2-200', v2?.status === 200 && !!games && v2.body.sport === 'cbb' && v2.body.count === games.length && v2.body.date === ctx.date, `status ${v2?.status}, games ${games ? games.length : 'n/a'}, date ${v2?.body?.date} (asked for ${ctx.date})`)
+  add('v2-slate-has-games', !!games && games.length > 0 && ctx.espnFull > 0, `relay ${games ? games.length : 'n/a'}, espn groups=50 ${ctx.espnFull}`)
+  // The relay's board holds exactly the events of ESPN's groups=50&limit=400 board, by ID (a count alone passes a different set of the same size: another day, another group). That query is the
+  // SAME one the relay sends, so this shows the relay forwards every event ESPN lists, not that ESPN's group is complete.
+  const ids = games ? games.map((g) => (g && typeof g === 'object' ? g.id : undefined)) : null
+  const want = Array.isArray(ctx.espnFullIds) ? ctx.espnFullIds : []
+  const missing = ids ? want.filter((i) => !ids.includes(i)).length : null, extra = ids ? ids.filter((i) => !want.includes(i)).length : null
+  add('v2-ids-match-espn', !!ids && want.length > 0 && ids.length === want.length && want.every((i) => ids.includes(i)), ids ? `relay ${ids.length} games, ESPN groups=50&limit=400 ${want.length} events: ${missing} ESPN event(s) missing from the relay, ${extra} relay game(s) not on ESPN's board` : 'n/a')
+  // A day on which ESPN's DEFAULT board is as large as the full one cannot show that the query matters: a relay that dropped groups=50&limit=400 would pass. That is "not proven", and not proven is a failure.
+  add('v2-query-discriminates', Number.isInteger(ctx.espnBare) && Number.isInteger(ctx.espnFull) && ctx.espnBare < ctx.espnFull, `ESPN default board ${ctx.espnBare} vs groups=50&limit=400 ${ctx.espnFull}${Number.isInteger(ctx.espnBare) && Number.isInteger(ctx.espnFull) && ctx.espnBare < ctx.espnFull ? ': a relay that dropped the query would be caught today' : ': NOT PROVEN, this day cannot tell a relay that kept the query from one that dropped it; dispatch on a day with a bigger slate'}`)
+  const rank = (t) => !!t && typeof t === 'object' && 'curatedRank' in t && (t.curatedRank === null || Number.isInteger(t.curatedRank))
+  const offShape = (g) => !(g && typeof g === 'object' && g.sport === 'cbb' && g.league === 'NCAAM' && rank(g.home) && rank(g.away) && /^(H1|H2|OT\d?|F|NS)$/.test(g.periodLabel) && ['pre', 'live', 'post'].includes(g.state))
+  add('v2-shape', !!games && games.length > 0 && games.every((g) => !offShape(g)),
+      games ? `${games.filter(offShape).length} game(s) off shape` : 'n/a')
+  const live = games ? games.filter((g) => g && g.state === 'live') : []
+  add('v2-live-labels', !!games && live.every((g) => /^(H1|H2|OT\d?)$/.test(g.periodLabel)),
+      games ? `${live.length} live: ${[...new Set(live.map((g) => g.periodLabel))].join(',') || 'none (VACUOUS: no game was live, so no live label was judged)'}` : 'n/a')
+  add('v2-source-stamped', !!v2 && typeof h(v2, 'x-field-source') === 'string' && h(v2, 'x-field-source') !== 'unmapped', `x-field-source=${h(v2, 'x-field-source')}`)
+  return { ok: checks.every((c) => c.ok), checks }
+}
+
+// ── self-test: a good world passes every check; each breakage fails the check it should, and only on purpose ──────────────────────────────────────────────────
+if (process.argv.includes('--self-test')) {
+  const KEY = 'FAKE-KEY-0123456789'
+  const rows = (n, mk) => Array.from({ length: n }, (_, i) => mk(i))
+  const game = (i, over = {}) => ({ id: `espn:${i}`, sport: 'cbb', league: 'NCAAM', state: i % 3 === 0 ? 'live' : 'post', periodLabel: i % 3 === 0 ? 'H2' : 'F', home: { curatedRank: i === 0 ? 14 : 99 }, away: { curatedRank: null }, ...over })
+  const resp = (status, body, headers = {}) => ({ status, headers, body, text: typeof body === 'string' ? body : JSON.stringify(body) })
+  const good = () => ({
+    conf1: resp(200, rows(34, (i) => ({ id: i, name: 'n', abbreviation: 'a' })), { 'x-field-source': 'api.collegebasketballdata.com', 'x-field-kind': 'upstream', 'x-field-proxy': 'relay-cbbd' }),
+    conf2: resp(200, rows(34, (i) => ({ id: i, name: 'n', abbreviation: 'a' })), { 'x-field-proxy': 'relay-cbbd-kv' }),
+    ratings: resp(200, rows(365, () => ({ team: 't', offensiveRating: 1, defensiveRating: 1, netRating: 0 }))),
+    teams: resp(200, rows(400, (i) => ({ id: i, school: 's', conference: 'c' }))),
+    scoreboard: resp(200, rows(12, () => ({ status: 'final', period: null, clock: null, homeTeam: {}, awayTeam: {} }))),
+    'refuse-path': resp(403, { error: 'path-not-allowed' }, { 'x-relay-error': 'cbbd-path-not-allowed' }),
+    'refuse-param': resp(400, { error: 'param-not-allowed' }, { 'x-relay-error': 'cbbd-param-not-allowed' }),
+    'refuse-season': resp(400, { error: 'param-invalid' }, { 'x-relay-error': 'cbbd-param-invalid' }),
+    v2: resp(200, { sport: 'cbb', date: '2026-12-01', count: 66, games: rows(66, (i) => game(i)) }, { 'x-field-source': 'site.api.espn.com' }),
+  })
+  const ctx = () => ({ key: KEY, date: '2026-12-01', espnFull: 66, espnBare: 11, espnFullIds: rows(66, (i) => `espn:${i}`) })
+  let n = 0, bad = 0
+  const ok = (cond, label) => { n++; if (!cond) { bad++; console.error('FAIL', label) } }
+  // judge() is called through this and `at` so that a judge that THROWS (a mutant that makes it crash, or a relay answer it did not expect) is a failed assertion with a name, not a crashed self-test.
+  const failing = (R, c = ctx()) => { try { return judge(R, c).checks.filter((x) => !x.ok).map((x) => x.id) } catch (e) { return ['THREW ' + String(e && e.message).slice(0, 60)] } }
+  const IDS = ['conf-200-array', 'source-stamped', 'cache-hit-on-second-read', 'ratings-200', 'teams-200', 'scoreboard-200', 'refuse-path', 'refuse-param', 'refuse-season', 'key-in-no-response',
+    'v2-200', 'v2-slate-has-games', 'v2-ids-match-espn', 'v2-query-discriminates', 'v2-shape', 'v2-live-labels', 'v2-source-stamped']
+  ok(judge(good(), ctx()).ok === true, 'a good world passes every check')
+  ok(judge(good(), ctx()).checks.map((c) => c.id).join() === IDS.join(), 'the checks are exactly these seventeen, in this order (adding or dropping one is an edit to this list)')
+  const cases = [
+    ['conferences answer 500', (R) => { R.conf1 = resp(500, 'x', R.conf1.headers) }, ['conf-200-array', 'cache-hit-on-second-read']],
+    ['too few conferences', (R) => { R.conf1.body = R.conf1.body.slice(0, 5); R.conf1.text = JSON.stringify(R.conf1.body) }, ['conf-200-array', 'cache-hit-on-second-read']],
+    ['route stamped unmapped', (R) => { R.conf1.headers = { ...R.conf1.headers, 'x-field-source': 'unmapped' } }, ['source-stamped']],
+    ['route stamped with another host', (R) => { R.conf1.headers = { ...R.conf1.headers, 'x-field-source': 'api.balldontlie.io' } }, ['source-stamped']],
+    ['conferences answer 502 with a valid array body', (R) => { R.conf1.status = 502 }, ['conf-200-array']],
+    ['ratings rows have no netRating', (R) => { R.ratings.body = R.ratings.body.map(({ netRating, ...r }) => r) }, ['ratings-200']],
+    ['/games answers 200 with the right error header', (R) => { R['refuse-path'] = resp(200, {}, { 'x-relay-error': 'cbbd-path-not-allowed' }) }, ['refuse-path']],
+    ['the board says it is nba', (R) => { R.v2.body.sport = 'nba' }, ['v2-200']],
+    ['an away side has no curatedRank', (R) => { delete R.v2.body.games[4].away.curatedRank }, ['v2-shape']],
+    ['the relay serves a different set of the same size (66 games, none of them ESPN\'s: another day or another group)', (R) => { R.v2.body.games = R.v2.body.games.map((g, i) => ({ ...g, id: `espn:x${i}` })) }, ['v2-ids-match-espn']],
+    ['the relay board is one game short of ESPN\'s', (R) => { R.v2.body.games = R.v2.body.games.slice(1); R.v2.body.count = 65 }, ['v2-ids-match-espn']],
+    ['the relay board has one game ESPN does not', (R) => { R.v2.body.games = [...R.v2.body.games.slice(1), { ...R.v2.body.games[0], id: 'espn:extra' }] }, ['v2-ids-match-espn']],
+    ['the relay board is for another date than the one asked', (R) => { R.v2.body.date = '1999-01-01' }, ['v2-200']],
+    ['a game on the board is null (judge must fail, not throw)', (R) => { R.v2.body.games[3] = null }, ['v2-shape', 'v2-ids-match-espn']],
+    ['the conferences body is [null] (judge must fail, not throw)', (R) => { R.conf1.body = [null]; R.conf1.text = '[null]' }, ['conf-200-array']],
+    ['the teams body is [5, 6] (judge must fail, not throw)', (R) => { R.teams.body = [5, 6]; R.teams.text = '[5,6]' }, ['teams-200']],
+    ['the relay serves one game twice and lacks another (same length, no game of ESPN\'s extra)', (R) => { R.v2.body.games[1] = { ...R.v2.body.games[0] } }, ['v2-ids-match-espn']],
+    ['a live game is labelled with a quarter (Q3): a half sport has none', (R) => { R.v2.body.games[0].periodLabel = 'Q3' }, ['v2-live-labels']],
+    ['the board is empty', (R) => { R.v2.body.games = []; R.v2.body.count = 0 }, ['v2-shape', 'v2-slate-has-games', 'v2-ids-match-espn']],
+    ['route stamped as another kind', (R) => { R.conf1.headers = { ...R.conf1.headers, 'x-field-kind': 'computed' } }, ['source-stamped']],
+    ['/games refused with another reason', (R) => { R['refuse-path'] = resp(403, {}, { 'x-relay-error': 'forbidden' }) }, ['refuse-path']],
+    ['second read is not a cache hit', (R) => { R.conf2.headers = { 'x-field-proxy': 'relay-cbbd' } }, ['cache-hit-on-second-read']],
+    ['second read differs from the first', (R) => { R.conf2.text = '[]' }, ['cache-hit-on-second-read']],
+    ['ratings short', (R) => { R.ratings.body = R.ratings.body.slice(0, 10) }, ['ratings-200']],
+    ['teams answer 401', (R) => { R.teams.status = 401 }, ['teams-200']],
+    ['scoreboard has no period key', (R) => { R.scoreboard.body = rows(3, () => ({ status: 'final' })) }, ['scoreboard-200']],
+    ['/games is not refused', (R) => { R['refuse-path'] = resp(200, [], {}) }, ['refuse-path']],
+    ['team= is not refused', (R) => { R['refuse-param'] = resp(200, [], {}) }, ['refuse-param']],
+    ['season 1948 is not refused', (R) => { R['refuse-season'] = resp(200, [], {}) }, ['refuse-season']],
+    ['the key is in a header', (R) => { R.teams.headers = { ...R.teams.headers, 'x-debug': `Bearer ${KEY}` } }, ['key-in-no-response']],
+    ['the key is in a body', (R) => { R.v2.text = `{"games":[], "note":"${KEY}"}` }, ['key-in-no-response']],
+    ['the key is in a body JSON-escaped (a key holding a quote)', (R) => { R.v2.text = `{"note":${JSON.stringify('FAKE"KEY-abc123XYZ-0123')}}` }, ['key-in-no-response'], 'FAKE"KEY-abc123XYZ-0123'],
+    ['the key is in a header URL-encoded', (R) => { R.teams.headers = { ...R.teams.headers, location: `/x?k=${encodeURIComponent('FAKE+KEY/abc123=XYZ-0123')}` } }, ['key-in-no-response'], 'FAKE+KEY/abc123=XYZ-0123'],
+    ['the key is in a header JSON-escaped (a key holding a quote): serialized headers would escape it a second time', (R) => { R.teams.headers = { ...R.teams.headers, 'x-debug': JSON.stringify('FAKE"KEY-abc123XYZ-0123').slice(1, -1) } }, ['key-in-no-response'], 'FAKE"KEY-abc123XYZ-0123'],
+    ['the first 12 characters of a key holding a quote are in a header', (R) => { R.teams.headers = { ...R.teams.headers, 'x-debug': 'FAKE"KEY-abc' } }, ['key-in-no-response'], 'FAKE"KEY-abc123XYZ-0123'],
+    ['the key is in the status text of a rejected read (ERR <message>), which the artifact prints', (R) => { R.teams.status = `ERR boom ${KEY}` }, ['key-in-no-response', 'teams-200']],
+    ['the first 12 characters of the key are in a body (a truncated echo)', (R) => { R.v2.text = `{"note":"${KEY.slice(0, 12)}"}` }, ['key-in-no-response']],
+    ['the relay board holds the default (featured) slate', (R) => { R.v2.body.games = R.v2.body.games.slice(0, 11); R.v2.body.count = 11; R.v2.text = JSON.stringify(R.v2.body) }, ['v2-ids-match-espn']],
+    ['count disagrees with games', (R) => { R.v2.body.count = 3 }, ['v2-200']],
+    ['a game is labelled WNBA', (R) => { R.v2.body.games[5].league = 'WNBA' }, ['v2-shape']],
+    ['a game has no curatedRank', (R) => { delete R.v2.body.games[2].home.curatedRank }, ['v2-shape']],
+    ['a curatedRank is an object', (R) => { R.v2.body.games[2].home.curatedRank = { current: 5 } }, ['v2-shape']],
+    ['a quarter label on a cbb game', (R) => { R.v2.body.games[3].periodLabel = 'Q3'; R.v2.body.games[3].state = 'post' }, ['v2-shape']],
+    ['a live game labelled F', (R) => { R.v2.body.games[0].periodLabel = 'F' }, ['v2-live-labels']],
+    ['the board route is unmapped', (R) => { R.v2.headers = { 'x-field-source': 'unmapped' } }, ['v2-source-stamped']],
+  ]
+  for (const [label, mutate, want, key] of cases) {
+    const R = good(); mutate(R)
+    const got = failing(R, key ? { ...ctx(), key } : ctx())
+    ok(want.every((id) => got.includes(id)) && got.length >= 1, `breaking "${label}" fails ${want.join('+')} (got ${got.join(',') || 'nothing'})`)
+    let verdictOk; try { verdictOk = judge(R, key ? { ...ctx(), key } : ctx()).ok } catch (_) { verdictOk = 'THREW' }
+    ok(verdictOk === false, `... and the VERDICT is not ok (the flag the exit code is made of), and judge() did not throw: "${label}" (got ${verdictOk})`)
+  }
+  // The boundaries of every floor, both sides: a verifier whose floors are one off passes or fails the wrong world.
+  { const at = (mutate) => { const R = good(); mutate(R); return failing(R) }
+    const rowsOf = (n) => rows(n, (i) => ({ id: i, name: 'n', abbreviation: 'a' }))
+    const setConf = (n) => (R) => { R.conf1.body = rowsOf(n); R.conf1.text = JSON.stringify(R.conf1.body); R.conf2.text = R.conf1.text }
+    ok(at(setConf(30)).length === 0 && at(setConf(29)).includes('conf-200-array'), 'conferences: 30 rows pass, 29 fail')
+    const setRows = (key, mk, n) => (R) => { R[key].body = rows(n, mk) }
+    ok(at(setRows('ratings', () => ({ team: 't', offensiveRating: 1, defensiveRating: 1, netRating: 0 }), 300)).length === 0 && at(setRows('ratings', () => ({ team: 't', offensiveRating: 1, defensiveRating: 1, netRating: 0 }), 299)).includes('ratings-200'), 'ratings: 300 rows pass, 299 fail')
+    ok(at(setRows('teams', (i) => ({ id: i, school: 's', conference: 'c' }), 300)).length === 0 && at(setRows('teams', (i) => ({ id: i, school: 's', conference: 'c' }), 299)).includes('teams-200'), 'teams: 300 rows pass, 299 fail')
+    ok(at((R) => { R.v2.body.games = R.v2.body.games.slice(0, 65); R.v2.body.count = 65 }).includes('v2-ids-match-espn') && at((R) => { R.v2.body.games.push({ ...R.v2.body.games[0], id: 'espn:67' }); R.v2.body.count = 67 }).includes('v2-ids-match-espn'), 'the relay board one game short, and one game over, both fail')
+    ok(failing(good(), { ...ctx(), espnBare: 66 }).join() === 'v2-query-discriminates' && judge(good(), { ...ctx(), espnBare: 66 }).ok === false, 'a day on which ESPN\'s default board is as large as the full one cannot show the query matters: that check FAILS (not proven is not a pass), and only that one')
+    ok(failing(good(), { ...ctx(), espnBare: null }).join() === 'v2-query-discriminates' && judge(good(), { ...ctx(), espnBare: null }).ok === false, 'and so does a default board that could not be read')
+    { const R = good(); R.v2.body.games = []; R.v2.body.count = 0
+      ok(failing(R, { ...ctx(), espnFull: 0, espnBare: 0, espnFullIds: [] }).includes('v2-ids-match-espn') && failing(R, { ...ctx(), espnFull: 0, espnBare: 0, espnFullIds: [] }).includes('v2-slate-has-games'), 'an empty relay board against an empty ESPN board is not a match: a day with nothing on it cannot be judged') }
+    ok(judge(good(), ctx()).checks.find((c) => c.id === 'v2-live-labels').detail.includes('live') , 'v2-live-labels reports how many games were live') }
+  ok(failing(good(), { ...ctx(), key: 'abc' }).join() === 'key-in-no-response', 'a "key" too short to be searched for is not accepted as a leak check')
+  ok(failing(good(), { ...ctx(), key: '' }).join() === 'key-in-no-response', 'with no key in the run the leak check FAILS as not run, it does not pass')
+  ok(failing(good(), { ...ctx(), espnFull: 0, espnBare: 0, espnFullIds: [] }).includes('v2-slate-has-games') && failing(good(), { ...ctx(), espnFull: 0, espnBare: 0, espnFullIds: [] }).includes('v2-ids-match-espn'), 'a day with no ESPN games cannot be judged: the checks fail rather than pass on emptiness')
+  console.log(`self-test: ${n - bad} of ${n} passed`)
+  process.exit(bad ? 1 : 0)
+}
+
+// ── the measurement ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+const RELAY = (process.env.RELAY || 'https://field-relay-nba.jeffunglesbee.workers.dev').replace(/\/$/, '')
+// string | undefined: an absent secret is not an empty one, and judge() fails the leak check as NOT RUN for either (the absence-collapse ratchet, Rule 99).
+const KEY_RAW = process.env.CBBD_API_KEY
+const KEY = typeof KEY_RAW === 'string' && KEY_RAW.trim() !== '' ? KEY_RAW.trim() : undefined
+const etDate = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d)
+const DATE = process.env.DATE && /^\d{4}-\d{2}-\d{2}$/.test(process.env.DATE) ? process.env.DATE : etDate(new Date())
+const now = new Date()
+const SEASON = now.getUTCMonth() >= 6 ? now.getUTCFullYear() + 1 : now.getUTCFullYear()   // the vendor's season is the ENDING year; July on is next year's
+
+async function get(path, base = RELAY) {
+  try {
+    const r = await fetch(base + path, { signal: AbortSignal.timeout(30000) })
+    const text = await r.text()
+    let body = null; try { body = JSON.parse(text) } catch { /* not JSON */ }
+    return { status: r.status, headers: Object.fromEntries([...r.headers.entries()]), text, body }
+  } catch (e) { return { status: `ERR ${e.message}`, headers: {}, text: '', body: null } }
+}
+
+const R = {}
+R.conf1 = await get('/cbbd/conferences')
+R.conf2 = await get('/cbbd/conferences')
+R.ratings = await get(`/cbbd/ratings/adjusted?season=${SEASON}`)
+R.teams = await get(`/cbbd/teams?season=${SEASON}`)
+R.scoreboard = await get('/cbbd/scoreboard')
+R['refuse-path'] = await get('/cbbd/games')
+R['refuse-param'] = await get('/cbbd/teams?team=Duke')
+R['refuse-season'] = await get('/cbbd/teams?season=1948')
+// NOT JUDGED, RECORDED: the route accepts season 1949 onward on both parameterized paths, and the runner probe read exactly one season (2027) of one of them. These two are the first
+// season each accepts; whatever the vendor answers (a 200, an empty array, a 4xx) is what the artifact then says, and a refusal is remembered by the route for 60 s. They are in R so
+// the key-leak search covers them.
+R['edge-teams-1949'] = await get('/cbbd/teams?season=1949')
+R['edge-ratings-1949'] = await get('/cbbd/ratings/adjusted?season=1949')
+R.v2 = await get(`/v2/games?sport=cbb&date=${DATE}`)
+
+const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard'
+const d8 = DATE.replace(/-/g, '')
+const full = await get(`?dates=${d8}&groups=50&limit=400`, ESPN)
+const bare = await get(`?dates=${d8}`, ESPN)
+const ctx = { key: KEY, date: DATE, espnFull: Array.isArray(full.body?.events) ? full.body.events.length : null, espnBare: Array.isArray(bare.body?.events) ? bare.body.events.length : null,
+  espnFullIds: Array.isArray(full.body?.events) ? full.body.events.map((e) => `espn:${e && e.id}`) : [] }
+
+// A relay that answers something judge() did not expect must be a FAILING check with a name, not a crash with no verdict and no artifact (a crash and a FAIL both exit 1).
+let verdict
+try { verdict = judge(R, ctx) } catch (e) { verdict = { ok: false, checks: [{ id: 'judge-crashed', ok: false, detail: `judge() threw: ${String(e && e.message).slice(0, 200)}` }] } }
+const redact = (s) => keyForms(KEY).sort((a, b) => b.length - a.length).reduce((t, f) => t.split(f).join('[KEY]'), String(s))
+console.log(`relay ${RELAY}  date ${DATE}  season ${SEASON}`)
+for (const c of verdict.checks) console.log(`  ${c.ok ? 'PASS' : 'FAIL'}  ${c.id.padEnd(26)} ${redact(c.detail)}`)
+console.log(`COVERAGE: ${verdict.checks.length} checks over ${Object.keys(R).length} relay responses and two ESPN reads (the full board is judged by event id; the default board only to show the day can tell a relay that kept the query from one that dropped it), one date (${DATE}). NOT covered: a live OT game (none is guaranteed on the day), v2-live-labels is VACUOUS when nothing is live, STATUS_END_PERIOD, the 20 s vendor timeout, a cold KV edge, and whether ESPN's Division I group is itself complete.`)
+console.log(`${verdict.checks.filter((c) => c.ok).length} of ${verdict.checks.length} passed.`)
+const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z')
+const file = `outbox/cbb-live-verify-${stamp}.json`
+// redact() on SERIALIZED text misses a spelling that JSON.stringify escapes a second time (a header value holding the JSON-escaped key is written with its backslashes doubled), so the
+// artifact object is redacted value by value, and key by key, BEFORE it is serialized, and the text once more after. scripts/check-cbb-sinks.mjs runs this file against a hostile stub.
+const redactDeep = (v) => (typeof v === 'string' ? redact(v) : Array.isArray(v) ? v.map(redactDeep) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [redact(k), redactDeep(x)])) : v)
+const summarize = (r) => ({ status: r.status, headers: Object.fromEntries(Object.entries(r.headers).filter(([k]) => /^(x-field-|x-relay-|x-cache|content-type|cf-cache|age)/.test(k))), bytes: r.text.length })
+writeFileSync(file, redact(JSON.stringify(redactDeep({ at: new Date().toISOString(), relay: RELAY, date: DATE, season: SEASON, ctx: { espnFull: ctx.espnFull, espnBare: ctx.espnBare, keyPresent: !!KEY }, ok: verdict.ok, checks: verdict.checks, responses: Object.fromEntries(Object.entries(R).map(([k, v]) => [k, summarize(v)])) }), null, 2)))
+console.log(`wrote ${file}`)
+process.exit(verdict.ok ? 0 : 1)

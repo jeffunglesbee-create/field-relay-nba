@@ -1,0 +1,53 @@
+name: CBB live verify
+
+# Dispatch-only, NO schedule. Run once after the deploy that carries /cbbd/* and /v2/games?sport=cbb (2026-12-02), and again whenever either is touched.
+# It reads the DEPLOYED relay and ESPN, which the cloud sandbox cannot (HTTP 000 to *.workers.dev and ESPN), and holds the real CBBD key as a secret ONLY to prove it
+# appears in no response. The cost is five metered CBBD calls (the relay's own reads of /conferences, /ratings/adjusted and /teams for the current season, and /teams and /ratings/adjusted for season 1949; /scoreboard consumed 0) from a
+# pool of 75,000 a month shared with CFBD; the second /conferences read is served from KV and costs nothing.
+# scripts/cbb-live-verify.mjs: the checks are pure (judge) and its --self-test breaks each on purpose; scripts/mutate-cbb-live-verify.mjs mutates the judge.
+
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: 'ET day YYYY-MM-DD to read the cbb board for. Default: today (ET). Pick a day with games.'
+        required: false
+
+permissions:
+  contents: write
+
+# One run at a time: both runs write outbox/cbb-live-verify-latest.txt, a fixed name, so overlapping dispatches would conflict on it.
+concurrency:
+  group: cbb-live-verify
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: The instrument proves itself first
+        run: |
+          node scripts/cbb-live-verify.mjs --self-test
+          node scripts/mutate-cbb-live-verify.mjs
+      - name: Read the deployed relay
+        env:
+          CBBD_API_KEY: ${{ secrets.CBBD_API_KEY }}
+          DATE: ${{ inputs.date }}
+        run: |
+          node scripts/cbb-live-verify.mjs 2>&1 | tee outbox/cbb-live-verify-latest.txt
+          exit ${PIPESTATUS[0]}
+      # The repo's one commit-with-retry loop (scripts/probe-commit-retry.sh, tested by scripts/check-probe-commit-retry.sh): a conflict on a regenerated -latest.txt keeps THIS run's copy,
+      # a rebase that cannot resolve is aborted to a clean branch, a pathspec that matches nothing is skipped (a run whose only artifact is its crash log still commits it), and success is the
+      # push itself, never where HEAD is. A first version of this step carried an inline loop with the is-ancestor guard, which passed green with the artifact lost when a rebase conflicted:
+      # scripts/check-cbb-commit-step.mjs runs this step against a bare origin to keep that from coming back.
+      - name: Commit the artifact
+        if: always()
+        env:
+          PROBE_AUTHOR_NAME: cbb-live-verify
+          PROBE_AUTHOR_EMAIL: actions@github.com
+          PROBE_PATHS: outbox/cbb-live-verify-latest.txt outbox/cbb-live-verify-*.json
+        run: bash scripts/probe-commit-retry.sh "probe: cbb live verify of the deployed relay"

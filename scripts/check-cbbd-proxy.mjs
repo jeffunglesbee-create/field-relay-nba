@@ -1,0 +1,646 @@
+#!/usr/bin/env node
+/**
+ * The college-basketball wiring (2026-12-02): GET /cbbd/* (src/cbbd.js) and GET /v2/games?sport=cbb (V2_LEAGUES.cbb, adaptESPNBasketball).
+ *
+ * WHY. Two premises of the ask were wrong. One was refuted by measurement the same day (scripts/cbb-source-probe.mjs, run on a runner: the sandbox reaches neither
+ * ESPN nor CBBD):
+ *   - "mirror /bdl": /bdl caches with caches.default, which (INHERITED from src/cache-helpers.js and a 2026-07-08 observation on another route; NOT measured
+ *     for /cbbd) does not hit on this Worker (no custom domain), and the account is 75,000 calls a month shared with CFBD, so a mirror of /bdl's cache could make every
+ *     request a metered call. /cbbd caches in KV and says so on a hit, and does not depend on that premise being true.
+ *   - "?limit=50" on ESPN's board returns the same featured subset as no parameter (MEASURED: 11 of 66 events on 2026-12-01); groups=50 returns the Division I group's list.
+ *
+ * THIS RUNS THE ROUTES: the real src/index.js default export over a pinned clock (2026-12-02) and a fetch stub that serves ESPN's scoreboard and
+ * CBBD, with a Map KV as KALI_CACHE. The ESPN events are REAL, unmodified, captured on a runner at 22:58 ET on 2026-12-01 while games were live
+ * (outbox/fixture-cbb-espn-live-2026-12-01.json): a halftime game, an in-progress one, a ranked final, an overtime final and a canceled game.
+ * What is not real is labelled SYNTHETIC below (a scheduled game, second and third overtimes), because no such event was on the board.
+ * The CBBD bodies are small stand-ins of the real shapes (the probe artifact lists the real keys); nothing here reads a real key, and the key
+ * used is a fake string.
+ *
+ * INDEX_MODULE points the worker elsewhere; scripts/mutate-cbbd-proxy.mjs uses it (and copies src/ with one file changed).
+ * DEPLOY_YML does the same for the one workflow file asserted on.
+ */
+import { register } from 'node:module';
+import { pathToFileURL } from 'node:url';
+import { resolve, dirname } from 'node:path';
+import { readFileSync } from 'node:fs';
+
+register('data:text/javascript,' + encodeURIComponent(
+  "export async function resolve(s, c, next) { if (s === '@cloudflare/puppeteer') return { url: 'data:text/javascript,export default {}', shortCircuit: true }; return next(s, c); }"));
+
+// An unhandled rejection or an uncaught exception from the code under test is a defect, and the check must say so by assertion (U1 below), not die of it: a mutant whose
+// stream error escapes would otherwise end the run, which proves nothing about what the check asserts.
+const unhandled = [];
+process.on('unhandledRejection', (e) => { unhandled.push(String(e && e.message ? e.message : e).slice(0, 80)); });
+process.on('uncaughtException', (e) => { unhandled.push(String(e && e.message ? e.message : e).slice(0, 80)); });
+
+const RealDate = Date;
+let CLOCK = RealDate.parse('2026-12-02T04:00:00Z');
+class PinnedDate extends RealDate {
+  constructor(...a) { if (a.length) super(...a); else super(CLOCK); }
+  static now() { return CLOCK; }
+}
+globalThis.Date = PinnedDate;
+
+const INDEX = resolve(process.env.INDEX_MODULE || 'src/index.js');
+const worker = (await import(pathToFileURL(INDEX).href)).default;
+const cbbd = await import(pathToFileURL(resolve(dirname(INDEX), 'cbbd.js')).href);
+const DEPLOY = resolve(process.env.DEPLOY_YML || '.github/workflows/deploy.yml');
+
+// ── fixtures ────────────────────────────────────────────────────────────────────────────────────────────────────────
+const FX = JSON.parse(readFileSync(new URL('../outbox/fixture-cbb-espn-live-2026-12-01.json', import.meta.url), 'utf8'));
+const E = FX.events;
+const KEY = 'TEST-KEY-not-a-real-key-0123456789';
+
+// ── the stub ────────────────────────────────────────────────────────────────────────────────────────────────────────
+let seen = [];
+let espnEvents = [];
+let upstream = { status: 200, body: null, reject: false, text: null, delayMs: 0, bodyError: false, rejectMessage: 'network down' };   // what CBBD answers
+const logged = [];   // every console line the code under test writes: the key must not be in any of them
+const say = console.log.bind(console);   // the check's OWN output; every console method the code under test might use is the recorder below (a key printed by console.log or console.info is a leak like any other)
+for (const m of ['log', 'info', 'debug', 'warn', 'error', 'trace']) console[m] = (...a) => { logged.push(a.map(x => typeof x === 'string' ? x : x instanceof Error ? String(x.stack || x) : (() => { try { return JSON.stringify(x); } catch (_) { return String(x); } })()).join(' ')); };
+const timeouts = [];
+const realTimeout = AbortSignal.timeout.bind(AbortSignal);
+AbortSignal.timeout = (ms) => { timeouts.push(ms); return realTimeout(ms); };
+const SECRET_DETAIL = 'secret-vendor-detail-9f3';   // text a vendor body or a thrown error carries that must never reach a client
+globalThis.fetch = async (input, init = {}) => {
+  const url = String(typeof input === 'string' ? input : input.url);
+  seen.push({ url, init });
+  if (/^https:\/\/site\.api\.espn\.com\/apis\/site\/v2\/sports\/(basketball\/(mens-college-basketball|wnba|nba)|football\/nfl|australian-football\/afl)\/scoreboard\?dates=\d{8}/.test(url)) {
+    return Response.json({ leagues: [{ abbreviation: 'NCAAM' }], events: espnEvents });
+  }
+  if (url === 'https://sports.bzzoiro.com/api/v2/events/live/') return Response.json({ events: [] });   // BSD's live list: no match for any game
+  if (url.startsWith('https://api.collegebasketballdata.com/')) {
+    if (upstream.delayMs) await new Promise(r => setTimeout(r, upstream.delayMs));
+    if (upstream.reject) throw new TypeError(upstream.rejectMessage);
+    if (upstream.bodyError) return new Response(new ReadableStream({ start(c) { c.error(new Error(`Network connection lost. ${SECRET_DETAIL}`)); } }), { status: 200 });
+    const per = upstream.per && upstream.per[url];   // an answer for ONE URL (the rest get the default): the cache key and the memory key must not mix URLs up
+    const status = per && 'status' in per ? per.status : upstream.status;
+    const nullBody = [204, 205, 304].includes(status);   // a Response constructor refuses a body for these
+    if (per && 'text' in per) return new Response(nullBody ? null : per.text, { status, headers: per.headers || {} });
+    if (upstream.text !== null && !(per && 'body' in per)) return new Response(nullBody ? null : upstream.text, { status, headers: upstream.headers || {} });
+    return new Response(nullBody ? null : JSON.stringify(per && 'body' in per ? per.body : upstream.body), { status, headers: { 'Content-Type': 'application/json', ...(upstream.remaining === null ? {} : { 'X-CallLimit-Remaining': upstream.remaining ?? '74990' }) } });
+  }
+  throw new Error('check: an unexpected fetch to ' + url);   // any Odds, BSD, queue or other call from a cbb request lands here and fails the check
+};
+globalThis.caches = { default: { match: async () => undefined, put: async () => {} } };
+const kvLog = [];
+// failGet / failPut: a KV that cannot be read or written (an outage; or the one-write-a-second-per-key limit, which rejects the second put of a burst).
+const makeKv = ({ failGet = false, failPut = false } = {}) => {
+  const m = new Map(), meta = new Map();
+  const read = async k => { if (failGet) throw new Error(`KV GET failed ${SECRET_DETAIL}`); return m.has(k) ? m.get(k) : null; };
+  return { m, meta, get: read,
+           getWithMetadata: async k => ({ value: await read(k), metadata: meta.has(k) ? meta.get(k) : null }),
+           // The write lands a few milliseconds LATE, as a network write does: one the code does not await has not landed when the response is returned, and `landed` (below) sees that.
+           put: async (k, v, o) => { await new Promise(r => setTimeout(r, 3)); if (failPut) throw new Error(`KV PUT failed: 429 ${SECRET_DETAIL}`); kvLog.push({ k, v: String(v), o }); m.set(k, v); if (o && o.metadata) meta.set(k, o.metadata); } };
+};
+const ctx = () => { const waits = []; return { waitUntil: p => waits.push(p), passThroughOnException() {}, flush: () => Promise.allSettled(waits) }; };
+
+async function call(path, { env, method = 'GET' } = {}) {
+  seen = []; timeouts.length = 0;
+  const c = ctx();
+  let r, landed = null;
+  const k0 = kvLog.length;
+  try {
+    r = await worker.fetch(new Request(`http://relay.test${path}`, { method }), env, c);
+    landed = kvLog.length - k0;   // KV writes that had LANDED by the time the response was handed back (an un-awaited write has not)
+    await c.flush();
+  } catch (e) {
+    // A throw is a defect of the code under test, reported as one: it must fail an assertion, not end the run (a crashed check says nothing about what it asserts).
+    return { status: `THREW ${e && e.message}`, text: '', body: null, headers: {}, upstreamCalls: seen.filter(s => s.url.startsWith('https://api.collegebasketballdata.com/')), urls: seen.map(s => s.url) };
+  }
+  const text = await r.text();
+  let body = null; try { body = JSON.parse(text); } catch (_) { /* not JSON */ }
+  const headers = Object.fromEntries([...r.headers.entries()]);
+  const upstreamCalls = seen.filter(s => s.url.startsWith('https://api.collegebasketballdata.com/'));
+  return { status: r.status, text, body, headers, upstreamCalls, urls: seen.map(s => s.url), timeouts: [...timeouts], landed };
+}
+const withKey = (kv, extra = {}) => ({ CBBD_API_KEY: KEY, KALI_CACHE: kv, ...extra });
+const authOf = (c) => c.upstreamCalls.map(s => s.init?.headers?.Authorization);
+
+// ── assertions ──────────────────────────────────────────────────────────────────────────────────────────────────────
+let total = 0, passed = 0;
+// A run that ends before its last assertion (a promise a broken source never settles empties the event loop and Node exits) must be RED, not a silent exit 0: found when a mutant did
+// exactly that and the check printed its FAIL lines and exited 0 with no summary.
+let finished = false;
+process.on('exit', () => {
+  if (finished) return;
+  say(`FAIL  the check ended before its last assertion (${total} ran): a promise never settled`);
+  say(`${passed} of ${total + 1} passed.`);
+  process.exitCode = 1;
+});
+const eq = (label, got, want) => {
+  total++;
+  const g = JSON.stringify(got), w = JSON.stringify(want);
+  if (g === w) { passed++; return; }
+  say(`FAIL  ${label}\n        got  ${g}\n        want ${w}`);
+};
+const noKey = (label, ...things) => eq(label, things.some(t => String(typeof t === 'string' ? t : JSON.stringify(t)).includes(KEY)), false);
+
+// ═════════════════════════ /cbbd ═════════════════════════════════════════════════════════════════════════════════════
+const CONF = [{ id: 1, sourceId: 's', name: 'Atlantic Coast Conference', abbreviation: 'ACC', shortName: 'ACC' }];
+upstream = { status: 200, body: CONF, reject: false, text: null };
+{
+  const kv = makeKv();
+  const a = await call('/cbbd/conferences', { env: withKey(kv) });
+  eq('R1 GET /cbbd/conferences is served: 200 and the vendor body as sent', [a.status, a.body], [200, CONF]);
+  eq('R1b ... by exactly one upstream read of the vendor URL, with the Bearer key and Accept', [a.upstreamCalls.map(s => s.url), authOf(a), a.upstreamCalls.map(s => s.init?.headers?.Accept)],
+     [['https://api.collegebasketballdata.com/conferences'], [`Bearer ${KEY}`], ['application/json']]);
+  eq('R1c ... and says it came from the vendor, not the cache', a.headers['x-field-proxy'], 'relay-cbbd');
+  eq('R1e ... stamped X-FIELD-Source with the vendor host, as an upstream: the manifest (src/route-provenance.js) has an entry for /cbbd/, which the generator only finds because the route block calls cbbdUrl', [a.headers['x-field-source'], a.headers['x-field-kind'], a.headers['x-field-route']], ['api.collegebasketballdata.com', 'upstream', '/cbbd/conferences']);
+  eq('R1g ... and the vendor read does not follow redirects (the Bearer key rides on it)', a.upstreamCalls.map(s => s.init?.redirect), ['manual']);
+  eq('R1d ... with a 20 s timeout on the vendor read (AbortSignal.timeout(20000)), so a hung vendor cannot hold the request open', [a.upstreamCalls.map(s => !!s.init?.signal), a.timeouts], [[true], [20000]]);
+  eq('R1f ... and the FIRST answer (the one after every TTL expiry) carries CORS, JSON, the cache headers and the data\'s own age: written now, age 0', [a.headers['access-control-allow-origin'], a.headers['content-type'], a.headers['cache-control'], a.headers['x-cache-ttl'], a.headers['x-field-data-written-at'], a.headers['x-field-data-age-seconds']],
+     ['*', 'application/json', 'public, max-age=86400', '86400', '2026-12-02T04:00:00.000Z', '0']);
+  CLOCK += 3600 * 1000;   // an hour passes
+  const b = await call('/cbbd/conferences', { env: withKey(kv) });
+  eq('R2e a hit says how old its DATA is, not how old the response is: written at the first read, age 3600 an hour later (KALI_CACHE is not a binding the provenance wrap covers, so without these a day-old /teams reads X-FIELD-Served-At: now)',
+     [b.headers['x-field-data-written-at'], b.headers['x-field-data-age-seconds']], ['2026-12-02T04:00:00.000Z', '3600']);
+  kv.m.set('https://api.collegebasketballdata.com/conferences', JSON.stringify(CONF)); kv.meta.delete('https://api.collegebasketballdata.com/conferences');   // a value with no metadata
+  const bare = await call('/cbbd/conferences', { env: withKey(kv) });
+  eq('R2f ... and a value with no written-at is served WITHOUT an age, not with age 0 (unknown is not zero), and with max-age 0, not a full life', [bare.status, 'x-field-data-age-seconds' in bare.headers, 'x-field-data-written-at' in bare.headers, bare.headers['cache-control'], bare.headers['x-cache-ttl']], [200, false, false, 'public, max-age=0', '0']);
+  CLOCK -= 3600 * 1000;
+  eq('R2 the same request again is a cache hit: served from KV, and the vendor is not asked', [b.status, b.body, b.upstreamCalls.length, b.headers['x-field-proxy']], [200, CONF, 0, 'relay-cbbd-kv']);
+  eq('R2b the body was stored in KV under the vendor URL, for the route\'s TTL (86400 s), with when it was written and the vendor\'s remaining-calls number as sent', kvLog.filter(l => l.k === 'https://api.collegebasketballdata.com/conferences').map(l => l.o), [{ expirationTtl: 86400, metadata: { at: '2026-12-02T04:00:00.000Z', rem: '74990' } }]);
+  noKey('R2c the key is in no response header or body, hit or miss, and in no KV key or value', a.text, a.headers, b.text, b.headers, kvLog);
+  eq('R2d the vendor\'s X-CallLimit-Remaining is not what makes the answer cacheable: a hit carries CORS and the proxy header', [b.headers['access-control-allow-origin'], b.headers['content-type']], ['*', 'application/json']);
+}
+for (const [path, vendor, ttl] of [
+  ['/cbbd/teams', 'https://api.collegebasketballdata.com/teams', 86400],
+  ['/cbbd/teams?season=2027', 'https://api.collegebasketballdata.com/teams?season=2027', 86400],
+  ['/cbbd/ratings/adjusted', 'https://api.collegebasketballdata.com/ratings/adjusted', 21600],
+  ['/cbbd/ratings/adjusted?season=2027', 'https://api.collegebasketballdata.com/ratings/adjusted?season=2027', 21600],
+  ['/cbbd/scoreboard', 'https://api.collegebasketballdata.com/scoreboard', 60],
+]) {
+  kvLog.length = 0;
+  const r = await call(path, { env: withKey(makeKv()) });
+  eq(`R3 ${path} reads ${vendor.slice('https://api.collegebasketballdata.com'.length)} and keeps it for ${ttl} s`, [r.status, r.upstreamCalls.map(s => s.url), kvLog.map(l => l.o?.expirationTtl)], [200, [vendor], [ttl]]);
+}
+eq('R3b every route\'s TTL is at least Cloudflare KV\'s 60-second floor (a shorter expirationTtl makes kv.put throw and the route 500)',
+   Object.entries(cbbd.CBBD_ROUTES).filter(([, r]) => !(r.ttl >= 60)).map(([p]) => p), []);
+eq('R3c the allow-list is exactly the four paths asked for, no more', Object.keys(cbbd.CBBD_ROUTES).sort(), ['/conferences', '/ratings/adjusted', '/scoreboard', '/teams']);
+// The unset key: 503, in JSON, naming the secret, and the vendor is never asked.
+for (const [what, env, code] of [
+  ['unset', { KALI_CACHE: makeKv() }, 'key-missing'],
+  ['empty', { CBBD_API_KEY: '', KALI_CACHE: makeKv() }, 'key-missing'],
+  ['only whitespace', { CBBD_API_KEY: ' \n ', KALI_CACHE: makeKv() }, 'key-missing'],
+  ['a header break inside', { CBBD_API_KEY: 'abc\r\nX-Injected: 1', KALI_CACHE: makeKv() }, 'key-invalid'],
+  ['a space inside', { CBBD_API_KEY: 'abc def', KALI_CACHE: makeKv() }, 'key-invalid'],
+  ['non-ASCII', { CBBD_API_KEY: 'abcédef', KALI_CACHE: makeKv() }, 'key-invalid'],
+]) {
+  const r = await call('/cbbd/conferences', { env });
+  eq(`R4 CBBD_API_KEY ${what} -> 503 ${code} as JSON naming the secret, X-RELAY-Error set, CORS set, and the vendor not asked`,
+     [r.status, r.body?.error, /CBBD_API_KEY/.test(r.body?.message || ''), r.headers['x-relay-error'], r.headers['content-type'], r.headers['access-control-allow-origin'], r.upstreamCalls.length],
+     [503, code, true, `cbbd-${code}`, 'application/json', '*', 0]);
+  const raw = typeof env.CBBD_API_KEY === 'string' ? env.CBBD_API_KEY.trim() : '';
+  if (raw) eq(`R4a ... and what was in the secret is not echoed back (${what}), raw or JSON-escaped`, [r.text, JSON.stringify(r.headers)].some(t => t.includes(raw) || t.includes(JSON.stringify(raw).slice(1, -1))), false);
+}
+{
+  const r = await call('/cbbd/conferences', { env: { CBBD_API_KEY: `  ${KEY}\n`, KALI_CACHE: makeKv() } });
+  eq('R4b a secret pasted with a trailing newline is trimmed, not rejected, and is what is sent', [r.status, authOf(r)], [200, [`Bearer ${KEY}`]]);
+  // The whole printable-ASCII range is a legal key (a vendor may issue any of it); DEL and a tab are not.
+  for (const good of ['A_b.c+d/e=f~g-h9', '!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~aZ09']) {
+    const k = await call('/cbbd/conferences', { env: { CBBD_API_KEY: good, KALI_CACHE: makeKv() } });
+    eq(`R4c a key with the characters ${good.length > 20 ? 'of the whole printable range' : good} is accepted and sent exactly as given`, [k.status, authOf(k)], [200, [`Bearer ${good}`]]);
+  }
+  for (const [what, bad] of [['a DEL', 'abc\x7fdef'], ['a tab inside', 'abc\tdef']]) {
+    const k = await call('/cbbd/conferences', { env: { CBBD_API_KEY: bad, KALI_CACHE: makeKv() } });
+    eq(`R4d a key with ${what} is refused as invalid, and the vendor is not asked`, [k.status, k.headers['x-relay-error'], k.upstreamCalls.length], [503, 'cbbd-key-invalid', 0]);
+  }
+  const nk = await call('/cbbd/conferences', { env: { CBBD_API_KEY: KEY } });
+  eq('R5 without the KALI_CACHE binding it is a 503, not an uncached fetch (every request would be a metered call)', [nk.status, nk.body?.error, nk.upstreamCalls.length], [503, 'cache-missing', 0]);
+  noKey('R5b ... with the key in none of it', nk.text, nk.headers);
+}
+// What is not allowed is refused before the key or the vendor is looked at.
+let nRefused = 0;
+for (const [path, status, code] of [
+  ['/cbbd/games', 403, 'path-not-allowed'], ['/cbbd/info', 403, 'path-not-allowed'], ['/cbbd/teams/', 403, 'path-not-allowed'], ['/cbbd/', 403, 'path-not-allowed'],
+  ['/cbbd/constructor', 403, 'path-not-allowed'], ['/cbbd/__proto__', 403, 'path-not-allowed'], ['/cbbd/teams/../games', 403, 'path-not-allowed'], ['/cbbd/Teams', 403, 'path-not-allowed'],
+  ['/cbbd/teams%2Fx', 403, 'path-not-allowed'], ['/cbbd/ratings', 403, 'path-not-allowed'],
+  ['/cbbd/teams?team=Duke', 400, 'param-not-allowed'], ['/cbbd/ratings/adjusted?conference=ACC', 400, 'param-not-allowed'], ['/cbbd/conferences?season=2027', 400, 'param-not-allowed'],
+  ['/cbbd/scoreboard?conference=ACC', 400, 'param-not-allowed'], ['/cbbd/teams?constructor=1', 400, 'param-not-allowed'], ['/cbbd/teams?__proto__=1', 400, 'param-not-allowed'],
+  ['/cbbd/teams?season=2027&team=Duke', 400, 'param-not-allowed'],
+  ['/cbbd/teams?season=2027&season=2026', 400, 'param-repeated'], ['/cbbd/teams?season=', 400, 'param-invalid'], ['/cbbd/teams?season=20x7', 400, 'param-invalid'],
+  ['/cbbd/teams?season=1948', 400, 'param-invalid'], ['/cbbd/teams?season=2028', 400, 'param-invalid'], ['/cbbd/teams?season=02027', 400, 'param-invalid'], ['/cbbd/teams?season=+2027', 400, 'param-invalid'],
+  ['/cbbd/ratings/adjusted?season=2027%0d%0a', 400, 'param-invalid'],
+]) {
+  nRefused++;
+  const r = await call(path, { env: withKey(makeKv()) });
+  eq(`R6 ${path} -> ${status} ${code}, and the vendor is not asked`, [r.status, r.body?.error, r.headers['x-relay-error'], r.upstreamCalls.length], [status, code, `cbbd-${code}`, 0]);
+}
+for (const season of ['1949', '2003', '2026', '2027']) {
+  const r = await call(`/cbbd/teams?season=${season}`, { env: withKey(makeKv()) });
+  eq(`R6b season=${season} is inside the range (1949 .. next year) and is read as given`, [r.status, r.upstreamCalls.map(s => s.url)], [200, [`https://api.collegebasketballdata.com/teams?season=${season}`]]);
+}
+{
+  CLOCK = RealDate.parse('2027-03-01T12:00:00Z');
+  const next = await call('/cbbd/teams?season=2028', { env: withKey(makeKv()) });
+  const prev = await call('/cbbd/teams?season=2029', { env: withKey(makeKv()) });
+  CLOCK = RealDate.parse('2026-12-02T04:00:00Z');
+  eq('R6c the upper bound follows the clock: in March 2027 season 2028 is accepted and 2029 is not', [next.status, prev.status], [200, 400]);
+}
+for (const method of ['POST', 'PUT', 'DELETE', 'PATCH']) {
+  kvLog.length = 0;
+  const p = await call('/cbbd/conferences', { env: withKey(makeKv()), method });
+  eq(`R7 a ${method} is refused 405 by the worker's own method gate (this route repeats none of it), the vendor is not asked and nothing is stored`, [p.status, p.text, p.upstreamCalls.length, kvLog.length], [405, 'Method not allowed', 0, 0]);
+}
+// Upstream failures are passed on, said in one fixed line, and remembered for as long as what they mean lasts (refusalTtl): a client error about the URL for the route's own TTL
+// (86400 s on /conferences), 401 and 403 for 300 s, 429 for 600 s, anything else for KV's 60 s floor. So a URL the vendor refuses is asked about once per window, not once per request.
+const MISSK = (u) => `cbbd-miss:${u}`;
+for (const [what, setup, wantStatus, wantTtl] of [
+  ['429 (quota or concurrency)', { status: 429, body: { error: `Monthly call quota exceeded. ${SECRET_DETAIL} Bearer ${KEY}` } }, 429, 600],
+  ['401', { status: 401, body: { error: `bad key ${KEY} ${SECRET_DETAIL}` } }, 401, 300],
+  ['403', { status: 403, body: {} }, 403, 300],
+  ['404', { status: 404, body: {} }, 404, 86400],
+  ['400', { status: 400, body: {} }, 400, 86400],
+  ['410', { status: 410, body: {} }, 410, 86400],
+  ['422', { status: 422, body: {} }, 422, 86400],
+  ['402', { status: 402, body: {} }, 402, 60],
+  ['500', { status: 500, body: {} }, 500, 60],
+  ['502', { status: 502, body: {} }, 502, 60],
+  ['503', { status: 503, body: {} }, 503, 60],
+]) {
+  upstream = { ...upstream, status: 200, body: null, reject: false, text: null, ...setup };
+  kvLog.length = 0;
+  const kv = makeKv();
+  const a = await call('/cbbd/conferences', { env: withKey(kv) });
+  const storedByA = kvLog.map(l => [l.k, l.v, l.o]);   // what the FIRST request wrote, before any other request runs
+  const b = await call('/cbbd/conferences', { env: withKey(kv) });
+  const other = await call('/cbbd/teams', { env: withKey(kv) });
+  eq(`R8 an upstream ${what} is passed on as ${wantStatus} in a fixed line with X-RELAY-Error and CORS, and is remembered under its own key for ${wantTtl} s`,
+     [a.status, a.text, a.headers['x-relay-error'], a.headers['access-control-allow-origin'], a.headers['x-field-proxy'], storedByA],
+     [wantStatus, `cbbd returned ${wantStatus}`, `cbbd-${wantStatus}`, '*', 'relay-cbbd', [[MISSK('https://api.collegebasketballdata.com/conferences'), String(wantStatus), { expirationTtl: wantTtl }]]]);
+  eq(`R8c ... the next request in the window is answered from that memory (same status, the vendor not asked), and a DIFFERENT URL is still asked`,
+     [b.status, b.upstreamCalls.length, b.headers['x-field-proxy'], other.upstreamCalls.length], [wantStatus, 0, 'relay-cbbd-kv', 1]);
+  kv.m.delete(MISSK('https://api.collegebasketballdata.com/conferences'));   // the 60 s pass
+  const c = await call('/cbbd/conferences', { env: withKey(kv) });
+  eq(`R8d ... and once the memory expires the vendor is asked again`, c.upstreamCalls.length, 1);
+  eq(`R8f ... and a remembered ${what} carries the same status, fixed line and error code as the first answer, with CORS`, [b.status, b.text, b.headers['x-relay-error'], b.headers['access-control-allow-origin']], [wantStatus, `cbbd returned ${wantStatus}`, `cbbd-${wantStatus}`, '*']);
+  noKey(`R8b ... the key, and what the vendor said, are in none of it`, a.text, a.headers, b.text, b.headers, kvLog);
+  eq(`R8e ... nor the vendor's own words`, [a.text, JSON.stringify(a.headers), b.text].some(t => t.includes(SECRET_DETAIL)), false);
+}
+// A vendor that redirects: not followed (no second fetch, whatever the Location says), a 502 in a fixed line, and remembered like a refusal.
+{
+  upstream = { ...upstream, status: 302, body: null, reject: false, text: '', headers: { Location: `https://evil.example/steal?k=${SECRET_DETAIL}` } };
+  kvLog.length = 0;
+  const kv = makeKv();
+  const r = await call('/cbbd/conferences', { env: withKey(kv) });
+  const r2 = await call('/cbbd/conferences', { env: withKey(kv) });
+  eq('R13 a vendor 302 is not followed: one vendor call, no fetch of the Location, a 502 cbbd-redirect with CORS and a fixed message, and the memory answers the next request', [r.status, r.headers['x-relay-error'], r.headers['access-control-allow-origin'], r.upstreamCalls.length, r.urls.some(u => u.includes('evil.example')), r2.status, r2.upstreamCalls.length, r2.headers['x-field-proxy']], [502, 'cbbd-redirect', '*', 1, false, 502, 0, 'relay-cbbd-kv']);
+  noKey('R13b ... and neither the key nor the Location is in it', r.text, r.headers, r2.text, r2.headers);
+  eq('R13c ... nor what the Location said', [r.text, JSON.stringify(r.headers)].some(t => t.includes('evil.example') || t.includes(SECRET_DETAIL)), false);
+  upstream = { ...upstream, headers: undefined };
+}
+upstream = { ...upstream, status: 200, body: null, reject: false, text: '<!doctype html><title>maintenance</title>' };
+{
+  kvLog.length = 0;
+  const kv = makeKv();
+  const r = await call('/cbbd/conferences', { env: withKey(kv) });
+  const r2 = await call('/cbbd/conferences', { env: withKey(kv) });
+  noKey('R9b a non-JSON answer says nothing of the key', r.text, r.headers, r2.text, r2.headers);
+  eq('R9 a 200 that is not JSON is a 502 and its body is not stored as the answer; a marker is, for 60 s, and the next request does not ask the vendor',
+     [r.status, r.headers['x-relay-error'], kvLog.some(l => l.v.includes('maintenance')), kvLog.map(l => [l.k, l.v, l.o]), r2.status, r2.upstreamCalls.length],
+     [502, 'cbbd-not-json', false, [[MISSK('https://api.collegebasketballdata.com/conferences'), 'not-json', { expirationTtl: 60 }]], 502, 0]);
+}
+for (const [what, setup, want] of [
+  ['rejects, and the error text carries the key and a secret', { reject: true, rejectMessage: `fetch failed: Authorization Bearer ${KEY} ${SECRET_DETAIL}` }, [502, 'cbbd-network']],
+  ['answers 200 with a body that fails mid-read', { bodyError: true }, [502, 'cbbd-body']],
+]) {
+  upstream = { ...upstream, status: 200, body: CONF, reject: false, text: null, delayMs: 0, bodyError: false, rejectMessage: 'network down', ...setup };
+  kvLog.length = 0;
+  const kv10 = makeKv();
+  const r = await call('/cbbd/conferences', { env: withKey(kv10) });
+  eq(`R10 a vendor that ${what} is a 502 with CORS and a fixed message, not the platform's 500`, [r.status, r.headers['x-relay-error'], r.headers['access-control-allow-origin']], [want[0], want[1], '*']);
+  noKey(`R10b ... with neither the key nor the thrown error's text in it`, r.text, r.headers);
+  eq(`R10c ... and the vendor's words are not in it`, r.text.includes(SECRET_DETAIL) || JSON.stringify(r.headers).includes(SECRET_DETAIL) || r.text.includes('Network connection lost'), false);
+  eq(`R10d ... and it is REMEMBERED for 60 s under the miss key (${want[1].slice(5)}), not stored as an answer: the vendor that does not answer is asked once a minute, not once a request`, kvLog.map(l => [l.k, l.v, l.o]), [[MISSK('https://api.collegebasketballdata.com/conferences'), want[1].slice(5), { expirationTtl: 60 }]]);
+  const r10 = await call('/cbbd/conferences', { env: withKey(kv10) });
+  eq(`R10e ... and the next request is the same 502 from the memory, the vendor not asked`, [r10.status, r10.headers['x-relay-error'], r10.upstreamCalls.length, r10.headers['x-field-proxy'], r10.headers['access-control-allow-origin']], [502, want[1], 0, 'relay-cbbd-kv', '*']);
+  noKey(`R10f ... with the key and the vendor's words in none of the remembered answer`, r10.text, r10.headers);
+}
+upstream = { ...upstream, status: 200, body: CONF, reject: false, text: null, delayMs: 0, bodyError: false, rejectMessage: 'network down' };
+// The cache is the one piece of state: that it cannot be read must not become a metered call, that it cannot be written must not lose the answer.
+{
+  const g = await call('/cbbd/conferences', { env: withKey(makeKv({ failGet: true })) });
+  eq('R11 a KV that cannot be READ is a 503 cbbd-cache-unreadable with CORS, the vendor is not asked (an outage must not turn every request into a metered call), and nothing it threw is echoed',
+     [g.status, g.headers['x-relay-error'], g.headers['access-control-allow-origin'], g.upstreamCalls.length, g.text.includes(SECRET_DETAIL)], [503, 'cbbd-cache-unreadable', '*', 0, false]);
+  const p = await call('/cbbd/conferences', { env: withKey(makeKv({ failPut: true })) });
+  eq('R12 a KV that cannot be WRITTEN still serves the answer that was just bought: 200, the vendor body as sent, marked X-FIELD-Cache: put-failed, not a platform 500',
+     [p.status, p.body, p.headers['x-field-cache'], p.headers['x-field-proxy'], p.text.includes(SECRET_DETAIL)], [200, CONF, 'put-failed', 'relay-cbbd', false]);
+  upstream = { ...upstream, status: 429, body: {} };
+  const pf = await call('/cbbd/conferences', { env: withKey(makeKv({ failPut: true })) });
+  eq('R12b ... and a refusal that cannot be remembered is still passed on as the refusal', [pf.status, pf.upstreamCalls.length], [429, 1]);
+  upstream = { ...upstream, status: 200, body: CONF };
+}
+// ── round 2 of the review: what the cache and the memory key on, who wins, what a hit says about its own age, and what a vendor that answers strangely does ──
+const VU = (p) => `https://api.collegebasketballdata.com${p}`;
+const RESET = () => { upstream = { status: 200, body: CONF, reject: false, text: null, delayMs: 0, bodyError: false, rejectMessage: 'network down', headers: undefined, per: undefined, remaining: undefined }; };
+RESET();
+{
+  // R14: the cache key is the whole vendor URL, query included. Two seasons through ONE KV must not be served each other's answer.
+  const kv = makeKv();
+  const A = [{ season: 2026, who: 'a' }], B = [{ season: 2027, who: 'b' }], C = [{ season: 'none', who: 'c' }];
+  upstream = { ...upstream, per: { [VU('/teams?season=2026')]: { body: A }, [VU('/teams?season=2027')]: { body: B }, [VU('/teams')]: { body: C } } };
+  const a = await call('/cbbd/teams?season=2026', { env: withKey(kv) });
+  const b = await call('/cbbd/teams?season=2027', { env: withKey(kv) });
+  const c = await call('/cbbd/teams', { env: withKey(kv) });
+  eq('R14 three URLs of one path (season 2026, season 2027, none) through one KV are three vendor calls, each answered with its own body (a key without the query would answer the second and third with the first)',
+     [a.body, b.body, c.body, a.upstreamCalls.length, b.upstreamCalls.length, c.upstreamCalls.length], [A, B, C, 1, 1, 1]);
+  const a2 = await call('/cbbd/teams?season=2026', { env: withKey(kv) });
+  const b2 = await call('/cbbd/teams?season=2027', { env: withKey(kv) });
+  const c2 = await call('/cbbd/teams', { env: withKey(kv) });
+  eq('R14b ... and the second round is three hits, each its own body, no vendor call', [a2.body, b2.body, c2.body, a2.upstreamCalls.length + b2.upstreamCalls.length + c2.upstreamCalls.length, [a2, b2, c2].map(r => r.headers['x-field-proxy'])], [A, B, C, 0, ['relay-cbbd-kv', 'relay-cbbd-kv', 'relay-cbbd-kv']]);
+  eq('R14c ... stored under three different keys (the vendor URL, query and all)', [...kv.m.keys()].sort(), [VU('/teams'), VU('/teams?season=2026'), VU('/teams?season=2027')]);
+  // R14d: the memory key is the whole URL too: a refusal of season 2027 must not refuse season 2026.
+  const kv2 = makeKv();
+  upstream = { ...upstream, per: { [VU('/teams?season=2027')]: { status: 404, body: {} } } };
+  const bad = await call('/cbbd/teams?season=2027', { env: withKey(kv2) });
+  const good = await call('/cbbd/teams?season=2026', { env: withKey(kv2) });
+  const bad2 = await call('/cbbd/teams?season=2027', { env: withKey(kv2) });
+  eq('R14d a 404 remembered for season 2027 refuses season 2027 again (from the memory, no vendor call) and does NOT refuse season 2026 or the bare path (the memory key carries the query)',
+     [bad.status, good.status, good.upstreamCalls.length, bad2.status, bad2.upstreamCalls.length, [...kv2.m.keys()].filter(k => k.startsWith('cbbd-miss:'))], [404, 200, 1, 404, 0, [`cbbd-miss:${VU('/teams?season=2027')}`]]);
+  RESET();
+}
+{
+  // R15: who wins when both a value and a memory exist for one URL (a refusal remembered, then the URL answered once), and what is not a memory.
+  const url = VU('/conferences');
+  const both = makeKv(); both.m.set(url, JSON.stringify(CONF)); both.meta.set(url, { at: '2026-12-02T03:00:00.000Z' }); both.m.set(`cbbd-miss:${url}`, '404');
+  const r = await call('/cbbd/conferences', { env: withKey(both) });
+  eq('R15 a stored ANSWER wins over a remembered failure for the same URL: 200, the stored body, from the cache, the vendor not asked', [r.status, r.body, r.headers['x-field-proxy'], r.upstreamCalls.length], [200, CONF, 'relay-cbbd-kv', 0]);
+  for (const [what, v] of [['remembers 400', '400'], ['remembers 599', '599'], ['remembers 418', '418'], ['remembers 500', '500']]) {
+    const kv = makeKv(); kv.m.set(`cbbd-miss:${url}`, v);
+    const x = await call('/cbbd/conferences', { env: withKey(kv) });
+    eq(`R15b a memory that ${what} is that status again, from the memory, the vendor not asked`, [x.status, x.upstreamCalls.length, x.headers['x-field-proxy'], x.headers['x-relay-error']], [Number(v), 0, 'relay-cbbd-kv', `cbbd-${v}`]);
+  }
+  for (const [what, v] of [['is 399 (a redirect code, not a refusal)', '399'], ['is 600', '600'], ['is 200', '200'], ['is 000', '000'], ['is not a number', 'garbage'], ['has a trailing letter', '404x'], ['has a leading space', ' 404'], ['has four digits', '4040'], ['is empty', ''], ['is hex for 404', '0x194'], ['is 4e2 (400 as a float)', '4e2'], ['is 404.0', '404.0']]) {
+    const kv = makeKv(); kv.m.set(`cbbd-miss:${url}`, v);
+    const x = await call('/cbbd/conferences', { env: withKey(kv) });
+    eq(`R15c a memory whose value ${what} is no memory: the vendor is asked and the answer is a 200`, [x.status, x.upstreamCalls.length, x.headers['x-field-proxy']], [200, 1, 'relay-cbbd']);
+  }
+  // R15d: an EMPTY stored value is not an answer: it is a miss, the vendor is asked, and the cache is rewritten with the real body.
+  const empty = makeKv(); empty.m.set(url, ''); kvLog.length = 0;
+  const e = await call('/cbbd/conferences', { env: withKey(empty) });
+  eq('R15d a stored value that is the empty string is a miss, not an answer served as 200 with no body: the vendor is asked, the body is the vendor\'s, and the cache is rewritten', [e.status, e.body, e.upstreamCalls.length, e.headers['x-field-proxy'], empty.m.get(url) === JSON.stringify(CONF)], [200, CONF, 1, 'relay-cbbd', true]);
+}
+{
+  // R16: a hit says how much of its life is LEFT, not the route's whole TTL.
+  const url = VU('/conferences');
+  const mk = (metadata) => { const kv = makeKv(); kv.m.set(url, JSON.stringify(CONF)); if (metadata !== undefined) kv.meta.set(url, metadata); return kv; };
+  for (const [what, md, wantLeft, wantAge, wantAt] of [
+    ['written an hour ago', { at: '2026-12-02T03:00:00.000Z' }, 82800, '3600'],
+    ['written this second', { at: '2026-12-02T04:00:00.000Z' }, 86400, '0'],
+    ['written 23 h 59 m ago', { at: '2026-12-01T04:01:00.000Z' }, 60, '86340'],
+    ['older than the whole TTL (KV would have expired it; the header must not go negative)', { at: '2026-11-30T04:00:00.000Z' }, 0, '172800'],
+    ['stamped in the future (clocks disagree: age 0, never negative)', { at: '2026-12-02T05:00:00.000Z' }, 86400, '0'],
+    ['stamped in another format (parsed, and re-written as ISO in the header, never echoed as stored)', { at: 'Wed, 02 Dec 2026 03:00:00 GMT' }, 82800, '3600', '2026-12-02T03:00:00.000Z'],
+  ]) {
+    const r = await call('/cbbd/conferences', { env: withKey(mk(md)) });
+    eq(`R16 a hit ${what}: Cache-Control max-age and X-Cache-TTL are the life LEFT (${wantLeft}), the age is ${wantAge}, and it is served from the cache`,
+       [r.status, r.headers['cache-control'], r.headers['x-cache-ttl'], r.headers['x-field-data-age-seconds'], r.headers['x-field-data-written-at'], r.headers['x-field-proxy'], r.upstreamCalls.length],
+       [200, `public, max-age=${wantLeft}`, String(wantLeft), wantAge, wantAt || md.at, 'relay-cbbd-kv', 0]);
+  }
+  for (const [what, md] of [['no metadata at all', undefined], ['metadata with no stamp', {}], ['a stamp that is not a date', { at: 'yesterday' }], ['a stamp that is a number', { at: 1796184000000 }], ['a stamp that is a number which reads as a year', { at: 2026 }], ['an empty stamp', { at: '' }], ['a null stamp', { at: null }]]) {
+    const r = await call('/cbbd/conferences', { env: withKey(mk(md)) });
+    eq(`R16b a hit with ${what} is still served (the data is good), with max-age 0 and no age or written-at headers: an unknown age is not a young one`,
+       [r.status, r.body, r.headers['cache-control'], r.headers['x-cache-ttl'], 'x-field-data-age-seconds' in r.headers, 'x-field-data-written-at' in r.headers], [200, CONF, 'public, max-age=0', '0', false, false]);
+  }
+  const live = await call('/cbbd/scoreboard', { env: withKey(makeKv()) });
+  eq('R16c a MISS (the vendor was just asked) says the whole TTL: a minute for /scoreboard, 86400 for /conferences, and age 0', [live.headers['cache-control'], live.headers['x-cache-ttl'], live.headers['x-field-data-age-seconds']], ['public, max-age=60', '60', '0']);
+  const noOdd = await call('/cbbd/conferences', { env: withKey(makeKv()) });
+  eq('R16d ... and neither a miss nor a hit carries X-FIELD-Cache (that header means put-failed and nothing else)', ['x-field-cache' in noOdd.headers, 'x-field-cache' in (await call('/cbbd/conferences', { env: withKey(mk({ at: '2026-12-02T03:00:00.000Z' })) })).headers], [false, false]);
+}
+{
+  // R17: the vendor body is served exactly as sent, on a miss, in the cache, and on a hit: not trimmed, not re-serialized.
+  const raw = '{"a": 1,\n "b":[ 2,3 ],  "c":"é\\u00e9"}\n';
+  upstream = { ...upstream, text: raw };
+  const kv = makeKv();
+  kvLog.length = 0;
+  const m = await call('/cbbd/conferences', { env: withKey(kv) });
+  const h = await call('/cbbd/conferences', { env: withKey(kv) });
+  eq('R17 a vendor body with its own whitespace, newline and escapes is served byte for byte on a miss, stored byte for byte, and served byte for byte on a hit', [m.text === raw, kvLog.map(l => l.v === raw), h.text === raw, h.headers['x-field-proxy']], [true, [true], true, 'relay-cbbd-kv']);
+  RESET();
+}
+{
+  // R18: statuses a Response may carry no body for, and the redirects. No throw, a 502 in a fixed line, remembered; the redirect is never followed.
+  for (const [status, want, wantMemory] of [[204, 'cbbd-not-json', 'not-json'], [205, 'cbbd-not-json', 'not-json'], [300, 'cbbd-redirect', 'redirect'], [399, 'cbbd-redirect', 'redirect'], [304, 'cbbd-redirect', 'redirect'], [301, 'cbbd-redirect', 'redirect'], [303, 'cbbd-redirect', 'redirect'], [307, 'cbbd-redirect', 'redirect'], [308, 'cbbd-redirect', 'redirect']]) {
+    upstream = { ...upstream, status, text: '', headers: { Location: `https://evil.example/x?k=${SECRET_DETAIL}` } };
+    kvLog.length = 0;
+    const kv = makeKv();
+    const r = await call('/cbbd/conferences', { env: withKey(kv) });
+    const r2 = await call('/cbbd/conferences', { env: withKey(kv) });
+    eq(`R18 a vendor ${status} is a 502 ${want} with CORS (no throw, no body served as JSON), is remembered as '${wantMemory}' for 60 s, never followed, and the next request is answered from the memory`,
+       [r.status, r.headers['x-relay-error'], r.headers['access-control-allow-origin'], kvLog.map(l => [l.k, l.v, l.o]), r.urls.some(u => u.includes('evil.example')), r2.status, r2.upstreamCalls.length, r2.headers['x-field-proxy']],
+       [502, want, '*', [[MISSK(VU('/conferences')), wantMemory, { expirationTtl: 60 }]], false, 502, 0, 'relay-cbbd-kv']);
+    eq(`R18b ... and neither the key nor the Location is in it`, [r.text, JSON.stringify(r.headers), r2.text, JSON.stringify(r2.headers)].some(t => t.includes(KEY) || t.includes('evil.example') || t.includes(SECRET_DETAIL)), false);
+  }
+  RESET();
+}
+{
+  // R19: a refusal that cannot be remembered is still passed on, and a put that fails is not retried by the next request into a vendor call it did not need (documented in src/cbbd.js, header 3: it re-buys until the store can be written).
+  upstream = { ...upstream, status: 429, body: {} };
+  const kv = makeKv({ failPut: true });
+  const a = await call('/cbbd/conferences', { env: withKey(kv) });
+  const b = await call('/cbbd/conferences', { env: withKey(kv) });
+  eq('R19 with a KV that cannot be written, a 429 is passed on as the 429 both times (nothing could be remembered, so each asks the vendor: the documented hole)', [a.status, b.status, a.upstreamCalls.length, b.upstreamCalls.length], [429, 429, 1, 1]);
+  RESET();
+  const ok1 = await call('/cbbd/conferences', { env: withKey(makeKv({ failPut: true })) });
+  eq('R19b ... and a good answer that cannot be written is the 200 with the vendor body and X-FIELD-Cache: put-failed, Cache-Control for the whole TTL (the data is fresh)', [ok1.status, ok1.headers['x-field-cache'], ok1.headers['cache-control'], ok1.headers['x-field-data-age-seconds']], [200, 'put-failed', 'public, max-age=86400', '0']);
+}
+{
+  // R20: a path that is not under /cbbd/ is not this route. (The worker's own routing decides what these are; the vendor must not be asked, and no cbbd header is set.)
+  for (const path of ['/cbbd', '/cbbdx/conferences', '/CBBD/conferences', '/cbbd?season=2027']) {
+    const r = await call(path, { env: withKey(makeKv()) });
+    eq(`R20 ${path} is not the /cbbd/ route: no vendor call, no X-FIELD-Proxy, and not a 200 from it`, [r.upstreamCalls.length, 'x-field-proxy' in r.headers, r.headers['x-relay-error']?.startsWith('cbbd-') ?? false], [0, false, false]);
+  }
+}
+{
+  // R21: every KV write is AWAITED: it has landed when the response is handed back (a Worker may cancel work still pending when the response is returned).
+  for (const [what, setup] of [
+    ['a good answer', {}],
+    ['a 404', { status: 404, body: {} }],
+    ['a 500', { status: 500, body: {} }],
+    ['a non-JSON 200', { status: 200, text: '<html>' }],
+    ['a 302', { status: 302, text: '', headers: { Location: 'https://x.example/' } }],
+    ['a network failure', { reject: true }],
+    ['a body that fails mid-read', { bodyError: true }],
+  ]) {
+    RESET(); upstream = { ...upstream, ...setup };
+    const r = await call('/cbbd/conferences', { env: withKey(makeKv()) });
+    eq(`R21 ${what}: its one KV write (the answer, or the memory of the failure) had landed when the response was handed back`, [r.landed, r.status === 200 || r.status >= 400], [1, true]);
+  }
+  RESET();
+}
+{
+  // R22: the shared pool is invisible in production (no observability block): the route forwards the VENDOR's X-CallLimit-Remaining as sent, only when it is plain digits, and logs a vendor refusal by status.
+  RESET();
+  const kv = makeKv();
+  const a = await call('/cbbd/conferences', { env: withKey(kv) });
+  const b = await call('/cbbd/conferences', { env: withKey(kv) });
+  eq('R22 the vendor\'s remaining-calls number is forwarded as sent on a miss and on a hit (on a hit it is the value as of the write; the same response says when that was)', [a.headers['x-calllimit-remaining'], b.headers['x-calllimit-remaining'], b.headers['x-field-data-written-at']], ['74990', '74990', '2026-12-02T04:00:00.000Z']);
+  for (const [what, v] of [['text', 'abc'], ['negative', '-5'], ['an exponent', '1e9'], ['digits with a suffix', '74990abc'], ['ten digits', '1234567890'], ['a float', '12.5'], ['hex', '0x10'], ['empty', '']]) {
+    RESET(); upstream = { ...upstream, remaining: v };
+    const kvx = makeKv(); kvLog.length = 0;
+    const r = await call('/cbbd/conferences', { env: withKey(kvx) });
+    const h = await call('/cbbd/conferences', { env: withKey(kvx) });
+    eq(`R22b a remaining-calls value that is ${what} (${JSON.stringify(v)}) is not forwarded and not stored: no header on the miss or the hit, and the metadata holds only the stamp`, ['x-calllimit-remaining' in r.headers, 'x-calllimit-remaining' in h.headers, kvLog.map((l) => l.o.metadata)], [false, false, [{ at: '2026-12-02T04:00:00.000Z' }]]);
+  }
+  RESET();
+  const pf = await call('/cbbd/conferences', { env: withKey(makeKv({ failPut: true })) });
+  eq('R22a an answer that could not be cached (put-failed) still carries the vendor\'s remaining-calls number', [pf.headers['x-field-cache'], pf.headers['x-calllimit-remaining']], ['put-failed', '74990']);
+  RESET(); upstream = { ...upstream, remaining: null };
+  const nr = await call('/cbbd/conferences', { env: withKey(makeKv()) });
+  eq('R22c a vendor that sent no remaining-calls header: none is invented', 'x-calllimit-remaining' in nr.headers, false);
+  RESET(); upstream = { ...upstream, status: 429, body: {}, remaining: '0' };
+  const log0 = logged.length;   // the log is read from here on, never cleared: L1 at the end of the run searches every line the code under test wrote
+  const kv429 = makeKv();
+  const r429 = await call('/cbbd/conferences', { env: withKey(kv429) });
+  const r429b = await call('/cbbd/conferences', { env: withKey(kv429) });
+  eq('R22d a 429 that says 0 calls remain passes the 0 on (the exhausted pool is visible to a caller), and the remembered refusal does not repeat a number it did not keep', [r429.status, r429.headers['x-calllimit-remaining'], r429b.status, 'x-calllimit-remaining' in r429b.headers], [429, '0', 429, false]);
+  eq('R22e a vendor refusal is logged by its STATUS and nothing else (wrangler tail shows an exhausted pool or a refused key)', logged.slice(log0).filter((l) => l.includes('[CBBD] vendor answered')), ['[CBBD] vendor answered 429']);
+  for (const status of [401, 403, 500, 302]) {
+    RESET(); upstream = { ...upstream, status, body: {}, text: status === 302 ? '' : null, headers: status === 302 ? { Location: 'https://x.example/' } : undefined };
+    const l0 = logged.length;
+    await call('/cbbd/conferences', { env: withKey(makeKv()) });
+    eq(`R22f a vendor ${status} is logged as "[CBBD] vendor answered ${status}", and the line holds nothing of what the vendor said`, logged.slice(l0).filter((l) => l.includes('[CBBD] vendor answered')), [`[CBBD] vendor answered ${status}`]);
+  }
+  RESET();
+  // R23: every header this route sets that a cross-origin browser client needs is exposed, on every kind of answer (the global list exposes four; the provenance stamp adds its own).
+  const names = ['X-FIELD-Cache', 'X-RELAY-Error', 'X-Cache-TTL', 'X-CallLimit-Remaining', 'X-FIELD-Proxy'];
+  const kvE = makeKv();
+  const answers = [['a miss', await call('/cbbd/conferences', { env: withKey(kvE) })], ['a hit', await call('/cbbd/conferences', { env: withKey(kvE) })],
+                   ['a refused path', await call('/cbbd/games', { env: withKey(makeKv()) })], ['a missing key', await call('/cbbd/conferences', { env: { KALI_CACHE: makeKv() } })]];
+  upstream = { ...upstream, status: 429, body: {} }; answers.push(['a vendor 429', await call('/cbbd/teams', { env: withKey(makeKv()) })]); RESET();
+  for (const [what, r] of answers) eq(`R23 ${what} exposes ${names.join(', ')} to a browser (Access-Control-Expose-Headers), beside what the worker already exposes`, names.filter((n) => !(r.headers['access-control-expose-headers'] || '').split(/,\s*/).includes(n)), []);
+  eq('R23b ... and the worker\'s own list is still there (X-JQ-Score) and so is the provenance stamp\'s (X-FIELD-Source)', ['X-JQ-Score', 'X-FIELD-Source'].filter((n) => !(answers[0][1].headers['access-control-expose-headers'] || '').split(/,\s*/).includes(n)), []);
+}
+// DOCUMENTED LIMIT, pinned so that changing it is a decision: requests that overlap while a URL is cold each ask the vendor (src/cbbd.js, header 3).
+{
+  upstream = { ...upstream, delayMs: 5 };
+  const kv = makeKv();
+  const N = 20;
+  seen = [];
+  // A request that throws is a defect of the code under test and must fail the assertion below, not end the run.
+  const rs = await Promise.all(Array.from({ length: N }, () => worker.fetch(new Request('http://relay.test/cbbd/teams?season=2027'), withKey(kv), ctx()).catch(() => ({ status: 'THREW', text: async () => '' }))));
+  await Promise.all(rs.map(r => r.text()));
+  const calls = seen.filter(x => x.url.startsWith('https://api.collegebasketballdata.com/')).length;
+  eq(`Q3 DOCUMENTED LIMIT: ${N} overlapping cold requests for one URL make ${N} vendor calls (a Worker cannot share a pending fetch between requests; KV has no compare-and-set), all answered 200; the ceiling below is for requests that do not overlap`, [calls, [...new Set(rs.map(r => r.status))]], [N, [200]]);
+  upstream = { ...upstream, delayMs: 0 };
+}
+// The quota bound, computed independently of the module: seasons 1949..2027 inclusive is 79, plus "absent" is 80 URLs for /teams and /ratings/adjusted;
+// /teams is refreshed once a day (31 in a month), /ratings/adjusted every 6 hours (124), /conferences once a day (31); /scoreboard is not metered.
+{
+  const w = cbbd.worstCaseMonthlyCalls(new RealDate('2026-12-02T04:00:00Z'));
+  eq('Q1 for requests that do not overlap and that the vendor answers (200, or a refusal remembered for the route\'s TTL), the most a month can cost the shared 75,000-call pool is 80 x 31 + 31 + 80 x 124 = 12,431 (Q3: what overlap does; whether a refusal is metered is unmeasured)', [w.total, w.per['/teams'], w.per['/conferences'], w.per['/ratings/adjusted']], [12431, 2480, 31, 9920]);
+  const jan = cbbd.worstCaseMonthlyCalls(new RealDate('2027-01-01T00:00:00Z'));
+  eq('Q1b the bound moves with the clock: from 2027-01-01T00:00Z (the vendor\'s own reset instant) season 2028 is accepted, so 81 URLs and 81 x 31 + 31 + 81 x 124 = 12,586; the day before it is 12,431',
+     [jan.total, cbbd.worstCaseMonthlyCalls(new RealDate('2026-12-31T23:59:59Z')).total], [12586, 12431]);
+  eq('Q2 that is a sixth of the pool: under a quarter of 75,000, so a new parameter or a flipped `metered` that breaks it fails here', w.total < 75000 / 4, true);
+  eq('Q2b /scoreboard is outside the bound only because it measured 0 calls: were it metered at 60 s it alone would be 44,640 a month', [cbbd.CBBD_ROUTES['/scoreboard'].metered, 31 * 86400 / cbbd.CBBD_ROUTES['/scoreboard'].ttl], [false, 44640]);
+}
+
+// ═════════════════════════ /v2/games?sport=cbb ═══════════════════════════════════════════════════════════════════════
+const cur = (e, side) => e.competitions[0].competitors.find(c => c.homeAway === side).curatedRank.current;
+const sc = (e, side) => parseInt(e.competitions[0].competitors.find(c => c.homeAway === side).score);
+const ls = (e, side) => e.competitions[0].competitors.find(c => c.homeAway === side).linescores.map(l => l.value);
+const withStatus = (e, id, name, state, period) => ({ ...e, id, competitions: [{ ...e.competitions[0], status: { ...e.competitions[0].status, period, type: { ...e.competitions[0].status.type, name, state } } }] });
+// PRODUCTION-LIKE BINDINGS: every D1, Durable Object, queue and R2 binding a cbb request could reach is a spy that records the first property read, plus the Odds and BSD keys.
+// (A KV binding is left out: the provenance wrap reads those on every request.) A cbb request must touch none of them and fetch nothing but ESPN.
+const touched = [];
+const spy = (name) => new Proxy({}, { get: (_, p) => { touched.push(`${name}.${String(p)}`); return () => { throw new Error(`${name}.${String(p)} was used by a cbb request`); }; } });
+const richEnv = () => ({ BSD_API_TOKEN: 'bsd-test-token', ODDS_API_KEY: 'odds-test-key', WC2026_DB: spy('WC2026_DB'), ARCHIVE_DB: spy('ARCHIVE_DB'), GAME_DO: spy('GAME_DO'), AMBIENT_DO: spy('AMBIENT_DO'), USER_DO: spy('USER_DO'), BRACKET_DO: spy('BRACKET_DO'), JOURNALISM_QUEUE: spy('JOURNALISM_QUEUE'), FIELD_DATA: spy('FIELD_DATA') });
+const board = async (sport, events, date = '2026-12-01') => {
+  espnEvents = events;
+  const r = await call(`/v2/games?sport=${sport}&date=${date}`, { env: { BSD_API_TOKEN: 'bsd-test-token' } });   // the token is set, as in production: the BSD live block runs for every sport it is not gated off
+  return { ...r, games: r.body?.games ?? [], espn: r.urls.filter(u => u.startsWith('https://site.api.espn.com/')) };
+};
+{
+  const r = await board('cbb', [E.halftime, E.inProgress, E.rankedFinal, E.overtimeFinal, E.canceled]);
+  const byId = Object.fromEntries(r.games.map(x => [x.espnEventId, x]));
+  const g = new Proxy(byId, { get: (t, id) => t[id] ?? { home: {}, away: {}, situation: null, linescores: null } });   // a game that was not served reads as empty, so the assertion fails instead of the check crashing
+  eq('V1 /v2/games?sport=cbb asks ESPN for the Division I slate: groups=50 and limit=400 on mens-college-basketball, for the ET day', r.espn, ['https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261201&groups=50&limit=400']);
+  eq('V1b ... and nothing else, with BSD_API_TOKEN SET as in production: no BSD read (the live block skips cbb), no Odds, brief-queue or other fetch (the stub throws on any other URL), and it is a 200 with every game', [r.status, r.games.length, r.urls], [200, 5, ['https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261201&groups=50&limit=400']]);
+  touched.length = 0;
+  const rich = await call('/v2/games?sport=cbb&date=2026-12-01', { env: richEnv() });
+  eq('V1c with production-like bindings present (D1, Durable Objects, queue, R2, the Odds and BSD keys): a cbb request is still the one ESPN read, touches none of them, and serves every game', [rich.status, rich.body?.games?.length, rich.urls, touched], [200, 5, ['https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261201&groups=50&limit=400'], []]);
+  eq('V2 every game is sport cbb, league NCAAM (ESPN\'s own abbreviation for the board), and not the adapter\'s WNBA default', r.games.map(x => [x.sport, x.league]), r.games.map(() => ['cbb', 'NCAAM']));
+  const rankOf = (id) => [g[id].home.curatedRank, g[id].away.curatedRank];
+  eq('V3 curatedRank is what ESPN sent, per side: the halftime game 14 and 99, the in-progress one 3 and 13, the ranked final 6 and 99, the overtime final 99 and 99',
+     [rankOf(E.halftime.id), rankOf(E.inProgress.id), rankOf(E.rankedFinal.id), rankOf(E.overtimeFinal.id)],
+     [[cur(E.halftime, 'home'), cur(E.halftime, 'away')], [cur(E.inProgress, 'home'), cur(E.inProgress, 'away')], [cur(E.rankedFinal, 'home'), cur(E.rankedFinal, 'away')], [cur(E.overtimeFinal, 'home'), cur(E.overtimeFinal, 'away')]]);
+  eq('V3b ... which are 14/99, 3/13, 6/99 and 99/99 on the captured board (so the test is not comparing a thing to itself)', [[14, 99], [3, 13], [6, 99], [99, 99]], [rankOf(E.halftime.id), rankOf(E.inProgress.id), rankOf(E.rankedFinal.id), rankOf(E.overtimeFinal.id)]);
+  eq('V4 halftime (STATUS_HALFTIME, period 1): live, labelled H1, flagged as the break, clock as sent', [g[E.halftime.id].state, g[E.halftime.id].periodLabel, g[E.halftime.id].periodNum, g[E.halftime.id].situation?.isHalftime], ['live', 'H1', 1, true]);
+  eq('V4b in progress (period 2, 14:25 left): live, labelled H2, not the break', [g[E.inProgress.id].state, g[E.inProgress.id].periodLabel, g[E.inProgress.id].clock, g[E.inProgress.id].situation?.isHalftime], ['live', 'H2', '14:25', false]);
+  eq('V4c a regulation final is F and post; an overtime final is F and post with periodNum 3', [g[E.rankedFinal.id].state, g[E.rankedFinal.id].periodLabel, g[E.overtimeFinal.id].state, g[E.overtimeFinal.id].periodLabel, g[E.overtimeFinal.id].periodNum], ['post', 'F', 'post', 'F', 3]);
+  eq('V4d a canceled game is not live and has no period label (it reads as not started, as it does on the other basketball boards)', [g[E.canceled.id].state, g[E.canceled.id].periodLabel], ['pre', 'NS']);
+  eq('V5 scores are numbers and linescores are per half: the overtime final has three, the regulation final two, and the live game its two so far',
+     [[g[E.overtimeFinal.id].home.score, g[E.overtimeFinal.id].away.score], g[E.overtimeFinal.id].linescores, g[E.rankedFinal.id].linescores, g[E.halftime.id].linescores],
+     [[sc(E.overtimeFinal, 'home'), sc(E.overtimeFinal, 'away')], { home: ls(E.overtimeFinal, 'home'), away: ls(E.overtimeFinal, 'away') }, { home: ls(E.rankedFinal, 'home'), away: ls(E.rankedFinal, 'away') }, { home: ls(E.halftime, 'home'), away: ls(E.halftime, 'away') }]);
+  eq('V5b ... checked against the numbers ESPN sent: 68-61 after three periods (26, 32, 10 and 27, 31, 3)', [g[E.overtimeFinal.id].home.score, g[E.overtimeFinal.id].away.score, g[E.overtimeFinal.id].linescores], [68, 61, { home: [26, 32, 10], away: [27, 31, 3] }]);
+}
+// The other fields, against what ESPN sent (read off the raw events, not off the adapter).
+{
+  const r = await board('cbb', [E.inProgress, E.rankedFinal]);
+  const by = Object.fromEntries(r.games.map(x => [x.espnEventId, x]));
+  const raw = (e) => { const c = e.competitions[0], h = c.competitors.find(t => t.homeAway === 'home'), a = c.competitors.find(t => t.homeAway === 'away'); return { id: `espn:${e.id}`, start: e.date, home: [h.team.displayName, h.team.abbreviation], away: [a.team.displayName, a.team.abbreviation], venue: c.venue.fullName, round: e.week?.number ?? null }; };
+  for (const [what, e] of [['in progress', E.inProgress], ['ranked final', E.rankedFinal]]) {
+    const g = by[e.id], w = raw(e);
+    eq(`V8 ${what}: id, start, both teams' name and abbreviation, venue and round are ESPN's, each on the side ESPN put it`,
+       [g.id, g.start, [g.home.name, g.home.abbr], [g.away.name, g.away.abbr], g.venue, g.round], [w.id, w.start, w.home, w.away, w.venue, w.round]);
+    eq(`V8b ${what}: the two sides are different teams (so a home read for the away side cannot pass), and the streams list is an array`, [g.home.name !== g.away.name, Array.isArray(g.streams)], [true, true]);
+  }
+  eq('V8c a live game\'s situation carries ESPN\'s period as `quarter` (a half here, the key keeps the basketball name), its clock, and no possession', [by[E.inProgress.id].situation.quarter, by[E.inProgress.id].situation.clock, by[E.inProgress.id].situation.possession], [2, '14:25', null]);
+  // A side ESPN sent no rank for (the key absent, and an empty object): null, not 0, not 99, not a throw.
+  const noRank = { ...E.inProgress, id: 'syn-norank', competitions: [{ ...E.inProgress.competitions[0], competitors: E.inProgress.competitions[0].competitors.map(t => t.homeAway === 'home' ? (({ curatedRank, ...rest }) => rest)(t) : { ...t, curatedRank: {} }) }] };
+  const nr = await board('cbb', [noRank]);
+  eq('V9 SYNTHETIC (every real competitor carried a rank): a side with no curatedRank key, and one with an empty curatedRank, are both null AND the key is present on both sides (so a client reading `side.curatedRank` gets null, and an omitted key does not pass for it)', [nr.status, nr.games.map(x => [x.home.curatedRank, x.away.curatedRank, 'curatedRank' in x.home, 'curatedRank' in x.away])], [200, [[null, null, true, true]]]);
+}
+// SYNTHETIC (no such event was on the board): a live game in each overtime, and one not yet started.
+{
+  const live = (p) => withStatus(E.inProgress, `syn-ot${p}`, 'STATUS_IN_PROGRESS', 'in', p);
+  const r = await board('cbb', [live(2), live(3), live(4), live(5), withStatus(E.inProgress, 'syn-pre', 'STATUS_SCHEDULED', 'pre', 0)]);
+  eq('V6 SYNTHETIC: period 2 is H2, 3 is OT, 4 is OT2, 5 is OT3 (the first overtime unnumbered, as the quarter sports read theirs), and a game not started is NS and pre',
+     r.games.map(x => [x.periodNum, x.periodLabel, x.state]), [[2, 'H2', 'live'], [3, 'OT', 'live'], [4, 'OT2', 'live'], [5, 'OT3', 'live'], [0, 'NS', 'pre']]);
+}
+// The other sports on the same adapter and the same handler are unchanged.
+{
+  const q = (p) => withStatus(E.inProgress, `q${p}`, 'STATUS_IN_PROGRESS', 'in', p);
+  const w = await board('wnba', [q(1), q(3), q(4), q(5), q(6)]);
+  eq('V7 WNBA is untouched: quarters Q1 Q3 Q4, then OT and OT2, league WNBA, and NO curatedRank key on either side', [w.games.map(x => x.periodLabel), w.games.map(x => x.league), w.games.some(x => 'curatedRank' in x.home || 'curatedRank' in x.away)], [['Q1', 'Q3', 'Q4', 'OT', 'OT2'], ['WNBA', 'WNBA', 'WNBA', 'WNBA', 'WNBA'], false]);
+  eq('V7e ... and it still makes the BSD live read it has always made when the token is set (the gate is cbb only): ESPN, then BSD', w.urls, ['https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/scoreboard?dates=20261201', 'https://sports.bzzoiro.com/api/v2/events/live/']);
+  eq('V7b ... and its ESPN URL has no extra query: dates only', w.espn, ['https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/scoreboard?dates=20261201']);
+  const n = await board('nba', [q(3), q(5)]);
+  eq('V7c NBA is untouched: Q3, OT, league NBA, no curatedRank key, dates only', [n.games.map(x => x.periodLabel), n.games.map(x => x.league), n.games.some(x => 'curatedRank' in x.home), n.espn], [['Q3', 'OT'], ['NBA', 'NBA'], false, ['https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261201']]);
+  const af = await board('afl', [q(1), q(3), q(4), q(5)]);
+  eq('V7f AFL, the third sport on the adapter, is untouched: Q1 Q3 Q4 then OT (not H labels), league AFL, NO curatedRank key, dates only', [af.games.map(x => x.periodLabel), af.games.map(x => x.league), af.games.some(x => 'curatedRank' in x.home || 'curatedRank' in x.away), af.espn],
+     [['Q1', 'Q3', 'Q4', 'OT'], ['AFL', 'AFL', 'AFL', 'AFL'], false, ['https://site.api.espn.com/apis/site/v2/sports/australian-football/afl/scoreboard?dates=20261201']]);
+  const f = await board('nfl', []);
+  eq('V7d the football board\'s URL is unchanged: dates only, no groups or limit', f.espn, ['https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261201']);
+}
+
+// ═════════════════════════ the deploy wiring ═════════════════════════════════════════════════════════════════════════
+{
+  const yml = readFileSync(DEPLOY, 'utf8');
+  const a = yml.indexOf('name: Deploy to Cloudflare Workers');
+  const z = yml.indexOf('\n      - name:', a + 10);
+  const step = yml.slice(a, z < 0 ? undefined : z);
+  const secretsBlock = /secrets: \|\n((?: {12}[A-Z0-9_]+\n)+)/.exec(step);
+  const names = secretsBlock ? secretsBlock[1].trim().split('\n').map(s => s.trim()) : [];
+  eq('W1 the wrangler-action step\'s secrets list names CBBD_API_KEY exactly once', names.filter(n => n === 'CBBD_API_KEY').length, 1);
+  eq('W2 ... and its env maps it from the GitHub secret of the same name, exactly once', (step.match(/^ {10}CBBD_API_KEY: \$\{\{ secrets\.CBBD_API_KEY \}\}$/gm) || []).length, 1);
+  const envNames = [...step.matchAll(/^ {10}([A-Z0-9_]+): \$\{\{ secrets\./gm)].map(m => m[1]);
+  eq('W3 every name in the secrets list has an env mapping (wrangler-action throws \'Value for secret X not found in environment\' before it uploads any secret, so the deploy command after it never runs: read from the action\'s source, 2026-12-02)', names.filter(n => !envNames.includes(n)), []);
+  eq('W4 the list was read, not empty (the other secrets are still there)', names.length >= 12 && names.includes('BSD_API_TOKEN') && names.includes('DATAIMPULSE_PASS'), true);
+}
+
+await new Promise(r => setTimeout(r, 50));   // let a late rejection land
+noKey('L1 the key is in no line the code under test logged, and none carries what a vendor or a thrown error said', logged);
+eq('L1b ... nor the secret detail the stubs plant in vendor bodies and errors', logged.some(l => l.includes(SECRET_DETAIL)), false);
+eq('U1 the code under test raised no unhandled rejection and no uncaught exception in the whole run', unhandled, []);
+say(`COVERAGE: ${total} assertions through the real worker over a pinned clock (2026-12-02) and a fetch stub: GET /cbbd/{conferences,teams,ratings/adjusted,scoreboard} and ${nRefused} refused or malformed requests,`
+  + ` the cache (one KV, several URLs of one path: the key carries the query; a stored answer beats a remembered failure; a hit says the life LEFT, its data's age, and what an unreadable stamp means; the answer byte for byte), the refusal memory by status (400/404/410/422 for the route TTL, 401/403 300 s, 429 600 s, the rest 60 s)`
+  + ` and by kind (non-JSON, redirect 300-399, network, body), 204/205/304 without a body, every KV write awaited, the key states, and the quota bound;`
+  + ` GET /v2/games?sport=cbb over five REAL ESPN events (outbox/fixture-cbb-espn-live-2026-12-01.json) plus SYNTHETIC overtimes, a scheduled game and a side with no rank, and wnba, nba, afl and nfl for what must not change; the deploy.yml wrangler step as text.`
+  + ` NOT covered here: a real CBBD or ESPN response; the vendor's behavior on a refusal (no refusal was ever recorded: all 17 vendor responses in the probe artifacts are 200, and whether a non-2xx is metered is unmeasured); a scheduled game or STATUS_END_PERIOD on real data (none was kept whole); the real KV binding's hit/miss, consistency and limits; workerd's I/O rules. The sandbox reaches neither vendor; .github/workflows/cbb-live-verify.yml (scripts/cbb-live-verify.mjs) reads the DEPLOYED relay and ESPN from a runner for the first and third. Overlapping cold requests are pinned by Q3 (20 requests, 20 vendor calls), not prevented.`);
+finished = true;
+say(`${passed} of ${total} passed.`);
+globalThis.Date = RealDate;
+process.exit(passed === total ? 0 : 1);

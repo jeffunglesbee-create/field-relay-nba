@@ -1,0 +1,94 @@
+#!/usr/bin/env node
+/**
+ * Rule 90 for scripts/cbb-live-verify.mjs: each mutation breaks ONE condition of judge() in a copy of the script, and the script's own --self-test (which holds a
+ * good world and a list of deliberate breakages) must go red. CAUGHT = exit 1 with a FAIL line; a crash or any other exit is a harness error, not a catch; an anchor that
+ * is missing or not unique applies nothing and fails the harness by name.
+ *
+ * NO MUTANT IS LISTED AS EQUIVALENT HERE. An earlier version of this comment said that dropping `!!ctx.key &&` is equivalent because `''.includes('')` is true. It is not: keyForms('')
+ * is [], so `[].every(...)` is true and a run with NO key would PASS the leak check. The mutant is below ('leak: a run with no key passes'), it is killable, and
+ * scripts/check-cbb-sinks.mjs S12 kills it end to end as well.
+ */
+import { readFileSync, writeFileSync, rmSync, mkdtempSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
+
+const SRC = 'scripts/cbb-live-verify.mjs'
+const src = readFileSync(SRC, 'utf8')
+const dir = mkdtempSync(join(tmpdir(), 'mutate-cbb-live-'))
+process.on('exit', () => rmSync(dir, { recursive: true, force: true }))
+const run = (file) => {
+  try { execFileSync(process.execPath, [file, '--self-test'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); return 'pass' }
+  catch (e) { return e.status === 1 && /^FAIL /m.test(String(e.stderr)) ? 'red' : 'error' }
+}
+const copy = join(dir, 'clean.mjs'); writeFileSync(copy, src)
+if (run(SRC) !== 'pass' || run(copy) !== 'pass') { console.log('FAIL: the self-test is not green on clean source.'); process.exit(1) }
+console.log('baseline: the self-test passes on the source and on an unmutated copy\n')
+
+const M = [
+  ['conferences: row floor dropped', "conf1.body.length >= 30", "conf1.body.length >= 1"],
+  ['conferences: status ignored', "conf1?.status === 200 && ARRAY_KEYS(conf1.body, ['id', 'name', 'abbreviation'])", "ARRAY_KEYS(conf1.body, ['id', 'name', 'abbreviation'])"],
+  ['source: any host but unmapped', "h(conf1, 'x-field-source') === 'api.collegebasketballdata.com' &&", "h(conf1, 'x-field-source') !== 'unmapped' &&"],
+  ['source: kind ignored', "&& h(conf1, 'x-field-kind') === 'upstream',", "&& true,"],
+  ['cache: any cbbd proxy header', "h(conf2, 'x-field-proxy') === 'relay-cbbd-kv'", "String(h(conf2, 'x-field-proxy')).startsWith('relay-cbbd')"],
+  ['cache: bytes not compared', "&& conf2?.text === conf1?.text,", "&& true,"],
+  ['ratings: row floor dropped', "R.ratings.body.length >= 300", "R.ratings.body.length >= 1"],
+  ['ratings: keys dropped', "['team', 'offensiveRating', 'defensiveRating', 'netRating']", "['team']"],
+  ['teams: status ignored', "R.teams?.status === 200 && ARRAY_KEYS(R.teams.body", "ARRAY_KEYS(R.teams.body"],
+  ['scoreboard: keys dropped', "['status', 'period', 'clock', 'homeTeam', 'awayTeam']", "['status']"],
+  ['refusals: reason ignored', "&& h(R[name], 'x-relay-error') === code,", "&& true,"],
+  ['refusals: status ignored', "R[name]?.status === status && h(", "h("],
+  ['leak: search is vacuous', "keyForms(ctx.key).every((f) => !everything.includes(f))", "true"],
+  ['leak: only the plain spelling is searched', "keyForms(ctx.key).every((f) => !everything.includes(f))", "[ctx.key].every((f) => !everything.includes(f))"],
+  ['leak: the JSON-escaped spelling is not a form', "const f = new Set([key, JSON.stringify(key).slice(1, -1), encodeURIComponent(key)])", "const f = new Set([key, encodeURIComponent(key)])"],
+  ['leak: the URL-encoded spelling is not a form', "const f = new Set([key, JSON.stringify(key).slice(1, -1), encodeURIComponent(key)])", "const f = new Set([key, JSON.stringify(key).slice(1, -1)])"],
+  ['leak: the prefix is not a form', "if (key.length >= 16) f.add(key.slice(0, 12))", ""],
+  ['leak: a short key accepted', "!!ctx.key && ctx.key.length >= 8 &&", "!!ctx.key &&"],
+  ['leak: headers not searched', "Object.entries(r?.headers ?? {}).map(([k, v]) => `${k}: ${v}`).join('\\n') + '\\n' + String(r?.status) + '\\n' + (r?.text ?? '')", "String(r?.status) + '\\n' + (r?.text ?? '')"],
+  ['leak: headers searched as serialized JSON (a spelling is escaped a second time)', "Object.entries(r?.headers ?? {}).map(([k, v]) => `${k}: ${v}`).join('\\n') + '\\n' + String(r?.status)", "JSON.stringify(r?.headers ?? {}) + '\\n' + String(r?.status)"],
+  ['leak: a rejected read\'s status text is not searched', "+ '\\n' + String(r?.status) + '\\n' + (r?.text ?? '')", "+ '\\n' + (r?.text ?? '')"],
+  ['leak: a run with no key passes', "!!ctx.key && ctx.key.length >= 8 && keyForms(ctx.key)", "keyForms(ctx.key)"],
+  ['v2: count not compared', "&& v2.body.count === games.length && v2.body.date === ctx.date,", "&& v2.body.date === ctx.date,"],
+  ['v2: date not compared', "&& v2.body.count === games.length && v2.body.date === ctx.date,", "&& v2.body.count === games.length,"],
+  ['v2: sport not checked', "v2.body.sport === 'cbb' &&", "true &&"],
+  ['slate: an empty ESPN day passes', "games.length > 0 && ctx.espnFull > 0, `relay", "games.length > 0, `relay"],
+  ['ids: any non-empty board passes', "!!ids && want.length > 0 && ids.length === want.length && want.every((i) => ids.includes(i)),", "!!ids && ids.length > 0,"],
+  ['ids: only the counts are compared (a different set of the same size passes)', "!!ids && want.length > 0 && ids.length === want.length && want.every((i) => ids.includes(i)),", "!!ids && want.length > 0 && ids.length === want.length,"],
+  ['ids: the length is not compared (an extra game passes)', "ids.length === want.length && want.every((i) => ids.includes(i)),", "want.every((i) => ids.includes(i)),"],
+  ['ids: membership is not compared (a different set of the same size passes)', "ids.length === want.length && want.every((i) => ids.includes(i)),", "ids.length === want.length,"],
+  ['ids: an empty ESPN board passes', "!!ids && want.length > 0 && ids.length === want.length && want.every((i) => ids.includes(i)),", "!!ids && ids.length === want.length && want.every((i) => ids.includes(i)),"],
+  ['discrimination: a day on which the default board equals the full one passes', "ctx.espnBare < ctx.espnFull, `ESPN default", "ctx.espnBare <= ctx.espnFull, `ESPN default"],
+  ['discrimination: a default board that could not be read passes', "Number.isInteger(ctx.espnBare) && Number.isInteger(ctx.espnFull) && ctx.espnBare < ctx.espnFull, `ESPN default", "ctx.espnBare < ctx.espnFull || ctx.espnBare === null, `ESPN default"],
+  ['discrimination: never fails', "Number.isInteger(ctx.espnBare) && Number.isInteger(ctx.espnFull) && ctx.espnBare < ctx.espnFull, `ESPN default", "true, `ESPN default"],
+  ['shape: league ignored', "g.sport === 'cbb' && g.league === 'NCAAM' && rank(g.home)", "g.sport === 'cbb' && rank(g.home)"],
+  ['shape: a null game throws instead of failing', "!(g && typeof g === 'object' && g.sport === 'cbb'", "!(g.sport === 'cbb'"],
+  ['shape: away rank ignored', "rank(g.home) && rank(g.away) && /^(H1|H2|OT\\d?|F|NS)$/.test(g.periodLabel) && ['pre'", "rank(g.home) && /^(H1|H2|OT\\d?|F|NS)$/.test(g.periodLabel) && ['pre'"],
+  ['shape: quarter labels allowed', "/^(H1|H2|OT\\d?|F|NS)$/.test(g.periodLabel) && ['pre'", "/^(H1|H2|Q\\d|OT\\d?|F|NS)$/.test(g.periodLabel) && ['pre'"],
+  ['shape: any defined rank accepted', "(t.curatedRank === null || Number.isInteger(t.curatedRank))", "(t.curatedRank === null || typeof t.curatedRank !== 'undefined')"],
+  ['shape: vacuous on an empty board', "add('v2-shape', !!games && games.length > 0 && games.every(", "add('v2-shape', !!games && games.every("],
+  ['live: the filter never matches', "games.filter((g) => g && g.state === 'live') : []", "games.filter((g) => g && g.state === 'liveX') : []"],
+  ['live: a live game with a quarter label passes', "live.every((g) => /^(H1|H2|OT\\d?)$/.test(g.periodLabel))", "live.every((g) => /^(H1|H2|Q\\d|OT\\d?)$/.test(g.periodLabel))"],
+  ['verdict: always ok', "return { ok: checks.every((c) => c.ok), checks }", "return { ok: true, checks }"],
+  ['verdict: ok when any check ran', "return { ok: checks.every((c) => c.ok), checks }", "return { ok: checks.length > 0, checks }"],
+  ['verdict: ok ignores the leak check', "return { ok: checks.every((c) => c.ok), checks }", "return { ok: checks.filter((c) => c.id !== 'key-in-no-response').every((c) => c.ok), checks }"],
+  ['verdict: ok ignores the id comparison', "return { ok: checks.every((c) => c.ok), checks }", "return { ok: checks.filter((c) => c.id !== 'v2-ids-match-espn').every((c) => c.ok), checks }"],
+  ['verdict: ok ignores the discrimination check', "return { ok: checks.every((c) => c.ok), checks }", "return { ok: checks.filter((c) => c.id !== 'v2-query-discriminates').every((c) => c.ok), checks }"],
+  ['rows: a row that is not an object throws instead of failing', "rows[0] !== null && typeof rows[0] === 'object' && keys.every(", "keys.every("],
+  ['floor: 29 conferences pass', "conf1.body.length >= 30", "conf1.body.length >= 29"],
+  ['floor: 31 conferences are needed', "conf1.body.length >= 30", "conf1.body.length >= 31"],
+  ['floor: 299 ratings pass', "R.ratings.body.length >= 300", "R.ratings.body.length >= 299"],
+  ['floor: 301 ratings are needed', "R.ratings.body.length >= 300", "R.ratings.body.length >= 301"],
+  ['floor: 299 teams pass', "R.teams.body.length >= 300", "R.teams.body.length >= 299"],
+  ['floor: 301 teams are needed', "R.teams.body.length >= 300", "R.teams.body.length >= 301"],
+  ['board stamp ignored', "typeof h(v2, 'x-field-source') === 'string' && h(v2, 'x-field-source') !== 'unmapped'", "true"],
+]
+let caught = 0, bad = 0
+for (const [label, a, b] of M) {
+  const n = src.split(a).length - 1
+  if (n !== 1) { bad++; console.log(`NOT APPLIED  ${label}  (anchor found ${n} times)`); continue }
+  const f = join(dir, 'm.mjs'); writeFileSync(f, src.replace(a, () => b))
+  const v = run(f)
+  if (v === 'red') { caught++; console.log(`CAUGHT       ${label}`) } else { bad++; console.log(`${v === 'pass' ? 'NOT CAUGHT ' : 'HARNESS ERR '}  ${label}`) }
+}
+console.log(`\n${M.length} mutations: ${caught} caught, ${bad} not caught, not applied or errored`)
+process.exit(bad === 0 ? 0 : 1)
