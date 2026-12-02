@@ -1,8 +1,19 @@
 relay https://field-relay-nba.jeffunglesbee.workers.dev  date 2026-12-02  season 2027
-reads: ESPN board 200 (1276893 bytes)  /cbbd/teams 200 (495467)  /cbbd/ratings/adjusted 200 (67588)  /cbbd/conferences 200 (3404)
+reads: ESPN board 200 (1275837 bytes)  /cbbd/teams 200 (495467)  /cbbd/ratings/adjusted 200 (67588)  /cbbd/conferences 200 (3404)
 counts: 71 events, 142 sides, 365 vendor teams, 365 ratings rows, 34 vendor conferences
 vendor team row keys: id, sourceId, school, mascot, abbreviation, displayName, shortDisplayName, primaryColor, secondaryColor, currentVenueId, currentVenue, currentCity, currentState, conferenceId, conference, logos
 vendor ratings row keys: season, teamId, team, conference, offensiveRating, defensiveRating, netRating, rankings   rankings keys: offense, defense, net
+
+VALUE KINDS over every vendor row (the kinds, never the values; integer = a whole number, number = a fractional one):
+  teams.id                  {"integer":365}
+  teams.sourceId            {"string":365}
+  teams.conference          {"string":365}
+  ratings.teamId            {"integer":365}
+  ratings.conference        {"string":365}
+  ratings.netRating         {"number":320,"integer":45}
+  ratings.rankings.net      {"integer":365}
+keys held by more than one row: teams by sourceId 0, ratings by teamId 0
+conference named by the team row and by the ratings row of the same team: 365 of 365 agree
 
 JOIN of every side on ESPN's board to the vendor's team table, by key:
   ESPN team id = vendor sourceId     matched  134 of 142   ambiguous 0   none 8   e.g. 3243 (none); 2496 (none); 112706 (none); 130198 (none); 3174 (none); 3090 (none); 535 (none); 2202 (none)
@@ -80,8 +91,7 @@ CONFERENCES TONIGHT (2026-12-02, joined by ESPN team id = vendor sourceId): game
 GAMES A LIST OF CONFERENCES WOULD SHOW on 2026-12-02 (of 71): with a side in it / with both sides in it / with neither
   MAJOR (6, a candidate)              19 /   9 /  52
   MAJOR + MID (16, a candidate)       53 /  26 /  18
-  CONFERENCES input (11)              37 /  14 /  34
   every name in these lists is a vendor conference name
 
 COVERAGE: 142 sides over 71 events on ONE day (2026-12-02); the join keys are tried against 365 vendor team rows of season 2027; four keys. NOT covered: another day, a team the vendor lacks for this season, a name ESPN changes tomorrow, and whether the vendor's ratings are current to the day (its rows carry no date).
-wrote outbox/cbb-board-probe-20261202T173226Z.json
+wrote outbox/cbb-board-probe-20261202T175635Z.json
