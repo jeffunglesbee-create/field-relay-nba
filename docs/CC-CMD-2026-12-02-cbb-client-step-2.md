@@ -1,7 +1,7 @@
 # Claude Code Command — college basketball on the client (Step 2 of the CBB handoff)
 
 **Date:** 2026-12-02
-**Repos:** jubilant-bassoon (the page), field-laboratory (the typed feed), field-relay-nba (nothing: Step 1 is done and live)
+**Repos:** jubilant-bassoon (the page), field-laboratory (the typed feed), **field-tonight (the separate site that reads the relay for "what is on tonight"; named by the owner on 2026-12-02 and measured below)**, field-relay-nba (nothing: Step 1 is done and live)
 **Branch:** main — commit directly, no feature branch, no PR
 **Type:** A (feature) — display only; the relay already computes nothing here (Rule 47)
 **Status:** OPEN 2026-12-02. FILED, NOT BUILT, and that was the recommendation, not an omission (reasons below). Step 1 (the relay: `GET /cbbd/*`, `GET /v2/games?sport=cbb`) shipped 2026-12-02 and is verified live except the live labels. `GET /cbbd/*` has answered only the admin bearer since the same day (see "Vendor terms" below): it is not something a page can call.
@@ -24,6 +24,24 @@ The owner asked for collegebasketballdata.com to be read. What it says, and what
 - Section 6, attribution: "Attribution is appreciated but not required. When practical, we recommend 'Data provided by CollegeBasketballData.com.'" If task 2 shows any CBBD-sourced value, show that line where it is shown.
 - Section 3: CFBD and CBBD "count against the same shared quota pool". Anything this step adds that reads the vendor must go through the relay's cache and limiter (`src/cbbd.js`), never a new fetch helper (Rule 78).
 - NOT DECIDED, for human review (Rule 45): whether the route's earlier public form was within these Terms, and whether the admin-bearer route that the owner's own workflows read is "private caching" under section 4. The vendor's published contact for questions is section 14: admin@collegefootballdata.com.
+
+## field-tonight (the owner's "relay to go out to tonight", measured 2026-12-02 at 17:10Z; read-only, nothing there was changed)
+
+The owner said CBBD data "will get used in the relay to go out to tonight"; `tonight` is the repository `jeffunglesbee-create/field-tonight` (a separate public site, https://field-tonight.jeffunglesbee.workers.dev), not the time of day (the first answer to that message read it as the time of day; the owner then said which it is). What it is today, read at `dd2dee74`:
+
+- It reads the relay on pull only. Its slate is `/context/date/<date>` (`src/Program.fs:18`); `/v2/games?sport=<key>` is only a live overlay for sports it already models (`src/LiveScore.fs`, `liveSportKey`). It never calls `/cbbd` (it cannot: the route needs the admin bearer, and a public page must never hold one).
+- **Today's page has 33 cards and none is college basketball** (`outbox/tonight-slate-probe-latest.json`, 2026-12-02 15:11Z: NBA 11, MLS 9, EPL 8, NHL 3, La Liga 2). It has no college basketball at all: no `Sport` case (`src/Desk.fs:222`), no `liveSportKey` entry, and no team colours (`src/TeamColours.fs` holds 1,378 `NCAAF` rows and none for basketball).
+- The relay does not serve cbb on `/context/date`: `src/seed-manifest.js` excludes it, "UNBLOCKED WHEN the client has a cbb section that wants date pages: thread espnQuery through the walkers first" (a `src` change with its own check, then the `LEAGUES` row, then a backfill by date). `/v2/games?sport=cbb` carries 71 games for 2026-12-02 (ESPN's Division I group) against 7 on ESPN's default board (`cbb-live-verify` run `46926243994`, `v2-query-discriminates`).
+
+**What a new sport costs in that repository, MEASURED in a throwaway copy (nothing committed; the repository is read-only from this session):** adding `| CBB` to the `Sport` union and compiling with `dotnet build` gives exactly **2 errors**, both FS0025 incomplete matches: `src/Desk.fs:381` (`sportMeta`: label, home-away convention, soccer or not, modelled or not) and `src/Scout.fs:309` (Scout's Pick's tournament gate: whether a college-basketball game is an embedded tournament, as for the NBA and college football, or a plain league fixture). With those two plus the `allSports` list and `liveSportKey -> Some "cbb"`, it builds with 0 errors and 0 warnings (22 s), Fable compiles it (24 s) and the suite holds **892 of 892** checks. The values I typed to make it compile (`AwayAtHome`, "embedded") are placeholders of mine, not decisions; they are the owner's, and Scout's Pick's rules decide the second.
+
+**The decision this leaves for the owner (nothing here is built until it is made):**
+
+| option | what goes out tonight | what it takes (estimates; the basis is said) |
+|---|---|---|
+| A | nothing: the page stays at 33 cards, no CBBD value anywhere | nothing; compliant as it stands |
+| B | college basketball cards on the page from ESPN's data, no CBBD value | 4 edits in field-tonight (measured) plus colours (a one-line registry mapping to the `NCAAF` rows is one option, its coverage unmeasured) plus the slate source: seed cbb on the relay (a relay change and deploy, about 1 hour end to end by today's measured gates and deploy) or read `/v2/games?sport=cbb` from the page (a new slate path). And a product question first: all 71 games (the page would go from 33 to 104 cards), the ranked ones, or the featured 7. About 3 to 5 hours, mostly the decisions |
+| C | B plus one CBBD value per card (an adjusted rating, say), with "Data provided by CollegeBasketballData.com." | B, plus a probe of how well ESPN's team names join CBBD's (unmeasured, about 15 minutes on a runner), a relay field and its contract, the decoder and card in field-tonight, and the Rule 45 question above answered by the owner. Not tonight |
 
 ## What is already known (probed 2026-12-02 against jubilant-bassoon `main` `5544872`; every line number is a hypothesis until re-probed, Rule 72)
 
