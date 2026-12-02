@@ -150,6 +150,7 @@ import { squiggleTipForGame, squiggleHomePct, squiggleHeaders, squiggleContactSt
 import { withKvProvenance } from './kv-provenance.js';
 import { relayFetch, relayFetchKV } from './cache-helpers.js';
 import { cbbdUrl, cbbdServe, cbbdBoard } from './cbbd.js';
+import { ensureCbbTable, planCbbDay, readHeldCbb, writeCbbPlan, cbbRowsForDate } from './cbb-archive.js';
 import { drawPriceFrom, spreadFrom } from './odds-shape.js';
 import { summariseGolfTeeTimes, teeTimeRound } from './golf-tee-times.js';
 import { golfRoundLine, regularToPar, golfPlayoffFrom } from './golf-round-line.js';
@@ -1562,7 +1563,9 @@ const V2_LEAGUES = {
     // (the largest 76, so `limit=400` is a guard, not a measured need). There is NO independent count of Division I games to compare either against:
     // "the slate" here means what ESPN's Division I group lists. The bare board was always a subset of the full one (0 events in it that the full one lacked). bsdLeagueId is absent (none was verified, Rule 2), and handleV2Games' BSD live block skips cbb
     // (it asked BSD for its live events on every ESPN sport, uncached, once per request; see that block). The archive cron's LEAGUES walkers do NOT
-    // read espnQuery: a LEAGUES row for this competition would archive ESPN's featured subset, not the slate (see src/seed-manifest.js).
+    // read espnQuery: a LEAGUES row for this competition would archive ESPN's featured subset, not the slate. So cbb reaches the archive by a seeder of its own, seedCbbArchive, which reads
+    // this entry's espnSport, espnLeague and espnQuery and writes its OWN table (src/cbb-archive.js: why not regular_season_games), served on /context/date?include=cbb
+    // (src/seed-manifest.js, SEEDED_ELSEWHERE; the gate is scripts/check-seed-coverage.mjs).
     'cbb':          { sport: 'cbb', espnLeague: 'mens-college-basketball', espnSport: 'basketball', espnQuery: 'groups=50&limit=400' },
 };
 
@@ -1786,6 +1789,62 @@ export async function seedAflwArchive(env, dates) {
                 if (g.state === 'final') out.finalised++; else out.seeded++;
             } catch (e) { out.errors++; console.error(`[AFLW-ARCHIVE] ${sourceId}: archive write failed, will retry next cycle:`, e.message); }
         }
+    }
+    return out;
+}
+
+// seedCbbArchive(env, dates) -- docs/CC-CMD-2026-12-02-cbb-client-step-2.md ("seed into /context/date", the owner's choice of 2026-12-02). The page that shows a card per game (field-tonight)
+// builds its slate from /context/date, which reads only the archive, so a competition nothing archives has no card.
+//
+// WHY A SEEDER OF ITS OWN, AND NOT A ROW OF THE CRON'S LEAGUES TABLE (the way src/seed-manifest.js had recorded for it): a LEAGUES row also feeds the journalism slate lines, the odds snapshot and
+// the brief queue, and a college basketball game is not one this relay writes about or prices; and the three LEAGUES walkers build `scoreboard?dates=` with no per-row query, which for cbb is ESPN's
+// FEATURED subset (11 of 66 games on 2026-12-01, outbox/cbb-source-probe-20261202T040022Z.json) archived as if it were the day. This reads the Division I board with the SAME query handleV2Games
+// sends (V2_LEAGUES.cbb.espnQuery).
+//
+// WHY ITS OWN TABLE: see src/cbb-archive.js. The first version wrote regular_season_games through /archive/game and an adversarial review measured what that did to every reader that takes a day's
+// rows with no sport filter (a college blowout became the Phase 3 headline, Night Stars went from 1 game to 31, the morning recap was 16 of 16 college). Rows are written to cbb_games and served
+// only on /context/date?include=cbb.
+//
+// ONE ROW PER ESPN EVENT, KEYED BY ITS ID: the decision for a day is src/cbb-archive.js planCbbDay (pure, and the thing the checks break on purpose): a new game is a skeleton with no score; a final
+// adds both scores; a game not yet final is refreshed when ESPN's tip time, venue, broadcaster, date or names differ from the held row's (ESPN lists tomorrow's games with placeholder times, which
+// resolve later); a game ESPN moves to another day moves its row; a game ESPN lists STATUS_CANCELED or STATUS_POSTPONED with no score held is deleted, on that word only (an event ESPN does not list
+// is never deleted: a partial board must not erase rows). A scored row is settled and never written again.
+//
+// ONE D1 READ PER DAY (the rows held for that day's event ids, from any day) and one batched write when there is something to write; a day whose read failed is skipped whole (a write made blind would
+// be a guess). Yesterday, today and tomorrow are read each tick (the caller passes them); a tick with nothing new writes nothing.
+//
+// BOUNDED: each ESPN read is 8 s and cached at the edge with the handler's own key and TTL (so the two share an entry and the seed never makes the board staler than the handler does), and the whole
+// function checks its clock before every read and every write, stops at CBB_SEED_BUDGET_MS and says how many days it left (the next tick does them). Never throws: every failure is logged and counted,
+// because an archive failure must never break the cycle that called it (Rule 5).
+const CBB_SEED_BUDGET_MS = 25000;
+export async function seedCbbArchive(env, dates) {
+    const out = { dates: dates.length, games: 0, seeded: 0, finalised: 0, updated: 0, moved: 0, removed: 0, settled: 0, skipped: 0, duplicates: 0, deferredDays: 0, errors: 0 };
+    const cfg = V2_LEAGUES.cbb;
+    const deadline = Date.now() + CBB_SEED_BUDGET_MS;
+    try { await ensureCbbTable(env.ARCHIVE_DB); } catch (e) { out.errors++; console.error('[CBB-ARCHIVE] the table is not ready, nothing written:', e && e.message); return out; }
+    const seen = new Set();   // an event ESPN lists on two days' boards is handled once, on the first
+    const add = (c) => { for (const k of Object.keys(c)) out[k] += c[k]; };
+    for (const date of dates) {
+        if (Date.now() > deadline) { out.deferredDays++; continue; }
+        let events;
+        try {
+            const u = `${ESPN_API_BASE}/sports/${cfg.espnSport}/${cfg.espnLeague}/scoreboard?dates=${date.replace(/-/g, '')}&${cfg.espnQuery}`;
+            const r = await fetch(u, { signal: AbortSignal.timeout(8000), cf: { cacheTtl: 15, cacheEverything: true, cacheKey: u } });
+            if (!r.ok) throw new Error(`ESPN answered ${r.status}`);
+            const j = await r.json();
+            if (!j || !Array.isArray(j.events)) throw new Error('ESPN answered without an events array');
+            events = j.events;
+        } catch (e) { out.errors++; console.error(`[CBB-ARCHIVE] ${date}: board not read, nothing written:`, e.message); continue; }
+        if (Date.now() > deadline) { out.deferredDays++; continue; }
+        let held;
+        try {
+            held = await readHeldCbb(env.ARCHIVE_DB, events.map((ev) => (ev && ev.id !== undefined && ev.id !== null ? String(ev.id) : '')).filter((id) => /^\d+$/.test(id)));
+        } catch (e) { out.errors++; console.error(`[CBB-ARCHIVE] ${date}: archive read failed, nothing written for this day:`, e.message); continue; }
+        const plan = planCbbDay(events, held, date, seen);
+        if (plan.upserts.length === 0 && plan.deletes.length === 0) { add(plan.counts); continue; }
+        if (Date.now() > deadline) { out.deferredDays++; continue; }
+        try { await writeCbbPlan(env.ARCHIVE_DB, plan); } catch (e) { out.errors++; console.error(`[CBB-ARCHIVE] ${date}: archive write failed, will retry next cycle:`, e.message); continue; }
+        add(plan.counts);
     }
     return out;
 }
@@ -9085,6 +9144,16 @@ async function handleJournalismCycle(env, opts = {}) {
     if (aflw.seeded > 0 || aflw.finalised > 0 || aflw.errors > 0) console.log(`[AFLW-ARCHIVE] ${JSON.stringify(aflw)}`);
   } catch (e) { console.error("[AFLW-ARCHIVE] step failed:", e.message); /* an AFLW archive failure must never block the journalism cycle */ }
 
+  // ── cbb archive seed (docs/CC-CMD-2026-12-02-cbb-client-step-2.md) ─────────────────────────────────
+  // The Division I board for yesterday, today and tomorrow (the FIELD day, as the AFLW step above), written to the cbb_games table (served on /context/date?include=cbb). Its own function and not a row of
+  // LEAGUES: see seedCbbArchive for why. Per tick it costs three cached ESPN reads and three D1 reads, and writes only what changed; it never throws, and the try/catch is for the day it does
+  // anyway (Rule 5): a cbb archive failure must never block the journalism cycle.
+  try {
+    const cbbDays = [-1, 0, 1].map(n => new Date(Date.parse(`${dateKey}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10));
+    const cbb = await seedCbbArchive(env, cbbDays);
+    if (cbb.seeded > 0 || cbb.finalised > 0 || cbb.updated > 0 || cbb.removed > 0 || cbb.errors > 0 || cbb.deferredDays > 0) console.log(`[CBB-ARCHIVE] ${JSON.stringify(cbb)}`);
+  } catch (e) { console.error("[CBB-ARCHIVE] step failed:", e.message); /* a cbb archive failure must never block the journalism cycle */ }
+
   // ── Morning WC Catch-Up Brief (UTC 11-13 / 7-9am ET) ─────────────────────
   // Logic lives in runWCMorningBrief() (module scope, above) so its result
   // can never short-circuit the rest of this cycle -- see that function's
@@ -12979,6 +13048,10 @@ export default {
                     return new Response(JSON.stringify({ ok: false, error: 'invalid date — expected YYYY-MM-DD' }),
                         { status: 400, headers: { ...CORS, 'Content-Type': 'application/json' } });
                 }
+                // include=cbb (docs/CC-CMD-2026-12-02-cbb-client-step-2.md): college basketball rows are in a table of their own (src/cbb-archive.js) and are served ONLY to a caller that asks. The default
+                // response is byte for byte what it was before: no cbb row, no read of that table, no new key. Names are comma-separated and compared lower-cased; anything not listed is ignored.
+                const includeRaw = url.searchParams.get('include');
+                const includeCbb = includeRaw !== null && includeRaw.split(',').map((x) => x.trim().toLowerCase()).includes('cbb');
                 const settled = await Promise.allSettled([
                     env.ARCHIVE_DB.prepare(
                         'SELECT * FROM regular_season_games WHERE date = ?'
@@ -13008,6 +13081,11 @@ export default {
                 if (br.status  === 'rejected') _errors.push({ source: 'briefs',     reason: String(br.reason?.message  || br.reason)  });
                 if (ser.status === 'rejected') _errors.push({ source: 'series',     reason: String(ser.reason?.message || ser.reason) });
                 if (st.status  === 'rejected') _errors.push({ source: 'standings',  reason: String(st.reason?.message  || st.reason)  });
+                let cbbRows = [];
+                if (includeCbb) {
+                    try { cbbRows = await cbbRowsForDate(env.ARCHIVE_DB, date); }
+                    catch (e) { _errors.push({ source: 'cbb', reason: String(e?.message || e) }); }
+                }
                 const payload = {
                     ok: true,
                     date,
@@ -13020,6 +13098,8 @@ export default {
                     standings: st.status  === 'fulfilled' ? (st.value.results  || []) : [],
                     _errors:   _errors.length ? _errors : undefined,
                 };
+                // The cbb rows go AFTER the others, and only when there are some: the payload above is built exactly as it was before include=cbb existed.
+                if (cbbRows.length > 0) payload.games.regular = payload.games.regular.concat(cbbRows);
                 return new Response(JSON.stringify(payload), {
                     headers: { ...CORS, 'Content-Type': 'application/json',
                                'Cache-Control': 'public,max-age=300' },
@@ -17629,6 +17709,10 @@ export default {
                 // Task 3): the runner that reads ESPN's core API, which answers 403 to this
                 // Worker, writes each body here; the five read sites read it. This route is
                 // the runner's only write path. The relay computes nothing for it (Rule 47).
+                // cbb_games added 2026-12-02 (docs/CC-CMD-2026-12-02-cbb-client-step-2.md): college basketball rows, one per ESPN event, written by seedCbbArchive
+                // (src/cbb-archive.js) and served by /context/date only with include=cbb. The worker is the only intended writer; listed so a runner can read the
+                // table to verify it and an operator can purge a bad day. The relay computes nothing for it (Rule 47).
+                'cbb_games',
                 CORE_MIRROR_TABLE];
             const tableName = sql.match(/(?:INTO|FROM|UPDATE|TABLE(?:\s+IF\s+NOT\s+EXISTS)?)\s+(\w+)/i)?.[1];
             if (tableName && !ALLOWED_TABLES.includes(tableName)) {

@@ -45,19 +45,28 @@ export const EXCLUDED = {
         reason: 'individual sport — same as atp',
         evidence: 'See atp. Both are `sport: \'tennis\'` in V2_LEAGUES.',
     },
-    // Decided 2026-12-02 (the owner: "Go with Claude's best recommendations"; it had been UNDECIDED for the day since cbb joined /v2/games). EXCLUDED FOR NOW, not for ever: the
-    // recommendation is to seed it when something reads it, and to thread the query first. Two reasons, each measured.
+}
+
+// A competition that reaches the archive by a function of its OWN, not by a row of the cron's LEAGUES table. The fourth declared state, added 2026-12-02 for cbb (the owner chose to seed it into
+// /context/date: docs/CC-CMD-2026-12-02-cbb-client-step-2.md). It is a claim about the source, so scripts/check-seed-coverage.mjs checks it: the named function must be exported and AWAITED by the
+// journalism cycle, the entry needs a label, a reason and evidence, a key may be in one state only, and the live half compares the archive's rows for the label with ESPN's played games BY EVENT ID.
+// `by` is the function, `label` the archive's `sport` for its rows, `since` the first ET day it covers (the live half expects no row before it), `table` where the rows are, and `contextQuery` what a
+// caller adds to /context/date/<day> to be served them (they are in a table of their own, so the default response is unchanged: src/cbb-archive.js says why).
+export const SEEDED_ELSEWHERE = {
     cbb: {
-        reason: 'no consumer yet, and the cron walkers would archive the wrong board: they do not read espnQuery',
+        by: 'seedCbbArchive',
+        label: 'CBB',
+        table: 'cbb_games',
+        contextQuery: 'include=cbb',
+        // The first ET day the seeder covers: its first journalism tick (2026-12-02) reads yesterday, today and tomorrow. A day before this has no CBB rows and is not a gap, so the live half of the gate does not expect any.
+        since: '2026-12-01',
+        why: 'a LEAGUES row would also feed the journalism slate lines, the odds snapshot and the brief queue (a cbb game is neither written about nor priced), and the three LEAGUES walkers read no per-row query, so they would archive ESPN\'s featured board instead of the Division I day; and its rows are in a table of their own because every reader of regular_season_games that takes a day\'s rows with no sport filter would otherwise treat 15 to 76 college games a day as pro games',
         evidence:
-            "Consumer: none. The client reads neither /v2/games?sport=cbb nor /cbbd (CONTRACTS.md, both sections STAGED; docs/CC-CMD-2026-12-02-cbb-client-step-2.md files the work). A date page " +
-            "lists what the archive holds, and nothing would link a college basketball page to it. " +
-            "The board: `espnQuery: 'groups=50&limit=400'` exists on V2_LEAGUES.cbb and is read by handleV2Games alone. The cron's three LEAGUES walkers (and the two other hard-coded lists " +
-            "that name ESPN leagues, found by review on 2026-12-02) build `scoreboard?dates=` with no per-row query, so a LEAGUES row for mens-college-basketball would archive ESPN's DEFAULT, " +
-            "featured board: 11 of the 66 events on 2026-12-01 and 1 of 76 on 2026-11-28 (outbox/cbb-source-probe-20261202T040022Z.json, seven ET days). A quiet partial archive is worse " +
-            "than none, because /context/date would list it as the day. Volume if seeded: 15 to 76 games a day on those seven days (Thanksgiving week), every 15 minutes. " +
-            "UNBLOCKED WHEN the client has a cbb section that wants date pages: thread espnQuery through the walkers first (a src change with its own check, as the CFB seed comment records for its own query), " +
-            "then add the row to LEAGUES, delete this entry, and backfill by date (the archive backfill workflows read ESPN by date, so nothing is lost by waiting).",
+            "Replaces the exclusion recorded earlier on 2026-12-02 (consumer: none; the walkers read no espnQuery). The consumer now exists: field-tonight builds its slate from /context/date and shows a card per cbb game " +
+            "(the owner's option C and conference set 2). The board: V2_LEAGUES.cbb.espnQuery 'groups=50&limit=400' is read by seedCbbArchive itself, the same query handleV2Games sends, because ESPN's default board is a " +
+            "featured subset: 11 of the 66 events on 2026-12-01 and 1 of 76 on 2026-11-28 (outbox/cbb-source-probe-20261202T040022Z.json, seven ET days). Volume: 15 to 76 games a day on those seven days (Thanksgiving week); " +
+            "one D1 read per day and no write for a settled game. The table: a first version wrote regular_season_games and an adversarial review measured the pollution (a college blowout as the Phase 3 headline, Night Stars " +
+            "1 to 31 games, the morning recap 16 of 16 college): src/cbb-archive.js. Precedent for a seeder of its own: seedAflwArchive, which is not on ESPN at all and so is outside this gate.",
     },
 }
 
@@ -90,8 +99,9 @@ export const SEEDED_BUT_INDIVIDUAL = ['pga']
  *  for a fixture, so it was testing the manifest's contents rather than the
  *  classifier's logic -- and it failed for a change that was correct. A pure
  *  function can be exercised against a fixture that no coverage decision moves. */
-export function classify (key, espnLeague, seededSlugs, excluded = EXCLUDED, undecided = UNDECIDED) {
+export function classify (key, espnLeague, seededSlugs, excluded = EXCLUDED, undecided = UNDECIDED, elsewhere = SEEDED_ELSEWHERE) {
     if (seededSlugs.has(espnLeague)) return 'seeded'
+    if (elsewhere[key]) return 'seeded-elsewhere'
     if (excluded[key]) return 'excluded'
     if (undecided[key]) return 'undecided'
     return 'undeclared'

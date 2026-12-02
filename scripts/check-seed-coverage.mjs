@@ -35,7 +35,8 @@
 // silent, which is the defect class this whole ask is about.
 
 import { readFileSync } from 'node:fs'
-import { EXCLUDED, UNDECIDED, classify } from '../src/seed-manifest.js'
+import { EXCLUDED, UNDECIDED, SEEDED_ELSEWHERE, classify } from '../src/seed-manifest.js'
+import { elsewhereCoverage, coverageProblems } from './seeded-coverage.mjs'
 
 const SRC = 'src/index.js'
 const src = readFileSync(SRC, 'latin1').replace(/\x00/g, '')
@@ -83,6 +84,55 @@ export function v2Leagues (src) {
     .map(m => ({ key: m[1], espnLeague: m[2] }))
 }
 
+// The fields of a V2_LEAGUES entry the live half needs to read a SEEDED-ELSEWHERE competition's board the way the relay does (the sport path, and the query that makes a board the whole day).
+// Absent is null here, and the live half falls back to the handler's own default ('soccer') the way handleV2Games does, never to a guess.
+export function v2Details (src) {
+  const i = src.indexOf('const V2_LEAGUES')
+  if (i < 0) return []
+  const blk = src.slice(i, src.indexOf('\n};', i))
+  const field = (b, name) => { const m = new RegExp(`${name}:\\s*'([^']*)'`).exec(b); return m ? m[1] : null }
+  return [...blk.matchAll(/'([a-z0-9_.]+)':\s*\{([^}]*espnLeague:\s*'[^']+'[^}]*)\}/g)]
+    .map(m => ({ key: m[1], espnLeague: field(m[2], 'espnLeague'), espnSport: field(m[2], 'espnSport'), espnQuery: field(m[2], 'espnQuery') }))
+}
+
+// The text of the journalism cycle: from its declaration to the next top-level function declaration. A call anywhere else (a helper nothing calls, a comment, a test route) is not the cycle calling it.
+export function cycleText (src) {
+  const i = src.indexOf('async function handleJournalismCycle(')
+  if (i < 0) return ''
+  const m = /\n(?:export )?(?:async )?function \w+\(/.exec(src.slice(i + 10))
+  return m ? src.slice(i, i + 10 + m.index) : src.slice(i)
+}
+
+// A competition seeded by a function of its own (SEEDED_ELSEWHERE) is only as real as the call: the declaration names the function, so the function must exist in the source and the journalism
+// cycle must call it, INSIDE the cycle (an earlier version accepted any `await name(env` substring in the file). A name that nothing calls would read as coverage while nothing archived the
+// competition, which is the silent fourth state this whole file exists to remove. `table` and `contextQuery`, when present, must be what the live half can use: a table name, and a query string
+// (`include=cbb`) that a caller adds to /context/date/<day> to be served rows that are not in the default response.
+export function elsewhereProblems (src, elsewhere) {
+  const out = []
+  for (const [key, e] of Object.entries(elsewhere)) {
+    if (!e.by || !new RegExp(`export async function ${e.by}\\(`).test(src)) out.push(`${key}: no exported function ${e.by} in the source`)
+    else if (!cycleText(src).includes(`await ${e.by}(env`)) out.push(`${key}: ${e.by} exists but the journalism cycle does not await it with the environment (a call outside the cycle is not the cycle calling it)`)
+    if (typeof e.label !== 'string' || e.label.trim() === '') out.push(`${key}: no archive label (the live half counts rows by it)`)
+    if (typeof e.why !== 'string' || e.why.length < 20) out.push(`${key}: no stated reason for a seeder of its own`)
+    if (typeof e.evidence !== 'string' || e.evidence.length < 20) out.push(`${key}: no evidence for it`)
+    if (typeof e.since !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(e.since)) out.push(`${key}: no first day (since: YYYY-MM-DD): the live half cannot tell a gap from a day before the seeder began`)
+    if (e.table !== undefined && (typeof e.table !== 'string' || !/^[a-z][a-z0-9_]*$/.test(e.table))) out.push(`${key}: the table is not a table name`)
+    if (e.contextQuery !== undefined && (typeof e.contextQuery !== 'string' || !/^[a-z]+=[a-z]+(,[a-z]+)*$/i.test(e.contextQuery))) out.push(`${key}: the context query is not one a caller can add to /context/date/<day>`)
+  }
+  return out
+}
+
+// Is a day one a seeded-elsewhere competition is expected to have rows for? From its first day on, inclusive; a day before the seeder began is no gap. ISO days compare as text.
+export function expectedOn (date, since) {
+  return date >= since
+}
+
+// A competition in two declared states reads as whichever the classifier meets first, and the other declaration rots unread: say so by name. `seededKeys` are V2_LEAGUES keys whose ESPN slug the cron seeds.
+export function declaredTwice (excluded, undecided, elsewhere, seededKeys) {
+  const all = [...Object.keys(excluded), ...Object.keys(undecided), ...Object.keys(elsewhere), ...seededKeys]
+  return [...new Set(all.filter((k, i) => all.indexOf(k) !== i))]
+}
+
 // ── self-test: the detector must be able to fail ────────────────────────────
 if (process.argv.includes('--self-test')) {
   const FIX = `
@@ -127,6 +177,58 @@ const V2_LEAGUES = {
   check('a seeded-but-individual row still classifies as seeded, not excluded',
     classify('pga', 'pga', seeded) === 'seeded',
     'golf is archived through a golf-aware path; individual:true is not an exclusion')
+  const ELSE = { fixture_else: { by: 'seedFixture', label: 'FIX', why: 'x'.repeat(30), evidence: 'y'.repeat(30), since: '2026-12-01' } }
+  check('a competition seeded by a function of its own classifies as seeded-elsewhere, not as undeclared',
+    classify('fixture_else', 'nope', seeded, EX, UN, ELSE) === 'seeded-elsewhere',
+    'a seeder that is not a row of the cron table is a declared state')
+  check('...and the cron table still wins: a competition that is also a LEAGUES row reads as seeded',
+    classify('fixture_else', 'mlb', seeded, EX, UN, ELSE) === 'seeded')
+  check('...and with no map given the live manifest is used, so cbb (declared there) is not undeclared',
+    classify('cbb', 'mens-college-basketball', seeded) !== 'undeclared',
+    'the default for the sixth argument is SEEDED_ELSEWHERE, the way the other two defaults are their manifests')
+  const GOOD_SRC = 'export async function seedFixture(env, dates) {}\nasync function handleJournalismCycle(env, opts = {}) {\n  await seedFixture(env, days);\n}\nasync function other(env) {}\n'
+  check('a seeded-elsewhere entry whose function exists and is awaited has no problem', elsewhereProblems(GOOD_SRC, ELSE).length === 0,
+    elsewhereProblems(GOOD_SRC, ELSE).join('; '))
+  check('...a function that does not exist is a problem', elsewhereProblems('await seedFixture(env, days);', ELSE).some(p => p.includes('no exported function')))
+  check('...a function nothing awaits is a problem (a name is not coverage)', elsewhereProblems('export async function seedFixture(env, dates) {}', ELSE).some(p => p.includes('does not await it')),
+    'exists but is never called')
+  const OUTSIDE = 'export async function seedFixture(env, dates) {}\nasync function handleJournalismCycle(env, opts = {}) {\n  noop();\n}\nasync function other(env) {\n  await seedFixture(env, days);\n}\n'
+  check('...a call OUTSIDE the journalism cycle (a helper nothing calls) is not the cycle calling it', elsewhereProblems(OUTSIDE, ELSE).some(p => p.includes('does not await it')), elsewhereProblems(OUTSIDE, ELSE).join('; '))
+  check('...and with no journalism cycle in the source at all, the call is not found', elsewhereProblems('export async function seedFixture(env, dates) {}\nawait seedFixture(env, days);', ELSE).some(p => p.includes('does not await it')))
+  check('cycleText runs from the cycle to the next top-level function and no further', cycleText(GOOD_SRC).includes('await seedFixture(env') && !cycleText(GOOD_SRC).includes('function other') && cycleText('async function handleJournalismCycle(env) { x }').includes('x'),
+    JSON.stringify(cycleText(GOOD_SRC)))
+  check('...a table that is not a name, and a context query a caller cannot add, are each a problem; an entry with neither is fine',
+    elsewhereProblems(GOOD_SRC, { a: { ...ELSE.fixture_else, table: 'Not A Table' } }).length === 1 && elsewhereProblems(GOOD_SRC, { a: { ...ELSE.fixture_else, contextQuery: 'x y' } }).length === 1
+      && elsewhereProblems(GOOD_SRC, { a: { ...ELSE.fixture_else, table: 'cbb_games', contextQuery: 'include=cbb' } }).length === 0 && elsewhereProblems(GOOD_SRC, ELSE).length === 0,
+    JSON.stringify([elsewhereProblems(GOOD_SRC, { a: { ...ELSE.fixture_else, table: 'Not A Table' } }), elsewhereProblems(GOOD_SRC, { a: { ...ELSE.fixture_else, contextQuery: 'x y' } })]))
+  // the coverage of a day, BY EVENT ID (a count is blind to a leftover offsetting a missing game)
+  { const ev = (id, name = 'STATUS_FINAL', completed = true) => ({ id, competitions: [{ status: { type: { name, completed } } }] })
+    const row = (id, score = 70) => ({ espn_event_id: id, home_score: score })
+    const ok = elsewhereCoverage([ev('1'), ev('2', 'STATUS_SCHEDULED', false)], [row('1'), row('2', null)])
+    check('a day whose rows are exactly the games ESPN played, each once, the finished one scored, has no problem', coverageProblems(ok).length === 0 && ok.expected === 2 && ok.held === 2, JSON.stringify(ok))
+    check('a played game with no row is missing', JSON.stringify(elsewhereCoverage([ev('1'), ev('2')], [row('1')]).missing) === '["2"]')
+    check('a canceled or postponed game is not expected, and its leftover row is a stray', (() => { const c = elsewhereCoverage([ev('1'), ev('2', 'STATUS_CANCELED', false), ev('3', 'STATUS_POSTPONED', false)], [row('1'), row('2', null), row('3', null)]); return c.expected === 1 && JSON.stringify(c.strays) === '["2","3"]' && c.missing.length === 0 })())
+    check('a leftover row OFFSETS a missing game in a count and not here: three rows for three expected games, one of them a stray, is a missing game AND a stray', (() => { const c = elsewhereCoverage([ev('1'), ev('2'), ev('3')], [row('1'), row('2'), row('9', null)]); return c.held === 3 && c.expected === 3 && JSON.stringify(c.missing) === '["3"]' && JSON.stringify(c.strays) === '["9"]' })())
+    check('an event held twice is named', JSON.stringify(elsewhereCoverage([ev('1')], [row('1'), row('1')]).duplicates) === '["1"]')
+    check('a finished game whose row has no score is unscored, and a game still to be played with no score is not', (() => { const c = elsewhereCoverage([ev('1'), ev('2', 'STATUS_SCHEDULED', false)], [row('1', null), row('2', null)]); return JSON.stringify(c.unscored) === '["1"]' })())
+    check('an id that is not an ESPN event id is no event on either side', (() => { const c = elsewhereCoverage([ev('x1'), ev('1')], [row('x1'), row('1')]); return c.expected === 1 && c.held === 2 && JSON.stringify(c.strays) === '["x1"]' })())
+    check('a board or a row list that is not a list is an empty one, not a crash', (() => { const c = elsewhereCoverage(null, undefined); return c.expected === 0 && c.held === 0 })())
+    check('every problem has its own named line', coverageProblems({ expected: 1, held: 1, missing: ['1'], strays: ['2'], duplicates: ['3'], unscored: ['4'] }).length === 4) }
+  check('...a missing label, reason or evidence is a problem each',
+    elsewhereProblems(GOOD_SRC, { a: { ...ELSE.fixture_else, label: '' } }).length === 1 && elsewhereProblems(GOOD_SRC, { a: { ...ELSE.fixture_else, why: 'short' } }).length === 1
+      && elsewhereProblems(GOOD_SRC, { a: { ...ELSE.fixture_else, evidence: undefined } }).length === 1)
+  check('a seeded-elsewhere entry with no first day, or one that is not a day, is a problem (the live half would call a day before the seeder began a gap)',
+    elsewhereProblems(GOOD_SRC, { a: { ...ELSE.fixture_else, since: undefined } }).length === 1 && elsewhereProblems(GOOD_SRC, { a: { ...ELSE.fixture_else, since: 'yesterday' } }).length === 1,
+    JSON.stringify(elsewhereProblems(GOOD_SRC, { a: { ...ELSE.fixture_else, since: 'yesterday' } })))
+  check('a seeded-elsewhere competition is expected from its first day on and not before (inclusive)',
+    ['2026-11-30', '2026-12-01', '2026-12-02'].map(d => expectedOn(d, '2026-12-01')).join() === 'false,true,true',
+    ['2026-11-30', '2026-12-01', '2026-12-02'].map(d => expectedOn(d, '2026-12-01')).join())
+  check('a key declared in two states is named, once, and a key in one state is not', JSON.stringify(declaredTwice({ a: 1, b: 1 }, { b: 1, c: 1 }, { d: 1 }, ['d', 'e'])) === '["b","d"]',
+    JSON.stringify(declaredTwice({ a: 1, b: 1 }, { b: 1, c: 1 }, { d: 1 }, ['d', 'e'])))
+  const det = v2Details("const V2_LEAGUES = {\n  'cbb': { sport: 'cbb', espnLeague: 'mens-college-basketball', espnSport: 'basketball', espnQuery: 'groups=50&limit=400' },\n  'epl': { sport: 'soccer', espnLeague: 'eng.1' },\n};")
+  check('v2Details reads the sport path and the query where an entry has them and says null where it does not',
+    det.length === 2 && det[0].espnSport === 'basketball' && det[0].espnQuery === 'groups=50&limit=400' && det[1].espnLeague === 'eng.1' && det[1].espnSport === null && det[1].espnQuery === null,
+    JSON.stringify(det))
   check('the LEAGUES_LOCAL drift is visible on the fixture',
     c.filter(r => !l.includes(r.league)).length === 1)
   // archivedCount: golf is archived as sport=golf, league=PGA Tour.
@@ -146,6 +248,12 @@ const V2_LEAGUES = {
     readFileSync(new URL(import.meta.url), 'utf8').includes(['archive:', 'archivedCount(games, r)'].join(' ')),
     'a source-text assertion: the live half needs the network and cannot run here. The needle is built from parts so ' +
     'that this line does not contain it, or the assertion could never fail')
+  check('the live half judges a seeded-elsewhere competition by EVERY game ESPN played, by event id, not by a count',
+    readFileSync(new URL(import.meta.url), 'utf8').includes(['elsewhereRows.filter(r => r.cov !== null', '&& coverageProblems(r.cov).length > 0)'].join(' ')),
+    'a source-text assertion, as the one above: the live half needs the network. The needle is built from parts so that this line does not contain it')
+  check('the live half reads the archive WITH the context query of the competition (a table of its own is not in the default response)',
+    readFileSync(new URL(import.meta.url), 'utf8').includes(['/context/date/${date}', '?${e.contextQuery}'].join('')),
+    'a source-text assertion, as the ones above; the needle is built from parts so that this line does not contain it')
   console.log(`\n${fail === 0 ? 'PASS' : 'FAIL'}  ${pass}/${pass + fail} self-test(s)\n`)
   process.exit(fail === 0 ? 0 : 1)
 }
@@ -164,11 +272,13 @@ check('the two tables are not the same table', cron.length !== v2.length || cron
   `both parsed to ${cron.length} — one regex is probably matching the other's block`)
 
 // ── ask 1: every fetchable competition is declared ───────────────────────────
-const byState = { seeded: [], excluded: [], undecided: [], undeclared: [] }
+const byState = { seeded: [], 'seeded-elsewhere': [], excluded: [], undecided: [], undeclared: [] }
 for (const { key, espnLeague } of v2) byState[classify(key, espnLeague, seededSlugs)].push(`${key} (${espnLeague})`)
 
-console.log(`\n  ${v2.length} fetchable competition(s): ${byState.seeded.length} seeded, ` +
+console.log(`\n  ${v2.length} fetchable competition(s): ${byState.seeded.length} seeded, ${byState['seeded-elsewhere'].length} seeded by a function of their own, ` +
             `${byState.excluded.length} excluded, ${byState.undecided.length} undecided\n`)
+for (const k of byState['seeded-elsewhere']) console.log(`    SEEDED ELSEWHERE  ${k}`)
+if (byState['seeded-elsewhere'].length) console.log('')
 for (const k of byState.undecided) console.log(`    UNDECIDED  ${k}`)
 if (byState.undecided.length) console.log('')
 
@@ -181,9 +291,17 @@ check('no competition is fetchable and declared nowhere',
 // A manifest entry for a competition that is no longer fetchable is dead weight
 // that reads as a live decision.
 const v2Keys = new Set(v2.map(r => r.key))
-const orphans = [...Object.keys(EXCLUDED), ...Object.keys(UNDECIDED)].filter(k => !v2Keys.has(k))
+const orphans = [...Object.keys(EXCLUDED), ...Object.keys(UNDECIDED), ...Object.keys(SEEDED_ELSEWHERE)].filter(k => !v2Keys.has(k))
 check('no manifest entry names a competition the relay cannot fetch', orphans.length === 0,
   `${orphans.join(', ')} — removed from V2_LEAGUES but still declared`)
+
+// The fourth declared state is a CLAIM about the source, so the claim is checked against it, and a key may be in one state only.
+const elsewhereBad = elsewhereProblems(src, SEEDED_ELSEWHERE)
+check('every competition seeded by a function of its own names a function the journalism cycle awaits, an archive label, a reason and evidence', elsewhereBad.length === 0, elsewhereBad.join('\n        → '))
+const seededKeys = v2.filter(r => seededSlugs.has(r.espnLeague)).map(r => r.key)
+const twice = declaredTwice(EXCLUDED, UNDECIDED, SEEDED_ELSEWHERE, seededKeys)
+check('no competition is declared in two states at once (seeded by the cron table, excluded, undecided, seeded elsewhere)', twice.length === 0, `${twice.join(', ')} — one of the declarations is stale`)
+check('the seeded-elsewhere map was read, not empty (a gate whose manifest import broke would pass over nothing)', Object.keys(SEEDED_ELSEWHERE).length >= 1, `${Object.keys(SEEDED_ELSEWHERE).length} entr(ies)`)
 
 // An exclusion without a reason is a silence with extra steps.
 const reasonless = Object.entries(EXCLUDED).filter(([, v]) => !v.reason || v.reason.length < 20).map(([k]) => k)
@@ -291,6 +409,41 @@ if (process.argv.includes('--live')) {
   if (unreachable.length)
     console.log(`\n  ${unreachable.length} competition(s) ESPN did not answer for; not counted either way:` +
                 `\n    ${unreachable.map(r => r.label).join(', ')}`)
+
+  // The competitions seeded by a function of their own: the board is read the way the RELAY reads it (the sport path and the query that makes it the whole day), and the archive's rows are read the way a
+  // consumer reads them (for a table of its own, with the query that serves it: `?include=cbb`). The two are compared BY EVENT ID (elsewhereCoverage): every game ESPN played has a row, no row is held
+  // for a game ESPN does not list as played, none is held twice, and every finished game is scored. A count is not enough: a canceled game's leftover row offsets a missing one.
+  const details = v2Details(src)
+  const elsewhereRows = []
+  for (const [key, e] of Object.entries(SEEDED_ELSEWHERE)) {
+    if (!expectedOn(date, e.since)) { elsewhereRows.push({ key, label: e.label, cov: null, before: e.since }); continue }
+    const d = details.find(x => x.key === key)
+    let cov = null, why = null
+    if (!d) why = 'not in V2_LEAGUES'
+    else {
+      const u = `${ESPN}/${d.espnSport !== null ? d.espnSport : 'soccer'}/${d.espnLeague}/scoreboard?dates=${espnDate}${d.espnQuery ? '&' + d.espnQuery : ''}`
+      let events = null, held = null
+      try { const j = await (await fetch(u)).json(); if (Array.isArray(j.events)) events = j.events } catch { /* events stays null */ }
+      try {
+        const r = e.contextQuery ? await fetch(`${RELAY}/context/date/${date}?${e.contextQuery}`) : null
+        const body = r === null ? ctx : r.ok ? await r.json() : null
+        if (body && body.games && !Array.isArray(body.games)) held = [...(body.games.regular ?? []), ...(body.games.postseason ?? [])].filter(g => g.sport === e.label)
+      } catch { /* held stays null */ }
+      if (events === null) why = 'ESPN did not answer'
+      else if (held === null) why = 'the archive did not answer'
+      else cov = elsewhereCoverage(events, held)
+    }
+    elsewhereRows.push({ key, label: e.label, cov, why })
+  }
+  console.log('\n  seeded by a function of their own       ESPN played  archive rows  missing  strays  duplicate  unscored')
+  for (const r of elsewhereRows)
+    console.log(`  ${String(r.label).padEnd(38)} ${r.cov ? `${String(r.cov.expected).padStart(11)} ${String(r.cov.held).padStart(13)} ${String(r.cov.missing.length).padStart(8)} ${String(r.cov.strays.length).padStart(7)} ${String(r.cov.duplicates.length).padStart(10)} ${String(r.cov.unscored.length).padStart(9)}${coverageProblems(r.cov).length ? '   GAP' : ''}` : `  not counted: ${r.why ?? `before ${r.before}: the seeder had not begun`}`}`)
+  const elsewhereUnreadable = elsewhereRows.filter(r => r.cov === null && r.why)
+  const elsewhereGaps = elsewhereRows.filter(r => r.cov !== null && coverageProblems(r.cov).length > 0)
+  check('every competition seeded by a function of its own holds exactly the games ESPN played that day, each once, every finished one scored', elsewhereGaps.length === 0,
+    elsewhereGaps.map(g => `${g.label} — ${coverageProblems(g.cov).join('; ')}`).join('\n        → '))
+  if (elsewhereUnreadable.length)
+    console.log(`\n  ${elsewhereUnreadable.length} seeded-elsewhere competition(s) not counted either way: ${elsewhereUnreadable.map(r => `${r.label} (${r.why})`).join(', ')}`)
 }
 
 console.log(`\n${fail === 0 ? 'PASS' : 'FAIL'}  ${pass}/${pass + fail} checks passed`)

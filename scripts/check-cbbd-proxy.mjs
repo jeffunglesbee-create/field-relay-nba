@@ -42,8 +42,10 @@ class PinnedDate extends RealDate {
 globalThis.Date = PinnedDate;
 
 const INDEX = resolve(process.env.INDEX_MODULE || 'src/index.js');
-const worker = (await import(pathToFileURL(INDEX).href)).default;
+const mod = await import(pathToFileURL(INDEX).href);
+const worker = mod.default;
 const cbbd = await import(pathToFileURL(resolve(dirname(INDEX), 'cbbd.js')).href);
+const arch = await import(pathToFileURL(resolve(dirname(INDEX), 'cbb-archive.js')).href);
 const DEPLOY = resolve(process.env.DEPLOY_YML || '.github/workflows/deploy.yml');
 
 // ── fixtures ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -64,9 +66,11 @@ const timeouts = [];
 const realTimeout = AbortSignal.timeout.bind(AbortSignal);
 AbortSignal.timeout = (ms) => { timeouts.push(ms); return realTimeout(ms); };
 const SECRET_DETAIL = 'secret-vendor-detail-9f3';   // text a vendor body or a thrown error carries that must never reach a client
+let stubHook = null;   // a test may answer some URLs itself (the cbb archive seed's ESPN reads, day by day); a hook that returns nothing leaves the URL to the stub below
 globalThis.fetch = async (input, init = {}) => {
   const url = String(typeof input === 'string' ? input : input.url);
   seen.push({ url, init });
+  if (stubHook) { const h = await stubHook(url, init); if (h !== undefined) return h; }
   if (/^https:\/\/site\.api\.espn\.com\/apis\/site\/v2\/sports\/(basketball\/(mens-college-basketball|wnba|nba)|football\/nfl|australian-football\/afl)\/scoreboard\?dates=\d{8}/.test(url)) {
     return Response.json({ leagues: [{ abbreviation: 'NCAAM' }], events: espnEvents });
   }
@@ -930,6 +934,250 @@ const CREDIT = 'Data provided by CollegeBasketballData.com.';
   eq('X15j ... and a whole number of milliseconds from 1 to 20000 is the wait, as a string (a wrangler var) or a number', [w('1'), w('50'), w('20000'), w(750), w(' 120 ')], [1, 50, 20000, 750, 120]);
 }
 
+// ═════════════════════════ the cbb archive (2026-12-02): seedCbbArchive over a table of its own, and /context/date?include=cbb ═════════════════════════
+// WHY THIS EXISTS: the first version of this seeder wrote cbb rows into regular_season_games through /archive/game. An adversarial review measured what that did to every reader that takes a day of
+// rows with no sport filter (a college blowout became the Phase 3 headline, Night Stars went from 1 game to 31, the morning recap was 16 of 16 college), and found a canceled game left in the archive,
+// a rescheduled one held twice, and a tip time frozen at ESPN placeholder. Rows are now in cbb_games (src/cbb-archive.js), served only on /context/date?include=cbb, one row per ESPN event.
+// The five captured events are REAL. The D1 here RECORDS the statements the seeder sends and answers the held-rows read from a list given by the test; the SQL itself is run on a real SQLite by
+// scripts/check-cbb-archive-sql.mjs (Node 22, its own workflow): this check is the one the deploy gate runs on whatever Node the runner has, so it takes no engine.
+const SEED_URL = (d) => `https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=${d.replace(/-/g, '')}&groups=50&limit=400`;
+const norm = (sql) => String(sql).replace(/\s+/g, ' ').trim();
+const UP = norm(arch.CBB_UPSERT_SQL), DEL = norm(arch.CBB_DELETE_SQL);
+const HELD_SQL = (n) => `SELECT espn_event_id, id, date, home, away, home_team_id, away_team_id, home_score, venue, streams, phase, start_time FROM cbb_games WHERE espn_event_id IN (${Array(n).fill('?').join(', ')})`;
+// held: rows the archive already has (any day), answered to the held-rows read by the event ids bound to it. cbb / main: the context route's reads by date.
+const mkD1 = ({ held = [], cbb = {}, main = {}, failRead = false, malformed = false, failWrite = false, failDdl = false, failCbbRead = false, onWrite = null, onRead = null } = {}) => {
+  const reads = [], batches = [];
+  const answer = (q, binds) => {
+    if (q.includes('FROM cbb_games WHERE espn_event_id IN')) { if (failRead) throw new Error('D1_ERROR: the held read failed'); if (malformed) return {}; return { results: held.filter(r => binds.includes(String(r.espn_event_id))) }; }
+    if (q.includes('FROM cbb_games WHERE date = ?')) { if (failCbbRead) throw new Error('D1_ERROR: the cbb read failed'); return { results: cbb[binds[0]] ?? [] }; }
+    if (q.includes('FROM regular_season_games WHERE date = ?')) return { results: main[binds[0]] ?? [] };
+    return { results: [] };   // postseason_games, briefs, postseason_series
+  };
+  const stmt = (sql, binds = []) => ({ sql, binds, bind: (...a) => stmt(sql, a),
+    all: async () => { const q = norm(sql); reads.push({ sql: q, binds }); if (onRead) onRead(); return answer(q, binds); },
+    run: async () => ({ success: true }) });
+  return { reads, batches, prepare: (sql) => stmt(sql),
+    batch: async (stmts) => {
+      const ddl = stmts.every(x => /^\s*CREATE /i.test(x.sql));
+      if (ddl && failDdl) throw new Error('D1_ERROR: the ddl failed');
+      if (!ddl && failWrite) throw new Error('D1_ERROR: the write failed');
+      batches.push(stmts.map(x => ({ sql: norm(x.sql), binds: x.binds })));
+      if (!ddl && onWrite) onWrite(batches.length);
+      return stmts.map(() => ({ success: true }));
+    } };
+};
+// dates: the days asked; boards: day -> events, or { status } for a refusal, or { raw } for a body; db: the recording D1; onEspn(day): called when ESPN is read for a day.
+async function seed(dates, { boards = {}, db = mkD1(), env = null, onEspn = null } = {}) {
+  const espnUrls = [];
+  stubHook = async (url) => {
+    const m = /^https:\/\/site\.api\.espn\.com\/apis\/site\/v2\/sports\/basketball\/mens-college-basketball\/scoreboard\?dates=(\d{4})(\d{2})(\d{2})&groups=50&limit=400$/.exec(url);
+    if (!m) return undefined;
+    espnUrls.push(url);
+    const day = `${m[1]}-${m[2]}-${m[3]}`;
+    if (onEspn) onEspn(day);
+    const b = Object.hasOwn(boards, day) ? boards[day] : FIVE;
+    if (b && b.raw !== undefined) return Response.json(b.raw);
+    return b && b.status ? new Response(JSON.stringify({ events: [] }), { status: b.status }) : Response.json({ events: b });   // a refusal still carries a valid empty board: only the status says it failed
+  };
+  try {
+    const out = await mod.seedCbbArchive(env ?? { ARCHIVE_DB: db }, dates);
+    return { out, espnUrls, db, ddl: db.batches.filter(b => /^CREATE /.test(b[0].sql)), writes: db.batches.filter(b => !/^CREATE /.test(b[0].sql)), reads: db.reads };
+  } finally { stubHook = null; }
+}
+const counts = (over, dates = 1) => ({ dates, games: 0, seeded: 0, finalised: 0, updated: 0, moved: 0, removed: 0, settled: 0, skipped: 0, duplicates: 0, deferredDays: 0, errors: 0, ...over });
+// The statement's binds for each of the four games the five captured events make on 2026-12-01 (the canceled one makes none), literal: ESPN id, the id the table keys, label twice, date, SHORT names,
+// ESPN team ids, scores, venue, broadcasters, the season slug, the start as sent, and the score again (the finalized_at stamp is made from it).
+const B_UCLA = ['401921875', 'CBB_2026-12-01_e401921875', 'CBB', 'CBB', '2026-12-01', 'UCLA', 'Oregon', '26', '2483', null, null, 'Pauley Pavilion', 'FS1', 'regular-season', '2026-12-02T03:00Z', null];
+const B_FLA = ['401906775', 'CBB_2026-12-01_e401906775', 'CBB', 'CBB', '2026-12-01', 'Florida', 'Duke', '57', '150', null, null, 'Tower Hill Arena', 'ESPN', 'regular-season', '2026-12-02T02:30Z', null];
+const B_ARI = ['401909744', 'CBB_2026-12-01_e401909744', 'CBB', 'CBB', '2026-12-01', 'Arizona', 'LSU N Orleans', '12', '2443', 97, 63, 'McKale Center at ALKEME Arena', 'ESPN+', 'regular-season', '2026-12-02T02:00Z', 97];
+const B_GEO = ['401906785', 'CBB_2026-12-01_e401906785', 'CBB', 'CBB', '2026-12-01', 'Georgia', 'Boston College', '61', '103', 68, 61, 'Stegeman Coliseum', 'ESPN2', 'regular-season', '2026-12-01T22:00Z', 68];
+// The same four as D1 returns them from the held-rows read.
+const H_UCLA = { espn_event_id: '401921875', id: 'CBB_2026-12-01_e401921875', date: '2026-12-01', home: 'UCLA', away: 'Oregon', home_team_id: '26', away_team_id: '2483', home_score: null, venue: 'Pauley Pavilion', streams: 'FS1', phase: 'regular-season', start_time: '2026-12-02T03:00Z' };
+const H_FLA = { espn_event_id: '401906775', id: 'CBB_2026-12-01_e401906775', date: '2026-12-01', home: 'Florida', away: 'Duke', home_team_id: '57', away_team_id: '150', home_score: null, venue: 'Tower Hill Arena', streams: 'ESPN', phase: 'regular-season', start_time: '2026-12-02T02:30Z' };
+const H_ARI = { espn_event_id: '401909744', id: 'CBB_2026-12-01_e401909744', date: '2026-12-01', home: 'Arizona', away: 'LSU N Orleans', home_team_id: '12', away_team_id: '2443', home_score: 97, venue: 'McKale Center at ALKEME Arena', streams: 'ESPN+', phase: 'regular-season', start_time: '2026-12-02T02:00Z' };
+const H_GEO = { espn_event_id: '401906785', id: 'CBB_2026-12-01_e401906785', date: '2026-12-01', home: 'Georgia', away: 'Boston College', home_team_id: '61', away_team_id: '103', home_score: 68, venue: 'Stegeman Coliseum', streams: 'ESPN2', phase: 'regular-season', start_time: '2026-12-01T22:00Z' };
+const ALL_SETTLED = [H_UCLA, H_FLA, H_ARI, H_GEO];
+{
+  const r = await seed(['2026-12-01']);
+  eq('Y1 a day with nothing archived: the four games played are written (the canceled one is not), two in progress as skeletons and two finals, counted exactly',
+     r.out, counts({ games: 4, seeded: 2, finalised: 2, skipped: 1 }));
+  eq('Y1b the table is made first, by one batch of its two statements (the table, then its date index), and before anything is read', [r.ddl.length, r.ddl[0].map(x => x.sql.replace(/^(CREATE (?:TABLE|INDEX) IF NOT EXISTS \S+).*$/, '$1'))], [1, ['CREATE TABLE IF NOT EXISTS cbb_games', 'CREATE INDEX IF NOT EXISTS idx_cbb_games_date']]);
+  eq('Y1c the board is the Division I board with the query the handler sends, read once; the archive is read ONCE for the day, for the five event ids of the board (the canceled game too, so a held row for it can be removed), from any day',
+     [r.espnUrls, r.reads.map(x => [x.sql, x.binds])], [[SEED_URL('2026-12-01')], [[HELD_SQL(5), ['401921875', '401906775', '401909496', '401909744', '401906785']]]]);
+  eq('Y1d one batch writes the four games, each with the archive upsert statement, in board order, binds literal: the skeletons have no score (and so no finalized stamp), the finals both scores and the stamp made from the first',
+     [r.writes.length, r.writes[0].map(x => x.sql === UP), r.writes[0].map(x => x.binds)], [1, [true, true, true, true], [B_UCLA, B_FLA, B_ARI, B_GEO]]);
+  eq('Y1e the label is CBB (the archive label, not ESPN NCAAM), the names are the SHORT names, the id is CBB_<date>_e<ESPN id>, and went_to_ot is not a column of this table (unknown is not stored, not guessed)',
+     [r.writes[0].every(x => x.binds[2] === 'CBB' && x.binds[3] === 'CBB' && x.binds[1] === `CBB_2026-12-01_e${x.binds[0]}`), UP.includes('went_to_ot')], [true, false]);
+  eq('Y1f the upsert statement, by fragments of its own text (not circular: the engine runs it in scripts/check-cbb-archive-sql.mjs): an INSERT into cbb_games keyed on the ESPN event id, the id and date following the event, a value not sent never erasing one held, the finalized stamp first-write-wins and made from the score',
+     ['INSERT INTO cbb_games', 'ON CONFLICT(espn_event_id) DO UPDATE SET', 'id            = excluded.id', 'date          = excluded.date', 'venue         = COALESCE(excluded.venue, venue)', 'streams       = COALESCE(excluded.streams, streams)', 'start_time    = COALESCE(excluded.start_time, start_time)', 'home_score    = COALESCE(excluded.home_score, home_score)', 'finalized_at  = COALESCE(finalized_at, excluded.finalized_at)', "CASE WHEN ? IS NOT NULL THEN datetime('now') ELSE NULL END"].map(f => norm(arch.CBB_UPSERT_SQL).includes(norm(f))),
+     Array(10).fill(true));
+}
+{
+  const settled = await seed(['2026-12-01'], { db: mkD1({ held: ALL_SETTLED }) });
+  eq('Y2 a day already archived writes NOTHING: a skeleton equal to what ESPN says, and a scored row, are settled; the table is still made and the held rows read', [settled.out, settled.writes.length, settled.ddl.length, settled.reads.length], [counts({ games: 4, settled: 4, skipped: 1 }), 0, 1, 1]);
+  const numeric = await seed(['2026-12-01'], { db: mkD1({ held: ALL_SETTLED.map(h => ({ ...h, espn_event_id: Number(h.espn_event_id) })) }) });
+  eq('Y2b an event id the database returns as a NUMBER still matches the board id (a string): the day is settled, nothing is written', [numeric.out.settled, numeric.writes.length], [4, 0]);
+  const shared = mkD1({ held: ALL_SETTLED });
+  const first = await seed(['2026-12-01'], { db: shared });
+  const n0 = shared.batches.length;
+  await seed(['2026-12-01'], { db: shared });
+  eq('Y2c the table is made once per database, not once per tick: a second seed on the same database sends no DDL (the batches it added: none are CREATE), and the database saw exactly one DDL batch in all', [first.ddl.length, shared.batches.slice(n0).filter(b => /^CREATE /.test(b[0].sql)).length, shared.batches.filter(b => /^CREATE /.test(b[0].sql)).length], [1, 0, 1]);
+  const placeholder = await seed(['2026-12-01'], { db: mkD1({ held: [{ ...H_UCLA, start_time: '2026-12-02T05:00Z', venue: null, streams: null }, H_FLA, H_ARI, H_GEO] }) });
+  eq('Y3 a skeleton whose tip time, venue and broadcaster ESPN has since resolved (it first saw a placeholder) is written again with the new values, and nothing else is written', [placeholder.out, placeholder.writes.map(b => b.map(x => x.binds))], [counts({ games: 4, updated: 1, settled: 3, skipped: 1 }), [[B_UCLA]]]);
+  const each = {};
+  for (const [field, was] of [['date', '2026-12-03'], ['home', 'Old Home'], ['away', 'Old Away'], ['home_team_id', '1'], ['away_team_id', '2'], ['venue', 'Old Arena'], ['streams', 'Old TV'], ['phase', 'postseason'], ['start_time', '2026-12-02T05:00Z']]) {
+    const one = await seed(['2026-12-01'], { db: mkD1({ held: [{ ...H_UCLA, [field]: was }, H_FLA, H_ARI, H_GEO] }) });
+    each[field] = [one.out.updated, one.writes.length && one.writes[0].length];
+  }
+  eq('Y3c each field a game can change is a reason to write on its own (the date, either name, either team id, the venue, the broadcaster, the season slug, the tip time): a row that differs in exactly one of them is written once',
+     each, { date: [1, 1], home: [1, 1], away: [1, 1], home_team_id: [1, 1], away_team_id: [1, 1], venue: [1, 1], streams: [1, 1], phase: [1, 1], start_time: [1, 1] });
+  const noVenue = { ...E.halftime, competitions: [{ ...E.halftime.competitions[0], venue: undefined, broadcasts: [], geoBroadcasts: [] }] };
+  const omitted = await seed(['2026-12-01'], { boards: { '2026-12-01': [noVenue] }, db: mkD1({ held: [H_UCLA] }) });
+  eq('Y3b a value ESPN OMITS never erases one the archive holds: ESPN sends no venue and no broadcaster, the row keeps both and nothing is written', [omitted.out, omitted.writes.length], [counts({ games: 1, settled: 1 }), 0]);
+  const moved = await seed(['2026-12-01'], { db: mkD1({ held: [{ ...H_UCLA, id: 'CBB_2026-12-03_e401921875', date: '2026-12-03' }, H_FLA, H_ARI, H_GEO] }) });
+  eq('Y4 a game ESPN has moved to another day MOVES its row (one write, the new date and id under the same ESPN id): no second row can exist for an event, because the table is keyed by it', [moved.out, moved.writes.map(b => b.map(x => x.binds))], [counts({ games: 4, updated: 1, moved: 1, settled: 3, skipped: 1 }), [[B_UCLA]]]);
+  const movedFinal = await seed(['2026-12-01'], { db: mkD1({ held: [H_UCLA, H_FLA, H_ARI, { ...H_GEO, home_score: null, id: 'CBB_2026-11-30_e401906785', date: '2026-11-30' }] }) });
+  eq('Y4b ... a held skeleton under another day whose game ESPN now lists FINAL here is written with its scores and counted as moved', [movedFinal.out, movedFinal.writes.map(b => b.map(x => x.binds))], [counts({ games: 4, finalised: 1, moved: 1, settled: 3, skipped: 1 }), [[B_GEO]]]);
+}
+{
+  const gone = { espn_event_id: '401909496', id: 'CBB_2026-12-01_e401909496', date: '2026-12-01', home: 'X', away: 'Y', home_score: null };
+  const del = await seed(['2026-12-01'], { db: mkD1({ held: [...ALL_SETTLED, gone] }) });
+  eq('Y5 a game ESPN lists STATUS_CANCELED that the archive holds with no score is DELETED, by its ESPN id, with the statement that refuses a scored row', [del.out, del.writes.map(b => b.map(x => [x.sql === DEL, x.binds]))], [counts({ games: 4, settled: 4, removed: 1 }), [[[true, ['401909496']]]]]);
+  eq('Y5b ... and the statement itself carries the guard (home_score IS NULL), so a delete decided from a stale read cannot remove a row a score has reached since', DEL, 'DELETE FROM cbb_games WHERE espn_event_id = ? AND home_score IS NULL');
+  const kept = await seed(['2026-12-01'], { db: mkD1({ held: [...ALL_SETTLED, { ...gone, home_score: 0 }] }) });
+  eq('Y5c a canceled game whose row HAS a score (0 is a score) is not deleted: counted skipped, nothing written', [kept.out, kept.writes.length], [counts({ games: 4, settled: 4, skipped: 1 }), 0]);
+  const both = await seed(['2026-12-01'], { db: mkD1({ held: [{ ...H_UCLA, venue: null }, H_FLA, H_ARI, H_GEO, gone] }) });
+  eq('Y5e a day with a change and a removal writes them in ONE batch, the upsert first and the delete after it', [both.writes.length, both.writes[0].map(x => (x.sql === UP ? 'upsert' : x.sql === DEL ? 'delete' : 'other'))], [1, ['upsert', 'delete']]);
+  const absent = await seed(['2026-12-01'], { boards: { '2026-12-01': [E.inProgress, E.rankedFinal, E.overtimeFinal] }, db: mkD1({ held: [H_UCLA, H_FLA, H_ARI, H_GEO, { espn_event_id: '999', home_score: null }] }) });
+  eq('Y5d an event ESPN does NOT list (a partial board) is never deleted: the held row for it is not even read, and nothing is written', [absent.out.removed, absent.writes.length, absent.reads[0].binds.includes('999')], [0, 0, false]);
+}
+{
+  const fin = await seed(['2026-12-01'], { db: mkD1({ held: [H_UCLA, H_FLA, { ...H_ARI, home_score: null }, H_GEO] }) });
+  eq('Y6 a final whose held row has NO score is written with its scores (one write; the skeletons and the scored row are settled)', [fin.out, fin.writes.map(b => b.map(x => x.binds))], [counts({ games: 4, finalised: 1, settled: 3, skipped: 1 }), [[B_ARI]]]);
+  const zero = await seed(['2026-12-01'], { db: mkD1({ held: [H_UCLA, H_FLA, H_ARI, { ...H_GEO, home_score: 0 }] }) });
+  eq('Y6b a row scored 0 is a scored row (0 is a score, not an absence): the overtime final is settled', [zero.out.settled, zero.out.finalised, zero.writes.length], [4, 0, 0]);
+  const blank = { ...E.rankedFinal, competitions: [{ ...E.rankedFinal.competitions[0], competitors: E.rankedFinal.competitions[0].competitors.map(t => (t.homeAway === 'away' ? { ...t, score: '' } : t)) }] };
+  const unscored = await seed(['2026-12-01'], { boards: { '2026-12-01': [blank] }, db: mkD1() });
+  eq('Y6c a game ESPN calls over with a score missing is NOT written as final (a final always has both scores): counted skipped, nothing is written for it', [unscored.out, unscored.writes.length], [counts({ skipped: 1 }), 0]);
+}
+{
+  const espn = await seed(['2026-12-01', '2026-12-02'], { boards: { '2026-12-01': { status: 500 } } });
+  eq('Y7 a day whose ESPN read fails is skipped and counted (no archive read, no write for it) and the next day is still done', [espn.out.errors, espn.out.games, espn.reads.length, espn.writes.length], [1, 4, 1, 1]);
+  const noEvents = await seed(['2026-12-01'], { boards: { '2026-12-01': { raw: { leagues: [] } } } });
+  eq('Y7b a 200 from ESPN that carries no events array is a failure, not an empty day: counted, nothing read from the archive, nothing written', [noEvents.out.errors, noEvents.reads.length, noEvents.writes.length], [1, 0, 0]);
+  const bad = await seed(['2026-12-01'], { db: mkD1({ failRead: true }) });
+  eq('Y8 a day whose archive read FAILS is skipped whole: nothing is written (a write made blind is a guess), the failure is counted, and nothing throws', [bad.out.errors, bad.out.games, bad.writes.length], [1, 0, 0]);
+  const mal = await seed(['2026-12-01'], { db: mkD1({ malformed: true }) });
+  eq('Y8b a D1 answer with no results array is a failure too, not an empty archive (which would write every game)', [mal.out.errors, mal.writes.length], [1, 0]);
+  const wf = await seed(['2026-12-01'], { db: mkD1({ failWrite: true }) });
+  eq('Y9 a write that fails is counted and never raised, and what the day would have written is NOT counted as written (the next tick tries again)', [wf.out.errors, wf.out.games, wf.out.seeded, wf.out.finalised], [1, 0, 0, 0]);
+  const none = await seed(['2026-12-01'], { env: {} });
+  eq('Y10 with no ARCHIVE_DB binding at all it does not throw: it counts the failure and reads nothing from ESPN (there is nowhere to write)', [none.out, none.espnUrls.length], [counts({ errors: 1 }), 0]);
+  const noDdl = await seed(['2026-12-01'], { db: mkD1({ failDdl: true }) });
+  eq('Y10b a table that cannot be made: counted, nothing read, nothing written', [noDdl.out, noDdl.espnUrls.length, noDdl.writes.length], [counts({ errors: 1 }), 0, 0]);
+}
+{
+  const r = await seed(['2026-11-30', '2026-12-01', '2026-12-02'], { boards: { '2026-11-30': [], '2026-12-01': [E.halftime], '2026-12-02': [E.halftime, E.inProgress] } });
+  eq('Y11 three days are three ESPN reads in order and, for the days that have games, one archive read each; a day with no games reads and writes nothing', [r.espnUrls, r.reads.map(x => x.binds)], [['2026-11-30', '2026-12-01', '2026-12-02'].map(SEED_URL), [['401921875'], ['401921875', '401906775']]]);
+  eq('Y11b an event ESPN lists on two days boards is handled ONCE, on the first (the day-two board has it as well: counted a duplicate, not written again, so two boards cannot move one row back and forth)',
+     [r.out, r.writes.map(b => b.map(x => [x.binds[0], x.binds[4]]))], [counts({ games: 2, seeded: 2, duplicates: 1 }, 3), [[['401921875', '2026-12-01']], [['401906775', '2026-12-02']]]]);
+}
+{
+  const t0 = CLOCK;
+  const a = await seed(['2026-12-01', '2026-12-02', '2026-12-03'], { db: mkD1({ onWrite: () => { CLOCK += 26000; } }) });
+  CLOCK = t0;
+  eq('Y12 BOUNDED: after the time budget (25 s) it stops looking and says how many days it left: the first day took 26 s to write, so the other two days are deferred, and ESPN is not read for them', [a.out.deferredDays, a.out.seeded, a.espnUrls.length], [2, 2, 1]);
+  const b = await seed(['2026-12-01'], { onEspn: () => { CLOCK += 26000; } });
+  CLOCK = t0;
+  eq('Y12b ... the clock is checked after the ESPN read too: a read that took the budget leaves the day deferred, with no archive read and no write', [b.out.deferredDays, b.reads.length, b.writes.length], [1, 0, 0]);
+  const c = await seed(['2026-12-01'], { db: mkD1({ onRead: () => { CLOCK += 26000; } }) });
+  CLOCK = t0;
+  eq('Y12c ... and before the write: a held read that took the budget leaves the day deferred, nothing is written, and what it would have written is not counted', [c.out.deferredDays, c.out.seeded, c.writes.length], [1, 0, 0]);
+}
+{
+  const comp0 = E.inProgress.competitions[0];
+  const side = (t, over) => ({ ...t, team: { ...t.team, ...over } });
+  const mk = (id, mutate) => ({ ...E.inProgress, id, competitions: [mutate(comp0)] });
+  const events = [
+    mk('abc123', (c) => c),                                                                                                                                                   // an id that is not a bare number
+    { id: '777001' },                                                                                                                                                          // no competitions
+    mk('777002', (c) => ({ ...c, competitors: c.competitors.map(t => (t.homeAway === 'home' ? side(t, { shortDisplayName: '', displayName: '' }) : t)) })),                   // a side with no name
+    mk('777003', (c) => ({ ...c, competitors: [c.competitors[0]] })),                                                                                                           // one side only
+    mk('777004', (c) => ({ ...c, status: { ...c.status, type: { ...c.status.type, name: 'STATUS_POSTPONED', state: 'pre', completed: false } } })),                            // postponed, nothing held
+    mk('777005', (c) => ({ ...c, broadcasts: [{ market: 'national', names: ['ESPN', 'ESPN2'] }, { market: 'home', names: ['FS1'] }], competitors: c.competitors.map(t => (t.homeAway === 'home' ? side(t, { shortDisplayName: undefined }) : t)) })),
+    mk('777006', (c) => ({ ...c, broadcasts: [] })),                                                                                                                           // no broadcast at all
+  ];
+  const r = await seed(['2026-12-01'], { boards: { '2026-12-01': events } });
+  eq('Y13 SYNTHETIC: an id that is not a bare number, an event with no competitions, a side with no name, one side only and a POSTPONED game with nothing held are skipped and counted (5); a side with no short name falls back to its display name; broadcasters of two markets are joined; no broadcast is null',
+     [r.out, r.writes[0].map(x => [x.binds[0], x.binds[5], x.binds[12]])], [counts({ games: 2, seeded: 2, skipped: 5 }), [['777005', 'Florida Gators', 'ESPN, ESPN2, FS1'], ['777006', 'Florida', null]]]);
+  eq('Y13c the held-rows read asks only for ids that are bare numbers (the event with the id abc123 is not asked for)', r.reads[0].binds, ['777001', '777002', '777003', '777004', '777005', '777006']);
+  const empty = await seed(['2026-12-01'], { boards: { '2026-12-01': [] } });
+  eq('Y13b a day with no games reads nothing from the archive and writes nothing (there are no event ids to ask for)', [empty.out, empty.reads.length, empty.writes.length], [counts(), 0, 0]);
+  const many = Array.from({ length: 100 }, (_, i) => mk(String(880000 + i), (c) => c));
+  const big = await seed(['2026-12-01'], { boards: { '2026-12-01': many } });
+  eq('Y14 a board of 100 games is read from the archive in statements of at most 90 bound ids (90 and 10) and written in batches of at most 50 (50 and 50): D1 binds at most 100 values to a statement',
+     [big.reads.map(x => x.binds.length), big.writes.map(b => b.length), big.out.seeded], [[90, 10], [50, 50], 100]);
+}
+// The pure parts, by themselves.
+{
+  eq('P1 changedFields: a value ESPN sends that is not null and differs is a change; null never is (it never erases); an undefined held field is null; an equal one is not', [
+    arch.changedFields({ date: 'a', venue: null, streams: 'X' }, { date: 'b', venue: null, streams: null, home: 'H' }),
+    arch.changedFields({}, { venue: 'V' }),
+    arch.changedFields({ venue: 'V', date: 'd' }, { venue: 'V', date: 'd' })], [['date', 'home'], ['venue'], []]);
+  eq('P2 cbbRowFromEvent: an event with no numeric id or a nameless side is unusable; STATUS_CANCELED and STATUS_POSTPONED are canceled and are not final; a final has both scores',
+     [arch.cbbRowFromEvent({ id: 'x' }, 'd').skip, arch.cbbRowFromEvent(E.canceled, '2026-12-01').canceled, arch.cbbRowFromEvent(E.canceled, '2026-12-01').final, arch.cbbRowFromEvent(E.rankedFinal, '2026-12-01').final, arch.cbbRowFromEvent(E.halftime, '2026-12-01').final],
+     ['unusable', true, false, true, false]);
+  { const overOnCanceled = { ...E.rankedFinal, competitions: [{ ...E.rankedFinal.competitions[0], status: { ...E.rankedFinal.competitions[0].status, type: { ...E.rankedFinal.competitions[0].status.type, name: 'STATUS_CANCELED', completed: true } } }] };
+    const x = arch.cbbRowFromEvent(overOnCanceled, '2026-12-01');
+    eq('P2b a game ESPN calls canceled is never final, even when the same status says completed with scores (it was not played)', [x.canceled, x.final, x.unscoredFinal, x.row.home_score], [true, false, false, null]); }
+  eq('P3 planCbbDay: a list that is not a list is an empty day; a held row whose score is undefined (not null) is a row with no score', [
+    arch.planCbbDay(null, new Map(), 'd').counts.games,
+    arch.planCbbDay([E.rankedFinal], new Map([['401909744', { ...H_ARI, home_score: undefined }]]), '2026-12-01').counts.finalised], [0, 1]);
+  { const db = mkD1({ held: [H_UCLA] });
+    const held = await arch.readHeldCbb(db, ['401921875', '401921875', '5']);
+    eq('P5 readHeldCbb asks for each id once, returns a Map by the id as TEXT, and an answer with no results array is an error', [db.reads.map(x => x.binds), [...held.keys()], await arch.readHeldCbb(mkD1({ malformed: true }), ['1']).then(() => 'answered', e => String(e.message))], [[['401921875', '5']], ['401921875'], 'D1 answered without a results array']); }
+  const seen = new Set();
+  const p1 = arch.planCbbDay([E.halftime], new Map(), '2026-12-01', seen), p2 = arch.planCbbDay([E.halftime], new Map(), '2026-12-02', seen);
+  eq('P4 planCbbDay: the seen set is shared by the days of a tick (the second day counts the event a duplicate and plans nothing), and is not shared by default', [p1.counts.seeded, p2.counts.duplicates, p2.upserts.length, arch.planCbbDay([E.halftime], new Map(), 'd').counts.seeded], [1, 1, 0, 1]);
+}
+// /context/date: the DEFAULT response is what it was; the cbb rows are served only to a caller that asks, with the keys of any row in that response.
+{
+  const MAIN = { id: '2026-12-01-nba-aaa-bbb', sport: 'NBA', league: 'NBA', date: '2026-12-01', home: 'Aaa', away: 'Bbb', home_score: 100, away_score: 99 };
+  const CBBROW = { id: 'CBB_2026-12-01_e401921875', sport: 'CBB', league: 'CBB', date: '2026-12-01', home: 'UCLA', away: 'Oregon', home_score: null, away_score: null, venue: 'Pauley Pavilion', streams: 'FS1', created_at: '2026-12-01 20:00:00', espn_event_id: '401921875', finalized_at: null, start_time: '2026-12-02T03:00Z', home_team_id: '26', away_team_id: '2483', phase: 'regular-season' };
+  const get = (path, db) => call(path, { env: { ARCHIVE_DB: db } });
+  const KEYS = ['id', 'sport', 'league', 'date', 'home', 'away', 'home_score', 'away_score', 'venue', 'streams', 'note', 'tags', 'crew', 'local_note', 'created_at', 'opening_odds', 'closing_odds', 'drama_peak', 'drama_arc', 'espn_event_id', 'went_to_ot', 'finalized_at', 'start_time', 'importance', 'inplay_odds', 'bsd_event_id', 'home_team_id', 'away_team_id', 'phase'];
+  const withCbb = mkD1({ main: { '2026-12-01': [MAIN] }, cbb: { '2026-12-01': [CBBROW] } }), without = mkD1({ main: { '2026-12-01': [MAIN] } });
+  const a = await get('/context/date/2026-12-01', withCbb), b = await get('/context/date/2026-12-01', without);
+  eq('R1 the DEFAULT response carries no cbb row, reads nothing from the cbb table, makes no table, and has no new key', [a.status, a.body.games.regular.map(x => x.id), withCbb.reads.some(x => x.sql.includes('cbb_games')), withCbb.batches.length, Object.keys(a.body).sort(), '_errors' in a.body], [200, [MAIN.id], false, 0, ['briefs', 'date', 'games', 'ok', 'series', 'standings'], false]);
+  eq('R2 ... and it is byte for byte the same whether or not the cbb table holds rows for the day', a.text === b.text, true);
+  const c = await get('/context/date/2026-12-01?include=cbb', withCbb);
+  eq('R3 ?include=cbb appends the day cbb rows after the others in games.regular, and nothing else in the response changes (postseason, briefs, series, standings and the main rows are as they were)',
+     [c.status, c.body.games.regular.map(x => x.id), c.body.games.postseason, c.body.briefs, c.body.series, c.body.standings, c.body.games.regular[0]], [200, [MAIN.id, CBBROW.id], [], [], [], [], MAIN]);
+  eq('R4 ... each cbb row has EXACTLY the keys a row of that response has, in that order (the ones this table does not store, null: the relay computes nothing for a college game), values as stored', [Object.keys(c.body.games.regular[1]), c.body.games.regular[1].sport, c.body.games.regular[1].espn_event_id, c.body.games.regular[1].start_time, ['note', 'tags', 'crew', 'local_note', 'opening_odds', 'closing_odds', 'drama_peak', 'drama_arc', 'went_to_ot', 'importance', 'inplay_odds', 'bsd_event_id'].every(k => c.body.games.regular[1][k] === null)], [KEYS, 'CBB', '401921875', '2026-12-02T03:00Z', true]);
+  const cbbRead = withCbb.reads.filter(x => x.sql.includes('cbb_games'));
+  eq('R5 ... the table is made before it is read (one batch of two statements), and the read is the day rows in tip order: SELECT * FROM cbb_games WHERE date = ? ORDER BY start_time, espn_event_id', [withCbb.batches.length, withCbb.batches[0].length, cbbRead.map(x => [x.sql, x.binds])], [1, 2, [['SELECT * FROM cbb_games WHERE date = ? ORDER BY start_time, espn_event_id', ['2026-12-01']]]]);
+  const via = async (q) => { const db = mkD1({ main: { '2026-12-01': [MAIN] }, cbb: { '2026-12-01': [CBBROW] } }); const r = await get(`/context/date/2026-12-01${q}`, db); return r.body.games.regular.length; };
+  eq('R6 the include list is comma-separated, trimmed and lower-cased: cbb, CBB, " cbb " and x,cbb include; cbbx, cbb2, an empty value, another name and no value do not', [await via('?include=cbb'), await via('?include=CBB'), await via('?include=%20cbb%20'), await via('?include=x,cbb'), await via('?include=cbbx'), await via('?include=cbb2'), await via('?include='), await via('?include=nba'), await via('')], [2, 2, 2, 2, 1, 1, 1, 1, 1]);
+  const failing = mkD1({ main: { '2026-12-01': [MAIN] }, failCbbRead: true });
+  const f = await get('/context/date/2026-12-01?include=cbb', failing);
+  eq('R7 a cbb read that fails is named in _errors and costs nothing else: the response is ok, the main rows are there, no cbb row is', [f.status, f.body.ok, f.body.games.regular.map(x => x.id), f.body._errors], [200, true, [MAIN.id], [{ source: 'cbb', reason: 'D1_ERROR: the cbb read failed' }]]);
+  const emptyAnswer = { ...mkD1({ main: { '2026-12-01': [MAIN] } }) };
+  const origPrepare = emptyAnswer.prepare;
+  emptyAnswer.prepare = (sql) => { const st = origPrepare(sql); return /FROM cbb_games WHERE date/.test(sql) ? { ...st, bind: () => ({ all: async () => ({}) }) } : st; };
+  const em = await get('/context/date/2026-12-01?include=cbb', emptyAnswer);
+  eq('R7b a D1 answer with no results array for the cbb read is a named failure, not an empty day', [em.body.ok, em.body.games.regular.map(x => x.id), em.body._errors.map(e => e.reason)], [true, [MAIN.id], ['D1 answered without a results array']]);
+  const dbNoTable = mkD1({ main: { '2026-12-01': [MAIN] }, failDdl: true });
+  const g = await get('/context/date/2026-12-01?include=cbb', dbNoTable);
+  eq('R8 a table that cannot be made is the same: named in _errors, the main rows served', [g.body.ok, g.body.games.regular.map(x => x.id), g.body._errors.map(e => e.source)], [true, [MAIN.id], ['cbb']]);
+  const bad = await get('/context/date/20261201?include=cbb', mkD1());
+  eq('R9 a day that is not a day is 400 as before, and the cbb table is not touched', [bad.status, bad.body.ok], [400, false]);
+  const sparse = mkD1({ main: {}, cbb: { '2026-12-01': [{ id: 'CBB_x', sport: 'CBB', espn_event_id: '1', date: '2026-12-01' }] } });
+  const sp = await get('/context/date/2026-12-01?include=cbb', sparse);
+  eq('R10 a stored row missing a column is served with that key null, never absent (a consumer reads the same keys on every row)', [Object.keys(sp.body.games.regular[0]).length, sp.body.games.regular[0].phase, sp.body.games.regular[0].home], [KEYS.length, null, null]);
+  eq('R11 the key list is the response own: CBB_ROW_KEYS is exactly the 26 keys of a captured /context/date row (field-tonight test/fixtures/context-2026-10-10-subset.json, 2026-12-02) and the three columns /archive/game adds', arch.CBB_ROW_KEYS, KEYS);
+  eq('R12 the cache header is the route own, with and without the opt-in', [a.headers['cache-control'], c.headers['cache-control']], ['public,max-age=300', 'public,max-age=300']);
+}
+
 // ═════════════════════════ the deploy wiring ═════════════════════════════════════════════════════════════════════════
 {
   const yml = readFileSync(DEPLOY, 'utf8');
@@ -952,8 +1200,9 @@ eq('U1 the code under test raised no unhandled rejection and no uncaught excepti
 say(`COVERAGE: ${total} assertions through the real worker over a pinned clock (2026-12-02) and a fetch stub: GET /cbbd/{conferences,teams,ratings/adjusted,scoreboard} and ${nRefused} refused or malformed requests,`
   + ` the cache (one KV, several URLs of one path: the key carries the query; a stored answer beats a remembered failure; a hit says the life LEFT, its data's age, and what an unreadable stamp means; the answer byte for byte), the refusal memory by status (400/404/410/422 for the route TTL, 401/403 300 s, 429 600 s only for the quota text and 60 s for every other, the rest 60 s), the admin-bearer gate (401 before the allow-list, the cache, the limiter or the vendor is touched; fail closed on an unset or empty secret; the published shared secret not accepted)`
   + ` and by kind (non-JSON, redirect 300-399, network, body), 204/205/304 without a body, every KV write awaited, the vendor's remaining-calls number, the exposed headers, the rate limit on the vendor read (keyed by the vendor URL, never asked on a hit or a remembered failure, fail closed: a herd of 20 cold requests is cut to 5 vendor calls on a limiter that allows 5), the key states, and the quota bound;`
-  + ` GET /v2/games?sport=cbb over five REAL ESPN events (outbox/fixture-cbb-espn-live-2026-12-01.json) plus SYNTHETIC overtimes, a scheduled game and a side with no rank, and wnba, nba, afl and nfl for what must not change; the deploy.yml wrangler step as text.`
-  + ` NOT covered here: the real rate-limit binding (per location, approximate by Cloudflare's own account; the stub counts exactly); a real CBBD or ESPN response; the vendor's behavior on a refusal (no refusal was ever recorded: all 17 vendor responses in the probe artifacts are 200, and whether a non-2xx is metered is unmeasured); a scheduled game or STATUS_END_PERIOD on real data (none was kept whole); the real KV binding's hit/miss, consistency and limits; workerd's I/O rules. The sandbox reaches neither vendor; .github/workflows/cbb-live-verify.yml (scripts/cbb-live-verify.mjs) reads the DEPLOYED relay and ESPN from a runner for the first and third. Overlapping cold requests are pinned by Q3 (20 requests, 20 vendor calls), not prevented.`);
+  + ` GET /v2/games?sport=cbb over five REAL ESPN events (outbox/fixture-cbb-espn-live-2026-12-01.json) plus SYNTHETIC overtimes, a scheduled game and a side with no rank, and wnba, nba, afl and nfl for what must not change; the deploy.yml wrangler step as text;`
+  + ` the board bound (a vendor slower than 50 ms of the env knob: building within the bound, the build kept, the next request served from KV; the knob's every boundary); the cbb ARCHIVE (src/cbb-archive.js): seedCbbArchive over the five REAL events and a D1 that RECORDS the statements it is sent (the table made first; one held-rows read by event id from any day, chunked at 90; one batched write, chunked at 50, only of what changed; a moved game moves its row; a canceled one with no score is deleted on that word only; a scored row is never written; a value ESPN omits never erases; an event on two days is handled once; the clock is checked before every read and write), the planner and its helpers by themselves, and /context/date: the DEFAULT response byte for byte unchanged with the table never touched, and ?include=cbb appending rows with exactly the keys of a row in that response.`
+  + ` NOT covered here: the SQL of the archive statements run by an ENGINE (the D1 here records statements and answers canned rows; scripts/check-cbb-archive-sql.mjs runs them on SQLite, Node 22, in its own workflow); the real rate-limit binding (per location, approximate by Cloudflare's own account; the stub counts exactly); a real CBBD or ESPN response; the vendor's behavior on a refusal (no refusal was ever recorded: all 17 vendor responses in the probe artifacts are 200, and whether a non-2xx is metered is unmeasured); a scheduled game or STATUS_END_PERIOD on real data (none was kept whole); the real KV binding's hit/miss, consistency and limits; workerd's I/O rules. The sandbox reaches neither vendor; .github/workflows/cbb-live-verify.yml (scripts/cbb-live-verify.mjs) reads the DEPLOYED relay and ESPN from a runner for the first and third. Overlapping cold requests are pinned by Q3 (20 requests, 20 vendor calls), not prevented.`);
 finished = true;
 say(`${passed} of ${total} passed.`);
 globalThis.Date = RealDate;

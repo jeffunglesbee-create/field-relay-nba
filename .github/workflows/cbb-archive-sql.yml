@@ -1,0 +1,41 @@
+name: cbb archive on a real SQL engine
+
+# scripts/check-cbb-archive-sql.mjs runs the college-basketball archive (src/cbb-archive.js, seedCbbArchive, /context/date?include=cbb) over node:sqlite, which needs Node 22.
+# deploy.yml's gates run on whatever Node the runner has and take no engine: scripts/check-cbbd-proxy.mjs records the statements the seeder sends, and this runs them (the upsert keyed on the ESPN
+# event id, the delete that refuses a scored row, a canceled game removed, a rescheduled one moved not duplicated, a tip time resolved). The harness breaks the SQL on purpose (25 mutations) and
+# every one must turn the check red. docs/CC-CMD-2026-12-02-cbb-client-step-2.md; the reason for the table: src/cbb-archive.js.
+#
+# NOT a deploy gate: it runs beside deploy.yml on the same push. The deployed archive is judged by cbb-live-verify.yml (after the deploy) and seed-coverage.yml.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/cbb-archive.js'
+      - 'src/index.js'
+      - 'src/seed-manifest.js'
+      - 'scripts/check-cbb-archive-sql.mjs'
+      - 'scripts/mutate-cbb-archive-sql.mjs'
+      - 'outbox/fixture-cbb-espn-live-2026-12-01.json'
+      - '.github/workflows/cbb-archive-sql.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: The archive on a real SQL engine
+        run: node --no-warnings scripts/check-cbb-archive-sql.mjs
+
+      - name: Every SQL mutation must turn it red
+        run: node --no-warnings scripts/mutate-cbb-archive-sql.mjs
