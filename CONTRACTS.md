@@ -943,7 +943,7 @@ FieldGame.home.curatedRank / FieldGame.away.curatedRank: number | null
   the field entirely (not observed within FBS scope — groups=80 always
   returns at least {current: 99} for unranked FBS teams; the null fallback
   is a defensive guard, not a case seen in real data).
-  NFL/CFB (+ future CBB, unconfirmed) only — not added to adaptESPNMLB or
+  NFL/CFB, and cbb since 2026-12-02 (confirmed: see the cbb board below) only — not added to adaptESPNMLB or
   other sport adapters, since ESPN's curatedRank convention is specific to
   American football / basketball ranking polls.
 ```
@@ -1134,6 +1134,93 @@ Observed (Rule 73), 2026-11-24, `probe_relay_route` on the deployed relay before
 ## GET /squiggle?q=... — `X-FIELD-Squiggle-Contact` (relay-owned, additive, written 2026-11-26)
 
 The route forwards a Squiggle `?q=` query unchanged (`src/index.js`, `pathname.startsWith('/squiggle')`) and now adds one response header on every answer to a forwarded query (a 200, an upstream refusal such as a 403 or 503, a cache hit; not the route's own 400 for a missing `q=`, nor OPTIONS or a 405, nor the 500 `relayFetch` throws on an upstream 304): `X-FIELD-Squiggle-Contact: set | unset | invalid`. It says whether the owner's Worker secret `SQUIGGLE_CONTACT` is in the User-Agent the relay sends to Squiggle (Squiggle requires a contact address there): `set` (one plain address, sent: ` - <address>` after the usual User-Agent, Squiggle's own example shape), `unset` (the owner has not set the secret), `invalid` (set, but not one plain address: none is sent). It is a word and never the address. Producer: `squiggleContactState` (`src/afl-squiggle.js`). Consumer: check 14 of `scripts/verify-staged-items.mjs` (`squiggle_contact_set`). The body is unchanged, so no client reads anything new; jubilant-bassoon's and field-laboratory's copies need no sync.
+
+## GET /v2/games?sport=cbb — the college basketball board (ESPN, relay-owned, written 2026-12-02)
+
+Men's Division I. Producer: `V2_LEAGUES.cbb` and `adaptESPNBasketball(ev, 'cbb')` (`src/index.js`), the same adapter as `nba`, `wnba` and `afl`, with four differences, each only for `cbb`. Same envelope as
+the other boards: `200 { sport: 'cbb', date, games: FieldGame[], count, source: 'espn-wc', ts }` (`source` is the handler's literal for every ESPN-routed sport). Pull only. Consumer: none yet (STAGED, see the end).
+`scripts/check-cbbd-proxy.mjs` holds the shape, over five real captured ESPN events (`outbox/fixture-cbb-espn-live-2026-12-01.json`).
+
+```
+GET /v2/games?sport=cbb&date=YYYY-MM-DD    date is the ET calendar day, as for every ESPN board. WITHOUT `date` the handler's default is the UTC day (src/index.js, handleV2Games), which turns over at 7 PM ET in winter,
+                                           in college basketball's prime time: pass `date`.
+ESPN read:   .../sports/basketball/mens-college-basketball/scoreboard?dates=YYYYMMDD&groups=50&limit=400
+```
+
+The query is not optional. ESPN's DEFAULT board is a featured subset: measured 2026-12-02 on a runner (`outbox/cbb-source-probe-20261202T035424Z.json`, seven ET days), the bare board held 11 of the 66 events of 12-01,
+1 of 76 on 11-28 and 2 of 50 on 11-29, and `limit=50` alone returned the same counts as no parameter; `groups=50` (Division I) and `groups=50&limit=400` returned the same event counts on all seven days (`limit=400` is a guard, the largest day
+seen was 76). There is NO independent count of Division I games to compare either against, so this board is what ESPN's Division I group lists, not a verified whole slate (`cbb-live-verify.yml`'s `v2-count-matches-espn` compares the relay with the SAME ESPN query: it shows the relay forwards every event, not that ESPN's group is complete). The bare board was always a subset of the full one. Wired as `V2_LEAGUES.cbb.espnQuery`, read by the one URL builder in `handleV2Games`; no other sport has one.
+
+```
+FieldGame (cbb) = the FieldGame of the other basketball boards, with:
+  league        'NCAAM' (ESPN's own abbreviation for the board, leagues[0].abbreviation, read 2026-12-02), not the adapter's WNBA default
+  home/away     { name, abbr, score: number, curatedRank: number | null }
+                curatedRank is ESPN's poll rank as sent: 1-25 ranked, 99 unranked (all 704 competitors over the probe's seven boards carried it, 151 of the 152 on the fullest board being 99; real: Louisville 25, Creighton 99).
+                Every one of those 704 was from a live, final or canceled event: NO scheduled event was on any board, so a scheduled game's rank is UNMEASURED. null only if ESPN omits it (not seen). Which poll it is, ESPN does not say on this board. Same convention as FieldGame home/away curatedRank (NFL/CFB) above.
+                Present for cbb ONLY: nba, wnba and afl have no such key (asserted).
+  periodNum     ESPN's status.period as sent: 1 and 2 are the halves, 3 and up overtimes (measured over seven boards, outbox/cbb-source-probe-20261202T040022Z.json: finals ended in period 2 (319), 3 (17), 4 (2) and 5 (1); halftime 1 (2); in progress 2 (10))
+  periodLabel   live: 'H1' | 'H2' | 'OT' (period 3) | 'OT2' (period 4) | 'OT3' ...     final: 'F'     not started: 'NS'     (the quarter sports read 'Q1'..'Q4', 'OT', 'OT2'). 'NS' for a game not yet started is asserted over a SYNTHETIC event only (no scheduled event was ever on a board); OT2 and OT3 over synthetic live events, with the real period-4 and period-5 finals as the only real evidence.
+  clock         ESPN's displayClock, as for the other basketball boards (real: '14:25'; halftime '0:00')
+  linescores    { home: number[], away: number[] } one entry per period played: [43] at halftime, [27, 42] after regulation, [26, 32, 10] after one overtime
+  situation     live only: { quarter: <ESPN's period: 1 or 2 is a HALF here, the key keeps the basketball name>, clock, possession: null, isHalftime: true exactly when ESPN's status is STATUS_HALFTIME }
+  state         'pre' | 'live' | 'post'. A final is 'post', as WNBA, AFL, NFL and CFB (NBA alone is 'final'). A canceled game (STATUS_CANCELED, state 'post' at ESPN) reads 'pre' with 'NS', as on the other basketball boards.
+```
+
+Measured live states, 2026-12-02 03:58Z (22:58 ET on 12-01), over every board of the probe's seven days: `STATUS_IN_PROGRESS|state=in` 10, `STATUS_HALFTIME|state=in` 2, `STATUS_FINAL|state=post` 339, `STATUS_CANCELED|state=post` 1.
+`STATUS_END_PERIOD` was seen once in an earlier read (period 2) and was not on the board when the raw events were kept: its `type.state` is UNVERIFIED, and the adapter reads it through `type.state === 'in'` as for the NBA.
+A cbb request makes the ESPN read and nothing else: no win probability, no Odds call, no D1 write, no brief, and no BSD read. The last needed a change: `handleV2Games`' BSD live block asks BSD for its live events, uncached, once per request, on every other ESPN sport whenever `BSD_API_TOKEN` is set (and matches them to games by team name), so it now skips `cbb` (`sport !== 'cbb'`); the first version of this board said BSD was not read, from a grep, and review found the fetch by running the worker with the token set. Asserted with the token set: the one ESPN URL and no other fetch (the check's stub throws on any other); WNBA still makes the BSD read it always has. AmbientDO does not poll `cbb`, and `cbb` is not in the archive cron's LEAGUES table:
+`src/seed-manifest.js` declares it UNDECIDED, with the volume as the question (15 to 76 games a day on the seven ET days ending 2026-12-01, which include Thanksgiving week; a typical week's volume is unmeasured).
+
+STAGED (Rule 61/74): the client does not read this board yet. Blocked by: `FIELD_V2_SOURCES.cbb`, `V2_PERIOD_PREFIX.cbb` ('H') and an `injectV2SportSection('cbb', ...)` call in jubilant-bassoon, and field-laboratory's `LiveFeed.fs`, none of which exist.
+Known for that work: jubilant-bassoon's `mapV2ToESPN` reads only `state === 'final'` as finished, and this board (like WNBA, NFL and CFB) says `'post'`; its `fg.home.curatedRank` is read into `homeCuratedRank`.
+Verify when unblocked: `curl -s "$RELAY/v2/games?sport=cbb&date=$(date +%F)" | node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8")); console.assert(d.games.length>0 && d.games.every(g=>g.league==="NCAAM" && "curatedRank" in g.home && /^(H1|H2|OT\d?|F|NS)$/.test(g.periodLabel)))'`.
+
+## GET /cbbd/<path> — CollegeBasketballData, keyed and cached (relay-owned, written 2026-12-02)
+
+Producer: `cbbdUrl` and `cbbdServe` (`src/cbbd.js`), called from the `pathname.startsWith('/cbbd/')` block of `src/index.js`. Upstream: `https://api.collegebasketballdata.com` with `Authorization: Bearer <env.CBBD_API_KEY>` (the GitHub secret
+CBBD_API_KEY, pushed to the Worker by deploy.yml's wrangler-action step). Pull only; the vendor's own values are forwarded as sent, nothing is computed. Consumer: none yet (STAGED).
+
+```
+GET /cbbd/teams[?season=YYYY]                 TTL 86400 s     (1.3 MB unfiltered, 1546 rows, read 2026-12-02)
+GET /cbbd/conferences                         TTL 86400 s
+GET /cbbd/ratings/adjusted[?season=YYYY]      TTL 21600 s     (365 rows for season=2027)
+GET /cbbd/scoreboard                          TTL 60 s        (the vendor's live board; needs the vendor's Tier 1, the account is Tier 3)
+200  the vendor's JSON array, as sent.  X-FIELD-Proxy: relay-cbbd (read from the vendor)  |  relay-cbbd-kv (served from KV, the vendor not asked).  CORS *.  X-FIELD-Source: api.collegebasketballdata.com (the manifest's `/cbbd/` entry).
+403  { error: 'path-not-allowed', message }                                 any other path (/games, /info, a trailing slash, a different case)
+400  { error: 'param-not-allowed' | 'param-repeated' | 'param-invalid', message }     only `season` is accepted, once, four digits, 1949 .. next calendar year (the vendor's ENDING year: 2027 is 2026-27); only on /teams and /ratings/adjusted
+503  { error: 'key-missing' | 'key-invalid' | 'cache-missing' | 'cache-unreadable', message }    CBBD_API_KEY unset, or not one printable-ASCII token after trimming, or the KALI_CACHE binding absent or unreadable. X-RELAY-Error: cbbd-<code>. The vendor is NOT asked: a cache that cannot be read is not a miss.
+502  { error: 'network' | 'body' | 'redirect', message }    the vendor did not answer, its body failed mid-read, or it answered with a 3xx (NOT followed: the Bearer key rides on the read, `redirect: 'manual'`, and nothing its Location says is read or echoed): a fixed message, CORS set, nothing the vendor or the runtime said.
+502  'cbbd returned a non-JSON body', X-RELAY-Error: cbbd-not-json    a 2xx that is not JSON (a 204 or 205 has no body at all). Never served as the answer, never stored as one.
+405  'Method not allowed'                                                  the worker's own gate, for any method but GET
+4xx/5xx from the vendor: passed on with its status and the fixed body 'cbbd returned <status>' (never the vendor's own words), X-RELAY-Error: cbbd-<status>, CORS, and REMEMBERED (key `cbbd-miss:<vendor url>`, the whole URL, query included) for as long as it means something:
+    400, 404, 410, 422 (a client error about THAT URL) for the route's own TTL, so they are bounded like an answer; 401 and 403 (the key or the tier: the owner can fix them) 300 s; 429 (the vendor's quota or concurrency limit, and its docs say pause) 600 s; any other 4xx or 5xx 60 s (KV's floor).
+    A 3xx, a non-JSON 2xx, a vendor that does not answer and a body that fails mid-read are remembered for 60 s. A request for a remembered URL gets the same answer with X-FIELD-Proxy: relay-cbbd-kv and the vendor is not asked. A stored answer wins over a remembered failure for the same URL. Anything in the memory that is not a status 400-599 or one of
+    those four words is no memory at all.
+200 with X-FIELD-Cache: put-failed    the vendor answered and KV could not be written: the answer is served, not lost. NOTHING can be remembered in a store that cannot be written, so every request asks the vendor again until it can: a store outage re-buys, which is the one place this route's spend follows the outage instead of the table.
+200 from the cache (X-FIELD-Proxy: relay-cbbd-kv)    Cache-Control: public, max-age=<the life LEFT, the route's TTL minus the data's age, never negative> and X-Cache-TTL the same number (a 23 h 59 m old /teams must not be told to keep another 24 h);
+    X-FIELD-Data-Written-At (ISO) and X-FIELD-Data-Age-Seconds say how old the DATA is (KALI_CACHE is not a binding the provenance wrap covers, so X-FIELD-Served-At alone would say "now"). A stamp that is not a readable date is an UNKNOWN age: max-age=0 and neither header, never age 0. A fresh answer says the route's whole TTL and age 0.
+    The body is the vendor's bytes, as sent (not trimmed, not re-serialized), on a miss, in the cache and on a hit.
+X-CallLimit-Remaining    the VENDOR's remaining-calls number, forwarded as sent and only when it is plain digits (1 to 9), else absent: the shared pool is otherwise invisible in production (`wrangler.toml` has no observability block, and a 429 leaves only a 60 s memory key).
+    On a hit it is the value as of the write (X-FIELD-Data-Written-At says when); a vendor 429's own number is passed on with the 429; a remembered refusal repeats none, because none was kept.
+    A vendor answer that is not a 2xx is also logged, by status only (`[CBBD] vendor answered 429`; never a body, a header value or an error's text), so `wrangler tail` shows an exhausted pool or a refused key; nothing is kept.
+Access-Control-Expose-Headers    the worker's own list and the provenance stamp's, plus X-FIELD-Cache, X-RELAY-Error, X-Cache-TTL and X-CallLimit-Remaining, on every /cbbd answer, so a cross-origin browser client can read them.
+```
+
+Why it is not `/bdl`'s shape (what was measured on a runner on 2026-12-02 is marked; the sandbox reaches neither host):
+ - THE CACHE IS KV. `/bdl` caches through `relayFetch` and `caches.default`, which does not hit on this Worker (INHERITED, not measured for `/cbbd`: `src/cache-helpers.js` and a 2026-07-08 observation on another route; no custom domain), and an upstream `fetch` carrying `Authorization` is not edge-cached (same source). `/cbbd` does not depend on that premise: it stores in KV
+   (`KALI_CACHE`, the binding the Kali read already uses; the name is the only thing Kali about it), in `src/cbbd.js` and not through `relayFetchKV`: that helper leaves the body read and both KV writes outside its try/catch, so a failed `kv.put` or a body that fails mid-read is the platform's 500 with no CORS and the answer already bought is lost
+   (reproduced over stubs, 2026-12-02), and it puts `err.message` in the response. KV refuses a TTL under 60 s, so no route may ask for less.
+ - THE QUOTA. The account is Tier 3, 75,000 calls a month, one pool shared with CFBD (`/info`: `sharedPool: true`, `products: ["cfb","cbb"]`, reset `2027-01-01T00:00:00Z`; a free key is 1,000, the vendor's docs). A public route with a free-form
+   query would let anyone spend it. The allowed requests are finite: at most 80 distinct URLs each for `/teams` and `/ratings/adjusted` (seasons 1949..2027 and absent), one for `/conferences`, one for `/scoreboard`, each fetched at most once per TTL window by requests that do not overlap and that the vendor answers (200, or a refusal remembered for the route's TTL), so the
+   table allows at most 80 x 31 + 31 + 80 x 124 = 12,431 calls in a 31-day month (`worstCaseMonthlyCalls`, asserted under a quarter of the pool). That is a ceiling for the TABLE and not for traffic, in three ways. (1) It moves with the clock: from `2027-01-01T00:00Z`, the vendor's own reset instant, season 2028 is accepted, so 81 URLs and 12,586, and one more
+   season each January (asserted). (2) THE LIMIT: requests that arrive while a URL is cold each call the vendor. On a stub, 20 concurrent cold requests for one URL made 20 vendor calls (check Q3 pins the 20; a review's run of 50 made 50): a Worker is not to share one pending fetch between requests ("Cannot perform I/O on behalf of a different request", not exercised here: no workerd), and KV has no compare-and-set.
+   A flood is bounded by the flood. The mitigation is a rate limit on `/cbbd/*`; a Workers rate-limit binding is a `wrangler.toml` change (the owner's to approve), and a WAF rule does not reach a `workers.dev` hostname. (3) A URL the vendor keeps refusing for a short-lived reason (a 5xx, a redirect, a body that is not JSON, a vendor that does not answer) is asked about up to once a minute, and a store that cannot be written re-buys on every request (the `put-failed` line above).
+   WHETHER THE VENDOR METERS A NON-2xx ANSWER IS UNMEASURED: all 17 vendor responses in the three committed probe artifacts are 200, and the season-1949 reads of `cbb-live-verify.yml` are the first that can record a refusal. UNMEASURED too: the one season ever read was `/ratings/adjusted?season=2027` (365 rows); `/teams` was read WITHOUT a season (1546 rows), so that the vendor accepts `season` on `/teams`, what it then returns and what it costs are
+   not known until the verifier reads `/cbbd/teams?season=<this year>` and the 1949 edge of both. `/teams`, `/conferences` and `/ratings/adjusted` each consumed exactly 1 call per read (three runs); `/scoreboard` consumed 0 on all five reads, so it is outside that bound: five readings on one key, not a guarantee (were it metered at 60 s it would be 44,640 a month alone). `team=` and `conference=` are refused so the bound holds.
+ - NO LITERAL KEY. `/bdl` falls back to a key written in the source; this returns 503.
+Not assessed (Rule 45): whether serving CBBD data from a public route is within the vendor's terms. For human review.
+
+STAGED (Rule 61/74): no consumer. Verify when unblocked: `curl -si "$RELAY/cbbd/conferences"` shows `200`, `x-field-source: api.collegebasketballdata.com`, and, on the second read, `x-field-proxy: relay-cbbd-kv`.
 
 ## GET /v2/games?sport=aflw — the AFLW board (aflapi.afl.com.au, written 2026-11-23)
 
