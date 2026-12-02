@@ -1,0 +1,6 @@
+relay https://field-relay-nba.jeffunglesbee.workers.dev  path /cbbd/scoreboard  burst 30  attempts up to 3
+  attempt 1  live            30 reads: 23 reached the vendor, 0 were cache hits, 7 were refused by the limiter (0 malformed), 0 saw the limiter down, 0 other. The binding is present, lets reads through and refuses with the documented shape.
+            statuses {"200":23,"429":7}  locations SEA
+PASS  limiter-live  live
+COVERAGE: 30 parallel reads of ONE url (/cbbd/scoreboard) from ONE runner, 1 attempt(s); Cloudflare locations seen: SEA. This shows the binding is present, lets reads through and refuses at least once with the documented shape. It does NOT measure how tight the bound is (23 of 30 reads reached the vendor in the deciding attempt; the platform's counts are approximate) and says nothing of any location not listed.
+wrote outbox/cbbd-limiter-verify-20261202T133051Z.json

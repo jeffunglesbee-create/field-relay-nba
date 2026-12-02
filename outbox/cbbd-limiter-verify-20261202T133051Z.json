@@ -1,0 +1,40 @@
+{
+  "at": "2026-12-02T13:30:51.796Z",
+  "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
+  "path": "/cbbd/scoreboard",
+  "burst": 30,
+  "ok": true,
+  "state": "live",
+  "attempts": [
+    {
+      "n": 1,
+      "ms": 1068,
+      "state": "live",
+      "ok": true,
+      "detail": "30 reads: 23 reached the vendor, 0 were cache hits, 7 were refused by the limiter (0 malformed), 0 saw the limiter down, 0 other. The binding is present, lets reads through and refuses with the documented shape.",
+      "counts": {
+        "vendor": 23,
+        "kv": 0,
+        "limited": 7,
+        "limiter-down": 0,
+        "other": 0
+      },
+      "malformed": 0,
+      "statuses": {
+        "200": 23,
+        "429": 7
+      },
+      "locations": [
+        "SEA"
+      ],
+      "sampleRefusal": {
+        "x-relay-error": "cbbd-rate-limited",
+        "retry-after": "10",
+        "access-control-allow-origin": "*",
+        "access-control-expose-headers": "X-JQ-Score, X-JQ-Retries, X-JQ-Layers, X-FIELD-Proxy, X-FIELD-Cache, X-RELAY-Error, X-Cache-TTL, X-CallLimit-Remaining, Retry-After, X-FIELD-Route, X-FIELD-Source, X-FIELD-Kind, X-FIELD-Served-At, X-FIELD-Manifest, X-FIELD-Data-Written-At, X-FIELD-Data-Age-Seconds",
+        "x-field-proxy": "relay-cbbd"
+      },
+      "waitedMs": null
+    }
+  ]
+}
