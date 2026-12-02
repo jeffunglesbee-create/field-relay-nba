@@ -21,10 +21,12 @@ ESPN mens-college-basketball scoreboard: which query returns the whole slate?
 
 CBBD (key present: yes)
   surrounding whitespace in the secret: false  printable-ASCII only: true
-  /info -> 200  {"patronLevel":3,"resetAt":"2027-01-01T00:00:00.000Z","sharedPool":true,"products":["cfb","cbb"],"tierName":"Tier 3","monthlyLimit":75000,"remainingCalls":74997,"usedCalls":3}
-  /teams -> 200  1303750 bytes  X-CallLimit-Remaining=74996  consumed=1  
-  /conferences -> 200  3404 bytes  X-CallLimit-Remaining=74995  consumed=1  
-  /ratings/adjusted?season=2027 -> 200  67609 bytes  X-CallLimit-Remaining=74994  consumed=1  
-  /scoreboard -> 200  98640 bytes  X-CallLimit-Remaining=74994  consumed=0  
+  /info -> 200  {"patronLevel":3,"resetAt":"2027-01-01T00:00:00.000Z","sharedPool":true,"products":["cfb","cbb"],"tierName":"Tier 3","monthlyLimit":75000,"remainingCalls":74994,"usedCalls":6}
+  /teams -> 200  1303750 bytes  X-CallLimit-Remaining=74993  consumed=1  
+  /conferences -> 200  3404 bytes  X-CallLimit-Remaining=74992  consumed=1  
+  /ratings/adjusted?season=2027 -> 200  67603 bytes  X-CallLimit-Remaining=74991  consumed=1  
+  /scoreboard -> 200  98641 bytes  X-CallLimit-Remaining=74991  consumed=0  
+  /scoreboard -> 200  98641 bytes  X-CallLimit-Remaining=74991  consumed=0  
+  /scoreboard -> 200  98641 bytes  X-CallLimit-Remaining=74991  consumed=0  
 
-wrote outbox/cbb-source-probe-20261202T035855Z.json (193772 bytes)
+wrote outbox/cbb-source-probe-20261202T040022Z.json (197815 bytes)
