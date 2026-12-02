@@ -234,6 +234,14 @@ type         = "ratelimit"
 namespace_id = "20261202"
 simple       = { limit = 5, period = 10 }
 
+# ── Workers Logs (2026-12-02, delegated by the owner) ─────────────────────────
+# Until now no console line from this Worker was kept anywhere: a vendor 429 or a refused key (src/cbbd.js logs both, by status only) left nothing but `wrangler tail`. This keeps the
+# logs of ONE invocation in ten (head-based sampling: all of a sampled request's lines, none of the rest), which is what a PERSISTENT condition needs (an exhausted pool or a refused key
+# repeats on every request) and bounds the volume on an account whose usage this file cannot see; Workers Logs keeps 7 days. Raise the rate if a rare one-off error needs finding.
+[observability]
+enabled            = true
+head_sampling_rate = 0.1
+
 # ── Worker resource limits (Workers Paid) ─────────────────────────────────────
 # cpu_ms: 300000 = 5 min max (CPU only — fetch/D1/KV wait time excluded).
 # subrequests: 100000 = 10x the 10,000 default; well under 10M ceiling.

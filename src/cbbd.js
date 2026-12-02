@@ -75,8 +75,8 @@ const CBBD_TIMEOUT_MS = 20000;
 const MISS = 'cbbd-miss:';   // KV key prefix of a remembered failure; its value is the vendor's 4xx or 5xx status, or one of MEMORY_WORDS
 const MEMORY_WORDS = ['not-json', 'redirect', 'network', 'body'];
 // Headers this route sets that a cross-origin browser client could not read unless they are exposed (the global CORS constant exposes four; the provenance stamp adds its own).
-// X-CallLimit-Remaining is the VENDOR's number, forwarded as sent and only when it is plain digits: the shared pool is otherwise invisible in production (no observability block in
-// wrangler.toml, and a 429 leaves only a 60 s memory key). On a hit it is the value as of the data's written-at, which the same response carries.
+// X-CallLimit-Remaining is the VENDOR's number, forwarded as sent and only when it is plain digits: the shared pool is otherwise invisible in production (Workers Logs keeps one
+// invocation in ten, [observability] in wrangler.toml, and a vendor 429 leaves only a 600 s memory key). On a hit it is the value as of the data's written-at, which the same response carries.
 const EXPOSE = 'X-FIELD-Cache, X-RELAY-Error, X-Cache-TTL, X-CallLimit-Remaining, Retry-After';
 const digitsOrNull = (v) => (typeof v === 'string' && /^\d{1,9}$/.test(v) ? v : null);
 // How long a refusal is remembered, by what it means. The floor is KV's 60 s; a client error about the URL itself is as stable as an answer, so it lasts the route's TTL.

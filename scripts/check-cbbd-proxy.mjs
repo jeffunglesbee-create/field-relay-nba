@@ -477,7 +477,7 @@ RESET();
   RESET();
 }
 {
-  // R22: the shared pool is invisible in production (no observability block): the route forwards the VENDOR's X-CallLimit-Remaining as sent, only when it is plain digits, and logs a vendor refusal by status.
+  // R22: the shared pool is barely visible in production (Workers Logs keeps one invocation in ten): the route forwards the VENDOR's X-CallLimit-Remaining as sent, only when it is plain digits, and logs a vendor refusal by status.
   RESET();
   const kv = makeKv();
   const a = await call('/cbbd/conferences', { env: withKey(kv) });
