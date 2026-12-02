@@ -2,13 +2,13 @@
 ESPN mens-college-basketball scoreboard: which query returns the whole slate?
   date      bare  limit=50  groups=50  groups=50&limit=400   in-bare-not-in-full  in-full-not-in-bare
   ------------------------------------------------------------------------------------------------
+  20261202    7         7         71                   71                     0                   64
   20261201   11        11         66                   66                     0                   55
   20261130    1         1         15                   15                     0                   14
   20261129    2         2         50                   50                     0                   48
   20261128    1         1         76                   76                     0                   75
   20261127   14        14         55                   55                     0                   41
   20261126   11        11         21                   21                     0                   10
-  20261125    8         8         69                   69                     0                   61
 
   fullest slate: 20261128, 76 event(s). league abbreviation: NCAAM
   statuses: {"STATUS_FINAL":76}
@@ -16,17 +16,18 @@ ESPN mens-college-basketball scoreboard: which query returns the whole slate?
   home linescore length by status: {"STATUS_FINAL|n=2":74,"STATUS_FINAL|n=3":2}
   curatedRank on 152 of 152 competitors: {"99(unranked)":151,"ranked(1-25)":1}
 
-  raw examples kept (full ESPN events): halftime=401921875 inProgress=401906775 endPeriod=NONE canceled=401909496 rankedFinal=401909744 overtimeFinal=401906785
-  status x state over every board: {"STATUS_IN_PROGRESS|state=in":10,"STATUS_FINAL|state=post":339,"STATUS_HALFTIME|state=in":2,"STATUS_CANCELED|state=post":1}
+  raw examples kept (full ESPN events): halftime=NONE inProgress=NONE endPeriod=NONE canceled=401909496 rankedFinal=401906775 overtimeFinal=401906785
+  status x state over every board: {"STATUS_SCHEDULED|state=pre":71,"STATUS_FINAL|state=post":282,"STATUS_CANCELED|state=post":1}
 
 CBBD (key present: yes)
   surrounding whitespace in the secret: false  printable-ASCII only: true
-  /info -> 200  {"patronLevel":3,"resetAt":"2027-01-01T00:00:00.000Z","sharedPool":true,"products":["cfb","cbb"],"tierName":"Tier 3","monthlyLimit":75000,"remainingCalls":74994,"usedCalls":6}
-  /teams -> 200  1303750 bytes  X-CallLimit-Remaining=74993  consumed=1  
-  /conferences -> 200  3404 bytes  X-CallLimit-Remaining=74992  consumed=1  
-  /ratings/adjusted?season=2027 -> 200  67603 bytes  X-CallLimit-Remaining=74991  consumed=1  
-  /scoreboard -> 200  98641 bytes  X-CallLimit-Remaining=74991  consumed=0  
-  /scoreboard -> 200  98641 bytes  X-CallLimit-Remaining=74991  consumed=0  
-  /scoreboard -> 200  98641 bytes  X-CallLimit-Remaining=74991  consumed=0  
+  /info -> 200  {"patronLevel":3,"resetAt":"2027-01-01T00:00:00.000Z","sharedPool":true,"products":["cfb","cbb"],"tierName":"Tier 3","monthlyLimit":75000,"remainingCalls":74986,"usedCalls":14}
+  /teams -> 200  1304122 bytes  X-CallLimit-Remaining=74985  consumed=1  
+  /conferences -> 200  3404 bytes  X-CallLimit-Remaining=74984  consumed=1  
+  /ratings/adjusted?season=2027 -> 200  67588 bytes  X-CallLimit-Remaining=74983  consumed=1  
+  /scoreboard -> 200  98596 bytes  X-CallLimit-Remaining=74983  consumed=0  
+  /scoreboard -> 200  98596 bytes  X-CallLimit-Remaining=74983  consumed=0  
+  /scoreboard -> 200  98596 bytes  X-CallLimit-Remaining=74983  consumed=0  
 
-wrote outbox/cbb-source-probe-20261202T040022Z.json (197815 bytes)
+wrote outbox/cbb-source-probe-20261202T121932Z.json (144336 bytes)
+COVERAGE: ESPN reads answered 28 of 28 (groups=50&limit=400: 7 of 7); CBBD key present: true; CBBD /info answered 200: true; CBBD metered calls made: 3 (6 are planned when /info answers).
