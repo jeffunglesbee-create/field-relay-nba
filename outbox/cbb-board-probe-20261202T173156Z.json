@@ -1,0 +1,1498 @@
+{
+  "at": "2026-12-02T17:31:56.596Z",
+  "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
+  "date": "2026-12-02",
+  "season": 2027,
+  "counts": {
+    "events": 71,
+    "sides": 142,
+    "teams": 365,
+    "ratings": 365,
+    "conferences": 34
+  },
+  "teamKeys": [
+    "id",
+    "sourceId",
+    "school",
+    "mascot",
+    "abbreviation",
+    "displayName",
+    "shortDisplayName",
+    "primaryColor",
+    "secondaryColor",
+    "currentVenueId",
+    "currentVenue",
+    "currentCity",
+    "currentState",
+    "conferenceId",
+    "conference",
+    "logos"
+  ],
+  "ratingsKeys": [
+    "season",
+    "teamId",
+    "team",
+    "conference",
+    "offensiveRating",
+    "defensiveRating",
+    "netRating",
+    "rankings"
+  ],
+  "joins": [
+    {
+      "method": "ESPN team id = vendor sourceId",
+      "sides": 142,
+      "matched": 134,
+      "ambiguous": 0,
+      "unmatched": 8,
+      "unmatchedKeys": [
+        "3243 (none)",
+        "2496 (none)",
+        "112706 (none)",
+        "130198 (none)",
+        "3174 (none)",
+        "3090 (none)",
+        "535 (none)",
+        "2202 (none)"
+      ]
+    },
+    {
+      "method": "displayName",
+      "sides": 142,
+      "matched": 134,
+      "ambiguous": 0,
+      "unmatched": 8,
+      "unmatchedKeys": [
+        "Bob Jones Bruins (none)",
+        "Piedmont Lions (none)",
+        "Penn State York Nittany Lions (none)",
+        "Penn State Scranton Nittany Lions (none)",
+        "Trinity College of Jacksonville Eagles (none)",
+        "Randall Saints (none)",
+        "Haskell Jayhawks (none)",
+        "Eastern Oregon Mountaineers (none)"
+      ]
+    },
+    {
+      "method": "shortDisplayName",
+      "sides": 142,
+      "matched": 132,
+      "ambiguous": 0,
+      "unmatched": 10,
+      "unmatchedKeys": [
+        "Bob Jones (none)",
+        "Piedmont (none)",
+        "PSU York (none)",
+        "PSU Scranton (none)",
+        "Trinity Co Jax (none)",
+        "Coastal (none)",
+        "West Florida (none)",
+        "Randall (none)",
+        "Haskell (none)",
+        "Eastern Oregon (none)"
+      ]
+    },
+    {
+      "method": "abbreviation",
+      "sides": 142,
+      "matched": 132,
+      "ambiguous": 0,
+      "unmatched": 10,
+      "unmatchedKeys": [
+        "BOBJ (none)",
+        "PDMT (none)",
+        "PSUY (none)",
+        "PSSC (none)",
+        "TCJ (none)",
+        "UWF (none)",
+        "BTLR (none)",
+        "RDLL (none)",
+        "HSKL (none)",
+        "EOU (none)"
+      ]
+    }
+  ],
+  "ratingsJoin": {
+    "teams": 365,
+    "ratings": 365,
+    "ratingsWithATeam": 365,
+    "teamsWithARating": 365
+  },
+  "conferenceTable": [
+    {
+      "conference": "Big Ten",
+      "teams": 18,
+      "unranked": 0,
+      "best": 1,
+      "median": 58,
+      "worst": 187
+    },
+    {
+      "conference": "Big 12",
+      "teams": 16,
+      "unranked": 0,
+      "best": 2,
+      "median": 40.5,
+      "worst": 263
+    },
+    {
+      "conference": "SEC",
+      "teams": 16,
+      "unranked": 0,
+      "best": 3,
+      "median": 38.5,
+      "worst": 151
+    },
+    {
+      "conference": "Big East",
+      "teams": 11,
+      "unranked": 0,
+      "best": 8,
+      "median": 51,
+      "worst": 111
+    },
+    {
+      "conference": "ACC",
+      "teams": 18,
+      "unranked": 0,
+      "best": 9,
+      "median": 62.5,
+      "worst": 259
+    },
+    {
+      "conference": "Pac-12",
+      "teams": 9,
+      "unranked": 0,
+      "best": 9,
+      "median": 69,
+      "worst": 220
+    },
+    {
+      "conference": "WCC",
+      "teams": 10,
+      "unranked": 0,
+      "best": 33,
+      "median": 135.5,
+      "worst": 255
+    },
+    {
+      "conference": "Big West",
+      "teams": 12,
+      "unranked": 0,
+      "best": 36,
+      "median": 168.5,
+      "worst": 357
+    },
+    {
+      "conference": "Mountain West",
+      "teams": 10,
+      "unranked": 0,
+      "best": 37,
+      "median": 136.5,
+      "worst": 286
+    },
+    {
+      "conference": "American",
+      "teams": 13,
+      "unranked": 0,
+      "best": 40,
+      "median": 195,
+      "worst": 272
+    },
+    {
+      "conference": "SoCon",
+      "teams": 11,
+      "unranked": 0,
+      "best": 49,
+      "median": 218,
+      "worst": 266
+    },
+    {
+      "conference": "MAC",
+      "teams": 12,
+      "unranked": 0,
+      "best": 51,
+      "median": 173,
+      "worst": 255
+    },
+    {
+      "conference": "Horizon",
+      "teams": 12,
+      "unranked": 0,
+      "best": 53,
+      "median": 242.5,
+      "worst": 363
+    },
+    {
+      "conference": "A-10",
+      "teams": 14,
+      "unranked": 0,
+      "best": 53,
+      "median": 98.5,
+      "worst": 307
+    },
+    {
+      "conference": "MVC",
+      "teams": 11,
+      "unranked": 0,
+      "best": 73,
+      "median": 200,
+      "worst": 299
+    },
+    {
+      "conference": "Big South",
+      "teams": 9,
+      "unranked": 0,
+      "best": 74,
+      "median": 283,
+      "worst": 339
+    },
+    {
+      "conference": "Southland",
+      "teams": 12,
+      "unranked": 0,
+      "best": 76,
+      "median": 247.5,
+      "worst": 335
+    },
+    {
+      "conference": "CUSA",
+      "teams": 10,
+      "unranked": 0,
+      "best": 82,
+      "median": 199,
+      "worst": 290
+    },
+    {
+      "conference": "Sun Belt",
+      "teams": 14,
+      "unranked": 0,
+      "best": 96,
+      "median": 230,
+      "worst": 339
+    },
+    {
+      "conference": "OVC",
+      "teams": 9,
+      "unranked": 0,
+      "best": 98,
+      "median": 299,
+      "worst": 360
+    },
+    {
+      "conference": "Summit",
+      "teams": 8,
+      "unranked": 0,
+      "best": 104,
+      "median": 257.5,
+      "worst": 327
+    },
+    {
+      "conference": "Big Sky",
+      "teams": 11,
+      "unranked": 0,
+      "best": 105,
+      "median": 263,
+      "worst": 352
+    },
+    {
+      "conference": "Patriot",
+      "teams": 10,
+      "unranked": 0,
+      "best": 112,
+      "median": 285.5,
+      "worst": 355
+    },
+    {
+      "conference": "UAC",
+      "teams": 9,
+      "unranked": 0,
+      "best": 114,
+      "median": 201,
+      "worst": 315
+    },
+    {
+      "conference": "Am. East",
+      "teams": 9,
+      "unranked": 0,
+      "best": 117,
+      "median": 239,
+      "worst": 358
+    },
+    {
+      "conference": "Ivy",
+      "teams": 8,
+      "unranked": 0,
+      "best": 127,
+      "median": 187.5,
+      "worst": 258
+    },
+    {
+      "conference": "CAA",
+      "teams": 13,
+      "unranked": 0,
+      "best": 133,
+      "median": 173,
+      "worst": 313
+    },
+    {
+      "conference": "MEAC",
+      "teams": 8,
+      "unranked": 0,
+      "best": 148,
+      "median": 311,
+      "worst": 359
+    },
+    {
+      "conference": "Metro",
+      "teams": 13,
+      "unranked": 0,
+      "best": 151,
+      "median": 297,
+      "worst": 361
+    },
+    {
+      "conference": "SWAC",
+      "teams": 12,
+      "unranked": 0,
+      "best": 169,
+      "median": 335,
+      "worst": 365
+    },
+    {
+      "conference": "ASUN",
+      "teams": 8,
+      "unranked": 0,
+      "best": 180,
+      "median": 259.5,
+      "worst": 337
+    },
+    {
+      "conference": "NEC",
+      "teams": 9,
+      "unranked": 0,
+      "best": 283,
+      "median": 311,
+      "worst": 331
+    }
+  ],
+  "tonight": [
+    {
+      "conference": "(unjoined)",
+      "gamesWithEitherSide": 8,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "Patriot",
+      "gamesWithEitherSide": 7,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "Big South",
+      "gamesWithEitherSide": 7,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "American",
+      "gamesWithEitherSide": 7,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "CAA",
+      "gamesWithEitherSide": 7,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "Sun Belt",
+      "gamesWithEitherSide": 7,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "MAC",
+      "gamesWithEitherSide": 6,
+      "gamesWithBothSides": 6
+    },
+    {
+      "conference": "ACC",
+      "gamesWithEitherSide": 6,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "ASUN",
+      "gamesWithEitherSide": 5,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "SEC",
+      "gamesWithEitherSide": 5,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "Am. East",
+      "gamesWithEitherSide": 4,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "Big Ten",
+      "gamesWithEitherSide": 4,
+      "gamesWithBothSides": 3
+    },
+    {
+      "conference": "Horizon",
+      "gamesWithEitherSide": 4,
+      "gamesWithBothSides": 4
+    },
+    {
+      "conference": "UAC",
+      "gamesWithEitherSide": 4,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "OVC",
+      "gamesWithEitherSide": 4,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "MVC",
+      "gamesWithEitherSide": 4,
+      "gamesWithBothSides": 1
+    },
+    {
+      "conference": "Big 12",
+      "gamesWithEitherSide": 4,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "A-10",
+      "gamesWithEitherSide": 4,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "Mountain West",
+      "gamesWithEitherSide": 4,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "SWAC",
+      "gamesWithEitherSide": 3,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "Ivy",
+      "gamesWithEitherSide": 3,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "Big East",
+      "gamesWithEitherSide": 3,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "Pac-12",
+      "gamesWithEitherSide": 3,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "WCC",
+      "gamesWithEitherSide": 3,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "SoCon",
+      "gamesWithEitherSide": 2,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "MEAC",
+      "gamesWithEitherSide": 2,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "CUSA",
+      "gamesWithEitherSide": 2,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "NEC",
+      "gamesWithEitherSide": 2,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "Southland",
+      "gamesWithEitherSide": 2,
+      "gamesWithBothSides": 0
+    },
+    {
+      "conference": "Metro",
+      "gamesWithEitherSide": 1,
+      "gamesWithBothSides": 1
+    }
+  ],
+  "pairs": [
+    {
+      "eventId": "401912233",
+      "sides": [
+        {
+          "name": "Army Black Knights",
+          "conference": "Patriot"
+        },
+        {
+          "name": "UMBC Retrievers",
+          "conference": "Am. East"
+        }
+      ]
+    },
+    {
+      "eventId": "401911396",
+      "sides": [
+        {
+          "name": "Gardner-Webb Runnin' Bulldogs",
+          "conference": "Big South"
+        },
+        {
+          "name": "Bob Jones Bruins",
+          "conference": null
+        }
+      ]
+    },
+    {
+      "eventId": "401918989",
+      "sides": [
+        {
+          "name": "Memphis Tigers",
+          "conference": "American"
+        },
+        {
+          "name": "Jackson State Tigers",
+          "conference": "SWAC"
+        }
+      ]
+    },
+    {
+      "eventId": "401926208",
+      "sides": [
+        {
+          "name": "Western Carolina Catamounts",
+          "conference": "SoCon"
+        },
+        {
+          "name": "Piedmont Lions",
+          "conference": null
+        }
+      ]
+    },
+    {
+      "eventId": "401920359",
+      "sides": [
+        {
+          "name": "New Hampshire Wildcats",
+          "conference": "Am. East"
+        },
+        {
+          "name": "Harvard Crimson",
+          "conference": "Ivy"
+        }
+      ]
+    },
+    {
+      "eventId": "401921877",
+      "sides": [
+        {
+          "name": "Michigan State Spartans",
+          "conference": "Big Ten"
+        },
+        {
+          "name": "Minnesota Golden Gophers",
+          "conference": "Big Ten"
+        }
+      ]
+    },
+    {
+      "eventId": "401925842",
+      "sides": [
+        {
+          "name": "Stony Brook Seawolves",
+          "conference": "CAA"
+        },
+        {
+          "name": "Maryland Eastern Shore Hawks",
+          "conference": "MEAC"
+        }
+      ]
+    },
+    {
+      "eventId": "401919205",
+      "sides": [
+        {
+          "name": "IU Indianapolis Jaguars",
+          "conference": "Horizon"
+        },
+        {
+          "name": "Robert Morris Colonials",
+          "conference": "Horizon"
+        }
+      ]
+    },
+    {
+      "eventId": "401911037",
+      "sides": [
+        {
+          "name": "Eastern Michigan Eagles",
+          "conference": "MAC"
+        },
+        {
+          "name": "Massachusetts Minutemen",
+          "conference": "MAC"
+        }
+      ]
+    },
+    {
+      "eventId": "401909518",
+      "sides": [
+        {
+          "name": "Georgetown Hoyas",
+          "conference": "Big East"
+        },
+        {
+          "name": "UMass Lowell River Hawks",
+          "conference": "Am. East"
+        }
+      ]
+    },
+    {
+      "eventId": "401926839",
+      "sides": [
+        {
+          "name": "Towson Tigers",
+          "conference": "CAA"
+        },
+        {
+          "name": "Penn State York Nittany Lions",
+          "conference": null
+        }
+      ]
+    },
+    {
+      "eventId": "401926758",
+      "sides": [
+        {
+          "name": "Lehigh Mountain Hawks",
+          "conference": "Patriot"
+        },
+        {
+          "name": "Penn State Scranton Nittany Lions",
+          "conference": null
+        }
+      ]
+    },
+    {
+      "eventId": "401926735",
+      "sides": [
+        {
+          "name": "Eastern Kentucky Colonels",
+          "conference": "UAC"
+        },
+        {
+          "name": "UT Martin Skyhawks",
+          "conference": "OVC"
+        }
+      ]
+    },
+    {
+      "eventId": "401926146",
+      "sides": [
+        {
+          "name": "Indiana State Sycamores",
+          "conference": "MVC"
+        },
+        {
+          "name": "SIU Edwardsville Cougars",
+          "conference": "OVC"
+        }
+      ]
+    },
+    {
+      "eventId": "401925711",
+      "sides": [
+        {
+          "name": "South Carolina State Bulldogs",
+          "conference": "MEAC"
+        },
+        {
+          "name": "Winthrop Eagles",
+          "conference": "Big South"
+        }
+      ]
+    },
+    {
+      "eventId": "401924780",
+      "sides": [
+        {
+          "name": "Manhattan Jaspers",
+          "conference": "Metro"
+        },
+        {
+          "name": "Saint Peter's Peacocks",
+          "conference": "Metro"
+        }
+      ]
+    },
+    {
+      "eventId": "401923264",
+      "sides": [
+        {
+          "name": "Florida International Panthers",
+          "conference": "CUSA"
+        },
+        {
+          "name": "Florida Atlantic Owls",
+          "conference": "American"
+        }
+      ]
+    },
+    {
+      "eventId": "401922510",
+      "sides": [
+        {
+          "name": "UIC Flames",
+          "conference": "MVC"
+        },
+        {
+          "name": "Valparaiso Beacons",
+          "conference": "MVC"
+        }
+      ]
+    },
+    {
+      "eventId": "401922242",
+      "sides": [
+        {
+          "name": "Stetson Hatters",
+          "conference": "ASUN"
+        },
+        {
+          "name": "Trinity College of Jacksonville Eagles",
+          "conference": null
+        }
+      ]
+    },
+    {
+      "eventId": "401922233",
+      "sides": [
+        {
+          "name": "Queens University Royals",
+          "conference": "ASUN"
+        },
+        {
+          "name": "Coastal Carolina Chanticleers",
+          "conference": "Sun Belt"
+        }
+      ]
+    },
+    {
+      "eventId": "401921749",
+      "sides": [
+        {
+          "name": "Cincinnati Bearcats",
+          "conference": "Big 12"
+        },
+        {
+          "name": "Monmouth Hawks",
+          "conference": "CAA"
+        }
+      ]
+    },
+    {
+      "eventId": "401921268",
+      "sides": [
+        {
+          "name": "Dayton Flyers",
+          "conference": "A-10"
+        },
+        {
+          "name": "Loyola Maryland Greyhounds",
+          "conference": "Patriot"
+        }
+      ]
+    },
+    {
+      "eventId": "401921032",
+      "sides": [
+        {
+          "name": "South Carolina Upstate Spartans",
+          "conference": "Big South"
+        },
+        {
+          "name": "Georgia Southern Eagles",
+          "conference": "Sun Belt"
+        }
+      ]
+    },
+    {
+      "eventId": "401920907",
+      "sides": [
+        {
+          "name": "Delaware Blue Hens",
+          "conference": "CUSA"
+        },
+        {
+          "name": "Bucknell Bison",
+          "conference": "Patriot"
+        }
+      ]
+    },
+    {
+      "eventId": "401920870",
+      "sides": [
+        {
+          "name": "NJIT Highlanders",
+          "conference": "Am. East"
+        },
+        {
+          "name": "Navy Midshipmen",
+          "conference": "Patriot"
+        }
+      ]
+    },
+    {
+      "eventId": "401920860",
+      "sides": [
+        {
+          "name": "Marshall Thundering Herd",
+          "conference": "Sun Belt"
+        },
+        {
+          "name": "UNC Wilmington Seahawks",
+          "conference": "CAA"
+        }
+      ]
+    },
+    {
+      "eventId": "401920748",
+      "sides": [
+        {
+          "name": "Northeastern Huskies",
+          "conference": "CAA"
+        },
+        {
+          "name": "Holy Cross Crusaders",
+          "conference": "Patriot"
+        }
+      ]
+    },
+    {
+      "eventId": "401920743",
+      "sides": [
+        {
+          "name": "Longwood Lancers",
+          "conference": "Big South"
+        },
+        {
+          "name": "Campbell Fighting Camels",
+          "conference": "CAA"
+        }
+      ]
+    },
+    {
+      "eventId": "401920239",
+      "sides": [
+        {
+          "name": "Davidson Wildcats",
+          "conference": "A-10"
+        },
+        {
+          "name": "Dartmouth Big Green",
+          "conference": "Ivy"
+        }
+      ]
+    },
+    {
+      "eventId": "401920078",
+      "sides": [
+        {
+          "name": "High Point Panthers",
+          "conference": "Big South"
+        },
+        {
+          "name": "George Mason Patriots",
+          "conference": "A-10"
+        }
+      ]
+    },
+    {
+      "eventId": "401919810",
+      "sides": [
+        {
+          "name": "Long Island University Sharks",
+          "conference": "NEC"
+        },
+        {
+          "name": "Cornell Big Red",
+          "conference": "Ivy"
+        }
+      ]
+    },
+    {
+      "eventId": "401919204",
+      "sides": [
+        {
+          "name": "Cleveland State Vikings",
+          "conference": "Horizon"
+        },
+        {
+          "name": "Youngstown State Penguins",
+          "conference": "Horizon"
+        }
+      ]
+    },
+    {
+      "eventId": "401919203",
+      "sides": [
+        {
+          "name": "Purdue Fort Wayne Mastodons",
+          "conference": "Horizon"
+        },
+        {
+          "name": "Detroit Mercy Titans",
+          "conference": "Horizon"
+        }
+      ]
+    },
+    {
+      "eventId": "401919202",
+      "sides": [
+        {
+          "name": "Oakland Golden Grizzlies",
+          "conference": "Horizon"
+        },
+        {
+          "name": "Northern Kentucky Norse",
+          "conference": "Horizon"
+        }
+      ]
+    },
+    {
+      "eventId": "401918997",
+      "sides": [
+        {
+          "name": "South Florida Bulls",
+          "conference": "American"
+        },
+        {
+          "name": "West Florida Argonauts",
+          "conference": "ASUN"
+        }
+      ]
+    },
+    {
+      "eventId": "401917985",
+      "sides": [
+        {
+          "name": "Lamar Cardinals",
+          "conference": "Southland"
+        },
+        {
+          "name": "UL Monroe Warhawks",
+          "conference": "Sun Belt"
+        }
+      ]
+    },
+    {
+      "eventId": "401912216",
+      "sides": [
+        {
+          "name": "Maryland Terrapins",
+          "conference": "Big Ten"
+        },
+        {
+          "name": "American University Eagles",
+          "conference": "Patriot"
+        }
+      ]
+    },
+    {
+      "eventId": "401911038",
+      "sides": [
+        {
+          "name": "Ohio Bobcats",
+          "conference": "MAC"
+        },
+        {
+          "name": "Toledo Rockets",
+          "conference": "MAC"
+        }
+      ]
+    },
+    {
+      "eventId": "401911036",
+      "sides": [
+        {
+          "name": "Western Michigan Broncos",
+          "conference": "MAC"
+        },
+        {
+          "name": "Buffalo Bulls",
+          "conference": "MAC"
+        }
+      ]
+    },
+    {
+      "eventId": "401911035",
+      "sides": [
+        {
+          "name": "Kent State Golden Flashes",
+          "conference": "MAC"
+        },
+        {
+          "name": "Bowling Green Falcons",
+          "conference": "MAC"
+        }
+      ]
+    },
+    {
+      "eventId": "401911034",
+      "sides": [
+        {
+          "name": "Miami (OH) RedHawks",
+          "conference": "MAC"
+        },
+        {
+          "name": "Central Michigan Chippewas",
+          "conference": "MAC"
+        }
+      ]
+    },
+    {
+      "eventId": "401911033",
+      "sides": [
+        {
+          "name": "Akron Zips",
+          "conference": "MAC"
+        },
+        {
+          "name": "Ball State Cardinals",
+          "conference": "MAC"
+        }
+      ]
+    },
+    {
+      "eventId": "401909546",
+      "sides": [
+        {
+          "name": "Xavier Musketeers",
+          "conference": "Big East"
+        },
+        {
+          "name": "Texas Southern Tigers",
+          "conference": "SWAC"
+        }
+      ]
+    },
+    {
+      "eventId": "401902283",
+      "sides": [
+        {
+          "name": "Butler Bulldogs",
+          "conference": "Big East"
+        },
+        {
+          "name": "Presbyterian Blue Hose",
+          "conference": "Big South"
+        }
+      ]
+    },
+    {
+      "eventId": "401920430",
+      "sides": [
+        {
+          "name": "Virginia Cavaliers",
+          "conference": "ACC"
+        },
+        {
+          "name": "Kentucky Wildcats",
+          "conference": "SEC"
+        }
+      ]
+    },
+    {
+      "eventId": "401921647",
+      "sides": [
+        {
+          "name": "Notre Dame Fighting Irish",
+          "conference": "ACC"
+        },
+        {
+          "name": "Vanderbilt Commodores",
+          "conference": "SEC"
+        }
+      ]
+    },
+    {
+      "eventId": "401919022",
+      "sides": [
+        {
+          "name": "UAB Blazers",
+          "conference": "American"
+        },
+        {
+          "name": "Samford Bulldogs",
+          "conference": "SoCon"
+        }
+      ]
+    },
+    {
+      "eventId": "401920966",
+      "sides": [
+        {
+          "name": "Morehead State Eagles",
+          "conference": "OVC"
+        },
+        {
+          "name": "Bellarmine Knights",
+          "conference": "ASUN"
+        }
+      ]
+    },
+    {
+      "eventId": "401917921",
+      "sides": [
+        {
+          "name": "Houston Cougars",
+          "conference": "Big 12"
+        },
+        {
+          "name": "Central Arkansas Bears",
+          "conference": "UAC"
+        }
+      ]
+    },
+    {
+      "eventId": "401929367",
+      "sides": [
+        {
+          "name": "Tarleton State Texans",
+          "conference": "UAC"
+        },
+        {
+          "name": "Randall Saints",
+          "conference": null
+        }
+      ]
+    },
+    {
+      "eventId": "401928469",
+      "sides": [
+        {
+          "name": "Texas State Bobcats",
+          "conference": "Pac-12"
+        },
+        {
+          "name": "Louisiana Tech Bulldogs",
+          "conference": "Sun Belt"
+        }
+      ]
+    },
+    {
+      "eventId": "401926070",
+      "sides": [
+        {
+          "name": "Eastern Illinois Panthers",
+          "conference": "OVC"
+        },
+        {
+          "name": "Illinois State Redbirds",
+          "conference": "MVC"
+        }
+      ]
+    },
+    {
+      "eventId": "401925867",
+      "sides": [
+        {
+          "name": "Tulsa Golden Hurricane",
+          "conference": "American"
+        },
+        {
+          "name": "Haskell Jayhawks",
+          "conference": null
+        }
+      ]
+    },
+    {
+      "eventId": "401925822",
+      "sides": [
+        {
+          "name": "Charlotte 49ers",
+          "conference": "American"
+        },
+        {
+          "name": "Charleston Cougars",
+          "conference": "CAA"
+        }
+      ]
+    },
+    {
+      "eventId": "401924955",
+      "sides": [
+        {
+          "name": "Louisiana Ragin' Cajuns",
+          "conference": "Sun Belt"
+        },
+        {
+          "name": "Houston Christian Huskies",
+          "conference": "Southland"
+        }
+      ]
+    },
+    {
+      "eventId": "401920710",
+      "sides": [
+        {
+          "name": "Lipscomb Bisons",
+          "conference": "ASUN"
+        },
+        {
+          "name": "UNC Asheville Bulldogs",
+          "conference": "Big South"
+        }
+      ]
+    },
+    {
+      "eventId": "401919738",
+      "sides": [
+        {
+          "name": "Murray State Racers",
+          "conference": "MVC"
+        },
+        {
+          "name": "Chicago State Cougars",
+          "conference": "NEC"
+        }
+      ]
+    },
+    {
+      "eventId": "401911401",
+      "sides": [
+        {
+          "name": "Oklahoma State Cowboys",
+          "conference": "Big 12"
+        },
+        {
+          "name": "Grand Canyon Lopes",
+          "conference": "Mountain West"
+        }
+      ]
+    },
+    {
+      "eventId": "401911256",
+      "sides": [
+        {
+          "name": "Saint Louis Billikens",
+          "conference": "A-10"
+        },
+        {
+          "name": "Arkansas-Pine Bluff Golden Lions",
+          "conference": "SWAC"
+        }
+      ]
+    },
+    {
+      "eventId": "401921878",
+      "sides": [
+        {
+          "name": "Nebraska Cornhuskers",
+          "conference": "Big Ten"
+        },
+        {
+          "name": "Ohio State Buckeyes",
+          "conference": "Big Ten"
+        }
+      ]
+    },
+    {
+      "eventId": "401919008",
+      "sides": [
+        {
+          "name": "Southern Miss Golden Eagles",
+          "conference": "Sun Belt"
+        },
+        {
+          "name": "Tulane Green Wave",
+          "conference": "American"
+        }
+      ]
+    },
+    {
+      "eventId": "401918058",
+      "sides": [
+        {
+          "name": "Utah Utes",
+          "conference": "Big 12"
+        },
+        {
+          "name": "California Golden Bears",
+          "conference": "ACC"
+        }
+      ]
+    },
+    {
+      "eventId": "401917955",
+      "sides": [
+        {
+          "name": "Wyoming Cowboys",
+          "conference": "Mountain West"
+        },
+        {
+          "name": "Austin Peay Governors",
+          "conference": "UAC"
+        }
+      ]
+    },
+    {
+      "eventId": "401906763",
+      "sides": [
+        {
+          "name": "Miami Hurricanes",
+          "conference": "ACC"
+        },
+        {
+          "name": "Alabama Crimson Tide",
+          "conference": "SEC"
+        }
+      ]
+    },
+    {
+      "eventId": "401920811",
+      "sides": [
+        {
+          "name": "Texas A&M Aggies",
+          "conference": "SEC"
+        },
+        {
+          "name": "Stanford Cardinal",
+          "conference": "ACC"
+        }
+      ]
+    },
+    {
+      "eventId": "401906795",
+      "sides": [
+        {
+          "name": "Mississippi State Bulldogs",
+          "conference": "SEC"
+        },
+        {
+          "name": "Georgia Tech Yellow Jackets",
+          "conference": "ACC"
+        }
+      ]
+    },
+    {
+      "eventId": "401929187",
+      "sides": [
+        {
+          "name": "Gonzaga Bulldogs",
+          "conference": "Pac-12"
+        },
+        {
+          "name": "Eastern Oregon Mountaineers",
+          "conference": null
+        }
+      ]
+    },
+    {
+      "eventId": "401921066",
+      "sides": [
+        {
+          "name": "San Francisco Dons",
+          "conference": "WCC"
+        },
+        {
+          "name": "UNLV Rebels",
+          "conference": "Mountain West"
+        }
+      ]
+    },
+    {
+      "eventId": "401917556",
+      "sides": [
+        {
+          "name": "Santa Clara Broncos",
+          "conference": "WCC"
+        },
+        {
+          "name": "Fresno State Bulldogs",
+          "conference": "Pac-12"
+        }
+      ]
+    },
+    {
+      "eventId": "401911460",
+      "sides": [
+        {
+          "name": "Nevada Wolf Pack",
+          "conference": "Mountain West"
+        },
+        {
+          "name": "Pacific Tigers",
+          "conference": "WCC"
+        }
+      ]
+    },
+    {
+      "eventId": "401921879",
+      "sides": [
+        {
+          "name": "USC Trojans",
+          "conference": "Big Ten"
+        },
+        {
+          "name": "Washington Huskies",
+          "conference": "Big Ten"
+        }
+      ]
+    }
+  ],
+  "impact": [
+    {
+      "name": "MAJOR (6, a candidate)",
+      "list": [
+        "ACC",
+        "Big 12",
+        "Big East",
+        "Big Ten",
+        "Pac-12",
+        "SEC"
+      ],
+      "games": 71,
+      "either": 19,
+      "both": 9,
+      "neither": 52
+    },
+    {
+      "name": "MAJOR + MID (16, a candidate)",
+      "list": [
+        "ACC",
+        "Big 12",
+        "Big East",
+        "Big Ten",
+        "Pac-12",
+        "SEC",
+        "American",
+        "A-10",
+        "Mountain West",
+        "WCC",
+        "MVC",
+        "CUSA",
+        "Sun Belt",
+        "MAC",
+        "CAA",
+        "Big West"
+      ],
+      "games": 71,
+      "either": 53,
+      "both": 26,
+      "neither": 18
+    }
+  ]
+}
