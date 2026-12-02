@@ -1,46 +1,25 @@
-# whoop_tokens: measured, and one owner decision left
+# Whoop is out of FIELD (closure, 2026-12-02)
 
-**2026-12-02** · field-relay-nba · closes the question `outbox/2026-09-20-whoop-tokens-probe.md` was built to ask
+**Direction from the owner, 2026-12-02:** Whoop should never be associated with FIELD. This replaces the earlier version of this note, which framed the last piece as a decision waiting on the owner. It was not: the owner had already ruled on 2026-09-19 ("Rip out whoop entirely"), and the work below was the part nobody had finished.
 
-## Measured (Rule 73: date, method, conditions)
+## What was done, with the artifact (Rule 89)
 
-| what | value |
-|---|---|
-| when, how | 2026-12-02, the Cloudflare D1 query tool, four read-only `SELECT`s, against `f26669de-e772-4b56-a6d1-f8fdea08a4d4` (wc2026) |
-| the table exists | **yes**: `sqlite_master` has `whoop_tokens`, type `table` |
-| rows | **1** |
-| columns | `id TEXT PRIMARY KEY, access_token TEXT, refresh_token TEXT, expires_at TEXT, updated_at TEXT`, from the table's stored `CREATE` statement |
-| `expires_at` | `2000-01-01T00:00:00.000Z`, a sentinel that reads as long expired |
-| `updated_at` | `2026-06-29 18:17:13` |
-| both token columns hold something | yes, tested as `length(...) > 0`; **no token value was selected, printed or stored** |
-| writes | **0** (`changes: 0`, `changed_db: false` on every response) |
+| what | before | after |
+|---|---|---|
+| `whoop_tokens` in D1 wc2026 (`f26669de-e772-4b56-a6d1-f8fdea08a4d4`) | the table existed, 1 row, both token columns non-empty (counts and timestamps read; **no token value was ever selected or printed**) | `DROP TABLE whoop_tokens`; `SELECT count(*) FROM sqlite_master WHERE name LIKE '%whoop%' OR sql LIKE '%whoop%'` returns **0** on wc2026 and on field-archive (`cc49101c-0569-4d41-8e7a-be139cde4f26`) |
+| jubilant-bassoon (**public**): 3 workflows, 3 scripts, 16 files in `outbox/` | `whoop-fetch.yml` (daily; last scheduled run 2026-12-02, green), `whoop-auto-auth.yml` (weekly and as the fetch's self-heal; last run 2026-12-02, green; a headless login from `WHOOP_EMAIL` and `WHOOP_PASSWORD`), `whoop-auth-exchange.yml`; `scripts/whoop_*`; 13 auth screenshots, the auth log and result, `whoop-data.json`, the trigger file | all 22 removed in client commit `32f519c1`; GitHub lists no workflow with "whoop" in its name |
+| this repository | `scripts/probe-whoop-tokens.mjs`, `scripts/mutate-whoop-tokens.mjs`, and a three-step leg of `timetravel-window-watch.yml` that asked about the table every week | removed; the watch keeps only the Time Travel question |
 
-Under the ladder in the 09-20 note this is the outcome it named **`holds-rows`**, and it named that one as the only outcome that is genuinely the owner's call: "only `holds-rows` is genuinely a live-D1-mutation call."
-
-## What this closes
-
-The 09-20 note ended with one open line: mint a Cloudflare API token with D1:Read so the weekly watch could answer. That is no longer the way. The answer is in hand through a route that works, and the REST transport never did: its last run said `no-d1-scope` (`outbox/whoop-tokens-probe-20260920T020544Z.log`), the same refusal that has held the Time Travel question since 2026-09-07.
+Why the client repository mattered more than the table: the 2026-09-19 removal note counted "references in jubilant-bassoon: 0", and that was true of the page's code. It did not look at the repository's workflows, where Whoop had been running daily the whole time. `whoop-data.json` was committed four times (2026-11-29 to 2026-12-02) and was 541 bytes at every one, which is the no-token error record, so the biometrics themselves were not published through it. The 13 screenshots and the auth log are from one day (2026-11-29); what they show was not looked at.
 
 ## Not done, and why
 
-The table was **not** dropped.
+1. **The six `WHOOP_*` repository secrets in jubilant-bassoon** (`WHOOP_CLIENT_ID`, `WHOOP_CLIENT_SECRET`, `WHOOP_REDIRECT_URI`, `WHOOP_EMAIL`, `WHOOP_PASSWORD`, `WHOOP_REFRESH_TOKEN`: names read from the deleted workflow files, not from the settings page). This session's proxy refuses the Actions secrets API (HTTP 403), so they can be neither listed nor deleted from here. Nothing reads them now. They are deleted in the repository's Settings, Secrets and variables, Actions.
+2. **The app's authorization at Whoop** is on Whoop's side and untouched.
+3. **Git history.** Every removed file is still in the history of a public repository. Rewriting a public repository's history is the owner's call and was not done.
+4. **Records.** The two June CC-CMDs about the health protocol, the 2026-09-19 and 09-20 notes in this repository, and the session documents describe what was built and removed; they are left as written.
+5. **Oura** (`oura-fetch.yml`, `outbox/oura-data.json`) has the same shape and was not named, so it was not touched.
 
-1. The 09-20 ruling stands: the rows being worthless "is a reason the rows are worthless, not a reason a session may delete them." The owner's "Rip out whoop entirely" (2026-09-19) was acted on for the code, the routes and the `[vars]`; the same note read the table as a separate, owner-confirmed step, and that reading was not overruled.
-2. `DROP TABLE` is irreversible, and it removes the stored copy only. It revokes nothing at Whoop.
-3. **UNVERIFIED, carried from 09-20 and not re-derived:** "the client secret was rotated on 2026-09-19, so any refresh token there is already dead." That is an inference. Testing it means presenting the credential to Whoop, which no session should do. Treat the row as a live credential until the owner has revoked the grant.
+## What keeps it out
 
-## The owner's one decision (recommended: drop, after revoking)
-
-1. Revoke this app's access in the Whoop account. This session does not know the exact screen and will not guess it.
-2. Say "drop".
-3. Then one statement, from the D1 query tool or a runner, against `f26669de-e772-4b56-a6d1-f8fdea08a4d4`: `DROP TABLE whoop_tokens`.
-
-**Done condition (an artifact, Rule 89):** `SELECT count(*) AS n FROM sqlite_master WHERE name = 'whoop_tokens'` returns `n = 0`.
-
-**Unblocked when:** the owner has said "drop" in words. Nothing in this repository can supply that.
-
-## What was retired in this change, and what was left
-
-- **Retired:** `.github/workflows/whoop-tokens-probe.yml`, a dispatch-only workflow whose one question is now answered and whose transport was refused. Nothing references it by name (`grep -rn "whoop-tokens-probe" .github scripts` finds only log filenames).
-- **Left alone on purpose:** `scripts/probe-whoop-tokens.mjs`, `scripts/mutate-whoop-tokens.mjs`, and the whoop leg of `timetravel-window-watch.yml`. The watch shares its token with the Time Travel question, which is still open; taking the whoop leg out belongs in the same change as the owner's drop (it then has nothing left to ask), not in this one.
-- **Also retired, unrelated to whoop:** `.github/workflows/r2-init.yml`, a dispatch that `POST`s to the relay's admin endpoints. Its red run was a 405 from the method gate at `src/index.js:14873-14896` (as of HEAD `07fc43a`): any non-GET request is refused unless the gate names it, and it names neither `/nba-clutch-update` nor `/mlb-savant-update`, whose `POST` handlers sit at lines 21171 and 21207, after the gate. So the workflow could not have succeeded against them. The choice was to retire it rather than widen the gate, because CLAUDE.md puts structural changes to the fetch handler's routing behind the owner's authorization. **Not decided here, and the owner's to know:** with the gate where it is, those two route handlers are not reachable over HTTP (the Monday cron calls `runMLBSavantUpdate()` directly, per the comment at line 18243, so the data is not stranded). Established by reading the gate, not by a live `POST` this session; whether anything else sends them a request is unprobed.
+`scripts/check-no-foreign-domain.mjs` (this repository) declares whoop.com as ruled out and fails on any `src/` or `wrangler.toml` reference. The client repository had nothing equivalent, which is how three workflows survived a removal; see the guard added there in the same change set.

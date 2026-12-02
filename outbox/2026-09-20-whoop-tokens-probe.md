@@ -131,6 +131,6 @@ Mint a Cloudflare API token with **D1:Read** (or add that scope to the existing
 `CLOUDFLARE_API_TOKEN`). The watch then answers both this question and the Time
 Travel window question on its next Monday run, with no session involved.
 
-## Addendum 2026-12-02: no longer open
+## Addendum 2026-12-02: closed
 
-The line above ("Mint a Cloudflare API token with D1:Read") is superseded. The table was read directly through a route that works: it exists, it holds 1 row, and the outcome is `holds-rows`, the one this note named as the owner's call. The row was not dropped. Measurements, the reasons, and the owner's one remaining decision are in `outbox/2026-12-02-whoop-tokens-measured.md`.
+The line above ("Mint a Cloudflare API token with D1:Read") is superseded, and so is the probe: on the owner's direction that Whoop should never be associated with FIELD, the table was dropped, the probe and its watch leg were removed, and the Whoop workflows in the client repository were removed too. `outbox/2026-12-02-whoop-tokens-measured.md` has what was done and what could not be.
