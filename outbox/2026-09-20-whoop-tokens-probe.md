@@ -130,3 +130,7 @@ answer. It now names the expected pair.
 Mint a Cloudflare API token with **D1:Read** (or add that scope to the existing
 `CLOUDFLARE_API_TOKEN`). The watch then answers both this question and the Time
 Travel window question on its next Monday run, with no session involved.
+
+## Addendum 2026-12-02: no longer open
+
+The line above ("Mint a Cloudflare API token with D1:Read") is superseded. The table was read directly through a route that works: it exists, it holds 1 row, and the outcome is `holds-rows`, the one this note named as the owner's call. The row was not dropped. Measurements, the reasons, and the owner's one remaining decision are in `outbox/2026-12-02-whoop-tokens-measured.md`.
