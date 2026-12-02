@@ -1,0 +1,6 @@
+Probe time: Wed Dec  2 13:47:21 UTC 2026
+Target: https://field-relay-nba.jeffunglesbee.workers.dev/nba/liveData/scoreboard/todaysScoreboard_00.json
+HTTP_CODE=200
+SIZE_BYTES=25375
+CONTENT_TYPE=application/json
+TIME_TOTAL=0.235454s
