@@ -1,0 +1,85 @@
+{
+  "at": "2026-12-02T16:36:23.522Z",
+  "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
+  "path": "/cbbd/scoreboard",
+  "burst": 30,
+  "ok": false,
+  "state": "never-limited",
+  "attempts": [
+    {
+      "n": 1,
+      "ms": 4953,
+      "state": "never-limited",
+      "ok": false,
+      "detail": "30 reads: 30 reached the vendor, 0 were cache hits, 0 were refused by the limiter (0 malformed), 0 saw the limiter down, 0 were refused for the bearer, 0 other. Reads reached the vendor and none was refused: the limit did not bind in this burst (a burst that serialised, or a binding that does not count).",
+      "counts": {
+        "vendor": 30,
+        "kv": 0,
+        "limited": 0,
+        "limiter-down": 0,
+        "unauthorized": 0,
+        "other": 0
+      },
+      "malformed": 0,
+      "statuses": {
+        "200": 30
+      },
+      "locations": [
+        "ATL",
+        "DFW"
+      ],
+      "sampleRefusal": null,
+      "waitedMs": null
+    },
+    {
+      "n": 2,
+      "ms": 2155,
+      "state": "never-limited",
+      "ok": false,
+      "detail": "30 reads: 30 reached the vendor, 0 were cache hits, 0 were refused by the limiter (0 malformed), 0 saw the limiter down, 0 were refused for the bearer, 0 other. Reads reached the vendor and none was refused: the limit did not bind in this burst (a burst that serialised, or a binding that does not count).",
+      "counts": {
+        "vendor": 30,
+        "kv": 0,
+        "limited": 0,
+        "limiter-down": 0,
+        "unauthorized": 0,
+        "other": 0
+      },
+      "malformed": 0,
+      "statuses": {
+        "200": 30
+      },
+      "locations": [
+        "ATL",
+        "DFW"
+      ],
+      "sampleRefusal": null,
+      "waitedMs": 65039
+    },
+    {
+      "n": 3,
+      "ms": 2881,
+      "state": "never-limited",
+      "ok": false,
+      "detail": "30 reads: 30 reached the vendor, 0 were cache hits, 0 were refused by the limiter (0 malformed), 0 saw the limiter down, 0 were refused for the bearer, 0 other. Reads reached the vendor and none was refused: the limit did not bind in this burst (a burst that serialised, or a binding that does not count).",
+      "counts": {
+        "vendor": 30,
+        "kv": 0,
+        "limited": 0,
+        "limiter-down": 0,
+        "unauthorized": 0,
+        "other": 0
+      },
+      "malformed": 0,
+      "statuses": {
+        "200": 30
+      },
+      "locations": [
+        "ATL",
+        "DFW"
+      ],
+      "sampleRefusal": null,
+      "waitedMs": 65017
+    }
+  ]
+}

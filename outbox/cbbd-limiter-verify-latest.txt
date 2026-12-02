@@ -1,12 +1,12 @@
 relay https://field-relay-nba.jeffunglesbee.workers.dev  path /cbbd/scoreboard  burst 30  attempts up to 3
-  attempt 1  not-observable  30 reads: 0 reached the vendor, 0 were cache hits, 0 were refused by the limiter (0 malformed), 0 saw the limiter down, 0 were refused for the bearer, 30 other. No read reached the limiter (every one was a cache hit or an error): the entry was warm, so nothing was judged.
-            statuses {"429":30}  locations STL
-            not-observable is a burst that was not a fair test: waiting 65 s for the entry to expire, then another.
-  attempt 2  not-observable  30 reads: 0 reached the vendor, 0 were cache hits, 0 were refused by the limiter (0 malformed), 0 saw the limiter down, 0 were refused for the bearer, 30 other. No read reached the limiter (every one was a cache hit or an error): the entry was warm, so nothing was judged.
-            statuses {"429":30}  locations PIT,STL
-            not-observable is a burst that was not a fair test: waiting 65 s for the entry to expire, then another.
-  attempt 3  not-observable  30 reads: 0 reached the vendor, 0 were cache hits, 0 were refused by the limiter (0 malformed), 0 saw the limiter down, 0 were refused for the bearer, 30 other. No read reached the limiter (every one was a cache hit or an error): the entry was warm, so nothing was judged.
-            statuses {"429":30}  locations STL
-FAIL  limiter-live  not-observable
-COVERAGE: 30 parallel reads of ONE url (/cbbd/scoreboard) from ONE runner, 3 attempt(s); Cloudflare locations seen: PIT,STL. This shows the binding is present, lets reads through and refuses at least once with the documented shape. It does NOT measure how tight the bound is (0 of 30 reads reached the vendor in the deciding attempt; the platform's counts are approximate) and says nothing of any location not listed.
-wrote outbox/cbbd-limiter-verify-20261202T153244Z.json
+  attempt 1  never-limited   30 reads: 30 reached the vendor, 0 were cache hits, 0 were refused by the limiter (0 malformed), 0 saw the limiter down, 0 were refused for the bearer, 0 other. Reads reached the vendor and none was refused: the limit did not bind in this burst (a burst that serialised, or a binding that does not count).
+            statuses {"200":30}  locations ATL,DFW
+            never-limited is a burst that was not a fair test: waiting 65 s for the entry to expire, then another.
+  attempt 2  never-limited   30 reads: 30 reached the vendor, 0 were cache hits, 0 were refused by the limiter (0 malformed), 0 saw the limiter down, 0 were refused for the bearer, 0 other. Reads reached the vendor and none was refused: the limit did not bind in this burst (a burst that serialised, or a binding that does not count).
+            statuses {"200":30}  locations ATL,DFW
+            never-limited is a burst that was not a fair test: waiting 65 s for the entry to expire, then another.
+  attempt 3  never-limited   30 reads: 30 reached the vendor, 0 were cache hits, 0 were refused by the limiter (0 malformed), 0 saw the limiter down, 0 were refused for the bearer, 0 other. Reads reached the vendor and none was refused: the limit did not bind in this burst (a burst that serialised, or a binding that does not count).
+            statuses {"200":30}  locations ATL,DFW
+FAIL  limiter-live  never-limited
+COVERAGE: 30 parallel reads of ONE url (/cbbd/scoreboard) from ONE runner, 3 attempt(s); Cloudflare locations seen: ATL,DFW. This shows the binding is present, lets reads through and refuses at least once with the documented shape. It does NOT measure how tight the bound is (30 of 30 reads reached the vendor in the deciding attempt; the platform's counts are approximate) and says nothing of any location not listed.
+wrote outbox/cbbd-limiter-verify-20261202T163623Z.json
