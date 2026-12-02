@@ -82,10 +82,14 @@ const MEMORY_WORDS = ['not-json', 'redirect', 'network', 'body'];
 const EXPOSE = 'X-FIELD-Cache, X-RELAY-Error, X-Cache-TTL, X-CallLimit-Remaining, Retry-After';
 const digitsOrNull = (v) => (typeof v === 'string' && /^\d{1,9}$/.test(v) ? v : null);
 // How long a refusal is remembered, by what it means. The floor is KV's 60 s; a client error about the URL itself is as stable as an answer, so it lasts the route's TTL.
-export function refusalTtl(status, routeTtl) {
+// The vendor documents TWO 429s (collegebasketballdata.com, "Usage and access"): "Monthly call quota exceeded." (the shared balance is empty: pause) and "Too many concurrent requests for this
+// endpoint." (the in-flight limit for this key: wait for the active requests to finish, then retry). Only the first deserves a long memory; remembering the second for ten minutes would let one
+// burst poison a URL long after the vendor had recovered. What the vendor said is read to tell them apart and is never forwarded, stored or logged; text that is neither, or that could not be
+// read, is treated as the quota (the longer, safer pause).
+export function refusalTtl(status, routeTtl, vendorSaid = '') {
   if ([400, 404, 410, 422].includes(status)) return Math.max(routeTtl, CBBD_KV_MIN_TTL);
   if (status === 401 || status === 403) return 300;
-  if (status === 429) return 600;
+  if (status === 429) return /too many concurrent requests/i.test(String(vendorSaid)) ? CBBD_KV_MIN_TTL : 600;
   return CBBD_KV_MIN_TTL;
 }
 
@@ -265,7 +269,12 @@ export async function cbbdServe(req, env, cors0) {
   }
   // Said in the log with the STATUS and nothing else (never the vendor's body, a header value or an error's message): `wrangler tail` shows an exhausted pool or a refused key.
   if (up.status >= 300 && up.status < 400) { console.warn('[CBBD] vendor answered', up.status); await remember('redirect'); return redirected('relay-cbbd'); }
-  if (!up.ok) { console.warn('[CBBD] vendor answered', up.status); await remember(up.status, refusalTtl(up.status, req.ttl)); return refused(up.status, 'relay-cbbd', digitsOrNull(up.headers.get('X-CallLimit-Remaining'))); }
+  if (!up.ok) {
+    console.warn('[CBBD] vendor answered', up.status);
+    let said = '';
+    if (up.status === 429) { try { said = (await up.text()).slice(0, 300); } catch (_) { said = ''; } }   // read to classify the 429 (above), nothing more
+    await remember(up.status, refusalTtl(up.status, req.ttl, said));
+    return refused(up.status, 'relay-cbbd', digitsOrNull(up.headers.get('X-CallLimit-Remaining'))); }
   let body;
   try { body = await up.text(); } catch (e) {
     console.error('[CBBD] vendor body failed:', e && e.name);

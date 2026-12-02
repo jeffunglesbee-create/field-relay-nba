@@ -72,7 +72,7 @@ globalThis.fetch = async (input, init = {}) => {
   if (url.startsWith('https://api.collegebasketballdata.com/')) {
     if (upstream.delayMs) await new Promise(r => setTimeout(r, upstream.delayMs));
     if (upstream.reject) throw new TypeError(upstream.rejectMessage);
-    if (upstream.bodyError) return new Response(new ReadableStream({ start(c) { c.error(new Error(`Network connection lost. ${SECRET_DETAIL}`)); } }), { status: 200 });
+    if (upstream.bodyError) return new Response(new ReadableStream({ start(c) { c.error(new Error(`Network connection lost. ${SECRET_DETAIL}`)); } }), { status: upstream.bodyErrorStatus || 200 });
     const per = upstream.per && upstream.per[url];   // an answer for ONE URL (the rest get the default): the cache key and the memory key must not mix URLs up
     const status = per && 'status' in per ? per.status : upstream.status;
     const nullBody = [204, 205, 304].includes(status);   // a Response constructor refuses a body for these
@@ -251,10 +251,15 @@ for (const method of ['POST', 'PUT', 'DELETE', 'PATCH']) {
   eq(`R7 a ${method} is refused 405 by the worker's own method gate (this route repeats none of it), the vendor is not asked and nothing is stored`, [p.status, p.text, p.upstreamCalls.length, kvLog.length], [405, 'Method not allowed', 0, 0]);
 }
 // Upstream failures are passed on, said in one fixed line, and remembered for as long as what they mean lasts (refusalTtl): a client error about the URL for the route's own TTL
-// (86400 s on /conferences), 401 and 403 for 300 s, 429 for 600 s, anything else for KV's 60 s floor. So a URL the vendor refuses is asked about once per window, not once per request.
+// (86400 s on /conferences), 401 and 403 for 300 s, 429 for 600 s when it is the quota and for KV's 60 s floor when it is the in-flight limit (the vendor documents both), anything else for KV's 60 s floor. So a URL the vendor refuses is asked about once per window, not once per request.
 const MISSK = (u) => `cbbd-miss:${u}`;
 for (const [what, setup, wantStatus, wantTtl] of [
-  ['429 (quota or concurrency)', { status: 429, body: { error: `Monthly call quota exceeded. ${SECRET_DETAIL} Bearer ${KEY}` } }, 429, 600],
+  ['429 (monthly quota exceeded: the shared balance is empty, so a long pause)', { status: 429, body: { error: `Monthly call quota exceeded. ${SECRET_DETAIL} Bearer ${KEY}` } }, 429, 600],
+  ['429 (too many concurrent requests: the in-flight limit for the key, not the quota, so KV\'s 60 s floor and no more)', { status: 429, body: { error: `Too many concurrent requests for this endpoint. ${SECRET_DETAIL} Bearer ${KEY}` } }, 429, 60],
+  ['429 (the concurrency text in another case and as plain text)', { status: 429, text: `TOO MANY CONCURRENT REQUESTS for this endpoint ${SECRET_DETAIL}` }, 429, 60],
+  ['429 (a text that is neither: treated as the quota, the longer and safer pause)', { status: 429, body: { error: `something the vendor has not said before ${SECRET_DETAIL}` } }, 429, 600],
+  ['429 (no body at all)', { status: 429, body: null, text: '' }, 429, 600],
+  ['429 (a body that fails mid-read: not a throw, and the longer pause)', { status: 429, bodyError: true, bodyErrorStatus: 429 }, 429, 600],
   ['401', { status: 401, body: { error: `bad key ${KEY} ${SECRET_DETAIL}` } }, 401, 300],
   ['403', { status: 403, body: {} }, 403, 300],
   ['404', { status: 404, body: {} }, 404, 86400],
@@ -266,7 +271,7 @@ for (const [what, setup, wantStatus, wantTtl] of [
   ['502', { status: 502, body: {} }, 502, 60],
   ['503', { status: 503, body: {} }, 503, 60],
 ]) {
-  upstream = { ...upstream, status: 200, body: null, reject: false, text: null, ...setup };
+  upstream = { ...upstream, status: 200, body: null, reject: false, text: null, bodyError: false, bodyErrorStatus: undefined, ...setup };   // each row starts from a clean stub
   kvLog.length = 0;
   const kv = makeKv();
   const a = await call('/cbbd/conferences', { env: withKey(kv) });
@@ -692,7 +697,7 @@ noKey('L1 the key is in no line the code under test logged, and none carries wha
 eq('L1b ... nor the secret detail the stubs plant in vendor bodies and errors', logged.some(l => l.includes(SECRET_DETAIL)), false);
 eq('U1 the code under test raised no unhandled rejection and no uncaught exception in the whole run', unhandled, []);
 say(`COVERAGE: ${total} assertions through the real worker over a pinned clock (2026-12-02) and a fetch stub: GET /cbbd/{conferences,teams,ratings/adjusted,scoreboard} and ${nRefused} refused or malformed requests,`
-  + ` the cache (one KV, several URLs of one path: the key carries the query; a stored answer beats a remembered failure; a hit says the life LEFT, its data's age, and what an unreadable stamp means; the answer byte for byte), the refusal memory by status (400/404/410/422 for the route TTL, 401/403 300 s, 429 600 s, the rest 60 s)`
+  + ` the cache (one KV, several URLs of one path: the key carries the query; a stored answer beats a remembered failure; a hit says the life LEFT, its data's age, and what an unreadable stamp means; the answer byte for byte), the refusal memory by status (400/404/410/422 for the route TTL, 401/403 300 s, 429 600 s for the quota and 60 s for the in-flight limit, the rest 60 s)`
   + ` and by kind (non-JSON, redirect 300-399, network, body), 204/205/304 without a body, every KV write awaited, the vendor's remaining-calls number, the exposed headers, the rate limit on the vendor read (keyed by the vendor URL, never asked on a hit or a remembered failure, fail closed: a herd of 20 cold requests is cut to 5 vendor calls on a limiter that allows 5), the key states, and the quota bound;`
   + ` GET /v2/games?sport=cbb over five REAL ESPN events (outbox/fixture-cbb-espn-live-2026-12-01.json) plus SYNTHETIC overtimes, a scheduled game and a side with no rank, and wnba, nba, afl and nfl for what must not change; the deploy.yml wrangler step as text.`
   + ` NOT covered here: the real rate-limit binding (per location, approximate by Cloudflare's own account; the stub counts exactly); a real CBBD or ESPN response; the vendor's behavior on a refusal (no refusal was ever recorded: all 17 vendor responses in the probe artifacts are 200, and whether a non-2xx is metered is unmeasured); a scheduled game or STATUS_END_PERIOD on real data (none was kept whole); the real KV binding's hit/miss, consistency and limits; workerd's I/O rules. The sandbox reaches neither vendor; .github/workflows/cbb-live-verify.yml (scripts/cbb-live-verify.mjs) reads the DEPLOYED relay and ESPN from a runner for the first and third. Overlapping cold requests are pinned by Q3 (20 requests, 20 vendor calls), not prevented.`);
