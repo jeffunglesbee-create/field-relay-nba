@@ -17,6 +17,12 @@ on:
 permissions:
   contents: write
 
+# One run at a time, queued and never cancelled: this workflow commits a FIXED-NAME artifact, and two overlapping runs conflict on it
+# (docs/CC-CMD-2026-12-02-ancestor-guard-false-green-on-conflict.md).
+concurrency:
+  group: cfb-volume-probe
+  cancel-in-progress: false
+
 jobs:
   probe:
     runs-on: ubuntu-latest
@@ -31,22 +37,9 @@ jobs:
           exit ${PIPESTATUS[0]}
       - name: Commit the artifact
         if: always()
+        env:
+          PROBE_AUTHOR_NAME: FIELD CI
+          PROBE_AUTHOR_EMAIL: claude@field.dev
+          PROBE_PATHS: outbox/cfb-volume-probe-latest.txt
         run: |
-          git config user.email "claude@field.dev"
-          git config user.name "FIELD CI"
-          git add outbox/cfb-volume-probe-latest.txt 2>/dev/null || true
-          git diff --cached --quiet && exit 0
-          git commit -m "probe: cfb volume + groups=80 [skip ci]"
-          for i in 1 2 3; do
-            git pull --rebase --autostash origin main && git push origin main && break
-            sleep $((i * 5))
-          done
-          # The loop above exits 0 when ALL THREE attempts fail: its last command is
-          # `sleep`, and `set -e` does not fire because a failing `&&` list is a tested
-          # command. Verified under the exact Actions shell (bash -e -o pipefail).
-          # Without this line a lost artifact reports as a green step.
-          # is-ancestor, not HEAD equality: another bot pushing after us is normal here
-          # and must not read as our failure.
-          git fetch -q origin main
-          git merge-base --is-ancestor HEAD origin/main \
-            || { echo "FAIL: push did not land after 3 attempts"; exit 1; }
+          bash scripts/probe-commit-retry.sh "probe: cfb volume + groups=80 [skip ci]"
