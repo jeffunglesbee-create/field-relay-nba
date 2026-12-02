@@ -4,7 +4,7 @@
 > If you update one, update the other. Both CC sessions read their own
 > repo's copy. A mismatch causes silent failures at system boundaries.
 
-Last synced: 2026-11-07 (relay copy → client: the join cadence of the `bsd_event_id` section on `/context/date` game rows, corrected again: a pass that leaves rows unjoined holds its date 6 h, not 36 h, and the window is read today first; before that, 2026-10-29: the client reader of `bsd:ball` / `bsd:stats` and the shot placement `transformReference.sharedPitch`; before that, 2026-10-28, the `bsd:stats` and `bsd:ball` SSE events, and the `bsd_event_id` section on `/context/date` game rows, added 2026-10-27)
+Last synced: 2026-12-02 (relay copy → client: the whole file, after the identity check had been red since 2026-11-29. The client copy lacked four things, all relay-owned: `GET /nhl-stats/team/summary` (added 2026-11-30), `home_team_id` / `away_team_id` / `phase` on `/context/date` game rows (added 2026-11-29), and, new today, `GET /v2/games?sport=cbb` and `GET /cbbd/<path>`, plus the one line that said CBB was "unconfirmed" and now says confirmed; the client copy held no line the relay copy lacked besides that one; before that, 2026-11-07: the join cadence of the `bsd_event_id` section on `/context/date` game rows, corrected again: a pass that leaves rows unjoined holds its date 6 h, not 36 h, and the window is read today first; before that, 2026-10-29: the client reader of `bsd:ball` / `bsd:stats` and the shot placement `transformReference.sharedPitch`; before that, 2026-10-28, the `bsd:stats` and `bsd:ball` SSE events, and the `bsd_event_id` section on `/context/date` game rows, added 2026-10-27)
 
 ---
 
