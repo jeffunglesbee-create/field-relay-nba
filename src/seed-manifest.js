@@ -54,6 +54,18 @@ export const UNDECIDED = {
             'would handle it. Seed it, or exclude it for a stated coverage reason?',
         decidedBy: 'a human',
     },
+    cbb: {
+        question:
+            'College basketball (cbb, ESPN mens-college-basketball) is a team sport with two sides and a scoreboard, so the ' +
+            'walker would handle it, and it has been on /v2/games since 2026-12-02. Seed it into the cron\'s LEAGUES table, or ' +
+            'exclude it for a stated coverage reason? The cost to weigh: a Division I slate measured 15, 21, 50, 55, 66, 69 and 76 ' +
+            'games on the seven ET days ending 2026-12-01 (outbox/cbb-source-probe-20261202T035424Z.json); the cron ticks every ' +
+            '15 minutes, and seeding would write each of them to ARCHIVE_DB. A TRAP IN THE WAY: those are the full slate, and the three ' +
+            'LEAGUES walkers build `scoreboard?dates=` with no per-row query (espnQuery exists only on V2_LEAGUES and is read by handleV2Games ' +
+            'alone), so a LEAGUES row for mens-college-basketball would archive ESPN\'s default, featured board: 11 of 66 events on 2026-12-01, ' +
+            '1 of 76 on 11-28. Seeding it means threading the query through the walkers first, as the CFB seed comment records for its own query.',
+        decidedBy: 'a human',
+    },
     // eflchamp was decided 2026-11-25 (the owner: "build both next"): SEEDED, as a row of the cron's LEAGUES table. eflone and efltwo were decided 2026-11-26 (the owner: "go with
     // Claude's best recommendations"): SEEDED the same way, because the product already wrote briefs for their games with no game row to hold them (docs/CC-CMD-2026-10-27-bsd-event-id-on-game-rows.md,
     // "Addendum 2026-11-26, part 2"). Nothing in the EFL pyramid is UNDECIDED now.

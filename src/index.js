@@ -1554,6 +1554,16 @@ const V2_LEAGUES = {
     // default behavior that could change).
     'nfl':          { sport: 'nfl', espnLeague: 'nfl',             espnSport: 'football' },
     'cfb':          { sport: 'cfb', espnLeague: 'college-football', espnSport: 'football' },
+    // College basketball (men's Division I) -- 2026-12-02. Read from ESPN, not from CBBD: ESPN's board is free, and CBBD draws
+    // on a 75,000-call monthly pool the owner shares with CFBD (src/cbbd.js). espnQuery is appended to the scoreboard URL, and
+    // it is not optional: ESPN's DEFAULT board is a featured subset. Measured 2026-12-02 (outbox/cbb-source-probe-20261202T035424Z.json,
+    // seven ET days): the bare board held 11 of the day's 66 events on 12-01, 1 of 76 on 11-28, 2 of 50 on 11-29, and `limit=50`
+    // alone changed nothing (identical counts); `groups=50` (Division I) and `groups=50&limit=400` returned the same event counts on all seven days
+    // (the largest 76, so `limit=400` is a guard, not a measured need). There is NO independent count of Division I games to compare either against:
+    // "the slate" here means what ESPN's Division I group lists. The bare board was always a subset of the full one (0 events in it that the full one lacked). bsdLeagueId is absent (none was verified, Rule 2), and handleV2Games' BSD live block skips cbb
+    // (it asked BSD for its live events on every ESPN sport, uncached, once per request; see that block). The archive cron's LEAGUES walkers do NOT
+    // read espnQuery: a LEAGUES row for this competition would archive ESPN's featured subset, not the slate (see src/seed-manifest.js).
+    'cbb':          { sport: 'cbb', espnLeague: 'mens-college-basketball', espnSport: 'basketball', espnQuery: 'groups=50&limit=400' },
 };
 
 // v2State / v2Period / v2Clock — REMOVED 2026-06-30 (api-sports.io subscription
@@ -1853,9 +1863,16 @@ function adaptESPNBasketball(ev, sportKey = 'wnba') {
     // Quarter/OT tracking
     const period = st.period || 0;
     const clock  = st.displayClock || '';
+    // College basketball plays two halves, not four quarters: period 1-2 are H1/H2 and 3+ are overtime, so the first overtime
+    // is OT and the second OT2, as the quarter sports read theirs. Measured 2026-12-02 over seven boards (outbox/cbb-source-probe-20261202T040022Z.json,
+    // periodByStatus): STATUS_FINAL ended in period 2 (319 games), 3 (17), 4 (2) and 5 (1); STATUS_HALFTIME period 1 (2); STATUS_IN_PROGRESS period 2 (10); the five
+    // captured events in outbox/fixture-cbb-espn-live-2026-12-01.json are the only ones kept whole. NO STATUS_SCHEDULED event was on any board (each day was read
+    // after it ended), so a game not yet started ('NS', 'pre') and a scheduled event's curatedRank are NOT measured on real data.
+    const isCbb = sportKey === 'cbb';
+    const regulation = isCbb ? 2 : 4;
     const periodLabel = (state === 'post' || state === 'final') ? 'F'
                       : state === 'live'
-                            ? (period > 4 ? `OT${period - 4 > 1 ? period - 4 : ''}` : `Q${period}`)
+                            ? (period > regulation ? `OT${period - regulation > 1 ? period - regulation : ''}` : `${isCbb ? 'H' : 'Q'}${period}`)
                       : 'NS';
 
     // Per-quarter linescores
@@ -1878,18 +1895,23 @@ function adaptESPNBasketball(ev, sportKey = 'wnba') {
         id:          `espn:${ev.id}`,
         espnEventId: ev.id,
         sport:       sportKey,
-        league:      ({ nba: 'NBA', afl: 'AFL', wnba: 'WNBA' })[sportKey] || 'WNBA',
+        league:      ({ nba: 'NBA', afl: 'AFL', wnba: 'WNBA', cbb: 'NCAAM' })[sportKey] || 'WNBA',
         state,
         start:       ev.date || '',
         home: {
             name:  home.team?.displayName  || '',
             abbr:  home.team?.abbreviation || '',
             score: parseInt(home.score) || 0,
+            // The poll rank ESPN shows, as it sends it (1-25 ranked, 99 unranked; measured 2026-12-02: all 704 competitors over seven boards carried it
+            // (every one from a live, final or canceled event: none was scheduled), and on the fullest board 151 of 152 were 99), forwarded as adaptESPNFootball does. Which poll it is, ESPN does not say here.
+            // cbb only: the other sports on this adapter have none.
+            ...(isCbb ? { curatedRank: home.curatedRank?.current ?? null } : {}),
         },
         away: {
             name:  away.team?.displayName  || '',
             abbr:  away.team?.abbreviation || '',
             score: parseInt(away.score) || 0,
+            ...(isCbb ? { curatedRank: away.curatedRank?.current ?? null } : {}),
         },
         periodNum:   period,
         periodLabel,
@@ -4780,7 +4802,7 @@ async function handleV2Games(url, env, ctx, request = null) {
             && relaySecretMatches(request?.headers.get('X-FIELD-Relay'), env);
         const espnUrl  = _forceFail
             ? 'https://espn-primary-forced-failure.invalid/scoreboard'
-            : `${ESPN_API_BASE}/sports/${_espnSportPath}/${cfg.espnLeague}/scoreboard?dates=${espnDate}`;
+            : `${ESPN_API_BASE}/sports/${_espnSportPath}/${cfg.espnLeague}/scoreboard?dates=${espnDate}${cfg.espnQuery ? `&${cfg.espnQuery}` : ''}`;
         let espnGames  = [];
         // ── Two-level source chain, declared in ONE place (Rule 76) ──────────
         // Level 1: ESPN (every sport).  Level 2: a per-sport secondary, below.
@@ -4934,7 +4956,11 @@ async function handleV2Games(url, env, ctx, request = null) {
             } catch (e) { console.error("[V2GAMES] BSD group/weather enrichment failed:", e.message); }
         }
 
-        if (env.BSD_API_TOKEN) {
+        // `cbb` is left out (2026-12-02). This block asks BSD for its live events on EVERY ESPN-routed sport, uncached, once per request, and matches them to games by team
+        // name; V2_LEAGUES.cbb declares no bsdLeagueId (none was verified, Rule 2), so for a board that is polled all day it is a vendor call with nothing to find and a chance of
+        // a soccer club's id landing on a basketball game. Found by the adversarial review of the cbb wiring, which ran the real worker with BSD_API_TOKEN set and saw the fetch
+        // (the first version of this change claimed BSD was not read for cbb, from a grep, not from reading the handler). Rule 78. nba, wnba, nfl, cfb and the rest are unchanged.
+        if (env.BSD_API_TOKEN && sport !== 'cbb') {
             try {
                 const _bsdR = await fetch('https://sports.bzzoiro.com/api/v2/events/live/', {
                     headers: {
