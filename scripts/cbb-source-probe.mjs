@@ -234,7 +234,8 @@ if (!KEY) {
   out.cbbd.calls = []
   let before = info0.json?.remainingCalls ?? null
   if (info0.status === 200) {
-    for (const p of ['/teams', '/conferences', '/ratings/adjusted?season=2027', '/scoreboard']) {
+    // /scoreboard three times: one reading of 'consumed 0' is one reading, and the cache TTL chosen for it depends on whether it is metered.
+    for (const p of ['/teams', '/conferences', '/ratings/adjusted?season=2027', '/scoreboard', '/scoreboard', '/scoreboard']) {
       const c = await cbbd(p)
       const after = await cbbd('/info')
       const remAfter = after.json?.remainingCalls ?? null
