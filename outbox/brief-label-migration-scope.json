@@ -1,83 +1,331 @@
 {
-  "scoped_at": "2026-09-09T22:44:27.125Z",
+  "scoped_at": "2026-12-02T12:36:48.066Z",
   "plan": [
     {
-      "from": "MLS Soccer",
-      "to": "MLS",
-      "n": 7,
+      "from": "UEFA Conference League",
+      "to": "UEFA Europa Conference League",
+      "n": 58,
       "via": "explicit",
       "rows": [
         {
-          "id": "epl_match_2026-08-28_all",
-          "to": "MLS"
+          "id": "night_owl_2026-10-15_espn:401915855",
+          "to": "UEFA Europa Conference League"
         },
         {
-          "id": "epl_match_2026-08-29_all",
-          "to": "MLS"
+          "id": "night_owl_2026-10-16_espn:401915861",
+          "to": "UEFA Europa Conference League"
         },
         {
-          "id": "epl_match_2026-08-30_all",
-          "to": "MLS"
+          "id": "night_owl_2026-10-16_espn:401915857",
+          "to": "UEFA Europa Conference League"
         },
         {
-          "id": "night_owl_2026-08-30_espn:761758",
-          "to": "MLS"
+          "id": "night_owl_2026-10-16_espn:401915748",
+          "to": "UEFA Europa Conference League"
         },
         {
-          "id": "epl_match_2026-09-04_all",
-          "to": "MLS"
+          "id": "night_owl_2026-10-16_espn:401915859",
+          "to": "UEFA Europa Conference League"
         },
         {
-          "id": "night_owl_2026-09-06_espn:761774",
-          "to": "MLS"
+          "id": "night_owl_2026-10-16_espn:401915854",
+          "to": "UEFA Europa Conference League"
         },
         {
-          "id": "epl_match_2026-09-09_all",
-          "to": "MLS"
+          "id": "night_owl_2026-10-16_espn:401915860",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-10-16_espn:401915856",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-10-16_espn:401915855",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-10-16_espn:401915858",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "epl_match_2026-10-22_all",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-10-22_espn:401915846",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-10-23_espn:401915839",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-10-23_espn:401915842",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-10-23_espn:401915845",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-10-23_espn:401915838",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-10-23_espn:401915846",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-10-23_espn:401915843",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-10-23_espn:401915841",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-10-23_espn:401915844",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-10-23_espn:401915840",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "epl_match_2026-11-04_all",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-11-05_espn:401915825",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-11-05_espn:401915741",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-11-05_espn:401915829",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-11-05_espn:401915828",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-11-05_espn:401915742",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-11-05_espn:401915830",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-11-05_espn:401915827",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-11-05_espn:401915831",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-11-05_espn:401915826",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-11-06_espn:401915827",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-11-06_espn:401915742",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-11-06_espn:401915741",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-11-06_espn:401915831",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-11-06_espn:401915826",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-11-06_espn:401915828",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-11-06_espn:401915825",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-11-06_espn:401915829",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-11-06_espn:401915830",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-11-26_espn:401915816",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-11-26_espn:401915814",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-11-26_espn:401915815",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-11-26_espn:401915812",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-11-26_espn:401915811",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-11-26_espn:401915810",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-11-26_espn:401915739",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-11-26_espn:401915809",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-11-26_espn:401915813",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-11-27_espn:401915814",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-11-27_espn:401915816",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-11-27_espn:401915809",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-11-27_espn:401915811",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-11-27_espn:401915810",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-11-27_espn:401915739",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-11-27_espn:401915815",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-11-27_espn:401915812",
+          "to": "UEFA Europa Conference League"
+        },
+        {
+          "id": "night_owl_2026-11-27_espn:401915813",
+          "to": "UEFA Europa Conference League"
         }
       ]
     },
     {
-      "from": "PGA TOUR",
-      "to": "PGA Tour",
-      "n": 2,
+      "from": "College Football",
+      "to": "CFB",
+      "n": 20,
       "via": "explicit",
       "rows": [
         {
-          "id": "game_recap_pga tour_golf_401811963_R4",
-          "to": "PGA Tour"
+          "id": "night_owl_2026-09-12_espn:401856679",
+          "to": "CFB"
         },
         {
-          "id": "game_recap_pga tour_golf_401811964_R4",
-          "to": "PGA Tour"
-        }
-      ]
-    },
-    {
-      "from": "CFL – 2026 Season · Week 14",
-      "to": "CFL",
-      "n": 2,
-      "via": "context-prefix",
-      "rows": [
-        {
-          "id": "night_owl_2026-09-07_cfl_13419725",
-          "to": "CFL"
+          "id": "night_owl_2026-09-12_espn:401862702",
+          "to": "CFB"
         },
         {
-          "id": "night_owl_2026-09-08_cfl_13419726",
-          "to": "CFL"
-        }
-      ]
-    },
-    {
-      "from": "wc",
-      "to": "FIFA World Cup",
-      "n": 1,
-      "via": "explicit",
-      "rows": [
+          "id": "night_owl_2026-09-12_espn:401858442",
+          "to": "CFB"
+        },
         {
-          "id": "bracket_delta:espn:760458:2026-08-24T03:00:30.822Z",
-          "to": "FIFA World Cup"
+          "id": "night_owl_2026-09-12_espn:401858224",
+          "to": "CFB"
+        },
+        {
+          "id": "night_owl_2026-09-12_espn:401864571",
+          "to": "CFB"
+        },
+        {
+          "id": "night_owl_2026-09-12_espn:401868187",
+          "to": "CFB"
+        },
+        {
+          "id": "night_owl_2026-09-12_espn:401866415",
+          "to": "CFB"
+        },
+        {
+          "id": "night_owl_2026-11-14_espn:401856888",
+          "to": "CFB"
+        },
+        {
+          "id": "night_owl_2026-11-14_espn:401858296",
+          "to": "CFB"
+        },
+        {
+          "id": "night_owl_2026-11-14_espn:401858522",
+          "to": "CFB"
+        },
+        {
+          "id": "night_owl_2026-11-14_espn:401858520",
+          "to": "CFB"
+        },
+        {
+          "id": "night_owl_2026-11-14_espn:401858300",
+          "to": "CFB"
+        },
+        {
+          "id": "night_owl_2026-11-14_espn:401862825",
+          "to": "CFB"
+        },
+        {
+          "id": "night_owl_2026-11-14_espn:401856862",
+          "to": "CFB"
+        },
+        {
+          "id": "night_owl_2026-11-14_espn:401858297",
+          "to": "CFB"
+        },
+        {
+          "id": "night_owl_2026-11-14_espn:401870769",
+          "to": "CFB"
+        },
+        {
+          "id": "night_owl_2026-11-14_espn:401869937",
+          "to": "CFB"
+        },
+        {
+          "id": "night_owl_2026-11-14_espn:401856889",
+          "to": "CFB"
+        },
+        {
+          "id": "night_owl_2026-11-14_espn:401856886",
+          "to": "CFB"
+        },
+        {
+          "id": "night_owl_2026-11-14_espn:401856883",
+          "to": "CFB"
         }
       ]
     }
@@ -85,24 +333,90 @@
   "mislabelled_recaps": {
     "n": 0,
     "ids": [],
-    "by_language_alone": 94,
-    "abstained": 94,
+    "by_language_alone": 193,
+    "abstained": 193,
     "predicate": "live language AND joined game row has finalized_at IS NULL",
     "note": "The difference between these two counts is rows whose prose reads live but whose game is finished or unjoinable. Those are left alone deliberately."
   },
   "unclassified": [],
   "revert_sql": [
-    "UPDATE briefs SET sport = \"MLS Soccer\" WHERE id = \"epl_match_2026-08-28_all\";",
-    "UPDATE briefs SET sport = \"MLS Soccer\" WHERE id = \"epl_match_2026-08-29_all\";",
-    "UPDATE briefs SET sport = \"MLS Soccer\" WHERE id = \"epl_match_2026-08-30_all\";",
-    "UPDATE briefs SET sport = \"MLS Soccer\" WHERE id = \"night_owl_2026-08-30_espn:761758\";",
-    "UPDATE briefs SET sport = \"MLS Soccer\" WHERE id = \"epl_match_2026-09-04_all\";",
-    "UPDATE briefs SET sport = \"MLS Soccer\" WHERE id = \"night_owl_2026-09-06_espn:761774\";",
-    "UPDATE briefs SET sport = \"MLS Soccer\" WHERE id = \"epl_match_2026-09-09_all\";",
-    "UPDATE briefs SET sport = \"PGA TOUR\" WHERE id = \"game_recap_pga tour_golf_401811963_R4\";",
-    "UPDATE briefs SET sport = \"PGA TOUR\" WHERE id = \"game_recap_pga tour_golf_401811964_R4\";",
-    "UPDATE briefs SET sport = \"CFL – 2026 Season · Week 14\" WHERE id = \"night_owl_2026-09-07_cfl_13419725\";",
-    "UPDATE briefs SET sport = \"CFL – 2026 Season · Week 14\" WHERE id = \"night_owl_2026-09-08_cfl_13419726\";",
-    "UPDATE briefs SET sport = \"wc\" WHERE id = \"bracket_delta:espn:760458:2026-08-24T03:00:30.822Z\";"
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-10-15_espn:401915855\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-10-16_espn:401915861\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-10-16_espn:401915857\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-10-16_espn:401915748\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-10-16_espn:401915859\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-10-16_espn:401915854\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-10-16_espn:401915860\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-10-16_espn:401915856\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-10-16_espn:401915855\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-10-16_espn:401915858\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"epl_match_2026-10-22_all\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-10-22_espn:401915846\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-10-23_espn:401915839\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-10-23_espn:401915842\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-10-23_espn:401915845\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-10-23_espn:401915838\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-10-23_espn:401915846\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-10-23_espn:401915843\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-10-23_espn:401915841\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-10-23_espn:401915844\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-10-23_espn:401915840\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"epl_match_2026-11-04_all\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-11-05_espn:401915825\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-11-05_espn:401915741\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-11-05_espn:401915829\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-11-05_espn:401915828\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-11-05_espn:401915742\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-11-05_espn:401915830\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-11-05_espn:401915827\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-11-05_espn:401915831\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-11-05_espn:401915826\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-11-06_espn:401915827\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-11-06_espn:401915742\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-11-06_espn:401915741\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-11-06_espn:401915831\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-11-06_espn:401915826\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-11-06_espn:401915828\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-11-06_espn:401915825\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-11-06_espn:401915829\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-11-06_espn:401915830\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-11-26_espn:401915816\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-11-26_espn:401915814\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-11-26_espn:401915815\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-11-26_espn:401915812\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-11-26_espn:401915811\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-11-26_espn:401915810\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-11-26_espn:401915739\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-11-26_espn:401915809\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-11-26_espn:401915813\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-11-27_espn:401915814\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-11-27_espn:401915816\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-11-27_espn:401915809\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-11-27_espn:401915811\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-11-27_espn:401915810\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-11-27_espn:401915739\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-11-27_espn:401915815\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-11-27_espn:401915812\";",
+    "UPDATE briefs SET sport = \"UEFA Conference League\" WHERE id = \"night_owl_2026-11-27_espn:401915813\";",
+    "UPDATE briefs SET sport = \"College Football\" WHERE id = \"night_owl_2026-09-12_espn:401856679\";",
+    "UPDATE briefs SET sport = \"College Football\" WHERE id = \"night_owl_2026-09-12_espn:401862702\";",
+    "UPDATE briefs SET sport = \"College Football\" WHERE id = \"night_owl_2026-09-12_espn:401858442\";",
+    "UPDATE briefs SET sport = \"College Football\" WHERE id = \"night_owl_2026-09-12_espn:401858224\";",
+    "UPDATE briefs SET sport = \"College Football\" WHERE id = \"night_owl_2026-09-12_espn:401864571\";",
+    "UPDATE briefs SET sport = \"College Football\" WHERE id = \"night_owl_2026-09-12_espn:401868187\";",
+    "UPDATE briefs SET sport = \"College Football\" WHERE id = \"night_owl_2026-09-12_espn:401866415\";",
+    "UPDATE briefs SET sport = \"College Football\" WHERE id = \"night_owl_2026-11-14_espn:401856888\";",
+    "UPDATE briefs SET sport = \"College Football\" WHERE id = \"night_owl_2026-11-14_espn:401858296\";",
+    "UPDATE briefs SET sport = \"College Football\" WHERE id = \"night_owl_2026-11-14_espn:401858522\";",
+    "UPDATE briefs SET sport = \"College Football\" WHERE id = \"night_owl_2026-11-14_espn:401858520\";",
+    "UPDATE briefs SET sport = \"College Football\" WHERE id = \"night_owl_2026-11-14_espn:401858300\";",
+    "UPDATE briefs SET sport = \"College Football\" WHERE id = \"night_owl_2026-11-14_espn:401862825\";",
+    "UPDATE briefs SET sport = \"College Football\" WHERE id = \"night_owl_2026-11-14_espn:401856862\";",
+    "UPDATE briefs SET sport = \"College Football\" WHERE id = \"night_owl_2026-11-14_espn:401858297\";",
+    "UPDATE briefs SET sport = \"College Football\" WHERE id = \"night_owl_2026-11-14_espn:401870769\";",
+    "UPDATE briefs SET sport = \"College Football\" WHERE id = \"night_owl_2026-11-14_espn:401869937\";",
+    "UPDATE briefs SET sport = \"College Football\" WHERE id = \"night_owl_2026-11-14_espn:401856889\";",
+    "UPDATE briefs SET sport = \"College Football\" WHERE id = \"night_owl_2026-11-14_espn:401856886\";",
+    "UPDATE briefs SET sport = \"College Football\" WHERE id = \"night_owl_2026-11-14_espn:401856883\";"
   ]
 }
