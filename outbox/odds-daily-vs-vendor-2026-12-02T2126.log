@@ -1,0 +1,13 @@
+=== odds daily vs vendor  day=2026-12-01  utc=2026-12-02T21:26:14.113Z ===
+
+  2026-12-01 our counter : 312 / 3800
+  our monthly ledger now : 514
+  vendor cumulative now  : 734
+  previous reading       : 2026-12-01T15:56:37.197Z  vendor 120
+
+  verdict: window-drift
+
+COVERAGE: 1 reading recorded for 2026-12-01; 75 on file. No comparison
+this run — the vendor counter did not run continuously across the window.
+
+OK: reading stored. A verdict needs two readings inside one vendor billing month.
