@@ -124,6 +124,15 @@ export function describe(json) {
   return { kind: 'not-json' }
 }
 
+// The CBBD plan, named ONCE so the loop and its coverage line cannot disagree. /scoreboard is read three times because one reading of "consumed 0" is one reading; the first three are
+// the calls the pool is charged for. (2026-12-02: the coverage line used to print the count WITHOUT the scoreboard reads beside a literal 6 that INCLUDED them, "3 (6 are planned)", which
+// reads as half a run when the run was whole. A numerator and a denominator that are counted differently are a claim about nothing.)
+export const CBBD_PLAN = ['/teams', '/conferences', '/ratings/adjusted?season=2027', '/scoreboard', '/scoreboard', '/scoreboard']
+export const cbbdCoverage = (calls) => {
+  const c = Array.isArray(calls) ? calls : []
+  return `CBBD reads made: ${c.length} of ${CBBD_PLAN.length} planned (answered 200: ${c.filter((x) => x && x.status === 200).length}; none are planned unless /info answers 200)`
+}
+
 // ── self-test ────────────────────────────────────────────────────────────────────────────────────────────────────────
 if (process.argv.includes('--self-test')) {
   let n = 0, bad = 0
@@ -177,6 +186,12 @@ if (process.argv.includes('--self-test')) {
     ok(days('2026-07-01T03:59:00Z')[0] === '20260630' && days('2026-07-01T04:00:00Z')[0] === '20260701', 'and at 04:00Z in summer') }
   ok(describe([{ a: 1 }]).firstKeys[0] === 'a' && describe({ k: 1 }).keys[0] === 'k' && describe('x').kind === 'not-json', 'describe')
   ok(trimEvent(board.events[1]).competitors[0].curatedRank === 'ABSENT', 'trimEvent says ABSENT, not undefined, when ESPN sent no curatedRank')
+  { const rec = (path, status) => ({ path, status })
+    const whole = CBBD_PLAN.map((p) => rec(p, 200))
+    okf(() => cbbdCoverage(whole).startsWith('CBBD reads made: 6 of 6 planned (answered 200: 6;'), 'a whole run reads 6 of 6, counting the /scoreboard reads on both sides')
+    okf(() => cbbdCoverage(whole.slice(0, 3)).startsWith('CBBD reads made: 3 of 6 planned (answered 200: 3;'), 'a run that stopped after three reads says 3 of 6, not 3 of a 6 it had already counted differently')
+    okf(() => cbbdCoverage([rec('/teams', 200), rec('/conferences', 401), rec('/ratings/adjusted?season=2027', 429)]).startsWith('CBBD reads made: 3 of 6 planned (answered 200: 1;'), 'a read that did not answer 200 is made but not answered')
+    okf(() => cbbdCoverage(undefined).startsWith('CBBD reads made: 0 of 6 planned (answered 200: 0;') && cbbdCoverage(null).startsWith('CBBD reads made: 0 of 6') && cbbdCoverage([null]).includes('(answered 200: 0;'), 'no calls, null calls and a null entry are zero reads or zero answers, not a throw') }
   console.log(`self-test: ${n - bad} of ${n} passed`)
   process.exit(bad ? 1 : 0)
 }
@@ -284,7 +299,7 @@ if (!KEY) {
   if (info0.status === 200) {
    try {
     // /scoreboard three times: one reading of 'consumed 0' is one reading, and the cache TTL chosen for it depends on whether it is metered.
-    for (const p of ['/teams', '/conferences', '/ratings/adjusted?season=2027', '/scoreboard', '/scoreboard', '/scoreboard']) {
+    for (const p of CBBD_PLAN) {
       const c = await cbbd(p)
       const after = await cbbd('/info')
       const remAfter = after.json?.remainingCalls ?? null
@@ -310,7 +325,7 @@ writeFileSync(file, text)
 line(`\nwrote ${file} (${text.length} bytes)`)
 // What this run measured, in the same breath as its verdict (Rule 91): a run that did not measure what it exists for is not a green one.
 const info = out.cbbd.info
-line(`COVERAGE: ESPN reads answered ${espnReads.answered} of ${espnReads.planned} (groups=50&limit=400: ${espnReads.groupsAnswered} of ${espnReads.groupsPlanned}); CBBD key present: ${!!KEY}; CBBD /info answered 200: ${info ? info.status === 200 : false}; CBBD metered calls made: ${(out.cbbd.calls || []).filter((c) => c.path !== '/scoreboard').length} (6 are planned when /info answers).`)
+line(`COVERAGE: ESPN reads answered ${espnReads.answered} of ${espnReads.planned} (groups=50&limit=400: ${espnReads.groupsAnswered} of ${espnReads.groupsPlanned}); CBBD key present: ${!!KEY}; CBBD /info answered 200: ${info ? info.status === 200 : false}; ${cbbdCoverage(out.cbbd.calls)}.`)
 if (espnReads.groupsAnswered === 0) { line('NOT OBSERVABLE: no groups=50&limit=400 read answered, so nothing about the Division I board was measured.'); process.exit(1) }
 if (!KEY) process.exit(1)
 if (!info || info.status !== 200) { line(`NOT OBSERVABLE: CBBD /info did not answer 200 (${info ? info.status : 'no read'}), so the key's tier and what a call costs were not measured.`); process.exit(1) }

@@ -54,6 +54,12 @@ const M = [
   ['redactDeep leaves object keys alone', "[redact(k, key), redactDeep(x, key)]", "[k, redactDeep(x, key)]"],
   ['redactDeep does not descend into arrays', "Array.isArray(v) ? v.map((x) => redactDeep(x, key))", "Array.isArray(v) ? v"],
   ['redactDeep drops numbers', "  : v)\n", "  : undefined)\n"],
+  // The coverage line (2026-12-02): its numerator and denominator come from ONE plan, and each break below is one way they came apart.
+  ['the coverage counts the reads without /scoreboard against a plan that includes it (the defect this replaced)', "CBBD reads made: ${c.length} of ${CBBD_PLAN.length} planned", "CBBD reads made: ${c.filter((x) => x && x.path !== '/scoreboard').length} of ${CBBD_PLAN.length} planned"],
+  ['the coverage denominator is a literal, not the plan', "of ${CBBD_PLAN.length} planned", "of 3 planned"],
+  ['the coverage counts every read as answered', "answered 200: ${c.filter((x) => x && x.status === 200).length}", "answered 200: ${c.length}"],
+  ['the coverage throws on no calls', "const c = Array.isArray(calls) ? calls : []", "const c = calls"],
+  ['the plan loses a /scoreboard read, so a whole run is a different size than the line says', "'/scoreboard', '/scoreboard', '/scoreboard']\nexport const cbbdCoverage", "'/scoreboard', '/scoreboard']\nexport const cbbdCoverage"],
 ]
 let caught = 0, bad = 0
 for (const [label, a, b] of M) {
