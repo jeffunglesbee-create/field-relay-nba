@@ -225,8 +225,10 @@ binding = "AI"
 # ── Rate limit on the CBBD proxy's vendor reads (2026-12-02, delegated by the owner) ──
 # /cbbd/* spends a pool of 75,000 calls a month that CFBD shares (src/cbbd.js, header 3). Requests that arrive while one URL is cold each used to call the vendor (20 overlapping cold
 # requests made 20 calls on a stub), and a WAF rule does not reach a workers.dev hostname. This binding is asked only when the vendor WOULD be called (never on a cache hit or a remembered
-# failure), keyed by the vendor URL: at most 5 reads of one URL per 10 seconds per Cloudflare location. It is approximate by the platform's own account of it (counts update in the
-# background, per location), so it bounds a storm and is not a hard cap. The route fails closed: no binding, or one that cannot be read, is a 503 and the vendor is not asked.
+# failure), keyed by the vendor URL, and CONFIGURED at 5 reads of one URL per 10 seconds per Cloudflare location. The platform calls its counts approximate (they update in the background,
+# per location), and the DEPLOYED binding measured loose: 30 simultaneous cold reads of one URL from one runner (location SEA) reached the vendor 23 times and were refused 7 times
+# (outbox/cbbd-limiter-verify-20261202T133051Z.json, run 46892032469). So it refuses with the documented shape but does NOT hold a concurrent burst to 5: a partial mitigation, not a cap.
+# The route fails closed: no binding, or one that cannot be read, is a 503 and the vendor is not asked.
 # Wrangler 3.90 (what wrangler-action installs) takes this as an unsafe binding; the GA form is `[[ratelimits]]` from Wrangler 4.36. namespace_id is an integer unique in the account.
 [[unsafe.bindings]]
 name         = "CBBD_RATE"

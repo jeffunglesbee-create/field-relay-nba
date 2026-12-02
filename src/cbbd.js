@@ -41,9 +41,11 @@
 //      here, there is no workerd in this sandbox), and KV has no compare-and-set. Measured on a stub, 2026-12-02:
 //      20 concurrent cold requests made 20 vendor calls, and a review's run of 50 made 50 (scripts/check-cbbd-proxy.mjs Q3 pins the 20, so a change that
 //      fixes it has to say so; Q3b pins what the limiter does to the same burst). A flood is bounded by the LIMITER, not by this table: since 2026-12-02 the CBBD_RATE
-//      binding (wrangler.toml, added on the owner's delegation) allows 5 vendor reads of one URL per 10 s per Cloudflare location, and cbbdServe fails closed without it.
-//      It is per location and approximate by the platform's own account, so a storm spread over many locations is bounded per location, not in total. A WAF rule does
-//      not reach a workers.dev hostname, which is why the limit is in the Worker.
+//      binding (wrangler.toml, added on the owner's delegation) is CONFIGURED at 5 vendor reads of one URL per 10 s per Cloudflare location, and cbbdServe fails closed without it.
+//      MEASURED on the deployed Worker (2026-12-02, outbox/cbbd-limiter-verify-20261202T133051Z.json): 30 simultaneous cold reads of one URL from one runner, location SEA, reached the
+//      vendor 23 times and were refused 7 times. So the binding refuses, with the documented shape, but it does NOT hold a concurrent burst to 5: the platform calls its counts approximate
+//      and per location, and a storm spread over many locations is bounded per location, not in total. A partial mitigation, not a cap. A WAF rule does not reach a workers.dev hostname,
+//      which is why the limit is in the Worker; sharing one pending fetch between requests (the real fix) needs a Durable Object, which is a wrangler.toml migration and the owner's to approve.
 //      Failures are remembered too, for a time that depends on what they mean (refusalTtl): a client error about the URL (400, 404, 410, 422) for the route's own TTL, so it
 //      is bounded like an answer; 401 and 403 (the key or the tier, which the owner can fix) for 5 minutes; 429 (the pool is empty, and the vendor's docs say pause) for 10; a
 //      5xx, a redirect, a non-JSON body, a vendor that does not answer and a body that fails mid-read for 60 s (KV's floor). So the table's ceiling holds for URLs the vendor
