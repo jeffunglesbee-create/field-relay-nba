@@ -54,7 +54,7 @@
 //      and per location, and a storm spread over many locations is bounded per location, not in total. A partial mitigation, not a cap. A WAF rule does not reach a workers.dev hostname,
 //      which is why the limit is in the Worker; sharing one pending fetch between requests (the real fix) needs a Durable Object, which is a wrangler.toml migration and the owner's to approve.
 //      Failures are remembered too, for a time that depends on what they mean (refusalTtl): a client error about the URL (400, 404, 410, 422) for the route's own TTL, so it
-//      is bounded like an answer; 401 and 403 (the key or the tier, which the owner can fix) for 5 minutes; 429 (the pool is empty, and the vendor's docs say pause) for 10; a
+//      is bounded like an answer; 401 and 403 (the key or the tier, which the owner can fix) for 5 minutes; 429 only when the vendor says the monthly quota is exhausted (its docs say pause) for 10 minutes, any other 429 for 60 s; a
 //      5xx, a redirect, a non-JSON body, a vendor that does not answer and a body that fails mid-read for 60 s (KV's floor). So the table's ceiling holds for URLs the vendor
 //      answers or refuses for good. It is NOT a ceiling for a URL that keeps failing for a short-lived reason (at most one call a minute for that URL), and whether the vendor
 //      meters a non-2xx answer is UNMEASURED: all 17 vendor responses the probe saw were 200. One more hole, said plainly: a cache that cannot be WRITTEN re-buys on every
@@ -85,18 +85,21 @@ const MISS = 'cbbd-miss:';   // KV key prefix of a remembered failure; its value
 const MEMORY_WORDS = ['not-json', 'redirect', 'network', 'body'];
 // Headers this route sets that a cross-origin browser client could not read unless they are exposed (the global CORS constant exposes four; the provenance stamp adds its own).
 // X-CallLimit-Remaining is the VENDOR's number, forwarded as sent and only when it is plain digits: the shared pool is otherwise invisible in production (Workers Logs keeps one
-// invocation in ten, [observability] in wrangler.toml, and a vendor 429 leaves only a 600 s memory key). On a hit it is the value as of the data's written-at, which the same response carries.
+// invocation in ten, [observability] in wrangler.toml, and a vendor 429 leaves only a 60 s or 600 s memory key). On a hit it is the value as of the data's written-at, which the same response carries.
 const EXPOSE = 'X-FIELD-Cache, X-RELAY-Error, X-Cache-TTL, X-CallLimit-Remaining, Retry-After';
 const digitsOrNull = (v) => (typeof v === 'string' && /^\d{1,9}$/.test(v) ? v : null);
 // How long a refusal is remembered, by what it means. The floor is KV's 60 s; a client error about the URL itself is as stable as an answer, so it lasts the route's TTL.
 // The vendor documents TWO 429s (collegebasketballdata.com, "Usage and access"): "Monthly call quota exceeded." (the shared balance is empty: pause) and "Too many concurrent requests for this
-// endpoint." (the in-flight limit for this key: wait for the active requests to finish, then retry). Only the first deserves a long memory; remembering the second for ten minutes would let one
-// burst poison a URL long after the vendor had recovered. What the vendor said is read to tell them apart and is never forwarded, stored or logged; text that is neither, or that could not be
-// read, is treated as the quota (the longer, safer pause).
+// endpoint." (the in-flight limit for this key: wait for the active requests to finish, then retry). Only the first earns the long memory, and only when the vendor SAYS it is the first.
+// MEASURED 2026-12-02: the first version of this function treated a 429 whose text it could not place as the quota (the longer, "safer" pause). A third 429 arrived at 15:29Z for /scoreboard, its text
+// neither documented kind, and was remembered for 600 s while the account had 74,978 of its 75,000 calls (/info at 15:34Z) and the vendor answered that same URL 200 directly at 15:34Z; the relay was
+// still serving the remembered refusal at 15:36Z. So the default is the floor: a 429 the vendor did not call the quota is asked about again in a minute. What the vendor said is read to tell them apart
+// and is never forwarded, stored or logged; the log carries only a label for it (quota or other).
+const isQuota429 = (vendorSaid) => /monthly call quota exceeded/i.test(String(vendorSaid));
 export function refusalTtl(status, routeTtl, vendorSaid = '') {
   if ([400, 404, 410, 422].includes(status)) return Math.max(routeTtl, CBBD_KV_MIN_TTL);
   if (status === 401 || status === 403) return 300;
-  if (status === 429) return /too many concurrent requests/i.test(String(vendorSaid)) ? CBBD_KV_MIN_TTL : 600;
+  if (status === 429) return isQuota429(vendorSaid) ? 600 : CBBD_KV_MIN_TTL;
   return CBBD_KV_MIN_TTL;
 }
 
@@ -280,6 +283,7 @@ export async function cbbdServe(req, env, cors0) {
     console.warn('[CBBD] vendor answered', up.status);
     let said = '';
     if (up.status === 429) { try { said = (await up.text()).slice(0, 300); } catch (_) { said = ''; } }   // read to classify the 429 (above), nothing more
+    if (up.status === 429) console.warn('[CBBD] vendor 429 kind', isQuota429(said) ? 'quota' : 'other');   // a label for what it said, never what it said
     await remember(up.status, refusalTtl(up.status, req.ttl, said));
     return refused(up.status, 'relay-cbbd', digitsOrNull(up.headers.get('X-CallLimit-Remaining'))); }
   let body;
