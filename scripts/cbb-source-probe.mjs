@@ -51,6 +51,7 @@ export function summarizeEspn(j) {
     leagueName: j?.leagues?.[0]?.name ?? null,
     leagueSlug: j?.leagues?.[0]?.slug ?? null,
     statusNames: hist(events.map(name)),
+    statusStateByName: hist(events.map((e) => `${name(e)}|state=${comp0(e).status?.type?.state ?? 'MISSING'}`)),
     periodByStatus: hist(events.map((e) => `${name(e)}|period=${comp0(e).status?.period ?? 'MISSING'}`)),
     homeLinescoreLengthByStatus: hist(events.map((e) => `${name(e)}|n=${(homeOf(e).linescores || []).length}`)),
     competitorsTotal: comps.length,
@@ -73,6 +74,23 @@ export function trimEvent(e) {
       homeAway: t.homeAway, score: t.score, curatedRank: t.curatedRank ?? 'ABSENT',
       linescores: t.linescores, team: { abbreviation: t.team?.abbreviation, displayName: t.team?.displayName },
     })),
+  }
+}
+
+// One FULL raw event per class, first match across every board: real ESPN bodies to use as fixtures, not summaries.
+// A class with no match is null, and says so in the output, rather than being filled from another class.
+export function pickExamples(boards) {
+  const evs = boards.flatMap((b) => (Array.isArray(b?.events) ? b.events : []))
+  const st = (e) => e?.competitions?.[0]?.status
+  const top25 = (e) => (e?.competitions?.[0]?.competitors || []).some((c) => c?.curatedRank?.current != null && c.curatedRank.current <= 25)
+  const find = (pred) => evs.find(pred) ?? null
+  return {
+    halftime: find((e) => st(e)?.type?.name === 'STATUS_HALFTIME'),
+    inProgress: find((e) => st(e)?.type?.name === 'STATUS_IN_PROGRESS'),
+    endPeriod: find((e) => st(e)?.type?.name === 'STATUS_END_PERIOD'),
+    canceled: find((e) => st(e)?.type?.name === 'STATUS_CANCELED'),
+    rankedFinal: find((e) => st(e)?.type?.name === 'STATUS_FINAL' && top25(e)),
+    overtimeFinal: find((e) => st(e)?.type?.name === 'STATUS_FINAL' && (st(e)?.period ?? 0) > 2),
   }
 }
 
@@ -107,6 +125,12 @@ if (process.argv.includes('--self-test')) {
   ok(s.curatedRankHistogram['99(unranked)'] === 1 && s.curatedRankHistogram['ranked(1-25)'] === 2, 'curatedRank 99 is unranked, 1-25 ranked')
   ok(s.periodByStatus['STATUS_FINAL|period=3'] === 1 && s.homeLinescoreLengthByStatus['STATUS_FINAL|n=3'] === 1, 'an overtime final reads period 3 with three linescores')
   ok(s.weekNumberPresent === 1 && s.venueFullNamePresent === 1, 'week and venue presence')
+  ok(s.statusStateByName['STATUS_FINAL|state=MISSING'] === 1 && s.statusStateByName['STATUS_IN_PROGRESS|state=MISSING'] === 1, 'status x state is counted per status name, MISSING when ESPN sent none')
+  const mk = (id, name, state, period, ranked) => ({ id, competitions: [{ status: { type: { name, state }, period }, competitors: [{ homeAway: 'home', curatedRank: { current: ranked ?? 99 } }, { homeAway: 'away', curatedRank: { current: 99 } }] }] })
+  const ex = pickExamples([{ events: [mk('a', 'STATUS_HALFTIME', 'in', 1)] }, { events: [mk('b', 'STATUS_IN_PROGRESS', 'in', 2), mk('g', 'STATUS_FINAL', 'post', 2), mk('c', 'STATUS_FINAL', 'post', 3), mk('d', 'STATUS_FINAL', 'post', 2, 7), mk('e', 'STATUS_END_PERIOD', 'in', 2), mk('f', 'STATUS_CANCELED', 'post', 0)] }])
+  ok(ex.halftime?.id === 'a' && ex.inProgress?.id === 'b' && ex.endPeriod?.id === 'e' && ex.canceled?.id === 'f', 'pickExamples finds each live/odd status across boards')
+  ok(ex.overtimeFinal?.id === 'c' && ex.rankedFinal?.id === 'd', 'an overtime final is a final past period 2; a ranked final has a top-25 competitor, and neither is filled from the other class')
+  ok(pickExamples([{ events: [mk('x', 'STATUS_FINAL', 'post', 2)] }]).halftime === null && pickExamples([]).overtimeFinal === null && pickExamples([null]).inProgress === null, 'a class with no match is null, not borrowed')
   ok(summarizeEspn(null).events === 0 && summarizeEspn({}).events === 0, 'no events is zero, not a throw')
   ok(describe([{ a: 1 }]).firstKeys[0] === 'a' && describe({ k: 1 }).keys[0] === 'k' && describe('x').kind === 'not-json', 'describe')
   ok(trimEvent(board.events[1]).competitors[0].curatedRank === 'ABSENT', 'trimEvent says ABSENT, not undefined, when ESPN sent no curatedRank')
@@ -137,12 +161,13 @@ line('  date      bare  limit=50  groups=50  groups=50&limit=400   in-bare-not-i
 line('  ' + '-'.repeat(96))
 let espnAnswered = false
 let fullest = null
+const boards = []
 for (const d of dates) {
   const v = {}
   for (const [k, qs] of [['bare', `dates=${d}`], ['limit50', `dates=${d}&limit=50`], ['groups50', `dates=${d}&groups=50`], ['groups50limit400', `dates=${d}&groups=50&limit=400`]]) {
     const r = await espnFetch(qs)
     v[k] = r.ok ? summarizeEspn(r.json) : { error: r.why }
-    if (r.ok) { espnAnswered = true; if (k === 'groups50limit400' && (!fullest || v[k].events > fullest.s.events)) fullest = { d, s: v[k], json: r.json } }
+    if (r.ok) { espnAnswered = true; if (k === 'groups50limit400') boards.push(r.json); if (k === 'groups50limit400' && (!fullest || v[k].events > fullest.s.events)) fullest = { d, s: v[k], json: r.json } }
   }
   const full = v.groups50limit400
   const bare = v.bare
@@ -170,6 +195,15 @@ if (fullest) {
   line(`  period by status: ${JSON.stringify(fullest.s.periodByStatus)}`)
   line(`  home linescore length by status: ${JSON.stringify(fullest.s.homeLinescoreLengthByStatus)}`)
   line(`  curatedRank on ${fullest.s.curatedRankPresent} of ${fullest.s.competitorsTotal} competitors: ${JSON.stringify(fullest.s.curatedRankHistogram)}`)
+}
+
+out.espnRaw = pickExamples(boards)
+line('\n  raw examples kept (full ESPN events): ' + Object.entries(out.espnRaw).map(([k, v]) => `${k}=${v ? v.id : 'NONE'}`).join(' '))
+{
+  const agg = {}
+  for (const b of boards) for (const [k, n] of Object.entries(summarizeEspn(b).statusStateByName)) agg[k] = (agg[k] || 0) + n
+  out.espnStatusStateByName = agg
+  line('  status x state over every board: ' + JSON.stringify(agg))
 }
 
 // CBBD. One metered call per path, with the free /info before and after each, so the cost of each call is measured.
