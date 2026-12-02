@@ -12,6 +12,12 @@ on:
 permissions:
   contents: write
 
+# One run at a time, queued and never cancelled: this workflow commits a FIXED-NAME artifact, and two overlapping runs conflict on it
+# (docs/CC-CMD-2026-12-02-ancestor-guard-false-green-on-conflict.md).
+concurrency:
+  group: verify-bundesliga-broadcasts-shape
+  cancel-in-progress: false
+
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -28,26 +34,12 @@ jobs:
         continue-on-error: true
 
       - name: Push result
+        env:
+          PROBE_AUTHOR_NAME: Verify-Bundesliga-Broadcasts-Shape
+          PROBE_AUTHOR_EMAIL: verify-bundesliga-broadcasts-shape@field
+          PROBE_PATHS: outbox/verify-bundesliga-broadcasts-shape-result.json
         run: |
-          git config user.email "verify-bundesliga-broadcasts-shape@field"
-          git config user.name "Verify-Bundesliga-Broadcasts-Shape"
-          git add outbox/verify-bundesliga-broadcasts-shape-result.json 2>/dev/null || true
-          git diff --cached --quiet && echo "No result to commit" && exit 0
-          git commit -m "verify-bundesliga-broadcasts-shape result [skip ci]"
-          for i in 1 2 3; do
-            git pull --rebase --autostash origin main && git push origin main && break
-            sleep $((i * 5))
-          done
-          # The loop above exits 0 when ALL THREE attempts fail: its last command is
-          # `sleep`, and `set -e` does not fire because a failing `&&` list is a tested
-          # command. Verified under the exact Actions shell (bash -e -o pipefail).
-          # Without this line a lost artifact reports as a green step.
-          # is-ancestor, not HEAD equality: another bot pushing after us is normal here
-          # and must not read as our failure.
-          git fetch -q origin main
-          git merge-base --is-ancestor HEAD origin/main \
-            || { echo "FAIL: push did not land after 3 attempts"; exit 1; }
-
+          bash scripts/probe-commit-retry.sh "verify-bundesliga-broadcasts-shape result [skip ci]"
       - name: Print result
         if: always()
         run: cat outbox/verify-bundesliga-broadcasts-shape-result.json 2>/dev/null || echo "No result file produced"
