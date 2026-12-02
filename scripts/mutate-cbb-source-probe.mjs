@@ -45,6 +45,15 @@ const M = [
   ['halftime borrows in-progress', "st(e)?.type?.name === 'STATUS_HALFTIME'", "st(e)?.type?.name === 'STATUS_IN_PROGRESS'"],
   ['a missing class borrows the first event', "const find = (pred) => evs.find(pred) ?? null", "const find = (pred) => evs.find(pred) ?? evs[0] ?? null"],
   ['end of period reads canceled', "st(e)?.type?.name === 'STATUS_END_PERIOD'", "st(e)?.type?.name === 'STATUS_CANCELED'"],
+  ['the day list subtracts 24-hour instants from now (duplicates and skips a day across DST)', "const t = etDay(now), noon = Date.UTC(+t.slice(0, 4), +t.slice(4, 6) - 1, +t.slice(6, 8), 12)\n  return Array.from({ length: n }, (_, i) => etDay(new Date(noon - i * 86400000)))", "return Array.from({ length: n }, (_, i) => etDay(new Date(now.getTime() - i * 86400000)))"],
+  ['the day list starts from UTC midnight of the ET date (a day early)', "+t.slice(6, 8), 12)", "+t.slice(6, 8), 0)"],
+  ['the day list steps back two days at a time', "etDay(new Date(noon - i * 86400000))", "etDay(new Date(noon - i * 2 * 86400000))"],
+  ['the day list starts from the UTC date, not the ET date', "const t = etDay(now), noon", "const t = now.toISOString().slice(0, 10).replaceAll('-', ''), noon"],
+  ['the day list is oldest first', "return Array.from({ length: n }, (_, i) => etDay(new Date(noon - i * 86400000)))", "return Array.from({ length: n }, (_, i) => etDay(new Date(noon - (n - 1 - i) * 86400000)))"],
+  ['redactDeep leaves strings alone', "export const redactDeep = (v, key) => (typeof v === 'string' ? redact(v, key)", "export const redactDeep = (v, key) => (typeof v === 'string' ? v"],
+  ['redactDeep leaves object keys alone', "[redact(k, key), redactDeep(x, key)]", "[k, redactDeep(x, key)]"],
+  ['redactDeep does not descend into arrays', "Array.isArray(v) ? v.map((x) => redactDeep(x, key))", "Array.isArray(v) ? v"],
+  ['redactDeep drops numbers', "  : v)\n", "  : undefined)\n"],
 ]
 let caught = 0, bad = 0
 for (const [label, a, b] of M) {

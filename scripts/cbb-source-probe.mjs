@@ -37,6 +37,13 @@ export const forms = (key) => {
   return [...f].filter((x) => x.length > 0).sort((a, b) => b.length - a.length)
 }
 export const redact = (text, key) => forms(key).reduce((t, f) => t.split(f).join('[KEY]'), String(text))
+// redact() on SERIALIZED text misses a spelling that JSON.stringify escapes a second time: a vendor body that carries the JSON-escaped key as a string VALUE is written with its
+// backslashes doubled, which none of forms() matches, and the middle of the key survives. (Found by scripts/check-cbb-sinks.mjs, which runs this file against a hostile stub.)
+// So vendor JSON is redacted value by value, and key by key, the moment it is parsed, before anything serializes it.
+export const redactDeep = (v, key) => (typeof v === 'string' ? redact(v, key)
+  : Array.isArray(v) ? v.map((x) => redactDeep(x, key))
+  : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [redact(k, key), redactDeep(x, key)]))
+  : v)
 // The secret as it is SENT, and as it is searched for: trimmed once, here. undefined when there is none (an absent secret is not an empty one: Rule 99).
 export const readKey = (raw) => (typeof raw === 'string' && raw.trim() !== '' ? raw.trim() : undefined)
 
@@ -44,6 +51,13 @@ export const readKey = (raw) => (typeof raw === 'string' && raw.trim() !== '' ? 
 export const etDay = (d) =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' })
     .format(d).replaceAll('-', '')
+
+// The last n ET calendar days, newest first, as YYYYMMDD. By CALENDAR arithmetic, not by subtracting 24-hour instants from now: across a DST change that duplicates one day and skips
+// another (2026-11-02T04:30Z gave 20261101 twice and no 20261026). Start from today's ET date, take UTC noon of it (always the same calendar day in ET), and step back whole UTC days.
+export const lastEtDays = (now, n) => {
+  const t = etDay(now), noon = Date.UTC(+t.slice(0, 4), +t.slice(4, 6) - 1, +t.slice(6, 8), 12)
+  return Array.from({ length: n }, (_, i) => etDay(new Date(noon - i * 86400000)))
+}
 
 const hist = (xs) => xs.reduce((m, x) => ((m[x] = (m[x] || 0) + 1), m), {})
 
@@ -129,6 +143,7 @@ if (process.argv.includes('--self-test')) {
   ok(readKey('  abc \n') === 'abc' && readKey(undefined) === undefined && readKey('') === undefined && readKey('  \n ') === undefined && readKey(7) === undefined, 'the secret is trimmed once; an absent, empty or blank one is undefined, not an empty string')
   okf(() => forms('abcdefghij').join() === 'abcdefghij' && forms('abc').join() === 'abc', 'a key under 16 characters has no prefix or tail pieces (they would redact ordinary words)')
   okf(() => forms(undefined).length === 0 && forms('').length === 0 && redact('abc', undefined) === 'abc', 'no key has no forms, and redacting with none is the identity')
+  okf(() => { const k = 'Kq"7\\zT/pL+9x=Rm2WvB4nYd8sHc6JfGa1'; const body = { a: JSON.stringify(k).slice(1, -1), [k]: [encodeURIComponent(k), { n: 3, ok: true, z: null }] }; const t = JSON.stringify(redactDeep(body, k)); return !t.includes('pL+9x=Rm2W') && !t.includes('Rm2WvB4n') && t.includes('"n":3') && t.includes('true') && t.includes('null'); }, 'redactDeep removes the key from string values (incl. a JSON-escaped one that serialization would escape again), from object keys and from nested arrays, and leaves numbers, booleans and null alone')
   ok(etDay(new Date('2026-12-02T03:00:00Z')) === '20261201', 'ET day: 03:00Z is the evening of the 1st in ET')
   ok(etDay(new Date('2026-12-02T15:00:00Z')) === '20261202', 'ET day: 15:00Z is the same day')
   const board = { leagues: [{ abbreviation: 'NCAAM', name: 'NCAA Men\'s Basketball', slug: 'mens-college-basketball' }], events: [
@@ -154,6 +169,12 @@ if (process.argv.includes('--self-test')) {
   ok(ex.overtimeFinal?.id === 'c' && ex.rankedFinal?.id === 'd', 'an overtime final is a final past period 2; a ranked final has a top-25 competitor, and neither is filled from the other class')
   ok(pickExamples([{ events: [mk('x', 'STATUS_FINAL', 'post', 2)] }]).halftime === null && pickExamples([]).overtimeFinal === null && pickExamples([null]).inProgress === null, 'a class with no match is null, not borrowed')
   ok(summarizeEspn(null).events === 0 && summarizeEspn({}).events === 0, 'no events is zero, not a throw')
+  { const days = (iso, n = 7) => lastEtDays(new Date(iso), n)
+    const consecutive = (ds) => ds.every((d, i) => i === 0 || (Date.UTC(+ds[i - 1].slice(0, 4), +ds[i - 1].slice(4, 6) - 1, +ds[i - 1].slice(6, 8)) - Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8))) === 86400000)
+    ok(days('2026-11-02T04:30:00Z').join() === '20261101,20261031,20261030,20261029,20261028,20261027,20261026', 'across the November DST change (04:30Z is still the 1st in ET): seven distinct consecutive days, none twice (the 24-hour-instant version gave 20261101 twice and no 20261026)')
+    ok(consecutive(days('2027-03-15T04:30:00Z')) && new Set(days('2027-03-15T04:30:00Z')).size === 7 && days('2027-03-15T04:30:00Z')[0] === '20270315' && days('2027-03-15T04:30:00Z')[1] === '20270314', 'across the March DST change: seven distinct consecutive days, none skipped')
+    ok(days('2026-12-02T03:58:00Z')[0] === '20261201' && days('2026-12-02T05:00:00Z')[0] === '20261202', 'the ET day turns over at 05:00Z in winter, not at UTC midnight')
+    ok(days('2026-07-01T03:59:00Z')[0] === '20260630' && days('2026-07-01T04:00:00Z')[0] === '20260701', 'and at 04:00Z in summer') }
   ok(describe([{ a: 1 }]).firstKeys[0] === 'a' && describe({ k: 1 }).keys[0] === 'k' && describe('x').kind === 'not-json', 'describe')
   ok(trimEvent(board.events[1]).competitors[0].curatedRank === 'ABSENT', 'trimEvent says ABSENT, not undefined, when ESPN sent no curatedRank')
   console.log(`self-test: ${n - bad} of ${n} passed`)
@@ -178,19 +199,21 @@ async function espnFetch(qs) {
 }
 
 const argDates = process.argv.slice(2).filter((a) => /^\d{8}$/.test(a))
-const now = Date.now()
-const dates = argDates.length ? argDates : [0, 1, 2, 3, 4, 5, 6].map((i) => etDay(new Date(now - i * 86400000)))
+const dates = argDates.length ? argDates : lastEtDays(new Date(), 7)
 
 line('\nESPN mens-college-basketball scoreboard: which query returns the whole slate?')
 line('  date      bare  limit=50  groups=50  groups=50&limit=400   in-bare-not-in-full  in-full-not-in-bare')
 line('  ' + '-'.repeat(96))
 let espnAnswered = false
+const espnReads = { planned: 0, answered: 0, groupsPlanned: 0, groupsAnswered: 0 }
 let fullest = null
 const boards = []
 for (const d of dates) {
   const v = {}
   for (const [k, qs] of [['bare', `dates=${d}`], ['limit50', `dates=${d}&limit=50`], ['groups50', `dates=${d}&groups=50`], ['groups50limit400', `dates=${d}&groups=50&limit=400`]]) {
     const r = await espnFetch(qs)
+    espnReads.planned++; if (k === 'groups50limit400') espnReads.groupsPlanned++
+    if (r.ok) { espnReads.answered++; if (k === 'groups50limit400') espnReads.groupsAnswered++ }
     v[k] = r.ok ? summarizeEspn(r.json) : { error: r.why }
     if (r.ok) { espnAnswered = true; if (k === 'groups50limit400') boards.push(r.json); if (k === 'groups50limit400' && (!fullest || v[k].events > fullest.s.events)) fullest = { d, s: v[k], json: r.json } }
   }
@@ -245,7 +268,7 @@ async function cbbd(path) {
     const text = await r.text()
     const headers = {}
     r.headers.forEach((v, k) => { if (/^(x-|ratelimit|retry-after|content-type|cache-control|age|cf-cache)/i.test(k)) headers[k] = redact(v, KEY) })
-    let json = null; try { json = JSON.parse(text) } catch { /* not json */ }
+    let json = null; try { json = redactDeep(JSON.parse(text), KEY) } catch { /* not json */ }
     return { path, status: r.status, ms: Date.now() - t0, bytes: text.length, headers, shape: describe(json), errorText: r.ok ? null : redact(text, KEY).slice(0, 300), json }
   } catch (e) { return { path, status: null, ms: Date.now() - t0, bytes: 0, headers: {}, shape: describe(null), errorText: null, json: null, error: redact(e.message, KEY) } }
 }
@@ -259,6 +282,7 @@ if (!KEY) {
   out.cbbd.calls = []
   let before = info0.json?.remainingCalls ?? null
   if (info0.status === 200) {
+   try {
     // /scoreboard three times: one reading of 'consumed 0' is one reading, and the cache TTL chosen for it depends on whether it is metered.
     for (const p of ['/teams', '/conferences', '/ratings/adjusted?season=2027', '/scoreboard', '/scoreboard', '/scoreboard']) {
       const c = await cbbd(p)
@@ -267,20 +291,26 @@ if (!KEY) {
       const rec = { path: p, status: c.status, ms: c.ms, bytes: c.bytes, headers: c.headers, shape: c.shape, errorText: c.errorText, error: c.error,
         callsConsumed: before != null && remAfter != null ? before - remAfter : null }
       if (p === '/scoreboard' && Array.isArray(c.json)) {
-        rec.scoreboard = { games: c.json.length, status: hist(c.json.map((g) => g.status)), periodAndLineScores: hist(c.json.map((g) => `period=${g.period}|home=${(g.homeTeam?.lineScores || []).length}`)), firstKeys: Object.keys(c.json[0] || {}), bettingKeys: Object.keys(c.json[0]?.betting || {}) }
+        rec.scoreboard = { games: c.json.length, status: hist(c.json.map((g) => g?.status)), periodAndLineScores: hist(c.json.map((g) => `period=${g?.period}|home=${(g?.homeTeam?.lineScores || []).length}`)), firstKeys: Object.keys(c.json[0] || {}), bettingKeys: Object.keys(c.json[0]?.betting || {}) }
       }
       out.cbbd.calls.push(rec)
       line(`  ${p} -> ${c.status}  ${c.bytes} bytes  X-CallLimit-Remaining=${c.headers['x-calllimit-remaining'] ?? 'ABSENT'}  consumed=${rec.callsConsumed}  ${c.errorText || ''}`)
       before = remAfter
     }
+   } catch (e) { out.cbbd.error = redact(String(e && e.message), KEY); line(`  the CBBD loop stopped on an error AFTER spending calls (kept in the artifact): ${out.cbbd.error}`) }
   }
 }
 
 const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z')
 const file = `outbox/cbb-source-probe-${stamp}.json`
-const text = redact(JSON.stringify(out, null, 2), KEY)
+const text = redact(JSON.stringify(redactDeep(out, KEY), null, 2), KEY)
+// The scan comes BEFORE the write, and looks for every spelling forms() knows: a file the scan refuses is never on disk, so nothing later (the workflow's commit step is `always()`) can publish it.
+if (KEY && forms(KEY).some((f) => text.includes(f))) { console.error('FATAL: the key is in the artifact; it was NOT written'); process.exit(2) }
 writeFileSync(file, text)
 line(`\nwrote ${file} (${text.length} bytes)`)
-if (KEY && readFileSync(file, 'utf8').includes(KEY)) { console.error('FATAL: the key is in the artifact on disk'); process.exit(2) }
-if (!espnAnswered) { line('NOT OBSERVABLE: ESPN answered for no date.'); process.exit(1) }
+// What this run measured, in the same breath as its verdict (Rule 91): a run that did not measure what it exists for is not a green one.
+const info = out.cbbd.info
+line(`COVERAGE: ESPN reads answered ${espnReads.answered} of ${espnReads.planned} (groups=50&limit=400: ${espnReads.groupsAnswered} of ${espnReads.groupsPlanned}); CBBD key present: ${!!KEY}; CBBD /info answered 200: ${info ? info.status === 200 : false}; CBBD metered calls made: ${(out.cbbd.calls || []).filter((c) => c.path !== '/scoreboard').length} (6 are planned when /info answers).`)
+if (espnReads.groupsAnswered === 0) { line('NOT OBSERVABLE: no groups=50&limit=400 read answered, so nothing about the Division I board was measured.'); process.exit(1) }
 if (!KEY) process.exit(1)
+if (!info || info.status !== 200) { line(`NOT OBSERVABLE: CBBD /info did not answer 200 (${info ? info.status : 'no read'}), so the key's tier and what a call costs were not measured.`); process.exit(1) }
