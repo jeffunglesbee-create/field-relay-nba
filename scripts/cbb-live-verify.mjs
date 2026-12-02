@@ -11,6 +11,9 @@
 //   - the KEY: the real CBBD_API_KEY, which this run holds as a secret, appears in no response header or body
 //   - the BOARD'S VALUES (2026-12-02): every side of the board carries ESPN's team id (the join key), and the envelope's `cbbd` says ok with the vendor's credit line and counts that match the sides, each side
 //     being null (no vendor team) or exactly { conference, netRank, netRating } of the right kinds, with at least one side holding all three (a check that read nothing is not a pass)
+//   - the ARCHIVE (2026-12-02, seedCbbArchive): the rows are in a table of their own and are served only on /context/date/<day>?include=cbb. That response holds the CBB rows of exactly the games ESPN's
+//     full board lists as played, each once, every finished one scored (compared BY EVENT ID, the gate's own comparison: scripts/seeded-coverage.mjs), and the DEFAULT response holds none (the isolation
+//     the table exists for: an adversarial review measured what cbb rows in regular_season_games did to every reader that takes a day's rows with no sport filter)
 // Checks are pure over a map of responses (judge), so they are exercised without a network by --self-test, which also breaks each response on purpose.
 //
 //   node scripts/cbb-live-verify.mjs --self-test
@@ -20,6 +23,8 @@ import { writeFileSync } from 'node:fs'
 
 // The line the vendor's Terms of Use ask to be shown with its data, as the relay sends it in the board's envelope. Pinned here, not read from the relay's source: this judges the DEPLOYED answer.
 const CBBD_CREDIT = 'Data provided by CollegeBasketballData.com.'
+
+import { elsewhereCoverage, coverageProblems } from './seeded-coverage.mjs'
 
 // Every spelling of the key that could appear in a response: as is, JSON-escaped, URL-encoded, and the first 12 characters of a long one (a truncated echo).
 export const keyForms = (key) => {
@@ -34,7 +39,7 @@ export const isBuilding = (resp) => !!resp && !!resp.body && !!resp.body.cbbd &&
 const ARRAY_KEYS = (rows, keys) => Array.isArray(rows) && rows.length > 0 && rows[0] !== null && typeof rows[0] === 'object' && keys.every((k) => k in rows[0])   // a row that is not an object FAILS the check, it does not throw out of judge()
 
 // R: name -> { status, headers (lower-case names), text, body (parsed JSON or null) }
-// ctx: { key, date: 'YYYY-MM-DD' the board was asked for, espnFull: number | null, espnBare: number | null, espnFullIds: ['espn:<id>', ...] }
+// ctx: { key, date: 'YYYY-MM-DD' the board was asked for, espnFull: number | null, espnBare: number | null, espnFullIds: ['espn:<id>', ...], espnFullEvents: ESPN's full board, the raw events }
 export function judge(R, ctx) {
   const checks = []
   const add = (id, ok, detail) => checks.push({ id, ok: !!ok, detail: String(detail) })
@@ -97,6 +102,21 @@ export function judge(R, ctx) {
   const whole = sides.filter((s) => s && s.cbbd && typeof s.cbbd.conference === 'string' && typeof s.cbbd.netRating === 'number' && typeof s.cbbd.netRank === 'number').length
   add('v2-cbbd-values', !!games && games.length > 0 && !!cb && cb.ok === true && Number.isInteger(cb.season) && cb.source === 'api.collegebasketballdata.com' && cb.credit === CBBD_CREDIT && (cb.at === null || Number.isFinite(Date.parse(cb.at))) && cb.sides === sides.length && cb.joined === joined && whole >= 1 && !sides.some(offValue),
       games ? `envelope ok=${cb?.ok}${cb?.ok === false ? ` why=${cb.why}` : ''} season=${cb?.season} at=${cb?.at}; sides ${cb?.sides} (the board has ${sides.length}), joined ${cb?.joined} (${joined} sides carry a value, ${whole} of them with a conference and both numbers); ${sides.filter(offValue).length} side(s) off shape; credit ${cb?.credit === CBBD_CREDIT ? 'exact' : 'NOT the vendor\'s wording'}` : 'n/a')
+  // The archive (2026-12-02, seedCbbArchive). The CBB rows come only when asked (?include=cbb) and are compared with ESPN's full board BY EVENT ID: every game played has exactly one row, no row is held for a
+  // game ESPN does not list as played (a canceled or postponed one), every finished game is scored. NON-VACUOUS: no played game known is a failure, not a pass.
+  const arch = R.archive
+  const regular = Array.isArray(arch?.body?.games?.regular) ? arch.body.games.regular : null
+  const cbbRows = regular ? regular.filter((r) => r && typeof r === 'object' && r.sport === 'CBB') : []
+  const cov = elsewhereCoverage(ctx.espnFullEvents, cbbRows)
+  const problems = coverageProblems(cov)
+  const unnamed = cbbRows.filter((r) => !(typeof r.home === 'string' && r.home.trim() !== '' && typeof r.away === 'string' && r.away.trim() !== '')).length
+  add('v2-archive-seeded', arch?.status === 200 && cov.expected > 0 && problems.length === 0 && unnamed === 0,
+      `status ${arch?.status}, ${cbbRows.length} CBB row(s) in /context/date/${ctx.date}?include=cbb for ${cov.expected} game(s) ESPN played: ${problems.join('; ') || 'no game missing, no stray row, none held twice, every finished game scored'}; ${unnamed} row(s) without two named sides`)
+  // The isolation the table exists for: the DEFAULT response (what every other consumer reads) holds no CBB row.
+  const plain = R['archive-default']
+  const plainRows = [...(Array.isArray(plain?.body?.games?.regular) ? plain.body.games.regular : []), ...(Array.isArray(plain?.body?.games?.postseason) ? plain.body.games.postseason : [])]
+  add('archive-default-isolated', plain?.status === 200 && Array.isArray(plain?.body?.games?.regular) && !plainRows.some((r) => r && typeof r === 'object' && r.sport === 'CBB'),
+      `status ${plain?.status}, ${plainRows.length} row(s) in the default /context/date/${ctx.date}, ${plainRows.filter((r) => r && r.sport === 'CBB').length} of them CBB`)
   const live = games ? games.filter((g) => g && g.state === 'live') : []
   add('v2-live-labels', !!games && live.every((g) => /^(H1|H2|OT\d?)$/.test(g.periodLabel)),
       games ? `${live.length} live: ${[...new Set(live.map((g) => g.periodLabel))].join(',') || 'none (VACUOUS: no game was live, so no live label was judged)'}` : 'n/a')
@@ -121,18 +141,21 @@ if (process.argv.includes('--self-test')) {
     'refuse-param': resp(400, { error: 'param-not-allowed' }, { 'x-relay-error': 'cbbd-param-not-allowed' }),
     'refuse-season': resp(400, { error: 'param-invalid' }, { 'x-relay-error': 'cbbd-param-invalid' }),
     anon: resp(401, { error: 'unauthorized', message: 'this route is not public' }, { 'x-relay-error': 'cbbd-unauthorized' }),
+    archive: resp(200, { ok: true, date: '2026-12-01', games: { regular: rows(66, (i) => ({ sport: 'CBB', espn_event_id: String(i), home: 'Home', away: 'Away', home_score: 70, away_score: 60 })), postseason: [] } }),
+    'archive-default': resp(200, { ok: true, date: '2026-12-01', games: { regular: rows(3, (i) => ({ sport: 'NBA', espn_event_id: String(5000 + i), home: 'Home', away: 'Away' })), postseason: [] } }),
     v2: (() => { const games = rows(66, (i) => game(i)); const sd = games.flatMap((g) => [g.home, g.away]); return resp(200, { sport: 'cbb', date: '2026-12-01', count: 66, games, cbbd: { ok: true, season: 2027, at: '2026-12-02T10:01:00.000Z', source: 'api.collegebasketballdata.com', credit: 'Data provided by CollegeBasketballData.com.', sides: sd.length, joined: sd.filter((x) => x.cbbd).length } }, { 'x-field-source': 'site.api.espn.com' }) })(),
   })
   const ADMIN = 'FAKE-ADMIN-BEARER-9876543210'
-  const ctx = () => ({ key: KEY, admin: ADMIN, date: '2026-12-01', espnFull: 66, espnBare: 11, espnFullIds: rows(66, (i) => `espn:${i}`) })
+  const finalEvent = (i) => ({ id: String(i), competitions: [{ status: { type: { name: 'STATUS_FINAL', completed: true } } }] })
+  const ctx = () => ({ key: KEY, admin: ADMIN, date: '2026-12-01', espnFull: 66, espnBare: 11, espnFullIds: rows(66, (i) => `espn:${i}`), espnFullEvents: rows(66, finalEvent) })
   let n = 0, bad = 0
   const ok = (cond, label) => { n++; if (!cond) { bad++; console.error('FAIL', label) } }
   // judge() is called through this and `at` so that a judge that THROWS (a mutant that makes it crash, or a relay answer it did not expect) is a failed assertion with a name, not a crashed self-test.
   const failing = (R, c = ctx()) => { try { return judge(R, c).checks.filter((x) => !x.ok).map((x) => x.id) } catch (e) { return ['THREW ' + String(e && e.message).slice(0, 60)] } }
   const IDS = ['conf-200-array', 'source-stamped', 'cache-hit-on-second-read', 'ratings-200', 'teams-200', 'scoreboard-200', 'refuse-path', 'refuse-param', 'refuse-season', 'cbbd-refuses-anonymous', 'key-in-no-response',
-    'v2-200', 'v2-slate-has-games', 'v2-ids-match-espn', 'v2-query-discriminates', 'v2-shape', 'v2-team-ids', 'v2-cbbd-values', 'v2-live-labels', 'v2-source-stamped']
+    'v2-200', 'v2-slate-has-games', 'v2-ids-match-espn', 'v2-query-discriminates', 'v2-shape', 'v2-team-ids', 'v2-cbbd-values', 'v2-archive-seeded', 'archive-default-isolated', 'v2-live-labels', 'v2-source-stamped']
   ok(judge(good(), ctx()).ok === true, 'a good world passes every check')
-  ok(judge(good(), ctx()).checks.map((c) => c.id).join() === IDS.join(), 'the checks are exactly these twenty, in this order (adding or dropping one is an edit to this list)')
+  ok(judge(good(), ctx()).checks.map((c) => c.id).join() === IDS.join(), 'the checks are exactly these twenty-two, in this order (adding or dropping one is an edit to this list)')
   const cases = [
     ['conferences answer 500', (R) => { R.conf1 = resp(500, 'x', R.conf1.headers) }, ['conf-200-array', 'cache-hit-on-second-read']],
     ['too few conferences', (R) => { R.conf1.body = R.conf1.body.slice(0, 5); R.conf1.text = JSON.stringify(R.conf1.body) }, ['conf-200-array', 'cache-hit-on-second-read']],
@@ -212,6 +235,24 @@ if (process.argv.includes('--self-test')) {
     ['a netRating is a string', (R) => { R.v2.body.games[0].home.cbbd.netRating = '12.5' }, ['v2-cbbd-values']],
     ['a netRank is a string', (R) => { R.v2.body.games[0].home.cbbd.netRank = '40' }, ['v2-cbbd-values']],
     ['a conference is an empty string', (R) => { R.v2.body.games[0].home.cbbd.conference = '' }, ['v2-cbbd-values']],
+    ['the archive answers 500 with an otherwise good body', (R) => { R.archive.status = 500 }, ['v2-archive-seeded']],
+    ['the archive has no CBB rows (every row is another sport)', (R) => { for (const r of R.archive.body.games.regular) r.sport = 'NBA' }, ['v2-archive-seeded']],
+    ['the archive lacks one game ESPN played', (R) => { R.archive.body.games.regular = R.archive.body.games.regular.slice(1) }, ['v2-archive-seeded']],
+    ['the archive holds a row for a game ESPN does not list as played', (R) => { R.archive.body.games.regular.push({ sport: 'CBB', espn_event_id: '9999', home: 'Home', away: 'Away', home_score: null }) }, ['v2-archive-seeded']],
+    ['one row carries ESPN label NCAAM, not the archive CBB: that game has no row (and the row is nobody)', (R) => { R.archive.body.games.regular[5].sport = 'NCAAM' }, ['v2-archive-seeded']],
+    ['one archived game has no home name', (R) => { R.archive.body.games.regular[5].home = '' }, ['v2-archive-seeded']],
+    ['one archived game has no away name', (R) => { delete R.archive.body.games.regular[5].away }, ['v2-archive-seeded']],
+    ['one game is archived twice', (R) => { R.archive.body.games.regular.push({ ...R.archive.body.games.regular[5] }) }, ['v2-archive-seeded']],
+    ['one game is archived twice AND another is missing: 66 rows for 66 games, one of them not there (a count would pass)', (R) => { R.archive.body.games.regular = [...R.archive.body.games.regular.slice(1), { ...R.archive.body.games.regular[5] }] }, ['v2-archive-seeded']],
+    ['a stray row offsets a missing game: 66 rows for 66 games, one for a game ESPN never listed (a count would pass)', (R) => { R.archive.body.games.regular = [...R.archive.body.games.regular.slice(1), { sport: 'CBB', espn_event_id: '9999', home: 'Home', away: 'Away', home_score: 70 }] }, ['v2-archive-seeded']],
+    ['a finished game has a row with no score', (R) => { R.archive.body.games.regular[5].home_score = null }, ['v2-archive-seeded']],
+    ['the archive body has no games.regular', (R) => { R.archive.body = { ok: true, games: {} } }, ['v2-archive-seeded']],
+    ['the archive body is not an object', (R) => { R.archive.body = null }, ['v2-archive-seeded']],
+    ['the DEFAULT /context/date holds a CBB row (the table is not isolated)', (R) => { R['archive-default'].body.games.regular.push({ sport: 'CBB', espn_event_id: '1', home: 'H', away: 'A' }) }, ['archive-default-isolated']],
+    ['the DEFAULT /context/date holds a CBB row in postseason', (R) => { R['archive-default'].body.games.postseason.push({ sport: 'CBB', espn_event_id: '1' }) }, ['archive-default-isolated']],
+    ['the DEFAULT /context/date answers 500', (R) => { R['archive-default'].status = 500 }, ['archive-default-isolated']],
+    ['the DEFAULT /context/date has no games.regular', (R) => { R['archive-default'].body = { ok: true, games: {} } }, ['archive-default-isolated']],
+    ['the DEFAULT /context/date body is not an object', (R) => { R['archive-default'].body = null }, ['archive-default-isolated']],
   ]
   for (const [label, mutate, want, key, admin] of cases) {
     const R = good(); mutate(R)
@@ -249,6 +290,17 @@ if (process.argv.includes('--self-test')) {
     ok(safe(() => isBuilding(bd({ ok: false, why: 'ratings-429', season: 2027 }))) === false, 'a board with another named failure is not building')
     ok(safe(() => isBuilding(bd({ ok: true, why: 'building' }))) === false, 'a board with ok true and a stray why is not building (only a named failure that says building is)')
     ok(safe(() => isBuilding(null)) === false && safe(() => isBuilding({})) === false && safe(() => isBuilding({ body: null })) === false && safe(() => isBuilding(bd(undefined))) === false, 'no response, no body or no cbbd block is not building') }
+  { const R = good(); R.archive.body.games.regular = []
+    ok(failing(R, { ...ctx(), espnFullEvents: [] }).join() === 'v2-archive-seeded', 'no played game known AND an empty archive: two empty lists agree, and that is nothing compared: it FAILS (and only the archive check does)') }
+  ok(failing(good(), { ...ctx(), espnFullEvents: [] }).join() === 'v2-archive-seeded', 'no played game known (ESPN full board could not be read, or every game was canceled): nothing to compare the archive with, and that FAILS the archive check and no other')
+  ok(failing(good(), { ...ctx(), espnFullEvents: undefined }).join() === 'v2-archive-seeded', '... and so does a context with no such list at all')
+  { const R = good(); R.archive.body.games.regular = R.archive.body.games.regular.slice(1)
+    const events = ctx().espnFullEvents.map((e, i) => (i === 0 ? { ...e, competitions: [{ status: { type: { name: 'STATUS_CANCELED', completed: false } } }] } : e))
+    ok(failing(R, { ...ctx(), espnFullEvents: events }).length === 0, 'a game ESPN lists but did not play (canceled) is not expected in the archive: 65 rows for the 65 games played is the good world') }
+  { const events = ctx().espnFullEvents.map((e, i) => (i === 0 ? { ...e, competitions: [{ status: { type: { name: 'STATUS_SCHEDULED', completed: false } } }] } : e))
+    const R = good(); R.archive.body.games.regular[0].home_score = null
+    ok(failing(R, { ...ctx(), espnFullEvents: events }).length === 0, 'a game still to be played has a row with no score: that is the good world (only a finished game must be scored)') }
+  ok(broken((R) => { for (const r of R.archive.body.games.regular) r.espn_event_id = Number(r.espn_event_id) }).length === 0, 'an espn_event_id the database returns as a NUMBER is the same id (D1 returns either): the good world with every id a number passes')
   console.log(`self-test: ${n - bad} of ${n} passed`)
   process.exit(bad ? 1 : 0)
 }
@@ -293,13 +345,16 @@ R['edge-teams-1949'] = await get('/cbbd/teams?season=1949')
 R['edge-ratings-1949'] = await get('/cbbd/ratings/adjusted?season=1949')
 R.v2 = await get(`/v2/games?sport=cbb&date=${DATE}`)
 if (isBuilding(R.v2)) { await new Promise((r) => setTimeout(r, 10000)); R.v2 = await get(`/v2/games?sport=cbb&date=${DATE}`) }   // see isBuilding: asked ONCE more, so a board still building is judged as it is
+R.archive = await get(`/context/date/${DATE}?include=cbb`)   // the archive's answer for the day with the cbb rows asked for: they are in a table of their own (seedCbbArchive writes it each journalism tick)
+R['archive-default'] = await get(`/context/date/${DATE}`)           // and WITHOUT: what every other consumer reads, which must hold none of them
 
 const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard'
 const d8 = DATE.replace(/-/g, '')
 const full = await get(`?dates=${d8}&groups=50&limit=400`, ESPN)
 const bare = await get(`?dates=${d8}`, ESPN)
 const ctx = { key: KEY, admin: ADMIN, date: DATE, espnFull: Array.isArray(full.body?.events) ? full.body.events.length : null, espnBare: Array.isArray(bare.body?.events) ? bare.body.events.length : null,
-  espnFullIds: Array.isArray(full.body?.events) ? full.body.events.map((e) => `espn:${e && e.id}`) : [] }
+  espnFullIds: Array.isArray(full.body?.events) ? full.body.events.map((e) => `espn:${e && e.id}`) : [],
+  espnFullEvents: Array.isArray(full.body?.events) ? full.body.events : [] }
 
 // A relay that answers something judge() did not expect must be a FAILING check with a name, not a crash with no verdict and no artifact (a crash and a FAIL both exit 1).
 let verdict

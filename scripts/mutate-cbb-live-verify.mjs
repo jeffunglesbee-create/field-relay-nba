@@ -17,6 +17,7 @@ const SRC = 'scripts/cbb-live-verify.mjs'
 const src = readFileSync(SRC, 'utf8')
 const dir = mkdtempSync(join(tmpdir(), 'mutate-cbb-live-'))
 process.on('exit', () => rmSync(dir, { recursive: true, force: true }))
+writeFileSync(join(dir, 'seeded-coverage.mjs'), readFileSync('scripts/seeded-coverage.mjs', 'utf8'))   // the verifier imports it by a relative path, so every copy needs it beside it
 const run = (file) => {
   try { execFileSync(process.execPath, [file, '--self-test'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); return 'pass' }
   catch (e) { return e.status === 1 && /^FAIL /m.test(String(e.stderr)) ? 'red' : 'error' }
@@ -26,6 +27,19 @@ if (run(SRC) !== 'pass' || run(copy) !== 'pass') { console.log('FAIL: the self-t
 console.log('baseline: the self-test passes on the source and on an unmutated copy\n')
 
 const M = [
+  ['archive: the status is ignored', "add('v2-archive-seeded', arch?.status === 200 && cov.expected > 0", "add('v2-archive-seeded', cov.expected > 0"],
+  ['archive: an archive with nothing to compare passes', "arch?.status === 200 && cov.expected > 0 && problems.length === 0", "arch?.status === 200 && problems.length === 0"],
+  ['archive: a gap, a stray, a duplicate or an unscored game passes', "cov.expected > 0 && problems.length === 0 && unnamed === 0", "cov.expected > 0 && unnamed === 0"],
+  ['archive: a game with no name passes', "cov.expected > 0 && problems.length === 0 && unnamed === 0,", "cov.expected > 0 && problems.length === 0,"],
+  ['archive: every row counts as CBB', "r && typeof r === 'object' && r.sport === 'CBB') : []\n  const cov", "r && typeof r === 'object') : []\n  const cov"],
+  ['archive: a game with no home name passes', "typeof r.home === 'string' && r.home.trim() !== '' && typeof r.away === 'string'", "typeof r.away === 'string'"],
+  ['archive: a game with no away name passes', "typeof r.away === 'string' && r.away.trim() !== '')).length", "true)).length"],
+  ['archive: the comparison is with the default board, not the played one', "elsewhereCoverage(ctx.espnFullEvents, cbbRows)", "elsewhereCoverage(ctx.espnFullEvents, [])"],
+  ['isolation: the status is ignored', "plain?.status === 200 && Array.isArray(plain?.body?.games?.regular) &&", "Array.isArray(plain?.body?.games?.regular) &&"],
+  ['isolation: a body with no games.regular passes', "plain?.status === 200 && Array.isArray(plain?.body?.games?.regular) && !plainRows", "plain?.status === 200 && !plainRows"],
+  ['isolation: the postseason rows are not looked at', "...(Array.isArray(plain?.body?.games?.postseason) ? plain.body.games.postseason : [])]", "]"],
+  ['isolation: a CBB row in the default response passes', "!plainRows.some((r) => r && typeof r === 'object' && r.sport === 'CBB')", "true"],
+  ['isolation: the label looked for is not the archive label', "!plainRows.some((r) => r && typeof r === 'object' && r.sport === 'CBB')", "!plainRows.some((r) => r && typeof r === 'object' && r.sport === 'cbb')"],
   ['building: nothing is building', "export const isBuilding = (resp) => !!resp &&", "export const isBuilding = (resp) => false && !!resp &&"],
   ['building: a null response throws', "(resp) => !!resp && !!resp.body &&", "(resp) => !!resp.body &&"],
   ['building: a null body throws', "!!resp && !!resp.body && !!resp.body.cbbd &&", "!!resp && !!resp.body.cbbd &&"],

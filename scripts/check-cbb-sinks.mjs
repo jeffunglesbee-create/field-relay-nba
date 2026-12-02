@@ -95,6 +95,9 @@ globalThis.fetch = async (input, init = {}) => {
       if (p.startsWith('/cbbd/teams')) return json(rows(400, (i) => ({ id: i, school: 's', conference: 'c' })));
       if (p === '/cbbd/scoreboard') return json([]);
       // The board as the relay now serves it: every side has ESPN's team id, and the envelope carries the vendor's values block (5 of the 6 sides joined) with the credit line. Strings and concatenation only: this text sits inside a template literal.
+      // The archive's answers for the day (2026-12-02): with the include query, one CBB row for each of the three events ESPN's full board lists (ids 1 to 3), as seedCbbArchive writes them; without it, another sport's rows only (the table is isolated). Strings and concatenation only.
+      if (p.startsWith('/context/date/') && p.endsWith('?include=cbb')) return json({ ok: true, date: p.slice('/context/date/'.length, -'?include=cbb'.length), games: { regular: rows(3, (i) => ({ sport: 'CBB', espn_event_id: String(i + 1), home: 'Home', away: 'Away' })), postseason: [] } });
+      if (p.startsWith('/context/date/')) return json({ ok: true, date: p.slice('/context/date/'.length), games: { regular: rows(2, (i) => ({ sport: 'NBA', espn_event_id: String(100 + i), home: 'Home', away: 'Away' })), postseason: [] } });
       if (p.startsWith('/v2/games')) {
         const games = rows(3, (i) => ({ id: 'espn:' + (i + 1), sport: 'cbb', league: 'NCAAM', state: 'post', periodLabel: 'F',
           home: { teamId: String(10 * (i + 1)), curatedRank: null, cbbd: { conference: 'SEC', netRating: 12.5, netRank: 20 } },
@@ -191,7 +194,7 @@ const hosts = (r) => [...new Set(r.reqs.map((q) => new URL(q.url).host))].sort()
   // The verdict, end to end: a good world is green and a broken one red, in the exit code and in the artifact's ok flag.
   const gd = run(VERIFY, [], { ...env, STUB_LEAK: 'good' }, 'verify-good');
   const gdArt = gd.files[0] ? JSON.parse(gd.files[0].text) : null;
-  eq('S14 a CLEAN relay and a day that can tell the query matters: every check passes, the exit is 0, and the artifact says ok: true (the line that decides the run\'s colour has to be seen both ways)', [gd.code, /^20 of 20 passed\.$/m.test(gd.out), gdArt && gdArt.ok, gdArt && gdArt.checks.every((c) => c.ok), leaks(gd)], [0, true, true, true, []]);
+  eq('S14 a CLEAN relay and a day that can tell the query matters: every check passes, the exit is 0, and the artifact says ok: true (the line that decides the run\'s colour has to be seen both ways)', [gd.code, /^22 of 22 passed\.$/m.test(gd.out), gdArt && gdArt.ok, gdArt && gdArt.checks.every((c) => c.ok), leaks(gd)], [0, true, true, true, []]);
   const sh = run(VERIFY, [], { ...env, STUB_LEAK: 'short' }, 'verify-short');
   const shArt = sh.files[0] ? JSON.parse(sh.files[0].text) : null;
   eq('S15 the same relay with five conferences instead of 34 and nothing else wrong: exactly conf-200-array fails, the exit is 1, and the artifact says ok: false', [sh.code, shArt && shArt.ok, shArt && shArt.checks.filter((c) => !c.ok).map((c) => c.id).sort()], [1, false, ['conf-200-array']]);
@@ -199,7 +202,7 @@ const hosts = (r) => [...new Set(r.reqs.map((q) => new URL(q.url).host))].sort()
   const nuArt = nu.files[0] ? JSON.parse(nu.files[0].text) : null;
   eq('S15b a relay that answers [null] for the conferences and games:[null] for the board does not crash the verifier: a verdict is written (ok: false, conf-200-array and v2-shape among the failures), the exit is 1, and there is no stack trace', [nu.code, nuArt && nuArt.ok, nuArt && ['conf-200-array', 'v2-shape'].every((id) => nuArt.checks.some((c) => c.id === id && !c.ok)), /TypeError|at .*:\d+:\d+/.test(nu.err)], [1, false, true, false]);
   const cr = run(VERIFY, [], { ...env, STUB_LEAK: 'good', STUB_ESPN: 'down' }, 'verify-espn-down');
-  eq('S16 ESPN\'s full board unreachable: the verifier does not call that a pass (v2-ids-match-espn and v2-query-discriminates fail), exit 1', [cr.code, (cr.files[0] ? JSON.parse(cr.files[0].text).checks.filter((c) => !c.ok).map((c) => c.id).sort() : null)], [1, ['v2-ids-match-espn', 'v2-query-discriminates', 'v2-slate-has-games']]);
+  eq('S16 ESPN\'s full board unreachable: the verifier does not call that a pass (the id comparison, the query discrimination, the slate and the archive comparison all fail: with no board there is nothing to compare any of them with; the isolation check does not need the board and passes), exit 1', [cr.code, (cr.files[0] ? JSON.parse(cr.files[0].text).checks.filter((c) => !c.ok).map((c) => c.id).sort() : null)], [1, ['v2-archive-seeded', 'v2-ids-match-espn', 'v2-query-discriminates', 'v2-slate-has-games']]);
   for (const [what, spelling] of [['as is', 'raw'], ['JSON-escaped', 'json'], ['URL-encoded', 'enc'], ['cut to its first 12 characters', 'head'], ['inside a rejected read\'s message (the status text), in no response at all', 'status']]) {
     const one = run(VERIFY, [], { ...env, STUB_LEAK: spelling }, `verify-${spelling}`);
     eq(`S13 a relay that leaks the key ONLY ${what}, in one place and nowhere else, is found: key-in-no-response FAILS and the exit is 1 (each spelling, and the status text, is searched on its own, not only when another leak is also there)`,
