@@ -162,22 +162,22 @@ if (process.argv.includes('--self-test')) {
   // between bursts). What it cannot show: the pre-warm's effect on real TLS timing, and anything about Cloudflare's own limiter. Those are what the deployed run is for.
   const SELF = fileURLToPath(import.meta.url)
   const stub = (world) => {
-    let storedAt = 0, windowStart = 0, allowed = 0, warmUntil = 0, vendor429s = 0, lastAt = 0
+    // DETERMINISTIC ON PURPOSE. A first version of this stub used wall-clock windows (a 40 ms cache, a 30 ms limiter window), and one mutant ("the wait is skipped") was caught on a laptop and
+    // SURVIVED on a runner, because the runner was slower than the window. An attempt is now the run of scoreboard reads between two rounds of pre-warm reads (/cbbd/games), which the script
+    // sends before every burst, and the first five scoreboard reads of an attempt are the ones the limiter lets through. Nothing here depends on how fast anything runs.
+    let attempt = 1, lastKind = 'none', served = 0
     const out = (res, status, headers) => { res.writeHead(status, headers); res.end('{}') }
+    const vendorHeaders = { 'x-field-proxy': 'relay-cbbd' }
     const refusalHeaders = { 'content-type': 'application/json', 'x-relay-error': 'cbbd-rate-limited', 'retry-after': '10', 'access-control-allow-origin': '*', 'access-control-expose-headers': 'X-FIELD-Cache, Retry-After', 'x-field-proxy': 'relay-cbbd' }
     return createServer((req, res) => {
-      const now = Date.now()
-      if (req.url === '/cbbd/games') return out(res, 403, { 'x-relay-error': 'cbbd-path-not-allowed' })
+      if (req.url === '/cbbd/games') { if (lastKind === 'scoreboard') { attempt++; served = 0 } lastKind = 'games'; return out(res, 403, { 'x-relay-error': 'cbbd-path-not-allowed' }) }
       if (req.url !== '/cbbd/scoreboard') return out(res, 404, {})
+      lastKind = 'scoreboard'
+      const place = served++
       if (world === 'down') return out(res, 503, { 'x-relay-error': 'cbbd-limiter-missing' })
-      if (world === 'warm-forever') return out(res, 200, { 'x-field-proxy': 'relay-cbbd-kv' })
-      if (world === 'never') return void setTimeout(() => out(res, 200, { 'x-field-proxy': 'relay-cbbd' }), 20)
-      if (world === 'vendor-429') { if (now - lastAt > 30) vendor429s = 0; lastAt = now }   // every burst sees the same world: five reads through, the rest the vendor's 429
-      if (world === 'vendor-429') return void (vendor429s++ < 5 ? setTimeout(() => out(res, 200, { 'x-field-proxy': 'relay-cbbd' }), 20) : out(res, 429, { 'x-relay-error': 'cbbd-429' }))
-      if (world === 'warm-first' && warmUntil === 0) warmUntil = now + 40
-      if (now < warmUntil || (storedAt > 0 && now - storedAt < 40)) return out(res, 200, { 'x-field-proxy': 'relay-cbbd-kv' })
-      if (now - windowStart > 30) { windowStart = now; allowed = 0 }
-      if (allowed < 5) { allowed++; return void setTimeout(() => { storedAt = Date.now(); out(res, 200, { 'x-field-proxy': 'relay-cbbd' }) }, 100) }
+      if (world === 'warm-forever' || (world === 'warm-first' && attempt === 1)) return out(res, 200, { 'x-field-proxy': 'relay-cbbd-kv' })
+      if (world === 'never' || place < 5) return void setTimeout(() => out(res, 200, vendorHeaders), 20)
+      if (world === 'vendor-429') return out(res, 429, { 'x-relay-error': 'cbbd-429' })
       if (world === 'bent') { const { 'retry-after': _gone, ...rest } = refusalHeaders; return out(res, 429, rest) }
       return out(res, 429, refusalHeaders)
     })
@@ -201,12 +201,12 @@ if (process.argv.includes('--self-test')) {
   })
   const seq = (r) => (r.art ? r.art.attempts.map((a) => a.state).join('>') : 'no artifact')
   { const g = await run('good')
-    ok(g.code === 0 && g.files === 1 && seq(g) === 'live' && g.art.ok === true && g.art.attempts[0].counts.vendor >= 1 && g.art.attempts[0].counts.limited >= 1 && /PASS  limiter-live  live/.test(g.stdout), `a relay whose limiter refuses: exit 0, one artifact, one attempt, live (got exit ${g.code}, ${seq(g)})`)
+    ok(g.code === 0 && g.files === 1 && seq(g) === 'live' && g.art.ok === true && g.art.attempts[0].counts.vendor === 5 && g.art.attempts[0].counts.limited === 25 && g.art.attempts[0].waitedMs === null && /PASS  limiter-live  live/.test(g.stdout), `a relay whose limiter refuses: exit 0, one artifact, one attempt, live (got exit ${g.code}, ${seq(g)})`)
     ok(/COVERAGE: 30 parallel reads of ONE url \(\/cbbd\/scoreboard\) from ONE runner, 1 attempt\(s\)/.test(g.stdout) && /reached the vendor in the deciding attempt/.test(g.stdout), 'and prints its coverage with the denominator, in the same output as the verdict') }
   { const w = await run('warm-first')
-    ok(w.code === 0 && seq(w).startsWith('not-observable>') && seq(w).endsWith('>live') && w.art.ok === true, `a warm first burst is retried after the wait, and the second one is live (got exit ${w.code}, ${seq(w)})`) }
+    ok(w.code === 0 && seq(w) === 'not-observable>live' && w.art.ok === true && w.art.attempts[0].waitedMs === null && w.art.attempts[1].waitedMs >= 40, `a warm first burst is retried after a REAL wait (measured in the artifact, 40 ms or more of the 50 ms asked), and the second one is live (got exit ${w.code}, ${seq(w)}, waited ${w.art && w.art.attempts[1] ? w.art.attempts[1].waitedMs : 'n/a'})`) }
   { const v = await run('never')
-    ok(v.code === 1 && seq(v) === 'never-limited>never-limited>never-limited' && v.art.ok === false && /FAIL  limiter-live  never-limited/.test(v.stdout), `a limiter that never refuses ends red after three bursts (got exit ${v.code}, ${seq(v)})`) }
+    ok(v.code === 1 && seq(v) === 'never-limited>never-limited>never-limited' && v.art.ok === false && v.art.attempts[1].waitedMs >= 40 && v.art.attempts[2].waitedMs >= 40 && /FAIL  limiter-live  never-limited/.test(v.stdout), `a limiter that never refuses ends red after three bursts (got exit ${v.code}, ${seq(v)})`) }
   { const v = await run('vendor-429')
     ok(v.code === 1 && seq(v) === 'never-limited>never-limited>never-limited', `the vendor's own 429 is not the limiter refusing: red (got exit ${v.code}, ${seq(v)})`) }
   { const v = await run('warm-forever')
@@ -235,6 +235,7 @@ async function one(path) {
 
 console.log(`relay ${RELAY}  path ${PATH}  burst ${BURST}  attempts up to ${MAX_ATTEMPTS}`)
 const attempts = []
+let waited = null   // how long the loop REALLY waited before this attempt (measured, so a skipped wait is visible to the self-test and in the artifact)
 for (let n = 1; n <= MAX_ATTEMPTS; n++) {
   // Open the connections first with a read the route refuses before it touches the cache or the limiter (/cbbd/games is not on the allow-list: a 403, no vendor, no KV), so that the burst
   // that follows arrives together on warm sockets instead of strung out by thirty TLS handshakes, which is what lets the first vendor read finish before the sixth request has arrived.
@@ -243,12 +244,15 @@ for (let n = 1; n <= MAX_ATTEMPTS; n++) {
   const rs = await Promise.all(Array.from({ length: BURST }, () => one(PATH)))
   const j = judgeLimiter(rs)
   const s = summarizeAttempt(rs, j, n, Date.now() - t0)
+  s.waitedMs = waited
   attempts.push(s)
   console.log(`  attempt ${n}  ${s.state.padEnd(15)} ${s.detail}`)
   console.log(`            statuses ${JSON.stringify(s.statuses)}  locations ${s.locations.join(',') || 'none seen'}`)
   if (!RETRYABLE.has(j.state) || n === MAX_ATTEMPTS) break
   console.log(`            ${j.state} is a burst that was not a fair test: waiting ${WAIT_MS / 1000} s for the entry to expire, then another.`)
+  const w0 = Date.now()
   await sleep(WAIT_MS)
+  waited = Date.now() - w0
 }
 const verdict = finalVerdict(attempts)
 console.log(`${verdict.ok ? 'PASS' : 'FAIL'}  limiter-live  ${verdict.state}`)
