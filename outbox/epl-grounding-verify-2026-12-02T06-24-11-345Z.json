@@ -1,0 +1,86 @@
+{
+  "probed_at": "2026-12-02T06:24:11.345Z",
+  "ok": false,
+  "error": null,
+  "stage1_dictionary": {
+    "season_clubs": 20,
+    "dictionary_entries": 23,
+    "unmapped_this_season": [],
+    "entries_for_clubs_not_in_this_season": [
+      "BUR",
+      "WHU",
+      "WOL"
+    ],
+    "espn_abbreviations_observed": [
+      "ARS (Arsenal)",
+      "AVL (Aston Villa)",
+      "BHA (Brighton & Hove Albion)",
+      "BOU (AFC Bournemouth)",
+      "BRE (Brentford)",
+      "CHE (Chelsea)",
+      "COV (Coventry City)",
+      "CRY (Crystal Palace)",
+      "EVE (Everton)",
+      "FUL (Fulham)",
+      "HUL (Hull City)",
+      "IPS (Ipswich Town)",
+      "LEE (Leeds United)",
+      "LIV (Liverpool)",
+      "MAN (Manchester United)",
+      "MNC (Manchester City)",
+      "NEW (Newcastle United)",
+      "NFO (Nottingham Forest)",
+      "SUN (Sunderland)",
+      "TOT (Tottenham Hotspur)"
+    ]
+  },
+  "stage2_builder": {
+    "gameweek": 13,
+    "fixtures_built": 1,
+    "non_empty": 1,
+    "with_table_line": 1,
+    "with_wdl_triple": [],
+    "sample": "\n[FPL MATCH EVENTS]\nGoals: Thomas-Asante (COV) 2\nAssists: Rudoni (COV)\nYellow cards: Clarke (IPS), Fatawu (IPS)\nSaves: Walton (IPS) 6, Rushworth (COV) 2\nFPL bonus: Thomas-Asante (COV) +3, Rudoni (COV) +2, Mfuni (COV) +1\nTop BPS: Thomas-Asante (COV) 57, Rudoni (COV) 40, Mfuni (COV) 38\nLeague table: Coventry City 16th on 0 points from 0 | Ipswich Town 15th on 0 points from 0\n(FPL carries no goal timings — do not state minutes from this block.)"
+  },
+  "stage3_archive": {
+    "baseline": "2026-08-23T05:33:53Z",
+    "briefs_total": 20,
+    "briefs_governed": 20,
+    "briefs_predating_the_fix": 0,
+    "historical_findings": {
+      "cite_wdl": 0,
+      "banned_phrases": []
+    },
+    "cite_wdl": [
+      "game_recap_epl_401879221",
+      "game_recap_epl_401879224",
+      "game_recap_epl_401879230",
+      "game_recap_epl_401879231",
+      "game_recap_epl_401879229",
+      "game_recap_epl_401879226",
+      "game_recap_epl_401879227",
+      "game_recap_epl_401879225",
+      "game_recap_epl_401879237",
+      "game_recap_epl_401878755",
+      "game_recap_epl_401879234",
+      "game_recap_epl_401879232",
+      "game_recap_epl_401878754",
+      "game_recap_epl_401879235",
+      "game_recap_epl_401878756",
+      "game_recap_epl_401879236",
+      "game_recap_epl_401879238"
+    ],
+    "claim_minute": [
+      "game_recap_epl_401879221",
+      "game_recap_epl_401878753",
+      "game_recap_epl_401879228"
+    ],
+    "say_stalemate": [],
+    "banned_phrases": [
+      "game_recap_epl_401878752: overcome the",
+      "game_recap_epl_401878752: to overcome"
+    ],
+    "note": null
+  },
+  "verdict": "FAIL — archived briefs cite a W-D-L record: game_recap_epl_401879221, game_recap_epl_401879224, game_recap_epl_401879230 | archived briefs claim a minute: game_recap_epl_401879221, game_recap_epl_401878753, game_recap_epl_401879228 | archived briefs use a banned phrase: game_recap_epl_401878752: overcome the, game_recap_epl_401878752: to overcome"
+}
