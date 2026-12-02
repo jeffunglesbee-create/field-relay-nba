@@ -1,6 +1,6 @@
 # CC-CMD-2026-12-01: a game's `note` from ESPN's competition notes (NBA Cup)
 
-Status: BUILT 2026-12-01, deployed by the push to main that carries it; Tasks 1-5 below. Origin: field-tonight Scout Gate D (`Scout.gateTournamentStakes`) answers `Unanswerable` for an NBA game with no `note`, because `/context/date` serves `note` and the archive never wrote it.
+**Status:** BUILT 2026-12-01, deployed by the push to main that carries it; Tasks 1-5 below. Origin: field-tonight Scout Gate D (`Scout.gateTournamentStakes`) answers `Unanswerable` for an NBA game with no `note`, because `/context/date` serves `note` and the archive never wrote it.
 
 ## BUILD-ON-A: existing CC-CMDs searched by content (not by title) before filing
 
