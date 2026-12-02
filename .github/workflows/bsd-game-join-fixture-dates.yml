@@ -20,6 +20,12 @@ on:
         required: false
 permissions:
   contents: write
+# One run at a time, queued and never cancelled: this workflow commits a FIXED-NAME artifact by default, and two overlapping runs conflict on it
+# (docs/CC-CMD-2026-12-02-ancestor-guard-false-green-on-conflict.md).
+concurrency:
+  group: bsd-game-join-fixture-dates
+  cancel-in-progress: false
+
 jobs:
   capture:
     runs-on: ubuntu-latest
@@ -55,13 +61,10 @@ jobs:
         if: always()
         env:
           OUT: ${{ steps.d.outputs.out }}
+          PROBE_AUTHOR_NAME: FIELD CI
+          PROBE_AUTHOR_EMAIL: claude@field.dev
+          PROBE_BRANCH: ${{ github.ref_name }}
+          PROBE_PATHS: ${{ steps.d.outputs.out }}
         run: |
-          git config user.email "claude@field.dev"; git config user.name "FIELD CI"
           [ -n "$OUT" ] || { echo "no output file was chosen: the dates step failed"; exit 0; }
-          git add "$OUT" || true
-          git diff --cached --quiet && exit 0
-          git commit -m "data: the BSD game join fixture, more dates"
-          for i in 1 2 3; do git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i*5)); done
-          git fetch -q origin "${GITHUB_REF_NAME}"
-          git merge-base --is-ancestor HEAD "origin/${GITHUB_REF_NAME}" \
-            || { echo "FAIL: push did not land after retries"; exit 1; }
+          bash scripts/probe-commit-retry.sh "data: the BSD game join fixture, more dates"
