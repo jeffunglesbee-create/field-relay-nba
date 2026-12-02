@@ -18,4 +18,4 @@ relay https://field-relay-nba.jeffunglesbee.workers.dev  date 2026-12-02  season
   PASS  v2-source-stamped          x-field-source=aflapi.afl.com.au + api-web.nhle.com + api.squiggle.com.au + api.the-odds-api.com + d1:ARCHIVE_DB + d1:WC2026_DB + do:BRACKET_DO + do:GAME_DO + espn-primary-forced-failure.invalid + kaliaflstats.com + kv:FIELD_JOURNALISM + kv:JOURNALISM_QUEUE + r2:FIELD_DATA + site.api.espn.com + sports.bzzoiro.com
 COVERAGE: 17 checks over 11 relay responses and two ESPN reads (the full board is judged by event id; the default board only to show the day can tell a relay that kept the query from one that dropped it), one date (2026-12-02). NOT covered: a live OT game (none is guaranteed on the day), v2-live-labels is VACUOUS when nothing is live, STATUS_END_PERIOD, the 20 s vendor timeout, a cold KV edge, and whether ESPN's Division I group is itself complete.
 17 of 17 passed.
-wrote outbox/cbb-live-verify-20261202T065945Z.json
+wrote outbox/cbb-live-verify-20261202T133642Z.json
