@@ -4,7 +4,7 @@
 **Repos:** jubilant-bassoon (the page), field-laboratory (the typed feed), **field-tonight (the separate site that reads the relay for "what is on tonight"; named by the owner on 2026-12-02 and measured below)**, field-relay-nba (nothing: Step 1 is done and live)
 **Branch:** main — commit directly, no feature branch, no PR
 **Type:** A (feature) — display only; the relay already computes nothing here (Rule 47)
-**Status:** OPEN 2026-12-02. FILED, NOT BUILT, and that was the recommendation, not an omission (reasons below). Step 1 (the relay: `GET /cbbd/*`, `GET /v2/games?sport=cbb`) shipped 2026-12-02 and is verified live except the live labels. `GET /cbbd/*` has answered only the admin bearer since the same day (see "Vendor terms" below): it is not something a page can call.
+**Status:** OPEN 2026-12-02; BUILT IN PART the same day on the owner's "go" (section "Built after the owner's go" below): the relay half and field-tonight. The jubilant-bassoon and field-laboratory tasks are NOT built. Step 1 (the relay: `GET /cbbd/*`, `GET /v2/games?sport=cbb`) shipped 2026-12-02 and is verified live except the live labels. `GET /cbbd/*` has answered only the admin bearer since the same day (see "Vendor terms" below): it is not something a page can call.
 Session doc: `outbox/cc-session-2026-12-02-cbb-wiring.md`.
 
 **LAB-FIRST-A applies** (owner order 2026-10-18): anything that COMPUTES goes to field-laboratory. This work computes nothing; it renders values the relay forwards (`curatedRank`, `periodLabel`, `state`, scores). Keep it that way.
@@ -83,3 +83,17 @@ The deployed page shows college basketball as the owner specified, a live game's
 ## Blocked by / unblocked when
 
 Blocked by: the owner's answer to task 1; and `v2-live-labels` non-vacuous for `H2` and `OT` on the deployed relay (`H1` observed 2026-12-02 16:31Z; tonight, 7 to 11 PM ET, is when second halves and overtimes are on). Unblocked when both are on file here.
+
+## Built after the owner's go (2026-12-02, about 17:35Z onward)
+
+**Owner, verbatim:** "2, seed into /context/date on the relay, go. Push access to field-tonight is approved." (option C, conference set 2: ACC, Big 12, Big East, Big Ten, Pac-12, SEC and A-10, American, Mountain West, WCC, MVC; a game is drawn when EITHER side's conference is in the list.)
+
+**What was built.** Relay (`outbox/cc-session-2026-12-02-cbb-board-values-and-archive.md`): `teamId` per cbb side; the vendor's conference, net rating and net rank per side with the `cbbd` envelope and the credit line (`GET /v2/games?sport=cbb`); the board never waits on the vendor beyond 3 s; cbb rows in their own table `cbb_games`, written by `seedCbbArchive` each journalism tick and served on `GET /context/date/<day>?include=cbb`; the live verifier judges all of it (commits `5c7bd3c0`, `a6a8e17e`, `30370b0f`, `5cf6d438`, `95ed7930`). field-tonight (`outbox/cc-session-2026-12-02-cbb.md` there): `Sport.CBB`, the conference filter, the values line on each card, the credit line, and the slate request with `?include=cbb`.
+
+**What changed from the plan in this document, with the measurement.** The plan said "seed into /context/date", read as: write the cbb rows into the archive's `regular_season_games` table. A first build did that and an adversarial review measured the result: college rows reached every reader that takes a day's rows with no sport filter (a college blowout became the Phase 3 headline, Night Stars went from 1 game to 31, the morning recap was 16 of 16 college, the dead-hour backfills read every row of a date and call the model). Its rows are now in a table of their own and `/context/date` serves them only to a caller that asks. If the owner wants them in the default response, the change is one line (`includeCbb`) once the other consumers model CBB.
+
+**Deferred, each with its own CC-CMD (Rule 87.4):** field-tonight `docs/CC-CMD-2026-12-02-cbb-team-colours.md` (ESPN's own `team.color`, forwarded by the relay) and `docs/CC-CMD-2026-12-02-cbb-attention-and-comeback.md` (the live close-game rule and the margin words). Tasks 2 and 3 above (jubilant-bassoon, field-laboratory) remain OPEN and are not what the owner asked for.
+
+**Premise corrections found by building:** `STATUS_SCHEDULED` events DO appear on the board (71 on 2026-12-02: `outbox/cbb-source-probe-20261202T153420Z.json` `espnStatusStateByName`), which the adapter's comment had recorded as never seen; the unmeasured `NS` claim in CONTRACTS now has real evidence to be checked against on the first deployed board.
+
+**Rule 45:** whether three numbers per team are "reasonable portions" under the vendor's Terms of Use section 4 is for a human; nothing here is a legal verdict.
