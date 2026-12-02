@@ -1,0 +1,226 @@
+#!/usr/bin/env node
+// What do the two college-basketball sources actually answer? PROBE BEFORE BUILD (Rules 68, 87.1, 100).
+//
+// WHY THIS EXISTS. The CBB wiring ask (2026-12-02) rests on premises the sandbox cannot test: it gets HTTP 000 to
+// site.api.espn.com and a proxy 403 to api.collegebasketballdata.com, and the CBBD key lives only in GitHub Actions
+// secrets. So this runs on a runner, and it prints measurements. It decides nothing.
+//
+// PREMISES IT REFUTES OR CONFIRMS, each with the one thing that answers it:
+//   P1  the GitHub secret is named CBBD_API_KEY and is set        -> presence + whitespace check (never the value)
+//   P2  the key is Tier 1+, so /scoreboard answers               -> /info tierName + one /scoreboard call
+//   P3  the monthly allowance (docs: 1,000 free, CFB+CBB shared) -> /info monthlyLimit / remainingCalls
+//   P4  /teams, /conferences, /ratings/adjusted are real paths   -> one call each, status + shape
+//   P5  X-CallLimit-Remaining exists and is an integer           -> read off the real responses
+//   P6  what each call costs                                     -> /info balance before and after each one
+//   P7  ESPN's default CBB scoreboard returns every D-I game     -> bare vs limit=50 vs groups=50&limit=400, as id sets
+//   P8  curatedRank rides on each competitor, 99 = unranked      -> counted off the real board
+//   P9  status.period is 1,2 for halves and 3+ for overtime      -> period x linescore length, per status name
+//   P10 ESPN's league abbreviation is NCAAM                      -> leagues[0].abbreviation
+//
+// THE KEY NEVER LEAVES THIS PROCESS. It is sent as a Bearer header and nowhere else. Everything printed or written passes
+// through redact(), and --self-test proves that on a fake key (and was run with redact() broken to see it fail).
+//
+//   node scripts/cbb-source-probe.mjs --self-test
+//   CBBD_API_KEY=... node scripts/cbb-source-probe.mjs [YYYYMMDD ...]
+
+import { readFileSync, writeFileSync } from 'node:fs'
+
+const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard'
+const CBBD = 'https://api.collegebasketballdata.com'
+
+export const redact = (text, key) => (key ? String(text).split(key).join('[KEY]') : String(text))
+
+// The ET calendar day as YYYYMMDD: ESPN's `dates=` is an ET day, which is not the UTC day after 19:00 ET.
+export const etDay = (d) =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' })
+    .format(d).replaceAll('-', '')
+
+const hist = (xs) => xs.reduce((m, x) => ((m[x] = (m[x] || 0) + 1), m), {})
+
+export function summarizeEspn(j) {
+  const events = Array.isArray(j?.events) ? j.events : []
+  const comp0 = (e) => e?.competitions?.[0] || {}
+  const comps = events.flatMap((e) => comp0(e).competitors || [])
+  const ranked = comps.filter((c) => c && typeof c.curatedRank === 'object' && c.curatedRank !== null)
+  const name = (e) => comp0(e).status?.type?.name ?? 'MISSING'
+  const homeOf = (e) => (comp0(e).competitors || []).find((c) => c.homeAway === 'home') || {}
+  return {
+    events: events.length,
+    ids: events.map((e) => String(e.id)),
+    leagueAbbreviation: j?.leagues?.[0]?.abbreviation ?? null,
+    leagueName: j?.leagues?.[0]?.name ?? null,
+    leagueSlug: j?.leagues?.[0]?.slug ?? null,
+    statusNames: hist(events.map(name)),
+    periodByStatus: hist(events.map((e) => `${name(e)}|period=${comp0(e).status?.period ?? 'MISSING'}`)),
+    homeLinescoreLengthByStatus: hist(events.map((e) => `${name(e)}|n=${(homeOf(e).linescores || []).length}`)),
+    competitorsTotal: comps.length,
+    curatedRankPresent: ranked.length,
+    curatedRankHistogram: hist(ranked.map((c) => (c.curatedRank.current === 99 ? '99(unranked)' : c.curatedRank.current <= 25 ? 'ranked(1-25)' : `other(${c.curatedRank.current})`))),
+    competitorsWithoutCuratedRank: comps.length - ranked.length,
+    weekNumberPresent: events.filter((e) => e?.week?.number != null).length,
+    venueFullNamePresent: events.filter((e) => comp0(e).venue?.fullName).length,
+  }
+}
+
+// A trimmed, real example of one event, for the artifact: enough to read the field names, nothing else.
+export function trimEvent(e) {
+  if (!e) return null
+  const c = e.competitions?.[0] || {}
+  return {
+    id: e.id, name: e.name, date: e.date, week: e.week ?? null, seasonType: e.season?.type ?? null,
+    status: { name: c.status?.type?.name, state: c.status?.type?.state, period: c.status?.period, displayClock: c.status?.displayClock, shortDetail: c.status?.type?.shortDetail },
+    competitors: (c.competitors || []).map((t) => ({
+      homeAway: t.homeAway, score: t.score, curatedRank: t.curatedRank ?? 'ABSENT',
+      linescores: t.linescores, team: { abbreviation: t.team?.abbreviation, displayName: t.team?.displayName },
+    })),
+  }
+}
+
+export function describe(json) {
+  if (Array.isArray(json)) return { kind: 'array', length: json.length, firstKeys: Object.keys(json[0] || {}) }
+  if (json && typeof json === 'object') return { kind: 'object', keys: Object.keys(json) }
+  return { kind: 'not-json' }
+}
+
+// ── self-test ────────────────────────────────────────────────────────────────────────────────────────────────────────
+if (process.argv.includes('--self-test')) {
+  let n = 0, bad = 0
+  const ok = (cond, label) => { n++; if (!cond) { bad++; console.error('FAIL', label) } }
+  const KEY = 'FAKE-KEY-0123456789'
+  ok(redact(`Bearer ${KEY} and ${KEY}`, KEY) === 'Bearer [KEY] and [KEY]', 'redact replaces every occurrence')
+  ok(!redact(`x${KEY}y`, KEY).includes(KEY), 'redact leaves no copy of the key')
+  ok(redact('abc', '') === 'abc' && redact('abc', undefined) === 'abc', 'redact with no key is the identity, not a split on every character')
+  ok(etDay(new Date('2026-12-02T03:00:00Z')) === '20261201', 'ET day: 03:00Z is the evening of the 1st in ET')
+  ok(etDay(new Date('2026-12-02T15:00:00Z')) === '20261202', 'ET day: 15:00Z is the same day')
+  const board = { leagues: [{ abbreviation: 'NCAAM', name: 'NCAA Men\'s Basketball', slug: 'mens-college-basketball' }], events: [
+    { id: '1', week: { number: 5 }, competitions: [{ status: { type: { name: 'STATUS_FINAL' }, period: 3 }, venue: { fullName: 'A' }, competitors: [
+      { homeAway: 'home', linescores: [{ value: 30 }, { value: 30 }, { value: 5 }], curatedRank: { current: 5 } },
+      { homeAway: 'away', linescores: [{ value: 28 }, { value: 32 }, { value: 4 }], curatedRank: { current: 99 } }] }] },
+    { id: '2', competitions: [{ status: { type: { name: 'STATUS_IN_PROGRESS' }, period: 2 }, competitors: [
+      { homeAway: 'home', linescores: [{ value: 20 }, { value: 10 }] }, { homeAway: 'away', linescores: [{ value: 18 }, { value: 9 }], curatedRank: { current: 24 } }] }] },
+    { id: '3', competitions: [{ status: { type: { name: 'STATUS_SCHEDULED' }, period: 0 }, competitors: [{ homeAway: 'home' }, { homeAway: 'away' }] }] },
+  ] }
+  const s = summarizeEspn(board)
+  ok(s.events === 3 && s.ids.join() === '1,2,3', 'events and ids')
+  ok(s.leagueAbbreviation === 'NCAAM', 'league abbreviation')
+  ok(s.competitorsTotal === 6 && s.curatedRankPresent === 3 && s.competitorsWithoutCuratedRank === 3, 'curatedRank counted off the competitors, absent ones counted too')
+  ok(s.curatedRankHistogram['99(unranked)'] === 1 && s.curatedRankHistogram['ranked(1-25)'] === 2, 'curatedRank 99 is unranked, 1-25 ranked')
+  ok(s.periodByStatus['STATUS_FINAL|period=3'] === 1 && s.homeLinescoreLengthByStatus['STATUS_FINAL|n=3'] === 1, 'an overtime final reads period 3 with three linescores')
+  ok(s.weekNumberPresent === 1 && s.venueFullNamePresent === 1, 'week and venue presence')
+  ok(summarizeEspn(null).events === 0 && summarizeEspn({}).events === 0, 'no events is zero, not a throw')
+  ok(describe([{ a: 1 }]).firstKeys[0] === 'a' && describe({ k: 1 }).keys[0] === 'k' && describe('x').kind === 'not-json', 'describe')
+  ok(trimEvent(board.events[1]).competitors[0].curatedRank === 'ABSENT', 'trimEvent says ABSENT, not undefined, when ESPN sent no curatedRank')
+  console.log(`self-test: ${n - bad} of ${n} passed`)
+  process.exit(bad ? 1 : 0)
+}
+
+// ── the measurement ──────────────────────────────────────────────────────────────────────────────────────────────────
+const KEY = process.env.CBBD_API_KEY || ''
+const out = { probedAt: new Date().toISOString(), espn: {}, cbbd: {} }
+const line = (s = '') => console.log(redact(s, KEY))
+
+async function espnFetch(qs) {
+  const url = `${ESPN}?${qs}`
+  try {
+    const r = await fetch(url, { signal: AbortSignal.timeout(20000) })
+    if (!r.ok) return { ok: false, why: `HTTP ${r.status}` }
+    return { ok: true, json: await r.json() }
+  } catch (e) { return { ok: false, why: e.message } }
+}
+
+const argDates = process.argv.slice(2).filter((a) => /^\d{8}$/.test(a))
+const now = Date.now()
+const dates = argDates.length ? argDates : [0, 1, 2, 3, 4, 5, 6].map((i) => etDay(new Date(now - i * 86400000)))
+
+line('\nESPN mens-college-basketball scoreboard: which query returns the whole slate?')
+line('  date      bare  limit=50  groups=50  groups=50&limit=400   in-bare-not-in-full  in-full-not-in-bare')
+line('  ' + '-'.repeat(96))
+let espnAnswered = false
+let fullest = null
+for (const d of dates) {
+  const v = {}
+  for (const [k, qs] of [['bare', `dates=${d}`], ['limit50', `dates=${d}&limit=50`], ['groups50', `dates=${d}&groups=50`], ['groups50limit400', `dates=${d}&groups=50&limit=400`]]) {
+    const r = await espnFetch(qs)
+    v[k] = r.ok ? summarizeEspn(r.json) : { error: r.why }
+    if (r.ok) { espnAnswered = true; if (k === 'groups50limit400' && (!fullest || v[k].events > fullest.s.events)) fullest = { d, s: v[k], json: r.json } }
+  }
+  const full = v.groups50limit400
+  const bare = v.bare
+  const cell = (x) => (x?.events ?? '?').toString().padStart(4)
+  let a = '?', b = '?'
+  if (bare?.ids && full?.ids) {
+    const fs = new Set(full.ids), bs = new Set(bare.ids)
+    a = bare.ids.filter((i) => !fs.has(i)).length
+    b = full.ids.filter((i) => !bs.has(i)).length
+  }
+  out.espn[d] = { ...Object.fromEntries(Object.entries(v).map(([k, x]) => [k, x.error ? x : { ...x, ids: undefined }])), inBareNotInFull: a, inFullNotInBare: b }
+  line(`  ${d} ${cell(v.bare)}  ${cell(v.limit50).padStart(8)}  ${cell(v.groups50).padStart(9)}  ${cell(v.groups50limit400).padStart(19)}   ${String(a).padStart(19)}  ${String(b).padStart(19)}`)
+}
+if (fullest) {
+  out.espnShape = { date: fullest.d, summary: { ...fullest.s, ids: undefined } }
+  const evs = fullest.json.events || []
+  const firstWith = (pred) => evs.find(pred)
+  const rk = (e) => (e.competitions?.[0]?.competitors || []).some((c) => c.curatedRank?.current != null && c.curatedRank.current <= 25)
+  out.espnShape.exampleRanked = trimEvent(firstWith(rk))
+  out.espnShape.exampleFinal = trimEvent(firstWith((e) => e.competitions?.[0]?.status?.type?.name === 'STATUS_FINAL'))
+  out.espnShape.exampleOvertimeFinal = trimEvent(firstWith((e) => e.competitions?.[0]?.status?.type?.name === 'STATUS_FINAL' && (e.competitions[0].status.period ?? 0) > 2))
+  out.espnShape.exampleLive = trimEvent(firstWith((e) => e.competitions?.[0]?.status?.type?.state === 'in'))
+  line(`\n  fullest slate: ${fullest.d}, ${fullest.s.events} event(s). league abbreviation: ${fullest.s.leagueAbbreviation}`)
+  line(`  statuses: ${JSON.stringify(fullest.s.statusNames)}`)
+  line(`  period by status: ${JSON.stringify(fullest.s.periodByStatus)}`)
+  line(`  home linescore length by status: ${JSON.stringify(fullest.s.homeLinescoreLengthByStatus)}`)
+  line(`  curatedRank on ${fullest.s.curatedRankPresent} of ${fullest.s.competitorsTotal} competitors: ${JSON.stringify(fullest.s.curatedRankHistogram)}`)
+}
+
+// CBBD. One metered call per path, with the free /info before and after each, so the cost of each call is measured.
+line('\nCBBD (key present: ' + (KEY ? 'yes' : 'NO') + ')')
+out.cbbd.keyPresent = !!KEY
+out.cbbd.keyHasSurroundingWhitespace = KEY ? KEY !== KEY.trim() : null
+out.cbbd.keyLooksBearerSafe = KEY ? /^[\x21-\x7e]+$/.test(KEY) : null
+line(`  surrounding whitespace in the secret: ${out.cbbd.keyHasSurroundingWhitespace}  printable-ASCII only: ${out.cbbd.keyLooksBearerSafe}`)
+
+async function cbbd(path) {
+  const t0 = Date.now()
+  try {
+    const r = await fetch(CBBD + path, { headers: { Authorization: `Bearer ${KEY.trim()}`, Accept: 'application/json' }, signal: AbortSignal.timeout(30000) })
+    const text = await r.text()
+    const headers = {}
+    r.headers.forEach((v, k) => { if (/^(x-|ratelimit|retry-after|content-type|cache-control|age|cf-cache)/i.test(k)) headers[k] = redact(v, KEY) })
+    let json = null; try { json = JSON.parse(text) } catch { /* not json */ }
+    return { path, status: r.status, ms: Date.now() - t0, bytes: text.length, headers, shape: describe(json), errorText: r.ok ? null : redact(text.slice(0, 300), KEY), json }
+  } catch (e) { return { path, status: null, error: redact(e.message, KEY) } }
+}
+
+if (!KEY) {
+  line('  NOT OBSERVABLE: CBBD_API_KEY is empty in this run, so the secret is missing or misnamed. Nothing about CBBD is concluded.')
+} else {
+  const info0 = await cbbd('/info')
+  out.cbbd.info = { status: info0.status, body: info0.json, errorText: info0.errorText, headers: info0.headers }
+  line(`  /info -> ${info0.status}  ${info0.json ? JSON.stringify(info0.json) : info0.errorText || info0.error}`)
+  out.cbbd.calls = []
+  let before = info0.json?.remainingCalls ?? null
+  if (info0.status === 200) {
+    for (const p of ['/teams', '/conferences', '/ratings/adjusted?season=2027', '/scoreboard']) {
+      const c = await cbbd(p)
+      const after = await cbbd('/info')
+      const remAfter = after.json?.remainingCalls ?? null
+      const rec = { path: p, status: c.status, ms: c.ms, bytes: c.bytes, headers: c.headers, shape: c.shape, errorText: c.errorText, error: c.error,
+        callsConsumed: before != null && remAfter != null ? before - remAfter : null }
+      if (p === '/scoreboard' && Array.isArray(c.json)) {
+        rec.scoreboard = { games: c.json.length, status: hist(c.json.map((g) => g.status)), periodAndLineScores: hist(c.json.map((g) => `period=${g.period}|home=${(g.homeTeam?.lineScores || []).length}`)), firstKeys: Object.keys(c.json[0] || {}), bettingKeys: Object.keys(c.json[0]?.betting || {}) }
+      }
+      out.cbbd.calls.push(rec)
+      line(`  ${p} -> ${c.status}  ${c.bytes} bytes  X-CallLimit-Remaining=${c.headers['x-calllimit-remaining'] ?? 'ABSENT'}  consumed=${rec.callsConsumed}  ${c.errorText || ''}`)
+      before = remAfter
+    }
+  }
+}
+
+const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z')
+const file = `outbox/cbb-source-probe-${stamp}.json`
+const text = redact(JSON.stringify(out, null, 2), KEY)
+writeFileSync(file, text)
+line(`\nwrote ${file} (${text.length} bytes)`)
+if (KEY && readFileSync(file, 'utf8').includes(KEY)) { console.error('FATAL: the key is in the artifact on disk'); process.exit(2) }
+if (!espnAnswered) { line('NOT OBSERVABLE: ESPN answered for no date.'); process.exit(1) }
+if (!KEY) process.exit(1)
