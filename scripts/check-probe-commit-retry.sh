@@ -167,6 +167,47 @@ setup
 staged="$(cd "$WORK/b"; git show --name-only --format= HEAD | tr '\n' ' ')"
 eq "the default still stages outbox/" "$staged" "outbox/whatever.json "
 
+# ── 3g. THE SECOND SHAPE OF A RACE: GitHub's lost-update answer ─────────────
+# Seen live on 2026-12-02 (run 46894156623): two probes pushed main in the same instant and
+# the loser was told `(cannot lock ref 'refs/heads/main': is at <new> but expected <old>)`.
+# The classifier did not know that text, called it "not a race", and the step went red
+# without a retry; the inline loops this script replaced would have retried it. A hook
+# answers the first push with that sentence and lets the second through, so the retry is
+# the only way to land.
+setup
+cat > "$WORK/remote.git/hooks/pre-receive" <<'HOOK'
+#!/bin/sh
+if [ ! -e "$GIT_DIR/lost-update-sent" ]; then
+  : > "$GIT_DIR/lost-update-sent"
+  echo "cannot lock ref 'refs/heads/main': is at 9b55b724eb13d20ebe733c9b9f074787cd42e7aa but expected ccb7fccab4de095c91a0981a79ab980d35ce5b79" >&2
+  exit 1
+fi
+exit 0
+HOOK
+chmod +x "$WORK/remote.git/hooks/pre-receive"
+out="$(cd "$WORK/b"; echo '{"run":"B"}' > outbox/provenance-runtime-probe-latest.json
+      PROBE_SLEEP_UNIT=0 bash "$SCRIPT" "chore: B" 2>&1)"
+eq "a lost-update race (cannot lock ref ... but expected ...) is retried and lands" "$?" "0"
+case "$out" in *"pushed on attempt 2"*) ok "and it is the second attempt that lands";; *) bad "and it is the second attempt that lands — $out";; esac
+eq "and this run's content is on main" "$(git --git-dir="$WORK/remote.git" show main:outbox/provenance-runtime-probe-latest.json)" '{"run":"B"}'
+rm -f "$WORK/remote.git/hooks/pre-receive"
+
+# The match is the whole sentence. A lock that cannot be created, or a ref that cannot be
+# resolved, is not a lost update: it must stay loud and immediate, not be retried into silence.
+setup
+cat > "$WORK/remote.git/hooks/pre-receive" <<'HOOK'
+#!/bin/sh
+echo "cannot lock ref 'refs/heads/main': unable to resolve reference 'refs/heads/main'" >&2
+exit 1
+HOOK
+chmod +x "$WORK/remote.git/hooks/pre-receive"
+out="$(cd "$WORK/b"; echo '{"run":"B"}' > outbox/provenance-runtime-probe-latest.json
+      PROBE_ATTEMPTS=3 PROBE_SLEEP_UNIT=0 bash "$SCRIPT" "chore: B" 2>&1)"
+eq "a cannot-lock-ref that is not a lost update exits non-zero" "$?" "1"
+case "$out" in *"not a race"*) ok "and is called what it is, immediately";; *) bad "and is called what it is, immediately — $out";; esac
+case "$out" in *"exhausted"*) bad "and is not retried until the attempts run out — $out";; *) ok "and is not retried until the attempts run out";; esac
+rm -f "$WORK/remote.git/hooks/pre-receive"
+
 # ── 4. a non-race push failure is loud and immediate ───────────────────────
 setup
 out="$(cd "$WORK/b"; echo '{"run":"x"}' > outbox/provenance-runtime-probe-latest.json

@@ -131,7 +131,18 @@ for ((i = 1; i <= ATTEMPTS; i++)); do
   # A race looks like a rejected non-fast-forward. Everything else — a bad
   # token, a protected branch, a missing remote — is a real failure and must
   # not be retried into silence.
-  if ! grep -qE 'non-fast-forward|fetch first|Updates were rejected|behind its remote' "$err"; then
+  #
+  # THE SECOND SHAPE OF A RACE (seen 2026-12-02, run 46894156623, the first live run
+  # of a workflow rewritten onto this script): two pushes updating main in the same
+  # instant, and GitHub answers the loser not with "fetch first" but with
+  #   ! [remote rejected] HEAD -> main (cannot lock ref 'refs/heads/main': is at <new> but expected <old>)
+  # The loser's ref advertisement was fresh when it pushed; the other writer won the
+  # update itself. It is a race exactly as the first shape is, and the inline loops this
+  # script replaced retried on ANY push failure, so those workflows lost a retry the day
+  # they moved here. The match is the whole sentence (is at <sha> but expected <sha>),
+  # not "cannot lock ref": a lock that cannot be created or a ref that cannot be
+  # resolved is not a lost update, and stays loud.
+  if ! grep -qE "non-fast-forward|fetch first|Updates were rejected|behind its remote|cannot lock ref '[^']*': is at [0-9a-f]+ but expected [0-9a-f]+" "$err"; then
     echo "push failed for a reason that is not a race; not retrying"
     exit 1
   fi

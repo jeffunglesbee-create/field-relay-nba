@@ -41,7 +41,7 @@ MUTATIONS = [
     # A permission failure retried five times is indistinguishable from a lost
     # race, which is the requirement the old comment claimed and did not meet.
     dict(name='R3  every push failure treated as a race',
-         anchor="""  if ! grep -qE 'non-fast-forward|fetch first|Updates were rejected|behind its remote' "$err"; then""",
+         anchor="""  if ! grep -qE "non-fast-forward|fetch first|Updates were rejected|behind its remote|cannot lock ref '[^']*': is at [0-9a-f]+ but expected [0-9a-f]+" "$err"; then""",
          replace='  if false; then',
          # The exit code alone cannot discriminate: without the guard the loop
          # still exits 1, just after five pointless retries and four sleeps. The
@@ -162,6 +162,21 @@ MUTATIONS = [
 fi""",
          replace="""git commit -m "$MESSAGE\"""",
          expect='a git commit that is refused is a failure'),
+
+    # THE SECOND SHAPE OF A RACE, 2026-12-02 (run 46894156623): GitHub answers the loser of a
+    # same-instant update with 'cannot lock ref ...: is at <new> but expected <old>', which the
+    # classifier did not know. Without it the step goes red on a race it should have retried.
+    dict(name='R19 the lost-update sentence is not a race again',
+         anchor="""|cannot lock ref '[^']*': is at [0-9a-f]+ but expected [0-9a-f]+" "$err"; then""",
+         replace='" "$err"; then',
+         expect='a lost-update race (cannot lock ref ... but expected ...) is retried and lands'),
+
+    # The other direction: widening the match to any 'cannot lock ref' retries a lock that cannot be
+    # created or a ref that cannot be resolved, which is not a lost update and has to stay loud.
+    dict(name='R20 any cannot-lock-ref is called a race',
+         anchor="""cannot lock ref '[^']*': is at [0-9a-f]+ but expected [0-9a-f]+" "$err"; then""",
+         replace='cannot lock ref" "$err"; then',
+         expect='and is not retried until the attempts run out'),
 ]
 
 bad = 0
