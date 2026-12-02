@@ -17,6 +17,12 @@ on:
 permissions:
   contents: write
 
+# One run at a time, queued and never cancelled: this workflow commits a FIXED-NAME artifact, and two overlapping runs conflict on it
+# (docs/CC-CMD-2026-12-02-ancestor-guard-false-green-on-conflict.md).
+concurrency:
+  group: undocumented-api-health-check
+  cancel-in-progress: false
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -37,33 +43,12 @@ jobs:
         continue-on-error: true
 
       - name: Commit result
-        # Unlike deploy-drift-detector.yml (which only commits real
-        # incidents to avoid 30-min-forever commit spam), this runs once
-        # a day -- a daily "healthy" record is not spam at that cadence,
-        # and having a real committed artifact from every run (not just
-        # failures) makes the routine-vs-drifted answer to "verify these
-        # are executing in the same way" checkable without digging into
-        # CI logs.
+        env:
+          PROBE_AUTHOR_NAME: Undocumented-API-Health-Check
+          PROBE_AUTHOR_EMAIL: undocumented-api-health-check@field
+          PROBE_PATHS: outbox/undocumented-api-health-check-latest.json
         run: |
-          git config user.email "undocumented-api-health-check@field"
-          git config user.name "Undocumented-API-Health-Check"
-          git add outbox/undocumented-api-health-check-latest.json 2>/dev/null || true
-          git diff --cached --quiet && echo "No change to commit" && exit 0
-          git commit -m "undocumented-api health check result [skip ci]"
-          for i in 1 2 3; do
-            git pull --rebase --autostash origin main && git push origin main && break
-            sleep $((i * 5))
-          done
-          # The loop above exits 0 when ALL THREE attempts fail: its last command is
-          # `sleep`, and `set -e` does not fire because a failing `&&` list is a tested
-          # command. Verified under the exact Actions shell (bash -e -o pipefail).
-          # Without this line a lost artifact reports as a green step.
-          # is-ancestor, not HEAD equality: another bot pushing after us is normal here
-          # and must not read as our failure.
-          git fetch -q origin main
-          git merge-base --is-ancestor HEAD origin/main \
-            || { echo "FAIL: push did not land after 3 attempts"; exit 1; }
-
+          bash scripts/probe-commit-retry.sh "undocumented-api health check result [skip ci]"
       - name: Print result
         if: always()
         run: cat outbox/undocumented-api-health-check-latest.json 2>/dev/null || echo "No result file produced"
