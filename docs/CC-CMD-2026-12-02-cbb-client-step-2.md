@@ -4,7 +4,7 @@
 **Repos:** jubilant-bassoon (the page), field-laboratory (the typed feed), field-relay-nba (nothing: Step 1 is done and live)
 **Branch:** main — commit directly, no feature branch, no PR
 **Type:** A (feature) — display only; the relay already computes nothing here (Rule 47)
-**Status:** OPEN 2026-12-02. FILED, NOT BUILT, and that was the recommendation, not an omission (reasons below). Step 1 (the relay: `GET /cbbd/*`, `GET /v2/games?sport=cbb`) shipped 2026-12-02 and is verified live except the live labels.
+**Status:** OPEN 2026-12-02. FILED, NOT BUILT, and that was the recommendation, not an omission (reasons below). Step 1 (the relay: `GET /cbbd/*`, `GET /v2/games?sport=cbb`) shipped 2026-12-02 and is verified live except the live labels. `GET /cbbd/*` has answered only the admin bearer since the same day (see "Vendor terms" below): it is not something a page can call.
 Session doc: `outbox/cc-session-2026-12-02-cbb-wiring.md`.
 
 **LAB-FIRST-A applies** (owner order 2026-10-18): anything that COMPUTES goes to field-laboratory. This work computes nothing; it renders values the relay forwards (`curatedRank`, `periodLabel`, `state`, scores). Keep it that way.
@@ -13,6 +13,17 @@ Session doc: `outbox/cc-session-2026-12-02-cbb-wiring.md`.
 
 1. **The ask is not in hand.** The owner's handoff named Step 2 as "a separate future ask" and never said what the page should show: a section of its own? the ambient panel? ranked games only (`isFeaturedTierGame` reads `curatedRank`)? Building a client surface on a guess is the unprompted rewrite Rule 69 prohibits, in a 34,000-line page whose layout is not to be changed without approval (CLAUDE.md rule 9).
 2. **A precondition is not proven.** The relay's labels for a game IN PROGRESS (`H1`, `H2`, `OT`) are proven on five real captured events and on synthetic overtimes, not on the deployed route: nothing was live when `cbb-live-verify.yml` ran at 02:00 ET (`v2-live-labels` was vacuous). A client built against an unproven live label is Rule 61 (end-to-end before done) violated in advance. Prove it first: dispatch `cbb-live-verify.yml` between 7 and 11 PM ET and read `v2-live-labels`.
+
+## Vendor terms (read 2026-12-02: https://collegebasketballdata.com/terms, "Effective date: August 12, 2026"; the page can change, its section 13 says so)
+
+The owner asked for collegebasketballdata.com to be read. What it says, and what each line changes here:
+
+- Section 2: "You may not give third parties direct or programmatic access to your key or to stored raw API responses." Section 5: "You may not: ... operate a raw feed, public database mirror, proxy, substitute API, or substantially equivalent data service; ... give customers direct or programmatic access to stored raw API responses; expose, transfer, publish, or embed an API key in public or client-side code". **So this step does not call `/cbbd/*` from the page, and the page never holds the admin bearer.** The route was made admin-bearer-only on 2026-12-02 (`src/index.js`, the `/cbbd/` block; check `scripts/check-cbbd-proxy.mjs` R25) and a browser that asks it gets a 401.
+- Section 4 allows "privately cache, store, normalize, and retain API responses" and "display reasonable portions of factual API Data as part of a larger product", and defines Derived Outputs as outputs produced "rather than reproducing a substantial portion of the Raw Data". **If the page wants a CBBD value (an adjusted rating on a game row, say), the relay serves the ONE number for the ONE team as part of a board it already serves, small and purpose-built, not the 365-row ratings array or the 1,546-row teams array.** That is a design the owner approves in task 1 and a human reviews against the Terms first (Rule 45); this file does not decide it. The board that exists today, `GET /v2/games?sport=cbb`, is ESPN's data (`X-FIELD-Source: site.api.espn.com`), not CBBD's, and is not affected.
+- Section 5, last bullet: "represent API Data as official data from the NCAA, a conference, a school, a league, or another third party." Nothing on the page may label CBBD values as the NCAA's or a school's. Section 8: the Terms grant no rights to team names, logos or player likenesses; the page's existing handling of those is unchanged by this and is not assessed here.
+- Section 6, attribution: "Attribution is appreciated but not required. When practical, we recommend 'Data provided by CollegeBasketballData.com.'" If task 2 shows any CBBD-sourced value, show that line where it is shown.
+- Section 3: CFBD and CBBD "count against the same shared quota pool". Anything this step adds that reads the vendor must go through the relay's cache and limiter (`src/cbbd.js`), never a new fetch helper (Rule 78).
+- NOT DECIDED, for human review (Rule 45): whether the route's earlier public form was within these Terms, and whether the admin-bearer route that the owner's own workflows read is "private caching" under section 4. The vendor's published contact for questions is section 14: admin@collegefootballdata.com.
 
 ## What is already known (probed 2026-12-02 against jubilant-bassoon `main` `5544872`; every line number is a hypothesis until re-probed, Rule 72)
 
@@ -31,7 +42,7 @@ grep -n "FIELD_V2_SOURCES\s*=\|V2_PERIOD_PREFIX\s*=\|function injectV2SportSecti
 ## Tasks (each is a numbered task with its own artifact, Rules 87 and 89)
 
 0. **Probe block, first.** The grep above; `curl -s "$RELAY/v2/games?sport=cbb&date=$(date +%F)"` through `probe_relay_route` or a runner; the client's `mapV2ToESPN` read; write what differs from this document back into it.
-1. **Owner input (a question, not a task to guess):** where does college basketball appear, and which games (all, ranked only, today's slate)? Record the answer in this file before any code.
+1. **Owner input (a question, not a task to guess):** where does college basketball appear, and which games (all, ranked only, today's slate)? And does the page want any value that only CBBD has (a rating, a ranking), which would be the small purpose-built answer under "Vendor terms" above and not a call to `/cbbd/*`? Record the answer in this file before any code.
 2. **Client:** `FIELD_V2_SOURCES.cbb`, an `injectV2SportSection('cbb', ...)` call placed by the answer to 1, the label read from `periodLabel`, `'post'` handled as a final, smoke assertions for each, SW_VERSION bumped in both files. Artifact: `node smoke.js index.html` with 0 failed and the new assertions named, and a commit diff naming exactly these hunks.
 3. **Lab:** the typed feed in `LiveFeed.fs` if the page needs it (LAB-FIRST-A), then the WHOLE `npm run build`. Artifact: the page rendering the case, read from the fresh build (the stale-build lesson in the lab's CLAUDE.md).
 4. **End to end (Rule 61, and the client's Rule 90 for anything visual):** the CI-as-proxy Playwright pattern against the deployed page while a game is live: screenshots and a boolean manifest (`cbbSectionPresent`, `liveLabelsMatch`, `rankShown`), committed to `outbox/`.
