@@ -28,7 +28,17 @@ import { readFileSync, writeFileSync } from 'node:fs'
 const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard'
 const CBBD = 'https://api.collegebasketballdata.com'
 
-export const redact = (text, key) => (key ? String(text).split(key).join('[KEY]') : String(text))
+// Every spelling of the key that could reach an output: as is, JSON-escaped (a key holding a quote or a backslash is printed that way inside JSON), URL-encoded, and the first and
+// last 8 characters of a long one (a body cut at a length limit can end mid-key). Longest first, so the whole key goes before its pieces.
+export const forms = (key) => {
+  if (!key) return []
+  const f = new Set([key, JSON.stringify(key).slice(1, -1), encodeURIComponent(key)])
+  if (key.length >= 16) { f.add(key.slice(0, 8)); f.add(key.slice(-8)) }
+  return [...f].filter((x) => x.length > 0).sort((a, b) => b.length - a.length)
+}
+export const redact = (text, key) => forms(key).reduce((t, f) => t.split(f).join('[KEY]'), String(text))
+// The secret as it is SENT, and as it is searched for: trimmed once, here. undefined when there is none (an absent secret is not an empty one: Rule 99).
+export const readKey = (raw) => (typeof raw === 'string' && raw.trim() !== '' ? raw.trim() : undefined)
 
 // The ET calendar day as YYYYMMDD: ESPN's `dates=` is an ET day, which is not the UTC day after 19:00 ET.
 export const etDay = (d) =>
@@ -104,10 +114,21 @@ export function describe(json) {
 if (process.argv.includes('--self-test')) {
   let n = 0, bad = 0
   const ok = (cond, label) => { n++; if (!cond) { bad++; console.error('FAIL', label) } }
+  const okf = (fn, label) => { let v; try { v = fn() } catch (e) { v = false; label += ` (it threw: ${e && e.message})` } ok(v, label) }   // a broken source must fail an assertion, not end the run
   const KEY = 'FAKE-KEY-0123456789'
-  ok(redact(`Bearer ${KEY} and ${KEY}`, KEY) === 'Bearer [KEY] and [KEY]', 'redact replaces every occurrence')
-  ok(!redact(`x${KEY}y`, KEY).includes(KEY), 'redact leaves no copy of the key')
-  ok(redact('abc', '') === 'abc' && redact('abc', undefined) === 'abc', 'redact with no key is the identity, not a split on every character')
+  okf(() => redact(`Bearer ${KEY} and ${KEY}`, KEY) === 'Bearer [KEY] and [KEY]', 'redact replaces every occurrence')
+  okf(() => !redact(`x${KEY}y`, KEY).includes(KEY), 'redact leaves no copy of the key')
+  okf(() => redact('abc', '') === 'abc' && redact('abc', undefined) === 'abc', 'redact with no key is the identity, not a split on every character')
+  const LONG = 'sk-live_AbCdEfGhIjKlMnOpQrStUv'   // 30 characters
+  for (const [what, key] of [['a quote', 'FA"KE-abc123'], ['a backslash', 'FA\\KE-abc123'], ['a plus and a slash', 'F+K/abc=XYZ'], ['a long one', LONG]]) {   // the first three are under 16 characters: no prefix or tail piece to hide a missing spelling
+    const wire = (t) => redact(t, key)
+    okf(() => !wire(`{"echoedKey":${JSON.stringify(key)}}`).includes(JSON.stringify(key).slice(1, -1)) && !wire(`key=${encodeURIComponent(key)}`).includes(encodeURIComponent(key)) && !wire(`Bearer ${key}`).includes(key), `redact removes the key in its plain, JSON-escaped and URL-encoded spellings (${what})`)
+  }
+  ok(!redact(`401 body ${'x'.repeat(285)} key=${LONG}`.slice(0, 300), LONG).includes(LONG.slice(0, 8)) && !redact(`a prefix cut mid-key: ${LONG.slice(0, 11)}`, LONG).includes(LONG.slice(0, 8)), 'a body cut at a length limit leaves no 8-character piece of the key')
+  ok(!redact(`...${LONG.slice(-9)}`, LONG).includes(LONG.slice(-8)), 'nor the tail of it')
+  ok(readKey('  abc \n') === 'abc' && readKey(undefined) === undefined && readKey('') === undefined && readKey('  \n ') === undefined && readKey(7) === undefined, 'the secret is trimmed once; an absent, empty or blank one is undefined, not an empty string')
+  okf(() => forms('abcdefghij').join() === 'abcdefghij' && forms('abc').join() === 'abc', 'a key under 16 characters has no prefix or tail pieces (they would redact ordinary words)')
+  okf(() => forms(undefined).length === 0 && forms('').length === 0 && redact('abc', undefined) === 'abc', 'no key has no forms, and redacting with none is the identity')
   ok(etDay(new Date('2026-12-02T03:00:00Z')) === '20261201', 'ET day: 03:00Z is the evening of the 1st in ET')
   ok(etDay(new Date('2026-12-02T15:00:00Z')) === '20261202', 'ET day: 15:00Z is the same day')
   const board = { leagues: [{ abbreviation: 'NCAAM', name: 'NCAA Men\'s Basketball', slug: 'mens-college-basketball' }], events: [
@@ -118,14 +139,15 @@ if (process.argv.includes('--self-test')) {
       { homeAway: 'home', linescores: [{ value: 20 }, { value: 10 }] }, { homeAway: 'away', linescores: [{ value: 18 }, { value: 9 }], curatedRank: { current: 24 } }] }] },
     { id: '3', competitions: [{ status: { type: { name: 'STATUS_SCHEDULED' }, period: 0 }, competitors: [{ homeAway: 'home' }, { homeAway: 'away' }] }] },
   ] }
-  const s = summarizeEspn(board)
+  let s = {}
+  try { s = summarizeEspn(board) } catch (e) { ok(false, `summarizeEspn threw on a normal board: ${e && e.message}`) }
   ok(s.events === 3 && s.ids.join() === '1,2,3', 'events and ids')
   ok(s.leagueAbbreviation === 'NCAAM', 'league abbreviation')
   ok(s.competitorsTotal === 6 && s.curatedRankPresent === 3 && s.competitorsWithoutCuratedRank === 3, 'curatedRank counted off the competitors, absent ones counted too')
-  ok(s.curatedRankHistogram['99(unranked)'] === 1 && s.curatedRankHistogram['ranked(1-25)'] === 2, 'curatedRank 99 is unranked, 1-25 ranked')
-  ok(s.periodByStatus['STATUS_FINAL|period=3'] === 1 && s.homeLinescoreLengthByStatus['STATUS_FINAL|n=3'] === 1, 'an overtime final reads period 3 with three linescores')
+  ok(s.curatedRankHistogram?.['99(unranked)'] === 1 && s.curatedRankHistogram?.['ranked(1-25)'] === 2, 'curatedRank 99 is unranked, 1-25 ranked')
+  ok(s.periodByStatus?.['STATUS_FINAL|period=3'] === 1 && s.homeLinescoreLengthByStatus?.['STATUS_FINAL|n=3'] === 1, 'an overtime final reads period 3 with three linescores')
   ok(s.weekNumberPresent === 1 && s.venueFullNamePresent === 1, 'week and venue presence')
-  ok(s.statusStateByName['STATUS_FINAL|state=MISSING'] === 1 && s.statusStateByName['STATUS_IN_PROGRESS|state=MISSING'] === 1, 'status x state is counted per status name, MISSING when ESPN sent none')
+  ok(s.statusStateByName?.['STATUS_FINAL|state=MISSING'] === 1 && s.statusStateByName?.['STATUS_IN_PROGRESS|state=MISSING'] === 1, 'status x state is counted per status name, MISSING when ESPN sent none')
   const mk = (id, name, state, period, ranked) => ({ id, competitions: [{ status: { type: { name, state }, period }, competitors: [{ homeAway: 'home', curatedRank: { current: ranked ?? 99 } }, { homeAway: 'away', curatedRank: { current: 99 } }] }] })
   const ex = pickExamples([{ events: [mk('a', 'STATUS_HALFTIME', 'in', 1)] }, { events: [mk('b', 'STATUS_IN_PROGRESS', 'in', 2), mk('g', 'STATUS_FINAL', 'post', 2), mk('c', 'STATUS_FINAL', 'post', 3), mk('d', 'STATUS_FINAL', 'post', 2, 7), mk('e', 'STATUS_END_PERIOD', 'in', 2), mk('f', 'STATUS_CANCELED', 'post', 0)] }])
   ok(ex.halftime?.id === 'a' && ex.inProgress?.id === 'b' && ex.endPeriod?.id === 'e' && ex.canceled?.id === 'f', 'pickExamples finds each live/odd status across boards')
@@ -139,7 +161,10 @@ if (process.argv.includes('--self-test')) {
 }
 
 // ── the measurement ──────────────────────────────────────────────────────────────────────────────────────────────────
-const KEY = process.env.CBBD_API_KEY || ''
+// string | undefined, and it stays that: an absent secret is not an empty one (the absence-collapse ratchet, Rule 99). Every use below tests `KEY` before it reads it.
+// KEY is the TRIMMED secret and is exactly what is sent and what is redacted; KEY_RAW is kept only to report whether the stored secret had whitespace around it.
+const KEY_RAW = process.env.CBBD_API_KEY
+const KEY = readKey(KEY_RAW)
 const out = { probedAt: new Date().toISOString(), espn: {}, cbbd: {} }
 const line = (s = '') => console.log(redact(s, KEY))
 
@@ -209,20 +234,20 @@ line('\n  raw examples kept (full ESPN events): ' + Object.entries(out.espnRaw).
 // CBBD. One metered call per path, with the free /info before and after each, so the cost of each call is measured.
 line('\nCBBD (key present: ' + (KEY ? 'yes' : 'NO') + ')')
 out.cbbd.keyPresent = !!KEY
-out.cbbd.keyHasSurroundingWhitespace = KEY ? KEY !== KEY.trim() : null
+out.cbbd.keyHasSurroundingWhitespace = KEY ? KEY_RAW !== KEY : null
 out.cbbd.keyLooksBearerSafe = KEY ? /^[\x21-\x7e]+$/.test(KEY) : null
 line(`  surrounding whitespace in the secret: ${out.cbbd.keyHasSurroundingWhitespace}  printable-ASCII only: ${out.cbbd.keyLooksBearerSafe}`)
 
 async function cbbd(path) {
   const t0 = Date.now()
   try {
-    const r = await fetch(CBBD + path, { headers: { Authorization: `Bearer ${KEY.trim()}`, Accept: 'application/json' }, signal: AbortSignal.timeout(30000) })
+    const r = await fetch(CBBD + path, { headers: { Authorization: `Bearer ${KEY}`, Accept: 'application/json' }, signal: AbortSignal.timeout(30000) })
     const text = await r.text()
     const headers = {}
     r.headers.forEach((v, k) => { if (/^(x-|ratelimit|retry-after|content-type|cache-control|age|cf-cache)/i.test(k)) headers[k] = redact(v, KEY) })
     let json = null; try { json = JSON.parse(text) } catch { /* not json */ }
-    return { path, status: r.status, ms: Date.now() - t0, bytes: text.length, headers, shape: describe(json), errorText: r.ok ? null : redact(text.slice(0, 300), KEY), json }
-  } catch (e) { return { path, status: null, error: redact(e.message, KEY) } }
+    return { path, status: r.status, ms: Date.now() - t0, bytes: text.length, headers, shape: describe(json), errorText: r.ok ? null : redact(text, KEY).slice(0, 300), json }
+  } catch (e) { return { path, status: null, ms: Date.now() - t0, bytes: 0, headers: {}, shape: describe(null), errorText: null, json: null, error: redact(e.message, KEY) } }
 }
 
 if (!KEY) {
