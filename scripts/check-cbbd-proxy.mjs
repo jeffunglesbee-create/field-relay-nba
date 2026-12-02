@@ -114,7 +114,14 @@ async function call(path, { env, method = 'GET' } = {}) {
   const upstreamCalls = seen.filter(s => s.url.startsWith('https://api.collegebasketballdata.com/'));
   return { status: r.status, text, body, headers, upstreamCalls, urls: seen.map(s => s.url), timeouts: [...timeouts], landed };
 }
-const withKey = (kv, extra = {}) => ({ CBBD_API_KEY: KEY, KALI_CACHE: kv, ...extra });
+// A rate limiter with the binding's shape: limit({ key }) -> { success }. It allows `allow` calls per key and then refuses (the stub has no clock, so a window never turns over unless reset() is
+// called); `fail` makes it throw like a platform error that carries text. `calls` is every key it was asked about, in order.
+const makeLimiter = ({ allow = Infinity, fail = false } = {}) => {
+  const seenPerKey = new Map(), calls = [];
+  return { calls, reset() { seenPerKey.clear(); },
+           limit: async ({ key }) => { calls.push(key); if (fail) throw new Error(`limiter failed ${SECRET_DETAIL}`); const n = (seenPerKey.get(key) || 0) + 1; seenPerKey.set(key, n); return { success: n <= allow }; } };
+};
+const withKey = (kv, extra = {}) => ({ CBBD_API_KEY: KEY, KALI_CACHE: kv, CBBD_RATE: makeLimiter(), ...extra });
 const authOf = (c) => c.upstreamCalls.map(s => s.init?.headers?.Authorization);
 
 // ── assertions ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -195,15 +202,15 @@ for (const [what, env, code] of [
   if (raw) eq(`R4a ... and what was in the secret is not echoed back (${what}), raw or JSON-escaped`, [r.text, JSON.stringify(r.headers)].some(t => t.includes(raw) || t.includes(JSON.stringify(raw).slice(1, -1))), false);
 }
 {
-  const r = await call('/cbbd/conferences', { env: { CBBD_API_KEY: `  ${KEY}\n`, KALI_CACHE: makeKv() } });
+  const r = await call('/cbbd/conferences', { env: withKey(makeKv(), { CBBD_API_KEY: `  ${KEY}\n` }) });
   eq('R4b a secret pasted with a trailing newline is trimmed, not rejected, and is what is sent', [r.status, authOf(r)], [200, [`Bearer ${KEY}`]]);
   // The whole printable-ASCII range is a legal key (a vendor may issue any of it); DEL and a tab are not.
   for (const good of ['A_b.c+d/e=f~g-h9', '!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~aZ09']) {
-    const k = await call('/cbbd/conferences', { env: { CBBD_API_KEY: good, KALI_CACHE: makeKv() } });
+    const k = await call('/cbbd/conferences', { env: withKey(makeKv(), { CBBD_API_KEY: good }) });
     eq(`R4c a key with the characters ${good.length > 20 ? 'of the whole printable range' : good} is accepted and sent exactly as given`, [k.status, authOf(k)], [200, [`Bearer ${good}`]]);
   }
   for (const [what, bad] of [['a DEL', 'abc\x7fdef'], ['a tab inside', 'abc\tdef']]) {
-    const k = await call('/cbbd/conferences', { env: { CBBD_API_KEY: bad, KALI_CACHE: makeKv() } });
+    const k = await call('/cbbd/conferences', { env: withKey(makeKv(), { CBBD_API_KEY: bad }) });
     eq(`R4d a key with ${what} is refused as invalid, and the vendor is not asked`, [k.status, k.headers['x-relay-error'], k.upstreamCalls.length], [503, 'cbbd-key-invalid', 0]);
   }
   const nk = await call('/cbbd/conferences', { env: { CBBD_API_KEY: KEY } });
@@ -512,6 +519,46 @@ RESET();
   for (const [what, r] of answers) eq(`R23 ${what} exposes ${names.join(', ')} to a browser (Access-Control-Expose-Headers), beside what the worker already exposes`, names.filter((n) => !(r.headers['access-control-expose-headers'] || '').split(/,\s*/).includes(n)), []);
   eq('R23b ... and the worker\'s own list is still there (X-JQ-Score) and so is the provenance stamp\'s (X-FIELD-Source)', ['X-JQ-Score', 'X-FIELD-Source'].filter((n) => !(answers[0][1].headers['access-control-expose-headers'] || '').split(/,\s*/).includes(n)), []);
 }
+{
+  // R24: the rate limit on the VENDOR read. Consulted only when the vendor would be asked (never on a hit or a remembered failure), keyed by the vendor URL, and fail CLOSED.
+  RESET();
+  const url = VU('/conferences');
+  const lim = makeLimiter();
+  const kv = makeKv();
+  const miss = await call('/cbbd/conferences', { env: withKey(kv, { CBBD_RATE: lim }) });
+  const hit = await call('/cbbd/conferences', { env: withKey(kv, { CBBD_RATE: lim }) });
+  eq('R24 a miss asks the limiter once, with the vendor URL as the key; the hit that follows does not ask it at all (a hit costs the pool nothing)', [miss.status, hit.status, lim.calls], [200, 200, [url]]);
+  const kvm = makeKv(); kvm.m.set(`cbbd-miss:${url}`, '404'); const lm = makeLimiter();
+  const mem = await call('/cbbd/conferences', { env: withKey(kvm, { CBBD_RATE: lm }) });
+  eq('R24b a remembered failure does not ask the limiter either', [mem.status, lm.calls.length, mem.upstreamCalls.length], [404, 0, 0]);
+  const deny = makeLimiter({ allow: 0 }); const kvd = makeKv(); kvLog.length = 0;
+  const d1 = await call('/cbbd/conferences', { env: withKey(kvd, { CBBD_RATE: deny }) });
+  eq('R24c a read the limiter refuses is a 429 with CORS, X-RELAY-Error cbbd-rate-limited and Retry-After 10, the vendor is NOT asked, and nothing is stored (not as an answer, not as a remembered failure)',
+     [d1.status, d1.headers['x-relay-error'], d1.headers['access-control-allow-origin'], d1.headers['retry-after'], d1.headers['x-field-proxy'], d1.upstreamCalls.length, kvLog.length, d1.body?.error], [429, 'cbbd-rate-limited', '*', '10', 'relay-cbbd', 0, 0, 'rate-limited']);
+  eq('R24d ... and Retry-After is exposed to a browser, with the rest', (d1.headers['access-control-expose-headers'] || '').split(/,\s*/).includes('Retry-After'), true);
+  noKey('R24e ... and the key is in none of it', d1.text, d1.headers);
+  const two = makeLimiter({ allow: 1 }); const kv2 = makeKv();
+  const a1 = await call('/cbbd/teams?season=2026', { env: withKey(kv2, { CBBD_RATE: two }) });
+  const a2 = await call('/cbbd/teams?season=2027', { env: withKey(kv2, { CBBD_RATE: two }) });
+  eq('R24f the limit is per vendor URL: one read of season 2026 and one of season 2027 both go through a limiter that allows one per key', [a1.status, a2.status, two.calls], [200, 200, [VU('/teams?season=2026'), VU('/teams?season=2027')]]);
+  const boom = makeLimiter({ fail: true }); const kvb = makeKv();
+  const b = await call('/cbbd/conferences', { env: withKey(kvb, { CBBD_RATE: boom }) });
+  eq('R24g a limiter that throws is a 503 cbbd-limiter-unreadable with CORS, the vendor is not asked (fail closed), and nothing it said is echoed', [b.status, b.headers['x-relay-error'], b.headers['access-control-allow-origin'], b.upstreamCalls.length, b.text.includes(SECRET_DETAIL), JSON.stringify(b.headers).includes(SECRET_DETAIL)], [503, 'cbbd-limiter-unreadable', '*', 0, false, false]);
+  for (const [what, extra] of [['absent', { CBBD_RATE: undefined }], ['not a limiter (no limit function)', { CBBD_RATE: {} }], ['a string', { CBBD_RATE: 'x' }]]) {
+    const n = await call('/cbbd/conferences', { env: withKey(makeKv(), extra) });
+    eq(`R24h a limiter binding that is ${what} is a 503 cbbd-limiter-missing, the vendor is not asked`, [n.status, n.headers['x-relay-error'], n.upstreamCalls.length], [503, 'cbbd-limiter-missing', 0]);
+  }
+  const kvh = makeKv(); kvh.m.set(url, JSON.stringify(CONF)); kvh.meta.set(url, { at: '2026-12-02T03:00:00.000Z' });
+  const nh = await call('/cbbd/conferences', { env: withKey(kvh, { CBBD_RATE: undefined }) });
+  eq('R24i a HIT is served without any limiter binding at all (it never needed one)', [nh.status, nh.headers['x-field-proxy'], nh.upstreamCalls.length], [200, 'relay-cbbd-kv', 0]);
+  noKey('R24j the limiter\'s refusal, error and absence say nothing of the key', b.text, b.headers, n0(await call('/cbbd/conferences', { env: withKey(makeKv(), { CBBD_RATE: undefined }) })));
+  // Once the window turns over the same URL is read again: the refusal was not remembered.
+  deny.reset();
+  const again = await call('/cbbd/conferences', { env: withKey(kvd, { CBBD_RATE: makeLimiter() }) });
+  eq('R24k after a refusal the next allowed read goes to the vendor and is cached (the refusal left no memory)', [again.status, again.upstreamCalls.length, again.headers['x-field-proxy']], [200, 1, 'relay-cbbd']);
+  RESET();
+}
+function n0(r) { return [r.text, r.headers]; }
 // DOCUMENTED LIMIT, pinned so that changing it is a decision: requests that overlap while a URL is cold each ask the vendor (src/cbbd.js, header 3).
 {
   upstream = { ...upstream, delayMs: 5 };
@@ -522,7 +569,16 @@ RESET();
   const rs = await Promise.all(Array.from({ length: N }, () => worker.fetch(new Request('http://relay.test/cbbd/teams?season=2027'), withKey(kv), ctx()).catch(() => ({ status: 'THREW', text: async () => '' }))));
   await Promise.all(rs.map(r => r.text()));
   const calls = seen.filter(x => x.url.startsWith('https://api.collegebasketballdata.com/')).length;
-  eq(`Q3 DOCUMENTED LIMIT: ${N} overlapping cold requests for one URL make ${N} vendor calls (a Worker cannot share a pending fetch between requests; KV has no compare-and-set), all answered 200; the ceiling below is for requests that do not overlap`, [calls, [...new Set(rs.map(r => r.status))]], [N, [200]]);
+  eq(`Q3 DOCUMENTED LIMIT, with NO limiter allowing it to bind: ${N} overlapping cold requests for one URL make ${N} vendor calls (a Worker cannot share a pending fetch between requests; KV has no compare-and-set), all answered 200`, [calls, [...new Set(rs.map(r => r.status))]], [N, [200]]);
+  // With the production limiter (5 reads of one URL per window, per location): the same herd makes 5 vendor calls and 15 refusals. The stub counts exactly; the platform's binding is approximate and
+  // per location (its own account of it), so this pins the DESIGN, not a guarantee.
+  const kvq = makeKv(), limq = makeLimiter({ allow: 5 });
+  seen = [];
+  const rq = await Promise.all(Array.from({ length: N }, () => worker.fetch(new Request('http://relay.test/cbbd/teams?season=2027'), withKey(kvq, { CBBD_RATE: limq }), ctx()).catch(() => ({ status: 'THREW', text: async () => '' }))));
+  await Promise.all(rq.map(r => r.text()));
+  const callsq = seen.filter(x => x.url.startsWith('https://api.collegebasketballdata.com/')).length;
+  const count = (st) => rq.filter(r => r.status === st).length;
+  eq(`Q3b with a limiter that allows 5 reads of a URL per window, ${N} overlapping cold requests make 5 vendor calls, 5 answers and ${N - 5} 429s, none of them lost to a throw`, [callsq, count(200), count(429), count('THREW')], [5, 5, N - 5, 0]);
   upstream = { ...upstream, delayMs: 0 };
 }
 // The quota bound, computed independently of the module: seasons 1949..2027 inclusive is 79, plus "absent" is 80 URLs for /teams and /ratings/adjusted;
@@ -637,9 +693,9 @@ eq('L1b ... nor the secret detail the stubs plant in vendor bodies and errors', 
 eq('U1 the code under test raised no unhandled rejection and no uncaught exception in the whole run', unhandled, []);
 say(`COVERAGE: ${total} assertions through the real worker over a pinned clock (2026-12-02) and a fetch stub: GET /cbbd/{conferences,teams,ratings/adjusted,scoreboard} and ${nRefused} refused or malformed requests,`
   + ` the cache (one KV, several URLs of one path: the key carries the query; a stored answer beats a remembered failure; a hit says the life LEFT, its data's age, and what an unreadable stamp means; the answer byte for byte), the refusal memory by status (400/404/410/422 for the route TTL, 401/403 300 s, 429 600 s, the rest 60 s)`
-  + ` and by kind (non-JSON, redirect 300-399, network, body), 204/205/304 without a body, every KV write awaited, the key states, and the quota bound;`
+  + ` and by kind (non-JSON, redirect 300-399, network, body), 204/205/304 without a body, every KV write awaited, the vendor's remaining-calls number, the exposed headers, the rate limit on the vendor read (keyed by the vendor URL, never asked on a hit or a remembered failure, fail closed: a herd of 20 cold requests is cut to 5 vendor calls on a limiter that allows 5), the key states, and the quota bound;`
   + ` GET /v2/games?sport=cbb over five REAL ESPN events (outbox/fixture-cbb-espn-live-2026-12-01.json) plus SYNTHETIC overtimes, a scheduled game and a side with no rank, and wnba, nba, afl and nfl for what must not change; the deploy.yml wrangler step as text.`
-  + ` NOT covered here: a real CBBD or ESPN response; the vendor's behavior on a refusal (no refusal was ever recorded: all 17 vendor responses in the probe artifacts are 200, and whether a non-2xx is metered is unmeasured); a scheduled game or STATUS_END_PERIOD on real data (none was kept whole); the real KV binding's hit/miss, consistency and limits; workerd's I/O rules. The sandbox reaches neither vendor; .github/workflows/cbb-live-verify.yml (scripts/cbb-live-verify.mjs) reads the DEPLOYED relay and ESPN from a runner for the first and third. Overlapping cold requests are pinned by Q3 (20 requests, 20 vendor calls), not prevented.`);
+  + ` NOT covered here: the real rate-limit binding (per location, approximate by Cloudflare's own account; the stub counts exactly); a real CBBD or ESPN response; the vendor's behavior on a refusal (no refusal was ever recorded: all 17 vendor responses in the probe artifacts are 200, and whether a non-2xx is metered is unmeasured); a scheduled game or STATUS_END_PERIOD on real data (none was kept whole); the real KV binding's hit/miss, consistency and limits; workerd's I/O rules. The sandbox reaches neither vendor; .github/workflows/cbb-live-verify.yml (scripts/cbb-live-verify.mjs) reads the DEPLOYED relay and ESPN from a runner for the first and third. Overlapping cold requests are pinned by Q3 (20 requests, 20 vendor calls), not prevented.`);
 finished = true;
 say(`${passed} of ${total} passed.`);
 globalThis.Date = RealDate;

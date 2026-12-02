@@ -40,9 +40,10 @@
 //      request the use of I/O another request started, "Cannot perform I/O on behalf of a different request"; not exercised
 //      here, there is no workerd in this sandbox), and KV has no compare-and-set. Measured on a stub, 2026-12-02:
 //      20 concurrent cold requests made 20 vendor calls, and a review's run of 50 made 50 (scripts/check-cbbd-proxy.mjs Q3 pins the 20, so a change that
-//      fixes it has to say so). A flood is bounded by the flood, not by this table. The real mitigation is a rate limit
-//      on /cbbd/* in front of the route, and a Workers rate-limit binding is a wrangler.toml change, which is the
-//      owner's to approve; a WAF rule does not reach a workers.dev hostname.
+//      fixes it has to say so; Q3b pins what the limiter does to the same burst). A flood is bounded by the LIMITER, not by this table: since 2026-12-02 the CBBD_RATE
+//      binding (wrangler.toml, added on the owner's delegation) allows 5 vendor reads of one URL per 10 s per Cloudflare location, and cbbdServe fails closed without it.
+//      It is per location and approximate by the platform's own account, so a storm spread over many locations is bounded per location, not in total. A WAF rule does
+//      not reach a workers.dev hostname, which is why the limit is in the Worker.
 //      Failures are remembered too, for a time that depends on what they mean (refusalTtl): a client error about the URL (400, 404, 410, 422) for the route's own TTL, so it
 //      is bounded like an answer; 401 and 403 (the key or the tier, which the owner can fix) for 5 minutes; 429 (the pool is empty, and the vendor's docs say pause) for 10; a
 //      5xx, a redirect, a non-JSON body, a vendor that does not answer and a body that fails mid-read for 60 s (KV's floor). So the table's ceiling holds for URLs the vendor
@@ -76,7 +77,7 @@ const MEMORY_WORDS = ['not-json', 'redirect', 'network', 'body'];
 // Headers this route sets that a cross-origin browser client could not read unless they are exposed (the global CORS constant exposes four; the provenance stamp adds its own).
 // X-CallLimit-Remaining is the VENDOR's number, forwarded as sent and only when it is plain digits: the shared pool is otherwise invisible in production (no observability block in
 // wrangler.toml, and a 429 leaves only a 60 s memory key). On a hit it is the value as of the data's written-at, which the same response carries.
-const EXPOSE = 'X-FIELD-Cache, X-RELAY-Error, X-Cache-TTL, X-CallLimit-Remaining';
+const EXPOSE = 'X-FIELD-Cache, X-RELAY-Error, X-Cache-TTL, X-CallLimit-Remaining, Retry-After';
 const digitsOrNull = (v) => (typeof v === 'string' && /^\d{1,9}$/.test(v) ? v : null);
 // How long a refusal is remembered, by what it means. The floor is KV's 60 s; a client error about the URL itself is as stable as an answer, so it lasts the route's TTL.
 export function refusalTtl(status, routeTtl) {
@@ -237,7 +238,21 @@ export async function cbbdServe(req, env, cors0) {
     if (s >= 400 && s <= 599) return refused(s, 'relay-cbbd-kv');
   }
 
-  // 2. The vendor.
+  // 2. The vendor, behind a rate limit. Only here: a hit, and a remembered failure, cost the pool nothing and never touch the limiter. The key is the vendor URL (no secret is in it),
+  // so one URL cannot starve another, and overlapping cold requests for one URL are cut to the binding's limit instead of each calling the vendor (the hole header 3 describes).
+  // The binding counts per Cloudflare location and is approximate by the platform's own account of it, so this bounds a storm; it does not make a hard cap. Fail CLOSED, as the cache does: a
+  // limiter that is missing or cannot be read is a 503 and the vendor is not asked, because the point of it is to protect a pool nobody can refill.
+  const lim = env.CBBD_RATE;
+  if (!lim || typeof lim.limit !== 'function') return text(503, 'limiter-missing', 'the CBBD_RATE rate-limit binding is not available');
+  let allowed;
+  try { allowed = (await lim.limit({ key: req.url })).success === true; } catch (e) {
+    console.error('[CBBD] rate limiter failed:', e && e.name);
+    return text(503, 'limiter-unreadable', 'the rate limiter could not be read, so the vendor was not asked');
+  }
+  if (!allowed) {
+    console.warn('[CBBD] rate limited');
+    return text(429, 'rate-limited', 'too many reads of this URL from the vendor just now: retry in a few seconds', { 'Retry-After': '10', 'X-FIELD-Proxy': 'relay-cbbd' });
+  }
   let up;
   try {
     up = await fetch(req.url, { headers: { Authorization: `Bearer ${k.key}`, Accept: 'application/json' }, redirect: 'manual', signal: AbortSignal.timeout(CBBD_TIMEOUT_MS) });
