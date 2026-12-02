@@ -21,13 +21,13 @@ ESPN mens-college-basketball scoreboard: which query returns the whole slate?
 
 CBBD (key present: yes)
   surrounding whitespace in the secret: false  printable-ASCII only: true
-  /info -> 200  {"patronLevel":3,"resetAt":"2027-01-01T00:00:00.000Z","sharedPool":true,"products":["cfb","cbb"],"tierName":"Tier 3","monthlyLimit":75000,"remainingCalls":74986,"usedCalls":14}
-  /teams -> 200  1304122 bytes  X-CallLimit-Remaining=74985  consumed=1  
-  /conferences -> 200  3404 bytes  X-CallLimit-Remaining=74984  consumed=1  
-  /ratings/adjusted?season=2027 -> 200  67588 bytes  X-CallLimit-Remaining=74983  consumed=1  
-  /scoreboard -> 200  98596 bytes  X-CallLimit-Remaining=74983  consumed=0  
-  /scoreboard -> 200  98596 bytes  X-CallLimit-Remaining=74983  consumed=0  
-  /scoreboard -> 200  98596 bytes  X-CallLimit-Remaining=74983  consumed=0  
+  /info -> 200  {"patronLevel":3,"resetAt":"2027-01-01T00:00:00.000Z","sharedPool":true,"products":["cfb","cbb"],"tierName":"Tier 3","monthlyLimit":75000,"remainingCalls":74983,"usedCalls":17}
+  /teams -> 200  1304122 bytes  X-CallLimit-Remaining=74982  consumed=1  
+  /conferences -> 200  3404 bytes  X-CallLimit-Remaining=74981  consumed=1  
+  /ratings/adjusted?season=2027 -> 200  67588 bytes  X-CallLimit-Remaining=74980  consumed=1  
+  /scoreboard -> 200  98595 bytes  X-CallLimit-Remaining=74980  consumed=0  
+  /scoreboard -> 200  98595 bytes  X-CallLimit-Remaining=74980  consumed=0  
+  /scoreboard -> 200  98595 bytes  X-CallLimit-Remaining=74980  consumed=0  
 
-wrote outbox/cbb-source-probe-20261202T121932Z.json (144336 bytes)
-COVERAGE: ESPN reads answered 28 of 28 (groups=50&limit=400: 7 of 7); CBBD key present: true; CBBD /info answered 200: true; CBBD metered calls made: 3 (6 are planned when /info answers).
+wrote outbox/cbb-source-probe-20261202T131140Z.json (144336 bytes)
+COVERAGE: ESPN reads answered 28 of 28 (groups=50&limit=400: 7 of 7); CBBD key present: true; CBBD /info answered 200: true; CBBD reads made: 6 of 6 planned (answered 200: 6; none are planned unless /info answers 200).
