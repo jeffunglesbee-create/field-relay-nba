@@ -12,7 +12,7 @@ Session doc: `outbox/cc-session-2026-12-02-cbb-wiring.md`.
 ## Why it is filed and not built (the recommendation the owner delegated on 2026-12-02)
 
 1. **The ask is not in hand.** The owner's handoff named Step 2 as "a separate future ask" and never said what the page should show: a section of its own? the ambient panel? ranked games only (`isFeaturedTierGame` reads `curatedRank`)? Building a client surface on a guess is the unprompted rewrite Rule 69 prohibits, in a 34,000-line page whose layout is not to be changed without approval (CLAUDE.md rule 9).
-2. **A precondition is not proven.** The relay's labels for a game IN PROGRESS (`H1`, `H2`, `OT`) are proven on five real captured events and on synthetic overtimes, not on the deployed route: nothing was live when `cbb-live-verify.yml` ran at 02:00 ET (`v2-live-labels` was vacuous). A client built against an unproven live label is Rule 61 (end-to-end before done) violated in advance. Prove it first: dispatch `cbb-live-verify.yml` between 7 and 11 PM ET and read `v2-live-labels`.
+2. **A precondition is not proven.** The relay's labels for a game IN PROGRESS (`H1`, `H2`, `OT`) are proven on five real captured events and on synthetic overtimes, not on the deployed route: nothing was live when `cbb-live-verify.yml` ran at 02:00 ET (`v2-live-labels` was vacuous). A client built against an unproven live label is Rule 61 (end-to-end before done) violated in advance. Prove it first: dispatch `cbb-live-verify.yml` between 7 and 11 PM ET and read `v2-live-labels`. **Partly proven since:** on 2026-12-02 at 16:31Z the deployed relay's `v2-live-labels` read `2 live: H1` (run 46926243994, `outbox/cbb-live-verify-20261202T163130Z.json`), so the first-half label is observed live; `H2` and `OT` are still proven only on captured events and synthetic overtimes.
 
 ## Vendor terms (read 2026-12-02: https://collegebasketballdata.com/terms, "Effective date: August 12, 2026"; the page can change, its section 13 says so)
 
@@ -54,4 +54,4 @@ The deployed page shows college basketball as the owner specified, a live game's
 
 ## Blocked by / unblocked when
 
-Blocked by: the owner's answer to task 1; and `v2-live-labels` non-vacuous on the deployed relay (tonight, 7 to 11 PM ET). Unblocked when both are on file here.
+Blocked by: the owner's answer to task 1; and `v2-live-labels` non-vacuous for `H2` and `OT` on the deployed relay (`H1` observed 2026-12-02 16:31Z; tonight, 7 to 11 PM ET, is when second halves and overtimes are on). Unblocked when both are on file here.
