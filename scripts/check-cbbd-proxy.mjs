@@ -103,10 +103,12 @@ async function call(path, { env, method = 'GET', auth = ADMIN, extra = {} } = {}
   const c = ctx();
   const e0 = env && !('FIELD_MCP_SECRET' in env) ? { ...env, FIELD_MCP_SECRET: ADMIN } : env;
   const hdrs = auth === null ? { ...extra } : { Authorization: `Bearer ${auth}`, ...extra };
-  let r, landed = null;
+  let r, landed = null, ms = null;
   const k0 = kvLog.length;
   try {
+    const t0 = performance.now();
     r = await worker.fetch(new Request(`http://relay.test${path}`, { method, headers: hdrs }), e0, c);
+    ms = performance.now() - t0;   // the time to the RESPONSE: the background work the code under test hands to waitUntil is flushed after this
     landed = kvLog.length - k0;   // KV writes that had LANDED by the time the response was handed back (an un-awaited write has not)
     await c.flush();
   } catch (e) {
@@ -117,7 +119,7 @@ async function call(path, { env, method = 'GET', auth = ADMIN, extra = {} } = {}
   let body = null; try { body = JSON.parse(text); } catch (_) { /* not JSON */ }
   const headers = Object.fromEntries([...r.headers.entries()]);
   const upstreamCalls = seen.filter(s => s.url.startsWith('https://api.collegebasketballdata.com/'));
-  return { status: r.status, text, body, headers, upstreamCalls, urls: seen.map(s => s.url), timeouts: [...timeouts], landed };
+  return { status: r.status, text, body, headers, upstreamCalls, urls: seen.map(s => s.url), timeouts: [...timeouts], landed, ms };
 }
 // A rate limiter with the binding's shape: limit({ key }) -> { success }. It allows `allow` calls per key and then refuses (the stub has no clock, so a window never turns over unless reset() is
 // called); `fail` makes it throw like a platform error that carries text. `calls` is every key it was asked about, in order.
@@ -891,6 +893,41 @@ const CREDIT = 'Data provided by CollegeBasketballData.com.';
   eq('X14c a map read back from KV is a plain object, so a side whose teamId is a name every object has (constructor, hasOwnProperty, toString) is NOT a team: null, and the real team beside it is joined', [cbbd.cbbdAttach(gp, parsed), gp[0].home.cbbd, gp[0].away.cbbd, gp[1].home.cbbd, gp[1].away.cbbd.conference], [{ sides: 4, joined: 1 }, null, null, null, 'Z']);
   g[0].home.cbbd.conference = 'changed';
   eq('X14b ... the map is unchanged after a side\'s copy is changed', m.map.b.conference, 'Z');
+}
+
+// A board never waits on the vendor beyond CBBD_BOARD_WAIT_MS (2026-12-02, adversarial review: a vendor that never answered held the ESPN board 20,004 ms, while CONTRACTS said the board is never held up by it). Past the bound the board is
+// answered WITHOUT values (why 'building'), the build goes on in the background through ctx.waitUntil, and the next request finds the map. The vendor's delay is real milliseconds in the stub, so the bound is set small by
+// the env knob (50 ms) and the vendor is made slow (500 ms): the numbers only have to be an order apart.
+{
+  const knob = (extra = {}) => withKey(makeKv(), { BSD_API_TOKEN: 'bsd-test-token', CBBD_BOARD_WAIT_MS: '50', ...extra });
+  const slow = (ms) => { setVendor(TEAMS, RATINGS); upstream.delayMs = ms; };
+  slow(500);
+  const kv = makeKv(), env = knob({ KALI_CACHE: kv });
+  const first = await boardWith(env, FIVE);
+  eq('X15 a vendor slower than the bound: the board is still 200 with all five games, and the envelope says why it has no values: building', [first.status, first.games.length, first.body.cbbd], [200, 5, { ok: false, why: 'building', season: 2027 }]);
+  eq('X15b ... it answered within the bound, not after the vendor (the response took less than 300 ms; the vendor needed 500)', first.ms < 300, true);
+  eq('X15c ... and no side carries a cbbd key (nothing was attached, so nothing is a null)', sidesOf(first).some(sd => 'cbbd' in sd), false);
+  eq('X15d ... the build was NOT abandoned: it finished in the background and kept the map (the key holds a map of eight teams)', (() => { try { return Object.keys(JSON.parse(kv.m.get('cbbd-board:v1:2027'))).length; } catch (_) { return 'no map'; } })(), 8);
+  const second = await boardWith(env, FIVE);
+  eq('X15e the next request is served from the kept map: ok, 8 of 10 joined, the same values, no vendor read, and no waiting', [second.body.cbbd.ok, second.body.cbbd.joined, byId(second), second.vendor, second.ms < 300], [true, 8, WANT, [], true]);
+  // The vendor fails AFTER the bound: the board has already answered, and the failure is still remembered for a minute, so the next request does not ask the vendor again.
+  setVendor(TEAMS, RATINGS); upstream.delayMs = 400; upstream.reject = true;
+  const kvF = makeKv(), envF = knob({ KALI_CACHE: kvF });
+  const f1 = await boardWith(envF, FIVE);
+  eq('X15f a vendor that fails after the bound: the board answered building (within the bound), and the background build remembered the failure', [f1.body.cbbd.why, f1.ms < 300, [...kvF.m.keys()].filter(k => k.startsWith('cbbd-miss:')).length], ['building', true, 2]);
+  upstream.delayMs = 0;
+  const f2 = await boardWith(envF, FIVE);
+  eq('X15g ... so the next request does not ask the vendor and names the failure: teams-network, no vendor read, no waiting', [f2.body.cbbd, f2.vendor, f2.ms < 300], [{ ok: false, why: 'teams-network', season: 2027 }, [], true]);
+  // Without a ctx (nothing to keep the build alive) the answer is the same and nothing is left unhandled.
+  slow(300);
+  const noCtx = await cbbd.cbbdBoard([{ home: { teamId: '26' }, away: { teamId: '12' } }], '2026-12-01', knob());
+  eq('X15h no ctx: the same answer, building, and no side was given a cbbd key', noCtx, { ok: false, why: 'building', season: 2027 });
+  await new Promise(r => setTimeout(r, 450));   // the vendor stub reads its answer when it wakes: let the unawaited build finish before the next case changes it
+  // The knob: only whole milliseconds from 1 to 20000 change the wait; anything else leaves the default.
+  const w = (v) => cbbd.cbbdBoardWaitMs({ CBBD_BOARD_WAIT_MS: v });
+  eq('X15i the default is 3000 ms, exported, with no knob, with no env at all, and with a knob that is empty, text, zero, negative, fractional, above the vendor timeout, or not a number', [cbbd.CBBD_BOARD_WAIT_MS, cbbd.cbbdBoardWaitMs({}), cbbd.cbbdBoardWaitMs(undefined), w(''), w('abc'), w('0'), w('-5'), w('1.5'), w('20001'), w('99999'), w(NaN)],
+     [3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000]);
+  eq('X15j ... and a whole number of milliseconds from 1 to 20000 is the wait, as a string (a wrangler var) or a number', [w('1'), w('50'), w('20000'), w(750), w(' 120 ')], [1, 50, 20000, 750, 120]);
 }
 
 // ═════════════════════════ the deploy wiring ═════════════════════════════════════════════════════════════════════════

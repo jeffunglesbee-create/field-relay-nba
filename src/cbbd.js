@@ -81,6 +81,13 @@ export const CBBD_BASE = 'https://api.collegebasketballdata.com';
 // Cloudflare KV refuses an expirationTtl under 60 seconds, so no route here may ask for less, and a remembered failure is kept for exactly the floor.
 export const CBBD_KV_MIN_TTL = 60;
 const CBBD_TIMEOUT_MS = 20000;
+// How long a BOARD request waits for the vendor when the join map is not in KV and has to be built (src/cbbd.js "THE BOARD'S VALUES"). The ESPN board is never held up by the vendor: past this the board is
+// answered WITHOUT the values (`cbbd.why` = 'building') and the build goes on in the background (ctx.waitUntil, up to CBBD_TIMEOUT_MS), so a later request finds the map in KV. 3 s is a CHOICE: the other external
+// waits in handleV2Games are capped at 3 s and 4 s (their AbortSignal.timeouts). MEASURED 2026-12-02 (review, scripts in outbox): a vendor that never answers held the board 20,004 ms; a vendor answering in 2 s, 2,053 ms.
+// The time a cold build normally takes (two reads in parallel, /teams about 495 KB and /ratings/adjusted about 68 KB) has NOT been measured through the relay. `env.CBBD_BOARD_WAIT_MS` (whole milliseconds, 1 to
+// 20000) changes it without a deploy; anything else leaves this value.
+export const CBBD_BOARD_WAIT_MS = 3000;
+export const cbbdBoardWaitMs = (env) => { const n = Number(env && env.CBBD_BOARD_WAIT_MS); return Number.isInteger(n) && n >= 1 && n <= CBBD_TIMEOUT_MS ? n : CBBD_BOARD_WAIT_MS; };
 const MISS = 'cbbd-miss:';   // KV key prefix of a remembered failure; its value is the vendor's 4xx or 5xx status, or one of MEMORY_WORDS
 const MEMORY_WORDS = ['not-json', 'redirect', 'network', 'body'];
 // Headers this route sets that a cross-origin browser client could not read unless they are exposed (the global CORS constant exposes four; the provenance stamp adds its own).
@@ -407,8 +414,22 @@ async function cbbdRows(name, path, params, env, now) {
 }
 
 // The join map for one season: from KV when it is there, else built from the two cached reads and kept. { ok: true, map, at } or { ok: false, why }. A cache that cannot be READ is not a miss: building
-// from the vendor would spend the pool on every request of a KV outage, so it is a named failure and the vendor is not asked (the rule cbbdServe holds for its own cache).
-export async function cbbdBoardValues(env, season, now = new Date()) {
+// from the vendor would spend the pool on every request of a KV outage, so it is a named failure and the vendor is not asked (the rule cbbdServe holds for its own cache). A build that takes longer than the
+// board may wait (cbbdBoardWaitMs) is { ok: false, why: 'building' } and goes on in the background when the caller passes the request's ctx; without a ctx the caller has nothing to keep it alive, and it is not awaited.
+async function cbbdBuildBoardMap(env, season, now, kv, key) {
+  const params = new URLSearchParams({ season: String(season) });
+  const [teams, ratings] = await Promise.all([cbbdRows('teams', '/teams', params, env, now), cbbdRows('ratings', '/ratings/adjusted', params, env, now)]);
+  if (!teams.ok) return teams;
+  if (!ratings.ok) return ratings;
+  const { map } = cbbdBoardMap(teams.rows, ratings.rows);
+  if (Object.keys(map).length === 0) return { ok: false, why: 'no-teams-for-season' };
+  try { await kv.put(key, JSON.stringify(map), { expirationTtl: BOARD_TTL, metadata: { at: ratings.at } }); } catch (e) {
+    console.error('[CBBD] board map write failed:', e && e.name);   // the map was just built: serve it, and the next request builds it again from the cached reads
+  }
+  return { ok: true, map, at: ratings.at };
+}
+
+export async function cbbdBoardValues(env, season, now = new Date(), ctx = null) {
   const kv = env.KALI_CACHE;
   if (!kv) return { ok: false, why: 'cache-missing' };
   const key = BOARD_KEY + season;
@@ -422,26 +443,26 @@ export async function cbbdBoardValues(env, season, now = new Date()) {
     try { kept = JSON.parse(got.value); } catch (_) { kept = null; }   // a value that does not parse is no memory at all: it is rebuilt below
     if (isRow(kept) && !Array.isArray(kept)) return { ok: true, map: kept, at: got.metadata && typeof got.metadata.at === 'string' ? got.metadata.at : null };
   }
-  const params = new URLSearchParams({ season: String(season) });
-  const [teams, ratings] = await Promise.all([cbbdRows('teams', '/teams', params, env, now), cbbdRows('ratings', '/ratings/adjusted', params, env, now)]);
-  if (!teams.ok) return teams;
-  if (!ratings.ok) return ratings;
-  const { map } = cbbdBoardMap(teams.rows, ratings.rows);
-  if (Object.keys(map).length === 0) return { ok: false, why: 'no-teams-for-season' };
-  try { await kv.put(key, JSON.stringify(map), { expirationTtl: BOARD_TTL, metadata: { at: ratings.at } }); } catch (e) {
-    console.error('[CBBD] board map write failed:', e && e.name);   // the map was just built: serve it, and the next request builds it again from the cached reads
-  }
-  return { ok: true, map, at: ratings.at };
+  const build = cbbdBuildBoardMap(env, season, now, kv, key);
+  const LATE = Symbol('late');
+  let timer;
+  const late = new Promise((resolve) => { timer = setTimeout(() => resolve(LATE), cbbdBoardWaitMs(env)); });
+  let first;
+  try { first = await Promise.race([build, late]); } finally { clearTimeout(timer); }
+  if (first !== LATE) return first;
+  const keep = build.then(() => undefined, (e) => { console.error('[CBBD] board map build failed:', e && e.name); });   // never an unhandled rejection
+  if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(keep);
+  return { ok: false, why: 'building' };
 }
 
 // What /v2/games calls for a cbb board: attach the values to the games' sides in place and return the envelope's `cbbd` object. Never throws; says why when it attached nothing, and then no side has a
 // `cbbd` key. `date` is the board's own day: only the CURRENT season's board gets values.
-export async function cbbdBoard(games, date, env, now = new Date()) {
+export async function cbbdBoard(games, date, env, now = new Date(), ctx = null) {
   const season = cbbdSeasonOf(date);
   if (season === null) return { ok: false, why: 'date-not-a-day' };
   if (season !== cbbdSeasonOf(now.toISOString().slice(0, 10))) return { ok: false, why: 'not-the-current-season', season };
   try {
-    const v = await cbbdBoardValues(env, season, now);
+    const v = await cbbdBoardValues(env, season, now, ctx);
     if (!v.ok) return { ok: false, why: v.why, season };
     const { sides, joined } = cbbdAttach(games, v.map);
     return { ok: true, season, at: v.at, source: new URL(CBBD_BASE).host, credit: CBBD_CREDIT, sides, joined };

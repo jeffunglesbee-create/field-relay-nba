@@ -26,6 +26,12 @@ if (run(SRC) !== 'pass' || run(copy) !== 'pass') { console.log('FAIL: the self-t
 console.log('baseline: the self-test passes on the source and on an unmutated copy\n')
 
 const M = [
+  ['building: nothing is building', "export const isBuilding = (resp) => !!resp &&", "export const isBuilding = (resp) => false && !!resp &&"],
+  ['building: a null response throws', "(resp) => !!resp && !!resp.body &&", "(resp) => !!resp.body &&"],
+  ['building: a null body throws', "!!resp && !!resp.body && !!resp.body.cbbd &&", "!!resp && !!resp.body.cbbd &&"],
+  ['building: a board with no cbbd block throws', "!!resp.body && !!resp.body.cbbd && resp.body.cbbd.ok === false", "!!resp.body && resp.body.cbbd.ok === false"],
+  ['building: a board with values and a stray why is building', "!!resp.body.cbbd && resp.body.cbbd.ok === false && resp.body.cbbd.why === 'building'", "!!resp.body.cbbd && resp.body.cbbd.why === 'building'"],
+  ['building: any named failure is building', "resp.body.cbbd.ok === false && resp.body.cbbd.why === 'building'", "resp.body.cbbd.ok === false && resp.body.cbbd.why !== undefined"],
   ['conferences: row floor dropped', "conf1.body.length >= 30", "conf1.body.length >= 1"],
   ['conferences: status ignored', "conf1?.status === 200 && ARRAY_KEYS(conf1.body, ['id', 'name', 'abbreviation'])", "ARRAY_KEYS(conf1.body, ['id', 'name', 'abbreviation'])"],
   ['source: any host but unmapped', "h(conf1, 'x-field-source') === 'api.collegebasketballdata.com' &&", "h(conf1, 'x-field-source') !== 'unmapped' &&"],

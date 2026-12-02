@@ -28,6 +28,9 @@ export const keyForms = (key) => {
   if (key.length >= 16) f.add(key.slice(0, 12))
   return [...f].filter((x) => x.length > 0)
 }
+// A board whose join map was not in KV answers `cbbd.why: 'building'` ONCE (src/cbbd.js CBBD_BOARD_WAIT_MS: the board never waits on the vendor beyond a bound, the build goes on in the background, the next read finds the
+// map). That is a state the board is allowed to be in, not a verdict about the values, so the measurement waits and asks again, once. Pure, so the self-test breaks it.
+export const isBuilding = (resp) => !!resp && !!resp.body && !!resp.body.cbbd && resp.body.cbbd.ok === false && resp.body.cbbd.why === 'building'
 const ARRAY_KEYS = (rows, keys) => Array.isArray(rows) && rows.length > 0 && rows[0] !== null && typeof rows[0] === 'object' && keys.every((k) => k in rows[0])   // a row that is not an object FAILS the check, it does not throw out of judge()
 
 // R: name -> { status, headers (lower-case names), text, body (parsed JSON or null) }
@@ -239,6 +242,13 @@ if (process.argv.includes('--self-test')) {
   ok(failing(good(), { ...ctx(), admin: undefined }).length === 0 && failing(good(), { ...ctx(), admin: 'abc' }).length === 0, 'no admin bearer in this run (or one too short to search for) leaves the leak check as it was: the /cbbd reads then fail on their own 401s, which the other checks name')
   ok(failing(good(), { ...ctx(), key: '' }).join() === 'key-in-no-response', 'with no key in the run the leak check FAILS as not run, it does not pass')
   ok(failing(good(), { ...ctx(), espnFull: 0, espnBare: 0, espnFullIds: [] }).includes('v2-slate-has-games') && failing(good(), { ...ctx(), espnFull: 0, espnBare: 0, espnFullIds: [] }).includes('v2-ids-match-espn'), 'a day with no ESPN games cannot be judged: the checks fail rather than pass on emptiness')
+  { const bd = (cbbd) => ({ status: 200, headers: {}, text: '', body: { sport: 'cbb', games: [], cbbd } })
+    const safe = (f) => { try { return f() } catch (_) { return 'THREW' } }   // a guard removed from isBuilding must fail an assertion, not crash the self-test (a crash is a harness error, not a catch)
+    ok(safe(() => isBuilding(bd({ ok: false, why: 'building', season: 2027 }))) === true, 'a board that says it is building is building')
+    ok(safe(() => isBuilding(bd({ ok: true, season: 2027 }))) === false, 'a board with values is not building')
+    ok(safe(() => isBuilding(bd({ ok: false, why: 'ratings-429', season: 2027 }))) === false, 'a board with another named failure is not building')
+    ok(safe(() => isBuilding(bd({ ok: true, why: 'building' }))) === false, 'a board with ok true and a stray why is not building (only a named failure that says building is)')
+    ok(safe(() => isBuilding(null)) === false && safe(() => isBuilding({})) === false && safe(() => isBuilding({ body: null })) === false && safe(() => isBuilding(bd(undefined))) === false, 'no response, no body or no cbbd block is not building') }
   console.log(`self-test: ${n - bad} of ${n} passed`)
   process.exit(bad ? 1 : 0)
 }
@@ -282,6 +292,7 @@ R.anon = await get('/cbbd/conferences', RELAY, { auth: false })   // NO bearer, 
 R['edge-teams-1949'] = await get('/cbbd/teams?season=1949')
 R['edge-ratings-1949'] = await get('/cbbd/ratings/adjusted?season=1949')
 R.v2 = await get(`/v2/games?sport=cbb&date=${DATE}`)
+if (isBuilding(R.v2)) { await new Promise((r) => setTimeout(r, 10000)); R.v2 = await get(`/v2/games?sport=cbb&date=${DATE}`) }   // see isBuilding: asked ONCE more, so a board still building is judged as it is
 
 const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard'
 const d8 = DATE.replace(/-/g, '')

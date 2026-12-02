@@ -5226,7 +5226,7 @@ async function handleV2Games(url, env, ctx, request = null) {
 
         // cbb only: the vendor's conference, net rating and net rank on each side, forwarded as sent (src/cbbd.js, "THE BOARD'S VALUES"). It never throws and never blocks the board: when it could attach
         // nothing, the envelope's `cbbd` says why and no side carries the key. A board with no games reads nothing from the vendor.
-        const _cbbd = sport === 'cbb' && games.length > 0 ? await cbbdBoard(games, date, env) : null;
+        const _cbbd = sport === 'cbb' && games.length > 0 ? await cbbdBoard(games, date, env, undefined, ctx) : null;
         return new Response(
             JSON.stringify({ sport, date, games, count: games.length, source: _v2Source,
                 ...(_v2FetchedAt ? { fetchedAt: _v2FetchedAt, staleSeconds: _v2StaleSeconds } : {}),
