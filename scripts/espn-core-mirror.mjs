@@ -114,9 +114,24 @@ async function mirror(want) {
 }
 
 // ── Soccer ────────────────────────────────────────────────────────────────────
+
+// Which scoreboard events the soccer pass reads team statistics for. ESPN files a CANCELED or POSTPONED fixture under state 'post', the state of a finished game, and marks it
+// `completed: false` (measured 2026-12-02 on a real board, outbox/fixture-cbb-espn-live-2026-12-01.json: STATUS_CANCELED is state post, completed false; STATUS_FINAL is state post,
+// completed true). A fixture that never kicked off has no statistics, and the core API answers 404 for it for as long as the scoreboard lists it. That is what made every run red from
+// 05:00Z on 2026-12-02 (runs 46813921618 to 46876771527, ten 404s a run): MLS fixtures ESPN lists as "Canceled" (401933716 DAL v POR, 401933736 NSH v CIN, and three more), each read for
+// its two sides on every pass, none ever answered, none ever marked final. A skipped fixture is not a failed read, and it is COUNTED (printed in the pass's summary), not hidden. An event
+// that says nothing about `completed` is read as before: an unknown shape is not excused.
+export function soccerReadState(ev) {
+  const t = ev?.status?.type?.state ? ev.status.type : ev?.competitions?.[0]?.status?.type
+  if (t?.state === 'in') return { state: 'in', skipped: null }
+  if (t?.state === 'post') return t.completed === false ? { state: null, skipped: 'canceled or postponed' } : { state: 'post', skipped: null }
+  return { state: null, skipped: null }
+}
+
 // Returns the leagues that had a live game, so the next pass re-reads only those.
 async function soccerPass(leagues, days) {
   const live = new Set()
+  let skipped = 0
   const byId = new Map()   // one entry per game: a late game is listed on two ET days
   for (const lg of leagues) {
     for (const day of days) {
@@ -125,8 +140,10 @@ async function soccerPass(leagues, days) {
       if (!Array.isArray(sb.json?.events)) { count('site soccer scoreboard', 'failed'); console.error(`  site ${sb.status ?? sb.error} ${lg} ${day}`); continue }
       count('site soccer scoreboard', 'answered')
       for (const ev of sb.json.events) {
-        const state = ev?.status?.type?.state || ev?.competitions?.[0]?.status?.type?.state
-        if (state !== 'in' && state !== 'post') continue
+        const r = soccerReadState(ev)
+        if (r.skipped) { skipped++; continue }
+        const state = r.state
+        if (!state) continue
         if (state === 'in') live.add(lg)
         byId.set(`${lg}/${ev.id}`, { lg, ev, state })
       }
@@ -167,7 +184,7 @@ async function soccerPass(leagues, days) {
   const wantAth = uniqAth.filter(u => !haveAth.has(coreMirrorKey(u))).map(url => ({ url, final: true }))
 
   await mirror([...want.map(({ url, final }) => ({ url, final })), ...wantAth])
-  console.log(`soccer: ${leagues.length} leagues x ${days.length} day(s), ${games.length} live or finished games, ${wantGames.size} read, ${wantAth.length} new substitutes`)
+  console.log(`soccer: ${leagues.length} leagues x ${days.length} day(s), ${games.length} live or finished games, ${wantGames.size} read, ${wantAth.length} new substitutes, ${skipped} canceled or postponed fixture(s) skipped`)
   return live
 }
 

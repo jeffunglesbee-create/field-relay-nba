@@ -12,13 +12,15 @@
 //   * the runner is dispatched from the relay's */15 tick and has no GitHub schedule of its own
 //   * a golf event that has not started and lists no competitors yet is "no field yet", not a failed read (the 2026-11-25 reds);
 //     one that has started or finished and lists none still is
+//   * a CANCELED or POSTPONED soccer fixture (ESPN files it under state 'post' with completed:false) is skipped and counted, never read for team statistics:
+//     it has none, the core API answers 404 for it, and that made every run red from 2026-12-02 05:00Z (the five MLS fixtures)
 //
 //   node scripts/check-espn-core-mirror.mjs              run the check
 //   node scripts/check-espn-core-mirror.mjs --self-test  each mutant must turn a check red (Rule 90)
 
 import { readFileSync } from 'node:fs'
 import * as M from '../src/espn-core-mirror.js'
-import { soccerLeaguesFrom, golfFieldOf } from './espn-core-mirror.mjs'
+import { soccerLeaguesFrom, golfFieldOf, soccerReadState } from './espn-core-mirror.mjs'
 
 const fx = name => JSON.parse(readFileSync(`outbox/espn-core-fixtures/${name}.json`, 'utf8'))
 const flat = b => [...(b?.splits?.categories || []).flatMap(c => c.stats || []), ...(b?.stats || [])]
@@ -122,6 +124,22 @@ function run(D) {
   const gpass = D.runner.slice(D.runner.indexOf('async function golfPass()'))
   check('golf: golfPass reads its field through golfFieldOf, and counts only a failed one', /golfFieldOf\(ev\)/.test(gpass) && /kind === 'failed'\) \{ count\('site golf leaderboard', 'failed'\)/.test(gpass) && /kind === 'no field yet'\) \{ console\.log/.test(gpass), 'golfPass does not branch on the three kinds')
 
+  // 3c. Which soccer events the pass reads. The statuses are what ESPN really sent (outbox/fixture-cbb-espn-live-2026-12-01.json: STATUS_CANCELED state post completed false, STATUS_FINAL state post
+  // completed true, STATUS_IN_PROGRESS and STATUS_HALFTIME state in, completed false); the soccer names are ESPN's own for the same machinery.
+  const sev = (name, state, completed) => ({ id: '401933716', status: { type: { name, state, ...(completed === undefined ? {} : { completed }) } } })
+  const rd = D.soccerRead
+  check('soccer: a CANCELED fixture (state post, completed false) is skipped and counted, not read', JSON.stringify(rd(sev('STATUS_CANCELED', 'post', false))) === JSON.stringify({ state: null, skipped: 'canceled or postponed' }), JSON.stringify(rd(sev('STATUS_CANCELED', 'post', false))))
+  check('soccer: a POSTPONED fixture is skipped the same way', rd(sev('STATUS_POSTPONED', 'post', false)).skipped === 'canceled or postponed' && rd(sev('STATUS_POSTPONED', 'post', false)).state === null, JSON.stringify(rd(sev('STATUS_POSTPONED', 'post', false))))
+  check('soccer: a finished game (state post, completed true) is read as post, whatever the full-time word', ['STATUS_FULL_TIME', 'STATUS_FINAL', 'STATUS_FINAL_AET', 'STATUS_FINAL_PEN'].every(n => rd(sev(n, 'post', true)).state === 'post' && rd(sev(n, 'post', true)).skipped === null), 'a finished game was skipped or misread')
+  check('soccer: a game under way is read as in, completed false notwithstanding', ['STATUS_IN_PROGRESS', 'STATUS_HALFTIME', 'STATUS_FIRST_HALF', 'STATUS_SECOND_HALF'].every(n => rd(sev(n, 'in', false)).state === 'in' && rd(sev(n, 'in', false)).skipped === null), 'a live game was skipped')
+  check('soccer: a game not started (state pre) is neither read nor counted as skipped', rd(sev('STATUS_SCHEDULED', 'pre', false)).state === null && rd(sev('STATUS_SCHEDULED', 'pre', false)).skipped === null, JSON.stringify(rd(sev('STATUS_SCHEDULED', 'pre', false))))
+  check('soccer: a post event that says nothing about `completed` is read as before (an unknown shape is not excused)', rd(sev('STATUS_FULL_TIME', 'post', undefined)).state === 'post' && rd(sev('STATUS_FULL_TIME', 'post', undefined)).skipped === null, JSON.stringify(rd(sev('STATUS_FULL_TIME', 'post', undefined))))
+  check('soccer: the status is read from the competition when the event carries none', rd({ id: '1', competitions: [{ status: { type: { name: 'STATUS_CANCELED', state: 'post', completed: false } } }] }).skipped === 'canceled or postponed' && rd({ id: '1', competitions: [{ status: { type: { name: 'STATUS_FULL_TIME', state: 'post', completed: true } } }] }).state === 'post', 'the competition-level status was ignored')
+  check('soccer: an event with no status at all is neither read nor skipped (and does not throw)', rd({ id: '1' }).state === null && rd({ id: '1' }).skipped === null && rd(undefined).state === null, JSON.stringify(rd({ id: '1' })))
+  const spass = D.runner.slice(D.runner.indexOf('async function soccerPass('), D.runner.indexOf('// ── Golf'))
+  check('soccer: soccerPass asks soccerReadState, skips and counts a skipped fixture, and prints the count', /soccerReadState\(ev\)/.test(spass) && /if \(r\.skipped\) \{ skipped\+\+; continue \}/.test(spass) && /\$\{skipped\} canceled or postponed fixture\(s\) skipped/.test(spass), 'soccerPass does not skip and count a canceled fixture')
+  check('soccer: a skipped fixture is not counted as a failed read', !/skipped[^\n]{0,40}count\([^)]*'failed'\)/.test(spass), 'a skipped fixture is counted as failed')
+
   // 4. A missing row is said.
   return { results, check, pending: (async () => {
     const none = await D.read({ ARCHIVE_DB: { prepare: () => ({ bind: () => ({ first: async () => null }) }) } }, 'golf/leagues/pga/events/1/competitions/1/competitors/1/statistics/0')
@@ -151,7 +169,7 @@ const print = results => {
 const base = {
   src: readFileSync('src/index.js', 'utf8'), runner: readFileSync('scripts/espn-core-mirror.mjs', 'utf8'),
   wf: readFileSync('.github/workflows/espn-core-mirror.yml', 'utf8'),
-  key: M.coreMirrorKey, kind: M.coreMirrorKind, trim: M.trimCoreBody, read: M.readCoreMirror, leagues: soccerLeaguesFrom, golfField: golfFieldOf,
+  key: M.coreMirrorKey, kind: M.coreMirrorKind, trim: M.trimCoreBody, read: M.readCoreMirror, leagues: soccerLeaguesFrom, golfField: golfFieldOf, soccerRead: soccerReadState,
 }
 const swap = (field, a, b) => { if (base[field].split(a).length !== 2) throw new Error(`mutation anchor not unique in ${field}: ${a.slice(0, 60)}`); return { ...base, [field]: base[field].replace(a, b) } }
 
@@ -176,6 +194,16 @@ if (process.argv.includes('--self-test')) {
     'golf: a field is turned into a wait when the event is pre': { ...base, golfField: ev => { const c = ev?.competitions?.[0]?.competitors; return ev?.status?.type?.state === 'pre' ? { kind: 'no field yet' } : Array.isArray(c) ? { kind: 'field', comps: c } : { kind: 'failed' } } },
     'golf: golfPass no longer asks golfFieldOf': swap('runner', '  const fld = golfFieldOf(ev)\n', '  const fld = { kind: \'failed\' }\n'),
     'golf: golfPass counts a wait as a failure': swap('runner', "if (fld.kind === 'no field yet') { console.log(", "if (fld.kind === 'no field yet') { count('site golf leaderboard', 'failed'); console.log("),
+    'soccer: a canceled fixture is read like a finished game (the pre-fix rule)': { ...base, soccerRead: ev => { const s = ev?.status?.type?.state || ev?.competitions?.[0]?.status?.type?.state; return s === 'in' || s === 'post' ? { state: s, skipped: null } : { state: null, skipped: null } } },
+    'soccer: every post event is skipped': { ...base, soccerRead: ev => { const r = soccerReadState(ev); return r.state === 'post' ? { state: null, skipped: 'canceled or postponed' } : r } },
+    'soccer: a post event with no `completed` is skipped': { ...base, soccerRead: ev => { const t = ev?.status?.type?.state ? ev.status.type : ev?.competitions?.[0]?.status?.type; return t?.state === 'post' && t.completed !== true ? { state: null, skipped: 'canceled or postponed' } : soccerReadState(ev) } },
+    'soccer: a live game with completed false is skipped': { ...base, soccerRead: ev => { const t = ev?.status?.type?.state ? ev.status.type : ev?.competitions?.[0]?.status?.type; return t?.completed === false ? { state: null, skipped: 'canceled or postponed' } : soccerReadState(ev) } },
+    'soccer: a postponed fixture is read': { ...base, soccerRead: ev => { const t = ev?.status?.type; return t?.name === 'STATUS_POSTPONED' ? { state: 'post', skipped: null } : soccerReadState(ev) } },
+    'soccer: a pre game is counted as skipped': { ...base, soccerRead: ev => { const r = soccerReadState(ev); return r.state === null && r.skipped === null && (ev?.status?.type?.state === 'pre') ? { state: null, skipped: 'canceled or postponed' } : r } },
+    'soccer: the competition-level status is ignored': { ...base, soccerRead: ev => soccerReadState({ ...ev, competitions: undefined }) },
+    'soccer: soccerPass no longer asks soccerReadState': swap('runner', '        const r = soccerReadState(ev)\n', "        const r = { state: ev?.status?.type?.state, skipped: null }\n"),
+    'soccer: soccerPass skips without counting': swap('runner', 'if (r.skipped) { skipped++; continue }', 'if (r.skipped) { continue }'),
+    'soccer: a skipped fixture is counted as a failed read': swap('runner', 'if (r.skipped) { skipped++; continue }', "if (r.skipped) { skipped++; count('site soccer scoreboard', 'failed'); continue }"),
     'the mirror table not allowed': swap('src', '                CORE_MIRROR_TABLE];', "                'espn_core_mirror_x'];"),
   }
   let survived = 0
