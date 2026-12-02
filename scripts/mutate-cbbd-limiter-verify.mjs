@@ -52,7 +52,7 @@ const M = [
   ['ok is true for anything but a down limiter', "return { ok: state === 'live', state, detail, counts, malformed }", "return { ok: state !== 'limiter-down', state, detail, counts, malformed }"],
   // finalVerdict
   ['the last attempt is the verdict, whatever the earlier ones said', "return j.find((x) => x && CONCLUSIVE.has(x.state)) ?? j[j.length - 1]", "return j[j.length - 1]"],
-  ['a never-limited burst is conclusive (no retry past it)', "const CONCLUSIVE = new Set(['live', 'limiter-down', 'malformed-429'])", "const CONCLUSIVE = new Set(['live', 'limiter-down', 'malformed-429', 'never-limited'])"],
+  ['a never-limited burst is conclusive (no retry past it)', "const CONCLUSIVE = new Set(['live', 'limiter-down', 'malformed-429', 'unauthorized'])", "const CONCLUSIVE = new Set(['live', 'limiter-down', 'malformed-429', 'unauthorized', 'never-limited'])"],
   ['no attempt at all is ok', "return { ok: false, state: 'not-run'", "return { ok: true, state: 'not-run'"],
   ['a down limiter is retried', "export const RETRYABLE = new Set(['not-observable', 'never-limited', 'all-refused'])", "export const RETRYABLE = new Set(['not-observable', 'never-limited', 'all-refused', 'limiter-down'])"],
   ['a warm entry is not retried', "export const RETRYABLE = new Set(['not-observable', 'never-limited', 'all-refused'])", "export const RETRYABLE = new Set(['never-limited', 'all-refused'])"],
@@ -61,6 +61,13 @@ const M = [
   ['the status counts do not accumulate', "statuses[k] = (statuses[k] ?? 0) + 1", "statuses[k] = 1"],
   ['the sample refusal keeps cf-ray', "const keep = ['x-relay-error', 'retry-after', 'access-control-allow-origin', 'access-control-expose-headers', 'x-field-proxy']", "const keep = ['x-relay-error', 'retry-after', 'access-control-allow-origin', 'access-control-expose-headers', 'x-field-proxy', 'cf-ray']"],
   ['the sample is of any response, not a refusal', "const first = list.find((r) => classify(r) === 'limited')", "const first = list.find((r) => r)"],
+  // the admin bearer (2026-12-02: /cbbd is no longer public)
+  ['a 401 from the gate is not recognised', "  if (st === 401 && h['x-relay-error'] === 'cbbd-unauthorized') return 'unauthorized'\n", "\n"],
+  ['a refused bearer is retried past (not conclusive)', "const CONCLUSIVE = new Set(['live', 'limiter-down', 'malformed-429', 'unauthorized'])", "const CONCLUSIVE = new Set(['live', 'limiter-down', 'malformed-429'])"],
+  ['a refused bearer is judged as the limiter being unobservable', "if (counts.unauthorized > 0) state = 'unauthorized'\n  else if", "if (false) state = 'unauthorized'\n  else if"],
+  ['the bearer is never sent', "headers: ADMIN ? { Authorization: `Bearer ${ADMIN}` } : {}, ", "headers: {}, "],
+  ['the artifact is written without redacting the bearer', "writeFileSync(file, adminForms.reduce((t, f) => t.split(f).join('[ADMIN]'), artifact))", "writeFileSync(file, artifact)"],
+  ['only the raw spelling of the bearer is redacted (a header holding it is written JSON-escaped)', "[...new Set([ADMIN, JSON.stringify(ADMIN).slice(1, -1), encodeURIComponent(ADMIN)])]", "[ADMIN]"],
   // the runtime
   ['no retry after a burst that was not a fair test', "if (!RETRYABLE.has(j.state) || n === MAX_ATTEMPTS) break", "break"],
   ['a conclusive burst is retried anyway', "if (!RETRYABLE.has(j.state) || n === MAX_ATTEMPTS) break", "if (n === MAX_ATTEMPTS) break"],
@@ -74,7 +81,7 @@ const M = [
   ['the burst is smaller than the limit', "export const BURST = 30", "export const BURST = 3"],
   ['the burst is aimed at another path', "export const PATH = '/cbbd/scoreboard'", "export const PATH = '/cbbd/conferences'"],
   ['the coverage line loses its denominator', "console.log(`COVERAGE: ${BURST} parallel reads of ONE url", "console.log(`COVERAGE: parallel reads of ONE url"],
-  ['the artifact is not written', "writeFileSync(file, JSON.stringify({ at: new Date().toISOString(), relay: RELAY", "writeFileSync(join(tmpdir(), 'x'), JSON.stringify({ at: new Date().toISOString(), relay: RELAY"],
+  ['the artifact is not written', "writeFileSync(file, adminForms.reduce(", "writeFileSync(join(tmpdir(), 'x'), adminForms.reduce("],
   ['the artifact says ok whatever the verdict', "ok: verdict.ok, state: verdict.state, attempts }", "ok: true, state: verdict.state, attempts }"],
 ]
 let caught = 0, bad = 0

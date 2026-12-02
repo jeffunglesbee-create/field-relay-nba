@@ -13,8 +13,11 @@
 // that names the limiter. It does NOT measure how tight the bound is: the platform calls its counts approximate and per location, and this reads from one runner. How many reads reached
 // the vendor is printed and recorded, not asserted.
 //
+// THE ROUTE IS THE ADMIN BEARER'S (2026-12-02: the vendor's Terms of Use, sections 2 and 5, so /cbbd is no longer public). Every read here sends FIELD_MCP_SECRET as a bearer; without it, or with a wrong
+// one, the relay answers 401 and the run says so (state `unauthorized`) instead of calling the limiter unobservable. The secret is sent and never printed: the artifact is redacted of it.
+//
 //   node scripts/cbbd-limiter-verify.mjs --self-test
-//   [RELAY=https://...] node scripts/cbbd-limiter-verify.mjs
+//   FIELD_MCP_SECRET=... [RELAY=https://...] node scripts/cbbd-limiter-verify.mjs
 
 import { writeFileSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { createServer } from 'node:http'
@@ -35,6 +38,7 @@ export function classify(r) {
   if (st === 200 && h['x-field-proxy'] === 'relay-cbbd-kv') return 'kv'
   if (st === 429 && h['x-relay-error'] === 'cbbd-rate-limited') return 'limited'
   if (st === 503 && typeof h['x-relay-error'] === 'string' && /^cbbd-limiter-/.test(h['x-relay-error'])) return 'limiter-down'
+  if (st === 401 && h['x-relay-error'] === 'cbbd-unauthorized') return 'unauthorized'
   return 'other'
 }
 
@@ -49,6 +53,7 @@ export const wellFormed429 = (r) => {
 
 const MEANING = {
   live: 'The binding is present, lets reads through and refuses with the documented shape.',
+  unauthorized: 'The relay refused the admin bearer (a 401): FIELD_MCP_SECRET is missing or wrong in this run, so nothing about the limiter was judged.',
   'limiter-down': 'A 503 named the limiter: the CBBD_RATE binding is missing or throws in production, and /cbbd fails closed on every cold read.',
   'not-observable': 'No read reached the limiter (every one was a cache hit or an error): the entry was warm, so nothing was judged.',
   'never-limited': 'Reads reached the vendor and none was refused: the limit did not bind in this burst (a burst that serialised, or a binding that does not count).',
@@ -58,25 +63,26 @@ const MEANING = {
 
 export function judgeLimiter(responses) {
   const rs = Array.isArray(responses) ? responses : []
-  const counts = { vendor: 0, kv: 0, limited: 0, 'limiter-down': 0, other: 0 }
+  const counts = { vendor: 0, kv: 0, limited: 0, 'limiter-down': 0, unauthorized: 0, other: 0 }
   const refusals = []
   for (const r of rs) { const c = classify(r); counts[c]++; if (c === 'limited') refusals.push(r) }
   const malformed = refusals.filter((r) => !wellFormed429(r)).length
   let state
-  if (counts['limiter-down'] > 0) state = 'limiter-down'
+  if (counts.unauthorized > 0) state = 'unauthorized'
+  else if (counts['limiter-down'] > 0) state = 'limiter-down'
   else if (counts.vendor + counts.limited === 0) state = 'not-observable'
   else if (counts.limited === 0) state = 'never-limited'
   else if (counts.vendor === 0) state = 'all-refused'
   else if (malformed > 0) state = 'malformed-429'
   else state = 'live'
-  const detail = `${rs.length} reads: ${counts.vendor} reached the vendor, ${counts.kv} were cache hits, ${counts.limited} were refused by the limiter (${malformed} malformed), ${counts['limiter-down']} saw the limiter down, ${counts.other} other. ${MEANING[state]}`
+  const detail = `${rs.length} reads: ${counts.vendor} reached the vendor, ${counts.kv} were cache hits, ${counts.limited} were refused by the limiter (${malformed} malformed), ${counts['limiter-down']} saw the limiter down, ${counts.unauthorized} were refused for the bearer, ${counts.other} other. ${MEANING[state]}`
   return { ok: state === 'live', state, detail, counts, malformed }
 }
 
 // Some states say the BURST was not a fair test (a warm entry, a burst that serialised, a limit that was already spent): another burst, after the entry has expired, is the remedy.
 // The others are answers about the deployment, and a second burst would only repeat them.
 export const RETRYABLE = new Set(['not-observable', 'never-limited', 'all-refused'])
-const CONCLUSIVE = new Set(['live', 'limiter-down', 'malformed-429'])
+const CONCLUSIVE = new Set(['live', 'limiter-down', 'malformed-429', 'unauthorized'])
 export function finalVerdict(judged) {
   const j = Array.isArray(judged) ? judged : []
   if (j.length === 0) return { ok: false, state: 'not-run', detail: 'no attempt was made', counts: null }
@@ -108,6 +114,7 @@ if (process.argv.includes('--self-test')) {
   const refusal = (over = {}) => R(429, { ...good, ...over })
   const without = (k) => { const { [k]: _gone, ...rest } = good; return R(429, rest) }
   const down = (code) => R(503, { 'x-relay-error': `cbbd-${code}` })
+  const unauth = () => R(401, { 'x-relay-error': 'cbbd-unauthorized' })
   const rep = (k, f) => Array.from({ length: k }, f)
   const world = (nv, nl, rest = []) => [...rep(nv, vendor), ...rep(nl, () => refusal()), ...rest]
   const st = (rs) => { try { return judgeLimiter(rs).state } catch (e) { return `THREW ${String(e && e.message).slice(0, 50)}` } }
@@ -121,6 +128,9 @@ if (process.argv.includes('--self-test')) {
   ok(st([]) === 'not-observable' && st(undefined) === 'not-observable' && st(null) === 'not-observable', 'no responses, or none given, is not observable and not a throw')
   ok(st(world(5, 0, rep(25, kv))) === 'never-limited' && okOf(world(5, 0, rep(25, kv))) === false, 'reads reached the vendor and nothing was refused: never limited, and not ok')
   ok(st(rep(30, () => refusal())) === 'all-refused' && okOf(rep(30, () => refusal())) === false, 'every read refused and none through: not ok')
+  ok(st(rep(30, unauth)) === 'unauthorized' && okOf(rep(30, unauth)) === false, 'a burst the relay refused for want of the bearer is unauthorized (a missing or wrong FIELD_MCP_SECRET), and not ok: nothing about the limiter was judged')
+  ok(st(world(5, 24, [unauth()])) === 'unauthorized' && st([...rep(29, vendor), unauth()]) === 'unauthorized', 'one 401 from the gate is enough: whatever else was read, it was not read as the admin')
+  ok(st(world(5, 25, [R(401, {})])) === 'live' && classify(R(401, {})) === 'other', 'a 401 that is not the relay\'s own refusal (no cbbd-unauthorized code) is "other", not the gate')
   ok(st(world(5, 24, [down('limiter-missing')])) === 'limiter-down' && okOf(world(5, 24, [down('limiter-missing')])) === false, 'one 503 naming a missing limiter is down, however many others were fine')
   ok(st(world(5, 24, [down('limiter-unreadable')])) === 'limiter-down', 'one 503 naming an unreadable limiter is down')
   ok(st(world(5, 24, [down('cache-unreadable')])) === 'live' && countsOf(world(5, 24, [down('cache-unreadable')])).other === 1, 'a 503 for another reason is "other", not the limiter being down')
@@ -137,18 +147,19 @@ if (process.argv.includes('--self-test')) {
   ok(st([...world(5, 24), null]) === 'live' && countsOf([...world(5, 24), null]).other === 1, 'a null entry is "other", not a throw')
   ok(st([...world(5, 24), undefined, R('ERR boom'), { status: 200 }]) === 'live' && countsOf([...world(5, 24), undefined, R('ERR boom'), { status: 200 }]).other === 3, 'an undefined entry, an ERR status and a response with no headers are all "other"')
   ok(wellFormed429(null) === false && wellFormed429(undefined) === false && wellFormed429({}) === false, 'wellFormed429 of nothing is false, not a throw')
-  ok(judgeLimiter(world(5, 25)).detail.startsWith('30 reads: 5 reached the vendor, 0 were cache hits, 25 were refused by the limiter (0 malformed), 0 saw the limiter down, 0 other.'), 'the detail names every count, in this order')
+  ok(judgeLimiter(world(5, 25)).detail.startsWith('30 reads: 5 reached the vendor, 0 were cache hits, 25 were refused by the limiter (0 malformed), 0 saw the limiter down, 0 were refused for the bearer, 0 other.'), 'the detail names every count, in this order')
   const j = (rs) => judgeLimiter(rs)
-  const live = j(world(5, 25)), none = j(rep(30, kv)), never = j(world(5, 0, rep(25, kv))), refused = j(rep(30, () => refusal())), dead = j(world(5, 24, [down('limiter-missing')])), bent = j([...world(5, 24), without('retry-after')])
+  const live = j(world(5, 25)), noBearer = j(rep(30, unauth)), none = j(rep(30, kv)), never = j(world(5, 0, rep(25, kv))), refused = j(rep(30, () => refusal())), dead = j(world(5, 24, [down('limiter-missing')])), bent = j([...world(5, 24), without('retry-after')])
   ok(finalVerdict([none, live]).state === 'live', 'a warm first burst and a live second one is live: the retry is the remedy for a warm entry')
   ok(finalVerdict([never, live]).state === 'live', 'a burst that serialised and a live second one is live')
   ok(finalVerdict([refused, never, live]).state === 'live', 'every retryable state is retried past')
+  ok(finalVerdict([noBearer, live]).state === 'unauthorized' && finalVerdict([noBearer]).ok === false, 'no bearer is conclusive: the next burst would be refused the same way, so it is not retried past')
   ok(finalVerdict([dead, live]).state === 'limiter-down' && finalVerdict([bent, live]).state === 'malformed-429', 'a conclusive answer about the deployment is the answer, whatever a later burst says')
   ok(finalVerdict([never, never, never]).state === 'never-limited' && finalVerdict([never, never, never]).ok === false, 'three bursts that never limited end as never-limited, not ok')
   ok(finalVerdict([none, none, none]).state === 'not-observable', 'three warm bursts end as not observable')
   ok(finalVerdict([live]).ok === true && finalVerdict([dead]).ok === false, 'ok follows the state')
   ok(finalVerdict([]).state === 'not-run' && finalVerdict([]).ok === false && finalVerdict(undefined).ok === false, 'no attempt at all is not run and not ok')
-  ok(RETRYABLE.has('not-observable') && RETRYABLE.has('never-limited') && RETRYABLE.has('all-refused') && !RETRYABLE.has('live') && !RETRYABLE.has('limiter-down') && !RETRYABLE.has('malformed-429'), 'exactly the unfair-test states are retried')
+  ok(RETRYABLE.has('not-observable') && RETRYABLE.has('never-limited') && RETRYABLE.has('all-refused') && !RETRYABLE.has('live') && !RETRYABLE.has('limiter-down') && !RETRYABLE.has('malformed-429') && !RETRYABLE.has('unauthorized'), 'exactly the unfair-test states are retried')
   { const rayed = (ray) => (r) => ({ ...r, headers: { ...r.headers, 'cf-ray': ray } })
     const a = world(5, 25).map(rayed('8a1b2c3d4e5f6789-IAD'))
     const s = summarizeAttempt(a, judgeLimiter(a), 1, 123)
@@ -161,6 +172,8 @@ if (process.argv.includes('--self-test')) {
   // exercised before the first run against the deployed relay. The stub is the route's documented behavior, scaled to milliseconds (a 30 ms limiter window, a 40 ms cache, a 50 ms wait
   // between bursts). What it cannot show: the pre-warm's effect on real TLS timing, and anything about Cloudflare's own limiter. Those are what the deployed run is for.
   const SELF = fileURLToPath(import.meta.url)
+  const BEARER = 'stub-admin-bearer-Zx9"yW/q+3m=0123'
+  let anonHits = 0   // /cbbd requests that arrived WITHOUT the right bearer, whatever the world (the gate's own refusals): a run that holds the secret must send it on every one
   const stub = (world) => {
     // DETERMINISTIC ON PURPOSE. A first version of this stub used wall-clock windows (a 40 ms cache, a 30 ms limiter window), and one mutant ("the wait is skipped") was caught on a laptop and
     // SURVIVED on a runner, because the runner was slower than the window. An attempt is now the run of scoreboard reads between two rounds of pre-warm reads (/cbbd/games), which the script
@@ -170,6 +183,8 @@ if (process.argv.includes('--self-test')) {
     const vendorHeaders = { 'x-field-proxy': 'relay-cbbd' }
     const refusalHeaders = { 'content-type': 'application/json', 'x-relay-error': 'cbbd-rate-limited', 'retry-after': '10', 'access-control-allow-origin': '*', 'access-control-expose-headers': 'X-FIELD-Cache, Retry-After', 'x-field-proxy': 'relay-cbbd' }
     return createServer((req, res) => {
+      // The real route is the admin bearer's: every /cbbd path without the bearer is a 401 BEFORE the allow-list.
+      if (req.url.startsWith('/cbbd/') && req.headers.authorization !== `Bearer ${BEARER}`) { anonHits++; return out(res, 401, { 'content-type': 'application/json', 'x-relay-error': 'cbbd-unauthorized' }) }
       if (req.url === '/cbbd/games') { if (lastKind === 'scoreboard') { attempt++; served = 0 } lastKind = 'games'; return out(res, 403, { 'x-relay-error': 'cbbd-path-not-allowed' }) }
       if (req.url !== '/cbbd/scoreboard') return out(res, 404, {})
       lastKind = 'scoreboard'
@@ -179,23 +194,28 @@ if (process.argv.includes('--self-test')) {
       if (world === 'never' || place < 5) return void setTimeout(() => out(res, 200, vendorHeaders), 20)
       if (world === 'vendor-429') return out(res, 429, { 'x-relay-error': 'cbbd-429' })
       if (world === 'bent') { const { 'retry-after': _gone, ...rest } = refusalHeaders; return out(res, 429, rest) }
+      if (world === 'echo') return out(res, 429, { ...refusalHeaders, 'x-field-proxy': `relay-cbbd echoed ${req.headers.authorization}` })   // a relay that hands the bearer back in a header the artifact keeps
       return out(res, 429, refusalHeaders)
     })
   }
   const run = (world) => new Promise((resolve) => {
+    anonHits = 0
     const server = stub(world)
     server.listen(0, '127.0.0.1', () => {
       const dir = mkdtempSync(join(tmpdir(), 'cbbd-limiter-verify-'))
       mkdirSync(join(dir, 'outbox'))
-      const child = spawn(process.execPath, [SELF], { cwd: dir, env: { ...process.env, RELAY: `http://127.0.0.1:${server.address().port}`, LIMITER_WAIT_MS: '50' } })
+      const childEnv = { ...process.env, RELAY: `http://127.0.0.1:${server.address().port}`, LIMITER_WAIT_MS: '50', FIELD_MCP_SECRET: BEARER }
+      if (world === 'no-bearer') delete childEnv.FIELD_MCP_SECRET
+      const child = spawn(process.execPath, [SELF], { cwd: dir, env: childEnv })
       let stdout = ''
       child.stdout.on('data', (d) => { stdout += d }); child.stderr.on('data', (d) => { stdout += d })
       child.on('close', (code) => {
         server.close()
         const files = readdirSync(join(dir, 'outbox')).filter((f) => /^cbbd-limiter-verify-.*\.json$/.test(f))
-        const art = files.length === 1 ? JSON.parse(readFileSync(join(dir, 'outbox', files[0]), 'utf8')) : null
+        const raw = files.length === 1 ? readFileSync(join(dir, 'outbox', files[0]), 'utf8') : ''
+        const art = raw ? JSON.parse(raw) : null
         rmSync(dir, { recursive: true, force: true })
-        resolve({ code, stdout, art, files: files.length })
+        resolve({ code, stdout, art, files: files.length, raw, anon: anonHits })
       })
     })
   })
@@ -215,6 +235,13 @@ if (process.argv.includes('--self-test')) {
     ok(v.code === 1 && seq(v) === 'limiter-down' && /FAIL  limiter-live  limiter-down/.test(v.stdout), `a missing binding is red after ONE burst: it is an answer, not a burst to repeat (got exit ${v.code}, ${seq(v)})`) }
   { const v = await run('bent')
     ok(v.code === 1 && seq(v) === 'malformed-429', `a refusal without Retry-After is red after one burst (got exit ${v.code}, ${seq(v)})`) }
+  { const g = await run('good')
+    ok(g.anon === 0, `every /cbbd request of a run that holds the secret carried the bearer, the pre-warm reads and the burst alike (the gate saw ${g.anon} without it)`) }
+  { const v = await run('no-bearer')
+    ok(v.code === 1 && seq(v) === 'unauthorized' && v.art.attempts.length === 1 && v.anon > 0 && /FAIL  limiter-live  unauthorized/.test(v.stdout), `a run with NO FIELD_MCP_SECRET sends no bearer, is refused 401 by the gate, and says so after ONE burst, not "not observable" three times (got exit ${v.code}, ${seq(v)}, ${v.anon} unauthenticated hits)`) }
+  { const v = await run('echo')
+    const leaked = (t) => t.includes(BEARER) || t.includes(JSON.stringify(BEARER).slice(1, -1)) || t.includes(encodeURIComponent(BEARER))
+    ok(v.code === 0 && seq(v) === 'live' && !leaked(v.raw) && !leaked(v.stdout) && v.raw.includes('[ADMIN]'), `a relay that echoes the bearer back in a header the artifact keeps does not get it written: not raw, not JSON-escaped, not URL-encoded, and the redaction is visible (got exit ${v.code}, ${seq(v)}, leaked ${leaked(v.raw)})`) }
   console.log(`self-test: ${n - bad} of ${n} passed`)
   process.exit(bad ? 1 : 0)
 }
@@ -222,12 +249,14 @@ if (process.argv.includes('--self-test')) {
 // ── the measurement ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 const RELAY = (process.env.RELAY || 'https://field-relay-nba.jeffunglesbee.workers.dev').replace(/\/$/, '')
 const MAX_ATTEMPTS = 3
+const ADMIN_RAW = process.env.FIELD_MCP_SECRET
+const ADMIN = typeof ADMIN_RAW === 'string' && ADMIN_RAW.trim() !== '' ? ADMIN_RAW.trim() : undefined   // absent is not empty: with none, no Authorization header is sent and every read is a 401
 const WAIT_MS = Number(process.env.LIMITER_WAIT_MS || 65_000)   // longer than the route's 60 s TTL, so the entry the previous burst wrote has expired (the self-test shortens it for its stub)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 async function one(path) {
   try {
-    const r = await fetch(RELAY + path, { signal: AbortSignal.timeout(30000) })
+    const r = await fetch(RELAY + path, { headers: ADMIN ? { Authorization: `Bearer ${ADMIN}` } : {}, signal: AbortSignal.timeout(30000) })
     const bytes = (await r.arrayBuffer()).byteLength
     return { status: r.status, headers: Object.fromEntries([...r.headers.entries()]), bytes }
   } catch (e) { return { status: `ERR ${String(e && e.message).slice(0, 80)}`, headers: {}, bytes: 0 } }
@@ -261,6 +290,9 @@ const locs = [...new Set(attempts.flatMap((a) => a.locations))].sort()
 console.log(`COVERAGE: ${BURST} parallel reads of ONE url (${PATH}) from ONE runner, ${attempts.length} attempt(s); Cloudflare locations seen: ${locs.join(',') || 'none'}. This shows the binding is present, lets reads through and refuses at least once with the documented shape. It does NOT measure how tight the bound is (${verdict.counts ? verdict.counts.vendor : 'n/a'} of ${BURST} reads reached the vendor in the deciding attempt; the platform's counts are approximate) and says nothing of any location not listed.`)
 const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z')
 const file = `outbox/cbbd-limiter-verify-${stamp}.json`
-writeFileSync(file, JSON.stringify({ at: new Date().toISOString(), relay: RELAY, path: PATH, burst: BURST, ok: verdict.ok, state: verdict.state, attempts }, null, 2))
+// The bearer is sent and never written: whatever a relay echoed back (a header the artifact keeps) is redacted before the file is.
+const artifact = JSON.stringify({ at: new Date().toISOString(), relay: RELAY, path: PATH, burst: BURST, ok: verdict.ok, state: verdict.state, attempts }, null, 2)
+const adminForms = ADMIN ? [...new Set([ADMIN, JSON.stringify(ADMIN).slice(1, -1), encodeURIComponent(ADMIN)])].sort((a, b) => b.length - a.length) : []   // a quote or a backslash in it is written escaped
+writeFileSync(file, adminForms.reduce((t, f) => t.split(f).join('[ADMIN]'), artifact))
 console.log(`wrote ${file}`)
 process.exit(verdict.ok ? 0 : 1)
