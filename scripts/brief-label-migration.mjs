@@ -71,6 +71,17 @@ const CONFORMING = new Set([
     'wnba', 'golf',
 ]);
 
+// ── Class F: captions that have NO games-table counterpart, by design ──────
+// Tennis is an individual sport and the archive does not carry it (src/seed-manifest.js EXCLUDED atp and wta), so no games table will ever hold a tennis label and no
+// tennis caption can conform to the authority. Guessing one (ATP? WTA? a bare 'tennis'?) would be inventing a join: 'Billie Jean King Cup' is a team competition, and the relay's
+// own WTA board for the day (2026-11-21, probe_relay_route) lists a different tournament and no BJK match. So these are DECLARED, each with its row count's provenance, reported by
+// EVERY run under `declared_out_of_domain`, never written, and never failures. A caption that is not declared here still fails `verify`: the detector keeps its teeth for everything
+// else, which is what made it name 'College Football' and 'UEFA Conference League' for thirteen weeks. When a tennis label policy exists, map these through EXPLICIT instead.
+const OUT_OF_DOMAIN = {
+    'Billie Jean King Cup · hard': 'tennis caption "tournament · surface" from the client\'s tennis board; 2 night_owl rows, 2026-11-21 and 2026-11-22',
+};
+const declared = (label) => Object.hasOwn(OUT_OF_DOMAIN, label);
+
 // ── Class B/C/D/E: explicit maps, one line of provenance each ──────────────
 const EXPLICIT = {
     // Class B — inferSport() display strings (jubilant-bassoon
@@ -82,6 +93,10 @@ const EXPLICIT = {
     'Basketball (NBA)': 'NBA',
     'Hockey (NHL)': 'NHL',
     'Football (NFL)': 'NFL',
+    // Class B' — the client's league CAPTIONS for two competitions whose archive label differs, measured 2026-12-02 (the weekly verify had been red on exactly these since
+    // 2026-08-24, and they were still being written until src/index.js SPORT_DISPLAY_ALIASES learned them, the same day): 20 night_owl rows, and 56 night_owl + 2 epl_match rows.
+    'College Football': 'CFB',
+    'UEFA Conference League': 'UEFA Europa Conference League',
     // Class C — casing only.
     'PGA TOUR': 'PGA Tour',
     // Class E — determined by READING the rows, not by the string: all 22 are
@@ -200,7 +215,8 @@ try {
          FROM briefs GROUP BY sport ORDER BY n DESC`);
     out.variants = variants.map(v => ({ sport: v.sport, n: v.n, sample_id: v.sample_id }));
 
-    const nonConforming = variants.filter(v => v.sport != null && !CONFORMING.has(v.sport));
+    out.declared_out_of_domain = variants.filter(v => declared(v.sport)).map(v => ({ sport: v.sport, n: v.n, why: OUT_OF_DOMAIN[v.sport] }));
+    const nonConforming = variants.filter(v => v.sport != null && !CONFORMING.has(v.sport) && !declared(v.sport));
     const plan = [];
     const unclassified = [];
 
@@ -360,7 +376,7 @@ try {
         // run's own verify step is what proved its 52 landed.
         const { rows: after } = await d1(
             `SELECT sport, COUNT(*) AS n FROM briefs GROUP BY sport ORDER BY n DESC`);
-        const stillBad = after.filter(v => v.sport != null && !CONFORMING.has(v.sport));
+        const stillBad = after.filter(v => v.sport != null && !CONFORMING.has(v.sport) && !declared(v.sport));
         const { rows: stillMis } = await d1(
             `SELECT COUNT(*) AS n FROM briefs b
              JOIN regular_season_games g ON g.espn_event_id = b.game_id
@@ -369,6 +385,7 @@ try {
         out.verification = {
             distribution_after: after.map(v => ({ sport: v.sport, n: v.n })),
             non_conforming_remaining: stillBad,
+            declared_out_of_domain_remaining: after.filter(v => declared(v.sport)).map(v => ({ sport: v.sport, n: v.n, why: OUT_OF_DOMAIN[v.sport] })),
             mislabelled_recaps_remaining: stillMis[0]?.n ?? null,
             clean: stillBad.length === 0 && (stillMis[0]?.n ?? 1) === 0,
         };
