@@ -50,4 +50,5 @@ jobs:
           PROBE_AUTHOR_NAME: cbb-live-verify
           PROBE_AUTHOR_EMAIL: actions@github.com
           PROBE_PATHS: outbox/cbb-live-verify-latest.txt outbox/cbb-live-verify-*.json
-        run: bash scripts/probe-commit-retry.sh "probe: cbb live verify of the deployed relay"
+        run: |
+          bash scripts/probe-commit-retry.sh "probe: cbb live verify of the deployed relay"

@@ -51,4 +51,5 @@ jobs:
           PROBE_AUTHOR_NAME: cbb-source-probe
           PROBE_AUTHOR_EMAIL: actions@github.com
           PROBE_PATHS: outbox/cbb-source-probe-latest.txt outbox/cbb-source-probe-*.json
-        run: bash scripts/probe-commit-retry.sh "probe: cbb sources, espn slate and cbbd tier"
+        run: |
+          bash scripts/probe-commit-retry.sh "probe: cbb sources, espn slate and cbbd tier"

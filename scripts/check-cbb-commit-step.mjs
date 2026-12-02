@@ -54,14 +54,15 @@ function stepOf(yml) {
     if (l.trim() !== '' && l.length - l.trimStart().length <= base) break;
     block.push(l.trim());
   }
-  const exports = []; let inEnv = false, run = null;
+  const exports = []; let inEnv = false, run = null, inRun = false;
   for (const t of block) {
+    if (inRun) { run = run === '' ? t : `${run}\n${t}`; continue; }
     if (t === 'env:') { inEnv = true; continue; }
-    const r = /^run:\s*(.+)$/.exec(t);
-    if (r) { inEnv = false; run = r[1]; continue; }
+    const r = /^run:\s*(.*)$/.exec(t);
+    if (r) { inEnv = false; if (r[1] === '|') { inRun = true; run = ''; } else run = r[1]; continue; }
     if (inEnv) { const e = /^([A-Z0-9_]+):\s*(.*)$/.exec(t); if (e) exports.push(`export ${e[1]}='${e[2]}'`); else inEnv = false; }
   }
-  return run === null ? null : { script: exports.concat([run]).join('\n'), always: block.includes('if: always()') };
+  return run === null || run === '' ? null : { script: exports.concat([run]).join('\n'), always: block.includes('if: always()') };
 }
 const stepBody = (yml) => { const x = stepOf(yml); return x ? x.script : null; };
 
@@ -95,6 +96,10 @@ for (const wf of WF) {
   const text = readFileSync(wf.yml, 'utf8');
   const conc = /^concurrency:\n  group: (\S+)\n  cancel-in-progress: (\S+)\n/m.exec(text);
   eq(`C0 ${wf.name}: one run at a time, a concurrency group named for the workflow that queues instead of cancelling (both runs write the fixed -latest.txt)`, conc ? [conc[1], conc[2]] : null, [wf.name, 'false']);
+  // The first version of these steps did not PARSE (a colon-space inside a plain scalar): GitHub ran neither workflow and named each run after its file path. A step this file extracts by text
+  // proves nothing about a file that is not YAML, so the file is parsed by a real YAML parser first (scripts/workflow-yaml-check.mjs does the same for all of them, in the Workflow YAML Gate).
+  const parsed = spawnSync('python3', ['-c', 'import sys, yaml; d = yaml.safe_load(open(sys.argv[1], encoding="utf-8")); print(len(d["jobs"]))', wf.yml], { encoding: 'utf8' });
+  eq(`C0a ${wf.name}: the workflow file parses as YAML and has jobs`, [parsed.status, (parsed.stdout || '').trim()], [0, '1']);
   eq(`C0b ${wf.name}: the step is found by name, with a one-line run and its environment`, stepBody(wf.yml) !== null, true);
   eq(`C0c ${wf.name}: the step runs after a FAILED measurement (if: always()), so a crash log is still committed`, (stepOf(wf.yml) || {}).always, true);
   const c = scenario(wf, 'conflict');
