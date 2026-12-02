@@ -12,6 +12,9 @@ on:
       date:
         description: 'ET day YYYY-MM-DD to read ESPN''s board for. Default: today (ET). Pick a day with games.'
         required: false
+      conferences:
+        description: 'Optional: vendor conference names, comma separated (e.g. "ACC,SEC,A-10"). The run prints how many of the day''s games that list would show.'
+        required: false
 
 permissions:
   contents: write
@@ -35,6 +38,7 @@ jobs:
         env:
           FIELD_MCP_SECRET: ${{ secrets.FIELD_MCP_SECRET }}
           DATE: ${{ inputs.date }}
+          CONFERENCES: ${{ inputs.conferences }}
         run: |
           node scripts/cbb-board-probe.mjs 2>&1 | tee outbox/cbb-board-probe-latest.txt
           exit ${PIPESTATUS[0]}

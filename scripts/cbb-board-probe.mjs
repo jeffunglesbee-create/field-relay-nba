@@ -123,6 +123,38 @@ export function conferencesTonight(sides, teams, espnKey, cbbdKey) {
   return [...tally.values()].sort((a, b) => b.gamesWithEitherSide - a.gamesWithEitherSide)
 }
 
+// One row per game: the vendor's conference for each side (null when a side has no vendor team: a non-Division-I opponent, say).
+export function gamePairs(sides, teams, espnKey, cbbdKey) {
+  const byKey = new Map()
+  for (const t of teams) {
+    const k = keyOf(cbbdKey(t))
+    if (k !== null && k !== '') byKey.set(k, t)
+  }
+  const games = new Map()
+  for (const s of sides) {
+    const k = keyOf(espnKey(s))
+    const t = k !== null && byKey.has(k) ? byKey.get(k) : null
+    if (!games.has(s.eventId)) games.set(s.eventId, { eventId: s.eventId, sides: [] })
+    games.get(s.eventId).sides.push({ name: s.displayName, conference: t && t.conference ? String(t.conference) : null })
+  }
+  return [...games.values()]
+}
+
+// How many of the games a list of conferences would show: with a side in it, with both sides in it, and with neither.
+export function listImpact(pairs, list) {
+  const inList = new Set(list)
+  let either = 0, both = 0
+  for (const g of pairs) {
+    const hits = g.sides.filter((x) => inList.has(x.conference)).length
+    if (hits >= 1) either++
+    if (g.sides.length === 2 && hits === 2) both++
+  }
+  return { games: pairs.length, either, both, neither: pairs.length - either }
+}
+
+export const MAJOR = ['ACC', 'Big 12', 'Big East', 'Big Ten', 'Pac-12', 'SEC']
+export const MID = ['American', 'A-10', 'Mountain West', 'WCC', 'MVC', 'CUSA', 'Sun Belt', 'MAC', 'CAA', 'Big West']
+
 if (process.argv.includes('--self-test')) {
   let n = 0, bad = 0
   const ok = (cond, label) => { n++; if (!cond) { bad++; console.error('FAIL', label) } }
@@ -165,6 +197,14 @@ if (process.argv.includes('--self-test')) {
   ok(!empty.some((r) => r.conference === 'GHOST'), 'tonight: an empty id on a side does not join a vendor row whose sourceId is empty')
   const same = conferencesTonight(sidesOf([ev('E9', ['333', 'A', 'A', 'A'], ['334', 'B', 'B', 'B'])]), [ { sourceId: '333', conference: 'SEC' }, { sourceId: '334', conference: 'SEC' } ], METHODS[0].espn, METHODS[0].cbbd)
   ok(same[0].gamesWithEitherSide === 1 && same[0].gamesWithBothSides === 1, 'a game between two teams of one conference counts once as either and once as both')
+  const pairs = gamePairs(sides, teams, METHODS[0].espn, METHODS[0].cbbd)
+  ok(pairs.length === 2 && pairs[0].sides.length === 2 && pairs[1].sides[1].conference === null, 'pairs: one row per game, a side with no vendor team has a null conference (E3 and E4 had no sides, so no row)')
+  ok(listImpact(pairs, ['SEC']).either === 1 && listImpact(pairs, ['SEC']).both === 0 && listImpact(pairs, ['SEC']).neither === 1, 'impact: one game has an SEC side, none has two, one has none')
+  ok(listImpact(pairs, ['SEC', 'ACC']).both === 1 && listImpact(pairs, ['SEC', 'ACC']).either === 1, 'impact: a game whose two sides are in the list (SEC and ACC) counts once as either and once as both')
+  ok(listImpact(pairs, ['Big 12']).either === 1 && listImpact(pairs, ['Big 12']).both === 0, 'impact: a game with one side in the list and one outside it is "either" and not "both"')
+  ok(listImpact(pairs, []).either === 0 && listImpact(pairs, []).neither === 2, 'impact: an empty list shows nothing')
+  ok(listImpact([ { sides: [ { conference: null }, { conference: null } ] } ], ['SEC']).either === 0, 'impact: a null conference is not in any list')
+  ok(MAJOR.length === 6 && new Set([...MAJOR, ...MID]).size === MAJOR.length + MID.length, 'the two candidate lists name 6 and 10 conferences and share none')
   ok(seasonOf(new Date('2026-12-02T12:00:00Z')) === 2027 && seasonOf(new Date('2027-03-01T12:00:00Z')) === 2027 && seasonOf(new Date('2027-06-30T23:59:00Z')) === 2027 && seasonOf(new Date('2027-07-01T00:00:00Z')) === 2028, 'the season is the ending year, June is still this one, and July starts the next')
   console.log(`self-test: ${n - bad} of ${n} passed`)
   process.exit(bad === 0 ? 0 : 1)
@@ -226,6 +266,18 @@ out.tonight = conferencesTonight(sides, teams, idMethod.espn, idMethod.cbbd)
 line('')
 line(`CONFERENCES TONIGHT (${DATE}, joined by ${idMethod.name}): games with either side / both sides in it`)
 for (const r of out.tonight) line(`  ${String(r.conference).padEnd(28)} ${String(r.gamesWithEitherSide).padStart(3)} / ${String(r.gamesWithBothSides).padStart(3)}`)
+const pairs = gamePairs(sides, teams, idMethod.espn, idMethod.cbbd)
+out.pairs = pairs
+const extra = typeof process.env.CONFERENCES === 'string' && process.env.CONFERENCES.trim() !== '' ? process.env.CONFERENCES.split(',').map((x) => x.trim()).filter((x) => x !== '') : null
+const lists = [ { name: 'MAJOR (6, a candidate)', list: MAJOR }, { name: 'MAJOR + MID (16, a candidate)', list: [...MAJOR, ...MID] } ]
+if (extra) lists.push({ name: `CONFERENCES input (${extra.length})`, list: extra })
+out.impact = lists.map((l) => ({ name: l.name, list: l.list, ...listImpact(pairs, l.list) }))
+line('')
+line(`GAMES A LIST OF CONFERENCES WOULD SHOW on ${DATE} (of ${pairs.length}): with a side in it / with both sides in it / with neither`)
+for (const i of out.impact) line(`  ${i.name.padEnd(34)} ${String(i.either).padStart(3)} / ${String(i.both).padStart(3)} / ${String(i.neither).padStart(3)}`)
+const known = new Set(out.conferenceTable.map((r) => String(r.conference)))
+const unknownNames = lists.flatMap((l) => l.list).filter((c) => !known.has(c))
+line(unknownNames.length ? `  NOT a vendor conference name (check the spelling): ${[...new Set(unknownNames)].join(', ')}` : '  every name in these lists is a vendor conference name')
 line('')
 line(`COVERAGE: ${sides.length} sides over ${events.length} events on ONE day (${DATE}); the join keys are tried against ${teams.length} vendor team rows of season ${SEASON}; four keys. NOT covered: another day, a team the vendor lacks for this season, a name ESPN changes tomorrow, and whether the vendor's ratings are current to the day (its rows carry no date).`)
 
