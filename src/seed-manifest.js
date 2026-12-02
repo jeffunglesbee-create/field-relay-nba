@@ -45,6 +45,20 @@ export const EXCLUDED = {
         reason: 'individual sport — same as atp',
         evidence: 'See atp. Both are `sport: \'tennis\'` in V2_LEAGUES.',
     },
+    // Decided 2026-12-02 (the owner: "Go with Claude's best recommendations"; it had been UNDECIDED for the day since cbb joined /v2/games). EXCLUDED FOR NOW, not for ever: the
+    // recommendation is to seed it when something reads it, and to thread the query first. Two reasons, each measured.
+    cbb: {
+        reason: 'no consumer yet, and the cron walkers would archive the wrong board: they do not read espnQuery',
+        evidence:
+            "Consumer: none. The client reads neither /v2/games?sport=cbb nor /cbbd (CONTRACTS.md, both sections STAGED; docs/CC-CMD-2026-12-02-cbb-client-step-2.md files the work). A date page " +
+            "lists what the archive holds, and nothing would link a college basketball page to it. " +
+            "The board: `espnQuery: 'groups=50&limit=400'` exists on V2_LEAGUES.cbb and is read by handleV2Games alone. The cron's three LEAGUES walkers (and the two other hard-coded lists " +
+            "that name ESPN leagues, found by review on 2026-12-02) build `scoreboard?dates=` with no per-row query, so a LEAGUES row for mens-college-basketball would archive ESPN's DEFAULT, " +
+            "featured board: 11 of the 66 events on 2026-12-01 and 1 of 76 on 2026-11-28 (outbox/cbb-source-probe-20261202T040022Z.json, seven ET days). A quiet partial archive is worse " +
+            "than none, because /context/date would list it as the day. Volume if seeded: 15 to 76 games a day on those seven days (Thanksgiving week), every 15 minutes. " +
+            "UNBLOCKED WHEN the client has a cbb section that wants date pages: thread espnQuery through the walkers first (a src change with its own check, as the CFB seed comment records for its own query), " +
+            "then add the row to LEAGUES, delete this entry, and backfill by date (the archive backfill workflows read ESPN by date, so nothing is lost by waiting).",
+    },
 }
 
 export const UNDECIDED = {
@@ -52,18 +66,6 @@ export const UNDECIDED = {
         question:
             'Australian rules is a team sport with two sides and a scoreboard, so the walker ' +
             'would handle it. Seed it, or exclude it for a stated coverage reason?',
-        decidedBy: 'a human',
-    },
-    cbb: {
-        question:
-            'College basketball (cbb, ESPN mens-college-basketball) is a team sport with two sides and a scoreboard, so the ' +
-            'walker would handle it, and it has been on /v2/games since 2026-12-02. Seed it into the cron\'s LEAGUES table, or ' +
-            'exclude it for a stated coverage reason? The cost to weigh: a Division I slate measured 15, 21, 50, 55, 66, 69 and 76 ' +
-            'games on the seven ET days ending 2026-12-01 (outbox/cbb-source-probe-20261202T035424Z.json); the cron ticks every ' +
-            '15 minutes, and seeding would write each of them to ARCHIVE_DB. A TRAP IN THE WAY: those are the full slate, and the three ' +
-            'LEAGUES walkers build `scoreboard?dates=` with no per-row query (espnQuery exists only on V2_LEAGUES and is read by handleV2Games ' +
-            'alone), so a LEAGUES row for mens-college-basketball would archive ESPN\'s default, featured board: 11 of 66 events on 2026-12-01, ' +
-            '1 of 76 on 11-28. Seeding it means threading the query through the walkers first, as the CFB seed comment records for its own query.',
         decidedBy: 'a human',
     },
     // eflchamp was decided 2026-11-25 (the owner: "build both next"): SEEDED, as a row of the cron's LEAGUES table. eflone and efltwo were decided 2026-11-26 (the owner: "go with
