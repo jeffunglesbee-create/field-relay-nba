@@ -3,6 +3,13 @@
 // STAGED (Rules 63, 74): no consumer yet. The owner's ask is Step 1 (the relay); the client is Step 2, a separate ask. Blocked by: jubilant-bassoon reading nothing from /cbbd.
 // Unblocked when: it does. Verify when it does (or at any time, from a runner): .github/workflows/cbb-live-verify.yml; docs: CONTRACTS.md "GET /cbbd/<path>".
 //
+// NOT A PUBLIC ROUTE (2026-12-02, after the owner asked for collegebasketballdata.com to be read). The vendor's Terms of Use (effective 2026-08-12, https://collegebasketballdata.com/terms)
+// say, in section 2, "You may not give third parties direct or programmatic access to your key or to stored raw API responses", and, in section 5, that you may not "operate a raw feed, public
+// database mirror, proxy, substitute API, or substantially equivalent data service" or "give customers direct or programmatic access to stored raw API responses". This route returns the vendor's
+// stored answers as sent, so src/index.js lets only the ADMIN BEARER (FIELD_MCP_SECRET) reach it: anyone else is a 401 before the allow-list, the cache or the vendor is touched. Whether the
+// public form broke the Terms is for human review (Rule 45); closing it is the default that does not depend on the answer. Section 4 allows what the client will need: private caching, and
+// displaying "reasonable portions of factual API Data as part of a larger product", so Step 2 serves small purpose-built answers, not this (docs/CC-CMD-2026-12-02-cbb-client-step-2.md).
+//
 // The owner added the CBBD key as the GitHub secret CBBD_API_KEY on 2026-12-02 and asked for a /cbbd proxy "mirroring
 // /bdl". It mirrors /bdl's shape (a path prefix, a vendor base, a Bearer key from env). It departs from /bdl in four
 // places, each because of something found the same day. The cloud sandbox reaches neither CBBD nor ESPN, so what was MEASURED is a
@@ -65,9 +72,9 @@
 //
 // THE VENDOR'S WORDS (read 2026-12-02, api.collegebasketballdata.com/authentication and /usage-and-access): "Authorization:
 // Bearer <key>"; "Metered responses include the X-CallLimit-Remaining header"; 429 "Monthly call quota exceeded." means
-// pause; 429 "Too many concurrent requests for this endpoint." means wait; /info "consumes no calls". Whether
-// redistributing CBBD data through a public route is within its terms is not assessed here: flagged for human review
-// (Rule 45).
+// pause; 429 "Too many concurrent requests for this endpoint." means wait; /info "consumes no calls". The Terms of
+// Use were read the same day (see the note at the top of this file); whether the earlier public form was within them is
+// not decided here: flagged for human review (Rule 45).
 
 export const CBBD_BASE = 'https://api.collegebasketballdata.com';
 

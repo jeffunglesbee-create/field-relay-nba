@@ -18174,6 +18174,14 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
         // /cbbd/* -> api.collegebasketballdata.com (CBBD): keyed with env.CBBD_API_KEY, allow-listed, KV-cached. All of it, and why it is
         // not /bdl's shape, is in src/cbbd.js.
         if (pathname.startsWith('/cbbd/')) {
+            // THE ADMIN BEARER'S ROUTE ONLY (2026-12-02). CollegeBasketballData.com's Terms of Use (effective 2026-08-12), sections 2 and 5, say a key holder may not give third parties direct or
+            // programmatic access to stored raw API responses and may not operate a raw feed or proxy; this route returns the vendor's stored answers as sent. So a request without the bearer, or
+            // with a wrong one, is a 401 BEFORE the allow-list, the cache or the vendor is touched (an anonymous caller learns nothing about any of them), and an unset FIELD_MCP_SECRET matches
+            // nothing (mcpBearerMatches fails closed). Whether the public form broke the Terms is for human review (Rule 45); closing it is the default that does not depend on the answer.
+            if (!mcpBearerMatches(request.headers.get('Authorization'), env)) {
+                return new Response(JSON.stringify({ error: 'unauthorized', message: 'this route is not public' }),
+                    { status: 401, headers: { ...CORS, 'Content-Type': 'application/json', 'X-RELAY-Error': 'cbbd-unauthorized' } });
+            }
             const cbbdTarget = cbbdUrl(pathname.slice('/cbbd'.length), url.searchParams);   // the one vendor URL this request may become, or why not
             return cbbdServe(cbbdTarget, env, CORS);
         }
