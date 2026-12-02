@@ -2,12 +2,17 @@
   PASS  V2_LEAGUES parsed to real rows
   PASS  the two tables are not the same table
 
-  28 fetchable competition(s): 24 seeded, 3 excluded, 1 undecided
+  28 fetchable competition(s): 24 seeded, 1 seeded by a function of their own, 2 excluded, 1 undecided
+
+    SEEDED ELSEWHERE  cbb (mens-college-basketball)
 
     UNDECIDED  afl (afl)
 
   PASS  no competition is fetchable and declared nowhere
   PASS  no manifest entry names a competition the relay cannot fetch
+  PASS  every competition seeded by a function of its own names a function the journalism cycle awaits, an archive label, a reason and evidence
+  PASS  no competition is declared in two states at once (seeded by the cron table, excluded, undecided, seeded elsewhere)
+  PASS  the seeded-elsewhere map was read, not empty (a gate whose manifest import broke would pass over nothing)
   PASS  every exclusion states a reason
   PASS  every undecided entry states the question that decides it
   /integrity/games covers 7 of 26 seeded competition(s).
@@ -16,23 +21,23 @@
 
   PASS  LEAGUES_LOCAL contains nothing the cron does not seed
 
-  Live half, 2026-11-29 (4 day(s) ago)
+  Live half, 2026-12-01 (2 day(s) ago)
 
   PASS  the archive answers for that date
   PASS  the payload carries games.regular / games.postseason, not a bare array
   competition            ESPN  archive
-  NBA                      10       13
-  NHL                       2        3
-  EPL                       6        6
-  La Liga                   4        4
-  Serie A                   4        4
-  Bundesliga                3        3
-  Ligue 1                   3        3
-  EFL Championship          1        1
-  NFL                      10       10
+  NBA                       8        8
+  NHL                       9        9
+  EPL                       1        1
+  EFL League One           12       12
+  EFL League Two           11       11
 
   PASS  the date carried fixtures somewhere — otherwise a clean run is vacuous
   PASS  the archive returned rows for that date
   PASS  every seeded competition with fixtures reached the archive
 
-PASS  13/13 checks passed
+  seeded by a function of their own       ESPN played  archive rows  missing  strays  duplicate  unscored
+  CBB                                             65            65        0       0          0         0
+  PASS  every competition seeded by a function of its own holds exactly the games ESPN played that day, each once, every finished one scored
+
+PASS  17/17 checks passed
