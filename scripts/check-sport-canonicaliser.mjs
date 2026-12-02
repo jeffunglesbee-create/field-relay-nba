@@ -110,6 +110,9 @@ const MEASURED = [
     ['PGA TOUR', 'PGA Tour', 2],
     ['CFL – 2026 Season · Week 14', 'CFL', 2],
     ['wc', 'FIFA World Cup', 1],
+    // Measured 2026-12-02 (the weekly brief-label-migration verify, red since 2026-08-24, named exactly these two): client captions for competitions whose archive label differs.
+    ['College Football', 'CFB', 20],
+    ['UEFA Conference League', 'UEFA Europa Conference League', 58],
 ];
 for (const [from, to, n] of MEASURED) {
     check(`${JSON.stringify(from)} -> ${to}  (${n} row(s) measured)`,

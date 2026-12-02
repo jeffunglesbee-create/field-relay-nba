@@ -2451,6 +2451,12 @@ const SPORT_DISPLAY_ALIASES = {
     'Football (NFL)': 'NFL',
     'Australian Football (AFL)': 'AFL',
     'Premier League': 'EPL',
+    // The client's league CAPTIONS for two competitions whose archive label differs. Measured 2026-12-02 in briefs.sport, still being written when it
+    // was measured (the weekly brief-label-migration verify had been red since 2026-08-24, and was red on exactly these): 'College Football' (20 night_owl
+    // rows, 2026-09-12 to 2026-11-14) is the archive's 'CFB' (891 games rows); 'UEFA Conference League' (56 night_owl and 2 epl_match rows, 2026-10-15 to
+    // 2026-11-27) is the archive's 'UEFA Europa Conference League' (225 games rows).
+    'College Football': 'CFB',
+    'UEFA Conference League': 'UEFA Europa Conference League',
     // The relay's own. 'wc' is BracketDO's (src/bracket-do.js) and is the reason
     // this function could not stay WC26-only: canonicalizeBriefSport tested
     // `=== 'wc26'` and `startsWith('fifa world cup')`, so the relay was emitting
