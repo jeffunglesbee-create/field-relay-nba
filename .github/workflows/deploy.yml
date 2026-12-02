@@ -1332,6 +1332,7 @@ jobs:
             BSD_API_TOKEN
             DATAIMPULSE_USER
             DATAIMPULSE_PASS
+            CBBD_API_KEY
         env:
           KALI_AFL_TOKEN: ${{ secrets.KALI_AFL_TOKEN }}
           SPORTRADAR_UFL_KEY: ${{ secrets.SPORTRADAR_UFL_KEY }}
@@ -1344,6 +1345,9 @@ jobs:
           BSD_API_TOKEN: ${{ secrets.BSD_API_TOKEN }}
           DATAIMPULSE_USER: ${{ secrets.DATAIMPULSE_USER }}
           DATAIMPULSE_PASS: ${{ secrets.DATAIMPULSE_PASS }}
+          # The CollegeBasketballData key (src/cbbd.js, /cbbd/*). The GitHub secret was read as present, with no surrounding
+          # whitespace and printable ASCII, by a runner on 2026-12-02 (outbox/cbb-source-probe-20261202T035424Z.json).
+          CBBD_API_KEY: ${{ secrets.CBBD_API_KEY }}
 
       # Hard gate: even with continue-on-error above, the code MUST be live.
       # This catches genuine deploy failures (bad bundle, auth revoked) vs
