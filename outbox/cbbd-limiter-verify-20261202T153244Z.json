@@ -1,0 +1,83 @@
+{
+  "at": "2026-12-02T15:32:44.882Z",
+  "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
+  "path": "/cbbd/scoreboard",
+  "burst": 30,
+  "ok": false,
+  "state": "not-observable",
+  "attempts": [
+    {
+      "n": 1,
+      "ms": 216,
+      "state": "not-observable",
+      "ok": false,
+      "detail": "30 reads: 0 reached the vendor, 0 were cache hits, 0 were refused by the limiter (0 malformed), 0 saw the limiter down, 0 were refused for the bearer, 30 other. No read reached the limiter (every one was a cache hit or an error): the entry was warm, so nothing was judged.",
+      "counts": {
+        "vendor": 0,
+        "kv": 0,
+        "limited": 0,
+        "limiter-down": 0,
+        "unauthorized": 0,
+        "other": 30
+      },
+      "malformed": 0,
+      "statuses": {
+        "429": 30
+      },
+      "locations": [
+        "STL"
+      ],
+      "sampleRefusal": null,
+      "waitedMs": null
+    },
+    {
+      "n": 2,
+      "ms": 230,
+      "state": "not-observable",
+      "ok": false,
+      "detail": "30 reads: 0 reached the vendor, 0 were cache hits, 0 were refused by the limiter (0 malformed), 0 saw the limiter down, 0 were refused for the bearer, 30 other. No read reached the limiter (every one was a cache hit or an error): the entry was warm, so nothing was judged.",
+      "counts": {
+        "vendor": 0,
+        "kv": 0,
+        "limited": 0,
+        "limiter-down": 0,
+        "unauthorized": 0,
+        "other": 30
+      },
+      "malformed": 0,
+      "statuses": {
+        "429": 30
+      },
+      "locations": [
+        "PIT",
+        "STL"
+      ],
+      "sampleRefusal": null,
+      "waitedMs": 65036
+    },
+    {
+      "n": 3,
+      "ms": 244,
+      "state": "not-observable",
+      "ok": false,
+      "detail": "30 reads: 0 reached the vendor, 0 were cache hits, 0 were refused by the limiter (0 malformed), 0 saw the limiter down, 0 were refused for the bearer, 30 other. No read reached the limiter (every one was a cache hit or an error): the entry was warm, so nothing was judged.",
+      "counts": {
+        "vendor": 0,
+        "kv": 0,
+        "limited": 0,
+        "limiter-down": 0,
+        "unauthorized": 0,
+        "other": 30
+      },
+      "malformed": 0,
+      "statuses": {
+        "429": 30
+      },
+      "locations": [
+        "STL"
+      ],
+      "sampleRefusal": null,
+      "waitedMs": 65035
+    }
+  ]
+}
