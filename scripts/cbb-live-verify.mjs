@@ -9,12 +9,17 @@
 //   - the SLATE: the relay's cbb board for a day holds exactly the events of ESPN's own groups=50&limit=400 board read in the same run (the premise that the
 //     default board is a featured subset, and that espnQuery fixes it, proven end to end, not only on a stub)
 //   - the KEY: the real CBBD_API_KEY, which this run holds as a secret, appears in no response header or body
+//   - the BOARD'S VALUES (2026-12-02): every side of the board carries ESPN's team id (the join key), and the envelope's `cbbd` says ok with the vendor's credit line and counts that match the sides, each side
+//     being null (no vendor team) or exactly { conference, netRank, netRating } of the right kinds, with at least one side holding all three (a check that read nothing is not a pass)
 // Checks are pure over a map of responses (judge), so they are exercised without a network by --self-test, which also breaks each response on purpose.
 //
 //   node scripts/cbb-live-verify.mjs --self-test
 //   CBBD_API_KEY=... [RELAY=https://...] [DATE=YYYY-MM-DD] node scripts/cbb-live-verify.mjs
 
 import { writeFileSync } from 'node:fs'
+
+// The line the vendor's Terms of Use ask to be shown with its data, as the relay sends it in the board's envelope. Pinned here, not read from the relay's source: this judges the DEPLOYED answer.
+const CBBD_CREDIT = 'Data provided by CollegeBasketballData.com.'
 
 // Every spelling of the key that could appear in a response: as is, JSON-escaped, URL-encoded, and the first 12 characters of a long one (a truncated echo).
 export const keyForms = (key) => {
@@ -75,6 +80,20 @@ export function judge(R, ctx) {
   const offShape = (g) => !(g && typeof g === 'object' && g.sport === 'cbb' && g.league === 'NCAAM' && rank(g.home) && rank(g.away) && /^(H1|H2|OT\d?|F|NS)$/.test(g.periodLabel) && ['pre', 'live', 'post'].includes(g.state))
   add('v2-shape', !!games && games.length > 0 && games.every((g) => !offShape(g)),
       games ? `${games.filter(offShape).length} game(s) off shape` : 'n/a')
+  // Team ids (2026-12-02): ESPN's id on EVERY side, a non-empty string (it is the key the vendor's /teams rows carry as sourceId). A number or an empty string is not one. Sides are counted against the games, so a null game fails.
+  const sides = games ? games.flatMap((g) => (g && typeof g === 'object' ? [g.home, g.away] : [])) : []
+  const noId = (s) => !(s && typeof s === 'object' && typeof s.teamId === 'string' && s.teamId.trim() !== '')
+  add('v2-team-ids', !!games && games.length > 0 && sides.length === 2 * games.length && sides.every((s) => !noId(s)),
+      games ? `${sides.filter(noId).length} of ${sides.length} side(s) have no team id string (a number or an empty string counts as none)` : 'n/a')
+  // The vendor's values (2026-12-02, src/cbbd.js "THE BOARD'S VALUES"): the envelope says ok with the vendor's credit line, its counts match the sides, and every side is null (no vendor team) or EXACTLY
+  // { conference, netRank, netRating } of the right kinds. NON-VACUOUS: at least one side must hold a conference and both numbers, or the check read nothing and says so by failing.
+  const cb = v2?.body?.cbbd
+  const kind = { conference: (x) => x === null || (typeof x === 'string' && x.trim() !== ''), netRating: (x) => x === null || (typeof x === 'number' && Number.isFinite(x)), netRank: (x) => x === null || (typeof x === 'number' && Number.isFinite(x)) }
+  const offValue = (s) => !(s && typeof s === 'object' && 'cbbd' in s && (s.cbbd === null || (typeof s.cbbd === 'object' && Object.keys(s.cbbd).sort().join() === 'conference,netRank,netRating' && Object.entries(kind).every(([k, f]) => f(s.cbbd[k])))))
+  const joined = sides.filter((s) => s && s.cbbd).length
+  const whole = sides.filter((s) => s && s.cbbd && typeof s.cbbd.conference === 'string' && typeof s.cbbd.netRating === 'number' && typeof s.cbbd.netRank === 'number').length
+  add('v2-cbbd-values', !!games && games.length > 0 && !!cb && cb.ok === true && Number.isInteger(cb.season) && cb.source === 'api.collegebasketballdata.com' && cb.credit === CBBD_CREDIT && (cb.at === null || Number.isFinite(Date.parse(cb.at))) && cb.sides === sides.length && cb.joined === joined && whole >= 1 && !sides.some(offValue),
+      games ? `envelope ok=${cb?.ok}${cb?.ok === false ? ` why=${cb.why}` : ''} season=${cb?.season} at=${cb?.at}; sides ${cb?.sides} (the board has ${sides.length}), joined ${cb?.joined} (${joined} sides carry a value, ${whole} of them with a conference and both numbers); ${sides.filter(offValue).length} side(s) off shape; credit ${cb?.credit === CBBD_CREDIT ? 'exact' : 'NOT the vendor\'s wording'}` : 'n/a')
   const live = games ? games.filter((g) => g && g.state === 'live') : []
   add('v2-live-labels', !!games && live.every((g) => /^(H1|H2|OT\d?)$/.test(g.periodLabel)),
       games ? `${live.length} live: ${[...new Set(live.map((g) => g.periodLabel))].join(',') || 'none (VACUOUS: no game was live, so no live label was judged)'}` : 'n/a')
@@ -86,7 +105,8 @@ export function judge(R, ctx) {
 if (process.argv.includes('--self-test')) {
   const KEY = 'FAKE-KEY-0123456789'
   const rows = (n, mk) => Array.from({ length: n }, (_, i) => mk(i))
-  const game = (i, over = {}) => ({ id: `espn:${i}`, sport: 'cbb', league: 'NCAAM', state: i % 3 === 0 ? 'live' : 'post', periodLabel: i % 3 === 0 ? 'H2' : 'F', home: { curatedRank: i === 0 ? 14 : 99 }, away: { curatedRank: null }, ...over })
+  const cbbdOf = (k) => (k % 7 === 3 ? null : { conference: 'Big Ten', netRating: k % 2 ? 12.5 : 9, netRank: 1 + k })   // a side in seven has no vendor team; the rest have a fractional or a whole rating
+  const game = (i, over = {}) => ({ id: `espn:${i}`, sport: 'cbb', league: 'NCAAM', state: i % 3 === 0 ? 'live' : 'post', periodLabel: i % 3 === 0 ? 'H2' : 'F', home: { teamId: String(2 * i), curatedRank: i === 0 ? 14 : 99, cbbd: cbbdOf(2 * i) }, away: { teamId: String(2 * i + 1), curatedRank: null, cbbd: cbbdOf(2 * i + 1) }, ...over })
   const resp = (status, body, headers = {}) => ({ status, headers, body, text: typeof body === 'string' ? body : JSON.stringify(body) })
   const good = () => ({
     conf1: resp(200, rows(34, (i) => ({ id: i, name: 'n', abbreviation: 'a' })), { 'x-field-source': 'api.collegebasketballdata.com', 'x-field-kind': 'upstream', 'x-field-proxy': 'relay-cbbd' }),
@@ -98,7 +118,7 @@ if (process.argv.includes('--self-test')) {
     'refuse-param': resp(400, { error: 'param-not-allowed' }, { 'x-relay-error': 'cbbd-param-not-allowed' }),
     'refuse-season': resp(400, { error: 'param-invalid' }, { 'x-relay-error': 'cbbd-param-invalid' }),
     anon: resp(401, { error: 'unauthorized', message: 'this route is not public' }, { 'x-relay-error': 'cbbd-unauthorized' }),
-    v2: resp(200, { sport: 'cbb', date: '2026-12-01', count: 66, games: rows(66, (i) => game(i)) }, { 'x-field-source': 'site.api.espn.com' }),
+    v2: (() => { const games = rows(66, (i) => game(i)); const sd = games.flatMap((g) => [g.home, g.away]); return resp(200, { sport: 'cbb', date: '2026-12-01', count: 66, games, cbbd: { ok: true, season: 2027, at: '2026-12-02T10:01:00.000Z', source: 'api.collegebasketballdata.com', credit: 'Data provided by CollegeBasketballData.com.', sides: sd.length, joined: sd.filter((x) => x.cbbd).length } }, { 'x-field-source': 'site.api.espn.com' }) })(),
   })
   const ADMIN = 'FAKE-ADMIN-BEARER-9876543210'
   const ctx = () => ({ key: KEY, admin: ADMIN, date: '2026-12-01', espnFull: 66, espnBare: 11, espnFullIds: rows(66, (i) => `espn:${i}`) })
@@ -107,9 +127,9 @@ if (process.argv.includes('--self-test')) {
   // judge() is called through this and `at` so that a judge that THROWS (a mutant that makes it crash, or a relay answer it did not expect) is a failed assertion with a name, not a crashed self-test.
   const failing = (R, c = ctx()) => { try { return judge(R, c).checks.filter((x) => !x.ok).map((x) => x.id) } catch (e) { return ['THREW ' + String(e && e.message).slice(0, 60)] } }
   const IDS = ['conf-200-array', 'source-stamped', 'cache-hit-on-second-read', 'ratings-200', 'teams-200', 'scoreboard-200', 'refuse-path', 'refuse-param', 'refuse-season', 'cbbd-refuses-anonymous', 'key-in-no-response',
-    'v2-200', 'v2-slate-has-games', 'v2-ids-match-espn', 'v2-query-discriminates', 'v2-shape', 'v2-live-labels', 'v2-source-stamped']
+    'v2-200', 'v2-slate-has-games', 'v2-ids-match-espn', 'v2-query-discriminates', 'v2-shape', 'v2-team-ids', 'v2-cbbd-values', 'v2-live-labels', 'v2-source-stamped']
   ok(judge(good(), ctx()).ok === true, 'a good world passes every check')
-  ok(judge(good(), ctx()).checks.map((c) => c.id).join() === IDS.join(), 'the checks are exactly these eighteen, in this order (adding or dropping one is an edit to this list)')
+  ok(judge(good(), ctx()).checks.map((c) => c.id).join() === IDS.join(), 'the checks are exactly these twenty, in this order (adding or dropping one is an edit to this list)')
   const cases = [
     ['conferences answer 500', (R) => { R.conf1 = resp(500, 'x', R.conf1.headers) }, ['conf-200-array', 'cache-hit-on-second-read']],
     ['too few conferences', (R) => { R.conf1.body = R.conf1.body.slice(0, 5); R.conf1.text = JSON.stringify(R.conf1.body) }, ['conf-200-array', 'cache-hit-on-second-read']],
@@ -124,12 +144,12 @@ if (process.argv.includes('--self-test')) {
     ['the relay board is one game short of ESPN\'s', (R) => { R.v2.body.games = R.v2.body.games.slice(1); R.v2.body.count = 65 }, ['v2-ids-match-espn']],
     ['the relay board has one game ESPN does not', (R) => { R.v2.body.games = [...R.v2.body.games.slice(1), { ...R.v2.body.games[0], id: 'espn:extra' }] }, ['v2-ids-match-espn']],
     ['the relay board is for another date than the one asked', (R) => { R.v2.body.date = '1999-01-01' }, ['v2-200']],
-    ['a game on the board is null (judge must fail, not throw)', (R) => { R.v2.body.games[3] = null }, ['v2-shape', 'v2-ids-match-espn']],
+    ['a game on the board is null (judge must fail, not throw)', (R) => { R.v2.body.games[3] = null }, ['v2-shape', 'v2-ids-match-espn', 'v2-team-ids', 'v2-cbbd-values']],
     ['the conferences body is [null] (judge must fail, not throw)', (R) => { R.conf1.body = [null]; R.conf1.text = '[null]' }, ['conf-200-array']],
     ['the teams body is [5, 6] (judge must fail, not throw)', (R) => { R.teams.body = [5, 6]; R.teams.text = '[5,6]' }, ['teams-200']],
     ['the relay serves one game twice and lacks another (same length, no game of ESPN\'s extra)', (R) => { R.v2.body.games[1] = { ...R.v2.body.games[0] } }, ['v2-ids-match-espn']],
     ['a live game is labelled with a quarter (Q3): a half sport has none', (R) => { R.v2.body.games[0].periodLabel = 'Q3' }, ['v2-live-labels']],
-    ['the board is empty', (R) => { R.v2.body.games = []; R.v2.body.count = 0 }, ['v2-shape', 'v2-slate-has-games', 'v2-ids-match-espn']],
+    ['the board is empty', (R) => { R.v2.body.games = []; R.v2.body.count = 0 }, ['v2-shape', 'v2-slate-has-games', 'v2-ids-match-espn', 'v2-team-ids', 'v2-cbbd-values']],
     ['route stamped as another kind', (R) => { R.conf1.headers = { ...R.conf1.headers, 'x-field-kind': 'computed' } }, ['source-stamped']],
     ['/games refused with another reason', (R) => { R['refuse-path'] = resp(403, {}, { 'x-relay-error': 'forbidden' }) }, ['refuse-path']],
     ['second read is not a cache hit', (R) => { R.conf2.headers = { 'x-field-proxy': 'relay-cbbd' } }, ['cache-hit-on-second-read']],
@@ -164,6 +184,31 @@ if (process.argv.includes('--self-test')) {
     ['a quarter label on a cbb game', (R) => { R.v2.body.games[3].periodLabel = 'Q3'; R.v2.body.games[3].state = 'post' }, ['v2-shape']],
     ['a live game labelled F', (R) => { R.v2.body.games[0].periodLabel = 'F' }, ['v2-live-labels']],
     ['the board route is unmapped', (R) => { R.v2.headers = { 'x-field-source': 'unmapped' } }, ['v2-source-stamped']],
+    ['a side has no teamId', (R) => { delete R.v2.body.games[7].home.teamId }, ['v2-team-ids']],
+    ['a teamId is a number (ESPN\'s is a string)', (R) => { R.v2.body.games[7].away.teamId = 156 }, ['v2-team-ids']],
+    ['a teamId is an empty string', (R) => { R.v2.body.games[7].home.teamId = '' }, ['v2-team-ids']],
+    ['a teamId is blank', (R) => { R.v2.body.games[7].home.teamId = '  ' }, ['v2-team-ids']],
+    ['the envelope has no cbbd block', (R) => { delete R.v2.body.cbbd }, ['v2-cbbd-values']],
+    ['the envelope says the values could not be attached (a named failure is not a pass)', (R) => { R.v2.body.cbbd = { ok: false, why: 'ratings-429', season: 2027 } }, ['v2-cbbd-values']],
+    ['the envelope says ok: false but carries every other field (only the flag says it failed)', (R) => { R.v2.body.cbbd.ok = false }, ['v2-cbbd-values']],
+    ['the credit line is not the vendor\'s wording', (R) => { R.v2.body.cbbd.credit = 'Data from CBBD' }, ['v2-cbbd-values']],
+    ['the credit line is missing', (R) => { delete R.v2.body.cbbd.credit }, ['v2-cbbd-values']],
+    ['the source is another host', (R) => { R.v2.body.cbbd.source = 'site.api.espn.com' }, ['v2-cbbd-values']],
+    ['the season is a string', (R) => { R.v2.body.cbbd.season = '2027' }, ['v2-cbbd-values']],
+    ['when the ratings were read is not a date', (R) => { R.v2.body.cbbd.at = 'yesterday' }, ['v2-cbbd-values']],
+    ['when the ratings were read is missing', (R) => { delete R.v2.body.cbbd.at }, ['v2-cbbd-values']],
+    ['the envelope counts one side too many', (R) => { R.v2.body.cbbd.sides += 1 }, ['v2-cbbd-values']],
+    ['the envelope counts one joined side too many', (R) => { R.v2.body.cbbd.joined += 1 }, ['v2-cbbd-values']],
+    ['the envelope counts one joined side too few', (R) => { R.v2.body.cbbd.joined -= 1 }, ['v2-cbbd-values']],
+    ['no side is joined (every cbbd null, the envelope says 0): nothing was read, and that is not a pass', (R) => { for (const g of R.v2.body.games) { g.home.cbbd = null; g.away.cbbd = null } R.v2.body.cbbd.joined = 0 }, ['v2-cbbd-values']],
+    ['every joined side has a null rating (nothing carries all three)', (R) => { for (const g of R.v2.body.games) for (const sd of [g.home, g.away]) if (sd.cbbd) sd.cbbd.netRating = null }, ['v2-cbbd-values']],
+    ['a side has no cbbd key (a missing key is not a null: games[5].home is a side the good world gives null, so the joined count does not move and only the key itself can fail it)', (R) => { delete R.v2.body.games[5].home.cbbd }, ['v2-cbbd-values']],
+    ['a side\'s cbbd is an array', (R) => { R.v2.body.games[9].home.cbbd = [] }, ['v2-cbbd-values']],
+    ['a side\'s cbbd has a fourth key (the vendor\'s offense rank leaked)', (R) => { R.v2.body.games[0].home.cbbd.offense = 9 }, ['v2-cbbd-values']],
+    ['a side\'s cbbd lacks a key', (R) => { delete R.v2.body.games[0].home.cbbd.netRank }, ['v2-cbbd-values']],
+    ['a netRating is a string', (R) => { R.v2.body.games[0].home.cbbd.netRating = '12.5' }, ['v2-cbbd-values']],
+    ['a netRank is a string', (R) => { R.v2.body.games[0].home.cbbd.netRank = '40' }, ['v2-cbbd-values']],
+    ['a conference is an empty string', (R) => { R.v2.body.games[0].home.cbbd.conference = '' }, ['v2-cbbd-values']],
   ]
   for (const [label, mutate, want, key, admin] of cases) {
     const R = good(); mutate(R)
@@ -187,6 +232,9 @@ if (process.argv.includes('--self-test')) {
     { const R = good(); R.v2.body.games = []; R.v2.body.count = 0
       ok(failing(R, { ...ctx(), espnFull: 0, espnBare: 0, espnFullIds: [] }).includes('v2-ids-match-espn') && failing(R, { ...ctx(), espnFull: 0, espnBare: 0, espnFullIds: [] }).includes('v2-slate-has-games'), 'an empty relay board against an empty ESPN board is not a match: a day with nothing on it cannot be judged') }
     ok(judge(good(), ctx()).checks.find((c) => c.id === 'v2-live-labels').detail.includes('live') , 'v2-live-labels reports how many games were live') }
+  const broken = (mutate) => { const R = good(); mutate(R); return failing(R) }
+  ok(broken((R) => { R.v2.body.cbbd.at = null }).length === 0, 'when the ratings were read may be null (the relay says so when it does not know): that passes, it is not a date and not a failure')
+  ok(broken((R) => { R.v2.body.games[0].home.cbbd.netRating = null; R.v2.body.games[0].home.cbbd.conference = null }).length === 0, 'a joined side whose conference and rating are null passes (a vendor team with nothing to show is still a team), as long as another side holds all three')
   ok(failing(good(), { ...ctx(), key: 'abc' }).join() === 'key-in-no-response', 'a "key" too short to be searched for is not accepted as a leak check')
   ok(failing(good(), { ...ctx(), admin: undefined }).length === 0 && failing(good(), { ...ctx(), admin: 'abc' }).length === 0, 'no admin bearer in this run (or one too short to search for) leaves the leak check as it was: the /cbbd reads then fail on their own 401s, which the other checks name')
   ok(failing(good(), { ...ctx(), key: '' }).join() === 'key-in-no-response', 'with no key in the run the leak check FAILS as not run, it does not pass')

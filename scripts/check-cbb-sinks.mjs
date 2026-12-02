@@ -94,7 +94,13 @@ globalThis.fetch = async (input, init = {}) => {
       if (p.startsWith('/cbbd/ratings/adjusted')) return json(rows(365, () => ({ team: 't', offensiveRating: 1, defensiveRating: 1, netRating: 0 })));
       if (p.startsWith('/cbbd/teams')) return json(rows(400, (i) => ({ id: i, school: 's', conference: 'c' })));
       if (p === '/cbbd/scoreboard') return json([]);
-      if (p.startsWith('/v2/games')) return json({ sport: 'cbb', date: '2026-12-01', count: 3, games: rows(3, (i) => ({ id: 'espn:' + (i + 1), sport: 'cbb', league: 'NCAAM', state: 'post', periodLabel: 'F', home: { curatedRank: null }, away: { curatedRank: 99 } })) }, 200, { 'x-field-source': 'site.api.espn.com' });
+      // The board as the relay now serves it: every side has ESPN's team id, and the envelope carries the vendor's values block (5 of the 6 sides joined) with the credit line. Strings and concatenation only: this text sits inside a template literal.
+      if (p.startsWith('/v2/games')) {
+        const games = rows(3, (i) => ({ id: 'espn:' + (i + 1), sport: 'cbb', league: 'NCAAM', state: 'post', periodLabel: 'F',
+          home: { teamId: String(10 * (i + 1)), curatedRank: null, cbbd: { conference: 'SEC', netRating: 12.5, netRank: 20 } },
+          away: { teamId: String(10 * (i + 1) + 1), curatedRank: 99, cbbd: i === 2 ? null : { conference: 'ACC', netRating: 9, netRank: 41 } } }));
+        return json({ sport: 'cbb', date: '2026-12-01', count: 3, games, cbbd: { ok: true, season: 2027, at: '2026-12-02T10:01:00.000Z', source: 'api.collegebasketballdata.com', credit: 'Data provided by CollegeBasketballData.com.', sides: 6, joined: 5 } }, 200, { 'x-field-source': 'site.api.espn.com' });
+      }
       return new Response('nope', { status: 404 });
     }
     const ADM = process.env.STUB_ADMIN;   // araw|ajson|aenc: exactly ONE spelling of the ADMIN bearer, in one response header, and nothing else leaks
@@ -185,7 +191,7 @@ const hosts = (r) => [...new Set(r.reqs.map((q) => new URL(q.url).host))].sort()
   // The verdict, end to end: a good world is green and a broken one red, in the exit code and in the artifact's ok flag.
   const gd = run(VERIFY, [], { ...env, STUB_LEAK: 'good' }, 'verify-good');
   const gdArt = gd.files[0] ? JSON.parse(gd.files[0].text) : null;
-  eq('S14 a CLEAN relay and a day that can tell the query matters: every check passes, the exit is 0, and the artifact says ok: true (the line that decides the run\'s colour has to be seen both ways)', [gd.code, /^18 of 18 passed\.$/m.test(gd.out), gdArt && gdArt.ok, gdArt && gdArt.checks.every((c) => c.ok), leaks(gd)], [0, true, true, true, []]);
+  eq('S14 a CLEAN relay and a day that can tell the query matters: every check passes, the exit is 0, and the artifact says ok: true (the line that decides the run\'s colour has to be seen both ways)', [gd.code, /^20 of 20 passed\.$/m.test(gd.out), gdArt && gdArt.ok, gdArt && gdArt.checks.every((c) => c.ok), leaks(gd)], [0, true, true, true, []]);
   const sh = run(VERIFY, [], { ...env, STUB_LEAK: 'short' }, 'verify-short');
   const shArt = sh.files[0] ? JSON.parse(sh.files[0].text) : null;
   eq('S15 the same relay with five conferences instead of 34 and nothing else wrong: exactly conf-200-array fails, the exit is 1, and the artifact says ok: false', [sh.code, shArt && shArt.ok, shArt && shArt.checks.filter((c) => !c.ok).map((c) => c.id).sort()], [1, false, ['conf-200-array']]);

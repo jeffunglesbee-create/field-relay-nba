@@ -149,7 +149,7 @@ import { stampProvenance } from './provenance-stamp.js';
 import { squiggleTipForGame, squiggleHomePct, squiggleHeaders, squiggleContactState, isPlainAddress } from './afl-squiggle.js';
 import { withKvProvenance } from './kv-provenance.js';
 import { relayFetch, relayFetchKV } from './cache-helpers.js';
-import { cbbdUrl, cbbdServe } from './cbbd.js';
+import { cbbdUrl, cbbdServe, cbbdBoard } from './cbbd.js';
 import { drawPriceFrom, spreadFrom } from './odds-shape.js';
 import { summariseGolfTeeTimes, teeTimeRound } from './golf-tee-times.js';
 import { golfRoundLine, regularToPar, golfPlayoffFrom } from './golf-round-line.js';
@@ -5224,9 +5224,13 @@ async function handleV2Games(url, env, ctx, request = null) {
             }
         }
 
+        // cbb only: the vendor's conference, net rating and net rank on each side, forwarded as sent (src/cbbd.js, "THE BOARD'S VALUES"). It never throws and never blocks the board: when it could attach
+        // nothing, the envelope's `cbbd` says why and no side carries the key. A board with no games reads nothing from the vendor.
+        const _cbbd = sport === 'cbb' && games.length > 0 ? await cbbdBoard(games, date, env) : null;
         return new Response(
             JSON.stringify({ sport, date, games, count: games.length, source: _v2Source,
                 ...(_v2FetchedAt ? { fetchedAt: _v2FetchedAt, staleSeconds: _v2StaleSeconds } : {}),
+                ...(_cbbd ? { cbbd: _cbbd } : {}),
                 ts: Date.now() }),
             { headers: { ...CORS, 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=15' } }
         );

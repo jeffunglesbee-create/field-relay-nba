@@ -735,8 +735,162 @@ const board = async (sport, events, date = '2026-12-01') => {
      [['Q1', 'Q3', 'Q4', 'OT'], ['AFL', 'AFL', 'AFL', 'AFL'], false, ['https://site.api.espn.com/apis/site/v2/sports/australian-football/afl/scoreboard?dates=20261201']]);
   const f = await board('nfl', []);
   eq('V7d the football board\'s URL is unchanged: dates only, no groups or limit', f.espn, ['https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261201']);
+  eq('V7h ... and none of the four other boards (WNBA, NBA, AFL, NFL) has a cbbd block in its envelope or on any side: the vendor values are cbb only', [w, n, af, f].map(b => [b.games.length, 'cbbd' in (b.body || {}), b.games.some(x => 'cbbd' in x.home || 'cbbd' in x.away)]), [[5, false, false], [2, false, false], [4, false, false], [0, false, false]]);
   eq('V7g the three other sports on the basketball adapter carry NO teamId key on either side (it is cbb only, like curatedRank): WNBA, NBA and AFL boards of five, two and four live games',
      [w, n, af].map(b => [b.games.length, b.games.some(x => 'teamId' in x.home || 'teamId' in x.away)]), [[5, false], [2, false], [4, false]]);
+}
+
+// ═════════════════════════ /v2/games?sport=cbb: the vendor's values on each side (2026-12-02) ═══════════════════════════════════════════
+// The five captured events are REAL; the vendor rows are SYNTHETIC stand-ins with the real KEYS and KINDS (outbox/cbb-board-probe-latest.txt, 365 rows each, season 2027: teams.id integer, teams.sourceId string,
+// teams.conference string, ratings.teamId integer, ratings.netRating a fractional or a whole number, ratings.rankings.net an integer; no key held by two rows; the two rows of a team name the same conference)
+// and invented values. The ESPN ids are the captured events' own: UCLA 26, Oregon 2483, Florida 57, Duke 150, Arizona 12, LSU New Orleans 2443, Georgia 61, Boston College 103, Creighton 156, Oral Roberts 198.
+const TEAMS_URL = 'https://api.collegebasketballdata.com/teams?season=2027';
+const RATINGS_URL = 'https://api.collegebasketballdata.com/ratings/adjusted?season=2027';
+const VT = (id, sourceId, conference) => ({ id, sourceId, school: `School${id}`, mascot: 'Mascots', abbreviation: `A${id}`, displayName: `School${id} Mascots`, shortDisplayName: `School${id}`, primaryColor: '#123456', secondaryColor: '#abcdef',
+  currentVenueId: 1, currentVenue: 'Arena', currentCity: 'City', currentState: 'ST', conferenceId: 9, conference, logos: ['https://logo.example/x.png'] });
+const VR = (teamId, conference, net, rank) => ({ season: 2027, teamId, team: `School${teamId}`, conference, offensiveRating: 118.2, defensiveRating: 96.4, netRating: net, rankings: { offense: 9, defense: 15, net: rank } });
+const TEAMS = [VT(11, '26', 'Big Ten'), VT(12, '2483', 'Big Ten'), VT(13, '57', 'SEC'), VT(14, '150', 'ACC'), VT(15, '12', 'Big 12'), VT(16, '61', 'SEC'), VT(17, '103', 'ACC'), VT(18, '156', 'Big East'), VT(19, '156', 'Big East'), VT(20, '198', 'Summit')];
+const RATINGS = [VR(11, 'Big Ten', 24.8, 7), VR(12, 'Big Ten', 19, 21), VR(13, 'SEC', 22.35, 12), VR(14, 'ACC', 26.1, 4), VR(15, 'Big 12', 20.4, 16), VR(16, 'SEC', 11.2, 58), VR(20, 'Summit', '7.5', '52')];
+const setVendor = (teams, ratings, more = {}) => { upstream = { status: 200, body: [], reject: false, text: null, per: { [TEAMS_URL]: { body: teams }, [RATINGS_URL]: { body: ratings }, ...more } }; };
+const boardWith = async (env, events, date = '2026-12-01') => {
+  espnEvents = events;
+  const r = await call(`/v2/games?sport=cbb&date=${date}`, { env });
+  return { ...r, games: r.body?.games ?? [], vendor: r.upstreamCalls.map(s => s.url).sort() };
+};
+const sidesOf = (r) => r.games.flatMap(x => [x.home, x.away]);
+const byId = (r) => sidesOf(r).map(x => [x.teamId, x.cbbd]).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+const FIVE = [E.halftime, E.inProgress, E.canceled, E.rankedFinal, E.overtimeFinal];
+const WANT = [
+  ['103', { conference: 'ACC', netRating: null, netRank: null }],
+  ['12', { conference: 'Big 12', netRating: 20.4, netRank: 16 }],
+  ['150', { conference: 'ACC', netRating: 26.1, netRank: 4 }],
+  ['156', null],
+  ['198', { conference: 'Summit', netRating: null, netRank: null }],
+  ['2443', null],
+  ['2483', { conference: 'Big Ten', netRating: 19, netRank: 21 }],
+  ['26', { conference: 'Big Ten', netRating: 24.8, netRank: 7 }],
+  ['57', { conference: 'SEC', netRating: 22.35, netRank: 12 }],
+  ['61', { conference: 'SEC', netRating: 11.2, netRank: 58 }],
+];
+const CREDIT = 'Data provided by CollegeBasketballData.com.';
+{
+  setVendor(TEAMS, RATINGS);
+  const kv = makeKv(), lim = makeLimiter(), env = withKey(kv, { BSD_API_TOKEN: 'bsd-test-token' }); env.CBBD_RATE = lim;
+  kvLog.length = 0;
+  const cold = await boardWith(env, FIVE);
+  eq('X1 a cbb board on a cold cache is 200 with all five games, and its envelope carries the vendor block: ok, season 2027, when the ratings were read (the pinned clock), the vendor host, the credit line, 10 sides and 8 of them joined',
+     [cold.status, cold.games.length, cold.body.cbbd], [200, 5, { ok: true, season: 2027, at: '2026-12-02T04:00:00.000Z', source: 'api.collegebasketballdata.com', credit: CREDIT, sides: 10, joined: 8 }]);
+  eq('X1b the credit line is exactly the vendor\'s wording, and the module exports the same text', [cbbd.CBBD_CREDIT, cold.body.cbbd.credit], [CREDIT, CREDIT]);
+  eq('X2 every side carries what the vendor holds for ITS team, joined by ESPN id = sourceId: a string sourceId, an integer netRating kept as the integer it was sent, a team with no ratings row (Boston College) with a conference and two nulls, a "7.5" string rating and a "52" string rank (Oral Roberts) NOT coerced, a team two rows claim (Creighton) and a team the vendor lacks (LSU New Orleans) null',
+     byId(cold), WANT);
+  eq('X2b ... and the value follows the SIDE it belongs to: in every game each side\'s cbbd is the entry for that side\'s own teamId', cold.games.every(x => [x.home, x.away].every(sd => JSON.stringify(sd.cbbd) === JSON.stringify(WANT.find(w => w[0] === sd.teamId)[1]))), true);
+  eq('X2c ... and the key is PRESENT on every side of every game, null or an object: an absent key is not a null (a client reading side.cbbd must be able to tell "no vendor team" from "never attached" by the envelope, not by a missing key)', sidesOf(cold).every(sd => 'cbbd' in sd), true);
+  eq('X3 only the three fields are ever copied: every joined side has exactly conference, netRank and netRating, and nothing else the vendor sent (its offensive and defensive ratings, colours, logos, venue, mascot, the offense and defense ranks) is anywhere in the response',
+     [sidesOf(cold).filter(sd => sd.cbbd).map(sd => Object.keys(sd.cbbd).sort().join()), ['offensiveRating', 'defensiveRating', 'primaryColor', 'logo.example', 'Mascots', 'currentVenue', 'School1', '"offense"', '"defense"'].filter(w => cold.text.includes(w))],
+     [Array(8).fill('conference,netRank,netRating'), []]);
+  eq('X4 the cold build read the vendor exactly twice, /teams and /ratings/adjusted for season 2027 and nothing else, each with the Bearer key, and asked the rate limiter for exactly those two URLs',
+     [cold.vendor, authOf(cold).sort(), lim.calls.slice().sort()], [[RATINGS_URL, TEAMS_URL], [`Bearer ${KEY}`, `Bearer ${KEY}`], [RATINGS_URL, TEAMS_URL]]);
+  const stored = kvLog.filter(l => l.k === 'cbbd-board:v1:2027');
+  eq('X5 the join was kept in KV once, for an hour, with when the ratings were read: under cbbd-board:v1:2027, TTL 3600, metadata at', [stored.length, stored.map(l => l.o)], [1, [{ expirationTtl: 3600, metadata: { at: '2026-12-02T04:00:00.000Z' } }]]);
+  eq('X5b ... and it holds ONLY the eight teams the vendor has exactly once, by ESPN id (Creighton\'s two rows are left out), each with just the three fields',
+     [Object.keys(JSON.parse(stored[0].v)).sort(), Object.values(JSON.parse(stored[0].v)).every(e => Object.keys(e).sort().join() === 'conference,netRank,netRating')], [['103', '12', '150', '198', '2483', '26', '57', '61'], true]);
+  const n0 = lim.calls.length;
+  const warm = await boardWith(env, FIVE);
+  eq('X6 the next request is served from the kept map: the same envelope and the same values, no vendor read, and the rate limiter is not asked', [warm.body.cbbd, byId(warm), warm.vendor, lim.calls.length - n0], [cold.body.cbbd, WANT, [], 0]);
+  kv.m.delete('cbbd-board:v1:2027'); kv.meta.delete('cbbd-board:v1:2027');
+  const rebuilt = await boardWith(env, FIVE);
+  eq('X6b when the map has expired it is rebuilt from the cached /teams and /ratings/adjusted reads, which still cost the vendor nothing', [rebuilt.body.cbbd.ok, byId(rebuilt), rebuilt.vendor], [true, WANT, []]);
+  kv.m.set('cbbd-board:v1:2027', 'this is not json'); 
+  const mended = await boardWith(env, FIVE);
+  eq('X6c a kept map that does not parse is no memory at all: the board is rebuilt, still ok, and the key now holds a map that parses', [mended.body.cbbd.ok, byId(mended), (() => { try { return typeof JSON.parse(kv.m.get('cbbd-board:v1:2027')); } catch (_) { return 'unparsed'; } })()], [true, WANT, 'object']);
+  kv.m.set('cbbd-board:v1:2027', '[]');
+  const arr = await boardWith(env, FIVE);
+  eq('X6d ... and so is one that parses to an array (a map is an object): rebuilt, not read as a map of nothing', [arr.body.cbbd.ok, arr.body.cbbd.joined], [true, 8]);
+  noKey('X7 the CBBD key is in no board response, header or KV value', cold.text, cold.headers, warm.text, rebuilt.text, kvLog);
+  eq('X7b ... nor is the admin bearer', JSON.stringify([cold.text, cold.headers, warm.text, rebuilt.text, kvLog]).includes(ADMIN), false);
+}
+// A board that could not be given its values is still the board: 200, every game, the envelope says why, and NO side carries a cbbd key.
+{
+  const attached = (r) => [r.status, r.games.length, r.body?.cbbd, sidesOf(r).some(sd => 'cbbd' in sd)];
+  const miss = (why, extra = {}) => [200, 5, { ok: false, why, season: 2027, ...extra }, false];
+  setVendor(TEAMS, RATINGS);
+  const noKeyEnv = { KALI_CACHE: makeKv(), CBBD_RATE: makeLimiter(), FIELD_MCP_SECRET: ADMIN, BSD_API_TOKEN: 'bsd-test-token' };
+  const a = await boardWith(noKeyEnv, FIVE);
+  eq('X8 no CBBD_API_KEY: the board is served and the envelope says teams-key-missing, with no vendor read, no side with a cbbd key and nothing kept', [attached(a), a.vendor, [...noKeyEnv.KALI_CACHE.m.keys()].filter(k => k.startsWith('cbbd-board'))], [miss('teams-key-missing'), [], []]);
+  const b = await boardWith({ CBBD_API_KEY: KEY, CBBD_RATE: makeLimiter(), FIELD_MCP_SECRET: ADMIN, BSD_API_TOKEN: 'bsd-test-token' }, FIVE);
+  eq('X8b no KALI_CACHE binding: cache-missing, and the vendor is NOT asked (a board without a cache would otherwise spend the pool on every request)', [attached(b), b.vendor], [miss('cache-missing'), []]);
+  const c = await boardWith(withKey(makeKv({ failGet: true }), { BSD_API_TOKEN: 'bsd-test-token' }), FIVE);
+  eq('X8c a KV that cannot be read: cache-unreadable, the vendor is not asked, and nothing the failure said reaches the response', [attached(c), c.vendor, c.text.includes(SECRET_DETAIL)], [miss('cache-unreadable'), [], false]);
+  const kvW = makeKv({ failPut: true });
+  const d = await boardWith(withKey(kvW, { BSD_API_TOKEN: 'bsd-test-token' }), FIVE);
+  eq('X8d a KV that cannot be WRITTEN still serves the values just built: ok, 8 of 10 joined (the join is not lost with the cache)', [d.status, d.body.cbbd.ok, d.body.cbbd.joined, byId(d)], [200, true, 8, WANT]);
+  const kvBoom = { ...makeKv(), getWithMetadata: async () => ({ get value() { throw new Error(`boom ${SECRET_DETAIL}`); } }) };
+  const boom = await boardWith(withKey(kvBoom, { BSD_API_TOKEN: 'bsd-test-token' }), FIVE);
+  eq('X8e a failure no named case covers (a KV answer whose value throws when read) is still contained: the board is 200 with every game, the envelope says why: error, and what the failure said is not in the response', [attached(boom), boom.text.includes(SECRET_DETAIL)], [miss('error'), false]);
+  setVendor(TEAMS, RATINGS, { [RATINGS_URL]: { status: 429, text: 'Monthly call quota exceeded.' } });
+  const kv429 = makeKv();
+  const e = await boardWith(withKey(kv429, { BSD_API_TOKEN: 'bsd-test-token' }), FIVE);
+  eq('X9 the vendor refuses the ratings (429): ratings-429, nothing kept, no side with a cbbd key, and the vendor\'s words are nowhere in the response', [attached(e), [...kv429.m.keys()].filter(k => k.startsWith('cbbd-board')), e.text.includes('quota')], [miss('ratings-429'), [], false]);
+  setVendor(TEAMS, RATINGS, { [TEAMS_URL]: { status: 401, text: 'nope' } });
+  eq('X9b the vendor refuses the key on /teams (401): teams-401', attached(await boardWith(withKey(makeKv(), { BSD_API_TOKEN: 'bsd-test-token' }), FIVE)), miss('teams-401'));
+  setVendor({ error: 'not a list' }, RATINGS);
+  eq('X9c /teams answers an object, not an array: teams-not-an-array', attached(await boardWith(withKey(makeKv(), { BSD_API_TOKEN: 'bsd-test-token' }), FIVE)), miss('teams-not-an-array'));
+  setVendor(TEAMS, [], {});
+  { const r = await boardWith(withKey(makeKv(), { BSD_API_TOKEN: 'bsd-test-token' }), FIVE); eq('X9d /ratings/adjusted answers an empty list: the board is ok and 8 sides are still joined, each with its conference and two nulls (no rating is not a rating of zero)', [r.body.cbbd.ok, r.body.cbbd.joined, byId(r).filter(x => x[1]).every(x => x[1].netRating === null && x[1].netRank === null)], [true, 8, true]); }
+  setVendor([], RATINGS);
+  eq('X9e /teams answers an empty list (a season the vendor has no teams for): no-teams-for-season, and nothing kept', attached(await boardWith(withKey(makeKv(), { BSD_API_TOKEN: 'bsd-test-token' }), FIVE)), miss('no-teams-for-season'));
+  setVendor(TEAMS, RATINGS);
+  const kvBad = makeKv(); kvBad.m.set(TEAMS_URL, '<html>not json</html>'); kvBad.meta.set(TEAMS_URL, { at: '2026-12-02T03:00:00.000Z' });
+  eq('X9f a cached /teams that is not JSON (a corrupted store): teams-not-json, named, not a platform error', attached(await boardWith(withKey(kvBad, { BSD_API_TOKEN: 'bsd-test-token' }), FIVE)), miss('teams-not-json'));
+}
+// What decides whether to read at all: the board's own day, the number of games, and the sport.
+{
+  setVendor(TEAMS, RATINGS);
+  const env = () => withKey(makeKv(), { BSD_API_TOKEN: 'bsd-test-token' });
+  const past = await boardWith(env(), FIVE, '2026-05-01');
+  eq('X10 a board for another season (2026-05-01 is season 2026; the clock says 2027) gets no values and reads nothing from the vendor, so a client walking dates cannot spend the shared pool a season at a time', [past.status, past.body.cbbd, past.vendor, sidesOf(past).some(sd => 'cbbd' in sd)], [200, { ok: false, why: 'not-the-current-season', season: 2026 }, [], false]);
+  const june = await boardWith(env(), FIVE, '2027-06-30');
+  const july = await boardWith(env(), FIVE, '2027-07-01');
+  eq('X10b the season turns over on July 1: 2027-06-30 is still season 2027 (values), 2027-07-01 is 2028 (none)', [june.body.cbbd.ok, july.body.cbbd.why, july.body.cbbd.season], [true, 'not-the-current-season', 2028]);
+  const future = await boardWith(env(), FIVE, '2027-01-15');
+  eq('X10c a day later in THIS season (2027-01-15) gets the values: season 2027, ok', [future.body.cbbd.ok, future.body.cbbd.season], [true, 2027]);
+  eq('X10d the season of a day: 2026-12-02 and 2027-06-30 are 2027, 2027-07-01 is 2028, 2026-01-01 is 2026, and text that is not a day (garbage, a month 13 or 00, text before or after the day) is null',
+     ['2026-12-02', '2027-06-30', '2027-07-01', '2026-01-01', 'garbage', '2026-13-01', '', null, 'x2026-12-02', '2026-12-02T12:00:00Z', '2026-00-10'].map(d => cbbd.cbbdSeasonOf(d)), [2027, 2027, 2028, 2026, null, null, null, null, null, null, null]);
+  eq('X10e the day is checked before anything is read: a board whose date is not a day is not-a-day (no season, so no vendor read), and a real day with no cache binding says cache-missing with its season', [await cbbd.cbbdBoard([], 'garbage', {}), await cbbd.cbbdBoard([], '2026-12-02', {})], [{ ok: false, why: 'date-not-a-day' }, { ok: false, why: 'cache-missing', season: 2027 }]);
+  const e0 = env();
+  const none = await boardWith(e0, []);
+  eq('X11 a board with no games reads nothing from the vendor and has no cbbd in its envelope', [none.status, none.games.length, 'cbbd' in none.body, none.vendor], [200, 0, false, []]);
+}
+// The ambiguity and kind rules of the join, on rows built to hit each one.
+{
+  const T = [VT(11, '26', 'Big Ten'), VT(13, '57', ''), VT(14, '150', 'ACC'), VT(16, 61, 'SEC'), VT(12, '2483', 'Big Ten')];
+  const R = [VR(11, 'Big Ten', 24.8, 7), VR(11, 'Big Ten', 99, 1), VR(13, 'SEC', 22.35, 12), { ...VR(14, 'ACC', 26.1, 4), rankings: undefined }, VR(16, 'SEC', 11.2, 58), VR(12, 'Big Ten', null, 21)];
+  setVendor(T, R);
+  const r = await boardWith(withKey(makeKv(), { BSD_API_TOKEN: 'bsd-test-token' }), FIVE);
+  const got = Object.fromEntries(byId(r));
+  eq('X12 a team two ratings rows claim has NO rating (not the first, not the last): UCLA keeps its conference and has two nulls', got['26'], { conference: 'Big Ten', netRating: null, netRank: null });
+  eq('X12b an empty conference is null, not an empty string, and the numbers are still sent: Florida', got['57'], { conference: null, netRating: 22.35, netRank: 12 });
+  eq('X12c a ratings row with no rankings has a null rank and keeps its rating: Duke', got['150'], { conference: 'ACC', netRating: 26.1, netRank: null });
+  eq('X12d a NUMERIC sourceId (61) joins the string id ESPN sends ("61"), and a null netRating is null, not 0: Georgia and Oregon', [got['61'], got['2483']], [{ conference: 'SEC', netRating: 11.2, netRank: 58 }, { conference: 'Big Ten', netRating: null, netRank: 21 }]);
+}
+// The pure functions, by themselves.
+{
+  const m = cbbd.cbbdBoardMap([VT(1, 'a', 'X'), VT(2, 'a', 'Y'), VT(3, 'b', 'Z'), null, 'junk', { id: 4 }, { id: 5, sourceId: '' }, { id: 6, sourceId: null }], [VR(3, 'Z', 1.5, 2), null, 7]);
+  eq('X13 cbbdBoardMap: a sourceId two rows claim is left out and counted, rows that are not objects or hold no sourceId are skipped, and a prototype-looking key is an ordinary key', [Object.keys(m.map), m.teams, m.ambiguous, m.map.b],
+     [['b'], 1, 1, { conference: 'Z', netRating: 1.5, netRank: 2 }]);
+  const nf = cbbd.cbbdBoardMap([VT(7, 'c', 'W')], [VR(7, 'W', Infinity, NaN)]).map.c;
+  eq('X13c a rating or a rank that is not a finite number (Infinity, NaN: not reachable from JSON, so tested on the function) is null, not passed on', [nf.conference, nf.netRating === null, nf.netRank === null], ['W', true, true]);
+  const p = cbbd.cbbdBoardMap([VT(1, '__proto__', 'X')], []);
+  eq('X13b ... a vendor sourceId of "__proto__" is a key like any other and does not touch the prototype', [Object.keys(p.map), Object.getPrototypeOf(p.map), ({}).conference === undefined], [['__proto__'], null, true]);
+  const g = [{ home: { teamId: 'b' }, away: { teamId: null } }, { home: { teamId: 'zzz' }, away: { teamId: 'b' } }, { home: null, away: {} }];
+  const att = cbbd.cbbdAttach(g, m.map);
+  eq('X14 cbbdAttach: counts sides and joins, a null teamId and an unknown one are null, a side that is not an object is skipped, and a joined side gets a COPY (changing it does not change the map)',
+     [att, g[0].home.cbbd, g[0].away.cbbd, g[1].home.cbbd, g[1].away.cbbd, g[2].away.cbbd], [{ sides: 5, joined: 2 }, { conference: 'Z', netRating: 1.5, netRank: 2 }, null, null, { conference: 'Z', netRating: 1.5, netRank: 2 }, null]);
+  const parsed = JSON.parse(JSON.stringify(m.map));
+  const gp = [{ home: { teamId: 'constructor' }, away: { teamId: 'hasOwnProperty' } }, { home: { teamId: 'toString' }, away: { teamId: 'b' } }];
+  eq('X14c a map read back from KV is a plain object, so a side whose teamId is a name every object has (constructor, hasOwnProperty, toString) is NOT a team: null, and the real team beside it is joined', [cbbd.cbbdAttach(gp, parsed), gp[0].home.cbbd, gp[0].away.cbbd, gp[1].home.cbbd, gp[1].away.cbbd.conference], [{ sides: 4, joined: 1 }, null, null, null, 'Z']);
+  g[0].home.cbbd.conference = 'changed';
+  eq('X14b ... the map is unchanged after a side\'s copy is changed', m.map.b.conference, 'Z');
 }
 
 // ═════════════════════════ the deploy wiring ═════════════════════════════════════════════════════════════════════════

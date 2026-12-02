@@ -304,3 +304,149 @@ export async function cbbdServe(req, env, cors0) {
   }
   return ok(body, 'relay-cbbd', at, rem);
 }
+
+// ── THE BOARD'S VALUES (2026-12-02) ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+// GET /v2/games?sport=cbb carries, on each side, three of the vendor's own numbers for that team: the conference its /teams row names, and the netRating and national rank (`rankings.net`, as
+// netRank) its /ratings/adjusted row holds. The owner's choice of 2026-12-02 ("a CBBD value on each college-basketball card", docs/CC-CMD-2026-12-02-cbb-client-step-2.md, option C). It is the small,
+// purpose-built answer the route's header (above) says Step 2 serves instead of /cbbd's stored responses: the vendor's Terms of Use section 4 allows "reasonable portions of factual API Data as part of a
+// larger product" server-side, and whether three numbers per team are such a portion is for human review (Rule 45), not decided here.
+//
+// FORWARDED AS SENT (RELAY-IS-DUMB, Rule 47). Nothing here adds, ranks, rounds, compares or thresholds: a neutral data vendor publishes these numbers, and they ride a pull, never a push. A side the
+// vendor has no team for says so with null, a value that is not a finite number is null (never coerced: "7" is not 7), and a key two rows claim is refused instead of resolved, so nothing is guessed.
+//
+// THE JOIN is ESPN's team id (the side's `teamId`) = the vendor's /teams `sourceId`, then the team row's `id` = the ratings row's `teamId`. MEASURED on a runner 2026-12-02 (outbox/cbb-board-probe-latest.txt,
+// 71 events, 142 sides, season 2027): 134 of the 142 sides matched, none twice, the other 8 matched none; all 365 ratings rows have a team row and all 365 team rows a rating.
+//
+// WHERE THE NUMBERS COME FROM: the same reads the /cbbd route makes, through the same keyed, KV-cached, rate-limited path (cbbdServe), for the CURRENT season only: /teams?season= (a day) and
+// /ratings/adjusted?season= (six hours). Those two URLs are already in the table above, so the ceiling worstCaseMonthlyCalls() computes does not move, and a board for another season reads nothing (a
+// public route that took any date would spend the shared pool one season at a time). The join is kept as a compact map in KV for an hour (BOARD_TTL), so a board request is one KV read, not two reads of
+// 495 KB and 68 KB; the map adds at most that hour to the age of the ratings it was built from, and `at` says when those ratings were read from the vendor.
+//
+// A FAILURE IS NAMED, NOT HIDDEN, AND NEVER BREAKS THE BOARD. The board is ESPN's and is served whatever happens here; when no values could be attached the envelope says `cbbd: { ok: false, why }` and
+// no side carries a `cbbd` key. Nothing a vendor or a thrown error says reaches a response or the log (only the error's name is logged).
+//
+// CONSUMER: field-tonight (the page that shows a card per game), in progress 2026-12-02. STAGED until it deploys (Rules 63, 74). Verify: cbb-live-verify.yml, check `v2-cbbd-values`.
+export const CBBD_CREDIT = 'Data provided by CollegeBasketballData.com.';
+const BOARD_KEY = 'cbbd-board:v1:';   // KV key prefix of the compact join map; the season follows
+const BOARD_TTL = 3600;
+const isRow = (r) => r !== null && typeof r === 'object';
+const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
+const idOf = (v) => (v === undefined || v === null ? null : String(v).trim());
+
+// The season (the vendor's ending year) a YYYY-MM-DD day belongs to, or null when the text is not a day: July starts the next season, as the vendor's year does (2026-12-02 is season 2027).
+export function cbbdSeasonOf(day) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(day));
+  if (m === null) return null;
+  const month = Number(m[2]);
+  return month >= 1 && month <= 12 ? Number(m[1]) + (month >= 7 ? 1 : 0) : null;
+}
+
+// The vendor's /teams rows and /ratings/adjusted rows for one season (arrays) -> { map, teams, ambiguous }: map is ESPN team id -> { conference, netRating, netRank }, one entry per vendor team.
+// A team row whose sourceId another row also holds is left out and counted (a side with that id then reads null); a ratings row whose teamId another row also holds counts as no rating.
+export function cbbdBoardMap(teams, ratings) {
+  const rated = new Map();
+  for (const r of ratings) {
+    if (!isRow(r)) continue;
+    const k = idOf(r.teamId);
+    if (k === null || k === '') continue;
+    rated.set(k, rated.has(k) ? null : r);
+  }
+  const claimed = new Map();
+  for (const t of teams) {
+    if (!isRow(t)) continue;
+    const k = idOf(t.sourceId);
+    if (k === null || k === '') continue;
+    claimed.set(k, claimed.has(k) ? null : t);
+  }
+  const map = Object.create(null);
+  let ambiguous = 0;
+  for (const [espnId, t] of claimed) {
+    if (t === null) { ambiguous++; continue; }
+    const rk = idOf(t.id);
+    const r = rk !== null && rated.has(rk) ? rated.get(rk) : null;
+    map[espnId] = {
+      conference: typeof t.conference === 'string' && t.conference.trim() !== '' ? t.conference : null,
+      netRating: r !== null && isNum(r.netRating) ? r.netRating : null,
+      netRank: r !== null && isRow(r.rankings) && isNum(r.rankings.net) ? r.rankings.net : null,
+    };
+  }
+  return { map, teams: claimed.size - ambiguous, ambiguous };
+}
+
+// Put the map's values on the sides of the board's games, in place: side.cbbd is { conference, netRating, netRank } for a side the map holds and null for one it does not (a team the vendor has no row
+// for, a team two rows claim, or a side ESPN gave no team id). Only those three fields are ever copied. Returns how many sides there were and how many were joined.
+export function cbbdAttach(games, map) {
+  let sides = 0, joined = 0;
+  for (const g of games) {
+    for (const side of [g.home, g.away]) {
+      if (!isRow(side)) continue;
+      sides++;
+      const k = idOf(side.teamId);
+      if (k !== null && k !== '' && Object.hasOwn(map, k)) {
+        side.cbbd = { conference: map[k].conference, netRating: map[k].netRating, netRank: map[k].netRank };
+        joined++;
+      } else side.cbbd = null;
+    }
+  }
+  return { sides, joined };
+}
+
+// One vendor read through the /cbbd path (keyed, KV-cached, rate-limited, fail closed), as data: { ok: true, rows, at } or { ok: false, why } with why = `<name>-<what the route said>` (key-missing,
+// cache-unreadable, 429, not-json, ...). `at` is when the relay read the rows from the vendor (the route's own stamp), or null when it does not say.
+async function cbbdRows(name, path, params, env, now) {
+  const resp = await cbbdServe(cbbdUrl(path, params, now), env, {});
+  if (resp.status !== 200) {
+    const code = resp.headers.get('X-RELAY-Error');
+    return { ok: false, why: `${name}-${typeof code === 'string' && code.startsWith('cbbd-') ? code.slice('cbbd-'.length) : resp.status}` };
+  }
+  let rows;
+  try { rows = await resp.json(); } catch (_) { return { ok: false, why: `${name}-not-json` }; }
+  if (!Array.isArray(rows)) return { ok: false, why: `${name}-not-an-array` };
+  const at = resp.headers.get('X-FIELD-Data-Written-At');
+  return { ok: true, rows, at: typeof at === 'string' ? at : null };
+}
+
+// The join map for one season: from KV when it is there, else built from the two cached reads and kept. { ok: true, map, at } or { ok: false, why }. A cache that cannot be READ is not a miss: building
+// from the vendor would spend the pool on every request of a KV outage, so it is a named failure and the vendor is not asked (the rule cbbdServe holds for its own cache).
+export async function cbbdBoardValues(env, season, now = new Date()) {
+  const kv = env.KALI_CACHE;
+  if (!kv) return { ok: false, why: 'cache-missing' };
+  const key = BOARD_KEY + season;
+  let got;
+  try { got = await kv.getWithMetadata(key); } catch (e) {
+    console.error('[CBBD] board map read failed:', e && e.name);
+    return { ok: false, why: 'cache-unreadable' };
+  }
+  if (got && typeof got.value === 'string') {
+    let kept = null;
+    try { kept = JSON.parse(got.value); } catch (_) { kept = null; }   // a value that does not parse is no memory at all: it is rebuilt below
+    if (isRow(kept) && !Array.isArray(kept)) return { ok: true, map: kept, at: got.metadata && typeof got.metadata.at === 'string' ? got.metadata.at : null };
+  }
+  const params = new URLSearchParams({ season: String(season) });
+  const [teams, ratings] = await Promise.all([cbbdRows('teams', '/teams', params, env, now), cbbdRows('ratings', '/ratings/adjusted', params, env, now)]);
+  if (!teams.ok) return teams;
+  if (!ratings.ok) return ratings;
+  const { map } = cbbdBoardMap(teams.rows, ratings.rows);
+  if (Object.keys(map).length === 0) return { ok: false, why: 'no-teams-for-season' };
+  try { await kv.put(key, JSON.stringify(map), { expirationTtl: BOARD_TTL, metadata: { at: ratings.at } }); } catch (e) {
+    console.error('[CBBD] board map write failed:', e && e.name);   // the map was just built: serve it, and the next request builds it again from the cached reads
+  }
+  return { ok: true, map, at: ratings.at };
+}
+
+// What /v2/games calls for a cbb board: attach the values to the games' sides in place and return the envelope's `cbbd` object. Never throws; says why when it attached nothing, and then no side has a
+// `cbbd` key. `date` is the board's own day: only the CURRENT season's board gets values.
+export async function cbbdBoard(games, date, env, now = new Date()) {
+  const season = cbbdSeasonOf(date);
+  if (season === null) return { ok: false, why: 'date-not-a-day' };
+  if (season !== cbbdSeasonOf(now.toISOString().slice(0, 10))) return { ok: false, why: 'not-the-current-season', season };
+  try {
+    const v = await cbbdBoardValues(env, season, now);
+    if (!v.ok) return { ok: false, why: v.why, season };
+    const { sides, joined } = cbbdAttach(games, v.map);
+    return { ok: true, season, at: v.at, source: new URL(CBBD_BASE).host, credit: CBBD_CREDIT, sides, joined };
+  } catch (e) {
+    console.error('[CBBD] board values failed:', e && e.name);
+    return { ok: false, why: 'error', season };
+  }
+}
