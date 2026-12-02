@@ -80,6 +80,16 @@ jobs:
           python3 scripts/mutate-push-lands.py
           python3 scripts/check-push-lands.py
 
+      # docs/CC-CMD-2026-12-02-ancestor-guard-false-green-on-conflict.md. The step above reads each loop as TEXT and calls the is-ancestor
+      # form safe, and it is not: when `git pull --rebase` stops on a conflict, HEAD is left at origin/main's own tip, the guard is true,
+      # and a step that stages a fixed-name file ends GREEN with this run's artifact lost (23 workflows did, measured 2026-12-02). This RUNS
+      # every commit step in .github/workflows against a real conflict (a bare origin, two clones, another run changing the same file
+      # first) in about 15 seconds. Its mutants (about 3 minutes) run in deploy.yml's pre-deploy gates, as the other slow ones do.
+      - name: every commit step lands over a conflict or ends red, never green with the artifact lost
+        run: |
+          node scripts/check-ancestor-guard-census.mjs --self-test
+          node scripts/check-ancestor-guard-census.mjs
+
       # scripts/probe-commit-retry.sh is the loop 74 workflows end in (55 directly, 19 through
       # _reusable-probe.yml). Its check ran only in deploy.yml (paths: src/**, wrangler.toml,
       # workers/**) and in _reusable-probe.yml, so an edit confined to scripts/ was verified by

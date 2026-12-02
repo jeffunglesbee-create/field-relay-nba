@@ -279,6 +279,11 @@ jobs:
           node scripts/check-cbb-commit-step.mjs
           node scripts/mutate-cbb-commit-step.mjs
 
+      # docs/CC-CMD-2026-12-02-ancestor-guard-false-green-on-conflict.md: the census (guards.yml runs it, with its self-test) RUNS every
+      # commit step in .github/workflows against a real conflict; this is its Rule 90 half, 26 mutants that each must turn its self-test red.
+      - name: every commit step lands over a conflict or ends red, and the check can fail
+        run: node scripts/mutate-ancestor-guard-census.mjs
+
       # /identity/mismatches is the diagnostic the Saturday probe reads. It joined on resolved pair keys
       # alone and reported 0 of 80 on a slate the relay's own join solves 73 of and the backfill's
       # matcher 80 of (2026-10-29, docs/CC-CMD-2026-10-19-cfb-saturday-coverage-and-join-probe.md,
