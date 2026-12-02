@@ -272,6 +272,8 @@ jobs:
           node scripts/mutate-cbbd-proxy.mjs
           node scripts/cbb-live-verify.mjs --self-test
           node scripts/mutate-cbb-live-verify.mjs
+          node scripts/cbbd-limiter-verify.mjs --self-test
+          node scripts/mutate-cbbd-limiter-verify.mjs
           node scripts/check-cbb-sinks.mjs
           node scripts/mutate-cbb-sinks.mjs
           node scripts/check-cbb-commit-step.mjs

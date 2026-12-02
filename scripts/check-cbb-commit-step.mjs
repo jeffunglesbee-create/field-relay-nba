@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * The "Commit the artifact" step of the two college-basketball runner workflows (cbb-source-probe.yml, cbb-live-verify.yml), RUN, not read (2026-12-02).
+ * The "Commit the artifact" step of the college-basketball runner workflows (cbb-source-probe.yml, cbb-live-verify.yml and, from 2026-12-02, cbbd-limiter-verify.yml), RUN, not read (2026-12-02).
  *
  * WHY. The first version of these steps carried an inline retry loop. A review ran it against a local bare origin and found that it ended GREEN with the artifact lost: when `git pull --rebase`
  * stops on a conflict, HEAD is left detached at origin/main's own tip, and `git merge-base --is-ancestor HEAD origin/main` is TRUE for HEAD == tip. Both workflows write a fixed,
@@ -30,6 +30,7 @@ import { join, resolve } from 'node:path';
 const WF = [
   { name: 'cbb-source-probe', yml: resolve(process.env.YML_PROBE || '.github/workflows/cbb-source-probe.yml') },
   { name: 'cbb-live-verify', yml: resolve(process.env.YML_VERIFY || '.github/workflows/cbb-live-verify.yml') },
+  { name: 'cbbd-limiter-verify', yml: resolve(process.env.YML_LIMITER || '.github/workflows/cbbd-limiter-verify.yml') },
 ];
 const work = mkdtempSync(join(tmpdir(), 'cbb-commit-step-'));
 process.on('exit', () => rmSync(work, { recursive: true, force: true }));
@@ -116,6 +117,6 @@ for (const wf of WF) {
 }
 
 finished = true;
-console.log(`COVERAGE: ${total} assertions: the "Commit the artifact" step of 2 workflows run under bash -e -o pipefail against a local bare origin in 5 scenarios each (conflict, unrelated, rejected, crash-only, nothing), plus the concurrency block and \`if: always()\` as text. NOT covered: GitHub's real remote (hooks, branch protection, the token), a conflict on a file that is not a regenerated -latest (the shared script aborts those by design), and two runs that interleave inside the step.`);
+console.log(`COVERAGE: ${total} assertions: the "Commit the artifact" step of ${WF.length} workflows run under bash -e -o pipefail against a local bare origin in 5 scenarios each (conflict, unrelated, rejected, crash-only, nothing), plus the concurrency block and \`if: always()\` as text. NOT covered: GitHub's real remote (hooks, branch protection, the token), a conflict on a file that is not a regenerated -latest (the shared script aborts those by design), and two runs that interleave inside the step.`);
 console.log(`${passed} of ${total} passed.`);
 process.exit(passed === total ? 0 : 1);
