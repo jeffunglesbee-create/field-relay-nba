@@ -684,6 +684,14 @@ const board = async (sport, events, date = '2026-12-01') => {
      [[g[E.overtimeFinal.id].home.score, g[E.overtimeFinal.id].away.score], g[E.overtimeFinal.id].linescores, g[E.rankedFinal.id].linescores, g[E.halftime.id].linescores],
      [[sc(E.overtimeFinal, 'home'), sc(E.overtimeFinal, 'away')], { home: ls(E.overtimeFinal, 'home'), away: ls(E.overtimeFinal, 'away') }, { home: ls(E.rankedFinal, 'home'), away: ls(E.rankedFinal, 'away') }, { home: ls(E.halftime, 'home'), away: ls(E.halftime, 'away') }]);
   eq('V5b ... checked against the numbers ESPN sent: 68-61 after three periods (26, 32, 10 and 27, 31, 3)', [g[E.overtimeFinal.id].home.score, g[E.overtimeFinal.id].away.score, g[E.overtimeFinal.id].linescores], [68, 61, { home: [26, 32, 10], away: [27, 31, 3] }]);
+  // teamId (2026-12-02): ESPN's team id as sent, on the side ESPN put it. The literal ids are the captured events' own (UCLA 26 and Oregon 2483, Florida 57 and Duke 150, Arizona 12 and LSU New Orleans 2443,
+  // Georgia 61 and Boston College 103), so the assertion is not a comparison of the output with itself; V10b compares against the raw events, so a home/away swap fails there.
+  const idsOf = (id) => [g[id].home.teamId, g[id].away.teamId];
+  const rawIds = (e) => ['home', 'away'].map(side => e.competitions[0].competitors.find(c => c.homeAway === side).team.id);
+  eq('V10 teamId is ESPN\'s team id, a string, per side: halftime 26 and 2483, in progress 57 and 150, ranked final 12 and 2443, overtime final 61 and 103',
+     [E.halftime, E.inProgress, E.rankedFinal, E.overtimeFinal].map(e => idsOf(e.id)), [['26', '2483'], ['57', '150'], ['12', '2443'], ['61', '103']]);
+  eq('V10b ... and each is what the raw event says for that side (read off the captured events, not off the adapter), all five games including the canceled one',
+     [E.halftime, E.inProgress, E.canceled, E.rankedFinal, E.overtimeFinal].map(e => idsOf(e.id)), [E.halftime, E.inProgress, E.canceled, E.rankedFinal, E.overtimeFinal].map(rawIds));
 }
 // The other fields, against what ESPN sent (read off the raw events, not off the adapter).
 {
@@ -701,6 +709,10 @@ const board = async (sport, events, date = '2026-12-01') => {
   const noRank = { ...E.inProgress, id: 'syn-norank', competitions: [{ ...E.inProgress.competitions[0], competitors: E.inProgress.competitions[0].competitors.map(t => t.homeAway === 'home' ? (({ curatedRank, ...rest }) => rest)(t) : { ...t, curatedRank: {} }) }] };
   const nr = await board('cbb', [noRank]);
   eq('V9 SYNTHETIC (every real competitor carried a rank): a side with no curatedRank key, and one with an empty curatedRank, are both null AND the key is present on both sides (so a client reading `side.curatedRank` gets null, and an omitted key does not pass for it)', [nr.status, nr.games.map(x => [x.home.curatedRank, x.away.curatedRank, 'curatedRank' in x.home, 'curatedRank' in x.away])], [200, [[null, null, true, true]]]);
+  // A side ESPN sent no team id for: null with the key present, not undefined, not '' and not a throw (the join below treats null as "no vendor team", never as a key).
+  const noId = { ...E.inProgress, id: 'syn-noid', competitions: [{ ...E.inProgress.competitions[0], competitors: E.inProgress.competitions[0].competitors.map(t => t.homeAway === 'home' ? { ...t, team: (({ id, ...rest }) => rest)(t.team) } : t) }] };
+  const ni = await board('cbb', [noId]);
+  eq('V10c SYNTHETIC (every real competitor carried a team id): a home side whose team has no id is null, the key present on both sides, and the other side keeps its id (150 is Duke)', [ni.status, ni.games.map(x => [x.home.teamId, x.away.teamId, 'teamId' in x.home, 'teamId' in x.away])], [200, [[null, '150', true, true]]]);
 }
 // SYNTHETIC (no such event was on the board): a live game in each overtime, and one not yet started.
 {
@@ -723,6 +735,8 @@ const board = async (sport, events, date = '2026-12-01') => {
      [['Q1', 'Q3', 'Q4', 'OT'], ['AFL', 'AFL', 'AFL', 'AFL'], false, ['https://site.api.espn.com/apis/site/v2/sports/australian-football/afl/scoreboard?dates=20261201']]);
   const f = await board('nfl', []);
   eq('V7d the football board\'s URL is unchanged: dates only, no groups or limit', f.espn, ['https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261201']);
+  eq('V7g the three other sports on the basketball adapter carry NO teamId key on either side (it is cbb only, like curatedRank): WNBA, NBA and AFL boards of five, two and four live games',
+     [w, n, af].map(b => [b.games.length, b.games.some(x => 'teamId' in x.home || 'teamId' in x.away)]), [[5, false], [2, false], [4, false]]);
 }
 
 // ═════════════════════════ the deploy wiring ═════════════════════════════════════════════════════════════════════════

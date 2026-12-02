@@ -288,6 +288,14 @@ const M = [
   [INDEX, 'an unranked team is 0, not the 99 ESPN sends', "...(isCbb ? { curatedRank: home.curatedRank?.current ?? null } : {}),", "...(isCbb ? { curatedRank: (home.curatedRank?.current === 99 ? 0 : home.curatedRank?.current) ?? null } : {}),"],
   [INDEX, 'the rank on every basketball sport', "...(isCbb ? { curatedRank: home.curatedRank?.current ?? null } : {}),", "...({ curatedRank: home.curatedRank?.current ?? null }),"],
   [INDEX, 'the final of a cbb game is `final`', "(sportKey === 'nba' ? 'final' : 'post')", "(sportKey === 'nba' || sportKey === 'cbb' ? 'final' : 'post')"],
+  // ── teamId (2026-12-02) ──────────────────────────────────────────────────────────────────────────────────────
+  [INDEX, 'the home teamId is omitted', "            ...(isCbb ? { teamId: home.team?.id ?? null } : {}),\n", ""],
+  [INDEX, 'the away teamId is omitted', "            ...(isCbb ? { teamId: away.team?.id ?? null } : {}),\n", ""],
+  [INDEX, 'the home teamId is the away side\'s', "{ teamId: home.team?.id ?? null }", "{ teamId: away.team?.id ?? null }"],
+  [INDEX, 'the away teamId is the home side\'s', "{ teamId: away.team?.id ?? null }", "{ teamId: home.team?.id ?? null }"],
+  [INDEX, 'a home side with no team id is 0, not null', "{ teamId: home.team?.id ?? null }", "{ teamId: home.team?.id ?? 0 }"],
+  [INDEX, 'the home teamId is a number', "{ teamId: home.team?.id ?? null }", "{ teamId: Number(home.team?.id) ?? null }"],
+  [INDEX, 'the teamId is on every basketball sport', "...(isCbb ? { teamId: home.team?.id ?? null } : {}),", "...({ teamId: home.team?.id ?? null }),"],
   // ── .github/workflows/deploy.yml ───────────────────────────────────────────────────────────────────────────────────
   ['deploy.yml', 'CBBD_API_KEY missing from the secrets list', "            DATAIMPULSE_PASS\n            CBBD_API_KEY\n        env:", "            DATAIMPULSE_PASS\n        env:"],
   ['deploy.yml', 'CBBD_API_KEY has no env mapping', "          CBBD_API_KEY: ${{ secrets.CBBD_API_KEY }}\n", ""],

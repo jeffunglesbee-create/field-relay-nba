@@ -1902,6 +1902,9 @@ function adaptESPNBasketball(ev, sportKey = 'wnba') {
             name:  home.team?.displayName  || '',
             abbr:  home.team?.abbreviation || '',
             score: parseInt(home.score) || 0,
+            // teamId (cbb only, 2026-12-02): ESPN's own team id as sent, a string ('156' is Creighton). All 142 sides on the 2026-12-02 board carried one, and it is the key the vendor's /teams rows
+            // carry as `sourceId`: 134 of the 142 sides matched a vendor team, none matched twice, the other 8 matched none (outbox/cbb-board-probe-latest.txt names them). null when ESPN sends none.
+            ...(isCbb ? { teamId: home.team?.id ?? null } : {}),
             // The poll rank ESPN shows, as it sends it (1-25 ranked, 99 unranked; measured 2026-12-02: all 704 competitors over seven boards carried it
             // (every one from a live, final or canceled event: none was scheduled), and on the fullest board 151 of 152 were 99), forwarded as adaptESPNFootball does. Which poll it is, ESPN does not say here.
             // cbb only: the other sports on this adapter have none.
@@ -1911,6 +1914,7 @@ function adaptESPNBasketball(ev, sportKey = 'wnba') {
             name:  away.team?.displayName  || '',
             abbr:  away.team?.abbreviation || '',
             score: parseInt(away.score) || 0,
+            ...(isCbb ? { teamId: away.team?.id ?? null } : {}),
             ...(isCbb ? { curatedRank: away.curatedRank?.current ?? null } : {}),
         },
         periodNum:   period,

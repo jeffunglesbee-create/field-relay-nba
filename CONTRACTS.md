@@ -1154,7 +1154,10 @@ seen was 76). There is NO independent count of Division I games to compare eithe
 ```
 FieldGame (cbb) = the FieldGame of the other basketball boards, with:
   league        'NCAAM' (ESPN's own abbreviation for the board, leagues[0].abbreviation, read 2026-12-02), not the adapter's WNBA default
-  home/away     { name, abbr, score: number, curatedRank: number | null }
+  home/away     { name, abbr, score: number, teamId: string | null, curatedRank: number | null }
+                teamId is ESPN's team id as sent, a string ('156' is Creighton; the captured events carry 26 UCLA, 2483 Oregon, 57 Florida, 150 Duke, 12 Arizona, 61 Georgia, 103 Boston College). All 142 sides on the 2026-12-02 board carried one.
+                It is the key the vendor's /teams rows carry as `sourceId` (measured on a runner 2026-12-02, outbox/cbb-board-probe-latest.txt: 134 of the 142 sides matched a vendor team, none matched twice, 8 matched none).
+                null only if ESPN omits it (asserted over a synthetic event; not seen). Present for cbb ONLY, like curatedRank: nba, wnba and afl have no such key (asserted).
                 curatedRank is ESPN's poll rank as sent: 1-25 ranked, 99 unranked (all 704 competitors over the probe's seven boards carried it, 151 of the 152 on the fullest board being 99; real: Louisville 25, Creighton 99).
                 Every one of those 704 was from a live, final or canceled event: NO scheduled event was on any board, so a scheduled game's rank is UNMEASURED. null only if ESPN omits it (not seen). Which poll it is, ESPN does not say on this board. Same convention as FieldGame home/away curatedRank (NFL/CFB) above.
                 Present for cbb ONLY: nba, wnba and afl have no such key (asserted).
