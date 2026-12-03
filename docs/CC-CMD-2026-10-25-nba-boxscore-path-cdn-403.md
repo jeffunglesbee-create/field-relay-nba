@@ -67,3 +67,38 @@ which moved the NBA scoreboard to ESPN and named this path as its own decision
 2. The owner's choice recorded here, with the date.
 3. After the chosen build: a live NBA game's box score read through the path
    the client uses, with per-player lines present, committed as a probe log.
+
+## ADDENDUM 2026-12-03 — a fourth `/liveData/` reader: the client's NBA standings leg
+
+Added here, not filed apart (BUILD-ON-A), by the jubilant-bassoon session that
+found it (`outbox/cc-session-2026-12-03-safari-audit.md` there). Status above is
+unchanged: the direction is still the owner's.
+
+- **The reader.** `fetchNBAStandingsViaRelay` in jubilant-bassoon
+  `src/legacy/field.js` reads `${RELAY_BASE}/liveData/standings/standings_v2.json`,
+  that is this relay's `/nba/liveData/standings/standings_v2.json`. It is the
+  second of three sources in `fetchNBAStandingsParsed` (ESPN, this route, BDL).
+  TASK 0 item 4's list of "other `/nba/*` readers" gains it.
+- **Measured 2026-12-03, one reading each, in-season** (jubilant-bassoon
+  `Standings Source Probe`, curl step, run 47193080601, job 144563616531, a
+  GitHub-hosted runner; `outbox/` log committed there):
+  - this relay's `/nba/liveData/standings/standings_v2.json`: HTTP 403,
+    16 bytes, `x-relay-error: nba-403`;
+  - `https://cdn.nba.com/static/json/liveData/standings/standings_v2.json` from
+    the runner itself: HTTP 403, 437 bytes, the Akamai "Access Denied" page, so
+    the refusal is not particular to a Worker address;
+  - BDL through the relay (the client's third source,
+    `/bdl/nba/v1/standings?season=2025`): HTTP 200, 123 bytes,
+    `x-relay-tier-gated: 1`, no teams.
+- **Consequence.** Two of the client's three NBA standings sources answered
+  nothing usable to every caller measured; the only live one is ESPN. The
+  decision on that chain is in jubilant-bassoon
+  `docs/CC-CMD-2026-12-03-chrome-audit-espn-denial.md`: Task 1 reads this
+  relay's `/espn-standings/basketball/nba/standings` route first (measured
+  today: HTTP 200, 165,125 bytes, field-laboratory `probe-url` run 47211996752,
+  job 144631562470), and its Task 4 (owner) is collapsing the dead legs.
+- **For the direction chosen above.** If (a) or (b) produces a relay-served
+  replacement for the NBA CDN, the standings route is one more consumer to name
+  in it; if (c) retires the CDN readers, `fetchNBAStandingsViaRelay` is one of
+  them. Not shown: whether `standings_v2.json` answers in any window; this is a
+  single reading.
