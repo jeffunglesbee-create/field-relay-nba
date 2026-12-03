@@ -1,0 +1,42 @@
+name: NFL pbp week probe (dispatch only)
+
+# docs/CC-CMD-2026-12-03-cross-sport-relay-plan.md item 2, Rule 68 pre-build probe: does nflverse's current-season
+# play-by-play parquet carry `week` and `season_type`, and what do they hold? Read-only. Dispatch only.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pyarrow
+        run: pip install pyarrow -q
+
+      - name: Probe
+        run: |
+          TS=$(date -u +%Y%m%dT%H%M%SZ)
+          python3 scripts/nfl-pbp-week-probe.py 2>&1 | tee "outbox/nfl-pbp-week-probe-${TS}.log"
+          exit "${PIPESTATUS[0]}"
+
+      - name: Commit result
+        if: always()
+        run: |
+          git config user.email "claude@field.dev"
+          git config user.name "FIELD CI"
+          git add outbox/nfl-pbp-week-probe-*
+          git diff --staged --quiet && { echo "(nothing new)"; exit 0; }
+          git commit -m "chore: NFL pbp week probe artifact"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main && git push origin main && break
+            sleep $((i * 5))
+          done
+          # The loop above exits 0 when ALL THREE attempts fail: its last command is `sleep`.
+          git fetch -q origin main
+          git merge-base --is-ancestor HEAD origin/main \
+            || { echo "FAIL: push did not land after 3 attempts"; exit 1; }
