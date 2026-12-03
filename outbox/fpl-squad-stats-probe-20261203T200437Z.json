@@ -1,0 +1,463 @@
+{
+  "at": "2026-12-03T20:04:37.085Z",
+  "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
+  "http": {
+    "status": 200,
+    "bytes": 1816456
+  },
+  "headers": {
+    "cache-control": "public, max-age=3600",
+    "content-type": "application/json",
+    "x-field-kind": "proxy",
+    "x-field-source": "fantasy.premierleague.com"
+  },
+  "verdicts": [
+    {
+      "id": "served-200-json",
+      "ok": true,
+      "detail": "status 200, 1816456 bytes, 677 elements"
+    },
+    {
+      "id": "twenty-clubs",
+      "ok": true,
+      "detail": "20 teams"
+    },
+    {
+      "id": "xg-fields-on-every-element",
+      "ok": true,
+      "detail": "expected_goals present 677, finite 677, non-zero 386; expected_assists present 677, finite 677, non-zero 410; expected_goal_involvements present 677, finite 677, non-zero 427"
+    },
+    {
+      "id": "squad-xg-derivable-for-every-club",
+      "ok": true,
+      "detail": "20 of 20 clubs sum to above 0 (min 14.35, max 24.88)"
+    },
+    {
+      "id": "top-threat-and-creator-for-every-club",
+      "ok": true,
+      "detail": "threat leaders 20, creator leaders 20; ties at the top: threat 0, creator 0"
+    },
+    {
+      "id": "form-on-every-element",
+      "ok": true,
+      "detail": "form finite 677, non-zero 386, of 677"
+    },
+    {
+      "id": "availability-fields",
+      "ok": true,
+      "detail": "status present 677, news present 677; statuses {\"a\":478,\"i\":68,\"u\":106,\"d\":20,\"n\":1,\"s\":4}; with news 199; with a chance_of_playing_next_round 407"
+    },
+    {
+      "id": "a-gameweek-is-current-or-next",
+      "ok": true,
+      "detail": "current [13], next [14], finished 12 of 38"
+    },
+    {
+      "id": "teams-table-is-zeroed-as-field-tonight-recorded",
+      "ok": true,
+      "detail": "teams with played > 0: 0, with points > 0: 0 (true here means the 2026-10-03 note still holds)"
+    }
+  ],
+  "coverage": "1 relay read (1816456 bytes) of /fpl/bootstrap-static at 2026-12-03T20:04:37.085Z; 677 elements and 20 clubs analysed in full (no sampling). NOT covered: /fpl/fixtures, /fpl/event/*/live, /fpl/element-summary, any other gameweek, the join of FPL clubs to ESPN table abbreviations (the club list is recorded so it can be judged against field-tonight's captures), and whether a value is right (the probe checks presence and arithmetic, not FPL's accuracy).",
+  "analysis": {
+    "teams": {
+      "count": 20,
+      "played_positive": 0,
+      "points_positive": 0
+    },
+    "elements": {
+      "count": 677,
+      "key_union_size": 109
+    },
+    "fields": {
+      "expected_goals": {
+        "present": 677,
+        "finite": 677,
+        "nonzero": 386
+      },
+      "expected_assists": {
+        "present": 677,
+        "finite": 677,
+        "nonzero": 410
+      },
+      "expected_goal_involvements": {
+        "present": 677,
+        "finite": 677,
+        "nonzero": 427
+      },
+      "form": {
+        "present": 677,
+        "finite": 677,
+        "nonzero": 386
+      },
+      "status": {
+        "present": 677,
+        "finite": 0,
+        "nonzero": 0
+      },
+      "news": {
+        "present": 677,
+        "finite": 0,
+        "nonzero": 0
+      },
+      "chance_of_playing_next_round": {
+        "present": 677,
+        "finite": 407,
+        "nonzero": 228
+      },
+      "minutes": {
+        "present": 677,
+        "finite": 677,
+        "nonzero": 464
+      },
+      "web_name": {
+        "present": 677,
+        "finite": 0,
+        "nonzero": 0
+      },
+      "team": {
+        "present": 677,
+        "finite": 677,
+        "nonzero": 677
+      }
+    },
+    "squadXg": {
+      "clubs_with_positive_total": 20,
+      "min": 14.35,
+      "max": 24.88
+    },
+    "topThreat": {
+      "clubs_with_a_leader": 20,
+      "clubs_with_a_tie_at_the_top": 0
+    },
+    "topCreator": {
+      "clubs_with_a_leader": 20,
+      "clubs_with_a_tie_at_the_top": 0
+    },
+    "availability": {
+      "status_counts": {
+        "a": 478,
+        "i": 68,
+        "u": 106,
+        "d": 20,
+        "n": 1,
+        "s": 4
+      },
+      "players_with_news": 199,
+      "players_with_chance_of_playing_next_round": 407
+    },
+    "events": {
+      "count": 38,
+      "current": [
+        13
+      ],
+      "next": [
+        14
+      ],
+      "finished": 12,
+      "newest_deadline": "2027-05-30T13:30:00Z"
+    },
+    "clubs": [
+      {
+        "id": 1,
+        "name": "Arsenal",
+        "short_name": "ARS",
+        "squad_xg": 22.59,
+        "players_with_xg": 29,
+        "top_threat": {
+          "name": "Ødegaard",
+          "value": 5.92
+        },
+        "top_creator": {
+          "name": "Ødegaard",
+          "value": 3.36
+        }
+      },
+      {
+        "id": 2,
+        "name": "Aston Villa",
+        "short_name": "AVL",
+        "squad_xg": 18.78,
+        "players_with_xg": 37,
+        "top_threat": {
+          "name": "N.Jackson",
+          "value": 5.21
+        },
+        "top_creator": {
+          "name": "McGinn",
+          "value": 1.45
+        }
+      },
+      {
+        "id": 3,
+        "name": "Bournemouth",
+        "short_name": "BOU",
+        "squad_xg": 24.28,
+        "players_with_xg": 29,
+        "top_threat": {
+          "name": "Tavernier",
+          "value": 7.32
+        },
+        "top_creator": {
+          "name": "Tavernier",
+          "value": 2.68
+        }
+      },
+      {
+        "id": 4,
+        "name": "Brentford",
+        "short_name": "BRE",
+        "squad_xg": 21.31,
+        "players_with_xg": 29,
+        "top_threat": {
+          "name": "Thiago",
+          "value": 5.38
+        },
+        "top_creator": {
+          "name": "Damsgaard",
+          "value": 1.92
+        }
+      },
+      {
+        "id": 5,
+        "name": "Brighton",
+        "short_name": "BHA",
+        "squad_xg": 24.88,
+        "players_with_xg": 37,
+        "top_threat": {
+          "name": "Groß",
+          "value": 6.78
+        },
+        "top_creator": {
+          "name": "Groß",
+          "value": 3.16
+        }
+      },
+      {
+        "id": 6,
+        "name": "Chelsea",
+        "short_name": "CHE",
+        "squad_xg": 17.79,
+        "players_with_xg": 36,
+        "top_threat": {
+          "name": "Rogers",
+          "value": 5.44
+        },
+        "top_creator": {
+          "name": "Rogers",
+          "value": 1.9
+        }
+      },
+      {
+        "id": 7,
+        "name": "Coventry City",
+        "short_name": "COV",
+        "squad_xg": 14.35,
+        "players_with_xg": 37,
+        "top_threat": {
+          "name": "Rudoni",
+          "value": 4.61
+        },
+        "top_creator": {
+          "name": "Rudoni",
+          "value": 2.16
+        }
+      },
+      {
+        "id": 8,
+        "name": "Crystal Palace",
+        "short_name": "CRY",
+        "squad_xg": 17.89,
+        "players_with_xg": 36,
+        "top_threat": {
+          "name": "Yeremy",
+          "value": 3.97
+        },
+        "top_creator": {
+          "name": "Yeremy",
+          "value": 1.79
+        }
+      },
+      {
+        "id": 9,
+        "name": "Everton",
+        "short_name": "EVE",
+        "squad_xg": 16.75,
+        "players_with_xg": 26,
+        "top_threat": {
+          "name": "Barry",
+          "value": 8.93
+        },
+        "top_creator": {
+          "name": "Grealish",
+          "value": 1.7
+        }
+      },
+      {
+        "id": 10,
+        "name": "Fulham",
+        "short_name": "FUL",
+        "squad_xg": 16.96,
+        "players_with_xg": 29,
+        "top_threat": {
+          "name": "Gonzalo",
+          "value": 4.82
+        },
+        "top_creator": {
+          "name": "Iwobi",
+          "value": 2.99
+        }
+      },
+      {
+        "id": 11,
+        "name": "Hull City",
+        "short_name": "HUL",
+        "squad_xg": 14.62,
+        "players_with_xg": 43,
+        "top_threat": {
+          "name": "McBurnie",
+          "value": 4.67
+        },
+        "top_creator": {
+          "name": "Belloumi",
+          "value": 1.5
+        }
+      },
+      {
+        "id": 12,
+        "name": "Ipswich Town",
+        "short_name": "IPS",
+        "squad_xg": 15.89,
+        "players_with_xg": 36,
+        "top_threat": {
+          "name": "Enciso",
+          "value": 5.34
+        },
+        "top_creator": {
+          "name": "Enciso",
+          "value": 2.66
+        }
+      },
+      {
+        "id": 13,
+        "name": "Leeds",
+        "short_name": "LEE",
+        "squad_xg": 19.49,
+        "players_with_xg": 31,
+        "top_threat": {
+          "name": "Calvert-Lewin",
+          "value": 6.86
+        },
+        "top_creator": {
+          "name": "Justin",
+          "value": 1.4
+        }
+      },
+      {
+        "id": 14,
+        "name": "Liverpool",
+        "short_name": "LIV",
+        "squad_xg": 24.52,
+        "players_with_xg": 36,
+        "top_threat": {
+          "name": "Isak",
+          "value": 8.02
+        },
+        "top_creator": {
+          "name": "Wirtz",
+          "value": 2.73
+        }
+      },
+      {
+        "id": 15,
+        "name": "Man City",
+        "short_name": "MCI",
+        "squad_xg": 24.3,
+        "players_with_xg": 33,
+        "top_threat": {
+          "name": "Haaland",
+          "value": 9.99
+        },
+        "top_creator": {
+          "name": "Doku",
+          "value": 2.2
+        }
+      },
+      {
+        "id": 16,
+        "name": "Man Utd",
+        "short_name": "MUN",
+        "squad_xg": 22.48,
+        "players_with_xg": 34,
+        "top_threat": {
+          "name": "Mbeumo",
+          "value": 7.34
+        },
+        "top_creator": {
+          "name": "B.Fernandes",
+          "value": 2.63
+        }
+      },
+      {
+        "id": 17,
+        "name": "Newcastle",
+        "short_name": "NEW",
+        "squad_xg": 16.21,
+        "players_with_xg": 34,
+        "top_threat": {
+          "name": "Barnes",
+          "value": 5.79
+        },
+        "top_creator": {
+          "name": "Hall",
+          "value": 1.32
+        }
+      },
+      {
+        "id": 18,
+        "name": "Nott'm Forest",
+        "short_name": "NFO",
+        "squad_xg": 20.41,
+        "players_with_xg": 30,
+        "top_threat": {
+          "name": "Gibbs-White",
+          "value": 7.22
+        },
+        "top_creator": {
+          "name": "Gibbs-White",
+          "value": 2.91
+        }
+      },
+      {
+        "id": 19,
+        "name": "Spurs",
+        "short_name": "TOT",
+        "squad_xg": 16.49,
+        "players_with_xg": 41,
+        "top_threat": {
+          "name": "Solanke",
+          "value": 3.45
+        },
+        "top_creator": {
+          "name": "Robertson",
+          "value": 1.97
+        }
+      },
+      {
+        "id": 20,
+        "name": "Sunderland",
+        "short_name": "SUN",
+        "squad_xg": 17.37,
+        "players_with_xg": 34,
+        "top_threat": {
+          "name": "E.Le Fée",
+          "value": 5.94
+        },
+        "top_creator": {
+          "name": "E.Le Fée",
+          "value": 1.95
+        }
+      }
+    ]
+  }
+}
