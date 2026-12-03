@@ -313,10 +313,12 @@ export async function cbbdServe(req, env, cors0) {
 }
 
 // ── THE BOARD'S VALUES (2026-12-02) ──────────────────────────────────────────────────────────────────────────────────────────────────────────
-// GET /v2/games?sport=cbb carries, on each side, three of the vendor's own numbers for that team: the conference its /teams row names, and the netRating and national rank (`rankings.net`, as
-// netRank) its /ratings/adjusted row holds. The owner's choice of 2026-12-02 ("a CBBD value on each college-basketball card", docs/CC-CMD-2026-12-02-cbb-client-step-2.md, option C). It is the small,
-// purpose-built answer the route's header (above) says Step 2 serves instead of /cbbd's stored responses: the vendor's Terms of Use section 4 allows "reasonable portions of factual API Data as part of a
-// larger product" server-side, and whether three numbers per team are such a portion is for human review (Rule 45), not decided here.
+// GET /v2/games?sport=cbb carries, on each side, five of the vendor's own values for that team: the conference its /teams row names, and the netRating, the national rank (`rankings.net`, as netRank), the
+// offensiveRating and the defensiveRating its /ratings/adjusted row holds. The first three are the owner's choice of 2026-12-02 ("a CBBD value on each college-basketball card",
+// docs/CC-CMD-2026-12-02-cbb-client-step-2.md, option C); the two ratings are the owner's answer of 2026-12-03 ("Add offense and defense ratings", docs/CC-CMD-2026-12-03-cross-sport-relay-plan.md, item 3).
+// The offense and defense RANKS (`rankings.offense`, `rankings.defense`) are not copied, and the vendor sends no tempo. It is the small, purpose-built answer the route's header (above) says Step 2 serves
+// instead of /cbbd's stored responses: the vendor's Terms of Use section 4 allows "reasonable portions of factual API Data as part of a larger product" server-side, and whether these numbers per team are
+// such a portion is for human review (Rule 45), not decided here; the owner's acceptance is on file (outbox/cbbd-terms-read-20261202.md, "The owner's decision on file", and the CC-CMD above).
 //
 // FORWARDED AS SENT (RELAY-IS-DUMB, Rule 47). Nothing here adds, ranks, rounds, compares or thresholds: a neutral data vendor publishes these numbers, and they ride a pull, never a push. A side the
 // vendor has no team for says so with null, a value that is not a finite number is null (never coerced: "7" is not 7), and a key two rows claim is refused instead of resolved, so nothing is guessed.
@@ -334,7 +336,7 @@ export async function cbbdServe(req, env, cors0) {
 //
 // CONSUMER: field-tonight (the page that shows a card per game), in progress 2026-12-02. STAGED until it deploys (Rules 63, 74). Verify: cbb-live-verify.yml, check `v2-cbbd-values`.
 export const CBBD_CREDIT = 'Data provided by CollegeBasketballData.com.';
-const BOARD_KEY = 'cbbd-board:v1:';   // KV key prefix of the compact join map; the season follows
+const BOARD_KEY = 'cbbd-board:v2:';   // KV key prefix of the compact join map; the season follows. v2 (2026-12-03): the map entries carry offensiveRating and defensiveRating; a v1 entry lacks them and is never read
 const BOARD_TTL = 3600;
 const isRow = (r) => r !== null && typeof r === 'object';
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
@@ -348,7 +350,7 @@ export function cbbdSeasonOf(day) {
   return month >= 1 && month <= 12 ? Number(m[1]) + (month >= 7 ? 1 : 0) : null;
 }
 
-// The vendor's /teams rows and /ratings/adjusted rows for one season (arrays) -> { map, teams, ambiguous }: map is ESPN team id -> { conference, netRating, netRank }, one entry per vendor team.
+// The vendor's /teams rows and /ratings/adjusted rows for one season (arrays) -> { map, teams, ambiguous }: map is ESPN team id -> { conference, netRating, netRank, offensiveRating, defensiveRating }, one entry per vendor team.
 // A team row whose sourceId another row also holds is left out and counted (a side with that id then reads null); a ratings row whose teamId another row also holds counts as no rating.
 export function cbbdBoardMap(teams, ratings) {
   const rated = new Map();
@@ -375,13 +377,15 @@ export function cbbdBoardMap(teams, ratings) {
       conference: typeof t.conference === 'string' && t.conference.trim() !== '' ? t.conference : null,
       netRating: r !== null && isNum(r.netRating) ? r.netRating : null,
       netRank: r !== null && isRow(r.rankings) && isNum(r.rankings.net) ? r.rankings.net : null,
+      offensiveRating: r !== null && isNum(r.offensiveRating) ? r.offensiveRating : null,
+      defensiveRating: r !== null && isNum(r.defensiveRating) ? r.defensiveRating : null,
     };
   }
   return { map, teams: claimed.size - ambiguous, ambiguous };
 }
 
-// Put the map's values on the sides of the board's games, in place: side.cbbd is { conference, netRating, netRank } for a side the map holds and null for one it does not (a team the vendor has no row
-// for, a team two rows claim, or a side ESPN gave no team id). Only those three fields are ever copied. Returns how many sides there were and how many were joined.
+// Put the map's values on the sides of the board's games, in place: side.cbbd is { conference, netRating, netRank, offensiveRating, defensiveRating } for a side the map holds and null for one it does not (a team the vendor has no row
+// for, a team two rows claim, or a side ESPN gave no team id). Only those five fields are ever copied. Returns how many sides there were and how many were joined.
 export function cbbdAttach(games, map) {
   let sides = 0, joined = 0;
   for (const g of games) {
@@ -390,7 +394,7 @@ export function cbbdAttach(games, map) {
       sides++;
       const k = idOf(side.teamId);
       if (k !== null && k !== '' && Object.hasOwn(map, k)) {
-        side.cbbd = { conference: map[k].conference, netRating: map[k].netRating, netRank: map[k].netRank };
+        side.cbbd = { conference: map[k].conference, netRating: map[k].netRating, netRank: map[k].netRank, offensiveRating: map[k].offensiveRating, defensiveRating: map[k].defensiveRating };
         joined++;
       } else side.cbbd = null;
     }

@@ -10,7 +10,7 @@
 //     default board is a featured subset, and that espnQuery fixes it, proven end to end, not only on a stub)
 //   - the KEY: the real CBBD_API_KEY, which this run holds as a secret, appears in no response header or body
 //   - the BOARD'S VALUES (2026-12-02): every side of the board carries ESPN's team id (the join key), and the envelope's `cbbd` says ok with the vendor's credit line and counts that match the sides, each side
-//     being null (no vendor team) or exactly { conference, netRank, netRating } of the right kinds, with at least one side holding all three (a check that read nothing is not a pass)
+//     being null (no vendor team) or exactly { conference, defensiveRating, netRank, netRating, offensiveRating } of the right kinds (the two ratings added 2026-12-03), with at least one side holding all five (a check that read nothing is not a pass)
 //   - the ARCHIVE (2026-12-02, seedCbbArchive): the rows are in a table of their own and are served only on /context/date/<day>?include=cbb. That response holds the CBB rows of exactly the games ESPN's
 //     full board lists as played, each once, every finished one scored (compared BY EVENT ID, the gate's own comparison: scripts/seeded-coverage.mjs), and the DEFAULT response holds none (the isolation
 //     the table exists for: an adversarial review measured what cbb rows in regular_season_games did to every reader that takes a day's rows with no sport filter)
@@ -94,14 +94,14 @@ export function judge(R, ctx) {
   add('v2-team-ids', !!games && games.length > 0 && sides.length === 2 * games.length && sides.every((s) => !noId(s)),
       games ? `${sides.filter(noId).length} of ${sides.length} side(s) have no team id string (a number or an empty string counts as none)` : 'n/a')
   // The vendor's values (2026-12-02, src/cbbd.js "THE BOARD'S VALUES"): the envelope says ok with the vendor's credit line, its counts match the sides, and every side is null (no vendor team) or EXACTLY
-  // { conference, netRank, netRating } of the right kinds. NON-VACUOUS: at least one side must hold a conference and both numbers, or the check read nothing and says so by failing.
+  // { conference, defensiveRating, netRank, netRating, offensiveRating } of the right kinds. NON-VACUOUS: at least one side must hold a conference and all four numbers, or the check read nothing and says so by failing.
   const cb = v2?.body?.cbbd
-  const kind = { conference: (x) => x === null || (typeof x === 'string' && x.trim() !== ''), netRating: (x) => x === null || (typeof x === 'number' && Number.isFinite(x)), netRank: (x) => x === null || (typeof x === 'number' && Number.isFinite(x)) }
-  const offValue = (s) => !(s && typeof s === 'object' && 'cbbd' in s && (s.cbbd === null || (typeof s.cbbd === 'object' && Object.keys(s.cbbd).sort().join() === 'conference,netRank,netRating' && Object.entries(kind).every(([k, f]) => f(s.cbbd[k])))))
+  const kind = { conference: (x) => x === null || (typeof x === 'string' && x.trim() !== ''), netRating: (x) => x === null || (typeof x === 'number' && Number.isFinite(x)), netRank: (x) => x === null || (typeof x === 'number' && Number.isFinite(x)), offensiveRating: (x) => x === null || (typeof x === 'number' && Number.isFinite(x)), defensiveRating: (x) => x === null || (typeof x === 'number' && Number.isFinite(x)) }
+  const offValue = (s) => !(s && typeof s === 'object' && 'cbbd' in s && (s.cbbd === null || (typeof s.cbbd === 'object' && Object.keys(s.cbbd).sort().join() === 'conference,defensiveRating,netRank,netRating,offensiveRating' && Object.entries(kind).every(([k, f]) => f(s.cbbd[k])))))
   const joined = sides.filter((s) => s && s.cbbd).length
-  const whole = sides.filter((s) => s && s.cbbd && typeof s.cbbd.conference === 'string' && typeof s.cbbd.netRating === 'number' && typeof s.cbbd.netRank === 'number').length
+  const whole = sides.filter((s) => s && s.cbbd && typeof s.cbbd.conference === 'string' && typeof s.cbbd.netRating === 'number' && typeof s.cbbd.netRank === 'number' && typeof s.cbbd.offensiveRating === 'number' && typeof s.cbbd.defensiveRating === 'number').length
   add('v2-cbbd-values', !!games && games.length > 0 && !!cb && cb.ok === true && Number.isInteger(cb.season) && cb.source === 'api.collegebasketballdata.com' && cb.credit === CBBD_CREDIT && (cb.at === null || Number.isFinite(Date.parse(cb.at))) && cb.sides === sides.length && cb.joined === joined && whole >= 1 && !sides.some(offValue),
-      games ? `envelope ok=${cb?.ok}${cb?.ok === false ? ` why=${cb.why}` : ''} season=${cb?.season} at=${cb?.at}; sides ${cb?.sides} (the board has ${sides.length}), joined ${cb?.joined} (${joined} sides carry a value, ${whole} of them with a conference and both numbers); ${sides.filter(offValue).length} side(s) off shape; credit ${cb?.credit === CBBD_CREDIT ? 'exact' : 'NOT the vendor\'s wording'}` : 'n/a')
+      games ? `envelope ok=${cb?.ok}${cb?.ok === false ? ` why=${cb.why}` : ''} season=${cb?.season} at=${cb?.at}; sides ${cb?.sides} (the board has ${sides.length}), joined ${cb?.joined} (${joined} sides carry a value, ${whole} of them with a conference and all four numbers); ${sides.filter(offValue).length} side(s) off shape; credit ${cb?.credit === CBBD_CREDIT ? 'exact' : 'NOT the vendor\'s wording'}` : 'n/a')
   // The archive (2026-12-02, seedCbbArchive). The CBB rows come only when asked (?include=cbb) and are compared with ESPN's full board BY EVENT ID: every game played has exactly one row, no row is held for a
   // game ESPN does not list as played (a canceled or postponed one), every finished game is scored. NON-VACUOUS: no played game known is a failure, not a pass.
   const arch = R.archive
@@ -128,7 +128,7 @@ export function judge(R, ctx) {
 if (process.argv.includes('--self-test')) {
   const KEY = 'FAKE-KEY-0123456789'
   const rows = (n, mk) => Array.from({ length: n }, (_, i) => mk(i))
-  const cbbdOf = (k) => (k % 7 === 3 ? null : { conference: 'Big Ten', netRating: k % 2 ? 12.5 : 9, netRank: 1 + k })   // a side in seven has no vendor team; the rest have a fractional or a whole rating
+  const cbbdOf = (k) => (k % 7 === 3 ? null : { conference: 'Big Ten', netRating: k % 2 ? 12.5 : 9, netRank: 1 + k, offensiveRating: 110 + k, defensiveRating: 95 + k })   // a side in seven has no vendor team; the rest have a fractional or a whole rating
   const game = (i, over = {}) => ({ id: `espn:${i}`, sport: 'cbb', league: 'NCAAM', state: i % 3 === 0 ? 'live' : 'post', periodLabel: i % 3 === 0 ? 'H2' : 'F', home: { teamId: String(2 * i), curatedRank: i === 0 ? 14 : 99, cbbd: cbbdOf(2 * i) }, away: { teamId: String(2 * i + 1), curatedRank: null, cbbd: cbbdOf(2 * i + 1) }, ...over })
   const resp = (status, body, headers = {}) => ({ status, headers, body, text: typeof body === 'string' ? body : JSON.stringify(body) })
   const good = () => ({
@@ -234,6 +234,11 @@ if (process.argv.includes('--self-test')) {
     ['a side\'s cbbd lacks a key', (R) => { delete R.v2.body.games[0].home.cbbd.netRank }, ['v2-cbbd-values']],
     ['a netRating is a string', (R) => { R.v2.body.games[0].home.cbbd.netRating = '12.5' }, ['v2-cbbd-values']],
     ['a netRank is a string', (R) => { R.v2.body.games[0].home.cbbd.netRank = '40' }, ['v2-cbbd-values']],
+    ['an offensiveRating is a string', (R) => { R.v2.body.games[0].home.cbbd.offensiveRating = '118.2' }, ['v2-cbbd-values']],
+    ['a defensiveRating is a string', (R) => { R.v2.body.games[0].home.cbbd.defensiveRating = '96.4' }, ['v2-cbbd-values']],
+    ['a side\'s cbbd lacks the defensiveRating key', (R) => { delete R.v2.body.games[0].home.cbbd.defensiveRating }, ['v2-cbbd-values']],
+    ['a side\'s cbbd carries the offense RANK as a sixth key', (R) => { R.v2.body.games[0].home.cbbd.offenseRank = 9 }, ['v2-cbbd-values']],
+    ['every joined side has null ratings (nothing carries all five)', (R) => { for (const g of R.v2.body.games) for (const sd of [g.home, g.away]) if (sd.cbbd) { sd.cbbd.offensiveRating = null; sd.cbbd.defensiveRating = null } }, ['v2-cbbd-values']],
     ['a conference is an empty string', (R) => { R.v2.body.games[0].home.cbbd.conference = '' }, ['v2-cbbd-values']],
     ['the archive answers 500 with an otherwise good body', (R) => { R.archive.status = 500 }, ['v2-archive-seeded']],
     ['the archive has no CBB rows (every row is another sport)', (R) => { for (const r of R.archive.body.games.regular) r.sport = 'NBA' }, ['v2-archive-seeded']],
@@ -278,7 +283,7 @@ if (process.argv.includes('--self-test')) {
     ok(judge(good(), ctx()).checks.find((c) => c.id === 'v2-live-labels').detail.includes('live') , 'v2-live-labels reports how many games were live') }
   const broken = (mutate) => { const R = good(); mutate(R); return failing(R) }
   ok(broken((R) => { R.v2.body.cbbd.at = null }).length === 0, 'when the ratings were read may be null (the relay says so when it does not know): that passes, it is not a date and not a failure')
-  ok(broken((R) => { R.v2.body.games[0].home.cbbd.netRating = null; R.v2.body.games[0].home.cbbd.conference = null }).length === 0, 'a joined side whose conference and rating are null passes (a vendor team with nothing to show is still a team), as long as another side holds all three')
+  ok(broken((R) => { R.v2.body.games[0].home.cbbd.netRating = null; R.v2.body.games[0].home.cbbd.conference = null; R.v2.body.games[0].home.cbbd.offensiveRating = null; R.v2.body.games[0].home.cbbd.defensiveRating = null }).length === 0, 'a joined side whose conference and ratings are null passes (a vendor team with nothing to show is still a team), as long as another side holds all five')
   ok(failing(good(), { ...ctx(), key: 'abc' }).join() === 'key-in-no-response', 'a "key" too short to be searched for is not accepted as a leak check')
   ok(failing(good(), { ...ctx(), admin: undefined }).length === 0 && failing(good(), { ...ctx(), admin: 'abc' }).length === 0, 'no admin bearer in this run (or one too short to search for) leaves the leak check as it was: the /cbbd reads then fail on their own 401s, which the other checks name')
   ok(failing(good(), { ...ctx(), key: '' }).join() === 'key-in-no-response', 'with no key in the run the leak check FAILS as not run, it does not pass')

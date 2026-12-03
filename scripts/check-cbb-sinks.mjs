@@ -100,8 +100,8 @@ globalThis.fetch = async (input, init = {}) => {
       if (p.startsWith('/context/date/')) return json({ ok: true, date: p.slice('/context/date/'.length), games: { regular: rows(2, (i) => ({ sport: 'NBA', espn_event_id: String(100 + i), home: 'Home', away: 'Away' })), postseason: [] } });
       if (p.startsWith('/v2/games')) {
         const games = rows(3, (i) => ({ id: 'espn:' + (i + 1), sport: 'cbb', league: 'NCAAM', state: 'post', periodLabel: 'F',
-          home: { teamId: String(10 * (i + 1)), curatedRank: null, cbbd: { conference: 'SEC', netRating: 12.5, netRank: 20 } },
-          away: { teamId: String(10 * (i + 1) + 1), curatedRank: 99, cbbd: i === 2 ? null : { conference: 'ACC', netRating: 9, netRank: 41 } } }));
+          home: { teamId: String(10 * (i + 1)), curatedRank: null, cbbd: { conference: 'SEC', netRating: 12.5, netRank: 20, offensiveRating: 118.2, defensiveRating: 96.4 } },
+          away: { teamId: String(10 * (i + 1) + 1), curatedRank: 99, cbbd: i === 2 ? null : { conference: 'ACC', netRating: 9, netRank: 41, offensiveRating: 112.5, defensiveRating: 99.1 } } }));
         return json({ sport: 'cbb', date: '2026-12-01', count: 3, games, cbbd: { ok: true, season: 2027, at: '2026-12-02T10:01:00.000Z', source: 'api.collegebasketballdata.com', credit: 'Data provided by CollegeBasketballData.com.', sides: 6, joined: 5 } }, 200, { 'x-field-source': 'site.api.espn.com' });
       }
       return new Response('nope', { status: 404 });
