@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-03T13:23:30.903Z",
+  "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
+  "path": "/cbbd/scoreboard",
+  "burst": 30,
+  "ok": true,
+  "state": "unbound",
+  "attempts": [
+    {
+      "n": 1,
+      "ms": 2324,
+      "state": "unbound",
+      "ok": true,
+      "detail": "30 reads: 30 reached the vendor, 0 were cache hits, 0 were refused by the limiter (0 malformed), 0 saw the limiter down, 0 were refused for the bearer, 0 other. Every read was served (a vendor read or a cache hit) and none was refused: the binding is present and lets reads through, and no refusal was observed, so this does NOT show the limit is finite. Cloudflare documents the counts as approximate and per location, so a burst can pass whole.",
+      "counts": {
+        "vendor": 30,
+        "kv": 0,
+        "limited": 0,
+        "limiter-down": 0,
+        "unauthorized": 0,
+        "other": 0
+      },
+      "malformed": 0,
+      "statuses": {
+        "200": 30
+      },
+      "locations": [
+        "EWR",
+        "IAD"
+      ],
+      "sampleRefusal": null,
+      "waitedMs": null
+    }
+  ]
+}
