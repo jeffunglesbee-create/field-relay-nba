@@ -1,0 +1,43 @@
+=== targeted odds fill  utc=2026-12-03T20:29:01.762Z ===
+mode: DRY RUN (no fetch, no write)
+since=2026-05-09  max-pairs=10  budget=200 credits
+
+  pairs skipped as known-dead                   : 1 (20 credits not spent)
+      2026-05-24  la liga                vendor-exhausted
+  matcher fingerprint 4753c1c96fec — a matcher-class skip expires when src/odds-name-match.js changes
+
+  games with opening_odds NULL in the 12 sports : 743
+  distinct sport-date pairs                     : 208
+  pairs still lacking any odds_history row      : 207
+  projected cost                                : 4140 credits
+
+  plan: 10 pair(s) = 200 credits
+      2026-09-26  cfb                    40 game(s)
+      2026-09-19  cfb                    38 game(s)
+      2026-10-03  cfb                    33 game(s)
+      2026-10-10  cfb                    31 game(s)
+      2026-10-17  cfb                    30 game(s)
+      2026-10-24  cfb                    26 game(s)
+      2026-09-12  cfb                    13 game(s)
+      2026-09-20  nfl                    13 game(s)
+      2026-10-11  nfl                    12 game(s)
+      2026-09-27  nfl                    11 game(s)
+
+  YIELD CURVE — every call costs 20, so the only lever is games per call
+  pairs  credits  games reachable  % of the 734 game(s)
+      1       20               40    5%
+      5      100              172   23%
+     10      200              247   34%
+     20      400              343   47%
+     40      800              462   63%
+     80     1600              579   79%
+    207     4140              734  100%
+  heaviest pair: 2026-09-26 cfb with 40 game(s) for 20 credits
+  99 pair(s) carry ONE game — 20 credits each, the worst rate on offer
+
+DRY RUN — nothing fetched, nothing written. Re-run with --apply to spend.
+
+COVERAGE: regular_season_games only. Pairs whose games already carry an
+odds_history row are excluded above, so this plan is the gap and not the
+archive. A fetch that returns nothing still bills, so the projected cost
+is what will be SPENT, not what will be FILLED.
