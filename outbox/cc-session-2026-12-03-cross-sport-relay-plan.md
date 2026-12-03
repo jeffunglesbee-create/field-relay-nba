@@ -23,6 +23,22 @@
 - **Item 2:** `nfl-ngs-update` run 47185874975 wrote both files; run 47187360785 (`outbox/nfl-recent-epa-live-verify-20261203T193923Z.json`), 8 of 8, both served from R2, 32 teams, `seasonToDate` equal to `team_epa.json` on 4 fields for all 32, 96 of 96 deltas, one window (weeks 9 to 12).
 - **Item 5:** backfill runs 47185878973 (dry), 47186126289 (17 CBB + 4 CFB written), 47187459280 (0 + 0: idempotent). D1: `cbb_games` 20 of 186 with a note; CFB 4 of 891. `/context/date/2026-12-04?include=cbb` serves `note`.
 
+## Continuation: the port to field-tonight, the guards fix, the FPL probe (same day)
+
+| repo | commit | what |
+|---|---|---|
+| field-relay-nba | `bb267af`, `f837ac1` | FPL squad-stats probe (dispatch only) and its artifact; run 47191940271, 9 of 9 verdicts true |
+| field-relay-nba | `9a1efe4` | the owner's item 4 decision ("all three") recorded in the CFBD terms document |
+| field-relay-nba | `4b2c277` | guards fix: Status opens with PARTIAL; the CFB seeder claim names `cfb_seeder_note`, check 17; 24 of 24 mutants |
+| field-tonight | `14759cb`, `72a5685` | the NFL recent-EPA builder ported, R2 the only sink; 30 checks, 31 mutants; gate 14 of 14 locally |
+| field-relay-nba | `e026b34` | the live verifier's `same-run` check retired for `stamps-present`; 34 of 34 mutants |
+| jubilant-bassoon | `ba790d4b`, `d97904f0` | builder reverted and its outbox copy deleted; CONTRACTS synced |
+| field-relay-nba | `34efd03` | `team_epa_recent.json` R2-only (allow-list entry removed), CONTRACTS names the new producer |
+
+Verified end to end: field-tonight run 47194484461 (R2 write and read-back), relay live verify run 47194759721 (the route serves that object, `x-source: r2`, `updated` 2026-12-03T20:18:25Z, 8 of 8). Artifact: `outbox/nfl-recent-epa-live-verify-20261203T202000Z.json`.
+Premises refuted in this continuation (Rule 100): (1) "the plan's section 1 is wired in field-tonight": `main` has no Fpl, ESPN Summary or NFL EPA decoder (listed `src/` and grepped); (2) "the same-run check will keep holding": it held only while one script wrote both files, and the second producer made it wrong the moment it ran; (3) "my CC-CMD is guard-clean": `guards.yml` failed on it twice, because I did not run `cc-cmd-status-check` and `staged-verifier-check` before pushing it; both are now run before a CC-CMD is committed. Tested and TRUE: the field-tonight token can write R2.
+Not verified: the relay deploy of `34efd03` and a second live verify after it; the first scheduled Monday run (2026-12-07 07:30 UTC); consumers in field-tonight (none exist on `main`).
+
 ## STAGED (Rule 74)
 
 The CFB **seeder** writing a note for a new row. Blocked by: no CFB game day seeded since the deploy. Unblocked by: the next CFB game day. Automated: `trig_019uUTjkYTpxpW5wA4essb6R`, 2026-12-06T14:00Z. Verify: `SELECT date, COUNT(*), SUM(note IS NOT NULL AND note <> '') FROM regular_season_games WHERE sport = 'CFB' AND date >= '2026-12-04' GROUP BY date` on ARCHIVE_DB; done when `with_note` is above 0 on a day ESPN labels.
@@ -41,5 +57,5 @@ The CFB **seeder** writing a note for a new row. Blocked by: no CFB game day see
 
 ## Open for the owner (nothing here is mine to close)
 
-1. **Item 4:** choose A, B, C or D in `outbox/cfbd-terms-read-20261203.md` (Rule 45: no legal assessment made). Nothing is built until it is recorded there with a date.
+1. **Item 4:** DECIDED 2026-12-03, "all three" (A, B and C), recorded in `outbox/cfbd-terms-read-20261203.md`. Nothing is built; gated on the unread field shapes, an untried key and the three vendor questions (Rule 45: no legal assessment made).
 2. **Item 1:** close `CC-CMD-2026-06-23-soccer-fbref-fetch` as superseded, or say otherwise.
