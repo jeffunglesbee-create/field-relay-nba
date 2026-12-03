@@ -445,6 +445,29 @@ export const uefaHistoryWritten = ({ windows }) => {
 // A history window holding one more row than ESPN lists: the duplicate the claim's own concurrency note exists to prevent.
 uefaHistoryWritten.mustFailOn = { windows: [{ key: 'ucl_history', scored: 187 }, { key: 'uel_history', scored: 186 }, { key: 'uecl_history', scored: 150 }, { key: 'uecl_may_nov', scored: 57 }] }
 
+/// Check 17 — the seeder walk writes ESPN's competition note for a NEW CFB row (docs/CC-CMD-2026-12-03-cross-sport-relay-plan.md, item 5, the STAGED residual).
+//
+// WHY THE DAYS ARE A LIST AND NOT "ANY CFB ROW". A regular-season Saturday carries no note in ESPN's data, so a CFB row without a note proves nothing: counting it as a failure would be red on
+// the first ordinary Saturday, and counting it as nothing would make this verdict unable to fail. The verdict is therefore judged only on days ESPN LABELLED when read.
+// THE DAYS ARE THE MEASUREMENT, with their verification context (Rule 73): read 2026-12-03 by a runner (run 47161471564, outbox/college-notes-probe-20261203T1722.json), ESPN's CFB scoreboard for
+// 2026-12-05 carried a note on 5 of 5 events (the five conference championships), 2026-12-12 on 1 of 2 (the Cricket Celebration Bowl), 2026-12-19 on 3 of 3 (the CFP first round); the three
+// regular-season controls (2025-11-15, 2026-10-03, 2026-11-28) carried none. The seeder creates a CFB day's rows at its 10:00 UTC walk on that day, and ESPN already carried the notes on
+// scheduled events when read, so a row the seeder creates for one of these days should carry its note.
+// Pinned in scripts/staged-verdicts-check.mjs, so a date that drifted is red.
+export const CFB_NOTE_LABELLED_DAYS = ['2026-12-05', '2026-12-12', '2026-12-19']
+export const cfbSeederNote = ({ sinceRows, labelledRows, labelledWithNote }) => {
+  const counts = [sinceRows, labelledRows, labelledWithNote]
+  if (!counts.every((n) => Number.isInteger(n) && n >= 0) || labelledRows > sinceRows || labelledWithNote > labelledRows)
+    return `FAIL — the three CFB counts were not read as counts (sinceRows ${sinceRows}, labelledRows ${labelledRows}, labelledWithNote ${labelledWithNote}; they must be whole numbers with labelledWithNote <= labelledRows <= sinceRows), so nothing is judged`
+  const days = CFB_NOTE_LABELLED_DAYS.join(', ')
+  return labelledRows > 0 && labelledWithNote === 0 ? `FAIL — the seeder created ${labelledRows} CFB row(s) for ${days} (days ESPN labelled when read on 2026-12-03) and none carries a note: the seeder path does not write competitionNote('CFB', comp)`
+  : labelledWithNote > 0 ? `PASS — ${labelledWithNote} of ${labelledRows} CFB row(s) the seeder created since the deploy, on days ESPN labelled, carry a note (${sinceRows} CFB row(s) created in all)`
+  : sinceRows === 0 ? `PENDING — no CFB row has been created since the deploy; the first labelled day is ${CFB_NOTE_LABELLED_DAYS[0]}`
+  : `PENDING — ${sinceRows} CFB row(s) created since the deploy, none on a labelled day (${days}); an ordinary Saturday carries no note in ESPN's data, so nothing is proved`
+}
+// Rows created for the labelled days and not one carries a note: the state the claim exists to catch.
+cfbSeederNote.mustFailOn = { sinceRows: 5, labelledRows: 5, labelledWithNote: 0 }
+
 export const VERDICTS = {
   closing_after_opening: closingAfterOpening,
   soccer_opening_coverage: soccerOpeningCoverage,
@@ -462,4 +485,5 @@ export const VERDICTS = {
   squiggle_contact_set: squiggleContactSet,
   aflapi_contact_set: aflapiContactSet,
   uefa_history_written: uefaHistoryWritten,
+  cfb_seeder_note: cfbSeederNote,
 }

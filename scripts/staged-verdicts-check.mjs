@@ -23,7 +23,7 @@
 // A MISSING mustFailOn IS ITSELF A FAILURE. Optional would make it the field
 // nobody fills in, which is how Rule 89's "specify an artifact" became prose.
 
-import { VERDICTS, UEFA_HISTORY_WINDOWS, squiggleContactSet, squiggleContactStateOf, aflapiContactSet, aflapiContactStateOf, vendorWatchPayload, vendorWatchLogFiles, VENDOR_WATCH_REFUSALS, VENDOR_WATCH_JUDGED, cflAbortRepeatPayload, cflAbortArtifactFiles } from './staged-verdicts.mjs'
+import { VERDICTS, UEFA_HISTORY_WINDOWS, CFB_NOTE_LABELLED_DAYS, squiggleContactSet, squiggleContactStateOf, aflapiContactSet, aflapiContactStateOf, vendorWatchPayload, vendorWatchLogFiles, VENDOR_WATCH_REFUSALS, VENDOR_WATCH_JUDGED, cflAbortRepeatPayload, cflAbortArtifactFiles } from './staged-verdicts.mjs'
 import { readFileSync as _readFileSync } from 'node:fs'
 
 let pass = 0, fail = 0
@@ -85,6 +85,7 @@ const CAN_PASS = {
   squiggle_contact_set: { state: 'set', httpStatus: 200 },
   aflapi_contact_set: { state: 'set', httpStatus: 200 },
   uefa_history_written: { windows: [{ key: 'ucl_history', scored: 186 }, { key: 'uel_history', scored: 186 }, { key: 'uecl_history', scored: 150 }, { key: 'uecl_may_nov', scored: 57 }] },
+  cfb_seeder_note: { sinceRows: 58, labelledRows: 5, labelledWithNote: 5 },
   d1_write_provenance: { everEntries: 9, controlEntries: 3, dashEntries: 1, windowHours: 48, gameDaysInWindow: 2, controlAttempted: true },
 }
 // EVERY REGISTERED VERDICT NEEDS A CLEAN PAYLOAD, not just the ones someone
@@ -96,7 +97,7 @@ for (const id of Object.keys(VERDICTS))
   check(`${id}: declares a clean payload`, Object.prototype.hasOwnProperty.call(CAN_PASS, id),
     'without one, "can this verdict ever say PASS" is never asked of it')
 for (const [id, payload] of Object.entries(CAN_PASS)) {
-  const out = VERDICTS[id](payload)
+  const out = typeof VERDICTS[id] === 'function' ? VERDICTS[id](payload) : 'NOT REGISTERED'
   check(`${id}: CAN reach PASS on a clean payload`, String(out).startsWith('PASS'),
     `returned ${JSON.stringify(out)} — a verdict that can never pass is permanently red and gets ignored`)
 }
@@ -310,9 +311,9 @@ for (const [id, countKey] of [['afl_finals_tip_in_season', 'finalsInWindow'], ['
   check('uefa_history_written: PENDING names what it waits on (the owner\'s word) and the counts', /owner's word/.test(v(W(0, 0, 0, 55))) && /0 of 522/.test(v(W(0, 0, 0, 55))) && /uecl_may_nov 55\/57/.test(v(W(0, 0, 0, 55))), v(W(0, 0, 0, 55)))
   // THE EXECUTOR: the real block of scripts/verify-staged-items.mjs against a stubbed d1, because nothing else runs it before the daily workflow does.
   const src = _readFileSync('scripts/verify-staged-items.mjs', 'utf8')
-  const i0 = src.indexOf('// ── Check 16'), j0 = src.indexOf('m.summary = ')
+  const i0 = src.indexOf('// ── Check 16'), j0 = src.indexOf('// ── Check 17')
   check('uefa_history_written: the executor block is found', i0 > 0 && j0 > i0, `markers ${i0} ${j0}`)
-  check('uefa_history_written: the executor says how many checks there are (16)', /const EXPECTED_CHECKS = 16;/.test(src), '')
+  check('uefa_history_written: the executor counts at least its 16 checks (EXPECTED_CHECKS is not below 16)', Number(/const EXPECTED_CHECKS = (\d+);/.exec(src)?.[1]) >= 16, '')
   const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor
   const runBlock = async (d1) => {
     const checks = []
@@ -340,6 +341,60 @@ for (const [id, countKey] of [['afl_finals_tip_in_season', 'finalsInWindow'], ['
   check('uefa_history_written executor: a failed read is PENDING "could not read" with no rows', down.c.id === 'uefa_history_written' && /^PENDING — could not read: HTTP 503/.test(down.c.status) && down.c.qualifying_rows === 0, JSON.stringify(down.c))
   const empty = await runBlock(async () => [])
   check('uefa_history_written executor: a read that returns no row at all is FAIL (a count that is not a count), never PASS', String(empty.c.status).startsWith('FAIL'), JSON.stringify(empty.c))
+}
+
+// ── cfb_seeder_note: the days, each state the verdict can reach, and the executor block itself ──
+{
+  const v = VERDICTS.cfb_seeder_note ?? (() => 'NOT REGISTERED')
+  check('cfb_seeder_note: the verdict is registered in VERDICTS, so the executor and the claim resolve to the same decision', typeof VERDICTS.cfb_seeder_note === 'function', '')
+  check('cfb_seeder_note: the labelled days are the three the 2026-12-03 probe read (2026-12-05, 2026-12-12, 2026-12-19), ascending',
+    JSON.stringify(CFB_NOTE_LABELLED_DAYS) === JSON.stringify(['2026-12-05', '2026-12-12', '2026-12-19']), JSON.stringify(CFB_NOTE_LABELLED_DAYS))
+  const P = (s, l, w) => ({ sinceRows: s, labelledRows: l, labelledWithNote: w })
+  for (const [name, payload, want] of [
+    ['nothing created since the deploy', P(0, 0, 0), 'PENDING'], ['53 rows on an ordinary Saturday, none on a labelled day', P(53, 0, 0), 'PENDING'],
+    ['a labelled day created with every row noted', P(58, 5, 5), 'PASS'], ['a labelled day created with 1 of 2 noted (ESPN labels one of the two on 2026-12-12)', P(5, 2, 1), 'PASS'],
+    ['labelled-day rows created and none noted', P(5, 5, 0), 'FAIL'], ['an ordinary Saturday beside a labelled day with no note', P(58, 5, 0), 'FAIL'],
+  ]) check(`cfb_seeder_note: ${name} is ${want}`, String(v(payload)).startsWith(want), String(v(payload)))
+  const bad = [['a count that is NaN', P(5, NaN, 0)], ['a count that is a string', P('5', 5, 5)], ['a count that is negative', P(5, 5, -1)], ['a count that is null', P(5, null, 0)], ['a count that is fractional', P(5.5, 5, 5)],
+    ['labelled rows above the rows created', P(3, 5, 5)], ['noted rows above the labelled rows', P(9, 5, 6)], ['no counts at all', {}]]
+  for (const [name, payload] of bad) check(`cfb_seeder_note: ${name} is FAIL (nothing is judged), never PASS`, String(v(payload)).startsWith('FAIL'), String(v(payload)))
+  check('cfb_seeder_note: PENDING names the first labelled day, and the ordinary-Saturday PENDING says nothing is proved', /2026-12-05/.test(v(P(0, 0, 0))) && /nothing is proved/.test(v(P(53, 0, 0))), v(P(0, 0, 0)) + ' | ' + v(P(53, 0, 0)))
+  // THE EXECUTOR: the real block of scripts/verify-staged-items.mjs against a stubbed d1.
+  const src = _readFileSync('scripts/verify-staged-items.mjs', 'utf8')
+  const i0 = src.indexOf('// ── Check 17'), j0 = src.indexOf('m.summary = ')
+  check('cfb_seeder_note: the executor block is found', i0 > 0 && j0 > i0, `markers ${i0} ${j0}`)
+  check('cfb_seeder_note: the executor says how many checks there are (17)', /const EXPECTED_CHECKS = 17;/.test(src), '')
+  const baseline = /const T_CFB_NOTE_DEPLOY\s*=\s*'([^']+)'/.exec(src)?.[1]
+  check('cfb_seeder_note: the baseline is the completion time of deploy run 47180009690, the first deploy carrying commit 9c7b4d1 (2026-12-03 19:31:56)', baseline === '2026-12-03 19:31:56', String(baseline))
+  const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor
+  const runBlock = async (d1) => {
+    const checks = []
+    await (new AsyncFunction('add', 'd1', 'CFB_NOTE_LABELLED_DAYS', 'cfbSeederNote', 'T_CFB_NOTE_DEPLOY', src.slice(i0, j0)))(c => checks.push(c), d1, CFB_NOTE_LABELLED_DAYS, VERDICTS.cfb_seeder_note, baseline)
+    return { c: checks[0], n: checks.length }
+  }
+  const stub = (row) => { const calls = []; const d1 = async (sql, params = []) => { calls.push({ sql, params }); return row === null ? [] : [row] }; return { d1, calls } }
+  const R = (s, l, w) => ({ since_rows: s, labelled_rows: l, labelled_with_note: w })
+  for (const [name, row, status, rows] of [['nothing created since the deploy', R(0, 0, 0), 'PENDING', 0], ['53 rows, none on a labelled day', R(53, 0, 0), 'PENDING', 53],
+      ['a labelled day, every row noted', R(58, 5, 5), 'PASS', 58], ['labelled-day rows and no note', R(5, 5, 0), 'FAIL', 5],
+      ['SQLite SUM over no rows is NULL and is read as 0, not as a missing count', R(0, null, null), 'PENDING', 0]]) {
+    const { d1 } = stub(row)
+    const { c, n } = await runBlock(d1)
+    check(`cfb_seeder_note executor: ${name} -> ${status}, ${rows} qualifying row(s), one check added`, n === 1 && c.id === 'cfb_seeder_note' && String(c.status).startsWith(status) && c.qualifying_rows === rows, JSON.stringify(c))
+  }
+  const sent = stub(R(0, 0, 0)); await runBlock(sent.d1)
+  const call = sent.calls[0] ?? { sql: '', params: [] }
+  check('cfb_seeder_note executor: exactly one statement is sent', sent.calls.length === 1, String(sent.calls.length))
+  check('cfb_seeder_note executor: it reads regular_season_games and nothing else (CFB has no postseason_games row)', /FROM regular_season_games/.test(call.sql) && !/postseason_games/.test(call.sql), call.sql)
+  check('cfb_seeder_note executor: the sport is matched exactly (= ?1, never LIKE) and only rows created after the baseline count (created_at > ?5)', /sport = \?1/.test(call.sql) && !/LIKE/i.test(call.sql) && /created_at > \?5/.test(call.sql), call.sql)
+  check('cfb_seeder_note executor: the sport, the three days and the baseline are bound parameters, in order, and nothing is spliced into the statement',
+    JSON.stringify(call.params) === JSON.stringify(['CFB', ...CFB_NOTE_LABELLED_DAYS, baseline]) && !call.sql.includes('CFB') && !/\d{4}-\d{2}-\d{2}/.test(call.sql), JSON.stringify(call))
+  check('cfb_seeder_note executor: the labelled count and the noted count both test the day, and the noted count tests the note itself (not NULL, not empty)',
+    (call.sql.match(/date IN \(\?2, \?3, \?4\)/g) || []).length === 2 && /note IS NOT NULL AND note <> ''/.test(call.sql), call.sql)
+  check('cfb_seeder_note executor: it never writes (the statement is a SELECT)', /^\s*SELECT /i.test(call.sql) && !/\b(INSERT|UPDATE|DELETE|DROP|ALTER|REPLACE)\b/i.test(call.sql), call.sql)
+  const down = await runBlock(async () => { throw new Error('HTTP 503: relay down') })
+  check('cfb_seeder_note executor: a failed read is PENDING "could not read" with no rows', down.c.id === 'cfb_seeder_note' && /^PENDING — could not read: HTTP 503/.test(down.c.status) && down.c.qualifying_rows === 0, JSON.stringify(down.c))
+  const empty = await runBlock(async () => [])
+  check('cfb_seeder_note executor: a read that returns no row at all is FAIL (a count that is not a count), never PASS', String(empty.c.status).startsWith('FAIL'), JSON.stringify(empty.c))
 }
 console.log(fail ? `\n${fail} failed` : `\n${pass} passed`)
 process.exit(fail ? 1 : 0)

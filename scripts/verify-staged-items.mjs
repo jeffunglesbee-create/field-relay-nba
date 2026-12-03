@@ -45,7 +45,7 @@ import { closingAfterOpening, soccerOpeningCoverage,
          eplBriefEventGrounded, recapNamesScoringPlay,
          threadNotesCleanup, d1WriteProvenance, aflRoundInSeason, aflFinalsTip, aflRegularTip, squiggleContactSet, squiggleContactStateOf, aflapiContactSet, aflapiContactStateOf, uefaHistoryWritten, UEFA_HISTORY_WINDOWS,
          oddsBudgetCharging, vendorWatchWindowAligned, vendorWatchPayload, vendorWatchLogFiles,
-         cflAbortRepeatLosesNothing, cflAbortRepeatPayload, cflAbortArtifactFiles, deployCommitResults } from './staged-verdicts.mjs';
+         cflAbortRepeatLosesNothing, cflAbortRepeatPayload, cflAbortArtifactFiles, deployCommitResults, cfbSeederNote, CFB_NOTE_LABELLED_DAYS } from './staged-verdicts.mjs';
 
 const RELAY = 'https://field-relay-nba.jeffunglesbee.workers.dev';
 const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
@@ -84,6 +84,9 @@ const T_MATCH_EVENTS      = '2026-08-23 06:12:03';  // 644d7f6 match_events cont
 // wrong window for check 4: every recap written in that twelve-hour gap was
 // generated with no context at all and was being scored as though it had some.
 const T_RECAP_CONTEXT    = '2026-08-23 18:25:56';  // cd9b2e3 recap path assembles context
+// Deploy run 47180009690 (head 6983a9f, which contains 9c7b4d1, the seeder's CFB/CBB competition note) completed 2026-12-03T19:31:56Z. A CFB row created after this can testify about the seeder's note;
+// one created before it cannot. Same discipline as the baselines above.
+const T_CFB_NOTE_DEPLOY  = '2026-12-03 19:31:56';
 
 // Measured pre-fix baselines, so "improved" is a comparison and not a vibe.
 const BASELINE = { EPL: 23.1, 'La Liga': 11.8 };
@@ -137,7 +140,7 @@ async function d1(sql, params = []) {
     return j.results || [];
 }
 
-const EXPECTED_CHECKS = 16;
+const EXPECTED_CHECKS = 17;
 const m = { probed_at: new Date().toISOString(), query_ok: false, checks: [], error: null };
 const add = (c) => m.checks.push(c);
 
@@ -959,6 +962,39 @@ try {
     add({
         id: 'uefa_history_written',
         what: 'the 524-row UEFA history write is in the archive: each of four closed date windows holds exactly the completed matches ESPN lists for it',
+        qualifying_rows: 0,
+        status: `PENDING — could not read: ${String(e.message || e).slice(0, 120)}`,
+    });
+}
+
+// ── Check 17: the seeder walk writes ESPN's competition note for a NEW CFB row (docs/CC-CMD-2026-12-03-cross-sport-relay-plan.md, item 5, the STAGED residual) ──
+// ONE SELECT over regular_season_games (CFB has no row in postseason_games: measured 2026-12-03, that table holds MLS, NBA, NHL and UFL only): the CFB rows created after the deploy that carries the
+// seeder's note (T_CFB_NOTE_DEPLOY), and of those the ones whose date is a day ESPN labelled when read (CFB_NOTE_LABELLED_DAYS, which says how they were measured) and how many carry a note.
+// The sport label, the dates and the baseline are bound parameters, never spliced in. The placeholders follow the list's length, so the list can change without this statement drifting from it.
+try {
+    const days = CFB_NOTE_LABELLED_DAYS;
+    const marks = days.map((_, i) => `?${i + 2}`).join(', ');
+    const r = (await d1(
+        `SELECT COUNT(*) AS since_rows, COALESCE(SUM(date IN (${marks})), 0) AS labelled_rows, `
+        + `COALESCE(SUM(date IN (${marks}) AND note IS NOT NULL AND note <> ''), 0) AS labelled_with_note `
+        + `FROM regular_season_games WHERE sport = ?1 AND created_at > ?${days.length + 2}`,
+        ['CFB', ...days, T_CFB_NOTE_DEPLOY],
+    ))[0];
+    const counts = { sinceRows: Number(r?.since_rows), labelledRows: Number(r?.labelled_rows), labelledWithNote: Number(r?.labelled_with_note) };
+    add({
+        id: 'cfb_seeder_note',
+        what: "the seeder walk writes ESPN's competition note for a CFB row it creates on a day ESPN labelled (a conference championship, a bowl, the playoff)",
+        qualifying_rows: Number.isInteger(counts.sinceRows) ? counts.sinceRows : 0,
+        ...counts,
+        labelled_days: days,
+        created_after: T_CFB_NOTE_DEPLOY,
+        coverage: `one SELECT over regular_season_games for sport CFB created after ${T_CFB_NOTE_DEPLOY} UTC, split by whether the row's date is one of ${days.length} days ESPN labelled when read on 2026-12-03 (${days.join(', ')}); a row on any other day is counted in sinceRows and judged by nothing`,
+        status: cfbSeederNote(counts),
+    });
+} catch (e) {
+    add({
+        id: 'cfb_seeder_note',
+        what: "the seeder walk writes ESPN's competition note for a CFB row it creates on a day ESPN labelled (a conference championship, a bowl, the playoff)",
         qualifying_rows: 0,
         status: `PENDING — could not read: ${String(e.message || e).slice(0, 120)}`,
     });

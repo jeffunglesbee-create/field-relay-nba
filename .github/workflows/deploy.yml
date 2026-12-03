@@ -1319,6 +1319,11 @@ jobs:
       - name: the UEFA history staged verdict and its executor are mutation-tested
         run: node scripts/mutate-staged-verdicts-uefa-history.mjs
 
+      # Rule 90 for check 17 (the staged CFB seeder note, docs/CC-CMD-2026-12-03-cross-sport-relay-plan.md item 5): each mutation breaks one clause of the verdict or of the executor block that counts
+      # the CFB rows created since the deploy, and the checker must go red on a line naming cfb_seeder_note. The claim's tag resolves to this verifier.
+      - name: the CFB seeder-note staged verdict and its executor are mutation-tested
+        run: node scripts/mutate-staged-verdicts-cfb-seeder-note.mjs
+
       - name: a staged claim names a verifier that exists and runs
         run: node scripts/staged-verifier-check.mjs --self-test && node scripts/staged-verifier-check.mjs
 
