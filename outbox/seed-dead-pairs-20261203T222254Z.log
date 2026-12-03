@@ -1,0 +1,32 @@
+=== backfill odds_fill_dead_pairs.no_market from 3 log(s) ===
+mode: *** APPLY — writes to D1 ***
+
+  outbox/targeted-odds-fill-20260919T032609Z.log: 10 pair line(s); balances (15 no-market game(s))
+  outbox/targeted-odds-fill-20261203T204853Z.log: 6 pair line(s); balances (23 no-market game(s))
+  outbox/targeted-odds-fill-20261203T204943Z.log: 3 pair line(s); balances (0 no-market game(s))
+
+  ledger column no_market: ADDED now
+
+  2026-09-05  cfb        no_market   0  (derived)  updated
+  2026-08-08  efl cup    no_market   0  (derived)  updated
+  2026-08-25  efl cup    no_market   0  (derived)  updated
+  2026-09-12  cfb        no_market  12  (derived)  updated
+  2026-09-13  nfl        no_market   0  (derived)  updated
+  2026-09-03  cfb        no_market   3  (derived)  updated
+  2026-05-24  la liga    no_market   0  (derived)  updated
+  2026-08-22  nfl        no_market   0  (derived)  updated
+  2026-08-28  nfl        no_market   0  (derived)  updated
+  2026-08-29  cfb        no_market   0  (derived)  updated
+  2026-09-26  cfb        no_market   5  (derived)  updated
+  2026-09-19  cfb        no_market  13  (derived)  updated
+  2026-10-03  cfb        no_market   2  (derived)  updated
+  2026-10-10  cfb        no_market   1  (derived)  updated
+  2026-10-17  cfb        no_market   2  (derived)  updated
+  2026-10-24  cfb        no_market   0  (derived)  updated
+  2026-09-20  nfl        no_market   0  (derived)  updated
+  2026-10-11  nfl        no_market   0  (derived)  updated
+  2026-09-27  nfl        no_market   0  (derived)  updated
+
+  19 row(s): 19 updated, 0 already set, 0 with no matching ledger row, 0 in conflict
+
+  verdict: ok
