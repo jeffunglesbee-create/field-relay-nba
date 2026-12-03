@@ -2,7 +2,7 @@
 
 **Repo:** field-relay-nba
 **Branch:** main — commit directly, do not create a feature branch or PR
-**Status:** OPEN 2026-12-03. Filed while recording the owner-approved targeted fill of the same day (`outbox/cc-session-2026-12-03-targeted-fill.md`), because that fill left the next one a trap: its top two pairs are known to buy almost nothing. Nothing built yet; the build is unblocked and spends no credits until its last task asks for one.
+**Status:** DONE 2026-12-03, on the owner's `Start the ledger CC-CMD`. Built, live-proven and green in CI: code `86fd744e`, one stranded harness anchor repaired in `c056a4ce`, no credit spent. The no-market count is in the ledger (19 of 19 rows), the real script's dry run skips the pairs that cannot pay, and the weight replaces rows as the plan's order. Where the build differs from the tasks as filed is under Results. Carried, with an owner and an unblock: the first apply of the new code (the owner's approval of credits), and `docs/CC-CMD-2026-12-03-ledger-fingerprint-covers-more-than-the-measurement-depends-on.md` (the owner's choice among its three options).
 **Scope:** `scripts/lib/dead-pairs.cjs` (the classifier), `scripts/targeted-odds-fill.mjs` (the plan ranking and the per-pair count it records), `scripts/seed-dead-pairs.mjs`, and their tests and mutation harness (`scripts/check-dead-pairs.mjs`, `scripts/mutate-dead-pairs.mjs`). **Do not touch:** `src/odds-name-match.js`, `.github/scripts/odds-backfill.js`, the Worker, any cron, `wrangler.toml`, the `PER_CALL_COST` constant, the request shape (`us|h2h,totals|12`).
 
 ## Why
@@ -58,6 +58,29 @@ Rule 13, callers: `classifyPair` is called from `recordOutcome` and from the dry
 ## Done condition (artifacts)
 
 1. `node scripts/check-dead-pairs.mjs` prints all assertions passed, with the four pairs in Task 5 among them, and `node scripts/mutate-dead-pairs.mjs` prints `caught N of N` with N at least 6.
-2. A D1 read after the seed returns a row for `cfb` / `2026-09-12` with `no_market = 12` and a vendor-class `klass` (the SELECT in the premise table, plus `no_market`).
+2. A D1 read after the seed returns a row for `cfb` / `2026-09-12` with `no_market = 12` (the SELECT in the premise table, plus `no_market`). *(Corrected 2026-12-03. As filed this also asked for a vendor-class `klass`. The backfill does not rewrite a row's class, and the build acts on the count through the weight instead: that pair weighs 1, not 13. See Results.)*
 3. The dry-run log of Task 6 lists neither `2026-09-12 cfb` nor `2026-09-19 cfb` among its plan's pairs, prints `pairs skipped as known-dead` with at least those two (or a weight for them below the plan's cut), and its YIELD CURVE's first line reads `games reachable` no higher than the sum of the plan's weights.
 4. The job list of the `guards.yml` run for the push shows every gate `success`.
+
+## Results (2026-12-03), and where the build differs from this filing
+
+Session doc: `outbox/cc-session-2026-12-03-fill-ledger.md` (the Task 7 manifest). Code: `86fd744e`. No credit was spent.
+
+**Done conditions, with the artifact for each.**
+
+1. **MET.** `node scripts/check-dead-pairs.mjs` prints `120 of 120 passed`, with the four pairs of Task 5 among them (the real 2026-09-12 shape: weight 1 and class `priced-zero`; the 2026-09-19 shape: weight 2 and `partial`; a complete pair; `priced + noMarket = wanted` as `no-market`), and `node scripts/mutate-dead-pairs.mjs` prints `55 of 55 mutations caught`: 13 older, 22 on the lib, 10 on the fill script's pinned lines, 10 on the seed script. Both now run on every push in `guards.yml`.
+2. **MET WITH THE CORRECTION ABOVE.** The ledger read back through the Cloudflare D1 tool: `cfb` / `2026-09-12` has `no_market = 12`; every one of the 19 rows is measured (none NULL) and the column sums to 38, the three logs' own counters (15 + 23 + 0).
+3. **MET.** The dry run of the fill after the seed (run 47216855025, `outbox/targeted-odds-fill-20261203T222359Z.log`) lists neither `2026-09-12 cfb` nor `2026-09-19 cfb` in its plan. `2026-09-19 cfb` is among the seven pairs skipped as known-dead (140 credits); `2026-09-12 cfb` weighs 1 and sits among the 100 one-game pairs, below the plan's cut of 9. Its curve's first line reads 11 games for one pair, against a plan total of 96.
+4. **MET after one repair (Rule 77).** The first push's `guards.yml` run (47216533679, `86fd744e`) failed at `the vendor watch judges the window, not the UTC day`: mutant F15 of the watch-1 harness anchors on the fill script's INSERT column list, this change edited that list, and the harness reported `anchor matched 0 times, expected 1 — NOTHING MUTATED`. That harness had not been re-run locally after the edit. Re-anchored in `c056a4ce`, whose run (47222672713) shows 72 of 72 steps `success`, including `The dead-pair ledger can fail, and nothing re-buys a pair that cannot pay` and the watch step.
+
+**Where the build differs from the tasks as filed.**
+
+- **Task 2.** `no-market` is a *label*, not a vendor class. A class excludes a pair whatever games it holds now; a game added to the date after the measurement was never among the ones the count covers. Exclusion is by weight (Task 3), which is exact about that. The count is still a vendor fact: it applies only while the request shape is unchanged and does not expire with the matcher. `partial` is a matcher class as filed, **plus** a guard the filing did not have: a `partial` row only excludes a pair while no more games lack a row than the measurement left behind.
+- **Task 4.** The seed updates; it does not insert. The rows already existed (ten seeded, nine real) and `INSERT OR REPLACE` would have overwritten the real fingerprints with the seed's sentinel. `--no-market` probes each row, updates only the row whose measured numbers equal the log's and only while the column is NULL, reads every write back, and refuses a log whose counters do not balance. The migration is one `ALTER TABLE ... ADD COLUMN` that accepts exactly one error, `duplicate column name`, because `sqlite_master` is not on the relay's `/d1/execute` allow-list and the schema cannot be read first.
+- **Task 5.** Two mutants this CC-CMD did not list were needed: a row that its own class would exclude is still validated for a readable count, and the yield curve must follow the weight (a test in which weight and rows differ; N15 and N16 first said NOT CAUGHT).
+- **Task 6.** The dry run is the artifact; no apply was dispatched.
+
+**Premise 2 of the table above is now tested for one pair:** `2026-09-12 cfb` returned `95 event(s), 80 in window` on 2026-09-18T17:32Z and on 2026-09-19T03:26Z.
+
+**Not shown, and carried (Rule 87.4).** The apply path of the new code has not run: the per-pair counter, the `INSERT` that writes `no_market` and the `, N no h2h` on the pair line are covered by pinned text, the SQL-bind guard and the harness only, because running them spends credits. They are read on the next apply, which needs the owner's approval. `2026-08-22 nfl` and `2026-08-28 nfl` (10 games each, #3 and #4 of the next plan) were measured on 2026-09-19 as `272 events, 0 in window` and carry the seed's sentinel fingerprint, so the ledger re-measures them once (40 credits). Filed as its own CC-CMD, `docs/CC-CMD-2026-12-03-ledger-fingerprint-covers-more-than-the-measurement-depends-on.md` (Rule 87.4): the function that decides `0 in window`, `slateWindow`, has not changed since that measurement (`git log -L`, with a positive control), while the whole-file fingerprint has changed four times, so a per-class fingerprint would exclude them for free. It needs the owner's choice between three options.
+
