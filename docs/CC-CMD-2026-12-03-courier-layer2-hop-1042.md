@@ -1,0 +1,99 @@
+# Claude Code Command — Layer 2's screenshot review never reaches the Claude proxy: the Courier's fetch ends `error code: 1042`
+
+**Date:** 2026-12-03
+**Repo:** field-relay-nba (`workers/field-deploy`); consumer: jubilant-bassoon `layer2_review.js`
+**Branch:** main. Commit directly; no feature branch, no PR.
+**Type:** A (a check that reports nothing, masked by a job that cannot fail the run)
+**Confidence gate:** >= 95 before any commit
+**Status:** FILED, not dispatched. The change is one compatibility flag in
+`workers/field-deploy/wrangler.toml`; this repo's CLAUDE.md says no wrangler
+change without explicit approval, and the deploy it triggers is the full relay
+deploy. Nothing below has been run with the flag; the owner decides.
+**Filed by:** the jubilant-bassoon Desktop Safari and Chrome audit session
+(`outbox/cc-session-2026-12-03-safari-audit.md` there; the Layer 1, 2 and 3
+findings are in its `docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md`, item 4).
+
+---
+
+## What was measured
+
+1. **The first run after the print fix read four errors.** Since jubilant-bassoon `7658cc2e`
+   `layer2_review.js` prints why a review ended ERROR, UNKNOWN or SKIP. Run 47207128368
+   (head `7658cc2e`, workflow `Smoke Test + Live Verify`), job 144616299466, step 7
+   `AI Screenshot Review (Layer 2)`: all four screenshots read
+   `Proxy 404: error code: 1042`. The layer is non-blocking (`process.exit(0)`), so
+   the step and the job concluded `success`. How long it has answered like this is
+   not known: logs from before `7658cc2e` did not print the reason.
+2. **The hop.** In CI `layer2_review.js` posts the screenshots to
+   `https://field-deploy.jeffunglesbee.workers.dev/layer2` (GitHub OIDC). The
+   Courier handler (`workers/field-deploy/src/index.js`, `/layer2`) then does
+   `fetch('https://field-claude-proxy.jeffunglesbee.workers.dev', ...)` with
+   model `claude-sonnet-4-20250514`, `max_tokens` 512, and on a non-OK answer
+   returns `Proxy ${r.status}: ${body.slice(0,200)}`. The status was 404 and the
+   body `error code: 1042`.
+3. **What 1042 is.** Cloudflare's error table
+   (`developers.cloudflare.com/workers/observability/errors/`, read 2026-12-03):
+   "Worker tried to fetch from another Worker on the same zone, which is only
+   supported when the `global_fetch_strictly_public` compatibility flag is used.
+   Also returned for a workers.dev URL with no Worker serving it, such as a
+   Worker with its workers.dev route disabled." Two readings, so one probe
+   separates them.
+4. **The probe** (field-laboratory `probe-url`, run 47211346660, job 144629281766,
+   a runner's GET, 2026-12-03): `field-claude-proxy.jeffunglesbee.workers.dev`
+   answered 405 "Method not allowed" (the Worker exists and serves its
+   workers.dev route from the public internet); this relay's root answered 403
+   "Path not allowed"; a workers.dev name that does not exist answered 404
+   `error code: 1042`. So the second reading (the proxy's route disabled) is
+   refuted, and what is left is the first: the Courier's fetch to a sibling
+   Worker on the same account.
+5. **The configuration difference.** `workers/field-deploy/wrangler.toml` has
+   `name`, `main` and `compatibility_date = "2026-05-18"` and no flags. The relay's own
+   `wrangler.toml` has `compatibility_flags = ["global_fetch_strictly_public",
+   "nodejs_compat_v2"]`, and the relay calls the same proxy
+   (`JOURNALISM_CLAUDE_PROXY`, `src/index.js`) for journalism.
+
+## Premises, one command each
+
+| premise | refuting command | status |
+|---|---|---|
+| the flag removes 1042 for the Courier's call | a `/layer2` call after the flag deploys; the result's `review` is not `Proxy 404` | **untested** |
+| the proxy accepts what the Courier sends | the same call: a verdict `PASS` or `FAIL`; the hop never reached the proxy, so the model id, the vision payload and `max_tokens` have never been exercised from here | **untested** |
+| the flag is safe for the Courier's other fetches | its other outbound calls (read from `workers/field-deploy/src/index.js`) are to GitHub's OIDC issuer and `api.github.com`, both public hosts; the flag changes routing only for requests to the Worker's own zone (Cloudflare's compatibility-flags page) | read, not run |
+
+## TASK 1 — the owner's decision
+
+- **(a) The flag** (recommended): add `compatibility_flags = ["global_fetch_strictly_public"]`
+  to `workers/field-deploy/wrangler.toml`. Cloudflare documents the flag as the
+  way a Worker may `fetch` another on the same zone; the relay already runs with
+  it. A change under `workers/**` runs the full relay `deploy.yml`, which also
+  deploys the Claude proxy Worker.
+- **(b) A service binding** from the Courier to `field-claude-proxy` and
+  `env.PROXY.fetch(...)` in the handler. No public routing, but it is a binding
+  (this repo's rule: explicit approval) and a code change.
+- **Either way, bound the spend.** Layer 2 runs in `smoke-and-verify.yml`, which
+  runs on every push to jubilant-bassoon `main`, and each run sends four
+  screenshots to a vision model. The cost per run is not measured. Recommended
+  with (a): Layer 2 on `workflow_dispatch` and on deploy-triggering pushes only,
+  as a separate change in jubilant-bassoon.
+- Rule 45: nothing here is a legal or terms question.
+
+## TASK 2 — execution, once the owner has chosen (Rule 87.3)
+
+1. Apply the choice and push to main; watch the relay deploy to green.
+2. Dispatch `smoke-and-verify.yml` in jubilant-bassoon and read the Layer 2 step.
+3. If the first line of any review is still `Proxy 404`, stop: the cause was
+   not the flag, and this document is reopened with the new measurement.
+4. If it is another error (for example a 400 from the model id), that is a
+   second finding: record it here with the status and body it printed.
+
+## Done condition (Rule 90 artifact)
+
+A Layer 2 job log, by job id, in which each of the four screenshot reviews prints
+a first line beginning `PASS` or `FAIL` (not ERROR, UNKNOWN or SKIP), committed
+as an `outbox/` manifest with the run id.
+
+## Not to do
+
+No change to `field-claude-proxy`. No model change. No `continue-on-error`
+change here (jubilant-bassoon, owner: Task 8 of its Layer 1/3 CC-CMD). No claim
+that Layer 2 is working until the done condition's log exists.
