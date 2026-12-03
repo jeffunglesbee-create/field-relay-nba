@@ -262,6 +262,9 @@ let deadRecorded = 0;
 async function recordOutcome(p, o) {
   const klass = classifyPair(o);
   try {
+    // COUPLED TEXT. The two odds watches subtract this table's credits_spent and measured_at, and
+    // scripts/mutate-odds-daily-vs-vendor.mjs (F14, F15) and scripts/mutate-dead-pairs.mjs (W2, W3) anchor on this
+    // column list. Edit it and run both harnesses before pushing: a harness that cannot apply its mutant fails the guards run.
     await d1(
       `INSERT OR REPLACE INTO odds_fill_dead_pairs
          (sport, date, klass, events, in_window, priced, wanted,

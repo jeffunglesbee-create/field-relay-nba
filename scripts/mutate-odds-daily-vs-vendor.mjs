@@ -342,8 +342,11 @@ const MUTATIONS = [
     catches: 'the watch subtracts a column that no longer exists: a quiet day, and 180 credits UNEXPLAINED' },
 
   { name: 'F15 the producer stops writing the timestamp when it records a pair', file: PRODUCER,
-    anchor: '          params_fp, matcher_fp, credits_spent, measured_at)',
-    replace: '          params_fp, matcher_fp, credits_spent)',
+    // Re-anchored 2026-12-03: the fill's INSERT gained `no_market` after `measured_at`, and this mutant refused to apply
+    // (anchor matched 0 times, NOTHING MUTATED) in the guards run for that change. It was not run locally after the fill's
+    // edit; the coupling is now named in a comment beside the INSERT in scripts/targeted-odds-fill.mjs.
+    anchor: '          params_fp, matcher_fp, credits_spent, measured_at, no_market)',
+    replace: '          params_fp, matcher_fp, credits_spent, no_market)',
     catches: 'a column that is created and never written reads as no spend, with the table looking healthy' },
 
   { name: 'F5 a CI source that cannot be read is skipped', run: true,
