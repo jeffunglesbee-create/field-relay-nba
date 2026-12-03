@@ -12267,11 +12267,15 @@ export default {
                         tournament: wanted, season, duplicates: twice.slice(0, 20),
                         matchDateRange: dates.length ? { first: dates[0], last: dates[dates.length - 1] } : null,
                         mainDrawMatches: main.length,
-                        why: 'a player plays at most one match per round, so this is not one draw'
-                           + ' — it is two, and the join that follows would be a coincidence',
-                        likelyCause: 'two events under one tournament id within the same calendar'
-                           + ' year, which the season partition cannot separate: it is the year of'
-                           + ' match_date, and a match row carries no season field',
+                        why: 'a player plays at most one match per round, so these rows are not one clean draw'
+                           + ' — and the join that follows would be a coincidence',
+                        // Two causes have been MEASURED, and this names both rather than the one that was assumed first.
+                        likelyCause: 'either (1) two rows for the same pairing in one round where neither is a played match, so'
+                           + ' neither can be shown stale (2026-12-03, tournament 367: both rows scheduled), or (2) two events'
+                           + ' under one tournament id within the same calendar year, which the season partition cannot separate'
+                           + ' (2026-09-06, Antalya 3: the partition is the year of match_date, and a match row carries no season field).'
+                           + ' A scheduled row twinned by a PLAYED row is already excluded and reported as the'
+                           + ' supersededScheduledRowsExcluded anomaly, so it is not this',
                     }), { status: 409, headers: { 'Content-Type': 'application/json', ...CORS } });
                 }
 
