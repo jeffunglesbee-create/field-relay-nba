@@ -1,0 +1,15 @@
+name: College notes probe (dispatch only)
+
+# docs/CC-CMD-2026-12-03-cross-sport-relay-plan.md item 5, Rule 68 pre-build probe: what ESPN carries in competitions[0].notes for college football and basketball. The sandbox cannot reach ESPN, so a runner reads it.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    uses: ./.github/workflows/_reusable-probe.yml
+    with:
+      script: scripts/college-notes-probe.mjs
+      commit_message: "chore: college notes probe result"

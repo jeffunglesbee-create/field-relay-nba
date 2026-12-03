@@ -33,3 +33,7 @@ SELECT COUNT(*) FROM regular_season_games WHERE sport='NBA' AND note LIKE 'NBA C
 GET /context/date/2026-11-27 (a Group Play date)  ->  games.regular[*].note = "NBA Cup - Group Play" for the Cup games of that date
 ```
 and field-tonight's Gate D then answers `Qualifies` for such a game (its Suite row `Gate D: an NBA game with a Cup note qualifies`, already committed there).
+
+## Update 2026-12-03 (BUILD-ON-A; `docs/CC-CMD-2026-12-03-cross-sport-relay-plan.md` item 5)
+
+The field-tonight plan asks for `note` on `/context/date` for CFB and CBB as well. This file made the note NBA-only because WC26 knockout notes are advancement text. For CFB and CBB nothing has been probed, so `college-notes-probe.yml` was added (`scripts/college-notes-probe.mjs`, dispatch only): ESPN's CFB scoreboard on conference-championship, playoff and bowl dates and controls, its CBB scoreboard on multi-team-event, NCAA-tournament and control dates, with per-date coverage printed. A league gets a note only if its tournament dates show a tournament-specific headline and its controls show none. CBB rows live in `cbb_games`, so its write path is `seedCbbArchive`, not this file's NBA walk.

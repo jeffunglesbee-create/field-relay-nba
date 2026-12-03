@@ -290,3 +290,7 @@ curl -s https://field-relay-nba.jeffunglesbee.workers.dev/health/sources
 
 ## Session end
 Write findings to `outbox/cc-soccer-fbref-fetch-2026-06-23.md`.
+
+## Update 2026-12-03 (BUILD-ON-A; `docs/CC-CMD-2026-12-03-cross-sport-relay-plan.md` item 1)
+
+The field-tonight plan asked to repopulate `/soccer-fbref/*.json` for laliga, bundesliga, seriea, ligue1 and mls to unlock squad xG, xGA and pressing. **Not done, and not worth doing:** FBref removed expected goals and progressive passing on 2026-01-20 after Opta ended its arrangement (secondary reporting, web search 2026-12-03; the relay's own source comment says "Opta licence lost Jan 2026"), so a populated file could hold no xG; and runner IPs still get 403 (the Problem section). The ESPN-core mirror holds per-game `expectedGoals` in D1 for esp.1, ita.1, ger.1, fra.1, usa.1, eng.1, eng.2 and the UEFA cups (`espn_core_mirror`, read 2026-12-03). Decision for the owner: close this CC-CMD as superseded; a season squad aggregate, if wanted, is its own CC-CMD on the mirror.
