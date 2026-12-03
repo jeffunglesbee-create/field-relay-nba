@@ -65,4 +65,14 @@ Whichever is chosen, the design the CBBD document and its CC-CMD set holds: the 
 
 ## The owner's decision on file
 
-None yet. When it is made, record it here with its date and the owner's words (as the CBBD document does), and no code is written before it.
+**2026-12-03, the owner, in answer to the options table above** (their words, verbatim): "Option A, B and C for item 4." and, to the question whether that meant all three, "#3 yes all three."
+
+So: options A (CFBD's own Elo / SRS / CORE / WEPA), B (SP+) and C (FPI). Option D (nothing) is not chosen. This is the owner's explicit Rule 45.3 decision for the three sources; it records a decision and assesses nothing (Rule 45).
+
+**What this decision does not settle, so it is not read as settling it:**
+
+1. The vendor's pages say FPI is third-party data and do not say who owns SP+ (the "What the vendor's pages say" section above). The owner's choice is the only authority recorded for showing them; no legal assessment is made here.
+2. The three questions the CBBD document's Decision 3 recorded (a public-facing form of the route, the admin-bearer route as "private caching", a few numbers per team as "reasonable portions") apply to CFBD in the same words and have not been put to the vendor.
+3. Facts still unread or untried, each of which gates the build: the field shapes of `/ratings/elo`, `/ratings/srs`, `/ratings/core` and WEPA (option A) were not read; and whether the relay's existing `CBBD_API_KEY` authorises a CFBD operation has not been tried (one call spends quota from the shared 75,000-a-month pool).
+
+The design the earlier section sets holds for all three: the relay serves ONE number per team as part of a board it already serves, small and purpose-built, never the vendor's array, the key stays server-side, the relay's cache and limiter are the only fetch path (Rule 78), a rank is forwarded as sent and nothing is computed (Rule 47), and "Data provided by CollegeFootballData.com." where a value is shown. Nothing is built by this entry.
