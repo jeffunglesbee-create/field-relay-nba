@@ -23,3 +23,16 @@
 `curl .../bsd/tennis/draw?tournament=<the live id>` returns 200 with a single edition, OR Live now does not link a draw that answers 409; `tonight-deployed-probe` on a later run prints `drawLive.panel.loaded: true` for the tournament it links, in `outbox/tonight-deployed-manifest-latest.json` on field-tonight main.
 
 BUILD-ON-A: searched `docs/` and `outbox/` here and in field-tonight for the 409 text: no existing CC-CMD covers it.
+
+## Measured 2026-12-03 (field-tonight run of `scripts/tennis-series-probe.mjs`, `outbox/tennis-series-probe-latest.json`; `checked 10 of 10 days complete; census complete`)
+- 216 is **"WTA 125k Quito, Ecuador Women Singles"** (category `wta_250`, clay): ONE event. Its singles matches fall on five consecutive days (2026-11-30..12-04); **no idle day between any two** (`gaps: []`). So "two events under one id" is REFUTED for 216 and the date-gap split (candidate 1) would not fix it. The 409's `likelyCause` text is wrong for this case.
+- The real cause: Round of 32 holds 17 matches (a 32-draw holds 16). Two rows pair the same two women on 2026-11-30:
+  - 62207, 17:20Z, `scheduled`, V. Vargas (player id 1983) v L. Pigossi (63)
+  - 62220, 19:00Z, `finished`, V.  Vargas (player id 7501, name has a double space) v L. Pigossi (63)
+  A vendor duplicate: the same fixture under two player records, one row never resolved. The guard fires on Pigossi (63) in both.
+- The relay already excludes `cancelled` rows for the same shape (withdrawal rows, 2026-09-06). A `scheduled` orphan twinned by a played row is the unexcluded sibling.
+
+## Revised candidate fixes (owner decision needed on the rule; none built)
+1. **Relay:** treat a `scheduled` row as superseded when, the same day and round, a non-scheduled row has the same opponent id and a normalized-equal name on the other side. Evidence is ONE instance. Before building, count how many draws in the census carry a 409 and whether each is this shape: run the draw route over the census (794 tournaments) from a runner and tabulate the `duplicates` by the status pair. Rule 91: print `checked N of 794`.
+2. **Page:** unchanged: no draw link for a draw the relay refuses (needs the relay to say so).
+Candidate 1 of the earlier list (date-gap split) is withdrawn.
