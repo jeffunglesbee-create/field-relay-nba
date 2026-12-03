@@ -225,6 +225,25 @@ const MUTATIONS = [
     anchor: "covers ${hrs.covered} of ${hrs.events} events`",
     replace: "covers ${hrs.covered} events`",
     catches: 'Rule 91: a coverage figure whose denominator is invisible is a claim about everything' },
+
+  // THE TARGETED FILL AS KNOWN CI SPEND (added 2026-12-03, after the owner-approved 180-credit fill the watch would have failed as a leak). K1-K2 are in the
+  // pure function; K3-K4 are the two lines that wire it into the live half, visible only because the self-test pins those lines' text.
+  { name: 'K1 the fill\'s rows are not summed into the known CI spend',
+    anchor: '  return ciSpendInInterval([...progressRows, ...fillRows], fromISO, toISO);',
+    replace: '  return ciSpendInInterval([...progressRows], fromISO, toISO);',
+    catches: 'every approved fill is 180 UNEXPLAINED credits and the message says a guard has stopped guarding' },
+  { name: 'K2 a source that was not read is defaulted to empty',
+    anchor: "    throw new TypeError('known CI spend needs every source read as an array; an unread source is not zero');",
+    replace: '    return ciSpendInInterval([...(progressRows || []), ...(fillRows || [])], fromISO, toISO);',
+    catches: 'an unreadable table reads as no fill, and the subtraction is short by the whole fill with nothing to say so' },
+  { name: 'K3 the live subtraction is handed no fill rows',
+    anchor: 'const ci = prev ? knownCiSpend(rows, fillRows, prev.at, reading.at) : { credits: 0, runs: 0, undated: 0 };',
+    replace: 'const ci = prev ? knownCiSpend(rows, [], prev.at, reading.at) : { credits: 0, runs: 0, undated: 0 };',
+    catches: 'the function is right and the run never gives it the rows: the breach is back' },
+  { name: 'K4 the live half does not read the fill\'s table',
+    anchor: "it is not read as no fill.\nconst fillRows = await d1(CI_SPEND_SOURCES.find((x) => x.name === 'targeted-odds-fill').sql, [since]);",
+    replace: 'it is not read as no fill.\nconst fillRows = [];',
+    catches: 'the table is never asked for, and the empty list reads as a clean day' },
 ];
 
 let caught = 0;

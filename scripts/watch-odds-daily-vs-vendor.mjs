@@ -43,9 +43,10 @@
 // the offset.
 //
 // READ-ONLY AND FREE: /budget/odds returns a CACHED vendor response header; it
-// issues no vendor call. One D1 SELECT for CI rows. No credits.
+// issues no vendor call. One D1 SELECT per CI source (the backfill's table and the
+// targeted fill's; scripts/lib/ci-spend.mjs). No credits.
 import { writeFileSync, readFileSync, existsSync } from 'node:fs';
-import { ciSpendInInterval } from './lib/ci-spend.mjs';
+import { ciSpendInInterval, CI_SPEND_SOURCES } from './lib/ci-spend.mjs';
 
 const RELAY  = process.env.RELAY_BASE || 'https://field-relay-nba.jeffunglesbee.workers.dev';
 const GATE   = process.env.RELAY_SHARED_SECRET;
@@ -146,9 +147,10 @@ export function vendorDay(prev, curr) {
 }
 
 /** What a window says about our counter.
- *  residual = vendorDay - ourSpend - knownCI, and it is an UPPER bound: only
- *  odds-backfill records its own credits, so any other direct-vendor script
- *  (targeted-odds-fill, confirmed) is not subtracted. `ourSpend` is the ledger
+ *  residual = vendorDay - ourSpend - knownCI, and it is an UPPER bound: knownCI is
+ *  what odds-backfill and targeted-odds-fill record about themselves
+ *  (CI_SPEND_SOURCES), so any OTHER direct-vendor script is not subtracted.
+ *  `ourSpend` is the ledger
  *  over the vendor's window for the verdict (judgeDay) and the closed UTC day's
  *  counter for the diagnostic. */
 /**
@@ -265,6 +267,7 @@ export function judgementLines(j, curr, ci) {
   L.push(`  vendor billed in the window : ${j.vd.vendorDay}   (${j.vd.hours} h between the two readings)`);
   L.push(`  our ledger, same window     : ${j.lw.ledgerWindow}   (monthly.used at those two readings)`);
   L.push(`  known CI spend              : ${ci.credits}   (${ci.runs} run(s), ${ci.undated} undated)`);
+  if (ci.fill && ci.fill.runs > 0) L.push(`  of which targeted-odds-fill : ${ci.fill.credits}   (${ci.fill.runs} pair(s))`);
   L.push(`  residual (window-aligned)   : ${j.window.residual}   tolerance ${j.window.tol}   <- the verdict`);
   L.push(`  diagnostic, NOT the verdict : the UTC day's counter covers a different 24 hours than the window`);
   L.push(`  our daily counter (UTC day) : ${curr.day_used}`);
@@ -464,6 +467,34 @@ if (process.argv.includes('--self-test')) {
   one('THE LOG: the known CI line', L2.find((l) => l.includes('known CI spend')), '  known CI spend              : 200   (1 run(s), 0 undated)', 'the subtracted operand');
   one('THE LOG: the daily counter line', L2.find((l) => l.includes('our daily counter (UTC day)')), '  our daily counter (UTC day) : 3799', 'the diagnostic operand');
 
+  // THE CI SOURCES (scripts/lib/ci-spend.mjs). A window's known CI spend is the sum over both runner scripts. The pins below were written after the
+  // 2026-12-03 fill, which the vendor billed (+183 against a ledger that grew 3) and which only the backfill's table was subtracted for.
+  one('THE CI SOURCES: both runner scripts are subtracted, in this order', CI_SPEND_SOURCES.map((x) => x.name), ['odds-backfill', 'targeted-odds-fill'],
+      'the fill read as a 180-credit breach while only the first was');
+  one('...each is ONE read-only statement with ONE bound parameter', CI_SPEND_SOURCES.map((x) => /^SELECT\b/.test(x.sql) && (x.sql.match(/\?/g) || []).length === 1), [true, true],
+      'D1 and the stub relay both refuse a placeholder count that differs from the params');
+  one('...and each returns its columns as completed_at and credits_used', CI_SPEND_SOURCES.map((x) => /\bcompleted_at\b/.test(x.sql) && /\bcredits_used\b/.test(x.sql)), [true, true],
+      'one function sums rows from either, so the fill\'s measured_at and credits_spent are aliased');
+  // THE PRODUCER'S SIDE. The watch reads a table another script writes, so a rename over there would subtract nothing and look like a quiet day. This reads
+  // the REAL file (not a copy of its DDL) and requires the table and both columns in its CREATE TABLE and in the INSERT that records a pair.
+  const producer = readFileSync(new URL('./targeted-odds-fill.mjs', import.meta.url), 'utf8');
+  const fillSql = CI_SPEND_SOURCES.find((x) => x.name === 'targeted-odds-fill').sql;
+  const ddl = (/CREATE TABLE IF NOT EXISTS odds_fill_dead_pairs \(([\s\S]*?)PRIMARY KEY/.exec(producer) || [])[1] || '';
+  const ins = (/INSERT OR REPLACE INTO odds_fill_dead_pairs\s*\(([\s\S]*?)\)\s*VALUES/.exec(producer) || [])[1] || '';
+  one('THE PRODUCER: the fill still creates the table and the two columns the watch reads',
+      ['credits_spent', 'measured_at'].map((n) => fillSql.includes(`FROM odds_fill_dead_pairs`) && fillSql.includes(n) && ddl.includes(n)), [true, true],
+      'scripts/targeted-odds-fill.mjs CREATE TABLE odds_fill_dead_pairs');
+  one('...and still writes both when it records a pair', ['credits_spent', 'measured_at'].map((n) => ins.includes(n)), [true, true],
+      'recordOutcome\'s INSERT: a column that is created and never written reads as zero spend');
+  // BOTH TIMESTAMP SHAPES IN ONE WINDOW: the backfill's is SQLite's `YYYY-MM-DD HH:MM:SS`, the fill's is toISOString() with milliseconds and a Z.
+  one('A FILL ROW (toISOString) AND A BACKFILL ROW (SQLite) ARE BOTH PLACED IN ONE WINDOW',
+      ciSpendInInterval([{ completed_at: '2026-12-03 12:21:36', credits_used: 100 }, { completed_at: '2026-12-03T20:48:59.126Z', credits_used: 20 }, { completed_at: '2026-12-03T20:49:19.047Z', credits_used: 20 }],
+        '2026-12-03T00:00:00Z', '2026-12-04T00:00:00Z'), { credits: 140, runs: 3, undated: 0 }, 'neither shape is read as local time or as undated');
+  one('THE LOG: the fill named beside the total', judgementLines(J(P1012), P1012[1], { credits: 200, runs: 1, undated: 0, fill: { credits: 180, runs: 9 } }).find((l) => l.includes('of which targeted-odds-fill')),
+      '  of which targeted-odds-fill : 180   (9 pair(s))', 'what was subtracted, and from which table');
+  one('THE LOG: a day the fill contributed nothing prints no fill line', judgementLines(J(P1012), P1012[1], { credits: 200, runs: 1, undated: 0, fill: { credits: 0, runs: 0 } }).some((l) => l.includes('targeted-odds-fill')), false,
+      'a line that always prints says a fill happened');
+
   console.log(bad ? `\n${bad} FAILED` : `\nself-test: ${total}/${total}`);
   console.log(`COVERAGE: EIGHT pure functions over ENUMERATED inputs, the window-aligned verdict on THREE real series pairs. It does NOT reach`);
   console.log(`/budget/odds, D1, or the vendor, and it cannot see spend by any script that`);
@@ -511,18 +542,26 @@ const vd = vendorDay(prev, reading);
 // subtracted and an unread quantity defaulted to 0 shifts the verdict by up to a day's backfill.
 let ci = null;
 let ciWhy = null;
+let ciFill = null;   // the targeted fill's share of `ci`, printed beside it so the log shows what was subtracted and from where
 if (vd.state === 'ok') {
+  // EVERY SOURCE OR NONE. A source that cannot be read leaves ci null, which judgeDay turns into a failure: reading "the fill's table failed" as "no fill"
+  // is the unread-quantity-defaulted-to-0 defect this file already refuses for the backfill, and now the fill's table is a source too.
+  const allRows = [];
   try {
-    const r = await fetch(`${RELAY}/d1/execute`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-FIELD-Relay': GATE },
-      body: JSON.stringify({ sql: `SELECT completed_at, credits_used FROM odds_backfill_progress WHERE completed_at >= ?`, params: [prev.at.slice(0, 10)] }),
-    });
-    let b = null;
-    try { b = await r.json(); } catch (_) { /* not JSON: ciRowsFrom says so */ }
-    const c = ciRowsFrom(r.status, b);
-    if (c.ok) ci = ciSpendInInterval(c.rows, prev.at, reading.at);
-    else ciWhy = c.why;
+    for (const src of CI_SPEND_SOURCES) {
+      const r = await fetch(`${RELAY}/d1/execute`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-FIELD-Relay': GATE },
+        body: JSON.stringify({ sql: src.sql, params: [prev.at.slice(0, 10)] }),
+      });
+      let b = null;
+      try { b = await r.json(); } catch (_) { /* not JSON: ciRowsFrom says so */ }
+      const c = ciRowsFrom(r.status, b);
+      if (!c.ok) { ciWhy = c.why; break; }
+      allRows.push(...c.rows);
+      if (src.name === 'targeted-odds-fill') ciFill = ciSpendInInterval(c.rows, prev.at, reading.at);
+    }
+    if (ciWhy === null) ci = ciSpendInInterval(allRows, prev.at, reading.at);
   } catch (e) { ciWhy = e.message; }
   if (ci === null) err(`  (CI rows unreadable: ${ciWhy})`);
 }
@@ -562,7 +601,7 @@ if (j.state === 'ledger-unreadable' || j.state === 'ledger-went-backwards' || j.
   }
   die(1);
 }
-for (const l of judgementLines(j, reading, ci)) say(l);
+for (const l of judgementLines(j, reading, { ...ci, fill: ciFill })) say(l);
 const v = j.window;
 
 // THE KNOWN PART OF THE OVERCHARGE, NAMED. It is reported beside the residual
@@ -588,9 +627,10 @@ if (nh === null) {
 say(`\n  verdict: ${v.state}`);
 
 say(`\nCOVERAGE: ONE closed day (${YESTERDAY}), ${series.length} reading(s) on file. knownCI is a`);
-say(`LOWER bound — only odds-backfill records its own credits, and targeted-odds-fill`);
-say(`calls the vendor directly with no counter at all — so the residual above is an`);
-say(`UPPER bound on the ledger's shortfall over the window, not a measurement of it.`);
+say(`LOWER bound — it sums what odds-backfill (odds_backfill_progress) and targeted-odds-fill`);
+say(`(odds_fill_dead_pairs, 20 per pair) record about themselves, and a runner script that`);
+say(`records nothing is not in it — so the residual above is an UPPER bound on the ledger's`);
+say(`shortfall over the window, not a measurement of it.`);
 
 if (v.state === 'counter-under-counts') {
   err(`\nFAIL: the vendor billed ${vd.vendorDay} in the window where our monthly ledger recorded ${j.lw.ledgerWindow},`);

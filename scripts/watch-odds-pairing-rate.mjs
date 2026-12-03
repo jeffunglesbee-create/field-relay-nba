@@ -304,7 +304,16 @@ export function byHourLines(hrs) {
  *  SQLite writes `YYYY-MM-DD HH:MM:SS` with no zone marker. It is UTC, and the
  *  T/Z are added here rather than assuming Date.parse guesses right — a naive
  *  string parsed as local time would shift the window by hours and silently
- *  include or drop a run. */
+ *  include or drop a run.
+ *
+ *  THE BACKFILL IS NOT THE ONLY RUNNER SPENDER THAT RECORDS ITSELF. The
+ *  targeted fill (scripts/targeted-odds-fill.mjs) bills the vendor from a
+ *  runner the same way and writes no progress row, by design: that table
+ *  decides which dates the backfill still owes. It records each pair it buys
+ *  in odds_fill_dead_pairs, and knownCiSpend sums both. Until 2026-12-03 only
+ *  the first was read, so the owner-approved 180-credit fill of that day (vendor
+ *  +183, ledger +3) would have read as 180 UNEXPLAINED credits and failed this
+ *  watch with a message that says a guard has stopped guarding. */
 export { asUtc } from './lib/utc.mjs';
 const { asUtc: _asUtc } = await import('./lib/utc.mjs');
 
@@ -314,8 +323,20 @@ const { asUtc: _asUtc } = await import('./lib/utc.mjs');
 // Moved to ./lib/ci-spend.mjs so the daily-vs-vendor watch subtracts the SAME
 // number the same way. Re-exported here because this file's callers and its
 // self-test both name it.
-export { ciSpendInInterval } from './lib/ci-spend.mjs';
-const { ciSpendInInterval } = await import('./lib/ci-spend.mjs');
+export { ciSpendInInterval, CI_SPEND_SOURCES } from './lib/ci-spend.mjs';
+const { ciSpendInInterval, CI_SPEND_SOURCES } = await import('./lib/ci-spend.mjs');
+
+/** Known CI spend inside [fromISO, toISO]: the backfill's rows and the targeted
+ *  fill's rows, summed by the one function. Both sources must have been READ:
+ *  an array each, even an empty one. A source that was not read is a refusal,
+ *  never a zero — `fillRows || []` is how an unreadable table becomes "no fill"
+ *  and a 180-credit spend becomes a breach, or worse, becomes nothing. */
+export function knownCiSpend(progressRows, fillRows, fromISO, toISO) {
+  if (!Array.isArray(progressRows) || !Array.isArray(fillRows)) {
+    throw new TypeError('known CI spend needs every source read as an array; an unread source is not zero');
+  }
+  return ciSpendInInterval([...progressRows, ...fillRows], fromISO, toISO);
+}
 
 const _num = (v) => (v === null || v === undefined || String(v).trim() === ''
   ? null : (Number.isFinite(Number(v)) ? Number(v) : null));
@@ -574,6 +595,33 @@ if (SELF) {
   one('a negative outsideLedger cannot inflate', IV(-500).unexplained, 427,
       'clamped at 0, so a bad input can never manufacture leakage');
 
+  // THE TARGETED FILL IS KNOWN CI SPEND (2026-12-03). The two readings are the ones /budget/odds gave around the owner-approved fill (runs 47197392638 and
+  // 47197397747): vendor 1023 -> 1206, ledger 711 -> 714, nine pairs at 20 credits. The vendor billed 183, the ledger recorded 3, and the other 180 is the fill.
+  const FILL_ROWS = Array.from({ length: 9 }, (_, i) => ({ completed_at: `2026-09-17T01:0${i}:03.456Z`, credits_used: 20 }));   // toISOString() shape
+  const FILL_KNOWN = knownCiSpend([], FILL_ROWS, FROM, TO);
+  one('THE FILL: nine pairs of 20 are 180 known CI credits', JSON.stringify(FILL_KNOWN), JSON.stringify({ credits: 180, runs: 9, undated: 0 }), 'the stored shape is toISOString(): a T, milliseconds, a Z');
+  one('THE FILL: the real 2026-12-03 escape (180) is fully explained by it',
+      ledgerIntegrityVerdict(R(0, 1023, 711), R(24, 1206, 714), FILL_KNOWN.credits).state, 'ledger_captured_all', 'vendor +183, ledger +3, known 180');
+  one('THE FILL: with the fill NOT subtracted the same readings are a breach (the defect this closed)',
+      ledgerIntegrityVerdict(R(0, 1023, 711), R(24, 1206, 714), 0).state, 'spend_escaped_the_ledger', '180 unexplained against a tolerance of 50');
+  one('THE FILL: the backfill and the fill in one window are summed',
+      JSON.stringify(knownCiSpend([PR('2026-09-17 06:00:00', 80)], FILL_ROWS.slice(0, 2), FROM, TO)), JSON.stringify({ credits: 120, runs: 3, undated: 0 }), 'two tables, one window, one function');
+  one('THE FILL: a fill row outside the window is not counted', knownCiSpend([], [{ completed_at: '2026-09-18T01:00:00.000Z', credits_used: 20 }], FROM, TO).credits, 0, 'the window, not a blanket allowance');
+  one('THE FILL: a source that was not read is a refusal, not a zero',
+      [() => knownCiSpend([PR('2026-09-17 06:00:00', 80)], undefined, FROM, TO), () => knownCiSpend(null, [], FROM, TO)]
+        .map((f) => { try { f(); return 'returned'; } catch (e) { return e instanceof TypeError ? 'threw' : 'other'; } }).join(','), 'threw,threw', 'an unreadable table must fail the run');
+  one('THE FILL: the sources include the targeted fill', CI_SPEND_SOURCES.map((x) => x.name).includes('targeted-odds-fill'), true, 'the shared list both watches read');
+  // THE WIRING, which the pure function's tests cannot see: the live half is module-top-level code that reads D1, so nothing above calls it. These read this
+  // file's own source for the two lines that connect the tested function to the run — the read of the fill's table and the call that subtracts it. A mutation
+  // that passes `[]` for the fill, or defaults the read to `[]`, changes one of them. THEY ARE REGEXES BECAUSE A QUOTED STRING WOULD MATCH ITSELF: this file
+  // contains the text it searches for, so `includes('const ci = ...')` is true with the line deleted (the first version of these pins was, and mutants K3 and K4
+  // said NOT CAUGHT). A regex literal's source is the escaped form, which the regex does not match. The first scheduled run after this lands is the proof of the rest.
+  const SRC4 = fs.readFileSync(new URL(import.meta.url), 'utf8');
+  one('THE FILL IS READ: the live half asks D1 for the fill\'s table and does not default it',
+      /const fillRows = await d1\(CI_SPEND_SOURCES\.find\(\(x\) => x\.name === 'targeted-odds-fill'\)\.sql, \[since\]\);/.test(SRC4), true, 'an unread table must fail the run, not become []');
+  one('THE FILL IS SUBTRACTED: the live subtraction is handed the rows it read',
+      /const ci = prev \? knownCiSpend\(rows, fillRows, prev\.at, reading\.at\) : \{/.test(SRC4), true, 'the call that uses the tested function');
+
   // ── did a guard fall open? the last surviving candidate for the 347 ──────
   const DG = (credits) => ({ events: 1, credits, last: 'x' });
   const SAME = { prevDate: '2026-10-10', currDate: '2026-10-10' };
@@ -816,6 +864,9 @@ if (!rows.length) {
   process.exit(1);
 }
 
+// THE OTHER RUNNER SPENDER (scripts/lib/ci-spend.mjs). d1() throws on any failure, so a table that cannot be read FAILS this run: it is not read as no fill.
+const fillRows = await d1(CI_SPEND_SOURCES.find((x) => x.name === 'targeted-odds-fill').sql, [since]);
+
 const spent  = rows.filter(r => Number(r.credits_used) > 0);
 const burned = burnedWithoutPairing(rows);
 const paired = spent.length - burned.length;
@@ -914,7 +965,8 @@ try {
 
 const prev = series.length ? series[series.length - 1] : null;
 const ceiling = Number(reading.daily_ceiling) || 3800;
-const ci = prev ? ciSpendInInterval(rows, prev.at, reading.at) : { credits: 0, runs: 0, undated: 0 };
+const ci = prev ? knownCiSpend(rows, fillRows, prev.at, reading.at) : { credits: 0, runs: 0, undated: 0 };
+const ciFill = prev ? ciSpendInInterval(fillRows, prev.at, reading.at) : { credits: 0, runs: 0, undated: 0 };
 const integrity = ledgerIntegrityVerdict(prev, reading, ci.credits);
 const prevDate = prev ? (prev.daily_date ?? String(prev.at).slice(0, 10)) : undefined;
 const degrade = degradeVerdict(prev?.degraded_open, reading.degraded_open, integrity.unexplained ?? 0, {
@@ -944,7 +996,8 @@ if (integrity.state === 'no_baseline') {
   console.log(`      provider billed   : ${integrity.providerDelta}`);
   console.log(`      our ledger charged: ${integrity.ledgerDelta}`);
   console.log(`      escaped the ledger: ${integrity.escaped}`);
-  console.log(`      known CI spend    : ${integrity.outsideLedger}   (${ci.runs} backfill run(s) in window${ci.undated ? `, ${ci.undated} undated row(s) NOT subtracted` : ''})`);
+  console.log(`      known CI spend    : ${integrity.outsideLedger}   (${ci.runs} CI row(s) in window: backfill runs and targeted-fill pairs${ci.undated ? `, ${ci.undated} undated row(s) NOT subtracted` : ''})`);
+  if (ciFill.runs > 0) console.log(`      of which the fill : ${ciFill.credits}   (${ciFill.runs} pair(s), odds_fill_dead_pairs)`);
   console.log(`      UNEXPLAINED       : ${integrity.unexplained}   (tolerance ${integrity.tolerance})`);
   console.log(`      guard fell open   : ${degrade.state}${degrade.credits === null ? '' : ` — ${degrade.credits} credit(s)`}${
     degrade.state === 'cross-day' ? (degrade.why === 'multi-day'
@@ -1120,8 +1173,9 @@ if (!failed) console.log(`yesterday's D1 overloads were read, attributed, and at
 console.log(`\nCOVERAGE: ${rows.length} progress rows since ${since}, ${series.length} provider reading(s).`);
 console.log(`odds_backfill_progress is keyed by DATE, so a date mixing a paired sport with an`);
 console.log(`unpaired one reads as paired — this catches total failure per date, not per sport.`);
-console.log(`KNOWN CI SPEND IS A LOWER BOUND: only odds-backfill records its own credits, so`);
-console.log(`probes and one-off fills are NOT subtracted and UNEXPLAINED is an upper bound on`);
+console.log(`KNOWN CI SPEND IS A LOWER BOUND: it sums odds-backfill (odds_backfill_progress) and`);
+console.log(`targeted-odds-fill (odds_fill_dead_pairs), so probes and any runner script that`);
+console.log(`records nothing are NOT subtracted and UNEXPLAINED is an upper bound on`);
 console.log(`real leakage. Joined on completed_at (the run clock), never on date (the day`);
 console.log(`being backfilled) — a run today writes yesterday's row.`);
 process.exit(failed ? 1 : 0);

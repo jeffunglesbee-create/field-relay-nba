@@ -13,6 +13,10 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 
 const WATCH = 'scripts/watch-odds-daily-vs-vendor.mjs';
+// The lib the watch imports its CI sources from. A mutation names its file; the default is the watch.
+const LIB   = 'scripts/lib/ci-spend.mjs';
+// The script whose table the lib reads. Its side of the contract is pinned by the self-test, so it is mutated here too.
+const PRODUCER = 'scripts/targeted-odds-fill.mjs';
 const SELF  = [WATCH, '--self-test'];
 // The whole run against a stub relay (the wiring the pure functions cannot show): a mutation is caught if EITHER goes red.
 const RUN   = ['scripts/check-odds-daily-vs-vendor-run.mjs', WATCH];
@@ -21,9 +25,11 @@ const RUN   = ['scripts/check-odds-daily-vs-vendor-run.mjs', WATCH];
 // everything; without it the mutants that only the run check can see (`run: true`) are skipped, and the output says how many.
 const WITH_RUN = process.argv.includes('--with-run');
 
-if (spawnSync('git', ['diff', '--quiet', '--', WATCH]).status !== 0) {
-  console.log(`FAIL — ${WATCH} has unstaged changes; restore would lose them.`);
-  process.exit(1);
+for (const f of [WATCH, LIB, PRODUCER]) {
+  if (spawnSync('git', ['diff', '--quiet', '--', f]).status !== 0) {
+    console.log(`FAIL — ${f} has unstaged changes; restore would lose them.`);
+    process.exit(1);
+  }
 }
 if (spawnSync('node', SELF, { stdio: 'ignore' }).status !== 0) {
   console.log(`FAIL — ${WATCH} --self-test is already red on clean source.`);
@@ -188,7 +194,7 @@ const MUTATIONS = [
     catches: 'the pure verdict is the window one and the run still exits on the old one', run: true },
 
   { name: 'W14 the judged day is never printed',
-    anchor: 'for (const l of judgementLines(j, reading, ci)) say(l);\n',
+    anchor: 'for (const l of judgementLines(j, reading, { ...ci, fill: ciFill })) say(l);\n',
     replace: '',
     catches: 'the log has a verdict line and none of the figures behind it', run: true },
 
@@ -238,13 +244,13 @@ const MUTATIONS = [
     catches: 'every live run gets a 401 and, before this change, silently read CI spend as 0', run: true },
 
   { name: 'X8 the CI window has no upper bound',
-    anchor: 'ci = ciSpendInInterval(c.rows, prev.at, reading.at);',
-    replace: "ci = ciSpendInInterval(c.rows, prev.at, '9999-01-01T00:00:00Z');",
+    anchor: 'if (ciWhy === null) ci = ciSpendInInterval(allRows, prev.at, reading.at);',
+    replace: "if (ciWhy === null) ci = ciSpendInInterval(allRows, prev.at, '9999-01-01T00:00:00Z');",
     catches: 'CI spend after this reading is subtracted from this window', run: true },
 
   { name: 'X9 the CI window has no lower bound',
-    anchor: 'ci = ciSpendInInterval(c.rows, prev.at, reading.at);',
-    replace: "ci = ciSpendInInterval(c.rows, '2000-01-01T00:00:00Z', reading.at);",
+    anchor: 'if (ciWhy === null) ci = ciSpendInInterval(allRows, prev.at, reading.at);',
+    replace: "if (ciWhy === null) ci = ciSpendInInterval(allRows, '2000-01-01T00:00:00Z', reading.at);",
     catches: 'the SQL returns the whole UTC day of the previous reading, so CI spend before the window is subtracted', run: true },
 
   { name: 'X10 the watch asks for today instead of yesterday',
@@ -306,26 +312,100 @@ const MUTATIONS = [
     anchor: " || !Number.isFinite(p) || !Number.isFinite(c)) {",
     replace: ") {",
     catches: 'NaN and Infinity pass the number check' },
+
+  // THE CI SOURCES (added 2026-12-03, after the fill the watch would have called a breach). Each one is a way for a runner script's spend to go back to
+  // reading as UNEXPLAINED, or for an unreadable source to read as a quiet day. F1-F4 are in the lib; F5-F11 are in the watch's live half and are
+  // visible only to the whole-run check (`run: true`), because the self-test never calls the relay.
+  { name: 'F1 the targeted fill is dropped from the CI sources', file: LIB,
+    anchor: "  { name: 'targeted-odds-fill',\n    sql: 'SELECT measured_at AS completed_at, credits_spent AS credits_used FROM odds_fill_dead_pairs WHERE measured_at >= ?' },\n",
+    replace: '',
+    catches: 'every approved fill is a 180-credit breach again, and the pairing watch says a guard has stopped guarding' },
+
+  { name: 'F2 the fill\'s credits are not aliased to credits_used', file: LIB,
+    anchor: 'credits_spent AS credits_used FROM odds_fill_dead_pairs',
+    replace: 'credits_spent FROM odds_fill_dead_pairs',
+    catches: 'the rows come back with no credits_used: undated, subtracted as nothing' },
+
+  { name: 'F3 the fill\'s timestamp is not aliased to completed_at', file: LIB,
+    anchor: 'SELECT measured_at AS completed_at,',
+    replace: 'SELECT measured_at,',
+    catches: 'the rows come back with no completed_at: undated, subtracted as nothing' },
+
+  { name: 'F4 the watch reads a column the fill does not write as its credits', file: LIB,
+    anchor: 'credits_spent AS credits_used',
+    replace: 'events AS credits_used',
+    catches: 'a table that exists and a column that is the wrong one: a number that is not the spend' },
+
+  { name: 'F14 the producer renames the credits column the watch reads', file: PRODUCER,
+    anchor: 'credits_spent INTEGER, measured_at TEXT NOT NULL,',
+    replace: 'credits_billed INTEGER, measured_at TEXT NOT NULL,',
+    catches: 'the watch subtracts a column that no longer exists: a quiet day, and 180 credits UNEXPLAINED' },
+
+  { name: 'F15 the producer stops writing the timestamp when it records a pair', file: PRODUCER,
+    anchor: '          params_fp, matcher_fp, credits_spent, measured_at)',
+    replace: '          params_fp, matcher_fp, credits_spent)',
+    catches: 'a column that is created and never written reads as no spend, with the table looking healthy' },
+
+  { name: 'F5 a CI source that cannot be read is skipped', run: true,
+    anchor: '      if (!c.ok) { ciWhy = c.why; break; }',
+    replace: '      if (!c.ok) { continue; }',
+    catches: "the fill's table failing reads as no fill, and the residual moves by the whole fill" },
+
+  { name: 'F6 only the first CI source is read', run: true,
+    anchor: '    for (const src of CI_SPEND_SOURCES) {',
+    replace: '    for (const src of CI_SPEND_SOURCES.slice(0, 1)) {',
+    catches: 'the fill is in the list and never asked for' },
+
+  { name: 'F7 the fill\'s share is not passed to the log', run: true,
+    anchor: '{ ...ci, fill: ciFill }',
+    replace: '{ ...ci }',
+    catches: 'the total is subtracted and the log never says from which table' },
+
+  { name: 'F9 the fill line prints on every day', 
+    anchor: '  if (ci.fill && ci.fill.runs > 0) L.push(',
+    replace: '  if (ci.fill) L.push(',
+    catches: 'a day with no fill reads as a day with a fill of 0 pairs' },
+
+  { name: 'F10 the lower bound is not bound', run: true,
+    anchor: '        body: JSON.stringify({ sql: src.sql, params: [prev.at.slice(0, 10)] }),',
+    replace: '        body: JSON.stringify({ sql: src.sql, params: [] }),',
+    catches: 'D1 refuses a statement whose ? count differs from its params, and the watch cannot read any CI row' },
+
+  { name: 'F12 the fill\'s share has no upper bound', run: true,
+    anchor: "ciFill = ciSpendInInterval(c.rows, prev.at, reading.at);",
+    replace: "ciFill = ciSpendInInterval(c.rows, prev.at, '9999-01-01T00:00:00Z');",
+    catches: 'the log credits the fill with a row stamped after this reading' },
+
+  { name: 'F13 the fill\'s share has no lower bound', run: true,
+    anchor: "ciFill = ciSpendInInterval(c.rows, prev.at, reading.at);",
+    replace: "ciFill = ciSpendInInterval(c.rows, '2000-01-01T00:00:00Z', reading.at);",
+    catches: 'the log credits the fill with a row from before this window' },
+
+  { name: 'F11 the fill\'s share is the whole total', run: true,
+    anchor: "      if (src.name === 'targeted-odds-fill') ciFill = ciSpendInInterval(c.rows, prev.at, reading.at);",
+    replace: "      if (src.name === 'targeted-odds-fill') ciFill = ciSpendInInterval(allRows, prev.at, reading.at);",
+    catches: 'the log credits the fill with the backfill\'s spend' },
 ];
 
 
 let caught = 0, skipped = 0;
 for (const mut of MUTATIONS) {
   if (mut.run && !WITH_RUN) { skipped++; console.log(`SKIPPED    ${mut.name}  (only the run check can see it: pass --with-run)`); continue; }
-  const original = fs.readFileSync(WATCH, 'utf8');
+  const FILE = mut.file || WATCH;
+  const original = fs.readFileSync(FILE, 'utf8');
   const hits = original.split(mut.anchor).length - 1;
   if (hits !== 1) {
     console.log(`FAIL       ${mut.name}\n            anchor matched ${hits} times, expected 1 — NOTHING MUTATED.`);
     continue;
   }
-  fs.writeFileSync(WATCH, original.replace(mut.anchor, mut.replace));
-  if (fs.readFileSync(WATCH, 'utf8') === original) {
+  fs.writeFileSync(FILE, original.replace(mut.anchor, mut.replace));
+  if (fs.readFileSync(FILE, 'utf8') === original) {
     console.log(`FAIL       ${mut.name}\n            file unchanged — NOTHING MUTATED.`);
     continue;
   }
   const bySelf = spawnSync('node', SELF, { stdio: 'ignore' }).status !== 0;
   const byRun = WITH_RUN && spawnSync('node', RUN, { stdio: 'ignore' }).status !== 0;
-  fs.writeFileSync(WATCH, original);
+  fs.writeFileSync(FILE, original);
   const red = bySelf || byRun;
   console.log(`${red ? 'CAUGHT    ' : 'NOT CAUGHT'} ${mut.name}${red ? `  [${bySelf ? 'self-test' : ''}${bySelf && byRun ? ' + ' : ''}${byRun ? 'run check' : ''}]` : ''}\n            (${mut.catches})`);
   if (red) caught++;

@@ -70,12 +70,41 @@ const CASES = [
   { name: 'a no-header estimate is netted against the UTC-day diagnostic, never the window verdict',
     prev: [11690, 21635, 3800], cur: { vendor: '15073', ledger: 25008, day: 3799, reconcile: [{ site: 'x', state: 'no-header', n: 3, credits_kept: 50 }] }, ciRows: WINDOW_CI, exit: 1,
     has: [/residual \(window-aligned\)   : -190/, /UTC-day residual after it : -566/] },
+  // THE 2026-12-03 FILL, with the figures the two /budget/odds reads measured (vendor 1023 -> 1206, ledger 711 -> 714; run 47197392638 and 47197397747: nine
+  // pairs, 20 credits each). The vendor billed 183, our ledger recorded 3, and the other 180 is the fill. Without the fill's table in the subtraction this is
+  // `counter-under-counts` with a residual of 180 against a tolerance of 50, which is a breach read off a spend the owner approved. The two decoys are rows
+  // of the same table outside the window, which must not be counted.
+  { name: 'a targeted fill inside the window is known CI spend: vendor +183 over a ledger that grew 3 reads tracks-the-bill (the 2026-12-03 fill)',
+    prev: [1023, 711, 164], cur: { vendor: '1206', ledger: 714, day: 167 }, ciRows: [],
+    fillRows: [...Array.from({ length: 9 }, (_, i) => [-3 + i * 0.01, 20]), [-25, 999], [1, 777]], exit: 0,
+    has: [/known CI spend              : 180   \(9 run\(s\), 0 undated\)/, /of which targeted-odds-fill : 180   \(9 pair\(s\)\)/,
+          /residual \(window-aligned\)   : 0   tolerance 50   <- the verdict/, /^  verdict: tracks-the-bill$/m, /^OK: tracks-the-bill/m],
+    not: [/counter-under-counts/] },
+  { name: 'the backfill and the fill in one window are BOTH subtracted (100 + 60), and the fill is named beside the total',
+    prev: [1000, 700, 100], cur: { vendor: '1163', ledger: 703, day: 103 }, ciRows: [[-3, 100]], fillRows: [[-2, 20], [-2, 20], [-2, 20]], exit: 0,
+    has: [/known CI spend              : 160   \(4 run\(s\), 0 undated\)/, /of which targeted-odds-fill : 60   \(3 pair\(s\)\)/, /^  verdict: tracks-the-bill$/m] },
+  { name: 'a fill of 180 that is NOT in the window still breaches: the subtraction is the window, not a blanket allowance',
+    prev: [1000, 700, 100], cur: { vendor: '1183', ledger: 703, day: 103 }, ciRows: [], fillRows: [[-25, 180]], exit: 1,
+    has: [/^  verdict: counter-under-counts$/m, /known CI spend              : 0   \(0 run\(s\), 0 undated\)/], not: [/of which targeted-odds-fill/] },
+  { name: "the fill's table unreadable (HTTP 500 on that read only, the backfill's read fine) FAILS the run: it is not read as no fill",
+    prev: [1023, 711, 164], cur: { vendor: '1206', ledger: 714, day: 167 }, ciRows: [], fillRows: [[-3, 180]], d1: 'errorFill', exit: 1,
+    has: [/^  verdict: ci-unreadable$/m, /CI rows could not be read \(HTTP 500\)/, /NOT treated as 0/], not: [/residual \(window-aligned\)/, /tracks-the-bill/, /^OK:/m] },
 ];
 
-function d1Answer(c, now) {
+// TWO RUNNER SCRIPTS BILL THE VENDOR WITHOUT TOUCHING OUR LEDGER and each records itself in its own table, so the watch reads both and the stub answers
+// each on its own: the backfill's rows come from `c.ciRows` and the targeted fill's from `c.fillRows` (default none). The real route returns the columns
+// under the names the SQL aliased them to, so both sets of rows are `{ completed_at, credits_used }`. The backfill's `completed_at` is SQLite's
+// `YYYY-MM-DD HH:MM:SS`; the fill's `measured_at` is `toISOString()` (a T, milliseconds, a Z), and the stub keeps that difference because the parser has to
+// read both. `c.d1 === 'errorFill'` fails only the fill's table, the case where the backfill read succeeds and the other does not.
+function d1Answer(c, now, sql) {
+  const fill = /odds_fill_dead_pairs/.test(sql || '');
   if (c.d1 === 'error500') return { status: 500, json: { ok: false, error: 'D1 is on fire' } };
-  const rows = (c.ciRows === undefined ? [] : c.ciRows).map(([hours, credits]) => ({
-    completed_at: new Date(Date.parse(now) + hours * H).toISOString().replace('T', ' ').slice(0, 19), credits_used: credits }));
+  if (fill && c.d1 === 'errorFill') return { status: 500, json: { ok: false, error: 'no such table: odds_fill_dead_pairs' } };
+  const src = fill ? c.fillRows : c.ciRows;
+  const rows = (src === undefined ? [] : src).map(([hours, credits]) => {
+    const at = new Date(Date.parse(now) + hours * H).toISOString();
+    return { completed_at: fill ? at : at.replace('T', ' ').slice(0, 19), credits_used: credits };
+  });
   return { status: 200, json: { success: true, results: rows, meta: { rows_read: rows.length } } };
 }
 
@@ -100,8 +129,18 @@ async function run(c) {
                                  monthly, provider: { requests_used: c.cur.vendor } }));
       } else if (u.pathname === '/d1/execute' && req.method === 'POST') {
         if (req.headers['x-field-relay'] !== SECRET) { res.statusCode = 401; res.setHeader('content-type', 'text/plain'); res.end('unauthorized'); return; }
-        const a = d1Answer(c, now);
-        res.statusCode = a.status; res.end(JSON.stringify(a.json));
+        let raw = ''; req.on('data', (d) => { raw += d; });
+        req.on('end', () => {
+          let q = null; try { q = JSON.parse(raw); } catch (_) { /* answered below */ }
+          const sql = q && typeof q.sql === 'string' ? q.sql : '';
+          const params = q && Array.isArray(q.params) ? q.params : null;
+          // The route runs one SELECT with bound parameters, and D1 refuses a statement whose `?` count differs from its params.
+          if (!/^\s*SELECT\b/i.test(sql) || !params || (sql.match(/\?/g) || []).length !== params.length) {
+            res.statusCode = 400; res.end(JSON.stringify({ ok: false, error: 'the stub wants one SELECT whose ? count equals its params' })); return;
+          }
+          const a = d1Answer(c, now, sql);
+          res.statusCode = a.status; res.end(JSON.stringify(a.json));
+        });
       } else { res.statusCode = 404; res.end('{}'); }
     });
     await new Promise((r) => srv.listen(0, '127.0.0.1', r));
