@@ -1,0 +1,88 @@
+{
+ "meta": {
+  "startedAt": "2026-12-03T19:32:37.744Z",
+  "dry": false,
+  "sport": "both",
+  "finishedAt": "2026-12-03T19:33:03.069Z",
+  "failure": null
+ },
+ "cbb": {
+  "rows_without_note": 183,
+  "dates_read": 4,
+  "events_on_boards": 187,
+  "rows_on_a_board": 183,
+  "rows_with_a_note_to_write": 17,
+  "rows_written": 17,
+  "rows_already_filled_when_written": 0,
+  "rows_without_note_on_espn": 166,
+  "rows_not_on_their_days_board": 0,
+  "after": {
+   "rows_total": 186,
+   "rows_with_note": 20
+  },
+  "sample": [
+   {
+    "id": "401906775",
+    "date": "2026-12-01",
+    "note": "SEC/ACC Men's Challenge"
+   },
+   {
+    "id": "401906870",
+    "date": "2026-12-01",
+    "note": "SEC/ACC Men's Challenge"
+   },
+   {
+    "id": "401906854",
+    "date": "2026-12-01",
+    "note": "SEC/ACC Men's Challenge"
+   },
+   {
+    "id": "401909731",
+    "date": "2026-12-01",
+    "note": "SEC/ACC Men's Challenge"
+   },
+   {
+    "id": "401920383",
+    "date": "2026-12-01",
+    "note": "SEC/ACC Men's Challenge"
+   }
+  ]
+ },
+ "cfb": {
+  "rows_without_note": 891,
+  "dates_read": 58,
+  "events_on_boards": 891,
+  "rows_on_a_board": 891,
+  "rows_with_a_note_to_write": 4,
+  "rows_written": 4,
+  "rows_already_filled_when_written": 0,
+  "rows_without_note_on_espn": 887,
+  "rows_not_on_their_days_board": 0,
+  "after": {
+   "rows_total": 891,
+   "rows_with_note": 4
+  },
+  "sample": [
+   {
+    "id": "401856766",
+    "date": "2026-08-29",
+    "note": "Aer Lingus College Football Classic"
+   },
+   {
+    "id": "401856636",
+    "date": "2026-09-05",
+    "note": "Aflac Kickoff"
+   },
+   {
+    "id": "401856661",
+    "date": "2026-09-06",
+    "note": "Liberty Mutual Music City Kickoff"
+   },
+   {
+    "id": "401856802",
+    "date": "2026-09-19",
+    "note": "Duke’s Mayo Classic"
+   }
+  ]
+ }
+}
