@@ -67,6 +67,17 @@ const M = [
   ['the held-rows read does not ask for the date', "'espn_event_id, id, date, home, away,", "'espn_event_id, id, home, away,"],
   ['the day read is not in tip order', 'ORDER BY start_time, espn_event_id', 'ORDER BY espn_event_id'],
   ['the day read ignores the day', 'WHERE date = ? ORDER BY', 'WHERE ? IS NOT NULL ORDER BY'],
+  // 2026-12-03, the `note` column (docs/CC-CMD-2026-12-03-cross-sport-relay-plan.md item 5)
+  ['a note not sent erases the held one', 'note          = COALESCE(excluded.note, note),', 'note          = excluded.note,'],
+  ['the upsert never writes the note', 'r.note ?? null, r.home_score];', 'null, r.home_score];'],
+  ['a row with no note key throws on bind (undefined is bound)', 'r.note ?? null, r.home_score];', 'r.note, r.home_score];'],
+  ['the migration is never run', 'for (const sql of CBB_MIGRATIONS) {', 'for (const sql of []) {'],
+  ['the migration swallows every error, not only a duplicate column', 'if (!/duplicate column/i.test(String(e && e.message))) throw e;', ''],
+  ['the migration adds the column under another name', 'ADD COLUMN note TEXT', 'ADD COLUMN notes TEXT'],
+  ['a failed migration still marks the table ready', "    try { await db.prepare(sql).run(); }\n    catch (e) { if (!/duplicate column/i.test(String(e && e.message))) throw e; }\n  }\n  ready.add(db);", "    try { await db.prepare(sql).run(); }\n    catch (e) { ready.add(db); if (!/duplicate column/i.test(String(e && e.message))) throw e; }\n  }\n  ready.add(db);"],
+  ['a changed note on an unscored row is not a change', "'start_time', 'note'];", "'start_time'];"],
+  ['the held-rows read does not ask for the note', 'phase, start_time, note\';', 'phase, start_time\';'],
+  ['the row takes no note from ESPN', 'note: headlineNote(comp),', 'note: null,'],
 ];
 let caught = 0, survived = 0, errors = 0, notApplied = 0;
 for (const [label, anchor, to] of M) {

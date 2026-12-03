@@ -77,9 +77,9 @@ globalThis.fetch = async (input) => {
   throw new Error('check: an unexpected fetch to ' + url);
 };
 const tick = (d, dates) => mod.seedCbbArchive({ ARCHIVE_DB: d }, dates);
-const ev = (id, { status = 'STATUS_SCHEDULED', completed = false, home = `Home${id}`, away = `Away${id}`, hs = '0', as = '0', start = '2026-12-04T01:00Z', venue = null, tv = null } = {}) => ({
+const ev = (id, { status = 'STATUS_SCHEDULED', completed = false, home = `Home${id}`, away = `Away${id}`, hs = '0', as = '0', start = '2026-12-04T01:00Z', venue = null, tv = null, note = null } = {}) => ({
   id: String(id), season: { slug: 'regular-season' },
-  competitions: [{ date: start, status: { type: { name: status, completed } }, venue: venue === null ? undefined : { fullName: venue }, broadcasts: tv === null ? [] : [{ names: [tv] }],
+  competitions: [{ date: start, ...(note === null ? {} : { notes: [{ type: 'event', headline: note }] }), status: { type: { name: status, completed } }, venue: venue === null ? undefined : { fullName: venue }, broadcasts: tv === null ? [] : [{ names: [tv] }],
     competitors: [{ homeAway: 'home', score: hs, team: { id: `h${id}`, shortDisplayName: home } }, { homeAway: 'away', score: as, team: { id: `a${id}`, shortDisplayName: away } }] }] });
 const ctxRows = async (d, day, query = '?include=cbb') => {
   const r = await mod.default.fetch(new Request(`http://relay.test/context/date/${day}${query}`), { ARCHIVE_DB: d }, { waitUntil() {}, passThroughOnException() {} });
@@ -91,7 +91,7 @@ const ctxRows = async (d, day, query = '?include=cbb') => {
   const d = makeD1();
   await arch.ensureCbbTable(d); await arch.ensureCbbTable(d);
   const cols = d.db.prepare('PRAGMA table_info(cbb_games)').all().map((c) => [c.name, Number(c.pk) > 0]);
-  eq('S1 the table has the stored columns and is keyed by the ESPN event id (and by nothing else)', cols, [['id', false], ['sport', false], ['league', false], ['date', false], ['home', false], ['away', false], ['home_score', false], ['away_score', false], ['venue', false], ['streams', false], ['created_at', false], ['espn_event_id', true], ['finalized_at', false], ['start_time', false], ['home_team_id', false], ['away_team_id', false], ['phase', false]]);
+  eq('S1 the table has the stored columns and is keyed by the ESPN event id (and by nothing else)', cols, [['id', false], ['sport', false], ['league', false], ['date', false], ['home', false], ['away', false], ['home_score', false], ['away_score', false], ['venue', false], ['streams', false], ['note', false], ['created_at', false], ['espn_event_id', true], ['finalized_at', false], ['start_time', false], ['home_team_id', false], ['away_team_id', false], ['phase', false]]);
   eq('S1b the date index exists, and making the table twice is harmless (IF NOT EXISTS: a second isolate does it too)', d.db.prepare("SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'cbb_games' AND name NOT LIKE 'sqlite_autoindex%'").all().map((r) => r.name), ['idx_cbb_games_date']);
 }
 // S2. the five captured events, written and settled
@@ -141,15 +141,15 @@ const ctxRows = async (d, day, query = '?include=cbb') => {
 {
   const d = makeD1();
   await arch.ensureCbbTable(d);
-  const row = (over = {}) => ({ espn_event_id: '920001', id: 'CBB_2026-12-03_e920001', sport: 'CBB', league: 'CBB', date: '2026-12-03', home: 'A', away: 'B', home_team_id: '1', away_team_id: '2', home_score: null, away_score: null, venue: 'V', streams: 'S', phase: 'regular-season', start_time: '2026-12-04T01:00Z', ...over });
+  const row = (over = {}) => ({ espn_event_id: '920001', id: 'CBB_2026-12-03_e920001', sport: 'CBB', league: 'CBB', date: '2026-12-03', home: 'A', away: 'B', home_team_id: '1', away_team_id: '2', home_score: null, away_score: null, venue: 'V', streams: 'S', phase: 'regular-season', start_time: '2026-12-04T01:00Z', note: 'Players Era 16', ...over });
   const up = (r) => d.prepare(arch.CBB_UPSERT_SQL).bind(...arch.cbbUpsertBinds(r)).run();
   await up(row());
   await up(row({ home_score: 70, away_score: 60 }));
   d.db.prepare("UPDATE cbb_games SET finalized_at = 'SENTINEL' WHERE espn_event_id = '920001'").run();
   await up(row({ home_score: 71, away_score: 61 }));
   eq('S5 the finalized stamp is made from a score and is FIRST-WRITE-WINS: a later write of a score does not move it', rows(d).map((r) => [r.home_score, r.away_score, r.finalized_at]), [[71, 61, 'SENTINEL']]);
-  await up(row({ home_score: null, away_score: null, venue: null, streams: null, phase: null, start_time: null, home_team_id: null, away_team_id: null }));
-  eq('S5b a write that sends no score, venue, broadcaster, season slug, tip time or team id erases NONE of them', rows(d).map((r) => [r.home_score, r.away_score, r.venue, r.streams, r.phase, r.start_time, r.home_team_id, r.away_team_id]), [[71, 61, 'V', 'S', 'regular-season', '2026-12-04T01:00Z', '1', '2']]);
+  await up(row({ home_score: null, away_score: null, venue: null, streams: null, phase: null, start_time: null, note: null, home_team_id: null, away_team_id: null }));
+  eq('S5b a write that sends no score, venue, broadcaster, season slug, tip time, note or team id erases NONE of them', rows(d).map((r) => [r.home_score, r.away_score, r.venue, r.streams, r.phase, r.start_time, r.note, r.home_team_id, r.away_team_id]), [[71, 61, 'V', 'S', 'regular-season', '2026-12-04T01:00Z', 'Players Era 16', '1', '2']]);
   await up(row({ date: '2026-12-09', id: 'CBB_2026-12-09_e920001', home: 'A2', away: 'B2' }));
   eq('S5c a write for the same ESPN id on another day moves the ONE row: its date, id and names follow the event', rows(d).map((r) => [r.date, r.id, r.home, r.away]), [['2026-12-09', 'CBB_2026-12-09_e920001', 'A2', 'B2']]);
   const del = (id) => d.prepare(arch.CBB_DELETE_SQL).bind(id).run();
@@ -168,6 +168,52 @@ const ctxRows = async (d, day, query = '?include=cbb') => {
   const ids = Array.from({ length: 100 }, (_, i) => String(930000 + i));
   const held = await arch.readHeldCbb(d, [...ids, '999']);
   eq('S6 100 ids (and one that is not held) are read in two statements and come back as a Map by id, from every one of the five days', [held.size, new Set([...held.values()].map((r) => r.date)).size, held.has('999')], [100, 5, false]);
+}
+// S6b. the `note` column (2026-12-03): the production table was made WITHOUT it, so the migration is tested on that table, with rows already in it
+{
+  const OLD_DDL = arch.CBB_DDL[0].replace('     note TEXT,\n', '');
+  eq('S6b0 the old table definition used below really lacks the column (the replace changed the DDL, so this is the 2026-12-02 table and not today\'s)', [OLD_DDL !== arch.CBB_DDL[0], /note/.test(OLD_DDL)], [true, false]);
+  const d = makeD1();
+  d.db.exec(OLD_DDL);
+  d.db.exec("INSERT INTO cbb_games (id, sport, league, date, home, away, home_score, away_score, espn_event_id) VALUES ('CBB_2026-12-02_e1', 'CBB', 'CBB', '2026-12-02', 'A', 'B', 70, 60, '1'), ('CBB_2026-12-03_e2', 'CBB', 'CBB', '2026-12-03', 'C', 'D', NULL, NULL, '2')");
+  eq('S6b1 before: the old table has no note column and holds two rows', [d.db.prepare('PRAGMA table_info(cbb_games)').all().some((c) => c.name === 'note'), rows(d).length], [false, 2]);
+  await arch.ensureCbbTable(d);
+  eq('S6b2 ensureCbbTable adds the column to the table that exists (the rows already in it are kept, their note is null), and a second call is harmless', [d.db.prepare('PRAGMA table_info(cbb_games)').all().filter((c) => c.name === 'note').length, rows(d).map((r) => [r.espn_event_id, r.home_score, r.note])], [1, [['1', 70, null], ['2', null, null]]]);
+  await arch.ensureCbbTable(d);
+  eq('S6b3 ... and on a table the DDL made WITH the column the same ALTER finds it already there and is not an error (a fresh database, a second isolate)', [d.db.prepare('PRAGMA table_info(cbb_games)').all().filter((c) => c.name === 'note').length], [1]);
+  const fresh = makeD1(); await arch.ensureCbbTable(fresh); await arch.ensureCbbTable(fresh);
+  eq('S6b4 a fresh database has the column once', fresh.db.prepare('PRAGMA table_info(cbb_games)').all().filter((c) => c.name === 'note').length, 1);
+  // A failure that is NOT "duplicate column" is thrown, and the table is not marked ready (the next call tries again).
+  const bad = makeD1();
+  const realPrepare = bad.prepare;
+  let broken = true;
+  let alters = 0;
+  bad.prepare = (sql) => { const isAlter = /ALTER TABLE cbb_games ADD COLUMN note/.test(sql); if (isAlter) alters += 1; return broken && isAlter ? { run: async () => { throw new Error('D1_ERROR: disk I/O error'); } } : realPrepare(sql); };
+  const first = await arch.ensureCbbTable(bad).then(() => 'resolved', (e) => String(e.message).slice(0, 40));
+  broken = false;
+  const second = await arch.ensureCbbTable(bad).then(() => 'resolved', (e) => String(e.message).slice(0, 40));
+  const o = makeD1(); await arch.ensureCbbTable(o);
+  const old = { espn_event_id: '960001', id: 'CBB_2026-12-03_e960001', sport: 'CBB', league: 'CBB', date: '2026-12-03', home: 'A', away: 'B', home_team_id: '1', away_team_id: '2', home_score: null, away_score: null, venue: null, streams: null, phase: null, start_time: null };
+  await o.prepare(arch.CBB_UPSERT_SQL).bind(...arch.cbbUpsertBinds(old)).run();
+  eq('S6b6 a row built without a `note` key (the shape before the column) writes a null note and does not throw', [Object.hasOwn(old, 'note'), rows(o).map((r) => r.note)], [false, [null]]);
+  eq('S6b5 an ALTER that fails for any reason but "duplicate column" is NOT swallowed, and the table is not marked ready: the next call runs the ALTER again (2 attempts, not 1) and succeeds', [first, second, alters], ['D1_ERROR: disk I/O error', 'resolved', 2]);
+}
+// S6c. the note through the seeder, in the engine
+{
+  const d = makeD1();
+  boards = { '2026-12-03': [ev(950001, { note: 'Players Era 16 - Bracket Final' }), ev(950002), ev(950003, { note: '  Acrisure Series  ' })] };
+  await tick(d, ['2026-12-03']);
+  eq('S6c a first sighting stores ESPN\'s competition note, trimmed, and null where there is none', rows(d).map((r) => [r.espn_event_id, r.note]), [['950001', 'Players Era 16 - Bracket Final'], ['950002', null], ['950003', 'Acrisure Series']]);
+  boards = { '2026-12-03': [ev(950001, { note: 'Players Era 16 - Bracket Final - Third Place' }), ev(950002, { note: 'ACC/SEC Challenge' }), ev(950003)] };
+  const out = await tick(d, ['2026-12-03']);
+  eq('S6c2 a game not yet scored takes a changed note and a note that arrives late, and a note ESPN stops sending erases nothing', [out.updated, rows(d).map((r) => [r.espn_event_id, r.note])], [2, [['950001', 'Players Era 16 - Bracket Final - Third Place'], ['950002', 'ACC/SEC Challenge'], ['950003', 'Acrisure Series']]]);
+  boards = { '2026-12-03': [ev(950001, { status: 'STATUS_FINAL', completed: true, hs: '80', as: '70', note: 'Players Era 16 - Bracket Final - Third Place' }), ev(950002), ev(950003)] };
+  await tick(d, ['2026-12-03']);
+  boards = { '2026-12-03': [ev(950001, { status: 'STATUS_FINAL', completed: true, hs: '80', as: '70', note: 'A different headline after the final' })] };
+  const settled = await tick(d, ['2026-12-03']);
+  eq('S6c3 a SCORED row is settled and never written again, so a note ESPN changes after the final is not taken (the backfill\'s reason: rows scored before the column existed have none)', [settled.settled, rows(d, "SELECT note FROM cbb_games WHERE espn_event_id = '950001'").map((r) => r.note)], [1, ['Players Era 16 - Bracket Final - Third Place']]);
+  const served = await ctxRows(d, '2026-12-03');
+  eq('S6c4 ?include=cbb serves the note on each row (the column was already in the response\'s key set, null until now)', served.body.games.regular.map((x) => [x.espn_event_id, x.note]).sort(), [['950001', 'Players Era 16 - Bracket Final - Third Place'], ['950002', 'ACC/SEC Challenge'], ['950003', 'Acrisure Series']]);
 }
 // S7. what /context/date serves
 {

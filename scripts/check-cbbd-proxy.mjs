@@ -945,7 +945,7 @@ const CREDIT = 'Data provided by CollegeBasketballData.com.';
 const SEED_URL = (d) => `https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=${d.replace(/-/g, '')}&groups=50&limit=400`;
 const norm = (sql) => String(sql).replace(/\s+/g, ' ').trim();
 const UP = norm(arch.CBB_UPSERT_SQL), DEL = norm(arch.CBB_DELETE_SQL);
-const HELD_SQL = (n) => `SELECT espn_event_id, id, date, home, away, home_team_id, away_team_id, home_score, venue, streams, phase, start_time FROM cbb_games WHERE espn_event_id IN (${Array(n).fill('?').join(', ')})`;
+const HELD_SQL = (n) => `SELECT espn_event_id, id, date, home, away, home_team_id, away_team_id, home_score, venue, streams, phase, start_time, note FROM cbb_games WHERE espn_event_id IN (${Array(n).fill('?').join(', ')})`;
 // held: rows the archive already has (any day), answered to the held-rows read by the event ids bound to it. cbb / main: the context route's reads by date.
 const mkD1 = ({ held = [], cbb = {}, main = {}, failRead = false, malformed = false, failWrite = false, failDdl = false, failCbbRead = false, onWrite = null, onRead = null } = {}) => {
   const reads = [], batches = [];
@@ -988,16 +988,16 @@ async function seed(dates, { boards = {}, db = mkD1(), env = null, onEspn = null
 }
 const counts = (over, dates = 1) => ({ dates, games: 0, seeded: 0, finalised: 0, updated: 0, moved: 0, removed: 0, settled: 0, skipped: 0, duplicates: 0, deferredDays: 0, errors: 0, ...over });
 // The statement's binds for each of the four games the five captured events make on 2026-12-01 (the canceled one makes none), literal: ESPN id, the id the table keys, label twice, date, SHORT names,
-// ESPN team ids, scores, venue, broadcasters, the season slug, the start as sent, and the score again (the finalized_at stamp is made from it).
-const B_UCLA = ['401921875', 'CBB_2026-12-01_e401921875', 'CBB', 'CBB', '2026-12-01', 'UCLA', 'Oregon', '26', '2483', null, null, 'Pauley Pavilion', 'FS1', 'regular-season', '2026-12-02T03:00Z', null];
-const B_FLA = ['401906775', 'CBB_2026-12-01_e401906775', 'CBB', 'CBB', '2026-12-01', 'Florida', 'Duke', '57', '150', null, null, 'Tower Hill Arena', 'ESPN', 'regular-season', '2026-12-02T02:30Z', null];
-const B_ARI = ['401909744', 'CBB_2026-12-01_e401909744', 'CBB', 'CBB', '2026-12-01', 'Arizona', 'LSU N Orleans', '12', '2443', 97, 63, 'McKale Center at ALKEME Arena', 'ESPN+', 'regular-season', '2026-12-02T02:00Z', 97];
-const B_GEO = ['401906785', 'CBB_2026-12-01_e401906785', 'CBB', 'CBB', '2026-12-01', 'Georgia', 'Boston College', '61', '103', 68, 61, 'Stegeman Coliseum', 'ESPN2', 'regular-season', '2026-12-01T22:00Z', 68];
+// ESPN team ids, scores, venue, broadcasters, the season slug, the start as sent, ESPN's competition note (the two Challenge games carry one; null where ESPN sends none), and the score again (the finalized_at stamp is made from it).
+const B_UCLA = ['401921875', 'CBB_2026-12-01_e401921875', 'CBB', 'CBB', '2026-12-01', 'UCLA', 'Oregon', '26', '2483', null, null, 'Pauley Pavilion', 'FS1', 'regular-season', '2026-12-02T03:00Z', null, null];
+const B_FLA = ['401906775', 'CBB_2026-12-01_e401906775', 'CBB', 'CBB', '2026-12-01', 'Florida', 'Duke', '57', '150', null, null, 'Tower Hill Arena', 'ESPN', 'regular-season', '2026-12-02T02:30Z', "SEC/ACC Men's Challenge", null];
+const B_ARI = ['401909744', 'CBB_2026-12-01_e401909744', 'CBB', 'CBB', '2026-12-01', 'Arizona', 'LSU N Orleans', '12', '2443', 97, 63, 'McKale Center at ALKEME Arena', 'ESPN+', 'regular-season', '2026-12-02T02:00Z', null, 97];
+const B_GEO = ['401906785', 'CBB_2026-12-01_e401906785', 'CBB', 'CBB', '2026-12-01', 'Georgia', 'Boston College', '61', '103', 68, 61, 'Stegeman Coliseum', 'ESPN2', 'regular-season', '2026-12-01T22:00Z', "SEC/ACC Men's Challenge", 68];
 // The same four as D1 returns them from the held-rows read.
-const H_UCLA = { espn_event_id: '401921875', id: 'CBB_2026-12-01_e401921875', date: '2026-12-01', home: 'UCLA', away: 'Oregon', home_team_id: '26', away_team_id: '2483', home_score: null, venue: 'Pauley Pavilion', streams: 'FS1', phase: 'regular-season', start_time: '2026-12-02T03:00Z' };
-const H_FLA = { espn_event_id: '401906775', id: 'CBB_2026-12-01_e401906775', date: '2026-12-01', home: 'Florida', away: 'Duke', home_team_id: '57', away_team_id: '150', home_score: null, venue: 'Tower Hill Arena', streams: 'ESPN', phase: 'regular-season', start_time: '2026-12-02T02:30Z' };
-const H_ARI = { espn_event_id: '401909744', id: 'CBB_2026-12-01_e401909744', date: '2026-12-01', home: 'Arizona', away: 'LSU N Orleans', home_team_id: '12', away_team_id: '2443', home_score: 97, venue: 'McKale Center at ALKEME Arena', streams: 'ESPN+', phase: 'regular-season', start_time: '2026-12-02T02:00Z' };
-const H_GEO = { espn_event_id: '401906785', id: 'CBB_2026-12-01_e401906785', date: '2026-12-01', home: 'Georgia', away: 'Boston College', home_team_id: '61', away_team_id: '103', home_score: 68, venue: 'Stegeman Coliseum', streams: 'ESPN2', phase: 'regular-season', start_time: '2026-12-01T22:00Z' };
+const H_UCLA = { espn_event_id: '401921875', id: 'CBB_2026-12-01_e401921875', date: '2026-12-01', home: 'UCLA', away: 'Oregon', home_team_id: '26', away_team_id: '2483', home_score: null, venue: 'Pauley Pavilion', streams: 'FS1', phase: 'regular-season', start_time: '2026-12-02T03:00Z', note: null };
+const H_FLA = { espn_event_id: '401906775', id: 'CBB_2026-12-01_e401906775', date: '2026-12-01', home: 'Florida', away: 'Duke', home_team_id: '57', away_team_id: '150', home_score: null, venue: 'Tower Hill Arena', streams: 'ESPN', phase: 'regular-season', start_time: '2026-12-02T02:30Z', note: "SEC/ACC Men's Challenge" };
+const H_ARI = { espn_event_id: '401909744', id: 'CBB_2026-12-01_e401909744', date: '2026-12-01', home: 'Arizona', away: 'LSU N Orleans', home_team_id: '12', away_team_id: '2443', home_score: 97, venue: 'McKale Center at ALKEME Arena', streams: 'ESPN+', phase: 'regular-season', start_time: '2026-12-02T02:00Z', note: null };
+const H_GEO = { espn_event_id: '401906785', id: 'CBB_2026-12-01_e401906785', date: '2026-12-01', home: 'Georgia', away: 'Boston College', home_team_id: '61', away_team_id: '103', home_score: 68, venue: 'Stegeman Coliseum', streams: 'ESPN2', phase: 'regular-season', start_time: '2026-12-01T22:00Z', note: "SEC/ACC Men's Challenge" };
 const ALL_SETTLED = [H_UCLA, H_FLA, H_ARI, H_GEO];
 {
   const r = await seed(['2026-12-01']);
@@ -1011,8 +1011,8 @@ const ALL_SETTLED = [H_UCLA, H_FLA, H_ARI, H_GEO];
   eq('Y1e the label is CBB (the archive label, not ESPN NCAAM), the names are the SHORT names, the id is CBB_<date>_e<ESPN id>, and went_to_ot is not a column of this table (unknown is not stored, not guessed)',
      [r.writes[0].every(x => x.binds[2] === 'CBB' && x.binds[3] === 'CBB' && x.binds[1] === `CBB_2026-12-01_e${x.binds[0]}`), UP.includes('went_to_ot')], [true, false]);
   eq('Y1f the upsert statement, by fragments of its own text (not circular: the engine runs it in scripts/check-cbb-archive-sql.mjs): an INSERT into cbb_games keyed on the ESPN event id, the id and date following the event, a value not sent never erasing one held, the finalized stamp first-write-wins and made from the score',
-     ['INSERT INTO cbb_games', 'ON CONFLICT(espn_event_id) DO UPDATE SET', 'id            = excluded.id', 'date          = excluded.date', 'venue         = COALESCE(excluded.venue, venue)', 'streams       = COALESCE(excluded.streams, streams)', 'start_time    = COALESCE(excluded.start_time, start_time)', 'home_score    = COALESCE(excluded.home_score, home_score)', 'finalized_at  = COALESCE(finalized_at, excluded.finalized_at)', "CASE WHEN ? IS NOT NULL THEN datetime('now') ELSE NULL END"].map(f => norm(arch.CBB_UPSERT_SQL).includes(norm(f))),
-     Array(10).fill(true));
+     ['INSERT INTO cbb_games', 'ON CONFLICT(espn_event_id) DO UPDATE SET', 'id            = excluded.id', 'date          = excluded.date', 'venue         = COALESCE(excluded.venue, venue)', 'streams       = COALESCE(excluded.streams, streams)', 'start_time    = COALESCE(excluded.start_time, start_time)', 'note          = COALESCE(excluded.note, note)', 'phase, start_time, note, finalized_at)', `VALUES (${Array(16).fill('?').join(', ')}, CASE WHEN`, 'home_score    = COALESCE(excluded.home_score, home_score)', 'finalized_at  = COALESCE(finalized_at, excluded.finalized_at)', "CASE WHEN ? IS NOT NULL THEN datetime('now') ELSE NULL END"].map(f => norm(arch.CBB_UPSERT_SQL).includes(norm(f))),
+     Array(13).fill(true));
 }
 {
   const settled = await seed(['2026-12-01'], { db: mkD1({ held: ALL_SETTLED }) });
@@ -1033,6 +1033,13 @@ const ALL_SETTLED = [H_UCLA, H_FLA, H_ARI, H_GEO];
   }
   eq('Y3c each field a game can change is a reason to write on its own (the date, either name, either team id, the venue, the broadcaster, the season slug, the tip time): a row that differs in exactly one of them is written once',
      each, { date: [1, 1], home: [1, 1], away: [1, 1], home_team_id: [1, 1], away_team_id: [1, 1], venue: [1, 1], streams: [1, 1], phase: [1, 1], start_time: [1, 1] });
+  // The note (2026-12-03). The fixture's own data: Florida-Duke and Georgia-Boston College carry "SEC/ACC Men's Challenge"; UCLA-Oregon and Arizona-LSU N Orleans carry no note.
+  const lateNote = await seed(['2026-12-01'], { db: mkD1({ held: [H_UCLA, { ...H_FLA, note: null }, H_ARI, H_GEO] }) });
+  const changedNote = await seed(['2026-12-01'], { db: mkD1({ held: [H_UCLA, { ...H_FLA, note: 'Old Note' }, H_ARI, H_GEO] }) });
+  const noNote = await seed(['2026-12-01'], { db: mkD1({ held: [{ ...H_UCLA, note: 'A note ESPN no longer sends' }, H_FLA, H_ARI, H_GEO] }) });
+  eq('Y3d a note ESPN sends that the row lacks (a row written before the column) or holds differently is a reason to write, once, with the note bound; a note ESPN does NOT send never erases the held one and is not a reason to write',
+     [lateNote.out.updated, lateNote.writes.map(b => b.map(x => x.binds)), changedNote.out.updated, changedNote.writes.map(b => b.map(x => x.binds)), noNote.out.updated, noNote.writes.length],
+     [1, [[B_FLA]], 1, [[B_FLA]], 0, 0]);
   const noVenue = { ...E.halftime, competitions: [{ ...E.halftime.competitions[0], venue: undefined, broadcasts: [], geoBroadcasts: [] }] };
   const omitted = await seed(['2026-12-01'], { boards: { '2026-12-01': [noVenue] }, db: mkD1({ held: [H_UCLA] }) });
   eq('Y3b a value ESPN OMITS never erases one the archive holds: ESPN sends no venue and no broadcaster, the row keeps both and nothing is written', [omitted.out, omitted.writes.length], [counts({ games: 1, settled: 1 }), 0]);

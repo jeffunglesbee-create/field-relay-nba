@@ -12,6 +12,8 @@
 // for these rows only when the caller says `?include=cbb`, and serves each with exactly the keys a regular_season_games row has in that response (CBB_ROW_KEYS), the ones cbb has no value for as null:
 // the relay prices, scores and writes nothing about a college game (Rule 47), so odds, drama and brief columns are not stored here and are never invented.
 
+import { headlineNote } from './competition-note.js';
+
 export const CBB_TABLE = 'cbb_games';
 export const CBB_LABEL = 'CBB';
 
@@ -32,6 +34,7 @@ export const CBB_DDL = [
      away_score INTEGER,
      venue TEXT,
      streams TEXT,
+     note TEXT,
      created_at TEXT DEFAULT (datetime('now')),
      espn_event_id TEXT NOT NULL PRIMARY KEY,
      finalized_at TEXT,
@@ -43,6 +46,12 @@ export const CBB_DDL = [
   `CREATE INDEX IF NOT EXISTS idx_${CBB_TABLE}_date ON ${CBB_TABLE}(date)`,
 ];
 
+// The `note` column was added 2026-12-03 (docs/CC-CMD-2026-12-03-cross-sport-relay-plan.md item 5, the owner's "CFB and CBB"): ESPN's competition note, the headline naming the event a game is part of
+// ("Players Era 16 - Bracket Final", "T. Rowe Price ACC Tournament - 1st Round"), through headlineNote (src/competition-note.js). The table was created 2026-12-02 without it and CREATE TABLE IF NOT EXISTS
+// adds nothing to a table that exists, so each isolate also runs this once, the way the repo adds a column elsewhere (an ALTER whose "duplicate column" answer is the expected one on every run after
+// the first, and on a table the DDL above just created with the column). Any OTHER failure is thrown: a column that is missing would make every upsert fail, and that must not read as success.
+export const CBB_MIGRATIONS = [`ALTER TABLE ${CBB_TABLE} ADD COLUMN note TEXT`];
+
 // A binding's DDL has been run once in this isolate (the statements are idempotent, so another isolate running them again is harmless). Keyed by the binding object, not a module flag, so a second
 // database in one process (a test) is its own.
 const ready = new WeakSet();
@@ -50,6 +59,10 @@ export async function ensureCbbTable(db) {
   if (!db || typeof db.prepare !== 'function' || typeof db.batch !== 'function') throw new Error('the archive database is not available');
   if (ready.has(db)) return;
   await db.batch(CBB_DDL.map((sql) => db.prepare(sql)));
+  for (const sql of CBB_MIGRATIONS) {
+    try { await db.prepare(sql).run(); }
+    catch (e) { if (!/duplicate column/i.test(String(e && e.message))) throw e; }
+  }
   ready.add(db);
 }
 
@@ -81,13 +94,14 @@ export function cbbRowFromEvent(ev, date) {
     venue: text(comp.venue && comp.venue.fullName), streams: names.length ? names.join(', ') : null,
     phase: text(ev.season && ev.season.slug) !== null ? ev.season.slug : text(comp.notes && comp.notes[0] && comp.notes[0].headline),
     start_time: text(comp.date),
+    note: headlineNote(comp),
   };
   return { eventId, canceled, final, unscoredFinal: !canceled && status.completed === true && !final, row };
 }
 
 // The fields a not-yet-final row may change, and what counts as a change: ESPN gives a value that is not null and differs from the held one. A value ESPN omits never erases a held one (the same
 // COALESCE the archive route uses), so a board read that leaves out a venue or a broadcaster does not blank the row.
-const REFRESHED = ['date', 'home', 'away', 'home_team_id', 'away_team_id', 'venue', 'streams', 'phase', 'start_time'];
+const REFRESHED = ['date', 'home', 'away', 'home_team_id', 'away_team_id', 'venue', 'streams', 'phase', 'start_time', 'note'];
 export const changedFields = (held, row) => REFRESHED.filter((k) => row[k] !== null && row[k] !== undefined && row[k] !== held[k]);
 
 // The decision for one day, pure: from the board's events and the rows held for those event ids (a Map by ESPN event id, from ANY day), what to upsert and what to delete.
@@ -126,8 +140,8 @@ export function planCbbDay(events, held, date, seen = new Set()) {
 // The upsert follows the archive route's own COALESCE rules (a value that is not sent never erases one that is held; finalized_at is first-write-wins, stamped when a score arrives), except that
 // the key is the ESPN event id and the id and date follow the event.
 export const CBB_UPSERT_SQL = `INSERT INTO ${CBB_TABLE}
-  (espn_event_id, id, sport, league, date, home, away, home_team_id, away_team_id, home_score, away_score, venue, streams, phase, start_time, finalized_at)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CASE WHEN ? IS NOT NULL THEN datetime('now') ELSE NULL END)
+  (espn_event_id, id, sport, league, date, home, away, home_team_id, away_team_id, home_score, away_score, venue, streams, phase, start_time, note, finalized_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CASE WHEN ? IS NOT NULL THEN datetime('now') ELSE NULL END)
 ON CONFLICT(espn_event_id) DO UPDATE SET
   id            = excluded.id,
   date          = excluded.date,
@@ -141,11 +155,12 @@ ON CONFLICT(espn_event_id) DO UPDATE SET
   streams       = COALESCE(excluded.streams, streams),
   phase         = COALESCE(excluded.phase, phase),
   start_time    = COALESCE(excluded.start_time, start_time),
+  note          = COALESCE(excluded.note, note),
   finalized_at  = COALESCE(finalized_at, excluded.finalized_at)`;
-export const cbbUpsertBinds = (r) => [r.espn_event_id, r.id, r.sport, r.league, r.date, r.home, r.away, r.home_team_id, r.away_team_id, r.home_score, r.away_score, r.venue, r.streams, r.phase, r.start_time, r.home_score];
+export const cbbUpsertBinds = (r) => [r.espn_event_id, r.id, r.sport, r.league, r.date, r.home, r.away, r.home_team_id, r.away_team_id, r.home_score, r.away_score, r.venue, r.streams, r.phase, r.start_time, r.note ?? null, r.home_score];   // a row built before the column existed has no `note` key, and undefined cannot be bound: it means no note
 // The guard in the statement is the point: a delete decided from a stale read cannot remove a row a score has reached since.
 export const CBB_DELETE_SQL = `DELETE FROM ${CBB_TABLE} WHERE espn_event_id = ? AND home_score IS NULL`;
-const CBB_HELD_COLUMNS = 'espn_event_id, id, date, home, away, home_team_id, away_team_id, home_score, venue, streams, phase, start_time';
+const CBB_HELD_COLUMNS = 'espn_event_id, id, date, home, away, home_team_id, away_team_id, home_score, venue, streams, phase, start_time, note';
 const CHUNK = 90;   // D1 binds at most 100 values to one statement
 
 // The rows held for these ESPN event ids, from any day: a Map by event id. Throws when D1 answers without a results array (the caller skips the day: a write made blind would be a guess).
