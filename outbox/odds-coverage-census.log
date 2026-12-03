@@ -1,23 +1,28 @@
 
-=== 2026-12-01 — 49 row(s) across regular+postseason
+=== 2026-12-02 — 40 row(s) across regular+postseason
   sport label            rows  opening  closing  draw   seq  untimed  outOfOrder
-  EFL League One           12       11       12    11     0        1          11
-  EFL League Two           11       11       11    11     0        0          11
-  EPL                       1        1        1     1     1        0           0
-  MLS                       8        3        0     3     0        0           0
-  NBA                       8        8        8     0     8        0           0
-  NHL                       9        9        9     0     9        0           0
+  EPL                       8        8        8     8     8        0           0
+  La Liga                   2        2        2     2     2        0           0
+  MLS                      16        6        3     6     3        0           0
+  NBA                      11       11       11     0    11        0           0
+  NHL                       3        3        3     0     3        0           0
 
-  of 41 closing snapshot(s): 18 a verified sequence, 1 unverifiable, 22 out of order
+  of 27 closing snapshot(s): 27 a verified sequence, 0 unverifiable, 0 out of order
 
-  one real opening_odds payload: {"source":"draftkings","captured_at":"2026-12-01T19:30:29.420Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":175,"away":125,"draw":295}}
+  one real opening_odds payload: {"source":"draftkings","captured_at":"2026-12-02T10:00:43.029Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":-155,"away":380,"draw":330}}
 
-  checked 6 distinct sport label(s) on this date — every label present, not a sample
+  checked 5 distinct sport label(s) on this date — every label present, not a sample
 
-=== 2026-12-02 — 8 row(s) across regular+postseason
+=== 2026-12-03 — 25 row(s) across regular+postseason
   sport label            rows  opening  closing  draw   seq  untimed  outOfOrder
+  EPL                       1        1        0     1     0        0           0
   MLS                       8        0        0     0     0        0           0
+  NBA                       3        3        0     0     0        0           0
+  NFL                       1        1        0     0     0        0           0
+  NHL                      12       12        0     0     0        0           0
 
   of 0 closing snapshot(s): 0 a verified sequence, 0 unverifiable, 0 out of order
 
-  checked 1 distinct sport label(s) on this date — every label present, not a sample
+  one real opening_odds payload: {"source":"draftkings","captured_at":"2026-12-03T10:01:25.350Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":-130,"away":360,"draw":280}}
+
+  checked 5 distinct sport label(s) on this date — every label present, not a sample
