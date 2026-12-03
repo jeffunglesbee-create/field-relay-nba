@@ -2097,3 +2097,27 @@ Observed (Rule 73), 2026-11-26, `probe_relay_route` on the deployed relay: draw 
 **Consumer:** jubilant-bassoon decides per row whether a Draw tab is offered by this vocabulary (`_TENNIS_MAIN_DRAW_ROUNDS` and `_tennisRowInMainDraw` in `src/legacy/field.js`, replacing a name list). That is a second copy of the seven names. If `ORDER` or the vendor's labels move, the client's copy must move with them, and jubilant-bassoon's copy of this file must be the same file when that client change lands (`contracts-identity-check.yml` requires the two to be byte-identical).
 
 **Guard:** `scripts/tennis-tier-ladders.mjs` (weekly, `.github/workflows/tennis-tier-ladders.yml`) replays the deployed client's picker. Its V1 check offers a card row bearing each main-draw round of the complete US Open Men 2026 edition (read from that draw payload's `rounds`, so the replay keeps no list of its own) and requires a Draw tab; its V2 check offers a row bearing each key of `roundsOutsideMainDraw` in any draw payload it read and requires none. A name dropped or mistyped in the client fails the run.
+
+---
+
+## GET /nflverse/team_epa_recent.json — each NFL team's last 4 weeks against its season to date (added 2026-12-03)
+
+`docs/CC-CMD-2026-12-03-cross-sport-relay-plan.md` item 2 (the owner's answer "Extend the builder", 2026-12-03; the field-tonight plan's "NFL Rolling Trend"). Producer: jubilant-bassoon `scripts/build-ngs-data.py` `build_team_epa_recent`, run by `nfl-ngs-update.yml` (Mondays 07:00 UTC, and on dispatch) beside `build_team_epa`, which is unchanged. Stored in R2 `FIELD_DATA` at `nfl/<season>/team_epa_recent.json`, with a committed fallback `outbox/nfl/team_epa_recent.json` in jubilant-bassoon. Served by the relay's `GET /nflverse/<file>` as built (R2 first, `Cache-Control: public, max-age=86400`, then the raw-GitHub fallback); the relay computes nothing (Rule 47: a commodity statistic any data vendor publishes, on pull only). Consumer: field-tonight, STAGED until it reads it (Rules 63, 74). Verify: `curl -s $RELAY/nflverse/team_epa_recent.json | node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8")); console.assert(Object.keys(d.data).length>=28 && d.sourceDataset); const t=Object.values(d.data)[0]; console.assert(t.window.toWeek>=t.window.fromWeek && "delta" in t)'`.
+
+```
+{ updated: ISO, season: number, targetYear: number, source: string, sourceDataset: string,   // the same envelope as team_epa.json
+  data: { "<TEAM>": {                                                                           // nflverse team abbreviation, e.g. "ARI"
+      team:   string,
+      season: number,
+      window: { fromWeek: number, toWeek: number, games: number },
+      recent:       { offEpaPerPlay: number|null, defEpaPerPlay: number|null, offSuccessRate: number|null, offPlays: number },
+      seasonToDate: { offEpaPerPlay: number|null, defEpaPerPlay: number|null, offSuccessRate: number|null, offPlays: number },
+      delta:        { offEpaPerPlay: number|null, defEpaPerPlay: number|null, offSuccessRate: number|null } } } }
+```
+
+- **The window** is the 4 most recent weeks that appear in the data (`toWeek` the latest week with a play, `fromWeek` three before it, never below 1). Weeks, not games: `games` is the number of distinct weeks the team played inside it, so a team on a bye has 3 (12 of 32 teams on 2026-12-03). Early in a season, before 4 weeks exist, the window is every week and `delta` is only the plays with no week.
+- **The window overlaps the season to date** (it is part of it). `delta` is `recent - seasonToDate`, each from its own unrounded mean and rounded to 3 places; nothing else is computed.
+- **Same plays and rounding as `team_epa.json`** (nflfastR play-by-play: scrimmage pass and rush plays with a real `epa`; each `epa` rounded to 4 places before it is summed), and the same filters: no season-type filter, so postseason plays enter both blocks once they exist. While only regular-season plays exist, `seasonToDate` equals the same team's `team_epa.json` row (checked on a real run; see the CC-CMD). `defEpaPerPlay` is the EPA the team's defense allowed per play, as there: lower is better for the defense. A play with no `week` counts in `seasonToDate` and never in `recent`.
+- **A team is left out** when it has fewer than 50 offensive plays in the window or in the season (the floor `team_epa.json` uses for the season). A value that cannot be computed (no defensive plays, no scored plays) is null, never 0.
+- **Shape measured 2026-12-03** on a runner (`outbox/nfl-pbp-week-probe-20261203T1734.json`, field-relay-nba): `play_by_play_2026.parquet` has `week` (int32, no null among the 23,037 qualifying plays), weeks 1 to 12, `season_type` REG only, 32 teams. Freshness is weekly: a consumer shows `window.toWeek` (the data's latest week) beside any number it displays.
+- jubilant-bassoon's copy of this file must be synced with this change.

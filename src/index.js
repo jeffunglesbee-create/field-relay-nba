@@ -1060,6 +1060,10 @@ function bdlCacheTtl(path) {
 const NFLVERSE_OUT_ALLOWED = [
     'epa_table.json',   // built by build-epa-table.yml, consumed by epa.js
     'team_epa.json',    // built by build-ngs-data.py, consumed by getTeamEPA
+    // 2026-12-03 (docs/CC-CMD-2026-12-03-cross-sport-relay-plan.md item 2, the owner's answer "Extend the builder"):
+    // last-4-weeks vs season-to-date EPA per team, built by build-ngs-data.py (build_team_epa_recent). STAGED until
+    // the builder has written it (Rule 74); consumer: field-tonight's NFL Dossier. Verify: GET /nflverse/team_epa_recent.json.
+    'team_epa_recent.json',
     // Removed 2026-08-15 (Rule 63 dead-allow-list cleanup): qb_metrics/
     // receiver_metrics/defense_metrics/schedule_refs/team_tendencies were
     // allow-listed but had NO builder and NO client consumer (verified 0 refs
@@ -20328,7 +20332,7 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
                 // NFL-B: nflverse parquet pipeline
                 'ngs-receiving.json', 'ngs-rushing.json', 'nfl-injuries.json',
                 // NFL-B phase 2: snap counts, depth-chart starters, team EPA/play (pbp)
-                'snap-counts.json', 'depth-charts.json', 'team_epa.json',
+                'snap-counts.json', 'depth-charts.json', 'team_epa.json', 'team_epa_recent.json',
                 // P3 (no-Kaggle): pbp_participation formation/pressure tendencies
                 'team-participation.json',
                 // P3 BDB tracking-derived (Kaggle dataset)
