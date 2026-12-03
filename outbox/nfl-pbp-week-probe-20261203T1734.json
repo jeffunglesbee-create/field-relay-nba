@@ -1,0 +1,51 @@
+{
+ "probedAt": "2026-12-03T17:34:50Z",
+ "files": {
+  "2026": {
+   "url": "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2026.parquet",
+   "bytes": 14310904,
+   "rows": 31236,
+   "columns": 372,
+   "present": {
+    "posteam": true,
+    "defteam": true,
+    "epa": true,
+    "play": true,
+    "success": true,
+    "pass": true,
+    "rush": true,
+    "week": true,
+    "season_type": true,
+    "game_id": true
+   },
+   "qualifyingPlays": 23037,
+   "weekNullAmongQualifying": 0,
+   "weekMin": 1,
+   "weekMax": 12,
+   "playsPerWeek": {
+    "1": 2010,
+    "2": 2025,
+    "3": 2106,
+    "4": 2090,
+    "5": 1977,
+    "6": 1879,
+    "7": 1770,
+    "8": 1798,
+    "9": 1922,
+    "10": 1780,
+    "11": 1655,
+    "12": 2025
+   },
+   "seasonTypes": {
+    "REG": 23037
+   },
+   "teams": 32,
+   "weekType": "int32",
+   "gamesPerTeamByWeek": null,
+   "gamesInLast4Weeks": {
+    "4": 20,
+    "3": 12
+   }
+  }
+ }
+}

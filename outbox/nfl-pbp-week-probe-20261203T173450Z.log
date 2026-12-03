@@ -1,0 +1,3 @@
+2026: rows 31236, week present True, weeks 1..12, qualifying plays 23037, week null among them 0
+      season types {'REG': 23037}; teams 32; games per team in the last 4 weeks {4: 20, 3: 12}
+COVERAGE: read 1 of 1 attempted file(s); wrote outbox/nfl-pbp-week-probe-20261203T1734.json
