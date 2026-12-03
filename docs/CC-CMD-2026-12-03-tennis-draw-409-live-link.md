@@ -53,3 +53,10 @@ From the twin rows the census recorded: in 4 of 5 pairs one row is `scheduled` a
 2. 915: -> 200, anomaly with 62311 by 61891.
 3. 367: STILL 409 while 62439/62435 are both `scheduled` (expected; it clears when 62439 is played). Not a failure of this fix.
 4. field-tonight `tonight-deployed-probe` prints `drawLive.panel.loaded: true` for the tournament it links, if the linked tournament is not 367.
+
+## Verified live (2026-12-03, after deploys 9b57662 and 6983a9f)
+1. 216 -> 200, anomaly `supersededScheduledRowsExcluded` `[{id:62207, supersededBy:62220}]`. MET.
+2. 915 -> 200, anomaly `[{id:62311, supersededBy:61891}]`. MET.
+3. 367 -> 409 (62439/62435 both `scheduled`). As designed.
+4. field-tonight `tonight-deployed-probe` run 2026-12-03T19:33Z: verdict PASS; `drawLive` tid 1 (Angers) `loaded: true`; `drawLinks` AGREE. MET for the tournament the probe picked. **Residual, stated not hidden:** the Live now links in that same run include 367, whose draw still answers 409 until 62439 is played, so a viewer clicking that one link sees the page's named "draw did not load". The candidate-2 (page links only draws the relay can serve) is NOT built; it is a separate decision, because it needs the relay to say which draws it can serve (Rule 64).
+Also still wrong: the 409 body's `likelyCause` text ("two events under one tournament id") when the cause is two scheduled twins; unchanged here (out of scope), a one-line relay edit if wanted.
