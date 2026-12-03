@@ -4,7 +4,7 @@ relay https://field-relay-nba.jeffunglesbee.workers.dev  date 2026-12-02  season
   PASS  cache-hit-on-second-read   second read x-field-proxy=relay-cbbd-kv, byte-identical=true
   PASS  ratings-200                status 200, rows 365
   PASS  teams-200                  status 200, rows 365
-  PASS  scoreboard-200             status 200, games 152
+  PASS  scoreboard-200             status 200, games 161
   PASS  refuse-path                status 403, x-relay-error=cbbd-path-not-allowed
   PASS  refuse-param               status 400, x-relay-error=cbbd-param-not-allowed
   PASS  refuse-season              status 400, x-relay-error=cbbd-param-invalid
@@ -19,8 +19,8 @@ relay https://field-relay-nba.jeffunglesbee.workers.dev  date 2026-12-02  season
   PASS  v2-cbbd-values             envelope ok=true season=2027 at=2026-12-02T21:32:11.578Z; sides 142 (the board has 142), joined 134 (134 sides carry a value, 134 of them with a conference and both numbers); 0 side(s) off shape; credit exact
   PASS  v2-archive-seeded          status 200, 71 CBB row(s) in /context/date/2026-12-02?include=cbb for 71 game(s) ESPN played: no game missing, no stray row, none held twice, every finished game scored; 0 row(s) without two named sides
   PASS  archive-default-isolated   status 200, 40 row(s) in the default /context/date/2026-12-02, 0 of them CBB
-  PASS  v2-live-labels             0 live: none (VACUOUS: no game was live, so no live label was judged)
+  PASS  v2-live-labels             54 live: H1,H2
   PASS  v2-source-stamped          x-field-source=aflapi.afl.com.au + api-web.nhle.com + api.collegebasketballdata.com + api.squiggle.com.au + api.the-odds-api.com + d1:ARCHIVE_DB + d1:WC2026_DB + do:BRACKET_DO + do:GAME_DO + espn-primary-forced-failure.invalid + kaliaflstats.com + kv:FIELD_JOURNALISM + kv:JOURNALISM_QUEUE + r2:FIELD_DATA + site.api.espn.com + sports.bzzoiro.com
 COVERAGE: 22 checks over 14 relay responses and two ESPN reads (the full board is judged by event id; the default board only to show the day can tell a relay that kept the query from one that dropped it), one date (2026-12-02). NOT covered: a live OT game (none is guaranteed on the day), v2-live-labels is VACUOUS when nothing is live, STATUS_END_PERIOD, the 20 s vendor timeout, a cold KV edge, and whether ESPN's Division I group is itself complete.
 22 of 22 passed.
-wrote outbox/cbb-live-verify-20261202T213214Z.json
+wrote outbox/cbb-live-verify-20261203T010810Z.json
