@@ -2,10 +2,13 @@ name: CBBD limiter verify
 
 # Dispatch-only, NO schedule. Run once after the deploy that carries the CBBD_RATE binding (2026-12-02), and again whenever src/cbbd.js's limiter step or the binding in wrangler.toml is touched.
 # It reads the DEPLOYED relay from a runner (the cloud sandbox cannot reach *.workers.dev) with a burst of 30 parallel reads of /cbbd/scoreboard. /cbbd is the admin bearer's route since 2026-12-02
-# (the vendor's Terms of Use, sections 2 and 5), so it holds FIELD_MCP_SECRET, to send as that bearer and never to print. The vendor is asked
-# by at most the limiter's own allowance of those reads (5 per 10 s per location); /scoreboard consumed 0 calls on every one of five readings (outbox/cbb-source-probe-*.json), so the pool
-# is not expected to move, and it is a pool of 75,000 a month shared with CFBD either way. A burst against a warm cache entry never reaches the limiter, so such a run waits for the entry to
-# expire and bursts again, up to three times, and ends red if it never reached the limiter.
+# (the vendor's Terms of Use, sections 2 and 5), so it holds FIELD_MCP_SECRET, to send as that bearer and never to print. The limiter does NOT hold a burst to its allowance of 5 per 10 s per location
+# (measured 2026-12-02: 23 of 30 reads reached the vendor in one run, 30 of 30 in each of three bursts in another), so one burst can cost up to 30 vendor reads; /scoreboard consumed 0 calls on every
+# one of five readings (outbox/cbb-source-probe-*.json), so the pool is not expected to move, and it is a pool of 75,000 a month shared with CFBD either way. A burst against a warm cache entry never
+# reaches the limiter, so such a run waits for the entry to expire and bursts again, up to three times, and ends red if it never reached the limiter in any of them.
+# Two greens (2026-12-03): `live` (a read was refused with the documented shape) and `unbound` (every read was served and none was refused: the binding is present and lets reads through, and the limit is
+# NOT shown to be finite). `unbound` ends the run after one burst and leaves a warning annotation on it. Cloudflare documents the counts as approximate and per location, so a burst can pass whole, and the
+# owner declined the Durable Object cap, the strict-limit design its docs name. Every defect (a 401, a down limiter, a malformed refusal, a burst with an error in it) stays red.
 # scripts/cbbd-limiter-verify.mjs: the judgement is pure and its --self-test also runs the whole script against a stub relay; scripts/mutate-cbbd-limiter-verify.mjs mutates both.
 
 on:

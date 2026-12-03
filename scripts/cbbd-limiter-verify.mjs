@@ -9,9 +9,14 @@
 //   BURST parallel reads of ONE cold URL, /cbbd/scoreboard (TTL 60 s, the shortest the route has, and a path the vendor did not meter in five readings).
 //   The route asks the limiter only on a cache miss with no remembered failure, so a burst against a WARM entry never reaches it. That is NOT OBSERVABLE: it is reported as such and
 //   retried after the entry has expired, never counted as a pass.
-// A pass needs BOTH sides: at least one read that reached the vendor (the limit is not zero) and at least one refusal of the documented shape (the limit is not infinite), and no 503
-// that names the limiter. It does NOT measure how tight the bound is: the platform calls its counts approximate and per location, and this reads from one runner. How many reads reached
-// the vendor is printed and recorded, not asserted.
+// There are two passes, and they are not the same claim. `live` needs BOTH sides: at least one read that reached the vendor (the limit is not zero) and at least one refusal of the documented
+// shape (the limit is not infinite), and no 503 that names the limiter. `unbound` needs the first side only: every read was served (a vendor read or a cache hit), none was refused, none was an
+// error, none was a 503. It shows the binding is present and lets reads through, and it does NOT show the limit is finite. It exists because the platform promises no refusal in any one burst.
+// Cloudflare's Workers Rate Limiting page (last updated Nov 12, 2026; read 2026-12-03) says the limits are approximate and apply separately in each location, and, under Accuracy, "if you configure
+// 30 requests per 10 seconds, a burst of requests can result in more than 30 calls to `limit()` returning `success: true`" (30 is that page's example, not this binding's 5). The two runs of
+// 2026-12-02 that reached the limiter split 7 of 30 refused (SEA) against 0 of 90 (ATL, DFW). The page names a Durable Object for a strict limit, and the owner declined that cap (2026-12-03, "No").
+// An `unbound` run ends green WITH a warning annotation and says in its own output what it did not show (Rule 91). Neither pass measures how tight the bound is: this reads from one runner.
+// How many reads reached the vendor is printed and recorded, not asserted.
 //
 // THE ROUTE IS THE ADMIN BEARER'S (2026-12-02: the vendor's Terms of Use, sections 2 and 5, so /cbbd is no longer public). Every read here sends FIELD_MCP_SECRET as a bearer; without it, or with a wrong
 // one, the relay answers 401 and the run says so (state `unauthorized`) instead of calling the limiter unobservable. The secret is sent and never printed: the artifact is redacted of it.
@@ -53,10 +58,11 @@ export const wellFormed429 = (r) => {
 
 const MEANING = {
   live: 'The binding is present, lets reads through and refuses with the documented shape.',
+  unbound: 'Every read was served (a vendor read or a cache hit) and none was refused: the binding is present and lets reads through, and no refusal was observed, so this does NOT show the limit is finite. Cloudflare documents the counts as approximate and per location, so a burst can pass whole.',
   unauthorized: 'The relay refused the admin bearer (a 401): FIELD_MCP_SECRET is missing or wrong in this run, so nothing about the limiter was judged.',
   'limiter-down': 'A 503 named the limiter: the CBBD_RATE binding is missing or throws in production, and /cbbd fails closed on every cold read.',
   'not-observable': 'No read reached the limiter (every one was a cache hit or an error): the entry was warm, so nothing was judged.',
-  'never-limited': 'Reads reached the vendor and none was refused: the limit did not bind in this burst (a burst that serialised, or a binding that does not count).',
+  'never-limited': 'Reads reached the vendor, none was refused by the limiter, and some were neither served nor refused (the vendor\'s own 429, an error, a timeout): the limit did not bind in this burst, and the burst was not clean.',
   'all-refused': 'Every read that reached the limiter was refused and none got through: nothing shows the limit is above zero in this burst.',
   'malformed-429': 'A refusal lacked the documented shape (Retry-After 10, Access-Control-Allow-Origin *, Retry-After in the exposed headers).',
 }
@@ -71,18 +77,19 @@ export function judgeLimiter(responses) {
   if (counts.unauthorized > 0) state = 'unauthorized'
   else if (counts['limiter-down'] > 0) state = 'limiter-down'
   else if (counts.vendor + counts.limited === 0) state = 'not-observable'
-  else if (counts.limited === 0) state = 'never-limited'
+  else if (counts.limited === 0) state = counts.other > 0 ? 'never-limited' : 'unbound'
   else if (counts.vendor === 0) state = 'all-refused'
   else if (malformed > 0) state = 'malformed-429'
   else state = 'live'
   const detail = `${rs.length} reads: ${counts.vendor} reached the vendor, ${counts.kv} were cache hits, ${counts.limited} were refused by the limiter (${malformed} malformed), ${counts['limiter-down']} saw the limiter down, ${counts.unauthorized} were refused for the bearer, ${counts.other} other. ${MEANING[state]}`
-  return { ok: state === 'live', state, detail, counts, malformed }
+  return { ok: state === 'live' || state === 'unbound', state, detail, counts, malformed }
 }
 
-// Some states say the BURST was not a fair test (a warm entry, a burst that serialised, a limit that was already spent): another burst, after the entry has expired, is the remedy.
-// The others are answers about the deployment, and a second burst would only repeat them.
+// Some states say the BURST was not a fair test (a warm entry, a burst with an error or the vendor's own 429 in it, a limit that was already spent): another burst, after the entry has expired, is the remedy.
+// The others are answers about the deployment, and a second burst would only repeat them. `unbound` is one of the others: on the one run that tried it (2026-12-02, ATL and DFW) three bursts in a row
+// passed whole, 90 reads and no refusal, so the second and third cost 60 more vendor reads and two minutes and gave no new answer.
 export const RETRYABLE = new Set(['not-observable', 'never-limited', 'all-refused'])
-const CONCLUSIVE = new Set(['live', 'limiter-down', 'malformed-429', 'unauthorized'])
+const CONCLUSIVE = new Set(['live', 'unbound', 'limiter-down', 'malformed-429', 'unauthorized'])
 export function finalVerdict(judged) {
   const j = Array.isArray(judged) ? judged : []
   if (j.length === 0) return { ok: false, state: 'not-run', detail: 'no attempt was made', counts: null }
@@ -126,7 +133,10 @@ if (process.argv.includes('--self-test')) {
   ok(st(world(29, 1)) === 'live', 'one refusal is enough for the limit to be finite')
   ok(st(rep(30, kv)) === 'not-observable' && okOf(rep(30, kv)) === false, 'a burst of cache hits never reached the limiter: not observable, and not ok')
   ok(st([]) === 'not-observable' && st(undefined) === 'not-observable' && st(null) === 'not-observable', 'no responses, or none given, is not observable and not a throw')
-  ok(st(world(5, 0, rep(25, kv))) === 'never-limited' && okOf(world(5, 0, rep(25, kv))) === false, 'reads reached the vendor and nothing was refused: never limited, and not ok')
+  ok(st(world(5, 0, rep(25, kv))) === 'unbound' && okOf(world(5, 0, rep(25, kv))) === true, 'reads were served (vendor reads and cache hits) and nothing was refused: unbound, and ok')
+  ok(st(rep(30, vendor)) === 'unbound' && okOf(rep(30, vendor)) === true, 'thirty reads all through and none refused (the shape of the ATL and DFW bursts of 2026-12-02) is unbound, and ok')
+  ok(st([...rep(29, vendor), R('ERR boom')]) === 'never-limited' && okOf([...rep(29, vendor), R('ERR boom')]) === false, 'one read that was neither served nor refused among 29 vendor reads, and no refusal, is never-limited and not ok: unbound needs EVERY read served')
+  ok(st([...rep(29, vendor), down('limiter-missing')]) === 'limiter-down' && st([...rep(29, vendor), unauth()]) === 'unauthorized', 'unbound is judged last: a down limiter or a refused bearer among reads that were otherwise all served is still that defect')
   ok(st(rep(30, () => refusal())) === 'all-refused' && okOf(rep(30, () => refusal())) === false, 'every read refused and none through: not ok')
   ok(st(rep(30, unauth)) === 'unauthorized' && okOf(rep(30, unauth)) === false, 'a burst the relay refused for want of the bearer is unauthorized (a missing or wrong FIELD_MCP_SECRET), and not ok: nothing about the limiter was judged')
   ok(st(world(5, 24, [unauth()])) === 'unauthorized' && st([...rep(29, vendor), unauth()]) === 'unauthorized', 'one 401 from the gate is enough: whatever else was read, it was not read as the admin')
@@ -149,17 +159,19 @@ if (process.argv.includes('--self-test')) {
   ok(wellFormed429(null) === false && wellFormed429(undefined) === false && wellFormed429({}) === false, 'wellFormed429 of nothing is false, not a throw')
   ok(judgeLimiter(world(5, 25)).detail.startsWith('30 reads: 5 reached the vendor, 0 were cache hits, 25 were refused by the limiter (0 malformed), 0 saw the limiter down, 0 were refused for the bearer, 0 other.'), 'the detail names every count, in this order')
   const j = (rs) => judgeLimiter(rs)
-  const live = j(world(5, 25)), noBearer = j(rep(30, unauth)), none = j(rep(30, kv)), never = j(world(5, 0, rep(25, kv))), refused = j(rep(30, () => refusal())), dead = j(world(5, 24, [down('limiter-missing')])), bent = j([...world(5, 24), without('retry-after')])
+  const live = j(world(5, 25)), noBearer = j(rep(30, unauth)), none = j(rep(30, kv)), never = j([...rep(5, vendor), ...rep(25, () => R(429, { 'x-relay-error': 'cbbd-429' }))]), unb = j(world(5, 0, rep(25, kv))), refused = j(rep(30, () => refusal())), dead = j(world(5, 24, [down('limiter-missing')])), bent = j([...world(5, 24), without('retry-after')])
   ok(finalVerdict([none, live]).state === 'live', 'a warm first burst and a live second one is live: the retry is the remedy for a warm entry')
-  ok(finalVerdict([never, live]).state === 'live', 'a burst that serialised and a live second one is live')
+  ok(finalVerdict([never, live]).state === 'live', 'a burst with the vendor\'s own 429 in it and a live second one is live')
   ok(finalVerdict([refused, never, live]).state === 'live', 'every retryable state is retried past')
+  ok(finalVerdict([none, unb]).state === 'unbound' && finalVerdict([none, unb]).ok === true && finalVerdict([never, unb]).state === 'unbound', 'a warm or unclean first burst and then a clean one that was never refused ends unbound, and ok')
+  ok(finalVerdict([unb, never]).state === 'unbound' && finalVerdict([unb, live]).state === 'unbound' && finalVerdict([unb]).ok === true, 'unbound is conclusive: the loop stops at it, and this pins that a later burst, which the loop never makes, would not change it')
   ok(finalVerdict([noBearer, live]).state === 'unauthorized' && finalVerdict([noBearer]).ok === false, 'no bearer is conclusive: the next burst would be refused the same way, so it is not retried past')
   ok(finalVerdict([dead, live]).state === 'limiter-down' && finalVerdict([bent, live]).state === 'malformed-429', 'a conclusive answer about the deployment is the answer, whatever a later burst says')
   ok(finalVerdict([never, never, never]).state === 'never-limited' && finalVerdict([never, never, never]).ok === false, 'three bursts that never limited end as never-limited, not ok')
   ok(finalVerdict([none, none, none]).state === 'not-observable', 'three warm bursts end as not observable')
   ok(finalVerdict([live]).ok === true && finalVerdict([dead]).ok === false, 'ok follows the state')
   ok(finalVerdict([]).state === 'not-run' && finalVerdict([]).ok === false && finalVerdict(undefined).ok === false, 'no attempt at all is not run and not ok')
-  ok(RETRYABLE.has('not-observable') && RETRYABLE.has('never-limited') && RETRYABLE.has('all-refused') && !RETRYABLE.has('live') && !RETRYABLE.has('limiter-down') && !RETRYABLE.has('malformed-429') && !RETRYABLE.has('unauthorized'), 'exactly the unfair-test states are retried')
+  ok(RETRYABLE.has('not-observable') && RETRYABLE.has('never-limited') && RETRYABLE.has('all-refused') && !RETRYABLE.has('live') && !RETRYABLE.has('unbound') && !RETRYABLE.has('limiter-down') && !RETRYABLE.has('malformed-429') && !RETRYABLE.has('unauthorized'), 'exactly the unfair-test states are retried')
   { const rayed = (ray) => (r) => ({ ...r, headers: { ...r.headers, 'cf-ray': ray } })
     const a = world(5, 25).map(rayed('8a1b2c3d4e5f6789-IAD'))
     const s = summarizeAttempt(a, judgeLimiter(a), 1, 123)
@@ -191,7 +203,7 @@ if (process.argv.includes('--self-test')) {
       const place = served++
       if (world === 'down') return out(res, 503, { 'x-relay-error': 'cbbd-limiter-missing' })
       if (world === 'warm-forever' || (world === 'warm-first' && attempt === 1)) return out(res, 200, { 'x-field-proxy': 'relay-cbbd-kv' })
-      if (world === 'never' || place < 5) return void setTimeout(() => out(res, 200, vendorHeaders), 20)
+      if (world === 'unbound' || place < 5) return void setTimeout(() => out(res, 200, vendorHeaders), 20)
       if (world === 'vendor-429') return out(res, 429, { 'x-relay-error': 'cbbd-429' })
       if (world === 'bent') { const { 'retry-after': _gone, ...rest } = refusalHeaders; return out(res, 429, rest) }
       if (world === 'echo') return out(res, 429, { ...refusalHeaders, 'x-field-proxy': `relay-cbbd echoed ${req.headers.authorization}` })   // a relay that hands the bearer back in a header the artifact keeps
@@ -222,13 +234,19 @@ if (process.argv.includes('--self-test')) {
   const seq = (r) => (r.art ? r.art.attempts.map((a) => a.state).join('>') : 'no artifact')
   { const g = await run('good')
     ok(g.code === 0 && g.files === 1 && seq(g) === 'live' && g.art.ok === true && g.art.attempts[0].counts.vendor === 5 && g.art.attempts[0].counts.limited === 25 && g.art.attempts[0].waitedMs === null && /PASS  limiter-live  live/.test(g.stdout), `a relay whose limiter refuses: exit 0, one artifact, one attempt, live (got exit ${g.code}, ${seq(g)})`)
-    ok(/COVERAGE: 30 parallel reads of ONE url \(\/cbbd\/scoreboard\) from ONE runner, 1 attempt\(s\)/.test(g.stdout) && /reached the vendor in the deciding attempt/.test(g.stdout), 'and prints its coverage with the denominator, in the same output as the verdict') }
+    ok(/COVERAGE: 30 parallel reads of ONE url \(\/cbbd\/scoreboard\) from ONE runner, 1 attempt\(s\)/.test(g.stdout) && /reached the vendor in the deciding attempt/.test(g.stdout), 'and prints its coverage with the denominator, in the same output as the verdict')
+    ok(!/::warning/.test(g.stdout) && !/did NOT show a refusal/.test(g.stdout) && /refuses at least once with the documented shape/.test(g.stdout), 'a live run carries no warning annotation, and its coverage claims the refusal it saw') }
   { const w = await run('warm-first')
     ok(w.code === 0 && seq(w) === 'not-observable>live' && w.art.ok === true && w.art.attempts[0].waitedMs === null && w.art.attempts[1].waitedMs >= 40, `a warm first burst is retried after a REAL wait (measured in the artifact, 40 ms or more of the 50 ms asked), and the second one is live (got exit ${w.code}, ${seq(w)}, waited ${w.art && w.art.attempts[1] ? w.art.attempts[1].waitedMs : 'n/a'})`) }
-  { const v = await run('never')
-    ok(v.code === 1 && seq(v) === 'never-limited>never-limited>never-limited' && v.art.ok === false && v.art.attempts[1].waitedMs >= 40 && v.art.attempts[2].waitedMs >= 40 && /FAIL  limiter-live  never-limited/.test(v.stdout), `a limiter that never refuses ends red after three bursts (got exit ${v.code}, ${seq(v)})`) }
+  { const u = await run('unbound')
+    const lines = u.stdout.split('\n')
+    const cov = lines.find((l) => l.startsWith('COVERAGE:')) ?? ''
+    const warn = lines.find((l) => l.startsWith('::warning')) ?? ''
+    ok(u.code === 0 && seq(u) === 'unbound' && u.art.ok === true && u.art.state === 'unbound' && u.art.attempts.length === 1 && u.art.attempts[0].counts.vendor === 30 && u.art.attempts[0].counts.limited === 0 && /PASS  limiter-present  unbound/.test(u.stdout) && !/limiter-live/.test(u.stdout), `a limiter that never refuses, with every read served, is green after ONE burst under its own label and never wears "limiter-live" (got exit ${u.code}, ${seq(u)}, ${u.art ? u.art.attempts.length : 'no'} attempt(s))`)
+    ok(/^::warning title=cbbd-limiter-verify::no read was refused \(30 of 30 reads reached the vendor in the deciding attempt; locations /.test(warn) && /NOT observed/.test(warn), 'an unbound run annotates itself as a warning: how many reads reached the vendor, and that the refusal was not observed')
+    ok(/^COVERAGE: 30 parallel reads of ONE url \(\/cbbd\/scoreboard\) from ONE runner, 1 attempt\(s\)/.test(cov) && /It did NOT show a refusal, so it does NOT show the limit is finite/.test(cov) && /\(30 of 30 reads reached the vendor in the deciding attempt/.test(cov) && !/refuses at least once/.test(cov), 'and its coverage line, in the same output as the verdict, says it did not show a refusal and keeps its denominator') }
   { const v = await run('vendor-429')
-    ok(v.code === 1 && seq(v) === 'never-limited>never-limited>never-limited', `the vendor's own 429 is not the limiter refusing: red (got exit ${v.code}, ${seq(v)})`) }
+    ok(v.code === 1 && seq(v) === 'never-limited>never-limited>never-limited' && v.art.ok === false && v.art.attempts[1].waitedMs >= 40 && v.art.attempts[2].waitedMs >= 40 && /FAIL  limiter-live  never-limited/.test(v.stdout) && !/::warning/.test(v.stdout), `the vendor's own 429 is not the limiter refusing: red after three bursts, with a real wait between them, under the "limiter-live" label and with no warning annotation (got exit ${v.code}, ${seq(v)})`) }
   { const v = await run('warm-forever')
     ok(v.code === 1 && seq(v) === 'not-observable>not-observable>not-observable' && v.art.ok === false, `a cache that is always warm never reaches the limiter: red, not a pass (got exit ${v.code}, ${seq(v)})`) }
   { const v = await run('down')
@@ -284,10 +302,17 @@ for (let n = 1; n <= MAX_ATTEMPTS; n++) {
   waited = Date.now() - w0
 }
 const verdict = finalVerdict(attempts)
-console.log(`${verdict.ok ? 'PASS' : 'FAIL'}  limiter-live  ${verdict.state}`)
+// `unbound` is a pass that does not claim a refusal was seen, so it carries its own label: a search for `limiter-live` finds only a run in which the limiter refused.
+console.log(`${verdict.ok ? 'PASS' : 'FAIL'}  ${verdict.state === 'unbound' ? 'limiter-present' : 'limiter-live'}  ${verdict.state}`)
 // What this run measured, in the same breath as its verdict (Rule 91).
 const locs = [...new Set(attempts.flatMap((a) => a.locations))].sort()
-console.log(`COVERAGE: ${BURST} parallel reads of ONE url (${PATH}) from ONE runner, ${attempts.length} attempt(s); Cloudflare locations seen: ${locs.join(',') || 'none'}. This shows the binding is present, lets reads through and refuses at least once with the documented shape. It does NOT measure how tight the bound is (${verdict.counts ? verdict.counts.vendor : 'n/a'} of ${BURST} reads reached the vendor in the deciding attempt; the platform's counts are approximate) and says nothing of any location not listed.`)
+const reached = verdict.counts ? verdict.counts.vendor : 'n/a'
+const shown = verdict.state === 'unbound'
+  ? `This shows the binding is present and lets reads through. It did NOT show a refusal, so it does NOT show the limit is finite, and it does NOT measure how tight the bound is (${reached} of ${BURST} reads reached the vendor in the deciding attempt; the platform's counts are approximate and per location) and says nothing of any location not listed.`
+  : `This shows the binding is present, lets reads through and refuses at least once with the documented shape. It does NOT measure how tight the bound is (${reached} of ${BURST} reads reached the vendor in the deciding attempt; the platform's counts are approximate) and says nothing of any location not listed.`
+console.log(`COVERAGE: ${BURST} parallel reads of ONE url (${PATH}) from ONE runner, ${attempts.length} attempt(s); Cloudflare locations seen: ${locs.join(',') || 'none'}. ${shown}`)
+// The weaker green says so where a run's annotations are read (the Actions run summary), not only in the log.
+if (verdict.state === 'unbound') console.log(`::warning title=cbbd-limiter-verify::no read was refused (${reached} of ${BURST} reads reached the vendor in the deciding attempt; locations ${locs.join(',') || 'none'}): the limiter's refusal was NOT observed, so its limit is not shown to be finite. Cloudflare documents the counts as approximate and per location.`)
 const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z')
 const file = `outbox/cbbd-limiter-verify-${stamp}.json`
 // The bearer is sent and never written: whatever a relay echoed back (a header the artifact keeps) is redacted before the file is.
