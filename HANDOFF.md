@@ -1,5 +1,16 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-03 (evening) — the field-tonight plan's relay list: CBB ratings, the NFL recent-EPA window and the college note are live; two items wait for the owner
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · `src/**` changed earlier in the session (deployed); this entry and its docs are docs-only.
+**Session doc:** outbox/cc-session-2026-12-03-cross-sport-relay-plan.md (task: the owner's answers to the four questions on items 2 to 5 of the plan's "Remaining Relay-Side Work", then "push it"; spec `docs/CC-CMD-2026-12-03-cross-sport-relay-plan.md`).
+
+- **Item 3, live:** `/v2/games?sport=cbb` carries `offensiveRating` and `defensiveRating` beside the net rating. `cbb-live-verify` run 47185839264: 22 of 22; 53 of 58 sides carry values, 5 carry `cbbd: null`.
+- **Item 2, live:** `/nflverse/team_epa_recent.json` serves 32 teams from R2, last 4 weeks (weeks 9 to 12) vs season-to-date. Run 47187360785: 8 of 8, `seasonToDate` equal to `team_epa.json` for all 32 teams, 96 of 96 deltas. The builder is in jubilant-bassoon (`0bfc7c31`, the owner's stated exception to LAB-FIRST-A). No client consumer was built. 12 teams show 3 games in the window; cause not checked.
+- **Item 5, live for CBB and by backfill for CFB:** the archive carries ESPN's competition `note` for CFB and CBB. Backfill wrote 17 CBB and 4 CFB rows; a second run wrote 0. `/context/date/<day>?include=cbb` serves `note`. **STAGED (Rule 74):** the CFB seeder writing a note for a new row, until a CFB game day is seeded; `trig_019uUTjkYTpxpW5wA4essb6R` checks it 2026-12-06T14:00Z.
+- **For the owner:** (1) Item 4, the CFB efficiency feed: pick A (CFBD's own models), B (SP+), C (FPI, which the vendor calls third-party data) or D (nothing) in `outbox/cfbd-terms-read-20261203.md`; Rule 45, nothing built. (2) Item 1: close `CC-CMD-2026-06-23-soccer-fbref-fetch` as superseded (FBref lost xG; the mirror supplies it).
+- **What it does not show (Rule 91):** one date for item 3, one moment for item 2; the CFB seeder path is covered by a check, not a live write. A local guard sweep had one harness error on `mutate-odds-label-split.mjs` that did not recur alone (27 of 27); cause not established, `guards.yml` on `36e54fe` is the CI answer.
+
 ## SESSION CLOSE-OUT — 2026-12-03 (late) — the latest-run reds in four repos, read one by one: one cleared, one reproduced and already fixed, fifteen classed or unreadable
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · no source, workflow or script change in any repository; field-tonight's gate recorded itself (`3ae2e5ca`).
