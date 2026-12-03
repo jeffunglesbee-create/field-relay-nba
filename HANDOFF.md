@@ -1,5 +1,16 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-03 — the owner declined the Durable Object cap; the limiter verifier passes a burst served whole as `unbound`, and its red is cleared
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · instrument commit `fd8d74e1` (`scripts/**` and one workflow comment; no `src/**`, so no deploy).
+**Session doc:** outbox/cc-session-2026-12-03-limiter-verify-unbound.md (task: the owner's *"Fix all reds: decisions: Go with Claudes best recommendations and state what they are"* and their *"No"* to a Durable Object cap for `/cbbd`).
+
+- **Decided by the owner:** the Durable Object cap for `/cbbd` is declined ("No", 2026-12-03). The limiter stays what `wrangler.toml` calls "a partial mitigation, not a cap".
+- **Decision, stated:** change the instrument, not the deployment. A burst in which every read was served and none was refused is `unbound`: green after one burst, `PASS  limiter-present  unbound`, a warning annotation, and a coverage line that says it did NOT show a refusal. Every defect state stays red (a 401, a 503 naming the limiter, a malformed refusal, a burst with an error or the vendor's own 429 in it, a burst that never reached the limiter, a burst where everything was refused). Reason: Cloudflare's Workers Rate Limiting page (last updated Nov 12, 2026; read 2026-12-03) says the counts are approximate and per location and that a burst can pass whole; the artifacts agree (SEA 7 of 30 refused; ATL and DFW 0 of 90).
+- **Verified live (Rule 61):** `CBBD limiter verify` run 47114780352 on `fd8d74e1`, dispatched alone: `success`, 2 m 29 s, state `unbound`, one attempt, 30 of 30 reads reached the vendor, 0 refused, locations EWR and IAD (`outbox/cbbd-limiter-verify-20261203T132330Z.json`). Self-test 61 of 61 (was 53) and mutation harness 65 of 65 caught (was 50), local. Workflow YAML Gate run 47114761627 `success`. Repo guards run 47114761637 `success` (71 of 71 steps, 30 m 13 s).
+- **What it does not show (Rule 91):** that the limit is finite. Over the five bursts that reached the limiter since 2026-12-02 it refused in one (SEA) and let 30 of 30 through in four, so a storm is not reliably bounded. The `src/cbbd.js` comment ("this bounds a storm; it does not make a hard cap") and the CONTRACTS.md line ("measured NOT to bind in one of two runs") count two runs; there are three. They are corrected, with the Rule 45 wording named in the entry below, when those files next change.
+- **For the owner:** nothing is needed for this change. If a hard cap is wanted after all, it is a Durable Object (the design Cloudflare's page names for a strict limit): a new class and a migration entry, which need your explicit approval.
+
 ## SESSION CLOSE-OUT — 2026-12-02 (evening) — the cbb board carries the vendor's conference, net rating and net rank; cbb is archived on a table of its own and served on /context/date?include=cbb; field-tonight draws the owner's conference set
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · `src/**` changed, so it deploys.
