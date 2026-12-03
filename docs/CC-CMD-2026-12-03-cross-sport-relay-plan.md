@@ -4,7 +4,7 @@
 **Branch:** main — commit directly, no feature branch, no PR
 **Repos:** field-relay-nba (this file), jubilant-bassoon (the NFL builder), field-laboratory (LAB-FIRST-A), field-tonight (the consumer; not cloned in this session, so nothing there was read)
 **Type:** B (data) — every item is a value a data vendor publishes, served on pull only (Rule 47, ADR-002 Rules A and F)
-**Status:** OPEN 2026-12-03. Item 5's probe is read (below); items 1 to 5 each need an owner decision, listed under "Decisions". Nothing is built.
+**Status:** OPEN 2026-12-03. The owner answered items 2 to 5 the same day ("The owner's answers" below): items 2, 3 and 5 are being built, item 4's terms document is written and awaits the owner's decision, item 1 is left open for the owner to close.
 **Origin:** the owner pasted the plan's section 2, "Remaining Relay-Side Work", with no instruction. This file records what each of its five claims measured against field-relay-nba at `f9371c8`, before anything is built (Rules 72 and 100).
 
 ## BUILD-ON-A: existing CC-CMDs searched by content, not title
@@ -52,6 +52,14 @@ Items 2 and 4 are covered by no CC-CMD (`team_epa` appears only in HANDOFF; `SP+
 2. The journalism prompt (`src/index.js` ~7551 `note: ${g.note}`, and `matchupNote` at ~7807 and ~15450): a CFB or CBB game's prompt would gain the headline. That changes model input and so output; the NBA note (2026-12-01) already does this for the Cup, and no check on prompts was recorded in its CC-CMD.
 3. `morning-report.js` (~225 and ~255): a row with a note and no two-sided score is rendered as an "event update" ("Golf is the only sport seen"); an unscored CFB row that carries a note (a scheduled bowl) would be included. The same exposure exists for the NBA Cup note today and was not measured.
 Building also needs: the CFB case in `competitionNote` (a probe-backed case, as its header requires), the two ESPN walks, a check with mutants, and a backfill of existing CFB rows, because the seed skips rows that exist (the NBA path's Task 4). CBB is separate: its rows are in `cbb_games`, written by `seedCbbArchive`. Estimate: CFB 2 to 3 hours including the backfill; CBB 1 to 2 more.
+
+## The owner's answers (2026-12-03, in answer to the four questions above)
+
+- **Item 2: "Extend the builder (Recommended)".** `build_team_epa` in jubilant-bassoon gains a last-4-weeks window; the relay allow-list gains the sibling entry. This is the owner's exception to LAB-FIRST-A for this one function (the order is theirs; recorded here as such).
+- **Item 3: "Add offense and defense ratings".** `offensiveRating` and `defensiveRating` per side on `/v2/games?sport=cbb`, with the existing envelope and credit line. The ranks (`rankings.offense`, `rankings.defense`) and `tempo` were not part of the question and are not added. The owner's Rule 45 acceptance for these two additional numbers is this answer; no legal assessment is made here.
+- **Item 4: "Yes, read the terms (Recommended)".** Done: `outbox/cfbd-terms-read-20261203.md`. The decision it asks for is the owner's and is not yet made; nothing is built for item 4.
+- **Item 5: "CFB and CBB".** Both leagues get the archive note, with the impact checks listed above.
+- **Item 1** was not asked: left as recommended (close as superseded), to be closed when the owner says so.
 
 ## Do not
 
