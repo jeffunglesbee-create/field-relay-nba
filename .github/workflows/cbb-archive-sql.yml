@@ -2,8 +2,9 @@ name: cbb archive on a real SQL engine
 
 # scripts/check-cbb-archive-sql.mjs runs the college-basketball archive (src/cbb-archive.js, seedCbbArchive, /context/date?include=cbb) over node:sqlite, which needs Node 22.
 # deploy.yml's gates run on whatever Node the runner has and take no engine: scripts/check-cbbd-proxy.mjs records the statements the seeder sends, and this runs them (the upsert keyed on the ESPN
-# event id, the delete that refuses a scored row, a canceled game removed, a rescheduled one moved not duplicated, a tip time resolved). The harness breaks the SQL on purpose (25 mutations) and
-# every one must turn the check red. docs/CC-CMD-2026-12-02-cbb-client-step-2.md; the reason for the table: src/cbb-archive.js.
+# event id, the delete that refuses a scored row, a canceled game removed, a rescheduled one moved not duplicated, a tip time resolved). The harness breaks the SQL on purpose (35 mutations) and
+# every one must turn the check red. From 2026-12-03 it also runs the one-off note backfill (scripts/college-note-backfill.mjs, docs/CC-CMD-2026-12-03-cross-sport-relay-plan.md item 5)
+# over the same engine, with its own 30 mutations, because its UPDATE statements are guarded by the engine's answer, not by a recorded string. docs/CC-CMD-2026-12-02-cbb-client-step-2.md; the reason for the table: src/cbb-archive.js.
 #
 # NOT a deploy gate: it runs beside deploy.yml on the same push. The deployed archive is judged by cbb-live-verify.yml (after the deploy) and seed-coverage.yml.
 
@@ -12,10 +13,14 @@ on:
     branches: [main]
     paths:
       - 'src/cbb-archive.js'
+      - 'src/competition-note.js'
       - 'src/index.js'
       - 'src/seed-manifest.js'
       - 'scripts/check-cbb-archive-sql.mjs'
       - 'scripts/mutate-cbb-archive-sql.mjs'
+      - 'scripts/college-note-backfill.mjs'
+      - 'scripts/mutate-college-note-backfill.mjs'
+      - 'outbox/college-notes-probe-20261203T1722.json'
       - 'outbox/fixture-cbb-espn-live-2026-12-01.json'
       - '.github/workflows/cbb-archive-sql.yml'
   workflow_dispatch:
@@ -39,3 +44,9 @@ jobs:
 
       - name: Every SQL mutation must turn it red
         run: node --no-warnings scripts/mutate-cbb-archive-sql.mjs
+
+      - name: The college note backfill, its statements and its run on a real SQL engine
+        run: node --no-warnings scripts/college-note-backfill.mjs --self-test
+
+      - name: Every backfill mutation must turn it red
+        run: node --no-warnings scripts/mutate-college-note-backfill.mjs

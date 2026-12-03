@@ -1,0 +1,56 @@
+name: College note backfill
+
+# Dispatch-only. Fills the archive `note` for college rows written before the column (cbb_games) or the rule (regular_season_games, CFB) existed
+# (scripts/college-note-backfill.mjs; docs/CC-CMD-2026-12-03-cross-sport-relay-plan.md item 5, the owner's "CFB and CBB", 2026-12-03). ESPN's scoreboard for each date of the rows that lack a note,
+# one `SET note = ?` per game, only where the row has none, through the relay's authenticated /d1/execute. dry_run defaults to TRUE: it reads ESPN and the archive and writes nothing.
+# A scoreboard that does not answer 200 stops the run (403 and 429 included, never retried or skipped), and a write the relay refuses stops it.
+# Run it AFTER the relay deploy that adds the column: the held-rows read names `note`, and on a table without it the run fails loudly rather than guessing.
+
+on:
+  workflow_dispatch:
+    inputs:
+      sport:
+        description: 'both (default), cbb or cfb'
+        required: false
+        default: 'both'
+      dry_run:
+        description: 'true (default): read only. false: write.'
+        required: false
+        default: 'true'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: college-note-backfill
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: The script can still fail (self-test, then its mutation harness)
+        run: |
+          node --no-warnings scripts/college-note-backfill.mjs --self-test
+          node --no-warnings scripts/mutate-college-note-backfill.mjs
+      - name: Backfill
+        env:
+          RELAY_SHARED_SECRET: ${{ secrets.RELAY_SHARED_SECRET }}
+          SPORT: ${{ inputs.sport }}
+          DRY: ${{ inputs.dry_run }}
+        run: |
+          ARGS=(--sport "${SPORT:-both}")
+          if [ "$DRY" != "false" ]; then ARGS+=(--dry-run); fi
+          node scripts/college-note-backfill.mjs "${ARGS[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit the artifact
+        if: always()
+        run: |
+          PROBE_AUTHOR_NAME="FIELD CI" \
+          PROBE_AUTHOR_EMAIL="claude@field.dev" \
+          PROBE_PATHS='outbox/college-note-backfill-*.json' \
+          bash scripts/probe-commit-retry.sh "data: college note backfill artifact"
