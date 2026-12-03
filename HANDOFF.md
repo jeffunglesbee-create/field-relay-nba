@@ -1,5 +1,16 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-03 (late) — the latest-run reds in four repos, read one by one: one cleared, one reproduced and already fixed, fifteen classed or unreadable
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · no source, workflow or script change in any repository; field-tonight's gate recorded itself (`3ae2e5ca`).
+**Session doc:** outbox/cc-session-2026-12-03-old-reds-sweep.md (task: the owner's standing *"Fix all reds: decisions: Go with Claudes best recommendations and state what they are"*, after the limiter red above).
+
+- **Cleared (Rule 89 artifact):** field-tonight `gate-run`, red since 2026-12-01 because its `mutation-record` row saw 525 recorded ids against 545 in the table. The record is 685 of 685; run 47121204600, dispatched on `main`, passed 14 of 14 (`outbox/confidence-latest.json` there, sha `72597c2e`, commit `3ae2e5ca`).
+- **Reproduced, already fixed, deliberately not re-dispatched:** jubilant-bassoon `Update Drama Profiles` (its 2026-09-01 run) failed at its smoke step on A515, which compared SW_VERSION with the run date. At the failing commit `5db61798` the job's own three steps give 985 passed, 1 failed (A515); at `main` they give 1131 passed, 0 failed. A515 was rewritten by `fcd965fa` on 2026-09-06. A successful run now would commit regenerated profiles to the production client (29 of 32 team values differ, the largest by 2.9), so that run is the owner's call.
+- **The other fifteen:** 3 classed from their logs (two answers, one deliberate proof run), 2 from their headers (superseded), 1 cancelled where a committed checkpoint file rules out the script as the cause, 1 cancelled with no cause in its log, 8 with no readable log (HTTP 410). None re-run, none deleted.
+- **What it does not show (Rule 91):** the sweep is the latest run of each workflow in five repositories (relay 238 of 240 with a run, jubilant-bassoon 139 of 139, field-laboratory 71 of 73, field-playground 82 of 83, field-tonight 12 of 12); eight causes are unknown; the drama job was reproduced locally with today's nflverse data, not on a runner.
+- **For the owner:** one decision has consequences: whether to move the drama job's fixed season window (`2022,2023,2024`, in both the workflow's fallback and the builder's default) before its next run, and whether to run it now. Housekeeping: delete the playground's two superseded workflows; the eight unreadable probes stay as they are unless you want them re-run.
+
 ## SESSION CLOSE-OUT — 2026-12-03 — the owner declined the Durable Object cap; the limiter verifier passes a burst served whole as `unbound`, and its red is cleared
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · instrument commit `fd8d74e1` (`scripts/**` and one workflow comment; no `src/**`, so no deploy).
