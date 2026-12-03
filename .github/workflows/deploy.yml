@@ -257,6 +257,12 @@ jobs:
           node scripts/check-afl-journalism-context.mjs
           node scripts/mutate-afl-journalism-context.mjs
 
+      # Tennis draws (2026-12-03, docs/CC-CMD-2026-12-03-tennis-draw-409-live-link.md): a `scheduled` row twinned by a PLAYED row for the same pairing in the same round is a stale
+      # duplicate and is excluded and reported (src/tennis-draw-twins.js), checked against the rows measured on tournaments 216, 367 and 915; each mutation of the module must turn the check red.
+      - name: Tennis draw - a stale scheduled twin of a played row is excluded and reported
+        run: |
+          node scripts/check-tennis-draw-twins.mjs
+          node scripts/mutate-tennis-draw-twins.mjs
       # College basketball (2026-12-02): GET /cbbd/* (a keyed, KV-cached, allow-listed read of CollegeBasketballData) and GET /v2/games?sport=cbb (ESPN's Division I
       # group, with curatedRank and halves). The real worker runs here over a fetch stub, the ESPN events are real captures, and the mutants include two wrong premises:
       # ESPN's `limit=50` (MEASURED on a runner to return the featured subset) and /bdl's cache (caches.default, which does not hit on workers.dev: INHERITED from

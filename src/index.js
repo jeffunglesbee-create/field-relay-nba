@@ -6,6 +6,7 @@ import { ARCHIVE_SPORT_TO_ODDS_KEY, archiveSportToOddsKey, cronSportLeagueToOdds
 import { readQuotaHeader } from './budget-helpers.js';
 import { oddsDigest, reachableCollisions as reachableOf } from './collision-reach.js';
 import { stampKickoff, kickoffMark } from './odds-kickoff.js';
+import { supersededScheduledRows } from './tennis-draw-twins.js';
 import { forwardBsdFields } from './bsd-fields.js';
 import { buildGameLine, computeLiveGameHash } from './game-line.js';
 import { chunk as pgChunk, buildPreGameBatchPrompt, parsePreGameBatch, validatePreGameBrief } from './pre-game-batch.js';
@@ -12072,7 +12073,13 @@ export default {
                 // this whole route is built against.
                 const inDraw = edition.filter((m) => ORDER.includes(String(m?.round_name)));
                 const cancelledRows = inDraw.filter((m) => String(m?.status) === 'cancelled');
-                const main = inDraw.filter((m) => String(m?.status) !== 'cancelled');
+                // A `scheduled` row twinned by a PLAYED row for the same pairing in the same round is a stale duplicate
+                // (src/tennis-draw-twins.js: measured 2026-12-03 on tournaments 216 and 915). Excluded and REPORTED as an
+                // anomaly, never silently dropped; two scheduled twins prove nothing and are still refused below.
+                const live = inDraw.filter((m) => String(m?.status) !== 'cancelled');
+                const superseded = supersededScheduledRows(live);
+                const supersededIds = new Set(superseded.map((x) => x.id));
+                const main = live.filter((m) => !supersededIds.has(m.id));
                 const offDraw = {};
                 for (const m of edition) {
                     const rn = String(m?.round_name ?? '(absent)');
@@ -12303,6 +12310,10 @@ export default {
                 if (cancelledRows.length) {
                     anomalies.push({ kind: 'cancelledRowsExcluded', matches: cancelledRows.length,
                                      ids: cancelledRows.map((m) => m.id).slice(0, 20) });
+                }
+                if (superseded.length) {
+                    anomalies.push({ kind: 'supersededScheduledRowsExcluded', matches: superseded.length,
+                                     rows: superseded.slice(0, 20) });
                 }
                 const doubles = nodes.filter((n) => n.isDoubles).length;
                 if (doubles) anomalies.push({ kind: 'doublesRowsInDraw', matches: doubles });

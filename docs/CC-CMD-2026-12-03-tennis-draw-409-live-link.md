@@ -45,3 +45,11 @@ Candidate 1 of the earlier list (date-gap split) is withdrawn.
 | 367 | UTR PTT Buenos Aires Women 02 | utr | `same-fixture-twice` x8 (same two player ids in two match rows) |
 | 915 | Hersonissos 5, Greece | challenger | `same-fixture-twice` x2 |
 So the 216 rule alone clears 1 of 3 refusals. A rule covering all three is "the same pairing twice in one round" (by ids or by normalized names), but WHICH row to keep is not measured for 367 and 915 (statuses and dates of the twin rows were not recorded). Next measurement: record both rows' status, date and match id for every 409; then decide the keep rule (e.g. keep the played row; if both played or both unplayed, refuse). Owner decision still open: refuse (current, honest) versus collapse twins (a relay modelling rule). Not covered: the 755 tournaments with no match in the last 7 days.
+
+## Rule chosen and built (owner chose the relay rule, 2026-12-03)
+From the twin rows the census recorded: in 4 of 5 pairs one row is `scheduled` and one `finished` (216; 367 x3; 915 incl. a scheduled row LATER than its played twin); the fifth (367 Meabe v Doldan) is two `scheduled` rows. A pairing cannot be played twice in one round, so a played row proves its scheduled twin stale; two scheduled rows prove nothing. `src/tennis-draw-twins.js` excludes only the former and the route reports it as the `supersededScheduledRowsExcluded` anomaly. Checked by `scripts/check-tennis-draw-twins.mjs` (13 cases from the measured rows) and `scripts/mutate-tennis-draw-twins.mjs` (7 of 7 mutations caught; two survived the first draft and each got a case).
+## Done condition, measured after deploy (the numbered tasks of this CC-CMD)
+1. 216: `/bsd/tennis/draw?tournament=216` -> 200, anomalies contain `supersededScheduledRowsExcluded` with id 62207 by 62220.
+2. 915: -> 200, anomaly with 62311 by 61891.
+3. 367: STILL 409 while 62439/62435 are both `scheduled` (expected; it clears when 62439 is played). Not a failure of this fix.
+4. field-tonight `tonight-deployed-probe` prints `drawLive.panel.loaded: true` for the tournament it links, if the linked tournament is not 367.

@@ -1,0 +1,5 @@
+# Session 2026-12-03: stale scheduled twins no longer 409 a tennis draw
+
+Built (owner chose the relay rule): `src/tennis-draw-twins.js` (a `scheduled` row twinned by a played row for the same pairing in the same round is excluded and reported as `supersededScheduledRowsExcluded`); hook in the draw route (`const main = ...`) and the anomaly push; `scripts/check-tennis-draw-twins.mjs` (13 cases, from rows measured 2026-12-03 on 216, 367, 915) and `scripts/mutate-tennis-draw-twins.mjs` (7 of 7 CAUGHT; first draft left two survivors, each got a case; an unreachable inequality test was removed rather than kept untested); a `deploy.yml` step; CONTRACTS.md entry (additive anomaly kind).
+VERIFIED: the check and the 7 mutations, locally; `node --check src/index.js`. NOT VERIFIED until the deploy: that the route returns 200 for 216 and 915 and still 409 for 367 (the live done-condition list is in the CC-CMD, tasks 1-4). Probe commands: `probe_relay_route /bsd/tennis/draw?tournament=216` etc.
+Scope: 39 tournaments active in the last 7 days; other tournaments may show other 409 shapes (that stays a refusal, by design).
