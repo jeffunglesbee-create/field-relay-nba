@@ -29,9 +29,33 @@
 //                    A function of the matcher and the price reader.
 //
 // A ledger that excluded all four permanently would make `priced-zero` pairs
-// unreachable forever — and `priced-zero` is precisely the class a matcher fix
-// recovers. The 2026-09-12 cfb pair matched 12 events by name and priced none;
-// that is a bug in our reading, not an absence in their data.
+// unreachable forever, so the matcher classes expire when the matcher changes.
+//
+// CORRECTED 2026-12-03, because this file used to say of the 2026-09-12 cfb pair
+// (12 events matched by name, none priced) that "that is a bug in our reading, not
+// an absence in their data". It was the other way round. The run that bought it
+// had already read EVERY bookmaker for an h2h market (6249bf9a, 2026-09-19T02:41Z,
+// is an ancestor of that run's head 634ff045), and its balance line read
+// `events matched but unpriced : 0`, so the 12 had no h2h market anywhere: a fact
+// about the vendor's data and the request's markets. Two fetches of that pair a
+// day apart returned the same 95 events, 80 in window.
+//
+// THREE MORE FACTS FOLLOW FROM THAT, AND THEY ARE WHAT THIS FILE NOW HOLDS:
+//
+//   no-market        every game still wanted was MATCHED to an event that carries no
+//                    h2h market in any bookmaker. A label only: what it excludes is
+//                    worked out from the recorded count (`no_market`) and the games
+//                    lacking a row NOW, so a game added to the date afterwards is
+//                    never covered by a measurement that did not include it.
+//   partial          some priced, some not. A MATCHER class: the same historical
+//                    snapshot, read by the same matcher, returns the same events, so
+//                    a re-buy is dead until src/odds-name-match.js or the request
+//                    changes. The fingerprints below already say when.
+//   the weight       a pair is worth the games that COULD still pay: the games
+//                    lacking a row, less the games the vendor is known to have no h2h
+//                    market for. Games with no market stay "lacking a row" for ever,
+//                    so ranking by rows kept 2026-09-19 cfb (15 lacking, 13 of them
+//                    no-market) and 2026-09-12 cfb (13, 12) at the top of every plan.
 //
 // SO EVERY ROW RECORDS THE CODE IT WAS MEASURED UNDER. A matcher-dependent
 // exclusion expires by itself the moment src/odds-name-match.js changes. No
@@ -57,6 +81,9 @@ const CLASS_KIND = {
   'none-in-window':   'matcher',
   'pool-exhausted':   'matcher',
   'priced-zero':      'matcher',
+  // The leftovers of a bought pair are what this snapshot, read this way, cannot
+  // give. Not in the set: `no-market`, which is a label (see the header).
+  'partial':          'matcher',
 };
 
 const kindOf = (klass) => CLASS_KIND[klass] || null;
@@ -68,17 +95,20 @@ const pairKey = (sport, date) => `${String(date)}\t${String(sport).toLowerCase()
 
 /**
  * What a completed attempt on one pair means.
- * @param {{events:number, inWindow:number, priced:number, wanted:number}} o
+ * @param {{events:number, inWindow:number, priced:number, wanted:number, noMarket:number}} o
+ *   noMarket: games matched to an event with no h2h market in any bookmaker.
+ *   REQUIRED, like the others: a missing count read as 0 would file a pair whose
+ *   leftovers are all no-market as `partial`, which is how it was re-bought.
  * @returns {string} one of: complete, partial, priced-zero, pool-exhausted,
- *                   none-in-window, no-events, unknown
+ *                   none-in-window, no-market, no-events, vendor-exhausted, unknown
  *
  * ORDER MATTERS and is from narrowest to widest. `complete` first because a
  * pair that got everything is not dead by any of the routes below.
  */
 function classifyPair(o) {
   if (!o || typeof o !== 'object') return 'unknown';
-  const { events, inWindow, priced, wanted } = o;
-  for (const v of [events, inWindow, priced, wanted]) {
+  const { events, inWindow, priced, wanted, noMarket } = o;
+  for (const v of [events, inWindow, priced, wanted, noMarket]) {
     if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) return 'unknown';
   }
   if (wanted === 0) return 'unknown';           // nothing was being asked for
@@ -97,6 +127,11 @@ function classifyPair(o) {
   // cannot. A pair is only called vendor-exhausted when the inequality holds
   // against the generous number.
   if (events < wanted - priced) return 'vendor-exhausted';
+  // EVERY GAME STILL WANTED WAS MATCHED, AND THE VENDOR HAS NO H2H MARKET FOR ANY OF
+  // THEM. Nothing about our reading is left to improve. It sits after the counting
+  // fact above (one event cannot cover three games however it is labelled) and
+  // before the matcher classes, which all say "our reading failed".
+  if (noMarket >= wanted - priced) return 'no-market';
   if (inWindow === 0) return 'none-in-window';
   if (priced === 0) return 'priced-zero';
   // Some priced, some not. Dead only if the in-window pool is used up: an
@@ -122,8 +157,48 @@ function stillDead(row, now) {
   return true;
 }
 
+/** The count of no-market games a ledger row recorded, validated. NULL or absent is
+ *  NOT MEASURED, and a measurement that was not taken claims nothing; anything else
+ *  that is not a whole number >= 0 is refused, because a count that cannot be read
+ *  must not become a number that ranks a pair (Rule 99). */
+function recordedNoMarket(row) {
+  const v = row ? row.no_market : undefined;
+  if (v === null || v === undefined) return null;
+  if (typeof v !== 'number' || !Number.isInteger(v) || v < 0) {
+    throw new TypeError(`ledger row ${row.sport} ${row.date}: no_market is ${JSON.stringify(v)}, not a whole number >= 0`);
+  }
+  return v;
+}
+
+/**
+ * What a pair could still pay for: the games lacking a row, less the games the vendor
+ * is KNOWN to have no h2h market for. The count is a fact about the vendor's data under
+ * the request that measured it, so it applies only while the request shape is the same
+ * and never expires with the matcher. It cannot go below 0.
+ */
+function weigh(pair, row, now) {
+  const lacking = pair.games.length;
+  const nm = recordedNoMarket(row);
+  if (nm === null || !now || row.params_fp !== now.params_fp) return lacking;
+  return Math.max(0, lacking - nm);
+}
+
+/**
+ * Does a dead-by-kind row still speak for this pair? A `partial` row says "the
+ * leftovers of THESE games are what this snapshot cannot give". If more games lack a
+ * row now than the measurement left behind, some were added after it, were never
+ * among the games it measured, and their events (if any) sit unmatched in the pool.
+ */
+function covers(row, pair) {
+  if (row.klass !== 'partial') return true;
+  return pair.games.length <= row.wanted - row.priced;
+}
+
 /**
  * Split a plan into what is worth buying and what is already known to be dead.
+ * Every kept pair carries `weight` (see weigh); a pair whose weight is 0 is skipped
+ * under the label `no-market`, because every game it still has is one the vendor has
+ * no h2h market for.
  * @returns {{kept: any[], skipped: {key,sport,date,klass,credits}[], creditsSaved:number}}
  */
 function excludeDead(pairs, ledger, now, perCallCost) {
@@ -132,18 +207,72 @@ function excludeDead(pairs, ledger, now, perCallCost) {
   for (const row of (Array.isArray(ledger) ? ledger : [])) {
     if (row && row.sport != null && row.date != null) by.set(pairKey(row.sport, row.date), row);
   }
+  const cost = Number(perCallCost) || 0;
   const kept = [], skipped = [];
   for (const p of pairs) {
-    const row = by.get(pairKey(p.sport, p.date));
-    if (row && stillDead(row, now)) {
-      skipped.push({ key: pairKey(p.sport, p.date), sport: p.sport, date: p.date,
-                     klass: row.klass, credits: Number(perCallCost) || 0 });
-    } else kept.push(p);
+    const key = pairKey(p.sport, p.date);
+    const row = by.get(key);
+    // Read before the dead check, so a row with an unreadable count fails the plan
+    // whether or not its class would have excluded the pair.
+    const weight = weigh(p, row, now);
+    if (row && stillDead(row, now) && covers(row, p)) {
+      skipped.push({ key, sport: p.sport, date: p.date, klass: row.klass, credits: cost });
+    } else if (weight <= 0) {
+      skipped.push({ key, sport: p.sport, date: p.date, klass: 'no-market', credits: cost });
+    } else kept.push({ ...p, weight });
   }
-  return { kept, skipped, creditsSaved: skipped.length * (Number(perCallCost) || 0) };
+  return { kept, skipped, creditsSaved: skipped.length * cost };
+}
+
+/** Heaviest first, by weight. Ties keep the plan's order; the input is not reordered.
+ *  A pair with no finite weight is refused: sorting NaN is how a plan reorders itself
+ *  without anyone being told. */
+function heaviestFirst(pairs) {
+  for (const p of pairs) {
+    if (!p || typeof p.weight !== 'number' || !Number.isFinite(p.weight)) throw new TypeError('heaviestFirst needs pairs from excludeDead: each carries a finite weight');
+  }
+  return [...pairs].sort((a, b) => b.weight - a.weight);
+}
+
+/**
+ * Cumulative games reachable by buying the heaviest N pairs, in weight. Every call
+ * costs the same, so the ratio of payable games to calls is the only lever.
+ * @returns {{total:number, rows:{pairs,credits,games,pct}[], heaviest:any|null, oneGame:number}}
+ */
+function yieldCurve(pairs, perCallCost, steps = [1, 5, 10, 20, 40, 80]) {
+  const heavy = heaviestFirst(pairs);
+  const total = heavy.reduce((n, p) => n + p.weight, 0);
+  const rows = [];
+  for (const n of [...new Set([...steps, heavy.length])]) {
+    if (n > heavy.length || n < 1) continue;
+    const games = heavy.slice(0, n).reduce((a, p) => a + p.weight, 0);
+    rows.push({ pairs: n, credits: n * perCallCost, games, pct: total ? Math.round(games / total * 100) : 0 });
+  }
+  return { total, rows, heaviest: heavy[0] || null, oneGame: heavy.filter(p => p.weight === 1).length };
+}
+
+/**
+ * THE LEDGER'S COLUMN ADDED AFTER THE TABLE WAS CREATED. A create-if-missing statement
+ * leaves a table that exists as it was, so a ledger made before `no_market` needs an
+ * ALTER. SQLite has no ADD COLUMN IF NOT EXISTS; the idempotent form is to run it and
+ * accept ONE named error. Every other error is a failure: a 403 or a malformed
+ * statement must not read as "already migrated".
+ * @param {(sql:string)=>Promise<any>} exec runs one write statement, throws on failure
+ * @returns {Promise<{added:boolean}>}
+ */
+const LEDGER_ADD_NO_MARKET = 'ALTER TABLE odds_fill_dead_pairs ADD COLUMN no_market INTEGER';
+async function migrateLedger(exec) {
+  try {
+    await exec(LEDGER_ADD_NO_MARKET);
+    return { added: true };
+  } catch (e) {
+    if (/duplicate column name: no_market/i.test(String((e && e.message) || e))) return { added: false };
+    throw e;
+  }
 }
 
 module.exports = {
   classifyPair, stillDead, excludeDead, pairKey, kindOf,
+  heaviestFirst, yieldCurve, migrateLedger, weigh, LEDGER_ADD_NO_MARKET,
   CLASS_KIND, VENDOR_CLASSES, MATCHER_CLASSES, DEAD_CLASSES,
 };

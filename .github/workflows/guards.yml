@@ -466,6 +466,18 @@ jobs:
       - name: The backfill cannot pay for a payload and pair none of it
         run: node scripts/watch-odds-pairing-rate.mjs --self-test
 
+      # THE LEDGER THAT DECIDES WHAT NOT TO BUY. These three ran only inside the fill and the seed workflows, so a
+      # change to the classifier, to the weight, or to the lines of the fill script that call them was first tested by
+      # a dispatch that was about to spend. Added 2026-12-03 with the no-market work
+      # (docs/CC-CMD-2026-12-03-fill-rebuys-pairs-that-cannot-pay.md): after the 2026-12-03 fill the next plan would
+      # have opened with two pairs worth at most 3 games for 40 credits. The check pins the fill script's lines as
+      # text and the harness mutates the lib, the fill script (as a copy) and the seed script, none in place.
+      - name: The dead-pair ledger can fail, and nothing re-buys a pair that cannot pay
+        run: |
+          node scripts/check-dead-pairs.mjs
+          node scripts/mutate-dead-pairs.mjs
+          node scripts/seed-dead-pairs.mjs --self-test
+
       - name: No claim is wider than its declared scope
         run: |
           node scripts/check-scope-claims.mjs --self-test

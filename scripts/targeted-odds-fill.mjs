@@ -25,7 +25,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { backfillSportToOddsKey } from '../src/odds-sport-keys.js';
 import { matchSlate, h2hPrices } from '../src/odds-name-match.js';
-import { classifyPair, excludeDead } from './lib/dead-pairs.cjs';
+import { classifyPair, excludeDead, heaviestFirst, yieldCurve, migrateLedger } from './lib/dead-pairs.cjs';
 
 const RELAY   = process.env.RELAY_BASE || 'https://field-relay-nba.jeffunglesbee.workers.dev';
 const GATE = process.env.RELAY_SHARED_SECRET;   // no default: an unset secret must 401, not look set
@@ -132,11 +132,18 @@ await d1(
      events INTEGER, in_window INTEGER, priced INTEGER, wanted INTEGER,
      params_fp TEXT NOT NULL, matcher_fp TEXT NOT NULL,
      credits_spent INTEGER, measured_at TEXT NOT NULL,
+     no_market INTEGER,
      PRIMARY KEY (sport, date))`, [], { write: true });
+// A ledger created before `no_market` keeps its old shape: a create-if-missing statement
+// leaves a table that is there as it was. The column is how a pair's games that the
+// vendor has no h2h market for stop counting as games that could still pay.
+// Idempotent, and any failure other than "duplicate column" stops the run here,
+// before a ledger read that would mislead (scripts/lib/dead-pairs.cjs, migrateLedger).
+await migrateLedger((sql) => d1(sql, [], { write: true }));
 
 let ledger = [];
 try {
-  ledger = await d1(`SELECT sport, date, klass, params_fp, matcher_fp, events, in_window, priced, wanted
+  ledger = await d1(`SELECT sport, date, klass, params_fp, matcher_fp, events, in_window, priced, wanted, no_market
                        FROM odds_fill_dead_pairs`);
 } catch (e) {
   // REFUSE rather than proceed on an empty ledger. An unreadable ledger and an
@@ -193,7 +200,7 @@ if (DATE) {
   console.log(`  --date=${DATE}: ${filtered.length} pair(s), ${filtered[0].games.length} game(s) remaining\n`);
 }
 const plan = MAX_PAIRS
-  ? [...filtered].sort((a, b) => b.games.length - a.games.length).slice(0, MAX_PAIRS)
+  ? heaviestFirst(filtered).slice(0, MAX_PAIRS)
   : filtered;
 if (SPORT) console.log(`  --sport=${SPORT}: ${filtered.length} pair(s), heaviest first\n`);
 if (plan.length * PER_CALL_COST > BUDGET) {
@@ -202,7 +209,13 @@ if (plan.length * PER_CALL_COST > BUDGET) {
 }
 
 console.log(`  plan: ${plan.length} pair(s) = ${plan.length * PER_CALL_COST} credits`);
-for (const p of plan.slice(0, 12)) console.log(`      ${p.date}  ${String(p.sport).padEnd(22)} ${p.games.length} game(s)`);
+// WEIGHT, NOT ROWS: the games that could still pay. When it is lower than the games
+// lacking a row, the difference is games the vendor has no h2h market for, and the
+// line says so, because a reader comparing it with the earlier plans would not know.
+for (const p of plan.slice(0, 12)) {
+  console.log(`      ${p.date}  ${String(p.sport).padEnd(22)} ${p.weight} game(s)`
+    + (p.weight === p.games.length ? '' : `  (${p.games.length} lack a row; ${p.games.length - p.weight} known to have no h2h market)`));
+}
 if (plan.length > 12) console.log(`      … ${plan.length - 12} more`);
 
 if (!APPLY) {
@@ -216,19 +229,19 @@ if (!APPLY) {
   // What the ordering below buys: pairs sorted heaviest-first, with a running
   // total. Because every call costs the same, the games-per-call ratio is the
   // only lever, and it is steep — see how few calls reach half the games.
-  const heavy = [...filtered].sort((a, b) => b.games.length - a.games.length);
-  const totalGames = heavy.reduce((n, p) => n + p.games.length, 0);
-  console.log(`\n  YIELD CURVE — every call costs ${PER_CALL_COST}, so the only lever is games per call`);
-  console.log(`  pairs  credits  games reachable  % of the ${totalGames} game(s)`);
-  let seen = 0;
-  for (const n of [1, 5, 10, 20, 40, 80, heavy.length]) {
-    if (n > heavy.length) continue;
-    const g = heavy.slice(0, n).reduce((a, p) => a + p.games.length, 0);
-    console.log(`  ${String(n).padStart(5)}  ${String(n * PER_CALL_COST).padStart(7)}  ${String(g).padStart(15)}  ${String(Math.round(g / totalGames * 100)).padStart(3)}%`);
-    seen = n;
+  const yc = yieldCurve(filtered, PER_CALL_COST);
+  if (!yc.heaviest) {
+    // Reachable now that the plan drops what cannot pay: say so instead of printing a curve over nothing.
+    console.log(`\n  NOTHING LEFT WORTH BUYING: every pair is bought, known dead, or holds only games the vendor has no h2h market for.`);
+  } else {
+    console.log(`\n  YIELD CURVE — every call costs ${PER_CALL_COST}, so the only lever is games that could still pay per call`);
+    console.log(`  pairs  credits  games reachable  % of the ${yc.total} game(s)`);
+    for (const r of yc.rows) {
+      console.log(`  ${String(r.pairs).padStart(5)}  ${String(r.credits).padStart(7)}  ${String(r.games).padStart(15)}  ${String(r.pct).padStart(3)}%`);
+    }
+    console.log(`  heaviest pair: ${yc.heaviest.date} ${yc.heaviest.sport} with ${yc.heaviest.weight} game(s) for ${PER_CALL_COST} credits`);
+    console.log(`  ${yc.oneGame} pair(s) carry ONE game — ${PER_CALL_COST} credits each, the worst rate on offer`);
   }
-  console.log(`  heaviest pair: ${heavy[0].date} ${heavy[0].sport} with ${heavy[0].games.length} game(s) for ${PER_CALL_COST} credits`);
-  console.log(`  ${heavy.filter(p => p.games.length === 1).length} pair(s) carry ONE game — ${PER_CALL_COST} credits each, the worst rate on offer`);
 
   console.log(`\nDRY RUN — nothing fetched, nothing written. Re-run with --apply to spend.`);
   console.log(`\nCOVERAGE: regular_season_games only. Pairs whose games already carry an`);
@@ -252,11 +265,11 @@ async function recordOutcome(p, o) {
     await d1(
       `INSERT OR REPLACE INTO odds_fill_dead_pairs
          (sport, date, klass, events, in_window, priced, wanted,
-          params_fp, matcher_fp, credits_spent, measured_at)
-       VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
+          params_fp, matcher_fp, credits_spent, measured_at, no_market)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
       [String(p.sport).toLowerCase(), p.date, klass,
        o.events, o.inWindow, o.priced, o.wanted,
-       FP_NOW.params_fp, FP_NOW.matcher_fp, PER_CALL_COST, new Date().toISOString()],
+       FP_NOW.params_fp, FP_NOW.matcher_fp, PER_CALL_COST, new Date().toISOString(), o.noMarket],
       { write: true });
     deadRecorded++;
   } catch (e) {
@@ -288,7 +301,7 @@ for (const p of plan) {
   const events = payload?.data || [];
   if (!events.length) {
     emptyPairs++;
-    const k = APPLY ? await recordOutcome(p, { events: 0, inWindow: 0, priced: 0, wanted: p.games.length }) : 'no-events';
+    const k = APPLY ? await recordOutcome(p, { events: 0, inWindow: 0, priced: 0, wanted: p.games.length, noMarket: 0 }) : 'no-events';
     console.log(`  ${p.date} ${p.sport}: vendor returned 0 events (billed ${PER_CALL_COST}) -> ${k}`);
     continue;
   }
@@ -298,7 +311,10 @@ for (const p of plan) {
   // the initialisms.
   const slate = matchSlate(p.games, events, p.date);
   ambiguousPairs += slate.ambiguous;
-  let hit = 0;
+  // pairNoMarket is THIS PAIR's games with no h2h market in any bookmaker. The run's
+  // total (noH2hMarket) cannot say which pair they belong to, and the ledger needs
+  // exactly that: it is what stops a pair from being re-bought for games that cannot pay.
+  let hit = 0, pairNoMarket = 0;
   for (const g of p.games) {
     const m = slate.byGameId.get(g.id);
     if (!m) continue;
@@ -324,7 +340,7 @@ for (const p of plan) {
       const found = (Array.isArray(b.markets) ? b.markets : []).find(m2 => m2.key === 'h2h');
       if (found) { bk = b; h2h = found; break; }
     }
-    if (!h2h) { noH2hMarket++; continue; }
+    if (!h2h) { noH2hMarket++; pairNoMarket++; continue; }
     // Prices come from the shared reader, keyed off the VENDOR's team names.
     // This line used to compare outcome names to the ARCHIVE's names, which
     // returns null for every college game and inserts a row with no odds in it.
@@ -342,14 +358,14 @@ for (const p of plan) {
     hit++; inserted++;
   }
   const klass = APPLY
-    ? await recordOutcome(p, { events: events.length, inWindow: slate.poolSize, priced: hit, wanted: p.games.length })
-    : classifyPair({ events: events.length, inWindow: slate.poolSize, priced: hit, wanted: p.games.length });
+    ? await recordOutcome(p, { events: events.length, inWindow: slate.poolSize, priced: hit, wanted: p.games.length, noMarket: pairNoMarket })
+    : classifyPair({ events: events.length, inWindow: slate.poolSize, priced: hit, wanted: p.games.length, noMarket: pairNoMarket });
   console.log(`  ${p.date} ${String(p.sport).padEnd(22)} ${events.length} event(s), `
     + `${slate.poolSize} in window -> ${slate.stage1} by name + ${slate.stage2} by elimination `
     + `(${slate.contradicted} refused: unread side cannot be that team; `
     + `${slate.lateKickoff} refused: kickoff too far; ${slate.sharedRefused} refused: a shared event's far twin; `
     + `kickoff judged on ${slate.byGameId.size - slate.unjudgedKickoff} of ${slate.byGameId.size} pairs), `
-    + `${hit}/${p.games.length} priced -> ${klass}`);
+    + `${hit}/${p.games.length} priced, ${pairNoMarket} no h2h -> ${klass}`);
 }
 
 console.log(`\n  pairs attempted : ${plan.length}`);

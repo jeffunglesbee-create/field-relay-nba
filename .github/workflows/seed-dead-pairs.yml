@@ -8,6 +8,11 @@ name: Seed the dead-pair ledger (DRY RUN by default)
 # through /d1/execute; it never calls the odds vendor. `apply` gates the D1
 # write only, and the dry run prints exactly what it would write.
 #
+# A SECOND MODE (2026-12-03, docs/CC-CMD-2026-12-03-fill-rebuys-pairs-that-cannot-pay.md): `no_market`
+# fills the ledger's no_market column from fill logs, the games each pair matched to an event with no
+# h2h market in any bookmaker. It adds the column to a ledger made without it, updates only the row a log
+# produced, reads each write back, and refuses a log whose counters do not balance. No credits either.
+#
 # Its own honesty check is in the output: a seeded row carries
 # matcher_fp=seeded-from-log-20260919, which can never equal a real hash, so
 # only VENDOR-class rows (no-events, vendor-exhausted) actually exclude a
@@ -23,9 +28,14 @@ on:
         required: true
         default: false
       log:
-        description: 'Fill log to seed from. Blank = the 2026-09-19 apply run.'
+        description: 'Fill log to seed from. Blank = the 2026-09-19 apply run. With no_market, a comma-separated list of logs.'
         required: false
         default: ''
+      no_market:
+        description: 'true = fill the ledger''s no_market column from the log(s) instead of seeding rows. Updates only rows whose measured numbers equal the log''s, reads each back, and refuses a log that does not balance. Writes nothing without apply. Spends no credits.'
+        type: boolean
+        required: false
+        default: false
 
 concurrency:
   group: seed-dead-pairs
@@ -62,6 +72,7 @@ jobs:
           set -o pipefail
           node scripts/seed-dead-pairs.mjs \
             ${{ inputs.log && format('--log={0}', inputs.log) || '' }} \
+            ${{ inputs.no_market && '--no-market' || '' }} \
             ${{ inputs.apply && '--apply' || '' }} 2>&1 \
             | tee -a "$GITHUB_STEP_SUMMARY" \
             | tee outbox/seed-dead-pairs-$(date -u +%Y%m%dT%H%M%SZ).log
