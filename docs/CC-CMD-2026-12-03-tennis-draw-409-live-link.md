@@ -1,6 +1,6 @@
 # CC-CMD 2026-12-03: a tournament the page links to as live has a draw the relay refuses (409)
 
-**Status: OPEN. Nothing built. Found by `tonight-deployed-probe` (field-tonight run on d661de3).**
+**Status:** OPEN. Nothing built. Found by `tonight-deployed-probe` (field-tonight run on d661de3).
 
 ## Evidence (probed 2026-12-03 through probe_relay_route, tournament in play, not completed)
 - `GET /bsd/tennis/draw?tournament=216` -> **409** `a player appears twice in one round`: Round of 32, player 63, matches 62220 and 62207; `matchDateRange` 2026-11-30..2026-12-04; `mainDrawMatches` 27.
