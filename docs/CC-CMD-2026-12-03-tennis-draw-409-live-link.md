@@ -36,3 +36,12 @@ BUILD-ON-A: searched `docs/` and `outbox/` here and in field-tonight for the 409
 1. **Relay:** treat a `scheduled` row as superseded when, the same day and round, a non-scheduled row has the same opponent id and a normalized-equal name on the other side. Evidence is ONE instance. Before building, count how many draws in the census carry a 409 and whether each is this shape: run the draw route over the census (794 tournaments) from a runner and tabulate the `duplicates` by the status pair. Rule 91: print `checked N of 794`.
 2. **Page:** unchanged: no draw link for a draw the relay refuses (needs the relay to say so).
 Candidate 1 of the earlier list (date-gap split) is withdrawn.
+
+## Census 2026-12-03 (field-tonight `scripts/tennis-draw-409-census.mjs`, `outbox/tennis-draw-409-census-latest.json`)
+`checked 39 of 39 tournaments active in the last 7 days (not the 794-tournament census); 7 of 7 days complete`. Draw answers: 200 x36, **409 x3**:
+| id | tournament | category | shape |
+|---|---|---|---|
+| 216 | WTA 125k Quito | wta_250 | `scheduled-twin` (same opponent name under two player ids, one row scheduled) |
+| 367 | UTR PTT Buenos Aires Women 02 | utr | `same-fixture-twice` x8 (same two player ids in two match rows) |
+| 915 | Hersonissos 5, Greece | challenger | `same-fixture-twice` x2 |
+So the 216 rule alone clears 1 of 3 refusals. A rule covering all three is "the same pairing twice in one round" (by ids or by normalized names), but WHICH row to keep is not measured for 367 and 915 (statuses and dates of the twin rows were not recorded). Next measurement: record both rows' status, date and match id for every 409; then decide the keep rule (e.g. keep the played row; if both played or both unplayed, refuse). Owner decision still open: refuse (current, honest) versus collapse twins (a relay modelling rule). Not covered: the 755 tournaments with no match in the last 7 days.
