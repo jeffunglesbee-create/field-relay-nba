@@ -62,3 +62,11 @@ jubilant-bassoon (TASK 2):
 git remote get-url origin | grep -q jubilant-bassoon || { echo "WRONG REPO"; exit 1; }
 git pull. Read docs/CC-CMD-2026-07-12-datamuse-relay-proxy.md. Execute TASK 2 (this repo's portion). Do not commit unless confidence >= 95. If score < 95, report verbatim and stop.
 ```
+---
+
+## Addendum 2026-12-03 (added by the Layer 1/3 session; the record above is unchanged)
+
+The route this document built answers 502 on every call today: Datamuse (served through CloudFront) answers the Worker's egress 403 and a
+runner 200 for the same request. Evidence, the options and the one owner decision are in
+`docs/CC-CMD-2026-12-03-datamuse-blocks-the-worker-egress.md`. The "verified live" claim in this document's session doc is from 2026-07-12 and
+is not re-checkable now.
