@@ -2,8 +2,9 @@
 /**
  * Live verification of GET /nflverse/team_epa_recent.json (docs/CC-CMD-2026-12-03-cross-sport-relay-plan.md item 2, the owner's "Extend the builder", 2026-12-03).
  *
- * The builder (jubilant-bassoon scripts/build-ngs-data.py, section 7b) writes team_epa_recent.json beside team_epa.json in ONE run, from the same dataframe. So the
- * recent file's own `seasonToDate` block must equal team_epa.json team by team, and its `delta` must be recent minus seasonToDate. This reads both from the DEPLOYED relay
+ * team_epa_recent.json is written by field-tonight's weekly job (scripts/build-team-epa-recent.py, nfl-team-epa-recent.yml; ported 2026-12-03 from jubilant-bassoon's section 7b of
+ * build-ngs-data.py) and team_epa.json by jubilant-bassoon's, thirty minutes apart: TWO PRODUCERS, so their `updated` stamps are not expected to be equal. What ties the files together is the
+ * data: the recent file's own `seasonToDate` block must equal team_epa.json team by team (the drift guard: a producer that ran late or failed shows here), and its `delta` must be recent minus seasonToDate. This reads both from the DEPLOYED relay
  * (the cloud sandbox cannot: HTTP 403 from the agent proxy to *.workers.dev) and judges them. Read-only, GETs only, no credential sent.
  *
  *   node scripts/nfl-recent-epa-live-verify.mjs              reads RELAY_BASE (default the production relay), writes outbox/nfl-recent-epa-live-verify-<stamp>.json, exits 1 on any FAIL
@@ -33,8 +34,11 @@ export function judge(recent, season) {
   add('season-200-json', season?.status === 200 && S !== null, `status ${season?.status}, data ${S ? `object[${Object.keys(S).length}]` : 'missing'}`)
   if (!R || !S) return { ok: false, checks }
 
-  add('same-run', typeof recent.body.updated === 'string' && recent.body.updated !== '' && recent.body.updated === season.body.updated,
-    `recent updated ${recent.body.updated}, season updated ${season.body.updated}`)
+  // Replaces `same-run` (the stamps equal), which held while ONE script wrote both files and is wrong now that two independent weekly jobs do: the first dispatch of the new producer, 2026-12-03, wrote a stamp
+  // 47 minutes after the season file's. What is checked instead is that each file says WHEN it was written, as a date. The artifact records both stamps.
+  const stampOk = (v) => typeof v === 'string' && v !== '' && Number.isFinite(Date.parse(v))
+  add('stamps-present', stampOk(recent.body.updated) && stampOk(season.body.updated),
+    `recent updated ${recent.body.updated}, season updated ${season.body.updated} (two independent weekly jobs, so the stamps need not be equal)`)
   add('same-season', isNum(recent.body.season) && recent.body.season === season.body.season, `recent season ${recent.body.season}, season ${season.body.season}`)
 
   const rk = Object.keys(R), sk = Object.keys(S)
@@ -87,8 +91,9 @@ function goodWorld() {
       delta: Object.fromEntries(DELTA_FIELDS.map((f) => [f, Math.round((r[f] - s[f]) * 1000) / 1000])),
     }
   })
-  const env = (data) => ({ status: 200, headers: {}, body: { updated: '2026-12-03T19:31:46+00:00', season: 2026, targetYear: 2026, source: 'nflverse', data } })
-  return { recent: env(recent), season: env(season) }
+  // The two stamps DIFFER on purpose: the good world is the case the old `same-run` check wrongly refused.
+  const env = (data, updated) => ({ status: 200, headers: {}, body: { updated, season: 2026, targetYear: 2026, source: 'nflverse', data } })
+  return { recent: env(recent, '2026-12-03T20:18:27+00:00'), season: env(season, '2026-12-03T19:31:46+00:00') }
 }
 const clone = (x) => JSON.parse(JSON.stringify(x))
 
@@ -118,8 +123,10 @@ export function selfTest() {
     ['window', 'a game count is fractional', (w) => { for (const r of Object.values(w.recent.body.data)) r.window.games = 2.5 }],
     ['window', 'every team has a reversed range', (w) => { for (const r of Object.values(w.recent.body.data)) r.window = { fromWeek: 12, toWeek: 9, games: 1 } }],
     ['season-200-json', 'season route answers 404', (w) => { w.season.status = 404 }],
-    ['same-run', 'the two files carry different updated stamps', (w) => { w.recent.body.updated = '2026-12-02T00:00:00+00:00' }],
-    ['same-run', 'neither file carries an updated stamp', (w) => { delete w.recent.body.updated; delete w.season.body.updated }],
+    ['stamps-present', 'the recent file carries no updated stamp', (w) => { delete w.recent.body.updated }],
+    ['stamps-present', 'the season file carries no updated stamp', (w) => { delete w.season.body.updated }],
+    ['stamps-present', 'the recent stamp is not a date', (w) => { w.recent.body.updated = 'last Monday' }],
+    ['stamps-present', 'the season stamp is empty', (w) => { w.season.body.updated = '' }],
     ['same-season', 'the seasons differ', (w) => { w.recent.body.season = 2025 }],
     ['same-season', 'the season is a string in both', (w) => { w.recent.body.season = '2026'; w.season.body.season = '2026' }],
     ['teams', 'a team is missing from the recent file', (w) => { delete w.recent.body.data.T32 }],
@@ -176,7 +183,9 @@ if (process.argv[2] === '--self-test') {
   mkdirSync('outbox', { recursive: true })
   const out = `outbox/nfl-recent-epa-live-verify-${stamp}.json`
   const sample = dataOf(recent) ? Object.values(dataOf(recent)).slice(0, 3) : null
-  writeFileSync(out, JSON.stringify({ at, relay: RELAY, ok: verdict.ok, coverage, checks: verdict.checks, headers: { recent: recent.headers, season: season.headers }, sample }, null, 2) + '\n')
+  // The envelope fields of both files, so which producer's write is being served can be read from the artifact (2026-12-03: field-tonight's job replaced jubilant's as the producer of the recent file).
+  const envelope = (r) => ({ updated: r.body?.updated ?? null, season: r.body?.season ?? null, targetYear: r.body?.targetYear ?? null, source: r.body?.source ?? null, sourceDataset: r.body?.sourceDataset ?? null })
+  writeFileSync(out, JSON.stringify({ at, relay: RELAY, ok: verdict.ok, coverage, checks: verdict.checks, envelope: { recent: envelope(recent), season: envelope(season) }, headers: { recent: recent.headers, season: season.headers }, sample }, null, 2) + '\n')
   console.log(`wrote ${out}`)
   process.exit(verdict.ok ? 0 : 1)
 }

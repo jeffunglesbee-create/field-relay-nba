@@ -2,8 +2,9 @@ name: NFL recent EPA live verify
 
 # Dispatch-only. Reads the DEPLOYED relay (the cloud sandbox cannot: the agent proxy answers 403 to *.workers.dev) and judges GET /nflverse/team_epa_recent.json against
 # GET /nflverse/team_epa.json: 32 teams, each team's seasonToDate block equal to the season file's values, each delta equal to recent minus seasonToDate, one shared window
-# (docs/CC-CMD-2026-12-03-cross-sport-relay-plan.md item 2). Read-only GETs, no credential. Run it after nfl-ngs-update.yml (jubilant-bassoon) has written both files, and after the
-# relay deploy that carries 'team_epa_recent.json' in NFLVERSE_OUT_ALLOWED and NFL_R2_FILES.
+# (docs/CC-CMD-2026-12-03-cross-sport-relay-plan.md item 2). Read-only GETs, no credential. Run it after field-tonight's nfl-team-epa-recent.yml (the producer of the recent file since 2026-12-03) and
+# jubilant-bassoon's nfl-ngs-update.yml (the season file) have run, and after the relay deploy that carries 'team_epa_recent.json' in NFL_R2_FILES. The two producers are independent, so their `updated`
+# stamps are only required to be present; the artifact records both.
 # scripts/nfl-recent-epa-live-verify.mjs: the checks are pure (judge) and its --self-test breaks each on purpose; scripts/mutate-nfl-recent-epa-live-verify.mjs mutates the judge.
 
 on:

@@ -26,8 +26,11 @@ const M = [
   ['recent: a body with no data object passes', "recent?.status === 200 && R !== null", "recent?.status === 200"],
   ['season: the status is ignored', "season?.status === 200 && S !== null", "S !== null"],
   ['data: an array is accepted as the keyed object', "d && typeof d === 'object' && !Array.isArray(d) ? d : null", "d && typeof d === 'object' ? d : null"],
-  ['same-run: the stamps are not compared', "recent.body.updated !== '' && recent.body.updated === season.body.updated", "recent.body.updated !== ''"],
-  ['same-run: a missing stamp passes', "typeof recent.body.updated === 'string' && recent.body.updated !== '' &&", ""],
+  ['stamps-present: the recent stamp is not required', "stampOk(recent.body.updated) && stampOk(season.body.updated)", "stampOk(season.body.updated)"],
+  ['stamps-present: the season stamp is not required', "stampOk(recent.body.updated) && stampOk(season.body.updated)", "stampOk(recent.body.updated)"],
+  ['stamps-present: a stamp that is not a date passes', "v !== '' && Number.isFinite(Date.parse(v))", "v !== ''"],
+  // 'an empty stamp passes' (dropping `v !== ''`) was written and SURVIVED, and is provably equivalent: Date.parse('') is NaN, so the Number.isFinite test already refuses an empty string. Removed, not listed as caught.
+  ['stamps-present: the two stamps must be equal again (the retired same-run rule)', "stampOk(recent.body.updated) && stampOk(season.body.updated),", "stampOk(recent.body.updated) && recent.body.updated === season.body.updated,"],
   ['same-season: the seasons are not compared', "isNum(recent.body.season) && recent.body.season === season.body.season", "isNum(recent.body.season)"],
   ['same-season: a non-number season passes', "isNum(recent.body.season) && recent.body.season === season.body.season", "recent.body.season === season.body.season"],
   ['teams: the count is not required', "rk.length === TEAMS && sk.length === TEAMS && missing.length === 0", "missing.length === 0"],
