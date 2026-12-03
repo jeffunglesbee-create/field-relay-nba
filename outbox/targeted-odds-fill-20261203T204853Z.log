@@ -1,0 +1,47 @@
+=== targeted odds fill  utc=2026-12-03T20:48:53.758Z ===
+mode: *** APPLY — WILL SPEND CREDITS ***
+since=2026-05-09  max-pairs=6  budget=120 credits
+
+  pairs skipped as known-dead                   : 1 (20 credits not spent)
+      2026-05-24  la liga                vendor-exhausted
+  matcher fingerprint 4753c1c96fec — a matcher-class skip expires when src/odds-name-match.js changes
+
+  games with opening_odds NULL in the 12 sports : 743
+  distinct sport-date pairs                     : 208
+  pairs still lacking any odds_history row      : 207
+  projected cost                                : 4140 credits
+
+  --sport=cfb: 23 pair(s), heaviest first
+
+  plan: 6 pair(s) = 120 credits
+      2026-09-26  cfb                    40 game(s)
+      2026-09-19  cfb                    38 game(s)
+      2026-10-03  cfb                    33 game(s)
+      2026-10-10  cfb                    31 game(s)
+      2026-10-17  cfb                    30 game(s)
+      2026-10-24  cfb                    26 game(s)
+  2026-09-26 cfb                    79 event(s), 65 in window -> 33 by name + 4 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 37 of 37 pairs), 32/40 priced -> partial
+  2026-09-19 cfb                    87 event(s), 71 in window -> 35 by name + 1 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 36 of 36 pairs), 23/38 priced -> partial
+  2026-10-03 cfb                    66 event(s), 54 in window -> 31 by name + 2 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 33 of 33 pairs), 31/33 priced -> partial
+  2026-10-10 cfb                    62 event(s), 46 in window -> 30 by name + 1 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 31 of 31 pairs), 30/31 priced -> partial
+  2026-10-17 cfb                    72 event(s), 52 in window -> 28 by name + 2 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 30 of 30 pairs), 28/30 priced -> partial
+  2026-10-24 cfb                    63 event(s), 44 in window -> 25 by name + 1 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 26 of 26 pairs), 26/26 priced -> complete
+
+  pairs attempted : 6
+  credits spent   : 120
+  odds_history rows inserted : 170
+  pairs the vendor had nothing for : 0 (billed anyway)
+  games skipped as ambiguous       : 0 (never guessed)
+  events matched but unpriced      : 0 (no row written)
+  matched but no h2h market        : 23 (no row written)
+
+  games matched   : 193
+  = priced 170 + unpriced 0 + no-market 23   (balances)
+
+  outcomes written to odds_fill_dead_pairs : 6   (params us|h2h,totals|12, matcher 4753c1c96fec)
+  A 'vendor' class stays dead through any change to our code. A 'matcher'
+  class — none-in-window, pool-exhausted, priced-zero — expires the moment
+  src/odds-name-match.js changes, because those say our reading failed, not
+  that their data is absent.
+
+No odds_backfill_progress row was read or written by this script.
