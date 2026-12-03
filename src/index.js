@@ -1060,10 +1060,10 @@ function bdlCacheTtl(path) {
 const NFLVERSE_OUT_ALLOWED = [
     'epa_table.json',   // built by build-epa-table.yml, consumed by epa.js
     'team_epa.json',    // built by build-ngs-data.py, consumed by getTeamEPA
-    // 2026-12-03 (docs/CC-CMD-2026-12-03-cross-sport-relay-plan.md item 2, the owner's answer "Extend the builder"):
-    // last-4-weeks vs season-to-date EPA per team, built by build-ngs-data.py (build_team_epa_recent). STAGED until
-    // the builder has written it (Rule 74); consumer: field-tonight's NFL Dossier. Verify: GET /nflverse/team_epa_recent.json.
-    'team_epa_recent.json',
+    // 2026-12-03 (docs/CC-CMD-2026-12-03-cross-sport-relay-plan.md item 2): team_epa_recent.json (last-4-weeks vs season-to-date
+    // EPA per team) is deliberately NOT listed. field-tonight's nfl-team-epa-recent.yml writes it to R2 only (scripts/build-team-epa-recent.py)
+    // and the route reads it R2-first through NFL_R2_FILES below; there is no committed copy to fall back to. Consumer: field-tonight's
+    // NFL Dossier. Verify: GET /nflverse/team_epa_recent.json (the relay's nfl-recent-epa-live-verify.yml).
     // Removed 2026-08-15 (Rule 63 dead-allow-list cleanup): qb_metrics/
     // receiver_metrics/defense_metrics/schedule_refs/team_tendencies were
     // allow-listed but had NO builder and NO client consumer (verified 0 refs
