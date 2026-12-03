@@ -1,0 +1,26 @@
+precondition: RELAY_UA appears 3 times as a sent User-Agent in src/index.js
+control     AS-DECLARED  6 checks, all PASS
+P1          AS-DECLARED  pick drops the rate-limit families (the prefix match is gone): check 1 loses x-ratelimit-remaining and x-rate-limit-limit
+            declared: [1]   observed: [1]
+P2          AS-DECLARED  pick keeps every header: check 1 sees etag
+            declared: [1]   observed: [1]
+P3          AS-DECLARED  pick records whole cookies, not their names: check 1 sees the value and the wrong names
+            declared: [1]   observed: [1]
+X1          AS-DECLARED  prefix never truncates: check 2 (the long string comes back whole)
+            declared: [2]   observed: [2]
+X2          AS-DECLARED  prefix miscounts what it cut by one: check 2
+            declared: [2]   observed: [2]
+L1          AS-DECLARED  looked counts only a 2xx: check 3 (403 and 502 are looks)
+            declared: [3]   observed: [3]
+L2          AS-DECLARED  looked no longer needs a numeric status: an errored row counts (check 4) and so the 6-of-7 count reads 7 of 7 (check 6)
+            declared: [4, 6]   observed: [4, 6]
+L3          AS-DECLARED  a relay-web-fetch row counts whatever the relay answered: check 5 (a 401 and an empty inner would read as looks at Datamuse)
+            declared: [5]   observed: [5]
+C1          AS-DECLARED  coverage exits 0 whatever it counted: check 6
+            declared: [6]   observed: [6]
+C2          AS-DECLARED  coverage compares the count to the rows it was given, not to the requests declared: a run cut short at 5 of 7 exits 0 (check 6)
+            declared: [6]   observed: [6]
+C3          AS-DECLARED  coverage prints the rows it was given as the denominator: "checked 5 of 5" for a run cut short (check 6)
+            declared: [6]   observed: [6]
+
+coverage: 12 of 12 runs (11 mutants, 1 control); anchors unique and applied: 11 of 11; 12 of 12 behaved exactly as declared

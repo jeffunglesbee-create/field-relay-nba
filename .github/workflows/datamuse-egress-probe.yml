@@ -1,0 +1,49 @@
+name: Datamuse egress probe
+
+# Dispatch-only, NO schedule. What api.datamuse.com answers, for one query, to a runner under four User-Agent strings, and what the DEPLOYED relay (the Worker's own egress) gets back from it through
+# GET /web-fetch and answers on GET /datamuse/words. Opened by jubilant-bassoon's Layer 3 attribution probe (60 of 60 requests to /datamuse/words answered 502, 2026-12-03) and the relay's 502 body
+# read on a runner: {"ok":false,"error":"datamuse HTTP 403"}, against a 200 for the same query from that runner. scripts/datamuse-egress-probe.mjs says what each row tells apart.
+# The sandbox reaches neither workers.dev nor api.datamuse.com (both refused at the agent proxy), so this is the way to look. The probe records and does not conclude; its last line says how many of how many
+# requests it checked, and the run goes red (exit 2) if any request got no answer, so a look that did not look cannot read as one.
+# RELAY_SHARED_SECRET is the X-FIELD-Relay header of the one /web-fetch request: sent, never printed, never in a URL or the artifact.
+# scripts/mutate-datamuse-egress-probe.mjs mutates the probe's own checks (11 mutants, every one declared before the run).
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+# One run at a time: every run writes outbox/datamuse-egress-probe-latest.txt, a fixed name, so overlapping dispatches would conflict on it.
+concurrency:
+  group: datamuse-egress-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: The instrument proves itself first
+        run: |
+          node scripts/datamuse-egress-probe.mjs --self-test
+          node scripts/mutate-datamuse-egress-probe.mjs
+      - name: Ask Datamuse, and the deployed relay
+        env:
+          RELAY_SHARED_SECRET: ${{ secrets.RELAY_SHARED_SECRET }}
+        run: |
+          node scripts/datamuse-egress-probe.mjs --json-out "outbox/datamuse-egress-probe-$(date -u +%Y-%m-%d).json" 2>&1 | tee outbox/datamuse-egress-probe-latest.txt
+          exit ${PIPESTATUS[0]}
+      # The repo's one commit-with-retry loop (scripts/probe-commit-retry.sh), as cbbd-limiter-verify.yml calls it: a conflict on a regenerated -latest.txt keeps THIS run's copy, a rebase that cannot
+      # resolve is aborted to a clean branch, a pathspec that matches nothing is skipped, and success is the push itself.
+      - name: Commit the artifact
+        if: always()
+        env:
+          PROBE_AUTHOR_NAME: datamuse-egress-probe
+          PROBE_AUTHOR_EMAIL: actions@github.com
+          PROBE_PATHS: outbox/datamuse-egress-probe-latest.txt outbox/datamuse-egress-probe-*.json
+        run: |
+          bash scripts/probe-commit-retry.sh "probe: datamuse egress of the deployed relay"
