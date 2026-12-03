@@ -1,0 +1,41 @@
+=== targeted odds fill  utc=2026-12-03T20:49:43.487Z ===
+mode: *** APPLY — WILL SPEND CREDITS ***
+since=2026-05-09  max-pairs=3  budget=60 credits
+
+  pairs skipped as known-dead                   : 1 (20 credits not spent)
+      2026-05-24  la liga                vendor-exhausted
+  matcher fingerprint 4753c1c96fec — a matcher-class skip expires when src/odds-name-match.js changes
+
+  games with opening_odds NULL in the 12 sports : 743
+  distinct sport-date pairs                     : 208
+  pairs still lacking any odds_history row      : 206
+  projected cost                                : 4120 credits
+
+  --sport=nfl: 19 pair(s), heaviest first
+
+  plan: 3 pair(s) = 60 credits
+      2026-09-20  nfl                    13 game(s)
+      2026-10-11  nfl                    12 game(s)
+      2026-09-27  nfl                    11 game(s)
+  2026-09-20 nfl                    29 event(s), 14 in window -> 13 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 13 of 13 pairs), 13/13 priced -> complete
+  2026-10-11 nfl                    26 event(s), 13 in window -> 12 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 12 of 12 pairs), 12/12 priced -> complete
+  2026-09-27 nfl                    29 event(s), 14 in window -> 11 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 11 of 11 pairs), 11/11 priced -> complete
+
+  pairs attempted : 3
+  credits spent   : 60
+  odds_history rows inserted : 36
+  pairs the vendor had nothing for : 0 (billed anyway)
+  games skipped as ambiguous       : 0 (never guessed)
+  events matched but unpriced      : 0 (no row written)
+  matched but no h2h market        : 0 (no row written)
+
+  games matched   : 36
+  = priced 36 + unpriced 0 + no-market 0   (balances)
+
+  outcomes written to odds_fill_dead_pairs : 3   (params us|h2h,totals|12, matcher 4753c1c96fec)
+  A 'vendor' class stays dead through any change to our code. A 'matcher'
+  class — none-in-window, pool-exhausted, priced-zero — expires the moment
+  src/odds-name-match.js changes, because those say our reading failed, not
+  that their data is absent.
+
+No odds_backfill_progress row was read or written by this script.
