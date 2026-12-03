@@ -1,0 +1,34 @@
+name: FPL squad stats probe
+
+# Dispatch-only, NO schedule: it answers a scoping question once (Rules 68, 72, 73, 91). Reads the DEPLOYED relay's GET /fpl/bootstrap-static (the cloud sandbox cannot: the agent proxy
+# answers 403 to *.workers.dev) and measures, by field name and over every element, whether the EPL rows of the Cross-Sport Stats & Dossier Plan (squad xG, top threat, top creator,
+# in-form player, availability) have the data they say they have. One cached GET, no key, no quota. scripts/fpl-squad-stats-probe.mjs runs its own self-test before the read.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fpl-squad-stats-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Probe
+        run: node scripts/fpl-squad-stats-probe.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit the artifact
+        if: always()
+        run: |
+          PROBE_AUTHOR_NAME="FIELD CI" \
+          PROBE_AUTHOR_EMAIL="claude@field.dev" \
+          PROBE_PATHS='outbox/fpl-squad-stats-probe-*.json' \
+          bash scripts/probe-commit-retry.sh "data: fpl squad stats probe artifact"
