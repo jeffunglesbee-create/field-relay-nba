@@ -45,7 +45,7 @@ The owner said CBBD data "will get used in the relay to go out to tonight"; `ton
 
 ### Owner's choice, and what was measured after it (2026-12-02, 17:27 to 17:32Z)
 
-The owner chose **option C** (cards from ESPN's data plus a CBBD value on each side) "for major and mid-major conferences", in these words: "C, for major and mid-major conferences. No one's in trouble for anything, but we do need to get CBBD (source) up and running, what would you like to see for cbb (sport)?" That is recorded as the owner's decision to show CBBD values on a public board. It carries no legal assessment from this repository: the three Rule 45 questions in `outbox/cbbd-terms-read-20261202.md` are as they were.
+The owner chose **option C** (cards from ESPN's data plus a CBBD value on each side) "for major and mid-major conferences", in these words: "C, for major and mid-major conferences. No one's in trouble for anything, but we do need to get CBBD (source) up and running, what would you like to see for cbb (sport)?" That is recorded as the owner's decision to show CBBD values on a public board. It carries no legal assessment from this repository: the three Rule 45 questions in `outbox/cbbd-terms-read-20261202.md` are as they were. Update 2026-12-03: the owner's later words, "Already accepted attribution per rule 45" (02:40Z), are recorded in that document's "The owner's decision on file"; the questions themselves are unchanged and still unassessed here.
 
 Measured by `cbb-board-probe.yml` (runs `46933367662`, `46933641443`, `46933669063`; artifacts `outbox/cbb-board-probe-20261202T172735Z.json` and `T173226Z`), ESPN's Division I board of 2026-12-02 against the vendor's season-2027 tables, read through the deployed relay:
 

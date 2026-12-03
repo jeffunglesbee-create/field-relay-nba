@@ -84,3 +84,30 @@ Preamble: "Commercial use is permitted. Your subscription tier determines your A
 3. Whether the Step 2 design (a small purpose-built value on a board the relay already serves, not the vendor's array) counts as "reasonable portions of factual API Data as part of a larger product" or as a Derived Output.
 
 As quoted in `outbox/precedents-source-clearance-2026-11-26.md` (rules/P01), the project's Rule 45.3 asks for two things before a source is used: the terms read and quoted in a dated source document (this file), and the owner's informed, explicit decision on what is ambiguous. The second is NOT on file for CBBD. The closure of the public route is the default that does not depend on that decision. The vendor's published contact is section 14's admin@collegefootballdata.com.
+
+## The owner's decision on file (Rule 45), added 2026-12-03
+
+This section is appended and nothing above it was changed. For what the owner's words below cover, it governs over "The second is NOT on file for CBBD" and the "Not decided" list above, which were true when written on 2026-12-02.
+
+**What was put to the owner** (the session's chat, 2026-12-02; times are the transcript's):
+- 17:01Z, the assistant: "Not decided (Rule 45): whether the earlier public route broke the terms. The clauses and three questions for a human are in `outbox/cbbd-terms-read-20261202.md`."
+- 17:03Z, the owner pasted a summary of the Terms that ends "CBBD/CFBD is GREEN for commercial use—as long as field-relay-nba normalizes/caches it server-side rather than exposing a raw public proxy."
+- 17:04Z, the assistant: "I didn't assign that label and don't endorse it (Rule 45). The condition the summary states, no raw public proxy and normalized values only, matches what is deployed. Accepting the label is your call; say so in one line and I record it."
+- 17:11Z, the assistant put options A, B and C; C was "B plus one CBBD value per card, with the "Data provided by CollegeBasketballData.com." line". The CC-CMD's table row C adds "and the Rule 45 question above answered by the owner" (`docs/CC-CMD-2026-12-02-cbb-client-step-2.md`).
+
+**The owner's words, verbatim and dated:**
+1. About 17:27Z, 2026-12-02 (as that CC-CMD records it): "C, for major and mid-major conferences. No one's in trouble for anything, but we do need to get CBBD (source) up and running, what would you like to see for cbb (sport)?"
+2. 17:43Z, 2026-12-02, in the plan the owner supplied, under "Architecture & Compliance Guardrails":
+   > **Terms of Use Compliance (§2, §4, §5, §6, §8)**:
+   > - `/cbbd/*` is locked behind **`FIELD_MCP_SECRET`** (admin/MCP bearer only; public/browser callers get `401`).
+   > - Public clients (`field-tonight`, `jubilant-bassoon`) consume **normalized FIELD objects** (`/context/date`, `/v2/games?sport=cbb`) with small per-side derived/forwarded CBBD values—never a raw bulk dump or passthrough proxy.
+   > - Attribution `"Data provided by CollegeBasketballData.com."` is displayed on the `cbb` group (§6); no logos/trademarks (§8).
+
+   and, in the same plan: "Step 2 (`field-tonight` + `/context/date` seeding with CBBD enrichment) is approved and in progress under **Option C + Conference Set 2**."
+3. 02:40Z, 2026-12-03: "Already accepted attribution per rule 45"
+
+**What the repository holds to those words** (checked 2026-12-03): `/cbbd/*` answers only the admin bearer (the table above; R25); the board carries `cbbd` per side (`conference`, `netRating`, `netRank`), forwarded as sent, with the credit line (`HANDOFF.md`, "Built (relay)"); the deployed field-tonight page carries the credit line once, on the CBB group (`field-tonight/outbox/tonight-slate-probe-latest.json`, `$.page.cbb.credit`, probed 2026-12-03T01:08Z, site version `c42d051`).
+
+**Reading recorded here.** The 02:40Z words are recorded as the owner's decision under Rule 45, in the owner's words, and this document makes no legal assessment of the Terms. It does not map the words onto questions 1 to 3 above: the 02:40Z words name attribution; the 17:43Z block states the design that questions 2 and 3 describe; the 17:27Z words are quoted with no reading, and none of the three statements names the earlier public form (question 1). If the owner means "accepted" to cover all three, one line from the owner and this paragraph is edited to say so.
+
+**Form.** No separate ADR was written: the owner's own 17:43Z text carries the compliance statement. An ADR-004-format record (scope limits, risks acknowledged, re-evaluation triggers) can be drafted from this section if the owner wants one; it would count only after the owner confirms it.
