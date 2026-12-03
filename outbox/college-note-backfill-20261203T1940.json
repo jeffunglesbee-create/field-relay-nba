@@ -1,0 +1,41 @@
+{
+ "meta": {
+  "startedAt": "2026-12-03T19:39:58.362Z",
+  "dry": false,
+  "sport": "both",
+  "finishedAt": "2026-12-03T19:40:17.956Z",
+  "failure": null
+ },
+ "cbb": {
+  "rows_without_note": 166,
+  "dates_read": 4,
+  "events_on_boards": 187,
+  "rows_on_a_board": 166,
+  "rows_with_a_note_to_write": 0,
+  "rows_written": 0,
+  "rows_already_filled_when_written": 0,
+  "rows_without_note_on_espn": 166,
+  "rows_not_on_their_days_board": 0,
+  "after": {
+   "rows_total": 186,
+   "rows_with_note": 20
+  },
+  "sample": []
+ },
+ "cfb": {
+  "rows_without_note": 887,
+  "dates_read": 58,
+  "events_on_boards": 891,
+  "rows_on_a_board": 887,
+  "rows_with_a_note_to_write": 0,
+  "rows_written": 0,
+  "rows_already_filled_when_written": 0,
+  "rows_without_note_on_espn": 887,
+  "rows_not_on_their_days_board": 0,
+  "after": {
+   "rows_total": 891,
+   "rows_with_note": 4
+  },
+  "sample": []
+ }
+}
