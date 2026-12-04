@@ -280,6 +280,12 @@ jobs:
           node scripts/mutate-cbbd-proxy.mjs
           node scripts/cbb-live-verify.mjs --self-test
           node scripts/mutate-cbb-live-verify.mjs
+          node scripts/check-cfbd-board.mjs
+          node scripts/mutate-cfbd-board.mjs
+          node scripts/cfb-live-verify.mjs --self-test
+          node scripts/mutate-cfb-live-verify.mjs
+          node scripts/check-cfb-sinks.mjs
+          node scripts/mutate-cfb-sinks.mjs
           node scripts/cbbd-limiter-verify.mjs --self-test
           node scripts/mutate-cbbd-limiter-verify.mjs
           node scripts/check-cbb-sinks.mjs

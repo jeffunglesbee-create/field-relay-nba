@@ -151,6 +151,7 @@ import { squiggleTipForGame, squiggleHomePct, squiggleHeaders, squiggleContactSt
 import { withKvProvenance } from './kv-provenance.js';
 import { relayFetch, relayFetchKV } from './cache-helpers.js';
 import { cbbdUrl, cbbdServe, cbbdBoard } from './cbbd.js';
+import { cfbdBoard } from './cfbd.js';
 import { ensureCbbTable, planCbbDay, readHeldCbb, writeCbbPlan, cbbRowsForDate } from './cbb-archive.js';
 import { drawPriceFrom, spreadFrom } from './odds-shape.js';
 import { summariseGolfTeeTimes, teeTimeRound } from './golf-tee-times.js';
@@ -2072,12 +2073,16 @@ function adaptESPNFootball(ev, sport) {
             abbr:  home.team?.abbreviation || '',
             score: home.score != null ? Number(home.score) : null,
             curatedRank: home.curatedRank?.current ?? null,
+            // teamId (cfb only, 2026-12-04): ESPN's own team id as sent, a string. It is the key src/cfbd.js joins to CollegeFootballData.com's /teams/fbs `id` (MEASURED: 130 of the 134 distinct teams on three
+            // Saturday boards matched, none twice; the 4 that did not are FCS, outbox/cfbd-source-probe-20261204T181458Z.json). null when ESPN sends none. NFL sides do not carry it.
+            ...(sport === 'cfb' ? { teamId: home.team?.id ?? null } : {}),
         },
         away: {
             name:  away.team?.displayName  || '',
             abbr:  away.team?.abbreviation || '',
             score: away.score != null ? Number(away.score) : null,
             curatedRank: away.curatedRank?.current ?? null,
+            ...(sport === 'cfb' ? { teamId: away.team?.id ?? null } : {}),
         },
         periodNum,
         periodLabel,
@@ -5291,10 +5296,13 @@ async function handleV2Games(url, env, ctx, request = null) {
         // cbb only: the vendor's conference, net rating and net rank on each side, forwarded as sent (src/cbbd.js, "THE BOARD'S VALUES"). It never throws and never blocks the board: when it could attach
         // nothing, the envelope's `cbbd` says why and no side carries the key. A board with no games reads nothing from the vendor.
         const _cbbd = sport === 'cbb' && games.length > 0 ? await cbbdBoard(games, date, env, undefined, ctx) : null;
+        // cfb only: the vendor's Elo, SP+ (rating and rank) and FPI on each side, forwarded as sent (src/cfbd.js), read from api.collegefootballdata.com (CFBD) through the /cbbd cache and limiter. Same contract as the cbb line above: never throws, never blocks the board, `cfbd` says why when it attached nothing.
+        const _cfbd = sport === 'cfb' && games.length > 0 ? await cfbdBoard(games, date, env, undefined, ctx) : null;
         return new Response(
             JSON.stringify({ sport, date, games, count: games.length, source: _v2Source,
                 ...(_v2FetchedAt ? { fetchedAt: _v2FetchedAt, staleSeconds: _v2StaleSeconds } : {}),
                 ...(_cbbd ? { cbbd: _cbbd } : {}),
+                ...(_cfbd ? { cfbd: _cfbd } : {}),
                 ts: Date.now() }),
             { headers: { ...CORS, 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=15' } }
         );

@@ -1,0 +1,53 @@
+name: CFB live verify
+
+# Dispatch-only, NO schedule. Run once after the deploy that carries the vendor's values on GET /v2/games?sport=cfb (src/cfbd.js, 2026-12-04; item 4 of docs/CC-CMD-2026-12-03-cross-sport-relay-plan.md),
+# and again whenever src/cfbd.js or the cfb side of handleV2Games is touched. It reads the DEPLOYED relay and ESPN, which the cloud sandbox cannot (HTTP 000 to *.workers.dev and ESPN), and holds the
+# real CBBD_API_KEY secret ONLY to prove it appears in no response. The relay's own reads cost four metered CFBD calls the first time a season's join map is built (the team table, Elo, SP+ and FPI),
+# from a pool of 75,000 a month shared with CBBD; every later read in the cache's life costs none.
+# scripts/cfb-live-verify.mjs: the checks are pure (judge) and its --self-test breaks each on purpose; scripts/mutate-cfb-live-verify.mjs mutates the judge; scripts/check-cfb-sinks.mjs runs it under a
+# hostile stub to see the key leave nowhere.
+
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: 'ET day YYYY-MM-DD to read the cfb board for. Default: the most recent Saturday (ET). Pick a day with games.'
+        required: false
+
+permissions:
+  contents: write
+
+# One run at a time: both runs write outbox/cfb-live-verify-latest.txt, a fixed name, so overlapping dispatches would conflict on it.
+concurrency:
+  group: cfb-live-verify
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: The instrument proves itself first
+        run: |
+          node scripts/cfb-live-verify.mjs --self-test
+          node scripts/mutate-cfb-live-verify.mjs
+      - name: Read the deployed relay
+        env:
+          CBBD_API_KEY: ${{ secrets.CBBD_API_KEY }}
+          DATE: ${{ inputs.date }}
+        run: |
+          node scripts/cfb-live-verify.mjs 2>&1 | tee outbox/cfb-live-verify-latest.txt
+          exit ${PIPESTATUS[0]}
+      # The repo's one commit-with-retry loop (scripts/probe-commit-retry.sh): a conflict on a regenerated -latest.txt keeps THIS run's copy, a rebase that cannot resolve is aborted to a clean
+      # branch, and success is the push itself, never where HEAD is. Identical to cbb-live-verify.yml's step.
+      - name: Commit the artifact
+        if: always()
+        env:
+          PROBE_AUTHOR_NAME: cfb-live-verify
+          PROBE_AUTHOR_EMAIL: actions@github.com
+          PROBE_PATHS: outbox/cfb-live-verify-latest.txt outbox/cfb-live-verify-*.json
+        run: |
+          bash scripts/probe-commit-retry.sh "probe: cfb live verify of the deployed relay"
