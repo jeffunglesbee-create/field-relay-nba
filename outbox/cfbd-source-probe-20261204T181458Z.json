@@ -1,0 +1,1061 @@
+{
+  "probedAt": "2026-12-04T18:14:55.293Z",
+  "season": 2026,
+  "cfbd": {
+    "keyPresent": true,
+    "keyHasSurroundingWhitespace": false,
+    "calls": [
+      {
+        "path": "/ratings/elo?year=2026",
+        "status": 200,
+        "ms": 111,
+        "bytes": 9540,
+        "headers": {
+          "cf-cache-status": "DYNAMIC",
+          "content-type": "application/json; charset=utf-8",
+          "x-calllimit-remaining": "74956",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "off",
+          "x-download-options": "noopen",
+          "x-frame-options": "SAMEORIGIN",
+          "x-permitted-cross-domain-policies": "none",
+          "x-xss-protection": "0"
+        },
+        "shape": {
+          "kind": "array",
+          "rows": 138,
+          "fields": {
+            "year": {
+              "types": {
+                "number": 138
+              },
+              "nulls": 0,
+              "min": 2026,
+              "max": 2026,
+              "childKeys": []
+            },
+            "team": {
+              "types": {
+                "string": 138
+              },
+              "nulls": 0,
+              "min": null,
+              "max": null,
+              "childKeys": []
+            },
+            "conference": {
+              "types": {
+                "string": 138
+              },
+              "nulls": 0,
+              "min": null,
+              "max": null,
+              "childKeys": []
+            },
+            "elo": {
+              "types": {
+                "number": 138
+              },
+              "nulls": 0,
+              "min": 904,
+              "max": 2266,
+              "childKeys": []
+            }
+          },
+          "distinctTeams": 138,
+          "teamNameSample": [
+            "Air Force",
+            "Akron",
+            "Alabama"
+          ]
+        },
+        "errorText": null,
+        "callsConsumed": 1
+      },
+      {
+        "path": "/ratings/srs?year=2026",
+        "status": 200,
+        "ms": 60,
+        "bytes": 27382,
+        "headers": {
+          "cf-cache-status": "DYNAMIC",
+          "content-type": "application/json; charset=utf-8",
+          "x-calllimit-remaining": "74955",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "off",
+          "x-download-options": "noopen",
+          "x-frame-options": "SAMEORIGIN",
+          "x-permitted-cross-domain-policies": "none",
+          "x-xss-protection": "0"
+        },
+        "shape": {
+          "kind": "array",
+          "rows": 268,
+          "fields": {
+            "year": {
+              "types": {
+                "number": 268
+              },
+              "nulls": 0,
+              "min": 2026,
+              "max": 2026,
+              "childKeys": []
+            },
+            "team": {
+              "types": {
+                "string": 268
+              },
+              "nulls": 0,
+              "min": null,
+              "max": null,
+              "childKeys": []
+            },
+            "conference": {
+              "types": {
+                "string": 266,
+                "null": 2
+              },
+              "nulls": 2,
+              "min": null,
+              "max": null,
+              "childKeys": []
+            },
+            "division": {
+              "types": {
+                "null": 242,
+                "string": 26
+              },
+              "nulls": 242,
+              "min": null,
+              "max": null,
+              "childKeys": []
+            },
+            "ranking": {
+              "types": {
+                "number": 268
+              },
+              "nulls": 0,
+              "min": 1,
+              "max": 268,
+              "childKeys": []
+            },
+            "rating": {
+              "types": {
+                "number": 268
+              },
+              "nulls": 0,
+              "min": -70.4,
+              "max": 26.9,
+              "childKeys": []
+            }
+          },
+          "distinctTeams": 266,
+          "teamNameSample": [
+            "Georgia",
+            "Utah",
+            "Notre Dame"
+          ]
+        },
+        "errorText": null,
+        "callsConsumed": 1
+      },
+      {
+        "path": "/ratings/sp?year=2026",
+        "status": 200,
+        "ms": 70,
+        "bytes": 72266,
+        "headers": {
+          "cf-cache-status": "DYNAMIC",
+          "content-type": "application/json; charset=utf-8",
+          "x-calllimit-remaining": "74954",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "off",
+          "x-download-options": "noopen",
+          "x-frame-options": "SAMEORIGIN",
+          "x-permitted-cross-domain-policies": "none",
+          "x-xss-protection": "0"
+        },
+        "shape": {
+          "kind": "array",
+          "rows": 139,
+          "fields": {
+            "year": {
+              "types": {
+                "number": 139
+              },
+              "nulls": 0,
+              "min": 2026,
+              "max": 2026,
+              "childKeys": []
+            },
+            "team": {
+              "types": {
+                "string": 139
+              },
+              "nulls": 0,
+              "min": null,
+              "max": null,
+              "childKeys": []
+            },
+            "conference": {
+              "types": {
+                "string": 138
+              },
+              "nulls": 0,
+              "min": null,
+              "max": null,
+              "childKeys": []
+            },
+            "rating": {
+              "types": {
+                "number": 139
+              },
+              "nulls": 0,
+              "min": -29.4,
+              "max": 35.7,
+              "childKeys": []
+            },
+            "ranking": {
+              "types": {
+                "number": 138,
+                "null": 1
+              },
+              "nulls": 1,
+              "min": 1,
+              "max": 138,
+              "childKeys": []
+            },
+            "secondOrderWins": {
+              "types": {
+                "null": 139
+              },
+              "nulls": 139,
+              "min": null,
+              "max": null,
+              "childKeys": []
+            },
+            "sos": {
+              "types": {
+                "null": 139
+              },
+              "nulls": 139,
+              "min": null,
+              "max": null,
+              "childKeys": []
+            },
+            "offense": {
+              "types": {
+                "object": 139
+              },
+              "nulls": 0,
+              "min": null,
+              "max": null,
+              "childKeys": [
+                "ranking",
+                "rating",
+                "success",
+                "explosiveness",
+                "rushing",
+                "passing",
+                "standardDowns",
+                "passingDowns",
+                "runRate",
+                "pace"
+              ]
+            },
+            "defense": {
+              "types": {
+                "object": 139
+              },
+              "nulls": 0,
+              "min": null,
+              "max": null,
+              "childKeys": [
+                "ranking",
+                "rating",
+                "success",
+                "explosiveness",
+                "rushing",
+                "passing",
+                "standardDowns",
+                "passingDowns",
+                "havoc"
+              ]
+            },
+            "specialTeams": {
+              "types": {
+                "object": 139
+              },
+              "nulls": 0,
+              "min": null,
+              "max": null,
+              "childKeys": [
+                "rating"
+              ]
+            }
+          },
+          "distinctTeams": 139,
+          "teamNameSample": [
+            "Georgia",
+            "Miami",
+            "Wake Forest"
+          ]
+        },
+        "errorText": null,
+        "callsConsumed": 1
+      },
+      {
+        "path": "/ratings/fpi?year=2026",
+        "status": 200,
+        "ms": 55,
+        "bytes": 42719,
+        "headers": {
+          "cf-cache-status": "DYNAMIC",
+          "content-type": "application/json; charset=utf-8",
+          "x-calllimit-remaining": "74953",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "off",
+          "x-download-options": "noopen",
+          "x-frame-options": "SAMEORIGIN",
+          "x-permitted-cross-domain-policies": "none",
+          "x-xss-protection": "0"
+        },
+        "shape": {
+          "kind": "array",
+          "rows": 138,
+          "fields": {
+            "year": {
+              "types": {
+                "number": 138
+              },
+              "nulls": 0,
+              "min": 2026,
+              "max": 2026,
+              "childKeys": []
+            },
+            "team": {
+              "types": {
+                "string": 138
+              },
+              "nulls": 0,
+              "min": null,
+              "max": null,
+              "childKeys": []
+            },
+            "conference": {
+              "types": {
+                "string": 138
+              },
+              "nulls": 0,
+              "min": null,
+              "max": null,
+              "childKeys": []
+            },
+            "fpi": {
+              "types": {
+                "number": 138
+              },
+              "nulls": 0,
+              "min": -28.239,
+              "max": 30.037,
+              "childKeys": []
+            },
+            "resumeRanks": {
+              "types": {
+                "object": 138
+              },
+              "nulls": 0,
+              "min": null,
+              "max": null,
+              "childKeys": [
+                "strengthOfRecord",
+                "fpi",
+                "averageWinProbability",
+                "strengthOfSchedule",
+                "remainingStrengthOfSchedule",
+                "gameControl"
+              ]
+            },
+            "efficiencies": {
+              "types": {
+                "object": 138
+              },
+              "nulls": 0,
+              "min": null,
+              "max": null,
+              "childKeys": [
+                "overall",
+                "offense",
+                "defense",
+                "specialTeams"
+              ]
+            }
+          },
+          "distinctTeams": 138,
+          "teamNameSample": [
+            "UAB",
+            "South Alabama",
+            "Arkansas"
+          ]
+        },
+        "errorText": null,
+        "callsConsumed": 1
+      },
+      {
+        "path": "/ratings/core?year=2026",
+        "status": 200,
+        "ms": 47,
+        "bytes": 29709,
+        "headers": {
+          "cf-cache-status": "DYNAMIC",
+          "content-type": "application/json; charset=utf-8",
+          "x-calllimit-remaining": "74952",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "off",
+          "x-download-options": "noopen",
+          "x-frame-options": "SAMEORIGIN",
+          "x-permitted-cross-domain-policies": "none",
+          "x-xss-protection": "0"
+        },
+        "shape": {
+          "kind": "array",
+          "rows": 138,
+          "fields": {
+            "year": {
+              "types": {
+                "number": 138
+              },
+              "nulls": 0,
+              "min": 2026,
+              "max": 2026,
+              "childKeys": []
+            },
+            "throughSeasonType": {
+              "types": {
+                "string": 138
+              },
+              "nulls": 0,
+              "min": null,
+              "max": null,
+              "childKeys": []
+            },
+            "throughWeek": {
+              "types": {
+                "number": 138
+              },
+              "nulls": 0,
+              "min": 13,
+              "max": 13,
+              "childKeys": []
+            },
+            "team": {
+              "types": {
+                "string": 138
+              },
+              "nulls": 0,
+              "min": null,
+              "max": null,
+              "childKeys": []
+            },
+            "conference": {
+              "types": {
+                "string": 138
+              },
+              "nulls": 0,
+              "min": null,
+              "max": null,
+              "childKeys": []
+            },
+            "overall": {
+              "types": {
+                "number": 138
+              },
+              "nulls": 0,
+              "min": -29.05,
+              "max": 37.1,
+              "childKeys": []
+            },
+            "offense": {
+              "types": {
+                "number": 138
+              },
+              "nulls": 0,
+              "min": -21.76,
+              "max": 19.44,
+              "childKeys": []
+            },
+            "defense": {
+              "types": {
+                "number": 138
+              },
+              "nulls": 0,
+              "min": -20.78,
+              "max": 33.09,
+              "childKeys": []
+            },
+            "offensePlays": {
+              "types": {
+                "number": 138
+              },
+              "nulls": 0,
+              "min": 515,
+              "max": 828,
+              "childKeys": []
+            },
+            "defensePlays": {
+              "types": {
+                "number": 138
+              },
+              "nulls": 0,
+              "min": 494,
+              "max": 821,
+              "childKeys": []
+            },
+            "modelVersion": {
+              "types": {
+                "string": 138
+              },
+              "nulls": 0,
+              "min": null,
+              "max": null,
+              "childKeys": []
+            }
+          },
+          "distinctTeams": 138,
+          "teamNameSample": [
+            "Notre Dame",
+            "Georgia",
+            "Wake Forest"
+          ]
+        },
+        "errorText": null,
+        "callsConsumed": 1
+      },
+      {
+        "path": "/wepa/team/season?year=2026",
+        "status": 200,
+        "ms": 171,
+        "bytes": 122225,
+        "headers": {
+          "cf-cache-status": "DYNAMIC",
+          "content-type": "application/json; charset=utf-8",
+          "x-calllimit-remaining": "74951",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "off",
+          "x-download-options": "noopen",
+          "x-frame-options": "SAMEORIGIN",
+          "x-permitted-cross-domain-policies": "none",
+          "x-xss-protection": "0"
+        },
+        "shape": {
+          "kind": "array",
+          "rows": 138,
+          "fields": {
+            "year": {
+              "types": {
+                "number": 138
+              },
+              "nulls": 0,
+              "min": 2026,
+              "max": 2026,
+              "childKeys": []
+            },
+            "teamId": {
+              "types": {
+                "number": 138
+              },
+              "nulls": 0,
+              "min": 2,
+              "max": 2751,
+              "childKeys": []
+            },
+            "team": {
+              "types": {
+                "string": 138
+              },
+              "nulls": 0,
+              "min": null,
+              "max": null,
+              "childKeys": []
+            },
+            "conference": {
+              "types": {
+                "string": 138
+              },
+              "nulls": 0,
+              "min": null,
+              "max": null,
+              "childKeys": []
+            },
+            "epa": {
+              "types": {
+                "object": 138
+              },
+              "nulls": 0,
+              "min": null,
+              "max": null,
+              "childKeys": [
+                "total",
+                "passing",
+                "rushing"
+              ]
+            },
+            "epaAllowed": {
+              "types": {
+                "object": 138
+              },
+              "nulls": 0,
+              "min": null,
+              "max": null,
+              "childKeys": [
+                "total",
+                "passing",
+                "rushing"
+              ]
+            },
+            "successRate": {
+              "types": {
+                "object": 138
+              },
+              "nulls": 0,
+              "min": null,
+              "max": null,
+              "childKeys": [
+                "total",
+                "standardDowns",
+                "passingDowns"
+              ]
+            },
+            "successRateAllowed": {
+              "types": {
+                "object": 138
+              },
+              "nulls": 0,
+              "min": null,
+              "max": null,
+              "childKeys": [
+                "total",
+                "standardDowns",
+                "passingDowns"
+              ]
+            },
+            "rushing": {
+              "types": {
+                "object": 138
+              },
+              "nulls": 0,
+              "min": null,
+              "max": null,
+              "childKeys": [
+                "lineYards",
+                "secondLevelYards",
+                "openFieldYards",
+                "highlightYards"
+              ]
+            },
+            "rushingAllowed": {
+              "types": {
+                "object": 138
+              },
+              "nulls": 0,
+              "min": null,
+              "max": null,
+              "childKeys": [
+                "lineYards",
+                "secondLevelYards",
+                "openFieldYards",
+                "highlightYards"
+              ]
+            },
+            "explosiveness": {
+              "types": {
+                "number": 138
+              },
+              "nulls": 0,
+              "min": 0.8637611153633111,
+              "max": 1.0428580386277093,
+              "childKeys": []
+            },
+            "explosivenessAllowed": {
+              "types": {
+                "number": 138
+              },
+              "nulls": 0,
+              "min": 0.8421596299731015,
+              "max": 1.089709037139884,
+              "childKeys": []
+            }
+          },
+          "distinctTeams": 138,
+          "teamNameSample": [
+            "Sam Houston",
+            "Delaware",
+            "Sacramento State"
+          ]
+        },
+        "errorText": null,
+        "callsConsumed": 1
+      },
+      {
+        "path": "/teams/fbs?year=2026",
+        "status": 200,
+        "ms": 87,
+        "bytes": 202964,
+        "headers": {
+          "cf-cache-status": "DYNAMIC",
+          "content-type": "application/json; charset=utf-8",
+          "x-calllimit-remaining": "74950",
+          "x-content-type-options": "nosniff",
+          "x-dns-prefetch-control": "off",
+          "x-download-options": "noopen",
+          "x-frame-options": "SAMEORIGIN",
+          "x-permitted-cross-domain-policies": "none",
+          "x-xss-protection": "0"
+        },
+        "shape": {
+          "kind": "array",
+          "rows": 138,
+          "fields": {
+            "id": {
+              "types": {
+                "number": 138
+              },
+              "nulls": 0,
+              "min": 2,
+              "max": 2751,
+              "childKeys": []
+            },
+            "school": {
+              "types": {
+                "string": 138
+              },
+              "nulls": 0,
+              "min": null,
+              "max": null,
+              "childKeys": []
+            },
+            "mascot": {
+              "types": {
+                "string": 138
+              },
+              "nulls": 0,
+              "min": null,
+              "max": null,
+              "childKeys": []
+            },
+            "abbreviation": {
+              "types": {
+                "string": 138
+              },
+              "nulls": 0,
+              "min": null,
+              "max": null,
+              "childKeys": []
+            },
+            "alternateNames": {
+              "types": {
+                "array": 138
+              },
+              "nulls": 0,
+              "min": null,
+              "max": null,
+              "childKeys": []
+            },
+            "conference": {
+              "types": {
+                "string": 138
+              },
+              "nulls": 0,
+              "min": null,
+              "max": null,
+              "childKeys": []
+            },
+            "division": {
+              "types": {
+                "null": 124,
+                "string": 14
+              },
+              "nulls": 124,
+              "min": null,
+              "max": null,
+              "childKeys": []
+            },
+            "classification": {
+              "types": {
+                "string": 138
+              },
+              "nulls": 0,
+              "min": null,
+              "max": null,
+              "childKeys": []
+            },
+            "color": {
+              "types": {
+                "string": 138
+              },
+              "nulls": 0,
+              "min": null,
+              "max": null,
+              "childKeys": []
+            },
+            "alternateColor": {
+              "types": {
+                "string": 138
+              },
+              "nulls": 0,
+              "min": null,
+              "max": null,
+              "childKeys": []
+            },
+            "logos": {
+              "types": {
+                "array": 138
+              },
+              "nulls": 0,
+              "min": null,
+              "max": null,
+              "childKeys": []
+            },
+            "twitter": {
+              "types": {
+                "string": 137,
+                "null": 1
+              },
+              "nulls": 1,
+              "min": null,
+              "max": null,
+              "childKeys": []
+            },
+            "location": {
+              "types": {
+                "object": 138
+              },
+              "nulls": 0,
+              "min": null,
+              "max": null,
+              "childKeys": [
+                "id",
+                "name",
+                "city",
+                "state",
+                "zip",
+                "countryCode",
+                "timezone",
+                "latitude",
+                "longitude",
+                "elevation",
+                "capacity",
+                "constructionYear",
+                "grass",
+                "dome"
+              ]
+            }
+          },
+          "distinctTeams": 1,
+          "teamNameSample": [
+            null,
+            null,
+            null
+          ]
+        },
+        "errorText": null,
+        "callsConsumed": 1
+      }
+    ],
+    "info": {
+      "status": 200,
+      "body": {
+        "patronLevel": 3,
+        "tierName": "Tier 3",
+        "monthlyLimit": 75000,
+        "remainingCalls": 74957,
+        "usedCalls": 43,
+        "resetAt": "2027-01-01T00:00:00.000Z",
+        "sharedPool": true,
+        "products": [
+          "cfb",
+          "cbb"
+        ],
+        "features": {
+          "adjustedMetrics": true,
+          "weather": true,
+          "scoreboard": true,
+          "livePlayByPlay": true,
+          "graphQl": true
+        }
+      },
+      "errorText": null,
+      "headers": {
+        "cf-cache-status": "DYNAMIC",
+        "content-type": "application/json; charset=utf-8",
+        "x-calllimit-remaining": "74957",
+        "x-content-type-options": "nosniff",
+        "x-dns-prefetch-control": "off",
+        "x-download-options": "noopen",
+        "x-frame-options": "SAMEORIGIN",
+        "x-permitted-cross-domain-policies": "none",
+        "x-xss-protection": "0"
+      }
+    }
+  },
+  "espn": {
+    "dates": [
+      {
+        "date": "2026-11-28",
+        "relayFormEvents": 53,
+        "fbsEvents": 53,
+        "sides": 106,
+        "error": null
+      },
+      {
+        "date": "2026-11-21",
+        "relayFormEvents": 58,
+        "fbsEvents": 58,
+        "sides": 116,
+        "error": null
+      },
+      {
+        "date": "2026-11-14",
+        "relayFormEvents": 55,
+        "fbsEvents": 55,
+        "sides": 110,
+        "error": null
+      }
+    ],
+    "note": "the relay-form board; fbsEvents is the same day with groups=80"
+  },
+  "join": {
+    "distinctTeamsOnBoards": 134,
+    "teamsFbsId": {
+      "sides": 134,
+      "matched": 130,
+      "ambiguous": 0,
+      "none": 4,
+      "noneNames": [
+        "Chattanooga Mocs",
+        "Wofford Terriers",
+        "Tennessee Tech Golden Eagles",
+        "Samford Bulldogs"
+      ]
+    },
+    "wepaTeamId": {
+      "sides": 134,
+      "matched": 130,
+      "ambiguous": 0,
+      "none": 4,
+      "noneNames": [
+        "Chattanooga Mocs",
+        "Wofford Terriers",
+        "Tennessee Tech Golden Eagles",
+        "Samford Bulldogs"
+      ]
+    },
+    "teamNameField": {
+      "school": 138,
+      "rows": 138
+    },
+    "ratings": {
+      "ratings/elo": {
+        "rows": 138,
+        "matchedOnce": 138,
+        "ambiguous": 0,
+        "none": 0,
+        "noneNames": [],
+        "duplicateTeamNames": 0,
+        "teams": 138,
+        "teamsWithARow": 138
+      },
+      "ratings/srs": {
+        "rows": 268,
+        "matchedOnce": 140,
+        "ambiguous": 0,
+        "none": 128,
+        "noneNames": [
+          "Austin Peay",
+          "Tennessee Tech",
+          "Stephen F. Austin",
+          "North Dakota",
+          "Illinois State"
+        ],
+        "duplicateTeamNames": 2,
+        "teams": 138,
+        "teamsWithARow": 138
+      },
+      "ratings/sp": {
+        "rows": 139,
+        "matchedOnce": 138,
+        "ambiguous": 0,
+        "none": 1,
+        "noneNames": [
+          "nationalAverages"
+        ],
+        "duplicateTeamNames": 0,
+        "teams": 138,
+        "teamsWithARow": 138
+      },
+      "ratings/fpi": {
+        "rows": 138,
+        "matchedOnce": 138,
+        "ambiguous": 0,
+        "none": 0,
+        "noneNames": [],
+        "duplicateTeamNames": 0,
+        "teams": 138,
+        "teamsWithARow": 138
+      },
+      "ratings/core": {
+        "rows": 138,
+        "matchedOnce": 138,
+        "ambiguous": 0,
+        "none": 0,
+        "noneNames": [],
+        "duplicateTeamNames": 0,
+        "teams": 138,
+        "teamsWithARow": 138
+      },
+      "wepa/team/season": {
+        "rows": 138,
+        "matchedOnce": 138,
+        "ambiguous": 0,
+        "none": 0,
+        "noneNames": [],
+        "duplicateTeamNames": 0,
+        "teams": 138,
+        "teamsWithARow": 138
+      }
+    },
+    "reach": {
+      "sides": 134,
+      "withTeam": 130,
+      "all": 130,
+      "none": 0,
+      "per": {
+        "elo": 130,
+        "sp": 130,
+        "fpi": 130
+      }
+    },
+    "kinds": {
+      "elo": {
+        "integer": 138
+      },
+      "spRating": {
+        "number": 128,
+        "integer": 11
+      },
+      "spRanking": {
+        "integer": 138,
+        "null": 1
+      },
+      "fpi": {
+        "number": 138
+      },
+      "teamId": {
+        "integer": 138
+      },
+      "school": {
+        "string": 138
+      }
+    }
+  }
+}

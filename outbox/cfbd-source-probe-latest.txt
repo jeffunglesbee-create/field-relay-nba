@@ -1,11 +1,28 @@
 CFBD (key present: yes; season 2026)
-  /info -> 200  {"patronLevel":3,"tierName":"Tier 3","monthlyLimit":75000,"remainingCalls":74963,"usedCalls":37,"resetAt":"2027-01-01T00:00:00.000Z","sharedPool":true,"products":["cfb","cbb"],"features":{"adjustedMetrics":true,"weather":true,"scoreboard":true,"livePlayByPlay":true,"graphQl":true}}
-  /ratings/elo?year=2026 -> 200  9540 bytes  X-CallLimit-Remaining=74962  consumed=1  rows=138  
-  /ratings/srs?year=2026 -> 200  27382 bytes  X-CallLimit-Remaining=74961  consumed=1  rows=268  
-  /ratings/sp?year=2026 -> 200  72266 bytes  X-CallLimit-Remaining=74960  consumed=1  rows=139  
-  /ratings/fpi?year=2026 -> 200  42719 bytes  X-CallLimit-Remaining=74959  consumed=1  rows=138  
-  /ratings/core?year=2026 -> 200  29709 bytes  X-CallLimit-Remaining=74958  consumed=1  rows=138  
-  /wepa/team/season?year=2026 -> 200  122225 bytes  X-CallLimit-Remaining=74957  consumed=1  rows=138  
+  /info -> 200  {"patronLevel":3,"tierName":"Tier 3","monthlyLimit":75000,"remainingCalls":74957,"usedCalls":43,"resetAt":"2027-01-01T00:00:00.000Z","sharedPool":true,"products":["cfb","cbb"],"features":{"adjustedMetrics":true,"weather":true,"scoreboard":true,"livePlayByPlay":true,"graphQl":true}}
+  /ratings/elo?year=2026 -> 200  9540 bytes  X-CallLimit-Remaining=74956  consumed=1  rows=138  
+  /ratings/srs?year=2026 -> 200  27382 bytes  X-CallLimit-Remaining=74955  consumed=1  rows=268  
+  /ratings/sp?year=2026 -> 200  72266 bytes  X-CallLimit-Remaining=74954  consumed=1  rows=139  
+  /ratings/fpi?year=2026 -> 200  42719 bytes  X-CallLimit-Remaining=74953  consumed=1  rows=138  
+  /ratings/core?year=2026 -> 200  29709 bytes  X-CallLimit-Remaining=74952  consumed=1  rows=138  
+  /wepa/team/season?year=2026 -> 200  122225 bytes  X-CallLimit-Remaining=74951  consumed=1  rows=138  
+  /teams/fbs?year=2026 -> 200  202964 bytes  X-CallLimit-Remaining=74950  consumed=1  rows=138  
+  ESPN 2026-11-28: relay-form board 53 events, FBS board 53 events, 106 sides
+  ESPN 2026-11-21: relay-form board 58 events, FBS board 58 events, 116 sides
+  ESPN 2026-11-14: relay-form board 55 events, FBS board 55 events, 110 sides
 
-wrote outbox/cfbd-source-probe-20261204T180805Z.json (19154 bytes)
-COVERAGE: key present: true; CFBD reads made: 6 of 6 planned (answered 200: 6); /info status 200. NOT measured: any season but 2026, the join to ESPN team names, a second key, the cost of a non-2xx answer.
+JOIN (134 distinct teams over 3 Saturdays; 138 /teams/fbs rows)
+  ESPN id = /teams/fbs id    matched 130  ambiguous 0  none 4  none: Chattanooga Mocs, Wofford Terriers, Tennessee Tech Golden Eagles, Samford Bulldogs
+  ESPN id = WEPA teamId      matched 130  ambiguous 0  none 4  none: Chattanooga Mocs, Wofford Terriers, Tennessee Tech Golden Eagles, Samford Bulldogs
+  /teams/fbs rows with a school name: 138 of 138
+  ratings/elo        rows 138  one school 138  ambiguous 0  none 0  repeated names 0  teams with a row 138/138
+  ratings/srs        rows 268  one school 140  ambiguous 0  none 128  repeated names 2  teams with a row 138/138  e.g. Austin Peay, Tennessee Tech, Stephen F. Austin, North Dakota, Illinois State
+  ratings/sp         rows 139  one school 138  ambiguous 0  none 1  repeated names 0  teams with a row 138/138  e.g. nationalAverages
+  ratings/fpi        rows 138  one school 138  ambiguous 0  none 0  repeated names 0  teams with a row 138/138
+  ratings/core       rows 138  one school 138  ambiguous 0  none 0  repeated names 0  teams with a row 138/138
+  wepa/team/season   rows 138  one school 138  ambiguous 0  none 0  repeated names 0  teams with a row 138/138
+  END TO END: 130 of 134 board teams reach a /teams/fbs row; in all of elo, sp, fpi: 130; in none: 0; per set: {"elo":130,"sp":130,"fpi":130}
+  KINDS: {"elo":{"integer":138},"spRating":{"number":128,"integer":11},"spRanking":{"integer":138,"null":1},"fpi":{"number":138},"teamId":{"integer":138},"school":{"string":138}}
+
+wrote outbox/cfbd-source-probe-20261204T181458Z.json (26704 bytes)
+COVERAGE: key present: true; CFBD reads made: 7 of 7 planned (answered 200: 7); /info status 200. ESPN join: 3 Saturday boards (2026-11-28, 2026-11-21, 2026-11-14), 134 distinct teams. NOT measured: any season but 2026, a Saturday other than those, the cost of a non-2xx answer, a second key.
