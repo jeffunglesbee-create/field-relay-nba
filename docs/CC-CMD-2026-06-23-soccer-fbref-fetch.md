@@ -4,6 +4,7 @@
 **Client repo:** jubilant-bassoon (workflow update only)  
 **Relay HEAD at spec time:** 5b7d261  
 **Client HEAD at spec time:** c424138  
+**Status:** CLOSED AS SUPERSEDED 2026-12-04. Not built, and not to be built: FBref no longer carries expected goals (the relay's own `/soccer/xg` source comment says "Opta licence lost Jan 2026"; `docs/CC-CMD-2026-12-03-cross-sport-relay-plan.md`, item 1, with the 2026-12-03 reads and the D1 count of per-game xG rows in `espn_core_mirror`), the workflow has had no schedule since 2026-06-23, and FBref still 403s runner IPs. Closed on the owner's 2026-12-04 instruction "formulate a plan and close this out fully ASAP", which this entry INFERS covers item 1 (the owner had not said "close it" in so many words; the recommendation was on file since 2026-12-03). To reverse: replace this line. The `/soccer-fbref/` route is untouched and still served from R2: closing this CC-CMD removes no route (field-relay-nba CLAUDE.md, "Do NOT remove or rename existing routes").  
 
 ## Problem
 
