@@ -176,3 +176,7 @@ and stop.**
 git remote get-url origin | grep -q field-relay-nba || { echo "WRONG REPO"; exit 1; }
 git pull. Read docs/CC-CMD-2026-07-08-afl-kali-kv-cache.md. Execute all tasks. Do not commit unless confidence >= 95. If score < 95, report verbatim and stop.
 ```
+
+## Addendum 2026-12-04 (a pointer; nothing above is changed or reopened)
+
+`CC-CMD-2026-12-04-relayfetch-cache-key.md` read the premise of the CONTEXT section ("`caches.default` ... silently no-ops on this Worker ... all 24 have been silently uncached since they were written") against the deployed relay, for two sources and two edges. On 2026-12-04, 22 of 22 cache HITs on `/fd/matches` (20) and `/fpl/fixtures` (2), read at SJC and SEA, carried the relay's own stamp (`X-FIELD-Proxy`) and `Access-Control-Allow-Origin: *`, so the relay's `cache.put` landed and its `cache.match` hit for those keys. For those two sources at those two edges the sentence is not true. This document's Kali observation is not refuted: the Kali API has been offline since 2026-09-23 (`CC-CMD-2026-11-22-kali-shut-down.md`), so it cannot be re-run. At a third edge (IAD) the page was served an unstamped vendor entry from `/fd/matches` (9 of 9 requests that got an outcome), which is what the new document fixes by moving the relay's own answer to a key the platform's fill does not write. Task 5's question, whether the other callers warrant the same KV treatment, is still the owner's; this adds a datum to it and decides nothing.
