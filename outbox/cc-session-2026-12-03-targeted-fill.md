@@ -111,3 +111,16 @@ The same evidence as section 3 applies to the leftovers of today's fill. `partia
 | The other 198 pairs | the owner's approval of any further credits | the owner approves a number | a dry run first, read, then the capped apply |
 
 A one-shot self check-in is scheduled for 2026-12-04 to read the first two rows (see the HANDOFF entry).
+
+## 9. Update 2026-12-04 (read at 20:03Z by the daily watch read; the open items of section 8)
+
+| item | result | artifact |
+|---|---|---|
+| `opening_odds` stamped for the nine pairs | **DONE, and the number is the predicted one.** The 18:49Z `odds-backfill` ran its sync. Of the 234 games the nine pairs held, 28 are still NULL: cfb 09-19 15, 09-26 8, 10-03 2, 10-10 1, 10-17 2; the three NFL dates and cfb 10-24 are 0. Those are the leftovers the ledger counts (23 no-market + 5 unmatched) | D1 `field-archive`, SELECT of `regular_season_games` grouped by sport and date, 2026-12-04T20:05Z |
+| Live proof of the watch fix, pairing watch | **PROVEN.** `outbox/odds-pairing-rate-20261204T193338Z.log`: provider billed 586, our ledger 314, escaped 272, `known CI spend : 280 (10 CI row(s) in window: backfill runs and targeted-fill pairs)`, `of which the fill : 180 (9 pair(s), odds_fill_dead_pairs)`, `UNEXPLAINED : -8 (tolerance 50)`; the run is green. Without the fix this window reads 172 unexplained against a tolerance of 50. It also proves, live, the route, the table and both columns the watches read | the log |
+| Live proof of the watch fix, daily-vs-vendor | **NOT PROVEN, and not obtainable for this fill.** The reading whose window held the fill (`odds-daily-vs-vendor-2026-12-04T0059.log`) was refused as `window-drift`: 27.6 h after the previous reading, against an allowance of 22 to 26. A refused window reads no CI rows, so the fill's subtraction was never exercised there. Its logic is proven offline only (the stub-relay run check, 15 cases, and the mutants). The next reading's window starts after the fill | the log |
+| `Repo guards` for the docs commit `8fe43191` | success (run 47228259311) | `gh api .../actions/runs/47228259311` |
+
+The `odds-daily-vs-vendor` run is red on `Has any watch stopped judging?`: three refusals in a row (month-boundary 12-01, window-drift 12-02 and 12-04). The cause is the schedule, not the fill: the 12-03 tick never ran, the 12-02 tick landed 21 h late, and `odds-site-drift` has no run between 12-03T01:10Z and 12-04T03:38Z. The streak clears if the next reading lands 22 to 26 h after 12-04T00:59Z; if it does not, the series needs a rule for choosing which two readings to difference, which is a CC-CMD and not a patch.
+
+The one-shot check-in `trig_01LECYVpxnuhzz1biaS2qdtF` (2026-12-04T21:30Z) is deleted: every item it was to read has been read.
