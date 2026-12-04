@@ -1,0 +1,18 @@
+=== undeployed src  repo=jeffunglesbee-create/field-relay-nba  utc=2026-12-04T19:52:31.339Z ===
+
+  deploy triggers on : src/**, wrangler.toml, workers/**   (read from deploy.yml)
+  last GREEN deploy  : 9fc814e  2026-12-04T06:01:11Z
+  a deploy running   : true
+
+  verdict            : in_flight
+  commits unbuilt    : 2   oldest 6.6h ago
+      d33d90c  2026-12-04T19:14:33Z  feat: CFB board carries CollegeFootballData's Elo, SP+ and FPI on each side (relay plan item 4)
+      a83179e  2026-12-04T13:18:33Z  fix: /espn-summary admits the college league slugs (item 6 of the cross-sport relay plan)
+
+COVERAGE: compares HEAD against the last SUCCESSFUL deploy run's head_sha
+over 3 declared path(s), reading those paths from deploy.yml rather
+than restating them. It does NOT verify the running worker matches that SHA —
+no build stamp exists to check — only that every deploy-triggering commit has
+been through a successful run.
+
+OK: 2 commit(s) pending, and a deploy is running now.
