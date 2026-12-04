@@ -1,0 +1,93 @@
+# Claude Code Command — the relay's `/nhl` route serves the two NHL leaders paths the page has asked for since 2026-06-01
+
+**Date:** 2026-12-04
+**Branch:** main — commit directly, no feature branch, no PR
+**Repos:** field-relay-nba (this file; the vendor probe and the allow-list), jubilant-bassoon (the page: `src/legacy/field.js`, `fetchNHLPlayoffLeaders`; its CC-CMD `docs/CC-CMD-2026-12-04-layer3-adjacent-client-defects.md`, Section 7, which holds the measurements on the deployed page and the client half of the fix)
+**Type:** fix — relay allow-list, paired with a client change. Rules 60 and 70.
+**Status:** IN PROGRESS 2026-12-04 — Task 1 (the vendor probe: script, self-test, 71 mutants, runner workflow) is built; its first runner read is the next step. Tasks 2 to 4 wait on that read and on the client's season derivation.
+**Origin:** the owner's standing order "Fix all reds: decisions: Go with Claudes best recommendations and state what they are". Layer 3's test F03 is red because the page's first load makes two requests the relay refuses; the client CC-CMD's Section 7 traces them.
+
+## Why
+
+The page's `fetchNHLPlayoffLeaders` runs once per page load, from a 3-second boot timer (`setTimeout(nhlPlayoffLeadersPrefetch, 3000)` in `src/legacy/field.js`; nothing else calls it), keeps the answer for 15 minutes in memory and in `localStorage`, and asks this relay for:
+
+```
+GET /nhl/v1/skater-stats-leaders/20252026/3?categories=points,goals,assists&limit=10
+GET /nhl/v1/goalie-stats-leaders/20252026/3?categories=wins,goalsAgainstAverage,savePctg&limit=10
+```
+
+`/nhl/*` forwards to `api-web.nhle.com`, but only for the paths `nhlAllowed` lists: five exact (`NHL_ALLOWED_EXACT`) and six prefixes (`NHL_ALLOWED_PREFIXES`), none of them a leaders path. The two requests get `403`, header `X-RELAY-Error: nhl-path-not-whitelisted`, body `NHL path not allowed`. The page reads a non-2xx as "no data": `sk` and `gk` are both null, the function returns its stale cache or `{}` before its `catch`, and `captureFieldError` is never called, so the refusal is silent. The journalism prompt's `[PLAYOFF STATS:]` tag is built only from that cache, so through this relay it has never had data to build from.
+
+Read 2026-12-04 over the full history (7,890 commits, not shallow): `git log -S'stats-leaders'` finds **0 commits** that add or remove either path. The allow-list was never wrong about them; nothing ever allowed them. The page has asked since 2026-06-01.
+
+**An inherited claim, now read.** The client's comment above `fetchNHLPlayoffLeaders` says both endpoints were "VERIFIED via cors-probe runs 20260601T194319Z (skater) + 20260601T194440Z (goalie) — both returned 200 with documented shape". The two result files are not in jubilant-bassoon's tree; they are in its history: added by `8a3c8e6bb` and `ad6d89212` (2026-06-01), deleted by the outbox cleanup `31727e470` (2026-06-19). Read with `git show 8a3c8e6bb:outbox/cors-result-20260601T194319Z.txt` and `git show ad6d89212:outbox/cors-result-20260601T194440Z.txt` in that repo. What they show: `cors-probe.yml` is a plain `curl` from a runner at the URL in a trigger file, so both requests went to **the vendor** (`api-web.nhle.com`), not to this relay; the vendor answered `HTTP/2 200`, `content-type: application/json`, on 2026-06-01, and the rows carry `lastName.default`, `teamAbbrev` and a numeric `value`, the fields the page's builder reads. Two limits. The queries were not the page's: `limit=5` where the page sends `limit=10`, and the goalie categories `savePctg,goalsAgainstAverage,wins,shutouts` where the page sends `wins,goalsAgainstAverage,savePctg`. And a vendor read says nothing about this relay: `scripts/live-route-probe.mjs` records (measured 2026-10-11) that four route blocks (lineups, both broadcasts routes, `/nhl-stats/*`) were never live while their documents were closed, because the probes behind those documents called the vendor directly from a runner. So the client's claim is true of the vendor on 2026-06-01, silent on this relay, and older than 14 days (Rule 73). Task 1 re-measures the vendor with the page's own query; Task 3 reads the relay.
+
+(An earlier draft of this file said no such artifacts exist in any clone. That was wrong: the search covered each clone's tree and its file contents, and the files are in history only. `git log --all --name-only` over file names found them.)
+
+## BUILD-ON-A: existing CC-CMDs and session docs searched by content, not title
+
+`docs/`, `outbox/`, `CONTRACTS.md` and `HANDOFF.md` searched 2026-12-04, before this file existed, for `nhl-path-not-whitelisted`, `NHL_ALLOWED_PREFIXES`, `NHL_ALLOWED_EXACT`, `nhlAllowed`, `stats-leaders` and `playoff leaders`.
+
+- `CC-CMD-2026-06-26-nhl-nhle.md` — the NHL V2 migration. Its Change 5 adds the draft paths to `NHL_ALLOWED_EXACT` and `NHL_ALLOWED_PREFIXES`, so the list has been extended by a CC-CMD before, one path family at a time. The route and its allow-list date from `faab85a10` (2026-05-17, "Add NHL relay route"), the first commit that contains `NHL_ALLOWED_EXACT` or the header `nhl-path-not-whitelisted`. No Status line; nothing in it rules on leaders.
+- `CC-CMD-2026-10-11-nhl-shift-charts-on-ice.md` — DONE. Rules that a second HOST needs its own base constant and its own route, not an allow-list entry. These two paths are on the host `NHL_BASE` already names, so that ruling does not bind them and they join `NHL_ALLOWED_PREFIXES`.
+- `CC-CMD-2026-11-30-nhl-team-summary-route.md` — DONE. Its header cites the owner direction "NHL change approved" (2026-11-30) for `/nhl-stats/team/summary`; that approval was for that path and is not borrowed here (this file's authority is the standing order in Origin, and the owner can overrule it). Its done condition is the convention reused here: `scripts/live-route-probe.mjs` reads the new path as refused before the change (run 46479705999) and as served after it (run 46487562897).
+- `outbox/cc-nhl-series-gsax-403-2026-07-11.md` — the same 403 header from a different cause: `pathname.startsWith('/nhl')` had no trailing slash, so `/nhl-gsax/…` and `/nhl-series/…` reached `nhlAllowed` ahead of their own handlers (fixed in that session's Task 4). Here the paths are genuine `/nhl/…` paths that `nhlAllowed` has never listed.
+- `outbox/precedents-source-clearance-2026-11-26.md` — the Rule 45 precedent survey. Its only "playoff leaders" hit is the NBA source decision (ADR-003, stats.nba.com). Its line 218 reports that the Source Cleanup Audit (Drive) lists `NHL api-web` as YELLOW (re-point under Option B, remove under Option A), that the Option B ADR does not name NHL, and that no Rule 45 text for it exists. The Drive documents were not re-read here. That is the owner's question and nothing here decides it (see Not to do).
+
+No ruling or hold in any of them is undone or worked around by this file.
+
+## Probe block (Rule 87.1; run from base commit `0669f7769`)
+
+```
+git log --oneline -1                                   # 0669f7769 chore: undeployed src watch
+git rev-parse --is-shallow-repository; git rev-list --count HEAD    # false, 7890
+git log --oneline -S'stats-leaders' | wc -l            # 0
+grep -an "NHL_BASE =\|NHL_ALLOWED_EXACT = \[\|NHL_ALLOWED_PREFIXES = \[\|function nhlAllowed\|function nhlCacheTtl" src/index.js
+```
+
+The `/nhl/` handler (read 2026-12-04): `cleanPath` is the pathname without `/nhl`, `nhlPath` is `cleanPath` plus the query string, the allow-list judges `cleanPath` only, and the forward is `relayFetch(NHL_BASE + nhlPath, NHL_HEADERS, nhlCacheTtl(cleanPath), 'nhl', ctx)`. So the query string reaches the vendor unchanged, and the TTL comes from `nhlCacheTtl`, which returns 30 seconds for any path it does not name (standings: 3,600 s; schedule: 300 s).
+
+## What each claim rests on (Rule 100: the premise, the one thing that could refute it, the result)
+
+| # | premise | refuting command or read | result |
+|---|---|---|---|
+| 1 | The relay refuses the paths because nothing ever allowed them, not because a change removed them | `git log -S'stats-leaders'` over the full history | **Confirmed, 0 commits.** |
+| 2 | The vendor serves both paths today | Task 1, S-REG and G-PAGE | **Not shown for today.** On 2026-06-01 it answered both with HTTP 200 (the two `cors-probe` artifacts above; queries not the page's). |
+| 3 | The page's own query returns rows the page's builder can read (`lastName.default`, a numeric `value`, `teamAbbrev`) | Task 1, per-category `readable` counts | **Not shown for the page's own query.** The 2026-06-01 rows carry all three fields. |
+| 4 | 20252026 game type 3, what the page asks today, has rows | Task 1, S-PAGE and G-PAGE | **Not shown for today.** 2026-06-01: rows. |
+| 5 | 20262027 game type 3, what a derived season asks today (no 2027 playoffs yet), answers rows, empty arrays or an error | Task 1, S-NEXT and G-NEXT | **Not shown yet.** This decides whether the client must gate the request on the playoffs. |
+| 6 | The vendor looks at the season at all | Task 1, S-REG (20252026/2) against S-NONE (20992100/2): the two differ in the season only | **Not shown yet.** |
+| 7 | A vendor read says what the relay will serve | Task 3 re-runs the same eight requests with `--base` on the relay | **Not assumed.** `scripts/live-route-probe.mjs` records the opposite case. |
+| 8 | Opening the relay first would be harmless | reading `getNHLPlayoffLeadersForGame` and `buildSeriesContextTags` in `src/legacy/field.js` | **Refuted by reading, not run.** Neither has a playoff gate: the first matches on sport and team abbreviation, the second emits `[PLAYOFF STATS: …]` for any game that carries `playoffLeaders`. While the page still asks for 20252026, an NHL game of the 2026-27 regular season whose team is in last season's playoff leaders would carry last season's playoff leaders into its journalism prompt. The client changes first. |
+
+## The change
+
+**Task 1 — the vendor probe (built 2026-12-04).** `scripts/nhl-leaders-probe.mjs` sends eight requests with the relay's own header set (`NHL_HEADERS`, kept equal by its self-test) to the vendor, or to `--base`: the page's two (S-PAGE, G-PAGE), the derived season's two (S-NEXT, G-NEXT), `current` for both (S-CUR, G-CUR), a positive control (S-REG: 20252026 game type 2, a finished regular season, must read as rows) and a negative control (S-NONE: 20992100 game type 2, must not). It prints per-request status, a one-word state (`rows`, `empty`, `unreadable-rows`, `no-categories`, `not-json`, `http-NNN`, `no-answer`), per-category row and readable-row counts and a first-row sample, and ends with `COVERAGE: N of 8 requests answered; ...`. Exit 0: eight answered, both controls fired. Exit 1: not observable. Exit 2: a control answered and did not fire. It decides nothing else.
+
+- `scripts/mutate-nhl-leaders-probe.mjs`: 71 mutants, each of which the self-test must turn red. The self-test runs the real script as a child process against a stub vendor in eleven worlds (a good vendor, the derived season 404, a negative control that returns empty arrays, a vendor that ignores the season, a positive control that is 404, unreadable or not JSON, a partial run, a short run with a wrong control, a dead negative control, and the relay's own refusal), each with the exit code, the coverage line and the artifact it must give. First run: 66 of 71 caught; the five that were not were gaps in the self-test (no assertion on the printed record lines, row counts, the refusal body, the ABSENT marker for `teamAbbrev` and `value`, or a 3xx), and the self-test was strengthened, not the mutants dropped. `git status` then showed the harness had polluted `outbox/` (a mutant of the base check let the self-test's bad-base child run against `http://example.com` and write three artifacts); the child now has a loopback base and a temp `--out`, and the harness fails with `POLLUTED` if `outbox/` differs afterwards, which a sabotage mutant proved it can do. Last run: 71 of 71 caught, `outbox/` as found.
+- `.github/workflows/nhl-leaders-probe.yml`: dispatch-only, optional `base` input, artifact committed by `scripts/probe-commit-retry.sh`. Wired into `guards.yml` (self-test and mutants) and `deploy.yml` (the self-test, because it reads `src/index.js` and a src-only push does not run `guards.yml`).
+- Done: dispatch it with no input, read `outbox/nhl-leaders-probe-latest.txt` and the JSON from `origin/main`, and record the states, the counts and the samples in the result section below.
+
+**Task 2 — the client derives the season first.** `jubilant-bassoon` `docs/CC-CMD-2026-12-04-layer3-adjacent-client-defects.md`, Section 7, Task 7(b). Whether it also gates on the playoffs is Task 1's reading of S-NEXT and G-NEXT. Deployed and live before Task 3.
+
+**Task 3 — the relay allows the two paths, after Task 2 is live.** In `src/index.js`: `/v1/skater-stats-leaders/` and `/v1/goalie-stats-leaders/` join `NHL_ALLOWED_PREFIXES`, and `nhlCacheTtl` gets a leaders TTL (the page's own cache is 15 minutes and the vendor itself sent `max-age=10` and `max-age=4` on 2026-06-01; the value is chosen with a Rule 78 read of the existing TTL constants and of how `relayFetch` stores them, not from memory). `CONTRACTS.md` gets the entry, copied identically to jubilant-bassoon's copy (Rule 86). `scripts/live-route-probe.mjs` gets a block for the two paths (Rule 62: the 2026-11-30 precedent), run before the change (FAIL, refused) and after it (PASS). Then `nhl-leaders-probe.yml` is dispatched with `base` set to `https://field-relay-nba.jeffunglesbee.workers.dev/nhl`.
+
+**Task 4 — record it.** The result in this file, the session doc and HANDOFF, and in the client CC-CMD's Section 7; then the client re-dispatches `layer3-mutation.yml` (its Task 7(d)).
+
+## Done condition (Rule 89: each names the artifact that proves it)
+
+1. Task 1: `outbox/nhl-leaders-probe-latest.txt`, committed by the runner, contains `COVERAGE: 8 of 8 requests answered` and `VERDICT: both controls fired` (exit 0). If the run is red, the artifact is the same file, its reason is quoted in the result section, and the remaining Tasks are re-planned from it rather than from this file's expectations.
+2. Task 3, before: `outbox/live-route-probe-*.json` reads the new block as `refused`. After: the same block reads as served, with rows the builder can read.
+3. Task 3, after: the workflow dispatched with the relay base prints `COVERAGE: 8 of 8 requests answered` and each of the eight ids in the same state as in Done 1, or a recorded reason for each that differs.
+4. The client's: its next `layer3-mutation.yml` run prints `coverage: 25 of 25 mutants as declared` with `control red: none`, and the deployed page's `/nhl/v1/skater-stats-leaders` and `/nhl/v1/goalie-stats-leaders` requests answer 2xx.
+
+## Not to do
+
+- Do not open the relay's allow-list before the client stops asking for 20252026 (premise 8).
+- Do not add any other `/v1/*` path, change another path's TTL, or touch `NHL_STATS_BASE` and its list.
+- Do not add the two paths to the client's `KNOWN_RESPONSES` table in the meantime: that would record the defect as expected.
+- Rule 45 (no legal verdicts): these two paths are on `api-web.nhle.com`, the host `/nhl/*` has proxied since 2026-05-17. This file makes no assessment of that host's terms. Flagged for human review: as `outbox/precedents-source-clearance-2026-11-26.md` reports (line 218), the Source Cleanup Audit in Drive lists `NHL api-web` as YELLOW (re-point under Option B, remove under Option A), the Option B ADR does not name NHL, and no Rule 45 text for the host was found. No new host is added; whether to keep using this one is the owner's decision, and an answer of "remove" or "re-point" overrides Task 3.
+
+## Result
+
+(Task 1's runner read goes here once it has run: the run ID, the eight states, the readable counts, the samples, and what each decides for Tasks 2 and 3.)
