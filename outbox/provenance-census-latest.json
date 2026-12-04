@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T07:49:42.737Z",
+  "generated_at": "2026-12-04T15:03:36.390Z",
   "file": "src/index.js",
   "effective": {
     "named": 189,
@@ -32,7 +32,7 @@
     {
       "path": "/.well-known/",
       "match": "prefix",
-      "line": 10546,
+      "line": 10551,
       "method": "ANY",
       "via": "inline",
       "state": "protocol",
@@ -43,7 +43,7 @@
     {
       "path": "/.well-known/oauth-authorization-server",
       "match": "exact",
-      "line": 10586,
+      "line": 10591,
       "method": "GET",
       "via": "inline",
       "state": "protocol",
@@ -54,7 +54,7 @@
     {
       "path": "/.well-known/oauth-protected-resource",
       "match": "exact",
-      "line": 10590,
+      "line": 10595,
       "method": "GET",
       "via": "inline",
       "state": "protocol",
@@ -65,7 +65,7 @@
     {
       "path": "/admin/archive/backfill-went-to-ot",
       "match": "exact",
-      "line": 13179,
+      "line": 13198,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -76,7 +76,7 @@
     {
       "path": "/admin/bsd-game-join",
       "match": "exact",
-      "line": 13146,
+      "line": 13165,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -87,7 +87,7 @@
     {
       "path": "/admin/wc/bsd-backfill",
       "match": "exact",
-      "line": 13128,
+      "line": 13147,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -98,7 +98,7 @@
     {
       "path": "/ambient/",
       "match": "prefix",
-      "line": 14787,
+      "line": 14806,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -109,7 +109,7 @@
     {
       "path": "/analytics/",
       "match": "prefix",
-      "line": 19625,
+      "line": 19644,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -120,7 +120,7 @@
     {
       "path": "/analytics/circadian-late/recompute",
       "match": "exact",
-      "line": 14971,
+      "line": 14990,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -131,7 +131,7 @@
     {
       "path": "/analytics/degraded",
       "match": "exact",
-      "line": 18754,
+      "line": 18773,
       "method": "GET",
       "via": "inline",
       "state": "none",
@@ -142,7 +142,7 @@
     {
       "path": "/analytics/jinx/recompute",
       "match": "exact",
-      "line": 14969,
+      "line": 14988,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -153,7 +153,7 @@
     {
       "path": "/analytics/morning-report/recompute",
       "match": "exact",
-      "line": 14970,
+      "line": 14989,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -164,7 +164,7 @@
     {
       "path": "/analytics/newspaper/",
       "match": "prefix",
-      "line": 19478,
+      "line": 19497,
       "method": "GET",
       "via": "inline",
       "state": "none",
@@ -175,7 +175,7 @@
     {
       "path": "/analytics/night-stars/recompute",
       "match": "exact",
-      "line": 14968,
+      "line": 14987,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -186,7 +186,7 @@
     {
       "path": "/analytics/record-streak/recompute",
       "match": "exact",
-      "line": 14972,
+      "line": 14991,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -197,7 +197,7 @@
     {
       "path": "/analytics/run",
       "match": "exact",
-      "line": 14967,
+      "line": 14986,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -208,7 +208,7 @@
     {
       "path": "/analytics/status",
       "match": "exact",
-      "line": 18603,
+      "line": 18622,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -219,7 +219,7 @@
     {
       "path": "/archive/",
       "match": "prefix",
-      "line": 13264,
+      "line": 13283,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -230,7 +230,7 @@
     {
       "path": "/archive/backfill",
       "match": "exact",
-      "line": 13375,
+      "line": 13394,
       "method": "GET",
       "via": "inline",
       "state": "none",
@@ -241,7 +241,7 @@
     {
       "path": "/archive/backfill-enrich",
       "match": "exact",
-      "line": 13892,
+      "line": 13911,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -252,7 +252,7 @@
     {
       "path": "/archive/bracket-replay",
       "match": "exact",
-      "line": 14741,
+      "line": 14760,
       "method": "GET",
       "via": "inline",
       "state": "none",
@@ -263,7 +263,7 @@
     {
       "path": "/archive/bracket-snapshot",
       "match": "exact",
-      "line": 14700,
+      "line": 14719,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -274,7 +274,7 @@
     {
       "path": "/archive/brief",
       "match": "exact",
-      "line": 14552,
+      "line": 14571,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -285,7 +285,7 @@
     {
       "path": "/archive/date/",
       "match": "prefix",
-      "line": 13301,
+      "line": 13320,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -296,7 +296,7 @@
     {
       "path": "/archive/debrief-backfill",
       "match": "exact",
-      "line": 13401,
+      "line": 13420,
       "method": "GET",
       "via": "inline",
       "state": "none",
@@ -307,7 +307,7 @@
     {
       "path": "/archive/drama",
       "match": "exact",
-      "line": 13522,
+      "line": 13541,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -318,7 +318,7 @@
     {
       "path": "/archive/drama-by-id",
       "match": "exact",
-      "line": 13668,
+      "line": 13687,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -329,7 +329,7 @@
     {
       "path": "/archive/drama-missing",
       "match": "exact",
-      "line": 13726,
+      "line": 13745,
       "method": "GET",
       "via": "inline",
       "state": "none",
@@ -340,7 +340,7 @@
     {
       "path": "/archive/drama/leaderboard",
       "match": "exact",
-      "line": 13594,
+      "line": 13613,
       "method": "GET",
       "via": "inline",
       "state": "none",
@@ -351,7 +351,7 @@
     {
       "path": "/archive/drama/percentile",
       "match": "exact",
-      "line": 13628,
+      "line": 13647,
       "method": "GET",
       "via": "inline",
       "state": "none",
@@ -362,7 +362,7 @@
     {
       "path": "/archive/game",
       "match": "exact",
-      "line": 14013,
+      "line": 14032,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -373,7 +373,7 @@
     {
       "path": "/archive/last-meeting",
       "match": "exact",
-      "line": 13286,
+      "line": 13305,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -384,7 +384,7 @@
     {
       "path": "/archive/odds-backfill",
       "match": "exact",
-      "line": 13347,
+      "line": 13366,
       "method": "GET",
       "via": "inline",
       "state": "none",
@@ -395,7 +395,7 @@
     {
       "path": "/archive/query",
       "match": "exact",
-      "line": 14461,
+      "line": 14480,
       "method": "GET",
       "via": "inline",
       "state": "none",
@@ -406,7 +406,7 @@
     {
       "path": "/archive/score-by-id",
       "match": "exact",
-      "line": 13777,
+      "line": 13796,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -417,7 +417,7 @@
     {
       "path": "/archive/score-missing",
       "match": "exact",
-      "line": 13752,
+      "line": 13771,
       "method": "GET",
       "via": "inline",
       "state": "none",
@@ -428,7 +428,7 @@
     {
       "path": "/archive/series/",
       "match": "prefix",
-      "line": 13271,
+      "line": 13290,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -439,7 +439,7 @@
     {
       "path": "/archive/sport/",
       "match": "prefix",
-      "line": 13324,
+      "line": 13343,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -450,7 +450,7 @@
     {
       "path": "/archive/tagged/",
       "match": "prefix",
-      "line": 13314,
+      "line": 13333,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -461,7 +461,7 @@
     {
       "path": "/atp",
       "match": "prefix",
-      "line": 18222,
+      "line": 18241,
       "method": "ANY",
       "via": "inline",
       "state": "passthrough",
@@ -472,7 +472,7 @@
     {
       "path": "/audio/tts",
       "match": "exact",
-      "line": 11015,
+      "line": 11020,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -483,7 +483,7 @@
     {
       "path": "/backfill/brief-scores",
       "match": "exact",
-      "line": 15510,
+      "line": 15529,
       "method": "GET",
       "via": "inline",
       "state": "none",
@@ -494,7 +494,7 @@
     {
       "path": "/backfill/game-briefs",
       "match": "exact",
-      "line": 15300,
+      "line": 15319,
       "method": "GET",
       "via": "inline",
       "state": "none",
@@ -505,7 +505,7 @@
     {
       "path": "/bdl",
       "match": "prefix",
-      "line": 18237,
+      "line": 18256,
       "method": "ANY",
       "via": "inline",
       "state": "passthrough",
@@ -516,7 +516,7 @@
     {
       "path": "/briefs/spot-check",
       "match": "exact",
-      "line": 16070,
+      "line": 16089,
       "method": "GET",
       "via": "inline",
       "state": "source-only",
@@ -527,18 +527,18 @@
     {
       "path": "/bsd/",
       "match": "prefix",
-      "line": 11053,
+      "line": 11058,
       "method": "ANY",
       "via": "inline",
       "state": "none",
       "age": false,
       "source": false,
-      "helpers_followed": 1
+      "helpers_followed": 2
     },
     {
       "path": "/bsd/contract",
       "match": "exact",
-      "line": 11058,
+      "line": 11063,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -549,7 +549,7 @@
     {
       "path": "/bsd/coverage",
       "match": "exact",
-      "line": 11309,
+      "line": 11314,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -560,7 +560,7 @@
     {
       "path": "/bsd/events/by-date",
       "match": "exact",
-      "line": 12435,
+      "line": 12454,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -571,7 +571,7 @@
     {
       "path": "/bsd/events/live",
       "match": "exact",
-      "line": 11412,
+      "line": 11417,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -582,7 +582,7 @@
     {
       "path": "/bsd/events/season",
       "match": "exact",
-      "line": 12473,
+      "line": 12492,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -593,7 +593,7 @@
     {
       "path": "/bsd/r2/list",
       "match": "exact",
-      "line": 12500,
+      "line": 12519,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -604,7 +604,7 @@
     {
       "path": "/bsd/r2/read",
       "match": "exact",
-      "line": 12523,
+      "line": 12542,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -615,18 +615,18 @@
     {
       "path": "/bsd/tennis/draw",
       "match": "exact",
-      "line": 11957,
+      "line": 11962,
       "method": "ANY",
       "via": "inline",
       "state": "none",
       "age": false,
       "source": false,
-      "helpers_followed": 1
+      "helpers_followed": 2
     },
     {
       "path": "/bsd/tennis/matches/by-date",
       "match": "exact",
-      "line": 11848,
+      "line": 11853,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -637,7 +637,7 @@
     {
       "path": "/bsd/tennis/matches/live",
       "match": "exact",
-      "line": 12403,
+      "line": 12422,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -648,7 +648,7 @@
     {
       "path": "/bsd/tennis/tournaments",
       "match": "exact",
-      "line": 12358,
+      "line": 12377,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -659,7 +659,7 @@
     {
       "path": "/budget/odds",
       "match": "exact",
-      "line": 15656,
+      "line": 15675,
       "method": "GET",
       "via": "inline",
       "state": "both",
@@ -670,7 +670,7 @@
     {
       "path": "/bundesliga-bapi/broadcasts",
       "match": "exact",
-      "line": 21239,
+      "line": 21258,
       "method": "GET",
       "via": "inline",
       "state": "passthrough",
@@ -681,7 +681,7 @@
     {
       "path": "/bundesliga-bapi/resolve-dayid",
       "match": "exact",
-      "line": 20963,
+      "line": 20982,
       "method": "GET",
       "via": "inline",
       "state": "none",
@@ -692,7 +692,7 @@
     {
       "path": "/cbbd/",
       "match": "prefix",
-      "line": 18268,
+      "line": 18287,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -703,7 +703,7 @@
     {
       "path": "/cfl/",
       "match": "prefix",
-      "line": 14808,
+      "line": 14827,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -714,7 +714,7 @@
     {
       "path": "/cfl/fixtures",
       "match": "exact",
-      "line": 14818,
+      "line": 14837,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -725,7 +725,7 @@
     {
       "path": "/cfl/odds-probs",
       "match": "exact",
-      "line": 14799,
+      "line": 14818,
       "method": "ANY",
       "via": "handleCFLOddsProbs",
       "state": "age-only",
@@ -736,7 +736,7 @@
     {
       "path": "/cfl/rosters",
       "match": "exact",
-      "line": 14829,
+      "line": 14848,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -747,7 +747,7 @@
     {
       "path": "/cfl/scoreboard/rounds",
       "match": "exact",
-      "line": 14835,
+      "line": 14854,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -758,7 +758,7 @@
     {
       "path": "/cfl/scoreboard/squads",
       "match": "exact",
-      "line": 14848,
+      "line": 14867,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -769,7 +769,7 @@
     {
       "path": "/cfl/standings",
       "match": "exact",
-      "line": 14833,
+      "line": 14852,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -780,7 +780,7 @@
     {
       "path": "/cfl/stats/players",
       "match": "exact",
-      "line": 14825,
+      "line": 14844,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -791,7 +791,7 @@
     {
       "path": "/cfl/stats/teams",
       "match": "exact",
-      "line": 14827,
+      "line": 14846,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -802,7 +802,7 @@
     {
       "path": "/cfl/teams",
       "match": "exact",
-      "line": 14831,
+      "line": 14850,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -813,7 +813,7 @@
     {
       "path": "/changelog/",
       "match": "prefix",
-      "line": 17348,
+      "line": 17367,
       "method": "GET",
       "via": "inline",
       "state": "none",
@@ -824,7 +824,7 @@
     {
       "path": "/circadian/",
       "match": "prefix",
-      "line": 12570,
+      "line": 12589,
       "method": "ANY",
       "via": "inline",
       "state": "source-only",
@@ -835,7 +835,7 @@
     {
       "path": "/context/",
       "match": "prefix",
-      "line": 12954,
+      "line": 12973,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -846,7 +846,7 @@
     {
       "path": "/context/date/",
       "match": "prefix",
-      "line": 13045,
+      "line": 13064,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -857,7 +857,7 @@
     {
       "path": "/context/game/",
       "match": "prefix",
-      "line": 12959,
+      "line": 12978,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -868,7 +868,7 @@
     {
       "path": "/d1/execute",
       "match": "exact",
-      "line": 14973,
+      "line": 14992,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -879,7 +879,7 @@
     {
       "path": "/datamuse/words",
       "match": "exact",
-      "line": 19170,
+      "line": 19189,
       "method": "GET",
       "via": "inline",
       "state": "none",
@@ -890,7 +890,7 @@
     {
       "path": "/debug/gemini-model-test",
       "match": "exact",
-      "line": 10646,
+      "line": 10651,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -901,7 +901,7 @@
     {
       "path": "/debug/last-archive-error",
       "match": "exact",
-      "line": 10629,
+      "line": 10634,
       "method": "GET",
       "via": "inline",
       "state": "none",
@@ -912,7 +912,7 @@
     {
       "path": "/debug/odds-budget-latency",
       "match": "exact",
-      "line": 14974,
+      "line": 14993,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -923,7 +923,7 @@
     {
       "path": "/debug/odds-fallback-key",
       "match": "exact",
-      "line": 17442,
+      "line": 17461,
       "method": "GET",
       "via": "inline",
       "state": "none",
@@ -934,7 +934,7 @@
     {
       "path": "/debug/recent-requests",
       "match": "exact",
-      "line": 10549,
+      "line": 10554,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -945,7 +945,7 @@
     {
       "path": "/deploy/verify",
       "match": "exact",
-      "line": 15239,
+      "line": 15258,
       "method": "GET",
       "via": "inline",
       "state": "age-only",
@@ -956,7 +956,7 @@
     {
       "path": "/dropbox/upload",
       "match": "exact",
-      "line": 14930,
+      "line": 14949,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -967,7 +967,7 @@
     {
       "path": "/espn-gambit",
       "match": "prefix",
-      "line": 18285,
+      "line": 18304,
       "method": "ANY",
       "via": "inline",
       "state": "passthrough",
@@ -978,7 +978,7 @@
     {
       "path": "/espn-standings",
       "match": "prefix",
-      "line": 18310,
+      "line": 18329,
       "method": "ANY",
       "via": "inline",
       "state": "passthrough",
@@ -989,7 +989,7 @@
     {
       "path": "/espn-summary",
       "match": "prefix",
-      "line": 18296,
+      "line": 18315,
       "method": "ANY",
       "via": "inline",
       "state": "passthrough",
@@ -1000,7 +1000,7 @@
     {
       "path": "/fantasy/ownership",
       "match": "exact",
-      "line": 20368,
+      "line": 20387,
       "method": "GET",
       "via": "inline",
       "state": "source-only",
@@ -1011,7 +1011,7 @@
     {
       "path": "/fd",
       "match": "prefix",
-      "line": 17965,
+      "line": 17984,
       "method": "ANY",
       "via": "inline",
       "state": "passthrough",
@@ -1022,7 +1022,7 @@
     {
       "path": "/field/data/today",
       "match": "exact",
-      "line": 18322,
+      "line": 18341,
       "method": "ANY",
       "via": "inline",
       "state": "passthrough",
@@ -1033,7 +1033,7 @@
     {
       "path": "/fifa-rankings/",
       "match": "prefix",
-      "line": 12612,
+      "line": 12631,
       "method": "ANY",
       "via": "inline",
       "state": "source-only",
@@ -1044,7 +1044,7 @@
     {
       "path": "/fpl",
       "match": "prefix",
-      "line": 18118,
+      "line": 18137,
       "method": "ANY",
       "via": "inline",
       "state": "passthrough",
@@ -1055,7 +1055,7 @@
     {
       "path": "/freshness/",
       "match": "prefix",
-      "line": 17291,
+      "line": 17310,
       "method": "GET",
       "via": "inline",
       "state": "none",
@@ -1066,7 +1066,7 @@
     {
       "path": "/health",
       "match": "exact",
-      "line": 10969,
+      "line": 10974,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -1077,7 +1077,7 @@
     {
       "path": "/health/sources",
       "match": "exact",
-      "line": 12556,
+      "line": 12575,
       "method": "ANY",
       "via": "inline",
       "state": "both",
@@ -1088,7 +1088,7 @@
     {
       "path": "/identity/mismatches",
       "match": "exact",
-      "line": 16440,
+      "line": 16459,
       "method": "GET",
       "via": "inline",
       "state": "none",
@@ -1099,7 +1099,7 @@
     {
       "path": "/identity/substitution-census",
       "match": "exact",
-      "line": 16664,
+      "line": 16683,
       "method": "GET",
       "via": "inline",
       "state": "age-only",
@@ -1110,7 +1110,7 @@
     {
       "path": "/integrity/briefs",
       "match": "exact",
-      "line": 14993,
+      "line": 15012,
       "method": "GET",
       "via": "inline",
       "state": "age-only",
@@ -1121,7 +1121,7 @@
     {
       "path": "/integrity/game-briefs",
       "match": "exact",
-      "line": 15077,
+      "line": 15096,
       "method": "GET",
       "via": "inline",
       "state": "none",
@@ -1132,7 +1132,7 @@
     {
       "path": "/integrity/games",
       "match": "exact",
-      "line": 15169,
+      "line": 15188,
       "method": "GET",
       "via": "inline",
       "state": "none",
@@ -1143,7 +1143,7 @@
     {
       "path": "/journalism/brief",
       "match": "exact",
-      "line": 20142,
+      "line": 20161,
       "method": "ANY",
       "via": "inline",
       "state": "age-only",
@@ -1154,7 +1154,7 @@
     {
       "path": "/journalism/brief/history",
       "match": "exact",
-      "line": 20116,
+      "line": 20135,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -1165,7 +1165,7 @@
     {
       "path": "/journalism/context-probe",
       "match": "exact",
-      "line": 18539,
+      "line": 18558,
       "method": "GET",
       "via": "inline",
       "state": "none",
@@ -1176,7 +1176,7 @@
     {
       "path": "/journalism/enqueue",
       "match": "exact",
-      "line": 14964,
+      "line": 14983,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -1187,7 +1187,7 @@
     {
       "path": "/journalism/game-complete",
       "match": "exact",
-      "line": 14965,
+      "line": 14984,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -1198,7 +1198,7 @@
     {
       "path": "/journalism/game-lines",
       "match": "exact",
-      "line": 20170,
+      "line": 20189,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -1209,7 +1209,7 @@
     {
       "path": "/journalism/game/",
       "match": "prefix",
-      "line": 20155,
+      "line": 20174,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -1220,7 +1220,7 @@
     {
       "path": "/journalism/generate",
       "match": "exact",
-      "line": 14963,
+      "line": 14982,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -1231,7 +1231,7 @@
     {
       "path": "/journalism/result/",
       "match": "prefix",
-      "line": 20070,
+      "line": 20089,
       "method": "GET",
       "via": "inline",
       "state": "none",
@@ -1242,7 +1242,7 @@
     {
       "path": "/journalism/run",
       "match": "exact",
-      "line": 18592,
+      "line": 18611,
       "method": "POST",
       "via": "inline",
       "state": "age-only",
@@ -1253,7 +1253,7 @@
     {
       "path": "/journalism/tonight",
       "match": "exact",
-      "line": 20142,
+      "line": 20161,
       "method": "ANY",
       "via": "inline",
       "state": "age-only",
@@ -1264,7 +1264,7 @@
     {
       "path": "/jq/retry-telemetry",
       "match": "exact",
-      "line": 10799,
+      "line": 10804,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -1275,7 +1275,7 @@
     {
       "path": "/kali/",
       "match": "prefix",
-      "line": 17742,
+      "line": 17761,
       "method": "ANY",
       "via": "inline",
       "state": "passthrough",
@@ -1286,7 +1286,7 @@
     {
       "path": "/laliga-apim/clasificacion",
       "match": "exact",
-      "line": 18093,
+      "line": 18112,
       "method": "ANY",
       "via": "inline",
       "state": "passthrough",
@@ -1297,7 +1297,7 @@
     {
       "path": "/live-wp/",
       "match": "prefix",
-      "line": 14787,
+      "line": 14806,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -1308,7 +1308,7 @@
     {
       "path": "/live/ambient",
       "match": "exact",
-      "line": 14787,
+      "line": 14806,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -1319,7 +1319,7 @@
     {
       "path": "/mcp",
       "match": "exact",
-      "line": 21501,
+      "line": 21520,
       "method": "POST",
       "via": "inline",
       "state": "passthrough",
@@ -1330,7 +1330,7 @@
     {
       "path": "/mlb-savant-update",
       "match": "exact",
-      "line": 21307,
+      "line": 21326,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -1341,7 +1341,7 @@
     {
       "path": "/mlb-stats",
       "match": "prefix",
-      "line": 18333,
+      "line": 18352,
       "method": "ANY",
       "via": "inline",
       "state": "passthrough",
@@ -1352,7 +1352,7 @@
     {
       "path": "/mlb-umpire-scrape",
       "match": "exact",
-      "line": 21380,
+      "line": 21399,
       "method": "ANY",
       "via": "inline",
       "state": "source-only",
@@ -1363,7 +1363,7 @@
     {
       "path": "/mls/stats",
       "match": "prefix",
-      "line": 18470,
+      "line": 18489,
       "method": "ANY",
       "via": "inline",
       "state": "passthrough",
@@ -1374,7 +1374,7 @@
     {
       "path": "/mls/stats/team-metrics",
       "match": "exact",
-      "line": 18412,
+      "line": 18431,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -1385,7 +1385,7 @@
     {
       "path": "/nba-clutch-update",
       "match": "exact",
-      "line": 21271,
+      "line": 21290,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -1396,7 +1396,7 @@
     {
       "path": "/nba-clutch/",
       "match": "prefix",
-      "line": 20548,
+      "line": 20567,
       "method": "ANY",
       "via": "inline",
       "state": "passthrough",
@@ -1407,7 +1407,7 @@
     {
       "path": "/nba-stats",
       "match": "prefix",
-      "line": 23063,
+      "line": 23082,
       "method": "ANY",
       "via": "inline",
       "state": "passthrough",
@@ -1418,7 +1418,7 @@
     {
       "path": "/nfl-r2-update",
       "match": "exact",
-      "line": 21288,
+      "line": 21307,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -1429,7 +1429,7 @@
     {
       "path": "/nfl/epa/plays",
       "match": "exact",
-      "line": 20257,
+      "line": 20276,
       "method": "GET",
       "via": "inline",
       "state": "passthrough",
@@ -1440,7 +1440,7 @@
     {
       "path": "/nflverse/",
       "match": "prefix",
-      "line": 20313,
+      "line": 20332,
       "method": "ANY",
       "via": "inline",
       "state": "passthrough",
@@ -1451,7 +1451,7 @@
     {
       "path": "/nhl-gsax/",
       "match": "prefix",
-      "line": 20501,
+      "line": 20520,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -1462,7 +1462,7 @@
     {
       "path": "/nhl-series/",
       "match": "prefix",
-      "line": 20525,
+      "line": 20544,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -1473,7 +1473,7 @@
     {
       "path": "/nhl/",
       "match": "prefix",
-      "line": 17957,
+      "line": 17976,
       "method": "ANY",
       "via": "inline",
       "state": "passthrough",
@@ -1484,7 +1484,7 @@
     {
       "path": "/oauth/",
       "match": "prefix",
-      "line": 10547,
+      "line": 10552,
       "method": "ANY",
       "via": "inline",
       "state": "protocol",
@@ -1495,7 +1495,7 @@
     {
       "path": "/oauth/authorize",
       "match": "exact",
-      "line": 10599,
+      "line": 10604,
       "method": "GET",
       "via": "inline",
       "state": "protocol",
@@ -1506,7 +1506,7 @@
     {
       "path": "/oauth/register",
       "match": "exact",
-      "line": 10594,
+      "line": 10599,
       "method": "POST",
       "via": "inline",
       "state": "protocol",
@@ -1517,7 +1517,7 @@
     {
       "path": "/oauth/revoke",
       "match": "exact",
-      "line": 10614,
+      "line": 10619,
       "method": "POST",
       "via": "inline",
       "state": "protocol",
@@ -1528,7 +1528,7 @@
     {
       "path": "/oauth/token",
       "match": "exact",
-      "line": 10609,
+      "line": 10614,
       "method": "POST",
       "via": "inline",
       "state": "protocol",
@@ -1539,7 +1539,7 @@
     {
       "path": "/odds",
       "match": "prefix",
-      "line": 17836,
+      "line": 17855,
       "method": "ANY",
       "via": "inline",
       "state": "passthrough",
@@ -1550,7 +1550,7 @@
     {
       "path": "/odds-story/preview",
       "match": "exact",
-      "line": 12686,
+      "line": 12705,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -1561,7 +1561,7 @@
     {
       "path": "/odds/history/",
       "match": "prefix",
-      "line": 17789,
+      "line": 17808,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -1572,7 +1572,7 @@
     {
       "path": "/pin/game/",
       "match": "prefix",
-      "line": 10936,
+      "line": 10941,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -1583,7 +1583,7 @@
     {
       "path": "/pl/",
       "match": "prefix",
-      "line": 18126,
+      "line": 18145,
       "method": "ANY",
       "via": "inline",
       "state": "passthrough",
@@ -1594,7 +1594,7 @@
     {
       "path": "/provenance/kv",
       "match": "exact",
-      "line": 15621,
+      "line": 15640,
       "method": "GET",
       "via": "inline",
       "state": "both",
@@ -1605,7 +1605,7 @@
     {
       "path": "/push/game-final",
       "match": "exact",
-      "line": 10874,
+      "line": 10879,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -1616,7 +1616,7 @@
     {
       "path": "/push/subscribe",
       "match": "exact",
-      "line": 10842,
+      "line": 10847,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -1627,7 +1627,7 @@
     {
       "path": "/push/unsubscribe",
       "match": "exact",
-      "line": 10858,
+      "line": 10863,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -1638,7 +1638,7 @@
     {
       "path": "/quality/backfill-scores",
       "match": "exact",
-      "line": 15694,
+      "line": 15713,
       "method": "GET",
       "via": "inline",
       "state": "none",
@@ -1649,7 +1649,7 @@
     {
       "path": "/quality/report",
       "match": "exact",
-      "line": 15758,
+      "line": 15777,
       "method": "GET",
       "via": "inline",
       "state": "none",
@@ -1660,7 +1660,7 @@
     {
       "path": "/repo/archive",
       "match": "exact",
-      "line": 10705,
+      "line": 10710,
       "method": "GET",
       "via": "inline",
       "state": "none",
@@ -1671,7 +1671,7 @@
     {
       "path": "/rss-proxy",
       "match": "exact",
-      "line": 20090,
+      "line": 20109,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -1682,7 +1682,7 @@
     {
       "path": "/savant/sync",
       "match": "exact",
-      "line": 14966,
+      "line": 14985,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -1693,7 +1693,7 @@
     {
       "path": "/schedule/ai-fallback",
       "match": "exact",
-      "line": 18014,
+      "line": 18033,
       "method": "GET",
       "via": "inline",
       "state": "none",
@@ -1704,7 +1704,7 @@
     {
       "path": "/session/record",
       "match": "exact",
-      "line": 14976,
+      "line": 14995,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -1715,7 +1715,7 @@
     {
       "path": "/signal/crunch/",
       "match": "prefix",
-      "line": 10917,
+      "line": 10922,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -1726,7 +1726,7 @@
     {
       "path": "/soccer-fbref/",
       "match": "prefix",
-      "line": 20892,
+      "line": 20911,
       "method": "ANY",
       "via": "inline",
       "state": "passthrough",
@@ -1737,7 +1737,7 @@
     {
       "path": "/soccer/fbref/fetch",
       "match": "exact",
-      "line": 14978,
+      "line": 14997,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -1748,7 +1748,7 @@
     {
       "path": "/soccer/season-form",
       "match": "exact",
-      "line": 18484,
+      "line": 18503,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -1759,7 +1759,7 @@
     {
       "path": "/soccer/sub-impact",
       "match": "exact",
-      "line": 20717,
+      "line": 20736,
       "method": "ANY",
       "via": "inline",
       "state": "age-only",
@@ -1770,7 +1770,7 @@
     {
       "path": "/soccer/xg",
       "match": "exact",
-      "line": 20575,
+      "line": 20594,
       "method": "ANY",
       "via": "inline",
       "state": "age-only",
@@ -1781,7 +1781,7 @@
     {
       "path": "/sportradar-ufl",
       "match": "prefix",
-      "line": 21460,
+      "line": 21479,
       "method": "ANY",
       "via": "inline",
       "state": "passthrough",
@@ -1792,7 +1792,7 @@
     {
       "path": "/squiggle",
       "match": "prefix",
-      "line": 17765,
+      "line": 17784,
       "method": "ANY",
       "via": "inline",
       "state": "passthrough",
@@ -1803,7 +1803,7 @@
     {
       "path": "/stat/",
       "match": "prefix",
-      "line": 23017,
+      "line": 23036,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -1814,7 +1814,7 @@
     {
       "path": "/test/combined-generate-judge",
       "match": "exact",
-      "line": 14982,
+      "line": 15001,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -1825,7 +1825,7 @@
     {
       "path": "/test/drama-score-cost",
       "match": "exact",
-      "line": 19210,
+      "line": 19229,
       "method": "GET",
       "via": "inline",
       "state": "both",
@@ -1836,7 +1836,7 @@
     {
       "path": "/test/gemini-judge",
       "match": "exact",
-      "line": 14981,
+      "line": 15000,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -1847,7 +1847,7 @@
     {
       "path": "/test/prefilter",
       "match": "exact",
-      "line": 14983,
+      "line": 15002,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -1858,7 +1858,7 @@
     {
       "path": "/test/workers-ai-judge",
       "match": "exact",
-      "line": 14980,
+      "line": 14999,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -1869,7 +1869,7 @@
     {
       "path": "/unpin/game/",
       "match": "prefix",
-      "line": 10951,
+      "line": 10956,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -1880,7 +1880,7 @@
     {
       "path": "/user/",
       "match": "prefix",
-      "line": 10754,
+      "line": 10759,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -1891,7 +1891,7 @@
     {
       "path": "/user/event",
       "match": "exact",
-      "line": 10764,
+      "line": 10769,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -1902,7 +1902,7 @@
     {
       "path": "/v2/",
       "match": "prefix",
-      "line": 14886,
+      "line": 14905,
       "method": "ANY",
       "via": "handleV2Games",
       "state": "both",
@@ -1913,7 +1913,7 @@
     {
       "path": "/v2/games",
       "match": "exact",
-      "line": 14887,
+      "line": 14906,
       "method": "ANY",
       "via": "handleV2Games",
       "state": "both",
@@ -1924,7 +1924,7 @@
     {
       "path": "/v2/golf/competitor-stats",
       "match": "exact",
-      "line": 14916,
+      "line": 14935,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -1935,7 +1935,7 @@
     {
       "path": "/v2/golf/enriched",
       "match": "exact",
-      "line": 14898,
+      "line": 14917,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -1946,7 +1946,7 @@
     {
       "path": "/v2/golf/eventlog",
       "match": "exact",
-      "line": 14906,
+      "line": 14925,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -1957,7 +1957,7 @@
     {
       "path": "/v2/golf/player-stats",
       "match": "exact",
-      "line": 14888,
+      "line": 14907,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -1968,7 +1968,7 @@
     {
       "path": "/wc-context-patch",
       "match": "exact",
-      "line": 20457,
+      "line": 20476,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -1979,7 +1979,7 @@
     {
       "path": "/wc/",
       "match": "prefix",
-      "line": 12731,
+      "line": 12750,
       "method": "ANY",
       "via": "handleWCStandings",
       "state": "age-only",
@@ -1990,7 +1990,7 @@
     {
       "path": "/wc/admin/seed",
       "match": "exact",
-      "line": 12738,
+      "line": 12757,
       "method": "POST",
       "via": "handleWCAdminSeed",
       "state": "none",
@@ -2001,7 +2001,7 @@
     {
       "path": "/wc/bracket",
       "match": "exact",
-      "line": 12851,
+      "line": 12870,
       "method": "ANY",
       "via": "inline",
       "state": "age-only",
@@ -2012,7 +2012,7 @@
     {
       "path": "/wc/bracket/live",
       "match": "exact",
-      "line": 12866,
+      "line": 12885,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -2023,7 +2023,7 @@
     {
       "path": "/wc/bracket/refresh",
       "match": "exact",
-      "line": 12893,
+      "line": 12912,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -2034,7 +2034,7 @@
     {
       "path": "/wc/bracket/state",
       "match": "exact",
-      "line": 12877,
+      "line": 12896,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -2045,7 +2045,7 @@
     {
       "path": "/wc/brief/tournament",
       "match": "exact",
-      "line": 12771,
+      "line": 12790,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -2056,7 +2056,7 @@
     {
       "path": "/wc/elimination-traps",
       "match": "exact",
-      "line": 12791,
+      "line": 12810,
       "method": "ANY",
       "via": "inline",
       "state": "age-only",
@@ -2067,7 +2067,7 @@
     {
       "path": "/wc/match-wp",
       "match": "exact",
-      "line": 12734,
+      "line": 12753,
       "method": "ANY",
       "via": "handleWCMatchWP",
       "state": "none",
@@ -2078,7 +2078,7 @@
     {
       "path": "/wc/matchup/cache",
       "match": "exact",
-      "line": 12911,
+      "line": 12930,
       "method": "POST",
       "via": "inline",
       "state": "none",
@@ -2089,7 +2089,7 @@
     {
       "path": "/wc/movers",
       "match": "exact",
-      "line": 12762,
+      "line": 12781,
       "method": "ANY",
       "via": "inline",
       "state": "none",
@@ -2100,7 +2100,7 @@
     {
       "path": "/wc/odds-probs",
       "match": "exact",
-      "line": 12735,
+      "line": 12754,
       "method": "ANY",
       "via": "handleWCOddsProbs",
       "state": "age-only",
@@ -2111,7 +2111,7 @@
     {
       "path": "/wc/projections",
       "match": "exact",
-      "line": 12746,
+      "line": 12765,
       "method": "ANY",
       "via": "inline",
       "state": "age-only",
@@ -2122,7 +2122,7 @@
     {
       "path": "/wc/projections/refresh",
       "match": "exact",
-      "line": 12780,
+      "line": 12799,
       "method": "POST",
       "via": "inline",
       "state": "age-only",
@@ -2133,7 +2133,7 @@
     {
       "path": "/wc/results",
       "match": "exact",
-      "line": 12733,
+      "line": 12752,
       "method": "ANY",
       "via": "handleWCResults",
       "state": "age-only",
@@ -2144,7 +2144,7 @@
     {
       "path": "/wc/standings",
       "match": "exact",
-      "line": 12732,
+      "line": 12751,
       "method": "ANY",
       "via": "handleWCStandings",
       "state": "age-only",
@@ -2155,7 +2155,7 @@
     {
       "path": "/wc/third-place",
       "match": "exact",
-      "line": 12736,
+      "line": 12755,
       "method": "ANY",
       "via": "handleWCThirdPlace",
       "state": "age-only",
@@ -2166,7 +2166,7 @@
     {
       "path": "/wc/traps",
       "match": "exact",
-      "line": 12830,
+      "line": 12849,
       "method": "ANY",
       "via": "inline",
       "state": "age-only",
@@ -2177,7 +2177,7 @@
     {
       "path": "/wc/wp/verify",
       "match": "exact",
-      "line": 12737,
+      "line": 12756,
       "method": "ANY",
       "via": "handleWCWPVerify",
       "state": "age-only",
@@ -2188,7 +2188,7 @@
     {
       "path": "/web-fetch",
       "match": "exact",
-      "line": 18974,
+      "line": 18993,
       "method": "GET",
       "via": "inline",
       "state": "none",
@@ -2199,7 +2199,7 @@
     {
       "path": "/wiki/trending",
       "match": "exact",
-      "line": 18775,
+      "line": 18794,
       "method": "GET",
       "via": "inline",
       "state": "none",
@@ -2210,7 +2210,7 @@
     {
       "path": "/wnba/slate",
       "match": "exact",
-      "line": 18910,
+      "line": 18929,
       "method": "POST",
       "via": "inline",
       "state": "age-only",
@@ -2221,7 +2221,7 @@
     {
       "path": "/ws/game/",
       "match": "prefix",
-      "line": 10891,
+      "line": 10896,
       "method": "ANY",
       "via": "inline",
       "state": "none",
