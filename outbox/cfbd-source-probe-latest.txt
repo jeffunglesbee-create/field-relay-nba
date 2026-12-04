@@ -1,0 +1,11 @@
+CFBD (key present: yes; season 2026)
+  /info -> 200  {"patronLevel":3,"tierName":"Tier 3","monthlyLimit":75000,"remainingCalls":74963,"usedCalls":37,"resetAt":"2027-01-01T00:00:00.000Z","sharedPool":true,"products":["cfb","cbb"],"features":{"adjustedMetrics":true,"weather":true,"scoreboard":true,"livePlayByPlay":true,"graphQl":true}}
+  /ratings/elo?year=2026 -> 200  9540 bytes  X-CallLimit-Remaining=74962  consumed=1  rows=138  
+  /ratings/srs?year=2026 -> 200  27382 bytes  X-CallLimit-Remaining=74961  consumed=1  rows=268  
+  /ratings/sp?year=2026 -> 200  72266 bytes  X-CallLimit-Remaining=74960  consumed=1  rows=139  
+  /ratings/fpi?year=2026 -> 200  42719 bytes  X-CallLimit-Remaining=74959  consumed=1  rows=138  
+  /ratings/core?year=2026 -> 200  29709 bytes  X-CallLimit-Remaining=74958  consumed=1  rows=138  
+  /wepa/team/season?year=2026 -> 200  122225 bytes  X-CallLimit-Remaining=74957  consumed=1  rows=138  
+
+wrote outbox/cfbd-source-probe-20261204T180805Z.json (19154 bytes)
+COVERAGE: key present: true; CFBD reads made: 6 of 6 planned (answered 200: 6); /info status 200. NOT measured: any season but 2026, the join to ESPN team names, a second key, the cost of a non-2xx answer.
