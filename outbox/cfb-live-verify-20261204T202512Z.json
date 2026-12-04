@@ -1,0 +1,165 @@
+{
+  "at": "2026-12-04T20:25:12.714Z",
+  "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
+  "date": "2026-11-28",
+  "ctx": {
+    "espnCount": 53,
+    "keyPresent": true
+  },
+  "ok": true,
+  "checks": [
+    {
+      "id": "cfb-200",
+      "ok": true,
+      "detail": "status 200, games 53"
+    },
+    {
+      "id": "cfb-matches-espn",
+      "ok": true,
+      "detail": "relay 53 games (53 distinct ids), ESPN 53"
+    },
+    {
+      "id": "cfb-team-ids",
+      "ok": true,
+      "detail": "106 of 106 sides carry a digit-string teamId, every side has the key: true"
+    },
+    {
+      "id": "cfbd-values",
+      "ok": true,
+      "detail": "cfbd {\"ok\":true,\"season\":2026,\"at\":\"2026-12-04T20:24:07.913Z\",\"source\":\"api.collegefootballdata.com\",\"credit\":\"Data provided by CollegeFootballData.com.\",\"sides\":106,\"joined\":106}; sides 106, with values 106, null 0, all four numbers 106, shape ok true"
+    },
+    {
+      "id": "cfbd-second-read",
+      "ok": true,
+      "detail": "second read status 200, cfbd {\"ok\":true,\"season\":2026,\"at\":\"2026-12-04T20:24:07.913Z\",\"source\":\"api.collegefootballdata.com\",\"credit\":\"Data provided by CollegeFootballData.com.\",\"sides\":106,\"joined\":106}, same values: true"
+    },
+    {
+      "id": "nfl-untouched",
+      "ok": true,
+      "detail": "nfl status 200, games 0, an nfl board with cfbd or teamId: false"
+    },
+    {
+      "id": "key-in-no-response",
+      "ok": true,
+      "detail": "the key appears in: no response"
+    }
+  ],
+  "envelope": {
+    "ok": true,
+    "season": 2026,
+    "at": "2026-12-04T20:24:07.913Z",
+    "source": "api.collegefootballdata.com",
+    "credit": "Data provided by CollegeFootballData.com.",
+    "sides": 106,
+    "joined": 106
+  },
+  "firstThreeGames": [
+    {
+      "id": "espn:401856760",
+      "home": {
+        "name": "Georgia Bulldogs",
+        "teamId": "61",
+        "cfbd": {
+          "elo": 2266,
+          "spRating": 35.7,
+          "spRank": 1,
+          "fpi": 30.037
+        }
+      },
+      "away": {
+        "name": "Georgia Tech Yellow Jackets",
+        "teamId": "59",
+        "cfbd": {
+          "elo": 1315,
+          "spRating": -11.4,
+          "spRank": 114,
+          "fpi": -4.881
+        }
+      }
+    },
+    {
+      "id": "espn:401858314",
+      "home": {
+        "name": "Syracuse Orange",
+        "teamId": "183",
+        "cfbd": {
+          "elo": 1318,
+          "spRating": -7.3,
+          "spRank": 99,
+          "fpi": -0.114
+        }
+      },
+      "away": {
+        "name": "Notre Dame Fighting Irish",
+        "teamId": "87",
+        "cfbd": {
+          "elo": 2109,
+          "spRating": 25.6,
+          "spRank": 4,
+          "fpi": 28.068
+        }
+      }
+    },
+    {
+      "id": "espn:401856765",
+      "home": {
+        "name": "Vanderbilt Commodores",
+        "teamId": "238",
+        "cfbd": {
+          "elo": 1546,
+          "spRating": -3,
+          "spRank": 84,
+          "fpi": 1.566
+        }
+      },
+      "away": {
+        "name": "Tennessee Volunteers",
+        "teamId": "2633",
+        "cfbd": {
+          "elo": 1923,
+          "spRating": 23.7,
+          "spRank": 8,
+          "fpi": 18.946
+        }
+      }
+    }
+  ],
+  "responses": {
+    "v2": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-field-kind": "upstream",
+        "x-field-manifest": "2026-12-04T18:24:41.550Z",
+        "x-field-route": "/v2/games",
+        "x-field-served-at": "2026-12-04T20:25:11.861Z",
+        "x-field-source": "aflapi.afl.com.au + api-web.nhle.com + api.collegebasketballdata.com + api.collegefootballdata.com + api.squiggle.com.au + api.the-odds-api.com + d1:ARCHIVE_DB + d1:WC2026_DB + do:BRACKET_DO + do:GAME_DO + espn-primary-forced-failure.invalid + kaliaflstats.com + kv:FIELD_JOURNALISM + kv:JOURNALISM_QUEUE + r2:FIELD_DATA + site.api.espn.com + sports.bzzoiro.com"
+      },
+      "bytes": 33686
+    },
+    "v2b": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-field-kind": "upstream",
+        "x-field-manifest": "2026-12-04T18:24:41.550Z",
+        "x-field-route": "/v2/games",
+        "x-field-served-at": "2026-12-04T20:25:12.116Z",
+        "x-field-source": "aflapi.afl.com.au + api-web.nhle.com + api.collegebasketballdata.com + api.collegefootballdata.com + api.squiggle.com.au + api.the-odds-api.com + d1:ARCHIVE_DB + d1:WC2026_DB + do:BRACKET_DO + do:GAME_DO + espn-primary-forced-failure.invalid + kaliaflstats.com + kv:FIELD_JOURNALISM + kv:JOURNALISM_QUEUE + r2:FIELD_DATA + site.api.espn.com + sports.bzzoiro.com"
+      },
+      "bytes": 33686
+    },
+    "nfl": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-field-kind": "upstream",
+        "x-field-manifest": "2026-12-04T18:24:41.550Z",
+        "x-field-route": "/v2/games",
+        "x-field-served-at": "2026-12-04T20:25:12.415Z",
+        "x-field-source": "aflapi.afl.com.au + api-web.nhle.com + api.collegebasketballdata.com + api.collegefootballdata.com + api.squiggle.com.au + api.the-odds-api.com + d1:ARCHIVE_DB + d1:WC2026_DB + do:BRACKET_DO + do:GAME_DO + espn-primary-forced-failure.invalid + kaliaflstats.com + kv:FIELD_JOURNALISM + kv:JOURNALISM_QUEUE + r2:FIELD_DATA + site.api.espn.com + sports.bzzoiro.com"
+      },
+      "bytes": 94
+    }
+  }
+}

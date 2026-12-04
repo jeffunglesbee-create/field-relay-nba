@@ -1,0 +1,11 @@
+relay https://field-relay-nba.jeffunglesbee.workers.dev  date 2026-11-28
+  PASS  cfb-200                status 200, games 53
+  PASS  cfb-matches-espn       relay 53 games (53 distinct ids), ESPN 53
+  PASS  cfb-team-ids           106 of 106 sides carry a digit-string teamId, every side has the key: true
+  PASS  cfbd-values            cfbd {"ok":true,"season":2026,"at":"2026-12-04T20:24:07.913Z","source":"api.collegefootballdata.com","credit":"Data provided by CollegeFootballData.com.","sides":106,"joined":106}; sides 106, with values 106, null 0, all four numbers 106, shape ok true
+  PASS  cfbd-second-read       second read status 200, cfbd {"ok":true,"season":2026,"at":"2026-12-04T20:24:07.913Z","source":"api.collegefootballdata.com","credit":"Data provided by CollegeFootballData.com.","sides":106,"joined":106}, same values: true
+  PASS  nfl-untouched          nfl status 200, games 0, an nfl board with cfbd or teamId: false
+  PASS  key-in-no-response     the key appears in: no response
+COVERAGE: 7 checks over 3 relay responses (cfb board twice, nfl board once) for ONE day (2026-11-28) and one ESPN read of the same day; 53 ESPN events. NOT covered: another day, the vendor's own numbers (what Elo, SP+ or FPI should be for a team), the join for a team that is not on this day's board, and the 90% floor's cause for any one unjoined side.
+7 of 7 passed.
+wrote outbox/cfb-live-verify-20261204T202512Z.json
