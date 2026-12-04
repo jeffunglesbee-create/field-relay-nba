@@ -1,0 +1,29 @@
+=== restamp odds_fill_dead_pairs.window_fp from git history ===
+mode: DRY RUN (reads the ledger and git, writes nothing)
+
+  window fingerprint of the working tree : 67de3b0dc758   (nextDay and slateWindow of src/odds-name-match.js)
+  ledger column window_fp                : ABSENT (a dry run does not add it; every row reads as unstamped)
+  window-class rows in the ledger        : 2
+
+  2026-08-22  nfl      none-in-window  measured_at 2026-09-19T03:26:09Z
+      versions of src/odds-name-match.js in effect from 2026-09-19T01:26:09.000Z to HEAD: 6
+        729eae69 67de3b0dc758
+        87e9235d 67de3b0dc758
+        2824eb5d 67de3b0dc758
+        6c8f4e7f 67de3b0dc758
+        95a94ec8 67de3b0dc758
+        HEAD     67de3b0dc758
+      would stamp 67de3b0dc758
+  2026-08-28  nfl      none-in-window  measured_at 2026-09-19T03:26:09Z
+      versions of src/odds-name-match.js in effect from 2026-09-19T01:26:09.000Z to HEAD: 6
+        729eae69 67de3b0dc758
+        87e9235d 67de3b0dc758
+        2824eb5d 67de3b0dc758
+        6c8f4e7f 67de3b0dc758
+        95a94ec8 67de3b0dc758
+        HEAD     67de3b0dc758
+      would stamp 67de3b0dc758
+
+  2 window row(s): 0 stamped, 0 already stamped, 0 stamped under other window code, 0 refused, 0 not read back, 2 would be stamped
+
+DRY RUN — nothing written. Re-run with --apply.
