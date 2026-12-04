@@ -4,7 +4,7 @@
 > If you update one, update the other. Both CC sessions read their own
 > repo's copy. A mismatch causes silent failures at system boundaries.
 
-Last synced: 2026-12-03 (relay copy → client: the `supersededScheduledRowsExcluded` anomaly on `/bsd/tennis/draw`, in the tennis round-names section; the identity check went red on the relay push 9b57662 because only the relay copy had been edited; before that, 2026-12-02: relay copy → client, a second time the same day: the `GET /cbbd/<path>` section now says the route answers only the admin bearer (a 401 `cbbd-unauthorized` before anything else), splits the vendor's two 429s (600 s and 60 s) and records the vendor's Terms of Use as read; earlier the same day, relay copy → client: the whole file, after the identity check had been red since 2026-11-29. The client copy lacked four things, all relay-owned: `GET /nhl-stats/team/summary` (added 2026-11-30), `home_team_id` / `away_team_id` / `phase` on `/context/date` game rows (added 2026-11-29), and, new today, `GET /v2/games?sport=cbb` and `GET /cbbd/<path>`, plus the one line that said CBB was "unconfirmed" and now says confirmed; the client copy held no line the relay copy lacked besides that one; before that, 2026-11-07: the join cadence of the `bsd_event_id` section on `/context/date` game rows, corrected again: a pass that leaves rows unjoined holds its date 6 h, not 36 h, and the window is read today first; before that, 2026-10-29: the client reader of `bsd:ball` / `bsd:stats` and the shot placement `transformReference.sharedPitch`; before that, 2026-10-28, the `bsd:stats` and `bsd:ball` SSE events, and the `bsd_event_id` section on `/context/date` game rows, added 2026-10-27)
+Last synced: 2026-12-04 (relay copy → client: the new section `GET /journalism/tonight`, which documents the empty answer `{ brief: null, generatedAt: null }` that the client's `fetchPrerenderedJournalism()` now accepts as "no brief now"; before that, 2026-12-03, relay copy → client: the `supersededScheduledRowsExcluded` anomaly on `/bsd/tennis/draw`, in the tennis round-names section; the identity check went red on the relay push 9b57662 because only the relay copy had been edited; before that, 2026-12-02: relay copy → client, a second time the same day: the `GET /cbbd/<path>` section now says the route answers only the admin bearer (a 401 `cbbd-unauthorized` before anything else), splits the vendor's two 429s (600 s and 60 s) and records the vendor's Terms of Use as read; earlier the same day, relay copy → client: the whole file, after the identity check had been red since 2026-11-29. The client copy lacked four things, all relay-owned: `GET /nhl-stats/team/summary` (added 2026-11-30), `home_team_id` / `away_team_id` / `phase` on `/context/date` game rows (added 2026-11-29), and, new today, `GET /v2/games?sport=cbb` and `GET /cbbd/<path>`, plus the one line that said CBB was "unconfirmed" and now says confirmed; the client copy held no line the relay copy lacked besides that one; before that, 2026-11-07: the join cadence of the `bsd_event_id` section on `/context/date` game rows, corrected again: a pass that leaves rows unjoined holds its date 6 h, not 36 h, and the window is read today first; before that, 2026-10-29: the client reader of `bsd:ball` / `bsd:stats` and the shot placement `transformReference.sharedPitch`; before that, 2026-10-28, the `bsd:stats` and `bsd:ball` SSE events, and the `bsd_event_id` section on `/context/date` game rows, added 2026-10-27)
 
 ---
 
@@ -1342,6 +1342,62 @@ must be replaced by this one in the same session (`contracts-identity-check.yml`
 
 
 ---
+
+---
+
+## GET /journalism/tonight (alias /journalism/brief) — the slate brief for the current FIELD date
+
+Producer: `src/index.js`, the route `pathname === '/journalism/tonight' ||
+pathname === '/journalism/brief'`. Backing KV key `journalism:<getFieldDateKey()>` in
+`FIELD_JOURNALISM`: `getFieldDateKey` (`src/field-date.js`) is the ET date with a 4am ET
+rollback, and `handleJournalismCycle` (cron `*/15`) writes the key with
+`expirationTtl: 86400`.
+Consumer: jubilant-bassoon `src/legacy/field.js`, `fetchPrerenderedJournalism()`,
+reached from `initFIELDBrief`.
+
+```
+GET /journalism/tonight →
+  200 { brief: string, generatedAt: number, contextHash: string, gameCount: number,
+        cycleId: string, proseScore: number, clicheCount: number }
+        the stored object, verbatim; generatedAt is milliseconds since the epoch.
+        Cache-Control: public,max-age=<max(0, 900 - age)>
+        X-Journalism-Age: <age>s       X-Journalism-Cycle: <cycleId>
+        (age = seconds since generatedAt, rounded)
+  200 { brief: null, generatedAt: null }
+        NO BRIEF FOR THIS DATE KEY YET. The documented empty answer, not an error.
+        Cache-Control: public,max-age=60
+  503 { error: 'not configured' }
+        FIELD_JOURNALISM is not bound.
+```
+
+**When the empty answer is given.** `handleJournalismCycle` writes the key in live hours
+only (`isLiveHours`: UTC hour ≥ 10 or ≤ 2). A new date's key therefore does not exist from
+the 04:00 ET rollover (09:00Z in winter, 08:00Z in summer) until the first live-hours cycle
+writes it, and the route answers the empty body for that whole stretch; before the
+rollover the previous date's key (24-hour expiry) is still served. The `900` in the
+Cache-Control line is `JOURNALISM_TTL_SECS`, the response's cache budget. It is not the
+key's life. All of this paragraph is read from the source; the two instants below are the
+measurements.
+
+Observed (Rule 73), 2026-12-04, `probe_relay_route` on the deployed relay, a 200 both
+times: at 09:52Z `{"brief":null,"generatedAt":null}` (33 bytes); at about 10:05Z the seven
+keys above (840 bytes), `generatedAt` 1796378422971, which is 10:00:22.971Z. The response
+headers were not observed (that tool returns status, content type and body): they are
+read from the source.
+
+**Consumer rule.** `fetchPrerenderedJournalism()` accepts exactly
+`{ brief: null, generatedAt: null }` as "no brief now": it returns null, records no field
+error and does not cache the answer, so the next call asks again. Any other 200 without a
+usable `brief` (no `brief` key, a null brief with a `generatedAt`, an empty string, a JSON
+null body), any non-2xx status and any body that is not JSON is still recorded as a
+`journalism:prerendered-fetch` field error. A change to the empty answer's shape (for
+example `{ brief: null }` alone, or a non-200 status) must be paired with the client's
+change in the same session: until it is, every page load in that stretch fills
+`window._fieldErrors`, which Layer 3's F04 reported on 2026-12-04 (run 47308003821).
+
+**jubilant-bassoon's copy of this file must be replaced by this one in the same session**
+(`contracts-identity-check.yml`).
+
 
 ---
 
