@@ -1,0 +1,170 @@
+{
+  "assertion": "outbox/relay-cache-key-dc1-assert-2026-12-04.mjs",
+  "control": [
+    {
+      "id": "C1",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "C2",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "C3",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "D1",
+      "ok": true,
+      "exit": 1
+    },
+    {
+      "id": "D2",
+      "ok": true,
+      "exit": 1
+    },
+    {
+      "id": "D3",
+      "ok": true,
+      "exit": 1
+    },
+    {
+      "id": "D4",
+      "ok": true,
+      "exit": 1
+    },
+    {
+      "id": "D5",
+      "ok": true,
+      "exit": 1
+    },
+    {
+      "id": "D6",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "D7",
+      "ok": true,
+      "exit": 64
+    },
+    {
+      "id": "D8",
+      "ok": true,
+      "exit": 64
+    }
+  ],
+  "mutants": [
+    {
+      "id": "S1",
+      "what": "a pass with no HIT at all is allowed",
+      "declared": [
+        "D3"
+      ],
+      "broke": [
+        "D3"
+      ],
+      "asDeclared": true
+    },
+    {
+      "id": "S2",
+      "what": "the relay stamp is not required",
+      "declared": [
+        "D1"
+      ],
+      "broke": [
+        "D1"
+      ],
+      "asDeclared": true
+    },
+    {
+      "id": "S3",
+      "what": "the access-control-allow-origin value is not checked",
+      "declared": [
+        "D2"
+      ],
+      "broke": [
+        "D2"
+      ],
+      "asDeclared": true
+    },
+    {
+      "id": "S4",
+      "what": "a HIT on another origin counts as the relay's",
+      "declared": [
+        "D6"
+      ],
+      "broke": [
+        "D6"
+      ],
+      "asDeclared": true
+    },
+    {
+      "id": "S5",
+      "what": "a look at 22 of 23 requests reads as whole",
+      "declared": [
+        "D4"
+      ],
+      "broke": [
+        "D4"
+      ],
+      "asDeclared": true
+    },
+    {
+      "id": "S6",
+      "what": "an incomplete artifact reads as whole",
+      "declared": [
+        "D5"
+      ],
+      "broke": [
+        "D5"
+      ],
+      "asDeclared": true
+    },
+    {
+      "id": "S7",
+      "what": "the exit code is always 0",
+      "declared": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5"
+      ],
+      "broke": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5"
+      ],
+      "asDeclared": true
+    },
+    {
+      "id": "S8",
+      "what": "no argument exits 2, not 64",
+      "declared": [
+        "D7"
+      ],
+      "broke": [
+        "D7"
+      ],
+      "asDeclared": true
+    },
+    {
+      "id": "S9",
+      "what": "a file that is not an artifact exits 0",
+      "declared": [
+        "D8"
+      ],
+      "broke": [
+        "D8"
+      ],
+      "asDeclared": true
+    }
+  ],
+  "coverage": "coverage: 9 of 9 mutants broke exactly the declared scenarios; 7 of 7 failing scenarios (D1 D2 D3 D4 D5 D7 D8) were broken by at least one mutant"
+}
