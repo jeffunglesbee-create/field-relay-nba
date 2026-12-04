@@ -1,0 +1,16 @@
+# Session 2026-12-04: the CFBD source probe (item 4 of the cross-sport relay plan, step 1)
+
+Owner, 2026-12-04: "formulate a plan and close this out fully ASAP". Item 4's decision is on file (2026-12-03, "Option A, B and C for item 4", "#3 yes all three": CFBD's own Elo / SRS / CORE / WEPA, SP+ and FPI). `outbox/cfbd-terms-read-20261203.md` names what gates the build, and this step answers the first two of its three unread facts.
+
+## What was built (HEAD at the start: `23c0f29`'s sibling in field-tonight is a different repo; here origin/main was `9fc814e`'s descendant, read with `git log` before writing)
+
+- `scripts/cfbd-source-probe.mjs`: a runner-only probe, modelled on `scripts/cbb-source-probe.mjs`. It reads `/info` and six metered endpoints (`/ratings/elo`, `/ratings/srs`, `/ratings/sp`, `/ratings/fpi`, `/ratings/core`, `/wepa/team/season`, each with `?year=<season>`, default 2026) with the relay's existing `CBBD_API_KEY`, and writes `outbox/cfbd-source-probe-<stamp>.json`. It writes the SHAPE of each body (row count, per field: types, nulls, numeric min and max, one level of child keys; three team spellings), never the vendor's rows: a committed per-team table would be a copy of the data (Terms section 5). The paths `/ratings/core` and `/wepa/team/season` are my guesses at the operation names (the terms document did not read their pages); a 404 there is a finding, not a probe error.
+- `scripts/mutate-cfbd-source-probe.mjs` (Rule 90): 35 mutations of the probe's own functions. First run 32 of 36 caught; the 4 survivors were one equivalent mutant (a `!!key &&` guard the scan did not need, because `forms()` of no key is empty: the guard was removed, the mutant dropped) and three real test gaps (the leak flag's wiring, a fourth team spelling, a non-string team), each closed with an assertion. Final: self-test 35 of 35, mutations 35 of 35.
+- `.github/workflows/cfbd-source-probe.yml` (dispatch only, 10 minutes, the repo's `probe-commit-retry.sh` commit step); the self-test and the mutation harness are registered in `guards.yml` and `deploy.yml` beside the CBB probe's.
+- Local checks run before the push (not CI results): the probe's self-test, the 35 mutations, `scripts/absence-collapse-ratchet.sh` (ratchet OK), `scripts/check-commit-skip-prose.mjs origin/main..HEAD` (clean), YAML parse of the three workflow files.
+
+## Not verified, and what would settle each
+
+- Everything the probe exists to measure: whether the key works on CFBD, `/info` on CFBD, the six shapes, what a call costs. Settled by the dispatch recorded in the next section of this document.
+- That the key never reaches a log or artifact on the real run: the self-test and mutations cover the functions, and the scan refuses to write a file that holds a spelling of the key; GitHub also masks the secret in logs. `scripts/check-cbb-sinks.mjs`'s hostile-fetch-stub check was NOT ported for this probe (it runs the CBB probe as a child process against a stub); the in-script hostile-body test stands in for it and is a weaker proof of the stdout/stderr sinks.
+- `scripts/check-cbb-commit-step.mjs` covers the three CBB workflows by name; this workflow's commit step is identical text but is not in that check's list.

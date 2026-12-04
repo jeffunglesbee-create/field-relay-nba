@@ -340,6 +340,8 @@ jobs:
         run: |
           node scripts/cbb-source-probe.mjs --self-test
           node scripts/mutate-cbb-source-probe.mjs
+          node scripts/cfbd-source-probe.mjs --self-test
+          node scripts/mutate-cfbd-source-probe.mjs
           node scripts/check-cbbd-proxy.mjs
           node scripts/mutate-cbbd-proxy.mjs
           node scripts/cbb-live-verify.mjs --self-test

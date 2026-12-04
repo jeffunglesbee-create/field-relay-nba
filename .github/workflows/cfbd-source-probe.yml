@@ -1,0 +1,54 @@
+name: CFBD source probe
+
+# Dispatch-only, NO schedule. Answers, once, the two premises item 4 of docs/CC-CMD-2026-12-03-cross-sport-relay-plan.md rests on and the cloud sandbox cannot test (it gets a proxy 403 to
+# api.collegefootballdata.com, and the key exists only as a GitHub Actions secret): (1) whether the relay's existing CBBD_API_KEY authorises CFBD reads at all, and (2) the SHAPE of the
+# rating endpoints the owner chose on 2026-12-03 (Elo, SRS, CORE, WEPA, SP+, FPI). It makes six metered calls per dispatch; the pool is 75,000 a month shared with CBBD, the /info reads
+# around each call are free on CBBD (whether they are on CFBD is one of the things this measures). A cron on it would spend calls for nothing.
+#
+# The script prints measurements and decides nothing. It writes SHAPES (counts, types, nulls, numeric ranges), never the vendor's rows (Terms section 5), and it never prints the key:
+# scripts/cfbd-source-probe.mjs redacts every value as it is parsed, scans the finished text before writing it, and proves both with --self-test and scripts/mutate-cfbd-source-probe.mjs.
+
+on:
+  workflow_dispatch:
+    inputs:
+      season:
+        description: 'Season (year) for the rating reads. Default: 2026.'
+        required: false
+
+permissions:
+  contents: write
+
+# One run at a time: both runs write outbox/cfbd-source-probe-latest.txt, a fixed name, so overlapping dispatches would conflict on it.
+concurrency:
+  group: cfbd-source-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: The instrument proves itself first
+        run: |
+          node scripts/cfbd-source-probe.mjs --self-test
+          node scripts/mutate-cfbd-source-probe.mjs
+      - name: Measure
+        env:
+          CBBD_API_KEY: ${{ secrets.CBBD_API_KEY }}
+          SEASON: ${{ inputs.season }}
+        run: |
+          node scripts/cfbd-source-probe.mjs $SEASON 2>&1 | tee outbox/cfbd-source-probe-latest.txt
+          exit ${PIPESTATUS[0]}
+      # The repo's one commit-with-retry loop (scripts/probe-commit-retry.sh): a conflict on a regenerated -latest.txt keeps THIS run's copy, a rebase that cannot resolve is aborted to a clean
+      # branch, and success is the push itself, never where HEAD is. Identical to cbb-source-probe.yml's step, which scripts/check-cbb-commit-step.mjs runs against a bare origin.
+      - name: Commit the artifact
+        if: always()
+        env:
+          PROBE_AUTHOR_NAME: cfbd-source-probe
+          PROBE_AUTHOR_EMAIL: actions@github.com
+          PROBE_PATHS: outbox/cfbd-source-probe-latest.txt outbox/cfbd-source-probe-*.json
+        run: |
+          bash scripts/probe-commit-retry.sh "probe: cfbd rating shapes and key authorisation"
