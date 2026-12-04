@@ -916,6 +916,16 @@ jobs:
           node scripts/check-ambiguous-team-identity.mjs
           node scripts/mutate-ambiguous-team-identity.mjs
 
+      # /espn-summary admitted `[a-z0-9.]+` as a league, which has no hyphen, so
+      # both college routes answered 403 while the NFL control answered 200
+      # (measured 2026-12-04 through the live relay). The check cuts the real
+      # function out of src/index.js and runs it; the mutation script restores
+      # the old pattern and the ways a hyphen edit could widen the shape.
+      - name: /espn-summary admits the college league slugs and nothing wider
+        run: |
+          node scripts/check-espn-summary-allow-list.mjs
+          node scripts/mutate-espn-summary-allow-list.mjs
+
       # 94 of 281 aliases are a short form that means one club only inside its
       # own sport — `Colorado` is the Rapids in MLS and a university in CFB.
       # Nothing in the string says which, so the table answered the same way

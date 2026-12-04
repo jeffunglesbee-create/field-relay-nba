@@ -1022,7 +1022,7 @@ function espnStandingsAllowed(path) {
 }
 
 function espnSummaryAllowed(path) {
-    return /^\/sports\/[a-z]+\/[a-z0-9.]+\/summary$/.test(path.split('?')[0]);
+    return /^\/sports\/[a-z]+\/[a-z0-9.-]+\/summary$/.test(path.split('?')[0]);
 }
 
 // ── BallDontLie (BDL) — NBA/WNBA/NFL player stats, standings, season averages ──

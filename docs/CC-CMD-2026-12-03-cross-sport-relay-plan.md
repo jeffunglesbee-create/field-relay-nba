@@ -124,6 +124,28 @@ Still not verified: the first SCHEDULED run of `nfl-team-epa-recent.yml` (Monday
 
 Run 47191940271 (success), `outbox/fpl-squad-stats-probe-20261203T200437Z.json`, one read of `GET /fpl/bootstrap-static` through the relay at 2026-12-03T20:04:37Z: 677 elements and 20 clubs, analysed in full. All 9 verdicts true: `expected_goals`, `expected_assists` and `expected_goal_involvements` present and finite on all 677 elements (non-zero on 386, 410 and 427); squad xG derivable for 20 of 20 clubs (14.35 to 24.88); a top threat and a top creator for every club with no tie at the top; `form` finite on all 677; availability (`status` on all 677, `news` on 199, `chance_of_playing_next_round` on 407; statuses a 478, i 68, u 106, d 20, n 1, s 4); gameweek 13 current and 14 next, 12 of 38 finished; and the `teams` table still zeroed (0 clubs with played or points above 0), as field-tonight recorded on 2026-10-03. Not covered: `/fpl/fixtures`, `/fpl/event/*/live`, `/fpl/element-summary`, any other gameweek, the join of FPL clubs to ESPN table abbreviations (18 of 20 match by `short_name`; FPL MCI and MUN are ESPN MNC and MAN), and whether FPL's values are right. This shows the data the plan's EPL rows need is in the live payload; it does not show field-tonight reads it.
 
+## Item 6 (2026-12-04): the `/espn-summary` allow-list refuses both college routes (BUILD-ON-A: added here, not filed apart)
+
+field-tonight slice 4 wants a college "Last 5" and head-to-head block from `/espn-summary`, as it already has for the NFL and soccer (`src/EspnSummary.fs` there). Searched `docs/` and `src/` for `espnSummaryAllowed`, `ESPN Summary path not allowed` and `espn-summary`: no CC-CMD owns the allow-list's character class; `CC-CMD-2026-11-03-drama-backfill-error-is-not-a-score.md` records the same 403 for a different caller and changes nothing in it. This item is the only change to that class.
+
+**Probe block (run 2026-12-04 before the change; `probe_relay_route`, the live relay):**
+
+| route | status | body |
+|---|---|---|
+| `/espn-summary/sports/football/college-football/summary?event=401869535` | 403 | `ESPN Summary path not allowed` (29 bytes) |
+| `/espn-summary/sports/basketball/mens-college-basketball/summary?event=401926079` | 403 | `ESPN Summary path not allowed` (29 bytes) |
+| `/espn-summary/sports/football/nfl/summary?event=...` (control) | 200 | an ESPN summary |
+
+Cause, read at HEAD `77d3c12` (`src/index.js:1024`): `espnSummaryAllowed` matched the league segment against `[a-z0-9.]+`. Neither `college-football` nor `mens-college-basketball` can match a class with no hyphen. Its sibling `espnStandingsAllowed` (line 1020) already uses `[a-z0-9.-]+`, which is why the standings routes for both leagues work and the summary routes do not. The event ids are the two captured games in field-tonight's `outbox/captures/probe-college/` (they answered 200 from ESPN directly in that capture; the relay was the only gate).
+
+**Change:** one character, `[a-z0-9.]+` to `[a-z0-9.-]+`, in `espnSummaryAllowed`. Nothing else in the relay is touched (TOUCH-ONLY-A). Callers of the function: the one route handler at `src/index.js:18315`; the 403 is its only branch.
+
+**Check, written first and run red (Rule 90):** `scripts/check-espn-summary-allow-list.mjs` cuts the real function out of `src/index.js` by name and runs 19 assertions (the shapes the relay already served, the four college inputs, and nine shapes that must stay refused). Against the unfixed source: the four college assertions FAILED. `scripts/mutate-espn-summary-allow-list.mjs` then restores the old pattern (M1) and nine ways a hyphen edit could widen the shape (a dropped anchor, a slash in the class, uppercase, a hyphen in the sport segment, an empty or optional league, `return true`); each asserts its anchor unique and its effect present before the verdict, and restores by bytes. Both run in `deploy.yml` beside the other source gates.
+
+**Observation, not a finding (Rule 100):** the pattern admits `..` as a league segment (`/sports/football/../summary`: the function returned true when this check ran against it). It was true before this change and is unchanged by it. Whether the vendor host resolves it was not probed, so nothing is claimed about the effect; the check does not assert it either way.
+
+**Done condition (a probe output, not "deploy succeeded"):** after the deploy that carries this commit, both college routes above return status 200 through the live relay with a JSON body that has a `header` key, and the NFL control still returns 200. Executed in this session; the result and the deploy run id are in the outbox manifest, which is this item's last task.
+
 ## Owner decisions still open
 
 1. **Item 4 (CFB efficiency feed): DECIDED 2026-12-03, "all three" (A, B and C).** The owner's words are recorded in `outbox/cfbd-terms-read-20261203.md`. Not built yet. Gating facts, from that document: the field shapes of Elo / SRS / CORE / WEPA are unread; whether the existing key authorises CFBD is untried (one metered call); the three Decision-3 questions are unanswered by the vendor. Rule 45: nothing here is a legal assessment.
