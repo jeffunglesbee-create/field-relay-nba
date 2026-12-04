@@ -4,7 +4,7 @@
 **Branch:** main — commit directly, no feature branch, no PR
 **Repos:** field-relay-nba (this file; the vendor probe and the allow-list), jubilant-bassoon (the page: `src/legacy/field.js`, `fetchNHLPlayoffLeaders`; its CC-CMD `docs/CC-CMD-2026-12-04-layer3-adjacent-client-defects.md`, Section 7, which holds the measurements on the deployed page and the client half of the fix)
 **Type:** fix — relay allow-list, paired with a client change. Rules 60 and 70.
-**Status:** IN PROGRESS 2026-12-04 — Task 1 (the vendor probe: script, self-test, 71 mutants, runner workflow) is built; its first runner read is the next step. Tasks 2 to 4 wait on that read and on the client's season derivation.
+**Status:** IN PROGRESS 2026-12-04 — Task 1 (the vendor probe) is done: run 47332294760 read the vendor, 8 of 8 answered, both controls fired (Result below). Task 2 (the client derives the season) is next; Task 3 (the relay allow-list) waits for Task 2 to be live.
 **Origin:** the owner's standing order "Fix all reds: decisions: Go with Claudes best recommendations and state what they are". Layer 3's test F03 is red because the page's first load makes two requests the relay refuses; the client CC-CMD's Section 7 traces them.
 
 ## Why
@@ -52,11 +52,11 @@ The `/nhl/` handler (read 2026-12-04): `cleanPath` is the pathname without `/nhl
 | # | premise | refuting command or read | result |
 |---|---|---|---|
 | 1 | The relay refuses the paths because nothing ever allowed them, not because a change removed them | `git log -S'stats-leaders'` over the full history | **Confirmed, 0 commits.** |
-| 2 | The vendor serves both paths today | Task 1, S-REG and G-PAGE | **Not shown for today.** On 2026-06-01 it answered both with HTTP 200 (the two `cors-probe` artifacts above; queries not the page's). |
-| 3 | The page's own query returns rows the page's builder can read (`lastName.default`, a numeric `value`, `teamAbbrev`) | Task 1, per-category `readable` counts | **Not shown for the page's own query.** The 2026-06-01 rows carry all three fields. |
-| 4 | 20252026 game type 3, what the page asks today, has rows | Task 1, S-PAGE and G-PAGE | **Not shown for today.** 2026-06-01: rows. |
-| 5 | 20262027 game type 3, what a derived season asks today (no 2027 playoffs yet), answers rows, empty arrays or an error | Task 1, S-NEXT and G-NEXT | **Not shown yet.** This decides whether the client must gate the request on the playoffs. |
-| 6 | The vendor looks at the season at all | Task 1, S-REG (20252026/2) against S-NONE (20992100/2): the two differ in the season only | **Not shown yet.** |
+| 2 | The vendor serves both paths today | Task 1, S-REG and G-PAGE | **Shown, 2026-12-04 12:13Z, run 47332294760:** HTTP 200 on both (also 200 on 2026-06-01, per the two `cors-probe` artifacts above; those queries were not the page's). |
+| 3 | The page's own query returns rows the page's builder can read (`lastName.default`, a numeric `value`, `teamAbbrev`) | Task 1, per-category `readable` counts | **Shown:** 10 rows and 10 readable in each of the six categories (points, goals, assists, wins, goalsAgainstAverage, savePctg). |
+| 4 | 20252026 game type 3, what the page asks today, has rows | Task 1, S-PAGE and G-PAGE | **Shown:** state `rows` on both (9,931 and 9,938 bytes). The page's request is answered today with last season's playoffs. |
+| 5 | 20262027 game type 3, what a derived season asks today (no 2027 playoffs yet), answers rows, empty arrays or an error | Task 1, S-NEXT and G-NEXT | **Shown:** HTTP 200 with empty arrays on both (37 and 50 bytes, state `empty`), not an error. So the client needs no playoff gate to stay green on the F03 check: an empty answer is a 2xx. Not shown: what the vendor answers for the new season between July 1 and its first game (see Result). |
+| 6 | The vendor looks at the season at all | Task 1, S-REG (20252026/2) against S-NONE (20992100/2): the two differ in the season only | **Shown:** S-REG 200 `rows`, S-NONE 404 `{"message":"Not Found",…}`. The vendor tells an unknown season from a known one. |
 | 7 | A vendor read says what the relay will serve | Task 3 re-runs the same eight requests with `--base` on the relay | **Not assumed.** `scripts/live-route-probe.mjs` records the opposite case. |
 | 8 | Opening the relay first would be harmless | reading `getNHLPlayoffLeadersForGame` and `buildSeriesContextTags` in `src/legacy/field.js` | **Refuted by reading, not run.** Neither has a playoff gate: the first matches on sport and team abbreviation, the second emits `[PLAYOFF STATS: …]` for any game that carries `playoffLeaders`. While the page still asks for 20252026, an NHL game of the 2026-27 regular season whose team is in last season's playoff leaders would carry last season's playoff leaders into its journalism prompt. The client changes first. |
 
@@ -90,4 +90,19 @@ The `/nhl/` handler (read 2026-12-04): `cleanPath` is the pathname without `/nhl
 
 ## Result
 
-(Task 1's runner read goes here once it has run: the run ID, the eight states, the readable counts, the samples, and what each decides for Tasks 2 and 3.)
+**Task 1, read 2026-12-04 12:13Z.** Run 47332294760 (`nhl-leaders-probe.yml`, dispatched on `1fb0942c0`, no `base` input, so the vendor). Artifacts committed by the runner in `f7f519b67`: `outbox/nhl-leaders-probe-latest.txt` and `outbox/nhl-leaders-probe-20261204T121355Z.json`. Printed: `COVERAGE: 8 of 8 requests answered; states {"rows":5,"empty":2,"http-404":1}; positive control S-REG fired; negative control S-NONE fired` and `VERDICT: both controls fired`. Conditions (Rule 73): a runner, the 2026-27 NHL regular season in progress, no playoffs under way.
+
+| id | request | answer |
+|---|---|---|
+| S-PAGE, G-PAGE | the page's two, 20252026 game type 3 | 200 `rows`: 10 rows, 10 readable, in each of the six categories. Skater points leader Marner (VGK) 29; goalie wins leader Hart (VGK) 14. |
+| S-NEXT, G-NEXT | 20262027 game type 3 | 200 `empty`: three empty arrays (37 bytes) and three empty arrays (50 bytes). |
+| S-CUR, G-CUR | `current`, no season or game type | 200 `rows`: 10 readable per category. Skater points leader McDavid (EDM) 67; goalie wins leader Wallstedt (MIN) 18. |
+| S-REG | 20252026 game type 2 (positive control) | 200 `rows`. Points leader McDavid 138. |
+| S-NONE | 20992100 game type 2 (negative control) | 404 `{"message":"Not Found",…}`. |
+
+What it decides:
+
+- **The client derives the season and keeps game type 3, with no playoff gate** (Task 2). An empty 200 is what the vendor gives a season with no playoffs yet, and the page already reads empty arrays as no data.
+- **`current` is rejected.** Its totals are regular-season sized (McDavid 67 points now, against 29 for S-PAGE's playoff leader and 138 for last regular season's), so it answers with the season in progress, and the page would print those leaders under a `[PLAYOFF STATS:]` tag. The probe did not read a season id from the rows, so "the season in progress" is an inference from the totals, not a reading.
+- **Premise 7 is untouched.** Everything above is the vendor. The relay still answers 403 to both paths; Task 3's re-run with `--base` reads the relay.
+- **Not shown: the vendor's answer for the new season between July 1 and its first game.** Today's S-NEXT is a season already under way. If the vendor answers 404 for a season that has no games yet, the page's request in that window would be a 404 and Layer 3's F03 would go red once, loudly, which is the signal to look. Unblocked by: the first July after Task 2 deploys. Verify: dispatch `nhl-leaders-probe.yml` and read S-NEXT and G-NEXT in `outbox/nhl-leaders-probe-latest.txt`; any state other than `empty` or `rows` is the finding.
