@@ -349,6 +349,18 @@ jobs:
           node scripts/check-cbb-commit-step.mjs
           node scripts/mutate-cbb-commit-step.mjs
 
+      # relayFetch's cache key (2026-12-04, docs/CC-CMD-2026-12-04-relayfetch-cache-key.md): the answer the helper builds is stored under the target URL plus a marker, never under the bare URL its
+      # upstream fetch is filled under. The real src/cache-helpers.js runs over a model of the platform in five worlds (the platform's fill sharing the Cache API's keyspace or not; the relay's put
+      # landing, overwritten or doing nothing), and the 22 mutants must each turn it red on exactly the assertions declared before the first run. The model is not the platform: the live look is
+      # scripts/fd-cors-lifecycle-probe.mjs and jubilant-bassoon's layer-suites-probe. The marker is a reserved query parameter (six routes forward the client's own query), and the deployed relay is
+      # asked to refuse it by scripts/check-relay-reserved-param-live.mjs (deploy.yml STRUCTURAL 4b); its own self-test and 13 mutants run here.
+      - name: relayFetch stores its own answer under a key the platform's fill never writes, refuses the marker, and the checks can fail
+        run: |
+          node scripts/check-relay-cache-key.mjs
+          node scripts/mutate-relay-cache-key.mjs
+          node scripts/check-relay-reserved-param-live.mjs --self-test
+          node scripts/mutate-relay-reserved-param-live.mjs
+
       # /identity/mismatches is the diagnostic the Saturday probe reads. It joined on resolved pair keys
       # alone and reported 0 of 80 on a slate the relay's own join solves 73 of and the backfill's
       # matcher 80 of (2026-10-29, docs/CC-CMD-2026-10-19-cfb-saturday-coverage-and-join-probe.md,

@@ -1,0 +1,29 @@
+relayFetch cache key, RUN 2 of scripts/mutate-relay-cache-key.mjs on the fixed tree (53 assertions, 22 mutants). Run 1 (51 assertions, 17 mutants, before the refusal existed) is kept in relay-cache-key-mutation-2026-12-04.txt.
+Every mutant's failing set, M17 to M21 included, was declared in the harness before this run; a mismatch is investigated, never re-declared.
+date: 2026-12-04   repo HEAD at the run: 9472a8fc plus the uncommitted fix   method: node scripts/mutate-relay-cache-key.mjs   (coverage is the last two lines)
+
+control: 53 of 53 PASS on the unmodified source
+MATCH    M1 (relayFetch keys by the bare URL again): 9 assertion(s) failed, exactly the declared set
+MATCH    M2 (relayFetchAwaited keys by the bare URL again): 9 assertion(s) failed, exactly the declared set
+MATCH    M3 (the helper never adds the marker): 18 assertion(s) failed, exactly the declared set
+MATCH    M5 (the marker joins a query with ? instead of &): 2 assertion(s) failed, exactly the declared set
+MATCH    M16a (the key drops the vendor URL's query): 3 assertion(s) failed, exactly the declared set
+MATCH    M16b (the key drops the vendor URL's path): 5 assertion(s) failed, exactly the declared set
+MATCH    M16c (the key drops the vendor URL's host): 5 assertion(s) failed, exactly the declared set
+MATCH    M6 (relayFetch asks the vendor for the MARKED url): 9 assertion(s) failed, exactly the declared set
+MATCH    M7 (relayFetch drops the cf options from the upstream call): 6 assertion(s) failed, exactly the declared set
+MATCH    M14 (relayFetchAwaited drops its timeout signal): 5 assertion(s) failed, exactly the declared set
+MATCH    M8 (relayFetch never stores its answer): 10 assertion(s) failed, exactly the declared set
+MATCH    M9 (relayFetch reads under the bare URL and stores under the marked one): 9 assertion(s) failed, exactly the declared set
+MATCH    M10 (relayFetch's built answer loses X-FIELD-Proxy): 6 assertion(s) failed, exactly the declared set
+MATCH    M11 (relayFetch's built answer loses CORS): 6 assertion(s) failed, exactly the declared set
+MATCH    M15 (relayFetch's built answer carries another body): 5 assertion(s) failed, exactly the declared set
+MATCH    M12 (relayFetch treats a vendor error as an answer): 1 assertion(s) failed, exactly the declared set
+MATCH    M13 (relayFetch answers a network error with 500): 1 assertion(s) failed, exactly the declared set
+MATCH    M17 (relayFetch no longer refuses a URL that carries the marker): 1 assertion(s) failed, exactly the declared set
+MATCH    M18 (relayFetchAwaited no longer refuses a URL that carries the marker): 1 assertion(s) failed, exactly the declared set
+MATCH    M19 (the refusal recognises the marker only as the last parameter): 2 assertion(s) failed, exactly the declared set
+MATCH    M20 (the refusal answers 200): 2 assertion(s) failed, exactly the declared set
+MATCH    M21 (the refusal answers without CORS): 2 assertion(s) failed, exactly the declared set
+coverage: 22 mutants applied (each anchor unique, each result different from the source); 53 of 53 assertions are failed by at least one mutant
+mutate-relay-cache-key: 22 of 22 mutants matched their declared failing set exactly

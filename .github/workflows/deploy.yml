@@ -285,6 +285,18 @@ jobs:
           node scripts/check-cbb-commit-step.mjs
           node scripts/mutate-cbb-commit-step.mjs
 
+      # relayFetch's cache key (2026-12-04, docs/CC-CMD-2026-12-04-relayfetch-cache-key.md): the answer the helper builds is stored under the target URL plus a marker, never under the bare URL its
+      # upstream fetch is filled under. The real src/cache-helpers.js runs over a model of the platform in five worlds (the platform's fill sharing the Cache API's keyspace or not; the relay's put
+      # landing, overwritten or doing nothing), and the 22 mutants must each turn it red on exactly the assertions declared before the first run. The model is not the platform: the live look is
+      # scripts/fd-cors-lifecycle-probe.mjs and jubilant-bassoon's layer-suites-probe. The marker is a reserved query parameter (six routes forward the client's own query), and the deployed relay is
+      # asked to refuse it by scripts/check-relay-reserved-param-live.mjs (STRUCTURAL 4b below); its own self-test and 13 mutants run here.
+      - name: relayFetch stores its own answer under a key the platform's fill never writes, refuses the marker, and the checks can fail
+        run: |
+          node scripts/check-relay-cache-key.mjs
+          node scripts/mutate-relay-cache-key.mjs
+          node scripts/check-relay-reserved-param-live.mjs --self-test
+          node scripts/mutate-relay-reserved-param-live.mjs
+
       # docs/CC-CMD-2026-12-02-ancestor-guard-false-green-on-conflict.md: the census (guards.yml runs it, with its self-test) RUNS every
       # commit step in .github/workflows against a real conflict; this is its Rule 90 half, 26 mutants that each must turn its self-test red.
       - name: every commit step lands over a conflict or ends red, and the check can fail
@@ -1603,6 +1615,13 @@ jobs:
           [ "$STATUS" = "403" ] || { echo "❌ Expected 403, got $STATUS"; exit 1; }
           echo "✅ FD whitelist OK"
 
+      # docs/CC-CMD-2026-12-04-relayfetch-cache-key.md Task 4: the cache-key marker is a reserved query parameter, and the DEPLOYED relay refuses a client-supplied one in four spellings (400,
+      # X-RELAY-Error fd-reserved-param, CORS *). Retried like STRUCTURAL 1, because the first request can reach a colo still serving the previous version; the verdict is the last attempt's. No upstream call.
+      - name: STRUCTURAL 4b — the relay's cache-key marker is reserved
+        run: |
+          set -o pipefail
+          node scripts/check-relay-reserved-param-live.mjs --attempts 3 --wait-s 5
+
       - name: STRUCTURAL 5 — CORS headers on health endpoint
         run: |
           RELAY="https://field-relay-nba.jeffunglesbee.workers.dev"
@@ -2264,6 +2283,10 @@ jobs:
             echo "## /health — quality-source must NOT read d1-live"
             curl -sf "https://field-relay-nba.jeffunglesbee.workers.dev/health" \
               | tr ',' '\n' | grep -i "quality-source" || echo "REQUEST FAILED"
+            echo
+            # Rule 89: the artifact for docs/CC-CMD-2026-12-04-relayfetch-cache-key.md Task 4 (the job that asserts it is STRUCTURAL 4b in the deploy job; this is the committed record, so the claim has a file).
+            echo "## The relay's cache-key marker is reserved (4 spellings, each must answer 400 + X-RELAY-Error fd-reserved-param + CORS *)"
+            node scripts/check-relay-reserved-param-live.mjs --attempts 3 --wait-s 5 || echo "CHECK FAILED (exit $?)"
             echo
             echo "## Validation checks"
             echo "### bogus phase (expect 400)"

@@ -5,16 +5,17 @@
 // this codebase's one-file-one-concern convention.
 //
 // Uses caches.default directly rather than fetch()'s cf:{} shorthand
-// because the cache key (new Request(targetUrl, {method:'GET'})) never
+// because the cache key (relayCacheKey(targetUrl), below) never
 // includes request headers, including Authorization. Cloudflare does not
 // cache responses to requests carrying an Authorization header by default
 // when using fetch()'s cf:{} shorthand, and cacheEverything does not
 // override this — confirmed live (CC-CMD-2026-07-08-afl-kali-cache-audit)
 // via CF-Cache-Status: BYPASS on every request to an authenticated Kali
 // endpoint despite cf:{cacheTtl,cacheEverything} being present. relayFetch
-// sidesteps this by keying the cache on the target URL alone; the
-// Authorization header is only ever sent on the single upstream fetch that
-// happens on a genuine cache miss, never touching the cache key itself.
+// sidesteps this by keying the cache on the target URL alone (plus the fixed
+// marker described below); the Authorization header is only ever sent on the
+// single upstream fetch that happens on a genuine cache miss, never touching
+// the cache key itself.
 
 // Kept in sync with index.js's own CORS constant by convention (same
 // pattern already used in wp-resolver.js for its own header constants) —
@@ -26,9 +27,49 @@ const CORS = {
     'Access-Control-Expose-Headers': 'X-JQ-Score, X-JQ-Retries, X-JQ-Layers, X-FIELD-Proxy',
 };
 
+// WHAT THE ANSWER IS STORED UNDER (2026-12-04, docs/CC-CMD-2026-12-04-relayfetch-cache-key.md).
+// relayFetch and relayFetchAwaited store the answer THEY BUILT under relayCacheKey(targetUrl): the target URL plus a
+// fixed marker query parameter, never the bare target URL. The upstream fetch still asks `targetUrl` exactly, with
+// cf:{cacheTtl, cacheEverything}, and Cloudflare documents caches.default as "the same cache shared with `fetch`
+// requests" (developers.cloudflare.com/workers/reference/how-the-cache-works, read 2026-12-04), so an entry under the
+// bare target URL can be the vendor's own answer, with the vendor's headers, in place of the one built below.
+// OBSERVED, NOT EXPLAINED. jubilant-bassoon layer-suites-probe run 47261068445 (2026-12-04, the deployed page in a real
+// browser): 13 GET /fd/matches requests were seen across the run's two page probes, 9 got an outcome and all 9 were
+// refused by the browser (net::ERR_FAILED, corsError AllowOriginMismatch, failedParameter http://localhost; status 200 on
+// the wire, cf-cache-status HIT, colo IAD in every cf-ray, age 4, 9, 14, 19, 24 and 41 in the dom probe and 47, 58 and 5 in
+// the attribution probe); the other 4 recorded no outcome. Each answer carried `access-control-allow-origin: http://localhost`
+// and `access-control-allow-methods: GET`, which no line of src/*.js sets (grep -a, 2026-12-04), and neither X-FIELD-Proxy
+// nor X-Cache-TTL, which this file sets on every answer it builds. The only line below that returns an answer this file did
+// not build is `return response` after cache.match, and an answer the upstream fetch left there would be the vendor's own.
+// The same run's three plain GETs from Node read an answer with an ACAO of http://localhost, a cf-cache-status HIT and no
+// X-FIELD-Proxy. The deployed relay probe (scripts/fd-cors-lifecycle-probe.mjs, runs 47266337249 from SJC and 47268889935
+// from SEA) saw 22 of 22 hits built by this file. Which mechanism puts the vendor's answer under that key at IAD and not at
+// SJC or SEA is NOT PROVEN. The two candidates: the platform's fill landing after this file's put, and this file's put having no effect
+// while match still sees the platform's fill (the July 2026 finding in relayFetchKV's comment below, and the R2 Cache API
+// page's "will have no impact" for *.workers.dev). A key that nothing but this file writes under cannot return the
+// vendor's answer whichever one it is, and the marker never goes upstream.
+const RELAY_KEY_MARK = '__field_relay_key';
+function relayCacheKey(targetUrl) {
+    const u = new URL(targetUrl);
+    u.search = u.search === '' ? `?${RELAY_KEY_MARK}=1` : `${u.search}&${RELAY_KEY_MARK}=1`;
+    return new Request(u.toString(), { method: 'GET' });
+}
+
+// RESERVED INPUT. /fd, /nhl, /atp, /bdl, /espn-gambit and /espn-summary build the vendor URL as `${BASE}${path}${url.search}` (src/index.js, read 2026-12-04), so a
+// client chooses part of the query the vendor is asked. A client that sent `...&__field_relay_key=1` would make the platform's fill for ITS request land under a URL
+// that is the relay key of the request without the marker: the aliasing relayCacheKey removes, back on demand, for one TTL on one key. A vendor URL that already
+// carries the marker (in any spelling URLSearchParams decodes to its name) is refused before anything is read, fetched or stored.
+function carriesRelayKeyMark(targetUrl) {
+    return new URL(targetUrl).searchParams.has(RELAY_KEY_MARK);
+}
+function reservedParamResponse(source) {
+    return new Response(`${source}: the query parameter ${RELAY_KEY_MARK} is reserved`, { status: 400, headers: { 'X-RELAY-Error': `${source}-reserved-param`, ...CORS } });
+}
+
 export async function relayFetch(targetUrl, headers, ttl, source, ctx) {
+    if (carriesRelayKeyMark(targetUrl)) return reservedParamResponse(source);
     const cache    = caches.default;
-    const cacheKey = new Request(targetUrl, { method: 'GET' });
+    const cacheKey = relayCacheKey(targetUrl);
     let   response = await cache.match(cacheKey);
     if (response) return response;
     let upstream;
@@ -81,8 +122,9 @@ export async function relayFetch(targetUrl, headers, ttl, source, ctx) {
 // already had a 5s AbortSignal.timeout on this exact call before this
 // refactor; dropping it here would be a real regression, not a cleanup.
 export async function relayFetchAwaited(targetUrl, headers, ttl, source, timeoutMs = 5000) {
+    if (carriesRelayKeyMark(targetUrl)) return reservedParamResponse(source);
     const cache    = caches.default;
-    const cacheKey = new Request(targetUrl, { method: 'GET' });
+    const cacheKey = relayCacheKey(targetUrl);
     let   response = await cache.match(cacheKey);
     if (response) return response;
     let upstream;

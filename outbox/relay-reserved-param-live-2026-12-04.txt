@@ -1,0 +1,53 @@
+relay-reserved-param-live: scripts/mutate-relay-reserved-param-live.mjs proves ITSELF (Rule 90 corollary), and the first run of everything else for scripts/check-relay-reserved-param-live.mjs. date: 2026-12-04
+
+== 1. the script's own --self-test (14 stub cases, each exit code and attempt declared in the script before its first run) ==
+MATCH    good: declared exit 0 on attempt 1, got exit 0 on attempt 1
+MATCH    none: declared exit 1 on attempt 1, got exit 1 on attempt 1
+MATCH    wrong-status: declared exit 1 on attempt 1, got exit 1 on attempt 1
+MATCH    wrong-header: declared exit 1 on attempt 1, got exit 1 on attempt 1
+MATCH    no-cors: declared exit 1 on attempt 1, got exit 1 on attempt 1
+MATCH    partial: declared exit 1 on attempt 1, got exit 1 on attempt 1
+MATCH    silent: declared exit 2 on attempt 1, got exit 2 on attempt 1
+MATCH    skip-last: declared exit 1 on attempt 1, got exit 1 on attempt 1
+MATCH    skip-first: declared exit 1 on attempt 1, got exit 1 on attempt 1
+MATCH    skip-encoded: declared exit 1 on attempt 1, got exit 1 on attempt 1
+MATCH    skip-bare: declared exit 1 on attempt 1, got exit 1 on attempt 1
+MATCH    flaky-2: declared exit 0 on attempt 2, got exit 0 on attempt 2
+MATCH    none-2: declared exit 1 on attempt 2, got exit 1 on attempt 2
+MATCH    good-stops-at-first-pass: declared exit 0 on attempt 1, got exit 0 on attempt 1
+self-test: 14 of 14 cases matched their declared exit code
+exit=0
+
+== 2. FIRST RUN of the mutation harness (13 mutants; declared sets written before the run. Two declarations were corrected BEFORE this run, on re-deriving them from the mechanism: Y5 also turns none-2 red, because that case declares attempt 2; and the late-version stub now counts the real number of spellings, so a mutant that changes the count does not flip flaky-2 as a side effect) ==
+control: 14 of 14 self-test cases match on the unmodified script
+MATCH    Y1 (the status clause is dropped from refused()): 1 case(s) went red, exactly the declared set
+MATCH    Y2 (the X-RELAY-Error clause is dropped from refused()): 1 case(s) went red, exactly the declared set
+MATCH    Y3 (the CORS clause is dropped from refused()): 1 case(s) went red, exactly the declared set
+MATCH    Y4 (a request with no answer counts as a look): 1 case(s) went red, exactly the declared set
+MATCH    Y5 (there is only ever one attempt): 2 case(s) went red, exactly the declared set
+MATCH    Y6 (the run does not stop at the first attempt that passes): 1 case(s) went red, exactly the declared set
+MATCH    Y7 (one refusal out of four is enough to pass): 5 case(s) went red, exactly the declared set
+MATCH    Y8 (refused() is always true): 11 case(s) went red, exactly the declared set
+MATCH    Y9 (refused() is always false): 3 case(s) went red, exactly the declared set
+MATCH    Y10 (the "last" spelling is not asked): 1 case(s) went red, exactly the declared set
+MATCH    Y11 (the "first" spelling is not asked): 1 case(s) went red, exactly the declared set
+MATCH    Y12 (the percent-encoded spelling is not asked): 2 case(s) went red, exactly the declared set
+MATCH    Y13 (the name-alone spelling is not asked): 1 case(s) went red, exactly the declared set
+coverage: 13 mutants applied (each anchor unique, each result different from the source); 14 of 14 self-test cases are turned red by at least one mutant
+mutate-relay-reserved-param-live: 13 of 13 mutants matched their declared set exactly
+
+== 3. the harness proves itself: four copies, each with ONE deliberate defect in the harness, run from the repo root; expected exit codes (abort = 2, declaration mismatch = 1) declared before the runs ==
+m1: Y3's declared set emptied (the harness must report a case that went red and was not declared)
+   declared exit 1; got exit 1 -> MATCH
+   | MISMATCH Y3 (the CORS clause is dropped from refused()): declared 0, mismatched 1, exit 1 (wanted 1)
+   |    mismatched but NOT declared: no-cors
+m2: Y1's anchor weakened to 'row.status', which occurs more than once (the harness must ABORT)
+   declared exit 2; got exit 2 -> MATCH
+   | ABORT: Y1: the anchor occurs 2 times, not once
+m3: Y9's replacement set equal to its anchor, so nothing is mutated (the harness must ABORT)
+   declared exit 2; got exit 2 -> MATCH
+   | ABORT: Y9: the mutation was not applied (the result equals the source)
+m4: Y2 declared to turn 'good' red, which dropping a clause that a refusing stub satisfies cannot do (the harness must report a declared case that still matched)
+   declared exit 1; got exit 1 -> MATCH
+   | MISMATCH Y2 (the X-RELAY-Error clause is dropped from refused()): declared 2, mismatched 1, exit 1 (wanted 1)
+   |    declared but still MATCHED: good

@@ -1,0 +1,24 @@
+relayFetch cache key: the harness proves ITSELF (Rule 90 corollary: a mutation script must assert its own anchor is unique and applied before it reports a result).
+date: 2026-12-04   method: four copies of scripts/mutate-relay-cache-key.mjs, each with ONE deliberate defect in the harness, run from the repo root; the expected exit code is the harness header's contract (abort = 2, declaration mismatch = 1), declared before the runs.
+
+meta1: M12's declared failing set emptied (the harness must report an undeclared failure)
+   declared exit 1; got exit 1 -> MATCH
+   | MISMATCH M12 (relayFetch treats a vendor error as an answer): declared 0, failed 1
+   |    failed but NOT declared: relayFetch/err-429
+meta2: M13's anchor weakened to 'status: 502,' which occurs 5 times (the harness must ABORT, not mutate somewhere)
+   declared exit 2; got exit 2 -> MATCH
+   | ABORT: M13: the anchor occurs 5 times, not once
+meta3: M5's replacement set equal to its anchor, so nothing is mutated (the harness must ABORT, not report NOT CAUGHT or MATCH)
+   declared exit 2; got exit 2 -> MATCH
+   | ABORT: M5: the mutation was not applied (the result equals the source)
+meta4: M13 declared to fail relayFetch/err-429, which a 502 to 500 change cannot fail (the harness must report a declared id that passed)
+   declared exit 1; got exit 1 -> MATCH
+   | MISMATCH M13 (relayFetch answers a network error with 500): declared 2, failed 1
+   |    declared but PASSED: relayFetch/err-429
+
+ENGINE IDENTITY (checked after the harness gained mutants M17 to M21 and the two anchors changed): the meta-proofs above ran on copies of the harness as it was for its first run. What they prove is the engine
+(abort on a non-unique anchor, abort on a mutation that was not applied, exact comparison of the failing set to the declared set), which is everything from 'function abort(' to the end of the file.
+  meta1 copy: engine byte-identical to the final scripts/mutate-relay-cache-key.mjs (diff of the two tails prints nothing)
+  meta2 copy: engine byte-identical to the final scripts/mutate-relay-cache-key.mjs (diff of the two tails prints nothing)
+  meta3 copy: engine byte-identical to the final scripts/mutate-relay-cache-key.mjs (diff of the two tails prints nothing)
+  meta4 copy: engine byte-identical to the final scripts/mutate-relay-cache-key.mjs (diff of the two tails prints nothing)
