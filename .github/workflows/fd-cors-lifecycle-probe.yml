@@ -7,7 +7,7 @@ name: FD CORS lifecycle probe
 # The sandbox reaches neither workers.dev nor api.football-data.org, and the FIELD_Handoff relay probe tool does not list /fd/matches, so this is the way to look. The probe records and does not
 # conclude; its last line says how many of how many requests it checked, and the run goes red (exit 2) if any request got no answer, so a look that did not look cannot read as one.
 # No secret is used: the vendor is asked without a token and the relay is asked as any browser would.
-# scripts/mutate-fd-cors-lifecycle-probe.mjs mutates the probe's own checks (23 mutants, every one declared before the run) and runs first in this job.
+# scripts/mutate-fd-cors-lifecycle-probe.mjs mutates the probe's own checks (45 mutants, every one declared before the run) and runs first in this job.
 
 on:
   workflow_dispatch: {}

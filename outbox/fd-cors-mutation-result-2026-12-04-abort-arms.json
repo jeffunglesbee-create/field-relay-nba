@@ -1,0 +1,516 @@
+{
+  "coverage": "coverage: 46 of 46 runs (45 mutants, 1 control); anchors unique and applied: 45 of 45; 46 of 46 behaved exactly as declared",
+  "rows": [
+    {
+      "id": "control",
+      "broken": [],
+      "observed": [],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "P1",
+      "why": "group B asks the same URL as group A: check 1 (B must be a different day)",
+      "broken": [
+        1
+      ],
+      "observed": [
+        1
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "P2",
+      "why": "A4 sends no Origin instead of https://example.org: check 2",
+      "broken": [
+        2
+      ],
+      "observed": [
+        2
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "P3",
+      "why": "A3 sends the page Origin instead of http://localhost: check 2",
+      "broken": [
+        2
+      ],
+      "observed": [
+        2
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "P4",
+      "why": "A6 asks for the browser encoding, so no request asks for identity: check 2",
+      "broken": [
+        2
+      ],
+      "observed": [
+        2
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "P5",
+      "why": "A9 moves to 50 s, inside the 60 s TTL, so the \"past the TTL\" request is a hit: check 3",
+      "broken": [
+        3
+      ],
+      "observed": [
+        3
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "P6",
+      "why": "A8 moves to 65 s, past the TTL, so the \"late hit\" is a miss: check 3",
+      "broken": [
+        3
+      ],
+      "observed": [
+        3
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "P7",
+      "why": "B1, the request that populates the second URL, sends the page Origin like B2: check 2 (the echo test needs a different populating Origin)",
+      "broken": [
+        2
+      ],
+      "observed": [
+        2
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "P8",
+      "why": "the vendor rows C1 and C2 ask the relay instead of the vendor: check 1",
+      "broken": [
+        1
+      ],
+      "observed": [
+        1
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "P9",
+      "why": "A5 shares A4's time, so two steps are not strictly ordered: check 3",
+      "broken": [
+        3
+      ],
+      "observed": [
+        3
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "S1",
+      "why": "summarizeHeaders drops every x- header (an allow-list by another name): x-field-proxy, the discriminator, is gone: check 4, and check 9 reads x-field-proxy off the after-headers row",
+      "broken": [
+        4,
+        9
+      ],
+      "observed": [
+        4,
+        9
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "S2",
+      "why": "summarizeHeaders records whole cookies, not their names: check 4 sees the value and the wrong names",
+      "broken": [
+        4
+      ],
+      "observed": [
+        4
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "S3",
+      "why": "summarizeHeaders stops sorting the names: check 4",
+      "broken": [
+        4
+      ],
+      "observed": [
+        4
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "S4",
+      "why": "summarizeHeaders never cuts a long value: check 4",
+      "broken": [
+        4
+      ],
+      "observed": [
+        4
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "S5",
+      "why": "summarizeHeaders stops lowercasing the names, so a mixed-case header is not found under its lowercase name: check 4",
+      "broken": [
+        4
+      ],
+      "observed": [
+        4
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "G1",
+      "why": "signature omits x-field-proxy, the one header that tells a built answer from a cached one: check 5",
+      "broken": [
+        5
+      ],
+      "observed": [
+        5
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "G2",
+      "why": "signature reads acao from the allow-methods header: check 5",
+      "broken": [
+        5
+      ],
+      "observed": [
+        5
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "G3",
+      "why": "signature prints nothing, not a dash, for an absent header: check 5",
+      "broken": [
+        5
+      ],
+      "observed": [
+        5
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "G4",
+      "why": "signature drops the age: check 5",
+      "broken": [
+        5
+      ],
+      "observed": [
+        5
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "L1",
+      "why": "looked counts only a 2xx: check 6 (a 403 and a 502 are looks)",
+      "broken": [
+        6
+      ],
+      "observed": [
+        6
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "L2",
+      "why": "looked counts a row that got no answer: check 6, the lost D2 look reads as a look (check 7), and check 8 asserts a before-response cut is NOT a look",
+      "broken": [
+        6,
+        7,
+        8
+      ],
+      "observed": [
+        6,
+        7,
+        8
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "C1",
+      "why": "coverage exits 0 whatever it counted: check 7",
+      "broken": [
+        7
+      ],
+      "observed": [
+        7
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "C2",
+      "why": "coverage compares the count to the rows it was given, not to the requests declared: a run cut short at 12 of 23 exits 0 (check 7)",
+      "broken": [
+        7
+      ],
+      "observed": [
+        7
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "C3",
+      "why": "coverage prints the rows it was given as the denominator: \"checked 12 of 12\" for a run cut short (check 7)",
+      "broken": [
+        7
+      ],
+      "observed": [
+        7
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "P10",
+      "why": "F1 loses its abort, so F is a plain miss and three aborts become two: check 1 (exactly F1, G1, H1 carry one) and check 7 (23 answers expected, not 24)",
+      "broken": [
+        1,
+        7
+      ],
+      "observed": [
+        1,
+        7
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "P11",
+      "why": "F2 moves to 0.5 s after the cut request instead of 4 s (an entry not yet filled): check 3",
+      "broken": [
+        3
+      ],
+      "observed": [
+        3
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "P12",
+      "why": "F3 moves to 70 s after the cut request, past the 60 s TTL: check 3",
+      "broken": [
+        3
+      ],
+      "observed": [
+        3
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "P13",
+      "why": "G asks the same URL as F, so the G window reads the entry F left: check 1 (five windows, five URLs)",
+      "broken": [
+        1
+      ],
+      "observed": [
+        1
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "P14",
+      "why": "H1 is cut before the answer instead of after the headers: check 1 (its kind is declared) and check 7 (22 answers expected, not 23)",
+      "broken": [
+        1,
+        7
+      ],
+      "observed": [
+        1,
+        7
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "P15",
+      "why": "F1 is cut 5 s after the write, long after a miss has answered, so the cut could never land: check 1 (afterMs at most 250)",
+      "broken": [
+        1
+      ],
+      "observed": [
+        1
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "P16",
+      "why": "F2 sends no Origin, so the read after the cut is not read as the page: check 2",
+      "broken": [
+        2
+      ],
+      "observed": [
+        2
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "Q1",
+      "why": "answerCoverage stops matching rows to the plan, so a void cut row that got an answer is counted as a look: 24 of 23 (check 7)",
+      "broken": [
+        7
+      ],
+      "observed": [
+        7
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "A1",
+      "why": "answersExpected counts every step, the two cut before the answer included: check 7 (25, not 23)",
+      "broken": [
+        7
+      ],
+      "observed": [
+        7
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "Z1",
+      "why": "abortCoverage exits 0 whatever landed: check 7",
+      "broken": [
+        7
+      ],
+      "observed": [
+        7
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "Z2",
+      "why": "abortCoverage takes its denominator from the rows, so a run that died before the cut reads \"0 of 0\": check 7",
+      "broken": [
+        7
+      ],
+      "observed": [
+        7
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "Z3",
+      "why": "abortCoverage counts any row that carries an abort object as landed, a void window and a cut with no verdict included: check 7",
+      "broken": [
+        7
+      ],
+      "observed": [
+        7
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "X1",
+      "why": "the before-response cut records its row but never destroys the socket: the server answers normally, so it never saw the client leave: check 8",
+      "broken": [
+        8
+      ],
+      "observed": [
+        8
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "X2",
+      "why": "the before-response cut row says honoured:false although it cut: check 8",
+      "broken": [
+        8
+      ],
+      "observed": [
+        8
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "X3",
+      "why": "the before-response cut stops checking whether the answer has started, so it cuts a body in flight and calls it landed: check 8",
+      "broken": [
+        8
+      ],
+      "observed": [
+        8
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "X4",
+      "why": "the before-response cut ignores afterMs and always cuts at 100 ms: check 8 (atMs must sit near the 400 ms asked)",
+      "broken": [
+        8
+      ],
+      "observed": [
+        8
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "X5",
+      "why": "the before-response clock starts when the request is created, not when it is written: a slow DNS lookup is cut before the server has been asked anything: check 8",
+      "broken": [
+        8
+      ],
+      "observed": [
+        8
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "X6",
+      "why": "the after-headers cut records its row but never destroys the socket: the server finishes normally: check 9",
+      "broken": [
+        9
+      ],
+      "observed": [
+        9
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "X7",
+      "why": "the after-headers row drops the status: not a look, and the status is asserted: check 9",
+      "broken": [
+        9
+      ],
+      "observed": [
+        9
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "X8",
+      "why": "the after-headers row says honoured:false although it cut: check 9",
+      "broken": [
+        9
+      ],
+      "observed": [
+        9
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "X9",
+      "why": "every full read gets an abort field, a request with no abort included: check 9 (the control carries none)",
+      "broken": [
+        9
+      ],
+      "observed": [
+        9
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "X10",
+      "why": "the moment of writing is never recorded, so the cut cannot say how long after the write it landed: check 8",
+      "broken": [
+        8
+      ],
+      "observed": [
+        8
+      ],
+      "status": "AS-DECLARED"
+    }
+  ]
+}

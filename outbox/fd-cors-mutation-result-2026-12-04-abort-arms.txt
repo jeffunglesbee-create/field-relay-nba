@@ -1,0 +1,98 @@
+precondition OK  src/index.js fdCacheTtl(plan path) equals the probe FD_TTL_S (60 vs 60)
+precondition OK  src/index.js fdAllowed accepts the plan path (true)
+precondition OK  src/index.js fplAllowed accepts /fixtures?event=38 (true)
+precondition OK  the probe declares the page origin that failed (jubilant-bassoon liveUrl) (https://jubilant-bassoon.jeffunglesbee.workers.dev)
+control     AS-DECLARED  9 checks, all PASS
+P1          AS-DECLARED  group B asks the same URL as group A: check 1 (B must be a different day)
+            declared: [1]   observed: [1]
+P2          AS-DECLARED  A4 sends no Origin instead of https://example.org: check 2
+            declared: [2]   observed: [2]
+P3          AS-DECLARED  A3 sends the page Origin instead of http://localhost: check 2
+            declared: [2]   observed: [2]
+P4          AS-DECLARED  A6 asks for the browser encoding, so no request asks for identity: check 2
+            declared: [2]   observed: [2]
+P5          AS-DECLARED  A9 moves to 50 s, inside the 60 s TTL, so the "past the TTL" request is a hit: check 3
+            declared: [3]   observed: [3]
+P6          AS-DECLARED  A8 moves to 65 s, past the TTL, so the "late hit" is a miss: check 3
+            declared: [3]   observed: [3]
+P7          AS-DECLARED  B1, the request that populates the second URL, sends the page Origin like B2: check 2 (the echo test needs a different populating Origin)
+            declared: [2]   observed: [2]
+P8          AS-DECLARED  the vendor rows C1 and C2 ask the relay instead of the vendor: check 1
+            declared: [1]   observed: [1]
+P9          AS-DECLARED  A5 shares A4's time, so two steps are not strictly ordered: check 3
+            declared: [3]   observed: [3]
+S1          AS-DECLARED  summarizeHeaders drops every x- header (an allow-list by another name): x-field-proxy, the discriminator, is gone: check 4, and check 9 reads x-field-proxy off the after-headers row
+            declared: [4, 9]   observed: [4, 9]
+S2          AS-DECLARED  summarizeHeaders records whole cookies, not their names: check 4 sees the value and the wrong names
+            declared: [4]   observed: [4]
+S3          AS-DECLARED  summarizeHeaders stops sorting the names: check 4
+            declared: [4]   observed: [4]
+S4          AS-DECLARED  summarizeHeaders never cuts a long value: check 4
+            declared: [4]   observed: [4]
+S5          AS-DECLARED  summarizeHeaders stops lowercasing the names, so a mixed-case header is not found under its lowercase name: check 4
+            declared: [4]   observed: [4]
+G1          AS-DECLARED  signature omits x-field-proxy, the one header that tells a built answer from a cached one: check 5
+            declared: [5]   observed: [5]
+G2          AS-DECLARED  signature reads acao from the allow-methods header: check 5
+            declared: [5]   observed: [5]
+G3          AS-DECLARED  signature prints nothing, not a dash, for an absent header: check 5
+            declared: [5]   observed: [5]
+G4          AS-DECLARED  signature drops the age: check 5
+            declared: [5]   observed: [5]
+L1          AS-DECLARED  looked counts only a 2xx: check 6 (a 403 and a 502 are looks)
+            declared: [6]   observed: [6]
+L2          AS-DECLARED  looked counts a row that got no answer: check 6, the lost D2 look reads as a look (check 7), and check 8 asserts a before-response cut is NOT a look
+            declared: [6, 7, 8]   observed: [6, 7, 8]
+C1          AS-DECLARED  coverage exits 0 whatever it counted: check 7
+            declared: [7]   observed: [7]
+C2          AS-DECLARED  coverage compares the count to the rows it was given, not to the requests declared: a run cut short at 12 of 23 exits 0 (check 7)
+            declared: [7]   observed: [7]
+C3          AS-DECLARED  coverage prints the rows it was given as the denominator: "checked 12 of 12" for a run cut short (check 7)
+            declared: [7]   observed: [7]
+P10         AS-DECLARED  F1 loses its abort, so F is a plain miss and three aborts become two: check 1 (exactly F1, G1, H1 carry one) and check 7 (23 answers expected, not 24)
+            declared: [1, 7]   observed: [1, 7]
+P11         AS-DECLARED  F2 moves to 0.5 s after the cut request instead of 4 s (an entry not yet filled): check 3
+            declared: [3]   observed: [3]
+P12         AS-DECLARED  F3 moves to 70 s after the cut request, past the 60 s TTL: check 3
+            declared: [3]   observed: [3]
+P13         AS-DECLARED  G asks the same URL as F, so the G window reads the entry F left: check 1 (five windows, five URLs)
+            declared: [1]   observed: [1]
+P14         AS-DECLARED  H1 is cut before the answer instead of after the headers: check 1 (its kind is declared) and check 7 (22 answers expected, not 23)
+            declared: [1, 7]   observed: [1, 7]
+P15         AS-DECLARED  F1 is cut 5 s after the write, long after a miss has answered, so the cut could never land: check 1 (afterMs at most 250)
+            declared: [1]   observed: [1]
+P16         AS-DECLARED  F2 sends no Origin, so the read after the cut is not read as the page: check 2
+            declared: [2]   observed: [2]
+Q1          AS-DECLARED  answerCoverage stops matching rows to the plan, so a void cut row that got an answer is counted as a look: 24 of 23 (check 7)
+            declared: [7]   observed: [7]
+A1          AS-DECLARED  answersExpected counts every step, the two cut before the answer included: check 7 (25, not 23)
+            declared: [7]   observed: [7]
+Z1          AS-DECLARED  abortCoverage exits 0 whatever landed: check 7
+            declared: [7]   observed: [7]
+Z2          AS-DECLARED  abortCoverage takes its denominator from the rows, so a run that died before the cut reads "0 of 0": check 7
+            declared: [7]   observed: [7]
+Z3          AS-DECLARED  abortCoverage counts any row that carries an abort object as landed, a void window and a cut with no verdict included: check 7
+            declared: [7]   observed: [7]
+X1          AS-DECLARED  the before-response cut records its row but never destroys the socket: the server answers normally, so it never saw the client leave: check 8
+            declared: [8]   observed: [8]
+X2          AS-DECLARED  the before-response cut row says honoured:false although it cut: check 8
+            declared: [8]   observed: [8]
+X3          AS-DECLARED  the before-response cut stops checking whether the answer has started, so it cuts a body in flight and calls it landed: check 8
+            declared: [8]   observed: [8]
+X4          AS-DECLARED  the before-response cut ignores afterMs and always cuts at 100 ms: check 8 (atMs must sit near the 400 ms asked)
+            declared: [8]   observed: [8]
+X5          AS-DECLARED  the before-response clock starts when the request is created, not when it is written: a slow DNS lookup is cut before the server has been asked anything: check 8
+            declared: [8]   observed: [8]
+X6          AS-DECLARED  the after-headers cut records its row but never destroys the socket: the server finishes normally: check 9
+            declared: [9]   observed: [9]
+X7          AS-DECLARED  the after-headers row drops the status: not a look, and the status is asserted: check 9
+            declared: [9]   observed: [9]
+X8          AS-DECLARED  the after-headers row says honoured:false although it cut: check 9
+            declared: [9]   observed: [9]
+X9          AS-DECLARED  every full read gets an abort field, a request with no abort included: check 9 (the control carries none)
+            declared: [9]   observed: [9]
+X10         AS-DECLARED  the moment of writing is never recorded, so the cut cannot say how long after the write it landed: check 8
+            declared: [8]   observed: [8]
+
+coverage: 46 of 46 runs (45 mutants, 1 control); anchors unique and applied: 45 of 45; 46 of 46 behaved exactly as declared
+exit 0
