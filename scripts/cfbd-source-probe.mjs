@@ -311,7 +311,7 @@ if (!KEY) {
 // ESPN's own college football board for the Saturdays asked (DATES, comma separated YYYY-MM-DD; default the last three), in the FORM the relay reads (src/index.js, handleV2Games: scoreboard?dates=YYYYMMDD,
 // no query: V2_LEAGUES.cfb has no espnQuery) and, for the event counts only, the FBS form (groups=80). No key goes to ESPN.
 const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard'
-const DATES = (process.env.DATES || '').split(',').map((x) => x.trim()).filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(x))
+const DATES = (process.env.DATES === undefined ? [] : process.env.DATES.split(',')).map((x) => x.trim()).filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(x))
 const dates = DATES.length ? DATES : lastSaturdays(new Date(), 3)
 async function espn(url) {
   try { const r = await fetch(url, { signal: AbortSignal.timeout(45000) }); return r.ok ? await r.json() : { error: 'HTTP ' + r.status } } catch (e) { return { error: String(e && e.message).slice(0, 80) } }
