@@ -1,0 +1,50 @@
+name: FD CORS lifecycle probe
+
+# Dispatch-only, NO schedule. What the DEPLOYED relay puts on a GET /fd/matches answer across one cache lifetime (a miss, then hits under four Origins, then a miss again past the 60 s TTL), what it
+# does for a second upstream (FPL), and what api.football-data.org puts on its own answer when asked without a token. Opened by jubilant-bassoon's Layer 3 CDP capture (run 47261068445, 2026-12-04):
+# the page's /fd/matches request is refused by the browser on every cache hit, corsError AllowOriginMismatch, failedParameter http://localhost, and the hit carries neither x-field-proxy nor
+# x-cache-ttl although relayFetch sets both on every answer it builds. scripts/fd-cors-lifecycle-probe.mjs says what is known, what is asked, and the readings it declares before the first run.
+# The sandbox reaches neither workers.dev nor api.football-data.org, and the FIELD_Handoff relay probe tool does not list /fd/matches, so this is the way to look. The probe records and does not
+# conclude; its last line says how many of how many requests it checked, and the run goes red (exit 2) if any request got no answer, so a look that did not look cannot read as one.
+# No secret is used: the vendor is asked without a token and the relay is asked as any browser would.
+# scripts/mutate-fd-cors-lifecycle-probe.mjs mutates the probe's own checks (23 mutants, every one declared before the run) and runs first in this job.
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+# One run at a time: every run writes outbox/fd-cors-lifecycle-probe-latest.txt, a fixed name, so overlapping dispatches would conflict on it, and two runs on one URL would hit each other's cache.
+concurrency:
+  group: fd-cors-lifecycle-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: The instrument proves itself first
+        run: |
+          node scripts/fd-cors-lifecycle-probe.mjs --self-test
+          node scripts/mutate-fd-cors-lifecycle-probe.mjs
+      - name: Ask the deployed relay across one cache lifetime, and the vendor directly
+        run: |
+          # Date, minute and run id: a name two runs can share is a name two runs overwrite (jubilant-bassoon layer-suites-probe run 47243030377: success, artifacts lost).
+          STAMP="$(date -u +%Y-%m-%dT%H%MZ)-${GITHUB_RUN_ID}"
+          node scripts/fd-cors-lifecycle-probe.mjs --json-out "outbox/fd-cors-lifecycle-probe-${STAMP}.json" 2>&1 | tee outbox/fd-cors-lifecycle-probe-latest.txt
+          exit ${PIPESTATUS[0]}
+      # The repo's one commit-with-retry loop (scripts/probe-commit-retry.sh), as datamuse-egress-probe.yml calls it: a conflict on a regenerated -latest.txt keeps THIS run's copy, a rebase that
+      # cannot resolve is aborted to a clean branch, a pathspec that matches nothing is skipped, and success is the push itself.
+      - name: Commit the artifact
+        if: always()
+        env:
+          PROBE_AUTHOR_NAME: fd-cors-lifecycle-probe
+          PROBE_AUTHOR_EMAIL: actions@github.com
+          PROBE_PATHS: outbox/fd-cors-lifecycle-probe-latest.txt outbox/fd-cors-lifecycle-probe-*.json
+        run: |
+          bash scripts/probe-commit-retry.sh "probe: fd cors lifecycle of the deployed relay"

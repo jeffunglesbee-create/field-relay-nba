@@ -1,0 +1,53 @@
+precondition OK  src/index.js fdCacheTtl(plan path) equals the probe FD_TTL_S (60 vs 60)
+precondition OK  src/index.js fdAllowed accepts the plan path (true)
+precondition OK  src/index.js fplAllowed accepts /fixtures?event=38 (true)
+precondition OK  the probe declares the page origin that failed (jubilant-bassoon liveUrl) (https://jubilant-bassoon.jeffunglesbee.workers.dev)
+control     AS-DECLARED  7 checks, all PASS
+P1          AS-DECLARED  group B asks the same URL as group A: check 1 (B must be a different day)
+            declared: [1]   observed: [1]
+P2          AS-DECLARED  A4 sends no Origin instead of https://example.org: check 2
+            declared: [2]   observed: [2]
+P3          AS-DECLARED  A3 sends the page Origin instead of http://localhost: check 2
+            declared: [2]   observed: [2]
+P4          AS-DECLARED  A6 asks for the browser encoding, so no request asks for identity: check 2
+            declared: [2]   observed: [2]
+P5          AS-DECLARED  A9 moves to 50 s, inside the 60 s TTL, so the "past the TTL" request is a hit: check 3
+            declared: [3]   observed: [3]
+P6          AS-DECLARED  A8 moves to 65 s, past the TTL, so the "late hit" is a miss: check 3
+            declared: [3]   observed: [3]
+P7          AS-DECLARED  B1, the request that populates the second URL, sends the page Origin like B2: check 2 (the echo test needs a different populating Origin)
+            declared: [2]   observed: [2]
+P8          AS-DECLARED  the vendor rows C1 and C2 ask the relay instead of the vendor: check 1
+            declared: [1]   observed: [1]
+P9          AS-DECLARED  A5 shares A4's time, so two steps are not strictly ordered: check 3
+            declared: [3]   observed: [3]
+S1          AS-DECLARED  summarizeHeaders drops every x- header (an allow-list by another name): x-field-proxy, the discriminator, is gone: check 4
+            declared: [4]   observed: [4]
+S2          AS-DECLARED  summarizeHeaders records whole cookies, not their names: check 4 sees the value and the wrong names
+            declared: [4]   observed: [4]
+S3          AS-DECLARED  summarizeHeaders stops sorting the names: check 4
+            declared: [4]   observed: [4]
+S4          AS-DECLARED  summarizeHeaders never cuts a long value: check 4
+            declared: [4]   observed: [4]
+S5          AS-DECLARED  summarizeHeaders stops lowercasing the names, so a mixed-case header is not found under its lowercase name: check 4
+            declared: [4]   observed: [4]
+G1          AS-DECLARED  signature omits x-field-proxy, the one header that tells a built answer from a cached one: check 5
+            declared: [5]   observed: [5]
+G2          AS-DECLARED  signature reads acao from the allow-methods header: check 5
+            declared: [5]   observed: [5]
+G3          AS-DECLARED  signature prints nothing, not a dash, for an absent header: check 5
+            declared: [5]   observed: [5]
+G4          AS-DECLARED  signature drops the age: check 5
+            declared: [5]   observed: [5]
+L1          AS-DECLARED  looked counts only a 2xx: check 6 (a 403 and a 502 are looks)
+            declared: [6]   observed: [6]
+L2          AS-DECLARED  looked counts a row that got no answer: check 6, and the 15-of-16 count reads 16 of 16 (check 7)
+            declared: [6, 7]   observed: [6, 7]
+C1          AS-DECLARED  coverage exits 0 whatever it counted: check 7
+            declared: [7]   observed: [7]
+C2          AS-DECLARED  coverage compares the count to the rows it was given, not to the requests declared: a run cut short at 12 of 16 exits 0 (check 7)
+            declared: [7]   observed: [7]
+C3          AS-DECLARED  coverage prints the rows it was given as the denominator: "checked 12 of 12" for a run cut short (check 7)
+            declared: [7]   observed: [7]
+
+coverage: 24 of 24 runs (23 mutants, 1 control); anchors unique and applied: 23 of 23; 24 of 24 behaved exactly as declared

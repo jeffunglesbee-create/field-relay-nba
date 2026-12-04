@@ -1,0 +1,266 @@
+{
+  "coverage": "coverage: 24 of 24 runs (23 mutants, 1 control); anchors unique and applied: 23 of 23; 24 of 24 behaved exactly as declared",
+  "rows": [
+    {
+      "id": "control",
+      "broken": [],
+      "observed": [],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "P1",
+      "why": "group B asks the same URL as group A: check 1 (B must be a different day)",
+      "broken": [
+        1
+      ],
+      "observed": [
+        1
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "P2",
+      "why": "A4 sends no Origin instead of https://example.org: check 2",
+      "broken": [
+        2
+      ],
+      "observed": [
+        2
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "P3",
+      "why": "A3 sends the page Origin instead of http://localhost: check 2",
+      "broken": [
+        2
+      ],
+      "observed": [
+        2
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "P4",
+      "why": "A6 asks for the browser encoding, so no request asks for identity: check 2",
+      "broken": [
+        2
+      ],
+      "observed": [
+        2
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "P5",
+      "why": "A9 moves to 50 s, inside the 60 s TTL, so the \"past the TTL\" request is a hit: check 3",
+      "broken": [
+        3
+      ],
+      "observed": [
+        3
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "P6",
+      "why": "A8 moves to 65 s, past the TTL, so the \"late hit\" is a miss: check 3",
+      "broken": [
+        3
+      ],
+      "observed": [
+        3
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "P7",
+      "why": "B1, the request that populates the second URL, sends the page Origin like B2: check 2 (the echo test needs a different populating Origin)",
+      "broken": [
+        2
+      ],
+      "observed": [
+        2
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "P8",
+      "why": "the vendor rows C1 and C2 ask the relay instead of the vendor: check 1",
+      "broken": [
+        1
+      ],
+      "observed": [
+        1
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "P9",
+      "why": "A5 shares A4's time, so two steps are not strictly ordered: check 3",
+      "broken": [
+        3
+      ],
+      "observed": [
+        3
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "S1",
+      "why": "summarizeHeaders drops every x- header (an allow-list by another name): x-field-proxy, the discriminator, is gone: check 4",
+      "broken": [
+        4
+      ],
+      "observed": [
+        4
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "S2",
+      "why": "summarizeHeaders records whole cookies, not their names: check 4 sees the value and the wrong names",
+      "broken": [
+        4
+      ],
+      "observed": [
+        4
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "S3",
+      "why": "summarizeHeaders stops sorting the names: check 4",
+      "broken": [
+        4
+      ],
+      "observed": [
+        4
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "S4",
+      "why": "summarizeHeaders never cuts a long value: check 4",
+      "broken": [
+        4
+      ],
+      "observed": [
+        4
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "S5",
+      "why": "summarizeHeaders stops lowercasing the names, so a mixed-case header is not found under its lowercase name: check 4",
+      "broken": [
+        4
+      ],
+      "observed": [
+        4
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "G1",
+      "why": "signature omits x-field-proxy, the one header that tells a built answer from a cached one: check 5",
+      "broken": [
+        5
+      ],
+      "observed": [
+        5
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "G2",
+      "why": "signature reads acao from the allow-methods header: check 5",
+      "broken": [
+        5
+      ],
+      "observed": [
+        5
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "G3",
+      "why": "signature prints nothing, not a dash, for an absent header: check 5",
+      "broken": [
+        5
+      ],
+      "observed": [
+        5
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "G4",
+      "why": "signature drops the age: check 5",
+      "broken": [
+        5
+      ],
+      "observed": [
+        5
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "L1",
+      "why": "looked counts only a 2xx: check 6 (a 403 and a 502 are looks)",
+      "broken": [
+        6
+      ],
+      "observed": [
+        6
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "L2",
+      "why": "looked counts a row that got no answer: check 6, and the 15-of-16 count reads 16 of 16 (check 7)",
+      "broken": [
+        6,
+        7
+      ],
+      "observed": [
+        6,
+        7
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "C1",
+      "why": "coverage exits 0 whatever it counted: check 7",
+      "broken": [
+        7
+      ],
+      "observed": [
+        7
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "C2",
+      "why": "coverage compares the count to the rows it was given, not to the requests declared: a run cut short at 12 of 16 exits 0 (check 7)",
+      "broken": [
+        7
+      ],
+      "observed": [
+        7
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "C3",
+      "why": "coverage prints the rows it was given as the denominator: \"checked 12 of 12\" for a run cut short (check 7)",
+      "broken": [
+        7
+      ],
+      "observed": [
+        7
+      ],
+      "status": "AS-DECLARED"
+    }
+  ]
+}
