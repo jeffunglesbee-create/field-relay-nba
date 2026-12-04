@@ -507,6 +507,16 @@ jobs:
           node scripts/mutate-dead-pairs.mjs
           node scripts/seed-dead-pairs.mjs --self-test
 
+      # A GATE THAT CANNOT STOP THE SPEND. The fill workflow put the ledger's check, mutation run and self-test in front
+      # of its Fill step, and the Fill step kept the `if: always()` it had been born with, so a red gate stopped nothing.
+      # Found 2026-12-04 (docs/CC-CMD-2026-12-04-fill-spends-after-its-own-gate-fails.md). This holds every step that
+      # names ODDS_API_KEY to the steps before it, across all workflows, and its harness proves it can fail.
+      - name: A step that spends vendor credits cannot run after a failed gate
+        run: |
+          node scripts/check-spend-after-gate.mjs --self-test
+          node scripts/check-spend-after-gate.mjs
+          node scripts/mutate-spend-after-gate.mjs
+
       - name: No claim is wider than its declared scope
         run: |
           node scripts/check-scope-claims.mjs --self-test

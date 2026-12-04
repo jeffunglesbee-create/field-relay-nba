@@ -58,9 +58,14 @@ jobs:
           node scripts/mutate-dead-pairs.mjs
           node scripts/seed-dead-pairs.mjs --self-test
 
+      # NO `if: always()` ON THIS STEP. It was here from the workflow's first commit (59d1f38b, 2026-09-15), before
+      # any gate stood in front of it, and it outlived the gate: a red check, mutation run or self-test above still let
+      # this step run, and with `apply` it spent 20 credits a pair on logic that had just failed its own checks
+      # (docs/CC-CMD-2026-12-04-fill-spends-after-its-own-gate-fails.md). The log of a failed run is still committed:
+      # that step below carries its own always(). scripts/check-spend-after-gate.mjs holds every step that names
+      # ODDS_API_KEY to this.
       - name: Fill
         shell: bash
-        if: always()
         env:
           RELAY_SHARED_SECRET: ${{ secrets.RELAY_SHARED_SECRET }}
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
