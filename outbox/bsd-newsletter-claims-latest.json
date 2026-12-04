@@ -1,28 +1,34 @@
 {
-  "ts": "2026-11-03T16:11:39.577Z",
+  "ts": "2026-12-04T06:49:41.174Z",
   "base": "https://sports.bzzoiro.com",
-  "date": "2026-11-03",
+  "date": "2026-12-04",
   "tokenPresent": true,
   "claims": {
     "liveStates": {
       "status": {
-        "notstarted": 25,
-        "postponed": 3,
-        "cancelled": 2,
-        "1st_half": 1,
-        "finished": 4
+        "notstarted": 47,
+        "finished": 1
       },
       "period": {
-        "": 30,
-        "1T": 1,
-        "FT": 4
+        "": 47,
+        "FT": 1
       },
       "pagesWalked": 1,
-      "eventsSeen": 35,
+      "eventsSeen": 48,
       "truncated": false,
-      "reportedCount": 35,
+      "reportedCount": 48,
       "sampleFields": [
         "attendance",
+        "away_coach",
+        "away_coach.country",
+        "away_coach.defensive_line",
+        "away_coach.id",
+        "away_coach.name",
+        "away_coach.preferred_formation",
+        "away_coach.pressing_intensity",
+        "away_coach.short_name",
+        "away_coach.tactical_profile",
+        "away_coach.top_styles",
         "away_coach_id",
         "away_score",
         "away_score_ht",
@@ -54,6 +60,16 @@
         "head_to_head.recent_matches[].score",
         "head_to_head.total_matches",
         "highlights",
+        "home_coach",
+        "home_coach.country",
+        "home_coach.defensive_line",
+        "home_coach.id",
+        "home_coach.name",
+        "home_coach.preferred_formation",
+        "home_coach.pressing_intensity",
+        "home_coach.short_name",
+        "home_coach.tactical_profile",
+        "home_coach.top_styles",
         "home_coach_id",
         "home_score",
         "home_score_ht",
@@ -86,26 +102,17 @@
         "weather.wind_speed",
         "websocket_plus"
       ],
-      "liveStatus": {
-        "finished": 1,
-        "inprogress": 1
-      },
-      "livePeriod": {
-        "FT": 1,
-        "1st_half": 1
-      },
+      "liveStatus": {},
+      "livePeriod": {},
       "newsletterStates": {
         "halftime": [],
         "extraTime": [],
-        "noResult": [
-          "postponed",
-          "cancelled"
-        ]
+        "noResult": []
       },
       "newsletterStatesEvidence": {
-        "rowsSampled": 35,
-        "liveRowsSampled": 2,
-        "inPlayRowsSampled": 2,
+        "rowsSampled": 48,
+        "liveRowsSampled": 0,
+        "inPlayRowsSampled": 0,
         "meaningOfEmpty": "not observed in this sample — NOT evidence the state is absent from the feed",
         "observedOutOfBand": {
           "halftime": {
@@ -123,54 +130,17 @@
       }
     },
     "odds": {
-      "eventId": 606255,
-      "eventStatus": "finished",
-      "marketKeys": [
-        "1x2",
-        "asian_handicap",
-        "btts",
-        "double_chance",
-        "draw_no_bet",
-        "over_under_05",
-        "over_under_15",
-        "over_under_25",
-        "over_under_35"
-      ],
-      "marketCount": 9,
-      "bookmakersCount": 25,
-      "totalOdds": 287,
-      "bookmakersPerMarket": {
-        "btts": 16,
-        "draw_no_bet": 11,
-        "asian_handicap": 8,
-        "1x2": 16,
-        "double_chance": 5,
-        "over_under_15": 4,
-        "over_under_25": 4,
-        "over_under_35": 2,
-        "over_under_05": 2
-      },
-      "newsletterFields": {
-        "btts": [
-          "btts"
-        ],
-        "drawNoBet": [
-          "draw_no_bet"
-        ],
-        "europeanHandicap": [],
-        "openingPriceFields": [],
-        "movementFields": [
-          "movement (x195)"
-        ]
-      }
+      "eventId": null,
+      "eventStatus": null,
+      "blocked": "no live event available to read odds from"
     },
     "seedIds": {
-      "eventId": 606255,
-      "teamId": 1911,
-      "coachId": 4466,
-      "refereeId": 2100,
-      "venueId": 1654,
-      "seasonId": 1570
+      "eventId": 656566,
+      "teamId": 4642,
+      "coachId": 2699,
+      "refereeId": null,
+      "venueId": null,
+      "seasonId": 1586
     },
     "apiIndex": [
       {
@@ -180,50 +150,13 @@
       },
       {
         "path": "/api/",
-        "status": 200,
-        "bytes": 847,
-        "topLevelKeys": [
-          "leagues",
-          "teams",
-          "events",
-          "fixtures",
-          "matches",
-          "live",
-          "predictions",
-          "players",
-          "player-stats",
-          "odds",
-          "managers",
-          "seasons",
-          "venues",
-          "social",
-          "tv-channels",
-          "broadcasts"
-        ],
-        "keyCount": 16,
-        "declaredEndpoints": {
-          "leagues": "https://sports.bzzoiro.com/api/leagues/",
-          "teams": "https://sports.bzzoiro.com/api/teams/",
-          "events": "https://sports.bzzoiro.com/api/events/",
-          "fixtures": "https://sports.bzzoiro.com/api/fixtures/",
-          "matches": "https://sports.bzzoiro.com/api/matches/",
-          "live": "https://sports.bzzoiro.com/api/live/",
-          "predictions": "https://sports.bzzoiro.com/api/predictions/",
-          "players": "https://sports.bzzoiro.com/api/players/",
-          "player-stats": "https://sports.bzzoiro.com/api/player-stats/",
-          "odds": "https://sports.bzzoiro.com/api/odds/",
-          "managers": "https://sports.bzzoiro.com/api/managers/",
-          "seasons": "https://sports.bzzoiro.com/api/seasons/",
-          "venues": "https://sports.bzzoiro.com/api/venues/",
-          "social": "https://sports.bzzoiro.com/api/social/",
-          "tv-channels": "https://sports.bzzoiro.com/api/tv-channels/",
-          "broadcasts": "https://sports.bzzoiro.com/api/broadcasts/"
-        }
+        "status": 410,
+        "bytes": 178
       },
       {
         "path": "/api/schema/",
         "status": 200,
-        "bytes": 1284655,
+        "bytes": 1321721,
         "topLevelKeys": [
           "openapi",
           "info",
@@ -283,6 +216,7 @@
           "/api/v2/events/{id}/broadcasts/",
           "/api/v2/events/{id}/commentary/",
           "/api/v2/events/{id}/h2h/",
+          "/api/v2/events/{id}/heatmaps/",
           "/api/v2/events/{id}/incidents/",
           "/api/v2/events/{id}/lineups/",
           "/api/v2/events/{id}/metadata/",
@@ -298,6 +232,7 @@
           "/api/v2/leagues/{id}/",
           "/api/v2/leagues/{id}/bestxi/{season_id}/",
           "/api/v2/leagues/{id}/bestxi/{season_id}/{round_number}/",
+          "/api/v2/leagues/{id}/projections/",
           "/api/v2/leagues/{id}/season/",
           "/api/v2/leagues/{id}/seasons/",
           "/api/v2/leagues/{id}/seasons/{season_id}/venues/",
@@ -309,18 +244,24 @@
           "/api/v2/managers/{id}/career/",
           "/api/v2/managers/{id}/matches/",
           "/api/v2/managers/{id}/social/",
+          "/api/v2/next-goal/",
+          "/api/v2/next-goal/calls/",
+          "/api/v2/next-goal/{event_id}/",
           "/api/v2/odds/",
           "/api/v2/odds/best/",
           "/api/v2/odds/{id}/",
           "/api/v2/players/",
           "/api/v2/players/{id}/",
           "/api/v2/players/{id}/career/",
+          "/api/v2/players/{id}/market-value/",
           "/api/v2/players/{id}/national-team/",
           "/api/v2/players/{id}/social/",
           "/api/v2/players/{id}/stats/",
           "/api/v2/players/{id}/transfers/",
           "/api/v2/predictions/",
           "/api/v2/predictions/{id}/",
+          "/api/v2/ratings/",
+          "/api/v2/ratings/{team_id}/history/",
           "/api/v2/referees/",
           "/api/v2/referees/{id}/",
           "/api/v2/referees/{id}/matches/",
@@ -439,6 +380,7 @@
           "/tennis/api/v2/matches/{id}/h2h/",
           "/tennis/api/v2/matches/{id}/odds/",
           "/tennis/api/v2/matches/{id}/point-by-point/",
+          "/tennis/api/v2/matches/{id}/win-probability/",
           "/tennis/api/v2/players/",
           "/tennis/api/v2/players/{id}/",
           "/tennis/api/v2/predictions/",
@@ -471,27 +413,28 @@
       {
         "path": "/docs/",
         "status": 200,
-        "bytes": 65692,
+        "bytes": 70332,
         "nonJsonHead": "\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-widt"
       },
       {
         "path": "/api/docs/",
-        "status": 406,
-        "bytes": 18
+        "status": 200,
+        "bytes": 5770,
+        "nonJsonHead": "<!DOCTYPE html>\n<html>\n  <head>\n    \n    <title>Bzzoiro Sports Data API</title>\n    <meta charset=\"utf-8\">\n    <meta nam"
       }
     ],
     "squadManagerReferee": [
       {
         "label": "squad (team)",
-        "path": "/api/v2/teams/1911/squad/",
+        "path": "/api/v2/teams/4642/squad/",
         "status": 200,
-        "bytes": 8996,
+        "bytes": 10606,
         "topLevelKeys": [
           "team_id",
           "count",
           "players"
         ],
-        "fieldCount": 13,
+        "fieldCount": 15,
         "injuryFields": [
           "injury_type",
           "injury_expected_return"
@@ -503,9 +446,9 @@
       },
       {
         "label": "team",
-        "path": "/api/v2/teams/1911/",
+        "path": "/api/v2/teams/4642/",
         "status": 200,
-        "bytes": 118,
+        "bytes": 113,
         "topLevelKeys": [
           "id",
           "name",
@@ -521,9 +464,9 @@
       },
       {
         "label": "lineups (event)",
-        "path": "/api/v2/events/606255/lineups/",
+        "path": "/api/v2/events/656566/lineups/",
         "status": 200,
-        "bytes": 5845,
+        "bytes": 5701,
         "topLevelKeys": [
           "event_id",
           "lineup_status",
@@ -532,7 +475,7 @@
           "unavailable_players",
           "updated_at"
         ],
-        "fieldCount": 50,
+        "fieldCount": 46,
         "injuryFields": [],
         "returnFields": [
           "beta",
@@ -548,14 +491,14 @@
         "label": "managers list",
         "path": "/api/v2/managers/",
         "status": 200,
-        "bytes": 20074,
+        "bytes": 50426,
         "topLevelKeys": [
           "count",
           "next",
           "previous",
           "results"
         ],
-        "fieldCount": 23,
+        "fieldCount": 42,
         "injuryFields": [],
         "returnFields": [],
         "retiredFields": []
@@ -568,9 +511,9 @@
       },
       {
         "label": "manager by id",
-        "path": "/api/v2/managers/4466/",
+        "path": "/api/v2/managers/2699/",
         "status": 200,
-        "bytes": 417,
+        "bytes": 1298,
         "topLevelKeys": [
           "id",
           "name",
@@ -588,14 +531,14 @@
           "avg_goals_conceded",
           "avg_possession"
         ],
-        "fieldCount": 19,
+        "fieldCount": 48,
         "injuryFields": [],
         "returnFields": [],
         "retiredFields": []
       },
       {
         "label": "coach by id",
-        "path": "/api/v2/coaches/4466/",
+        "path": "/api/v2/coaches/2699/",
         "status": 404,
         "bytes": 53
       },
@@ -603,7 +546,7 @@
         "label": "referees list",
         "path": "/api/v2/referees/",
         "status": 200,
-        "bytes": 16529,
+        "bytes": 16561,
         "topLevelKeys": [
           "count",
           "next",
@@ -611,33 +554,6 @@
           "results"
         ],
         "fieldCount": 19,
-        "injuryFields": [],
-        "returnFields": [],
-        "retiredFields": []
-      },
-      {
-        "label": "referee by id",
-        "path": "/api/v2/referees/2100/",
-        "status": 200,
-        "bytes": 328,
-        "topLevelKeys": [
-          "id",
-          "name",
-          "country",
-          "nationality_a3",
-          "birthdate",
-          "matches",
-          "total_yellow_cards",
-          "total_red_cards",
-          "avg_yellow_per_match",
-          "avg_red_per_match",
-          "avg_goals_per_match",
-          "avg_fouls_per_match",
-          "career_games",
-          "career_yellow_cards",
-          "career_red_cards"
-        ],
-        "fieldCount": 15,
         "injuryFields": [],
         "returnFields": [],
         "retiredFields": []
@@ -661,11 +577,11 @@
       ],
       "fieldConsumesCount": 13,
       "indexAnswered": true,
-      "offeredCount": 224,
+      "offeredCount": 233,
       "availableUnused": [
-        "/api/",
         "/api/broadcasts/",
         "/api/broadcasts/{id}/",
+        "/api/docs/",
         "/api/events/",
         "/api/events/{id}/",
         "/api/fixtures/",
@@ -710,6 +626,7 @@
         "/api/v2/events/{id}/availability/",
         "/api/v2/events/{id}/commentary/",
         "/api/v2/events/{id}/h2h/",
+        "/api/v2/events/{id}/heatmaps/",
         "/api/v2/events/{id}/metadata/",
         "/api/v2/events/{id}/odds/",
         "/api/v2/events/{id}/player-stats/",
@@ -721,6 +638,7 @@
         "/api/v2/leagues/{id}/",
         "/api/v2/leagues/{id}/bestxi/{season_id}/",
         "/api/v2/leagues/{id}/bestxi/{season_id}/{round_number}/",
+        "/api/v2/leagues/{id}/projections/",
         "/api/v2/leagues/{id}/season/",
         "/api/v2/leagues/{id}/seasons/",
         "/api/v2/leagues/{id}/seasons/{season_id}/venues/",
@@ -732,18 +650,24 @@
         "/api/v2/managers/{id}/career/",
         "/api/v2/managers/{id}/matches/",
         "/api/v2/managers/{id}/social/",
+        "/api/v2/next-goal/",
+        "/api/v2/next-goal/calls/",
+        "/api/v2/next-goal/{event_id}/",
         "/api/v2/odds/",
         "/api/v2/odds/best/",
         "/api/v2/odds/{id}/",
         "/api/v2/players/",
         "/api/v2/players/{id}/",
         "/api/v2/players/{id}/career/",
+        "/api/v2/players/{id}/market-value/",
         "/api/v2/players/{id}/national-team/",
         "/api/v2/players/{id}/social/",
         "/api/v2/players/{id}/stats/",
         "/api/v2/players/{id}/transfers/",
         "/api/v2/predictions/",
         "/api/v2/predictions/{id}/",
+        "/api/v2/ratings/",
+        "/api/v2/ratings/{team_id}/history/",
         "/api/v2/referees/",
         "/api/v2/referees/{id}/",
         "/api/v2/referees/{id}/matches/",
@@ -859,6 +783,7 @@
         "/tennis/api/v2/matches/{id}/h2h/",
         "/tennis/api/v2/matches/{id}/odds/",
         "/tennis/api/v2/matches/{id}/point-by-point/",
+        "/tennis/api/v2/matches/{id}/win-probability/",
         "/tennis/api/v2/players/",
         "/tennis/api/v2/players/{id}/",
         "/tennis/api/v2/predictions/",
@@ -879,12 +804,12 @@
       "consumedAndProven": [
         "/api/v2/events/",
         "/api/v2/events/live/",
-        "/api/v2/events/{id}/lineups/",
-        "/api/v2/events/{id}/odds/comparison/"
+        "/api/v2/events/{id}/lineups/"
       ],
       "consumedAndDeclared": [
         "/api/v2/events/{id}/broadcasts/",
         "/api/v2/events/{id}/incidents/",
+        "/api/v2/events/{id}/odds/comparison/",
         "/api/v2/events/{id}/stats/",
         "/api/v2/tv-channels/{id}/broadcasts/",
         "/tennis/api/v2/matches/",
@@ -897,197 +822,170 @@
       ],
       "claimedButAbsent": [
         "/api/v2/coaches/",
-        "/api/v2/coaches/4466/"
+        "/api/v2/coaches/2699/"
       ]
     }
   },
   "calls": [
     {
-      "path": "/api/v2/events/?date_from=2026-11-03&date_to=2026-11-03&limit=100",
+      "path": "/api/v2/events/?date_from=2026-12-04&date_to=2026-12-04&limit=100",
       "status": 200,
-      "ms": 324,
-      "bytes": 77368,
+      "ms": 378,
+      "bytes": 132846,
       "note": "claim1 events page 0"
     },
     {
       "path": "/api/v2/events/live/",
       "status": 200,
-      "ms": 174,
-      "bytes": 951,
+      "ms": 226,
+      "bytes": 23,
       "note": "claim1 live states"
     },
     {
-      "path": "/api/v2/events/606255/odds/comparison/",
+      "path": "/api/v2/events/?date_from=2026-12-04&date_to=2026-12-04&limit=1",
       "status": 200,
-      "ms": 327,
-      "bytes": 25686,
-      "note": "claim2 odds"
-    },
-    {
-      "path": "/api/v2/events/?date_from=2026-11-03&date_to=2026-11-03&limit=1",
-      "status": 200,
-      "ms": 199,
-      "bytes": 3221,
+      "ms": 285,
+      "bytes": 2283,
       "note": "claim3/4 id seed"
     },
     {
       "path": "/api/v2/",
       "status": 404,
-      "ms": 432,
+      "ms": 228,
       "bytes": 53,
       "note": "api self-description"
     },
     {
       "path": "/api/",
-      "status": 200,
-      "ms": 195,
-      "bytes": 847,
+      "status": 410,
+      "ms": 224,
+      "bytes": 178,
       "note": "api self-description"
     },
     {
       "path": "/api/schema/",
       "status": 200,
-      "ms": 443,
-      "bytes": 1284655,
+      "ms": 779,
+      "bytes": 1321721,
       "note": "api self-description"
     },
     {
       "path": "/api/v2/schema/",
       "status": 404,
-      "ms": 175,
+      "ms": 208,
       "bytes": 53,
       "note": "api self-description"
     },
     {
       "path": "/api/v2/openapi.json",
       "status": 404,
-      "ms": 169,
+      "ms": 213,
       "bytes": 53,
       "note": "api self-description"
     },
     {
       "path": "/docs/",
       "status": 200,
-      "ms": 296,
-      "bytes": 65692,
+      "ms": 418,
+      "bytes": 70332,
       "note": "api self-description"
     },
     {
       "path": "/api/docs/",
-      "status": 406,
-      "ms": 184,
-      "bytes": 18,
+      "status": 200,
+      "ms": 206,
+      "bytes": 5770,
       "note": "api self-description"
     },
     {
-      "path": "/api/v2/teams/1911/squad/",
+      "path": "/api/v2/teams/4642/squad/",
       "status": 200,
-      "ms": 270,
-      "bytes": 8996,
+      "ms": 257,
+      "bytes": 10606,
       "note": "claim3/4 squad (team)"
     },
     {
-      "path": "/api/v2/teams/1911/",
+      "path": "/api/v2/teams/4642/",
       "status": 200,
-      "ms": 194,
-      "bytes": 118,
+      "ms": 232,
+      "bytes": 113,
       "note": "claim3/4 team"
     },
     {
-      "path": "/api/v2/events/606255/lineups/",
+      "path": "/api/v2/events/656566/lineups/",
       "status": 200,
-      "ms": 204,
-      "bytes": 5845,
+      "ms": 227,
+      "bytes": 5701,
       "note": "claim3/4 lineups (event)"
     },
     {
       "path": "/api/v2/managers/",
       "status": 200,
-      "ms": 223,
-      "bytes": 20074,
+      "ms": 254,
+      "bytes": 50426,
       "note": "claim3/4 managers list"
     },
     {
       "path": "/api/v2/coaches/",
       "status": 404,
-      "ms": 182,
+      "ms": 201,
       "bytes": 53,
       "note": "claim3/4 coaches list"
     },
     {
-      "path": "/api/v2/managers/4466/",
+      "path": "/api/v2/managers/2699/",
       "status": 200,
-      "ms": 391,
-      "bytes": 417,
+      "ms": 205,
+      "bytes": 1298,
       "note": "claim3/4 manager by id"
     },
     {
-      "path": "/api/v2/coaches/4466/",
+      "path": "/api/v2/coaches/2699/",
       "status": 404,
-      "ms": 186,
+      "ms": 202,
       "bytes": 53,
       "note": "claim3/4 coach by id"
     },
     {
       "path": "/api/v2/referees/",
       "status": 200,
-      "ms": 10404,
-      "bytes": 16529,
+      "ms": 2467,
+      "bytes": 16561,
       "note": "claim3/4 referees list"
-    },
-    {
-      "path": "/api/v2/referees/2100/",
-      "status": 200,
-      "ms": 198,
-      "bytes": 328,
-      "note": "claim3/4 referee by id"
     }
   ],
   "rateLimit": {},
-  "callsMade": 20,
+  "callsMade": 18,
   "callBudget": 40,
   "summary": {
     "tokenPresent": true,
-    "callsMade": 20,
-    "coverage": "4 newsletter claims attempted; 7 of 9 candidate squad/manager/referee routes returned 200",
+    "callsMade": 18,
+    "coverage": "4 newsletter claims attempted; 6 of 8 candidate squad/manager/referee routes returned 200",
     "claim1_liveStates": {
       "verdict": "ANSWERED",
-      "eventsSeen": 35,
-      "reportedCount": 35,
+      "eventsSeen": 48,
+      "reportedCount": 48,
       "truncated": false,
-      "distinctStatus": 5,
+      "distinctStatus": 2,
       "statusVocabulary": {
-        "notstarted": 25,
-        "postponed": 3,
-        "cancelled": 2,
-        "1st_half": 1,
-        "finished": 4
+        "notstarted": 47,
+        "finished": 1
       },
       "periodVocabulary": {
-        "": 30,
-        "1T": 1,
-        "FT": 4
+        "": 47,
+        "FT": 1
       },
-      "liveStatusVocabulary": {
-        "finished": 1,
-        "inprogress": 1
-      },
-      "livePeriodVocabulary": {
-        "FT": 1,
-        "1st_half": 1
-      },
+      "liveStatusVocabulary": {},
+      "livePeriodVocabulary": {},
       "newsletterStatesFound": {
         "halftime": [],
         "extraTime": [],
-        "noResult": [
-          "postponed",
-          "cancelled"
-        ]
+        "noResult": []
       },
       "newsletterStatesEvidence": {
-        "rowsSampled": 35,
-        "liveRowsSampled": 2,
-        "inPlayRowsSampled": 2,
+        "rowsSampled": 48,
+        "liveRowsSampled": 0,
+        "inPlayRowsSampled": 0,
         "meaningOfEmpty": "not observed in this sample — NOT evidence the state is absent from the feed",
         "observedOutOfBand": {
           "halftime": {
@@ -1105,47 +1003,9 @@
       }
     },
     "claim2_odds": {
-      "verdict": "ANSWERED",
-      "eventId": 606255,
-      "eventStatus": "finished",
-      "marketCount": 9,
-      "marketKeys": [
-        "1x2",
-        "asian_handicap",
-        "btts",
-        "double_chance",
-        "draw_no_bet",
-        "over_under_05",
-        "over_under_15",
-        "over_under_25",
-        "over_under_35"
-      ],
-      "bookmakersCount": 25,
-      "totalOdds": 287,
-      "bookmakersPerMarket": {
-        "btts": 16,
-        "draw_no_bet": 11,
-        "asian_handicap": 8,
-        "1x2": 16,
-        "double_chance": 5,
-        "over_under_15": 4,
-        "over_under_25": 4,
-        "over_under_35": 2,
-        "over_under_05": 2
-      },
-      "newsletterFields": {
-        "btts": [
-          "btts"
-        ],
-        "drawNoBet": [
-          "draw_no_bet"
-        ],
-        "europeanHandicap": [],
-        "openingPriceFields": [],
-        "movementFields": [
-          "movement (x195)"
-        ]
-      }
+      "verdict": "UNKNOWN (no live event available to read odds from)",
+      "eventId": null,
+      "eventStatus": null
     },
     "claim3_squadFields": [
       {
@@ -1231,27 +1091,6 @@
           "previous",
           "results"
         ]
-      },
-      {
-        "label": "referee by id",
-        "status": 200,
-        "topLevelKeys": [
-          "id",
-          "name",
-          "country",
-          "nationality_a3",
-          "birthdate",
-          "matches",
-          "total_yellow_cards",
-          "total_red_cards",
-          "avg_yellow_per_match",
-          "avg_red_per_match",
-          "avg_goals_per_match",
-          "avg_fouls_per_match",
-          "career_games",
-          "career_yellow_cards",
-          "career_red_cards"
-        ]
       }
     ],
     "surfaceDiff": {
@@ -1272,11 +1111,11 @@
       ],
       "fieldConsumesCount": 13,
       "indexAnswered": true,
-      "offeredCount": 224,
+      "offeredCount": 233,
       "availableUnused": [
-        "/api/",
         "/api/broadcasts/",
         "/api/broadcasts/{id}/",
+        "/api/docs/",
         "/api/events/",
         "/api/events/{id}/",
         "/api/fixtures/",
@@ -1321,6 +1160,7 @@
         "/api/v2/events/{id}/availability/",
         "/api/v2/events/{id}/commentary/",
         "/api/v2/events/{id}/h2h/",
+        "/api/v2/events/{id}/heatmaps/",
         "/api/v2/events/{id}/metadata/",
         "/api/v2/events/{id}/odds/",
         "/api/v2/events/{id}/player-stats/",
@@ -1332,6 +1172,7 @@
         "/api/v2/leagues/{id}/",
         "/api/v2/leagues/{id}/bestxi/{season_id}/",
         "/api/v2/leagues/{id}/bestxi/{season_id}/{round_number}/",
+        "/api/v2/leagues/{id}/projections/",
         "/api/v2/leagues/{id}/season/",
         "/api/v2/leagues/{id}/seasons/",
         "/api/v2/leagues/{id}/seasons/{season_id}/venues/",
@@ -1343,18 +1184,24 @@
         "/api/v2/managers/{id}/career/",
         "/api/v2/managers/{id}/matches/",
         "/api/v2/managers/{id}/social/",
+        "/api/v2/next-goal/",
+        "/api/v2/next-goal/calls/",
+        "/api/v2/next-goal/{event_id}/",
         "/api/v2/odds/",
         "/api/v2/odds/best/",
         "/api/v2/odds/{id}/",
         "/api/v2/players/",
         "/api/v2/players/{id}/",
         "/api/v2/players/{id}/career/",
+        "/api/v2/players/{id}/market-value/",
         "/api/v2/players/{id}/national-team/",
         "/api/v2/players/{id}/social/",
         "/api/v2/players/{id}/stats/",
         "/api/v2/players/{id}/transfers/",
         "/api/v2/predictions/",
         "/api/v2/predictions/{id}/",
+        "/api/v2/ratings/",
+        "/api/v2/ratings/{team_id}/history/",
         "/api/v2/referees/",
         "/api/v2/referees/{id}/",
         "/api/v2/referees/{id}/matches/",
@@ -1470,6 +1317,7 @@
         "/tennis/api/v2/matches/{id}/h2h/",
         "/tennis/api/v2/matches/{id}/odds/",
         "/tennis/api/v2/matches/{id}/point-by-point/",
+        "/tennis/api/v2/matches/{id}/win-probability/",
         "/tennis/api/v2/players/",
         "/tennis/api/v2/players/{id}/",
         "/tennis/api/v2/predictions/",
@@ -1490,12 +1338,12 @@
       "consumedAndProven": [
         "/api/v2/events/",
         "/api/v2/events/live/",
-        "/api/v2/events/{id}/lineups/",
-        "/api/v2/events/{id}/odds/comparison/"
+        "/api/v2/events/{id}/lineups/"
       ],
       "consumedAndDeclared": [
         "/api/v2/events/{id}/broadcasts/",
         "/api/v2/events/{id}/incidents/",
+        "/api/v2/events/{id}/odds/comparison/",
         "/api/v2/events/{id}/stats/",
         "/api/v2/tv-channels/{id}/broadcasts/",
         "/tennis/api/v2/matches/",
@@ -1508,7 +1356,7 @@
       ],
       "claimedButAbsent": [
         "/api/v2/coaches/",
-        "/api/v2/coaches/4466/"
+        "/api/v2/coaches/2699/"
       ]
     },
     "apiIndex": [
@@ -1520,9 +1368,8 @@
       },
       {
         "path": "/api/",
-        "status": 200,
-        "keyCount": 16,
-        "declared": 16,
+        "status": 410,
+        "declared": 0,
         "openApiPaths": 0
       },
       {
@@ -1530,7 +1377,7 @@
         "status": 200,
         "keyCount": 7,
         "declared": 0,
-        "openApiPaths": 221
+        "openApiPaths": 230
       },
       {
         "path": "/api/v2/schema/",
@@ -1552,7 +1399,7 @@
       },
       {
         "path": "/api/docs/",
-        "status": 406,
+        "status": 200,
         "declared": 0,
         "openApiPaths": 0
       }
