@@ -1,34 +1,55 @@
 A1  200  t=    0ms origin=https://jubilant-bassoon.jeffunglesbee.workers.dev
       fp=relay-fd ttl=60 acao=* acam=GET, POST, OPTIONS ct=application/json ce=zstd vary=- cc=public, max-age=60 cache=- age=-
-A2  200  t= 1844ms origin=https://jubilant-bassoon.jeffunglesbee.workers.dev
+A2  200  t= 2551ms origin=https://jubilant-bassoon.jeffunglesbee.workers.dev
       fp=relay-fd ttl=60 acao=* acam=GET, POST, OPTIONS ct=application/json ce=zstd vary=- cc=public, max-age=60 cache=HIT age=0
-A3  200  t= 2000ms origin=http://localhost
+A3  200  t= 2589ms origin=http://localhost
       fp=relay-fd ttl=60 acao=* acam=GET, POST, OPTIONS ct=application/json ce=zstd vary=- cc=public, max-age=60 cache=HIT age=0
 A4  200  t= 3001ms origin=https://example.org
-      fp=relay-fd ttl=60 acao=* acam=GET, POST, OPTIONS ct=application/json ce=zstd vary=- cc=public, max-age=60 cache=HIT age=1
-A5  200  t= 4001ms origin=(none)
-      fp=relay-fd ttl=60 acao=* acam=GET, POST, OPTIONS ct=application/json ce=zstd vary=- cc=public, max-age=60 cache=HIT age=2
-A6  200  t= 5001ms origin=(none)
-      fp=relay-fd ttl=60 acao=* acam=GET, POST, OPTIONS ct=application/json ce=- vary=- cc=public, max-age=60 cache=HIT age=3
-B1  200  t= 8002ms origin=https://example.org
-      fp=relay-fd ttl=60 acao=* acam=GET, POST, OPTIONS ct=application/json ce=zstd vary=- cc=public, max-age=60 cache=- age=-
-B2  200  t=10808ms origin=https://jubilant-bassoon.jeffunglesbee.workers.dev
       fp=relay-fd ttl=60 acao=* acam=GET, POST, OPTIONS ct=application/json ce=zstd vary=- cc=public, max-age=60 cache=HIT age=0
-D1  200  t=12001ms origin=https://jubilant-bassoon.jeffunglesbee.workers.dev
+A5  200  t= 4001ms origin=(none)
+      fp=relay-fd ttl=60 acao=* acam=GET, POST, OPTIONS ct=application/json ce=zstd vary=- cc=public, max-age=60 cache=HIT age=1
+A6  200  t= 5001ms origin=(none)
+      fp=relay-fd ttl=60 acao=* acam=GET, POST, OPTIONS ct=application/json ce=- vary=- cc=public, max-age=60 cache=HIT age=2
+B1  200  t= 8001ms origin=https://example.org
+      fp=relay-fd ttl=60 acao=* acam=GET, POST, OPTIONS ct=application/json ce=zstd vary=- cc=public, max-age=60 cache=- age=-
+B2  200  t= 9795ms origin=https://jubilant-bassoon.jeffunglesbee.workers.dev
+      fp=relay-fd ttl=60 acao=* acam=GET, POST, OPTIONS ct=application/json ce=zstd vary=- cc=public, max-age=60 cache=HIT age=0
+D1  200  t=12003ms origin=https://jubilant-bassoon.jeffunglesbee.workers.dev
       fp=relay-fpl ttl=30 acao=* acam=GET, POST, OPTIONS ct=application/json ce=zstd vary=- cc=public, max-age=30 cache=- age=-
-D2  200  t=13000ms origin=https://jubilant-bassoon.jeffunglesbee.workers.dev
+D2  200  t=13001ms origin=https://jubilant-bassoon.jeffunglesbee.workers.dev
       fp=relay-fpl ttl=30 acao=* acam=GET, POST, OPTIONS ct=application/json ce=zstd vary=- cc=public, max-age=30 cache=HIT age=0
 C1  200  t=16000ms origin=https://jubilant-bassoon.jeffunglesbee.workers.dev
       fp=- ttl=- acao=- acam=- ct=application/json;charset=UTF-8 ce=gzip vary=- cc=- cache=- age=-
-C2  200  t=17250ms origin=(none)
+C2  200  t=17476ms origin=(none)
       fp=- ttl=- acao=- acam=- ct=application/json;charset=UTF-8 ce=gzip vary=- cc=- cache=- age=-
-C3  403  t=18406ms origin=https://jubilant-bassoon.jeffunglesbee.workers.dev
+C3  403  t=18276ms origin=https://jubilant-bassoon.jeffunglesbee.workers.dev
       fp=- ttl=- acao=- acam=- ct=application/json;charset=UTF-8 ce=gzip vary=- cc=- cache=- age=-
-A7  200  t=30003ms origin=https://jubilant-bassoon.jeffunglesbee.workers.dev
-      fp=relay-fd ttl=60 acao=* acam=GET, POST, OPTIONS ct=application/json ce=zstd vary=- cc=public, max-age=60 cache=HIT age=28
-A8  200  t=55004ms origin=https://jubilant-bassoon.jeffunglesbee.workers.dev
-      fp=relay-fd ttl=60 acao=* acam=GET, POST, OPTIONS ct=application/json ce=zstd vary=- cc=public, max-age=60 cache=HIT age=53
-A9  200  t=70010ms origin=https://jubilant-bassoon.jeffunglesbee.workers.dev
+F1  CUT   t=20002ms origin=https://jubilant-bassoon.jeffunglesbee.workers.dev
+      the client left 101 ms after the request was written (planned 100 ms), before any answer: honoured=true
+F2  200  t=24001ms origin=https://jubilant-bassoon.jeffunglesbee.workers.dev
+      fp=relay-fd ttl=60 acao=* acam=GET, POST, OPTIONS ct=application/json ce=zstd vary=- cc=public, max-age=60 cache=- age=-
+F3  200  t=26000ms origin=https://jubilant-bassoon.jeffunglesbee.workers.dev
+      fp=relay-fd ttl=60 acao=* acam=GET, POST, OPTIONS ct=application/json ce=zstd vary=- cc=public, max-age=60 cache=HIT age=0
+A7  200  t=30004ms origin=https://jubilant-bassoon.jeffunglesbee.workers.dev
+      fp=relay-fd ttl=60 acao=* acam=GET, POST, OPTIONS ct=application/json ce=zstd vary=- cc=public, max-age=60 cache=HIT age=27
+G1  CUT   t=35004ms origin=https://jubilant-bassoon.jeffunglesbee.workers.dev
+      the client left 100 ms after the request was written (planned 100 ms), before any answer: honoured=true
+G2  200  t=39005ms origin=https://jubilant-bassoon.jeffunglesbee.workers.dev
+      fp=relay-fd ttl=60 acao=* acam=GET, POST, OPTIONS ct=application/json ce=zstd vary=- cc=public, max-age=60 cache=- age=-
+G3  200  t=42061ms origin=https://jubilant-bassoon.jeffunglesbee.workers.dev
+      fp=relay-fd ttl=60 acao=* acam=GET, POST, OPTIONS ct=application/json ce=zstd vary=- cc=public, max-age=60 cache=HIT age=0
+H1  200  t=45003ms origin=https://jubilant-bassoon.jeffunglesbee.workers.dev
+      fp=relay-fd ttl=60 acao=* acam=GET, POST, OPTIONS ct=application/json ce=zstd vary=- cc=public, max-age=60 cache=- age=-
+      abort after-headers: honoured=true
+H2  200  t=49001ms origin=https://jubilant-bassoon.jeffunglesbee.workers.dev
+      fp=relay-fd ttl=60 acao=* acam=GET, POST, OPTIONS ct=application/json ce=zstd vary=- cc=public, max-age=60 cache=HIT age=2
+H3  200  t=51001ms origin=https://jubilant-bassoon.jeffunglesbee.workers.dev
+      fp=relay-fd ttl=60 acao=* acam=GET, POST, OPTIONS ct=application/json ce=zstd vary=- cc=public, max-age=60 cache=HIT age=4
+A8  200  t=55001ms origin=https://jubilant-bassoon.jeffunglesbee.workers.dev
+      fp=relay-fd ttl=60 acao=* acam=GET, POST, OPTIONS ct=application/json ce=zstd vary=- cc=public, max-age=60 cache=HIT age=52
+A9  200  t=70002ms origin=https://jubilant-bassoon.jeffunglesbee.workers.dev
       fp=relay-fd ttl=60 acao=* acam=GET, POST, OPTIONS ct=application/json ce=zstd vary=- cc=public, max-age=60 cache=- age=-
 
-coverage: checked 16 of 16 requests (an observation, not a verdict: what the rows mean is read from the artifact against the readings declared in this file's header)
+coverage: checked 23 of 23 requests
+aborts: 3 of 3 deliberate aborts landed where intended
+(an observation, not a verdict: what the rows mean is read from the artifact against the readings declared in this file's header)
