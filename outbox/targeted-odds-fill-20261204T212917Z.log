@@ -1,0 +1,23 @@
+=== targeted odds fill  utc=2026-12-04T21:29:17.917Z ===
+mode: DRY RUN (no fetch, no write)
+since=2026-05-09  max-pairs=all  budget=3200 credits
+
+  pairs skipped as known-dead                   : 9 (180 credits not spent)
+      2026-05-24  la liga                vendor-exhausted
+      2026-08-22  nfl                    none-in-window
+      2026-08-28  nfl                    none-in-window
+      2026-09-03  cfb                    no-market
+      2026-09-19  cfb                    partial
+      2026-09-26  cfb                    partial
+      2026-10-03  cfb                    partial
+      2026-10-10  cfb                    partial
+      2026-10-17  cfb                    partial
+  matcher fingerprint 4753c1c96fec — a matcher-class skip expires when src/odds-name-match.js changes
+  window fingerprint  67de3b0dc758 — a none-in-window skip expires only when nextDay or slateWindow changes
+
+  games with opening_odds NULL in the 12 sports : 539
+  distinct sport-date pairs                     : 205
+  pairs still lacking any odds_history row      : 196
+  projected cost                                : 3920 credits
+
+REFUSING: plan costs 3920 > budget 3200. Raise --budget deliberately.
