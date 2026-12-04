@@ -1,0 +1,54 @@
+name: NHL leaders probe
+
+# Dispatch-only, NO schedule. Answers, once per dispatch, what the NHL vendor (api-web.nhle.com) or this relay's /nhl route answers for the two leaders paths the page asks for,
+# /v1/skater-stats-leaders and /v1/goalie-stats-leaders, which the relay's /nhl route refuses 403 `nhl-path-not-whitelisted` today. The cloud sandbox cannot reach the vendor
+# (refused at CONNECT), so this runs on a runner. The vendor is keyless and unmetered: eight GETs per dispatch, the relay's own header set, nothing to redact.
+#
+# The script prints measurements and decides one thing, whether its own two controls fired (scripts/nhl-leaders-probe.mjs; its header lists the premises and the exit codes).
+# Exit 0: eight of eight answered, both controls fired. 1: not observable. 2: a control answered and did not fire.
+#
+# Run it twice over the life of docs/CC-CMD-2026-12-04-nhl-leaders-allowlist.md: with no input (the vendor), now; and with base set to the relay's /nhl route once the allow-list
+# change is live, where the same eight requests must read the same way.
+
+on:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: 'Where the two paths are appended. Default: the vendor, https://api-web.nhle.com. The relay: https://field-relay-nba.jeffunglesbee.workers.dev/nhl'
+        required: false
+
+permissions:
+  contents: write
+
+# One run at a time: every run writes outbox/nhl-leaders-probe-latest.txt, a fixed name, so overlapping dispatches would conflict on it.
+concurrency:
+  group: nhl-leaders-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: The instrument proves itself first
+        run: node scripts/nhl-leaders-probe.mjs --self-test
+      # The base arrives through the environment, never interpolated into the script text. An empty input adds no argument, so the default (the vendor) applies.
+      - name: Measure
+        env:
+          PROBE_BASE: ${{ inputs.base }}
+        run: |
+          node scripts/nhl-leaders-probe.mjs ${PROBE_BASE:+--base "$PROBE_BASE"} 2>&1 | tee outbox/nhl-leaders-probe-latest.txt
+          exit ${PIPESTATUS[0]}
+      # The repo's one commit-with-retry loop (scripts/probe-commit-retry.sh): a conflict on a regenerated -latest.txt keeps THIS run's copy, a rebase that cannot resolve is aborted to a clean
+      # branch, a pathspec that matches nothing is skipped (a run whose only artifact is its log still commits it), and success is the push itself, never where HEAD is.
+      - name: Commit the artifact
+        if: always()
+        env:
+          PROBE_AUTHOR_NAME: nhl-leaders-probe
+          PROBE_AUTHOR_EMAIL: actions@github.com
+          PROBE_PATHS: outbox/nhl-leaders-probe-latest.txt outbox/nhl-leaders-probe-*.json
+        run: |
+          bash scripts/probe-commit-retry.sh "probe: nhl leaders paths, what the vendor answers"

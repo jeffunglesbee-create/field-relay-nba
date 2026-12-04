@@ -285,6 +285,11 @@ jobs:
           node scripts/check-cbb-commit-step.mjs
           node scripts/mutate-cbb-commit-step.mjs
 
+      # The NHL leaders probe's self-test (docs/CC-CMD-2026-12-04-nhl-leaders-allowlist.md, Task 7a). It reads src/index.js to keep the probe's header set equal to NHL_HEADERS, so a push
+      # that changes those headers is judged here, on the deploy, and not only by guards.yml, which skips a src-only push. Its 71 mutants run in guards.yml.
+      - name: NHL leaders probe - its header set still equals the relay's NHL_HEADERS
+        run: node scripts/nhl-leaders-probe.mjs --self-test
+
       # relayFetch's cache key (2026-12-04, docs/CC-CMD-2026-12-04-relayfetch-cache-key.md): the answer the helper builds is stored under the target URL plus a marker, never under the bare URL its
       # upstream fetch is filled under. The real src/cache-helpers.js runs over a model of the platform in five worlds (the platform's fill sharing the Cache API's keyspace or not; the relay's put
       # landing, overwritten or doing nothing), and the 22 mutants must each turn it red on exactly the assertions declared before the first run. The model is not the platform: the live look is
