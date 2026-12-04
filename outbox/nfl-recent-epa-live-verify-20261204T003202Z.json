@@ -1,0 +1,154 @@
+{
+  "at": "2026-12-04T00:32:02.744Z",
+  "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
+  "ok": true,
+  "coverage": "8 checks over 2 relay responses (11433 and 4331 bytes), every team (32) against every season field (4) and every delta field (3), one moment (2026-12-04T00:32:02.744Z). NOT covered: the R2 object itself (read through the route only; x-source below says which store answered), any other season, and a client consumer (none exists).",
+  "checks": [
+    {
+      "id": "recent-200-json",
+      "ok": true,
+      "detail": "status 200, data object[32]"
+    },
+    {
+      "id": "season-200-json",
+      "ok": true,
+      "detail": "status 200, data object[32]"
+    },
+    {
+      "id": "stamps-present",
+      "ok": true,
+      "detail": "recent updated 2026-12-03T20:18:25.231313+00:00, season updated 2026-12-03T19:31:46.020340+00:00 (two independent weekly jobs, so the stamps need not be equal)"
+    },
+    {
+      "id": "same-season",
+      "ok": true,
+      "detail": "recent season 2026, season 2026"
+    },
+    {
+      "id": "teams",
+      "ok": true,
+      "detail": "recent 32 teams, season 32, missing from recent 0, extra in recent 0, rows whose own team differs from their key 0"
+    },
+    {
+      "id": "seasonToDate-equals-season-file",
+      "ok": true,
+      "detail": "0 value(s) differ across 32 teams x 4 fields"
+    },
+    {
+      "id": "delta-is-recent-minus-season",
+      "ok": true,
+      "detail": "0 of 96 delta value(s) off by more than 0.0011"
+    },
+    {
+      "id": "window",
+      "ok": true,
+      "detail": "0 team(s) off shape; distinct week ranges: 9-12"
+    }
+  ],
+  "envelope": {
+    "recent": {
+      "updated": "2026-12-03T20:18:25.231313+00:00",
+      "season": 2026,
+      "targetYear": 2026,
+      "source": "nflverse pbp aggregate",
+      "sourceDataset": "nflverse pbp aggregate"
+    },
+    "season": {
+      "updated": "2026-12-03T19:31:46.020340+00:00",
+      "season": 2026,
+      "targetYear": 2026,
+      "source": "nflverse pbp aggregate",
+      "sourceDataset": "nflverse pbp aggregate"
+    }
+  },
+  "headers": {
+    "recent": {
+      "content-type": "application/json",
+      "x-source": "r2"
+    },
+    "season": {
+      "content-type": "application/json",
+      "x-source": "r2"
+    }
+  },
+  "sample": [
+    {
+      "team": "SEA",
+      "window": {
+        "fromWeek": 9,
+        "toWeek": 12,
+        "games": 3
+      },
+      "recent": {
+        "offEpaPerPlay": 0.022,
+        "defEpaPerPlay": -0.101,
+        "offSuccessRate": 0.448,
+        "offPlays": 183
+      },
+      "seasonToDate": {
+        "offEpaPerPlay": -0.017,
+        "defEpaPerPlay": -0.063,
+        "offSuccessRate": 0.435,
+        "offPlays": 705
+      },
+      "delta": {
+        "offEpaPerPlay": 0.039,
+        "defEpaPerPlay": -0.038,
+        "offSuccessRate": 0.013
+      },
+      "season": 2026
+    },
+    {
+      "team": "ARI",
+      "window": {
+        "fromWeek": 9,
+        "toWeek": 12,
+        "games": 4
+      },
+      "recent": {
+        "offEpaPerPlay": -0.213,
+        "defEpaPerPlay": 0.145,
+        "offSuccessRate": 0.425,
+        "offPlays": 207
+      },
+      "seasonToDate": {
+        "offEpaPerPlay": -0.05,
+        "defEpaPerPlay": 0.107,
+        "offSuccessRate": 0.441,
+        "offPlays": 783
+      },
+      "delta": {
+        "offEpaPerPlay": -0.163,
+        "defEpaPerPlay": 0.038,
+        "offSuccessRate": -0.015
+      },
+      "season": 2026
+    },
+    {
+      "team": "BUF",
+      "window": {
+        "fromWeek": 9,
+        "toWeek": 12,
+        "games": 4
+      },
+      "recent": {
+        "offEpaPerPlay": 0.023,
+        "defEpaPerPlay": -0.202,
+        "offSuccessRate": 0.448,
+        "offPlays": 277
+      },
+      "seasonToDate": {
+        "offEpaPerPlay": 0.104,
+        "defEpaPerPlay": -0.01,
+        "offSuccessRate": 0.48,
+        "offPlays": 736
+      },
+      "delta": {
+        "offEpaPerPlay": -0.081,
+        "defEpaPerPlay": -0.193,
+        "offSuccessRate": -0.032
+      },
+      "season": 2026
+    }
+  ]
+}
