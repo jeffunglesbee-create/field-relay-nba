@@ -16,12 +16,16 @@
 //     lack a row.
 //   - the fill script's wiring is pinned at the bottom: the pure functions are
 //     tested above, and nothing else calls the live half.
+// And 2026-12-04 (docs/CC-CMD-2026-12-03-ledger-fingerprint-covers-more-than-the-measurement-depends-on.md,
+// option B, chosen by the owner): `none-in-window` is a WINDOW class. It expires when the code that defines the
+// window changes (nextDay and slateWindow, fingerprinted by name), not when anything else in the matcher file does,
+// and a row that was never stamped with that fingerprint excludes nothing.
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 const MOD = process.env.DEAD_PAIRS_MODULE || './lib/dead-pairs.cjs';
 const FILL = process.env.DEAD_PAIRS_FILL || 'scripts/targeted-odds-fill.mjs';
 const lib = createRequire(import.meta.url)(MOD);
-const { classifyPair, stillDead, excludeDead, pairKey, kindOf, heaviestFirst, yieldCurve, migrateLedger, LEDGER_ADD_NO_MARKET } = lib;
+const { classifyPair, stillDead, excludeDead, pairKey, kindOf, heaviestFirst, yieldCurve, migrateLedger, LEDGER_ADD_NO_MARKET, LEDGER_ADD_WINDOW_FP, windowFingerprint, WINDOW_FUNCTIONS } = lib;
 
 let bad = 0, n = 0;
 const eq = (label, got, want) => { n++;
@@ -145,8 +149,8 @@ for (const [label, o] of [
 ]) eq(`${label} is unknown, never a dead class`, classifyPair(o), 'unknown');
 
 // ── stillDead: the expiry that makes this safe to build ────────────────────
-const NOW = { params_fp: 'us|h2h,totals|12', matcher_fp: 'aaa111' };
-const row = (klass, p = NOW.params_fp, m = NOW.matcher_fp) => ({ klass, params_fp: p, matcher_fp: m });
+const NOW = { params_fp: 'us|h2h,totals|12', matcher_fp: 'aaa111', window_fp: 'www111' };
+const row = (klass, p = NOW.params_fp, m = NOW.matcher_fp, w = NOW.window_fp) => ({ klass, params_fp: p, matcher_fp: m, window_fp: w });
 
 eq('a vendor-empty pair stays dead', stillDead(row('no-events'), NOW), true);
 eq('...and stays dead even when the matcher changes — their data is not our code',
@@ -156,8 +160,6 @@ eq('...but not when the REQUEST changes: different markets is a different questi
 
 eq('A MATCHER-DEPENDENT EXCLUSION EXPIRES WHEN THE MATCHER CHANGES',
   stillDead(row('priced-zero', NOW.params_fp, 'DIFFERENT'), NOW), false);
-eq('...and so does none-in-window, because the window rule lives in matchSlate',
-  stillDead(row('none-in-window', NOW.params_fp, 'DIFFERENT'), NOW), false);
 eq('...and pool-exhausted', stillDead(row('pool-exhausted', NOW.params_fp, 'DIFFERENT'), NOW), false);
 eq('an unchanged matcher keeps them dead', stillDead(row('priced-zero'), NOW), true);
 
@@ -195,8 +197,10 @@ eq('the saving is reported in credits, not in pairs',
   excludeDead(PLAN, LEDGER, NOW, 20).creditsSaved, 40);
 eq('each skip names its class, so a reader can tell a vendor gap from our bug',
   excludeDead(PLAN, LEDGER, NOW, 20).skipped.map(s => s.klass), ['none-in-window', 'priced-zero']);
-eq('A NEW MATCHER RESTORES THE MATCHER-DEPENDENT PAIRS',
-  excludeDead(PLAN, LEDGER, { ...NOW, matcher_fp: 'bbb222' }, 20).kept.length, 3);
+eq('A NEW MATCHER RESTORES THE MATCHER-DEPENDENT PAIR, BUT NOT THE WINDOW ONE',
+  excludeDead(PLAN, LEDGER, { ...NOW, matcher_fp: 'bbb222' }, 20).kept.map(p => `${p.date} ${p.sport}`), ['2026-09-12 cfb', '2026-09-05 cfb']);
+eq('A NEW WINDOW RULE RESTORES THE WINDOW PAIR, BUT NOT THE MATCHER-DEPENDENT ONE',
+  excludeDead(PLAN, LEDGER, { ...NOW, window_fp: 'www222' }, 20).kept.map(p => `${p.date} ${p.sport}`), ['2026-08-22 nfl', '2026-09-05 cfb']);
 eq('an empty ledger excludes nothing', excludeDead(PLAN, [], NOW, 20).kept.length, 3);
 eq('a missing ledger excludes nothing', excludeDead(PLAN, null, NOW, 20).kept.length, 3);
 eq('sport matching ignores case, since the plan lowercases and the log does not',
@@ -284,22 +288,145 @@ eq('a plan whose length is one of the steps does not print that step twice',
 eq('an empty plan has no heaviest pair and no division by zero',
   (() => { const y = yieldCurve([], 20); return [y.total, y.rows.length, y.heaviest]; })(), [0, 0, null]);
 
-// ── THE MIGRATION: a column added to a table that already exists ────────────
+// ── THE WINDOW CLASS (option B of docs/CC-CMD-2026-12-03-ledger-fingerprint-covers-more-than-the-measurement-depends-on.md) ──
+// `none-in-window` says no event in the snapshot commences on the slate's date or the next. The only code between the payload
+// and that count is `slateWindow` and the helper it calls, `nextDay`, so that is all the measurement depends on. The ledger used
+// to fingerprint the whole matcher file, which changed four times after 2026-09-19 in functions this result never touches, and
+// the two NFL preseason pairs were re-bought for it. The CC-CMD named `slateWindow` alone; reading the function shows the call to
+// `nextDay`, so the fingerprint covers both and refuses to compute if a function they call is not covered.
+eq('none-in-window is a WINDOW class', kindOf('none-in-window'), 'window');
+eq('the other matcher classes are unchanged', ['pool-exhausted', 'priced-zero', 'partial'].map(kindOf), ['matcher', 'matcher', 'matcher']);
+eq('a stamped window row is dead while the request and the window code are unchanged', stillDead(row('none-in-window'), NOW), true);
+eq('...and survives ANY change to the rest of the matcher: that is what the class is for',
+  stillDead(row('none-in-window', NOW.params_fp, 'DIFFERENT'), NOW), true);
+eq('...and expires when the window code changes', stillDead(row('none-in-window', NOW.params_fp, NOW.matcher_fp, 'www222'), NOW), false);
+eq('...and when the request shape changes', stillDead(row('none-in-window', 'us|h2h|12'), NOW), false);
+// (`row()` defaults its fourth argument, so passing undefined would hand back a STAMPED row: build the absent case without the key.)
+const bare = (klass) => ({ klass, params_fp: NOW.params_fp, matcher_fp: NOW.matcher_fp });
+eq('A ROW THAT WAS NEVER STAMPED EXCLUDES NOTHING: absent, null and empty are not a fingerprint that matches',
+  [bare('none-in-window'), { ...bare('none-in-window'), window_fp: null }, { ...bare('none-in-window'), window_fp: '' }].map(r => stillDead(r, NOW)), [false, false, false]);
+eq('...and the same row, stamped, is dead: so the three above are not false for some other reason',
+  stillDead({ ...bare('none-in-window'), window_fp: NOW.window_fp }, NOW), true);
+eq('...and no current fingerprint to compare with excludes nothing either, even against a stamped row',
+  stillDead(row('none-in-window'), { params_fp: NOW.params_fp, matcher_fp: NOW.matcher_fp }), false);
+eq('two missing fingerprints are not a match', stillDead({ klass: 'none-in-window', params_fp: NOW.params_fp, matcher_fp: 'x' }, { params_fp: NOW.params_fp, matcher_fp: 'x' }), false);
+eq('...and neither are two empty ones, which are equal and mean nothing',
+  stillDead({ ...bare('none-in-window'), window_fp: '' }, { ...NOW, window_fp: '' }), false);
+
+// THE FINGERPRINT, on a small source the test owns.
+const SRC_W = (extra = '', slate = "  return events.filter(e => e);", next = "  return 'x';") => `// header
+export function other() {
+  return 1;
+}
+
+function nextDay(iso) {
+  const t = Date.parse(\`\${iso}T00:00:00Z\`);
+${next}
+}
+${extra}
+/** a doc comment above the function */
+export function slateWindow(events, isoDate) {
+  const d2 = nextDay(isoDate);
+  if (!isoDate || !d2) return events;
+${slate}
+}
+
+export function matchSlate() {
+  return slateWindow([], 'x');
+}
+`;
+// A fingerprint, or what the refusal said. A test that calls windowFingerprint bare turns a broken one into a crash with no assertion
+// named; these turn it into a failure that says which assertion and why (scripts/mutate-dead-pairs.mjs prints the first red of every mutant).
+const fpOf = (src) => { try { return windowFingerprint(src); } catch (e) { return `REFUSED: ${e.message}`; } };
+const isFp = (src) => { const x = fpOf(src); return /^[0-9a-f]{12}$/.test(x) ? 'a fingerprint' : x; };
+// Both are real fingerprints, and they differ / agree. Two refusals that happen to say the same thing are neither.
+const moves = (a, b) => isFp(a) === 'a fingerprint' && isFp(b) === 'a fingerprint' && fpOf(a) !== fpOf(b);
+const stays = (a, b) => isFp(a) === 'a fingerprint' && isFp(b) === 'a fingerprint' && fpOf(a) === fpOf(b);
+const FW = fpOf(SRC_W());
+eq('the fingerprint is twelve hex characters', isFp(SRC_W()), 'a fingerprint');
+eq('...the same source gives the same one', fpOf(SRC_W()), FW);
+eq('...an edit anywhere ELSE in the file does not move it (another function, a comment, the caller)',
+  [stays(SRC_W(), SRC_W().replace('return 1;', 'return 2;')), stays(SRC_W(), SRC_W().replace('a doc comment', 'a different doc comment')), stays(SRC_W(), SRC_W().replace("slateWindow([], 'x')", "slateWindow([1], 'x')"))], [true, true, true]);
+eq('...an edit to slateWindow moves it', moves(SRC_W(), SRC_W('', "  return events.filter(e => !e);")), true);
+eq('...an edit to the helper it calls moves it too (the case the CC-CMD as filed would have missed)', moves(SRC_W(), SRC_W('', undefined, "  return 'y';")), true);
+eq('which functions it covers is a named list, not a pattern', WINDOW_FUNCTIONS, ['nextDay', 'slateWindow']);
+// What a refusal said. A TypeError from calling something that does not exist is NOT one of windowFingerprint's refusals and must
+// not pass as one: that is how a test of "it refuses" goes green against a function that was never written.
+const refusal = (f) => { try { f(); return 'returned'; } catch (e) { return e && e.name === 'Error' && /^window fingerprint: /.test(e.message) ? e.message.slice('window fingerprint: '.length) : `other: ${e && e.name}`; } };
+eq('A FUNCTION IT COVERS BEING ABSENT IS A REFUSAL, never an empty hash',
+  refusal(() => windowFingerprint(SRC_W().replace('function nextDay(iso) {', 'function nextDayX(iso) {'))), 'function nextDay not found');
+eq('...and so is a source that is not text at all',
+  [refusal(() => windowFingerprint('')), refusal(() => windowFingerprint(null)), refusal(() => windowFingerprint(undefined)), refusal(() => windowFingerprint(42))],
+  Array(4).fill('the source is not a non-empty string'));
+eq('...and so is a declaration that appears twice, which would hash whichever came first',
+  refusal(() => windowFingerprint(SRC_W() + '\nfunction nextDay(iso) {\n  return 1;\n}\n')), 'function nextDay is declared 2 times');
+const UNCLOSED = SRC_W().split('\n\nexport function matchSlate')[0].replace(/\n\}$/, '\n  }');
+eq('...and a function with no closing brace at the left margin, where hashing to the end of the file would be the alternative',
+  [UNCLOSED.endsWith('\n  }'), refusal(() => windowFingerprint(UNCLOSED))], [true, 'function slateWindow has no closing brace at the left margin']);
+eq('...and a function whose block does not open on its declaration line, which could not be told from a one-line function',
+  refusal(() => windowFingerprint(SRC_W().replace('function nextDay(iso) {', 'function nextDay(iso)\n{'))), 'function nextDay does not open its block on its declaration line');
+eq('A COVERED FUNCTION CALLING A FUNCTION OF THE FILE THAT IT DOES NOT COVER IS A REFUSAL: this is how nextDay was nearly missed',
+  refusal(() => windowFingerprint(SRC_W().replace('const d2 = nextDay(isoDate);', 'const d2 = shiftDay(isoDate);') + '\nfunction shiftDay(d) {\n  return d;\n}\n')),
+  'slateWindow mentions shiftDay, a top-level binding of this file that the fingerprint does not cover');
+eq('...and so is a mention of a top-level constant, which is as much a dependency as a function',
+  refusal(() => windowFingerprint(SRC_W().replace("  return 'x';", "  return LIMIT;") + '\nconst LIMIT = 3;\n')),
+  'nextDay mentions LIMIT, a top-level binding of this file that the fingerprint does not cover');
+eq('...while a call to something that is not a binding of the file (a builtin, a method) is not one',
+  isFp(SRC_W('', "  return [...new Set(events)].filter(e => String(e).slice(0, 3));")), 'a fingerprint');
+eq('...nor is a property that happens to share a binding\'s name',
+  isFp(SRC_W('', "  return events.filter(e => e.matchSlate);")), 'a fingerprint');
+eq('...nor a name in a comment, which is not a call',
+  isFp(SRC_W('', "  return events; // matchSlate counts what this returns")), 'a fingerprint');
+eq('a comment INSIDE a covered function moves the fingerprint: the safe direction, a pair offered again and never one hidden',
+  moves(SRC_W('', "  return events; // a comment"), SRC_W('', "  return events; // a different comment")), true);
+
+// THE REAL FILE. Nothing here pins its fingerprint: an edit to the window code is meant to change it, and to revive the window rows.
+const MATCHER_SRC = readFileSync(process.env.DEAD_PAIRS_MATCHER || 'src/odds-name-match.js', 'utf8');
+eq('the real matcher file fingerprints cleanly: both functions found once, and nothing they call is left uncovered',
+  isFp(MATCHER_SRC), 'a fingerprint');
+eq('...and an edit to a function the window code does not call leaves it alone',
+  stays(MATCHER_SRC, MATCHER_SRC.replace('export function teamTokens(name) {', 'export function teamTokens(name) {\n  void 0;')), true);
+// An edit to the window code on the REAL file moves the fingerprint: a test that only showed non-window edits leave it alone would pass
+// against a fingerprint of nothing. `edit` refuses an anchor that is not unique, because a replace that changed nothing would pass these by default.
+const edit = (from, to) => { if (MATCHER_SRC.split(from).length !== 2) throw new Error(`edit anchor ${JSON.stringify(from)} is not unique in the matcher source`); return MATCHER_SRC.replace(from, to); };
+eq('...and an edit to nextDay on the real file moves it', moves(MATCHER_SRC, edit('t + 86400000', 't + 86400001')), true);
+eq('...and so does an edit to slateWindow', moves(MATCHER_SRC, edit('return list.filter(e => ok.has(', 'return list.filter(e => !ok.has(')), true);
+// THE PREMISE THE CLASS RESTS ON, as a check that fails the day it stops being true (Rule 100): the `in_window` the ledger stores
+// is `slateWindow(all, isoDate).length` and nothing else. If matchSlate ever filtered the pool further, or the fill fed the
+// classifier something other than the pool's size, a `none-in-window` row would depend on code the fingerprint does not cover.
+const once = (re, text = MATCHER_SRC) => (text.match(new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g')) || []).length;
+eq('THE POOL IS slateWindow(all, isoDate), declared once', once(/\bconst pool = slateWindow\(all, isoDate\);/), 1);
+eq('...and the size reported is that pool\'s, once', once(/\bpoolSize: pool\.length,/), 1);
+eq('...and nothing resizes the pool between the two', once(/\bpool\.(?:push|splice|pop|shift|unshift|fill|copyWithin)\(|\bpool\.length\s*=[^=]|(?<!\bconst )\bpool\s*=[^=]/), 0);
+
+// ── THE MIGRATION: columns added to a table that already exists ──────────────
 // A create-if-missing statement leaves a table that is already there exactly as it was, so a
 // ledger made before this column needs an ALTER. SQLite has no ADD COLUMN IF NOT EXISTS;
 // the idempotent form is to run it and accept ONE named error. Any other error is a
 // failure, and it fails the run before a ledger read that would mislead.
 const calls = [];
+const dupMsg = (col) => `d1 HTTP 500: {"ok":false,"error":"D1_ERROR: duplicate column name: ${col}: SQLITE_ERROR"}`;
 const execOk = async (sql) => { calls.push(sql); return []; };
-const execDup = async (sql) => { calls.push(sql); throw new Error('d1 HTTP 500: {"ok":false,"error":"D1_ERROR: duplicate column name: no_market: SQLITE_ERROR"}'); };
+const execDupAll = async (sql) => { calls.push(sql); throw new Error(dupMsg(/ADD COLUMN (\w+)/.exec(sql)[1])); };
 const execBad = async (sql) => { calls.push(sql); throw new Error('d1 HTTP 403: {"ok":false,"error":"table not allowed","table":"odds_fill_dead_pairs"}'); };
-eq('an old table gets the column', await migrateLedger(execOk), { added: true });
-eq('...with exactly one statement, the one the lib exports', calls, [LEDGER_ADD_NO_MARKET]);
-eq('...which adds a nullable no_market INTEGER and touches nothing else',
-  /^ALTER TABLE odds_fill_dead_pairs ADD COLUMN no_market INTEGER$/.test(LEDGER_ADD_NO_MARKET), true);
-eq('a table that already has it is fine', await migrateLedger(execDup), { added: false });
+// the first column is there already, the second is not
+const execFirstThere = async (sql) => { if (/no_market/.test(sql)) throw new Error(dupMsg('no_market')); };
+// the first is added, then the second fails for a reason that is not "already there"
+const execSecondFails = async (sql) => { if (/window_fp/.test(sql)) throw new Error('d1 HTTP 500: {"ok":false,"error":"D1_ERROR: database is locked"}'); };
+// each duplicate error names ITS column: a duplicate for one must not excuse the other
+const execWrongDup = async (sql) => { throw new Error(dupMsg('no_market')); };
+eq('an old table gets both columns, each by its own statement, in this order', await migrateLedger(execOk), { added: ['no_market', 'window_fp'] });
+eq('...and exactly those two statements ran', calls, [LEDGER_ADD_NO_MARKET, LEDGER_ADD_WINDOW_FP]);
+eq('...which add nullable columns and touch nothing else',
+  [/^ALTER TABLE odds_fill_dead_pairs ADD COLUMN no_market INTEGER$/.test(LEDGER_ADD_NO_MARKET), /^ALTER TABLE odds_fill_dead_pairs ADD COLUMN window_fp TEXT$/.test(LEDGER_ADD_WINDOW_FP)], [true, true]);
+eq('a table that has both is fine and says nothing was added', await migrateLedger(execDupAll), { added: [] });
+eq('a table that has the first and not the second gets the second', await migrateLedger(execFirstThere), { added: ['window_fp'] });
 eq('ANY OTHER FAILURE IS A FAILURE (a 403 must not read as "already migrated")',
   await migrateLedger(execBad).then(() => 'returned', (e) => /table not allowed/.test(e.message) ? 'rethrown' : 'other'), 'rethrown');
+eq('...including one on the SECOND column after the first succeeded',
+  await migrateLedger(execSecondFails).then(() => 'returned', (e) => /database is locked/.test(e.message) ? 'rethrown' : 'other'), 'rethrown');
+eq('...and a duplicate-column error for the OTHER column does not excuse this one',
+  await migrateLedger(execWrongDup).then(() => 'returned', (e) => /no_market/.test(e.message) ? 'rethrown' : 'other'), 'rethrown');
 
 // ── THE WIRING, which nothing above calls ───────────────────────────────────
 // The fill's live half is module-top-level code that talks to D1 and the vendor, so
@@ -309,13 +436,26 @@ eq('ANY OTHER FAILURE IS A FAILURE (a 403 must not read as "already migrated")',
 // (scripts/mutate-dead-pairs.mjs, the W mutants).
 const SRC = readFileSync(FILL, 'utf8');
 const pin = (label, re) => eq(label, re.test(SRC), true);
+// ...and the other half of that premise: what the fill hands the classifier as `inWindow` is the pool's size, or 0 for a payload with no events.
+eq('THE FILL FEEDS THE CLASSIFIER THE POOL SIZE AND NOTHING ELSE AS inWindow (or 0, with no events at all)',
+  [...SRC.matchAll(/\binWindow: ([^,}\s]+)/g)].map(m => m[1]).sort(), ['0', 'slate.poolSize', 'slate.poolSize']);
+eq('...and `events` is the payload\'s own length', [...SRC.matchAll(/\bevents: ([^,}\s]+)/g)].map(m => m[1]).sort(), ['0', 'events.length', 'events.length']);
 pin('THE FILL: the ledger read asks for no_market',
-  /SELECT sport, date, klass, params_fp, matcher_fp, events, in_window, priced, wanted, no_market\s+FROM odds_fill_dead_pairs/);
+  /SELECT sport, date, klass, params_fp, matcher_fp, events, in_window, priced, wanted, no_market, window_fp\s+FROM odds_fill_dead_pairs/);
 pin('THE FILL: the table is created with the column, then migrated',
-  /no_market INTEGER,\s+PRIMARY KEY \(sport, date\)\)`, \[\], \{ write: true \}\);\s*(?:\/\/[^\n]*\n\s*)*await migrateLedger\(/);
+  /no_market INTEGER, window_fp TEXT,\s+PRIMARY KEY \(sport, date\)\)`, \[\], \{ write: true \}\);\s*(?:\/\/[^\n]*\n\s*)*await migrateLedger\(/);
 const INS = /INSERT OR REPLACE INTO odds_fill_dead_pairs\s*\(([^)]*)\)\s*VALUES \(([^)]*)\)/.exec(SRC);
-eq('THE FILL: a pair\'s outcome is recorded with the column, and with one placeholder per column',
-  !!INS && /\bno_market\b/.test(INS[1]) && INS[1].split(',').map(x => x.trim()).filter(Boolean).length === INS[2].split(',').length, true);
+eq('THE FILL: a pair\'s outcome is recorded with both columns, and with one placeholder per column',
+  !!INS && /\bno_market\b/.test(INS[1]) && /\bwindow_fp\b/.test(INS[1]) && INS[1].split(',').map(x => x.trim()).filter(Boolean).length === INS[2].split(',').length, true);
+pin('THE FILL: ...and the values written are the pair\'s count and the window fingerprint of THIS run, last',
+  /new Date\(\)\.toISOString\(\), o\.noMarket, FP_NOW\.window_fp\]/);
+pin('THE FILL: the matcher is read ONCE, as text', /const MATCHER_SRC = readFileSync\(new URL\('\.\.\/src\/odds-name-match\.js', import\.meta\.url\), 'utf8'\);/);
+pin('THE FILL: ...the whole-file fingerprint is a hash of that text', /const MATCHER_FP = createHash\('sha256'\)\.update\(MATCHER_SRC\)\.digest\('hex'\)\.slice\(0, 12\);/);
+pin('THE FILL: ...and the window fingerprint is computed from the SAME text, by the lib', /const WINDOW_FP = windowFingerprint\(MATCHER_SRC\);/);
+pin('THE FILL: ...and the run compares against it', /const FP_NOW = \{ params_fp: REQUEST_SHAPE, matcher_fp: MATCHER_FP, window_fp: WINDOW_FP \};/);
+const FP_BLOCK = (/const MATCHER_SRC[\s\S]*?const FP_NOW[^\n]*/.exec(SRC) || [''])[0].replace(/\/\/[^\n]*/g, '');
+eq('THE FILL: nothing between the read and the comparison catches a failure of it', [FP_BLOCK.length > 0, /\b(?:try|catch)\b/.test(FP_BLOCK)], [true, false]);
+eq('THE FILL: ...and the sentinel that used to stand in for an unreadable matcher is gone', /return 'unreadable'/.test(SRC), false);
 pin('THE FILL: a game with no h2h market is counted for ITS PAIR, beside the run\'s total',
   /if \(!h2h\) \{ noH2hMarket\+\+; pairNoMarket\+\+; continue; \}/);
 pin('THE FILL: the pair\'s own count, not the run\'s, is what is recorded',

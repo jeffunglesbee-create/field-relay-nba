@@ -12,13 +12,16 @@ import { execFileSync } from 'node:child_process';
 import { join, resolve, dirname } from 'node:path';
 
 const SRC = 'scripts/lib/dead-pairs.cjs';
-// THREE TARGETS (2026-12-03). The classifier is the lib; the fill script is pinned by regexes in the check, so a
+// FOUR TARGETS (three from 2026-12-03, the matcher from 2026-12-04). The classifier is the lib; the fill script is pinned by regexes in the check, so a
 // mutant of it is a copy the check is pointed at (DEAD_PAIRS_FILL); the seed script has its own self-test, so a
 // mutant of it is a copy that is run. Nothing is ever mutated in place.
 const TARGETS = {
   lib:  { path: SRC,                            ext: 'cjs' },
   fill: { path: 'scripts/targeted-odds-fill.mjs', ext: 'mjs' },
   seed: { path: 'scripts/seed-dead-pairs.mjs',    ext: 'mjs' },
+  // The window class rests on a premise about the matcher's source (in_window is slateWindow(...).length and nothing else),
+  // which the check pins as text against the REAL file. A mutant of it is a copy the check is pointed at (DEAD_PAIRS_MATCHER).
+  matcher: { path: 'src/odds-name-match.js',       ext: 'js' },
 };
 const originals = Object.fromEntries(Object.entries(TARGETS).map(([k, t]) => [k, readFileSync(t.path, 'utf8')]));
 const original = originals.lib;
@@ -31,21 +34,27 @@ const place = (text, tag, target = 'lib') => {
 };
 process.on('exit', () => { for (const p of born) { try { unlinkSync(p); } catch (_e) {} } });
 
+// WHICH ASSERTION WENT RED is kept beside the verdict. A mutant that is "caught" because the check crashed, or because an unrelated
+// assertion tripped, proves less than one caught by the assertion written for it, and a bare red cannot tell them apart.
+let lastRed = '';
+const firstRed = (out) => { const m = /^FAIL\s+(.*)$/m.exec(String(out || '')); return m ? m[1].trim() : '(no assertion failed: a crash)'; };
 const run = (modulePath, extraEnv = {}) => {
   try {
     execFileSync(process.execPath, ['scripts/check-dead-pairs.mjs'],
       { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
         env: { ...process.env, DEAD_PAIRS_MODULE: modulePath, ...extraEnv } });
+    lastRed = '';
     return true;
-  } catch { return false; }
+  } catch (e) { lastRed = firstRed(e && e.stdout); return false; }
 };
 const runSeed = (path) => {
-  try { execFileSync(process.execPath, [path, '--self-test'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); return true; }
-  catch { return false; }
+  try { execFileSync(process.execPath, [path, '--self-test'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); lastRed = ''; return true; }
+  catch (e) { lastRed = firstRed(e && e.stdout); return false; }
 };
 // A mutant is caught when the check that owns its target goes red.
 const runTarget = (target, path) => target === 'lib' ? run(path)
   : target === 'fill' ? run(resolve(SRC), { DEAD_PAIRS_FILL: path })
+  : target === 'matcher' ? run(resolve(SRC), { DEAD_PAIRS_MATCHER: path })
   : runSeed(path);
 
 if (!run(resolve(SRC))) { console.log('FAIL — the self-test is already red on clean source.'); process.exit(1); }
@@ -53,14 +62,14 @@ if (!run(place(original, 'control'))) {
   console.log('FAIL — an UNMUTATED copy at the mutant location is red, so no verdict below would mean anything.');
   process.exit(1);
 }
-for (const t of ['fill', 'seed']) {
+for (const t of ['fill', 'seed', 'matcher']) {
   if (!runTarget(t, resolve(TARGETS[t].path))) { console.log(`FAIL — the check is already red on clean ${t} source.`); process.exit(1); }
   if (!runTarget(t, place(originals[t], 'control', t))) {
     console.log(`FAIL — an UNMUTATED copy of the ${t} script at the mutant location is red, so no ${t} verdict below would mean anything.`);
     process.exit(1);
   }
 }
-console.log('baseline: the self-test passes on current source and on an unmutated copy at the mutant location, for the lib, the fill script and the seed script\n');
+console.log('baseline: the self-test passes on current source and on an unmutated copy at the mutant location, for the lib, the fill script, the seed script and the matcher\n');
 
 const MUTATIONS = [
   ['D1 priced-zero is filed as a vendor gap',
@@ -204,14 +213,7 @@ const MUTATIONS = [
    '  return { total, rows, heaviest: heavy[0] || null, oneGame: heavy.filter(p => p.weight === 1).length };',
    '  return { total, rows, heaviest: heavy[0] || null, oneGame: heavy.filter(p => p.games.length === 1).length };',
    'a 20-row pair that holds one payable game is not called the worst rate on offer'],
-  ['N19 the migration swallows every error',
-   "    if (/duplicate column name: no_market/i.test(String((e && e.message) || e))) return { added: false };\n    throw e;",
-   '    return { added: false };',
-   'a 403 or a malformed statement reads as already migrated, and the next read says "no such column"'],
-  ['N20 the migration never runs',
-   '    await exec(LEDGER_ADD_NO_MARKET);\n    return { added: true };',
-   '    return { added: true };',
-   'a ledger made before the column keeps its old shape and every write that names it fails'],
+  // N19 and N20 were re-anchored 2026-12-04 and are L20 and L25 below, on the migration that now adds two columns.
   ['N21 the migration adds the column with the wrong type',
    "ADD COLUMN no_market INTEGER';",
    "ADD COLUMN no_market TEXT';",
@@ -222,16 +224,18 @@ const MUTATIONS = [
    'a missing count is read as zero and a no-market pair is filed as partial (Rule 99)'],
 
   ['W1 the ledger read forgets no_market',
-   'priced, wanted, no_market\n                       FROM odds_fill_dead_pairs',
-   'priced, wanted\n                       FROM odds_fill_dead_pairs',
+   'priced, wanted, no_market, window_fp\n                       FROM odds_fill_dead_pairs',
+   'priced, wanted, window_fp\n                       FROM odds_fill_dead_pairs',
    'every row reads as unmeasured and no pair is weighed', 'fill'],
   ['W2 the record stops writing no_market',
-   '          params_fp, matcher_fp, credits_spent, measured_at, no_market)\n       VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
-   '          params_fp, matcher_fp, credits_spent, measured_at)\n       VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+   '          params_fp, matcher_fp, credits_spent, measured_at, no_market, window_fp)\n       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
+   '          params_fp, matcher_fp, credits_spent, measured_at, window_fp)\n       VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
    'the count is computed and thrown away on the way to the ledger', 'fill'],
+  // Re-anchored 2026-12-04: the ledger INSERT now has the same 13 placeholders as the odds_history INSERT further down the file, so
+  // the VALUES line alone matched twice. The column list before it is what makes the anchor this statement's.
   ['W3 the record has fewer placeholders than columns',
-   '       VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,',
-   '       VALUES (?,?,?,?,?,?,?,?,?,?,?)`,',
+   'window_fp)\n       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,',
+   'window_fp)\n       VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,',
    'D1 refuses the statement, the warning is a log line, and no pair is ever recorded', 'fill'],
   ['W4 the pair\'s own counter is never incremented',
    '    if (!h2h) { noH2hMarket++; pairNoMarket++; continue; }',
@@ -258,8 +262,8 @@ const MUTATIONS = [
    '',
    'on the real table the ledger read fails with "no such column" and the run dies before it spends or plans', 'fill'],
   ['W10 the table is created without the column',
-   '     no_market INTEGER,\n     PRIMARY KEY (sport, date))',
-   '     PRIMARY KEY (sport, date))',
+   '     no_market INTEGER, window_fp TEXT,\n     PRIMARY KEY (sport, date))',
+   '     window_fp TEXT,\n     PRIMARY KEY (sport, date))',
    'a fresh database has no column and every write that names it fails', 'fill'],
 
   ['S1 matched forgets the elimination stage',
@@ -302,6 +306,263 @@ const MUTATIONS = [
    '      const noMarket = explicit ? +m[9] : (derived >= 0 ? derived : null);',
    '      const noMarket = (derived >= 0 ? derived : null);',
    'a log that states its count is second-guessed by arithmetic that is only sound when nothing else is unpriced', 'seed'],
+
+  // ── OPTION B (2026-12-04, docs/CC-CMD-2026-12-03-ledger-fingerprint-covers-more-than-the-measurement-depends-on.md) ──
+  // L*: the window class, its stamp, the fingerprint and the two-column migration, in the lib. P*: the premise the class rests on,
+  // against a copy of the real matcher. WF*: the lines of the fill that carry the stamp. R*: the restamp, in the seed script.
+  // Every one is a way for a pair that cannot pay to be offered again, or for a row to exclude on evidence it never had.
+  ["L1 none-in-window is filed back as a matcher class",
+   "  'none-in-window':   'window',",
+   "  'none-in-window':   'matcher',",
+   "the two NFL pairs expire on every edit to the matcher file again, and are offered for purchase after each one: the defect option B exists to end"],
+  ["L2 none-in-window is filed as a vendor class",
+   "  'none-in-window':   'window',",
+   "  'none-in-window':   'vendor',",
+   "a changed window rule could never revive a pair it would now find events for"],
+  ["L3 a window row ignores the window fingerprint",
+   "  if (kind === 'window' && !sameStamp(row.window_fp, now.window_fp)) return false;",
+   "  if (false) return false;",
+   "a window edit that does not revive: the row excludes against code it was never measured under"],
+  ["L4 an unstamped row matches an absent fingerprint",
+   "const sameStamp = (a, b) => typeof a === 'string' && a !== '' && a === b;",
+   "const sameStamp = (a, b) => a === b;",
+   "undefined equals undefined: every row that was never stamped excludes its pair"],
+  ["L5 an empty stamp matches an empty fingerprint",
+   "const sameStamp = (a, b) => typeof a === 'string' && a !== '' && a === b;",
+   "const sameStamp = (a, b) => typeof a === 'string' && a === b;",
+   "two empty strings are equal and mean nothing"],
+  ["L6 a window row expires with the whole-file hash instead of its own",
+   "  if (kind === 'window' && !sameStamp(row.window_fp, now.window_fp)) return false;",
+   "  if (kind === 'window' && !sameStamp(row.matcher_fp, now.matcher_fp)) return false;",
+   "the class says it depends on the window code and is held to the file: the same revival on every unrelated edit"],
+  ["L7 the window fingerprint hashes the whole file",
+   "  return createHash('sha256').update(bodies.join('\\n')).digest('hex').slice(0, 12);",
+   "  return createHash('sha256').update(src).digest('hex').slice(0, 12);",
+   "a non-window edit that does revive: the fingerprint is the matcher fingerprint under another name"],
+  ["L8 the fingerprint covers slateWindow alone (the CC-CMD as it was filed)",
+   "const WINDOW_FUNCTIONS = ['nextDay', 'slateWindow'];",
+   "const WINDOW_FUNCTIONS = ['slateWindow'];",
+   "an edit to nextDay, which slateWindow calls, changes what the class says and leaves the stamp matching"],
+  ["L9 the extraction is anchored on the wrong function",
+   "const WINDOW_FUNCTIONS = ['nextDay', 'slateWindow'];",
+   "const WINDOW_FUNCTIONS = ['nextDay', 'matchSlate'];",
+   "the fingerprint follows the name matcher, which is not what none-in-window depends on"],
+  ["L10 a function name matches as a prefix",
+   "function\\\\s+${name}\\\\b`);",
+   "function\\\\s+${name}`);",
+   "nextDayX is taken for nextDay, and the real one can be absent without a refusal"],
+  ["L11 a missing function hashes as empty text",
+   "    if (at.length === 0) refuse(`function ${name} not found`);",
+   "    if (at.length === 0) return '';",
+   "an empty hash is accepted: a file that lost the window code keeps every stamp valid"],
+  ["L12 a function declared twice hashes whichever came first",
+   "    if (at.length > 1) refuse(`function ${name} is declared ${at.length} times`);",
+   "    if (false) refuse(`function ${name} is declared ${at.length} times`);",
+   "the shadowed copy is the one that runs, and the one hashed is not"],
+  ["L13 a block that does not open on the declaration line is accepted",
+   "    if (!/\\{\\s*$/.test(lines[i])) refuse(",
+   "    if (false) refuse(",
+   "the span of a function whose brace sits on the next line is guessed"],
+  ["L14 a closing brace may be indented",
+   "    const j = lines.findIndex((l, k) => k > i && l === '}');",
+   "    const j = lines.findIndex((l, k) => k > i && l.trim() === '}');",
+   "the first inner block ends the function and the fingerprint covers half of it"],
+  ["L15 a function with no closing brace hashes as empty",
+   "    if (j < 0) refuse(",
+   "    if (false) refuse(",
+   "slice(i, 0) is empty text: the fingerprint of nothing, accepted"],
+  ["L16 the callee guard never refuses",
+   ".test(text)) {",
+   ".test(text) && false) {",
+   "a window function that starts calling an uncovered helper changes the class without changing the stamp: how nextDay was nearly missed"],
+  ["L17 the callee guard reads comments as calls",
+   "  const code = (t) => t.replace(/\\/\\*[\\s\\S]*?\\*\\//g, '').replace(/(^|\\s)\\/\\/[^\\n]*/g, '$1');",
+   "  const code = (t) => t;",
+   "a comment naming matchSlate refuses a fingerprint that is sound"],
+  ["L18 the callee guard reads a property as a binding",
+   "(?<![\\\\w$.])",
+   "(?<![\\\\w$])",
+   "events.filter(e => e.matchSlate) refuses a fingerprint that is sound"],
+  ["L19 the callee guard misses constants",
+   "(?:function\\s*\\*?\\s*|const\\s+|let\\s+|var\\s+|class\\s+)",
+   "(?:function\\s*\\*?\\s*|let\\s+|var\\s+|class\\s+)",
+   "a table or a limit the window code reads is as much a dependency as a function"],
+  ["L20 the migration swallows every error",
+   "      if (!new RegExp(`duplicate column name: ${column}\\\\b`, 'i').test(String((e && e.message) || e))) throw e;",
+   "      if (false) throw e;",
+   "a 403 or a locked database reads as already migrated, and the next read says no such column"],
+  ["L21 a duplicate for any column excuses this one",
+   "duplicate column name: ${column}\\\\b",
+   "duplicate column name: ",
+   "window_fp already existing would excuse a failed no_market, and the reverse"],
+  ["L22 the migration stops after the first column",
+   "  for (const [column, sql] of LEDGER_MIGRATIONS) {",
+   "  for (const [column, sql] of LEDGER_MIGRATIONS.slice(0, 1)) {",
+   "a ledger that has no_market and not window_fp never gets the second, and every read that names it fails"],
+  ["L23 window_fp is added with the wrong type",
+   "ADD COLUMN window_fp TEXT'",
+   "ADD COLUMN window_fp INTEGER'",
+   "a hash stored as an integer compares equal to nothing"],
+  ["L24 a column is reported added before it is",
+   "      await exec(sql);\n      added.push(column);",
+   "      added.push(column);\n      await exec(sql);",
+   "a column that was already there is reported as added by this run"],
+  ["L25 the migration never runs",
+   "      await exec(sql);\n      added.push(column);",
+   "      added.push(column);",
+   "a ledger made before the columns keeps its old shape"],
+  ["P1 matchSlate filters the pool further than slateWindow does",
+   "  const pool = slateWindow(all, isoDate);",
+   "  const pool = slateWindow(all, isoDate).filter(e => e && e.id);",
+   "in_window would depend on code the window fingerprint does not cover", "matcher"],
+  ["P2 the pool size reported is not the pool",
+   "    poolSize: pool.length,",
+   "    poolSize: pool.length + 1,",
+   "the count the ledger stores is not the window count", "matcher"],
+  ["P3 the pool is resized between its declaration and its count",
+   "  const pool = slateWindow(all, isoDate);\n",
+   "  const pool = slateWindow(all, isoDate);\n  pool.splice(0, 1);\n",
+   "an event vanishes from the count after the window rule has already been applied", "matcher"],
+  ["P4 the window code starts calling an uncovered helper of the file",
+   "  const d2 = nextDay(isoDate);",
+   "  const d2 = beyond(0, 1) ? nextDay(isoDate) : nextDay(isoDate);",
+   "the real file stops fingerprinting cleanly: the callee guard refuses it", "matcher"],
+  ["WF1 the window fingerprint is the whole-file one",
+   "const WINDOW_FP = windowFingerprint(MATCHER_SRC);",
+   "const WINDOW_FP = MATCHER_FP;",
+   "a row is stamped with the matcher hash and expires with it: option B undone at the one line that wires it", "fill"],
+  ["WF2 the run compares against no window fingerprint",
+   "const FP_NOW = { params_fp: REQUEST_SHAPE, matcher_fp: MATCHER_FP, window_fp: WINDOW_FP };",
+   "const FP_NOW = { params_fp: REQUEST_SHAPE, matcher_fp: MATCHER_FP };",
+   "no stamp can match: every window row excludes nothing", "fill"],
+  ["WF3 the ledger read forgets window_fp",
+   "wanted, no_market, window_fp\n                       FROM odds_fill_dead_pairs",
+   "wanted, no_market\n                       FROM odds_fill_dead_pairs",
+   "every row reads as unstamped, and the two NFL pairs are bought again after the restamp", "fill"],
+  ["WF4 the record stops writing window_fp",
+   "          params_fp, matcher_fp, credits_spent, measured_at, no_market, window_fp)\n       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+   "          params_fp, matcher_fp, credits_spent, measured_at, no_market)\n       VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+   "a window miss is recorded without the stamp that makes it exclude", "fill"],
+  ["WF5 the stamp written is the matcher fingerprint",
+   "o.noMarket, FP_NOW.window_fp],",
+   "o.noMarket, FP_NOW.matcher_fp],",
+   "a window row carries a hash it can never be compared against", "fill"],
+  ["WF6 the window fingerprint falls back to a string when it cannot be computed",
+   "const WINDOW_FP = windowFingerprint(MATCHER_SRC);",
+   "const WINDOW_FP = (() => { try { return windowFingerprint(MATCHER_SRC); } catch (_e) { return 'unreadable'; } })();",
+   "a run that cannot read the window code spends, and stamps what it records with a value two broken runs will agree on", "fill"],
+  ["WF7 the matcher read gets its fallback back",
+   "const MATCHER_FP = createHash('sha256').update(MATCHER_SRC).digest('hex').slice(0, 12);",
+   "const MATCHER_FP = (() => { try { return createHash('sha256').update(MATCHER_SRC).digest('hex').slice(0, 12); } catch (_e) { return 'unreadable'; } })();",
+   "two runs that cannot read the matcher agree that nothing has changed", "fill"],
+  ["WF8 the table is created without window_fp",
+   "     no_market INTEGER, window_fp TEXT,\n     PRIMARY KEY (sport, date))",
+   "     no_market INTEGER,\n     PRIMARY KEY (sport, date))",
+   "a fresh database has no column and every write that names it fails", "fill"],
+  ["WF9 inWindow is recorded from another count",
+   "? await recordOutcome(p, { events: events.length, inWindow: slate.poolSize,",
+   "? await recordOutcome(p, { events: events.length, inWindow: slate.stage1,",
+   "the ledger stores a number that is not the window count, and the class rests on it", "fill"],
+  ["WF10 the classifier is handed the pool size as the event count",
+   ": classifyPair({ events: events.length, inWindow: slate.poolSize,",
+   ": classifyPair({ events: slate.poolSize, inWindow: slate.poolSize,",
+   "the dry run classifies a pair differently from the apply that records it", "fill"],
+  ["R1 the restamp looks from the measurement, not before it",
+   "  const t0 = new Date(at - RESTAMP_MARGIN_MS).toISOString();",
+   "  const t0 = new Date(at).toISOString();",
+   "the version a long job read at its start is outside the evidence", "seed"],
+  ["R2 the margin points forward",
+   "  const t0 = new Date(at - RESTAMP_MARGIN_MS).toISOString();",
+   "  const t0 = new Date(at + RESTAMP_MARGIN_MS).toISOString();",
+   "the evidence starts after the measurement", "seed"],
+  ["R3 a shallow clone is trusted",
+   "  if (String(git(['rev-parse', '--is-shallow-repository'])).trim() !== 'false') {",
+   "  if (false) {",
+   "unchanged-since is answered from a history that stops at its graft", "seed"],
+  ["R4 no version at the lookup time is accepted",
+   "  if (base.length !== 1) return refuse(",
+   "  if (false) return refuse(",
+   "a row older than the history is stamped on the evidence of only the commits that follow it", "seed"],
+  ["R5 only the version in effect at the start is examined",
+   "  const refs = [...new Set([...base, ...later])].map(sha => ({ ref: sha.slice(0, 8), spec: sha }));",
+   "  const refs = [...new Set([...base])].map(sha => ({ ref: sha.slice(0, 8), spec: sha }));",
+   "a window edit that was later reverted is invisible: the file was different while it was in effect", "seed"],
+  ["R6 HEAD is not examined",
+   "  refs.push({ ref: 'HEAD', spec: 'HEAD' });\n",
+   "",
+   "the stamp claims the working tree's fingerprint on evidence about commits that may not include it", "seed"],
+  ["R7 only an unreadable version refuses",
+   "  const bad = versions.find(v => v.fp !== nowFp);",
+   "  const bad = versions.find(v => v.fp === null);",
+   "a version with different window code is accepted", "seed"],
+  ["R8 an unreadable version is skipped",
+   "  const bad = versions.find(v => v.fp !== nowFp);",
+   "  const bad = versions.find(v => v.fp && v.fp !== nowFp);",
+   "a version in which the window code is missing is the one that is not examined", "seed"],
+  ["R9 the base lookup leaves the first-parent chain",
+   "['log', '-n1', '--first-parent', '--format=%H', ",
+   "['log', '-n1', '--format=%H', ",
+   "a merge brings another branch's history into the chain the evidence is read from", "seed"],
+  ["R10 the update lands on a row that already has a stamp",
+   "AND measured_at = ? AND (window_fp IS NULL OR window_fp = '')",
+   "AND measured_at = ?",
+   "a stamp from another run, measured under other code, is overwritten", "seed"],
+  ["R11 the update stops naming the measurement",
+   "AND ${IN_WINDOW_KLASSES} AND measured_at = ? AND (window_fp IS NULL",
+   "AND ${IN_WINDOW_KLASSES} AND (window_fp IS NULL",
+   "a pair measured again since is stamped with evidence about the older measurement (and its placeholders no longer match its parameters)", "seed"],
+  ["R12 the update's parameters are in the wrong order",
+   "  params: [fp, r.sport, r.date, ...WINDOW_KLASSES, r.measured_at],",
+   "  params: [fp, r.date, r.sport, ...WINDOW_KLASSES, r.measured_at],",
+   "the stamp lands on no row, or on the wrong one", "seed"],
+  ["R13 an empty stamp counts as a stamp",
+   "  if (w === null || w === undefined || w === '') return 'candidate';",
+   "  if (w === null || w === undefined) return 'candidate';",
+   "a row with an empty string is never restamped and never excludes", "seed"],
+  ["R14 any stamp counts as the current one",
+   "  return w === nowFp ? 'already' : 'stale';",
+   "  return 'already';",
+   "a row stamped under other window code is reported as done", "seed"],
+  ["R15 a refusal no longer fails the verdict",
+   "  if (c.refused > 0) return 'refused';",
+   "  if (false) return 'refused';",
+   "a row left unstamped excludes nothing and the run reads green", "seed"],
+  ["R16 a write that was not read back no longer fails the verdict",
+   "  if (c.refused > 0) return 'refused';\n  if (c.conflict > 0) return 'conflict';",
+   "  if (c.refused > 0) return 'refused';\n  if (false) return 'conflict';",
+   "a stamp that did not land reads as one that did", "seed"],
+  ["R17 rows nobody accounted for pass the verdict",
+   "  if (c.stamped + c.already + c.stale < c.total) return 'partial';",
+   "  if (false) return 'partial';",
+   "a ledger with an unexamined row reads as complete", "seed"],
+  ["R18 the INSERT path writes window_fp",
+   "            params_fp, matcher_fp, credits_spent, measured_at, no_market)\n         VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+   "            params_fp, matcher_fp, credits_spent, measured_at, no_market, window_fp)\n         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,NULL)",
+   "a re-seeded row would carry a stamp for a measurement the stamp was never evidence for", "seed"],
+  ["R19 a refused row is written anyway",
+   "    if (!ev.ok) { counts.refused++; say(",
+   "    if (false) { counts.refused++; say(",
+   "the evidence is computed, printed and ignored", "seed"],
+  ["R20 a dry run writes",
+   "    if (!apply) { wouldStamp++; say(",
+   "    if (false) { wouldStamp++; say(",
+   "the run that promised to change nothing changed the ledger", "seed"],
+  ["R21 the read-back is not compared",
+   "    const ok = back.length === 1 && back[0].window_fp === nowFp;",
+   "    const ok = true;",
+   "a write that did not land is counted as stamped", "seed"],
+  ["R22 the read-back accepts more than one row",
+   "    const ok = back.length === 1 && back[0].window_fp === nowFp;",
+   "    const ok = back.length >= 1 && back[0].window_fp === nowFp;",
+   "two rows for one pair is a table that is not what the key says, and it passes", "seed"],
+  ["R23 a stamped-under-other-code row is sent through the evidence again",
+   "    if (state === 'stale') { counts.stale++; say(",
+   "    if (false) { counts.stale++; say(",
+   "a stamp that says the measurement was made under other code is overwritten with evidence about this code", "seed"],
+  ["R24 an already stamped row is sent through the evidence again",
+   "    if (state === 'already') { counts.already++; say(",
+   "    if (false) { counts.already++; say(",
+   "git is asked about, and the ledger written for, a row that is done", "seed"],
 ];
 
 let caught = 0;
@@ -314,12 +575,13 @@ for (const [name, anchor, repl, why, target = 'lib'] of MUTATIONS) {
   const path = place(mutated, 'm', target);
   if (readFileSync(path, 'utf8') === orig) { console.log(`FAIL       ${name}\n            the written copy is identical — NOTHING MUTATED.`); continue; }
   const red = !runTarget(target, path);
-  console.log(`${red ? 'CAUGHT    ' : 'NOT CAUGHT'} ${name}\n            (${why})`);
+  console.log(`${red ? 'CAUGHT    ' : 'NOT CAUGHT'} ${name}\n            (${why})${red ? `\n            first red: ${lastRed}` : ''}`);
   if (red) caught++;
 }
 
 console.log(`\n${caught} of ${MUTATIONS.length} mutations caught.`);
-console.log('COVERAGE: the lib (classifyPair, stillDead, excludeDead, pairKey, heaviestFirst, yieldCurve, migrateLedger),');
-console.log('ten lines of the fill script pinned as text, and the seed script\'s self-test. It does NOT run the fill script or');
-console.log('touch D1: the migration, the reads and writes and the vendor call are proved by a dispatched run.');
+console.log('COVERAGE: the lib (classifyPair, stillDead, excludeDead, pairKey, heaviestFirst, yieldCurve, migrateLedger, windowFingerprint),');
+console.log('the lines of the fill script pinned as text, a copy of the real matcher for the window class\'s premise, and the seed script\'s');
+console.log('self-test (the restamp evidence and flow with their I/O replaced). It does NOT run the fill script or touch D1 or git on this');
+console.log('repository: the migration, the reads and writes, the vendor call and the real history are proved by a dispatched run.');
 process.exit(caught === MUTATIONS.length ? 0 : 1);

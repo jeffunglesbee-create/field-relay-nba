@@ -13,6 +13,12 @@ name: Seed the dead-pair ledger (DRY RUN by default)
 # h2h market in any bookmaker. It adds the column to a ledger made without it, updates only the row a log
 # produced, reads each write back, and refuses a log whose counters do not balance. No credits either.
 #
+# A THIRD MODE (2026-12-04, docs/CC-CMD-2026-12-03-ledger-fingerprint-covers-more-than-the-measurement-depends-on.md,
+# option B): `restamp_window` stamps the ledger's window_fp on none-in-window rows that carry none. The evidence is git:
+# every version of src/odds-name-match.js in effect from two hours before the row's measured_at until HEAD must have the
+# window fingerprint (nextDay and slateWindow) of the working tree. It needs the whole history, which is why the checkout
+# below is not shallow. A row it cannot prove is refused and left unstamped; each write is read back. No credits either.
+#
 # Its own honesty check is in the output: a seeded row carries
 # matcher_fp=seeded-from-log-20260919, which can never equal a real hash, so
 # only VENDOR-class rows (no-events, vendor-exhausted) actually exclude a
@@ -36,6 +42,11 @@ on:
         type: boolean
         required: false
         default: false
+      restamp_window:
+        description: 'true = stamp window_fp on none-in-window ledger rows that have none, only where every version of src/odds-name-match.js from two hours before the row''s measured_at until HEAD has the working tree''s window fingerprint (nextDay and slateWindow). Refuses a row it cannot prove, reads each write back, adds the window_fp column with apply, writes nothing without apply. Spends no credits.'
+        type: boolean
+        required: false
+        default: false
 
 concurrency:
   group: seed-dead-pairs
@@ -48,7 +59,12 @@ jobs:
   seed:
     runs-on: ubuntu-latest
     steps:
+      # THE WHOLE HISTORY. restamp_window asks git whether the window code has changed since a row was
+      # measured, and a shallow clone answers from a history that stops at its graft. The script refuses
+      # a shallow clone, so removing this line fails that mode loudly instead of quietly.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -73,6 +89,7 @@ jobs:
           node scripts/seed-dead-pairs.mjs \
             ${{ inputs.log && format('--log={0}', inputs.log) || '' }} \
             ${{ inputs.no_market && '--no-market' || '' }} \
+            ${{ inputs.restamp_window && '--restamp-window' || '' }} \
             ${{ inputs.apply && '--apply' || '' }} 2>&1 \
             | tee -a "$GITHUB_STEP_SUMMARY" \
             | tee outbox/seed-dead-pairs-$(date -u +%Y%m%dT%H%M%SZ).log

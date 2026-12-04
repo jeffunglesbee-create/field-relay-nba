@@ -22,7 +22,8 @@
 //   no-events        the vendor has nothing for that sport-date at all.
 //                    A function of the REQUEST (regions, markets, hour).
 //   none-in-window   events came back, none inside the date window.
-//                    A function of the window rule, which lives in matchSlate.
+//                    A function of the window rule: `slateWindow` and the helper
+//                    it calls, `nextDay`. NOT of the rest of the matcher (below).
 //   pool-exhausted   every in-window event was already used; the games still
 //                    wanted have no event left to match.
 //   priced-zero      events in window, names matched, nothing priced.
@@ -61,7 +62,26 @@
 // exclusion expires by itself the moment src/odds-name-match.js changes. No
 // constant to bump, no human to remember: the ledger says what it was true of,
 // and stops applying when that stops being the code.
+//
+// ADDED 2026-12-04 (docs/CC-CMD-2026-12-03-ledger-fingerprint-covers-more-than-the-measurement-depends-on.md,
+// option B, the owner's choice): A ROW EXPIRES WITH THE CODE ITS CLASS DEPENDS ON,
+// NOT WITH THE FILE THAT CODE LIVES IN. The matcher fingerprint hashes the whole file,
+// and the file changed four times after 2026-09-19 in functions `none-in-window`
+// never touches, so the two NFL preseason pairs (0 events in window, ten games each)
+// were bought again for edits that could not have changed their result. They are the
+// window class now: they carry a fingerprint of the two functions between the payload
+// and the count, and a change anywhere else in the file leaves them alone.
+//
+// THE WINDOW FINGERPRINT REFUSES RATHER THAN GUESSES. The CC-CMD as filed named
+// `slateWindow` alone, and reading the function showed a call to `nextDay`: the
+// premise "this result depends only on X" was true of the wrong X. So the extraction
+// is by name from the source, fails if a function is absent, duplicated or not
+// closed, and fails if a function it covers mentions another top-level binding of the
+// file that it does not cover. A fingerprint of too little would hide a change; every
+// one of those is the way to build it.
 'use strict';
+
+const { createHash } = require('node:crypto');
 
 /**
  * ONE MAPPING, NOT TWO SETS. This was a VENDOR_CLASSES set and a
@@ -74,11 +94,14 @@
  * 'vendor'  — a fact about THEIR data. Survives any change to our code.
  * 'matcher' — a fact about OUR reading. Expires when src/odds-name-match.js
  *             changes, which is what makes this ledger safe to write at all.
+ * 'window'  — a fact about which events fall on the slate's dates. Expires when
+ *             the code that decides that changes (nextDay, slateWindow) and
+ *             not before: a rename in the name matcher cannot move it.
  */
 const CLASS_KIND = {
   'no-events':        'vendor',
   'vendor-exhausted': 'vendor',
-  'none-in-window':   'matcher',
+  'none-in-window':   'window',
   'pool-exhausted':   'matcher',
   'priced-zero':      'matcher',
   // The leftovers of a bought pair are what this snapshot, read this way, cannot
@@ -89,6 +112,7 @@ const CLASS_KIND = {
 const kindOf = (klass) => CLASS_KIND[klass] || null;
 const VENDOR_CLASSES = new Set(Object.keys(CLASS_KIND).filter(k => CLASS_KIND[k] === 'vendor'));
 const MATCHER_CLASSES = new Set(Object.keys(CLASS_KIND).filter(k => CLASS_KIND[k] === 'matcher'));
+const WINDOW_CLASSES = new Set(Object.keys(CLASS_KIND).filter(k => CLASS_KIND[k] === 'window'));
 const DEAD_CLASSES = new Set(Object.keys(CLASS_KIND));
 
 const pairKey = (sport, date) => `${String(date)}\t${String(sport).toLowerCase()}`;
@@ -140,10 +164,15 @@ function classifyPair(o) {
   return 'partial';
 }
 
+/** Two fingerprints agree only if both EXIST. An unstamped row (a column added after the
+ *  row was written, so null) and a run that has no fingerprint to compare with are not the
+ *  same thing as a match, and `undefined === undefined` must never make them one. */
+const sameStamp = (a, b) => typeof a === 'string' && a !== '' && a === b;
+
 /**
  * Does this ledger row still forbid spending, given the code running now?
- * @param {{klass:string, params_fp:string, matcher_fp:string}} row
- * @param {{params_fp:string, matcher_fp:string}} now
+ * @param {{klass:string, params_fp:string, matcher_fp:string, window_fp?:string|null}} row
+ * @param {{params_fp:string, matcher_fp:string, window_fp?:string}} now
  */
 function stillDead(row, now) {
   if (!row || !now) return false;
@@ -154,6 +183,10 @@ function stillDead(row, now) {
   if (row.params_fp !== now.params_fp) return false;
   // Matcher-dependent classes additionally expire when the matcher changes.
   if (kind === 'matcher' && row.matcher_fp !== now.matcher_fp) return false;
+  // A window row is dead only against a window fingerprint it was STAMPED with, and
+  // only while the window code is the code that was stamped. It does not read
+  // matcher_fp at all: that is the point of the class.
+  if (kind === 'window' && !sameStamp(row.window_fp, now.window_fp)) return false;
   return true;
 }
 
@@ -252,27 +285,100 @@ function yieldCurve(pairs, perCallCost, steps = [1, 5, 10, 20, 40, 80]) {
 }
 
 /**
- * THE LEDGER'S COLUMN ADDED AFTER THE TABLE WAS CREATED. A create-if-missing statement
- * leaves a table that exists as it was, so a ledger made before `no_market` needs an
- * ALTER. SQLite has no ADD COLUMN IF NOT EXISTS; the idempotent form is to run it and
- * accept ONE named error. Every other error is a failure: a 403 or a malformed
- * statement must not read as "already migrated".
+ * THE FUNCTIONS OF src/odds-name-match.js THAT DECIDE WHAT `none-in-window` SAYS.
+ * The class says no event in the snapshot commences on the slate's date or the next.
+ * `matchSlate` counts that as `slateWindow(all, isoDate).length` (poolSize), and
+ * `slateWindow` calls `nextDay`. Nothing else stands between the payload and the
+ * count (probed 2026-12-04: src/odds-name-match.js:327 and :427; the fill passes
+ * `slate.poolSize` and `events.length` to classifyPair unchanged).
+ * A named list, not a pattern: adding a function here changes the fingerprint, so
+ * every window row revives, which is the right response to a changed dependency set.
+ */
+const WINDOW_FUNCTIONS = ['nextDay', 'slateWindow'];
+
+/**
+ * A fingerprint of the window code, read from the matcher's source by name.
+ * Twelve hex characters of a sha256 over the covered functions' source text, in the
+ * order of WINDOW_FUNCTIONS, each from its declaration line to the closing brace at
+ * the left margin. The doc comment above a function is outside it; a comment inside
+ * one is inside it, so rewording one revives the rows (the safe direction: it can
+ * only cause a pair to be offered again, never one to be hidden).
+ *
+ * REFUSES, and says why, when:
+ *   - the source is not a non-empty string;
+ *   - a covered function is absent, or declared more than once (which would hash
+ *     whichever came first);
+ *   - a covered function does not open its block on its declaration line, or has no
+ *     closing brace at the left margin (which would hash the wrong span);
+ *   - a covered function mentions another top-level binding of the file that is not
+ *     covered. That is how `nextDay` was nearly missed: the premise "depends only on
+ *     slateWindow" is a claim about a call graph, so the graph is checked.
+ * Never returns the hash of nothing.
+ * @param {string} src the text of src/odds-name-match.js
+ * @returns {string}
+ */
+function windowFingerprint(src) {
+  const refuse = (why) => { throw new Error(`window fingerprint: ${why}`); };
+  if (typeof src !== 'string' || src === '') refuse('the source is not a non-empty string');
+  const lines = src.split('\n');
+  const TOP = /^(?:export\s+(?:default\s+)?)?(?:async\s+)?(?:function\s*\*?\s*|const\s+|let\s+|var\s+|class\s+)([A-Za-z_$][\w$]*)/;
+  const topLevel = new Set();
+  for (const l of lines) { const m = TOP.exec(l); if (m) topLevel.add(m[1]); }
+  const bodies = WINDOW_FUNCTIONS.map((name) => {
+    const head = new RegExp(`^(?:export\\s+)?(?:async\\s+)?function\\s+${name}\\b`);
+    const at = lines.reduce((acc, l, i) => (head.test(l) ? [...acc, i] : acc), []);
+    if (at.length === 0) refuse(`function ${name} not found`);
+    if (at.length > 1) refuse(`function ${name} is declared ${at.length} times`);
+    const i = at[0];
+    if (!/\{\s*$/.test(lines[i])) refuse(`function ${name} does not open its block on its declaration line`);
+    const j = lines.findIndex((l, k) => k > i && l === '}');
+    if (j < 0) refuse(`function ${name} has no closing brace at the left margin`);
+    return lines.slice(i, j + 1).join('\n');
+  });
+  // What a covered function mentions, comments aside (a name in a comment is not a call).
+  const code = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/[^\n]*/g, '$1');
+  for (const [k, body] of bodies.entries()) {
+    const text = code(body);
+    for (const other of topLevel) {
+      if (WINDOW_FUNCTIONS.includes(other)) continue;
+      if (new RegExp(`(?<![\\w$.])${other.replace(/\$/g, '\\$')}(?![\\w$])`).test(text)) {
+        refuse(`${WINDOW_FUNCTIONS[k]} mentions ${other}, a top-level binding of this file that the fingerprint does not cover`);
+      }
+    }
+  }
+  return createHash('sha256').update(bodies.join('\n')).digest('hex').slice(0, 12);
+}
+
+/**
+ * THE LEDGER'S COLUMNS ADDED AFTER THE TABLE WAS CREATED. A create-if-missing statement
+ * leaves a table that exists as it was, so a ledger made before `no_market` (or before
+ * `window_fp`) needs an ALTER for each. SQLite has no ADD COLUMN IF NOT EXISTS; the
+ * idempotent form is to run each and accept ONE named error, naming THAT column.
+ * Every other error is a failure: a 403, a locked database or a malformed statement
+ * must not read as "already migrated", and a duplicate-column error for a different
+ * column must not excuse this one.
  * @param {(sql:string)=>Promise<any>} exec runs one write statement, throws on failure
- * @returns {Promise<{added:boolean}>}
+ * @returns {Promise<{added:string[]}>} the columns this call added, in order
  */
 const LEDGER_ADD_NO_MARKET = 'ALTER TABLE odds_fill_dead_pairs ADD COLUMN no_market INTEGER';
+const LEDGER_ADD_WINDOW_FP = 'ALTER TABLE odds_fill_dead_pairs ADD COLUMN window_fp TEXT';
+const LEDGER_MIGRATIONS = [['no_market', LEDGER_ADD_NO_MARKET], ['window_fp', LEDGER_ADD_WINDOW_FP]];
 async function migrateLedger(exec) {
-  try {
-    await exec(LEDGER_ADD_NO_MARKET);
-    return { added: true };
-  } catch (e) {
-    if (/duplicate column name: no_market/i.test(String((e && e.message) || e))) return { added: false };
-    throw e;
+  const added = [];
+  for (const [column, sql] of LEDGER_MIGRATIONS) {
+    try {
+      await exec(sql);
+      added.push(column);
+    } catch (e) {
+      if (!new RegExp(`duplicate column name: ${column}\\b`, 'i').test(String((e && e.message) || e))) throw e;
+    }
   }
+  return { added };
 }
 
 module.exports = {
   classifyPair, stillDead, excludeDead, pairKey, kindOf,
-  heaviestFirst, yieldCurve, migrateLedger, weigh, LEDGER_ADD_NO_MARKET,
-  CLASS_KIND, VENDOR_CLASSES, MATCHER_CLASSES, DEAD_CLASSES,
+  heaviestFirst, yieldCurve, migrateLedger, weigh, LEDGER_ADD_NO_MARKET, LEDGER_ADD_WINDOW_FP,
+  windowFingerprint, WINDOW_FUNCTIONS,
+  CLASS_KIND, VENDOR_CLASSES, MATCHER_CLASSES, WINDOW_CLASSES, DEAD_CLASSES,
 };

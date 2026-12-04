@@ -345,8 +345,9 @@ const MUTATIONS = [
     // Re-anchored 2026-12-03: the fill's INSERT gained `no_market` after `measured_at`, and this mutant refused to apply
     // (anchor matched 0 times, NOTHING MUTATED) in the guards run for that change. It was not run locally after the fill's
     // edit; the coupling is now named in a comment beside the INSERT in scripts/targeted-odds-fill.mjs.
-    anchor: '          params_fp, matcher_fp, credits_spent, measured_at, no_market)',
-    replace: '          params_fp, matcher_fp, credits_spent, no_market)',
+    // Re-anchored again 2026-12-04, locally and BEFORE the push this time: the INSERT gained `window_fp` after `no_market`.
+    anchor: '          params_fp, matcher_fp, credits_spent, measured_at, no_market, window_fp)',
+    replace: '          params_fp, matcher_fp, credits_spent, no_market, window_fp)',
     catches: 'a column that is created and never written reads as no spend, with the table looking healthy' },
 
   { name: 'F5 a CI source that cannot be read is skipped', run: true,

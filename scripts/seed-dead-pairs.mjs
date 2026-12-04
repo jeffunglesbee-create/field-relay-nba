@@ -44,8 +44,20 @@
 // unpriced, so each log is held to its own balance first: `events matched but unpriced`
 // must read 0 and the per-pair counts must sum to the run's `matched but no h2h market`
 // line. A log that does not balance is refused, whole, and nothing is written from it.
+//
+// THE THIRD JOB (2026-12-04, docs/CC-CMD-2026-12-03-ledger-fingerprint-covers-more-than-the-measurement-depends-on.md,
+// option B, the owner's choice)
+//
+// `--restamp-window` stamps the ledger's `window_fp` on a `none-in-window` row that has none. The header above says the matcher
+// fingerprint of the 2026-09-19 run is not recoverable, and it was not from a shallow clone. The WINDOW fingerprint is: the
+// workflow checks out full history, and the evidence for a row is every version of src/odds-name-match.js in effect from two hours
+// before its measured_at until HEAD, each one's window fingerprint computed by the same function the fill uses to stamp a row.
+// All equal to the working tree's, and the row is stamped with it; any one different, or any version that cannot be read, and
+// the row is refused and left unstamped, which excludes nothing. It only touches a row that has no stamp, and reads each write back.
 import { readFileSync } from 'node:fs';
-import { classifyPair, migrateLedger } from './lib/dead-pairs.cjs';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { classifyPair, migrateLedger, windowFingerprint, WINDOW_CLASSES } from './lib/dead-pairs.cjs';
 
 const LOG = process.argv.find(a => a.startsWith('--log='))?.split('=')[1]
   || 'outbox/targeted-odds-fill-20260919T032609Z.log';
@@ -53,6 +65,7 @@ const LOG = process.argv.find(a => a.startsWith('--log='))?.split('=')[1]
 const LOGS = LOG.split(',').map(x => x.trim()).filter(Boolean);
 const APPLY = process.argv.includes('--apply');
 const NO_MARKET_MODE = process.argv.includes('--no-market');
+const RESTAMP_MODE = process.argv.includes('--restamp-window');
 const RELAY = process.env.RELAY_BASE || 'https://field-relay-nba.jeffunglesbee.workers.dev';
 const GATE = process.env.RELAY_SHARED_SECRET;
 const SEED_FP = 'seeded-from-log-20260919';
@@ -149,7 +162,11 @@ export function backfillVerdict(c, total) {
 }
 
 /** The row the INSERT path writes. It carries no_market: `INSERT OR REPLACE` replaces the whole
- *  row, so leaving the column out would set it back to NULL on every re-run and undo the backfill. */
+ *  row, so leaving the column out would set it back to NULL on every re-run and undo the backfill.
+ *  It deliberately does NOT carry window_fp. The count is derived from the log, so writing it again
+ *  is idempotent; a stamp is evidence about code at a time, and re-seeding replaces the measurement
+ *  it was evidence for. A re-seeded row is unstamped, excludes nothing, and --restamp-window
+ *  re-proves it: the safe direction. */
 export const seedInsert = (r, fp, measuredAt) => ({
   sql: `INSERT OR REPLACE INTO odds_fill_dead_pairs
            (sport, date, klass, events, in_window, priced, wanted,
@@ -157,6 +174,124 @@ export const seedInsert = (r, fp, measuredAt) => ({
          VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
   params: [r.sport, r.date, r.klass, r.events, r.inWindow, r.priced, r.wanted, REQUEST_SHAPE, fp, 20, measuredAt, r.noMarket],
 });
+
+// ── --restamp-window ─────────────────────────────────────────────────────────
+const MATCHER_PATH = 'src/odds-name-match.js';
+// A run reads the matcher when its job starts and writes the row when the pair is done, so the version that measured a row can be
+// OLDER than measured_at by as long as the job ran. Two hours is a bound on a fill, not a measurement: it only widens the set of
+// versions that must all agree, which can refuse a row and never stamp one wrongly.
+export const RESTAMP_MARGIN_MS = 2 * 3600e3;
+
+/**
+ * Is the window code now the window code that measured a row? Every version of the matcher file in effect from
+ * (measuredAt - margin) until HEAD, and HEAD itself, must have the window fingerprint of the working tree.
+ * Any version that differs, or cannot be read, refuses. A refusal names the version.
+ *
+ * @param {string} measuredAt the row's measured_at (ISO)
+ * @param {string} nowFp the window fingerprint of the file in the working tree
+ * @param {(args:string[])=>string} git runs one git command, throws on a non-zero exit
+ * @param {(src:string)=>string} fingerprint the window fingerprint, injected so a test can break it
+ * @returns {{ok:boolean, why?:string, t0?:string, versions:{ref:string, fp:string|null, why?:string}[]}}
+ */
+export function restampEvidence(measuredAt, nowFp, git, fingerprint = windowFingerprint) {
+  const refuse = (why, extra = {}) => ({ ok: false, why, versions: [], ...extra });
+  const at = Date.parse(measuredAt);
+  if (!Number.isFinite(at)) return refuse(`measured_at ${JSON.stringify(measuredAt)} is not a time`);
+  if (typeof nowFp !== 'string' || nowFp === '') return refuse('there is no current window fingerprint to compare with');
+  // In a shallow clone the earliest visible commit looks like the file's creation, and "unchanged since" would be
+  // answered from a history that stops at the graft.
+  if (String(git(['rev-parse', '--is-shallow-repository'])).trim() !== 'false') {
+    return refuse('this clone is shallow, or git cannot say: history before its graft is not visible, so "unchanged since" cannot be established');
+  }
+  const t0 = new Date(at - RESTAMP_MARGIN_MS).toISOString();
+  const shas = (out) => String(out).split('\n').map(x => x.trim()).filter(Boolean);
+  const base = shas(git(['log', '-n1', '--first-parent', '--format=%H', `--before=${t0}`, 'HEAD', '--', MATCHER_PATH]));
+  if (base.length !== 1) return refuse(`no version of ${MATCHER_PATH} is visible at or before ${t0}`, { t0 });
+  const later = shas(git(['log', '--first-parent', '--format=%H', `--since=${t0}`, 'HEAD', '--', MATCHER_PATH])).reverse();
+  const refs = [...new Set([...base, ...later])].map(sha => ({ ref: sha.slice(0, 8), spec: sha }));
+  refs.push({ ref: 'HEAD', spec: 'HEAD' });
+  const versions = refs.map(({ ref, spec }) => {
+    try { return { ref, fp: fingerprint(git(['show', `${spec}:${MATCHER_PATH}`])) }; }
+    catch (e) { return { ref, fp: null, why: String((e && e.message) || e).slice(0, 160) }; }
+  });
+  const bad = versions.find(v => v.fp !== nowFp);
+  if (bad) return { ok: false, why: bad.why ? `${bad.ref}: ${bad.why}` : `${bad.ref} has window fingerprint ${bad.fp}, not ${nowFp}`, t0, versions };
+  return { ok: true, t0, versions };
+}
+
+/** A window row's stamp against the current fingerprint: no stamp (a candidate for this job), the current one
+ *  (already done), or another (measured under other window code: left alone, and not excluding). */
+export function restampState(row, nowFp) {
+  const w = row ? row.window_fp : undefined;
+  if (w === null || w === undefined || w === '') return 'candidate';
+  return w === nowFp ? 'already' : 'stale';
+}
+
+const WINDOW_KLASSES = [...WINDOW_CLASSES];
+const IN_WINDOW_KLASSES = `klass IN (${WINDOW_KLASSES.map(() => '?').join(', ')})`;
+/** The rows this job is about. With the column absent it reads NULL in its place, so a dry run needs no write. */
+export const restampRead = (hasColumn) => ({
+  sql: `SELECT sport, date, klass, measured_at, ${hasColumn ? 'window_fp' : 'NULL AS window_fp'} FROM odds_fill_dead_pairs WHERE ${IN_WINDOW_KLASSES} ORDER BY date, sport`,
+  params: [...WINDOW_KLASSES],
+});
+/** THE WRITE. It names the measurement it is evidence for (sport, date, class and measured_at) and lands only
+ *  while the row has no stamp, so a pair measured again since, or stamped by another run, is not overwritten. */
+export const restampUpdate = (r, fp) => ({
+  sql: `UPDATE odds_fill_dead_pairs SET window_fp = ? WHERE sport = ? AND date = ? AND ${IN_WINDOW_KLASSES} AND measured_at = ? AND (window_fp IS NULL OR window_fp = '')`,
+  params: [fp, r.sport, r.date, ...WINDOW_KLASSES, r.measured_at],
+});
+/** THE READ THAT DECIDES IT: the same row, asked for by the same identity the update used. */
+export const restampProbe = (r) => ({
+  sql: `SELECT window_fp FROM odds_fill_dead_pairs WHERE sport = ? AND date = ? AND ${IN_WINDOW_KLASSES} AND measured_at = ?`,
+  params: [r.sport, r.date, ...WINDOW_KLASSES, r.measured_at],
+});
+
+/** Did the restamp do its job? A refusal fails whatever else happened: a row left unstamped excludes nothing
+ *  and reads like one that was never attempted. `stale` is not a failure (the row is correctly not excluding). */
+export function restampVerdict(c) {
+  const vals = [c && c.stamped, c && c.already, c && c.stale, c && c.refused, c && c.conflict, c && c.total];
+  if (vals.some(v => typeof v !== 'number' || !Number.isFinite(v) || v < 0)) return 'unreadable';
+  if (c.total === 0) return 'nothing-to-restamp';
+  if (c.refused > 0) return 'refused';
+  if (c.conflict > 0) return 'conflict';
+  if (c.stamped + c.already + c.stale < c.total) return 'partial';
+  return 'ok';
+}
+
+/**
+ * The per-row flow of the restamp, with its I/O injected so every branch can be run: a row with a stamp is left alone and
+ * no git is asked; a row without one is held to restampEvidence, and only a row that passes is written, and only with `apply`;
+ * a write is read back and counts as stamped only if the stamp is there.
+ * @param {object[]} rows window-class ledger rows (sport, date, klass, measured_at, window_fp)
+ * @param {string} nowFp the window fingerprint of the working tree
+ * @param {{git:(args:string[])=>string, d1:(sql:string, params:any[])=>Promise<any[]>, apply:boolean, say:(line:string)=>void}} io
+ * @returns {Promise<{counts:{stamped:number, already:number, stale:number, refused:number, conflict:number, total:number}, wouldStamp:number}>}
+ */
+export async function restampRows(rows, nowFp, { git, d1, apply, say }) {
+  const counts = { stamped: 0, already: 0, stale: 0, refused: 0, conflict: 0, total: rows.length };
+  let wouldStamp = 0;
+  for (const r of rows) {
+    const key = `${r.date}  ${String(r.sport).padEnd(8)} ${r.klass}`;
+    const state = restampState(r, nowFp);
+    if (state === 'already') { counts.already++; say(`  ${key}  already stamped ${r.window_fp}`); continue; }
+    if (state === 'stale') { counts.stale++; say(`  ${key}  stamped ${r.window_fp}, not ${nowFp}: measured under other window code, left alone (it excludes nothing now)`); continue; }
+    const ev = restampEvidence(r.measured_at, nowFp, git);
+    say(`  ${key}  measured_at ${r.measured_at}`);
+    say(`      versions of ${MATCHER_PATH} in effect from ${ev.t0 || '?'} to HEAD: ${ev.versions.length}`);
+    for (const v of ev.versions) say(`        ${v.ref.padEnd(8)} ${v.fp ? v.fp : `UNREADABLE (${v.why})`}${v.fp === nowFp ? '' : `   <-- not ${nowFp}`}`);
+    if (!ev.ok) { counts.refused++; say(`      REFUSED — ${ev.why}`); continue; }
+    if (!apply) { wouldStamp++; say(`      would stamp ${nowFp}`); continue; }
+    const up = restampUpdate(r, nowFp);
+    await d1(up.sql, up.params);
+    // THE WRITE IS NOT TRUSTED UNTIL IT IS READ BACK.
+    const pr = restampProbe(r);
+    const back = await d1(pr.sql, pr.params);
+    const ok = back.length === 1 && back[0].window_fp === nowFp;
+    if (ok) counts.stamped++; else counts.conflict++;
+    say(`      ${ok ? `STAMPED ${nowFp}, read back` : `NOT READ BACK (${JSON.stringify(back)})`}`);
+  }
+  return { counts, wouldStamp };
+}
 
 /**
  * Did the seed do its job? Extracted so it is testable, because the first
@@ -250,7 +385,8 @@ if (process.argv.includes('--self-test')) {
   const ONE = parseLog('  2026-09-12 cfb                    95 event(s), 80 in window -> 12 by name + 0 by elimination, 0/13 priced');
   eq('a priceless matched event breaks the derivation', noMarketBalance(BAL(2, 12), ONE).ok, false);
   eq('...a sum that is off breaks it', noMarketBalance(BAL(0, 11), ONE).ok, false);
-  eq('...a missing counter breaks it', noMarketBalance('no counters here', ONE).ok, false);
+  // (A mutant that removes the check reads the missing counter and throws; the test must FAIL, not crash, so the failure names itself.)
+  eq('...a missing counter breaks it', (() => { try { return noMarketBalance('no counters here', ONE).ok; } catch (e) { return `threw ${e.name}`; } })(), false);
   eq('...a pair that priced more than it matched cannot be derived',
     noMarketBalance(BAL(0, 0), parseLog('  2026-09-12 cfb                    95 event(s), 80 in window -> 3 by name + 0 by elimination, 5/13 priced')).ok, false);
   eq('...and the balanced case is the only one that passes', noMarketBalance(BAL(0, 12), ONE), { ok: true, total: 12 });
@@ -290,8 +426,112 @@ if (process.argv.includes('--self-test')) {
   eq('writing all ten is the only success', seedVerdict(10, 10), 'ok');
   eq('an empty log is neither success nor failure', seedVerdict(0, 0), 'nothing-to-seed');
   eq('a non-numeric count is unreadable, not a pass', seedVerdict(null, 10), 'unreadable');
-  console.log(`\nCOVERAGE: parseLog against THREE committed fill logs (10 + 6 + 3 pair lines), the statements as built, and`);
-  console.log('the state and verdict tables. It does NOT cover the D1 reads and writes, which need the relay secret and run in CI.');
+  // ── --restamp-window: the evidence, against a scripted git history ─────────
+  // The window code is two small functions, so the test's source is two small functions. `other` is the part of the file the
+  // window code does not read: editing it must never refuse a row.
+  const VSRC = (slate = '  return events;', other = '  return 1;') =>
+    `export function other() {\n${other}\n}\n\nfunction nextDay(iso) {\n  return iso;\n}\n\nexport function slateWindow(events, isoDate) {\n  const d2 = nextDay(isoDate);\n${slate}\n}\n`;
+  const FPV = windowFingerprint(VSRC());
+  const history = (o) => {
+    const calls = [];
+    const git = (args) => {
+      calls.push(args);
+      if (args[0] === 'rev-parse') return `${o.shallow === undefined ? 'false' : o.shallow}\n`;
+      if (args[0] === 'log' && args.includes('-n1')) return (o.base || []).join('\n');
+      if (args[0] === 'log') return (o.later || []).join('\n');
+      if (args[0] === 'show') { const spec = args[1].split(':')[0]; if (!(spec in o.files)) throw new Error(`fatal: path does not exist in ${spec}`); return o.files[spec]; }
+      throw new Error(`unexpected git call: ${args.join(' ')}`);
+    };
+    return { git, calls };
+  };
+  const AT = '2026-09-19T03:26:09Z';
+  const SHA = (c) => c.repeat(40);
+  const GOOD = { base: [SHA('a')], later: [SHA('d'), SHA('c'), SHA('b')],   // newest first, as git prints them
+    files: { [SHA('a')]: VSRC(), [SHA('b')]: VSRC(undefined, '  return 2;'), [SHA('c')]: VSRC(undefined, '  return 3;'), [SHA('d')]: VSRC(undefined, '  return 4;'), HEAD: VSRC(undefined, '  return 4;') } };
+  const g1 = history(GOOD), e1 = restampEvidence(AT, FPV, g1.git);
+  eq('EVIDENCE: four edits to the matcher, none in the window code, and a working tree equal to HEAD: the row may be stamped',
+    [e1.ok, e1.versions.map(v => v.ref)], [true, ['aaaaaaaa', 'bbbbbbbb', 'cccccccc', 'dddddddd', 'HEAD']]);
+  eq('...and the lookup starts TWO HOURS before the measurement, not at it',
+    [g1.calls.find(a => a.includes('-n1')).find(a => a.startsWith('--before=')), g1.calls.find(a => a[0] === 'log' && !a.includes('-n1')).find(a => a.startsWith('--since='))],
+    ['--before=2026-09-19T01:26:09.000Z', '--since=2026-09-19T01:26:09.000Z']);
+  eq('...along the first-parent chain only', g1.calls.filter(a => a[0] === 'log').every(a => a.includes('--first-parent')), true);
+  const slate2 = VSRC('  return events.filter(e => e);');
+  const ABA = { ...GOOD, files: { ...GOOD.files, [SHA('c')]: slate2 } };   // window code changed at c, and put back at d
+  eq('A VERSION WITH DIFFERENT WINDOW CODE REFUSES AND NAMES IT, even when a later one put it back: the file was different while it was in effect',
+    ((e) => [e.ok, /^cccccccc has window fingerprint [0-9a-f]{12}, not /.test(e.why)])(restampEvidence(AT, FPV, history(ABA).git)), [false, true]);
+  eq('A VERSION IN WHICH THE WINDOW CODE CANNOT BE READ REFUSES (the function was not there)',
+    ((e) => [e.ok, /^bbbbbbbb: window fingerprint: function nextDay not found/.test(e.why)])(
+      restampEvidence(AT, FPV, history({ ...GOOD, files: { ...GOOD.files, [SHA('b')]: 'export function other() {\n  return 1;\n}\n' } }).git)), [false, true]);
+  eq('A VERSION THAT CANNOT BE FETCHED REFUSES (the file was not at that commit)',
+    ((e) => [e.ok, /^bbbbbbbb: fatal: path does not exist/.test(e.why)])(
+      restampEvidence(AT, FPV, history({ ...GOOD, files: Object.fromEntries(Object.entries(GOOD.files).filter(([k]) => k !== SHA('b'))) }).git)), [false, true]);
+  eq('NO VERSION AT OR BEFORE THE LOOKUP TIME REFUSES (a graft, or a file that did not exist yet)',
+    ((e) => [e.ok, e.why])(restampEvidence(AT, FPV, history({ ...GOOD, base: [] }).git)),
+    [false, 'no version of src/odds-name-match.js is visible at or before 2026-09-19T01:26:09.000Z']);
+  eq('A SHALLOW CLONE REFUSES BEFORE ANY HISTORY IS READ',
+    ((h) => [restampEvidence(AT, FPV, h.git).ok, h.calls.length])(history({ ...GOOD, shallow: 'true' })), [false, 1]);
+  eq('...and so does a git that cannot say', restampEvidence(AT, FPV, history({ ...GOOD, shallow: '' }).git).ok, false);
+  eq('A WORKING TREE THAT IS NOT HEAD REFUSES: the stamp would claim a fingerprint the evidence never saw',
+    ((e) => [e.ok, /^HEAD has window fingerprint/.test(e.why)])(restampEvidence(AT, FPV, history({ ...GOOD, files: { ...GOOD.files, HEAD: slate2 } }).git)), [false, true]);
+  eq('...a measured_at that is not a time refuses', restampEvidence('yesterday', FPV, history(GOOD).git).ok, false);
+  eq('...and so does having no fingerprint to compare with', [restampEvidence(AT, '', history(GOOD).git).ok, restampEvidence(AT, null, history(GOOD).git).ok], [false, false]);
+
+  // THE STATE OF A ROW, THE STATEMENTS, AND THE VERDICT.
+  eq('a window row with no stamp is a candidate: null, empty and absent are all no stamp', [undefined, null, ''].map(w => restampState({ window_fp: w }, FPV)), ['candidate', 'candidate', 'candidate']);
+  eq('...the current stamp is already done, and another is stale (measured under other window code: left alone)', [restampState({ window_fp: FPV }, FPV), restampState({ window_fp: 'x' }, FPV)], ['already', 'stale']);
+  const WR = { sport: 'nfl', date: '2026-08-22', klass: 'none-in-window', measured_at: AT };
+  const RU = restampUpdate(WR, FPV), RP = restampProbe(WR), RR = restampRead(true), RN = restampRead(false);
+  eq('THE UPDATE names the measurement it is evidence for and lands only on an unstamped row',
+    ['sport = ?', 'date = ?', 'klass IN (?)', 'measured_at = ?', "(window_fp IS NULL OR window_fp = '')"].every(c => RU.sql.includes(c)), true);
+  eq('...with one placeholder per parameter, in the order the SQL reads them', [(RU.sql.match(/\?/g) || []).length, RU.params], [5, [FPV, 'nfl', '2026-08-22', 'none-in-window', AT]]);
+  eq('...and the read-back asks for the same row by the same identity',
+    [(RP.sql.match(/\?/g) || []).length, RP.params, /^SELECT window_fp FROM odds_fill_dead_pairs WHERE/.test(RP.sql)], [4, ['nfl', '2026-08-22', 'none-in-window', AT], true]);
+  eq('the read takes its classes from the lib, and reads NULL in place of a column that is not there yet',
+    [RR.params, /measured_at, window_fp FROM/.test(RR.sql), /measured_at, NULL AS window_fp FROM/.test(RN.sql)], [['none-in-window'], true, true]);
+  eq('THE INSERT PATH DOES NOT WRITE window_fp: a re-seeded row is unstamped and has to be re-proved', /window_fp/.test(I.sql), false);
+  eq('a restamp that stamped every row is ok', restampVerdict({ stamped: 2, already: 0, stale: 0, refused: 0, conflict: 0, total: 2 }), 'ok');
+  eq('...and so is one that found them done', restampVerdict({ stamped: 0, already: 2, stale: 0, refused: 0, conflict: 0, total: 2 }), 'ok');
+  eq('...a stale row is not a failure: it is correctly not excluding', restampVerdict({ stamped: 1, already: 0, stale: 1, refused: 0, conflict: 0, total: 2 }), 'ok');
+  eq('...a refusal fails whatever else happened', restampVerdict({ stamped: 1, already: 0, stale: 0, refused: 1, conflict: 0, total: 2 }), 'refused');
+  eq('...a write that was not read back fails', restampVerdict({ stamped: 1, already: 0, stale: 0, refused: 0, conflict: 1, total: 2 }), 'conflict');
+  eq('...a row nobody accounted for is partial', restampVerdict({ stamped: 1, already: 0, stale: 0, refused: 0, conflict: 0, total: 2 }), 'partial');
+  eq('...no window rows at all is not a success', restampVerdict({ stamped: 0, already: 0, stale: 0, refused: 0, conflict: 0, total: 0 }), 'nothing-to-restamp');
+  eq('...a non-numeric count is unreadable', restampVerdict({ stamped: null, already: 0, stale: 0, refused: 0, conflict: 0, total: 2 }), 'unreadable');
+  // THE FLOW, with the I/O replaced: what is written, what is read back, and what is never touched.
+  const ioFor = (over = {}) => {
+    const writes = [], reads = [], lines = [];
+    const h = history(over.history || GOOD);
+    const d1 = async (sql, params) => {
+      if (/^UPDATE/.test(sql)) { writes.push({ sql, params }); return []; }
+      reads.push({ sql, params });
+      return over.readBack === undefined ? [{ window_fp: FPV }] : over.readBack;
+    };
+    return { io: { git: h.git, d1, apply: over.apply !== false, say: (l) => lines.push(l) }, writes, reads, lines, h };
+  };
+  const ROW = (over = {}) => ({ sport: 'nfl', date: '2026-08-22', klass: 'none-in-window', measured_at: AT, window_fp: null, ...over });
+  const f1 = ioFor(), r1 = await restampRows([ROW()], FPV, f1.io);
+  eq('FLOW: an unstamped row with sound evidence is written once, with the working tree\'s fingerprint, and read back',
+    [r1.counts.stamped, f1.writes.length, f1.writes[0] && f1.writes[0].params[0], f1.reads.length], [1, 1, FPV, 1]);
+  const f2 = ioFor({ apply: false }), r2 = await restampRows([ROW()], FPV, f2.io);
+  eq('...a DRY RUN reads the evidence, writes nothing and reads nothing back', [r2.wouldStamp, r2.counts.stamped, f2.writes.length, f2.reads.length], [1, 0, 0, 0]);
+  const f3 = ioFor({ history: ABA }), r3 = await restampRows([ROW()], FPV, f3.io);
+  eq('...a row whose evidence is refused is NEVER written, and the refusal is counted and printed',
+    [r3.counts.refused, r3.counts.stamped, f3.writes.length, f3.lines.some(l => /REFUSED — cccccccc has window fingerprint/.test(l))], [1, 0, 0, true]);
+  const f4 = ioFor({ readBack: [{ window_fp: null }] }), r4 = await restampRows([ROW()], FPV, f4.io);
+  eq('...a write that cannot be read back is a conflict, not a stamp', [r4.counts.stamped, r4.counts.conflict, f4.lines.some(l => /NOT READ BACK/.test(l))], [0, 1, true]);
+  const f5 = ioFor({ readBack: [] }), r5 = await restampRows([ROW()], FPV, f5.io);
+  eq('...and so is a row that is not there to be read', [r5.counts.stamped, r5.counts.conflict], [0, 1]);
+  const f6 = ioFor({ readBack: [{ window_fp: FPV }, { window_fp: FPV }] }), r6 = await restampRows([ROW()], FPV, f6.io);
+  eq('...and so are two rows where one was asked for, even when the first one carries the stamp', [r6.counts.stamped, r6.counts.conflict], [0, 1]);
+  const f7 = ioFor(), r7 = await restampRows([ROW({ window_fp: FPV }), ROW({ date: '2026-08-28', window_fp: 'oldfp0000000' })], FPV, f7.io);
+  eq('A ROW THAT ALREADY HAS A STAMP IS LEFT ALONE, and git is not asked about it: current is done, another is stale',
+    [r7.counts.already, r7.counts.stale, r7.counts.total, f7.writes.length, f7.reads.length, f7.h.calls.length], [1, 1, 2, 0, 0, 0]);
+  const f8 = ioFor(), r8 = await restampRows([ROW(), ROW({ date: '2026-08-28' })], FPV, f8.io);
+  eq('...two candidates are two writes, each naming its own date', [r8.counts.stamped, f8.writes.map(w => w.params[2])], [2, ['2026-08-22', '2026-08-28']]);
+  eq('...and the verdict over the counts is ok only when every row is accounted for', [restampVerdict(r8.counts), restampVerdict(r3.counts), restampVerdict(r4.counts)], ['ok', 'refused', 'conflict']);
+  console.log(`\nCOVERAGE: parseLog against THREE committed fill logs (10 + 6 + 3 pair lines), the statements as built, the state and`);
+  console.log('verdict tables, the restamp evidence against a SCRIPTED git history, and the restamp flow with its I/O replaced. It does NOT');
+  console.log('cover the real D1 reads and writes, or git on this repository, which need the relay secret and a full clone and run in CI.');
   process.exit(bad ? 1 : 0);
 }
 
@@ -326,7 +566,7 @@ if (process.argv[1] && process.argv[1].endsWith('seed-dead-pairs.mjs') && NO_MAR
 
   if (APPLY) {
     const m = await migrateLedger((sql) => d1Raw(sql));
-    console.log(`\n  ledger column no_market: ${m.added ? 'ADDED now' : 'already present'}`);
+    console.log(`\n  ledger columns added now: ${m.added.join(', ') || 'none (already present)'}`);
   }
   const counts = { updated: 0, already: 0, noRow: 0, conflict: 0 };
   console.log('');
@@ -364,6 +604,43 @@ if (process.argv[1] && process.argv[1].endsWith('seed-dead-pairs.mjs') && NO_MAR
   process.exit(0);
 }
 
+// ── --restamp-window: stamp window_fp on window rows measured without one ───────
+if (process.argv[1] && process.argv[1].endsWith('seed-dead-pairs.mjs') && RESTAMP_MODE) {
+  console.log('=== restamp odds_fill_dead_pairs.window_fp from git history ===');
+  console.log(`mode: ${APPLY ? '*** APPLY — writes to D1 ***' : 'DRY RUN (reads the ledger and git, writes nothing)'}\n`);
+  if (NO_MARKET_MODE) { console.log('REFUSING: --no-market and --restamp-window are different jobs and each writes the ledger. Run one at a time.'); process.exit(1); }
+  if (!GATE) { console.log('REFUSING: RELAY_SHARED_SECRET is unset. The ledger is what this job reads, and an unset secret must 401, not look set.'); process.exit(1); }
+  const REPO = fileURLToPath(new URL('..', import.meta.url));
+  const git = (args) => execFileSync('git', args, { cwd: REPO, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  const nowFp = windowFingerprint(readFileSync(new URL('../src/odds-name-match.js', import.meta.url), 'utf8'));
+  console.log(`  window fingerprint of the working tree : ${nowFp}   (nextDay and slateWindow of ${MATCHER_PATH})`);
+
+  // A ledger made before the column has none. A dry run must not add it, so it asks and reads NULL in its place;
+  // any failure other than "no such column" stops the run.
+  let hasColumn = true;
+  try { await d1Raw('SELECT window_fp FROM odds_fill_dead_pairs LIMIT 1'); }
+  catch (e) { if (/no such column: window_fp/i.test(String(e.message))) hasColumn = false; else throw e; }
+  if (APPLY) {
+    const m = await migrateLedger((sql) => d1Raw(sql));
+    console.log(`  ledger columns added now               : ${m.added.join(', ') || 'none (already present)'}`);
+    hasColumn = true;
+  } else if (!hasColumn) console.log('  ledger column window_fp                : ABSENT (a dry run does not add it; every row reads as unstamped)');
+
+  const read = restampRead(hasColumn);
+  const rows = await d1Raw(read.sql, read.params);
+  console.log(`  window-class rows in the ledger        : ${rows.length}\n`);
+  const { counts, wouldStamp } = await restampRows(rows, nowFp, { git, d1: d1Raw, apply: APPLY, say: console.log });
+  console.log(`\n  ${rows.length} window row(s): ${counts.stamped} stamped, ${counts.already} already stamped, ${counts.stale} stamped under other window code, ${counts.refused} refused, ${counts.conflict} not read back${APPLY ? '' : `, ${wouldStamp} would be stamped`}`);
+  if (!APPLY) { console.log(`\nDRY RUN — nothing written. Re-run with --apply.`); process.exit(counts.refused ? 1 : 0); }
+  const v = restampVerdict(counts);
+  console.log(`\n  verdict: ${v}`);
+  if (v !== 'ok') {
+    console.error(`FAIL — the restamp did not leave every window row accounted for (${v}). A row left unstamped excludes nothing and is offered for purchase again.`);
+    process.exit(1);
+  }
+  process.exit(0);
+}
+
 if (process.argv[1] && process.argv[1].endsWith('seed-dead-pairs.mjs')) {
   const rows = parseLog(readFileSync(LOG, 'utf8'));
   console.log(`=== seed dead-pair ledger from ${LOG} ===`);
@@ -390,7 +667,8 @@ if (process.argv[1] && process.argv[1].endsWith('seed-dead-pairs.mjs')) {
   const excluding = rows.filter(r => ['no-events', 'vendor-exhausted'].includes(r.klass)).length;
   console.log(`  rows that will exclude a purchase today       : ${excluding}`);
   console.log(`  rows recorded but NOT excluding (matcher fp unknown): `
-    + rows.filter(r => ['none-in-window', 'pool-exhausted', 'priced-zero', 'partial'].includes(r.klass)).length);
+    + rows.filter(r => ['none-in-window', 'pool-exhausted', 'priced-zero', 'partial'].includes(r.klass)).length
+    + ` (a none-in-window row also needs --restamp-window to exclude)`);
   console.log(`  rows whose remaining games are all no-market (excluded by weight from the recorded count): `
     + rows.filter(r => r.klass === 'no-market').length);
   console.log(`  credits this seed saves today                 : ${excluding * 20}`);
@@ -400,7 +678,7 @@ if (process.argv[1] && process.argv[1].endsWith('seed-dead-pairs.mjs')) {
 
   // The INSERT below names no_market, so a ledger made before the column needs it first.
   const mig = await migrateLedger((sql) => d1Raw(sql));
-  console.log(`  ledger column no_market: ${mig.added ? 'ADDED now' : 'already present'}`);
+  console.log(`  ledger columns added now: ${mig.added.join(', ') || 'none (already present)'}`);
   let wrote = 0;
   for (const r of rows) {
     const q = seedInsert(r, SEED_FP, '2026-09-19T03:26:09Z');

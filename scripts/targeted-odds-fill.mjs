@@ -25,7 +25,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { backfillSportToOddsKey } from '../src/odds-sport-keys.js';
 import { matchSlate, h2hPrices } from '../src/odds-name-match.js';
-import { classifyPair, excludeDead, heaviestFirst, yieldCurve, migrateLedger } from './lib/dead-pairs.cjs';
+import { classifyPair, excludeDead, heaviestFirst, yieldCurve, migrateLedger, windowFingerprint } from './lib/dead-pairs.cjs';
 
 const RELAY   = process.env.RELAY_BASE || 'https://field-relay-nba.jeffunglesbee.workers.dev';
 const GATE = process.env.RELAY_SHARED_SECRET;   // no default: an unset secret must 401, not look set
@@ -33,27 +33,39 @@ const ODDS_KEY = process.env.ODDS_API_KEY;
 const ODDS_API_BASE = 'https://api.the-odds-api.com';
 const PER_CALL_COST = 20;          // odds-backfill.js:35 — 10 cr x 2 markets
 
-// THE LEDGER'S TWO FINGERPRINTS. A recorded "this pair buys nothing" is only
-// true of the code and the request that measured it, so both are stored with
-// every row and an exclusion stops applying the moment either changes.
+// THE LEDGER'S THREE FINGERPRINTS. A recorded "this pair buys nothing" is only
+// true of the code and the request that measured it, so all three are stored with
+// every row and an exclusion stops applying the moment the one its class depends
+// on changes.
 //
 // The matcher one is a hash of the SOURCE, not a constant someone has to
-// remember to bump. `none-in-window`, `pool-exhausted` and `priced-zero` are
-// all facts about how WE read the vendor's response; the day matchSlate or
-// h2hPrices changes, every exclusion resting on them expires by itself and the
-// pairs go back in the plan. Nothing to maintain, and no way to forget.
-// oddsFormat is not in it on purpose: the format changes how a price is
-// written, not which events or markets the vendor returns, so a pair measured
-// dead under American is just as dead under decimal (2026-10-20).
+// remember to bump. `pool-exhausted`, `priced-zero` and `partial` are facts about
+// how WE read the vendor's response; the day matchSlate or h2hPrices changes,
+// every exclusion resting on them expires by itself and the pairs go back in the
+// plan. Nothing to maintain, and no way to forget.
+//
+// The window one covers `nextDay` and `slateWindow` and nothing else, because that
+// is all `none-in-window` depends on: no event in the snapshot commences on the
+// slate's date or the next. The whole-file hash used to guard it, and the file
+// changed four times after 2026-09-19 in code that result never reads, so the two
+// NFL preseason pairs were offered for purchase again (2026-12-04, option B of
+// docs/CC-CMD-2026-12-03-ledger-fingerprint-covers-more-than-the-measurement-depends-on.md).
+//
+// oddsFormat is not in the request shape on purpose: the format changes how a
+// price is written, not which events or markets the vendor returns, so a pair
+// measured dead under American is just as dead under decimal (2026-10-20).
 const REQUEST_SHAPE = 'us|h2h,totals|12';   // regions | markets | query hour, as built below
-const MATCHER_FP = (() => {
-  try {
-    return createHash('sha256')
-      .update(readFileSync(new URL('../src/odds-name-match.js', import.meta.url), 'utf8'))
-      .digest('hex').slice(0, 12);
-  } catch (_e) { return 'unreadable'; }
-})();
-const FP_NOW = { params_fp: REQUEST_SHAPE, matcher_fp: MATCHER_FP };
+// ONE READ OF THE MATCHER, AND NO FALLBACK FOR IT. This used to catch an unreadable
+// file and return the string 'unreadable', which a row would then carry and a later
+// unreadable run would match: two runs that could not read the code agreeing that
+// nothing had changed. A run that cannot say which code it measures under has no
+// business spending, so it stops here, before the first call.
+const MATCHER_SRC = readFileSync(new URL('../src/odds-name-match.js', import.meta.url), 'utf8');
+const MATCHER_FP = createHash('sha256').update(MATCHER_SRC).digest('hex').slice(0, 12);
+// Refuses (throws) if either function is missing, doubled or unclosed, or calls
+// something of the file that the fingerprint does not cover (scripts/lib/dead-pairs.cjs).
+const WINDOW_FP = windowFingerprint(MATCHER_SRC);
+const FP_NOW = { params_fp: REQUEST_SHAPE, matcher_fp: MATCHER_FP, window_fp: WINDOW_FP };
 
 const APPLY     = process.argv.includes('--apply');
 const SINCE     = process.argv.find(a => a.startsWith('--since='))?.split('=')[1] || '2026-05-09';
@@ -132,18 +144,19 @@ await d1(
      events INTEGER, in_window INTEGER, priced INTEGER, wanted INTEGER,
      params_fp TEXT NOT NULL, matcher_fp TEXT NOT NULL,
      credits_spent INTEGER, measured_at TEXT NOT NULL,
-     no_market INTEGER,
+     no_market INTEGER, window_fp TEXT,
      PRIMARY KEY (sport, date))`, [], { write: true });
-// A ledger created before `no_market` keeps its old shape: a create-if-missing statement
-// leaves a table that is there as it was. The column is how a pair's games that the
-// vendor has no h2h market for stop counting as games that could still pay.
+// A ledger created before `no_market` or `window_fp` keeps its old shape: a create-if-missing
+// statement leaves a table that is there as it was. `no_market` is how a pair's games that the
+// vendor has no h2h market for stop counting as games that could still pay; `window_fp` is the
+// fingerprint a `none-in-window` row must carry to exclude anything.
 // Idempotent, and any failure other than "duplicate column" stops the run here,
 // before a ledger read that would mislead (scripts/lib/dead-pairs.cjs, migrateLedger).
 await migrateLedger((sql) => d1(sql, [], { write: true }));
 
 let ledger = [];
 try {
-  ledger = await d1(`SELECT sport, date, klass, params_fp, matcher_fp, events, in_window, priced, wanted, no_market
+  ledger = await d1(`SELECT sport, date, klass, params_fp, matcher_fp, events, in_window, priced, wanted, no_market, window_fp
                        FROM odds_fill_dead_pairs`);
 } catch (e) {
   // REFUSE rather than proceed on an empty ledger. An unreadable ledger and an
@@ -160,7 +173,8 @@ if (deadSkipped.length) {
   console.log(`  pairs skipped as known-dead                   : ${deadSkipped.length}`
     + ` (${creditsSaved} credits not spent)`);
   for (const d of deadSkipped) console.log(`      ${d.date}  ${String(d.sport).padEnd(22)} ${d.klass}`);
-  console.log(`  matcher fingerprint ${MATCHER_FP} — a matcher-class skip expires when src/odds-name-match.js changes\n`);
+  console.log(`  matcher fingerprint ${MATCHER_FP} — a matcher-class skip expires when src/odds-name-match.js changes`);
+  console.log(`  window fingerprint  ${WINDOW_FP} — a none-in-window skip expires only when nextDay or slateWindow changes\n`);
 }
 
 console.log(`  games with opening_odds NULL in the 12 sports : ${wanted.length}`);
@@ -268,11 +282,11 @@ async function recordOutcome(p, o) {
     await d1(
       `INSERT OR REPLACE INTO odds_fill_dead_pairs
          (sport, date, klass, events, in_window, priced, wanted,
-          params_fp, matcher_fp, credits_spent, measured_at, no_market)
-       VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
+          params_fp, matcher_fp, credits_spent, measured_at, no_market, window_fp)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
       [String(p.sport).toLowerCase(), p.date, klass,
        o.events, o.inWindow, o.priced, o.wanted,
-       FP_NOW.params_fp, FP_NOW.matcher_fp, PER_CALL_COST, new Date().toISOString(), o.noMarket],
+       FP_NOW.params_fp, FP_NOW.matcher_fp, PER_CALL_COST, new Date().toISOString(), o.noMarket, FP_NOW.window_fp],
       { write: true });
     deadRecorded++;
   } catch (e) {
