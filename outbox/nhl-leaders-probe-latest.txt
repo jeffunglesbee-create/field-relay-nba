@@ -1,0 +1,40 @@
+NHL leaders probe: base https://api-web.nhle.com
+  headers sent: User-Agent, Referer, Origin, Accept (the relay's own set)
+
+  S-PAGE  page-today        200   rows                9931 bytes  GET /v1/skater-stats-leaders/20252026/3?categories=points,goals,assists&limit=10
+            points: 10 rows, 10 readable  first {"keys":["id","firstName","lastName","sweaterNumber","headshot","teamAbbrev","teamName","teamLogo","position","value"],"firstName":"Mitch","lastName":"Marner","teamAbbrev":"VGK","value":29,"valueType":"number"}
+            goals: 10 rows, 10 readable  first {"keys":["id","firstName","lastName","sweaterNumber","headshot","teamAbbrev","teamName","teamLogo","position","value"],"firstName":"Brett","lastName":"Howden","teamAbbrev":"VGK","value":14,"valueType":"number"}
+            assists: 10 rows, 10 readable  first {"keys":["id","firstName","lastName","sweaterNumber","headshot","teamAbbrev","teamName","teamLogo","position","value"],"firstName":"Jack","lastName":"Eichel","teamAbbrev":"VGK","value":20,"valueType":"number"}
+  G-PAGE  page-today        200   rows                9938 bytes  GET /v1/goalie-stats-leaders/20252026/3?categories=wins,goalsAgainstAverage,savePctg&limit=10
+            wins: 10 rows, 10 readable  first {"keys":["id","firstName","lastName","sweaterNumber","headshot","teamAbbrev","teamName","teamLogo","position","value"],"firstName":"Carter","lastName":"Hart","teamAbbrev":"VGK","value":14,"valueType":"number"}
+            goalsAgainstAverage: 10 rows, 10 readable  first {"keys":["id","firstName","lastName","sweaterNumber","headshot","teamAbbrev","teamName","teamLogo","position","value"],"firstName":"Frederik","lastName":"Andersen","teamAbbrev":"CAR","value":1.892931,"valueType":"number"}
+            savePctg: 10 rows, 10 readable  first {"keys":["id","firstName","lastName","sweaterNumber","headshot","teamAbbrev","teamName","teamLogo","position","value"],"firstName":"Linus","lastName":"Ullmark","teamAbbrev":"OTT","value":0.932331,"valueType":"number"}
+  S-NEXT  derived-season    200   empty                 37 bytes  GET /v1/skater-stats-leaders/20262027/3?categories=points,goals,assists&limit=10
+            points: 0 rows, 0 readable
+            goals: 0 rows, 0 readable
+            assists: 0 rows, 0 readable
+  G-NEXT  derived-season    200   empty                 50 bytes  GET /v1/goalie-stats-leaders/20262027/3?categories=wins,goalsAgainstAverage,savePctg&limit=10
+            wins: 0 rows, 0 readable
+            goalsAgainstAverage: 0 rows, 0 readable
+            savePctg: 0 rows, 0 readable
+  S-CUR   current           200   rows                9526 bytes  GET /v1/skater-stats-leaders/current?categories=points,goals,assists&limit=10
+            points: 10 rows, 10 readable  first {"keys":["id","firstName","lastName","sweaterNumber","headshot","teamAbbrev","teamName","teamLogo","position","value"],"firstName":"Connor","lastName":"McDavid","teamAbbrev":"EDM","value":67,"valueType":"number"}
+            goals: 10 rows, 10 readable  first {"keys":["id","firstName","lastName","sweaterNumber","headshot","teamAbbrev","teamName","teamLogo","position","value"],"firstName":"Leon","lastName":"Draisaitl","teamAbbrev":"EDM","value":27,"valueType":"number"}
+            assists: 10 rows, 10 readable  first {"keys":["id","firstName","lastName","sweaterNumber","headshot","teamAbbrev","teamName","teamLogo","position","value"],"firstName":"Connor","lastName":"McDavid","teamAbbrev":"EDM","value":49,"valueType":"number"}
+  G-CUR   current           200   rows                9989 bytes  GET /v1/goalie-stats-leaders/current?categories=wins,goalsAgainstAverage,savePctg&limit=10
+            wins: 10 rows, 10 readable  first {"keys":["id","firstName","lastName","sweaterNumber","headshot","teamAbbrev","teamName","teamLogo","position","value"],"firstName":"Jesper","lastName":"Wallstedt","teamAbbrev":"MIN","value":18,"valueType":"number"}
+            goalsAgainstAverage: 10 rows, 10 readable  first {"keys":["id","firstName","lastName","sweaterNumber","headshot","teamAbbrev","teamName","teamLogo","position","value"],"firstName":"Linus","lastName":"Ullmark","teamAbbrev":"OTT","value":1.820757,"valueType":"number"}
+            savePctg: 10 rows, 10 readable  first {"keys":["id","firstName","lastName","sweaterNumber","headshot","teamAbbrev","teamName","teamLogo","position","value"],"firstName":"Linus","lastName":"Ullmark","teamAbbrev":"OTT","value":0.925926,"valueType":"number"}
+  S-REG   positive-control  200   rows                9719 bytes  GET /v1/skater-stats-leaders/20252026/2?categories=points,goals,assists&limit=10
+            points: 10 rows, 10 readable  first {"keys":["id","firstName","lastName","sweaterNumber","headshot","teamAbbrev","teamName","teamLogo","position","value"],"firstName":"Connor","lastName":"McDavid","teamAbbrev":"EDM","value":138,"valueType":"number"}
+            goals: 10 rows, 10 readable  first {"keys":["id","firstName","lastName","sweaterNumber","headshot","teamAbbrev","teamName","teamLogo","position","value"],"firstName":"Nathan","lastName":"MacKinnon","teamAbbrev":"COL","value":53,"valueType":"number"}
+            assists: 10 rows, 10 readable  first {"keys":["id","firstName","lastName","sweaterNumber","headshot","teamAbbrev","teamName","teamLogo","position","value"],"firstName":"Connor","lastName":"McDavid","teamAbbrev":"EDM","value":90,"valueType":"number"}
+  S-NONE  negative-control  404   http-404             155 bytes  GET /v1/skater-stats-leaders/20992100/2?categories=points,goals,assists&limit=10
+            points: ABSENT
+            goals: ABSENT
+            assists: ABSENT
+            body: { "message":"Not Found", "url":"https://api-web.nhle.com/v1/skater-stats-leaders/20992100/2?categories=points,goals,assists&amp;limit=10", "status":"404" }
+
+wrote outbox/nhl-leaders-probe-20261204T121355Z.json
+COVERAGE: 8 of 8 requests answered; states {"rows":5,"empty":2,"http-404":1}; positive control S-REG fired; negative control S-NONE fired; base https://api-web.nhle.com
+VERDICT: both controls fired. This probe decides nothing about what the page should do; the rows above are the measurement.
