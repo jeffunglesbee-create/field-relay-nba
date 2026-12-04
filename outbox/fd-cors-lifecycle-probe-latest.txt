@@ -1,0 +1,34 @@
+A1  200  t=    0ms origin=https://jubilant-bassoon.jeffunglesbee.workers.dev
+      fp=relay-fd ttl=60 acao=* acam=GET, POST, OPTIONS ct=application/json ce=zstd vary=- cc=public, max-age=60 cache=- age=-
+A2  200  t= 1844ms origin=https://jubilant-bassoon.jeffunglesbee.workers.dev
+      fp=relay-fd ttl=60 acao=* acam=GET, POST, OPTIONS ct=application/json ce=zstd vary=- cc=public, max-age=60 cache=HIT age=0
+A3  200  t= 2000ms origin=http://localhost
+      fp=relay-fd ttl=60 acao=* acam=GET, POST, OPTIONS ct=application/json ce=zstd vary=- cc=public, max-age=60 cache=HIT age=0
+A4  200  t= 3001ms origin=https://example.org
+      fp=relay-fd ttl=60 acao=* acam=GET, POST, OPTIONS ct=application/json ce=zstd vary=- cc=public, max-age=60 cache=HIT age=1
+A5  200  t= 4001ms origin=(none)
+      fp=relay-fd ttl=60 acao=* acam=GET, POST, OPTIONS ct=application/json ce=zstd vary=- cc=public, max-age=60 cache=HIT age=2
+A6  200  t= 5001ms origin=(none)
+      fp=relay-fd ttl=60 acao=* acam=GET, POST, OPTIONS ct=application/json ce=- vary=- cc=public, max-age=60 cache=HIT age=3
+B1  200  t= 8002ms origin=https://example.org
+      fp=relay-fd ttl=60 acao=* acam=GET, POST, OPTIONS ct=application/json ce=zstd vary=- cc=public, max-age=60 cache=- age=-
+B2  200  t=10808ms origin=https://jubilant-bassoon.jeffunglesbee.workers.dev
+      fp=relay-fd ttl=60 acao=* acam=GET, POST, OPTIONS ct=application/json ce=zstd vary=- cc=public, max-age=60 cache=HIT age=0
+D1  200  t=12001ms origin=https://jubilant-bassoon.jeffunglesbee.workers.dev
+      fp=relay-fpl ttl=30 acao=* acam=GET, POST, OPTIONS ct=application/json ce=zstd vary=- cc=public, max-age=30 cache=- age=-
+D2  200  t=13000ms origin=https://jubilant-bassoon.jeffunglesbee.workers.dev
+      fp=relay-fpl ttl=30 acao=* acam=GET, POST, OPTIONS ct=application/json ce=zstd vary=- cc=public, max-age=30 cache=HIT age=0
+C1  200  t=16000ms origin=https://jubilant-bassoon.jeffunglesbee.workers.dev
+      fp=- ttl=- acao=- acam=- ct=application/json;charset=UTF-8 ce=gzip vary=- cc=- cache=- age=-
+C2  200  t=17250ms origin=(none)
+      fp=- ttl=- acao=- acam=- ct=application/json;charset=UTF-8 ce=gzip vary=- cc=- cache=- age=-
+C3  403  t=18406ms origin=https://jubilant-bassoon.jeffunglesbee.workers.dev
+      fp=- ttl=- acao=- acam=- ct=application/json;charset=UTF-8 ce=gzip vary=- cc=- cache=- age=-
+A7  200  t=30003ms origin=https://jubilant-bassoon.jeffunglesbee.workers.dev
+      fp=relay-fd ttl=60 acao=* acam=GET, POST, OPTIONS ct=application/json ce=zstd vary=- cc=public, max-age=60 cache=HIT age=28
+A8  200  t=55004ms origin=https://jubilant-bassoon.jeffunglesbee.workers.dev
+      fp=relay-fd ttl=60 acao=* acam=GET, POST, OPTIONS ct=application/json ce=zstd vary=- cc=public, max-age=60 cache=HIT age=53
+A9  200  t=70010ms origin=https://jubilant-bassoon.jeffunglesbee.workers.dev
+      fp=relay-fd ttl=60 acao=* acam=GET, POST, OPTIONS ct=application/json ce=zstd vary=- cc=public, max-age=60 cache=- age=-
+
+coverage: checked 16 of 16 requests (an observation, not a verdict: what the rows mean is read from the artifact against the readings declared in this file's header)
