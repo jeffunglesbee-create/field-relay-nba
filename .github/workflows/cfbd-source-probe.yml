@@ -2,7 +2,8 @@ name: CFBD source probe
 
 # Dispatch-only, NO schedule. Answers, once, the two premises item 4 of docs/CC-CMD-2026-12-03-cross-sport-relay-plan.md rests on and the cloud sandbox cannot test (it gets a proxy 403 to
 # api.collegefootballdata.com, and the key exists only as a GitHub Actions secret): (1) whether the relay's existing CBBD_API_KEY authorises CFBD reads at all, and (2) the SHAPE of the
-# rating endpoints the owner chose on 2026-12-03 (Elo, SRS, CORE, WEPA, SP+, FPI). It makes six metered calls per dispatch; the pool is 75,000 a month shared with CBBD, the /info reads
+# rating endpoints the owner chose on 2026-12-03 (Elo, SRS, CORE, WEPA, SP+, FPI), and (3, added 2026-12-04) whether CFBD's /teams/fbs `id` is ESPN's team id and whether each rating row's team name equals exactly one /teams/fbs school, measured
+# against ESPN's own college football board for the last three Saturdays (the CFB board of item 4 needs a join key; the ratings carry a name, WEPA a teamId). It makes seven metered calls per dispatch; the pool is 75,000 a month shared with CBBD, the /info reads
 # around each call are free on CBBD (whether they are on CFBD is one of the things this measures). A cron on it would spend calls for nothing.
 #
 # The script prints measurements and decides nothing. It writes SHAPES (counts, types, nulls, numeric ranges), never the vendor's rows (Terms section 5), and it never prints the key:
@@ -13,6 +14,9 @@ on:
     inputs:
       season:
         description: 'Season (year) for the rating reads. Default: 2026.'
+        required: false
+      dates:
+        description: 'Optional: ET days YYYY-MM-DD, comma separated, whose ESPN boards the join is measured against. Default: the last three Saturdays.'
         required: false
 
 permissions:
@@ -39,6 +43,7 @@ jobs:
         env:
           CBBD_API_KEY: ${{ secrets.CBBD_API_KEY }}
           SEASON: ${{ inputs.season }}
+          DATES: ${{ inputs.dates }}
         run: |
           node scripts/cfbd-source-probe.mjs $SEASON 2>&1 | tee outbox/cfbd-source-probe-latest.txt
           exit ${PIPESTATUS[0]}
