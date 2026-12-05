@@ -1,0 +1,62 @@
+=== targeted odds fill  utc=2026-12-05T22:50:56.421Z ===
+mode: *** APPLY — WILL SPEND CREDITS ***
+since=2026-05-09  max-pairs=10  budget=200 credits
+
+  pairs skipped as known-dead                   : 9 (180 credits not spent)
+      2026-05-24  la liga                vendor-exhausted
+      2026-08-22  nfl                    none-in-window
+      2026-08-28  nfl                    none-in-window
+      2026-09-03  cfb                    no-market
+      2026-09-19  cfb                    partial
+      2026-09-26  cfb                    partial
+      2026-10-03  cfb                    partial
+      2026-10-10  cfb                    partial
+      2026-10-17  cfb                    partial
+  matcher fingerprint 4753c1c96fec — a matcher-class skip expires when src/odds-name-match.js changes
+  window fingerprint  67de3b0dc758 — a none-in-window skip expires only when nextDay or slateWindow changes
+
+  games with opening_odds NULL in the 12 sports : 538
+  distinct sport-date pairs                     : 205
+  pairs still lacking any odds_history row      : 196
+  projected cost                                : 3920 credits
+
+  plan: 10 pair(s) = 200 credits
+      2026-10-04  nfl                    11 game(s)
+      2026-10-18  nfl                    11 game(s)
+      2026-10-13  uefa champions league  9 game(s)
+      2026-10-14  uefa champions league  9 game(s)
+      2026-10-20  uefa champions league  9 game(s)
+      2026-10-21  uefa champions league  9 game(s)
+      2026-11-03  uefa champions league  9 game(s)
+      2026-11-24  uefa champions league  9 game(s)
+      2026-11-25  uefa champions league  9 game(s)
+      2026-09-04  cfb                    8 game(s)
+  2026-10-04 nfl                    28 event(s), 14 in window -> 11 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 11 of 11 pairs), 11/11 priced, 0 no h2h -> complete
+  2026-10-18 nfl                    24 event(s), 12 in window -> 11 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 11 of 11 pairs), 11/11 priced, 0 no h2h -> complete
+  2026-10-13 uefa champions league  18 event(s), 18 in window -> 8 by name + 1 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 9 of 9 pairs), 9/9 priced, 0 no h2h -> complete
+  2026-10-14 uefa champions league  9 event(s), 9 in window -> 5 by name + 4 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 9 of 9 pairs), 9/9 priced, 0 no h2h -> complete
+  2026-10-20 uefa champions league  18 event(s), 18 in window -> 5 by name + 4 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 9 of 9 pairs), 9/9 priced, 0 no h2h -> complete
+  2026-10-21 uefa champions league  11 event(s), 9 in window -> 8 by name + 1 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 9 of 9 pairs), 9/9 priced, 0 no h2h -> complete
+  2026-11-03 uefa champions league  18 event(s), 18 in window -> 5 by name + 4 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 9 of 9 pairs), 9/9 priced, 0 no h2h -> complete
+  2026-11-24 uefa champions league  18 event(s), 18 in window -> 7 by name + 1 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 8 of 8 pairs), 8/9 priced, 0 no h2h -> partial
+  2026-11-25 uefa champions league  9 event(s), 9 in window -> 6 by name + 3 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 9 of 9 pairs), 9/9 priced, 0 no h2h -> complete
+  2026-09-04 cfb                    168 event(s), 63 in window -> 6 by name + 1 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 7 of 7 pairs), 6/8 priced, 1 no h2h -> partial
+
+  pairs attempted : 10
+  credits spent   : 200
+  odds_history rows inserted : 90
+  pairs the vendor had nothing for : 0 (billed anyway)
+  games skipped as ambiguous       : 0 (never guessed)
+  events matched but unpriced      : 0 (no row written)
+  matched but no h2h market        : 1 (no row written)
+
+  games matched   : 91
+  = priced 90 + unpriced 0 + no-market 1   (balances)
+
+  outcomes written to odds_fill_dead_pairs : 10   (params us|h2h,totals|12, matcher 4753c1c96fec)
+  A 'vendor' class stays dead through any change to our code. A 'matcher'
+  class — none-in-window, pool-exhausted, priced-zero — expires the moment
+  src/odds-name-match.js changes, because those say our reading failed, not
+  that their data is absent.
+
+No odds_backfill_progress row was read or written by this script.
