@@ -1,0 +1,97 @@
+=== targeted odds fill  utc=2026-12-05T23:31:44.689Z ===
+mode: DRY RUN (no fetch, no write)
+since=2026-05-09  max-pairs=all  budget=4000 credits
+
+  pairs skipped as known-dead                   : 74 (1480 credits not spent)
+      2026-05-09  afl                    vendor-exhausted
+      2026-05-10  afl                    none-in-window
+      2026-05-11  ipl                    priced-zero
+      2026-05-14  afl                    no-market
+      2026-05-15  afl                    no-market
+      2026-05-16  afl                    priced-zero
+      2026-05-17  afl                    none-in-window
+      2026-05-23  afl                    vendor-exhausted
+      2026-05-24  la liga                vendor-exhausted
+      2026-05-24  afl                    none-in-window
+      2026-05-28  afl                    priced-zero
+      2026-05-30  afl                    partial
+      2026-05-31  afl                    none-in-window
+      2026-06-06  afl                    partial
+      2026-06-07  afl                    priced-zero
+      2026-06-08  afl                    none-in-window
+      2026-06-11  afl                    priced-zero
+      2026-06-12  afl                    priced-zero
+      2026-06-13  afl                    partial
+      2026-06-14  afl                    none-in-window
+      2026-06-19  afl                    no-market
+      2026-06-20  afl                    priced-zero
+      2026-06-21  afl                    none-in-window
+      2026-06-25  afl                    priced-zero
+      2026-06-27  afl                    vendor-exhausted
+      2026-06-28  afl                    none-in-window
+      2026-07-03  afl                    priced-zero
+      2026-08-07  efl cup                partial
+      2026-08-13  nfl                    none-in-window
+      2026-08-14  nfl                    none-in-window
+      2026-08-15  nfl                    none-in-window
+      2026-08-20  nfl                    none-in-window
+      2026-08-21  nfl                    none-in-window
+      2026-08-22  nfl                    none-in-window
+      2026-08-23  nfl                    none-in-window
+      2026-08-26  efl cup                partial
+      2026-08-27  nfl                    none-in-window
+      2026-08-28  nfl                    none-in-window
+      2026-08-29  bundesliga             partial
+      2026-08-29  nfl                    none-in-window
+      2026-09-03  cfb                    no-market
+      2026-09-04  bundesliga             priced-zero
+      2026-09-04  cfb                    partial
+      2026-09-05  bundesliga             partial
+      2026-09-05  cfb                    priced-zero
+      2026-09-08  efl cup                partial
+      2026-09-10  cfb                    no-market
+      2026-09-11  cfb                    no-market
+      2026-09-12  bundesliga             partial
+      2026-09-12  cfb                    priced-zero
+      2026-09-15  efl cup                partial
+      2026-09-18  cfb                    no-market
+      2026-09-19  bundesliga             partial
+      2026-09-19  cfb                    partial
+      2026-09-25  cfb                    no-market
+      2026-09-26  cfb                    partial
+      2026-10-03  cfb                    partial
+      2026-10-10  cfb                    partial
+      2026-10-11  bundesliga             partial
+      2026-10-13  cfb                    priced-zero
+      2026-10-16  bundesliga             priced-zero
+      2026-10-17  cfb                    partial
+      2026-10-18  bundesliga             partial
+      2026-10-20  cfb                    priced-zero
+      2026-10-23  bundesliga             priced-zero
+      2026-10-24  bundesliga             partial
+      2026-10-31  bundesliga             priced-zero
+      2026-11-06  bundesliga             priced-zero
+      2026-11-07  cfb                    priced-zero
+      2026-11-14  cfb                    partial
+      2026-11-21  bundesliga             priced-zero
+      2026-11-24  uefa champions league  partial
+      2026-11-27  bundesliga             priced-zero
+      2026-12-05  bundesliga             priced-zero
+  matcher fingerprint 4753c1c96fec — a matcher-class skip expires when src/odds-name-match.js changes
+  window fingerprint  67de3b0dc758 — a none-in-window skip expires only when nextDay or slateWindow changes
+
+  games with opening_odds NULL in the 12 sports : 538
+  distinct sport-date pairs                     : 205
+  pairs still lacking any odds_history row      : 0
+  projected cost                                : 0 credits
+
+  plan: 0 pair(s) = 0 credits
+
+  NOTHING LEFT WORTH BUYING: every pair is bought, known dead, or holds only games the vendor has no h2h market for.
+
+DRY RUN — nothing fetched, nothing written. Re-run with --apply to spend.
+
+COVERAGE: regular_season_games only. Pairs whose games already carry an
+odds_history row are excluded above, so this plan is the gap and not the
+archive. A fetch that returns nothing still bills, so the projected cost
+is what will be SPENT, not what will be FILLED.
