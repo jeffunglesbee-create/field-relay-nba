@@ -61,7 +61,7 @@ are recorded in the manifest commit that follows this one.
   `X-Source: r2` and the full response headers were not read.
 - NOT verified: `field-tonight` Lens 3 rendering the league-phase projection from this route in a browser (needs a runner; the deployed page's
   projection note should now be `ProjectionActive` instead of "UEFA schedule unavailable"). The STAGED unblock is: dispatch a deployed-page probe
-  against `https://field-tonight.jeffunglesbee.workers.dev/?lens=3` and read `data-testid="table-projection-note"` for `data-method="scoreline-poisson-v1"`.
+  against `https://field-tonight.jeffunglesbee.workers.dev/?lens=pickem` (corrected 2026-12-05: this line said `?lens=3`, which is the keyboard shortcut and not a lens key; field-tonight `src/Lens.fs` sends any unknown `?lens=` to the board, which has no Tables panel) and read `data-testid="table-projection-note"` for `data-method="scoreline-poisson-v1"`.
 - Residual: one `BROKE E12` in `mutate-staged-verdicts-cfb-seeder-note.mjs` during the local pre-run, not reproduced on three reruns, cause unproven (above).
 
 ## Addendum, 2026-12-05 later: the counts, and the CONTRACTS.md gap closed
@@ -77,3 +77,4 @@ are recorded in the manifest commit that follows this one.
   144 = 36 teams x 8 matches / 2; 108 = 36 x 6 / 2, so each file holds the whole league phase and no knockout tie.
 - **Still inferred (the live bodies):** the live count of 144 / 144 / 108 rests on equal byte lengths, as above. Nothing counted the live fixtures. The count is written to be counted by the deployed-page check below, which reads the page that decodes the live body.
 - **The CONTRACTS.md gap in "Not changed" is closed:** `GET /uefa/schedule/{slug}` has its own section in `CONTRACTS.md` since `458e7b6` (relay) and `fb4139d` (jubilant-bassoon); both identity checks concluded success on those commits.
+- **The deployed-page check is built:** field-tonight `scripts/tonight-deployed-probe.mjs` now reads the three UEFA tabs of `?lens=pickem` (`outbox/cc-session-2026-12-05-uefa-deployed-check.md` there). Run 47554470322 (2026-12-05T18:35Z, head `f7cb3a3`): `ucl`, `uel` and `uecl` each showed 36 clubs and the `scoreline-poisson-v1` note, `uefaProjection.verdict` `AGREE`, overall `PASS`. This closes the NOT-verified item above. It does not count the live fixtures (the note's match counts are constants in the page), so 144 / 144 / 108 on the live bodies stays inferred from byte lengths.
