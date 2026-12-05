@@ -40,4 +40,12 @@ Task 2's log line exists (artifact: the run id and the matching line, recorded b
 
 ## Result
 
-(appended after the push)
+**Task 1, built:** commit `a552237`.
+
+**Task 2, verified 2026-12-05.** Push run 47557100308 (head `d536e75`, event `push`, conclusion success). Its job log, read directly with `gh api .../actions/jobs/145789734657/logs`, holds this line at 19:01:15Z, followed by `No new outbox files found` (nothing was added, so nothing was uploaded, which is the behaviour the warning describes):
+
+    ##[warning]edited outbox doc NOT uploaded to Drive (push path uploads added files only). Dispatch with file_pattern=espn-rule45-decision-page-2026-12-05.md
+
+My first read of that log, from a watcher that greps once, printed nothing; the log was not yet readable at that moment. The line above is from the direct read afterwards. Coverage: one push run, one edited file. The warning's wording could still be wrong on a push that both adds and edits files; that case was not run.
+
+**What the warning found at once.** The same push shows two more of today's ESPN docs were revised after their first upload and so were stale in Drive: the decision page (its Drive copy still read `Owner reply: —`) and the first ADR draft (its Drive copy lacked the superseded line). Both were dispatched by hand after the warning (file_pattern the basename each; runs 47557179424 and 47557181479, both success). Drive after, searched 2026-12-05: the decision page is id `1wqloIasdCldTIzROr8ReUM9rdUYOurLG`, 14,747 bytes, equal to the repo file, and the first upload (id `1o9FrnaLTB_9Q2ygAlfCUbDHEDfiC12A8`, 13,000 bytes) remains beside it; the draft is id `1zp_N_bJpvQoSLAwA2PNO5JoIppIcVn0-`, 4,676 bytes, equal to the repo file, titled by its first line (the superseded notice), and its first upload also remains. So each of the three revised docs now has a current copy and a stale one in Drive, which is the duplicate-title problem Task 3 describes.
