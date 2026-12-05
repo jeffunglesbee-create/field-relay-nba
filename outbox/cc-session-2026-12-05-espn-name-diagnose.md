@@ -105,3 +105,9 @@ Together with the 507 names of the earlier probe (0 decomposed, 0 abbreviated), 
 ## HEAD progression
 
 `8c6cb5ca` (docs) -> `3e2a24c1` (the probe exports its classifier) -> `585ee578` (the diagnose script, its workflow and harness) -> the harness-coverage commit and the commit carrying this doc, on `main`.
+
+## Addendum: Task 5, the BSD id scan (same day, after the "Go")
+
+The owner said "Go" to the offered next step. `scripts/bsd-id-scan.mjs` and `.github/workflows/bsd-id-scan.yml` (commits `b9789316`, `e98dd2f3`) read the relay's R2 capture of BSD World Cup events, which makes no BSD and no ESPN request. Runs 47579114106 (two ids) and 47579290734 (the same plus seven controls). Result, with denominators: 101 of 101 `.json` objects, 49 event directories, 98 objects with a `player_id`, 627 distinct ids; **5143 in 0 objects, 5154 in 0 objects**; controls found for 4 of the 7 other table ids (3734 with the BSD name `B. A. Yılmaz`, 2184, 3727, 3820) and not for 3724, 3412, 4217. Both ids stay unconfirmed; the capture covers 49 events and ESPN listed 104 completed World Cup events in the window. The proof (16 + 15 mutants caught, a stub of the two routes) and the next step are in `docs/CC-CMD-2026-07-02-goalscorer-xg.md`, Task 5.
+
+Rule 100 premise tried: "the capture would hold the ids if they were World Cup players" was tested by the controls, and it does not hold on its own (3 of the 7 other ids are absent too).
