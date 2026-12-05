@@ -1,0 +1,26 @@
+name: ESPN String Form Probe
+# One-off read, dispatch only. 10 requests (one per league) to the scoreboard endpoint the relay
+# already reads; prints how many player-name strings are decomposed or abbreviated with a non-ASCII
+# initial. docs/CC-CMD-2026-07-02-goalscorer-xg.md, addendum 2026-12-05. Sends an honest User-Agent
+# and no espn.com Origin or Referer (Task 6 of docs/CC-CMD-2026-10-14-espn-host-flip.md is the
+# owner's open decision on that practice and is not copied here).
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Self-test (offline)
+        run: node scripts/espn-string-form-probe.mjs --self-test
+      # The result is JSON on stdout, so it is in the job log, where `gh api .../jobs/<id>/logs` reads it.
+      - name: Read ESPN scoreboards and print the result
+        run: node scripts/espn-string-form-probe.mjs

@@ -70,4 +70,4 @@ Runs 47559823163 (dispatched 2026-12-05T19:28:49Z) and 47560257944 (19:33:17Z) o
 
 Claude's report on 2026-12-05 said "I've made no ESPN edits since you set it". That was true of edits to the records and omitted these two runs. The sentence in the addendum on `docs/CC-CMD-2026-07-02-goalscorer-xg.md` ("no new ESPN probe is built") has the same gap and is corrected there.
 
-No further ESPN-reading run is dispatched without the owner's word. The owner set status 2 on 2026-12-05 (20:11Z); that status does not say whether a new run may go. The scheduled ESPN core API mirror and the relay's production reads are unchanged by this session.
+No further ESPN-reading run is dispatched without the owner's word. The owner set status 2 on 2026-12-05 (20:11Z); that status does not say whether a new run may go. The owner's word came at 2026-12-05 20:39Z: "older adr-005 files removed, ESPN may go", read as permission for ESPN-reading runs. The one taken is `scripts/espn-string-form-probe.mjs`, recorded on the addendum to `docs/CC-CMD-2026-07-02-goalscorer-xg.md`. The scheduled ESPN core API mirror and the relay's production reads are unchanged by this session.
