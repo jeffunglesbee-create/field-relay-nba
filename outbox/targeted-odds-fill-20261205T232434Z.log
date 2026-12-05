@@ -1,0 +1,57 @@
+=== targeted odds fill  utc=2026-12-05T23:24:34.747Z ===
+mode: DRY RUN (no fetch, no write)
+since=2026-05-09  max-pairs=all  budget=4000 credits
+
+  pairs skipped as known-dead                   : 11 (220 credits not spent)
+      2026-05-24  la liga                vendor-exhausted
+      2026-08-22  nfl                    none-in-window
+      2026-08-28  nfl                    none-in-window
+      2026-09-03  cfb                    no-market
+      2026-09-04  cfb                    partial
+      2026-09-19  cfb                    partial
+      2026-09-26  cfb                    partial
+      2026-10-03  cfb                    partial
+      2026-10-10  cfb                    partial
+      2026-10-17  cfb                    partial
+      2026-11-24  uefa champions league  partial
+  matcher fingerprint 4753c1c96fec — a matcher-class skip expires when src/odds-name-match.js changes
+  window fingerprint  67de3b0dc758 — a none-in-window skip expires only when nextDay or slateWindow changes
+
+  games with opening_odds NULL in the 12 sports : 538
+  distinct sport-date pairs                     : 205
+  pairs still lacking any odds_history row      : 186
+  projected cost                                : 3720 credits
+
+  plan: 186 pair(s) = 3720 credits
+      2026-05-09  afl                    4 game(s)
+      2026-05-10  afl                    2 game(s)
+      2026-05-11  ipl                    1 game(s)
+      2026-05-13  ligue 1                2 game(s)
+      2026-05-14  afl                    1 game(s)
+      2026-05-15  afl                    2 game(s)
+      2026-05-16  afl                    3 game(s)
+      2026-05-17  afl                    3 game(s)
+      2026-05-21  afl                    1 game(s)
+      2026-05-22  afl                    2 game(s)
+      2026-05-23  afl                    4 game(s)
+      2026-05-24  afl                    2 game(s)
+      … 174 more
+
+  YIELD CURVE — every call costs 20, so the only lever is games that could still pay per call
+  pairs  credits  games reachable  % of the 373 game(s)
+      1       20                8    2%
+      5      100               33    9%
+     10      200               62   17%
+     20      400              110   29%
+     40      800              177   47%
+     80     1600              262   70%
+    186     3720              373  100%
+  heaviest pair: 2026-11-04 uefa champions league with 8 game(s) for 20 credits
+  101 pair(s) carry ONE game — 20 credits each, the worst rate on offer
+
+DRY RUN — nothing fetched, nothing written. Re-run with --apply to spend.
+
+COVERAGE: regular_season_games only. Pairs whose games already carry an
+odds_history row are excluded above, so this plan is the gap and not the
+archive. A fetch that returns nothing still bills, so the projected cost
+is what will be SPENT, not what will be FILLED.
