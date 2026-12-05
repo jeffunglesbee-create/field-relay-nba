@@ -1,0 +1,42 @@
+name: ESPN Name Diagnose
+# One-off reads, dispatch only. Four parts, each its own step so a failure is attributable:
+#   unmatched  the 17 unexplained unmatched crosscheck names, searched in ESPN's team rosters
+#   ids        Macià (BSD 5143) and Purić (BSD 5154): the BSD side through the relay, the ESPN side in fifa.world rosters
+#   uefa       the three UEFA scoreboards over 28 days, counted for name form
+#   summary    ESPN's fifa.world summary (the relay's fallback branch), counted for text form
+# Every request is counted in the printed result. An honest User-Agent and no espn.com Origin or Referer (Task 6 of
+# docs/CC-CMD-2026-10-14-espn-host-flip.md was decided "leave" for the relay; it is not copied here).
+# docs/CC-CMD-2026-07-02-soccer-player-crosscheck.md and docs/CC-CMD-2026-07-02-goalscorer-xg.md, addenda 2026-12-05.
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Self-test (offline)
+        id: selftest
+        run: node scripts/espn-name-diagnose.mjs --self-test
+      # The result is JSON on stdout, so it is in the job log, where `gh api .../jobs/<id>/logs` reads it.
+      - name: Part unmatched
+        if: ${{ !cancelled() && steps.selftest.outcome == 'success' }}
+        run: node scripts/espn-name-diagnose.mjs --part=unmatched
+      - name: Part ids
+        if: ${{ !cancelled() && steps.selftest.outcome == 'success' }}
+        run: node scripts/espn-name-diagnose.mjs --part=ids
+        env:
+          RELAY_URL: https://field-relay-nba.jeffunglesbee.workers.dev
+      - name: Part uefa
+        if: ${{ !cancelled() && steps.selftest.outcome == 'success' }}
+        run: node scripts/espn-name-diagnose.mjs --part=uefa
+      - name: Part summary
+        if: ${{ !cancelled() && steps.selftest.outcome == 'success' }}
+        run: node scripts/espn-name-diagnose.mjs --part=summary
