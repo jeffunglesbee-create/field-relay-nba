@@ -38,6 +38,7 @@ function classifyName(name) {
   const asciiInitial = abbreviated && /^[A-Za-z]\.$/.test(first);
   return {
     nonNFC: s !== s.normalize('NFC'),
+    nonAscii: /[^\x00-\x7F]/.test(s),
     combiningMark: /\p{M}/u.test(s),
     abbreviated,
     asciiInitial,
@@ -65,11 +66,12 @@ function extractNames(sb) {
 }
 
 function summarise(allNames) {
-  const t = { names: allNames.length, distinct: new Set(allNames).size, nonNFC: 0, combiningMark: 0,
+  const t = { names: allNames.length, distinct: new Set(allNames).size, nonAscii: 0, nonNFC: 0, combiningMark: 0,
               abbreviated: 0, asciiInitial: 0, nonAsciiInitial: 0 };
   const ex = { nonNFC: [], nonAsciiInitial: [] };
   for (const n of allNames) {
     const c = classifyName(n);
+    if (c.nonAscii) t.nonAscii++;
     if (c.nonNFC) { t.nonNFC++; if (ex.nonNFC.length < 5) ex.nonNFC.push(n); }
     if (c.combiningMark) t.combiningMark++;
     if (c.abbreviated) t.abbreviated++;
@@ -103,6 +105,7 @@ function selfTest() {
   eq('Á. Pérez: non-ASCII initial', classifyName('Á. Pérez').nonAsciiInitial, true);
   eq('A. Da Costa: ASCII initial, not non-ASCII', [classifyName('A. Da Costa').asciiInitial, classifyName('A. Da Costa').nonAsciiInitial], [true, false]);
   eq('Dro Fernández (NFC): not abbreviated', classifyName('Dro Fernández').abbreviated, false);
+  eq('an accented name is non-ASCII, a plain one is not', [classifyName('Dro Fernández').nonAscii, classifyName('Plain Name').nonAscii], [true, false]);
   eq('single token is never abbreviated', classifyName('Jorginho').abbreviated, false);
   eq('Kim Min-Jae: not abbreviated', classifyName('Kim Min-Jae').abbreviated, false);
   const sb = { events: [
@@ -115,7 +118,7 @@ function selfTest() {
   eq('bodyText decodes a gzip body', bodyText(zlib.gzipSync('{"a":1}')), '{"a":1}');
   eq('bodyText leaves a plain body alone', bodyText(Buffer.from('plain')), 'plain');
   const s = summarise(['A. One', 'Ł. Two', dec, 'Plain']);
-  eq('summarise totals', s.totals, { names: 4, distinct: 4, nonNFC: 1, combiningMark: 1, abbreviated: 2, asciiInitial: 1, nonAsciiInitial: 1 });
+  eq('summarise totals', s.totals, { names: 4, distinct: 4, nonAscii: 2, nonNFC: 1, combiningMark: 1, abbreviated: 2, asciiInitial: 1, nonAsciiInitial: 1 });
   console.log(bad ? `self-test FAILED (${bad})` : 'self-test passed');
   process.exit(bad ? 1 : 0);
 }
@@ -176,7 +179,7 @@ async function main() {
     totals,
     examples,
     leagues,
-    coverage: `${totals.names} player-name strings from ${withDetails} of ${events} events (${requestsOk} of ${requests} requests answered 200; ${LEAGUES.length} leagues x ${dates.length} days). Names only; not a census of any league, and not proof that a form cannot occur.`,
+    coverage: `${totals.names} player-name strings from ${withDetails} of ${events} events (${requestsOk} of ${requests} requests answered 200; ${LEAGUES.length} leagues x ${dates.length} days). ${totals.nonAscii} of those ${totals.names} contain a non-ASCII character, so that is the number of names the decomposed-form test was really exercised on. Names only; not a census of any league, and not proof that a form cannot occur.`,
   };
   console.log(JSON.stringify(result, null, 2));
   if (requestsOk !== requests) { console.error(`RED: ${requests - requestsOk} of ${requests} request(s) did not answer 200`); process.exit(2); }
