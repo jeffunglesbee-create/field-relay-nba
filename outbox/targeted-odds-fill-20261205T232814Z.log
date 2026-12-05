@@ -1,0 +1,209 @@
+=== targeted odds fill  utc=2026-12-05T23:28:14.658Z ===
+mode: *** APPLY — WILL SPEND CREDITS ***
+since=2026-05-09  max-pairs=all  budget=2400 credits
+
+  pairs skipped as known-dead                   : 47 (940 credits not spent)
+      2026-05-09  afl                    vendor-exhausted
+      2026-05-10  afl                    none-in-window
+      2026-05-15  afl                    no-market
+      2026-05-16  afl                    priced-zero
+      2026-05-17  afl                    none-in-window
+      2026-05-23  afl                    vendor-exhausted
+      2026-05-24  la liga                vendor-exhausted
+      2026-05-24  afl                    none-in-window
+      2026-05-30  afl                    partial
+      2026-05-31  afl                    none-in-window
+      2026-06-06  afl                    partial
+      2026-06-07  afl                    priced-zero
+      2026-06-13  afl                    partial
+      2026-06-14  afl                    none-in-window
+      2026-06-20  afl                    priced-zero
+      2026-06-21  afl                    none-in-window
+      2026-06-27  afl                    vendor-exhausted
+      2026-06-28  afl                    none-in-window
+      2026-07-03  afl                    priced-zero
+      2026-08-07  efl cup                partial
+      2026-08-13  nfl                    none-in-window
+      2026-08-14  nfl                    none-in-window
+      2026-08-15  nfl                    none-in-window
+      2026-08-20  nfl                    none-in-window
+      2026-08-21  nfl                    none-in-window
+      2026-08-22  nfl                    none-in-window
+      2026-08-26  efl cup                partial
+      2026-08-27  nfl                    none-in-window
+      2026-08-28  nfl                    none-in-window
+      2026-08-29  bundesliga             partial
+      2026-08-29  nfl                    none-in-window
+      2026-09-03  cfb                    no-market
+      2026-09-04  cfb                    partial
+      2026-09-05  bundesliga             partial
+      2026-09-08  efl cup                partial
+      2026-09-11  cfb                    no-market
+      2026-09-12  bundesliga             partial
+      2026-09-15  efl cup                partial
+      2026-09-19  bundesliga             partial
+      2026-09-19  cfb                    partial
+      2026-09-26  cfb                    partial
+      2026-10-03  cfb                    partial
+      2026-10-10  cfb                    partial
+      2026-10-17  cfb                    partial
+      2026-10-24  bundesliga             partial
+      2026-11-14  cfb                    partial
+      2026-11-24  uefa champions league  partial
+  matcher fingerprint 4753c1c96fec — a matcher-class skip expires when src/odds-name-match.js changes
+  window fingerprint  67de3b0dc758 — a none-in-window skip expires only when nextDay or slateWindow changes
+
+  games with opening_odds NULL in the 12 sports : 538
+  distinct sport-date pairs                     : 205
+  pairs still lacking any odds_history row      : 116
+  projected cost                                : 2320 credits
+
+  plan: 116 pair(s) = 2320 credits
+      2026-05-11  ipl                    1 game(s)
+      2026-05-14  afl                    1 game(s)
+      2026-05-21  afl                    1 game(s)
+      2026-05-28  afl                    1 game(s)
+      2026-05-29  afl                    1 game(s)
+      2026-05-30  uefa champions league  1 game(s)
+      2026-06-04  afl                    1 game(s)
+      2026-06-05  afl                    1 game(s)
+      2026-06-05  cfl                    1 game(s)
+      2026-06-06  cfl                    1 game(s)
+      2026-06-08  afl                    1 game(s)
+      2026-06-11  afl                    1 game(s)
+      … 104 more
+  2026-05-11 ipl                    4 event(s), 2 in window -> 0 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 0 pairs), 0/1 priced, 0 no h2h -> priced-zero
+  2026-05-14 afl                    9 event(s), 3 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 1 pairs), 0/1 priced, 1 no h2h -> no-market
+  2026-05-21 afl                    9 event(s), 3 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-05-28 afl                    6 event(s), 1 in window -> 0 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 0 pairs), 0/1 priced, 0 no h2h -> priced-zero
+  2026-05-29 afl                    6 event(s), 4 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-05-30 uefa champions league  1 event(s), 1 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-06-04 afl                    8 event(s), 2 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-06-05 afl                    7 event(s), 4 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-06-05 cfl                    5 event(s), 2 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-06-06 cfl                    4 event(s), 1 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-06-08 afl                    7 event(s), 0 in window -> 0 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 0 pairs), 0/1 priced, 0 no h2h -> none-in-window
+  2026-06-11 afl                    6 event(s), 1 in window -> 0 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 0 pairs), 0/1 priced, 0 no h2h -> priced-zero
+  2026-06-12 afl                    5 event(s), 3 in window -> 0 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 0 pairs), 0/1 priced, 0 no h2h -> priced-zero
+  2026-06-18 afl                    7 event(s), 2 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-06-19 afl                    6 event(s), 4 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 1 pairs), 0/1 priced, 1 no h2h -> no-market
+  2026-06-25 afl                    6 event(s), 1 in window -> 0 by name + 0 by elimination (1 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 0 pairs), 0/1 priced, 0 no h2h -> priced-zero
+  2026-06-26 afl                    6 event(s), 4 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-07-02 afl                    9 event(s), 3 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-08-07 cfl                    5 event(s), 3 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-08-08 cfl                    2 event(s), 2 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-08-09 efl cup                2 event(s), 2 in window -> 0 by name + 1 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-08-10 efl cup                1 event(s), 1 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-08-13 cfl                    4 event(s), 1 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-08-14 cfl                    7 event(s), 3 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-08-15 la liga                20 event(s), 4 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-08-15 cfl                    4 event(s), 2 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-08-16 la liga                18 event(s), 3 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-08-17 la liga                16 event(s), 1 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-08-19 la liga                15 event(s), 2 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-08-20 la liga                14 event(s), 2 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-08-21 la liga                16 event(s), 4 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-08-21 cfl                    7 event(s), 2 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-08-22 la liga                16 event(s), 6 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-08-22 cfl                    6 event(s), 2 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-08-23 ligue 1                3 event(s), 3 in window -> 0 by name + 1 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-08-23 nfl                    272 event(s), 0 in window -> 0 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 0 pairs), 0/1 priced, 0 no h2h -> none-in-window
+  2026-08-28 la liga                10 event(s), 5 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-08-28 serie a                20 event(s), 5 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-08-28 bundesliga             18 event(s), 7 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-08-28 cfl                    8 event(s), 3 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-08-31 la liga                27 event(s), 2 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-08-31 serie a                23 event(s), 2 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-09-04 bundesliga             18 event(s), 7 in window -> 0 by name + 0 by elimination (1 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 0 pairs), 0/1 priced, 0 no h2h -> priced-zero
+  2026-09-04 ligue 1                17 event(s), 5 in window -> 0 by name + 1 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-09-05 serie a                21 event(s), 7 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-09-05 cfb                    158 event(s), 71 in window -> 0 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 0 pairs), 0/1 priced, 0 no h2h -> priced-zero
+  2026-09-06 la liga                25 event(s), 6 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-09-06 serie a                16 event(s), 6 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-09-07 la liga                22 event(s), 2 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-09-07 cfb                    82 event(s), 1 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-09-09 efl cup                11 event(s), 1 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-09-09 nfl                    270 event(s), 1 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-09-10 nfl                    239 event(s), 1 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-09-10 cfb                    98 event(s), 5 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 0/1 priced, 1 no h2h -> no-market
+  2026-09-11 bundesliga             18 event(s), 7 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-09-12 ligue 1                17 event(s), 8 in window -> 1 by name + 1 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 2 of 2 pairs), 2/2 priced, 0 no h2h -> complete
+  2026-09-12 cfb                    95 event(s), 80 in window -> 12 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 12 of 12 pairs), 0/13 priced, 12 no h2h -> priced-zero
+  2026-09-12 cfl                    4 event(s), 4 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-09-13 la liga                15 event(s), 5 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-09-13 bundesliga             11 event(s), 2 in window -> 2 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 2 of 2 pairs), 2/2 priced, 0 no h2h -> complete
+  2026-09-13 ligue 1                12 event(s), 3 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-09-14 nfl                    17 event(s), 1 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-09-15 la liga                19 event(s), 7 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-09-17 efl cup                8 event(s), 1 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-09-18 la liga                20 event(s), 5 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-09-18 bundesliga             18 event(s), 6 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-09-18 ligue 1                18 event(s), 6 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-09-18 cfb                    90 event(s), 63 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 0/1 priced, 1 no h2h -> no-market
+  2026-09-19 ligue 1                17 event(s), 8 in window -> 1 by name + 1 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 2 of 2 pairs), 2/2 priced, 0 no h2h -> complete
+  2026-09-19 cfl                    2 event(s), 2 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-09-20 la liga                15 event(s), 5 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-09-20 serie a                15 event(s), 5 in window -> 2 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 2 of 2 pairs), 2/2 priced, 0 no h2h -> complete
+  2026-09-25 cfb                    84 event(s), 61 in window -> 2 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 2 of 2 pairs), 1/2 priced, 1 no h2h -> no-market
+  2026-09-25 cfl                    4 event(s), 4 in window -> 2 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 2 of 2 pairs), 2/2 priced, 0 no h2h -> complete
+  2026-10-02 cfl                    4 event(s), 4 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-10-03 cfl                    2 event(s), 2 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-10-09 bundesliga             18 event(s), 7 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-10-09 ligue 1                18 event(s), 6 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-10-09 cfl                    4 event(s), 3 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-10-10 la liga                19 event(s), 8 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-10-11 serie a                17 event(s), 7 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-10-11 bundesliga             11 event(s), 2 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/2 priced, 0 no h2h -> partial
+  2026-10-12 serie a                22 event(s), 2 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-10-13 cfb                    59 event(s), 3 in window -> 0 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 0 pairs), 0/1 priced, 0 no h2h -> priced-zero
+  2026-10-16 la liga                21 event(s), 5 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-10-16 bundesliga             18 event(s), 7 in window -> 0 by name + 0 by elimination (1 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 0 pairs), 0/1 priced, 0 no h2h -> priced-zero
+  2026-10-16 ligue 1                18 event(s), 4 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-10-16 cfl                    4 event(s), 4 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-10-17 la liga                20 event(s), 8 in window -> 2 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 2 of 2 pairs), 2/2 priced, 0 no h2h -> complete
+  2026-10-17 ligue 1                17 event(s), 8 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-10-17 cfl                    2 event(s), 2 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-10-18 la liga                16 event(s), 5 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-10-18 serie a                16 event(s), 6 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-10-18 bundesliga             11 event(s), 2 in window -> 1 by name + 0 by elimination (1 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/2 priced, 0 no h2h -> partial
+  2026-10-18 ligue 1                14 event(s), 5 in window -> 1 by name + 1 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 2 of 2 pairs), 2/2 priced, 0 no h2h -> complete
+  2026-10-20 cfb                    56 event(s), 3 in window -> 0 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 0 pairs), 0/1 priced, 0 no h2h -> priced-zero
+  2026-10-21 la liga                21 event(s), 1 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-10-23 bundesliga             18 event(s), 7 in window -> 0 by name + 0 by elimination (1 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 0 pairs), 0/1 priced, 0 no h2h -> priced-zero
+  2026-10-24 ligue 1                17 event(s), 7 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-10-24 cfl                    2 event(s), 2 in window -> 2 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 2 of 2 pairs), 2/2 priced, 0 no h2h -> complete
+  2026-10-25 la liga                15 event(s), 5 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-10-25 serie a                15 event(s), 5 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-10-25 bundesliga             11 event(s), 2 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-10-25 ligue 1                16 event(s), 7 in window -> 1 by name + 1 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 2 of 2 pairs), 2/2 priced, 0 no h2h -> complete
+  2026-10-25 nfl                    27 event(s), 12 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-10-27 efl cup                8 event(s), 7 in window -> 2 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 2 of 2 pairs), 2/2 priced, 0 no h2h -> complete
+  2026-10-29 efl cup                4 event(s), 1 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-10-31 bundesliga             17 event(s), 8 in window -> 0 by name + 0 by elimination (1 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 0 pairs), 0/1 priced, 0 no h2h -> priced-zero
+  2026-10-31 cfb                    64 event(s), 47 in window -> 0 by name + 2 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 2 of 2 pairs), 2/2 priced, 0 no h2h -> complete
+  2026-10-31 cfl                    2 event(s), 2 in window -> 2 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 2 of 2 pairs), 2/2 priced, 0 no h2h -> complete
+  2026-11-06 bundesliga             18 event(s), 6 in window -> 0 by name + 0 by elimination (1 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 0 pairs), 0/1 priced, 0 no h2h -> priced-zero
+  2026-11-07 cfb                    66 event(s), 51 in window -> 0 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 0 pairs), 0/1 priced, 0 no h2h -> priced-zero
+  2026-11-07 cfl                    2 event(s), 2 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-11-21 bundesliga             17 event(s), 8 in window -> 0 by name + 0 by elimination (1 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 0 pairs), 0/1 priced, 0 no h2h -> priced-zero
+  2026-11-27 bundesliga             18 event(s), 6 in window -> 0 by name + 0 by elimination (1 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 0 pairs), 0/1 priced, 0 no h2h -> priced-zero
+  2026-12-05 bundesliga             17 event(s), 8 in window -> 0 by name + 0 by elimination (1 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 0 pairs), 0/1 priced, 0 no h2h -> priced-zero
+
+  pairs attempted : 116
+  credits spent   : 2320
+  odds_history rows inserted : 104
+  pairs the vendor had nothing for : 0 (billed anyway)
+  games skipped as ambiguous       : 0 (never guessed)
+  events matched but unpriced      : 0 (no row written)
+  matched but no h2h market        : 17 (no row written)
+
+  games matched   : 121
+  = priced 104 + unpriced 0 + no-market 17   (balances)
+
+  outcomes written to odds_fill_dead_pairs : 116   (params us|h2h,totals|12, matcher 4753c1c96fec)
+  A 'vendor' class stays dead through any change to our code. A 'matcher'
+  class — none-in-window, pool-exhausted, priced-zero — expires the moment
+  src/odds-name-match.js changes, because those say our reading failed, not
+  that their data is absent.
+
+No odds_backfill_progress row was read or written by this script.
