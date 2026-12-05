@@ -22,6 +22,10 @@ import { pathToFileURL } from 'node:url';
 const RELAY = process.env.RELAY_URL || 'https://field-relay-nba.jeffunglesbee.workers.dev';
 const PREFIX = process.env.SCAN_PREFIX || 'bsd/wc26/';
 const WANTED = [[5143, 'Carlos Macià'], [5154, 'Aleksa Puric']]; // [BSD player id, the variant src/identity-resolver.js holds for it]
+// Positive controls: the other seven ids src/identity-resolver.js holds (Yilmaz, Cakir, Yildiz, Aydin, Elmali, Bardakci, Pulisic). If the
+// scan finds THESE in the capture and not the two above, the two are absent from events that carry the others; if it finds none of them,
+// the capture says little about the two. Reported beside the result, never merged into it.
+const CONTROLS = [3734, 3724, 2184, 3412, 4217, 3727, 3820];
 const MAX_LIST_PAGES = 50;
 const MAX_READS = 1500;
 const DELAY_MS = Number(process.env.SCAN_DELAY_MS ?? 100);
@@ -105,7 +109,7 @@ async function main() {
   const dirs = new Set(keys.map(k => eventDirOf(k, PREFIX)).filter(Boolean));
   const toRead = jsonKeys.slice(0, MAX_READS);
   const seenIds = new Set(); let objectsWithIds = 0; let objectsRead = 0;
-  const hits = Object.fromEntries(WANTED.map(([id]) => [id, []]));
+  const hits = Object.fromEntries([...WANTED.map(([id]) => id), ...CONTROLS].map(id => [id, []]));
   for (const key of toRead) {
     await sleep(DELAY_MS);
     const r = await get(`${RELAY}/bsd/r2/read?key=${encodeURIComponent(key)}`, 'read');
@@ -128,6 +132,7 @@ async function main() {
     keysListed: keys.length, objectNames: byName, eventDirectories: dirs.size,
     objectsRead: `${objectsRead} of ${jsonKeys.length}`, objectsWithAnyPlayerId: objectsWithIds, distinctPlayerIds: seenIds.size,
     wanted: WANTED.map(([id, variant]) => ({ bsdPlayerId: id, tableVariant: variant, objectsHoldingIt: hits[id].length, hits: hits[id].slice(0, 10) })),
+    controls: CONTROLS.map(id => ({ bsdPlayerId: id, objectsHoldingIt: hits[id].length, bsdNames: [...new Set(hits[id].map(h => h.bsdName).filter(Boolean))].slice(0, 3) })),
     coverage: `read ${objectsRead} of ${jsonKeys.length} .json objects under ${PREFIX} (${dirs.size} event directories, ${keys.length} keys listed); ` +
       `player_id found in ${objectsWithIds} of those objects (${seenIds.size} distinct ids); searched key names: player_id, playerId; ` +
       `no BSD or ESPN request is made, the relay serves these from R2`,
@@ -163,6 +168,7 @@ function selfTest() {
   let threw = false; try { parseList('{"keys":"no"}'); } catch (e) { threw = true; }
   eq('parseList refuses a body without keys[] and truncated', threw, true);
   eq('the wanted ids are the two src/identity-resolver.js holds', WANTED.map(w => w[0]), [5143, 5154]);
+  eq('seven distinct controls, none of them a wanted id', [new Set(CONTROLS).size, CONTROLS.some(c => WANTED.some(w => w[0] === c))], [7, false]);
   console.log(bad ? `self-test FAILED (${bad})` : 'self-test passed');
   process.exit(bad ? 1 : 0);
 }

@@ -20,7 +20,7 @@ const PAGES = [
 const BODIES = {
   'bsd/wc26/100/stats.json': { shotmap: [{ player_id: 5143, xg: 0.4, name: 'C. Macià' }] },
   'bsd/wc26/101/stats.json': { average_positions: { home: [{ player_id: '5154', name: 'A. Purić' }], away: [] } },
-  'bsd/wc26/102/stats.json': { shotmap: [{ player_id: 9999 }] },
+  'bsd/wc26/102/stats.json': { shotmap: [{ player_id: 9999 }, { player_id: 3734, name: 'B. A. Yılmaz' }] },
   'bsd/wc26/103/stats.json': { momentum: [{ minute: 5143 }], other: { id: 5154 } },
 };
 const server = http.createServer((req, res) => {
@@ -60,12 +60,14 @@ async function integration(file) {
   const a = await runScan(file, 'ok'); const j = a.json || {};
   ok('ok: exit 0, 5 keys listed over 3 pages, 4 .json objects read of 4, the .txt key is not read',
     a.code === 0 && j.keysListed === 5 && j.objectsRead === '4 of 4' && j.requests === '7 (3 list, 4 read; 7 answered 200, 0 not ok, 0 unreadable)', JSON.stringify([a.code, j.keysListed, j.objectsRead, j.requests]));
-  ok('ok: 3 objects carry a player_id, 3 distinct ids (5143, 5154, 9999), a minute of 5143 and an id of 5154 do not count',
-    j.objectsWithAnyPlayerId === 3 && j.distinctPlayerIds === 3, JSON.stringify([j.objectsWithAnyPlayerId, j.distinctPlayerIds]));
+  ok('ok: 3 objects carry a player_id, 4 distinct ids (5143, 5154, 9999, 3734), a minute of 5143 and an id of 5154 do not count',
+    j.objectsWithAnyPlayerId === 3 && j.distinctPlayerIds === 4, JSON.stringify([j.objectsWithAnyPlayerId, j.distinctPlayerIds]));
+  const c = Object.fromEntries((j.controls || []).map(x => [x.bsdPlayerId, x]));
+  ok('ok: control 3734 is found once with its BSD name, the other six controls are reported with 0', (j.controls || []).length === 7 && c[3734] && c[3734].objectsHoldingIt === 1 && c[3734].bsdNames[0] === 'B. A. Yılmaz' && [3724, 2184, 3412, 4217, 3727, 3820].every(id => c[id] && c[id].objectsHoldingIt === 0), JSON.stringify(j.controls));
   const w = Object.fromEntries((j.wanted || []).map(x => [x.bsdPlayerId, x]));
   ok('ok: 5143 is found once, in event 100, with its BSD name and path', w[5143] && w[5143].objectsHoldingIt === 1 && w[5143].hits[0].eventDir === '100' && w[5143].hits[0].bsdName === 'C. Macià' && w[5143].hits[0].path === '$.shotmap[0].player_id', JSON.stringify(w[5143]));
   ok('ok: 5154 is found once, as a numeric string, in event 101, with its BSD name', w[5154] && w[5154].objectsHoldingIt === 1 && w[5154].hits[0].eventDir === '101' && w[5154].hits[0].bsdName === 'A. Purić', JSON.stringify(w[5154]));
-  ok('ok: the coverage line prints its denominators and the searched key names', /read 4 of 4 \.json objects under bsd\/wc26\/ \(4 event directories, 5 keys listed\); player_id found in 3 of those objects \(3 distinct ids\); searched key names: player_id, playerId/.test(j.coverage || ''), j.coverage);
+  ok('ok: the coverage line prints its denominators and the searched key names', /read 4 of 4 \.json objects under bsd\/wc26\/ \(4 event directories, 5 keys listed\); player_id found in 3 of those objects \(4 distinct ids\); searched key names: player_id, playerId/.test(j.coverage || ''), j.coverage);
   ok('ok: only /bsd/r2/list and /bsd/r2/read were requested (no BSD or ESPN route)', a.paths.length === 7 && a.paths.every(p => p === '/bsd/r2/list' || p === '/bsd/r2/read'), JSON.stringify(a.paths));
   const l = await runScan(file, 'loop');
   ok('loop: a list that never ends goes red after 50 pages', l.code === 2 && /did not end in 50 pages/.test(l.err), `${l.code} ${l.err.slice(0, 160)}`);
@@ -93,6 +95,8 @@ const MUTANTS = [
   ['not-ok-no-longer-red', 'const red = tally.notOk > 0 || tally.parseFail > 0 ||', 'const red = tally.parseFail > 0 ||'],
   ['unreadable-not-counted', "try { json = JSON.parse(r.body); } catch (e) { tally.parseFail++; if", "try { json = JSON.parse(r.body); } catch (e) { if"],
   ['list-guard-widened', 'const MAX_LIST_PAGES = 50;', 'const MAX_LIST_PAGES = 400;'],
+  ['controls-not-searched', 'const hits = Object.fromEntries([...WANTED.map(([id]) => id), ...CONTROLS].map(id => [id, []]));', 'const hits = Object.fromEntries([...WANTED.map(([id]) => id)].map(id => [id, []]));'],
+  ['control-id-changed', 'const CONTROLS = [3734,', 'const CONTROLS = [3735,'],
   ['hits-not-recorded', 'if (hits[f.id]) hits[f.id].push(', 'if (false) hits[f.id].push('],
   ['denominator-dropped', 'objectsRead: `${objectsRead} of ${jsonKeys.length}`,', 'objectsRead: `${objectsRead}`,'],
   ['read-route-changed', '${RELAY}/bsd/r2/read?key=', '${RELAY}/bsd/events/shotmap?key='],
