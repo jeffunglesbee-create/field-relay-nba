@@ -1,5 +1,15 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-05 (evening) — ADR-005 is at status 2 (kept as the de facto state, with the flag, no accept); the crosscheck review is done; an ESPN string-form probe read 507 names and found none decomposed or abbreviated
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · docs, one script and one dispatch-only workflow; no deploy.
+**Session docs:** outbox/cc-session-2026-12-05-espn-string-form-probe.md and outbox/cc-session-2026-12-05-crosscheck-review.md
+
+- **ESPN record:** the owner set status 2 (20:11Z, the reply "status 2, headers later, which was an auto complete suggestion from claude", words Claude had proposed). ADR-005 says so, and says nothing in it is an accept by the owner. The header practice is Task 6 of docs/CC-CMD-2026-10-14-espn-host-flip.md, the owner's later decision; 12 header lines measured. Drive holds the current copy; the older copies were moved out of the main folder by the owner, not trashed.
+- **The probe (the owner's "ESPN may go", 20:39Z):** 154 ESPN requests over four runs; the last, run 47567393059, read 507 names (82 accented) from 78 of 80 events: 0 decomposed, 0 abbreviated. Not read: UEFA events and the summary fallback. Production's `_stripPlayerSoccer` is unchanged.
+- **The crosscheck review (Task 4):** 26 candidates, 25 accepted, 1 open, 33 unmatched; the 17 unexplained unmatched, ø/ł folding, and the Macià and Purić ids stay open.
+- **Not asked, not done:** the Status line in ADR-005 still says scope and triggers were set under the owner's delegation, which overstates "for status line".
+
 ## SESSION CLOSE-OUT — 2026-12-05 — Conference League's BSD id is 83, not Europa's 8, and ESPN's Rule 45 record is laid out for the owner
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · code `c9b006d` (deployed, run 47534587500, success on every step); docs `cfc03ce`, `9422731` and this one, so no deploy.
