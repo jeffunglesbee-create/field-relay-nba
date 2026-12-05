@@ -117,6 +117,13 @@ jobs:
               NEW=$(find outbox -name '*.md' -type f 2>/dev/null | sort)
             else
               NEW=$(git diff --name-only --diff-filter=A "$BEFORE" HEAD -- 'outbox/*.md' 2>/dev/null || echo "")
+              # This path uploads ADDED files only. A doc edited after its first
+              # upload never reaches Drive, and the ledger path skips it too (its
+              # basename is already recorded). Say so, instead of staying silent:
+              # docs/CC-CMD-2026-12-05-revised-outbox-docs-never-reach-drive.md
+              for f in $(git diff --name-only --diff-filter=M "$BEFORE" HEAD -- 'outbox/*.md' 2>/dev/null || true); do
+                echo "::warning file=$f::edited outbox doc NOT uploaded to Drive (push path uploads added files only). Dispatch with file_pattern=$(basename "$f")"
+              done
             fi
           fi
 
