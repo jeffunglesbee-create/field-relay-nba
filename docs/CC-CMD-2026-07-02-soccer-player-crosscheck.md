@@ -170,3 +170,11 @@ State explicitly: the real enumerated competition list from Task 1,
 which competitions were untestable and why (expected: most of the
 2026-27 European domestic season, confirmed not started), and confirm
 the 3 inline assertions passed before any real data was touched.
+
+## Addendum 2026-12-05 (BUILD-ON-A): the script was testing 1 of 11, and now tests 11 of 11
+
+**Status:** Task 2's lookup fixed in `feb3fef`; Task 4's review of the candidates is open.
+
+The expected "untestable" outcome above (the 2026-27 domestic season "not started") stopped being true once those seasons began, and the script's `season: '2026'` was never a valid BSD `season_id` (BSD numbers its seasons per league: Champions 1112, Europa 1269, Conference 1606). On 2026-12-05 dispatch run 47552212886 concluded success with 10 of 10 competitions "Untestable". The lookup now reads `/bsd/events/by-date` newest first over 10 days, says how many events it read, and prints `Tested: X of 11 competitions` (Rule 91). Run 47552657063: 11 of 11 tested, 26 candidates, 39 unmatched. Detail and limits: `outbox/cc-session-2026-12-05-crosscheck-season.md`.
+
+**Open (this CC-CMD's own Task 4):** review the 26 candidates and 39 unmatched, `collision_risk` first. Blocked by: the artifact is not downloadable from the sandbox. Unblocked when: the workflow prints the JSON into its job log. Verify when done: `gh api repos/jeffunglesbee-create/field-relay-nba/actions/jobs/<job id>/logs | grep -c '"collision_risk"'` returns a number, and the review is written to the outbox with the count of candidates accepted, rejected and left open.
