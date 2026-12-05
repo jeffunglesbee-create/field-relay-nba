@@ -1,5 +1,15 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-05 (night) — the owner-approved fill under the window ledger: 200 credits, 90 rows, ten pairs recorded with `window_fp`; `opening_odds` waits for the next scheduled backfill
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · no code changed (docs and outbox only). **200 Odds API credits were spent, on the owner's `go 200`.**
+**Session doc:** outbox/cc-session-2026-12-04-window-fingerprint.md, section 7 (the addendum; task: the owner's `go 200`, answering the cap proposed at the close of the option B work)
+
+- **Spent and measured (Rule 89 artifacts):** run 47579153101 (success), `outbox/targeted-odds-fill-20261205T225056Z.log`: 10 pairs, 200 credits, 90 `odds_history` rows (NFL 22, CFB 6, Champions League 62 with the draw price), 0 ledger write failures. Vendor `requests_used` 2438 to 2638 (+200) against the relay's counters +0: the fill is exactly 200.
+- **The apply path of the window ledger, shown:** D1 holds 10 new ledger rows, all `window_fp = 67de3b0dc758`, 0 unstamped, 200 credits recorded. Champions League, bought for the first time (7 dates, 140 credits), prices: six dates complete, one 8 of 9.
+- **Not done, on purpose:** `opening_odds` for the 90 games (all NULL now) is stamped only inside `odds-backfill`, which spends credits, so it waits for the next scheduled run. A read-only follow-up is scheduled for 2026-12-06T20:15Z: expect at most 3 still NULL, and read the pairing-rate watch's `known CI spend` for the first live proof that the watches subtract the fill (it must include the 200).
+- **For the owner:** the remaining 186 pairs. Recommendation, with the numbers in the session doc: pairs 11 to 80, about 1,400 credits, after the sync has stamped these 90 rows, and stop there (72% of the reachable games; 100 of the 196 pairs hold one game at 20 credits per game). The vendor has 97,362 of 100,000 credits left this month. Needs your explicit number.
+
 ## SESSION CLOSE-OUT — 2026-12-05 (night) — the three held ESPN items ran on the owner's "all 3 go": the 17 unmatched names are explained or located (11 of 17), ids 5143 and 5154 are still unconfirmed, UEFA and the summary branch show no decomposed or abbreviated string
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · docs, a harness extension and no deploy.
@@ -49,7 +59,7 @@
 - **Found on the way, filed and built (Rule 87.4):** the fill workflow's Fill step carried `if: always()` from its first commit, so the ledger gate in front of it stopped nothing (run 47429033729: gate success, Fill failure, the log step still ran). Removed; `scripts/check-spend-after-gate.mjs` holds every step that names `ODDS_API_KEY` to the steps before it (red first on the real workflow: 1 finding of 5 spend steps in 250 workflows), 21 of 21 mutants caught, one `guards.yml` step.
 - **What the checks found (Rule 90):** 116 of 116 mutants of the ledger, six of them first caught by a crash rather than by their assertion (fixed, and the harness now prints the first red of each); a test of mine that passed vacuously because a helper defaulted its argument; one anchor that matched twice. The coupled watch harness (F15) was re-anchored and run before the push, which the 12-03 push had not done. The bare-catch ratchet caught my new harness.
 - **A dry run exited 1 and was not a defect (Rule 77):** run 47429033729 with the default `budget=3200` against a 3920-credit plan: `REFUSING: plan costs 3920 > budget 3200`, before the plan printed. Use `max_pairs=10`, `budget=200`, or a budget of 4000 for the whole plan.
-- **What it does not show (Rule 91):** the fill's apply path with the new INSERT has not run, so no row has yet been written by it with `window_fp`; that the vendor would answer `0 in window` again for those two dates is untested (one pair measured twice returned the same events); the spend check follows `ODDS_API_KEY` in a step's own definition or its job's env only.
+- **What it does not show (Rule 91):** (the fill's apply path with the new INSERT: shown 2026-12-05, see the entry above) that the vendor would answer `0 in window` again for those two dates is untested (one pair measured twice returned the same events); the spend check follows `ODDS_API_KEY` in a step's own definition or its job's env only.
 - **CI (Rule 89 artifact):** `Repo guards` on `a6aab7b7`, run 47428653554: 74 of 74 steps `success`, including the dead-pair ledger step and the vendor watch step. On `6ef08f5b`, run 47430408233: 75 of 75 steps `success`, including the new spend-after-gate step.
 - **For the owner:** (1) credits for the next fill remain your approval: read its dry run first, free (`budget=4000` shows the whole plan, 196 pairs, 3,920 credits). (2) After that fill's apply, one query proves the stamp: `SELECT count(*) FROM odds_fill_dead_pairs WHERE window_fp IS NULL AND measured_at >= '<the apply start>'` must read 0.
 

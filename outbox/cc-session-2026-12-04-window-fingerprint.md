@@ -60,7 +60,7 @@ Tests first, against the unchanged lib (red: `windowFingerprint is not a functio
 
 ## 5. What this does not show (Rule 91)
 
-- **The apply path of the fill with the new INSERT has not run.** `window_fp` is written on the first apply; the INSERT, its 13 placeholders and the value written are covered by pinned text, the SQL-bind guard and the harness, because running it spends credits. The first apply after this must be read for the `window fingerprint` line, and then `SELECT count(*) FROM odds_fill_dead_pairs WHERE window_fp IS NULL AND measured_at >= '<the apply's start>'` must read 0.
+- **(RETIRED 2026-12-05, section 7.)** The apply path of the fill with the new INSERT had not run when this was written. It has: 10 rows written, all stamped, the query below reads 0. The original text: `window_fp` is written on the first apply; the INSERT, its 13 placeholders and the value written were covered by pinned text, the SQL-bind guard and the harness, because running it spends credits.
 - **That the vendor would answer `0 in window` again for those two dates is not tested.** The class says a measurement made under the same window code is still true of the same snapshot; the one pair measured twice (`2026-09-12 cfb`) returned the same events. Whether the 272 events are exactly the regular season is untested and not needed for the decision (it needs a 20-credit fetch and the owner's approval).
 - **The window fingerprint ignores comments above a function and includes comments inside one.** Rewording a comment inside `nextDay` or `slateWindow` revives the rows: the safe direction (a pair offered again, never one hidden), pinned by a test.
 - **The two hours before `measured_at` are a bound, not a measurement.** They can only add versions that must agree.
@@ -70,7 +70,21 @@ Tests first, against the unchanged lib (red: `windowFingerprint is not a functio
 
 ## 6. Open items, each with its unblock
 
-1. **Any credits for the next fill are the owner's approval.** The next dry run costs nothing: read it first (`max_pairs=10`, `budget=200`, or `budget=4000` for the whole plan: 3920 credits for 196 pairs). Unblocks with a yes and a number.
-2. **After the first apply, verify the stamp** (the query in section 5). If a row is written without `window_fp`, the INSERT is wrong and the next dry run would re-offer a pair it should not.
+1. **Any credits beyond the 200 spent on 2026-12-05 are the owner's approval** (section 7 has the recommendation and the numbers). The dry run costs nothing: read it first.
+2. **DONE 2026-12-05 (section 7):** the stamp was verified after the first apply; 0 unstamped of 10.
 
 Nothing from this CC-CMD is deferred; the second CC-CMD is built.
+
+## 7. Addendum 2026-12-05 — the first apply, on the owner's `go 200` (200 credits)
+
+The owner's `go 200` answered the cap I had proposed (10 pairs, 200 credits). An earlier `Go with Claude's best recommendations`, which named no number, was not treated as that approval, and the permission system refused the dispatch then.
+
+- **Run.** Dispatched 2026-12-05T22:50:44Z, run 47579153101 (success, about 40 s), `max_pairs=10`, `budget=200`; log `outbox/targeted-odds-fill-20261205T225056Z.log`. The plan was the dry run's: `2026-10-04 nfl`, `2026-10-18 nfl`, seven Champions League dates and `2026-09-04 cfb`. The window fingerprint line printed, and the two NFL pairs stayed in the 9 skipped.
+- **Result.** 10 pairs attempted, 200 credits, **90 `odds_history` rows** (NFL 22, CFB 6, Champions League 62, all 62 with the draw price), 0 pairs the vendor had nothing for, 0 ambiguous, 0 ledger write failures; `games matched 91 = priced 90 + unpriced 0 + no-market 1 (balances)`. Classes: 8 `complete`; Champions League `2026-11-24` 8 of 9 `partial`; `2026-09-04` cfb 6 of 8 `partial` (one game with no h2h market, one unmatched).
+- **The apply path with the new INSERT, shown (Rule 89 artifact).** D1, read through the Cloudflare D1 tool: 10 new rows since the start, all `window_fp = 67de3b0dc758`, **0 unstamped**, `no_market` set on all 10, 200 credits recorded; 29 rows in the ledger. The query of section 5 reads 0.
+- **The credits, reconciled.** Vendor `requests_used` 2438 at 22:50:29Z to 2638 at 22:51:50Z (+200); the relay's daily counter 618 to 618 and its monthly counter 1686 to 1686 (+0). The fill is exactly 200, and the relay did not meter it, by design: the watches subtract it through the 10 ledger rows (`credits_spent` 20 each).
+- **Champions League was the unknown, and it prices.** 7 dates bought for 140 credits: 62 rows, every one with a draw price, six dates complete and one at 8 of 9. `odds_history` `_targeted` rows went 417 to 507.
+- **One price reads 1.0:** Oklahoma v UTEP, mybookieag, decimal. `decimalToAmerican` returns null for `dec <= 1` (`.github/scripts/odds-backfill.js:435`), so the sync writes no price for that side. Not a defect; recorded so it is not rediscovered.
+- **Not done, and why.** `opening_odds` for these 90 games is stamped by `syncOddsToGameTables`, which is called only inside `odds-backfill` (`.github/scripts/odds-backfill.js`, lines 405 and 430). That workflow spends credits when it walks dates, so dispatching it would be a spend the owner did not approve. It waits for the next scheduled run (the last was 2026-12-05T18:40Z). **Baseline (D1):** all 90 games are in `regular_season_games` and all 90 have `opening_odds` NULL. **Expected after the sync:** at most 3 NULL across the 10 pairs, the three games not priced.
+- **The live proof of the watch subtraction (`e6ea75af`) is still to read.** The next `odds-pairing-rate-watch` window contains this fill, so its `known CI spend` must include the 200 on top of the backfill's, with UNEXPLAINED within tolerance. A follow-up is scheduled for 2026-12-06T20:15Z to read both.
+- **The recommendation for the remainder (the owner's decision).** The dry run's curve (the plan at 2026-12-04T21:30Z, 467 reachable games): 20 pairs reach 33%, 40 pairs 51%, 80 pairs 72%, all 196 pairs 100%, and 100 of the 196 pairs hold one game at 20 credits per game. The vendor has 97,362 of 100,000 credits left this month, so the constraint is value per credit, not scarcity. Recommendation: pairs 11 to 80 (about 1,400 credits) once the `opening_odds` sync has stamped these 90 rows, and stop there; the one-game tail is for the owner to call. Not spent: this needs its own approval.
