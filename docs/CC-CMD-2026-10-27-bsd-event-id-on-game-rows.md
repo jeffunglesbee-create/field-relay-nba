@@ -482,3 +482,11 @@ Re-verified on 2026-11-30 because the item was reported as "waiting on the owner
 - **What a real dispatch would cost, stated with its basis:** 21 dates in three dispatches (10, 10, 1) at the 1 to 9 BSD pages a date the workflow header measured for other leagues (2.7 to 3.4 on average): about 57 to 71 pages, 21 to 189 at the bounds; BSD's request budget is still unknown (the header says so). **Not measured:** how many of last season's clubs the join's aliases match (this season's UEFA rows joined 100%: 90 of 90, 90 of 90, 72 of 72, qualifying 83 of 83, but those are other clubs), and whether BSD holds anything before 2026-02-01 for the 396 (needs `from` earlier; a dry run cannot tell, only a real date can).
 - **Consumers (grep over the three repositories' source, 2026-11-30):** nothing reads `bsd_event_id` on a UEFA archive row. The relay's readers are the join itself and the World Cup `wc_results` path; the laboratory's lineups views read the ids of current games; the client has none. The laboratory's UEFA forecast (built 2026-11-29, `uefa-table-v1`) and Candidate E use ESPN standings and ESPN team ids, not BSD ids.
 - **Decision for the owner, unchanged and now measured:** no use, so no recommendation to spend the pages. If BSD ids on last season's UEFA rows are wanted (BSD incidents for the grade, say), the command is three runs of `gh api -X POST repos/jeffunglesbee-create/field-relay-nba/actions/workflows/bsd-game-join-backfill.yml/dispatches -f ref=main -f 'inputs[dry_run]=false' -f 'inputs[from]=2026-02-17' -f 'inputs[to]=2026-04-30' -f 'inputs[max_dates]=10' -f 'inputs[page_cap]=60'`; verify with `read-archive-label-dates.yml` `like` = `UEFA%`: up to 126 more joined, fewer where a name does not match.
+
+---
+
+## Addendum 2026-12-05 — one sentence of the 2026-11-25 addendum no longer holds (BUILD-ON-A)
+
+"BSD league ids 7 and 8 are shared (`ucl` with `uclqual`; `europa` with `conference`, `europaqual`, `conferencequal`)" is wrong for Conference: BSD league 83 is the
+Conference League, qualifying included (probed 2026-12-05; `docs/CC-CMD-2026-07-14-bsd-endgame-capture-generalize.md`, "Addendum 2026-12-05"). **Nothing here is undone:**
+this join matches by team names and day, not by league, so it never read the id, and the 302 of 302 UEFA rows it joined stand. The registry now carries 83 for `conference` and `conferencequal`.

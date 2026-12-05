@@ -1,0 +1,82 @@
+# Session 2026-12-05 — Conference League is BSD league 83, not Europa's 8
+
+## Why
+
+The 2026-12-05 BSD session asked what in FIELD would benefit from BSD, and the answer started with a premise that did not hold. The relay's registry carries
+`'conference': { ..., bsdLeagueId: 8 }` (`src/index.js`, with the comment "same BSD lid=8 as Europa"), and `BSD_LEAGUE_ID_TO_SLUG` and its comment called the shared id "a disclosed, accepted
+ambiguity (BSD itself doesn't distinguish the two competitions by ID)". One command each refutes it.
+
+## Probes (through the relay's `GET /bsd/events/by-date`, 2026-12-05; bodies read, `count` and the first rows)
+
+| request | `count` | rows |
+|---|---|---|
+| `date=2026-12-10&league_id=83` | 18 | `league_id` 83, `season_id` 1606, "League phase · Matchday 5": Brighton v Monaco, Thun v Gent, Sint-Truidense v Ajax, ... |
+| `date=2026-12-10&league_id=8` | 18 | `league_id` 8, `season_id` 1269, "League phase · Matchday 6": Salzburg v Sparta Praha, Real Sociedad v Torreense, Lyon v Union SG, Leverkusen v Beşiktaş, ... |
+| `date=2026-07-30&league_id=83` | 42 | "Qualification Round 2", Conference qualifying: Dinamo City, Sutjeska, Hibernian v Malisheva, Braga, Koper v NSÍ Runavík, ... |
+| `date=2026-07-30&league_id=8` | 10 | "Qualification Round 2", Europa qualifying: Benfica v St. Gallen, Ferencváros v Twente, Anderlecht v Hammarby, CSKA Sofia v Qarabağ, PAOK v Dynamo Kyiv, ... |
+
+- ESPN on 2026-12-10 (the committed field-tonight schedule captures, `completed` false per day): `uefa.europa` 18, `uefa.europa.conf` 18. 18 + 18 = BSD's 18 (league 8) + 18 (league 83).
+- BSD's own league list (`outbox/bsd-leagues-2026-12-04T17-07-43-753Z.json`, `leagues.football`): 7 Champions League, 8 Europa League, 83 Conference League.
+- `GET /bsd/r2/list?prefix=bsd/conference/` answered `"keys":[]`: the club-league capture has never written a Conference match. (Before state, read live.)
+- Not verified: the ESPN counts for the qualifying window (the sandbox cannot reach `site.api.espn.com`; the fetch failed), so 42 and 10 are BSD's own counts, not cross-checked.
+
+## What changed
+
+- `src/index.js`: `conference` and `conferencequal` now carry `bsdLeagueId: 83`; the registry comment and the `BSD_LEAGUE_ID_TO_SLUG` comment say what was probed. No line was added or removed.
+- `scripts/check-bsd-club-capture-leagues.mjs`: the expected map gains `83: 'conference'`; a new assertion pins every UEFA slug's id (`ucl`/`uclqual` 7, `europa`/`europaqual` 8, `conference`/`conferencequal` 83); a new scenario runs three live matches (leagues 83, 8, 7) through the real capture function and requires `bsd/conference/`, `bsd/europa/` and `bsd/ucl/` keys. 14 assertions (was 11).
+- `scripts/mutate-bsd-club-capture-leagues.mjs`: three mutants (Conference given Europa's id; Conference qualifying given Europa's id; Europa given Conference's id).
+- `.github/workflows/bsd-uefa-probe.yml`: the line it printed as fact ("conference/conferencequal=8") now prints 83.
+- `scripts/soccer-player-crosscheck.js`: its own hard-coded copy (`conference` 8) is 83. Dispatch-only, not in the deploy gate, **not run** (its `season: '2026'` argument is passed on as `season_id` by `/bsd/events/season`, which reads as a different mistake; not touched, see "Adjacent").
+- `docs/CC-CMD-2026-07-14-bsd-endgame-capture-generalize.md` and `docs/CC-CMD-2026-10-27-bsd-event-id-on-game-rows.md`: dated addenda (BUILD-ON-A); no ruling undone.
+
+## Rule 90: the check failed on purpose before it was trusted
+
+- New check against `origin/main`'s `src/index.js` (`--source`): **3 of 14 FAILED** (the map, the per-slug ids, the Conference capture keys). Against the changed source: **ok 14 assertions**.
+- Mutation harness: **20 of 20 mutations caught; controls ok** (17 before, plus the three above).
+
+## Consumers mapped before the change (Rules 24, 39, 71)
+
+| consumer | effect of 8 → 83 |
+|---|---|
+| `BSD_LEAGUE_ID_TO_SLUG` → `runBSDClubLeagueEndgameCapture` (cron, every 5 minutes) | a Conference match at minute 80+ is now captured under `bsd/conference/<id>/` (it was skipped as "untracked"); cost stays 3 BSD requests per captured match; Europa keeps `bsd/europa/` |
+| the 7 / 8 first-listed-wins ruling | kept; the three `*qual` slugs stay listed after their main slug |
+| `scripts/bsd-next-goal-probe.mjs` `fieldLeagueIdsFromSource` and the census | read `bsdLeagueId` from source: league 83 joins the tracked set, one more league per run (Rule 78: a request budget caps both) |
+| the lab's `probe-empowerment.mjs` `writerSlugs` | derived from the same source: `conference` shows as `in_source_not_in_store` until a match is captured (informational, not a gate) |
+| the BSD game join (`bsd_event_id`, CC-CMD-2026-10-27) | matches by team names and day, never read the id; unchanged |
+| `scripts/empowerment-premises.mjs` `BSD_LEAGUES` | **not changed** (a 2026-10-16 measurement over captured games; Conference has none) |
+
+## Verified before the push
+
+Every step of `.github/workflows/deploy.yml`'s `deploy` job from index 4 to 143 (140 steps; all have a `run:`) was run locally against the patched tree, in a clone with the patch committed (it
+passed through `git apply`; the working-tree code diff was byte-identical to the patch the gate ran, `cmp`). Result: **140 of 140 pass**, reached in four passes because two of my own set-ups produced false failures:
+
+1. **First pass, steps 4-25: 22 of 22 pass.** Step 26 hit MY runner's 240 s limit, on the untouched clone as well. Killing it mid-run left 252 `src/.mutant-tree-*` directories behind (gitignored by `.mutant-*`); step 44
+   (`check-odds-history-units.mjs`) then scanned them and printed 1134 FAILED (untouched) and 1216 FAILED (patched), while the same four commands in a fresh clone exit 0 with no FAIL line. **That whole pass was discarded.**
+2. **Steps 26-143 rerun in two fresh clones with a 1500 s limit: 116 steps, 114 pass.** Slice 1 (26-84): 59 steps; slice 2 (85-143): 57 steps; no `.mutant-*` leak afterwards (0 and 0).
+   - Step 51 (`absence-collapse-ratchet.sh`) failed with "checkout dir must be named field-relay-nba, got gate-p1": my scratch directory name. Rerun in a clone named `field-relay-nba`: passes with the patch and on `origin/main` without it (this is the step that failed the earlier deploy `d33d90c`).
+   - Step 94 (`mutate-team-key-substitution.mjs`) failed with "src/index.js is dirty; refusing to mutate": the patch was uncommitted in that clone. With the patch committed: check 78/78 assertions, 35 mutations, PASS.
+3. **The docs commit that follows this one** (two CC-CMD addenda and this file) was added to the same clone and the six steps that read documents were rerun: 91 (cc-cmd queue partition), 131 (doc citations anchored), 132 (HANDOFF), 134, 135, 139: all PASS. Not all 106 steps whose scripts mention `docs/` or `outbox/` were rerun with the docs in place; those are the ones that read documents by name.
+4. **Steps 112 and 130** I had left out because their text contains the word "secrets"; they need none. Both pass (`all passed`; the exposed-credential counts unchanged).
+
+**Not run here:** steps 0-3 (checkout; the three KV bootstrap steps need Cloudflare credentials), step 144 (the deploy itself) and every post-deploy step (STRUCTURAL / PROBE / COURIER / BOOTSTRAP: they need the deployed Worker and secrets). The deploy workflow runs all of them on the pushed commit; its result is in "Result" below.
+
+## Done condition (Rule 87), and why it has two parts
+
+1. **In this session (checkable now):** the deploy run for the commit concludes `success` with 0 failed steps, and `GET /bsd/events/by-date?date=2026-12-10&league_id=83` still answers 18 Conference rows (the route is untouched; recorded so a tonight decoder has the call it will make).
+2. **Runtime tail (cannot be read before the first Conference match reaches minute 80):** `GET /bsd/r2/list?prefix=bsd/conference/` returns at least one key `bsd/conference/<id>/stats.json`, where `<id>` is a `league_id` 83 event. Before the change it returned `"keys":[]`. The first
+   candidates are the 2026-12-10 matches (kickoff 20:00Z; the capture window is minute 80-120, so keys appear from about 21:20Z). No route reads `V2_LEAGUES` back, `/health` carries no commit marker and `/bsd/coverage` has no league ids, so the deployed registry cannot be read directly; this
+   is the first observable effect. This tail is scheduled, not left to memory (see Result).
+
+## Not changed, and found on the way (Rule 69: documented, not touched)
+
+- `scripts/empowerment-premises.mjs:46` `BSD_LEAGUES = [1, 3, 4, 5, 6, 7, 8, 12, 18, 27]` is a copy of the registry's ids, used to fetch kickoff rows for a 2026-10-16 measurement over already-captured games. Conference has none, so it is unaffected; the copy is one id short of the registry.
+- `scripts/soccer-player-crosscheck.js` passes `season: '2026'` and `findFinishedBsdEvent` sends it as `season_id` through `/bsd/events/season` (`src/index.js:12504`: `season_id=${season}`), while BSD's seasons are 1112 / 1269 / 1606 in this registry's leagues. Whether that works was not tested; the script is dispatch-only (`workflow_dispatch`), and its only committed record is the 2026-07-02 session doc.
+- `/bsd/events/season` returns the first page only (no `offset` or `limit` forwarded). It is why a whole-competition read of the knockout rounds needs a relay change; recorded in the laboratory's UEFA CC-CMD, not built.
+- `CONTRACTS.md` has no entry for the league ids a consumer passes to `/bsd/events/by-date`. Not added: no response field changed.
+
+## For field-tonight (the feature this ends up in)
+
+- The relay already serves what tonight needs from BSD for the Conference League: `GET /bsd/events/by-date?date=YYYY-MM-DD&league_id=83` (pull, one day, `offset`/`limit` forwarded). **Nothing here changes a response shape**, so no tonight code is affected by this commit, and none was written.
+- The knockout fields `previous_leg_event_id`, `extra_time_score` and `penalty_shootout` are populated on two-legged qualifying ties in league 83 and league 8 (event 221190: `period` "PEN", extra time {1,1}, shootout {3,4}, previous leg 221143). The row's `home_score`/`away_score` reads as the 90-minute score there. Both
+  are recorded, with the STAGED unblock criteria for a live bracket, in the laboratory's `docs/CC-CMD-2026-11-27-uefa-forecast-on-tonights-cards.md` (addendum 2026-12-05).
+- Tonight's rules hold for anything built on this: pull only, no fallback (a failed BSD read is a named failure), the id is the relay's to name (Rule 60), and the build lands in the laboratory first (LAB-FIRST-A).

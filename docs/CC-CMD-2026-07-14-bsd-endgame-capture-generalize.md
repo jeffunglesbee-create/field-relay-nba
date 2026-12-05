@@ -58,3 +58,36 @@ Post-game BSD capture works for any covered league, not just WC26, with the real
 - TASK 2 (30 pts): real evidence of the new path firing (live or realistic forced test, honestly labeled which), WC26 non-regression confirmed, cross-repo key format agreement confirmed
 
 Do not commit unless confidence >= 95. If score < 95, report verbatim and stop. Automate follow-ups. No fallbacks, only fixes.
+
+---
+
+## Addendum 2026-12-05 — Conference League is BSD league 83, not 8 (BUILD-ON-A)
+
+This CC-CMD's own status is unchanged (its tasks were done 2026-07-14). Its outbox, `outbox/bsd-endgame-capture-generalize-2026-07-14.md`, recorded one
+"disclosed, accepted ambiguity": `europa` and `conference` share `bsdLeagueId=8`, "BSD itself doesn't distinguish the two competitions by ID". **That premise is
+refuted**, and the later `CC-CMD-2026-07-15-european-qualifying.md` ("8 for Europa/Conference") extended a league-7 probe to leagues 8 and 83 without probing them.
+
+**Read before changing anything (rulings, holds, VOID windows):** none of this CC-CMD's rulings is touched. Kept as written: the first-listed slug wins a shared id (the
+mutant `a shared league id is won by the last slug listed` still turns the check red), the three `*qual` slugs stay listed after their main slugs, the capture costs three
+BSD requests per captured match, and the WC26 path is untouched. No hold or VOID window applies.
+
+**Probes, 2026-12-05, through the relay's `GET /bsd/events/by-date` (the bodies are in the session doc):**
+
+| request | `count` | what the rows are |
+|---|---|---|
+| `date=2026-12-10&league_id=83` | 18 | Conference League, league phase, matchday 5 (Brighton v Monaco, Thun v Gent, ...), `season_id` 1606 |
+| `date=2026-12-10&league_id=8` | 18 | Europa League, league phase, matchday 6 (Salzburg v Sparta, Leverkusen v Beşiktaş, ...), `season_id` 1269 |
+| `date=2026-07-30&league_id=83` | 42 | Conference League, "Qualification Round 2", `season_id` 1606 |
+| `date=2026-07-30&league_id=8` | 10 | Europa League, "Qualification Round 2" (Benfica v St. Gallen, ...), `season_id` 1269 |
+
+ESPN lists 18 `uefa.europa` and 18 `uefa.europa.conf` matches on 2026-12-10 (the committed field-tonight schedule captures). BSD's own league list
+(`outbox/bsd-leagues-2026-12-04T17-07-43-753Z.json`): 7 Champions League, 8 Europa League, 83 Conference League. `GET /bsd/r2/list?prefix=bsd/conference/` answered
+`keys: []`: the club-league capture has never written a Conference match.
+
+**Consequence, read from the code and confirmed by that empty prefix:** `BSD_LEAGUE_ID_TO_SLUG[83]` did not exist, so `runBSDClubLeagueEndgameCapture` skipped every
+Conference match ("untracked league"), and anything keyed by the `conference` slug asked BSD for league 8, which is Europa.
+
+**Changed:** `conference` and `conferencequal` carry `bsdLeagueId: 83` (`src/index.js`); `scripts/check-bsd-club-capture-leagues.mjs` pins 83 in the map, pins each UEFA
+slug's id, and runs a live Conference match through the real capture function (14 assertions; 3 of them red on the old source); the mutation harness gained three mutants
+(20 of 20 caught); `.github/workflows/bsd-uefa-probe.yml` printed the old map as a fact and now prints the new one; the hard-coded copy in
+`scripts/soccer-player-crosscheck.js` is corrected. Session doc: `outbox/cc-session-2026-12-05-bsd-conference-league-id.md`.
