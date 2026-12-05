@@ -31,7 +31,7 @@ jobs:
           BSD_BASE="https://sports.bzzoiro.com"
           {
             echo "Probe time: $(date -u)"
-            echo "BSD_LEAGUE_ID_TO_SLUG (from src/index.js): ucl/uclqual=7, europa/europaqual/conference/conferencequal=8"
+            echo "BSD_LEAGUE_ID_TO_SLUG (from src/index.js): ucl/uclqual=7, europa/europaqual=8, conference/conferencequal=83"
             echo ""
             echo "=== /api/v2/events/live/ (right now, unfiltered) ==="
             curl -sS -H "Authorization: Token $BSD_API_TOKEN" -H "Accept: application/json" \

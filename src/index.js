@@ -1491,19 +1491,19 @@ const V2_LEAGUES = {
     'mls':        { sport: 'soccer', espnLeague: 'usa.1',            bsdLeagueId: 18,   season: '2026'    },
     'ucl':        { sport: 'soccer', espnLeague: 'uefa.champions',   bsdLeagueId: 7,    season: '2026-27' },
     'europa':     { sport: 'soccer', espnLeague: 'uefa.europa',      bsdLeagueId: 8,    season: '2026-27' },
-    'conference': { sport: 'soccer', espnLeague: 'uefa.europa.conf', bsdLeagueId: 8,    season: '2026-27' }, // same BSD lid=8 as Europa
+    'conference': { sport: 'soccer', espnLeague: 'uefa.europa.conf', bsdLeagueId: 83,   season: '2026-27' }, // BSD lid 83 (Europa is 8), probed 2026-12-05
     // Qualifying rounds -- CC-CMD-2026-07-15-european-qualifying. Real, distinct
     // ESPN slugs (confirmed live) but the SAME bsdLeagueId as each main-tournament
-    // counterpart -- BSD doesn't distinguish qualifying from main tournament at
-    // the API level, confirmed live (real qualifying matches, round_name
-    // "Qualification Round 1/2", returned under league_id=7 with no separate ID).
+    // counterpart (7 UCL, 8 Europa, 83 Conference): qualifying and league phase share one
+    // id, probed 2026-07-30 and 2026-12-05 (round_name "Qualification Round 2" under
+    // league_id 7, 8 and 83). CC-CMD-2026-07-14 addendum 2026-12-05 corrects "Europa/Conference = 8".
     // Deliberately listed AFTER ucl/europa/conference above: BSD_LEAGUE_ID_TO_SLUG
     // (~L1838) resolves ties on shared bsdLeagueId by first-listed-wins -- keeping
     // these after their main-tournament counterparts preserves 'ucl'/'europa' as
     // the winning slug for the BSD endgame-capture R2 key naming, unchanged.
     'uclqual':        { sport: 'soccer', espnLeague: 'uefa.champions_qual',   bsdLeagueId: 7, season: '2026-27' },
     'europaqual':     { sport: 'soccer', espnLeague: 'uefa.europa_qual',      bsdLeagueId: 8, season: '2026-27' },
-    'conferencequal': { sport: 'soccer', espnLeague: 'uefa.europa.conf_qual', bsdLeagueId: 8, season: '2026-27' },
+    'conferencequal': { sport: 'soccer', espnLeague: 'uefa.europa.conf_qual', bsdLeagueId: 83, season: '2026-27' },
     'eflchamp':   { sport: 'soccer', espnLeague: 'eng.2',            bsdLeagueId: 12,   season: '2026-27' },
     'eflone':     { sport: 'soccer', espnLeague: 'eng.3',            bsdLeagueId: null, season: '2026-27' }, // ESPN only
     'efltwo':     { sport: 'soccer', espnLeague: 'eng.4',            bsdLeagueId: null, season: '2026-27' }, // ESPN only
@@ -3058,9 +3058,9 @@ async function runBSDEndgameCapture(env) {
 // itself, not hand-duplicated, so the two tables can't drift out of sync.
 // WC26 has no bsdLeagueId field on its V2_LEAGUES entry (captured separately
 // by runBSDEndgameCapture above, unchanged) so it's naturally excluded here.
-// Where two slugs share a bsdLeagueId (europa/conference both = 8), the
-// first-listed slug in V2_LEAGUES wins -- 'europa' -- a disclosed, accepted
-// ambiguity (BSD itself doesn't distinguish the two competitions by ID).
+// Where two slugs share a bsdLeagueId (ucl/uclqual = 7, europa/europaqual = 8,
+// conference/conferencequal = 83), the first-listed slug in V2_LEAGUES wins -- the main
+// tournament. BSD does tell Europa (8) from Conference (83); probed 2026-12-05.
 const BSD_LEAGUE_ID_TO_SLUG = (() => {
     const map = {};
     for (const [slug, cfg] of Object.entries(V2_LEAGUES)) {

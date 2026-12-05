@@ -43,8 +43,11 @@ const quiet = { log() {}, error() {}, warn() {} };
 
 // ---- the registry: which BSD league ids are captured, and under which R2 directory name
 const probe = build(() => { throw new Error('not called'); }, quiet);
-const MAP = { 1: 'epl', 3: 'laliga', 4: 'seriea', 5: 'bundesliga', 6: 'ligue1', 7: 'ucl', 8: 'europa', 12: 'eflchamp', 18: 'mls', 40: 'eflcup' };
+const MAP = { 1: 'epl', 3: 'laliga', 4: 'seriea', 5: 'bundesliga', 6: 'ligue1', 7: 'ucl', 8: 'europa', 12: 'eflchamp', 18: 'mls', 40: 'eflcup', 83: 'conference' };
 eq('the league-id map: every captured BSD league and its R2 directory (the first-listed slug wins a shared id)', probe.BSD_LEAGUE_ID_TO_SLUG, MAP);
+eq('Conference League is BSD league 83 and Europa League is 8, each shared with its own qualifying slug and with no other (BSD tells the two apart; probed 2026-12-05)',
+  Object.fromEntries(['ucl', 'uclqual', 'europa', 'europaqual', 'conference', 'conferencequal'].map((s) => [s, probe.V2_LEAGUES[s].bsdLeagueId])),
+  { ucl: 7, uclqual: 7, europa: 8, europaqual: 8, conference: 83, conferencequal: 83 });
 eq('the Carabao Cup is slug eflcup, ESPN eng.league_cup, BSD league 40', [probe.V2_LEAGUES.eflcup.espnLeague, probe.V2_LEAGUES.eflcup.bsdLeagueId, probe.BSD_LEAGUE_ID_TO_SLUG[40]], ['eng.league_cup', 40, 'eflcup']);
 eq('no other slug carries league 40, and the Trophy still has no BSD league', [Object.entries(probe.V2_LEAGUES).filter(([, c]) => c.bsdLeagueId === 40).map(([k]) => k), probe.V2_LEAGUES.efltrophy.bsdLeagueId], [['eflcup'], null]);
 eq('the cups and lower leagues that have no BSD league id stay uncaptured (FA Cup, League One, League Two, EFL Trophy)', ['facup', 'eflone', 'efltwo', 'efltrophy'].map((s) => probe.V2_LEAGUES[s].bsdLeagueId), [null, null, null, null]);
@@ -84,10 +87,13 @@ eq('R2 keys: eflcup for the two Carabao Cup matches in the window, mls for the M
 eq('COST, Rule 78: exactly three BSD requests per captured match per tick (momentum, incidents, stats), none for a match not captured', [bsdCalls(live, 9001).length, bsdCalls(live, 9005).length, [9002, 9003, 9004, 9006, 9008].reduce((t, id) => t + bsdCalls(live, id).length, 0)], [3, 3, 0]);
 eq('the three requests are the three endpoints', bsdCalls(live, 9001).map((c) => c.split('/events/9001/')[1]).sort(), ['incidents/', 'momentum/', 'stats/']);
 eq('each object carries its league id and kind in its metadata', live.puts.filter((p) => p.key.startsWith('bsd/eflcup/9001/')).map((p) => [p.type, p.league]).sort(), [['incidents', '40'], ['momentum', '40'], ['stats', '40']]);
+const uefa = await drive([ev(9201, 83, '2nd_half', 85), ev(9202, 8, '2nd_half', 85), ev(9203, 7, '2nd_half', 85)]);
+eq('a Conference League match in the window is captured under conference, a Europa League one under europa, a Champions League one under ucl',
+  uefa.keys, ['bsd/conference/9201/incidents.json', 'bsd/conference/9201/momentum.json', 'bsd/conference/9201/stats.json', 'bsd/europa/9202/incidents.json', 'bsd/europa/9202/momentum.json', 'bsd/europa/9202/stats.json', 'bsd/ucl/9203/incidents.json', 'bsd/ucl/9203/momentum.json', 'bsd/ucl/9203/stats.json']);
 eq('one tick in a night with four Carabao Cup matches in the window costs 12 BSD requests plus the one live read', (await drive([40, 40, 40, 40].map((l, i) => ev(9100 + i, l, '2nd_half', 95)))).calls.length, 13);
 eq('a live feed that does not answer 200 captures nothing and spends nothing more', await drive([ev(9001, 40, '2nd_half', 85)], { liveStatus: 503 }).then((r) => [r.puts.length, r.calls.length]), [0, 1]);
 eq('no token, no R2: the function returns before any request', await (async () => { const calls = []; const { run } = build(async (u) => { calls.push(u); return { ok: false }; }, quiet); await run({}); return calls.length; })(), 0);
 
-console.log(`\ncoverage: the real capture function run over 8 scripted live events and 2 more scenarios; ${probe.BSD_LEAGUE_ID_TO_SLUG ? Object.keys(probe.BSD_LEAGUE_ID_TO_SLUG).length : 0} league ids mapped`);
+console.log(`\ncoverage: the real capture function run over 8 scripted live events, 3 UEFA live events and 2 more scenarios; ${probe.BSD_LEAGUE_ID_TO_SLUG ? Object.keys(probe.BSD_LEAGUE_ID_TO_SLUG).length : 0} league ids mapped`);
 console.log(bad === 0 ? `ok ${n} assertions` : `${bad} of ${n} FAILED`);
 process.exit(bad === 0 ? 0 : 1);

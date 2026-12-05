@@ -53,7 +53,7 @@ const COMPETITIONS = [
   { key: 'mls',        bsdLeagueId: 18, espnLeague: 'usa.1',            season: '2026' },
   { key: 'ucl',        bsdLeagueId: 7,  espnLeague: 'uefa.champions',   season: '2026' },
   { key: 'europa',     bsdLeagueId: 8,  espnLeague: 'uefa.europa',      season: '2026' },
-  { key: 'conference', bsdLeagueId: 8,  espnLeague: 'uefa.europa.conf', season: '2026' },
+  { key: 'conference', bsdLeagueId: 83, espnLeague: 'uefa.europa.conf', season: '2026' },
   { key: 'eflchamp',   bsdLeagueId: 12, espnLeague: 'eng.2',            season: '2026' },
   { key: 'laliga',     bsdLeagueId: 3,  espnLeague: 'esp.1',            season: '2026' },
   { key: 'seriea',     bsdLeagueId: 4,  espnLeague: 'ita.1',            season: '2026' },

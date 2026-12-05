@@ -20,6 +20,9 @@ const src = fs.readFileSync(path.join(root, 'src/index.js'), 'utf8');
 // `of`: how many times the anchor occurs in the file (the WC capture function above the club one has near-identical lines); `nth`: which of them is mutated (the club function is the later one)
 const M = (name, anchor, replacement, of = 1, nth = 1) => ({ name, anchor, replacement, of, nth });
 const MUTANTS = [
+  M('Conference League is given Europa\'s league id', "espnLeague: 'uefa.europa.conf', bsdLeagueId: 83,", "espnLeague: 'uefa.europa.conf', bsdLeagueId: 8,"),
+  M('Conference League qualifying is given Europa\'s league id', "espnLeague: 'uefa.europa.conf_qual', bsdLeagueId: 83,", "espnLeague: 'uefa.europa.conf_qual', bsdLeagueId: 8,"),
+  M('Europa League is given the Conference league id', "espnLeague: 'uefa.europa',      bsdLeagueId: 8,", "espnLeague: 'uefa.europa',      bsdLeagueId: 83,"),
   M('the Carabao Cup loses its BSD league id', "espnLeague: 'eng.league_cup',    bsdLeagueId: 40,", "espnLeague: 'eng.league_cup',    bsdLeagueId: null,"),
   M('the Carabao Cup is given another league id', "espnLeague: 'eng.league_cup',    bsdLeagueId: 40,", "espnLeague: 'eng.league_cup',    bsdLeagueId: 41,"),
   M('the EFL Trophy is given the cup\'s league id', "espnLeague: 'eng.trophy',       bsdLeagueId: null,", "espnLeague: 'eng.trophy',       bsdLeagueId: 40,"),
