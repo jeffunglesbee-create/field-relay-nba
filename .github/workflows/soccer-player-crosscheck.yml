@@ -14,6 +14,12 @@ jobs:
         env:
           RELAY_URL: https://field-relay-nba.jeffunglesbee.workers.dev
         run: node scripts/soccer-player-crosscheck.js
+      # The artifact cannot be downloaded from a cloud sandbox (blob host blocked), so the
+      # JSON goes into the job log too, where `gh api .../jobs/<id>/logs` reads it.
+      # docs/CC-CMD-2026-07-02-soccer-player-crosscheck.md, Task 4.
+      - name: Print results to the log
+        if: always()
+        run: cat outbox/soccer-player-crosscheck.json
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v4
