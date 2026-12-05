@@ -39,5 +39,11 @@ const v = m.json ? Object.fromEntries(m.json.names.map(n => [n.bsdName, n.verdic
 ok('unmatched: A. Dønnum is the strong-fold class', v['A. Dønnum'] === 'EXACT_AFTER_STRONG_FOLD', JSON.stringify(v));
 ok('unmatched: J. Russell Rowe is the compound-surname class, E. Edwards Jr the suffix class', v['J. Russell Rowe'] === 'ESPN_LASTNAME_IS_ONE_TOKEN_OF_BSD_SURNAME' && v['E. Edwards Jr'] === 'BSD_SUFFIX_DROPPED_BY_ESPN', JSON.stringify(v));
 ok('unmatched: a name with no near athlete is NOT_IN_ANY_POOL, and 17 of 17 are searched', v['D. Munie'] === 'NOT_IN_ANY_POOL' && m.json && m.json.names.length === 17 && /^17 of 17 names searched/.test(m.json.coverage), JSON.stringify(v['D. Munie']));
+const felipe = m.json ? m.json.names.find(n => n.bsdName === 'P. Felipe') : null;
+ok('unmatched: P. Felipe (eng.2) is found only in the esp.1 pool, as ONLY_IN_ANOTHER_POOL, with 0 own-pool hits',
+  felipe && felipe.ownPoolHits === 0 && felipe.verdict === 'ONLY_IN_ANOTHER_POOL:BSD_SURNAME_IS_A_TOKEN_RUN_IN_ESPN_FULLNAME' && felipe.otherPoolTop.length === 1 && felipe.otherPoolTop[0].id === '950', JSON.stringify(felipe));
+const donnum = m.json ? m.json.names.find(n => n.bsdName === 'A. Dønnum') : null;
+ok('unmatched: an athlete already in the own pool is not reported again from the other pools (A. Dønnum, other-pool hits 0)', donnum && donnum.ownPoolHits >= 1 && donnum.otherPoolTop.length === 0, JSON.stringify(donnum));
+ok('unmatched: no other name picks up the esp.1-only athlete', m.json && m.json.names.filter(n => n.bsdName !== 'P. Felipe').every(n => !n.otherPoolTop.some(h => h.id === '950')), JSON.stringify(m.json && m.json.names.filter(n => n.otherPoolTop.some(h => h.id === '950')).map(n => n.bsdName)));
 console.log(bad ? `integration FAILED (${bad})` : 'integration passed');
 process.exit(bad ? 1 : 0);

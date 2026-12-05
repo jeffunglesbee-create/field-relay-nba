@@ -61,6 +61,8 @@ const MUTANTS = [
   ['wrong-bsd-event', D('const WC_EVENT = 8346;', 'const WC_EVENT = 8347;')],
   ['uefa-lookback-27', D('const UEFA_LOOKBACK_DAYS = 28;', 'const UEFA_LOOKBACK_DAYS = 27;')],
   ['summary-sample-11', D('const SUMMARY_SAMPLE = 12;', 'const SUMMARY_SAMPLE = 11;')],
+  ['other-pools-not-searched', D("const otherHits = hitsFor(bsdName, bsdSurname, others);", "const otherHits = hitsFor(bsdName, bsdSurname, []);")],
+  ['other-pool-seen-not-seeded', D("const seen = new Set(pools[comp].map(a => a.id));", "const seen = new Set();")],
   ['probe-import-guard-removed', null, D("if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {", 'if (true) {')],
 ];
 let notCaught = 0;

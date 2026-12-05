@@ -12,6 +12,9 @@ function route(url) {
   if (MODE === 'fail503' && url.includes('espn.com')) return { status: 503, body: 'unavailable' };
   if (url.includes('/shotmap')) return { status: 200, body: JSON.stringify({ average_positions: { home: [{ player_id: 5143, name: 'C. Macià' }], away: [{ player_id: 5154, name: 'A. Purić' }] } }) };
   if (url.includes('/teams?limit=100')) return { status: 200, body: JSON.stringify({ sports: [{ leagues: [{ teams: [{ team: { id: '11' } }, { team: { id: '12' } }] }] }] }) };
+  // One athlete exists in ONE pool only (esp.1, La Liga), with an empty lastName as ESPN sends for a mononym or a compound: the
+  // other-pool search must find 'P. Felipe' (an eflchamp name, eng.2) there, and nowhere else.
+  if (url.includes('/esp.1/teams/') && url.includes('/roster')) return { status: 200, body: JSON.stringify({ athletes: [...roster, { id: '950', lastName: '', fullName: 'Pedro Felipe' }] }) };
   if (url.includes('/roster')) return { status: 200, body: JSON.stringify({ athletes: roster }) };
   if (url.includes('/scoreboard?dates=')) {
     const d = url.split('dates=')[1];
