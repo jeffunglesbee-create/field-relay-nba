@@ -1,5 +1,16 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-05 — Conference League's BSD id is 83, not Europa's 8, and ESPN's Rule 45 record is laid out for the owner
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · code `c9b006d` (deployed, run 47534587500, success on every step); docs `cfc03ce`, `9422731` and this one, so no deploy.
+**Session docs:** outbox/cc-session-2026-12-05-bsd-conference-league-id.md (spec: addenda dated 2026-12-05 in docs/CC-CMD-2026-07-14-bsd-endgame-capture-generalize.md and docs/CC-CMD-2026-10-27-bsd-event-id-on-game-rows.md; the laboratory's UEFA CC-CMD carries the knockout probe, field-laboratory `a1f60b6d`) and outbox/espn-rule45-decision-page-2026-12-05.md (spec: docs/CC-CMD-2026-10-14-espn-host-flip.md, Task 5).
+
+- **The id:** BSD lists Champions 7, Europa 8, Conference 83 (`bsd-leagues-2026-12-04T17-07-43-753Z.json`); `V2_LEAGUES` had Conference on 8, so a Conference match in play (BSD league 83) matched no slug and was skipped as untracked (`/bsd/r2/list?prefix=bsd/conference/` answered no keys before the change). `conference` and `conferencequal` are 83 now; the capture check pins all six UEFA slugs (14 assertions) and its mutation harness catches 20 of 20. The consumers table is in the session doc.
+- **Done condition, part 2 (the runtime tail):** a `bsd/conference/<id>/stats.json` key under `/bsd/r2/list?prefix=bsd/conference/`. Armed: `trig_01EPvgxbgefZa4eEjKKKkURM`, 2026-12-10T23:30Z. Until it reads, the capture of a real Conference match is not observed.
+- **ESPN (Rule 45, the owner's):** the record holds ADR-002's removal line for ESPN and no accept-the-risk for it; the page has the quotes, a five-repo census (16 of 193 routes declare an ESPN host, at least 4 more read the core API through the mirror) and options A, B and C. Nothing built from it; no legal assessment is made.
+- **What it does not show (Rule 91):** the ESPN terms were not read in this session; the Drive sweep was 3 searches plus the 2026-11-26 survey; the census counts host strings, not call sites.
+- **For the owner:** reply A, B or C under "Owner reply" in the decision page (and say whether to read and quote ESPN's current terms first).
+
 ## SESSION CLOSE-OUT — 2026-12-04 (evening) — option B: a `none-in-window` ledger row expires with the window code, not the whole matcher file, so the two NFL preseason pairs are no longer re-bought; and the fill's spend step no longer runs after a failed gate
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · code `a6aab7b7` (the window class) and `6ef08f5b` (the spend-after-gate fix): `scripts/**` and workflows, no `src/**`, so no deploy. **No Odds API credit was spent.**

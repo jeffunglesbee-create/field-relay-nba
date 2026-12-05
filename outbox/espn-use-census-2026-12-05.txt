@@ -1,0 +1,95 @@
+# ESPN use census, 2026-12-05 (raw output; the page that reads it: outbox/espn-rule45-decision-page-2026-12-05.md)
+# Read-only. Source of each repo = origin/main at the SHA shown. Counts are host STRINGS, not call sites; see the page for what that does and does not show.
+
+## Commands (verbatim)
+# per repo:  git grep -a -o -h -i -E '[a-z0-9.-]*espn[a-z0-9.-]*\.(com|net)' origin/main -- . ':!docs' ':!outbox' ':!*.md' ':!test' ':!*fixtures*' ':!*.json' | sort | uniq -c | sort -rn
+# files:     git grep -a -l -i espn  ...(same pathspec)   |   git grep -a -l -i -E 'espn[a-z0-9.-]*\.(com|net)' ...(same pathspec)
+# routes:    node -e on src/route-provenance.js (ROUTE_PROVENANCE, field "s"), filter /[a-z0-9.-]*espn[a-z0-9.-]*\.com/i
+# note: plain `git grep` without -a printed "binary file matches" on relay src/index.js and under-counted; every figure below uses -a
+
+## Host strings by repo (non-doc, non-test, non-fixture files)
+## field-relay-nba @ 7439188 (2026-12-05)
+  host     122 site.api.espn.com
+  host      25 sports.core.api.espn.com
+  host      23 site.web.api.espn.com
+  host      15 www.espn.com
+  host       7 espn.com
+  host       5 lm-api-reads.fantasy.espn.com
+  host       5 gambit-api-partner.fantasy.espn.com
+  host       1 host.espn.com
+  files(non-doc) mentioning espn (case-insens): 278
+  files(non-doc) with an ESPN host string:      75
+## jubilant-bassoon @ 4e2f016 (2026-12-05)
+  host     119 site.api.espn.com
+  host      67 www.espn.com
+  host      13 site.web.api.espn.com
+  host      12 sports.core.api.espn.com
+  host      12 a.espncdn.com
+  host       9 plus.espn.com
+  host       6 espnpressroom.com
+  host       6 espn.com
+  host       2 cdn.espn.com
+  files(non-doc) mentioning espn (case-insens): 107
+  files(non-doc) with an ESPN host string:      41
+## field-laboratory @ b797b861 (2026-12-05)
+  host      14 site.api.espn.com
+  host       2 espn.com
+  files(non-doc) mentioning espn (case-insens): 105
+  files(non-doc) with an ESPN host string:      14
+## field-tonight @ 8908887 (2026-12-05)
+  host       2 plus.espn.com
+  host       2 espn.com
+  host       1 www.espn.com
+  host       1 sports.core.api.espn.com
+  host       1 site.api.espn.com
+  files(non-doc) mentioning espn (case-insens): 54
+  files(non-doc) with an ESPN host string:      4
+## field-playground @ 8c9a05c (2026-12-05)
+  host       7 site.api.espn.com
+  host       1 sports.core.api.espn.com
+  files(non-doc) mentioning espn (case-insens): 38
+  files(non-doc) with an ESPN host string:      3
+
+## Relay routes whose declared upstreams include an ESPN host (src/route-provenance.js, generated 2026-12-05T13:07:55Z)
+routes with a real ESPN host string: 16 of 193
+  /espn-gambit                     gambit-api-partner.fantasy.espn.com
+  /espn-standings                  site.api.espn.com
+  /espn-summary                    site.api.espn.com
+  /fantasy/ownership               lm-api-reads.fantasy.espn.com
+  /integrity/games                 site.api.espn.com
+  /journalism/context-probe        site.api.espn.com
+  /journalism/run                  site.api.espn.com
+  /mcp                             site.api.espn.com
+  /nfl/epa/plays                   site.api.espn.com
+  /soccer/sub-impact               site.api.espn.com
+  /soccer/xg                       site.api.espn.com
+  /test/drama-score-cost           site.api.espn.com
+  /v2/                             site.api.espn.com
+  /v2/games                        site.api.espn.com
+  /v2/golf/enriched                site.api.espn.com
+  /v2/golf/player-stats            site.api.espn.com
+routes matching /espn/ but with no ESPN host string: 0
+
+## Routes that read ESPN's core API through the D1 mirror (the manifest names d1:ARCHIVE_DB, not ESPN, for the first two)
+/v2/golf/eventlog            {k:store, s:d1:ARCHIVE_DB}
+/v2/golf/competitor-stats    {k:store, s:d1:ARCHIVE_DB}
+/soccer/xg                   {k:upstream, s:d1:ARCHIVE_DB + site.api.espn.com}   (core stats via the mirror; site.api for other reads)
+/soccer/sub-impact           {k:upstream, s:d1:ARCHIVE_DB + site.api.espn.com}
+readCoreMirror( call sites in src/: 5 in src/index.js (golf eventlog, golf competitor-stats, soccer xg home, soccer xg away, sub-impact) + the definition in src/espn-core-mirror.js
+
+## ESPN base constants in relay src
+ESPN_GAMBIT_BASE = https://gambit-api-partner.fantasy.espn.com   (src/index.js)
+ESPN_API_BASE = ESPN_SUMMARY_BASE = https://site.api.espn.com/apis/site/v2   (src/index.js)
+ESPN_STANDINGS_PROXY_BASE = https://site.api.espn.com/apis/v2/sports   (src/index.js)
+ESPN_SUMMARY_BASE, ESPN_SCOREBOARD_BASE = https://site.api.espn.com/apis/site/v2   (src/wp-resolver.js)
+
+## Relay workflows naming espn: 51 of 250 (.github/workflows)
+## Relay cron: dispatchEspnCoreMirror(env) runs from the */15 tick of scheduled(event, env, ctx)
+
+## field-tonight non-doc files with an ESPN host string (4):
+scripts/build-uefa-schedule.mjs   CORE_BASE = https://sports.core.api.espn.com/v2/sports/soccer/leagues   (writes R2 uefa/2026-27/schedule-{slug}.json)
+scripts/probe-college.mjs         ESPN = https://site.api.espn.com/apis/site/v2   (runner-only probe)
+.github/workflows/probe-college.yml   (comment only)
+src/Broadcast.fs                  watch links plus.espn.com, www.espn.com   (outbound links, not data reads)
+
+## Census-filter self-check (Rule 90): routes with an ESPN host: 16; with /espn-summary changed to d1 only: 15 (the filter can fail)

@@ -7,7 +7,7 @@
 **Status:** **OPEN.** Task 1 (re-point) **DONE** 2026-10-14 (`2142bad`, all three
 done conditions met); Task 3 RULED 2026-11-19 (runner mirror) and STAGED (built `9701fdd`,
 `b9eeb46`, live on three of the five sites; golf stats and live soccer reads pending, below);
-Tasks 2 and 4 open.
+Tasks 2 and 4 open; Task 5 (the Rule 45 record for ESPN) filed 2026-12-05, waiting on the owner.
 
 Successor to `docs/CC-CMD-2026-08-08-espn-site-api-403-p0.md`, whose Task 2
 this repeats in the other direction.
@@ -195,3 +195,13 @@ sport checked this outage would have been invisible.
   - Positions after 20 show zeros. That is the existing design: only the top 20 are enriched.
 - **Cadence:** 60 `espn-core-mirror.yml` runs from 02:45Z to 17:30Z, one per */15 tick, 0 failed (GitHub API, 17:31Z).
 - Item 2 (live soccer freshness) waits for 2026-11-21.
+
+## Task 5, 2026-12-05: ESPN has no accept-the-risk record, and ADR-002 still says remove
+
+**Found by:** the owner's 2026-12-05 request to search Drive and the repos for "espn decision". The record holds one ESPN decision, ADR-002 Source Cleanup (Drive `1exp7zmdtiADes-8pA9QaLJum1m1EigbsfrXLQxyJdvM`, 2026-05-29, "ACCEPTED (Jeff)", ADR-class), and it lists ESPN under AUTHORIZED REMOVALS "after the live layer is re-pointed". No accept-the-risk for ESPN was found, no record supersedes that line, and none of the 178 relay CC-CMDs that mention ESPN cites it. The page, with every quote, the census and the three options (A accept a named scope, B execute the removal, C record the tolerance): `outbox/espn-rule45-decision-page-2026-12-05.md`; raw census `outbox/espn-use-census-2026-12-05.txt`.
+
+**Status:** waiting on the owner's pick of A, B or C. Rule 45: nothing in this section is a legal assessment. No ruling above is undone or worked around by it: the 2026-11-19 runner-mirror ruling, Task 1's re-point and Task 2's open decision all stand as written. The CC-CMD's own Task 3 and the mirror carry no Rule 45 text; this task is where it is recorded.
+
+**Not built, and why:** the ADR body (its status line is the owner's), and any removal (B has no chosen replacement). **Unblocked on the owner's reply:** a runner read-and-quote of ESPN's current terms (Rule 45.3(a), the form of `outbox/cfbd-terms-read-20261203.md`, about 20 minutes), then a drafted ADR for the owner's wording.
+
+**Done condition (artifact):** the line under "Owner reply" in the page is not `—`, and an ADR-class record carrying the owner's status line exists in Drive. Verify: `awk '/^## Owner reply/{f=1;next} f&&NF{print;exit}' outbox/espn-rule45-decision-page-2026-12-05.md` prints something other than `—`.
