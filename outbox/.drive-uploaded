@@ -20,6 +20,7 @@
 2026-09-20-whoop-tokens-probe.md
 2026-12-02-whoop-tokens-measured.md
 ADR-004-aflapi-afl-com-au-source-acceptance-2026-11-27.md
+adr-draft-espn-kept-with-flag-2026-12-05.md
 afl-finals-task0-measurements-2026-11-24.md
 aflw-afl-contact-letter-draft-2026-11-27.md
 aflw-live-score-sources-2026-11-27.md
@@ -507,6 +508,7 @@ duplicate-prefix-detector-2026-07-13.md
 duplicate-row-keeper-table-2026-09-13T22-08-18-357355+00-00.md
 espn-rule45-decision-page-2026-12-05.md
 espn-tennis-golf-discovery-2026-06-17.md
+espn-terms-read-2026-12-05.md
 european-qualifying-2026-07-15.md
 fpl-analytics-context-2026-07-15.md
 game-identity-resolver-discovery-2026-07-15.md
