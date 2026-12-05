@@ -4,7 +4,7 @@
 > If you update one, update the other. Both CC sessions read their own
 > repo's copy. A mismatch causes silent failures at system boundaries.
 
-Last synced: 2026-12-04 (relay copy → client, again later the same day: the integration note under `GET /v2/games?sport=cfb — the vendor's values on each side` said the consumer was NOT BUILT and named the live check `v2-cfbd-values`; it now says the consumer is built and live and names the check `cfbd-values`, the name in `scripts/cfb-live-verify.mjs`; before that, 2026-12-04, relay copy → client: the new section `GET /v2/games?sport=cfb — the vendor's values on each side` (`teamId` and `cfbd` on each cfb side, envelope `cfbd`), written the same day before the relay deploy that carries them; before that, 2026-12-04, relay copy → client: the new section `GET /journalism/tonight`, which documents the empty answer `{ brief: null, generatedAt: null }` that the client's `fetchPrerenderedJournalism()` now accepts as "no brief now"; before that, 2026-12-03, relay copy → client: the `supersededScheduledRowsExcluded` anomaly on `/bsd/tennis/draw`, in the tennis round-names section; the identity check went red on the relay push 9b57662 because only the relay copy had been edited; before that, 2026-12-02: relay copy → client, a second time the same day: the `GET /cbbd/<path>` section now says the route answers only the admin bearer (a 401 `cbbd-unauthorized` before anything else), splits the vendor's two 429s (600 s and 60 s) and records the vendor's Terms of Use as read; earlier the same day, relay copy → client: the whole file, after the identity check had been red since 2026-11-29. The client copy lacked four things, all relay-owned: `GET /nhl-stats/team/summary` (added 2026-11-30), `home_team_id` / `away_team_id` / `phase` on `/context/date` game rows (added 2026-11-29), and, new today, `GET /v2/games?sport=cbb` and `GET /cbbd/<path>`, plus the one line that said CBB was "unconfirmed" and now says confirmed; the client copy held no line the relay copy lacked besides that one; before that, 2026-11-07: the join cadence of the `bsd_event_id` section on `/context/date` game rows, corrected again: a pass that leaves rows unjoined holds its date 6 h, not 36 h, and the window is read today first; before that, 2026-10-29: the client reader of `bsd:ball` / `bsd:stats` and the shot placement `transformReference.sharedPitch`; before that, 2026-10-28, the `bsd:stats` and `bsd:ball` SSE events, and the `bsd_event_id` section on `/context/date` game rows, added 2026-10-27)
+Last synced: 2026-12-05 (relay copy → client: the new sections `GET /uefa/schedule/{slug}` and `BSD football league ids`, and the corrected Europa/Conference sentence under `BSD endgame-capture R2 key format`; before that, 2026-12-04 (relay copy → client, again later the same day: the integration note under `GET /v2/games?sport=cfb — the vendor's values on each side` said the consumer was NOT BUILT and named the live check `v2-cfbd-values`; it now says the consumer is built and live and names the check `cfbd-values`, the name in `scripts/cfb-live-verify.mjs`; before that, 2026-12-04, relay copy → client: the new section `GET /v2/games?sport=cfb — the vendor's values on each side` (`teamId` and `cfbd` on each cfb side, envelope `cfbd`), written the same day before the relay deploy that carries them; before that, 2026-12-04, relay copy → client: the new section `GET /journalism/tonight`, which documents the empty answer `{ brief: null, generatedAt: null }` that the client's `fetchPrerenderedJournalism()` now accepts as "no brief now"; before that, 2026-12-03, relay copy → client: the `supersededScheduledRowsExcluded` anomaly on `/bsd/tennis/draw`, in the tennis round-names section; the identity check went red on the relay push 9b57662 because only the relay copy had been edited; before that, 2026-12-02: relay copy → client, a second time the same day: the `GET /cbbd/<path>` section now says the route answers only the admin bearer (a 401 `cbbd-unauthorized` before anything else), splits the vendor's two 429s (600 s and 60 s) and records the vendor's Terms of Use as read; earlier the same day, relay copy → client: the whole file, after the identity check had been red since 2026-11-29. The client copy lacked four things, all relay-owned: `GET /nhl-stats/team/summary` (added 2026-11-30), `home_team_id` / `away_team_id` / `phase` on `/context/date` game rows (added 2026-11-29), and, new today, `GET /v2/games?sport=cbb` and `GET /cbbd/<path>`, plus the one line that said CBB was "unconfirmed" and now says confirmed; the client copy held no line the relay copy lacked besides that one; before that, 2026-11-07: the join cadence of the `bsd_event_id` section on `/context/date` game rows, corrected again: a pass that leaves rows unjoined holds its date 6 h, not 36 h, and the window is read today first; before that, 2026-10-29: the client reader of `bsd:ball` / `bsd:stats` and the shot placement `transformReference.sharedPitch`; before that, 2026-10-28, the `bsd:stats` and `bsd:ball` SSE events, and the `bsd_event_id` section on `/context/date` game rows, added 2026-10-27))
 
 ---
 
@@ -844,12 +844,13 @@ any live game crossing the 80-120 minute window.
 ```
 R2 key: bsd/{slug}/{bsdEventId}/{momentum,stats,incidents,average-positions}.json
   slug = 'wc26' for World Cup games (unchanged, pre-existing format)
-       = one of epl, mls, ucl, europa, eflchamp, laliga, seriea, bundesliga,
-         ligue1 for club leagues (new, this CC-CMD) — derived from BSD's own
+       = one of epl, mls, ucl, europa, conference, eflchamp, eflcup, laliga,
+         seriea, bundesliga, ligue1 for club leagues — derived from BSD's own
          league_id via BSD_LEAGUE_ID_TO_SLUG, itself derived from V2_LEAGUES
-         so the two tables can't drift apart. europa/conference share BSD
-         league_id 8 (BSD doesn't distinguish the two competitions) — both
-         write under 'europa'; this is a disclosed, accepted ambiguity.
+         so the two tables can't drift apart. BSD DOES tell Europa (8) from
+         Conference (83): the earlier text here said they shared league_id 8
+         and wrote under 'europa'; that was wrong, corrected 2026-12-05 (code
+         c9b006d; see "BSD football league ids" at the end of this file).
 ```
 
 **RESOLVED (2026-08-13) — the open question below is now answered.** The
@@ -2214,3 +2215,60 @@ Observed (Rule 73), 2026-11-26, `probe_relay_route` on the deployed relay: draw 
 - **A team is left out** when it has fewer than 50 offensive plays in the window or in the season (the floor `team_epa.json` uses for the season). A value that cannot be computed (no defensive plays, no scored plays) is null, never 0.
 - **Shape measured 2026-12-03** on a runner (`outbox/nfl-pbp-week-probe-20261203T1734.json`, field-relay-nba): `play_by_play_2026.parquet` has `week` (int32, no null among the 23,037 qualifying plays), weeks 1 to 12, `season_type` REG only, 32 teams. Freshness is weekly: a consumer shows `window.toWeek` (the data's latest week) beside any number it displays.
 - jubilant-bassoon's copy of this file must be synced with this change.
+
+## GET /uefa/schedule/{slug} — the league-phase fixture list (relay serves, field-tonight writes; written 2026-12-05)
+
+Producer: field-tonight `scripts/build-uefa-schedule.mjs` (`buildLeague`, `parseEvent`), run by
+`.github/workflows/uefa-schedule-update.yml`. It reads ESPN's core API (`sports.core.api.espn.com`, which a Worker cannot reach, so a
+runner reads it) and PUTs `uefa/2026-27/schedule-{slug}.json` into the R2 bucket `field-relay-data`, reading it back to compare.
+Relay: `GET /uefa/schedule/{slug}` in `src/index.js`, bound to `FIELD_DATA`. R2 is the only source: no committed copy, no fallback (the
+relay's route-provenance manifest records the path as `/uefa/schedule/`). Pull only.
+
+```
+slug (the only three the route serves): uefa.champions | uefa.europa | uefa.europa.conf
+200  Content-Type: application/json   Cache-Control: public, max-age=3600   X-Source: r2   body = the R2 object, unchanged:
+  {
+    competition:  "uefa.europa.conf",      // the slug
+    season:       "2026-27",
+    generated_at: "2026-12-05T06:17:01.761Z",
+    fixtures: [ { id: "401915747", date: "2026-10-15T16:45Z", completed: true, homeId: "19246", awayId: "2528" }, ... ]
+  }
+403  X-RELAY-Error: uefa-schedule-not-whitelisted   (any other slug; plain-text body)
+404  { error: "UEFA schedule not populated in R2", key }
+502  { error: "FIELD_DATA R2 binding missing" }  or  { error: <message>, key }   (an R2 read that threw)
+```
+
+- `id`, `date`, `homeId`, `awayId` are strings; `completed` is a boolean (ESPN's status `type.completed === true`). `homeId` / `awayId` are
+  **ESPN team ids**, not BSD ids. `date` is ESPN's own string, minute precision, UTC (`2026-10-15T16:45Z`). `fixtures` is sorted by `date`
+  and then `id`. The writer asks ESPN for season type 1; the three committed fixtures hold exactly the league-phase match counts (36 teams x 8 matches / 2 = 144, and 36 x 6 / 2 = 108), so no knockout tie is in them.
+- A fixture that lacks `competitions[0]`, a home or away competitor id, or a status reference makes the writer throw, so a malformed
+  fixture never reaches R2 as a field the consumer must guess about.
+- Consumer: field-tonight `src/Tables.fs` (`uefaScheduleRoute`, then a decoder that reads only `completed`, `homeId`, `awayId`).
+  jubilant-bassoon has no consumer of this route (a search of `index.html` and `src` for the path and the slug found none on 2026-12-05).
+- **Integration status (Rule 65):** shape read from the writer's source and agreed by the three committed fixtures in field-tonight
+  `test/fixtures/` (144 / 144 / 108 fixtures; 90 / 90 / 72 completed; generated 2026-12-05 06:16Z). The LIVE route body was not read in the
+  session that wrote this: `/uefa/schedule/` is not on `probe_relay_route`'s allow-list and the sandbox cannot reach the relay host
+  (curl exit 56, CONNECT 403, 2026-12-05). Verify from a runner: `curl -s https://field-relay-nba.jeffunglesbee.workers.dev/uefa/schedule/uefa.europa.conf | node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8"));console.assert(d.competition==="uefa.europa.conf"&&d.season==="2026-27"&&d.fixtures.length>=100&&d.fixtures.every(f=>typeof f.completed==="boolean"&&f.homeId&&f.awayId))'` exits 0.
+
+## BSD football league ids — what the relay maps, and what a BSD season id is (relay-owned, written 2026-12-05)
+
+`V2_LEAGUES.<slug>.bsdLeagueId` in `src/index.js` holds BSD's own league id for each soccer board; `BSD_LEAGUE_ID_TO_SLUG` is derived from it
+(first-listed slug wins where a qualifying board shares the id), and the endgame capture writes under that slug (key format above).
+
+| BSD league_id | BSD's name (capture `outbox/bsd-leagues-2026-12-04T17-07-43-753Z.json`, football surface) | slug the capture writes under |
+|---|---|---|
+| 1 | Premier League | epl |
+| 3 / 4 / 5 / 6 | La Liga / Serie A / Bundesliga / Ligue 1 | laliga / seriea / bundesliga / ligue1 |
+| 7 | Champions League | ucl (`uclqual` shares it) |
+| 8 | Europa League | europa (`europaqual` shares it) |
+| 83 | Conference League | conference (`conferencequal` shares it) |
+| 12 | Championship | eflchamp |
+| 18 | MLS | mls |
+| 40 | Carabao Cup | eflcup |
+
+- **Conference is 83, not 8.** `V2_LEAGUES` had it on 8 until `c9b006d` (2026-12-05); a Conference match in play matched no slug and was skipped by the capture.
+- **A BSD `season_id` is BSD's own number per league and season, not a year.** Probed 2026-12-05 through `probe_relay_route`:
+  `/bsd/events/by-date?date=2026-12-10&league_id=8` answers `season_id` 1269 and `league_id=83` answers 1606; Champions 1112 is from the same
+  registry and was not separately probed. `/bsd/events/season?league_id=L&season=2026` answers `count` 0 for L = 1, 7, 18 and 83. A caller that needs
+  a league's matches for a day uses `/bsd/events/by-date` with `league_id`; `scripts/soccer-player-crosscheck.js` was repaired to do so (`feb3fef`).
+- The BSD names are from the capture of 2026-12-04; a new `bsdLeagueId` is read from a fresh BSD league listing, not copied from this table.
