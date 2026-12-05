@@ -1,5 +1,16 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-05 (night) — the three held ESPN items ran on the owner's "all 3 go": the 17 unmatched names are explained or located (11 of 17), ids 5143 and 5154 are still unconfirmed, UEFA and the summary branch show no decomposed or abbreviated string
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · docs, a harness extension and no deploy.
+**Session docs:** outbox/cc-session-2026-12-05-espn-name-diagnose.md
+
+- **The run (run 47577465298, commit `585ee578`):** 413 requests, 412 to ESPN and 1 to the relay, all answered 200, one dispatch, under the owner's "all 3 go". No further ESPN-reading run was dispatched and none is authorised by those words.
+- **The 17 unmatched crosscheck names:** 218 of 218 rosters read. By my reading of the printed names, 11 are a named spelling difference (ø, hyphen, compound surname, empty ESPN `lastName`, suffix, transliteration), 1 is in another competition's pool, 5 are not found. None of the 17 is in `_SOCCER_BUILD`, so production is not affected. The matcher change is not built: it waits on the owner choosing which classes to accept (Task 6 on `docs/CC-CMD-2026-07-02-soccer-player-crosscheck.md`).
+- **Ids 5143 (Macià) and 5154 (Purić):** unconfirmed. BSD event 8346 holds neither; 48 of 48 ESPN World Cup rosters hold no such surname; the file the CC-CMD cites as their source has 0 commits on the default branch of all five repos. Task 5 on `docs/CC-CMD-2026-07-02-goalscorer-xg.md` is open and unblocked (it reads BSD, not ESPN).
+- **UEFA and the summary branch:** UEFA 376 strings, 0 decomposed, 0 with a non-ASCII initial; summary 57 strings, 0 decomposed, and that branch never calls `resolveEntity`. Not observed in 883 scoreboard strings; not "cannot happen". `_stripPlayerSoccer` is unchanged.
+- **Harness:** a gap found after the run (nothing exercised the other-pool search) was closed in `dfa08935`; 24 of 24 mutants caught. `scripts/espn-name-diagnose.mjs` is unchanged since the run.
+
 ## SESSION CLOSE-OUT — 2026-12-05 (evening) — ADR-005 is at status 2 (kept as the de facto state, with the flag, no accept); the crosscheck review is done; an ESPN string-form probe read 507 names and found none decomposed or abbreviated
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · docs, one script and one dispatch-only workflow; no deploy.
