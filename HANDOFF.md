@@ -1,5 +1,17 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-05 (late) — the targeted fill is complete: 196 pairs, 3,920 credits, 352 games priced, the plan empty; 48 unpriced games are the matcher's and are filed
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · no code changed (docs and outbox only). **3,720 more Odds API credits were spent, on the owner's `Go with the most complete solution`; 3,920 in all today.**
+**Session doc:** outbox/cc-session-2026-12-04-window-fingerprint.md, section 8 (task: the owner's `Go with the most complete solution`, answering the close of section 7; new spec: docs/CC-CMD-2026-12-05-matcher-leaves-48-games-unpriced.md, OPEN)
+
+- **Spent and measured (Rule 89 artifacts):** runs 47582344435 (70 pairs, 1,400 credits, 158 rows) and 47582567730 (116 pairs, 2,320 credits, 104 rows), 0 write failures, each reconciled: vendor `requests_used` 2641 to 4041 and 4041 to 6361 against the relay's counters +0. With the 200-credit run: 352 rows over 352 games, **93,639 of 100,000 credits left this month**.
+- **The plan is empty:** the final dry run (47582886464): `pairs still lacking any odds_history row: 0`, `plan: 0 pair(s)`, 74 pairs skipped as known-dead. The ledger holds 213 rows; every row written today carries `window_fp`.
+- **Value, honestly:** 2.2 credits per priced game for the first 10 pairs, 8.9 for the next 70, 22.3 for the last 116 (the one-game tail the curve warned about). It bought a ledger that knows every pair.
+- **Still unpriced:** the vendor's own gaps (NFL preseason and AFL dates with no events, no h2h markets, 120 games) and **48 games in 39 pairs that are ours**: Bundesliga 18 (every one a Gladbach or Cologne game), AFL 17, CFB 7, EFL cup 4, IPL 1, Champions League 1. The matcher was built with zero alias entries and is production code, so this is a decision, not a build: the CC-CMD has options A (leave), B (a measured general rule) and C (a short alias list), and one 20-credit probe that needs your approval.
+- **Not done, on purpose:** `opening_odds` for the 352 games (all NULL now) is stamped only inside `odds-backfill`, which spends credits. A read-only check is scheduled for 2026-12-06T20:15Z: 0 of the 352 still NULL, and the pairing-rate watch's `known CI spend` must include 3,920.
+- **For the owner:** (1) the matcher choice A, B or C. (2) After a matcher change the 39 pairs reappear in the next dry run for 780 credits; I would buy only the pairs the change touches (Bundesliga 8 pairs is 160 credits) with your number.
+
 ## SESSION CLOSE-OUT — 2026-12-05 (night) — the owner-approved fill under the window ledger: 200 credits, 90 rows, ten pairs recorded with `window_fp`; `opening_odds` waits for the next scheduled backfill
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · no code changed (docs and outbox only). **200 Odds API credits were spent, on the owner's `go 200`.**
