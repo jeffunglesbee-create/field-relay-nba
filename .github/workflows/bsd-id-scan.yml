@@ -1,0 +1,35 @@
+name: BSD ID Scan
+# One-off read, dispatch only. Task 5 of docs/CC-CMD-2026-07-02-goalscorer-xg.md (addendum 2026-12-05): are BSD player ids 5143 and
+# 5154 in any captured BSD event, and what name does BSD give them? It reads the relay's /bsd/r2/list and /bsd/r2/read, which serve the
+# relay's own R2 capture and make no BSD or ESPN request. The result is JSON on stdout, in the job log (`gh api .../jobs/<id>/logs`).
+on:
+  workflow_dispatch:
+    inputs:
+      prefix:
+        description: 'R2 prefix to scan (default: the World Cup capture)'
+        required: false
+        default: 'bsd/wc26/'
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Self-test and offline harness
+        id: offline
+        run: |
+          node scripts/bsd-id-scan.mjs --self-test
+          node scripts/bsd-id-scan-check/check.mjs
+      - name: Scan
+        if: ${{ !cancelled() && steps.offline.outcome == 'success' }}
+        run: node scripts/bsd-id-scan.mjs
+        env:
+          RELAY_URL: https://field-relay-nba.jeffunglesbee.workers.dev
+          SCAN_PREFIX: ${{ inputs.prefix }}
