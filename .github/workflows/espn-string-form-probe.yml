@@ -5,7 +5,13 @@ name: ESPN String Form Probe
 # and no espn.com Origin or Referer (Task 6 of docs/CC-CMD-2026-10-14-espn-host-flip.md is the
 # owner's open decision on that practice and is not copied here).
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'probe = the 10-request read; variants = 4 requests to one league to find which query form ESPN refuses'
+        type: choice
+        default: probe
+        options: [probe, variants]
 
 permissions:
   contents: read
@@ -23,4 +29,7 @@ jobs:
         run: node scripts/espn-string-form-probe.mjs --self-test
       # The result is JSON on stdout, so it is in the job log, where `gh api .../jobs/<id>/logs` reads it.
       - name: Read ESPN scoreboards and print the result
-        run: node scripts/espn-string-form-probe.mjs
+        env:
+          MODE: ${{ inputs.mode }}
+        run: |
+          if [ "$MODE" = "variants" ]; then node scripts/espn-string-form-probe.mjs --variants; else node scripts/espn-string-form-probe.mjs; fi

@@ -17,6 +17,7 @@
 //
 // Usage: node scripts/espn-string-form-probe.mjs            (reads ESPN, prints JSON)
 //        node scripts/espn-string-form-probe.mjs --self-test (offline)
+//        node scripts/espn-string-form-probe.mjs --variants  (4 requests to one league: which query form does ESPN refuse)
 
 import https from 'node:https';
 
@@ -139,7 +140,7 @@ async function main() {
       const r = await get(url);
       status = r.status;
       if (status === 200) ex = extractNames(JSON.parse(r.body));
-      else err = `HTTP ${status}`;
+      else err = `HTTP ${status}: ${String(r.body).slice(0, 200).replace(/\s+/g, ' ')}`;
     } catch (e) { err = String(e.message || e); }
     leagues.push({ league: lg, status, error: err, events: ex.events, eventsWithDetails: ex.eventsWithDetails, details: ex.details, names: ex.names.length });
     all.push(...ex.names);
@@ -165,5 +166,26 @@ async function main() {
   if (answered !== LEAGUES.length) { console.error(`RED: ${LEAGUES.length - answered} league(s) did not answer 200`); process.exit(2); }
 }
 
+// Diagnostic: when the range form is refused, which part of the query does ESPN refuse? Four
+// requests to ONE league (the first), printed with status and, for a non-200, the start of the body.
+async function variants() {
+  const lg = LEAGUES[0];
+  const end = new Date();
+  const start = new Date(end.getTime() - LOOKBACK_DAYS * 86400000);
+  const day = ymd(new Date(end.getTime() - 86400000));
+  const range = `${ymd(start)}-${ymd(end)}`;
+  const forms = [`dates=${day}`, `dates=${day}&limit=300`, `dates=${range}`, `dates=${range}&limit=300`];
+  const out = [];
+  for (const q of forms) {
+    const r = await get(`${ESPN_BASE}/${lg}/scoreboard?${q}`);
+    let events = null;
+    try { events = (JSON.parse(r.body).events || []).length; } catch (e) { /* not JSON */ }
+    out.push({ query: q, status: r.status, events, body: r.status === 200 ? undefined : String(r.body).slice(0, 200).replace(/\s+/g, ' ') });
+    await delay(DELAY_MS);
+  }
+  console.log(JSON.stringify({ league: lg, requests: forms.length, variants: out }, null, 2));
+}
+
 if (process.argv.includes('--self-test')) selfTest();
+else if (process.argv.includes('--variants')) variants().catch(e => { console.error(e); process.exit(1); });
 else main().catch(e => { console.error(e); process.exit(1); });
