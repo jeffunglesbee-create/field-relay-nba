@@ -1,3 +1,5 @@
+**SUPERSEDED 2026-12-05 by `outbox/ADR-005-espn-unofficial-api-tolerance-2026-12-05.md`, which sets the status line, scope and triggers as Claude's recommendations on the owner's delegation. This draft is kept for the record only.**
+
 # DRAFT: ESPN's unofficial API stays as it is, recorded with its flag
 
 **Status:** *(the owner's line; the drafter does not set it)*

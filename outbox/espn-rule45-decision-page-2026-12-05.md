@@ -86,3 +86,5 @@ Write the ADR body. The wording of an accept is yours; I will draft it from your
 "C" — 2026-12-05, in chat, after the report of the plan's item 1; the whole reply. No scope list, review trigger or wording came with it.
 
 Follow-through, same day (drafter's notes, not the owner's words): the terms were read and quoted in `outbox/espn-terms-read-2026-12-05.md` (Rule 45.3(a)); the ADR body is drafted for the owner's edit in `outbox/adr-draft-espn-kept-with-flag-2026-12-05.md`, with its status line, the scope list, the flag wording and the review trigger left to the owner.
+
+Second owner message, same day (verbatim, the whole message): "we're wasting time going over ESPN terms over and over and over, search docs on drive and repos. for status line, go with claude's best recommendations and state what they are". Result: `outbox/ADR-005-espn-unofficial-api-tolerance-2026-12-05.md`, written in the form of ADR-003 and ADR-004 (both in Drive), with the status line, scope limits and triggers as Claude's recommendations, labelled as such. The earlier draft is superseded.
