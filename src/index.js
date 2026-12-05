@@ -18342,6 +18342,28 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
             return relayFetch(targetUrl, ESPN_SUMMARY_HEADERS, ESPN_STANDINGS_PROXY_TTL, 'espn-standings', ctx);
         }
 
+        // /uefa/schedule/{slug} -> R2 uefa/2026-27/schedule-{slug}.json (written by field-tonight uefa-schedule-update.yml)
+        // Pull-only, R2-only, no fallback.
+        if (pathname.startsWith('/uefa/schedule/')) {
+            const slug = pathname.slice('/uefa/schedule/'.length).replace(/\/+$/, '');
+            const ALLOWED_UEFA_SCHEDULE = ['uefa.champions', 'uefa.europa', 'uefa.europa.conf'];
+            if (!ALLOWED_UEFA_SCHEDULE.includes(slug))
+                return new Response('UEFA schedule league not allowed', { status: 403, headers: { 'X-RELAY-Error': 'uefa-schedule-not-whitelisted', ...CORS } });
+            if (!env.FIELD_DATA)
+                return new Response(JSON.stringify({ error: 'FIELD_DATA R2 binding missing' }), { status: 502, headers: { 'Content-Type': 'application/json', ...CORS } });
+            const key = `uefa/2026-27/schedule-${slug}.json`;
+            try {
+                const r2obj = await env.FIELD_DATA.get(key);
+                if (!r2obj)
+                    return new Response(JSON.stringify({ error: 'UEFA schedule not populated in R2', key }), { status: 404, headers: { 'Content-Type': 'application/json', ...CORS } });
+                return new Response(await r2obj.text(), {
+                    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=3600', 'X-Source': 'r2', ...CORS }
+                });
+            } catch (e) {
+                return new Response(JSON.stringify({ error: e.message, key }), { status: 502, headers: { 'Content-Type': 'application/json', ...CORS } });
+            }
+        }
+
         // /field/data/today — FIELD overlay data layer (matchupNotes, series records, MLB overrides)
         // Source: jubilant-bassoon/outbox/field-data-today.json (raw GitHub, no auth required)
         // Data layer: push that JSON file (with [skip ci]) to update editorial data in ≤5 min.

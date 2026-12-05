@@ -172,6 +172,7 @@ export const ROUTE_PROVENANCE = {
   "/test/gemini-judge": { k: "upstream", s: "field-claude-proxy.jeffunglesbee.workers.dev" },
   "/test/prefilter": { k: "computed", s: null },
   "/test/workers-ai-judge": { k: "computed", s: null },
+  "/uefa/schedule/": { k: "store", s: "r2:FIELD_DATA", p: 1 },
   "/unpin/game/": { k: "durable-object", s: "do:GAME_DO", p: 1 },
   "/user/": { k: "durable-object", s: "do:USER_DO", p: 1 },
   "/user/event": { k: "computed", s: "do:USER_DO (inherited from the enclosing block)" },
