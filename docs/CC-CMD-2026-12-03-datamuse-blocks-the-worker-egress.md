@@ -62,16 +62,25 @@ freshness term "returns 83 on any Datamuse failure"). Neither is undone: the rou
 ## TASK 1 — the owner's decision (Rule 45: no terms or legal verdict is made here; flagged for the owner)
 
 - **(a) Ask Datamuse** whether the Worker's egress can be allowed. Costs nothing, can run in parallel with any other option, and its answer is
-  not under our control.
-- **(b) Move the fetch off the Worker** (recommended, if the owner accepts routing around what may be a deliberate block). A scheduled runner
-  workflow fetches Datamuse for the distinct candidate words of recent briefs, and for the words the page asked about and was refused, at a few
-  requests a second, into a D1 table `word_frequency(word, freq, fetched_at)` through the existing shared-secret `/d1/execute`. `GET
-  /datamuse/words` and `_datamuseFreshness` then read D1 and never call Datamuse. Same data and the same 30-day lifetime as the shipped
-  design; only the address that fetches changes. **That last point is why it is the owner's call and not made here.** A word not yet fetched
-  answers "not found" and scores the neutral 50, as an unknown word does today.
-- **(c) Remove the freshness term** from both scorers and re-normalise the weights. Honest if (a) and (b) are declined: the term has measured
-  nothing since the block began. It changes every score written from then on, so it needs the before and after of Task 3 first.
+  not under our control. **Note (read 2026-12-04 on `https://www.datamuse.com/api/`):** starting **February 1, 2027**, Datamuse will require
+  an API key on all requests (capped at 100,000 requests/day per key), so both (a) and (b) require requesting and provisioning a key before
+  that date.
+- **(b) Move the fetch off the Worker** (recommended only if keeping Google Books Ngram frequency; requires requesting a Datamuse API key before
+  2027-02-01). A scheduled runner workflow fetches Datamuse (using `sp=<word>&qe=sp&md=f` for exact-word echo) for the distinct candidate
+  words of recent briefs, and for the words the page asked about and was refused, at a few requests a second, into a D1 table
+  `word_frequency(word, freq, fetched_at)` through the existing shared-secret `/d1/execute`. `GET /datamuse/words` and `_datamuseFreshness`
+  then read D1 and never call Datamuse. Same data and the same 30-day lifetime as the shipped design; only the address that fetches changes.
+  **That last point is why it is the owner's call and not made here.** A word not yet fetched answers "not found" and scores the neutral 50,
+  as an unknown word does today.
+- **(c) Remove the freshness term** from both scorers and re-normalise the weights. Honest if (a), (b) and (e) are declined: the term has
+  measured nothing since the block began. It changes every score written from then on, so it needs the before and after of Task 3 first.
 - **(d) Another frequency source.** Not researched: its licence and shape are unknown, and that is a Rule 45 question.
+- **(e) Replace Datamuse with a synchronous sports-cliché & lexical-freshness scorer (zero network, zero API key).** `src/journalism-quality.js`
+  already maintains `BANNED_PHRASES` (`hasCliche`) and `SPARINGLY_PHRASES` (`countSparingly`). Expand that lexicon into a tiered
+  sports-cliché list (hard bans, soft sports-recap clichés deducted on 1st use, and generic AI-recap filler—seeded from sports-journalism
+  style guides and an n-gram scan of archived `brief_text` rows in `ARCHIVE_DB`), combined with a content-word repetition / type-token
+  diversity penalty. Both `_datamuseFreshness` (Dim 5) and `jubilant-bassoon`'s `scoreProse` compute Dim 5 synchronously from that shared
+  lexicon, eliminating `/datamuse/words`, the Worker egress 403s, the browser 502s, and any 2027-02-01 Datamuse API-key dependency.
 - **Not options.** Changing the User-Agent to look like a browser (it is not what differs, and imitating a browser to get past a block is the
   wrong shape even where it works). A second `||` fallback in the client or the route (Rule 76, and "no fallbacks, only fixes").
 
@@ -87,20 +96,22 @@ Worker is blocked" is narrowed to "the Worker is blocked for some requests".
 From a runner (Datamuse is reachable there), take the `brief_text` of a sample of archived briefs (same method as
 `docs/CC-CMD-2026-07-12-cliche-freshness-scoring.md` Task 2: D1 or `probe_relay_route`, not synthetic text), compute each brief's real
 freshness, and commit an `outbox/` table: per sport, the distribution of (real freshness minus 83.3), and the count of briefs whose stored
-total crosses the 240 bar under the constant against the same briefs with the real value, and with the term removed.
+total crosses the 240 bar under the constant against the same briefs with the real value, with the term removed (c), and with the tiered
+cliché scorer (e).
 
 ## TASK 4 — execute the decision (Rule 87.3)
 
 Per the option chosen: (b) the D1 table, the runner workflow with its commit step on `scripts/probe-commit-retry.sh`, the route and
 `_datamuseFreshness` reading it, mutants for each (Rule 90), `CONTRACTS.md` kept as it is (the route's response shape does not change), then
-the jubilant-bassoon Layer 3 entry for this route removed in the same session (Rule 70). (c) is its own CC-CMD with its own before and after.
+the jubilant-bassoon Layer 3 entry for this route removed in the same session (Rule 70). (c) or (e) is its own CC-CMD with its own before and
+after (and under (e), retires `/datamuse/words` and `scoreProse`'s network fetch).
 
 ## Done condition (Rule 90 artifact)
 
 A runner-committed `outbox/` manifest in which the row `relay-route-about` (or its successor) is status 200 and its body parses to an array
 whose first element has `word` equal to `about` and a `tags` entry beginning `f:`, **and** the jubilant-bassoon Layer 3 run (its
-`field_browser.test.js`) reports no `/datamuse/words` known-issue entry. Under option (c): no caller of `/datamuse/words` and no freshness
-term in either scorer, with the Task 3 table committed.
+`field_browser.test.js`) reports no `/datamuse/words` known-issue entry. Under option (c) or (e): no caller of `/datamuse/words` (and under (c),
+no freshness term in either scorer), with the Task 3 table committed.
 
 ## Not to do
 
