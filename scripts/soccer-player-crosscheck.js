@@ -49,16 +49,16 @@ const ESPN_BASE = 'https://site.api.espn.com/apis/site/v2/sports/soccer';
 // wc26 excluded from this table: no bsdLeagueId in league config; handled below
 //   via known BSD event IDs (group stage confirmed finished as of 2026-07-02).
 const COMPETITIONS = [
-  { key: 'epl',        bsdLeagueId: 1,  espnLeague: 'eng.1',            season: '2026' },
-  { key: 'mls',        bsdLeagueId: 18, espnLeague: 'usa.1',            season: '2026' },
-  { key: 'ucl',        bsdLeagueId: 7,  espnLeague: 'uefa.champions',   season: '2026' },
-  { key: 'europa',     bsdLeagueId: 8,  espnLeague: 'uefa.europa',      season: '2026' },
-  { key: 'conference', bsdLeagueId: 83, espnLeague: 'uefa.europa.conf', season: '2026' },
-  { key: 'eflchamp',   bsdLeagueId: 12, espnLeague: 'eng.2',            season: '2026' },
-  { key: 'laliga',     bsdLeagueId: 3,  espnLeague: 'esp.1',            season: '2026' },
-  { key: 'seriea',     bsdLeagueId: 4,  espnLeague: 'ita.1',            season: '2026' },
-  { key: 'bundesliga', bsdLeagueId: 5,  espnLeague: 'ger.1',            season: '2026' },
-  { key: 'ligue1',     bsdLeagueId: 6,  espnLeague: 'fra.1',            season: '2026' },
+  { key: 'epl',        bsdLeagueId: 1,  espnLeague: 'eng.1', },
+  { key: 'mls',        bsdLeagueId: 18, espnLeague: 'usa.1', },
+  { key: 'ucl',        bsdLeagueId: 7,  espnLeague: 'uefa.champions', },
+  { key: 'europa',     bsdLeagueId: 8,  espnLeague: 'uefa.europa', },
+  { key: 'conference', bsdLeagueId: 83, espnLeague: 'uefa.europa.conf', },
+  { key: 'eflchamp',   bsdLeagueId: 12, espnLeague: 'eng.2', },
+  { key: 'laliga',     bsdLeagueId: 3,  espnLeague: 'esp.1', },
+  { key: 'seriea',     bsdLeagueId: 4,  espnLeague: 'ita.1', },
+  { key: 'bundesliga', bsdLeagueId: 5,  espnLeague: 'ger.1', },
+  { key: 'ligue1',     bsdLeagueId: 6,  espnLeague: 'fra.1', },
 ];
 
 // BSD event 8346 confirmed via CC-CMD probe to have average_positions data (WC26 group stage).
@@ -122,25 +122,37 @@ async function fetchAveragePositions(eventId) {
   return positions;
 }
 
-async function findFinishedBsdEvent(bsdLeagueId, season) {
-  const url = `${RELAY}/bsd/events/season?league_id=${bsdLeagueId}&season=${season}`;
-  let data;
-  try { data = await get(url); } catch (e) { return null; }
+// BSD's season_id is its own number per league and season (Champions 1112, Europa 1269, Conference 1606, read
+// 2026-12-05), not a year: season_id=2026 answers count 0 for leagues 1, 7, 18 and 83 (probed 2026-12-05), which
+// made all ten competitions "untestable" while run 47552212886 concluded success. So a finished event is looked
+// for one day at a time, newest first, through /bsd/events/by-date (BSD's date_from = date_to).
+const LOOKBACK_DAYS = 10;
+const isoDay = ms => new Date(ms).toISOString().slice(0, 10);
 
-  const events = Array.isArray(data) ? data
-    : Array.isArray(data.results) ? data.results
-    : Array.isArray(data.events)  ? data.events
-    : Array.isArray(data.data)    ? data.data
-    : [];
+async function findFinishedBsdEvent(bsdLeagueId) {
+  let seen = 0;
+  let failedReads = 0;
+  for (let back = 1; back <= LOOKBACK_DAYS; back++) {
+    const url = `${RELAY}/bsd/events/by-date?date=${isoDay(Date.now() - back * 86400000)}&league_id=${bsdLeagueId}`;
+    let data;
+    try { data = await get(url); } catch (e) { failedReads++; continue; }
 
-  const finished = events.find(e => {
-    const st = (e.status || e.status_code || '').toString().toLowerCase();
-    return st === 'finished' || st === '100'
-      || e.finished === true
-      || (e.status_type && e.status_type.completed === true);
-  });
+    const events = Array.isArray(data) ? data
+      : Array.isArray(data.results) ? data.results
+      : Array.isArray(data.events)  ? data.events
+      : Array.isArray(data.data)    ? data.data
+      : [];
+    seen += events.length;
 
-  return finished ? String(finished.id || finished.event_id || '') : null;
+    const finished = events.find(e => {
+      const st = (e.status || e.status_code || '').toString().toLowerCase();
+      return st === 'finished' || st === '100'
+        || e.finished === true
+        || (e.status_type && e.status_type.completed === true);
+    });
+    if (finished) return { id: String(finished.id || finished.event_id || ''), seen, failedReads };
+  }
+  return { id: null, seen, failedReads };
 }
 
 // ─── ESPN helpers ─────────────────────────────────────────────────────────────
@@ -443,9 +455,11 @@ async function main() {
   for (const comp of COMPETITIONS) {
     process.stdout.write(`Processing ${comp.key} (bsdLeagueId: ${comp.bsdLeagueId})...\n`);
 
-    const eventId = await findFinishedBsdEvent(comp.bsdLeagueId, comp.season);
+    const found = await findFinishedBsdEvent(comp.bsdLeagueId);
+    const eventId = found.id;
     if (!eventId) {
-      const reason = `No finished BSD events found for bsdLeagueId=${comp.bsdLeagueId} season=${comp.season}`;
+      const reason = `No finished BSD event in the last ${LOOKBACK_DAYS} days for bsdLeagueId=${comp.bsdLeagueId}: ` +
+        `${found.seen} event(s) read, ${found.failedReads} of ${LOOKBACK_DAYS} day reads failed`;
       process.stdout.write(`  Untestable: ${reason}\n`);
       output.untestable.push({ competition: comp.key, reason });
       continue;
@@ -462,12 +476,18 @@ async function main() {
     }
   }
 
+  // Rule 91: a run that tested nothing must say so where its result is read, not read as a pass.
+  const attempted = 1 + COMPETITIONS.length; // wc26 plus the table
+  const untestableKeys = [...new Set(output.untestable.map(u => u.competition))];
+  output.coverage = { attempted, tested: attempted - untestableKeys.length, untestable: untestableKeys };
+
   if (!fs.existsSync(OUT_DIR)) fs.mkdirSync(OUT_DIR, { recursive: true });
   fs.writeFileSync(OUT_FILE, JSON.stringify(output, null, 2));
   process.stdout.write(`\nWrote ${OUT_FILE}\n`);
   process.stdout.write(`Candidates: ${output.candidates.length}\n`);
   process.stdout.write(`Unmatched:  ${output.unmatched.length}\n`);
   process.stdout.write(`Untestable: ${output.untestable.length}\n`);
+  process.stdout.write(`Tested: ${output.coverage.tested} of ${output.coverage.attempted} competitions\n`);
   process.stdout.write(`ESPN data gaps: ${output.espn_data_gaps.length} competition(s) affected\n`);
 }
 
