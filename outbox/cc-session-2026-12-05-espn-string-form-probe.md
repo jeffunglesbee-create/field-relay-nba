@@ -4,7 +4,7 @@ Session doc (Rule 67). Covers: the status-2 record of ADR-005, the ESPN-reading 
 
 ## What the owner said, and how it was read
 
-- 20:11Z, status: "status 2, headers later, which was an auto complete suggestion from claude" (whole). Recorded in `outbox/ADR-005-espn-unofficial-api-tolerance-2026-12-05.md`, Status; Drive copy `1cr9QopwFAjtOrtyVeOF6lnOzk4eGZJ0H`, 22,077 bytes, equal to the repo file at the time; superseded after Task 6 was recorded by `1JcM5klrYBzpbn0ZBjDU-KK9PGILh3Fl4`, 22,940 bytes, which is the current copy.
+- 20:11Z, status: "status 2, headers later, which was an auto complete suggestion from claude" (whole). Recorded in `outbox/ADR-005-espn-unofficial-api-tolerance-2026-12-05.md`, Status; Drive copy `1cr9QopwFAjtOrtyVeOF6lnOzk4eGZJ0H`, 22,077 bytes, equal to the repo file at the time; superseded after Task 6 was recorded by `1JcM5klrYBzpbn0ZBjDU-KK9PGILh3Fl4` (22,940 bytes), and after the delegation sentence was corrected by `1ih3CALZMH0GdkRFTD32Y_5yZy1JKm16E` (23,237 bytes), which is the current copy.
 - 20:39Z: "older adr-005 files removed, ESPN may go" (whole). Read as permission for ESPN-reading runs; the words name no run. Checked in Drive at 20:42Z: the four older ADR-005 copies and the SUPERSEDED draft are no longer in the main folder (parent folder changed to `1MOug44aTMM2gJLI0hj_pMjW0ZMzQ7wPe`); they are NOT trashed. The current copy stayed in place. If the owner meant "remove ESPN" rather than "ESPN-reading runs may go", nothing toward removal was done.
 
 ## The probe
