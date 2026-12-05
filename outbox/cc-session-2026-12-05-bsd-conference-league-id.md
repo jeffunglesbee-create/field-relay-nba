@@ -80,3 +80,15 @@ passed through `git apply`; the working-tree code diff was byte-identical to the
 - The knockout fields `previous_leg_event_id`, `extra_time_score` and `penalty_shootout` are populated on two-legged qualifying ties in league 83 and league 8 (event 221190: `period` "PEN", extra time {1,1}, shootout {3,4}, previous leg 221143). The row's `home_score`/`away_score` reads as the 90-minute score there. Both
   are recorded, with the STAGED unblock criteria for a live bracket, in the laboratory's `docs/CC-CMD-2026-11-27-uefa-forecast-on-tonights-cards.md` (addendum 2026-12-05).
 - Tonight's rules hold for anything built on this: pull only, no fallback (a failed BSD read is a named failure), the id is the relay's to name (Rule 60), and the build lands in the laboratory first (LAB-FIRST-A).
+
+## Result (manifest, written after the deploy)
+
+- Commits on `main`: `c9b006d` (the fix; pushed 2026-12-05 ~15:09Z, rebased once onto two bot commits that landed while the gate ran) and `cfc03ce` (the docs).
+- Deploy: `Deploy RELAY Worker` run **47534587500**, head `c9b006d`, started 15:09:50Z, finished 15:47:33Z: `deploy` job success (182 steps, 0 failed), `verify` job success (19 steps, 0 failed). Read from the run's jobs, among them
+  "The BSD club-league capture reaches the leagues it should, at the cost it should": success; "Route provenance manifest matches the code, and the stamp is safe": success (no route changed, so no regeneration was needed, unlike `0a8f497`); "Deploy to Cloudflare Workers": success.
+- Done condition part 1, probed 2026-12-05 ~15:48Z through `probe_relay_route`: `GET /bsd/events/by-date?date=2026-12-10&league_id=83&limit=1` answered 200 with `"count":18`, `"league_id":83`, `"season_id":1606`, "League phase · Matchday 5" (Sint-Truidense v Ajax), and a `next` URL with `offset=1`, so `limit` and `offset` reach BSD.
+- Done condition part 2 (the runtime tail): **NOT YET OBSERVED, and it cannot be before the first Conference match reaches minute 80.** Scheduled for 2026-12-10 23:30Z (a one-shot task fired into the session that wrote this): probe `/bsd/r2/list?prefix=bsd/conference/` and require at least one `bsd/conference/<id>/stats.json`. If it is
+  still empty, the follow-up reads whether the matches finished, whether `/bsd/events/live` carried league 83 rows, and whether `bsd/europa/` got keys on the same night; it does not explain the miss away.
+- What this deploy proves and does not: the deployed code is `c9b006d`'s source, built by a workflow whose own gate ran the capture check and the mutation harness against it (a run, not a read). It does NOT prove a Conference match is captured; no live Conference match has existed since the deploy. The registry cannot be read back from the deployed Worker (no route exposes it).
+- Not verified: ESPN counts for the 2026-07-30 qualifying window (the sandbox cannot reach `site.api.espn.com`; the fetch failed); `soccer-player-crosscheck.js` was edited and not run.
+- Residual: none outside the scheduled tail. The laboratory's UEFA CC-CMD addendum (what tonight needs from BSD, with the STAGED criteria for a live bracket) is the follow-on record.
