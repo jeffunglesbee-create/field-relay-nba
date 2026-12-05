@@ -21,6 +21,7 @@
 
 import https from 'node:https';
 import zlib from 'node:zlib';
+import { pathToFileURL } from 'node:url';
 
 const ESPN_BASE = 'https://site.api.espn.com/apis/site/v2/sports/soccer';
 const LEAGUES = ['eng.1', 'usa.1', 'uefa.champions', 'uefa.europa', 'uefa.europa.conf',
@@ -185,5 +186,10 @@ async function main() {
   if (requestsOk !== requests) { console.error(`RED: ${requests - requestsOk} of ${requests} request(s) did not answer 200`); process.exit(2); }
 }
 
-if (process.argv.includes('--self-test')) selfTest();
-else main().catch(e => { console.error(e); process.exit(1); });
+// Exported so scripts/espn-name-diagnose.mjs reuses the same classifier instead of copying it. The guard
+// keeps an import from running the live read.
+export { classifyName, extractNames, summarise, bodyText };
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  if (process.argv.includes('--self-test')) selfTest();
+  else main().catch(e => { console.error(e); process.exit(1); });
+}
