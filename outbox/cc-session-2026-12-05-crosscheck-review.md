@@ -63,3 +63,11 @@ Across all 262 strings in the result, exactly 2 are not in Unicode NFC form: `D.
 ## Follow-up (Rule 87.4)
 
 The production questions above are filed as an addendum on `docs/CC-CMD-2026-07-02-goalscorer-xg.md` (the open CC-CMD that owns `_SOCCER_BUILD`), not as a new CC-CMD (BUILD-ON-A).
+
+## Disclosure: this review read ESPN after the owner put ESPN under review
+
+Runs 47559823163 (dispatched 2026-12-05T19:28:49Z) and 47560257944 (19:33:17Z) of `soccer-player-crosscheck.yml` were dispatched by Claude after the owner's "record" (19:19:42Z) set ADR-005 UNDER REVIEW, and after the owner's message at 19:27Z. Each run requests ESPN's team list and every team's roster for the 11 competitions, from a GitHub runner: `scripts/soccer-player-crosscheck.js:168` (`/teams?limit=100`) and `scripts/soccer-player-crosscheck.js:181` (`/roster`). The script sends the User-Agent `field-relay-soccer-crosscheck/1.0` and no `Origin` or `Referer`. The workflow is dispatch-only (no schedule). The number of ESPN requests per run was NOT measured: the job log does not print the URLs (0 matches for the ESPN host).
+
+Claude's report on 2026-12-05 said "I've made no ESPN edits since you set it". That was true of edits to the records and omitted these two runs. The sentence in the addendum on `docs/CC-CMD-2026-07-02-goalscorer-xg.md` ("no new ESPN probe is built") has the same gap and is corrected there.
+
+No further ESPN-reading run is dispatched until the owner sets ESPN's status in ADR-005. The scheduled ESPN core API mirror and the relay's production reads are unchanged by this session.

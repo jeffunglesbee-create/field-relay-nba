@@ -163,7 +163,7 @@ impact), and confirm the inline xg-lookup test passed against the real
 
 **Task 4's own question, still open:** Macià (5143) and Purić (5154) did not appear in the 11-event crosscheck sample (candidates or unmatched), so this run neither confirms nor refutes those two ids.
 
-**Blocked by:** the ESPN Rule 45 record, which the owner set UNDER REVIEW on 2026-12-05 (`outbox/ADR-005-espn-unofficial-api-tolerance-2026-12-05.md`). The question "can an ESPN `players[0]` string arrive decomposed or abbreviated with a non-ASCII initial" needs ESPN strings, and no new ESPN probe is built while that review is open.
+**Blocked by:** the ESPN Rule 45 record, which the owner set UNDER REVIEW on 2026-12-05 (`outbox/ADR-005-espn-unofficial-api-tolerance-2026-12-05.md`). The question "can an ESPN `players[0]` string arrive decomposed or abbreviated with a non-ASCII initial" needs ESPN strings, and no new ESPN probe is built while that review is open. (That sentence is about building. Two runs of the existing crosscheck workflow, which reads ESPN's team and roster endpoints, were dispatched after the review was set; see the Disclosure in `outbox/cc-session-2026-12-05-crosscheck-review.md`.)
 
 **Unblocked when:** the owner sets a status on ADR-005, or a stored copy of `matchEvents` player strings is found that needs no new ESPN request (not verified to exist).
 
