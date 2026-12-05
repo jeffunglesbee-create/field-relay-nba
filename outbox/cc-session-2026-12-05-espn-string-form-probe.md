@@ -48,5 +48,5 @@ Its offline self-test has 14 assertions (the message of commit `b5c95c48` says 1
 
 - The 17 unmatched crosscheck names whose cause is unknown, and the ø/ł fold question: both need ESPN athlete records, not scoreboard strings. Not read.
 - Macià (5143) and Purić (5154): unconfirmed; they were not in the crosscheck sample.
-- Task 6 (the header practice): the owner said "later". No code changed.
+- Task 6 (the header practice): the owner said "later", then, after this probe work, answered "#1." (choice 1 of 3, leave it as is); recorded in ADR-005's Status. No code changed.
 - The Status line's sentence in ADR-005 that scope and triggers were set under the owner's delegation: the owner has not said whether to correct it.
