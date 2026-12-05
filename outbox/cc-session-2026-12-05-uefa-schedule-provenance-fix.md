@@ -40,3 +40,26 @@ are recorded in the manifest commit that follows this one.
 `src/index.js`, `wrangler.toml`, `CONTRACTS.md`. The `/uefa/schedule/` response shape (`competition`, `season`, `generated_at`,
 `fixtures[{id,date,completed,homeId,awayId}]`) is produced by `field-tonight/scripts/build-uefa-schedule.mjs` and consumed by
 `field-tonight/src/Tables.fs` (`uefaScheduleFromBody`); it is not listed in this repo's `CONTRACTS.md`. That gap is real and untouched here.
+
+## Result (manifest, written after the deploy)
+
+- Commit: `cad34bb` on `main` (pushed 2026-12-05 ~13:17Z).
+- Deploy: `Deploy RELAY Worker` run 47524190471, head `cad34bb`: `deploy` job success, `verify` job success, 0 failed steps
+  (run started 13:17:28Z, finished by 13:55:47Z; the previous run on `0a8f497`, 47488060002, failed at the provenance step).
+- Done-condition probe, 2026-12-05 ~14:00Z, via the FIELD Handoff `html_probe` (a Worker-IP GET; the sandbox cannot reach `*.workers.dev`):
+
+  | route | HTTP | `bytes` | body prefix |
+  |---|---|---|---|
+  | `/uefa/schedule/uefa.champions` | 200, `application/json` | 13608 | `{"competition":"uefa.champions","season":"2026-27","generated_at":"2026-12-05T06:36:25.514Z","fixtures":[...` |
+  | `/uefa/schedule/uefa.europa` | 200, `application/json` | 13685 | `{"competition":"uefa.europa","season":"2026-27","generated_at":"2026-12-05T06:36:28.066Z","fixtures":[...` |
+  | `/uefa/schedule/uefa.europa.conf` | 200, `application/json` | 10380 | `{"competition":"uefa.europa.conf","season":"2026-27","generated_at":"2026-12-05T06:36:30.511Z","fixtures":[...` |
+
+  Before the fix the same URL answered `403 Path not allowed`.
+- What this proves and does not: the probe tool shows a prefix of each body, so the fixture count (144 / 144 / 108) is INFERRED, not counted:
+  each live body's byte length equals the byte length of the committed `field-tonight` capture of the same competition
+  (`test/fixtures/schedule-uefa.*.json`: 13608 / 13685 / 10380), captured 20 minutes earlier in the same format.
+  `X-Source: r2` and the full response headers were not read.
+- NOT verified: `field-tonight` Lens 3 rendering the league-phase projection from this route in a browser (needs a runner; the deployed page's
+  projection note should now be `ProjectionActive` instead of "UEFA schedule unavailable"). The STAGED unblock is: dispatch a deployed-page probe
+  against `https://field-tonight.jeffunglesbee.workers.dev/?lens=3` and read `data-testid="table-projection-note"` for `data-method="scoreline-poisson-v1"`.
+- Residual: one `BROKE E12` in `mutate-staged-verdicts-cfb-seeder-note.mjs` during the local pre-run, not reproduced on three reruns, cause unproven (above).
