@@ -149,3 +149,22 @@ State explicitly: which of the two unconfirmed `bsdPlayerId` values
 reused from an existing call or newly added (and if new, the budget
 impact), and confirm the inline xg-lookup test passed against the real
 `player_id: 4218` / `xg: 0.456` case before considering Task 2 done.
+
+## Addendum 2026-12-05 (BUILD-ON-A): name-key questions found by the crosscheck review
+
+**State of this addendum:** OPEN. Nothing here is built or changed. Detail and measurements: `outbox/cc-session-2026-12-05-crosscheck-review.md`. This is added here, not filed as a new CC-CMD, because this CC-CMD owns `_SOCCER_BUILD` and `SOCCER_PLAYER_ID_BY_KEY`.
+
+**Measured 2026-12-05 by running the function (`src/identity-resolver.js:953`, `_stripPlayerSoccer`):**
+
+- It does not normalize Unicode. `D. Fernández` decomposed and composed return keys of 10 and 9 code points, `equal: false`.
+- Its initial-stripping regex is ASCII only. `_stripPlayerSoccer("Á. Da Costa")` returns `"costa"`; `"A. Da Costa"` returns `"da costa"`.
+- Whether either matters in production is NOT established. The only caller (`src/index.js:3485`, `resolveEntity('soccer_player', player)`) receives ESPN's `matchEvents[].players[0]`; the table's literal strings are NFC; the one non-NFC string seen in 262 was a BSD string. No ESPN string in the 2026-12-05 sample was decomposed or abbreviated with a non-ASCII initial.
+- `O. Aydın` (3412) is reported ambiguous by the crosscheck (2 ESPN athletes share the surname "aydin"), and `Oguz Aydin` is a table entry. The `playerId in bsdGoalXg` guard bounds a wrong attach to a match whose shotmap holds id 3412.
+
+**Task 4's own question, still open:** Macià (5143) and Purić (5154) did not appear in the 11-event crosscheck sample (candidates or unmatched), so this run neither confirms nor refutes those two ids.
+
+**Blocked by:** the ESPN Rule 45 record, which the owner set UNDER REVIEW on 2026-12-05 (`outbox/ADR-005-espn-unofficial-api-tolerance-2026-12-05.md`). The question "can an ESPN `players[0]` string arrive decomposed or abbreviated with a non-ASCII initial" needs ESPN strings, and no new ESPN probe is built while that review is open.
+
+**Unblocked when:** the owner sets a status on ADR-005, or a stored copy of `matchEvents` player strings is found that needs no new ESPN request (not verified to exist).
+
+**Verify when unblocked:** a runner step reads the strings and prints `non-NFC: N of M` and `non-ASCII initial: N of M` with M stated (Rule 91); done is both counts printed with their denominators. If both N are 0 the question is closed as "not observed" with that denominator, not as "cannot happen". If either is above 0, add a normalization and a `\p{Lu}` initial rule to `_stripPlayerSoccer` with a mutation proof first (Rule 90), after listing the caller (`src/index.js:3485`, `resolveEntity('soccer_player', player)`) and the table build (`src/identity-resolver.js:999`, `_stripPlayerSoccer(variant)`).
