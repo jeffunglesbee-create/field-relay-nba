@@ -18,7 +18,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 function extractSurname(bsdName) {
   const tokens = bsdName.trim().split(/\s+/);
   let i = 0;
-  while (i < tokens.length - 1 && /^[A-Za-z]\.$/.test(tokens[i])) {
+  while (i < tokens.length - 1 && /^\p{Lu}\.$/u.test(tokens[i])) {
     i++;
   }
   return tokens.slice(i).join(' ');
@@ -35,6 +35,13 @@ process.stdout.write('Running inline assertions...\n');
 assertEqual(extractSurname('T. Weah'),       'Weah',     'T. Weah → Weah');
 assertEqual(extractSurname('B. A. Yılmaz'),  'Yılmaz',   'B. A. Yılmaz → Yılmaz');
 assertEqual(extractSurname('N. Da Costa'),   'Da Costa', 'N. Da Costa → Da Costa');
+// A non-ASCII capital initial is an initial too. The ASCII-only rule left it in the surname
+// ("Ł. Skorupski"), which can never equal an ESPN last name. Measured 2026-12-05 on the
+// 39 unmatched of run 47559823163: 6 entries (5 players) had exactly this shape.
+assertEqual(extractSurname('Ł. Skorupski'),  'Skorupski', 'Ł. Skorupski → Skorupski');
+assertEqual(extractSurname('İ. C. Kahveci'), 'Kahveci',  'İ. C. Kahveci → Kahveci');
+assertEqual(extractSurname('Á. Pérez'),      'Pérez',    'Á. Pérez → Pérez');
+assertEqual(extractSurname('Ç. Söyüncü'),    'Söyüncü',  'Ç. Söyüncü → Söyüncü');
 process.stdout.write('All inline assertions passed.\n\n');
 
 // ─── Config ───────────────────────────────────────────────────────────────────
