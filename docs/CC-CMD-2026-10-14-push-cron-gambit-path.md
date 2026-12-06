@@ -196,3 +196,20 @@ Rule A's text allows an alert "from a user's own pre-authorized, named condition
 **The question:** does "A and F in force" mean the relay's own `/crunch` trigger goes, as the cron's loop did on 2026-10-19 (page-side emitters stay), or does the pin count as Rule A's pre-authorisation? Options recorded for the owner: (1) remove all four conditions; (2) keep only `penalty_shootout` (a discrete event) and remove the three that test a margin or a win probability; (3) keep all four and record the pin as an exception to Rule F.
 
 **Unblocked when:** the owner answers. **If (1) or (2):** delete the named conditions in `handleV2Games` and the `POST` at `:5242`, keep `/signal/crunch`, extend `scripts/check-push-cron-live-absence.mjs` to pin the absence with its mutation (Rule 90: the guard must go red when the call is restored), correct the `sw.js` comment in the client, and confirm both page-side emitters still reach `_fanoutCrunch`. **Done when:** `grep -an "https://field/crunch" src/index.js` prints nothing (option 1) or only the `penalty_shootout` branch (option 2), the guard passes on the new tree and fails on the restored call, and a `/v2/games` request for a live soccer game produces no `/crunch` request to the DO. **If (3):** write the exception into `ADR-002-CONTEXT.md` on the owner's word. Not built before the answer: it removes a user-facing alert for pinned games.
+
+### Ruling 2026-12-06 (owner), second answer: the pinned-game CRUNCH push stays, as a recorded exception
+
+**Asked** (the Task 4 question, three options). **Answered:** "Keep all four as an exception", the pin treated as Rule A's pre-authorisation. No code changes: the four conditions, the `/crunch` POST and the fan-out stay as built.
+
+**Task 4 is closed.** Option (3) was the owner's choice, so the exception is written into `jubilant-bassoon/docs/ADR-002-CONTEXT.md` ("Amendment 2026-12-06", jubilant-bassoon commit `41d99e33`, pushed to `main`, docs only so no deploy path is touched). Artifact: `git -C jubilant-bassoon grep -n "Amendment 2026-12-06" HEAD -- docs/ADR-002-CONTEXT.md` prints one line. Rules A to F and Rule B's text are not edited (the hold is recorded beside them, not over them).
+
+**Relay deploy, the earlier blocker:** run 47708685476 (`workflow_dispatch`, `40aba5b5`) completed `success` at 2026-12-06T22:59:51Z after 47 minutes; its `deploy` and `verify` jobs both concluded `success`, including "The push cron's live-game half stays absent, and says so" and "Live-check endpoints".
+
+### Task 5 (STAGED): two comments that now say the opposite of the exception
+
+| where | what it says | why it is untrue |
+|---|---|---|
+| `src/game-do.js`, header (the "RUWT compliance" paragraph) | "CRUNCH TIME notifications fired here are TRIGGERED by browsers that compute the named condition locally — not by server-side scoring"; "No threshold comparison here" | the `/crunch` route is fed by the relay's own `handleV2Games`, and `late_deficit` tests a win probability against 0.15 |
+| jubilant-bassoon `sw.js:330-331` | "No composite value, no server-side threshold — the originating client made the determination" | true of the page-side `/signal/crunch` emitters, untrue of pushes that come from `/crunch` |
+
+**Blocked by:** cost, not a decision. The relay comment is a `src/**` change (a full deploy); the client comment is an `sw.js` change (a `SW_VERSION` bump in `index.html` and `sw.js`, and a client deploy). Neither is worth a deploy for a comment alone (Rule 69). **Unblocked when:** the next commit that touches `src/game-do.js`, or a client deploy that already bumps `SW_VERSION`, whichever comes first; it is then folded into that commit. **Verify:** `grep -n "not by server-side scoring" src/game-do.js` prints nothing and `grep -n "the originating client made the determination" sw.js` prints nothing, or each is followed by a sentence naming the `/crunch` route. Until then the ADR amendment is the record that these two comments are wrong.

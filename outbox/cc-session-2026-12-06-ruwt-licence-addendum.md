@@ -79,3 +79,11 @@ killed a leftover `check-ambient-capture-dedup.mjs --mutate`; `src/.mutant*` is 
 - **Error of mine:** I told the owner the live push loop was deleted. True of the cron; the relay also pushes from `handleV2Games` through the Durable Object's `/crunch` route (`src/index.js:5229-5242`, `src/game-do.js:219`). The ruling was given without it. Found by probing the push senders after the ruling, before changing anything.
 - **Not changed:** no code. Removing the path takes a user-facing alert away from pinned games, so the CC-CMD stages it as Task 4 with three options and the done condition, pending the owner's answer.
 - **Not verified:** whether any production DO holds pins (no route exposes DO storage), and so whether the path has ever sent a push in production.
+
+## Update 4 (same day): the exception is written down
+
+- **Owner's second answer:** "Keep all four as an exception" (the pinned-game CRUNCH push; the pin treated as Rule A's pre-authorisation).
+- **Done:** amendment added to `jubilant-bassoon/docs/ADR-002-CONTEXT.md` (`41d99e33`, `main`, pre-commit smoke, units and lint passed); Task 4 closed and Task 5 staged in the CC-CMD with its unblock criteria; no code changed in either repo.
+- **Verified:** relay deploy run 47708685476 `completed success` (both jobs); the amendment is in the pushed commit.
+- **Not verified:** whether any production Durable Object holds pins, so whether this path has ever sent a push; the amendment was not read by counsel (it says so).
+- **Open:** Task 1 (b) (put Q1 to Q4 to counsel), Tasks 2 and 3, Task 5 (staged), and the `www.courtlistener.com` allow-list entry.
