@@ -1,0 +1,54 @@
+# Session 2026-12-06 — the push question gets its prompt, the licence unknown, and a duplicate fix
+
+HEAD at start: `5f3ce81`. HEAD when this commit was rebased onto origin/main: `40aba5b` (on top of `36067ec`, on top of `5f3ce81`).
+
+## What was asked
+
+The owner, after seeing a push alert from The Athletic ("North London derby chaos ... It's down to the wire. Follow live"), asked whether FIELD is held to a standard others are not, and said the licence position between the outlet and the patent holder is unknown. Then "Go, main" to: add an addendum to `docs/CC-CMD-2026-10-14-push-cron-gambit-path.md`.
+
+## What was built
+
+| commit | what |
+|---|---|
+| (this commit) | addendum to `docs/CC-CMD-2026-10-14-push-cron-gambit-path.md`; `outbox/ruwt-docket-probe-2026-12-06.json`; this file |
+
+No code changed in this commit.
+
+## The duplicate fix (disclosed, not claimed)
+
+Run 47699134104 (head `2303ed6`) failed at deploy.yml's "College basketball - /cbbd ..." step: `scripts/mutate-cbbd-proxy.mjs` reported
+`NOT APPLIED the away rank is the home rank`, tally `413 mutations: 412 caught, 0 survived, 0 harness errors, 1 not applied`.
+
+- Root cause, measured with node: the mutation's anchor matches 1 time in `src/index.js` at `8737a1c` and 0 times at `2303ed6`
+  (`2303ed6` put a `color`/`alternateColor` spread after the away `curatedRank` line, `src/index.js:1990`).
+- I re-anchored it on the one line it mutates (matches once), and ran the harness: **`413 mutations: 413 caught, 0 survived, 0 harness errors, 0 not applied`** (16 min 25 s).
+  I also ran the other 14 commands of that step locally: all exit 0.
+- My commit `45abf71` was **dropped by `git pull --rebase`** ("patch contents already upstream"): another session pushed the same change as `40aba5b`
+  (session `...CggeNauVChpsaovLJCczMF`), plus a second anchor in `scripts/check-v2-games-nba-board.mjs` that I had not reached. Nothing of mine from this fix is in `main`.
+- That session dispatched `deploy.yml` on `40aba5b`: run **47708685476**. I did NOT dispatch a second one. At the time of writing it was
+  `in_progress`, 27 of 181 steps complete, at the CBB step.
+
+## Process error, mine
+
+I ran two writers in `src/` at once: the 413-mutation harness (it writes `src/.mutant-tree-*`) and a local replay of deploy.yml's later steps.
+One replayed step, "One team-name matcher, and it can fail" (step 45), exited 1 with only a Node stack tail. Run alone afterward, all four of its commands exit 0
+(`mutate-odds-matcher.mjs`: `101 of 101 mutations caught`). The other session reports the same overlap failed five steps for it and each passed alone.
+**Cause for my one failure: not proven** (I did not capture the full error). I stopped my replay after 24 of its 117 steps (23 pass, 1 FAIL: the step above) and
+killed a leftover `check-ambient-capture-dedup.mjs --mutate`; `src/.mutant*` is empty and `git status` shows only this commit's files.
+
+## Verified vs not
+
+| claim | state | evidence |
+|---|---|---|
+| the anchor fix works | VERIFIED here, and independently by the other session | `413 of 413 caught, 0 not applied` |
+| patent identity, dates, claim 1 text | VERIFIED 2026-12-06 | fetch of `https://patents.google.com/patent/US9421446` (claims 1-16 read) |
+| assignee is RUWT LLC | **UNVERIFIED** | a search summary of Google Patents only; its page text had no assignee line; USPTO record not read |
+| any licence between an outlet and the holder | **UNKNOWN** | nothing found; licences are not public |
+| any docket naming RUWT | not found in the RECAP archive only | `outbox/ruwt-docket-probe-2026-12-06.json` (control 102; party 0, case 0, patent number 0, 24 bare-string results with 1 read) |
+| the deploy of `2303ed6`'s content | **NOT DONE at time of writing** | run 47708685476 in progress |
+
+## Open
+
+1. Addendum Tasks 1-3 in the CC-CMD (owner decision; correcting `jubilant-bassoon/docs/ADR-002-CONTEXT.md` lines 13 and 17-27 on the owner's word; the USPTO assignee record). Each has its done condition there.
+2. Deploy 47708685476's result. Verify: `gh api repos/jeffunglesbee-create/field-relay-nba/actions/runs/47708685476 --jq '[.status,.conclusion]|@tsv'`.
+   Done when it prints `completed	success`; then `GET /health` reports the deployed commit `40aba5b` (or later).

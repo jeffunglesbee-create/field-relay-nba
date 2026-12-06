@@ -1,0 +1,34 @@
+{
+  "what": "Does a public docket record show RUWT LLC (assignee of US 9,421,446 B2, per a Google Patents summary) as a party to a suit? Read-only.",
+  "date": "2026-12-06",
+  "method": "FIELD_Handoff html_probe (a GET from a Cloudflare Worker IP) of CourtListener's RECAP search page; the count is the page's own 'N Results' header, transcribed by hand from the tool output. Not machine-written.",
+  "coverage": "CourtListener RECAP Archive only. The page itself says: 'The RECAP Archive does not contain everything in PACER.' Exact string RUWT only: not 'RUWT, LLC', not the inventor's name, not the patent number in other formats, not state courts, not the PTAB. The coverage of the archive was not enumerated.",
+  "control": {
+    "url": "https://www.courtlistener.com/?q=%22Recentive+Analytics%22&type=r",
+    "results": 102,
+    "note": "A known patent plaintiff (Recentive Analytics, Inc. v. Fox Corp., Fed. Cir. 23-2437, Nature of Suit 830) is found, so a zero below is the archive's answer and not a search that cannot find a party."
+  },
+  "queries": [
+    {"url": "https://www.courtlistener.com/?type=r&party_name=RUWT", "results": 0},
+    {"url": "https://www.courtlistener.com/?type=r&case_name=RUWT", "results": 0},
+    {"url": "https://www.courtlistener.com/?type=r&q=%229%2C421%2C446%22", "results": 0},
+    {
+      "url": "https://www.courtlistener.com/?type=r&q=RUWT&nature_of_suit=830",
+      "results": 1,
+      "first_and_only": "Apple Inc. v. Samsung Electronics Co. Ltd. (N.D. Cal. 2011), 5:11-cv-01846, Nature of Suit 830",
+      "note": "A multi-party mass docket. Its party list as the page showed it (truncated by the page) does not name RUWT. Why the string matched was not examined."
+    },
+    {
+      "url": "https://www.courtlistener.com/?q=%22RUWT%22&type=r",
+      "results": 24,
+      "first_shown": "Riches v. Jones (W.D. Ky. 2009), 5:09-cv-00057, Nature of Suit 550 (prisoner civil rights)",
+      "note": "24 cases and 24 docket entries from a bare full-text match. Only the first was shown by the tool (3000 characters of page text); the other 23 were NOT read. The first is unrelated to patents."
+    }
+  ],
+  "reading": "No docket in the archive names RUWT as a party or a case name, and no document in it cites the patent as '9,421,446'. That is a statement about this archive and these strings. It is not a statement that no suit or licence exists: licences are not docketed, and the archive is partial.",
+  "not_established": [
+    "who holds the assignment (the assignee came from a search summary of Google Patents, which says its assignee data may be inaccurate; the USPTO assignment record was not read)",
+    "whether any outlet holds a licence",
+    "what the other 23 results of the bare 'RUWT' query are"
+  ]
+}
