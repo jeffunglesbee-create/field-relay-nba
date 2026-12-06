@@ -1,0 +1,219 @@
+{
+  "probed_at": "2026-12-06T04:16:55.686Z",
+  "probe_date": "2026-12-05",
+  "sports_requested": [
+    "CFB",
+    "NFL",
+    "Bundesliga",
+    "MLS"
+  ],
+  "http": 200,
+  "report": {
+    "date": "2026-12-05",
+    "probed": 4,
+    "matched": 0,
+    "unmatched": 3,
+    "key_resolved": 0,
+    "key_substituted": 0,
+    "key_unchecked": 0,
+    "key_substituted_cross_sport": 0,
+    "sports": {
+      "CFB": {
+        "sport_key": "americanfootball_ncaaf",
+        "odds_events": 4,
+        "d1_rows": 5,
+        "d1_priced": 5,
+        "d1_priced_late": 0,
+        "d1_missing": 0,
+        "odds_events_in_window": 2,
+        "matched": 0,
+        "priceable": 0,
+        "slate_matched": 0,
+        "key_substituted": [],
+        "unmatched": [],
+        "odds_sample": [
+          {
+            "odds_home": "Indiana Hoosiers",
+            "odds_away": "UCLA Bruins",
+            "key": "indianahoosiers|uclabruins"
+          },
+          {
+            "odds_home": "UTSA Roadrunners",
+            "odds_away": "North Texas Mean Green",
+            "key": "utsaroadrunners|northtexasmeangreen"
+          },
+          {
+            "odds_home": "Army Black Knights",
+            "odds_away": "Navy Midshipmen",
+            "key": "armyblackknights|navymidshipmen"
+          },
+          {
+            "odds_home": "Miami (OH) RedHawks",
+            "odds_away": "Delaware Blue Hens",
+            "key": "miamiohredhawks|delawarebluehens"
+          }
+        ]
+      },
+      "NFL": {
+        "sport_key": "americanfootball_nfl",
+        "odds_events": 27,
+        "d1_rows": 0,
+        "d1_priced": 0,
+        "d1_priced_late": 0,
+        "d1_missing": 0,
+        "odds_events_in_window": 11,
+        "matched": 0,
+        "priceable": 0,
+        "slate_matched": 0,
+        "key_substituted": [],
+        "unmatched": [],
+        "odds_sample": [
+          {
+            "odds_home": "Atlanta Falcons",
+            "odds_away": "Detroit Lions",
+            "key": "atlantafalcons|detroitlions"
+          },
+          {
+            "odds_home": "Chicago Bears",
+            "odds_away": "Jacksonville Jaguars",
+            "key": "chicagobears|jacksonvillejaguars"
+          },
+          {
+            "odds_home": "Cleveland Browns",
+            "odds_away": "Cincinnati Bengals",
+            "key": "clevelandbrowns|cincinnatibengals"
+          },
+          {
+            "odds_home": "New Orleans Saints",
+            "odds_away": "Green Bay Packers",
+            "key": "neworleanssaints|greenbaypackers"
+          },
+          {
+            "odds_home": "Tampa Bay Buccaneers",
+            "odds_away": "Los Angeles Chargers",
+            "key": "tampabaybuccaneers|losangeleschargers"
+          },
+          {
+            "odds_home": "New York Giants",
+            "odds_away": "San Francisco 49ers",
+            "key": "newyorkgiants|sanfrancisco49ers"
+          }
+        ]
+      },
+      "Bundesliga": {
+        "sport_key": "soccer_germany_bundesliga",
+        "odds_events": 11,
+        "d1_rows": 6,
+        "d1_priced": 5,
+        "d1_priced_late": 0,
+        "d1_missing": 1,
+        "odds_events_in_window": 2,
+        "matched": 0,
+        "priceable": 0,
+        "slate_matched": 0,
+        "key_substituted": [],
+        "unmatched": [
+          {
+            "d1_home": "Leverkusen",
+            "d1_away": "Gladbach",
+            "d1_key": "leverkusen|gladbach",
+            "start_time": "2026-12-05T14:30Z",
+            "finalized": true
+          }
+        ],
+        "odds_sample": [
+          {
+            "odds_home": "FC Schalke 04",
+            "odds_away": "Borussia Dortmund",
+            "key": "schalke|dortmund"
+          },
+          {
+            "odds_home": "Elversberg",
+            "odds_away": "VfB Stuttgart",
+            "key": "elversberg|stuttgart"
+          },
+          {
+            "odds_home": "Hamburger SV",
+            "odds_away": "FC Schalke 04",
+            "key": "hamburg|schalke"
+          },
+          {
+            "odds_home": "1. FC Köln",
+            "odds_away": "RB Leipzig",
+            "key": "cologne|rbleipzig"
+          },
+          {
+            "odds_home": "Borussia Dortmund",
+            "odds_away": "Augsburg",
+            "key": "dortmund|augsburg"
+          },
+          {
+            "odds_home": "SC Paderborn",
+            "odds_away": "Elversberg",
+            "key": "scpaderborn|elversberg"
+          }
+        ]
+      },
+      "MLS": {
+        "sport_key": "soccer_usa_mls",
+        "odds_events": 3,
+        "d1_rows": 3,
+        "d1_priced": 1,
+        "d1_priced_late": 0,
+        "d1_missing": 2,
+        "odds_events_in_window": 3,
+        "matched": 0,
+        "priceable": 0,
+        "slate_matched": 0,
+        "key_substituted": [],
+        "unmatched": [
+          {
+            "d1_home": "Vancouver Whitecaps FC",
+            "d1_away": "TBC Away",
+            "d1_key": "vancouverwhitecapsfc|tbcaway",
+            "start_time": null,
+            "finalized": false
+          },
+          {
+            "d1_home": "FC Dallas",
+            "d1_away": "TBC Away",
+            "d1_key": "fcdallas|tbcaway",
+            "start_time": null,
+            "finalized": false
+          }
+        ],
+        "odds_sample": [
+          {
+            "odds_home": "Charlotte FC",
+            "odds_away": "FC Cincinnati",
+            "key": "charlottefc|fccincinnati"
+          },
+          {
+            "odds_home": "FC Dallas",
+            "odds_away": "St. Louis City SC",
+            "key": "fcdallas|stlouiscitysc"
+          },
+          {
+            "odds_home": "Vancouver Whitecaps FC",
+            "odds_away": "San Jose Earthquakes",
+            "key": "vancouverwhitecapsfc|sanjoseearthquakes"
+          }
+        ]
+      }
+    },
+    "sports_compared": [
+      "CFB",
+      "NFL",
+      "Bundesliga",
+      "MLS"
+    ]
+  },
+  "verdict": {
+    "CFB": "ALL_PRICED: 5 of 5 rows carry an opening line (vendor had 4 events)",
+    "NFL": "NO_ROWS_AT_ALL: the archive holds no americanfootball_nfl rows on 2026-12-05, and the vendor lists 11 events for it",
+    "Bundesliga": "NO_JOIN_EVIDENCE: 1 unpriced rows, all finished or under way, so the live feed cannot say whether the join solves them; 5 of 6 rows already priced (0 after kickoff); slate matcher 0",
+    "MLS": "NO_JOIN_EVIDENCE: 2 unpriced rows, all finished or under way, so the live feed cannot say whether the join solves them; 1 of 3 rows already priced (0 after kickoff); slate matcher 0"
+  },
+  "failed": [],
+  "error": null
+}
