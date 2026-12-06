@@ -58,6 +58,15 @@ jobs:
           node scripts/mutate-dead-pairs.mjs
           node scripts/seed-dead-pairs.mjs --self-test
 
+      # THE SPEND RECORD MUST BE ABLE TO FAIL BEFORE IT IS ALLOWED TO BE THE RECORD. The ledger above is the fill's state; this
+      # is what the two odds watches subtract as its spend, one row per billed call. A run that wrote it wrongly, or not at all,
+      # leaves the next window under-counted and reads as a breach (docs/CC-CMD-2026-12-06-rebuy-erases-earlier-spend-from-the-
+      # watches.md: the first re-buy of any pair lost 300 credits from the record). The check runs the real statements in SQLite.
+      - name: The spend record can fail
+        run: |
+          node scripts/check-fill-spend.mjs
+          node scripts/mutate-fill-spend.mjs
+
       # NO `if: always()` ON THIS STEP. It was here from the workflow's first commit (59d1f38b, 2026-09-15), before
       # any gate stood in front of it, and it outlived the gate: a red check, mutation run or self-test above still let
       # this step run, and with `apply` it spent 20 credits a pair on logic that had just failed its own checks
