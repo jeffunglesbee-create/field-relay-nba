@@ -1,0 +1,25 @@
+{
+ "meta": {
+  "startedAt": "2026-12-06T14:01:58.940Z",
+  "dry": true,
+  "sport": "cfb",
+  "finishedAt": "2026-12-06T14:02:20.689Z",
+  "failure": null
+ },
+ "cfb": {
+  "rows_without_note": 887,
+  "dates_read": 58,
+  "events_on_boards": 891,
+  "rows_on_a_board": 887,
+  "rows_with_a_note_to_write": 0,
+  "rows_written": 0,
+  "rows_already_filled_when_written": 0,
+  "rows_without_note_on_espn": 887,
+  "rows_not_on_their_days_board": 0,
+  "after": {
+   "rows_total": 901,
+   "rows_with_note": 14
+  },
+  "sample": []
+ }
+}
