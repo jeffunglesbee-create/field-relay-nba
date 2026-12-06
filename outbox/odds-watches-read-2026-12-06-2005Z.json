@@ -1,0 +1,51 @@
+{
+  "captured_at": "2026-12-06T20:06Z",
+  "for": "the 20:02Z daily read of the odds and CI watches, run in the live session. It also takes, early, the two reads the 20:15Z check was armed for, and it supersedes the 'not shown' lines of outbox/spend-log-closed-2026-12-06.json (captured 07:45Z, correct then).",
+  "how": "Run lists from the GitHub API (gh api, workflow runs), the committed outbox logs after a git pull at 20:03Z, the relay's /budget/odds?date=2026-12-06 through probe_relay_route, and read-only D1 queries on field-archive (cc49101c-0569-4d41-8e7a-be139cde4f26). No credit was spent and nothing was dispatched.",
+  "pairing_rate_watch_first_reading_through_the_spend_log": {
+    "run": 47688652159,
+    "log": "outbox/odds-pairing-rate-20261206T190014Z.log",
+    "window": "since the last reading, 24 h (previous log outbox/odds-pairing-rate-20261205T190141Z.log, utc 2026-12-05T19:01:41.403Z)",
+    "provider_billed": 5051,
+    "our_ledger_charged": 501,
+    "escaped_the_ledger": 4550,
+    "known_ci_spend": "4540 (216 CI rows)",
+    "of_which_the_fill": "4300 (215 call(s), odds_fill_spend)",
+    "unexplained": 10,
+    "tolerance": 253,
+    "verdict": "PASS"
+  },
+  "the_premise_tested_before_it_was_published": {
+    "claim": "the fill share the watch printed is the spend log's own sum of that window, and the old ledger would have read it lower",
+    "d1_read_at": "2026-12-06T20:06Z, window [2026-12-05T19:01:41.403Z, 2026-12-06T19:00:14.432Z)",
+    "spend_log": { "credits": 4300, "calls": 215 },
+    "old_ledger_odds_fill_dead_pairs_by_measured_at": { "credits": 3920, "rows": 196 },
+    "computed_not_run": "known CI spend would be 4,540 - 380 = 4,160 and UNEXPLAINED 4,550 - 4,160 = 390 against tolerance 253, a failure; with the spend log it is 10 and PASS. The 380 is the two re-buys (300 Bundesliga, 80 EFL Cup), whose ledger rows overwrote purchases already inside the window. The daily-vs-vendor watch's 07:21Z reading showed the same 4,300 and 215 calls over a window that opens at 2026-12-05T07:34Z, because every fill since 22:50Z on 12-05 falls inside both windows."
+  },
+  "opening_odds": {
+    "stamped_by": { "workflow": "odds-backfill.yml", "run": 47686208853, "created_at": "2026-12-06T18:35:29Z", "conclusion": "success", "after_both_purchases": "the EFL Cup rows were written at 03:33Z" },
+    "query": "SELECT count(*) AS still_null FROM regular_season_games WHERE id IN (SELECT game_id FROM odds_history WHERE id LIKE '%_targeted' AND created_at >= '2026-12-05 22:50:00') AND opening_odds IS NULL",
+    "before": 374,
+    "after": 0,
+    "targeted_odds_history_rows": 374,
+    "efl_cup_games_stamped": "4 of 4"
+  },
+  "the_other_watches_today": {
+    "odds_daily_vs_vendor": { "run": 47622440682, "log": "outbox/odds-daily-vs-vendor-2026-12-06T0721.log", "verdict": "tracks-the-bill", "residual": 10, "tolerance": 256, "next_expected": "about 07:20Z on 2026-12-07; the two runs before this one were the refusal-streak failures of 12-04 and 12-05" },
+    "odds_attribution_gap": { "run": 47682000780, "created_at": "2026-12-06T17:55:01Z", "closed_day": "2026-12-05", "used": 630, "by_site_sum": 630, "unaccounted": 0, "verdict": "ok" },
+    "odds_site_drift": { "run": 47662785226, "created_at": "2026-12-06T14:45:50Z", "used": 249, "by_site_sum": 249, "gap": 0, "verdict": "inconclusive over 1 interval (gap-did-not-grow)" },
+    "undeployed_src_watch": { "run": 47649798507, "created_at": "2026-12-06T12:32:00Z", "conclusion": "success" },
+    "silently_dead_crons": {
+      "newest_run": { "id": 47565109158, "created_at": "2026-12-05T20:23:19Z", "conclusion": "success" },
+      "today": "no run dated 2026-12-06 at 20:04Z, 469 min after its 12:15 slot",
+      "measured_delays_after_the_slot_min": { "2026-11-27": 534, "2026-11-28": 461, "2026-11-29": 491, "2026-12-04": 508, "2026-12-05": 488 },
+      "reading": "late, inside the measured range, not dead; re-read armed for 21:15Z (trigger trig_01EXw5DZ9giEDFkzFPq34xsb), 6 min after the worst measured delay"
+    },
+    "budget_odds_today_running_day": { "date": "2026-12-06", "used": 387, "ceiling": 3800, "by_site_sum": 387, "unaccounted": 0, "refusals": 0, "degraded_open_events": 0, "provider_requests_used": 7387, "checked_at": "2026-12-06T20:03:24Z" }
+  },
+  "triggers_amended": [
+    "trig_01Br5AvFmbTB5RbMVKGe4JWE (the daily read): the figures this session made stale were corrected from today's measurements (the fill plan and its 10-pair recommendation of 2026-09-18, the pairing tolerance of 120, the three-day done condition ruled met on 2026-10-18, the dead-cron delay); everything else is word for word.",
+    "trig_01EfyPPWcLXMAdfXdfBc7ySe (20:15Z): reduced to confirming the two reads recorded here; read-only."
+  ],
+  "coverage_rule_91": "One reading of each watch is one closed day of each. The pairing-rate watch's 'games paired since' printed -38 (a difference of two rolling totals, not touched here). The 00:12Z probe of 10 credits is in no record and sits inside every tolerance. The silently-dead-crons watch's 12:15 run had not happened when this was written."
+}
