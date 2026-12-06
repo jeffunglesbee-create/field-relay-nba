@@ -283,7 +283,7 @@ const M = [
   [INDEX, 'cbb labelled WNBA (the adapter default)', "wnba: 'WNBA', cbb: 'NCAAM' })", "wnba: 'WNBA' })"],
   [INDEX, 'cbb labelled NCAAF', "cbb: 'NCAAM' })", "cbb: 'NCAAF' })"],
   [INDEX, 'the home rank is the away rank', "...(isCbb ? { curatedRank: home.curatedRank?.current ?? null } : {}),", "...(isCbb ? { curatedRank: away.curatedRank?.current ?? null } : {}),"],
-  [INDEX, 'the away rank is the home rank', "curatedRank: away.curatedRank?.current ?? null } : {}),\n        },\n        periodNum", "curatedRank: home.curatedRank?.current ?? null } : {}),\n        },\n        periodNum"],
+  [INDEX, 'the away rank is the home rank', "...(isCbb ? { curatedRank: away.curatedRank?.current ?? null } : {}),", "...(isCbb ? { curatedRank: home.curatedRank?.current ?? null } : {}),"],
   [INDEX, 'the rank is the whole object, not the number', "...(isCbb ? { curatedRank: home.curatedRank?.current ?? null } : {}),", "...(isCbb ? { curatedRank: home.curatedRank ?? null } : {}),"],
   [INDEX, 'an unranked team is 0, not the 99 ESPN sends', "...(isCbb ? { curatedRank: home.curatedRank?.current ?? null } : {}),", "...(isCbb ? { curatedRank: (home.curatedRank?.current === 99 ? 0 : home.curatedRank?.current) ?? null } : {}),"],
   [INDEX, 'the rank on every basketball sport', "...(isCbb ? { curatedRank: home.curatedRank?.current ?? null } : {}),", "...({ curatedRank: home.curatedRank?.current ?? null }),"],

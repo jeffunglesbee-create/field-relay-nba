@@ -261,8 +261,8 @@ const MUTATIONS = [
     "const situation = (sit || isHalftime) ? {",
     "const situation = sit ? {"]]],
   ['basketball halftime is live but never flagged', [[
-    "isHalftime: stt === 'STATUS_HALFTIME',\n    } : null;\n\n    return {\n        id:          `espn:${ev.id}`,\n        espnEventId: ev.id,\n        sport:       sportKey,",
-    "isHalftime: false,\n    } : null;\n\n    return {\n        id:          `espn:${ev.id}`,\n        espnEventId: ev.id,\n        sport:       sportKey,"]]],
+    "isHalftime: stt === 'STATUS_HALFTIME',\n    } : null;",
+    "isHalftime: false,\n    } : null;"]]],
   ['a postponed game reads as final', [[
     "stt === 'STATUS_FINAL'                              ? (sportKey === 'nba' ? 'final' : 'post')",
     "stt === 'STATUS_FINAL' || st.type?.state === 'post' ? (sportKey === 'nba' ? 'final' : 'post')"]]],
