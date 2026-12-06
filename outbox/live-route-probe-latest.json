@@ -1,14 +1,16 @@
 {
-  "probed_at_utc": "20261130T184425Z",
+  "probed_at_utc": "20261206T232008Z",
   "base": "https://field-relay-nba.jeffunglesbee.workers.dev",
-  "date": "2026-11-30",
+  "date": "2026-12-06",
   "calls": [
     "/nhl-stats/shiftcharts?cayenneExp=gameId%3D2026020053&final=1",
     "/nhl-stats/team/summary?limit=-1&cayenneExp=seasonId%3D20262027%20and%20gameTypeId%3D2",
+    "/nhl/v1/skater-stats-leaders/20252026/2?categories=points,goals,assists&limit=10",
+    "/nhl/v1/goalie-stats-leaders/20252026/2?categories=wins,goalsAgainstAverage,savePctg&limit=10",
     "/nhl-stats/zzz-not-a-real-prefix",
-    "/bsd/events/by-date?date=2026-11-30",
-    "/bsd/events/654811/lineups",
-    "/bsd/events/654811/broadcasts"
+    "/bsd/events/by-date?date=2026-12-06",
+    "/bsd/events/656636/lineups",
+    "/bsd/events/656636/broadcasts"
   ],
   "findings": [
     {
@@ -28,12 +30,20 @@
       "rows": 32,
       "seasonId": "20262027",
       "fields": {
-        "powerPlayPct": 0.242424,
-        "penaltyKillPct": 0.756411,
-        "faceoffWinPct": 0.491696,
+        "powerPlayPct": 0.256756,
+        "penaltyKillPct": 0.791209,
+        "faceoffWinPct": 0.490284,
         "teamFullName": "Washington Capitals"
       },
       "xState": "vendor"
+    },
+    {
+      "name": "/nhl/v1/*-stats-leaders serves readable skater and goalie rows",
+      "verdict": "PASS",
+      "skaterStatus": 200,
+      "goalieStatus": 200,
+      "skOk": true,
+      "gkOk": true
     },
     {
       "name": "/nhl-stats/* refuses a path outside the allow-list, in its own words",
@@ -48,24 +58,24 @@
       "name": "/bsd/events/by-date discovers an event id",
       "verdict": "PASS",
       "status": 200,
-      "rows": 21,
-      "eventId": 654811
+      "rows": 50,
+      "eventId": 656636
     },
     {
       "name": "/bsd/events/:id/lineups states one of four",
       "verdict": "PASS",
       "status": 200,
       "routeState": "answered",
-      "xLineupState": "predicted",
+      "xLineupState": "confirmed",
       "xLineupFill": "served",
-      "xLineupBeta": "true"
+      "xLineupBeta": "false"
     },
     {
       "name": "/bsd/events/:id/broadcasts states territory coverage",
       "verdict": "PASS",
       "status": 200,
-      "rows": 0,
-      "xTerritory": "0/0",
+      "rows": 50,
+      "xTerritory": "50/50",
       "channelId": null
     },
     {
@@ -75,10 +85,10 @@
     }
   ],
   "summary": {
-    "pass": 6,
+    "pass": 7,
     "fail": 0,
     "unmeasured": 1,
-    "surfaces": 7
+    "surfaces": 8
   },
   "coverage_note": "4 route blocks, 6 surfaces. The odds-refusal document ships no route."
 }
