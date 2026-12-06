@@ -698,6 +698,25 @@ const board = async (sport, events, date = '2026-12-01') => {
      [E.halftime, E.inProgress, E.rankedFinal, E.overtimeFinal].map(e => idsOf(e.id)), [['26', '2483'], ['57', '150'], ['12', '2443'], ['61', '103']]);
   eq('V10b ... and each is what the raw event says for that side (read off the captured events, not off the adapter), all five games including the canceled one',
      [E.halftime, E.inProgress, E.canceled, E.rankedFinal, E.overtimeFinal].map(e => idsOf(e.id)), [E.halftime, E.inProgress, E.canceled, E.rankedFinal, E.overtimeFinal].map(rawIds));
+  // color and alternateColor (2026-12-06, CONTRACTS.md "FieldGame home/away color and alternateColor"): ESPN's own brand hexes as sent on `team.color` / `team.alternateColor`, forwarded per side for cbb only as a
+  // lower-cased 6-hex string without '#', or null. The literal values below are the captured events' own (read off outbox/fixture-cbb-espn-live-2026-12-01.json: 10 of the 10 competitors in the five events carried
+  // both), so the assertion is not a comparison of the output with itself; V11b compares against the raw events, so a home/away swap fails there.
+  const colsOf = (id) => [g[id].home.color, g[id].home.alternateColor, g[id].away.color, g[id].away.alternateColor];
+  const rawCols = (e) => ['home', 'away'].flatMap(side => { const t = e.competitions[0].competitors.find(c => c.homeAway === side).team; return [t.color, t.alternateColor]; });
+  eq('V11 color and alternateColor are ESPN\'s brand hexes as sent, per side: halftime UCLA 2774ae/f2a900 v Oregon 00934b/fff41b, in progress Florida 0021a5/fa4616 v Duke 00539b/ffffff, ranked final Arizona cc0033/003366 v LSU New Orleans 461d7c/fdd023, overtime final Georgia ba0c2f/2c2a29 v Boston College 8c2232/dbcca6',
+     [E.halftime, E.inProgress, E.rankedFinal, E.overtimeFinal].map(e => colsOf(e.id)),
+     [['2774ae', 'f2a900', '00934b', 'fff41b'], ['0021a5', 'fa4616', '00539b', 'ffffff'], ['cc0033', '003366', '461d7c', 'fdd023'], ['ba0c2f', '2c2a29', '8c2232', 'dbcca6']]);
+  eq('V11b ... and each is what the raw event says for that side (read off the captured events, not off the adapter), all five games including the canceled one (Creighton 005ca9/6cadde v Oral Roberts 002462/dac792)',
+     [E.halftime, E.inProgress, E.canceled, E.rankedFinal, E.overtimeFinal].map(e => colsOf(e.id)), [E.halftime, E.inProgress, E.canceled, E.rankedFinal, E.overtimeFinal].map(rawCols));
+  // SYNTHETIC (every real competitor carried both, as 6 lower-case hex digits): what the adapter does with a value that is not a 6-digit hex. Upper case is a hex and is lower-cased; a leading '#', five or eight
+  // digits, a non-hex letter, an empty string, a number and an absent key are each null, never passed on, and the key is present on both sides either way (a client reading `side.color` gets null).
+  const weird = (id, homeTeam, awayTeam) => ({ ...E.inProgress, id, competitions: [{ ...E.inProgress.competitions[0], competitors: E.inProgress.competitions[0].competitors.map(t => t.homeAway === 'home' ? { ...t, team: { ...t.team, ...homeTeam } } : { ...t, team: { ...t.team, ...awayTeam } }) }] });
+  const dropKey = (team, k) => { const { [k]: _gone, ...rest } = team; return rest; };
+  const cw = await board('cbb', [weird('syn-col1', { color: '0021A5', alternateColor: '#fa4616' }, { color: 'fa4616ff', alternateColor: 'fa461' }), weird('syn-col2', { color: 'gggggg', alternateColor: 123456 }, { color: '', alternateColor: null }), { ...weird('syn-col3', {}, {}), competitions: [{ ...E.inProgress.competitions[0], competitors: E.inProgress.competitions[0].competitors.map(t => ({ ...t, team: dropKey(dropKey(t.team, 'color'), 'alternateColor') })) }] }]);
+  eq('V11c SYNTHETIC (every real competitor carried both): upper case is lower-cased; a leading #, eight digits, five digits, a non-hex word, a number, an empty string, a null and an absent key are each null',
+     [cw.status, cw.games.map(x => [x.home.color, x.home.alternateColor, x.away.color, x.away.alternateColor])],
+     [200, [['0021a5', null, null, null], [null, null, null, null], [null, null, null, null]]]);
+  eq('V11d ... and the key is present on both sides in every case (null, not an omitted key that passes for it)', cw.games.map(x => ['color', 'alternateColor'].map(k => [k in x.home, k in x.away])), [[[true, true], [true, true]], [[true, true], [true, true]], [[true, true], [true, true]]]);
 }
 // The other fields, against what ESPN sent (read off the raw events, not off the adapter).
 {
@@ -744,6 +763,8 @@ const board = async (sport, events, date = '2026-12-01') => {
   eq('V7h ... and none of the four other boards (WNBA, NBA, AFL, NFL) has a cbbd block in its envelope or on any side: the vendor values are cbb only', [w, n, af, f].map(b => [b.games.length, 'cbbd' in (b.body || {}), b.games.some(x => 'cbbd' in x.home || 'cbbd' in x.away)]), [[5, false, false], [2, false, false], [4, false, false], [0, false, false]]);
   eq('V7g the three other sports on the basketball adapter carry NO teamId key on either side (it is cbb only, like curatedRank): WNBA, NBA and AFL boards of five, two and four live games',
      [w, n, af].map(b => [b.games.length, b.games.some(x => 'teamId' in x.home || 'teamId' in x.away)]), [[5, false], [2, false], [4, false]]);
+  eq('V7i the three other sports on the basketball adapter carry NO color or alternateColor key on either side (cbb only, like teamId and curatedRank): WNBA, NBA and AFL boards of five, two and four live games, whose captured team has both',
+     [w, n, af].map(b => [b.games.length, b.games.some(x => 'color' in x.home || 'color' in x.away || 'alternateColor' in x.home || 'alternateColor' in x.away)]), [[5, false], [2, false], [4, false]]);
 }
 
 // ═════════════════════════ /v2/games?sport=cbb: the vendor's values on each side (2026-12-02) ═══════════════════════════════════════════
