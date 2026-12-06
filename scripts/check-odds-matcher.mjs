@@ -718,7 +718,8 @@ eq('gap from a "+00:00" kickoff', kickoffGapMinutes({ start_time: '2026-08-08T01
 // "Gladbach" @ "Stuttgart" and the vendor holds "Borussia Monchengladbach" @ "VfB Stuttgart" at the same instant
 // (2026-10-23T18:30Z), and it lists Cologne as "1. FC Köln". The matcher had no way to read either: stage 2's side rule
 // (couldAbbreviate) refuses both, correctly, because "gladbach" is the tail of the vendor's second token and "cologne" is another
-// language. Eight Bundesliga games stayed unpriced for it, each with Gladbach (six) or Cologne (two) on one side.
+// language. Eighteen Bundesliga games stayed without an odds_history row for it (eight alone in their pair, ten left over in
+// seven partial pairs), every one with Gladbach or Cologne on a side (regular_season_games, read 2026-12-06).
 const BL = JSON.parse(fs.readFileSync('outbox/fixture-bundesliga-2026-10-23.json', 'utf8'));
 console.log(`\nJ. ${BL.sport} ${BL.date}  (${BL.archive.length} archive row, ${BL.vendor.length} vendor events, snapshot ${BL.snapshot_timestamp})`);
 const GLAD_V = BL.vendor.find(e => e.home_team === 'VfB Stuttgart' && e.away_team === 'Borussia Monchengladbach');
@@ -738,23 +739,37 @@ const s10_23 = matchSlate(BL.archive, BL.vendor, BL.date);
 eq('...and the slate pairs it in stage 1, with none left to eliminate', `${s10_23.byGameId.size}/${s10_23.stage1}/${s10_23.stage2}`, '1/1/0');
 eq('...at a kickoff that agrees to the minute', kickoffGapMinutes(BL.archive[0], GLAD_V), 0);
 
-// All eight games the fill left unpriced (regular_season_games, read 2026-12-05), with the vendor names the fixture shows.
+// All eighteen games with no odds_history row (regular_season_games, read 2026-12-06), with the vendor names the fixture shows:
+// the eight alone in their pair (priced-zero) and the ten left over in seven partial pairs. Each date is one slate with every
+// leftover game of that date on it, so two games sharing a date must claim two different events.
 const NAMES_V = { Stuttgart: 'VfB Stuttgart', Frankfurt: 'Eintracht Frankfurt', Hamburg: 'Hamburger SV', Bremen: 'Werder Bremen',
-  Leverkusen: 'Bayer Leverkusen', Dortmund: 'Borussia Dortmund', Paderborn: 'SC Paderborn', Gladbach: 'Borussia Monchengladbach', Cologne: '1. FC Köln' };
+  Leverkusen: 'Bayer Leverkusen', Dortmund: 'Borussia Dortmund', Paderborn: 'SC Paderborn', Gladbach: 'Borussia Monchengladbach',
+  Cologne: '1. FC Köln', Hoffenheim: 'TSG Hoffenheim', 'RB Leipzig': 'RB Leipzig', Elversberg: 'Elversberg', Freiburg: 'SC Freiburg',
+  Mainz: 'FSV Mainz 05', Schalke: 'FC Schalke 04' };
 eq('every vendor name used below is one the fixture holds', Object.values(NAMES_V).every(n => BL.vendor.some(e => e.home_team === n || e.away_team === n)), true);
-const LEFT8 = [
-  ['2026-09-04', 'Stuttgart', 'Cologne', '2026-09-04T18:30Z'], ['2026-10-16', 'Frankfurt', 'Cologne', '2026-10-16T18:30Z'],
-  ['2026-10-23', 'Stuttgart', 'Gladbach', '2026-10-23T18:30Z'], ['2026-10-31', 'Gladbach', 'Paderborn', '2026-10-31T14:30Z'],
+const LEFT18 = [
+  ['2026-08-29', 'Cologne', 'Hoffenheim', '2026-08-29T13:30Z'], ['2026-08-29', 'RB Leipzig', 'Gladbach', '2026-08-29T13:30Z'],
+  ['2026-09-04', 'Stuttgart', 'Cologne', '2026-09-04T18:30Z'], ['2026-09-05', 'Gladbach', 'Elversberg', '2026-09-05T13:30Z'],
+  ['2026-09-12', 'Freiburg', 'Gladbach', '2026-09-12T13:30Z'], ['2026-09-12', 'Cologne', 'Bremen', '2026-09-12T16:30Z'],
+  ['2026-09-19', 'Gladbach', 'Mainz', '2026-09-19T13:30Z'], ['2026-09-19', 'Hamburg', 'Cologne', '2026-09-19T13:30Z'],
+  ['2026-10-11', 'Cologne', 'Gladbach', '2026-10-11T13:30Z'], ['2026-10-16', 'Frankfurt', 'Cologne', '2026-10-16T18:30Z'],
+  ['2026-10-18', 'Gladbach', 'Hoffenheim', '2026-10-18T15:30Z'], ['2026-10-23', 'Stuttgart', 'Gladbach', '2026-10-23T18:30Z'],
+  ['2026-10-24', 'Cologne', 'Schalke', '2026-10-24T13:30Z'], ['2026-10-31', 'Gladbach', 'Paderborn', '2026-10-31T14:30Z'],
   ['2026-11-06', 'Hamburg', 'Gladbach', '2026-11-06T19:30Z'], ['2026-11-21', 'Gladbach', 'Dortmund', '2026-11-21T14:30Z'],
   ['2026-11-27', 'Bremen', 'Gladbach', '2026-11-27T19:30Z'], ['2026-12-05', 'Leverkusen', 'Gladbach', '2026-12-05T14:30Z'],
 ];
-const left8 = LEFT8.map(([date, home, away, start]) => {
-  const game = { id: `bl-${date}`, home, away, start_time: start };
-  const ev = { id: `ev-${date}`, home_team: NAMES_V[home], away_team: NAMES_V[away], commence_time: start.replace('Z', ':00Z') };
-  const sl = matchSlate([game], [ev], date);
-  return `${sl.byGameId.size}/${sl.stage1}/${sl.stage2}`;
+eq('every one of the 18 leftover games has Gladbach or Cologne on a side', LEFT18.every(([, h, a]) => [h, a].some(n => n === 'Gladbach' || n === 'Cologne')), true);
+const leftDates = [...new Set(LEFT18.map(g => g[0]))];
+const leftSlates = leftDates.map(date => {
+  const rows = LEFT18.map((g, i) => ({ g, i })).filter(({ g }) => g[0] === date);
+  const games = rows.map(({ g: [, home, away, start], i }) => ({ id: `bl-${i}`, home, away, start_time: start }));
+  const events = rows.map(({ g: [, home, away, start], i }) =>
+    ({ id: `ev-${i}`, home_team: NAMES_V[home], away_team: NAMES_V[away], commence_time: start.replace('Z', ':00Z') }));
+  const sl = matchSlate(games, events, date);
+  return `${sl.byGameId.size}/${sl.stage1}/${sl.stage2} of ${games.length}`;
 });
-eq('ALL EIGHT leftover games pair in stage 1 (the fill read them 0 by name and 0 by elimination)', left8.join(' '), Array(8).fill('1/1/0').join(' '));
+eq(`ALL EIGHTEEN leftover games pair in stage 1, on ${leftDates.length} slates (the fill read the eight single-game pairs 0 by name and 0 by elimination)`,
+  leftSlates.join(' | '), leftDates.map(d => { const n = LEFT18.filter(g => g[0] === d).length; return `${n}/${n}/0 of ${n}`; }).join(' | '));
 
 // Negative controls: an alias adds ONE reading and nothing else.
 eq('"Gladbach" is not Dortmund', nameMatches('Gladbach', 'Borussia Dortmund'), false);
@@ -785,7 +800,7 @@ const plainReads = (an, vn) => {
 };
 // Every archive-side and vendor-side name of every committed corpus: CFB, MLB, the Bundesliga payload, the 776 stored pairs.
 const ARCH_NAMES = [...new Set([...fx.archive, ...mlb.archive, ...BL.archive].flatMap(g => [g.home, g.away])
-  .concat(pairs.flatMap(p => [p.a_home, p.a_away]), LEFT8.flatMap(([, home, away]) => [home, away])).filter(Boolean))];
+  .concat(pairs.flatMap(p => [p.a_home, p.a_away]), LEFT18.flatMap(([, home, away]) => [home, away])).filter(Boolean))];
 const VEND_NAMES = [...new Set([...fx.vendor, ...mlb.vendor, ...BL.vendor].flatMap(e => [e.home_team, e.away_team])
   .concat(pairs.flatMap(p => [p.v_home, p.v_away]), Object.values(NAMES_V)).filter(Boolean))];
 const differ = [];
@@ -807,7 +822,7 @@ console.log(`export, each on its own slate. Not seen: a full live payload, and d
 console.log(`Stage 2's side rule: all ${oneSided.length} one-sided pairs stored 2026-09-16 to 2026-10-19 (of ${pairs.length}), each on`);
 console.log(`its own reduced slate, plus ${ABBREV.length} name cases and ${COLLIDE.length} collision slates. Not seen: a full live`);
 console.log(`payload, where a wrong team that shares the first letter (about 5% of name pairs) still passes.`);
-console.log(`Aliases (section J): the two names, on the real 2026-10-23 Bundesliga payload and the eight leftover games; a third needs its own payload.`);
+console.log(`Aliases (section J): the two names, on the real 2026-10-23 Bundesliga payload and the eighteen leftover games; a third needs its own payload.`);
 console.log(`Alias differential: ${ARCH_NAMES.length * VEND_NAMES.length} name pairs (${ARCH_NAMES.length} archive x ${VEND_NAMES.length} vendor, all four committed corpora) against the plain reading. Not seen: a vendor name no corpus holds.`);
 console.log(`Zero ambiguity is measured on a 95-event payload; a larger one has more`);
 console.log(`collision room. No other sport-date has been measured.`);
