@@ -1,5 +1,17 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-06 (handoff verification) — the deploy had been red for one stale mutant anchor; two anchors re-anchored, the colour fields now have a check and 15 mutants
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · no file under `src/` changed. No Odds API credits spent. No ESPN-reading workflow and no Drive upload dispatched (owner's holds).
+**Session doc:** outbox/cc-session-2026-12-06-handoff-verify-deploy-unblock.md (spec: docs/CC-CMD-2026-12-03-datamuse-blocks-the-worker-egress.md, status line corrected)
+
+- **Why the deploy was red:** `2303ed6f`'s colour lines moved two mutation anchors, and a mutant whose anchor is not found fails the run as "not applied" (deploy 47699134104, guards 47699133952: 413 mutations, 412 caught, 1 not applied). `40aba5b5` re-anchored both; the second was invisible in CI and found only by replaying the later deploy steps. Deploy **47708685476** `success`.
+- **Colour fields covered:** `b98babac`, 508 to 513 assertions and 413 to 428 mutants. Measured on Repo guards **47709874755**: `513 of 513 passed`, `428 mutations: 428 caught, 0 survived, 0 harness errors, 0 not applied`.
+- **Probes with their denominators:** NHL leaders `8 of 8 requests answered`, both controls fired; live route probe run 47712579026 `pass 7, fail 0, unmeasured 1, surfaces 8` with check 1c PASS (row 0 of each category only; season 20252026); Datamuse layer-suites `0 datamuse requests, 0 502s, 9 of 9 loads, 18 of 18 requests`.
+- **Process error:** two tree-writing processes ran at once in `src/` and failed five replay steps for a reason unrelated to the change; rerun serially. One tree-touching process at a time.
+- **Observed, not judged:** `/circadian/late` for 2026-12-06 answered `ok:false` at 22:59 UTC in the post-deploy verify.
+- **For the owner:** (1) Datamuse option (e) shipped in `2303ed6f` with no owner decision on record; Task 3 of the CC-CMD is unbuilt and client callers of the route were not checked. (2) `cbb-live-verify.yml` reads ESPN and is held: say go to confirm the colour hexes against tonight's feed.
+
 ## SESSION CLOSE-OUT — 2026-12-06 (latest) — `efl cup buy approved, go 80`: the four EFL Cup games are priced, Boro and Spurs read in real vendor payloads, and the spend log's writer made its first real purchase
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · no code changed. **80 Odds API credits were spent, on the owner's `go 80`; nothing since.**
