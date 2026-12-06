@@ -54,6 +54,18 @@ Cache: 1800 s (a team aggregate changes once per game).
 
 ---
 
+## GET /nhl/v1/{skater,goalie}-stats-leaders/{season}/{gameType} (relay passthrough to api-web.nhle.com)
+
+Producer: the `/nhl/*` route in `src/index.js` (`NHL_ALLOWED_PREFIXES`), proxying `https://api-web.nhle.com`.
+Added 2026-12-06 (`docs/CC-CMD-2026-12-04-nhl-leaders-allowlist.md`, Task 3, after `jubilant-bassoon` derived the season).
+
+- Skater: `/nhl/v1/skater-stats-leaders/{YYYYYYYY}/{2|3}?categories=points,goals,assists&limit=10`
+- Goalie: `/nhl/v1/goalie-stats-leaders/{YYYYYYYY}/{2|3}?categories=wins,goalsAgainstAverage,savePctg&limit=10`
+- `gameType=3` (playoffs) returns `200` with empty category arrays (`[]`) until playoffs start.
+- Cache: `900 s` (`NHL_CACHE_TTL_LEADERS`, matching the client's 15-minute cache).
+
+---
+
 ## bracket:updated (WebSocket)
 
 Producer: BracketDO (`src/bracket-do.js`)
@@ -948,6 +960,11 @@ FieldGame.home.curatedRank / FieldGame.away.curatedRank: number | null
   other sport adapters, since ESPN's curatedRank convention is specific to
   American football / basketball ranking polls.
 ```
+
+## FieldGame home/away `color` and `alternateColor` (`cbb` only, ESPN adapter)
+
+Producer: `adaptESPNBasketball(ev, 'cbb')`, `src/index.js` — `field-tonight/docs/CC-CMD-2026-12-02-cbb-team-colours.md`.
+Each `cbb` side carries `color: string | null` and `alternateColor: string | null` (lowercased 6-hex string without `#`, or `null` if omitted or malformed). Not added to other sports on `adaptESPNBasketball`.
 
 Consumer: jubilant-bassoon's `isFeaturedTierGame` (rank ≤25 signal), which
 reads `g.homeCuratedRank`/`g.awayCuratedRank` on the client's schedule

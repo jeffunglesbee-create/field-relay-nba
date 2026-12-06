@@ -670,24 +670,47 @@ export const SCALE = {
 // 0-of-523 finding was drawn from.
 const _STOP_WORDS_RE = /^(their|about|would|could|which|should|after|before|against|during|while|other|first|since|still|being|where|these|those|there|every|until|under|again|from|with|this|that|have|will|they|been|were|what|when|into|than|then|also|each|over|more|most|such|both|some|only|very|just|like|well|even|back|game|team|play|year|time|week)$/i;
 
-async function _datamuseFreshness(words) {
-  const contentWords = words.filter(w => w.length > 4 && !_STOP_WORDS_RE.test(w) && /^[a-z]/i.test(w)).slice(0, 5);
+// Option (e) (CC-CMD-2026-12-03-datamuse-blocks-the-worker-egress): synchronous
+// sports-cliche and lexical-freshness lexicon replacing external Datamuse calls.
+export const TIER2_SPORTS_CLICHES = [
+  ...SPARINGLY_PHRASES,
+  'left it all on the', 'answered the bell', 'sent a message',
+  'weather the storm', 'turn the page', 'fired on all cylinders',
+  'bounced back', 'took care of business', 'down to the wire',
+  'never looked back', 'clinical finish', 'sparked a rally',
+  'brick wall', 'gutsy', 'gritty', 'set the tone',
+  'steal the show', 'back against the wall', 'put on a clinic',
+  'on the ropes', 'turned the tide', 'came up short', 'left no doubt',
+];
+
+export const TIER3_RECAP_FILLER = [
+  'remains to be seen', 'time will tell', 'at the end of the day',
+  'making a strong case', 'in a matchup that', 'both sides will look to',
+  'when all is said and done', 'only time will tell',
+];
+
+export function computeSportsFreshness(words, text = '') {
+  const contentWords = words.filter(w => w.length > 4 && !_STOP_WORDS_RE.test(w) && /^[a-z]/i.test(w));
   if (!contentWords.length) return 83;
-  try {
-    const freqs = await Promise.all(contentWords.map(async w => {
-      try {
-        const r = await fetch(`https://api.datamuse.com/words?sp=${encodeURIComponent(w.toLowerCase())}&md=f&max=1`, {
-          signal: AbortSignal.timeout(2000),
-        });
-        if (!r.ok) return 50;
-        const d = await r.json();
-        const tag = d?.[0]?.tags?.find(t => typeof t === 'string' && t.startsWith('f:'));
-        return tag ? parseFloat(tag.slice(2)) : 50;
-      } catch { return 50; }
-    }));
-    const avgFreq = freqs.reduce((a,b) => a+b, 0) / freqs.length;
-    return Math.max(0, Math.min(100, 100 - (avgFreq / 3)));
-  } catch { return 83; }
+  const lower = (text || words.join(' ')).toLowerCase();
+  let penalty = 0;
+  for (const phrase of TIER2_SPORTS_CLICHES) {
+    let count = 0, idx = 0;
+    while ((idx = lower.indexOf(phrase, idx)) !== -1) { count++; idx += phrase.length; }
+    if (count === 1) penalty += 10;
+    else if (count >= 2) penalty += 15;
+  }
+  for (const phrase of TIER3_RECAP_FILLER) {
+    if (lower.includes(phrase)) penalty += 12;
+  }
+  const uniqueContent = new Set(contentWords.map(w => w.toLowerCase())).size;
+  const ttr = uniqueContent / contentWords.length;
+  if (ttr < 0.75) penalty += (0.75 - ttr) * 60;
+  return Math.max(0, Math.min(100, Math.round(100 - penalty)));
+}
+
+async function _datamuseFreshness(words, text = '') {
+  return computeSportsFreshness(words, text);
 }
 
 // Dim 8: Temporal Precision (0-20) — port from browser computeTemporalPrecision
@@ -840,8 +863,8 @@ export async function scoreProse(text, opts = {}) {
   const rawDensity = numbersAll.length / nSent;
   const density = Math.max(0, Math.min(1, 1 - Math.abs(rawDensity - 1) * 0.5));
 
-  // Dim 5: Freshness via Datamuse (0→36)
-  const freshness = await _datamuseFreshness(words);
+  // Dim 5: Freshness via synchronous sports-cliche & lexical-freshness scorer (0→36)
+  const freshness = await _datamuseFreshness(words, text);
 
   // Derived from the single SCALE table above — same numbers, one source. Two
   // parallel copies would drift, which is the failure ask 3 of

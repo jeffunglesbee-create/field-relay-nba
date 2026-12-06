@@ -1,6 +1,7 @@
-name               = "field-deploy"
-main               = "src/index.js"
-compatibility_date = "2026-05-18"
+name                = "field-deploy"
+main                = "src/index.js"
+compatibility_date  = "2026-05-18"
+compatibility_flags = ["global_fetch_strictly_public"]
 
 # NO SECRETS REQUIRED — Courier v3 is stateless.
 # Auth uses the caller's GitHub PAT directly (validated server-side via api.github.com/user).

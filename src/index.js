@@ -429,6 +429,7 @@ const NHL_BASE = 'https://api-web.nhle.com';
 const NHL_CACHE_TTL_LIVE     = 30;    // scoreboard + gamecenter — live match data
 const NHL_CACHE_TTL_SCHEDULE = 300;   // schedule — changes infrequently
 const NHL_CACHE_TTL_STANDINGS= 3600;  // standings — once per day at most
+const NHL_CACHE_TTL_LEADERS  = 900;   // skater/goalie leaders — 15 min (matches client cache)
 const NHL_HEADERS = {
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
     'Referer':    'https://www.nhl.com/',
@@ -447,8 +448,10 @@ const NHL_ALLOWED_PREFIXES = [
     '/v1/standings/',       // /v1/standings/2026-05-20
     '/v1/gamecenter/',      // /v1/gamecenter/{id}/boxscore|landing|play-by-play|right-rail
     '/v1/score/',           // /v1/score/{date}
-    '/v1/draft/picks/',     // /v1/draft/picks/{year}/{round}
-    '/v1/draft/rankings/',  // /v1/draft/rankings/{year}/{category}
+    '/v1/draft/picks/',          // /v1/draft/picks/{year}/{round}
+    '/v1/draft/rankings/',       // /v1/draft/rankings/{year}/{category}
+    '/v1/skater-stats-leaders/', // /v1/skater-stats-leaders/{season}/{gameType}?categories=...
+    '/v1/goalie-stats-leaders/', // /v1/goalie-stats-leaders/{season}/{gameType}?categories=...
 ];
 function nhlAllowed(path) {
     if (NHL_ALLOWED_EXACT.includes(path)) return true;
@@ -501,6 +504,7 @@ function nhlStatsAllowed(path) {
 function nhlCacheTtl(path) {
     if (path.startsWith('/v1/standings')) return NHL_CACHE_TTL_STANDINGS;
     if (path.startsWith('/v1/schedule')) return NHL_CACHE_TTL_SCHEDULE;
+    if (path.startsWith('/v1/skater-stats-leaders/') || path.startsWith('/v1/goalie-stats-leaders/')) return NHL_CACHE_TTL_LEADERS;
     return NHL_CACHE_TTL_LIVE; // scoreboard/now, gamecenter, score
 }
 
@@ -1956,6 +1960,7 @@ function adaptESPNBasketball(ev, sportKey = 'wnba') {
         isHalftime: stt === 'STATUS_HALFTIME',
     } : null;
 
+    const validHex = v => (typeof v === 'string' && /^[0-9a-fA-F]{6}$/.test(v)) ? v.toLowerCase() : null;
     return {
         id:          `espn:${ev.id}`,
         espnEventId: ev.id,
@@ -1974,6 +1979,7 @@ function adaptESPNBasketball(ev, sportKey = 'wnba') {
             // (every one from a live, final or canceled event: none was scheduled), and on the fullest board 151 of 152 were 99), forwarded as adaptESPNFootball does. Which poll it is, ESPN does not say here.
             // cbb only: the other sports on this adapter have none.
             ...(isCbb ? { curatedRank: home.curatedRank?.current ?? null } : {}),
+            ...(isCbb ? { color: validHex(home.team?.color), alternateColor: validHex(home.team?.alternateColor) } : {}),
         },
         away: {
             name:  away.team?.displayName  || '',
@@ -1981,6 +1987,7 @@ function adaptESPNBasketball(ev, sportKey = 'wnba') {
             score: parseInt(away.score) || 0,
             ...(isCbb ? { teamId: away.team?.id ?? null } : {}),
             ...(isCbb ? { curatedRank: away.curatedRank?.current ?? null } : {}),
+            ...(isCbb ? { color: validHex(away.team?.color), alternateColor: validHex(away.team?.alternateColor) } : {}),
         },
         periodNum:   period,
         periodLabel,

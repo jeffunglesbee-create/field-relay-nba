@@ -156,6 +156,18 @@ console.log(`date    ${today}\n`)
     { status: r.status, routeState: st, rows, seasonId, fields, xState: r.headers['x-nhlstats-state'] ?? null })
 }
 
+// 1c — /nhl/v1/skater-stats-leaders/ and /nhl/v1/goalie-stats-leaders/ (docs/CC-CMD-2026-12-04-nhl-leaders-allowlist.md).
+{
+  const skR = await get('/nhl/v1/skater-stats-leaders/20252026/2?categories=points,goals,assists&limit=10')
+  const gkR = await get('/nhl/v1/goalie-stats-leaders/20252026/2?categories=wins,goalsAgainstAverage,savePctg&limit=10')
+  const hasReadable = (body, cats) => !!body && cats.every(c => Array.isArray(body[c]) && body[c].length > 0 && typeof body[c][0]?.value === 'number' && body[c][0]?.teamAbbrev && body[c][0]?.lastName?.default)
+  const skOk = skR.status === 200 && hasReadable(skR.body, ['points', 'goals', 'assists'])
+  const gkOk = gkR.status === 200 && hasReadable(gkR.body, ['wins', 'goalsAgainstAverage', 'savePctg'])
+  record('/nhl/v1/*-stats-leaders serves readable skater and goalie rows',
+    skOk && gkOk ? 'PASS' : 'FAIL',
+    { skaterStatus: skR.status, goalieStatus: gkR.status, skOk, gkOk })
+}
+
 // 2 — THE NEGATIVE CONTROL, AND A 403 IS NOT ENOUGH TO PASS IT.
 //
 // Run 38120962865 is why. This control reported PASS while the route above
