@@ -26,6 +26,7 @@ import { readFileSync } from 'node:fs';
 import { backfillSportToOddsKey } from '../src/odds-sport-keys.js';
 import { matchSlate, h2hPrices } from '../src/odds-name-match.js';
 import { classifyPair, excludeDead, heaviestFirst, yieldCurve, migrateLedger, windowFingerprint } from './lib/dead-pairs.cjs';
+import { SPEND_DDL, SPEND_INSERT, spendParams } from './lib/fill-spend.mjs';
 
 const RELAY   = process.env.RELAY_BASE || 'https://field-relay-nba.jeffunglesbee.workers.dev';
 const GATE = process.env.RELAY_SHARED_SECRET;   // no default: an unset secret must 401, not look set
@@ -153,6 +154,10 @@ await d1(
 // Idempotent, and any failure other than "duplicate column" stops the run here,
 // before a ledger read that would mislead (scripts/lib/dead-pairs.cjs, migrateLedger).
 await migrateLedger((sql) => d1(sql, [], { write: true }));
+// THE SPEND LOG, beside the ledger and not in it. The ledger is one row per pair, replaced on a re-buy, so it cannot
+// say what was spent; this is one row per billed call, never replaced, and it is what the two odds watches subtract
+// (scripts/lib/ci-spend.mjs, docs/CC-CMD-2026-12-06-rebuy-erases-earlier-spend-from-the-watches.md).
+await d1(SPEND_DDL, [], { write: true });
 
 let ledger = [];
 try {
@@ -273,6 +278,20 @@ let matchedGames = 0, noH2hMarket = 0;
 // only failures cannot tell "measured, and it was fine" from "never measured",
 // and the second is what the whole plan already assumes about every pair.
 let deadRecorded = 0;
+// ONE ROW PER BILLED CALL, written right after the vendor answered and before the answer is judged, so a pair
+// that fails further down is still on the record: it was billed. A failed write does not stop the run (the
+// credits are spent and the remaining pairs must still be recorded) but it is counted, printed, and turns the
+// run red at the end, because a call missing here is the false breach this table exists to prevent.
+let spendRecorded = 0, spendFailed = 0;
+async function recordSpend(p) {
+  try {
+    await d1(SPEND_INSERT, spendParams(p.sport, p.date, PER_CALL_COST, new Date().toISOString(), 'targeted-odds-fill'), { write: true });
+    spendRecorded++;
+  } catch (e) {
+    spendFailed++;
+    console.log(`      ! SPEND NOT RECORDED for ${p.date} ${p.sport}: ${String(e.message || e).slice(0, 120)}`);
+  }
+}
 async function recordOutcome(p, o) {
   const klass = classifyPair(o);
   try {
@@ -313,6 +332,7 @@ for (const p of plan) {
     + `&date=${p.date}T12:00:00Z`;
   const res = await fetch(url);
   spent += PER_CALL_COST;
+  if (APPLY) await recordSpend(p);
   if (!res.ok) { console.log(`  ${p.date} ${p.sport}: HTTP ${res.status} — skipped`); continue; }
   const payload = await res.json();
   const events = payload?.data || [];
@@ -399,6 +419,12 @@ const residual = matchedGames - inserted - pricelessEvents - noH2hMarket;
 console.log(`\n  games matched   : ${matchedGames}`);
 console.log(`  = priced ${inserted} + unpriced ${pricelessEvents} + no-market ${noH2hMarket}`
   + (residual === 0 ? '   (balances)' : `   UNACCOUNTED ${residual} — a path with no counter`));
+console.log(`\n  spend rows recorded : ${spendRecorded} (${spendRecorded * PER_CALL_COST} credits)`
+  + (spendRecorded * PER_CALL_COST === spent ? '   = credits spent (balances)' : `   != credits spent ${spent}: ${spendFailed} NOT RECORDED`));
+if (APPLY && spendRecorded * PER_CALL_COST !== spent) {
+  console.log(`  THE WATCHES WILL UNDER-COUNT THIS RUN by ${spent - spendRecorded * PER_CALL_COST} credits until its spend rows are written (scripts/backfill-fill-spend.mjs).`);
+  process.exitCode = 1;
+}
 console.log(`\n  outcomes written to odds_fill_dead_pairs : ${deadRecorded}`
   + `   (params ${FP_NOW.params_fp}, matcher ${FP_NOW.matcher_fp})`);
 console.log(`  A 'vendor' class stays dead through any change to our code. A 'matcher'`);

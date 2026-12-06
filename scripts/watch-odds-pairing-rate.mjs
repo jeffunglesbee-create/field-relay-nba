@@ -309,8 +309,10 @@ export function byHourLines(hrs) {
  *  THE BACKFILL IS NOT THE ONLY RUNNER SPENDER THAT RECORDS ITSELF. The
  *  targeted fill (scripts/targeted-odds-fill.mjs) bills the vendor from a
  *  runner the same way and writes no progress row, by design: that table
- *  decides which dates the backfill still owes. It records each pair it buys
- *  in odds_fill_dead_pairs, and knownCiSpend sums both. Until 2026-12-03 only
+ *  decides which dates the backfill still owes. It records each call it bills
+ *  in odds_fill_spend (one row per call, appended; until 2026-12-06 it was
+ *  odds_fill_dead_pairs, one row per pair, which a re-buy overwrote), and
+ *  knownCiSpend sums both. Until 2026-12-03 only
  *  the first was read, so the owner-approved 180-credit fill of that day (vendor
  *  +183, ledger +3) would have read as 180 UNEXPLAINED credits and failed this
  *  watch with a message that says a guard has stopped guarding. */
@@ -997,7 +999,7 @@ if (integrity.state === 'no_baseline') {
   console.log(`      our ledger charged: ${integrity.ledgerDelta}`);
   console.log(`      escaped the ledger: ${integrity.escaped}`);
   console.log(`      known CI spend    : ${integrity.outsideLedger}   (${ci.runs} CI row(s) in window: backfill runs and targeted-fill pairs${ci.undated ? `, ${ci.undated} undated row(s) NOT subtracted` : ''})`);
-  if (ciFill.runs > 0) console.log(`      of which the fill : ${ciFill.credits}   (${ciFill.runs} pair(s), odds_fill_dead_pairs)`);
+  if (ciFill.runs > 0) console.log(`      of which the fill : ${ciFill.credits}   (${ciFill.runs} call(s), odds_fill_spend)`);
   console.log(`      UNEXPLAINED       : ${integrity.unexplained}   (tolerance ${integrity.tolerance})`);
   console.log(`      guard fell open   : ${degrade.state}${degrade.credits === null ? '' : ` — ${degrade.credits} credit(s)`}${
     degrade.state === 'cross-day' ? (degrade.why === 'multi-day'
@@ -1174,7 +1176,7 @@ console.log(`\nCOVERAGE: ${rows.length} progress rows since ${since}, ${series.l
 console.log(`odds_backfill_progress is keyed by DATE, so a date mixing a paired sport with an`);
 console.log(`unpaired one reads as paired — this catches total failure per date, not per sport.`);
 console.log(`KNOWN CI SPEND IS A LOWER BOUND: it sums odds-backfill (odds_backfill_progress) and`);
-console.log(`targeted-odds-fill (odds_fill_dead_pairs), so probes and any runner script that`);
+console.log(`targeted-odds-fill (odds_fill_spend), so probes and any runner script that`);
 console.log(`records nothing are NOT subtracted and UNEXPLAINED is an upper bound on`);
 console.log(`real leakage. Joined on completed_at (the run clock), never on date (the day`);
 console.log(`being backfilled) — a run today writes yesterday's row.`);

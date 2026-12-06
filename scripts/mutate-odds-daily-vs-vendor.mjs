@@ -15,8 +15,9 @@ import fs from 'node:fs';
 const WATCH = 'scripts/watch-odds-daily-vs-vendor.mjs';
 // The lib the watch imports its CI sources from. A mutation names its file; the default is the watch.
 const LIB   = 'scripts/lib/ci-spend.mjs';
-// The script whose table the lib reads. Its side of the contract is pinned by the self-test, so it is mutated here too.
-const PRODUCER = 'scripts/targeted-odds-fill.mjs';
+// The module whose table the lib reads (the fill's spend log: DDL, INSERT, row builder). Its side of the contract is pinned by the self-test, so it is mutated here too.
+// It was scripts/targeted-odds-fill.mjs and the table odds_fill_dead_pairs until 2026-12-06; see docs/CC-CMD-2026-12-06-rebuy-erases-earlier-spend-from-the-watches.md.
+const PRODUCER = 'scripts/lib/fill-spend.mjs';
 const SELF  = [WATCH, '--self-test'];
 // The whole run against a stub relay (the wiring the pure functions cannot show): a mutation is caught if EITHER goes red.
 const RUN   = ['scripts/check-odds-daily-vs-vendor-run.mjs', WATCH];
@@ -317,37 +318,36 @@ const MUTATIONS = [
   // reading as UNEXPLAINED, or for an unreadable source to read as a quiet day. F1-F4 are in the lib; F5-F11 are in the watch's live half and are
   // visible only to the whole-run check (`run: true`), because the self-test never calls the relay.
   { name: 'F1 the targeted fill is dropped from the CI sources', file: LIB,
-    anchor: "  { name: 'targeted-odds-fill',\n    sql: 'SELECT measured_at AS completed_at, credits_spent AS credits_used FROM odds_fill_dead_pairs WHERE measured_at >= ?' },\n",
+    anchor: "  { name: 'targeted-odds-fill',\n    sql: `SELECT spent_at AS completed_at, credits AS credits_used FROM ${SPEND_TABLE} WHERE spent_at >= ?` },\n",
     replace: '',
     catches: 'every approved fill is a 180-credit breach again, and the pairing watch says a guard has stopped guarding' },
 
   { name: 'F2 the fill\'s credits are not aliased to credits_used', file: LIB,
-    anchor: 'credits_spent AS credits_used FROM odds_fill_dead_pairs',
-    replace: 'credits_spent FROM odds_fill_dead_pairs',
+    anchor: 'credits AS credits_used FROM ${SPEND_TABLE}',
+    replace: 'credits FROM ${SPEND_TABLE}',
     catches: 'the rows come back with no credits_used: undated, subtracted as nothing' },
 
   { name: 'F3 the fill\'s timestamp is not aliased to completed_at', file: LIB,
-    anchor: 'SELECT measured_at AS completed_at,',
-    replace: 'SELECT measured_at,',
+    anchor: 'SELECT spent_at AS completed_at,',
+    replace: 'SELECT spent_at,',
     catches: 'the rows come back with no completed_at: undated, subtracted as nothing' },
 
   { name: 'F4 the watch reads a column the fill does not write as its credits', file: LIB,
-    anchor: 'credits_spent AS credits_used',
-    replace: 'events AS credits_used',
+    anchor: 'credits AS credits_used',
+    replace: 'id AS credits_used',
     catches: 'a table that exists and a column that is the wrong one: a number that is not the spend' },
 
   { name: 'F14 the producer renames the credits column the watch reads', file: PRODUCER,
-    anchor: 'credits_spent INTEGER, measured_at TEXT NOT NULL,',
-    replace: 'credits_billed INTEGER, measured_at TEXT NOT NULL,',
+    anchor: 'credits INTEGER NOT NULL, spent_at TEXT NOT NULL,',
+    replace: 'credits_billed INTEGER NOT NULL, spent_at TEXT NOT NULL,',
     catches: 'the watch subtracts a column that no longer exists: a quiet day, and 180 credits UNEXPLAINED' },
 
   { name: 'F15 the producer stops writing the timestamp when it records a pair', file: PRODUCER,
-    // Re-anchored 2026-12-03: the fill's INSERT gained `no_market` after `measured_at`, and this mutant refused to apply
-    // (anchor matched 0 times, NOTHING MUTATED) in the guards run for that change. It was not run locally after the fill's
-    // edit; the coupling is now named in a comment beside the INSERT in scripts/targeted-odds-fill.mjs.
-    // Re-anchored again 2026-12-04, locally and BEFORE the push this time: the INSERT gained `window_fp` after `no_market`.
-    anchor: '          params_fp, matcher_fp, credits_spent, measured_at, no_market, window_fp)',
-    replace: '          params_fp, matcher_fp, credits_spent, no_market, window_fp)',
+    // Re-anchored 2026-12-06, locally and BEFORE the push: the watches stopped reading the ledger's INSERT (which a re-buy replaces) and read the
+    // spend log's, so this names the lib's INSERT. The two earlier re-anchors (2026-12-03 and 12-04) were for the ledger's column list, which is
+    // still pinned by scripts/mutate-dead-pairs.mjs (W2, W3).
+    anchor: '(sport, date, credits, spent_at, source)\n       VALUES (?,?,?,?,?)',
+    replace: '(sport, date, credits, source)\n       VALUES (?,?,?,?)',
     catches: 'a column that is created and never written reads as no spend, with the table looking healthy' },
 
   { name: 'F5 a CI source that cannot be read is skipped', run: true,

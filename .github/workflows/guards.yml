@@ -507,6 +507,17 @@ jobs:
           node scripts/mutate-dead-pairs.mjs
           node scripts/seed-dead-pairs.mjs --self-test
 
+      # A RE-BOUGHT PAIR KEEPS BOTH PURCHASES IN WHAT THE WATCHES SUBTRACT. The ledger is one row per pair written with
+      # INSERT OR REPLACE and both odds watches read it as the fill's spend, so the first re-buy of any pair (2026-12-06,
+      # 15 Bundesliga pairs, 300 credits) left SUM(credits_spent) at 4,260 before and after, and the next window would read
+      # a false counter-under-counts (docs/CC-CMD-2026-12-06-rebuy-erases-earlier-spend-from-the-watches.md). The spend is
+      # now a log, one row per billed call; this runs the real statements in SQLite, and its harness proves each pin can fail.
+      - name: A re-bought pair keeps both purchases in the spend the watches subtract
+        run: |
+          node scripts/check-fill-spend.mjs
+          node scripts/mutate-fill-spend.mjs
+          node scripts/check-backfill-fill-spend.mjs
+
       # A GATE THAT CANNOT STOP THE SPEND. The fill workflow put the ledger's check, mutation run and self-test in front
       # of its Fill step, and the Fill step kept the `if: always()` it had been born with, so a red gate stopped nothing.
       # Found 2026-12-04 (docs/CC-CMD-2026-12-04-fill-spends-after-its-own-gate-fails.md). This holds every step that

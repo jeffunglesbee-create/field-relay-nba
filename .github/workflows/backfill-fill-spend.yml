@@ -1,0 +1,68 @@
+name: Backfill the fill's spend log (DRY RUN by default)
+
+# One-off. docs/CC-CMD-2026-12-06-rebuy-erases-earlier-spend-from-the-watches.md, task 5.
+#
+# The two odds watches subtract the fill's SPEND LOG (odds_fill_spend, scripts/lib/fill-spend.mjs). It did not exist
+# before 2026-12-06: the fill recorded itself in odds_fill_dead_pairs, which a re-buy replaces, so the first purchase of
+# every re-bought pair is missing from the record (300 credits on 2026-12-06 alone). The apply logs the fill committed to
+# outbox/ list every pair a run attempted and the credits it spent; this rebuilds the history from them, balances each
+# log first, writes only the rows the table does not hold, and reads what it wrote back.
+#
+# SPENDS NO CREDITS IN EITHER MODE. It reads committed logs and D1 and writes only odds_fill_spend; it never calls the
+# odds vendor. `apply` gates the D1 write only, and the dry run prints exactly what it would write, plus the window the
+# 2026-12-06T07:35Z reading will difference, summed from the rebuilt rows and from the ledger the watches used to read.
+#
+# RUN THE RELAY DEPLOY FIRST. The table must be on the relay's /d1/execute allow-list (src/index.js), and an unlisted table
+# answers 403. The dry run says so by failing at its first read.
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'false = read the logs and D1, write nothing. true = create odds_fill_spend and insert the missing rows. Spends no credits either way.'
+        type: boolean
+        required: true
+        default: false
+
+concurrency:
+  group: backfill-fill-spend
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # The logic that writes production state must be able to fail before it is allowed to write.
+      - name: The spend log and its backfill can fail
+        run: |
+          node scripts/check-fill-spend.mjs
+          node scripts/check-backfill-fill-spend.mjs
+
+      # pipefail: without it the step's exit code is the last tee's, which is how a run in this repo once reported success over a
+      # script that exited 1.
+      - name: Backfill
+        shell: bash
+        env:
+          RELAY_SHARED_SECRET: ${{ secrets.RELAY_SHARED_SECRET }}
+        run: |
+          set -o pipefail
+          node scripts/backfill-fill-spend.mjs \
+            ${{ inputs.apply && '--apply' || '' }} 2>&1 \
+            | tee -a "$GITHUB_STEP_SUMMARY" \
+            | tee outbox/backfill-fill-spend-$(date -u +%Y%m%dT%H%M%SZ).log
+
+      # always(): the log is the artifact and must survive a run that went red.
+      - name: Commit the log
+        if: always()
+        run: |
+          PROBE_AUTHOR_NAME="backfill-fill-spend" \
+          PROBE_AUTHOR_EMAIL="actions@github.com" \
+          bash scripts/probe-commit-retry.sh "chore: backfill the fill's spend log"

@@ -47,6 +47,7 @@
 // targeted fill's; scripts/lib/ci-spend.mjs). No credits.
 import { writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { ciSpendInInterval, CI_SPEND_SOURCES } from './lib/ci-spend.mjs';
+import { SPEND_TABLE, SPEND_DDL, SPEND_INSERT } from './lib/fill-spend.mjs';
 
 const RELAY  = process.env.RELAY_BASE || 'https://field-relay-nba.jeffunglesbee.workers.dev';
 const GATE   = process.env.RELAY_SHARED_SECRET;
@@ -474,18 +475,20 @@ if (process.argv.includes('--self-test')) {
   one('...each is ONE read-only statement with ONE bound parameter', CI_SPEND_SOURCES.map((x) => /^SELECT\b/.test(x.sql) && (x.sql.match(/\?/g) || []).length === 1), [true, true],
       'D1 and the stub relay both refuse a placeholder count that differs from the params');
   one('...and each returns its columns as completed_at and credits_used', CI_SPEND_SOURCES.map((x) => /\bcompleted_at\b/.test(x.sql) && /\bcredits_used\b/.test(x.sql)), [true, true],
-      'one function sums rows from either, so the fill\'s measured_at and credits_spent are aliased');
-  // THE PRODUCER'S SIDE. The watch reads a table another script writes, so a rename over there would subtract nothing and look like a quiet day. This reads
-  // the REAL file (not a copy of its DDL) and requires the table and both columns in its CREATE TABLE and in the INSERT that records a pair.
-  const producer = readFileSync(new URL('./targeted-odds-fill.mjs', import.meta.url), 'utf8');
+      'one function sums rows from either, so the fill\'s spent_at and credits are aliased');
+  // THE PRODUCER'S SIDE. The watch reads a table another script writes, so a rename over there would subtract nothing and look like a quiet day. The names live in
+  // scripts/lib/fill-spend.mjs, which the fill imports, and scripts/check-fill-spend.mjs runs the real statements in SQLite and pins the fill's call sites. Pinned
+  // here: this list and that lib agree on the table and both columns, and the table is not the ledger (one row per pair, replaced when a pair is bought again,
+  // so the first purchase left the sum: docs/CC-CMD-2026-12-06-rebuy-erases-earlier-spend-from-the-watches.md).
   const fillSql = CI_SPEND_SOURCES.find((x) => x.name === 'targeted-odds-fill').sql;
-  const ddl = (/CREATE TABLE IF NOT EXISTS odds_fill_dead_pairs \(([\s\S]*?)PRIMARY KEY/.exec(producer) || [])[1] || '';
-  const ins = (/INSERT OR REPLACE INTO odds_fill_dead_pairs\s*\(([\s\S]*?)\)\s*VALUES/.exec(producer) || [])[1] || '';
-  one('THE PRODUCER: the fill still creates the table and the two columns the watch reads',
-      ['credits_spent', 'measured_at'].map((n) => fillSql.includes(`FROM odds_fill_dead_pairs`) && fillSql.includes(n) && ddl.includes(n)), [true, true],
-      'scripts/targeted-odds-fill.mjs CREATE TABLE odds_fill_dead_pairs');
-  one('...and still writes both when it records a pair', ['credits_spent', 'measured_at'].map((n) => ins.includes(n)), [true, true],
-      'recordOutcome\'s INSERT: a column that is created and never written reads as zero spend');
+  // Word boundaries and the alias, because a bare includes('credits') is also true of `credits_billed` and of `id AS credits_used`: the first draft of this
+  // pin was vacuous for both, and F4 and F14 in scripts/mutate-odds-daily-vs-vendor.mjs said NOT CAUGHT.
+  one('THE PRODUCER: the table and the two columns the watch reads are the ones the fill creates and writes',
+      [['spent_at', 'completed_at'], ['credits', 'credits_used']].map(([n, alias]) => fillSql.includes(`FROM ${SPEND_TABLE}`)
+        && new RegExp(`\\b${n} AS ${alias}\\b`).test(fillSql) && new RegExp(`\\b${n}\\b`).test(SPEND_DDL) && new RegExp(`\\b${n}\\b`).test(SPEND_INSERT)), [true, true],
+      'scripts/lib/fill-spend.mjs');
+  one('...and it is the spend log, never the ledger, which keeps one row per pair', fillSql.includes('odds_fill_dead_pairs'), false,
+      'a re-bought pair lost its first purchase from this sum');
   // BOTH TIMESTAMP SHAPES IN ONE WINDOW: the backfill's is SQLite's `YYYY-MM-DD HH:MM:SS`, the fill's is toISOString() with milliseconds and a Z.
   one('A FILL ROW (toISOString) AND A BACKFILL ROW (SQLite) ARE BOTH PLACED IN ONE WINDOW',
       ciSpendInInterval([{ completed_at: '2026-12-03 12:21:36', credits_used: 100 }, { completed_at: '2026-12-03T20:48:59.126Z', credits_used: 20 }, { completed_at: '2026-12-03T20:49:19.047Z', credits_used: 20 }],
@@ -628,7 +631,7 @@ say(`\n  verdict: ${v.state}`);
 
 say(`\nCOVERAGE: ONE closed day (${YESTERDAY}), ${series.length} reading(s) on file. knownCI is a`);
 say(`LOWER bound — it sums what odds-backfill (odds_backfill_progress) and targeted-odds-fill`);
-say(`(odds_fill_dead_pairs, 20 per pair) record about themselves, and a runner script that`);
+say(`(odds_fill_spend, 20 per billed call) record about themselves, and a runner script that`);
 say(`records nothing is not in it — so the residual above is an UPPER bound on the ledger's`);
 say(`shortfall over the window, not a measurement of it.`);
 

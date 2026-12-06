@@ -94,12 +94,13 @@ const CASES = [
 // TWO RUNNER SCRIPTS BILL THE VENDOR WITHOUT TOUCHING OUR LEDGER and each records itself in its own table, so the watch reads both and the stub answers
 // each on its own: the backfill's rows come from `c.ciRows` and the targeted fill's from `c.fillRows` (default none). The real route returns the columns
 // under the names the SQL aliased them to, so both sets of rows are `{ completed_at, credits_used }`. The backfill's `completed_at` is SQLite's
-// `YYYY-MM-DD HH:MM:SS`; the fill's `measured_at` is `toISOString()` (a T, milliseconds, a Z), and the stub keeps that difference because the parser has to
+// `YYYY-MM-DD HH:MM:SS`; the fill's `spent_at` is `toISOString()` (a T, milliseconds, a Z), and the stub keeps that difference because the parser has to
 // read both. `c.d1 === 'errorFill'` fails only the fill's table, the case where the backfill read succeeds and the other does not.
+// The fill's table is odds_fill_spend since 2026-12-06 (one row per billed call). It was odds_fill_dead_pairs, which a re-buy overwrites.
 function d1Answer(c, now, sql) {
-  const fill = /odds_fill_dead_pairs/.test(sql || '');
+  const fill = /odds_fill_spend/.test(sql || '');
   if (c.d1 === 'error500') return { status: 500, json: { ok: false, error: 'D1 is on fire' } };
-  if (fill && c.d1 === 'errorFill') return { status: 500, json: { ok: false, error: 'no such table: odds_fill_dead_pairs' } };
+  if (fill && c.d1 === 'errorFill') return { status: 500, json: { ok: false, error: 'no such table: odds_fill_spend' } };
   const src = fill ? c.fillRows : c.ciRows;
   const rows = (src === undefined ? [] : src).map(([hours, credits]) => {
     const at = new Date(Date.parse(now) + hours * H).toISOString();

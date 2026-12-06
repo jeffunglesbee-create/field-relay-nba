@@ -17716,6 +17716,12 @@ export default {
                 // Read-only from CI, like every other counter here — the worker is
                 // the only writer.
                 'odds_fill_dead_pairs',
+                // odds_fill_spend added 2026-12-06. The fill's SPEND LOG: one row per billed call, appended and
+                // never replaced. odds_fill_dead_pairs is one row per pair written with INSERT OR REPLACE, so it
+                // cannot say what was spent: a pair bought twice kept one row and the first purchase left the
+                // record the two odds watches subtract (docs/CC-CMD-2026-12-06-rebuy-erases-earlier-spend-from-
+                // the-watches.md). A runner writes it, the watches read it, the relay computes nothing (Rule 47).
+                'odds_fill_spend',
                 'forecast_observations',
                 'odds_budget_month',
                 'odds_reconcile_state',
