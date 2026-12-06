@@ -1,5 +1,18 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-06 (latest) — `efl cup buy approved, go 80`: the four EFL Cup games are priced, Boro and Spurs read in real vendor payloads, and the spend log's writer made its first real purchase
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · no code changed. **80 Odds API credits were spent, on the owner's `go 80`; nothing since.**
+**Session doc:** outbox/cc-session-2026-12-04-window-fingerprint.md, section 11 (specs: docs/CC-CMD-2026-12-05-matcher-leaves-48-games-unpriced.md, PARTIAL; docs/CC-CMD-2026-12-06-rebuy-erases-earlier-spend-from-the-watches.md, PARTIAL)
+
+- **The purchase (Rule 89 artifacts):** run 47603100275, `outbox/targeted-odds-fill-20261206T033305Z.log`, manifest `outbox/efl-cup-rebuy-2026-12-06.json`: 4 pairs, 80 credits, 4 rows, 4 of 4 games read by name. D1: the four games' `odds_history` rows 0 to 1 each (2,479 to 2,483 in all), four ledger rows `complete` under `09f1d92303fe`. Vendor counter 6,758 to 6,838: +80, residual 0.
+- **Boro and Spurs read in live payloads:** `Middlesbrough v Wrexham AFC`, `Tottenham Hotspur v Charlton Athletic`, `Crystal Palace v Middlesbrough`, `Liverpool v Tottenham Hotspur`. The Spurs entry had rested on an EPL row; the test it waited for passed.
+- **The spend log works live, and a re-buy keeps both spends:** the fill wrote its four rows itself (ids 235 to 238). Each pair had been bought before, so the log holds two rows and 40 credits per pair while the ledger holds one row and 20: the ledger's total is 4,260 after the purchase as before it, the log's is 4,760 over 238 rows. The window the 07:35Z reading differences sums 4,300.
+- **Follow-ups amended so they cannot double-spend or misread:** the 03:39Z check-in is read-only now (it had said "dispatch if the owner answered"); the 07:35Z and 20:15Z prompts carry 238 rows, 4,760 credits, 4,300 in the window and 374 `opening_odds` still NULL.
+- **Not shown:** the first watch reading through the new source (07:35Z dispatch, 20:15Z check). `opening_odds` for the 374 targeted games waits for the next scheduled `odds-backfill`.
+- **Open:** 22 pairs still lack a row (AFL, CFB, IPL, one Champions League; 440 credits), causes unmeasured: the AFL probe needs the owner's approval. The vendor watch's 20-to-40 h redesign is the owner's decision.
+- **For the owner:** (1) the AFL probe, one 20-credit fetch: reply with a number to approve it. (2) The 20-to-40 h vendor-watch redesign.
+
 ## SESSION CLOSE-OUT — 2026-12-06 (later) — `go 300, add Boro and Spurs`: 18 Bundesliga games priced, Boro and Spurs read, and the first re-buy's accounting hole found and closed before a watch read it
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · code changed: `src/odds-name-match.js` and `src/index.js` (both deploy paths). **300 Odds API credits were spent, on the owner's `go 300`; nothing since.**

@@ -1,0 +1,82 @@
+{
+  "captured_at": "2026-12-06T03:36Z",
+  "for": "docs/CC-CMD-2026-12-05-matcher-leaves-48-games-unpriced.md, Task 5b (the EFL Cup purchase) and docs/CC-CMD-2026-12-06-rebuy-erases-earlier-spend-from-the-watches.md, Done condition 4 (a re-buy keeps both spends; the spend writer's first real purchase)",
+  "how": "Read-only queries on D1 field-archive (cc49101c-0569-4d41-8e7a-be139cde4f26) through the Cloudflare D1 tool before the dispatch (baseline) and after the run (result); the vendor's counter through the relay's /budget/odds provider block (requests_used, refreshed by the relay's own next odds call); the run's committed log. Nothing here was written from memory.",
+  "owner_approval": {
+    "words": "efl cup buy approved, go 80",
+    "when": "2026-12-06, answered at about 03:24Z to the question put at about 02:57Z",
+    "cap": 80,
+    "note": "the earlier go 300 covered the Bundesliga purchase only; the 80 credits for these four pairs were quoted but no number had been given, so none was spent until this message"
+  },
+  "dispatch": {
+    "workflow": "targeted-odds-fill.yml",
+    "run_id": 47603100275,
+    "head_sha": "13d9d482f93ea0be6621b1bf714c5da74c6c7676",
+    "dispatched_at": "2026-12-06T03:24:37Z",
+    "inputs": { "apply": true, "max_pairs": 0, "budget": 80, "sport": "efl cup", "date": "" },
+    "conclusion": "success",
+    "steps_all_success": ["The dead-pair ledger can fail", "The spend record can fail", "Fill", "Commit the log"],
+    "queue_note": "queued 03:24:39Z, started about 03:33Z: the hosted runners were backed up (the ESPN mirror runs of 03:00Z and 03:15Z were also waiting); no credit was spent while it waited"
+  },
+  "plan_before_apply": {
+    "dry_run_id": 47600212606,
+    "log": "outbox/targeted-odds-fill-20261206T025019Z.log",
+    "matcher_fingerprint": "09f1d92303fe",
+    "window_fingerprint": "67de3b0dc758",
+    "plan": "4 pair(s) = 80 credits",
+    "pairs": ["2026-08-07 efl cup", "2026-08-26 efl cup", "2026-09-08 efl cup", "2026-09-15 efl cup"],
+    "budget_check": "scripts/targeted-odds-fill.mjs line 225 refuses only when plan cost > budget; 80 > 80 is false, and a larger plan would have refused with nothing billed"
+  },
+  "apply_log": "outbox/targeted-odds-fill-20261206T033305Z.log",
+  "apply_log_balances": {
+    "pairs attempted": 4,
+    "credits spent": 80,
+    "odds_history rows inserted": 4,
+    "games matched": "4 = priced 4 + unpriced 0 + no-market 0 (balances)",
+    "spend rows recorded": "4 (80 credits) = credits spent (balances)",
+    "outcomes written to odds_fill_dead_pairs": "4 (params us|h2h,totals|12, matcher 09f1d92303fe)",
+    "per pair": "1 by name + 0 by elimination, 0 refused, 1/1 priced, complete (all four)"
+  },
+  "d1_before": {
+    "read_at": "2026-12-06T03:27Z",
+    "odds_rows_for_the_four_games": { "EFL Cup_2026-08-07_boro_wrexham": 0, "EFL Cup_2026-08-26_spurs_charlton": 0, "EFL Cup_2026-09-08_e401914269": 0, "EFL Cup_2026-09-15_e401914257": 0 },
+    "odds_fill_spend": { "rows": 234, "credits": 4680, "writer_rows": 0 },
+    "odds_history_rows": 2479
+  },
+  "d1_after": {
+    "read_at": "2026-12-06T03:34Z to 03:36Z",
+    "odds_rows_for_the_four_games": { "EFL Cup_2026-08-07_boro_wrexham": 1, "EFL Cup_2026-08-26_spurs_charlton": 1, "EFL Cup_2026-09-08_e401914269": 1, "EFL Cup_2026-09-15_e401914257": 1 },
+    "vendor_names_written": [
+      { "game_id": "EFL Cup_2026-08-07_boro_wrexham", "archive": "Boro v Wrexham", "vendor_home": "Middlesbrough", "vendor_away": "Wrexham AFC", "bookmaker": "betrivers", "snapshot_type": "open" },
+      { "game_id": "EFL Cup_2026-08-26_spurs_charlton", "archive": "Spurs v Charlton", "vendor_home": "Tottenham Hotspur", "vendor_away": "Charlton Athletic", "bookmaker": "betrivers", "snapshot_type": "open" },
+      { "game_id": "EFL Cup_2026-09-08_e401914269", "archive": "C Palace v Boro", "vendor_home": "Crystal Palace", "vendor_away": "Middlesbrough", "bookmaker": "betmgm", "snapshot_type": "open" },
+      { "game_id": "EFL Cup_2026-09-15_e401914257", "archive": "Liverpool v Spurs", "vendor_home": "Liverpool", "vendor_away": "Tottenham Hotspur", "bookmaker": "fanduel", "snapshot_type": "open" }
+    ],
+    "ledger_rows_for_the_four_pairs": "4, all klass complete, priced 1 of wanted 1, credits_spent 20, params us|h2h,totals|12, matcher_fp 09f1d92303fe, window_fp 67de3b0dc758, measured_at 2026-12-06T03:33:06.891Z to 03:33:08.388Z (before: all four were klass partial under 4753c1c96fec, priced 2 of 3, 3 of 4, 4 of 5 and 4 of 5)",
+    "odds_fill_spend_writer_rows": [
+      { "id": 235, "sport": "efl cup", "date": "2026-08-07", "credits": 20, "spent_at": "2026-12-06T03:33:06.720Z", "source": "targeted-odds-fill" },
+      { "id": 236, "sport": "efl cup", "date": "2026-08-26", "credits": 20, "spent_at": "2026-12-06T03:33:07.154Z", "source": "targeted-odds-fill" },
+      { "id": 237, "sport": "efl cup", "date": "2026-09-08", "credits": 20, "spent_at": "2026-12-06T03:33:07.711Z", "source": "targeted-odds-fill" },
+      { "id": 238, "sport": "efl cup", "date": "2026-09-15", "credits": 20, "spent_at": "2026-12-06T03:33:08.232Z", "source": "targeted-odds-fill" }
+    ],
+    "odds_fill_spend_totals": { "rows": 238, "credits": 4760, "window_2026-12-05T07:34:27.578Z_to_2026-12-06T07:35:00Z": 4300 },
+    "odds_history_rows": 2483,
+    "targeted_odds_history_rows_with_opening_odds_still_null": 374
+  },
+  "the_reason_this_purchase_matters_twice": {
+    "re_buy_keeps_both_spends": "Each of the four pairs had been bought before (the 12-05 fill's 70-pair tranche, run 47582344435, whose log is targeted-odds-fill-20261205T232537Z.log, backfilled as ids 68, 54, 43 and 45). The spend log now holds 2 rows and 40 credits for each pair, while odds_fill_dead_pairs holds 1 row and 20 credits for it, because the ledger is INSERT OR REPLACE. The ledger's SUM(credits_spent) is 4,260 over 213 rows after this purchase exactly as it was before it: the reader both odds watches used until 2026-12-06 would have seen +0 for these 80 credits.",
+    "ledger_after": { "rows": 213, "credits": 4260 },
+    "spend_log_after": { "rows": 238, "credits": 4760 },
+    "pairs_bought_more_than_once": 21,
+    "alias_live_test": "boro and spurs read in real vendor payloads: Boro v Wrexham, Spurs v Charlton, C Palace v Boro and Liverpool v Spurs were each read by name (1 by name + 0 by elimination), priced under Middlesbrough and Tottenham Hotspur. The Spurs entry's evidence had been an EPL row only; it is a live result now."
+  },
+  "vendor_counter": {
+    "before": { "requests_used": 6758, "requests_remaining": 93242, "checked_at": "2026-12-06T03:24:15.237Z" },
+    "after": { "requests_used": 6838, "requests_remaining": 93162, "checked_at": "2026-12-06T03:33:33.804Z" },
+    "delta": 80,
+    "relay_own_odds_credits_today_before_and_after": { "before": 78, "after": 78 },
+    "reading": "+80 against 80 bought, residual 0; the relay billed nothing of its own between the two reads (its daily used did not move)"
+  },
+  "coverage_rule_91": "4 of 4 games, 4 of 4 ledger rows and 4 of 4 spend rows were read; the vendor counter was read twice (a refresh the relay makes on its own odds calls, so the after-reading was taken 25 seconds after the fill's last call and includes all four). Not shown by this purchase: the first reading of the two odds watches through the new source (the 07:35Z dispatch and the 20:15Z check are armed with the amended numbers: 238 rows, 4,760 credits, 4,300 in the window, 374 opening_odds still NULL until the next odds-backfill).",
+  "not_in_this_purchase": "opening_odds for the 374 targeted games is stamped only inside odds-backfill; the 22 other pairs that still lack any odds_history row (AFL, CFB, IPL, one Champions League; 440 credits) were not bought and their causes are not measured."
+}
