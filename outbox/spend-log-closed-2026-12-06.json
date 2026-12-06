@@ -1,0 +1,52 @@
+{
+  "captured_at": "2026-12-06T07:45Z",
+  "for": "docs/CC-CMD-2026-12-06-rebuy-erases-earlier-spend-from-the-watches.md, Task 7 (Rule 87.5): the closing manifest. Every id below was probed from the GitHub API or git on 2026-12-06 at about 07:40Z, not written from memory.",
+  "commits": {
+    "reader_writer_allowlist_backfill_script_checks_harnesses": "8737a1c5",
+    "fill_workflow_gate_step": "d963d2bf",
+    "records": ["13d9d482", "899aff60"]
+  },
+  "runs": {
+    "deploy_of_the_fix": { "id": 47596514602, "workflow": "Deploy RELAY Worker", "head": "8737a1c5", "conclusion": "success" },
+    "guards_on_the_fix": { "id": 47596514682, "workflow": "Repo guards", "head": "8737a1c5", "conclusion": "success" },
+    "backfill_dry_run": { "id": 47600104276, "log": "outbox/backfill-fill-spend-20261206T024849Z.log", "conclusion": "success" },
+    "backfill_apply": { "id": 47600145806, "log": "outbox/backfill-fill-spend-20261206T024917Z.log", "conclusion": "success" },
+    "the_re_buy_that_exposed_the_defect": { "id": 47592362067, "what": "owner's go 300, 15 Bundesliga pairs, 300 credits", "conclusion": "success" },
+    "the_writers_first_real_purchase": { "id": 47603100275, "what": "owner's go 80, 4 EFL Cup pairs, 80 credits; manifest outbox/efl-cup-rebuy-2026-12-06.json", "conclusion": "success" },
+    "guards_on_the_latest_records": { "id": 47605553347, "workflow": "Repo guards", "head": "899aff60", "conclusion": "success" }
+  },
+  "done_condition": {
+    "1_red_then_green": "scripts/check-fill-spend.mjs on the unfixed reader and unwired fill: 10 pass, 14 fail (the window holding both purchases read 20 where 40 was spent); after the fix 26 pass. Recorded in the CC-CMD's Results, Task 1.",
+    "2_guards_and_deploy_on_the_fix_commit": "47596514682 and 47596514602, both success on 8737a1c5 (above).",
+    "3_d1_read_back_after_the_backfill": "odds_fill_spend 234 rows, 4,680 credits, the window [2026-12-05T07:34Z, 2026-12-06T07:35Z) summing 4,220 where the old reader gave 3,920 (CC-CMD Results, Task 5). Read again 2026-12-06T07:36Z with the EFL Cup purchase in: 238 rows, 4,760 credits, 4,300 in that window, 4 rows written by the fill itself (source targeted-odds-fill, last spent_at 2026-12-06T03:33:08.232Z).",
+    "4_a_re_buy_keeps_both_spends": "met by the EFL Cup purchase: each of 4 pairs holds 2 spend rows and 40 credits while odds_fill_dead_pairs holds 1 row and 20; the ledger total is 4,260 over 213 rows before and after (outbox/efl-cup-rebuy-2026-12-06.json).",
+    "5_a_watch_reading_through_the_new_source": {
+      "log": "outbox/odds-daily-vs-vendor-2026-12-06T0721.log",
+      "landed": "2026-12-06T07:21:21.688Z by the schedule, 23.8 h after the previous reading (2026-12-05T07:34:27.578Z), inside the watch's 22 to 26 h allowance",
+      "printed": {
+        "vendor_billed_in_the_window": 5115,
+        "our_ledger_same_window": 645,
+        "known_ci_spend": 4460,
+        "of_which_targeted_odds_fill": "4300 (215 pair(s)) [the label says pair(s); 215 is billed calls]",
+        "residual_window_aligned": 10,
+        "tolerance": 256,
+        "verdict": "tracks-the-bill"
+      },
+      "refusal_streak_gate": "node scripts/check-refusal-streak.mjs, run 2026-12-06T07:36:38Z: odds-daily-vs-vendor streak 0/3 (80 logs on file, ended by judged); odds-daily-vs-monthly 0/3; exit 0"
+    }
+  },
+  "the_premise_tested_before_it_was_published": {
+    "claim": "the watch's printed fill share is the spend log's own sum of that window, and the old ledger would have read the same window lower",
+    "d1_read_at": "2026-12-06T07:36Z, window [2026-12-05T07:34:27.578Z, 2026-12-06T07:21:21.688Z)",
+    "spend_log": { "credits": 4300, "calls": 215 },
+    "old_ledger_odds_fill_dead_pairs_by_measured_at": { "credits": 3920, "rows": 196 },
+    "difference": "380 = 300 (the Bundesliga re-buy, run 47592362067) + 80 (the EFL Cup re-buy, run 47603100275); both re-buys overwrote ledger rows that were already inside the window",
+    "computed_not_run": "with the ledger as the source, known CI spend would be 4,460 - 380 = 4,080 and the residual 5,115 - 645 - 4,080 = 390 against tolerance 256, which is counter-under-counts; with the spend log it is 10 and tracks-the-bill"
+  },
+  "coverage_rule_91": "ONE reading of ONE closed day (2026-12-05), the log's own COVERAGE line says so; knownCI is a lower bound and the residual an upper bound. The pairing-rate watch has not read the new source yet (its newest log is outbox/odds-pairing-rate-20261205T190141Z.log, before the table existed); the 20:15Z check reads the next one. The 00:12Z probe (10 credits) is in no record.",
+  "genuine_residual_each_with_a_home": [
+    "The daily watch labels the fill's calls 'pair(s)': filed in docs/CC-CMD-2026-09-19-daily-vs-vendor.md, Note 2026-12-06 (second), with its unblock.",
+    "The 20-to-40 h refusal redesign (this reading landed in bounds by schedule luck, 23.8 h): docs/CC-CMD-2026-09-19-daily-vs-vendor.md, Note 2026-12-05; the owner's decision.",
+    "The pairing-rate watch's first reading through the spend log: armed for 20:15Z; an UNEXPLAINED near 80, 300, 3,920, 4,220 or 4,300 reopens this CC-CMD."
+  ]
+}
