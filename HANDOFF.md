@@ -1,5 +1,19 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-06 — option C is built and deployed: the matcher reads Gladbach and Cologne through two evidenced aliases; 18 Bundesliga games are readable and wait for the owner's 300 credits
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · code changed: `src/odds-name-match.js` (a deploy path). **10 Odds API credits were spent, on the owner's `c, probe`; nothing since.**
+**Session doc:** outbox/cc-session-2026-12-04-window-fingerprint.md, section 9 (task: the owner's `c, probe`; spec: docs/CC-CMD-2026-12-05-matcher-leaves-48-games-unpriced.md, PARTIAL)
+
+- **What changed (Rule 89 artifacts):** commit `145d2354`: `ARCHIVE_ALIASES` (`gladbach`, `cologne`; frozen, archive side, exactly one token), tests first (8 red, then green), 146 checks, 97 of 97 mutants, and a comparison of `nameMatches` with the plain reading over 202,938 name pairs in which exactly two pairs read differently and none reads less. The 49-row stage-2 measurement is unchanged (`accepted 37, refused 12`). The probe (run 47586473536) cost 10 credits, not the 20 its log prints, and read the vendor's names: `Borussia Monchengladbach`, `1. FC Köln`.
+- **Deploy and guards:** run 47587530548 `success` on `145d2354` (deploy 182 of 182 steps, verify 19 of 19), and `Repo guards` run 47587530435 `success` (75 of 75). The deployed bundle was not read back, and nothing has yet seen the live join read Gladbach.
+- **The dry run (run 47587819582, free):** matcher fingerprint `d02e6bac8c7c`; 41 pairs / 53 games / 820 credits re-open. Only the Bundesliga part, 15 pairs / 18 games / 300 credits, is reached by this change: every unpriced Bundesliga game has Gladbach or Cologne on a side.
+- **Corrections to my filing:** it said 39 pairs / 48 games / 780 credits and "Bundesliga 8 pairs = 160". The ledger says 41 / 53 / 820 (CFB `partial` is 4 pairs / 7 games, not 2 / 2), and Bundesliga is 15 pairs = 300.
+- **A finding:** `src/identity-resolver.js` already joins `Cologne` to `1. FC Köln` for the live odds join and not the vendor's Gladbach, so the live join newly reads Gladbach. Nothing in the resolver was touched.
+- **The other 26 pairs (a free read, no credits):** EFL Cup 4 pairs / 4 games are blocked by `Boro` (2) and `Spurs` (2), vendor spellings `Middlesbrough` and `Tottenham Hotspur` in `odds_history`: the same class as Gladbach and Cologne, and two more entries would be 80 credits. Champions League 1 pair / 1 game has two causes (the vendor's `Bodø/Glimt` and its `LASK` for `LASK Linz`) and no alias fixes both. AFL, CFB and IPL have no measured cause.
+- **Not done, on purpose:** the re-buy (no number given); the two further aliases (the owner's choice was limited to Gladbach and Cologne); the AFL probe (needs approval).
+- **For the owner:** (1) a number for the Bundesliga re-buy. I recommend 300 (`sport=bundesliga`, `max_pairs=0`, `budget=300`): it is the whole of what this change can price, and a pair the vendor no longer lists bills and fills nothing. (2) A go to add `Boro` and `Spurs` (EFL Cup, 80 credits for 4 games); I would. (3) Unchanged: the vendor watch's 20-to-40 h redesign.
+
 ## SESSION CLOSE-OUT — 2026-12-05 (late) — the targeted fill is complete: 196 pairs, 3,920 credits, 352 games priced, the plan empty; 48 unpriced games are the matcher's and are filed
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · no code changed (docs and outbox only). **3,720 more Odds API credits were spent, on the owner's `Go with the most complete solution`; 3,920 in all today.**
