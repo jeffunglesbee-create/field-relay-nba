@@ -5,7 +5,7 @@
 **Branch:** main. Commit directly; no feature branch, no PR.
 **Type:** A (a measurement that answers a constant, its failure hidden by a neutral default)
 **Confidence gate:** >= 95 before any commit
-**Status:** OPEN. One owner decision (Task 1); nothing in `src/` has been changed. The evidence is committed and re-runnable
+**Status:** OPEN, and the sentence "nothing in `src/` has been changed" is no longer true: see "Status addendum 2026-12-06" at the end. One owner decision (Task 1) is not recorded here. The evidence is committed and re-runnable
 (`datamuse-egress-probe.yml`).
 **Filed by:** the jubilant-bassoon Layer 1/3 session (its `docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md`, Task 5, where the
 Layer 3 console-error attribution first showed the route failing).
@@ -117,3 +117,12 @@ no freshness term in either scorer), with the Task 3 table committed.
 
 No User-Agent change. No fallback chain. No scheduled workflow until the owner has chosen (b). No change to the 2026-07-12 CC-CMD's record.
 No claim that the relay's own scoring was affected until Task 2's counter says so.
+
+## Status addendum 2026-12-06 (BUILD-ON-A: added here, not filed again)
+
+Measured on `main` after 2303ed6, by reading the code and the git log:
+
+- `src/journalism-quality.js` at 2303ed6: `_datamuseFreshness` now returns `computeSportsFreshness(words, text)`, a local tiered-cliche and type-token scorer (option (e)); the scorer no longer calls Datamuse (`grep -i datamuse src/*.js`: the only other hits are a comment in `src/index.js` and the route's registration in `src/route-provenance.js`). The route `/datamuse/words` itself is still registered, and whether the client or anything else still calls it was not checked. So option (e) is in `src/` and deployed (deploy 47708685476, success 2026-12-06).
+- This document records no owner choice of (e) (Task 1 is "the owner's decision", Rule 45) and Task 3, the before/after the document says (c) and (e) need "before any cut-over", is not in `outbox/`. I do not know whether the owner chose (e) in conversation; the document is the only record I read, and it says OPEN. That is a hold the build went past or a decision that was not written down; it is the owner's to say which.
+- Task 3 stays unbuilt. What a runner needs, found 2026-12-06: the briefs table of `field-archive` holds 33,867 rows (e.g. MLB `game_recap` 1,182, CFB `game_live` 901, NHL `game_recap` 865, the `slate` brief 557), readable on a runner through the relay's `/archive/query?sport=<S>&limit=<N>` (the pattern `scripts/cfb-brief-contamination-probe.mjs` already uses). The "real" freshness column still needs Datamuse calls from a runner, at the polite rate the document names.
+
