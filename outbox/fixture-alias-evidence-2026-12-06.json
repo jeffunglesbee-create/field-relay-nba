@@ -1,0 +1,33 @@
+{
+  "captured_at": "2026-12-06T01:40:00Z",
+  "for": "ARCHIVE_ALIASES entries 'boro' and 'spurs' in src/odds-name-match.js (docs/CC-CMD-2026-12-05-matcher-leaves-48-games-unpriced.md, the owner's go of 2026-12-06)",
+  "how": "Read-only queries on D1 field-archive (cc49101c-0569-4d41-8e7a-be139cde4f26) through the Cloudflare D1 tool, 2026-12-06. The archive side is regular_season_games. The vendor side is odds_history, whose rows the fill and the cron wrote from vendor payloads (home_team and away_team are the vendor's own strings).",
+  "archive_games_unpriced": [
+    { "id": "EFL Cup_2026-08-07_boro_wrexham", "sport": "EFL Cup", "date": "2026-08-07", "home": "Boro", "away": "Wrexham", "start_time": "2026-08-07T19:00Z" },
+    { "id": "EFL Cup_2026-08-26_spurs_charlton", "sport": "EFL Cup", "date": "2026-08-26", "home": "Spurs", "away": "Charlton", "start_time": "2026-08-26T18:45Z" },
+    { "id": "EFL Cup_2026-09-08_e401914269", "sport": "EFL Cup", "date": "2026-09-08", "home": "C Palace", "away": "Boro", "start_time": "2026-09-08T18:45Z" },
+    { "id": "EFL Cup_2026-09-15_e401914257", "sport": "EFL Cup", "date": "2026-09-15", "home": "Liverpool", "away": "Spurs", "start_time": "2026-09-15T19:00Z" }
+  ],
+  "vendor_rows_stored": [
+    { "game_id": "EFL Cup_2026-08-25_doncaster_boro", "sport": "EFL Cup", "date": "2026-08-25", "home_team": "Doncaster Rovers", "away_team": "Middlesbrough", "commence_time": "2026-08-25T18:30:00Z", "bookmaker": "fanduel", "snapshot_type": "open",
+      "archive_game": { "home": "Doncaster", "away": "Boro", "start_time": "2026-08-25T18:30Z" },
+      "note": "the archive's Boro is the vendor's Middlesbrough at the same kickoff instant; also the one right pair stage 2's side rule refused in outbox/fixture-odds-pairs-2026-10-19.json" },
+    { "game_id": "2026-05-24-epl-totten-everto", "sport": "EPL", "date": "2026-05-24", "home_team": "Tottenham Hotspur", "away_team": "Everton", "commence_time": "2026-05-24T15:00:00Z", "bookmaker": "fanduel", "snapshot_type": "close",
+      "note": "the vendor's spelling of Tottenham. It is an EPL row: no EFL Cup row for Tottenham exists, because the EFL Cup games that carry Spurs are exactly the unpriced ones" }
+  ],
+  "vendor_names_stored_for_the_other_sides": [
+    { "team": "Charlton Athletic", "sport": "EFL Cup", "rows": 1, "first_date": "2026-08-08", "last_date": "2026-08-08" },
+    { "team": "Crystal Palace", "sport": "EFL Cup", "rows": 1, "first_date": "2026-10-28", "last_date": "2026-10-28" },
+    { "team": "Liverpool", "sport": "EFL Cup", "rows": 1, "first_date": "2026-10-28", "last_date": "2026-10-28" }
+  ],
+  "vendor_names_not_stored": ["Wrexham"],
+  "identity_resolver_probe": "resolveTeamKey('Boro') === resolveTeamKey('Middlesbrough') === 'boro'; resolveTeamKey('Spurs') === resolveTeamKey('Tottenham Hotspur') === 'tottenhamhotspur' (src/identity-resolver.js, node, 2026-12-06)",
+  "archive_occurrences": [
+    { "sport": "EFL Championship", "team": "Boro", "games": 19, "first_date": "2026-08-15", "last_date": "2026-12-05" },
+    { "sport": "EFL Cup", "team": "Boro", "games": 3, "first_date": "2026-08-07", "last_date": "2026-09-08" },
+    { "sport": "EFL Cup", "team": "Spurs", "games": 2, "first_date": "2026-08-26", "last_date": "2026-09-15" },
+    { "sport": "EPL", "team": "Spurs", "games": 13, "first_date": "2026-08-22", "last_date": "2026-12-03" },
+    { "sport": "NBA", "team": "Spurs", "games": 29, "first_date": "2026-10-08", "last_date": "2026-12-04" },
+    { "sport": "UEFA Champions League", "team": "Spurs", "games": 10, "first_date": "2025-09-16", "last_date": "2026-03-18" }
+  ]
+}

@@ -365,13 +365,15 @@ const OTHER_GAME = [
   'NHL_2026-10-10_e401892470_draftkings_close',   // Devils      <- New York Rangers
   'NHL_2026-10-12_e401892485_draftkings_close',   // Sabres      <- Columbus Blue Jackets
 ];
-const COST = ['EFL Cup_2026-08-25_doncaster_boro_targeted'];   // Boro <- Middlesbrough: a nickname
+// Boro <- Middlesbrough: a nickname. Stage 2's side rule refused it, the one right pair the rule cost. Since 2026-12-06 `boro` is an
+// alias (ARCHIVE_ALIASES), so this row is read BY NAME and is no longer one-sided: 48 one-sided pairs where there were 49.
+const COST = ['EFL Cup_2026-08-25_doncaster_boro_targeted'];
 const oneSided = pairs.filter(r => {
   const hh = nameMatches(r.a_home, r.v_home), aa = nameMatches(r.a_away, r.v_away);
   const ah = nameMatches(r.a_away, r.v_home), ha = nameMatches(r.a_home, r.v_away);
   return !((hh && aa) || (ah && ha)) && (hh || aa || ah || ha);
 });
-eq('one-sided stored pairs (the stage-2 class)', oneSided.length, 49);
+eq('one-sided stored pairs (the stage-2 class; 49 until Boro became an alias and its row was read by name)', oneSided.length, 48);
 const refusedIds = [], keptWrong = [];
 let keptRight = 0;
 for (const r of oneSided) {
@@ -382,9 +384,16 @@ for (const r of oneSided) {
   else if (m.stage === 2) keptRight++;
   else keptWrong.push(`${r.id} paired at stage ${m.stage}`);
 }
-String([...refusedIds].sort()) === String([...OTHER_GAME, ...COST].sort())
-  ? ok(`refused exactly the 11 other-game pairs and the 1 named cost (${refusedIds.length} of ${oneSided.length})`)
-  : bad('refused set', [...refusedIds].sort().join(' | '), [...OTHER_GAME, ...COST].sort().join(' | '));
+String([...refusedIds].sort()) === String([...OTHER_GAME].sort())
+  ? ok(`refused exactly the 11 other-game pairs (${refusedIds.length} of ${oneSided.length})`)
+  : bad('refused set', [...refusedIds].sort().join(' | '), [...OTHER_GAME].sort().join(' | '));
+// The one right pair the rule cost on 2026-10-19 is no longer a stage-2 question: the alias reads it at stage 1.
+const costRow = pairs.find(r => r.id === COST[0]);
+const costSlate = costRow
+  ? matchSlate([{ id: costRow.id, home: costRow.a_home, away: costRow.a_away }],
+      [{ id: 'ev', home_team: costRow.v_home, away_team: costRow.v_away, commence_time: costRow.commence_time }], costRow.date)
+  : { byGameId: new Map(), stage1: -1, stage2: -1 };
+eq('the 1 right pair stage 2 cost (Doncaster @ Boro) is read BY NAME now, at stage 1', `${costSlate.byGameId.size}/${costSlate.stage1}/${costSlate.stage2}`, '1/1/0');
 eq('right pairs still paired at stage 2', keptRight, 37);
 eq('one-sided rows paired at another stage', keptWrong.length, 0);
 
@@ -424,7 +433,7 @@ const ABBREV = [
   ['ETSU',          'East Tennessee State Buccaneers',  true,  'an initialism keeps its first letter'],
   ['Arkansas',      'Jacksonville State Gamecocks',     false, 'the 2026-09-19 wrong pair'],
   ['Blue Jays',     'Chicago White Sox',                false, 'a nickname against another team'],
-  ['Boro',          'Middlesbrough',                    false, 'the measured cost: a nickname, not an abbreviation'],
+  ['Boro',          'Middlesbrough',                    false, 'a nickname, not an abbreviation: stage 2 still refuses it, and since 2026-12-06 stage 1 reads it by alias'],
   ['',              'Albany Great Danes',               false, 'an empty name is nothing\'s abbreviation'],
   ['Alb',           'Albany Great Danes',               true,  'containment needs 4 letters; the first letter carries this'],
   ['Xalb',          'Alb Tigers',                       false, 'a 3-letter vendor word is too short to contain'],
@@ -781,13 +790,45 @@ eq('the alias is ARCHIVE-side only: the vendor name is never read through it', [
 // The pair above reads false WITHOUT the alias too (the archive name is the longer), so it cannot tell a vendor-side alias from
 // none. This one can: a vendor "Cologne" read through the table would become ["koln"], and an archive "Koln" would match it.
 eq('...and a vendor "Cologne" is not read as "koln", nor a vendor "Gladbach" as "monchengladbach"', [nameMatches('Koln', 'Cologne'), nameMatches('Monchengladbach', 'Gladbach')].join(), 'false,false');
+eq('...nor a vendor "Boro" as "middlesbrough", nor a vendor "Spurs" as "tottenham"', [nameMatches('Middlesbrough', 'Boro'), nameMatches('Tottenham', 'Spurs')].join(), 'false,false');
 eq('"Cologne" still matches a vendor that spells it in English (an alias only ADDS a reading)', nameMatches('Cologne', 'FC Cologne'), true);
 eq('"Gladbach" still matches a vendor name that carries it as a token', nameMatches('Gladbach', 'Borussia Gladbach'), true);
 
-// The list is evidence, so it is pinned exactly: a third name fails here until it cites its payload.
+// ── J2. Boro and Spurs (2026-12-06, the owner's go): the four EFL Cup games the fill could not read ───
+// Evidence: outbox/fixture-alias-evidence-2026-12-06.json, read from D1 that day. Each of the four unpriced EFL Cup games has Boro
+// (two) or Spurs (two) on a side and no other side fails. The vendor's own strings are in odds_history: "Middlesbrough" (EFL Cup,
+// the 2026-08-25 game the archive calls Doncaster @ Boro, at the same kickoff instant) and "Tottenham Hotspur" (an EPL row).
+const AL = JSON.parse(fs.readFileSync('outbox/fixture-alias-evidence-2026-12-06.json', 'utf8'));
+const AL_BORO = AL.vendor_rows_stored.find(r => r.away_team === 'Middlesbrough');
+const AL_SPURS = AL.vendor_rows_stored.find(r => r.home_team === 'Tottenham Hotspur');
+eq('the evidence holds the vendor rows: "Middlesbrough" at the same instant as the archive\'s Boro game, and "Tottenham Hotspur"',
+  [!!AL_BORO && AL_BORO.commence_time === '2026-08-25T18:30:00Z' && AL_BORO.archive_game.start_time === '2026-08-25T18:30Z', !!AL_SPURS].join(), 'true,true');
+eq('"Boro" is "Middlesbrough"', nameMatches('Boro', 'Middlesbrough'), true);
+eq('"Spurs" is "Tottenham Hotspur"', nameMatches('Spurs', 'Tottenham Hotspur'), true);
+const r08_25 = findVendorEvent({ home: 'Doncaster', away: 'Boro' }, [{ id: 'd', home_team: AL_BORO.home_team, away_team: AL_BORO.away_team }]);
+eq('the stored pair Doncaster @ Boro finds its vendor event by name', !!r08_25.event && !r08_25.ambiguous, true);
+const VENDOR_FOR = { Boro: 'Middlesbrough', Spurs: 'Tottenham Hotspur', Charlton: 'Charlton Athletic', 'C Palace': 'Crystal Palace', Liverpool: 'Liverpool' };
+const efl = (wrexham) => AL.archive_games_unpriced.map(g => {
+  const vn = (n) => (n === 'Wrexham' ? wrexham : VENDOR_FOR[n]);
+  const sl = matchSlate([{ id: g.id, home: g.home, away: g.away, start_time: g.start_time }],
+    [{ id: `ev-${g.id}`, home_team: vn(g.home), away_team: vn(g.away), commence_time: g.start_time.replace('Z', ':00Z') }], g.date);
+  return `${sl.byGameId.size}/${sl.stage1}/${sl.stage2}`;
+});
+eq('ALL FOUR unpriced EFL Cup games pair in stage 1 (the fill read them 0 by name and 0 by elimination)', efl('Wrexham').join(' '), '1/1/0 1/1/0 1/1/0 1/1/0');
+eq('...and the same with Wrexham spelled "Wrexham AFC", the one vendor name no stored row holds', efl('Wrexham AFC').join(' '), '1/1/0 1/1/0 1/1/0 1/1/0');
+eq('every vendor name used above other than Wrexham is one the stored rows hold',
+  Object.values(VENDOR_FOR).every(n => AL.vendor_rows_stored.some(r => r.home_team === n || r.away_team === n)
+    || AL.vendor_names_stored_for_the_other_sides.some(r => r.team === n)), true);
+eq('"Boro" is not Bournemouth, Borussia Dortmund or Wrexham', [nameMatches('Boro', 'Bournemouth'), nameMatches('Boro', 'Borussia Dortmund'), nameMatches('Boro', 'Wrexham')].join(), 'false,false,false');
+eq('"Spurs" is not Dallas, Crystal Palace or Liverpool', [nameMatches('Spurs', 'Dallas Mavericks'), nameMatches('Spurs', 'Crystal Palace'), nameMatches('Spurs', 'Liverpool')].join(), 'false,false,false');
+eq('the NBA\'s Spurs still read by the plain reading: "Spurs" is "San Antonio Spurs" (the alias is never reached)', nameMatches('Spurs', 'San Antonio Spurs'), true);
+eq('"Boro" still matches a vendor that carries it as a token (an alias only ADDS a reading)', nameMatches('Boro', 'Boro Rangers'), true);
+
+// The list is evidence, so it is pinned exactly: a fifth name fails here until it cites its payload.
 const ALIASES = MATCHER.ARCHIVE_ALIASES || {};   // absent -> the pin below FAILS, rather than this line throwing
-eq('THE ALIAS LIST IS EXACTLY THESE TWO ENTRIES', JSON.stringify(ALIASES), JSON.stringify({ gladbach: ['monchengladbach'], cologne: ['koln'] }));
-eq('...it cannot be edited at run time, and neither can either value', [Object.isFrozen(ALIASES), ...Object.values(ALIASES).map(Object.isFrozen)].join(), 'true,true,true');
+eq('THE ALIAS LIST IS EXACTLY THESE FOUR ENTRIES', JSON.stringify(ALIASES),
+  JSON.stringify({ gladbach: ['monchengladbach'], cologne: ['koln'], boro: ['middlesbrough'], spurs: ['tottenham'] }));
+eq('...it cannot be edited at run time, and neither can any value', [Object.isFrozen(ALIASES), ...Object.values(ALIASES).map(Object.isFrozen)].join(), 'true,true,true,true,true');
 
 // Nothing else reads differently. The ORACLE is the reading before this section (the archive's tokens as written, each a prefix,
 // over a contiguous run of the vendor's), restated here so the comparison is against nameMatches itself, the function production
@@ -798,18 +839,21 @@ const plainReads = (an, vn) => {
   for (let off = 0; off + a.length <= v.length; off++) if (a.every((t, i) => v[off + i].startsWith(t))) return true;
   return false;
 };
-// Every archive-side and vendor-side name of every committed corpus: CFB, MLB, the Bundesliga payload, the 776 stored pairs.
-const ARCH_NAMES = [...new Set([...fx.archive, ...mlb.archive, ...BL.archive].flatMap(g => [g.home, g.away])
+// Every archive-side and vendor-side name of every committed corpus: CFB, MLB, the Bundesliga payload, the 776 stored pairs, and the
+// EFL Cup evidence (the four unpriced games and the vendor spellings the stored rows hold).
+const ARCH_NAMES = [...new Set([...fx.archive, ...mlb.archive, ...BL.archive, ...AL.archive_games_unpriced].flatMap(g => [g.home, g.away])
   .concat(pairs.flatMap(p => [p.a_home, p.a_away]), LEFT18.flatMap(([, home, away]) => [home, away])).filter(Boolean))];
 const VEND_NAMES = [...new Set([...fx.vendor, ...mlb.vendor, ...BL.vendor].flatMap(e => [e.home_team, e.away_team])
-  .concat(pairs.flatMap(p => [p.v_home, p.v_away]), Object.values(NAMES_V)).filter(Boolean))];
+  .concat(pairs.flatMap(p => [p.v_home, p.v_away]), Object.values(NAMES_V), Object.values(VENDOR_FOR), ['Wrexham', 'Wrexham AFC'],
+    AL.vendor_rows_stored.flatMap(r => [r.home_team, r.away_team])).filter(Boolean))];
 const differ = [];
 for (const an of ARCH_NAMES) for (const vn of VEND_NAMES) {
   const was = plainReads(an, vn), now = nameMatches(an, vn);
   if (was !== now) differ.push(`${an} -> ${vn}: plain ${was}, now ${now}`);
 }
-eq(`over ${ARCH_NAMES.length} archive names x ${VEND_NAMES.length} vendor names (${ARCH_NAMES.length * VEND_NAMES.length} pairs) only the two aliases read differently, and none reads LESS`,
-  differ.sort().join(' | '), 'Cologne -> 1. FC Köln: plain false, now true | Gladbach -> Borussia Monchengladbach: plain false, now true');
+eq(`over ${ARCH_NAMES.length} archive names x ${VEND_NAMES.length} vendor names (${ARCH_NAMES.length * VEND_NAMES.length} pairs) only the four aliases read differently, and none reads LESS`,
+  differ.sort().join(' | '), ['Boro -> Middlesbrough', 'Cologne -> 1. FC Köln', 'Gladbach -> Borussia Monchengladbach', 'Spurs -> Tottenham Hotspur']
+    .map(x => `${x}: plain false, now true`).join(' | '));
 
 // `constructor` is the one inherited property name that survives tokenising (it lower-cases and strips to itself; "toString"
 // becomes "tostring" and "__proto__" becomes "proto", neither of which is a property). A direct lookup would hand back Object.
@@ -822,7 +866,9 @@ console.log(`export, each on its own slate. Not seen: a full live payload, and d
 console.log(`Stage 2's side rule: all ${oneSided.length} one-sided pairs stored 2026-09-16 to 2026-10-19 (of ${pairs.length}), each on`);
 console.log(`its own reduced slate, plus ${ABBREV.length} name cases and ${COLLIDE.length} collision slates. Not seen: a full live`);
 console.log(`payload, where a wrong team that shares the first letter (about 5% of name pairs) still passes.`);
-console.log(`Aliases (section J): the two names, on the real 2026-10-23 Bundesliga payload and the eighteen leftover games; a third needs its own payload.`);
+console.log(`Aliases (section J): Gladbach and Cologne, on the real 2026-10-23 Bundesliga payload and the eighteen leftover games; Boro and Spurs, on`);
+console.log(`the four unpriced EFL Cup games and the vendor spellings stored in odds_history (not a payload read for them: the purchase is their live test).`);
+console.log(`A fifth needs its own evidence.`);
 console.log(`Alias differential: ${ARCH_NAMES.length * VEND_NAMES.length} name pairs (${ARCH_NAMES.length} archive x ${VEND_NAMES.length} vendor, all four committed corpora) against the plain reading. Not seen: a vendor name no corpus holds.`);
 console.log(`Zero ambiguity is measured on a 95-event payload; a larger one has more`);
 console.log(`collision room. No other sport-date has been measured.`);

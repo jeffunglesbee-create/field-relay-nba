@@ -519,9 +519,11 @@ const MUTATIONS = [
   // the pair "Borussia Monchengladbach" / "Gladbach" reads false WITHOUT any alias, so it cannot see a vendor-side one.
   { file: MODULE, check: CHECK, name: 'A1  the alias table is emptied',
     anchor: "  gladbach: Object.freeze(['monchengladbach']),   // vendor \"Borussia Monchengladbach\"\n"
-      + "  cologne:  Object.freeze(['koln']),              // vendor \"1. FC Köln\"\n",
+      + "  cologne:  Object.freeze(['koln']),              // vendor \"1. FC Köln\"\n"
+      + "  boro:     Object.freeze(['middlesbrough']),     // vendor \"Middlesbrough\"\n"
+      + "  spurs:    Object.freeze(['tottenham']),         // vendor \"Tottenham Hotspur\"\n",
     replace: '',
-    catches: 'neither name reads, and the eight Bundesliga games go back to unpriced' },
+    catches: 'no name reads, and the eighteen Bundesliga and four EFL Cup games go back to unpriced' },
 
   { file: MODULE, check: CHECK, name: 'A2  the Cologne entry is dropped',
     anchor: "  cologne:  Object.freeze(['koln']),              // vendor \"1. FC Köln\"\n",
@@ -564,7 +566,7 @@ const MUTATIONS = [
     replace: 'ARCHIVE_ALIASES[archiveTokens[0]]',
     catches: '"Constructor" would resolve to Object and the matcher would throw on an archive name that is no alias' },
 
-  { file: MODULE, check: CHECK, name: 'A10 a third name is added without a payload',
+  { file: MODULE, check: CHECK, name: 'A10 a fifth name is added without a payload',
     anchor: "  cologne:  Object.freeze(['koln']),              // vendor \"1. FC Köln\"\n",
     replace: "  cologne:  Object.freeze(['koln']),              // vendor \"1. FC Köln\"\n"
       + "  leipzig:  Object.freeze(['rb', 'leipzig']),\n",
@@ -574,6 +576,27 @@ const MUTATIONS = [
     anchor: '  return alias !== null && tokenWindow(alias, v);',
     replace: '  return alias !== null;',
     catches: '"Gladbach" would match every vendor team, Dortmund and Stuttgart included' },
+
+  // Boro and Spurs (2026-12-06, the owner's go). A5 and A9 are caught again here by the NBA control: "Spurs" is "San Antonio Spurs".
+  { file: MODULE, check: CHECK, name: 'B1  the Boro entry is dropped',
+    anchor: "  boro:     Object.freeze(['middlesbrough']),     // vendor \"Middlesbrough\"\n",
+    replace: '',
+    catches: 'two EFL Cup games go back to unpriced, and the 2026-10-19 pair stage 2 cost is one-sided again' },
+
+  { file: MODULE, check: CHECK, name: 'B2  the Spurs entry is dropped',
+    anchor: "  spurs:    Object.freeze(['tottenham']),         // vendor \"Tottenham Hotspur\"\n",
+    replace: '',
+    catches: 'the other two EFL Cup games go back to unpriced' },
+
+  { file: MODULE, check: CHECK, name: 'B3  the Spurs entry points at the wrong club',
+    anchor: "Object.freeze(['tottenham'])",
+    replace: "Object.freeze(['arsenal'])",
+    catches: '"Spurs" would be Arsenal, which an EPL slate would take without a word' },
+
+  { file: MODULE, check: CHECK, name: 'B4  the Boro entry names the first word of a longer club',
+    anchor: "Object.freeze(['middlesbrough'])",
+    replace: "Object.freeze(['middlesex'])",
+    catches: 'a near-miss spelling reads nothing: the value is the vendor\'s own token, not an approximation of it' },
 ];
 
 let caught = 0;

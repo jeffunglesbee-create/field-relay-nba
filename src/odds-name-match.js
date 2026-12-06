@@ -95,7 +95,7 @@ function tokenWindow(a, v) {
 }
 
 /**
- * EXPLICIT ARCHIVE ALIASES: the two archive short names that share no prefix with the vendor's name at all.
+ * EXPLICIT ARCHIVE ALIASES: the archive short names that share no prefix with the vendor's name at all.
  *
  * This matcher was built with no alias entries, and reads 80 of 80 on the 2026-09-12 payload without one, so the list is not
  * where a hard name goes. 2026-12-05: the targeted fill left 48 games unpriced for the matcher's own reading, and eight of
@@ -106,21 +106,32 @@ function tokenWindow(a, v) {
  * the vendor's second token and "cologne" is another language. No rule over the letters reads them (docs/CC-CMD-2026-12-05-matcher-leaves-48-games-unpriced.md,
  * option C, the owner's choice of 2026-12-06).
  *
- * NOT A COPY OF THE IDENTITY RESOLVER. src/identity-resolver.js holds the BSD spellings of these same two clubs ("Borussia
- * M'gladbach", "1. FC Köln") for the BSD join, and the live odds join reads that table alongside this predicate (src/odds-join.js,
- * src/ambient-do.js). The fill and the cron reach THIS module only, and the Odds API's "Borussia Monchengladbach" was in neither
- * table. Probed 2026-12-06: resolveTeamKey("Cologne") and resolveTeamKey("1. FC Köln") are both "cologne", while
- * resolveTeamKey("Borussia Monchengladbach") is "borussiamonchengladbach", not "gladbach". So the Cologne entry repeats a fact
- * the live join already had, for the consumers that never see the resolver, and the Gladbach entry is new to the live join too.
+ * SECOND ROUND, the same day and the owner's go: "Boro" and "Spurs". The four EFL Cup games still unpriced each had one of them on
+ * a side, and no other side in them failed. The vendor's strings are in odds_history, written from its payloads: "Middlesbrough"
+ * (the 2026-08-25 game the archive calls Doncaster @ Boro, at the same kickoff instant, 18:30Z) and "Tottenham Hotspur" (an EPL
+ * row). Evidence: outbox/fixture-alias-evidence-2026-12-06.json. It is weaker than the first round's, which was a payload read for
+ * the purpose: no EFL Cup payload holding Tottenham was read, so the purchase of those four games is the live test of "spurs".
+ * Where the archive says them: Boro in EFL Championship (19 games) and EFL Cup, Spurs in EPL (13), UEFA Champions League (10) and
+ * EFL Cup. The NBA's 29 Spurs games read as "San Antonio Spurs" by the plain reading, before an alias is consulted.
+ *
+ * NOT A COPY OF THE IDENTITY RESOLVER. src/identity-resolver.js holds the BSD spellings of Cologne and Gladbach ("1. FC Köln",
+ * "Borussia M'gladbach") for the BSD join, and joins Boro to Middlesbrough and Spurs to Tottenham Hotspur, and the live odds join
+ * reads that table alongside this predicate (src/odds-join.js, src/ambient-do.js). The fill and the cron reach THIS module only.
+ * Probed 2026-12-06: resolveTeamKey("Cologne") and resolveTeamKey("1. FC Köln") are both "cologne", Boro and Middlesbrough are both
+ * "boro", Spurs and Tottenham Hotspur are both "tottenhamhotspur", while resolveTeamKey("Borussia Monchengladbach") is
+ * "borussiamonchengladbach", not "gladbach". So three of the four entries repeat a fact the live join already had, for the
+ * consumers that never see the resolver, and the Gladbach entry is new to the live join too.
  *
  * AN ENTRY IS EVIDENCE, NOT CONVENIENCE. Add one only with a payload its vendor name came from, and cite it here. The check
- * pins this list exactly (scripts/check-odds-matcher.mjs, section J), so a third name fails it until the evidence is cited there too.
+ * pins this list exactly (scripts/check-odds-matcher.mjs, sections J and J2), so a fifth name fails it until the evidence is cited there too.
  * An entry applies to the ARCHIVE side only, and only when the archive name is exactly that one token: "Cologne Sharks" is not
  * Cologne, and a vendor's own "Gladbach" is never read through it. The value is the token the vendor's name carries.
  */
 export const ARCHIVE_ALIASES = Object.freeze({
   gladbach: Object.freeze(['monchengladbach']),   // vendor "Borussia Monchengladbach"
   cologne:  Object.freeze(['koln']),              // vendor "1. FC Köln"
+  boro:     Object.freeze(['middlesbrough']),     // vendor "Middlesbrough"
+  spurs:    Object.freeze(['tottenham']),         // vendor "Tottenham Hotspur"
 });
 
 /** The vendor-side tokens an archive name is an alias for, or null: only a name that is exactly one key. The array is the
