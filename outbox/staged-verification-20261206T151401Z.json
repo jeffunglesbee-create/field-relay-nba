@@ -1,0 +1,633 @@
+{
+  "probed_at": "2026-12-06T15:14:01.885Z",
+  "query_ok": true,
+  "checks": [
+    {
+      "id": "closing_after_opening",
+      "what": "closing_odds.captured_at > opening_odds.captured_at on games priced after the date gate",
+      "qualifying_rows": 40,
+      "status": "PASS",
+      "sequenced": 40,
+      "sample": [
+        {
+          "id": "EFL Championship_2026-12-06_e401880122",
+          "sport": "EFL Championship",
+          "open": "2026-12-06T10:01:15.740Z",
+          "close": "2026-12-06T11:55:36Z",
+          "sequenced": true,
+          "identical_moneyline": false
+        },
+        {
+          "id": "Ligue 1_2026-12-06_e401876377",
+          "sport": "Ligue 1",
+          "open": "2026-12-06T10:01:14.670Z",
+          "close": "2026-12-06T13:50:11.155Z",
+          "sequenced": true,
+          "identical_moneyline": false
+        },
+        {
+          "id": "Bundesliga_2026-12-06_e401884711",
+          "sport": "Bundesliga",
+          "open": "2026-12-06T10:01:13.807Z",
+          "close": "2026-12-06T14:20:03.087Z",
+          "sequenced": true,
+          "identical_moneyline": false
+        },
+        {
+          "id": "Serie A_2026-12-06_e401875029",
+          "sport": "Serie A",
+          "open": "2026-12-06T10:01:12.951Z",
+          "close": "2026-12-06T13:50:10.761Z",
+          "sequenced": true,
+          "identical_moneyline": false
+        },
+        {
+          "id": "Serie A_2026-12-06_e401875017",
+          "sport": "Serie A",
+          "open": "2026-12-06T10:01:12.951Z",
+          "close": "2026-12-06T11:20:23.505Z",
+          "sequenced": true,
+          "identical_moneyline": false
+        },
+        {
+          "id": "La Liga_2026-12-06_e401882781",
+          "sport": "La Liga",
+          "open": "2026-12-06T10:01:12.091Z",
+          "close": "2026-12-06T12:50:16.015Z",
+          "sequenced": true,
+          "identical_moneyline": false
+        }
+      ]
+    },
+    {
+      "id": "soccer_opening_coverage",
+      "what": "EPL / La Liga opening-odds coverage above the pre-fix baseline (23.1% / 11.8%)",
+      "qualifying_rows": 621,
+      "min_games_for_rate": 4,
+      "below_floor": [],
+      "status": "PASS — improved for EPL, La Liga",
+      "per_sport": [
+        {
+          "sport": "EPL",
+          "games": 136,
+          "with_open": 136,
+          "pct": 100,
+          "baseline_pct": 23.1
+        },
+        {
+          "sport": "La Liga",
+          "games": 139,
+          "with_open": 97,
+          "pct": 69.8,
+          "baseline_pct": 11.8
+        },
+        {
+          "sport": "Ligue 1",
+          "games": 113,
+          "with_open": 85,
+          "pct": 75.2,
+          "baseline_pct": null
+        },
+        {
+          "sport": "MLS",
+          "games": 233,
+          "with_open": 218,
+          "pct": 93.6,
+          "baseline_pct": null
+        }
+      ]
+    },
+    {
+      "id": "epl_brief_event_grounded",
+      "what": "EPL briefs since fpl_match_events deployed: not a season-stat template (all types) AND free of prompt-example literals (game_recap only — see asserted_on)",
+      "qualifying_rows": 10,
+      "status": "PASS — 10/10 not the season template, and no prompt-example literal in any of the 7 recap(s) written since the 2f fix | live: 0/3 leaking right now (sampled, not asserted — live briefs are rewritten every cycle)",
+      "literals_checked": 17,
+      "recaps_since_leak_fix": 7,
+      "live_briefs_sampled": 3,
+      "live_briefs_leaking_now": [],
+      "asserted_on": "game_recap only — live briefs are rewritten every cycle, so a snapshot cannot prove leak-freedom for them",
+      "historical_leaks_before_fix": [],
+      "note": "Player-name-against-fixture-stats is NOT asserted here: that join needs the FPL payload, which this D1-only probe does not fetch. Read the excerpts. The literal check drops Layer 2f's \"absent from context\" condition because D1 stores briefs, not prompts — so it is stricter than 2f, not equivalent to it.",
+      "sample": [
+        {
+          "id": "game_live_epl_401879209",
+          "created_at": "2026-12-06 10:02:23",
+          "written_at": "2026-12-06 15:02:36",
+          "len": 281,
+          "brief_type": "game_live",
+          "season_template": false,
+          "leaked_literals": [],
+          "excerpt": "Arsenal visits Tottenham Hotspur Stadium on NBC with Kai Havertz leading the Gunners with 4 goals this season. James Maddison paces Spurs with 3 goals this season. DraftKings lists Arsenal as a -110 favorite for this mat"
+        },
+        {
+          "id": "game_live_epl_401878748",
+          "created_at": "2026-12-06 10:02:25",
+          "written_at": "2026-12-06 15:02:32",
+          "len": 323,
+          "brief_type": "game_live",
+          "season_template": false,
+          "leaked_literals": [],
+          "excerpt": "Sunderland leads 1-0 at halftime at St. James' Park after T. Hume converted a penalty in the 45'+5' minute tonight. Newcastle faces a numerical disadvantage after A. Dedic received a red card in the 45'+7' minute tonight"
+        },
+        {
+          "id": "game_live_epl_401879212",
+          "created_at": "2026-12-06 10:02:21",
+          "written_at": "2026-12-06 15:02:28",
+          "len": 280,
+          "brief_type": "game_live",
+          "season_template": false,
+          "leaked_literals": [],
+          "excerpt": "Everton and Fulham remain deadlocked at 1-1 at halftime at Hill Dickinson Stadium. T. Barry opened the scoring in the 19th minute, but H. Larsson equalized for Fulham in the 22nd minute. Peacock broadcasts this match, wh"
+        },
+        {
+          "id": "pre_game_EPL_2026-12-06_e401879209",
+          "created_at": "2026-12-06 10:01:40",
+          "written_at": "2026-12-06 13:55:44",
+          "len": 299,
+          "brief_type": "pre_game",
+          "season_template": false,
+          "leaked_literals": [],
+          "excerpt": "Arsenal visits Tottenham Hotspur Stadium on NBC with a 9-3-1 record this season against Tottenham’s 5-4-4 mark this season. Kai Havertz leads Arsenal with 4 goals this season, while James Maddison tops Tottenham with 3 g"
+        },
+        {
+          "id": "night_owl_2026-12-06_espn:401879215",
+          "created_at": "2026-12-06 03:31:15",
+          "written_at": "2026-12-06 12:39:29",
+          "len": 629,
+          "brief_type": "night_owl",
+          "season_template": false,
+          "leaked_literals": [],
+          "excerpt": "Crystal Palace secured a 3-goal margin victory over Aston Villa tonight through disciplined pressing and a clean sheet. Eberechi Eze orchestrated the attack, facilitating the transition that broke the Aston Villa defensi"
+        },
+        {
+          "id": "pre_game_EPL_2026-12-06_e401879212",
+          "created_at": "2026-12-06 10:02:31",
+          "written_at": "2026-12-06 10:02:31",
+          "len": 305,
+          "brief_type": "pre_game",
+          "season_template": false,
+          "leaked_literals": [],
+          "excerpt": "Thierno Barry leads Everton with 6 goals this season, while Rodrigo Muniz provides 4 goals for Fulham this season. Everton enters this matchup at Hill Dickinson Stadium with a 4-5-4 record this season, compared to the 2-"
+        },
+        {
+          "id": "pre_game_EPL_2026-12-06_e401878748",
+          "created_at": "2026-12-06 10:02:31",
+          "written_at": "2026-12-06 10:02:31",
+          "len": 290,
+          "brief_type": "pre_game",
+          "season_template": false,
+          "leaked_literals": [],
+          "excerpt": "Harvey Barnes paces Newcastle with 6 goals this season, doubling the 3 goals Enzo Le Fée has recorded for Sunderland this season. Newcastle carries a 5-4-4 record into this match at St. James' Park this season, while Sun"
+        },
+        {
+          "id": "night_owl_2026-12-06_espn:401879210",
+          "created_at": "2026-12-06 03:31:15",
+          "written_at": "2026-12-06 07:42:09",
+          "len": 619,
+          "brief_type": "night_owl",
+          "season_template": false,
+          "leaked_literals": [],
+          "excerpt": "Manchester United secured a 3-1 result against Coventry City, establishing a 2-goal margin of victory. The tactical shift occurred as Manchester United utilized high pressing to disrupt Coventry City, preventing a clean "
+        },
+        {
+          "id": "night_owl_2026-12-06_espn:401879216",
+          "created_at": "2026-12-06 03:31:16",
+          "written_at": "2026-12-06 07:42:08",
+          "len": 587,
+          "brief_type": "night_owl",
+          "season_template": false,
+          "leaked_literals": [],
+          "excerpt": "Hull City secured a 2–0 win at AFC Bournemouth by maintaining a disciplined defensive shape that frustrated the hosts throughout the 90 minutes. This 2-goal margin reflects a tactical reliance on a compact block that eff"
+        },
+        {
+          "id": "night_owl_2026-12-06_espn:401879213",
+          "created_at": "2026-12-06 03:31:17",
+          "written_at": "2026-12-06 07:42:08",
+          "len": 636,
+          "brief_type": "night_owl",
+          "season_template": false,
+          "leaked_literals": [],
+          "excerpt": "Chelsea secured a 3-goal margin victory over Liverpool tonight, anchored by a disciplined defensive structure that forced a clean sheet. Tactical pressing from the Chelsea midfield disrupted Liverpool's build-up play, pr"
+        }
+      ]
+    },
+    {
+      "id": "recap_names_a_scoring_play",
+      "what": "game_recap briefs GENERATED since the recap path began assembling context (cd9b2e3, 2026-08-23 18:25:56) name a player who appears in that game's ESPN scoring plays",
+      "qualifying_rows": 12,
+      "generated_rows": 12,
+      "touched_rows": 0,
+      "touched_ids": [],
+      "testable_rows": 0,
+      "status": "PENDING — 12 generated recap(s), none testable (no ESPN scoring plays or no usable event id)",
+      "method": "per-row join: ESPN scoring plays for the brief's own game_id -> capitalised name tokens minus team words -> substring test against brief_text. A brief passes only by naming a real scorer in the game it is about; scoring VERBS are deliberately not accepted, since a season-stat template contains them too.",
+      "note": "Scored over GENERATED rows only. A row whose created_at predates the deploy carries pre-deploy prose and is listed in touched_ids rather than counted — the 2026-08-24 run read 9/12 while windowing on COALESCE(updated_at, created_at) against the match_events deploy, twelve hours before the recap path assembled anything, so an unknown number of those 12 were being scored for a build that had not shipped when their text was written. PARTIAL over generated rows is still expected on some slates: a recap can legitimately lead on something other than a scorer. 0/N over generated rows is the real signal that the block is not reaching the prompt, and the assembler budget skip is the first thing to check, not ESPN.",
+      "evidence": [
+        {
+          "id": "game_recap_nhl_nhl:2026020463",
+          "sport": "NHL",
+          "game_id": "nhl:2026020463",
+          "written_at": "2026-12-06 12:40:21",
+          "created_at": "2026-12-05 07:57:20",
+          "updated_at": "2026-12-06 12:40:21",
+          "generated": true,
+          "espn_ok": false,
+          "testable": false,
+          "scoring_items": 0,
+          "names_in_plays": [],
+          "team_words": [],
+          "names_in_brief": [],
+          "grounded": false,
+          "why": "no usable ESPN event id"
+        },
+        {
+          "id": "game_recap_nhl_nhl:2026020461",
+          "sport": "NHL",
+          "game_id": "nhl:2026020461",
+          "written_at": "2026-12-06 12:40:20",
+          "created_at": "2026-12-05 03:51:27",
+          "updated_at": "2026-12-06 12:40:20",
+          "generated": true,
+          "espn_ok": false,
+          "testable": false,
+          "scoring_items": 0,
+          "names_in_plays": [],
+          "team_words": [],
+          "names_in_brief": [],
+          "grounded": false,
+          "why": "no usable ESPN event id"
+        },
+        {
+          "id": "game_recap_nhl_nhl:2026020460",
+          "sport": "NHL",
+          "game_id": "nhl:2026020460",
+          "written_at": "2026-12-06 12:40:15",
+          "created_at": "2026-12-05 03:50:51",
+          "updated_at": "2026-12-06 12:40:15",
+          "generated": true,
+          "espn_ok": false,
+          "testable": false,
+          "scoring_items": 0,
+          "names_in_plays": [],
+          "team_words": [],
+          "names_in_brief": [],
+          "grounded": false,
+          "why": "no usable ESPN event id"
+        },
+        {
+          "id": "game_recap_nhl_nhl:2026020462",
+          "sport": "NHL",
+          "game_id": "nhl:2026020462",
+          "written_at": "2026-12-06 12:40:15",
+          "created_at": "2026-12-05 04:42:13",
+          "updated_at": "2026-12-06 12:40:15",
+          "generated": true,
+          "espn_ok": false,
+          "testable": false,
+          "scoring_items": 0,
+          "names_in_plays": [],
+          "team_words": [],
+          "names_in_brief": [],
+          "grounded": false,
+          "why": "no usable ESPN event id"
+        },
+        {
+          "id": "game_recap_nhl_nhl:2026020473",
+          "sport": "NHL",
+          "game_id": "nhl:2026020473",
+          "written_at": "2026-12-06 12:40:07",
+          "created_at": "2026-12-06 03:35:59",
+          "updated_at": "2026-12-06 12:40:07",
+          "generated": true,
+          "espn_ok": false,
+          "testable": false,
+          "scoring_items": 0,
+          "names_in_plays": [],
+          "team_words": [],
+          "names_in_brief": [],
+          "grounded": false,
+          "why": "no usable ESPN event id"
+        },
+        {
+          "id": "game_recap_nhl_nhl:2026020475",
+          "sport": "NHL",
+          "game_id": "nhl:2026020475",
+          "written_at": "2026-12-06 12:40:07",
+          "created_at": "2026-12-06 07:43:55",
+          "updated_at": "2026-12-06 12:40:07",
+          "generated": true,
+          "espn_ok": false,
+          "testable": false,
+          "scoring_items": 0,
+          "names_in_plays": [],
+          "team_words": [],
+          "names_in_brief": [],
+          "grounded": false,
+          "why": "no usable ESPN event id"
+        },
+        {
+          "id": "game_recap_nhl_nhl:2026020472",
+          "sport": "NHL",
+          "game_id": "nhl:2026020472",
+          "written_at": "2026-12-06 12:40:01",
+          "created_at": "2026-12-06 02:45:37",
+          "updated_at": "2026-12-06 12:40:01",
+          "generated": true,
+          "espn_ok": false,
+          "testable": false,
+          "scoring_items": 0,
+          "names_in_plays": [],
+          "team_words": [],
+          "names_in_brief": [],
+          "grounded": false,
+          "why": "no usable ESPN event id"
+        },
+        {
+          "id": "game_recap_nhl_nhl:2026020474",
+          "sport": "NHL",
+          "game_id": "nhl:2026020474",
+          "written_at": "2026-12-06 12:40:01",
+          "created_at": "2026-12-06 07:43:49",
+          "updated_at": "2026-12-06 12:40:01",
+          "generated": true,
+          "espn_ok": false,
+          "testable": false,
+          "scoring_items": 0,
+          "names_in_plays": [],
+          "team_words": [],
+          "names_in_brief": [],
+          "grounded": false,
+          "why": "no usable ESPN event id"
+        },
+        {
+          "id": "game_recap_nhl_nhl:2026020471",
+          "sport": "NHL",
+          "game_id": "nhl:2026020471",
+          "written_at": "2026-12-06 12:39:57",
+          "created_at": "2026-12-06 02:52:37",
+          "updated_at": "2026-12-06 12:39:57",
+          "generated": true,
+          "espn_ok": false,
+          "testable": false,
+          "scoring_items": 0,
+          "names_in_plays": [],
+          "team_words": [],
+          "names_in_brief": [],
+          "grounded": false,
+          "why": "no usable ESPN event id"
+        },
+        {
+          "id": "game_recap_nhl_nhl:2026020470",
+          "sport": "NHL",
+          "game_id": "nhl:2026020470",
+          "written_at": "2026-12-06 12:39:53",
+          "created_at": "2026-12-06 02:45:33",
+          "updated_at": "2026-12-06 12:39:53",
+          "generated": true,
+          "espn_ok": false,
+          "testable": false,
+          "scoring_items": 0,
+          "names_in_plays": [],
+          "team_words": [],
+          "names_in_brief": [],
+          "grounded": false,
+          "why": "no usable ESPN event id"
+        },
+        {
+          "id": "game_recap_nhl_nhl:2026020469",
+          "sport": "NHL",
+          "game_id": "nhl:2026020469",
+          "written_at": "2026-12-06 12:39:49",
+          "created_at": "2026-12-06 02:45:29",
+          "updated_at": "2026-12-06 12:39:49",
+          "generated": true,
+          "espn_ok": false,
+          "testable": false,
+          "scoring_items": 0,
+          "names_in_plays": [],
+          "team_words": [],
+          "names_in_brief": [],
+          "grounded": false,
+          "why": "no usable ESPN event id"
+        },
+        {
+          "id": "game_recap_nhl_nhl:2026020468",
+          "sport": "NHL",
+          "game_id": "nhl:2026020468",
+          "written_at": "2026-12-06 12:39:44",
+          "created_at": "2026-12-05 23:10:28",
+          "updated_at": "2026-12-06 12:39:44",
+          "generated": true,
+          "espn_ok": false,
+          "testable": false,
+          "scoring_items": 0,
+          "names_in_plays": [],
+          "team_words": [],
+          "names_in_brief": [],
+          "grounded": false,
+          "why": "no usable ESPN event id"
+        }
+      ]
+    },
+    {
+      "id": "thread_notes_cleanup",
+      "what": "the 30 * * * * cron deletes game_thread_notes rows past expires_at",
+      "qualifying_rows": 0,
+      "status": "PENDING — no thread notes in the table, so the sweep has nothing to prove",
+      "grace_window": "1 hour — the sweep fires at :30, so a just-expired row proves nothing",
+      "expired_beyond_grace": 0,
+      "note": "STAGED in cc-session-2026-07-20-game-thread-relay.md since 2026-07-20 with no executor. The cron has fired ~816 times since; this is the first thing that asks whether any of them worked."
+    },
+    {
+      "id": "d1_write_provenance",
+      "what": "the provenance call names the second writer of dash-scheme rows",
+      "window_hours": 48,
+      "ever_entries": 32695,
+      "control_entries": 0,
+      "dash_entries": 0,
+      "game_days_in_window": 3,
+      "control_attempted": false,
+      "status": "PENDING — no control was written in this 48h window, so the instrument's liveness was not tested. Dispatch d1-write-provenance-verify to test it",
+      "note": "blob1 carries the id scheme observed: control | dash. The dataset held zero d1-write entries when this check was written, so PENDING is the expected reading until the instrumentation deploys."
+    },
+    {
+      "id": "odds_budget_charging",
+      "what": "the odds budget guard charges today through D1 odds_budget, not only KV odds:daily:*",
+      "qualifying_rows": 1,
+      "tables_exist": true,
+      "d1_used_today": 255,
+      "kv_used_today": 255,
+      "status": "PASS"
+    },
+    {
+      "id": "vendor_watch_window_aligned",
+      "what": "the first scheduled odds-daily-vs-vendor run after Task 1 that judges the window prints the window-aligned verdict, the labelled UTC-day diagnostic and the known CI spend, and stores a numeric D1 ledger reading (the judged window's BASELINE row predates ledger_source when it is the 2026-11-01 row, and the watch accepts it on its number alone: PASS does not show where that baseline came from)",
+      "qualifying_rows": 29,
+      "logs_since": 34,
+      "decided_by": "odds-daily-vs-vendor-2026-11-02T0554.log",
+      "series_row": "found",
+      "status": "PASS"
+    },
+    {
+      "id": "cfl_abort_repeat_loses_nothing",
+      "what": "a repeat of the CFL abort experiment, after the waitUntil registration fix, returns abort-loses-nothing with at least 3 abandoned calls cut (the busy-day read of 2026-11-07 is read by hand and is not part of this verdict)",
+      "qualifying_rows": 1,
+      "artifacts_on_file": 2,
+      "decided_by": "cfl-abort-experiment-20261102T083943Z.json",
+      "status": "PASS"
+    },
+    {
+      "id": "deploy_commit_results",
+      "what": "deploy.yml's verify job Commit results step, as fixed on 2026-11-19, pushes its note on a real deploy",
+      "qualifying_rows": 1,
+      "status": "PASS",
+      "run": {
+        "id": 47596514602,
+        "created_at": "2026-12-06T02:06:51Z",
+        "head_sha": "8737a1c598adc590aa9c3a6516044d77192e2ef9"
+      },
+      "evidence": {
+        "found": true,
+        "deployConclusion": "success",
+        "stepConclusion": "success",
+        "pushed": true,
+        "errorLines": 0
+      },
+      "coverage": "checked 30 Deploy run(s) created after 2026-11-19T02:52:39Z; the newest whose verify job ran"
+    },
+    {
+      "id": "afl_round_in_season",
+      "what": "the AFL resolver finds the round of a game on the slate in front of it, the one the relay adapter reports",
+      "qualifying_rows": 0,
+      "club": null,
+      "expected_round": null,
+      "discovered_round": null,
+      "coverage": "read 10 day(s) of /v2/games?sport=afl, 0 game(s) carrying a round; one club checked",
+      "status": "PENDING — no AFL game with a round in the ten-day window the resolver reads (off-season until 2027); nothing to read"
+    },
+    {
+      "id": "afl_finals_tip_in_season",
+      "what": "the relay serves an AFL final its own Squiggle tip, the one Squiggle gives that game, not the tip of another round",
+      "qualifying_rows": 0,
+      "espn_event": null,
+      "squiggle_game": null,
+      "expected_home_confidence": null,
+      "served_home_confidence": "absent",
+      "coverage": "read 10 day(s) of ESPN's AFL scoreboard (0 event(s)) and Squiggle's 2026 games: 0 final(s) in the window by Squiggle's own is_final; the first one with an ESPN event is checked",
+      "status": "PENDING — no AFL final in the ten-day window the relay reads (the finals are in August and September); nothing to read"
+    },
+    {
+      "id": "afl_regular_tip_in_season",
+      "what": "the relay serves an AFL regular-season game its own Squiggle tip, the one Squiggle gives that game, not the tip of another round",
+      "qualifying_rows": 0,
+      "espn_event": null,
+      "squiggle_game": null,
+      "expected_home_confidence": null,
+      "served_home_confidence": "absent",
+      "coverage": "read 10 day(s) of ESPN's AFL scoreboard (0 event(s)) and Squiggle's 2026 games: 0 regular-season game(s) in the window by Squiggle's own is_final; the first one with an ESPN event is checked",
+      "status": "PENDING — no AFL regular-season game in the ten-day window the relay reads (the season is March to August); nothing to read"
+    },
+    {
+      "id": "squiggle_contact_set",
+      "what": "the relay sends the owner's contact address in its Squiggle User-Agent (the Worker secret SQUIGGLE_CONTACT is set and is one plain address)",
+      "qualifying_rows": 1,
+      "http_status": 200,
+      "contact_state": "unset",
+      "coverage": "one read of the relay's /squiggle?q=teams and its X-FIELD-Squiggle-Contact header (the /squiggle route's own report; the finals, round and resolver reads use the same squiggleHeaders(env), asserted by scripts/check-afl-*.mjs); the address is never reported or read",
+      "status": "PENDING — the owner has not set the Worker secret SQUIGGLE_CONTACT: the relay sends no contact address, which Squiggle requires (Item 4)"
+    },
+    {
+      "id": "aflapi_contact_set",
+      "what": "the relay sends the owner's contact address in its aflapi User-Agent (the Worker secret AFLAPI_CONTACT is set and is one plain address)",
+      "qualifying_rows": 1,
+      "http_status": 200,
+      "contact_state": "unset",
+      "coverage": "one read of the relay's /v2/games?sport=aflw&date=2026-08-09 and its X-FIELD-Aflapi-Contact header (the AFLW board route's own report; the archive step's reads use the same aflapiHeaders(env), asserted by scripts/check-aflw-archive-seed.mjs); the address is never reported or read",
+      "status": "PENDING — the owner has not set the Worker secret AFLAPI_CONTACT: the relay identifies itself to aflapi as FIELD/1.0 with no contact address (the approved item, not a requirement)"
+    },
+    {
+      "id": "uefa_history_written",
+      "what": "the 524-row UEFA history write is in the archive: each of four closed date windows holds exactly the completed matches ESPN lists for it",
+      "qualifying_rows": 579,
+      "windows": [
+        {
+          "key": "ucl_history",
+          "label": "UEFA Champions League",
+          "from": "2025-09-01",
+          "to": "2026-04-30",
+          "expected": 186,
+          "rows": 186,
+          "scored": 186
+        },
+        {
+          "key": "uel_history",
+          "label": "UEFA Europa League",
+          "from": "2025-09-01",
+          "to": "2026-04-30",
+          "expected": 186,
+          "rows": 186,
+          "scored": 186
+        },
+        {
+          "key": "uecl_history",
+          "label": "UEFA Europa Conference League",
+          "from": "2025-09-01",
+          "to": "2026-04-30",
+          "expected": 150,
+          "rows": 150,
+          "scored": 150
+        },
+        {
+          "key": "uecl_may_nov",
+          "label": "UEFA Europa Conference League",
+          "from": "2026-05-01",
+          "to": "2026-11-25",
+          "expected": 57,
+          "rows": 57,
+          "scored": 57
+        }
+      ],
+      "coverage": "four SELECTs (one per window) over regular_season_games and postseason_games by exact label and date range, scored rows only (COUNT(home_score)); expected counts are ESPN's completed events from the dry runs of archive-league-history-backfill.yml on 2026-11-27 (outbox/archive-league-history-backfill-uefa-*-2026-11-27T16-*Z.json); the all-time label totals in the claim are not read because the cron grows them every matchday",
+      "status": "PASS — all four windows hold the completed matches ESPN lists (ucl_history 186/186, uel_history 186/186, uecl_history 150/150, uecl_may_nov 57/57): 579 rows"
+    },
+    {
+      "id": "cfb_seeder_note",
+      "what": "the seeder walk writes ESPN's competition note for a CFB row it creates on a day ESPN labelled (a conference championship, a bowl, the playoff)",
+      "qualifying_rows": 10,
+      "sinceRows": 10,
+      "labelledRows": 5,
+      "labelledWithNote": 5,
+      "labelled_days": [
+        "2026-12-05",
+        "2026-12-12",
+        "2026-12-19"
+      ],
+      "created_after": "2026-12-03 19:31:56",
+      "coverage": "one SELECT over regular_season_games for sport CFB created after 2026-12-03 19:31:56 UTC, split by whether the row's date is one of 3 days ESPN labelled when read on 2026-12-03 (2026-12-05, 2026-12-12, 2026-12-19); a row on any other day is counted in sinceRows and judged by nothing",
+      "status": "PASS — 5 of 5 CFB row(s) the seeder created since the deploy, on days ESPN labelled, carry a note (10 CFB row(s) created in all)"
+    }
+  ],
+  "error": null,
+  "summary": [
+    "closing_after_opening: PASS",
+    "soccer_opening_coverage: PASS — improved for EPL, La Liga",
+    "epl_brief_event_grounded: PASS — 10/10 not the season template, and no prompt-example literal in any of the 7 recap(s) written since the 2f fix | live: 0/3 leaking right now (sampled, not asserted — live briefs are rewritten every cycle)",
+    "recap_names_a_scoring_play: PENDING — 12 generated recap(s), none testable (no ESPN scoring plays or no usable event id)",
+    "thread_notes_cleanup: PENDING — no thread notes in the table, so the sweep has nothing to prove",
+    "d1_write_provenance: PENDING — no control was written in this 48h window, so the instrument's liveness was not tested. Dispatch d1-write-provenance-verify to test it",
+    "odds_budget_charging: PASS",
+    "vendor_watch_window_aligned: PASS",
+    "cfl_abort_repeat_loses_nothing: PASS",
+    "deploy_commit_results: PASS",
+    "afl_round_in_season: PENDING — no AFL game with a round in the ten-day window the resolver reads (off-season until 2027); nothing to read",
+    "afl_finals_tip_in_season: PENDING — no AFL final in the ten-day window the relay reads (the finals are in August and September); nothing to read",
+    "afl_regular_tip_in_season: PENDING — no AFL regular-season game in the ten-day window the relay reads (the season is March to August); nothing to read",
+    "squiggle_contact_set: PENDING — the owner has not set the Worker secret SQUIGGLE_CONTACT: the relay sends no contact address, which Squiggle requires (Item 4)",
+    "aflapi_contact_set: PENDING — the owner has not set the Worker secret AFLAPI_CONTACT: the relay identifies itself to aflapi as FIELD/1.0 with no contact address (the approved item, not a requirement)",
+    "uefa_history_written: PASS — all four windows hold the completed matches ESPN lists (ucl_history 186/186, uel_history 186/186, uecl_history 150/150, uecl_may_nov 57/57): 579 rows",
+    "cfb_seeder_note: PASS — 5 of 5 CFB row(s) the seeder created since the deploy, on days ESPN labelled, carry a note (10 CFB row(s) created in all)"
+  ],
+  "all_passed": false,
+  "any_failed": false
+}
