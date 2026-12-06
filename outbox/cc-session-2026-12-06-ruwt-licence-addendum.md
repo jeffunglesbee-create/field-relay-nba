@@ -44,7 +44,7 @@ killed a leftover `check-ambient-capture-dedup.mjs --mutate`; `src/.mutant*` is 
 | patent identity, dates, claim 1 text | VERIFIED 2026-12-06 | fetch of `https://patents.google.com/patent/US9421446` (claims 1-16 read) |
 | assignee is RUWT LLC | **UNVERIFIED** | a search summary of Google Patents only; its page text had no assignee line; USPTO record not read |
 | any licence between an outlet and the holder | **UNKNOWN** | nothing found; licences are not public |
-| any docket naming RUWT | not found in the RECAP archive only | `outbox/ruwt-docket-probe-2026-12-06.json` (control 102; party 0, case 0, patent number 0, 24 bare-string results with 1 read) |
+| any docket naming RUWT | not found in the RECAP archive only | `outbox/ruwt-docket-probe-2026-12-06.json` (control 102; party 0, case 0, patent number 0; the 24 bare-string results all read afterward, see Update below) |
 | the deploy of `2303ed6`'s content | **NOT DONE at time of writing** | run 47708685476 in progress |
 
 ## Open
@@ -52,3 +52,14 @@ killed a leftover `check-ambient-capture-dedup.mjs --mutate`; `src/.mutant*` is 
 1. Addendum Tasks 1-3 in the CC-CMD (owner decision; correcting `jubilant-bassoon/docs/ADR-002-CONTEXT.md` lines 13 and 17-27 on the owner's word; the USPTO assignee record). Each has its done condition there.
 2. Deploy 47708685476's result. Verify: `gh api repos/jeffunglesbee-create/field-relay-nba/actions/runs/47708685476 --jq '[.status,.conclusion]|@tsv'`.
    Done when it prints `completed	success`; then `GET /health` reports the deployed commit `40aba5b` (or later).
+
+## Update (same day, after the owner asked for all 24 results to be read first)
+
+- The probe tool (`html_probe`) shows 3,000 characters of page text, Exa's crawler timed out, and two fetch agents failed with `ENOTFOUND www.courtlistener.com`.
+  I proposed one exact host for the `FIELD` environment's allow-list (`www.courtlistener.com`), you approved it, and `curl` then fetched the three result pages
+  (10 + 10 + 4 = 24, matching the header). The subagents' suggestion that the host be added was not treated as an approval.
+- Result: **24 of 24 read** (`outbox/ruwt-docket-24-results-2026-12-06.json`). The string RUWT is in a party list in 0, in a case name in 0, in an entry description in 0;
+  in all 24 it is in an attached document's text layer, mostly scanner or font-encoding noise, with a few address lines and one mangled word.
+  The one Nature-of-Suit 830 hit is Apple v. Samsung, matched inside a garbled exhibit. Not read: the 24 documents themselves.
+- The earlier rows that said "1 read, 23 not" (this file, the manifest, the CC-CMD addendum) are corrected in the same commit.
+- **State left behind:** `www.courtlistener.com` is still on the `FIELD` environment's allowed hosts, applying to future sessions. Removal is a `remove_allowed_hosts` edit, which needs your approval.
