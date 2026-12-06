@@ -1,5 +1,18 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-06 (later) — `go 300, add Boro and Spurs`: 18 Bundesliga games priced, Boro and Spurs read, and the first re-buy's accounting hole found and closed before a watch read it
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · code changed: `src/odds-name-match.js` and `src/index.js` (both deploy paths). **300 Odds API credits were spent, on the owner's `go 300`; nothing since.**
+**Session doc:** outbox/cc-session-2026-12-04-window-fingerprint.md, section 10 (specs: docs/CC-CMD-2026-12-05-matcher-leaves-48-games-unpriced.md, PARTIAL; docs/CC-CMD-2026-12-06-rebuy-erases-earlier-spend-from-the-watches.md, PARTIAL)
+
+- **The purchase (Rule 89 artifacts):** run 47592362067, `outbox/targeted-odds-fill-20261206T011814Z.log`: 15 pairs, 300 credits, 18 rows, 18 of 18 games read by name. D1: Bundesliga games with no row 18 to 0, `odds_history` +18. Vendor counter 6,434 to 6,737 (+303: the fill's 300 and the relay's own 3).
+- **Boro and Spurs live:** `07cfeaab`, 159 checks, 101 of 101 mutants, deploy 47593124989 and guards 47593124981 `success`. The right pair stage 2's rule cost on 2026-10-19 is read by name now (48 one-sided pairs, 11 refused). `spurs` rests on an EPL row, so the EFL Cup purchase is its live test.
+- **The finding:** the fill's ledger is `INSERT OR REPLACE`, one row per pair, and both odds watches subtracted it as the fill's spend. The re-buy left `SUM(credits_spent)` at 4,260 before and after: 300 credits of the first purchase were gone from the record, which would have read as a false `counter-under-counts` (error near 310, tolerance near 254) at the 07:35Z reading. Filed before it was built.
+- **The fix:** an append-only spend log, `odds_fill_spend`, one row per billed call, read by both watches (`8737a1c5`, `d963d2bf`). Red first (20 read where 40 was spent), 26 checks, 25 of 25 mutants, the two watch harnesses 67 of 67 and 50 of 50 (they caught two vacuous pins of mine), all 72 offline `guards.yml` steps run before the push. Deploy 47596514602 and guards 47596514682 `success`. Backfilled from the eleven apply logs (dry run 47600104276, apply 47600145806): D1 holds 234 rows and 4,680 credits, and the window the next reading differences sums **4,220 where the old reader gave 3,920**. Both scheduled follow-ups (07:35Z, 20:15Z) now read the spend log.
+- **Not shown:** the writer's first real purchase and the first watch reading through the new source; the 10-credit probe of 00:12Z is in no record.
+- **Not done, on purpose:** the EFL Cup purchase (4 pairs, 80 credits, free dry run 47600212606): the 80 credits were quoted but not given as a number. `opening_odds` for the 370 targeted games waits for the next scheduled `odds-backfill`.
+- **For the owner:** (1) `go 80` buys the four EFL Cup pairs (`sport=efl cup`, `budget=80`) and is the writer's first live proof. (2) Unchanged: the AFL probe and the vendor watch's 20-to-40 h redesign.
+
 ## SESSION CLOSE-OUT — 2026-12-06 — option C is built and deployed: the matcher reads Gladbach and Cologne through two evidenced aliases; 18 Bundesliga games are readable and wait for the owner's 300 credits
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · code changed: `src/odds-name-match.js` (a deploy path). **10 Odds API credits were spent, on the owner's `c, probe`; nothing since.**
