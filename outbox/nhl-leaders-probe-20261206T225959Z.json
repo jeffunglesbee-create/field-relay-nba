@@ -1,0 +1,701 @@
+{
+  "probedAt": "2026-12-06T22:59:59.356Z",
+  "base": "https://field-relay-nba.jeffunglesbee.workers.dev/nhl",
+  "headersSent": [
+    "User-Agent",
+    "Referer",
+    "Origin",
+    "Accept"
+  ],
+  "planned": 8,
+  "records": [
+    {
+      "id": "S-PAGE",
+      "role": "page-today",
+      "kind": "skater",
+      "path": "/v1/skater-stats-leaders/20252026/3?categories=points,goals,assists&limit=10",
+      "ms": 492,
+      "status": 200,
+      "state": "rows",
+      "bytes": 9931,
+      "headers": {
+        "cache-control": "public, max-age=900",
+        "content-type": "application/json",
+        "x-cache-ttl": "900",
+        "x-field-kind": "proxy",
+        "x-field-manifest": "2026-12-05T13:07:55.324Z",
+        "x-field-proxy": "relay-nhl",
+        "x-field-route": "/nhl/v1/skater-stats-leaders/20252026/3",
+        "x-field-served-at": "2026-12-06T22:59:59.810Z",
+        "x-field-source": "api-web.nhle.com"
+      },
+      "error": null,
+      "top": {
+        "kind": "object",
+        "keys": [
+          "assists",
+          "goals",
+          "points"
+        ]
+      },
+      "categories": {
+        "points": {
+          "present": true,
+          "isArray": true,
+          "rows": 10,
+          "readable": 10,
+          "first": {
+            "keys": [
+              "id",
+              "firstName",
+              "lastName",
+              "sweaterNumber",
+              "headshot",
+              "teamAbbrev",
+              "teamName",
+              "teamLogo",
+              "position",
+              "value"
+            ],
+            "firstName": "Mitch",
+            "lastName": "Marner",
+            "teamAbbrev": "VGK",
+            "value": 29,
+            "valueType": "number"
+          }
+        },
+        "goals": {
+          "present": true,
+          "isArray": true,
+          "rows": 10,
+          "readable": 10,
+          "first": {
+            "keys": [
+              "id",
+              "firstName",
+              "lastName",
+              "sweaterNumber",
+              "headshot",
+              "teamAbbrev",
+              "teamName",
+              "teamLogo",
+              "position",
+              "value"
+            ],
+            "firstName": "Brett",
+            "lastName": "Howden",
+            "teamAbbrev": "VGK",
+            "value": 14,
+            "valueType": "number"
+          }
+        },
+        "assists": {
+          "present": true,
+          "isArray": true,
+          "rows": 10,
+          "readable": 10,
+          "first": {
+            "keys": [
+              "id",
+              "firstName",
+              "lastName",
+              "sweaterNumber",
+              "headshot",
+              "teamAbbrev",
+              "teamName",
+              "teamLogo",
+              "position",
+              "value"
+            ],
+            "firstName": "Jack",
+            "lastName": "Eichel",
+            "teamAbbrev": "VGK",
+            "value": 20,
+            "valueType": "number"
+          }
+        }
+      },
+      "bodyExcerpt": null
+    },
+    {
+      "id": "G-PAGE",
+      "role": "page-today",
+      "kind": "goalie",
+      "path": "/v1/goalie-stats-leaders/20252026/3?categories=wins,goalsAgainstAverage,savePctg&limit=10",
+      "ms": 222,
+      "status": 200,
+      "state": "rows",
+      "bytes": 9938,
+      "headers": {
+        "cache-control": "public, max-age=900",
+        "content-type": "application/json",
+        "x-cache-ttl": "900",
+        "x-field-kind": "proxy",
+        "x-field-manifest": "2026-12-05T13:07:55.324Z",
+        "x-field-proxy": "relay-nhl",
+        "x-field-route": "/nhl/v1/goalie-stats-leaders/20252026/3",
+        "x-field-served-at": "2026-12-06T23:00:00.068Z",
+        "x-field-source": "api-web.nhle.com"
+      },
+      "error": null,
+      "top": {
+        "kind": "object",
+        "keys": [
+          "goalsAgainstAverage",
+          "savePctg",
+          "wins"
+        ]
+      },
+      "categories": {
+        "wins": {
+          "present": true,
+          "isArray": true,
+          "rows": 10,
+          "readable": 10,
+          "first": {
+            "keys": [
+              "id",
+              "firstName",
+              "lastName",
+              "sweaterNumber",
+              "headshot",
+              "teamAbbrev",
+              "teamName",
+              "teamLogo",
+              "position",
+              "value"
+            ],
+            "firstName": "Carter",
+            "lastName": "Hart",
+            "teamAbbrev": "VGK",
+            "value": 14,
+            "valueType": "number"
+          }
+        },
+        "goalsAgainstAverage": {
+          "present": true,
+          "isArray": true,
+          "rows": 10,
+          "readable": 10,
+          "first": {
+            "keys": [
+              "id",
+              "firstName",
+              "lastName",
+              "sweaterNumber",
+              "headshot",
+              "teamAbbrev",
+              "teamName",
+              "teamLogo",
+              "position",
+              "value"
+            ],
+            "firstName": "Frederik",
+            "lastName": "Andersen",
+            "teamAbbrev": "CAR",
+            "value": 1.892931,
+            "valueType": "number"
+          }
+        },
+        "savePctg": {
+          "present": true,
+          "isArray": true,
+          "rows": 10,
+          "readable": 10,
+          "first": {
+            "keys": [
+              "id",
+              "firstName",
+              "lastName",
+              "sweaterNumber",
+              "headshot",
+              "teamAbbrev",
+              "teamName",
+              "teamLogo",
+              "position",
+              "value"
+            ],
+            "firstName": "Linus",
+            "lastName": "Ullmark",
+            "teamAbbrev": "OTT",
+            "value": 0.932331,
+            "valueType": "number"
+          }
+        }
+      },
+      "bodyExcerpt": null
+    },
+    {
+      "id": "S-NEXT",
+      "role": "derived-season",
+      "kind": "skater",
+      "path": "/v1/skater-stats-leaders/20262027/3?categories=points,goals,assists&limit=10",
+      "ms": 187,
+      "status": 200,
+      "state": "empty",
+      "bytes": 37,
+      "headers": {
+        "cache-control": "public, max-age=900",
+        "content-type": "application/json",
+        "x-cache-ttl": "900",
+        "x-field-kind": "proxy",
+        "x-field-manifest": "2026-12-05T13:07:55.324Z",
+        "x-field-proxy": "relay-nhl",
+        "x-field-route": "/nhl/v1/skater-stats-leaders/20262027/3",
+        "x-field-served-at": "2026-12-06T23:00:00.257Z",
+        "x-field-source": "api-web.nhle.com"
+      },
+      "error": null,
+      "top": {
+        "kind": "object",
+        "keys": [
+          "assists",
+          "goals",
+          "points"
+        ]
+      },
+      "categories": {
+        "points": {
+          "present": true,
+          "isArray": true,
+          "rows": 0,
+          "readable": 0,
+          "first": null
+        },
+        "goals": {
+          "present": true,
+          "isArray": true,
+          "rows": 0,
+          "readable": 0,
+          "first": null
+        },
+        "assists": {
+          "present": true,
+          "isArray": true,
+          "rows": 0,
+          "readable": 0,
+          "first": null
+        }
+      },
+      "bodyExcerpt": null
+    },
+    {
+      "id": "G-NEXT",
+      "role": "derived-season",
+      "kind": "goalie",
+      "path": "/v1/goalie-stats-leaders/20262027/3?categories=wins,goalsAgainstAverage,savePctg&limit=10",
+      "ms": 201,
+      "status": 200,
+      "state": "empty",
+      "bytes": 50,
+      "headers": {
+        "cache-control": "public, max-age=900",
+        "content-type": "application/json",
+        "x-cache-ttl": "900",
+        "x-field-kind": "proxy",
+        "x-field-manifest": "2026-12-05T13:07:55.324Z",
+        "x-field-proxy": "relay-nhl",
+        "x-field-route": "/nhl/v1/goalie-stats-leaders/20262027/3",
+        "x-field-served-at": "2026-12-06T23:00:00.455Z",
+        "x-field-source": "api-web.nhle.com"
+      },
+      "error": null,
+      "top": {
+        "kind": "object",
+        "keys": [
+          "goalsAgainstAverage",
+          "savePctg",
+          "wins"
+        ]
+      },
+      "categories": {
+        "wins": {
+          "present": true,
+          "isArray": true,
+          "rows": 0,
+          "readable": 0,
+          "first": null
+        },
+        "goalsAgainstAverage": {
+          "present": true,
+          "isArray": true,
+          "rows": 0,
+          "readable": 0,
+          "first": null
+        },
+        "savePctg": {
+          "present": true,
+          "isArray": true,
+          "rows": 0,
+          "readable": 0,
+          "first": null
+        }
+      },
+      "bodyExcerpt": null
+    },
+    {
+      "id": "S-CUR",
+      "role": "current",
+      "kind": "skater",
+      "path": "/v1/skater-stats-leaders/current?categories=points,goals,assists&limit=10",
+      "ms": 346,
+      "status": 200,
+      "state": "rows",
+      "bytes": 9513,
+      "headers": {
+        "cache-control": "public, max-age=900",
+        "content-type": "application/json",
+        "x-cache-ttl": "900",
+        "x-field-kind": "proxy",
+        "x-field-manifest": "2026-12-05T13:07:55.324Z",
+        "x-field-proxy": "relay-nhl",
+        "x-field-route": "/nhl/v1/skater-stats-leaders/current",
+        "x-field-served-at": "2026-12-06T23:00:00.802Z",
+        "x-field-source": "api-web.nhle.com"
+      },
+      "error": null,
+      "top": {
+        "kind": "object",
+        "keys": [
+          "assists",
+          "goals",
+          "points"
+        ]
+      },
+      "categories": {
+        "points": {
+          "present": true,
+          "isArray": true,
+          "rows": 10,
+          "readable": 10,
+          "first": {
+            "keys": [
+              "id",
+              "firstName",
+              "lastName",
+              "sweaterNumber",
+              "headshot",
+              "teamAbbrev",
+              "teamName",
+              "teamLogo",
+              "position",
+              "value"
+            ],
+            "firstName": "Connor",
+            "lastName": "McDavid",
+            "teamAbbrev": "EDM",
+            "value": 67,
+            "valueType": "number"
+          }
+        },
+        "goals": {
+          "present": true,
+          "isArray": true,
+          "rows": 10,
+          "readable": 10,
+          "first": {
+            "keys": [
+              "id",
+              "firstName",
+              "lastName",
+              "sweaterNumber",
+              "headshot",
+              "teamAbbrev",
+              "teamName",
+              "teamLogo",
+              "position",
+              "value"
+            ],
+            "firstName": "Leon",
+            "lastName": "Draisaitl",
+            "teamAbbrev": "EDM",
+            "value": 27,
+            "valueType": "number"
+          }
+        },
+        "assists": {
+          "present": true,
+          "isArray": true,
+          "rows": 10,
+          "readable": 10,
+          "first": {
+            "keys": [
+              "id",
+              "firstName",
+              "lastName",
+              "sweaterNumber",
+              "headshot",
+              "teamAbbrev",
+              "teamName",
+              "teamLogo",
+              "position",
+              "value"
+            ],
+            "firstName": "Connor",
+            "lastName": "McDavid",
+            "teamAbbrev": "EDM",
+            "value": 49,
+            "valueType": "number"
+          }
+        }
+      },
+      "bodyExcerpt": null
+    },
+    {
+      "id": "G-CUR",
+      "role": "current",
+      "kind": "goalie",
+      "path": "/v1/goalie-stats-leaders/current?categories=wins,goalsAgainstAverage,savePctg&limit=10",
+      "ms": 320,
+      "status": 200,
+      "state": "rows",
+      "bytes": 10043,
+      "headers": {
+        "cache-control": "public, max-age=900",
+        "content-type": "application/json",
+        "x-cache-ttl": "900",
+        "x-field-kind": "proxy",
+        "x-field-manifest": "2026-12-05T13:07:55.324Z",
+        "x-field-proxy": "relay-nhl",
+        "x-field-route": "/nhl/v1/goalie-stats-leaders/current",
+        "x-field-served-at": "2026-12-06T23:00:01.120Z",
+        "x-field-source": "api-web.nhle.com"
+      },
+      "error": null,
+      "top": {
+        "kind": "object",
+        "keys": [
+          "goalsAgainstAverage",
+          "savePctg",
+          "wins"
+        ]
+      },
+      "categories": {
+        "wins": {
+          "present": true,
+          "isArray": true,
+          "rows": 10,
+          "readable": 10,
+          "first": {
+            "keys": [
+              "id",
+              "firstName",
+              "lastName",
+              "sweaterNumber",
+              "headshot",
+              "teamAbbrev",
+              "teamName",
+              "teamLogo",
+              "position",
+              "value"
+            ],
+            "firstName": "Jesper",
+            "lastName": "Wallstedt",
+            "teamAbbrev": "MIN",
+            "value": 18,
+            "valueType": "number"
+          }
+        },
+        "goalsAgainstAverage": {
+          "present": true,
+          "isArray": true,
+          "rows": 10,
+          "readable": 10,
+          "first": {
+            "keys": [
+              "id",
+              "firstName",
+              "lastName",
+              "sweaterNumber",
+              "headshot",
+              "teamAbbrev",
+              "teamName",
+              "teamLogo",
+              "position",
+              "value"
+            ],
+            "firstName": "Linus",
+            "lastName": "Ullmark",
+            "teamAbbrev": "OTT",
+            "value": 1.716574,
+            "valueType": "number"
+          }
+        },
+        "savePctg": {
+          "present": true,
+          "isArray": true,
+          "rows": 10,
+          "readable": 10,
+          "first": {
+            "keys": [
+              "id",
+              "firstName",
+              "lastName",
+              "sweaterNumber",
+              "headshot",
+              "teamAbbrev",
+              "teamName",
+              "teamLogo",
+              "position",
+              "value"
+            ],
+            "firstName": "Linus",
+            "lastName": "Ullmark",
+            "teamAbbrev": "OTT",
+            "value": 0.930716,
+            "valueType": "number"
+          }
+        }
+      },
+      "bodyExcerpt": null
+    },
+    {
+      "id": "S-REG",
+      "role": "positive-control",
+      "kind": "skater",
+      "path": "/v1/skater-stats-leaders/20252026/2?categories=points,goals,assists&limit=10",
+      "ms": 275,
+      "status": 200,
+      "state": "rows",
+      "bytes": 9719,
+      "headers": {
+        "cache-control": "public, max-age=900",
+        "content-type": "application/json",
+        "x-cache-ttl": "900",
+        "x-field-kind": "proxy",
+        "x-field-manifest": "2026-12-05T13:07:55.324Z",
+        "x-field-proxy": "relay-nhl",
+        "x-field-route": "/nhl/v1/skater-stats-leaders/20252026/2",
+        "x-field-served-at": "2026-12-06T23:00:01.399Z",
+        "x-field-source": "api-web.nhle.com"
+      },
+      "error": null,
+      "top": {
+        "kind": "object",
+        "keys": [
+          "assists",
+          "goals",
+          "points"
+        ]
+      },
+      "categories": {
+        "points": {
+          "present": true,
+          "isArray": true,
+          "rows": 10,
+          "readable": 10,
+          "first": {
+            "keys": [
+              "id",
+              "firstName",
+              "lastName",
+              "sweaterNumber",
+              "headshot",
+              "teamAbbrev",
+              "teamName",
+              "teamLogo",
+              "position",
+              "value"
+            ],
+            "firstName": "Connor",
+            "lastName": "McDavid",
+            "teamAbbrev": "EDM",
+            "value": 138,
+            "valueType": "number"
+          }
+        },
+        "goals": {
+          "present": true,
+          "isArray": true,
+          "rows": 10,
+          "readable": 10,
+          "first": {
+            "keys": [
+              "id",
+              "firstName",
+              "lastName",
+              "sweaterNumber",
+              "headshot",
+              "teamAbbrev",
+              "teamName",
+              "teamLogo",
+              "position",
+              "value"
+            ],
+            "firstName": "Nathan",
+            "lastName": "MacKinnon",
+            "teamAbbrev": "COL",
+            "value": 53,
+            "valueType": "number"
+          }
+        },
+        "assists": {
+          "present": true,
+          "isArray": true,
+          "rows": 10,
+          "readable": 10,
+          "first": {
+            "keys": [
+              "id",
+              "firstName",
+              "lastName",
+              "sweaterNumber",
+              "headshot",
+              "teamAbbrev",
+              "teamName",
+              "teamLogo",
+              "position",
+              "value"
+            ],
+            "firstName": "Connor",
+            "lastName": "McDavid",
+            "teamAbbrev": "EDM",
+            "value": 90,
+            "valueType": "number"
+          }
+        }
+      },
+      "bodyExcerpt": null
+    },
+    {
+      "id": "S-NONE",
+      "role": "negative-control",
+      "kind": "skater",
+      "path": "/v1/skater-stats-leaders/20992100/2?categories=points,goals,assists&limit=10",
+      "ms": 156,
+      "status": 404,
+      "state": "http-404",
+      "bytes": 16,
+      "headers": {
+        "content-type": "text/plain;charset=UTF-8",
+        "x-field-kind": "proxy",
+        "x-field-manifest": "2026-12-05T13:07:55.324Z",
+        "x-field-route": "/nhl/v1/skater-stats-leaders/20992100/2",
+        "x-field-served-at": "2026-12-06T23:00:01.557Z",
+        "x-field-source": "api-web.nhle.com",
+        "x-relay-error": "nhl-404"
+      },
+      "error": null,
+      "top": {
+        "kind": "not-json"
+      },
+      "categories": {},
+      "bodyExcerpt": "nhl returned 404"
+    }
+  ],
+  "verdict": {
+    "planned": 8,
+    "made": 8,
+    "answered": 8,
+    "positive": "fired",
+    "negative": "fired",
+    "missing": [],
+    "exit": 0,
+    "reasons": [],
+    "states": {
+      "rows": 5,
+      "empty": 2,
+      "http-404": 1
+    }
+  }
+}
