@@ -1,0 +1,78 @@
+=== targeted odds fill  utc=2026-12-06T03:33:05.376Z ===
+mode: *** APPLY — WILL SPEND CREDITS ***
+since=2026-05-09  max-pairs=all  budget=80 credits
+
+  pairs skipped as known-dead                   : 33 (660 credits not spent)
+      2026-05-09  afl                    vendor-exhausted
+      2026-05-10  afl                    none-in-window
+      2026-05-14  afl                    no-market
+      2026-05-15  afl                    no-market
+      2026-05-17  afl                    none-in-window
+      2026-05-23  afl                    vendor-exhausted
+      2026-05-24  la liga                vendor-exhausted
+      2026-05-24  afl                    none-in-window
+      2026-05-31  afl                    none-in-window
+      2026-06-08  afl                    none-in-window
+      2026-06-14  afl                    none-in-window
+      2026-06-19  afl                    no-market
+      2026-06-21  afl                    none-in-window
+      2026-06-27  afl                    vendor-exhausted
+      2026-06-28  afl                    none-in-window
+      2026-08-13  nfl                    none-in-window
+      2026-08-14  nfl                    none-in-window
+      2026-08-15  nfl                    none-in-window
+      2026-08-20  nfl                    none-in-window
+      2026-08-21  nfl                    none-in-window
+      2026-08-22  nfl                    none-in-window
+      2026-08-23  nfl                    none-in-window
+      2026-08-27  nfl                    none-in-window
+      2026-08-28  nfl                    none-in-window
+      2026-08-29  nfl                    none-in-window
+      2026-09-03  cfb                    no-market
+      2026-09-10  cfb                    no-market
+      2026-09-11  cfb                    no-market
+      2026-09-18  cfb                    no-market
+      2026-09-25  cfb                    no-market
+      2026-10-03  cfb                    no-market
+      2026-10-10  cfb                    no-market
+      2026-10-17  cfb                    no-market
+  matcher fingerprint 09f1d92303fe — a matcher-class skip expires when src/odds-name-match.js changes
+  window fingerprint  67de3b0dc758 — a none-in-window skip expires only when nextDay or slateWindow changes
+
+  games with opening_odds NULL in the 12 sports : 538
+  distinct sport-date pairs                     : 205
+  pairs still lacking any odds_history row      : 26
+  projected cost                                : 520 credits
+
+  --sport=efl cup: 4 pair(s), heaviest first
+
+  plan: 4 pair(s) = 80 credits
+      2026-08-07  efl cup                1 game(s)
+      2026-08-26  efl cup                1 game(s)
+      2026-09-08  efl cup                1 game(s)
+      2026-09-15  efl cup                1 game(s)
+  2026-08-07 efl cup                34 event(s), 32 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-08-26 efl cup                6 event(s), 6 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-09-08 efl cup                16 event(s), 6 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+  2026-09-15 efl cup                10 event(s), 9 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 1 of 1 pairs), 1/1 priced, 0 no h2h -> complete
+
+  pairs attempted : 4
+  credits spent   : 80
+  odds_history rows inserted : 4
+  pairs the vendor had nothing for : 0 (billed anyway)
+  games skipped as ambiguous       : 0 (never guessed)
+  events matched but unpriced      : 0 (no row written)
+  matched but no h2h market        : 0 (no row written)
+
+  games matched   : 4
+  = priced 4 + unpriced 0 + no-market 0   (balances)
+
+  spend rows recorded : 4 (80 credits)   = credits spent (balances)
+
+  outcomes written to odds_fill_dead_pairs : 4   (params us|h2h,totals|12, matcher 09f1d92303fe)
+  A 'vendor' class stays dead through any change to our code. A 'matcher'
+  class — none-in-window, pool-exhausted, priced-zero — expires the moment
+  src/odds-name-match.js changes, because those say our reading failed, not
+  that their data is absent.
+
+No odds_backfill_progress row was read or written by this script.
