@@ -1,0 +1,56 @@
+=== cfb name join diagnosis  bundesliga 2026-10-23  utc=2026-12-06T00:12:10.768Z ===
+
+archive rows: 1
+  home IS NULL/empty : 0
+  away IS NULL/empty : 0
+
+  first 10 archive pairs (raw -> normalised):
+      "Gladbach" @ "Stuttgart"
+        -> gladbach @ stuttgart    start_time=2026-10-23T18:30Z
+
+vendor soccer_germany_bundesliga @ 2026-10-23T12:00:00Z -> HTTP 200 (20 credits spent)
+  snapshot timestamp : 2026-10-23T11:55:36Z
+  events             : 18
+
+  vendor events by commence_time DATE:
+        1  2026-10-23   <- the date we asked about
+        6  2026-10-24
+        2  2026-10-25
+        1  2026-10-30
+        6  2026-10-31
+        2  2026-11-01
+
+  first 10 vendor pairs (raw -> normalised):
+      "Borussia Monchengladbach" @ "VfB Stuttgart"   2026-10-23T18:30:00Z
+        -> borussiamonchengladbach @ vfbstuttgart
+      "FC Schalke 04" @ "1. FC Köln"   2026-10-24T13:30:00Z
+        -> fcschalke04 @ 1fckoln
+      "Union Berlin" @ "Augsburg"   2026-10-24T13:30:00Z
+        -> unionberlin @ augsburg
+      "Elversberg" @ "RB Leipzig"   2026-10-24T13:30:00Z
+        -> elversberg @ rbleipzig
+      "Werder Bremen" @ "FSV Mainz 05"   2026-10-24T13:30:00Z
+        -> werderbremen @ fsvmainz05
+      "Hamburger SV" @ "SC Paderborn"   2026-10-24T13:30:00Z
+        -> hamburgersv @ scpaderborn
+      "Eintracht Frankfurt" @ "Borussia Dortmund"   2026-10-24T16:30:00Z
+        -> eintrachtfrankfurt @ borussiadortmund
+      "Bayer Leverkusen" @ "TSG Hoffenheim"   2026-10-25T14:30:00Z
+        -> bayerleverkusen @ tsghoffenheim
+      "Bayern Munich" @ "SC Freiburg"   2026-10-25T16:30:00Z
+        -> bayernmunich @ scfreiburg
+      "FSV Mainz 05" @ "Elversberg"   2026-10-30T19:30:00Z
+        -> fsvmainz05 @ elversberg
+
+  distinct normalised names — archive 2, vendor 18
+  names present in BOTH: 0
+
+  wrote outbox/fixture-bundesliga-2026-10-23.json — 1 archive rows, 18 vendor events.
+  The matcher can now be developed against this at zero further cost.
+
+  If the overlap is large but 0 games matched, the defect is the PAIRING
+  (home/away orientation, or a date mismatch), not the names. If the
+  overlap is near zero, the two systems name teams differently and a
+  fuzzy matcher is the wrong fix — an id join is.
+
+COVERAGE: one sport-date. 20 credits spent on exactly one vendor call.

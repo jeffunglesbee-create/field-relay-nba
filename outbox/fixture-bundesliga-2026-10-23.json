@@ -1,0 +1,125 @@
+{
+  "captured_at": "2026-12-06T00:12:11.401Z",
+  "sport": "bundesliga",
+  "date": "2026-10-23",
+  "sport_key": "soccer_germany_bundesliga",
+  "snapshot_timestamp": "2026-10-23T11:55:36Z",
+  "archive": [
+    {
+      "id": "Bundesliga_2026-10-23_e401884761",
+      "home": "Stuttgart",
+      "away": "Gladbach",
+      "start_time": "2026-10-23T18:30Z"
+    }
+  ],
+  "vendor": [
+    {
+      "id": "d4d56a31d8ccd432e3a6183180e093f3",
+      "home_team": "VfB Stuttgart",
+      "away_team": "Borussia Monchengladbach",
+      "commence_time": "2026-10-23T18:30:00Z"
+    },
+    {
+      "id": "983440c6e348b558c6a3e10e2061ba55",
+      "home_team": "1. FC Köln",
+      "away_team": "FC Schalke 04",
+      "commence_time": "2026-10-24T13:30:00Z"
+    },
+    {
+      "id": "04bb232a2940fcf03abf05b308e27577",
+      "home_team": "Augsburg",
+      "away_team": "Union Berlin",
+      "commence_time": "2026-10-24T13:30:00Z"
+    },
+    {
+      "id": "04dac5e98ab5fc5564980542ca3fc746",
+      "home_team": "RB Leipzig",
+      "away_team": "Elversberg",
+      "commence_time": "2026-10-24T13:30:00Z"
+    },
+    {
+      "id": "4e5820453145833132980b8d190998c7",
+      "home_team": "FSV Mainz 05",
+      "away_team": "Werder Bremen",
+      "commence_time": "2026-10-24T13:30:00Z"
+    },
+    {
+      "id": "7630f897583f3acc0f483fa2d17d1ac5",
+      "home_team": "SC Paderborn",
+      "away_team": "Hamburger SV",
+      "commence_time": "2026-10-24T13:30:00Z"
+    },
+    {
+      "id": "3ed4d1e775910625c50518a384e9c547",
+      "home_team": "Borussia Dortmund",
+      "away_team": "Eintracht Frankfurt",
+      "commence_time": "2026-10-24T16:30:00Z"
+    },
+    {
+      "id": "2fd479cbb110c8f057e363bb06195f2b",
+      "home_team": "TSG Hoffenheim",
+      "away_team": "Bayer Leverkusen",
+      "commence_time": "2026-10-25T14:30:00Z"
+    },
+    {
+      "id": "f2bd909f25eea6b4ce42d2f52275e5c4",
+      "home_team": "SC Freiburg",
+      "away_team": "Bayern Munich",
+      "commence_time": "2026-10-25T16:30:00Z"
+    },
+    {
+      "id": "b275fe870ec88a9f0054c9220beb2673",
+      "home_team": "Elversberg",
+      "away_team": "FSV Mainz 05",
+      "commence_time": "2026-10-30T19:30:00Z"
+    },
+    {
+      "id": "24400b6372faf9f4996cd5704d707374",
+      "home_team": "Augsburg",
+      "away_team": "SC Freiburg",
+      "commence_time": "2026-10-31T14:30:00Z"
+    },
+    {
+      "id": "a7ba9b844f121a4a8777d87b1f863137",
+      "home_team": "Bayer Leverkusen",
+      "away_team": "VfB Stuttgart",
+      "commence_time": "2026-10-31T14:30:00Z"
+    },
+    {
+      "id": "aecb9d8c01176616c87d893bee4bc0de",
+      "home_team": "Borussia Monchengladbach",
+      "away_team": "SC Paderborn",
+      "commence_time": "2026-10-31T14:30:00Z"
+    },
+    {
+      "id": "3966f2fe1c2f73bfa12e61db83bd0bf9",
+      "home_team": "FC Schalke 04",
+      "away_team": "RB Leipzig",
+      "commence_time": "2026-10-31T14:30:00Z"
+    },
+    {
+      "id": "2fad25b09c01b71e47a5b0fd1d0b4e61",
+      "home_team": "Werder Bremen",
+      "away_team": "TSG Hoffenheim",
+      "commence_time": "2026-10-31T14:30:00Z"
+    },
+    {
+      "id": "bad7337b335a16859b1db6b8e6cf6ca5",
+      "home_team": "Bayern Munich",
+      "away_team": "Borussia Dortmund",
+      "commence_time": "2026-10-31T17:30:00Z"
+    },
+    {
+      "id": "60eaeb599578cd5c951f917c4fef06ff",
+      "home_team": "Union Berlin",
+      "away_team": "1. FC Köln",
+      "commence_time": "2026-11-01T14:30:00Z"
+    },
+    {
+      "id": "1eb5e1a69ae9dd9edd92fde344308a4e",
+      "home_team": "Eintracht Frankfurt",
+      "away_team": "Hamburger SV",
+      "commence_time": "2026-11-01T16:30:00Z"
+    }
+  ]
+}
