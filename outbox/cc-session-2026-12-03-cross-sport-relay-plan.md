@@ -43,6 +43,8 @@ Not verified: the relay deploy of `34efd03` and a second live verify after it; t
 
 The CFB **seeder** writing a note for a new row. Blocked by: no CFB game day seeded since the deploy. Unblocked by: the next CFB game day. Automated: `trig_019uUTjkYTpxpW5wA4essb6R`, 2026-12-06T14:00Z. Verify: `SELECT date, COUNT(*), SUM(note IS NOT NULL AND note <> '') FROM regular_season_games WHERE sport = 'CFB' AND date >= '2026-12-04' GROUP BY date` on ARCHIVE_DB; done when `with_note` is above 0 on a day ESPN labels.
 
+**VERIFIED 2026-12-06 14:00Z, by that task (no defect).** 2026-12-04: 5 rows, 5 with a note; 2026-12-05: 5 rows, 5 with a note, equal to ESPN's 5 events by id and by text (probe run 47658388643); the dry-run backfill (run 47658390847) has 0 left to write across 887 held rows. The rows were created at 10:00 UTC on their own days, after the last backfill run (2026-12-03 19:39Z), so the ESPN walk's `competitionNote` is their writer (a grep found no third writer; not proved). The item's daily verifier had read PASS on 2026-12-05 (`outbox/staged-verification-20261205T151151Z.json`). Not read: ESPN's board for 2026-12-04, and the days 2026-12-12 and 2026-12-19. Detail and coverage: the CC-CMD, "Live verification", under the STAGED claim.
+
 ## Premises that were wrong, and what refuted them (Rule 100)
 
 - The live checker's first version read `data` as an array. The builder's real files key it by team code. Running the judge on `jubilant-bassoon/outbox/nfl/team_epa_recent.json` before commit failed both 200 checks; it was fixed before it shipped. (The self-test had passed 22 of 22 on fixtures I had written from the same wrong belief.)
@@ -51,7 +53,7 @@ The CFB **seeder** writing a note for a new row. Blocked by: no CFB game day see
 
 ## What it does not show (Rule 91)
 
-- Item 3: one date (2026-12-03), one board. Item 2: one moment, one season, the route and not the R2 object directly. Item 5: the CFB seeder path is not live-proven (above); the CBB seeder path is (3 notes on 2026-12-04 rows, written before the backfill existed).
+- Item 3: one date (2026-12-03), one board. Item 2: one moment, one season, the route and not the R2 object directly. Item 5: the CFB seeder path was live-proven on 2026-12-06 (above; ESPN's board for 2026-12-04 not read); the CBB seeder path is (3 notes on 2026-12-04 rows, written before the backfill existed).
 - 12 teams show 3 games inside the 4-week window; the cause was not checked.
 - Local guard sweep: 50 of 51 passed; `mutate-odds-label-split.mjs` showed 1 harness error in the sweep and 27 of 27 alone. The cause is not established (candidate: my removal of stale `src/.mutant-*` files during the sweep). `guards.yml` on `36e54fe` is the CI answer and was still running when this was written.
 
