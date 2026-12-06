@@ -171,3 +171,28 @@ Read in full, 2026-12-06: `ADR-002-CONTEXT.md` lines 1-262; four Drive documents
 - Q2. Does a user's own pre-authorisation of that named condition (`my_teams`, Rule A's clause) change Q1?
 - Q3. Does the answer differ for a discrete event versus a threshold on a statistic?
 - Q4. Does another outlet's licence from the assignee, if one exists, bear on FIELD's position at all?
+
+### Ruling 2026-12-06 (owner): Rules A and F stay in force for now
+
+**The owner's words:** "Keep A and F in force for now". Task 1 (a) is answered: Rules A and F stand, Rule B's permission is not exercised. Task 1 (b) (counsel) is not answered and stays open. Task 1 (c) (user-opted-in or all subscribers, if permitted) is moot only where A and F are fully in force; see the next section. No expiry or lifting condition was given and none is invented here: lifting is the owner's. `ADR-002-CONTEXT.md` is not edited (Rule B's text still reads as a permission, which now conflicts with the ruling; correcting it needs the owner's word, as Task 2 does).
+
+**What the ruling was given on.** In this session I told the owner that "the live push loop has been deleted since 2026-10-19". That is true of `handleCron`'s live-game loop (`scripts/check-push-cron-live-absence.mjs` passes: 62 src files, 5 handleCron properties). It was incomplete: a second relay-originated push path remains (below). The ruling was made without it.
+
+### Found while recording the ruling: a relay-originated live push path remains (probed 70891999)
+
+| fact | command | result |
+|---|---|---|
+| the relay computes named conditions from live soccer statistics and a win probability | `grep -an "let crunchCondition = null" src/index.js`; `grep -an "loserWP < 0.15" src/index.js` | `handleV2Games`, `src/index.js:5229` and `:5235`: `penalty_shootout`; `man_advantage` with margin at most 1; `added_time` with margin at most 1; `late_deficit` (elapsed over 60, trailing side's Poisson win probability under 0.15) |
+| it posts them to the game's Durable Object | `grep -an "https://field/crunch" src/index.js` | `src/index.js:5242` |
+| the DO fans out a web push to pinned subscribers | `src/game-do.js:219` (`POST /crunch`, comment "Relay computes named condition ... DO fans out to push subscribers") and `_fanoutCrunch` at `:628`, payload type `CRUNCH_TIME_SIGNAL`, dedup 30 minutes per game and condition | pinned means the user sent `{type:'pin'}` over the game WebSocket (jubilant-bassoon `src/legacy/field.js:15836`) |
+| what triggers it | `grep -an "handleV2Games(" src/index.js` | the `/v2/games` route (`:14921`) and a test route; not `handleCron`. A client's pull of `/v2/games` while a soccer game is live causes a push to other users |
+| the guard does not see it | `grep -n "crunch" scripts/check-push-cron-live-absence.mjs` | no match |
+| the client says otherwise | jubilant-bassoon `sw.js:330-331` comment: "No composite value, no server-side threshold — the originating client made the determination" | untrue for pushes that come from `/crunch`; true for the two page-side emitters (`field.js:15861`, `:37567`, which `POST /signal/crunch` and which the 2026-10-19 CC-CMD kept on purpose) |
+
+Rule A's text allows an alert "from a user's own pre-authorized, named condition"; Rule F's text says a relay that detects a close-game condition and pushes "is autonomously generating a watch signal. The boolean form does not change what it does", and names a pushed win-probability crossing as still violating Rule A. A pin is the user choosing a game, not choosing a named condition. Whether that is enough is the question Task 1 (c) asked. The 2026-10-19 CC-CMD did not cover this path (its only mention of `/signal/crunch` is the page-side emitters), so this is added here rather than filed anew.
+
+### Task 4 (STAGED: blocked on the owner's answer to one question)
+
+**The question:** does "A and F in force" mean the relay's own `/crunch` trigger goes, as the cron's loop did on 2026-10-19 (page-side emitters stay), or does the pin count as Rule A's pre-authorisation? Options recorded for the owner: (1) remove all four conditions; (2) keep only `penalty_shootout` (a discrete event) and remove the three that test a margin or a win probability; (3) keep all four and record the pin as an exception to Rule F.
+
+**Unblocked when:** the owner answers. **If (1) or (2):** delete the named conditions in `handleV2Games` and the `POST` at `:5242`, keep `/signal/crunch`, extend `scripts/check-push-cron-live-absence.mjs` to pin the absence with its mutation (Rule 90: the guard must go red when the call is restored), correct the `sw.js` comment in the client, and confirm both page-side emitters still reach `_fanoutCrunch`. **Done when:** `grep -an "https://field/crunch" src/index.js` prints nothing (option 1) or only the `penalty_shootout` branch (option 2), the guard passes on the new tree and fails on the restored call, and a `/v2/games` request for a live soccer game produces no `/crunch` request to the DO. **If (3):** write the exception into `ADR-002-CONTEXT.md` on the owner's word. Not built before the answer: it removes a user-facing alert for pinned games.

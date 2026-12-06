@@ -72,3 +72,10 @@ killed a leftover `check-ambient-capture-dedup.mjs --mutate`; `src/.mutant*` is 
 - **Not verified / not done:** whether any outlet (The Athletic included) holds a licence from the assignee (no customer list was in the 3,000 characters the probe returns); the patent's expiry (Google Patents returned HTTP 503 to the probe); the Drive documents beyond the five read in full; the 16 codex entries listed but not read.
 - **Ruling:** none. The question asks which of two positions is more legally defensible; Rule 45 sends that to counsel and the record contains no counsel opinion on either. The CC-CMD records what each position rests on, a third position nobody has ruled on (discrete events yes, a threshold on a statistic no), and four questions for counsel.
 - **Open:** Tasks 1 to 3 of the addendum (owner decision; correct `ADR-002-CONTEXT.md` lines 13 and 17-27 on the owner's word; assignee from USPTO records) are unchanged. `www.courtlistener.com` is still on the `FIELD` environment's allowed hosts.
+
+## Update 3 (same day): the owner's ruling, and a push path I had not found
+
+- **Ruling (owner):** "Keep A and F in force for now." Recorded in the CC-CMD with what it leaves open (Task 1 (b), no lifting condition, `ADR-002-CONTEXT.md` Rule B text untouched).
+- **Error of mine:** I told the owner the live push loop was deleted. True of the cron; the relay also pushes from `handleV2Games` through the Durable Object's `/crunch` route (`src/index.js:5229-5242`, `src/game-do.js:219`). The ruling was given without it. Found by probing the push senders after the ruling, before changing anything.
+- **Not changed:** no code. Removing the path takes a user-facing alert away from pinned games, so the CC-CMD stages it as Task 4 with three options and the done condition, pending the owner's answer.
+- **Not verified:** whether any production DO holds pins (no route exposes DO storage), and so whether the path has ever sent a push in production.
