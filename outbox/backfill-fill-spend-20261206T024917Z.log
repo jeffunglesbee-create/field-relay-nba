@@ -1,0 +1,45 @@
+=== backfill odds_fill_spend from 11 apply log(s) in outbox/ ===
+mode: *** APPLY — writes odds_fill_spend ***   spends no credits either way
+writer live from 2026-12-06T02:00:00.000Z: a run that started later records itself and is not rebuilt
+
+  targeted-odds-fill-20260916T012441Z.log  start 2026-09-16T01:24:41.390Z    1 pair(s)     20 credits  balances
+  targeted-odds-fill-20260916T012912Z.log  start 2026-09-16T01:29:12.803Z    1 pair(s)     20 credits  balances
+  targeted-odds-fill-20260918T173252Z.log  start 2026-09-18T17:32:52.682Z    1 pair(s)     20 credits  balances
+  targeted-odds-fill-20260919T025142Z.log  start 2026-09-19T02:51:42.611Z    1 pair(s)     20 credits  balances
+  targeted-odds-fill-20260919T032609Z.log  start 2026-09-19T03:26:09.645Z   10 pair(s)    200 credits  balances
+  targeted-odds-fill-20261203T204853Z.log  start 2026-12-03T20:48:53.758Z    6 pair(s)    120 credits  balances
+  targeted-odds-fill-20261203T204943Z.log  start 2026-12-03T20:49:43.487Z    3 pair(s)     60 credits  balances
+  targeted-odds-fill-20261205T225056Z.log  start 2026-12-05T22:50:56.421Z   10 pair(s)    200 credits  balances
+  targeted-odds-fill-20261205T232537Z.log  start 2026-12-05T23:25:37.244Z   70 pair(s)   1400 credits  balances
+  targeted-odds-fill-20261205T232814Z.log  start 2026-12-05T23:28:14.658Z  116 pair(s)   2320 credits  balances
+  targeted-odds-fill-20261206T011814Z.log  start 2026-12-06T01:18:14.034Z   15 pair(s)    300 credits  balances
+
+  rows the logs say: 234   credits: 4,680
+  already in the table: 0   to insert: 234
+
+  pairs bought more than once across the logs: 17  (the ledger kept the last of each; the earlier purchase left its record)
+      cfb|2026-09-12  at 2026-09-16T01:29:12.803Z  and  2026-09-18T17:32:52.682Z  and  2026-09-19T02:51:42.611Z  and  2026-09-19T03:26:09.645Z  and  2026-12-05T23:28:14.658Z
+      cfb|2026-09-05  at 2026-09-19T03:26:09.645Z  and  2026-12-05T23:28:14.658Z
+      bundesliga|2026-08-29  at 2026-12-05T23:25:37.244Z  and  2026-12-06T01:18:14.034Z
+      bundesliga|2026-09-05  at 2026-12-05T23:25:37.244Z  and  2026-12-06T01:18:14.034Z
+      bundesliga|2026-09-12  at 2026-12-05T23:25:37.244Z  and  2026-12-06T01:18:14.034Z
+      bundesliga|2026-09-19  at 2026-12-05T23:25:37.244Z  and  2026-12-06T01:18:14.034Z
+      bundesliga|2026-10-24  at 2026-12-05T23:25:37.244Z  and  2026-12-06T01:18:14.034Z
+      bundesliga|2026-09-04  at 2026-12-05T23:28:14.658Z  and  2026-12-06T01:18:14.034Z
+      bundesliga|2026-10-11  at 2026-12-05T23:28:14.658Z  and  2026-12-06T01:18:14.034Z
+      bundesliga|2026-10-16  at 2026-12-05T23:28:14.658Z  and  2026-12-06T01:18:14.034Z
+      bundesliga|2026-10-18  at 2026-12-05T23:28:14.658Z  and  2026-12-06T01:18:14.034Z
+      bundesliga|2026-10-23  at 2026-12-05T23:28:14.658Z  and  2026-12-06T01:18:14.034Z
+      bundesliga|2026-10-31  at 2026-12-05T23:28:14.658Z  and  2026-12-06T01:18:14.034Z
+      bundesliga|2026-11-06  at 2026-12-05T23:28:14.658Z  and  2026-12-06T01:18:14.034Z
+      bundesliga|2026-11-21  at 2026-12-05T23:28:14.658Z  and  2026-12-06T01:18:14.034Z
+      bundesliga|2026-11-27  at 2026-12-05T23:28:14.658Z  and  2026-12-06T01:18:14.034Z
+      bundesliga|2026-12-05  at 2026-12-05T23:28:14.658Z  and  2026-12-06T01:18:14.034Z
+
+  window [2026-12-05T07:34:27.578Z, 2026-12-06T07:35:00.000Z):
+      rebuilt spend log : 4220   (211 call(s))
+      the ledger, as the watches read it until now : 3920   (196 row(s))   difference 300
+
+  inserted 234 row(s). Read back: 234 rows, 4,680 credits, as the logs say.
+
+COVERAGE: 11 apply log(s) in outbox/, runs before 2026-12-06T02:00:00.000Z. A spend by a script that wrote no log is not here, and the 2026-12-06T00:12Z probe (10 credits) is not.
