@@ -213,3 +213,23 @@ Rule A's text allows an alert "from a user's own pre-authorized, named condition
 | jubilant-bassoon `sw.js:330-331` | "No composite value, no server-side threshold — the originating client made the determination" | true of the page-side `/signal/crunch` emitters, untrue of pushes that come from `/crunch` |
 
 **Blocked by:** cost, not a decision. The relay comment is a `src/**` change (a full deploy); the client comment is an `sw.js` change (a `SW_VERSION` bump in `index.html` and `sw.js`, and a client deploy). Neither is worth a deploy for a comment alone (Rule 69). **Unblocked when:** the next commit that touches `src/game-do.js`, or a client deploy that already bumps `SW_VERSION`, whichever comes first; it is then folded into that commit. **Verify:** `grep -n "not by server-side scoring" src/game-do.js` prints nothing and `grep -n "the originating client made the determination" sw.js` prints nothing, or each is followed by a sentence naming the `/crunch` route. Until then the ADR amendment is the record that these two comments are wrong.
+
+### Update 2026-12-06 (last): the counsel brief, and two findings from writing it
+
+**Task 1 (b) has its document.** A one-page brief for a patent attorney, "Brief for patent counsel: FIELD's relay push alerts and US 9,421,446", is a Claude Doc at https://claude.ai/artifact/V77y42HVN5kzviN3F6YzZR (private to the owner). It carries claims 1, 11, 12, 8 and 9 verbatim, the four relay conditions with source lines, Q1 to Q4 each with the fact it turns on, and what is not established. The claim text was fetched on 2026-12-06 from the Google Patents page and is saved unedited, with its provenance header, at `outbox/us9421446b2-google-patents-fetch-2026-12-06.txt`. Not read: the USPTO record, the prosecution history, assignment records, the two continuations. Counsel has not been sent anything; sending is the owner's.
+
+**Finding 1: `man_advantage` cannot fire.** Probed at relay `787db618`:
+
+```
+grep -an "manAdvantage" src/index.js
+```
+
+returns four lines: `:2686` (`manAdvantage: null`, where the live situation is built), `:5197` and `:5761` (reads, `|| null`), `:5231` (the condition). `src/soccer-wp.js` only receives it as a parameter. The one enrichment that writes into a live situation sets `situation.elapsed` alone (`:5071-5073`). Nothing assigns a non-null value, so the owner's "keep all four" covers three conditions that can fire and one that cannot.
+
+**Finding 2: no code creates a pin.** The pinned-game CRUNCH push reaches only subscribers with a `pin:` entry in the game's Durable Object. The entry points are `pin()` (`jubilant-bassoon/src/legacy/field.js:15834`, mirrored in `index.html:20901`), the relay route `POST /pin/game/:sport/:gameId` (`src/index.js:10956`) and the Durable Object route `/pin` (`src/game-do.js:166`). Probed 2026-12-06 with `git grep -n "pin/game\|/pin'\|/pin\"\|type: *'pin'"` in the relay and `git grep -n "pin("` in jubilant-bassoon, field-tonight, field-laboratory and field-playground (documents, outbox files and JSON excluded): the relay matches are definitions and the route table only; jubilant-bassoon has the two definitions and no call; field-laboratory and field-playground have no call; field-tonight has its own local "My Slate" pin (a card button and a calendar download) that sends nothing to a relay pin route or a WebSocket pin message. A pin created by an earlier client version could still be in production storage; no Durable Object was queried.
+
+**What this does to the ruling: nothing is undone.** The owner's two rulings of 2026-12-06 stand as written. What changes is what they cover in practice: as the source stands, the exception permits a path with one inert condition and an audience no current client can create. Rule 63 (no dead code) would normally flag both; Rule 69 and the standing instruction not to remove routes mean nothing is removed here.
+
+### Task 6 (STAGED): count the pins that exist in production
+
+**What is staged:** a read of how many `pin:` keys each live-game Durable Object holds. **Blocked by:** no read path from the sandbox was found in this session (no route or script lists Durable Object storage). **Unblocked when:** a runner script or read-only route that counts `pin:` keys is written, or the owner decides the count does not matter. **Verify:** that script's output, with its coverage (`checked N of M objects`, Rule 91) in the printed result. Until then the brief says "audience empty unless earlier pins remain", which is the most the record supports.

@@ -87,3 +87,16 @@ killed a leftover `check-ambient-capture-dedup.mjs --mutate`; `src/.mutant*` is 
 - **Verified:** relay deploy run 47708685476 `completed success` (both jobs); the amendment is in the pushed commit.
 - **Not verified:** whether any production Durable Object holds pins, so whether this path has ever sent a push; the amendment was not read by counsel (it says so).
 - **Open:** Task 1 (b) (put Q1 to Q4 to counsel), Tasks 2 and 3, Task 5 (staged), and the `www.courtlistener.com` allow-list entry.
+
+## Update 5 (same day): the counsel brief, and two findings from writing it
+
+The owner said "Brief". Deliverable: a Claude Doc, "Brief for patent counsel: FIELD's relay push alerts and US 9,421,446", https://claude.ai/artifact/V77y42HVN5kzviN3F6YzZR. Claims 1, 11, 12, 8 and 9 are quoted from the Google Patents page fetched 2026-12-06 (saved unedited at `outbox/us9421446b2-google-patents-fetch-2026-12-06.txt`; `grep -n -i "summ"` below the divider matches claims 8 and 19 only, so independent claims 1, 11 and 12 recite no summing).
+
+Two findings while writing section 3, both recorded in the relay CC-CMD "Update 2026-12-06 (last)" and as Task 6:
+
+1. `man_advantage` cannot fire: `manAdvantage` is initialised to null (`src/index.js:2686`) and no code assigns it.
+2. No source file in the five repositories calls any pin entry point, so no current client can create the pins the CRUNCH push is addressed to.
+
+Verified vs not: both findings are from `grep` and `git grep` of tracked source on 2026-12-06 (relay `787db618`, jubilant-bassoon `41d99e33`); no Durable Object, production route or live subscription was queried. My earlier statement in Update 3 that the push reaches "subscribers who pinned that game" described the code's design; it did not establish that any pin exists. The owner's rulings are unchanged.
+
+Not done: the brief was not sent to anyone; Task 1 (b) (counsel's answer), Task 2, Task 3, Task 5 and Task 6 remain open.
