@@ -48,6 +48,15 @@ The first local replay ran two processes that both write into `src/` (the mutati
 
 Datamuse (jubilant `layer-suites-probe`, run **47712706148**): `0 datamuse requests, 0 502s, 9 of 9 loads, 18 of 18 requests`.
 
+Added after the first write of this doc (jubilant-bassoon runs that were queued behind the runner backlog):
+
+| probe | run / artifact | result | coverage |
+|---|---|---|---|
+| `layer3-mutation.yml` | run **47712708586**, `outbox/layer3-mutation-result-2026-12-06-47712708586-1.json` / `.txt` (jubilant) | **PASS** | `coverage: 25 of 25 mutants as declared (0 not judged, 0 not applied); control red: none; control skipped: F14`. F03 passed in the control and went red in mutants B, C and D (as declared). `control skipped: F14` is the control run's own state; F14 went red in J and K |
+| Courier Layer 2 (`smoke-and-verify.yml`) | run **47713752784**, job **146293227310**, step "AI Screenshot Review (Layer 2)" | **NOT MET.** `error code: 1042` is gone; **4 of 4 reviews errored** with `Proxy 404: ... model: claude-sonnet-4-20250514 was not found. It was retired on 2026-06-15` | 4 of 4 screenshots, 0 of 4 verdicts. The retired id is in `workers/field-deploy/src/index.js` (the Courier), not the proxy, which forwards the body unchanged |
+
+The Layer 2 finding is recorded in `docs/CC-CMD-2026-12-03-courier-layer2-hop-1042.md` as Task 3 (commit `247c1039`), **held for the owner**: that CC-CMD's own Not-to-do says "No model change", and the model is a spend choice. The handoff's side question, whether to gate Layer 2 to bound vision spend: recommendation unchanged (`workflow_dispatch` plus deploy-triggering pushes), cost per run unmeasured because no call has ever succeeded. Same retired string also at `src/index.js` in the World Cup movers brief; liveness of that path was not probed.
+
 ## 4. Flagged, not changed
 
 - **Datamuse option (e) shipped in `2303ed6f` without a recorded owner decision.** `docs/CC-CMD-2026-12-03-datamuse-blocks-the-worker-egress.md` said nothing in `src` changed; `8232fe94` corrects the status line and adds an addendum. The route is still registered in `src/route-provenance.js`. Client callers were **not checked**. Task 3 of that CC-CMD is unbuilt. This needs the owner's ruling; nothing was reverted or built.
@@ -63,8 +72,10 @@ Datamuse (jubilant `layer-suites-probe`, run **47712706148**): `0 datamuse reque
 | NHL leaders routes serve readable rows, controls fire | VERIFIED (live) | artifacts above |
 | ESPN still sends `color` / `alternateColor` tonight | NOT VERIFIED | held workflow; the check reads the 2026-12-01 capture |
 | `/circadian/late` for today | OBSERVED `ok:false` | not investigated |
+| Layer 2 reviews give PASS/FAIL | NOT MET | 4 of 4 errored on a retired model id; Task 3 of the Courier CC-CMD, held |
+| Layer 3 mutation 25 of 25, F03 green | VERIFIED | run 47712708586 |
 | Datamuse (e) was an owner decision | UNKNOWN | no record found; flagged |
 
 ## 6. Done condition
 
-Probe output that closes this entry: Repo guards 47709874755 `success` on `b98babac` with `428 mutations: 428 caught, 0 survived, 0 harness errors, 0 not applied`; deploy 47708685476 `success` on `40aba5b5`; live route probe 47712579026 `{"pass":7,"fail":0,"unmeasured":1,"surfaces":8}` with check 1c PASS. The one genuine residual is the Datamuse ruling, which is the owner's to give.
+Probe output that closes this entry: Repo guards 47709874755 `success` on `b98babac` with `428 mutations: 428 caught, 0 survived, 0 harness errors, 0 not applied`; deploy 47708685476 `success` on `40aba5b5`; live route probe 47712579026 `{"pass":7,"fail":0,"unmeasured":1,"surfaces":8}` with check 1c PASS. Two residuals are the owner's to give: the Datamuse ruling, and the Courier's model id (Layer 2 prints no verdict until it changes).
