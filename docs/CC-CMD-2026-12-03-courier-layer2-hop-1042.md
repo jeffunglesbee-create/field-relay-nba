@@ -5,7 +5,8 @@
 **Branch:** main. Commit directly; no feature branch, no PR.
 **Type:** A (a check that reports nothing, masked by a job that cannot fail the run)
 **Confidence gate:** >= 95 before any commit
-**Status:** FILED, not dispatched. The change is one compatibility flag in
+**Status (2026-12-06):** the 1042 is GONE and Layer 2 STILL DOES NOT RUN: a second finding, the Courier's model id
+is retired (TASK 3 below, held for the owner). **Original status:** FILED, not dispatched. The change is one compatibility flag in
 `workers/field-deploy/wrangler.toml`; this repo's CLAUDE.md says no wrangler
 change without explicit approval, and the deploy it triggers is the full relay
 deploy. Nothing below has been run with the flag; the owner decides.
@@ -97,3 +98,52 @@ as an `outbox/` manifest with the run id.
 No change to `field-claude-proxy`. No model change. No `continue-on-error`
 change here (jubilant-bassoon, owner: Task 8 of its Layer 1/3 CC-CMD). No claim
 that Layer 2 is working until the done condition's log exists.
+
+---
+
+## Status addendum 2026-12-06 — measured after the flag shipped (BUILD-ON-A: added here, not filed as a duplicate)
+
+**Measured.** jubilant-bassoon `smoke-and-verify.yml`, run **47713752784** (`workflow_dispatch`, head `cc1aab8b72a695a1c03bf6e20af8a7ae4807a281`),
+job **146293227310** ("Viewport geometric invariant tests (Layer 1)"), step "AI Screenshot Review (Layer 2)", `conclusion: success` (the layer is non-blocking):
+
+```
+  CI mode → calling Courier Worker /layer2 via OIDC...
+  ⚠️ 360px: ERROR     Proxy 404: {"type":"error","error":{"type":"not_found_error","message":"model: claude-sonnet-4-20250514 was not found. It was retired on 2026-06-15. ...
+  ⚠️ 393px: ERROR     (same body)      ⚠️ 820px: ERROR     (same body)      ⚠️ 1200px: ERROR     (same body)
+── Layer 2 did not run: 4 of 4 reviews errored (Courier OIDC) ──
+```
+
+Coverage: 4 of 4 screenshots errored with the same body; 0 of 4 reached a verdict. `error code: 1042` appears nowhere in the Layer 2 output (the one `1042`
+in the job log is the tail of an apt timestamp, line 331, not an error).
+
+| premise (table above) | now | evidence |
+|---|---|---|
+| the flag removes 1042 for the Courier's call | **HELD, for the call**: the answer changed from Cloudflare's `error code: 1042` to an Anthropic `not_found_error` body, which only a request that reached Anthropic can produce | the job log above. `compatibility_flags = ["global_fetch_strictly_public"]` is in `workers/field-deploy/wrangler.toml` at HEAD (shipped in `2303ed6f`). That the Courier was redeployed with it was not read from a deploy log; the changed answer is the evidence |
+| the proxy accepts what the Courier sends | **REFUTED** | the model id in the body is retired. `callClaude` in `workers/field-claude-proxy/src/index.js` sends `raw` (the caller's body) to Anthropic unchanged, so the id comes from the Courier, not the proxy |
+
+**The done condition is NOT met.** No review printed `PASS` or `FAIL`. Task 2 step 4 applies: this is the second finding, recorded with the status and body it printed.
+
+### TASK 3 — the Courier's model id is retired (second finding; HELD for the owner, not built)
+
+- **Where, probed 2026-12-06 with `grep -rn claude-sonnet-4-20250514 workers/ src/`:** `workers/field-deploy/src/index.js:187` (`model:'claude-sonnet-4-20250514', max_tokens:512,`, the request) and `workers/field-deploy/src/index.js:203` (`return jr({ ok:true, results, model:'claude-sonnet-4-20250514'`, echoed in the
+  response); jubilant-bassoon `layer2_review.js:25` (`MODEL`, used by the local path and printed in the step summary). **Also** `src/index.js:5863` (`model: 'claude-sonnet-4-20250514',` above `max_tokens: 350,`) in the
+  relay's World Cup movers brief (`wc:brief:movers`): the same string, a direct call to `api.anthropic.com`, and a non-OK answer is swallowed (`if (briefRes.ok)` has no else).
+  Whether that path runs today (is `ANTHROPIC_API_KEY` bound, is the projections cron still scheduled, is there a significant mover) was NOT probed; it is listed, not claimed broken.
+- **Why held.** (1) "Not to do" above says "No model change"; it was written to bound the flag change, and it is the owner's line to lift. (2) The choice is a spend choice:
+  four vision requests per run on every push to jubilant-bassoon `main`, cost per run unmeasured because no call has ever succeeded. The handoff asked for the gating
+  decision to be reported, not changed: **recommendation unchanged, Layer 2 on `workflow_dispatch` and deploy-triggering pushes only, as a separate jubilant-bassoon change.**
+  (3) A change under `workers/**` runs the full relay `deploy.yml` (about 117 local checks before the deploy step).
+- **Premises, one command each, to run before any edit:**
+
+| premise | refuting command | status |
+|---|---|---|
+| the replacement id exists and takes an image | a runner POST to `field-claude-proxy` with the candidate id, one 1x1 PNG and `max_tokens` 8 (the pattern of `scripts/jlayer-model-probe.mjs`); expect 200 and a `content[0].text` | **untested** (candidate named in this session's own model list: `claude-sonnet-5-5`; Haiku 5.5 `claude-haiku-5-5` is the cheaper alternative; neither has been sent) |
+| the proxy sends an image-bearing body down the Claude path whatever the id | read the proxy's vision detection, then the same POST | **untested** |
+| `layer2_review.js` parses the new model's reply (`VERDICT: PASS` / `FAIL`) | the first real reply, by job id | **untested** |
+
+- **Execution once the owner names the model (Rule 87.3):** (1) run the first probe on a runner; (2) edit the two lines of `workers/field-deploy/src/index.js` named above and
+  `layer2_review.js:25` to the same id (one id, two repos, in the same session: ATOMIC-A); (3) push the relay edit to `main`, watch `deploy.yml` to green;
+  (4) dispatch `smoke-and-verify.yml` and read the Layer 2 step.
+- **Done condition (Rule 90 artifact):** a Layer 2 job log, by job id, in which each of the four reviews prints a first line beginning `PASS` or `FAIL`, committed as
+  an `outbox/` manifest with the run id.
+
