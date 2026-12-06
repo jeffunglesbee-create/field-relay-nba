@@ -63,6 +63,15 @@ export function nameMatches(archiveName, vendorName) {
   // redundant — a.every() on an empty array is vacuously true, so an empty
   // archive name would match every vendor event ever.
   if (!a.length) return false;
+  if (tokenWindow(a, v)) return true;
+  // AN ALIAS ADDS A READING AND NEVER REMOVES ONE. It is tried only after the name has been read as written and
+  // refused, so every pair the plain predicate accepted is accepted still; see ARCHIVE_ALIASES.
+  const alias = aliasTokens(a);
+  return alias !== null && tokenWindow(alias, v);
+}
+
+/** Do `a`'s tokens, each a prefix, match some run of consecutive tokens of `v`? */
+function tokenWindow(a, v) {
   // A CONTIGUOUS WINDOW, not an index-0 anchor.
   //
   // Anchoring at 0 was measured on ONE CFB sport-date, where the archive holds
@@ -83,6 +92,43 @@ export function nameMatches(archiveName, vendorName) {
     if (a.every((t, i) => v[off + i].startsWith(t))) return true;
   }
   return false;
+}
+
+/**
+ * EXPLICIT ARCHIVE ALIASES: the two archive short names that share no prefix with the vendor's name at all.
+ *
+ * This matcher was built with no alias entries, and reads 80 of 80 on the 2026-09-12 payload without one, so the list is not
+ * where a hard name goes. 2026-12-05: the targeted fill left 48 games unpriced for the matcher's own reading, and eight of
+ * them were Bundesliga games with Gladbach (six) or Cologne (two) on one side. The vendor's names were bought once
+ * (outbox/fixture-bundesliga-2026-10-23.json, run 47586473536): the archive's "Gladbach" is the vendor's "Borussia
+ * Monchengladbach" at the same kickoff instant (2026-10-23T18:30Z), and the vendor lists Cologne as "1. FC Köln". Neither is
+ * an abbreviation, which is why stage 2's side rule (couldAbbreviate) refuses both, and correctly: "gladbach" is the tail of
+ * the vendor's second token and "cologne" is another language. No rule over the letters reads them (docs/CC-CMD-2026-12-05-matcher-leaves-48-games-unpriced.md,
+ * option C, the owner's choice of 2026-12-06).
+ *
+ * NOT A COPY OF THE IDENTITY RESOLVER. src/identity-resolver.js holds the BSD spellings of these same two clubs ("Borussia
+ * M'gladbach", "1. FC Köln") for the BSD join, and the live odds join reads that table alongside this predicate (src/odds-join.js,
+ * src/ambient-do.js). The fill and the cron reach THIS module only, and the Odds API's "Borussia Monchengladbach" was in neither
+ * table. Probed 2026-12-06: resolveTeamKey("Cologne") and resolveTeamKey("1. FC Köln") are both "cologne", while
+ * resolveTeamKey("Borussia Monchengladbach") is "borussiamonchengladbach", not "gladbach". So the Cologne entry repeats a fact
+ * the live join already had, for the consumers that never see the resolver, and the Gladbach entry is new to the live join too.
+ *
+ * AN ENTRY IS EVIDENCE, NOT CONVENIENCE. Add one only with a payload its vendor name came from, and cite it here. The check
+ * pins this list exactly (scripts/check-odds-matcher.mjs, section J), so a third name fails it until the evidence is cited there too.
+ * An entry applies to the ARCHIVE side only, and only when the archive name is exactly that one token: "Cologne Sharks" is not
+ * Cologne, and a vendor's own "Gladbach" is never read through it. The value is the token the vendor's name carries.
+ */
+export const ARCHIVE_ALIASES = Object.freeze({
+  gladbach: Object.freeze(['monchengladbach']),   // vendor "Borussia Monchengladbach"
+  cologne:  Object.freeze(['koln']),              // vendor "1. FC Köln"
+});
+
+/** The vendor-side tokens an archive name is an alias for, or null: only a name that is exactly one key. The array is the
+ *  table's own, frozen; tokenWindow only reads it. */
+function aliasTokens(archiveTokens) {
+  return archiveTokens.length === 1 && Object.prototype.hasOwnProperty.call(ARCHIVE_ALIASES, archiveTokens[0])
+    ? ARCHIVE_ALIASES[archiveTokens[0]]
+    : null;
 }
 
 /**
@@ -299,7 +345,8 @@ export function slateWindow(events, isoDate) {
  * so the pairing is forced by elimination without decoding "ETSU" at all.
  *
  * Measured on outbox/fixture-cfb-2026-09-12.json: stage 1 solves 73, stage 2
- * forces the remaining 7, total 80 of 80 with zero alias entries. Six of the
+ * forces the remaining 7, total 80 of 80 with zero alias entries (the two in
+ * ARCHIVE_ALIASES came later, and neither name is on that payload). Six of the
  * seven land at kickoff delta 0 on the independent cross-check.
  *
  * THIS IS NOT A FALLBACK (and the repo bans those). A fallback guesses when the

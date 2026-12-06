@@ -22,6 +22,8 @@ import { teamTokens, nameMatches, findVendorEvent, h2hPrices, slateWindow, match
   couldAbbreviate, pairOrientation, pricesByTeam, kickoffGapMinutes,
   KICKOFF_REFUSE_MINUTES, CONTESTED_KICKOFF_MINUTES } from '../src/odds-name-match.js';
 
+import * as MATCHER from '../src/odds-name-match.js';   // the alias exports are read off this, so a missing one is a FAILED assertion, not a crash
+
 const FIXTURE = 'outbox/fixture-cfb-2026-09-12.json';
 let failed = 0;
 const ok  = (m) => console.log(`  PASS  ${m}`);
@@ -709,12 +711,104 @@ eq('over the 776 rows, pairs kept without a kickoff (unjudged)', judgedAll.reduc
 eq('gap from a "T17:00Z" kickoff', kickoffGapMinutes({ start_time: '2026-08-01T17:00Z' }, { commence_time: '2026-08-01T17:30:00Z' }), 30);
 eq('gap from a "+00:00" kickoff', kickoffGapMinutes({ start_time: '2026-08-08T01:00:00+00:00' }, { commence_time: '2026-08-08T01:30:00Z' }), 30);
 
+// ── J. explicit aliases: two archive short names no rule over the letters can read ───
+// docs/CC-CMD-2026-12-05-matcher-leaves-48-games-unpriced.md, option C (the owner's choice, 2026-12-06).
+//
+// EVIDENCE, bought once: outbox/fixture-bundesliga-2026-10-23.json (run 47586473536, one vendor call). The archive holds
+// "Gladbach" @ "Stuttgart" and the vendor holds "Borussia Monchengladbach" @ "VfB Stuttgart" at the same instant
+// (2026-10-23T18:30Z), and it lists Cologne as "1. FC Köln". The matcher had no way to read either: stage 2's side rule
+// (couldAbbreviate) refuses both, correctly, because "gladbach" is the tail of the vendor's second token and "cologne" is another
+// language. Eight Bundesliga games stayed unpriced for it, each with Gladbach (six) or Cologne (two) on one side.
+const BL = JSON.parse(fs.readFileSync('outbox/fixture-bundesliga-2026-10-23.json', 'utf8'));
+console.log(`\nJ. ${BL.sport} ${BL.date}  (${BL.archive.length} archive row, ${BL.vendor.length} vendor events, snapshot ${BL.snapshot_timestamp})`);
+const GLAD_V = BL.vendor.find(e => e.home_team === 'VfB Stuttgart' && e.away_team === 'Borussia Monchengladbach');
+const KOLN_V = BL.vendor.find(e => e.home_team === '1. FC Köln');
+eq('the fixture holds the vendor event the archive game is', !!GLAD_V && GLAD_V.commence_time === '2026-10-23T18:30:00Z', true);
+eq('...and the vendor lists Cologne as "1. FC Köln"', !!KOLN_V, true);
+eq('...against an archive that says Gladbach @ Stuttgart', `${BL.archive[0].away} @ ${BL.archive[0].home}`, 'Gladbach @ Stuttgart');
+
+// The two names, as the vendor spells them.
+eq('"Gladbach" is "Borussia Monchengladbach"', nameMatches('Gladbach', 'Borussia Monchengladbach'), true);
+eq('"Cologne" is "1. FC Köln"', nameMatches('Cologne', '1. FC Köln'), true);
+
+// The real game, through the real function: the pair is read by NAME (stage 1), with no elimination.
+const r10_23 = findVendorEvent(BL.archive[0], BL.vendor);
+eq('the real archive game finds the vendor event by name', !!r10_23.event && r10_23.event.id === GLAD_V.id && !r10_23.ambiguous, true);
+const s10_23 = matchSlate(BL.archive, BL.vendor, BL.date);
+eq('...and the slate pairs it in stage 1, with none left to eliminate', `${s10_23.byGameId.size}/${s10_23.stage1}/${s10_23.stage2}`, '1/1/0');
+eq('...at a kickoff that agrees to the minute', kickoffGapMinutes(BL.archive[0], GLAD_V), 0);
+
+// All eight games the fill left unpriced (regular_season_games, read 2026-12-05), with the vendor names the fixture shows.
+const NAMES_V = { Stuttgart: 'VfB Stuttgart', Frankfurt: 'Eintracht Frankfurt', Hamburg: 'Hamburger SV', Bremen: 'Werder Bremen',
+  Leverkusen: 'Bayer Leverkusen', Dortmund: 'Borussia Dortmund', Paderborn: 'SC Paderborn', Gladbach: 'Borussia Monchengladbach', Cologne: '1. FC Köln' };
+eq('every vendor name used below is one the fixture holds', Object.values(NAMES_V).every(n => BL.vendor.some(e => e.home_team === n || e.away_team === n)), true);
+const LEFT8 = [
+  ['2026-09-04', 'Stuttgart', 'Cologne', '2026-09-04T18:30Z'], ['2026-10-16', 'Frankfurt', 'Cologne', '2026-10-16T18:30Z'],
+  ['2026-10-23', 'Stuttgart', 'Gladbach', '2026-10-23T18:30Z'], ['2026-10-31', 'Gladbach', 'Paderborn', '2026-10-31T14:30Z'],
+  ['2026-11-06', 'Hamburg', 'Gladbach', '2026-11-06T19:30Z'], ['2026-11-21', 'Gladbach', 'Dortmund', '2026-11-21T14:30Z'],
+  ['2026-11-27', 'Bremen', 'Gladbach', '2026-11-27T19:30Z'], ['2026-12-05', 'Leverkusen', 'Gladbach', '2026-12-05T14:30Z'],
+];
+const left8 = LEFT8.map(([date, home, away, start]) => {
+  const game = { id: `bl-${date}`, home, away, start_time: start };
+  const ev = { id: `ev-${date}`, home_team: NAMES_V[home], away_team: NAMES_V[away], commence_time: start.replace('Z', ':00Z') };
+  const sl = matchSlate([game], [ev], date);
+  return `${sl.byGameId.size}/${sl.stage1}/${sl.stage2}`;
+});
+eq('ALL EIGHT leftover games pair in stage 1 (the fill read them 0 by name and 0 by elimination)', left8.join(' '), Array(8).fill('1/1/0').join(' '));
+
+// Negative controls: an alias adds ONE reading and nothing else.
+eq('"Gladbach" is not Dortmund', nameMatches('Gladbach', 'Borussia Dortmund'), false);
+eq('"Gladbach" is not Stuttgart', nameMatches('Gladbach', 'VfB Stuttgart'), false);
+eq('"Cologne" is not Leverkusen', nameMatches('Cologne', 'Bayer Leverkusen'), false);
+eq('"Cologne" is not Schalke', nameMatches('Cologne', 'FC Schalke 04'), false);
+eq('an archive name that merely CONTAINS the key is not the key', [nameMatches('Cologne Sharks', '1. FC Köln'), nameMatches('Gladbach II', 'Borussia Monchengladbach')].join(), 'false,false');
+eq('the alias is ARCHIVE-side only: the vendor name is never read through it', [nameMatches('Borussia Monchengladbach', 'Gladbach'), nameMatches('1. FC Köln', 'Cologne')].join(), 'false,false');
+// The pair above reads false WITHOUT the alias too (the archive name is the longer), so it cannot tell a vendor-side alias from
+// none. This one can: a vendor "Cologne" read through the table would become ["koln"], and an archive "Koln" would match it.
+eq('...and a vendor "Cologne" is not read as "koln", nor a vendor "Gladbach" as "monchengladbach"', [nameMatches('Koln', 'Cologne'), nameMatches('Monchengladbach', 'Gladbach')].join(), 'false,false');
+eq('"Cologne" still matches a vendor that spells it in English (an alias only ADDS a reading)', nameMatches('Cologne', 'FC Cologne'), true);
+eq('"Gladbach" still matches a vendor name that carries it as a token', nameMatches('Gladbach', 'Borussia Gladbach'), true);
+
+// The list is evidence, so it is pinned exactly: a third name fails here until it cites its payload.
+const ALIASES = MATCHER.ARCHIVE_ALIASES || {};   // absent -> the pin below FAILS, rather than this line throwing
+eq('THE ALIAS LIST IS EXACTLY THESE TWO ENTRIES', JSON.stringify(ALIASES), JSON.stringify({ gladbach: ['monchengladbach'], cologne: ['koln'] }));
+eq('...it cannot be edited at run time, and neither can either value', [Object.isFrozen(ALIASES), ...Object.values(ALIASES).map(Object.isFrozen)].join(), 'true,true,true');
+
+// Nothing else reads differently. The ORACLE is the reading before this section (the archive's tokens as written, each a prefix,
+// over a contiguous run of the vendor's), restated here so the comparison is against nameMatches itself, the function production
+// calls, and not against a helper exported for the test.
+const plainReads = (an, vn) => {
+  const a = teamTokens(an), v = teamTokens(vn);
+  if (!a.length) return false;
+  for (let off = 0; off + a.length <= v.length; off++) if (a.every((t, i) => v[off + i].startsWith(t))) return true;
+  return false;
+};
+// Every archive-side and vendor-side name of every committed corpus: CFB, MLB, the Bundesliga payload, the 776 stored pairs.
+const ARCH_NAMES = [...new Set([...fx.archive, ...mlb.archive, ...BL.archive].flatMap(g => [g.home, g.away])
+  .concat(pairs.flatMap(p => [p.a_home, p.a_away]), LEFT8.flatMap(([, home, away]) => [home, away])).filter(Boolean))];
+const VEND_NAMES = [...new Set([...fx.vendor, ...mlb.vendor, ...BL.vendor].flatMap(e => [e.home_team, e.away_team])
+  .concat(pairs.flatMap(p => [p.v_home, p.v_away]), Object.values(NAMES_V)).filter(Boolean))];
+const differ = [];
+for (const an of ARCH_NAMES) for (const vn of VEND_NAMES) {
+  const was = plainReads(an, vn), now = nameMatches(an, vn);
+  if (was !== now) differ.push(`${an} -> ${vn}: plain ${was}, now ${now}`);
+}
+eq(`over ${ARCH_NAMES.length} archive names x ${VEND_NAMES.length} vendor names (${ARCH_NAMES.length * VEND_NAMES.length} pairs) only the two aliases read differently, and none reads LESS`,
+  differ.sort().join(' | '), 'Cologne -> 1. FC Köln: plain false, now true | Gladbach -> Borussia Monchengladbach: plain false, now true');
+
+// `constructor` is the one inherited property name that survives tokenising (it lower-cases and strips to itself; "toString"
+// becomes "tostring" and "__proto__" becomes "proto", neither of which is a property). A direct lookup would hand back Object.
+const attempt = (fn) => { try { return JSON.stringify({ value: fn() }); } catch (e) { return JSON.stringify({ threw: String(e && e.message) }); } };
+eq('an inherited property name is not an alias: no throw, no match', attempt(() => nameMatches('Constructor', 'Borussia Monchengladbach')), JSON.stringify({ value: false }));
+
 console.log(`\nCOVERAGE: TWO sport-dates (cfb 2026-09-12, mlb 2026-09-15) plus ${PAIRS.length + 6} synthetic cases,\nand ${fx.archive.length + 7} single-gap adversarial runs.`);
 console.log(`Kickoff rules: ${NEXT_DAY.length} next-day games, ${RIGHT_FAR.length} far right pairs, all ${shared.length} shared events of the`);
 console.log(`export, each on its own slate. Not seen: a full live payload, and doubleheaders where one copy lacks a kickoff.`);
 console.log(`Stage 2's side rule: all ${oneSided.length} one-sided pairs stored 2026-09-16 to 2026-10-19 (of ${pairs.length}), each on`);
 console.log(`its own reduced slate, plus ${ABBREV.length} name cases and ${COLLIDE.length} collision slates. Not seen: a full live`);
 console.log(`payload, where a wrong team that shares the first letter (about 5% of name pairs) still passes.`);
+console.log(`Aliases (section J): the two names, on the real 2026-10-23 Bundesliga payload and the eight leftover games; a third needs its own payload.`);
+console.log(`Alias differential: ${ARCH_NAMES.length * VEND_NAMES.length} name pairs (${ARCH_NAMES.length} archive x ${VEND_NAMES.length} vendor, all four committed corpora) against the plain reading. Not seen: a vendor name no corpus holds.`);
 console.log(`Zero ambiguity is measured on a 95-event payload; a larger one has more`);
 console.log(`collision room. No other sport-date has been measured.`);
 console.log(failed ? `\n${failed} FAILED` : `\nall checks passed`);

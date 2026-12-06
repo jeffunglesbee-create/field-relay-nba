@@ -513,6 +513,67 @@ const MUTATIONS = [
     anchor: "import { matchSlate, h2hPrices } from '../src/odds-name-match.js';",
     replace: '// import removed',
     catches: 'the live-write path drifts off the shared module' },
+
+  // ── explicit archive aliases (docs/CC-CMD-2026-12-05-matcher-leaves-48-games-unpriced.md, option C) ─────────────────
+  // Each is a plausible way the two-entry table could be wrong. A4 and A9 need the discriminating controls of section J:
+  // the pair "Borussia Monchengladbach" / "Gladbach" reads false WITHOUT any alias, so it cannot see a vendor-side one.
+  { file: MODULE, check: CHECK, name: 'A1  the alias table is emptied',
+    anchor: "  gladbach: Object.freeze(['monchengladbach']),   // vendor \"Borussia Monchengladbach\"\n"
+      + "  cologne:  Object.freeze(['koln']),              // vendor \"1. FC Köln\"\n",
+    replace: '',
+    catches: 'neither name reads, and the eight Bundesliga games go back to unpriced' },
+
+  { file: MODULE, check: CHECK, name: 'A2  the Cologne entry is dropped',
+    anchor: "  cologne:  Object.freeze(['koln']),              // vendor \"1. FC Köln\"\n",
+    replace: '',
+    catches: 'Gladbach still reads and Cologne does not: one name is not the other' },
+
+  { file: MODULE, check: CHECK, name: 'A3  the Cologne entry names the English spelling',
+    anchor: "Object.freeze(['koln'])",
+    replace: "Object.freeze(['cologne'])",
+    catches: 'the value is the VENDOR token "koln"; "cologne" is what the archive already says' },
+
+  { file: MODULE, check: CHECK, name: 'A4  the alias is also read through on the vendor side',
+    anchor: '  return alias !== null && tokenWindow(alias, v);',
+    replace: '  const valias = aliasTokens(v);\n'
+      + '  return (alias !== null && tokenWindow(alias, v)) || (valias !== null && tokenWindow(a, valias));',
+    catches: 'an archive "Koln" would match a vendor "Cologne", and "Monchengladbach" a vendor "Gladbach"' },
+
+  { file: MODULE, check: CHECK, name: 'A5  the alias replaces the plain reading instead of adding to it',
+    anchor: '  if (tokenWindow(a, v)) return true;',
+    replace: '  const first = aliasTokens(a);\n  if (first !== null) return tokenWindow(first, v);\n  if (tokenWindow(a, v)) return true;',
+    catches: '"Cologne" would stop matching "FC Cologne" and "Gladbach" "Borussia Gladbach": readings the plain predicate accepts' },
+
+  { file: MODULE, check: CHECK, name: 'A6  the table itself can be edited at run time',
+    anchor: 'export const ARCHIVE_ALIASES = Object.freeze({',
+    replace: 'export const ARCHIVE_ALIASES = ({',
+    catches: 'a module that imports the table could add a name without citing a payload' },
+
+  { file: MODULE, check: CHECK, name: 'A7  a value in the table can be edited at run time',
+    anchor: "  gladbach: Object.freeze(['monchengladbach']),",
+    replace: "  gladbach: ['monchengladbach'],",
+    catches: 'aliasTokens hands back the table\'s own array, so an unfrozen one is the table' },
+
+  { file: MODULE, check: CHECK, name: 'A8  a longer archive name that begins with a key is read as the key',
+    anchor: 'archiveTokens.length === 1 && Object.prototype.hasOwnProperty.call(ARCHIVE_ALIASES, archiveTokens[0])',
+    replace: 'Object.prototype.hasOwnProperty.call(ARCHIVE_ALIASES, archiveTokens[0])',
+    catches: '"Cologne Sharks" would be read as Cologne, and "Gladbach II" as Gladbach' },
+
+  { file: MODULE, check: CHECK, name: 'A9  the key is looked up directly, so an inherited name is an alias',
+    anchor: 'Object.prototype.hasOwnProperty.call(ARCHIVE_ALIASES, archiveTokens[0])',
+    replace: 'ARCHIVE_ALIASES[archiveTokens[0]]',
+    catches: '"Constructor" would resolve to Object and the matcher would throw on an archive name that is no alias' },
+
+  { file: MODULE, check: CHECK, name: 'A10 a third name is added without a payload',
+    anchor: "  cologne:  Object.freeze(['koln']),              // vendor \"1. FC Köln\"\n",
+    replace: "  cologne:  Object.freeze(['koln']),              // vendor \"1. FC Köln\"\n"
+      + "  leipzig:  Object.freeze(['rb', 'leipzig']),\n",
+    catches: 'the list is evidence: a name nobody has a payload for fails the exact pin' },
+
+  { file: MODULE, check: CHECK, name: 'A11 the alias matches on the key alone, with no window over the vendor name',
+    anchor: '  return alias !== null && tokenWindow(alias, v);',
+    replace: '  return alias !== null;',
+    catches: '"Gladbach" would match every vendor team, Dortmund and Stuttgart included' },
 ];
 
 let caught = 0;
