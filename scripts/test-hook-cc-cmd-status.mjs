@@ -93,6 +93,16 @@ r = mk(); r.write('docs/CC-CMD-ok.md', '# ok\n\n**Status:** FILED\n\n## CLOSED 2
 o = run(r, 'git commit -m x')
 check('H  FILED above a ## CLOSED section is BLOCKED (exit 2)', o.status === 2, `exit ${o.status}`)
 
+r = mk(); r.write('docs/CC-CMD-ok.md', '# ok\n\n' + BAD); r.g('add', 'docs/CC-CMD-ok.md')
+o = run(r, 'git status --short')
+check('I  a Bash call that is not a commit is NOT checked, even with a bad status staged (exit 0, no output): the hook has no `if` filter, so the script must decide', o.status === 0 && o.stderr === '', `exit ${o.status}: ${o.stderr.slice(0, 200)}`)
+o = run(r, 'echo see git commit docs')
+check('I  ...a harmless command that mentions `git commit` after a space is ALSO matched (documented false positive: exit 2 while a bad status is staged)', o.status === 2, `exit ${o.status}`)
+o = run(r, 'echo "git commit"')
+check('I  ...and a quoted mention is not matched (the character before git is a quote): exit 0', o.status === 0, `exit ${o.status}`)
+o = run(r, 'cd /x && git commit -m y')
+check('I  `cd x && git commit` IS checked (exit 2)', o.status === 2, `exit ${o.status}`)
+
 // ── mutants: each must change the answer of the scenario that depends on the broken part
 const mutants = [
   ['M1 checker: the vocabulary test is switched off', { checker: mutate(CHECKER, 'else if (!s.word) out.push(', 'else if (false) out.push(') }, badStaged],
@@ -101,6 +111,8 @@ const mutants = [
     const x = mk(o2); x.write('docs/CC-CMD-ok.md', '# ok\n\n' + BAD); return run(x, 'git commit -am x') }],
   ['M4 hook: the override is ignored, so --no-verify is blocked', { hook: mutate(HOOK, '*--no-verify*) exit 0 ;;', '*--no-verify-x*) exit 0 ;;') }, o2 => {
     const x = mk(o2); x.write('docs/CC-CMD-ok.md', '# ok\n\n' + BAD); x.g('add', 'docs/CC-CMD-ok.md'); const res = run(x, 'git commit --no-verify -m x'); return { status: res.status === 0 ? 2 : 0 } }],
+  ['M6 hook: the command filter is removed, so every Bash call is checked', { hook: mutate(HOOK, "|| exit 0\n", "|| true\n") }, o2 => {
+    const x = mk(o2); x.write('docs/CC-CMD-ok.md', '# ok\n\n' + BAD); x.g('add', 'docs/CC-CMD-ok.md'); const res = run(x, 'git status --short'); return { status: res.status === 0 ? 2 : 0 } }],
   ['M5 hook: a missing checker fails open', { hook: mutate(HOOK, 'is missing; blocking." >&2; exit 2; fi', 'is missing; blocking." >&2; exit 0; fi'), withChecker: false }, o2 => {
     const x = mk(o2); x.write('docs/CC-CMD-ok.md', '# ok\n\n' + BAD); x.g('add', 'docs/CC-CMD-ok.md'); return run(x, 'git commit -m x') }]
 ]
@@ -110,5 +122,5 @@ for (const [name, opts, scenario] of mutants) {
 }
 
 for (const d of cleanup) rmSync(d, { recursive: true, force: true })
-console.log(`\n${failed ? `FAILED: ${failed} check(s)` : 'all passed'}: 8 scenarios (10 checks) on the hook as Claude Code runs it, ${mutants.length} mutants`)
+console.log(`\n${failed ? `FAILED: ${failed} check(s)` : 'all passed'}: 9 scenarios (14 checks) on the hook as Claude Code runs it, ${mutants.length} mutants`)
 process.exit(failed ? 1 : 0)

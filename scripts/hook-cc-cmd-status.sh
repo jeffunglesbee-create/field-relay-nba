@@ -9,6 +9,9 @@
 set -uo pipefail
 CMD=$(jq -r '.tool_input.command // ""' 2>/dev/null)
 case "$CMD" in *--no-verify*) exit 0 ;; esac
+# No `if` filter in .claude/settings.json: the docs call it best-effort, and the first fresh-session check landed a bad status through it. The command is
+# matched here instead, deterministically. `git commit` with ordinary spacing; `git -C dir commit` and `git  commit` are NOT matched.
+printf '%s' "$CMD" | grep -Eq '(^|[;&|[:space:]])git[[:space:]]+commit([[:space:]]|$)' || exit 0
 cd "${CLAUDE_PROJECT_DIR:-$(dirname "$(dirname "$(readlink -f "$0")")")}" || { echo "hook-cc-cmd-status: cannot reach the project directory; blocking." >&2; exit 2; }
 if [ ! -f scripts/cc-cmd-status-check.mjs ]; then echo "hook-cc-cmd-status: scripts/cc-cmd-status-check.mjs is missing; blocking." >&2; exit 2; fi
 MODE=--staged

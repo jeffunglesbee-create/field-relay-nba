@@ -12,7 +12,6 @@
         "hooks": [
           {
             "type": "command",
-            "if": "Bash(git commit*)",
             "command": "bash \"$CLAUDE_PROJECT_DIR\"/scripts/hook-cc-cmd-status.sh",
             "timeout": 30,
             "statusMessage": "Checking staged CC-CMD status lines"
@@ -24,22 +23,9 @@
         "hooks": [
           {
             "type": "command",
-            "if": "Bash(git commit*)",
-            "command": "{ echo \"---\"; echo \"PROJECT_DIR=[$CLAUDE_PROJECT_DIR] PWD=[$PWD] CLAUDE_CODE_REMOTE=[$CLAUDE_CODE_REMOTE]\"; echo \"PATH=$PATH\"; command -v node jq bash git; } >> /tmp/hook-probe-env.log 2>&1; cat > /dev/null; exit 0",
+            "command": "{ echo \"--- $(date -u +%T) PROJECT_DIR=[$CLAUDE_PROJECT_DIR]\"; bash -x \"$CLAUDE_PROJECT_DIR\"/scripts/hook-cc-cmd-status.sh; echo \"rc=$?\"; } >> /tmp/hook-probe-trace.log 2>&1; exit 0",
             "timeout": 30,
-            "statusMessage": "PROBE env (temporary, Task 6 of the governance-guards CC-CMD addendum)"
-          }
-        ]
-      },
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "if": "Bash(git commit*)",
-            "command": "bash -x \"$CLAUDE_PROJECT_DIR\"/scripts/hook-cc-cmd-status.sh > /tmp/hook-probe-trace.log 2>&1; echo \"rc=$? PROJECT_DIR=[$CLAUDE_PROJECT_DIR] PWD=[$PWD]\" >> /tmp/hook-probe-trace.log; exit 0",
-            "timeout": 30,
-            "statusMessage": "PROBE trace (temporary, Task 6 of the governance-guards CC-CMD addendum)"
+            "statusMessage": "PROBE trace (temporary, Task 7 of the governance-guards CC-CMD addendum)"
           }
         ]
       }
