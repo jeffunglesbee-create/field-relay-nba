@@ -105,3 +105,18 @@ Rule 90: `scripts/mutate-staged-verdicts-late-deficit.mjs`, 27 mutants, 27 caugh
 5. **field-tonight `NO PLAY` on a night with no live tennis:** not yet observed; `trig_01AXoeSqNcrfgbvt3TVxHH8B` fires 2026-12-07 13:14 UTC to dispatch the probe and read the verdict.
 
 **Still open, and whose:** the owner's decision 1 (do ESPN's colours stand at 85.4% with plain cards where a side lacks them); Courier Task 6 (the 820px FAIL, screenshot unopened); jubilant Task 10 (F05/F13, not root-caused); the first real movers brief; the first live `late_deficit_served_live` reading (PENDING until a soccer game is past minute 60 with a lead at a scheduled slot).
+
+## Observed 2026-12-07 08:21 UTC: GitHub's scheduler runs this account's crons hours late (measured, 2026-12-04 to 2026-12-07)
+
+Found while reading the Monday check of the NFL recent-EPA job (field-tonight `nfl-team-epa-recent.yml`, cron `30 7 * * 1`): at 08:21 UTC, 51 minutes after its slot, the workflow had no run besides the 2026-12-03 dispatch. That alone would be a question; the rest of the account's schedule events answer it.
+
+| workflow | cron | scheduled runs read | created_at | late by |
+|---|---|---|---|---|
+| relay `staged-verification.yml` | `0 6 * * *` | `47352659402`, `47534778716`, `47665631037` | 2026-12-04 14:19Z, 2026-12-05 15:11Z, 2026-12-06 15:13Z | 8h19m, 9h11m, 9h13m |
+| field-tonight `deploy.yml` hourly backstop | hourly | six runs | 2026-12-05 14:21Z, 22:18Z; 2026-12-06 03:56Z, 13:28Z, 21:52Z; 2026-12-07 03:29Z | every 5 to 10 hours, not hourly |
+
+Coverage (Rule 91): 3 runs of one daily cron and 6 of one hourly cron, read from `gh api .../runs` on one morning. It shows lateness and dropped slots for those two workflows; it does not show the cause (queue load, an account limit and the schedule trigger's documented best-effort timing are all candidates; none was tested).
+
+**What it does to what was built today.** The two slots added to `staged-verification.yml` for check 18 (Saturday and Sunday 16:35 UTC, Tuesday and Wednesday 21:25 UTC) exist so a run lands while a soccer game is past minute 60. If a slot fires 8 or 9 hours late it reads an empty board and says PENDING, as the 06:00 slot does. So the schedule can fail to deliver the verifier's event; it cannot be relied on to, and a PENDING from it is not evidence about the relay. The verifier is correct and tested; the delivery is best-effort. An executor that does not depend on the scheduler (a run triggered by a deploy, by a push, or by the relay itself on a live game) is the fix, and it is not built: it needs the owner's choice of trigger, because the relay's CLAUDE.md forbids a new cron frequency and a push from the relay to GitHub is a new outward path.
+
+**Follow-up scheduled:** `send_later` for 10:30 UTC to read the NFL job's scheduled run and, if it is still absent, to dispatch that nflverse job once (it reads no ESPN) and the relay's `nfl-recent-epa-live-verify.yml`, and to report the lateness.
