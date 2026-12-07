@@ -163,3 +163,15 @@ Mine to own: the answers the owner gave to items 3 and 4 came with supporting re
 **Not mine, red on main:** `Repo guards` run `47756366581` fails at "CC-CMD status lines are greppable and consistent": `docs/CC-CMD-2026-12-03-datamuse-blocks-the-worker-egress.md` has a status that opens with `Task 1 DECIDED ...`, outside the checker's vocabulary (commit `07569339`, another session). Not edited here; the right word depends on state I did not verify.
 
 **Still the owner's:** sending the brief to counsel.
+
+## Update 13 (2026-12-07, "DONE, although this really should be automated"): the Datamuse status, and the status check moved before the commit
+
+**Owner's answer** to the question of which status word the Datamuse CC-CMD should carry: "DONE, although this really should be automated". The line is now `DONE 2026-12-07` with the Task 3 exception and the unrun jubilant Layer 3 check stated in it (`84a1dfc0`). `Repo guards` was red from `07569339` until then for that one step (confirmed: the run's only failing step was the status check).
+
+**Automation built** (spec: `docs/CC-CMD-2026-10-18-relay-governance-guards.md`, "Addendum 2026-12-07"): `scripts/cc-cmd-status-check.mjs --staged`/`--worktree`, `scripts/hook-cc-cmd-status.sh` wired in `.claude/settings.json` as a PreToolUse hook on `git commit*`, `scripts/test-hook-cc-cmd-status.mjs` (8 scenarios, 10 checks, 5 mutants, all caught), a `guards.yml` step. Rule 90: each mutant (vocabulary test off; failing checker not blocking; `-a` unrecognised; `--no-verify` ignored; a missing checker failing open) turned the scenario that depends on it from blocked to not blocked.
+
+**Premise tried first (Rule 100):** a "status is stale" gate. 33 of 69 commits that add a progress section leave the Status line unchanged, and nothing separates stale from rightly unchanged, so it was not built; recorded in the CC-CMD as a decision with its number.
+
+**Not established:** that Claude Code invokes the hook in a live session; the test runs the script with the tool call as JSON on stdin, which is the documented input, and that is all it shows. Commits through the FIELD Handoff tools bypass the hook; `guards.yml` still catches those after the fact.
+
+**Local run before commit:** all 76 `run` steps of `guards.yml`, sequential, 150 s cap each: 73 passed. Not passed: step 31 (cbbd mutation harness, 16 minutes, my cap); step 47 (my own orphaned `mutate-cbbd-proxy.mjs` from step 31's timeout kept creating `src/.mutant-tree-*`, which `check-odds-history-units` scans; 4 of 4 commands passed after killing it and removing the 180 leftovers, all created that day); step 66 (needs `RELAY_SHARED_SECRET`, not held here). Coverage, not a pass of those three.

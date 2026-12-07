@@ -777,6 +777,16 @@ jobs:
         if: always()
         run: node scripts/cc-cmd-status-check.mjs --self-test && node scripts/cc-cmd-status-check.mjs
 
+      # Owner, 2026-12-07: "this really should be automated". The status check above ran only AFTER a commit landed on main:
+      # 07569339 put a status outside the vocabulary there and the document was edited twice more on a red main. The same check
+      # now also runs BEFORE a commit, as a Claude Code PreToolUse hook (.claude/settings.json -> scripts/hook-cc-cmd-status.sh).
+      # This step runs the hook the way Claude Code does, in a throwaway repo (8 scenarios, 10 checks) and proves the test can
+      # fail with 5 mutants. It does not run the hook inside a live Claude Code session; the hook covers sessions in this
+      # repository, not commits made through other tools, which the step above still catches afterwards.
+      - name: the CC-CMD status hook blocks a bad status before the commit
+        if: always()
+        run: node scripts/test-hook-cc-cmd-status.mjs
+
       # docs/CC-CMD-2026-10-13-vendor-residual-window.md, TASK 1. The vendor watch's self-test and mutation harness used to run only
       # inside odds-daily-vs-vendor.yml at 00:10, so a change to the watch was first judged by the run that needed it. They run on
       # the push now, and the run check drives the WHOLE watch (fetch, series, log, exit code) against a stub relay: the verdict is

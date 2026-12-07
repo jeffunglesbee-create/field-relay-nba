@@ -23,6 +23,7 @@
 // started` with the same five commits citing it, nothing here would fire.
 
 import { readFileSync, readdirSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
 
 // TERMINAL: the ask needs no further work in this repository.
@@ -93,6 +94,42 @@ export function judge (r, budget = MISSING_BUDGET) {
   }
 }
 
+/** Pure. What a COMMIT would add, over { path: text } for the CC-CMDs it touches; `added` = the paths it creates.
+ *  Per-file, never the missing-status ratchet: the back catalogue has 331 documents without a status, and a commit
+ *  that touches one is not made responsible for that. A NEW document is: it needs a status. */
+export function stagedProblems (docs, added = new Set()) {
+  const out = []
+  for (const [f, text] of Object.entries(docs)) {
+    const s = readStatus(text)
+    if (s.count === 0) { if (added.has(f)) out.push(`${f}: a new CC-CMD needs a **Status:** line`) }
+    else if (s.count > 1) out.push(`${f}: ${s.count} Status lines`)
+    else if (!s.word) out.push(`${f}: status "${s.body.slice(0, 70)}" does not open with a vocabulary word (${[...TERMINAL, ...NONTERMINAL].join(', ')})`)
+    else if (contradicts(text)) out.push(`${f}: status ${s.word} but a closing section "${text.match(CLOSING_SECTION)[0].trim()}" further down`)
+  }
+  return out
+}
+
+// The commit-time delivery (owner, 2026-12-07: "this really should be automated"). Repo guards ran this check
+// only AFTER a commit landed on main: 07569339 put a status outside the vocabulary there, and three later commits to
+// the same document (7d6498a7, 00785974 and the sessions around them) landed on a red main without it being fixed.
+// `--staged` reads the INDEX (what `git commit` will record); `--worktree` reads the files on disk for `git commit -a`.
+// Coverage is printed in the output (Rule 91): how many CC-CMDs the commit touches.
+function stagedRun (mode) {
+  const git = (...a) => execFileSync('git', a, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+  const rx = new RegExp(`^${DIR}/CC-CMD-.*\\.md$`)
+  const names = (...a) => git(...a).split('\n').map(x => x.trim()).filter(f => f && rx.test(f))
+  const worktree = mode === '--worktree'
+  const base = worktree ? ['diff', '--name-only', '--diff-filter=ACMR', 'HEAD'] : ['diff', '--cached', '--name-only', '--diff-filter=ACMR']
+  const touched = names(...base)
+  const added = new Set(names(...base.map(x => x.replace('ACMR', 'A'))))
+  const docs = Object.fromEntries(touched.map(f => [f, worktree ? readFileSync(f, 'utf8') : git('show', ':' + f)]))
+  const problems = stagedProblems(docs, added)
+  console.log(`cc-cmd-status (${mode.slice(2)}): checked ${touched.length} CC-CMD(s) in this commit; ${problems.length} problem(s)`)
+  for (const p of problems) console.log(`  FAIL  ${p}`)
+  if (problems.length) console.log('  Fix the **Status:** line so it opens with a vocabulary word. This is the check Repo guards runs after the commit lands; here it runs before.')
+  return problems.length ? 1 : 0
+}
+
 function selfTest () {
   // The incident, verbatim: the CFL status as it read before 2026-10-18.
   const CFL_BEFORE = '# CFL\n\n**Status:** NOT STARTED — not dispatched.\n\n## Tasks\n'
@@ -114,6 +151,20 @@ function selfTest () {
     !judge(survey({ a: '**Status:** FILED\n\n## CLOSED 2026-10-01\n' })).consistent)
   check('...and a passing mention of "closed" is not',
     judge(survey({ a: '**Status:** FILED\n\nthe relay just closed it\n' })).consistent)
+  // The commit-time delivery (stagedProblems): the incident of 2026-12-07, verbatim, then its neighbours.
+  const DATAMUSE = '**Status:** Task 1 DECIDED 2026-12-07: option (e) stands (see "Status addendum 2026-12-07" at the end). Open: the route\'s retirement'
+  check('THE 2026-12-07 INCIDENT IS CAUGHT AT COMMIT TIME: a status opening "Task 1 DECIDED"',
+    stagedProblems({ 'docs/CC-CMD-x.md': DATAMUSE }).length === 1)
+  check('...and the corrected line passes', stagedProblems({ 'docs/CC-CMD-x.md': '**Status:** **DONE 2026-12-07** (owner: "DONE").' }).length === 0)
+  check('a NEW CC-CMD with no status is a problem',
+    stagedProblems({ 'docs/CC-CMD-n.md': '# new' }, new Set(['docs/CC-CMD-n.md'])).length === 1)
+  check('...but an EXISTING one with no status is not (the back catalogue is the ratchet\'s)',
+    stagedProblems({ 'docs/CC-CMD-o.md': '# old' }).length === 0)
+  check('two Status lines in a touched document are a problem',
+    stagedProblems({ 'docs/CC-CMD-m.md': '**Status:** FILED\n**Status:** DONE' }).length === 1)
+  check('a touched document that is FILED above a ## CLOSED section is a problem',
+    stagedProblems({ 'docs/CC-CMD-c.md': '**Status:** FILED\n\n## CLOSED 2026-10-01\n' }).length === 1)
+  check('no touched CC-CMD is not a failure (the commit is about something else)', stagedProblems({}).length === 0)
   // The ratchet, both ways.
   const many = n => Object.fromEntries(Array.from({ length: n }, (_, i) => [`d${i}`, '# no status']))
   check('THE RATCHET FAILS one over budget', !judge(survey(many(4)), 3).status)
@@ -140,5 +191,6 @@ function live () {
 }
 
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
-  process.exit(process.argv.includes('--self-test') ? selfTest() : live())
+  const mode = process.argv.includes('--staged') ? '--staged' : process.argv.includes('--worktree') ? '--worktree' : null
+  process.exit(process.argv.includes('--self-test') ? selfTest() : mode ? stagedRun(mode) : live())
 }
