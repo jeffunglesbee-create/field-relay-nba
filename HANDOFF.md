@@ -1,5 +1,16 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-07 (RUWT, option C) — the relay no longer originates any crunch push; the counsel brief is at revision 19
+
+**Branch:** main · `src/` changed (`bb0a75c5`), deployed in run 47756366583 (success). **Session doc:** outbox/cc-session-2026-12-06-ruwt-licence-addendum.md, Update 12 (spec: docs/CC-CMD-2026-10-14-push-cron-gambit-path.md, "Ruling 2026-12-07 (owner), third set" and "Option C: done-condition results")
+
+- **Owner (2026-12-07):** "Option C, go with Claudes best recommendations".
+- **Built:** the relay's `/crunch` POST, `CRUNCH_PUSH_CONDITIONS` and the Durable Object `/crunch` route are removed; `_crunch` stays on pull; the browser-signalled `/signal/crunch` path is untouched; `scripts/check-push-cron-live-absence.mjs` holds the removal (28 of 28 self-test, live PASS).
+- **Read after the deploy:** the deployed script has `field/crunch` 0 times, `CRUNCH_PUSH_CONDITIONS` 0 times, no `/crunch` route, `/signal/crunch` once; `/v2/games` 200 for 7 of 7 soccer keys with no live game, so `_crunch` was not seen served.
+- **Counsel brief:** Claude Doc revision 19 and `outbox/counsel-brief-us9421446-2026-12-07.md` (snapshot of it). Q5 added. One correction to my earlier text: the relay's own `AmbientDO` poll triggered the removed push, not only client requests. Not sent to anyone.
+- **Red on main, not from this work:** `Repo guards` fails at the CC-CMD status check on `CC-CMD-2026-12-03-datamuse-blocks-the-worker-egress.md` (status opens with `Task 1 DECIDED`, commit `07569339`).
+- **Still the owner's:** sending the brief to counsel; the status word for the Datamuse CC-CMD. **Not established:** any `CRUNCH_TIME_SIGNAL` ever delivered; whether the browser-signalled fan-out can send (the `_sendWebPush` inference, unrun).
+
 ## SESSION CLOSE-OUT — 2026-12-07 (later) — `/datamuse/words` retired, the movers brief on the proxy, a guard for retired model ids
 
 **Branch:** main · `src/` changed (`cb955224`, `949141cf`), so this push runs the relay deploy. **Session doc:** outbox/cc-session-2026-12-07-colours-verifier-and-courier-haiku.md, section "Later the same day" (specs: docs/CC-CMD-2026-12-03-datamuse-blocks-the-worker-egress.md Task 5 built; docs/CC-CMD-2026-12-03-courier-layer2-hop-1042.md Task 4 built, Task 5 numbered).
