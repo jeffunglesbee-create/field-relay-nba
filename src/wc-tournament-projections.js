@@ -1166,6 +1166,14 @@ export function computeMovers(prev, curr, teamsPlayedToday = new Set()) {
            generatedAt: curr.generatedAt };
 }
 
+// ── moversBriefProxyBody ──────────────────────────────────────────────────────────────────
+// The request the movers brief sends to field-claude-proxy: the same shape every journalism call site sends. The id is the one the proxy accepts; the PROXY chooses the
+// answering model (Gemini 3.1 Flash-Lite by default, Claude Haiku 4.5 as its fallback: CLAUDE.md "Journalism Model") and says which in the X-FIELD-Model response header.
+// Defined once so the call site and scripts/movers-brief-proxy-probe.mjs send the same bytes. Owner, 2026-12-07: briefs use the default model.
+export function moversBriefProxyBody(prompt) {
+  return { model: 'claude-haiku-4-5-20251001', max_tokens: 350, messages: [{ role: 'user', content: prompt }] };
+}
+
 // ── buildMoversBriefPrompt ────────────────────────────────────────────────────
 // Build the Claude prompt for daily movers journalism.
 // Returns a prompt string; caller sends to Claude and caches in KV.

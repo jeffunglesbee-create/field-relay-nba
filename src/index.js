@@ -63,6 +63,7 @@ import {
   computeTournamentProjections,
   computeMovers,
   buildMoversBriefPrompt,
+  moversBriefProxyBody,
   deriveTeamStrengths,
   computeMatchWP,
 } from './wc-tournament-projections.js';
@@ -5858,22 +5859,19 @@ async function runWCTournamentProjections(env) {
     // 7. Generate journalism brief if movers are significant (any team moved > 3% pFinal)
     const hasSignificantMovers = movers && [...(movers.gainers || []), ...(movers.losers || [])]
         .some(d => Math.abs(d.deltaFinal) > 0.03);
-    if (hasSignificantMovers && env.ANTHROPIC_API_KEY) {
+    if (hasSignificantMovers && env.RELAY_SHARED_SECRET) {
         const prompt = buildMoversBriefPrompt(movers, curr);
         if (prompt) {
             try {
-                const briefRes = await fetch('https://api.anthropic.com/v1/messages', {
+                // Through field-claude-proxy like every other journalism call (owner 2026-12-07: briefs use the default model). This path called api.anthropic.com
+                // with a model id Anthropic retired on 2026-06-15, and `if (briefRes.ok)` below has no else, so every call since failed without a log line.
+                const briefRes = await fetch(JOURNALISM_CLAUDE_PROXY, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        'x-api-key': env.ANTHROPIC_API_KEY,
-                        'anthropic-version': '2023-06-01',
+                        'X-FIELD-Relay': env.RELAY_SHARED_SECRET,
                     },
-                    body: JSON.stringify({
-                        model: 'claude-sonnet-4-20250514',
-                        max_tokens: 350,
-                        messages: [{ role: 'user', content: prompt }],
-                    }),
+                    body: JSON.stringify(moversBriefProxyBody(prompt)),
                 });
                 if (briefRes.ok) {
                     const briefData = await briefRes.json();

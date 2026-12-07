@@ -11,7 +11,7 @@
 // returns an acknowledgement, or a pure computation. That is a real answer, not
 // a gap, and the gate checks it stays true.
 
-export const ROUTE_PROVENANCE_GENERATED_AT = "2026-12-07T02:44:59.789Z";
+export const ROUTE_PROVENANCE_GENERATED_AT = "2026-12-07T03:02:47.161Z";
 export const ROUTE_PROVENANCE = {
   "/admin/archive/backfill-went-to-ot": { k: "trigger", s: "d1:ARCHIVE_DB" },
   "/admin/bsd-game-join": { k: "trigger", s: "d1:ARCHIVE_DB" },
@@ -194,8 +194,8 @@ export const ROUTE_PROVENANCE = {
   "/wc/matchup/cache": { k: "store", s: "kv:FIELD_JOURNALISM" },
   "/wc/movers": { k: "store", s: "kv:FIELD_JOURNALISM" },
   "/wc/odds-probs": { k: "upstream", s: "api.the-odds-api.com + d1:ARCHIVE_DB + kv:FIELD_JOURNALISM" },
-  "/wc/projections": { k: "upstream", s: "api.anthropic.com + kv:FIELD_JOURNALISM" },
-  "/wc/projections/refresh": { k: "trigger", s: "api.anthropic.com + kv:FIELD_JOURNALISM" },
+  "/wc/projections": { k: "upstream", s: "field-claude-proxy.jeffunglesbee.workers.dev + kv:FIELD_JOURNALISM" },
+  "/wc/projections/refresh": { k: "trigger", s: "field-claude-proxy.jeffunglesbee.workers.dev + kv:FIELD_JOURNALISM" },
   "/wc/results": { k: "store", s: "d1:WC2026_DB" },
   "/wc/standings": { k: "store", s: "d1:WC2026_DB" },
   "/wc/third-place": { k: "store", s: "d1:WC2026_DB" },
