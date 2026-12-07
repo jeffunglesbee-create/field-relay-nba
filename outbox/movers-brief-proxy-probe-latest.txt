@@ -1,0 +1,10 @@
+request: POST https://field-claude-proxy.jeffunglesbee.workers.dev body model=claude-haiku-4-5-20251001 max_tokens=350 prompt=2569 chars, stamp 2026-12-07T04:50:55.059Z, 1567 ms
+answer: HTTP 200, X-FIELD-Model: gemini-3.1-flash-lite, X-FIELD-Gemini-Error: (empty)
+text (777 chars, 115 words; the prompt asks for at most 120 words):
+Brazil increased its championship probability to 19% following a successful outing, while Argentina saw its title prospects dip to 12% after a difficult match. These shifts reflect the current volatility within the tournament favorites as the group stage progresses.
+
+France benefited from these results, rising to a 14% championship probability despite not playing. Conversely, Spain experienced a decline to 10% as the broader competitive landscape adjusted to the latest match outcomes.
+
+A significant bracket trap exists for Group C winners who face a difficult path. Finishing second allows a team to avoid the primary bracket congestion, offering a statistically clearer route to the final by bypassing the most probable contenders currently occupying the top-half slots.
+COVERAGE: 1 request, a SYNTHETIC four-team fixture (invented probabilities), the call site's own body builder; the production call site was not executed.
+VERDICT: ANSWERED-BY-DEFAULT
