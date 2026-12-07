@@ -1,0 +1,31 @@
+name: USPTO assignment browser probe
+
+# CC-CMD-2026-10-14-push-cron-gambit-path.md, Task 3, third route: the USPTO's public Assignment Center search,
+# driven in a real browser because its search API is not reachable by a plain fetch (see
+# scripts/uspto-assignment-browser-probe.mjs). Dispatch-only. Output: outbox/uspto-assignment-browser-probe-<ts>.json
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install a browser
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+      - name: Run probe
+        continue-on-error: true
+        run: node scripts/uspto-assignment-browser-probe.mjs
+      - name: Commit result
+        if: always()
+        run: 'bash scripts/probe-commit-retry.sh "chore: USPTO assignment browser probe result"'
