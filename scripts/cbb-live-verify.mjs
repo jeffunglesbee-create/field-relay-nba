@@ -11,6 +11,7 @@
 //   - the KEY: the real CBBD_API_KEY, which this run holds as a secret, appears in no response header or body
 //   - the BOARD'S VALUES (2026-12-02): every side of the board carries ESPN's team id (the join key), and the envelope's `cbbd` says ok with the vendor's credit line and counts that match the sides, each side
 //     being null (no vendor team) or exactly { conference, defensiveRating, netRank, netRating, offensiveRating } of the right kinds (the two ratings added 2026-12-03), with at least one side holding all five (a check that read nothing is not a pass)
+//   - the COLOURS (2026-12-07): every side's `color` and `alternateColor` is ESPN's own value lower-cased, or null where ESPN has none or a malformed one; at least 95% of ESPN's sides carry both (the colours CC-CMD's Task 0 bar)
 //   - the ARCHIVE (2026-12-02, seedCbbArchive): the rows are in a table of their own and are served only on /context/date/<day>?include=cbb. That response holds the CBB rows of exactly the games ESPN's
 //     full board lists as played, each once, every finished one scored (compared BY EVENT ID, the gate's own comparison: scripts/seeded-coverage.mjs), and the DEFAULT response holds none (the isolation
 //     the table exists for: an adversarial review measured what cbb rows in regular_season_games did to every reader that takes a day's rows with no sport filter)
@@ -40,6 +41,35 @@ const ARRAY_KEYS = (rows, keys) => Array.isArray(rows) && rows.length > 0 && row
 
 // R: name -> { status, headers (lower-case names), text, body (parsed JSON or null) }
 // ctx: { key, date: 'YYYY-MM-DD' the board was asked for, espnFull: number | null, espnBare: number | null, espnFullIds: ['espn:<id>', ...], espnFullEvents: ESPN's full board, the raw events }
+// TEAM COLOURS (2026-12-07, field-tonight docs/CC-CMD-2026-12-02-cbb-team-colours.md Tasks 0 and 1; the relay forwards `color` and `alternateColor` per cbb side since 2303ed6).
+// Over ESPN's own groups=50&limit=400 board and the relay's board for the same day: how many sides carry BOTH colours as six hex digits on ESPN's side (the CC-CMD's 95% bar: below it the
+// recommendation "ESPN's own colours" needs another source), and for every side whether the relay's value is exactly ESPN's, lower-cased, or null where ESPN has none or a malformed one.
+// Names are the only ESPN data kept, and only for sides without both (the CC-CMD says so). A side the relay does not carry at all counts as mismatched and off shape.
+// `offShape` (a value that is not null or six lower-case hex digits, or a side missing) is a SUBSET of `mismatched`: ESPN's value goes through hexOf, which yields exactly null or six lower-case hex digits, so a relay value
+// equal to it is on shape by construction. The check therefore needs only `mismatched`; offShape is kept to say WHY in the detail and the artifact (a shape fault, not a wrong value), and is tested on its own below.
+export const hexOf = (v) => (typeof v === 'string' && /^[0-9a-fA-F]{6}$/.test(v) ? v.toLowerCase() : null)
+export function colourCoverage(events, games) {
+  const byId = new Map((Array.isArray(games) ? games : []).filter((g) => g && typeof g === 'object').map((g) => [g.id, g]))
+  let sides = 0, both = 0, mismatched = 0, offShape = 0
+  const lacking = []
+  for (const ev of Array.isArray(events) ? events : []) {
+    const g = byId.get(`espn:${ev && ev.id}`)
+    const comps = ev && ev.competitions && ev.competitions[0] && ev.competitions[0].competitors
+    for (const ha of ['home', 'away']) {
+      const t = Array.isArray(comps) ? (comps.find((c) => c && c.homeAway === ha) || {}).team : undefined
+      if (!t || typeof t !== 'object') continue
+      sides++
+      const c = hexOf(t.color), a = hexOf(t.alternateColor)
+      if (c !== null && a !== null) both++; else lacking.push(String(t.displayName ?? t.shortDisplayName ?? t.id ?? '?').slice(0, 60))
+      const s = g ? g[ha] : undefined
+      const shaped = !!s && [s.color, s.alternateColor].every((x) => x === null || (typeof x === 'string' && /^[0-9a-f]{6}$/.test(x)))
+      if (!shaped) offShape++
+      if (!s || s.color !== c || s.alternateColor !== a) mismatched++
+    }
+  }
+  return { sides, both, mismatched, offShape, lacking }
+}
+
 export function judge(R, ctx) {
   const checks = []
   const add = (id, ok, detail) => checks.push({ id, ok: !!ok, detail: String(detail) })
@@ -93,6 +123,10 @@ export function judge(R, ctx) {
   const noId = (s) => !(s && typeof s === 'object' && typeof s.teamId === 'string' && s.teamId.trim() !== '')
   add('v2-team-ids', !!games && games.length > 0 && sides.length === 2 * games.length && sides.every((s) => !noId(s)),
       games ? `${sides.filter(noId).length} of ${sides.length} side(s) have no team id string (a number or an empty string counts as none)` : 'n/a')
+  const cc = colourCoverage(ctx.espnFullEvents, games)
+  const pct = cc.sides > 0 ? Math.round((1000 * cc.both) / cc.sides) / 10 : 0
+  add('v2-colours', !!games && cc.sides > 0 && cc.mismatched === 0 && cc.both * 100 >= 95 * cc.sides,
+      games ? `${cc.sides} side(s) on ESPN's board, ${cc.both} carry both colours as six hex digits (${pct}%; the bar is 95%); ${cc.mismatched} side(s) where the relay's value is not ESPN's own, lower-cased, or null; ${cc.offShape} off shape; without both: ${cc.lacking.slice(0, 12).join(', ') || 'none'}${cc.lacking.length > 12 ? ` and ${cc.lacking.length - 12} more` : ''}` : 'n/a')
   // The vendor's values (2026-12-02, src/cbbd.js "THE BOARD'S VALUES"): the envelope says ok with the vendor's credit line, its counts match the sides, and every side is null (no vendor team) or EXACTLY
   // { conference, defensiveRating, netRank, netRating, offensiveRating } of the right kinds. NON-VACUOUS: at least one side must hold a conference and all four numbers, or the check read nothing and says so by failing.
   const cb = v2?.body?.cbbd
@@ -129,7 +163,10 @@ if (process.argv.includes('--self-test')) {
   const KEY = 'FAKE-KEY-0123456789'
   const rows = (n, mk) => Array.from({ length: n }, (_, i) => mk(i))
   const cbbdOf = (k) => (k % 7 === 3 ? null : { conference: 'Big Ten', netRating: k % 2 ? 12.5 : 9, netRank: 1 + k, offensiveRating: 110 + k, defensiveRating: 95 + k })   // a side in seven has no vendor team; the rest have a fractional or a whole rating
-  const game = (i, over = {}) => ({ id: `espn:${i}`, sport: 'cbb', league: 'NCAAM', state: i % 3 === 0 ? 'live' : 'post', periodLabel: i % 3 === 0 ? 'H2' : 'F', home: { teamId: String(2 * i), curatedRank: i === 0 ? 14 : 99, cbbd: cbbdOf(2 * i) }, away: { teamId: String(2 * i + 1), curatedRank: null, cbbd: cbbdOf(2 * i + 1) }, ...over })
+  // ESPN's own colours for team k as the event carries them (some upper case, two teams with none), and what the relay must make of them: lower-cased, or null.
+  const espnHex = (k) => (k % 33 === 0 ? {} : { color: k % 5 === 0 ? 'AA00BB' : '005ca9', alternateColor: k % 4 === 0 ? 'FFFFFF' : 'f2a900' })
+  const relayHex = (k) => { const e = espnHex(k); return { color: e.color ? e.color.toLowerCase() : null, alternateColor: e.alternateColor ? e.alternateColor.toLowerCase() : null } }
+  const game = (i, over = {}) => ({ id: `espn:${i}`, sport: 'cbb', league: 'NCAAM', state: i % 3 === 0 ? 'live' : 'post', periodLabel: i % 3 === 0 ? 'H2' : 'F', home: { teamId: String(2 * i), curatedRank: i === 0 ? 14 : 99, cbbd: cbbdOf(2 * i), ...relayHex(2 * i) }, away: { teamId: String(2 * i + 1), curatedRank: null, cbbd: cbbdOf(2 * i + 1), ...relayHex(2 * i + 1) }, ...over })
   const resp = (status, body, headers = {}) => ({ status, headers, body, text: typeof body === 'string' ? body : JSON.stringify(body) })
   const good = () => ({
     conf1: resp(200, rows(34, (i) => ({ id: i, name: 'n', abbreviation: 'a' })), { 'x-field-source': 'api.collegebasketballdata.com', 'x-field-kind': 'upstream', 'x-field-proxy': 'relay-cbbd' }),
@@ -146,16 +183,16 @@ if (process.argv.includes('--self-test')) {
     v2: (() => { const games = rows(66, (i) => game(i)); const sd = games.flatMap((g) => [g.home, g.away]); return resp(200, { sport: 'cbb', date: '2026-12-01', count: 66, games, cbbd: { ok: true, season: 2027, at: '2026-12-02T10:01:00.000Z', source: 'api.collegebasketballdata.com', credit: 'Data provided by CollegeBasketballData.com.', sides: sd.length, joined: sd.filter((x) => x.cbbd).length } }, { 'x-field-source': 'site.api.espn.com' }) })(),
   })
   const ADMIN = 'FAKE-ADMIN-BEARER-9876543210'
-  const finalEvent = (i) => ({ id: String(i), competitions: [{ status: { type: { name: 'STATUS_FINAL', completed: true } } }] })
+  const finalEvent = (i) => ({ id: String(i), competitions: [{ status: { type: { name: 'STATUS_FINAL', completed: true } }, competitors: [{ homeAway: 'home', team: { id: String(2 * i), displayName: `Home ${i}`, ...espnHex(2 * i) } }, { homeAway: 'away', team: { id: String(2 * i + 1), displayName: `Away ${i}`, ...espnHex(2 * i + 1) } }] }] })
   const ctx = () => ({ key: KEY, admin: ADMIN, date: '2026-12-01', espnFull: 66, espnBare: 11, espnFullIds: rows(66, (i) => `espn:${i}`), espnFullEvents: rows(66, finalEvent) })
   let n = 0, bad = 0
   const ok = (cond, label) => { n++; if (!cond) { bad++; console.error('FAIL', label) } }
   // judge() is called through this and `at` so that a judge that THROWS (a mutant that makes it crash, or a relay answer it did not expect) is a failed assertion with a name, not a crashed self-test.
   const failing = (R, c = ctx()) => { try { return judge(R, c).checks.filter((x) => !x.ok).map((x) => x.id) } catch (e) { return ['THREW ' + String(e && e.message).slice(0, 60)] } }
   const IDS = ['conf-200-array', 'source-stamped', 'cache-hit-on-second-read', 'ratings-200', 'teams-200', 'scoreboard-200', 'refuse-path', 'refuse-param', 'refuse-season', 'cbbd-refuses-anonymous', 'key-in-no-response',
-    'v2-200', 'v2-slate-has-games', 'v2-ids-match-espn', 'v2-query-discriminates', 'v2-shape', 'v2-team-ids', 'v2-cbbd-values', 'v2-archive-seeded', 'archive-default-isolated', 'v2-live-labels', 'v2-source-stamped']
+    'v2-200', 'v2-slate-has-games', 'v2-ids-match-espn', 'v2-query-discriminates', 'v2-shape', 'v2-team-ids', 'v2-colours', 'v2-cbbd-values', 'v2-archive-seeded', 'archive-default-isolated', 'v2-live-labels', 'v2-source-stamped']
   ok(judge(good(), ctx()).ok === true, 'a good world passes every check')
-  ok(judge(good(), ctx()).checks.map((c) => c.id).join() === IDS.join(), 'the checks are exactly these twenty-two, in this order (adding or dropping one is an edit to this list)')
+  ok(judge(good(), ctx()).checks.map((c) => c.id).join() === IDS.join(), 'the checks are exactly these twenty-three, in this order (adding or dropping one is an edit to this list)')
   const cases = [
     ['conferences answer 500', (R) => { R.conf1 = resp(500, 'x', R.conf1.headers) }, ['conf-200-array', 'cache-hit-on-second-read']],
     ['too few conferences', (R) => { R.conf1.body = R.conf1.body.slice(0, 5); R.conf1.text = JSON.stringify(R.conf1.body) }, ['conf-200-array', 'cache-hit-on-second-read']],
@@ -214,6 +251,20 @@ if (process.argv.includes('--self-test')) {
     ['a teamId is a number (ESPN\'s is a string)', (R) => { R.v2.body.games[7].away.teamId = 156 }, ['v2-team-ids']],
     ['a teamId is an empty string', (R) => { R.v2.body.games[7].home.teamId = '' }, ['v2-team-ids']],
     ['a teamId is blank', (R) => { R.v2.body.games[7].home.teamId = '  ' }, ['v2-team-ids']],
+    // ── the colours (2026-12-07): games[7].home is team 14 (ESPN: 005ca9 / f2a900), games[5].home is team 10 (ESPN AA00BB / f2a900, so the relay's are lower-cased), games[0].home is team 0 (ESPN has none; so are teams 33, 66 and 99) ──
+    ['a relay colour is not ESPN\'s value', (R) => { R.v2.body.games[7].home.color = '112233' }, ['v2-colours']],
+    ['a relay alternateColor is not ESPN\'s value', (R) => { R.v2.body.games[7].home.alternateColor = '112233' }, ['v2-colours']],
+    ['a relay colour is not lower-cased (ESPN sent AA00BB)', (R) => { R.v2.body.games[5].home.color = 'AA00BB' }, ['v2-colours']],
+    ['a relay side lacks the color key', (R) => { delete R.v2.body.games[7].home.color }, ['v2-colours']],
+    ['a relay side lacks the alternateColor key', (R) => { delete R.v2.body.games[7].home.alternateColor }, ['v2-colours']],
+    ['color and alternateColor are swapped on a side', (R) => { const s = R.v2.body.games[9].away; [s.color, s.alternateColor] = [s.alternateColor, s.color] }, ['v2-colours']],
+    ['the home and away colours are swapped between the sides', (R) => { const g = R.v2.body.games[10]; [g.home.color, g.away.color] = [g.away.color, g.home.color] }, ['v2-colours']],
+    ['a relay colour has three digits', (R) => { R.v2.body.games[7].away.color = 'fff' }, ['v2-colours']],
+    ['a relay colour keeps the leading #', (R) => { R.v2.body.games[7].home.color = '#005ca9' }, ['v2-colours']],
+    ['a relay colour is a number', (R) => { R.v2.body.games[7].home.color = 5876137 }, ['v2-colours']],
+    ['the relay carries a colour where ESPN has none', (R) => { R.v2.body.games[0].home.color = '005ca9' }, ['v2-colours']],
+    ['the relay carries null where ESPN has a colour', (R) => { R.v2.body.games[7].home.color = null }, ['v2-colours']],
+    ['the relay lost a whole game ESPN lists', (R) => { R.v2.body.games.splice(7, 1); R.v2.body.count -= 1 }, ['v2-colours']],
     ['the envelope has no cbbd block', (R) => { delete R.v2.body.cbbd }, ['v2-cbbd-values']],
     ['the envelope says the values could not be attached (a named failure is not a pass)', (R) => { R.v2.body.cbbd = { ok: false, why: 'ratings-429', season: 2027 } }, ['v2-cbbd-values']],
     ['the envelope says ok: false but carries every other field (only the flag says it failed)', (R) => { R.v2.body.cbbd.ok = false }, ['v2-cbbd-values']],
@@ -296,9 +347,9 @@ if (process.argv.includes('--self-test')) {
     ok(safe(() => isBuilding(bd({ ok: true, why: 'building' }))) === false, 'a board with ok true and a stray why is not building (only a named failure that says building is)')
     ok(safe(() => isBuilding(null)) === false && safe(() => isBuilding({})) === false && safe(() => isBuilding({ body: null })) === false && safe(() => isBuilding(bd(undefined))) === false, 'no response, no body or no cbbd block is not building') }
   { const R = good(); R.archive.body.games.regular = []
-    ok(failing(R, { ...ctx(), espnFullEvents: [] }).join() === 'v2-archive-seeded', 'no played game known AND an empty archive: two empty lists agree, and that is nothing compared: it FAILS (and only the archive check does)') }
-  ok(failing(good(), { ...ctx(), espnFullEvents: [] }).join() === 'v2-archive-seeded', 'no played game known (ESPN full board could not be read, or every game was canceled): nothing to compare the archive with, and that FAILS the archive check and no other')
-  ok(failing(good(), { ...ctx(), espnFullEvents: undefined }).join() === 'v2-archive-seeded', '... and so does a context with no such list at all')
+    ok(failing(R, { ...ctx(), espnFullEvents: [] }).join() === 'v2-colours,v2-archive-seeded', 'no played game known AND an empty archive: two empty lists agree, and that is nothing compared: it FAILS (and only the archive check and the colours check do: no side to count colours on is no coverage either)') }
+  ok(failing(good(), { ...ctx(), espnFullEvents: [] }).join() === 'v2-colours,v2-archive-seeded', 'no played game known (ESPN full board could not be read, or every game was canceled): nothing to compare the archive or the colours with, and that FAILS those two checks and no other')
+  ok(failing(good(), { ...ctx(), espnFullEvents: undefined }).join() === 'v2-colours,v2-archive-seeded', '... and so does a context with no such list at all')
   { const R = good(); R.archive.body.games.regular = R.archive.body.games.regular.slice(1)
     const events = ctx().espnFullEvents.map((e, i) => (i === 0 ? { ...e, competitions: [{ status: { type: { name: 'STATUS_CANCELED', completed: false } } }] } : e))
     ok(failing(R, { ...ctx(), espnFullEvents: events }).length === 0, 'a game ESPN lists but did not play (canceled) is not expected in the archive: 65 rows for the 65 games played is the good world') }
@@ -306,6 +357,58 @@ if (process.argv.includes('--self-test')) {
     const R = good(); R.archive.body.games.regular[0].home_score = null
     ok(failing(R, { ...ctx(), espnFullEvents: events }).length === 0, 'a game still to be played has a row with no score: that is the good world (only a finished game must be scored)') }
   ok(broken((R) => { for (const r of R.archive.body.games.regular) r.espn_event_id = Number(r.espn_event_id) }).length === 0, 'an espn_event_id the database returns as a NUMBER is the same id (D1 returns either): the good world with every id a number passes')
+  // The id comparison ALONE, with every ESPN event still joined to a relay game (so the colours cannot fail with it): a board with one game more than ESPN's. Without this, the colours check also fails every
+  // case above that loses an ESPN game, and "the verdict ignores the id comparison" would be masked by it (found by scripts/mutate-cbb-live-verify.mjs on 2026-12-07).
+  { const R = good(); const x = { ...R.v2.body.games[0], id: 'espn:extra' }; R.v2.body.games.push(x); R.v2.body.count = 67; R.v2.body.cbbd.sides += 2; R.v2.body.cbbd.joined += [x.home, x.away].filter((q) => q && q.cbbd).length; R.v2.text = JSON.stringify(R.v2.body)
+    ok(failing(R).join() === 'v2-ids-match-espn' && judge(R, ctx()).ok === false, `a relay board with one game ESPN does not list, every ESPN game still on it: the id comparison fails alone and the verdict is not ok (got ${failing(R).join()})`) }
+  // ── the colours' non-vacuity, boundary and honesty (2026-12-07) ──
+  { const d = judge(good(), ctx()).checks.find((c) => c.id === 'v2-colours').detail
+    ok(/132 side\(s\) on ESPN's board, 128 carry both colours as six hex digits \(97%/.test(d), `the good world's colours detail counts 132 sides and 128 with both (got ${d.slice(0, 120)})`)
+    ok(/without both: Home 0, Away 16, Home 33, Away 49$/.test(d), 'the detail names exactly the four sides ESPN has no colour for, and no other (names only)') }
+  // N sides with no colour, on ESPN's side and so on the relay's (null where ESPN has none): the relay is RIGHT about every one, only the coverage can fail. 132 sides: 6 lacking is 95.45%, 7 is 94.70%.
+  { const lacking = (n, only = 'both') => {
+      const R = good(), c = ctx(); let have = 0
+      for (let k = 0; k < 132; k++) if (!espnHex(k).color) have++
+      for (let k = 0; k < 132 && have < n; k++) {
+        if (!espnHex(k).color) continue
+        const ev = c.espnFullEvents[k >> 1], side = ev.competitions[0].competitors[k & 1].team, g = R.v2.body.games[k >> 1][k & 1 ? 'away' : 'home']
+        if (only === 'both') { delete side.color; delete side.alternateColor; g.color = null; g.alternateColor = null } else { delete side.alternateColor; g.alternateColor = null }
+        have++
+      }
+      return failing(R, c) }
+    ok(lacking(6).length === 0, 'colours: 6 of 132 sides without them (95.45%) is above the 95% bar and passes')
+    ok(lacking(7).join() === 'v2-colours', 'colours: 7 of 132 sides without them (94.70%) is below the bar and fails that check and no other, though the relay is right about every side')
+    ok(lacking(30).join() === 'v2-colours', 'colours: 30 of 132 sides without them fails')
+    ok(lacking(7, 'alt').join() === 'v2-colours', 'colours: a side with a colour but no alternateColor is NOT a side with both (7 of them is below the bar)') }
+  // The bar's EXACT edge: 20 sides, 19 with both is 95.0% and passes, 18 is 90.0% and fails (132 sides never lands on 95.0%, so the lacking() cases above cannot tell >= from >). Events 1 to 10 hold sides 2 to 21: none of them is a side the good world leaves without colours.
+  { const edge = (n) => { const R = good(), c = ctx(); c.espnFullEvents = c.espnFullEvents.slice(1, 11)
+      for (let k = 0; k < n; k++) { const ev = c.espnFullEvents[k], g = R.v2.body.games[k + 1]; delete ev.competitions[0].competitors[0].team.color; delete ev.competitions[0].competitors[0].team.alternateColor; g.home.color = null; g.home.alternateColor = null }
+      return failing(R, c).includes('v2-colours') }
+    ok(edge(0) === false, 'colours: 20 sides, all with both, is above the bar (the edge cases below mean something)')
+    ok(edge(1) === false, 'colours: 20 sides, 19 with both is exactly 95.0%: the bar is "at least 95", so it passes')
+    ok(edge(2) === true, 'colours: 20 sides, 18 with both is 90.0%: it fails') }
+  // colourCoverage() itself, on one event and one game, so that every counter it returns is seen to move for its own reason (the verdict above is decided by `mismatched` and the bar alone).
+  { const ev = (h, a) => [{ id: '9', competitions: [{ competitors: [{ homeAway: 'home', team: { displayName: 'H', ...h } }, { homeAway: 'away', team: { displayName: 'A', ...a } }] }] }]
+    const gm = (h, a) => [{ id: 'espn:9', home: h, away: a }]
+    const E = { color: 'AA00BB', alternateColor: 'FFFFFF' }, Ea = { color: '112233', alternateColor: '445566' }, R1 = { color: 'aa00bb', alternateColor: 'ffffff' }, R2 = { color: '112233', alternateColor: '445566' }
+    const cov = (e, g) => JSON.stringify(colourCoverage(e, g)), want = (o) => JSON.stringify({ sides: 2, both: 2, mismatched: 0, offShape: 0, lacking: [], ...o })
+    ok(cov(ev(E, Ea), gm(R1, R2)) === want({}), 'colourCoverage: both sides with both colours and the relay lower-casing them: nothing mismatched, nothing off shape, nobody lacking')
+    ok(cov(ev(E, Ea), []) === want({ mismatched: 2, offShape: 2 }), 'colourCoverage: a relay with no game for the event: both sides mismatched and off shape')
+    ok(cov(ev(E, Ea), gm({ color: 'AA00BB', alternateColor: 'ffffff' }, R2)) === want({ mismatched: 1, offShape: 1 }), 'colourCoverage: the relay passes ESPN\'s upper case on: one side mismatched and off shape')
+    ok(cov(ev({}, Ea), gm({ color: 'zzzzzz', alternateColor: null }, R2)) === want({ both: 1, mismatched: 1, offShape: 1, lacking: ['H'] }), 'colourCoverage: ESPN has none and the relay makes up "zzzzzz": mismatched and off shape, and the side is named')
+    ok(cov(ev(E, Ea), gm({ color: null, alternateColor: null }, R2)) === want({ mismatched: 1 }), 'colourCoverage: the relay says null where ESPN has both: a wrong value, but a null is on shape')
+    ok(cov(ev(E, Ea), gm({ teamId: '1' }, R2)) === want({ mismatched: 1, offShape: 1 }), 'colourCoverage: a relay side with no colour keys at all: mismatched and off shape')
+    ok(cov(ev({ alternateColor: 'ffffff' }, Ea), gm({ color: null, alternateColor: 'ffffff' }, R2)) === want({ both: 1, lacking: ['H'] }), 'colourCoverage: an alternateColor with no colour is not a side with both: it is named, and the relay is right about it')
+    ok(cov(ev(E, Ea), gm(R1, null)) === want({ mismatched: 1, offShape: 1 }), 'colourCoverage: a relay side that is null does not throw: mismatched and off shape')
+    ok(cov(ev(E, Ea), gm(R1, 'x')) === want({ mismatched: 1, offShape: 1 }), 'colourCoverage: a relay side that is a string: mismatched and off shape') }
+  // ESPN sends something that is not six hex digits: the relay must say null, and a relay that does is right.
+  { const c = ctx(); const t = (k) => c.espnFullEvents[k >> 1].competitions[0].competitors[k & 1].team
+    const R = good(); Object.assign(t(14), { color: '#005ca9', alternateColor: '05ca9' }); R.v2.body.games[7].home.color = null; R.v2.body.games[7].home.alternateColor = null
+    ok(failing(R, c).length === 0, 'colours: ESPN\'s "#005ca9" and a five-digit value are not colours and the relay says null for them: the good world')
+    const R2 = good(); Object.assign(t(14), { color: '005ca9ff', alternateColor: 'gggggg' }); R2.v2.body.games[7].home.color = null; R2.v2.body.games[7].home.alternateColor = null
+    ok(failing(R2, c).length === 0, 'colours: ESPN\'s eight-digit and non-hex values are not colours and the relay says null for them: the good world')
+    const R3 = good(); Object.assign(t(14), { color: '#005ca9' })
+    ok(failing(R3, c).includes('v2-colours'), 'colours: ESPN sent "#005ca9" and the relay passed 005ca9 on: that is not what ESPN said') }
   console.log(`self-test: ${n - bad} of ${n} passed`)
   process.exit(bad ? 1 : 0)
 }
@@ -377,4 +480,10 @@ const redactDeep = (v) => (typeof v === 'string' ? redact(v) : Array.isArray(v) 
 const summarize = (r) => ({ status: r.status, headers: Object.fromEntries(Object.entries(r.headers).filter(([k]) => /^(x-field-|x-relay-|x-cache|content-type|cf-cache|age)/.test(k))), bytes: r.text.length })
 writeFileSync(file, redact(JSON.stringify(redactDeep({ at: new Date().toISOString(), relay: RELAY, date: DATE, season: SEASON, ctx: { espnFull: ctx.espnFull, espnBare: ctx.espnBare, keyPresent: !!KEY }, ok: verdict.ok, checks: verdict.checks, responses: Object.fromEntries(Object.entries(R).map(([k, v]) => [k, summarize(v)])) }), null, 2)))
 console.log(`wrote ${file}`)
+// The colours CC-CMD's Task 0 artifact (field-tonight docs/CC-CMD-2026-12-02-cbb-team-colours.md): the counts over ESPN's own board, and the NAMES of the sides without both colours. Nothing else of ESPN's.
+{ const cc = colourCoverage(ctx.espnFullEvents, Array.isArray(R.v2?.body?.games) ? R.v2.body.games : null)
+  const ccFile = `outbox/cbb-colours-probe-${DATE}-${stamp}.json`
+  writeFileSync(ccFile, redact(JSON.stringify(redactDeep({ at: new Date().toISOString(), date: DATE, board: 'ESPN mens-college-basketball scoreboard, groups=50&limit=400', sidesOnEspn: cc.sides, sidesWithBothColours: cc.both,
+    percentWithBoth: cc.sides > 0 ? Math.round((1000 * cc.both) / cc.sides) / 10 : null, bar: 95, meetsBar: cc.sides > 0 && cc.both * 100 >= 95 * cc.sides, relaySidesNotEspnsValue: cc.mismatched, relaySidesOffShape: cc.offShape, sidesWithoutBothColours: cc.lacking }), null, 2)) + '\n')
+  console.log(`wrote ${ccFile} (${cc.both} of ${cc.sides} sides carry both colours)`) }
 process.exit(verdict.ok ? 0 : 1)

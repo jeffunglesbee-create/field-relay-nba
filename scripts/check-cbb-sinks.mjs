@@ -46,8 +46,8 @@ import { appendFileSync } from 'node:fs';
 const KEY = process.env.STUB_KEY, LOG = process.env.STUB_LOG;
 const enc = encodeURIComponent(KEY), js = JSON.stringify(KEY).slice(1, -1);
 const event = { id: '1', date: '2026-12-01T23:00Z', competitions: [{ status: { type: { name: 'STATUS_FINAL', state: 'post' }, period: 2 }, competitors: [
-  { homeAway: 'home', curatedRank: { current: 99 }, linescores: [{ value: 1 }, { value: 2 }], team: { displayName: 'A', abbreviation: 'A' }, score: '3' },
-  { homeAway: 'away', curatedRank: { current: 99 }, linescores: [{ value: 1 }, { value: 2 }], team: { displayName: 'B', abbreviation: 'B' }, score: '3' }] }] };
+  { homeAway: 'home', curatedRank: { current: 99 }, linescores: [{ value: 1 }, { value: 2 }], team: { displayName: 'A', abbreviation: 'A', color: '1a2b3c', alternateColor: 'FFFFFF' }, score: '3' },
+  { homeAway: 'away', curatedRank: { current: 99 }, linescores: [{ value: 1 }, { value: 2 }], team: { displayName: 'B', abbreviation: 'B', color: '4D5E6F', alternateColor: 'ffeedd' }, score: '3' }] }] };
 globalThis.fetch = async (input, init = {}) => {
   const url = String(typeof input === 'string' ? input : input.url);
   const h = init.headers || {};
@@ -58,7 +58,9 @@ globalThis.fetch = async (input, init = {}) => {
     if (full && process.env.STUB_ESPN === 'down') throw new TypeError('fetch failed');
     const mode = process.env.STUB_LEAK;
     // the verifier's good world: the Division I board holds three events, the default board one, so the day can tell a relay that kept the query from one that dropped it
-    const evs = mode === 'good' || mode === 'short' || mode === 'nullrows' ? (full ? [{ ...event, id: '1' }, { ...event, id: '2' }, { ...event, id: '3' }] : [{ ...event, id: '1' }]) : [event];
+    const evs0 = mode === 'good' || mode === 'short' || mode === 'nullrows' || mode === 'nocolour' || mode === 'badcolour' ? (full ? [{ ...event, id: '1' }, { ...event, id: '2' }, { ...event, id: '3' }] : [{ ...event, id: '1' }]) : [event];
+    // nocolour: ESPN's AWAY team has neither colour, and its name IS the fake key (so the artifact's list of names has to be redacted to be clean).
+    const evs = mode === 'nocolour' ? evs0.map((e) => { const c = JSON.parse(JSON.stringify(e)); const t = c.competitions[0].competitors[1].team; delete t.color; delete t.alternateColor; t.displayName = KEY; return c }) : evs0;
     return Response.json({ leagues: [{ abbreviation: 'NCAAM' }], events: evs });
   }
   const p = u.pathname + u.search;
@@ -77,7 +79,7 @@ globalThis.fetch = async (input, init = {}) => {
     // STUB_LEAK=raw|json|enc|head: exactly ONE spelling of the key, in exactly one place (a response header), and nothing else leaks. Otherwise:
     // a relay that LEAKS, each spelling in a different place, so that a check which stops at the first spelling it finds is seen.
     const mode = process.env.STUB_LEAK || 'all';
-    if (mode === 'good' || mode === 'short' || mode === 'nullrows') {   // a CLEAN relay: nothing leaks, every check has what it needs; 'short' has five conferences, the one thing wrong
+    if (mode === 'good' || mode === 'short' || mode === 'nullrows' || mode === 'nocolour' || mode === 'badcolour') {   // a CLEAN relay: nothing leaks, every check has what it needs; 'short' has five conferences, the one thing wrong
       const rows = (n, mk) => Array.from({ length: n }, (_, i) => mk(i));
       globalThis.__n = globalThis.__n || {};
       const first = (globalThis.__n[p] = (globalThis.__n[p] || 0) + 1) === 1;
@@ -100,8 +102,8 @@ globalThis.fetch = async (input, init = {}) => {
       if (p.startsWith('/context/date/')) return json({ ok: true, date: p.slice('/context/date/'.length), games: { regular: rows(2, (i) => ({ sport: 'NBA', espn_event_id: String(100 + i), home: 'Home', away: 'Away' })), postseason: [] } });
       if (p.startsWith('/v2/games')) {
         const games = rows(3, (i) => ({ id: 'espn:' + (i + 1), sport: 'cbb', league: 'NCAAM', state: 'post', periodLabel: 'F',
-          home: { teamId: String(10 * (i + 1)), curatedRank: null, cbbd: { conference: 'SEC', netRating: 12.5, netRank: 20, offensiveRating: 118.2, defensiveRating: 96.4 } },
-          away: { teamId: String(10 * (i + 1) + 1), curatedRank: 99, cbbd: i === 2 ? null : { conference: 'ACC', netRating: 9, netRank: 41, offensiveRating: 112.5, defensiveRating: 99.1 } } }));
+          home: { teamId: String(10 * (i + 1)), color: mode === 'badcolour' && i === 0 ? 'FF0000' : '1a2b3c', alternateColor: 'ffffff', curatedRank: null, cbbd: { conference: 'SEC', netRating: 12.5, netRank: 20, offensiveRating: 118.2, defensiveRating: 96.4 } },
+          away: { teamId: String(10 * (i + 1) + 1), color: mode === 'nocolour' ? null : mode === 'badcolour' && i === 1 ? '00ff00' : '4d5e6f', alternateColor: mode === 'nocolour' ? null : 'ffeedd', curatedRank: 99, cbbd: i === 2 ? null : { conference: 'ACC', netRating: 9, netRank: 41, offensiveRating: 112.5, defensiveRating: 99.1 } } }));
         return json({ sport: 'cbb', date: '2026-12-01', count: 3, games, cbbd: { ok: true, season: 2027, at: '2026-12-02T10:01:00.000Z', source: 'api.collegebasketballdata.com', credit: 'Data provided by CollegeBasketballData.com.', sides: 6, joined: 5 } }, 200, { 'x-field-source': 'site.api.espn.com' });
       }
       return new Response('nope', { status: 404 });
@@ -146,6 +148,9 @@ const windows = []; for (let i = 0; i + 10 <= KEY.length; i++) windows.push(KEY.
 const awindows = []; for (let i = 0; i + 10 <= ADMIN.length; i++) awindows.push(ADMIN.slice(i, i + 10));
 const SPELLINGS = [KEY, JSN, ENC, KEY.slice(0, 8), KEY.slice(-8), ...windows, ADMIN, A_JSN, A_ENC, ADMIN.slice(0, 8), ADMIN.slice(-8), ...awindows];
 const leaks = (r) => [['stdout', r.out], ['stderr', r.err], ...r.files.map((f) => [f.name, f.text])].flatMap(([where, t]) => SPELLINGS.filter((s) => t.includes(s)).map((s) => `${where}: ${JSON.stringify(s).slice(0, 14)}`));
+// The verifier writes TWO artifacts since 2026-12-07 (the verdict, and the colours CC-CMD's Task 0 counts), so a run's artifact is found by NAME, never by position.
+const vfile = (r) => r.files.find((f) => /^cbb-live-verify-.*\.json$/.test(f.name));
+const kinds = (r) => r.files.map((f) => f.name.replace(/-\d.*$/, '')).sort();
 const hosts = (r) => [...new Set(r.reqs.map((q) => new URL(q.url).host))].sort();
 
 // ═════════════════════════ the probe ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -179,8 +184,8 @@ const hosts = (r) => [...new Set(r.reqs.map((q) => new URL(q.url).host))].sort()
 {
   const env = { CBBD_API_KEY: KEY, FIELD_MCP_SECRET: ADMIN, RELAY: 'http://relay.test', DATE: '2026-12-01' };
   const r = run(VERIFY, [], env, 'verify');
-  const art = r.files[0] ? r.files[0].text : '';
-  eq('S8 the verifier against a relay that LEAKS the key (a header, a URL-encoded body, a JSON-escaped body, a rejected read) writes its artifact', [r.files.length, art.length > 0], [1, true]);
+  const art = vfile(r) ? vfile(r).text : '';
+  eq('S8 the verifier against a relay that LEAKS the key (a header, a URL-encoded body, a JSON-escaped body, a rejected read) writes its artifact', [kinds(r), art.length > 0], [['cbb-colours-probe', 'cbb-live-verify'], true]);
   eq('S9 ... and the leak is a FAILURE of key-in-no-response, named in stdout, and the exit is 1 (a leak that exits 0 is not found)', [/^ {2}FAIL {2}key-in-no-response/m.test(r.out), r.code], [true, 1]);
   eq('S10 ... and what it printed and wrote does not carry the key it found: nothing in stdout, stderr or the artifact, as is, JSON-escaped, URL-encoded, first 8, last 8, or any 10-character window', leaks(r), []);
   eq('S10b ... and the redaction visibly happened where the key reached a sink: [KEY] is in stdout (the rejected read\'s status text) and in the artifact', [r.out.includes('[KEY]'), art.includes('[KEY]')], [true, true]);
@@ -193,16 +198,30 @@ const hosts = (r) => [...new Set(r.reqs.map((q) => new URL(q.url).host))].sort()
      [false, true, 1, false, ['relay.test', 'site.api.espn.com']]);
   // The verdict, end to end: a good world is green and a broken one red, in the exit code and in the artifact's ok flag.
   const gd = run(VERIFY, [], { ...env, STUB_LEAK: 'good' }, 'verify-good');
-  const gdArt = gd.files[0] ? JSON.parse(gd.files[0].text) : null;
-  eq('S14 a CLEAN relay and a day that can tell the query matters: every check passes, the exit is 0, and the artifact says ok: true (the line that decides the run\'s colour has to be seen both ways)', [gd.code, /^22 of 22 passed\.$/m.test(gd.out), gdArt && gdArt.ok, gdArt && gdArt.checks.every((c) => c.ok), leaks(gd)], [0, true, true, true, []]);
+  const gdArt = vfile(gd) ? JSON.parse(vfile(gd).text) : null;
+  eq('S14 a CLEAN relay and a day that can tell the query matters: every check passes, the exit is 0, and the artifact says ok: true (the line that decides the run\'s colour has to be seen both ways)', [gd.code, /^23 of 23 passed\.$/m.test(gd.out), gdArt && gdArt.ok, gdArt && gdArt.checks.every((c) => c.ok), leaks(gd)], [0, true, true, true, []]);
+  const gdCol = gd.files.find((f) => /^cbb-colours-probe-.*\.json$/.test(f.name));
+  const gdColArt = gdCol ? JSON.parse(gdCol.text) : null;
+  eq('S14b ... and the colours artifact (Task 0) is written beside it, named for the date, holding counts: 6 sides on ESPN, 6 with both colours, 100%, meetsBar true, none of the relay\'s sides off ESPN\'s value, none off shape, and no side names (none lacks a colour)',
+     [!!gdCol && gdCol.name.includes('2026-12-01'), gdColArt && [gdColArt.sidesOnEspn, gdColArt.sidesWithBothColours, gdColArt.percentWithBoth, gdColArt.meetsBar, gdColArt.relaySidesNotEspnsValue, gdColArt.relaySidesOffShape, gdColArt.sidesWithoutBothColours.length]], [true, [6, 6, 100, true, 0, 0, 0]]);
+  // The colours artifact where it has something to say: ESPN's away side has no colour and its NAME is the fake key (the list of names is the one place ESPN's text reaches the artifact), and a relay that is wrong about two sides.
+  const colourArt = (r) => { const f = r.files.find((x) => /^cbb-colours-probe-.*\.json$/.test(x.name)); return f ? JSON.parse(f.text) : null };
+  const failed = (r) => { const a = vfile(r) ? JSON.parse(vfile(r).text) : null; return a ? a.checks.filter((c) => !c.ok).map((c) => c.id) : null };
+  const nc = run(VERIFY, [], { ...env, STUB_LEAK: 'nocolour' }, 'verify-nocolour'), nca = colourArt(nc);
+  eq('S14c ESPN\'s away side has neither colour (3 of 6 sides, 50%): only v2-colours fails, the exit is 1, the artifact counts 6 / 3 / 50 / meetsBar false / 0 not ESPN\'s value / 0 off shape and NAMES the three sides, and the name that is the key is redacted in the artifact, in stdout and everywhere else',
+     [nc.code, failed(nc), nca && [nca.sidesOnEspn, nca.sidesWithBothColours, nca.percentWithBoth, nca.meetsBar, nca.relaySidesNotEspnsValue, nca.relaySidesOffShape, nca.sidesWithoutBothColours], leaks(nc), /without both: \[KEY\], \[KEY\], \[KEY\]/.test(nc.out)],
+     [1, ['v2-colours'], [6, 3, 50, false, 0, 0, ['[KEY]', '[KEY]', '[KEY]']], [], true]);
+  const bc = run(VERIFY, [], { ...env, STUB_LEAK: 'badcolour' }, 'verify-badcolour'), bca = colourArt(bc);
+  eq('S14d a relay that passes ESPN\'s upper case on for one side and a wrong colour for another: only v2-colours fails, the exit is 1, and the artifact counts 6 sides, 6 with both (the bar is met), 2 not ESPN\'s value and 1 off shape',
+     [bc.code, failed(bc), bca && [bca.sidesOnEspn, bca.sidesWithBothColours, bca.percentWithBoth, bca.meetsBar, bca.relaySidesNotEspnsValue, bca.relaySidesOffShape, bca.sidesWithoutBothColours.length]], [1, ['v2-colours'], [6, 6, 100, true, 2, 1, 0]]);
   const sh = run(VERIFY, [], { ...env, STUB_LEAK: 'short' }, 'verify-short');
-  const shArt = sh.files[0] ? JSON.parse(sh.files[0].text) : null;
+  const shArt = vfile(sh) ? JSON.parse(vfile(sh).text) : null;
   eq('S15 the same relay with five conferences instead of 34 and nothing else wrong: exactly conf-200-array fails, the exit is 1, and the artifact says ok: false', [sh.code, shArt && shArt.ok, shArt && shArt.checks.filter((c) => !c.ok).map((c) => c.id).sort()], [1, false, ['conf-200-array']]);
   const nu = run(VERIFY, [], { ...env, STUB_LEAK: 'nullrows' }, 'verify-nullrows');
-  const nuArt = nu.files[0] ? JSON.parse(nu.files[0].text) : null;
+  const nuArt = vfile(nu) ? JSON.parse(vfile(nu).text) : null;
   eq('S15b a relay that answers [null] for the conferences and games:[null] for the board does not crash the verifier: a verdict is written (ok: false, conf-200-array and v2-shape among the failures), the exit is 1, and there is no stack trace', [nu.code, nuArt && nuArt.ok, nuArt && ['conf-200-array', 'v2-shape'].every((id) => nuArt.checks.some((c) => c.id === id && !c.ok)), /TypeError|at .*:\d+:\d+/.test(nu.err)], [1, false, true, false]);
   const cr = run(VERIFY, [], { ...env, STUB_LEAK: 'good', STUB_ESPN: 'down' }, 'verify-espn-down');
-  eq('S16 ESPN\'s full board unreachable: the verifier does not call that a pass (the id comparison, the query discrimination, the slate and the archive comparison all fail: with no board there is nothing to compare any of them with; the isolation check does not need the board and passes), exit 1', [cr.code, (cr.files[0] ? JSON.parse(cr.files[0].text).checks.filter((c) => !c.ok).map((c) => c.id).sort() : null)], [1, ['v2-archive-seeded', 'v2-ids-match-espn', 'v2-query-discriminates', 'v2-slate-has-games']]);
+  eq('S16 ESPN\'s full board unreachable: the verifier does not call that a pass (the id comparison, the query discrimination, the slate, the colours and the archive comparison all fail: with no board there is nothing to compare any of them with; the isolation check does not need the board and passes), exit 1', [cr.code, (vfile(cr) ? JSON.parse(vfile(cr).text).checks.filter((c) => !c.ok).map((c) => c.id).sort() : null)], [1, ['v2-archive-seeded', 'v2-colours', 'v2-ids-match-espn', 'v2-query-discriminates', 'v2-slate-has-games']]);
   for (const [what, spelling] of [['as is', 'raw'], ['JSON-escaped', 'json'], ['URL-encoded', 'enc'], ['cut to its first 12 characters', 'head'], ['inside a rejected read\'s message (the status text), in no response at all', 'status']]) {
     const one = run(VERIFY, [], { ...env, STUB_LEAK: spelling }, `verify-${spelling}`);
     eq(`S13 a relay that leaks the key ONLY ${what}, in one place and nowhere else, is found: key-in-no-response FAILS and the exit is 1 (each spelling, and the status text, is searched on its own, not only when another leak is also there)`,
@@ -216,12 +235,12 @@ const hosts = (r) => [...new Set(r.reqs.map((q) => new URL(q.url).host))].sort()
   }
   // S18: a bearer pasted with whitespace around it (a secret saved with a trailing newline) is trimmed ONCE, and what is sent is the trimmed bearer: the good world is green with it.
   { const pad = run(VERIFY, [], { ...env, FIELD_MCP_SECRET: `  ${ADMIN}\n`, STUB_LEAK: 'good' }, 'verify-padded-admin');
-    const padArt = pad.files[0] ? JSON.parse(pad.files[0].text) : null;
+    const padArt = vfile(pad) ? JSON.parse(vfile(pad).text) : null;
     eq('S18 an admin bearer pasted with whitespace around it is trimmed before it is sent: every request that carries an Authorization header carries exactly `Bearer <bearer>`, and the good world is green (exit 0, ok: true)',
        [pad.reqs.filter((q) => q.auth !== null).every((q) => q.auth === 'Bearer ' + ADMIN), pad.reqs.some((q) => q.auth !== null), pad.code, padArt && padArt.ok], [true, true, 0, true]); }
   // S17: a run without the admin bearer cannot read /cbbd, and says so in the checks that read it (401s), instead of passing: the gate is real, and a missing secret is not silent.
   { const na = run(VERIFY, [], { CBBD_API_KEY: KEY, RELAY: 'http://relay.test', DATE: '2026-12-01', STUB_LEAK: 'good' }, 'verify-no-admin');
-    const naArt = na.files[0] ? JSON.parse(na.files[0].text) : null;
+    const naArt = vfile(na) ? JSON.parse(vfile(na).text) : null;
     eq('S17 with NO admin bearer in the run (FIELD_MCP_SECRET unset) against a clean relay: the /cbbd reads are 401s, conf-200-array fails, the anonymous-refusal check still passes, the exit is 1, and no request carried an Authorization header',
        [na.code, naArt && naArt.checks.filter((c) => !c.ok).map((c) => c.id).includes('conf-200-array'), naArt && naArt.checks.find((c) => c.id === 'cbbd-refuses-anonymous').ok, na.reqs.some((q) => q.auth !== null)], [1, true, true, false]); }
   for (const [what, v] of [['unset', undefined], ['empty', ''], ['blank', '  \n ']]) {

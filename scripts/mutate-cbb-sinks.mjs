@@ -92,7 +92,7 @@ const M = [
   [V, 'redact() forgets the admin bearer (the key only)', "const redact = (s) => [...keyForms(KEY), ...keyForms(ADMIN)]", "const redact = (s) => [...keyForms(KEY)]"],
   [V, 'redact() forgets the CBBD key (the admin bearer only)', "const redact = (s) => [...keyForms(KEY), ...keyForms(ADMIN)]", "const redact = (s) => [...keyForms(ADMIN)]"],
   [V, 'the artifact is not redacted at all', "writeFileSync(file, redact(JSON.stringify(redactDeep(", "writeFileSync(file, (JSON.stringify(("],
-  [V, 'the artifact is redacted only after it is serialized', "JSON.stringify(redactDeep({ at:", "JSON.stringify(({ at:"],
+  [V, 'the artifact is redacted only after it is serialized', "writeFileSync(file, redact(JSON.stringify(redactDeep({ at:", "writeFileSync(file, redact(JSON.stringify(({ at:"],
   [V, 'the printed detail is not redacted', "${c.id.padEnd(26)} ${redact(c.detail)}", "${c.id.padEnd(26)} ${c.detail}"],
   [V, 'redactDeep does not descend into objects', "v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [redact(k), redactDeep(x)])) : v)", "v)"],
   [V, 'redactDeep does not redact strings', "(typeof v === 'string' ? redact(v) :", "(typeof v === 'string' ? v :"],
@@ -123,6 +123,19 @@ const M = [
   [V, 'a null game throws out of judge()', "const offShape = (g) => !(g && typeof g === 'object' && g.sport === 'cbb'", "const offShape = (g) => !(g.sport === 'cbb'"],
   [V, 'a row that is not an object throws AND the main flow does not catch it', ["rows[0] !== null && typeof rows[0] === 'object' && keys.every(", "try { verdict = judge(R, ctx) } catch (e) {"], ["keys.every(", "verdict = judge(R, ctx); if (false) {"]],
   [V, 'the main flow does not catch a throwing judge', "try { verdict = judge(R, ctx) } catch (e) {", "verdict = judge(R, ctx); if (false) {", 'equivalent'],
+  // ── the colours artifact (2026-12-07; field-tonight docs/CC-CMD-2026-12-02-cbb-team-colours.md Task 0): counts, and the names of the sides without both colours ──
+  [V, 'colours artifact: sidesOnEspn counts the sides with both', "sidesOnEspn: cc.sides,", "sidesOnEspn: cc.both,"],
+  [V, 'colours artifact: sidesWithBothColours counts every side', "sidesWithBothColours: cc.both,", "sidesWithBothColours: cc.sides,"],
+  [V, 'colours artifact: the percentage is a tenth of itself', "Math.round((1000 * cc.both) / cc.sides) / 10 : null", "Math.round((1000 * cc.both) / cc.sides) / 100 : null"],
+  [V, 'colours artifact: meetsBar is always true', "meetsBar: cc.sides > 0 && cc.both * 100 >= 95 * cc.sides,", "meetsBar: true,"],
+  [V, 'colours artifact: meetsBar uses a bar of 40', "meetsBar: cc.sides > 0 && cc.both * 100 >= 95 * cc.sides,", "meetsBar: cc.sides > 0 && cc.both * 100 >= 40 * cc.sides,"],
+  [V, 'colours artifact: the relay\'s wrong values are the off-shape count', "relaySidesNotEspnsValue: cc.mismatched,", "relaySidesNotEspnsValue: cc.offShape,"],
+  [V, 'colours artifact: the off-shape count is the wrong-value count', "relaySidesOffShape: cc.offShape,", "relaySidesOffShape: cc.mismatched,"],
+  [V, 'colours artifact: no sides are named', "sidesWithoutBothColours: cc.lacking }", "sidesWithoutBothColours: [] }"],
+  [V, 'colours artifact: the file name carries no date', "const ccFile = `outbox/cbb-colours-probe-${DATE}-${stamp}.json`", "const ccFile = `outbox/cbb-colours-probe-${stamp}.json`"],
+  [V, 'colours artifact: written without any redaction (a name that is the key stays)', "writeFileSync(ccFile, redact(JSON.stringify(redactDeep(", "writeFileSync(ccFile, (JSON.stringify(("],
+  [V, 'colours artifact: the object is not redacted before it is serialized', "writeFileSync(ccFile, redact(JSON.stringify(redactDeep(", "writeFileSync(ccFile, redact(JSON.stringify((", 'equivalent'],
+  [V, 'colours artifact: the serialized text is not redacted', "writeFileSync(ccFile, redact(JSON.stringify(redactDeep(", "writeFileSync(ccFile, (JSON.stringify(redactDeep(", 'equivalent'],
 
 ];
 
