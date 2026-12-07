@@ -24,9 +24,10 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cat >> /tmp/hook-probe-unfiltered.log; echo >> /tmp/hook-probe-unfiltered.log",
-            "timeout": 10,
-            "statusMessage": "PROBE unfiltered (temporary, see docs/CC-CMD-2026-10-18-relay-governance-guards.md Task 5)"
+            "if": "Bash(git commit*)",
+            "command": "{ echo \"---\"; echo \"PROJECT_DIR=[$CLAUDE_PROJECT_DIR] PWD=[$PWD] CLAUDE_CODE_REMOTE=[$CLAUDE_CODE_REMOTE]\"; echo \"PATH=$PATH\"; command -v node jq bash git; } >> /tmp/hook-probe-env.log 2>&1; cat > /dev/null; exit 0",
+            "timeout": 30,
+            "statusMessage": "PROBE env (temporary, Task 6 of the governance-guards CC-CMD addendum)"
           }
         ]
       },
@@ -35,22 +36,10 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cat >> /tmp/hook-probe-if-nospace.log; echo >> /tmp/hook-probe-if-nospace.log",
-            "timeout": 10,
-            "statusMessage": "PROBE if-nospace (temporary, see docs/CC-CMD-2026-10-18-relay-governance-guards.md Task 5)",
-            "if": "Bash(git commit*)"
-          }
-        ]
-      },
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "cat >> /tmp/hook-probe-if-space.log; echo >> /tmp/hook-probe-if-space.log",
-            "timeout": 10,
-            "statusMessage": "PROBE if-space (temporary, see docs/CC-CMD-2026-10-18-relay-governance-guards.md Task 5)",
-            "if": "Bash(git commit *)"
+            "if": "Bash(git commit*)",
+            "command": "bash -x \"$CLAUDE_PROJECT_DIR\"/scripts/hook-cc-cmd-status.sh > /tmp/hook-probe-trace.log 2>&1; echo \"rc=$? PROJECT_DIR=[$CLAUDE_PROJECT_DIR] PWD=[$PWD]\" >> /tmp/hook-probe-trace.log; exit 0",
+            "timeout": 30,
+            "statusMessage": "PROBE trace (temporary, Task 6 of the governance-guards CC-CMD addendum)"
           }
         ]
       }
