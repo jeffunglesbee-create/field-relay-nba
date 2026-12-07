@@ -129,3 +129,9 @@ Owner: "commit to the repo". The brief existed only as a Claude Doc, so it is no
 
 One error of mine in the Doc: my first edit for that inserted the two fragments as two new paragraphs instead of inline. I read the doc back, deleted both, and rewrote the paragraph whole; the read-back shows the fragments inline and nothing stray. The Doc's anchored comment (on the licence line) is not in the snapshot.
 
+## Update 10 (2026-12-07): the owner's answers to the open items
+
+Recorded in the CC-CMD under "Rulings 2026-12-07 (owner), second set". Task 1 (b): yes, to counsel, sending is the owner's. Task 1 (c): pinned subscribers only for `/crunch`; user-opted-in only for any future live-game push. Task 2: done, jubilant-bassoon `819398ba`. Task 6: closed on the owner's decision that the pin count does not matter. Allow-list: keep.
+
+Mine to own: the answers the owner gave to items 3 and 4 came with supporting reasoning I could not take as findings. I checked what one command could answer (pins persist; nothing but an unpin deletes one) and left two premises unverified and written down as such: whether an older client build still sends pins (a pickaxe over the whole history was too slow and was stopped; commit-message search found nothing), and whether the crunch POST and the pin routes name the same Durable Object for a soccer game (command in the CC-CMD). One process note: the whole-history search ran in the foreground past its two-minute limit; I stopped it rather than let it run.
+
