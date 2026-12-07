@@ -1,0 +1,44 @@
+name: Movers brief proxy probe
+
+# Dispatch-only, NO schedule. Sends the WC movers brief's request (the body src/wc-tournament-projections.js moversBriefProxyBody builds, over the real prompt builder and a SYNTHETIC four-team
+# fixture) to field-claude-proxy once and records the status, the answering model (X-FIELD-Model) and the text. Why a runner: the production branch fires only when a projection moves a team by
+# more than 3 points, and the sandbox reaches neither host. One request, max_tokens 350 (Rule 78). Exit 0: the default model (Gemini 3.1 Flash-Lite) answered with text the call site would
+# store. 1: not answered or too short. 2: no secret. 3: another model answered (named, not a pass). docs/CC-CMD-2026-12-03-courier-layer2-hop-1042.md Task 4.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# One run at a time: every run writes outbox/movers-brief-proxy-probe-latest.txt, a fixed name, so overlapping dispatches would conflict on it.
+concurrency:
+  group: movers-brief-proxy-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: The instrument proves itself first
+        run: |
+          node scripts/movers-brief-proxy-probe.mjs --self-test
+          node scripts/mutate-movers-brief-proxy-probe.mjs
+      - name: Measure
+        env:
+          RELAY_SHARED_SECRET: ${{ secrets.RELAY_SHARED_SECRET }}
+        run: |
+          node scripts/movers-brief-proxy-probe.mjs 2>&1 | tee outbox/movers-brief-proxy-probe-latest.txt
+          exit ${PIPESTATUS[0]}
+      - name: Commit the artifact
+        if: always()
+        env:
+          PROBE_AUTHOR_NAME: movers-brief-proxy-probe
+          PROBE_AUTHOR_EMAIL: actions@github.com
+          PROBE_PATHS: outbox/movers-brief-proxy-probe-latest.txt
+        run: |
+          bash scripts/probe-commit-retry.sh "probe: the movers brief's request through field-claude-proxy, which model answers"

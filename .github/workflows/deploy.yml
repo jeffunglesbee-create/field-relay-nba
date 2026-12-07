@@ -298,6 +298,22 @@ jobs:
       - name: NHL leaders probe - its header set still equals the relay's NHL_HEADERS
         run: node scripts/nhl-leaders-probe.mjs --self-test
 
+      # Retired model ids (2026-12-07, docs/CC-CMD-2026-12-03-courier-layer2-hop-1042.md, Task 4). The id Anthropic retired on 2026-06-15 sat in the Courier and in the WC movers brief
+      # and failed without a log line for six months. This scans src/ and workers/ for ids a probe MEASURED as retired; its self-test runs the command over fixture trees, and over a
+      # copy of src/index.js with the string put back, and the 10 mutants must each turn that red. It names no id nobody has measured, and it cannot read a comment from code.
+      - name: No file under src or workers names a retired model id, and the check can fail
+        run: |
+          node scripts/check-retired-model-ids.mjs --self-test
+          node scripts/mutate-check-retired-model-ids.mjs
+          node scripts/check-retired-model-ids.mjs
+
+      # The movers brief probe (2026-12-07, Task 4 of the same CC-CMD): the instrument that reads which model answers the movers brief's request. Its self-test builds the body from the call
+      # site's own export over the real prompt builder, and the 11 mutants must each turn that red. The network call itself runs on a runner (movers-brief-proxy-probe.yml).
+      - name: Movers brief probe - its verdicts and the body it sends can fail, and the mutants turn it red
+        run: |
+          node scripts/movers-brief-proxy-probe.mjs --self-test
+          node scripts/mutate-movers-brief-proxy-probe.mjs
+
       # relayFetch's cache key (2026-12-04, docs/CC-CMD-2026-12-04-relayfetch-cache-key.md): the answer the helper builds is stored under the target URL plus a marker, never under the bare URL its
       # upstream fetch is filled under. The real src/cache-helpers.js runs over a model of the platform in five worlds (the platform's fill sharing the Cache API's keyspace or not; the relay's put
       # landing, overwritten or doing nothing), and the 22 mutants must each turn it red on exactly the assertions declared before the first run. The model is not the platform: the live look is
