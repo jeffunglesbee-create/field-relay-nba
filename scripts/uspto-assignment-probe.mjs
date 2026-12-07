@@ -54,8 +54,12 @@ for (const pageUrl of ['https://assignmentcenter.uspto.gov/', 'https://assignmen
         const jr = await fetch(src, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(30000) });
         const js = await jr.text();
         discovery.scripts.push({ src, status: jr.status, bytes: js.length });
-        for (const m of js.matchAll(/["'`](\/?(?:ipas\/)?(?:search\/)?api\/v\d\/[A-Za-z0-9_\/\-{}$.:?=&]*)["'`]/g)) routeSet.add(m[1]);
-        for (const m of js.matchAll(/["'`]([A-Za-z0-9_\/\-]*public\/[A-Za-z0-9_\/\-{}$.:?=&]*)["'`]/g)) routeSet.add(m[1]);
+        // Run 4 found 0 routes with a narrow pattern. Take every short quoted string that mentions api or
+        // public or assignment, and keep the app's own sentence about reel/frame too.
+        for (const m of js.matchAll(/["'`]([^"'`\s]{3,140})["'`]/g)) {
+          const v = m[1];
+          if (/(?:^|\/)(?:api|public|ipas)(?:\/|$)|\/api\/|assignment|reel|download/i.test(v) && /[\/]/.test(v)) routeSet.add(v);
+        }
       } catch (e) { discovery.scripts.push({ src, error: String(e.message) }); }
     }
   } catch (e) { discovery.pages.push({ pageUrl, error: String(e.message) }); }
