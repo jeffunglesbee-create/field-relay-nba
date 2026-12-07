@@ -102,3 +102,13 @@ unchanged: the direction is still the owner's.
   in it; if (c) retires the CDN readers, `fetchNBAStandingsViaRelay` is one of
   them. Not shown: whether `standings_v2.json` answers in any window; this is a
   single reading.
+
+## ADDENDUM 2026-12-07: a fifth `/liveData/` reader fails a Layer 3 test, the client's NBA scoreboard leg
+
+(Added under BUILD-ON-A to the CC-CMD that already covers the cause; no new CC-CMD is filed.)
+
+- **Measured 2026-12-07** (`probe_relay_route`, the handoff tool's self-fetch on this relay): `/nba/liveData/scoreboard/todaysScoreboard_00.json` answers HTTP 403, `content-type: text/plain;charset=UTF-8`, body `nba returned 403` (16 bytes). It is the route `docs/CC-CMD-2026-10-22-nba-cdn-403-in-season.md` lists under "Who reads it" as `fetchNBAScoreboardViaRelay()`.
+- **Who sees it.** jubilant-bassoon `fetchNBARelayScores` calls `fetchNBAScoreboardViaRelay`; a non-OK answer becomes the `window._fieldErrors` entry `{"fn":"scores:fetch-nba-relay","err":"RELAY scoreboard 403"}`. The client's Layer 3 job logs of runs 47761613687, 47769965132 and 47770222401 (2026-12-07, 06:09Z to 07:14Z) show it in F04 and name the URL in F03 and F10; the six jobs before them (00:45Z to 02:41Z) do not contain the URL. Job ids and the per-run table: jubilant-bassoon `docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md`, Task 11.
+- **Not caused by a relay change.** The eight commits to `src/index.js` since 2026-12-05 00:00Z were read one by one (`git show <sha> -- src/index.js`, counting added or removed lines that name `liveData`, `cdn.nba.com` or `todaysScoreboard`): 0 in each.
+- **Not shown:** why the CDN refuses now, whether the refusal follows the clock or the day's games, and when it began. This is a single reading from the self-fetch, plus the CI logs above.
+- **For the direction chosen above.** This reader joins the standings reader in the list above: if (a) or (b) produces a relay-served replacement, the scoreboard route is one more consumer to name in it; if (c) retires the CDN readers, `fetchNBAScoreboardViaRelay` is one of them. By the comment in `fetchNBARelayScores`, V2 has been the NBA score source since 2026-05-29, and the function writes the client's score tables only when `RELAY_PRIMARY` is on and `FIELD_V2_SOURCES.nba` is off.
