@@ -1,0 +1,18 @@
+name: USPTO assignment probe
+
+# CC-CMD-2026-10-14-push-cron-gambit-path.md, Task 3: the assignment record of US 9,421,446,
+# 9,744,427 and 10,328,326 from the USPTO, read from a runner because the sandbox cannot reach it.
+# Dispatch-only: one question, not a monitor. Output: outbox/uspto-assignment-probe-<ts>.json
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    uses: ./.github/workflows/_reusable-probe.yml
+    with:
+      script: scripts/uspto-assignment-probe.mjs
+      commit_message: "chore: USPTO assignment probe result"

@@ -1,0 +1,89 @@
+{
+  "probedAt": "2026-12-07T02:53:19.865Z",
+  "summary": {
+    "reachability": [
+      "assignmentcenter.uspto.gov: dns=4 status=200 ",
+      "assignment-api.uspto.gov: dns=ENOTFOUND status=null ENOTFOUND",
+      "patents.google.com: dns=2 status=200 "
+    ],
+    "asked": 3,
+    "answered200WithContent": 0,
+    "textExtracted": 0,
+    "controlValid": false,
+    "perDocument": [
+      {
+        "label": "'446 (040486/0308)",
+        "status": 404,
+        "bytes": 76,
+        "isPdf": false
+      },
+      {
+        "label": "'326 (046623/0178)",
+        "status": 404,
+        "bytes": 76,
+        "isPdf": false
+      },
+      {
+        "label": "control (066070/0442, not RUWT)",
+        "status": 404,
+        "bytes": 76,
+        "isPdf": false
+      }
+    ],
+    "coverage": "asked 3 downloads (2 for RUWT patents' reel/frames, 1 control); 0 answered 200 with content; 0 yielded PDF text",
+    "done": false
+  },
+  "reach": [
+    {
+      "host": "assignmentcenter.uspto.gov",
+      "dns": 4,
+      "status": 200,
+      "location": null
+    },
+    {
+      "host": "assignment-api.uspto.gov",
+      "dnsError": "ENOTFOUND",
+      "status": null,
+      "cause": "ENOTFOUND"
+    },
+    {
+      "host": "patents.google.com",
+      "dns": 2,
+      "status": 200,
+      "location": null
+    }
+  ],
+  "results": [
+    {
+      "label": "'446 (040486/0308)",
+      "rf": "040486/0308",
+      "url": "https://assignmentcenter.uspto.gov/ipas/search/api/v2/public/download/patent/040486/0308",
+      "status": 404,
+      "contentType": "application/json",
+      "bytes": 76,
+      "isPdf": false,
+      "head": "{\"errorMessage\": \"No reel/frame found for 040486 /  0308\", \"errorCode\": 404}"
+    },
+    {
+      "label": "'326 (046623/0178)",
+      "rf": "046623/0178",
+      "url": "https://assignmentcenter.uspto.gov/ipas/search/api/v2/public/download/patent/046623/0178",
+      "status": 404,
+      "contentType": "application/json",
+      "bytes": 76,
+      "isPdf": false,
+      "head": "{\"errorMessage\": \"No reel/frame found for 046623 /  0178\", \"errorCode\": 404}"
+    },
+    {
+      "label": "control (066070/0442, not RUWT)",
+      "rf": "066070/0442",
+      "control": true,
+      "url": "https://assignmentcenter.uspto.gov/ipas/search/api/v2/public/download/patent/066070/0442",
+      "status": 404,
+      "contentType": "application/json",
+      "bytes": 76,
+      "isPdf": false,
+      "head": "{\"errorMessage\": \"No reel/frame found for 066070 /  0442\", \"errorCode\": 404}"
+    }
+  ]
+}

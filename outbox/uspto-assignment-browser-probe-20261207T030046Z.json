@@ -1,0 +1,692 @@
+{
+  "probedAt": "2026-12-07T03:01:36.870Z",
+  "summary": {
+    "asked": 3,
+    "controlValid": true,
+    "perTarget": [
+      {
+        "label": "'446 (040486/0308)",
+        "filled": true,
+        "apiCalls": 4,
+        "mentionsRuwt": true
+      },
+      {
+        "label": "'326 (046623/0178)",
+        "filled": true,
+        "apiCalls": 4,
+        "mentionsRuwt": true
+      },
+      {
+        "label": "control (066070/0442, not RUWT)",
+        "filled": true,
+        "apiCalls": 4,
+        "mentionsRuwt": false
+      }
+    ],
+    "coverage": "searched 3 reel/frame numbers (2 for RUWT patents, 1 control) in a real browser; 3 had a search box filled",
+    "done": true,
+    "numbersFound": {
+      "'446 (040486/0308)": {
+        "'446": [
+          "12274081",
+          "9421446"
+        ],
+        "'427": [
+          "14957209",
+          "9744427"
+        ],
+        "'326": []
+      },
+      "'326 (046623/0178)": {
+        "'446": [],
+        "'427": [],
+        "'326": [
+          "15660607",
+          "10328326"
+        ]
+      },
+      "control (066070/0442, not RUWT)": {
+        "'446": [],
+        "'427": [],
+        "'326": []
+      }
+    }
+  },
+  "results": [
+    {
+      "label": "'446 (040486/0308)",
+      "n": "040486/0308",
+      "landedUrl": "https://assignmentcenter.uspto.gov/search/patent",
+      "inputs": [
+        {
+          "tag": "BUTTON",
+          "type": "button",
+          "id": "",
+          "name": "",
+          "aria": null,
+          "text": "Here’s how you know keyboard_arrow_down"
+        },
+        {
+          "tag": "BUTTON",
+          "type": "button",
+          "id": "pto-header-patent-menu",
+          "name": "",
+          "aria": "Patents",
+          "text": "Patents "
+        },
+        {
+          "tag": "BUTTON",
+          "type": "button",
+          "id": "pto-header-trademark-menu",
+          "name": "",
+          "aria": "Trademarks",
+          "text": "Trademarks "
+        },
+        {
+          "tag": "BUTTON",
+          "type": "button",
+          "id": "pto-header-fee-menu",
+          "name": "",
+          "aria": "Fees and payment",
+          "text": "Fees and payment "
+        },
+        {
+          "tag": "BUTTON",
+          "type": "button",
+          "id": "pto-header-contact-us-menu",
+          "name": "",
+          "aria": "Contact us",
+          "text": "Contact Us "
+        },
+        {
+          "tag": "BUTTON",
+          "type": "button",
+          "id": "cca-site-nav-bar",
+          "name": "",
+          "aria": null,
+          "text": ""
+        },
+        {
+          "tag": "BUTTON",
+          "type": "submit",
+          "id": "",
+          "name": "",
+          "aria": null,
+          "text": "Customer service"
+        },
+        {
+          "tag": "INPUT",
+          "type": "checkbox",
+          "id": "search-switch",
+          "name": "",
+          "placeholder": "",
+          "aria": null,
+          "text": ""
+        },
+        {
+          "tag": "BUTTON",
+          "type": "button",
+          "id": "patent-dropdown",
+          "name": "",
+          "aria": null,
+          "text": "Reel/Frame"
+        },
+        {
+          "tag": "INPUT",
+          "type": "search",
+          "id": "search-property",
+          "name": "",
+          "placeholder": "e.g., '999999/9999'",
+          "aria": null,
+          "text": ""
+        },
+        {
+          "tag": "BUTTON",
+          "type": "submit",
+          "id": "",
+          "name": "",
+          "aria": null,
+          "text": "search"
+        },
+        {
+          "tag": "INPUT",
+          "type": "hidden",
+          "id": "",
+          "name": "utf8",
+          "placeholder": "",
+          "aria": null,
+          "text": ""
+        },
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "id": "email",
+          "name": "email",
+          "placeholder": "your@email.com",
+          "aria": null,
+          "text": ""
+        },
+        {
+          "tag": "BUTTON",
+          "type": "submit",
+          "id": "",
+          "name": "commit",
+          "aria": null,
+          "text": "Subscribe"
+        }
+      ],
+      "dropdownOptions": [
+        "Home\n- selected",
+        "Submissions",
+        "Search recorded assignment",
+        "Customer service",
+        "Help",
+        "Application #",
+        "Application #",
+        "Assignee name",
+        "Assignee name",
+        "Assignor name",
+        "Assignor name",
+        "Correspondent name",
+        "Correspondent name",
+        "International reg. #",
+        "International reg. #",
+        "Patent #",
+        "Patent #",
+        "PCT #",
+        "PCT #",
+        "Publication #",
+        "Publication #",
+        "Reel/Frame",
+        "Reel/Frame"
+      ],
+      "filled": true,
+      "pageText": "Skip to main content An official website of the United States government Here’s how you know keyboard_arrow_down United States Patent and Trademark Office Patents Trademarks Fees and payment Contact Us MyUSPTO Sign in Assignment Center Home - selected Submissions Search recorded assignment Customer service Help info System Alert: Customer action required after maintenance: Each customer should open their browser and clear the cache before working an Assignment Center due to the system maintenance performed on December 5, 2026 Patent assignment search Advanced search Toggle advanced search options. Reel/Frame Enter value for Reel/Frame search showing Search results for \"Reel/Frame: 040486/0308\" Patent assignment details PUBLIC VIEW print Print results for Reel/Frame: 040486/0308. Opens in a new tab or window. Reel/Frame 40486/0308 Pages 2 Conveyance ASSIGNMENT OF ASSIGNOR'S INTEREST Documentsinfo document disclaimer View documents for reel and frame number 40486/0308. This document have been uploaded by the public and may not be Section 508 compliant. Recorded Dec 1, 2016 Assignors & execution date PHILLIP, MARK search by Assignor name. Dec 1, 2016 Assignee RUWT, LLC search by Assignee name. 813 WEST 30TH STREET AUSTIN TEXAS, UNITED STATES 78705 Correspondent MARK L. BERRIER 1715 S. CAPITAL OF TEXAS HWY. SUITE 200-E AUSTIN, TX 78746 Attorney docket number RUWT00100 Viewing 1 - 3 of 3 results Collapse All keyboard_arrow_down expand_more Property 1 Invention title Rating System for Identifying Exciting Sporting Events and Notifying Users Inventors Phillip, Mark Patent number N/A Issue date N/A Application number Search by application number 60989277 Filing date Nov 20, 2007 Publication number N/A Publication date N/A PCT number N/A N/A International number N/A expand_more Property 2 Invention title RATING SYSTEM FOR IDENTIFYING EXCITING SPORTING EVENTS AND NOTIFYING USERS Inventors Phillip, Mark Patent number Search by patent number 9421446 Issue date Aug 23, 2016 Application number Search by application number 12274081 Filing date Nov 19, 2008 Publication number Search by publication number US20090132071A1 Publication date May 21, 2009 PCT number N/A N/A International number N/A expand_more Property 3 Invention title Rating System for Identifying Exciting Sporting Events and Notifying Users Inventors Phillip, Mark Patent number Search by patent number 9744427 Issue date Aug 29, 2017 Application number Search by application number 14957209 Filing date Dec 2, 2015 Publication number Search by publication number US20160082341A1 Publication date Mar 24, 2016 PCT number N/A N/A International number N/A This searchable database contains all recorded Patent Assignment information open to the public from August 1980 to the present. When the USPTO receives relevant information for its assignment database, the USPTO puts the information in the record and does not verify the validity of the information. Recordation is a ministerial function, the USPTO neither makes a determination of the legality of the transaction nor the right of the submitting party to take the action. This page contains documents that have been uploaded by the public and may not be Section 508 compliant. Trademark export data (API for developers) Patent export data (API for developers) Receive updates from the USPTO Enter your email to subscribe or update your preferences Subscribe About the USPTOSearch for patentsSearch for trademarks US Department of Commerce Accessibility Privacy Policy Financial and Performance Data Vulnerability Disclosure Policy Freedom of Information Act Inspector General NoFEAR Act USA.gov Follow us",
+      "apiCalls": [
+        {
+          "url": "https://assignmentcenter.uspto.gov/search/patent",
+          "status": 200,
+          "method": "GET",
+          "post": "",
+          "bytes": 15057
+        },
+        {
+          "url": "https://assignmentcenter.uspto.gov/ipas/api/config",
+          "status": 200,
+          "method": "GET",
+          "post": "",
+          "bytes": 859
+        },
+        {
+          "url": "https://assignmentcenter.uspto.gov/ipas/api/systemAlerts",
+          "status": 200,
+          "method": "GET",
+          "post": "",
+          "bytes": 344
+        },
+        {
+          "url": "https://assignmentcenter.uspto.gov/ipas/search/api/v3/public/search/patent",
+          "status": 200,
+          "method": "POST",
+          "post": "{\"reelNumber\":\"040486\",\"frameNumber\":\"0308\",\"searchBy\":\"reelFrame\",\"dataFilter\":{\"filterBy\":[],\"rowsPerPage\":10,\"currentPage\":1,\"totalRows\":0,\"filteredRowsCount\":0,\"visibleRows\":0,\"sortBy\":\"\",\"sortOrder\":\"\",\"errorMsg\":\"\",\"hasBackendPagination\":false}}",
+          "bytes": 2909
+        }
+      ],
+      "apiBodies": [
+        {
+          "url": "https://assignmentcenter.uspto.gov/search/patent",
+          "body": "<!doctype html>\n<html lang=\"en\" data-beasties-container>\n  <head>\n    <meta charset=\"utf-8\">\n    <meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\">\n    <meta http-equiv=\"Cache-Control\" content=\"no-cache, no-store, must-revalidate\">\n    <meta http-equiv=\"Pragma\" content=\"no-cache\">\n    <meta http-equiv=\"Expires\" content=\"0\">\n    <meta http-equiv=\"Permissions-Policy\" content=\"unload=()\">\n    <title>Assignment Center</title>\n    <base href=\"/\">\n\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <link rel=\"icon\" type=\"image/x-icon\" href=\"assets/images/favicon.ico\">\n  <style>@font-face{font-family:Roboto Mono Web;font-style:normal;font-weight:100;font-display:fallback;src:url(\"./media/roboto-mono-v5-latin-100-YUN6ING4.woff2\") format(\"woff2\"),url(\"./media/roboto-mono-v5-latin-100-3HIFZJKY.woff\") format(\"woff\"),url(\"./media/roboto-mono-v5-latin-100-C4H6RHLY.ttf\") format(\"truetype\")}@font-face{font-family:Roboto Mono Web;font-style:normal;font-weight:300;font-display:fallback;src:url(\"./media/roboto-mono-v5-latin-300-UE3MSWKN.woff2\") format(\"woff2\"),url(\"./media/roboto-mono-v5-latin-300-ZZSKPRLL.woff\") format(\"woff\"),url(\"./media/roboto-mono-v5-latin-300-VDBGY5EK.ttf\") format(\"truetype\")}@font-face{font-family:Roboto Mono Web;font-style:normal;font-weight:400;font-display:fallback;src:url(\"./media/roboto-mono-v5-latin-regular-OEH334AX.woff2\") format(\"woff2\"),url(\"./media/roboto-mono-v5-latin-regular-VX4ECMWJ.woff\") format(\"woff\"),url(\"./media/roboto-mono-v5-latin-regular-GMKQKSZZ.ttf\") format(\"truetype\")}@font-face{font-family:Roboto Mono Web;font-style:normal;font-weight:500;font-display:fallback;src:url(\"./media/roboto-mono-v5-latin-500-CLPMCIUR.woff2\") format(\"woff2\"),url(\"./media/roboto-mono-v5-latin-500-OOTWJLSO.woff\") format(\"woff\"),url(\"./media/roboto-mono-v5-latin-500-NGPM3PCG.ttf\") format(\"truetype\")}@font-face{font-family:Roboto Mono Web;font-style:normal;font-weight:700;font-display:fallback;src:url(\"./media/roboto-mono-v5-latin-700-3IFUE232.woff2\") format(\"woff2\"),url(\"./media/roboto-mono-v5-latin-700-SEEK5IYA.woff\") format(\"woff\"),url(\"./media/roboto-mono-v5-latin-700-V6ORYXBM.ttf\") format(\"truetype\")}@font-face{font-family:Roboto Mono Web;font-style:italic;font-weight:100;font-display:fallback;src:url(\"./media/roboto-mono-v5-latin-100italic-FYEBJ4MB.woff2\") format(\"woff2\"),url(\"./media/roboto-mono-v5-latin-100italic-RUCRC3GV.woff\") format(\"woff\"),url(\"./media/roboto-mono-v5-latin-100italic-ON3WCYX5.ttf\") format(\"truetype\")}@font-face{font-family:Roboto Mono Web;font-style:italic;font-weight:300;font-display:fallback;src:url(\"./media/roboto-mono-v5-latin-300italic-L54VLD6K.woff2\") format(\"woff2\"),url(\"./media/roboto-mono-v5-latin-300italic-K6JFQ6BC.woff\") format(\"woff\"),url(\"./media/roboto-mono-v5-latin-300italic-EVK3L2I3.ttf\") format(\"truetype\")}@font-face{font-family:Roboto Mono Web;font-style:italic;font-weight:400;font-display:fallback;src:url(\"./media/roboto-mono-v5-latin-italic-MJSZF7UQ.woff2\") format(\"woff2\"),url(\"./media/roboto-mono-v5-latin-italic-F5XQ3T7Z.woff\") format(\"woff\"),url(\"./media/roboto-mono-v5-latin-italic-FUGT23V4.ttf\") format(\"truetype\")}@font-face{font-family:Roboto Mono Web;font-style:italic;font-weight:500;font-display:fallback;src:url(\"./media/roboto-mono-v5-latin-500italic-ZDZGHI5C.woff2\") format(\"woff2\"),url(\"./media/roboto-mono-v5-latin-500italic-Q7ACCIA7.woff\") format(\"woff\"),url(\"./media/roboto-mono-v5-latin-500italic-UECBVIFQ.ttf\") format(\"truetype\")}@font-face{font-family:Roboto Mono Web;font-style:italic;font-weight:700;font-display:fallback;src:url(\"./media/roboto-mono-v5-latin-700italic-DKWOQYBO.woff2\") format(\"woff2\"),url(\"./media/roboto-mono-v5-latin-700italic-LGKNO35J.woff\") format(\"woff\"),url(\"./media/roboto-mono-v5-latin-700italic-REOZIM7F.ttf\") format(\"truetype\")}@font-face{font-family:Public Sans Web;font-style:normal;font-weight:100;font-display:fallback;src:url(\"./media/PublicSans-Thin-2EAJF6X6.woff2\") format(\"woff2\"),url(\"./media/PublicSans-Thin-ODH6WZCO.woff\") format(\"woff\"),url(\"./media/PublicSans-Thin-L4SODHRH.ttf\") format(\"truetype\")}@font-face{font-family:Public Sans Web;font-style:normal;font-weight:200;font-display:fallback;src:url(\"./media/PublicSans-ExtraLight-TBVM2LWB.woff2\") format(\"woff2\"),url(\"./media/PublicSans-ExtraLight-4H27SPMZ.woff\") format(\"woff\"),url(\"./media/PublicSans-ExtraLight-FR3R5PPX.ttf\") format(\"truetype\")}@font-face{font-family:Public Sans Web;font-style:normal;font-weight:300;font-display:fallback;src:url(\"./media/PublicSans-Light-BMADTRRP.woff2\") format(\"woff2\"),url(\"./media/PublicSans-Light-4IF4CZNR.woff\") format(\"woff\"),url(\"./media/PublicSans-Light-LNCBG2WA.ttf\") format(\"truetype\")}@font-face{font-family:Public Sans Web;font-style:normal;font-weight:400;font-display:fallback;src:url(\"./media/PublicSans-Regular-YFW5J2NF.woff2\") format(\"woff2\"),url(\"./media/PublicSans-Regular-4Q4QZQSX.woff\") format(\"woff\"),url(\"./media/PublicSans-Regular-NS4BBAFE.ttf\") format(\"truetype\")}@font-face{font-family:Public Sans Web;font-style:normal;font-weight:500;font-display:fallback;src:url(\"./media/PublicSans-Medium-4675M7M4.woff2\") format(\"woff2\"),url(\"./media/PublicSans-Medium-PL72SLNK.woff\") format(\"woff\"),url(\"./media/PublicSans-Medium-SZ3FD5T2.ttf\") format(\"truetype\")}@font-face{font-family:Public Sans Web;font-style:normal;font-weight:600;font-display:fallback;src:url(\"./media/PublicSans-SemiBold-5PQOTNS6.woff2\") format(\"woff2\"),url(\"./media/PublicSans-SemiBold-45FOHQBU.woff\") format(\"woff\"),url(\"./media/PublicSans-SemiBold-KVH2FVHW.ttf\") format(\"truetype\")}@font-face{font-family:Public Sans Web;font-style:normal;font-weight:700;font-display:fallback;src:url(\"./media/PublicSans-Bold-GGIVVASV.woff2\") format(\"woff2\"),url(\"./media/PublicSans-Bold-CIVSPHGK.woff\") format(\"woff\"),url(\"./media/PublicSans-Bold-OHZ7J27C.ttf\") format(\"truetype\")}@font-face{font-family:Public Sans Web;font-style:normal;font-weight:800;font-display:fallback;src:url(\"./media/PublicSans-ExtraBold-OMSV3FUO.woff2\") form"
+        },
+        {
+          "url": "https://assignmentcenter.uspto.gov/ipas/api/config",
+          "body": "{\"error\":{},\"successResponse\":{\"data\":{\"jwtIssuer\":\"https://auth.uspto.gov/oauth2/aus4g1a57oh3rSfLa4h7\",\"clientId\":\"0oa5q918nqEQImNCs4h7\",\"warnAfter\":\"1500\",\"shortPctNumber\":\"^PCT\\\\/([A-Z][A-Z])([0-9][0-9])\\\\/([0-9][0-9][0-9][0-9][0-9])+$\",\"patentSearchLimit\":\"50\",\"longPctNumber\":\"^PCT\\\\/([A-Z][A-Z])([0-9][0-9][0-9][0-9])\\\\/([0-9][0-9][0-9][0-9][0-9][0-9])+$\",\"warnDuration\":\"300\",\"ipasUrl\":\"https://assignmentcenter.uspto.gov\",\"myUsptoAccountUrl\":\"https://account.uspto.gov/\",\"ppubsPubUrl\":\"https://ppubs.uspto.gov/pubwebapp/external.html?q=([PUB-NUM]).did.&db=US-PGPUB\",\"ppubsAppUrl\":\"https://ppubs.uspto.gov/pubwebapp/external.html?q=([APP-NUM]).did.&db=USPAT\",\"tsdrSerialUrl\":\"https://tsdr.uspto.gov/#caseNumber=[SERIAL-NUM]&caseType=SERIAL_NO&searchType=statusSearch\",\"tsdrMarkImgUrl\":\"https://tmcms-docs.uspto.gov/cases/[SERIAL-NUM]/mark/small.png\"}}}"
+        },
+        {
+          "url": "https://assignmentcenter.uspto.gov/ipas/api/systemAlerts",
+          "body": "{\"successResponse\":{\"successMessage\":\"Data Fetched Successfully\",\"successCode\":\"200 OK\",\"data\":[{\"type\":\"INFO\",\"message\":\"<strong>Customer action required after maintenance: Each customer should open their browser and clear the cache before working an Assignment Center due to the system maintenance performed on December 5, 2026 </strong>\"}]}}"
+        },
+        {
+          "url": "https://assignmentcenter.uspto.gov/ipas/search/api/v3/public/search/patent",
+          "body": "{\"status\":\"Success\",\"statusCode\":200,\"error\":null,\"successResponse\":{\"data\":{\"assignment\":{\"assignees\":[{\"country\":\"UNITED STATES\",\"city\":\"AUSTIN\",\"assigneeSequenceNumber\":1,\"addressLine1\":\"813 WEST 30TH STREET\",\"state\":\"TEXAS\",\"addressLine2\":null,\"countryOrState\":null,\"zipCode\":\"78705\",\"assigneeName\":\"RUWT, LLC\",\"countryOrStateCode\":\"TX\",\"ictStateCode\":\"TX\",\"ictCountryCode\":\"US\",\"addressLine3\":\"\",\"addressLine4\":\"\"}],\"assignors\":[{\"assignorSequenceNumber\":1,\"executionDate\":\"12/01/2016\",\"assignorName\":\"PHILLIP, MARK\",\"acknowledgedDate\":null}],\"conveyance\":\"ASSIGNMENT OF ASSIGNOR'S INTEREST\",\"conveyanceCode\":23,\"correspondent\":{\"name\":\"MARK L. BERRIER\",\"addressLine1\":\"1715 S. CAPITAL OF TEXAS HWY.\",\"addressLine2\":\"SUITE 200-E\",\"addressLine3\":\"AUSTIN, TX 78746\",\"addressLine4\":null,\"country\":null,\"city\":null,\"state\":null,\"zipCode\":null},\"documents\":\"\",\"frameNumber\":308,\"pageCount\":2,\"recordationDate\":\"12/01/2016\",\"reelNumber\":40486,\"attorneyDocketNumber\":\"RUWT00100\",\"domesticRepresentative\":\"\",\"imageAvailableStatusCode\":true,\"imageURL\":\"https://assignmentcenter.uspto.gov/ipas/search/api/v3/public/download/patent/40486/308\",\"mailDate\":\"12/02/2016\",\"processingDetails\":null,\"deleteStatusIndicator\":false,\"deleteStatusText\":null,\"receiptDate\":\"12/01/2016\",\"assignmentSequence\":1,\"assignorExecutionDate\":\"12/01/2016\",\"multiAssignmentSequenceNumber\":0,\"multiAssignmentStatusIndicator\":false},\"noOfProperties\":3,\"properties\":[{\"propertySequenceNumber\":1,\"applicationNumber\":\"60989277\",\"fillingDate\":\"11/20/2007\",\"publicIndicator\":\"Y\",\"internationalRegistrationNumber\":null,\"inventionTitle\":\"Rating System for Identifying Exciting Sporting Events and Notifying Users\",\"inventors\":\"Phillip, Mark\",\"issueDate\":\"\",\"patentNumber\":\"\",\"pctNumber\":\"\",\"pctNumber17\":\"\",\"publicationNumber\":\"\",\"publicationDate\":\"\",\"internationalPublicationDate\":\"\",\"propertyId\":\"60989277\"},{\"propertySequenceNumber\":2,\"applicationNumber\":\"12274081\",\"fillingDate\":\"11/19/2008\",\"publicIndicator\":\"Y\",\"internationalRegistrationNumber\":null,\"inventionTitle\":\"RATING SYSTEM FOR IDENTIFYING EXCITING SPORTING EVENTS AND NOTIFYING USERS\",\"inventors\":\"Phillip, Mark\",\"issueDate\":\"08/23/2016\",\"patentNumber\":\"9421446\",\"pctNumber\":\"\",\"pctNumber17\":\"\",\"publicationNumber\":\"US20090132071A1\",\"publicationDate\":\"05/21/2009\",\"internationalPublicationDate\":\"\",\"propertyId\":\"12274081\"},{\"propertySequenceNumber\":3,\"applicationNumber\":\"14957209\",\"fillingDate\":\"12/02/2015\",\"publicIndicator\":\"Y\",\"internationalRegistrationNumber\":null,\"inventionTitle\":\"Rating System for Identifying Exciting Sporting Events and Notifying Users\",\"inventors\":\"Phillip, Mark\",\"issueDate\":\"08/29/2017\",\"patentNumber\":\"9744427\",\"pctNumber\":\"\",\"pctNumber17\":\"\",\"publicationNumber\":\"US20160082341A1\",\"publicationDate\":\"03/24/2016\",\"internationalPublicationDate\":\"\",\"propertyId\":\"14957209\"}]},\"totalRows\":3,\"backendPagination\":false,\"filteredRowsCount\":0,\"message\":null}}"
+        }
+      ],
+      "mentionsRuwt": true,
+      "numbersFound": {
+        "'446": [
+          "12274081",
+          "9421446"
+        ],
+        "'427": [
+          "14957209",
+          "9744427"
+        ],
+        "'326": []
+      },
+      "ruwtContext": [
+        "y not be Section 508 compliant. Recorded Dec 1, 2016 Assignors & execution date PHILLIP, MARK search by Assignor name. Dec 1, 2016 Assignee RUWT, LLC search by Assignee name. 813 WEST 30TH STREET AUSTIN TEXAS, UNITED STATES 78705 Correspondent MARK L. BERRIER 1715 S. CAPITAL OF TEXAS",
+        " HWY. SUITE 200-E AUSTIN, TX 78746 Attorney docket number RUWT00100 Viewing 1 - 3 of 3 results Collapse All keyboard_arrow_down expand_more Property 1 Invention title Rating System for Identifying Excit",
+        "Line1\\\":\\\"813 WEST 30TH STREET\\\",\\\"state\\\":\\\"TEXAS\\\",\\\"addressLine2\\\":null,\\\"countryOrState\\\":null,\\\"zipCode\\\":\\\"78705\\\",\\\"assigneeName\\\":\\\"RUWT, LLC\\\",\\\"countryOrStateCode\\\":\\\"TX\\\",\\\"ictStateCode\\\":\\\"TX\\\",\\\"ictCountryCode\\\":\\\"US\\\",\\\"addressLine3\\\":\\\"\\\",\\\"addressLine4\\\":\\\"\\\"}],\\\"assi",
+        "},\\\"documents\\\":\\\"\\\",\\\"frameNumber\\\":308,\\\"pageCount\\\":2,\\\"recordationDate\\\":\\\"12/01/2016\\\",\\\"reelNumber\\\":40486,\\\"attorneyDocketNumber\\\":\\\"RUWT00100\\\",\\\"domesticRepresentative\\\":\\\"\\\",\\\"imageAvailableStatusCode\\\":true,\\\"imageURL\\\":\\\"https://assignmentcenter.uspto.gov/ipas/search/api/"
+      ]
+    },
+    {
+      "label": "'326 (046623/0178)",
+      "n": "046623/0178",
+      "landedUrl": "https://assignmentcenter.uspto.gov/search/patent",
+      "inputs": [
+        {
+          "tag": "BUTTON",
+          "type": "button",
+          "id": "",
+          "name": "",
+          "aria": null,
+          "text": "Here’s how you know keyboard_arrow_down"
+        },
+        {
+          "tag": "BUTTON",
+          "type": "button",
+          "id": "pto-header-patent-menu",
+          "name": "",
+          "aria": "Patents",
+          "text": "Patents "
+        },
+        {
+          "tag": "BUTTON",
+          "type": "button",
+          "id": "pto-header-trademark-menu",
+          "name": "",
+          "aria": "Trademarks",
+          "text": "Trademarks "
+        },
+        {
+          "tag": "BUTTON",
+          "type": "button",
+          "id": "pto-header-fee-menu",
+          "name": "",
+          "aria": "Fees and payment",
+          "text": "Fees and payment "
+        },
+        {
+          "tag": "BUTTON",
+          "type": "button",
+          "id": "pto-header-contact-us-menu",
+          "name": "",
+          "aria": "Contact us",
+          "text": "Contact Us "
+        },
+        {
+          "tag": "BUTTON",
+          "type": "button",
+          "id": "cca-site-nav-bar",
+          "name": "",
+          "aria": null,
+          "text": ""
+        },
+        {
+          "tag": "BUTTON",
+          "type": "submit",
+          "id": "",
+          "name": "",
+          "aria": null,
+          "text": "Customer service"
+        },
+        {
+          "tag": "INPUT",
+          "type": "checkbox",
+          "id": "search-switch",
+          "name": "",
+          "placeholder": "",
+          "aria": null,
+          "text": ""
+        },
+        {
+          "tag": "BUTTON",
+          "type": "button",
+          "id": "patent-dropdown",
+          "name": "",
+          "aria": null,
+          "text": "Reel/Frame"
+        },
+        {
+          "tag": "INPUT",
+          "type": "search",
+          "id": "search-property",
+          "name": "",
+          "placeholder": "e.g., '999999/9999'",
+          "aria": null,
+          "text": ""
+        },
+        {
+          "tag": "BUTTON",
+          "type": "submit",
+          "id": "",
+          "name": "",
+          "aria": null,
+          "text": "search"
+        },
+        {
+          "tag": "INPUT",
+          "type": "hidden",
+          "id": "",
+          "name": "utf8",
+          "placeholder": "",
+          "aria": null,
+          "text": ""
+        },
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "id": "email",
+          "name": "email",
+          "placeholder": "your@email.com",
+          "aria": null,
+          "text": ""
+        },
+        {
+          "tag": "BUTTON",
+          "type": "submit",
+          "id": "",
+          "name": "commit",
+          "aria": null,
+          "text": "Subscribe"
+        }
+      ],
+      "dropdownOptions": [
+        "Home\n- selected",
+        "Submissions",
+        "Search recorded assignment",
+        "Customer service",
+        "Help",
+        "Application #",
+        "Application #",
+        "Assignee name",
+        "Assignee name",
+        "Assignor name",
+        "Assignor name",
+        "Correspondent name",
+        "Correspondent name",
+        "International reg. #",
+        "International reg. #",
+        "Patent #",
+        "Patent #",
+        "PCT #",
+        "PCT #",
+        "Publication #",
+        "Publication #",
+        "Reel/Frame",
+        "Reel/Frame"
+      ],
+      "filled": true,
+      "pageText": "Skip to main content An official website of the United States government Here’s how you know keyboard_arrow_down United States Patent and Trademark Office Patents Trademarks Fees and payment Contact Us MyUSPTO Sign in Assignment Center Home - selected Submissions Search recorded assignment Customer service Help info System Alert: Customer action required after maintenance: Each customer should open their browser and clear the cache before working an Assignment Center due to the system maintenance performed on December 5, 2026 Patent assignment search Advanced search Toggle advanced search options. Reel/Frame Enter value for Reel/Frame search showing Search results for \"Reel/Frame: 046623/0178\" Patent assignment details PUBLIC VIEW print Print results for Reel/Frame: 046623/0178. Opens in a new tab or window. Reel/Frame 46623/0178 Pages 2 Conveyance ASSIGNMENT OF ASSIGNOR'S INTEREST Documentsinfo document disclaimer View documents for reel and frame number 46623/0178. This document have been uploaded by the public and may not be Section 508 compliant. Recorded Aug 13, 2018 Assignors & execution date PHILLIP, MARK search by Assignor name. Dec 1, 2016 Assignee RUWT, LLC search by Assignee name. 813 WEST 30TH STREET AUSTIN TEXAS, UNITED STATES 78705 Correspondent SPRINKLE IP LAW GROUP 1301 W. 25TH STREET SUITE 408 AUSTIN, TX 78705 Attorney docket number RUWT1100-3 Viewing 1 - 1 of 1 result Collapse All keyboard_arrow_down expand_more Property 1 Invention title Rating System for Identifying Exciting Sporting Events and Notifying Users Inventors Phillip, Mark Patent number Search by patent number 10328326 Issue date Jun 25, 2019 Application number Search by application number 15660607 Filing date Jul 26, 2017 Publication number Search by publication number US20170326430A1 Publication date Nov 16, 2017 PCT number N/A N/A International number N/A This searchable database contains all recorded Patent Assignment information open to the public from August 1980 to the present. When the USPTO receives relevant information for its assignment database, the USPTO puts the information in the record and does not verify the validity of the information. Recordation is a ministerial function, the USPTO neither makes a determination of the legality of the transaction nor the right of the submitting party to take the action. This page contains documents that have been uploaded by the public and may not be Section 508 compliant. Trademark export data (API for developers) Patent export data (API for developers) Receive updates from the USPTO Enter your email to subscribe or update your preferences Subscribe About the USPTOSearch for patentsSearch for trademarks US Department of Commerce Accessibility Privacy Policy Financial and Performance Data Vulnerability Disclosure Policy Freedom of Information Act Inspector General NoFEAR Act USA.gov Follow us",
+      "apiCalls": [
+        {
+          "url": "https://assignmentcenter.uspto.gov/search/patent",
+          "status": 200,
+          "method": "GET",
+          "post": "",
+          "bytes": 15057
+        },
+        {
+          "url": "https://assignmentcenter.uspto.gov/ipas/api/config",
+          "status": 200,
+          "method": "GET",
+          "post": "",
+          "bytes": 859
+        },
+        {
+          "url": "https://assignmentcenter.uspto.gov/ipas/api/systemAlerts",
+          "status": 200,
+          "method": "GET",
+          "post": "",
+          "bytes": 344
+        },
+        {
+          "url": "https://assignmentcenter.uspto.gov/ipas/search/api/v3/public/search/patent",
+          "status": 200,
+          "method": "POST",
+          "post": "{\"reelNumber\":\"046623\",\"frameNumber\":\"0178\",\"searchBy\":\"reelFrame\",\"dataFilter\":{\"filterBy\":[],\"rowsPerPage\":10,\"currentPage\":1,\"totalRows\":0,\"filteredRowsCount\":0,\"visibleRows\":0,\"sortBy\":\"\",\"sortOrder\":\"\",\"errorMsg\":\"\",\"hasBackendPagination\":false}}",
+          "bytes": 1989
+        }
+      ],
+      "apiBodies": [
+        {
+          "url": "https://assignmentcenter.uspto.gov/search/patent",
+          "body": "<!doctype html>\n<html lang=\"en\" data-beasties-container>\n  <head>\n    <meta charset=\"utf-8\">\n    <meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\">\n    <meta http-equiv=\"Cache-Control\" content=\"no-cache, no-store, must-revalidate\">\n    <meta http-equiv=\"Pragma\" content=\"no-cache\">\n    <meta http-equiv=\"Expires\" content=\"0\">\n    <meta http-equiv=\"Permissions-Policy\" content=\"unload=()\">\n    <title>Assignment Center</title>\n    <base href=\"/\">\n\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <link rel=\"icon\" type=\"image/x-icon\" href=\"assets/images/favicon.ico\">\n  <style>@font-face{font-family:Roboto Mono Web;font-style:normal;font-weight:100;font-display:fallback;src:url(\"./media/roboto-mono-v5-latin-100-YUN6ING4.woff2\") format(\"woff2\"),url(\"./media/roboto-mono-v5-latin-100-3HIFZJKY.woff\") format(\"woff\"),url(\"./media/roboto-mono-v5-latin-100-C4H6RHLY.ttf\") format(\"truetype\")}@font-face{font-family:Roboto Mono Web;font-style:normal;font-weight:300;font-display:fallback;src:url(\"./media/roboto-mono-v5-latin-300-UE3MSWKN.woff2\") format(\"woff2\"),url(\"./media/roboto-mono-v5-latin-300-ZZSKPRLL.woff\") format(\"woff\"),url(\"./media/roboto-mono-v5-latin-300-VDBGY5EK.ttf\") format(\"truetype\")}@font-face{font-family:Roboto Mono Web;font-style:normal;font-weight:400;font-display:fallback;src:url(\"./media/roboto-mono-v5-latin-regular-OEH334AX.woff2\") format(\"woff2\"),url(\"./media/roboto-mono-v5-latin-regular-VX4ECMWJ.woff\") format(\"woff\"),url(\"./media/roboto-mono-v5-latin-regular-GMKQKSZZ.ttf\") format(\"truetype\")}@font-face{font-family:Roboto Mono Web;font-style:normal;font-weight:500;font-display:fallback;src:url(\"./media/roboto-mono-v5-latin-500-CLPMCIUR.woff2\") format(\"woff2\"),url(\"./media/roboto-mono-v5-latin-500-OOTWJLSO.woff\") format(\"woff\"),url(\"./media/roboto-mono-v5-latin-500-NGPM3PCG.ttf\") format(\"truetype\")}@font-face{font-family:Roboto Mono Web;font-style:normal;font-weight:700;font-display:fallback;src:url(\"./media/roboto-mono-v5-latin-700-3IFUE232.woff2\") format(\"woff2\"),url(\"./media/roboto-mono-v5-latin-700-SEEK5IYA.woff\") format(\"woff\"),url(\"./media/roboto-mono-v5-latin-700-V6ORYXBM.ttf\") format(\"truetype\")}@font-face{font-family:Roboto Mono Web;font-style:italic;font-weight:100;font-display:fallback;src:url(\"./media/roboto-mono-v5-latin-100italic-FYEBJ4MB.woff2\") format(\"woff2\"),url(\"./media/roboto-mono-v5-latin-100italic-RUCRC3GV.woff\") format(\"woff\"),url(\"./media/roboto-mono-v5-latin-100italic-ON3WCYX5.ttf\") format(\"truetype\")}@font-face{font-family:Roboto Mono Web;font-style:italic;font-weight:300;font-display:fallback;src:url(\"./media/roboto-mono-v5-latin-300italic-L54VLD6K.woff2\") format(\"woff2\"),url(\"./media/roboto-mono-v5-latin-300italic-K6JFQ6BC.woff\") format(\"woff\"),url(\"./media/roboto-mono-v5-latin-300italic-EVK3L2I3.ttf\") format(\"truetype\")}@font-face{font-family:Roboto Mono Web;font-style:italic;font-weight:400;font-display:fallback;src:url(\"./media/roboto-mono-v5-latin-italic-MJSZF7UQ.woff2\") format(\"woff2\"),url(\"./media/roboto-mono-v5-latin-italic-F5XQ3T7Z.woff\") format(\"woff\"),url(\"./media/roboto-mono-v5-latin-italic-FUGT23V4.ttf\") format(\"truetype\")}@font-face{font-family:Roboto Mono Web;font-style:italic;font-weight:500;font-display:fallback;src:url(\"./media/roboto-mono-v5-latin-500italic-ZDZGHI5C.woff2\") format(\"woff2\"),url(\"./media/roboto-mono-v5-latin-500italic-Q7ACCIA7.woff\") format(\"woff\"),url(\"./media/roboto-mono-v5-latin-500italic-UECBVIFQ.ttf\") format(\"truetype\")}@font-face{font-family:Roboto Mono Web;font-style:italic;font-weight:700;font-display:fallback;src:url(\"./media/roboto-mono-v5-latin-700italic-DKWOQYBO.woff2\") format(\"woff2\"),url(\"./media/roboto-mono-v5-latin-700italic-LGKNO35J.woff\") format(\"woff\"),url(\"./media/roboto-mono-v5-latin-700italic-REOZIM7F.ttf\") format(\"truetype\")}@font-face{font-family:Public Sans Web;font-style:normal;font-weight:100;font-display:fallback;src:url(\"./media/PublicSans-Thin-2EAJF6X6.woff2\") format(\"woff2\"),url(\"./media/PublicSans-Thin-ODH6WZCO.woff\") format(\"woff\"),url(\"./media/PublicSans-Thin-L4SODHRH.ttf\") format(\"truetype\")}@font-face{font-family:Public Sans Web;font-style:normal;font-weight:200;font-display:fallback;src:url(\"./media/PublicSans-ExtraLight-TBVM2LWB.woff2\") format(\"woff2\"),url(\"./media/PublicSans-ExtraLight-4H27SPMZ.woff\") format(\"woff\"),url(\"./media/PublicSans-ExtraLight-FR3R5PPX.ttf\") format(\"truetype\")}@font-face{font-family:Public Sans Web;font-style:normal;font-weight:300;font-display:fallback;src:url(\"./media/PublicSans-Light-BMADTRRP.woff2\") format(\"woff2\"),url(\"./media/PublicSans-Light-4IF4CZNR.woff\") format(\"woff\"),url(\"./media/PublicSans-Light-LNCBG2WA.ttf\") format(\"truetype\")}@font-face{font-family:Public Sans Web;font-style:normal;font-weight:400;font-display:fallback;src:url(\"./media/PublicSans-Regular-YFW5J2NF.woff2\") format(\"woff2\"),url(\"./media/PublicSans-Regular-4Q4QZQSX.woff\") format(\"woff\"),url(\"./media/PublicSans-Regular-NS4BBAFE.ttf\") format(\"truetype\")}@font-face{font-family:Public Sans Web;font-style:normal;font-weight:500;font-display:fallback;src:url(\"./media/PublicSans-Medium-4675M7M4.woff2\") format(\"woff2\"),url(\"./media/PublicSans-Medium-PL72SLNK.woff\") format(\"woff\"),url(\"./media/PublicSans-Medium-SZ3FD5T2.ttf\") format(\"truetype\")}@font-face{font-family:Public Sans Web;font-style:normal;font-weight:600;font-display:fallback;src:url(\"./media/PublicSans-SemiBold-5PQOTNS6.woff2\") format(\"woff2\"),url(\"./media/PublicSans-SemiBold-45FOHQBU.woff\") format(\"woff\"),url(\"./media/PublicSans-SemiBold-KVH2FVHW.ttf\") format(\"truetype\")}@font-face{font-family:Public Sans Web;font-style:normal;font-weight:700;font-display:fallback;src:url(\"./media/PublicSans-Bold-GGIVVASV.woff2\") format(\"woff2\"),url(\"./media/PublicSans-Bold-CIVSPHGK.woff\") format(\"woff\"),url(\"./media/PublicSans-Bold-OHZ7J27C.ttf\") format(\"truetype\")}@font-face{font-family:Public Sans Web;font-style:normal;font-weight:800;font-display:fallback;src:url(\"./media/PublicSans-ExtraBold-OMSV3FUO.woff2\") form"
+        },
+        {
+          "url": "https://assignmentcenter.uspto.gov/ipas/api/config",
+          "body": "{\"error\":{},\"successResponse\":{\"data\":{\"jwtIssuer\":\"https://auth.uspto.gov/oauth2/aus4g1a57oh3rSfLa4h7\",\"clientId\":\"0oa5q918nqEQImNCs4h7\",\"warnAfter\":\"1500\",\"shortPctNumber\":\"^PCT\\\\/([A-Z][A-Z])([0-9][0-9])\\\\/([0-9][0-9][0-9][0-9][0-9])+$\",\"patentSearchLimit\":\"50\",\"longPctNumber\":\"^PCT\\\\/([A-Z][A-Z])([0-9][0-9][0-9][0-9])\\\\/([0-9][0-9][0-9][0-9][0-9][0-9])+$\",\"warnDuration\":\"300\",\"ipasUrl\":\"https://assignmentcenter.uspto.gov\",\"myUsptoAccountUrl\":\"https://account.uspto.gov/\",\"ppubsPubUrl\":\"https://ppubs.uspto.gov/pubwebapp/external.html?q=([PUB-NUM]).did.&db=US-PGPUB\",\"ppubsAppUrl\":\"https://ppubs.uspto.gov/pubwebapp/external.html?q=([APP-NUM]).did.&db=USPAT\",\"tsdrSerialUrl\":\"https://tsdr.uspto.gov/#caseNumber=[SERIAL-NUM]&caseType=SERIAL_NO&searchType=statusSearch\",\"tsdrMarkImgUrl\":\"https://tmcms-docs.uspto.gov/cases/[SERIAL-NUM]/mark/small.png\"}}}"
+        },
+        {
+          "url": "https://assignmentcenter.uspto.gov/ipas/api/systemAlerts",
+          "body": "{\"successResponse\":{\"successMessage\":\"Data Fetched Successfully\",\"successCode\":\"200 OK\",\"data\":[{\"type\":\"INFO\",\"message\":\"<strong>Customer action required after maintenance: Each customer should open their browser and clear the cache before working an Assignment Center due to the system maintenance performed on December 5, 2026 </strong>\"}]}}"
+        },
+        {
+          "url": "https://assignmentcenter.uspto.gov/ipas/search/api/v3/public/search/patent",
+          "body": "{\"status\":\"Success\",\"statusCode\":200,\"error\":null,\"successResponse\":{\"data\":{\"assignment\":{\"assignees\":[{\"country\":\"UNITED STATES\",\"city\":\"AUSTIN\",\"assigneeSequenceNumber\":1,\"addressLine1\":\"813 WEST 30TH STREET\",\"state\":\"TEXAS\",\"addressLine2\":null,\"countryOrState\":null,\"zipCode\":\"78705\",\"assigneeName\":\"RUWT, LLC\",\"countryOrStateCode\":\"TX\",\"ictStateCode\":\"TX\",\"ictCountryCode\":\"US\",\"addressLine3\":\"\",\"addressLine4\":\"\"}],\"assignors\":[{\"assignorSequenceNumber\":1,\"executionDate\":\"12/01/2016\",\"assignorName\":\"PHILLIP, MARK\",\"acknowledgedDate\":null}],\"conveyance\":\"ASSIGNMENT OF ASSIGNOR'S INTEREST\",\"conveyanceCode\":23,\"correspondent\":{\"name\":\"SPRINKLE IP LAW GROUP\",\"addressLine1\":\"1301 W. 25TH STREET\",\"addressLine2\":\"SUITE 408\",\"addressLine3\":\"AUSTIN, TX 78705\",\"addressLine4\":null,\"country\":null,\"city\":null,\"state\":null,\"zipCode\":null},\"documents\":\"\",\"frameNumber\":178,\"pageCount\":2,\"recordationDate\":\"08/13/2018\",\"reelNumber\":46623,\"attorneyDocketNumber\":\"RUWT1100-3\",\"domesticRepresentative\":\"\",\"imageAvailableStatusCode\":true,\"imageURL\":\"https://assignmentcenter.uspto.gov/ipas/search/api/v3/public/download/patent/46623/178\",\"mailDate\":\"08/14/2018\",\"processingDetails\":null,\"deleteStatusIndicator\":false,\"deleteStatusText\":null,\"receiptDate\":\"08/13/2018\",\"assignmentSequence\":1,\"assignorExecutionDate\":\"12/01/2016\",\"multiAssignmentSequenceNumber\":0,\"multiAssignmentStatusIndicator\":false},\"noOfProperties\":1,\"properties\":[{\"propertySequenceNumber\":1,\"applicationNumber\":\"15660607\",\"fillingDate\":\"07/26/2017\",\"publicIndicator\":\"Y\",\"internationalRegistrationNumber\":null,\"inventionTitle\":\"Rating System for Identifying Exciting Sporting Events and Notifying Users\",\"inventors\":\"Phillip, Mark\",\"issueDate\":\"06/25/2019\",\"patentNumber\":\"10328326\",\"pctNumber\":\"\",\"pctNumber17\":\"\",\"publicationNumber\":\"US20170326430A1\",\"publicationDate\":\"11/16/2017\",\"internationalPublicationDate\":\"\",\"propertyId\":\"15660607\"}]},\"totalRows\":1,\"backendPagination\":false,\"filteredRowsCount\":0,\"message\":null}}"
+        }
+      ],
+      "mentionsRuwt": true,
+      "numbersFound": {
+        "'446": [],
+        "'427": [],
+        "'326": [
+          "15660607",
+          "10328326"
+        ]
+      },
+      "ruwtContext": [
+        " not be Section 508 compliant. Recorded Aug 13, 2018 Assignors & execution date PHILLIP, MARK search by Assignor name. Dec 1, 2016 Assignee RUWT, LLC search by Assignee name. 813 WEST 30TH STREET AUSTIN TEXAS, UNITED STATES 78705 Correspondent SPRINKLE IP LAW GROUP 1301 W. 25TH STREE",
+        "T SUITE 408 AUSTIN, TX 78705 Attorney docket number RUWT1100-3 Viewing 1 - 1 of 1 result Collapse All keyboard_arrow_down expand_more Property 1 Invention title Rating System for Identifying Excit",
+        "Line1\\\":\\\"813 WEST 30TH STREET\\\",\\\"state\\\":\\\"TEXAS\\\",\\\"addressLine2\\\":null,\\\"countryOrState\\\":null,\\\"zipCode\\\":\\\"78705\\\",\\\"assigneeName\\\":\\\"RUWT, LLC\\\",\\\"countryOrStateCode\\\":\\\"TX\\\",\\\"ictStateCode\\\":\\\"TX\\\",\\\"ictCountryCode\\\":\\\"US\\\",\\\"addressLine3\\\":\\\"\\\",\\\"addressLine4\\\":\\\"\\\"}],\\\"assi",
+        "},\\\"documents\\\":\\\"\\\",\\\"frameNumber\\\":178,\\\"pageCount\\\":2,\\\"recordationDate\\\":\\\"08/13/2018\\\",\\\"reelNumber\\\":46623,\\\"attorneyDocketNumber\\\":\\\"RUWT1100-3\\\",\\\"domesticRepresentative\\\":\\\"\\\",\\\"imageAvailableStatusCode\\\":true,\\\"imageURL\\\":\\\"https://assignmentcenter.uspto.gov/ipas/search/api"
+      ]
+    },
+    {
+      "label": "control (066070/0442, not RUWT)",
+      "n": "066070/0442",
+      "control": true,
+      "landedUrl": "https://assignmentcenter.uspto.gov/search/patent",
+      "inputs": [
+        {
+          "tag": "BUTTON",
+          "type": "button",
+          "id": "",
+          "name": "",
+          "aria": null,
+          "text": "Here’s how you know keyboard_arrow_down"
+        },
+        {
+          "tag": "BUTTON",
+          "type": "button",
+          "id": "pto-header-patent-menu",
+          "name": "",
+          "aria": "Patents",
+          "text": "Patents "
+        },
+        {
+          "tag": "BUTTON",
+          "type": "button",
+          "id": "pto-header-trademark-menu",
+          "name": "",
+          "aria": "Trademarks",
+          "text": "Trademarks "
+        },
+        {
+          "tag": "BUTTON",
+          "type": "button",
+          "id": "pto-header-fee-menu",
+          "name": "",
+          "aria": "Fees and payment",
+          "text": "Fees and payment "
+        },
+        {
+          "tag": "BUTTON",
+          "type": "button",
+          "id": "pto-header-contact-us-menu",
+          "name": "",
+          "aria": "Contact us",
+          "text": "Contact Us "
+        },
+        {
+          "tag": "BUTTON",
+          "type": "button",
+          "id": "cca-site-nav-bar",
+          "name": "",
+          "aria": null,
+          "text": ""
+        },
+        {
+          "tag": "BUTTON",
+          "type": "submit",
+          "id": "",
+          "name": "",
+          "aria": null,
+          "text": "Customer service"
+        },
+        {
+          "tag": "INPUT",
+          "type": "checkbox",
+          "id": "search-switch",
+          "name": "",
+          "placeholder": "",
+          "aria": null,
+          "text": ""
+        },
+        {
+          "tag": "BUTTON",
+          "type": "button",
+          "id": "patent-dropdown",
+          "name": "",
+          "aria": null,
+          "text": "Reel/Frame"
+        },
+        {
+          "tag": "INPUT",
+          "type": "search",
+          "id": "search-property",
+          "name": "",
+          "placeholder": "e.g., '999999/9999'",
+          "aria": null,
+          "text": ""
+        },
+        {
+          "tag": "BUTTON",
+          "type": "submit",
+          "id": "",
+          "name": "",
+          "aria": null,
+          "text": "search"
+        },
+        {
+          "tag": "INPUT",
+          "type": "hidden",
+          "id": "",
+          "name": "utf8",
+          "placeholder": "",
+          "aria": null,
+          "text": ""
+        },
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "id": "email",
+          "name": "email",
+          "placeholder": "your@email.com",
+          "aria": null,
+          "text": ""
+        },
+        {
+          "tag": "BUTTON",
+          "type": "submit",
+          "id": "",
+          "name": "commit",
+          "aria": null,
+          "text": "Subscribe"
+        }
+      ],
+      "dropdownOptions": [
+        "Home\n- selected",
+        "Submissions",
+        "Search recorded assignment",
+        "Customer service",
+        "Help",
+        "Application #",
+        "Application #",
+        "Assignee name",
+        "Assignee name",
+        "Assignor name",
+        "Assignor name",
+        "Correspondent name",
+        "Correspondent name",
+        "International reg. #",
+        "International reg. #",
+        "Patent #",
+        "Patent #",
+        "PCT #",
+        "PCT #",
+        "Publication #",
+        "Publication #",
+        "Reel/Frame",
+        "Reel/Frame"
+      ],
+      "filled": true,
+      "pageText": "Skip to main content An official website of the United States government Here’s how you know keyboard_arrow_down United States Patent and Trademark Office Patents Trademarks Fees and payment Contact Us MyUSPTO Sign in Assignment Center Home - selected Submissions Search recorded assignment Customer service Help info System Alert: Customer action required after maintenance: Each customer should open their browser and clear the cache before working an Assignment Center due to the system maintenance performed on December 5, 2026 Patent assignment search Advanced search Toggle advanced search options. Reel/Frame Enter value for Reel/Frame search showing Search results for \"Reel/Frame: 066070/0442\" Patent assignment details PUBLIC VIEW print Print results for Reel/Frame: 066070/0442. Opens in a new tab or window. Reel/Frame 66070/0442 Pages 5 Conveyance ASSIGNMENT OF ASSIGNOR'S INTEREST Documentsinfo document disclaimer View documents for reel and frame number 66070/0442. This document have been uploaded by the public and may not be Section 508 compliant. Recorded Jan 9, 2024 Assignors & execution date SEBO, LUBOMIR search by Assignor name. Nov 29, 2016 SHEN, GENE search by Assignor name. Nov 29, 2016 YUE, STEPHEN search by Assignor name. Nov 29, 2016 +4 more assignors Assignee PACIFIC BIOSCIENCES OF CALIFORNIA, INC. search by Assignee name. 1380 WILLOW ROAD MENLO PARK CALIFORNIA, UNITED STATES 94025 Correspondent VLP LAW GROUP LLP/DAVID A. ROISE 555 BRYANT STREET, SUITE 820 PALO ALTO, CA 94301 Attorney docket number 1407-00-014U02/U03 Viewing 1 - 2 of 2 results Collapse All keyboard_arrow_down expand_more Property 1 Invention title LABELED NUCLEOTIDE ANALOGS, REACTION MIXTURES, AND METHODS AND SYSTEMS FOR SEQUENCING Inventors SEBO, Lubomir SHEN, Gene YUE, Stephen OSUNA, Honey LAPIN, Yuri BROGLEY, Louis FEDOROV, Andrei Patent number Search by patent number 11466319 Issue date Oct 11, 2022 Application number Search by application number 17006669 Filing date Aug 28, 2020 Publication number Search by publication number US20210147928A1 Publication date May 20, 2021 PCT number N/A N/A International number N/A expand_more Property 2 Invention title LABELED NUCLEOTIDE ANALOGS, REACTION MIXTURES, AND METHODS AND SYSTEMS FOR SEQUENCING Inventors SEBO, Lubomir SHEN, Gene YUE, Stephen OSUNA, Honey LAPIN, Yuri BROGLEY, Louis FEDOROV, Andrei Patent number Search by patent number 12000000 Issue date Jun 4, 2024 Application number Search by application number 18045436 Filing date Oct 10, 2022 Publication number Search by publication number US20230366018A1 Publication date Nov 16, 2023 PCT number N/A N/A International number N/A This searchable database contains all recorded Patent Assignment information open to the public from August 1980 to the present. When the USPTO receives relevant information for its assignment database, the USPTO puts the information in the record and does not verify the validity of the information. Recordation is a ministerial function, the USPTO neither makes a determination of the legality of the transaction nor the right of the submitting party to take the action. This page contains documents that have been uploaded by the public and may not be Section 508 compliant. Trademark export data (API for developers) Patent export data (API for developers) Receive updates from the USPTO Enter your email to subscribe or update your preferences Subscribe About the USPTOSearch for patentsSearch for trademarks US Department of Commerce Accessibility Privacy Policy Financial and Performance Data Vulnerability Disclosure Policy Freedom of Information Act Inspector General NoFEAR Act USA.gov Follow us",
+      "apiCalls": [
+        {
+          "url": "https://assignmentcenter.uspto.gov/search/patent",
+          "status": 200,
+          "method": "GET",
+          "post": "",
+          "bytes": 15057
+        },
+        {
+          "url": "https://assignmentcenter.uspto.gov/ipas/api/config",
+          "status": 200,
+          "method": "GET",
+          "post": "",
+          "bytes": 859
+        },
+        {
+          "url": "https://assignmentcenter.uspto.gov/ipas/api/systemAlerts",
+          "status": 200,
+          "method": "GET",
+          "post": "",
+          "bytes": 344
+        },
+        {
+          "url": "https://assignmentcenter.uspto.gov/ipas/search/api/v3/public/search/patent",
+          "status": 200,
+          "method": "POST",
+          "post": "{\"reelNumber\":\"066070\",\"frameNumber\":\"0442\",\"searchBy\":\"reelFrame\",\"dataFilter\":{\"filterBy\":[],\"rowsPerPage\":10,\"currentPage\":1,\"totalRows\":0,\"filteredRowsCount\":0,\"visibleRows\":0,\"sortBy\":\"\",\"sortOrder\":\"\",\"errorMsg\":\"\",\"hasBackendPagination\":false}}",
+          "bytes": 3396
+        }
+      ],
+      "apiBodies": [
+        {
+          "url": "https://assignmentcenter.uspto.gov/search/patent",
+          "body": "<!doctype html>\n<html lang=\"en\" data-beasties-container>\n  <head>\n    <meta charset=\"utf-8\">\n    <meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\">\n    <meta http-equiv=\"Cache-Control\" content=\"no-cache, no-store, must-revalidate\">\n    <meta http-equiv=\"Pragma\" content=\"no-cache\">\n    <meta http-equiv=\"Expires\" content=\"0\">\n    <meta http-equiv=\"Permissions-Policy\" content=\"unload=()\">\n    <title>Assignment Center</title>\n    <base href=\"/\">\n\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <link rel=\"icon\" type=\"image/x-icon\" href=\"assets/images/favicon.ico\">\n  <style>@font-face{font-family:Roboto Mono Web;font-style:normal;font-weight:100;font-display:fallback;src:url(\"./media/roboto-mono-v5-latin-100-YUN6ING4.woff2\") format(\"woff2\"),url(\"./media/roboto-mono-v5-latin-100-3HIFZJKY.woff\") format(\"woff\"),url(\"./media/roboto-mono-v5-latin-100-C4H6RHLY.ttf\") format(\"truetype\")}@font-face{font-family:Roboto Mono Web;font-style:normal;font-weight:300;font-display:fallback;src:url(\"./media/roboto-mono-v5-latin-300-UE3MSWKN.woff2\") format(\"woff2\"),url(\"./media/roboto-mono-v5-latin-300-ZZSKPRLL.woff\") format(\"woff\"),url(\"./media/roboto-mono-v5-latin-300-VDBGY5EK.ttf\") format(\"truetype\")}@font-face{font-family:Roboto Mono Web;font-style:normal;font-weight:400;font-display:fallback;src:url(\"./media/roboto-mono-v5-latin-regular-OEH334AX.woff2\") format(\"woff2\"),url(\"./media/roboto-mono-v5-latin-regular-VX4ECMWJ.woff\") format(\"woff\"),url(\"./media/roboto-mono-v5-latin-regular-GMKQKSZZ.ttf\") format(\"truetype\")}@font-face{font-family:Roboto Mono Web;font-style:normal;font-weight:500;font-display:fallback;src:url(\"./media/roboto-mono-v5-latin-500-CLPMCIUR.woff2\") format(\"woff2\"),url(\"./media/roboto-mono-v5-latin-500-OOTWJLSO.woff\") format(\"woff\"),url(\"./media/roboto-mono-v5-latin-500-NGPM3PCG.ttf\") format(\"truetype\")}@font-face{font-family:Roboto Mono Web;font-style:normal;font-weight:700;font-display:fallback;src:url(\"./media/roboto-mono-v5-latin-700-3IFUE232.woff2\") format(\"woff2\"),url(\"./media/roboto-mono-v5-latin-700-SEEK5IYA.woff\") format(\"woff\"),url(\"./media/roboto-mono-v5-latin-700-V6ORYXBM.ttf\") format(\"truetype\")}@font-face{font-family:Roboto Mono Web;font-style:italic;font-weight:100;font-display:fallback;src:url(\"./media/roboto-mono-v5-latin-100italic-FYEBJ4MB.woff2\") format(\"woff2\"),url(\"./media/roboto-mono-v5-latin-100italic-RUCRC3GV.woff\") format(\"woff\"),url(\"./media/roboto-mono-v5-latin-100italic-ON3WCYX5.ttf\") format(\"truetype\")}@font-face{font-family:Roboto Mono Web;font-style:italic;font-weight:300;font-display:fallback;src:url(\"./media/roboto-mono-v5-latin-300italic-L54VLD6K.woff2\") format(\"woff2\"),url(\"./media/roboto-mono-v5-latin-300italic-K6JFQ6BC.woff\") format(\"woff\"),url(\"./media/roboto-mono-v5-latin-300italic-EVK3L2I3.ttf\") format(\"truetype\")}@font-face{font-family:Roboto Mono Web;font-style:italic;font-weight:400;font-display:fallback;src:url(\"./media/roboto-mono-v5-latin-italic-MJSZF7UQ.woff2\") format(\"woff2\"),url(\"./media/roboto-mono-v5-latin-italic-F5XQ3T7Z.woff\") format(\"woff\"),url(\"./media/roboto-mono-v5-latin-italic-FUGT23V4.ttf\") format(\"truetype\")}@font-face{font-family:Roboto Mono Web;font-style:italic;font-weight:500;font-display:fallback;src:url(\"./media/roboto-mono-v5-latin-500italic-ZDZGHI5C.woff2\") format(\"woff2\"),url(\"./media/roboto-mono-v5-latin-500italic-Q7ACCIA7.woff\") format(\"woff\"),url(\"./media/roboto-mono-v5-latin-500italic-UECBVIFQ.ttf\") format(\"truetype\")}@font-face{font-family:Roboto Mono Web;font-style:italic;font-weight:700;font-display:fallback;src:url(\"./media/roboto-mono-v5-latin-700italic-DKWOQYBO.woff2\") format(\"woff2\"),url(\"./media/roboto-mono-v5-latin-700italic-LGKNO35J.woff\") format(\"woff\"),url(\"./media/roboto-mono-v5-latin-700italic-REOZIM7F.ttf\") format(\"truetype\")}@font-face{font-family:Public Sans Web;font-style:normal;font-weight:100;font-display:fallback;src:url(\"./media/PublicSans-Thin-2EAJF6X6.woff2\") format(\"woff2\"),url(\"./media/PublicSans-Thin-ODH6WZCO.woff\") format(\"woff\"),url(\"./media/PublicSans-Thin-L4SODHRH.ttf\") format(\"truetype\")}@font-face{font-family:Public Sans Web;font-style:normal;font-weight:200;font-display:fallback;src:url(\"./media/PublicSans-ExtraLight-TBVM2LWB.woff2\") format(\"woff2\"),url(\"./media/PublicSans-ExtraLight-4H27SPMZ.woff\") format(\"woff\"),url(\"./media/PublicSans-ExtraLight-FR3R5PPX.ttf\") format(\"truetype\")}@font-face{font-family:Public Sans Web;font-style:normal;font-weight:300;font-display:fallback;src:url(\"./media/PublicSans-Light-BMADTRRP.woff2\") format(\"woff2\"),url(\"./media/PublicSans-Light-4IF4CZNR.woff\") format(\"woff\"),url(\"./media/PublicSans-Light-LNCBG2WA.ttf\") format(\"truetype\")}@font-face{font-family:Public Sans Web;font-style:normal;font-weight:400;font-display:fallback;src:url(\"./media/PublicSans-Regular-YFW5J2NF.woff2\") format(\"woff2\"),url(\"./media/PublicSans-Regular-4Q4QZQSX.woff\") format(\"woff\"),url(\"./media/PublicSans-Regular-NS4BBAFE.ttf\") format(\"truetype\")}@font-face{font-family:Public Sans Web;font-style:normal;font-weight:500;font-display:fallback;src:url(\"./media/PublicSans-Medium-4675M7M4.woff2\") format(\"woff2\"),url(\"./media/PublicSans-Medium-PL72SLNK.woff\") format(\"woff\"),url(\"./media/PublicSans-Medium-SZ3FD5T2.ttf\") format(\"truetype\")}@font-face{font-family:Public Sans Web;font-style:normal;font-weight:600;font-display:fallback;src:url(\"./media/PublicSans-SemiBold-5PQOTNS6.woff2\") format(\"woff2\"),url(\"./media/PublicSans-SemiBold-45FOHQBU.woff\") format(\"woff\"),url(\"./media/PublicSans-SemiBold-KVH2FVHW.ttf\") format(\"truetype\")}@font-face{font-family:Public Sans Web;font-style:normal;font-weight:700;font-display:fallback;src:url(\"./media/PublicSans-Bold-GGIVVASV.woff2\") format(\"woff2\"),url(\"./media/PublicSans-Bold-CIVSPHGK.woff\") format(\"woff\"),url(\"./media/PublicSans-Bold-OHZ7J27C.ttf\") format(\"truetype\")}@font-face{font-family:Public Sans Web;font-style:normal;font-weight:800;font-display:fallback;src:url(\"./media/PublicSans-ExtraBold-OMSV3FUO.woff2\") form"
+        },
+        {
+          "url": "https://assignmentcenter.uspto.gov/ipas/api/config",
+          "body": "{\"error\":{},\"successResponse\":{\"data\":{\"jwtIssuer\":\"https://auth.uspto.gov/oauth2/aus4g1a57oh3rSfLa4h7\",\"clientId\":\"0oa5q918nqEQImNCs4h7\",\"warnAfter\":\"1500\",\"shortPctNumber\":\"^PCT\\\\/([A-Z][A-Z])([0-9][0-9])\\\\/([0-9][0-9][0-9][0-9][0-9])+$\",\"patentSearchLimit\":\"50\",\"longPctNumber\":\"^PCT\\\\/([A-Z][A-Z])([0-9][0-9][0-9][0-9])\\\\/([0-9][0-9][0-9][0-9][0-9][0-9])+$\",\"warnDuration\":\"300\",\"ipasUrl\":\"https://assignmentcenter.uspto.gov\",\"myUsptoAccountUrl\":\"https://account.uspto.gov/\",\"ppubsPubUrl\":\"https://ppubs.uspto.gov/pubwebapp/external.html?q=([PUB-NUM]).did.&db=US-PGPUB\",\"ppubsAppUrl\":\"https://ppubs.uspto.gov/pubwebapp/external.html?q=([APP-NUM]).did.&db=USPAT\",\"tsdrSerialUrl\":\"https://tsdr.uspto.gov/#caseNumber=[SERIAL-NUM]&caseType=SERIAL_NO&searchType=statusSearch\",\"tsdrMarkImgUrl\":\"https://tmcms-docs.uspto.gov/cases/[SERIAL-NUM]/mark/small.png\"}}}"
+        },
+        {
+          "url": "https://assignmentcenter.uspto.gov/ipas/api/systemAlerts",
+          "body": "{\"successResponse\":{\"successMessage\":\"Data Fetched Successfully\",\"successCode\":\"200 OK\",\"data\":[{\"type\":\"INFO\",\"message\":\"<strong>Customer action required after maintenance: Each customer should open their browser and clear the cache before working an Assignment Center due to the system maintenance performed on December 5, 2026 </strong>\"}]}}"
+        },
+        {
+          "url": "https://assignmentcenter.uspto.gov/ipas/search/api/v3/public/search/patent",
+          "body": "{\"status\":\"Success\",\"statusCode\":200,\"error\":null,\"successResponse\":{\"data\":{\"assignment\":{\"assignees\":[{\"country\":\"UNITED STATES\",\"city\":\"MENLO PARK\",\"assigneeSequenceNumber\":1,\"addressLine1\":\"1380 WILLOW ROAD\",\"state\":\"CALIFORNIA\",\"addressLine2\":null,\"countryOrState\":null,\"zipCode\":\"94025\",\"assigneeName\":\"PACIFIC BIOSCIENCES OF CALIFORNIA, INC.\",\"countryOrStateCode\":\"CA\",\"ictStateCode\":\"CA\",\"ictCountryCode\":\"US\",\"addressLine3\":\"\",\"addressLine4\":\"\"}],\"assignors\":[{\"assignorSequenceNumber\":1,\"executionDate\":\"11/29/2016\",\"assignorName\":\"SEBO, LUBOMIR\",\"acknowledgedDate\":null},{\"assignorSequenceNumber\":2,\"executionDate\":\"11/29/2016\",\"assignorName\":\"SHEN, GENE\",\"acknowledgedDate\":null},{\"assignorSequenceNumber\":3,\"executionDate\":\"11/29/2016\",\"assignorName\":\"YUE, STEPHEN\",\"acknowledgedDate\":null},{\"assignorSequenceNumber\":4,\"executionDate\":\"11/30/2016\",\"assignorName\":\"OSUNA, HONEY\",\"acknowledgedDate\":null},{\"assignorSequenceNumber\":5,\"executionDate\":\"11/29/2016\",\"assignorName\":\"LAPIN, YURI\",\"acknowledgedDate\":null},{\"assignorSequenceNumber\":6,\"executionDate\":\"11/29/2016\",\"assignorName\":\"BROGLEY, LOUIS\",\"acknowledgedDate\":null},{\"assignorSequenceNumber\":7,\"executionDate\":\"02/02/2017\",\"assignorName\":\"FEDOROV, ANDREI\",\"acknowledgedDate\":null}],\"conveyance\":\"ASSIGNMENT OF ASSIGNOR'S INTEREST\",\"conveyanceCode\":23,\"correspondent\":{\"name\":\"VLP LAW GROUP LLP/DAVID A. ROISE\",\"addressLine1\":\"555 BRYANT STREET, SUITE 820\",\"addressLine2\":\"PALO ALTO, CA 94301\",\"addressLine3\":null,\"addressLine4\":null,\"country\":null,\"city\":null,\"state\":null,\"zipCode\":null},\"documents\":\"\",\"frameNumber\":442,\"pageCount\":5,\"recordationDate\":\"01/09/2024\",\"reelNumber\":66070,\"attorneyDocketNumber\":\"1407-00-014U02/U03\",\"domesticRepresentative\":\"\",\"imageAvailableStatusCode\":true,\"imageURL\":\"https://assignmentcenter.uspto.gov/ipas/search/api/v3/public/download/patent/66070/442\",\"mailDate\":\"01/11/2024\",\"processingDetails\":null,\"deleteStatusIndicator\":false,\"deleteStatusText\":null,\"receiptDate\":\"01/09/2024\",\"assignmentSequence\":1,\"assignorExecutionDate\":\"02/02/2017\",\"multiAssignmentSequenceNumber\":0,\"multiAssignmentStatusIndicator\":false},\"noOfProperties\":2,\"properties\":[{\"propertySequenceNumber\":1,\"applicationNumber\":\"17006669\",\"fillingDate\":\"08/28/2020\",\"publicIndicator\":\"Y\",\"internationalRegistrationNumber\":null,\"inventionTitle\":\"LABELED NUCLEOTIDE ANALOGS, REACTION MIXTURES, AND METHODS AND SYSTEMS FOR SEQUENCING\",\"inventors\":\"SEBO, Lubomir; SHEN, Gene; YUE, Stephen; OSUNA, Honey; LAPIN, Yuri; BROGLEY, Louis; FEDOROV, Andrei\",\"issueDate\":\"10/11/2022\",\"patentNumber\":\"11466319\",\"pctNumber\":\"\",\"pctNumber17\":\"\",\"publicationNumber\":\"US20210147928A1\",\"publicationDate\":\"05/20/2021\",\"internationalPublicationDate\":\"\",\"propertyId\":\"17006669\"},{\"propertySequenceNumber\":2,\"applicationNumber\":\"18045436\",\"fillingDate\":\"10/10/2022\",\"publicIndicator\":\"Y\",\"internationalRegistrationNumber\":null,\"inventionTitle\":\"LABELED NUCLEOTIDE ANALOGS, REACTION MIXTURES, AND METHODS AND SYSTEMS FOR SEQUENCING\",\"inventors\":\"SEBO, Lubomir; SHEN, Gene; YUE, Stephen; OSUNA, Honey; LAPIN, Yuri; BROGLEY, Louis; FEDOROV, Andrei\",\"issueDate\":\"06/04/2024\",\"patentNumber\":\"12000000\",\"pctNumber\":\"\",\"pctNumber17\":\"\",\"publicationNumber\":\"US20230366018A1\",\"publicationDate\":\"11/16/2023\",\"internationalPublicationDate\":\"\",\"propertyId\":\"18045436\"}]},\"totalRows\":2,\"backendPagination\":false,\"filteredRowsCount\":0,\"message\":null}}"
+        }
+      ],
+      "mentionsRuwt": false,
+      "numbersFound": {
+        "'446": [],
+        "'427": [],
+        "'326": []
+      },
+      "ruwtContext": []
+    }
+  ]
+}

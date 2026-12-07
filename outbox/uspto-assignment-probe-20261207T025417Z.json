@@ -1,0 +1,193 @@
+{
+  "probedAt": "2026-12-07T02:54:22.941Z",
+  "summary": {
+    "reachability": [
+      "assignmentcenter.uspto.gov: dns=4 status=200 ",
+      "assignment-api.uspto.gov: dns=ENOTFOUND status=null ENOTFOUND",
+      "patents.google.com: dns=10 status=200 "
+    ],
+    "asked": 3,
+    "answered200WithContent": 0,
+    "textExtracted": 0,
+    "controlValid": false,
+    "perDocument": [
+      {
+        "label": "'446 (040486/0308)",
+        "status": 404,
+        "bytes": 76,
+        "isPdf": false
+      },
+      {
+        "label": "'326 (046623/0178)",
+        "status": 404,
+        "bytes": 76,
+        "isPdf": false
+      },
+      {
+        "label": "control (066070/0442, not RUWT)",
+        "status": 404,
+        "bytes": 76,
+        "isPdf": false
+      }
+    ],
+    "coverage": "asked 3 downloads (2 for RUWT patents' reel/frames, 1 control); 0 answered 200 with content; 0 yielded PDF text",
+    "done": false
+  },
+  "reach": [
+    {
+      "host": "assignmentcenter.uspto.gov",
+      "dns": 4,
+      "status": 200,
+      "location": null
+    },
+    {
+      "host": "assignment-api.uspto.gov",
+      "dnsError": "ENOTFOUND",
+      "status": null,
+      "cause": "ENOTFOUND"
+    },
+    {
+      "host": "patents.google.com",
+      "dns": 10,
+      "status": 200,
+      "location": null
+    }
+  ],
+  "discovery": {
+    "pages": [
+      {
+        "pageUrl": "https://assignmentcenter.uspto.gov/",
+        "status": 200,
+        "bytes": 15057,
+        "scripts": 2
+      },
+      {
+        "pageUrl": "https://assignmentcenter.uspto.gov/ipas/search/",
+        "status": 200,
+        "bytes": 15057,
+        "scripts": 2
+      }
+    ],
+    "scripts": [
+      {
+        "src": "https://assignmentcenter.uspto.gov/polyfills-B6SBRXRB.js",
+        "status": 200,
+        "bytes": 82349
+      },
+      {
+        "src": "https://assignmentcenter.uspto.gov/main-2O3SLPRI.js",
+        "status": 200,
+        "bytes": 255
+      },
+      {
+        "src": "https://assignmentcenter.uspto.gov/ipas/search/polyfills-B6SBRXRB.js",
+        "status": 200,
+        "bytes": 15057
+      },
+      {
+        "src": "https://assignmentcenter.uspto.gov/ipas/search/main-2O3SLPRI.js",
+        "status": 200,
+        "bytes": 15057
+      }
+    ],
+    "routes": []
+  },
+  "variants": [
+    {
+      "url": "https://assignmentcenter.uspto.gov/ipas/search/api/v2/public/download/patent/066070/0442",
+      "status": 404,
+      "ct": "application/json",
+      "bytes": 76,
+      "head": "{\"errorMessage\": \"No reel/frame found for 066070 / 0442\", \"errorCode\": 404}"
+    },
+    {
+      "url": "https://assignmentcenter.uspto.gov/ipas/search/api/v2/public/download/patents/066070/0442",
+      "status": 404,
+      "ct": "text/html; charset=utf-8",
+      "bytes": 207,
+      "head": "<!doctype html> <html lang=en> <title>404 Not Found</title> <h1>Not Found</h1> <p>The requ"
+    },
+    {
+      "url": "https://assignmentcenter.uspto.gov/ipas/search/api/v2/public/download/066070/0442",
+      "status": 404,
+      "ct": "text/html; charset=utf-8",
+      "bytes": 207,
+      "head": "<!doctype html> <html lang=en> <title>404 Not Found</title> <h1>Not Found</h1> <p>The requ"
+    },
+    {
+      "url": "https://assignmentcenter.uspto.gov/ipas/search/api/v2/public/download/patent/66070/442",
+      "status": 404,
+      "ct": "application/json",
+      "bytes": 74,
+      "head": "{\"errorMessage\": \"No reel/frame found for 66070 / 442\", \"errorCode\": 404}"
+    },
+    {
+      "url": "https://assignmentcenter.uspto.gov/ipas/search/api/v2/public/download/patents/66070/442",
+      "status": 404,
+      "ct": "text/html; charset=utf-8",
+      "bytes": 207,
+      "head": "<!doctype html> <html lang=en> <title>404 Not Found</title> <h1>Not Found</h1> <p>The requ"
+    },
+    {
+      "url": "https://assignmentcenter.uspto.gov/ipas/search/api/v2/public/download/66070/442",
+      "status": 404,
+      "ct": "text/html; charset=utf-8",
+      "bytes": 207,
+      "head": "<!doctype html> <html lang=en> <title>404 Not Found</title> <h1>Not Found</h1> <p>The requ"
+    },
+    {
+      "url": "https://assignmentcenter.uspto.gov/ipas/search/api/v2/public/download/patent/066070/442",
+      "status": 404,
+      "ct": "application/json",
+      "bytes": 75,
+      "head": "{\"errorMessage\": \"No reel/frame found for 066070 / 442\", \"errorCode\": 404}"
+    },
+    {
+      "url": "https://assignmentcenter.uspto.gov/ipas/search/api/v2/public/download/patents/066070/442",
+      "status": 404,
+      "ct": "text/html; charset=utf-8",
+      "bytes": 207,
+      "head": "<!doctype html> <html lang=en> <title>404 Not Found</title> <h1>Not Found</h1> <p>The requ"
+    },
+    {
+      "url": "https://assignmentcenter.uspto.gov/ipas/search/api/v2/public/download/066070/442",
+      "status": 404,
+      "ct": "text/html; charset=utf-8",
+      "bytes": 207,
+      "head": "<!doctype html> <html lang=en> <title>404 Not Found</title> <h1>Not Found</h1> <p>The requ"
+    }
+  ],
+  "results": [
+    {
+      "label": "'446 (040486/0308)",
+      "rf": "040486/0308",
+      "url": "https://assignmentcenter.uspto.gov/ipas/search/api/v2/public/download/patent/040486/0308",
+      "status": 404,
+      "contentType": "application/json",
+      "bytes": 76,
+      "isPdf": false,
+      "head": "{\"errorMessage\": \"No reel/frame found for 040486 /  0308\", \"errorCode\": 404}"
+    },
+    {
+      "label": "'326 (046623/0178)",
+      "rf": "046623/0178",
+      "url": "https://assignmentcenter.uspto.gov/ipas/search/api/v2/public/download/patent/046623/0178",
+      "status": 404,
+      "contentType": "application/json",
+      "bytes": 76,
+      "isPdf": false,
+      "head": "{\"errorMessage\": \"No reel/frame found for 046623 /  0178\", \"errorCode\": 404}"
+    },
+    {
+      "label": "control (066070/0442, not RUWT)",
+      "rf": "066070/0442",
+      "control": true,
+      "url": "https://assignmentcenter.uspto.gov/ipas/search/api/v2/public/download/patent/066070/0442",
+      "status": 404,
+      "contentType": "application/json",
+      "bytes": 76,
+      "isPdf": false,
+      "head": "{\"errorMessage\": \"No reel/frame found for 066070 /  0442\", \"errorCode\": 404}"
+    }
+  ]
+}
