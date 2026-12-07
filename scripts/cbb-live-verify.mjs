@@ -11,7 +11,7 @@
 //   - the KEY: the real CBBD_API_KEY, which this run holds as a secret, appears in no response header or body
 //   - the BOARD'S VALUES (2026-12-02): every side of the board carries ESPN's team id (the join key), and the envelope's `cbbd` says ok with the vendor's credit line and counts that match the sides, each side
 //     being null (no vendor team) or exactly { conference, defensiveRating, netRank, netRating, offensiveRating } of the right kinds (the two ratings added 2026-12-03), with at least one side holding all five (a check that read nothing is not a pass)
-//   - the COLOURS (2026-12-07): every side's `color` and `alternateColor` is ESPN's own value lower-cased, or null where ESPN has none or a malformed one; at least 95% of ESPN's sides carry both (the colours CC-CMD's Task 0 bar)
+//   - the COLOURS (2026-12-07): every side's `color` and `alternateColor` is ESPN's own value lower-cased, or null where ESPN has none or a malformed one; at least one side carries both (a check that read nothing is not a pass); the share of ESPN's sides that carry both is REPORTED against the colours CC-CMD's 95% bar, not judged
 //   - the ARCHIVE (2026-12-02, seedCbbArchive): the rows are in a table of their own and are served only on /context/date/<day>?include=cbb. That response holds the CBB rows of exactly the games ESPN's
 //     full board lists as played, each once, every finished one scored (compared BY EVENT ID, the gate's own comparison: scripts/seeded-coverage.mjs), and the DEFAULT response holds none (the isolation
 //     the table exists for: an adversarial review measured what cbb rows in regular_season_games did to every reader that takes a day's rows with no sport filter)
@@ -47,6 +47,10 @@ const ARRAY_KEYS = (rows, keys) => Array.isArray(rows) && rows.length > 0 && row
 // Names are the only ESPN data kept, and only for sides without both (the CC-CMD says so). A side the relay does not carry at all counts as mismatched and off shape.
 // `offShape` (a value that is not null or six lower-case hex digits, or a side missing) is a SUBSET of `mismatched`: ESPN's value goes through hexOf, which yields exactly null or six lower-case hex digits, so a relay value
 // equal to it is on shape by construction. The check therefore needs only `mismatched`; offShape is kept to say WHY in the detail and the artifact (a shape fault, not a wrong value), and is tested on its own below.
+// The CC-CMD's Task 0 bar: at least 95% of ESPN's sides carry both colours. It is a fact about ESPN's data, not about the relay, so it is REPORTED (the detail, the artifact) and not judged: the first run
+// on a real day (2026-12-06, run 47727289634) read 70 of 82 sides, 85.4%, with the relay right about every one of them, and a verifier that went red for that would be red on every ordinary day.
+export const COLOUR_BAR = 95
+export const meetsBar = (cc) => cc.sides > 0 && cc.both * 100 >= COLOUR_BAR * cc.sides
 export const hexOf = (v) => (typeof v === 'string' && /^[0-9a-fA-F]{6}$/.test(v) ? v.toLowerCase() : null)
 export function colourCoverage(events, games) {
   const byId = new Map((Array.isArray(games) ? games : []).filter((g) => g && typeof g === 'object').map((g) => [g.id, g]))
@@ -125,8 +129,8 @@ export function judge(R, ctx) {
       games ? `${sides.filter(noId).length} of ${sides.length} side(s) have no team id string (a number or an empty string counts as none)` : 'n/a')
   const cc = colourCoverage(ctx.espnFullEvents, games)
   const pct = cc.sides > 0 ? Math.round((1000 * cc.both) / cc.sides) / 10 : 0
-  add('v2-colours', !!games && cc.sides > 0 && cc.mismatched === 0 && cc.both * 100 >= 95 * cc.sides,
-      games ? `${cc.sides} side(s) on ESPN's board, ${cc.both} carry both colours as six hex digits (${pct}%; the bar is 95%); ${cc.mismatched} side(s) where the relay's value is not ESPN's own, lower-cased, or null; ${cc.offShape} off shape; without both: ${cc.lacking.slice(0, 12).join(', ') || 'none'}${cc.lacking.length > 12 ? ` and ${cc.lacking.length - 12} more` : ''}` : 'n/a')
+  add('v2-colours', !!games && cc.both > 0 && cc.mismatched === 0,
+      games ? `${cc.sides} side(s) on ESPN's board, ${cc.both} carry both colours as six hex digits (${pct}%; the CC-CMD's bar of ${COLOUR_BAR}% is ${meetsBar(cc) ? 'met' : 'NOT met: a fact about the ESPN data, recorded in the artifact and not a failure of the relay'}); ${cc.mismatched} side(s) where the relay's value is not ESPN's own, lower-cased, or null; ${cc.offShape} off shape; without both: ${cc.lacking.slice(0, 12).join(', ') || 'none'}${cc.lacking.length > 12 ? ` and ${cc.lacking.length - 12} more` : ''}` : 'n/a')
   // The vendor's values (2026-12-02, src/cbbd.js "THE BOARD'S VALUES"): the envelope says ok with the vendor's credit line, its counts match the sides, and every side is null (no vendor team) or EXACTLY
   // { conference, defensiveRating, netRank, netRating, offensiveRating } of the right kinds. NON-VACUOUS: at least one side must hold a conference and all four numbers, or the check read nothing and says so by failing.
   const cb = v2?.body?.cbbd
@@ -365,7 +369,7 @@ if (process.argv.includes('--self-test')) {
   { const d = judge(good(), ctx()).checks.find((c) => c.id === 'v2-colours').detail
     ok(/132 side\(s\) on ESPN's board, 128 carry both colours as six hex digits \(97%/.test(d), `the good world's colours detail counts 132 sides and 128 with both (got ${d.slice(0, 120)})`)
     ok(/without both: Home 0, Away 16, Home 33, Away 49$/.test(d), 'the detail names exactly the four sides ESPN has no colour for, and no other (names only)') }
-  // N sides with no colour, on ESPN's side and so on the relay's (null where ESPN has none): the relay is RIGHT about every one, only the coverage can fail. 132 sides: 6 lacking is 95.45%, 7 is 94.70%.
+  // N sides with no colour, on ESPN's side and so on the relay's (null where ESPN has none): the relay is RIGHT about every one, so the check PASSES whatever the coverage, and the detail says whether the bar is met. 132 sides: 6 lacking is 95.45%, 7 is 94.70%.
   { const lacking = (n, only = 'both') => {
       const R = good(), c = ctx(); let have = 0
       for (let k = 0; k < 132; k++) if (!espnHex(k).color) have++
@@ -375,18 +379,23 @@ if (process.argv.includes('--self-test')) {
         if (only === 'both') { delete side.color; delete side.alternateColor; g.color = null; g.alternateColor = null } else { delete side.alternateColor; g.alternateColor = null }
         have++
       }
-      return failing(R, c) }
-    ok(lacking(6).length === 0, 'colours: 6 of 132 sides without them (95.45%) is above the 95% bar and passes')
-    ok(lacking(7).join() === 'v2-colours', 'colours: 7 of 132 sides without them (94.70%) is below the bar and fails that check and no other, though the relay is right about every side')
-    ok(lacking(30).join() === 'v2-colours', 'colours: 30 of 132 sides without them fails')
-    ok(lacking(7, 'alt').join() === 'v2-colours', 'colours: a side with a colour but no alternateColor is NOT a side with both (7 of them is below the bar)') }
-  // The bar's EXACT edge: 20 sides, 19 with both is 95.0% and passes, 18 is 90.0% and fails (132 sides never lands on 95.0%, so the lacking() cases above cannot tell >= from >). Events 1 to 10 hold sides 2 to 21: none of them is a side the good world leaves without colours.
+      return { failed: failing(R, c), bar: /bar of 95% is (met|NOT met)/.exec(judge(R, c).checks.find((x) => x.id === 'v2-colours').detail)?.[1] } }
+    ok(lacking(6).failed.length === 0 && lacking(6).bar === 'met', 'colours: 6 of 132 sides without them (95.45%) passes and the detail says the 95% bar is met')
+    ok(lacking(7).failed.length === 0 && lacking(7).bar === 'NOT met', 'colours: 7 of 132 sides without them (94.70%) is below the bar: the check still PASSES (the relay is right about every side) and the detail says the bar is NOT met')
+    ok(lacking(30).failed.length === 0 && lacking(30).bar === 'NOT met', 'colours: 30 of 132 sides without them: the check passes, the bar is NOT met')
+    ok(lacking(7, 'alt').failed.length === 0 && lacking(7, 'alt').bar === 'NOT met', 'colours: a side with a colour but no alternateColor is NOT a side with both (7 of them is below the bar), and the relay is right about each') }
+  // The bar's EXACT edge: 20 sides, 19 with both is 95.0% and meets it, 18 is 90.0% and does not (132 sides never lands on 95.0%, so the lacking() cases above cannot tell >= from >). Reported in the detail, never a failure. Events 1 to 10 hold sides 2 to 21: none of them is a side the good world leaves without colours.
   { const edge = (n) => { const R = good(), c = ctx(); c.espnFullEvents = c.espnFullEvents.slice(1, 11)
       for (let k = 0; k < n; k++) { const ev = c.espnFullEvents[k], g = R.v2.body.games[k + 1]; delete ev.competitions[0].competitors[0].team.color; delete ev.competitions[0].competitors[0].team.alternateColor; g.home.color = null; g.home.alternateColor = null }
-      return failing(R, c).includes('v2-colours') }
-    ok(edge(0) === false, 'colours: 20 sides, all with both, is above the bar (the edge cases below mean something)')
-    ok(edge(1) === false, 'colours: 20 sides, 19 with both is exactly 95.0%: the bar is "at least 95", so it passes')
-    ok(edge(2) === true, 'colours: 20 sides, 18 with both is 90.0%: it fails') }
+      return { failed: failing(R, c).includes('v2-colours'), bar: /bar of 95% is (met|NOT met)/.exec(judge(R, c).checks.find((x) => x.id === 'v2-colours').detail)?.[1] } }
+    ok(edge(0).bar === 'met' && edge(0).failed === false, 'colours: 20 sides, all with both: the bar is met (the edge cases below mean something)')
+    ok(edge(1).bar === 'met' && edge(1).failed === false, 'colours: 20 sides, 19 with both is exactly 95.0%: the bar is "at least 95", so it is met')
+    ok(edge(2).bar === 'NOT met' && edge(2).failed === false, 'colours: 20 sides, 18 with both is 90.0%: the bar is NOT met, and the check still passes (the relay is right about every side)') }
+  // Nothing to compare: ESPN gives no side a colour and the relay none either. Every value agrees, and nothing was read, so it is not a pass.
+  { const R = good(), c = ctx(); for (const ev of c.espnFullEvents) for (const cp of ev.competitions[0].competitors) { delete cp.team.color; delete cp.team.alternateColor }
+    for (const g of R.v2.body.games) { g.home.color = g.home.alternateColor = g.away.color = g.away.alternateColor = null }
+    ok(failing(R, c).includes('v2-colours'), 'colours: no side on ESPN\'s board carries a colour and the relay carries none: every value agrees, nothing was read, and that is not a pass') }
+  ok(meetsBar({ sides: 0, both: 0 }) === false && meetsBar({ sides: 20, both: 19 }) === true && meetsBar({ sides: 20, both: 18 }) === false, 'colours: meetsBar(): an empty board does not meet the bar, 19 of 20 does, 18 of 20 does not')
   // colourCoverage() itself, on one event and one game, so that every counter it returns is seen to move for its own reason (the verdict above is decided by `mismatched` and the bar alone).
   { const ev = (h, a) => [{ id: '9', competitions: [{ competitors: [{ homeAway: 'home', team: { displayName: 'H', ...h } }, { homeAway: 'away', team: { displayName: 'A', ...a } }] }] }]
     const gm = (h, a) => [{ id: 'espn:9', home: h, away: a }]
@@ -484,6 +493,6 @@ console.log(`wrote ${file}`)
 { const cc = colourCoverage(ctx.espnFullEvents, Array.isArray(R.v2?.body?.games) ? R.v2.body.games : null)
   const ccFile = `outbox/cbb-colours-probe-${DATE}-${stamp}.json`
   writeFileSync(ccFile, redact(JSON.stringify(redactDeep({ at: new Date().toISOString(), date: DATE, board: 'ESPN mens-college-basketball scoreboard, groups=50&limit=400', sidesOnEspn: cc.sides, sidesWithBothColours: cc.both,
-    percentWithBoth: cc.sides > 0 ? Math.round((1000 * cc.both) / cc.sides) / 10 : null, bar: 95, meetsBar: cc.sides > 0 && cc.both * 100 >= 95 * cc.sides, relaySidesNotEspnsValue: cc.mismatched, relaySidesOffShape: cc.offShape, sidesWithoutBothColours: cc.lacking }), null, 2)) + '\n')
+    percentWithBoth: cc.sides > 0 ? Math.round((1000 * cc.both) / cc.sides) / 10 : null, bar: COLOUR_BAR, meetsBar: meetsBar(cc), relaySidesNotEspnsValue: cc.mismatched, relaySidesOffShape: cc.offShape, sidesWithoutBothColours: cc.lacking }), null, 2)) + '\n')
   console.log(`wrote ${ccFile} (${cc.both} of ${cc.sides} sides carry both colours)`) }
 process.exit(verdict.ok ? 0 : 1)

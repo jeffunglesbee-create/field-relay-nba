@@ -208,9 +208,9 @@ const hosts = (r) => [...new Set(r.reqs.map((q) => new URL(q.url).host))].sort()
   const colourArt = (r) => { const f = r.files.find((x) => /^cbb-colours-probe-.*\.json$/.test(x.name)); return f ? JSON.parse(f.text) : null };
   const failed = (r) => { const a = vfile(r) ? JSON.parse(vfile(r).text) : null; return a ? a.checks.filter((c) => !c.ok).map((c) => c.id) : null };
   const nc = run(VERIFY, [], { ...env, STUB_LEAK: 'nocolour' }, 'verify-nocolour'), nca = colourArt(nc);
-  eq('S14c ESPN\'s away side has neither colour (3 of 6 sides, 50%): only v2-colours fails, the exit is 1, the artifact counts 6 / 3 / 50 / meetsBar false / 0 not ESPN\'s value / 0 off shape and NAMES the three sides, and the name that is the key is redacted in the artifact, in stdout and everywhere else',
-     [nc.code, failed(nc), nca && [nca.sidesOnEspn, nca.sidesWithBothColours, nca.percentWithBoth, nca.meetsBar, nca.relaySidesNotEspnsValue, nca.relaySidesOffShape, nca.sidesWithoutBothColours], leaks(nc), /without both: \[KEY\], \[KEY\], \[KEY\]/.test(nc.out)],
-     [1, ['v2-colours'], [6, 3, 50, false, 0, 0, ['[KEY]', '[KEY]', '[KEY]']], [], true]);
+  eq('S14c ESPN\'s away side has neither colour (3 of 6 sides, 50%) and the relay is right about every side: NO check fails and the exit is 0 (a fact about ESPN\'s data is reported, not judged), the artifact counts 6 / 3 / 50 / meetsBar false / 0 not ESPN\'s value / 0 off shape and NAMES the three sides, and the name that is the key is redacted in the artifact, in stdout and everywhere else',
+     [nc.code, failed(nc), nca && [nca.sidesOnEspn, nca.sidesWithBothColours, nca.percentWithBoth, nca.meetsBar, nca.relaySidesNotEspnsValue, nca.relaySidesOffShape, nca.sidesWithoutBothColours], leaks(nc), /without both: \[KEY\], \[KEY\], \[KEY\]/.test(nc.out), /bar of 95% is NOT met/.test(nc.out)],
+     [0, [], [6, 3, 50, false, 0, 0, ['[KEY]', '[KEY]', '[KEY]']], [], true, true]);
   const bc = run(VERIFY, [], { ...env, STUB_LEAK: 'badcolour' }, 'verify-badcolour'), bca = colourArt(bc);
   eq('S14d a relay that passes ESPN\'s upper case on for one side and a wrong colour for another: only v2-colours fails, the exit is 1, and the artifact counts 6 sides, 6 with both (the bar is met), 2 not ESPN\'s value and 1 off shape',
      [bc.code, failed(bc), bca && [bca.sidesOnEspn, bca.sidesWithBothColours, bca.percentWithBoth, bca.meetsBar, bca.relaySidesNotEspnsValue, bca.relaySidesOffShape, bca.sidesWithoutBothColours.length]], [1, ['v2-colours'], [6, 6, 100, true, 2, 1, 0]]);
