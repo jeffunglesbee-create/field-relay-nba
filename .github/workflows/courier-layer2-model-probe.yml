@@ -1,0 +1,43 @@
+name: Courier Layer 2 model probe
+
+# Dispatch-only, NO schedule. Answers, once per dispatch, whether field-claude-proxy answers an IMAGE request for the model id the Courier's /layer2 handler will send, from the Courier's
+# own origin, with a retired id and a text-only request as its two controls (scripts/courier-layer2-model-probe.mjs; its header lists the plan and the exit codes). Four requests, each
+# max_tokens 16: a handful of tokens in total. The owner chose Haiku on 2026-12-07; this reads the id BEFORE the Courier is edited (docs/CC-CMD-2026-12-03-courier-layer2-hop-1042.md, Task 3).
+#
+# Exit 0: both controls fired and the candidate answered with a reply. 1: not observable. 2: a control answered and did not fire. 3: the controls fired and the candidate did not answer.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# One run at a time: every run writes outbox/courier-layer2-model-probe-latest.txt, a fixed name, so overlapping dispatches would conflict on it.
+concurrency:
+  group: courier-layer2-model-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: The instrument proves itself first
+        run: node scripts/courier-layer2-model-probe.mjs --self-test
+      - name: Measure
+        run: |
+          node scripts/courier-layer2-model-probe.mjs 2>&1 | tee outbox/courier-layer2-model-probe-latest.txt
+          exit ${PIPESTATUS[0]}
+      # The repo's one commit-with-retry loop (scripts/probe-commit-retry.sh): a conflict on a regenerated -latest.txt keeps THIS run's copy, a rebase that cannot resolve is aborted to a clean
+      # branch, a pathspec that matches nothing is skipped (a run whose only artifact is its log still commits it), and success is the push itself, never where HEAD is.
+      - name: Commit the artifact
+        if: always()
+        env:
+          PROBE_AUTHOR_NAME: courier-layer2-model-probe
+          PROBE_AUTHOR_EMAIL: actions@github.com
+          PROBE_PATHS: outbox/courier-layer2-model-probe-latest.txt
+        run: |
+          bash scripts/probe-commit-retry.sh "probe: the Courier's Layer 2 model id, what the proxy answers"

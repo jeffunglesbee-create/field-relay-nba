@@ -366,6 +366,14 @@ jobs:
           node scripts/nhl-leaders-probe.mjs --self-test
           node scripts/mutate-nhl-leaders-probe.mjs
 
+      # The Courier Layer 2 model probe (2026-12-07, docs/CC-CMD-2026-12-03-courier-layer2-hop-1042.md, Task 3): the instrument that reads whether field-claude-proxy answers an image request
+      # for the id the Courier will send. Its self-test runs the REAL script as a child process against a stub proxy (eight worlds, each with its exit code and coverage line), and the 28
+      # mutants must each turn that red. The live answers are read by courier-layer2-model-probe.yml on a runner; the stub is not the proxy or Anthropic.
+      - name: Courier Layer 2 model probe - it runs against a stub proxy, its controls can fail, and the mutants turn it red
+        run: |
+          node scripts/courier-layer2-model-probe.mjs --self-test
+          node scripts/mutate-courier-layer2-model-probe.mjs
+
       # relayFetch's cache key (2026-12-04, docs/CC-CMD-2026-12-04-relayfetch-cache-key.md): the answer the helper builds is stored under the target URL plus a marker, never under the bare URL its
       # upstream fetch is filled under. The real src/cache-helpers.js runs over a model of the platform in five worlds (the platform's fill sharing the Cache API's keyspace or not; the relay's put
       # landing, overwritten or doing nothing), and the 22 mutants must each turn it red on exactly the assertions declared before the first run. The model is not the platform: the live look is
