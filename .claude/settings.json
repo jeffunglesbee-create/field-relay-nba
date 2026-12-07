@@ -18,6 +18,41 @@
             "statusMessage": "Checking staged CC-CMD status lines"
           }
         ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat >> /tmp/hook-probe-unfiltered.log; echo >> /tmp/hook-probe-unfiltered.log",
+            "timeout": 10,
+            "statusMessage": "PROBE unfiltered (temporary, see docs/CC-CMD-2026-10-18-relay-governance-guards.md Task 5)"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat >> /tmp/hook-probe-if-nospace.log; echo >> /tmp/hook-probe-if-nospace.log",
+            "timeout": 10,
+            "statusMessage": "PROBE if-nospace (temporary, see docs/CC-CMD-2026-10-18-relay-governance-guards.md Task 5)",
+            "if": "Bash(git commit*)"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat >> /tmp/hook-probe-if-space.log; echo >> /tmp/hook-probe-if-space.log",
+            "timeout": 10,
+            "statusMessage": "PROBE if-space (temporary, see docs/CC-CMD-2026-10-18-relay-governance-guards.md Task 5)",
+            "if": "Bash(git commit *)"
+          }
+        ]
       }
     ]
   }
