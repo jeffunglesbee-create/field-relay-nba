@@ -55,6 +55,7 @@ The CFB **seeder** writing a note for a new row. Blocked by: no CFB game day see
 
 - Item 3: one date (2026-12-03), one board. Item 2: one moment, one season, the route and not the R2 object directly. Item 5: the CFB seeder path was live-proven on 2026-12-06 (above; ESPN's board for 2026-12-04 not read); the CBB seeder path is (3 notes on 2026-12-04 rows, written before the backfill existed).
 - 12 teams show 3 games inside the 4-week window; the cause was not checked.
+- Item 2, the first scheduled run (2026-12-07 07:30 UTC): NOT happened as of 09:03Z. field-tonight's `nfl-team-epa-recent.yml` has one run (the 2026-12-03 dispatch); jubilant's `0 7 * * 1` job landed 9h32m to 12h46m late on the last three Mondays; `recent.updated` in live-verify run 47785915800 is still 2026-12-03T20:18Z. Late or dropped is not established; re-check armed for 2026-12-07T21:00Z. Detail: the CC-CMD, "Port to field-tonight", Follow-up 2026-12-07.
 - Local guard sweep: 50 of 51 passed; `mutate-odds-label-split.mjs` showed 1 harness error in the sweep and 27 of 27 alone. The cause is not established (candidate: my removal of stale `src/.mutant-*` files during the sweep). `guards.yml` on `36e54fe` is the CI answer and was still running when this was written.
 
 ## Open for the owner (nothing here is mine to close)
