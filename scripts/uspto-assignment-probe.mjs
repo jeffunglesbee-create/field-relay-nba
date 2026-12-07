@@ -43,26 +43,33 @@ for (const h of ['assignmentcenter.uspto.gov', 'assignment-api.uspto.gov', 'pate
 // routes it calls rather than guess them.
 const discovery = { pages: [], scripts: [], routes: [] };
 const routeSet = new Set();
-for (const pageUrl of ['https://assignmentcenter.uspto.gov/', 'https://assignmentcenter.uspto.gov/ipas/search/']) {
+// Run 5: the root main bundle is a 255-byte stub that loads chunks, and the /ipas/search/ copies are the HTML shell
+// again. So: take the scripts from the ROOT page only and follow every relative .js reference breadth-first.
+{
+  const root = 'https://assignmentcenter.uspto.gov/';
+  const queue = [], seen = new Set();
   try {
-    const r = await fetch(pageUrl, { headers: { 'User-Agent': UA }, redirect: 'follow', signal: AbortSignal.timeout(30000) });
+    const r = await fetch(root, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(30000) });
     const html = await r.text();
-    const srcs = [...html.matchAll(/<script[^>]+src="([^"]+)"/gi)].map(m => new URL(m[1], pageUrl).href);
-    discovery.pages.push({ pageUrl, status: r.status, bytes: html.length, scripts: srcs.length });
-    for (const src of srcs.slice(0, 12)) {
-      try {
-        const jr = await fetch(src, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(30000) });
-        const js = await jr.text();
-        discovery.scripts.push({ src, status: jr.status, bytes: js.length });
-        // Run 4 found 0 routes with a narrow pattern. Take every short quoted string that mentions api or
-        // public or assignment, and keep the app's own sentence about reel/frame too.
-        for (const m of js.matchAll(/["'`]([^"'`\s]{3,140})["'`]/g)) {
-          const v = m[1];
-          if (/(?:^|\/)(?:api|public|ipas)(?:\/|$)|\/api\/|assignment|reel|download/i.test(v) && /[\/]/.test(v)) routeSet.add(v);
-        }
-      } catch (e) { discovery.scripts.push({ src, error: String(e.message) }); }
-    }
-  } catch (e) { discovery.pages.push({ pageUrl, error: String(e.message) }); }
+    discovery.pages.push({ pageUrl: root, status: r.status, bytes: html.length });
+    for (const m of html.matchAll(/(?:src|href)="([^"]+\.js)"/gi)) queue.push(new URL(m[1], root).href);
+  } catch (e) { discovery.pages.push({ pageUrl: root, error: String(e.message) }); }
+  while (queue.length && seen.size < 60) {
+    const src = queue.shift();
+    if (seen.has(src)) continue;
+    seen.add(src);
+    try {
+      const jr = await fetch(src, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(30000) });
+      const js = await jr.text();
+      discovery.scripts.push({ src, status: jr.status, bytes: js.length });
+      if (/^\s*<!doctype|^\s*<html/i.test(js)) continue;
+      for (const m of js.matchAll(/["'`]((?:\.{1,2}\/)?[A-Za-z0-9_\-]+\.js)["'`]/g)) queue.push(new URL(m[1], src).href);
+      for (const m of js.matchAll(/["'`]([^"'`\s]{3,160})["'`]/g)) {
+        const v = m[1];
+        if (/(?:^|\/)(?:api|public|ipas)(?:\/|$)|\/api\/|assignment|reel|download|search/i.test(v) && /[\/]/.test(v) && !/\.(?:css|svg|png|woff2?)$/i.test(v)) routeSet.add(v);
+      }
+    } catch (e) { discovery.scripts.push({ src, error: String(e.message) }); }
+  }
 }
 discovery.routes = [...routeSet].sort();
 
