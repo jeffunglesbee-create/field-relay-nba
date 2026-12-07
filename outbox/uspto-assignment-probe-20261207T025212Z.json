@@ -1,0 +1,283 @@
+{
+  "probedAt": "2026-12-07T02:52:12.891Z",
+  "summary": {
+    "reachability": [
+      "assignment-api.uspto.gov: dns=ENOTFOUND status=null ENOTFOUND",
+      "assignment.uspto.gov: dns=ENOTFOUND status=null ENOTFOUND",
+      "patentcenter.uspto.gov: dns=12 addr status=403 ",
+      "ppubs.uspto.gov: dns=2 addr status=404 ",
+      "data.uspto.gov: dns=4 addr status=200 ",
+      "api.uspto.gov: dns=2 addr status=403 ",
+      "search.patentsview.org: dns=ENOTFOUND status=null ENOTFOUND",
+      "patents.google.com: dns=7 addr status=200 "
+    ],
+    "asked": 12,
+    "answered200WithContent": 0,
+    "perTarget": {
+      "'446": {
+        "answered": 0,
+        "mentionsRuwt": false
+      },
+      "'427": {
+        "answered": 0,
+        "mentionsRuwt": false
+      },
+      "'326": {
+        "answered": 0,
+        "mentionsRuwt": false
+      },
+      "control (not RUWT)": {
+        "answered": 0,
+        "mentionsRuwt": false
+      }
+    },
+    "controlValid": false,
+    "done": false,
+    "coverage": "asked 12 requests (4 patents x 1 endpoint x 3 Accept headers); 0 answered 200 with content"
+  },
+  "reach": [
+    {
+      "host": "assignment-api.uspto.gov",
+      "dnsError": "ENOTFOUND",
+      "status": null,
+      "error": "fetch failed",
+      "cause": {
+        "code": "ENOTFOUND",
+        "message": "getaddrinfo ENOTFOUND assignment-api.uspto.gov"
+      }
+    },
+    {
+      "host": "assignment.uspto.gov",
+      "dnsError": "ENOTFOUND",
+      "status": null,
+      "error": "fetch failed",
+      "cause": {
+        "code": "ENOTFOUND",
+        "message": "getaddrinfo ENOTFOUND assignment.uspto.gov"
+      }
+    },
+    {
+      "host": "patentcenter.uspto.gov",
+      "dns": [
+        "3.169.173.52",
+        "3.169.173.22",
+        "3.169.173.68",
+        "3.169.173.58",
+        "2600:9000:2858:800:5:994b:94c0:93a1",
+        "2600:9000:2858:6600:5:994b:94c0:93a1",
+        "2600:9000:2858:4000:5:994b:94c0:93a1",
+        "2600:9000:2858:2400:5:994b:94c0:93a1",
+        "2600:9000:2858:c400:5:994b:94c0:93a1",
+        "2600:9000:2858:3000:5:994b:94c0:93a1",
+        "2600:9000:2858:b000:5:994b:94c0:93a1",
+        "2600:9000:2858:9200:5:994b:94c0:93a1"
+      ],
+      "status": 403,
+      "location": null,
+      "contentType": "text/html"
+    },
+    {
+      "host": "ppubs.uspto.gov",
+      "dns": [
+        "44.208.238.19",
+        "34.232.112.149"
+      ],
+      "status": 404,
+      "location": null,
+      "contentType": "text/plain; charset=utf-8"
+    },
+    {
+      "host": "data.uspto.gov",
+      "dns": [
+        "3.163.24.74",
+        "3.163.24.111",
+        "3.163.24.64",
+        "3.163.24.126"
+      ],
+      "status": 200,
+      "location": null,
+      "contentType": "text/html"
+    },
+    {
+      "host": "api.uspto.gov",
+      "dns": [
+        "32.201.218.91",
+        "34.198.89.237"
+      ],
+      "status": 403,
+      "location": null,
+      "contentType": "application/json"
+    },
+    {
+      "host": "search.patentsview.org",
+      "dnsError": "ENOTFOUND",
+      "status": null,
+      "error": "fetch failed",
+      "cause": {
+        "code": "ENOTFOUND",
+        "message": "getaddrinfo ENOTFOUND search.patentsview.org"
+      }
+    },
+    {
+      "host": "patents.google.com",
+      "dns": [
+        "108.177.98.102",
+        "108.177.98.101",
+        "108.177.98.139",
+        "108.177.98.113",
+        "108.177.98.100",
+        "108.177.98.138",
+        "2607:f8b0:400a:808::200e"
+      ],
+      "status": 200,
+      "location": null,
+      "contentType": "text/html"
+    }
+  ],
+  "results": [
+    {
+      "target": "'446",
+      "number": "9421446",
+      "url": "https://assignment-api.uspto.gov/patent/lookup?query=9421446&filter=PatentNumber",
+      "accept": "application/json",
+      "status": null,
+      "error": "fetch failed",
+      "cause": {
+        "code": "ENOTFOUND",
+        "message": "getaddrinfo ENOTFOUND assignment-api.uspto.gov"
+      }
+    },
+    {
+      "target": "'446",
+      "number": "9421446",
+      "url": "https://assignment-api.uspto.gov/patent/lookup?query=9421446&filter=PatentNumber",
+      "accept": "application/xml",
+      "status": null,
+      "error": "fetch failed",
+      "cause": {
+        "code": "ENOTFOUND",
+        "message": "getaddrinfo ENOTFOUND assignment-api.uspto.gov"
+      }
+    },
+    {
+      "target": "'446",
+      "number": "9421446",
+      "url": "https://assignment-api.uspto.gov/patent/lookup?query=9421446&filter=PatentNumber",
+      "accept": "text/html",
+      "status": null,
+      "error": "fetch failed",
+      "cause": {
+        "code": "ENOTFOUND",
+        "message": "getaddrinfo ENOTFOUND assignment-api.uspto.gov"
+      }
+    },
+    {
+      "target": "'427",
+      "number": "9744427",
+      "url": "https://assignment-api.uspto.gov/patent/lookup?query=9744427&filter=PatentNumber",
+      "accept": "application/json",
+      "status": null,
+      "error": "fetch failed",
+      "cause": {
+        "code": "ENOTFOUND",
+        "message": "getaddrinfo ENOTFOUND assignment-api.uspto.gov"
+      }
+    },
+    {
+      "target": "'427",
+      "number": "9744427",
+      "url": "https://assignment-api.uspto.gov/patent/lookup?query=9744427&filter=PatentNumber",
+      "accept": "application/xml",
+      "status": null,
+      "error": "fetch failed",
+      "cause": {
+        "code": "ENOTFOUND",
+        "message": "getaddrinfo ENOTFOUND assignment-api.uspto.gov"
+      }
+    },
+    {
+      "target": "'427",
+      "number": "9744427",
+      "url": "https://assignment-api.uspto.gov/patent/lookup?query=9744427&filter=PatentNumber",
+      "accept": "text/html",
+      "status": null,
+      "error": "fetch failed",
+      "cause": {
+        "code": "ENOTFOUND",
+        "message": "getaddrinfo ENOTFOUND assignment-api.uspto.gov"
+      }
+    },
+    {
+      "target": "'326",
+      "number": "10328326",
+      "url": "https://assignment-api.uspto.gov/patent/lookup?query=10328326&filter=PatentNumber",
+      "accept": "application/json",
+      "status": null,
+      "error": "fetch failed",
+      "cause": {
+        "code": "ENOTFOUND",
+        "message": "getaddrinfo ENOTFOUND assignment-api.uspto.gov"
+      }
+    },
+    {
+      "target": "'326",
+      "number": "10328326",
+      "url": "https://assignment-api.uspto.gov/patent/lookup?query=10328326&filter=PatentNumber",
+      "accept": "application/xml",
+      "status": null,
+      "error": "fetch failed",
+      "cause": {
+        "code": "ENOTFOUND",
+        "message": "getaddrinfo ENOTFOUND assignment-api.uspto.gov"
+      }
+    },
+    {
+      "target": "'326",
+      "number": "10328326",
+      "url": "https://assignment-api.uspto.gov/patent/lookup?query=10328326&filter=PatentNumber",
+      "accept": "text/html",
+      "status": null,
+      "error": "fetch failed",
+      "cause": {
+        "code": "ENOTFOUND",
+        "message": "getaddrinfo ENOTFOUND assignment-api.uspto.gov"
+      }
+    },
+    {
+      "target": "control (not RUWT)",
+      "number": "9000000",
+      "url": "https://assignment-api.uspto.gov/patent/lookup?query=9000000&filter=PatentNumber",
+      "accept": "application/json",
+      "status": null,
+      "error": "fetch failed",
+      "cause": {
+        "code": "ENOTFOUND",
+        "message": "getaddrinfo ENOTFOUND assignment-api.uspto.gov"
+      }
+    },
+    {
+      "target": "control (not RUWT)",
+      "number": "9000000",
+      "url": "https://assignment-api.uspto.gov/patent/lookup?query=9000000&filter=PatentNumber",
+      "accept": "application/xml",
+      "status": null,
+      "error": "fetch failed",
+      "cause": {
+        "code": "ENOTFOUND",
+        "message": "getaddrinfo ENOTFOUND assignment-api.uspto.gov"
+      }
+    },
+    {
+      "target": "control (not RUWT)",
+      "number": "9000000",
+      "url": "https://assignment-api.uspto.gov/patent/lookup?query=9000000&filter=PatentNumber",
+      "accept": "text/html",
+      "status": null,
+      "error": "fetch failed",
+      "cause": {
+        "code": "ENOTFOUND",
+        "message": "getaddrinfo ENOTFOUND assignment-api.uspto.gov"
+      }
+    }
+  ]
+}
