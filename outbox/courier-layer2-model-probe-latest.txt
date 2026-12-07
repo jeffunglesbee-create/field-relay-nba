@@ -1,0 +1,8 @@
+  M-NEW        candidate         200   answered         model claude-haiku-5-5 +image  reply "OK"
+  M-OLD-HAIKU  informational     200   answered         model claude-haiku-4-5-20251001 +image  reply "OK"
+  M-TEXT       positive-control  200   answered         model claude-haiku-5-5  reply "OK"
+  M-RETIRED    negative-control  404   model-not-found  model claude-sonnet-4-20250514 +image
+               body {"type":"error","error":{"type":"not_found_error","message":"model: claude-sonnet-4-20250514 was not found. It was retired on 2026-06-15. See https://platform.claude.com/docs/en/about-claude/model-dep
+
+COVERAGE: 4 of 4 requests answered; states {"answered":3,"model-not-found":1}
+VERDICT: both controls fired and claude-haiku-5-5 answered an image request with a reply. This probe decides one thing, whether the id is usable through this proxy with an image.
