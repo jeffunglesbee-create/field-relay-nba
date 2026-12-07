@@ -783,7 +783,7 @@ jobs:
       # This step runs the hook the way Claude Code does, in a throwaway repo (10 scenarios, 15 checks) and proves the test can
       # fail with 7 mutants. It does not run the hook inside a live Claude Code session; the hook covers sessions in this
       # repository, not commits made through other tools, which the step above still catches afterwards.
-      - name: the CC-CMD status hook SCRIPT blocks a bad status (delivery inside Claude Code is unverified, see the CC-CMD addendum)
+      - name: the CC-CMD status hook SCRIPT blocks a bad status (delivery inside Claude Code was measured in fresh sessions, see the CC-CMD addendum, Tasks 4 to 7)
         if: always()
         run: node scripts/test-hook-cc-cmd-status.mjs
 

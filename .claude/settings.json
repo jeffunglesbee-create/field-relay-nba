@@ -17,17 +17,6 @@
             "statusMessage": "Checking staged CC-CMD status lines"
           }
         ]
-      },
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "{ echo \"--- $(date -u +%T) PROJECT_DIR=[$CLAUDE_PROJECT_DIR]\"; bash -x \"$CLAUDE_PROJECT_DIR\"/scripts/hook-cc-cmd-status.sh; echo \"rc=$?\"; } >> /tmp/hook-probe-trace.log 2>&1; exit 0",
-            "timeout": 30,
-            "statusMessage": "PROBE trace (temporary, Task 7 of the governance-guards CC-CMD addendum)"
-          }
-        ]
       }
     ]
   }
