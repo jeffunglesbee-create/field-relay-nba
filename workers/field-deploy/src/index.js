@@ -184,7 +184,7 @@ export default {
               'Origin':'https://field-deploy.jeffunglesbee.workers.dev',
             },
             body: JSON.stringify({
-              model:'claude-sonnet-4-20250514', max_tokens:512,
+              model:'claude-haiku-4-5-20251001', max_tokens:512,
               system:'You are reviewing screenshots of FIELD, a sports intelligence PWA, for layout problems. Be specific. When the layout looks correct, say so clearly.',
               messages:[{ role:'user', content:[
                 { type:'image', source:{ type:'base64', media_type:'image/png', data:imgB64 }},
@@ -200,7 +200,7 @@ export default {
           results.push({ width, verdict, review });
         } catch(e) { results.push({width, verdict:'ERROR', review:`Request failed: ${e.message}`}); }
       }
-      return jr({ ok:true, results, model:'claude-sonnet-4-20250514', via:'field-claude-proxy', repo:oidc.repository });
+      return jr({ ok:true, results, model:'claude-haiku-4-5-20251001', via:'field-claude-proxy', repo:oidc.repository });
     }
 
     return new Response('Not found',{status:404});
