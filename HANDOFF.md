@@ -1,5 +1,15 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-07 (tennis draw 409 behind a Live now link) — closed; integration state recorded
+
+**Branch:** main · `src/` changed 2026-12-03 (`tennis-draw-twins.js` and the draw route), deployed then. **Session docs:** outbox/cc-session-2026-12-03-tennis-draw-409.md, -tennis-draw-twins.md, -tennis-409-wording.md (all three found on Drive 2026-12-07). **Spec:** docs/CC-CMD-2026-12-03-tennis-draw-409-live-link.md (Status DONE; closing decisions at its end).
+
+- **Relay contract:** `GET /bsd/tennis/draw?tournament=<id>[&season=<YYYY>]` -> 200 with `anomalies[]`; new additive kind `supersededScheduledRowsExcluded` `{matches, rows:[{id, supersededBy}]}` (CONTRACTS.md, synced to jubilant-bassoon `1205d5c`). 409 `a player appears twice in one round` carries `why` and `likelyCause` naming two causes.
+- **Client consumers:** field-tonight `Draw.explainFailure` shows the relay's reason for a refused draw (2a305ca). jubilant-bassoon `src/legacy/field.js` ~33230 renders the new kind as `supersededScheduledRowsExcluded: <n>` (escaped, harmless); a one-line sentence is a KNOWN GAP, not built.
+- **Integration status:** VERIFIED live 2026-12-03 for 216, 915, 367 (200 with the anomaly). Census 2026-12-07 (field-tonight run 47765712612): 0 of 41 active tournaments refused. Deployed probe 2026-12-07 (run 47765712572): PASS, links AGREE. Deployed worker contains the new 409 text (read 2026-12-07).
+- **Not established:** the new 409 wording on a live refused draw (none refused); the 906 link disagreement; `postponed`/`interrupted` twins (0 occurred in 7 days; the rule counts them as played, `tennis-draw-twins.js:11`); the 753 tournaments outside the 7-day active set (VOID, decided).
+- **Known mismatch:** none in field names. BSD's rate limit is unmeasured (its own pages say 7,500/day and 100 req/day).
+
 ## SESSION CLOSE-OUT — 2026-12-07 (RUWT, option C) — the relay no longer originates any crunch push; the counsel brief is at revision 19
 
 **Branch:** main · `src/` changed (`bb0a75c5`), deployed in run 47756366583 (success). **Session doc:** outbox/cc-session-2026-12-06-ruwt-licence-addendum.md, Update 12 (spec: docs/CC-CMD-2026-10-14-push-cron-gambit-path.md, "Ruling 2026-12-07 (owner), third set" and "Option C: done-condition results")
