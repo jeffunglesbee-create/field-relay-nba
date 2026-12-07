@@ -38,6 +38,40 @@ for (const h of ['assignmentcenter.uspto.gov', 'assignment-api.uspto.gov', 'pate
   reach.push(row);
 }
 
+// DISCOVERY (run 3 measured: the download route answers a structured JSON 404, "No reel/frame found", for the
+// control too, so the path shape is wrong or the document is not public). Read the app's own JavaScript for the
+// routes it calls rather than guess them.
+const discovery = { pages: [], scripts: [], routes: [] };
+const routeSet = new Set();
+for (const pageUrl of ['https://assignmentcenter.uspto.gov/', 'https://assignmentcenter.uspto.gov/ipas/search/']) {
+  try {
+    const r = await fetch(pageUrl, { headers: { 'User-Agent': UA }, redirect: 'follow', signal: AbortSignal.timeout(30000) });
+    const html = await r.text();
+    const srcs = [...html.matchAll(/<script[^>]+src="([^"]+)"/gi)].map(m => new URL(m[1], pageUrl).href);
+    discovery.pages.push({ pageUrl, status: r.status, bytes: html.length, scripts: srcs.length });
+    for (const src of srcs.slice(0, 12)) {
+      try {
+        const jr = await fetch(src, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(30000) });
+        const js = await jr.text();
+        discovery.scripts.push({ src, status: jr.status, bytes: js.length });
+        for (const m of js.matchAll(/["'`](\/?(?:ipas\/)?(?:search\/)?api\/v\d\/[A-Za-z0-9_\/\-{}$.:?=&]*)["'`]/g)) routeSet.add(m[1]);
+        for (const m of js.matchAll(/["'`]([A-Za-z0-9_\/\-]*public\/[A-Za-z0-9_\/\-{}$.:?=&]*)["'`]/g)) routeSet.add(m[1]);
+      } catch (e) { discovery.scripts.push({ src, error: String(e.message) }); }
+    }
+  } catch (e) { discovery.pages.push({ pageUrl, error: String(e.message) }); }
+}
+discovery.routes = [...routeSet].sort();
+
+// The control, asked several ways, to tell "wrong path shape" from "not public".
+const variants = [];
+for (const rf of ['066070/0442', '66070/442', '066070/442']) {
+  for (const tail of ['download/patent', 'download/patents', 'download']) {
+    const url = `https://assignmentcenter.uspto.gov/ipas/search/api/v2/public/${tail}/${rf}`;
+    try { const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: '*/*' }, signal: AbortSignal.timeout(30000) }); const b = Buffer.from(await r.arrayBuffer()); variants.push({ url, status: r.status, ct: r.headers.get('content-type'), bytes: b.length, head: b.slice(0, 90).toString('utf8').replace(/\s+/g, ' ') }); }
+    catch (e) { variants.push({ url, error: String(e.message) }); }
+  }
+}
+
 const results = [];
 for (const d of DOCS) {
   const url = `https://assignmentcenter.uspto.gov/ipas/search/api/v2/public/download/patent/${d.rf}`;
@@ -82,9 +116,11 @@ summary.coverage = `asked ${results.length} downloads (2 for RUWT patents' reel/
 summary.done = summary.controlValid && results.filter(r => !r.control).every(r => r.mentionsRuwt);
 
 const out = `outbox/uspto-assignment-probe-${ts}.json`;
-fs.writeFileSync(out, JSON.stringify({ probedAt: new Date().toISOString(), summary, reach, results: results.map(({ text, ...r }) => r) }, null, 2));
+fs.writeFileSync(out, JSON.stringify({ probedAt: new Date().toISOString(), summary, reach, discovery, variants, results: results.map(({ text, ...r }) => r) }, null, 2));
 console.log(summary.reachability.join('\n'));
 console.log(summary.coverage);
 console.log(JSON.stringify(summary.perDocument));
+console.log('discovered routes:', discovery.routes.length, discovery.routes.slice(0, 40).join(' | '));
+console.log('variants:', variants.map(v => v.status + ' ' + v.url.split('/public/')[1]).join(' ; '));
 console.log('controlValid:', summary.controlValid, ' done:', summary.done);
 console.log('wrote', out);
