@@ -306,3 +306,6 @@ for(const q of [1,2,3,4]){
 console.log("heading found:",!!m,"| checked 4 questions");
 process.exit(bad||!m?1:0)'
 ```
+
+**The brief is also in the repository (2026-12-07, owner: "commit to the repo").** `outbox/counsel-brief-us9421446-2026-12-07.md` is a snapshot of the Claude Doc, revision 16. The Doc stays the source and this is the copy; if they differ, the Doc governs until a newer snapshot is committed. Its header says what was checked (the five claim blockquotes against the saved Google Patents text, 5 of 5; the rule quotes against the ADR file, 4 of 4; every line cite read) and what was not (the other prose, compared by eye). It has not been sent to anyone.
+

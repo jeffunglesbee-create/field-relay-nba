@@ -123,3 +123,9 @@ The condition: a heading "Counsel's answers (Task 1 (b))" holding, for each of Q
 
 Flagged, no view taken: whether counsel's own words may be committed to the repository is for counsel and the owner; an answer line may hold a pointer instead of the text.
 
+## Update 9 (2026-12-07): the counsel brief is committed
+
+Owner: "commit to the repo". The brief existed only as a Claude Doc, so it is now `outbox/counsel-brief-us9421446-2026-12-07.md`, a snapshot of Doc revision 16 with a provenance header. Checks run before committing, each with its coverage: claim text 5 of 5 blockquotes found in `outbox/us9421446b2-google-patents-fetch-2026-12-06.txt` (red on a changed word, a dropped character, a missing heading); rule quotes 4 of 4 found in jubilant-bassoon `docs/ADR-002-CONTEXT.md` (a deliberately altered quote was not found); every line cite read against source. The first version of the snapshot failed the citation ratchet (11 bare against a budget of 9): two cites in the "Pin callers" paragraph had no quoted fragment beside them. I fixed that at the source, in the Doc, by adding the fragments there, so the two copies agree.
+
+One error of mine in the Doc: my first edit for that inserted the two fragments as two new paragraphs instead of inline. I read the doc back, deleted both, and rewrote the paragraph whole; the read-back shows the fragments inline and nothing stray. The Doc's anchored comment (on the licence line) is not in the snapshot.
+
