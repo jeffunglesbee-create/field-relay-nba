@@ -9,7 +9,7 @@
 - **Why two deploys were red first:** 47724475610 and 47725587103 both failed at the citation ratchet (bare 11, budget 9), fixed by `ee55d9c3`. I measured the second one's failure on its tree before it got there; a cancel of it was refused by the permission classifier and I let it end.
 - **CBB team colours, Task 0:** 70 of 82 sides carry both ESPN colours = 85.4%, below the CC-CMD's 95% bar (board 2026-12-06, one day, two reads of the same board: runs 47727289634 and 47729010782). The relay is right on every side; the bar is reported in the verifier (`0cc26e5d`), not judged. The decision whether ESPN's colours stand is the owner's.
 - **Datamuse:** the owner ruled option (e) stands; the CC-CMD records it and numbers Task 5 (retire `/datamuse/words`, needs the owner's route authorization). Task 3 is closed as a decision.
-- **Observed, not root-caused:** jubilant's Playwright job fails F05/F13 (broadcast chips) since 2026-12-07T00:45Z with no deploying commit in the window (session doc; Task 7 of the jubilant layer1-layer3 CC-CMD).
+- **Observed, not root-caused:** jubilant's Playwright job fails F05/F13 (broadcast chips) since 2026-12-07T00:45Z with no deploying commit in the window (session doc; Task 10 of the jubilant layer1-layer3 CC-CMD).
 - **For the owner:** (1) is "ESPN's colours, plain cards where a side has none" acceptable at 85.4%? (2) authorize removing `/datamuse/words` (Task 5)? (3) name the model for the movers brief (Courier CC-CMD Task 4).
 
 ## SESSION CLOSE-OUT — 2026-12-06 (handoff verification) — the deploy had been red for one stale mutant anchor; two anchors re-anchored, the colour fields now have a check and 15 mutants
