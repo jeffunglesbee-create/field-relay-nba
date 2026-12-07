@@ -251,3 +251,24 @@ returns four lines: `:2686` (`manAdvantage: null`, where the live situation is b
 **Task 5, status.** The relay half is done, and it covers more than the two comments Task 5 named: the same file's header line "Drama computation, CRUNCH TIME detection, watch verdicts — all browser-side", the WOW 2 feature line and two comments in `_fanoutCrunch` said the same untrue thing, so they are corrected in the same commit. **The client half stays staged**: `jubilant-bassoon/sw.js`, "No composite value, no server-side threshold — the originating client made the determination", is still untrue of pushes from `/crunch` (`added_time` and `man_advantage` test the score margin on the relay). Blocked by cost, as before: a comment-only `sw.js` change costs a `SW_VERSION` bump in `index.html` and `sw.js` and a client deploy. Unblocked at the next client commit that is made anyway. Verify then: `grep -n "the originating client made the determination" sw.js` returns nothing.
 
 **Done condition (Rule 89), checked after deploy:** (1) the relay deploy run for the commit concludes `success`; (2) the deployed worker source contains `CRUNCH_PUSH_CONDITIONS.includes(crunchCondition)`; (3) `/v2/games` still serves `_crunch: "late_deficit"` on a live soccer game with a lead after minute 60, if one is live (coverage stated with the result). The manifest below is filled in after those.
+
+### Manifest, Ruling 2026-12-07 (filled in after the deploy)
+
+| item | result |
+|---|---|
+| relay commit | `07711090` on `main` (the `CRUNCH_PUSH_CONDITIONS` gate, the `game-do.js` comments, check 7 in `scripts/check-push-cron-live-absence.mjs`) |
+| client note | jubilant-bassoon `287629c7`, the ADR-002-CONTEXT paragraph for this ruling |
+| first deploy run | `47725587103` (the push of `07711090`): **failure** at the step "doc citations are anchored, not just numbered". Not at this change: the step "The push cron's live-game half stays absent, and says so" passed in that run, and the parent commit `13e5719c` failed the same ratchet (11 bare against a budget of 9). Cause: `docs/CC-CMD-2026-12-03-courier-layer2-hop-1042.md` quoted `model:'claude-sonnet-4-20250514'` from `workers/field-deploy/src/index.js`, which `79a5f913` had changed to Haiku; another session corrected the document in `ee55d9c3`. |
+| deploy run that shipped it | `47729641433` (a dispatch at `c2fbe613`, which contains `07711090`): **success**, jobs `deploy` and `verify` both success |
+
+**Done condition, as run:**
+
+1. The relay deploy run concludes `success`: yes, `47729641433`.
+2. The deployed worker holds the gate: yes. `workers_get_worker_code` for `field-relay-nba` on 2026-12-07 (2,416,271 characters, searched by exact string, not read end to end) returns `var CRUNCH_PUSH_CONDITIONS = ["penalty_shootout", "man_advantage", "added_time"];`, `if (env3.GAME_DO && CRUNCH_PUSH_CONDITIONS.includes(crunchCondition))`, `crunchCondition = "late_deficit"` and `g._crunch = crunchCondition` once each, and `https://field/crunch` once. The bundle strips comments, so the `game-do.js` comment fix is verified from the committed source only.
+3. **STAGED:** `/v2/games` still serves `_crunch: "late_deficit"` on a live game. **Checked:** 4 soccer keys (`epl`, `mls`, `eflchamp`, `ucl`) at 02:16 UTC on 2026-12-07, each with `games: []`, so nothing was live and the pulled value was not observed. **Blocked by:** no soccer game live. **Unblocked when:** one is live after minute 60 with a lead. **Verify** (prints the games it checked, and asserts that a led game with no shots data carries a `_crunch`; a miss is explained only by the trailing side being a wide pregame favourite, so a miss is investigated):
+
+```
+curl -s "https://field-relay-nba.jeffunglesbee.workers.dev/v2/games?sport=epl" | node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8")); const live=d.games.filter(g=>g.state==="live"&&(g.situation?.elapsed||0)>60&&g.home.score!==g.away.score); console.log("checked",live.length,"live games with a lead after 60:",live.map(g=>g._crunch||null)); console.assert(live.filter(g=>g.situation.hasStats===false).every(g=>g._crunch),"a led live game after 60 with no shots data has no _crunch")'
+```
+
+**Task 5:** the relay half shipped in `47729641433`. The client half (`jubilant-bassoon/sw.js`) stays staged as written above.
