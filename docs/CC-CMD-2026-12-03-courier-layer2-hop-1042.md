@@ -5,6 +5,7 @@
 **Branch:** main. Commit directly; no feature branch, no PR.
 **Type:** A (a check that reports nothing, masked by a job that cannot fail the run)
 **Confidence gate:** >= 95 before any commit
+**Status (2026-12-07): DONE.** Layer 2 runs: 4 of 4 reviews answered PASS or FAIL on a deployed Courier (jubilant run 47733952054, job 146350921716; manifest `outbox/courier-layer2-verify-20261207.json`). Open items the addendum names: the movers brief (Task 4) and one real-or-misread FAIL at 820px.
 **Status (2026-12-06):** the 1042 is GONE and Layer 2 STILL DOES NOT RUN: a second finding, the Courier's model id
 is retired (TASK 3 below, held for the owner). **Original status:** FILED, not dispatched. The change is one compatibility flag in
 `workers/field-deploy/wrangler.toml`; this repo's CLAUDE.md says no wrangler
@@ -195,3 +196,11 @@ for another model, and no Haiku output has been read for it.
 `scripts/courier-layer2-model-probe.mjs` cannot test it as it stands; send it through `field-claude-proxy` as the J-layer sites do (one edit), then run that probe's pattern with the chosen id;
 (2) add a check that fails when `src/` or `workers/` holds a model id the probe reports `model-not-found` (the guard that would have caught all three sites); (3) read `/wc/brief/tournament`
 after a significant mover. **Done condition (Rule 90):** `grep -rn "claude-sonnet-4-20250514" src workers` prints nothing, and the check in (2) goes red on a copy that restores the string.
+
+## Result 2026-12-07 (after the deploy): Layer 2 runs. The done condition is met.
+
+Deploys, in order: 47724475610 (`79a5f913`) failed at "doc citations are anchored, not just numbered" (bare 11, budget 9; my re-quoted fragment of the old id vanished with the edit; fixed in `ee55d9c3`); 47725587103 (`07711090`, a commit with `79a5f913` as ancestor but without the fix) failed at the same step, which I measured on its tree before it got there (`check-doc-citations.mjs`: `FAIL  bare citations do not grow`); **47729641433 (workflow_dispatch, `c2fbe613`, contains the fix) succeeded**, so the Courier carrying `claude-haiku-4-5-20251001` is deployed. A request to cancel 47725587103 was refused by the permission classifier; I waited for it to end by itself.
+
+Then `smoke-and-verify.yml` on jubilant-bassoon by workflow_dispatch: **run 47733952054, job 146350921716**, step "AI Screenshot Review (Layer 2)": `360px: PASS`, `393px: PASS`, `820px: FAIL`, `1200px: PASS`, "Layer 2 complete: 3 pass, 1 fail (Courier OIDC)". Four of four answered, against four of four errors on 2026-12-06 (run 47713752784). Artifact: `outbox/courier-layer2-verify-20261207.json` (verbatim lines and the job id).
+
+**Not known:** whether the 820px FAIL (the model says the right panel LIVE INTELLIGENCE is nearly empty and the left pane's navigation is cramped and its section headers cut off) is a defect in the page or a misreading of one screenshot. The screenshot is in that run's "Layer 2 raw material" artifact and was not opened here. **Task 6 (new, numbered, Rule 87):** open that artifact's `vp-820.png`, compare it with what the page renders at 820px by the layer-1 tests (`docs/VIEWPORT-V4-SPEC.md` is the design contract for the breakpoint, in jubilant-bassoon), and say which it is. Done condition: a sentence in this document naming the screenshot's run and artifact and what the 820px right panel actually contained. The step is non-blocking by design (exit 0), so nothing is red because of it.

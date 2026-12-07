@@ -1,5 +1,17 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-07 — Courier Layer 2 runs on Haiku (3 PASS, 1 FAIL), the CBB colour coverage is 85.4%, Datamuse (e) is the owner's ruling
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · no file under `src/` changed. No Odds API credits spent. ESPN was read only by the workflows the owner named (`cbb-live-verify`, field-tonight `tonight-deployed-probe`); no Drive upload dispatched.
+**Session doc:** outbox/cc-session-2026-12-07-colours-verifier-and-courier-haiku.md (specs: docs/CC-CMD-2026-12-03-courier-layer2-hop-1042.md, DONE with Tasks 4 and 6 open; docs/CC-CMD-2026-12-03-datamuse-blocks-the-worker-egress.md, Task 1 decided, Task 5 numbered)
+
+- **Layer 2 runs:** relay deploy 47729641433 green, then jubilant run 47733952054 job 146350921716: 360 PASS, 393 PASS, 820 FAIL, 1200 PASS (`outbox/courier-layer2-verify-20261207.json`). The 820px FAIL is the model's reading of one screenshot, not opened here.
+- **Why two deploys were red first:** 47724475610 and 47725587103 both failed at the citation ratchet (bare 11, budget 9), fixed by `ee55d9c3`. I measured the second one's failure on its tree before it got there; a cancel of it was refused by the permission classifier and I let it end.
+- **CBB team colours, Task 0:** 70 of 82 sides carry both ESPN colours = 85.4%, below the CC-CMD's 95% bar (board 2026-12-06, one day, two reads of the same board: runs 47727289634 and 47729010782). The relay is right on every side; the bar is reported in the verifier (`0cc26e5d`), not judged. The decision whether ESPN's colours stand is the owner's.
+- **Datamuse:** the owner ruled option (e) stands; the CC-CMD records it and numbers Task 5 (retire `/datamuse/words`, needs the owner's route authorization). Task 3 is closed as a decision.
+- **Observed, not root-caused:** jubilant's Playwright job fails F05/F13 (broadcast chips) since 2026-12-07T00:45Z with no deploying commit in the window (session doc; Task 7 of the jubilant layer1-layer3 CC-CMD).
+- **For the owner:** (1) is "ESPN's colours, plain cards where a side has none" acceptable at 85.4%? (2) authorize removing `/datamuse/words` (Task 5)? (3) name the model for the movers brief (Courier CC-CMD Task 4).
+
 ## SESSION CLOSE-OUT — 2026-12-06 (handoff verification) — the deploy had been red for one stale mutant anchor; two anchors re-anchored, the colour fields now have a check and 15 mutants
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · no file under `src/` changed. No Odds API credits spent. No ESPN-reading workflow and no Drive upload dispatched (owner's holds).

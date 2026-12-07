@@ -1,0 +1,33 @@
+{
+  "what": "Courier Layer 2 done condition (docs/CC-CMD-2026-12-03-courier-layer2-hop-1042.md): each of the four screenshot reviews prints PASS or FAIL, not ERROR/UNKNOWN/SKIP",
+  "measured": "2026-12-07",
+  "method": "workflow_dispatch of smoke-and-verify.yml on jubilant-bassoon main (af21c92a) AFTER the relay deploy that carries the Courier's model id finished green; the step 'AI Screenshot Review (Layer 2)' calls the Courier /layer2 over GitHub OIDC, which calls field-claude-proxy",
+  "relay_deploy": {
+    "run": 47729641433,
+    "event": "workflow_dispatch",
+    "head": "c2fbe613",
+    "conclusion": "success"
+  },
+  "courier_model": "claude-haiku-4-5-20251001",
+  "jubilant_run": 47733952054,
+  "job": 146350921716,
+  "job_name": "Viewport geometric invariant tests (Layer 1)",
+  "step": "AI Screenshot Review (Layer 2)",
+  "step_conclusion": "success",
+  "reviews_answered": "4 of 4 (before the Courier's model id was fixed: 4 of 4 errored, run 47713752784)",
+  "verdicts": {
+    "360": "PASS",
+    "393": "PASS",
+    "820": "FAIL",
+    "1200": "PASS"
+  },
+  "verbatim": [
+    "✅ 360px: PASS",
+    "✅ 393px: PASS",
+    "❌ 820px: FAIL",
+    "   ISSUES: Right panel (LIVE INTELLIGENCE) is nearly empty with no visible content—should display FIRE/SOON/QUIET state and live scores. Left pane navigation bars (Desk, Journal, Groups, Picks, Stats, Draw) appear cramped and undersized. The \"FIELD DESK\" and \"ALSO STREAMING\" section headers are cut off/partially visible, suggesting content overflow or misalignment. The two-pane structure exists but right panel is not properly populated with expected ambient intelligence data.",
+    "✅ 1200px: PASS",
+    "── Layer 2 complete: 3 pass, 1 fail (Courier OIDC) ──"
+  ],
+  "not_verified": "Whether the 820px FAIL is a real defect of the page or the model's misreading of one screenshot: the screenshot (uploaded as the run's 'Layer 2 raw material' artifact) was not opened. Layer 2 is non-blocking (the step exits 0). One run is one sample of a model's judgement, not a measurement of its reliability."
+}
