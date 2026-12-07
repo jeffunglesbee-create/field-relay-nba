@@ -37,7 +37,7 @@ Command: `git commit --allow-empty -m "test: control (local only, never pushed)"
 Then `git reset --hard HEAD~1` -> `HEAD is now at 5a04704 ...`; `git log --oneline -1` = `5a04704` = step 1.
 
 ## Step 5 — /tmp/hook-probe-trace.log (excerpt)
-`rc=` lines: 14 (grep -c "rc=", counted before the cat call itself added its own entry... the count printed by the final call was 14, which includes 13 earlier calls plus that call's own trace written before grep ran).
+`rc=` result lines: 10 (rc=0 x8, rc=2 x2). `grep -c "rc="` printed 14 because the final cat call's own trace entry (written before the cat ran) contains 4 lines of command text matching "rc=".
 git commit calls:
 - B: `CMD='git commit -am "test: hook verify B (local only, never pushed)"'` ... `+ MODE=--worktree` `+ node scripts/cc-cmd-status-check.mjs --worktree` ... `+ exit 2` `rc=2`
 - A: `CMD='git commit -m "test: hook verify A (local only, never pushed)"'` ... `+ MODE=--staged` `+ node scripts/cc-cmd-status-check.mjs --staged` ... `+ exit 2` `rc=2`
