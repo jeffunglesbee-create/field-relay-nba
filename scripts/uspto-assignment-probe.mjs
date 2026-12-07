@@ -1,87 +1,90 @@
-// Task 3 of CC-CMD-2026-10-14-push-cron-gambit-path.md: read the USPTO's own assignment record for
-// US 9,421,446, 9,744,427 and 10,328,326, not a search summary.
+// Task 3 of CC-CMD-2026-10-14-push-cron-gambit-path.md: read the USPTO's own recorded assignment
+// document for US 9,421,446, 9,744,427 and 10,328,326, not a search summary.
 //
-// WHY A RUNNER: assignment.uspto.gov is a JavaScript app (a fetch returns "Loading...", measured
-// 2026-12-07) and this sandbox's curl cannot reach it. A GitHub Actions runner has open egress.
+// WHAT RUN 1 AND 2 MEASURED (2026-12-07, outbox/uspto-assignment-probe-20261207T0250*.json and ...0252*.json):
+// assignment.uspto.gov and assignment-api.uspto.gov do not resolve (ENOTFOUND) from a runner. The USPTO
+// announced those legacy applications would cease on 2025-10-20, replaced by Assignment Search inside
+// Assignment Center. The data API (api.uspto.gov) needs a key from a USPTO.gov account with MFA.
 //
-// COVERAGE IS PRINTED, NOT IMPLIED (Rule 91): the result says how many endpoints were asked, how many
-// answered, and for each of the three patents whether the word RUWT appears in the answer. A CONTROL
-// (a patent that is not RUWT's) must answer 200 with content and NOT mention RUWT, or a "yes" for the
-// three proves nothing (Rule 90).
+// THIS VERSION asks Assignment Center's public download route for the recorded document at the
+// reel/frame numbers Google Patents printed in its legal-events lists, then reads the text of the PDF.
+//   '446: 040486/0308 (assignment effective 2016-12-01)    '326: 046623/0178 (recorded 2018-08-13)
+// The '427's reel/frame was not in its saved page, so it is looked for INSIDE those documents.
+//
+// COVERAGE IS PRINTED, NOT IMPLIED (Rule 91). A CONTROL (a reel/frame from the USPTO's own API
+// documentation sample, which is Pacific Biosciences) must download with content and must NOT mention
+// RUWT, or a "yes" for the others proves nothing (Rule 90).
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 
-const TARGETS = [
-  { label: "'446", n: '9421446' },
-  { label: "'427", n: '9744427' },
-  { label: "'326", n: '10328326' },
-  { label: 'control (not RUWT)', n: '9000000' },
-];
-const BASES = [
-  n => `https://assignment-api.uspto.gov/patent/lookup?query=${n}&filter=PatentNumber`,
-];
 const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
-const ACCEPTS = ['application/json', 'application/xml', 'text/html'];
+const DOCS = [
+  { label: "'446 (040486/0308)", rf: '040486/0308' },
+  { label: "'326 (046623/0178)", rf: '046623/0178' },
+  { label: 'control (066070/0442, not RUWT)', rf: '066070/0442', control: true },
+];
+const NUMBERS = { "'446": ['12274081', '9421446', '9,421,446'], "'427": ['14957209', '9744427', '9,744,427'], "'326": ['15660607', '10328326', '10,328,326'] };
 
-// Reachability, so "the endpoint is dead" and "this runner cannot reach it" are told apart (Rule 77:
-// the first run of this probe said only "fetch failed" for all 12 requests).
+const ts = new Date().toISOString().replace(/[-:]/g, '').replace(/\..*/, 'Z');
+fs.mkdirSync('outbox', { recursive: true });
+
 import dns from 'node:dns/promises';
-const HOSTS = ['assignment-api.uspto.gov', 'assignment.uspto.gov', 'patentcenter.uspto.gov', 'ppubs.uspto.gov',
-  'data.uspto.gov', 'api.uspto.gov', 'search.patentsview.org', 'patents.google.com'];
 const reach = [];
-for (const h of HOSTS) {
+for (const h of ['assignmentcenter.uspto.gov', 'assignment-api.uspto.gov', 'patents.google.com']) {
   const row = { host: h };
-  try { row.dns = (await dns.lookup(h, { all: true })).map(a => a.address); } catch (e) { row.dnsError = e.code || String(e.message); }
-  try {
-    const r = await fetch(`https://${h}/`, { headers: { 'User-Agent': UA }, redirect: 'manual', signal: AbortSignal.timeout(20000) });
-    row.status = r.status; row.location = r.headers.get('location'); row.contentType = r.headers.get('content-type');
-  } catch (e) { row.status = null; row.error = String(e.message); row.cause = e.cause ? { code: e.cause.code, message: String(e.cause.message || e.cause) } : null; }
+  try { row.dns = (await dns.lookup(h, { all: true })).length; } catch (e) { row.dnsError = e.code; }
+  try { const r = await fetch(`https://${h}/`, { headers: { 'User-Agent': UA }, redirect: 'manual', signal: AbortSignal.timeout(20000) }); row.status = r.status; row.location = r.headers.get('location'); }
+  catch (e) { row.status = null; row.cause = e.cause && e.cause.code; }
   reach.push(row);
 }
 
 const results = [];
-for (const t of TARGETS) {
-  for (const mk of BASES) {
-    for (const accept of ACCEPTS) {
-      const url = mk(t.n);
-      const row = { target: t.label, number: t.n, url, accept };
-      try {
-        const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: accept }, redirect: 'follow', signal: AbortSignal.timeout(30000) });
-        const body = await r.text();
-        Object.assign(row, {
-          status: r.status, contentType: r.headers.get('content-type'), bytes: body.length,
-          mentionsRuwt: /ruwt/i.test(body), head: body.slice(0, 1500),
-        });
-        row.ruwtContext = [...body.matchAll(/.{0,160}ruwt.{0,160}/gis)].slice(0, 3).map(m => m[0]);
-      } catch (e) {
-        Object.assign(row, { status: null, error: String(e && e.message || e), cause: e && e.cause ? { code: e.cause.code, message: String(e.cause.message || e.cause) } : null });
-      }
-      results.push(row);
-    }
+for (const d of DOCS) {
+  const url = `https://assignmentcenter.uspto.gov/ipas/search/api/v2/public/download/patent/${d.rf}`;
+  const row = { ...d, url };
+  try {
+    const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/pdf,*/*' }, redirect: 'follow', signal: AbortSignal.timeout(60000) });
+    const buf = Buffer.from(await r.arrayBuffer());
+    row.status = r.status; row.contentType = r.headers.get('content-type'); row.bytes = buf.length;
+    row.isPdf = buf.slice(0, 5).toString() === '%PDF-';
+    if (r.status === 200 && buf.length > 0) {
+      const pdf = `outbox/uspto-assignment-${d.rf.replace('/', '-')}-${ts}.${row.isPdf ? 'pdf' : 'bin'}`;
+      fs.writeFileSync(pdf, buf); row.savedAs = pdf;
+      if (row.isPdf) {
+        try { row.text = execFileSync('pdftotext', ['-layout', pdf, '-'], { encoding: 'utf8', maxBuffer: 20e6 }); }
+        catch (e) { row.textError = String(e.message).slice(0, 200); }
+      } else row.head = buf.slice(0, 400).toString('utf8');
+    } else row.head = buf.slice(0, 400).toString('utf8');
+  } catch (e) { row.status = null; row.error = String(e.message); row.cause = e.cause && { code: e.cause.code, message: String(e.cause.message) }; }
+  if (row.text) {
+    const t = row.text;
+    row.textChars = t.length;
+    row.mentionsRuwt = /ruwt/i.test(t);
+    row.ruwtLines = t.split('\n').filter(l => /ruwt/i.test(l)).map(l => l.trim()).slice(0, 8);
+    row.numbersFound = Object.fromEntries(Object.entries(NUMBERS).map(([k, v]) => [k, v.filter(n => t.includes(n))]));
+    row.conveyance = (t.match(/conveyance[^\n]*\n?[^\n]*/i) || [''])[0].trim();
+    row.assigneeLines = t.split('\n').filter(l => /assignee|receiving party|name:|address/i.test(l)).map(l => l.trim()).slice(0, 12);
   }
+  results.push(row);
 }
 
-const answered = results.filter(r => r.status === 200 && r.bytes > 0);
-const forTarget = lbl => results.filter(r => r.target === lbl && r.status === 200 && r.bytes > 0);
+const got = results.filter(r => r.status === 200 && r.bytes > 0);
+const control = results.find(r => r.control);
 const summary = {
-  reachability: reach.map(r => `${r.host}: dns=${r.dns ? r.dns.length + ' addr' : r.dnsError} status=${r.status} ${r.cause ? r.cause.code : ''}`),
+  reachability: reach.map(r => `${r.host}: dns=${r.dns ?? r.dnsError} status=${r.status} ${r.cause || ''}`),
   asked: results.length,
-  answered200WithContent: answered.length,
-  perTarget: Object.fromEntries(TARGETS.map(t => [t.label, {
-    answered: forTarget(t.label).length,
-    mentionsRuwt: forTarget(t.label).some(r => r.mentionsRuwt),
-  }])),
+  answered200WithContent: got.length,
+  textExtracted: results.filter(r => r.text).length,
+  controlValid: !!(control && control.status === 200 && control.bytes > 0 && control.text && control.mentionsRuwt === false),
+  perDocument: results.map(r => ({ label: r.label, status: r.status, bytes: r.bytes, isPdf: r.isPdf, mentionsRuwt: r.mentionsRuwt, numbersFound: r.numbersFound })),
 };
-const c = summary.perTarget['control (not RUWT)'];
-summary.controlValid = c.answered > 0 && c.mentionsRuwt === false;
-summary.done = summary.controlValid && ["'446", "'427", "'326"].every(l => summary.perTarget[l].mentionsRuwt);
-summary.coverage = `asked ${results.length} requests (${TARGETS.length} patents x ${BASES.length} endpoint x ${ACCEPTS.length} Accept headers); ${answered.length} answered 200 with content`;
+summary.coverage = `asked ${results.length} downloads (2 for RUWT patents' reel/frames, 1 control); ${got.length} answered 200 with content; ${summary.textExtracted} yielded PDF text`;
+summary.done = summary.controlValid && results.filter(r => !r.control).every(r => r.mentionsRuwt);
 
-const ts = new Date().toISOString().replace(/[-:]/g, '').replace(/\..*/, 'Z');
-fs.mkdirSync('outbox', { recursive: true });
 const out = `outbox/uspto-assignment-probe-${ts}.json`;
-fs.writeFileSync(out, JSON.stringify({ probedAt: new Date().toISOString(), summary, reach, results }, null, 2));
+fs.writeFileSync(out, JSON.stringify({ probedAt: new Date().toISOString(), summary, reach, results: results.map(({ text, ...r }) => r) }, null, 2));
 console.log(summary.reachability.join('\n'));
 console.log(summary.coverage);
-console.log(JSON.stringify(summary.perTarget));
+console.log(JSON.stringify(summary.perDocument));
 console.log('controlValid:', summary.controlValid, ' done:', summary.done);
 console.log('wrote', out);
