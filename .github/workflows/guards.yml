@@ -780,8 +780,8 @@ jobs:
       # Owner, 2026-12-07: "this really should be automated". The status check above ran only AFTER a commit landed on main:
       # 07569339 put a status outside the vocabulary there and the document was edited twice more on a red main. The same check
       # now also runs BEFORE a commit, as a Claude Code PreToolUse hook (.claude/settings.json -> scripts/hook-cc-cmd-status.sh).
-      # This step runs the hook the way Claude Code does, in a throwaway repo (9 scenarios, 14 checks) and proves the test can
-      # fail with 6 mutants. It does not run the hook inside a live Claude Code session; the hook covers sessions in this
+      # This step runs the hook the way Claude Code does, in a throwaway repo (10 scenarios, 15 checks) and proves the test can
+      # fail with 7 mutants. It does not run the hook inside a live Claude Code session; the hook covers sessions in this
       # repository, not commits made through other tools, which the step above still catches afterwards.
       - name: the CC-CMD status hook SCRIPT blocks a bad status (delivery inside Claude Code is unverified, see the CC-CMD addendum)
         if: always()

@@ -103,6 +103,10 @@ check('I  ...and a quoted mention is not matched (the character before git is a 
 o = run(r, 'cd /x && git commit -m y')
 check('I  `cd x && git commit` IS checked (exit 2)', o.status === 2, `exit ${o.status}`)
 
+r = mk(); r.write('docs/CC-CMD-ok.md', '# ok\n\n' + BAD); r.g('add', 'docs/CC-CMD-ok.md')
+o = spawnSync('bash', [join(r.dir, 'scripts/hook-cc-cmd-status.sh')], { input: '{}', encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: r.dir } })
+check('J  a tool call the hook cannot read (no command) is CHECKED, not waved through: bad status staged, exit 2', o.status === 2, `exit ${o.status}: ${o.stderr.slice(0, 200)}`)
+
 // ── mutants: each must change the answer of the scenario that depends on the broken part
 const mutants = [
   ['M1 checker: the vocabulary test is switched off', { checker: mutate(CHECKER, 'else if (!s.word) out.push(', 'else if (false) out.push(') }, badStaged],
@@ -111,8 +115,10 @@ const mutants = [
     const x = mk(o2); x.write('docs/CC-CMD-ok.md', '# ok\n\n' + BAD); return run(x, 'git commit -am x') }],
   ['M4 hook: the override is ignored, so --no-verify is blocked', { hook: mutate(HOOK, '*--no-verify*) exit 0 ;;', '*--no-verify-x*) exit 0 ;;') }, o2 => {
     const x = mk(o2); x.write('docs/CC-CMD-ok.md', '# ok\n\n' + BAD); x.g('add', 'docs/CC-CMD-ok.md'); const res = run(x, 'git commit --no-verify -m x'); return { status: res.status === 0 ? 2 : 0 } }],
-  ['M6 hook: the command filter is removed, so every Bash call is checked', { hook: mutate(HOOK, "|| exit 0\n", "|| true\n") }, o2 => {
+  ['M6 hook: the command filter is removed, so every Bash call is checked', { hook: mutate(HOOK, "|| exit 0; fi\n", "|| true; fi\n") }, o2 => {
     const x = mk(o2); x.write('docs/CC-CMD-ok.md', '# ok\n\n' + BAD); x.g('add', 'docs/CC-CMD-ok.md'); const res = run(x, 'git status --short'); return { status: res.status === 0 ? 2 : 0 } }],
+  ['M7 hook: an unreadable tool call is waved through (fail open)', { hook: mutate(HOOK, 'if [ -n "$CMD" ]; then printf', 'if true; then printf') }, o2 => {
+    const x = mk(o2); x.write('docs/CC-CMD-ok.md', '# ok\n\n' + BAD); x.g('add', 'docs/CC-CMD-ok.md'); return spawnSync('bash', [join(x.dir, 'scripts/hook-cc-cmd-status.sh')], { input: '{}', encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: x.dir } }) }],
   ['M5 hook: a missing checker fails open', { hook: mutate(HOOK, 'is missing; blocking." >&2; exit 2; fi', 'is missing; blocking." >&2; exit 0; fi'), withChecker: false }, o2 => {
     const x = mk(o2); x.write('docs/CC-CMD-ok.md', '# ok\n\n' + BAD); x.g('add', 'docs/CC-CMD-ok.md'); return run(x, 'git commit -m x') }]
 ]
@@ -122,5 +128,5 @@ for (const [name, opts, scenario] of mutants) {
 }
 
 for (const d of cleanup) rmSync(d, { recursive: true, force: true })
-console.log(`\n${failed ? `FAILED: ${failed} check(s)` : 'all passed'}: 9 scenarios (14 checks) on the hook as Claude Code runs it, ${mutants.length} mutants`)
+console.log(`\n${failed ? `FAILED: ${failed} check(s)` : 'all passed'}: 10 scenarios (15 checks) on the hook as Claude Code runs it, ${mutants.length} mutants`)
 process.exit(failed ? 1 : 0)
