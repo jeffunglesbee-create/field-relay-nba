@@ -177,7 +177,7 @@ Coverage: 4 of 4 requests answered (3 answered, 1 `model-not-found` as the negat
 this was written; it is a ~180-step job) and then one `smoke-and-verify.yml` dispatch in jubilant-bassoon whose four Layer 2 reviews each print `PASS` or `FAIL`.
 That dispatch and its log are the next numbered step, not a carry-forward; if they print anything else, that is the third finding and is recorded here with the body it printed.
 
-### TASK 4 — the movers brief's retired model id (`src/index.js`, third site; DOCUMENTED, not changed)
+### TASK 4 — the movers brief's retired model id (`src/index.js`, third site; DOCUMENTED 2026-12-07, BUILT 2026-12-07 later the same day: see "Task 4 built" at the end of this section)
 
 Probed 2026-12-07 through `probe_relay_route` (a self-fetch of two KV-only routes; no ESPN read): `GET /wc/brief/tournament` answered `{"ok":true,"brief":null}`, and `GET /wc/movers` answered
 `{"significant":false,"maxChampShift":0,"shifts":[],"narrativeSeeds":[],"triggerGame":null,"computedAt":"2026-12-06T22:48:39.653Z"}`. Read with care: `wc:movers:current` has TWO writers, and the body above is BracketDO's (`src/bracket-do.js` writes `significant` and `maxChampShift`); the writer the brief hangs off,
@@ -196,6 +196,18 @@ for another model, and no Haiku output has been read for it.
 `scripts/courier-layer2-model-probe.mjs` cannot test it as it stands; send it through `field-claude-proxy` as the J-layer sites do (one edit), then run that probe's pattern with the chosen id;
 (2) add a check that fails when `src/` or `workers/` holds a model id the probe reports `model-not-found` (the guard that would have caught all three sites); (3) read `/wc/brief/tournament`
 after a significant mover. **Done condition (Rule 90):** `grep -rn "claude-sonnet-4-20250514" src workers` prints nothing, and the check in (2) goes red on a copy that restores the string.
+
+**Task 4 built (2026-12-07, relay `main`).** The unblock criterion ("the owner naming the model for this path") is met in the owner's words: "the default for briefs, is Gemini flash-lite 3.1 (re-read j-layer/brief architecture docs if necessary)". That is not a model id for this path to carry; it is the proxy's default, and the J-layer convention (`CLAUDE.md`, "Journalism Model") is that a call site sends `model: 'claude-haiku-4-5-20251001'` and lets `field-claude-proxy` choose, with the answering model readable only in the `X-FIELD-Model` response header. So the site now follows the convention, and no id for Gemini is written anywhere:
+
+1. **`949141cf`** sends the brief through `JOURNALISM_CLAUDE_PROXY` with `X-FIELD-Relay: env.RELAY_SHARED_SECRET`, as every other journalism call does. The request body comes from `moversBriefProxyBody(prompt)` in `src/wc-tournament-projections.js`, so the relay and the probe in task 3 build one body. The gate on the branch changed from `env.ANTHROPIC_API_KEY` to `env.RELAY_SHARED_SECRET`, because the proxy, not this Worker, holds the upstream keys; the response parse (`content[].text`) is unchanged because the proxy answers in that shape. The retired string is gone: `grep -rn "claude-sonnet-4-20250514" src workers` prints nothing (run 2026-12-07 on the committed tree).
+2. **`51580f1c`** adds `scripts/check-retired-model-ids.mjs` (the guard of the original task (2): it fails on a literal retired id in `src/` or `workers/`; its self-test restores the string into a copy of `src/index.js` and requires red; `scripts/mutate-check-retired-model-ids.mjs`, 10 mutants, 10 caught) and wires it into `guards.yml` and `deploy.yml`.
+3. **`51580f1c` also adds `scripts/movers-brief-proxy-probe.mjs`** and `.github/workflows/movers-brief-proxy-probe.yml` (dispatch only): one POST of the real body to the proxy from a runner, committed as `outbox/movers-brief-proxy-probe-latest.txt` with the `X-FIELD-Model` it answered under. Verdicts: `ANSWERED-BY-DEFAULT` (the model starts `gemini-3.1-flash-lite`, text of at least 50 characters), `ANSWERED-OTHER-MODEL`, `TOO-SHORT`, `NOT-ANSWERED`. 17 self-test cases and 11 mutants, 11 caught.
+
+**What is NOT yet shown, and the numbered step that shows it.** No Gemini output has been read for this prompt, and the prompt was written for another model. Task 5 below is that read; its result is appended under "Result" when the runner has answered, and until then nothing here says the default model answered. Whether the branch fires on a given day still depends on `hasSignificantMovers`, which is unchanged; the brief stays null on a day with no significant mover, and that is not a failure.
+
+### TASK 5 — read what the default model writes for the movers prompt (Rule 87.3)
+
+Dispatch `movers-brief-proxy-probe.yml`; read `outbox/movers-brief-proxy-probe-latest.txt`. **Done condition (Rule 90):** the artifact's `X-FIELD-Model` line matches `^gemini-3\.1-flash-lite` and its text line is at least 50 characters. Any other verdict is the finding and is recorded here with the body it printed, not explained.
 
 ## Result 2026-12-07 (after the deploy): Layer 2 runs. The done condition is met.
 
