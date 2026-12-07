@@ -272,3 +272,37 @@ curl -s "https://field-relay-nba.jeffunglesbee.workers.dev/v2/games?sport=epl" |
 ```
 
 **Task 5:** the relay half shipped in `47729641433`. The client half (`jubilant-bassoon/sw.js`) stays staged as written above.
+
+### Task 1 (b): the done condition that was missing (STAGED: blocked on the owner sending the brief)
+
+Task 1 (b) asked whether the owner wants the questions put to counsel, and its only done condition was the owner's answer. The brief now exists, and nothing in this file tied the item's end to counsel's reply. Added here, to this CC-CMD, per BUILD-ON-A; no new CC-CMD is filed and no ruling above is altered.
+
+- **What is staged:** the brief (the Claude Doc named under "Task 1 (b) has its document") goes to counsel; counsel's answer to each of Q1 to Q4 is recorded; the owner rules on each.
+- **Blocked by:** counsel has not been sent anything, and the owner has named no counsel. Sending is the owner's. Nothing in the repository acts on a counsel answer automatically: no workflow, guard or code path reads this section, so each ruling takes effect only when the owner rules and someone edits the rule documents.
+- **Unblocked when:** the owner sends the brief. No expiry is set and none is invented.
+- **Privilege, flagged for human review, no view taken here:** whether counsel's own words may be committed to this repository is for counsel and the owner. An answer line may hold a pointer (where the answer is kept) in place of the text.
+
+**Done condition (Rule 89).** A heading `### Counsel's answers (Task 1 (b))` appears in this file, and under it, for each of Q1, Q2, Q3 and Q4, exactly these two line shapes:
+
+```
+- Q1 answered 2026-MM-DD (written or oral; kept at <where>): <counsel's answer, or the pointer>
+- Q1 owner ruling 2026-MM-DD: <the owner's ruling on that question>
+```
+
+The first line is the date counsel answered, not the date it was recorded; the second is the owner's, and may say "no change" or "deferred", with a date. A question counsel declined to answer is recorded as such on its first line, not left absent. Verify, from the repository root; it prints each question's state, states its coverage (4 questions checked), and exits non-zero if any answer or ruling is missing or the heading is absent:
+
+```
+node -e '
+const fs=require("fs");
+const t=fs.readFileSync("docs/CC-CMD-2026-10-14-push-cron-gambit-path.md","utf8");
+const m=t.match(/^### Counsel.s answers \(Task 1 \(b\)\)\n([\s\S]*?)(?=^### |(?![\s\S]))/m);
+const body=m?m[1]:"";
+let bad=0;
+for(const q of [1,2,3,4]){
+  const a=new RegExp("^- Q"+q+" answered 20\\d\\d-\\d\\d-\\d\\d \\(","m").test(body);
+  const r=new RegExp("^- Q"+q+" owner ruling 20\\d\\d-\\d\\d-\\d\\d: \\S","m").test(body);
+  console.log("Q"+q,"answered:",a,"ruled:",r); if(!a||!r)bad++;
+}
+console.log("heading found:",!!m,"| checked 4 questions");
+process.exit(bad||!m?1:0)'
+```

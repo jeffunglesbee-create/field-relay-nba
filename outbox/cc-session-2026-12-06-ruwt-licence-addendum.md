@@ -114,3 +114,12 @@ Relay `07711090` shipped in deploy run `47729641433` (a dispatch at `c2fbe613`, 
 Verified: the deployed worker source holds the three-condition list and the gate (exact-string search of the 2.4 MB bundle, not a full read), and the `late_deficit` branch and the pulled `_crunch` assignment. Not verified: a live `/v2/games` response carrying `_crunch: "late_deficit"` (nothing was live on the 4 soccer keys checked); that is Task-5-adjacent staged item (3) of the manifest in the CC-CMD, with its command. The jubilant ADR paragraph (`287629c7`) was pushed after the deploy. The counsel brief's table, Q3 and rulings were updated to the deployed state; it has not been sent to anyone.
 
 One process error, mine: my local run of the full offline gate list was too slow, and killing it left 304 gitignored mutation trees under `src/` and `scripts/`, which the push guard then read as source. I removed them and confirmed none remained before committing.
+
+## Update 8 (2026-12-07): Task 1 (b) now has a done condition tied to counsel's answer
+
+Added to the open CC-CMD (`docs/CC-CMD-2026-10-14-push-cron-gambit-path.md`, section "Task 1 (b): the done condition that was missing"), not filed as a new one. Task 1 (b)'s only done condition had been the owner's answer, so the item could not end on counsel's reply. It is STAGED: counsel has been sent nothing, and sending is the owner's.
+
+The condition: a heading "Counsel's answers (Task 1 (b))" holding, for each of Q1 to Q4, a dated answer line and a dated owner-ruling line. The verify command in that section was run against 8 variants (Rule 90): the current file (red: 0 of 4), a complete record (green, both with and without a following heading), and six that must be red and were: Q4 missing with Q1 twice (a plain count of four would have passed it), a non-date, a missing ruling, an empty ruling, a misspelt heading. It prints its coverage ("checked 4 questions"). The command is red today, correctly.
+
+Flagged, no view taken: whether counsel's own words may be committed to the repository is for counsel and the owner; an answer line may hold a pointer instead of the text.
+
