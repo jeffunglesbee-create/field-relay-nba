@@ -11,7 +11,8 @@
 //
 // ADR-002 COMPLIANCE (relay-is-dumb)
 //   DO ships ONLY raw facts: {homeScore, awayScore, period, clock, state, ts}.
-//   Drama computation, CRUNCH TIME detection, watch verdicts — all browser-side.
+//   Drama computation and watch verdicts — browser-side. CRUNCH TIME detection is
+//   browser-side too, except the relay-classified conditions that reach /crunch (below).
 //   DO is a fact distributor + push fan-out, never an intelligence layer.
 //
 // RUWT PATENT DEFENSE (US 9,421,446 B2):
@@ -31,8 +32,14 @@
 //
 // RUWT compliance: NO composite interest level computed here.
 //   No threshold comparison here.
-//   CRUNCH TIME notifications fired here are TRIGGERED by browsers that
-//   compute the named condition locally — not by server-side scoring.
+//   CRUNCH TIME notifications fired here have two sources:
+//     /signal/crunch and the 'signal-crunch' WebSocket message: a browser computed
+//       the named condition locally and this DO only delivers it;
+//     /crunch: the RELAY classified the condition in handleV2Games (the set
+//       CRUNCH_PUSH_CONDITIONS in src/index.js) and this DO delivers it to the
+//       subscribers who pinned the game. Owner exception, 2026-12-06 (jubilant-bassoon
+//       docs/ADR-002-CONTEXT.md, "Amendment 2026-12-06"). Two of those conditions
+//       test the score margin on the relay; this DO itself compares nothing.
 //
 // HIBERNATION
 //   Uses Hibernation WebSocket API (ctx.acceptWebSocket).
@@ -41,7 +48,7 @@
 //
 // FEATURES
 //   - WOW 1: WebSocket fan-out of score deltas (~99% ESPN/API-Sports reduction)
-//   - WOW 2: Crunch fan-out — browsers signal CRUNCH TIME; DO fans Web Push
+//   - WOW 2: Crunch fan-out — browsers (and, for /crunch, the relay) signal CRUNCH TIME; DO fans Web Push
 // ═══════════════════════════════════════════════════════════════════════════
 
 import { withKvProvenance } from './kv-provenance.js';
@@ -624,13 +631,14 @@ export class GameDO {
 
     // ── Push fan-out for CRUNCH TIME ──────────────────────────────────────
     // Reads pinned subscriptions from DO storage, calls sendWebPush from the
-    // main worker module. Browser computed the named condition; DO delivers.
+    // main worker module. A browser (/signal/crunch) or the relay (/crunch) computed
+    // the named condition; DO delivers.
     async _fanoutCrunch(signalBody) {
         const pins = await this.ctx.storage.list({ prefix: 'pin:' });
         if (pins.size === 0) return 0;
 
         // Compose factual payload — no excitement language, no composite value.
-        // Names the binary condition that the client already determined.
+        // Names the binary condition that the browser or the relay already determined.
         const payload = {
             type:        'CRUNCH_TIME_SIGNAL',
             gameId:      this.gameId,

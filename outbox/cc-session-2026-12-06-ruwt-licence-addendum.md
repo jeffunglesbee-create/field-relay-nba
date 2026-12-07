@@ -100,3 +100,9 @@ Two findings while writing section 3, both recorded in the relay CC-CMD "Update 
 Verified vs not: both findings are from `grep` and `git grep` of tracked source on 2026-12-06 (relay `787db618`, jubilant-bassoon `41d99e33`); no Durable Object, production route or live subscription was queried. My earlier statement in Update 3 that the push reaches "subscribers who pinned that game" described the code's design; it did not establish that any pin exists. The owner's rulings are unchanged.
 
 Not done: the brief was not sent to anyone; Task 1 (b) (counsel's answer), Task 2, Task 3, Task 5 and Task 6 remain open.
+
+## Update 6 (2026-12-07): late_deficit leaves the push, stays on pull; Task 5 relay half
+
+The owner ruled "delete late_deficit, wrap it in to task 5 comment fix". Probing before building found `late_deficit` is also a pulled `_crunch` value read by the client's World Cup Watch Engine, which my analysis had missed (it listed pull as needing no relay change). Asked, the owner chose "Push only". Done: `CRUNCH_PUSH_CONDITIONS` gate in `src/index.js`, stale browser-side comments corrected in `src/game-do.js` (more than Task 5 named; same file, same untruth), and a seventh check in `scripts/check-push-cron-live-absence.mjs` that failed on the unmodified source before the change and passes after (27 of 27 self-test).
+
+Verified vs not: the measurement of what `late_deficit` selects is a grid of inputs run through `computeLiveWP` (outbox, reproducible), not production data. Not verified at this point: the deploy, the deployed source, and a live `_crunch` value; those are the done condition in the CC-CMD and are recorded in its manifest. The client's `sw.js` comment is still staged (Task 5, client half).
