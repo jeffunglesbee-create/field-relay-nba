@@ -39,7 +39,7 @@
       "newest_run": { "id": 47565109158, "created_at": "2026-12-05T20:23:19Z", "conclusion": "success" },
       "today": "no run dated 2026-12-06 at 20:04Z, 469 min after its 12:15 slot",
       "measured_delays_after_the_slot_min": { "2026-11-27": 534, "2026-11-28": 461, "2026-11-29": 491, "2026-12-04": 508, "2026-12-05": 488 },
-      "reading": "late, inside the measured range, not dead; re-read armed for 21:15Z (trigger trig_01EXw5DZ9giEDFkzFPq34xsb), 6 min after the worst measured delay"
+      "reading": "late, inside the measured range, not dead; re-read armed for 21:15Z (trigger trig_01EXw5DZ9giEDFkzFPq34xsb), 6 min after the worst delay of the 8 runs sampled (corrected 2026-12-07: over 40 runs the maximum is 1,350 min; see session doc section 15)"
     },
     "budget_odds_today_running_day": { "date": "2026-12-06", "used": 387, "ceiling": 3800, "by_site_sum": 387, "unaccounted": 0, "refusals": 0, "degraded_open_events": 0, "provider_requests_used": 7387, "checked_at": "2026-12-06T20:03:24Z" }
   },

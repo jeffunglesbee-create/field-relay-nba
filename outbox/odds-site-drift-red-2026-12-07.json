@@ -39,9 +39,9 @@
   },
   "the_rest_of_the_20_02Z_read": {
     "odds_daily_vs_vendor": { "run": 47775876799, "log": "outbox/odds-daily-vs-vendor-2026-12-07T0756.log", "verdict": "tracks-the-bill", "residual": 6, "tolerance": 50, "refusal_streak": "0 of 3" },
-    "odds_attribution_gap": { "newest_run": "2026-12-06T17:55Z, success", "today": "not landed at 20:05Z; schedule cron 09:20Z, measured arrivals 06:57Z to 22:38Z over the last 12 runs, so late and inside the range" },
-    "odds_pairing_rate_watch": { "newest_run": "2026-12-06T19:00Z, success", "today": "not landed at 20:05Z; schedule cron 11:00Z, measured arrivals 08:25Z to 23:53Z over the last 12 runs, so late and inside the range" },
-    "silently_dead_crons": { "newest_run": "2026-12-06T20:24Z, success", "today": "not landed at 20:05Z, 470 min after its 12:15 slot; measured delays 461 to 534 min" },
+    "odds_attribution_gap": { "newest_run": "2026-12-06T17:55Z, success", "today": "not landed at 20:05Z; schedule cron 09:20Z; arrivals 06:57Z to 22:38Z over the last 12 runs, and 139 to 1,297 min after the slot over 40 runs (median 495): late and inside the range" },
+    "odds_pairing_rate_watch": { "newest_run": "2026-12-06T19:00Z, success", "today": "not landed at 20:05Z; schedule cron 11:00Z; arrivals 08:25Z to 23:53Z over the last 12 runs, and 124 to 1,285 min after the slot over 40 runs (median 458): late and inside the range" },
+    "silently_dead_crons": { "newest_run": "2026-12-06T20:24Z, success", "today": "not landed at 20:05Z, 470 min after its 12:15 slot; 165 to 1,350 min after the slot over 40 runs (median 458). The 461 to 534 min first quoted here was a sample of the last 8 runs (corrected in session doc section 15). A read-only dispatch at 21:16Z (run 47921075768, outbox/silently-dead-crons-2026-12-07T21-21-00-088Z.log) read green: 0 never fired, 0 failing three runs, 0 new decay" },
     "undeployed_src_watch": { "run": 47838157562, "created_at": "2026-12-07T14:07:35Z", "conclusion": "success" },
     "budget_odds_today_running_day": { "used": 87, "ceiling": 3800, "by_site_sum": 93, "unaccounted": -6, "refusals": 0, "degraded_open_events": 1, "provider_requests_used": 7594 }
   },
