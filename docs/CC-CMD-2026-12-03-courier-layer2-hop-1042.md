@@ -95,7 +95,7 @@ as an `outbox/` manifest with the run id.
 
 ## Not to do
 
-No change to `field-claude-proxy`. No model change. No `continue-on-error`
+No change to `field-claude-proxy`. No model change (LIFTED 2026-12-06, see the addendum below: the owner chose Haiku). No `continue-on-error`
 change here (jubilant-bassoon, owner: Task 8 of its Layer 1/3 CC-CMD). No claim
 that Layer 2 is working until the done condition's log exists.
 
@@ -125,8 +125,8 @@ in the job log is the tail of an apt timestamp, line 331, not an error).
 
 ### TASK 3 — the Courier's model id is retired (second finding; HELD for the owner, not built)
 
-- **Where, probed 2026-12-06 with `grep -rn claude-sonnet-4-20250514 workers/ src/`:** `workers/field-deploy/src/index.js:187` (`model:'claude-sonnet-4-20250514', max_tokens:512,`, the request) and `workers/field-deploy/src/index.js:203` (`return jr({ ok:true, results, model:'claude-sonnet-4-20250514'`, echoed in the
-  response); jubilant-bassoon `layer2_review.js:25` (`MODEL`, used by the local path and printed in the step summary). **Also** `src/index.js:5863` (`model: 'claude-sonnet-4-20250514',` above `max_tokens: 350,`) in the
+- **Where, probed 2026-12-06 with `grep -rn claude-sonnet-4-20250514 workers/ src/`:** `workers/field-deploy/src/index.js:187` (the request; `model:'claude-sonnet-4-20250514', max_tokens:512,` when probed, and since `79a5f913` `model:'claude-haiku-4-5-20251001', max_tokens:512,`) and `workers/field-deploy/src/index.js:203` (echoed in the
+  response; `return jr({ ok:true, results, model:'claude-sonnet-4-20250514'` when probed, since `79a5f913` `return jr({ ok:true, results, model:'claude-haiku-4-5-20251001'`); jubilant-bassoon `layer2_review.js:25` (`MODEL`, used by the local path and printed in the step summary). **Also** `src/index.js:5863` (`model: 'claude-sonnet-4-20250514',` above `max_tokens: 350,`) in the
   relay's World Cup movers brief (`wc:brief:movers`): the same string, a direct call to `api.anthropic.com`, and a non-OK answer is swallowed (`if (briefRes.ok)` has no else).
   Whether that path runs today (is `ANTHROPIC_API_KEY` bound, is the projections cron still scheduled, is there a significant mover) was NOT probed; it is listed, not claimed broken.
 - **Why held.** (1) "Not to do" above says "No model change"; it was written to bound the flag change, and it is the owner's line to lift. (2) The choice is a spend choice:
@@ -147,3 +147,51 @@ in the job log is the tail of an apt timestamp, line 331, not an error).
 - **Done condition (Rule 90 artifact):** a Layer 2 job log, by job id, in which each of the four reviews prints a first line beginning `PASS` or `FAIL`, committed as
   an `outbox/` manifest with the run id.
 
+---
+
+## Status addendum 2026-12-07 — the owner chose Haiku; what was built and measured (BUILD-ON-A: added here)
+
+**Owner ruling, 2026-12-06:** "use haiku ... everything else go with claude's best recommendations and state what they are." That lifts the "No model change" line above and
+decides Task 3's spend question in favour of the cheaper model. The recommendations adopted for the rest (stated to the owner in the report that followed this commit):
+
+1. **Model id: keep `claude-haiku-4-5-20251001`**, the id `79a5f913` (relay Courier, both lines) and jubilant-bassoon `81a7eb1` (`layer2_review.js:25`) already carry. Reasons: it is
+   already committed in both repos (ATOMIC-A holds); it is the id every relay J-layer call site already sends; the runner probe below measured it answering an image request through
+   `field-claude-proxy`; changing it again would cost another full relay deploy (`workers/**` runs all of `deploy.yml`) for no measured gain. Not known: when `claude-haiku-4-5-20251001`
+   retires. The probe (below) is the tool that finds out again, and costs one dispatch.
+2. **Gating: Layer 2 runs on `workflow_dispatch` and on pushes that touch a deploy path, not on every push** (jubilant-bassoon `af21c92`, `layer2_gate.js`, 28 checks and 27 of 27 mutants).
+
+**Premises of Task 3, measured.** `scripts/courier-layer2-model-probe.mjs`, workflow `courier-layer2-model-probe.yml` (dispatch only), run **47724642936** on `9fc9f276`, artifact
+`outbox/courier-layer2-model-probe-latest.txt`. The probe sends the 1x1 PNG with `Origin` set as the Courier sets it, to `field-claude-proxy`, with a positive control (text only) and a
+negative control (the retired id, which must be `not_found_error`); a result counts only when both controls fired.
+
+| premise | now | evidence |
+|---|---|---|
+| the replacement id exists and takes an image | **HELD for both ids** | `claude-haiku-5-5` + image: 200, reply "OK"; `claude-haiku-4-5-20251001` + image: 200, reply "OK"; control text-only 200; the retired id 404 `not_found_error` ("It was retired on 2026-06-15") |
+| the proxy sends an image-bearing body down the Claude path whatever the id | **HELD** | the same two answers: a body with an image and either id was answered by a Claude model |
+| `layer2_review.js` parses the new model's reply (`VERDICT: PASS` / `FAIL`) | **UNTESTED** | needs the first real Layer 2 run; the probe's reply is "OK", not a verdict |
+
+Coverage: 4 of 4 requests answered (3 answered, 1 `model-not-found` as the negative control requires). The probe has 28 mutants, 28 caught.
+
+**The done condition is NOT yet met.** It needs the Courier redeployed with the new id (relay `deploy.yml` run **47724475610** on `79a5f913` was in progress at the CBB gate step when
+this was written; it is a ~180-step job) and then one `smoke-and-verify.yml` dispatch in jubilant-bassoon whose four Layer 2 reviews each print `PASS` or `FAIL`.
+That dispatch and its log are the next numbered step, not a carry-forward; if they print anything else, that is the third finding and is recorded here with the body it printed.
+
+### TASK 4 — the movers brief's retired model id (`src/index.js`, third site; DOCUMENTED, not changed)
+
+Probed 2026-12-07 through `probe_relay_route` (a self-fetch of two KV-only routes; no ESPN read): `GET /wc/brief/tournament` answered `{"ok":true,"brief":null}`, and `GET /wc/movers` answered
+`{"significant":false,"maxChampShift":0,"shifts":[],"narrativeSeeds":[],"triggerGame":null,"computedAt":"2026-12-06T22:48:39.653Z"}`. Read with care: `wc:movers:current` has TWO writers, and the body above is BracketDO's (`src/bracket-do.js` writes `significant` and `maxChampShift`); the writer the brief hangs off,
+`runWCTournamentProjections` in `src/index.js`, writes `gainers` and `losers`. So the movers read shows BracketDO wrote inside the last 24 hours (a TTL of 86400 s) and that nothing moved; it does NOT show
+that `runWCTournamentProjections` ran. The brief is null, which is what a branch that did not fire gives, and also what a branch that fired and failed gives.
+The site `model: 'claude-sonnet-4-20250514',` above `max_tokens: 350,` is therefore a retired id on a branch whose liveness is UNPROVEN: if it fires it sends the retired id, `briefRes.ok` is false,
+and the `if (briefRes.ok)` has no else, so it fails without a log line.
+
+NOT measured: whether `ANTHROPIC_API_KEY` is bound on the relay (a Worker secret cannot be listed from here), and whether the branch ever fired after 2026-06-15 (its KV value expires in a day, so an
+old failure leaves nothing to read). So this is not claimed broken, and not claimed working.
+
+**Why not changed in this session.** (1) It is not the Courier: the owner's "use haiku" settled Layer 2, and a model change to a published-prose path (`wc:brief:movers` is served by `/wc/brief/tournament`)
+changes what readers are shown, which is the owner's line under the relay's "do not change the journalism prompt structure" rule. (2) A `src/**` edit runs the whole relay deploy. (3) The prompt was written
+for another model, and no Haiku output has been read for it.
+**Unblocked by:** the owner naming the model for this path. **Execution then (Rule 87.3):** (1) this path calls `api.anthropic.com` directly with `env.ANTHROPIC_API_KEY`, not the proxy, so
+`scripts/courier-layer2-model-probe.mjs` cannot test it as it stands; send it through `field-claude-proxy` as the J-layer sites do (one edit), then run that probe's pattern with the chosen id;
+(2) add a check that fails when `src/` or `workers/` holds a model id the probe reports `model-not-found` (the guard that would have caught all three sites); (3) read `/wc/brief/tournament`
+after a significant mover. **Done condition (Rule 90):** `grep -rn "claude-sonnet-4-20250514" src workers` prints nothing, and the check in (2) goes red on a copy that restores the string.
