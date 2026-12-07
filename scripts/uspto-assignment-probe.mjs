@@ -41,7 +41,7 @@ for (const h of ['assignmentcenter.uspto.gov', 'assignment-api.uspto.gov', 'pate
 // DISCOVERY (run 3 measured: the download route answers a structured JSON 404, "No reel/frame found", for the
 // control too, so the path shape is wrong or the document is not public). Read the app's own JavaScript for the
 // routes it calls rather than guess them.
-const discovery = { pages: [], scripts: [], routes: [] };
+const discovery = { pages: [], scripts: [], routes: [], context: [] };
 const routeSet = new Set();
 // Run 5: the root main bundle is a 255-byte stub that loads chunks, and the /ipas/search/ copies are the HTML shell
 // again. So: take the scripts from the ROOT page only and follow every relative .js reference breadth-first.
@@ -64,6 +64,9 @@ const routeSet = new Set();
       discovery.scripts.push({ src, status: jr.status, bytes: js.length });
       if (/^\s*<!doctype|^\s*<html/i.test(js)) continue;
       for (const m of js.matchAll(/["'`]((?:\.{1,2}\/)?[A-Za-z0-9_\-]+\.js)["'`]/g)) queue.push(new URL(m[1], src).href);
+      for (const m of js.matchAll(/\/search\/patent|\/search\/authorizedPatent|api\/v2\/provider/g)) {
+        (discovery.context = discovery.context || []).push({ src, match: m[0], around: js.slice(Math.max(0, m.index - 700), m.index + 700) });
+      }
       for (const m of js.matchAll(/["'`]([^"'`\s]{3,160})["'`]/g)) {
         const v = m[1];
         if (/(?:^|\/)(?:api|public|ipas)(?:\/|$)|\/api\/|assignment|reel|download|search/i.test(v) && /[\/]/.test(v) && !/\.(?:css|svg|png|woff2?)$/i.test(v)) routeSet.add(v);
