@@ -1,0 +1,126 @@
+{
+  "probedAt": "2026-12-07T02:50:53.537Z",
+  "summary": {
+    "asked": 12,
+    "answered200WithContent": 0,
+    "perTarget": {
+      "'446": {
+        "answered": 0,
+        "mentionsRuwt": false
+      },
+      "'427": {
+        "answered": 0,
+        "mentionsRuwt": false
+      },
+      "'326": {
+        "answered": 0,
+        "mentionsRuwt": false
+      },
+      "control (not RUWT)": {
+        "answered": 0,
+        "mentionsRuwt": false
+      }
+    },
+    "controlValid": false,
+    "done": false,
+    "coverage": "asked 12 requests (4 patents x 1 endpoint x 3 Accept headers); 0 answered 200 with content"
+  },
+  "results": [
+    {
+      "target": "'446",
+      "number": "9421446",
+      "url": "https://assignment-api.uspto.gov/patent/lookup?query=9421446&filter=PatentNumber",
+      "accept": "application/json",
+      "status": null,
+      "error": "fetch failed"
+    },
+    {
+      "target": "'446",
+      "number": "9421446",
+      "url": "https://assignment-api.uspto.gov/patent/lookup?query=9421446&filter=PatentNumber",
+      "accept": "application/xml",
+      "status": null,
+      "error": "fetch failed"
+    },
+    {
+      "target": "'446",
+      "number": "9421446",
+      "url": "https://assignment-api.uspto.gov/patent/lookup?query=9421446&filter=PatentNumber",
+      "accept": "text/html",
+      "status": null,
+      "error": "fetch failed"
+    },
+    {
+      "target": "'427",
+      "number": "9744427",
+      "url": "https://assignment-api.uspto.gov/patent/lookup?query=9744427&filter=PatentNumber",
+      "accept": "application/json",
+      "status": null,
+      "error": "fetch failed"
+    },
+    {
+      "target": "'427",
+      "number": "9744427",
+      "url": "https://assignment-api.uspto.gov/patent/lookup?query=9744427&filter=PatentNumber",
+      "accept": "application/xml",
+      "status": null,
+      "error": "fetch failed"
+    },
+    {
+      "target": "'427",
+      "number": "9744427",
+      "url": "https://assignment-api.uspto.gov/patent/lookup?query=9744427&filter=PatentNumber",
+      "accept": "text/html",
+      "status": null,
+      "error": "fetch failed"
+    },
+    {
+      "target": "'326",
+      "number": "10328326",
+      "url": "https://assignment-api.uspto.gov/patent/lookup?query=10328326&filter=PatentNumber",
+      "accept": "application/json",
+      "status": null,
+      "error": "fetch failed"
+    },
+    {
+      "target": "'326",
+      "number": "10328326",
+      "url": "https://assignment-api.uspto.gov/patent/lookup?query=10328326&filter=PatentNumber",
+      "accept": "application/xml",
+      "status": null,
+      "error": "fetch failed"
+    },
+    {
+      "target": "'326",
+      "number": "10328326",
+      "url": "https://assignment-api.uspto.gov/patent/lookup?query=10328326&filter=PatentNumber",
+      "accept": "text/html",
+      "status": null,
+      "error": "fetch failed"
+    },
+    {
+      "target": "control (not RUWT)",
+      "number": "9000000",
+      "url": "https://assignment-api.uspto.gov/patent/lookup?query=9000000&filter=PatentNumber",
+      "accept": "application/json",
+      "status": null,
+      "error": "fetch failed"
+    },
+    {
+      "target": "control (not RUWT)",
+      "number": "9000000",
+      "url": "https://assignment-api.uspto.gov/patent/lookup?query=9000000&filter=PatentNumber",
+      "accept": "application/xml",
+      "status": null,
+      "error": "fetch failed"
+    },
+    {
+      "target": "control (not RUWT)",
+      "number": "9000000",
+      "url": "https://assignment-api.uspto.gov/patent/lookup?query=9000000&filter=PatentNumber",
+      "accept": "text/html",
+      "status": null,
+      "error": "fetch failed"
+    }
+  ]
+}
