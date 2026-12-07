@@ -468,6 +468,31 @@ export const cfbSeederNote = ({ sinceRows, labelledRows, labelledWithNote }) => 
 // Rows created for the labelled days and not one carries a note: the state the claim exists to catch.
 cfbSeederNote.mustFailOn = { sinceRows: 5, labelledRows: 5, labelledWithNote: 0 }
 
+/// Check 18 — the relay serves `_crunch: "late_deficit"` on a live soccer game that leads after minute 60 (docs/CC-CMD-2026-10-14-push-cron-gambit-path.md, Task 3).
+// WHY THIS EXISTS: late_deficit left the push by owner ruling on 2026-12-07 and stays on the pulled `_crunch` (src/index.js, the live-WP block of handleV2Games). The relay half was
+// verified from code and from the deployed bundle, and the pulled value was NOT observed: when it was checked, 4 soccer keys held no game. A claim that waits for a live game and names no
+// executor is the orphan the staged-claim gate refuses, so this is its executor.
+// THE SPORT KEYS are the four the claim checked (each answered 200 with a `games` array on 2026-12-07). They are pinned in scripts/staged-verdicts-check.mjs.
+export const LATE_DEFICIT_SPORTS = ['epl', 'mls', 'eflchamp', 'ucl']
+// The payload is four counts over the live games that LEAD after minute 60 (state live, situation.elapsed > 60, the two scores unequal):
+//   led              all of them
+//   ledNoStats       those whose situation.hasStats is false (no shots data, so the win-probability model has only the pregame prior and the score)
+//   ledNoStatsMissing  of those, the ones carrying NO `_crunch` at all
+//   lateDeficit      those carrying `_crunch === 'late_deficit'`
+// A miss is a led game with no shots data and no `_crunch`. The claim says a miss is explained only by the trailing side being a wide pregame favourite, so it is FAIL and is investigated;
+// it is not waved through here. PASS needs the value itself observed, not just any crunch: a led game whose only condition is man_advantage or added_time proves nothing about late_deficit.
+export const lateDeficitServed = ({ led, ledNoStats, ledNoStatsMissing, lateDeficit }) => {
+  const counts = [led, ledNoStats, ledNoStatsMissing, lateDeficit]
+  if (counts.some((n) => !Number.isSafeInteger(n) || n < 0) || ledNoStats > led || ledNoStatsMissing > ledNoStats || lateDeficit > led)
+    return `FAIL — the four late_deficit counts were not read as counts (led ${led}, ledNoStats ${ledNoStats}, ledNoStatsMissing ${ledNoStatsMissing}, lateDeficit ${lateDeficit}; they must be whole numbers, ledNoStats <= led, ledNoStatsMissing <= ledNoStats, lateDeficit <= led), so nothing is judged`
+  return ledNoStatsMissing > 0 ? `FAIL — ${ledNoStatsMissing} of ${ledNoStats} live game(s) leading after minute 60 with no shots data carry no _crunch at all; a miss is explained only by the trailing side being a wide pregame favourite, so open the games named in evidence`
+  : lateDeficit > 0 ? `PASS — ${lateDeficit} of ${led} live game(s) leading after minute 60 carry _crunch "late_deficit"`
+  : led === 0 ? `PENDING — no game on ${LATE_DEFICIT_SPORTS.join(', ')} is live after minute 60 with a lead`
+  : `PENDING — ${led} live game(s) lead after minute 60 and every one carries another crunch condition; none carries late_deficit, so nothing is proved about it`
+}
+// A led live game with no shots data and no _crunch: the state the claim exists to catch.
+lateDeficitServed.mustFailOn = { led: 2, ledNoStats: 2, ledNoStatsMissing: 2, lateDeficit: 0 }
+
 export const VERDICTS = {
   closing_after_opening: closingAfterOpening,
   soccer_opening_coverage: soccerOpeningCoverage,
@@ -486,4 +511,5 @@ export const VERDICTS = {
   aflapi_contact_set: aflapiContactSet,
   uefa_history_written: uefaHistoryWritten,
   cfb_seeder_note: cfbSeederNote,
+  late_deficit_served_live: lateDeficitServed,
 }

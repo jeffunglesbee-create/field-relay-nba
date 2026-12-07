@@ -40,6 +40,11 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '0 6 * * *'
+    # Check 18 (late_deficit_served_live) needs a soccer game that is live and past minute 60, which nothing is at 06:00 UTC. These are the afternoons and evenings when one is:
+    # 15:00 UTC Saturday kickoffs (EPL, EFL Championship) are past minute 60 by 16:20, UCL 20:00 UTC and EFL midweek 19:45 UTC kickoffs by 21:20. A run that finds no such game
+    # reads PENDING, as the daily one does, so a slot that misses costs one short job and nothing else.
+    - cron: '35 16 * * 0,6'
+    - cron: '25 21 * * 2,3'
   push:
     paths:
       - 'outbox/.trigger-staged-verification'

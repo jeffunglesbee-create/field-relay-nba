@@ -45,7 +45,7 @@ import { closingAfterOpening, soccerOpeningCoverage,
          eplBriefEventGrounded, recapNamesScoringPlay,
          threadNotesCleanup, d1WriteProvenance, aflRoundInSeason, aflFinalsTip, aflRegularTip, squiggleContactSet, squiggleContactStateOf, aflapiContactSet, aflapiContactStateOf, uefaHistoryWritten, UEFA_HISTORY_WINDOWS,
          oddsBudgetCharging, vendorWatchWindowAligned, vendorWatchPayload, vendorWatchLogFiles,
-         cflAbortRepeatLosesNothing, cflAbortRepeatPayload, cflAbortArtifactFiles, deployCommitResults, cfbSeederNote, CFB_NOTE_LABELLED_DAYS } from './staged-verdicts.mjs';
+         cflAbortRepeatLosesNothing, cflAbortRepeatPayload, cflAbortArtifactFiles, deployCommitResults, cfbSeederNote, CFB_NOTE_LABELLED_DAYS, lateDeficitServed, LATE_DEFICIT_SPORTS } from './staged-verdicts.mjs';
 
 const RELAY = 'https://field-relay-nba.jeffunglesbee.workers.dev';
 const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
@@ -140,7 +140,7 @@ async function d1(sql, params = []) {
     return j.results || [];
 }
 
-const EXPECTED_CHECKS = 17;
+const EXPECTED_CHECKS = 18;
 const m = { probed_at: new Date().toISOString(), query_ok: false, checks: [], error: null };
 const add = (c) => m.checks.push(c);
 
@@ -995,6 +995,40 @@ try {
     add({
         id: 'cfb_seeder_note',
         what: "the seeder walk writes ESPN's competition note for a CFB row it creates on a day ESPN labelled (a conference championship, a bowl, the playoff)",
+        qualifying_rows: 0,
+        status: `PENDING — could not read: ${String(e.message || e).slice(0, 120)}`,
+    });
+}
+
+// ── Check 18: the relay serves _crunch "late_deficit" on a live soccer game that leads after minute 60 (docs/CC-CMD-2026-10-14-push-cron-gambit-path.md, Task 3, the STAGED residual) ──
+// Reads /v2/games for each key in LATE_DEFICIT_SPORTS (the response is the one a client gets; nothing is written). A game counts when it is live, situation.elapsed is above 60 and the two scores differ.
+// Off-hours this reads PENDING, which is why staged-verification.yml also runs on the weekend and midweek afternoons when a soccer game is past minute 60.
+try {
+    const board = [];
+    for (const key of LATE_DEFICIT_SPORTS) {
+        const j = await get(`/v2/games?sport=${key}`);
+        if (!Array.isArray(j.games)) throw new Error(`/v2/games?sport=${key} carries no games array`);
+        for (const g of j.games) board.push({ key, g });
+    }
+    const led = board.filter(({ g }) => g.state === 'live' && (g.situation?.elapsed || 0) > 60 && Number.isFinite(g.home?.score) && Number.isFinite(g.away?.score) && g.home.score !== g.away.score);
+    const noStats = led.filter(({ g }) => g.situation.hasStats === false);
+    const missing = noStats.filter(({ g }) => !g._crunch);
+    const counts = { led: led.length, ledNoStats: noStats.length, ledNoStatsMissing: missing.length, lateDeficit: led.filter(({ g }) => g._crunch === 'late_deficit').length };
+    add({
+        id: 'late_deficit_served_live',
+        what: 'the relay serves _crunch "late_deficit" on a live soccer game that leads after minute 60 (it is pulled, never pushed, since the 2026-12-07 ruling)',
+        qualifying_rows: led.length,
+        ...counts,
+        games_live: board.filter(({ g }) => g.state === 'live').length,
+        games_read: board.length,
+        led_games: led.map(({ key, g }) => ({ sport: key, id: g.id, elapsed: g.situation.elapsed, score: `${g.home.score}-${g.away.score}`, hasStats: g.situation.hasStats, crunch: g._crunch ?? null })),
+        coverage: `read /v2/games for ${LATE_DEFICIT_SPORTS.join(', ')} (${board.length} game(s) in all, ${board.filter(({ g }) => g.state === 'live').length} live); a game counts when live, past minute 60, with the scores unequal`,
+        status: lateDeficitServed(counts),
+    });
+} catch (e) {
+    add({
+        id: 'late_deficit_served_live',
+        what: 'the relay serves _crunch "late_deficit" on a live soccer game that leads after minute 60 (it is pulled, never pushed, since the 2026-12-07 ruling)',
         qualifying_rows: 0,
         status: `PENDING — could not read: ${String(e.message || e).slice(0, 120)}`,
     });

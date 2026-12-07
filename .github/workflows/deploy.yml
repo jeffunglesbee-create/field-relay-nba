@@ -1375,6 +1375,11 @@ jobs:
       - name: the CFB seeder-note staged verdict and its executor are mutation-tested
         run: node scripts/mutate-staged-verdicts-cfb-seeder-note.mjs
 
+      # Rule 90 for check 18 (the staged late_deficit claim, docs/CC-CMD-2026-10-14-push-cron-gambit-path.md Task 3): each mutation breaks one clause of the verdict or of the executor block, and
+      # staged-verdicts-check must go red on a line naming late_deficit_served_live. The claim was untagged when it was committed and failed the gate below on the deploy of 2026-12-07 (run 47740774925).
+      - name: the late_deficit staged verdict and its executor are mutation-tested
+        run: node scripts/mutate-staged-verdicts-late-deficit.mjs
+
       - name: a staged claim names a verifier that exists and runs
         run: node scripts/staged-verifier-check.mjs --self-test && node scripts/staged-verifier-check.mjs
 

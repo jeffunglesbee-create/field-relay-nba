@@ -33,7 +33,7 @@ const M = [
   ['E5 the manifest records no qualifying rows', X, 'qualifying_rows: windows.reduce(', 'qualifying_rows: 0 * windows.reduce(', 'the manifest says nothing was found when 55 rows were'],
   ['E6 the window\'s end date is the start date', X, '[w.label, w.from, w.to],', '[w.label, w.from, w.from],', 'every window is one day long'],
   ['E7 the verdict is bypassed', X, 'status: uefaHistoryWritten({ windows }),', "status: 'PASS',", 'the manifest says PASS whatever the archive holds'],
-  ['E8 the check count is below 16', X, 'const EXPECTED_CHECKS = 17;', 'const EXPECTED_CHECKS = 15;', 'all_passed can be true with check 16 unaccounted for'],
+  ['E8 the check count is below 16', X, 'const EXPECTED_CHECKS = 18;', 'const EXPECTED_CHECKS = 15;', 'all_passed can be true with check 16 unaccounted for'],
   ['E9 only three windows are read', X, 'for (const w of UEFA_HISTORY_WINDOWS) {', 'for (const w of UEFA_HISTORY_WINDOWS.slice(0, 3)) {', 'the Conference May to November window is never counted'],
 ];
 

@@ -23,7 +23,7 @@
 // A MISSING mustFailOn IS ITSELF A FAILURE. Optional would make it the field
 // nobody fills in, which is how Rule 89's "specify an artifact" became prose.
 
-import { VERDICTS, UEFA_HISTORY_WINDOWS, CFB_NOTE_LABELLED_DAYS, squiggleContactSet, squiggleContactStateOf, aflapiContactSet, aflapiContactStateOf, vendorWatchPayload, vendorWatchLogFiles, VENDOR_WATCH_REFUSALS, VENDOR_WATCH_JUDGED, cflAbortRepeatPayload, cflAbortArtifactFiles } from './staged-verdicts.mjs'
+import { VERDICTS, UEFA_HISTORY_WINDOWS, CFB_NOTE_LABELLED_DAYS, LATE_DEFICIT_SPORTS, squiggleContactSet, squiggleContactStateOf, aflapiContactSet, aflapiContactStateOf, vendorWatchPayload, vendorWatchLogFiles, VENDOR_WATCH_REFUSALS, VENDOR_WATCH_JUDGED, cflAbortRepeatPayload, cflAbortArtifactFiles } from './staged-verdicts.mjs'
 import { readFileSync as _readFileSync } from 'node:fs'
 
 let pass = 0, fail = 0
@@ -86,6 +86,7 @@ const CAN_PASS = {
   aflapi_contact_set: { state: 'set', httpStatus: 200 },
   uefa_history_written: { windows: [{ key: 'ucl_history', scored: 186 }, { key: 'uel_history', scored: 186 }, { key: 'uecl_history', scored: 150 }, { key: 'uecl_may_nov', scored: 57 }] },
   cfb_seeder_note: { sinceRows: 58, labelledRows: 5, labelledWithNote: 5 },
+  late_deficit_served_live: { led: 2, ledNoStats: 2, ledNoStatsMissing: 0, lateDeficit: 2 },
   d1_write_provenance: { everEntries: 9, controlEntries: 3, dashEntries: 1, windowHours: 48, gameDaysInWindow: 2, controlAttempted: true },
 }
 // EVERY REGISTERED VERDICT NEEDS A CLEAN PAYLOAD, not just the ones someone
@@ -361,9 +362,9 @@ for (const [id, countKey] of [['afl_finals_tip_in_season', 'finalsInWindow'], ['
   check('cfb_seeder_note: PENDING names the first labelled day, and the ordinary-Saturday PENDING says nothing is proved', /2026-12-05/.test(v(P(0, 0, 0))) && /nothing is proved/.test(v(P(53, 0, 0))), v(P(0, 0, 0)) + ' | ' + v(P(53, 0, 0)))
   // THE EXECUTOR: the real block of scripts/verify-staged-items.mjs against a stubbed d1.
   const src = _readFileSync('scripts/verify-staged-items.mjs', 'utf8')
-  const i0 = src.indexOf('// ── Check 17'), j0 = src.indexOf('m.summary = ')
+  const i0 = src.indexOf('// ── Check 17'), j0 = src.indexOf('// ── Check 18')
   check('cfb_seeder_note: the executor block is found', i0 > 0 && j0 > i0, `markers ${i0} ${j0}`)
-  check('cfb_seeder_note: the executor says how many checks there are (17)', /const EXPECTED_CHECKS = 17;/.test(src), '')
+  check('cfb_seeder_note: the executor says how many checks there are (18)', /const EXPECTED_CHECKS = 18;/.test(src), '')
   const baseline = /const T_CFB_NOTE_DEPLOY\s*=\s*'([^']+)'/.exec(src)?.[1]
   check('cfb_seeder_note: the baseline is the completion time of deploy run 47180009690, the first deploy carrying commit 9c7b4d1 (2026-12-03 19:31:56)', baseline === '2026-12-03 19:31:56', String(baseline))
   const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor
@@ -395,6 +396,70 @@ for (const [id, countKey] of [['afl_finals_tip_in_season', 'finalsInWindow'], ['
   check('cfb_seeder_note executor: a failed read is PENDING "could not read" with no rows', down.c.id === 'cfb_seeder_note' && /^PENDING — could not read: HTTP 503/.test(down.c.status) && down.c.qualifying_rows === 0, JSON.stringify(down.c))
   const empty = await runBlock(async () => [])
   check('cfb_seeder_note executor: a read that returns no row at all is FAIL (a count that is not a count), never PASS', String(empty.c.status).startsWith('FAIL'), JSON.stringify(empty.c))
+}
+
+// ── late_deficit_served_live: the sport keys, each state the verdict can reach, and the executor block itself, driven by a stubbed relay ──
+// docs/CC-CMD-2026-10-14-push-cron-gambit-path.md, Task 3. The verdict is pure; the executor decides which games count (live, past minute 60, scores unequal) and where the counts come from.
+{
+  const v = VERDICTS.late_deficit_served_live ?? (() => 'NOT REGISTERED')
+  check('late_deficit_served_live: the verdict is registered in VERDICTS, so the executor and the claim resolve to the same decision', typeof VERDICTS.late_deficit_served_live === 'function', '')
+  check('late_deficit_served_live: the sport keys are the four the claim checked (epl, mls, eflchamp, ucl), in that order',
+    JSON.stringify(LATE_DEFICIT_SPORTS) === JSON.stringify(['epl', 'mls', 'eflchamp', 'ucl']), JSON.stringify(LATE_DEFICIT_SPORTS))
+  const P = (led, ledNoStats, ledNoStatsMissing, lateDeficit) => ({ led, ledNoStats, ledNoStatsMissing, lateDeficit })
+  for (const [name, payload, want] of [
+    ['no led live game is PENDING', P(0, 0, 0, 0), 'PENDING'],
+    ['a led game carrying late_deficit, no miss, is PASS', P(1, 1, 0, 1), 'PASS'],
+    ['a led game carrying only another crunch condition is PENDING, nothing about late_deficit is proved', P(1, 1, 0, 0), 'PENDING'],
+    ['a miss beside a hit is FAIL (a hit elsewhere does not excuse it)', P(2, 2, 1, 1), 'FAIL'],
+    ['a miss alone is FAIL', P(1, 1, 1, 0), 'FAIL'],
+    ['a led game with shots data and no crunch is not a miss (the claim is about games with none)', P(1, 0, 0, 0), 'PENDING'],
+  ]) check(`late_deficit_served_live: ${name}`, String(v(payload)).startsWith(want), String(v(payload)))
+  const bad = [['a count that is NaN', P(NaN, 0, 0, 0)], ['a negative count', P(1, 1, -1, 0)], ['a fractional count', P(1.5, 0, 0, 0)], ['a missing count', { led: 1, ledNoStats: 1, ledNoStatsMissing: 0 }],
+    ['ledNoStats above led', P(1, 2, 0, 0)], ['ledNoStatsMissing above ledNoStats', P(2, 1, 2, 0)], ['lateDeficit above led', P(1, 1, 0, 2)]]
+  // The message is asserted too: a contradicting payload such as ledNoStatsMissing > ledNoStats would otherwise be FAIL by the miss branch anyway, and the guard against it could be deleted unseen.
+  for (const [name, payload] of bad) check(`late_deficit_served_live: ${name} is FAIL as a malformed payload (nothing is judged), never PASS`, String(v(payload)).startsWith('FAIL') && /not read as counts/.test(String(v(payload))), String(v(payload)))
+  // THE EXECUTOR: the real block of scripts/verify-staged-items.mjs against a stubbed get().
+  const src = _readFileSync('scripts/verify-staged-items.mjs', 'utf8')
+  const i0 = src.indexOf('// ── Check 18'), j0 = src.indexOf('m.summary = ')
+  check('late_deficit_served_live: the executor block is found, after check 17 and before the summary', i0 > src.indexOf('// ── Check 17') && j0 > i0, `markers ${i0} ${j0}`)
+  check('late_deficit_served_live: the executor says how many checks there are (18)', /const EXPECTED_CHECKS = 18;/.test(src), '')
+  const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor
+  const runBlock = async (get) => {
+    const checks = []
+    await (new AsyncFunction('add', 'get', 'LATE_DEFICIT_SPORTS', 'lateDeficitServed', src.slice(i0, j0)))(c => checks.push(c), get, LATE_DEFICIT_SPORTS, VERDICTS.late_deficit_served_live)
+    return { c: checks[0], n: checks.length }
+  }
+  const G = (o = {}) => ({ id: 'g1', state: 'live', home: { score: 1 }, away: { score: 0 }, situation: { elapsed: 70, hasStats: false }, ...o })
+  const board = (byKey) => { const paths = []; const get = async (path) => { paths.push(path); const key = /sport=([a-z]+)/.exec(path)?.[1]; return { sport: key, games: byKey[key] ?? [] } }; return { get, paths } }
+  const cases = [
+    ['four empty boards', {}, 'PENDING', 0],
+    ['a led live game after 60 carrying late_deficit', { epl: [G({ _crunch: 'late_deficit' })] }, 'PASS', 1],
+    ['the same game with no _crunch', { epl: [G()] }, 'FAIL', 1],
+    ['the same game with only man_advantage', { ucl: [G({ _crunch: 'man_advantage' })] }, 'PENDING', 1],
+    ['a level live game after 60 (not led)', { epl: [G({ home: { score: 1 }, away: { score: 1 } })] }, 'PENDING', 0],
+    ['a led live game at exactly minute 60 (the rule is above 60)', { epl: [G({ situation: { elapsed: 60, hasStats: false } })] }, 'PENDING', 0],
+    ['a led live game at minute 61', { epl: [G({ situation: { elapsed: 61, hasStats: false } })] }, 'FAIL', 1],
+    ['a led game that is final', { epl: [G({ state: 'final' })] }, 'PENDING', 0],
+    ['a led game that is still pregame', { epl: [G({ state: 'pre', situation: null })] }, 'PENDING', 0],
+    ['a led live game whose scores are not numbers', { epl: [G({ home: { score: null }, away: { score: 0 } })] }, 'PENDING', 0],
+    ['a led live game with shots data and no _crunch (outside the claim)', { mls: [G({ situation: { elapsed: 70, hasStats: true } })] }, 'PENDING', 1],
+    ['a hit on eflchamp and a miss on mls', { eflchamp: [G({ id: 'a', _crunch: 'late_deficit' })], mls: [G({ id: 'b' })] }, 'FAIL', 2],
+  ]
+  for (const [name, byKey, status, rows] of cases) {
+    const { get } = board(byKey)
+    const { c, n } = await runBlock(get)
+    check(`late_deficit_served_live executor: ${name} -> ${status}, ${rows} qualifying row(s), one check added`, n === 1 && c.id === 'late_deficit_served_live' && String(c.status).startsWith(status) && c.qualifying_rows === rows, JSON.stringify(c))
+  }
+  const seen = board({}); await runBlock(seen.get)
+  check('late_deficit_served_live executor: it reads /v2/games once per sport key, in order, and nothing else',
+    JSON.stringify(seen.paths) === JSON.stringify(LATE_DEFICIT_SPORTS.map(k => `/v2/games?sport=${k}`)), JSON.stringify(seen.paths))
+  const ev = await runBlock(board({ epl: [G({ id: 'x9', _crunch: 'late_deficit' })] }).get)
+  check('late_deficit_served_live executor: the evidence names the game, its minute, its score and its crunch',
+    ev.c.led_games?.length === 1 && ev.c.led_games[0].id === 'x9' && ev.c.led_games[0].elapsed === 70 && ev.c.led_games[0].score === '1-0' && ev.c.led_games[0].crunch === 'late_deficit' && ev.c.led_games[0].sport === 'epl', JSON.stringify(ev.c.led_games))
+  const down = await runBlock(async () => { throw new Error('HTTP 503 on /v2/games?sport=epl') })
+  check('late_deficit_served_live executor: a failed read is PENDING "could not read" with no rows', down.c.id === 'late_deficit_served_live' && /^PENDING — could not read: HTTP 503/.test(down.c.status) && down.c.qualifying_rows === 0, JSON.stringify(down.c))
+  const noArray = await runBlock(async (path) => ({ sport: 'epl', error: 'x' }))
+  check('late_deficit_served_live executor: an answer with no games array is PENDING "could not read", never PASS and never an empty board', /^PENDING — could not read: .*no games array/.test(noArray.c.status), JSON.stringify(noArray.c))
 }
 console.log(fail ? `\n${fail} failed` : `\n${pass} passed`)
 process.exit(fail ? 1 : 0)
