@@ -12,7 +12,7 @@
 // ADR-002 COMPLIANCE (relay-is-dumb)
 //   DO ships ONLY raw facts: {homeScore, awayScore, period, clock, state, ts}.
 //   Drama computation and watch verdicts — browser-side. CRUNCH TIME detection is
-//   browser-side too, except the relay-classified conditions that reach /crunch (below).
+//   browser-side too: this DO delivers a condition a browser named, and names none.
 //   DO is a fact distributor + push fan-out, never an intelligence layer.
 //
 // RUWT PATENT DEFENSE (US 9,421,446 B2):
@@ -32,14 +32,12 @@
 //
 // RUWT compliance: NO composite interest level computed here.
 //   No threshold comparison here.
-//   CRUNCH TIME notifications fired here have two sources:
-//     /signal/crunch and the 'signal-crunch' WebSocket message: a browser computed
-//       the named condition locally and this DO only delivers it;
-//     /crunch: the RELAY classified the condition in handleV2Games (the set
-//       CRUNCH_PUSH_CONDITIONS in src/index.js) and this DO delivers it to the
-//       subscribers who pinned the game. Owner exception, 2026-12-06 (jubilant-bassoon
-//       docs/ADR-002-CONTEXT.md, "Amendment 2026-12-06"). Two of those conditions
-//       test the score margin on the relay; this DO itself compares nothing.
+//   CRUNCH TIME notifications fired here have one source: /signal/crunch and the
+//   'signal-crunch' WebSocket message. A browser computed the named condition locally
+//   and this DO only delivers it. There is no relay-originated route: the /crunch route
+//   that handleV2Games used to POST to was removed by owner ruling, 2026-12-07
+//   (docs/CC-CMD-2026-10-14-push-cron-gambit-path.md, option C), and
+//   scripts/check-push-cron-live-absence.mjs fails if one returns.
 //
 // HIBERNATION
 //   Uses Hibernation WebSocket API (ctx.acceptWebSocket).
@@ -48,7 +46,7 @@
 //
 // FEATURES
 //   - WOW 1: WebSocket fan-out of score deltas (~99% ESPN/API-Sports reduction)
-//   - WOW 2: Crunch fan-out — browsers (and, for /crunch, the relay) signal CRUNCH TIME; DO fans Web Push
+//   - WOW 2: Crunch fan-out — browsers signal CRUNCH TIME; DO fans Web Push
 // ═══════════════════════════════════════════════════════════════════════════
 
 import { withKvProvenance } from './kv-provenance.js';
@@ -219,31 +217,6 @@ export class GameDO {
                 return new Response(JSON.stringify({ ok: true, sent }),
                     { headers: { 'Content-Type': 'application/json' } });
             } catch(e) {
-                return new Response(JSON.stringify({ ok: false, error: e.message }), { status: 500 });
-            }
-        }
-
-        // ── POST /crunch — relay-side CRUNCH signal (fire-and-forget from V2 loop) ──
-        // Relay computes named condition (binary fact); DO fans out to push subscribers.
-        // Fixes route mismatch: relay fires to /crunch, browser fires via WebSocket signal-crunch.
-        if (pathname.endsWith('/crunch') && request.method === 'POST') {
-            try {
-                const body = await request.json();
-                const { condition, gameId } = body || {};
-                if (!condition) return new Response(JSON.stringify({ ok: false, error: 'Missing condition' }),
-                    { headers: { 'Content-Type': 'application/json' } });
-                // Dedup per (gameId, condition) per 30 min
-                const dedupKey = `crunch:${gameId || this.gameId}:${condition}`;
-                const last = await this.ctx.storage.get(dedupKey);
-                if (last && (Date.now() - last) < CRUNCH_DEDUP_TTL_MS) {
-                    return new Response(JSON.stringify({ ok: true, deduped: true }),
-                        { headers: { 'Content-Type': 'application/json' } });
-                }
-                await this.ctx.storage.put(dedupKey, Date.now());
-                const sent = await this._fanoutCrunch(body);
-                return new Response(JSON.stringify({ ok: true, sent }),
-                    { headers: { 'Content-Type': 'application/json' } });
-            } catch (e) {
                 return new Response(JSON.stringify({ ok: false, error: e.message }), { status: 500 });
             }
         }
@@ -631,14 +604,14 @@ export class GameDO {
 
     // ── Push fan-out for CRUNCH TIME ──────────────────────────────────────
     // Reads pinned subscriptions from DO storage, calls sendWebPush from the
-    // main worker module. A browser (/signal/crunch) or the relay (/crunch) computed
-    // the named condition; DO delivers.
+    // main worker module. A browser (/signal/crunch) computed the named
+    // condition; DO delivers.
     async _fanoutCrunch(signalBody) {
         const pins = await this.ctx.storage.list({ prefix: 'pin:' });
         if (pins.size === 0) return 0;
 
         // Compose factual payload — no excitement language, no composite value.
-        // Names the binary condition that the browser or the relay already determined.
+        // Names the binary condition that the browser already determined.
         const payload = {
             type:        'CRUNCH_TIME_SIGNAL',
             gameId:      this.gameId,

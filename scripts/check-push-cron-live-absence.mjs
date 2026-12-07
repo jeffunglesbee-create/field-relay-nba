@@ -24,9 +24,12 @@
 //      push itself;
 //   5. the stated-absence paragraph in handleCron is gone;
 //   6. handleCron no longer runs the Tubi pre-game alerts, the half that stays;
-//   7. the one relay-originated live push that was kept, the /crunch POST in
-//      handleV2Games, stops being gated on CRUNCH_PUSH_CONDITIONS, or that list
-//      stops being exactly the owner-ruled set, or a second /crunch POST appears.
+//   7. the relay originates a crunch push again. It POSTed a named condition from
+//      handleV2Games to the game Durable Object's /crunch route, and the owner removed
+//      that on 2026-12-07 (option C). Fails on: a /crunch POST in any src file, the
+//      CRUNCH_PUSH_CONDITIONS list, a quoted '/crunch' route in game-do.js, or the
+//      stated-absence paragraph in handleV2Games gone. The browser-signalled
+//      /signal/crunch route is a different path and stays.
 //
 //   node scripts/check-push-cron-live-absence.mjs [--self-test]
 import { readFileSync, readdirSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
@@ -42,13 +45,14 @@ const SCORE_CHANGE_QUOTED = /['"`]SCORE_CHANGE['"`]/;
 // handleGameFinalPush, handleTubiPreGameAlerts, and the two `_sendWebPush:`
 // enrichments handed to GameDO. Every other file: 0.
 const SEND_WEB_PUSH_PINS = { 'src/index.js': 5 };
-// The conditions the relay's /crunch push may carry. Owner rulings, 2026-12-06 (the
-// pinned-game push stays as an exception) and 2026-12-07 (late_deficit leaves the push
-// and stays a pulled `_crunch` value): docs/CC-CMD-2026-10-14-push-cron-gambit-path.md.
+// The relay-originated crunch push, removed by owner ruling 2026-12-07 (option C; the
+// 2026-12-06 exception and the 2026-12-07 late_deficit ruling are in the same CC-CMD).
+// No src file may POST it, name the list that gated it, or serve its route.
 const CRUNCH_POST = 'https://field/crunch';
-const CRUNCH_POST_PINS = { 'src/index.js': 1 };
-const RULED_CRUNCH_PUSH = ['added_time', 'man_advantage', 'penalty_shootout'];
-const CRUNCH_CONST = /const\s+CRUNCH_PUSH_CONDITIONS\s*=\s*\[([^\]]*)\]/;
+const CRUNCH_POST_PINS = {};
+const CRUNCH_MARKER = 'THE RELAY DOES NOT PUSH CRUNCH CONDITIONS';
+const CRUNCH_CONST_NAME = /\bCRUNCH_PUSH_CONDITIONS\b/;
+const DO_CRUNCH_ROUTE = /['"`]\/crunch['"`]/;
 
 // Whole-line `//` comments only, on purpose. A string-blind block-comment
 // regex read the `/*` in `// Route: /espn-gambit/*` and in an Accept header's
@@ -76,17 +80,14 @@ export function findings(files) {
     if (refs !== pin) out.push(`${p} references sendWebPush ${refs} time(s), pinned at ${pin} — a new push sender needs an ADR-002 review before this pin moves`);
     const posts = (stripLineComments(text).split(CRUNCH_POST).length - 1);
     const postPin = CRUNCH_POST_PINS[p] || 0;
-    if (posts !== postPin) out.push(`${p} has ${posts} /crunch POST(s), pinned at ${postPin} — a new relay-originated push source needs its own owner ruling (${RULING})`);
+    if (posts !== postPin) out.push(`${p} has ${posts} /crunch POST(s), pinned at ${postPin} — the relay-originated crunch push was removed by owner ruling 2026-12-07 (${RULING})`);
+    if (CRUNCH_CONST_NAME.test(stripLineComments(text))) out.push(`${p} names CRUNCH_PUSH_CONDITIONS — the set of conditions the relay pushed is back; removed by owner ruling 2026-12-07 (${RULING})`);
+    if (p === 'src/game-do.js' && DO_CRUNCH_ROUTE.test(stripLineComments(text))) out.push(`${p} has a '/crunch' route — the Durable Object route the relay's crunch POST fed is back; removed by owner ruling 2026-12-07 (${RULING})`);
   }
   const index = files['src/index.js'];
   if (index != null) {
-    const idx = stripLineComments(index);
-    const m = CRUNCH_CONST.exec(idx);
-    const listed = m ? [...m[1].matchAll(/'([a-z_]+)'/g)].map((x) => x[1]).sort() : null;
-    if (listed == null) out.push('src/index.js has no CRUNCH_PUSH_CONDITIONS list — the /crunch push has no stated set of conditions it may carry');
-    else if (listed.join() !== RULED_CRUNCH_PUSH.join()) out.push(`CRUNCH_PUSH_CONDITIONS is [${listed}] but the ruled set is [${RULED_CRUNCH_PUSH}] — a condition added to or dropped from the /crunch push needs the owner's ruling (${RULING})`);
-    const at = idx.indexOf(CRUNCH_POST);
-    if (at >= 0 && !/CRUNCH_PUSH_CONDITIONS\.includes\(\s*crunchCondition\s*\)/.test(idx.slice(Math.max(0, at - 400), at))) out.push('the /crunch POST is not gated on CRUNCH_PUSH_CONDITIONS — a condition outside the ruled set would be pushed');
+    const at = index.indexOf(CRUNCH_MARKER);
+    if (at < 0 || !index.slice(at, at + 700).includes(RULING)) out.push(`handleV2Games lost its stated-absence paragraph for the crunch push ("${CRUNCH_MARKER}", citing ${RULING}) — a silent gap reads as an oversight`);
   }
   const body = index == null ? null : handleCronBody(index);
   if (body == null) {
@@ -159,14 +160,17 @@ if (process.argv.includes('--self-test')) {
     'fetches a scoreboard', 'sends a push itself', 'builds a SCORE_CHANGE payload');
   caught("S2 a producer after a '//' inside a string on the same line", findings({ ...live, 'src/x.js': "const p = { href: '//field.app/g', type: 'SCORE_CHANGE' };" }), 'builds a SCORE_CHANGE payload');
 
-  const CONST_LINE = "const CRUNCH_PUSH_CONDITIONS = ['penalty_shootout', 'man_advantage', 'added_time'];\n";
-  const GATE = 'if (env.GAME_DO && CRUNCH_PUSH_CONDITIONS.includes(crunchCondition)) {';
-  caught('C1 late_deficit added to the /crunch push set', MM('src/index.js', [CONST_LINE, "const CRUNCH_PUSH_CONDITIONS = ['penalty_shootout', 'man_advantage', 'added_time', 'late_deficit'];\n"]), 'ruled set');
-  caught('C2 a ruled condition dropped from the set', MM('src/index.js', [CONST_LINE, "const CRUNCH_PUSH_CONDITIONS = ['penalty_shootout', 'added_time'];\n"]), 'ruled set');
-  caught('C3 the gate dropped, every condition POSTed', MM('src/index.js', [GATE, 'if (env.GAME_DO) {']), 'not gated on CRUNCH_PUSH_CONDITIONS');
-  caught('C4 the list deleted', MM('src/index.js', [CONST_LINE, '']), 'no CRUNCH_PUSH_CONDITIONS list');
-  caught('C6 the gate only quoted in a comment, the POST ungated', MM('src/index.js', [GATE, '// CRUNCH_PUSH_CONDITIONS.includes(crunchCondition)\n                if (env.GAME_DO) {']), 'not gated on CRUNCH_PUSH_CONDITIONS');
+  const CRUNCH_BLOCK = '                g._crunch = crunchCondition;\n';
+  const POST_LINE = "                doStub.fetch(new Request('https://field/crunch', { method: 'POST' }));\n";
+  const WP_ROUTE = '        // ── POST /wp — relay writes live win probability';
+  const DO_ROUTE = "        if (pathname.endsWith('/crunch') && request.method === 'POST') { return new Response('x'); }\n\n";
+  caught('C1 the POST put back in the crunch block', MM('src/index.js', [CRUNCH_BLOCK, CRUNCH_BLOCK + POST_LINE]), '1 /crunch POST');
+  caught('C2 the condition list put back', MM('src/index.js', [CRUNCH_BLOCK, CRUNCH_BLOCK + "                const CRUNCH_PUSH_CONDITIONS = ['late_deficit'];\n"]), 'names CRUNCH_PUSH_CONDITIONS');
+  caught("C3 the Durable Object's /crunch route put back", MM('src/game-do.js', [WP_ROUTE, DO_ROUTE + WP_ROUTE]), "has a '/crunch' route");
+  caught('C4 the stated-absence paragraph removed', MM('src/index.js', [CRUNCH_MARKER, 'THE RELAY']), 'stated-absence paragraph for the crunch push');
   caught('C5 a second /crunch POST in another file', findings({ ...live, 'src/x.js': "doStub.fetch(new Request('https://field/crunch', { method: 'POST' }));" }), 'src/x.js has 1 /crunch POST');
+  caught('C6 the paragraph kept but its ruling citation cut', MM('src/index.js', ['(docs/CC-CMD-2026-10-14-push-cron-gambit-path.md, option C)', '(option C)']), 'stated-absence paragraph for the crunch push');
+  caught("C7 the route quoted with double quotes in the DO", MM('src/game-do.js', [WP_ROUTE, DO_ROUTE.replace(/'/g, '"').replace('new Response("x")', "new Response('x')") + WP_ROUTE]), "has a '/crunch' route");
 
   // The walker itself (Rule 90): a producer in a subdirectory is read.
   const tmp = mkdtempSync(join(tmpdir(), 'push-absence-'));
@@ -179,8 +183,8 @@ if (process.argv.includes('--self-test')) {
 
   console.log('\nEQUIVALENTS — each must stay GREEN:');
   ok('E1 "scoreboard" and SPORT_CONFIG named only in a whole-line comment', findings({ ...live, 'src/index.js': live['src/index.js'].replace(TUBI, TUBI + '    // a scoreboard poll over SPORT_CONFIG used to live here\n') }).length === 0);
-  ok('E3 the ruled set listed in a different order', findings({ ...live, 'src/index.js': live['src/index.js'].replace(CONST_LINE, "const CRUNCH_PUSH_CONDITIONS = ['added_time', 'penalty_shootout', 'man_advantage'];\n") }).length === 0);
-  ok('E4 late_deficit named in a whole-line comment next to the gate', findings({ ...live, 'src/index.js': live['src/index.js'].replace(GATE, '// late_deficit is never POSTed: CRUNCH_PUSH_CONDITIONS.includes(crunchCondition)\n' + GATE) }).length === 0);
+  ok('E3 the removed POST and list named in a whole-line comment next to the block', findings({ ...live, 'src/index.js': live['src/index.js'].replace(CRUNCH_BLOCK, CRUNCH_BLOCK + "                // late_deficit was never POSTed to https://field/crunch; CRUNCH_PUSH_CONDITIONS is gone\n") }).length === 0);
+  ok("E4 the browser-signalled /signal/crunch route is not a '/crunch' route", findings(live).length === 0 && /endsWith\('\/signal\/crunch'\)/.test(live['src/game-do.js']));
   ok('E2 SCORE_CHANGE named in prose, unquoted', findings({ ...live, 'src/x.js': '// sw.js still handles SCORE_CHANGE\nconst kind = 1; // SCORE_CHANGE is retired\n' }).length === 0);
 
   console.log(`\n${ran - fail} of ${ran} passed.`);

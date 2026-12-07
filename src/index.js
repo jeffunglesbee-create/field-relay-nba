@@ -1362,13 +1362,6 @@ async function sendWebPush(sub, payload, env) {
 // is the drift this repo keeps paying for.
 const V2_NON_SOCCER_WP_SPORTS = ['baseball', 'football', 'basketball', 'australian-football'];
 
-// The relay-classified conditions that handleV2Games may POST to a game's Durable
-// Object /crunch route, which fans out a CRUNCH_TIME_SIGNAL web push to subscribers
-// who pinned the game. Owner rulings, 2026-12-06 (the pinned-game push stays as an
-// exception) and 2026-12-07 (late_deficit leaves the push). The ruled set is pinned by
-// scripts/check-push-cron-live-absence.mjs; a change here needs the owner's ruling.
-const CRUNCH_PUSH_CONDITIONS = ['penalty_shootout', 'man_advantage', 'added_time'];
-
 // ── WC 2026 pre-game lambda cache ─────────────────────────────────────────────
 // Fetches Odds API h2h market once per ~5 min, converts to Poisson lambdas via
 // oddsToLambda(), and stores in a module-level Map for use in the WP loop.
@@ -5244,19 +5237,13 @@ async function handleV2Games(url, env, ctx, request = null) {
             }
             if (crunchCondition) {
                 g._crunch = crunchCondition;
-                // late_deficit stays on the pulled `_crunch` (the client's Watch Engine reads
-                // it) and is never POSTed: it is the one condition that tests a computed
-                // value (loserWP), and it leaves the push by owner ruling, 2026-12-07.
-                if (env.GAME_DO && CRUNCH_PUSH_CONDITIONS.includes(crunchCondition)) {
-                    try {
-                        const doStub = env.GAME_DO.get(env.GAME_DO.idFromName(g.id));
-                        doStub.fetch(new Request('https://field/crunch', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ condition: crunchCondition, gameId: g.id, ts: Date.now() }),
-                        })).catch(e => console.error(`[V2GAMES] GAME_DO crunch signal POST failed (${g.id}):`, e.message));
-                    } catch (e) { console.error(`[V2GAMES] GAME_DO crunch signal setup failed (${g.id}):`, e.message); }
-                }
+                // THE RELAY DOES NOT PUSH CRUNCH CONDITIONS. `_crunch` is a named condition served
+                // on pull only (the client's Watch Engine reads it). This block used to POST three
+                // of the four to the game's Durable Object /crunch route, which fanned out a web
+                // push to subscribers who pinned the game. The owner removed that on 2026-12-07
+                // (docs/CC-CMD-2026-10-14-push-cron-gambit-path.md, option C) and the route is
+                // gone from game-do.js. scripts/check-push-cron-live-absence.mjs fails if a POST
+                // or a route returns: restoring it needs a new owner ruling.
             }
         }
 
