@@ -56,6 +56,16 @@
 - **Observed, not judged:** `/circadian/late` for 2026-12-06 answered `ok:false` at 22:59 UTC in the post-deploy verify.
 - **For the owner:** (1) Datamuse option (e) shipped in `2303ed6f` with no owner decision on record; Task 3 of the CC-CMD is unbuilt and client callers of the route were not checked. (2) The Courier's model id (name the model; `claude-sonnet-5-5` or the cheaper `claude-haiku-5-5` are the candidates, neither probed) and whether to gate Layer 2 to `workflow_dispatch` plus deploy pushes. (3) `cbb-live-verify.yml` reads ESPN and is held: say go to confirm the colour hexes against tonight's feed.
 
+## SESSION CLOSE-OUT — 2026-12-07 — the daily read: one watch red on a witnessed degrade-open event, and the vendor watch tracks the bill two days running
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · no code changed, no credit spent.
+**Session doc:** outbox/cc-session-2026-12-04-window-fingerprint.md, section 14 (spec: docs/CC-CMD-2026-10-23-odds-guard-accounting-edges.md, item 2, FILED)
+
+- **Red:** `odds-site-drift` run 47881603033 (17:40Z), `gap-grows-while-spending`, the first red in its last 30 runs. The gap is 6 and `/budget/odds` witnesses one degrade-open event of exactly 6 credits at 06:16:40Z (D1 overload): `used` 87 + 6 = by-site 93. The documented mechanism is item 2's second face (a charge that degraded open, then a reconcile refund); the individual refund was not observed. The watch's FAIL text blames the KV lost-update, which cannot apply on a D1 day. Evidence: `outbox/odds-site-drift-red-2026-12-07.json`. The gap belongs to that UTC day; the next day starts clean unless another overload lands.
+- **Vendor watch:** `tracks-the-bill` twice in a row, 12-06 07:21Z (residual 10 against 256) and 12-07 07:56Z (residual 6 against 50, a 24.6 h window); the refusal streak is 0 of 3.
+- **Late and inside their measured arrival ranges at 20:05Z:** the attribution gap, the pairing-rate watch and `silently-dead-crons` had no run yet today.
+- **Open, each with its unblock (Rule 74):** the guard-side fix and the watch-side netting of witnessed degrade credits each need the owner's go (the CC-CMD note holds the verify conditions); the 20-to-40 h vendor-watch redesign needs `redesign`; the AFL probe needs a number.
+
 ## SESSION CLOSE-OUT — 2026-12-06 (latest) — `efl cup buy approved, go 80`: the four EFL Cup games are priced, Boro and Spurs read in real vendor payloads, and the spend log's writer made its first real purchase
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · no code changed. **80 Odds API credits were spent, on the owner's `go 80`; nothing since.**

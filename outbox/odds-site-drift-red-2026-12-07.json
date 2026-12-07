@@ -1,0 +1,49 @@
+{
+  "captured_at": "2026-12-07T20:12Z",
+  "for": "docs/CC-CMD-2026-10-23-odds-guard-accounting-edges.md, item 2 (the second face: a charge that degraded open, then a reconcile refund). Found by the 20:02Z daily read.",
+  "how": "The red run's job log and its committed log through the GitHub API and git; the relay's /budget/odds?date=2026-12-07 through probe_relay_route at 20:03Z; src/budget-helpers.js and scripts/watch-odds-site-drift.mjs read at HEAD. Nothing was dispatched and no credit was spent.",
+  "the_red_run": {
+    "workflow": "odds-site-drift.yml",
+    "run": 47881603033,
+    "created_at": "2026-12-07T17:40:30Z",
+    "conclusion": "failure",
+    "failing_step": "Watch (exit code 1); the log commit step after it succeeded",
+    "log": "outbox/odds-site-drift-2026-12-07T1740.log",
+    "verdict": "gap-grows-while-spending over 1 interval(s) of 2 same-day sample(s)",
+    "store": "d1",
+    "history": "the first red in the last 30 runs of this workflow (29 success, 1 failure)"
+  },
+  "the_samples": {
+    "0449Z": { "used": 66, "by_site_sum": 66, "gap": 0 },
+    "1740Z": { "used": 78, "by_site_sum": 84, "gap": 6, "interval_usedD": 12, "interval_gapD": 6 },
+    "2003Z_budget_odds": { "used": 87, "by_site_sum": 93, "unaccounted": -6, "ceiling": 3800 }
+  },
+  "the_witness": {
+    "source": "/budget/odds?date=2026-12-07 at 2026-12-07T20:03Z, field degraded_open",
+    "events": 1,
+    "credits": 6,
+    "reason": "charge: D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.",
+    "by_hour": { "06": { "events": 1, "overload": 1 } },
+    "last": "2026-12-07T06:16:40.791Z"
+  },
+  "reading": "The gap is 0 at 04:49Z, the one degrade-open event is at 06:16:40Z, and the gap is exactly the witnessed 6 credits at 17:40Z and again at 20:03Z (stable; the 9 credits spent since were attributed). used + degraded credits = by_site_sum (87 + 6 = 93). This is the equality and the timing that item 2's second face predicts: a charge that degraded open charges nothing, and a later reconcile whose D1 correction works refunds the estimate, so the DAY ledger drops by the estimate for a charge that was never added (docs CC-CMD item 2, 'Added 2026-11-08', harness case K). The individual refund was NOT observed: no per-call record names it, so the mechanism is the documented one, not a measured one for this event.",
+  "what_the_watch_does_wrong": [
+    "Its FAIL text names the KV lost-update signature and an atomic counter ('odds:daily:* is get-then-put on KV'); the store is D1 (the log prints 'store : d1') and the counters are written in one batch, so that account cannot apply to this day.",
+    "scripts/watch-odds-site-drift.mjs sampleFrom already stores degraded_open in every sample (line 184) and clampWitness (lines 111 to 120) never reads it."
+  ],
+  "money": "6 credits under-counted in the day counter on one day, inside every watch's tolerance (50 or more). The guard allowed the call (degrade-open by design: 'do not make either guard degrade closed').",
+  "held_with_unblock": {
+    "guard_side": "the charge reports back to its reconcile (changes chargeOdds, the wrappers and reconcileOddsCredit: every odds fetch's path). Needs the owner's go; it is item 2 of a CC-CMD the owner left FILED.",
+    "watch_side": "odds-site-drift subtracts the interval's growth in witnessed degrade credits before judging and prints the witness beside the verdict (red first, mutants, Rule 90). No guard change. Needs the owner's go to touch the watch.",
+    "verify_when_built": "on a day with a witnessed degrade event of N credits and a gap of exactly -N the watch reads a named 'explained by degrade-open' outcome and exits 0; on a gap larger than the witness it still reads gap-grows-while-spending and exits 1."
+  },
+  "the_rest_of_the_20_02Z_read": {
+    "odds_daily_vs_vendor": { "run": 47775876799, "log": "outbox/odds-daily-vs-vendor-2026-12-07T0756.log", "verdict": "tracks-the-bill", "residual": 6, "tolerance": 50, "refusal_streak": "0 of 3" },
+    "odds_attribution_gap": { "newest_run": "2026-12-06T17:55Z, success", "today": "not landed at 20:05Z; schedule cron 09:20Z, measured arrivals 06:57Z to 22:38Z over the last 12 runs, so late and inside the range" },
+    "odds_pairing_rate_watch": { "newest_run": "2026-12-06T19:00Z, success", "today": "not landed at 20:05Z; schedule cron 11:00Z, measured arrivals 08:25Z to 23:53Z over the last 12 runs, so late and inside the range" },
+    "silently_dead_crons": { "newest_run": "2026-12-06T20:24Z, success", "today": "not landed at 20:05Z, 470 min after its 12:15 slot; measured delays 461 to 534 min" },
+    "undeployed_src_watch": { "run": 47838157562, "created_at": "2026-12-07T14:07:35Z", "conclusion": "success" },
+    "budget_odds_today_running_day": { "used": 87, "ceiling": 3800, "by_site_sum": 93, "unaccounted": -6, "refusals": 0, "degraded_open_events": 1, "provider_requests_used": 7594 }
+  },
+  "coverage_rule_91": "One day, one degrade event. The mechanism is the documented one and was not measured for this event. The 24 h-closed-day verdicts of the other watches for 2026-12-07 do not exist yet."
+}
