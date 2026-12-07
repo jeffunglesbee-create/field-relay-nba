@@ -1,0 +1,266 @@
+{
+  "probedAt": "2026-12-07T02:56:40.912Z",
+  "summary": {
+    "reachability": [
+      "assignmentcenter.uspto.gov: dns=4 status=200 ",
+      "assignment-api.uspto.gov: dns=ENOTFOUND status=null ENOTFOUND",
+      "patents.google.com: dns=7 status=200 "
+    ],
+    "asked": 3,
+    "answered200WithContent": 0,
+    "textExtracted": 0,
+    "controlValid": false,
+    "perDocument": [
+      {
+        "label": "'446 (040486/0308)",
+        "status": 404,
+        "bytes": 76,
+        "isPdf": false
+      },
+      {
+        "label": "'326 (046623/0178)",
+        "status": 404,
+        "bytes": 76,
+        "isPdf": false
+      },
+      {
+        "label": "control (066070/0442, not RUWT)",
+        "status": 404,
+        "bytes": 76,
+        "isPdf": false
+      }
+    ],
+    "coverage": "asked 3 downloads (2 for RUWT patents' reel/frames, 1 control); 0 answered 200 with content; 0 yielded PDF text",
+    "done": false
+  },
+  "reach": [
+    {
+      "host": "assignmentcenter.uspto.gov",
+      "dns": 4,
+      "status": 200,
+      "location": null
+    },
+    {
+      "host": "assignment-api.uspto.gov",
+      "dnsError": "ENOTFOUND",
+      "status": null,
+      "cause": "ENOTFOUND"
+    },
+    {
+      "host": "patents.google.com",
+      "dns": 7,
+      "status": 200,
+      "location": null
+    }
+  ],
+  "discovery": {
+    "pages": [
+      {
+        "pageUrl": "https://assignmentcenter.uspto.gov/",
+        "status": 200,
+        "bytes": 15057
+      }
+    ],
+    "scripts": [
+      {
+        "src": "https://assignmentcenter.uspto.gov/chunk-YYJQIASA.js",
+        "status": 200,
+        "bytes": 5258
+      },
+      {
+        "src": "https://assignmentcenter.uspto.gov/polyfills-B6SBRXRB.js",
+        "status": 200,
+        "bytes": 82349
+      },
+      {
+        "src": "https://assignmentcenter.uspto.gov/main-2O3SLPRI.js",
+        "status": 200,
+        "bytes": 255
+      },
+      {
+        "src": "https://assignmentcenter.uspto.gov/-typescript.js",
+        "status": 403,
+        "bytes": 111
+      },
+      {
+        "src": "https://assignmentcenter.uspto.gov/es-module-shims-typescript.js",
+        "status": 403,
+        "bytes": 111
+      },
+      {
+        "src": "https://assignmentcenter.uspto.gov/chunk-P2KFQSKA.js",
+        "status": 200,
+        "bytes": 1015293
+      }
+    ],
+    "routes": [
+      "/assignment",
+      "/assignment/${e.assignmentId}",
+      "/assignment/${e}/copy",
+      "/assignment/assignmentDetails/${e}",
+      "/assignment/assignmentList",
+      "/assignment/coversheet/${e}",
+      "/assignment/deletebyAssignmentId/${e}",
+      "/assignment/isReviewed",
+      "/assignment/resubmit",
+      "/assignment/signature",
+      "/attachment/assignment/${e}",
+      "/ipas/api",
+      "/ipas/api/config",
+      "/ipas/search/api/v2/provider",
+      "/receiving-party/assignment/${e}",
+      "/request/submission-error/${e.error.error.assignmentId}",
+      "/request/submission-review/${a.assignmentId}/${K.COVERSHEET}",
+      "/request/submission-review/${e.assignmentId}/${this.assignmentFormUrl.SIGNATURE}",
+      "/request/submission-success/${n.assignmentId}",
+      "/request/submission/${a.assignmentId}/${K.SIGNATURE}",
+      "/request/submission/${a.assignmentId}/${a.nextChildUrl}",
+      "/request/submission/${e.assignmentId}/${K.CONVEYING}",
+      "/request/submission/${e.assignmentId}/${K.DOCUMENTS}",
+      "/request/submission/${e.assignmentId}/${K.PT_PROPERTIES}",
+      "/request/submission/${e.assignmentId}/${K.RECEIVING}",
+      "/request/submission/${e.assignmentId}/${K.REVIEW}",
+      "/request/submission/${e.assignmentId}/${K.TM_PROPERTIES}",
+      "/request/submission/${e.assignmentId}/${n}",
+      "/request/submission/0/${this.assignmentFormUrl.OPTIONS}",
+      "/search/authorizedPatent",
+      "/search/patent",
+      "/search/trademark",
+      "/share/getNewSharedAssignments",
+      "/share/searchUsers",
+      "https://www.uspto.gov/about-us/news-updates/uspto-enhances-assignment-records-search-process",
+      "https://www.uspto.gov/patents/search",
+      "https://www.uspto.gov/trademarks/search"
+    ],
+    "context": [
+      {
+        "src": "https://assignmentcenter.uspto.gov/chunk-P2KFQSKA.js",
+        "match": "api/v2/provider",
+        "around": "u0275\\u0275elementEnd()()()()()),n&2&&(fe.\\u0275\\u0275advance(8),fe.\\u0275\\u0275classMap(fe.\\u0275\\u0275pureFunction1(6,kf,a.showTab()===\"dataSyncUtils\")),fe.\\u0275\\u0275attribute(\"aria-selected\",a.showTab()===\"dataSyncUtils\"),fe.\\u0275\\u0275advance(3),fe.\\u0275\\u0275classMap(fe.\\u0275\\u0275pureFunction1(8,Lf,a.showTab()===\"dataSyncUtils\")),fe.\\u0275\\u0275advance(),fe.\\u0275\\u0275property(\"scope\",a.alertScope))},dependencies:[Te,_c],encapsulation:2,changeDetection:0})}}return t})();import{HttpClient as Df}from\"@angular/common/http\";import{inject as Vf}from\"@angular/core\";import*as fc from\"@angular/core\";var uo=(()=>{class t{constructor(){this.http=Vf(Df),this.BASE_URL_PROVIDER=\"/ipas/search/api/v2/provider\"}dataSyncSubmission(e){let n=this.BASE_URL_PROVIDER+\"/admin/reprocess/event\";return this.http.post(n,e)}static{this.\\u0275fac=function(n){return new(n||t)}}static{this.\\u0275prov=fc.\\u0275\\u0275defineInjectable({token:t,factory:t.\\u0275fac,providedIn:\"root\"})}}return t})();import{inject as sr}from\"@angular/core\";import{Actions as Uf,createEffect as lr,ofType as cr}from\"@ngrx/effects\";import{catchError as $f,of as Bf}from\"rxjs\";import{map as Hf,mergeMap as zf,tap as Cc}from\"rxjs/operators\";import*as hc from\"@angular/core\";var gc=(()=>{class t{constructor(){this.actions$=sr(Uf),this.adminBackendService=sr(uo),this.sharedStoreService=sr(U),this.showSpinner$=lr(()=>this.actions$."
+      },
+      {
+        "src": "https://assignmentcenter.uspto.gov/chunk-P2KFQSKA.js",
+        "match": "/search/patent",
+        "around": "],[1,\"card\",\"p-0\",\"container-xxl\"],[1,\"card-body\",\"p-0\"],[1,\"row\",\"m-0\",\"bg-gray-dark-medium\"],[1,\"col-12\",\"col-md-6\",\"cca-shell-hero-img\",\"p-0\"],[1,\"cca-card-img-container\"],[1,\"col\",\"py-4\",\"py-md-3\",\"bg-gray-dark-medium\",\"d-flex\",\"align-items-center\"],[1,\"text-white\",\"bg-gray-dark-medium\",\"px-4\",\"px-md-3\",\"px-lg-4\",\"px-xl-4\"],[1,\"cca-hero-text\"],[1,\"mb-3\"],[1,\"row\",\"p-5\"],[1,\"col-12\",\"mb-4\"],[1,\"col-md-6\",\"col-lg-4\",\"mb-3\",\"d-flex\"],[1,\"card\",\"border\",\"border-light\"],[1,\"d-inline-flex\",\"card-body\",\"p-0\",\"m-3\"],[1,\"align-self-start\"],[\"src\",\"/assets/images/icons/quick_reference_all.svg\",\"width\",\"33px\",\"alt\",\"quick reference image\"],[1,\"ms-2\"],[1,\"card-title\"],[1,\"card-text\"],[\"routerLink\",\"/search/patent\"],[\"routerLink\",\"/search/trademark\"],[1,\"align-self-start\",\"mt-n2\"],[1,\"material-icons\",\"md-lg\"],[1,\"card-text\",\"mb-0\"],[\"routerLink\",\"/ipasFaq\"],[\"routerLink\",\"/ipasResources\"],[1,\"d-block\",\"mt-3\"],[\"routerLink\",\"/assignment\"],[1,\"visually-hidden\"],[\"target\",\"_blank\",\"rel\",\"noopener\",\"href\",\"https://account.uspto.gov/create-account\"],[\"routerLink\",\"/request\"],[\"routerLink\",\"/request/submission-new\"]],template:function(n,a){if(n&1&&($.\\u0275\\u0275conditionalCreate(0,A4,62,2,\"article\",0),$.\\u0275\\u0275pipe(1,\"async\")),n&2){let d;$.\\u0275\\u0275conditional((d=$.\\u0275\\u0275pipeBind1(1,1,a.configUrl$))?0:-1,d)}},dependencies:[Gp.RouterLink,Yp.AsyncPipe],styles:['.btn[_ngcontent-%C"
+      },
+      {
+        "src": "https://assignmentcenter.uspto.gov/chunk-P2KFQSKA.js",
+        "match": "/search/authorizedPatent",
+        "around": "downToggle\",\"\",\"aria-controls\",\"dropdown-request\",\"data-toggle\",\"dropdown\",\"aria-haspopup\",\"true\",\"aria-expanded\",\"false\",1,\"nav-link\",\"dropdown-toggle\"],[\"id\",\"dropdown-request\",\"class\",\"dropdown-menu cca-header-dropdown-menu\",\"role\",\"menu\",\"aria-labelledby\",\"request-dropdown\",4,\"dropdownMenu\"],[\"href\",\"JavaScript:void(0);\",\"id\",\"search-dropdown\",\"dropdownToggle\",\"\",\"aria-controls\",\"dropdown-search\",\"data-toggle\",\"dropdown\",\"aria-haspopup\",\"true\",\"aria-expanded\",\"false\",1,\"nav-link\",\"dropdown-toggle\"],[\"id\",\"dropdown-search\",\"class\",\"dropdown-menu cca-header-dropdown-menu\",\"role\",\"menu\",\"aria-labelledby\",\"search-dropdown\",4,\"dropdownMenu\"],[1,\"nav-item\",3,\"routerLinkActive\"],[\"routerLink\",\"/search/authorizedPatent\",\"routerLinkActive\",\"\",1,\"nav-link\",\"ms-2\"],[1,\"d-flex\",\"ms-auto\"],[1,\"nav-item\"],[1,\"btn\",\"cca-nav-btn\",3,\"click\"],[\"dropdown\",\"\",1,\"nav-item\",\"dropdown\",3,\"routerLinkActive\"],[\"href\",\"JavaScript:void(0);\",\"id\",\"help-dropdown\",\"dropdownToggle\",\"\",\"aria-controls\",\"dropdown-help\",\"data-bs-toggle\",\"dropdown\",\"aria-haspopup\",\"true\",\"aria-expanded\",\"false\",1,\"nav-link\",\"dropdown-toggle\",\"me-2\",\"align-middle\",\"pb-1\"],[\"id\",\"dropdown-help\",\"class\",\"dropdown-menu dropdown-menu-right cca-header-dropdown-menu\",\"role\",\"menu\",\"aria-labelledby\",\"help-dropdown\",4,\"dropdownMenu\"],[\"id\",\"dropdown-request\",\"role\",\"menu\",\"aria-labelledby\",\"request-dropdown\",1,\"dropdown-menu\",\"cca-hea"
+      },
+      {
+        "src": "https://assignmentcenter.uspto.gov/chunk-P2KFQSKA.js",
+        "match": "/search/patent",
+        "around": "n-toggle\",\"me-2\",\"align-middle\",\"pb-1\"],[\"id\",\"dropdown-help\",\"class\",\"dropdown-menu dropdown-menu-right cca-header-dropdown-menu\",\"role\",\"menu\",\"aria-labelledby\",\"help-dropdown\",4,\"dropdownMenu\"],[\"id\",\"dropdown-request\",\"role\",\"menu\",\"aria-labelledby\",\"request-dropdown\",1,\"dropdown-menu\",\"cca-header-dropdown-menu\"],[\"role\",\"menuitem\"],[\"routerLink\",\"/request\",\"routerLinkActive\",\"\",1,\"dropdown-item\"],[\"routerLink\",\"/request/submission-new\",\"routerLinkActive\",\"\",1,\"dropdown-item\"],[\"routerLink\",\"/request/resubmission\",\"routerLinkActive\",\"\",1,\"dropdown-item\"],[\"id\",\"dropdown-search\",\"role\",\"menu\",\"aria-labelledby\",\"search-dropdown\",1,\"dropdown-menu\",\"cca-header-dropdown-menu\"],[\"routerLink\",\"/search/patent\",\"routerLinkActive\",\"\",1,\"dropdown-item\"],[\"routerLink\",\"/search/trademark\",\"routerLinkActive\",\"\",1,\"dropdown-item\"],[\"href\",\"JavaScript:void(0);\",\"id\",\"process-dropdown\",\"dropdownToggle\",\"\",\"aria-controls\",\"dropdown-process\",1,\"nav-link\",\"dropdown-toggle\"],[\"id\",\"dropdown-process\",\"class\",\"dropdown-menu cca-process-dropdown cca-header-dropdown-menu\",\"role\",\"menu\",\"aria-labelledby\",\"process-dropdown\",4,\"dropdownMenu\"],[\"id\",\"dropdown-process\",\"role\",\"menu\",\"aria-labelledby\",\"process-dropdown\",1,\"dropdown-menu\",\"cca-process-dropdown\",\"cca-header-dropdown-menu\"],[\"routerLink\",\"/process/processOverview\",\"routerLinkActive\",\"\",1,\"dropdown-item\"],[\"routerLink\",\"/process/reports\",\"ro"
+      },
+      {
+        "src": "https://assignmentcenter.uspto.gov/chunk-P2KFQSKA.js",
+        "match": "/search/patent",
+        "around": "k\",\"/ipasFaq\",\"routerLinkActive\",\"\",1,\"dropdown-item\"],[\"routerLink\",\"/ipasResources\",\"routerLinkActive\",\"\",1,\"dropdown-item\"],[\"role\",\"menu\",1,\"navbar-nav\",\"w-100\"],[\"routerLink\",\"/\",\"routerLinkActive\",\"\",1,\"nav-link\"],[\"role\",\"menuitem\",1,\"nav-item\",\"mt-2\"],[1,\"nav-link\",\"cca-fake-dropdown\",\"d-flex\",\"align-items-center\"],[\"aria-hidden\",\"true\",1,\"material-icons\"],[\"role\",\"menu\",1,\"navbar-nav\",\"ps-3\"],[\"routerLink\",\"/request\",\"routerLinkActive\",\"\",1,\"nav-link\"],[\"routerLink\",\"/request/submission-new\",\"routerLinkActive\",\"\",1,\"nav-link\"],[\"routerLink\",\"/request/resubmission\",\"routerLinkActive\",\"\",1,\"nav-link\"],[1,\"nav-item\",\"mt-2\",3,\"routerLinkActive\",\"routerLinkActiveOptions\"],[\"routerLink\",\"/search/patent\",\"routerLinkActive\",\"\",1,\"nav-link\"],[\"routerLink\",\"/search/trademark\",\"routerLinkActive\",\"\",1,\"nav-link\"],[1,\"nav-item\",\"mt-2\"],[\"routerLink\",\"/ipasFaq\",\"routerLinkActive\",\"\",1,\"nav-link\"],[\"routerLink\",\"/ipasResources\",\"routerLinkActive\",\"\",1,\"nav-link\"],[\"routerLink\",\"/process/processOverview\",\"routerLinkActive\",\"\",1,\"nav-link\"],[\"routerLink\",\"/process/reports\",\"routerLinkActive\",\"\",1,\"nav-link\"],[\"routerLink\",\"/process/userManagement\",\"routerLinkActive\",\"\",1,\"nav-link\"],[\"routerLink\",\"/search/authorizedPatent\",\"routerLinkActive\",\"\",1,\"nav-link\"],[\"routerLink\",\"/admin\",\"routerLinkActive\",\"\",1,\"nav-link\"]],template:function(n,a){n&1&&(C.\\u0275\\u0275elementStart(0,\"div\",16)(1"
+      },
+      {
+        "src": "https://assignmentcenter.uspto.gov/chunk-P2KFQSKA.js",
+        "match": "/search/authorizedPatent",
+        "around": "uterLinkActive\",\"\",1,\"nav-link\"],[\"routerLink\",\"/request/resubmission\",\"routerLinkActive\",\"\",1,\"nav-link\"],[1,\"nav-item\",\"mt-2\",3,\"routerLinkActive\",\"routerLinkActiveOptions\"],[\"routerLink\",\"/search/patent\",\"routerLinkActive\",\"\",1,\"nav-link\"],[\"routerLink\",\"/search/trademark\",\"routerLinkActive\",\"\",1,\"nav-link\"],[1,\"nav-item\",\"mt-2\"],[\"routerLink\",\"/ipasFaq\",\"routerLinkActive\",\"\",1,\"nav-link\"],[\"routerLink\",\"/ipasResources\",\"routerLinkActive\",\"\",1,\"nav-link\"],[\"routerLink\",\"/process/processOverview\",\"routerLinkActive\",\"\",1,\"nav-link\"],[\"routerLink\",\"/process/reports\",\"routerLinkActive\",\"\",1,\"nav-link\"],[\"routerLink\",\"/process/userManagement\",\"routerLinkActive\",\"\",1,\"nav-link\"],[\"routerLink\",\"/search/authorizedPatent\",\"routerLinkActive\",\"\",1,\"nav-link\"],[\"routerLink\",\"/admin\",\"routerLinkActive\",\"\",1,\"nav-link\"]],template:function(n,a){n&1&&(C.\\u0275\\u0275elementStart(0,\"div\",16)(1,\"nav\",17)(2,\"div\",18)(3,\"button\",19),C.\\u0275\\u0275element(4,\"span\",20),C.\\u0275\\u0275elementEnd(),C.\\u0275\\u0275template(5,Y4,5,0,\"div\",21),C.\\u0275\\u0275elementEnd(),C.\\u0275\\u0275elementStart(6,\"div\",22),C.\\u0275\\u0275elementContainerStart(7),C.\\u0275\\u0275domTemplate(8,W4,1,1),C.\\u0275\\u0275defer(9,8,t_),C.\\u0275\\u0275deferOnIdle(),C.\\u0275\\u0275elementContainerEnd(),C.\\u0275\\u0275elementEnd()()(),C.\\u0275\\u0275template(11,C5,26,16,\"ng-template\",null,0,C.\\u0275\\u0275templateRefExtractor)(13,M5,59,27"
+      }
+    ]
+  },
+  "variants": [
+    {
+      "url": "https://assignmentcenter.uspto.gov/ipas/search/api/v2/public/download/patent/066070/0442",
+      "status": 404,
+      "ct": "application/json",
+      "bytes": 76,
+      "head": "{\"errorMessage\": \"No reel/frame found for 066070 / 0442\", \"errorCode\": 404}"
+    },
+    {
+      "url": "https://assignmentcenter.uspto.gov/ipas/search/api/v2/public/download/patents/066070/0442",
+      "status": 404,
+      "ct": "text/html; charset=utf-8",
+      "bytes": 207,
+      "head": "<!doctype html> <html lang=en> <title>404 Not Found</title> <h1>Not Found</h1> <p>The requ"
+    },
+    {
+      "url": "https://assignmentcenter.uspto.gov/ipas/search/api/v2/public/download/066070/0442",
+      "status": 404,
+      "ct": "text/html; charset=utf-8",
+      "bytes": 207,
+      "head": "<!doctype html> <html lang=en> <title>404 Not Found</title> <h1>Not Found</h1> <p>The requ"
+    },
+    {
+      "url": "https://assignmentcenter.uspto.gov/ipas/search/api/v2/public/download/patent/66070/442",
+      "status": 404,
+      "ct": "application/json",
+      "bytes": 74,
+      "head": "{\"errorMessage\": \"No reel/frame found for 66070 / 442\", \"errorCode\": 404}"
+    },
+    {
+      "url": "https://assignmentcenter.uspto.gov/ipas/search/api/v2/public/download/patents/66070/442",
+      "status": 404,
+      "ct": "text/html; charset=utf-8",
+      "bytes": 207,
+      "head": "<!doctype html> <html lang=en> <title>404 Not Found</title> <h1>Not Found</h1> <p>The requ"
+    },
+    {
+      "url": "https://assignmentcenter.uspto.gov/ipas/search/api/v2/public/download/66070/442",
+      "status": 404,
+      "ct": "text/html; charset=utf-8",
+      "bytes": 207,
+      "head": "<!doctype html> <html lang=en> <title>404 Not Found</title> <h1>Not Found</h1> <p>The requ"
+    },
+    {
+      "url": "https://assignmentcenter.uspto.gov/ipas/search/api/v2/public/download/patent/066070/442",
+      "status": 404,
+      "ct": "application/json",
+      "bytes": 75,
+      "head": "{\"errorMessage\": \"No reel/frame found for 066070 / 442\", \"errorCode\": 404}"
+    },
+    {
+      "url": "https://assignmentcenter.uspto.gov/ipas/search/api/v2/public/download/patents/066070/442",
+      "status": 404,
+      "ct": "text/html; charset=utf-8",
+      "bytes": 207,
+      "head": "<!doctype html> <html lang=en> <title>404 Not Found</title> <h1>Not Found</h1> <p>The requ"
+    },
+    {
+      "url": "https://assignmentcenter.uspto.gov/ipas/search/api/v2/public/download/066070/442",
+      "status": 404,
+      "ct": "text/html; charset=utf-8",
+      "bytes": 207,
+      "head": "<!doctype html> <html lang=en> <title>404 Not Found</title> <h1>Not Found</h1> <p>The requ"
+    }
+  ],
+  "results": [
+    {
+      "label": "'446 (040486/0308)",
+      "rf": "040486/0308",
+      "url": "https://assignmentcenter.uspto.gov/ipas/search/api/v2/public/download/patent/040486/0308",
+      "status": 404,
+      "contentType": "application/json",
+      "bytes": 76,
+      "isPdf": false,
+      "head": "{\"errorMessage\": \"No reel/frame found for 040486 /  0308\", \"errorCode\": 404}"
+    },
+    {
+      "label": "'326 (046623/0178)",
+      "rf": "046623/0178",
+      "url": "https://assignmentcenter.uspto.gov/ipas/search/api/v2/public/download/patent/046623/0178",
+      "status": 404,
+      "contentType": "application/json",
+      "bytes": 76,
+      "isPdf": false,
+      "head": "{\"errorMessage\": \"No reel/frame found for 046623 /  0178\", \"errorCode\": 404}"
+    },
+    {
+      "label": "control (066070/0442, not RUWT)",
+      "rf": "066070/0442",
+      "control": true,
+      "url": "https://assignmentcenter.uspto.gov/ipas/search/api/v2/public/download/patent/066070/0442",
+      "status": 404,
+      "contentType": "application/json",
+      "bytes": 76,
+      "isPdf": false,
+      "head": "{\"errorMessage\": \"No reel/frame found for 066070 /  0442\", \"errorCode\": 404}"
+    }
+  ]
+}
