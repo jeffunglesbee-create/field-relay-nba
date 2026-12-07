@@ -5,7 +5,7 @@
 **Branch:** main. Commit directly; no feature branch, no PR.
 **Type:** A (a measurement that answers a constant, its failure hidden by a neutral default)
 **Confidence gate:** >= 95 before any commit
-**Status:** Task 1 DECIDED 2026-12-07: option (e) stands (see "Status addendum 2026-12-07" at the end). Open: the route's retirement (Task 5, needs the owner's route authorization) and Task 2's counter. The evidence is committed and re-runnable
+**Status:** **DONE 2026-12-07** (owner: "DONE"). Task 1 decided: option (e) stands (see "Status addendum 2026-12-07" at the end). Task 4 is the scorer shipped in `2303ed6`; Task 5 built (`cb955224`, `GET /datamuse/words` retired); Task 2 has no subject left. Task 3 (the before/after table) is not built, by the owner's decision recorded in that addendum, so the Done condition's "Task 3 table committed" clause is superseded by it. The jubilant Layer 3 check that Done condition names was not run when this line was written. The evidence is committed and re-runnable
 (`datamuse-egress-probe.yml`).
 **Filed by:** the jubilant-bassoon Layer 1/3 session (its `docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md`, Task 5, where the
 Layer 3 console-error attribution first showed the route failing).
