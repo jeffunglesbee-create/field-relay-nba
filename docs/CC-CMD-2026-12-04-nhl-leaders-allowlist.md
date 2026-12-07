@@ -4,7 +4,7 @@
 **Branch:** main — commit directly, no feature branch, no PR
 **Repos:** field-relay-nba (this file; the vendor probe and the allow-list), jubilant-bassoon (the page: `src/legacy/field.js`, `fetchNHLPlayoffLeaders`; its CC-CMD `docs/CC-CMD-2026-12-04-layer3-adjacent-client-defects.md`, Section 7, which holds the measurements on the deployed page and the client half of the fix)
 **Type:** fix — relay allow-list, paired with a client change. Rules 60 and 70.
-**Status:** IN PROGRESS 2026-12-04 — Task 1 (the vendor probe) is done: run 47332294760 read the vendor, 8 of 8 answered, both controls fired (Result below). Task 2 (the client derives the season) is next; Task 3 (the relay allow-list) waits for Task 2 to be live.
+**Status:** DONE 2026-12-06, recorded 2026-12-07 ("Result, 2026-12-07" below). Task 1 (the vendor probe) ran 2026-12-04: run 47332294760, 8 of 8 answered, both controls fired. Task 2 (the client derives the season) was live 2026-12-04. Task 3 (the relay allow-list) landed 2026-12-06 in `2303ed6f6`, and the relay's own base now answers the page's requests. Two things are not shown, both named in that Result: Done 2's "before" half, and the Rule 45 question for the host, which is the owner's.
 **Origin:** the owner's standing order "Fix all reds: decisions: Go with Claudes best recommendations and state what they are". Layer 3's test F03 is red because the page's first load makes two requests the relay refuses; the client CC-CMD's Section 7 traces them.
 
 ## Why
@@ -106,3 +106,21 @@ What it decides:
 - **`current` is rejected.** Its totals are regular-season sized (McDavid 67 points now, against 29 for S-PAGE's playoff leader and 138 for last regular season's), so it answers with the season in progress, and the page would print those leaders under a `[PLAYOFF STATS:]` tag. The probe did not read a season id from the rows, so "the season in progress" is an inference from the totals, not a reading.
 - **Premise 7 is untouched.** Everything above is the vendor. The relay still answers 403 to both paths; Task 3's re-run with `--base` reads the relay.
 - **Not shown: the vendor's answer for the new season between July 1 and its first game.** Today's S-NEXT is a season already under way. If the vendor answers 404 for a season that has no games yet, the page's request in that window would be a 404 and Layer 3's F03 would go red once, loudly, which is the signal to look. Unblocked by: the first July after Task 2 deploys. Verify: dispatch `nhl-leaders-probe.yml` and read S-NEXT and G-NEXT in `outbox/nhl-leaders-probe-latest.txt`; any state other than `empty` or `rows` is the finding.
+
+## Result, 2026-12-07 (Tasks 2 to 4, and each Done condition against its artifact)
+
+Every line below was read on 2026-12-07 from the artifact it names. The Status above is corrected to match.
+
+| Done | artifact | reading |
+|---|---|---|
+| 1 | `outbox/nhl-leaders-probe-20261204T121355Z.json`, committed by `f7f519b67` (`nhl-leaders-probe-latest.txt` was overwritten by Done 3's run) | Met 2026-12-04, as in the Result above. |
+| 2, before | none | **Not shown.** Block 1c of `scripts/live-route-probe.mjs` was added by `2303ed6f6`, the commit that opened the allow-list, and `grep -l stats-leaders outbox/live-route-probe-*.json` finds only `live-route-probe-20261206T232008Z.json` and `live-route-probe-latest.json`: no committed run read it against the closed list. The closed state is shown by premise 1 above and by the client's Layer 3 runs through 2026-12-06, where F03 named the two 403s (jubilant-bassoon `docs/CC-CMD-2026-12-04-layer3-adjacent-client-defects.md`, Section 7). |
+| 2, after | `outbox/live-route-probe-latest.json`, probed 2026-12-06T23:20:08Z, committed by `787db6183` | Met. Finding "/nhl/v1/*-stats-leaders serves readable skater and goalie rows": PASS, `skaterStatus` 200, `goalieStatus` 200, `skOk` true, `gkOk` true. The artifact's own summary reads 7 pass, 0 fail, 1 unmeasured over 8 surfaces. |
+| 3 | `outbox/nhl-leaders-probe-20261206T225959Z.json`, committed by `2049d7cdc`, base the relay's `/nhl` | Met. `COVERAGE: 8 of 8 requests answered; states {"rows":5,"empty":2,"http-404":1}; positive control S-REG fired; negative control S-NONE fired`. Per id: S-PAGE and G-PAGE 200 rows, S-NEXT and G-NEXT 200 empty, S-CUR and G-CUR 200 rows, S-REG 200 rows, S-NONE 404. That is the vendor's state for each id, none differing. |
+| 4 | jubilant-bassoon Layer 3 Mutation run 47712708586 (2026-12-06 22:52Z on `cc1aab8b7`, success) | Met. `coverage: 25 of 25 mutants as declared (0 not judged, 0 not applied); control red: none`. |
+
+**Order.** The client derived the season first (jubilant-bassoon `2319eb051`, deployed by Deploy gate run 47336072424 on 2026-12-04 12:40Z) and the relay allow-list followed on 2026-12-06 (`2303ed6f6`, 20:40Z), so premise 8 and the first "Not to do" held.
+
+**What the record does not settle.** (1) `2303ed6f6` also carries the Datamuse scorer, a Courier flag and CBB team colours (its title names all four), so it is not single-concern; recorded, not rewritten. (2) The Rule 45 question for `api-web.nhle.com` is the owner's, and nothing this search found answers it: `git grep -c -i nhle -- 'docs/*.md'` finds 80 lines in 17 files here, and `git grep -n -i nhle -- 'docs/*.md' HANDOFF.md CLAUDE.md` piped through `grep -i 'owner\|rule 45\|accepted\|terms of\|licen'` leaves one line, the flag in "Not to do" above. Drive and chat were not searched. (3) The vendor's answer for the new season between July 1 and its first game is still not shown (the last bullet of the Result above).
+
+**A different failure on the same client test.** From 2026-12-07 06:09Z the client's F03, F04 and F10 are red again, for the NBA scoreboard 403 and not for these paths: `docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md`, ADDENDUM 2026-12-07.
