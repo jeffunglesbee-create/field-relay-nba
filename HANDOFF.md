@@ -1,5 +1,15 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-07 (later) — `/datamuse/words` retired, the movers brief on the proxy, a guard for retired model ids
+
+**Branch:** main · `src/` changed (`cb955224`, `949141cf`), so this push runs the relay deploy. **Session doc:** outbox/cc-session-2026-12-07-colours-verifier-and-courier-haiku.md, section "Later the same day" (specs: docs/CC-CMD-2026-12-03-datamuse-blocks-the-worker-egress.md Task 5 built; docs/CC-CMD-2026-12-03-courier-layer2-hop-1042.md Task 4 built, Task 5 numbered).
+
+- **Owner (2026-12-07):** "yes, remove datamuse, the default for briefs, is Gemini flash-lite 3.1", and the field-tonight probe's empty night reads `NO PLAY` (exit 0).
+- **Built:** `GET /datamuse/words` is gone (192 routes); the WC movers brief calls `field-claude-proxy` with the Haiku id and the proxy's default model answers; `scripts/check-retired-model-ids.mjs` fails on a retired id in `src/` or `workers/` (wired into `guards.yml` and `deploy.yml`); `scripts/movers-brief-proxy-probe.mjs` plus the dispatch-only `movers-brief-proxy-probe.yml`.
+- **NOT yet read (numbered in the session doc, not claimed):** the deploy of this push; the deployed `/datamuse/words` answer; the probe artifact's `X-FIELD-Model`. Until they are appended, nothing here says the default model wrote a movers brief.
+- **Behaviour change to know:** the movers branch is gated on `RELAY_SHARED_SECRET`, not `ANTHROPIC_API_KEY`. `ANTHROPIC_API_KEY` is no longer read by that branch.
+- **Still the owner's:** whether ESPN's colours stand at 85.4% with plain cards where a side lacks them; Courier Task 6 (the 820px FAIL, unopened screenshot); jubilant Task 10 (F05/F13, not root-caused).
+
 ## SESSION CLOSE-OUT — 2026-12-07 — Courier Layer 2 runs on Haiku (3 PASS, 1 FAIL), the CBB colour coverage is 85.4%, Datamuse (e) is the owner's ruling
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · no file under `src/` changed. No Odds API credits spent. ESPN was read only by the workflows the owner named (`cbb-live-verify`, field-tonight `tonight-deployed-probe`); no Drive upload dispatched.

@@ -51,3 +51,35 @@ Then jubilant `smoke-and-verify.yml` by workflow_dispatch, run 47733952054, job 
 - Retire `/datamuse/words`: `docs/CC-CMD-2026-12-03-datamuse-blocks-the-worker-egress.md`, Task 5, blocked on the owner's route authorization.
 - Movers brief model: the Courier CC-CMD, Task 4, blocked on the owner naming the model.
 - ESPN colour coverage 85.4% (the owner's decision), and the probe's overall `NOT-PASS` on a night with no live tennis tournament: field-tonight `docs/CC-CMD-2026-12-02-cbb-team-colours.md` addendum 2026-12-07 and `outbox/cc-session-2026-12-07-cbb-tint-probe.md`.
+
+## Later the same day: the owner's answers, and what was built from them
+
+Owner, 2026-12-07: "yes, remove datamuse, the default for briefs, is Gemini flash-lite 3.1 (re-read j-layer/brief architecture docs if necessary)", and on the field-tonight probe, "`NO PLAY` (exiting `0`, not `PASS` and not `FAIL`)", with the reading of `tennis_live_probe.js` that a night with nothing to render proves nothing and must not be green or red. Still unanswered: whether ESPN's colours stand at 85.4% (decision 1 of the earlier report).
+
+**Relay commits (local `main`, pushed together so the deploy runs the final tree):**
+
+| commit | what | verified |
+|---|---|---|
+| `cb955224` | `GET /datamuse/words` handler deleted from `src/index.js`; `src/route-provenance.js` regenerated (193 to 192 routes); provenance census regenerated | `check-route-provenance` PASS after the census was regenerated (a stale committed census was the first failure); `check-provenance-stamp-stability` PASS |
+| `949141cf` | the movers brief sends `moversBriefProxyBody(prompt)` to `JOURNALISM_CLAUDE_PROXY` with `X-FIELD-Relay`; gate is `env.RELAY_SHARED_SECRET`; the manifest (`/wc/projections*` upstream) regenerated in the same commit | `grep -rn "claude-sonnet-4-20250514" src workers` prints nothing |
+| `51580f1c` | `scripts/check-retired-model-ids.mjs` (self-test, 10 mutants, 10 caught), `scripts/movers-brief-proxy-probe.mjs` (17 self-test cases, 11 mutants, 11 caught), `movers-brief-proxy-probe.yml` (dispatch only), two wired steps each in `guards.yml` and `deploy.yml` | all four scripts re-run on the merged tree: rc 0 |
+| `7d6498a7`, `2ca551fe` | the Datamuse and Courier CC-CMDs (Task 5 built, authorization recorded; Task 4 built, Task 5 numbered) | `check-doc-citations` PASS at the budget of 9; the two bare `route-provenance` line citations that took it to 11 are re-worded |
+
+**Defects found in my own instruments on the way (each fixed before the commit that carried it):** the guard printed `c/index.js` for a root of `.` (found by the CLI test I wrote for it; `relative(root, f)`); the mutation harness's copy of the guard did not run as the entry point (`endsWith` replaced by an `import.meta.url` compare); one mutant, "a different id is looked for", survived because the fixture's id was derived from the list under test (pinned as a literal, Rule 90); the probe's first mutants were not applied (anchors retargeted, then a red-over-greys case added to discriminate). A Task number I wrote in the relay docs for the jubilant entry ("Task 7") was wrong; the entry is Task 10 (`50cce524`).
+
+**Recommendations adopted on the owner's "go with Claude's best", stated:**
+
+1. **The movers brief sends the Haiku id and lets the proxy choose** (the J-layer convention in `CLAUDE.md`, "Journalism Model"). No Gemini id is written in the relay, so the proxy's default can move without a relay edit, and the answering model is read from `X-FIELD-Model`, never from the request.
+2. **The branch's gate changed from `ANTHROPIC_API_KEY` to `RELAY_SHARED_SECRET`**, because the proxy holds the upstream keys. A relay without the shared secret no longer attempts the brief; before, one without the Anthropic key did not either.
+3. **`datamuse-egress-probe.yml` is left in place.** Its `relay-web-fetch` and `direct-ua-*` rows are the evidence the decision rested on; its two route rows will now read the route's absence.
+4. **`NO PLAY` also covers a night with no college basketball on the board** (`NO-CBB-GAMES-ON-BOARD`), which goes one step past the letter of the owner's tennis ruling. Reason: the same argument holds (nothing to render, nothing proven), and the alternative was the same probe reporting PASS or FAIL on a board it could not read from. Say so if the owner wants it narrower.
+
+**field-tonight (`9c42751`, `a2b3aec`, `de61f8e`):** the deployed probe's verdicts are `PASS`, `NO PLAY` (exit 0), `UNKNOWN` (exit 0) and `FAIL` (exit 1), with `notExercised` listing what a NO PLAY did not read; 55 mutants in `scripts/mutate-tonight-deployed-probe.mjs`. Runs 47729008614 and 47739225563 are the evidence; the second read PASS because two tournaments were in play, so **the NO PLAY path is unit-proven and has not been seen live**: it needs a night with no live tennis, and one cannot be forced.
+
+## Open numbered steps after the push (Rule 87.3; results are appended below when read)
+
+1. The relay deploy of the pushed head: every gate green, deploy step green. Done condition: the run's `conclusion` is `success` and its `head_sha` is the pushed commit (read with `gh api repos/jeffunglesbee-create/field-relay-nba/actions/runs/<id>`); the relay has no version route, so steps 2 to 4 are what show the new code is the code answering.
+2. `/datamuse/words` on the deployed relay answers the not-found body (Datamuse CC-CMD, Task 5 done condition, second half).
+3. `movers-brief-proxy-probe.yml` dispatched and `outbox/movers-brief-proxy-probe-latest.txt` read: `X-FIELD-Model` matches `^gemini-3\.1-flash-lite` and the text is at least 50 characters (Courier CC-CMD, Task 5).
+4. `X-FIELD-Source` of `/wc/projections` and `/wc/projections/refresh` names `field-claude-proxy.jeffunglesbee.workers.dev` on the deployed relay.
+5. The first field-tonight `NO PLAY` run on a night with no live tennis (a scheduled check, not a hope).
