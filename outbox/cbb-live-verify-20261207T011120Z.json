@@ -1,0 +1,331 @@
+{
+  "at": "2026-12-07T01:11:20.697Z",
+  "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
+  "date": "2026-12-06",
+  "season": 2027,
+  "ctx": {
+    "espnFull": 41,
+    "espnBare": 4,
+    "keyPresent": true
+  },
+  "ok": false,
+  "checks": [
+    {
+      "id": "conf-200-array",
+      "ok": true,
+      "detail": "status 200, rows 34"
+    },
+    {
+      "id": "source-stamped",
+      "ok": true,
+      "detail": "x-field-source=api.collegebasketballdata.com x-field-kind=upstream x-field-route=/cbbd/conferences"
+    },
+    {
+      "id": "cache-hit-on-second-read",
+      "ok": true,
+      "detail": "second read x-field-proxy=relay-cbbd-kv, byte-identical=true"
+    },
+    {
+      "id": "ratings-200",
+      "ok": true,
+      "detail": "status 200, rows 365"
+    },
+    {
+      "id": "teams-200",
+      "ok": true,
+      "detail": "status 200, rows 365"
+    },
+    {
+      "id": "scoreboard-200",
+      "ok": true,
+      "detail": "status 200, games 96"
+    },
+    {
+      "id": "refuse-path",
+      "ok": true,
+      "detail": "status 403, x-relay-error=cbbd-path-not-allowed"
+    },
+    {
+      "id": "refuse-param",
+      "ok": true,
+      "detail": "status 400, x-relay-error=cbbd-param-not-allowed"
+    },
+    {
+      "id": "refuse-season",
+      "ok": true,
+      "detail": "status 400, x-relay-error=cbbd-param-invalid"
+    },
+    {
+      "id": "cbbd-refuses-anonymous",
+      "ok": true,
+      "detail": "status 401, x-relay-error=cbbd-unauthorized, body is not data"
+    },
+    {
+      "id": "key-in-no-response",
+      "ok": true,
+      "detail": "searched 14 responses for 5 spelling(s) of 2 secret(s) (the key and the admin bearer)"
+    },
+    {
+      "id": "v2-200",
+      "ok": true,
+      "detail": "status 200, games 41, date 2026-12-06 (asked for 2026-12-06)"
+    },
+    {
+      "id": "v2-slate-has-games",
+      "ok": true,
+      "detail": "relay 41, espn groups=50 41"
+    },
+    {
+      "id": "v2-ids-match-espn",
+      "ok": true,
+      "detail": "relay 41 games, ESPN groups=50&limit=400 41 events: 0 ESPN event(s) missing from the relay, 0 relay game(s) not on ESPN's board"
+    },
+    {
+      "id": "v2-query-discriminates",
+      "ok": true,
+      "detail": "ESPN default board 4 vs groups=50&limit=400 41: a relay that dropped the query would be caught today"
+    },
+    {
+      "id": "v2-shape",
+      "ok": true,
+      "detail": "0 game(s) off shape"
+    },
+    {
+      "id": "v2-team-ids",
+      "ok": true,
+      "detail": "0 of 82 side(s) have no team id string (a number or an empty string counts as none)"
+    },
+    {
+      "id": "v2-colours",
+      "ok": false,
+      "detail": "82 side(s) on ESPN's board, 70 carry both colours as six hex digits (85.4%; the bar is 95%); 0 side(s) where the relay's value is not ESPN's own, lower-cased, or null; 0 off shape; without both: Southern Indiana Screaming Eagles, Le Moyne Dolphins, North Alabama Lions, Saint Peter's Peacocks, Quinnipiac Bobcats, Alice Lloyd Eagles, North Carolina Wesleyan Battling Bishops, William Peace Pacers, Maine Maritime Mariners, Calumet St. Joseph Crimson Wave, Medgar Evers Cougars, Life University Running Eagles"
+    },
+    {
+      "id": "v2-cbbd-values",
+      "ok": true,
+      "detail": "envelope ok=true season=2027 at=2026-12-06T21:41:50.405Z; sides 82 (the board has 82), joined 75 (75 sides carry a value, 75 of them with a conference and all four numbers); 0 side(s) off shape; credit exact"
+    },
+    {
+      "id": "v2-archive-seeded",
+      "ok": true,
+      "detail": "status 200, 41 CBB row(s) in /context/date/2026-12-06?include=cbb for 41 game(s) ESPN played: no game missing, no stray row, none held twice, every finished game scored; 0 row(s) without two named sides"
+    },
+    {
+      "id": "archive-default-isolated",
+      "ok": true,
+      "detail": "status 200, 57 row(s) in the default /context/date/2026-12-06, 0 of them CBB"
+    },
+    {
+      "id": "v2-live-labels",
+      "ok": true,
+      "detail": "3 live: H1,H2"
+    },
+    {
+      "id": "v2-source-stamped",
+      "ok": true,
+      "detail": "x-field-source=aflapi.afl.com.au + api-web.nhle.com + api.collegebasketballdata.com + api.collegefootballdata.com + api.squiggle.com.au + api.the-odds-api.com + d1:ARCHIVE_DB + d1:WC2026_DB + do:BRACKET_DO + do:GAME_DO + espn-primary-forced-failure.invalid + kaliaflstats.com + kv:FIELD_JOURNALISM + kv:JOURNALISM_QUEUE + r2:FIELD_DATA + site.api.espn.com + sports.bzzoiro.com"
+    }
+  ],
+  "responses": {
+    "conf1": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-cache-ttl": "84695",
+        "x-field-data-age-seconds": "1705",
+        "x-field-data-written-at": "2026-12-07T00:42:52.947Z",
+        "x-field-kind": "upstream",
+        "x-field-manifest": "2026-12-05T13:07:55.324Z",
+        "x-field-proxy": "relay-cbbd-kv",
+        "x-field-route": "/cbbd/conferences",
+        "x-field-served-at": "2026-12-07T01:11:17.753Z",
+        "x-field-source": "api.collegebasketballdata.com"
+      },
+      "bytes": 3404
+    },
+    "conf2": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-cache-ttl": "84695",
+        "x-field-data-age-seconds": "1705",
+        "x-field-data-written-at": "2026-12-07T00:42:52.947Z",
+        "x-field-kind": "upstream",
+        "x-field-manifest": "2026-12-05T13:07:55.324Z",
+        "x-field-proxy": "relay-cbbd-kv",
+        "x-field-route": "/cbbd/conferences",
+        "x-field-served-at": "2026-12-07T01:11:17.832Z",
+        "x-field-source": "api.collegebasketballdata.com"
+      },
+      "bytes": 3404
+    },
+    "ratings": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-cache-ttl": "9032",
+        "x-field-data-age-seconds": "12568",
+        "x-field-data-written-at": "2026-12-06T21:41:50.405Z",
+        "x-field-kind": "upstream",
+        "x-field-manifest": "2026-12-05T13:07:55.324Z",
+        "x-field-proxy": "relay-cbbd-kv",
+        "x-field-route": "/cbbd/ratings/adjusted",
+        "x-field-served-at": "2026-12-07T01:11:18.016Z",
+        "x-field-source": "api.collegebasketballdata.com"
+      },
+      "bytes": 67597
+    },
+    "teams": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-cache-ttl": "73833",
+        "x-field-data-age-seconds": "12567",
+        "x-field-data-written-at": "2026-12-06T21:41:50.814Z",
+        "x-field-kind": "upstream",
+        "x-field-manifest": "2026-12-05T13:07:55.324Z",
+        "x-field-proxy": "relay-cbbd-kv",
+        "x-field-route": "/cbbd/teams",
+        "x-field-served-at": "2026-12-07T01:11:18.211Z",
+        "x-field-source": "api.collegebasketballdata.com"
+      },
+      "bytes": 495467
+    },
+    "scoreboard": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-cache-ttl": "60",
+        "x-field-data-age-seconds": "0",
+        "x-field-data-written-at": "2026-12-07T01:11:18.587Z",
+        "x-field-kind": "upstream",
+        "x-field-manifest": "2026-12-05T13:07:55.324Z",
+        "x-field-proxy": "relay-cbbd",
+        "x-field-route": "/cbbd/scoreboard",
+        "x-field-served-at": "2026-12-07T01:11:18.831Z",
+        "x-field-source": "api.collegebasketballdata.com"
+      },
+      "bytes": 62441
+    },
+    "refuse-path": {
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "x-field-kind": "upstream",
+        "x-field-manifest": "2026-12-05T13:07:55.324Z",
+        "x-field-route": "/cbbd/games",
+        "x-field-served-at": "2026-12-07T01:11:18.894Z",
+        "x-field-source": "api.collegebasketballdata.com",
+        "x-relay-error": "cbbd-path-not-allowed"
+      },
+      "bytes": 123
+    },
+    "refuse-param": {
+      "status": 400,
+      "headers": {
+        "content-type": "application/json",
+        "x-field-kind": "upstream",
+        "x-field-manifest": "2026-12-05T13:07:55.324Z",
+        "x-field-route": "/cbbd/teams",
+        "x-field-served-at": "2026-12-07T01:11:18.941Z",
+        "x-field-source": "api.collegebasketballdata.com",
+        "x-relay-error": "cbbd-param-not-allowed"
+      },
+      "bytes": 90
+    },
+    "refuse-season": {
+      "status": 400,
+      "headers": {
+        "content-type": "application/json",
+        "x-field-kind": "upstream",
+        "x-field-manifest": "2026-12-05T13:07:55.324Z",
+        "x-field-route": "/cbbd/teams",
+        "x-field-served-at": "2026-12-07T01:11:19.230Z",
+        "x-field-source": "api.collegebasketballdata.com",
+        "x-relay-error": "cbbd-param-invalid"
+      },
+      "bytes": 74
+    },
+    "anon": {
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "x-field-kind": "upstream",
+        "x-field-manifest": "2026-12-05T13:07:55.324Z",
+        "x-field-route": "/cbbd/conferences",
+        "x-field-served-at": "2026-12-07T01:11:19.325Z",
+        "x-field-source": "api.collegebasketballdata.com",
+        "x-relay-error": "cbbd-unauthorized"
+      },
+      "bytes": 61
+    },
+    "edge-teams-1949": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-cache-ttl": "84697",
+        "x-field-data-age-seconds": "1703",
+        "x-field-data-written-at": "2026-12-07T00:42:56.462Z",
+        "x-field-kind": "upstream",
+        "x-field-manifest": "2026-12-05T13:07:55.324Z",
+        "x-field-proxy": "relay-cbbd-kv",
+        "x-field-route": "/cbbd/teams",
+        "x-field-served-at": "2026-12-07T01:11:19.536Z",
+        "x-field-source": "api.collegebasketballdata.com"
+      },
+      "bytes": 193704
+    },
+    "edge-ratings-1949": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-cache-ttl": "19897",
+        "x-field-data-age-seconds": "1703",
+        "x-field-data-written-at": "2026-12-07T00:42:57.028Z",
+        "x-field-kind": "upstream",
+        "x-field-manifest": "2026-12-05T13:07:55.324Z",
+        "x-field-proxy": "relay-cbbd-kv",
+        "x-field-route": "/cbbd/ratings/adjusted",
+        "x-field-served-at": "2026-12-07T01:11:19.746Z",
+        "x-field-source": "api.collegebasketballdata.com"
+      },
+      "bytes": 2
+    },
+    "v2": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-field-kind": "upstream",
+        "x-field-manifest": "2026-12-05T13:07:55.324Z",
+        "x-field-route": "/v2/games",
+        "x-field-served-at": "2026-12-07T01:11:20.095Z",
+        "x-field-source": "aflapi.afl.com.au + api-web.nhle.com + api.collegebasketballdata.com + api.collegefootballdata.com + api.squiggle.com.au + api.the-odds-api.com + d1:ARCHIVE_DB + d1:WC2026_DB + do:BRACKET_DO + do:GAME_DO + espn-primary-forced-failure.invalid + kaliaflstats.com + kv:FIELD_JOURNALISM + kv:JOURNALISM_QUEUE + r2:FIELD_DATA + site.api.espn.com + sports.bzzoiro.com"
+      },
+      "bytes": 33998
+    },
+    "archive": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-field-kind": "store",
+        "x-field-manifest": "2026-12-05T13:07:55.324Z",
+        "x-field-route": "/context/date/2026-12-06",
+        "x-field-served-at": "2026-12-07T01:11:20.355Z",
+        "x-field-source": "d1:ARCHIVE_DB"
+      },
+      "bytes": 359893
+    },
+    "archive-default": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-field-kind": "store",
+        "x-field-manifest": "2026-12-05T13:07:55.324Z",
+        "x-field-route": "/context/date/2026-12-06",
+        "x-field-served-at": "2026-12-07T01:11:20.521Z",
+        "x-field-source": "d1:ARCHIVE_DB"
+      },
+      "bytes": 334860
+    }
+  }
+}

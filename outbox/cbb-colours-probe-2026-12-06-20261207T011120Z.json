@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-07T01:11:20.699Z",
+  "date": "2026-12-06",
+  "board": "ESPN mens-college-basketball scoreboard, groups=50&limit=400",
+  "sidesOnEspn": 82,
+  "sidesWithBothColours": 70,
+  "percentWithBoth": 85.4,
+  "bar": 95,
+  "meetsBar": false,
+  "relaySidesNotEspnsValue": 0,
+  "relaySidesOffShape": 0,
+  "sidesWithoutBothColours": [
+    "Southern Indiana Screaming Eagles",
+    "Le Moyne Dolphins",
+    "North Alabama Lions",
+    "Saint Peter's Peacocks",
+    "Quinnipiac Bobcats",
+    "Alice Lloyd Eagles",
+    "North Carolina Wesleyan Battling Bishops",
+    "William Peace Pacers",
+    "Maine Maritime Mariners",
+    "Calumet St. Joseph Crimson Wave",
+    "Medgar Evers Cougars",
+    "Life University Running Eagles"
+  ]
+}
