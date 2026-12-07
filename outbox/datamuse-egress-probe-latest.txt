@@ -3,7 +3,7 @@ direct-ua-relay                200                    [{"word":"about","score":1
 direct-ua-none                 200                    [{"word":"about","score":158081,"tags":["f:963.500775"]}]
 direct-ua-cloudflare-workers   200                    [{"word":"about","score":158081,"tags":["f:963.500775"]}]
 relay-web-fetch                200       inner=403  cloudflare  ERROR: The request could not be satisfied 403 ERROR The request could not be satisfied. Request blocked. We ca
-relay-route-about              502                  cloudflare  {"ok":false,"error":"datamuse HTTP 403"}
-relay-route-tottenham          502                  cloudflare  {"ok":false,"error":"datamuse HTTP 403"}
+relay-route-about              403                  cloudflare  Path not allowed
+relay-route-tottenham          403                  cloudflare  Path not allowed
 
 coverage: checked 7 of 7 requests (an observation, not a verdict: what the rows mean is read from the artifact)
