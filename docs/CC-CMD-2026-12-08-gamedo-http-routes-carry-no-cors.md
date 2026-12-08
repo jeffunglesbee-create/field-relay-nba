@@ -2,7 +2,7 @@
 
 **Repo:** field-relay-nba (found by jubilant-bassoon's Layer 3, `field_browser.test.js` F02 and F03)
 **Branch:** main — commit directly, do not create a feature branch or PR
-**Status:** OPEN 2026-12-08. Filed from jubilant-bassoon, which has the client side of it (the two emitters below). Nothing is built yet: Task 1 (the probe block) is the first thing a session does, and Task 2 builds the fix.
+**Status:** PARTIAL 2026-12-08. Tasks 1 and 2 built (`88aca2381`, check fixed for the runner in `0b60bc31b`), Task 3's baseline measured on the live relay (run 48146187870: 3 of 3 routes answer 400 with `access-control-allow-origin` absent). NOT deployed: run 48146419245 failed at the new gate's step 78 (fixed), and the deploy's step 145 (`staged-verifier-check`) is red on main for two untagged STAGED rows in another CC-CMD. The `after` read and Task 4 follow the deploy. Evidence: `outbox/cc-session-2026-12-08-gamedo-http-cors.md`.
 **Scope:** the HTTP responses of three relay routes that forward to the GameDO: `POST /signal/crunch/:sport/:gameId`, `POST /pin/game/:sport/:gameId` and `POST /unpin/game/:sport/:gameId`. No GameDO change, no WebSocket route change.
 
 ## What was seen (2026-12-08, Rule 73: method and conditions stated)
@@ -53,3 +53,5 @@ No `no-cors` mode or response-reading workaround on the page (Rule 60 and 64: th
 ## Unblock criteria
 
 None needed: nothing blocks Task 1. The relay's deploy workflow has its own gates (a staged-claim orphan once failed it before this CC-CMD existed: `docs/CC-CMD-2026-11-27-field-tonight-secret-bootstrap.md`); read the deploy run's own steps if it stops early, and do not rationalize it.
+
+**Update 2026-12-08 (Task 3's `after` read is STAGED).** Blocked by: `node scripts/staged-verifier-check.mjs` exits 1 on main (two untagged **STAGED** rows, `docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md` lines 314-315, from `0aa16d58c`), which the deploy job runs at step 145; and no deploy of `src/index.js` has landed. Unblocked when that script exits 0 and `deploy.yml` on main concludes `success`. Verify: dispatch `gamedo-cors-verify.yml` with `label=after`, then `git fetch origin main && git show origin/main:outbox/gamedo-cors-verify-after-latest.txt | tail -1` must read `coverage: 3 of 3 routes answered; 3 of 3 carry access-control-allow-origin: *; label after; GREEN`. The CONTRACTS.md observation (no entry for these three routes) is for whoever next edits that file; this CC-CMD does not change it.

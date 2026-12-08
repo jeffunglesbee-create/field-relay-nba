@@ -1,5 +1,16 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-08 (the three GameDO HTTP routes and CORS) — built and proven, NOT deployed; the `after` read is STAGED
+
+**Branch:** main · `src/index.js` changed in `88aca2381` (not deployed). **Session doc:** outbox/cc-session-2026-12-08-gamedo-http-cors.md (spec: docs/CC-CMD-2026-12-08-gamedo-http-routes-carry-no-cors.md, Status PARTIAL).
+
+- **Relay contract:** `POST /signal/crunch|/pin/game|/unpin/game/:sport/:gameId` keep the GameDO's status and body and now add the relay's `CORS` headers (`withCors()` rebuilds the DO's immutable `Response` at the route). Early 503 and 400 returns carry `CORS` too. WebSocket route untouched.
+- **Client consumers:** jubilant-bassoon `src/legacy/field.js` `GameSocket.signalCrunch` and the CRUNCH TIME emitter. Layer 3 F02 and F03 print this as "No 'Access-Control-Allow-Origin' header" while a game satisfies CRUNCH TIME with no open WebSocket, so their green is data-dependent.
+- **Measured:** live relay, runner run 48146187870: 3 of 3 routes answer 400 with ACAO absent (the defect). Check 46 assertions, 18 failed on the pre-fix source and 0 on the fix; mutation harness 19 of 19; instrument 8 cases and 9 of 9.
+- **Red, found and fixed by code:** deploy run 48146419245 failed at the new gate (step 78) with `ERR_MODULE_NOT_FOUND @cloudflare/puppeteer`; reproduced locally by hiding the package; fixed in `0b60bc31b` with the repo's own resolve hook. The check had only run where `node_modules` exists.
+- **Red on main, not from this work:** `Repo guards` and the deploy's step 145 fail at "a staged claim names a verifier that exists and runs": 2 untagged **STAGED** rows in `docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md` lines 314-315 (`0aa16d58c`, the NBA box-score session `session_01CggeNYeRY9ownjnFMvd6sS`, messaged 2026-12-08). Until `node scripts/staged-verifier-check.mjs` exits 0, no `src/` change deploys.
+- **STAGED (Rule 74):** the `after` read. Done when `git show origin/main:outbox/gamedo-cors-verify-after-latest.txt | tail -1` reads `3 of 3 routes answered; 3 of 3 carry access-control-allow-origin: *; label after; GREEN` after a deploy of `src/index.js` lands and `gamedo-cors-verify.yml` is dispatched with `label=after`. **Not established:** a browser reading the answer; the real GameDO (stubbed); any pinned subscriber receiving a push.
+
 ## SESSION CLOSE-OUT — 2026-12-07 (tennis draw 409 behind a Live now link) — closed; integration state recorded
 
 **Branch:** main · `src/` changed 2026-12-03 (`tennis-draw-twins.js` and the draw route), deployed then. **Session docs:** outbox/cc-session-2026-12-03-tennis-draw-409.md, -tennis-draw-twins.md, -tennis-409-wording.md (all three found on Drive 2026-12-07). **Spec:** docs/CC-CMD-2026-12-03-tennis-draw-409-live-link.md (Status DONE; closing decisions at its end).
