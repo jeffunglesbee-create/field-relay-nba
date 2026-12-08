@@ -4,7 +4,7 @@
 > If you update one, update the other. Both CC sessions read their own
 > repo's copy. A mismatch causes silent failures at system boundaries.
 
-Last synced: 2026-12-05 (relay copy → client: the new sections `GET /uefa/schedule/{slug}` and `BSD football league ids`, and the corrected Europa/Conference sentence under `BSD endgame-capture R2 key format`; before that, 2026-12-04 (relay copy → client, again later the same day: the integration note under `GET /v2/games?sport=cfb — the vendor's values on each side` said the consumer was NOT BUILT and named the live check `v2-cfbd-values`; it now says the consumer is built and live and names the check `cfbd-values`, the name in `scripts/cfb-live-verify.mjs`; before that, 2026-12-04, relay copy → client: the new section `GET /v2/games?sport=cfb — the vendor's values on each side` (`teamId` and `cfbd` on each cfb side, envelope `cfbd`), written the same day before the relay deploy that carries them; before that, 2026-12-04, relay copy → client: the new section `GET /journalism/tonight`, which documents the empty answer `{ brief: null, generatedAt: null }` that the client's `fetchPrerenderedJournalism()` now accepts as "no brief now"; before that, 2026-12-03, relay copy → client: the `supersededScheduledRowsExcluded` anomaly on `/bsd/tennis/draw`, in the tennis round-names section; the identity check went red on the relay push 9b57662 because only the relay copy had been edited; before that, 2026-12-02: relay copy → client, a second time the same day: the `GET /cbbd/<path>` section now says the route answers only the admin bearer (a 401 `cbbd-unauthorized` before anything else), splits the vendor's two 429s (600 s and 60 s) and records the vendor's Terms of Use as read; earlier the same day, relay copy → client: the whole file, after the identity check had been red since 2026-11-29. The client copy lacked four things, all relay-owned: `GET /nhl-stats/team/summary` (added 2026-11-30), `home_team_id` / `away_team_id` / `phase` on `/context/date` game rows (added 2026-11-29), and, new today, `GET /v2/games?sport=cbb` and `GET /cbbd/<path>`, plus the one line that said CBB was "unconfirmed" and now says confirmed; the client copy held no line the relay copy lacked besides that one; before that, 2026-11-07: the join cadence of the `bsd_event_id` section on `/context/date` game rows, corrected again: a pass that leaves rows unjoined holds its date 6 h, not 36 h, and the window is read today first; before that, 2026-10-29: the client reader of `bsd:ball` / `bsd:stats` and the shot placement `transformReference.sharedPitch`; before that, 2026-10-28, the `bsd:stats` and `bsd:ball` SSE events, and the `bsd_event_id` section on `/context/date` game rows, added 2026-10-27))
+Last synced: 2026-12-08 (relay copy → client: the section `UserDO events` is replaced by `UserDO routes`, because the old section's event types, `/user/state` body and `/user/delete` were never in the source, and the new section `GET /fifa-rankings/{team}` documents the 404 the client matches by its exact body; before that, 2026-12-05 (relay copy → client: the new sections `GET /uefa/schedule/{slug}` and `BSD football league ids`, and the corrected Europa/Conference sentence under `BSD endgame-capture R2 key format`; before that, 2026-12-04 (relay copy → client, again later the same day: the integration note under `GET /v2/games?sport=cfb — the vendor's values on each side` said the consumer was NOT BUILT and named the live check `v2-cfbd-values`; it now says the consumer is built and live and names the check `cfbd-values`, the name in `scripts/cfb-live-verify.mjs`; before that, 2026-12-04, relay copy → client: the new section `GET /v2/games?sport=cfb — the vendor's values on each side` (`teamId` and `cfbd` on each cfb side, envelope `cfbd`), written the same day before the relay deploy that carries them; before that, 2026-12-04, relay copy → client: the new section `GET /journalism/tonight`, which documents the empty answer `{ brief: null, generatedAt: null }` that the client's `fetchPrerenderedJournalism()` now accepts as "no brief now"; before that, 2026-12-03, relay copy → client: the `supersededScheduledRowsExcluded` anomaly on `/bsd/tennis/draw`, in the tennis round-names section; the identity check went red on the relay push 9b57662 because only the relay copy had been edited; before that, 2026-12-02: relay copy → client, a second time the same day: the `GET /cbbd/<path>` section now says the route answers only the admin bearer (a 401 `cbbd-unauthorized` before anything else), splits the vendor's two 429s (600 s and 60 s) and records the vendor's Terms of Use as read; earlier the same day, relay copy → client: the whole file, after the identity check had been red since 2026-11-29. The client copy lacked four things, all relay-owned: `GET /nhl-stats/team/summary` (added 2026-11-30), `home_team_id` / `away_team_id` / `phase` on `/context/date` game rows (added 2026-11-29), and, new today, `GET /v2/games?sport=cbb` and `GET /cbbd/<path>`, plus the one line that said CBB was "unconfirmed" and now says confirmed; the client copy held no line the relay copy lacked besides that one; before that, 2026-11-07: the join cadence of the `bsd_event_id` section on `/context/date` game rows, corrected again: a pass that leaves rows unjoined holds its date 6 h, not 36 h, and the window is read today first; before that, 2026-10-29: the client reader of `bsd:ball` / `bsd:stats` and the shot placement `transformReference.sharedPitch`; before that, 2026-10-28, the `bsd:stats` and `bsd:ball` SSE events, and the `bsd_event_id` section on `/context/date` game rows, added 2026-10-27)))
 
 ---
 
@@ -589,27 +589,95 @@ POST body: `{ source_id: string, drama_peak: number, drama_arc: object | string 
 
 ---
 
-## UserDO events
+## UserDO routes — POST /user/init, GET /user/state, POST /user/event (relay serves; corrected 2026-12-08)
 
-Producer: jubilant-bassoon POST /user/event
-Consumer: field-relay-nba UserDO
+Producer: jubilant-bassoon `src/legacy/field.js`: `_userDoRelay(path, method, body)` sends `/user/init` and every `/user/event`, and
+`fetchUserState()` is the one read of `/user/state`. Relay: `src/index.js` hands every `/user/*` request to the per-user Durable Object `USER_DO`
+(keyed by the userId), and `src/user-do.js` (`UserDO.fetch`, `_handleInit`, `_handleState`, `_handleEvent`) answers. The userId is an opaque
+client-generated id kept in localStorage as `field_user_id`; no PII is stored. Writes are fire-and-forget from the client; nothing here is pushed to it.
 
 ```
-POST /user/event?userId={uuid}
-Body: { type: string, ...payload }
+every route takes ?userId={id}
+  400  { ok: false, error: "missing userId" }            no userId, or one shorter than 8 characters (checked in index.js, and again in the DO)
+  503  { ok: false, error: "USER_DO not configured" }    the binding is absent
+  404  { ok: false, error: "not found" }                 any other path or method at the DO (there is no /user/delete)
+  500  { ok: false, error: <String(err)> }
 
-Types:
-  "watch"          → { gameId, sport }
-  "game_pinned"    → { gameId, sport }
-  "game_unpinned"  → { gameId, sport }
+POST /user/init
+  200  { ok: true, created: true,  syncToken }                                          the first call for this userId
+  200  { ok: true, created: false, syncToken, stateSize: { watchHistory, missedPeaks } }
 
-/user/state response includes:
-  meta:            { userId, createdAt, updatedAt }
-  watchHistory:    [{ gameId, sport, ts }]
-  pinnedGames:     [{ gameId, sport, ts }]
+GET /user/state
+  200  { ok: true, syncToken,
+         watchHistory:          [{ gameId, sport, ts }],                      // the last 50
+         seriesLedger:          { <seriesKey>: [{ gameId, sport, ts }] },
+         dramaticMomentsMissed: [{ gameId, sport, peakDrama, ts }],
+         picks:                 { totalMade, totalCorrect, accuracyRate },    // accuracyRate: rounded to 3 places, null while totalMade is 0
+         updatedAt }
+  404  { ok: false, error: "not initialized" }       this userId has no state yet: the normal answer of every first visit
 
-/user/delete → deleteAll(), returns { ok, deleted }
+POST /user/event   body { type, ...payload }          every 400 and 404 below is { ok: false, error }
+  "watch_open"     { gameId, sport }                    200 { ok: true, watchHistoryLen }
+  "series_game"    { seriesKey, gameId, sport }         200 { ok: true, seriesGames }     400 "missing seriesKey"
+  "peak_missed"    { gameId, sport, peakDrama }         200 { ok: true, missedCount }
+  "pick_made"      { gameId, sport, predictedWinner }   200 { ok: true, totalMade }       400 "missing gameId or predictedWinner"
+  "pick_resolved"  { gameId, wasCorrect }               200 { ok: true, totalCorrect, resolvedProbability?, probabilitySource?, probabilityLabel? }
+                                                        400 "missing gameId"              404 "pick not found or already resolved"
+  no type, or a body that is not JSON                   400 "missing event type"
+  any other type                                        400 "unknown event type: <type>"
 ```
+
+- `pick_resolved` also accepts `revealedProbability` and `probabilitySource`; the client sends neither. Without them the DO resolves the win
+  probability itself (`src/wp-resolver.js`) for a pick that carries a sport and a `predictedWinner`, and the three optional fields come back only
+  when it found one.
+- `fetchUserState()` keeps the 200 body as `window._userState`; `buildPickEmStatsSection` reads `picks.totalMade`, `picks.totalCorrect` and
+  `picks.accuracyRate` from it, and `fetchUserState()` itself reads `dramaticMomentsMissed` (recap hydration) and `watchHistory` (the sport-affinity
+  tally). It answers a 404 as "no state yet" only when
+  the body is exactly `ok === false` and `error === "not initialized"`; a 404 with any other body is recorded as `user:fetch-state`. That string is
+  therefore part of this contract (client commit `8a819da9`, smoke A751).
+- **Verified (Rule 73).** The 404 for a never-initialised userId was observed live on 2026-12-06: `404 {"ok":false,"error":"not initialized"}` with
+  `x-field-source: do:USER_DO`, by a runner's page probe (jubilant-bassoon `layer-suites-probe` run 47712706148, 9 of 9 fresh-browser page loads;
+  `outbox/layer3-attribution-probe-2026-12-06-47712706148-1.json`). Every other answer above is read from `src/user-do.js` and `src/index.js` at
+  relay HEAD `f205b1f64` on 2026-12-08 and was not requested live in this edit (the sandbox cannot reach the relay host).
+- **Correction, 2026-12-08.** The section that stood here, `UserDO events` (written with this file on 2026-06-21, commit `7c270367b`), listed the
+  event types `watch`, `game_pinned` and `game_unpinned`, a `/user/state` body with `meta` and `pinnedGames`, and a route `/user/delete`. `git log -S`
+  over `src/` in the relay's full history (8,229 commits, not shallow, read 2026-12-08) finds none of `game_pinned`, `game_unpinned`, `pinnedGames`,
+  `user/delete` or `deleteAll` at any commit, and a grep of the client's `src/legacy/field.js` finds none of them either; the client sends the five
+  types above. They are removed, not renamed.
+
+---
+
+## GET /fifa-rankings/{team} — a national team's FIFA men's world ranking (relay serves; written 2026-12-08)
+
+Producer: field-relay-nba `src/index.js` (`pathname.startsWith('/fifa-rankings/')`). The whole table comes from KV (`FIELD_JOURNALISM`, key
+`field:fifa-rankings:men`); when it is absent the route fetches it once from Parse.bot (secret `PARSEBOT_FIFA_KEY`) and writes it back for
+`FIFA_RANKINGS_KV_TTL_SECS`. Pull only. Consumer: jubilant-bassoon `fetchTeamRank(teamName)` in `src/legacy/field.js` (and `getCachedTeamRank`, which
+calls it); the route's own comment names the soccer upset bonus in `dramaScoreLive` as the use. It caches an answer for 7 days (`FIFA_RANK_TTL`).
+
+```
+{team}  the name, percent-encoded. `resolveTeamName` runs first, then three FIFA spellings (cape verde → cabo verde, south korea → korea republic,
+        ivory coast → côte d'ivoire), and the result is matched case-insensitively against the table's en-GB name.
+200  { ok: true, rank: <number>, points: <number>, team: <FIFA's name>, source: "kv" | "live" }
+404  { ok: false, error: "team not found in rankings", source, tableSize }
+       the answer for EVERY club team: the table holds national teams only (tableSize 211 on 2026-12-06)
+400  { ok: false, error: "team name required" }
+502  { ok: false, error: "upstream <status>", upstreamBody }       Parse.bot refused and there is no KV copy
+503  { ok: false, error: "PARSEBOT_FIFA_KEY not configured" }     X-RELAY-Error: fifa-rankings-no-key
+500  { ok: false, error: <message> }
+```
+
+- `fetchTeamRank` returns `rank` when `ok` is true. It answers a 404 as a definitive "no rank" (cached the full 7 days) only when the body is
+  exactly `ok === false` and `error === "team not found in rankings"`; a 404 with any other body (for example `/context`'s `Context endpoint not
+  found`) is a recorded failure and is not cached. That string is therefore part of this contract (client commit `3ce42c40`, smoke A750). The
+  client asks for the board's soccer teams, club teams included, so each club costs a browser one 404 a week.
+- **Verified (Rule 73).** The 404 was observed live on 2026-12-06 for 20 distinct clubs (Arsenal, Juventus, Marseille and 17 more): body
+  `{"ok":false,"error":"team not found in rankings","source":"kv","tableSize":211}`, `content-type: application/json`,
+  `x-field-source: api.parse.bot + kv:FIELD_JOURNALISM`, by the same runner page probe (run 47712706148, 9 of 9 page loads). Both answers were
+  read again on 2026-12-08 at about 16:10Z through the handoff tool's self-fetch (`probe_relay_route`, which returns status, content type and body, no
+  headers): `/fifa-rankings/Argentina` answered 200 with `{"ok":true,"rank":2,"points":1970.37,"team":"Argentina","source":"kv"}` and
+  `/fifa-rankings/Arsenal` answered 404 with the body above. `source: "live"` and the 400, 500, 502 and 503 answers are read from the source at
+  relay HEAD `f205b1f64` and were not requested live. To read the 200 from a runner:
+  `curl -s https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/Argentina | node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8")); console.assert(d.ok===true && typeof d.rank==="number" && typeof d.points==="number" && typeof d.team==="string", JSON.stringify(d))'`.
 
 ---
 
