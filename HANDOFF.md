@@ -56,6 +56,16 @@
 - **Observed, not judged:** `/circadian/late` for 2026-12-06 answered `ok:false` at 22:59 UTC in the post-deploy verify.
 - **For the owner:** (1) Datamuse option (e) shipped in `2303ed6f` with no owner decision on record; Task 3 of the CC-CMD is unbuilt and client callers of the route were not checked. (2) The Courier's model id (name the model; `claude-sonnet-5-5` or the cheaper `claude-haiku-5-5` are the candidates, neither probed) and whether to gate Layer 2 to `workflow_dispatch` plus deploy pushes. (3) `cbb-live-verify.yml` reads ESPN and is held: say go to confirm the colour hexes against tonight's feed.
 
+## SESSION CLOSE-OUT — 2026-12-08 — `Redesign`: the vendor watch judges 20 to 40 h; a standing hold was crossed once and is amended
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · `scripts/` and one workflow comment changed, no `src/`, no credit spent.
+**Session doc:** outbox/cc-session-2026-12-04-window-fingerprint.md, section 16 (spec: docs/CC-CMD-2026-09-19-daily-vs-vendor.md, Note 2026-12-08 (second))
+
+- **Built (Rule 89 artifacts):** `83b3b810` (`vendorDay` judges 20 to 40 h, the UTC-day diagnostic prints only for 22 to 26 h, a refused window prints its hours) and `d629bc4c` (the fill's share reads `call(s), odds_fill_spend`). Red first on the old code: 5 self-test pins and 7 of 22 run-check cases. Green: self-test 108/108, run check 22/22, `node scripts/mutate-odds-daily-vs-vendor.mjs --with-run` 82 of 82. Premise tried first: 79 of the 80 stored gaps are 20 to 40 h; the one outside is the 1.8 h gap the 12-08 dispatch made.
+- **A hold was crossed:** `docs/CC-CMD-2026-10-13-vendor-residual-window.md` says not to dispatch `odds-daily-vs-vendor.yml`. The 09:01Z dispatch of 12-08 did, proposed without that hold having been read. It cost no refusal under the old rule. The hold carries a dated amendment, the workflow header says not to dispatch it, and nothing armed dispatches it.
+- **Live proof, staged (Rule 74):** blocked by the next scheduled reading. Baseline 2026-12-08T10:51:19.918Z; a landing from 06:51Z on 12-09 is judged, an earlier one prints `window-drift` with hours under 20; 14 of the last 15 landings came 424 min or more after their 00:10Z slot (07:13Z or later). Verify: `f=$(ls outbox/odds-daily-vs-vendor-2026-12-09T*.log | tail -1); grep -E 'h between the two readings|verdict:' "$f"` prints 20.0 to 40.0 h and a verdict other than `window-drift`; a landing inside 22 to 26 h does not prove the widening. Read-only check armed for 12-09 12:00Z. Refusal streak 1 of 3.
+- **Open, each with its unblock (Rule 74):** the AFL probe needs a number; `net it` (the site-drift watch subtracts witnessed degrade credits) needs the owner's go.
+
 ## SESSION CLOSE-OUT — 2026-12-07 — the daily read: one watch red on a witnessed degrade-open event, and the vendor watch tracks the bill two days running
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · no code changed, no credit spent.

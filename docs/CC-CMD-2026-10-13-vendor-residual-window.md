@@ -174,6 +174,7 @@ Against 2026-11-01 (old code, `abort-loses-refund-and-tally`: 0 of 5 aborted cal
 
 - Do not dispatch `odds-daily-vs-vendor.yml`. It differences two readings, and
   an off-schedule reading splits the next window (HANDOFF.md).
+  **Amended 2026-12-08** (the watch now judges 20 to 40 h: `docs/CC-CMD-2026-09-19-daily-vs-vendor.md`, Note 2026-12-08 (second)). The hold stands for the reason it gives. What changed is what breaking it costs: a dispatch less than 20 h after the last stored reading is refused as `window-drift` and still stored, so it moves the baseline and buys no verdict; one 20 h or more after it is judged and leaves the scheduled run behind it a short window. No case is left where a dispatch buys a verdict the schedule would not, so there is no unblock to wait for. **Crossed once, unread, on 2026-12-08:** the daily check dispatched the watch at 09:01Z as the symptom fix of Note 2026-12-05, way 1, and this line was found afterwards, while the redesign was probed. Under the old rule it cost no refusal: the scheduled run behind it, 1.8 h later, was refused as `window-drift` and would have been at 26.9 h anyway (Note 2026-12-08).
 - ~~Do not "fix" `handleCFLOddsProbs` on P5 alone.~~ Superseded 2026-11-01: the gap is the
   same size as the over-record, Task 2b showed the mechanism for one call, and the owner
   ordered Task 3, which lifts the 2026-10-18 hold on option 2. Do not change
