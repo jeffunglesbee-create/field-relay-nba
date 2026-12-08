@@ -1148,6 +1148,19 @@ const CORS = {
     'Access-Control-Expose-Headers': 'X-JQ-Score, X-JQ-Retries, X-JQ-Layers, X-FIELD-Proxy',
 };
 
+// A Durable Object's Response goes to the browser as the DO built it, and GameDO
+// sets no CORS header, so the three GameDO HTTP routes (POST /signal/crunch,
+// /pin/game, /unpin/game) answered without Access-Control-Allow-Origin and the
+// page could not read the answer (docs/CC-CMD-2026-12-08-gamedo-http-routes-carry-no-cors.md).
+// Applied at the route, not in the DO: the DO is also reached over the WebSocket
+// upgrade, whose 101 response must not be rebuilt. The DO's headers come first
+// and CORS over them; the body, status and statusText pass through untouched.
+function withCors(resp) {
+    const headers = new Headers(resp.headers);
+    for (const [k, v] of Object.entries(CORS)) headers.set(k, v);
+    return new Response(resp.body, { status: resp.status, statusText: resp.statusText, headers });
+}
+
 // ── Umpire ABS scraper helpers ────────────────────────────────────────────────
 
 // Parse umpire data from Next.js __NEXT_DATA__ array format
@@ -10930,9 +10943,9 @@ export default {
         // subscribers. The DO never computes the condition itself.
         // RUWT compliance: client makes the determination; server delivers.
         if (pathname.startsWith('/signal/crunch/') && request.method === 'POST') {
-            if (!env.GAME_DO) return new Response('GAME_DO binding not configured', { status: 503 });
+            if (!env.GAME_DO) return new Response('GAME_DO binding not configured', { status: 503, headers: CORS });
             const parts = pathname.split('/').filter(Boolean); // ['signal','crunch',sport,gameId]
-            if (parts.length < 4) return new Response('Missing sport or gameId', { status: 400 });
+            if (parts.length < 4) return new Response('Missing sport or gameId', { status: 400, headers: CORS });
             const sport  = parts[2];
             const gameId = parts[3];
             const id     = env.GAME_DO.idFromName(`${sport}:${gameId}`);
@@ -10940,43 +10953,43 @@ export default {
             const enrichedEnv = Object.assign(Object.create(env), { _sendWebPush: sendWebPush });
             // Forward to the DO's /signal/crunch route. The DO dedup-checks and fans out.
             const body = await request.text();
-            return stub.fetch('https://do.internal/signal/crunch', {
+            return withCors(await stub.fetch('https://do.internal/signal/crunch', {
                 method:  'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body,
-            });
+            }));
         }
 
         // ── WOW 2: HTTP pin/unpin endpoints (alternative to WS pin message) ──
         if (pathname.startsWith('/pin/game/') && request.method === 'POST') {
-            if (!env.GAME_DO) return new Response('GAME_DO binding not configured', { status: 503 });
+            if (!env.GAME_DO) return new Response('GAME_DO binding not configured', { status: 503, headers: CORS });
             const parts = pathname.split('/').filter(Boolean); // ['pin','game',sport,gameId]
-            if (parts.length < 4) return new Response('Missing sport or gameId', { status: 400 });
+            if (parts.length < 4) return new Response('Missing sport or gameId', { status: 400, headers: CORS });
             const sport  = parts[2];
             const gameId = parts[3];
             const id     = env.GAME_DO.idFromName(`${sport}:${gameId}`);
             const stub   = env.GAME_DO.get(id);
             const body = await request.text();
-            return stub.fetch('https://do.internal/pin', {
+            return withCors(await stub.fetch('https://do.internal/pin', {
                 method:  'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body,
-            });
+            }));
         }
         if (pathname.startsWith('/unpin/game/') && request.method === 'POST') {
-            if (!env.GAME_DO) return new Response('GAME_DO binding not configured', { status: 503 });
+            if (!env.GAME_DO) return new Response('GAME_DO binding not configured', { status: 503, headers: CORS });
             const parts = pathname.split('/').filter(Boolean);
-            if (parts.length < 4) return new Response('Missing sport or gameId', { status: 400 });
+            if (parts.length < 4) return new Response('Missing sport or gameId', { status: 400, headers: CORS });
             const sport  = parts[2];
             const gameId = parts[3];
             const id     = env.GAME_DO.idFromName(`${sport}:${gameId}`);
             const stub   = env.GAME_DO.get(id);
             const body = await request.text();
-            return stub.fetch('https://do.internal/unpin', {
+            return withCors(await stub.fetch('https://do.internal/unpin', {
                 method:  'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body,
-            });
+            }));
         }
 
 

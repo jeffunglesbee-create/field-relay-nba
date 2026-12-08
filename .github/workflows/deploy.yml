@@ -708,6 +708,22 @@ jobs:
       - name: Every Durable Object response carries CORS
         run: node scripts/check-do-cors.mjs
 
+      # The gate above reads src/*-do.js only, so it cannot see a route in
+      # index.js that wraps the object's answer. The three GameDO HTTP routes
+      # (POST /signal/crunch, /pin/game, /unpin/game) are such routes: GameDO sets
+      # no CORS header, and until 2026-12-08 the relay returned its Response bare,
+      # which jubilant-bassoon's Layer 3 printed as F02 and F03. This runs the real
+      # worker over a stub GAME_DO; the second command breaks a COPY of index.js
+      # seventeen ways (and once more with a change that must stay green) and
+      # requires each to turn exactly the declared rows red.
+      # docs/CC-CMD-2026-12-08-gamedo-http-routes-carry-no-cors.md
+      - name: The three GameDO HTTP routes answer with CORS, and the check can fail
+        run: |
+          node scripts/check-gamedo-http-cors.mjs
+          node scripts/mutate-gamedo-http-cors.mjs
+          node scripts/gamedo-cors-verify.mjs --self-test
+          node scripts/mutate-gamedo-cors-verify.mjs
+
       # Blocking. From 2026-06-12 to 2026-09-05 /wc/odds-probs pushed a
       # hand-entered Germany v Ecuador row into its response -- a defensible
       # two-week bridge whose own exit condition ("once the Odds API lists this

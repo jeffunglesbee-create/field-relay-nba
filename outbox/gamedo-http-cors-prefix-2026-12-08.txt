@@ -1,0 +1,48 @@
+PASS  signal/crunch/a/status
+PASS  signal/crunch/a/body
+PASS  signal/crunch/a/do-header
+FAIL  signal/crunch/a/acao  -- access-control-allow-origin null
+FAIL  signal/crunch/a/methods  -- access-control-allow-methods null
+FAIL  signal/crunch/a/expose  -- access-control-expose-headers X-FIELD-Route, X-FIELD-Source, X-FIELD-Kind, X-FIELD-Served-At, X-FIELD-Manifest, X-FIELD-Data-Written-At, X-FIELD-Data-Age-Seconds
+PASS  signal/crunch/a/forward
+PASS  signal/crunch/b/status
+PASS  signal/crunch/b/body
+FAIL  signal/crunch/b/acao  -- access-control-allow-origin null
+PASS  signal/crunch/c/status
+FAIL  signal/crunch/c/acao  -- access-control-allow-origin null
+PASS  signal/crunch/d/status
+FAIL  signal/crunch/d/acao  -- access-control-allow-origin null
+PASS  signal/crunch/e/preflight
+PASS  pin/game/a/status
+PASS  pin/game/a/body
+PASS  pin/game/a/do-header
+FAIL  pin/game/a/acao  -- access-control-allow-origin null
+FAIL  pin/game/a/methods  -- access-control-allow-methods null
+FAIL  pin/game/a/expose  -- access-control-expose-headers X-FIELD-Route, X-FIELD-Source, X-FIELD-Kind, X-FIELD-Served-At, X-FIELD-Manifest, X-FIELD-Data-Written-At, X-FIELD-Data-Age-Seconds
+PASS  pin/game/a/forward
+PASS  pin/game/b/status
+PASS  pin/game/b/body
+FAIL  pin/game/b/acao  -- access-control-allow-origin null
+PASS  pin/game/c/status
+FAIL  pin/game/c/acao  -- access-control-allow-origin null
+PASS  pin/game/d/status
+FAIL  pin/game/d/acao  -- access-control-allow-origin null
+PASS  pin/game/e/preflight
+PASS  unpin/game/a/status
+PASS  unpin/game/a/body
+PASS  unpin/game/a/do-header
+FAIL  unpin/game/a/acao  -- access-control-allow-origin null
+FAIL  unpin/game/a/methods  -- access-control-allow-methods null
+FAIL  unpin/game/a/expose  -- access-control-expose-headers X-FIELD-Route, X-FIELD-Source, X-FIELD-Kind, X-FIELD-Served-At, X-FIELD-Manifest, X-FIELD-Data-Written-At, X-FIELD-Data-Age-Seconds
+PASS  unpin/game/a/forward
+PASS  unpin/game/b/status
+PASS  unpin/game/b/body
+FAIL  unpin/game/b/acao  -- access-control-allow-origin null
+PASS  unpin/game/c/status
+FAIL  unpin/game/c/acao  -- access-control-allow-origin null
+PASS  unpin/game/d/status
+FAIL  unpin/game/d/acao  -- access-control-allow-origin null
+PASS  unpin/game/e/preflight
+PASS  S/ws-route-unchanged
+
+coverage: 3 of 3 GameDO HTTP routes (signal/crunch, pin/game, unpin/game), 5 cases each, 1 source assertion; 46 assertions, 18 failed

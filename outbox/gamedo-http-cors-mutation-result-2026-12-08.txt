@@ -1,0 +1,22 @@
+spec: scripts/check-gamedo-http-cors.mjs (the three GameDO HTTP routes answer with Access-Control-Allow-Origin)
+Z0               AS-DECLARED failed= 0  control: the source as committed
+M1:signal/crunch AS-DECLARED failed= 4  the DO answer returned bare on signal/crunch
+M2:signal/crunch AS-DECLARED failed= 1  the 503 early return loses CORS on signal/crunch
+M3:signal/crunch AS-DECLARED failed= 1  the 400 early return loses CORS on signal/crunch
+M7:signal/crunch AS-DECLARED failed= 1  the DO request body not forwarded on signal/crunch
+M1:pin/game      AS-DECLARED failed= 4  the DO answer returned bare on pin/game
+M2:pin/game      AS-DECLARED failed= 1  the 503 early return loses CORS on pin/game
+M3:pin/game      AS-DECLARED failed= 1  the 400 early return loses CORS on pin/game
+M7:pin/game      AS-DECLARED failed= 1  the DO request body not forwarded on pin/game
+M1:unpin/game    AS-DECLARED failed= 4  the DO answer returned bare on unpin/game
+M2:unpin/game    AS-DECLARED failed= 1  the 503 early return loses CORS on unpin/game
+M3:unpin/game    AS-DECLARED failed= 1  the 400 early return loses CORS on unpin/game
+M7:unpin/game    AS-DECLARED failed= 1  the DO request body not forwarded on unpin/game
+M4               AS-DECLARED failed= 3  withCors forces status 200
+M5               AS-DECLARED failed= 3  withCors drops the DO's headers
+M6               AS-DECLARED failed= 6  withCors drops the body
+M8               AS-DECLARED failed= 1  the WebSocket route wrapped too
+M9               AS-DECLARED failed=12  withCors is a no-op
+E1               AS-DECLARED failed= 0  EQUIVALENT: CORS set only where the DO set none
+
+coverage: 19 of 19 runs (17 mutants that must turn rows red, 1 equivalent survivor declared, 1 control); anchors unique and applied: 18 of 18; as declared 19 of 19; src/index.js untouched

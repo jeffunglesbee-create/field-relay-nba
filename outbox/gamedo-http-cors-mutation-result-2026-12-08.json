@@ -1,0 +1,304 @@
+{
+  "spec": "check-gamedo-http-cors",
+  "rows": [
+    {
+      "id": "Z0",
+      "what": "control: the source as committed",
+      "expected": [],
+      "got": [],
+      "assertions": 46,
+      "failed": 0,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "M1:signal/crunch",
+      "what": "the DO answer returned bare on signal/crunch",
+      "expected": [
+        "signal/crunch/a/acao",
+        "signal/crunch/a/expose",
+        "signal/crunch/a/methods",
+        "signal/crunch/b/acao"
+      ],
+      "got": [
+        "signal/crunch/a/acao",
+        "signal/crunch/a/expose",
+        "signal/crunch/a/methods",
+        "signal/crunch/b/acao"
+      ],
+      "assertions": 46,
+      "failed": 4,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "M2:signal/crunch",
+      "what": "the 503 early return loses CORS on signal/crunch",
+      "expected": [
+        "signal/crunch/c/acao"
+      ],
+      "got": [
+        "signal/crunch/c/acao"
+      ],
+      "assertions": 46,
+      "failed": 1,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "M3:signal/crunch",
+      "what": "the 400 early return loses CORS on signal/crunch",
+      "expected": [
+        "signal/crunch/d/acao"
+      ],
+      "got": [
+        "signal/crunch/d/acao"
+      ],
+      "assertions": 46,
+      "failed": 1,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "M7:signal/crunch",
+      "what": "the DO request body not forwarded on signal/crunch",
+      "expected": [
+        "signal/crunch/a/forward"
+      ],
+      "got": [
+        "signal/crunch/a/forward"
+      ],
+      "assertions": 46,
+      "failed": 1,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "M1:pin/game",
+      "what": "the DO answer returned bare on pin/game",
+      "expected": [
+        "pin/game/a/acao",
+        "pin/game/a/expose",
+        "pin/game/a/methods",
+        "pin/game/b/acao"
+      ],
+      "got": [
+        "pin/game/a/acao",
+        "pin/game/a/expose",
+        "pin/game/a/methods",
+        "pin/game/b/acao"
+      ],
+      "assertions": 46,
+      "failed": 4,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "M2:pin/game",
+      "what": "the 503 early return loses CORS on pin/game",
+      "expected": [
+        "pin/game/c/acao"
+      ],
+      "got": [
+        "pin/game/c/acao"
+      ],
+      "assertions": 46,
+      "failed": 1,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "M3:pin/game",
+      "what": "the 400 early return loses CORS on pin/game",
+      "expected": [
+        "pin/game/d/acao"
+      ],
+      "got": [
+        "pin/game/d/acao"
+      ],
+      "assertions": 46,
+      "failed": 1,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "M7:pin/game",
+      "what": "the DO request body not forwarded on pin/game",
+      "expected": [
+        "pin/game/a/forward"
+      ],
+      "got": [
+        "pin/game/a/forward"
+      ],
+      "assertions": 46,
+      "failed": 1,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "M1:unpin/game",
+      "what": "the DO answer returned bare on unpin/game",
+      "expected": [
+        "unpin/game/a/acao",
+        "unpin/game/a/expose",
+        "unpin/game/a/methods",
+        "unpin/game/b/acao"
+      ],
+      "got": [
+        "unpin/game/a/acao",
+        "unpin/game/a/expose",
+        "unpin/game/a/methods",
+        "unpin/game/b/acao"
+      ],
+      "assertions": 46,
+      "failed": 4,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "M2:unpin/game",
+      "what": "the 503 early return loses CORS on unpin/game",
+      "expected": [
+        "unpin/game/c/acao"
+      ],
+      "got": [
+        "unpin/game/c/acao"
+      ],
+      "assertions": 46,
+      "failed": 1,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "M3:unpin/game",
+      "what": "the 400 early return loses CORS on unpin/game",
+      "expected": [
+        "unpin/game/d/acao"
+      ],
+      "got": [
+        "unpin/game/d/acao"
+      ],
+      "assertions": 46,
+      "failed": 1,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "M7:unpin/game",
+      "what": "the DO request body not forwarded on unpin/game",
+      "expected": [
+        "unpin/game/a/forward"
+      ],
+      "got": [
+        "unpin/game/a/forward"
+      ],
+      "assertions": 46,
+      "failed": 1,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "M4",
+      "what": "withCors forces status 200",
+      "expected": [
+        "pin/game/b/status",
+        "signal/crunch/b/status",
+        "unpin/game/b/status"
+      ],
+      "got": [
+        "pin/game/b/status",
+        "signal/crunch/b/status",
+        "unpin/game/b/status"
+      ],
+      "assertions": 46,
+      "failed": 3,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "M5",
+      "what": "withCors drops the DO's headers",
+      "expected": [
+        "pin/game/a/do-header",
+        "signal/crunch/a/do-header",
+        "unpin/game/a/do-header"
+      ],
+      "got": [
+        "pin/game/a/do-header",
+        "signal/crunch/a/do-header",
+        "unpin/game/a/do-header"
+      ],
+      "assertions": 46,
+      "failed": 3,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "M6",
+      "what": "withCors drops the body",
+      "expected": [
+        "pin/game/a/body",
+        "pin/game/b/body",
+        "signal/crunch/a/body",
+        "signal/crunch/b/body",
+        "unpin/game/a/body",
+        "unpin/game/b/body"
+      ],
+      "got": [
+        "pin/game/a/body",
+        "pin/game/b/body",
+        "signal/crunch/a/body",
+        "signal/crunch/b/body",
+        "unpin/game/a/body",
+        "unpin/game/b/body"
+      ],
+      "assertions": 46,
+      "failed": 6,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "M8",
+      "what": "the WebSocket route wrapped too",
+      "expected": [
+        "S/ws-route-unchanged"
+      ],
+      "got": [
+        "S/ws-route-unchanged"
+      ],
+      "assertions": 46,
+      "failed": 1,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "M9",
+      "what": "withCors is a no-op",
+      "expected": [
+        "pin/game/a/acao",
+        "pin/game/a/expose",
+        "pin/game/a/methods",
+        "pin/game/b/acao",
+        "signal/crunch/a/acao",
+        "signal/crunch/a/expose",
+        "signal/crunch/a/methods",
+        "signal/crunch/b/acao",
+        "unpin/game/a/acao",
+        "unpin/game/a/expose",
+        "unpin/game/a/methods",
+        "unpin/game/b/acao"
+      ],
+      "got": [
+        "pin/game/a/acao",
+        "pin/game/a/expose",
+        "pin/game/a/methods",
+        "pin/game/b/acao",
+        "signal/crunch/a/acao",
+        "signal/crunch/a/expose",
+        "signal/crunch/a/methods",
+        "signal/crunch/b/acao",
+        "unpin/game/a/acao",
+        "unpin/game/a/expose",
+        "unpin/game/a/methods",
+        "unpin/game/b/acao"
+      ],
+      "assertions": 46,
+      "failed": 12,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "E1",
+      "what": "EQUIVALENT: CORS set only where the DO set none",
+      "expected": [],
+      "got": [],
+      "assertions": 46,
+      "failed": 0,
+      "verdict": "AS-DECLARED"
+    }
+  ],
+  "anchorsOk": 18,
+  "anchorsNeeded": 18
+}
