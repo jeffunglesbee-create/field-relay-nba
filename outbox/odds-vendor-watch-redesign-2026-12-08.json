@@ -1,0 +1,177 @@
+{
+  "what": "odds-daily-vs-vendor judges any window of 20 to 40 h (owner: \"Redesign\", 2026-12-08)",
+  "spec": [
+    "docs/CC-CMD-2026-09-19-daily-vs-vendor.md, Note 2026-12-08 (second)",
+    "docs/CC-CMD-2026-10-13-vendor-residual-window.md, \"Do not\" (amended 2026-12-08)"
+  ],
+  "session_doc": "outbox/cc-session-2026-12-04-window-fingerprint.md, section 16",
+  "evidence_log": "outbox/odds-vendor-watch-redesign-evidence-2026-12-08.log",
+  "branch": "main",
+  "pushed_head": "9c88e559653a00db5c4368025824965cc96ec152",
+  "commits": [
+    {
+      "sha": "83b3b810",
+      "full": "83b3b8109ab243dd74832260d3dffd633e1e241c",
+      "subject": "fix: the vendor watch judges a window of 20 to 40 h, not 22 to 26"
+    },
+    {
+      "sha": "d629bc4c",
+      "full": "d629bc4c7e94aebc85d50aadbfa1689bc3c941a7",
+      "subject": "fix: the vendor watch names the fill's share by what it counts, billed calls"
+    },
+    {
+      "sha": "9991a8a8",
+      "full": "9991a8a8b712a8187f8670ed20b160dc9fd83a44",
+      "subject": "docs: the vendor watch's 20 to 40 h window is built; the hold it crossed is amended"
+    },
+    {
+      "sha": "a9ba32e3",
+      "full": "a9ba32e348adbb2bde1e3f074527ed7a4e8b08f2",
+      "subject": "docs: mark the statements that the 22 to 26 h refusal stays as superseded"
+    },
+    {
+      "sha": "9c88e559",
+      "full": "9c88e559653a00db5c4368025824965cc96ec152",
+      "subject": "merge: origin/main into the vendor-watch redesign commits"
+    }
+  ],
+  "red_first": {
+    "window": {
+      "self_test_pins_failed_on_old_code": 5,
+      "run_check_cases_failed_on_old_code": 7,
+      "of": {
+        "self_test_pins": 108,
+        "run_check_cases": 22
+      }
+    },
+    "label": {
+      "self_test_pins_failed": 1,
+      "run_check_cases_failed": 2
+    },
+    "from": "evidence_log, sections RED 1 and RED 2"
+  },
+  "green": {
+    "self_test": "108/108",
+    "run_check": "22 cases, all passed",
+    "harness_with_run": "82 of 82 mutations caught",
+    "from": "evidence_log, sections GREEN 1 to 3"
+  },
+  "local_sweep": {
+    "what": "every non-skipped run-step of .github/workflows/guards.yml, in order, on the tree that was pushed (before the merge of c998d040)",
+    "steps": 76,
+    "passed": 72,
+    "failed": 0,
+    "skipped": 4,
+    "skipped_because": "needs a secret or the network, the same four as the sweeps before it",
+    "after_merge": {
+      "what": "the document-reading steps again on the merged tip 9c88e559",
+      "steps": 10,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 2
+    }
+  },
+  "ci_on_pushed_head": {
+    "repo_guards": [
+      {
+        "run_id": 48090719422,
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-08T15:12:40Z",
+        "updated_at": "2026-12-08T15:55:35Z"
+      }
+    ],
+    "repo_guards_jobs": [
+      {
+        "name": "guards",
+        "conclusion": "success",
+        "steps_total": 79,
+        "steps_success": 75,
+        "steps_skipped": 0,
+        "steps_failed": 0
+      }
+    ],
+    "vendor_watch_step": {
+      "number": 73,
+      "name": "the vendor watch judges the window, not the UTC day",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-08T15:52:16Z",
+      "completed_at": "2026-12-08T15:55:02Z",
+      "runs": "node scripts/watch-odds-daily-vs-vendor.mjs --self-test; node scripts/check-odds-daily-vs-vendor-run.mjs; node scripts/mutate-odds-daily-vs-vendor.mjs --with-run"
+    },
+    "step_records_not_success": [
+      {
+        "number": 68,
+        "name": "The scheduled-job check fails on the shape that skipped 66 of 66 runs",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "number": 76,
+        "name": "The odds harness's mutation anchors still match the source",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "number": 78,
+        "name": "the BSD next-goal ledger census's counts and its spend cannot be wrong without this going red",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "number": 156,
+        "name": "Post Run actions/checkout@v4",
+        "status": "pending",
+        "conclusion": null
+      }
+    ],
+    "step_records_note": "the job and the run concluded success; these step records still read in_progress or pending in the jobs API when read (twice, 20 s apart), the logs of steps 68, 76 and 78 end in their results (25 of 25 mutations caught; PASS, 39 of 39 harness anchors; scenarios failed 0) and no ##[error] line is in any step log of the run. The count is therefore 75 of 79 step records success, 0 failure, and the four above unsettled.",
+    "outbox_to_drive": [
+      {
+        "run_id": 48090719381,
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-08T15:12:40Z",
+        "updated_at": "2026-12-08T15:14:56Z"
+      }
+    ],
+    "workflow_yaml_gate": [
+      {
+        "run_id": 48090719417,
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-08T15:12:40Z",
+        "updated_at": "2026-12-08T15:23:50Z"
+      }
+    ],
+    "read_at": "2026-12-08T15:57:46.906Z"
+  },
+  "stored_prompts": {
+    "daily_read": "trig_01Br5AvFmbTB5RbMVKGe4JWE (item 1 rewritten: 20 to 40 h judged, hours on the verdict line, never dispatch)",
+    "live_proof_check": "trig_01SsVy6WhYcFLxijjPyfG8iy (2026-12-09T12:00Z, READ-ONLY, five cases)",
+    "dispatch_armed_for_12_09": "none: that trigger became the read above"
+  },
+  "hold_crossed": {
+    "hold": "docs/CC-CMD-2026-10-13-vendor-residual-window.md, \"Do not dispatch odds-daily-vs-vendor.yml\"",
+    "crossed": "2026-12-08T09:01Z, one dispatch by the daily check, proposed from Note 2026-12-05 without the hold having been read",
+    "cost_under_old_rule": "none: the scheduled run behind it (1.8 h later) was refused as window-drift and would have been at 26.9 h anyway",
+    "amended": true
+  },
+  "live_proof": {
+    "status": "STAGED",
+    "staged": "the new bounds on the real relay, D1 and committed series",
+    "blocked_by": "the next scheduled reading (cron 10 0 * * *, platform delay 49 to 1,276 min)",
+    "baseline": "2026-12-08T10:51:19.918Z",
+    "baseline_note": "newest stored reading as of this manifest; the scheduled reading of 2026-12-09 differences against it only if no reading is stored in between",
+    "judged_from": "a reading landing 20 h or more after the baseline",
+    "unblocked_when": "a committed outbox/odds-daily-vs-vendor-2026-12-09T*.log with a window outside 22 to 26 h and a verdict other than window-drift",
+    "verify": "f=$(ls outbox/odds-daily-vs-vendor-2026-12-09T*.log | tail -1); grep -E 'h between the two readings|verdict:' \"$f\"",
+    "read_by": "trig_01SsVy6WhYcFLxijjPyfG8iy at 2026-12-09T12:00Z, read-only"
+  },
+  "open_for_owner": [
+    "net it (the site-drift watch subtracts witnessed degrade credits)",
+    "the AFL probe (needs an explicit credit number)"
+  ],
+  "genuine_residual": "the live proof waits on the platform scheduler; dispatching to force it is the held action, so it is not done"
+}

@@ -1,0 +1,61 @@
+=== odds-daily-vs-vendor: the 20 to 40 h window, evidence (2026-12-08) ===
+spec   : docs/CC-CMD-2026-09-19-daily-vs-vendor.md, Note 2026-12-08 (second)
+commits: 83b3b810 (the window), d629bc4c (the fill label), 9991a8a8 and a9ba32e3 (docs only)
+owner  : "Redesign", 2026-12-08
+
+COVERAGE: the RED sections list every failing pin or case of the suite named in its header, taken from the
+  run on the OLD watch; the GREEN sections are the totals of the same suites on the new watch. It does NOT
+  include the real /budget/odds, the real D1 read or the committed series row of a scheduled reading: those wait
+  for the first scheduled reading after the push (CC-CMD Note 2026-12-08 (second), "Live proof, staged").
+
+--- PREMISE: the 80 gaps between the 81 stored readings of outbox/odds-daily-vs-vendor-series.json
+  inside 22 to 26 h (the old rule) : 73
+  inside 20 to 40 h (the new rule) : 79
+  under 20 h                       : 1
+  over 40 h                        : 0
+  outside 22 to 26 h: 2026-09-20T04:48:32.731Z  26.4 h  judged under the new rule
+  outside 22 to 26 h: 2026-11-24T09:45:23.760Z  26.3 h  judged under the new rule
+  outside 22 to 26 h: 2026-12-01T15:56:37.197Z  31.9 h  judged under the new rule
+  outside 22 to 26 h: 2026-12-02T21:26:14.113Z  29.5 h  judged under the new rule
+  outside 22 to 26 h: 2026-12-04T00:59:28.510Z  27.6 h  judged under the new rule
+  outside 22 to 26 h: 2026-12-05T07:34:27.578Z  30.6 h  judged under the new rule
+  outside 22 to 26 h: 2026-12-08T10:51:19.918Z  1.8 h  refused under the new rule
+  (the series is append-only and gains a row per scheduled reading; these counts are as of the generation of this file)
+
+--- RED 1: the re-aimed self-test (scripts/watch-odds-daily-vs-vendor.mjs --self-test) on the OLD watch
+  FAIL  A LATE RUN IS NOW JUDGED: got "window-drift" want "ok"  (28.3 h: the ledger side is taken at the same two readings (Task 1 of CC-CMD 2026-10-13), so the extra 4.3 h is in both operands and books no shortfall)
+  FAIL  EXACTLY 20 h is judged: got "window-drift" want "ok"  (the floor is inclusive)
+  FAIL  EXACTLY 40 h is judged: got "window-drift" want "ok"  (the ceiling is inclusive)
+  FAIL  THE 26.9 h WINDOW OF 2026-12-08 is judged: got "window-drift" want "ok"  (refused before this change for being 0.9 h over; a real pair of the committed series)
+  FAIL  a long window flows through judgeDay and is judged on the window-aligned residual: got "window-drift" want "tracks-the-bill"  (28.3 h, vendor 8 against ledger 8: the window path is not a way round the refusals, and it is not ref
+  5 failing pins
+--- RED 1: the stub-relay run check (scripts/check-odds-daily-vs-vendor-run.mjs) on the OLD watch
+  FAIL  a 31.9 h window is JUDGED on the window-aligned residual; the UTC-day diagnostic is left out and the log says so
+  FAIL  the real 26.9 h pair of 2026-12-08 is judged: vendor 281, ledger 81, backfill 200, residual 0
+  FAIL  a 20.5 h window, which the first scheduled reading after the change is expected to be, is judged
+  FAIL  a breach in a 31.9 h window is still a breach and fails the run: a long window does not forgive it
+  FAIL  a no-header estimate in a 31.9 h window is named, and its UTC-day residual is not printed (the diagnostic is left out)
+  FAIL  a 19.5 h window is still refused: exit 0, the hours are on the verdict line, nothing is compared
+  FAIL  a 41 h window is refused the same way
+  7 failing cases
+
+--- RED 2: the label pins re-aimed at "(9 call(s), odds_fill_spend)" while the print line still said pair(s)
+  captured 2026-12-08 in the session, before d629bc4c:
+  FAIL  THE LOG: the fill named beside the total: got "  of which targeted-odds-fill : 180   (9 pair(s))" want "  of which targeted-odds-fill : 180   (9 call(s), odds_fill_spend)"
+  1 FAILED  (self-test)
+  FAIL  a targeted fill inside the window is known CI spend: vendor +183 over a ledger that grew 3 reads tracks-the-bill (the 2026-12-03 fill)
+  FAIL  the backfill and the fill in one window are BOTH subtracted (100 + 60), and the fill is named beside the total
+  2 FAILED  (run check, of 22)
+
+--- GREEN 1: node scripts/watch-odds-daily-vs-vendor.mjs --self-test  (exit 0)
+  self-test: 108/108
+--- GREEN 2: node scripts/check-odds-daily-vs-vendor-run.mjs  (exit 0)
+  ran 22 case(s) of the whole watch against a stub relay that speaks the routes' real shapes (the sandbox cannot reach the ... all passed
+--- GREEN 3: node scripts/mutate-odds-daily-vs-vendor.mjs --with-run  (captured 2026-12-08, tree = commit d629bc4c, scripts unchanged since)
+  82 of 82 mutations caught.
+  CAUGHT lines: 82   NOT CAUGHT lines: 0
+  the workflow gate runs the same harness WITHOUT --with-run, as before
+
+--- THE LABEL: the verify greps of Note 2026-12-06 (second)
+  grep -n -F 'pair(s)' scripts/watch-odds-daily-vs-vendor.mjs            -> exit 1, no output
+  grep -n -F 'pair\(s\)' scripts/check-odds-daily-vs-vendor-run.mjs     -> exit 1, no output
