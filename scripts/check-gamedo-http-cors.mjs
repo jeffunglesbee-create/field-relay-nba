@@ -22,7 +22,14 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { register } from 'node:module';
 import { pathToFileURL } from 'node:url';
+
+// src/index.js imports @cloudflare/puppeteer through browser-do.js, and this repo's CI does not install it, so one resolve hook stubs that
+// one package (the same hook scripts/check-cbbd-proxy.mjs and its siblings use). Without it the import dies on the runner with
+// ERR_MODULE_NOT_FOUND although it passes in a checkout that happens to have node_modules (run 48146419245, step 78).
+register('data:text/javascript,' + encodeURIComponent(
+  "export async function resolve(s, c, next) { if (s === '@cloudflare/puppeteer') return { url: 'data:text/javascript,export default {}', shortCircuit: true }; return next(s, c); }"));
 
 const target = path.resolve(process.env.GAMEDO_CORS_INDEX || 'src/index.js');
 const { default: worker } = await import(pathToFileURL(target).href);
