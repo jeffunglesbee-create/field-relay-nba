@@ -286,7 +286,7 @@ export function judgementLines(j, curr, ci) {
   L.push(`  vendor billed in the window : ${j.vd.vendorDay}   (${j.vd.hours} h between the two readings)`);
   L.push(`  our ledger, same window     : ${j.lw.ledgerWindow}   (monthly.used at those two readings)`);
   L.push(`  known CI spend              : ${ci.credits}   (${ci.runs} run(s), ${ci.undated} undated)`);
-  if (ci.fill && ci.fill.runs > 0) L.push(`  of which targeted-odds-fill : ${ci.fill.credits}   (${ci.fill.runs} pair(s))`);
+  if (ci.fill && ci.fill.runs > 0) L.push(`  of which targeted-odds-fill : ${ci.fill.credits}   (${ci.fill.runs} call(s), odds_fill_spend)`);
   L.push(`  residual (window-aligned)   : ${j.window.residual}   tolerance ${j.window.tol}   <- the verdict`);
   if (nearADay(j.vd.hours)) {
     L.push(`  diagnostic, NOT the verdict : the UTC day's counter covers a different 24 hours than the window`);
@@ -551,7 +551,7 @@ if (process.argv.includes('--self-test')) {
       ciSpendInInterval([{ completed_at: '2026-12-03 12:21:36', credits_used: 100 }, { completed_at: '2026-12-03T20:48:59.126Z', credits_used: 20 }, { completed_at: '2026-12-03T20:49:19.047Z', credits_used: 20 }],
         '2026-12-03T00:00:00Z', '2026-12-04T00:00:00Z'), { credits: 140, runs: 3, undated: 0 }, 'neither shape is read as local time or as undated');
   one('THE LOG: the fill named beside the total', judgementLines(J(P1012), P1012[1], { credits: 200, runs: 1, undated: 0, fill: { credits: 180, runs: 9 } }).find((l) => l.includes('of which targeted-odds-fill')),
-      '  of which targeted-odds-fill : 180   (9 pair(s))', 'what was subtracted, and from which table');
+      '  of which targeted-odds-fill : 180   (9 call(s), odds_fill_spend)', 'what was subtracted, and from which table: one row per BILLED CALL, as the pairing watch says');
   one('THE LOG: a day the fill contributed nothing prints no fill line', judgementLines(J(P1012), P1012[1], { credits: 200, runs: 1, undated: 0, fill: { credits: 0, runs: 0 } }).some((l) => l.includes('targeted-odds-fill')), false,
       'a line that always prints says a fill happened');
 
