@@ -8,6 +8,9 @@
 **Status:** FILED, not dispatched. The direction is the owner's: the options
 below differ in which repo serves the box score, and no build starts until one
 is chosen.
+**Status update 2026-12-08:** the owner chose (b). The build is in
+jubilant-bassoon; the record is the entry "DECISION 2026-12-08" at the foot of
+this file. The Status above is kept as written.
 **Filed by:** the close-out of `docs/CC-CMD-2026-10-22-nba-cdn-403-in-season.md`,
 which moved the NBA scoreboard to ESPN and named this path as its own decision
 (Rule 87.4). Nothing in that CC-CMD's TASK 1 touched it.
@@ -241,3 +244,27 @@ unchanged: the direction is still the owner's.
 **Armed (Rule 87.3).** The client's records of this entry (masked-reds CC-CMD part 6, a HANDOFF entry, session doc part 2) are written by `trig_01TrDRFR47rEZBgA6KMFjCfw` at 2026-12-08T09:20Z as one docs push, held until the board has no NBA game final or live: a push made earlier is red on F03 and F10 and adds nothing. That push is the clean control, expected to show 0 lines naming the route and F03 and F10 passing, and investigated first if it does not.
 
 **Done condition, as of this entry.** 1. TASK 0's four outputs committed, each with the command that produced it: done (the entry above, field-laboratory `aff2072e` and the evidence named here). 2. The owner's choice recorded here, with the date: not yet. 3. After the chosen build, a live NBA game's box score read through the path the client uses, with per-player lines present, committed as a probe log: not yet, and nothing is built before 2.
+
+## DECISION 2026-12-08: the owner chose (b)
+
+(Added under BUILD-ON-A to the CC-CMD that already covers the cause; no new CC-CMD is filed. Nothing above is rewritten; the Status line has one dated line inserted after it. State read 2026-12-08 at about 15:00Z: jubilant-bassoon `95f316b` (`src/legacy/field.js`, `index.html`, `sw.js` and `field_utils.js` identical to `da918e1`: `git diff --stat da918e1 HEAD -- <those four>` prints nothing), this relay `e56447e`, field-laboratory `2339cc18`.)
+
+**The choice.** The owner answered "B" on 2026-12-08 to the question "reply `a` (relay serves an ESPN box score), `b` (client reads ids from `/v2/games` and the box score from `/espn-summary`) or `c` (retire the two features)". That is option (b) as labelled in "UPDATE 2026-12-08 (later still)": the client takes the game id from `/v2/games` (`espnEventId`) instead of the CDN id map, drops `_nbaGameIdMap`, and reads the box score from the relay's existing `/espn-summary/sports/basketball/nba/summary?event=<id>`. Done condition 2 above is met by this entry. The build is in jubilant-bassoon and this relay changes nothing: Rule 60 is not engaged, because no relay response shape moves and the client consumes `/espn-summary` as served, as `fetchRosterAdvantage` already does.
+
+**The readers** (`grep -n` and reads at client `95f316b`, 2026-12-08)
+
+- The id map is built by `fetchNBAScoreboard` (`src/legacy/field.js:36838`; request at 36843, populate at 36847; the 10-minute guard at 36840 applies only to a non-empty map). Callers: `fetchNBAPBP` (36995) and `checkForNewFinals` (43080).
+- Readers of the map: 27320 (PM-30 compound prompt), 27537 (PM-30 live box score, up to 2 live games), 37000 (`fetchNBAPBP`), 37123 to 37131 (`fetchRosterAdvantage` Tier 0) and 37162 to 37166 (its Tier 1 tricode lookups), 38658 (`buildNBAPlayerContext`), 40225 (the stat snapshot saved at a final), 40639 (Night Owl) and 43083 (`checkForNewFinals`).
+- CDN reads that need the id: `fetchNBALiveBoxscore` (36870; callers 27538 and 37131), `fetchNBAPBP` (36994; caller 37160) and `fetchNBABoxScoreViaRelay` (17538; caller 43086).
+- `fetchRosterAdvantage` (37096) has one caller, `injectLineupEdge` (37482), which already passes an ESPN id (`eData?.espnEventId || eData?.id || eData?.gameId || card.dataset.espnid`); the function already reads `/espn-summary` once for its Tiers 2 and 3 (37175 to 37189).
+- Outside this choice: `fetchNBAScoreboardViaRelay` (17527) is asked only by `fetchNBARelayScores`, which returns early when `FIELD_V2_SOURCES.nba` is on and `FIELD_DEBUG` is off (line 17559, `9278e0c`), so it is a debug-only reader and stays; `fetchNBAStandingsViaRelay` (17533; caller 29500, the secondary leg after an ESPN read) reads `standings_v2.json`, a different route, under this file's 2026-12-03 addendum.
+
+**How the build runs (mine, labelled)**
+
+1. Probe block first (Rule 87.1), read-only, one command each, logs in field-laboratory `outbox/`: the CDN fields the client consumes against ESPN's summary keys, an overtime game, a live game (tonight's starts are 2026-12-09T00:00Z and 02:30Z), the id available at each call site, and the name format. The load-bearing premises and the command that would refute each are listed with their results in the next entry (Rule 100), not before they are run.
+2. Build in `src/legacy/field.js` with a smoke assertion that fails first on a mutation (Rule 90), `SW_VERSION` bumped in `index.html` and `sw.js`.
+3. No fallback: the client does not ask the CDN route first and ESPN second. What ESPN cannot supply is retired feature by feature, each named with the probe that shows it (a (c) for that feature alone).
+4. Proof, two artifacts. (i) A Layer 3 job with NBA finals on the board names `todaysScoreboard_00.json` 0 times (`gh api repos/jeffunglesbee-create/jubilant-bassoon/actions/jobs/<id>/logs | grep -a -c todaysScoreboard_00.json`) with F03 and F10 passing. (ii) A live game's box score read through the client's own path with per-player lines, committed as a probe log.
+- Rule 45: whether ESPN may serve this data stays flagged for human review.
+
+**Done condition, as of this entry.** 1. Done. 2. Done: the owner chose (b) on 2026-12-08. 3. Not yet: it needs the build and a live game; the artifacts are item 4 above.
