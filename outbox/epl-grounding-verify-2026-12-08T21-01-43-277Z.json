@@ -1,0 +1,96 @@
+{
+  "probed_at": "2026-12-08T21:01:43.277Z",
+  "ok": false,
+  "error": null,
+  "stage1_dictionary": {
+    "season_clubs": 20,
+    "dictionary_entries": 23,
+    "unmapped_this_season": [],
+    "entries_for_clubs_not_in_this_season": [
+      "BUR",
+      "WHU",
+      "WOL"
+    ],
+    "espn_abbreviations_observed": [
+      "ARS (Arsenal)",
+      "AVL (Aston Villa)",
+      "BHA (Brighton & Hove Albion)",
+      "BOU (AFC Bournemouth)",
+      "BRE (Brentford)",
+      "CHE (Chelsea)",
+      "COV (Coventry City)",
+      "CRY (Crystal Palace)",
+      "EVE (Everton)",
+      "FUL (Fulham)",
+      "HUL (Hull City)",
+      "IPS (Ipswich Town)",
+      "LEE (Leeds United)",
+      "LIV (Liverpool)",
+      "MAN (Manchester United)",
+      "MNC (Manchester City)",
+      "NEW (Newcastle United)",
+      "NFO (Nottingham Forest)",
+      "SUN (Sunderland)",
+      "TOT (Tottenham Hotspur)"
+    ]
+  },
+  "stage2_builder": {
+    "gameweek": 14,
+    "fixtures_built": 4,
+    "non_empty": 4,
+    "with_table_line": 4,
+    "with_wdl_triple": [],
+    "sample": "\n[FPL MATCH EVENTS]\nGoals: Estêvão (CHE), Caicedo (CHE), Emegha (CHE)\nAssists: Palmer (CHE), Neto (CHE), Caicedo (CHE)\nRed cards: Barcola (LIV)\nYellow cards: Martinez (CHE), Colwill (CHE), Palmer (CHE), Emegha (CHE), Mac Allister (LIV), Munoz (LIV), Araujo (LIV)\nSaves: A.Becker (LIV) 7, Martinez (CHE) 2\nFPL bonus: Caicedo (CHE) +3, Estêvão (CHE) +2, Neto (CHE) +1\nTop BPS: Caicedo (CHE) 59, Estêvão (CHE) 27, Neto (CHE) 25\nLeague table: Chelsea 7th on 0 points from 0 | Liverpool 3rd on 0 points from 0\n(FPL carries no goal timings — do not state minutes from this block.)"
+  },
+  "stage3_archive": {
+    "baseline": "2026-08-23T05:33:53Z",
+    "briefs_total": 20,
+    "briefs_governed": 20,
+    "briefs_predating_the_fix": 0,
+    "historical_findings": {
+      "cite_wdl": 0,
+      "banned_phrases": []
+    },
+    "cite_wdl": [
+      "game_recap_epl_401879209",
+      "game_recap_epl_401878748",
+      "game_recap_epl_401879214",
+      "game_recap_epl_401878747",
+      "game_recap_epl_401879211",
+      "game_recap_epl_401879215",
+      "game_recap_epl_401879216",
+      "game_recap_epl_401879213",
+      "game_recap_epl_401878750",
+      "game_recap_epl_401879217",
+      "game_recap_epl_401878751",
+      "game_recap_epl_401879223",
+      "game_recap_epl_401879218",
+      "game_recap_epl_401879219",
+      "game_recap_epl_401879222",
+      "game_recap_epl_401879221"
+    ],
+    "claim_minute": [
+      "game_recap_epl_401879209",
+      "game_recap_epl_401879214",
+      "game_recap_epl_401879211",
+      "game_recap_epl_401879215",
+      "game_recap_epl_401879216",
+      "game_recap_epl_401879213",
+      "game_recap_epl_401878749",
+      "game_recap_epl_401878750",
+      "game_recap_epl_401879217",
+      "game_recap_epl_401878751",
+      "game_recap_epl_401879220",
+      "game_recap_epl_401879218",
+      "game_recap_epl_401879219",
+      "game_recap_epl_401879222",
+      "game_recap_epl_401879221"
+    ],
+    "say_stalemate": [],
+    "banned_phrases": [
+      "game_recap_epl_401878748: secured the win"
+    ],
+    "note": null
+  },
+  "verdict": "FAIL — archived briefs cite a W-D-L record: game_recap_epl_401879209, game_recap_epl_401878748, game_recap_epl_401879214 | archived briefs claim a minute: game_recap_epl_401879209, game_recap_epl_401879214, game_recap_epl_401879211 | archived briefs use a banned phrase: game_recap_epl_401878748: secured the win"
+}
