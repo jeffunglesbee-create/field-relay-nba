@@ -42,6 +42,10 @@ if (WITH_RUN && spawnSync('node', RUN, { stdio: 'ignore' }).status !== 0) {
 }
 console.log(`baseline: ${WATCH} --self-test${WITH_RUN ? ` and ${RUN[0]}` : ''} pass on clean source\n`);
 
+// The one line that refuses a window by its length (the owner's `redesign` of 2026-12-08: 20 to 40 h, inclusive). Several mutants edit it, so it is named once and
+// each mutant's anchor is asserted unique like every other.
+const WINDOW_REFUSAL = "  if (hours < MIN_WINDOW_H || hours > MAX_WINDOW_H) return { state: 'window-drift', hours: Math.round(hours * 10) / 10 };";
+
 const MUTATIONS = [
   { name: 'V1 the month boundary is treated as spend',
     anchor: "  if (pm !== cm) return { state: 'month-boundary', from: pm, to: cm };",
@@ -103,10 +107,88 @@ const MUTATIONS = [
     replace: '  if (false) return { ok: false, why: 0 };',
     catches: 'a day the vendor did not report reads as a day the vendor billed nothing' },
 
-  { name: 'V10 a drifted window is differenced anyway',
-    anchor: "  if (hours < 22 || hours > 26) return { state: 'window-drift', hours: Math.round(hours * 10) / 10 };",
+  // THE WINDOW RULE, re-aimed 2026-12-08 BEFORE the push, with the owner's `redesign` (22-26 h became 20-40 h; MIN_WINDOW_H, MAX_WINDOW_H, DAY_BAND_H, nearADay).
+  // V10 is what it always was: every refusal of a window's length removed. V10a-V10g are the ways the new bounds can be wrong by one edit; D1-D5, R1, R2 and C1
+  // are the ways the diagnostic and the log text can lie about a window that is not a day.
+  { name: 'V10 a window of any length is differenced',
+    anchor: WINDOW_REFUSAL,
     replace: '  if (false) return { state: 0 };',
-    catches: 'the measured 104-405 minute runner drift books itself as a shortfall on most days' },
+    catches: 'a reading 1.8 h after its baseline and one 41 h after it both become findings' },
+
+  { name: 'V10a the floor is back at 22 h',
+    anchor: 'export const MIN_WINDOW_H = 20;',
+    replace: 'export const MIN_WINDOW_H = 22;',
+    catches: 'a window of 20 to 22 h, which the first scheduled reading after the change is expected to be, is refused again' },
+
+  { name: 'V10b the ceiling is back at 26 h',
+    anchor: 'export const MAX_WINDOW_H = 40;',
+    replace: 'export const MAX_WINDOW_H = 26;',
+    catches: 'a window of 26 to 40 h, the gaps of 26.9 to 31.9 h measured in December, is refused again' },
+
+  { name: 'V10c the floor is exclusive',
+    anchor: WINDOW_REFUSAL,
+    replace: WINDOW_REFUSAL.replace('hours < MIN_WINDOW_H', 'hours <= MIN_WINDOW_H'),
+    catches: 'a window of exactly 20 h is refused, and the bound is not the one the owner chose' },
+
+  { name: 'V10d the ceiling is exclusive',
+    anchor: WINDOW_REFUSAL,
+    replace: WINDOW_REFUSAL.replace('hours > MAX_WINDOW_H', 'hours >= MAX_WINDOW_H'),
+    catches: 'a window of exactly 40 h is refused' },
+
+  { name: 'V10e only the floor is checked',
+    anchor: WINDOW_REFUSAL,
+    replace: WINDOW_REFUSAL.replace(' || hours > MAX_WINDOW_H', ''),
+    catches: 'a window of any length over 40 h is differenced, so a skipped day books itself as a shortfall' },
+
+  { name: 'V10f only the ceiling is checked',
+    anchor: WINDOW_REFUSAL,
+    replace: WINDOW_REFUSAL.replace('hours < MIN_WINDOW_H || ', ''),
+    catches: 'two readings minutes apart are differenced, which is the 1.8 h window of 2026-12-08' },
+
+  { name: 'V10g the bounds are compared on whole hours',
+    anchor: WINDOW_REFUSAL,
+    replace: WINDOW_REFUSAL.replace('hours < MIN_WINDOW_H || hours > MAX_WINDOW_H', 'Math.round(hours) < MIN_WINDOW_H || Math.round(hours) > MAX_WINDOW_H'),
+    catches: 'a window of 19.6 h rounds to 20 and is judged, one second under the floor included' },
+
+  { name: 'D1 the UTC-day diagnostic is printed beside any window',
+    anchor: '  if (nearADay(j.vd.hours)) {',
+    replace: '  if (true) {',
+    catches: 'a 26.9 h or 31.9 h window carries a figure that measures a different 24 hours' },
+
+  { name: 'D2 the diagnostic band is the whole judged window',
+    anchor: 'export const DAY_BAND_H = [22, 26];',
+    replace: 'export const DAY_BAND_H = [20, 40];',
+    catches: 'the same defect as D1, one constant away' },
+
+  { name: 'D3 the diagnostic is never printed',
+    anchor: 'export const nearADay = (hours) => Number.isFinite(hours) && hours >= DAY_BAND_H[0] && hours <= DAY_BAND_H[1];',
+    replace: 'export const nearADay = (hours) => false;',
+    catches: 'a 24 h window loses its labelled diagnostic' },
+
+  { name: 'D4 the omission of the diagnostic is silent',
+    anchor: "    L.push(`  diagnostic, NOT the verdict : not printed — the window is ${j.vd.hours} h and the UTC day's counter covers 24, so the two are not comparable`);\n",
+    replace: '',
+    catches: 'a left-out figure reads as a missing one (Rule 99)' },
+
+  { name: 'D5 the netted UTC-day residual is printed beside any window', run: true,
+    anchor: '  if (nearADay(vd.hours)) {',
+    replace: '  if (true) {',
+    catches: 'the no-header block brings the left-out UTC-day residual back into a 31.9 h log' },
+
+  { name: 'R1 a refused window does not say how many hours', run: true,
+    anchor: "${vd.state === 'window-drift' ? `  ${vd.hours} h` : ''}",
+    replace: '',
+    catches: 'a refusal reads as the 1.8 h window or the 41 h one with no way to tell' },
+
+  { name: 'R2 the refusal sentence is the old one', run: true,
+    anchor: "`the two readings are ${vd.hours} h apart and a window is judged between ${MIN_WINDOW_H} and ${MAX_WINDOW_H} h`",
+    replace: "'the vendor counter did not run continuously across the window'",
+    catches: 'the log gives a reason that is not the reason' },
+
+  { name: 'C1 the coverage line claims one closed day for any window', run: true,
+    anchor: "say(`\\nCOVERAGE: ONE window of ${vd.hours} h, read for the closed day ${YESTERDAY}; ${series.length} reading(s) on file. knownCI is a`);",
+    replace: "say(`\\nCOVERAGE: ONE closed day (${YESTERDAY}), ${series.length} reading(s) on file. knownCI is a`);",
+    catches: 'a 31.9 h window is described as a day' },
 
   { name: 'V11 the vendor string is coerced without the absence guard',
     anchor: "  if (v === null || v === undefined || String(v).trim() === '') return null;",

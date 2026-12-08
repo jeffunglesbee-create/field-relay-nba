@@ -9,9 +9,19 @@ name: Odds daily vs vendor (read-only)
 #
 # 00:10, ONCE. The day is read by explicit ?date=, so lateness cannot corrupt
 # our side; but the vendor side is a difference between reading timestamps, and
-# runners here drift 104-405 minutes. The watch REFUSES a window outside 22-26h
-# rather than differencing 28 hours of vendor spend against 24 of ours. A
-# skipped day that says why beats a day with a wrong number in it.
+# scheduled runs here arrive hours late (over 60 readings the gap between two ran
+# 22.1 to 31.9 h). Since the owner's `redesign` of 2026-12-08 the watch JUDGES a window
+# of 20 to 40 h on the window-aligned residual (the ledger and the known CI spend are
+# taken at the same two readings, so a long window books no shortfall) and REFUSES one
+# outside it: a reading 1.8 h after a dispatched one, or a skipped day. The UTC-day
+# diagnostic is printed only for a window of 22 to 26 h. A skipped day that says why
+# beats a day with a wrong number in it. (docs/CC-CMD-2026-09-19-daily-vs-vendor.md,
+# Notes 2026-12-05 and 2026-12-08.)
+#
+# DO NOT DISPATCH IT OFF-SCHEDULE. The watch compares each reading with the LAST STORED
+# one, refused readings included, so an extra reading becomes the next baseline and a
+# scheduled run landing within 20 h of it is refused (docs/CC-CMD-2026-10-13-vendor-
+# residual-window.md, "Do not").
 #
 # THE VERDICT IS THE WINDOW-ALIGNED RESIDUAL (docs/CC-CMD-2026-10-13-vendor-residual-window.md,
 # Task 1): the vendor's spend between this run's reading and the previous one, against our

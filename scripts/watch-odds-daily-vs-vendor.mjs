@@ -57,6 +57,18 @@ export const TOLERANCE_FLOOR = 50;
 export const TOLERANCE_PCT   = 0.05;
 export const RESET_FLOOR     = 1000;
 
+// THE WINDOW A READING IS JUDGED OVER, in hours, inclusive at both ends: the owner's `redesign` of 2026-12-08 (docs/CC-CMD-2026-09-19-daily-vs-vendor.md, Note
+// 2026-12-05, way 2). It was 22 to 26. Over 60 scheduled readings the gap between two ran 22.1 to 31.9 h and the newest 12 left 22 to 26 h five times, so that rule
+// refused a verdict on days this watch had measured perfectly well, and it was kept alive by hand dispatches that moved the baseline (Note 2026-12-08). Under 20 h
+// two readings are too close to measure anything (a scheduled reading 1.8 h after a dispatched one); over 40 h a window is too coarse to place a breach in time and
+// a day may have been skipped.
+export const MIN_WINDOW_H = 20;
+export const MAX_WINDOW_H = 40;
+// THE UTC-DAY DIAGNOSTIC IS PRINTED ONLY NEAR ONE DAY. It is the closed UTC day's counter, which covers 24 hours, so it is comparable to the window only when the
+// window is about a day; beside any other length it would put a number on the page that measures a different span.
+export const DAY_BAND_H = [22, 26];
+export const nearADay = (hours) => Number.isFinite(hours) && hours >= DAY_BAND_H[0] && hours <= DAY_BAND_H[1];
+
 /** max(50, 5% of the vendor's day). Matches the pairing watch rather than
  *  inventing a second standard for the same kind of judgement. */
 export function toleranceFor(vendorDay) {
@@ -123,27 +135,33 @@ export function vendorDay(prev, curr) {
   if (pm !== cm) return { state: 'month-boundary', from: pm, to: cm };
   const delta = c - p;
   if (delta < -RESET_FLOOR) return { state: 'counter-reset', delta };
-  // THE TWO SIDES MUST MEASURE THE SAME WINDOW. This refusal was written when
-  // `ourDay` was a clean 24h UTC calendar day read by explicit date, against a
-  // vendor side that is a difference between two READING timestamps; scheduled
-  // runs in this repo drift 104-405 minutes, so a run at 00:10 followed by one
-  // at 04:30 differenced 28.3 hours of vendor spend against 24 hours of ours,
-  // and the extra 4.3 hours landed in the residual as a shortfall that is not
-  // one.
+  // THE TWO SIDES MUST MEASURE THE SAME WINDOW, AND SINCE 2026-10-13 THEY DO.
+  // This refusal was written when `ourDay` was a clean 24h UTC calendar day read
+  // by explicit date, against a vendor side that is a difference between two
+  // READING timestamps; scheduled runs in this repo drift by hours, so a run at
+  // 00:10 followed by one at 04:30 differenced 28.3 hours of vendor spend against
+  // 24 hours of ours, and the extra 4.3 hours landed in the residual as a
+  // shortfall that is not one.
   //
   // Since Task 1 of docs/CC-CMD-2026-10-13-vendor-residual-window.md the verdict's
-  // ledger side is taken at the SAME two readings (ledgerWindow), so a long window
-  // no longer manufactures a shortfall in the verdict. The refusal is KEPT, unchanged:
-  // the UTC-day diagnostic and the tolerance (5% of one day's vendor spend) still
-  // assume about a day, and relaxing it would turn skipped days into judged ones,
-  // which is a separate decision.
+  // ledger side is taken at the SAME two readings (ledgerWindow) and so is the
+  // known CI spend, so a long window no longer manufactures a shortfall; and the
+  // tolerance is 5% of the window's OWN vendor spend, so it scales with the window.
   //
-  // Refused rather than corrected, because correcting it needs a model of when
-  // spend happens and no such model is measured. A skipped day with a stated
-  // reason beats a day with a wrong number in it.
+  // THE BOUNDS WERE WIDENED FROM 22-26 h TO 20-40 h ON 2026-12-08, by the owner
+  // (`redesign`; MIN_WINDOW_H, and Note 2026-12-05 and Note 2026-12-08 in
+  // docs/CC-CMD-2026-09-19-daily-vs-vendor.md). This comment used to reserve that
+  // as "a separate decision" because two things still assumed about a day: the
+  // UTC-day diagnostic, which is now printed only when the window is 22 to 26 h
+  // (nearADay), and the tolerance, which scales with the window as above.
+  //
+  // A window under 20 h or over 40 h is still REFUSED rather than corrected,
+  // because correcting it needs a model of when spend happens and no such model is
+  // measured. A skipped day with a stated reason beats a day with a wrong number
+  // in it.
   const hours = (Date.parse(curr.at) - Date.parse(prev.at)) / 3600000;
   if (!Number.isFinite(hours)) return { state: 'unreadable' };
-  if (hours < 22 || hours > 26) return { state: 'window-drift', hours: Math.round(hours * 10) / 10 };
+  if (hours < MIN_WINDOW_H || hours > MAX_WINDOW_H) return { state: 'window-drift', hours: Math.round(hours * 10) / 10 };
   return { state: 'ok', vendorDay: delta, hours: Math.round(hours * 10) / 10 };
 }
 
@@ -270,9 +288,14 @@ export function judgementLines(j, curr, ci) {
   L.push(`  known CI spend              : ${ci.credits}   (${ci.runs} run(s), ${ci.undated} undated)`);
   if (ci.fill && ci.fill.runs > 0) L.push(`  of which targeted-odds-fill : ${ci.fill.credits}   (${ci.fill.runs} pair(s))`);
   L.push(`  residual (window-aligned)   : ${j.window.residual}   tolerance ${j.window.tol}   <- the verdict`);
-  L.push(`  diagnostic, NOT the verdict : the UTC day's counter covers a different 24 hours than the window`);
-  L.push(`  our daily counter (UTC day) : ${curr.day_used}`);
-  L.push(`  residual against that       : ${j.utcDay.residual}   tolerance ${j.utcDay.tol}`);
+  if (nearADay(j.vd.hours)) {
+    L.push(`  diagnostic, NOT the verdict : the UTC day's counter covers a different 24 hours than the window`);
+    L.push(`  our daily counter (UTC day) : ${curr.day_used}`);
+    L.push(`  residual against that       : ${j.utcDay.residual}   tolerance ${j.utcDay.tol}`);
+  } else {
+    // Said, not silently dropped: absent is not zero (Rule 99), and a reader of the log must be able to tell a left-out figure from a missing one.
+    L.push(`  diagnostic, NOT the verdict : not printed — the window is ${j.vd.hours} h and the UTC day's counter covers 24, so the two are not comparable`);
+  }
   return L;
 }
 
@@ -316,13 +339,29 @@ if (process.argv.includes('--self-test')) {
       'the vendor counter resets; the negative delta is not a refund and not spend');
   one('a reset off the 1st', vendorDay(R('2026-09-04T00:10:00Z', 70000), R('2026-09-05T00:10:00Z', 120)).state, 'counter-reset',
       'a billing cycle need not land on the 1st, so magnitude catches what the month check misses');
-  // The runner drifts 104-405 minutes here, so this is the common case, not an
-  // edge one. Without it a late run silently differences a longer vendor window
-  // against a fixed 24h day and books the difference as a shortfall.
-  one('A LATE RUN IS REFUSED', vendorDay(R('2026-09-18T00:10:00Z', 68000), R('2026-09-19T04:30:00Z', 70000)).state, 'window-drift',
-      '28.3h of vendor spend against 24h of ours — the extra 4.3h is not a finding');
-  one('an early run too', vendorDay(R('2026-09-18T04:30:00Z', 68000), R('2026-09-19T00:10:00Z', 70000)).state, 'window-drift',
-      '19.7h, the same error with the sign flipped');
+  // THE WINDOW IS JUDGED BETWEEN 20 AND 40 HOURS, INCLUSIVE (the owner's `redesign` of 2026-12-08; docs/CC-CMD-2026-09-19-daily-vs-vendor.md,
+  // Note 2026-12-05, way 2). The runner drifts by hours here: over 60 scheduled readings the gap between two ran 22.1 to 31.9 h, and the newest 12
+  // left 22 to 26 h five times. A rule that refused everything outside one day refused a verdict on those days, and was kept alive by hand
+  // dispatches that moved the baseline (Note 2026-12-08).
+  one('A LATE RUN IS NOW JUDGED', vendorDay(R('2026-09-18T00:10:00Z', 68000), R('2026-09-19T04:30:00Z', 70000)).state, 'ok',
+      '28.3 h: the ledger side is taken at the same two readings (Task 1 of CC-CMD 2026-10-13), so the extra 4.3 h is in both operands and books no shortfall');
+  one('...and its hours are reported', vendorDay(R('2026-09-18T00:10:00Z', 68000), R('2026-09-19T04:30:00Z', 70000)).hours, 28.3,
+      'the reader sees the window and does not assume a day');
+  one('an early run under the floor is still refused', vendorDay(R('2026-09-18T04:30:00Z', 68000), R('2026-09-19T00:10:00Z', 70000)).state, 'window-drift',
+      '19.7 h, under the 20 h floor');
+  // The boundaries, on exact instants: inclusive at both ends, and one second outside is refused.
+  const T0 = '2026-09-18T00:00:00Z';
+  const plus = (secs) => new Date(Date.parse(T0) + secs * 1000).toISOString();
+  one('EXACTLY 20 h is judged', vendorDay(R(T0, 1), R(plus(20 * 3600), 2)).state, 'ok', 'the floor is inclusive');
+  one('one second under 20 h is refused', vendorDay(R(T0, 1), R(plus(20 * 3600 - 1), 2)).state, 'window-drift', 'the floor');
+  one('EXACTLY 40 h is judged', vendorDay(R(T0, 1), R(plus(40 * 3600), 2)).state, 'ok', 'the ceiling is inclusive');
+  one('one second over 40 h is refused', vendorDay(R(T0, 1), R(plus(40 * 3600 + 1), 2)).state, 'window-drift', 'the ceiling');
+  one('the 1.8 h window of 2026-12-08 is refused', vendorDay(R('2026-12-08T09:01:33.330Z', 7809), R('2026-12-08T10:51:19.918Z', 7848)).state, 'window-drift',
+      'a scheduled reading 1.8 h after a dispatched one: two readings that close together measure nothing');
+  one('...and the refusal says how many hours', vendorDay(R('2026-12-08T09:01:33.330Z', 7809), R('2026-12-08T10:51:19.918Z', 7848)).hours, 1.8,
+      'a refused window is as visible as a judged one');
+  one('THE 26.9 h WINDOW OF 2026-12-08 is judged', vendorDay(R('2026-12-07T07:56:11.023Z', 7567), R('2026-12-08T10:51:19.918Z', 7848)).state, 'ok',
+      'refused before this change for being 0.9 h over; a real pair of the committed series');
   one('the window is reported when it passes', vendorDay(R('2026-09-18T00:10:00Z', 68000), R('2026-09-19T01:00:00Z', 70000)).hours, 24.8,
       'inside the band, and the reader sees how far inside rather than inferring it');
 
@@ -404,7 +443,10 @@ if (process.argv.includes('--self-test')) {
   const BOUNDARY = [S('2026-10-31T05:29:25.893Z', 36032, 47989, 916), S('2026-11-01T05:54:31.202Z', 171, 189, 1018), 0];
   one('THE REAL MONTH BOUNDARY (2026-11-01) is still refused', J(BOUNDARY).state, 'month-boundary',
       'vendor 36032 -> 171; the ledger reset too, and a negative window is not spend');
-  one('a drifted window is still refused', judgeDay(S('2026-09-18T00:10:00Z', 1, 1, 0), S('2026-09-19T04:30:00Z', 9, 9, 0), 0).state, 'window-drift', '28.3 h');
+  one('a long window flows through judgeDay and is judged on the window-aligned residual',
+      judgeDay(S('2026-09-18T00:10:00Z', 1, 1, 0), S('2026-09-19T04:30:00Z', 9, 9, 0), 0).state, 'tracks-the-bill', '28.3 h, vendor 8 against ledger 8: the window path is not a way round the refusals, and it is not refused for length either');
+  one('a window under the floor is still refused through judgeDay', judgeDay(S('2026-09-18T04:30:00Z', 1, 1, 0), S('2026-09-19T00:10:00Z', 9, 9, 0), 0).state, 'window-drift', '19.7 h');
+  one('a window over the ceiling is refused through judgeDay', judgeDay(S('2026-09-18T00:10:00Z', 1, 1, 0), S('2026-09-19T17:00:00Z', 9, 9, 0), 0).state, 'window-drift', '40.8 h');
   one('no baseline is still no-data', judgeDay(null, S('2026-09-19T00:10:00Z', 9, 9, 0), 0).state, 'no-data', 'a first reading');
   one('an unreadable ledger is its own state, with no residual',
       JSON.stringify([judgeDay(S('2026-09-18T00:10:00Z', 100, null, 0), S('2026-09-19T00:10:00Z', 900, 800, 700), 0).state,
@@ -468,6 +510,21 @@ if (process.argv.includes('--self-test')) {
   one('THE LOG: the known CI line', L2.find((l) => l.includes('known CI spend')), '  known CI spend              : 200   (1 run(s), 0 undated)', 'the subtracted operand');
   one('THE LOG: the daily counter line', L2.find((l) => l.includes('our daily counter (UTC day)')), '  our daily counter (UTC day) : 3799', 'the diagnostic operand');
 
+  // A WINDOW OUTSIDE ABOUT ONE DAY IS JUDGED WITHOUT THE UTC-DAY DIAGNOSTIC. That figure is the closed UTC day's counter and covers 24 hours; printed beside a
+  // 26.9 h or a 31.9 h window it would put a number on the page that measures a different span, the offset Task 1 of CC-CMD 2026-10-13 took out of the verdict.
+  // The pair is the 2026-12-08 reading of the committed series: vendor 7567 -> 7848, ledger 2259 -> 2340, known CI 200 (the backfill's).
+  const P1208 = [S('2026-12-07T07:56:11.023Z', 7567, 2259, 501), S('2026-12-08T10:51:19.918Z', 7848, 2340, 93), 200];
+  const L3 = judgementLines(J(P1208), P1208[1], { credits: 200, runs: 1, undated: 0 });
+  one('THE 26.9 h PAIR reads tracks-the-bill, residual 0', [J(P1208).state, J(P1208).window.residual], ['tracks-the-bill', 0], 'vendor 281 - ledger 81 - CI 200');
+  one('THE LOG (26.9 h): the window and its hours are printed', L3.find((l) => l.includes('vendor billed in the window')),
+      '  vendor billed in the window : 281   (26.9 h between the two readings)', 'a judged window outside a day says how long it was');
+  one('THE LOG (26.9 h): the verdict line is unchanged', L3.find((l) => l.includes('residual (window-aligned)')),
+      '  residual (window-aligned)   : 0   tolerance 50   <- the verdict', 'the line a reader acts on');
+  one('THE LOG (26.9 h): the UTC-day figure is NOT printed', L3.some((l) => l.includes('residual against that') || l.includes('our daily counter (UTC day)')), false,
+      'a 24-hour figure beside a 26.9 h window measures a different span');
+  one('THE LOG (26.9 h): and the log says it was left out', L3.some((l) => l.includes('NOT the verdict') && l.includes('not printed')), true,
+      'absent is not zero (Rule 99): a reader must be able to tell omitted from missing');
+
   // THE CI SOURCES (scripts/lib/ci-spend.mjs). A window's known CI spend is the sum over both runner scripts. The pins below were written after the
   // 2026-12-03 fill, which the vendor billed (+183 against a ledger that grew 3) and which only the backfill's table was subtracted for.
   one('THE CI SOURCES: both runner scripts are subtracted, in this order', CI_SPEND_SOURCES.map((x) => x.name), ['odds-backfill', 'targeted-odds-fill'],
@@ -497,6 +554,12 @@ if (process.argv.includes('--self-test')) {
       '  of which targeted-odds-fill : 180   (9 pair(s))', 'what was subtracted, and from which table');
   one('THE LOG: a day the fill contributed nothing prints no fill line', judgementLines(J(P1012), P1012[1], { credits: 200, runs: 1, undated: 0, fill: { credits: 0, runs: 0 } }).some((l) => l.includes('targeted-odds-fill')), false,
       'a line that always prints says a fill happened');
+
+  // THE DECISION'S NUMBERS, pinned where a one-character edit to a bound would otherwise be only a diff.
+  one('THE BOUNDS ARE 20 AND 40 HOURS; THE DIAGNOSTIC BAND IS 22 TO 26', [MIN_WINDOW_H, MAX_WINDOW_H, DAY_BAND_H], [20, 40, [22, 26]],
+      "the owner's `redesign` of 2026-12-08");
+  one('the diagnostic band: just under, both edges, just over, and a non-number', [21.9, 22, 24, 26, 26.1, NaN, undefined].map((h) => nearADay(h)),
+      [false, true, true, true, false, false, false], 'inclusive at both ends; an unreadable length is not "about a day"');
 
   console.log(bad ? `\n${bad} FAILED` : `\nself-test: ${total}/${total}`);
   console.log(`COVERAGE: EIGHT pure functions over ENUMERATED inputs, the window-aligned verdict on THREE real series pairs. It does NOT reach`);
@@ -573,9 +636,12 @@ series.push(reading);
 writeFileSync(SERIES, JSON.stringify(series.slice(-90), null, 2) + '\n');
 
 if (vd.state !== 'ok') {
-  say(`\n  verdict: ${vd.state}${vd.from ? `  ${vd.from} -> ${vd.to}` : ''}`);
+  // The hours ride on the verdict line after two spaces, as the month pair does: check-refusal-streak.mjs and staged-verdicts.mjs read the first word.
+  say(`\n  verdict: ${vd.state}${vd.from ? `  ${vd.from} -> ${vd.to}` : ''}${vd.state === 'window-drift' ? `  ${vd.hours} h` : ''}`);
   say(`\nCOVERAGE: 1 reading recorded for ${YESTERDAY}; ${series.length} on file. No comparison`);
-  say(`this run — ${vd.state === 'no-data' ? 'a first reading has no baseline' : 'the vendor counter did not run continuously across the window'}.`);
+  say(`this run — ${vd.state === 'no-data' ? 'a first reading has no baseline'
+    : vd.state === 'window-drift' ? `the two readings are ${vd.hours} h apart and a window is judged between ${MIN_WINDOW_H} and ${MAX_WINDOW_H} h`
+    : 'the vendor counter did not run continuously across the window'}.`);
   say(`\nOK: reading stored. A verdict needs two readings inside one vendor billing month.`);
   flush();
   process.exit(0);
@@ -615,21 +681,25 @@ const v = j.window;
 const nh = noHeaderCredits(rawBudget?.daily?.reconcile);
 if (nh === null) {
   say(`  unreconciled estimate  : UNREADABLE — daily.reconcile is not an array, or a row of it has no numeric credits_kept or n, so none of`);
-  say(`                           the UTC-day residual above can be attributed to a kept estimate`);
+  say(`                           the day's residual can be attributed to a kept estimate`);
 } else if (nh.credits === 0) {
   say(`  unreconciled estimate  : 0 — no call kept an estimate for want of a receipt`);
 } else {
   // The tally is a tally of the closed UTC DAY, so it is netted against the
-  // UTC-day diagnostic, not against the window-aligned verdict.
-  const after = j.utcDay.residual + nh.credits;
+  // UTC-day diagnostic, not against the window-aligned verdict, and only where that
+  // diagnostic is printed (a window of about one day): beside any other length the
+  // netted figure would bring the left-out UTC-day residual back in.
   say(`  unreconciled estimate  : ${nh.credits} over ${nh.calls} call(s) in state no-header`);
   say(`                           from ${nh.sites.join(', ')}`);
-  say(`  UTC-day residual after it : ${after}   (the part no named cause accounts for; a UTC-day figure)`);
+  if (nearADay(vd.hours)) {
+    const after = j.utcDay.residual + nh.credits;
+    say(`  UTC-day residual after it : ${after}   (the part no named cause accounts for; a UTC-day figure)`);
+  }
 }
 
 say(`\n  verdict: ${v.state}`);
 
-say(`\nCOVERAGE: ONE closed day (${YESTERDAY}), ${series.length} reading(s) on file. knownCI is a`);
+say(`\nCOVERAGE: ONE window of ${vd.hours} h, read for the closed day ${YESTERDAY}; ${series.length} reading(s) on file. knownCI is a`);
 say(`LOWER bound — it sums what odds-backfill (odds_backfill_progress) and targeted-odds-fill`);
 say(`(odds_fill_spend, 20 per billed call) record about themselves, and a runner script that`);
 say(`records nothing is not in it — so the residual above is an UPPER bound on the ledger's`);

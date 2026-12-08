@@ -29,8 +29,8 @@ const H = 3600e3;
 const SECRET = 'secret-for-the-stub';
 const NOW = '2026-10-31T06:00:00.000Z';
 
-// prev/cur are [vendor_month_used, ledger_month_used, day_used]. `now` is the watch's clock; the previous reading is 24 h before it unless `prevAt` says
-// otherwise. ciRows are [hours relative to now, credits]: one row inside the window and two decoys outside it, one before `prevAt` on the same UTC day
+// prev/cur are [vendor_month_used, ledger_month_used, day_used]. `now` is the watch's clock; the previous reading is 24 h before it unless `prevAt` (an
+// instant) or `prevHours` (its age in hours) says otherwise. ciRows are [hours relative to now, credits]: one row inside the window and two decoys outside it, one before `prevAt` on the same UTC day
 // and one after now, which the watch must not count.
 const WINDOW_CI = [[-3, 200], [-25, 999], [1, 777]];
 const CASES = [
@@ -89,6 +89,38 @@ const CASES = [
   { name: "the fill's table unreadable (HTTP 500 on that read only, the backfill's read fine) FAILS the run: it is not read as no fill",
     prev: [1023, 711, 164], cur: { vendor: '1206', ledger: 714, day: 167 }, ciRows: [], fillRows: [[-3, 180]], d1: 'errorFill', exit: 1,
     has: [/^  verdict: ci-unreadable$/m, /CI rows could not be read \(HTTP 500\)/, /NOT treated as 0/], not: [/residual \(window-aligned\)/, /tracks-the-bill/, /^OK:/m] },
+  // THE WINDOW IS JUDGED BETWEEN 20 AND 40 HOURS (the owner's `redesign` of 2026-12-08). The first three cases are windows the old 22-to-26 h rule refused: a
+  // reading 31.9 h after its baseline (the gap of 2026-12-01), 26.9 h (the real 2026-12-08 pair) and 20.5 h (the case the first scheduled reading after the change
+  // is expected to be). Each is judged on the window-aligned residual, says how long the window was, and leaves the UTC-day diagnostic out and says so. The CI rows
+  // are placed around the window: one inside it, one before its start and one after now, which must not be counted.
+  { name: 'a 31.9 h window is JUDGED on the window-aligned residual; the UTC-day diagnostic is left out and the log says so',
+    prevHours: 31.9, prev: [1000, 700, 100], cur: { vendor: '1100', ledger: 760, day: 60 }, ciRows: [[-3, 40], [-33, 999], [1, 777]], exit: 0,
+    has: [/vendor billed in the window : 100   \(31\.9 h between the two readings\)/, /known CI spend              : 40   \(1 run\(s\), 0 undated\)/,
+          /residual \(window-aligned\)   : 0   tolerance 50   <- the verdict/, /diagnostic, NOT the verdict : not printed/, /^  verdict: tracks-the-bill$/m, /^OK: tracks-the-bill/m,
+          /COVERAGE: ONE window of 31\.9 h/],
+    not: [/residual against that/, /our daily counter \(UTC day\)/, /window-drift/] },
+  { name: 'the real 26.9 h pair of 2026-12-08 is judged: vendor 281, ledger 81, backfill 200, residual 0',
+    prevHours: 26.9, prev: [7567, 2259, 501], cur: { vendor: '7848', ledger: 2340, day: 93 }, ciRows: [[-3, 200], [-28, 999]], exit: 0,
+    has: [/vendor billed in the window : 281   \(26\.9 h between the two readings\)/, /our ledger, same window     : 81 /, /residual \(window-aligned\)   : 0   tolerance 50   <- the verdict/,
+          /diagnostic, NOT the verdict : not printed/, /^  verdict: tracks-the-bill$/m],
+    not: [/residual against that/, /window-drift/] },
+  { name: 'a 20.5 h window, which the first scheduled reading after the change is expected to be, is judged',
+    prevHours: 20.5, prev: [1000, 700, 100], cur: { vendor: '1100', ledger: 760, day: 60 }, ciRows: [[-3, 40], [-22, 999]], exit: 0,
+    has: [/\(20\.5 h between the two readings\)/, /residual \(window-aligned\)   : 0/, /^  verdict: tracks-the-bill$/m, /diagnostic, NOT the verdict : not printed/],
+    not: [/residual against that/, /window-drift/] },
+  { name: 'a breach in a 31.9 h window is still a breach and fails the run: a long window does not forgive it',
+    prevHours: 31.9, prev: [1000, 5000, 100], cur: { vendor: '4000', ledger: 6900, day: 1900 }, ciRows: [[-3, 80]], exit: 1,
+    has: [/^  verdict: counter-under-counts$/m, /vendor billed 3000 in the window where our monthly ledger recorded 1900/, /\(31\.9 h between the two readings\)/] },
+  { name: 'a no-header estimate in a 31.9 h window is named, and its UTC-day residual is not printed (the diagnostic is left out)',
+    prevHours: 31.9, prev: [11690, 21635, 3800], cur: { vendor: '15073', ledger: 25008, day: 3799, reconcile: [{ site: 'x', state: 'no-header', n: 3, credits_kept: 50 }] },
+    ciRows: [[-3, 200], [-33, 999], [1, 777]], exit: 1,
+    has: [/residual \(window-aligned\)   : -190/, /unreconciled estimate  : 50 over 3 call\(s\) in state no-header/, /from x/], not: [/UTC-day residual after it/, /residual against that/] },
+  { name: 'a 19.5 h window is still refused: exit 0, the hours are on the verdict line, nothing is compared',
+    prevHours: 19.5, prev: [1000, 700, 100], cur: { vendor: '1100', ledger: 760, day: 60 }, ciRows: [[-3, 40]], exit: 0,
+    has: [/^  verdict: window-drift  19\.5 h$/m, /two readings are 19\.5 h apart/, /^OK: reading stored/m], not: [/residual \(window-aligned\)/, /tracks-the-bill/] },
+  { name: 'a 41 h window is refused the same way',
+    prevHours: 41, prev: [1000, 700, 100], cur: { vendor: '1100', ledger: 760, day: 60 }, ciRows: [[-3, 40]], exit: 0,
+    has: [/^  verdict: window-drift  41 h$/m, /two readings are 41 h apart/, /^OK: reading stored/m], not: [/residual \(window-aligned\)/, /tracks-the-bill/] },
 ];
 
 // TWO RUNNER SCRIPTS BILL THE VENDOR WITHOUT TOUCHING OUR LEDGER and each records itself in its own table, so the watch reads both and the stub answers
@@ -111,7 +143,7 @@ function d1Answer(c, now, sql) {
 
 async function run(c) {
   const now = c.now === undefined ? NOW : c.now;
-  const prevAt = c.prevAt === undefined ? new Date(Date.parse(now) - 24 * H).toISOString() : c.prevAt;
+  const prevAt = c.prevAt !== undefined ? c.prevAt : new Date(Date.parse(now) - (c.prevHours === undefined ? 24 : c.prevHours) * H).toISOString();
   const wantDay = new Date(Date.parse(now) - 24 * H).toISOString().slice(0, 10);
   const dir = mkdtempSync(path.join(tmpdir(), 'dvv-run-'));
   const asked = [];
