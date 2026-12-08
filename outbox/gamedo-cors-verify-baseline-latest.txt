@@ -1,0 +1,5 @@
+gamedo-cors-verify baseline  base=https://field-relay-nba.jeffunglesbee.workers.dev  origin=https://jubilant-bassoon.jeffunglesbee.workers.dev  at=2026-12-08T19:47:36.079Z
+/signal/crunch/probe/0  status=400  access-control-allow-origin=(absent)  x-field-source=do:GAME_DO  463ms  body="Missing period"
+/pin/game/probe/0  status=400  access-control-allow-origin=(absent)  x-field-source=do:GAME_DO  261ms  body="Missing subscription"
+/unpin/game/probe/0  status=400  access-control-allow-origin=(absent)  x-field-source=do:GAME_DO  93ms  body="Missing endpoint"
+coverage: 3 of 3 routes answered; 0 of 3 carry access-control-allow-origin: *; label baseline; GREEN
