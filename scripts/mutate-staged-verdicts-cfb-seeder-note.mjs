@@ -35,7 +35,7 @@ const M = [
   ['E5 an empty note counts as a note', X, "AND note IS NOT NULL AND note <> ''), 0) AS labelled_with_note", "AND note IS NOT NULL), 0) AS labelled_with_note", 'a row with an empty-string note passes'],
   ['E6 the labelled count ignores the day', X, "COALESCE(SUM(date IN (${marks})), 0) AS labelled_rows", "COALESCE(SUM(1), 0) AS labelled_rows", 'every row counts as being on a labelled day'],
   ['E7 the verdict is bypassed', X, 'status: cfbSeederNote(counts),', "status: 'PASS',", 'the manifest says PASS whatever the archive holds'],
-  ['E8 the check count is not raised', X, 'const EXPECTED_CHECKS = 18;', 'const EXPECTED_CHECKS = 17;', 'all_passed can be true with check 18 unaccounted for'],
+  ['E8 the check count is not raised', X, 'const EXPECTED_CHECKS = 19;', 'const EXPECTED_CHECKS = 18;', 'all_passed can be true with check 19 unaccounted for'],
   ['E9 the baseline moves earlier', X, "const T_CFB_NOTE_DEPLOY  = '2026-12-03 19:31:56';", "const T_CFB_NOTE_DEPLOY  = '2026-11-27 00:00:00';", 'rows seeded before the deploy count as evidence for it'],
   ['E10 only two of the three days are bound', X, "['CFB', ...days, T_CFB_NOTE_DEPLOY],", "['CFB', ...days.slice(0, 2), T_CFB_NOTE_DEPLOY],", 'the third labelled day is never counted'],
   ['E11 a failed read is PASS', X, "status: `PENDING — could not read: ${String(e.message || e).slice(0, 120)}`,\n    });\n}\n\n// ── Check 18", "status: `PASS — could not read: ${String(e.message || e).slice(0, 120)}`,\n    });\n}\n\n// ── Check 18", 'a read that failed reads as verified'],

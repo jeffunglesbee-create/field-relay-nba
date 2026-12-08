@@ -1396,6 +1396,12 @@ jobs:
       - name: the late_deficit staged verdict and its executor are mutation-tested
         run: node scripts/mutate-staged-verdicts-late-deficit.mjs
 
+      # Rule 90 for check 19 (the staged NBA on-court and stint-figure features, docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md section 6, thresholds U0 to U2): each mutation breaks one clause of the verdict,
+      # of the parser that reads the live probe's log, of the payload builder, of the executor block or of the workflow that checks the laboratory out, and staged-verdicts-check must go red on a line naming
+      # nba_oncourt_thresholds. The two table rows' tags resolve to this verifier; the rows went untagged once and took Repo guards red on 0aa16d5.
+      - name: the NBA on-court staged verdict, its log parser and its executor are mutation-tested
+        run: node scripts/mutate-staged-verdicts-nba-oncourt.mjs
+
       - name: a staged claim names a verifier that exists and runs
         run: node scripts/staged-verifier-check.mjs --self-test && node scripts/staged-verifier-check.mjs
 

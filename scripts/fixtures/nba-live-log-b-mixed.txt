@@ -1,0 +1,29 @@
+# NBA ESPN box-score probe, live, started 20261208T192649Z
+relay http://127.0.0.1:33391; 4 samples, 0 s apart; a row is read as in play when state is live, or it is not final and has a period and a score (the client's own test in mapV2ToESPN)
+command: node outbox/nba-espn-box-probe-2026-12-08.mjs --mode live --samples 4 --every 0
+runner: local (not a runner); node v22.23.5
+
+## sample 1 of 4 at 2026-12-08T19:26:49.685Z: 2 rows read, 2 in play
+MIA@IND 111 V2: period 3 clock 4:12 score 110-138 | summary status 200 10241 B 3 ms state in period 2 clock 9:30 | teams away: active 5 starters 5 pts 110 vs header 110 ; home: active 5 starters 5 pts 138 vs header 138 | replay DIFF 11: replay-only [4396909,4278355,2530530,3133603] active-only [4398207,5106060,4065731,5105854] ; 14: replay-only [3064482,4066261,6475,4278053,4601025] active-only [3899664,4431772,4278076,4066993,5107157] subs 4 order-violations 0 | flags []
+LAL@DEN 222 V2: period 3 clock 4:12 score 52-50 | summary status 403 21 B 1 ms NOT READ
+
+## sample 2 of 4 at 2026-12-08T19:26:49.778Z: 2 rows read, 2 in play
+MIA@IND 111 V2: period 3 clock 4:12 score 110-138 | summary status 200 10241 B 1 ms state in period 2 clock 9:30 | teams away: active 5 starters 5 pts 110 vs header 110 ; home: active 5 starters 5 pts 138 vs header 138 | replay DIFF 11: replay-only [4396909,4278355,2530530,3133603] active-only [4398207,5106060,4065731,5105854] ; 14: replay-only [3064482,4066261,6475,4278053,4601025] active-only [3899664,4431772,4278076,4066993,5107157] subs 4 order-violations 0 | flags []
+LAL@DEN 222 V2: period 3 clock 4:12 score 52-50 | summary status 403 21 B 1 ms NOT READ
+
+## sample 3 of 4 at 2026-12-08T19:26:49.788Z: 2 rows read, 2 in play
+MIA@IND 111 V2: period 3 clock 4:12 score 110-138 | summary status 200 10242 B 2 ms state in period 3 clock 4:12 | teams away: active 5 starters 5 pts 110 vs header 110 ; home: active 4 starters 5 pts 138 vs header 138 | replay DIFF 11: replay-only [4396909] active-only [] ; 14: replay-only [] active-only [] subs 4 order-violations 0 | flags []
+LAL@DEN 222 V2: period 3 clock 4:12 score 52-50 | summary status 403 21 B 1 ms NOT READ
+
+## sample 4 of 4 at 2026-12-08T19:26:49.797Z: 2 rows read, 2 in play
+MIA@IND 111 V2: period 3 clock 4:12 score 110-138 | summary status 200 10242 B 1 ms state in period 3 clock 4:12 | teams away: active 5 starters 5 pts 110 vs header 110 ; home: active 4 starters 5 pts 138 vs header 138 | replay DIFF 11: replay-only [4396909] active-only [] ; 14: replay-only [] active-only [] subs 4 order-violations 0 | flags []
+LAL@DEN 222 V2: period 3 clock 4:12 score 52-50 | summary status 403 21 B 2 ms NOT READ
+
+## live counts
+L1 summary read as a box score in play: 4 of 8 readings (200 and readable: 4)
+L2 five active:true per team: 6 of 8 team-readings
+L3 replay of Substitution plays equals active: 2 of 8 team-readings
+L4 per-player points equal the header score: 8 of 8 team-readings
+L5 no inconsistent Substitution play: 4 of 4 readable readings
+
+coverage: 4 samples requested, 4 with at least one game in play; 8 summary readings, 8 team-readings; one runner. NOT covered: any browser outside a GitHub runner, games on other dates, the client's own parse of the summary.

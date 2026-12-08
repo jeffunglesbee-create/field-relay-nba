@@ -1,0 +1,49 @@
+# NBA ESPN box-score probe, live, started 20261208T192649Z
+relay http://127.0.0.1:46457; 12 samples, 0 s apart; a row is read as in play when state is live, or it is not final and has a period and a score (the client's own test in mapV2ToESPN)
+command: node outbox/nba-espn-box-probe-2026-12-08.mjs --mode live --samples 12 --every 0
+runner: local (not a runner); node v22.23.5
+
+## sample 1 of 12 at 2026-12-08T19:26:49.359Z: 1 rows read, 1 in play
+MIA@IND 111 V2: period 3 clock 4:12 score 110-138 | summary status 200 10241 B 3 ms state in period 3 clock 4:12 | teams away: active 5 starters 5 pts 110 vs header 110 ; home: active 5 starters 5 pts 138 vs header 138 | replay match subs 4 order-violations 0 | flags []
+
+## sample 2 of 12 at 2026-12-08T19:26:49.539Z: 1 rows read, 1 in play
+MIA@IND 111 V2: period 3 clock 4:12 score 110-138 | summary status 200 10241 B 2 ms state in period 3 clock 4:12 | teams away: active 5 starters 5 pts 110 vs header 110 ; home: active 5 starters 5 pts 138 vs header 138 | replay match subs 4 order-violations 0 | flags []
+
+## sample 3 of 12 at 2026-12-08T19:26:49.548Z: 1 rows read, 1 in play
+MIA@IND 111 V2: period 3 clock 4:12 score 110-138 | summary status 200 10241 B 3 ms state in period 3 clock 4:12 | teams away: active 5 starters 5 pts 110 vs header 110 ; home: active 5 starters 5 pts 138 vs header 138 | replay match subs 4 order-violations 0 | flags []
+
+## sample 4 of 12 at 2026-12-08T19:26:49.558Z: 1 rows read, 1 in play
+MIA@IND 111 V2: period 3 clock 4:12 score 110-138 | summary status 200 10241 B 2 ms state in period 3 clock 4:12 | teams away: active 5 starters 5 pts 110 vs header 110 ; home: active 5 starters 5 pts 138 vs header 138 | replay match subs 4 order-violations 0 | flags []
+
+## sample 5 of 12 at 2026-12-08T19:26:49.565Z: 1 rows read, 1 in play
+MIA@IND 111 V2: period 3 clock 4:12 score 110-138 | summary status 200 10241 B 2 ms state in period 3 clock 4:12 | teams away: active 5 starters 5 pts 110 vs header 110 ; home: active 5 starters 5 pts 138 vs header 138 | replay match subs 4 order-violations 0 | flags []
+
+## sample 6 of 12 at 2026-12-08T19:26:49.571Z: 1 rows read, 1 in play
+MIA@IND 111 V2: period 3 clock 4:12 score 110-138 | summary status 200 10241 B 1 ms state in period 3 clock 4:12 | teams away: active 5 starters 5 pts 110 vs header 110 ; home: active 5 starters 5 pts 138 vs header 138 | replay match subs 4 order-violations 0 | flags []
+
+## sample 7 of 12 at 2026-12-08T19:26:49.579Z: 1 rows read, 1 in play
+MIA@IND 111 V2: period 3 clock 4:12 score 110-138 | summary status 200 10241 B 2 ms state in period 3 clock 4:12 | teams away: active 5 starters 5 pts 110 vs header 110 ; home: active 5 starters 5 pts 138 vs header 138 | replay match subs 4 order-violations 0 | flags []
+
+## sample 8 of 12 at 2026-12-08T19:26:49.586Z: 1 rows read, 1 in play
+MIA@IND 111 V2: period 3 clock 4:12 score 110-138 | summary status 200 10241 B 1 ms state in period 3 clock 4:12 | teams away: active 5 starters 5 pts 110 vs header 110 ; home: active 5 starters 5 pts 138 vs header 138 | replay match subs 4 order-violations 0 | flags []
+
+## sample 9 of 12 at 2026-12-08T19:26:49.592Z: 1 rows read, 1 in play
+MIA@IND 111 V2: period 3 clock 4:12 score 110-138 | summary status 200 10241 B 1 ms state in period 3 clock 4:12 | teams away: active 5 starters 5 pts 110 vs header 110 ; home: active 5 starters 5 pts 138 vs header 138 | replay match subs 4 order-violations 0 | flags []
+
+## sample 10 of 12 at 2026-12-08T19:26:49.597Z: 1 rows read, 1 in play
+MIA@IND 111 V2: period 3 clock 4:12 score 110-138 | summary status 200 10241 B 2 ms state in period 3 clock 4:12 | teams away: active 5 starters 5 pts 110 vs header 110 ; home: active 5 starters 5 pts 138 vs header 138 | replay match subs 4 order-violations 0 | flags []
+
+## sample 11 of 12 at 2026-12-08T19:26:49.604Z: 1 rows read, 1 in play
+MIA@IND 111 V2: period 3 clock 4:12 score 110-138 | summary status 200 10241 B 2 ms state in period 3 clock 4:12 | teams away: active 5 starters 5 pts 110 vs header 110 ; home: active 5 starters 5 pts 138 vs header 138 | replay match subs 4 order-violations 0 | flags []
+
+## sample 12 of 12 at 2026-12-08T19:26:49.613Z: 1 rows read, 1 in play
+MIA@IND 111 V2: period 3 clock 4:12 score 110-138 | summary status 200 10241 B 1 ms state in period 3 clock 4:12 | teams away: active 5 starters 5 pts 110 vs header 110 ; home: active 5 starters 5 pts 138 vs header 138 | replay match subs 4 order-violations 0 | flags []
+
+## live counts
+L1 summary read as a box score in play: 12 of 12 readings (200 and readable: 12)
+L2 five active:true per team: 24 of 24 team-readings
+L3 replay of Substitution plays equals active: 24 of 24 team-readings
+L4 per-player points equal the header score: 24 of 24 team-readings
+L5 no inconsistent Substitution play: 12 of 12 readable readings
+
+coverage: 12 samples requested, 12 with at least one game in play; 12 summary readings, 24 team-readings; one runner. NOT covered: any browser outside a GitHub runner, games on other dates, the client's own parse of the summary.

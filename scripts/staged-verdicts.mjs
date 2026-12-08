@@ -493,6 +493,98 @@ export const lateDeficitServed = ({ led, ledNoStats, ledNoStatsMissing, lateDefi
 // A led live game with no shots data and no _crunch: the state the claim exists to catch.
 lateDeficitServed.mustFailOn = { led: 2, ledNoStats: 2, ledNoStatsMissing: 2, lateDeficit: 0 }
 
+/// Check 19 — the NBA on-court and stint-figure features: the live-probe thresholds U0 to U2 (docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md, "PROBE RESULTS AND PLAN 2026-12-08", section 6).
+// WHY THIS EXISTS: the two table rows of that section are STAGED and named no executor, which took Repo guards red on 0aa16d5 ("a staged claim names a verifier that exists and runs"). They wait on
+// a live game, and the section declares, before any complete live reading, what that reading must show. This is the executor for those declarations, so the logs are judged by the thresholds that
+// were written down first and not by whoever reads them.
+// WHAT IT READS: the L1 to L5 lines of every field-laboratory outbox/nba-espn-box-probe-live-<UTC>.txt (the output of `--mode live` of outbox/nba-espn-box-probe-2026-12-08.mjs), summed over the
+// logs, as the section's own command does (`grep -h -E '^L[1-5] ' outbox/nba-espn-box-probe-live-*.txt`).
+// THE THRESHOLDS ARE THE SECTION'S, NOT THIS FILE'S (written 2026-12-08 about 16:00Z, before the first tip):
+//   U0  enough data        L1 totals at least 10 in-play readings that are 200 and readable, and in each log L1's readable count equals its readings. Otherwise nothing is concluded.
+//   U1  five on the floor  L2 equals its denominator. One miss means `active` is not shown to mark the floor in play.
+//   U2  usefulness         L3 is at least 75 % of its denominator (L3 is the agreement of `active` with the replay of the Substitution plays, a second ESPN reading).
+//   U3, the display rule, is a rule for the client build and not a number: it is applied when commit 2 is made.
+// STATES: no finished log, or U0 not met -> PENDING (nothing is concluded and the item stays STAGED). U0 met and U1 or U2 failing -> FAIL: the section's own decision is to retire on-court and the
+// stint figure in one commit, the miss read first (Rule 77). U0 to U2 all met -> PASS: commit 2 may be built under U3. A log whose L lines cannot be read as counts is FAIL (the contract between
+// the probe's output and this verdict is broken); a log with no L lines at all is a run that did not finish, which is named and not counted.
+// THE PRODUCER'S TEXT IS PINNED against logs the real probe wrote (scripts/fixtures/nba-live-log-*.txt, made by field-laboratory outbox/nba-live-log-fixtures-2026-12-08.mjs), not against a description of it.
+export const NBA_LIVE_U0_MIN_IN_PLAY = 10
+export const NBA_LIVE_U2_MIN_SHARE = [3, 4] // 75 %, as a fraction so no float is compared
+// WHICH LOGS COUNT. U0 says "in each log L1's readable count equals its readings", and a committed log never goes away, so one log with a single unreadable reading would keep U0 unmet for good and
+// section 6's "the next slate with a game in play is armed the same way" would arm a run that could never conclude. The floor is how a re-arm takes effect (the precedent is vendorWatchLogFiles, "dated
+// 2026-11-02 or later"): the verdict judges the logs stamped at or after it, and a commit that raises it says which logs it supersedes and why. It starts at the plan's own date, so every live log counts.
+export const NBA_LIVE_LOGS_FROM = '20261208T000000Z'
+export const nbaLiveLogFiles = (names) => names.filter((f) => { const m = /^nba-espn-box-probe-live-(\d{8}T\d{6}Z)\.txt$/.exec(f); return !!m && m[1] >= NBA_LIVE_LOGS_FROM }).sort()
+// The six lines of a finished log, verbatim from the probe's liveMain (its `## live counts` block and its final `coverage:` line), each with the groups the numbers are in.
+const NBA_LIVE_LINES = {
+  L1: /^L1 summary read as a box score in play: (\d+) of (\d+) readings \(200 and readable: (\d+)\)$/gm,
+  L2: /^L2 five active:true per team: (\d+) of (\d+) team-readings$/gm,
+  L3: /^L3 replay of Substitution plays equals active: (\d+) of (\d+) team-readings$/gm,
+  L4: /^L4 per-player points equal the header score: (\d+) of (\d+) team-readings$/gm,
+  L5: /^L5 no inconsistent Substitution play: (\d+) of (\d+) readable readings$/gm,
+  coverage: /^coverage: (\d+) samples requested, (\d+) with at least one game in play; (\d+) summary readings, (\d+) team-readings; one runner\./gm,
+}
+/** One live log, as text. `{ state: 'incomplete' }` is a run that wrote no counts section (the probe writes the file after every sample and the counts only at the end): not an error. `{ state: 'malformed', why }`
+ *  is a log that HAS the counts section or any of its lines and does not read as the producer writes it: a producer that changed its wording must be red here, not read as "no data". Pure. */
+export const parseNbaLiveLog = (text) => {
+  // No carriage-return strip, deliberately: JS multiline `^` and `$` already treat \r as a line end, so a CRLF log reads the same without one, and a strip made a log with bare \r between its lines
+  // read as "unfinished" (measured 2026-12-08 on both real logs, scratchpad cr-probe.mjs: 3 of 8 variants differed, all in the strip's disfavour). The first mutation run found it dead (P15).
+  const t = String(text)
+  const hasHeader = /^## live counts$/m.test(t)
+  const anyLine = /^(L[1-5] |coverage:)/m.test(t)
+  if (!hasHeader && !anyLine) return { state: 'incomplete' }
+  if (!hasHeader) return { state: 'malformed', why: 'L lines without the "## live counts" header' }
+  const found = Object.fromEntries(Object.entries(NBA_LIVE_LINES).map(([k, re]) => [k, [...t.matchAll(re)]]))
+  const wrong = Object.entries(found).filter(([, m]) => m.length !== 1).map(([k, m]) => `${k} x${m.length}`)
+  if (wrong.length) return { state: 'malformed', why: `expected exactly one each of L1 to L5 and the coverage line, found ${wrong.join(', ')}` }
+  const n = (k, i) => Number(found[k][0][i])
+  const c = { inPlay: n('L1', 1), readings: n('L1', 2), read: n('L1', 3), active5: n('L2', 1), teamReadings: n('L2', 2), replayMatch: n('L3', 1), l3Of: n('L3', 2),
+    ptsFresh: n('L4', 1), l4Of: n('L4', 2), orderClean: n('L5', 1), l5Of: n('L5', 2), covReadings: n('coverage', 3), covTeam: n('coverage', 4) }
+  const why = []
+  if (!Object.values(c).every((x) => Number.isSafeInteger(x))) why.push('a number is not a safe integer')
+  if (!(c.inPlay <= c.read && c.read <= c.readings)) why.push('L1 is not in-play <= readable <= readings')
+  if (c.teamReadings !== 2 * c.read) why.push('L2 denominator is not two team-readings per readable reading')
+  if (c.l3Of !== c.teamReadings || c.l4Of !== c.teamReadings) why.push('L2, L3 and L4 disagree on their denominator')
+  if (c.l5Of !== c.read) why.push("L5 denominator is not L1's readable count")
+  if (c.active5 > c.teamReadings || c.replayMatch > c.teamReadings || c.ptsFresh > c.teamReadings || c.orderClean > c.l5Of) why.push('a numerator is above its denominator')
+  if (c.covReadings !== c.readings || c.covTeam !== c.teamReadings) why.push('the coverage line disagrees with L1 or L2')
+  if (why.length) return { state: 'malformed', why: why.join('; ') }
+  return { state: 'ok', inPlay: c.inPlay, readings: c.readings, read: c.read, active5: c.active5, teamReadings: c.teamReadings, replayMatch: c.replayMatch }
+}
+/** The payload of check 19 from the committed logs. `logs` is [{ f: filename, t: text }] from nbaLiveLogFiles, oldest first. Counts are summed over the logs that finished; the others are named. Pure. */
+export const nbaLivePayload = (logs) => {
+  const parsed = logs.map(({ f, t }) => ({ f, ...parseNbaLiveLog(t) }))
+  const ok = parsed.filter((x) => x.state === 'ok')
+  const sum = (k) => ok.reduce((s, x) => s + x[k], 0)
+  return {
+    logsOnFile: logs.length, logsUsable: ok.length,
+    incomplete: parsed.filter((x) => x.state === 'incomplete').map((x) => x.f),
+    malformed: parsed.filter((x) => x.state === 'malformed').map((x) => `${x.f}: ${x.why}`),
+    readings: sum('readings'), read: sum('read'), inPlay: sum('inPlay'), logsAllReadable: ok.every((x) => x.read === x.readings),
+    teamReadings: sum('teamReadings'), active5: sum('active5'), replayMatch: sum('replayMatch'),
+  }
+}
+export const nbaOncourtThresholds = (p) => {
+  const counts = [p?.logsOnFile, p?.logsUsable, p?.readings, p?.read, p?.inPlay, p?.teamReadings, p?.active5, p?.replayMatch]
+  if (counts.some((n) => !Number.isSafeInteger(n) || n < 0) || !Array.isArray(p.incomplete) || !Array.isArray(p.malformed) || typeof p.logsAllReadable !== 'boolean'
+    || p.logsUsable > p.logsOnFile || p.inPlay > p.read || p.read > p.readings || p.teamReadings !== 2 * p.read || p.active5 > p.teamReadings || p.replayMatch > p.teamReadings)
+    return `FAIL — the live-log counts were not read as counts (logsOnFile, logsUsable, readings, read, inPlay, teamReadings, active5, replayMatch = ${JSON.stringify(counts)}; they must be whole numbers with logsUsable <= logsOnFile, inPlay <= read <= readings, teamReadings = 2 x read, active5 and replayMatch <= teamReadings), so nothing is judged`
+  if (p.malformed.length) return `FAIL — ${p.malformed.length} live log(s) carry lines this verdict cannot read as counts (${p.malformed.join(' | ')}): the contract between the probe's output and this verdict is broken, so nothing is judged`
+  const cover = `${p.logsUsable} of ${p.logsOnFile} live log(s) finished${p.incomplete.length ? `; ${p.incomplete.length} unfinished and not counted: ${p.incomplete.join(', ')}` : ''}`
+  const line = `L1 ${p.inPlay} in play of ${p.readings} readings (${p.read} readable), L2 ${p.active5} of ${p.teamReadings}, L3 ${p.replayMatch} of ${p.teamReadings}`
+  if (p.logsUsable === 0) return `PENDING — U0 not met: no finished live log (${cover}); nothing is concluded and the item stays STAGED`
+  if (!p.logsAllReadable) return `PENDING — U0 not met: a log has readings that were not 200 and readable (${line}; ${cover}); nothing is concluded, the item stays STAGED, and the next slate with a game in play is armed the same way`
+  if (p.inPlay < NBA_LIVE_U0_MIN_IN_PLAY) return `PENDING — U0 not met: ${p.inPlay} in-play readable reading(s), ${NBA_LIVE_U0_MIN_IN_PLAY} needed (${line}; ${cover}); nothing is concluded and the item stays STAGED`
+  const [num, den] = NBA_LIVE_U2_MIN_SHARE
+  const u1 = p.active5 === p.teamReadings
+  const u2 = p.replayMatch * den >= p.teamReadings * num
+  const pct = `${Math.round((1000 * p.replayMatch) / p.teamReadings) / 10} %`
+  if (!u1 || !u2) return `FAIL — U0 holds (${line}; ${cover}) and ${[!u1 && `U1 fails: ${p.teamReadings - p.active5} of ${p.teamReadings} team-readings do not have five active:true`, !u2 && `U2 fails: L3 is ${pct}, below 75 %`].filter(Boolean).join('; ')}. Section 6 decides it: read the miss first (Rule 77), then retire on-court and the stint figure in one commit that removes the staged keys, buildNBAOncourtContext and Tier 0, revises A502 and cites this line`
+  return `PASS — U0 to U2 hold (${line}, ${pct}; ${cover}): on-court may be built in commit 2 under U3, the display rule; the stint figure stays an owner decision`
+}
+// U0 holds, and one team-reading in 28 has four active:true: U1 fails, which section 6 says retires the two features.
+nbaOncourtThresholds.mustFailOn = { logsOnFile: 2, logsUsable: 2, incomplete: [], malformed: [], readings: 14, read: 14, inPlay: 14, logsAllReadable: true, teamReadings: 28, active5: 27, replayMatch: 28 }
+
 export const VERDICTS = {
   closing_after_opening: closingAfterOpening,
   soccer_opening_coverage: soccerOpeningCoverage,
@@ -512,4 +604,5 @@ export const VERDICTS = {
   uefa_history_written: uefaHistoryWritten,
   cfb_seeder_note: cfbSeederNote,
   late_deficit_served_live: lateDeficitServed,
+  nba_oncourt_thresholds: nbaOncourtThresholds,
 }

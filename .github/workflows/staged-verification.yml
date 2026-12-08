@@ -67,6 +67,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Check 19 (nba_oncourt_thresholds) reads the NBA live-probe logs that the laboratory's probe workflow commits to field-laboratory outbox/. The laboratory is public, and a second checkout is how
+      # relay workflows already read it (bsd-next-goal-grade.yml, espn-reference-grade.yml). Those two pin lab_ref because they RUN lab code; this reads DATA (nothing from it is executed), so it takes
+      # the default branch, which is where the probe commits. It lands in lab/, the executor's LAB_DIR default (pinned by scripts/staged-verdicts-check.mjs). continue-on-error: a failed clone must not
+      # take the other 18 checks down with it, and check 19 then reads PENDING "could not read" (the same split as the Analytics Engine read below).
+      - name: Check out the laboratory (check 19 reads its outbox/)
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          repository: jeffunglesbee-create/field-laboratory
+          path: lab
+          persist-credentials: false
+
       # Exits non-zero only on a genuine REGRESSION. PENDING is not a failure:
       # nothing has been disproved, only not yet proved, and failing the run on
       # that would train everyone to ignore this workflow's status.

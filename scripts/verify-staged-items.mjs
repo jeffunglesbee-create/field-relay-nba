@@ -45,9 +45,13 @@ import { closingAfterOpening, soccerOpeningCoverage,
          eplBriefEventGrounded, recapNamesScoringPlay,
          threadNotesCleanup, d1WriteProvenance, aflRoundInSeason, aflFinalsTip, aflRegularTip, squiggleContactSet, squiggleContactStateOf, aflapiContactSet, aflapiContactStateOf, uefaHistoryWritten, UEFA_HISTORY_WINDOWS,
          oddsBudgetCharging, vendorWatchWindowAligned, vendorWatchPayload, vendorWatchLogFiles,
-         cflAbortRepeatLosesNothing, cflAbortRepeatPayload, cflAbortArtifactFiles, deployCommitResults, cfbSeederNote, CFB_NOTE_LABELLED_DAYS, lateDeficitServed, LATE_DEFICIT_SPORTS } from './staged-verdicts.mjs';
+         cflAbortRepeatLosesNothing, cflAbortRepeatPayload, cflAbortArtifactFiles, deployCommitResults, cfbSeederNote, CFB_NOTE_LABELLED_DAYS, lateDeficitServed, LATE_DEFICIT_SPORTS,
+         nbaOncourtThresholds, nbaLivePayload, nbaLiveLogFiles, NBA_LIVE_LOGS_FROM } from './staged-verdicts.mjs';
 
 const RELAY = 'https://field-relay-nba.jeffunglesbee.workers.dev';
+// Check 19 reads files the laboratory's probe workflow commits to field-laboratory outbox/. staged-verification.yml checks the laboratory out to this directory; `lab` is its `path:` and is pinned there by
+// scripts/staged-verdicts-check.mjs. The variable is for running the executor by hand against another clone.
+const LAB_DIR = process.env.LAB_DIR || 'lab';
 const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
 
 // Deploy baselines (git commit times, UTC).
@@ -140,7 +144,7 @@ async function d1(sql, params = []) {
     return j.results || [];
 }
 
-const EXPECTED_CHECKS = 18;
+const EXPECTED_CHECKS = 19;
 const m = { probed_at: new Date().toISOString(), query_ok: false, checks: [], error: null };
 const add = (c) => m.checks.push(c);
 
@@ -1029,6 +1033,32 @@ try {
     add({
         id: 'late_deficit_served_live',
         what: 'the relay serves _crunch "late_deficit" on a live soccer game that leads after minute 60 (it is pulled, never pushed, since the 2026-12-07 ruling)',
+        qualifying_rows: 0,
+        status: `PENDING — could not read: ${String(e.message || e).slice(0, 120)}`,
+    });
+}
+
+// ── Check 19: the NBA on-court and stint-figure features, thresholds U0 to U2 (docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md, section 6 of "PROBE RESULTS AND PLAN 2026-12-08", the two STAGED rows) ──
+// Files, not D1 or the relay: the lab's nba-espn-box-probe workflow commits one log per `--mode live` run to field-laboratory outbox/, and staged-verification.yml checks the lab out into LAB_DIR. Every log
+// stamped at or after NBA_LIVE_LOGS_FROM is read and its five L lines summed, as the section's own command does. Off a game night this reads PENDING ("no finished live log"), which is its honest state.
+try {
+    const dir = `${LAB_DIR}/outbox`;
+    const files = nbaLiveLogFiles(readdirSync(dir));
+    const p = nbaLivePayload(files.map((f) => ({ f, t: readFileSync(`${dir}/${f}`, 'utf8') })));
+    add({
+        id: 'nba_oncourt_thresholds',
+        what: "the NBA live-probe logs meet the thresholds declared for on-court players and the stint figure: U0 enough in-play readings, U1 five active:true on every team-reading, U2 the Substitution replay agrees with active on at least 75 %",
+        qualifying_rows: p.inPlay,
+        ...p,
+        logs: files,
+        logs_from: NBA_LIVE_LOGS_FROM,
+        coverage: `read ${p.logsUsable} of ${p.logsOnFile} live log(s) in ${dir} stamped ${NBA_LIVE_LOGS_FROM} or later (a log with no counts section is a run that did not finish and is named, not counted); counts are summed over the finished logs; each log is one runner's readings of ESPN's summary through the relay; NOT covered: any browser, the client's own parse`,
+        status: nbaOncourtThresholds(p),
+    });
+} catch (e) {
+    add({
+        id: 'nba_oncourt_thresholds',
+        what: 'the NBA live-probe logs meet the thresholds declared for on-court players and the stint figure',
         qualifying_rows: 0,
         status: `PENDING — could not read: ${String(e.message || e).slice(0, 120)}`,
     });

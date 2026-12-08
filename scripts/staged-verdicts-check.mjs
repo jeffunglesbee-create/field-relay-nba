@@ -23,8 +23,11 @@
 // A MISSING mustFailOn IS ITSELF A FAILURE. Optional would make it the field
 // nobody fills in, which is how Rule 89's "specify an artifact" became prose.
 
-import { VERDICTS, UEFA_HISTORY_WINDOWS, CFB_NOTE_LABELLED_DAYS, LATE_DEFICIT_SPORTS, squiggleContactSet, squiggleContactStateOf, aflapiContactSet, aflapiContactStateOf, vendorWatchPayload, vendorWatchLogFiles, VENDOR_WATCH_REFUSALS, VENDOR_WATCH_JUDGED, cflAbortRepeatPayload, cflAbortArtifactFiles } from './staged-verdicts.mjs'
-import { readFileSync as _readFileSync } from 'node:fs'
+import { VERDICTS, UEFA_HISTORY_WINDOWS, CFB_NOTE_LABELLED_DAYS, LATE_DEFICIT_SPORTS, squiggleContactSet, squiggleContactStateOf, aflapiContactSet, aflapiContactStateOf, vendorWatchPayload, vendorWatchLogFiles, VENDOR_WATCH_REFUSALS, VENDOR_WATCH_JUDGED, cflAbortRepeatPayload, cflAbortArtifactFiles,
+  NBA_LIVE_U0_MIN_IN_PLAY, NBA_LIVE_U2_MIN_SHARE, NBA_LIVE_LOGS_FROM, nbaLiveLogFiles, parseNbaLiveLog, nbaLivePayload } from './staged-verdicts.mjs'
+import { readFileSync as _readFileSync, readdirSync as _readdirSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
 let pass = 0, fail = 0
 const check = (name, cond, detail = '') => {
@@ -87,6 +90,7 @@ const CAN_PASS = {
   uefa_history_written: { windows: [{ key: 'ucl_history', scored: 186 }, { key: 'uel_history', scored: 186 }, { key: 'uecl_history', scored: 150 }, { key: 'uecl_may_nov', scored: 57 }] },
   cfb_seeder_note: { sinceRows: 58, labelledRows: 5, labelledWithNote: 5 },
   late_deficit_served_live: { led: 2, ledNoStats: 2, ledNoStatsMissing: 0, lateDeficit: 2 },
+  nba_oncourt_thresholds: { logsOnFile: 2, logsUsable: 2, incomplete: [], malformed: [], readings: 14, read: 14, inPlay: 14, logsAllReadable: true, teamReadings: 28, active5: 28, replayMatch: 28 },
   d1_write_provenance: { everEntries: 9, controlEntries: 3, dashEntries: 1, windowHours: 48, gameDaysInWindow: 2, controlAttempted: true },
 }
 // EVERY REGISTERED VERDICT NEEDS A CLEAN PAYLOAD, not just the ones someone
@@ -364,7 +368,7 @@ for (const [id, countKey] of [['afl_finals_tip_in_season', 'finalsInWindow'], ['
   const src = _readFileSync('scripts/verify-staged-items.mjs', 'utf8')
   const i0 = src.indexOf('// ── Check 17'), j0 = src.indexOf('// ── Check 18')
   check('cfb_seeder_note: the executor block is found', i0 > 0 && j0 > i0, `markers ${i0} ${j0}`)
-  check('cfb_seeder_note: the executor says how many checks there are (18)', /const EXPECTED_CHECKS = 18;/.test(src), '')
+  check('cfb_seeder_note: the executor says how many checks there are (19)', /const EXPECTED_CHECKS = 19;/.test(src), '')
   const baseline = /const T_CFB_NOTE_DEPLOY\s*=\s*'([^']+)'/.exec(src)?.[1]
   check('cfb_seeder_note: the baseline is the completion time of deploy run 47180009690, the first deploy carrying commit 9c7b4d1 (2026-12-03 19:31:56)', baseline === '2026-12-03 19:31:56', String(baseline))
   const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor
@@ -420,9 +424,9 @@ for (const [id, countKey] of [['afl_finals_tip_in_season', 'finalsInWindow'], ['
   for (const [name, payload] of bad) check(`late_deficit_served_live: ${name} is FAIL as a malformed payload (nothing is judged), never PASS`, String(v(payload)).startsWith('FAIL') && /not read as counts/.test(String(v(payload))), String(v(payload)))
   // THE EXECUTOR: the real block of scripts/verify-staged-items.mjs against a stubbed get().
   const src = _readFileSync('scripts/verify-staged-items.mjs', 'utf8')
-  const i0 = src.indexOf('// ── Check 18'), j0 = src.indexOf('m.summary = ')
-  check('late_deficit_served_live: the executor block is found, after check 17 and before the summary', i0 > src.indexOf('// ── Check 17') && j0 > i0, `markers ${i0} ${j0}`)
-  check('late_deficit_served_live: the executor says how many checks there are (18)', /const EXPECTED_CHECKS = 18;/.test(src), '')
+  const i0 = src.indexOf('// ── Check 18'), j0 = src.indexOf('// ── Check 19')
+  check('late_deficit_served_live: the executor block is found, after check 17 and before check 19', i0 > src.indexOf('// ── Check 17') && j0 > i0, `markers ${i0} ${j0}`)
+  check('late_deficit_served_live: the executor says how many checks there are (19)', /const EXPECTED_CHECKS = 19;/.test(src), '')
   const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor
   const runBlock = async (get) => {
     const checks = []
@@ -461,5 +465,160 @@ for (const [id, countKey] of [['afl_finals_tip_in_season', 'finalsInWindow'], ['
   const noArray = await runBlock(async (path) => ({ sport: 'epl', error: 'x' }))
   check('late_deficit_served_live executor: an answer with no games array is PENDING "could not read", never PASS and never an empty board', /^PENDING — could not read: .*no games array/.test(noArray.c.status), JSON.stringify(noArray.c))
 }
+// ── nba_oncourt_thresholds: the declared thresholds, the producer's REAL text, and the executor block itself, driven against a real directory ──
+// docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md, "PROBE RESULTS AND PLAN 2026-12-08", section 6: U0 to U2 were declared before any live reading. The verdict is pure; the parser is what reads the producer's text,
+// and a parser written from a description of that text can match a format that does not exist (this file's own header: the staged-claim scanner that matched an invented convention). So it is driven with the two logs
+// the REAL probe wrote (scripts/fixtures/nba-live-log-a-clean.txt and -b-mixed.txt), made by field-laboratory outbox/nba-live-log-fixtures-2026-12-08.mjs, which runs the probe's own `--mode live` against a local relay
+// serving DESIGNED summaries (the client's real final, flipped to in play): the TEXT is the producer's, the games are not ESPN's, and nothing here is evidence for U0 to U2. Then with edits of them that break ONE
+// line each, every edit asserted to apply exactly once and every expectation naming its own reason, so removing one invariant cannot be hidden by a neighbouring one.
+{
+  const verdictFn = VERDICTS.nba_oncourt_thresholds ?? (() => 'NOT REGISTERED')
+  // A verdict that THROWS on a payload is a failed check with a line that names this verdict, not a crash of this file (a crash is BROKE to the mutation harness, not CAUGHT).
+  const v = (payload) => { try { return String(verdictFn(payload)) } catch (e) { return `THREW: ${e.message}` } }
+  check('nba_oncourt_thresholds: the verdict is registered in VERDICTS, so the executor and the claim resolve to the same decision', typeof VERDICTS.nba_oncourt_thresholds === 'function', '')
+  check('nba_oncourt_thresholds: the thresholds are the ones section 6 declared on 2026-12-08 (U0 at least 10 in-play readings, U2 at least 3/4)',
+    NBA_LIVE_U0_MIN_IN_PLAY === 10 && JSON.stringify(NBA_LIVE_U2_MIN_SHARE) === '[3,4]', `${NBA_LIVE_U0_MIN_IN_PLAY} ${JSON.stringify(NBA_LIVE_U2_MIN_SHARE)}`)
+  check('nba_oncourt_thresholds: the log floor is a probe stamp at or after the plan date (2026-12-08), so no live log of the plan is skipped', /^\d{8}T\d{6}Z$/.test(NBA_LIVE_LOGS_FROM) && NBA_LIVE_LOGS_FROM >= '20261208T000000Z', NBA_LIVE_LOGS_FROM)
+  const same = (x, y) => JSON.stringify(x) === JSON.stringify(y)
+  const P = (o = {}) => ({ logsOnFile: 2, logsUsable: 2, incomplete: [], malformed: [], readings: 14, read: 14, inPlay: 14, logsAllReadable: true, teamReadings: 28, active5: 28, replayMatch: 28, ...o })
+  const Z = { logsOnFile: 0, logsUsable: 0, readings: 0, read: 0, inPlay: 0, teamReadings: 0, active5: 0, replayMatch: 0 }
+  for (const [name, payload, want, re] of [
+    ['a clean pair of finished logs (14 in play, 28 of 28 with five active, 28 of 28 replays)', P(), 'PASS', null],
+    ['exactly 10 in-play readings is enough (U0 is "at least 10")', P({ readings: 10, read: 10, inPlay: 10, teamReadings: 20, active5: 20, replayMatch: 20 }), 'PASS', null],
+    ['9 in-play readings is not enough, and U0 gates U1: nothing is concluded even with a miss', P({ readings: 9, read: 9, inPlay: 9, teamReadings: 18, active5: 17, replayMatch: 18 }), 'PENDING', /U0 not met: 9 in-play/],
+    ['U0 counts in-play readings, not readings: 14 readable of which 9 in play', P({ inPlay: 9, active5: 27 }), 'PENDING', /U0 not met: 9 in-play/],
+    ['no log on file', P(Z), 'PENDING', /no finished live log/],
+    ['logs on file and none finished', P({ ...Z, logsOnFile: 2, incomplete: ['a.txt', 'b.txt'] }), 'PENDING', /no finished live log.*a\.txt, b\.txt/],
+    ['a log with an unreadable reading: nothing is concluded although the rest would pass', P({ readings: 15, logsAllReadable: false }), 'PENDING', /not 200 and readable/],
+    ['an unreadable reading and a U1 miss: still nothing concluded (U0 gates U1)', P({ readings: 15, logsAllReadable: false, active5: 20 }), 'PENDING', /not 200 and readable/],
+    ['an unfinished log beside finished passing ones does not block them, and is named', P({ logsOnFile: 3, incomplete: ['c.txt'] }), 'PASS', /1 unfinished and not counted: c\.txt/],
+    ['U1: one team-reading in 28 with four active:true', P({ active5: 27 }), 'FAIL', /U1 fails: 1 of 28/],
+    ['U2: exactly 75 % (21 of 28) holds', P({ replayMatch: 21 }), 'PASS', /75 %/],
+    ['U2: 20 of 28 (71.4 %) fails', P({ replayMatch: 20 }), 'FAIL', /U2 fails: L3 is 71\.4 %/],
+    ['U1 and U2 both failing names both', P({ active5: 26, replayMatch: 10 }), 'FAIL', /U1 fails: 2 of 28.*U2 fails/],
+    ['a malformed log is FAIL even when every count is clean', P({ malformed: ['x.txt: L2 x0'] }), 'FAIL', /x\.txt: L2 x0.*contract/],
+  ]) check(`nba_oncourt_thresholds: ${name} -> ${want}`, String(v(payload)).startsWith(want) && (!re || re.test(String(v(payload)))), String(v(payload)))
+  const { replayMatch: _gone, ...noReplay } = P()
+  for (const [name, payload] of [['a count that is NaN', P({ inPlay: NaN })], ['a negative count', P({ inPlay: -1 })], ['a fractional count', P({ readings: 14.5 })], ['a missing count', noReplay],
+    ['inPlay above read', P({ inPlay: 15 })], ['read above readings', P({ readings: 13 })], ['teamReadings not twice read', P({ teamReadings: 27, active5: 27, replayMatch: 27 })],
+    ['active5 above teamReadings', P({ active5: 29 })], ['replayMatch above teamReadings', P({ replayMatch: 29 })], ['logsUsable above logsOnFile', P({ logsUsable: 3 })],
+    ['incomplete not a list', P({ incomplete: 'a.txt' })], ['malformed not a list', P({ malformed: null })], ['logsAllReadable not a boolean', P({ logsAllReadable: 1 })], ['no payload at all', undefined]])
+    check(`nba_oncourt_thresholds: ${name} is FAIL as a payload that is not counts (nothing is judged), never PASS`, String(v(payload)).startsWith('FAIL') && /not read as counts/.test(String(v(payload))), String(v(payload)))
+
+  // THE PRODUCER'S TEXT, from the two real logs.
+  const A = _readFileSync('scripts/fixtures/nba-live-log-a-clean.txt', 'utf8')
+  const B = _readFileSync('scripts/fixtures/nba-live-log-b-mixed.txt', 'utf8')
+  const edit = (text, from, to) => { const k = text.split(from).length - 1; if (k !== 1) throw new Error(`fixture edit anchor matched ${k} times (expected 1): ${from}`); return text.replace(from, () => to) }
+  const line = (text, start) => text.split('\n').find((l) => l.startsWith(start))
+  const WANT_A = { state: 'ok', inPlay: 12, readings: 12, read: 12, active5: 24, teamReadings: 24, replayMatch: 24 }
+  const WANT_B = { state: 'ok', inPlay: 4, readings: 8, read: 4, active5: 6, teamReadings: 8, replayMatch: 2 }
+  check('nba_oncourt_thresholds parser: the real clean log reads as 12 in play of 12, L2 24 of 24, L3 24 of 24', same(parseNbaLiveLog(A), WANT_A), JSON.stringify(parseNbaLiveLog(A)))
+  check('nba_oncourt_thresholds parser: the real mixed log reads as 4 in play of 8 readings (4 readable), L2 6 of 8, L3 2 of 8', same(parseNbaLiveLog(B), WANT_B), JSON.stringify(parseNbaLiveLog(B)))
+  const cut = A.slice(0, A.indexOf('\n## live counts'))
+  check('nba_oncourt_thresholds parser: the file as the probe leaves it after a sample (no counts section yet) is incomplete, not malformed', parseNbaLiveLog(cut).state === 'incomplete' && cut.length > 500, JSON.stringify(parseNbaLiveLog(cut)))
+  check('nba_oncourt_thresholds parser: an empty file is incomplete', parseNbaLiveLog('').state === 'incomplete', '')
+  check('nba_oncourt_thresholds parser: a CRLF copy of the real log reads the same', same(parseNbaLiveLog(A.replace(/\n/g, '\r\n')), WANT_A), JSON.stringify(parseNbaLiveLog(A.replace(/\n/g, '\r\n'))))
+  // A carriage return is a line end to the regexes' multiline anchors, and it is not removed first: a log whose lines are separated by bare \r reads as the log it is (a strip would turn it into
+  // "incomplete", a run that did not finish, which is named and not counted), and a \r inside a count line ends that line, so the line is not found rather than repaired.
+  check('nba_oncourt_thresholds parser: a copy of the clean log with bare carriage returns between its lines reads the same (never "incomplete")', same(parseNbaLiveLog(A.replace(/\n/g, '\r')), WANT_A), JSON.stringify(parseNbaLiveLog(A.replace(/\n/g, '\r'))))
+  check('nba_oncourt_thresholds parser: a copy of the mixed log with bare carriage returns between its lines reads the same', same(parseNbaLiveLog(B.replace(/\n/g, '\r')), WANT_B), JSON.stringify(parseNbaLiveLog(B.replace(/\n/g, '\r'))))
+  check('nba_oncourt_thresholds parser: a carriage return inside L1 ends the line, so L1 is not found and the log is malformed, not repaired',
+    (() => { const r = parseNbaLiveLog(edit(A, '12 of 12 readings', '12 of\r 12 readings')); return r.state === 'malformed' && /L1 x0/.test(String(r.why)) })(), JSON.stringify(parseNbaLiveLog(edit(A, '12 of 12 readings', '12 of\r 12 readings'))))
+  const L2 = line(A, 'L2 '), L3 = line(A, 'L3 '), L4 = line(A, 'L4 '), L5 = line(A, 'L5 '), COV = line(A, 'coverage:')
+  for (const [name, text, re] of [
+    ['L3 worded differently (a producer that changed its text must be red, not read as "no data")', edit(A, 'L3 replay of Substitution plays equals active', 'L3 replay equals active'), /L3 x0/],
+    ['L2 printed twice', edit(A, L2, `${L2}\n${L2}`), /L2 x2/],
+    ['the coverage line removed', edit(A, `${COV}\n`, ''), /coverage x0/],
+    ['the counts header removed and its lines kept', edit(A, '## live counts\n', ''), /without the "## live counts" header/],
+    ['the coverage line saying 13 readings against L1\'s 12', edit(A, '12 summary readings', '13 summary readings'), /coverage line disagrees/],
+    ['the coverage line saying 25 team-readings against L2\'s 24', edit(A, '24 team-readings; one runner', '25 team-readings; one runner'), /coverage line disagrees/],
+    ['L1 readable above its readings', edit(A, '(200 and readable: 12)', '(200 and readable: 13)'), /L1 is not in-play <= readable <= readings/],
+    ['L1 in play above its readable count', edit(A, 'in play: 12 of 12 readings', 'in play: 13 of 12 readings'), /L1 is not in-play <= readable <= readings/],
+    ['L2, L3 and L4 all counting 25 team-readings for 12 readable readings', edit(edit(edit(edit(A, L2, L2.replace('24 of 24', '24 of 25')), L3, L3.replace('24 of 24', '24 of 25')), L4, L4.replace('24 of 24', '24 of 25')), '24 team-readings; one runner', '25 team-readings; one runner'), /L2 denominator is not two team-readings per readable reading/],
+    ['L3 with a denominator unlike L2\'s', edit(A, L3, L3.replace('24 of 24', '24 of 26')), /L2, L3 and L4 disagree on their denominator/],
+    ['L4 with a denominator unlike L2\'s', edit(A, L4, L4.replace('24 of 24', '24 of 26')), /L2, L3 and L4 disagree on their denominator/],
+    ['L5 with a denominator that is not the readable count', edit(A, L5, L5.replace('12 of 12', '11 of 11')), /L5 denominator is not L1's readable count/],
+    ['L2 numerator above its denominator', edit(A, L2, L2.replace('24 of 24', '25 of 24')), /a numerator is above its denominator/],
+    ['L3 numerator above its denominator', edit(A, L3, L3.replace('24 of 24', '25 of 24')), /a numerator is above its denominator/],
+    ['L4 numerator above its denominator', edit(A, L4, L4.replace('24 of 24', '25 of 24')), /a numerator is above its denominator/],
+    ['L5 numerator above its denominator', edit(A, L5, L5.replace('12 of 12', '13 of 12')), /a numerator is above its denominator/],
+    ['a number beyond a safe integer', edit(A, L2, L2.replace('24 of 24', '99999999999999999999 of 24')), /not a safe integer/],
+  ]) { const r = parseNbaLiveLog(text); check(`nba_oncourt_thresholds parser: ${name} is malformed with its own reason`, r.state === 'malformed' && re.test(String(r.why)), JSON.stringify(r)) }
+
+  // THE PAYLOAD from the logs, and the verdict on what the real parser reads.
+  const pay = (...logs) => nbaLivePayload(logs.map(([f, t]) => ({ f, t })))
+  const pA = pay(['a.txt', A]), pB = pay(['b.txt', B]), pAB = pay(['a.txt', A], ['b.txt', B])
+  const row = (p) => [p.logsOnFile, p.logsUsable, p.readings, p.read, p.inPlay, p.teamReadings, p.active5, p.replayMatch, p.logsAllReadable]
+  check('nba_oncourt_thresholds payload: the clean log alone sums to its own counts, every reading readable', same(row(pA), [1, 1, 12, 12, 12, 24, 24, 24, true]), JSON.stringify(row(pA)))
+  check('nba_oncourt_thresholds payload: two logs are summed, and the one with unreadable readings makes logsAllReadable false', same(row(pAB), [2, 2, 20, 16, 16, 32, 30, 26, false]), JSON.stringify(row(pAB)))
+  const pAC = pay(['a.txt', A], ['c.txt', cut])
+  check('nba_oncourt_thresholds payload: an unfinished log is named and not counted', same(row(pAC), [2, 1, 12, 12, 12, 24, 24, 24, true]) && same(pAC.incomplete, ['c.txt']) && pAC.malformed.length === 0, JSON.stringify(pAC))
+  const pAD = pay(['a.txt', A], ['d.txt', edit(A, 'L3 replay of Substitution plays equals active', 'L3 replay equals active')])
+  check('nba_oncourt_thresholds payload: a malformed log is named with its file and its reason, and is not counted', same(row(pAD), [2, 1, 12, 12, 12, 24, 24, 24, true]) && pAD.malformed.length === 1 && /^d\.txt: .*L3 x0/.test(pAD.malformed[0]) && pAD.incomplete.length === 0, JSON.stringify(pAD))
+  check('nba_oncourt_thresholds end to end: the real clean log alone is PASS', v(pA).startsWith('PASS') && /12 in play of 12 readings/.test(v(pA)), v(pA))
+  check('nba_oncourt_thresholds end to end: the real mixed log alone is PENDING (it holds readings that were not readable)', v(pB).startsWith('PENDING') && /not 200 and readable/.test(v(pB)), v(pB))
+  check('nba_oncourt_thresholds end to end: a malformed log beside the clean one is FAIL, whatever the clean one says', v(pAD).startsWith('FAIL') && /contract/.test(v(pAD)), v(pAD))
+  check('nba_oncourt_thresholds end to end: the clean log with 23 of 24 team-readings at five active is FAIL on U1 (an edit of the real log, counts kept consistent)',
+    (() => { const o = v(pay(['a.txt', edit(A, L2, L2.replace('24 of 24', '23 of 24'))])); return o.startsWith('FAIL') && /U1 fails: 1 of 24/.test(o) })(), '')
+  check('nba_oncourt_thresholds end to end: the clean log with L3 at 18 of 24 (exactly 75 %) is PASS and at 17 of 24 (70.8 %) is FAIL on U2',
+    (() => { const ok = v(pay(['a.txt', edit(A, L3, L3.replace('24 of 24', '18 of 24'))])), no = v(pay(['a.txt', edit(A, L3, L3.replace('24 of 24', '17 of 24'))])); return ok.startsWith('PASS') && no.startsWith('FAIL') && /U2 fails: L3 is 70\.8 %/.test(no) })(), '')
+
+  // WHICH FILES. The probe's own filename shape, at or after the floor; the finals logs, the probe source and look-alikes are not logs.
+  const stamp = (s) => `nba-espn-box-probe-live-${s}.txt`
+  const NAMES = [stamp('20261209T024005Z'), stamp('20261209T002005Z'), stamp('20261208T000000Z'), stamp('20261207T235959Z'), 'nba-espn-box-probe-finals-20261208T154303Z.txt', 'nba-espn-box-probe-2026-12-08.mjs',
+    `${stamp('20261209T002005Z')}.bak`, 'nba-espn-box-probe-live-2026120900200Z.txt', `x${stamp('20261209T002005Z')}`]
+  check('nba_oncourt_thresholds files: only the probe\'s live-log shape at or after the floor, oldest first (a stamp one second before it, the finals log, the probe source and look-alikes are out)',
+    same(nbaLiveLogFiles(NAMES), [stamp('20261208T000000Z'), stamp('20261209T002005Z'), stamp('20261209T024005Z')]), JSON.stringify(nbaLiveLogFiles(NAMES)))
+
+  // THE EXECUTOR: the real block of scripts/verify-staged-items.mjs against a real directory, the way staged-verification.yml lays the laboratory out (lab/outbox/).
+  const src = _readFileSync('scripts/verify-staged-items.mjs', 'utf8')
+  const i0 = src.indexOf('// ── Check 19'), j0 = src.indexOf('m.summary = ')
+  check('nba_oncourt_thresholds executor: the block is found, after check 18 and before the summary', i0 > src.indexOf('// ── Check 18') && j0 > i0, `markers ${i0} ${j0}`)
+  check('nba_oncourt_thresholds executor: the executor says how many checks there are (19)', /const EXPECTED_CHECKS = 19;/.test(src), '')
+  check('nba_oncourt_thresholds executor: the laboratory is read from LAB_DIR, which defaults to lab (the path the workflow checks it out to)', /const LAB_DIR = process\.env\.LAB_DIR \|\| 'lab';/.test(src), '')
+  check('nba_oncourt_thresholds executor: the block only reads (no write, append or remove)', i0 > 0 && !/writeFileSync|appendFileSync|rmSync|unlinkSync|renameSync/.test(src.slice(i0, j0)), '')
+  const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor
+  const runBlock = async (dir, spy = { dirs: [], files: [] }) => {
+    const checks = []
+    const rd = (p) => { spy.dirs.push(p); return _readdirSync(p) }
+    const rf = (p, enc) => { spy.files.push(p); return _readFileSync(p, enc) }
+    await (new AsyncFunction('add', 'readdirSync', 'readFileSync', 'LAB_DIR', 'nbaLiveLogFiles', 'nbaLivePayload', 'nbaOncourtThresholds', 'NBA_LIVE_LOGS_FROM', src.slice(i0, j0)))(c => checks.push(c), rd, rf, dir, nbaLiveLogFiles, nbaLivePayload, VERDICTS.nba_oncourt_thresholds, NBA_LIVE_LOGS_FROM)
+    return { c: checks[0], n: checks.length, spy }
+  }
+  const lab = (files) => { const d = mkdtempSync(join(tmpdir(), 'nba-lab-')); mkdirSync(join(d, 'outbox')); for (const [f, t] of Object.entries(files)) writeFileSync(join(d, 'outbox', f), t); return d }
+  const N1 = stamp('20261209T002005Z'), N2 = stamp('20261209T024005Z'), OLD = stamp('20261207T235959Z')
+  const NOISE = { 'nba-espn-box-probe-finals-20261208T154303Z.txt': 'P1 HOLDS\n', 'nba-espn-box-probe-2026-12-08.mjs': '// the probe\n' }
+  const dirs = []
+  const mk = (files) => { const d = lab({ ...NOISE, ...files }); dirs.push(d); return d }
+  try {
+    for (const [name, files, status, rows, extra] of [
+      ['the clean log and the mixed log, with the finals log and the probe source beside them', { [N1]: A, [N2]: B }, 'PENDING', 16, (c) => same(c.logs, [N1, N2]) && c.logsUsable === 2 && c.logs_from === NBA_LIVE_LOGS_FROM],
+      ['the clean log alone', { [N1]: A }, 'PASS', 12, (c) => same(c.logs, [N1])],
+      ['an empty outbox', {}, 'PENDING', 0, (c) => /no finished live log/.test(c.status) && c.logsOnFile === 0],
+      ['only an unfinished log', { [N1]: cut }, 'PENDING', 0, (c) => same(c.incomplete, [N1])],
+      ['a live log whose L3 line was reworded', { [N1]: edit(A, 'L3 replay of Substitution plays equals active', 'L3 replay equals active') }, 'FAIL', 0, (c) => c.malformed.length === 1],
+      ['an old broken log below the floor beside the clean one: the floor skips it', { [OLD]: 'L1 garbage\n## live counts\n', [N1]: A }, 'PASS', 12, (c) => same(c.logs, [N1])],
+    ]) {
+      const { c, n } = await runBlock(mk(files))
+      check(`nba_oncourt_thresholds executor: ${name} -> ${status}, ${rows} qualifying row(s), one check added`, n === 1 && c.id === 'nba_oncourt_thresholds' && String(c.status).startsWith(status) && c.qualifying_rows === rows && extra(c), JSON.stringify(c))
+    }
+    const d = mk({ [N1]: A, [N2]: B }), seen = { dirs: [], files: [] }
+    await runBlock(d, seen)
+    check('nba_oncourt_thresholds executor: it lists <LAB_DIR>/outbox once and reads each selected log from there, in order, and nothing else',
+      same(seen.dirs, [`${d}/outbox`]) && same(seen.files, [`${d}/outbox/${N1}`, `${d}/outbox/${N2}`]), JSON.stringify(seen))
+    const missing = await runBlock(join(tmpdir(), 'nba-lab-does-not-exist'))
+    check('nba_oncourt_thresholds executor: a laboratory that was not checked out is PENDING "could not read" with no rows, never PASS and never an empty board', missing.n === 1 && missing.c.id === 'nba_oncourt_thresholds' && /^PENDING — could not read: .*ENOENT/.test(missing.c.status) && missing.c.qualifying_rows === 0, JSON.stringify(missing.c))
+  } finally { for (const d of dirs) rmSync(d, { recursive: true, force: true }) }
+
+  // THE WORKFLOWS: the laboratory is checked out where the executor looks, before it runs; the mutation script of this verdict runs in the deploy gate.
+  const wf = _readFileSync('.github/workflows/staged-verification.yml', 'utf8')
+  const iCo = wf.indexOf('repository: jeffunglesbee-create/field-laboratory'), iRun = wf.indexOf('node scripts/verify-staged-items.mjs')
+  const step = iCo > 0 ? wf.slice(wf.lastIndexOf('\n      - ', iCo), wf.indexOf('\n      - ', iCo) < 0 ? undefined : wf.indexOf('\n      - ', iCo)) : ''
+  check('nba_oncourt_thresholds workflow: staged-verification.yml checks the laboratory out before it runs the verifier', iCo > 0 && iRun > iCo, `${iCo} ${iRun}`)
+  check('nba_oncourt_thresholds workflow: that checkout lands in lab/ (the executor\'s LAB_DIR), persists no credentials, and its failure does not stop the other checks',
+    /uses: actions\/checkout@v4/.test(step) && /path: lab\b/.test(step) && /persist-credentials: false/.test(step) && /continue-on-error: true/.test(step), step)
+  check('nba_oncourt_thresholds workflow: deploy.yml runs this verdict\'s mutation script (a guard nobody runs catches nothing)', _readFileSync('.github/workflows/deploy.yml', 'utf8').includes('node scripts/mutate-staged-verdicts-nba-oncourt.mjs'), '')
+}
+
 console.log(fail ? `\n${fail} failed` : `\n${pass} passed`)
 process.exit(fail ? 1 : 0)
