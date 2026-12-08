@@ -1,0 +1,57 @@
+name: GameDO CORS verify
+
+# Dispatch-only, NO schedule. docs/CC-CMD-2026-12-08-gamedo-http-routes-carry-no-cors.md, Task 3. It reads the DEPLOYED relay from a runner (the cloud sandbox cannot reach *.workers.dev) with one
+# POST of `{}` to each of POST /signal/crunch/probe/0, /pin/game/probe/0 and /unpin/game/probe/0, sent with an Origin header as the page sends it, and prints the status and whether the answer carries
+# access-control-allow-origin. The GameDO answers `{}` with 400 before it touches storage (Missing period / Missing subscription / Missing endpoint, read in src/game-do.js), so the read writes nothing.
+# Run it TWICE, in this order: `baseline` before the fix deploys (it goes green only if every route answered and none carries the header: the defect measured), then `after` once the deploy has
+# landed (green only if every route answered 400 and carries `access-control-allow-origin: *`). The two files it commits are kept side by side:
+# outbox/gamedo-cors-verify-baseline-latest.txt and outbox/gamedo-cors-verify-after-latest.txt.
+# scripts/gamedo-cors-verify.mjs: the judgement is pure and its --self-test also runs the whole script against a stub relay; scripts/mutate-gamedo-cors-verify.mjs breaks a copy of it.
+
+on:
+  workflow_dispatch:
+    inputs:
+      label:
+        description: baseline (before the fix deploys) or after (once it has)
+        required: true
+        type: choice
+        options:
+          - baseline
+          - after
+
+permissions:
+  contents: write
+
+# One run at a time: every run writes a fixed-name -latest.txt, so overlapping dispatches would conflict on it.
+concurrency:
+  group: gamedo-cors-verify
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: The instrument proves itself first
+        run: |
+          node scripts/gamedo-cors-verify.mjs --self-test
+          node scripts/mutate-gamedo-cors-verify.mjs
+      - name: Read the deployed relay
+        env:
+          LABEL: ${{ inputs.label }}
+        run: |
+          node scripts/gamedo-cors-verify.mjs "$LABEL" 2>&1 | tee "outbox/gamedo-cors-verify-${LABEL}-latest.txt"
+          exit ${PIPESTATUS[0]}
+      # The repo's one commit-with-retry loop (scripts/probe-commit-retry.sh), as cbbd-limiter-verify.yml calls it: a conflict on a regenerated -latest.txt keeps THIS run's copy, a rebase that cannot
+      # resolve is aborted to a clean branch, a pathspec that matches nothing is skipped, and success is the push itself.
+      - name: Commit the artifact
+        if: always()
+        env:
+          PROBE_AUTHOR_NAME: gamedo-cors-verify
+          PROBE_AUTHOR_EMAIL: actions@github.com
+          PROBE_PATHS: outbox/gamedo-cors-verify-baseline-latest.txt outbox/gamedo-cors-verify-after-latest.txt
+        run: |
+          bash scripts/probe-commit-retry.sh "probe: gamedo cors verify of the deployed relay"

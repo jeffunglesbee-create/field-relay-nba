@@ -1,0 +1,12 @@
+spec: scripts/gamedo-cors-verify.mjs --self-test (its verdict over the rows)
+Z0  AS-DECLARED red cases=[]  control: the script as committed
+V1  AS-DECLARED red cases=[2]  the baseline check removed
+V2  AS-DECLARED red cases=[4, 5]  the after check removed
+V3  AS-DECLARED red cases=[5]  the after check accepts any header
+V4  AS-DECLARED red cases=[6]  the status check removed
+V5  AS-DECLARED red cases=[7]  the label check removed
+V6  AS-DECLARED red cases=[8]  a route with no answer is not reported
+V7  AS-DECLARED red cases=[1, 2, 3, 4, 5, 6, 7, 8]  the exit code inverted
+V8  AS-DECLARED red cases=[]  EQUIVALENT against the stub: the request drops the Origin header
+
+coverage: 9 of 9 runs (7 mutants that must turn a case red, 1 declared equivalent, 1 control); anchors unique and applied: 8 of 8; as declared 9 of 9; scripts/gamedo-cors-verify.mjs untouched

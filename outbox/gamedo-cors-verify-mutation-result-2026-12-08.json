@@ -1,0 +1,123 @@
+{
+  "spec": "gamedo-cors-verify",
+  "rows": [
+    {
+      "id": "Z0",
+      "what": "control: the script as committed",
+      "expected": [],
+      "got": [],
+      "cases": 8,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "V1",
+      "what": "the baseline check removed",
+      "expected": [
+        2
+      ],
+      "got": [
+        2
+      ],
+      "cases": 8,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "V2",
+      "what": "the after check removed",
+      "expected": [
+        4,
+        5
+      ],
+      "got": [
+        4,
+        5
+      ],
+      "cases": 8,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "V3",
+      "what": "the after check accepts any header",
+      "expected": [
+        5
+      ],
+      "got": [
+        5
+      ],
+      "cases": 8,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "V4",
+      "what": "the status check removed",
+      "expected": [
+        6
+      ],
+      "got": [
+        6
+      ],
+      "cases": 8,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "V5",
+      "what": "the label check removed",
+      "expected": [
+        7
+      ],
+      "got": [
+        7
+      ],
+      "cases": 8,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "V6",
+      "what": "a route with no answer is not reported",
+      "expected": [
+        8
+      ],
+      "got": [
+        8
+      ],
+      "cases": 8,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "V7",
+      "what": "the exit code inverted",
+      "expected": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "got": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "cases": 8,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "V8",
+      "what": "EQUIVALENT against the stub: the request drops the Origin header",
+      "expected": [],
+      "got": [],
+      "cases": 8,
+      "verdict": "AS-DECLARED"
+    }
+  ],
+  "anchorsOk": 8,
+  "anchorsNeeded": 8
+}
