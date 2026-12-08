@@ -1,5 +1,15 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-08 (the two STAGED NBA rows have an executor) — Repo guards green again; the verdict waits for tonight's live logs
+
+**Branch:** main · fix in `842e92c` (21:51Z), no `src/` change. **Session doc:** outbox/cc-session-2026-12-08-nba-oncourt-verdict.md. Spec: docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md (addenda "2026-12-08 (evening)" and "2026-12-08 (night)"; its Status block unedited).
+
+- **Relay contract:** none changed. `scripts/verify-staged-items.mjs` check 19, `nba_oncourt_thresholds`, reads the laboratory's `outbox/nba-espn-box-probe-live-<UTC>.txt` logs stamped `20261208T000000Z` or later and writes its verdict into each `outbox/staged-verification-<UTC>.json` (status `PENDING`, `PASS` or `FAIL`; U0 at least 10 in-play readings, U1, U2; U3 and the stint figure stay human decisions).
+- **Client consumers:** none. The verdict reads the laboratory's logs; the client's own change (`4d56897`, the NBA box score from ESPN's summary) is in jubilant-bassoon.
+- **Measured:** `node scripts/staged-verifier-check.mjs` 13 staged claims, 13 resolved; `scripts/staged-verdicts-check.mjs` 427 passed, 0 failed; `scripts/mutate-staged-verdicts-nba-oncourt.mjs` 69 of 69 caught; Repo guards run 48177322012 on `842e92c` `success` (80 of 80 steps); Staged verification run 48177432002 `success`, its entry `PENDING — U0 not met` (no finished live log yet; the artifact shows the laboratory checkout works on a runner); Deploy RELAY Worker run 48179421973 `success`.
+- **Red, found and closed by code:** Repo guards was red on eight consecutive runs, 1340 to 1347, from `0aa16d5` (16:05Z, mine: two STAGED rows with no verifier) at the step "a staged claim names a verifier that exists and runs", about 5 hours 45 minutes. `842e92c` tagged both rows and built the executor; nothing loosened `staged-verifier-check`. The red the entry below records as "Red on main, not from this work (cleared)" is this one.
+- **STAGED (Rule 74):** the U0 to U2 verdict, and under it the client's commit 2 (on-court players) and the fate of the stint figure. Blocked by: no finished `nba-espn-box-probe-live-*` log exists. Unblocked when: the laboratory's `nba-espn-box-probe.yml` live runs armed for 2026-12-09T00:20Z and 02:40Z have committed their logs (about 98 minutes after each starts). Verify: `gh api -X POST repos/jeffunglesbee-create/field-relay-nba/actions/workflows/staged-verification.yml/dispatches -f ref=main`, then read the newest manifest's `nba_oncourt_thresholds` status: done when it no longer starts with `PENDING` and `inPlay` is at least 10.
+
 ## SESSION CLOSE-OUT — 2026-12-08 (the three GameDO HTTP routes and CORS) — built, deployed and read from a runner
 
 **Branch:** main · `src/index.js` changed in `88aca2381`, deployed in run 48179421973 (success, 2026-12-08T23:27Z). **Session doc:** outbox/cc-session-2026-12-08-gamedo-http-cors.md, with its addendum outbox/cc-session-2026-12-08-gamedo-http-cors-after.md (the first was written while the deploy was blocked; the addendum supersedes its "not deployed"). Spec: docs/CC-CMD-2026-12-08-gamedo-http-routes-carry-no-cors.md, Status DONE.
