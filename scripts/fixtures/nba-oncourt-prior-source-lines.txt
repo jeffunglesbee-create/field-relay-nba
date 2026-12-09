@@ -1,0 +1,28 @@
+        const _oc30=buildNBAOncourtContext(_nbaId30,g.home||'',g.away||'');
+// 2026-12-08: keyed by ESPN event id, filled from ESPN's summary. oncourt, homeOncourt and awayOncourt are always [] and homeStintPM and
+// awayStintPM always null (STAGED, see above); foulTrouble is null while ESPN's summary gives no period.
+//   homeStintPM: number,  ← live current-lineup net (home) (STAGED: always null)
+//   awayStintPM: number,  ← live current-lineup net (away) (STAGED: always null)
+      // probe (outbox/nba-espn-box-probe-live-*.txt in field-laboratory) meets U0 to U3 there. buildNBAOncourtContext and RAI Tier 0 print nothing on empty input.
+      homeOncourt:  [],
+      awayOncourt:  [],
+      homeStintPM:  null,
+      awayStintPM:  null,
+// ── buildNBAOncourtContext (Gap 1 display) ────────────────────────────────────
+function buildNBAOncourtContext(nbaId, homeLabel, awayLabel) {
+    const hFmt = bs.homeOncourt.map(p => lastNameOf(p.name)).join('/');
+    const aFmt = bs.awayOncourt.map(p => lastNameOf(p.name)).join('/');
+    const hPM  = bs.homeStintPM != null ? ` (${bs.homeStintPM > 0 ? '+' : ''}${bs.homeStintPM.toFixed(0)})` : '';
+    const aPM  = bs.awayStintPM != null ? ` (${bs.awayStintPM > 0 ? '+' : ''}${bs.awayStintPM.toFixed(0)})` : '';
+  return { homeLineup: hl, awayLineup: al, homeStintNet: null, awayStintNet: null, source: 'espn' };
+      if (liveBS?.homeOncourt?.length && liveBS?.awayOncourt?.length) {
+          homeLineup: liveBS.homeOncourt.map(p => p.name.toLowerCase()),
+          awayLineup: liveBS.awayOncourt.map(p => p.name.toLowerCase()),
+          homeStintNet: liveBS.homeStintPM,  // Gap 2: live unit net
+          awayStintNet: liveBS.awayStintPM,
+        for (const p of [...liveBS.homeOncourt, ...liveBS.awayOncourt]) {
+      homeStintNet: pbpData?.homeStintNet ?? null,
+      awayStintNet: pbpData?.awayStintNet ?? null,
+  function stintLabel(stintNet) {
+  const hStint = stintLabel(rai.homeStintNet);
+  const aStint = stintLabel(rai.awayStintNet);

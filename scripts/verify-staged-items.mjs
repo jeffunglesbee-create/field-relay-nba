@@ -46,7 +46,7 @@ import { closingAfterOpening, soccerOpeningCoverage,
          threadNotesCleanup, d1WriteProvenance, aflRoundInSeason, aflFinalsTip, aflRegularTip, squiggleContactSet, squiggleContactStateOf, aflapiContactSet, aflapiContactStateOf, uefaHistoryWritten, UEFA_HISTORY_WINDOWS,
          oddsBudgetCharging, vendorWatchWindowAligned, vendorWatchPayload, vendorWatchLogFiles,
          cflAbortRepeatLosesNothing, cflAbortRepeatPayload, cflAbortArtifactFiles, deployCommitResults, cfbSeederNote, CFB_NOTE_LABELLED_DAYS, lateDeficitServed, LATE_DEFICIT_SPORTS,
-         nbaOncourtThresholds, nbaLivePayload, nbaLiveLogFiles, NBA_LIVE_LOGS_FROM } from './staged-verdicts.mjs';
+         nbaOncourtThresholds, nbaOncourtTerminal, nbaOncourtRetirable, summarizeServedPage, nbaLivePayload, nbaLiveLogFiles, NBA_LIVE_LOGS_FROM } from './staged-verdicts.mjs';
 
 const RELAY = 'https://field-relay-nba.jeffunglesbee.workers.dev';
 // Check 19 reads files the laboratory's probe workflow commits to field-laboratory outbox/. staged-verification.yml checks the laboratory out to this directory; `lab` is its `path:` and is pinned there by
@@ -1041,10 +1041,24 @@ try {
 // ── Check 19: the NBA on-court and stint-figure features, thresholds U0 to U2 (docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md, section 6 of "PROBE RESULTS AND PLAN 2026-12-08", the two STAGED rows) ──
 // Files, not D1 or the relay: the lab's nba-espn-box-probe workflow commits one log per `--mode live` run to field-laboratory outbox/, and staged-verification.yml checks the lab out into LAB_DIR. Every log
 // stamped at or after NBA_LIVE_LOGS_FROM is read and its five L lines summed, as the section's own command does. Off a game night this reads PENDING ("no finished live log"), which is its honest state.
+// THE TERMINAL STATE (task R2 of the 2026-12-09 entry): the logs are committed for good, so once U0 held and U1 failed the thresholds read FAIL for as long as the log exists, and section 6's answer to that FAIL
+// is the client retire commit. In that branch only, the client's served page is read once and nbaOncourtTerminal decides: FAIL while the page names any of the eight retired identifiers, "PASS — retired" once it names
+// none, and the thresholds' FAIL with the reason appended when the page cannot be read or is not the app's page (never PASS). Every other state is the thresholds' own, and no page is read.
+const CLIENT_PAGE = 'https://jubilant-bassoon.jeffunglesbee.workers.dev/';
+const readServedPage = async () => {
+    try {
+        const res = await fetch(CLIENT_PAGE, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(30000) });
+        const buf = new Uint8Array(await res.arrayBuffer());
+        return summarizeServedPage({ http: res.status, bytes: buf.byteLength, text: new TextDecoder('utf-8').decode(buf) });
+    } catch (e) {
+        return { error: String(e?.message || e).slice(0, 120) };
+    }
+};
 try {
     const dir = `${LAB_DIR}/outbox`;
     const files = nbaLiveLogFiles(readdirSync(dir));
     const p = nbaLivePayload(files.map((f) => ({ f, t: readFileSync(`${dir}/${f}`, 'utf8') })));
+    const served = nbaOncourtRetirable(nbaOncourtThresholds(p)) ? await readServedPage() : null;
     add({
         id: 'nba_oncourt_thresholds',
         what: "the NBA live-probe logs meet the thresholds declared for on-court players and the stint figure: U0 enough in-play readings, U1 five active:true on every team-reading, U2 the Substitution replay agrees with active on at least 75 %",
@@ -1052,8 +1066,10 @@ try {
         ...p,
         logs: files,
         logs_from: NBA_LIVE_LOGS_FROM,
-        coverage: `read ${p.logsUsable} of ${p.logsOnFile} live log(s) in ${dir} stamped ${NBA_LIVE_LOGS_FROM} or later (a log with no counts section is a run that did not finish and is named, not counted); counts are summed over the finished logs; each log is one runner's readings of ESPN's summary through the relay; NOT covered: any browser, the client's own parse`,
-        status: nbaOncourtThresholds(p),
+        served_url: CLIENT_PAGE,
+        served_page: served,
+        coverage: `read ${p.logsUsable} of ${p.logsOnFile} live log(s) in ${dir} stamped ${NBA_LIVE_LOGS_FROM} or later (a log with no counts section is a run that did not finish and is named, not counted); counts are summed over the finished logs; each log is one runner's readings of ESPN's summary through the relay; ${served ? `the served page ${CLIENT_PAGE} was read once from this runner (the thresholds are at the retire state)` : 'the served page was not read (the thresholds are not at the retire state)'}; NOT covered: any browser, a copy held by a service worker, the client's own parse`,
+        status: nbaOncourtTerminal(p, served),
     });
 } catch (e) {
     add({

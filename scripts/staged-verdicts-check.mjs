@@ -24,10 +24,13 @@
 // nobody fills in, which is how Rule 89's "specify an artifact" became prose.
 
 import { VERDICTS, UEFA_HISTORY_WINDOWS, CFB_NOTE_LABELLED_DAYS, LATE_DEFICIT_SPORTS, squiggleContactSet, squiggleContactStateOf, aflapiContactSet, aflapiContactStateOf, vendorWatchPayload, vendorWatchLogFiles, VENDOR_WATCH_REFUSALS, VENDOR_WATCH_JUDGED, cflAbortRepeatPayload, cflAbortArtifactFiles,
-  NBA_LIVE_U0_MIN_IN_PLAY, NBA_LIVE_U2_MIN_SHARE, NBA_LIVE_LOGS_FROM, nbaLiveLogFiles, parseNbaLiveLog, nbaLivePayload } from './staged-verdicts.mjs'
+  NBA_LIVE_U0_MIN_IN_PLAY, NBA_LIVE_U2_MIN_SHARE, NBA_LIVE_LOGS_FROM, nbaLiveLogFiles, parseNbaLiveLog, nbaLivePayload,
+  nbaOncourtThresholds, nbaOncourtTerminal, nbaOncourtRetirable, summarizeServedPage, countRetiredNames, NBA_RETIRED_NAMES, NBA_SERVED_MIN_BYTES, NBA_ONCOURT_RETIRABLE } from './staged-verdicts.mjs'
 import { readFileSync as _readFileSync, readdirSync as _readdirSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import http from 'node:http'
+import { gzipSync } from 'node:zlib'
 
 let pass = 0, fail = 0
 const check = (name, cond, detail = '') => {
@@ -570,6 +573,79 @@ for (const [id, countKey] of [['afl_finals_tip_in_season', 'finalsInWindow'], ['
   check('nba_oncourt_thresholds files: only the probe\'s live-log shape at or after the floor, oldest first (a stamp one second before it, the finals log, the probe source and look-alikes are out)',
     same(nbaLiveLogFiles(NAMES), [stamp('20261208T000000Z'), stamp('20261209T002005Z'), stamp('20261209T024005Z')]), JSON.stringify(nbaLiveLogFiles(NAMES)))
 
+  // THE TERMINAL STATE, pure: nbaOncourtTerminal(p, served) (task R2 of the 2026-12-09 entry of the CC-CMD). The thresholds FAIL (U0 held, U1 or U2 failed) is section 6's decision to retire, and a log is never deleted, so that FAIL
+  // would read every day for good; the retire is read from the client's served page, never set by a constant. The eight names, the sizes and the real lines below are WRITTEN OUT here, not read from the module under test:
+  // a loop over the module's own list loses a dropped name along with its test.
+  const EIGHT = ['buildNBAOncourtContext', 'homeOncourt', 'awayOncourt', 'homeStintPM', 'awayStintPM', 'homeStintNet', 'awayStintNet', 'stintLabel']
+  // THE REAL LINES: the 28 lines of the client's index.html at jubilant-bassoon 7e392f7c (the commit just before the retire) that hold any of the eight, byte-identical to `grep -a -E 'a|b|...' index.html` over that file
+  // (cmp, 2026-12-09). The counts below are what field-laboratory's runner printed for that WHOLE file (served-page-names run 48251398891, control column): 4 6 6 7 7 5 5 3 = 43. The lines keep the real code's own shapes
+  // (calls, object keys, a function head, a template, non-ASCII text), which a designed page does not. NOT covered by this fixture: the served build's own text (the bundle is not minified, so the names survive it,
+  // scripts/build-bundle.mjs `minify: false`; the laboratory's run read 0 on the served page itself).
+  const FIX = _readFileSync('scripts/fixtures/nba-oncourt-prior-source-lines.txt', 'utf8')
+  const REAL_COUNTS = { buildNBAOncourtContext: 4, homeOncourt: 6, awayOncourt: 6, homeStintPM: 7, awayStintPM: 7, homeStintNet: 5, awayStintNet: 5, stintLabel: 3 }
+  const ZERO = Object.fromEntries(EIGHT.map((n) => [n, 0]))
+  check('nba_oncourt_thresholds terminal names: the eight identifiers are the CC-CMD\'s, in its order (written out here, not read from the module)', same(NBA_RETIRED_NAMES, EIGHT), JSON.stringify(NBA_RETIRED_NAMES))
+  check('nba_oncourt_thresholds terminal names: none is inside another, so counting each and summing is the count of the alternation the runner used', EIGHT.every((a) => EIGHT.every((b) => a === b || !b.includes(a))), '')
+  check('nba_oncourt_thresholds terminal counts: the 28 real lines count as the runner counted the whole file (4 6 6 7 7 5 5 3, 43 in all)', same(countRetiredNames(FIX), REAL_COUNTS) && FIX.trimEnd().split('\n').length === 28 && Object.values(countRetiredNames(FIX)).reduce((s, x) => s + x, 0) === 43, JSON.stringify(countRetiredNames(FIX)))
+  check('nba_oncourt_thresholds terminal counts: a page with none of them counts zero for each, in any other case or as a bare "oncourt" or "stint" too (the CC-CMD\'s list is the contract), and so does an empty string',
+    same(countRetiredNames('<title>FIELD</title> homeoncourt HOMEONCOURT oncourt stint Stint stintlabel buildNbaOncourtContext'), ZERO) && same(countRetiredNames(''), ZERO), JSON.stringify(countRetiredNames('homeoncourt')))
+  check('nba_oncourt_thresholds terminal counts: every occurrence counts, inside a longer identifier too (as grep -o does), each under its own name only', same(countRetiredNames('xhomeOncourtY homeOncourt;homeOncourt'), { ...ZERO, homeOncourt: 3 }), JSON.stringify(countRetiredNames('xhomeOncourtY homeOncourt;homeOncourt')))
+  check('nba_oncourt_thresholds terminal counts: a body that was not read as text is an error, never a count of zero', [undefined, null, 5, {}, ['homeOncourt'], Buffer.from('x'), { split: () => ['a', 'b'] }, new String('homeOncourt')].every((x) => { try { countRetiredNames(x); return false } catch (e) { return e instanceof TypeError } }), '')
+  const sm = (text, o = {}) => summarizeServedPage({ http: 200, bytes: 2146595, text, ...o })
+  const PG = (extra = '') => `<!doctype html><title>FIELD — scores</title>\nconst SW_VERSION = "2026-12-09c";\n${extra}`
+  check('nba_oncourt_thresholds terminal summary: a page titled FIELD with an SW_VERSION reads as such, the status and the bytes kept as given, and the eight counted', same(sm(PG()), { http: 200, bytes: 2146595, titled: true, sw: '2026-12-09c', counts: ZERO }), JSON.stringify(sm(PG())))
+  check('nba_oncourt_thresholds terminal summary: SW_VERSION is read in both quote forms and the FIRST one is kept, as the laboratory\'s workflow reads it (head -1)', sm("const SW_VERSION = '2026-12-09c';\nSW_VERSION = '2026-01-01a'").sw === '2026-12-09c' && sm('SW_VERSION = "2026-12-10"').sw === '2026-12-10', '')
+  check('nba_oncourt_thresholds terminal summary: a page not titled FIELD is not titled, and a page with no SW_VERSION has sw null', sm('<title>Error 1015</title> SW_VERSION = "2026-12-09c"').titled === false && sm('<title>FIELD</title> SW_VERSIONS = "2026-12-09c"').sw === null, '')
+  check('nba_oncourt_thresholds terminal summary: a body that was not read as text is { error } with nothing else, never counts of zero', (() => { const r = summarizeServedPage({ http: 200, bytes: 5, text: undefined }); return same(Object.keys(r), ['error']) && typeof r.error === 'string' })(), '')
+  const PR = P({ active5: 27 }) // U0 holds (14 in play of 14) and U1 fails (27 of 28): the thresholds' own FAIL, the one state the terminal state is entered from
+  const GOOD = { http: 200, bytes: 2146595, titled: true, sw: '2026-12-09c', counts: ZERO }
+  const t = (p, s) => { try { return String(nbaOncourtTerminal(p, s)) } catch (e) { return `THREW: ${e.message}` } }
+  const baseOf = (p) => String(nbaOncourtThresholds(p))
+  check('nba_oncourt_thresholds terminal: the registered verdict IS the terminal one, so the claim and the executor decide with the same function', VERDICTS.nba_oncourt_thresholds === nbaOncourtTerminal, '')
+  check('nba_oncourt_thresholds terminal: only the FAIL where U0 held (U1 or U2 failing) is the retire state; PENDING, PASS and the FAILs for logs that cannot be read as counts are not',
+    nbaOncourtRetirable(baseOf(PR)) && nbaOncourtRetirable(baseOf(P({ replayMatch: 20 }))) && nbaOncourtRetirable(baseOf(P({ active5: 26, replayMatch: 10 })))
+    && !nbaOncourtRetirable(baseOf(P())) && !nbaOncourtRetirable(baseOf(P({ inPlay: 9, active5: 27 }))) && !nbaOncourtRetirable(baseOf(P(Z))) && !nbaOncourtRetirable(baseOf(P({ malformed: ['x.txt: L2 x0'] }))) && !nbaOncourtRetirable(baseOf(P({ inPlay: NaN }))) && !nbaOncourtRetirable(baseOf(undefined))
+    && NBA_ONCOURT_RETIRABLE === 'FAIL — U0 holds (' && baseOf(PR).startsWith(NBA_ONCOURT_RETIRABLE), baseOf(PR))
+  for (const [name, p, s, want, yes, no] of [
+    ['U0 held, U1 failed, and the served page names none of the eight', PR, GOOD, 'PASS — retired: U0 holds (',
+      [/U1 fails: 1 of 28 team-readings do not have five active:true; the served page \(HTTP 200, 2146595 bytes, SW_VERSION 2026-12-09c\) names 0 of the 8 retired identifiers \(buildNBAOncourtContext, homeOncourt, awayOncourt, homeStintPM, awayStintPM, homeStintNet, awayStintNet, stintLabel\)\. Covers one read of the served page from one runner, case-sensitive; NOT covered: a page held by a browser or a service worker, the relay$/], [/Section 6 decides it/, /NOT confirmed/, /FAIL/]],
+    ['U0 held, U2 failed (L3 20 of 28), and the served page names none', P({ replayMatch: 20 }), GOOD, 'PASS — retired: U0 holds (', [/U2 fails: L3 is 71\.4 %, below 75 %; the served page/], [/U1 fails/]],
+    ['U0 held, U1 and U2 both failed, and the served page names none: both are kept in the line', P({ active5: 26, replayMatch: 10 }), GOOD, 'PASS — retired: U0 holds (', [/U1 fails: 2 of 28.*U2 fails/], []],
+    ['the served page names all eight, as the 28 real lines do', PR, { ...GOOD, counts: REAL_COUNTS }, 'FAIL — U0 holds (',
+      [/the retire was decided and the served page still names 8 of the 8 retired identifiers \(buildNBAOncourtContext x4, homeOncourt x6, awayOncourt x6, homeStintPM x7, awayStintPM x7, homeStintNet x5, awayStintNet x5, stintLabel x3; HTTP 200, 2146595 bytes, SW_VERSION 2026-12-09c\): it was undone or never served$/], [/Section 6 decides it/, /PASS/]],
+  ]) { const out = t(p, s); check(`nba_oncourt_thresholds terminal: ${name} -> ${want.split(' ')[0]}`, out.startsWith(want) && yes.every((re) => re.test(out)) && no.every((re) => !re.test(out)), out) }
+  for (const n of EIGHT) {
+    const out = t(PR, { ...GOOD, counts: { ...ZERO, [n]: 1 } })
+    check(`nba_oncourt_thresholds terminal: the served page naming only ${n}, once, is FAIL and names it (and no other)`, out.startsWith('FAIL — U0 holds (') && out.includes(`still names 1 of the 8 retired identifiers (${n} x1; HTTP 200, 2146595 bytes, SW_VERSION 2026-12-09c)`), out)
+  }
+  // The states the terminal state does not touch: the thresholds' own text, character for character, whatever the page says and whether or not one was read.
+  for (const [name, p] of [['a clean pair of finished logs (PASS)', P()], ['9 in play (PENDING, U0 not met)', P({ inPlay: 9, active5: 27 })], ['no finished log (PENDING)', P({ ...Z, logsOnFile: 2, incomplete: ['a.txt', 'b.txt'] })],
+    ['an unreadable reading (PENDING)', P({ readings: 15, logsAllReadable: false })], ['a malformed log (FAIL, the contract between probe and verdict)', P({ malformed: ['x.txt: L2 x0'] })], ['counts that are not counts (FAIL)', P({ inPlay: NaN })], ['no payload at all', undefined]])
+    for (const [pn, s] of [['a page naming none', GOOD], ['a page naming all eight', { ...GOOD, counts: REAL_COUNTS }], ['no page', undefined], ['a failed read', { error: 'terminated' }]])
+      check(`nba_oncourt_thresholds terminal untouched: ${name} reads exactly as the thresholds read it, given ${pn}`, t(p, s) === baseOf(p) && !/retired|NOT confirmed/.test(t(p, s)), t(p, s))
+  // When the page is not (or not demonstrably) read, the thresholds' FAIL stays, text first, and the reason follows. Never PASS, never PENDING.
+  const NOTCONF = /— and the retire is NOT confirmed: /
+  const bad = (counts) => ({ ...GOOD, counts })
+  const { stintLabel: _s, ...ZERO_SEVEN } = ZERO
+  for (const [name, s, re] of [
+    ['no page given (undefined)', undefined, /the served page was not read$/], ['no page given (null)', null, /the served page was not read$/],
+    ['an empty object, which is not a read', {}, /not the app's page \(HTTP undefined, undefined bytes against a floor of 1000000/], ['a read that failed', { error: 'terminated' }, /the served page could not be read \(terminated\)$/],
+    ['HTTP 404 on an otherwise good page', { ...GOOD, http: 404 }, /HTTP 404, 2146595 bytes/], ['HTTP 503', { ...GOOD, http: 503 }, /HTTP 503/], ['HTTP 301', { ...GOOD, http: 301 }, /HTTP 301/],
+    ['HTTP given as the string "200"', { ...GOOD, http: '200' }, /HTTP 200, 2146595 bytes/],
+    ['999999 bytes, one under the floor', { ...GOOD, bytes: 999999 }, /999999 bytes against a floor of 1000000/], ['0 bytes', { ...GOOD, bytes: 0 }, /0 bytes/], ['bytes as a string', { ...GOOD, bytes: '2146595' }, /2146595 bytes/],
+    ['bytes NaN', { ...GOOD, bytes: NaN }, /NaN bytes/], ['bytes missing', { ...GOOD, bytes: undefined }, /undefined bytes/], ['a page not titled FIELD', { ...GOOD, titled: false }, /<title>FIELD present: false/],
+    ['titled as a truthy non-boolean', { ...GOOD, titled: 1 }, /<title>FIELD present: 1/], ['no SW_VERSION (null)', { ...GOOD, sw: null }, /SW_VERSION: null/], ['SW_VERSION as a number', { ...GOOD, sw: 20261209 }, /SW_VERSION: 20261209/],
+    ['no counts', bad(undefined), /the eight counts were not read as counts/], ['counts null', bad(null), /not read as counts/], ['counts a string', bad('0'), /not read as counts/], ['counts an empty object (no name has a count)', bad({}), /not read as counts/],
+    ['seven of the eight counts (stintLabel missing)', bad(ZERO_SEVEN), /not read as counts/], ['a NaN count', bad({ ...ZERO, homeOncourt: NaN }), /not read as counts/], ['a negative count', bad({ ...ZERO, homeOncourt: -1 }), /not read as counts/],
+    ['a fractional count', bad({ ...ZERO, homeOncourt: 0.5 }), /not read as counts/], ['a count given as the string "0"', bad({ ...ZERO, stintLabel: '0' }), /not read as counts/], ['an infinite count', bad({ ...ZERO, awayOncourt: Infinity }), /not read as counts/], ['a count beyond a safe integer', bad({ ...ZERO, awayOncourt: 1e300 }), /not read as counts/],
+  ]) { const out = t(PR, s); check(`nba_oncourt_thresholds terminal: ${name} -> the thresholds' FAIL stays with the reason, never PASS and never PENDING`, out.startsWith(baseOf(PR)) && NOTCONF.test(out) && re.test(out) && !out.includes('PASS') && !out.startsWith('PENDING'), out) }
+  // Exactly one way to PASS: of the 2^5 = 32 combinations of a status, a size, a title, an SW_VERSION and a count, only the clean one is PASS, and the floor is inclusive.
+  const combos = []
+  for (const http of [200, 404]) for (const bytes of [999999, 1000000]) for (const titled of [true, false]) for (const sw of ['2026-12-09c', null]) for (const counts of [ZERO, { ...ZERO, stintLabel: 1 }]) combos.push({ http, bytes, titled, sw, counts })
+  const passes = combos.filter((s) => t(PR, s).startsWith('PASS'))
+  check('nba_oncourt_thresholds terminal: of the 32 combinations of status, size, title, SW_VERSION and counts, exactly one is PASS (200, 1000000 bytes, titled, with an SW_VERSION, zero names), and the floor is inclusive',
+    combos.length === 32 && passes.length === 1 && same(passes[0], { http: 200, bytes: 1000000, titled: true, sw: '2026-12-09c', counts: ZERO }), JSON.stringify(passes))
+
   // THE EXECUTOR: the real block of scripts/verify-staged-items.mjs against a real directory, the way staged-verification.yml lays the laboratory out (lab/outbox/).
   const src = _readFileSync('scripts/verify-staged-items.mjs', 'utf8')
   const i0 = src.indexOf('// ── Check 19'), j0 = src.indexOf('m.summary = ')
@@ -577,12 +653,25 @@ for (const [id, countKey] of [['afl_finals_tip_in_season', 'finalsInWindow'], ['
   check('nba_oncourt_thresholds executor: the executor says how many checks there are (19)', /const EXPECTED_CHECKS = 19;/.test(src), '')
   check('nba_oncourt_thresholds executor: the laboratory is read from LAB_DIR, which defaults to lab (the path the workflow checks it out to)', /const LAB_DIR = process\.env\.LAB_DIR \|\| 'lab';/.test(src), '')
   check('nba_oncourt_thresholds executor: the block only reads (no write, append or remove)', i0 > 0 && !/writeFileSync|appendFileSync|rmSync|unlinkSync|renameSync/.test(src.slice(i0, j0)), '')
+  // THE NAMES THE BLOCK USES MUST BE THE VERIFIER'S OWN. The block below runs with its dependencies handed in by name, so a name missing from the verifier's import line would not show in those runs: on the runner it
+  // would be a ReferenceError inside the block's try, read as "PENDING — could not read". So the import line and the module constant the block uses are read from the source.
+  const importLine = /import \{([^}]*)\} from '\.\/staged-verdicts\.mjs';/.exec(src)
+  const imported = importLine ? importLine[1].split(',').map((x) => x.trim()).filter(Boolean) : []
+  for (const nm of ['nbaOncourtThresholds', 'nbaOncourtTerminal', 'nbaOncourtRetirable', 'summarizeServedPage', 'nbaLivePayload', 'nbaLiveLogFiles', 'NBA_LIVE_LOGS_FROM'])
+    check(`nba_oncourt_thresholds executor: ${nm} is imported from ./staged-verdicts.mjs by the verifier itself (the block's tests hand it in, so only the import line shows the real file has it)`, imported.includes(nm), JSON.stringify(imported))
+  check('nba_oncourt_thresholds executor: UA is a module constant of the verifier (the block uses it, and the tests hand one in)', /^const UA = '/m.test(src), '')
   const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor
-  const runBlock = async (dir, spy = { dirs: [], files: [] }) => {
+  // `UA` and `fetch` are parameters of the block's function, so the block reads whatever this file hands it and never the network (the real-HTTP row below hands it a fetch that goes to a local server). Every call
+  // to `fetch` is recorded. A state that must not read the page is given a fetch that throws, and the count of calls is asserted as well, so a read that is attempted and swallowed is still seen.
+  const TEST_UA = 'staged-verdicts-check/1'
+  const FETCH_NEVER = async () => { throw new Error('the served page must not be read in this state') }
+  const runBlock = async (dir, spy = { dirs: [], files: [] }, fetchImpl = FETCH_NEVER) => {
     const checks = []
+    spy.fetches = []
     const rd = (p) => { spy.dirs.push(p); return _readdirSync(p) }
     const rf = (p, enc) => { spy.files.push(p); return _readFileSync(p, enc) }
-    await (new AsyncFunction('add', 'readdirSync', 'readFileSync', 'LAB_DIR', 'nbaLiveLogFiles', 'nbaLivePayload', 'nbaOncourtThresholds', 'NBA_LIVE_LOGS_FROM', src.slice(i0, j0)))(c => checks.push(c), rd, rf, dir, nbaLiveLogFiles, nbaLivePayload, VERDICTS.nba_oncourt_thresholds, NBA_LIVE_LOGS_FROM)
+    const ft = (url, init) => { spy.fetches.push({ url, init }); return fetchImpl(url, init) }
+    await (new AsyncFunction('add', 'readdirSync', 'readFileSync', 'LAB_DIR', 'UA', 'fetch', 'nbaLiveLogFiles', 'nbaLivePayload', 'nbaOncourtThresholds', 'nbaOncourtTerminal', 'nbaOncourtRetirable', 'summarizeServedPage', 'NBA_LIVE_LOGS_FROM', src.slice(i0, j0)))(c => checks.push(c), rd, rf, dir, TEST_UA, ft, nbaLiveLogFiles, nbaLivePayload, nbaOncourtThresholds, nbaOncourtTerminal, nbaOncourtRetirable, summarizeServedPage, NBA_LIVE_LOGS_FROM)
     return { c: checks[0], n: checks.length, spy }
   }
   const lab = (files) => { const d = mkdtempSync(join(tmpdir(), 'nba-lab-')); mkdirSync(join(d, 'outbox')); for (const [f, t] of Object.entries(files)) writeFileSync(join(d, 'outbox', f), t); return d }
@@ -599,15 +688,70 @@ for (const [id, countKey] of [['afl_finals_tip_in_season', 'finalsInWindow'], ['
       ['a live log whose L3 line was reworded', { [N1]: edit(A, 'L3 replay of Substitution plays equals active', 'L3 replay equals active') }, 'FAIL', 0, (c) => c.malformed.length === 1],
       ['an old broken log below the floor beside the clean one: the floor skips it', { [OLD]: 'L1 garbage\n## live counts\n', [N1]: A }, 'PASS', 12, (c) => same(c.logs, [N1])],
     ]) {
-      const { c, n } = await runBlock(mk(files))
-      check(`nba_oncourt_thresholds executor: ${name} -> ${status}, ${rows} qualifying row(s), one check added`, n === 1 && c.id === 'nba_oncourt_thresholds' && String(c.status).startsWith(status) && c.qualifying_rows === rows && extra(c), JSON.stringify(c))
+      const { c, n, spy: sp } = await runBlock(mk(files))
+      check(`nba_oncourt_thresholds executor: ${name} -> ${status}, ${rows} qualifying row(s), one check added, no page read`, n === 1 && c.id === 'nba_oncourt_thresholds' && String(c.status).startsWith(status) && c.qualifying_rows === rows && extra(c)
+        && sp.fetches.length === 0 && c.served_page === null && c.served_url === 'https://jubilant-bassoon.jeffunglesbee.workers.dev/' && /the served page was not read \(the thresholds are not at the retire state\)/.test(c.coverage), JSON.stringify(c))
+    }
+
+    // THE TERMINAL STATE through the executor: the one state in which the page is read. RET is the real clean log with one team-reading short of five active (23 of 24): U0 holds (12 in play of 12) and U1 fails,
+    // the thresholds' own FAIL. The pages are designed (a title, an SW_VERSION, a body over the floor with a three-byte character in it, so that bytes and characters differ) or are the 28 real lines; the sizes are written out.
+    const RET = edit(A, L2, L2.replace('24 of 24', '23 of 24'))
+    const PAGE = (names = '') => `<!doctype html><html><head><title>FIELD — scores</title></head><body><script>\nconst SW_VERSION = "2026-12-09c";\n${names}\n// ← ${'x'.repeat(1100000)}\n</script></body></html>\n`
+    const BODY0 = PAGE(), BODY43 = PAGE(FIX)
+    const answer = (body, status = 200) => async () => new Response(body, { status })
+    // A block that THROWS (a mutated executor) is a failed row with its own line, not a crash of this file: a crash is BROKE to the mutation harness, not CAUGHT.
+    const retire = async (fetchImpl) => { try { return await runBlock(mk({ [N1]: RET }), undefined, fetchImpl) } catch (e) { return { c: { id: 'nba_oncourt_thresholds', status: `THREW: ${e.message}`, qualifying_rows: -1 }, n: -1, spy: { fetches: [], dirs: [], files: [] } } } }
+    const CLIENT = 'https://jubilant-bassoon.jeffunglesbee.workers.dev/'
+    {
+      const r = await retire(answer(BODY0)), f = r.spy.fetches[0]
+      check('nba_oncourt_thresholds executor: U0 held, U1 failed and the served page names none of the eight -> PASS — retired, the page read once from the client\'s URL with the client\'s headers and a timeout, the evidence kept',
+        r.n === 1 && String(r.c.status).startsWith('PASS — retired: U0 holds (') && r.spy.fetches.length === 1 && f?.url === CLIENT && r.c.served_url === CLIENT && f?.init?.headers?.['User-Agent'] === TEST_UA && f?.init?.signal instanceof AbortSignal && !f.init.signal.aborted
+        && r.c.served_page?.http === 200 && r.c.served_page?.bytes === Buffer.byteLength(BODY0) && r.c.served_page?.bytes !== BODY0.length && r.c.served_page?.titled === true && r.c.served_page?.sw === '2026-12-09c' && same(r.c.served_page?.counts, ZERO)
+        && r.c.qualifying_rows === 12 && r.c.id === 'nba_oncourt_thresholds' && /the served page https:\/\/jubilant-bassoon\.jeffunglesbee\.workers\.dev\/ was read once from this runner \(the thresholds are at the retire state\)/.test(r.c.coverage), JSON.stringify(r.c))
+      const r2 = await retire(answer(BODY43))
+      check('nba_oncourt_thresholds executor: the served page naming the eight (the 28 real lines, 43 occurrences) -> FAIL with each count, the thresholds\' finding first, and the counts kept as evidence',
+        r2.n === 1 && String(r2.c.status).startsWith('FAIL — U0 holds (') && /still names 8 of the 8 retired identifiers \(buildNBAOncourtContext x4, homeOncourt x6, awayOncourt x6, homeStintPM x7, awayStintPM x7, homeStintNet x5, awayStintNet x5, stintLabel x3; HTTP 200, \d+ bytes, SW_VERSION 2026-12-09c\)/.test(r2.c.status)
+        && same(r2.c.served_page?.counts, REAL_COUNTS) && r2.c.served_page?.bytes === Buffer.byteLength(BODY43), JSON.stringify(r2.c))
+    }
+    for (const [name, impl, re] of [
+      ['the read throws (fetch failed)', async () => { throw new TypeError('fetch failed') }, /the served page could not be read \(fetch failed\)/],
+      ['the read is aborted by the timeout', async () => { throw new DOMException('The operation was aborted due to timeout', 'TimeoutError') }, /could not be read \(The operation was aborted due to timeout\)/],
+      ['the read throws before it returns (not async)', () => { throw new Error('synchronous refusal') }, /could not be read \(synchronous refusal\)/],
+      ['the body cannot be read to its end', async () => ({ status: 200, arrayBuffer: async () => { throw new TypeError('terminated') } }), /could not be read \(terminated\)/],
+      ['HTTP 503 with the right body', answer(BODY0, 503), /HTTP 503, \d+ bytes against a floor of 1000000/],
+      ['HTTP 404 with the right body', answer(BODY0, 404), /HTTP 404/],
+      ['a 200 that is a small error page', answer('<html><title>Error 1015</title>You are being rate limited</html>'), /not the app's page \(HTTP 200, \d+ bytes against a floor of 1000000, <title>FIELD present: false/],
+      ['a 200 over the floor that is not the app (no FIELD title)', answer(BODY0.replace('<title>FIELD', '<title>Other')), /<title>FIELD present: false/],
+      ['a 200 over the floor with no SW_VERSION', answer(BODY0.replace('SW_VERSION', 'SW_VERSIONS')), /SW_VERSION: null/],
+      ['an empty 200', answer(''), /0 bytes against a floor/],
+    ]) {
+      const r = await retire(impl)
+      check(`nba_oncourt_thresholds executor: U0 held and U1 failed, and ${name} -> the thresholds' FAIL stays with the reason, never PASS and never PENDING, the 12 rows kept`,
+        r.n === 1 && String(r.c.status).startsWith('FAIL — U0 holds (') && /— and the retire is NOT confirmed: /.test(r.c.status) && re.test(r.c.status) && !String(r.c.status).includes('PASS') && r.c.qualifying_rows === 12 && r.spy.fetches.length === 1 && r.c.served_page != null, JSON.stringify(r.c))
+    }
+    // A REAL HTTP EXCHANGE: the block's own fetch call (its headers, its signal) against a local server that answers gzip-compressed, as the CDN does. What the stubs above cannot show: that the headers are the ones a real fetch
+    // accepts and sends, that a compressed body is counted by its DECODED size (the figure the laboratory's curl printed for the uncompressed page), and that a multi-byte body is decoded whole.
+    {
+      let current = BODY0
+      const seen = []
+      const server = http.createServer((req, res) => { seen.push({ url: req.url, ua: req.headers['user-agent'] }); res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'content-encoding': 'gzip', connection: 'close' }); res.end(gzipSync(Buffer.from(current, 'utf8'))) })
+      await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+      try {
+        const via = (url, init) => fetch(`http://127.0.0.1:${server.address().port}/`, init)
+        const h1 = await retire(via)
+        current = BODY43
+        const h2 = await retire(via)
+        check('nba_oncourt_thresholds executor: over a real HTTP exchange (gzip), the client\'s own headers arrive, the bytes are the decoded body\'s, and the verdict follows the page (none of the eight -> PASS — retired; the 28 real lines -> FAIL with 43)',
+          seen.length === 2 && seen.every((q) => q.ua === TEST_UA) && String(h1.c.status).startsWith('PASS — retired: U0 holds (') && h1.c.served_page?.http === 200 && h1.c.served_page?.bytes === Buffer.byteLength(BODY0)
+          && String(h2.c.status).startsWith('FAIL — U0 holds (') && same(h2.c.served_page?.counts, REAL_COUNTS) && h2.c.served_page?.bytes === Buffer.byteLength(BODY43), JSON.stringify({ seen, h1: h1.c.served_page, h2: h2.c.served_page }))
+      } finally { server.closeAllConnections?.(); await new Promise((resolve) => server.close(resolve)) }
     }
     const d = mk({ [N1]: A, [N2]: B }), seen = { dirs: [], files: [] }
     await runBlock(d, seen)
     check('nba_oncourt_thresholds executor: it lists <LAB_DIR>/outbox once and reads each selected log from there, in order, and nothing else',
       same(seen.dirs, [`${d}/outbox`]) && same(seen.files, [`${d}/outbox/${N1}`, `${d}/outbox/${N2}`]), JSON.stringify(seen))
     const missing = await runBlock(join(tmpdir(), 'nba-lab-does-not-exist'))
-    check('nba_oncourt_thresholds executor: a laboratory that was not checked out is PENDING "could not read" with no rows, never PASS and never an empty board', missing.n === 1 && missing.c.id === 'nba_oncourt_thresholds' && /^PENDING — could not read: .*ENOENT/.test(missing.c.status) && missing.c.qualifying_rows === 0, JSON.stringify(missing.c))
+    check('nba_oncourt_thresholds executor: a laboratory that was not checked out is PENDING "could not read" with no rows and no page read, never PASS and never an empty board', missing.n === 1 && missing.c.id === 'nba_oncourt_thresholds' && /^PENDING — could not read: .*ENOENT/.test(missing.c.status) && missing.c.qualifying_rows === 0 && missing.spy.fetches.length === 0, JSON.stringify(missing.c))
   } finally { for (const d of dirs) rmSync(d, { recursive: true, force: true }) }
 
   // THE WORKFLOWS: the laboratory is checked out where the executor looks, before it runs; the mutation script of this verdict runs in the deploy gate.

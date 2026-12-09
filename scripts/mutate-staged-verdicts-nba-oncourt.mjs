@@ -7,6 +7,11 @@
 // without the strip over eight variants of the two real logs, and the strip changed nothing for LF, CRLF or mixed endings (JS multiline `$` already stops at \r) and made two variants worse (a log with
 // bare \r between its lines read as "incomplete"; a \r inside a count line was repaired into a match). The strip was dead code and a defect, so it was removed from the parser, three tests were added that
 // fail with it, and P15 now adds it back. P15's new form was declared CAUGHT before it was first run.
+// SECOND DECLARATION, 2026-12-09, written BEFORE the first run of the T and X rows (task R2, the terminal state: nbaOncourtTerminal in staged-verdicts.mjs, and the served-page read in the executor): every row whose
+// id starts with T or X is expected CAUGHT, and none is expected equivalent. V28 and E4 are old rows whose anchors moved with the registration (`nba_oncourt_thresholds: nbaOncourtTerminal,` and
+// `status: nbaOncourtTerminal(p, served),`) and keep their old expectation. Two mutations were considered and are NOT rows because they cannot change a verdict: decoding the body as latin1 (the eight names, the title
+// and the SW_VERSION are ASCII, and the bytes are counted from the buffer and not from the text), and the value of the 30000 ms timeout (a tuning constant; what is pinned is that a signal is passed, and that a read
+// which failed is a read that failed and not a count of zero). A row that survives is investigated and the check is what changes, never this declaration (Rule 77, Rule 90).
 // A check that has only ever passed has proven nothing. Each mutation asserts its anchor is unique and applied before reporting a result (NOT CAUGHT with nothing mutated is worse than no test); `--anchors` validates
 // each anchor and exits, so an anchor typo is never read as a result. A crash or a timeout is BROKE, not CAUGHT: an assertion about this check must have fired. Mutates in place and restores (also on an error);
 // needs every touched file's changes staged or committed.
@@ -52,7 +57,7 @@ const M = [
   ['V25 logsAllReadable need not be a boolean', V, " || typeof p.logsAllReadable !== 'boolean'", '', 'a number where the boolean goes is judged'],
   ['V26 the unfinished logs are not named', V, 'unfinished and not counted: ${p.incomplete.join(', ')}', 'unfinished and not counted', 'a log that did not finish is invisible in the status'],
   ['V27 the negative control passes', V, 'active5: 27, replayMatch: 28 }', 'active5: 28, replayMatch: 28 }', 'a verdict that passes its own negative control'],
-  ['V28 the verdict is not registered', V, '  nba_oncourt_thresholds: nbaOncourtThresholds,\n', '', 'a verdict nobody runs'],
+  ['V28 the verdict is not registered', V, '  nba_oncourt_thresholds: nbaOncourtTerminal,\n', '', 'a verdict nobody runs'],
   // the parser
   ['P1 an unfinished log is malformed', V, "if (!hasHeader && !anyLine) return { state: 'incomplete' }", "if (!hasHeader && !anyLine) return { state: 'malformed', why: 'x' }", 'a run that did not finish reads as a broken contract'],
   ['P2 L lines without the header are read anyway', V, "if (!hasHeader) return { state: 'malformed', why: 'L lines without the \"## live counts\" header' }", '', 'a producer that dropped the header is trusted'],
@@ -86,7 +91,7 @@ const M = [
   ['E1 the check count is not raised', X, 'const EXPECTED_CHECKS = 19;', 'const EXPECTED_CHECKS = 18;', 'all_passed can be true with check 19 unaccounted for'],
   ['E2 a failed read is PASS', X, "status: `PENDING — could not read: ${String(e.message || e).slice(0, 120)}`,\n    });\n}\n\nm.summary", "status: `PASS — could not read: ${String(e.message || e).slice(0, 120)}`,\n    });\n}\n\nm.summary", 'a laboratory that was not checked out reads as verified'],
   ['E3 the wrong directory is read', X, 'const dir = `${LAB_DIR}/outbox`;', 'const dir = `${LAB_DIR}`;', 'the laboratory\'s root is listed, not its outbox'],
-  ['E4 the verdict is bypassed', X, 'status: nbaOncourtThresholds(p),', "status: 'PASS',", 'the manifest says PASS whatever the logs hold'],
+  ['E4 the verdict is bypassed', X, 'status: nbaOncourtTerminal(p, served),', "status: 'PASS',", 'the manifest says PASS whatever the logs hold'],
   ['E5 the file selection is bypassed', X, 'nbaLiveLogFiles(readdirSync(dir))', 'readdirSync(dir)', 'each file in the outbox is read as a log'],
   ['E6 the rows are the readings, not the in-play readings', X, 'qualifying_rows: p.inPlay,', 'qualifying_rows: p.readings,', 'the evidence counts what U0 does not'],
   ['E7 the laboratory directory default changes', X, "process.env.LAB_DIR || 'lab'", "process.env.LAB_DIR || 'labs'", 'the executor looks where the workflow did not check out'],
@@ -99,6 +104,59 @@ const M = [
   ['W3 a failed clone stops the other checks', WS, '        continue-on-error: true\n        with:\n          repository: jeffunglesbee-create/field-laboratory', '        with:\n          repository: jeffunglesbee-create/field-laboratory', 'one unreachable repository takes down eighteen checks'],
   ['W4 the wrong repository is checked out', WS, 'repository: jeffunglesbee-create/field-laboratory', 'repository: jeffunglesbee-create/field-playground', 'the verifier reads another repository\'s outbox'],
   ['W5 the mutation script is not run by the deploy gate', WD, 'run: node scripts/mutate-staged-verdicts-nba-oncourt.mjs', 'run: true', 'a guard nobody runs'],
+  // the terminal state (task R2): the retire is read from the served page
+  ['T1 stintLabel is not one of the eight', V, "'awayStintNet', 'stintLabel']", "'awayStintNet']", 'a page that still names stintLabel reads as retired'],
+  ['T2 a ninth name, the bare "oncourt", is counted', V, "'awayStintNet', 'stintLabel']", "'awayStintNet', 'stintLabel', 'oncourt']", "the CC-CMD's list is widened without a decision"],
+  ['T3 the size floor is lowered to 1000 bytes', V, 'export const NBA_SERVED_MIN_BYTES = 1000000', 'export const NBA_SERVED_MIN_BYTES = 1000', 'a small error page that names none of the eight reads as retired'],
+  ['T4 the size floor is raised above the real page', V, 'export const NBA_SERVED_MIN_BYTES = 1000000', 'export const NBA_SERVED_MIN_BYTES = 3000000', 'the real page (2146595 bytes) is never confirmed'],
+  ['T5 any FAIL is the retire state', V, "export const NBA_ONCOURT_RETIRABLE = 'FAIL — U0 holds ('", "export const NBA_ONCOURT_RETIRABLE = 'FAIL'", 'a broken contract between the probe and the verdict is closed by a clean page'],
+  ['T6 the retire state is never entered', V, 'String(status).startsWith(NBA_ONCOURT_RETIRABLE)', 'false', 'the staged item reads FAIL for good'],
+  ['T7 every status goes through the page, not only the retire state', V, '  if (!nbaOncourtRetirable(base)) return base\n', '', 'PENDING and PASS are rewritten by a page that was not needed'],
+  ['T8 the held finding keeps its FAIL word', V, "const held = base.replace(/^FAIL — /, '').replace(", 'const held = base.replace(', 'a PASS line with FAIL inside it'],
+  ['T9 the held finding keeps the instruction', V, ".replace(/\\. Section 6 decides it:.*$/s, '')", '', 'a PASS line that still tells the reader to retire'],
+  ['T10 no page given is not handled', V, "  if (served === null || served === undefined) return unconfirmed('the served page was not read')\n", '', 'the verdict throws when no page was read'],
+  ['T11 a failed read is not told apart', V, "  if (typeof served.error === 'string') return unconfirmed(", '  if (false) return unconfirmed(', 'the reason of a failed read is lost'],
+  ['T12 the HTTP status is not required', V, 'served.http !== 200 || !Number.isSafeInteger(served.bytes)', '!Number.isSafeInteger(served.bytes)', 'a 404 or 503 that carries the page is confirmed'],
+  ['T13 only a server error is not the page', V, 'served.http !== 200 ||', 'served.http >= 500 ||', 'a 404 or a redirect is confirmed'],
+  ['T14 the byte count need not be a count', V, '!Number.isSafeInteger(served.bytes) || served.bytes <', 'served.bytes <', 'a NaN or a string size passes the floor'],
+  ['T15 the floor is exclusive', V, 'served.bytes < NBA_SERVED_MIN_BYTES', 'served.bytes <= NBA_SERVED_MIN_BYTES', 'a page of exactly the floor is not the page'],
+  ['T16 the floor is not applied', V, ' || served.bytes < NBA_SERVED_MIN_BYTES ||', ' ||', 'a tiny body is confirmed'],
+  ['T17 the title is not required', V, ' || served.titled !== true', '', 'a page that is not the app is confirmed'],
+  ['T18 the SW_VERSION is not required', V, " || typeof served.sw !== 'string')", ')', 'a page with no version is confirmed'],
+  ['T19 a negative count is a count', V, '!Number.isSafeInteger(counts[n]) || counts[n] < 0)', '!Number.isSafeInteger(counts[n]))', 'a count below zero is read'],
+  ['T20 a missing or fractional count is a count', V, '(n) => !Number.isSafeInteger(counts[n]) || counts[n] < 0', '(n) => counts[n] < 0', 'a name with no count is read as zero'],
+  ['T21 the counts need not be an object', V, "typeof counts !== 'object' || counts === null || ", '', 'no counts at all is read'],
+  ['T22 the names that were found are ignored', V, 'if (named.length) return `FAIL —', 'if (false) return `FAIL —', 'a page that names the eight is retired'],
+  ['T23 a name seen once does not count', V, 'counts[n] > 0)\n  const seen', 'counts[n] > 1)\n  const seen', 'a single leftover is read as retired'],
+  ['T24 the PASS line drops what it does not cover', V, '. Covers one read of the served page from one runner, case-sensitive; NOT covered: a page held by a browser or a service worker, the relay`', '`', 'a PASS whose denominator is invisible'],
+  ['T25 the FAIL line drops the counts', V, "${named.map((n) => `${n} x${counts[n]}`).join(', ')}", "${named.join(', ')}", 'a FAIL that does not say how many'],
+  ['T26 any title is the app\'s', V, 'titled: /<title>FIELD/.test(text)', 'titled: /<title>/.test(text)', 'an error page with a title is the app'],
+  ['T27 SW_VERSION is read in double quotes only', V, String.raw`/SW_VERSION = ['"](\d{4}-\d{2}-\d{2}[a-z]*)/`, String.raw`/SW_VERSION = "(\d{4}-\d{2}-\d{2}[a-z]*)/`, 'a build that keeps single quotes has no version'],
+  ['T28 a body that was not read is counted as empty', V, "if (typeof text !== 'string') return { error: 'the response body was not read as text' }", "if (typeof text !== 'string') text = ''", 'an unread body is zero names'],
+  ['T29 the count is off by one', V, 'text.split(n).length - 1', 'text.split(n).length', 'every name is seen once on a clean page'],
+  ['T30 presence, not occurrences', V, 'text.split(n).length - 1', 'Math.min(1, text.split(n).length - 1)', 'a name seen 7 times reads as 1'],
+  ['T31 the count is case-insensitive', V, 'text.split(n).length - 1', 'text.toLowerCase().split(n.toLowerCase()).length - 1', 'homeoncourt in a comment is a leftover'],
+  ['T32 a non-string body is not refused', V, "  if (typeof text !== 'string') throw new TypeError('countRetiredNames reads a string')\n", '', 'an object that is not text is counted as if it were'],
+  ['T33 the registered verdict is the thresholds, not the terminal one', V, '  nba_oncourt_thresholds: nbaOncourtTerminal,\n', '  nba_oncourt_thresholds: nbaOncourtThresholds,\n', 'the claim and the executor decide with different functions'],
+  ['T34 the terminal verdict has no negative control', V, 'nbaOncourtTerminal.mustFailOn = nbaOncourtThresholds.mustFailOn\n', '', 'a verdict never shown to fail'],
+  ['T35 an unconfirmed retire reads as PASS', V, 'const unconfirmed = (why) => `${base} — and the retire is NOT confirmed: ${why}`', 'const unconfirmed = (why) => `PASS — retired: ${why}`', 'a page that could not be read closes the item'],
+  ['T36 an unconfirmed retire drops the thresholds\' finding', V, 'const unconfirmed = (why) => `${base} — and the retire is NOT confirmed: ${why}`', 'const unconfirmed = (why) => `FAIL — the retire is NOT confirmed: ${why}`', 'the FAIL no longer says what it is a FAIL about'],
+  ['X1 the served page is read in every state', X, 'const served = nbaOncourtRetirable(nbaOncourtThresholds(p)) ? await readServedPage() : null;', 'const served = await readServedPage();', 'a night off reads the client page'],
+  ['X2 the served page is never read', X, 'const served = nbaOncourtRetirable(nbaOncourtThresholds(p)) ? await readServedPage() : null;', 'const served = null;', 'the retire is never confirmed'],
+  ['X3 the wrong page is read', X, "const CLIENT_PAGE = 'https://jubilant-bassoon.jeffunglesbee.workers.dev/';", "const CLIENT_PAGE = 'https://field-relay-nba.jeffunglesbee.workers.dev/';", 'the relay is read as the client'],
+  ['X4 the read sends no User-Agent', X, "headers: { 'User-Agent': UA }, signal", 'signal', 'the read has no client name'],
+  ['X5 the read has no timeout', X, ', signal: AbortSignal.timeout(30000) }', ' }', 'a hung read holds the verifier until the job times out'],
+  ['X6 the bytes are the characters', X, 'bytes: buf.byteLength,', "bytes: new TextDecoder('utf-8').decode(buf).length,", 'a multi-byte page is undercounted'],
+  ['X7 the status is not the response\'s', X, 'http: res.status,', 'http: 200,', 'a 404 or 503 is a 200'],
+  ['X8 a failed read is not an error value', X, 'return { error: String(e?.message || e).slice(0, 120) };', 'return null;', 'the reason of the failed read is lost'],
+  ['X9 a failed read stops the check', X, 'return { error: String(e?.message || e).slice(0, 120) };', 'throw e;', 'the item reads PENDING "could not read", not FAIL'],
+  ['X10 the verdict is the thresholds\' own', X, 'status: nbaOncourtTerminal(p, served),', 'status: nbaOncourtThresholds(p),', 'the page is read and ignored'],
+  ['X11 the served page is not kept as evidence', X, '        served_page: served,\n', '', 'a status nobody can trace to a read'],
+  ['X12 the served URL is not kept', X, '        served_url: CLIENT_PAGE,\n', '', 'a status nobody can trace to a page'],
+  ['X13 the coverage does not say whether the page was read', X, "${served ? `the served page ${CLIENT_PAGE} was read once from this runner (the thresholds are at the retire state)` : 'the served page was not read (the thresholds are not at the retire state)'}; NOT covered", 'NOT covered', 'a PASS whose coverage is invisible'],
+  ['X14 the verifier does not import the terminal verdict', X, ' nbaOncourtTerminal, nbaOncourtRetirable,', ' nbaOncourtRetirable,', 'ReferenceError on the runner, read as PENDING'],
+  ['X15 the verifier does not import the summary', X, ' summarizeServedPage, nbaLivePayload', ' nbaLivePayload', 'ReferenceError on the runner, read as PENDING'],
+  ['X16 UA is not a module constant', X, "const UA = 'Mozilla/5.0", "const UAx = 'Mozilla/5.0", 'the read names no client'],
 ];
 
 let caught = 0, ran = 0, bad = 0;

@@ -585,6 +585,54 @@ export const nbaOncourtThresholds = (p) => {
 // U0 holds, and one team-reading in 28 has four active:true: U1 fails, which section 6 says retires the two features.
 nbaOncourtThresholds.mustFailOn = { logsOnFile: 2, logsUsable: 2, incomplete: [], malformed: [], readings: 14, read: 14, inPlay: 14, logsAllReadable: true, teamReadings: 28, active5: 27, replayMatch: 28 }
 
+// ── Check 19's terminal state (docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md, "PROBE RESULTS AND PLAN 2026-12-08", entry of 2026-12-09, task R2) ──
+// WHY IT EXISTS. nbaOncourtThresholds reads the committed logs, and a log is never deleted: once U0 held and U1 failed (2026-12-09, 49 of 50), that verdict says FAIL for as long as the log exists, and
+// section 6's decision on that FAIL is to retire the two features in one client commit. The retire was made (jubilant-bassoon a8ad9a8b, served as SW_VERSION 2026-12-09c); the verifier would still have read
+// FAIL every day and exited 1 ("A staged item REGRESSED"), with no way to say "decided, done, and still done". The terminal state is read from the deployed page, never set by a constant:
+//   - ONLY in the FAIL branch where U0 held (nbaOncourtRetirable): PENDING, a PASS (U0 to U2 hold) and the FAIL for logs that cannot be read as counts are returned as nbaOncourtThresholds returns them.
+//   - the served page names none of the eight identifiers, and the response is plausibly the app's page -> "PASS — retired", with the thresholds' own finding kept in the line.
+//   - the served page names any of the eight -> FAIL, with each name's count (the retire was undone, or never served).
+//   - the page could not be read, or is not the app's page, or the counts are not counts -> the thresholds' FAIL stays, with the reason appended. Never PASS: a read that failed proves nothing about the page.
+// THE EIGHT are spelled as the CC-CMD spells them (task R1) and as field-laboratory .github/workflows/served-page-names.yml counts them (`grep -a -o -E 'a|b|...' | wc -l`, case-sensitive). None is a substring of
+// another, so counting each by itself and summing is the same total as the alternation's. "oncourt" and "stint" alone are not counted: the CC-CMD's own list is the contract.
+export const NBA_RETIRED_NAMES = ['buildNBAOncourtContext', 'homeOncourt', 'awayOncourt', 'homeStintPM', 'awayStintPM', 'homeStintNet', 'awayStintNet', 'stintLabel']
+// A FLOOR, NOT A SIZE CHECK. Measured 2026-12-09 on a runner (field-laboratory outbox/served-page-names-run-48251398891-2026-12-09.txt): the served page is 2146595 bytes and its pre-retire source 2778874. A
+// response under a million bytes is not this page, however few of the names it holds: an error page names none of them, and a verdict that reads that as "retired" would be the vacuous PASS this file exists to prevent.
+export const NBA_SERVED_MIN_BYTES = 1000000
+// The status prefix nbaOncourtThresholds gives when U0 held and U1 or U2 failed (its `FAIL — U0 holds (` line). The terminal state is entered from this and nothing else.
+export const NBA_ONCOURT_RETIRABLE = 'FAIL — U0 holds ('
+export const nbaOncourtRetirable = (status) => String(status).startsWith(NBA_ONCOURT_RETIRABLE)
+/** How many times each of the eight appears in `text`, by name. Pure; throws on anything that is not a string (a count of a body that was not read must not be a count of zero). */
+export const countRetiredNames = (text) => {
+  if (typeof text !== 'string') throw new TypeError('countRetiredNames reads a string')
+  return Object.fromEntries(NBA_RETIRED_NAMES.map((n) => [n, text.split(n).length - 1]))
+}
+/** What the executor keeps of one read of the served page: the HTTP status, the bytes, whether the title is the app's, the SW_VERSION it carries (the first, as the laboratory's workflow reads it), and the eight counts.
+ *  `text` must be a string; a body that was not read as text is `{ error }`, never counts of zero. Pure. */
+export const summarizeServedPage = ({ http, bytes, text }) => {
+  if (typeof text !== 'string') return { error: 'the response body was not read as text' }
+  return { http, bytes, titled: /<title>FIELD/.test(text), sw: (/SW_VERSION = ['"](\d{4}-\d{2}-\d{2}[a-z]*)/.exec(text) ?? [])[1] ?? null, counts: countRetiredNames(text) }
+}
+export const nbaOncourtTerminal = (p, served) => {
+  const base = nbaOncourtThresholds(p)
+  if (!nbaOncourtRetirable(base)) return base
+  // the thresholds' own finding without its instruction ("Section 6 decides it: ..."), which this state has carried out
+  const held = base.replace(/^FAIL — /, '').replace(/\. Section 6 decides it:.*$/s, '')
+  const unconfirmed = (why) => `${base} — and the retire is NOT confirmed: ${why}`
+  if (served === null || served === undefined) return unconfirmed('the served page was not read')
+  if (typeof served.error === 'string') return unconfirmed(`the served page could not be read (${served.error})`)
+  if (served.http !== 200 || !Number.isSafeInteger(served.bytes) || served.bytes < NBA_SERVED_MIN_BYTES || served.titled !== true || typeof served.sw !== 'string')
+    return unconfirmed(`the response is not the app's page (HTTP ${served.http}, ${served.bytes} bytes against a floor of ${NBA_SERVED_MIN_BYTES}, <title>FIELD present: ${served.titled}, SW_VERSION: ${served.sw})`)
+  const counts = served.counts
+  if (typeof counts !== 'object' || counts === null || NBA_RETIRED_NAMES.some((n) => !Number.isSafeInteger(counts[n]) || counts[n] < 0))
+    return unconfirmed(`the eight counts were not read as counts (${JSON.stringify(counts)})`)
+  const named = NBA_RETIRED_NAMES.filter((n) => counts[n] > 0)
+  const seen = `HTTP ${served.http}, ${served.bytes} bytes, SW_VERSION ${served.sw}`
+  if (named.length) return `FAIL — ${held}; the retire was decided and the served page still names ${named.length} of the ${NBA_RETIRED_NAMES.length} retired identifiers (${named.map((n) => `${n} x${counts[n]}`).join(', ')}; ${seen}): it was undone or never served`
+  return `PASS — retired: ${held}; the served page (${seen}) names 0 of the ${NBA_RETIRED_NAMES.length} retired identifiers (${NBA_RETIRED_NAMES.join(', ')}). Covers one read of the served page from one runner, case-sensitive; NOT covered: a page held by a browser or a service worker, the relay`
+}
+nbaOncourtTerminal.mustFailOn = nbaOncourtThresholds.mustFailOn
+
 export const VERDICTS = {
   closing_after_opening: closingAfterOpening,
   soccer_opening_coverage: soccerOpeningCoverage,
@@ -604,5 +652,5 @@ export const VERDICTS = {
   uefa_history_written: uefaHistoryWritten,
   cfb_seeder_note: cfbSeederNote,
   late_deficit_served_live: lateDeficitServed,
-  nba_oncourt_thresholds: nbaOncourtThresholds,
+  nba_oncourt_thresholds: nbaOncourtTerminal,
 }
