@@ -2,8 +2,9 @@
 // What the /nba-stats proxy may serve, and that it stores nothing, kept as a decision and not as a comment.
 //
 // ADR-003 (2026-06-01, Drive 1XUPoayJUTh2Ki_DYXgw8uOAYZoGtpDt2c7510vGq64w) accepted stats.nba.com for /leagueLeaders and
-// set a scope limit: "no D1, no R2, no KV persistence of NBA data". A 2026-06-10 extension added four paths and left no
-// decision record (outbox/precedents-source-clearance-2026-11-26.md). ADR-006 (2026-12-09, the owner's reply "NBA stats,
+// set a scope limit: "no D1, no R2, no KV persistence of NBA data". A 2026-06-10 extension added four paths under the code
+// comment "ADR-003 Rule 45 extension approved June 10 2026"; the 2026-11-26 precedents search found no record of how it was
+// approved (outbox/precedents-source-clearance-2026-11-26.md). ADR-006 (2026-12-09, the owner's reply "NBA stats,
 // accept the risk.", outbox/ADR-006-nba-stats-player-averages-2026-12-09.md) adds one more, /leaguedashplayerstats, served
 // through relayFetch's time-limited cache and nowhere else. /leaguedashlineups stays out: nothing reads a 5-man lineup, and
 // reading one needs its own join probe and its own decision.
@@ -26,7 +27,7 @@
 //
 // Not checked (Rule 91): relayFetch itself (src/cache-helpers.js), which every proxy shares and which writes only to the Workers
 // Cache API; and the readers of stats.nba.com that name another path (src/nba-clutch-r2.js writes team clutch rows to R2, and
-// ADR-003's no-R2 limit was never assessed against that: outbox/precedents-source-clearance-2026-11-26.md).
+// whether ADR-003's no-R2 limit was assessed against that is not recorded: outbox/precedents-source-clearance-2026-11-26.md).
 //
 //   node scripts/check-nba-stats-scope.mjs [--index <file>]
 //   --index reads another copy of src/index.js (the text before a change, to see this go red on it).
@@ -38,7 +39,7 @@ import vm from 'node:vm';
 const HERE = fileURLToPath(import.meta.url);
 const ROOT = join(HERE, '..', '..');
 
-const NO_RECORD = 'the extension of 2026-06-10, no decision record in the repo (outbox/precedents-source-clearance-2026-11-26.md)';
+const NO_RECORD = 'the extension of 2026-06-10, no record of its approval found by outbox/precedents-source-clearance-2026-11-26.md';
 export const DECLARED = [
   { path: '/leagueLeaders',                label: 'ADR-003, 2026-06-01' },
   { path: '/leaguedashteamclutch',         label: NO_RECORD },
