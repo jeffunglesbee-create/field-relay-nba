@@ -1,5 +1,16 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-09 (the NBA box-score proof, part 2) — the live read is committed, the client's second-caller defect is fixed; the first-final proof and the U0 to U2 verdict wait for tonight
+
+**Branch:** main · docs only, no `src/` change. **Session doc:** outbox/cc-session-2026-12-08-nba-oncourt-verdict.md (Part 2). Spec: docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md (addendum "2026-12-09"; its Status block unedited).
+
+- **Relay contract (Rule 65):** none changed. The client reads `/espn-summary/sports/basketball/nba/summary?event=<id>` as served, with the id from `/v2/games` (`espn:<digits>`).
+- **Client consumer:** `fetchNBALiveBoxscore` (jubilant-bassoon `src/legacy/field.js`, callers at 27557 and 37097; since `8d76f20` a wrapper over `readNBALiveBoxscore` that hands a second caller the read that is out, not null). **Integration status: VERIFIED** for the path ESPN summary → client → compound prompt on one live game: field-laboratory `18cb029a`, `outbox/nba-client-path-20261209T004607Z.txt`, PASS, 13 of 13 checks, with the printed lines `[LEADERS] Tatum 7pts/4reb/2ast (BOS) · Kispert 5pts/2reb/0ast (ATL)` and `[OFFICIALS] Taylor/Ervin/Kogut`. That run went through the page of SW `2026-12-08g`; `8d76f20` (SW `2026-12-08h`, Deploy gate run 48202435133, live site confirmed) differs from it by the wrapper only. **Known limit:** a run judges the moment of its first page load only (the committed JSON of both live runs shows no compound prompt after the first load; the guard is not established).
+- **Known mismatches:** none found. `[ON COURT]` and the stint figure are STAGED, not mismatched.
+- **Measured:** six workflows on `8d76f20` `success`; Deploy gate log "Results: 1304 passed, 0 failed"; the A762 Rule 90 harness 91 of 91 edits as declared (61 smoke + 30 unit rows); the laboratory's A764 harness 21 of 21; laboratory guards run 48204310236 `success`.
+- **STAGED (Rule 74), proof (i):** a Layer 3 job with NBA finals on the board names `todaysScoreboard_00.json` 0 times with F03 and F10 passing. Blocked by: no NBA game final (01:29:48Z: ATL–BOS Q3, MEM–SA not started; the control job 147961060889, 0 occurrences, is not proof (i)). Unblocked when: ATL–BOS reads `final` on `/v2/games?sport=nba&date=2026-12-08` (about 02:15Z to 02:30Z) and a Layer 3 job runs after it and before 05:00Z. Verify: `gh api repos/jeffunglesbee-create/jubilant-bassoon/actions/jobs/<job id>/logs | grep -a -c todaysScoreboard_00.json` prints 0 and the log holds F03 and F10 `✓`. Armed: `trig_01EVqxzs1HmyBobdj9K9mox9` (02:40Z; also dispatches the second live box-score probe and applies U0 to U3 after about 04:20Z) and `trig_0186sBrSGb2mJZX6i1kGL6tF` (a third client-path probe, dispatched once MEM–SA reads `live`).
+- **Rule 45:** whether ESPN may serve this data stays flagged for human review.
+
 ## SESSION CLOSE-OUT — 2026-12-08 (the two STAGED NBA rows have an executor) — Repo guards green again; the verdict waits for tonight's live logs
 
 **Branch:** main · fix in `842e92c` (21:51Z), no `src/` change. **Session doc:** outbox/cc-session-2026-12-08-nba-oncourt-verdict.md. Spec: docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md (addenda "2026-12-08 (evening)" and "2026-12-08 (night)"; its Status block unedited).
