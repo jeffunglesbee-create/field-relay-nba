@@ -1,0 +1,386 @@
+# the nba-oncourt harness after its two row texts stopped reading as scope claims: re-run on the changed file
+
+Run: 2026-12-09T08:40:28Z to 2026-12-09T08:41:00Z (two `date -u` readings taken around the run), `node scripts/mutate-staged-verdicts-nba-oncourt.mjs`, 32 s, exit 0, node v22.23.5, relay HEAD 649bc7b with the one changed file modified and not yet staged (`git diff --numstat`: 2 insertions, 2 deletions, one file)
+  d523ede087a7  scripts/mutate-staged-verdicts-nba-oncourt.mjs (was 24b1fac5d6d2 in the wording-fix run)
+  dc0f2d268c9a  scripts/staged-verdicts.mjs (unchanged)
+  5cc50803b471  scripts/verify-staged-items.mjs (unchanged)
+  6cd648e432c0  scripts/staged-verdicts-check.mjs (unchanged)
+
+Why: Repo guards run 48257158030 (commit a79fe43) failed at the step "No claim is wider than its declared scope". `node scripts/check-scope-claims.mjs` exits 0 on a79fe43's parent 2e6018d and exits 1 on a79fe43 and on 649bc7b with `FAIL scripts/mutate-staged-verdicts-nba-oncourt.mjs: claims a scope over a hardcoded FILES list but declares no // SCOPE:` (each read in a throwaway worktree at that commit). The file has a hardcoded `const FILES = [...]` list; the checker's reach-claim expression matches two texts a79fe43 added to it: the label of row T7 ("every status goes through the page ...") and the reason of row T29 ("every name is seen once on a clean page"). Neither is a claim about what the harness covers; both describe a mutant. They now read "each status goes through the page ..." and "each name reads as seen once on a clean page". After the change the checker's own expression matches nothing in the file, and the step's three commands (`--self-test`, the real run, `scripts/mutate-scope-claims.mjs`) all exit 0.
+
+What this run checks: that no row, anchor or replacement changed. No mutation row was added or edited, so no new declaration was written in the harness header; the expectation was 122 of 122 caught, as in the wording-fix run (anchors and replacement texts untouched); it was not written anywhere before the run. The output below was compared with that run's output (the lines of outbox/mutate-staged-verdicts-nba-oncourt-wording-fix-2026-12-09.txt from its "baseline:" line to its end): 370 lines each, and `diff` prints exactly two changed lines, the T7 line and the T29 reason line. Nothing else differs.
+
+Coverage (Rule 91): this harness only, 122 rows of check 19's verdict, executor and workflow wiring. It does not run the scope-claims step's neighbours in Repo guards; the run of the commit that carries this change does.
+
+The text below this line is the run's output, unedited.
+------------------------------------------------------------------------
+baseline: scripts/staged-verdicts-check.mjs passes on clean source
+
+CAUGHT     V1 U0 floor lowered to 9
+            (nine in-play readings conclude)
+            <- FAIL nba_oncourt_thresholds: the thresholds are the ones section 6 declared on 2026-12-08 (U0 at least 10 in-play readings, U2 at least 3/4)
+CAUGHT     V2 U0 floor raised to 11
+            (ten in-play readings, the declared minimum, do not conclude)
+            <- FAIL nba_oncourt_thresholds: the thresholds are the ones section 6 declared on 2026-12-08 (U0 at least 10 in-play readings, U2 at least 3/4)
+CAUGHT     V3 U0 needs MORE than the minimum
+            (exactly ten is not enough)
+            <- FAIL nba_oncourt_thresholds: exactly 10 in-play readings is enough (U0 is "at least 10") -> PASS
+CAUGHT     V4 U0 never enforced
+            (a miss on three readings reads as a finding)
+            <- FAIL nba_oncourt_thresholds: 9 in-play readings is not enough, and U0 gates U1: nothing is concluded even with a miss -> PENDING
+CAUGHT     V5 U2 share loosened to 70 %
+            (a replay that agrees 71 % of the time passes)
+            <- FAIL nba_oncourt_thresholds: the thresholds are the ones section 6 declared on 2026-12-08 (U0 at least 10 in-play readings, U2 at least 3/4)
+CAUGHT     V6 U2 exclusive: exactly 75 % fails
+            (the declared boundary is read as a miss)
+            <- FAIL nba_oncourt_thresholds: U2: exactly 75 % (21 of 28) holds -> PASS
+CAUGHT     V7 U1 tolerates one miss
+            (one team-reading without five on the floor passes)
+            <- FAIL nba_oncourt_thresholds: FAILS its negative control
+CAUGHT     V8 U1 never enforced
+            (four active:true on a team passes)
+            <- FAIL nba_oncourt_thresholds: FAILS its negative control
+CAUGHT     V9 U2 never enforced
+            (a replay that disagrees passes)
+            <- FAIL nba_oncourt_thresholds: U2: 20 of 28 (71.4 %) fails -> FAIL
+CAUGHT     V10 a U1/U2 failure is PENDING, not FAIL
+            (the section's retire decision is read as waiting)
+            <- FAIL nba_oncourt_thresholds: FAILS its negative control
+CAUGHT     V11 unreadable readings do not stop a conclusion
+            (a log with a 403 in it is judged)
+            <- FAIL nba_oncourt_thresholds: a log with an unreadable reading: nothing is concluded although the rest would pass -> PENDING
+CAUGHT     V12 no finished log is PASS
+            (an empty outbox reads as verified)
+            <- FAIL nba_oncourt_thresholds: no log on file -> PENDING
+CAUGHT     V13 a malformed log is PENDING, not FAIL
+            (a producer that changed its text reads as waiting)
+            <- FAIL nba_oncourt_thresholds: a malformed log is FAIL even when every count is clean -> FAIL
+CAUGHT     V14 a malformed log is ignored
+            (a log nothing could read is judged by the others)
+            <- FAIL nba_oncourt_thresholds: a malformed log is FAIL even when every count is clean -> FAIL
+CAUGHT     V15 a non-count is accepted
+            (NaN, a fraction or a missing count is judged)
+            <- FAIL nba_oncourt_thresholds: a count that is NaN is FAIL as a payload that is not counts (nothing is judged), never PASS
+CAUGHT     V16 a negative count is accepted
+            (a count below zero is judged)
+            <- FAIL nba_oncourt_thresholds: a negative count is FAIL as a payload that is not counts (nothing is judged), never PASS
+CAUGHT     V17 inPlay above read is accepted
+            (a payload that contradicts itself is judged)
+            <- FAIL nba_oncourt_thresholds: inPlay above read is FAIL as a payload that is not counts (nothing is judged), never PASS
+CAUGHT     V18 read above readings is accepted
+            (a payload that contradicts itself is judged)
+            <- FAIL nba_oncourt_thresholds: read above readings is FAIL as a payload that is not counts (nothing is judged), never PASS
+CAUGHT     V19 teamReadings need not be twice read
+            (a payload whose team-readings are not two per reading is judged)
+            <- FAIL nba_oncourt_thresholds: teamReadings not twice read is FAIL as a payload that is not counts (nothing is judged), never PASS
+CAUGHT     V20 active5 above teamReadings is accepted
+            (a payload that contradicts itself is judged)
+            <- FAIL nba_oncourt_thresholds: active5 above teamReadings is FAIL as a payload that is not counts (nothing is judged), never PASS
+CAUGHT     V21 replayMatch above teamReadings is accepted
+            (a payload that contradicts itself is judged)
+            <- FAIL nba_oncourt_thresholds: replayMatch above teamReadings is FAIL as a payload that is not counts (nothing is judged), never PASS
+CAUGHT     V22 logsUsable above logsOnFile is accepted
+            (a payload that contradicts itself is judged)
+            <- FAIL nba_oncourt_thresholds: logsUsable above logsOnFile is FAIL as a payload that is not counts (nothing is judged), never PASS
+CAUGHT     V23 incomplete need not be a list
+            (a string where the unfinished names go is judged)
+            <- FAIL nba_oncourt_thresholds: incomplete not a list is FAIL as a payload that is not counts (nothing is judged), never PASS
+CAUGHT     V24 malformed need not be a list
+            (null where the unreadable names go is judged)
+            <- FAIL nba_oncourt_thresholds: malformed not a list is FAIL as a payload that is not counts (nothing is judged), never PASS
+CAUGHT     V25 logsAllReadable need not be a boolean
+            (a number where the boolean goes is judged)
+            <- FAIL nba_oncourt_thresholds: logsAllReadable not a boolean is FAIL as a payload that is not counts (nothing is judged), never PASS
+CAUGHT     V26 the unfinished logs are not named
+            (unfinished and not counted)
+            <- FAIL nba_oncourt_thresholds: logs on file and none finished -> PENDING
+CAUGHT     V27 the negative control passes
+            (a verdict that passes its own negative control)
+            <- FAIL nba_oncourt_thresholds: FAILS its negative control
+CAUGHT     V28 the verdict is not registered
+            (a verdict nobody runs)
+            <- FAIL nba_oncourt_thresholds: CAN reach PASS on a clean payload
+CAUGHT     P1 an unfinished log is malformed
+            (a run that did not finish reads as a broken contract)
+            <- FAIL nba_oncourt_thresholds parser: the file as the probe leaves it after a sample (no counts section yet) is incomplete, not malformed
+CAUGHT     P2 L lines without the header are read anyway
+            (a producer that dropped the header is trusted)
+            <- FAIL nba_oncourt_thresholds parser: the counts header removed and its lines kept is malformed with its own reason
+CAUGHT     P3 a log with L lines but no header reads as unfinished
+            (a changed producer reads as no data, forever)
+            <- FAIL nba_oncourt_thresholds parser: the counts header removed and its lines kept is malformed with its own reason
+CAUGHT     P4 two L2 lines are accepted
+            (a log with a duplicated line is read)
+            <- FAIL nba_oncourt_thresholds parser: L2 printed twice is malformed with its own reason
+CAUGHT     P5 L2 numerator and denominator swapped
+            (five-active is read as the denominator)
+            <- FAIL nba_oncourt_thresholds parser: the real mixed log reads as 4 in play of 8 readings (4 readable), L2 6 of 8, L3 2 of 8
+CAUGHT     P6 L3 numerator and denominator swapped
+            (the replay agreement is read upside down)
+            <- FAIL nba_oncourt_thresholds parser: the real mixed log reads as 4 in play of 8 readings (4 readable), L2 6 of 8, L3 2 of 8
+CAUGHT     P7 L1 readable read from the readings group
+            (unreadable readings are invisible)
+            <- FAIL nba_oncourt_thresholds parser: the real mixed log reads as 4 in play of 8 readings (4 readable), L2 6 of 8, L3 2 of 8
+CAUGHT     P8 the coverage line is not cross-checked
+            (a log whose two accounts of itself differ is read)
+            <- FAIL nba_oncourt_thresholds parser: the coverage line saying 13 readings against L1's 12 is malformed with its own reason
+CAUGHT     P9 L2, L3 and L4 need not share a denominator
+            (three counts of the same thing that differ are read)
+            <- FAIL nba_oncourt_thresholds parser: L3 with a denominator unlike L2's is malformed with its own reason
+CAUGHT     P10 L5's denominator is not checked
+            (a count over the wrong population is read)
+            <- FAIL nba_oncourt_thresholds parser: L5 with a denominator that is not the readable count is malformed with its own reason
+CAUGHT     P11 a numerator may exceed its denominator
+            (a share above 100 % is read)
+            <- FAIL nba_oncourt_thresholds parser: L2 numerator above its denominator is malformed with its own reason
+CAUGHT     P12 team-readings need not be two per readable reading
+            (a log with a different team count is read)
+            <- FAIL nba_oncourt_thresholds parser: L2, L3 and L4 all counting 25 team-readings for 12 readable readings is malformed with its own reason
+CAUGHT     P13 L1 need not be ordered
+            (more in play than read is read)
+            <- FAIL nba_oncourt_thresholds parser: L1 readable above its readings is malformed with its own reason
+CAUGHT     P14 a number beyond a safe integer is read
+            (a count of 10^20 is summed)
+            <- FAIL nba_oncourt_thresholds parser: a number beyond a safe integer is malformed with its own reason
+CAUGHT     P15 carriage returns are stripped before the match
+            (a log with bare carriage returns between its lines reads as unfinished, and one with a stray carriage return inside a count line is repaired)
+            <- FAIL nba_oncourt_thresholds parser: a copy of the clean log with bare carriage returns between its lines reads the same (never "incomplete")
+CAUGHT     F1 the floor is ignored
+            (a log from before the floor is judged)
+            <- FAIL nba_oncourt_thresholds files: only the probe's live-log shape at or after the floor, oldest first (a stamp one second before it, the fi
+CAUGHT     F2 the finals logs are logs
+            (a finals log is read as a live one)
+            <- FAIL nba_oncourt_thresholds files: only the probe's live-log shape at or after the floor, oldest first (a stamp one second before it, the fi
+CAUGHT     F3 the logs are not sorted
+            (the order the directory returns them in)
+            <- FAIL nba_oncourt_thresholds files: only the probe's live-log shape at or after the floor, oldest first (a stamp one second before it, the fi
+CAUGHT     F4 the floor moved back a year
+            (a log from before the plan counts)
+            <- FAIL nba_oncourt_thresholds: the log floor is a probe stamp at or after the plan date (2026-12-08), so no live log of the plan is skipped
+CAUGHT     Y1 each reading is always readable
+            (a log with a 403 reads as clean)
+            <- FAIL nba_oncourt_thresholds payload: two logs are summed, and the one with unreadable readings makes logsAllReadable false
+CAUGHT     Y2 readable is "at most" readings
+            (a log with a 403 reads as clean)
+            <- FAIL nba_oncourt_thresholds payload: two logs are summed, and the one with unreadable readings makes logsAllReadable false
+CAUGHT     Y3 an unfinished log is counted
+            (a run that did not finish adds nothing and is summed)
+            <- FAIL nba_oncourt_thresholds payload: an unfinished log is named and not counted
+CAUGHT     Y4 only the first log is summed
+            (the second night is ignored)
+            <- FAIL nba_oncourt_thresholds payload: two logs are summed, and the one with unreadable readings makes logsAllReadable false
+CAUGHT     Y5 a malformed log is not named with its file
+            (a FAIL that cannot be traced to a log)
+            <- FAIL nba_oncourt_thresholds payload: a malformed log is named with its file and its reason, and is not counted
+CAUGHT     Y6 unfinished logs are not recorded
+            (a run that did not finish is invisible)
+            <- FAIL nba_oncourt_thresholds payload: an unfinished log is named and not counted
+CAUGHT     Y7 logs on file counts only the finished ones
+            (the coverage denominator hides what was skipped)
+            <- FAIL nba_oncourt_thresholds payload: an unfinished log is named and not counted
+CAUGHT     E1 the check count is not raised
+            (all_passed can be true with check 19 unaccounted for)
+            <- FAIL nba_oncourt_thresholds executor: the executor says how many checks there are (19)
+CAUGHT     E2 a failed read is PASS
+            (a laboratory that was not checked out reads as verified)
+            <- FAIL nba_oncourt_thresholds executor: a laboratory that was not checked out is PENDING "could not read" with no rows and no page read, never
+CAUGHT     E3 the wrong directory is read
+            (the laboratory's root is listed, not its outbox)
+            <- FAIL nba_oncourt_thresholds executor: the clean log and the mixed log, with the finals log and the probe source beside them -> PENDING, 16 q
+CAUGHT     E4 the verdict is bypassed
+            (the manifest says PASS whatever the logs hold)
+            <- FAIL nba_oncourt_thresholds executor: the clean log and the mixed log, with the finals log and the probe source beside them -> PENDING, 16 q
+CAUGHT     E5 the file selection is bypassed
+            (each file in the outbox is read as a log)
+            <- FAIL nba_oncourt_thresholds executor: the clean log and the mixed log, with the finals log and the probe source beside them -> PENDING, 16 q
+CAUGHT     E6 the rows are the readings, not the in-play readings
+            (the evidence counts what U0 does not)
+            <- FAIL nba_oncourt_thresholds executor: the clean log and the mixed log, with the finals log and the probe source beside them -> PENDING, 16 q
+CAUGHT     E7 the laboratory directory default changes
+            (the executor looks where the workflow did not check out)
+            <- FAIL nba_oncourt_thresholds executor: the laboratory is read from LAB_DIR, which defaults to lab (the path the workflow checks it out to)
+CAUGHT     E8 the evidence drops the log names
+            (a status that cannot be traced to a file)
+            <- FAIL nba_oncourt_thresholds executor: the clean log and the mixed log, with the finals log and the probe source beside them -> PENDING, 16 q
+CAUGHT     E9 LAB_DIR is ignored
+            (the executor cannot be pointed at another clone)
+            <- FAIL nba_oncourt_thresholds executor: the clean log and the mixed log, with the finals log and the probe source beside them -> PENDING, 16 q
+CAUGHT     E10 the log text is the file name
+            (the logs are never read)
+            <- FAIL nba_oncourt_thresholds executor: the clean log and the mixed log, with the finals log and the probe source beside them -> PENDING, 16 q
+CAUGHT     W1 the laboratory is checked out elsewhere
+            (the executor looks in lab/ and the clone is in labs/)
+            <- FAIL nba_oncourt_thresholds workflow: that checkout lands in lab/ (the executor's LAB_DIR), persists no credentials, and its failure does no
+CAUGHT     W2 the laboratory checkout persists credentials
+            (a second token left in the workspace)
+            <- FAIL nba_oncourt_thresholds workflow: that checkout lands in lab/ (the executor's LAB_DIR), persists no credentials, and its failure does no
+CAUGHT     W3 a failed clone stops the other checks
+            (one unreachable repository takes down eighteen checks)
+            <- FAIL nba_oncourt_thresholds workflow: that checkout lands in lab/ (the executor's LAB_DIR), persists no credentials, and its failure does no
+CAUGHT     W4 the wrong repository is checked out
+            (the verifier reads another repository's outbox)
+            <- FAIL nba_oncourt_thresholds workflow: staged-verification.yml checks the laboratory out before it runs the verifier
+CAUGHT     W5 the mutation script is not run by the deploy gate
+            (a guard nobody runs)
+            <- FAIL nba_oncourt_thresholds workflow: deploy.yml runs this verdict's mutation script (a guard nobody runs catches nothing)
+CAUGHT     T1 stintLabel is not one of the eight
+            (a page that still names stintLabel reads as retired)
+            <- FAIL nba_oncourt_thresholds terminal names: the eight identifiers are the CC-CMD's, in its order (written out here, not read from the module
+CAUGHT     T2 a ninth name, the bare "oncourt", is counted
+            (the CC-CMD's list is widened without a decision)
+            <- FAIL nba_oncourt_thresholds terminal names: the eight identifiers are the CC-CMD's, in its order (written out here, not read from the module
+CAUGHT     T3 the size floor is lowered to 1000 bytes
+            (a small error page that names none of the eight reads as retired)
+            <- FAIL nba_oncourt_thresholds terminal: an empty object, which is not a read -> the thresholds' FAIL stays with the reason, never PASS and nev
+CAUGHT     T4 the size floor is raised above the real page
+            (the real page (2146595 bytes) is never confirmed)
+            <- FAIL nba_oncourt_thresholds terminal: U0 held, U1 failed, and the served page names none of the eight -> PASS
+CAUGHT     T5 any FAIL is the retire state
+            (a broken contract between the probe and the verdict is closed by a clean page)
+            <- FAIL nba_oncourt_thresholds terminal: only the FAIL where U0 held (U1 or U2 failing) is the retire state; PENDING, PASS and the FAILs for lo
+CAUGHT     T6 the retire state is never entered
+            (the staged item reads FAIL for good)
+            <- FAIL nba_oncourt_thresholds terminal: only the FAIL where U0 held (U1 or U2 failing) is the retire state; PENDING, PASS and the FAILs for lo
+CAUGHT     T7 each status goes through the page, not only the retire state
+            (PENDING and PASS are rewritten by a page that was not needed)
+            <- FAIL nba_oncourt_thresholds terminal untouched: a clean pair of finished logs (PASS) reads exactly as the thresholds read it, given a page n
+CAUGHT     T8 the held finding keeps its FAIL word
+            (a PASS line with FAIL inside it)
+            <- FAIL nba_oncourt_thresholds terminal: U0 held, U1 failed, and the served page names none of the eight -> PASS
+CAUGHT     T9 the held finding keeps the instruction
+            (a PASS line that still tells the reader to retire)
+            <- FAIL nba_oncourt_thresholds terminal: U0 held, U1 failed, and the served page names none of the eight -> PASS
+CAUGHT     T10 no page given is not handled
+            (the verdict throws when no page was read)
+            <- FAIL nba_oncourt_thresholds: FAILS its negative control
+CAUGHT     T11 a failed read is not told apart
+            (the reason of a failed read is lost)
+            <- FAIL nba_oncourt_thresholds terminal: a read that failed -> the thresholds' FAIL stays with the reason, never PASS and never PENDING
+CAUGHT     T12 the HTTP status is not required
+            (a 404 or 503 that carries the page is confirmed)
+            <- FAIL nba_oncourt_thresholds terminal: HTTP 404 on an otherwise good page -> the thresholds' FAIL stays with the reason, never PASS and never
+CAUGHT     T13 only a server error is not the page
+            (a 404 or a redirect is confirmed)
+            <- FAIL nba_oncourt_thresholds terminal: HTTP 404 on an otherwise good page -> the thresholds' FAIL stays with the reason, never PASS and never
+CAUGHT     T14 the byte count need not be a count
+            (a NaN or a string size passes the floor)
+            <- FAIL nba_oncourt_thresholds terminal: bytes as a string -> the thresholds' FAIL stays with the reason, never PASS and never PENDING
+CAUGHT     T15 the floor is exclusive
+            (a page of exactly the floor is not the page)
+            <- FAIL nba_oncourt_thresholds terminal: of the 32 combinations of status, size, title, SW_VERSION and counts, exactly one is PASS (200, 100000
+CAUGHT     T16 the floor is not applied
+            (a tiny body is confirmed)
+            <- FAIL nba_oncourt_thresholds terminal: 999999 bytes, one under the floor -> the thresholds' FAIL stays with the reason, never PASS and never 
+CAUGHT     T17 the title is not required
+            (a page that is not the app is confirmed)
+            <- FAIL nba_oncourt_thresholds terminal: a page not titled FIELD -> the thresholds' FAIL stays with the reason, never PASS and never PENDING
+CAUGHT     T18 the SW_VERSION is not required
+            (a page with no version is confirmed)
+            <- FAIL nba_oncourt_thresholds terminal: no SW_VERSION (null) -> the thresholds' FAIL stays with the reason, never PASS and never PENDING
+CAUGHT     T19 a negative count is a count
+            (a count below zero is read)
+            <- FAIL nba_oncourt_thresholds terminal: a negative count -> the thresholds' FAIL stays with the reason, never PASS and never PENDING
+CAUGHT     T20 a missing or fractional count is a count
+            (a name with no count is read as zero)
+            <- FAIL nba_oncourt_thresholds terminal: counts an empty object (no name has a count) -> the thresholds' FAIL stays with the reason, never PASS
+CAUGHT     T21 the counts need not be an object
+            (no counts at all is read)
+            <- FAIL nba_oncourt_thresholds terminal: no counts -> the thresholds' FAIL stays with the reason, never PASS and never PENDING
+CAUGHT     T22 the names that were found are ignored
+            (a page that names the eight is retired)
+            <- FAIL nba_oncourt_thresholds terminal: the served page names all eight, as the 28 real lines do -> FAIL
+CAUGHT     T23 a name seen once does not count
+            (a single leftover is read as retired)
+            <- FAIL nba_oncourt_thresholds terminal: the served page naming only buildNBAOncourtContext, once, is FAIL and names it (and no other)
+CAUGHT     T24 the PASS line drops what it does not cover
+            (a PASS whose denominator is invisible)
+            <- FAIL nba_oncourt_thresholds terminal: U0 held, U1 failed, and the served page names none of the eight -> PASS
+CAUGHT     T25 the FAIL line drops the counts
+            (a FAIL that does not say how many)
+            <- FAIL nba_oncourt_thresholds terminal: the served page names all eight, as the 28 real lines do -> FAIL
+CAUGHT     T26 any title is the app's
+            (an error page with a title is the app)
+            <- FAIL nba_oncourt_thresholds terminal summary: a page not titled FIELD is not titled, and a page with no SW_VERSION has sw null
+CAUGHT     T27 SW_VERSION is read in double quotes only
+            (a build that keeps single quotes has no version)
+            <- FAIL nba_oncourt_thresholds terminal summary: SW_VERSION is read in both quote forms and the FIRST one is kept, as the laboratory's workflow
+CAUGHT     T28 a body that was not read is counted as empty
+            (an unread body is zero names)
+            <- FAIL nba_oncourt_thresholds terminal summary: a body that was not read as text is { error } with nothing else, never counts of zero
+CAUGHT     T29 the count is off by one
+            (each name reads as seen once on a clean page)
+            <- FAIL nba_oncourt_thresholds terminal counts: the 28 real lines count as the runner counted the whole file (4 6 6 7 7 5 5 3, 43 in all)
+CAUGHT     T30 presence, not occurrences
+            (a name seen 7 times reads as 1)
+            <- FAIL nba_oncourt_thresholds terminal counts: the 28 real lines count as the runner counted the whole file (4 6 6 7 7 5 5 3, 43 in all)
+CAUGHT     T31 the count is case-insensitive
+            (homeoncourt in a comment is a leftover)
+            <- FAIL nba_oncourt_thresholds terminal counts: a page with none of them counts zero for each, in any other case or as a bare "oncourt" or "sti
+CAUGHT     T32 a non-string body is not refused
+            (an object that is not text is counted as if it were)
+            <- FAIL nba_oncourt_thresholds terminal counts: a body that was not read as text is an error, never a count of zero
+CAUGHT     T33 the registered verdict is the thresholds, not the terminal one
+            (the claim and the executor decide with different functions)
+            <- FAIL nba_oncourt_thresholds terminal: the registered verdict IS the terminal one, so the claim and the executor decide with the same functio
+CAUGHT     T34 the terminal verdict has no negative control
+            (a verdict never shown to fail)
+            <- FAIL nba_oncourt_thresholds: declares a negative control
+CAUGHT     T35 an unconfirmed retire reads as PASS
+            (a page that could not be read closes the item)
+            <- FAIL nba_oncourt_thresholds: FAILS its negative control
+CAUGHT     T36 an unconfirmed retire drops the thresholds' finding
+            (the FAIL no longer says what it is a FAIL about)
+            <- FAIL nba_oncourt_thresholds: U1: one team-reading in 28 with four active:true -> FAIL
+CAUGHT     T37 the PASS line's last clause is left unfinished
+            (a coverage sentence that stops mid-clause, as the one committed in a79fe43 did)
+            <- FAIL nba_oncourt_thresholds terminal: U0 held, U1 failed, and the served page names none of the eight -> PASS
+CAUGHT     X1 the served page is read in every state
+            (a night off reads the client page)
+            <- FAIL nba_oncourt_thresholds executor: the clean log and the mixed log, with the finals log and the probe source beside them -> PENDING, 16 q
+CAUGHT     X2 the served page is never read
+            (the retire is never confirmed)
+            <- FAIL nba_oncourt_thresholds executor: U0 held, U1 failed and the served page names none of the eight -> PASS — retired, the page read once f
+CAUGHT     X3 the wrong page is read
+            (the relay is read as the client)
+            <- FAIL nba_oncourt_thresholds executor: the clean log and the mixed log, with the finals log and the probe source beside them -> PENDING, 16 q
+CAUGHT     X4 the read sends no User-Agent
+            (the read has no client name)
+            <- FAIL nba_oncourt_thresholds executor: U0 held, U1 failed and the served page names none of the eight -> PASS — retired, the page read once f
+CAUGHT     X5 the read has no timeout
+            (a hung read holds the verifier until the job times out)
+            <- FAIL nba_oncourt_thresholds executor: U0 held, U1 failed and the served page names none of the eight -> PASS — retired, the page read once f
+CAUGHT     X6 the bytes are the characters
+            (a multi-byte page is undercounted)
+            <- FAIL nba_oncourt_thresholds executor: U0 held, U1 failed and the served page names none of the eight -> PASS — retired, the page read once f
+CAUGHT     X7 the status is not the response's
+            (a 404 or 503 is a 200)
+            <- FAIL nba_oncourt_thresholds executor: U0 held and U1 failed, and HTTP 503 with the right body -> the thresholds' FAIL stays with the reason,
+CAUGHT     X8 a failed read is not an error value
+            (the reason of the failed read is lost)
+            <- FAIL nba_oncourt_thresholds executor: U0 held and U1 failed, and the read throws (fetch failed) -> the thresholds' FAIL stays with the reaso
+CAUGHT     X9 a failed read stops the check
+            (the item reads PENDING "could not read", not FAIL)
+            <- FAIL nba_oncourt_thresholds executor: U0 held and U1 failed, and the read throws (fetch failed) -> the thresholds' FAIL stays with the reaso
+CAUGHT     X10 the verdict is the thresholds' own
+            (the page is read and ignored)
+            <- FAIL nba_oncourt_thresholds executor: U0 held, U1 failed and the served page names none of the eight -> PASS — retired, the page read once f
+CAUGHT     X11 the served page is not kept as evidence
+            (a status nobody can trace to a read)
+            <- FAIL nba_oncourt_thresholds executor: the clean log and the mixed log, with the finals log and the probe source beside them -> PENDING, 16 q
+CAUGHT     X12 the served URL is not kept
+            (a status nobody can trace to a page)
+            <- FAIL nba_oncourt_thresholds executor: the clean log and the mixed log, with the finals log and the probe source beside them -> PENDING, 16 q
+CAUGHT     X13 the coverage does not say whether the page was read
+            (a PASS whose coverage is invisible)
+            <- FAIL nba_oncourt_thresholds executor: the clean log and the mixed log, with the finals log and the probe source beside them -> PENDING, 16 q
+CAUGHT     X14 the verifier does not import the terminal verdict
+            (ReferenceError on the runner, read as PENDING)
+            <- FAIL nba_oncourt_thresholds executor: nbaOncourtTerminal is imported from ./staged-verdicts.mjs by the verifier itself (the block's tests ha
+CAUGHT     X15 the verifier does not import the summary
+            (ReferenceError on the runner, read as PENDING)
+            <- FAIL nba_oncourt_thresholds executor: summarizeServedPage is imported from ./staged-verdicts.mjs by the verifier itself (the block's tests h
+CAUGHT     X16 UA is not a module constant
+            (the read names no client)
+            <- FAIL nba_oncourt_thresholds executor: UA is a module constant of the verifier (the block uses it, and the tests hand one in)
+
+122 of 122 mutations caught (122 applied).
