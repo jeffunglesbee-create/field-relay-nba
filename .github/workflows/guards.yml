@@ -709,6 +709,12 @@ jobs:
         if: always()
         run: node scripts/check-push-cron-live-absence.mjs --self-test && node scripts/check-push-cron-live-absence.mjs
 
+      # ADR-006 (2026-12-09). A copy of deploy.yml's step, so a scripts-only change (a second reader of a
+      # player-level path, or an edit to the check) is caught here too.
+      - name: The /nba-stats allow-list is the declared one, and the proxy stores nothing
+        if: always()
+        run: node scripts/mutate-nba-stats-scope.mjs && node scripts/check-nba-stats-scope.mjs
+
       # CC-CMD-2026-10-16-cfl-archive-date-keying, TASK 4. Every archived row's
       # date is the ET day of its own start_time. This one reads live ARCHIVE_DB
       # through /d1/execute, so unlike the source-only gates above it can go red

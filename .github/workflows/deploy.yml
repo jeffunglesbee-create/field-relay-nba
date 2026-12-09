@@ -153,6 +153,13 @@ jobs:
       - name: The push cron's live-game half stays absent, and says so
         run: node scripts/check-push-cron-live-absence.mjs --self-test && node scripts/check-push-cron-live-absence.mjs
 
+      # Blocking. ADR-006 (2026-12-09), outbox/ADR-006-nba-stats-player-averages-2026-12-09.md: the /nba-stats
+      # proxy's allow-list is a list of decisions, and the proxy stores nothing. The comment above
+      # NBA_STATS_ALLOWED_PATHS said not to broaden it without a Rule 45 review; a src-only push could, and
+      # guards.yml ignores src/**, so the check that keeps the decision runs here too.
+      - name: The /nba-stats allow-list is the declared one, and the proxy stores nothing
+        run: node scripts/mutate-nba-stats-scope.mjs && node scripts/check-nba-stats-scope.mjs
+
       # ── The odds charger's guards, on the path that deploys ─────────────────
       # CC-CMD-2026-10-18-odds-gate-reads-wrapper-bodies, option (a). The nine
       # ran only in guards.yml, which ignores src/**, so a src-only push that

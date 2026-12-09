@@ -359,7 +359,21 @@ const NBA_STATS_ALLOWED_PATHS = [
     '/leaguedashteamstats',     // team DRTG/ORTG/pace full-season and playoff splits
     '/teamdashboardbygeneralsplits', // per-team home/away/clutch splits
     '/leaguedashplayerclutch',  // per-player clutch stats (for Finals Desk depth)
+    // ADR-006 (2026-12-09), one path: per-player season averages, for the client's Lineup Edge rating.
+    //   Owner's reply, recorded verbatim in outbox/ADR-006-nba-stats-player-averages-2026-12-09.md:
+    //   "NBA stats, accept the risk."  Served through the time-limited cache and stored nowhere: no R2,
+    //   no D1, no KV (ADR-003's scope limit). /leaguedashlineups is NOT here: nothing reads a 5-man
+    //   lineup yet, and reading one needs its own join probe and its own decision.
+    //   The client shows "NBA.com" wherever it shows this data (ADR-003; nba.com/termsofuse section 9 (i)).
+    //   STAGED until the client reads it: jubilant-bassoon docs/CC-CMD-2026-12-09-lineup-edge-quality-signal.md Task 4.
+    '/leaguedashplayerstats',
 ];
+// Cache lifetime in seconds for a path that needs one other than NBA_STATS_CACHE_TTL.
+// /leaguedashplayerstats: six hours, so the upstream sees at most four requests a day per colo.
+const NBA_STATS_TTL_BY_PATH = new Map([['/leaguedashplayerstats', 21600]]);
+function nbaStatsTtl(path) {
+    return NBA_STATS_TTL_BY_PATH.get(path.split('?')[0]) ?? NBA_STATS_CACHE_TTL;
+}
 function nbaStatsAllowed(path) {
     // Strip query string before matching; only the path is whitelisted,
     // query-string params (Season, SeasonType, StatCategory, etc.) pass through.
@@ -23094,7 +23108,7 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
                 return new Response('Path not allowed', { status: 403, headers: { 'X-RELAY-Error': 'path-not-whitelisted', ...CORS } });
             }
             const upstream = `${NBA_STATS_BASE}${nbaStatsPath}${url.search || ''}`;
-            return relayFetch(upstream, NBA_STATS_HEADERS, NBA_STATS_CACHE_TTL, 'nba-stats', ctx);
+            return relayFetch(upstream, NBA_STATS_HEADERS, nbaStatsTtl(nbaStatsPath), 'nba-stats', ctx);
         }
 
         // ── /nba/* → NBA CDN

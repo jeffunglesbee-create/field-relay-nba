@@ -1,0 +1,78 @@
+# scripts/check-nba-stats-scope.mjs and scripts/mutate-nba-stats-scope.mjs, run 2026-12-09T03:24:44Z on a tree whose parent commit is 664c864 (src/index.js changed, uncommitted at the time of the run)
+# node v22.23.5
+
+## 1. the check on the text BEFORE the change (git show HEAD:src/index.js): must be red
+$ node scripts/check-nba-stats-scope.mjs --index <HEAD's src/index.js>
+FAIL  1. the allow-list holds only declared paths, each once
+        cannot find in src/index.js: NBA_STATS_TTL_BY_PATH, nbaStatsTtl
+FAIL  2. every path on the allow-list is allowed, with a query string and without
+        cannot find in src/index.js: NBA_STATS_TTL_BY_PATH, nbaStatsTtl
+FAIL  3. a spelling of a listed path that is not itself listed is refused
+        cannot find in src/index.js: NBA_STATS_TTL_BY_PATH, nbaStatsTtl
+FAIL  4. /leaguedashlineups and every declared path that is not on the list are refused, with a query string and without
+        cannot find in src/index.js: NBA_STATS_TTL_BY_PATH, nbaStatsTtl
+FAIL  5. each path has the declared cache lifetime, and nbaStatsTtl returns what the table holds
+        cannot find in src/index.js: NBA_STATS_TTL_BY_PATH, nbaStatsTtl
+FAIL  6. the /nba-stats route hands relayFetch the per-path lifetime
+        the route does not contain: return relayFetch(upstream, NBA_STATS_HEADERS, nbaStatsTtl(nbaStatsPath), 'nba-stats', ctx);
+PASS  7. the /nba-stats route reads no binding and writes no cache of its own
+FAIL  8. the player-level paths are named only where the list and the lifetime table hold them
+        cannot find in src/index.js: NBA_STATS_TTL_BY_PATH, nbaStatsTtl
+
+checked 6 declared paths, 0 allowed probes, 0 refused spellings and paths, 0 lifetime reads, the /nba-stats route block (9 lines), 989 other files under src/, workers/, scripts/ and .github/ read for the player-level paths
+7 of 8 checks red
+exit=1
+
+## 2. the check on the changed tree: must be green
+$ node scripts/check-nba-stats-scope.mjs
+PASS  1. the allow-list holds only declared paths, each once
+PASS  2. every path on the allow-list is allowed, with a query string and without
+PASS  3. a spelling of a listed path that is not itself listed is refused
+PASS  4. /leaguedashlineups and every declared path that is not on the list are refused, with a query string and without
+PASS  5. each path has the declared cache lifetime, and nbaStatsTtl returns what the table holds
+PASS  6. the /nba-stats route hands relayFetch the per-path lifetime
+PASS  7. the /nba-stats route reads no binding and writes no cache of its own
+PASS  8. the player-level paths are named only where the list and the lifetime table hold them
+
+checked 6 declared paths, 12 allowed probes, 39 refused spellings and paths, 16 lifetime reads, the /nba-stats route block (9 lines), 989 other files under src/, workers/, scripts/ and .github/ read for the player-level paths
+8 of 8 checks passed
+exit=0
+
+## 3. the mutation harness: every mutation red on its declared checks, every equivalent green
+$ node scripts/mutate-nba-stats-scope.mjs
+CONTROL  the unmutated src/index.js: 8 of 8 checks green (989 other files read)
+caught  A2 the 5-man lineups path is added to the allow-list: red [1,4], declared [1,4]
+caught  A3 another path is added to the allow-list: red [1], declared [1]
+caught  A4 a path is listed twice: red [1], declared [1]
+caught  A5 the match becomes a prefix match: red [3], declared [3]
+caught  A6 the match folds case: red [3], declared [3]
+caught  A7 the query string is no longer stripped before the match: red [2], declared [2]
+caught  A9 the new path keeps the default lifetime value: red [5], declared [5]
+caught  A10 the lifetime function ignores the table: red [5], declared [5]
+caught  A11 the lifetime function does not strip the query string: red [5], declared [5]
+caught  A12 a second path gets a lifetime of its own: red [5], declared [5]
+caught  A13 the route goes back to the constant lifetime: red [6], declared [6]
+caught  A14 the route makes a second relayFetch call: red [6], declared [6]
+caught  A15 the route writes to R2: red [7], declared [7]
+caught  A16 the route writes the Cache API itself: red [7], declared [7]
+caught  A17 the route writes through a store object: red [7], declared [7]
+caught  A18 a second src file reads the endpoint: red [8], declared [8]
+caught  A19 a script names the lineups endpoint: red [8], declared [8]
+caught  A20 src/index.js names the endpoint a third time, in code: red [8], declared [8]
+caught  A21 the allow-list constant is renamed (the definitions cannot be found): red [1,2,3,4,5,8], declared [1,2,3,4,5,8]
+caught  A22 the /nba-stats route is renamed (the route cannot be found): red [6,7], declared [6,7]
+caught  A24 the new path is mistyped on the list: red [1], declared [1]
+caught  A25 the match allows every path: red [3,4], declared [3,4]
+caught  A26 the match refuses every path: red [2], declared [2]
+caught  A27 the lifetime function returns six hours for every path: red [5], declared [5]
+caught  A23 a reader in a scripts/ subdirectory is read by the file walk: red [8], declared [8]
+green   E1 a whole-line comment in the route names a binding and a put
+green   E2 a whole-line comment in src/index.js names the lineups path
+green   E3 a file under src/ that names neither player-level path
+green   E4 the fast flip, step 1: the new path is taken off the allow-list
+green   E5 the fast flip, step 2 alone: the lifetime table is emptied
+green   E6 the fast flip, both steps: off the list and off the table
+green   E7 an older declared path is taken off the allow-list
+
+25 of 25 mutations caught, 7 of 7 equivalents green, 0 missed, 0 harness defects (33 runs)
+exit=0
