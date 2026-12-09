@@ -12,6 +12,9 @@
 // `status: nbaOncourtTerminal(p, served),`) and keep their old expectation. Two mutations were considered and are NOT rows because they cannot change a verdict: decoding the body as latin1 (the eight names, the title
 // and the SW_VERSION are ASCII, and the bytes are counted from the buffer and not from the text), and the value of the 30000 ms timeout (a tuning constant; what is pinned is that a signal is passed, and that a read
 // which failed is a read that failed and not a count of zero). A row that survives is investigated and the check is what changes, never this declaration (Rule 77, Rule 90).
+// THIRD DECLARATION, 2026-12-09, written BEFORE the first run of T37 and of T24 at its moved anchor: the PASS line committed in a79fe43 ended "NOT covered: a page held by a browser or a service worker, the relay", a clause
+// that stops where its object should be, found while quoting the manifest of staged-verification run 48257185486 (the same manifest's coverage field says "the client's own parse"). The tail is now "the client's own
+// parse of the summary" (the CC-CMD's wording of what the read does not cover), T24's anchor moves with it, and T37 puts the committed tail back: expected CAUGHT, on the checker's pinned line, and not expected equivalent.
 // A check that has only ever passed has proven nothing. Each mutation asserts its anchor is unique and applied before reporting a result (NOT CAUGHT with nothing mutated is worse than no test); `--anchors` validates
 // each anchor and exits, so an anchor typo is never read as a result. A crash or a timeout is BROKE, not CAUGHT: an assertion about this check must have fired. Mutates in place and restores (also on an error);
 // needs every touched file's changes staged or committed.
@@ -128,7 +131,7 @@ const M = [
   ['T21 the counts need not be an object', V, "typeof counts !== 'object' || counts === null || ", '', 'no counts at all is read'],
   ['T22 the names that were found are ignored', V, 'if (named.length) return `FAIL —', 'if (false) return `FAIL —', 'a page that names the eight is retired'],
   ['T23 a name seen once does not count', V, 'counts[n] > 0)\n  const seen', 'counts[n] > 1)\n  const seen', 'a single leftover is read as retired'],
-  ['T24 the PASS line drops what it does not cover', V, '. Covers one read of the served page from one runner, case-sensitive; NOT covered: a page held by a browser or a service worker, the relay`', '`', 'a PASS whose denominator is invisible'],
+  ['T24 the PASS line drops what it does not cover', V, '. Covers one read of the served page from one runner, case-sensitive; NOT covered: a page held by a browser or a service worker, the client\'s own parse of the summary`', '`', 'a PASS whose denominator is invisible'],
   ['T25 the FAIL line drops the counts', V, "${named.map((n) => `${n} x${counts[n]}`).join(', ')}", "${named.join(', ')}", 'a FAIL that does not say how many'],
   ['T26 any title is the app\'s', V, 'titled: /<title>FIELD/.test(text)', 'titled: /<title>/.test(text)', 'an error page with a title is the app'],
   ['T27 SW_VERSION is read in double quotes only', V, String.raw`/SW_VERSION = ['"](\d{4}-\d{2}-\d{2}[a-z]*)/`, String.raw`/SW_VERSION = "(\d{4}-\d{2}-\d{2}[a-z]*)/`, 'a build that keeps single quotes has no version'],
@@ -141,6 +144,7 @@ const M = [
   ['T34 the terminal verdict has no negative control', V, 'nbaOncourtTerminal.mustFailOn = nbaOncourtThresholds.mustFailOn\n', '', 'a verdict never shown to fail'],
   ['T35 an unconfirmed retire reads as PASS', V, 'const unconfirmed = (why) => `${base} — and the retire is NOT confirmed: ${why}`', 'const unconfirmed = (why) => `PASS — retired: ${why}`', 'a page that could not be read closes the item'],
   ['T36 an unconfirmed retire drops the thresholds\' finding', V, 'const unconfirmed = (why) => `${base} — and the retire is NOT confirmed: ${why}`', 'const unconfirmed = (why) => `FAIL — the retire is NOT confirmed: ${why}`', 'the FAIL no longer says what it is a FAIL about'],
+  ['T37 the PASS line\'s last clause is left unfinished', V, 'a page held by a browser or a service worker, the client\'s own parse of the summary`', 'a page held by a browser or a service worker, the relay`', 'a coverage sentence that stops mid-clause, as the one committed in a79fe43 did'],
   ['X1 the served page is read in every state', X, 'const served = nbaOncourtRetirable(nbaOncourtThresholds(p)) ? await readServedPage() : null;', 'const served = await readServedPage();', 'a night off reads the client page'],
   ['X2 the served page is never read', X, 'const served = nbaOncourtRetirable(nbaOncourtThresholds(p)) ? await readServedPage() : null;', 'const served = null;', 'the retire is never confirmed'],
   ['X3 the wrong page is read', X, "const CLIENT_PAGE = 'https://jubilant-bassoon.jeffunglesbee.workers.dev/';", "const CLIENT_PAGE = 'https://field-relay-nba.jeffunglesbee.workers.dev/';", 'the relay is read as the client'],

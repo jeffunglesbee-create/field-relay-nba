@@ -629,7 +629,7 @@ export const nbaOncourtTerminal = (p, served) => {
   const named = NBA_RETIRED_NAMES.filter((n) => counts[n] > 0)
   const seen = `HTTP ${served.http}, ${served.bytes} bytes, SW_VERSION ${served.sw}`
   if (named.length) return `FAIL — ${held}; the retire was decided and the served page still names ${named.length} of the ${NBA_RETIRED_NAMES.length} retired identifiers (${named.map((n) => `${n} x${counts[n]}`).join(', ')}; ${seen}): it was undone or never served`
-  return `PASS — retired: ${held}; the served page (${seen}) names 0 of the ${NBA_RETIRED_NAMES.length} retired identifiers (${NBA_RETIRED_NAMES.join(', ')}). Covers one read of the served page from one runner, case-sensitive; NOT covered: a page held by a browser or a service worker, the relay`
+  return `PASS — retired: ${held}; the served page (${seen}) names 0 of the ${NBA_RETIRED_NAMES.length} retired identifiers (${NBA_RETIRED_NAMES.join(', ')}). Covers one read of the served page from one runner, case-sensitive; NOT covered: a page held by a browser or a service worker, the client's own parse of the summary`
 }
 nbaOncourtTerminal.mustFailOn = nbaOncourtThresholds.mustFailOn
 
