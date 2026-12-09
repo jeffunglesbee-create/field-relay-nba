@@ -1,0 +1,29 @@
+# check 19 (nba_oncourt_thresholds) read on the committed live log, 2026-12-09T05:43:28Z
+# what: the executor's own lines (scripts/verify-staged-items.mjs, check 19: nbaLiveLogFiles, nbaLivePayload, nbaOncourtThresholds) run against the field-laboratory checkout at 3600d98b, importing the verdict functions from this repo's scripts/staged-verdicts.mjs at 49cb51c, not a copy of them
+# command, from this repo's root: LAB_DIR=<field-laboratory checkout> node outbox/nba-oncourt-verdict-read-2026-12-09.mjs   (LAB_DIR defaults to /home/user/field-laboratory)
+
+## script (outbox/nba-oncourt-verdict-read-2026-12-09.mjs, verbatim)
+// Runs check 19's own executor lines (scripts/verify-staged-items.mjs 1045-1060) against the lab checkout, importing the verdict functions from the relay's source file (not a copy).
+import { readdirSync, readFileSync } from 'node:fs'
+import { nbaOncourtThresholds, nbaLivePayload, nbaLiveLogFiles, NBA_LIVE_LOGS_FROM } from '../scripts/staged-verdicts.mjs'
+const dir = process.env.LAB_DIR ? process.env.LAB_DIR + '/outbox' : '/home/user/field-laboratory/outbox'
+const files = nbaLiveLogFiles(readdirSync(dir))
+const p = nbaLivePayload(files.map((f) => ({ f, t: readFileSync(`${dir}/${f}`, 'utf8') })))
+console.log('logs_from', NBA_LIVE_LOGS_FROM)
+console.log('files', JSON.stringify(files))
+console.log('payload', JSON.stringify(p))
+console.log('status', nbaOncourtThresholds(p))
+
+## output
+logs_from 20261208T000000Z
+files ["nba-espn-box-probe-live-20261209T040938Z.txt"]
+payload {"logsOnFile":1,"logsUsable":1,"incomplete":[],"malformed":[],"readings":25,"read":25,"inPlay":25,"logsAllReadable":true,"teamReadings":50,"active5":49,"replayMatch":44}
+status FAIL — U0 holds (L1 25 in play of 25 readings (25 readable), L2 49 of 50, L3 44 of 50; 1 of 1 live log(s) finished) and U1 fails: 1 of 50 team-readings do not have five active:true. Section 6 decides it: read the miss first (Rule 77), then retire on-court and the stint figure in one commit that removes the staged keys, buildNBAOncourtContext and Tier 0, revises A502 and cites this line
+
+## the five L lines and the coverage line, from the log itself (grep -h -E '^L[1-5] |^coverage:' outbox/nba-espn-box-probe-live-20261209T040938Z.txt in field-laboratory)
+L1 summary read as a box score in play: 25 of 25 readings (200 and readable: 25)
+L2 five active:true per team: 49 of 50 team-readings
+L3 replay of Substitution plays equals active: 44 of 50 team-readings
+L4 per-player points equal the header score: 46 of 50 team-readings
+L5 no inconsistent Substitution play: 25 of 25 readable readings
+coverage: 30 samples requested, 25 with at least one game in play; 25 summary readings, 50 team-readings; one runner. NOT covered: any browser outside a GitHub runner, games on other dates, the client's own parse of the summary.

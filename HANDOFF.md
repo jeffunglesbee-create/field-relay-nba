@@ -1,5 +1,15 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-09 (U0 to U3 read) — the live probe's verdict is FAIL by one team-reading; section 6 retires on-court and the stint figure; the retire and the verifier's terminal state are being built
+
+**Branch:** main · docs only so far, no `src/` change. **Session doc:** outbox/cc-session-2026-12-08-nba-oncourt-verdict.md (Part 4). Spec: docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md (entry "LIVE PROBE RESULT 2026-12-09"; its Status block unedited).
+
+- **Relay contract (Rule 65):** none changed. **Client consumer:** the staged on-court path (`fetchNBALiveBoxscore` empties, `buildNBAOncourtContext`, RAI Tier 0) is what R1 removes. **Integration status:** the read is VERIFIED (log `outbox/nba-espn-box-probe-live-20261209T040938Z.txt` in field-laboratory, `8a9d3637`; verdict script and output `outbox/nba-oncourt-verdict-read-2026-12-09.{mjs,txt}` here). **Known mismatches:** none; `active` held six players for the home side at one reading (sample 9).
+- **Measured:** U0 holds (25 in-play readable readings, one game, one runner), **U1 fails (L2 49 of 50)**, U2 holds (L3 44 of 50, 88.0 %). Check 19 reads `FAIL — U0 holds (...) and U1 fails: 1 of 50 team-readings do not have five active:true`. The 06:00Z `staged-verification.yml` run reads it and exits 1, by the verdict's own declared text; it stays red until R2.
+- **Not done, and where it is numbered:** R1 (client retire commit, done condition: the eight identifiers count 0 on the served page), R2 (check 19's terminal state, read from the served page), R3 (records). All three are tasks of this session, in the CC-CMD entry, with artifacts.
+- **Owner decision, optional:** whether to overrule section 6's "one miss". Applied as written; the cost of overruling it is in the entry.
+- **Rule 45:** whether ESPN may serve this data stays flagged for human review.
+
 ## SESSION CLOSE-OUT — 2026-12-09 (the NBA box-score proof, part 2) — the live read is committed, the client's second-caller defect is fixed; the first-final proof and the U0 to U2 verdict wait for tonight
 
 **Branch:** main · docs only, no `src/` change. **Session doc:** outbox/cc-session-2026-12-08-nba-oncourt-verdict.md (Part 2). Spec: docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md (addendum "2026-12-09"; its Status block unedited).

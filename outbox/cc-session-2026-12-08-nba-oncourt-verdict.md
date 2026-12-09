@@ -209,3 +209,34 @@ Not run here, and not claimed: a 200 from `/leaguedashplayerstats` through the W
 - **Owner decisions this part adds (two):** (1) ADR-006 OPEN 1. Does "NBA stats, accept the risk." stand with NBA.com's clauses (iii) to (vii) in view (in particular (iv) gambling, (vi) a real-time play-by-play account and (vii) a database), and with the narrowing: one path, no R2, no lineups, a six-hour cache? It has nothing to gate until a source answers. (2) The source, now that the chosen path does not answer: keep reading it at other hours (armed, above); read what `/leagueLeaders` carries (one request; its columns are unmeasured, and whether any column can be Lineup Edge's quality figure is a product decision, since the thresholds 0.5, 2, 4 and 8 were written for a per-game plus-minus); drop Lineup Edge's quality line; or buy a paid tier (declined under decision 2 of the five Rule 42 decisions, so only on the owner's word).
 - **Held owner decisions, unchanged:** V2 broadcast chips; the two questions in the featured-card drama-line CC-CMD; the 52 status glyphs behind the `status-glyph` ceiling. Not started without confirmation: the EPL-first Forecaster plan, the UEFA arm of the forecast probe, zone-name labels and tooltips, League One and Two tabs, NHL `wildcardSequence` lines.
 - **Not established:** a 200 from `/leaguedashplayerstats` through the Worker; why the `leaguedash*` family went unanswered (by endpoint, by colo or by request weight: not read) and whether that persists; the columns and row count of `/leagueLeaders`; ESPN athlete statistics as a source (never measured); laboratory rules 2 to 5; U0 to U3; the red-first test of the client's id path; why four of thirteen loads built only an NHL prompt (laboratory task #106).
+
+## Part 4 (2026-12-09, from 05:40Z): the live box-score probe is read, U0 holds and U1 fails by one team-reading, and section 6 retires on-court and the stint figure
+
+**Spec:** the same CC-CMD, entry "LIVE PROBE RESULT 2026-12-09" (a pure append; its Status block is unedited). **This repo's commits for this part:** the docs commit that carries this text. Tasks R1 (client) and R2 (this relay) are in that entry and are executed after it; their results get a Part 5.
+
+### What happened
+
+1. Run 48226304243 finished at 05:37:07Z. Its log, `outbox/nba-espn-box-probe-live-20261209T040938Z.txt` in field-laboratory (`8a9d3637`), was read at 05:40Z, eighteen minutes before the follow-up armed for it (`trig_01LSBPM69CWSQgUf7URFTFwH`, 05:58Z). That follow-up is now redundant and is deleted once this commit is pushed.
+2. The verdict was taken from the code: check 19's executor lines run against the laboratory checkout with the three verdict functions imported from `scripts/staged-verdicts.mjs`. It reads `FAIL`: U0 holds (25 in-play readable readings of 25), U1 fails (L2 49 of 50), U2 holds (L3 44 of 50, 88.0 %). Section 6 decides it, and the entry records that decision as written.
+3. The miss was read first: sample 9, 04:33:44Z, period 3 clock 4:07, the home side's `active` list holds six players and the replay of the Substitution plays lacks one of them. The log does not show whether a substitution was being applied or which reading was right, and the entry says so.
+4. The consequence for the verifier was worked out before anything was committed. `staged-verification.yml` exits 1 on any FAIL, its verify step has no `continue-on-error`, the two staged rows are in `docs/` and cannot be edited, and the log is never deleted: check 19 would read FAIL for good. R2 gives it a terminal state read from the served page.
+
+### Verified, and where (Rule 91: each line says what it covered)
+
+- **The log:** 30 samples requested, 25 with a game in play, one game (SA@MEM, ESPN 401937080), one runner, 25 summary readings, 50 team-readings. Not covered, as the log's own coverage line says: any browser outside a GitHub runner, games on other dates, the client's own parse of the summary.
+- **The verdict:** `outbox/nba-oncourt-verdict-read-2026-12-09.txt` holds the script, its output (the payload and the FAIL status line) and the six lines it read. Covered: 1 of 1 log on file at or after `NBA_LIVE_LOGS_FROM`.
+- **The facts the entry states about other things:** run 48226304243 `success` at 05:37:07Z with head `ce6d5bcc`, the log committed in laboratory `8a9d3637`, the client's origin/main `bc816cd6` (a CI state commit over `5238d126`), this relay's Repo guards run 48232284848 `success` on `49cb51c`: each read by one command in this part.
+- **Not verified:** that R2's served-page leg can read the page from a runner (stated as a design, built next), and what the retire does to every caller (R1's own probe block reads them from HEAD).
+
+### STAGED (Rule 74)
+
+Nothing new is STAGED. The two rows named in section 4 stay as written and keep their verifier. Their state is "decided by the declared rule, not yet executed": the execution is R1 and R2, numbered in the entry with their done conditions, and this session runs them.
+
+### Defects in my own work this part (Rule 77)
+
+1. **A time the record states was wrong.** The addendum above says the live run "ends about 05:50Z". It ended at 05:37:07Z: 30 samples at 180 s from 04:09:38Z is 90 minutes, and I added a margin the arithmetic did not need. Nothing depended on it except the arming of the follow-up, which is why the log was read before that follow-up.
+
+### Open items
+
+- **Owner (optional): overrule "one miss".** Section 6's rule is applied as written. The entry gives the cost of overruling it from this log: U3's display rule would have printed nothing for 6 of the 50 team-readings, by the probe's replay.
+- **R1, R2, R3** as the entry numbers them; none is a carry-forward.
