@@ -41,3 +41,16 @@
 - Whether the Worker has a `BDL_API_KEY` secret set out of band is not measured (the variable was never in `wrangler.toml` or a workflow: 0 at `e4f9c48`). If it is there, it is the owner's to delete; nothing reads it now.
 - A guard that fails when the use returns was designed (section 13 of the CC-CMD) and built in the laboratory, and was not adopted: the owner chose the minimal finish on 2026-12-09. This repository has the registry entry only.
 - The docs and outbox files that name `/bdl` stay as recorded.
+
+## Part 2 — the Worker secret store, measured after the first push (17:22Z)
+
+Supersedes the first bullet of "Not done, and not measured" above, which is left as it was written.
+
+- **How.** The existing dispatch-only workflow `worker-secret-names.yml` (built for the 2026-08-25 shared-secret rotation) was dispatched with `secret_name=BDL_API_KEY`: run `48360717380`, head `fb780f35`, 17:21:56Z to about 17:22:20Z. It lists binding names and types from the Cloudflare API and never a value. Its log is committed as `outbox/worker-secret-names-2026-12-09T1722.log` (bot commit `a6ac95c2`). The old route read `env.BDL_API_KEY` (2 reads in `src/index.js` at `8287c87^`), so that is the name asked for.
+- **Result, verbatim from that log.**
+  - `field-relay-nba      BDL_API_KEY            PRESENT   (22 secret(s) listed)`
+  - `field-claude-proxy   BDL_API_KEY            ABSENT   (5 secret(s) listed)`
+- **Reading it.** PRESENT on the relay is trusted because the script's control (`FIELD_MCP_SECRET`, which every deploy puts on the relay) must be in the same list; without it the line reads UNREADABLE. The run is red because the script exits 0 only when the name is PRESENT on every Worker it was given, and the proxy line is ABSENT: the verdict lines are the answer, not the run's colour. The self-test step passed (step 3), the lookup step failed (step 4) and the log was committed (step 5).
+- **Coverage (Rule 91).** One name on two Workers. No other name in either secret store was looked for or read.
+- **What it does not show.** The value: the API never returns one, so whether the bound value is the dead key is not known. Nothing reads the binding: `git grep` for `env.BDL` and `BDL_API_KEY` over `src`, `workers`, `wrangler.toml` and `.github` returns 0 lines at `a6ac95c2`; the only tracked non-doc file that names it is `docs/exposed-secrets.sha256` (2 lines, the registry).
+- **Not done.** The binding is not deleted: that changes the production secret store, and the owner has not asked for it. To remove it, `wrangler secret delete BDL_API_KEY --name field-relay-nba`, or the Worker's page in the Cloudflare dashboard (`sync-secret-to-worker.yml` only writes a secret and has no delete mode). To confirm afterwards, dispatch `worker-secret-names.yml` again with the same input and read `ABSENT` on the relay line.
