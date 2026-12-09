@@ -55,7 +55,7 @@ function relayCacheKey(targetUrl) {
     return new Request(u.toString(), { method: 'GET' });
 }
 
-// RESERVED INPUT. /fd, /nhl, /atp, /bdl, /espn-gambit and /espn-summary build the vendor URL as `${BASE}${path}${url.search}` (src/index.js, read 2026-12-04), so a
+// RESERVED INPUT. /fd, /nhl, /atp, /espn-gambit and /espn-summary build the vendor URL as `${BASE}${path}${url.search}` (src/index.js, read 2026-12-04), so a
 // client chooses part of the query the vendor is asked. A client that sent `...&__field_relay_key=1` would make the platform's fill for ITS request land under a URL
 // that is the relay key of the request without the marker: the aliasing relayCacheKey removes, back on demand, for one TTL on one key. A vendor URL that already
 // carries the marker (in any spelling URLSearchParams decodes to its name) is refused before anything is read, fetched or stored.

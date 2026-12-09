@@ -1045,27 +1045,6 @@ function espnSummaryAllowed(path) {
     return /^\/sports\/[a-z]+\/[a-z0-9.-]+\/summary$/.test(path.split('?')[0]);
 }
 
-// ── BallDontLie (BDL) — NBA/WNBA/NFL player stats, standings, season averages ──
-// Auth: Authorization header (API key stored as env.BDL_API_KEY)
-// Free tier: 1M rows/month — generous for FIELD's playoff slate use
-const BDL_BASE = 'https://api.balldontlie.io';
-const BDL_ALLOWED_PREFIXES = [
-    '/nba/v1/players',          // player lookup by name
-    '/nba/v1/season_averages',  // season stats for milestone detection
-    '/nba/v1/standings',        // standings — tertiary source after ESPN
-    '/nba/v1/stats',            // per-game stats
-    '/nba/v1/games',            // schedule/results
-];
-function bdlAllowed(path) {
-    return BDL_ALLOWED_PREFIXES.some(p => path.startsWith(p));
-}
-function bdlCacheTtl(path) {
-    if (path.startsWith('/nba/v1/standings'))      return 3600;   // hourly
-    if (path.startsWith('/nba/v1/season_averages')) return 3600;  // changes each game
-    if (path.startsWith('/nba/v1/players'))         return 86400; // stable reference
-    return 60; // stats/games: 1 min (near-live)
-}
-
 
 // RealtimeSports API (realtimesportsapi.com) — REMOVED 2026-08-15. Source was
 // eliminated; the /realtimesports/* passthrough had zero consumers (no client
@@ -11028,7 +11007,7 @@ export default {
                 } catch (e) { console.error("[QUALITY] health-check calibration freshness lookup failed:", e.message); /* leave 'unavailable' */ }
             }
 
-            return new Response(`RELAY OK — nba + nhl + fpl + fd + odds + squiggle + kali + atp + bdl + espn-gambit + espn-summary + dropbox + field-data + v2 + ws-game-do + jq-gate + jq-analytics + wc-d1 + wc-team-context + soccer-wp + cfl-odds + r2-mlb + r2-nfl + r2-nfl-b + soccer-fbref + nhl-series + nba-clutch + nhl-gsax + bracket-do + ambient-do + v2-cache + analytics-cron + tts, quality-source=${qSource}`, {
+            return new Response(`RELAY OK — nba + nhl + fpl + fd + odds + squiggle + kali + atp + espn-gambit + espn-summary + dropbox + field-data + v2 + ws-game-do + jq-gate + jq-analytics + wc-d1 + wc-team-context + soccer-wp + cfl-odds + r2-mlb + r2-nfl + r2-nfl-b + soccer-fbref + nhl-series + nba-clutch + nhl-gsax + bracket-do + ambient-do + v2-cache + analytics-cron + tts, quality-source=${qSource}`, {
                 status: 200,
                 headers: { 'Content-Type': 'text/plain', ...CORS, 'X-FIELD-Proxy': 'relay-multi' }
             });
@@ -18289,44 +18268,8 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
             return relayFetch(targetUrl, { 'Accept': 'application/json', 'Origin': 'https://www.atptour.com', 'Referer': 'https://www.atptour.com/' }, ATP_TTL, 'atp', ctx);
         }
 
-        // /bdl/* → BallDontLie (player stats, season averages, standings)
-        // apiKey injected via Authorization header — env.BDL_API_KEY secret takes priority
-        // Falls back to registered key if secret not configured (key already public in FIELD client)
-        // 401 handling: free-tier key returns 401 on /season_averages and other GOAT-gated routes.
-        // Rather than propagating the 401 (which spams browser console), return 200 with empty
-        // data + tier_required marker. Browser code already checks data.length and falls through
-        // gracefully. Upgrade to BDL GOAT plan ($9.99/mo) to enable these endpoints.
-        if (pathname.startsWith('/bdl')) {
-            const cleanPath = pathname.replace(/^\/bdl/, '') || '/';
-            if (!bdlAllowed(cleanPath))
-                return new Response('BDL path not allowed', { status: 403, headers: { 'X-RELAY-Error': 'bdl-path-not-whitelisted', ...CORS } });
-            const bdlKey = env?.BDL_API_KEY || '4c881f4b-3845-4542-841f-a0e685c9f10e';
-            const targetUrl = `${BDL_BASE}${cleanPath}${url.search || ''}`;
-            const bdlResp = await relayFetch(targetUrl, { 'Authorization': bdlKey, 'Accept': 'application/json' }, bdlCacheTtl(cleanPath), 'bdl', ctx);
-            // Special-case 401: free-tier subscription doesn't cover this endpoint.
-            // Return empty data so browser doesn't error in console + skips this data source.
-            if (bdlResp.status === 401) {
-                return new Response(JSON.stringify({
-                    data: [],
-                    meta: {
-                        tier_required: 'GOAT',
-                        upstream_status: 401,
-                        note: 'BDL subscription tier required for this endpoint',
-                    },
-                }), {
-                    status: 200,
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-RELAY-Tier-Gated': '1',
-                        ...CORS,
-                    },
-                });
-            }
-            return bdlResp;
-        }
-
         // /cbbd/* -> api.collegebasketballdata.com (CBBD): keyed with env.CBBD_API_KEY, allow-listed, KV-cached. All of it, and why it is
-        // not /bdl's shape, is in src/cbbd.js.
+        // not the relayFetch passthrough shape the other vendor routes use, is in src/cbbd.js.
         if (pathname.startsWith('/cbbd/')) {
             // THE ADMIN BEARER'S ROUTE ONLY (2026-12-02). CollegeBasketballData.com's Terms of Use (effective 2026-08-12), sections 2 and 5, say a key holder may not give third parties direct or
             // programmatic access to stored raw API responses and may not operate a raw feed or proxy; this route returns the vendor's stored answers as sent. So a request without the bearer, or

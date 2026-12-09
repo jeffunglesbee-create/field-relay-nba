@@ -4,8 +4,8 @@
  *
  * WHY. Two premises of the ask were wrong. One was refuted by measurement the same day (scripts/cbb-source-probe.mjs, run on a runner: the sandbox reaches neither
  * ESPN nor CBBD):
- *   - "mirror /bdl": /bdl caches with caches.default, which (INHERITED from src/cache-helpers.js and a 2026-07-08 observation on another route; NOT measured
- *     for /cbbd) does not hit on this Worker (no custom domain), and the account is 75,000 calls a month shared with CFBD, so a mirror of /bdl's cache could make every
+ *   - "mirror the relay's other vendor routes": they cache with caches.default, which (INHERITED from src/cache-helpers.js and a 2026-07-08 observation on another route; NOT measured
+ *     for /cbbd) does not hit on this Worker (no custom domain), and the account is 75,000 calls a month shared with CFBD, so a mirror of their cache could make every
  *     request a metered call. /cbbd caches in KV and says so on a hit, and does not depend on that premise being true.
  *   - "?limit=50" on ESPN's board returns the same featured subset as no parameter (MEASURED: 11 of 66 events on 2026-12-01); groups=50 returns the Division I group's list.
  *

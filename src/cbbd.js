@@ -10,18 +10,18 @@
 // public form broke the Terms is for human review (Rule 45); closing it is the default that does not depend on the answer. Section 4 allows what the client will need: private caching, and
 // displaying "reasonable portions of factual API Data as part of a larger product", so Step 2 serves small purpose-built answers, not this (docs/CC-CMD-2026-12-02-cbb-client-step-2.md).
 //
-// The owner added the CBBD key as the GitHub secret CBBD_API_KEY on 2026-12-02 and asked for a /cbbd proxy "mirroring
-// /bdl". It mirrors /bdl's shape (a path prefix, a vendor base, a Bearer key from env). It departs from /bdl in four
-// places, each because of something found the same day. The cloud sandbox reaches neither CBBD nor ESPN, so what was MEASURED is a
+// The owner added the CBBD key as the GitHub secret CBBD_API_KEY on 2026-12-02 and asked for a /cbbd proxy that mirrors
+// the relay's other vendor routes (a path prefix, a vendor base, a Bearer key from env). It departs from them in the places
+// listed below, each because of something found the same day. The cloud sandbox reaches neither CBBD nor ESPN, so what was MEASURED is a
 // runner's (outbox/cbb-source-probe-*.json); what an adversarial review found by running the real worker over stubs is said to be that,
 // and what is INHERITED from an earlier session is said to be that.
 //
-//   1. THE CACHE IS KV, NOT caches.default. /bdl goes through relayFetch, which caches with caches.default; this Worker
+//   1. THE CACHE IS KV, NOT caches.default. The other vendor routes go through relayFetch, which caches with caches.default; this Worker
 //      has no custom domain and no [[routes]] (wrangler.toml), and the Cache API does not hit on *.workers.dev
 //      (src/cache-helpers.js, header of relayFetchKV, "confirmed live 2026-07-08" on another route; wrangler.toml, the
-//      KALI_CACHE comment). That premise is INHERITED: nothing on 2026-12-02 measured it, for /bdl or /cbbd, and /cbbd does not depend on it
-//      being true, because it uses KV. A fetch() carrying an Authorization header is not edge-cached either (same source). If the premise holds, /bdl's "cache" is a
-//      no-op, which nobody noticed because BDL allows a million rows a month. CBBD allows 75,000 calls (below), so here
+//      KALI_CACHE comment). That premise is INHERITED: nothing on 2026-12-02 measured it, for those routes or /cbbd, and /cbbd does not depend on it
+//      being true, because it uses KV. A fetch() carrying an Authorization header is not edge-cached either (same source). If the premise holds, their "cache" is a
+//      no-op. CBBD allows 75,000 calls (below), so here
 //      every request would have been a metered call. The body is kept in KV (binding KALI_CACHE, the one the Kali read
 //      uses) and a hit says so: X-FIELD-Proxy: relay-cbbd-kv (a read from the vendor says relay-cbbd). That header is
 //      the proof the cache works.
@@ -64,7 +64,7 @@
 //      cross-origin redirect, but this runtime's behavior is not exercised here (no workerd), and a JSON API has no reason to redirect: `redirect: 'manual'`, and a 3xx is a 502
 //      'cbbd-redirect', remembered for 60 s like any refusal. Nothing the vendor's Location header says is read, followed or echoed.
 //
-//   5. NO LITERAL KEY FALLBACK. /bdl falls back to a key written in the source. This returns 503, naming the secret, when
+//   5. NO LITERAL KEY FALLBACK. This returns 503, naming the secret, when
 //      CBBD_API_KEY is missing or is not one printable-ASCII token.
 //
 // RELAY-IS-DUMB (Rule 47): nothing here computes. The vendor's own ratings and scoreboard are forwarded as sent, on a

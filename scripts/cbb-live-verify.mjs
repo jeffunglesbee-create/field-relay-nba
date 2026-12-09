@@ -201,7 +201,7 @@ if (process.argv.includes('--self-test')) {
     ['conferences answer 500', (R) => { R.conf1 = resp(500, 'x', R.conf1.headers) }, ['conf-200-array', 'cache-hit-on-second-read']],
     ['too few conferences', (R) => { R.conf1.body = R.conf1.body.slice(0, 5); R.conf1.text = JSON.stringify(R.conf1.body) }, ['conf-200-array', 'cache-hit-on-second-read']],
     ['route stamped unmapped', (R) => { R.conf1.headers = { ...R.conf1.headers, 'x-field-source': 'unmapped' } }, ['source-stamped']],
-    ['route stamped with another host', (R) => { R.conf1.headers = { ...R.conf1.headers, 'x-field-source': 'api.balldontlie.io' } }, ['source-stamped']],
+    ['route stamped with another host', (R) => { R.conf1.headers = { ...R.conf1.headers, 'x-field-source': 'api.collegefootballdata.com' } }, ['source-stamped']],
     ['conferences answer 502 with a valid array body', (R) => { R.conf1.status = 502 }, ['conf-200-array']],
     ['ratings rows have no netRating', (R) => { R.ratings.body = R.ratings.body.map(({ netRating, ...r }) => r) }, ['ratings-200']],
     ['/games answers 200 with the right error header', (R) => { R['refuse-path'] = resp(200, {}, { 'x-relay-error': 'cbbd-path-not-allowed' }) }, ['refuse-path']],
