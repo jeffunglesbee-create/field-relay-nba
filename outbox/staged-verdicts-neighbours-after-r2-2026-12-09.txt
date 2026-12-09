@@ -1,0 +1,395 @@
+# The verdict harnesses beside check 19, run on the committed relay tree after task R2
+
+Run: 2026-12-09T08:07:09Z to 2026-12-09T08:07:39Z (two `date -u` readings taken around the run), node v22.23.5, relay HEAD 1c32373e7c5723c3c69ce4fc00a1ce75251c3ab5, whose code is a79fe43146b01374943984a2095444392cd5a7e1 (task R2); HEAD is the bot's manifest commit over it. The tree was clean before the run (`git status --short` empty).
+
+Why this file exists: task R2 changes scripts/staged-verdicts.mjs, scripts/staged-verdicts-check.mjs and scripts/verify-staged-items.mjs, which the other verdict harnesses mutate in place. Each harness edits them in place and restores them (its header: "Mutates in place and restores"), so an interaction would show as a changed hash or a dirty tree. Below, the sha256[0:16] of those four files is printed before and after, and `git status --short` after, and the four hashes are equal and the status is empty. deploy.yml runs these harnesses only when a deploy triggers (src/**, wrangler.toml, workers/**); R2's push touched none of those paths, so nothing in CI ran them on a79fe43146b01374943984a2095444392cd5a7e1 and this file is their run.
+
+What it covers (Rule 91): 4 of the 5 scripts/mutate-staged-verdicts-*.mjs harnesses (vendor-watch, uefa-history, cfb-seeder-note, late-deficit), scripts/staged-verifier-check.mjs (its self-test, then its real run), and the tail of scripts/staged-verdicts-check.mjs. The fifth harness is check 19's own; its run is outbox/mutate-staged-verdicts-nba-oncourt-terminal-2026-12-09.txt (121 of 121). Not covered: any harness outside scripts/mutate-staged-verdicts-*.mjs, and deploy.yml's own execution of these steps.
+
+The text below this line is the run's output, unedited.
+------------------------------------------------------------------------
+sha256[0:16] before scripts/staged-verdicts.mjs              10db2583cfad6803
+sha256[0:16] before scripts/staged-verdicts-check.mjs        a75d91593cf2323d
+sha256[0:16] before scripts/verify-staged-items.mjs          ebe681e38e8a1ea7
+sha256[0:16] before scripts/staged-verifier-check.mjs        794a4ac5f76f8973
+
+=== node scripts/mutate-staged-verdicts-vendor-watch.mjs
+baseline: scripts/staged-verdicts-check.mjs passes on clean source
+
+CAUGHT     R-month-boundary: the refusal state "month-boundary" is dropped from the list
+            (a transient refusal reads as an unknown state)
+            <- ok   vendor_watch_window_aligned: FAILS its negative control
+CAUGHT     R-no-data: the refusal state "no-data" is dropped from the list
+            (a transient refusal reads as an unknown state)
+            <- ok   vendor_watch_window_aligned: FAILS its negative control
+CAUGHT     R-counter-reset: the refusal state "counter-reset" is dropped from the list
+            (a transient refusal reads as an unknown state)
+            <- ok   vendor_watch_window_aligned: FAILS its negative control
+CAUGHT     R-window-drift: the refusal state "window-drift" is dropped from the list
+            (a transient refusal reads as an unknown state)
+            <- ok   vendor_watch_window_aligned: FAILS its negative control
+CAUGHT     R-ledger-unreadable: the refusal state "ledger-unreadable" is dropped from the list
+            (a transient refusal reads as an unknown state)
+            <- ok   vendor_watch_window_aligned: FAILS its negative control
+CAUGHT     R-ci-unreadable: the refusal state "ci-unreadable" is dropped from the list
+            (a transient refusal reads as an unknown state)
+            <- ok   vendor_watch_window_aligned: FAILS its negative control
+CAUGHT     R-ledger-went-backwards: the refusal state "ledger-went-backwards" is dropped from the list
+            (a transient refusal reads as an unknown state)
+            <- ok   vendor_watch_window_aligned: FAILS its negative control
+CAUGHT     J-tracks-the-bill: the judged verdict "tracks-the-bill" is dropped from the list
+            (a verdict that lost its window line stops being a FAIL)
+            <- ok   vendor_watch_window_aligned: FAILS its negative control
+CAUGHT     J-counter-under-counts: the judged verdict "counter-under-counts" is dropped from the list
+            (a verdict that lost its window line stops being a FAIL)
+            <- ok   vendor_watch_window_aligned: FAILS its negative control
+CAUGHT     J-we-overcharge-ourselves: the judged verdict "we-overcharge-ourselves" is dropped from the list
+            (a verdict that lost its window line stops being a FAIL)
+            <- ok   vendor_watch_window_aligned: FAILS its negative control
+CAUGHT     S1 the log list is not sorted
+            (the "first" judged log is whichever readdir returned first)
+            <- ok   vendor_watch_window_aligned: FAILS its negative control
+CAUGHT     S2 the date filter starts a day early
+            (the month-boundary refusal of 2026-11-01 counts as a run since Task 1)
+            <- ok   vendor_watch_window_aligned: FAILS its negative control
+CAUGHT     S3 the filename pattern is not anchored at the end
+            (a backup copy of a log is read as a log)
+            <- ok   vendor_watch_window_aligned: FAILS its negative control
+CAUGHT     S4 the newest log decides, not the first judged one
+            (a later refusal erases a verdict already reached)
+            <- ok   vendor_watch_window_aligned: FAILS its negative control
+CAUGHT     S5 the LAST judged log decides
+            (a later broken run turns an earlier PASS into FAIL)
+            <- ok   vendor_watch_window_aligned: FAILS its negative control
+CAUGHT     S6 the judged run's series row is the LAST row
+            (a later run that stored a KV ledger turns a PASS into FAIL)
+            <- ok   vendor_watch_window_aligned: FAILS its negative control
+CAUGHT     S7 a KV ledger source is accepted
+            (a KV fallback is stored as a baseline and called good)
+            <- ok   vendor_watch_window_aligned: FAILS its negative control
+CAUGHT     S8 a non-numeric ledger is accepted
+            (a null ledger leaves the next window with no baseline)
+            <- ok   vendor_watch_window_aligned: FAILS its negative control
+CAUGHT     S9 a row that aged out is a FAIL
+            (a verdict reached months ago turns red when its row is trimmed)
+            <- ok   vendor_watch_window_aligned: FAILS its negative control
+CAUGHT     S10 a judged log is also given a refusal
+            (a judged log reads as a refusal and never passes)
+            <- ok   vendor_watch_window_aligned: FAILS its negative control
+CAUGHT     S11 the coverage counts every log, not the judged ones
+            (PASS rests on 1 of N and the N is hidden)
+            <- ok   vendor_watch_window_aligned: FAILS its negative control
+CAUGHT     S12 the second diagnostic half is not required
+            (a log with a diagnostic number and no label)
+            <- ok   vendor_watch_window_aligned: FAILS its negative control
+CAUGHT     S13 the first diagnostic half is not required
+            (a log whose diagnostic is not labelled as one)
+            <- ok   vendor_watch_window_aligned: FAILS its negative control
+CAUGHT     S14 known CI spend is not required
+            (the residual subtracts an operand the log does not show)
+            <- ok   vendor_watch_window_aligned: FAILS its negative control
+CAUGHT     S15 a log with no verdict line is a verdict-count FAIL
+            (a relay error on the day reads as a regression)
+            <- ok   vendor_watch_window_aligned: FAILS its negative control
+CAUGHT     S16 an unknown verdict state is a verdict-count FAIL
+            (a new state the list does not know reads as a regression)
+            <- ok   vendor_watch_window_aligned: FAILS its negative control
+CAUGHT     S17 the join key is dropped (the first row is taken)
+            (the judged run's row is whichever came first)
+            <- ok   vendor_watch_window_aligned: FAILS its negative control
+CAUGHT     C1 no artifact is not PENDING
+            (a fix nobody has tested reads as a regression)
+            <- ok   cfl_abort_repeat_loses_nothing: FAILS its negative control
+CAUGHT     C2 the pre-fix artifact counts as a repeat
+            (the lossy run that motivated the fix reads as the fix failing)
+            <- ok   cfl_abort_repeat_loses_nothing: FAILS its negative control
+CAUGHT     C3 an inconclusive repeat is not PENDING
+            (a run the ledger could not read reads as a regression)
+            <- ok   cfl_abort_repeat_loses_nothing: FAILS its negative control
+CAUGHT     C4 a lossy verdict is not named
+            (the failure message stops saying what the repeat returned)
+            <- ok   cfl_abort_repeat_loses_nothing: FAILS its negative control
+CAUGHT     C5 fewer than 3 cut calls pass
+            (abort-loses-nothing on calls that were never cut)
+            <- ok   cfl_abort_repeat_loses_nothing: FAILS its negative control
+CAUGHT     C6 a by_site that moved passes
+            (a verdict that contradicts its own deltas passes)
+            <- ok   cfl_abort_repeat_loses_nothing: FAILS its negative control
+CAUGHT     C7 short tallies pass
+            (a verdict that contradicts its own deltas passes)
+            <- ok   cfl_abort_repeat_loses_nothing: FAILS its negative control
+CAUGHT     C8 the OLDEST repeat decides
+            (a later lossy run is hidden by an earlier pass)
+            <- ok   cfl_abort_repeat_loses_nothing: FAILS its negative control
+CAUGHT     C10 the artifact filename pattern is not anchored at the end
+            (a backup copy of an artifact is read as one)
+            <- ok   cfl_abort_repeat_loses_nothing: FAILS its negative control
+CAUGHT     C11 the artifact list is not sorted
+            (the newest repeat is whichever readdir returned last)
+            <- ok   cfl_abort_repeat_loses_nothing: FAILS its negative control
+
+37 of 37 mutations caught (37 applied).
+exit=0
+
+=== node scripts/mutate-staged-verdicts-uefa-history.mjs
+baseline: scripts/staged-verdicts-check.mjs passes on clean source
+
+CAUGHT     V1 a count above ESPN's is not a failure
+            (a duplicated or mislabelled row reads as progress)
+            <- FAIL uefa_history_written: FAILS its negative control
+CAUGHT     V2 PASS tolerates one missing row per window
+            (a write one row short reads as done)
+            <- FAIL uefa_history_written: one row short in the first window is PARTIAL
+CAUGHT     V3 an unwritten history is not PENDING
+            (the state the owner has not acted on reads as partial progress)
+            <- FAIL uefa_history_written: the archive as read on 2026-11-27 (nothing written) is PENDING
+CAUGHT     V4 a partly written history is PENDING
+            (a write that started is reported as one that has not)
+            <- FAIL uefa_history_written: one history window written, the rest not is PARTIAL
+CAUGHT     V5 the number of windows is not checked
+            (a verdict judged on a payload with a window too many)
+            <- FAIL uefa_history_written: an extra window is FAIL (the contract is broken, nothing is judged), never PASS
+CAUGHT     V6 a count that is NaN is accepted
+            (a D1 answer that is not a count is judged as one)
+            <- FAIL uefa_history_written: a count that is NaN is FAIL (the contract is broken, nothing is judged), never PASS
+CAUGHT     V7 a negative count is accepted
+            (a count below zero is judged as one)
+            <- FAIL uefa_history_written: a count that is negative is FAIL (the contract is broken, nothing is judged), never PASS
+CAUGHT     V8 a malformed payload is PENDING, not FAIL
+            (a broken contract between the executor and the verdict reads as waiting)
+            <- FAIL uefa_history_written: a window missing is FAIL (the contract is broken, nothing is judged), never PASS
+CAUGHT     V9 the first window expects one row fewer
+            (the Champions League history is called complete one row early)
+            <- FAIL uefa_history_written: CAN reach PASS on a clean payload
+CAUGHT     V10 the last window reaches past the cron
+            (a window the cron keeps filling turns a perfect write red on the next matchday)
+            <- FAIL uefa_history_written: the four windows are the ones the dry runs measured (label, dates, expected count)
+CAUGHT     V11 every window counts as history
+            (the 55 Conference rows already archived read as the history write having started)
+            <- FAIL uefa_history_written: the archive as read on 2026-11-27 (nothing written) is PENDING
+CAUGHT     V12 the negative control no longer fails
+            (a verdict that passes its own negative control)
+            <- FAIL uefa_history_written: FAILS its negative control
+CAUGHT     E1 only the regular-season table is read
+            (a row filed under the postseason table is never counted)
+            <- FAIL uefa_history_written executor: every statement reads BOTH game tables
+CAUGHT     E2 rows are counted, not scored rows
+            (an archived row with no score counts as archived)
+            <- FAIL uefa_history_written executor: every statement counts scored rows (COUNT(home_score)) in both tables
+CAUGHT     E3 the label is matched with LIKE
+            (the Qualifying labels are counted as the league labels)
+            <- FAIL uefa_history_written executor: the label is matched exactly (=, never LIKE) so the Qualifying labels are not counted
+CAUGHT     E4 the verdict is given the row count, not the scored count
+            (rows with no score pass as archived)
+            <- FAIL uefa_history_written executor: rows with no score are not archived: 4 extra unscored rows do not break a complete write -> PASS, 579 qu
+CAUGHT     E5 the manifest records no qualifying rows
+            (the manifest says nothing was found when 55 rows were)
+            <- FAIL uefa_history_written executor: nothing written -> PENDING, 55 qualifying row(s), one check added
+CAUGHT     E6 the window's end date is the start date
+            (every window is one day long)
+            <- FAIL uefa_history_written executor: nothing written -> PENDING, 55 qualifying row(s), one check added
+CAUGHT     E7 the verdict is bypassed
+            (the manifest says PASS whatever the archive holds)
+            <- FAIL uefa_history_written executor: nothing written -> PENDING, 55 qualifying row(s), one check added
+CAUGHT     E8 the check count is below 16
+            (all_passed can be true with check 16 unaccounted for)
+            <- FAIL uefa_history_written: the executor counts at least its 16 checks (EXPECTED_CHECKS is not below 16)
+CAUGHT     E9 only three windows are read
+            (the Conference May to November window is never counted)
+            <- FAIL uefa_history_written executor: nothing written -> PENDING, 55 qualifying row(s), one check added
+
+21 of 21 mutations caught (21 applied).
+exit=0
+
+=== node scripts/mutate-staged-verdicts-cfb-seeder-note.mjs
+baseline: scripts/staged-verdicts-check.mjs passes on clean source
+
+CAUGHT     V1 labelled rows with no note are not a failure
+            (a seeder that writes no note reads as waiting)
+            <- FAIL cfb_seeder_note: FAILS its negative control
+CAUGHT     V2 PASS needs every labelled row noted
+            (ESPN labels one of the two 2026-12-12 events, so a day with one noted row never passes)
+            <- FAIL cfb_seeder_note: a labelled day created with 1 of 2 noted (ESPN labels one of the two on 2026-12-12) is PASS
+CAUGHT     V4 nothing created is PASS
+            (a deploy nobody has exercised reads as verified)
+            <- FAIL cfb_seeder_note: nothing created since the deploy is PENDING
+CAUGHT     V5 an ordinary Saturday is FAIL
+            (the first regular-season Saturday turns the check red)
+            <- FAIL cfb_seeder_note: 53 rows on an ordinary Saturday, none on a labelled day is PENDING
+CAUGHT     V6 a count that is NaN is accepted
+            (a D1 answer that is not a count is judged as one)
+            <- FAIL cfb_seeder_note: a count that is NaN is FAIL (nothing is judged), never PASS
+CAUGHT     V7 a negative count is accepted
+            (a count below zero is judged as one)
+            <- FAIL cfb_seeder_note: a count that is negative is FAIL (nothing is judged), never PASS
+CAUGHT     V8 labelled rows above the rows created are accepted
+            (a payload that contradicts itself is judged)
+            <- FAIL cfb_seeder_note: labelled rows above the rows created is FAIL (nothing is judged), never PASS
+CAUGHT     V9 noted rows above the labelled rows are accepted
+            (a payload that contradicts itself is judged)
+            <- FAIL cfb_seeder_note: noted rows above the labelled rows is FAIL (nothing is judged), never PASS
+CAUGHT     V10 a malformed payload is PENDING, not FAIL
+            (a broken contract between the executor and the verdict reads as waiting)
+            <- FAIL cfb_seeder_note: a count that is NaN is FAIL (nothing is judged), never PASS
+CAUGHT     V11 the first labelled day moves
+            (a labelled day that drifted)
+            <- FAIL cfb_seeder_note: the labelled days are the three the 2026-12-03 probe read (2026-12-05, 2026-12-12, 2026-12-19), ascending
+CAUGHT     V12 the negative control no longer fails
+            (a verdict that passes its own negative control)
+            <- FAIL cfb_seeder_note: FAILS its negative control
+CAUGHT     V13 the verdict is not registered
+            (a verdict nobody runs)
+            <- FAIL cfb_seeder_note: CAN reach PASS on a clean payload
+CAUGHT     E1 the postseason table is read instead
+            (every CFB row is missed)
+            <- FAIL cfb_seeder_note executor: it reads regular_season_games and nothing else (CFB has no postseason_games row)
+CAUGHT     E2 the baseline is not applied
+            (rows seeded before the deploy testify about it)
+            <- FAIL cfb_seeder_note executor: the sport is matched exactly (= ?1, never LIKE) and only rows created after the baseline count (created_at > 
+CAUGHT     E3 the sport is matched with LIKE
+            (CFB-prefixed labels are counted)
+            <- FAIL cfb_seeder_note executor: the sport is matched exactly (= ?1, never LIKE) and only rows created after the baseline count (created_at > 
+CAUGHT     E4 the note is not tested
+            (every labelled-day row counts as noted)
+            <- FAIL cfb_seeder_note executor: the labelled count and the noted count both test the day, and the noted count tests the note itself (not NULL
+CAUGHT     E5 an empty note counts as a note
+            (a row with an empty-string note passes)
+            <- FAIL cfb_seeder_note executor: the labelled count and the noted count both test the day, and the noted count tests the note itself (not NULL
+CAUGHT     E6 the labelled count ignores the day
+            (every row counts as being on a labelled day)
+            <- FAIL cfb_seeder_note executor: the labelled count and the noted count both test the day, and the noted count tests the note itself (not NULL
+CAUGHT     E7 the verdict is bypassed
+            (the manifest says PASS whatever the archive holds)
+            <- FAIL cfb_seeder_note executor: nothing created since the deploy -> PENDING, 0 qualifying row(s), one check added
+CAUGHT     E8 the check count is not raised
+            (all_passed can be true with check 19 unaccounted for)
+            <- FAIL cfb_seeder_note: the executor says how many checks there are (19)
+CAUGHT     E9 the baseline moves earlier
+            (rows seeded before the deploy count as evidence for it)
+            <- FAIL cfb_seeder_note: the baseline is the completion time of deploy run 47180009690, the first deploy carrying commit 9c7b4d1 (2026-12-03 19
+CAUGHT     E10 only two of the three days are bound
+            (the third labelled day is never counted)
+            <- FAIL cfb_seeder_note executor: the sport, the three days and the baseline are bound parameters, in order, and nothing is spliced into the st
+CAUGHT     E11 a failed read is PASS
+            (a read that failed reads as verified)
+            <- FAIL cfb_seeder_note executor: a failed read is PENDING "could not read" with no rows
+CAUGHT     E12 a read with no row reads as zero rows
+            (no answer at all reads as nothing created, which is PENDING and not a broken read)
+            <- FAIL cfb_seeder_note executor: a read that returns no row at all is FAIL (a count that is not a count), never PASS
+
+24 of 24 mutations caught (24 applied).
+exit=0
+
+=== node scripts/mutate-staged-verdicts-late-deficit.mjs
+baseline: scripts/staged-verdicts-check.mjs passes on clean source
+
+CAUGHT     V1 a miss is not a failure
+            (a led game with no _crunch reads as fine)
+            <- FAIL late_deficit_served_live: FAILS its negative control
+CAUGHT     V2 any led game passes, not only one carrying late_deficit
+            (a game with only man_advantage proves late_deficit is served)
+            <- FAIL late_deficit_served_live: a led game carrying only another crunch condition is PENDING, nothing about late_deficit is proved
+CAUGHT     V3 nothing live is PASS
+            (an empty board reads as verified)
+            <- FAIL late_deficit_served_live: no led live game is PENDING
+CAUGHT     V4 only another crunch condition is PASS
+            (late_deficit reads as served on a game that never carried it)
+            <- FAIL late_deficit_served_live: a led game carrying only another crunch condition is PENDING, nothing about late_deficit is proved
+CAUGHT     V5 a count that is NaN is accepted
+            (a read that is not a count is judged as one)
+            <- FAIL late_deficit_served_live: a count that is NaN is FAIL as a malformed payload (nothing is judged), never PASS
+CAUGHT     V6 a negative count is accepted
+            (a count below zero is judged as one)
+            <- FAIL late_deficit_served_live: a negative count is FAIL as a malformed payload (nothing is judged), never PASS
+CAUGHT     V7 ledNoStats above led is accepted
+            (a payload that contradicts itself is judged)
+            <- FAIL late_deficit_served_live: ledNoStats above led is FAIL as a malformed payload (nothing is judged), never PASS
+CAUGHT     V8 ledNoStatsMissing above ledNoStats is accepted
+            (a payload that contradicts itself is judged)
+            <- FAIL late_deficit_served_live: ledNoStatsMissing above ledNoStats is FAIL as a malformed payload (nothing is judged), never PASS
+CAUGHT     V9 lateDeficit above led is accepted
+            (a payload that contradicts itself is judged)
+            <- FAIL late_deficit_served_live: lateDeficit above led is FAIL as a malformed payload (nothing is judged), never PASS
+CAUGHT     V10 a malformed payload is PENDING, not FAIL
+            (a broken contract between the executor and the verdict reads as waiting)
+            <- FAIL late_deficit_served_live: a count that is NaN is FAIL as a malformed payload (nothing is judged), never PASS
+CAUGHT     V11 the negative control no longer fails
+            (a verdict that passes its own negative control)
+            <- FAIL late_deficit_served_live: FAILS its negative control
+CAUGHT     V12 the verdict is not registered
+            (a verdict nobody runs)
+            <- FAIL late_deficit_served_live: CAN reach PASS on a clean payload
+CAUGHT     V13 a sport key drops out of the list
+            (a league whose live games are never read)
+            <- FAIL late_deficit_served_live: the sport keys are the four the claim checked (epl, mls, eflchamp, ucl), in that order
+CAUGHT     E1 minute 60 counts as past minute 60
+            (the relay rule is elapsed > 60, and a game at exactly 60 would be judged)
+            <- FAIL late_deficit_served_live executor: a led live game at exactly minute 60 (the rule is above 60) -> PENDING, 0 qualifying row(s), one che
+CAUGHT     E2 a level game counts as led
+            (a game nobody leads is asked for a late_deficit)
+            <- FAIL late_deficit_served_live executor: a level live game after 60 (not led) -> PENDING, 0 qualifying row(s), one check added
+CAUGHT     E3 a game that is not live counts
+            (a finished game, whose crunch is gone, is a miss)
+            <- FAIL late_deficit_served_live executor: a led game that is final -> PENDING, 0 qualifying row(s), one check added
+CAUGHT     E4 a score that is not a number counts
+            (null against 0 reads as a lead)
+            <- FAIL late_deficit_served_live executor: a led live game whose scores are not numbers -> PENDING, 0 qualifying row(s), one check added
+CAUGHT     E5 shots data no longer excuses a game
+            (a game with shots data and no crunch is called a miss, outside the claim)
+            <- FAIL late_deficit_served_live executor: a led live game with shots data and no _crunch (outside the claim) -> PENDING, 1 qualifying row(s), 
+CAUGHT     E6 a miss is never counted
+            (a led game with no _crunch reads as fine)
+            <- FAIL late_deficit_served_live executor: the same game with no _crunch -> FAIL, 1 qualifying row(s), one check added
+CAUGHT     E7 any crunch counts as late_deficit
+            (man_advantage is read as the value the claim is about)
+            <- FAIL late_deficit_served_live executor: the same game with only man_advantage -> PENDING, 1 qualifying row(s), one check added
+CAUGHT     E8 the verdict is bypassed
+            (the manifest says PASS whatever the board holds)
+            <- FAIL late_deficit_served_live executor: four empty boards -> PENDING, 0 qualifying row(s), one check added
+CAUGHT     E9 the check count is not raised
+            (all_passed can be true with check 19 unaccounted for)
+            <- FAIL late_deficit_served_live: the executor says how many checks there are (19)
+CAUGHT     E10 a failed read is PASS
+            (a read that failed reads as verified)
+            <- FAIL late_deficit_served_live executor: a failed read is PENDING "could not read" with no rows
+CAUGHT     E11 one sport key is never read
+            (ucl games are never looked at)
+            <- FAIL late_deficit_served_live executor: the same game with only man_advantage -> PENDING, 1 qualifying row(s), one check added
+CAUGHT     E12 an answer with no games array is an empty board
+            (a relay error body reads as nothing live)
+            <- FAIL late_deficit_served_live executor: an answer with no games array is PENDING "could not read", never PASS and never an empty board
+CAUGHT     E13 every key reads the same sport
+            (four reads of one league)
+            <- FAIL late_deficit_served_live executor: a led live game after 60 carrying late_deficit -> PASS, 1 qualifying row(s), one check added
+CAUGHT     E14 the evidence drops the game id
+            (a FAIL that cannot be traced to a game)
+            <- FAIL late_deficit_served_live executor: the evidence names the game, its minute, its score and its crunch
+
+27 of 27 mutations caught (27 applied).
+exit=0
+
+=== node scripts/staged-verifier-check.mjs --self-test && node scripts/staged-verifier-check.mjs
+PASS  a malformed tag does not count as tagged
+
+13/13 checks passed
+exit(self-test)=0
+    ok   docs/CC-CMD-2026-11-24-afl-round-discovery-sends-a-date-range.md: afl_round_in_season @ staged-verification.yml
+    ok   docs/CC-CMD-2026-11-24-afl-squiggle-reads-and-the-round-label.md: squiggle_contact_set @ staged-verification.yml
+    ok   docs/CC-CMD-2026-11-24-afl-squiggle-reads-and-the-round-label.md: afl_regular_tip_in_season @ staged-verification.yml
+    ok   docs/CC-CMD-2026-12-03-cross-sport-relay-plan.md: cfb_seeder_note @ staged-verification.yml
+    ok   docs/cc-session-2026-07-20-game-thread-relay.md: thread_notes_cleanup @ staged-verification.yml
+  cross-repo        0  (well-formed; existence is the other repo's to assert)
+exit=0
+
+=== node scripts/staged-verdicts-check.mjs (tail)
+  ok   nba_oncourt_thresholds workflow: deploy.yml runs this verdict's mutation script (a guard nobody runs catches nothing)
+
+529 passed
+exit=0
+
+sha256[0:16] after  scripts/staged-verdicts.mjs              10db2583cfad6803
+sha256[0:16] after  scripts/staged-verdicts-check.mjs        a75d91593cf2323d
+sha256[0:16] after  scripts/verify-staged-items.mjs          ebe681e38e8a1ea7
+sha256[0:16] after  scripts/staged-verifier-check.mjs        794a4ac5f76f8973
+git status --short after the run (empty = every mutated file restored):
+ALLDONE
