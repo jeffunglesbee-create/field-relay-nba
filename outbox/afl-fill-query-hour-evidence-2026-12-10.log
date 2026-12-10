@@ -135,3 +135,25 @@ Base: 83e7d1ea plus the bot's log commit ab577959. Change: a287b24c. Spec: docs/
      games outside AFL                       : after 82 - afl 50 = 32
    --sport=afl: 25 pair(s); plan: 25 pair(s) = 500 credits; 12 AFL plan lines printed (the log lists 12 of 25), every one marked (asked at 00:00Z): True
    the ipl plan line, asked at the default, carries no note: True
+
+== 6. THE PURCHASE (the owner's "go 500", 2026-12-10, 22:06Z to 22:09Z) ==
+-- before (free reads): provider requests_used 8,620, remaining 91,380 (relay /budget/odds, checked 22:06:09Z); relay daily used 199. AFL ledger rows 33, all stamped us|h2h,totals|12
+   (complete 8, no-market 3, none-in-window 8, partial 3, priced-zero 8, vendor-exhausted 3). AFL targeted odds_history rows 13. AFL spend log 33 calls, 660 credits (all sports 238 calls, 4,760).
+   AFL games with opening_odds NULL 50 of the 63 since 2026-05-09.
+-- the stop rule, fixed before the first call: stop and report if the first pair prices no game or its run does not balance; otherwise continue to the other 24 pairs. The owner's number was 500.
+-- step 1, run 48658820416 (apply=true sport=afl date=2026-05-09 max_pairs=1 budget=20), log outbox/targeted-odds-fill-20261210T220701Z.log:
+   2026-05-09 afl: 6 events, 6 in window, 4 by name + 0 by elimination, 4/4 priced, 0 no h2h -> complete (asked at 00:00Z). That pair was vendor-exhausted at noon.
+   credits spent 20; spend rows recorded 1 (20 credits) = credits spent (balances); outcome written with params us|h2h,totals|00.
+   checked before step 2: D1 ledger row klass complete, params_fp us|h2h,totals|00, priced 4 of 4; AFL targeted rows 13 -> 17; AFL spend 34 calls, 680 credits; provider requests_used 8,620 -> 8,640 (checked 22:07:30Z),
+   with the relay's own daily total unmoved at 199.
+-- step 2, run 48659005712 (apply=true sport=afl max_pairs=0 budget=480), log outbox/targeted-odds-fill-20261210T220809Z.log:
+   24 pairs: 23 complete and 1 no-market (2026-05-30: 1 of 2 priced, one game the vendor lists with no h2h market). 45 odds_history rows inserted.
+   games matched 46 = priced 45 + unpriced 0 + no-market 1 (balances). credits spent 480; spend rows recorded 24 (480 credits) = credits spent (balances); 24 outcomes written with params us|h2h,totals|00.
+-- totals: 25 pairs, 500 credits, 49 of 50 games priced (10.2 credits a game). All 50 games matched by name: 0 by elimination, 0 refused, 0 ambiguous. No alias was needed for any AFL club.
+-- after (free reads, 22:08Z to 22:09Z), independent of the logs:
+   D1 ledger (afl): 24 complete + 1 no-market stamped us|h2h,totals|00, credits_spent 500; the 8 pairs complete at noon still stamped us|h2h,totals|12.
+   odds_history: AFL targeted rows 13 -> 62 (+49), 0 with a null or non-positive price. spend log: AFL 33 -> 58 calls, 660 -> 1,160 credits; all sports 238 -> 263 calls, 4,760 -> 5,260 credits.
+   provider requests_used 8,620 -> 9,120 (checked 22:08:55Z): +500 exactly; remaining 91,380 -> 90,880; the relay's own daily total unmoved at 199 across the interval.
+   AFL games since 2026-05-09 with no price row: 1 (the no-h2h game).
+-- what is left: opening_odds. 49 AFL games have a price row and opening_odds NULL (22:09Z). syncOddsToGameTables stamps them inside the scheduled odds-backfill (cron 0 10 * * *; the last five runs landed
+   00:39Z on 12-10, 21:48Z on 12-08, 23:39Z on 12-07, 18:35Z on 12-06, 18:40Z on 12-05); a dispatch would spend, so it is read, not forced. Expected after the next scheduled run: 0.

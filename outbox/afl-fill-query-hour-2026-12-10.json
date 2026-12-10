@@ -1,5 +1,5 @@
 {
-  "what": "the targeted fill asks the vendor for AFL at 00:00Z instead of noon, and a noon ledger row no longer forbids an AFL request (BUILD-ON-A: the fix filed from the 2026-12-10 AFL probe, built the same day)",
+  "what": "the targeted fill asks the vendor for AFL at 00:00Z instead of noon, and a noon ledger row no longer forbids an AFL request (BUILD-ON-A: the fix filed from the 2026-12-10 AFL probe, built the same day); then bought on the owner's \"go 500\": all 25 AFL pairs, 500 credits, 49 of 50 games priced",
   "spec": [
     "docs/CC-CMD-2026-12-10-fill-asks-afl-after-its-games-start.md (Results, 2026-12-10)",
     "docs/CC-CMD-2026-12-05-matcher-leaves-48-games-unpriced.md (Results, continued, 2026-12-10)"
@@ -99,18 +99,9 @@
     "diff": "the 14 pairs that left the skip list are all AFL; the 19 non-AFL skip entries are identical; +14 pairs, +280 credits = 14 x 20; games outside AFL 32 before and after"
   },
   "recommendation_for_the_owner": {
-    "first": {
-      "credits": 20,
-      "command": "apply=true sport=afl max_pairs=1 budget=20 on targeted-odds-fill.yml",
-      "pair": "2026-05-09 afl, a Saturday, 4 games (the heaviest)"
-    },
-    "then": {
-      "credits": 480,
-      "pairs": 24,
-      "condition": "the first pair prices most of its games"
-    },
-    "if_the_first_prices_none": "the cause is not only the hour, and the 480 is not spent",
-    "rate": "500 credits for 50 games is 10 a game, against 17 for the Bundesliga re-buy and 20 for the EFL Cup one"
+    "executed": true,
+    "owner_number": 500,
+    "note": "the owner chose the whole plan; it was run as 20 then 480 under the stop rule above, and the stop rule never fired"
   },
   "verify_after_a_purchase": [
     "f=$(ls outbox/targeted-odds-fill-*.log | tail -1); grep -E 'asked at|credits spent|spend rows recorded' \"$f\" prints N/4 priced ... (asked at 00:00Z), credits spent : 20 and spend rows recorded : 1 (20 credits) = credits spent (balances)",
@@ -118,11 +109,80 @@
     "the vendor's counter moves by exactly 20"
   ],
   "ci_on_pushed_head": "to be read after the push; recorded by the follow-up",
-  "not_shown_rule_91": "the fix is proven end to end on one AFL date (the fixture) and on the real ledger's plan; 24 of the 25 AFL pairs are unmeasured at 00:00Z; IPL, CFB and the Champions League pair are untouched; Gold Coast Suns is unseen in a vendor payload; the apply path ran for real only against the stub",
+  "not_shown_rule_91": "all 25 AFL pairs were asked and read, in the season to 2026-07-03; the no-h2h game of 2026-05-30 was not re-asked; IPL, CFB and the Champions League pair are untouched; the apply path ran against the stub and then against the real vendor and D1",
   "open_for_owner": [
-    "the AFL purchase number (recommended 20, then 480)",
-    "the two wording defects of the site-drift watch filed under item 2 of docs/CC-CMD-2026-10-23-odds-guard-accounting-edges.md",
-    "the guard-side fix for the degrade-open edge (item 2)"
+    "the two wording defects of the site-drift watch filed under item 2 of docs/CC-CMD-2026-10-23-odds-guard-accounting-edges.md (needs the owner's go)",
+    "the guard-side fix for the degrade-open edge (item 2)",
+    "IPL (1 pair), CFB and the Champions League pair: causes unmeasured, each needs a read of the vendor's names before a number"
   ],
-  "genuine_residual": "the first AFL purchase is the measurement of the other 24 pairs"
+  "genuine_residual": "opening_odds for the 49 games waits for the scheduled odds-backfill; the next vendor-watch window is the check on the 500",
+  "purchase": {
+    "owner_words": "go 500",
+    "stop_rule_set_before_the_first_call": "stop and report if the first pair prices no game or its run does not balance; otherwise continue",
+    "step_1": {
+      "run_id": 48658820416,
+      "inputs": "apply=true sport=afl date=2026-05-09 max_pairs=1 budget=20",
+      "log": "outbox/targeted-odds-fill-20261210T220701Z.log",
+      "result": "2026-05-09: 6 events, 6 in window, 4/4 priced at 00:00Z, class complete (it was vendor-exhausted at noon); 20 credits; balanced"
+    },
+    "step_2": {
+      "run_id": 48659005712,
+      "inputs": "apply=true sport=afl max_pairs=0 budget=480",
+      "log": "outbox/targeted-odds-fill-20261210T220809Z.log",
+      "result": "24 pairs: 23 complete, 1 no-market (2026-05-30, 1 of 2 priced); 45 rows inserted; 46 matched = 45 priced + 0 unpriced + 1 no-market; 480 credits; 24 spend rows balanced"
+    },
+    "totals": {
+      "pairs": 25,
+      "credits": 500,
+      "games_priced": 49,
+      "games_wanted": 50,
+      "credits_per_game": 10.2,
+      "matched_by_name": 50,
+      "by_elimination": 0,
+      "refused": 0,
+      "ambiguous": 0
+    },
+    "read_back_free": {
+      "d1_ledger_afl": "24 complete + 1 no-market stamped us|h2h,totals|00 (credits_spent 500); 8 complete pairs still stamped us|h2h,totals|12",
+      "odds_history_afl_targeted_rows": {
+        "before": 13,
+        "after": 62,
+        "bad_price_rows": 0
+      },
+      "spend_log": {
+        "afl_calls": [
+          33,
+          58
+        ],
+        "afl_credits": [
+          660,
+          1160
+        ],
+        "all_calls": [
+          238,
+          263
+        ],
+        "all_credits": [
+          4760,
+          5260
+        ]
+      },
+      "provider_counter": {
+        "before": 8620,
+        "after": 9120,
+        "delta": 500,
+        "remaining_before": 91380,
+        "remaining_after": 90880,
+        "relay_daily_used_unmoved_at": 199
+      }
+    },
+    "left": {
+      "opening_odds": {
+        "games_with_a_price_row_and_opening_odds_null": 49,
+        "stamped_by": "syncOddsToGameTables inside the scheduled odds-backfill (cron 0 10 * * *); dispatching spends",
+        "verify": "SELECT COUNT(*) FROM regular_season_games g WHERE g.sport = 'AFL' AND g.date >= '2026-05-09' AND g.opening_odds IS NULL AND EXISTS (SELECT 1 FROM odds_history h WHERE h.game_id = g.id)  -> 0, after a scheduled odds-backfill run later than 2026-12-10T22:09Z"
+      },
+      "next_vendor_window": "expect tracks-the-bill with the fill's share 500 and a residual near 20 (the probe's two unrecorded fetches); counter-under-counts would be a finding"
+    }
+  }
 }
