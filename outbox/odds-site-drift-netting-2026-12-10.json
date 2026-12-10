@@ -1,0 +1,113 @@
+{
+  "what": "odds-site-drift sets the interval's growth in witnessed degrade-open credits against the interval's gap growth before it judges (owner: \"Net it\", 2026-12-10)",
+  "spec": [
+    "docs/CC-CMD-2026-10-23-odds-guard-accounting-edges.md, item 2: 'Held, with its unblock (Rule 74)', 'Built 2026-12-10' and the follow-up filed under it"
+  ],
+  "session_doc": "outbox/cc-session-2026-12-04-window-fingerprint.md, sections 17 (the AFL probe) and 18 (this)",
+  "evidence_log": "outbox/odds-site-drift-netting-evidence-2026-12-10.log",
+  "branch": "main",
+  "base": "4009dc5c",
+  "commits": [
+    {
+      "sha": "917cb18d",
+      "subject": "feat: odds-site-drift sets witnessed degrade-open credits against the gap before it judges",
+      "files": [
+        "scripts/watch-odds-site-drift.mjs",
+        "scripts/mutate-odds-site-drift.mjs",
+        "scripts/check-odds-site-drift-run.mjs (new)",
+        ".github/workflows/guards.yml"
+      ]
+    }
+  ],
+  "premises_tried_first": [
+    {
+      "premise": "the 12-07 gap growth equals the witness growth",
+      "command": "node over outbox/odds-site-drift-series.json, samples of 2026-12-07",
+      "result": "04:49Z used 66 sites 66 gap 0 witness {events 0, credits 0}; 17:40Z used 78 sites 84 gap 6 witness {events 1, credits 6}: growth 6 against 6"
+    },
+    {
+      "premise": "a witnessed event always moves the gap",
+      "command": "the same read over the samples of 2026-12-09",
+      "result": "REFUTED: 02:57Z witness 0 credits, 15:48Z witness 26 credits (5 events), gap 0 at both ends. The witness is a ceiling on what degrade-open can explain, not a prediction; the netting is taken only where the gap grew and never above either figure"
+    },
+    {
+      "premise": "nothing outside the watch calls deltas, clampWitness or driftVerdict, and nothing reads its verdict names",
+      "command": "grep -rn 'from .*watch-odds-site-drift' scripts .github; grep -rn 'gap-grows-while-spending|gap-grew-while-spending|clamp-witnessed' over scripts/.github/src minus the three files of this change",
+      "result": "no importer, no reader; the other watches read the series JSON only (Rule 13)"
+    },
+    {
+      "premise": "the sample already carries degraded_open",
+      "command": "read sampleFrom (watch line 184); mutant N13 removes it",
+      "result": "carried straight from daily.degraded_open; N13 is caught by the self-test and by the run check"
+    },
+    {
+      "premise": "the route's shape: degraded_open is an object or null, zero as {events 0, credits 0, last null}",
+      "command": "read peekDailyOdds in src/budget-helpers.js (lines 802 to 808 and 997) and the committed 12-07 and 12-09 samples",
+      "result": "confirmed; once an event is recorded the object also carries reasons and by_hour, which the watch does not read"
+    },
+    {
+      "premise": "(mine, REFUTED) the watch writes outbox/odds-site-drift-<8 digits>T<6 digits>.log",
+      "command": "the first run of the new run check on the unchanged watch",
+      "result": "all 12 cases failed on '0 log file(s) written'; line 524 of the watch writes odds-site-drift-<YYYY-MM-DD>T<HHMM>.log. The check's pattern was wrong; fixed and re-run. A premise written into the check's header before one command had tried it"
+    }
+  ],
+  "red_first": {
+    "check": "scripts/check-odds-site-drift-run.mjs, 12 cases of the whole watch against a local stub of /budget/odds",
+    "unchanged_watch_first_run": "12 of 12 FAILED on my own log-name pattern (not evidence about the watch)",
+    "unchanged_watch_second_run": {
+      "passed": 4,
+      "failed": 8,
+      "each_failed_for": "the new behaviour only: the named outcome, the covered and unexplained figures, the degrade-open line"
+    },
+    "assertions_added_after_the_red_run": 5,
+    "those_five_are_exercised_by": "mutants R5 to R9 (only the run check can catch them)"
+  },
+  "green": {
+    "self_test": "80/80 (36 before)",
+    "run_check": "12 cases, all passed",
+    "harness_with_run": "36 of 36 mutations caught (D1 to D12, N1 to N15, R1 to R9)"
+  },
+  "behaviour_pinned_by_the_run_check": [
+    "the real 2026-12-07 pair (used 66 to 78, sites 66 to 84, witness 0 to 6): explained-by-degrade-open, exit 0, the NETTED sentence and the 'this run's green' line printed",
+    "a gap larger than the witness (+10 against 6): gap-grows-while-spending, exit 1, 6 covered and 4 unexplained named",
+    "no witness, an unknown earlier end, an unreadable later end, a witness that went backwards, the same witness at both ends: nothing netted, exit 1",
+    "the 2026-12-09 shape (26 witnessed, gap flat): inconclusive, exit 0, nothing to cover said in words",
+    "a refund shape (used 100 to 94) covered by the witness: explained, not the clamp; with no witness or a partial one: still clamp-witnessed, exit 1",
+    "a day with no growth anywhere: inconclusive, and no NETTED text"
+  ],
+  "not_changed": [
+    "the guard side (chargeOdds, the wrappers, reconcileOddsCredit): no src/ file touched, no deploy",
+    "the series shape: the sample already stored degraded_open",
+    "the FAIL texts' KV story and the mixed-store table row (follow-up filed under item 2)",
+    "odds-site-drift.yml: its pre-step still runs the harness without --with-run, as the vendor workflow does; guards.yml runs everything on push"
+  ],
+  "adjacent_observations": [
+    {
+      "what": "both FAIL texts tell the KV lost-update story on a D1 day",
+      "measured": "the text is in the unchanged source and prints beside 'store : d1'",
+      "where_filed": "item 2 of docs/CC-CMD-2026-10-23-odds-guard-accounting-edges.md, 'Follow-up to this item'"
+    },
+    {
+      "what": "a mixed-store interval prints 'undefined undefined gap-grew-while-spending' in the table while the series verdict refuses it",
+      "measured": "one stub run of the unchanged watch and of the netted one: identical output",
+      "where_filed": "the same follow-up"
+    }
+  ],
+  "credits_spent_by_this_change": 0,
+  "ci_on_pushed_head": "to be read after the push; recorded in the session doc section 18 and the HANDOFF entry",
+  "live_proof": {
+    "status": "STAGED",
+    "staged": "the first scheduled odds-site-drift reading after a real witnessed degrade-open event whose gap grew",
+    "blocked_by": "no such event on file today: 12-07 had one and 12-09 five, but 12-09 had the gap flat, which proves only that nothing is netted where nothing grew",
+    "unblocked_when": "a committed outbox/odds-site-drift-2*.log carries a 'degrade-open   :' line with events above 0 and an interval whose gapD is above 0",
+    "verify": "grep -l NETTED outbox/odds-site-drift-2*.log, then grep -h 'verdict:' on that log: explained-by-degrade-open, or gap-grows-while-spending with 'Netted before judging' in the FAIL text if the gap exceeded the witness",
+    "read_by": "the daily read, trig_01Br5AvFmbTB5RbMVKGe4JWE (updated with this criterion)"
+  },
+  "not_shown_rule_91": "the netting is proven on the whole watch against a stub that speaks the fields the watch reads, never against the real route; a drift no larger than the witnessed credits is invisible while it is netted, and the log says so; the 20 credits spent on the AFL probe earlier today are recorded in outbox/afl-probe-2026-12-10.json and are not part of this change",
+  "open_for_owner": [
+    "build the two wording fixes filed under item 2 (needs the owner's go, because the hold says touching the watch does)",
+    "the guard-side fix (the charge reports back to its reconcile): still held for its own go",
+    "an AFL purchase number, after the fill's per-sport query hour is built and its dry run read (docs/CC-CMD-2026-12-10-fill-asks-afl-after-its-games-start.md)"
+  ],
+  "genuine_residual": "the live proof of the named outcome waits on a real event"
+}

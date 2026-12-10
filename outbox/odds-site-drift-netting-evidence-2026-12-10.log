@@ -1,0 +1,153 @@
+odds-site-drift netting: evidence, 2026-12-10 (Rule 89 artifacts).
+Produced in the sandbox, which cannot reach the relay: every run below is the real watch file spawned against a LOCAL stub of /budget/odds (scripts/check-odds-site-drift-run.mjs).
+Base tree: 4009dc5c (origin/main when work began). Spec: docs/CC-CMD-2026-10-23-odds-guard-accounting-edges.md item 2, the owner's "Net it" of 2026-12-10.
+
+== 1. RED FIRST: the new run check against the UNCHANGED watch ==
+
+-- 1a. first run: 12 of 12 FAILED. That is NOT evidence about the watch. The check's own log-name pattern was wrong (it looked for odds-site-drift-<8 digits>T<6 digits>.log; the watch writes
+-- odds-site-drift-<YYYY-MM-DD>T<HHMM>.log, line 524 of the watch), so every case failed on '0 log file(s) written'. Found by reading the output of a check that had only ever failed (Rule 90), fixed, and re-run.
+  FAIL  the real 2026-12-07 pair: used 66 -> 78, sites 66 -> 84, witness 0 -> 6 credits: the gap grew by 6 and the route witnessed 6, so it is NAMED and exits 0
+  FAIL  a gap LARGER than the witness (+10 against 6) is still gap-grows-while-spending and exits 1, with the covered and uncovered parts named
+  FAIL  the same +6 gap with NO witness (events 0, credits 0) is the old red: nothing is netted
+  FAIL  an UNKNOWN witness at the earlier end (a sample from a build that predates the field) nets nothing: unknown is not zero and never forgives
+  FAIL  a witness that went BACKWARDS (6 -> 3) is not a measurement: nothing is netted
+  FAIL  the 2026-12-09 shape: 26 credits witnessed and the gap did NOT grow: nothing to net, the verdict is the quiet one, exit 0
+  FAIL  a witness LARGER than the gap growth (+3 against 26) covers it all: named, exit 0, and only the 3 are called explained
+  FAIL  two intervals, one explained and one not: the unexplained one decides, the run fails and the table names both
+  FAIL  a REFUND (used 100 -> 94) with the gap +6 and 6 witnessed is the degrade-open edge, not the clamp: named, exit 0
+  FAIL  the same refund with NO witness is still the clamp, caught in the act, exit 1
+  FAIL  a refund the witness only PARTLY covers (gap +10, witness 6) is still the clamp, with 4 left unexplained
+  FAIL  a day with no growth anywhere stays inconclusive and green: the netting adds no new way to be red
+ran 12 case(s) of the whole watch against a stub relay that speaks the route's real shape (the sandbox cannot reach the real one): 12 FAILED
+
+-- 1b. second run, pattern fixed: 4 PASS (the two over-netting guards and the two old behaviours), 8 FAIL, each for the new behaviour only.
+-- This run is of the check as first written. Five assertions were added after it (case 1: the 'this run's green' line; case 11: the clamp FAIL's 'Netted before judging' line and its
+-- FAIL text; cases 3 and 12: the NETTING texts must be ABSENT). They are exercised by mutants R5 to R9 below, which only the run check can catch, not by this red run.
+  FAIL  the real 2026-12-07 pair: used 66 -> 78, sites 66 -> 84, witness 0 -> 6 credits: the gap grew by 6 and the route witnessed 6, so it is NAMED and exits 0
+          exit 1, wanted 0; missing /^  verdict: explained-by-degrade-open  over 1 interval\(s\) of 2 same-day sample\(s\)$/m; missing /^OK: explained-by-degrade-open/m; missing /^  degrade-open   : 1 event\(s\), 6 credit\(s\) charged to nothing, last 2026-12-07T06:16:40\.791Z$/m; missing /degrade-open \+6 witnessed: covers 6 of
+  FAIL  a gap LARGER than the witness (+10 against 6) is still gap-grows-while-spending and exits 1, with the covered and uncovered parts named
+          missing /degrade-open \+6 witnessed: covers 6 of the 10 gap growth/; missing /Netted before judging: 6 credit\(s\) covered by witnessed degrade-open; 4 credit\(s\) of growth are unexplained/
+  FAIL  the same +6 gap with NO witness (events 0, credits 0) is the old red: nothing is netted
+          missing /^  degrade-open   : none witnessed today$/m
+  PASS  an UNKNOWN witness at the earlier end (a sample from a build that predates the field) nets nothing: unknown is not zero and never forgives
+  PASS  a witness that went BACKWARDS (6 -> 3) is not a measurement: nothing is netted
+  FAIL  the 2026-12-09 shape: 26 credits witnessed and the gap did NOT grow: nothing to net, the verdict is the quiet one, exit 0
+          missing /degrade-open \+26 witnessed \(the gap did not grow, so nothing to cover\)/
+  FAIL  a witness LARGER than the gap growth (+3 against 26) covers it all: named, exit 0, and only the 3 are called explained
+          exit 1, wanted 0; missing /^  verdict: explained-by-degrade-open  over 1 interval\(s\)/m; missing /degrade-open \+26 witnessed: covers 3 of the 3 gap growth/; missing /^OK: explained-by-degrade-open/m; must not print /^FAIL/m
+  FAIL  two intervals, one explained and one not: the unexplained one decides, the run fails and the table names both
+          missing /covers 6 of the 6 gap growth/; missing /^FAIL: 1 interval\(s\)/m
+  FAIL  a REFUND (used 100 -> 94) with the gap +6 and 6 witnessed is the degrade-open edge, not the clamp: named, exit 0
+          exit 1, wanted 0; missing /^  verdict: explained-by-degrade-open  over 1 interval\(s\)/m; missing /^OK: explained-by-degrade-open/m; must not print /clamp-witnessed/; must not print /^FAIL/m
+  PASS  the same refund with NO witness is still the clamp, caught in the act, exit 1
+  FAIL  a refund the witness only PARTLY covers (gap +10, witness 6) is still the clamp, with 4 left unexplained
+          missing /covers 6 of the 10 gap growth/
+  PASS  a day with no growth anywhere stays inconclusive and green: the netting adds no new way to be red
+
+ran 12 case(s) of the whole watch against a stub relay that speaks the route's real shape (the sandbox cannot reach the real one): 8 FAILED
+COVERAGE: the exit code, the printed verdict and witness lines, and the stored sample, for the cases above. NOT run here: the real /budget/odds, the committed series,
+
+== 2. GREEN: the same check on the netted watch ==
+  PASS  the real 2026-12-07 pair: used 66 -> 78, sites 66 -> 84, witness 0 -> 6 credits: the gap grew by 6 and the route witnessed 6, so it is NAMED and exits 0
+  PASS  a gap LARGER than the witness (+10 against 6) is still gap-grows-while-spending and exits 1, with the covered and uncovered parts named
+  PASS  the same +6 gap with NO witness (events 0, credits 0) is the old red: nothing is netted
+  PASS  an UNKNOWN witness at the earlier end (a sample from a build that predates the field) nets nothing: unknown is not zero and never forgives
+  PASS  a witness that went BACKWARDS (6 -> 3) is not a measurement: nothing is netted
+  PASS  the 2026-12-09 shape: 26 credits witnessed and the gap did NOT grow: nothing to net, the verdict is the quiet one, exit 0
+  PASS  a witness LARGER than the gap growth (+3 against 26) covers it all: named, exit 0, and only the 3 are called explained
+  PASS  two intervals, one explained and one not: the unexplained one decides, the run fails and the table names both
+  PASS  a REFUND (used 100 -> 94) with the gap +6 and 6 witnessed is the degrade-open edge, not the clamp: named, exit 0
+  PASS  the same refund with NO witness is still the clamp, caught in the act, exit 1
+  PASS  a refund the witness only PARTLY covers (gap +10, witness 6) is still the clamp, with 4 left unexplained
+  PASS  a day with no growth anywhere stays inconclusive and green: the netting adds no new way to be red
+ran 12 case(s) of the whole watch against a stub relay that speaks the fields the watch reads (the sandbox cannot reach the real one): all passed
+COVERAGE: the exit code, the printed verdict and witness lines, and the stored sample, for the cases above. NOT run here: the real /budget/odds, the committed series,
+the workflow, or a real degrade-open event (the first live one is the 2026-12-07 pair of case 1, pinned by its figures).
+exit=0
+
+-- the watch's own self-test, 36 assertions before this change, 80 after:
+self-test: 80/80
+COVERAGE: 80 assertion(s) over ten pure predicates and ENUMERATED samples,
+exit=0
+
+== 3. MUTANTS: node scripts/mutate-odds-site-drift.mjs --with-run (the run check also ran on every mutant) ==
+baseline: scripts/watch-odds-site-drift.mjs --self-test and scripts/check-odds-site-drift-run.mjs pass on clean source
+
+CAUGHT     D1 the gap loses its sign  [self-test]
+            (sites-over-total and total-over-sites are DIFFERENT defects; an absolute gap merges them)
+CAUGHT     D2 an unreadable sum reads as agreement  [self-test]
+            (Number(null) is 0, so a day nobody could read reports a perfect gap of 0 (Rule 99))
+CAUGHT     D3 midnight pairs are compared anyway  [self-test]
+            (per-day keys, so a midnight pair subtracts two populations and invents the whole delta)
+CAUGHT     D4 a site that MOVED still counts as pinned  [self-test]
+            (names a site as a clamp suspect on the interval where it started spending)
+CAUGHT     D5 rising spend counts as clamp evidence  [self-test + run check]
+            (the probe can then only ever confirm its own hypothesis — every gap becomes the clamp)
+CAUGHT     D6 inconclusive is dressed up as healthy  [self-test + run check]
+            (not catching the clamp becomes a claim it is absent — the exact substitution this watch is for)
+CAUGHT     D7 no samples reads as clean  [self-test]
+            (a run that collected nothing reports the same as a run that watched all day (Rule 99))
+CAUGHT     D8 a refund with no gap growth is a hit  [self-test + run check]
+            (every ordinary refund interval becomes a clamp sighting, and the signal is gone)
+CAUGHT     D9 the route is read at the top level again  [self-test + run check]
+            (the exact 2026-09-18 15:48 defect — a sample of undefineds, recorded, exit 0)
+CAUGHT     D10 a shapeless read is recorded anyway  [self-test]
+            (undefined enters the series, every interval reads quiet, and the watch stays green)
+CAUGHT     D11 a mixed-store interval is counted anyway  [self-test]
+            (an interval straddling the Task 2 cutover compares a KV gap to a D1 gap, and the difference between them is the deploy — reported as drift)
+CAUGHT     D12 the claim collapses to one meaning  [self-test]
+            (a green on D1 data would be printed as the pre-Task-2 claim about two KV counters, which is not what it shows)
+CAUGHT     N1 an unknown witness reads as zero  [self-test + run check]
+            (an unreadable counter looks like a quiet day (Rule 99), and a sample from a build that predates the field gets a witness it never had)
+CAUGHT     N2 any number is a witness  [self-test]
+            (NaN, Infinity and a negative count enter the arithmetic, and a negative one grows a gap that was not there)
+CAUGHT     N3 a witness that went backwards is netted anyway  [self-test + run check]
+            (a KV lost update leaves a later read below an earlier one, and the difference is subtracted as though someone had observed it)
+CAUGHT     N4 the witness is the whole day, not the interval  [self-test]
+            (the 6 credits that explained the morning go on explaining every later interval, so a real drift in the afternoon is forgiven)
+CAUGHT     N5 the explained part can exceed the gap it explains  [self-test + run check]
+            (a witness of 26 against a gap of 3 reports 26 credits explained, and the covered and unexplained sums stop adding up to the growth)
+CAUGHT     N6 the witness is netted where the gap did not grow  [self-test]
+            (a shrinking gap is credited to degrade-open, and the 2026-12-09 shape (26 witnessed, gap 0) reads as an explanation of nothing)
+CAUGHT     N7 a covered refund is called the clamp after all  [self-test + run check]
+            (the documented degrade-open edge (a never-charged estimate refunded in full) is named as the per-site clamp, and the red points at the wrong code)
+CAUGHT     N8 any cover forgives the whole growth  [self-test + run check]
+            (a witness of 6 against a gap of 10 reads as explained, and the 4 credits nobody can account for pass)
+CAUGHT     N9 a covered interval outranks an uncovered one  [self-test + run check]
+            (one explained interval hides every unexplained one beside it, so a day with a real lost update and one degrade-open event reads green)
+CAUGHT     N10 the named state is never reached  [self-test + run check]
+            (an explained gap reads as no finding at all, which is the substitution the named outcome exists to prevent)
+CAUGHT     N11 the covered credits are never summed  [self-test + run check]
+            (the FAIL text and the NETTED block say nothing was set against the witness when something was)
+CAUGHT     N12 the unexplained credits are the whole growth  [self-test + run check]
+            (the FAIL text reports the whole growth as unexplained beside a figure that says part of it was covered)
+CAUGHT     N13 the sample drops the witness  [self-test + run check]
+            (the series stops carrying the field, and every later interval nets nothing without anyone being told)
+CAUGHT     N14 a refund the witness does not cover at all is netted anyway  [self-test + run check]
+            (every refund-shaped interval is explained whatever the witness says, and the clamp this watch exists to catch can no longer be seen)
+CAUGHT     N15 a mixed-store pair gets an interval note  [self-test]
+            (the table prints "covers undefined of the undefined gap growth" beside an interval the verdict refused)
+CAUGHT     R1 the degrade-open line is not printed  [run check]
+            (a netted green and a red beside an unread witness both print without the reading that decided them)
+CAUGHT     R2 the interval note is not printed  [run check]
+            (the table names a verdict and not how much of the gap the witness covered)
+CAUGHT     R3 the named green exits red  [run check]
+            (the verdict is the named one and the run still fails, so the netting changes the words and not the outcome)
+CAUGHT     R4 the NETTED block is not printed  [run check]
+            (a green that forgave a gap prints without the sentence that says a drift of that size would hide in it (Rule 91))
+CAUGHT     R5 the clamp FAIL does not say what was netted  [run check]
+            (a red on a partly covered refund reads as though nothing had been set against the witness)
+CAUGHT     R6 the gap-grows FAIL does not say what was netted  [run check]
+            (a red on a partly covered gap reads as though the whole growth were unexplained)
+CAUGHT     R8 a red with nothing netted says it netted something  [run check]
+            (every plain red prints "0 credit(s) covered by witnessed degrade-open", which reads as though a witness had been consulted and found wanting)
+CAUGHT     R9 the NETTED block is printed whenever a verdict has a covered figure  [run check]
+            (a red with no witness at all prints the sentence that says a gap was set against one)
+CAUGHT     R7 the named green claims what a plain green claims  [run check]
+            (a day on which the counters parted prints "the counters cannot disagree unless it is not" beside the gap that says they did)
+
+36 of 36 mutations caught.
+COVERAGE: the pure predicates (self-test) and the whole run against a STUB relay that speaks the fields the watch reads (run check).
+It does NOT exercise the real /budget/odds, the committed series or a real degrade-open event;
+sandbox egress to the relay is blocked (403 at the proxy), so those are verified by dispatching
+the workflow, and the first witnessed event is the live proof of the netting.
