@@ -5,7 +5,7 @@ name: Diagnose CFB name join (free unless --with-vendor)
 # system, so some of 80 would land. Zero is structural.
 #
 # The archive half costs nothing and may answer it outright. with_vendor=true
-# spends exactly 20 credits for one historical call.
+# spends one historical call: 10 credits at the vendor (one market, one region; its counter moved by 10 on 2026-12-06 and 2026-12-10).
 
 on:
   workflow_dispatch:
@@ -19,10 +19,14 @@ on:
         required: false
         default: 'cfb'
       with_vendor:
-        description: 'false = archive only, free. true = ONE vendor call, 20 credits.'
+        description: 'false = archive only, free. true = ONE vendor call, 10 credits.'
         type: boolean
         required: true
         default: false
+      at:
+        description: 'UTC time of day of the vendor snapshot, HH:MM (checked by the script before any request). 12:00 is what the targeted fill asks and is the default. AFL games start 03:20Z to 11:30Z, so 00:00 is the one that lists a whole AFL date.'
+        required: false
+        default: '12:00'
 
 permissions:
   contents: write
@@ -42,11 +46,14 @@ jobs:
         env:
           RELAY_SHARED_SECRET: ${{ secrets.RELAY_SHARED_SECRET }}
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          # Through the environment, not spliced into the command line: the script refuses anything that is not HH:MM.
+          SNAPSHOT_AT: ${{ inputs.at || '12:00' }}
         run: |
           set -o pipefail
           node scripts/diagnose-cfb-name-join.mjs \
             --date=${{ inputs.date || '2026-09-12' }} \
             --sport=${{ inputs.sport || 'cfb' }} \
+            --at="$SNAPSHOT_AT" \
             ${{ inputs.with_vendor && '--with-vendor --dump' || '' }} 2>&1 \
             | tee -a "$GITHUB_STEP_SUMMARY" \
             | tee outbox/cfb-name-join-$(date -u +%Y%m%dT%H%M%SZ).log
