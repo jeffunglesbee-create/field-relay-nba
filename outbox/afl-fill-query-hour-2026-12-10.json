@@ -108,7 +108,71 @@
     "D1: SELECT params_fp, klass, priced, wanted FROM odds_fill_dead_pairs WHERE sport = 'afl' AND date = '2026-05-09' reads us|h2h,totals|00",
     "the vendor's counter moves by exactly 20"
   ],
-  "ci_on_pushed_head": "to be read after the push; recorded by the follow-up",
+  "ci_on_pushed_head": {
+    "read_at": "2026-12-10T22:56Z (stored follow-up, read-only)",
+    "fix_a287b24c": {
+      "repo_guards": {
+        "run_id": 48655293073,
+        "conclusion": "success",
+        "steps": "83 of 83 success, 0 failure",
+        "window": "21:47:29Z to 22:32:01Z",
+        "step_51_the_dead_pair_ledger_can_fail_and_nothing_re_buys_a_pair_that_cannot_pay": "success, 22:22:12Z to 22:22:22Z (now also runs scripts/check-fill-run.mjs)",
+        "step_54_no_claim_is_wider_than_its_declared_scope": "success (it was the one local red, fixed before the push)"
+      },
+      "workflow_yaml_gate": {
+        "run_id": 48655292362,
+        "conclusion": "success"
+      },
+      "free_dry_runs": [
+        {
+          "run_id": 48655302716,
+          "conclusion": "success"
+        },
+        {
+          "run_id": 48655492153,
+          "conclusion": "success"
+        }
+      ],
+      "note": "the fill workflow's own gate step (check-dead-pairs, check-fill-run, mutate-dead-pairs, seed self-test, check-fill-spend, mutate-fill-spend) also ran green on the runner before each dry run's Fill step"
+    },
+    "docs_c79bb7a1": {
+      "repo_guards": {
+        "run_id": 48656254630,
+        "conclusion": "success",
+        "steps": "83 of 83"
+      },
+      "outbox_to_drive": {
+        "run_id": 48656254271,
+        "conclusion": "success"
+      }
+    },
+    "purchase_runs": [
+      {
+        "run_id": 48658820416,
+        "what": "step 1, one pair, 20 credits",
+        "conclusion": "success"
+      },
+      {
+        "run_id": 48659005712,
+        "what": "step 2, 24 pairs, 480 credits",
+        "conclusion": "success"
+      }
+    ],
+    "records_e3889e56": {
+      "repo_guards": {
+        "run_id": 48659675172,
+        "conclusion": "success",
+        "steps": "83 of 83",
+        "window": "22:11:26Z to 22:53:09Z",
+        "step_51": "success, 22:43:56Z to 22:44:05Z",
+        "step_54": "success"
+      },
+      "outbox_to_drive": {
+        "run_id": 48659675233,
+        "conclusion": "success"
+      }
+    }
+  },
   "not_shown_rule_91": "all 25 AFL pairs were asked and read, in the season to 2026-07-03; the no-h2h game of 2026-05-30 was not re-asked; IPL, CFB and the Champions League pair are untouched; the apply path ran against the stub and then against the real vendor and D1",
   "open_for_owner": [
     "the two wording defects of the site-drift watch filed under item 2 of docs/CC-CMD-2026-10-23-odds-guard-accounting-edges.md (needs the owner's go)",

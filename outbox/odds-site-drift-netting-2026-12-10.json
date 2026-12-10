@@ -94,7 +94,46 @@
     }
   ],
   "credits_spent_by_this_change": 0,
-  "ci_on_pushed_head": "to be read after the push; recorded in the session doc section 18 and the HANDOFF entry",
+  "ci_on_pushed_head": {
+    "read_at": "2026-12-10T22:56Z (stored follow-up, read-only)",
+    "netting_push_83e7d1ea": {
+      "repo_guards": {
+        "run_id": 48648551062,
+        "conclusion": "success",
+        "steps": "83 of 83 success, 0 failure",
+        "window": "21:11:39Z to 21:45:30Z",
+        "step_76_the_site_drift_watch_nets_witnessed_degrade_open_credits_and_nothing_else": "success, 21:44:35Z to 21:45:03Z"
+      },
+      "workflow_yaml_gate": {
+        "run_id": 48648551002,
+        "conclusion": "success"
+      },
+      "outbox_to_drive": {
+        "run_id": 48648551019,
+        "conclusion": "success"
+      }
+    },
+    "later_pushes_that_ran_the_same_netting_step_again": {
+      "a287b24c": {
+        "repo_guards": 48655293073,
+        "conclusion": "success",
+        "steps": "83 of 83",
+        "step_76": "success, 22:30:46Z to 22:31:31Z"
+      },
+      "c79bb7a1": {
+        "repo_guards": 48656254630,
+        "conclusion": "success",
+        "steps": "83 of 83",
+        "step_76": "success, 22:30:26Z to 22:31:04Z"
+      },
+      "e3889e56": {
+        "repo_guards": 48659675172,
+        "conclusion": "success",
+        "steps": "83 of 83",
+        "step_76": "success, 22:51:58Z to 22:52:39Z"
+      }
+    }
+  },
   "live_proof": {
     "status": "STAGED",
     "staged": "the first scheduled odds-site-drift reading after a real witnessed degrade-open event whose gap grew",
