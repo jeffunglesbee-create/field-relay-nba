@@ -1,0 +1,18 @@
+=== cfb name join diagnosis  afl 2026-05-16  utc=2026-12-10T20:12:05.362Z ===
+
+archive rows: 3
+  home IS NULL/empty : 0
+  away IS NULL/empty : 0
+
+  first 10 archive pairs (raw -> normalised):
+      "North Melbourne" @ "Adelaide"
+        -> northmelbourne @ adelaide    start_time=null
+      "Western Bulldogs" @ "Carlton"
+        -> westernbulldogs @ carlton    start_time=null
+      "Hawthorn" @ "Melbourne"
+        -> hawthorn @ melbourne    start_time=null
+
+The archive side has names. Re-run with --with-vendor (20 credits) to
+see what the vendor returns for the same sport-date and compare.
+
+COVERAGE: 3 archive rows for afl on 2026-05-16. No vendor call made.
