@@ -1,0 +1,150 @@
+{
+  "what": "AFL probe: why the targeted fill priced almost no AFL game (owner: \"Go with Claude's best recommendations for AFL credit number\", 2026-12-10)",
+  "spec": [
+    "docs/CC-CMD-2026-12-05-matcher-leaves-48-games-unpriced.md, Results, continued (2026-12-10, the AFL probe)",
+    "docs/CC-CMD-2026-12-10-fill-asks-afl-after-its-games-start.md"
+  ],
+  "number_chosen": {
+    "cap_credits": 20,
+    "fetches": 2,
+    "per_fetch_credits": 10,
+    "spent_credits": 20
+  },
+  "runs": [
+    {
+      "id": 48637095524,
+      "what": "free, archive side only",
+      "log": "outbox/cfb-name-join-20261210T201205Z.log",
+      "credits": 0
+    },
+    {
+      "id": 48637286345,
+      "what": "vendor aussierules_afl at 2026-05-16T12:00Z (the fill's own snapshot)",
+      "log": "outbox/cfb-name-join-20261210T201306Z.log",
+      "fixture": "outbox/fixture-afl-2026-05-16.json",
+      "credits": 10
+    },
+    {
+      "id": 48640308102,
+      "what": "vendor aussierules_afl at 2026-05-16T00:00Z (--at=00:00)",
+      "log": "outbox/cfb-name-join-20261210T202828Z.log",
+      "fixture": "outbox/fixture-afl-2026-05-16-at0000.json",
+      "credits": 10
+    }
+  ],
+  "vendor_counter": [
+    {
+      "at": "2026-12-10T20:12:54Z",
+      "requests_used": 8540,
+      "note": "before the first fetch"
+    },
+    {
+      "at": "2026-12-10T20:14:07Z",
+      "requests_used": 8550
+    },
+    {
+      "at": "2026-12-10T20:28:06Z",
+      "requests_used": 8550,
+      "note": "before the second fetch"
+    },
+    {
+      "at": "2026-12-10T20:30:50Z",
+      "requests_used": 8560
+    }
+  ],
+  "relay_counters_during": {
+    "daily_used": 139,
+    "monthly_used": 2776,
+    "unchanged": true
+  },
+  "matcher_reproduction": [
+    {
+      "fixture": "outbox/fixture-afl-2026-05-16.json",
+      "snapshot_requested": "2026-05-16T12:00:00Z",
+      "vendor_snapshot_timestamp": "2026-05-16T11:55:37Z",
+      "vendor_events": 4,
+      "pool": 4,
+      "stage1": 1,
+      "stage2": 0,
+      "unmatched": 2,
+      "ambiguous": 0,
+      "unjudged_kickoff": 1,
+      "games": [
+        {
+          "archive": "North Melbourne @ Adelaide",
+          "vendor": null,
+          "commence": null,
+          "h2h_books": null
+        },
+        {
+          "archive": "Western Bulldogs @ Carlton",
+          "vendor": "Western Bulldogs @ Carlton Blues",
+          "commence": "2026-05-16T09:35:00Z",
+          "h2h_books": null
+        },
+        {
+          "archive": "Hawthorn @ Melbourne",
+          "vendor": null,
+          "commence": null,
+          "h2h_books": null
+        }
+      ]
+    },
+    {
+      "fixture": "outbox/fixture-afl-2026-05-16-at0000.json",
+      "snapshot_requested": "2026-05-16T00:00:00Z",
+      "vendor_snapshot_timestamp": "2026-05-15T23:55:37Z",
+      "vendor_events": 6,
+      "pool": 6,
+      "stage1": 3,
+      "stage2": 0,
+      "unmatched": 0,
+      "ambiguous": 0,
+      "unjudged_kickoff": 3,
+      "games": [
+        {
+          "archive": "North Melbourne @ Adelaide",
+          "vendor": "North Melbourne Kangaroos @ Adelaide Crows",
+          "commence": "2026-05-16T03:15:20Z",
+          "h2h_books": 2
+        },
+        {
+          "archive": "Western Bulldogs @ Carlton",
+          "vendor": "Western Bulldogs @ Carlton Blues",
+          "commence": "2026-05-16T09:35:00Z",
+          "h2h_books": 2
+        },
+        {
+          "archive": "Hawthorn @ Melbourne",
+          "vendor": "Hawthorn Hawks @ Melbourne Demons",
+          "commence": "2026-05-16T06:15:46Z",
+          "h2h_books": 2
+        }
+      ]
+    }
+  ],
+  "archive_facts": {
+    "afl_games_through_2026_07_03": 138,
+    "with_start_time": 0,
+    "priced_games": 13
+  },
+  "ledger_afl_classes": {
+    "complete": 8,
+    "no-market": 3,
+    "none-in-window": 8,
+    "partial": 3,
+    "priced-zero": 8,
+    "vendor-exhausted": 3,
+    "non_complete_pairs": 25,
+    "unpriced_games": 50,
+    "credits_to_retry_at_20": 500
+  },
+  "finding": "the cause is the fill's query hour (noon UTC), not the matcher or the names; measured on one date, consistent by weekday for the rest",
+  "not_shown": [
+    "24 of the 25 non-complete AFL pairs",
+    "Gold Coast Suns spelling",
+    "whether IPL (one pair) has the same cause"
+  ],
+  "next": "docs/CC-CMD-2026-12-10-fill-asks-afl-after-its-games-start.md; no AFL purchase made or proposed before its free dry run",
+  "generated_by": "this file was written from the fixtures and the counters read in the session, not typed from memory"
+}
