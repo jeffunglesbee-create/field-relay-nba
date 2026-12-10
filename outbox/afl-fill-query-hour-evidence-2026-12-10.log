@@ -1,0 +1,137 @@
+AFL fill query hour: evidence, 2026-12-10 (Rule 89 artifacts).
+Produced in the sandbox and by free dry runs of the targeted-odds-fill workflow. No credit was spent by this change and none is proposed here.
+Base: 83e7d1ea plus the bot's log commit ab577959. Change: a287b24c. Spec: docs/CC-CMD-2026-12-10-fill-asks-afl-after-its-games-start.md.
+
+== 1. RED FIRST, the pure check: new assertions of scripts/check-dead-pairs.mjs on the UNCHANGED lib and fill ==
+   result: 173 ok, 29 FAIL of 202; every FAIL is an assertion added for this change (none of the 29 labels exists in the check at 83e7d1ea).
+   The check as it stood at 83e7d1ea, run against the changed lib and fill, passes 166 of its 167: the one miss is the pin on the text of the FP_NOW line, which this change rewrites on purpose.
+   FAIL  AFL is asked at 00:00Z, before the first bounce of any day
+   FAIL  ...whatever the case its label arrives in
+   FAIL  every other reachable sport is asked at noon, as before
+   FAIL  no sport, or one nobody named, is asked at noon: the default is the old behaviour
+   FAIL  a label that is a property of every object is not a table entry
+   FAIL  the request shape carries the hour
+   FAIL  ...built from it, never beside it
+   FAIL  the table names AFL and nothing else
+   FAIL  ...cannot be edited at run time
+   FAIL  ...and holds two-digit UTC hours only
+   FAIL  AFL: a row measured at noon no longer forbids a 00:00Z request
+   FAIL  ...a row measured at 00:00Z does
+   FAIL  a params_for that answers nothing is refused, not read as "every row is a different question" (which would re-buy every dead pair)
+   FAIL  a no-market count measured at noon does not discount an AFL pair asked at 00:00Z
+   FAIL  ...one measured at 00:00Z does
+   FAIL  THE PLAN: under per-sport shapes the three AFL pairs re-enter and the other known-dead pairs stay out
+   FAIL  ...and an AFL pair re-enters at its full weight: the no-market count was measured under another question
+   FAIL  THE FILL: the vendor is asked for the hour the table gives THIS pair's sport
+   FAIL  ...and no request is hard-coded to noon any more
+   FAIL  THE FILL: the ledger row records the shape of THIS pair's sport, the one that was asked
+   FAIL  THE FILL: the run compares each pair against the shape of its own sport
+   FAIL  THE FILL: the table and its functions are the lib's, not a second copy
+   FAIL  ...and the default shape is derived from them, not a second literal that could drift from the table
+   FAIL  THE FILL: a pair asked at another hour says so, and one asked at the default says nothing
+   FAIL  THE FILL: ...in the plan
+   FAIL  THE FILL: ...in the result of a pair that returned events
+   FAIL  THE FILL: ...in the result of a pair that returned none
+   FAIL  THE FILL: the log says which hours the run asked for, once, at the top
+   FAIL  THE FILL: the closing line names the shapes this run wrote, not one constant
+
+== 2. RED FIRST, the whole fill: scripts/check-fill-run.mjs against the UNCHANGED fill (git show HEAD:scripts/targeted-odds-fill.mjs, run as a copy) ==
+   result: 9 ok, 13 FAIL of 22. The old fill, run for real against the stub, reproduces the defect:
+   FAIL  the vendor was asked twice, and asked for AFL at 00:00Z and for NFL at noon
+           got  ["aussierules_afl 2026-05-16T12:00:00Z","americanfootball_nfl 2026-09-13T12:00:00Z"]
+           want ["aussierules_afl 2026-05-16T00:00:00Z","americanfootball_nfl 2026-09-13T12:00:00Z"]
+   FAIL  the AFL row records the shape that was ASKED (00:00Z), the other sport the default
+           got  ["us|h2h,totals|12","us|h2h,totals|12"]
+           want ["us|h2h,totals|00","us|h2h,totals|12"]
+   FAIL  the AFL pair priced all three games at 00:00Z, and its row says so
+           got  [0,3,"priced-zero"]
+           want [3,3,"complete"]
+   FAIL  five games were written to odds_history, three of them AFL
+           got  [2,0]
+           want [5,3]
+   FAIL  the log says which hours the run asked for, once, at the top
+           got  false
+           want true
+   FAIL  the plan names the AFL pair's hour
+           got  false
+           want true
+   FAIL  the AFL result line names its hour
+           got  false
+           want true
+   FAIL  the closing line names both shapes this run wrote
+           got  false
+           want true
+   FAIL  the AFL pair whose row was measured at noon is back in the plan, asked at 00:00Z
+           got  false
+           want true
+   FAIL  ...and so is the AFL pair that never had a row
+           got  false
+           want true
+   FAIL  the NFL pair whose row was measured at noon is still skipped as known-dead
+           got  false
+           want true
+   FAIL  ...and the plan is the two AFL pairs and nothing else
+           got  false
+           want true
+   FAIL  ...with no AFL pair among the skipped
+           got  true
+           want false
+
+== 3. GREEN ==
+-- node scripts/check-dead-pairs.mjs
+   201 of 201 passed.
+   plus 22 pins on the lines of scripts/targeted-odds-fill.mjs that call them. It does NOT run that
+-- node scripts/check-fill-run.mjs
+   22 of 22 passed.
+-- node scripts/mutate-dead-pairs.mjs (the final run, with the fill-run target; D5, N7 and WF2 re-anchored)
+   CAUGHT     D5 a different request shape reuses the old answer
+   CAUGHT     N7 the no-market count is applied across a different request shape
+   CAUGHT     WF2 the run compares against no window fingerprint
+   CAUGHT     Q1 the table is ignored: every sport is asked at noon
+   CAUGHT     Q2 the key is case-sensitive
+   CAUGHT     Q3 plain property access: a label every object has is an entry
+   CAUGHT     Q4 another sport gets the AFL hour
+   CAUGHT     Q5 the table can be edited at run time
+   CAUGHT     Q6 the default hour is not noon
+   CAUGHT     Q7 the request shape is built beside the hour
+   CAUGHT     Q8 stillDead judges every sport against the one shape
+   CAUGHT     Q9 weigh discounts a count measured under another question
+   CAUGHT     Q10 a params_for that answers nothing is read as a different shape
+   CAUGHT     Q11 the vendor is asked for noon whatever the table says
+   CAUGHT     Q12 the ledger row records the default shape
+   CAUGHT     Q13 the run compares every sport against one shape
+   CAUGHT     Q14 the plan does not say which pairs are asked at another hour
+   CAUGHT     Q15 a pair at the default hour is annotated too
+   CAUGHT     Q16 the closing line names one constant
+   CAUGHT     Q17 the log does not say which hours the run asked for
+   CAUGHT     Q18 the fill carries its own copy of the default shape
+   CAUGHT     FR1 the vendor is asked for noon, and the AFL pair prices nothing: the defect itself
+   CAUGHT     FR2 the ledger row records the default shape for an AFL pair bought at 00:00Z
+   CAUGHT     FR3 the run compares every sport against one shape, while the URL and the row still read the table
+   CAUGHT     FR4 no pair says it is asked at another hour
+   CAUGHT     FR5 the closing line names one constant
+   CAUGHT     FR6 the plan is judged against one shape while the URL and the row read the table
+   CAUGHT     FR7 the header does not say which hours the run asks for
+   141 of 141 mutations caught.
+
+== 4. THE LOCAL SWEEP of every run-step of guards.yml on the committed tip ==
+   79 run-steps: 74 passed, 1 failed, 4 skipped (a secret or the network). The one failure was 'No claim is wider than its declared scope':
+   scripts/check-fill-run.mjs names api.the-odds-api.com (the prefix its stub answers to), so scripts/check-odds-calls-guarded.mjs's declared scope found it
+   in neither list. It is now named in that script's SCOPE-EXCLUDES with the reason (it replaces fetch and makes no call). Re-run: scope-claims self-test,
+   the check and scripts/mutate-scope-claims.mjs (6 of 6) exit 0.
+
+== 5. THE FREE DRY RUNS on the real D1 (the ledger and the archive), before and after ==
+   before = outbox/targeted-odds-fill-20261210T211341Z.log (dry run 48648879865, head 83e7d1ea: the code before the change)
+   after  = outbox/targeted-odds-fill-20261210T214757Z.log (dry run 48655302716, head a287b24c: the change), no sport filter
+   afl    = outbox/targeted-odds-fill-20261210T214855Z.log (dry run 48655492153, same code, --sport=afl)
+   
+   pairs skipped as known-dead : before 33, after 19
+     left the skip list (14): 2026-05-09 afl vendor-exhausted; 2026-05-10 afl none-in-window; 2026-05-14 afl no-market; 2026-05-15 afl no-market; 2026-05-17 afl none-in-window; 2026-05-23 afl vendor-exhausted; 2026-05-24 afl none-in-window; 2026-05-31 afl none-in-window; 2026-06-08 afl none-in-window; 2026-06-14 afl none-in-window; 2026-06-19 afl no-market; 2026-06-21 afl none-in-window; 2026-06-27 afl vendor-exhausted; 2026-06-28 afl none-in-window
+     joined the skip list  (0)
+     every pair that left is AFL: True; the 19 non-AFL entries are identical before and after: True
+   pairs still lacking any odds_history row : before 25, after 39  (+14; 14 pairs left the skip list)
+   projected cost, credits                  : before 500, after 780  (+280 = 14 x 20)
+   games the plan could still pay           : before 49, after 82, --sport=afl 50
+     games outside AFL                       : after 82 - afl 50 = 32
+   --sport=afl: 25 pair(s); plan: 25 pair(s) = 500 credits; 12 AFL plan lines printed (the log lists 12 of 25), every one marked (asked at 00:00Z): True
+   the ipl plan line, asked at the default, carries no note: True

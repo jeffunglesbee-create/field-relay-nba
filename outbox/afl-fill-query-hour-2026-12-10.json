@@ -1,0 +1,128 @@
+{
+  "what": "the targeted fill asks the vendor for AFL at 00:00Z instead of noon, and a noon ledger row no longer forbids an AFL request (BUILD-ON-A: the fix filed from the 2026-12-10 AFL probe, built the same day)",
+  "spec": [
+    "docs/CC-CMD-2026-12-10-fill-asks-afl-after-its-games-start.md (Results, 2026-12-10)",
+    "docs/CC-CMD-2026-12-05-matcher-leaves-48-games-unpriced.md (Results, continued, 2026-12-10)"
+  ],
+  "session_doc": "outbox/cc-session-2026-12-04-window-fingerprint.md, section 17",
+  "evidence_log": "outbox/afl-fill-query-hour-evidence-2026-12-10.log",
+  "branch": "main",
+  "base": "83e7d1ea (plus the bot's log commit ab577959)",
+  "commits": [
+    {
+      "sha": "a287b24c",
+      "subject": "fix: the targeted fill asks the vendor for AFL at 00:00Z, and a noon ledger row no longer forbids it",
+      "files": [
+        "scripts/lib/dead-pairs.cjs",
+        "scripts/targeted-odds-fill.mjs",
+        "scripts/check-dead-pairs.mjs",
+        "scripts/mutate-dead-pairs.mjs",
+        "scripts/check-fill-run.mjs (new)",
+        "scripts/check-odds-calls-guarded.mjs (one exclusion)",
+        ".github/workflows/guards.yml",
+        ".github/workflows/targeted-odds-fill.yml"
+      ]
+    }
+  ],
+  "credits_spent_by_this_change": 0,
+  "premises_tried_first": [
+    {
+      "premise": "an AFL date's games are mostly started by noon, so the vendor lists only the ones still running",
+      "result": "HOLDS for 2026-05-16 (noon: 1 of 3, in play, no h2h; 00:00Z: 3 of 3 with h2h from 2 books); the other 24 pairs are UNMEASURED",
+      "source": "outbox/afl-probe-2026-12-10.json"
+    },
+    {
+      "premise": "a different hour for AFL leaves every other sport's ledger rows alone (UNTESTED when the CC-CMD was filed)",
+      "result": "HOLDS: excludeDead output for the other sports is byte-identical with and without the per-sport shapes (check), and on the real ledger 14 pairs left the skip list, all AFL, with the 19 others identical entry for entry (dry runs 48648879865 and 48655302716)"
+    },
+    {
+      "premise": "(mine, REFUTED) nothing can execute the fill's apply loop without spending credits, so the lines the change touches can only be pinned as text",
+      "result": "refuted by scripts/check-fill-run.mjs: the real script runs with --apply in a child process whose fetch is a stub, with no change to the script"
+    },
+    {
+      "premise": "(mine, REFUTED) the non-complete AFL pairs are Saturdays, Sundays and one Monday",
+      "result": "17 of 25 are; 8 are Thursdays or Fridays (3 no-market, 5 priced-zero or partial). Caught before it was committed, by counting the dates in the dry-run logs"
+    }
+  ],
+  "red_first": {
+    "pure_check": {
+      "new_assertions_failing_on_the_unchanged_code": 29,
+      "ok": 173,
+      "of": 202,
+      "labels_present_in_the_old_check": 0
+    },
+    "whole_fill_check": {
+      "failing_on_the_unchanged_fill": 13,
+      "ok": 9,
+      "of": 22,
+      "reproduces": "AFL asked for 2026-05-16T12:00:00Z, priced [0, 3, 'priced-zero'], no AFL row in odds_history, ledger row stamped with the noon shape"
+    }
+  },
+  "green": {
+    "check_dead_pairs": "201 of 201",
+    "check_fill_run": "22 of 22",
+    "mutate_dead_pairs": "141 of 141 (Q1 to Q18 and FR1 to FR7 new; D5, N7 and WF2 re-anchored)"
+  },
+  "local_sweep": {
+    "run_steps": 79,
+    "passed": 74,
+    "failed": 1,
+    "skipped": 4,
+    "the_failure": "No claim is wider than its declared scope: scripts/check-fill-run.mjs names api.the-odds-api.com; fixed by naming it in the SCOPE-EXCLUDES of scripts/check-odds-calls-guarded.mjs; the step, its self-test and scripts/mutate-scope-claims.mjs (6 of 6) then pass"
+  },
+  "dry_runs_on_the_real_d1": {
+    "before": {
+      "run_id": 48648879865,
+      "head": "83e7d1ea",
+      "log": "outbox/targeted-odds-fill-20261210T211341Z.log",
+      "skipped_known_dead": 33,
+      "pairs_lacking_a_row": 25,
+      "projected_credits": 500,
+      "games_reachable": 49
+    },
+    "after": {
+      "run_id": 48655302716,
+      "head": "a287b24c",
+      "log": "outbox/targeted-odds-fill-20261210T214757Z.log",
+      "skipped_known_dead": 19,
+      "pairs_lacking_a_row": 39,
+      "projected_credits": 780,
+      "games_reachable": 82
+    },
+    "after_sport_afl": {
+      "run_id": 48655492153,
+      "log": "outbox/targeted-odds-fill-20261210T214855Z.log",
+      "pairs": 25,
+      "credits": 500,
+      "games": 50
+    },
+    "diff": "the 14 pairs that left the skip list are all AFL; the 19 non-AFL skip entries are identical; +14 pairs, +280 credits = 14 x 20; games outside AFL 32 before and after"
+  },
+  "recommendation_for_the_owner": {
+    "first": {
+      "credits": 20,
+      "command": "apply=true sport=afl max_pairs=1 budget=20 on targeted-odds-fill.yml",
+      "pair": "2026-05-09 afl, a Saturday, 4 games (the heaviest)"
+    },
+    "then": {
+      "credits": 480,
+      "pairs": 24,
+      "condition": "the first pair prices most of its games"
+    },
+    "if_the_first_prices_none": "the cause is not only the hour, and the 480 is not spent",
+    "rate": "500 credits for 50 games is 10 a game, against 17 for the Bundesliga re-buy and 20 for the EFL Cup one"
+  },
+  "verify_after_a_purchase": [
+    "f=$(ls outbox/targeted-odds-fill-*.log | tail -1); grep -E 'asked at|credits spent|spend rows recorded' \"$f\" prints N/4 priced ... (asked at 00:00Z), credits spent : 20 and spend rows recorded : 1 (20 credits) = credits spent (balances)",
+    "D1: SELECT params_fp, klass, priced, wanted FROM odds_fill_dead_pairs WHERE sport = 'afl' AND date = '2026-05-09' reads us|h2h,totals|00",
+    "the vendor's counter moves by exactly 20"
+  ],
+  "ci_on_pushed_head": "to be read after the push; recorded by the follow-up",
+  "not_shown_rule_91": "the fix is proven end to end on one AFL date (the fixture) and on the real ledger's plan; 24 of the 25 AFL pairs are unmeasured at 00:00Z; IPL, CFB and the Champions League pair are untouched; Gold Coast Suns is unseen in a vendor payload; the apply path ran for real only against the stub",
+  "open_for_owner": [
+    "the AFL purchase number (recommended 20, then 480)",
+    "the two wording defects of the site-drift watch filed under item 2 of docs/CC-CMD-2026-10-23-odds-guard-accounting-edges.md",
+    "the guard-side fix for the degrade-open edge (item 2)"
+  ],
+  "genuine_residual": "the first AFL purchase is the measurement of the other 24 pairs"
+}
