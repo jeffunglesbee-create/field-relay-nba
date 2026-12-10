@@ -147,6 +147,8 @@ Two ways out, and they are different decisions.
 
 **Manifest (Task 5).** `outbox/odds-vendor-watch-redesign-2026-12-08.json` (commits, the pushed head `9c88e559`, CI run ids, the offline sweep, the staged proof) and `outbox/odds-vendor-watch-redesign-evidence-2026-12-08.log` (the premise counts, the red pins and cases on the old code, the green totals). `Repo guards` run 48090719422 on `9c88e559`: `success`, step 73 `the vendor watch judges the window, not the UTC day` among its 75 step records read as success.
 
+**Live proof, PROVEN 2026-12-10.** The scheduled run of 2026-12-10 (run 48566499980, `outbox/odds-daily-vs-vendor-2026-12-10T1420.log`) landed at 14:20:14.996Z, 27.2 h after its baseline 2026-12-09T11:08:22.397Z, a window the old 22-to-26 h rule refused. It was judged on the window-aligned residual: vendor billed 508, our ledger 348, known CI spend 160 (two runs), residual 0 within tolerance 50, `tracks-the-bill`. The UTC-day diagnostic was left out, with its reason on the log's own line (`diagnostic, NOT the verdict : not printed`), and the COVERAGE line names ONE window of 27.2 h. The refusal streak reads 0. **Not shown (Rule 91):** this proves the branch above 26 h live. The 20 to 22 h edge, the 20 h floor and the 40 h ceiling are proven only offline (the self-test's exact-boundary pins, the stub-relay run check's 20.5 h, 19.5 h and 41 h cases, the harness); the 2026-12-09 reading, 24.3 h, was inside the old band and proved nothing new. Recorded by the daily read of 2026-12-10, 20:03Z; the evening follow-up armed to record it was cancelled as redundant.
+
 ## Task 4 — mutations (Rule 90, before any verdict is trusted)
 
 Each must be shown red before the check is believed:

@@ -159,7 +159,7 @@
     "amended": true
   },
   "live_proof": {
-    "status": "STAGED",
+    "status": "PROVEN",
     "staged": "the new bounds on the real relay, D1 and committed series",
     "blocked_by": "the next scheduled reading (cron 10 0 * * *, platform delay 49 to 1,276 min)",
     "baseline": "2026-12-08T10:51:19.918Z",
@@ -167,11 +167,33 @@
     "judged_from": "a reading landing 20 h or more after the baseline",
     "unblocked_when": "a committed outbox/odds-daily-vs-vendor-2026-12-09T*.log with a window outside 22 to 26 h and a verdict other than window-drift",
     "verify": "f=$(ls outbox/odds-daily-vs-vendor-2026-12-09T*.log | tail -1); grep -E 'h between the two readings|verdict:' \"$f\"",
-    "read_by": "trig_01SsVy6WhYcFLxijjPyfG8iy at 2026-12-09T12:00Z, read-only"
+    "read_by": "trig_01SsVy6WhYcFLxijjPyfG8iy at 2026-12-09T12:00Z, read-only",
+    "proven_at": "2026-12-10T20:03Z (daily read; the scheduled run landed 2026-12-10T14:20:14.996Z)",
+    "proven_by": {
+      "log": "outbox/odds-daily-vs-vendor-2026-12-10T1420.log",
+      "run_id": 48566499980,
+      "previous_reading": "2026-12-09T11:08:22.397Z",
+      "window_hours": 27.2,
+      "vendor_billed": 508,
+      "ledger_same_window": 348,
+      "known_ci_spend": 160,
+      "residual": 0,
+      "tolerance": 50,
+      "verdict": "tracks-the-bill",
+      "utc_day_diagnostic": "not printed (the window is 27.2 h)",
+      "refused_by_old_rule": true,
+      "covers": "the branch above 26 h, live",
+      "not_shown_live": [
+        "the 20 to 22 h edge",
+        "the 20 h floor",
+        "the 40 h ceiling"
+      ]
+    },
+    "history": "staged, blocked_by, unblocked_when, verify and read_by describe the state written on 2026-12-08; the 2026-12-09 reading (24.3 h, judged) was inside the old band and did not prove the widening"
   },
   "open_for_owner": [
     "net it (the site-drift watch subtracts witnessed degrade credits)",
     "the AFL probe (needs an explicit credit number)"
   ],
-  "genuine_residual": "the live proof waits on the platform scheduler; dispatching to force it is the held action, so it is not done"
+  "genuine_residual": "the 20 to 22 h edge, the 20 h floor and the 40 h ceiling are proven offline only (self-test, run check, harness); the live reading proves the branch above 26 h"
 }
