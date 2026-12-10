@@ -1,0 +1,94 @@
+=== targeted odds fill  utc=2026-12-10T22:08:09.942Z ===
+mode: *** APPLY — WILL SPEND CREDITS ***
+query hour (UTC): afl 00:00; every other sport 12:00
+since=2026-05-09  max-pairs=all  budget=480 credits
+
+  pairs skipped as known-dead                   : 19 (380 credits not spent)
+      2026-05-24  la liga                vendor-exhausted
+      2026-08-13  nfl                    none-in-window
+      2026-08-14  nfl                    none-in-window
+      2026-08-15  nfl                    none-in-window
+      2026-08-20  nfl                    none-in-window
+      2026-08-21  nfl                    none-in-window
+      2026-08-22  nfl                    none-in-window
+      2026-08-23  nfl                    none-in-window
+      2026-08-27  nfl                    none-in-window
+      2026-08-28  nfl                    none-in-window
+      2026-08-29  nfl                    none-in-window
+      2026-09-03  cfb                    no-market
+      2026-09-10  cfb                    no-market
+      2026-09-11  cfb                    no-market
+      2026-09-18  cfb                    no-market
+      2026-09-25  cfb                    no-market
+      2026-10-03  cfb                    no-market
+      2026-10-10  cfb                    no-market
+      2026-10-17  cfb                    no-market
+  matcher fingerprint 09f1d92303fe — a matcher-class skip expires when src/odds-name-match.js changes
+  window fingerprint  67de3b0dc758 — a none-in-window skip expires only when nextDay or slateWindow changes
+
+  games with opening_odds NULL in the 12 sports : 182
+  distinct sport-date pairs                     : 58
+  pairs still lacking any odds_history row      : 38
+  projected cost                                : 760 credits
+
+  --sport=afl: 24 pair(s), heaviest first
+
+  plan: 24 pair(s) = 480 credits
+      2026-05-10  afl                    2 game(s)  (asked at 00:00Z)
+      2026-05-14  afl                    1 game(s)  (asked at 00:00Z)
+      2026-05-15  afl                    1 game(s)  (asked at 00:00Z)
+      2026-05-16  afl                    3 game(s)  (asked at 00:00Z)
+      2026-05-17  afl                    3 game(s)  (asked at 00:00Z)
+      2026-05-23  afl                    4 game(s)  (asked at 00:00Z)
+      2026-05-24  afl                    2 game(s)  (asked at 00:00Z)
+      2026-05-28  afl                    1 game(s)  (asked at 00:00Z)
+      2026-05-30  afl                    2 game(s)  (asked at 00:00Z)
+      2026-05-31  afl                    2 game(s)  (asked at 00:00Z)
+      2026-06-06  afl                    2 game(s)  (asked at 00:00Z)
+      2026-06-07  afl                    2 game(s)  (asked at 00:00Z)
+      … 12 more
+  2026-05-10 afl                    2 event(s), 2 in window -> 2 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 2 pairs), 2/2 priced, 0 no h2h -> complete  (asked at 00:00Z)
+  2026-05-14 afl                    9 event(s), 3 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 1 pairs), 1/1 priced, 0 no h2h -> complete  (asked at 00:00Z)
+  2026-05-15 afl                    8 event(s), 5 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 1 pairs), 1/1 priced, 0 no h2h -> complete  (asked at 00:00Z)
+  2026-05-16 afl                    6 event(s), 6 in window -> 3 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 3 pairs), 3/3 priced, 0 no h2h -> complete  (asked at 00:00Z)
+  2026-05-17 afl                    3 event(s), 3 in window -> 3 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 3 pairs), 3/3 priced, 0 no h2h -> complete  (asked at 00:00Z)
+  2026-05-23 afl                    6 event(s), 6 in window -> 4 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 4 pairs), 4/4 priced, 0 no h2h -> complete  (asked at 00:00Z)
+  2026-05-24 afl                    4 event(s), 2 in window -> 2 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 2 pairs), 2/2 priced, 0 no h2h -> complete  (asked at 00:00Z)
+  2026-05-28 afl                    7 event(s), 2 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 1 pairs), 1/1 priced, 0 no h2h -> complete  (asked at 00:00Z)
+  2026-05-30 afl                    5 event(s), 5 in window -> 2 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 2 pairs), 1/2 priced, 1 no h2h -> no-market  (asked at 00:00Z)
+  2026-05-31 afl                    2 event(s), 2 in window -> 2 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 2 pairs), 2/2 priced, 0 no h2h -> complete  (asked at 00:00Z)
+  2026-06-06 afl                    6 event(s), 5 in window -> 2 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 2 pairs), 2/2 priced, 0 no h2h -> complete  (asked at 00:00Z)
+  2026-06-07 afl                    3 event(s), 3 in window -> 2 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 2 pairs), 2/2 priced, 0 no h2h -> complete  (asked at 00:00Z)
+  2026-06-08 afl                    7 event(s), 1 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 1 pairs), 1/1 priced, 0 no h2h -> complete  (asked at 00:00Z)
+  2026-06-11 afl                    7 event(s), 2 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 1 pairs), 1/1 priced, 0 no h2h -> complete  (asked at 00:00Z)
+  2026-06-12 afl                    6 event(s), 4 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 1 pairs), 1/1 priced, 0 no h2h -> complete  (asked at 00:00Z)
+  2026-06-13 afl                    5 event(s), 5 in window -> 2 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 2 pairs), 2/2 priced, 0 no h2h -> complete  (asked at 00:00Z)
+  2026-06-14 afl                    6 event(s), 2 in window -> 2 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 2 pairs), 2/2 priced, 0 no h2h -> complete  (asked at 00:00Z)
+  2026-06-19 afl                    6 event(s), 4 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 1 pairs), 1/1 priced, 0 no h2h -> complete  (asked at 00:00Z)
+  2026-06-20 afl                    5 event(s), 5 in window -> 3 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 3 pairs), 3/3 priced, 0 no h2h -> complete  (asked at 00:00Z)
+  2026-06-21 afl                    2 event(s), 2 in window -> 2 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 2 pairs), 2/2 priced, 0 no h2h -> complete  (asked at 00:00Z)
+  2026-06-25 afl                    7 event(s), 2 in window -> 1 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 1 pairs), 1/1 priced, 0 no h2h -> complete  (asked at 00:00Z)
+  2026-06-27 afl                    5 event(s), 5 in window -> 3 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 3 pairs), 3/3 priced, 0 no h2h -> complete  (asked at 00:00Z)
+  2026-06-28 afl                    2 event(s), 2 in window -> 2 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 2 pairs), 2/2 priced, 0 no h2h -> complete  (asked at 00:00Z)
+  2026-07-03 afl                    8 event(s), 6 in window -> 2 by name + 0 by elimination (0 refused: unread side cannot be that team; 0 refused: kickoff too far; 0 refused: a shared event's far twin; kickoff judged on 0 of 2 pairs), 2/2 priced, 0 no h2h -> complete  (asked at 00:00Z)
+
+  pairs attempted : 24
+  credits spent   : 480
+  odds_history rows inserted : 45
+  pairs the vendor had nothing for : 0 (billed anyway)
+  games skipped as ambiguous       : 0 (never guessed)
+  events matched but unpriced      : 0 (no row written)
+  matched but no h2h market        : 1 (no row written)
+
+  games matched   : 46
+  = priced 45 + unpriced 0 + no-market 1   (balances)
+
+  spend rows recorded : 24 (480 credits)   = credits spent (balances)
+
+  outcomes written to odds_fill_dead_pairs : 24   (params us|h2h,totals|00, matcher 09f1d92303fe)
+  A 'vendor' class stays dead through any change to our code. A 'matcher'
+  class — none-in-window, pool-exhausted, priced-zero — expires the moment
+  src/odds-name-match.js changes, because those say our reading failed, not
+  that their data is absent.
+
+No odds_backfill_progress row was read or written by this script.
