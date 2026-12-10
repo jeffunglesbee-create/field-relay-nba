@@ -54,6 +54,14 @@
 // gap in intervals where `used` only ever rises, the clamp is NOT the cause and
 // this file's surviving candidate is dead too.
 //
+// A THIRD EXPLANATION, NAMED 2026-12-10. A charge that degrades OPEN (the D1 batch throws, the guard lets the call through rather than block it) is counted by
+// the route in `degraded_open` and is the one thing that opens a gap with no clamp and no lost update behind it: on 2026-12-07 the gap grew by exactly the 6
+// credits that count grew by, and this watch went red naming a KV lost-update on a day whose store was D1. The watch now sets the interval's growth in that
+// count against the interval's growth in the gap BEFORE it judges (docs/CC-CMD-2026-10-23-odds-guard-accounting-edges.md item 2, the owner's "net it").
+// What is covered reads `explained-by-degrade-open` and exits 0; what is not covered is judged exactly as before. The count is a CEILING on what
+// degrade-open can explain, never a prediction of it (2026-12-09 witnessed 26 credits and the gap stayed 0), so a drift no larger than the witness is
+// invisible while it is being netted, and the log says so beside the verdict.
+//
 // READ-ONLY. One GET of /budget/odds per run. No credits: the route reads KV
 // counters and never reaches the vendor.
 import { writeFileSync, readFileSync, existsSync } from 'node:fs';
@@ -70,6 +78,27 @@ export function gapOf(s) {
   if (!s || s.by_site_sum === null || s.by_site_sum === undefined) return null;
   if (typeof s.used !== 'number') return null;
   return s.by_site_sum - s.used;
+}
+
+/** Credits the route says it let through with NO charge today, or null when that is UNKNOWN.
+ *  `degraded_open` is `{ events, credits, last }`, zero as `{ events: 0, credits: 0, last: null }`, and `null` when the counter could not be read
+ *  (peekDailyOdds, src/budget-helpers.js). A sample from a build that predates the field has no such key at all. Absent, null, a non-object and a `credits`
+ *  that is not a finite non-negative number are all UNKNOWN, and unknown is never 0: reading it as 0 would make an unreadable counter look like a quiet day
+ *  (Rule 99), and reading it as a number would let an unreadable one forgive a gap. */
+export function witnessedCredits(s) {
+  const w = s && s.degraded_open;
+  if (!w || typeof w !== 'object') return null;
+  const c = w.credits;
+  return (typeof c === 'number' && Number.isFinite(c) && c >= 0) ? c : null;
+}
+
+/** Credits witnessed BETWEEN two samples, or null when that is not a measurement: either end unknown, or the count went BACKWARDS.
+ *  The count is cumulative for the UTC day, so only its growth belongs to an interval. It is a get-then-put on KV, so a lost update can leave a later read
+ *  below an earlier one; a figure that fell is not a count of what happened in the interval, and netting it would subtract a number nobody observed. */
+export function witnessGrowth(prev, curr) {
+  const a = witnessedCredits(prev), b = witnessedCredits(curr);
+  if (a === null || b === null || b < a) return null;
+  return b - a;
 }
 
 /** Movement between two samples OF THE SAME UTC DAY.
@@ -97,27 +126,42 @@ export function deltas(prev, curr) {
     if (pv === 0 && cv === 0) pinnedAtZero.push(k);
   }
   const g0 = gapOf(prev), g1 = gapOf(curr);
+  const gapDelta = (g0 === null || g1 === null) ? null : g1 - g0;
+  // NETTING (2026-12-10). `explained` is the part of THIS interval's gap growth that the growth in the witnessed degrade-open credits can account for. It is
+  // taken only where the gap GREW, it never exceeds either figure, and it is 0 whenever the witness is unknown: a ceiling, applied one way.
+  const degradeGrowth = witnessGrowth(prev, curr);
+  const explained = (gapDelta !== null && gapDelta > 0 && degradeGrowth !== null) ? Math.min(gapDelta, degradeGrowth) : 0;
   return {
     crossDay: false,
     usedDelta: curr.used - prev.used,
-    gapDelta: (g0 === null || g1 === null) ? null : g1 - g0,
+    gapDelta,
     siteDeltas,
     pinnedAtZero,
+    degradeGrowth,
+    explained,
   };
 }
 
 /** The clamp caught in the act, or not caught.
  *  Fires only on the exact shape the hypothesis predicts: the daily total took
  *  a refund (usedDelta < 0) while the gap grew (gapDelta > 0). Anything else —
- *  a gap that grows while spend rises — is NOT this mechanism and says so. */
+ *  a gap that grows while spend rises — is NOT this mechanism and says so.
+ *
+ *  THE WITNESSED DEGRADE-OPEN CREDITS ARE SET AGAINST THE GROWTH FIRST (2026-12-10). `left` is what they did not cover. When nothing is left the interval reads
+ *  `explained-by-degrade-open`, and that is judged BEFORE the clamp: a refund-shaped interval whose whole growth is witnessed is the documented degrade-open
+ *  edge (a charge that was never added, refunded in full by a reconcile that worked), and calling it the clamp would name the wrong mechanism. A gap larger
+ *  than the witness keeps its old verdict, with `grew` still the whole growth and `left` the unexplained part. */
 export function clampWitness(d) {
   if (!d || d.crossDay) return { verdict: 'no-comparison' };
   if (d.gapDelta === null) return { verdict: 'gap-unknown' };
   if (d.gapDelta <= 0) return { verdict: 'gap-did-not-grow' };
+  const explained = d.explained > 0 ? d.explained : 0;   // credits attributed by deltas(); none unless it attributed some
+  const left = d.gapDelta - explained;
+  if (left <= 0) return { verdict: 'explained-by-degrade-open', grew: d.gapDelta, explained, left: 0, usedDelta: d.usedDelta };
   if (d.usedDelta < 0) {
-    return { verdict: 'clamp-witnessed', refund: d.usedDelta, grew: d.gapDelta, suspects: d.pinnedAtZero };
+    return { verdict: 'clamp-witnessed', refund: d.usedDelta, grew: d.gapDelta, explained, left, suspects: d.pinnedAtZero };
   }
-  return { verdict: 'gap-grew-while-spending', grew: d.gapDelta, usedDelta: d.usedDelta };
+  return { verdict: 'gap-grew-while-spending', grew: d.gapDelta, explained, left, usedDelta: d.usedDelta };
 }
 
 /** What the whole series says, which is the only thing worth reporting.
@@ -159,8 +203,16 @@ export function driftVerdict(pairs) {
   const w = usable.map(clampWitness);
   const clamp = w.filter(x => x.verdict === 'clamp-witnessed');
   const spend = w.filter(x => x.verdict === 'gap-grew-while-spending');
-  if (clamp.length) return { state: 'clamp-witnessed', intervals: usable.length, hits: clamp.length, other: spend.length };
-  if (spend.length) return { state: 'gap-grows-while-spending', intervals: usable.length, hits: spend.length };
+  const named = w.filter(x => x.verdict === 'explained-by-degrade-open');
+  // THE NETTING, as two sums over every interval whose gap grew: what the witness covered and what it did not. total(), not reduce(a + (x || 0)), so a
+  // missing figure is counted as skipped and never as a confident zero.
+  const grew = [...clamp, ...spend, ...named];
+  const covered = total(grew, 'explained').sum;
+  const unexplained = total(grew, 'left').sum;
+  // An interval the witness left something over decides the series; a covered one never outranks it. Priority: clamp, spend, explained, inconclusive.
+  if (clamp.length) return { state: 'clamp-witnessed', intervals: usable.length, hits: clamp.length, other: spend.length, covered, unexplained };
+  if (spend.length) return { state: 'gap-grows-while-spending', intervals: usable.length, hits: spend.length, covered, unexplained };
+  if (named.length) return { state: 'explained-by-degrade-open', intervals: usable.length, hits: named.length, covered, unexplained };
   return { state: 'inconclusive', intervals: usable.length };
 }
 
@@ -252,6 +304,29 @@ export function ceilingLine(ceilingReachedAt, sameDay, latestUsed) {
     : since > 0 ? `at least ${since} credit(s) landed after it, so smaller charges still fit`
     : since < 0 ? `the total has FALLEN by ${-since} over the intervals after it — a refund, not a refusal`
     : 'no interval after it shows any spend');
+}
+
+/** The degrade-open line's words, as a pure function of the stored field, so the self-test can hold it to what it claims. Four states and three of them are
+ *  not each other: never measured (an older build), unreadable (the route could not read the counter), and measured zero. */
+export function degradeLine(w) {
+  if (w === undefined) return 'NOT REPORTED — this build predates /budget/odds carrying it';
+  const c = witnessedCredits({ degraded_open: w });
+  if (c === null) return 'UNREADABLE — the degrade counter could not be read, which is not "none witnessed"';
+  if (c === 0 && !(w.events > 0)) return 'none witnessed today';
+  return `${typeof w.events === 'number' ? w.events : '?'} event(s), ${c} credit(s) charged to nothing, last ${w.last || 'unknown'}`;
+}
+
+/** The note beside an interval in the table: what the witnessed degrade-open credits did to THIS interval, or '' when they did nothing and there is nothing
+ *  to say. An interval the netting could not read says so only where it would have mattered (the gap grew). */
+export function intervalNote(p) {
+  if (!p || p.crossDay || p.mixedStore) return '';
+  const g = p.degradeGrowth;
+  const saw = typeof g === 'number' && g > 0;
+  if (p.gapDelta === null) return saw ? `degrade-open +${g} witnessed (the gap is unknown, so nothing to cover)` : '';
+  if (p.gapDelta <= 0) return saw ? `degrade-open +${g} witnessed (the gap did not grow, so nothing to cover)` : '';
+  if (g === null) return 'degrade-open: not netted (unknown at one end, or the count went backwards)';
+  if (g === 0) return '';
+  return `degrade-open +${g} witnessed: covers ${p.explained} of the ${p.gapDelta} gap growth`;
 }
 
 if (process.argv.includes('--self-test')) {
@@ -399,13 +474,124 @@ if (process.argv.includes('--self-test')) {
         'the three non-ISO states are unchanged by this');
   }
 
+  // THE NETTING, 2026-12-10 (the owner's "net it", CC-CMD 2026-10-23 item 2). The fixtures are the real pair of 2026-12-07 (the 04:49Z and 17:40Z samples in
+  // outbox/odds-site-drift-series.json: used 66 -> 78, by-site 66 -> 84, the route's witness 0 -> 6 credits) and its neighbours. Every pin that says "nets
+  // nothing" is worth more than the ones that net: a netting that can only forgive is a watch that cannot fail.
+  {
+    const DAY = '2026-12-07', LAST = '2026-12-07T06:16:40.791Z', LAST9 = '2026-12-09T08:26:30.427Z';
+    const W = (events, credits, last = null) => ({ events, credits, last });
+    // dg === undefined leaves the field OUT (a sample from a build that predates it); null is the route saying it could not read the counter.
+    const SD = (used, sites, dg) => ({ ...S(DAY, used, { a: sites }), ...(dg === undefined ? {} : { degraded_open: dg }) });
+    const lens = (w) => [w.grew, w.explained, w.left];
+
+    const real = deltas(SD(66, 66, W(0, 0)), SD(78, 84, W(1, 6, LAST)));
+    one('the real 2026-12-07 pair: used, gap, witness growth, explained', [real.usedDelta, real.gapDelta, real.degradeGrowth, real.explained], [12, 6, 6, 6],
+        'the gap grew by exactly the 6 credits the route witnessed as degrade-open between the two samples');
+    one('...is NAMED, not called the lost update it was called', clampWitness(real).verdict, 'explained-by-degrade-open',
+        'run 47881603033 went red on this pair with a KV lost-update story on a day whose store was D1');
+    one('...and nothing is left over', lens(clampWitness(real)), [6, 6, 0], 'grew 6, explained 6, left 0');
+
+    const big = deltas(SD(66, 66, W(0, 0)), SD(78, 88, W(1, 6, LAST)));
+    one('a gap LARGER than the witness (10 against 6)', [big.gapDelta, big.explained], [10, 6], 'the witness covers what it covers and no more');
+    one('...keeps the old verdict', clampWitness(big).verdict, 'gap-grew-while-spending', 'a partial cover is not a cover: the 4 left are judged as before');
+    one('...and says how much is left', lens(clampWitness(big)), [10, 6, 4], 'grew 10, explained 6, left 4');
+
+    const none = deltas(SD(66, 66, W(0, 0)), SD(78, 84, W(0, 0)));
+    one('a measured zero witness nets nothing', [none.degradeGrowth, none.explained, clampWitness(none).verdict], [0, 0, 'gap-grew-while-spending'],
+        'the same +6 gap with no degrade-open is the old red, unchanged');
+
+    const old = deltas(SD(66, 66), SD(78, 84, W(1, 6, LAST)));
+    one('an UNKNOWN earlier end (a sample that predates the field) nets nothing', [old.degradeGrowth, old.explained, clampWitness(old).verdict],
+        [null, 0, 'gap-grew-while-spending'], 'unknown is not 0, and an unknown never forgives a gap');
+    const unreadable = deltas(SD(66, 66, W(0, 0)), SD(78, 84, null));
+    one('an UNREADABLE later end (the route said null) nets nothing', [unreadable.degradeGrowth, unreadable.explained], [null, 0],
+        'a counter nobody could read is not a witness');
+    const back = deltas(SD(66, 66, W(1, 6, LAST)), SD(78, 84, W(1, 3, LAST)));
+    one('a witness that went BACKWARDS nets nothing', [back.degradeGrowth, back.explained], [null, 0],
+        'a KV lost update can leave a later read below an earlier one; a figure that fell is not a count of what happened');
+    const steady = deltas(SD(70, 76, W(1, 6, LAST)), SD(80, 96, W(1, 6, LAST)));
+    one('the SAME witness at both ends nets nothing', [steady.degradeGrowth, steady.explained, lens(clampWitness(steady))], [0, 0, [10, 0, 10]],
+        'the count is cumulative for the day: the 6 that explained the morning do not explain the afternoon');
+
+    const huge = deltas(SD(12, 12, W(0, 0)), SD(18, 21, W(5, 26, LAST9)));
+    one('a witness LARGER than the gap growth (26 against 3)', [huge.gapDelta, huge.degradeGrowth, huge.explained], [3, 26, 3],
+        'explained never exceeds the gap it explains');
+    one('...covers it whole', [clampWitness(huge).verdict, lens(clampWitness(huge))], ['explained-by-degrade-open', [3, 3, 0]], 'left 0');
+    const quiet = deltas(SD(12, 12, W(0, 0)), SD(18, 18, W(5, 26, LAST9)));
+    one('the 2026-12-09 shape: 26 credits witnessed and the gap did NOT grow', [quiet.gapDelta, quiet.degradeGrowth, quiet.explained, clampWitness(quiet).verdict],
+        [0, 26, 0, 'gap-did-not-grow'], 'the witness is a ceiling, not a prediction: it explains nothing where there is nothing to explain');
+    const shrank = deltas(SD(12, 12, W(0, 0)), SD(18, 15, W(5, 26, LAST9)));
+    one('a gap that SHRANK with a witness still nets nothing', [shrank.gapDelta, shrank.explained, clampWitness(shrank).verdict], [-3, 0, 'gap-did-not-grow'],
+        'netting is applied one way only; it never turns a shrinking gap into an explained one');
+
+    const rf = deltas(SD(100, 100, W(0, 0)), SD(94, 100, W(1, 6, LAST)));
+    one('a REFUND shape the witness covers (used -6, gap +6, witness +6)', [rf.usedDelta, rf.gapDelta, rf.explained, clampWitness(rf).verdict],
+        [-6, 6, 6, 'explained-by-degrade-open'], 'the documented degrade-open edge: a never-charged estimate refunded in full, judged before the clamp');
+    const rfNone = deltas(SD(100, 100, W(0, 0)), SD(94, 100, W(0, 0)));
+    one('...with NO witness it is still the clamp', [clampWitness(rfNone).verdict, lens(clampWitness(rfNone))], ['clamp-witnessed', [6, 0, 6]],
+        'the netting must not retire the one mechanism this watch exists to catch');
+    const rfPart = deltas(SD(100, 100, W(0, 0)), SD(94, 104, W(1, 6, LAST)));
+    one('...and PARTLY covered it is still the clamp, with the rest named', [clampWitness(rfPart).verdict, lens(clampWitness(rfPart))],
+        ['clamp-witnessed', [10, 6, 4]], 'a refund shape the witness cannot cover whole stays the clamp');
+
+    const unk = deltas({ ...SD(66, 66, W(0, 0)), by_site_sum: null }, SD(78, 84, W(1, 6, LAST)));
+    one('an UNKNOWN gap is never netted', [unk.gapDelta, unk.explained, clampWitness(unk).verdict], [null, 0, 'gap-unknown'],
+        'there is no growth to set the witness against');
+    const xday = deltas(S('2026-12-06', 10, { a: 10 }), SD(78, 84, W(1, 6, LAST)));
+    one('a refused pair carries no witness fields', [xday.explained, clampWitness(xday).verdict], [undefined, 'no-comparison'],
+        'the cross-day refusal returns before any of this is computed');
+
+    one('the series verdict names the netting', (({ state, hits, covered, unexplained }) => [state, hits, covered, unexplained])(driftVerdict([real])),
+        ['explained-by-degrade-open', 1, 6, 0], 'one interval, 6 covered, nothing left');
+    one('...and a quiet interval beside it does not unname it', driftVerdict([real, quiet]).state, 'explained-by-degrade-open',
+        'inconclusive intervals do not outrank a named one');
+    one('...an interval the witness did not cover decides the series', (({ state, hits, covered, unexplained }) => [state, hits, covered, unexplained])(driftVerdict([real, steady])),
+        ['gap-grows-while-spending', 1, 6, 10], 'a covered interval never outranks an uncovered one; covered 6 and unexplained 10 are the two sums');
+    one('...a refund the witness did not cover outranks both', [driftVerdict([real, rfNone, steady]).state, driftVerdict([real, rfNone, steady]).hits],
+        ['clamp-witnessed', 1], 'clamp, then spend, then explained');
+    one('...a partial cover reports both halves', (({ state, covered, unexplained }) => [state, covered, unexplained])(driftVerdict([big])),
+        ['gap-grows-while-spending', 6, 4], 'the FAIL text prints these two figures');
+    one('...a measured zero covers nothing', (({ state, covered, unexplained }) => [state, covered, unexplained])(driftVerdict([none])),
+        ['gap-grows-while-spending', 0, 6], 'covered 0, unexplained 6');
+    one('...a witness with no gap growth is inconclusive, not named', driftVerdict([quiet]).state, 'inconclusive',
+        'the 2026-12-09 shape stays the quiet one');
+
+    one('witnessedCredits reads only a finite non-negative count',
+        [undefined, null, {}, { credits: '6' }, { credits: NaN }, { credits: -1 }, { credits: Infinity }, { credits: 0 }, { credits: 6 }]
+          .map((x) => witnessedCredits({ degraded_open: x })), [null, null, null, null, null, null, null, 0, 6],
+        'absent, unreadable, malformed and out-of-range are all UNKNOWN; only a real count is a number');
+    one('witnessedCredits of a sample with no sample is unknown', witnessedCredits(undefined), null, 'no sample is no reading');
+
+    one('the degrade-open line, never measured', degradeLine(undefined).slice(0, 12), 'NOT REPORTED', 'an older build is a fourth state, not a zero');
+    one('the degrade-open line, unreadable', degradeLine(null).slice(0, 10), 'UNREADABLE', 'null is the route saying it could not read the counter, which is not "none"');
+    one('the degrade-open line, malformed', degradeLine({ events: 1, credits: '6' }).slice(0, 10), 'UNREADABLE', 'a credits that is not a count is not read as one');
+    one('the degrade-open line, measured zero', degradeLine(W(0, 0)), 'none witnessed today', 'a measured zero is good news, and is the only thing that says so');
+    one('the degrade-open line, witnessed', degradeLine(W(1, 6, LAST)), `1 event(s), 6 credit(s) charged to nothing, last ${LAST}`,
+        'the 2026-12-07 reading, figures verbatim');
+    one('the interval note, covered', intervalNote(real), 'degrade-open +6 witnessed: covers 6 of the 6 gap growth', 'what the table prints beside a named interval');
+    one('...partly covered', intervalNote(big), 'degrade-open +6 witnessed: covers 6 of the 10 gap growth', 'the covered part and the whole growth, both');
+    one('...nothing witnessed is silent', intervalNote(none), '', 'a note on every interval would bury the ones that matter');
+    one('...an unknown end says it was not netted', intervalNote(old).slice(0, 24), 'degrade-open: not netted', 'otherwise a red with an unread witness looks like a red with a zero one');
+    one('...a witness with no growth to cover', intervalNote(quiet), 'degrade-open +26 witnessed (the gap did not grow, so nothing to cover)',
+        'the 2026-12-09 shape, said in words');
+    one('...a refused pair has no note', intervalNote(xday), '', 'nothing was compared');
+    one('...a mixed-store pair has no note either', intervalNote(deltas(withSrc('kv', DAY, 10, { a: 10 }), withSrc('d1', DAY, 20, { a: 20 }))), '',
+        'the cutover refusal carries no gap or witness fields, and a note built from them would print undefined');
+
+    const B3 = (extra) => ({ daily: { date: 'd', used: 1, by_site: {}, by_site_sum: 0, ...extra } });
+    one('the sample carries the witness through', sampleFrom(B3({ degraded_open: W(1, 6, LAST) }), 'T').sample.degraded_open, W(1, 6, LAST),
+        'the netting reads what the route served; a sample that drops it nets nothing for ever after');
+    one('...null stays null', sampleFrom(B3({ degraded_open: null }), 'T').sample.degraded_open, null, 'the route could not read the counter');
+    one('...a build that never reported it stays undefined', sampleFrom(B3({}), 'T').sample.degraded_open, undefined, 'never measured is a fourth state');
+  }
+
   // Derived. It read `27/27` after assertions were added to it, which is the
   // same defect twice over in this repo: a count that cannot move is not a
   // count. `one()` is the only thing that asserts here, so it is the only
   // thing that may say how many.
   console.log(bad ? `\n${bad} FAILED of ${ran}` : `\nself-test: ${ran}/${ran}`);
-  console.log(`COVERAGE: ${ran} assertion(s) over six pure predicates and ENUMERATED samples,`);
-  console.log(`the ceiling line among them. It does NOT reach`);
+  console.log(`COVERAGE: ${ran} assertion(s) over ten pure predicates and ENUMERATED samples,`);
+  console.log(`the ceiling line and the degrade-open netting among them. It does NOT reach`);
   console.log(`/budget/odds, and it cannot see a refund that landed between two samples`);
   console.log(`and was undone before the next one — the sampling interval is the floor on`);
   console.log(`what is observable.`);
@@ -450,6 +636,9 @@ say(`  this reading   : ${sample.date}  used ${sample.used}  by_site_sum ${sampl
 const sameDay = series.filter(s => s.date === sample.date);
 say(`  ceiling        : ${ceilingLine(sample.ceiling_reached_at, sameDay, sample.used)}`);
 say(`  unreadable     : ${(sample.unreadable_sites || []).join(', ') || 'none'}`);
+// THE WITNESS, printed beside the verdict it can change. A charge that degraded open is counted here and nowhere in the two counters this watch compares,
+// so it is the only reading that can explain a gap with no clamp and no lost update behind it. See witnessedCredits for the four states.
+say(`  degrade-open   : ${degradeLine(sample.degraded_open)}`);
 // WHAT RECONCILE KEPT. This is the half of the spend question `used` cannot
 // answer: `used` is what the counter charged, and credits_kept is how much of
 // that the provider never asked for and reconcile did not hand back. On
@@ -498,8 +687,10 @@ if (!pairs.length) {
   for (let i = 0; i < pairs.length; i++) {
     const w = clampWitness(pairs[i]);
     const a = sameDay[i].at.slice(11, 16), b = sameDay[i + 1].at.slice(11, 16);
+    const note = intervalNote(pairs[i]);
     say(`  ${a}     ${b}   ${String(pairs[i].usedDelta).padStart(6)}  ${String(pairs[i].gapDelta).padStart(6)}   ${w.verdict}`
-      + (w.suspects ? `  pinned: ${w.suspects.join(', ')}` : ''));
+      + (w.suspects ? `  pinned: ${w.suspects.join(', ')}` : '')
+      + (note ? `  ${note}` : ''));
   }
 }
 
@@ -513,6 +704,10 @@ say(`\n  verdict: ${v.state}  over ${v.intervals} interval(s) of ${sameDay.lengt
   const mixed = pairs.filter(p => p && p.mixedStore).length;
   say(`\n  store    : ${stores.join(' + ')}`);
   say(`  a green here means: ${stores.length === 1 ? claimOf(stores[0]) : 'NOTHING SINGLE — this day straddles the Task 2 cutover'}`);
+  // The claim above is about a day whose counters agree. A netted green is a day on which they did not, so it says what it is instead of borrowing it.
+  if (v.state === 'explained-by-degrade-open') {
+    say(`  this run's green: the counters DID part by ${v.covered} credit(s); the witnessed degrade-open credits cover all of it, so it is no evidence about the batch either way`);
+  }
   if (mixed) say(`  refused  : ${mixed} interval(s) straddling the KV -> D1 cutover, not merged`);
 }
 
@@ -521,6 +716,14 @@ say(`Cross-midnight pairs are REFUSED, not merged, so a day's first reading yiel
 say(`interval. A refund that lands and is undone between two samples is invisible —`);
 say(`the sampling interval is the floor on what this can see.`);
 
+// WHAT THE NETTING CLAIMS, printed where the verdict is read (Rule 91) and before the log is written, so the committed log carries it. The witnessed
+// credits are a CEILING on what degrade-open can explain, never a measurement of the gap: on 2026-12-09 the route witnessed 26 credits and the gap stayed 0.
+if (v.covered > 0) {
+  say(`\n  NETTED   : ${v.covered} credit(s) of gap growth were set against degrade-open credits the route witnessed in the same interval(s).`);
+  say(`             The witness is a ceiling, not a measurement of the gap (2026-12-09: 26 credits witnessed, gap 0), so a drift of that size would hide here.`);
+  say(`             Netted only where the gap grew and both ends carry the count; an end that is absent, unreadable or above the later one nets nothing.`);
+}
+
 writeFileSync(`outbox/odds-site-drift-${new Date().toISOString().replace(/[:.]/g, '').slice(0, 15)}.log`, out.join('\n') + '\n');
 
 if (v.state === 'clamp-witnessed') {
@@ -528,6 +731,7 @@ if (v.state === 'clamp-witnessed') {
   err(`      That is the per-site clamp in _bumpSite discarding a refund aimed at a site`);
   err(`      already at 0, while the same refund reaches odds:daily:* in full.`);
   err(`      The fix is in budget-helpers.js, not in this watch's tolerance.`);
+  if (v.covered > 0) err(`      Netted before judging: ${v.covered} credit(s) covered by witnessed degrade-open; ${v.unexplained} credit(s) of growth are unexplained.`);
   process.exit(1);
 }
 if (v.state === 'gap-grows-while-spending') {
@@ -537,6 +741,11 @@ if (v.state === 'gap-grows-while-spending') {
   err(`      fraction of them, so concurrent isolates drop more writes on the hot key.`);
   err(`      The fix is an atomic counter for the daily total, not a tolerance and not`);
   err(`      the per-site clamp.`);
+  if (v.covered > 0) err(`      Netted before judging: ${v.covered} credit(s) covered by witnessed degrade-open; ${v.unexplained} credit(s) of growth are unexplained.`);
   process.exit(1);
 }
-say(`\nOK: ${v.state} — no interval has caught the counters parting yet.`);
+if (v.state === 'explained-by-degrade-open') {
+  say(`\nOK: explained-by-degrade-open — ${v.covered} credit(s) of gap growth over ${v.hits} interval(s), all of it inside the degrade-open credits the route witnessed.`);
+} else {
+  say(`\nOK: ${v.state} — no interval has caught the counters parting yet.`);
+}

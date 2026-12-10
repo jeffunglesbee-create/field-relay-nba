@@ -810,6 +810,18 @@ jobs:
           node scripts/check-odds-daily-vs-vendor-run.mjs
           node scripts/mutate-odds-daily-vs-vendor.mjs --with-run
 
+      # docs/CC-CMD-2026-10-23-odds-guard-accounting-edges.md item 2, the owner's "net it" of 2026-12-10. The site-drift watch sets an interval's growth in
+      # the degrade-open credits the route witnessed against the interval's growth in the gap, before it judges. Its self-test and mutation harness used to
+      # run only inside odds-site-drift.yml ahead of the 3-hourly reading, so a change to the watch was first judged by the run that needed it. They run on
+      # the push now, and the run check drives the WHOLE watch (fetch, series, log, exit code) against a stub relay: a gap the witness covers reads
+      # explained-by-degrade-open and exits 0, a gap larger than the witness still exits 1, and a witness that is unknown or went backwards nets nothing.
+      - name: the site-drift watch nets witnessed degrade-open credits and nothing else
+        if: always()
+        run: |
+          node scripts/watch-odds-site-drift.mjs --self-test
+          node scripts/check-odds-site-drift-run.mjs
+          node scripts/mutate-odds-site-drift.mjs --with-run
+
       # Same CC-CMD, TASK 2: a close-out names a session doc (ratchet, 6) and
       # every doc it names exists (tripwire, 0). Two facts, two budgets.
       - name: HANDOFF close-outs name a session doc that exists
