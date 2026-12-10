@@ -118,6 +118,43 @@ const DEAD_CLASSES = new Set(Object.keys(CLASS_KIND));
 const pairKey = (sport, date) => `${String(date)}\t${String(sport).toLowerCase()}`;
 
 /**
+ * THE HOUR EACH SPORT IS ASKED FOR (docs/CC-CMD-2026-12-10-fill-asks-afl-after-its-games-start.md).
+ *
+ * The vendor's historical endpoint answers with the snapshot at or before the timestamp asked, and the fill asked for noon UTC for every sport. An AFL
+ * date's games start between 03:15Z and about 11:30Z, so at noon the list held only the games still running and the next day's: on 2026-05-16 it priced
+ * 1 of that day's 3 games, and at 00:00Z the same date listed 3 of 3 with h2h from 2 books (outbox/afl-probe-2026-12-10.json, 20 credits).
+ *
+ * The hour is part of the request shape, which is the ledger's `params_fp`, so a row measured at noon stops forbidding the moment its sport is asked at
+ * another hour, and only that sport's rows are re-opened: this table is the whole of what moves.
+ *
+ * A TABLE WITH A DEFAULT, NOT A FALLBACK CHAIN: a sport is asked at the hour the table names, else at noon, and nothing else is consulted. The key is the
+ * archive's lower-case label and the lookup lower-cases its input, so 'AFL' cannot reach the default by case alone. It reads OWN properties only, so a
+ * label that every object has ('constructor') is not an entry.
+ */
+const QUERY_HOUR = Object.freeze({ afl: '00' });
+const DEFAULT_QUERY_HOUR = '12';
+function queryHourFor(sport) {
+  const key = String(sport == null ? '' : sport).toLowerCase();
+  return Object.prototype.hasOwnProperty.call(QUERY_HOUR, key) ? QUERY_HOUR[key] : DEFAULT_QUERY_HOUR;
+}
+/** regions | markets | query hour: the ledger's params_fp, and the question a call asks. Built FROM the hour so the two cannot be edited apart. */
+const requestShapeFor = (sport) => `us|h2h,totals|${queryHourFor(sport)}`;
+
+/**
+ * The request shape THIS sport is judged against: its own when the run supplies `params_for` (the fill does), else the run's one `params_fp`. A
+ * `params_for` that answers with anything but a non-empty string is a defect and is refused: read as "a different shape", it would make every row a
+ * different question and every known-dead pair would be bought again.
+ */
+function paramsOf(now, sport) {
+  if (typeof now.params_for !== 'function') return now.params_fp;
+  const shape = now.params_for(sport);
+  if (typeof shape !== 'string' || shape === '') {
+    throw new TypeError(`params_for(${JSON.stringify(sport)}) returned ${JSON.stringify(shape)}, not a request shape: every row would read as a different question and every dead pair would be bought again`);
+  }
+  return shape;
+}
+
+/**
  * What a completed attempt on one pair means.
  * @param {{events:number, inWindow:number, priced:number, wanted:number, noMarket:number}} o
  *   noMarket: games matched to an event with no h2h market in any bookmaker.
@@ -171,16 +208,18 @@ const sameStamp = (a, b) => typeof a === 'string' && a !== '' && a === b;
 
 /**
  * Does this ledger row still forbid spending, given the code running now?
- * @param {{klass:string, params_fp:string, matcher_fp:string, window_fp?:string|null}} row
- * @param {{params_fp:string, matcher_fp:string, window_fp?:string}} now
+ * @param {{sport?:string, klass:string, params_fp:string, matcher_fp:string, window_fp?:string|null}} row
+ * @param {{params_fp:string, params_for?:(sport:string)=>string, matcher_fp:string, window_fp?:string}} now
  */
 function stillDead(row, now) {
   if (!row || !now) return false;
   const kind = kindOf(row.klass);
   if (kind === null) return false;
   // The request shape governs every class: a different regions/markets/hour is
-  // a different question, and the old answer does not apply to it.
-  if (row.params_fp !== now.params_fp) return false;
+  // a different question, and the old answer does not apply to it. Each sport is
+  // judged against the shape IT is asked under, so a sport whose hour changed
+  // re-opens its own rows and nobody else's.
+  if (row.params_fp !== paramsOf(now, row.sport)) return false;
   // Matcher-dependent classes additionally expire when the matcher changes.
   if (kind === 'matcher' && row.matcher_fp !== now.matcher_fp) return false;
   // A window row is dead only against a window fingerprint it was STAMPED with, and
@@ -212,7 +251,7 @@ function recordedNoMarket(row) {
 function weigh(pair, row, now) {
   const lacking = pair.games.length;
   const nm = recordedNoMarket(row);
-  if (nm === null || !now || row.params_fp !== now.params_fp) return lacking;
+  if (nm === null || !now || row.params_fp !== paramsOf(now, row.sport)) return lacking;
   return Math.max(0, lacking - nm);
 }
 
@@ -380,5 +419,6 @@ module.exports = {
   classifyPair, stillDead, excludeDead, pairKey, kindOf,
   heaviestFirst, yieldCurve, migrateLedger, weigh, LEDGER_ADD_NO_MARKET, LEDGER_ADD_WINDOW_FP,
   windowFingerprint, WINDOW_FUNCTIONS,
+  QUERY_HOUR, queryHourFor, requestShapeFor,
   CLASS_KIND, VENDOR_CLASSES, MATCHER_CLASSES, WINDOW_CLASSES, DEAD_CLASSES,
 };

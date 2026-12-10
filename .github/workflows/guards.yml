@@ -531,9 +531,15 @@ jobs:
       # (docs/CC-CMD-2026-12-03-fill-rebuys-pairs-that-cannot-pay.md): after the 2026-12-03 fill the next plan would
       # have opened with two pairs worth at most 3 games for 40 credits. The check pins the fill script's lines as
       # text and the harness mutates the lib, the fill script (as a copy) and the seed script, none in place.
+      #
+      # THE FILL IS RUN, TOO (2026-12-10, docs/CC-CMD-2026-12-10-fill-asks-afl-after-its-games-start.md). Nothing above could execute the fill's loop body without
+      # spending credits, and the per-sport query hour changed exactly those lines (the vendor URL, the ledger row, the result lines), so scripts/check-fill-run.mjs
+      # runs the REAL script with --apply in a child process whose fetch is a stub: an in-memory SQLite for D1, and the two AFL payloads the probe measured for the vendor.
+      # The harness runs it on the copies it mutates, so the check is shown to fail where the pins could not.
       - name: The dead-pair ledger can fail, and nothing re-buys a pair that cannot pay
         run: |
           node scripts/check-dead-pairs.mjs
+          node scripts/check-fill-run.mjs
           node scripts/mutate-dead-pairs.mjs
           node scripts/seed-dead-pairs.mjs --self-test
 

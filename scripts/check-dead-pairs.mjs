@@ -25,7 +25,8 @@ import { readFileSync } from 'node:fs';
 const MOD = process.env.DEAD_PAIRS_MODULE || './lib/dead-pairs.cjs';
 const FILL = process.env.DEAD_PAIRS_FILL || 'scripts/targeted-odds-fill.mjs';
 const lib = createRequire(import.meta.url)(MOD);
-const { classifyPair, stillDead, excludeDead, pairKey, kindOf, heaviestFirst, yieldCurve, migrateLedger, LEDGER_ADD_NO_MARKET, LEDGER_ADD_WINDOW_FP, windowFingerprint, WINDOW_FUNCTIONS } = lib;
+const { classifyPair, stillDead, excludeDead, pairKey, kindOf, heaviestFirst, yieldCurve, migrateLedger, LEDGER_ADD_NO_MARKET, LEDGER_ADD_WINDOW_FP, windowFingerprint, WINDOW_FUNCTIONS,
+  weigh, QUERY_HOUR, queryHourFor, requestShapeFor } = lib;
 
 let bad = 0, n = 0;
 const eq = (label, got, want) => { n++;
@@ -428,6 +429,74 @@ eq('...including one on the SECOND column after the first succeeded',
 eq('...and a duplicate-column error for the OTHER column does not excuse this one',
   await migrateLedger(execWrongDup).then(() => 'returned', (e) => /no_market/.test(e.message) ? 'rethrown' : 'other'), 'rethrown');
 
+// ── THE QUERY HOUR, PER SPORT ───────────────────────────────────────────────
+// docs/CC-CMD-2026-12-10-fill-asks-afl-after-its-games-start.md. The fill asked the vendor for noon UTC for every sport. An AFL date's games start between
+// 03:15Z and about 11:30Z, so at noon the vendor's list held the games still running and the next day's: the 2026-05-16 fixture priced 1 of its 3 games at
+// noon and 3 of 3 at 00:00Z (outbox/afl-probe-2026-12-10.json). The hour is part of the request shape, which is the ledger's params_fp, so a row measured at
+// noon stops forbidding once its sport is asked at another hour, and only that sport's rows are re-opened.
+//
+// Every call goes through a guard, so that a lib without the names yet FAILS an assertion with a stated reason instead of crashing the check: a mutant
+// caught by a crash proves less than one caught by the assertion written for it.
+const NOON = 'us|h2h,totals|12', MIDNIGHT = 'us|h2h,totals|00';
+const have = (f) => typeof f === 'function';
+const hourOf = (s) => have(queryHourFor) ? queryHourFor(s) : '(the lib has no queryHourFor)';
+const shapeOf = (s) => have(requestShapeFor) ? requestShapeFor(s) : '(the lib has no requestShapeFor)';
+const tableOf = (f) => (typeof QUERY_HOUR === 'object' && QUERY_HOUR) ? f(QUERY_HOUR) : '(the lib has no QUERY_HOUR)';
+const OTHERS = ['la liga', 'ligue 1', 'bundesliga', 'serie a', 'cfl', 'cfb', 'nfl', 'ufl', 'ipl', 'uefa champions league', 'efl cup'];
+eq('AFL is asked at 00:00Z, before the first bounce of any day', hourOf('afl'), '00');
+eq('...whatever the case its label arrives in', [hourOf('AFL'), hourOf('Afl')], ['00', '00']);
+eq('every other reachable sport is asked at noon, as before', OTHERS.map(hourOf), OTHERS.map(() => '12'));
+eq('no sport, or one nobody named, is asked at noon: the default is the old behaviour', [hourOf(undefined), hourOf(null), hourOf(''), hourOf('curling')], ['12', '12', '12', '12']);
+eq('a label that is a property of every object is not a table entry', [hourOf('constructor'), hourOf('__proto__'), hourOf('toString')], ['12', '12', '12']);
+eq('the request shape carries the hour', [shapeOf('afl'), shapeOf('nfl'), shapeOf(null)], [MIDNIGHT, NOON, NOON]);
+eq('...built from it, never beside it', ['afl', 'nfl', 'cfb'].map((s) => shapeOf(s).endsWith(`|${hourOf(s)}`)), [true, true, true]);
+eq('the table names AFL and nothing else', tableOf((t) => Object.keys(t)), ['afl']);
+eq('...cannot be edited at run time', tableOf((t) => Object.isFrozen(t)), true);
+eq('...and holds two-digit UTC hours only', tableOf((t) => Object.values(t).every((h) => /^([01]\d|2[0-3])$/.test(h))), true);
+
+// The run compares each pair against the shape of ITS sport. `params_for` is how a run says so; a run without it is judged against its one shape, as before.
+const NOW_PS = { params_fp: NOON, params_for: have(requestShapeFor) ? requestShapeFor : undefined, matcher_fp: 'aaa111', window_fp: 'www111' };
+const NOW_ONE = { params_fp: NOON, matcher_fp: 'aaa111', window_fp: 'www111' };
+const SR = (sport, klass, params) => ({ sport, klass, params_fp: params, matcher_fp: 'aaa111', window_fp: 'www111' });
+eq('AFL: a row measured at noon no longer forbids a 00:00Z request', stillDead(SR('afl', 'vendor-exhausted', NOON), NOW_PS), false);
+eq('...a row measured at 00:00Z does', stillDead(SR('afl', 'vendor-exhausted', MIDNIGHT), NOW_PS), true);
+eq('...another sport measured at noon still forbids: its question did not change', stillDead(SR('la liga', 'vendor-exhausted', NOON), NOW_PS), true);
+eq('...and another sport stamped with the AFL hour does not: that was not its question', stillDead(SR('la liga', 'vendor-exhausted', MIDNIGHT), NOW_PS), false);
+eq('a run with one shape judges every sport against it, as before',
+  [stillDead(SR('afl', 'vendor-exhausted', NOON), NOW_ONE), stillDead(SR('afl', 'vendor-exhausted', MIDNIGHT), NOW_ONE)], [true, false]);
+eq('a params_for that answers nothing is refused, not read as "every row is a different question" (which would re-buy every dead pair)',
+  [undefined, '', 12].map((bad) => throws(() => stillDead(SR('afl', 'vendor-exhausted', NOON), { ...NOW_PS, params_for: () => bad }))), ['TypeError', 'TypeError', 'TypeError']);
+
+const AFLP = { sport: 'afl', date: '2026-05-16', games: [{ id: 1 }, { id: 2 }, { id: 3 }] };
+const AFLR = (params) => ({ sport: 'afl', date: '2026-05-16', klass: 'partial', params_fp: params, matcher_fp: 'aaa111', no_market: 1 });
+eq('a no-market count measured at noon does not discount an AFL pair asked at 00:00Z', have(weigh) ? weigh(AFLP, AFLR(NOON), NOW_PS) : '(the lib has no weigh)', 3);
+eq('...one measured at 00:00Z does', have(weigh) ? weigh(AFLP, AFLR(MIDNIGHT), NOW_PS) : '(the lib has no weigh)', 2);
+eq('...and a run with one shape weighs as before', have(weigh) ? weigh(AFLP, AFLR(NOON), NOW_ONE) : '(the lib has no weigh)', 2);
+
+// THE PLAN, end to end. Ledger rows are the real kinds (outbox/targeted-odds-fill-20261210T211341Z.log): AFL vendor-exhausted and none-in-window, la liga
+// vendor-exhausted, cfb no-market, nfl none-in-window, every one stamped with the noon shape the whole ledger holds today.
+const PAIR = (sport, date, n) => ({ sport, date, games: Array.from({ length: n }, (_, i) => ({ id: `${sport}${date}${i}` })) });
+const LED = [
+  { ...SR('afl', 'vendor-exhausted', NOON), date: '2026-05-09' },
+  { ...SR('afl', 'none-in-window', NOON), date: '2026-05-10' },
+  { ...SR('afl', 'no-market', NOON), date: '2026-05-14', no_market: 2 },
+  { ...SR('la liga', 'vendor-exhausted', NOON), date: '2026-05-24' },
+  { ...SR('cfb', 'no-market', NOON), date: '2026-09-03', no_market: 3 },
+  { ...SR('nfl', 'none-in-window', NOON), date: '2026-08-13' },
+];
+const AFL_PLAN = [PAIR('afl', '2026-05-09', 2), PAIR('afl', '2026-05-10', 1), PAIR('afl', '2026-05-14', 2), PAIR('la liga', '2026-05-24', 9),
+              PAIR('cfb', '2026-09-03', 3), PAIR('nfl', '2026-08-13', 10), PAIR('ipl', '2026-05-11', 1)];
+const names = (xs) => xs.map((x) => `${x.sport} ${x.date}`);
+const exPS = excludeDead(AFL_PLAN, LED, NOW_PS, 20), exOne = excludeDead(AFL_PLAN, LED, NOW_ONE, 20);
+eq('THE PLAN: under per-sport shapes the three AFL pairs re-enter and the other known-dead pairs stay out',
+  [names(exPS.kept), names(exPS.skipped)], [['afl 2026-05-09', 'afl 2026-05-10', 'afl 2026-05-14', 'ipl 2026-05-11'], ['la liga 2026-05-24', 'cfb 2026-09-03', 'nfl 2026-08-13']]);
+eq('...which is the whole difference from a run with one shape, where all six dead pairs stay out', [names(exOne.kept), exOne.skipped.length], [['ipl 2026-05-11'], 6]);
+eq('...and an AFL pair re-enters at its full weight: the no-market count was measured under another question',
+  exPS.kept.find((p) => p.date === '2026-05-14')?.weight, 2);
+const OTHER_PLAN = AFL_PLAN.filter((p) => p.sport !== 'afl'), OTHER_LED = LED.filter((r) => r.sport !== 'afl');
+eq('THE PLAN FOR EVERY OTHER SPORT IS BYTE-IDENTICAL to a run with one shape: the table changes nothing for a sport it does not name',
+  JSON.stringify(excludeDead(OTHER_PLAN, OTHER_LED, NOW_PS, 20)) === JSON.stringify(excludeDead(OTHER_PLAN, OTHER_LED, NOW_ONE, 20)), true);
+
 // ── THE WIRING, which nothing above calls ───────────────────────────────────
 // The fill's live half is module-top-level code that talks to D1 and the vendor, so
 // none of the tests above run it. These read the REAL script and pin the lines that
@@ -435,7 +504,8 @@ eq('...and a duplicate-column error for the OTHER column does not excuse this on
 // not contain the text it searches for, and each one is a line a mutant removes
 // (scripts/mutate-dead-pairs.mjs, the W mutants).
 const SRC = readFileSync(FILL, 'utf8');
-const pin = (label, re) => eq(label, re.test(SRC), true);
+let pins = 0;
+const pin = (label, re) => { pins++; eq(label, re.test(SRC), true); };
 // ...and the other half of that premise: what the fill hands the classifier as `inWindow` is the pool's size, or 0 for a payload with no events.
 eq('THE FILL FEEDS THE CLASSIFIER THE POOL SIZE AND NOTHING ELSE AS inWindow (or 0, with no events at all)',
   [...SRC.matchAll(/\binWindow: ([^,}\s]+)/g)].map(m => m[1]).sort(), ['0', 'slate.poolSize', 'slate.poolSize']);
@@ -452,7 +522,20 @@ pin('THE FILL: ...and the values written are the pair\'s count and the window fi
 pin('THE FILL: the matcher is read ONCE, as text', /const MATCHER_SRC = readFileSync\(new URL\('\.\.\/src\/odds-name-match\.js', import\.meta\.url\), 'utf8'\);/);
 pin('THE FILL: ...the whole-file fingerprint is a hash of that text', /const MATCHER_FP = createHash\('sha256'\)\.update\(MATCHER_SRC\)\.digest\('hex'\)\.slice\(0, 12\);/);
 pin('THE FILL: ...and the window fingerprint is computed from the SAME text, by the lib', /const WINDOW_FP = windowFingerprint\(MATCHER_SRC\);/);
-pin('THE FILL: ...and the run compares against it', /const FP_NOW = \{ params_fp: REQUEST_SHAPE, matcher_fp: MATCHER_FP, window_fp: WINDOW_FP \};/);
+pin('THE FILL: ...and the run compares each pair against the shape of its own sport',
+  /const FP_NOW = \{ params_fp: REQUEST_SHAPE, params_for: requestShapeFor, matcher_fp: MATCHER_FP, window_fp: WINDOW_FP \};/);
+pin('THE FILL: the vendor is asked for the hour the table gives THIS pair\'s sport', /&date=\$\{p\.date\}T\$\{queryHourFor\(p\.sport\)\}:00:00Z/);
+eq('...and no request is hard-coded to noon any more', /T12:00:00Z/.test(SRC), false);
+pin('THE FILL: the ledger row records the shape of THIS pair\'s sport, the one that was asked', /FP_NOW\.params_for\(p\.sport\), FP_NOW\.matcher_fp, PER_CALL_COST/);
+pin('THE FILL: the table and its functions are the lib\'s, not a second copy', /import \{[^}]*\bqueryHourFor\b[^}]*\brequestShapeFor\b[^}]*\} from '\.\/lib\/dead-pairs\.cjs';/);
+eq('...and the default shape is derived from them, not a second literal that could drift from the table', /const REQUEST_SHAPE = 'us/.test(SRC), false);
+pin('THE FILL: a pair asked at another hour says so, and one asked at the default says nothing',
+  /const askedAt = \(p\) => queryHourFor\(p\.sport\) === queryHourFor\(null\) \? '' : `  \(asked at \$\{queryHourFor\(p\.sport\)\}:00Z\)`;/);
+pin('THE FILL: ...in the plan', /no h2h market\)`\)\s*\+ askedAt\(p\)\);/);
+pin('THE FILL: ...in the result of a pair that returned events', /-> \$\{klass\}\$\{askedAt\(p\)\}`\);/);
+pin('THE FILL: ...in the result of a pair that returned none', /billed \$\{PER_CALL_COST\}\) -> \$\{k\}\$\{askedAt\(p\)\}`\);/);
+pin('THE FILL: the log says which hours the run asked for, once, at the top', /query hour \(UTC\): \$\{Object\.entries\(QUERY_HOUR\)\.map\(\(\[s, h\]\) => `\$\{s\} \$\{h\}:00`\)\.join\(', '\)\}; every other sport \$\{queryHourFor\(null\)\}:00/);
+pin('THE FILL: the closing line names the shapes this run wrote, not one constant', /params \$\{\[\.\.\.new Set\(plan\.map\(p => FP_NOW\.params_for\(p\.sport\)\)\)\]\.join\(' and '\)\}, matcher/);
 const FP_BLOCK = (/const MATCHER_SRC[\s\S]*?const FP_NOW[^\n]*/.exec(SRC) || [''])[0].replace(/\/\/[^\n]*/g, '');
 eq('THE FILL: nothing between the read and the comparison catches a failure of it', [FP_BLOCK.length > 0, /\b(?:try|catch)\b/.test(FP_BLOCK)], [true, false]);
 eq('THE FILL: ...and the sentinel that used to stand in for an unreadable matcher is gone', /return 'unreadable'/.test(SRC), false);
@@ -468,7 +551,7 @@ pin('THE FILL: the yield curve is the weighed one', /yieldCurve\(filtered, PER_C
 
 console.log(`\n${n - bad} of ${n} passed.`);
 console.log('COVERAGE: classifyPair, stillDead, excludeDead, heaviestFirst, yieldCurve and migrateLedger — 1 file —');
-console.log('plus nine pins on the lines of scripts/targeted-odds-fill.mjs that call them. It does NOT run that');
+console.log(`plus ${pins} pins on the lines of scripts/targeted-odds-fill.mjs that call them. It does NOT run that`);
 console.log('script, so the D1 reads and writes, the vendor call and the migration against the real table are');
 console.log('proved by a dispatched dry run, and it cannot know whether a pair the vendor once had nothing for');
 console.log('will stay that way.');

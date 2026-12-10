@@ -25,7 +25,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { backfillSportToOddsKey } from '../src/odds-sport-keys.js';
 import { matchSlate, h2hPrices } from '../src/odds-name-match.js';
-import { classifyPair, excludeDead, heaviestFirst, yieldCurve, migrateLedger, windowFingerprint } from './lib/dead-pairs.cjs';
+import { classifyPair, excludeDead, heaviestFirst, yieldCurve, migrateLedger, windowFingerprint, QUERY_HOUR, queryHourFor, requestShapeFor } from './lib/dead-pairs.cjs';
 import { SPEND_DDL, SPEND_INSERT, spendParams } from './lib/fill-spend.mjs';
 
 const RELAY   = process.env.RELAY_BASE || 'https://field-relay-nba.jeffunglesbee.workers.dev';
@@ -55,7 +55,11 @@ const PER_CALL_COST = 20;          // odds-backfill.js:35 — 10 cr x 2 markets
 // oddsFormat is not in the request shape on purpose: the format changes how a
 // price is written, not which events or markets the vendor returns, so a pair
 // measured dead under American is just as dead under decimal (2026-10-20).
-const REQUEST_SHAPE = 'us|h2h,totals|12';   // regions | markets | query hour, as built below
+//
+// The query hour IS in it, and per sport (scripts/lib/dead-pairs.cjs, QUERY_HOUR): AFL is asked at 00:00Z because an AFL date's games have mostly started by
+// noon and the vendor then lists only the games still running (measured 2026-12-10, docs/CC-CMD-2026-12-10-fill-asks-afl-after-its-games-start.md). The
+// constant below is the shape of every sport the table does not name; `FP_NOW.params_for` is each sport's own, and the URL and the ledger row both read it.
+const REQUEST_SHAPE = requestShapeFor(null);   // 'us|h2h,totals|12': regions | markets | query hour
 // ONE READ OF THE MATCHER, AND NO FALLBACK FOR IT. This used to catch an unreadable
 // file and return the string 'unreadable', which a row would then carry and a later
 // unreadable run would match: two runs that could not read the code agreeing that
@@ -66,7 +70,7 @@ const MATCHER_FP = createHash('sha256').update(MATCHER_SRC).digest('hex').slice(
 // Refuses (throws) if either function is missing, doubled or unclosed, or calls
 // something of the file that the fingerprint does not cover (scripts/lib/dead-pairs.cjs).
 const WINDOW_FP = windowFingerprint(MATCHER_SRC);
-const FP_NOW = { params_fp: REQUEST_SHAPE, matcher_fp: MATCHER_FP, window_fp: WINDOW_FP };
+const FP_NOW = { params_fp: REQUEST_SHAPE, params_for: requestShapeFor, matcher_fp: MATCHER_FP, window_fp: WINDOW_FP };
 
 const APPLY     = process.argv.includes('--apply');
 const SINCE     = process.argv.find(a => a.startsWith('--since='))?.split('=')[1] || '2026-05-09';
@@ -81,6 +85,8 @@ const SPORT     = (process.argv.find(a => a.startsWith('--sport='))?.split('=')[
 // name, and silently buying a different pair would have looked like the same
 // experiment.
 const DATE      = (process.argv.find(a => a.startsWith('--date='))?.split('=')[1] || '').trim();
+// WHICH HOUR EACH PAIR IS ASKED AT, said only when it is not the default, so the plan lines of every other sport read exactly as they did.
+const askedAt = (p) => queryHourFor(p.sport) === queryHourFor(null) ? '' : `  (asked at ${queryHourFor(p.sport)}:00Z)`;
 
 const NEWLY_REACHABLE = new Set([
   'la liga', 'ligue 1', 'bundesliga', 'serie a', 'cfl', 'cfb', 'nfl', 'ufl', 'afl', 'ipl',
@@ -102,6 +108,7 @@ async function d1(sql, params = [], { write = false } = {}) {
 
 console.log(`=== targeted odds fill  utc=${new Date().toISOString()} ===`);
 console.log(`mode: ${APPLY ? '*** APPLY — WILL SPEND CREDITS ***' : 'DRY RUN (no fetch, no write)'}`);
+console.log(`query hour (UTC): ${Object.entries(QUERY_HOUR).map(([s, h]) => `${s} ${h}:00`).join(', ')}; every other sport ${queryHourFor(null)}:00`);
 console.log(`since=${SINCE}  max-pairs=${MAX_PAIRS || 'all'}  budget=${BUDGET} credits\n`);
 
 // 1. The pairs, and which of them still lack an odds_history row. A pair whose
@@ -233,7 +240,8 @@ console.log(`  plan: ${plan.length} pair(s) = ${plan.length * PER_CALL_COST} cre
 // line says so, because a reader comparing it with the earlier plans would not know.
 for (const p of plan.slice(0, 12)) {
   console.log(`      ${p.date}  ${String(p.sport).padEnd(22)} ${p.weight} game(s)`
-    + (p.weight === p.games.length ? '' : `  (${p.games.length} lack a row; ${p.games.length - p.weight} known to have no h2h market)`));
+    + (p.weight === p.games.length ? '' : `  (${p.games.length} lack a row; ${p.games.length - p.weight} known to have no h2h market)`)
+    + askedAt(p));
 }
 if (plan.length > 12) console.log(`      … ${plan.length - 12} more`);
 
@@ -305,7 +313,7 @@ async function recordOutcome(p, o) {
        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
       [String(p.sport).toLowerCase(), p.date, klass,
        o.events, o.inWindow, o.priced, o.wanted,
-       FP_NOW.params_fp, FP_NOW.matcher_fp, PER_CALL_COST, new Date().toISOString(), o.noMarket, FP_NOW.window_fp],
+       FP_NOW.params_for(p.sport), FP_NOW.matcher_fp, PER_CALL_COST, new Date().toISOString(), o.noMarket, FP_NOW.window_fp],
       { write: true });
     deadRecorded++;
   } catch (e) {
@@ -329,7 +337,7 @@ for (const p of plan) {
   // holds every odds_history writer to it.
   const url = `${ODDS_API_BASE}/v4/historical/sports/${encodeURIComponent(sportKey)}/odds`
     + `?apiKey=${ODDS_KEY}&regions=us&markets=h2h,totals&oddsFormat=decimal`
-    + `&date=${p.date}T12:00:00Z`;
+    + `&date=${p.date}T${queryHourFor(p.sport)}:00:00Z`;
   const res = await fetch(url);
   spent += PER_CALL_COST;
   if (APPLY) await recordSpend(p);
@@ -339,7 +347,7 @@ for (const p of plan) {
   if (!events.length) {
     emptyPairs++;
     const k = APPLY ? await recordOutcome(p, { events: 0, inWindow: 0, priced: 0, wanted: p.games.length, noMarket: 0 }) : 'no-events';
-    console.log(`  ${p.date} ${p.sport}: vendor returned 0 events (billed ${PER_CALL_COST}) -> ${k}`);
+    console.log(`  ${p.date} ${p.sport}: vendor returned 0 events (billed ${PER_CALL_COST}) -> ${k}${askedAt(p)}`);
     continue;
   }
 
@@ -402,7 +410,7 @@ for (const p of plan) {
     + `(${slate.contradicted} refused: unread side cannot be that team; `
     + `${slate.lateKickoff} refused: kickoff too far; ${slate.sharedRefused} refused: a shared event's far twin; `
     + `kickoff judged on ${slate.byGameId.size - slate.unjudgedKickoff} of ${slate.byGameId.size} pairs), `
-    + `${hit}/${p.games.length} priced, ${pairNoMarket} no h2h -> ${klass}`);
+    + `${hit}/${p.games.length} priced, ${pairNoMarket} no h2h -> ${klass}${askedAt(p)}`);
 }
 
 console.log(`\n  pairs attempted : ${plan.length}`);
@@ -426,7 +434,7 @@ if (APPLY && spendRecorded * PER_CALL_COST !== spent) {
   process.exitCode = 1;
 }
 console.log(`\n  outcomes written to odds_fill_dead_pairs : ${deadRecorded}`
-  + `   (params ${FP_NOW.params_fp}, matcher ${FP_NOW.matcher_fp})`);
+  + `   (params ${[...new Set(plan.map(p => FP_NOW.params_for(p.sport)))].join(' and ')}, matcher ${FP_NOW.matcher_fp})`);
 console.log(`  A 'vendor' class stays dead through any change to our code. A 'matcher'`);
 console.log(`  class — none-in-window, pool-exhausted, priced-zero — expires the moment`);
 console.log(`  src/odds-name-match.js changes, because those say our reading failed, not`);

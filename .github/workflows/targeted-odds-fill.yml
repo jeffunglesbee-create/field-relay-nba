@@ -55,6 +55,7 @@ jobs:
       - name: The dead-pair ledger can fail
         run: |
           node scripts/check-dead-pairs.mjs
+          node scripts/check-fill-run.mjs
           node scripts/mutate-dead-pairs.mjs
           node scripts/seed-dead-pairs.mjs --self-test
 

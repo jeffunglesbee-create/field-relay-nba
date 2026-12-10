@@ -12,12 +12,14 @@ import { execFileSync } from 'node:child_process';
 import { join, resolve, dirname } from 'node:path';
 
 const SRC = 'scripts/lib/dead-pairs.cjs';
-// FOUR TARGETS (three from 2026-12-03, the matcher from 2026-12-04). The classifier is the lib; the fill script is pinned by regexes in the check, so a
-// mutant of it is a copy the check is pointed at (DEAD_PAIRS_FILL); the seed script has its own self-test, so a
-// mutant of it is a copy that is run. Nothing is ever mutated in place.
+// FIVE TARGETS (three from 2026-12-03, the matcher from 2026-12-04, the fill's own run from 2026-12-10). The classifier is the lib; the fill script is pinned by
+// regexes in the check, so a mutant of it is a copy the check is pointed at (DEAD_PAIRS_FILL); the same file is also RUN by scripts/check-fill-run.mjs
+// (target `fillrun`), which executes the loop body against a stub vendor and an in-memory ledger, so a mutant of it is a copy that is run; the seed script has
+// its own self-test, so a mutant of it is a copy that is run. Nothing is ever mutated in place.
 const TARGETS = {
   lib:  { path: SRC,                            ext: 'cjs' },
   fill: { path: 'scripts/targeted-odds-fill.mjs', ext: 'mjs' },
+  fillrun: { path: 'scripts/targeted-odds-fill.mjs', ext: 'mjs' },
   seed: { path: 'scripts/seed-dead-pairs.mjs',    ext: 'mjs' },
   // The window class rests on a premise about the matcher's source (in_window is slateWindow(...).length and nothing else),
   // which the check pins as text against the REAL file. A mutant of it is a copy the check is pointed at (DEAD_PAIRS_MATCHER).
@@ -51,9 +53,14 @@ const runSeed = (path) => {
   try { execFileSync(process.execPath, [path, '--self-test'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); lastRed = ''; return true; }
   catch (e) { lastRed = firstRed(e && e.stdout); return false; }
 };
+const runFillRun = (path) => {
+  try { execFileSync(process.execPath, ['scripts/check-fill-run.mjs', path], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); lastRed = ''; return true; }
+  catch (e) { lastRed = firstRed(e && e.stdout); return false; }
+};
 // A mutant is caught when the check that owns its target goes red.
 const runTarget = (target, path) => target === 'lib' ? run(path)
   : target === 'fill' ? run(resolve(SRC), { DEAD_PAIRS_FILL: path })
+  : target === 'fillrun' ? runFillRun(path)
   : target === 'matcher' ? run(resolve(SRC), { DEAD_PAIRS_MATCHER: path })
   : runSeed(path);
 
@@ -62,14 +69,14 @@ if (!run(place(original, 'control'))) {
   console.log('FAIL — an UNMUTATED copy at the mutant location is red, so no verdict below would mean anything.');
   process.exit(1);
 }
-for (const t of ['fill', 'seed', 'matcher']) {
+for (const t of ['fill', 'fillrun', 'seed', 'matcher']) {
   if (!runTarget(t, resolve(TARGETS[t].path))) { console.log(`FAIL — the check is already red on clean ${t} source.`); process.exit(1); }
   if (!runTarget(t, place(originals[t], 'control', t))) {
     console.log(`FAIL — an UNMUTATED copy of the ${t} script at the mutant location is red, so no ${t} verdict below would mean anything.`);
     process.exit(1);
   }
 }
-console.log('baseline: the self-test passes on current source and on an unmutated copy at the mutant location, for the lib, the fill script, the seed script and the matcher\n');
+console.log('baseline: the self-test passes on current source and on an unmutated copy at the mutant location, for the lib, the fill script (pinned, and run), the seed script and the matcher\n');
 
 const MUTATIONS = [
   ['D1 priced-zero is filed as a vendor gap',
@@ -108,7 +115,7 @@ const MUTATIONS = [
    'this is the whole reason the ledger records the code it was measured under. Without it, fixing the matcher leaves the pairs it would have recovered locked out forever, with nothing saying why'],
 
   ['D5 a different request shape reuses the old answer',
-   '  if (row.params_fp !== now.params_fp) return false;',
+   '  if (row.params_fp !== paramsOf(now, row.sport)) return false;',
    '  if (false) return false;',
    'a run with different regions or markets is asking a different question; answering it from the old one skips pairs that were never tested under the new parameters'],
 
@@ -166,7 +173,7 @@ const MUTATIONS = [
    '  return lacking;',
    '2026-09-12 cfb weighs 13 again and the next plan opens with it'],
   ['N7 the no-market count is applied across a different request shape',
-   '  if (nm === null || !now || row.params_fp !== now.params_fp) return lacking;',
+   '  if (nm === null || !now || row.params_fp !== paramsOf(now, row.sport)) return lacking;',
    '  if (nm === null || !now) return lacking;',
    'no h2h market under h2h,totals says nothing about a request for other markets'],
   ['N8 a pair whose weight is zero is kept',
@@ -432,8 +439,8 @@ const MUTATIONS = [
    "const WINDOW_FP = MATCHER_FP;",
    "a row is stamped with the matcher hash and expires with it: option B undone at the one line that wires it", "fill"],
   ["WF2 the run compares against no window fingerprint",
-   "const FP_NOW = { params_fp: REQUEST_SHAPE, matcher_fp: MATCHER_FP, window_fp: WINDOW_FP };",
-   "const FP_NOW = { params_fp: REQUEST_SHAPE, matcher_fp: MATCHER_FP };",
+   "const FP_NOW = { params_fp: REQUEST_SHAPE, params_for: requestShapeFor, matcher_fp: MATCHER_FP, window_fp: WINDOW_FP };",
+   "const FP_NOW = { params_fp: REQUEST_SHAPE, params_for: requestShapeFor, matcher_fp: MATCHER_FP };",
    "no stamp can match: every window row excludes nothing", "fill"],
   ["WF3 the ledger read forgets window_fp",
    "wanted, no_market, window_fp\n                       FROM odds_fill_dead_pairs",
@@ -563,6 +570,112 @@ const MUTATIONS = [
    "    if (state === 'already') { counts.already++; say(",
    "    if (false) { counts.already++; say(",
    "git is asked about, and the ledger written for, a row that is done", "seed"],
+  // ── THE QUERY HOUR, PER SPORT (2026-12-10, docs/CC-CMD-2026-12-10-fill-asks-afl-after-its-games-start.md). Q1 to Q10 are the lib, Q11 to Q18 the lines of the
+  // fill script the check pins as text. The two ways of being wrong cost differently: an AFL pair that never re-opens is 25 pairs that never price, and a hour
+  // that leaks to another sport re-opens that sport's whole dead ledger at 20 credits a pair.
+  ["Q1 the table is ignored: every sport is asked at noon",
+   "  return Object.prototype.hasOwnProperty.call(QUERY_HOUR, key) ? QUERY_HOUR[key] : DEFAULT_QUERY_HOUR;",
+   "  return DEFAULT_QUERY_HOUR;",
+   "AFL is asked at noon again, which is the 1-of-3 the probe measured, and the dry run re-opens nothing"],
+  ["Q2 the key is case-sensitive",
+   "  const key = String(sport == null ? '' : sport).toLowerCase();",
+   "  const key = String(sport == null ? '' : sport);",
+   "a label that arrives as AFL reaches the default by case alone and is asked at noon, silently"],
+  ["Q3 plain property access: a label every object has is an entry",
+   "  return Object.prototype.hasOwnProperty.call(QUERY_HOUR, key) ? QUERY_HOUR[key] : DEFAULT_QUERY_HOUR;",
+   "  return QUERY_HOUR[key] || DEFAULT_QUERY_HOUR;",
+   "a sport called constructor would be asked at the hour `function Object() { [native code] }`, which the vendor reads as a bad date"],
+  ["Q4 another sport gets the AFL hour",
+   "const QUERY_HOUR = Object.freeze({ afl: '00' });",
+   "const QUERY_HOUR = Object.freeze({ afl: '00', cfb: '00' });",
+   "every cfb row measured at noon stops forbidding and the 8 no-market cfb pairs are offered for purchase again"],
+  ["Q5 the table can be edited at run time",
+   "const QUERY_HOUR = Object.freeze({ afl: '00' });",
+   "const QUERY_HOUR = { afl: '00' };",
+   "a later line can give a sport a different hour than the one the check pinned"],
+  ["Q6 the default hour is not noon",
+   "const DEFAULT_QUERY_HOUR = '12';",
+   "const DEFAULT_QUERY_HOUR = '00';",
+   "every sport is asked at midnight and every ledger row of every sport stops forbidding: the whole dead-pair ledger is bought again"],
+  ["Q7 the request shape is built beside the hour",
+   "const requestShapeFor = (sport) => `us|h2h,totals|${queryHourFor(sport)}`;",
+   "const requestShapeFor = (sport) => `us|h2h,totals|12`;",
+   "the URL asks for 00:00Z and the ledger records noon: the row says it was measured under a question it was not asked"],
+  ["Q8 stillDead judges every sport against the one shape",
+   "  if (row.params_fp !== paramsOf(now, row.sport)) return false;",
+   "  if (row.params_fp !== now.params_fp) return false;",
+   "the table changes the URL and the ledger row and not the plan: the AFL rows still forbid, and the fix buys nothing"],
+  ["Q9 weigh discounts a count measured under another question",
+   "  if (nm === null || !now || row.params_fp !== paramsOf(now, row.sport)) return lacking;",
+   "  if (nm === null || !now || row.params_fp !== now.params_fp) return lacking;",
+   "an AFL pair re-enters at the weight a noon measurement left it, so a pair that can pay is ranked and cut as though it could not"],
+  ["Q10 a params_for that answers nothing is read as a different shape",
+   "  if (typeof shape !== 'string' || shape === '') {",
+   "  if (false) {",
+   "a broken params_for turns every row into a different question and the whole ledger is bought again at 20 credits a pair"],
+  ["Q11 the vendor is asked for noon whatever the table says",
+   "    + `&date=${p.date}T${queryHourFor(p.sport)}:00:00Z`;",
+   "    + `&date=${p.date}T12:00:00Z`;",
+   "the ledger records 00:00Z for a call that asked for noon: the fix is on the page and the 1-of-3 comes back", "fill"],
+  ["Q12 the ledger row records the default shape",
+   "       FP_NOW.params_for(p.sport), FP_NOW.matcher_fp, PER_CALL_COST,",
+   "       FP_NOW.params_fp, FP_NOW.matcher_fp, PER_CALL_COST,",
+   "an AFL pair bought at 00:00Z is recorded as measured at noon, and the next run compares a noon row against a 00:00Z question and buys it again", "fill"],
+  ["Q13 the run compares every sport against one shape",
+   "const FP_NOW = { params_fp: REQUEST_SHAPE, params_for: requestShapeFor, matcher_fp: MATCHER_FP, window_fp: WINDOW_FP };",
+   "const FP_NOW = { params_fp: REQUEST_SHAPE, matcher_fp: MATCHER_FP, window_fp: WINDOW_FP };",
+   "the plan is judged against noon only, so no AFL row ever re-opens, and the ledger write calls a function that is not there", "fill"],
+  ["Q14 the plan does not say which pairs are asked at another hour",
+   "    + askedAt(p));",
+   "    );",
+   "a plan that buys at an unusual hour reads like every other plan, and the owner approves a number without seeing what it buys", "fill"],
+  ["Q15 a pair at the default hour is annotated too",
+   "const askedAt = (p) => queryHourFor(p.sport) === queryHourFor(null) ? '' : ",
+   "const askedAt = (p) => false ? '' : ",
+   "every plan line of every sport changes, so 'the same plan as before' cannot be read as a diff", "fill"],
+  ["Q16 the closing line names one constant",
+   "params ${[...new Set(plan.map(p => FP_NOW.params_for(p.sport)))].join(' and ')}, matcher",
+   "params ${FP_NOW.params_fp}, matcher",
+   "a run that wrote AFL rows at 00:00Z reports that it wrote noon rows", "fill"],
+  ["Q17 the log does not say which hours the run asked for",
+   "console.log(`query hour (UTC): ${Object.entries(QUERY_HOUR).map(([s, h]) => `${s} ${h}:00`).join(', ')}; every other sport ${queryHourFor(null)}:00`);",
+   "void 0;",
+   "the hour is chosen in a table nobody reads and appears in no log", "fill"],
+  ["Q18 the fill carries its own copy of the default shape",
+   "const REQUEST_SHAPE = requestShapeFor(null);",
+   "const REQUEST_SHAPE = 'us|h2h,totals|12';",
+   "the default shape is in two places, and the day the table's default changes the plan and the ledger disagree", "fill"],
+  // ── THE FILL, RUN (2026-12-10, scripts/check-fill-run.mjs). The same file as the `fill` mutants above, but judged by EXECUTING it: the vendor is a stub that answers AFL
+  // at noon as it was measured (one in-play game, no h2h) and at 00:00Z with all three, and the ledger is an in-memory SQLite. FR3 and FR6 are the half-built shapes: a
+  // table that moves the URL and the ledger row but not the plan, and one that moves the plan but not the row.
+  ["FR1 the vendor is asked for noon, and the AFL pair prices nothing: the defect itself",
+   "    + `&date=${p.date}T${queryHourFor(p.sport)}:00:00Z`;",
+   "    + `&date=${p.date}T12:00:00Z`;",
+   "AFL is asked at the hour that listed one in-play game with no h2h: 0 of 3 priced, class priced-zero, and the ledger says it was measured at 00:00Z", "fillrun"],
+  ["FR2 the ledger row records the default shape for an AFL pair bought at 00:00Z",
+   "       FP_NOW.params_for(p.sport), FP_NOW.matcher_fp, PER_CALL_COST,",
+   "       FP_NOW.params_fp, FP_NOW.matcher_fp, PER_CALL_COST,",
+   "the row says noon, so the next plan compares a noon row against a 00:00Z question and the pair is bought a second time", "fillrun"],
+  ["FR3 the run compares every sport against one shape, while the URL and the row still read the table",
+   "const FP_NOW = { params_fp: REQUEST_SHAPE, params_for: requestShapeFor, matcher_fp: MATCHER_FP, window_fp: WINDOW_FP };",
+   "const FP_NOW = { params_fp: REQUEST_SHAPE, matcher_fp: MATCHER_FP, window_fp: WINDOW_FP };",
+   "no AFL row ever re-opens, and the ledger write calls a function that is not there inside the try that swallows it: the pair is bought and never recorded", "fillrun"],
+  ["FR4 no pair says it is asked at another hour",
+   "const askedAt = (p) => queryHourFor(p.sport) === queryHourFor(null) ? '' : ",
+   "const askedAt = (p) => true ? '' : ",
+   "the plan the owner approves a number against does not show that it buys at 00:00Z", "fillrun"],
+  ["FR5 the closing line names one constant",
+   "params ${[...new Set(plan.map(p => FP_NOW.params_for(p.sport)))].join(' and ')}, matcher",
+   "params ${FP_NOW.params_fp}, matcher",
+   "a run that wrote AFL rows at 00:00Z reports that it wrote noon rows", "fillrun"],
+  ["FR6 the plan is judged against one shape while the URL and the row read the table",
+   "  excludeDead(allPairs, ledger, FP_NOW, PER_CALL_COST);",
+   "  excludeDead(allPairs, ledger, { ...FP_NOW, params_for: undefined }, PER_CALL_COST);",
+   "the AFL pair is asked at 00:00Z and recorded as such, but a ledger of noon rows keeps it out of every plan, so the fix is built and never runs", "fillrun"],
+  ["FR7 the header does not say which hours the run asks for",
+   "console.log(`query hour (UTC): ${Object.entries(QUERY_HOUR).map(([s, h]) => `${s} ${h}:00`).join(', ')}; every other sport ${queryHourFor(null)}:00`);",
+   "void 0;",
+   "the hour is chosen in a table nobody reads and appears in no log", "fillrun"],
 ];
 
 let caught = 0;
@@ -581,7 +694,7 @@ for (const [name, anchor, repl, why, target = 'lib'] of MUTATIONS) {
 
 console.log(`\n${caught} of ${MUTATIONS.length} mutations caught.`);
 console.log('COVERAGE: the lib (classifyPair, stillDead, excludeDead, pairKey, heaviestFirst, yieldCurve, migrateLedger, windowFingerprint),');
-console.log('the lines of the fill script pinned as text, a copy of the real matcher for the window class\'s premise, and the seed script\'s');
-console.log('self-test (the restamp evidence and flow with their I/O replaced). It does NOT run the fill script or touch D1 or git on this');
-console.log('repository: the migration, the reads and writes, the vendor call and the real history are proved by a dispatched run.');
+console.log('the lines of the fill script pinned as text, the fill script RUN against a stub vendor and an in-memory ledger (scripts/check-fill-run.mjs), a copy of');
+console.log('the real matcher for the window class\'s premise, and the seed script\'s self-test (the restamp evidence and flow with their I/O replaced). It does NOT');
+console.log('reach the real D1, the real vendor or git on this repository: the migration, the real reads and writes and the real history are proved by a dispatched run.');
 process.exit(caught === MUTATIONS.length ? 0 : 1);
