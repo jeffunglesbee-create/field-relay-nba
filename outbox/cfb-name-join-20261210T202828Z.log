@@ -1,0 +1,49 @@
+=== cfb name join diagnosis  afl 2026-05-16  utc=2026-12-10T20:28:28.108Z ===
+
+archive rows: 3
+  home IS NULL/empty : 0
+  away IS NULL/empty : 0
+
+  first 10 archive pairs (raw -> normalised):
+      "North Melbourne" @ "Adelaide"
+        -> northmelbourne @ adelaide    start_time=null
+      "Western Bulldogs" @ "Carlton"
+        -> westernbulldogs @ carlton    start_time=null
+      "Hawthorn" @ "Melbourne"
+        -> hawthorn @ melbourne    start_time=null
+
+vendor aussierules_afl @ 2026-05-16T00:00:00Z -> HTTP 200 (one call, 10 credits at the vendor: one market x one region)
+  snapshot timestamp : 2026-05-15T23:55:37Z
+  events             : 6
+
+  vendor events by commence_time DATE:
+        3  2026-05-16   <- the date we asked about
+        3  2026-05-17
+
+  first 10 vendor pairs (raw -> normalised):
+      "North Melbourne Kangaroos" @ "Adelaide Crows"   2026-05-16T03:15:20Z
+        -> northmelbournekangaroos @ adelaidecrows
+      "Hawthorn Hawks" @ "Melbourne Demons"   2026-05-16T06:15:46Z
+        -> hawthornhawks @ melbournedemons
+      "Western Bulldogs" @ "Carlton Blues"   2026-05-16T09:35:00Z
+        -> westernbulldogs @ carltonblues
+      "Fremantle Dockers" @ "Essendon Bombers"   2026-05-17T03:10:00Z
+        -> fremantledockers @ essendonbombers
+      "Richmond Tigers" @ "St Kilda Saints"   2026-05-17T05:15:17Z
+        -> richmondtigers @ stkildasaints
+      "Greater Western Sydney Giants" @ "West Coast Eagles"   2026-05-17T08:15:45Z
+        -> greaterwesternsydneygiants @ westcoasteagles
+
+  distinct normalised names — archive 6, vendor 12
+  names present in BOTH: 1
+      e.g. westernbulldogs
+
+  wrote outbox/fixture-afl-2026-05-16-at0000.json — 3 archive rows, 6 vendor events.
+  The matcher can now be developed against this at zero further cost.
+
+  If the overlap is large but 0 games matched, the defect is the PAIRING
+  (home/away orientation, or a date mismatch), not the names. If the
+  overlap is near zero, the two systems name teams differently and a
+  fuzzy matcher is the wrong fix — an id join is.
+
+COVERAGE: one sport-date at 00:00 UTC. Exactly one vendor call, 10 credits (this line said 20 before 2026-12-10).

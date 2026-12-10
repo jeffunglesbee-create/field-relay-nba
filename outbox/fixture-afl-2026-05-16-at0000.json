@@ -1,0 +1,72 @@
+{
+  "captured_at": "2026-12-10T20:28:28.945Z",
+  "sport": "afl",
+  "date": "2026-05-16",
+  "sport_key": "aussierules_afl",
+  "snapshot_requested": "2026-05-16T00:00:00Z",
+  "snapshot_timestamp": "2026-05-15T23:55:37Z",
+  "archive": [
+    {
+      "id": "AFL_2026-05-16_adelaide_northmelbourne",
+      "home": "Adelaide",
+      "away": "North Melbourne",
+      "start_time": null
+    },
+    {
+      "id": "AFL_2026-05-16_carlton_westernbulldogs",
+      "home": "Carlton",
+      "away": "Western Bulldogs",
+      "start_time": null
+    },
+    {
+      "id": "AFL_2026-05-16_melbourne_hawthorn",
+      "home": "Melbourne",
+      "away": "Hawthorn",
+      "start_time": null
+    }
+  ],
+  "vendor": [
+    {
+      "id": "cb06048c1a7cb679f440df9d7d4ea256",
+      "home_team": "Adelaide Crows",
+      "away_team": "North Melbourne Kangaroos",
+      "commence_time": "2026-05-16T03:15:20Z",
+      "h2h_books": 2
+    },
+    {
+      "id": "01669639b9cf8339e67a3443548d7d8d",
+      "home_team": "Melbourne Demons",
+      "away_team": "Hawthorn Hawks",
+      "commence_time": "2026-05-16T06:15:46Z",
+      "h2h_books": 2
+    },
+    {
+      "id": "f436616887b737e10f106ef8a57610eb",
+      "home_team": "Carlton Blues",
+      "away_team": "Western Bulldogs",
+      "commence_time": "2026-05-16T09:35:00Z",
+      "h2h_books": 2
+    },
+    {
+      "id": "c972e94b36ecb6633351582d2ec4b3b8",
+      "home_team": "Essendon Bombers",
+      "away_team": "Fremantle Dockers",
+      "commence_time": "2026-05-17T03:10:00Z",
+      "h2h_books": 2
+    },
+    {
+      "id": "04b2eec27a366cbc7135436fdc6d932c",
+      "home_team": "St Kilda Saints",
+      "away_team": "Richmond Tigers",
+      "commence_time": "2026-05-17T05:15:17Z",
+      "h2h_books": 1
+    },
+    {
+      "id": "45be3098fb7220d02c71db0c933e6252",
+      "home_team": "West Coast Eagles",
+      "away_team": "Greater Western Sydney Giants",
+      "commence_time": "2026-05-17T08:15:45Z",
+      "h2h_books": 2
+    }
+  ]
+}
