@@ -1,0 +1,22 @@
+=== odds daily vs vendor  day=2026-12-09  utc=2026-12-10T14:20:14.996Z ===
+
+  2026-12-09 our counter : 231 / 3800
+  our monthly ledger now : 2772
+  vendor cumulative now  : 8540
+  previous reading       : 2026-12-09T11:08:22.397Z  vendor 8032
+  vendor billed in the window : 508   (27.2 h between the two readings)
+  our ledger, same window     : 348   (monthly.used at those two readings)
+  known CI spend              : 160   (2 run(s), 0 undated)
+  residual (window-aligned)   : 0   tolerance 50   <- the verdict
+  diagnostic, NOT the verdict : not printed — the window is 27.2 h and the UTC day's counter covers 24, so the two are not comparable
+  unreconciled estimate  : 0 — no call kept an estimate for want of a receipt
+
+  verdict: tracks-the-bill
+
+COVERAGE: ONE window of 27.2 h, read for the closed day 2026-12-09; 83 reading(s) on file. knownCI is a
+LOWER bound — it sums what odds-backfill (odds_backfill_progress) and targeted-odds-fill
+(odds_fill_spend, 20 per billed call) record about themselves, and a runner script that
+records nothing is not in it — so the residual above is an UPPER bound on the ledger's
+shortfall over the window, not a measurement of it.
+
+OK: tracks-the-bill — residual 0 within 50.
