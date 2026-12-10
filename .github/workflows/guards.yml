@@ -54,6 +54,12 @@ jobs:
       - name: no known-exposed credential appears more often than declared
         run: node scripts/check-exposed-secrets.mjs --self-test && node scripts/check-exposed-secrets.mjs
 
+      # NO-BDL-A (owner order 2026-12-09, standing, all repositories; "Delete it, commit the guard"). The laboratory's check, byte-identical (its sha256 is recorded
+      # in HANDOFF.md and in the 2026-12-09 session doc under outbox/, Part 3). It reads tracked files only, does not read docs/, outbox/, CLAUDE.md or HANDOFF.md (by name), and prints
+      # what it did not read. deploy.yml carries the same step: a push that touches src/** does not run this workflow, and the Worker's source is what the check most needs to keep clean.
+      - name: No tracked file uses the provider the owner banned (NO-BDL-A)
+        run: node scripts/check-no-bdl.mjs --self-test && node scripts/check-no-bdl.mjs
+
       # docs/CC-CMD-2026-08-25-rotate-relay-secret.md: every gate reads the
       # binding and fails closed, and no literal fallback comes back.
       - name: the relay's gates read the secret from env and fail closed

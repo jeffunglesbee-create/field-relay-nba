@@ -1318,6 +1318,12 @@ jobs:
       - name: no known-exposed credential appears more often than declared
         run: node scripts/check-exposed-secrets.mjs --self-test && node scripts/check-exposed-secrets.mjs
 
+      # NO-BDL-A (owner order 2026-12-09, standing, all repositories; "Delete it, commit the guard"). The laboratory's check, byte-identical (its sha256 is recorded
+      # in HANDOFF.md and in the 2026-12-09 session doc under outbox/, Part 3). It reads tracked files only and prints what it did not read. It runs here, ahead of the wrangler
+      # deploy step, so a Worker carrying a token of the provider the owner banned is refused before it ships; guards.yml carries the same step for pushes that do not touch src/**.
+      - name: No tracked file uses the provider the owner banned (NO-BDL-A)
+        run: node scripts/check-no-bdl.mjs --self-test && node scripts/check-no-bdl.mjs
+
       # Line numbers rot. Six citations were published into CC-CMDs on the
       # morning of 2026-08-25 and five were wrong by the afternoon -- because
       # the same session then edited the file it had cited, and an insertion
