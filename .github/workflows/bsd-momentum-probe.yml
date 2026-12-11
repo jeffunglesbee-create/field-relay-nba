@@ -1,0 +1,50 @@
+name: BSD momentum probe
+
+# outbox/cc-session-2026-12-05-bsd-conference-league-id.md, "Runtime tail": the club-league capture asks BSD for
+# /api/v2/events/<id>/momentum/ and wrote no momentum.json for any of 18 Conference matches (2026-12-10). The relay's own
+# comment says BSD has no such endpoint. This calls it and reads the answer; scripts/bsd-momentum-probe.mjs says how.
+#
+# CI because the container cannot reach sports.bzzoiro.com (403 at CONNECT) and because BSD_API_TOKEN lives here as a
+# secret rather than in the container.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+
+      - name: The probe's classifier can still fail
+        run: node scripts/bsd-momentum-probe.mjs --self-test
+
+      - name: Call BSD's /momentum/ and read what answers
+        env:
+          BSD_API_TOKEN: ${{ secrets.BSD_API_TOKEN }}
+        run: node scripts/bsd-momentum-probe.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+
+      - name: Commit the artifact
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.email "claude@field.dev"
+          git config user.name  "FIELD CI"
+          ls outbox/bsd-momentum-probe-*.json >/dev/null 2>&1 || { echo "no artifact was written"; exit 1; }
+          git add outbox/bsd-momentum-probe-*.json
+          git diff --cached --quiet && echo "no change" && exit 0
+          git commit -m "chore: BSD momentum probe artifact"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main && git push origin main && break
+            sleep $((i * 5))
+          done
+          git fetch -q origin main
+          for f in outbox/bsd-momentum-probe-*.json; do
+            git cat-file -e "origin/main:$f" || { echo "FAIL: $f did not land on main"; exit 1; }
+          done
