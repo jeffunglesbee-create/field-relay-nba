@@ -1415,6 +1415,12 @@ jobs:
       - name: the NBA on-court staged verdict, its log parser and its executor are mutation-tested
         run: node scripts/mutate-staged-verdicts-nba-oncourt.mjs
 
+      # Rule 90 for check 20 (the staged rank-resolved comparison, docs/CC-CMD-2026-12-11-empty-series-scores-in-scored-soccer.md "What it does not establish"): each mutation breaks one clause of the verdict,
+      # of the executor block that reads /fifa-rankings/Argentina, of the claim's tag or of this step, and staged-verdicts-check must go red on a line naming fifa_rankings_resolve. The claim went untagged once
+      # and took Repo guards red on 88add15fa; the tag resolves to this verifier.
+      - name: the rank-lookup staged verdict and its executor are mutation-tested
+        run: node scripts/mutate-staged-verdicts-fifa-rankings.mjs
+
       - name: a staged claim names a verifier that exists and runs
         run: node scripts/staged-verifier-check.mjs --self-test && node scripts/staged-verifier-check.mjs
 

@@ -1,5 +1,16 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-11 (a verifier for the STAGED rank-resolved comparison) — Repo guards step "a staged claim names a verifier" was red on my own claim; fixed by code
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · `scripts/staged-verdicts.mjs`, `scripts/verify-staged-items.mjs` (check 20, `EXPECTED_CHECKS` 20), `scripts/staged-verdicts-check.mjs`, five mutation scripts, `deploy.yml` (one step), the CC-CMD's claim tag. No `src/`, no deploy, no D1 write.
+**Session doc:** outbox/cc-session-2026-12-11-staged-verdict-fifa-rankings.md.
+
+- **Cause (read from the step lists, run 48855669509 against run 48895351903):** the STAGED bullet I wrote in `f6c986f2e` named no verifier. The step was `skipped` behind three earlier reds and became `failure` when another session cleared them. `deploy.yml` runs the same gate, so the next `src/` push would have failed its deploy.
+- **Fix:** verdict `fifa_rankings_resolve` (`/fifa-rankings/Argentina`: 200 with a rank is PASS, 429/502/503 PENDING, anything else FAIL), executor check 20, 565 checker assertions, mutation script of 28 mutants wired into the deploy gate, the claim tagged.
+- **Repair of my own breakage:** three nba-oncourt mutants matched twice after check 20 was added (119 of 122 applied; the script would have exited non-zero in the gate); re-anchored.
+- **Relay contract (Rule 65):** none changed. **Client consumer:** none. **Integration status:** the check is VERIFIED by tests and mutants; its first runner read is recorded in the session doc.
+- **Rule 78:** the check's read spends at most one vendor call while the table is absent from KV, none after a 200; at most two runs a day.
+
 ## SESSION CLOSE-OUT — 2026-12-11 (BSD /momentum/ capture request) — BUILT and pushed, NOT deployed: one gate that is another session's holds the deploy
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · `src/index.js`, `src/context-assembler.js` at `90ca5c11` and `6e4d8382`; baseline `106092dc`.

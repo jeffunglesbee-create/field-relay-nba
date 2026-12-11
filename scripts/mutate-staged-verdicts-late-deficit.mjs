@@ -36,7 +36,7 @@ const M = [
   ['E6 a miss is never counted', X, '.filter(({ g }) => !g._crunch);', '.filter(({ g }) => false);', 'a led game with no _crunch reads as fine'],
   ['E7 any crunch counts as late_deficit', X, "g._crunch === 'late_deficit'", 'g._crunch', 'man_advantage is read as the value the claim is about'],
   ['E8 the verdict is bypassed', X, 'status: lateDeficitServed(counts),', "status: 'PASS',", 'the manifest says PASS whatever the board holds'],
-  ['E9 the check count is not raised', X, 'const EXPECTED_CHECKS = 19;', 'const EXPECTED_CHECKS = 18;', 'all_passed can be true with check 19 unaccounted for'],
+  ['E9 the check count is not raised', X, 'const EXPECTED_CHECKS = 20;', 'const EXPECTED_CHECKS = 19;', 'all_passed can be true with check 20 unaccounted for'],
   ['E10 a failed read is PASS', X, "status: `PENDING — could not read: ${String(e.message || e).slice(0, 120)}`,\n    });\n}\n\n// ── Check 19", "status: `PASS — could not read: ${String(e.message || e).slice(0, 120)}`,\n    });\n}\n\n// ── Check 19", 'a read that failed reads as verified'],
   ['E11 one sport key is never read', X, 'for (const key of LATE_DEFICIT_SPORTS) {', 'for (const key of LATE_DEFICIT_SPORTS.slice(0, 3)) {', 'ucl games are never looked at'],
   ['E12 an answer with no games array is an empty board', X, "if (!Array.isArray(j.games)) throw new Error(`/v2/games?sport=${key} carries no games array`);", '', 'a relay error body reads as nothing live'],

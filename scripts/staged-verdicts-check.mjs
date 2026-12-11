@@ -94,6 +94,7 @@ const CAN_PASS = {
   cfb_seeder_note: { sinceRows: 58, labelledRows: 5, labelledWithNote: 5 },
   late_deficit_served_live: { led: 2, ledNoStats: 2, ledNoStatsMissing: 0, lateDeficit: 2 },
   nba_oncourt_thresholds: { logsOnFile: 2, logsUsable: 2, incomplete: [], malformed: [], readings: 14, read: 14, inPlay: 14, logsAllReadable: true, teamReadings: 28, active5: 28, replayMatch: 28 },
+  fifa_rankings_resolve: { http: 200, ok: true, rank: 1 },
   d1_write_provenance: { everEntries: 9, controlEntries: 3, dashEntries: 1, windowHours: 48, gameDaysInWindow: 2, controlAttempted: true },
 }
 // EVERY REGISTERED VERDICT NEEDS A CLEAN PAYLOAD, not just the ones someone
@@ -371,7 +372,7 @@ for (const [id, countKey] of [['afl_finals_tip_in_season', 'finalsInWindow'], ['
   const src = _readFileSync('scripts/verify-staged-items.mjs', 'utf8')
   const i0 = src.indexOf('// ── Check 17'), j0 = src.indexOf('// ── Check 18')
   check('cfb_seeder_note: the executor block is found', i0 > 0 && j0 > i0, `markers ${i0} ${j0}`)
-  check('cfb_seeder_note: the executor says how many checks there are (19)', /const EXPECTED_CHECKS = 19;/.test(src), '')
+  check('cfb_seeder_note: the executor says how many checks there are (20)', /const EXPECTED_CHECKS = 20;/.test(src), '')
   const baseline = /const T_CFB_NOTE_DEPLOY\s*=\s*'([^']+)'/.exec(src)?.[1]
   check('cfb_seeder_note: the baseline is the completion time of deploy run 47180009690, the first deploy carrying commit 9c7b4d1 (2026-12-03 19:31:56)', baseline === '2026-12-03 19:31:56', String(baseline))
   const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor
@@ -429,7 +430,7 @@ for (const [id, countKey] of [['afl_finals_tip_in_season', 'finalsInWindow'], ['
   const src = _readFileSync('scripts/verify-staged-items.mjs', 'utf8')
   const i0 = src.indexOf('// ── Check 18'), j0 = src.indexOf('// ── Check 19')
   check('late_deficit_served_live: the executor block is found, after check 17 and before check 19', i0 > src.indexOf('// ── Check 17') && j0 > i0, `markers ${i0} ${j0}`)
-  check('late_deficit_served_live: the executor says how many checks there are (19)', /const EXPECTED_CHECKS = 19;/.test(src), '')
+  check('late_deficit_served_live: the executor says how many checks there are (20)', /const EXPECTED_CHECKS = 20;/.test(src), '')
   const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor
   const runBlock = async (get) => {
     const checks = []
@@ -648,9 +649,9 @@ for (const [id, countKey] of [['afl_finals_tip_in_season', 'finalsInWindow'], ['
 
   // THE EXECUTOR: the real block of scripts/verify-staged-items.mjs against a real directory, the way staged-verification.yml lays the laboratory out (lab/outbox/).
   const src = _readFileSync('scripts/verify-staged-items.mjs', 'utf8')
-  const i0 = src.indexOf('// ── Check 19'), j0 = src.indexOf('m.summary = ')
+  const i0 = src.indexOf('// ── Check 19'), j0 = src.indexOf('// ── Check 20')
   check('nba_oncourt_thresholds executor: the block is found, after check 18 and before the summary', i0 > src.indexOf('// ── Check 18') && j0 > i0, `markers ${i0} ${j0}`)
-  check('nba_oncourt_thresholds executor: the executor says how many checks there are (19)', /const EXPECTED_CHECKS = 19;/.test(src), '')
+  check('nba_oncourt_thresholds executor: the executor says how many checks there are (20)', /const EXPECTED_CHECKS = 20;/.test(src), '')
   check('nba_oncourt_thresholds executor: the laboratory is read from LAB_DIR, which defaults to lab (the path the workflow checks it out to)', /const LAB_DIR = process\.env\.LAB_DIR \|\| 'lab';/.test(src), '')
   check('nba_oncourt_thresholds executor: the block only reads (no write, append or remove)', i0 > 0 && !/writeFileSync|appendFileSync|rmSync|unlinkSync|renameSync/.test(src.slice(i0, j0)), '')
   // THE NAMES THE BLOCK USES MUST BE THE VERIFIER'S OWN. The block below runs with its dependencies handed in by name, so a name missing from the verifier's import line would not show in those runs: on the runner it
@@ -762,6 +763,59 @@ for (const [id, countKey] of [['afl_finals_tip_in_season', 'finalsInWindow'], ['
   check('nba_oncourt_thresholds workflow: that checkout lands in lab/ (the executor\'s LAB_DIR), persists no credentials, and its failure does not stop the other checks',
     /uses: actions\/checkout@v4/.test(step) && /path: lab\b/.test(step) && /persist-credentials: false/.test(step) && /continue-on-error: true/.test(step), step)
   check('nba_oncourt_thresholds workflow: deploy.yml runs this verdict\'s mutation script (a guard nobody runs catches nothing)', _readFileSync('.github/workflows/deploy.yml', 'utf8').includes('node scripts/mutate-staged-verdicts-nba-oncourt.mjs'), '')
+}
+
+// ── fifa_rankings_resolve: each state the verdict can reach, and the executor block itself ──
+{
+  const v = VERDICTS.fifa_rankings_resolve ?? (() => 'NOT REGISTERED')
+  check('fifa_rankings_resolve: the verdict is registered in VERDICTS, so the executor and the claim resolve to the same decision', typeof VERDICTS.fifa_rankings_resolve === 'function', '')
+  const P = (http, ok, rank) => ({ http, ok, rank })
+  for (const [name, payload, want] of [
+    ['a 200 with ok and rank 1', P(200, true, 1), 'PASS'], ['a 200 with ok and rank 211', P(200, true, 211), 'PASS'],
+    ['a 502 (upstream 429, the 2026-12-11 state)', P(502, false, undefined), 'PENDING'], ['a 429', P(429, false, undefined), 'PENDING'], ['a 503 (no key)', P(503, false, undefined), 'PENDING'],
+    ['no status at all', P(undefined, undefined, undefined), 'PENDING'], ['a status that is a string', P('200', true, 1), 'PENDING'], ['a status that is NaN', P(NaN, true, 1), 'PENDING'],
+    ['a 200 with ok and no rank', P(200, true, undefined), 'FAIL'], ['a 200 with a rank and ok false', P(200, false, 1), 'FAIL'], ['a 200 with ok as a string', P(200, 'true', 1), 'FAIL'],
+    ['a 200 with rank 0', P(200, true, 0), 'FAIL'], ['a 200 with a fractional rank', P(200, true, 1.5), 'FAIL'], ['a 200 with a string rank', P(200, true, '1'), 'FAIL'], ['a 200 with a null rank', P(200, true, null), 'FAIL'],
+    ['a 404 (team not found)', P(404, false, undefined), 'FAIL'], ['a 500', P(500, false, undefined), 'FAIL'], ['a 401', P(401, false, undefined), 'FAIL'], ['a 301', P(301, undefined, undefined), 'FAIL'],
+  ]) check(`fifa_rankings_resolve: ${name} is ${want}`, String(v(payload)).startsWith(want), String(v(payload)))
+  check('fifa_rankings_resolve: PASS names the re-dispatch and the header line to read, PENDING names the cap',
+    /probe-soccer-keyevents-coverage\.yml/.test(v(P(200, true, 1))) && /rows with a rank for both sides/.test(v(P(200, true, 1))) && /daily cap/.test(v(P(502, false, undefined))), v(P(200, true, 1)) + ' | ' + v(P(502, false, undefined)))
+  // THE EXECUTOR: the real block of scripts/verify-staged-items.mjs against a stubbed fetch.
+  const src = _readFileSync('scripts/verify-staged-items.mjs', 'utf8')
+  const i0 = src.indexOf('// ── Check 20'), j0 = src.indexOf('m.summary = ')
+  check('fifa_rankings_resolve: the executor block is found, after check 19 and before the summary', i0 > src.indexOf('// ── Check 19') && j0 > i0, `markers ${i0} ${j0}`)
+  check('fifa_rankings_resolve: the executor says how many checks there are (20)', /const EXPECTED_CHECKS = 20;/.test(src), '')
+  const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor
+  const RELAY_T = 'https://relay.test', UA_T = 'ua-test'
+  const runBlock = async (fetchImpl) => {
+    const checks = [], calls = []
+    const fetchStub = async (url, init) => { calls.push({ url, ua: init?.headers?.['User-Agent'], signal: !!init?.signal }); return fetchImpl(url, init) }
+    await (new AsyncFunction('add', 'fetch', 'RELAY', 'UA', 'fifaRankingsAnswers', src.slice(i0, j0)))(c => checks.push(c), fetchStub, RELAY_T, UA_T, VERDICTS.fifa_rankings_resolve)
+    return { c: checks[0], n: checks.length, calls }
+  }
+  const reply = (status, body, jsonFails = false) => async () => ({ status, json: async () => { if (jsonFails) throw new Error('not json'); return body } })
+  const ok = await runBlock(reply(200, { ok: true, rank: 1, points: 1877.27, team: 'Argentina', source: 'kv' }))
+  check('fifa_rankings_resolve executor: a 200 with a rank is PASS, one check, reading exactly /fifa-rankings/Argentina with the client user agent and a timeout',
+    ok.n === 1 && String(ok.c.status).startsWith('PASS') && ok.c.id === 'fifa_rankings_resolve' && ok.c.qualifying_rows === 1 && ok.c.source === 'kv'
+    && ok.calls.length === 1 && ok.calls[0].url === `${RELAY_T}/fifa-rankings/Argentina` && ok.calls[0].ua === UA_T && ok.calls[0].signal === true, JSON.stringify({ c: ok.c, calls: ok.calls }))
+  const cap = await runBlock(reply(502, { ok: false, error: 'upstream 429', upstreamBody: 'Daily request cap reached' }))
+  check('fifa_rankings_resolve executor: the 2026-12-11 answer (502, upstream 429) is PENDING with no qualifying row, and the relay\'s error travels with it',
+    cap.n === 1 && String(cap.c.status).startsWith('PENDING') && cap.c.qualifying_rows === 0 && cap.c.http === 502 && cap.c.upstream_error === 'upstream 429', JSON.stringify(cap.c))
+  const nf = await runBlock(reply(404, { ok: false, error: 'team not found in rankings', source: 'kv', tableSize: 211 }))
+  check('fifa_rankings_resolve executor: a 404 team-not-found for Argentina is FAIL, never PASS and never PENDING', nf.n === 1 && String(nf.c.status).startsWith('FAIL') && nf.c.qualifying_rows === 0, JSON.stringify(nf.c))
+  const bad = await runBlock(reply(200, null, true))
+  check('fifa_rankings_resolve executor: a 200 whose body is not JSON is FAIL (a 200 with no rank), never PASS', bad.n === 1 && String(bad.c.status).startsWith('FAIL') && bad.c.qualifying_rows === 0, JSON.stringify(bad.c))
+  const okFalse = await runBlock(reply(200, { ok: false, rank: 1, team: 'Argentina', source: 'kv' }))
+  check('fifa_rankings_resolve executor: a 200 whose body says ok false is FAIL even with a rank in it, and qualifies nothing', okFalse.n === 1 && String(okFalse.c.status).startsWith('FAIL') && okFalse.c.qualifying_rows === 0, JSON.stringify(okFalse.c))
+  const noRank = await runBlock(reply(200, { ok: true, team: 'Argentina', source: 'kv' }))
+  check('fifa_rankings_resolve executor: a 200 with ok and no rank is FAIL, and qualifies nothing', noRank.n === 1 && String(noRank.c.status).startsWith('FAIL') && noRank.c.qualifying_rows === 0, JSON.stringify(noRank.c))
+  const thrown = await runBlock(async () => { throw new Error('connect ETIMEDOUT') })
+  check('fifa_rankings_resolve executor: a fetch that throws is PENDING "could not read" with no rows, one check, never PASS',
+    thrown.n === 1 && /^PENDING — could not read: connect ETIMEDOUT/.test(String(thrown.c.status)) && thrown.c.qualifying_rows === 0 && thrown.c.id === 'fifa_rankings_resolve', JSON.stringify(thrown.c))
+  // THE CLAIM AND THE WORKFLOWS: the tag resolves to this id, the schedule runs the executor, and the deploy gate runs this verdict's mutation script.
+  const doc = _readFileSync('docs/CC-CMD-2026-12-11-empty-series-scores-in-scored-soccer.md', 'utf8')
+  check('fifa_rankings_resolve claim: the STAGED rank-resolved comparison carries the tag that resolves to this id', /\*\*STAGED\*\* \(verifier: fifa_rankings_resolve @ relay\/staged-verification\.yml\)/.test(doc), '')
+  check('fifa_rankings_resolve workflow: deploy.yml runs this verdict\'s mutation script (a guard nobody runs catches nothing)', _readFileSync('.github/workflows/deploy.yml', 'utf8').includes('node scripts/mutate-staged-verdicts-fifa-rankings.mjs'), '')
 }
 
 console.log(fail ? `\n${fail} failed` : `\n${pass} passed`)

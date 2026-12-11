@@ -633,6 +633,25 @@ export const nbaOncourtTerminal = (p, served) => {
 }
 nbaOncourtTerminal.mustFailOn = nbaOncourtThresholds.mustFailOn
 
+/// Check 20 — does the relay's `/fifa-rankings/<team>` answer with a rank again?
+/// docs/CC-CMD-2026-12-11-empty-series-scores-in-scored-soccer.md, "What it does not establish": the rank-resolved comparison of stored arcs with the reconstruction is STAGED on this.
+/// Read 2026-12-11: the route answered HTTP 502 `upstream 429 ... Daily request cap reached (100 requests/day)` because the table is not in KV and the vendor refuses the refetch. The unblock the
+/// claim states is this route printing 200; this verdict is that sentence, run on a schedule. It judges the route's answer for ONE team (Argentina, rank 1 in the 2026-07-04 verification), and what
+/// it reports is that the lookup works, not that the comparison was re-run: PASS names the re-dispatch that does that.
+/// 200 with `ok: true` and an integer rank >= 1 is PASS. 429, 502 and 503 are PENDING: the vendor's cap (or a missing key) still holds, nothing is proved wrong. Anything else is FAIL: a 200 that
+/// carries no rank, a 404 `team not found` for Argentina (the table answers but the name no longer resolves) or a 500 are states the comparison cannot wait out. No status at all (the route was not read) is PENDING.
+export const fifaRankingsAnswers = ({ http, ok, rank }) =>
+  !Number.isInteger(http) ? 'PENDING — the route was not read (no HTTP status)'
+  : http === 200
+    ? (ok === true && Number.isInteger(rank) && rank >= 1
+        ? `PASS — /fifa-rankings/Argentina answers 200 with rank ${rank}: the vendor's cap no longer blocks the lookup. Re-dispatch probe-soccer-keyevents-coverage.yml (default arms B1,B2,B3) and read arm B3's header line "rows with a rank for both sides" (N above 0, no INCOMPLETE line).`
+        : `FAIL — HTTP 200 without a rank (ok ${JSON.stringify(ok)}, rank ${JSON.stringify(rank)}): the route answers and the comparison still cannot resolve a national side`)
+  : [429, 502, 503].includes(http)
+    ? `PENDING — HTTP ${http}: the vendor's daily cap or a missing key still holds; the rank-resolved comparison waits`
+    : `FAIL — HTTP ${http} is not a state this route waits out (404 team not found for Argentina, 500, or another status): the comparison cannot resolve a national side`
+// A 200 that carries no rank. The verdict that called this PASS would announce an unblock the comparison could not use.
+fifaRankingsAnswers.mustFailOn = { http: 200, ok: true, rank: null }
+
 export const VERDICTS = {
   closing_after_opening: closingAfterOpening,
   soccer_opening_coverage: soccerOpeningCoverage,
@@ -653,4 +672,5 @@ export const VERDICTS = {
   cfb_seeder_note: cfbSeederNote,
   late_deficit_served_live: lateDeficitServed,
   nba_oncourt_thresholds: nbaOncourtTerminal,
+  fifa_rankings_resolve: fifaRankingsAnswers,
 }

@@ -46,7 +46,7 @@ import { closingAfterOpening, soccerOpeningCoverage,
          threadNotesCleanup, d1WriteProvenance, aflRoundInSeason, aflFinalsTip, aflRegularTip, squiggleContactSet, squiggleContactStateOf, aflapiContactSet, aflapiContactStateOf, uefaHistoryWritten, UEFA_HISTORY_WINDOWS,
          oddsBudgetCharging, vendorWatchWindowAligned, vendorWatchPayload, vendorWatchLogFiles,
          cflAbortRepeatLosesNothing, cflAbortRepeatPayload, cflAbortArtifactFiles, deployCommitResults, cfbSeederNote, CFB_NOTE_LABELLED_DAYS, lateDeficitServed, LATE_DEFICIT_SPORTS,
-         nbaOncourtThresholds, nbaOncourtTerminal, nbaOncourtRetirable, summarizeServedPage, nbaLivePayload, nbaLiveLogFiles, NBA_LIVE_LOGS_FROM } from './staged-verdicts.mjs';
+         nbaOncourtThresholds, nbaOncourtTerminal, nbaOncourtRetirable, summarizeServedPage, nbaLivePayload, nbaLiveLogFiles, NBA_LIVE_LOGS_FROM, fifaRankingsAnswers } from './staged-verdicts.mjs';
 
 const RELAY = 'https://field-relay-nba.jeffunglesbee.workers.dev';
 // Check 19 reads files the laboratory's probe workflow commits to field-laboratory outbox/. staged-verification.yml checks the laboratory out to this directory; `lab` is its `path:` and is pinned there by
@@ -144,7 +144,7 @@ async function d1(sql, params = []) {
     return j.results || [];
 }
 
-const EXPECTED_CHECKS = 19;
+const EXPECTED_CHECKS = 20;
 const m = { probed_at: new Date().toISOString(), query_ok: false, checks: [], error: null };
 const add = (c) => m.checks.push(c);
 
@@ -1075,6 +1075,33 @@ try {
     add({
         id: 'nba_oncourt_thresholds',
         what: 'the NBA live-probe logs meet the thresholds declared for on-court players and the stint figure',
+        qualifying_rows: 0,
+        status: `PENDING — could not read: ${String(e.message || e).slice(0, 120)}`,
+    });
+}
+
+// ── Check 20: the relay's rank lookup answers (docs/CC-CMD-2026-12-11-empty-series-scores-in-scored-soccer.md, the STAGED rank-resolved comparison) ──
+// One GET of /fifa-rankings/Argentina, status and body read as they come (a 502 is an answer here, not an error, so the shared `get` is not used). While the table is absent from KV that read
+// spends at most one call of the vendor's daily cap (100 a day, reached on 2026-12-11); once it answers 200 the relay caches the whole table, and this read then costs nothing. Rule 78.
+try {
+    const res = await fetch(`${RELAY}/fifa-rankings/Argentina`, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(30000) });
+    let body = null;
+    try { body = await res.json(); } catch (_) { body = null; }
+    const payload = { http: res.status, ok: body?.ok, rank: body?.rank };
+    add({
+        id: 'fifa_rankings_resolve',
+        what: "the relay's /fifa-rankings/<team> answers with a rank again, which unblocks the rank-resolved comparison of stored soccer arcs with the reconstruction",
+        qualifying_rows: payload.http === 200 && payload.ok === true && Number.isInteger(payload.rank) ? 1 : 0,
+        ...payload,
+        source: body?.source ?? null,
+        upstream_error: body?.error ?? null,
+        coverage: `one GET ${RELAY}/fifa-rankings/Argentina; judges the route's answer for that one team, not the comparison itself`,
+        status: fifaRankingsAnswers(payload),
+    });
+} catch (e) {
+    add({
+        id: 'fifa_rankings_resolve',
+        what: "the relay's /fifa-rankings/<team> answers with a rank again",
         qualifying_rows: 0,
         status: `PENDING — could not read: ${String(e.message || e).slice(0, 120)}`,
     });
