@@ -1,5 +1,20 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-11 (D3, the soccer retry window) — a soccer game is not read again 7 days after its date; nothing is written for it, not the write-once 0; D4 stays open
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · `scripts/drama-backfill.mjs` (`3c1290c61`), docs; no `src/`, no deploy, no D1 reset. Proof: field-laboratory `020c14b1`.
+**Session doc:** outbox/cc-session-2026-12-11-soccer-retry-window.md. Spec: docs/CC-CMD-2026-12-11-soccer-classifier-and-goal-tally-guard.md ("Result of D3", Task 4 held).
+
+- **Ruling (owner, 2026-12-11):** "D3: bounded retry, 7 days (with D4 left open pending counsel on Rule 45 / '326)". Built as: a soccer game with an ESPN event id dated before the run day minus 7 is not read; nothing written; stays NULL; `[stale]` line; exit 0; no recompute; cutoff printed at the top of every run. `DRAMA_BACKFILL_TODAY` states the day for a check.
+- **Relay contract (Rule 65):** none changed. **Client consumer:** none. **Integration status:** a runner script, not a served route.
+- **Verified (Rule 89 artifact):** lab `soccer_retry_window` red before (147 of 158), green after (158 of 158); mutants 58 of 58 caught (D38 to D54 new; the first run was 56 of 58, two checks tightened, one anchor repointed); live path: run 48856101386 on `3c1290c61`, success, header `Soccer retry window: 7 days; a soccer game dated before 2026-12-04 is not read`.
+- **Decisions I took inside the ruling:** days count from the game's date; the bound covers every NULL soccer row with an event id (a failed read included); `/archive/drama-missing` untouched (script only), its 20-row window limit is held as Task 4 with a trigger. **A later D4 reset of old soccer rows is not scored by this script as it stands** (they would be outside the window).
+- **Not observed:** a live `[stale]` line (the queue holds no soccer row). **Measured:** only 17 scheduled runs in the 7 days from 2026-12-04, not 84.
+- **Still the owner's:** D4 (with counsel, Rule 45 / '326), field-tonight decisions 2 and 3. Scheduled: the rank-resolved Task 1b re-run (`trig_01XNT88fA63tnBudzdbvPVJP`, 2026-12-12T00:20Z).
+- **CI:** Repo guards run 48855669509 on `3c1290c61` was still in progress when this was written; the relay's self-test (`OK: 8 fixtures, 17 breaks`) and the absence-collapse ratchet (only the old `bsd-momentum-probe.mjs` site) were run locally before the push. The dispatched backfill run 48856101386 succeeded.
+
+---
+
 ## SESSION CLOSE-OUT — 2026-12-11 (stored arcs against the reconstruction) — all 15 sampled short-tally rows hold the arc of the short tally, none the fixed reader's; two stored arcs are missing a goal ESPN carries today; the rank-resolved check waits on the `/fifa-rankings` vendor cap
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · `scripts/` (a read-only probe, its library and self-test, two commits `cc2a83a1d` and `c836575d6`), one workflow input, docs; no `src/`, no deploy, no D1 write or reset.
