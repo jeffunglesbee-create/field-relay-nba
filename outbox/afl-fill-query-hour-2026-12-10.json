@@ -179,7 +179,7 @@
     "the guard-side fix for the degrade-open edge (item 2)",
     "IPL (1 pair), CFB and the Champions League pair: causes unmeasured, each needs a read of the vendor's names before a number"
   ],
-  "genuine_residual": "opening_odds for the 49 games waits for the scheduled odds-backfill; the next vendor-watch window is the check on the 500",
+  "genuine_residual": "none as of 2026-12-11: both checks armed at push time read green (purchase.left.opening_odds.read_back_2026_12_11 and purchase.left.vendor_window_read_back_2026_12_11). At push time it read: opening_odds for the 49 games waits for the scheduled odds-backfill; the next vendor-watch window is the check on the 500",
   "purchase": {
     "owner_words": "go 500",
     "stop_rule_set_before_the_first_call": "stop and report if the first pair prices no game or its run does not balance; otherwise continue",
@@ -244,9 +244,49 @@
       "opening_odds": {
         "games_with_a_price_row_and_opening_odds_null": 49,
         "stamped_by": "syncOddsToGameTables inside the scheduled odds-backfill (cron 0 10 * * *); dispatching spends",
-        "verify": "SELECT COUNT(*) FROM regular_season_games g WHERE g.sport = 'AFL' AND g.date >= '2026-05-09' AND g.opening_odds IS NULL AND EXISTS (SELECT 1 FROM odds_history h WHERE h.game_id = g.id)  -> 0, after a scheduled odds-backfill run later than 2026-12-10T22:09Z"
+        "verify": "SELECT COUNT(*) FROM regular_season_games g WHERE g.sport = 'AFL' AND g.date >= '2026-05-09' AND g.opening_odds IS NULL AND EXISTS (SELECT 1 FROM odds_history h WHERE h.game_id = g.id)  -> 0, after a scheduled odds-backfill run later than 2026-12-10T22:09Z",
+        "read_back_2026_12_11": {
+          "read_at": "about 2026-12-11T20:10Z",
+          "result": "CLOSED",
+          "games_with_a_price_row_and_opening_odds_null": 0,
+          "was": 49,
+          "afl_games_since_2026_05_09": 63,
+          "afl_with_opening_odds": 62,
+          "afl_without_a_price_row_and_null": 1,
+          "the_one_without_a_price_row": "the no-h2h game of 2026-05-30 (nothing to stamp from, correctly NULL)",
+          "all_sports_games_with_a_price_row_and_opening_odds_null": 0,
+          "stamping_run": { "workflow": "odds-backfill.yml", "run_id": 48703242666, "event": "schedule", "created_at": "2026-12-11T03:05:59Z", "conclusion": "success", "only_odds_backfill_run_of_any_event_after_the_baseline": true },
+          "change_log_artifact": {
+            "where": "D1 field-archive (cc49101c-0569-4d41-8e7a-be139cde4f26), table change_log",
+            "filter": "source = 'odds_backfill' AND field = 'opening_odds' AND AFL games since 2026-05-09 AND ts >= '2026-12-10 22:09:00'",
+            "rows": 49,
+            "distinct_games": 49,
+            "first_ts": "2026-12-11 03:06:12",
+            "last_ts": "2026-12-11 03:06:28",
+            "all_time_rows_for_these_games": 62,
+            "all_time_first_ts": "2026-12-06 18:35:41"
+          },
+          "not_shown_rule_91": "AFL games since 2026-05-09 (63) and, for the last count, every game with a price row; nothing here measures an AFL date after 2026-07-03"
+        }
       },
-      "next_vendor_window": "expect tracks-the-bill with the fill's share 500 and a residual near 20 (the probe's two unrecorded fetches); counter-under-counts would be a finding"
+      "next_vendor_window": "expect tracks-the-bill with the fill's share 500 and a residual near 20 (the probe's two unrecorded fetches); counter-under-counts would be a finding",
+      "vendor_window_read_back_2026_12_11": {
+        "result": "tracks-the-bill",
+        "log": "outbox/odds-daily-vs-vendor-2026-12-11T1456.log",
+        "run": { "workflow": "Odds daily vs vendor (read-only)", "run_id": 48807721800, "event": "schedule", "created_at": "2026-12-11T14:55:50Z", "conclusion": "success" },
+        "window_hours": 24.6,
+        "vendor_billed": 765,
+        "ledger": 169,
+        "known_ci_spend": 580,
+        "known_ci_runs": 26,
+        "of_which_targeted_fill": 500,
+        "fill_calls": 25,
+        "residual": 16,
+        "tolerance": 50,
+        "utc_day_diagnostic_residual_not_the_verdict": -80,
+        "prediction_at_purchase": "500 in the fill's share, a residual near 20: held",
+        "coverage_rule_91": "one window of 24.6 h; the residual is an upper bound on the ledger's shortfall, not a measurement of it (the log's own coverage line)"
+      }
     }
   }
 }
