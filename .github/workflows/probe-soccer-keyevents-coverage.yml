@@ -8,6 +8,13 @@ name: Probe soccer keyEvents coverage (read-only)
 #
 # probe_limit: a smoke run reads only that many rows per arm (the output file is suffixed -smoke and is not the
 # measurement). Leave it empty for the measurement.
+#
+# TASK 1b of docs/CC-CMD-2026-12-11-empty-series-scores-in-scored-soccer.md: arms B1, B2 and B3 also compare the
+# STORED drama_arc with the arc the reader now, and the reader before the goal-tally fix, reconstructs from the same
+# summary. The pre-fix reader is the text of scripts/drama-backfill.mjs at 2c60efb16 (the parent of the fix, fetched
+# below by that SHA), and the rows arm S looks at are named by id from the first measurement's committed artifact.
+# `arms` limits what is read (the default skips A and C: their answer is already committed and a read of 688 more
+# summaries buys nothing for this question).
 
 on:
   workflow_dispatch:
@@ -20,6 +27,10 @@ on:
         description: 'Rows per competition re-read under fifa.world (arm C)'
         required: false
         default: '12'
+      arms:
+        description: 'Arms to read, comma separated (A,B1,B2,B3,C); empty reads all five'
+        required: false
+        default: 'B1,B2,B3'
 
 permissions:
   contents: write
@@ -31,6 +42,9 @@ jobs:
       RELAY_SHARED_SECRET: ${{ secrets.RELAY_SHARED_SECRET }}
       PROBE_LIMIT: ${{ inputs.probe_limit }}
       SLUG_N: ${{ inputs.slug_n }}
+      PROBE_ARMS: ${{ inputs.arms }}
+      PRE_FIX_SHA: 2c60efb16e1d684211694ba7f0db065d97d005a7
+      EARLIER_ARTIFACT: outbox/soccer-keyevents-coverage-20261211T044458Z.json
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -42,10 +56,22 @@ jobs:
       - name: The probe's own checks, before it measures anything
         run: node scripts/check-soccer-keyevents-coverage.mjs --self-test
 
+      - name: The reader as it was before the goal-tally fix
+        run: |
+          git fetch --depth=1 origin "$PRE_FIX_SHA"
+          git show "FETCH_HEAD:scripts/drama-backfill.mjs" > "$RUNNER_TEMP/drama-backfill-pre-fix.mjs"
+          test -s "$RUNNER_TEMP/drama-backfill-pre-fix.mjs"
+          # the right text: the clause the fix added is absent from it and present in this checkout
+          ! grep -q "txt === 'penalty - scored'" "$RUNNER_TEMP/drama-backfill-pre-fix.mjs"
+          grep -q "txt === 'penalty - scored'" scripts/drama-backfill.mjs
+          test -s "$EARLIER_ARTIFACT"
+          echo "pre-fix reader: $(wc -c < "$RUNNER_TEMP/drama-backfill-pre-fix.mjs") bytes at $PRE_FIX_SHA"
+
       - name: Run probe
         run: |
           TS=$(date -u +%Y%m%dT%H%M%SZ)
           export PROBE_STAMP="$TS"
+          export PRE_FIX_BACKFILL="$RUNNER_TEMP/drama-backfill-pre-fix.mjs"
           mkdir -p outbox
           SUFFIX=""
           [ -n "$PROBE_LIMIT" ] && SUFFIX="-smoke"

@@ -116,6 +116,59 @@ export async function measure(backfillSrc, summary, stored) {
   };
 }
 
+// docs/CC-CMD-2026-12-11-empty-series-scores-in-scored-soccer.md TASK 1b. The question measure() cannot answer: was a
+// STORED arc computed from the tally a reader reconstructs? That needs the stored arc, the reader (current and as it
+// was before the goal-tally fix), and the ranks the backfill would ask for. Pure like the rest of this module: the
+// ranks arrive as numbers, and the one function that fetches them is evaluated from the backfill's own text.
+
+/** A stored drama_arc as D1 holds it (JSON text) -> an array of numbers, or null for a stored NULL / 'null'. Anything else throws. */
+export function parseStoredArc(text) {
+  if (text === null || text === undefined || text === 'null') return null;
+  const arc = typeof text === 'string' ? JSON.parse(text) : text;
+  if (arc === null) return null;
+  if (!Array.isArray(arc) || arc.length === 0 || !arc.every((n) => typeof n === 'number' && Number.isFinite(n))) {
+    throw new Error(`stored arc is not an array of numbers: ${JSON.stringify(text).slice(0, 120)}`);
+  }
+  return arc;
+}
+
+/** Same length and the same number at every position. */
+export function sameArc(a, b) {
+  if (!Array.isArray(a) || !Array.isArray(b)) return false;
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
+
+/** The first position at which two arcs differ (the shorter one's length when one is a prefix), or null when they are the same. */
+export function firstDifference(a, b) {
+  const n = Math.max(a.length, b.length);
+  for (let i = 0; i < n; i++) if (a[i] !== b[i]) return i;
+  return null;
+}
+
+/**
+ * The arc `backfillSrc`'s reader would store for this summary, with these ranks, and whether it equals `storedArc`.
+ * @param {string} backfillSrc  the text of a scripts/drama-backfill.mjs (the current one, or the one before the fix)
+ * @param {object} summary      an ESPN soccer summary body
+ * @param {number[]|null} storedArc  from parseStoredArc
+ * @param {{home:(number|null), away:(number|null)}} ranks  what getFifaRanking answered for each side
+ */
+export async function compareStoredArc(backfillSrc, summary, storedArc, ranks) {
+  const { states, lib } = await finalOf(backfillSrc, summary);
+  const r = lib.computeDramaRetroactive(states, 'soccer', ranks.home, ranks.away);
+  const equal = sameArc(r.arc, storedArc);
+  return { equal, peak: r.peak, arc: r.arc, firstDiff: equal || !storedArc ? null : firstDifference(r.arc, storedArc) };
+}
+
+const RANK_SLICE = ['// === FIFA rankings (in-memory cache) ===', '// === Relay write — exact ID, no fuzzy match ==='];
+
+/** getFifaRanking, evaluated from the backfill's own text, asking `fetchImpl` at `relay` (the real fetch, on a runner). */
+export function loadRankReader(backfillSrc, relay, fetchImpl) {
+  const code = sliceBetween(backfillSrc, RANK_SLICE[0], RANK_SLICE[1]) + '\nreturn { getFifaRanking };';
+  return new Function('RELAY', 'fetch', code)(relay, fetchImpl);
+}
+
 const AGREEMENTS = ['agree', 'empty_series_false_zero', 'same_total_other_split', 'short', 'long'];
 
 /**
