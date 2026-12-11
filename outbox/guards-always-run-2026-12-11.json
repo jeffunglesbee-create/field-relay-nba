@@ -1,0 +1,39 @@
+{
+  "task": "the owner's Yes of 2026-12-11 (about 23:05Z): (1) a verdict for the soccer CC-CMD's untagged rank-resolved claim, (2) if: always() on the document-check steps of guards.yml",
+  "session_doc": "outbox/cc-session-2026-12-04-window-fingerprint.md, section 21",
+  "built_and_landed": {
+    "commit": "043ad20c",
+    "files": [".github/workflows/guards.yml (three if: always() lines, one new step 'every document check runs whatever fails above it')", "scripts/check-doc-checks-always-run.py"],
+    "the_three_steps": ["every anchored citation still resolves", "a staged claim names a verifier that exists and runs (the deploy job's own gate, at push time)", "HANDOFF does not claim a workflow has not run, that has"],
+    "the_three_already_always": ["CC-CMD status lines are greppable and consistent", "HANDOFF close-outs name a session doc that exists", "HANDOFF.md is not stale"]
+  },
+  "done_condition": {
+    "probe": "python3 scripts/check-doc-checks-always-run.py",
+    "expected": "exit 0, COVERAGE: 6 step(s) ..., OK: all 6 document-check step(s) carry always().",
+    "red_first": "on main's guards.yml before the change: exit 1, FAIL: 3 document-check step(s) without if: always(), naming the three",
+    "self_test": "17 of 17, six of them mutations of the real file (delete if: always() from each of the six document-check steps in memory; each must be named)"
+  },
+  "verified_locally": {
+    "workflow_yaml_gate_scripts": "workflow-yaml-check.mjs, check-push-lands.mjs (self-test and real), check-push-lands.py, check-workflow-timeouts.mjs: exit 0 on the edited file",
+    "sweep_of_every_guards_step_on_a_tree_with_this_change_and_my_dropped_verifier": "81 run-steps, 76 passed, 1 failed (the wording of my own dropped mutation script, which the scope-claims check read as a claim of reach), 4 not runnable here (a secret, the network, a 20-minute step)"
+  },
+  "dropped": {
+    "what": "soccer_rank_resolved_comparison: a verdict over the probe's committed artifacts, its payload builder, an executor block, 88 new assertions (529 to 617) and a mutation script of 59 declared mutations",
+    "first_run_of_the_mutation_script": "54 of 59 caught; P13, C4, C7 and E9 survived and P19 crashed the check; all weak tests, none equivalent; second run 59 of 59",
+    "why": "the soccer session pushed fifa_rankings_resolve for the same claim at 23:23:27Z (9653a17c), before mine was pushed; BUILD-ON-A",
+    "their_work_read_with_the_repos_gates_on_5775b023": {"staged_verifier_check": "exit 0, 14 of 14 claims resolved locally", "staged_verdicts_check": "565 passed", "scope_claims": "0 wider", "their_mutation_script": "28 of 28", "siblings": "cfb 24, late-deficit 27, uefa 21, vendor-watch 37, nba-oncourt 122, all caught", "their_staged_verification_run": "48897450439 success"},
+    "patches_kept_in": "the session scratchpad only"
+  },
+  "ci_on_pushed_head": {
+    "status": "PENDING",
+    "runs": {"Repo guards": 48899886223, "Workflow YAML Gate": 48899886247},
+    "unblocked_when": "Repo guards 48899886223 completes (a green run takes 35 to 50 minutes now that no step is masked)",
+    "verify": "gh api repos/jeffunglesbee-create/field-relay-nba/actions/runs/48899886223/jobs --jq '.jobs[0].steps[] | select(.conclusion != \"success\") | [.number,.conclusion,.name]' prints nothing, and the step 'every document check runs whatever fails above it' is success"
+  },
+  "not_shown_rule_91": [
+    "only the six document-check scripts are covered; a red code or workflow check (the push-retry check, for one) still stops the steps after it, and that is the owner's to widen",
+    "the always() effect on a RED run was not exercised: no document check is red now, and making one red on main to watch the rest run was not done",
+    "this work spent no credits, made no request to the relay or the vendor, and changed nothing under src/"
+  ],
+  "genuine_residual": "the BSD session's src/ push (653563ef) failed its deploy gate at 21:23Z (run 48878778072) and has not been re-dispatched; the gate is green on 5775b023, and the dispatch is that session's"
+}

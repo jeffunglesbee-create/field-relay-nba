@@ -1,5 +1,14 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-11 (late; the owner's "Yes") — the three early document checks of `guards.yml` now always run, and a guard keeps it so; the verifier I was building for the soccer claim was dropped because the soccer session shipped one first
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · `.github/workflows/guards.yml` (three `if: always()` lines and one new step), `scripts/check-doc-checks-always-run.py`. No `src/`, no deploy, no credits.
+**Session doc:** outbox/cc-session-2026-12-04-window-fingerprint.md (section 21). Manifest: `outbox/guards-always-run-2026-12-11.json`.
+
+- **Built (`043ad20c`), Rule 89 artifacts:** `python3 scripts/check-doc-checks-always-run.py` exits 0 and prints `COVERAGE: 6 step(s)`; on main's file before the change it exited 1 and named the three steps; its self-test is 17 of 17, six of them mutations of the real file. Why: for 20 hours (00:46Z to 21:03Z on 12-11) one red document check skipped 47 later steps, and two of those were red as well.
+- **Dropped:** my own verdict for the staged rank-resolved claim (`soccer_rank_resolved_comparison`, 59 of 59 mutations caught). The soccer session pushed `fifa_rankings_resolve` first (`9653a17c`); I read it with the repo's gates (565 assertions, its mutation script 28 of 28, the siblings 24, 27, 21, 37 and 122) and left it. The two differ: theirs reads the route (at most one vendor request while the table is absent), mine read the probe's artifacts (none).
+- **Open, each with its unblock (Rule 74):** (1) CI read of `043ad20c`: `Repo guards` run 48899886223 must show every step run, with `every document check runs whatever fails above it` at `success`; a green run takes 35 to 50 minutes now that nothing is masked. Verify: `gh api repos/jeffunglesbee-create/field-relay-nba/actions/runs/48899886223/jobs --jq '.jobs[0].steps[] | select(.conclusion != "success") | [.number,.conclusion,.name]'` prints nothing. (2) The BSD session's `src/` push (`653563ef`) failed its deploy gate on the staged claim at 21:23Z and was not re-dispatched when this entry was written; the gate is green on `5775b023`. (3) A red code or workflow check still stops the steps after it; the owner's yes named the document checks only.
+
 ## SESSION CLOSE-OUT — 2026-12-11 (a verifier for the STAGED rank-resolved comparison) — Repo guards step "a staged claim names a verifier" was red on my own claim; fixed by code
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · `scripts/staged-verdicts.mjs`, `scripts/verify-staged-items.mjs` (check 20, `EXPECTED_CHECKS` 20), `scripts/staged-verdicts-check.mjs`, five mutation scripts, `deploy.yml` (one step), the CC-CMD's claim tag. No `src/`, no deploy, no D1 write.
