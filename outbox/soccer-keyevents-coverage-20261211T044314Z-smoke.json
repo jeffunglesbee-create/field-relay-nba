@@ -1,0 +1,1690 @@
+{
+ "stamp": "20261211T044314Z",
+ "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
+ "limit": 3,
+ "fingerprintArc": "[52,52,52,52,52,52,52,52,52,52,52,52,52,52,57,57,62,62,70]",
+ "totalsInD1": {
+  "A": 628,
+  "B1": 34,
+  "B2": 139,
+  "B3": 74,
+  "C": 15
+ },
+ "summary": {
+  "A": {
+   "rows": 3,
+   "read": 0,
+   "readFailed": 3,
+   "byAgreement": {
+    "agree": 0,
+    "empty_series_false_zero": 0,
+    "same_total_other_split": 0,
+    "short": 0,
+    "long": 0
+   },
+   "bySport": {
+    "EFL Cup": {
+     "rows": 3,
+     "read": 0,
+     "readFailed": 3,
+     "byAgreement": {}
+    }
+   },
+   "unmatchedKinds": {}
+  },
+  "B1": {
+   "rows": 3,
+   "read": 3,
+   "readFailed": 0,
+   "byAgreement": {
+    "empty_series_false_zero": 3,
+    "agree": 0,
+    "same_total_other_split": 0,
+    "short": 0,
+    "long": 0
+   },
+   "bySport": {
+    "UEFA Champions League": {
+     "rows": 1,
+     "read": 1,
+     "readFailed": 0,
+     "byAgreement": {
+      "empty_series_false_zero": 1
+     }
+    },
+    "UEFA Europa Conference League": {
+     "rows": 1,
+     "read": 1,
+     "readFailed": 0,
+     "byAgreement": {
+      "empty_series_false_zero": 1
+     }
+    },
+    "UEFA Europa League": {
+     "rows": 1,
+     "read": 1,
+     "readFailed": 0,
+     "byAgreement": {
+      "empty_series_false_zero": 1
+     }
+    }
+   },
+   "unmatchedKinds": {
+    "Kickoff|": 3,
+    "Penalty - Scored|": 3,
+    "Yellow Card|": 21,
+    "Halftime|": 3,
+    "Start 2nd Half|": 3,
+    "Substitution|": 28,
+    "End Regular Time|": 3
+   }
+  },
+  "B2": {
+   "rows": 3,
+   "read": 3,
+   "readFailed": 0,
+   "byAgreement": {
+    "agree": 3,
+    "empty_series_false_zero": 0,
+    "same_total_other_split": 0,
+    "short": 0,
+    "long": 0
+   },
+   "bySport": {
+    "UEFA Champions League": {
+     "rows": 1,
+     "read": 1,
+     "readFailed": 0,
+     "byAgreement": {
+      "agree": 1
+     }
+    },
+    "UEFA Europa League": {
+     "rows": 1,
+     "read": 1,
+     "readFailed": 0,
+     "byAgreement": {
+      "agree": 1
+     }
+    },
+    "UEFA Europa Conference League": {
+     "rows": 1,
+     "read": 1,
+     "readFailed": 0,
+     "byAgreement": {
+      "agree": 1
+     }
+    }
+   },
+   "unmatchedKinds": {}
+  },
+  "B3": {
+   "rows": 3,
+   "read": 3,
+   "readFailed": 0,
+   "byAgreement": {
+    "short": 1,
+    "agree": 2,
+    "empty_series_false_zero": 0,
+    "same_total_other_split": 0,
+    "long": 0
+   },
+   "bySport": {
+    "UEFA Champions League": {
+     "rows": 2,
+     "read": 2,
+     "readFailed": 0,
+     "byAgreement": {
+      "short": 1,
+      "agree": 1
+     }
+    },
+    "UEFA Europa League": {
+     "rows": 1,
+     "read": 1,
+     "readFailed": 0,
+     "byAgreement": {
+      "agree": 1
+     }
+    }
+   },
+   "unmatchedKinds": {
+    "Kickoff|": 1,
+    "Yellow Card|": 1,
+    "Halftime|": 1,
+    "Start 2nd Half|": 1,
+    "Substitution|": 8,
+    "Penalty - Scored|": 1,
+    "End Regular Time|": 1
+   }
+  },
+  "C": {
+   "rows": 15,
+   "read": 15,
+   "readFailed": 0,
+   "byAgreement": {
+    "agree": 12,
+    "short": 3,
+    "empty_series_false_zero": 0,
+    "same_total_other_split": 0,
+    "long": 0
+   },
+   "bySport": {
+    "EFL Cup": {
+     "rows": 3,
+     "read": 3,
+     "readFailed": 0,
+     "byAgreement": {
+      "agree": 3
+     }
+    },
+    "EFL Championship": {
+     "rows": 3,
+     "read": 3,
+     "readFailed": 0,
+     "byAgreement": {
+      "short": 1,
+      "agree": 2
+     }
+    },
+    "EFL Trophy": {
+     "rows": 3,
+     "read": 3,
+     "readFailed": 0,
+     "byAgreement": {
+      "agree": 2,
+      "short": 1
+     }
+    },
+    "Serie A": {
+     "rows": 3,
+     "read": 3,
+     "readFailed": 0,
+     "byAgreement": {
+      "agree": 3
+     }
+    },
+    "FA Cup": {
+     "rows": 3,
+     "read": 3,
+     "readFailed": 0,
+     "byAgreement": {
+      "agree": 2,
+      "short": 1
+     }
+    }
+   },
+   "unmatchedKinds": {
+    "Kickoff|": 1,
+    "Yellow Card|": 6,
+    "Halftime|": 1,
+    "Start 2nd Half|": 1,
+    "Substitution|": 25,
+    "Penalty - Scored|": 3,
+    "End Regular Time|": 1
+   }
+  }
+ },
+ "slugComparison": {
+  "pairs": 3,
+  "bothRead": 0,
+  "sameKeyEvents": 0,
+  "sameReconstruction": 0,
+  "correctOnly": 0,
+  "fifaOnly": 3,
+  "neither": 0
+ },
+ "rows": [
+  {
+   "arm": "A",
+   "sport": "EFL Cup",
+   "id": "EFL Cup_2026-08-07_boro_wrexham",
+   "date": "2026-08-07",
+   "event": "401881129",
+   "slug": "eng.league_cup",
+   "ok": false,
+   "error": "HTTP 403",
+   "status": 403,
+   "relayError": "espn-summary-path-not-whitelisted",
+   "cfRay": "IAD"
+  },
+  {
+   "arm": "A",
+   "sport": "EFL Cup",
+   "id": "EFL Cup_2026-08-07_wolves_portvale",
+   "date": "2026-08-07",
+   "event": "401880604",
+   "slug": "eng.league_cup",
+   "ok": false,
+   "error": "HTTP 403",
+   "status": 403,
+   "relayError": "espn-summary-path-not-whitelisted",
+   "cfRay": "IAD"
+  },
+  {
+   "arm": "A",
+   "sport": "EFL Cup",
+   "id": "EFL Cup_2026-08-07_wycombe_stevenage",
+   "date": "2026-08-07",
+   "event": "401880609",
+   "slug": "eng.league_cup",
+   "ok": false,
+   "error": "HTTP 403",
+   "status": 403,
+   "relayError": "espn-summary-path-not-whitelisted",
+   "cfRay": "IAD"
+  },
+  {
+   "arm": "B1",
+   "sport": "UEFA Champions League",
+   "id": "UEFA Champions League_2025-09-30_e757676",
+   "date": "2025-09-30",
+   "event": "757676",
+   "slug": "fifa.world",
+   "agreement": "empty_series_false_zero",
+   "stored": {
+    "home": 1,
+    "away": 0
+   },
+   "reconstructed": {
+    "home": 0,
+    "away": 0
+   },
+   "keyEvents": 22,
+   "scoringPlay": 1,
+   "scoringPlayMatchesStoredTotal": true,
+   "peakWithoutRankBonus": 70,
+   "kinds": [
+    {
+     "key": "Kickoff|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Penalty - Scored|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Yellow Card|",
+     "n": 8,
+     "countedByReader": false
+    },
+    {
+     "key": "Halftime|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Start 2nd Half|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Substitution|",
+     "n": 9,
+     "countedByReader": false
+    },
+    {
+     "key": "End Regular Time|",
+     "n": 1,
+     "countedByReader": false
+    }
+   ]
+  },
+  {
+   "arm": "B1",
+   "sport": "UEFA Europa Conference League",
+   "id": "UEFA Europa Conference League_2025-10-02_e757973",
+   "date": "2025-10-02",
+   "event": "757973",
+   "slug": "fifa.world",
+   "agreement": "empty_series_false_zero",
+   "stored": {
+    "home": 0,
+    "away": 1
+   },
+   "reconstructed": {
+    "home": 0,
+    "away": 0
+   },
+   "keyEvents": 17,
+   "scoringPlay": 1,
+   "scoringPlayMatchesStoredTotal": true,
+   "peakWithoutRankBonus": 70,
+   "kinds": [
+    {
+     "key": "Kickoff|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Halftime|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Start 2nd Half|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Yellow Card|",
+     "n": 2,
+     "countedByReader": false
+    },
+    {
+     "key": "Substitution|",
+     "n": 10,
+     "countedByReader": false
+    },
+    {
+     "key": "Penalty - Scored|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "End Regular Time|",
+     "n": 1,
+     "countedByReader": false
+    }
+   ]
+  },
+  {
+   "arm": "B1",
+   "sport": "UEFA Europa League",
+   "id": "UEFA Europa League_2025-10-23_e757841",
+   "date": "2025-10-23",
+   "event": "757841",
+   "slug": "fifa.world",
+   "agreement": "empty_series_false_zero",
+   "stored": {
+    "home": 1,
+    "away": 0
+   },
+   "reconstructed": {
+    "home": 0,
+    "away": 0
+   },
+   "keyEvents": 25,
+   "scoringPlay": 1,
+   "scoringPlayMatchesStoredTotal": true,
+   "peakWithoutRankBonus": 70,
+   "kinds": [
+    {
+     "key": "Kickoff|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Yellow Card|",
+     "n": 11,
+     "countedByReader": false
+    },
+    {
+     "key": "Penalty - Scored|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Halftime|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Start 2nd Half|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Substitution|",
+     "n": 9,
+     "countedByReader": false
+    },
+    {
+     "key": "End Regular Time|",
+     "n": 1,
+     "countedByReader": false
+    }
+   ]
+  },
+  {
+   "arm": "B2",
+   "sport": "UEFA Champions League",
+   "id": "UEFA Champions League_2025-09-17_e757659",
+   "date": "2025-09-17",
+   "event": "757659",
+   "slug": "fifa.world",
+   "agreement": "agree",
+   "stored": {
+    "home": 0,
+    "away": 0
+   },
+   "reconstructed": {
+    "home": 0,
+    "away": 0
+   },
+   "keyEvents": 20,
+   "scoringPlay": 0,
+   "scoringPlayMatchesStoredTotal": true,
+   "peakWithoutRankBonus": 70,
+   "kinds": [
+    {
+     "key": "Kickoff|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Yellow Card|",
+     "n": 5,
+     "countedByReader": false
+    },
+    {
+     "key": "Red Card|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Substitution|",
+     "n": 10,
+     "countedByReader": false
+    },
+    {
+     "key": "Halftime|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Start 2nd Half|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "End Regular Time|",
+     "n": 1,
+     "countedByReader": false
+    }
+   ]
+  },
+  {
+   "arm": "B2",
+   "sport": "UEFA Europa League",
+   "id": "UEFA Europa League_2025-09-24_e757797",
+   "date": "2025-09-24",
+   "event": "757797",
+   "slug": "fifa.world",
+   "agreement": "agree",
+   "stored": {
+    "home": 0,
+    "away": 0
+   },
+   "reconstructed": {
+    "home": 0,
+    "away": 0
+   },
+   "keyEvents": 16,
+   "scoringPlay": 0,
+   "scoringPlayMatchesStoredTotal": true,
+   "peakWithoutRankBonus": 70,
+   "kinds": [
+    {
+     "key": "Kickoff|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Yellow Card|",
+     "n": 4,
+     "countedByReader": false
+    },
+    {
+     "key": "Halftime|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Start 2nd Half|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Substitution|",
+     "n": 8,
+     "countedByReader": false
+    },
+    {
+     "key": "End Regular Time|",
+     "n": 1,
+     "countedByReader": false
+    }
+   ]
+  },
+  {
+   "arm": "B2",
+   "sport": "UEFA Europa Conference League",
+   "id": "UEFA Europa Conference League_2025-10-02_e757980",
+   "date": "2025-10-02",
+   "event": "757980",
+   "slug": "fifa.world",
+   "agreement": "agree",
+   "stored": {
+    "home": 0,
+    "away": 0
+   },
+   "reconstructed": {
+    "home": 0,
+    "away": 0
+   },
+   "keyEvents": 15,
+   "scoringPlay": 0,
+   "scoringPlayMatchesStoredTotal": true,
+   "peakWithoutRankBonus": 70,
+   "kinds": [
+    {
+     "key": "Kickoff|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Halftime|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Substitution|",
+     "n": 8,
+     "countedByReader": false
+    },
+    {
+     "key": "Start 2nd Half|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Yellow Card|",
+     "n": 3,
+     "countedByReader": false
+    },
+    {
+     "key": "End Regular Time|",
+     "n": 1,
+     "countedByReader": false
+    }
+   ]
+  },
+  {
+   "arm": "B3",
+   "sport": "UEFA Champions League",
+   "id": "UEFA Champions League_2025-09-16_e757656",
+   "date": "2025-09-16",
+   "event": "757656",
+   "slug": "fifa.world",
+   "agreement": "short",
+   "stored": {
+    "home": 4,
+    "away": 4
+   },
+   "reconstructed": {
+    "home": 4,
+    "away": 3
+   },
+   "keyEvents": 21,
+   "scoringPlay": 8,
+   "scoringPlayMatchesStoredTotal": true,
+   "peakWithoutRankBonus": 78,
+   "kinds": [
+    {
+     "key": "Kickoff|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Yellow Card|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Halftime|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Start 2nd Half|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Goal|",
+     "n": 6,
+     "countedByReader": true
+    },
+    {
+     "key": "Substitution|",
+     "n": 8,
+     "countedByReader": false
+    },
+    {
+     "key": "Penalty - Scored|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Goal - Header|",
+     "n": 1,
+     "countedByReader": true
+    },
+    {
+     "key": "End Regular Time|",
+     "n": 1,
+     "countedByReader": false
+    }
+   ]
+  },
+  {
+   "arm": "B3",
+   "sport": "UEFA Champions League",
+   "id": "UEFA Champions League_2025-10-01_e757683",
+   "date": "2025-10-01",
+   "event": "757683",
+   "slug": "fifa.world",
+   "agreement": "agree",
+   "stored": {
+    "home": 4,
+    "away": 1
+   },
+   "reconstructed": {
+    "home": 4,
+    "away": 1
+   },
+   "keyEvents": 22,
+   "scoringPlay": 5,
+   "scoringPlayMatchesStoredTotal": true,
+   "peakWithoutRankBonus": 52,
+   "kinds": [
+    {
+     "key": "Kickoff|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Goal|",
+     "n": 5,
+     "countedByReader": true
+    },
+    {
+     "key": "Yellow Card|",
+     "n": 3,
+     "countedByReader": false
+    },
+    {
+     "key": "Halftime|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Substitution|",
+     "n": 10,
+     "countedByReader": false
+    },
+    {
+     "key": "Start 2nd Half|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "End Regular Time|",
+     "n": 1,
+     "countedByReader": false
+    }
+   ]
+  },
+  {
+   "arm": "B3",
+   "sport": "UEFA Europa League",
+   "id": "UEFA Europa League_2025-10-02_e757824",
+   "date": "2025-10-02",
+   "event": "757824",
+   "slug": "fifa.world",
+   "agreement": "agree",
+   "stored": {
+    "home": 3,
+    "away": 1
+   },
+   "reconstructed": {
+    "home": 3,
+    "away": 1
+   },
+   "keyEvents": 23,
+   "scoringPlay": 4,
+   "scoringPlayMatchesStoredTotal": true,
+   "peakWithoutRankBonus": 60,
+   "kinds": [
+    {
+     "key": "Kickoff|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Goal|",
+     "n": 3,
+     "countedByReader": true
+    },
+    {
+     "key": "Yellow Card|",
+     "n": 5,
+     "countedByReader": false
+    },
+    {
+     "key": "Goal - Header|",
+     "n": 1,
+     "countedByReader": true
+    },
+    {
+     "key": "Halftime|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Start 2nd Half|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Substitution|",
+     "n": 10,
+     "countedByReader": false
+    },
+    {
+     "key": "End Regular Time|",
+     "n": 1,
+     "countedByReader": false
+    }
+   ]
+  },
+  {
+   "arm": "C",
+   "sport": "EFL Cup",
+   "id": "EFL Cup_2026-08-07_boro_wrexham",
+   "date": "2026-08-07",
+   "event": "401881129",
+   "slug": "fifa.world",
+   "agreement": "agree",
+   "stored": {
+    "home": 1,
+    "away": 0
+   },
+   "reconstructed": {
+    "home": 1,
+    "away": 0
+   },
+   "keyEvents": 19,
+   "scoringPlay": 1,
+   "scoringPlayMatchesStoredTotal": true,
+   "peakWithoutRankBonus": 52,
+   "kinds": [
+    {
+     "key": "Kickoff|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Yellow Card|",
+     "n": 5,
+     "countedByReader": false
+    },
+    {
+     "key": "Halftime|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Start 2nd Half|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Goal - Volley|",
+     "n": 1,
+     "countedByReader": true
+    },
+    {
+     "key": "Substitution|",
+     "n": 9,
+     "countedByReader": false
+    },
+    {
+     "key": "End Regular Time|",
+     "n": 1,
+     "countedByReader": false
+    }
+   ]
+  },
+  {
+   "arm": "C",
+   "sport": "EFL Cup",
+   "id": "EFL Cup_2026-08-07_wolves_portvale",
+   "date": "2026-08-07",
+   "event": "401880604",
+   "slug": "fifa.world",
+   "agreement": "agree",
+   "stored": {
+    "home": 3,
+    "away": 0
+   },
+   "reconstructed": {
+    "home": 3,
+    "away": 0
+   },
+   "keyEvents": 28,
+   "scoringPlay": 3,
+   "scoringPlayMatchesStoredTotal": true,
+   "peakWithoutRankBonus": 52,
+   "kinds": [
+    {
+     "key": "Kickoff|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Start Delay|",
+     "n": 4,
+     "countedByReader": false
+    },
+    {
+     "key": "End Delay|",
+     "n": 4,
+     "countedByReader": false
+    },
+    {
+     "key": "Goal|",
+     "n": 2,
+     "countedByReader": true
+    },
+    {
+     "key": "Yellow Card|",
+     "n": 2,
+     "countedByReader": false
+    },
+    {
+     "key": "Goal - Header|",
+     "n": 1,
+     "countedByReader": true
+    },
+    {
+     "key": "Halftime|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Start 2nd Half|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Penalty - Saved|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Substitution|",
+     "n": 10,
+     "countedByReader": false
+    },
+    {
+     "key": "End Regular Time|",
+     "n": 1,
+     "countedByReader": false
+    }
+   ]
+  },
+  {
+   "arm": "C",
+   "sport": "EFL Cup",
+   "id": "EFL Cup_2026-08-07_wycombe_stevenage",
+   "date": "2026-08-07",
+   "event": "401880609",
+   "slug": "fifa.world",
+   "agreement": "agree",
+   "stored": {
+    "home": 1,
+    "away": 2
+   },
+   "reconstructed": {
+    "home": 1,
+    "away": 2
+   },
+   "keyEvents": 24,
+   "scoringPlay": 3,
+   "scoringPlayMatchesStoredTotal": true,
+   "peakWithoutRankBonus": 63,
+   "kinds": [
+    {
+     "key": "Kickoff|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Yellow Card|",
+     "n": 6,
+     "countedByReader": false
+    },
+    {
+     "key": "Goal|",
+     "n": 2,
+     "countedByReader": true
+    },
+    {
+     "key": "Halftime|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Start 2nd Half|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Start Delay|",
+     "n": 2,
+     "countedByReader": false
+    },
+    {
+     "key": "End Delay|",
+     "n": 2,
+     "countedByReader": false
+    },
+    {
+     "key": "Substitution|",
+     "n": 7,
+     "countedByReader": false
+    },
+    {
+     "key": "Goal - Header|",
+     "n": 1,
+     "countedByReader": true
+    },
+    {
+     "key": "End Regular Time|",
+     "n": 1,
+     "countedByReader": false
+    }
+   ]
+  },
+  {
+   "arm": "C",
+   "sport": "EFL Championship",
+   "id": "EFL Championship_2026-08-14_e401880340",
+   "date": "2026-08-14",
+   "event": "401880340",
+   "slug": "fifa.world",
+   "agreement": "short",
+   "stored": {
+    "home": 2,
+    "away": 2
+   },
+   "reconstructed": {
+    "home": 1,
+    "away": 2
+   },
+   "keyEvents": 22,
+   "scoringPlay": 4,
+   "scoringPlayMatchesStoredTotal": true,
+   "peakWithoutRankBonus": 52,
+   "kinds": [
+    {
+     "key": "Kickoff|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Goal|",
+     "n": 2,
+     "countedByReader": true
+    },
+    {
+     "key": "Goal - Header|",
+     "n": 1,
+     "countedByReader": true
+    },
+    {
+     "key": "Yellow Card|",
+     "n": 4,
+     "countedByReader": false
+    },
+    {
+     "key": "Halftime|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Start 2nd Half|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Substitution|",
+     "n": 10,
+     "countedByReader": false
+    },
+    {
+     "key": "Penalty - Scored|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "End Regular Time|",
+     "n": 1,
+     "countedByReader": false
+    }
+   ]
+  },
+  {
+   "arm": "C",
+   "sport": "EFL Championship",
+   "id": "EFL Championship_2026-08-15_e401880332",
+   "date": "2026-08-15",
+   "event": "401880332",
+   "slug": "fifa.world",
+   "agreement": "agree",
+   "stored": {
+    "home": 0,
+    "away": 0
+   },
+   "reconstructed": {
+    "home": 0,
+    "away": 0
+   },
+   "keyEvents": 17,
+   "scoringPlay": 0,
+   "scoringPlayMatchesStoredTotal": true,
+   "peakWithoutRankBonus": 70,
+   "kinds": [
+    {
+     "key": "Kickoff|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Halftime|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Start 2nd Half|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Substitution|",
+     "n": 9,
+     "countedByReader": false
+    },
+    {
+     "key": "Start Delay|",
+     "n": 2,
+     "countedByReader": false
+    },
+    {
+     "key": "End Delay|",
+     "n": 2,
+     "countedByReader": false
+    },
+    {
+     "key": "End Regular Time|",
+     "n": 1,
+     "countedByReader": false
+    }
+   ]
+  },
+  {
+   "arm": "C",
+   "sport": "EFL Championship",
+   "id": "EFL Championship_2026-08-15_e401880333",
+   "date": "2026-08-15",
+   "event": "401880333",
+   "slug": "fifa.world",
+   "agreement": "agree",
+   "stored": {
+    "home": 1,
+    "away": 2
+   },
+   "reconstructed": {
+    "home": 1,
+    "away": 2
+   },
+   "keyEvents": 28,
+   "scoringPlay": 3,
+   "scoringPlayMatchesStoredTotal": true,
+   "peakWithoutRankBonus": 52,
+   "kinds": [
+    {
+     "key": "Kickoff|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Start Delay|",
+     "n": 4,
+     "countedByReader": false
+    },
+    {
+     "key": "End Delay|",
+     "n": 4,
+     "countedByReader": false
+    },
+    {
+     "key": "Goal|",
+     "n": 3,
+     "countedByReader": true
+    },
+    {
+     "key": "Yellow Card|",
+     "n": 4,
+     "countedByReader": false
+    },
+    {
+     "key": "Halftime|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Substitution|",
+     "n": 9,
+     "countedByReader": false
+    },
+    {
+     "key": "Start 2nd Half|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "End Regular Time|",
+     "n": 1,
+     "countedByReader": false
+    }
+   ]
+  },
+  {
+   "arm": "C",
+   "sport": "EFL Trophy",
+   "id": "EFL Trophy_2026-08-18_barnet_arsenalu21",
+   "date": "2026-08-18",
+   "event": "401906383",
+   "slug": "fifa.world",
+   "agreement": "agree",
+   "stored": {
+    "home": 5,
+    "away": 1
+   },
+   "reconstructed": {
+    "home": 5,
+    "away": 1
+   },
+   "keyEvents": 17,
+   "scoringPlay": 6,
+   "scoringPlayMatchesStoredTotal": true,
+   "peakWithoutRankBonus": 52,
+   "kinds": [
+    {
+     "key": "Goal|",
+     "n": 5,
+     "countedByReader": true
+    },
+    {
+     "key": "Yellow Card|",
+     "n": 3,
+     "countedByReader": false
+    },
+    {
+     "key": "Own Goal|",
+     "n": 1,
+     "countedByReader": true
+    },
+    {
+     "key": "Substitution|",
+     "n": 8,
+     "countedByReader": false
+    }
+   ]
+  },
+  {
+   "arm": "C",
+   "sport": "EFL Trophy",
+   "id": "EFL Trophy_2026-08-18_leytonorient_wimbledon",
+   "date": "2026-08-18",
+   "event": "401906384",
+   "slug": "fifa.world",
+   "agreement": "agree",
+   "stored": {
+    "home": 1,
+    "away": 1
+   },
+   "reconstructed": {
+    "home": 1,
+    "away": 1
+   },
+   "keyEvents": 18,
+   "scoringPlay": 2,
+   "scoringPlayMatchesStoredTotal": true,
+   "peakWithoutRankBonus": 62,
+   "kinds": [
+    {
+     "key": "Goal|",
+     "n": 2,
+     "countedByReader": true
+    },
+    {
+     "key": "Substitution|",
+     "n": 12,
+     "countedByReader": false
+    },
+    {
+     "key": "Yellow Card|",
+     "n": 4,
+     "countedByReader": false
+    }
+   ]
+  },
+  {
+   "arm": "C",
+   "sport": "EFL Trophy",
+   "id": "EFL Trophy_2026-08-18_northampton_brightonu21",
+   "date": "2026-08-18",
+   "event": "401906266",
+   "slug": "fifa.world",
+   "agreement": "short",
+   "stored": {
+    "home": 0,
+    "away": 3
+   },
+   "reconstructed": {
+    "home": 0,
+    "away": 2
+   },
+   "keyEvents": 11,
+   "scoringPlay": 3,
+   "scoringPlayMatchesStoredTotal": true,
+   "peakWithoutRankBonus": 52,
+   "kinds": [
+    {
+     "key": "Goal|",
+     "n": 2,
+     "countedByReader": true
+    },
+    {
+     "key": "Yellow Card|",
+     "n": 2,
+     "countedByReader": false
+    },
+    {
+     "key": "Substitution|",
+     "n": 6,
+     "countedByReader": false
+    },
+    {
+     "key": "Penalty - Scored|",
+     "n": 1,
+     "countedByReader": false
+    }
+   ]
+  },
+  {
+   "arm": "C",
+   "sport": "Serie A",
+   "id": "Serie A_2026-08-22_genoa_napoli",
+   "date": "2026-08-22",
+   "event": "401874929",
+   "slug": "fifa.world",
+   "agreement": "agree",
+   "stored": {
+    "home": 0,
+    "away": 2
+   },
+   "reconstructed": {
+    "home": 0,
+    "away": 2
+   },
+   "keyEvents": 27,
+   "scoringPlay": 2,
+   "scoringPlayMatchesStoredTotal": true,
+   "peakWithoutRankBonus": 62,
+   "kinds": [
+    {
+     "key": "Kickoff|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Halftime|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Start 2nd Half|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Yellow Card|",
+     "n": 3,
+     "countedByReader": false
+    },
+    {
+     "key": "Substitution|",
+     "n": 10,
+     "countedByReader": false
+    },
+    {
+     "key": "Start Delay|",
+     "n": 4,
+     "countedByReader": false
+    },
+    {
+     "key": "End Delay|",
+     "n": 4,
+     "countedByReader": false
+    },
+    {
+     "key": "Goal|",
+     "n": 2,
+     "countedByReader": true
+    },
+    {
+     "key": "End Regular Time|",
+     "n": 1,
+     "countedByReader": false
+    }
+   ]
+  },
+  {
+   "arm": "C",
+   "sport": "Serie A",
+   "id": "Serie A_2026-08-22_intermilan_monza",
+   "date": "2026-08-22",
+   "event": "401874931",
+   "slug": "fifa.world",
+   "agreement": "agree",
+   "stored": {
+    "home": 4,
+    "away": 1
+   },
+   "reconstructed": {
+    "home": 4,
+    "away": 1
+   },
+   "keyEvents": 31,
+   "scoringPlay": 5,
+   "scoringPlayMatchesStoredTotal": true,
+   "peakWithoutRankBonus": 52,
+   "kinds": [
+    {
+     "key": "Kickoff|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Goal|",
+     "n": 5,
+     "countedByReader": true
+    },
+    {
+     "key": "Start Delay|",
+     "n": 4,
+     "countedByReader": false
+    },
+    {
+     "key": "End Delay|",
+     "n": 4,
+     "countedByReader": false
+    },
+    {
+     "key": "Yellow Card|",
+     "n": 4,
+     "countedByReader": false
+    },
+    {
+     "key": "Halftime|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Start 2nd Half|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Substitution|",
+     "n": 10,
+     "countedByReader": false
+    },
+    {
+     "key": "End Regular Time|",
+     "n": 1,
+     "countedByReader": false
+    }
+   ]
+  },
+  {
+   "arm": "C",
+   "sport": "Serie A",
+   "id": "Serie A_2026-08-22_parma_cagliari",
+   "date": "2026-08-22",
+   "event": "401874747",
+   "slug": "fifa.world",
+   "agreement": "agree",
+   "stored": {
+    "home": 0,
+    "away": 1
+   },
+   "reconstructed": {
+    "home": 0,
+    "away": 1
+   },
+   "keyEvents": 29,
+   "scoringPlay": 1,
+   "scoringPlayMatchesStoredTotal": true,
+   "peakWithoutRankBonus": 57,
+   "kinds": [
+    {
+     "key": "Kickoff|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Yellow Card|",
+     "n": 2,
+     "countedByReader": false
+    },
+    {
+     "key": "Start Delay|",
+     "n": 6,
+     "countedByReader": false
+    },
+    {
+     "key": "End Delay|",
+     "n": 6,
+     "countedByReader": false
+    },
+    {
+     "key": "Halftime|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Start 2nd Half|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Substitution|",
+     "n": 10,
+     "countedByReader": false
+    },
+    {
+     "key": "Goal|",
+     "n": 1,
+     "countedByReader": true
+    },
+    {
+     "key": "End Regular Time|",
+     "n": 1,
+     "countedByReader": false
+    }
+   ]
+  },
+  {
+   "arm": "C",
+   "sport": "FA Cup",
+   "id": "FA Cup_2026-11-06_e401931085",
+   "date": "2026-11-06",
+   "event": "401931085",
+   "slug": "fifa.world",
+   "agreement": "agree",
+   "stored": {
+    "home": 2,
+    "away": 0
+   },
+   "reconstructed": {
+    "home": 2,
+    "away": 0
+   },
+   "keyEvents": 16,
+   "scoringPlay": 2,
+   "scoringPlayMatchesStoredTotal": true,
+   "peakWithoutRankBonus": 52,
+   "kinds": [
+    {
+     "key": "Yellow Card|",
+     "n": 5,
+     "countedByReader": false
+    },
+    {
+     "key": "Goal|",
+     "n": 2,
+     "countedByReader": true
+    },
+    {
+     "key": "Substitution|",
+     "n": 8,
+     "countedByReader": false
+    },
+    {
+     "key": "Penalty - Missed|",
+     "n": 1,
+     "countedByReader": false
+    }
+   ]
+  },
+  {
+   "arm": "C",
+   "sport": "FA Cup",
+   "id": "FA Cup_2026-11-06_e401931109",
+   "date": "2026-11-06",
+   "event": "401931109",
+   "slug": "fifa.world",
+   "agreement": "agree",
+   "stored": {
+    "home": 2,
+    "away": 4
+   },
+   "reconstructed": {
+    "home": 2,
+    "away": 4
+   },
+   "keyEvents": 24,
+   "scoringPlay": 6,
+   "scoringPlayMatchesStoredTotal": true,
+   "peakWithoutRankBonus": 52,
+   "kinds": [
+    {
+     "key": "Kickoff|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Goal|",
+     "n": 5,
+     "countedByReader": true
+    },
+    {
+     "key": "Yellow Card|",
+     "n": 2,
+     "countedByReader": false
+    },
+    {
+     "key": "Halftime|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Substitution|",
+     "n": 8,
+     "countedByReader": false
+    },
+    {
+     "key": "Start 2nd Half|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Goal - Header|",
+     "n": 1,
+     "countedByReader": true
+    },
+    {
+     "key": "Start Delay|",
+     "n": 2,
+     "countedByReader": false
+    },
+    {
+     "key": "End Delay|",
+     "n": 2,
+     "countedByReader": false
+    },
+    {
+     "key": "End Regular Time|",
+     "n": 1,
+     "countedByReader": false
+    }
+   ]
+  },
+  {
+   "arm": "C",
+   "sport": "FA Cup",
+   "id": "FA Cup_2026-11-07_e401931081",
+   "date": "2026-11-07",
+   "event": "401931081",
+   "slug": "fifa.world",
+   "agreement": "short",
+   "stored": {
+    "home": 4,
+    "away": 3
+   },
+   "reconstructed": {
+    "home": 4,
+    "away": 2
+   },
+   "keyEvents": 16,
+   "scoringPlay": 7,
+   "scoringPlayMatchesStoredTotal": true,
+   "peakWithoutRankBonus": 52,
+   "kinds": [
+    {
+     "key": "Penalty - Scored|",
+     "n": 1,
+     "countedByReader": false
+    },
+    {
+     "key": "Goal|",
+     "n": 6,
+     "countedByReader": true
+    },
+    {
+     "key": "Substitution|",
+     "n": 9,
+     "countedByReader": false
+    }
+   ]
+  }
+ ]
+}
