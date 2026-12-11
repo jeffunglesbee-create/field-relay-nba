@@ -29,7 +29,7 @@ gh api -X POST repos/jeffunglesbee-create/field-relay-nba/actions/workflows/bsd-
 
 `node scripts/check-bsd-club-capture-leagues.mjs` exits 0 with the two-request pin and `node scripts/mutate-bsd-club-capture-leagues.mjs` catches every mutation including the new one; `grep -c "'momentum'" src/index.js` reads 0 at the pushed commit; and the task 4 probe shows a captured match whose `stats.json` carries a non-empty `momentum` series. "Deploy succeeded" is not the done condition.
 
-## Found 2026-12-11 20:50Z by the daily read: the relay's deploy gates are red at `10d3de6d`, read this before Task 2's push
+## Found 2026-12-11 20:40Z by the daily read: the relay's deploy gates are red at `10d3de6d`, read this before Task 2's push
 
 `deploy.yml` runs three checks as blocking steps before `wrangler deploy`, and all three fail on `main` now, so a push that touches `src/**` stops before the deploy step. No such push has landed since the red began (the last deploy was 12-09). Two of the three come from this CC-CMD's own commits and the third is another session's. The evidence, the commands and the full list (five red checks in `guards.yml`, 47 of its steps skipped since 00:46Z) are in section 20 of `outbox/cc-session-2026-12-04-window-fingerprint.md`. No ruling or task above is touched.
 
