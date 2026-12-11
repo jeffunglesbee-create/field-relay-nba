@@ -1,5 +1,17 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-11 (soccer keyEvents coverage) — 531 of the 628 NotScored soccer finals rebuild exactly from ESPN's key events; every one of the 145 that do not is short by its `Penalty - Scored` count, a type the backfill's goal filter drops; the fix is specified and waits on the owner
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · `scripts/` (a read-only probe and its self-test), one `guards.yml` step, two workflows' result commits and docs; no `src/`, no deploy, no D1 write.
+**Session doc:** outbox/cc-session-2026-12-11-soccer-keyevents-coverage.md. Specs: docs/CC-CMD-2026-12-11-soccer-classifier-and-goal-tally-guard.md (Task 1 DONE, Task 2 not started) and docs/CC-CMD-2026-12-11-empty-series-scores-in-scored-soccer.md (Task 1 DONE, Task 1b unblocked and not built).
+
+- **Relay contract (Rule 65):** none changed. **Client consumer:** none. **Integration status:** not applicable; nothing is served differently.
+- **Measured (Rule 89 artifact):** run 48715527315, `outbox/soccer-keyevents-coverage-20261211T044458Z.json`: arm A 628 of 628 read, 531 agree, 90 short, 7 empty-series; arm B1 34 of 34, 33 empty-series; arm B2 139 of 139 agree (the control); arm B3 a 1-in-30 sample of 74, 59 agree, 15 short (a sample rate, not a count); `scoringPlay` equals the stored total in 875 of 875. All 145 non-agreeing rows are short by exactly their `Penalty - Scored` count; no agreeing row carries one. The relay refuses `eng.league_cup` (403, 12 of 12), because `espnSummaryAllowed` has no underscore in the league segment; `fifa.world` read all 628 and matched the own slug in 48 of 48 pairs.
+- **Decisions for the owner (first CC-CMD, Task 2):** D1 fix the goal filter (recommended yes; with the guard alone every game with a converted penalty defers); D2 slugs (recommended unchanged); D3 the defer policy against `/archive/drama-missing`'s 20-row window; D4 rows already stored (Rule 45, the `'326` compute-once basis; nothing is reset, the 628 stay NotScored).
+- **Open, each with its unblock (Rule 74):** (1) Task 2 build: waits on D1 to D3; verify with the laboratory harness and a re-dispatched `probe-soccer-keyevents-coverage.yml` whose arm A shows `short` and `empty_series_false_zero` at 0. (2) Task 1b: unblocked, not built; whether the stored arcs of the 15 `short` B3 rows equal the current reader's (`storedArcEqualsCurrentReader`, 15 of 15). (3) field-laboratory's NotScored CC-CMD does not yet carry the 531-of-628 result.
+- **CI:** `Repo guards` on `main` was already red before this session (from `280f1c0f9`); `check-doc-citations` (11 bare against 9) and the CC-CMD status ratchet (332 against 331) are red on the clean tree and were not touched (Rule 69).
+- **Rule 45:** nothing assessed; the compute-once question for re-scoring stored rows is flagged for the owner and counsel.
+
 ## SESSION CLOSE-OUT — 2026-12-10 (`Net it`, and the AFL probe) — the site-drift watch sets witnessed degrade-open credits against the gap before it judges; the AFL cause was the fill's noon query hour, and the fill now asks AFL at 00:00Z
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · `scripts/` and two workflows changed, no `src/`, no deploy. 520 credits spent on AFL: 20 on the probe (two fetches of 10) and 500 on the purchase the owner named (`go 500`); none by the netting or by the AFL fix itself.
