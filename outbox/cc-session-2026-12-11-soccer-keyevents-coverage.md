@@ -51,7 +51,7 @@ Coverage (Rule 91): arm A **628 of 628** read; B1 **34 of 34**; B2 **139 of 139*
 
 - `scripts/check-doc-citations.mjs`: 11 bare citations against a budget of 9 (the extra two are in `outbox/cc-session-2026-12-05-bsd-conference-league-id.md`), plus anchored citations that drifted. Neither new CC-CMD adds one.
 - `scripts/cc-cmd-status-check.mjs`, repo-wide: 332 CC-CMDs without a Status against a budget of 331. Neither new CC-CMD is in that set.
-- `Repo guards` on `main` was red before this session's first push (from `280f1c0f9`, 2026-12-11 00:44Z). The step that runs this session's self-test is separate.
+- `Repo guards` on `main` was red before this session's first push (from `280f1c0f9`, 2026-12-11 00:44Z). Read on run 48716551891 (the push of `53b281d7d`): this session's own step (the keyEvents self-test) passed; three steps failed: the anchored-citation check and the CC-CMD status ratchet (both as above, neither new CC-CMD in their output), and the absence-collapse ratchet, **which was partly this session's**: `|| ''` 57 over a baseline of 56 was the probe's own `(res.headers.get('cf-ray') || '')`, and `|| []` 200 over 199 is `scripts/bsd-momentum-probe.mjs`, another session's file, untouched here. An earlier note in this session that every red step predated it was wrong for that step. The probe's site is fixed in `1139e4bf9` (read once, an absent header stays null) and reproduced both ways with the ratchet's own script before and after; the `bsd-momentum-probe.mjs` site is not fixed (Rule 69).
 
 ## Relay contract / client consumer / integration status (Rule 65)
 
