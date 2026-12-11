@@ -484,7 +484,7 @@ jobs:
           node scripts/check-bsd-join-window-timing.mjs
 
       # docs/CC-CMD-2026-08-08-efl-carabao-cup-coverage.md, "Addendum 2026-11-26": which BSD leagues the club-league endgame capture reaches (the Carabao Cup, league 40, since that day)
-      # and what a match costs. The real functions are cut out of src/index.js and run against a scripted live feed and a recording R2; 17 mutations, each of which must turn it red.
+      # and what a match costs (two BSD requests per tick since 2026-12-11, docs/CC-CMD-2026-12-11-bsd-momentum-capture-dead-request.md). The real functions are cut out of src/index.js and run against a scripted live feed and a recording R2; 26 mutations, each of which must turn it red.
       - name: The BSD club-league capture reaches the leagues it should, at the cost it should
         run: |
           node scripts/check-bsd-club-capture-leagues.mjs

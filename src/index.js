@@ -1524,9 +1524,10 @@ const V2_LEAGUES = {
     // 2026-11-26: BSD's league list (outbox/bsd-leagues-2026-11-04*.json) holds "Carabao Cup
     // (England)" as league 40, so it is 40 now, on the owner's "capture the Carabao Cup": the BSD
     // club-league endgame capture (runBSDClubLeagueEndgameCapture, via BSD_LEAGUE_ID_TO_SLUG)
-    // writes momentum, incidents and stats of a match in its 80-120 minute window to R2 under
-    // bsd/eflcup/<bsd event id>/, three BSD requests per match per */5 tick (the one /live/ read
-    // is made anyway). The EFL Trophy has no BSD league. docs/CC-CMD-2026-08-08-efl-carabao-cup-coverage.md,
+    // writes incidents and stats (the momentum series is inside stats) of a match in its 80-120
+    // minute window to R2 under bsd/eflcup/<bsd event id>/, two BSD requests per match per */5 tick
+    // (the one /live/ read is made anyway; it was three until 2026-12-11, when the /momentum/
+    // request, which BSD answers 404, was removed). The EFL Trophy has no BSD league. docs/CC-CMD-2026-08-08-efl-carabao-cup-coverage.md,
     // "Addendum 2026-11-26"; scripts/check-bsd-club-capture-leagues.mjs pins the map and the cost.
     // Cup caveat: ties for round N+1 do not exist in ESPN until round N
     // resolves (probed 2026-08-08 -- the Aug 26-Sep 2 window returned
@@ -2967,8 +2968,8 @@ async function captureWithRetry(url, r2Key, env, meta,
 
 // BSD WC endgame capture — called from scheduled() every 5 min during WC window.
 // Polls BSD live events for WC games (league_id 27) at current_minute >= 83.
-// Captures all 4 endpoints to R2, overwriting on each tick.
-// Primary mechanism for preserving momentum + average-positions before game-final.
+// Captures incidents and stats to R2 (average-positions.json from stats when populated), overwriting on each tick.
+// Primary mechanism for preserving the /stats/ momentum series + average positions before game-final.
 // WC league_id = 27 confirmed 2026-06-25 (Ecuador vs Germany + Curaçao group).
 async function runBSDEndgameCapture(env) {
     if (!env?.FIELD_DATA || !env?.BSD_API_TOKEN) return;
@@ -3046,7 +3047,10 @@ async function runBSDEndgameCapture(env) {
         };
         const bsdBase = 'https://sports.bzzoiro.com';
         await Promise.allSettled([
-            ...['momentum', 'incidents'].map(
+            // No /momentum/ request: BSD answers it 404 (9 of 9 finished events and 4 live
+            // events in two leagues, 2026-12-11; docs/CC-CMD-2026-12-11-bsd-momentum-
+            // capture-dead-request.md). The momentum series is inside the /stats/ body.
+            ...['incidents'].map(
                 async type => captureWithRetry(
                     `${bsdBase}/api/v2/events/${bsdId}/${type}/`,
                     `${prefix}/${type}.json`,
@@ -3256,7 +3260,8 @@ async function runBSDClubLeagueEndgameCapture(env) {
         };
         const bsdBase = 'https://sports.bzzoiro.com';
         await Promise.allSettled([
-            ...['momentum', 'incidents'].map(
+            // No /momentum/ request (see runBSDEndgameCapture): two requests per match per tick.
+            ...['incidents'].map(
                 async type => captureWithRetry(
                     `${bsdBase}/api/v2/events/${bsdId}/${type}/`,
                     `${prefix}/${type}.json`,
@@ -3329,8 +3334,11 @@ async function writeWCResult(db, game, env, ctx) {
             const bsdId    = game.bsdEventId;
             const r2Prefix = `bsd/wc26/${bsdId}`;
 
-            // Post-final capture with retry. Momentum + average-positions typically
-            // 404 immediately at game-final; captureWithRetry handles that gracefully.
+            // Post-final capture with retry. /momentum/ and /average-positions/ are not
+            // requested: BSD answers both 404 (9 of 9 finished events for each, 4 live events
+            // for /momentum/ and 3 for /average-positions/, 2026-12-11), and a request that
+            // never answers 200 costs seven attempts. The series and the positions are inside
+            // /stats/ (average-positions.json is written from it by _bsdCaptureStatsWithAvgPositions).
             // Primary coverage is via runBSDEndgameCapture (cron at 83'+88').
             // This is the defensive backstop for incidents + stats post-final window.
             const meta = {
@@ -3340,7 +3348,7 @@ async function writeWCResult(db, game, env, ctx) {
                 source:  'write-wc-result',
             };
             const bsdBase = 'https://sports.bzzoiro.com';
-            const captures = ['momentum', 'stats', 'incidents', 'average-positions'].map(
+            const captures = ['stats', 'incidents'].map(
                 async type => captureWithRetry(
                     `${bsdBase}/api/v2/events/${bsdId}/${type}/`,
                     `${r2Prefix}/${type}.json`,

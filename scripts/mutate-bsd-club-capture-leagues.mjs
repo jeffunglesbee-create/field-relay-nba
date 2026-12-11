@@ -12,7 +12,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const MIN_ASSERTIONS = 12;
+const MIN_ASSERTIONS = 18;
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(dir, '..');
 const CHECK = path.join(dir, 'check-bsd-club-capture-leagues.mjs');
@@ -33,8 +33,14 @@ const MUTANTS = [
   M('a match before minute 80 is captured', 'return (e.current_minute || 0) >= 80;', 'return (e.current_minute || 0) >= 0;', 2, 2),
   M('the fallback window opens at kickoff', 'return elapsedMin >= 80 && elapsedMin <= 120;', 'return elapsedMin >= 0 && elapsedMin <= 120;', 2, 2),
   M('the fallback window never closes', 'return elapsedMin >= 80 && elapsedMin <= 120;', 'return elapsedMin >= 80;', 2, 2),
-  M('incidents are not captured', "...['momentum', 'incidents'].map(", "...['momentum'].map(", 2, 2),
-  M('a fourth request per match', "...['momentum', 'incidents'].map(", "...['momentum', 'incidents', 'momentum'].map(", 2, 2),
+  M('incidents are not captured', "...['incidents'].map(", "...[].map(", 2, 2),
+  M('World Cup: incidents are not captured', "...['incidents'].map(", "...[].map(", 2, 1),
+  M('a third request per match (a second incidents request)', "...['incidents'].map(", "...['incidents', 'incidents'].map(", 2, 2),
+  M('the dead /momentum/ request is put back in the club capture', "...['incidents'].map(", "...['momentum', 'incidents'].map(", 2, 2),
+  M('the dead /momentum/ request is put back in the World Cup capture', "...['incidents'].map(", "...['momentum', 'incidents'].map(", 2, 1),
+  M('the dead /momentum/ request is put back in the post-final backstop', "const captures = ['stats', 'incidents'].map(", "const captures = ['momentum', 'stats', 'incidents'].map("),
+  M('the dead /average-positions/ request is put back in the post-final backstop', "const captures = ['stats', 'incidents'].map(", "const captures = ['stats', 'incidents', 'average-positions'].map("),
+  M('the post-final backstop drops incidents', "const captures = ['stats', 'incidents'].map(", "const captures = ['stats'].map("),
   M('the stats call is dropped', '_bsdCaptureStatsWithAvgPositions(bsdId, prefix, env, meta),\n        ]);\n        console.log(`[BSD-CLUB-ENDGAME]', 'Promise.resolve(),\n        ]);\n        console.log(`[BSD-CLUB-ENDGAME]'),
   M('the R2 directory is named by the league id', 'const prefix = `bsd/${slug}/${bsdId}`;', 'const prefix = `bsd/${game.league_id}/${bsdId}`;'),
   M('a live feed that does not answer 200 is read anyway', 'if (!liveResp.ok) return;\n        liveData = await liveResp.json();\n    } catch (e) {\n        console.error(\'[BSD-CLUB-ENDGAME]', "liveData = await liveResp.json();\n    } catch (e) {\n        console.error('[BSD-CLUB-ENDGAME]"),
