@@ -28,3 +28,13 @@ gh api -X POST repos/jeffunglesbee-create/field-relay-nba/actions/workflows/bsd-
 ## Done condition
 
 `node scripts/check-bsd-club-capture-leagues.mjs` exits 0 with the two-request pin and `node scripts/mutate-bsd-club-capture-leagues.mjs` catches every mutation including the new one; `grep -c "'momentum'" src/index.js` reads 0 at the pushed commit; and the task 4 probe shows a captured match whose `stats.json` carries a non-empty `momentum` series. "Deploy succeeded" is not the done condition.
+
+## Found 2026-12-11 20:50Z by the daily read: the relay's deploy gates are red at `10d3de6d`, read this before Task 2's push
+
+`deploy.yml` runs three checks as blocking steps before `wrangler deploy`, and all three fail on `main` now, so a push that touches `src/**` stops before the deploy step. No such push has landed since the red began (the last deploy was 12-09). Two of the three come from this CC-CMD's own commits and the third is another session's. The evidence, the commands and the full list (five red checks in `guards.yml`, 47 of its steps skipped since 00:46Z) are in section 20 of `outbox/cc-session-2026-12-04-window-fingerprint.md`. No ruling or task above is touched.
+
+1. `node scripts/check-doc-citations.mjs`: 11 bare citations against a budget of 9, from the paragraph `885ac8c6` added to `outbox/cc-session-2026-12-05-bsd-conference-league-id.md` (two citations with no quoted fragment beside them). Quote what they cite; do not raise `docs/citation-budget.txt`.
+2. `bash scripts/absence-collapse-ratchet.sh`: `|| []` 200 over a baseline of 199, one site, the live-events parse in `scripts/bsd-momentum-probe.mjs`. Edit it after Task 0's last attempt and not before: the probe is Task 0's instrument.
+3. `node scripts/staged-verifier-check.mjs`: one untagged claim in `docs/CC-CMD-2026-12-11-empty-series-scores-in-scored-soccer.md`, not this CC-CMD's.
+
+Two more are red in `guards.yml` only, and are this CC-CMD's. `node scripts/cc-cmd-status-check.mjs` reads 332 without a Status against a budget of 331 because the status line above is written with the colon inside the bold, and the check reads only lines that open with the bold word `Status:` followed by the colon outside it. `python3 scripts/check-push-lands.py` fails on `.github/workflows/bsd-momentum-probe.yml`, step `Commit the artifact`, whose own landing check (`git cat-file -e`) is not one of the two shapes it accepts (`merge-base --is-ancestor`, or `rev-parse HEAD` against `rev-parse origin`).
