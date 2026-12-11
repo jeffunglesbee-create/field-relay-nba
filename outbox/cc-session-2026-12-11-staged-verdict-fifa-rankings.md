@@ -29,5 +29,13 @@ Adding check 20 moved the executor's tail. Four mutation scripts and three check
 
 ## Not verified
 
-- Check 20 on a runner: it is first run by the dispatch recorded in the manifest below, and not before.
+- The new deploy-gate step (`mutate-staged-verdicts-fifa-rankings.mjs`) running inside a deploy: no `src/` file changed, so no deploy ran. It ran locally, 28 of 28 caught; it first runs in the gate on the next push that touches `src/`.
 - The comparison itself. That is the scheduled trigger's work (`trig_01XNT88fA63tnBudzdbvPVJP`, 2026-12-12T00:20Z) and is unchanged.
+
+## Manifest (Rule 87.5)
+
+- **Commit:** `9653a17c9` on main (rebased from `84d4d7b57` onto the Drive-record commit `a316ecbd0`); HEAD == origin/main when pushed. No deploy: nothing under `src/`, `wrangler.toml` or `workers/` changed.
+- **Done condition 1, the red step:** Repo guards run 48897440181 on `9653a17c9` completed `success`, the step "a staged claim names a verifier that exists and runs" `success`. The red it replaces: run 48895351903 on `88add15fa`, that step `failure`. Local, before the push: `node scripts/staged-verifier-check.mjs` printed `staged claims in docs/: 14`, `resolved locally  14`, and no line "NO verifier" (count 0).
+- **Done condition 2, check 20 reads on a runner:** `staged-verification.yml` dispatched on `9653a17c9`, run 48897450439, `success`. Its log at 2026-12-11T23:24:08Z: `"id": "fifa_rankings_resolve"`, `"http": 502`, `"upstream_error": "upstream 429"`, and the summary line `fifa_rankings_resolve: PENDING — HTTP 502: the vendor's daily cap or a missing key still holds; the rank-resolved comparison waits`. That is the state the claim describes (read 2026-12-11), now reported by a scheduled executor.
+- **Drive:** `FIELD Outbox to Drive` run 48897440200, `success`.
+- **Genuine residual:** none of the claim's own work. The comparison is the scheduled trigger's (`trig_01XNT88fA63tnBudzdbvPVJP`, 2026-12-12T00:20Z) and the check will turn PASS on the first scheduled run after the vendor's cap clears and the table is cached.
