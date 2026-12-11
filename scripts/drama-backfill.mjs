@@ -24,6 +24,31 @@ const ESPN_AFL_SCOREBOARD = 'https://site.api.espn.com/apis/site/v2/sports/austr
 // nothing is written for that game this run. Measured: 2026-10-31 19:37Z, a 403
 // for Bayern v Dortmund (event 401884754) was stored as 0 and stayed 0, while
 // the same request answers 200 today (CC-CMD-2026-11-03-drama-backfill-error-is-not-a-score).
+// Soccer retry window (owner ruling 2026-12-11, D3 of CC-CMD-2026-12-11-soccer-classifier-and-goal-tally-guard:
+// "bounded retry, 7 days"). A soccer game that is still NULL is read again on every run (a failed read, or a
+// reading that does not rebuild the game's final, leaves it NULL), and a feed that is late or corrected is the only
+// thing that makes a second read worth anything. After SOCCER_RETRY_DAYS days from the game's date it is not read
+// again: nothing is written, not even the 0 "cannot be scored" (write-once, so it would forfeit a game that
+// ESPN may yet complete, which is also why the owner ruled against it), and the row stays NULL. The run does not
+// fail for it. The count runs from the game's date because a run keeps no memory of when it first failed; the
+// scheduled run reads a new final within hours, so the date is the first attempt to within a day.
+const SOCCER_RETRY_DAYS = 7;
+
+// The day the run counts from: today in UTC, or DRAMA_BACKFILL_TODAY (YYYY-MM-DD) when a check must not depend on
+// the clock. A value that is set and is not a date stops the run before it lists anything.
+function runDate() {
+  const given = process.env.DRAMA_BACKFILL_TODAY;
+  if (given === undefined) return new Date().toISOString().slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(given) || Number.isNaN(Date.parse(`${given}T00:00:00Z`))) {
+    throw new Error(`DRAMA_BACKFILL_TODAY must be a YYYY-MM-DD date, got ${JSON.stringify(given)}`);
+  }
+  return given;
+}
+// A soccer game dated before this day is outside the window; a game dated exactly SOCCER_RETRY_DAYS before the run is not.
+function soccerRetryCutoff(today) {
+  return new Date(Date.parse(`${today}T00:00:00Z`) - SOCCER_RETRY_DAYS * 86400000).toISOString().slice(0, 10);
+}
+
 class EspnStatusError extends Error {
   constructor(message, status) {
     super(message);
@@ -351,7 +376,9 @@ function assertTallyMatches(states, game) {
 // === Main ===
 async function main() {
   console.log('=== Drama Peak Backfill ===');
-  console.log(`Relay: ${RELAY}\n`);
+  console.log(`Relay: ${RELAY}`);
+  const retryCutoff = soccerRetryCutoff(runDate());
+  console.log(`Soccer retry window: ${SOCCER_RETRY_DAYS} days; a soccer game dated before ${retryCutoff} is not read\n`);
 
   let totalProcessed = 0, totalErrors = 0, batchNum = 0;
   const touchedDates = new Set();
@@ -359,6 +386,9 @@ async function main() {
   // them) and are not attempted again in this one: /archive/drama-missing keeps
   // listing a NULL row, so without this set the loop would refetch it every batch.
   const deferred = new Set();
+  // Soccer games outside the retry window this run. They are in `deferred` too (so a batch of them ends the loop) and are
+  // reported apart, because they are not a failure and are not retried.
+  const stale = new Set();
 
   while (batchNum < MAX_BATCHES) {
     batchNum++;
@@ -376,15 +406,24 @@ async function main() {
     }
     const fresh = games.filter(g => !deferred.has(g.id));
     if (fresh.length === 0) {
-      console.log(`Batch ${batchNum}: ${games.length} games, all deferred after a failed read in this run; stopping. They stay NULL and are retried on the next run. Games past the relay's ${BATCH_SIZE}-game window are not reached this run.`);
+      const outside = games.filter(g => stale.has(g.id)).length;
+      console.log(`Batch ${batchNum}: ${games.length} games, all deferred in this run (${games.length - outside} after a failed or disagreeing read: they stay NULL and are retried on the next run; ${outside} older than ${SOCCER_RETRY_DAYS} days: not read, not retried); stopping. Games past the relay's ${BATCH_SIZE}-game window are not reached this run.`);
       break;
     }
     console.log(`Batch ${batchNum}: ${games.length} games${fresh.length < games.length ? ` (${games.length - fresh.length} deferred this run)` : ''}`);
 
     for (const game of fresh) {
-      touchedDates.add(game.date);
       const sport = classifySport(game.sport);
       const label = `${game.sport} | ${game.home} vs ${game.away} (${game.date}) [event=${game.espn_event_id}]`;
+
+      if (sport === 'soccer' && game.espn_event_id && game.date < retryCutoff) {
+        deferred.add(game.id);
+        stale.add(game.id);
+        console.log(`  [stale] ${label}: older than ${SOCCER_RETRY_DAYS} days (dated before ${retryCutoff}); not read, nothing written, stays NULL`);
+        continue;
+      }
+
+      touchedDates.add(game.date);
 
       if (!game.espn_event_id || sport === 'other') {
         await writeGameDrama(game.id, 0, null);
@@ -456,7 +495,7 @@ async function main() {
     }
   }
 
-  console.log(`\n=== Done: ${totalProcessed} processed, ${totalErrors} errors, ${deferred.size} deferred ===`);
+  console.log(`\n=== Done: ${totalProcessed} processed, ${totalErrors} errors, ${deferred.size} deferred${stale.size > 0 ? ` (${stale.size} older than ${SOCCER_RETRY_DAYS} days, not read)` : ''} ===`);
 
   // Best-effort: each (feature, date) recompute call is independently
   // wrapped so one failing (e.g. jinx 401s) never blocks or skips the
