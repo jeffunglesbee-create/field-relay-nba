@@ -761,11 +761,12 @@ async function buildBSDHistoryContext(env, game) {
             // /average-positions/ endpoints — both are embedded in /stats/.
             // R2 key: stats.json  Fields: stats.shotmap[], momentum[{m,v}]
             //
-            // Club (EPL/MLS etc.): BSD exposes separate endpoints.
-            // R2 keys: shotmap.json, momentum.json  Fields: shots[], {value,minute}
+            // Club (EPL/MLS etc.): momentum is in stats.json too (/momentum/ answers 404 for
+            // club events; the momentum.json fallback was removed 2026-12-11). The shotmap.json
+            // fallback below is still read; nothing in the relay writes that key.
             //
             // Strategy: read stats.json first (WC primary path). If absent or
-            // its shotmap/momentum are empty, fall back to club-format files.
+            // its shotmap is empty, fall back to the club-format shotmap file.
             let _bsdStats = null;
             try {
                 const _so = await env.FIELD_DATA.get(
@@ -810,21 +811,10 @@ async function buildBSDHistoryContext(env, game) {
                         (b,e) => Math.abs(e.v||0) > Math.abs(b.v||0) ? e : b,
                         _wcMom[0]);
                     momentumSummary = `peak ${(_peak.v||0)>0?'+':''}${Math.round(_peak.v||0)} at ${_peak.m}'`;
-                } else {
-                    // Club fallback: separate momentum.json — {momentum[{minute,value}]}
-                    const _momO = await env.FIELD_DATA.get(
-                        `bsd/wc26/${match.bsd_event_id}/momentum.json`);
-                    if (_momO) {
-                        const _mom  = await _momO.json();
-                        const _ents = _mom?.momentum || _mom?.results || _mom?.data || [];
-                        if (_ents.length) {
-                            const _peak2 = _ents.reduce(
-                                (b,e) => Math.abs(e.value||0) > Math.abs(b.value||0) ? e : b,
-                                _ents[0]);
-                            momentumSummary = `peak ${(_peak2.value||0)>0?'+':''}${Math.round(_peak2.value||0)} at ${_peak2.minute||'?'}'`;
-                        }
-                    }
                 }
+                // No momentum.json fallback: BSD's /momentum/ endpoint answers 404 (probed 2026-12-11,
+                // docs/CC-CMD-2026-12-11-bsd-momentum-capture-dead-request.md), so no capture writes that
+                // key, and the series is in stats.json for club events as for WC.
             } catch (_) {}
 
             // ── Possession ratio (passes proxy) ─────────────────────────────────
