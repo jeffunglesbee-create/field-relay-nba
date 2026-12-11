@@ -11,6 +11,19 @@
 - **My defect:** deploy run 48878778072 failed at the absence-collapse ratchet because I removed a flagged `|| []` and read the script's last output line, not its exit code. Fixed at `106092dc`; the 96 gate steps it had skipped were then run locally: 95 pass, the one red is the staged claim above.
 - **Held for the owner:** the sibling `shotmap.json` read in `buildBSDHistoryContext` (nothing writes that key); it is outside the "Yes".
 
+## SESSION CLOSE-OUT — 2026-12-11 (the client is a second writer of `drama_peak`) — recorded as held Task 5; nothing built
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · docs only; no `src/`, no deploy, no D1 write, no client change.
+**Session doc:** outbox/cc-session-2026-12-11-client-backfill-writer.md. Spec: docs/CC-CMD-2026-12-11-soccer-classifier-and-goal-tally-guard.md (Task 5).
+
+- **Owner (2026-12-11):** "Yes" to recording the client writer as a held task in the parent CC-CMD.
+- **Found:** the client's `_backfillOneDramaGame` POSTs `/archive/drama` (write-once) on every page boot, soccer included, with no tally guard, penalty-goal filter or 7-day window; no earlier session bounded the retry; the `'326` compute-once question is open in three places and the 2026-12-07 counsel brief does not cover it.
+- **Correction (Rule 100):** I had said the client's default `fifa.world` read 404s for club matches. It does not: a La Liga event answers 200 under `fifa.world` and `esp.1`. Not shown: whether its key events carry `wallclock` and `scoringPlay`.
+- **Measured:** no stored `drama_arc` in any sport begins with `{` (the client's shape), so no stored row came from that path. Limits: shape, not writer.
+- **Held:** trigger "a soccer row enters the NULL queue" (not observable afterwards; the arming evidence is the `drama_arc LIKE '{%'` count). Not measured: how often that trigger is met.
+- **Relay contract (Rule 65):** none changed. **Client consumer:** unchanged. **Integration status:** STAGED (held), unblock criteria in Task 5.
+- **Still the owner's:** D4, field-tonight decisions 2 and 3.
+
 ## SESSION CLOSE-OUT — 2026-12-11 (D3, the soccer retry window) — a soccer game is not read again 7 days after its date; nothing is written for it, not the write-once 0; D4 stays open
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · `scripts/drama-backfill.mjs` (`3c1290c61`), docs; no `src/`, no deploy, no D1 reset. Proof: field-laboratory `020c14b1`.
