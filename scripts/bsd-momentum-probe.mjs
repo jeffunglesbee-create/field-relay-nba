@@ -16,6 +16,7 @@
 // WHAT IT READS PER EVENT (a denominator is printed, Rule 91):
 //   1. GET <BSD>/api/v2/events/<id>/momentum/        status, shape, and the body's first characters when it is not a success
 //   2. GET <BSD>/api/v2/events/<id>/stats/           whether the `momentum` series the relay serves is there, and how long
+//   2b. GET <BSD>/api/v2/events/<id>/average-positions/   status only (the 2026-08-13 diagnosis found it 404; the WC post-final capture still asks for it 7 times)
 //   3. the relay's R2 listing and stats.json         whether momentum.json exists, and whether the CAPTURED stats.json already
 //                                                    carries the series (if it does, nothing is being lost by momentum.json's absence)
 // Plus the live feed: how many events BSD calls live right now, and `/momentum/` for up to three of them. A live-window
@@ -52,6 +53,17 @@ export const classify = (status, text) => {
   return { cls: points > 0 ? 'ok-series' : 'ok-empty', points }
 }
 
+/** Pure. The live feed's events, or null with the reason: a feed that cannot be read is not "0 live". */
+export const readLiveFeed = (status, text) => {
+  if (status !== 200) return { events: null, note: `live feed answered ${status}` }
+  let j
+  try { j = JSON.parse(text) } catch { return { events: null, note: 'live feed is not JSON' } }
+  if (Array.isArray(j)) return { events: j, note: null }
+  if (j && Array.isArray(j.events)) return { events: j.events, note: null }
+  if (j && Array.isArray(j.results)) return { events: j.results, note: null }
+  return { events: null, note: `live feed has no list (keys: ${j && typeof j === 'object' ? Object.keys(j).join(',') : typeof j})` }
+}
+
 const get = async (url, headers = {}) => {
   try {
     const r = await fetch(url, { headers: { Accept: 'application/json', 'User-Agent': 'FIELD/1.0', ...headers }, signal: AbortSignal.timeout(30000) })
@@ -68,6 +80,7 @@ const main = async () => {
   for (const [slug, id] of EVENTS) {
     const m = await get(`${BASE}/api/v2/events/${id}/momentum/`, auth)
     const s = await get(`${BASE}/api/v2/events/${id}/stats/`, auth)
+    const ap = await get(`${BASE}/api/v2/events/${id}/average-positions/`, auth)
     let stats = null
     try { stats = JSON.parse(s.text) } catch { /* reported as null */ }
     const list = await get(`${RELAY}/bsd/r2/list?prefix=${encodeURIComponent(`bsd/${slug}/${id}/`)}`)
@@ -81,31 +94,34 @@ const main = async () => {
     out.events.push({
       slug, id,
       momentum_endpoint: { status: m.status, ...classify(m.status, m.text), bytes: m.text.length, body_head: m.status === 200 ? null : head(m.text) },
+      average_positions_endpoint: { status: ap.status, bytes: ap.text.length, body_head: ap.status === 200 ? null : head(ap.text) },
       stats_endpoint: { status: s.status, momentum_points: stats && Array.isArray(stats.momentum) ? stats.momentum.length : null, top_level_keys: stats && typeof stats === 'object' ? Object.keys(stats).length : null },
       r2: { keys, momentum_json_present: keys ? keys.includes('momentum.json') : null, stored_stats_momentum_points: storedMomentum },
     })
   }
 
   const live = await get(`${BASE}/api/v2/events/live/`, auth)
-  let liveEvents = []
-  try { const j = JSON.parse(live.text); liveEvents = Array.isArray(j) ? j : (j.events || j.results || []) } catch { /* stays empty */ }
-  out.live = { status: live.status, count: liveEvents.length, probed: [] }
+  const feed = readLiveFeed(live.status, live.text)
+  const liveEvents = feed.events ?? []
+  out.live = { status: live.status, count: feed.events ? feed.events.length : null, unreadable: feed.note, probed: [] }
   for (const e of liveEvents.slice(0, 3)) {
     const id = String(e.id ?? e.event_id)
     const m = await get(`${BASE}/api/v2/events/${id}/momentum/`, auth)
-    out.live.probed.push({ id, league_id: e.league_id ?? null, ...classify(m.status, m.text), status: m.status, body_head: m.status === 200 ? null : head(m.text) })
+    const ap = await get(`${BASE}/api/v2/events/${id}/average-positions/`, auth)
+    out.live.probed.push({ id, league_id: e.league_id ?? null, ...classify(m.status, m.text), status: m.status, body_head: m.status === 200 ? null : head(m.text), average_positions_status: ap.status })
   }
 
   const tally = {}
   for (const e of out.events) tally[e.momentum_endpoint.cls] = (tally[e.momentum_endpoint.cls] || 0) + 1
-  out.coverage = `probed /momentum/ on ${out.events.length} finished events (${EVENTS.map(e => e[0]).filter((v, i, a) => a.indexOf(v) === i).join(', ')}) and ${out.live.probed.length} of ${out.live.count} live events; this is a sample, not every event`
+  out.coverage = `probed /momentum/ on ${out.events.length} finished events (${EVENTS.map(e => e[0]).filter((v, i, a) => a.indexOf(v) === i).join(', ')}) and ${out.live.probed.length} of ${out.live.count ?? 'an unreadable number of'} live events; this is a sample, not every event`
   out.tally = tally
   console.log(out.coverage)
   for (const e of out.events) {
     const m = e.momentum_endpoint
-    console.log(`${e.slug.padEnd(10)} ${e.id.padEnd(7)} /momentum/ ${String(m.status).padEnd(3)} ${m.cls.padEnd(12)} ${m.points ?? '-'} pt | /stats/ momentum ${e.stats_endpoint.momentum_points ?? '-'} pt | R2 momentum.json ${e.r2.momentum_json_present} | stored stats.json momentum ${e.r2.stored_stats_momentum_points ?? '-'} pt${m.body_head ? ` | ${m.body_head}` : ''}`)
+    console.log(`${e.slug.padEnd(10)} ${e.id.padEnd(7)} /momentum/ ${String(m.status).padEnd(3)} ${m.cls.padEnd(12)} ${m.points ?? '-'} pt | /stats/ momentum ${e.stats_endpoint.momentum_points ?? '-'} pt | /average-positions/ ${e.average_positions_endpoint.status} | R2 momentum.json ${e.r2.momentum_json_present} | stored stats.json momentum ${e.r2.stored_stats_momentum_points ?? '-'} pt${m.body_head ? ` | ${m.body_head}` : ''}`)
   }
-  console.log(`live: BSD status ${out.live.status}, ${out.live.count} event(s) live now; ${out.live.count === 0 ? 'LIVE NOT MEASURED (nothing live when this ran)' : `probed ${out.live.probed.length}: ${out.live.probed.map(p => `${p.id} ${p.status} ${p.cls}`).join('; ')}`}`)
+  console.log(out.live.count === null ? `live: LIVE NOT MEASURED, the feed could not be read (${out.live.unreadable})`
+    : `live: BSD status ${out.live.status}, ${out.live.count} event(s) live now; ${out.live.count === 0 ? 'LIVE NOT MEASURED (nothing live when this ran)' : `probed ${out.live.probed.length} (leagues ${[...new Set(out.live.probed.map(p => p.league_id))].join(',')}): ${out.live.probed.map(p => `${p.id} /momentum/ ${p.status} ${p.cls}, /average-positions/ ${p.average_positions_status}`).join('; ')}`}`)
   console.log(`tally of /momentum/ on finished events: ${JSON.stringify(tally)}`)
 
   const ts = out.generated_at.replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z')
@@ -130,6 +146,13 @@ const selfTest = () => {
   eq('200 with an empty array is ok-empty', classify(200, '[]'), { cls: 'ok-empty', points: 0 })
   eq('200 with an object that holds no list is ok-empty', classify(200, '{"detail":"nothing"}'), { cls: 'ok-empty', points: 0 })
   eq('200 that is not JSON is ok-unparsable', classify(200, '<html>'), { cls: 'ok-unparsable', points: null })
+  eq('live feed: an array is the events', readLiveFeed(200, '[{"id":1}]'), { events: [{ id: 1 }], note: null })
+  eq('live feed: {events:[...]} is the events', readLiveFeed(200, '{"count":1,"events":[{"id":2}]}').events, [{ id: 2 }])
+  eq('live feed: {results:[...]} is the events', readLiveFeed(200, '{"results":[{"id":3}]}').events, [{ id: 3 }])
+  eq('live feed: an empty list is zero live, not unreadable', readLiveFeed(200, '{"count":0,"events":[]}'), { events: [], note: null })
+  eq('live feed: an unknown shape is unreadable, never "0 live"', [readLiveFeed(200, '{"detail":"x"}').events, readLiveFeed(200, '{"detail":"x"}').note], [null, 'live feed has no list (keys: detail)'])
+  eq('live feed: a non-200 is unreadable', readLiveFeed(500, '').events, null)
+  eq('live feed: non-JSON is unreadable', readLiveFeed(200, '<html>').events, null)
   eq('the event list has no repeated id', new Set(EVENTS.map(e => e[1])).size, EVENTS.length)
   const n0 = bad.length; eq('MUST-FAIL', classify(404, '').cls, 'ok-series')
   if (bad.length === n0 + 1) bad.pop(); else bad.push('the deliberately wrong expectation was accepted')

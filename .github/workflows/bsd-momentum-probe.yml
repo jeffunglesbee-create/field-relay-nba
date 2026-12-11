@@ -45,6 +45,8 @@ jobs:
             sleep $((i * 5))
           done
           git fetch -q origin main
+          git merge-base --is-ancestor HEAD origin/main \
+            || { echo "FAIL: push did not land after retries"; exit 1; }
           for f in outbox/bsd-momentum-probe-*.json; do
             git cat-file -e "origin/main:$f" || { echo "FAIL: $f did not land on main"; exit 1; }
           done
