@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T00:44:47.691Z",
+  "generated_at": "2026-12-11T21:01:20.596Z",
   "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
   "base": "https://sports.bzzoiro.com",
   "events": [
@@ -223,10 +223,35 @@
   ],
   "live": {
     "status": 200,
-    "count": 0,
-    "probed": []
+    "count": 31,
+    "probed": [
+      {
+        "id": "649552",
+        "league_id": 108,
+        "cls": "not-found",
+        "points": null,
+        "status": 404,
+        "body_head": "{\"error\": true, \"status\": 404, \"detail\": \"Not found\"}"
+      },
+      {
+        "id": "649557",
+        "league_id": 108,
+        "cls": "not-found",
+        "points": null,
+        "status": 404,
+        "body_head": "{\"error\": true, \"status\": 404, \"detail\": \"Not found\"}"
+      },
+      {
+        "id": "649551",
+        "league_id": 108,
+        "cls": "not-found",
+        "points": null,
+        "status": 404,
+        "body_head": "{\"error\": true, \"status\": 404, \"detail\": \"Not found\"}"
+      }
+    ]
   },
-  "coverage": "probed /momentum/ on 9 finished events (conference, ucl, wc26, europa) and 0 of 0 live events; this is a sample, not every event",
+  "coverage": "probed /momentum/ on 9 finished events (conference, ucl, wc26, europa) and 3 of 31 live events; this is a sample, not every event",
   "tally": {
     "not-found": 9
   }
