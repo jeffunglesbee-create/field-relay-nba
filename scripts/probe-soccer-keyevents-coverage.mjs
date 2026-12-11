@@ -161,14 +161,22 @@ async function main() {
     return new Set(earlier.rows.filter((r) => r.arm === 'B3' && r.agreement === 'short').map((r) => r.id));
   })();
 
+  // The relay's /fifa-rankings costs one upstream request per call while its table is not in KV (Parse.bot, 100 a day;
+  // measured 2026-12-11: HTTP 502 "upstream 429, Daily request cap reached"). So no lookup is made unless the canary
+  // answered: asking a refused upstream once per team would spend the quota that is already gone. Without ranks every
+  // comparison below assumes no rank bonus, says so, and the run is INCOMPLETE.
+  const ranksAvailable = () => Boolean(rankCanary && rankCanary.status === 200 && Number.isFinite(rankCanary.rank));
+
   async function arcComparison(row, body) {
     let stored;
     try { stored = parseStoredArc(row.drama_arc); } catch (e) { return { storedError: e.message }; }
-    const ranks = { home: await rankReader.getFifaRanking(row.home), away: await rankReader.getFifaRanking(row.away) };
+    const ranks = ranksAvailable()
+      ? { home: await rankReader.getFifaRanking(row.home), away: await rankReader.getFifaRanking(row.away) }
+      : { home: null, away: null };
     const now = await compareStoredArc(backfillSrc, body, stored, ranks);
     const pre = preFixSrc ? await compareStoredArc(preFixSrc, body, stored, ranks) : null;
     return {
-      storedPeak: row.drama_peak, storedArcLength: stored ? stored.length : null, ranks, rankable: ranks.home != null && ranks.away != null,
+      storedPeak: row.drama_peak, storedArcLength: stored ? stored.length : null, ranks, ranksLookedUp: ranksAvailable(), rankable: ranks.home != null && ranks.away != null,
       equalsCurrent: now.equal, currentPeak: now.peak, currentFirstDiff: now.firstDiff,
       equalsPreFix: pre ? pre.equal : null, preFixPeak: pre ? pre.peak : null, preFixFirstDiff: pre ? pre.firstDiff : null,
       ...(now.equal && (!pre || pre.equal) ? {} : { storedArc: stored, currentArc: now.arc, preFixArc: pre ? pre.arc : null }),
@@ -274,7 +282,7 @@ async function main() {
     const by = arcCount(rows);
     const rankable = rows.filter((r) => r.arcCmp.rankable).length;
     arcSummary[arm] = { checked: rows.length, of: totals[arm], byClass: by, rowsWithBothRanks: rankable };
-    console.log(`\narm ${arm}: stored arc compared for ${rows.length} of ${totals[arm]} rows${LIMIT ? ` (PROBE_LIMIT ${LIMIT})` : ''}; rows with a rank for both sides ${rankable}`);
+    console.log(`\narm ${arm}: stored arc compared for ${rows.length} of ${totals[arm]} rows${LIMIT ? ` (PROBE_LIMIT ${LIMIT})` : ''}; ${ranksAvailable() ? `rows with a rank for both sides ${rankable}` : 'RANK LOOKUP UNAVAILABLE: no lookup was made, every class below assumes no rank bonus'}`);
     console.log(`  ${JSON.stringify(by)}`);
   }
   let armS = null;
@@ -306,7 +314,7 @@ async function main() {
     console.log(`\nINCOMPLETE: ${unreadable.length} stored arcs could not be read as an arc, first 5:`);
     for (const r of unreadable.slice(0, 5)) console.log(`  [${r.arm}] event ${r.event}: ${r.arcCmp.storedError}`);
   }
-  if (arcArms.length && !(rankCanary && rankCanary.status === 200 && Number.isFinite(rankCanary.rank))) {
+  if (arcArms.length && !ranksAvailable()) {
     incomplete = true;
     console.log(`\nINCOMPLETE: the rank lookup did not answer for a national side (${JSON.stringify(rankCanary)}); an arc that carries a rank bonus cannot be compared`);
   }
