@@ -74,7 +74,8 @@ async function read(slug, eventId) {
   } catch (e) {
     return { ok: false, error: `network: ${e.message}` };
   }
-  const meta = { status: res.status, relayError: res.headers.get('x-relay-error'), cfRay: (res.headers.get('cf-ray') || '').split('-').pop() || null };
+  const cfRayHeader = res.headers.get('cf-ray');
+  const meta = { status: res.status, relayError: res.headers.get('x-relay-error'), cfRay: cfRayHeader ? cfRayHeader.split('-').pop() : null };
   if (!res.ok) return { ok: false, error: `HTTP ${res.status}`, ...meta };
   try {
     return { ok: true, body: await res.json(), ...meta };
