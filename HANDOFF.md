@@ -1,5 +1,19 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-11 (soccer goal tally fix) — the soccer drama backfill now counts converted penalties, refuses a reconstruction that does not rebuild the stored final, and classifies Serie A, EFL Championship, FA Cup, EFL Cup and EFL Trophy; the re-dispatched probe reads 875 of 875 rows as agreeing, and nothing stored was changed
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · `scripts/drama-backfill.mjs` (three commits: `2b0373b1b` tally guard, `d800ad6c2` goal filter, `b3526b85b` five names), `scripts/check-soccer-keyevents-coverage.mjs`, docs; no `src/`, no deploy, no D1 write or reset. The proof is field-laboratory `7a242101`.
+**Session doc:** outbox/cc-session-2026-12-11-soccer-goal-tally-fix.md. Spec: docs/CC-CMD-2026-12-11-soccer-classifier-and-goal-tally-guard.md (Task 1 DONE, Task 2 BUILT; D3 and D4 open) and docs/CC-CMD-2026-12-11-empty-series-scores-in-scored-soccer.md (Task 1b unblocked, not built).
+
+- **Relay contract (Rule 65):** none changed. **Client consumer:** none. **Integration status:** the backfill is a runner script, not a served route; its effect reaches `drama_peak` only for games scored from now on.
+- **Measured (Rule 89 artifact):** probe run 48800412050 on `b3526b85b`, `outbox/soccer-keyevents-coverage-20261211T141552Z.json`: arm A `checked 628 of 628`, 628 agree (was 531); B1 34 of 34, 34 agree (was 1); B2 139 of 139; B3 74 of 74 (a 1-in-30 sample), 74 agree (was 59). `short`, `long`, `empty_series_false_zero` and `same_total_other_split` are 0 in every arm; `unmatchedKinds` is empty. Laboratory: 139 of 139 checks, 41 of 41 mutants caught; the lab's `verify` job `drama-backfill` passed on the runner (run 48800405343).
+- **What did NOT change:** the 628 NotScored finals hold `drama_peak = 0` and the queue lists `drama_peak IS NULL`, so the changed script never reads them; the 34 empty-series rows and the sampled `short` rows keep their stored arcs (write-once). The queue held one golf row and no soccer row on 2026-12-11.
+- **Decisions still the owner's:** D3 (a defer policy; 0 of 875 stored finals would be refused, but early reads at backfill time are not measured) and D4 (rows already stored; Rule 45, the `'326` compute-once basis, flagged for the owner and counsel, not assessed).
+- **Open, each with its unblock (Rule 74):** (1) a scheduled run that writes a soccer row of these competitions, or logs `[disagree]`: unblocked when such a final reaches the queue; read command in the first CC-CMD's Result of Task 2. (2) Task 1b: read-only, unblocked, not built; whether the stored arcs of the 15 `short` B3 rows equal the reconstruction.
+- **CI:** Repo guards run 48799838213: the same three steps red as on the clean tree before this session (anchored citations, absence-collapse ratchet at the `bsd-momentum-probe.mjs` `|| []` site, CC-CMD status ratchet 332 against 331); `check-doc-citations` is 11 bare against 9 with and without this change. Not touched (Rule 69).
+
+---
+
 ## SESSION CLOSE-OUT — 2026-12-11 (soccer keyEvents coverage) — 531 of the 628 NotScored soccer finals rebuild exactly from ESPN's key events; every one of the 145 that do not is short by its `Penalty - Scored` count, a type the backfill's goal filter drops; the fix is specified and waits on the owner
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · `scripts/` (a read-only probe and its self-test), one `guards.yml` step, two workflows' result commits and docs; no `src/`, no deploy, no D1 write.

@@ -5,7 +5,7 @@
 **Branch:** main. Commit directly; no feature branch, no PR.
 **Type:** B (rows that record a failure to read as a measurement)
 **Confidence gate:** >= 95 before any commit
-**Status:** FILED 2026-12-11. Task 1 (reading arm B1) is DONE and recorded below; it widened the scope (the partial form, below). Task 1b is unblocked and not built. Task 2 waits on an owner and counsel ruling (Rule 45) for any write. Nothing in D1 has been written.
+**Status:** FILED 2026-12-11. Task 1 (reading arm B1) is DONE and recorded below; it widened the scope (the partial form, below). Task 1b is unblocked and not built. Task 2 waits on an owner and counsel ruling (Rule 45) for any write. Nothing in D1 has been written. The parent CC-CMD's fix is built (relay `b3526b85b`): the re-dispatched probe (run 48800412050) reads all 34 B1 rows and all 74 B3 rows as `agree` under the fixed reader, which leaves the stored arcs of those rows as the open question.
 **Filed by:** Rule 87.4: the parent CC-CMD leaves these rows alone and says so, so the work on them is a second CC-CMD, not a carry-forward. Searched first, by content (BUILD-ON-A): the arc string `57,57,62,62,70`, `no-states`, "empty keyEvents"; the only hit that stores that arc as a value is a fixture of real 0-0 draws (`scripts/fixtures/truth-is-ties-2026-10.json`, Toulouse v Troyes 0-0), which is the correct use of the arc. No CC-CMD owns the 34 rows below.
 
 ---
@@ -47,3 +47,9 @@ Options, none taken:
 ## Not in scope
 
 The 628 NotScored rows (parent CC-CMD); the 139 genuine 0-0 rows (the arc is correct for them); any change to `drama-by-id`'s write-once guard.
+
+## Result of the parent's Task 2 for these rows (2026-12-11)
+
+The parent CC-CMD's fix is on `main` (field-relay-nba `2b0373b1b`, `d800ad6c2`, `b3526b85b`). Probe run **48800412050**, read from `outbox/soccer-keyevents-coverage-20261211T141552Z.log`: arm B1 `checked 34 of 34 rows; read 34, read failed 0`, agreement `agree` 34 (before: 1 agree, 33 empty_series_false_zero); arm B3 `checked 74 of 74`, `agree` 74 (before: 59 agree, 15 short); arm B2 unchanged, 139 of 139 `agree`.
+
+What follows from it: the fixed reader rebuilds the stored final of every one of the 34 and of the 74 sampled. What does NOT follow: that the stored `drama_peak` and `drama_arc` of those rows are the ones the fixed reader would produce. The probe compares finals, not stored arcs; the 33 empty-series rows are known to hold the 0-0 arc against a non-0-0 final, and for the 15 `short` rows it is not known. Task 1b (comparing stored arcs with the reconstruction) is what answers it, and it is read-only. Nothing here changes a stored row (write-once); Task 2 is still the owner's and counsel's.

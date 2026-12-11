@@ -5,7 +5,7 @@
 **Branch:** main. Commit directly; no feature branch, no PR.
 **Type:** B (a script that records a failure to read as data, in two places)
 **Confidence gate:** >= 95 before any commit
-**Status:** IN PROGRESS 2026-12-11. Task 1 (the measurement) is DONE: the full runner result (run 48715527315) is recorded under "Result of Task 1", and it changes Task 2 (the goal filter is the larger defect; see below). Task 2 (the fix) is not started and waits on the owner's answer to the decisions named under it. Nothing in D1 has been written or reset.
+**Status:** IN PROGRESS 2026-12-11. Task 1 (the measurement) is DONE (run 48715527315). Task 2 (the fix) is BUILT and pushed on the owner's "Yes" (D1 yes, D2 unchanged): field-relay-nba `2b0373b1b` (tally guard), `d800ad6c2` (goal filter), `b3526b85b` (five names); field-laboratory `7a242101` (the proof). The re-dispatched probe, run 48800412050 on `b3526b85b`, printed `checked 628 of 628` for arm A with all 628 `agree`; see "Result of Task 2". NOT observed: a scheduled run that meets a NULL row of these competitions and writes it (the queue held no soccer row when this was written, see below). Open, and the owner's: D3 (defer policy) and D4 (rows already stored). Nothing in D1 has been written or reset.
 **Filed by:** the owner's answer of 2026-12-11 to "should I file the field-relay-nba CC-CMD for it": "File the CC-CMD and run the probe", with the 628 historical rows left as they are ("B + C (keep as filed)" for field-tonight's on-read form). Searched first, by content (BUILD-ON-A), before filing: `classifySport` (docs, outbox, scripts, src, workflows), `keyEvents`, `Penalty - Scored`, the empty-series arc, `no-states`. Findings: no CC-CMD owns the classifier gap for these five names. `docs/CC-CMD-2026-11-03-drama-backfill-error-is-not-a-score.md` names it twice as "a separate defect, carried forward, not in this CC-CMD" (this is that CC-CMD); `docs/CC-CMD-2026-07-05-backfill-wnba-afl-epl.md` fixed the same class of defect for WNBA, AFL and EPL by exact-name matches and set the convention used here. The `classifySport` hits in `docs/CC-CMD-2026-08-08-fa-cup-coverage.md` are the client's function of the same name, not this one. No document in this repository rules these five competitions out of scoring. Nothing here undoes a ruling or a hold.
 
 ---
@@ -40,7 +40,7 @@ The "Result" column was filled from the committed run, not from reading: `outbox
 
 **Done when:** `outbox/soccer-keyevents-coverage-<stamp>.json` (no `-smoke` suffix) is committed by the workflow with `checked 628 of 628` for arm A and `readFailed` at most 5% of each of A, B1, B2, B3, and the Result below quotes its counts.
 
-## TASK 2 — the fix (not started; the Result of Task 1 is recorded; the build waits on the owner's answers below)
+## TASK 2 — the fix (BUILT 2026-12-11 on the owner's "Yes": D1 yes, D2 unchanged; D3 and D4 are still the owner's; see "Result of Task 2")
 
 In `scripts/drama-backfill.mjs`, nothing else (Rule 69). The anchors that `scripts/soccer-keyevents-coverage-lib.mjs` slices on (`function dramaScoreLive`, `async function fetchMLBHistoricalStates`, `async function fetchSoccerHistoricalStates`, `// === Sport classification ===`, `function classifySport`, `// === FIFA rankings (in-memory cache) ===`) must stay in place and unique, or the probe's self-test goes red.
 
@@ -115,3 +115,47 @@ Arm A by competition: EFL Championship 240 (203 agree, 34 short, 3 empty), EFL T
 - Why one B1 row (UEFA Europa League, event 401915584, stored 0-1) holds the empty-series arc while its current read reconstructs 0-1 with one scoring play. Not read.
 - That ESPN answers a summary under a slug that is not the event's competition on any other day: measured on 2026-12-11 only.
 - The population size behind B3's 20%.
+
+## Result of Task 2
+
+Built on the owner's "Yes" of 2026-12-11 to "fix the goal filter, add the tally guard and the five exact-name classifications (D1 yes, D2 unchanged), prove them in the laboratory first, and re-run the probe against the changed script". Three commits, in this order on purpose: with the guard first, no later commit in the sequence can write a short series.
+
+| commit | repo | what |
+|---|---|---|
+| `2b0373b1b` | field-relay-nba | the tally guard: `assertTallyMatches` throws `TallyMismatchError` when the rebuilt home and away score are not the stored final (both sides; a stored final that is not a pair of integers is refused too); the log line is `[disagree]`; nothing is written and the game stays NULL |
+| `d800ad6c2` | field-relay-nba | the goal filter counts the exact type text `penalty - scored`; the coverage probe's self-test fixture that stood for the old behaviour now documents the new one, and a second fixture (synthetic type name) keeps the "scoring play the reader drops" case |
+| `b3526b85b` | field-relay-nba | `classifySport`: `serie a`, `efl championship`, `fa cup`, `efl cup`, `efl trophy`, by exact name |
+| `7a242101` | field-laboratory | the proof (LAB-FIRST-A): three scenarios and 17 mutants in `scripts/check-drama-backfill.py` and `scripts/mutate-drama-backfill.py` |
+
+`soccerLeagueSlug` is unchanged (D2). No `src/` change, so no deploy. No row in D1 was written or reset.
+
+**The proof, by artifact:**
+
+- The laboratory's new scenarios were run on the relay's UNMODIFIED script first: `five_competitions` and `tally_guard` red. `penalty_goals_count` was first green on two zeros (Serie A was still 'other', so both games stored 0); it was rewritten under Bundesliga and made to require a real score, after which it was red on the unmodified script (5 of 11 checks).
+- After the change: `python3 scripts/check-drama-backfill.py` against the relay's `drama-backfill.mjs` and `reset-drama-refused-read.mjs`: **139 of 139 checks, 11 scenarios**. The lab's `verify.yml` job `drama-backfill` reads the relay's `main`.
+- `python3 scripts/mutate-drama-backfill.py`: **41 of 41 mutations caught** (37 of the backfill, 4 of the reset). The first run caught 40: D24 (home side only compared) survived until the case "1-0 rebuilt, 1-1 stored" was added.
+- `node scripts/check-soccer-keyevents-coverage.mjs --self-test` on the changed script: **8 fixtures, 9 breaks, each break red**. The fixtures run against the pre-fix reader (`git show HEAD:scripts/drama-backfill.mjs` before the commits) are red on the penalty fixture in three fields (agreement, reconstructed, kinds), so they can see the fix.
+- The Rule 99 ratchet run locally on the changed script flagged nothing of this change; its one failure is a site in `scripts/bsd-momentum-probe.mjs` (another session's file, not touched, Rule 69).
+
+**The re-run:** workflow run **48800412050** (success) on `b3526b85b`, committed as `outbox/soccer-keyevents-coverage-20261211T141552Z.json` and `.log`. Coverage printed by the probe: arm A `checked 628 of 628 rows; read 628, read failed 0`; B1 34 of 34; B2 139 of 139; B3 74 of 74 (the same 1-in-30 sample rule as the first run, and its population count is still not in the committed JSON); arm C 60 of 60 with 48 read.
+
+| arm | agree before (run 48715527315) | agree now | short | empty_series_false_zero | long | same_total_other_split |
+|---|---|---|---|---|---|---|
+| A (628) | 531 | **628** | 0 | 0 | 0 | 0 |
+| B1 (34) | 1 | **34** | 0 | 0 | 0 | 0 |
+| B2 (139) | 139 | 139 | 0 | 0 | 0 | 0 |
+| B3 (74) | 59 | **74** | 0 | 0 | 0 | 0 |
+
+**What it establishes** (from the committed log and JSON, 2026-12-11):
+
+1. The 145 rows that did not agree (97 + 33 + 15) now agree. `long` is 0 in every arm: a converted penalty is not counted twice. `same_total_other_split` is 0 in every arm: agreement compares both sides, so the home and away split of every one of the 875 reconstructions equals the stored final. The summary's `unmatchedKinds` is empty in each of A, B1, B2 and B3: no scoring play of a type the reader still drops.
+2. The deferral count D3 asked for, on stored finals: **0 of 875** rows would be refused by the guard under the fixed reader.
+3. Arm C is unchanged: the same 12 EFL Cup reads under `eng.league_cup` answer HTTP 403 `espn-summary-path-not-whitelisted`; 48 of 48 pairs identical under both slugs.
+
+**What it does not establish:**
+
+- **The 628 stay as they are.** They hold `drama_peak = 0`, and `/archive/drama-missing` lists `drama_peak IS NULL`, so the changed script does not read them. The probe shows what the fixed reader would produce for them; nothing writes it. Resetting them is D4 (Rule 45, the compute-once question) and is the owner's. The same holds for the 34 scored rows with the empty-series arc and the 15 sampled `short` rows: the values already stored do not change (write-once).
+- **D3 is not settled by 0 of 875.** The probe reads finished games' summaries long after the final. The backfill reads a game soon after it ends; whether ESPN's key events lag the scoreboard's final at that moment is not measured. A game read early would defer (`[disagree]`), stay NULL and be retried, and 20 permanently deferred rows would fill the 20-row window of `/archive/drama-missing`. The measurement is the `[disagree]` lines of the scheduled `drama-backfill.yml` runs (every 2 hours) once soccer finals reach the queue; the queue at the time of writing (`SELECT sport, COUNT(*) FROM regular_season_games WHERE drama_peak IS NULL AND home_score IS NOT NULL GROUP BY sport`, read 2026-12-11) holds one golf row and no soccer row. No defer policy is built; D3 is the owner's.
+- **Live write not observed.** A scheduled run that meets a NULL row of these competitions and writes it cannot be made to happen on demand. Read command, once such a row exists: `SELECT sport, drama_peak FROM regular_season_games WHERE sport IN ('Serie A','EFL Championship','FA Cup','EFL Cup','EFL Trophy') AND date > '2026-12-11' AND home_score IS NOT NULL` returning `drama_peak > 0` for rows whose agreement was `agree`.
+- **A behaviour change for the 14 competitions already scored**, recorded as D1 said it would be: games scored from now count their penalty goals, and the guard applies to every soccer game the script reads. The percentile base afterwards mixes games scored by the old reader and the new one. That is a comparability change, not decided here.
+- The relay's `Repo guards` run on `b3526b85b` (48799838213) is read in the session doc; its steps that were red before this change (anchored citations, CC-CMD status ratchet, the `bsd-momentum-probe.mjs` site) are not caused by it.
