@@ -1,7 +1,7 @@
 {
- "written": "2026-11-01",
+ "written": "2026-12-11",
  "heads": {
-  "field-relay-nba": "4fe8519"
+  "field-relay-nba": "653563ef"
  },
  "repos": {
   "field-relay-nba": {
@@ -129,7 +129,6 @@
      "field-relay-nba/src/analytics-engine.js :: for (const r of (histRes.results || [])) {",
      "field-relay-nba/src/analytics-engine.js :: for (const r of (res.results || [])) {",
      "field-relay-nba/src/analytics-engine.js :: return res.results || [];",
-     "field-relay-nba/src/context-assembler.js :: const _ents = _mom?.momentum || _mom?.results || _mom?.data || [];",
      "field-relay-nba/src/context-assembler.js :: const _shots = _sm?.shots || _sm?.results || _sm?.statistics || [];",
      "field-relay-nba/src/context-assembler.js :: const vals = (d.momentum || d.results || d.data || [])",
      "field-relay-nba/src/context-assembler.js :: for (const row of (postRows.results || [])) {",
