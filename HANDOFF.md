@@ -1,5 +1,16 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-11 (BSD /momentum/ capture request) — BUILT and pushed, NOT deployed: one gate that is another session's holds the deploy
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · `src/index.js`, `src/context-assembler.js` at `90ca5c11` and `6e4d8382`; baseline `106092dc`.
+**Session doc:** outbox/cc-session-2026-12-11-bsd-momentum-capture-dead-request.md. Spec: docs/CC-CMD-2026-12-11-bsd-momentum-capture-dead-request.md (Status OPEN: Tasks 1 to 3 BUILT, 4 and 5 open).
+
+- **Owner order:** "Yes" (2026-12-11) to running the probe when a match is live and then removing the dead `/momentum/` request. Task 0 met: 404 on 9 of 9 finished and 4 live events in two leagues, neither a mapped club league.
+- **Built:** the capture asks BSD for incidents and stats only (two requests per match per tick, was three); `writeWCResult` no longer retries `/momentum/` and `/average-positions/` seven times each; the dead `momentum.json` read in the context assembler is gone. Pin: `ok 19 assertions`; harness `26 of 26 mutations caught`.
+- **Relay contract (Rule 65):** none changed. **Client consumer:** none. **Integration status:** STAGED. Blocked by: `staged-verifier-check` exits 1 on one untagged STAGED claim in docs/CC-CMD-2026-12-11-empty-series-scores-in-scored-soccer.md (another session's file; that session has asked its owner whether to build the verdict). Unblocked when `node scripts/staged-verifier-check.mjs` exits 0 at `origin/main`. Verify: dispatch `deploy.yml`, require `success`, then read `stats.json` of a club-league match captured after it for a non-empty `momentum` (commands in the session doc).
+- **My defect:** deploy run 48878778072 failed at the absence-collapse ratchet because I removed a flagged `|| []` and read the script's last output line, not its exit code. Fixed at `106092dc`; the 96 gate steps it had skipped were then run locally: 95 pass, the one red is the staged claim above.
+- **Held for the owner:** the sibling `shotmap.json` read in `buildBSDHistoryContext` (nothing writes that key); it is outside the "Yes".
+
 ## SESSION CLOSE-OUT — 2026-12-11 (D3, the soccer retry window) — a soccer game is not read again 7 days after its date; nothing is written for it, not the write-once 0; D4 stays open
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · `scripts/drama-backfill.mjs` (`3c1290c61`), docs; no `src/`, no deploy, no D1 reset. Proof: field-laboratory `020c14b1`.
