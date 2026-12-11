@@ -59,12 +59,25 @@ const CASES = [
     expect: { agreement: 'empty_series_false_zero', reconstructed: { home: 0, away: 0 }, peakWithoutRankBonus: 70 },
   },
   {
-    name: 'a "Penalty - Scored" the goal filter does not count: short, named as not counted by the reader',
-    summary: summary([goal('H', 10), goal('A', 60, 'Penalty - Scored', 'pen')]),
+    // ESPN's own shape: an EMPTY abbreviation on every key event (measured 2026-12-11, run 48715527315). The reader
+    // counts the exact type 'Penalty - Scored' since the goal-tally fix, so this is an agreement, not a short.
+    name: 'a "Penalty - Scored" is a goal: agree, and the type is named as counted by the reader',
+    summary: summary([goal('H', 10), goal('A', 60, 'Penalty - Scored', '')]),
+    stored: { home: 1, away: 1 },
+    expect: {
+      agreement: 'agree', reconstructed: { home: 1, away: 1 }, scoringPlay: 2, scoringPlayMatchesStoredTotal: true,
+      kinds: [{ key: 'Goal|g', n: 1, countedByReader: true }, { key: 'Penalty - Scored|', n: 1, countedByReader: true }],
+    },
+  },
+  {
+    // SYNTHETIC type text, chosen so that no reader can ever count it. A scoring play the reader drops must still
+    // show up as short and be named; this is the case the penalty fixture used to stand for.
+    name: 'a scoring play of a type the goal filter does not count: short, named as not counted by the reader',
+    summary: summary([goal('H', 10), goal('A', 60, 'Unrecognised Scoring Type', '')]),
     stored: { home: 1, away: 1 },
     expect: {
       agreement: 'short', reconstructed: { home: 1, away: 0 }, scoringPlay: 2, scoringPlayMatchesStoredTotal: true,
-      kinds: [{ key: 'Goal|g', n: 1, countedByReader: true }, { key: 'Penalty - Scored|pen', n: 1, countedByReader: false }],
+      kinds: [{ key: 'Goal|g', n: 1, countedByReader: true }, { key: 'Unrecognised Scoring Type|', n: 1, countedByReader: false }],
     },
   },
   {
@@ -101,14 +114,14 @@ export async function runCases(lib, backfillSrc) {
   // summarize() counts what measure() measured, per arm and per sport, and counts a read that failed as a failure
   const rows = [
     { arm: 'A', sport: 'S', ok: true, agreement: 'agree', kinds: [] },
-    { arm: 'A', sport: 'S', ok: true, agreement: 'short', kinds: [{ key: 'Penalty - Scored|pen', n: 2, countedByReader: false }, { key: 'Goal|g', n: 1, countedByReader: true }] },
+    { arm: 'A', sport: 'S', ok: true, agreement: 'short', kinds: [{ key: 'Unrecognised Scoring Type|', n: 2, countedByReader: false }, { key: 'Goal|g', n: 1, countedByReader: true }] },
     { arm: 'A', sport: 'T', ok: false, error: 'HTTP 500' },
   ];
   const s = lib.summarize(rows).A;
   const want = { rows: 3, read: 2, readFailed: 1 };
   for (const [k, v] of Object.entries(want)) if (s[k] !== v) failures.push(`summarize: ${k} was ${s[k]}, wanted ${v}`);
   if (s.byAgreement.agree !== 1 || s.byAgreement.short !== 1) failures.push(`summarize: byAgreement was ${JSON.stringify(s.byAgreement)}`);
-  if (!same(s.unmatchedKinds, { 'Penalty - Scored|pen': 2 })) failures.push(`summarize: unmatchedKinds was ${JSON.stringify(s.unmatchedKinds)}`);
+  if (!same(s.unmatchedKinds, { 'Unrecognised Scoring Type|': 2 })) failures.push(`summarize: unmatchedKinds was ${JSON.stringify(s.unmatchedKinds)}`);
   if (s.bySport.T.readFailed !== 1) failures.push(`summarize: bySport.T.readFailed was ${s.bySport.T.readFailed}`);
   // the anchors: a text holding the reader's START twice, or its END twice, must be refused, not silently read at
   // its first copy. Each fixture doubles ONE anchor only, so a break that loosens one of the two checks is seen.

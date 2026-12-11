@@ -239,7 +239,9 @@ async function fetchSoccerHistoricalStates(espnEventId, leagueSlug) {
   const keyEvents = (data.keyEvents || []).filter(e => {
     const txt  = (e.type?.text || '').toLowerCase();
     const abbr = (e.type?.abbreviation || '').toLowerCase();
-    return txt.includes('goal') || abbr === 'g';
+    // ESPN types a converted penalty "Penalty - Scored" with an empty abbreviation; "Penalty - Saved",
+    // "Penalty - Missed" and "Penalty - Hit Woodwork" are not goals, so the match is the whole type text.
+    return txt.includes('goal') || abbr === 'g' || txt === 'penalty - scored';
   });
 
   const states = [];
