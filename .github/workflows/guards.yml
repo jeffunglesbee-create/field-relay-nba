@@ -772,6 +772,16 @@ jobs:
         if: always()
         run: node scripts/check-epa-probe-heartbeat.mjs && node scripts/mutate-epa-probe-heartbeat.mjs
 
+      # docs/CC-CMD-2026-12-11-soccer-classifier-and-goal-tally-guard.md TASK 1. The keyEvents coverage probe
+      # measures what scripts/drama-backfill.mjs would reconstruct for a soccer game and whether that
+      # agrees with the game's own stored final. It does so by evaluating the backfill's own functions, sliced
+      # out of its text by anchors that must occur exactly once, so a refactor of the backfill that moves an
+      # anchor goes red here, not silently into a probe that measures nothing. 7 fixtures, then 9 breaks of the
+      # module, each of which must turn the fixtures red.
+      - name: The keyEvents coverage probe reads the real backfill, and fails when broken
+        if: always()
+        run: node scripts/check-soccer-keyevents-coverage.mjs --self-test
+
       # LAST, AND THAT IS THE POINT. This checked HANDOFF.md's staleness from
       # step 6, and the gates here are sequential steps in ONE job, so its red
       # SKIPPED every step after it: the credential scan's siblings, the odds

@@ -1,0 +1,71 @@
+name: Probe soccer keyEvents coverage (read-only)
+
+# docs/CC-CMD-2026-12-11-soccer-classifier-and-goal-tally-guard.md TASK 1. Dispatch only, no schedule.
+# scripts/probe-soccer-keyevents-coverage.mjs reads the 628 NotScored finals of Serie A, EFL Championship,
+# FA Cup, EFL Cup and EFL Trophy, and a control set of already-scored soccer games, through the relay's own
+# /d1/execute (SELECT only) and /espn-summary routes, and writes outbox/soccer-keyevents-coverage-*.json and .log.
+# It writes nothing to D1. The sandbox cannot reach the relay, so it runs here.
+#
+# probe_limit: a smoke run reads only that many rows per arm (the output file is suffixed -smoke and is not the
+# measurement). Leave it empty for the measurement.
+
+on:
+  workflow_dispatch:
+    inputs:
+      probe_limit:
+        description: 'Rows per arm for a smoke run; empty for the full measurement'
+        required: false
+        default: ''
+      slug_n:
+        description: 'Rows per competition re-read under fifa.world (arm C)'
+        required: false
+        default: '12'
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    env:
+      RELAY_SHARED_SECRET: ${{ secrets.RELAY_SHARED_SECRET }}
+      PROBE_LIMIT: ${{ inputs.probe_limit }}
+      SLUG_N: ${{ inputs.slug_n }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: The probe's own checks, before it measures anything
+        run: node scripts/check-soccer-keyevents-coverage.mjs --self-test
+
+      - name: Run probe
+        run: |
+          TS=$(date -u +%Y%m%dT%H%M%SZ)
+          export PROBE_STAMP="$TS"
+          mkdir -p outbox
+          SUFFIX=""
+          [ -n "$PROBE_LIMIT" ] && SUFFIX="-smoke"
+          node scripts/probe-soccer-keyevents-coverage.mjs 2>&1 | tee "outbox/soccer-keyevents-coverage-${TS}${SUFFIX}.log"
+          exit "${PIPESTATUS[0]}"
+
+      - name: Commit result
+        if: always()
+        run: |
+          git config user.email "claude@field.dev"
+          git config user.name "FIELD CI"
+          git add outbox/soccer-keyevents-coverage-*
+          git diff --staged --quiet && { echo "(nothing new)"; exit 0; }
+          git commit -m "chore: soccer keyEvents coverage probe result"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main && git push origin main && break
+            sleep $((i * 5))
+          done
+          # The loop above exits 0 when ALL THREE attempts fail: its last command is `sleep`.
+          # is-ancestor, not HEAD equality: another bot pushing after us is normal here.
+          git fetch -q origin main
+          git merge-base --is-ancestor HEAD origin/main \
+            || { echo "FAIL: push did not land after 3 attempts"; exit 1; }
