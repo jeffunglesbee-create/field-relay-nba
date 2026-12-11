@@ -283,7 +283,11 @@ function classifySport(sport) {
   if (s === 'mlb') return 'mlb';
   if (s === 'wnba') return 'wnba';
   if (s === 'afl') return 'afl';
-  if (s === 'epl' || s.includes('soccer') || s.includes('world cup') || s.includes('wc26') ||
+  // Five competitions whose names hold none of the substrings below were stored 0 "cannot be scored" by the
+  // fall-through to 'other' (628 finals, 2026-08-07 to 2026-12-09). Exact names, as 's === epl' is, so a
+  // name that merely contains one of them (a women's or youth competition) is not pulled in.
+  if (s === 'epl' || s === 'serie a' || s === 'efl championship' || s === 'fa cup' || s === 'efl cup' || s === 'efl trophy' ||
+      s.includes('soccer') || s.includes('world cup') || s.includes('wc26') ||
       s.includes('fifa') || s.includes('mls') || s.includes('liga') ||
       s.includes('ligue') || s.includes('premier') || s.includes('league')) return 'soccer';
   return 'other';
