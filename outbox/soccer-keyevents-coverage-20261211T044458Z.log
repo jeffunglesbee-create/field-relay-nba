@@ -1,0 +1,138 @@
+=== keyEvents coverage probe 20261211T044458Z ===
+relay https://field-relay-nba.jeffunglesbee.workers.dev
+empty-series arc, produced by the backfill's own reader on a summary with no key events: [52,52,52,52,52,52,52,52,52,52,52,52,52,52,57,57,62,62,70]
+classifySport / soccerLeagueSlug today, from the backfill's own source:
+  Serie A: other / fifa.world
+  EFL Championship: other / fifa.world
+  FA Cup: other / fifa.world
+  EFL Cup: other / fifa.world
+  EFL Trophy: other / fifa.world
+
+rows per arm (read from D1 now): A 628, B1 34, B2 139, B3 74; 935 summaries to read
+
+=== RESULT ===
+
+arm A: checked 628 of 628 rows; read 628, read failed 0
+  agreement: {"agree":531,"empty_series_false_zero":7,"short":90,"same_total_other_split":0,"long":0}
+  EFL Cup: rows 81, read 81, failed 0, {"agree":74,"empty_series_false_zero":2,"short":5}
+  EFL Championship: rows 240, read 240, failed 0, {"short":34,"agree":203,"empty_series_false_zero":3}
+  EFL Trophy: rows 107, read 107, failed 0, {"agree":85,"short":22}
+  Serie A: rows 140, read 140, failed 0, {"agree":121,"short":18,"empty_series_false_zero":1}
+  FA Cup: rows 60, read 60, failed 0, {"agree":48,"short":11,"empty_series_false_zero":1}
+  key-event kinds the reader does not count, in rows that did not agree: {"Kickoff|":67,"Yellow Card|":355,"Penalty - Scored|":105,"Halftime|":67,"Substitution|":898,"Start 2nd Half|":67,"Start Delay|":245,"End Delay|":244,"End Regular Time|":67,"Red Card|":9,"Penalty - Saved|":7,"Penalty - Missed|":2,"Start Shootout|":2,"End Match|":2,"Start Extra Time|":3,"Halftime Extra Time|":3,"Start 2nd Half Extra Time|":3,"End Extra Time|":3}
+
+arm B1: checked 34 of 34 rows; read 34, read failed 0
+  agreement: {"empty_series_false_zero":33,"agree":1,"same_total_other_split":0,"short":0,"long":0}
+  UEFA Champions League: rows 4, read 4, failed 0, {"empty_series_false_zero":4}
+  UEFA Europa Conference League: rows 4, read 4, failed 0, {"empty_series_false_zero":4}
+  UEFA Europa League: rows 10, read 10, failed 0, {"empty_series_false_zero":9,"agree":1}
+  MLS: rows 8, read 8, failed 0, {"empty_series_false_zero":8}
+  La Liga: rows 1, read 1, failed 0, {"empty_series_false_zero":1}
+  EFL League Two: rows 3, read 3, failed 0, {"empty_series_false_zero":3}
+  Ligue 1: rows 1, read 1, failed 0, {"empty_series_false_zero":1}
+  EPL: rows 3, read 3, failed 0, {"empty_series_false_zero":3}
+  key-event kinds the reader does not count, in rows that did not agree: {"Kickoff|":30,"Penalty - Scored|":36,"Yellow Card|":155,"Halftime|":30,"Start 2nd Half|":30,"Substitution|":281,"End Regular Time|":30,"Red Card|":9,"Start Delay|":66,"End Delay|":66,"Penalty - Saved|":1}
+
+arm B2: checked 139 of 139 rows; read 139, read failed 0
+  agreement: {"agree":139,"empty_series_false_zero":0,"same_total_other_split":0,"short":0,"long":0}
+  UEFA Champions League: rows 13, read 13, failed 0, {"agree":13}
+  UEFA Europa League: rows 13, read 13, failed 0, {"agree":13}
+  UEFA Europa Conference League: rows 14, read 14, failed 0, {"agree":14}
+  EPL: rows 10, read 10, failed 0, {"agree":10}
+  FIFA World Cup: rows 5, read 5, failed 0, {"agree":5}
+  MLS: rows 15, read 15, failed 0, {"agree":15}
+  EFL League Two: rows 17, read 17, failed 0, {"agree":17}
+  UEFA Europa Conference League Qualifying: rows 7, read 7, failed 0, {"agree":7}
+  UEFA Europa League Qualifying: rows 1, read 1, failed 0, {"agree":1}
+  EFL League One: rows 16, read 16, failed 0, {"agree":16}
+  La Liga: rows 13, read 13, failed 0, {"agree":13}
+  Ligue 1: rows 7, read 7, failed 0, {"agree":7}
+  Bundesliga: rows 8, read 8, failed 0, {"agree":8}
+
+arm B3: checked 74 of 74 rows; read 74, read failed 0
+  agreement: {"short":15,"agree":59,"empty_series_false_zero":0,"same_total_other_split":0,"long":0}
+  UEFA Champions League: rows 9, read 9, failed 0, {"short":3,"agree":6}
+  UEFA Europa League: rows 9, read 9, failed 0, {"agree":7,"short":2}
+  UEFA Europa Conference League: rows 7, read 7, failed 0, {"agree":5,"short":2}
+  EPL: rows 5, read 5, failed 0, {"agree":4,"short":1}
+  Ligue 1: rows 7, read 7, failed 0, {"agree":5,"short":2}
+  FIFA World Cup: rows 3, read 3, failed 0, {"agree":2,"short":1}
+  MLS: rows 12, read 12, failed 0, {"agree":11,"short":1}
+  EFL League One: rows 7, read 7, failed 0, {"agree":7}
+  EFL League Two: rows 8, read 8, failed 0, {"agree":8}
+  UEFA Champions League Qualifying: rows 2, read 2, failed 0, {"short":2}
+  UEFA Europa League Qualifying: rows 1, read 1, failed 0, {"short":1}
+  UEFA Europa Conference League Qualifying: rows 1, read 1, failed 0, {"agree":1}
+  La Liga: rows 2, read 2, failed 0, {"agree":2}
+  Bundesliga: rows 1, read 1, failed 0, {"agree":1}
+  key-event kinds the reader does not count, in rows that did not agree: {"Kickoff|":14,"Yellow Card|":61,"Halftime|":14,"Start 2nd Half|":14,"Substitution|":134,"Penalty - Scored|":16,"End Regular Time|":14,"Red Card|":3,"Start Delay|":61,"End Delay|":61}
+
+arm C: checked 60 of 60 rows; read 48, read failed 12
+  agreement: {"short":6,"agree":42,"empty_series_false_zero":0,"same_total_other_split":0,"long":0}
+  EFL Cup: rows 12, read 0, failed 12, {}
+  EFL Championship: rows 12, read 12, failed 0, {"short":2,"agree":10}
+  EFL Trophy: rows 12, read 12, failed 0, {"agree":10,"short":2}
+  Serie A: rows 12, read 12, failed 0, {"agree":12}
+  FA Cup: rows 12, read 12, failed 0, {"agree":10,"short":2}
+  key-event kinds the reader does not count, in rows that did not agree: {"Kickoff|":2,"Yellow Card|":16,"Halftime|":2,"Start 2nd Half|":2,"Substitution|":53,"Penalty - Scored|":6,"End Regular Time|":2,"Start Delay|":4,"End Delay|":4}
+
+slug comparison, default slug (arm A) vs the competition's own slug (arm C), same event: {"pairs":60,"bothRead":48,"sameKeyEvents":48,"sameReconstruction":48,"defaultSlugOnly":12,"ownSlugOnly":0,"neither":0}
+own-slug refusals, by competition: {"EFL Cup (eng.league_cup): HTTP 403 espn-summary-path-not-whitelisted":12}
+
+145 rows that did not agree (arms A, B1, B2, B3), first 40:
+  [A] EFL Cup 2026-08-08 Bristol Rovers v Peterborough event 401880617: stored 0-1, reconstructed 0-0, empty_series_false_zero, keyEvents 23, scoringPlay 1, kinds Kickoff|x1(not counted) Yellow Card|x4(not counted) Penalty - Scored|x1(not counted) Halftime|x1(not counted) Substitution|x10(not counted) Start 2nd Half|x1(not counted) Start Delay|x2(not counted) End Delay|x2(not counted) End Regular Time|x1(not counted)
+  [A] EFL Cup 2026-08-08 Cardiff v Swindon event 401881121: stored 3-2, reconstructed 2-2, short, keyEvents 20, scoringPlay 5, kinds Kickoff|x1(not counted) Own Goal|x1 Penalty - Scored|x1(not counted) Goal - Volley|x1 Halftime|x1(not counted) Substitution|x8(not counted) Start 2nd Half|x1(not counted) Goal|x2 Yellow Card|x2(not counted) Red Card|x1(not counted) End Regular Time|x1(not counted)
+  [A] EFL Cup 2026-08-08 Crewe v Accrington event 401880608: stored 2-1, reconstructed 1-1, short, keyEvents 26, scoringPlay 3, kinds Kickoff|x1(not counted) Penalty - Scored|x1(not counted) Start Delay|x4(not counted) End Delay|x4(not counted) Yellow Card|x3(not counted) Halftime|x1(not counted) Start 2nd Half|x1(not counted) Substitution|x8(not counted) Goal|x1 Goal - Header|x1 End Regular Time|x1(not counted)
+  [A] EFL Championship 2026-08-14 Wolves v Blackburn event 401880340: stored 2-2, reconstructed 1-2, short, keyEvents 22, scoringPlay 4, kinds Kickoff|x1(not counted) Goal|x2 Goal - Header|x1 Yellow Card|x4(not counted) Halftime|x1(not counted) Start 2nd Half|x1(not counted) Substitution|x10(not counted) Penalty - Scored|x1(not counted) End Regular Time|x1(not counted)
+  [A] EFL Championship 2026-08-16 Burnley v West Ham event 401880330: stored 2-2, reconstructed 1-2, short, keyEvents 29, scoringPlay 4, kinds Kickoff|x1(not counted) Goal - Header|x1 Yellow Card|x5(not counted) Halftime|x1(not counted) Substitution|x8(not counted) Start 2nd Half|x1(not counted) Start Delay|x4(not counted) End Delay|x4(not counted) Goal|x2 Penalty - Scored|x1(not counted) End Regular Time|x1(not counted)
+  [A] EFL Trophy 2026-08-18 Northampton v Brighton U21 event 401906266: stored 0-3, reconstructed 0-2, short, keyEvents 11, scoringPlay 3, kinds Goal|x2 Yellow Card|x2(not counted) Substitution|x6(not counted) Penalty - Scored|x1(not counted)
+  [A] EFL Trophy 2026-08-18 Stockport v Everton U21 event 401906267: stored 6-3, reconstructed 6-2, short, keyEvents 21, scoringPlay 9, kinds Goal|x8 Substitution|x10(not counted) Penalty - Scored|x1(not counted) Yellow Card|x2(not counted)
+  [A] EFL Championship 2026-08-22 Southampton v Stoke event 401880321: stored 3-1, reconstructed 2-1, short, keyEvents 33, scoringPlay 4, kinds Kickoff|x1(not counted) Goal|x3 Yellow Card|x7(not counted) Start Delay|x4(not counted) End Delay|x4(not counted) Halftime|x1(not counted) Start 2nd Half|x1(not counted) Substitution|x9(not counted) Red Card|x1(not counted) Penalty - Scored|x1(not counted) End Regular Time|x1(not counted)
+  [A] EFL Championship 2026-08-22 Lincoln City v Portsmouth event 401880325: stored 1-3, reconstructed 0-3, short, keyEvents 34, scoringPlay 4, kinds Kickoff|x1(not counted) Goal|x2 Goal - Free-kick|x1 Penalty - Scored|x1(not counted) Yellow Card|x4(not counted) Halftime|x1(not counted) Start 2nd Half|x1(not counted) Start Delay|x6(not counted) End Delay|x6(not counted) Substitution|x10(not counted) End Regular Time|x1(not counted)
+  [A] EFL Championship 2026-08-22 Birmingham v Bristol City event 401880328: stored 2-2, reconstructed 1-2, short, keyEvents 21, scoringPlay 4, kinds Kickoff|x1(not counted) Yellow Card|x3(not counted) Goal|x2 Own Goal|x1 Halftime|x1(not counted) Substitution|x10(not counted) Start 2nd Half|x1(not counted) Penalty - Scored|x1(not counted) End Regular Time|x1(not counted)
+  [A] EFL Championship 2026-08-23 West Brom v Burnley event 401880319: stored 3-1, reconstructed 2-1, short, keyEvents 27, scoringPlay 4, kinds Kickoff|x1(not counted) Own Goal|x1 Goal|x2 Yellow Card|x3(not counted) Start Delay|x4(not counted) End Delay|x4(not counted) Halftime|x1(not counted) Substitution|x8(not counted) Start 2nd Half|x1(not counted) Penalty - Scored|x1(not counted) End Regular Time|x1(not counted)
+  [A] EFL Cup 2026-08-25 Plymouth v Coventry event 401908416: stored 2-4, reconstructed 2-3, short, keyEvents 23, scoringPlay 6, kinds Kickoff|x1(not counted) Goal|x5 Yellow Card|x3(not counted) Halftime|x1(not counted) Substitution|x10(not counted) Start 2nd Half|x1(not counted) Penalty - Scored|x1(not counted) End Regular Time|x1(not counted)
+  [A] EFL Cup 2026-08-26 Newcastle v West Brom event 401908125: stored 3-2, reconstructed 3-1, short, keyEvents 28, scoringPlay 5, kinds Kickoff|x1(not counted) Yellow Card|x6(not counted) Goal - Free-kick|x1 Goal|x3 Halftime|x1(not counted) Substitution|x9(not counted) Start 2nd Half|x1(not counted) Start Delay|x2(not counted) End Delay|x2(not counted) Penalty - Scored|x1(not counted) End Regular Time|x1(not counted)
+  [A] EFL Championship 2026-08-29 Wolves v Stoke event 401880306: stored 4-1, reconstructed 3-1, short, keyEvents 27, scoringPlay 5, kinds Kickoff|x1(not counted) Goal|x4 Yellow Card|x5(not counted) Halftime|x1(not counted) Start 2nd Half|x1(not counted) Penalty - Scored|x1(not counted) Start Delay|x2(not counted) End Delay|x2(not counted) Substitution|x9(not counted) End Regular Time|x1(not counted)
+  [A] EFL Championship 2026-08-29 Southampton v Millwall event 401880308: stored 5-1, reconstructed 4-1, short, keyEvents 31, scoringPlay 6, kinds Kickoff|x1(not counted) Yellow Card|x3(not counted) Goal|x4 Goal - Header|x1 Start Delay|x4(not counted) End Delay|x4(not counted) Halftime|x1(not counted) Substitution|x10(not counted) Start 2nd Half|x1(not counted) Penalty - Scored|x1(not counted) End Regular Time|x1(not counted)
+  [A] EFL Championship 2026-08-29 Cardiff v Sheffield Utd event 401880313: stored 2-2, reconstructed 2-1, short, keyEvents 26, scoringPlay 4, kinds Kickoff|x1(not counted) Goal|x3 Yellow Card|x4(not counted) Penalty - Scored|x1(not counted) Halftime|x1(not counted) Substitution|x10(not counted) Start 2nd Half|x1(not counted) Start Delay|x2(not counted) End Delay|x2(not counted) End Regular Time|x1(not counted)
+  [A] EFL Championship 2026-08-29 Bristol City v Portsmouth event 401880314: stored 2-1, reconstructed 2-0, short, keyEvents 32, scoringPlay 3, kinds Kickoff|x1(not counted) Goal|x1 Start Delay|x6(not counted) End Delay|x6(not counted) Halftime|x1(not counted) Substitution|x10(not counted) Start 2nd Half|x1(not counted) Yellow Card|x3(not counted) Goal - Header|x1 Penalty - Scored|x1(not counted) End Regular Time|x1(not counted)
+  [A] EFL Championship 2026-09-01 West Ham v Wolves event 401880297: stored 4-2, reconstructed 3-2, short, keyEvents 22, scoringPlay 6, kinds Kickoff|x1(not counted) Goal|x4 Penalty - Scored|x1(not counted) Yellow Card|x3(not counted) Halftime|x1(not counted) Start 2nd Half|x1(not counted) Substitution|x9(not counted) Own Goal|x1 End Regular Time|x1(not counted)
+  [A] EFL Championship 2026-09-05 Stoke v Charlton event 401880284: stored 4-0, reconstructed 3-0, short, keyEvents 31, scoringPlay 4, kinds Kickoff|x1(not counted) Penalty - Scored|x1(not counted) Goal|x2 Goal - Header|x1 Substitution|x10(not counted) Start Delay|x4(not counted) End Delay|x4(not counted) Yellow Card|x4(not counted) Halftime|x1(not counted) Start 2nd Half|x1(not counted) Red Card|x1(not counted) End Regular Time|x1(not counted)
+  [A] EFL Championship 2026-09-08 Bolton v West Ham event 401880275: stored 2-3, reconstructed 1-3, short, keyEvents 20, scoringPlay 5, kinds Kickoff|x1(not counted) Yellow Card|x2(not counted) Goal|x3 Penalty - Scored|x1(not counted) Goal - Header|x1 Halftime|x1(not counted) Start 2nd Half|x1(not counted) Substitution|x9(not counted) End Regular Time|x1(not counted)
+  [A] EFL Championship 2026-09-08 Southampton v Swansea event 401880279: stored 3-1, reconstructed 3-0, short, keyEvents 22, scoringPlay 4, kinds Kickoff|x1(not counted) Goal|x3 Halftime|x1(not counted) Substitution|x9(not counted) Start 2nd Half|x1(not counted) Penalty - Scored|x1(not counted) Yellow Card|x1(not counted) Start Delay|x2(not counted) End Delay|x2(not counted) End Regular Time|x1(not counted)
+  [A] EFL Cup 2026-09-09 Chelsea v Leeds event 401914256: stored 6-3, reconstructed 5-3, short, keyEvents 25, scoringPlay 9, kinds Start Delay|x1(not counted) Kickoff|x1(not counted) Goal - Header|x2 Yellow Card|x1(not counted) Halftime|x1(not counted) Substitution|x10(not counted) Start 2nd Half|x1(not counted) Goal|x6 Penalty - Scored|x1(not counted) End Regular Time|x1(not counted)
+  [A] EFL Championship 2026-09-12 Blackburn v Millwall event 401880268: stored 3-1, reconstructed 3-0, short, keyEvents 41, scoringPlay 4, kinds Kickoff|x1(not counted) Yellow Card|x8(not counted) Start Delay|x8(not counted) End Delay|x8(not counted) Substitution|x9(not counted) Goal|x3 Halftime|x1(not counted) Start 2nd Half|x1(not counted) Penalty - Scored|x1(not counted) End Regular Time|x1(not counted)
+  [A] Serie A 2026-09-12 Atalanta v Cagliari event 401874979: stored 1-2, reconstructed 1-1, short, keyEvents 23, scoringPlay 3, kinds Kickoff|x1(not counted) Goal|x2 Start Delay|x4(not counted) End Delay|x4(not counted) Halftime|x1(not counted) Start 2nd Half|x1(not counted) Substitution|x8(not counted) Penalty - Scored|x1(not counted) End Regular Time|x1(not counted)
+  [A] Serie A 2026-09-18 Monza v Sassuolo event 401874756: stored 2-1, reconstructed 1-1, short, keyEvents 26, scoringPlay 3, kinds Kickoff|x1(not counted) Yellow Card|x5(not counted) Start Delay|x2(not counted) End Delay|x2(not counted) Halftime|x1(not counted) Start 2nd Half|x1(not counted) Goal - Header|x1 Substitution|x10(not counted) Penalty - Scored|x1(not counted) Goal - Free-kick|x1 End Regular Time|x1(not counted)
+  [A] EFL Championship 2026-09-19 Lincoln City v Swansea event 401880252: stored 1-2, reconstructed 0-2, short, keyEvents 23, scoringPlay 3, kinds Kickoff|x1(not counted) Yellow Card|x3(not counted) Penalty - Scored|x1(not counted) Halftime|x1(not counted) Start 2nd Half|x1(not counted) Goal|x2 Substitution|x9(not counted) Start Delay|x2(not counted) End Delay|x2(not counted) End Regular Time|x1(not counted)
+  [A] Serie A 2026-09-19 Venezia v Lazio event 401874956: stored 0-2, reconstructed 0-1, short, keyEvents 28, scoringPlay 2, kinds Kickoff|x1(not counted) Penalty - Saved|x1(not counted) Yellow Card|x6(not counted) Halftime|x1(not counted) Start 2nd Half|x1(not counted) Start Delay|x3(not counted) End Delay|x3(not counted) Penalty - Scored|x1(not counted) Goal - Header|x1 Substitution|x9(not counted) End Regular Time|x1(not counted)
+  [A] EFL Trophy 2026-09-22 MK Dons v Crawley event 401906259: stored 4-1, reconstructed 3-1, short, keyEvents 20, scoringPlay 5, kinds Yellow Card|x5(not counted) Goal|x4 Substitution|x10(not counted) Penalty - Scored|x1(not counted)
+  [A] EFL Trophy 2026-09-22 Gillingham v Cambridge event 401906365: stored 1-4, reconstructed 1-3, short, keyEvents 17, scoringPlay 5, kinds Goal|x4 Substitution|x9(not counted) Yellow Card|x3(not counted) Penalty - Scored|x1(not counted)
+  [A] EFL Trophy 2026-09-22 Cheltenham v Exeter event 401906371: stored 2-2, reconstructed 1-2, short, keyEvents 14, scoringPlay 4, kinds Yellow Card|x1(not counted) Substitution|x8(not counted) Goal|x3 Penalty - Scored|x1(not counted) Red Card|x1(not counted)
+  [A] EFL Trophy 2026-09-22 Salford City v Sheffield Wed event 401906378: stored 1-2, reconstructed 1-1, short, keyEvents 17, scoringPlay 3, kinds Goal|x2 Yellow Card|x5(not counted) Substitution|x9(not counted) Penalty - Scored|x1(not counted)
+  [A] EFL Trophy 2026-09-22 Wigan v Blackpool event 401911179: stored 3-2, reconstructed 3-1, short, keyEvents 18, scoringPlay 5, kinds Goal|x4 Yellow Card|x4(not counted) Substitution|x9(not counted) Penalty - Scored|x1(not counted)
+  [A] EFL Trophy 2026-10-06 Peterborough v Ipswich U21 event 401906274: stored 4-1, reconstructed 3-1, short, keyEvents 19, scoringPlay 5, kinds Penalty - Scored|x1(not counted) Goal|x4 Substitution|x10(not counted) Yellow Card|x4(not counted)
+  [A] EFL Trophy 2026-10-06 Cambridge v Northampton event 401906353: stored 2-1, reconstructed 1-1, short, keyEvents 16, scoringPlay 3, kinds Goal|x2 Substitution|x10(not counted) Penalty - Scored|x1(not counted) Yellow Card|x3(not counted)
+  [A] EFL Trophy 2026-10-06 Newport v Plymouth event 401906355: stored 2-2, reconstructed 1-2, short, keyEvents 17, scoringPlay 4, kinds Goal|x3 Yellow Card|x1(not counted) Substitution|x10(not counted) Penalty - Scored|x1(not counted) Penalty - Missed|x1(not counted) Penalty - Saved|x1(not counted)
+  [A] EFL Trophy 2026-10-06 Fleetwood Town v Barnsley event 401906360: stored 4-1, reconstructed 3-1, short, keyEvents 18, scoringPlay 5, kinds Yellow Card|x3(not counted) Substitution|x10(not counted) Penalty - Scored|x1(not counted) Goal|x4
+  [A] EFL Trophy 2026-10-06 Rotherham v Bradford event 401906362: stored 0-4, reconstructed 0-3, short, keyEvents 14, scoringPlay 4, kinds Goal|x3 Yellow Card|x3(not counted) Substitution|x7(not counted) Penalty - Scored|x1(not counted)
+  [A] EFL Trophy 2026-10-06 Blackpool v Crewe event 401911178: stored 2-2, reconstructed 2-1, short, keyEvents 16, scoringPlay 4, kinds Goal|x3 Substitution|x9(not counted) Yellow Card|x3(not counted) Penalty - Scored|x1(not counted)
+  [A] EFL Championship 2026-10-09 West Ham v QPR event 401880233: stored 1-1, reconstructed 1-0, short, keyEvents 37, scoringPlay 2, kinds Kickoff|x1(not counted) Start Delay|x8(not counted) End Delay|x8(not counted) Yellow Card|x6(not counted) Penalty - Scored|x1(not counted) Halftime|x1(not counted) Substitution|x8(not counted) Start 2nd Half|x1(not counted) Goal|x1 Penalty - Saved|x1(not counted) End Regular Time|x1(not counted)
+  [A] EFL Championship 2026-10-10 West Brom v Birmingham event 401880234: stored 0-1, reconstructed 0-0, empty_series_false_zero, keyEvents 19, scoringPlay 1, kinds Kickoff|x1(not counted) Yellow Card|x6(not counted) Penalty - Scored|x1(not counted) Halftime|x1(not counted) Start 2nd Half|x1(not counted) Substitution|x8(not counted) End Regular Time|x1(not counted)
+
+12 reads failed, first 20:
+  [C] EFL Cup event 401881129 slug eng.league_cup: HTTP 403 X-RELAY-Error espn-summary-path-not-whitelisted colo ORD
+  [C] EFL Cup event 401880604 slug eng.league_cup: HTTP 403 X-RELAY-Error espn-summary-path-not-whitelisted colo ORD
+  [C] EFL Cup event 401880609 slug eng.league_cup: HTTP 403 X-RELAY-Error espn-summary-path-not-whitelisted colo ORD
+  [C] EFL Cup event 401880615 slug eng.league_cup: HTTP 403 X-RELAY-Error espn-summary-path-not-whitelisted colo ORD
+  [C] EFL Cup event 401903410 slug eng.league_cup: HTTP 403 X-RELAY-Error espn-summary-path-not-whitelisted colo ORD
+  [C] EFL Cup event 401880617 slug eng.league_cup: HTTP 403 X-RELAY-Error espn-summary-path-not-whitelisted colo ORD
+  [C] EFL Cup event 401880607 slug eng.league_cup: HTTP 403 X-RELAY-Error espn-summary-path-not-whitelisted colo ORD
+  [C] EFL Cup event 401880603 slug eng.league_cup: HTTP 403 X-RELAY-Error espn-summary-path-not-whitelisted colo ORD
+  [C] EFL Cup event 401881124 slug eng.league_cup: HTTP 403 X-RELAY-Error espn-summary-path-not-whitelisted colo ORD
+  [C] EFL Cup event 401880614 slug eng.league_cup: HTTP 403 X-RELAY-Error espn-summary-path-not-whitelisted colo ORD
+  [C] EFL Cup event 401881121 slug eng.league_cup: HTTP 403 X-RELAY-Error espn-summary-path-not-whitelisted colo ORD
+  [C] EFL Cup event 401880596 slug eng.league_cup: HTTP 403 X-RELAY-Error espn-summary-path-not-whitelisted colo ORD
+
+wrote outbox/soccer-keyevents-coverage-20261211T044458Z.json
