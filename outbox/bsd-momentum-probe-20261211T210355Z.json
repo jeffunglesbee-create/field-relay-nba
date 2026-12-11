@@ -1,0 +1,307 @@
+{
+  "generated_at": "2026-12-11T21:03:55.152Z",
+  "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
+  "base": "https://sports.bzzoiro.com",
+  "events": [
+    {
+      "slug": "conference",
+      "id": "601410",
+      "momentum_endpoint": {
+        "status": 404,
+        "cls": "not-found",
+        "points": null,
+        "bytes": 53,
+        "body_head": "{\"error\": true, \"status\": 404, \"detail\": \"Not found\"}"
+      },
+      "average_positions_endpoint": {
+        "status": 404,
+        "bytes": 53,
+        "body_head": "{\"error\": true, \"status\": 404, \"detail\": \"Not found\"}"
+      },
+      "stats_endpoint": {
+        "status": 200,
+        "momentum_points": 92,
+        "top_level_keys": 7
+      },
+      "r2": {
+        "keys": [
+          "incidents.json",
+          "stats.json"
+        ],
+        "momentum_json_present": false,
+        "stored_stats_momentum_points": 92
+      }
+    },
+    {
+      "slug": "conference",
+      "id": "601392",
+      "momentum_endpoint": {
+        "status": 404,
+        "cls": "not-found",
+        "points": null,
+        "bytes": 53,
+        "body_head": "{\"error\": true, \"status\": 404, \"detail\": \"Not found\"}"
+      },
+      "average_positions_endpoint": {
+        "status": 404,
+        "bytes": 53,
+        "body_head": "{\"error\": true, \"status\": 404, \"detail\": \"Not found\"}"
+      },
+      "stats_endpoint": {
+        "status": 200,
+        "momentum_points": 92,
+        "top_level_keys": 7
+      },
+      "r2": {
+        "keys": [
+          "incidents.json",
+          "stats.json"
+        ],
+        "momentum_json_present": false,
+        "stored_stats_momentum_points": 91
+      }
+    },
+    {
+      "slug": "conference",
+      "id": "601388",
+      "momentum_endpoint": {
+        "status": 404,
+        "cls": "not-found",
+        "points": null,
+        "bytes": 53,
+        "body_head": "{\"error\": true, \"status\": 404, \"detail\": \"Not found\"}"
+      },
+      "average_positions_endpoint": {
+        "status": 404,
+        "bytes": 53,
+        "body_head": "{\"error\": true, \"status\": 404, \"detail\": \"Not found\"}"
+      },
+      "stats_endpoint": {
+        "status": 200,
+        "momentum_points": 92,
+        "top_level_keys": 7
+      },
+      "r2": {
+        "keys": [
+          "incidents.json",
+          "stats.json"
+        ],
+        "momentum_json_present": false,
+        "stored_stats_momentum_points": 92
+      }
+    },
+    {
+      "slug": "ucl",
+      "id": "601023",
+      "momentum_endpoint": {
+        "status": 404,
+        "cls": "not-found",
+        "points": null,
+        "bytes": 53,
+        "body_head": "{\"error\": true, \"status\": 404, \"detail\": \"Not found\"}"
+      },
+      "average_positions_endpoint": {
+        "status": 404,
+        "bytes": 53,
+        "body_head": "{\"error\": true, \"status\": 404, \"detail\": \"Not found\"}"
+      },
+      "stats_endpoint": {
+        "status": 200,
+        "momentum_points": 92,
+        "top_level_keys": 7
+      },
+      "r2": {
+        "keys": [
+          "incidents.json",
+          "stats.json"
+        ],
+        "momentum_json_present": false,
+        "stored_stats_momentum_points": 92
+      }
+    },
+    {
+      "slug": "ucl",
+      "id": "601024",
+      "momentum_endpoint": {
+        "status": 404,
+        "cls": "not-found",
+        "points": null,
+        "bytes": 53,
+        "body_head": "{\"error\": true, \"status\": 404, \"detail\": \"Not found\"}"
+      },
+      "average_positions_endpoint": {
+        "status": 404,
+        "bytes": 53,
+        "body_head": "{\"error\": true, \"status\": 404, \"detail\": \"Not found\"}"
+      },
+      "stats_endpoint": {
+        "status": 200,
+        "momentum_points": 92,
+        "top_level_keys": 7
+      },
+      "r2": {
+        "keys": [
+          "average-positions.json",
+          "incidents.json",
+          "stats.json"
+        ],
+        "momentum_json_present": false,
+        "stored_stats_momentum_points": 92
+      }
+    },
+    {
+      "slug": "ucl",
+      "id": "601025",
+      "momentum_endpoint": {
+        "status": 404,
+        "cls": "not-found",
+        "points": null,
+        "bytes": 53,
+        "body_head": "{\"error\": true, \"status\": 404, \"detail\": \"Not found\"}"
+      },
+      "average_positions_endpoint": {
+        "status": 404,
+        "bytes": 53,
+        "body_head": "{\"error\": true, \"status\": 404, \"detail\": \"Not found\"}"
+      },
+      "stats_endpoint": {
+        "status": 200,
+        "momentum_points": 92,
+        "top_level_keys": 7
+      },
+      "r2": {
+        "keys": [
+          "incidents.json",
+          "stats.json"
+        ],
+        "momentum_json_present": false,
+        "stored_stats_momentum_points": 91
+      }
+    },
+    {
+      "slug": "wc26",
+      "id": "8341",
+      "momentum_endpoint": {
+        "status": 404,
+        "cls": "not-found",
+        "points": null,
+        "bytes": 53,
+        "body_head": "{\"error\": true, \"status\": 404, \"detail\": \"Not found\"}"
+      },
+      "average_positions_endpoint": {
+        "status": 404,
+        "bytes": 53,
+        "body_head": "{\"error\": true, \"status\": 404, \"detail\": \"Not found\"}"
+      },
+      "stats_endpoint": {
+        "status": 200,
+        "momentum_points": 92,
+        "top_level_keys": 7
+      },
+      "r2": {
+        "keys": [
+          "incidents.json",
+          "stats.json"
+        ],
+        "momentum_json_present": false,
+        "stored_stats_momentum_points": 92
+      }
+    },
+    {
+      "slug": "wc26",
+      "id": "8345",
+      "momentum_endpoint": {
+        "status": 404,
+        "cls": "not-found",
+        "points": null,
+        "bytes": 53,
+        "body_head": "{\"error\": true, \"status\": 404, \"detail\": \"Not found\"}"
+      },
+      "average_positions_endpoint": {
+        "status": 404,
+        "bytes": 53,
+        "body_head": "{\"error\": true, \"status\": 404, \"detail\": \"Not found\"}"
+      },
+      "stats_endpoint": {
+        "status": 200,
+        "momentum_points": 92,
+        "top_level_keys": 7
+      },
+      "r2": {
+        "keys": [
+          "incidents.json",
+          "stats.json"
+        ],
+        "momentum_json_present": false,
+        "stored_stats_momentum_points": 91
+      }
+    },
+    {
+      "slug": "europa",
+      "id": "223287",
+      "momentum_endpoint": {
+        "status": 404,
+        "cls": "not-found",
+        "points": null,
+        "bytes": 53,
+        "body_head": "{\"error\": true, \"status\": 404, \"detail\": \"Not found\"}"
+      },
+      "average_positions_endpoint": {
+        "status": 404,
+        "bytes": 53,
+        "body_head": "{\"error\": true, \"status\": 404, \"detail\": \"Not found\"}"
+      },
+      "stats_endpoint": {
+        "status": 200,
+        "momentum_points": 0,
+        "top_level_keys": 7
+      },
+      "r2": {
+        "keys": [
+          "incidents.json",
+          "stats.json"
+        ],
+        "momentum_json_present": false,
+        "stored_stats_momentum_points": 0
+      }
+    }
+  ],
+  "live": {
+    "status": 200,
+    "count": 22,
+    "unreadable": null,
+    "probed": [
+      {
+        "id": "649552",
+        "league_id": 108,
+        "cls": "not-found",
+        "points": null,
+        "status": 404,
+        "body_head": "{\"error\": true, \"status\": 404, \"detail\": \"Not found\"}",
+        "average_positions_status": 404
+      },
+      {
+        "id": "649557",
+        "league_id": 108,
+        "cls": "not-found",
+        "points": null,
+        "status": 404,
+        "body_head": "{\"error\": true, \"status\": 404, \"detail\": \"Not found\"}",
+        "average_positions_status": 404
+      },
+      {
+        "id": "655737",
+        "league_id": 115,
+        "cls": "not-found",
+        "points": null,
+        "status": 404,
+        "body_head": "{\"error\": true, \"status\": 404, \"detail\": \"Not found\"}",
+        "average_positions_status": 404
+      }
+    ]
+  },
+  "coverage": "probed /momentum/ on 9 finished events (conference, ucl, wc26, europa) and 3 of 22 live events; this is a sample, not every event",
+  "tally": {
+    "not-found": 9
+  }
+}
