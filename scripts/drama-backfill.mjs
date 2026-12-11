@@ -32,6 +32,14 @@ class EspnStatusError extends Error {
 }
 const ESPN_EVENT_ABSENT = new Set([404, 410]);
 
+// A soccer reading is held to the game's own final. The key events are a reconstruction of a game whose score
+// the row already carries; when they do not rebuild that score, they are not a reading of that game, and what
+// they would produce (a 0-0 series for a game with goals) is a measurement of the reader, not of the game.
+// Measured 2026-12-11 (CC-CMD-2026-12-11-soccer-classifier-and-goal-tally-guard): the goal filter dropped
+// ESPN's "Penalty - Scored", so 145 of 875 reconstructions were short by exactly their penalty goals and 33 of
+// 34 stored games with goals held the 0-0 arc. Nothing is written for such a game; it stays NULL and is retried.
+class TallyMismatchError extends Error {}
+
 // Where a refused read came from, for the log line. The relay stamps its own ESPN pass-through
 // with X-RELAY-Error (`espn-summary-403` = the relay reached ESPN and ESPN answered 403; `none` =
 // the answer did not come from that path), and the last segment of cf-ray names the Cloudflare
@@ -320,6 +328,20 @@ async function writeGameDrama(gameId, peak, arc) {
   return data;
 }
 
+// === The tally guard ===
+// Both sides, not the total: a reconstruction that puts the goals on the wrong team is as wrong as one that
+// drops them. A stored final that is not a pair of integers is not a final to compare with.
+function assertTallyMatches(states, game) {
+  const last = states[states.length - 1];
+  const sh = game.home_score, sa = game.away_score;
+  if (!Number.isInteger(sh) || !Number.isInteger(sa)) {
+    throw new TallyMismatchError(`the game's stored final is not readable (home_score=${sh}, away_score=${sa})`);
+  }
+  if (last.homeScore !== sh || last.awayScore !== sa) {
+    throw new TallyMismatchError(`the key events rebuild ${last.homeScore}-${last.awayScore}, the game's stored final is ${sh}-${sa}`);
+  }
+}
+
 // === Main ===
 async function main() {
   console.log('=== Drama Peak Backfill ===');
@@ -389,6 +411,7 @@ async function main() {
         } else {
           const slug = soccerLeagueSlug(game.sport);
           states = await fetchSoccerHistoricalStates(game.espn_event_id, slug);
+          assertTallyMatches(states, game);
           [homeRank, awayRank] = await Promise.all([
             getFifaRanking(game.home),
             getFifaRanking(game.away),
@@ -405,7 +428,7 @@ async function main() {
         }
         totalProcessed++;
       } catch (err) {
-        console.error(`  [error] ${label}: ${err.message}`);
+        console.error(`  [${err instanceof TallyMismatchError ? 'disagree' : 'error'}] ${label}: ${err.message}`);
         if (err instanceof EspnStatusError && ESPN_EVENT_ABSENT.has(err.status)) {
           // ESPN says the event does not exist: the game cannot be scored, which is what 0 means.
           try {
