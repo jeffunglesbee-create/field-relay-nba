@@ -68,8 +68,15 @@ jobs:
       - name: no workflow installs a credential from a literal
         run: node scripts/check-no-literal-secret-writes.mjs --self-test && node scripts/check-no-literal-secret-writes.mjs
 
+      # A DOCUMENT CHECK MUST NOT BLIND THE GATES AROUND IT. This step went red at 00:46Z on 2026-12-11 and the 47 steps after it, two of them red as well, did not run on main for 20 hours, so the daily read saw three
+      # red steps where there were five. The three document checks written after the CC-CMD status step carry always(); these three, written before it, did not. scripts/check-doc-checks-always-run.py keeps it so.
       - name: every anchored citation still resolves
+        if: always()
         run: node scripts/check-doc-citations.mjs --self-test && node scripts/check-doc-citations.mjs
+
+      - name: every document check runs whatever fails above it
+        if: always()
+        run: python3 scripts/check-doc-checks-always-run.py --self-test && python3 scripts/check-doc-checks-always-run.py
 
       # AGE IS NOT THE ONLY WAY A HANDOFF GOES WRONG, AND IT WAS NOT THE ONE
       # THAT BIT. On 2026-09-19 the document above passed all day while saying a
@@ -129,6 +136,7 @@ jobs:
       # It is the only deploy-job gate that reads docs/ (checked: 13 gate scripts the deploy job
       # runs and this workflow does not; one scans docs/). Here, a docs push is checked at push.
       - name: a staged claim names a verifier that exists and runs (the deploy job's own gate, at push time)
+        if: always()
         run: node scripts/staged-verifier-check.mjs --self-test && node scripts/staged-verifier-check.mjs
 
       # Task 1 of CC-CMD-2026-09-18. The CC-CMD says the schema goes in `DB`
@@ -508,6 +516,7 @@ jobs:
         run: node scripts/mutate-provenance-shadowing.mjs
 
       - name: HANDOFF does not claim a workflow has not run, that has
+        if: always()
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
