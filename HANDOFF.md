@@ -1,5 +1,21 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-11 (stored arcs against the reconstruction) — all 15 sampled short-tally rows hold the arc of the short tally, none the fixed reader's; two stored arcs are missing a goal ESPN carries today; the rank-resolved check waits on the `/fifa-rankings` vendor cap
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · `scripts/` (a read-only probe, its library and self-test, two commits `cc2a83a1d` and `c836575d6`), one workflow input, docs; no `src/`, no deploy, no D1 write or reset.
+**Session doc:** outbox/cc-session-2026-12-11-stored-arc-comparison.md. Spec: docs/CC-CMD-2026-12-11-empty-series-scores-in-scored-soccer.md (Task 1b built and run, one STAGED item) and docs/CC-CMD-2026-12-11-soccer-classifier-and-goal-tally-guard.md (addendum).
+
+- **Relay contract (Rule 65):** none changed. **Client consumer:** none. **Integration status:** not applicable.
+- **Measured (Rule 89 artifact):** run 48832941759, `outbox/soccer-keyevents-coverage-20261211T170856Z.json`: B1 34 of 34, B2 139 of 139, B3 74 of 74 (a 1-in-30 sample), arm S 15 of 15 compared. Arm S: 15 `pre-fix reader only`. B2: 139 `both readers` (control). B3: 15 pre-fix only, 57 both, 2 neither. B1: 33 pre-fix only, 1 neither.
+- **Found:** the class "stored from a short tally" is every scored game with a converted penalty (15 of 74 on the sample; D4 is the owner's). Two stored arcs (B1 UEL 401915584, B3 MLS 761892) lack a goal ESPN carries today (D3 evidence, 1 of 34 and 1 of 74, not a rate).
+- **Not established:** the World Cup rows (B2 5, B3 3, one of arm S): the run is INCOMPLETE on ranks, `/fifa-rankings/Argentina` answered 502 `upstream 429 ... Daily request cap reached (100 requests/day)`; every comparison is under no rank bonus. Spain v Cape Verde (760428) is the 0-0 series plus 5 at every state, a rank bonus's shape, not confirmed.
+- **Open, each with its unblock (Rule 74):** the rank-resolved re-run: unblocked when the route answers 200 for `/fifa-rankings/Argentina`; verify by re-dispatching `probe-soccer-keyevents-coverage.yml` and reading arm B3's `rows with a rank for both sides` (above 0, no INCOMPLETE line). Prediction that can fail: Spain v Cape Verde's rank gap is 65 to 73 places.
+- **Decisions still the owner's:** D3, D4 (Rule 45 flagged, nothing assessed), field-tonight decisions 2 and 3. Nothing was reset.
+- **Flag for the owner:** the `/fifa-rankings` cap; while the table is absent, the backfill scores national-team games with no rank bonus. Who spent the cap is unknown.
+- **CI:** Repo guards runs 48832922353 (`cc2a83a1d`) and 48833531103 (`c836575d6`) were still in progress when this was written (their logs were not yet readable); the steps already failed were the same three as before this session (anchored citations, absence-collapse ratchet, CC-CMD status 332 against 331). The ratchet run locally before the push listed only the old `bsd-momentum-probe.mjs` `|| []` site. The result of the probe run itself: exit 2 by design (INCOMPLETE), its commit step passed and the artifacts are in the repo.
+
+---
+
 ## SESSION CLOSE-OUT — 2026-12-11 (soccer goal tally fix) — the soccer drama backfill now counts converted penalties, refuses a reconstruction that does not rebuild the stored final, and classifies Serie A, EFL Championship, FA Cup, EFL Cup and EFL Trophy; the re-dispatched probe reads 875 of 875 rows as agreeing, and nothing stored was changed
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · `scripts/drama-backfill.mjs` (three commits: `2b0373b1b` tally guard, `d800ad6c2` goal filter, `b3526b85b` five names), `scripts/check-soccer-keyevents-coverage.mjs`, docs; no `src/`, no deploy, no D1 write or reset. The proof is field-laboratory `7a242101`.
