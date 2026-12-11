@@ -10,13 +10,15 @@
 // What it does NOT do: write anything. Every D1 call is a SELECT; the only network writes are none.
 //
 // ARMS (each prints `checked N of M`, Rule 91; N < M only when PROBE_LIMIT is set):
-//   A  the 628 NotScored finals, read under the competition's own slug (ita.1, eng.2, eng.fa, eng.league_cup,
-//      eng.trophy: the relay's own mapping, src/index.js)
+//   A  the 628 NotScored finals, read under the slug the backfill's own soccerLeagueSlug returns for them today
+//      (fifa.world, the default for every name it has no case for)
 //   B1 scored games whose stored arc is the empty-series arc but whose stored final is NOT 0-0 (the contradiction)
 //   B2 scored games whose stored arc is the empty-series arc and whose stored final IS 0-0 (the control)
 //   B3 a systematic sample of the other scored soccer games (rowid % 30 = 0)
-//   C  the slug question: the first SLUG_N rows of each competition in A, read again under `fifa.world`, the slug
-//      the backfill's soccerLeagueSlug returns for every name it has no case for
+//   C  the slug question: the first SLUG_N rows of each competition in A, read again under the competition's own
+//      slug (ita.1, eng.2, eng.fa, eng.league_cup, eng.trophy: the relay's own mapping, src/index.js). A refusal
+//      here is the measurement, not a failed probe: the smoke run of 2026-12-11 showed the relay's
+//      espnSummaryAllowed refusing eng.league_cup (its league segment has no underscore in the pattern).
 // B arms are read under what soccerLeagueSlug returns today (the real function, sliced out of the backfill).
 //
 // "No fallbacks, only fixes": a read that fails is recorded as a failure with its status and the relay's own
@@ -130,13 +132,13 @@ async function main() {
   for (const [arm, rows] of Object.entries(arms)) {
     totals[arm] = rows.length;
     const take = LIMIT ? rows.slice(0, LIMIT) : rows;
-    for (const r of take) jobs.push({ arm, row: r, slug: arm === 'A' ? slugOf[r.sport] : real.soccerLeagueSlug(r.sport) });
+    for (const r of take) jobs.push({ arm, row: r, slug: real.soccerLeagueSlug(r.sport) });
   }
   // C: the first SLUG_N rows of each competition, again under fifa.world
   const perComp = {};
   for (const r of arms.A) {
     perComp[r.sport] = (perComp[r.sport] || 0) + 1;
-    if (perComp[r.sport] <= (LIMIT ? Math.min(SLUG_N, LIMIT) : SLUG_N)) jobs.push({ arm: 'C', row: r, slug: 'fifa.world', pairedWith: slugOf[r.sport] });
+    if (perComp[r.sport] <= (LIMIT ? Math.min(SLUG_N, LIMIT) : SLUG_N)) jobs.push({ arm: 'C', row: r, slug: slugOf[r.sport], pairedWith: real.soccerLeagueSlug(r.sport) });
   }
   totals.C = Math.min(arms.A.length, FIVE.length * SLUG_N);
 
@@ -172,10 +174,11 @@ async function main() {
     if (arm !== 'C' && s.readFailed / s.rows > 0.05) { incomplete = true; console.log(`  INCOMPLETE: ${s.readFailed} of ${s.rows} reads failed (more than 5%)`); }
   }
 
-  // C: do the two slugs answer the same event the same way?
+  // C: do the two slugs answer the same event the same way? A = the backfill's default slug, C = the competition's own.
   const cs = results.filter((r) => r.arm === 'C');
   const aBy = new Map(results.filter((r) => r.arm === 'A').map((r) => [r.id, r]));
-  const cmp = { pairs: 0, bothRead: 0, sameKeyEvents: 0, sameReconstruction: 0, correctOnly: 0, fifaOnly: 0, neither: 0 };
+  const cmp = { pairs: 0, bothRead: 0, sameKeyEvents: 0, sameReconstruction: 0, defaultSlugOnly: 0, ownSlugOnly: 0, neither: 0 };
+  const ownSlugFailures = {};
   for (const c of cs) {
     const a = aBy.get(c.id);
     if (!a) continue;
@@ -184,11 +187,16 @@ async function main() {
       cmp.bothRead++;
       if (a.keyEvents === c.keyEvents) cmp.sameKeyEvents++;
       if (a.reconstructed.home === c.reconstructed.home && a.reconstructed.away === c.reconstructed.away) cmp.sameReconstruction++;
-    } else if (a.ok) cmp.correctOnly++;
-    else if (c.ok) cmp.fifaOnly++;
+    } else if (a.ok) cmp.defaultSlugOnly++;
+    else if (c.ok) cmp.ownSlugOnly++;
     else cmp.neither++;
+    if (!c.ok) {
+      const key = `${c.sport} (${c.slug}): ${c.error}${c.relayError ? ` ${c.relayError}` : ''}`;
+      ownSlugFailures[key] = (ownSlugFailures[key] || 0) + 1;
+    }
   }
-  console.log(`\nslug comparison, correct slug vs fifa.world, same event: ${JSON.stringify(cmp)}`);
+  console.log(`\nslug comparison, default slug (arm A) vs the competition's own slug (arm C), same event: ${JSON.stringify(cmp)}`);
+  console.log(`own-slug refusals, by competition: ${JSON.stringify(ownSlugFailures)}`);
 
   const bad = results.filter((r) => r.ok && r.agreement !== 'agree' && r.arm !== 'C');
   console.log(`\n${bad.length} rows that did not agree (arms A, B1, B2, B3), first 40:`);
@@ -203,7 +211,7 @@ async function main() {
   const file = `outbox/soccer-keyevents-coverage-${STAMP}${LIMIT ? '-smoke' : ''}.json`;
   writeFileSync(file, JSON.stringify({
     stamp: STAMP, relay: RELAY, limit: LIMIT || null, fingerprintArc: FINGERPRINT,
-    totalsInD1: totals, summary, slugComparison: cmp,
+    totalsInD1: totals, summary, slugComparison: cmp, ownSlugFailures,
     rows: results.map((r) => (r.ok ? {
       arm: r.arm, sport: r.sport, id: r.id, date: r.date, event: r.event, slug: r.slug, agreement: r.agreement,
       stored: r.stored, reconstructed: r.reconstructed, keyEvents: r.keyEvents, scoringPlay: r.scoringPlay,
