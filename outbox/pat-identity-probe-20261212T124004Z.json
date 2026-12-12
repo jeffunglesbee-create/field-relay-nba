@@ -1,0 +1,18 @@
+{
+  "at": "2026-12-12T12:40:04.862Z",
+  "verdict": "DEAD",
+  "status": 401,
+  "login": null,
+  "valueClass": "classic personal access token",
+  "scopesHeader": null,
+  "expiryHeader": null,
+  "exposedProfile": {
+    "kind": "classic",
+    "scopes": [
+      "repo",
+      "workflow"
+    ],
+    "expiry": "2027-05-16",
+    "source": "settings page shown by the owner 2026-12-12 (token \"FIELD Deploy\")"
+  }
+}
