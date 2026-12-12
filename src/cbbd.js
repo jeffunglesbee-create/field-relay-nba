@@ -308,15 +308,19 @@ export async function cbbdServe(req, env, cors0) {
 }
 
 // ── THE BOARD'S VALUES (2026-12-02) ──────────────────────────────────────────────────────────────────────────────────────────────────────────
-// GET /v2/games?sport=cbb carries, on each side, five of the vendor's own values for that team: the conference its /teams row names, and the netRating, the national rank (`rankings.net`, as netRank), the
-// offensiveRating and the defensiveRating its /ratings/adjusted row holds. The first three are the owner's choice of 2026-12-02 ("a CBBD value on each college-basketball card",
-// docs/CC-CMD-2026-12-02-cbb-client-step-2.md, option C); the two ratings are the owner's answer of 2026-12-03 ("Add offense and defense ratings", docs/CC-CMD-2026-12-03-cross-sport-relay-plan.md, item 3).
-// The offense and defense RANKS (`rankings.offense`, `rankings.defense`) are not copied, and the vendor sends no tempo. It is the small, purpose-built answer the route's header (above) says Step 2 serves
-// instead of /cbbd's stored responses: the vendor's Terms of Use section 4 allows "reasonable portions of factual API Data as part of a larger product" server-side, and whether these numbers per team are
-// such a portion is for human review (Rule 45), not decided here; the owner's acceptance is on file (outbox/cbbd-terms-read-20261202.md, "The owner's decision on file", and the CC-CMD above).
+// GET /v2/games?sport=cbb carries, on each side, the vendor's own values for that team: the conference its /teams row names; the netRating, the national rank (`rankings.net`, as netRank), the
+// offensiveRating and the defensiveRating its /ratings/adjusted row holds (the flat keys, kept so no consumer changes); and, since 2026-12-12, `adjusted`: that whole /ratings/adjusted row as sent, less
+// the identity the join used (`season`, `teamId`, `team`), so the offense and defense RANKS (`rankings.offense`, `rankings.defense`) ride too. The flat three are the owner's choice of 2026-12-02 ("a CBBD value on
+// each college-basketball card", docs/CC-CMD-2026-12-02-cbb-client-step-2.md, option C); the two ratings are the owner's answer of 2026-12-03 ("Add offense and defense ratings",
+// docs/CC-CMD-2026-12-03-cross-sport-relay-plan.md, item 3); `adjusted` is the owner's order of 2026-12-12 ("every field in /ratings/adjusted and the CFBD ratings files. we want it all.",
+// docs/CC-CMD-2026-12-12-vendor-ratings-all-fields.md). The vendor sends no tempo (measured again 2026-12-12: ten keys in a row, outbox/ratings-fields-probe-20261212T201037Z.json). It is the small,
+// purpose-built answer the route's header (above) says Step 2 serves instead of /cbbd's stored responses: the vendor's Terms of Use section 4 allows "reasonable portions of factual API Data as part of a
+// larger product" server-side, and whether these numbers per team are such a portion is for human review (Rule 45), not decided here; the owner's acceptance is on file (outbox/cbbd-terms-read-20261202.md,
+// "The owner's decision on file", the CC-CMD above, and the 2026-12-12 CC-CMD's own Rule 45 section).
 //
 // FORWARDED AS SENT (RELAY-IS-DUMB, Rule 47). Nothing here adds, ranks, rounds, compares or thresholds: a neutral data vendor publishes these numbers, and they ride a pull, never a push. A side the
 // vendor has no team for says so with null, a value that is not a finite number is null (never coerced: "7" is not 7), and a key two rows claim is refused instead of resolved, so nothing is guessed.
+// A row that is forwarded whole (`adjusted`) goes through plainRow below, which copies it and refuses it (null for that team) rather than truncating or repairing it.
 //
 // THE JOIN is ESPN's team id (the side's `teamId`) = the vendor's /teams `sourceId`, then the team row's `id` = the ratings row's `teamId`. MEASURED on a runner 2026-12-02 (outbox/cbb-board-probe-latest.txt,
 // 71 events, 142 sides, season 2027): 134 of the 142 sides matched, none twice, the other 8 matched none; all 365 ratings rows have a team row and all 365 team rows a rating.
@@ -331,11 +335,50 @@ export async function cbbdServe(req, env, cors0) {
 //
 // CONSUMER: field-tonight (the page that shows a card per game), in progress 2026-12-02. STAGED until it deploys (Rules 63, 74). Verify: cbb-live-verify.yml, check `v2-cbbd-values`.
 export const CBBD_CREDIT = 'Data provided by CollegeBasketballData.com.';
-const BOARD_KEY = 'cbbd-board:v2:';   // KV key prefix of the compact join map; the season follows. v2 (2026-12-03): the map entries carry offensiveRating and defensiveRating; a v1 entry lacks them and is never read
+const BOARD_KEY = 'cbbd-board:v3:';   // KV key prefix of the compact join map; the season follows. v2 (2026-12-03): the entries carry offensiveRating and defensiveRating. v3 (2026-12-12): they carry `adjusted`, the whole row; an older entry lacks it and is never read
 const BOARD_TTL = 3600;
 const isRow = (r) => r !== null && typeof r === 'object';
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 const idOf = (v) => (v === undefined || v === null ? null : String(v).trim());
+
+// A vendor row forwarded AS SENT and BOUNDED (the owner, 2026-12-12: "every field in /ratings/adjusted and the CFBD ratings files. we want it all."). Returns a copy of the row without the keys in `omit`
+// (the identity the join already used, top level only), or null when the row is REFUSED: whole, never truncated, never repaired. A row is refused when it holds a key that is not plain letters and digits
+// (no `__proto__`, no `constructor.x`: the keys seen are camelCase), a value that is an array or anything but null, a boolean, a number, a string of at most 200 characters or an object, objects nested
+// more than 6 deep (the row is level 1), or more than 200 leaf values. A number that is not finite is null (never coerced: "7" is not 7). MEASURED 2026-12-12 on a runner (outbox/ratings-fields-probe-20261212T201037Z.json,
+// 9 of 9 reads answered 200): across the seven files the deepest path was 3 levels, the widest row 29 leaves, no array anywhere and no key outside letters and digits, so the limits are loose by an order of magnitude and
+// exist for a vendor that changes. Used by this file and by src/cfbd.js.
+export const PLAIN_LIMITS = { depth: 6, leaves: 200, string: 200 };
+const PLAIN_KEY = /^[A-Za-z][A-Za-z0-9]{0,63}$/;
+const REFUSED = Symbol('refused');
+export function plainRow(row, omit = []) {
+  if (!isRow(row) || Array.isArray(row)) return null;
+  let leaves = 0;
+  const walk = (o, depth, top) => {
+    if (depth > PLAIN_LIMITS.depth) return REFUSED;
+    const out = {};
+    for (const k of Object.keys(o)) {
+      if (top && omit.includes(k)) continue;
+      if (!PLAIN_KEY.test(k)) return REFUSED;
+      const v = o[k];
+      if (isRow(v)) {
+        if (Array.isArray(v)) return REFUSED;
+        const inner = walk(v, depth + 1, false);
+        if (inner === REFUSED) return REFUSED;
+        out[k] = inner;
+        continue;
+      }
+      if (++leaves > PLAIN_LIMITS.leaves) return REFUSED;
+      if (v === null) out[k] = null;
+      else if (typeof v === 'number') out[k] = Number.isFinite(v) ? v : null;
+      else if (typeof v === 'boolean') out[k] = v;
+      else if (typeof v === 'string' && v.length <= PLAIN_LIMITS.string) out[k] = v;
+      else return REFUSED;
+    }
+    return out;
+  };
+  const got = walk(row, 1, true);
+  return got === REFUSED ? null : got;
+}
 
 // The season (the vendor's ending year) a YYYY-MM-DD day belongs to, or null when the text is not a day: July starts the next season, as the vendor's year does (2026-12-02 is season 2027).
 export function cbbdSeasonOf(day) {
@@ -345,8 +388,9 @@ export function cbbdSeasonOf(day) {
   return month >= 1 && month <= 12 ? Number(m[1]) + (month >= 7 ? 1 : 0) : null;
 }
 
-// The vendor's /teams rows and /ratings/adjusted rows for one season (arrays) -> { map, teams, ambiguous }: map is ESPN team id -> { conference, netRating, netRank, offensiveRating, defensiveRating }, one entry per vendor team.
-// A team row whose sourceId another row also holds is left out and counted (a side with that id then reads null); a ratings row whose teamId another row also holds counts as no rating.
+// The vendor's /teams rows and /ratings/adjusted rows for one season (arrays) -> { map, teams, ambiguous, refused }: map is ESPN team id -> { conference, netRating, netRank, offensiveRating, defensiveRating, adjusted },
+// one entry per vendor team; `adjusted` is the team's whole /ratings/adjusted row (plainRow, less season, teamId and team) or null. A team row whose sourceId another row also holds is left out and counted
+// (a side with that id then reads null); a ratings row whose teamId another row also holds counts as no rating; a ratings row plainRow refuses has null `adjusted` and is counted in `refused`.
 export function cbbdBoardMap(teams, ratings) {
   const rated = new Map();
   for (const r of ratings) {
@@ -363,24 +407,28 @@ export function cbbdBoardMap(teams, ratings) {
     claimed.set(k, claimed.has(k) ? null : t);
   }
   const map = Object.create(null);
-  let ambiguous = 0;
+  let ambiguous = 0, refused = 0;
   for (const [espnId, t] of claimed) {
     if (t === null) { ambiguous++; continue; }
     const rk = idOf(t.id);
     const r = rk !== null && rated.has(rk) ? rated.get(rk) : null;
+    const adjusted = r !== null ? plainRow(r, ['season', 'teamId', 'team']) : null;
+    if (r !== null && adjusted === null) refused++;
     map[espnId] = {
       conference: typeof t.conference === 'string' && t.conference.trim() !== '' ? t.conference : null,
       netRating: r !== null && isNum(r.netRating) ? r.netRating : null,
       netRank: r !== null && isRow(r.rankings) && isNum(r.rankings.net) ? r.rankings.net : null,
       offensiveRating: r !== null && isNum(r.offensiveRating) ? r.offensiveRating : null,
       defensiveRating: r !== null && isNum(r.defensiveRating) ? r.defensiveRating : null,
+      adjusted,
     };
   }
-  return { map, teams: claimed.size - ambiguous, ambiguous };
+  return { map, teams: claimed.size - ambiguous, ambiguous, refused };
 }
 
-// Put the map's values on the sides of the board's games, in place: side.cbbd is { conference, netRating, netRank, offensiveRating, defensiveRating } for a side the map holds and null for one it does not (a team the vendor has no row
-// for, a team two rows claim, or a side ESPN gave no team id). Only those five fields are ever copied. Returns how many sides there were and how many were joined.
+// Put the map's values on the sides of the board's games, in place: side.cbbd is { conference, netRating, netRank, offensiveRating, defensiveRating, adjusted } for a side the map holds and null for one it does not (a team the
+// vendor has no row for, a team two rows claim, or a side ESPN gave no team id). Only those six keys are ever copied; `adjusted` is a COPY of the map's row (null when the team has none), so changing a side changes nothing
+// else. Returns how many sides there were and how many were joined.
 export function cbbdAttach(games, map) {
   let sides = 0, joined = 0;
   for (const g of games) {
@@ -389,7 +437,8 @@ export function cbbdAttach(games, map) {
       sides++;
       const k = idOf(side.teamId);
       if (k !== null && k !== '' && Object.hasOwn(map, k)) {
-        side.cbbd = { conference: map[k].conference, netRating: map[k].netRating, netRank: map[k].netRank, offensiveRating: map[k].offensiveRating, defensiveRating: map[k].defensiveRating };
+        const m = map[k];
+        side.cbbd = { conference: m.conference, netRating: m.netRating, netRank: m.netRank, offensiveRating: m.offensiveRating, defensiveRating: m.defensiveRating, adjusted: isRow(m.adjusted) ? structuredClone(m.adjusted) : null };
         joined++;
       } else side.cbbd = null;
     }

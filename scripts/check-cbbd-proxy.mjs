@@ -353,6 +353,30 @@ let nGone = 0;
   }
   upstream = { ...upstream, body: null };
 }
+// 2026-12-12 (owner order "every field ... the CFBD ratings files"): the football board reads seven CFBD files and serves them on a game's side. It has NO route of its own: `/cfbd/*` is not in the worker, so it reaches the
+// same catch-all and answers the same fixed 403, before any key, cache, limiter or vendor (the live verifier asserts this on the deployed worker; this is the same premise through the real worker, with a seeded KV and a vendor that would answer).
+{
+  upstream = { ...upstream, status: 200, body: [{ team: 'x', elo: 1 }], reject: false, text: null };
+  const STORED_F = 'STORED-CFBD-ANSWER-NOBODY-MAY-READ';
+  for (const [what, path, opts] of [
+    ['the admin bearer, on /cfbd/ratings/elo', '/cfbd/ratings/elo?year=2026', {}],
+    ['the admin bearer, on /cfbd/teams/fbs', '/cfbd/teams/fbs?year=2026', {}],
+    ['the admin bearer, on /cfbd/wepa/team/season', '/cfbd/wepa/team/season?year=2026', {}],
+    ['the admin bearer, on the bare prefix', '/cfbd/', {}],
+    ['no Authorization header at all', '/cfbd/ratings/elo?year=2026', { auth: null }],
+  ]) {
+    nGone++;
+    kvLog.length = 0;
+    const kv = makeKv();
+    kv.m.set('https://api.collegefootballdata.com/ratings/elo?year=2026', JSON.stringify([{ team: STORED_F }]));
+    const lim = makeLimiter();
+    const c = await call(path, { env: withKey(kv, { CBBD_RATE: lim }), viaWorker: true, ...opts });
+    eq(`R26d ${what}: no /cfbd route, 403 path-not-whitelisted in the catch-all's fixed line`, [c.status, c.text, c.headers['x-relay-error']], [403, 'Path not allowed', 'path-not-whitelisted']);
+    eq(`R26e ... and nothing was touched: no outbound request of any kind, no limiter call, no KV write, and the stored answer is not in the response`, [c.urls.length, lim.calls.length, c.landed, c.text.includes(STORED_F)], [0, 0, 0, false]);
+    noKey(`R26f ... and neither the vendor key nor the admin bearer is in it`, c.text, c.headers);
+  }
+  upstream = { ...upstream, body: null };
+}
 // A vendor that redirects: not followed (no second fetch, whatever the Location says), a 502 in a fixed line, and remembered like a refusal.
 {
   upstream = { ...upstream, status: 302, body: null, reject: false, text: '', headers: { Location: `https://evil.example/steal?k=${SECRET_DETAIL}` } };
@@ -797,17 +821,20 @@ const boardWith = async (env, events, date = '2026-12-01') => {
 const sidesOf = (r) => r.games.flatMap(x => [x.home, x.away]);
 const byId = (r) => sidesOf(r).map(x => [x.teamId, x.cbbd]).sort((a, b) => (a[0] < b[0] ? -1 : 1));
 const FIVE = [E.halftime, E.inProgress, E.canceled, E.rankedFinal, E.overtimeFinal];
+// What `adjusted` must be for a ratings row: EVERY key the vendor sent but season, teamId and team (the identity the join used). Written out key by key, NOT by the code under test (src/cbbd.js plainRow), so
+// the oracle is independent of it: the measured row has exactly these keys (outbox/ratings-fields-probe-20261212T201037Z.json: conference, defensiveRating, netRating, offensiveRating, rankings.{defense, net, offense}).
+const ADJ = (r) => ({ conference: r.conference, offensiveRating: r.offensiveRating, defensiveRating: r.defensiveRating, netRating: r.netRating, rankings: { offense: r.rankings.offense, defense: r.rankings.defense, net: r.rankings.net } });
 const WANT = [
-  ['103', { conference: 'ACC', netRating: null, netRank: null, offensiveRating: null, defensiveRating: null }],
-  ['12', { conference: 'Big 12', netRating: 20.4, netRank: 16, offensiveRating: 118.9, defensiveRating: 98.5 }],
-  ['150', { conference: 'ACC', netRating: 26.1, netRank: 4, offensiveRating: 127.4, defensiveRating: 101.3 }],
+  ['103', { conference: 'ACC', netRating: null, netRank: null, offensiveRating: null, defensiveRating: null, adjusted: null }],
+  ['12', { conference: 'Big 12', netRating: 20.4, netRank: 16, offensiveRating: 118.9, defensiveRating: 98.5, adjusted: ADJ(RATINGS[4]) }],
+  ['150', { conference: 'ACC', netRating: 26.1, netRank: 4, offensiveRating: 127.4, defensiveRating: 101.3, adjusted: ADJ(RATINGS[3]) }],
   ['156', null],
-  ['198', { conference: 'Summit', netRating: null, netRank: null, offensiveRating: null, defensiveRating: null }],
+  ['198', { conference: 'Summit', netRating: null, netRank: null, offensiveRating: null, defensiveRating: null, adjusted: ADJ(RATINGS[6]) }],
   ['2443', null],
-  ['2483', { conference: 'Big Ten', netRating: 19, netRank: 21, offensiveRating: 115, defensiveRating: 96 }],
-  ['26', { conference: 'Big Ten', netRating: 24.8, netRank: 7, offensiveRating: 121.5, defensiveRating: 96.7 }],
-  ['57', { conference: 'SEC', netRating: 22.35, netRank: 12, offensiveRating: 119.35, defensiveRating: 97 }],
-  ['61', { conference: 'SEC', netRating: 11.2, netRank: 58, offensiveRating: 108.1, defensiveRating: 96.9 }],
+  ['2483', { conference: 'Big Ten', netRating: 19, netRank: 21, offensiveRating: 115, defensiveRating: 96, adjusted: ADJ(RATINGS[1]) }],
+  ['26', { conference: 'Big Ten', netRating: 24.8, netRank: 7, offensiveRating: 121.5, defensiveRating: 96.7, adjusted: ADJ(RATINGS[0]) }],
+  ['57', { conference: 'SEC', netRating: 22.35, netRank: 12, offensiveRating: 119.35, defensiveRating: 97, adjusted: ADJ(RATINGS[2]) }],
+  ['61', { conference: 'SEC', netRating: 11.2, netRank: 58, offensiveRating: 108.1, defensiveRating: 96.9, adjusted: ADJ(RATINGS[5]) }],
 ];
 const CREDIT = 'Data provided by CollegeBasketballData.com.';
 {
@@ -818,31 +845,34 @@ const CREDIT = 'Data provided by CollegeBasketballData.com.';
   eq('X1 a cbb board on a cold cache is 200 with all five games, and its envelope carries the vendor block: ok, season 2027, when the ratings were read (the pinned clock), the vendor host, the credit line, 10 sides and 8 of them joined',
      [cold.status, cold.games.length, cold.body.cbbd], [200, 5, { ok: true, season: 2027, at: '2026-12-02T04:00:00.000Z', source: 'api.collegebasketballdata.com', credit: CREDIT, sides: 10, joined: 8 }]);
   eq('X1b the credit line is exactly the vendor\'s wording, and the module exports the same text', [cbbd.CBBD_CREDIT, cold.body.cbbd.credit], [CREDIT, CREDIT]);
-  eq('X2 every side carries what the vendor holds for ITS team, joined by ESPN id = sourceId: a string sourceId, an integer netRating kept as the integer it was sent, a team with no ratings row (Boston College) with a conference and two nulls, a "7.5" string rating and a "52" string rank (Oral Roberts) NOT coerced, a team two rows claim (Creighton) and a team the vendor lacks (LSU New Orleans) null',
+  eq('X2 every side carries what the vendor holds for ITS team, joined by ESPN id = sourceId: a string sourceId, an integer netRating kept as the integer it was sent, a team with no ratings row (Boston College) with a conference, four nulls and no `adjusted`, a "7.5" string rating and a "52" string rank (Oral Roberts): null in the flat keys (never coerced) and forwarded AS SENT, strings and all, inside `adjusted`; a team two rows claim (Creighton) and a team the vendor lacks (LSU New Orleans) null',
      byId(cold), WANT);
   eq('X2b ... and the value follows the SIDE it belongs to: in every game each side\'s cbbd is the entry for that side\'s own teamId', cold.games.every(x => [x.home, x.away].every(sd => JSON.stringify(sd.cbbd) === JSON.stringify(WANT.find(w => w[0] === sd.teamId)[1]))), true);
   eq('X2c ... and the key is PRESENT on every side of every game, null or an object: an absent key is not a null (a client reading side.cbbd must be able to tell "no vendor team" from "never attached" by the envelope, not by a missing key)', sidesOf(cold).every(sd => 'cbbd' in sd), true);
-  eq('X3 only the five fields are ever copied: every joined side has exactly conference, defensiveRating, netRank, netRating and offensiveRating (the two ratings ADDED 2026-12-03 on the owner\'s answer; until then this test pinned "never the offensive and defensive ratings"), and nothing else the vendor sent (colours, logos, venue, mascot, the offense and defense RANKS, a tempo) is anywhere in the response',
-     [sidesOf(cold).filter(sd => sd.cbbd).map(sd => Object.keys(sd.cbbd).sort().join()), ['primaryColor', 'logo.example', 'Mascots', 'currentVenue', 'School1', '"offense"', '"defense"', '"rankings"', 'tempo'].filter(w => cold.text.includes(w))],
-     [Array(8).fill('conference,defensiveRating,netRank,netRating,offensiveRating'), []]);
+  eq('X3 only six keys are ever copied: every joined side has exactly adjusted, conference, defensiveRating, netRank, netRating and offensiveRating (`adjusted` ADDED 2026-12-12 on the owner\'s order "every field in /ratings/adjusted"; the two ratings 2026-12-03; until then this test pinned "never the offense and defense RANKS"), and nothing else the vendor sent (colours, logos, venue, mascot, the team table\'s other columns, a tempo, the identity the join used: the rating row\'s team name) is anywhere in the response',
+     [sidesOf(cold).filter(sd => sd.cbbd).map(sd => Object.keys(sd.cbbd).sort().join()), ['primaryColor', 'logo.example', 'Mascots', 'currentVenue', 'School1', 'tempo', 'displayName', 'sourceId'].filter(w => cold.text.includes(w))],
+     [Array(8).fill('adjusted,conference,defensiveRating,netRank,netRating,offensiveRating'), []]);
+  eq('X3a ... and `adjusted` is the vendor\'s row as it stands, every key it has less season, teamId and team: conference, defensiveRating, netRating, offensiveRating and rankings with defense, net and offense (the offense and defense RANKS ride now), on every team that has a row',
+     [[...new Set(sidesOf(cold).filter(sd => sd.cbbd && sd.cbbd.adjusted).map(sd => Object.keys(sd.cbbd.adjusted).sort().join()))], [...new Set(sidesOf(cold).filter(sd => sd.cbbd && sd.cbbd.adjusted).map(sd => Object.keys(sd.cbbd.adjusted.rankings).sort().join()))], sidesOf(cold).filter(sd => sd.cbbd && sd.cbbd.adjusted).length],
+     [['conference,defensiveRating,netRating,offensiveRating,rankings'], ['defense,net,offense'], 7]);
   eq('X3b the two ratings follow THEIR OWN team and are sent as the numbers they are: UCLA 121.5 and 96.7, Duke 127.4 and 101.3, Georgia 108.1 and 96.9 (all distinct), and a string rating (Oral Roberts, "110.5" and "100.2") is null, not coerced, like the net rating beside it',
      [['26', '150', '61', '198'].map(id => byId(cold).find(x => x[0] === id)[1]).map(c => [c.offensiveRating, c.defensiveRating])], [[[121.5, 96.7], [127.4, 101.3], [108.1, 96.9], [null, null]]]);
   eq('X4 the cold build read the vendor exactly twice, /teams and /ratings/adjusted for season 2027 and nothing else, each with the Bearer key, and asked the rate limiter for exactly those two URLs',
      [cold.vendor, authOf(cold).sort(), lim.calls.slice().sort()], [[RATINGS_URL, TEAMS_URL], [`Bearer ${KEY}`, `Bearer ${KEY}`], [RATINGS_URL, TEAMS_URL]]);
-  const stored = kvLog.filter(l => l.k === 'cbbd-board:v2:2027');
-  eq('X5 the join was kept in KV once, for an hour, with when the ratings were read: under cbbd-board:v2:2027, TTL 3600, metadata at', [stored.length, stored.map(l => l.o)], [1, [{ expirationTtl: 3600, metadata: { at: '2026-12-02T04:00:00.000Z' } }]]);
-  eq('X5b ... and it holds ONLY the eight teams the vendor has exactly once, by ESPN id (Creighton\'s two rows are left out), each with just the five fields',
-     [Object.keys(JSON.parse(stored[0].v)).sort(), Object.values(JSON.parse(stored[0].v)).every(e => Object.keys(e).sort().join() === 'conference,defensiveRating,netRank,netRating,offensiveRating')], [['103', '12', '150', '198', '2483', '26', '57', '61'], true]);
+  const stored = kvLog.filter(l => l.k === 'cbbd-board:v3:2027');
+  eq('X5 the join was kept in KV once, for an hour, with when the ratings were read: under cbbd-board:v3:2027 (v3 since 2026-12-12: the entries gained `adjusted`), TTL 3600, metadata at', [stored.length, stored.map(l => l.o)], [1, [{ expirationTtl: 3600, metadata: { at: '2026-12-02T04:00:00.000Z' } }]]);
+  eq('X5b ... and it holds ONLY the eight teams the vendor has exactly once, by ESPN id (Creighton\'s two rows are left out), each with just the six keys',
+     [Object.keys(JSON.parse(stored[0].v)).sort(), Object.values(JSON.parse(stored[0].v)).every(e => Object.keys(e).sort().join() === 'adjusted,conference,defensiveRating,netRank,netRating,offensiveRating')], [['103', '12', '150', '198', '2483', '26', '57', '61'], true]);
   const n0 = lim.calls.length;
   const warm = await boardWith(env, FIVE);
   eq('X6 the next request is served from the kept map: the same envelope and the same values, no vendor read, and the rate limiter is not asked', [warm.body.cbbd, byId(warm), warm.vendor, lim.calls.length - n0], [cold.body.cbbd, WANT, [], 0]);
-  kv.m.delete('cbbd-board:v2:2027'); kv.meta.delete('cbbd-board:v2:2027');
+  kv.m.delete('cbbd-board:v3:2027'); kv.meta.delete('cbbd-board:v3:2027');
   const rebuilt = await boardWith(env, FIVE);
   eq('X6b when the map has expired it is rebuilt from the cached /teams and /ratings/adjusted reads, which still cost the vendor nothing', [rebuilt.body.cbbd.ok, byId(rebuilt), rebuilt.vendor], [true, WANT, []]);
-  kv.m.set('cbbd-board:v2:2027', 'this is not json'); 
+  kv.m.set('cbbd-board:v3:2027', 'this is not json'); 
   const mended = await boardWith(env, FIVE);
-  eq('X6c a kept map that does not parse is no memory at all: the board is rebuilt, still ok, and the key now holds a map that parses', [mended.body.cbbd.ok, byId(mended), (() => { try { return typeof JSON.parse(kv.m.get('cbbd-board:v2:2027')); } catch (_) { return 'unparsed'; } })()], [true, WANT, 'object']);
-  kv.m.set('cbbd-board:v2:2027', '[]');
+  eq('X6c a kept map that does not parse is no memory at all: the board is rebuilt, still ok, and the key now holds a map that parses', [mended.body.cbbd.ok, byId(mended), (() => { try { return typeof JSON.parse(kv.m.get('cbbd-board:v3:2027')); } catch (_) { return 'unparsed'; } })()], [true, WANT, 'object']);
+  kv.m.set('cbbd-board:v3:2027', '[]');
   const arr = await boardWith(env, FIVE);
   eq('X6d ... and so is one that parses to an array (a map is an object): rebuilt, not read as a map of nothing', [arr.body.cbbd.ok, arr.body.cbbd.joined], [true, 8]);
   noKey('X7 the CBBD key is in no board response, header or KV value', cold.text, cold.headers, warm.text, rebuilt.text, kvLog);
@@ -907,29 +937,32 @@ const CREDIT = 'Data provided by CollegeBasketballData.com.';
   setVendor(T, R);
   const r = await boardWith(withKey(makeKv(), { BSD_API_TOKEN: 'bsd-test-token' }), FIVE);
   const got = Object.fromEntries(byId(r));
-  eq('X12 a team two ratings rows claim has NO rating (not the first, not the last): UCLA keeps its conference and has four nulls', got['26'], { conference: 'Big Ten', netRating: null, netRank: null, offensiveRating: null, defensiveRating: null });
-  eq('X12b an empty conference is null, not an empty string, and the numbers are still sent: Florida', got['57'], { conference: null, netRating: 22.35, netRank: 12, offensiveRating: 118.2, defensiveRating: 96.4 });
-  eq('X12c a ratings row with no rankings has a null rank and keeps its rating: Duke', got['150'], { conference: 'ACC', netRating: 26.1, netRank: null, offensiveRating: 118.2, defensiveRating: 96.4 });
-  eq('X12d a NUMERIC sourceId (61) joins the string id ESPN sends ("61"), and a null netRating is null, not 0: Georgia and Oregon', [got['61'], got['2483']], [{ conference: 'SEC', netRating: 11.2, netRank: 58, offensiveRating: 118.2, defensiveRating: 96.4 }, { conference: 'Big Ten', netRating: null, netRank: 21, offensiveRating: 118.2, defensiveRating: 96.4 }]);
+  eq('X12 a team two ratings rows claim has NO rating (not the first, not the last): UCLA keeps its conference and has four nulls and no `adjusted`', got['26'], { conference: 'Big Ten', netRating: null, netRank: null, offensiveRating: null, defensiveRating: null, adjusted: null });
+  eq('X12b an empty conference is null, not an empty string, and the numbers are still sent: Florida', got['57'], { conference: null, netRating: 22.35, netRank: 12, offensiveRating: 118.2, defensiveRating: 96.4, adjusted: ADJ(R[2]) });
+  eq('X12c a ratings row with no rankings has a null rank and keeps its rating, and its `adjusted` has no rankings key either (as sent, nothing invented): Duke', got['150'], { conference: 'ACC', netRating: 26.1, netRank: null, offensiveRating: 118.2, defensiveRating: 96.4, adjusted: { conference: 'ACC', offensiveRating: 118.2, defensiveRating: 96.4, netRating: 26.1 } });
+  eq('X12d a NUMERIC sourceId (61) joins the string id ESPN sends ("61"), and a null netRating is null, not 0: Georgia and Oregon', [got['61'], got['2483']], [{ conference: 'SEC', netRating: 11.2, netRank: 58, offensiveRating: 118.2, defensiveRating: 96.4, adjusted: ADJ(R[4]) }, { conference: 'Big Ten', netRating: null, netRank: 21, offensiveRating: 118.2, defensiveRating: 96.4, adjusted: ADJ(R[5]) }]);
 }
 // The pure functions, by themselves.
 {
   const m = cbbd.cbbdBoardMap([VT(1, 'a', 'X'), VT(2, 'a', 'Y'), VT(3, 'b', 'Z'), null, 'junk', { id: 4 }, { id: 5, sourceId: '' }, { id: 6, sourceId: null }], [VR(3, 'Z', 1.5, 2), null, 7]);
-  eq('X13 cbbdBoardMap: a sourceId two rows claim is left out and counted, rows that are not objects or hold no sourceId are skipped, and a prototype-looking key is an ordinary key', [Object.keys(m.map), m.teams, m.ambiguous, m.map.b],
-     [['b'], 1, 1, { conference: 'Z', netRating: 1.5, netRank: 2, offensiveRating: 118.2, defensiveRating: 96.4 }]);
+  eq('X13 cbbdBoardMap: a sourceId two rows claim is left out and counted, rows that are not objects or hold no sourceId are skipped, and a prototype-looking key is an ordinary key', [Object.keys(m.map), m.teams, m.ambiguous, m.refused, m.map.b],
+     [['b'], 1, 1, 0, { conference: 'Z', netRating: 1.5, netRank: 2, offensiveRating: 118.2, defensiveRating: 96.4, adjusted: ADJ(VR(3, 'Z', 1.5, 2)) }]);
   const nf = cbbd.cbbdBoardMap([VT(7, 'c', 'W')], [VR(7, 'W', Infinity, NaN, NaN, -Infinity)]).map.c;
-  eq('X13c a rating or a rank that is not a finite number (Infinity, NaN: not reachable from JSON, so tested on the function) is null, not passed on', [nf.conference, nf.netRating === null, nf.netRank === null, nf.offensiveRating === null, nf.defensiveRating === null], ['W', true, true, true, true]);
+  eq('X13c a rating or a rank that is not a finite number (Infinity, NaN: not reachable from JSON, so tested on the function) is null, not passed on, in the flat keys and inside `adjusted`', [nf.conference, nf.netRating === null, nf.netRank === null, nf.offensiveRating === null, nf.defensiveRating === null, nf.adjusted.netRating === null, nf.adjusted.offensiveRating === null, nf.adjusted.defensiveRating === null, nf.adjusted.rankings.net === null], ['W', true, true, true, true, true, true, true, true]);
+  const bad = cbbd.cbbdBoardMap([VT(1, 'a', 'X'), VT(2, 'b', 'Y'), VT(3, 'c', 'Z')], [{ ...VR(1, 'X', 1, 1), rankings: { offense: [1, 2], defense: 3, net: 4 } }, VR(2, 'Y', 2, 2)]);
+  eq('X13d a ratings row plainRow refuses (an array inside rankings) has NO `adjusted` and is counted in `refused`; its flat keys are still read, the other team\'s row stands, and a team with NO ratings row (Z, id 3) has a null `adjusted` and is NOT counted as refused', [bad.map.a.adjusted, bad.map.a.netRating, bad.map.a.netRank, bad.map.b.adjusted, bad.map.c.adjusted, bad.map.c.netRating, bad.refused, bad.teams], [null, 1, 4, ADJ(VR(2, 'Y', 2, 2)), null, null, 1, 3]);
   const p = cbbd.cbbdBoardMap([VT(1, '__proto__', 'X')], []);
   eq('X13b ... a vendor sourceId of "__proto__" is a key like any other and does not touch the prototype', [Object.keys(p.map), Object.getPrototypeOf(p.map), ({}).conference === undefined], [['__proto__'], null, true]);
   const g = [{ home: { teamId: 'b' }, away: { teamId: null } }, { home: { teamId: 'zzz' }, away: { teamId: 'b' } }, { home: null, away: {} }];
   const att = cbbd.cbbdAttach(g, m.map);
   eq('X14 cbbdAttach: counts sides and joins, a null teamId and an unknown one are null, a side that is not an object is skipped, and a joined side gets a COPY (changing it does not change the map)',
-     [att, g[0].home.cbbd, g[0].away.cbbd, g[1].home.cbbd, g[1].away.cbbd, g[2].away.cbbd], [{ sides: 5, joined: 2 }, { conference: 'Z', netRating: 1.5, netRank: 2, offensiveRating: 118.2, defensiveRating: 96.4 }, null, null, { conference: 'Z', netRating: 1.5, netRank: 2, offensiveRating: 118.2, defensiveRating: 96.4 }, null]);
+     [att, g[0].home.cbbd, g[0].away.cbbd, g[1].home.cbbd, g[1].away.cbbd, g[2].away.cbbd], [{ sides: 5, joined: 2 }, { conference: 'Z', netRating: 1.5, netRank: 2, offensiveRating: 118.2, defensiveRating: 96.4, adjusted: ADJ(VR(3, 'Z', 1.5, 2)) }, null, null, { conference: 'Z', netRating: 1.5, netRank: 2, offensiveRating: 118.2, defensiveRating: 96.4, adjusted: ADJ(VR(3, 'Z', 1.5, 2)) }, null]);
   const parsed = JSON.parse(JSON.stringify(m.map));
   const gp = [{ home: { teamId: 'constructor' }, away: { teamId: 'hasOwnProperty' } }, { home: { teamId: 'toString' }, away: { teamId: 'b' } }];
   eq('X14c a map read back from KV is a plain object, so a side whose teamId is a name every object has (constructor, hasOwnProperty, toString) is NOT a team: null, and the real team beside it is joined', [cbbd.cbbdAttach(gp, parsed), gp[0].home.cbbd, gp[0].away.cbbd, gp[1].home.cbbd, gp[1].away.cbbd.conference], [{ sides: 4, joined: 1 }, null, null, null, 'Z']);
-  g[0].home.cbbd.conference = 'changed';
-  eq('X14b ... the map is unchanged after a side\'s copy is changed', m.map.b.conference, 'Z');
+  g[0].home.cbbd.conference = 'changed'; g[0].home.cbbd.adjusted.rankings.net = 99; g[0].home.cbbd.adjusted.conference = 'also changed';
+  eq('X14b ... the map is unchanged after a side\'s copy is changed, the nested `adjusted` and the number two levels down included, and the same team on the other side of another game does not share the row', [m.map.b.conference, m.map.b.adjusted.conference, m.map.b.adjusted.rankings.net, g[1].away.cbbd.adjusted.rankings.net, g[1].away.cbbd.adjusted.conference], ['Z', 'Z', 2, 2, 'Z']);
+  eq('X14d a map entry with no `adjusted` (a map of an older shape) gives null, not a crash and not a missing key', (() => { const x = [{ home: { teamId: 'q' }, away: {} }]; cbbd.cbbdAttach(x, { q: { conference: 'C', netRating: 1, netRank: 2, offensiveRating: 3, defensiveRating: 4 } }); return x[0].home.cbbd; })(), { conference: 'C', netRating: 1, netRank: 2, offensiveRating: 3, defensiveRating: 4, adjusted: null });
 }
 
 // A board never waits on the vendor beyond CBBD_BOARD_WAIT_MS (2026-12-02, adversarial review: a vendor that never answered held the ESPN board 20,004 ms, while CONTRACTS said the board is never held up by it). Past the bound the board is
@@ -944,7 +977,7 @@ const CREDIT = 'Data provided by CollegeBasketballData.com.';
   eq('X15 a vendor slower than the bound: the board is still 200 with all five games, and the envelope says why it has no values: building', [first.status, first.games.length, first.body.cbbd], [200, 5, { ok: false, why: 'building', season: 2027 }]);
   eq('X15b ... it answered within the bound, not after the vendor (the response took less than 300 ms; the vendor needed 500)', first.ms < 300, true);
   eq('X15c ... and no side carries a cbbd key (nothing was attached, so nothing is a null)', sidesOf(first).some(sd => 'cbbd' in sd), false);
-  eq('X15d ... the build was NOT abandoned: it finished in the background and kept the map (the key holds a map of eight teams)', (() => { try { return Object.keys(JSON.parse(kv.m.get('cbbd-board:v2:2027'))).length; } catch (_) { return 'no map'; } })(), 8);
+  eq('X15d ... the build was NOT abandoned: it finished in the background and kept the map (the key holds a map of eight teams)', (() => { try { return Object.keys(JSON.parse(kv.m.get('cbbd-board:v3:2027'))).length; } catch (_) { return 'no map'; } })(), 8);
   const second = await boardWith(env, FIVE);
   eq('X15e the next request is served from the kept map: ok, 8 of 10 joined, the same values, no vendor read, and no waiting', [second.body.cbbd.ok, second.body.cbbd.joined, byId(second), second.vendor, second.ms < 300], [true, 8, WANT, [], true]);
   // The vendor fails AFTER the bound: the board has already answered, and the failure is still remembered for a minute, so the next request does not ask the vendor again.

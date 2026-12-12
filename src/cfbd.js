@@ -1,12 +1,17 @@
-// src/cfbd.js -- the CFB board's vendor values (2026-12-04). GET /v2/games?sport=cfb carries, on each side, four of CollegeFootballData.com's (CFBD) numbers for that team:
-// elo (CFBD's own model), spRating and spRank (SP+, as the vendor lists it), and fpi (the vendor lists it as third-party data). Item 4 of docs/CC-CMD-2026-12-03-cross-sport-relay-plan.md;
-// the owner chose all three sources on 2026-12-03 ("Option A, B and C for item 4", "#3 yes all three", outbox/cfbd-terms-read-20261203.md, "The owner's decision on file").
+// src/cfbd.js -- the CFB board's vendor values (2026-12-04, widened 2026-12-12). GET /v2/games?sport=cfb carries, on each side, CollegeFootballData.com's (CFBD) numbers for that team:
+// the four flat keys of 2026-12-04, elo (CFBD's own model), spRating and spRank (SP+, as the vendor lists it) and fpi (the vendor lists it as third-party data), kept so no consumer changes; and, since
+// 2026-12-12, `conference` (the team table's) and `ratings`: each of the six rating files' row for the team AS SENT, less the identity the join used (`year`, `team`, `teamId`): elo, srs, sp, fpi, core and wepa.
+// Item 4 of docs/CC-CMD-2026-12-03-cross-sport-relay-plan.md; the owner chose all three sources on 2026-12-03 ("Option A, B and C for item 4", "#3 yes all three", outbox/cfbd-terms-read-20261203.md,
+// "The owner's decision on file"), and ordered every field of the files on 2026-12-12 ("every field in /ratings/adjusted and the CFBD ratings files. we want it all.",
+// docs/CC-CMD-2026-12-12-vendor-ratings-all-fields.md).
 //
-// WHICH NUMBERS, AND WHY ONLY THESE. The terms document's design is one small, purpose-built answer per team, never the vendor's array: Terms section 4 allows "reasonable portions of
-// factual API Data as part of a larger product", and whether four numbers per team are such a portion is for human review (Rule 45), not decided here. Option A names four CFBD models
-// (Elo, SRS, CORE, WEPA); Elo is the one that is a single plain number per team, so it stands for the option. SRS, CORE and WEPA are not served: nothing here has read what the owner wants
-// from them, and adding one is a field in cfbdBoardMap plus one read (the read is one metered call a window). SP+ carries the vendor's own rank (`ranking`); Elo and FPI carry none and none is
-// computed (RELAY-IS-DUMB, Rule 47: nothing here ranks, rounds, compares or thresholds; a neutral data vendor publishes these numbers and they ride a pull, never a push).
+// WHICH NUMBERS. The terms document's design is a purpose-built answer per team, never the vendor's array: Terms section 4 allows "reasonable portions of factual API Data as part of a larger product",
+// and whether the fields below are such a portion is for human review (Rule 45), not decided here; the owner's order is recorded, with no legal verdict, in the 2026-12-12 CC-CMD's Rule 45 section.
+// Until 2026-12-12 only the four flat numbers were served, and SRS, CORE and WEPA were not ("one field and one read each when wanted": this is the "when wanted"). Each file's row is copied by plainRow
+// (src/cbbd.js): every key the vendor sends, nothing added, ranked, rounded, compared or thresholded (RELAY-IS-DUMB, Rule 47: a neutral data vendor publishes these numbers and they ride a pull, never a push),
+// a non-finite number is null, and a row that is too deep, too wide or holds an array is refused whole (null for that file, counted), never cut. MEASURED 2026-12-12 on a runner
+// (outbox/ratings-fields-probe-20261212T201037Z.json): 9 of 9 reads answered 200; the bytes per team, key names included, are elo 37, srs 69, sp 487, fpi 276, core 183, wepa 839 (1,891 for the six); the
+// deepest path is 3 levels (sp: `defense.havoc.db`), the widest row 29 leaves, and no array exists in any file. SP+ in this season is mostly nulls (21 of 29 leaves): forwarded as null, as sent.
 //
 // THE JOIN, MEASURED, NOT ASSUMED (outbox/cfbd-source-probe-20261204T181458Z.json, run 47395614375, season 2026, ESPN's own boards for 2026-11-14, -21 and -28):
 //   a side's ESPN team id = /teams/fbs `id` (130 of the 134 distinct board teams matched, none twice; the 4 that did not are FCS: Chattanooga, Wofford, Tennessee Tech, Samford),
@@ -14,31 +19,43 @@
 //   All 130 joined teams were found, once, in all three rating files. The rating rows carry NO team id (WEPA's does, but it is not served), which is why the team table is read.
 //   A side whose id matches no team gets null; a team id two rows hold, or a school name two team rows hold, or a name two rating rows hold, is refused instead of resolved (null), so nothing is guessed.
 //   Values are forwarded as sent: a value that is not a finite number is null (never coerced: "7" is not 7).
+//   MEASURED AGAIN 2026-12-12 for all six files (outbox/ratings-fields-probe-20261212T201037Z.json, season 2026, 138 teams in /teams/fbs): each team name is held by exactly one row in elo, sp, fpi, core and wepa
+//   (138 of 138), and by two rows in SRS for two teams, Charlotte and Troy (136 of 138): those two have `ratings.srs` null, because a name two rows hold is refused, not resolved. The team table's
+//   `conference` equals the rating row's in elo, srs, sp, fpi and core (138 of 138 compared, 136 for srs) and does NOT in wepa (33 of 138: the wepa row spells it as an abbreviation, `MWC` for `Mountain West`, `B12`
+//   for `Big 12`), so `side.cfbd.conference` is the team table's and `ratings.wepa.conference` is as the wepa file sent it. A season with no rows yet answers 200 and `[]` from every read (year 2027, run
+//   49020891162, outbox/ratings-fields-probe-20261212T201331Z.json), so the first weeks of a season build a board whose ratings are null, never an error.
 //
 // WHERE THE NUMBERS COME FROM: the same keyed, KV-cached, rate-limited path the college-basketball board uses (cbbdServe in src/cbbd.js: one key, CBBD_API_KEY, which the probe showed authorises CFBD; one pool of 75,000 calls a month
-// shared by both vendors; no uncached fallback; fail closed without KV or the limiter), for the CURRENT season only, so the set of URLs is fixed: four a season. No path here is reachable from
-// outside: there is NO /cfbd route (the vendor's Terms bar a raw feed or proxy), only this board. The join is kept as a compact map in KV for an hour (BOARD_TTL), so a board request is one KV read.
+// shared by both vendors; no uncached fallback; fail closed without KV or the limiter), for the CURRENT season only, so the set of URLs is fixed: seven a season (the team table and six rating files). No path here is reachable from
+// outside: there is NO /cfbd route (the vendor's Terms bar a raw feed or proxy), only this board. The join is kept as a map in KV for an hour (BOARD_TTL), so a board request is one KV read.
 //
 // A FAILURE IS NAMED, NOT HIDDEN, AND NEVER BREAKS THE BOARD. The board is ESPN's and is served whatever happens here; when no values could be attached the envelope says `cfbd: { ok: false, why }` and no
 // side carries a `cfbd` key. A cold build waits at most cbbdBoardWaitMs for the vendor, then answers without values (why 'building') and finishes in the background (ctx.waitUntil). Nothing a vendor or a
 // thrown error says reaches a response or the log (only the error's name is logged).
 //
 // CONSUMER: field-tonight (the page that shows a card per game). STAGED until it deploys (Rules 63, 74). Verify: scripts/cfb-live-verify.mjs, check `v2-cfbd-values`.
-import { cbbdServe, cbbdBoardWaitMs } from './cbbd.js';
+import { cbbdServe, cbbdBoardWaitMs, plainRow } from './cbbd.js';
 
 export const CFBD_BASE = 'https://api.collegefootballdata.com';
 export const CFBD_CREDIT = 'Data provided by CollegeFootballData.com.';
-const BOARD_KEY = 'cfbd-board:v1:';   // KV key prefix of the compact join map; the season follows
+const BOARD_KEY = 'cfbd-board:v2:';   // KV key prefix of the join map; the season follows. v2 (2026-12-12): the entries carry `conference` and `ratings`; a v1 entry lacks them and is never read
 const BOARD_TTL = 3600;
 
 // The reads, by name: the vendor path and how long the relay keeps the answer (KV's floor is 60 s). The team table is reference data (a day); the ratings change as games are played (six hours,
-// the cadence src/cbbd.js keeps for its own ratings). Each answer took exactly one call on 2026-12-04 (outbox/cfbd-source-probe-latest.txt: the free /info balance before and after each read).
+// the cadence src/cbbd.js keeps for its own ratings). Each answer took exactly one call on 2026-12-04, all seven reads including srs, core and wepa (outbox/cfbd-source-probe-latest.txt: `consumed=1` on each, from the free /info balance before and after each read).
 export const CFBD_READS = {
   teams: { path: '/teams/fbs', ttl: 86400 },
   elo: { path: '/ratings/elo', ttl: 21600 },
+  srs: { path: '/ratings/srs', ttl: 21600 },
   sp: { path: '/ratings/sp', ttl: 21600 },
   fpi: { path: '/ratings/fpi', ttl: 21600 },
+  core: { path: '/ratings/core', ttl: 21600 },
+  wepa: { path: '/wepa/team/season', ttl: 21600 },
 };
+// The rating files, in the order the table holds them: every read but the team table. A side's `ratings` has exactly these keys.
+export const CFBD_RATING_FILES = Object.keys(CFBD_READS).filter((n) => n !== 'teams');
+// What the join already used, so the copy leaves it out: the vendor's year, the team's name, and (wepa) its team id.
+const RATING_IDENTITY = ['year', 'team', 'teamId'];
 
 // The most vendor calls this module's reads allow in a month: every read, once per ttl window, for the seasons a month can span (two: a month that holds the 1 July rollover). A ceiling for requests
 // that do not overlap (cbbdServe's header, 3: overlapping cold requests each call the vendor, bounded by the CBBD_RATE limiter, not by this); not an estimate of the relay's spend. It is ADDED to
@@ -76,11 +93,12 @@ const rowsByName = (rows) => {
   return m;
 };
 
-// The vendor's /teams/fbs rows and the three rating files (arrays) -> { map, teams, ambiguous }: map is ESPN team id -> { elo, spRating, spRank, fpi }, one entry per team the table holds exactly once.
+// The vendor's /teams/fbs rows and the rating files (`files`: file name -> array of rows, a file left out is empty) -> { map, teams, ambiguous, refused }: map is ESPN team id -> { elo, spRating, spRank, fpi,
+// conference, ratings }, one entry per team the table holds exactly once; `ratings` has one key per CFBD_RATING_FILES name, the team's whole row in that file (plainRow, less year, team and teamId) or null.
 // A team row whose id another row also holds is left out and counted (a side with that id then reads null); a team whose school name another team row holds has no ratings (null), because a rating
-// row's name cannot be told apart between them.
-export function cfbdBoardMap(teams, elo, sp, fpi) {
-  const by = { elo: rowsByName(elo), sp: rowsByName(sp), fpi: rowsByName(fpi) };
+// row's name cannot be told apart between them; a row plainRow refuses is null and counted in `refused`.
+export function cfbdBoardMap(teams, files = {}) {
+  const by = Object.fromEntries(CFBD_RATING_FILES.map((n) => [n, rowsByName(files[n] || [])]));
   const schools = new Map();
   const claimed = new Map();
   for (const t of teams) {
@@ -92,26 +110,34 @@ export function cfbdBoardMap(teams, elo, sp, fpi) {
     claimed.set(k, claimed.has(k) ? null : t);
   }
   const map = Object.create(null);
-  let ambiguous = 0;
+  let ambiguous = 0, refused = 0;
   for (const [espnId, t] of claimed) {
     if (t === null) { ambiguous++; continue; }
     const school = nameOf(t.school);
     const solo = school !== null && schools.get(school) === 1;
     const row = (which) => (solo ? by[which].get(school) || null : null);
     const e = row('elo'), s = row('sp'), f = row('fpi');
+    const ratings = {};
+    for (const name of CFBD_RATING_FILES) {
+      const r = row(name);
+      ratings[name] = r !== null ? plainRow(r, RATING_IDENTITY) : null;
+      if (r !== null && ratings[name] === null) refused++;
+    }
     map[espnId] = {
       elo: e !== null && isNum(e.elo) ? e.elo : null,
       spRating: s !== null && isNum(s.rating) ? s.rating : null,
       spRank: s !== null && isNum(s.ranking) ? s.ranking : null,
       fpi: f !== null && isNum(f.fpi) ? f.fpi : null,
+      conference: typeof t.conference === 'string' && t.conference.trim() !== '' ? t.conference : null,
+      ratings,
     };
   }
-  return { map, teams: claimed.size - ambiguous, ambiguous };
+  return { map, teams: claimed.size - ambiguous, ambiguous, refused };
 }
 
-// Put the map's values on the sides of the board's games, in place: side.cfbd is { elo, spRating, spRank, fpi } for a side the map holds and null for one it does not (a team the vendor has no row for,
-// a team two rows claim, or a side ESPN gave no team id). Only those four fields are ever copied. `Object.hasOwn`, because a map read back from KV is a plain object and a team id is untrusted text.
-// Returns how many sides there were and how many were joined.
+// Put the map's values on the sides of the board's games, in place: side.cfbd is { elo, spRating, spRank, fpi, conference, ratings } for a side the map holds and null for one it does not (a team the vendor has no
+// row for, a team two rows claim, or a side ESPN gave no team id). Only those six keys are ever copied, and `ratings` is a COPY of the map's (changing a side changes nothing else; a map entry with no
+// `ratings` gives null). `Object.hasOwn`, because a map read back from KV is a plain object and a team id is untrusted text. Returns how many sides there were and how many were joined.
 export function cfbdAttach(games, map) {
   let sides = 0, joined = 0;
   for (const g of games) {
@@ -120,7 +146,8 @@ export function cfbdAttach(games, map) {
       sides++;
       const k = idOf(side.teamId);
       if (k !== null && k !== '' && Object.hasOwn(map, k)) {
-        side.cfbd = { elo: map[k].elo, spRating: map[k].spRating, spRank: map[k].spRank, fpi: map[k].fpi };
+        const m = map[k];
+        side.cfbd = { elo: m.elo, spRating: m.spRating, spRank: m.spRank, fpi: m.fpi, conference: m.conference, ratings: isRow(m.ratings) ? structuredClone(m.ratings) : null };
         joined++;
       } else side.cfbd = null;
     }
@@ -144,7 +171,7 @@ async function cfbdRows(name, season, env) {
   return { ok: true, rows, at: typeof at === 'string' ? at : null };
 }
 
-// The age of the oldest number the map holds: the earliest of the three ratings reads' stamps, as ISO text, or null when any of them does not say (an unreadable stamp is UNKNOWN, never now).
+// The age of the oldest number the map holds: the earliest of the rating reads' stamps, as ISO text, or null when any of them does not say (an unreadable stamp is UNKNOWN, never now).
 export function oldestStamp(ats) {
   let oldest = Infinity;
   for (const a of ats) {
@@ -155,14 +182,16 @@ export function oldestStamp(ats) {
   return Number.isFinite(oldest) ? new Date(oldest).toISOString() : null;
 }
 
-// The join map for one season: from KV when it is there, else built from the four cached reads and kept. { ok: true, map, at } or { ok: false, why }. A cache that cannot be READ is not a miss: building
+// The join map for one season: from KV when it is there, else built from the seven cached reads and kept. { ok: true, map, at } or { ok: false, why }. A cache that cannot be READ is not a miss: building
 // from the vendor would spend the pool on every request of a KV outage, so it is a named failure and the vendor is not asked (the rule cbbdServe holds for its own cache).
 async function cfbdBuildBoardMap(env, season, kv, key) {
-  const [teams, elo, sp, fpi] = await Promise.all(['teams', 'elo', 'sp', 'fpi'].map((n) => cfbdRows(n, season, env)));
-  for (const r of [teams, elo, sp, fpi]) if (!r.ok) return r;
-  const { map } = cfbdBoardMap(teams.rows, elo.rows, sp.rows, fpi.rows);
+  const names = Object.keys(CFBD_READS);
+  const got = await Promise.all(names.map((n) => cfbdRows(n, season, env)));
+  for (const r of got) if (!r.ok) return r;
+  const read = Object.fromEntries(names.map((n, i) => [n, got[i]]));
+  const { map } = cfbdBoardMap(read.teams.rows, Object.fromEntries(CFBD_RATING_FILES.map((n) => [n, read[n].rows])));
   if (Object.keys(map).length === 0) return { ok: false, why: 'no-teams-for-season' };
-  const at = oldestStamp([elo.at, sp.at, fpi.at]);
+  const at = oldestStamp(CFBD_RATING_FILES.map((n) => read[n].at));
   try { await kv.put(key, JSON.stringify(map), { expirationTtl: BOARD_TTL, metadata: { at } }); } catch (e) {
     console.error('[CFBD] board map write failed:', e && e.name);   // the map was just built: serve it, and the next request builds it again from the cached reads
   }

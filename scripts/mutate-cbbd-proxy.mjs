@@ -52,6 +52,7 @@ if (run({ INDEX_MODULE: tree(null, '') }) !== 'pass') { console.log('FAIL: an UN
 console.log('baseline: the check passes on current source and on an unmutated copy at the mutant location\n');
 
 const CBBD = 'cbbd.js', INDEX = 'index.js', ARCH = 'cbb-archive.js';
+const ATTACH = "side.cbbd = { conference: m.conference, netRating: m.netRating, netRank: m.netRank, offensiveRating: m.offensiveRating, defensiveRating: m.defensiveRating, adjusted: isRow(m.adjusted) ? structuredClone(m.adjusted) : null };";
 const M = [
   // ── src/cbbd.js ────────────────────────────────────────────────────────────────────────────────────────────────────
   [CBBD, 'no Authorization header', "{ Authorization: `Bearer ${k.key}`, Accept: 'application/json' }", "{ Accept: 'application/json' }"],
@@ -238,6 +239,9 @@ const M = [
   [INDEX, 'the route is back, behind the admin bearer, exactly as it was until 2026-12-12', ["import { cbbdBoard } from './cbbd.js';", "        if (pathname.startsWith('/espn-gambit')) {"], ["import { cbbdUrl, cbbdServe, cbbdBoard } from './cbbd.js';", "        if (pathname.startsWith('/cbbd/')) {\n            if (!mcpBearerMatches(request.headers.get('Authorization'), env)) {\n                return new Response(JSON.stringify({ error: 'unauthorized', message: 'this route is not public' }),\n                    { status: 401, headers: { ...CORS, 'Content-Type': 'application/json', 'X-RELAY-Error': 'cbbd-unauthorized' } });\n            }\n            return cbbdServe(cbbdUrl(pathname.slice('/cbbd'.length), url.searchParams), env, CORS);\n        }\n        if (pathname.startsWith('/espn-gambit')) {"]],
   [INDEX, 'the route is back and PUBLIC (no bearer): the raw proxy the vendor\'s Terms of Use sections 2 and 5 do not allow', ["import { cbbdBoard } from './cbbd.js';", "        if (pathname.startsWith('/espn-gambit')) {"], ["import { cbbdUrl, cbbdServe, cbbdBoard } from './cbbd.js';", "        if (pathname.startsWith('/cbbd/')) {\n            return cbbdServe(cbbdUrl(pathname.slice('/cbbd'.length), url.searchParams), env, CORS);\n        }\n        if (pathname.startsWith('/espn-gambit')) {"]],
   [INDEX, 'a 401 stub stands where the route was (the route is refused, not removed: the catch-all never answers)', "        if (pathname.startsWith('/espn-gambit')) {", "        if (pathname.startsWith('/cbbd/')) {\n            return new Response(JSON.stringify({ error: 'unauthorized', message: 'this route is not public' }), { status: 401, headers: { ...CORS, 'Content-Type': 'application/json' } });\n        }\n        if (pathname.startsWith('/espn-gambit')) {"],
+  // 2026-12-12: the football board has no route of its own either. R26d-f (through the real worker) go red when one appears, in any answering form.
+  [INDEX, 'a /cfbd/ route answers 200 (a raw football proxy appears)', "        if (pathname.startsWith('/espn-gambit')) {", "        if (pathname.startsWith('/cfbd/')) {\n            return new Response(JSON.stringify([]), { status: 200, headers: { ...CORS, 'Content-Type': 'application/json' } });\n        }\n        if (pathname.startsWith('/espn-gambit')) {"],
+  [INDEX, 'a /cfbd/ route answers 401 (refused, not removed: the catch-all never answers)', "        if (pathname.startsWith('/espn-gambit')) {", "        if (pathname.startsWith('/cfbd/')) {\n            return new Response(JSON.stringify({ error: 'unauthorized' }), { status: 401, headers: { ...CORS, 'Content-Type': 'application/json' } });\n        }\n        if (pathname.startsWith('/espn-gambit')) {"],
   ['route-provenance.js', 'the /cbbd/ manifest entry is back (a route that does not exist is declared)', '  "/cfl/": { k: "upstream", s: "cflscoreboard.cfl.ca + echo.pims.cfl.ca + www.cfl.ca", p: 1 },\n', '  "/cbbd/": { k: "upstream", s: "api.collegebasketballdata.com", p: 1 },\n  "/cfl/": { k: "upstream", s: "cflscoreboard.cfl.ca + echo.pims.cfl.ca + www.cfl.ca", p: 1 },\n'],
   [INDEX, "the ask's own query: limit=50 alone (the featured subset)", "espnQuery: 'groups=50&limit=400' }", "espnQuery: 'limit=50' }"],
   [INDEX, 'no espnQuery (the bare, featured board)', ", espnQuery: 'groups=50&limit=400' }", " }"],
@@ -297,21 +301,34 @@ const M = [
   [CBBD, 'board: ratings are keyed by season', "const k = idOf(r.teamId);", "const k = idOf(r.season);"],
   [CBBD, 'board: a team is rated by its ESPN id', "const rk = idOf(t.id);", "const rk = idOf(t.sourceId);"],
   [CBBD, 'board: the map has a prototype', "const map = Object.create(null);", "const map = {};"],
-  [CBBD, 'board: a team two rows claim is counted as joinable', "return { map, teams: claimed.size - ambiguous, ambiguous };", "return { map, teams: claimed.size, ambiguous };"],
+  [CBBD, 'board: a team two rows claim is counted as joinable', "return { map, teams: claimed.size - ambiguous, ambiguous, refused };", "return { map, teams: claimed.size, ambiguous, refused };"],
   [CBBD, 'board: a side named constructor is a team', "k !== '' && Object.hasOwn(map, k)) {", "k !== '' && (k in map)) {"],
   [CBBD, 'board: an unjoined side has no cbbd key', "        joined++;\n      } else side.cbbd = null;", "        joined++;\n      }"],
-  [CBBD, 'board: a joined side shares the map entry', "side.cbbd = { conference: map[k].conference, netRating: map[k].netRating, netRank: map[k].netRank, offensiveRating: map[k].offensiveRating, defensiveRating: map[k].defensiveRating };", "side.cbbd = map[k];"],
-  [CBBD, 'board: a joined side carries a sixth field', "defensiveRating: map[k].defensiveRating };", "defensiveRating: map[k].defensiveRating, offense: 1 };"],
+  [CBBD, 'board: a joined side shares the map entry', ATTACH, "side.cbbd = m;"],
+  [CBBD, 'board: a joined side carries a seventh key', "adjusted: isRow(m.adjusted) ? structuredClone(m.adjusted) : null };", "adjusted: isRow(m.adjusted) ? structuredClone(m.adjusted) : null, offense: 1 };"],
   // 2026-12-03, the owner's answer "Add offense and defense ratings": each new field must be protected the way the net rating is.
-  [CBBD, 'board: a joined side loses the offensive rating', ", offensiveRating: map[k].offensiveRating, defensiveRating: map[k].defensiveRating };", ", defensiveRating: map[k].defensiveRating };"],
-  [CBBD, 'board: a joined side loses the defensive rating', "offensiveRating: map[k].offensiveRating, defensiveRating: map[k].defensiveRating };", "offensiveRating: map[k].offensiveRating };"],
-  [CBBD, 'board: the offensive and defensive ratings are swapped', "offensiveRating: map[k].offensiveRating, defensiveRating: map[k].defensiveRating };", "offensiveRating: map[k].defensiveRating, defensiveRating: map[k].offensiveRating };"],
+  [CBBD, 'board: a joined side loses the offensive rating', ", offensiveRating: m.offensiveRating, defensiveRating: m.defensiveRating, adjusted:", ", defensiveRating: m.defensiveRating, adjusted:"],
+  [CBBD, 'board: a joined side loses the defensive rating', "offensiveRating: m.offensiveRating, defensiveRating: m.defensiveRating, adjusted:", "offensiveRating: m.offensiveRating, adjusted:"],
+  [CBBD, 'board: the offensive and defensive ratings are swapped', "offensiveRating: m.offensiveRating, defensiveRating: m.defensiveRating, adjusted:", "offensiveRating: m.defensiveRating, defensiveRating: m.offensiveRating, adjusted:"],
+  // 2026-12-12, the owner's order "every field in /ratings/adjusted ... we want it all": `adjusted` is the whole ratings row, copied and bounded.
+  [CBBD, 'board: a joined side loses `adjusted`', ", adjusted: isRow(m.adjusted) ? structuredClone(m.adjusted) : null };", " };"],
+  [CBBD, 'board: `adjusted` is the map\'s own object (changing a side changes the map)', "adjusted: isRow(m.adjusted) ? structuredClone(m.adjusted) : null };", "adjusted: m.adjusted };"],
+  [CBBD, 'board: a map entry with no `adjusted` crashes or loses the key instead of null', "adjusted: isRow(m.adjusted) ? structuredClone(m.adjusted) : null };", "adjusted: structuredClone(m.adjusted) };"],
+  [CBBD, 'board: `adjusted` is built from the flat values, not the row', "      adjusted,\n    };", "      adjusted: r !== null ? { netRating: r.netRating } : null,\n    };"],
+  [CBBD, 'board: `adjusted` keeps the season, the team id and the name', "plainRow(r, ['season', 'teamId', 'team'])", "plainRow(r, [])"],
+  [CBBD, 'board: `adjusted` drops only the season', "plainRow(r, ['season', 'teamId', 'team'])", "plainRow(r, ['season'])"],
+  [CBBD, 'board: `adjusted` keeps the team id', "plainRow(r, ['season', 'teamId', 'team'])", "plainRow(r, ['season', 'team'])"],
+  [CBBD, 'board: `adjusted` keeps the name', "plainRow(r, ['season', 'teamId', 'team'])", "plainRow(r, ['season', 'teamId'])"],
+  [CBBD, 'board: `adjusted` is the team table\'s row', "const adjusted = r !== null ? plainRow(r, ['season', 'teamId', 'team']) : null;", "const adjusted = plainRow({ id: t.id, conference: t.conference }, []);"],
+  [CBBD, 'board: a refused row is not counted', "    if (r !== null && adjusted === null) refused++;\n", ""],
+  [CBBD, 'board: a team with no row is counted as refused', "if (r !== null && adjusted === null) refused++;", "if (adjusted === null) refused++;"],
+  [CBBD, 'board: the map does not report what it refused', "return { map, teams: claimed.size - ambiguous, ambiguous, refused };", "return { map, teams: claimed.size - ambiguous, ambiguous };"],
   [CBBD, 'board: an offensive rating that is not a number is passed on', "r !== null && isNum(r.offensiveRating) ? r.offensiveRating : null", "r !== null && r.offensiveRating !== undefined && r.offensiveRating !== null ? r.offensiveRating : null"],
   [CBBD, 'board: a defensive rating that is not a number is passed on', "r !== null && isNum(r.defensiveRating) ? r.defensiveRating : null", "r !== null && r.defensiveRating !== undefined && r.defensiveRating !== null ? r.defensiveRating : null"],
   [CBBD, 'board: the offensive rating is the net rating', "r !== null && isNum(r.offensiveRating) ? r.offensiveRating : null", "r !== null && isNum(r.netRating) ? r.netRating : null"],
   [CBBD, 'board: the defensive rating is the defense RANK', "r !== null && isNum(r.defensiveRating) ? r.defensiveRating : null", "r !== null && isRow(r.rankings) && isNum(r.rankings.defense) ? r.rankings.defense : null"],
   [CBBD, 'board: a team with no ratings row reads 0 for the offensive rating', "r !== null && isNum(r.offensiveRating) ? r.offensiveRating : null", "r !== null && isNum(r.offensiveRating) ? r.offensiveRating : 0"],
-  [CBBD, 'board: the map is kept under the old key (v1 maps lack the new fields)', "const BOARD_KEY = 'cbbd-board:v2:';", "const BOARD_KEY = 'cbbd-board:v1:';"],
+  [CBBD, 'board: the map is kept under the old key (v2 maps lack `adjusted`)', "const BOARD_KEY = 'cbbd-board:v3:';", "const BOARD_KEY = 'cbbd-board:v2:';"],
   [CBBD, 'board: the route\'s code is not stripped from the reason', "code.slice('cbbd-'.length) : resp.status", "code : resp.status"],
   [CBBD, 'board: a vendor object is read as rows', "  if (!Array.isArray(rows)) return { ok: false, why: `${name}-not-an-array` };\n", ""],
   [CBBD, 'board: a body that is not JSON throws', "  try { rows = await resp.json(); } catch (_) { return { ok: false, why: `${name}-not-json` }; }", "  rows = await resp.json();"],

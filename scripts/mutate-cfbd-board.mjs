@@ -42,7 +42,8 @@ const run = (env) => {
 if (run({}) !== 'pass') { console.log('FAIL: the check is already red on clean source.'); process.exit(1); }
 console.log('baseline: the check passes on clean source\n');
 
-const CFBD = 'cfbd.js', INDEX = 'index.js';
+const CFBD = 'cfbd.js', INDEX = 'index.js', CBBD = 'cbbd.js';
+const ATTACH = "side.cfbd = { elo: m.elo, spRating: m.spRating, spRank: m.spRank, fpi: m.fpi, conference: m.conference, ratings: isRow(m.ratings) ? structuredClone(m.ratings) : null };";
 const M = [
   // the join
   [CFBD, 'a school name two team rows hold still finds ratings', "const solo = school !== null && schools.get(school) === 1;", "const solo = school !== null;"],
@@ -58,8 +59,12 @@ const M = [
   [CFBD, 'fpi is read from the Elo file', "const e = row('elo'), s = row('sp'), f = row('fpi');", "const e = row('elo'), s = row('sp'), f = row('elo');"],
   [CFBD, 'a team without a school is looked up by the empty name', "const row = (which) => (solo ? by[which].get(school) || null : null);", "const row = (which) => (by[which].get(school) || null);"],
   // attaching
-  [CFBD, 'a side is handed the map\'s own object', "side.cfbd = { elo: map[k].elo, spRating: map[k].spRating, spRank: map[k].spRank, fpi: map[k].fpi };", "side.cfbd = map[k];"],
-  [CFBD, 'a side is handed more than the four fields', "side.cfbd = { elo: map[k].elo, spRating: map[k].spRating, spRank: map[k].spRank, fpi: map[k].fpi };", "side.cfbd = { ...map[k], conference: 'X', team: 'Y' };"],
+  [CFBD, 'a side is handed the map\'s own object', ATTACH, "side.cfbd = m;"],
+  [CFBD, 'a side is handed more than the six keys', ATTACH, "side.cfbd = { ...m, team: 'Y' };"],
+  [CFBD, 'a side is handed no conference', "conference: m.conference, ratings: isRow(m.ratings)", "ratings: isRow(m.ratings)"],
+  [CFBD, 'a side shares the map\'s ratings object (changing a side changes the map, and two sides of one team share rows)', "ratings: isRow(m.ratings) ? structuredClone(m.ratings) : null };", "ratings: m.ratings };"],
+  [CFBD, 'a map entry with no ratings crashes or leaves the key out instead of null', "ratings: isRow(m.ratings) ? structuredClone(m.ratings) : null };", "ratings: structuredClone(m.ratings) };"],
+  [CFBD, 'the flat elo is the one in the files copy', "elo: m.elo, spRating: m.spRating", "elo: m.fpi, spRating: m.spRating"],
   [CFBD, 'a team id is looked up on the prototype too', "Object.hasOwn(map, k)", "(k in map)"],
   [CFBD, 'a side that did not join gets no key', "} else side.cfbd = null;", "} else { /* no key */ }"],
   [CFBD, 'a side with no ESPN id joins the team with id "null"', "if (k !== null && k !== '' && Object.hasOwn(map, k)) {", "if (Object.hasOwn(map, String(k))) {"],
@@ -72,8 +77,10 @@ const M = [
   [CFBD, 'the Elo TTL is not six hours', "elo: { path: '/ratings/elo', ttl: 21600 },", "elo: { path: '/ratings/elo', ttl: 60 },"],
   [CFBD, 'the team table is read from /teams, not /teams/fbs', "teams: { path: '/teams/fbs', ttl: 86400 },", "teams: { path: '/teams', ttl: 86400 },"],
   [CFBD, 'the ceiling counts one season', "export function cfbdWorstCaseMonthlyCalls(days = 31, seasons = 2) {", "export function cfbdWorstCaseMonthlyCalls(days = 31, seasons = 1) {"],
-  [CFBD, 'the FPI read is dropped from the build', "['teams', 'elo', 'sp', 'fpi'].map((n) => cfbdRows(n, season, env))", "['teams', 'elo', 'sp'].map((n) => cfbdRows(n, season, env))"],
-  [CFBD, 'only the team table\'s failure is checked', "for (const r of [teams, elo, sp, fpi]) if (!r.ok) return r;", "if (!teams.ok) return teams;"],
+  [CFBD, 'the build reads only the original four files', "const names = Object.keys(CFBD_READS);", "const names = Object.keys(CFBD_READS).filter((n) => !['srs', 'core', 'wepa'].includes(n));"],
+  [CFBD, 'only the team table\'s failure is checked', "for (const r of got) if (!r.ok) return r;", "if (!got[0].ok) return got[0];"],
+  [CFBD, 'the board\'s age ignores the three added files', "const at = oldestStamp(CFBD_RATING_FILES.map((n) => read[n].at));", "const at = oldestStamp(['elo', 'sp', 'fpi'].map((n) => read[n].at));"],
+  [CFBD, 'the board\'s age is the first file\'s, not the oldest', "const at = oldestStamp(CFBD_RATING_FILES.map((n) => read[n].at));", "const at = read.elo.at;"],
   [CFBD, 'an empty team table is a map', "if (Object.keys(map).length === 0) return { ok: false, why: 'no-teams-for-season' };", ""],
   [CFBD, 'the read is made with the season hard-coded', "url: `${CFBD_BASE}${read.path}?year=${season}`", "url: `${CFBD_BASE}${read.path}?year=2026`"],
   [CFBD, 'the vendor host is the basketball one', "export const CFBD_BASE = 'https://api.collegefootballdata.com';", "export const CFBD_BASE = 'https://api.collegebasketballdata.com';"],
@@ -94,6 +101,50 @@ const M = [
   [CFBD, 'a thrown error is not caught', "} catch (e) {\n    console.error('[CFBD] board values failed:', e && e.name);\n    return { ok: false, why: 'error', season };\n  }", "} finally { }"],
   [CFBD, 'a vendor 4xx is rewritten as the key\'s fault', "code.startsWith('cbbd-') ? code.slice('cbbd-'.length) : resp.status", "code.startsWith('cbbd-') ? 'key' : resp.status"],
   [CFBD, 'a non-array body is accepted', "if (!Array.isArray(rows)) return { ok: false, why: `${name}-not-an-array` };", ""],
+  // every field of the files
+  [CFBD, 'a file\'s row is forwarded raw, identity and all', "ratings[name] = r !== null ? plainRow(r, RATING_IDENTITY) : null;", "ratings[name] = r;"],
+  [CFBD, 'the identity is left on every file (year, team, teamId)', "const RATING_IDENTITY = ['year', 'team', 'teamId'];", "const RATING_IDENTITY = [];"],
+  [CFBD, 'the identity omits the year only', "const RATING_IDENTITY = ['year', 'team', 'teamId'];", "const RATING_IDENTITY = ['year'];"],
+  [CFBD, 'the identity omits the team name only', "const RATING_IDENTITY = ['year', 'team', 'teamId'];", "const RATING_IDENTITY = ['team'];"],
+  [CFBD, 'wepa\'s team id is left on', "const RATING_IDENTITY = ['year', 'team', 'teamId'];", "const RATING_IDENTITY = ['year', 'team'];"],
+  [CFBD, 'every file is read from the Elo rows', "const r = row(name);", "const r = row('elo');"],
+  [CFBD, 'a row plainRow refused is not counted', "if (r !== null && ratings[name] === null) refused++;", ""],
+  [CFBD, 'a team with no row is counted as refused', "if (r !== null && ratings[name] === null) refused++;", "if (ratings[name] === null) refused++;"],
+  [CFBD, 'the conference is the Elo file\'s, not the team table\'s', "conference: typeof t.conference === 'string' && t.conference.trim() !== '' ? t.conference : null,", "conference: e !== null && typeof e.conference === 'string' ? e.conference : null,"],
+  [CFBD, 'the conference is trimmed', "conference: typeof t.conference === 'string' && t.conference.trim() !== '' ? t.conference : null,", "conference: typeof t.conference === 'string' && t.conference.trim() !== '' ? t.conference.trim() : null,"],
+  [CFBD, 'a blank conference is kept', "conference: typeof t.conference === 'string' && t.conference.trim() !== '' ? t.conference : null,", "conference: typeof t.conference === 'string' ? t.conference : null,"],
+  [CFBD, 'a missing file in `files` crashes the build of the map', "rowsByName(files[n] || [])", "rowsByName(files[n])"],
+  [CFBD, 'wepa is read from /ratings/wepa', "wepa: { path: '/wepa/team/season', ttl: 21600 },", "wepa: { path: '/ratings/wepa', ttl: 21600 },"],
+  [CFBD, 'the srs TTL is not six hours', "srs: { path: '/ratings/srs', ttl: 21600 },", "srs: { path: '/ratings/srs', ttl: 60 },"],
+  [CFBD, 'the core read is dropped from the table', "  core: { path: '/ratings/core', ttl: 21600 },\n", ""],
+  [CFBD, 'the rating files include the team table', "Object.keys(CFBD_READS).filter((n) => n !== 'teams')", "Object.keys(CFBD_READS)"],
+  [CFBD, 'the map is kept under the old key', "const BOARD_KEY = 'cfbd-board:v2:';", "const BOARD_KEY = 'cfbd-board:v1:';"],
+  // plainRow, the copy every file goes through (src/cbbd.js)
+  [CBBD, 'plainRow: the depth limit is one too loose', "if (depth > PLAIN_LIMITS.depth) return REFUSED;", "if (depth > PLAIN_LIMITS.depth + 1) return REFUSED;"],
+  [CBBD, 'plainRow: the depth limit is one too tight', "if (depth > PLAIN_LIMITS.depth) return REFUSED;", "if (depth >= PLAIN_LIMITS.depth) return REFUSED;"],
+  [CBBD, 'plainRow: the leaf limit is one too loose', "if (++leaves > PLAIN_LIMITS.leaves) return REFUSED;", "if (++leaves > PLAIN_LIMITS.leaves + 1) return REFUSED;"],
+  [CBBD, 'plainRow: the leaf limit is one too tight', "if (++leaves > PLAIN_LIMITS.leaves) return REFUSED;", "if (++leaves >= PLAIN_LIMITS.leaves) return REFUSED;"],
+  [CBBD, 'plainRow: an object counts as a leaf too', "        const inner = walk(v, depth + 1, false);", "        leaves++;\n        const inner = walk(v, depth + 1, false);"],
+  [CBBD, 'plainRow: leaves are counted per object, not per row', "  let leaves = 0;\n  const walk = (o, depth, top) => {\n    if (depth > PLAIN_LIMITS.depth) return REFUSED;\n    const out = {};", "  const walk = (o, depth, top) => {\n    let leaves = 0;\n    if (depth > PLAIN_LIMITS.depth) return REFUSED;\n    const out = {};"],
+  [CBBD, 'plainRow: a string may be one character longer', "v.length <= PLAIN_LIMITS.string", "v.length <= PLAIN_LIMITS.string + 1"],
+  [CBBD, 'plainRow: a string may be one character shorter', "v.length <= PLAIN_LIMITS.string", "v.length < PLAIN_LIMITS.string"],
+  [CBBD, 'plainRow: a string is not bounded', "else if (typeof v === 'string' && v.length <= PLAIN_LIMITS.string) out[k] = v;", "else if (typeof v === 'string') out[k] = v;"],
+  [CBBD, 'plainRow: an array inside a row is walked as an object', "        if (Array.isArray(v)) return REFUSED;\n", ""],
+  [CBBD, 'plainRow: an array row is walked as an object', "if (!isRow(row) || Array.isArray(row)) return null;", "if (!isRow(row)) return null;"],
+  [CBBD, 'plainRow: a key may start with an underscore (__proto__)', "const PLAIN_KEY = /^[A-Za-z][A-Za-z0-9]{0,63}$/;", "const PLAIN_KEY = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;"],
+  [CBBD, 'plainRow: a key may hold a dot', "const PLAIN_KEY = /^[A-Za-z][A-Za-z0-9]{0,63}$/;", "const PLAIN_KEY = /^[A-Za-z][A-Za-z0-9.]{0,63}$/;"],
+  [CBBD, 'plainRow: a key may start with a digit', "const PLAIN_KEY = /^[A-Za-z][A-Za-z0-9]{0,63}$/;", "const PLAIN_KEY = /^[A-Za-z0-9][A-Za-z0-9]{0,63}$/;"],
+  [CBBD, 'plainRow: a key may be one character longer', "const PLAIN_KEY = /^[A-Za-z][A-Za-z0-9]{0,63}$/;", "const PLAIN_KEY = /^[A-Za-z][A-Za-z0-9]{0,64}$/;"],
+  [CBBD, 'plainRow: a key may be one character shorter', "const PLAIN_KEY = /^[A-Za-z][A-Za-z0-9]{0,63}$/;", "const PLAIN_KEY = /^[A-Za-z][A-Za-z0-9]{0,62}$/;"],
+  [CBBD, 'plainRow: the key is not checked at all', "      if (!PLAIN_KEY.test(k)) return REFUSED;\n", ""],
+  [CBBD, 'plainRow: a non-finite number is forwarded', "else if (typeof v === 'number') out[k] = Number.isFinite(v) ? v : null;", "else if (typeof v === 'number') out[k] = v;"],
+  [CBBD, 'plainRow: a numeric string is coerced', "else if (typeof v === 'string' && v.length <= PLAIN_LIMITS.string) out[k] = v;", "else if (typeof v === 'string' && v.length <= PLAIN_LIMITS.string) out[k] = Number.isFinite(Number(v)) ? Number(v) : v;"],
+  [CBBD, 'plainRow: a boolean is refused', "      else if (typeof v === 'boolean') out[k] = v;\n", ""],
+  [CBBD, 'plainRow: the identity is left out at every level, not the top', "if (top && omit.includes(k)) continue;", "if (omit.includes(k)) continue;"],
+  [CBBD, 'plainRow: the identity is not left out', "      if (top && omit.includes(k)) continue;\n", ""],
+  [CBBD, 'plainRow: a value it cannot place is skipped, not refused', "      else return REFUSED;\n", "      else continue;\n"],
+  [CBBD, 'plainRow: a refused nested object is dropped, not the row', "        if (inner === REFUSED) return REFUSED;", "        if (inner === REFUSED) continue;"],
+  [CBBD, 'plainRow: the result is the row itself, not a copy', "  const got = walk(row, 1, true);\n  return got === REFUSED ? null : got;", "  const got = walk(row, 1, true);\n  return got === REFUSED ? null : (omit.length === 0 ? row : got);"],
   // the route
   [INDEX, 'an nfl side carries a teamId too', "...(sport === 'cfb' ? { teamId: home.team?.id ?? null } : {}),", "...(true ? { teamId: home.team?.id ?? null } : {}),"],
   [INDEX, 'the home side\'s teamId is the away team\'s', "...(sport === 'cfb' ? { teamId: home.team?.id ?? null } : {}),", "...(sport === 'cfb' ? { teamId: away.team?.id ?? null } : {}),"],
@@ -105,7 +156,7 @@ const M = [
   [INDEX, 'the board reads the day after the board\'s', "await cfbdBoard(games, date, env, undefined, ctx) : null;", "await cfbdBoard(games, '2025-12-06', env, undefined, ctx) : null;"],
 ];
 
-const texts = { [CFBD]: readFileSync('src/cfbd.js', 'utf8'), [INDEX]: readFileSync('src/index.js', 'latin1') };   // src/index.js holds bytes that are not valid UTF-8 on their own: read and written as latin1 so they round-trip exactly
+const texts = { [CFBD]: readFileSync('src/cfbd.js', 'utf8'), [CBBD]: readFileSync('src/cbbd.js', 'utf8'), [INDEX]: readFileSync('src/index.js', 'latin1') };   // src/index.js holds bytes that are not valid UTF-8 on their own: read and written as latin1 so they round-trip exactly
 let caught = 0, survived = 0, errors = 0, notApplied = 0;
 for (const [file, label, anchor, to] of M) {
   const n = texts[file].split(anchor).length - 1;
