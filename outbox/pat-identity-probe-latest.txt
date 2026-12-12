@@ -1,0 +1,10 @@
+pat-identity-probe  2026-12-12T05:51:27.718Z
+HTTP status          401
+login                (none)
+class by prefix      classic personal access token
+X-OAuth-Scopes       (header absent)
+token expiry header  (header absent)
+exposed profile      classic; scopes repo, workflow; expires 2027-05-16  (settings page shown by the owner 2026-12-12 (token "FIELD Deploy"))
+VERDICT              DEAD
+GitHub refuses this value (401). The secret holds a token that no longer authenticates: the exposed token cannot be this secret's current value if it was revoked, and anything that uses this secret is failing.
+COVERAGE             checked 1 secret (RELAY_GH_PAT) in this repository's Actions. NOT checked: the same secret in the other four repositories, the Deploy Courier Worker, any Worker secret, any other holder of the old value.
