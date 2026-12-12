@@ -17,7 +17,7 @@ What that does and does not establish:
 Measured:
 - `mcp__FIELD_Handoff__get_head_sha` at about 05:52Z: `GitHub ref read failed: 401 {"message":"Bad credentials"...}`. The handoff tools' GitHub path holds a dead token too. (`session_health` returned data in the same minute; whether it touches GitHub was not checked.)
 - 12 workflow files in this repository reference the secret (`grep -l RELAY_GH_PAT .github/workflows/*.yml`). Read from each file and its latest runs: seven are one-shot dispatches last run between 2026-06-26 and 2026-11-08 (`create-field-laboratory`, `deploy-health-protocol`, `diagnose-laboratory-404`, `fetch-playground-template`, `inspect-field-laboratory`, `probe-client-bare-push-failures`, `verify-field-laboratory-deploy`); one is this session's probe; `undeployed-src-watch.yml` names the secret only in a comment (it uses the run's own token). The three that run on a clock or on pushes are `contracts-identity-check.yml` (schedule, and push), `silently-dead-crons.yml` (schedule, `GITHUB_TOKEN: ${{ secrets.RELAY_GH_PAT }}` at line 55) and `deploy.yml`.
-- `silently-dead-crons.yml` run 48938124122 (scheduled, 05:47:51Z) was still `in_progress` when this was written. **Its result is unread.**
+- `silently-dead-crons.yml` run 48938124122 (scheduled, 05:47:51Z) **concluded failure**, read from its job log: `GitHub 401 ... Bad credentials` on `/repos/<owner>/<repo>/actions/workflows` for at least four repositories (field-relay-nba, jubilant-bassoon, field-laboratory, field-playground), each reported `UNREAD, WHOLE REPO NOT JUDGED`. The watch is red and blind, not clean: while the secret is dead it judges no repository's crons.
 
 Inferred, not measured (no run has happened since the rotation):
 - `deploy.yml` line 1477 uploads `RELAY_GH_PAT` as the Worker's `GITHUB_PAT` on every deploy, and lines 2424, 2431 and 2445 read the client repo with it. The next deploy would upload the dead value and those steps would likely fail. The Worker's current `GITHUB_PAT` is the value uploaded at 03:45Z, which the rotation has since revoked.
@@ -40,7 +40,7 @@ Inferred, not measured (no run has happened since the rotation):
 ## Verified vs not
 
 - **Read on the live system:** the probe's output (status, class, header absence, verdict, coverage); the 401 from the handoff tools' path; the run histories listed above.
-- **Not verified:** whether the rotation was a regenerate or a new token; whether any new token exists; whether it was installed anywhere; the `silently-dead-crons` run; the Courier; the Worker's `GITHUB_PAT`; the Resend key (the incident also lists it; no reference to it in relay source or workflows outside docs and outbox).
+- **Not verified:** whether the rotation was a regenerate or a new token; whether any new token exists; whether it was installed anywhere; the Courier; the Worker's `GITHUB_PAT`; the Resend key (the incident also lists it; no reference to it in relay source or workflows outside docs and outbox).
 
 ## Open: the owner's decisions, and what each unblocks (Rule 74)
 
