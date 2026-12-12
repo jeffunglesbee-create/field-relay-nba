@@ -1,0 +1,87 @@
+{
+  "generated_at": "2026-12-12T01:44:24.982Z",
+  "since": "2026-12-12T01:40:37.000Z",
+  "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
+  "slugs": [
+    {
+      "slug": "epl",
+      "pages": 1,
+      "keys": 280,
+      "error": null,
+      "matches_since": 0
+    },
+    {
+      "slug": "laliga",
+      "pages": 1,
+      "keys": 306,
+      "error": null,
+      "matches_since": 0
+    },
+    {
+      "slug": "seriea",
+      "pages": 1,
+      "keys": 283,
+      "error": null,
+      "matches_since": 0
+    },
+    {
+      "slug": "bundesliga",
+      "pages": 1,
+      "keys": 218,
+      "error": null,
+      "matches_since": 0
+    },
+    {
+      "slug": "ligue1",
+      "pages": 1,
+      "keys": 237,
+      "error": null,
+      "matches_since": 0
+    },
+    {
+      "slug": "ucl",
+      "pages": 1,
+      "keys": 392,
+      "error": null,
+      "matches_since": 0
+    },
+    {
+      "slug": "europa",
+      "pages": 1,
+      "keys": 397,
+      "error": null,
+      "matches_since": 0
+    },
+    {
+      "slug": "eflchamp",
+      "pages": 1,
+      "keys": 484,
+      "error": null,
+      "matches_since": 0
+    },
+    {
+      "slug": "mls",
+      "pages": 1,
+      "keys": 679,
+      "error": null,
+      "matches_since": 0
+    },
+    {
+      "slug": "eflcup",
+      "pages": 1,
+      "keys": 0,
+      "error": null,
+      "matches_since": 0
+    },
+    {
+      "slug": "conference",
+      "pages": 1,
+      "keys": 36,
+      "error": null,
+      "matches_since": 0
+    }
+  ],
+  "matches": [],
+  "verdict": "NOT-MEASURED",
+  "coverage": "listed 3312 keys in 11 pages across 11 of 11 slugs; 0 keys unreadable as bsd/<slug>/<id>/<file>; 0 matches with a key uploaded since 2026-12-12T01:40:37.000Z; stats.json read for 0 of 0"
+}
