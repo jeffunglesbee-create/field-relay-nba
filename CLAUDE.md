@@ -191,7 +191,7 @@ artifacts in `outbox/jlayer-model-probe-20260814T09*.log`):
 - Do NOT modify wrangler.toml bindings without explicit approval
 - Do NOT add new Durable Object classes (requires migration entries)
 - Do NOT change cron frequencies
-- Do NOT remove or rename existing routes (clients depend on them) (the one exception is a direct owner order that names the route: NO-BDL-A removed `/bdl` on 2026-12-09)
+- Do NOT remove or rename existing routes (clients depend on them) (the exception is a direct owner order that names the route: NO-BDL-A removed `/bdl` on 2026-12-09; the owner's order "Delete the /cbbd/* route" removed `/cbbd/*` on 2026-12-12, answered 403 `path-not-whitelisted` by the `/nba/*` catch-all, the cache, limiter and board values behind `GET /v2/games` kept, `docs/CC-CMD-2026-12-02-cbb-client-step-2.md`)
 - Do NOT store interest levels, drama scores, or engagement metrics in any binding
 - Do NOT change the journalism prompt structure without reading src/journalism-quality.js first
 - Do NOT make structural changes to the fetch handler routing without authorization (see CSS Grid case study)
