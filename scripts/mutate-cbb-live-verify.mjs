@@ -17,6 +17,7 @@ const SRC = 'scripts/cbb-live-verify.mjs'
 const src = readFileSync(SRC, 'utf8')
 const dir = mkdtempSync(join(tmpdir(), 'mutate-cbb-live-'))
 process.on('exit', () => rmSync(dir, { recursive: true, force: true }))
+writeFileSync(join(dir, 'ratings-fields-shape.mjs'), readFileSync('scripts/ratings-fields-shape.mjs', 'utf8'))   // the pinned key paths, imported by a relative path like the one above (its own mutants: scripts/mutate-ratings-fields-shape.mjs)
 writeFileSync(join(dir, 'seeded-coverage.mjs'), readFileSync('scripts/seeded-coverage.mjs', 'utf8'))   // the verifier imports it by a relative path, so every copy needs it beside it
 const run = (file) => {
   try { execFileSync(process.execPath, [file, '--self-test'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); return 'pass' }
@@ -27,6 +28,16 @@ if (run(SRC) !== 'pass' || run(copy) !== 'pass') { console.log('FAIL: the self-t
 console.log('baseline: the self-test passes on the source and on an unmutated copy\n')
 
 const M = [
+  ['adjusted may be missing from a side', "=== 'adjusted,conference,defensiveRating,netRank,netRating,offensiveRating'", "=== 'conference,defensiveRating,netRank,netRating,offensiveRating'"],
+  ['adjusted may be an array', "adjusted: (x) => x === null || (typeof x === 'object' && !Array.isArray(x)), ", "adjusted: (x) => true, "],
+  ['a row is not judged against its pinned key paths', "const v = rowVerdict(a, 'adjusted')", "const v = { ok: true, why: '' }"],
+  ['a row lost with a flat number left passes', "if (a === null) { if (sd.cbbd.netRating !== null || sd.cbbd.netRank !== null || sd.cbbd.offensiveRating !== null || sd.cbbd.defensiveRating !== null) adjProblems.push(`${sd.teamId}: no adjusted row but a flat number`); continue }", "if (a === null) continue"],
+  ['a flat netRating that differs from its twin passes', "sd.cbbd.netRating !== a.netRating || sd.cbbd.netRank", "sd.cbbd.netRank"],
+  ['a flat netRank that differs from rankings.net passes', " || sd.cbbd.netRank !== a.rankings.net", ""],
+  ['a flat offensiveRating that differs from its twin passes', " || sd.cbbd.offensiveRating !== a.offensiveRating", ""],
+  ['a flat defensiveRating that differs from its twin passes', " || sd.cbbd.defensiveRating !== a.defensiveRating", ""],
+  ['a board with no adjusted row passes', "!!games && games.length > 0 && adjRows >= 1 && adjProblems.length === 0", "!!games && games.length > 0 && adjProblems.length === 0"],
+  ['problems do not fail the check', "adjRows >= 1 && adjProblems.length === 0,\n", "adjRows >= 1,\n"],
   ['archive: the status is ignored', "add('v2-archive-seeded', arch?.status === 200 && cov.expected > 0", "add('v2-archive-seeded', cov.expected > 0"],
   ['archive: an archive with nothing to compare passes', "arch?.status === 200 && cov.expected > 0 && problems.length === 0", "arch?.status === 200 && problems.length === 0"],
   ['archive: a gap, a stray, a duplicate or an unscored game passes', "cov.expected > 0 && problems.length === 0 && unnamed === 0", "cov.expected > 0 && unnamed === 0"],
@@ -110,7 +121,7 @@ const M = [
   ['values: the joined count is not compared', "cb.joined === joined && ", ""],
   ['values: nothing joined passes', "whole >= 1 && ", ""],
   ['values: a side off shape passes', " && !sides.some(offValue),", ","],
-  ['values: a sixth key passes', "Object.keys(s.cbbd).sort().join() === 'conference,defensiveRating,netRank,netRating,offensiveRating' && ", ""],
+  ['values: a seventh key passes', "Object.keys(s.cbbd).sort().join() === 'adjusted,conference,defensiveRating,netRank,netRating,offensiveRating' && ", ""],
   ['values: a missing key is a null', "'cbbd' in s && (s.cbbd === null ||", "(s.cbbd == null ||"],
   ['values: a string rating passes', "netRating: (x) => x === null || (typeof x === 'number' && Number.isFinite(x)),", "netRating: (x) => true,"],
   ['values: a string rank passes', "netRank: (x) => x === null || (typeof x === 'number' && Number.isFinite(x)),", "netRank: (x) => true,"],

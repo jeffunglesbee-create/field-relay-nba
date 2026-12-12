@@ -6,20 +6,26 @@
 // scripts/check-cfbd-board.mjs runs the route over SYNTHETIC events and vendor rows. This reads the real thing: the relay's cfb board for a day, ESPN's own board for the same day, and
 //   - the BOARD: the relay's games are exactly the events of ESPN's board (by event id), and every side carries ESPN's team id (the join key; null only where ESPN sent none)
 //   - the VALUES: the envelope's `cfbd` is ok with the vendor's credit line and counts that match the sides, each side being null (no vendor team: an FCS opponent) or exactly
-//     { elo, fpi, spRank, spRating } of the right kinds, with at least 90% of the sides joined (MEASURED 2026-12-04, outbox/cfbd-source-probe-20261204T181458Z.json: 130 of 134 board teams joined,
+//     { conference, elo, fpi, ratings, spRank, spRating } (the four flat numbers of the kinds they always had, a conference string or null, and `ratings`, judged below), with at least 90% of the sides joined (MEASURED 2026-12-04, outbox/cfbd-source-probe-20261204T181458Z.json: 130 of 134 board teams joined,
 //     the 4 that did not were FCS) and at least one side holding all four numbers (a check that read nothing is not a pass)
+//   - ALL FIELDS (2026-12-12, the owner's order "every field in /ratings/adjusted and the CFBD ratings files. we want it all."): every joined side's `ratings` holds exactly the keys elo, srs, sp, fpi,
+//     core and wepa, each null or a row with EXACTLY the key paths a runner measured on the vendor's real file (scripts/ratings-fields-shape.mjs, pinned from outbox/ratings-fields-probe-20261212T201037Z.json),
+//     no identity key left on it, and the four flat numbers equal their twins inside it; it prints `checked N of M sides` (N joined sides, M sides)
 //   - the CACHE: a second read right after the first is served with values, not "building" (the join map is kept in KV on the real binding, not a Map stub)
 //   - the OTHER BOARDS: an nfl board carries no cfbd key and no teamId
+//   - NO ROUTE (the vendor's Terms, sections 2 and 5: no raw feed, no proxy): GET /cfbd/ratings/elo answers the catch-all's 403 in its fixed line, and carries no data
 //   - the KEY: the real CBBD_API_KEY, which this run holds as a secret, appears in no response header or body
 // Checks are pure over a map of responses (judge), so they are exercised without a network by --self-test, which also breaks each response on purpose.
 //
 //   node scripts/cfb-live-verify.mjs --self-test
 //   CBBD_API_KEY=... [RELAY=https://...] [DATE=YYYY-MM-DD] node scripts/cfb-live-verify.mjs
 import { writeFileSync } from 'node:fs'
+import { EXPECTED, rowVerdict, sampleRow, walk } from './ratings-fields-shape.mjs'
 
 // The line the vendor's Terms of Use recommend showing with its data, as the relay sends it. Pinned here, not read from the relay's source: this judges the DEPLOYED answer.
 const CFBD_CREDIT = 'Data provided by CollegeFootballData.com.'
-const SIDE_KEYS = 'elo,fpi,spRank,spRating'
+const SIDE_KEYS = 'conference,elo,fpi,ratings,spRank,spRating'
+const RATING_FILES = 'core,elo,fpi,sp,srs,wepa'
 const JOIN_FLOOR = 0.9
 
 export const keyForms = (key) => {
@@ -60,17 +66,37 @@ export function judge(R, ctx) {
   add('cfb-team-ids', keyed && digitIds / sides.length >= JOIN_FLOOR, `${digitIds} of ${sides.length} sides carry a digit-string teamId, every side has the key: ${keyed}`)
   const withObj = sides.filter((s) => s && s.cfbd !== null && typeof s.cfbd === 'object')
   const withNull = sides.filter((s) => s && s.cfbd === null)
-  const shapeOk = withObj.every((s) => Object.keys(s.cfbd).sort().join() === SIDE_KEYS && ['elo', 'fpi', 'spRank', 'spRating'].every((k) => s.cfbd[k] === null || isNum(s.cfbd[k])))
+  const shapeOk = withObj.every((s) => Object.keys(s.cfbd).sort().join() === SIDE_KEYS && ['elo', 'fpi', 'spRank', 'spRating'].every((k) => s.cfbd[k] === null || isNum(s.cfbd[k])) && (s.cfbd.conference === null || (typeof s.cfbd.conference === 'string' && s.cfbd.conference.trim() !== '')))
   const whole = withObj.filter((s) => ['elo', 'fpi', 'spRank', 'spRating'].every((k) => isNum(s.cfbd[k]))).length
   add('cfbd-values', games.length > 0 && !!cf && cf.ok === true && Number.isInteger(cf.season) && cf.source === 'api.collegefootballdata.com' && cf.credit === CFBD_CREDIT
       && (cf.at === null || Number.isFinite(Date.parse(cf.at))) && cf.sides === sides.length && cf.joined === withObj.length && withObj.length + withNull.length === sides.length
       && withObj.length / Math.max(1, sides.length) >= JOIN_FLOOR && shapeOk && whole >= 1,
       `cfbd ${JSON.stringify(cf)}; sides ${sides.length}, with values ${withObj.length}, null ${withNull.length}, all four numbers ${whole}, shape ok ${shapeOk}`)
+  // ALL FIELDS. Every joined side's `ratings` is an object with the six files (each null or a row of exactly the pinned key paths), and the four flat numbers are the same numbers as their twins in it.
+  const twins = (s) => { const r = s.cfbd.ratings; return r && s.cfbd.elo === (r.elo ? r.elo.elo : null) && s.cfbd.spRating === (r.sp ? r.sp.rating : null) && s.cfbd.spRank === (r.sp ? r.sp.ranking : null) && s.cfbd.fpi === (r.fpi ? r.fpi.fpi : null) }
+  const badAll = []
+  const perFile = Object.fromEntries(Object.keys(EXPECTED).filter((f) => f !== 'adjusted').map((f) => [f, 0]))
+  for (const s of withObj) {
+    const r = s.cfbd.ratings
+    if (r === null || typeof r !== 'object' || Array.isArray(r) || Object.keys(r).sort().join() !== RATING_FILES) { badAll.push(`${s.name}: ratings keys`); continue }
+    for (const f of Object.keys(perFile)) {
+      if (r[f] === null) continue
+      const v = rowVerdict(r[f], f)
+      if (v.ok) perFile[f]++; else badAll.push(`${s.name}: ${f}: ${v.why}`)
+    }
+    if (!twins(s)) badAll.push(`${s.name}: a flat number differs from its twin in ratings`)
+  }
+  add('cfbd-all-fields', games.length > 0 && badAll.length === 0 && Object.values(perFile).every((n) => n >= 1),   // every file held by at least one side: that alone means at least one joined side
+      `checked ${withObj.length} of ${sides.length} sides; sides holding each file: ${Object.entries(perFile).map(([f, n]) => `${f} ${n}`).join(', ')}; ${badAll.length} problem(s)${badAll.length ? ': ' + badAll.slice(0, 3).join(' | ') : ''}`)
   const b = R.v2b
   add('cfbd-second-read', !!b && b.status === 200 && b.body?.cfbd?.ok === true && b.body.cfbd.joined === cf?.joined && b.body.cfbd.sides === cf?.sides && JSON.stringify(sidesOf(b).map((s) => s && s.cfbd)) === JSON.stringify(sides.map((s) => s && s.cfbd)),
       `second read status ${b?.status}, cfbd ${JSON.stringify(b?.body?.cfbd)}, same values: ${!!b && JSON.stringify(sidesOf(b).map((s) => s && s.cfbd)) === JSON.stringify(sides.map((s) => s && s.cfbd))}`)
   const nfl = R.nfl
   add('nfl-untouched', nfl?.status === 200 && Array.isArray(nfl.body?.games) && !('cfbd' in (nfl.body || {})) && !sidesOf(nfl).some((s) => s && ('teamId' in s || 'cfbd' in s)), `nfl status ${nfl?.status}, games ${Array.isArray(nfl?.body?.games) ? nfl.body.games.length : 'n/a'}, an nfl board with cfbd or teamId: ${!!nfl && ('cfbd' in (nfl.body || {}) || sidesOf(nfl).some((s) => s && ('teamId' in s || 'cfbd' in s)))}`)
+  // No /cfbd route: the catch-all's 403 in its fixed line, the same one /cbbd answers (the vendor's Terms bar a raw feed or a proxy; the numbers leave only through this board).
+  const gone = R.cfbdRoute
+  add('cfbd-route-gone', gone?.status === 403 && gone.headers && gone.headers['x-relay-error'] === 'path-not-whitelisted' && gone.text === 'Path not allowed',
+      `GET /cfbd/ratings/elo: status ${gone?.status}, x-relay-error=${gone?.headers ? gone.headers['x-relay-error'] : undefined}, body ${gone && gone.text === 'Path not allowed' ? 'is the catch-all line' : Array.isArray(gone?.body) ? 'is DATA' : 'is something else'}`)
   // The key. A "key" too short to be searched for is not a leak check, and no key at all is NOT RUN: that fails.
   const forms = typeof ctx.key === 'string' && ctx.key.length >= 8 ? keyForms(ctx.key) : []
   const hit = forms.length === 0 ? null : Object.entries(R).filter(([, r]) => r && (forms.some((f) => String(r.text).includes(f)) || forms.some((f) => Object.values(r.headers || {}).some((hv) => String(hv).includes(f))))).map(([k]) => k)
@@ -85,12 +111,22 @@ if (process.argv.includes('--self-test')) {
   const KEY = 'FAKE-CBBD-KEY-0123456789abcdef'
   const resp = (status, body, headers = {}) => ({ status, headers, text: JSON.stringify(body), body })
   const side = (i, cf) => ({ name: 'T' + i, abbr: 'T', score: 0, curatedRank: 99, teamId: String(100 + i), cfbd: cf })
-  const vals = (i) => ({ elo: 1500 + i, spRating: 5.5 + i, spRank: i + 1, fpi: 2.25 + i })
+  // `ratings` is built from the pinned key paths (sampleRow), with the leaves the four flat numbers repeat set to the same numbers, so the twins agree.
+  const ratingsOf = (i) => ({
+    elo: sampleRow('elo', (p) => (p === 'conference' ? 'Big Ten' : 1500 + i)),
+    srs: sampleRow('srs'),
+    sp: sampleRow('sp', (p) => (p === 'conference' ? 'Big Ten' : p === 'rating' ? 5.5 + i : p === 'ranking' ? i + 1 : null)),
+    fpi: sampleRow('fpi', (p) => (p === 'conference' ? 'Big Ten' : p === 'fpi' ? 2.25 + i : 3)),
+    core: sampleRow('core'),
+    wepa: sampleRow('wepa'),
+  })
+  const vals = (i) => ({ elo: 1500 + i, spRating: 5.5 + i, spRank: i + 1, fpi: 2.25 + i, conference: 'Big Ten', ratings: ratingsOf(i) })
   const board = () => {
     const games = Array.from({ length: 6 }, (_, g) => ({ id: `espn:${5000 + g}`, home: side(2 * g, g === 5 ? null : vals(2 * g)), away: side(2 * g + 1, vals(2 * g + 1)) }))   // 12 sides, 11 with values, 1 null
     return { sport: 'cfb', games, count: 6, cfbd: { ok: true, season: 2026, at: '2026-12-04T10:00:00.000Z', source: 'api.collegefootballdata.com', credit: CFBD_CREDIT, sides: 12, joined: 11 } }
   }
-  const good = () => ({ v2: resp(200, board()), v2b: resp(200, board()), nfl: resp(200, { sport: 'nfl', games: [{ id: 'espn:1', home: { name: 'A' }, away: { name: 'B' } }], count: 1 }) })
+  const GONE = () => ({ status: 403, headers: { 'x-relay-error': 'path-not-whitelisted' }, text: 'Path not allowed', body: null })
+  const good = () => ({ v2: resp(200, board()), v2b: resp(200, board()), cfbdRoute: GONE(), nfl: resp(200, { sport: 'nfl', games: [{ id: 'espn:1', home: { name: 'A' }, away: { name: 'B' } }], count: 1 }) })
   const ctx = () => ({ key: KEY, date: '2026-11-28', espnCount: 6, espnIds: Array.from({ length: 6 }, (_, g) => `espn:${5000 + g}`) })
   const failing = (R, c = ctx()) => judge(R, c).checks.filter((x) => !x.ok).map((x) => x.id)
   ok(judge(good(), ctx()).ok === true && failing(good()).length === 0, 'the good world passes every check')
@@ -119,6 +155,38 @@ if (process.argv.includes('--self-test')) {
     ['a side has no cfbd key although the envelope is ok', (R) => { delete R.v2.body.games[5].home.cfbd }, ['cfbd-values']],
     ['half the sides are unjoined', (R) => { for (let g = 0; g < 3; g++) { R.v2.body.games[g].home.cfbd = null; R.v2.body.games[g].away.cfbd = null } R.v2.body.cfbd.joined = 5 }, ['cfbd-values']],
     ['no side holds all four numbers', (R) => { for (const g of R.v2.body.games) for (const s of [g.home, g.away]) if (s.cfbd) s.cfbd.spRank = null }, ['cfbd-values']],
+    ['a conference that is a number', (R) => { R.v2.body.games[0].home.cfbd.conference = 5 }, ['cfbd-values']],
+    ['a conference that is blank (the relay sends null for a blank one)', (R) => { R.v2.body.games[0].home.cfbd.conference = '  ' }, ['cfbd-values']],
+    ['a side has no conference key', (R) => { delete R.v2.body.games[0].home.cfbd.conference }, ['cfbd-values']],
+    ['a side has no ratings key', (R) => { delete R.v2.body.games[0].home.cfbd.ratings }, ['cfbd-values']],
+    ['ratings is null on a joined side', (R) => { R.v2.body.games[0].home.cfbd.ratings = null }, ['cfbd-all-fields']],
+    ['ratings is an array', (R) => { R.v2.body.games[0].home.cfbd.ratings = [] }, ['cfbd-all-fields']],
+    ['ratings lacks one file', (R) => { delete R.v2.body.games[0].home.cfbd.ratings.core }, ['cfbd-all-fields']],
+    ['ratings has a seventh file', (R) => { R.v2.body.games[0].home.cfbd.ratings.adjusted = null }, ['cfbd-all-fields']],
+    ['a file is an empty object', (R) => { R.v2.body.games[0].home.cfbd.ratings.wepa = {} }, ['cfbd-all-fields']],
+    ['a row lacks a deep key path', (R) => { delete R.v2.body.games[0].home.cfbd.ratings.sp.defense.havoc.db }, ['cfbd-all-fields']],
+    ['a row lacks a top key', (R) => { delete R.v2.body.games[0].home.cfbd.ratings.srs.division }, ['cfbd-all-fields']],
+    ['a row has a key the vendor never sent', (R) => { R.v2.body.games[0].home.cfbd.ratings.elo.tempo = 70 }, ['cfbd-all-fields']],
+    ['a row still carries the year', (R) => { R.v2.body.games[0].home.cfbd.ratings.fpi.year = 2026 }, ['cfbd-all-fields']],
+    ['a row still carries the team name', (R) => { R.v2.body.games[0].home.cfbd.ratings.core.team = 'Georgia' }, ['cfbd-all-fields']],
+    ['a row still carries the team id', (R) => { R.v2.body.games[0].home.cfbd.ratings.wepa.teamId = 61 }, ['cfbd-all-fields']],
+    ['a leaf is an array', (R) => { R.v2.body.games[0].home.cfbd.ratings.sp.offense.pace = [1, 2] }, ['cfbd-all-fields']],
+    ['a leaf is a boolean', (R) => { R.v2.body.games[0].home.cfbd.ratings.core.overall = true }, ['cfbd-all-fields']],
+    ['a container is a number', (R) => { R.v2.body.games[0].home.cfbd.ratings.fpi.efficiencies = 3 }, ['cfbd-all-fields']],
+    ['the flat elo differs from its twin', (R) => { R.v2.body.games[0].home.cfbd.ratings.elo.elo = 9 }, ['cfbd-all-fields']],
+    ['the flat spRating differs from its twin', (R) => { R.v2.body.games[0].home.cfbd.ratings.sp.rating = 9 }, ['cfbd-all-fields']],
+    ['the flat spRank differs from its twin', (R) => { R.v2.body.games[0].home.cfbd.ratings.sp.ranking = 99 }, ['cfbd-all-fields']],
+    ['the flat fpi differs from its twin', (R) => { R.v2.body.games[0].home.cfbd.ratings.fpi.fpi = 9 }, ['cfbd-all-fields']],
+    ['no side holds an srs row (a check that read nothing is not a pass)', (R) => { for (const g of R.v2.body.games) for (const s of [g.home, g.away]) if (s.cfbd) s.cfbd.ratings.srs = null }, ['cfbd-all-fields']],
+    ['no side holds a wepa row', (R) => { for (const g of R.v2.body.games) for (const s of [g.home, g.away]) if (s.cfbd) s.cfbd.ratings.wepa = null }, ['cfbd-all-fields']],
+    ['the route answers 200 with data (it is back)', (R) => { R.cfbdRoute = { status: 200, headers: {}, text: '[{"team":"Georgia","elo":2100}]', body: [{ team: 'Georgia', elo: 2100 }] } }, ['cfbd-route-gone']],
+    ['the route answers 401 (a route that asks for a bearer exists)', (R) => { R.cfbdRoute = { status: 401, headers: { 'x-relay-error': 'cfbd-unauthorized' }, text: '{"error":"unauthorized"}', body: { error: 'unauthorized' } } }, ['cfbd-route-gone']],
+    ['the route answers 403 with another relay error code', (R) => { R.cfbdRoute.headers = { 'x-relay-error': 'forbidden' } }, ['cfbd-route-gone']],
+    ['the route answers 403 in the catch-all\'s header and a body that is data', (R) => { R.cfbdRoute.text = '[{"team":"Georgia"}]'; R.cfbdRoute.body = [{ team: 'Georgia' }] }, ['cfbd-route-gone']],
+    ['the route answers 200 in the catch-all\'s line (the status says whether it was refused)', (R) => { R.cfbdRoute.status = 200 }, ['cfbd-route-gone']],
+    ['the read of the route never answered', (R) => { R.cfbdRoute = { status: 'ERR timeout', headers: {}, text: '', body: null } }, ['cfbd-route-gone']],
+    ['the read of the route is missing', (R) => { delete R.cfbdRoute }, ['cfbd-route-gone']],
+    ['the key is in the route\'s body', (R) => { R.cfbdRoute.text = `Path not allowed ${KEY}` }, ['key-in-no-response', 'cfbd-route-gone']],
     ['the second read is still building', (R) => { R.v2b = resp(200, { sport: 'cfb', games: R.v2.body.games, cfbd: { ok: false, why: 'building', season: 2026 } }) }, ['cfbd-second-read']],
     ['the second read has other values', (R) => { R.v2b.body.games[0].home.cfbd.elo = 1 }, ['cfbd-second-read']],
     ['the second read is missing', (R) => { delete R.v2b }, ['cfbd-second-read']],
@@ -141,7 +209,9 @@ if (process.argv.includes('--self-test')) {
   ok(failing(good(), { ...ctx(), espnCount: null, espnIds: [] }).join() === 'cfb-matches-espn' && failing((() => { const R = good(); R.v2.body.games = []; R.v2.body.count = 0; return R })(), { ...ctx(), espnCount: 0, espnIds: [] }).includes('cfb-matches-espn'), 'a day whose ESPN board could not be read (or is empty) cannot be compared: that FAILS, even against an empty relay board (two empty lists agree, and that is nothing compared)')
   { const at = (mutate) => { const R = good(); mutate(R); return failing(R) }
     ok(at((R) => { R.v2.body.cfbd.at = null }).length === 0, 'the age may be null (the relay says so when it does not know it): that passes')
-    ok(at((R) => { for (const r of [R.v2, R.v2b]) r.body.games[0].home.cfbd = { elo: null, spRating: null, spRank: null, fpi: null } }).length === 0, 'a joined side whose four values are all null is allowed by the shape (the other sides still hold numbers)')
+    ok(at((R) => { for (const r of [R.v2, R.v2b]) r.body.games[0].home.cfbd = { elo: null, spRating: null, spRank: null, fpi: null, conference: null, ratings: { elo: null, srs: null, sp: null, fpi: null, core: null, wepa: null } } }).length === 0, 'a joined side whose four values, conference and six files are all null is allowed by the shape (the other sides still hold numbers and rows)')
+    ok(at((R) => { for (const r of [R.v2, R.v2b]) r.body.games[0].home.cfbd.ratings.srs = null }).length === 0, 'a joined side whose srs row is null passes (Charlotte and Troy: the vendor lists each twice, and an ambiguous name is refused)')
+    ok(at((R) => { for (const r of [R.v2, R.v2b]) { r.body.games[0].home.cfbd.ratings.sp.defense.havoc.db = 'text'; r.body.games[0].home.cfbd.ratings.sp.sos = null } }).length === 0, 'a leaf that is a string or null passes (forwarded as sent; the vendor sends nulls)')
     // the floor, both sides: 10 of 11 sides with values is above 0.9 of 12? 11/12 = .916 passes; 10/12 = .833 fails
     ok(at((R) => { R.v2.body.games[4].home.cfbd = null; R.v2.body.cfbd.joined = 10; R.v2b.body = JSON.parse(JSON.stringify(R.v2.body)) }).join() === 'cfbd-values', '10 of 12 sides joined (83%) is below the floor of 90%')
     ok(at((R) => { R.v2.body.games[5].home.cfbd = vals(10); R.v2.body.cfbd.joined = 12; R.v2b.body = JSON.parse(JSON.stringify(R.v2.body)) }).length === 0, '12 of 12 joined passes') }
@@ -171,6 +241,7 @@ R.v2 = await get(`${RELAY}/v2/games?sport=cfb&date=${DATE}`)
 if (isBuilding(R.v2)) { await new Promise((r) => setTimeout(r, 10000)); R.v2 = await get(`${RELAY}/v2/games?sport=cfb&date=${DATE}`) }   // see isBuilding: asked ONCE more, so a board still building is judged as it is
 R.v2b = await get(`${RELAY}/v2/games?sport=cfb&date=${DATE}`)
 R.nfl = await get(`${RELAY}/v2/games?sport=nfl&date=${DATE}`)
+R.cfbdRoute = await get(`${RELAY}/cfbd/ratings/elo?year=2026`)
 const espn = await get(`https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=${DATE.replace(/-/g, '')}`)
 const events = Array.isArray(espn.body?.events) ? espn.body.events : null
 const ctx = { key: KEY, date: DATE, espnCount: events ? events.length : null, espnIds: events ? events.map((e) => `espn:${e && e.id}`) : [] }
@@ -186,7 +257,9 @@ const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, '
 const file = `outbox/cfb-live-verify-${stamp}.json`
 const redactDeep = (v) => (typeof v === 'string' ? redact(v) : Array.isArray(v) ? v.map(redactDeep) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [redact(k), redactDeep(x)])) : v)
 const summarize = (r) => ({ status: r.status, headers: Object.fromEntries(Object.entries(r.headers).filter(([k]) => /^(x-field-|x-relay-|x-cache|content-type|cf-cache|age)/.test(k))), bytes: r.text.length })
-const sample = (r) => (Array.isArray(r.body?.games) ? r.body.games.slice(0, 3).map((g) => ({ id: g.id, home: { name: g.home?.name, teamId: g.home?.teamId, cfbd: g.home?.cfbd }, away: { name: g.away?.name, teamId: g.away?.teamId, cfbd: g.away?.cfbd } })) : null)
+// SHAPES, not rows (the vendor's Terms, section 5: no mirror): a side's flat numbers and conference as before, and `ratings` as the NUMBER OF KEY PATHS each file's row holds (null for no row).
+const shape = (c) => (c && typeof c === 'object' ? { ...c, ratings: c.ratings && typeof c.ratings === 'object' ? Object.fromEntries(Object.entries(c.ratings).map(([f, row]) => [f, row && typeof row === 'object' ? walk(row).paths.split(',').filter(Boolean).length : null])) : c.ratings } : c)
+const sample = (r) => (Array.isArray(r.body?.games) ? r.body.games.slice(0, 3).map((g) => ({ id: g.id, home: { name: g.home?.name, teamId: g.home?.teamId, cfbd: shape(g.home?.cfbd) }, away: { name: g.away?.name, teamId: g.away?.teamId, cfbd: shape(g.away?.cfbd) } })) : null)
 const text = redact(JSON.stringify(redactDeep({ at: new Date().toISOString(), relay: RELAY, date: DATE, ctx: { espnCount: ctx.espnCount, keyPresent: !!KEY }, ok: verdict.ok, checks: verdict.checks, envelope: R.v2.body?.cfbd ?? null, firstThreeGames: sample(R.v2), responses: Object.fromEntries(Object.entries(R).map(([k, r]) => [k, summarize(r)])) }), null, 2))
 if (KEY && keyForms(KEY).some((f) => text.includes(f))) { console.error('FATAL: the key is in the artifact; it was NOT written'); process.exit(2) }
 writeFileSync(file, text)

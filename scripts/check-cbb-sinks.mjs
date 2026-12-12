@@ -45,6 +45,8 @@ const STUB = `
 import { appendFileSync } from 'node:fs';
 const KEY = process.env.STUB_KEY, LOG = process.env.STUB_LOG;
 const enc = encodeURIComponent(KEY), js = JSON.stringify(KEY).slice(1, -1);
+// the vendor ratings row as the relay board carries it (2026-12-12: the row minus season, teamId and team), written by hand here: the stub is its own world, not the shape module's
+const adj = (conf, nr, rank, off, def) => ({ conference: conf, defensiveRating: def, netRating: nr, offensiveRating: off, rankings: { defense: 7, net: rank, offense: 9 } });
 const event = { id: '1', date: '2026-12-01T23:00Z', competitions: [{ status: { type: { name: 'STATUS_FINAL', state: 'post' }, period: 2 }, competitors: [
   { homeAway: 'home', curatedRank: { current: 99 }, linescores: [{ value: 1 }, { value: 2 }], team: { displayName: 'A', abbreviation: 'A', color: '1a2b3c', alternateColor: 'FFFFFF' }, score: '3' },
   { homeAway: 'away', curatedRank: { current: 99 }, linescores: [{ value: 1 }, { value: 2 }], team: { displayName: 'B', abbreviation: 'B', color: '4D5E6F', alternateColor: 'ffeedd' }, score: '3' }] }] };
@@ -98,8 +100,8 @@ globalThis.fetch = async (input, init = {}) => {
       if (p.startsWith('/context/date/')) return json({ ok: true, date: p.slice('/context/date/'.length), games: { regular: rows(2, (i) => ({ sport: 'NBA', espn_event_id: String(100 + i), home: 'Home', away: 'Away' })), postseason: [] } });
       if (p.startsWith('/v2/games')) {
         const games = rows(3, (i) => ({ id: 'espn:' + (i + 1), sport: 'cbb', league: 'NCAAM', state: 'post', periodLabel: 'F',
-          home: { teamId: String(10 * (i + 1)), color: mode === 'badcolour' && i === 0 ? 'FF0000' : '1a2b3c', alternateColor: 'ffffff', curatedRank: null, cbbd: { conference: 'SEC', netRating: 12.5, netRank: 20, offensiveRating: 118.2, defensiveRating: 96.4 } },
-          away: { teamId: String(10 * (i + 1) + 1), color: mode === 'nocolour' ? null : mode === 'badcolour' && i === 1 ? '00ff00' : '4d5e6f', alternateColor: mode === 'nocolour' ? null : 'ffeedd', curatedRank: 99, cbbd: i === 2 ? null : { conference: 'ACC', netRating: 9, netRank: 41, offensiveRating: 112.5, defensiveRating: 99.1 } } }));
+          home: { teamId: String(10 * (i + 1)), color: mode === 'badcolour' && i === 0 ? 'FF0000' : '1a2b3c', alternateColor: 'ffffff', curatedRank: null, cbbd: { conference: 'SEC', netRating: 12.5, netRank: 20, offensiveRating: 118.2, defensiveRating: 96.4, adjusted: adj('SEC', 12.5, 20, 118.2, 96.4) } },
+          away: { teamId: String(10 * (i + 1) + 1), color: mode === 'nocolour' ? null : mode === 'badcolour' && i === 1 ? '00ff00' : '4d5e6f', alternateColor: mode === 'nocolour' ? null : 'ffeedd', curatedRank: 99, cbbd: i === 2 ? null : { conference: 'ACC', netRating: 9, netRank: 41, offensiveRating: 112.5, defensiveRating: 99.1, adjusted: adj('ACC', 9, 41, 112.5, 99.1) } } }));
         return json({ sport: 'cbb', date: '2026-12-01', count: 3, games, cbbd: { ok: true, season: 2027, at: '2026-12-02T10:01:00.000Z', source: 'api.collegebasketballdata.com', credit: 'Data provided by CollegeBasketballData.com.', sides: 6, joined: 5 } }, 200, { 'x-field-source': 'site.api.espn.com' });
       }
       return new Response('nope', { status: 404 });
@@ -191,7 +193,7 @@ const hosts = (r) => [...new Set(r.reqs.map((q) => new URL(q.url).host))].sort()
   // The verdict, end to end: a good world is green and a broken one red, in the exit code and in the artifact's ok flag.
   const gd = run(VERIFY, [], { ...env, STUB_LEAK: 'good' }, 'verify-good');
   const gdArt = vfile(gd) ? JSON.parse(vfile(gd).text) : null;
-  eq('S14 a CLEAN relay and a day that can tell the query matters: every check passes, the exit is 0, and the artifact says ok: true (the line that decides the run\'s colour has to be seen both ways)', [gd.code, /^15 of 15 passed\.$/m.test(gd.out), gdArt && gdArt.ok, gdArt && gdArt.checks.every((c) => c.ok), leaks(gd)], [0, true, true, true, []]);
+  eq('S14 a CLEAN relay and a day that can tell the query matters: every check passes, the exit is 0, and the artifact says ok: true (the line that decides the run\'s colour has to be seen both ways)', [gd.code, /^16 of 16 passed\.$/m.test(gd.out), gdArt && gdArt.ok, gdArt && gdArt.checks.every((c) => c.ok), leaks(gd)], [0, true, true, true, []]);
   const gdCol = gd.files.find((f) => /^cbb-colours-probe-.*\.json$/.test(f.name));
   const gdColArt = gdCol ? JSON.parse(gdCol.text) : null;
   eq('S14b ... and the colours artifact (Task 0) is written beside it, named for the date, holding counts: 6 sides on ESPN, 6 with both colours, 100%, meetsBar true, none of the relay\'s sides off ESPN\'s value, none off shape, and no side names (none lacks a colour)',

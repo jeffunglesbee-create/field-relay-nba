@@ -17,6 +17,8 @@ const run = (file) => {
   try { execFileSync(process.execPath, [file, '--self-test'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); return 'pass' }
   catch (e) { return e.status === 1 && /^FAIL /m.test(String(e.stderr)) ? 'red' : 'error' }
 }
+// The verifier imports scripts/ratings-fields-shape.mjs next to itself: a copy in the temp dir needs its neighbour (the shape module's own mutants are scripts/mutate-ratings-fields-shape.mjs).
+writeFileSync(join(dir, 'ratings-fields-shape.mjs'), readFileSync('scripts/ratings-fields-shape.mjs', 'utf8'))
 const copy = join(dir, 'clean.mjs'); writeFileSync(copy, src)
 if (run(SRC) !== 'pass' || run(copy) !== 'pass') { console.log('FAIL: the self-test is not green on clean source.'); process.exit(1) }
 console.log('baseline: the self-test passes on the source and on an unmutated copy\n')
@@ -51,6 +53,21 @@ const M = [
   ['the key is not searched for in bodies', "forms.some((f) => String(r.text).includes(f)) || forms.some", "forms.some"],
   ['a run with no key passes the leak check', "add('key-in-no-response', forms.length > 0 && hit.length === 0", "add('key-in-no-response', forms.length === 0 || hit.length === 0"],
   ['the URL-encoded spelling of the key is not searched', "const f = new Set([key, JSON.stringify(key).slice(1, -1), encodeURIComponent(key)])", "const f = new Set([key, JSON.stringify(key).slice(1, -1)])"],
+  ['a side with no conference key (or a number there) passes', " && (s.cfbd.conference === null || (typeof s.cfbd.conference === 'string' && s.cfbd.conference.trim() !== '')))", ")"],
+  ['the flat keys may omit conference and ratings', "const SIDE_KEYS = 'conference,elo,fpi,ratings,spRank,spRating'", "const SIDE_KEYS = 'elo,fpi,spRank,spRating'"],
+  ['the file set of ratings is not checked', " || Object.keys(r).sort().join() !== RATING_FILES", ""],
+  ['the six files may be any six', "const RATING_FILES = 'core,elo,fpi,sp,srs,wepa'", "const RATING_FILES = 'core,elo,fpi,sp,srs,xxxx'"],
+  ['a row is not judged against its pinned key paths', "const v = rowVerdict(r[f], f)", "const v = { ok: true, why: '' }"],
+  ['a row\'s verdict is read as always bad', "if (v.ok) perFile[f]++; else badAll.push", "if (!v.ok) perFile[f]++; else badAll.push"],
+  ['a flat number that differs from its twin passes', "if (!twins(s)) badAll.push", "if (false) badAll.push"],
+  ['the twin of the elo is not compared', "s.cfbd.elo === (r.elo ? r.elo.elo : null) && ", ""],
+  ['the twin of the SP+ rank is not compared', " && s.cfbd.spRank === (r.sp ? r.sp.ranking : null)", ""],
+  ['the twin of the FPI is not compared', " && s.cfbd.fpi === (r.fpi ? r.fpi.fpi : null)", ""],
+  ['a file no side holds passes', " && Object.values(perFile).every((n) => n >= 1),", ","],
+  ['a joined side with ratings null passes', "r === null || typeof r !== 'object' || Array.isArray(r) ||", "Array.isArray(r) ||"],
+  ['the route may answer anything', "add('cfbd-route-gone', gone?.status === 403 && ", "add('cfbd-route-gone', "],
+  ['the route may answer 403 with any header', "gone.headers && gone.headers['x-relay-error'] === 'path-not-whitelisted' && ", ""],
+  ['the route may answer 403 with any body', " && gone.text === 'Path not allowed',\n      `GET /cfbd", ",\n      `GET /cfbd"],
   ['any named failure is building', "resp.body.cfbd.ok === false && resp.body.cfbd.why === 'building'", "resp.body.cfbd.ok === false"],
   ['a stray why on an ok board is building', "!!resp.body.cfbd && resp.body.cfbd.ok === false && resp.body.cfbd.why", "!!resp.body.cfbd && resp.body.cfbd.why"],
   ['the last Saturday is counted from the UTC day', "const [y, m, d] = etDay(now).split('-').map(Number)", "const [y, m, d] = now.toISOString().slice(0, 10).split('-').map(Number)"],

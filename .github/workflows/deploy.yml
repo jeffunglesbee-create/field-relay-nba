@@ -296,6 +296,8 @@ jobs:
           node scripts/ratings-fields-probe.mjs --self-test
           node scripts/check-ratings-fields-sinks.mjs
           node scripts/mutate-ratings-fields-probe.mjs
+          node scripts/ratings-fields-shape.mjs --self-test
+          node scripts/mutate-ratings-fields-shape.mjs
           node scripts/check-cbb-sinks.mjs
           node scripts/mutate-cbb-sinks.mjs
           node scripts/check-cbb-commit-step.mjs
