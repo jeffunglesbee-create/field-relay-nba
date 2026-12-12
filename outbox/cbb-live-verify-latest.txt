@@ -10,11 +10,11 @@ relay https://field-relay-nba.jeffunglesbee.workers.dev  date 2026-12-11  season
   PASS  v2-team-ids                0 of 34 side(s) have no team id string (a number or an empty string counts as none)
   PASS  v2-colours                 34 side(s) on ESPN's board, 30 carry both colours as six hex digits (88.2%; the CC-CMD's bar of 95% is NOT met: a fact about the ESPN data, recorded in the artifact and not a failure of the relay); 0 side(s) where the relay's value is not ESPN's own, lower-cased, or null; 0 off shape; without both: Brescia Bearcats, North Alabama Lions, Cumberland Phoenix, Kentucky Christian Knights
   PASS  v2-cbbd-values             envelope ok=true season=2027 at=2026-12-12T07:05:17.683Z; sides 34 (the board has 34), joined 31 (31 sides carry a value, 31 of them with a conference and all four numbers); 0 side(s) off shape; credit exact
-  FAIL  v2-archive-seeded          status 200, 17 CBB row(s) in /context/date/2026-12-11?include=cbb for 17 game(s) ESPN played: 8 finished game(s) whose row has no score: 401906856, 401924923, 401911402, 401909803, 401925016; 0 row(s) without two named sides
+  PASS  v2-archive-seeded          status 200, 17 CBB row(s) in /context/date/2026-12-11?include=cbb for 17 game(s) ESPN played: no game missing, no stray row, none held twice, every finished game scored; 0 row(s) without two named sides
   PASS  archive-default-isolated   status 200, 12 row(s) in the default /context/date/2026-12-11, 0 of them CBB
   PASS  v2-live-labels             0 live: none (VACUOUS: no game was live, so no live label was judged)
   PASS  v2-source-stamped          x-field-source=aflapi.afl.com.au + api-web.nhle.com + api.collegebasketballdata.com + api.collegefootballdata.com + api.squiggle.com.au + api.the-odds-api.com + d1:ARCHIVE_DB + d1:WC2026_DB + do:BRACKET_DO + do:GAME_DO + espn-primary-forced-failure.invalid + kaliaflstats.com + kv:FIELD_JOURNALISM + kv:JOURNALISM_QUEUE + r2:FIELD_DATA + site.api.espn.com + sports.bzzoiro.com
 COVERAGE: 15 checks over 5 relay responses and two ESPN reads (the full board is judged by event id; the default board only to show the day can tell a relay that kept the query from one that dropped it), one date (2026-12-11). NOT covered: a live OT game (none is guaranteed on the day), v2-live-labels is VACUOUS when nothing is live, STATUS_END_PERIOD, the 20 s vendor timeout, a cold KV edge, and whether ESPN's Division I group is itself complete.
-14 of 15 passed.
-wrote outbox/cbb-live-verify-20261212T070518Z.json
-wrote outbox/cbb-colours-probe-2026-12-11-20261212T070518Z.json (30 of 34 sides carry both colours)
+15 of 15 passed.
+wrote outbox/cbb-live-verify-20261212T102623Z.json
+wrote outbox/cbb-colours-probe-2026-12-11-20261212T102623Z.json (30 of 34 sides carry both colours)
