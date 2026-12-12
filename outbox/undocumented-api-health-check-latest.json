@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-11T06:30:00.459Z",
+  "timestamp": "2026-12-12T06:25:30.769Z",
   "results": [
     {
       "name": "laliga-apim",
@@ -7,10 +7,10 @@
       "hasFallback": true,
       "fallbackDescription": "client falls back to FD-sourced standings on {available:false}",
       "httpStatus": 200,
-      "available": false,
-      "upstreamStatus": 524,
-      "hasExpectedShape": null,
-      "healthy": false
+      "available": true,
+      "upstreamStatus": null,
+      "hasExpectedShape": true,
+      "healthy": true
     },
     {
       "name": "bundesliga-bapi",
@@ -34,28 +34,6 @@
     }
   ],
   "incident": {
-    "incidentWritten": true,
-    "incidentKey": "incident-undocumented-api-health-2026-12-11T06-30-00-186Z",
-    "d1Result": {
-      "success": true,
-      "results": [],
-      "meta": {
-        "served_by": "v3-prod",
-        "served_by_region": "ENAM",
-        "served_by_colo": "ATL",
-        "served_by_primary": true,
-        "timings": {
-          "sql_duration_ms": 1.0658
-        },
-        "duration": 1.0658,
-        "changes": 1,
-        "last_row_id": 607,
-        "changed_db": true,
-        "size_after": 70111232,
-        "rows_read": 0,
-        "rows_written": 4,
-        "total_attempts": 1
-      }
-    }
+    "incidentWritten": false
   }
 }
