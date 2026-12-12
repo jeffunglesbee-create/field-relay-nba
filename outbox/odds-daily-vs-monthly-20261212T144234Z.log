@@ -1,0 +1,29 @@
+=== odds daily-vs-monthly  utc=2026-12-12T14:42:34.472Z ===
+series: outbox/odds-daily-vs-vendor-series.json
+readings on file: 85
+readings in the current month's segment: 12  (73 dropped at the reset of 2026-12-01T15:56:37.197Z)
+days fully inside the span: 10 (2026-12-03:197 · 2026-12-04:324 · 2026-12-05:630 · 2026-12-06:501 · 2026-12-07:93 · 2026-12-07:93 · 2026-12-08:114 · 2026-12-09:231 · 2026-12-10:265 · 2026-12-11:84)
+span: 2026-12-01T15:56:37.197Z  ->  2026-12-12T14:42:30.659Z
+verdict: consistent
+
+  PER-DAY, diagnostic only — each pair spans ~24h offset from the UTC day
+  day          dayUsed   monthlyD    excess   span
+  2026-12-01       312        394       -82   29.5h
+  2026-12-03       197        254       -57   27.6h
+  2026-12-04       324        375       -51   30.6h
+  2026-12-05       630        645       -15   23.8h
+  2026-12-06       501        471        30   24.6h
+  2026-12-07        93         42        51   25.1h
+  2026-12-07        93         39        54    1.8h
+  2026-12-08       114         84        30   24.3h
+  2026-12-09       231        348      -117   27.2h
+  2026-12-10       265        169        96   24.6h
+  2026-12-11        84        261      -177   23.8h
+
+  A row is not a verdict: the two windows differ by the read hour, so a
+  single excess of a few tens is window offset, not a counter defect. The
+  verdict above is the window-free inequality over the whole segment.
+
+  daily sum 2532 <= monthly delta 3082 — no contradiction.
+  One-sided on purpose: the monthly delta holding MORE than the contained
+  days is expected, because it also holds the edge hours.
