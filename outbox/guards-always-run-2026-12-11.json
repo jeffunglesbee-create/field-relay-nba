@@ -15,7 +15,9 @@
   },
   "verified_locally": {
     "workflow_yaml_gate_scripts": "workflow-yaml-check.mjs, check-push-lands.mjs (self-test and real), check-push-lands.py, check-workflow-timeouts.mjs: exit 0 on the edited file",
-    "sweep_of_every_guards_step_on_a_tree_with_this_change_and_my_dropped_verifier": "81 run-steps, 76 passed, 1 failed (the wording of my own dropped mutation script, which the scope-claims check read as a claim of reach), 4 not runnable here (a secret, the network, a 20-minute step)"
+    "sweep_of_every_guards_step_on_a_tree_with_this_change_and_my_dropped_verifier": "81 run-steps, 76 passed, 1 failed (the wording of my own dropped mutation script, which the scope-claims check read as a claim of reach), 4 not runnable here (a secret, the network, a 20-minute step)",
+    "final_tree_guards_sweep": "every run step of guards.yml on a clean worktree of 043ad20c: 81 run-steps, 77 passed, 0 failed, 4 not runnable here (3 need a secret, 1 is the 20-minute college basketball step); CI then ran all 81 and passed them",
+    "deploy_job_sweep": "every run step of the deploy job in deploy.yml on a clean worktree of a9df2b95 (main at 23:56Z): 183 run-steps, 147 passed, 1 failed, 35 not runnable here (12 need a secret, 22 the network, 1 the 20-minute step). The three gates that failed in the 20:36Z sweep (absence-collapse ratchet, doc citations, staged claim) pass, and so does the new rank-lookup mutation gate. The one failure is STRUCTURAL 4b, a post-deploy live probe of the relay: its own output is NO ANSWER (fetch failed) for all four requests on all three attempts and 'checked 0 of 4 requests', so it measured nothing from here"
   },
   "dropped": {
     "what": "soccer_rank_resolved_comparison: a verdict over the probe's committed artifacts, its payload builder, an executor block, 88 new assertions (529 to 617) and a mutation script of 59 declared mutations",
@@ -25,15 +27,24 @@
     "patches_kept_in": "the session scratchpad only"
   },
   "ci_on_pushed_head": {
-    "status": "PENDING",
-    "runs": {"Repo guards": 48899886223, "Workflow YAML Gate": 48899886247},
-    "unblocked_when": "Repo guards 48899886223 completes (a green run takes 35 to 50 minutes now that no step is masked)",
-    "verify": "gh api repos/jeffunglesbee-create/field-relay-nba/actions/runs/48899886223/jobs --jq '.jobs[0].steps[] | select(.conclusion != \"success\") | [.number,.conclusion,.name]' prints nothing, and the step 'every document check runs whatever fails above it' is success"
+    "status": "GREEN",
+    "read_at": "2026-12-12T00:18Z",
+    "runs": {
+      "Repo guards on 043ad20c": {"id": 48899886223, "conclusion": "success", "job_steps": "85 of 85 success, 0 skipped, 0 failed (the 81 run steps, checkout, its post step, and the runner's set-up and complete steps)", "started": "2026-12-11T23:41:04Z", "finished": "2026-12-12T00:15:52Z"},
+      "Repo guards on 737042cb, the records push": {"id": 48900181312, "conclusion": "success", "job_steps": "85 of 85 success, 0 skipped, 0 failed", "started": "2026-12-11T23:43:17Z", "finished": "2026-12-12T00:17:43Z"},
+      "Workflow YAML Gate on 043ad20c": {"id": 48899886247, "conclusion": "success", "job_steps": "10 of 10 success"},
+      "FIELD Outbox to Drive on 737042cb": {"id": 48900181406, "conclusion": "success"},
+      "Provenance Census on 737042cb": {"id": 48900307094, "conclusion": "success"}
+    },
+    "the_new_step": "step 8, 'every document check runs whatever fails above it': success on both Repo guards runs",
+    "verify": "gh api repos/jeffunglesbee-create/field-relay-nba/actions/runs/48899886223/jobs --jq '.jobs[0].steps[] | select(.conclusion != \"success\") | [.number,.conclusion,.name]' printed nothing on 85 steps",
+    "not_shown": "what always() does on a RED run: both runs were green, so no step ran after a red document check; the self-test's in-memory mutations are the only evidence for that"
   },
   "not_shown_rule_91": [
     "only the six document-check scripts are covered; a red code or workflow check (the push-retry check, for one) still stops the steps after it, and that is the owner's to widen",
     "the always() effect on a RED run was not exercised: no document check is red now, and making one red on main to watch the rest run was not done",
+    "the deploy-job sweep passed 147 of 183 run steps; the other 36 (35 not runnable here, 1 failed on the network) include the deploy itself and the live probes after it, so the sweep says the gates it could run pass on this tree and says nothing about the deploy",
     "this work spent no credits, made no request to the relay or the vendor, and changed nothing under src/"
   ],
-  "genuine_residual": "the BSD session's src/ push (653563ef) failed its deploy gate at 21:23Z (run 48878778072) and has not been re-dispatched; the gate is green on 5775b023, and the dispatch is that session's"
+  "genuine_residual": "the BSD session's src/ push (653563ef) failed its deploy gate at 21:23Z (run 48878778072); read at 00:18Z, no deploy.yml run is newer than that one. The gate is green on main (staged-verifier-check exits 0; the deploy-job sweep above), and dispatching the deploy is that session's, whose own reminder is armed for 01:00Z"
 }
