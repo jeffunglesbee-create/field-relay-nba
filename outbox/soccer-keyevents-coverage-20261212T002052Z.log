@@ -1,0 +1,123 @@
+=== keyEvents coverage probe 20261212T002052Z ===
+relay https://field-relay-nba.jeffunglesbee.workers.dev
+empty-series arc, produced by the backfill's own reader on a summary with no key events: [52,52,52,52,52,52,52,52,52,52,52,52,52,52,57,57,62,62,70]
+classifySport / soccerLeagueSlug today, from the backfill's own source:
+  Serie A: soccer / fifa.world
+  EFL Championship: soccer / fifa.world
+  FA Cup: soccer / fifa.world
+  EFL Cup: soccer / fifa.world
+  EFL Trophy: soccer / fifa.world
+
+rank canary (the rank lookup behind every stored-arc comparison): {"team":"Argentina","status":200,"relayError":null,"networkError":null,"bodyError":null,"rank":2}
+pre-fix reader for the stored-arc comparison: /home/runner/work/_temp/drama-backfill-pre-fix.mjs (19596 bytes)
+
+rows per arm (read from D1 now): B1 34, B2 139, B3 74; 247 summaries to read
+
+=== RESULT ===
+arm A: not run (PROBE_ARMS)
+
+arm B1: checked 34 of 34 rows; read 34, read failed 0
+  agreement: {"agree":34,"empty_series_false_zero":0,"same_total_other_split":0,"short":0,"long":0}
+  UEFA Champions League: rows 4, read 4, failed 0, {"agree":4}
+  UEFA Europa Conference League: rows 4, read 4, failed 0, {"agree":4}
+  UEFA Europa League: rows 10, read 10, failed 0, {"agree":10}
+  MLS: rows 8, read 8, failed 0, {"agree":8}
+  La Liga: rows 1, read 1, failed 0, {"agree":1}
+  EFL League Two: rows 3, read 3, failed 0, {"agree":3}
+  Ligue 1: rows 1, read 1, failed 0, {"agree":1}
+  EPL: rows 3, read 3, failed 0, {"agree":3}
+
+arm B2: checked 139 of 139 rows; read 139, read failed 0
+  agreement: {"agree":139,"empty_series_false_zero":0,"same_total_other_split":0,"short":0,"long":0}
+  UEFA Champions League: rows 13, read 13, failed 0, {"agree":13}
+  UEFA Europa League: rows 13, read 13, failed 0, {"agree":13}
+  UEFA Europa Conference League: rows 14, read 14, failed 0, {"agree":14}
+  EPL: rows 10, read 10, failed 0, {"agree":10}
+  FIFA World Cup: rows 5, read 5, failed 0, {"agree":5}
+  MLS: rows 15, read 15, failed 0, {"agree":15}
+  EFL League Two: rows 17, read 17, failed 0, {"agree":17}
+  UEFA Europa Conference League Qualifying: rows 7, read 7, failed 0, {"agree":7}
+  UEFA Europa League Qualifying: rows 1, read 1, failed 0, {"agree":1}
+  EFL League One: rows 16, read 16, failed 0, {"agree":16}
+  La Liga: rows 13, read 13, failed 0, {"agree":13}
+  Ligue 1: rows 7, read 7, failed 0, {"agree":7}
+  Bundesliga: rows 8, read 8, failed 0, {"agree":8}
+
+arm B3: checked 74 of 74 rows; read 74, read failed 0
+  agreement: {"agree":74,"empty_series_false_zero":0,"same_total_other_split":0,"short":0,"long":0}
+  UEFA Champions League: rows 9, read 9, failed 0, {"agree":9}
+  UEFA Europa League: rows 9, read 9, failed 0, {"agree":9}
+  UEFA Europa Conference League: rows 7, read 7, failed 0, {"agree":7}
+  EPL: rows 5, read 5, failed 0, {"agree":5}
+  Ligue 1: rows 7, read 7, failed 0, {"agree":7}
+  FIFA World Cup: rows 3, read 3, failed 0, {"agree":3}
+  MLS: rows 12, read 12, failed 0, {"agree":12}
+  EFL League One: rows 7, read 7, failed 0, {"agree":7}
+  EFL League Two: rows 8, read 8, failed 0, {"agree":8}
+  UEFA Champions League Qualifying: rows 2, read 2, failed 0, {"agree":2}
+  UEFA Europa League Qualifying: rows 1, read 1, failed 0, {"agree":1}
+  UEFA Europa Conference League Qualifying: rows 1, read 1, failed 0, {"agree":1}
+  La Liga: rows 2, read 2, failed 0, {"agree":2}
+  Bundesliga: rows 1, read 1, failed 0, {"agree":1}
+arm C: not run (PROBE_ARMS)
+
+slug comparison, default slug (arm A) vs the competition's own slug (arm C), same event: {"pairs":0,"bothRead":0,"sameKeyEvents":0,"sameReconstruction":0,"defaultSlugOnly":0,"ownSlugOnly":0,"neither":0}
+own-slug refusals, by competition: {}
+
+=== STORED ARC against each reader (TASK 1b) ===
+  "current reader only" = the stored arc is what the fixed reader reconstructs (the tally was whole when it was stored)
+  "pre-fix reader only" = the stored arc is what the reader before the goal-tally fix reconstructs (the tally was short)
+  "both readers" = the two readers reconstruct the same arc for that game; "neither reader" = a different read or a different scorer
+
+arm B1: stored arc compared for 34 of 34 rows; rows with a rank for both sides 0
+  {"pre-fix reader only":33,"neither reader":1}
+
+arm B2: stored arc compared for 139 of 139 rows; rows with a rank for both sides 4
+  {"both readers":139}
+
+arm B3: stored arc compared for 74 of 74 rows; rows with a rank for both sides 3
+  {"pre-fix reader only":15,"both readers":56,"neither reader":3}
+
+arm S (the B3 rows that outbox/soccer-keyevents-coverage-20261211T044458Z.json found short): checked 15 of 15 rows
+  {"pre-fix reader only":15}
+  [S] UEFA Champions League 2025-09-16 Juventus v Dortmund event 757656: stored peak 78 (24 states), current peak 78, pre-fix peak 78; pre-fix reader only
+  [S] UEFA Champions League 2025-11-05 FK Qarabag v Chelsea event 757716: stored peak 52 (20 states), current peak 62, pre-fix peak 52; pre-fix reader only
+  [S] UEFA Europa League 2025-11-27 Rangers v Braga event 757878: stored peak 52 (19 states), current peak 62, pre-fix peak 52; pre-fix reader only
+  [S] UEFA Europa Conference League 2026-04-09 C Palace v Fiorentina event 401862917: stored peak 52 (20 states), current peak 52, pre-fix peak 52; pre-fix reader only
+  [S] FIFA World Cup 2026-07-14 France v Spain event 760514: stored peak 52 (19 states), current peak 52, pre-fix peak 52; pre-fix reader only
+  [S] UEFA Champions League Qualifying 2026-08-19 NEC v Bodo/Glimt event 401909197: stored peak 55 (19 states), current peak 52, pre-fix peak 55; pre-fix reader only
+  [S] UEFA Europa League Qualifying 2026-08-20 OFI Crete v CSKA Sofia event 401910963: stored peak 52 (20 states), current peak 52, pre-fix peak 52; pre-fix reader only
+  [S] UEFA Champions League Qualifying 2026-08-26 AEK Athens v Levski Sofia event 401909181: stored peak 52 (20 states), current peak 52, pre-fix peak 52; pre-fix reader only
+  [S] MLS 2026-10-17 Philadelphia v Charlotte event 761875: stored peak 52 (20 states), current peak 62, pre-fix peak 52; pre-fix reader only
+  [S] UEFA Champions League 2026-10-21 Sporting v LASK Linz event 401915391: stored peak 52 (20 states), current peak 52, pre-fix peak 52; pre-fix reader only
+  [S] UEFA Europa Conference League 2026-11-05 Riga FC v Jablonec event 401915818: stored peak 52 (19 states), current peak 62, pre-fix peak 52; pre-fix reader only
+  [S] UEFA Europa League 2026-11-26 OFI Crete v Anderlecht event 401915503: stored peak 52 (20 states), current peak 52, pre-fix peak 52; pre-fix reader only
+  [S] Ligue 1 2026-11-29 Toulouse v Rennes event 401876386: stored peak 63 (21 states), current peak 63, pre-fix peak 63; pre-fix reader only
+  [S] EPL 2026-12-02 Hull v Nottm Forest event 401879220: stored peak 52 (19 states), current peak 70, pre-fix peak 52; pre-fix reader only
+  [S] Ligue 1 2026-12-05 Lille v Auxerre event 401876384: stored peak 52 (19 states), current peak 62, pre-fix peak 52; pre-fix reader only
+
+18 rows of B2 and B3 whose stored arc is not what both readers reconstruct, first 40:
+  [B3] UEFA Champions League 2025-09-16 Juventus v Dortmund event 757656: stored 4-4, pre-fix reader only, stored peak 78, current 78, pre-fix 78, first difference at state 21 (current) / null (pre-fix), ranks null/null
+  [B3] UEFA Champions League 2025-11-05 FK Qarabag v Chelsea event 757716: stored 2-2, pre-fix reader only, stored peak 52, current 62, pre-fix 52, first difference at state 9 (current) / null (pre-fix), ranks null/null
+  [B3] UEFA Europa League 2025-11-27 Rangers v Braga event 757878: stored 1-1, pre-fix reader only, stored peak 52, current 62, pre-fix 52, first difference at state 9 (current) / null (pre-fix), ranks null/null
+  [B3] UEFA Europa Conference League 2026-04-09 C Palace v Fiorentina event 401862917: stored 3-0, pre-fix reader only, stored peak 52, current 52, pre-fix 52, first difference at state 5 (current) / null (pre-fix), ranks null/null
+  [B3] FIFA World Cup 2026-06-15 Spain v Cape Verde event 760428: stored 0-0, neither reader, stored peak 75, current 74, pre-fix 74, first difference at state 0 (current) / 0 (pre-fix), ranks 1/64
+  [B3] FIFA World Cup 2026-06-24 Czechia v Mexico event 760467: stored 0-3, neither reader, stored peak 52, current 53, pre-fix 53, first difference at state 0 (current) / 0 (pre-fix), ranks 48/10
+  [B3] FIFA World Cup 2026-07-14 France v Spain event 760514: stored 0-2, pre-fix reader only, stored peak 52, current 52, pre-fix 52, first difference at state 5 (current) / null (pre-fix), ranks 3/1
+  [B3] UEFA Champions League Qualifying 2026-08-19 NEC v Bodo/Glimt event 401909197: stored 1-3, pre-fix reader only, stored peak 55, current 52, pre-fix 55, first difference at state 9 (current) / null (pre-fix), ranks null/null
+  [B3] UEFA Europa League Qualifying 2026-08-20 OFI Crete v CSKA Sofia event 401910963: stored 3-0, pre-fix reader only, stored peak 52, current 52, pre-fix 52, first difference at state 11 (current) / null (pre-fix), ranks null/null
+  [B3] UEFA Champions League Qualifying 2026-08-26 AEK Athens v Levski Sofia event 401909181: stored 4-0, pre-fix reader only, stored peak 52, current 52, pre-fix 52, first difference at state 20 (current) / null (pre-fix), ranks null/null
+  [B3] MLS 2026-10-17 Philadelphia v Charlotte event 761875: stored 2-2, pre-fix reader only, stored peak 52, current 62, pre-fix 52, first difference at state 5 (current) / null (pre-fix), ranks null/null
+  [B3] UEFA Champions League 2026-10-21 Sporting v LASK Linz event 401915391: stored 2-3, pre-fix reader only, stored peak 52, current 52, pre-fix 52, first difference at state 1 (current) / null (pre-fix), ranks null/null
+  [B3] MLS 2026-10-24 Orlando v NYCFC event 761892: stored 2-2, neither reader, stored peak 52, current 78, pre-fix 78, first difference at state 20 (current) / 20 (pre-fix), ranks null/null
+  [B3] UEFA Europa Conference League 2026-11-05 Riga FC v Jablonec event 401915818: stored 1-1, pre-fix reader only, stored peak 52, current 62, pre-fix 52, first difference at state 7 (current) / null (pre-fix), ranks null/null
+  [B3] UEFA Europa League 2026-11-26 OFI Crete v Anderlecht event 401915503: stored 1-3, pre-fix reader only, stored peak 52, current 52, pre-fix 52, first difference at state 11 (current) / null (pre-fix), ranks null/null
+  [B3] Ligue 1 2026-11-29 Toulouse v Rennes event 401876386: stored 3-2, pre-fix reader only, stored peak 63, current 63, pre-fix 63, first difference at state 5 (current) / null (pre-fix), ranks null/null
+  [B3] EPL 2026-12-02 Hull v Nottm Forest event 401879220: stored 1-1, pre-fix reader only, stored peak 52, current 70, pre-fix 52, first difference at state 10 (current) / null (pre-fix), ranks null/null
+  [B3] Ligue 1 2026-12-05 Lille v Auxerre event 401876384: stored 1-1, pre-fix reader only, stored peak 52, current 62, pre-fix 52, first difference at state 15 (current) / null (pre-fix), ranks null/null
+
+0 rows that did not agree (arms A, B1, B2, B3), first 40:
+
+0 reads failed, first 20:
+
+wrote outbox/soccer-keyevents-coverage-20261212T002052Z.json
