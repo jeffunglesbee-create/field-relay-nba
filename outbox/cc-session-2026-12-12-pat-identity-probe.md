@@ -87,3 +87,15 @@ No CC-CMD was filed. A search by content (`exposed-pat`, `rotate ... RELAY_GH_PA
 - **New finding, not fixed here:** two of those Drive documents print a token-shaped literal with this token's profile (repo and workflow, expires May 16 2027). Coverage: one search page, a second page unread. Git-history scans do not reach Drive. Whether the literal equals the old value was not tested (it would need the literal on a runner). It is now a task in the CC-CMD (task 8). The literal appears in no repository file and is not reproduced in this one.
 - **Recorded in:** `docs/CC-CMD-2026-12-12-pat-regenerated-install.md` (BUILD-ON-A addition, the holders list, tasks 5 and 8). Nothing was built, dispatched or written to a secret store in this part.
 - **Still the owner's, unchanged:** paste the new value into the repository's `RELAY_GH_PAT` secret; choose (i) or (ii) for the Courier (recommendation stays (ii), now shown to be new machinery rather than a duplicate).
+
+## Part 4 (14:25Z to 15:20Z) — the owner installed the new value ("Installed")
+
+**Answer first.** The new value is live and the relay side is repaired and measured; the Courier is still dead, and a green deploy hid it.
+
+- **Probe** (run 48985343253, 14:25Z): HTTP 200, scopes `"repo, workflow"`, expiry `"2027-06-12 04:00:00 UTC"`, verdict `DIFFERENT-PROFILE` (new value; the old one is gone).
+- **Relay deploy** (run 48985437994, dispatched 14:26Z, `success` 15:07Z, head `03d7d08d`): the three PAT-reading gate steps pass that failed with the dead value (run 48976203053 failed at "Rule registry check"). It took 41 minutes: the `/cbbd` gate step alone ran about 20 (several mutation harnesses; the first deploy to run them), not a hang.
+- **`get_head_sha`** returns `a67b53e530eb95d65021b5668057728f3378e64b` (it answered 401 at 05:52Z). The premise that the Handoff tools read the relay Worker's binding is now confirmed by before and after, not only by source.
+- **`silently-dead-crons`** (dispatch run 48989560102): `success`, 4 repos, 584 workflows, 106 judged, 0 unread (the 05:47Z run was red for unread repositories). The scheduled run at 2026-12-13 12:15Z is still to be read.
+- **Courier: still dead, and masked.** All four Courier syncs in the deploy log answer `Public key 401: Bad credentials`. The run is green because those steps are `continue-on-error: true`; the API reports their conclusion as `success` while the log prints `Sync FAILED`. Anything that reads step conclusions (this session's first read of them did) sees green. The CC-CMD's task 4 artifact now names the log answer, not the conclusion.
+- **Not run:** `deploy-health-protocol.yml` (reasons in the CC-CMD's Progress section: other repository, overwrites live Strava tokens, pushes and writes secrets there).
+- **Not done:** task 6 (register the new value's hash at zero), task 8 (Drive literals), the Courier (task 4, the owner's choice of (i) or (ii)), the codex entry. No Worker secret was written by this session; the only secret-store write was the relay's own deploy uploading `GITHUB_PAT` from the repository secret.
