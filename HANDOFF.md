@@ -1,5 +1,16 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-12 (evening) — Task 5's read-only comparison is built (field-laboratory) and read: 0 of 2,325 scored soccer finals differ; the fix stays held
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · relay code unchanged; lab `e3ae6cfa`, `11ec16fb`
+**Session doc:** outbox/cc-session-2026-12-12-client-soccer-reader-comparison-relay.md.
+
+- **Done condition, read from the artifact** (lab runs 49000221675 and 49000967462): `checked 2325 of 2325`, class `{"agree":2325}` in run 1; run 2 read 2324 with one transient ESPN 403; **0 differ**, no INCOMPLETE. The client's reader is run from the client's own text (`fetchSoccerHistoricalStates` sliced out of `src/legacy/field.js`), at the URL the client builds, and the check was broken on purpose first (18 of 18 breaks caught; a mock proved the probe's INCOMPLETE paths).
+- **Not shown:** what the client would build on a thin or partial summary of a NULL row; the stored population excludes games the guard deferred, and soccer NULL finals were 0 when read. The CC-CMD's condition for the fix (a count above 0) is not met; the owner's choice between its two options stays open.
+- **Finding:** 2 of 2,325 games build over 100 states (median 31): La Liga 401882849 builds 17,397 (key-event wallclocks span 60 days), UECL 757986 builds 273. Final agrees in both. Peak and POST acceptance not measured; recorded in the CC-CMD as an input to the owner's choice.
+- **Verify gap closed:** deploy run 48976203053 attempt 2 `success`, verify 19 of 19, after the PAT probe run 48998912194 (HTTP 200, expiry 2027-06-12).
+- **Nothing written to or reset in D1.** D4 and the other owner-gated items are untouched.
+
 ## SESSION CLOSE-OUT — 2026-12-12 (afternoon) — the rank route finds Iran, USA and Congo DR; all 50 World Cup names answer 200 on the deployed route; Task 5's trigger replaced; the verify job could not run (dead PAT)
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · relay `7d4217dde` (the fix), `3e144d82e` (names probe)
