@@ -1111,6 +1111,17 @@ jobs:
       - name: Courier secret syncs carry variables, not values
         run: node scripts/check-courier-sync-uses-secrets.mjs --self-test && node scripts/check-courier-sync-uses-secrets.mjs
 
+      # docs/CC-CMD-2026-12-12-pat-regenerated-install.md, task 4. sync-secret-to-worker.yml can now write the Courier Worker's own GITHUB_PAT (from the Actions
+      # secret RELAY_GH_PAT) and probe the Courier afterwards. Dispatching it writes a production Worker secret, so the file's own `run:` scripts are executed here
+      # with curl and sleep stubbed, and what they sent is read back: the name map, the refusal of every other secret for that Worker, the id-token boundary, the
+      # probe's target. Both checks have mutation harnesses (13 and 22 mutants, about 35 seconds); each asserts that its anchor is unique and applied.
+      - name: sync-secret-to-worker maps the Courier's PAT and probes it, and nothing else (wiring, run under bash)
+        run: |
+          node scripts/worker-secret-target.mjs --self-test
+          node scripts/mutate-worker-secret-target.mjs
+          node scripts/check-sync-secret-wiring.mjs
+          node scripts/mutate-check-sync-secret-wiring.mjs
+
       # The stale-data sentinel asked two questions -- does the key exist, is it
       # recent -- and never whether the file contained anything. On 2026-06-22
       # FBref started 403ing GH runner IPs; the workflow parsed 0 squads, wrote

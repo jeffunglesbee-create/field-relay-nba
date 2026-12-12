@@ -68,6 +68,17 @@ jobs:
       - name: no workflow installs a credential from a literal
         run: node scripts/check-no-literal-secret-writes.mjs --self-test && node scripts/check-no-literal-secret-writes.mjs
 
+      # docs/CC-CMD-2026-12-12-pat-regenerated-install.md, task 4. sync-secret-to-worker.yml can now write the Courier Worker's own GITHUB_PAT (from the Actions
+      # secret RELAY_GH_PAT) and probe the Courier afterwards. Dispatching it writes a production Worker secret, so the file's own `run:` scripts are executed here
+      # with curl and sleep stubbed, and what they sent is read back: the name map, the refusal of every other secret for that Worker, the id-token boundary, the
+      # probe's target. Both checks have mutation harnesses (13 and 22 mutants, about 35 seconds); each asserts that its anchor is unique and applied.
+      - name: sync-secret-to-worker maps the Courier's PAT and probes it, and nothing else (wiring, run under bash)
+        run: |
+          node scripts/worker-secret-target.mjs --self-test
+          node scripts/mutate-worker-secret-target.mjs
+          node scripts/check-sync-secret-wiring.mjs
+          node scripts/mutate-check-sync-secret-wiring.mjs
+
       # A DOCUMENT CHECK MUST NOT BLIND THE GATES AROUND IT. This step went red at 00:46Z on 2026-12-11 and the 47 steps after it, two of them red as well, did not run on main for 20 hours, so the daily read saw three
       # red steps where there were five. The three document checks written after the CC-CMD status step carry always(); these three, written before it, did not. scripts/check-doc-checks-always-run.py keeps it so.
       - name: every anchored citation still resolves
