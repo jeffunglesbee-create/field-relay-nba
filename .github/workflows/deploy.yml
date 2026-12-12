@@ -1419,6 +1419,15 @@ jobs:
       - name: the rank-lookup staged verdict and its executor are mutation-tested
         run: node scripts/mutate-staged-verdicts-fifa-rankings.mjs
 
+      # docs/CC-CMD-2026-12-11-empty-series-scores-in-scored-soccer.md Task 6: every team name the drama backfill sends to /fifa-rankings finds its entry in the rankings table, through src/fifa-rank-lookup.js, which the route imports.
+      # Four of the 50 names answered 404 on 2026-12-12 (Congo DR, Iran, USA, United States) and the games that carry them were scored with no rank bonus, silently.
+      - name: every team name the backfill sends finds its rankings entry, through the module the route runs
+        run: node scripts/check-fifa-rank-names.mjs
+
+      # Rule 90 for that check: each mutation removes an alias, breaks the lookup, makes the route stop using the module or grow a copy of the map, edits the fixture, or unwires this step, and the check must go red on a line naming fifa-rank-names.
+      - name: the rankings name check is mutation-tested
+        run: node scripts/mutate-fifa-rank-names.mjs
+
       - name: a staged claim names a verifier that exists and runs
         run: node scripts/staged-verifier-check.mjs --self-test && node scripts/staged-verifier-check.mjs
 

@@ -114,6 +114,7 @@ import { recordD1Write } from './d1-provenance.js';
 import { checkBriefFreshness } from './brief-freshness.js';
 import { resolveTeamKey, sameAFLClub, resolveTeamName, resolveEntity, SOCCER_PLAYER_ID_BY_KEY, resolveMLSClubId, substitutedKey, classifySubstitution, foldTeamName, resolveTeamKeyIn } from './identity-resolver.js';
 import { indexOddsByPair, findOddsForRow } from './odds-join.js';
+import { findFifaRankEntry, fifaTeamName } from './fifa-rank-lookup.js';
 import { matchSlate, slateWindow } from './odds-name-match.js';
 import { joinBatch, eventDaysFor, BSD_SOCCER_SPORTS } from './bsd-game-join.js';
 import { getFieldDateKey } from './field-date.js';
@@ -12690,30 +12691,13 @@ export default {
                         await env.FIELD_JOURNALISM.put(FIFA_RANKINGS_KV_KEY, JSON.stringify(table), { expirationTtl: FIFA_RANKINGS_KV_TTL_SECS });
                     }
                 }
-                // FIFA's official naming differs from common English usage for
-                // some teams -- confirmed live 2026-07-04 against the real
-                // Parse.bot table (checked 26 of 48 WC26 teams, found these 3
-                // real mismatches; not exhaustively verified for all 48, so a
-                // "team not found" response for an unmapped team is expected
-                // and debuggable, not silently wrong).
-                const FIFA_NAME_ALIASES = {
-                    'cape verde': 'cabo verde',
-                    'south korea': 'korea republic',
-                    'ivory coast': "côte d'ivoire",
-                };
                 const canonicalName = resolveTeamName(teamName);
-                const lookupName = (FIFA_NAME_ALIASES[canonicalName.toLowerCase()] || canonicalName).toLowerCase();
-                const entry = table.find(t => {
-                    const desc = (t.TeamName || []).find(tn => tn.Locale === 'en-GB')?.Description
-                        || (t.TeamName || [])[0]?.Description || '';
-                    return desc.toLowerCase() === lookupName;
-                });
+                const entry = findFifaRankEntry(table, canonicalName);
                 if (!entry) {
                     return new Response(JSON.stringify({ ok: false, error: 'team not found in rankings', source, tableSize: table.length }),
                         { status: 404, headers: { ...CORS, 'Content-Type': 'application/json' } });
                 }
-                const teamDesc = (entry.TeamName || []).find(tn => tn.Locale === 'en-GB')?.Description
-                    || (entry.TeamName || [])[0]?.Description || teamName;
+                const teamDesc = fifaTeamName(entry) || teamName;
                 return new Response(JSON.stringify({ ok: true, rank: entry.Rank, points: entry.DecimalTotalPoints, team: teamDesc, source }),
                     { headers: { ...CORS, 'Content-Type': 'application/json' } });
             } catch (e) {

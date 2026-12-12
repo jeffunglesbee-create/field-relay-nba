@@ -2,7 +2,7 @@
 // READ-ONLY. Lists the team names the FIFA rankings table holds in FIELD_JOURNALISM KV.
 //
 // WHY: docs/CC-CMD-2026-12-11-empty-series-scores-in-scored-soccer.md Task 6. GET /fifa-rankings/<team> answers
-// 404 for Iran, USA, United States and Congo DR (measured 2026-12-12, 47 of 51 names answered 200), and the
+// 404 for Iran, USA, United States and Congo DR (measured 2026-12-12, 46 of 50 names answered 200), and the
 // route cannot be asked for the table's own spelling of a name, because it passes every name through
 // resolveTeamName first. The table is the only source of the spelling, so it is read here, once, by the same
 // key the route reads (FIFA_RANKINGS_KV_KEY in src/index.js, extracted below, not copied).
