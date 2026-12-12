@@ -1,5 +1,20 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-12 (night, later) — `/cbbd/*` is deleted on the owner's order; a runner reads 403 `path-not-whitelisted` on the deployed relay, with the bearer and without it
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · relay `b7568dc1d` (the route, its gate, its verifier, two retired probes), `05c98f30c` (CC-CMD and CLAUDE.md), `d056239cd` (a shard switch the absence-collapse ratchet counted); jubilant-bassoon `aa1d4b94` (CONTRACTS.md, byte-identical).
+**Session doc:** outbox/cc-session-2026-12-12-cbbd-route-deleted.md.
+
+- **Order:** "Delete the /cbbd/* route" (owner, 2026-12-12), which SUPERSEDES the "leave" answer recorded in the entry below. The owner's reading of the vendor's Terms is in the CC-CMD as theirs; no legal assessment here (Rule 45). The key, the KV cache, the limiter and the board's `cbbd` values stay; `cbbdServe` is called in-process by the cbb and cfb boards.
+- **Done condition, read on the deployed relay:** `cbb-live-verify.yml` runs 48930571271, 48930704436 and 48930854266: `cbbd-route-gone-admin` and `cbbd-route-gone-anonymous` PASS (403, `x-relay-error=path-not-whitelisted`, body `Path not allowed`), `key-in-no-response` PASS. Deploy run 48926917607 (on `d056239cd`, success).
+- **Red first, then green, and said so:** `05c98f30c` failed `deploy.yml` (48924268179) and `guards.yml` (48924268124) at the absence-collapse ratchet (`[|| ''] 57 > baseline 56`: my `MUTANT_SHARD` line); nothing deployed from it. `d056239cd` fixed it; guards 48924411744 success; deploy re-dispatched.
+- **Gate numbers (local, final source):** `check-cbbd-proxy` 514 of 514 and 419 of 419 mutants caught (8 shards); `cbb-live-verify` self-test 248 of 248, 121 of 121 mutants; sinks 38 of 38 (81 mutations, 0 survived); commit-step 20 of 20 (26 of 26); `check-cfbd-board` 57 of 57 (51 of 51).
+- **Retired:** `cbbd-limiter-verify` and `cbb-board-probe` (scripts and workflows). The limiter's and cache's live proofs through the route can no longer be re-run; the metadata-only endpoint the owner's earlier question 2 mentioned was not built. Both in the CC-CMD.
+- **Red on the verifier that is not the route's:** `v2-archive-seeded` for 2026-12-11 (5 finished games without a score in the archive, same ids in two reads; the 2026-12-10 read passed) and `v2-query-discriminates` for 2026-12-10 (NOT PROVEN on a day when ESPN's two boards are equal). The `src/` diff since the pre-change deploy touches no archive code (0 matching lines). Whether the five unscored rows are a lag or a defect is not established: re-run `cbb-live-verify.yml` with `date=2026-12-11` and compare the ids.
+- **Read green that the entry below left unread:** Repo guards for `413a1eee` (48919971476), `20c8a1ae9` (48921550042) and `8d00bc227` (48921870178), and the Drive uploads 48921549926 and 48921870130.
+- **Still open for the owner:** (1) whether the exposed PAT of codex incident `exposed-pat-pre-rule80-history` was rotated; (3) stale value or named failure at cache expiry (gates a forced-refresh warm-up).
+- **Not covered:** CFBD's board on the deployed relay (`cfb-live-verify.yml` not run); `drive-upload-outbox.yml` delivery of the session doc (read after the commit that carries it).
+
 ## SESSION CLOSE-OUT — 2026-12-12 (night) — the CBBD key's value is in no repository's git history, the vendor accepts it, and the Worker received it at 01:39Z; the owner's questions on making the route private are written down and waiting
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · `scripts/secret-history-scan.mjs`, `scripts/mutate-secret-history-scan.mjs` and `.github/workflows/secret-history-scan.yml` (`413a1eee`), the workflow's artifact (`516a4206`), this entry, the session doc and an addendum to `docs/CC-CMD-2026-12-02-cbb-client-step-2.md`. No `src/`, no deploy, no D1 write.
