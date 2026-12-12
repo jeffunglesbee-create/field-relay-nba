@@ -1,0 +1,160 @@
+{
+  "at": "2026-12-12T21:59:04.302Z",
+  "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
+  "date": "2026-12-12",
+  "ctx": {
+    "espnCount": 1,
+    "keyPresent": true
+  },
+  "ok": true,
+  "checks": [
+    {
+      "id": "cfb-200",
+      "ok": true,
+      "detail": "status 200, games 1"
+    },
+    {
+      "id": "cfb-matches-espn",
+      "ok": true,
+      "detail": "relay 1 games (1 distinct ids), ESPN 1"
+    },
+    {
+      "id": "cfb-team-ids",
+      "ok": true,
+      "detail": "2 of 2 sides carry a digit-string teamId, every side has the key: true"
+    },
+    {
+      "id": "cfbd-values",
+      "ok": true,
+      "detail": "cfbd {\"ok\":true,\"season\":2026,\"at\":\"2026-12-12T17:04:45.750Z\",\"source\":\"api.collegefootballdata.com\",\"credit\":\"Data provided by CollegeFootballData.com.\",\"sides\":2,\"joined\":2}; sides 2, with values 2, null 0, all four numbers 2, shape ok true"
+    },
+    {
+      "id": "cfbd-all-fields",
+      "ok": true,
+      "detail": "checked 2 of 2 sides; sides holding each file: elo 2, srs 2, sp 2, fpi 2, core 2, wepa 2; 0 problem(s)"
+    },
+    {
+      "id": "cfbd-second-read",
+      "ok": true,
+      "detail": "second read status 200, cfbd {\"ok\":true,\"season\":2026,\"at\":\"2026-12-12T17:04:45.750Z\",\"source\":\"api.collegefootballdata.com\",\"credit\":\"Data provided by CollegeFootballData.com.\",\"sides\":2,\"joined\":2}, same values: true"
+    },
+    {
+      "id": "nfl-untouched",
+      "ok": true,
+      "detail": "nfl status 200, games 0, an nfl board with cfbd or teamId: false"
+    },
+    {
+      "id": "cfbd-route-gone",
+      "ok": true,
+      "detail": "GET /cfbd/ratings/elo: status 403, x-relay-error=path-not-whitelisted, body is the catch-all line"
+    },
+    {
+      "id": "key-in-no-response",
+      "ok": true,
+      "detail": "the key appears in: no response"
+    }
+  ],
+  "envelope": {
+    "ok": true,
+    "season": 2026,
+    "at": "2026-12-12T17:04:45.750Z",
+    "source": "api.collegefootballdata.com",
+    "credit": "Data provided by CollegeFootballData.com.",
+    "sides": 2,
+    "joined": 2
+  },
+  "firstThreeGames": [
+    {
+      "id": "espn:401862844",
+      "home": {
+        "name": "Army Black Knights",
+        "teamId": "349",
+        "cfbd": {
+          "elo": 1497,
+          "spRating": -1.8,
+          "spRank": 77,
+          "fpi": -3.054,
+          "conference": "American Athletic",
+          "ratings": {
+            "elo": 2,
+            "srs": 4,
+            "sp": 31,
+            "fpi": 14,
+            "core": 9,
+            "wepa": 29
+          }
+        }
+      },
+      "away": {
+        "name": "Navy Midshipmen",
+        "teamId": "2426",
+        "cfbd": {
+          "elo": 1485,
+          "spRating": -2.4,
+          "spRank": 80,
+          "fpi": -4.322,
+          "conference": "American Athletic",
+          "ratings": {
+            "elo": 2,
+            "srs": 4,
+            "sp": 31,
+            "fpi": 14,
+            "core": 9,
+            "wepa": 29
+          }
+        }
+      }
+    }
+  ],
+  "responses": {
+    "v2": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-field-kind": "upstream",
+        "x-field-manifest": "2026-12-12T02:57:42.805Z",
+        "x-field-route": "/v2/games",
+        "x-field-served-at": "2026-12-12T21:59:03.679Z",
+        "x-field-source": "aflapi.afl.com.au + api-web.nhle.com + api.collegebasketballdata.com + api.collegefootballdata.com + api.squiggle.com.au + api.the-odds-api.com + d1:ARCHIVE_DB + d1:WC2026_DB + do:BRACKET_DO + do:GAME_DO + espn-primary-forced-failure.invalid + kaliaflstats.com + kv:FIELD_JOURNALISM + kv:JOURNALISM_QUEUE + r2:FIELD_DATA + site.api.espn.com + sports.bzzoiro.com"
+      },
+      "bytes": 5006
+    },
+    "v2b": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-field-kind": "upstream",
+        "x-field-manifest": "2026-12-12T02:57:42.805Z",
+        "x-field-route": "/v2/games",
+        "x-field-served-at": "2026-12-12T21:59:03.889Z",
+        "x-field-source": "aflapi.afl.com.au + api-web.nhle.com + api.collegebasketballdata.com + api.collegefootballdata.com + api.squiggle.com.au + api.the-odds-api.com + d1:ARCHIVE_DB + d1:WC2026_DB + do:BRACKET_DO + do:GAME_DO + espn-primary-forced-failure.invalid + kaliaflstats.com + kv:FIELD_JOURNALISM + kv:JOURNALISM_QUEUE + r2:FIELD_DATA + site.api.espn.com + sports.bzzoiro.com"
+      },
+      "bytes": 5006
+    },
+    "nfl": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-field-kind": "upstream",
+        "x-field-manifest": "2026-12-12T02:57:42.805Z",
+        "x-field-route": "/v2/games",
+        "x-field-served-at": "2026-12-12T21:59:04.088Z",
+        "x-field-source": "aflapi.afl.com.au + api-web.nhle.com + api.collegebasketballdata.com + api.collegefootballdata.com + api.squiggle.com.au + api.the-odds-api.com + d1:ARCHIVE_DB + d1:WC2026_DB + do:BRACKET_DO + do:GAME_DO + espn-primary-forced-failure.invalid + kaliaflstats.com + kv:FIELD_JOURNALISM + kv:JOURNALISM_QUEUE + r2:FIELD_DATA + site.api.espn.com + sports.bzzoiro.com"
+      },
+      "bytes": 94
+    },
+    "cfbdRoute": {
+      "status": 403,
+      "headers": {
+        "content-type": "text/plain;charset=UTF-8",
+        "x-field-kind": "unmapped",
+        "x-field-manifest": "2026-12-12T02:57:42.805Z",
+        "x-field-route": "/cfbd/ratings/elo",
+        "x-field-served-at": "2026-12-12T21:59:04.106Z",
+        "x-field-source": "unmapped",
+        "x-relay-error": "path-not-whitelisted"
+      },
+      "bytes": 16
+    }
+  }
+}
