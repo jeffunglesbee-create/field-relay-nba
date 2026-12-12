@@ -116,16 +116,18 @@
 - **Relay contract (Rule 65):** none changed. **Client consumer:** none. **Integration status:** the check is VERIFIED by tests and mutants; its first runner read is recorded in the session doc.
 - **Rule 78:** the check's read spends at most one vendor call while the table is absent from KV, none after a 200; at most two runs a day.
 
-## SESSION CLOSE-OUT — 2026-12-11 (BSD /momentum/ capture request) — BUILT, pushed and DEPLOYED; the read of a captured match is armed for 2026-12-12 20:00Z
+## SESSION CLOSE-OUT — 2026-12-11 (BSD /momentum/ capture request) — DONE 2026-12-12: deployed, and the read of 25 captured matches gave PASS
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · `src/index.js`, `src/context-assembler.js` at `90ca5c11` and `6e4d8382`; baseline `106092dc`.
-**Session doc:** outbox/cc-session-2026-12-11-bsd-momentum-capture-dead-request.md. Spec: docs/CC-CMD-2026-12-11-bsd-momentum-capture-dead-request.md (Status OPEN: Tasks 1 to 3 BUILT, 4 and 5 open).
+**Session doc:** outbox/cc-session-2026-12-11-bsd-momentum-capture-dead-request.md. Spec: docs/CC-CMD-2026-12-11-bsd-momentum-capture-dead-request.md (Status DONE 2026-12-12).
 
 - **Owner order:** "Yes" (2026-12-11) to running the probe when a match is live and then removing the dead `/momentum/` request. Task 0 met: 404 on 9 of 9 finished and 4 live events in two leagues, neither a mapped club league.
-- **Built:** the capture asks BSD for incidents and stats only (two requests per match per tick, was three); `writeWCResult` no longer retries `/momentum/` and `/average-positions/` seven times each; the dead `momentum.json` read in the context assembler is gone. Pin: `ok 19 assertions`; harness `26 of 26 mutations caught`.
-- **Relay contract (Rule 65):** none changed. **Client consumer:** none. **Integration status:** DEPLOYED (`deploy.yml` run 48909937036 on `231aea2b`, success at 2026-12-12T01:40:37Z); end-to-end read STAGED. Blocked by: no match in a mapped club league has been captured since the deploy (first read 01:44Z: NOT-MEASURED). Unblocked when a mapped-league match passes its 80 to 120 minute window (English leagues, 2026-12-12 afternoon). Verify: `gh api -X POST repos/jeffunglesbee-create/field-relay-nba/actions/workflows/bsd-club-capture-read.yml/dispatches -f ref=main -f 'inputs[since]=2026-12-12T01:40:37Z'`, then `node -e "console.log(require('./outbox/bsd-club-capture-read-latest.json').verdict)"` must print PASS.
-- **My defect:** deploy run 48878778072 failed at the absence-collapse ratchet because I removed a flagged `|| []` and read the script's last output line, not its exit code. Fixed at `106092dc`; the 96 gate steps it had skipped were then run locally: 95 pass, the one red is the staged claim above.
-- **Held for the owner:** the sibling `shotmap.json` read in `buildBSDHistoryContext` (nothing writes that key); it is outside the "Yes".
+- **Built and deployed:** the capture asks BSD for incidents and stats only (two requests per match per tick, was three); `writeWCResult` no longer retries `/momentum/` and `/average-positions/` seven times each; the dead `momentum.json` read in the context assembler is gone. Pin `ok 19 assertions`; harness `26 of 26 mutations caught`. `deploy.yml` run 48909937036 on `231aea2b`, success at 2026-12-12T01:40:37Z.
+- **Done condition, read from the artifact** (run 49019610232, 2026-12-12T20:01Z, `outbox/bsd-club-capture-read-latest.json`): `VERDICT PASS`; 25 matches in six of the eleven mapped leagues carry `stats.json` and `incidents.json` (25 of 25), a stats momentum series of 88 to 92 points, and no `momentum.json`; 3362 keys listed, 0 unreadable.
+- **Not shown:** that the request is gone (a 404 never wrote an object; the pin and the `'momentum'` count of 0 carry that); `writeWCResult` run (no World Cup match in the window); `eflcup` (0 keys, no Carabao Cup match yet).
+- **Relay contract (Rule 65):** none changed. **Client consumer:** none. **Integration status:** DEPLOYED, stats capture VERIFIED.
+- **My defect:** deploy run 48878778072 failed at the absence-collapse ratchet because I removed a flagged `|| []` and read the script's last output line, not its exit code. Fixed at `106092dc`.
+- **Held for the owner, now its own CC-CMD:** the sibling `shotmap.json` read in `buildBSDHistoryContext` (nothing in the code or the history writes that key): docs/CC-CMD-2026-12-12-context-assembler-shotmap-json-read.md, Status FILED. Outside the "Yes".
 
 ## SESSION CLOSE-OUT — 2026-12-11 (the client is a second writer of `drama_peak`) — recorded as held Task 5; nothing built
 

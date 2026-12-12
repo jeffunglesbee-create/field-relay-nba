@@ -1,6 +1,6 @@
 # Session doc 2026-12-11: stop requesting BSD's /momentum/ and /average-positions/ (CC-CMD-2026-12-11-bsd-momentum-capture-dead-request)
 
-**State at close (updated 2026-12-12 01:50Z): BUILT, pushed and DEPLOYED (`deploy.yml` run 48909937036 on `231aea2b`, `success` at 2026-12-12T01:40:37Z). Task 4's read half is NOT DONE.** The done condition's third clause (a captured match whose `stats.json` carries a non-empty `momentum` series, read after the deploy) is unmet: the first read, at 01:44Z, said NOT-MEASURED (0 matches captured since the deploy). The read is armed for 2026-12-12 20:00Z. The section "The one open gate" below records why the deploy waited; it is resolved.
+**State at close (updated 2026-12-12 20:30Z): DONE. Built, pushed, DEPLOYED (`deploy.yml` run 48909937036 on `231aea2b`, `success` at 2026-12-12T01:40:37Z), and the read of captured matches gave PASS (run 49019610232, 2026-12-12T20:01Z: 25 of 25 matches carry `stats.json`, `incidents.json` and a stats momentum series of 88 to 92 points, none a `momentum.json`).** What the PASS cannot show is under "Task 4 result".
 
 ## HEAD progression (field-relay-nba, `main`)
 
@@ -11,6 +11,10 @@
 | `6e4d8382` | `src/context-assembler.js`: the dead `momentum.json` read in `buildBSDHistoryContext` is removed. |
 | `653563ef` | the CC-CMD's build record and status. |
 | `106092dc` | `docs/absence-collapse-baseline.json` lowered by the one site `6e4d8382` removed (see "My defect"). |
+| `e0ac5bab` | this session doc and the HANDOFF entry, first version. |
+| `5f1def55` | `scripts/bsd-club-capture-read.mjs` and `.github/workflows/bsd-club-capture-read.yml`: the runner read of captured matches (self-test 26 checks, `--mutate` 12 of 12 caught). |
+| `6a582ce9` | the CC-CMD record of the deploy and the first read (NOT-MEASURED). |
+| the commit that carries this update | PASS recorded, CC-CMD Status DONE, the held `shotmap.json` read filed as its own CC-CMD, HANDOFF entry updated. |
 
 The session branch `ccr-7fa7ff1c-jy4p5q` equals `main` at `106092dc` (`git diff origin/main origin/ccr-7fa7ff1c-jy4p5q` is 0 lines).
 
@@ -53,6 +57,33 @@ To avoid a second 40-minute run on the same kind of miss, the 96 skipped steps w
 - **Then, on the next match with a mapped club league in its 80-120 minute window after the deploy** (English leagues on Saturday 2026-12-12 are the first likely ones): `GET /bsd/r2/list?prefix=bsd%2F<slug>%2F` lists `stats.json` and `incidents.json` for the match, and `GET /bsd/r2/read?key=bsd/<slug>/<id>/stats.json` carries `momentum` of at least 1 point. R2 objects do not change with this deploy (a 404 was never written), so the read proves the stats capture still works, not that a request disappeared; the request count is pinned by the guard and by nothing else observable.
 - **Owner-held, not done:** the sibling `shotmap.json` read in `buildBSDHistoryContext` (nothing writes that key). Recorded in the CC-CMD.
 
+## Task 4 result (2026-12-12 20:01Z), read from the artifact
+
+Run 49019610232 (`bsd-club-capture-read.yml`, `since` = 2026-12-12T01:40:37Z, the deploy's conclusion time), artifact `outbox/bsd-club-capture-read-20261212T200100Z.json`, `VERDICT PASS`. The coverage line the script prints, unabridged: `listed 3362 keys in 11 pages across 11 of 11 slugs; 0 keys unreadable as bsd/<slug>/<id>/<file>; 25 matches with a key uploaded since 2026-12-12T01:40:37.000Z; stats.json read for 25 of 25`.
+
+| slug | matches since the deploy |
+|---|---|
+| epl | 4 |
+| laliga | 3 |
+| seriea | 2 |
+| bundesliga | 5 |
+| ligue1 | 1 |
+| eflchamp | 10 |
+| ucl, europa, mls, conference | 0 (no match in the window) |
+| eflcup | 0 (the prefix holds 0 keys; no Carabao Cup match captured yet) |
+
+Of the 25: `stats.json` and `incidents.json` present 25 of 25 (`stats.json` read answered 200 every time); `momentum.json` present 0 of 25; stats momentum points 88 to 92 (distribution {88: 1, 89: 1, 91: 9, 92: 14}); newest uploads 2026-12-12T14:20:32Z to 19:30:32Z. One match re-read by hand through the relay probe tool (`bsd/epl/209679`: `incidents.json` 3078 B and `stats.json` 18620 B, both uploaded 16:55:32Z, no `momentum.json`): it matches the artifact.
+
+**What the PASS shows:** the stats and incidents capture still works after the deploy, for six of the eleven mapped leagues. **What it does not show:** that the `/momentum/` request is gone. BSD answered it 404 and `captureWithRetry` writes only on `r.ok`, so no object ever existed for it and R2 looks the same either way. That claim rests on the pin (`ok 19 assertions`, no request to either dead endpoint in the club, UEFA or World Cup scenario), the harness (26 of 26 mutations caught) and `grep -ac "'momentum'" src/index.js` printing 0 at `origin/main` `0fa652b0`. **Not measured:** `writeWCResult`'s post-final list is read as text by the guard, not run; no World Cup match was in the window; the live 404 sample of Task 0 was two leagues (108 and 115), neither one the capture maps.
+
+## Task 5: manifest
+
+- **Commits:** `90ca5c11`, `6e4d8382`, `653563ef`, `106092dc`, `e0ac5bab`, `5f1def55`, `6a582ce9`, and the one that carries this update. Every one is an ancestor of `origin/main` (read with `git merge-base --is-ancestor`).
+- **Deploy:** `deploy.yml` run 48909937036 on `231aea2b`, `success` 2026-12-12T01:40:37Z (the earlier attempt, 48878778072, failed at the ratchet; my defect, above).
+- **Done-condition probe output:** clause 1 `node scripts/check-bsd-club-capture-leagues.mjs` prints `ok 19 assertions`, exit 0, and the harness prints `26 of 26 mutations caught; controls ok`; clause 2 `grep -ac "'momentum'" src/index.js` prints `0`; clause 3 run 49019610232, above.
+- **Not done, and held:** the sibling `shotmap.json` read, filed as `docs/CC-CMD-2026-12-12-context-assembler-shotmap-json-read.md` (Status FILED, owner's go-ahead needed). While probing it I found that the CC-CMD's earlier bullet saying that no document names it was wrong: `outbox/cc-bsd-history-context-2026-06-25.md` names the key and says a commit writes it, and that commit hash is not an object in this repository. The new CC-CMD records both.
+- **Genuine residual:** none that is deferred work. `mutate-cbbd-proxy` timed out on both sides in my local comparison and was never compared; CI ran it.
+
 ## Integration status (Rule 65)
 
-Relay contract: no served route changed; `/bsd/events/:id/momentum` (derived from `/stats/`) is untouched. Client consumer: none affected. Status: STAGED (code on `main`, not deployed).
+Relay contract: no served route changed; `/bsd/events/:id/momentum` (derived from `/stats/`) is untouched. Client consumer: none affected. Status: DEPLOYED and VERIFIED for the stats capture (PASS above); the request removal is verified by the pin, not by an observable.
