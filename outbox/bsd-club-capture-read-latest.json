@@ -1,42 +1,42 @@
 {
-  "generated_at": "2026-12-12T01:44:24.982Z",
+  "generated_at": "2026-12-12T20:01:00.367Z",
   "since": "2026-12-12T01:40:37.000Z",
   "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
   "slugs": [
     {
       "slug": "epl",
       "pages": 1,
-      "keys": 280,
+      "keys": 288,
       "error": null,
-      "matches_since": 0
+      "matches_since": 4
     },
     {
       "slug": "laliga",
       "pages": 1,
-      "keys": 306,
+      "keys": 312,
       "error": null,
-      "matches_since": 0
+      "matches_since": 3
     },
     {
       "slug": "seriea",
       "pages": 1,
-      "keys": 283,
+      "keys": 287,
       "error": null,
-      "matches_since": 0
+      "matches_since": 2
     },
     {
       "slug": "bundesliga",
       "pages": 1,
-      "keys": 218,
+      "keys": 228,
       "error": null,
-      "matches_since": 0
+      "matches_since": 5
     },
     {
       "slug": "ligue1",
       "pages": 1,
-      "keys": 237,
+      "keys": 239,
       "error": null,
-      "matches_since": 0
+      "matches_since": 1
     },
     {
       "slug": "ucl",
@@ -55,9 +55,9 @@
     {
       "slug": "eflchamp",
       "pages": 1,
-      "keys": 484,
+      "keys": 504,
       "error": null,
-      "matches_since": 0
+      "matches_since": 10
     },
     {
       "slug": "mls",
@@ -81,7 +81,283 @@
       "matches_since": 0
     }
   ],
-  "matches": [],
-  "verdict": "NOT-MEASURED",
-  "coverage": "listed 3312 keys in 11 pages across 11 of 11 slugs; 0 keys unreadable as bsd/<slug>/<id>/<file>; 0 matches with a key uploaded since 2026-12-12T01:40:37.000Z; stats.json read for 0 of 0"
+  "matches": [
+    {
+      "slug": "epl",
+      "id": "209679",
+      "ok": true,
+      "has_stats": true,
+      "has_incidents": true,
+      "momentum_json_present": false,
+      "stats_momentum_points": 92,
+      "newest_upload": "2026-12-12T16:55:32.333Z",
+      "stats_read_status": 200
+    },
+    {
+      "slug": "epl",
+      "id": "209681",
+      "ok": true,
+      "has_stats": true,
+      "has_incidents": true,
+      "momentum_json_present": false,
+      "stats_momentum_points": 92,
+      "newest_upload": "2026-12-12T16:50:33.441Z",
+      "stats_read_status": 200
+    },
+    {
+      "slug": "epl",
+      "id": "209682",
+      "ok": true,
+      "has_stats": true,
+      "has_incidents": true,
+      "momentum_json_present": false,
+      "stats_momentum_points": 91,
+      "newest_upload": "2026-12-12T16:50:32.898Z",
+      "stats_read_status": 200
+    },
+    {
+      "slug": "epl",
+      "id": "209683",
+      "ok": true,
+      "has_stats": true,
+      "has_incidents": true,
+      "momentum_json_present": false,
+      "stats_momentum_points": 92,
+      "newest_upload": "2026-12-12T19:30:32.616Z",
+      "stats_read_status": 200
+    },
+    {
+      "slug": "laliga",
+      "id": "215674",
+      "ok": true,
+      "has_stats": true,
+      "has_incidents": true,
+      "momentum_json_present": false,
+      "stats_momentum_points": 92,
+      "newest_upload": "2026-12-12T15:05:33.113Z",
+      "stats_read_status": 200
+    },
+    {
+      "slug": "laliga",
+      "id": "215675",
+      "ok": true,
+      "has_stats": true,
+      "has_incidents": true,
+      "momentum_json_present": false,
+      "stats_momentum_points": 91,
+      "newest_upload": "2026-12-12T19:25:32.543Z",
+      "stats_read_status": 200
+    },
+    {
+      "slug": "laliga",
+      "id": "215679",
+      "ok": true,
+      "has_stats": true,
+      "has_incidents": true,
+      "momentum_json_present": false,
+      "stats_momentum_points": 92,
+      "newest_upload": "2026-12-12T17:05:32.620Z",
+      "stats_read_status": 200
+    },
+    {
+      "slug": "seriea",
+      "id": "210198",
+      "ok": true,
+      "has_stats": true,
+      "has_incidents": true,
+      "momentum_json_present": false,
+      "stats_momentum_points": 91,
+      "newest_upload": "2026-12-12T15:50:32.779Z",
+      "stats_read_status": 200
+    },
+    {
+      "slug": "seriea",
+      "id": "210203",
+      "ok": true,
+      "has_stats": true,
+      "has_incidents": true,
+      "momentum_json_present": false,
+      "stats_momentum_points": 92,
+      "newest_upload": "2026-12-12T18:55:33.320Z",
+      "stats_read_status": 200
+    },
+    {
+      "slug": "bundesliga",
+      "id": "213776",
+      "ok": true,
+      "has_stats": true,
+      "has_incidents": true,
+      "momentum_json_present": false,
+      "stats_momentum_points": 91,
+      "newest_upload": "2026-12-12T16:20:38.017Z",
+      "stats_read_status": 200
+    },
+    {
+      "slug": "bundesliga",
+      "id": "213778",
+      "ok": true,
+      "has_stats": true,
+      "has_incidents": true,
+      "momentum_json_present": false,
+      "stats_momentum_points": 89,
+      "newest_upload": "2026-12-12T16:20:37.962Z",
+      "stats_read_status": 200
+    },
+    {
+      "slug": "bundesliga",
+      "id": "213779",
+      "ok": true,
+      "has_stats": true,
+      "has_incidents": true,
+      "momentum_json_present": false,
+      "stats_momentum_points": 91,
+      "newest_upload": "2026-12-12T19:20:33.268Z",
+      "stats_read_status": 200
+    },
+    {
+      "slug": "bundesliga",
+      "id": "213781",
+      "ok": true,
+      "has_stats": true,
+      "has_incidents": true,
+      "momentum_json_present": false,
+      "stats_momentum_points": 88,
+      "newest_upload": "2026-12-12T16:20:38.125Z",
+      "stats_read_status": 200
+    },
+    {
+      "slug": "bundesliga",
+      "id": "213784",
+      "ok": true,
+      "has_stats": true,
+      "has_incidents": true,
+      "momentum_json_present": false,
+      "stats_momentum_points": 91,
+      "newest_upload": "2026-12-12T16:20:37.958Z",
+      "stats_read_status": 200
+    },
+    {
+      "slug": "ligue1",
+      "id": "210560",
+      "ok": true,
+      "has_stats": true,
+      "has_incidents": true,
+      "momentum_json_present": false,
+      "stats_momentum_points": 92,
+      "newest_upload": "2026-12-12T18:10:33.305Z",
+      "stats_read_status": 200
+    },
+    {
+      "slug": "eflchamp",
+      "id": "214214",
+      "ok": true,
+      "has_stats": true,
+      "has_incidents": true,
+      "momentum_json_present": false,
+      "stats_momentum_points": 92,
+      "newest_upload": "2026-12-12T16:50:33.376Z",
+      "stats_read_status": 200
+    },
+    {
+      "slug": "eflchamp",
+      "id": "214216",
+      "ok": true,
+      "has_stats": true,
+      "has_incidents": true,
+      "momentum_json_present": false,
+      "stats_momentum_points": 92,
+      "newest_upload": "2026-12-12T16:50:32.953Z",
+      "stats_read_status": 200
+    },
+    {
+      "slug": "eflchamp",
+      "id": "214217",
+      "ok": true,
+      "has_stats": true,
+      "has_incidents": true,
+      "momentum_json_present": false,
+      "stats_momentum_points": 92,
+      "newest_upload": "2026-12-12T16:50:33.532Z",
+      "stats_read_status": 200
+    },
+    {
+      "slug": "eflchamp",
+      "id": "214219",
+      "ok": true,
+      "has_stats": true,
+      "has_incidents": true,
+      "momentum_json_present": false,
+      "stats_momentum_points": 92,
+      "newest_upload": "2026-12-12T16:55:33.954Z",
+      "stats_read_status": 200
+    },
+    {
+      "slug": "eflchamp",
+      "id": "214220",
+      "ok": true,
+      "has_stats": true,
+      "has_incidents": true,
+      "momentum_json_present": false,
+      "stats_momentum_points": 91,
+      "newest_upload": "2026-12-12T14:20:32.603Z",
+      "stats_read_status": 200
+    },
+    {
+      "slug": "eflchamp",
+      "id": "214221",
+      "ok": true,
+      "has_stats": true,
+      "has_incidents": true,
+      "momentum_json_present": false,
+      "stats_momentum_points": 92,
+      "newest_upload": "2026-12-12T14:20:32.614Z",
+      "stats_read_status": 200
+    },
+    {
+      "slug": "eflchamp",
+      "id": "214222",
+      "ok": true,
+      "has_stats": true,
+      "has_incidents": true,
+      "momentum_json_present": false,
+      "stats_momentum_points": 91,
+      "newest_upload": "2026-12-12T16:50:32.457Z",
+      "stats_read_status": 200
+    },
+    {
+      "slug": "eflchamp",
+      "id": "214223",
+      "ok": true,
+      "has_stats": true,
+      "has_incidents": true,
+      "momentum_json_present": false,
+      "stats_momentum_points": 92,
+      "newest_upload": "2026-12-12T14:25:32.423Z",
+      "stats_read_status": 200
+    },
+    {
+      "slug": "eflchamp",
+      "id": "214224",
+      "ok": true,
+      "has_stats": true,
+      "has_incidents": true,
+      "momentum_json_present": false,
+      "stats_momentum_points": 91,
+      "newest_upload": "2026-12-12T16:50:33.105Z",
+      "stats_read_status": 200
+    },
+    {
+      "slug": "eflchamp",
+      "id": "214225",
+      "ok": true,
+      "has_stats": true,
+      "has_incidents": true,
+      "momentum_json_present": false,
+      "stats_momentum_points": 92,
+      "newest_upload": "2026-12-12T16:50:33.098Z",
+      "stats_read_status": 200
+    }
+  ],
+  "verdict": "PASS",
+  "coverage": "listed 3362 keys in 11 pages across 11 of 11 slugs; 0 keys unreadable as bsd/<slug>/<id>/<file>; 25 matches with a key uploaded since 2026-12-12T01:40:37.000Z; stats.json read for 25 of 25"
 }
