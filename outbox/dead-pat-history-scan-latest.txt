@@ -1,0 +1,7 @@
+field-relay-nba: 5 refs, 8855 of 8855 commits, 224684080 bytes of patch text, 4s, 0 hit(s)
+field-laboratory: 18 refs, 4535 of 4535 commits, 354243577 bytes of patch text, 3s, 0 hit(s)
+field-tonight: 3 refs, 440 of 440 commits, 45546360 bytes of patch text, 1s, 0 hit(s)
+jubilant-bassoon: 7 refs, 10576 of 10576 commits, 117009261784 bytes of patch text, 610s, 0 hit(s)
+field-playground: 32 refs, 1430 of 1430 commits, 155753485 bytes of patch text, 1s, 0 hit(s)
+COVERAGE: 5 of 5 repositories (field-relay-nba, field-laboratory, field-tonight, jubilant-bassoon, field-playground), every ref the mirror clone advertised, 25836 commits, 117789489286 bytes of patch text, 2 spelling(s): literal, prefix12. NOT covered: objects no ref reaches, issue and PR text, Actions logs and artifacts, Drive, chats, base64 or a value split across lines.
+RESULT: CLEAN (0 hits in every repository scanned)

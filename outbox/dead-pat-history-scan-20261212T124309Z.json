@@ -1,0 +1,62 @@
+{
+ "at": "2026-12-12T12:43:09.628Z",
+ "secretName": "RELAY_GH_PAT",
+ "spellings": [
+  "literal",
+  "prefix12"
+ ],
+ "repos": [
+  {
+   "name": "field-relay-nba",
+   "refs": 5,
+   "commitsExpected": 8855,
+   "commitsScanned": 8855,
+   "bytes": 224684080,
+   "hitCount": 0,
+   "hits": [],
+   "seconds": 4
+  },
+  {
+   "name": "field-laboratory",
+   "refs": 18,
+   "commitsExpected": 4535,
+   "commitsScanned": 4535,
+   "bytes": 354243577,
+   "hitCount": 0,
+   "hits": [],
+   "seconds": 3
+  },
+  {
+   "name": "field-tonight",
+   "refs": 3,
+   "commitsExpected": 440,
+   "commitsScanned": 440,
+   "bytes": 45546360,
+   "hitCount": 0,
+   "hits": [],
+   "seconds": 1
+  },
+  {
+   "name": "jubilant-bassoon",
+   "refs": 7,
+   "commitsExpected": 10576,
+   "commitsScanned": 10576,
+   "bytes": 117009261784,
+   "hitCount": 0,
+   "hits": [],
+   "seconds": 610
+  },
+  {
+   "name": "field-playground",
+   "refs": 32,
+   "commitsExpected": 1430,
+   "commitsScanned": 1430,
+   "bytes": 155753485,
+   "hitCount": 0,
+   "hits": [],
+   "seconds": 1
+  }
+ ],
+ "vendorInfo": null,
+ "result": "clean"
+}
