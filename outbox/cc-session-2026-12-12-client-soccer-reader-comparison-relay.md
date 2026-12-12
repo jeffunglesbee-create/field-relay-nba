@@ -44,4 +44,4 @@ The rank-route commit `7d4217dde` has therefore now passed every verify step.
 ## Not verified, and what would verify it
 
 - The comparison on a NULL soccer row: nothing to read until the queue holds one; a NULL row at the client's first listing is the case the 0 cannot reach.
-- The lab's main `verify` job on `11ec16fb` was still running when this entry was written; its result is read from the commit's check runs, not from here.
+- The lab's main `verify` job on `11ec16fb` was still running when this entry was written. Read afterwards from that commit's check runs: `verify` `success`, with `client-soccer-reader`, `drama-backfill`, `patent-watch`, `push-lands`, `claim-sweep`, `browser-gate`, `guards` and `weather-availability` all `success` (on `e3ae6cfa` its `verify` was `cancelled`, superseded by the next push, and is not counted).
