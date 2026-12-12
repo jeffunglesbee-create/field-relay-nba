@@ -138,3 +138,39 @@ The owner also stated, in the same turn, their reading of the vendor's Terms of 
 - The `Cache-Control: public, max-age` to `private, no-store` question is moot: the only response it applied to is gone.
 
 **Still open (unchanged by this order):** (1) whether the exposed PAT of codex incident `exposed-pat-pre-rule80-history` was rotated; (3) whether a cache expiry serves a visibly stale value or a named failure, which gates a forced-refresh warm-up.
+
+## Update 2026-12-12, 07:15Z (BUILD-ON-A; the scheduled re-read of `v2-archive-seeded` for 2026-12-11; findings only, nothing built, no decision taken)
+
+**Read.** `cbb-live-verify.yml` run 48944997743 (dispatch, `date=2026-12-11`, 07:04Z) ended red on `v2-archive-seeded` alone: "17 CBB row(s) ... 8 finished game(s) whose row has no score". At 04:25Z to 04:31Z it was 5, so three more games finished in between and none of the five was scored. The check names its first five ids and the artifact keeps no response bodies, so the rows were read from the archive itself: `SELECT ... FROM cbb_games WHERE date = '2026-12-11'` on ARCHIVE_DB (read-only, Cloudflare MCP, 07:08Z).
+
+**What the rows say (17 rows).**
+- 9 scored: tips 17:00Z (2), 00:00Z (6), 00:30Z (1). Their `finalized_at` is 1.75 to 2.5 hours after tip, on 15-minute ticks; the last is `2026-12-12 02:30:26`.
+- 8 unscored: tips 01:00Z (Purdue-Tennessee 401906856, Memphis-Grand Canyon 401911402, Colorado St-Wyoming 401924923), 01:30Z (Kansas St-Wichita St 401909803), 02:30Z (San Diego-Prairie View 401917566, Oregon St-Lamar 401925016), 03:00Z (San Diego St-Montana St 401925883, UC Irvine-Northern Iowa 401927391).
+- Of the rows dated 12-05 through 12-12 (the range read), none has a `finalized_at` after `2026-12-12 02:30:26`; 12-12's 102 rows are all unscored and their games start at 17:00Z or later. Dates after 12-12 were not read.
+- The same shape on earlier nights. `MAX(finalized_at)` per `date` for 12-05 through 12-10 is, every night, `10:00:24` to `10:00:28` of the next day. On 12-09 and 12-10 every game tipping at 01:00Z or later (19 rows and 8 rows, listed in full) is stamped `10:00:24` (12-09) or `10:00:26` (12-10), 5.0 to 9.0 hours after tip.
+
+**Premises, and the one command that tried to refute each (Rule 100).**
+| premise | what it was tried against | result |
+|---|---|---|
+| it is lag, a few ticks late | the rows above: no finalisation after 02:30:26 although games tipping 01:00Z were over by about 03:15Z | refuted: the five earliest unscored games had been over for hours at 04:25Z and were still unscored at 07:05Z |
+| it began with tonight's `/cbbd` deletion | the same query on 12-09 and 12-10, before the deletion | refuted: the same 10:00 stamps; and `git diff 231aea2ba..HEAD -- src` touched no archive line (session doc `outbox/cc-session-2026-12-12-cbbd-route-deleted.md`, Open 1) |
+| other sports share the gap | `regular_season_games`, `MAX(finalized_at)` per sport and day | NOT established either way, and not claimed. For 12-10 the latest stamp of NBA, NHL and NFL is a 10:00 morning one (so at least one row each was finalised then; the rows were not listed), soccer rows of 12-11 are stamped 21:30 to 22:00 (live), and at 07:07Z one NBA row (the Cup final, tip 01:00Z) and three NHL rows (tips 00:00Z, 00:00Z, 03:00Z) of 12-11 had no score. The same shape, unexamined |
+| the seeder runs every tick (the comment at `src/index.js:9178`, "Per tick it costs three cached ESPN reads", and this CC-CMD's earlier text) | the read below | refuted: it runs every live-hours tick |
+
+**Mechanism, read from `src/index.js` at HEAD (the rows above are the run-time evidence; the gate was not mutated to prove it).**
+- `seedCbbArchive` has one call site, line 9182, inside `handleJournalismCycle`, after the live-hours gate `const isLiveHours = hour >= 10 || hour <= 2;` (line 8537, UTC).
+- For UTC hours 3 to 9 the function enters the dead-hours block (backfills and sweeps), and every path of that block returns (lines 8783, 8785, 8804, 8807) before it reaches the CBB step. The last live tick of a night is 02:45 (an NHL final is stamped `02:45:25`); the first after it is 10:00.
+- `seedAflwArchive` (line 9172) sits in the same place. That is a code read; no AFLW game was looked at.
+
+**The ruling this must not undo.** `docs/CC-CMD-2026-07-16-dead-hours-bypass.md`, CONTEXT: the `isLiveHours` gate "is deliberate, pre-existing, correct behavior - not a bug", and editing it "would be a real, permanent behavior change requiring its own separately-scoped review". No option below edits the gate or its call site.
+
+**What it means.** A game tipping at 01:00Z (8 pm ET) or later goes final about 03:00Z or later and has no score in the archive until 10:00Z (5 to 6 am ET). `v2-archive-seeded` ("every finished game is scored") is a true positive against the wording "each tick", and it will be red every night for the late games between about 03:00Z and 10:00Z. The unscored NBA and NHL rows of the same night (premises table) have the same shape and are not this CC-CMD's subject: options (a) and (b) as written reach the CBB seeder only, and nobody has yet read how the main archive's morning pass is scheduled. How field-tonight shows a played-but-unscored game overnight was not re-read here; the owner's 2026-12-11 ruling "B + C" on how an unscored final reads is the nearest open item (HANDOFF, `field-tonight-notscored-on-read-estimate`).
+
+**Options for the owner, none built.**
+- (a) Call `seedCbbArchive` from the dead-hours block as well. It edits the gate's block, so it needs the separately-scoped review the 07-16 CC-CMD names.
+- (b) Decouple it: call it from the `*/15` entry of `scheduled()`, outside `handleJournalismCycle`, so the journalism gate stays exactly as it is and the seeder runs every 15 minutes. This is the one I would recommend in principle: the seeder is not journalism and sits in that cycle only because the cycle was convenient. `scheduled()`'s structure, the time budget of a 15-minute tick and what else it already does were NOT read for this entry; reading them is task 0 of whoever builds it.
+- (c) Change the words, not the behaviour: finals for tips at 01:00Z and later are scored at 10:00Z; the comment at line 9178 and this CC-CMD say "live-hours ticks"; the verifier is read for a date only after 10:30Z the next day.
+
+**Unblocked when** the owner chooses (a), (b) or (c). **Verify (Rule 89), for the first night after a change:** `SELECT espn_event_id, start_time, finalized_at FROM cbb_games WHERE date = '<day>' AND start_time >= '<day+1>T01:00Z'` on ARCHIVE_DB shows every `finalized_at` earlier than `<day+1> 10:00:00` (under (c): all `10:00:2x`, which is today's behaviour), and `cbb-live-verify.yml` with `date=<day>`, dispatched at 06:00Z the next day, reads `v2-archive-seeded` PASS (under (c): dispatched after 10:30Z).
+
+**Predicted, and scheduled.** If this reading is right, the eight rows get `finalized_at` of the form `2026-12-12 10:00:2x` and `v2-archive-seeded` for 2026-12-11 passes after that tick. A one-time re-read is scheduled for about 10:25Z; its result is appended here.
