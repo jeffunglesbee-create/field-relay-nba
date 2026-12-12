@@ -1,5 +1,16 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-12 (night, later) — Task 5 option (b), "runner's protections": the client's soccer path has the tally guard and the 7-day window, deployed; refusals shown by fixtures only
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · relay code unchanged; jubilant-bassoon `52a50568b` (SW `2026-12-12b`); lab `043da558`, `038f1abd`
+**Session doc:** outbox/cc-session-2026-12-12-client-soccer-protections-relay.md.
+
+- **Owner's choice:** "runner's protections" (option (b)). The client keeps scoring soccer, now with the strict tally guard and a 7-day window (the whole non-MLB branch); no client penalty filter (449 games carry `Penalty - Scored`, 0 of those events lack `scoringPlay`).
+- **Done conditions, read:** D1 `drama_arc LIKE '{%'` returns no row in any sport (it returned none on 12-11 too, so it cannot show the change caused it). Committed self-test log: 51 of 51 fixtures, 38 of 38 breaks caught. Run 49013881361: served page carries 5 of 5 guard tokens; `checked 2325 of 2325`, refused 0, 0 differing writes. Deploy-gate run 49012831195 `success`, live at `2026-12-12b`.
+- **Not shown:** a refusal on real data (nothing differs to refuse); a client write happening; the effect on Layer 3 F03/F10 counts. The span of key-event wallclocks is uncapped (event 401882849 builds 17,397 states, final agrees).
+- **Premise changed:** soccer NULL finals since 12-05 were 0 earlier today and are **45** now (all 2026-12-12, scored by the next scheduled runs). The STAGED read of `[` against `{` arcs is in the session doc.
+- **Owner-gated, untouched:** D4 (the stored rows; Rule 45 / `'326`), a span cap, D-1/D-2 of the client's 2026-12-04 addendum. Nothing written to D1.
+
 ## SESSION CLOSE-OUT — 2026-12-12 (evening) — Task 5's read-only comparison is built (field-laboratory) and read: 0 of 2,325 scored soccer finals differ; the fix stays held
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · relay code unchanged; lab `e3ae6cfa`, `11ec16fb`
