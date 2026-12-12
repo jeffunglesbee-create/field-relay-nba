@@ -1,0 +1,1064 @@
+{
+  "at": "2026-12-12T12:45:01.151Z",
+  "key": "field:fifa-rankings:men",
+  "tableSize": 211,
+  "entriesWithNoName": 0,
+  "teams": [
+    {
+      "name": "Spain",
+      "rank": 1,
+      "code": "ESP"
+    },
+    {
+      "name": "Argentina",
+      "rank": 2,
+      "code": "ARG"
+    },
+    {
+      "name": "France",
+      "rank": 3,
+      "code": "FRA"
+    },
+    {
+      "name": "England",
+      "rank": 4,
+      "code": "ENG"
+    },
+    {
+      "name": "Brazil",
+      "rank": 5,
+      "code": "BRA"
+    },
+    {
+      "name": "Morocco",
+      "rank": 6,
+      "code": "MAR"
+    },
+    {
+      "name": "Portugal",
+      "rank": 7,
+      "code": "POR"
+    },
+    {
+      "name": "Belgium",
+      "rank": 8,
+      "code": "BEL"
+    },
+    {
+      "name": "Netherlands",
+      "rank": 9,
+      "code": "NED"
+    },
+    {
+      "name": "Mexico",
+      "rank": 10,
+      "code": "MEX"
+    },
+    {
+      "name": "Colombia",
+      "rank": 11,
+      "code": "COL"
+    },
+    {
+      "name": "Germany",
+      "rank": 12,
+      "code": "GER"
+    },
+    {
+      "name": "Croatia",
+      "rank": 13,
+      "code": "CRO"
+    },
+    {
+      "name": "Switzerland",
+      "rank": 14,
+      "code": "SUI"
+    },
+    {
+      "name": "Italy",
+      "rank": 15,
+      "code": "ITA"
+    },
+    {
+      "name": "USA",
+      "rank": 16,
+      "code": "USA"
+    },
+    {
+      "name": "Japan",
+      "rank": 17,
+      "code": "JPN"
+    },
+    {
+      "name": "Senegal",
+      "rank": 18,
+      "code": "SEN"
+    },
+    {
+      "name": "Norway",
+      "rank": 19,
+      "code": "NOR"
+    },
+    {
+      "name": "Uruguay",
+      "rank": 20,
+      "code": "URU"
+    },
+    {
+      "name": "Denmark",
+      "rank": 21,
+      "code": "DEN"
+    },
+    {
+      "name": "IR Iran",
+      "rank": 22,
+      "code": "IRN"
+    },
+    {
+      "name": "Austria",
+      "rank": 23,
+      "code": "AUT"
+    },
+    {
+      "name": "Egypt",
+      "rank": 24,
+      "code": "EGY"
+    },
+    {
+      "name": "Ecuador",
+      "rank": 25,
+      "code": "ECU"
+    },
+    {
+      "name": "Nigeria",
+      "rank": 26,
+      "code": "NGA"
+    },
+    {
+      "name": "Türkiye",
+      "rank": 27,
+      "code": "TUR"
+    },
+    {
+      "name": "Australia",
+      "rank": 28,
+      "code": "AUS"
+    },
+    {
+      "name": "Algeria",
+      "rank": 29,
+      "code": "ALG"
+    },
+    {
+      "name": "Canada",
+      "rank": 30,
+      "code": "CAN"
+    },
+    {
+      "name": "Côte d'Ivoire",
+      "rank": 31,
+      "code": "CIV"
+    },
+    {
+      "name": "Korea Republic",
+      "rank": 32,
+      "code": "KOR"
+    },
+    {
+      "name": "Ukraine",
+      "rank": 33,
+      "code": "UKR"
+    },
+    {
+      "name": "Paraguay",
+      "rank": 34,
+      "code": "PAR"
+    },
+    {
+      "name": "Russia",
+      "rank": 35,
+      "code": "RUS"
+    },
+    {
+      "name": "Poland",
+      "rank": 36,
+      "code": "POL"
+    },
+    {
+      "name": "Sweden",
+      "rank": 37,
+      "code": "SWE"
+    },
+    {
+      "name": "Wales",
+      "rank": 38,
+      "code": "WAL"
+    },
+    {
+      "name": "Hungary",
+      "rank": 39,
+      "code": "HUN"
+    },
+    {
+      "name": "Serbia",
+      "rank": 40,
+      "code": "SRB"
+    },
+    {
+      "name": "Congo DR",
+      "rank": 41,
+      "code": "COD"
+    },
+    {
+      "name": "Scotland",
+      "rank": 42,
+      "code": "SCO"
+    },
+    {
+      "name": "Cameroon",
+      "rank": 43,
+      "code": "CMR"
+    },
+    {
+      "name": "Panama",
+      "rank": 44,
+      "code": "PAN"
+    },
+    {
+      "name": "Slovakia",
+      "rank": 45,
+      "code": "SVK"
+    },
+    {
+      "name": "Greece",
+      "rank": 46,
+      "code": "GRE"
+    },
+    {
+      "name": "Venezuela",
+      "rank": 47,
+      "code": "VEN"
+    },
+    {
+      "name": "Czechia",
+      "rank": 48,
+      "code": "CZE"
+    },
+    {
+      "name": "Chile",
+      "rank": 49,
+      "code": "CHI"
+    },
+    {
+      "name": "Peru",
+      "rank": 50,
+      "code": "PER"
+    },
+    {
+      "name": "Costa Rica",
+      "rank": 51,
+      "code": "CRC"
+    },
+    {
+      "name": "Romania",
+      "rank": 52,
+      "code": "ROU"
+    },
+    {
+      "name": "Mali",
+      "rank": 53,
+      "code": "MLI"
+    },
+    {
+      "name": "South Africa",
+      "rank": 54,
+      "code": "RSA"
+    },
+    {
+      "name": "Republic of Ireland",
+      "rank": 55,
+      "code": "IRL"
+    },
+    {
+      "name": "Slovenia",
+      "rank": 56,
+      "code": "SVN"
+    },
+    {
+      "name": "Tunisia",
+      "rank": 57,
+      "code": "TUN"
+    },
+    {
+      "name": "Saudi Arabia",
+      "rank": 58,
+      "code": "KSA"
+    },
+    {
+      "name": "Qatar",
+      "rank": 59,
+      "code": "QAT"
+    },
+    {
+      "name": "Uzbekistan",
+      "rank": 60,
+      "code": "UZB"
+    },
+    {
+      "name": "Bosnia and Herzegovina",
+      "rank": 61,
+      "code": "BIH"
+    },
+    {
+      "name": "Burkina Faso",
+      "rank": 62,
+      "code": "BFA"
+    },
+    {
+      "name": "Iraq",
+      "rank": 63,
+      "code": "IRQ"
+    },
+    {
+      "name": "Cabo Verde",
+      "rank": 64,
+      "code": "CPV"
+    },
+    {
+      "name": "Ghana",
+      "rank": 65,
+      "code": "GHA"
+    },
+    {
+      "name": "Honduras",
+      "rank": 66,
+      "code": "HON"
+    },
+    {
+      "name": "Albania",
+      "rank": 67,
+      "code": "ALB"
+    },
+    {
+      "name": "United Arab Emirates",
+      "rank": 68,
+      "code": "UAE"
+    },
+    {
+      "name": "North Macedonia",
+      "rank": 69,
+      "code": "MKD"
+    },
+    {
+      "name": "Northern Ireland",
+      "rank": 70,
+      "code": "NIR"
+    },
+    {
+      "name": "Jamaica",
+      "rank": 71,
+      "code": "JAM"
+    },
+    {
+      "name": "Georgia",
+      "rank": 72,
+      "code": "GEO"
+    },
+    {
+      "name": "Jordan",
+      "rank": 73,
+      "code": "JOR"
+    },
+    {
+      "name": "Iceland",
+      "rank": 74,
+      "code": "ISL"
+    },
+    {
+      "name": "Finland",
+      "rank": 75,
+      "code": "FIN"
+    },
+    {
+      "name": "Israel",
+      "rank": 76,
+      "code": "ISR"
+    },
+    {
+      "name": "Bolivia",
+      "rank": 77,
+      "code": "BOL"
+    },
+    {
+      "name": "Kosovo",
+      "rank": 78,
+      "code": "KOS"
+    },
+    {
+      "name": "Oman",
+      "rank": 79,
+      "code": "OMA"
+    },
+    {
+      "name": "Montenegro",
+      "rank": 80,
+      "code": "MNE"
+    },
+    {
+      "name": "Guinea",
+      "rank": 81,
+      "code": "GUI"
+    },
+    {
+      "name": "Curaçao",
+      "rank": 82,
+      "code": "CUW"
+    },
+    {
+      "name": "Syria",
+      "rank": 83,
+      "code": "SYR"
+    },
+    {
+      "name": "Gabon",
+      "rank": 84,
+      "code": "GAB"
+    },
+    {
+      "name": "Bulgaria",
+      "rank": 85,
+      "code": "BUL"
+    },
+    {
+      "name": "New Zealand",
+      "rank": 86,
+      "code": "NZL"
+    },
+    {
+      "name": "Angola",
+      "rank": 87,
+      "code": "ANG"
+    },
+    {
+      "name": "Haiti",
+      "rank": 88,
+      "code": "HAI"
+    },
+    {
+      "name": "Uganda",
+      "rank": 89,
+      "code": "UGA"
+    },
+    {
+      "name": "Zambia",
+      "rank": 90,
+      "code": "ZAM"
+    },
+    {
+      "name": "China PR",
+      "rank": 91,
+      "code": "CHN"
+    },
+    {
+      "name": "Bahrain",
+      "rank": 92,
+      "code": "BHR"
+    },
+    {
+      "name": "Benin",
+      "rank": 93,
+      "code": "BEN"
+    },
+    {
+      "name": "Thailand",
+      "rank": 94,
+      "code": "THA"
+    },
+    {
+      "name": "Palestine",
+      "rank": 95,
+      "code": "PLE"
+    },
+    {
+      "name": "Belarus",
+      "rank": 96,
+      "code": "BLR"
+    },
+    {
+      "name": "Guatemala",
+      "rank": 97,
+      "code": "GUA"
+    },
+    {
+      "name": "Luxembourg",
+      "rank": 98,
+      "code": "LUX"
+    },
+    {
+      "name": "Vietnam",
+      "rank": 99,
+      "code": "VIE"
+    },
+    {
+      "name": "El Salvador",
+      "rank": 100,
+      "code": "SLV"
+    },
+    {
+      "name": "Tajikistan",
+      "rank": 101,
+      "code": "TJK"
+    },
+    {
+      "name": "Trinidad and Tobago",
+      "rank": 102,
+      "code": "TRI"
+    },
+    {
+      "name": "Mozambique",
+      "rank": 103,
+      "code": "MOZ"
+    },
+    {
+      "name": "Madagascar",
+      "rank": 104,
+      "code": "MAD"
+    },
+    {
+      "name": "Equatorial Guinea",
+      "rank": 105,
+      "code": "EQG"
+    },
+    {
+      "name": "Kyrgyz Republic",
+      "rank": 106,
+      "code": "KGZ"
+    },
+    {
+      "name": "Armenia",
+      "rank": 107,
+      "code": "ARM"
+    },
+    {
+      "name": "Comoros",
+      "rank": 108,
+      "code": "COM"
+    },
+    {
+      "name": "Kenya",
+      "rank": 109,
+      "code": "KEN"
+    },
+    {
+      "name": "Libya",
+      "rank": 110,
+      "code": "LBY"
+    },
+    {
+      "name": "Kazakhstan",
+      "rank": 111,
+      "code": "KAZ"
+    },
+    {
+      "name": "Tanzania",
+      "rank": 112,
+      "code": "TAN"
+    },
+    {
+      "name": "Mauritania",
+      "rank": 113,
+      "code": "MTN"
+    },
+    {
+      "name": "Niger",
+      "rank": 114,
+      "code": "NIG"
+    },
+    {
+      "name": "Lebanon",
+      "rank": 115,
+      "code": "LBN"
+    },
+    {
+      "name": "The Gambia",
+      "rank": 116,
+      "code": "GAM"
+    },
+    {
+      "name": "Sudan",
+      "rank": 117,
+      "code": "SDN"
+    },
+    {
+      "name": "Indonesia",
+      "rank": 118,
+      "code": "IDN"
+    },
+    {
+      "name": "Togo",
+      "rank": 119,
+      "code": "TOG"
+    },
+    {
+      "name": "DPR Korea",
+      "rank": 120,
+      "code": "PRK"
+    },
+    {
+      "name": "Namibia",
+      "rank": 121,
+      "code": "NAM"
+    },
+    {
+      "name": "Sierra Leone",
+      "rank": 122,
+      "code": "SLE"
+    },
+    {
+      "name": "Faroe Islands",
+      "rank": 123,
+      "code": "FRO"
+    },
+    {
+      "name": "Cyprus",
+      "rank": 124,
+      "code": "CYP"
+    },
+    {
+      "name": "Suriname",
+      "rank": 125,
+      "code": "SUR"
+    },
+    {
+      "name": "Azerbaijan",
+      "rank": 126,
+      "code": "AZE"
+    },
+    {
+      "name": "Estonia",
+      "rank": 127,
+      "code": "EST"
+    },
+    {
+      "name": "Rwanda",
+      "rank": 128,
+      "code": "RWA"
+    },
+    {
+      "name": "Malawi",
+      "rank": 129,
+      "code": "MWI"
+    },
+    {
+      "name": "Zimbabwe",
+      "rank": 130,
+      "code": "ZIM"
+    },
+    {
+      "name": "Nicaragua",
+      "rank": 131,
+      "code": "NCA"
+    },
+    {
+      "name": "Guinea-Bissau",
+      "rank": 132,
+      "code": "GNB"
+    },
+    {
+      "name": "Kuwait",
+      "rank": 133,
+      "code": "KUW"
+    },
+    {
+      "name": "Congo",
+      "rank": 134,
+      "code": "CGO"
+    },
+    {
+      "name": "Philippines",
+      "rank": 135,
+      "code": "PHI"
+    },
+    {
+      "name": "Malaysia",
+      "rank": 136,
+      "code": "MAS"
+    },
+    {
+      "name": "Latvia",
+      "rank": 137,
+      "code": "LVA"
+    },
+    {
+      "name": "India",
+      "rank": 138,
+      "code": "IND"
+    },
+    {
+      "name": "Central African Republic",
+      "rank": 139,
+      "code": "CTA"
+    },
+    {
+      "name": "Liberia",
+      "rank": 140,
+      "code": "LBR"
+    },
+    {
+      "name": "Turkmenistan",
+      "rank": 141,
+      "code": "TKM"
+    },
+    {
+      "name": "Burundi",
+      "rank": 142,
+      "code": "BDI"
+    },
+    {
+      "name": "Ethiopia",
+      "rank": 143,
+      "code": "ETH"
+    },
+    {
+      "name": "Dominican Republic",
+      "rank": 144,
+      "code": "DOM"
+    },
+    {
+      "name": "Yemen",
+      "rank": 145,
+      "code": "YEM"
+    },
+    {
+      "name": "Lesotho",
+      "rank": 146,
+      "code": "LES"
+    },
+    {
+      "name": "Botswana",
+      "rank": 147,
+      "code": "BOT"
+    },
+    {
+      "name": "Singapore",
+      "rank": 148,
+      "code": "SGP"
+    },
+    {
+      "name": "Lithuania",
+      "rank": 149,
+      "code": "LTU"
+    },
+    {
+      "name": "Guyana",
+      "rank": 150,
+      "code": "GUY"
+    },
+    {
+      "name": "New Caledonia",
+      "rank": 151,
+      "code": "NCL"
+    },
+    {
+      "name": "St Kitts and Nevis",
+      "rank": 152,
+      "code": "SKN"
+    },
+    {
+      "name": "Solomon Islands",
+      "rank": 153,
+      "code": "SOL"
+    },
+    {
+      "name": "Puerto Rico",
+      "rank": 154,
+      "code": "PUR"
+    },
+    {
+      "name": "Fiji",
+      "rank": 155,
+      "code": "FIJ"
+    },
+    {
+      "name": "Hong Kong, China",
+      "rank": 156,
+      "code": "HKG"
+    },
+    {
+      "name": "Tahiti",
+      "rank": 157,
+      "code": "TAH"
+    },
+    {
+      "name": "Myanmar",
+      "rank": 158,
+      "code": "MYA"
+    },
+    {
+      "name": "Moldova",
+      "rank": 159,
+      "code": "MDA"
+    },
+    {
+      "name": "Vanuatu",
+      "rank": 160,
+      "code": "VAN"
+    },
+    {
+      "name": "Malta",
+      "rank": 161,
+      "code": "MLT"
+    },
+    {
+      "name": "Antigua and Barbuda",
+      "rank": 162,
+      "code": "ATG"
+    },
+    {
+      "name": "Grenada",
+      "rank": 163,
+      "code": "GRN"
+    },
+    {
+      "name": "Cuba",
+      "rank": 164,
+      "code": "CUB"
+    },
+    {
+      "name": "Eswatini",
+      "rank": 165,
+      "code": "SWZ"
+    },
+    {
+      "name": "St Lucia",
+      "rank": 166,
+      "code": "LCA"
+    },
+    {
+      "name": "Bermuda",
+      "rank": 167,
+      "code": "BER"
+    },
+    {
+      "name": "Papua New Guinea",
+      "rank": 168,
+      "code": "PNG"
+    },
+    {
+      "name": "South Sudan",
+      "rank": 169,
+      "code": "SSD"
+    },
+    {
+      "name": "St Vincent and the Grenadines",
+      "rank": 170,
+      "code": "VIN"
+    },
+    {
+      "name": "Afghanistan",
+      "rank": 171,
+      "code": "AFG"
+    },
+    {
+      "name": "Andorra",
+      "rank": 172,
+      "code": "AND"
+    },
+    {
+      "name": "Maldives",
+      "rank": 173,
+      "code": "MDV"
+    },
+    {
+      "name": "Chinese Taipei",
+      "rank": 174,
+      "code": "TPE"
+    },
+    {
+      "name": "Cambodia",
+      "rank": 175,
+      "code": "CAM"
+    },
+    {
+      "name": "Montserrat",
+      "rank": 176,
+      "code": "MSR"
+    },
+    {
+      "name": "Nepal",
+      "rank": 177,
+      "code": "NEP"
+    },
+    {
+      "name": "Mauritius",
+      "rank": 178,
+      "code": "MRI"
+    },
+    {
+      "name": "Barbados",
+      "rank": 179,
+      "code": "BRB"
+    },
+    {
+      "name": "Belize",
+      "rank": 180,
+      "code": "BLZ"
+    },
+    {
+      "name": "Bangladesh",
+      "rank": 181,
+      "code": "BAN"
+    },
+    {
+      "name": "Dominica",
+      "rank": 182,
+      "code": "DMA"
+    },
+    {
+      "name": "Chad",
+      "rank": 183,
+      "code": "CHA"
+    },
+    {
+      "name": "Eritrea",
+      "rank": 184,
+      "code": "ERI"
+    },
+    {
+      "name": "Laos",
+      "rank": 185,
+      "code": "LAO"
+    },
+    {
+      "name": "Cook Islands",
+      "rank": 186,
+      "code": "COK"
+    },
+    {
+      "name": "Sri Lanka",
+      "rank": 187,
+      "code": "SRI"
+    },
+    {
+      "name": "Samoa",
+      "rank": 188,
+      "code": "SAM"
+    },
+    {
+      "name": "Aruba",
+      "rank": 189,
+      "code": "ARU"
+    },
+    {
+      "name": "Mongolia",
+      "rank": 190,
+      "code": "MNG"
+    },
+    {
+      "name": "American Samoa",
+      "rank": 191,
+      "code": "ASA"
+    },
+    {
+      "name": "Bhutan",
+      "rank": 192,
+      "code": "BHU"
+    },
+    {
+      "name": "Macau",
+      "rank": 193,
+      "code": "MAC"
+    },
+    {
+      "name": "Brunei Darussalam",
+      "rank": 194,
+      "code": "BRU"
+    },
+    {
+      "name": "São Tomé and Príncipe",
+      "rank": 195,
+      "code": "STP"
+    },
+    {
+      "name": "Djibouti",
+      "rank": 196,
+      "code": "DJI"
+    },
+    {
+      "name": "Cayman Islands",
+      "rank": 197,
+      "code": "CAY"
+    },
+    {
+      "name": "Pakistan",
+      "rank": 198,
+      "code": "PAK"
+    },
+    {
+      "name": "Somalia",
+      "rank": 199,
+      "code": "SOM"
+    },
+    {
+      "name": "Tonga",
+      "rank": 200,
+      "code": "TGA"
+    },
+    {
+      "name": "Timor-Leste",
+      "rank": 201,
+      "code": "TLS"
+    },
+    {
+      "name": "Gibraltar",
+      "rank": 202,
+      "code": "GIB"
+    },
+    {
+      "name": "Guam",
+      "rank": 203,
+      "code": "GUM"
+    },
+    {
+      "name": "Seychelles",
+      "rank": 204,
+      "code": "SEY"
+    },
+    {
+      "name": "Turks and Caicos Islands",
+      "rank": 205,
+      "code": "TCA"
+    },
+    {
+      "name": "Liechtenstein",
+      "rank": 206,
+      "code": "LIE"
+    },
+    {
+      "name": "Bahamas",
+      "rank": 207,
+      "code": "BAH"
+    },
+    {
+      "name": "US Virgin Islands",
+      "rank": 208,
+      "code": "VIR"
+    },
+    {
+      "name": "British Virgin Islands",
+      "rank": 209,
+      "code": "VGB"
+    },
+    {
+      "name": "Anguilla",
+      "rank": 210,
+      "code": "AIA"
+    },
+    {
+      "name": "San Marino",
+      "rank": 211,
+      "code": "SMR"
+    }
+  ],
+  "coverage": "211 of 211 entries of key field:fifa-rankings:men listed (0 with no name); one KV value read, no vendor request"
+}
