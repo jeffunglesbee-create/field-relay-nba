@@ -1,0 +1,242 @@
+{
+  "at": "2026-12-12T22:02:06.303Z",
+  "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
+  "date": "2026-12-05",
+  "ctx": {
+    "espnCount": 5,
+    "keyPresent": true
+  },
+  "ok": true,
+  "checks": [
+    {
+      "id": "cfb-200",
+      "ok": true,
+      "detail": "status 200, games 5"
+    },
+    {
+      "id": "cfb-matches-espn",
+      "ok": true,
+      "detail": "relay 5 games (5 distinct ids), ESPN 5"
+    },
+    {
+      "id": "cfb-team-ids",
+      "ok": true,
+      "detail": "10 of 10 sides carry a digit-string teamId, every side has the key: true"
+    },
+    {
+      "id": "cfbd-values",
+      "ok": true,
+      "detail": "cfbd {\"ok\":true,\"season\":2026,\"at\":\"2026-12-12T17:04:45.750Z\",\"source\":\"api.collegefootballdata.com\",\"credit\":\"Data provided by CollegeFootballData.com.\",\"sides\":10,\"joined\":10}; sides 10, with values 10, null 0, all four numbers 10, shape ok true"
+    },
+    {
+      "id": "cfbd-all-fields",
+      "ok": true,
+      "detail": "checked 10 of 10 sides; sides holding each file: elo 10, srs 10, sp 10, fpi 10, core 10, wepa 10; 0 problem(s)"
+    },
+    {
+      "id": "cfbd-second-read",
+      "ok": true,
+      "detail": "second read status 200, cfbd {\"ok\":true,\"season\":2026,\"at\":\"2026-12-12T17:04:45.750Z\",\"source\":\"api.collegefootballdata.com\",\"credit\":\"Data provided by CollegeFootballData.com.\",\"sides\":10,\"joined\":10}, same values: true"
+    },
+    {
+      "id": "nfl-untouched",
+      "ok": true,
+      "detail": "nfl status 200, games 0, an nfl board with cfbd or teamId: false"
+    },
+    {
+      "id": "cfbd-route-gone",
+      "ok": true,
+      "detail": "GET /cfbd/ratings/elo: status 403, x-relay-error=path-not-whitelisted, body is the catch-all line"
+    },
+    {
+      "id": "key-in-no-response",
+      "ok": true,
+      "detail": "the key appears in: no response"
+    }
+  ],
+  "envelope": {
+    "ok": true,
+    "season": 2026,
+    "at": "2026-12-12T17:04:45.750Z",
+    "source": "api.collegefootballdata.com",
+    "credit": "Data provided by CollegeFootballData.com.",
+    "sides": 10,
+    "joined": 10
+  },
+  "firstThreeGames": [
+    {
+      "id": "espn:401869545",
+      "home": {
+        "name": "Georgia Bulldogs",
+        "teamId": "61",
+        "cfbd": {
+          "elo": 2287,
+          "spRating": 36,
+          "spRank": 1,
+          "fpi": 30.756,
+          "conference": "SEC",
+          "ratings": {
+            "elo": 2,
+            "srs": 4,
+            "sp": 31,
+            "fpi": 14,
+            "core": 9,
+            "wepa": 29
+          }
+        }
+      },
+      "away": {
+        "name": "Texas Longhorns",
+        "teamId": "251",
+        "cfbd": {
+          "elo": 1996,
+          "spRating": 23,
+          "spRank": 9,
+          "fpi": 24.383,
+          "conference": "SEC",
+          "ratings": {
+            "elo": 2,
+            "srs": 4,
+            "sp": 31,
+            "fpi": 14,
+            "core": 9,
+            "wepa": 29
+          }
+        }
+      }
+    },
+    {
+      "id": "espn:401858318",
+      "home": {
+        "name": "Miami Hurricanes",
+        "teamId": "2390",
+        "cfbd": {
+          "elo": 1999,
+          "spRating": 24.7,
+          "spRank": 5,
+          "fpi": 23.989,
+          "conference": "ACC",
+          "ratings": {
+            "elo": 2,
+            "srs": 4,
+            "sp": 31,
+            "fpi": 14,
+            "core": 9,
+            "wepa": 29
+          }
+        }
+      },
+      "away": {
+        "name": "Wake Forest Demon Deacons",
+        "teamId": "154",
+        "cfbd": {
+          "elo": 2016,
+          "spRating": 25.4,
+          "spRank": 2,
+          "fpi": 21.386,
+          "conference": "ACC",
+          "ratings": {
+            "elo": 2,
+            "srs": 4,
+            "sp": 31,
+            "fpi": 14,
+            "core": 9,
+            "wepa": 29
+          }
+        }
+      }
+    },
+    {
+      "id": "espn:401869534",
+      "home": {
+        "name": "Indiana Hoosiers",
+        "teamId": "84",
+        "cfbd": {
+          "elo": 2046,
+          "spRating": 22.9,
+          "spRank": 10,
+          "fpi": 21.009,
+          "conference": "Big Ten",
+          "ratings": {
+            "elo": 2,
+            "srs": 4,
+            "sp": 31,
+            "fpi": 14,
+            "core": 9,
+            "wepa": 29
+          }
+        }
+      },
+      "away": {
+        "name": "UCLA Bruins",
+        "teamId": "26",
+        "cfbd": {
+          "elo": 1663,
+          "spRating": 15.5,
+          "spRank": 21,
+          "fpi": 10.045,
+          "conference": "Big Ten",
+          "ratings": {
+            "elo": 2,
+            "srs": 4,
+            "sp": 31,
+            "fpi": 14,
+            "core": 9,
+            "wepa": 29
+          }
+        }
+      }
+    }
+  ],
+  "responses": {
+    "v2": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-field-kind": "upstream",
+        "x-field-manifest": "2026-12-12T02:57:42.805Z",
+        "x-field-route": "/v2/games",
+        "x-field-served-at": "2026-12-12T22:02:05.698Z",
+        "x-field-source": "aflapi.afl.com.au + api-web.nhle.com + api.collegebasketballdata.com + api.collegefootballdata.com + api.squiggle.com.au + api.the-odds-api.com + d1:ARCHIVE_DB + d1:WC2026_DB + do:BRACKET_DO + do:GAME_DO + espn-primary-forced-failure.invalid + kaliaflstats.com + kv:FIELD_JOURNALISM + kv:JOURNALISM_QUEUE + r2:FIELD_DATA + site.api.espn.com + sports.bzzoiro.com"
+      },
+      "bytes": 23074
+    },
+    "v2b": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-field-kind": "upstream",
+        "x-field-manifest": "2026-12-12T02:57:42.805Z",
+        "x-field-route": "/v2/games",
+        "x-field-served-at": "2026-12-12T22:02:05.937Z",
+        "x-field-source": "aflapi.afl.com.au + api-web.nhle.com + api.collegebasketballdata.com + api.collegefootballdata.com + api.squiggle.com.au + api.the-odds-api.com + d1:ARCHIVE_DB + d1:WC2026_DB + do:BRACKET_DO + do:GAME_DO + espn-primary-forced-failure.invalid + kaliaflstats.com + kv:FIELD_JOURNALISM + kv:JOURNALISM_QUEUE + r2:FIELD_DATA + site.api.espn.com + sports.bzzoiro.com"
+      },
+      "bytes": 23074
+    },
+    "nfl": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-field-kind": "upstream",
+        "x-field-manifest": "2026-12-12T02:57:42.805Z",
+        "x-field-route": "/v2/games",
+        "x-field-served-at": "2026-12-12T22:02:06.178Z",
+        "x-field-source": "aflapi.afl.com.au + api-web.nhle.com + api.collegebasketballdata.com + api.collegefootballdata.com + api.squiggle.com.au + api.the-odds-api.com + d1:ARCHIVE_DB + d1:WC2026_DB + do:BRACKET_DO + do:GAME_DO + espn-primary-forced-failure.invalid + kaliaflstats.com + kv:FIELD_JOURNALISM + kv:JOURNALISM_QUEUE + r2:FIELD_DATA + site.api.espn.com + sports.bzzoiro.com"
+      },
+      "bytes": 94
+    },
+    "cfbdRoute": {
+      "status": 403,
+      "headers": {
+        "content-type": "text/plain;charset=UTF-8",
+        "x-field-kind": "unmapped",
+        "x-field-manifest": "2026-12-12T02:57:42.805Z",
+        "x-field-route": "/cfbd/ratings/elo",
+        "x-field-served-at": "2026-12-12T22:02:06.220Z",
+        "x-field-source": "unmapped",
+        "x-relay-error": "path-not-whitelisted"
+      },
+      "bytes": 16
+    }
+  }
+}

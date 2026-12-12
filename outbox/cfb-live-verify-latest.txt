@@ -1,13 +1,13 @@
-relay https://field-relay-nba.jeffunglesbee.workers.dev  date 2026-12-12
-  PASS  cfb-200                status 200, games 1
-  PASS  cfb-matches-espn       relay 1 games (1 distinct ids), ESPN 1
-  PASS  cfb-team-ids           2 of 2 sides carry a digit-string teamId, every side has the key: true
-  PASS  cfbd-values            cfbd {"ok":true,"season":2026,"at":"2026-12-12T17:04:45.750Z","source":"api.collegefootballdata.com","credit":"Data provided by CollegeFootballData.com.","sides":2,"joined":2}; sides 2, with values 2, null 0, all four numbers 2, shape ok true
-  PASS  cfbd-all-fields        checked 2 of 2 sides; sides holding each file: elo 2, srs 2, sp 2, fpi 2, core 2, wepa 2; 0 problem(s)
-  PASS  cfbd-second-read       second read status 200, cfbd {"ok":true,"season":2026,"at":"2026-12-12T17:04:45.750Z","source":"api.collegefootballdata.com","credit":"Data provided by CollegeFootballData.com.","sides":2,"joined":2}, same values: true
+relay https://field-relay-nba.jeffunglesbee.workers.dev  date 2026-12-05
+  PASS  cfb-200                status 200, games 5
+  PASS  cfb-matches-espn       relay 5 games (5 distinct ids), ESPN 5
+  PASS  cfb-team-ids           10 of 10 sides carry a digit-string teamId, every side has the key: true
+  PASS  cfbd-values            cfbd {"ok":true,"season":2026,"at":"2026-12-12T17:04:45.750Z","source":"api.collegefootballdata.com","credit":"Data provided by CollegeFootballData.com.","sides":10,"joined":10}; sides 10, with values 10, null 0, all four numbers 10, shape ok true
+  PASS  cfbd-all-fields        checked 10 of 10 sides; sides holding each file: elo 10, srs 10, sp 10, fpi 10, core 10, wepa 10; 0 problem(s)
+  PASS  cfbd-second-read       second read status 200, cfbd {"ok":true,"season":2026,"at":"2026-12-12T17:04:45.750Z","source":"api.collegefootballdata.com","credit":"Data provided by CollegeFootballData.com.","sides":10,"joined":10}, same values: true
   PASS  nfl-untouched          nfl status 200, games 0, an nfl board with cfbd or teamId: false
   PASS  cfbd-route-gone        GET /cfbd/ratings/elo: status 403, x-relay-error=path-not-whitelisted, body is the catch-all line
   PASS  key-in-no-response     the key appears in: no response
-COVERAGE: 9 checks over 4 relay responses (cfb board twice, nfl board once) for ONE day (2026-12-12) and one ESPN read of the same day; 1 ESPN events. NOT covered: another day, the vendor's own numbers (what Elo, SP+ or FPI should be for a team), the join for a team that is not on this day's board, and the 90% floor's cause for any one unjoined side.
+COVERAGE: 9 checks over 4 relay responses (cfb board twice, nfl board once) for ONE day (2026-12-05) and one ESPN read of the same day; 5 ESPN events. NOT covered: another day, the vendor's own numbers (what Elo, SP+ or FPI should be for a team), the join for a team that is not on this day's board, and the 90% floor's cause for any one unjoined side.
 9 of 9 passed.
-wrote outbox/cfb-live-verify-20261212T215904Z.json
+wrote outbox/cfb-live-verify-20261212T220206Z.json
