@@ -1,0 +1,98 @@
+name: Register the live PAT's hash at zero (RELAY_GH_PAT)
+
+# Dispatch-only, NO schedule. docs/CC-CMD-2026-12-12-pat-regenerated-install.md, task 6.
+# The owner regenerated the classic token "FIELD Deploy" and installed the new value as the Actions secret RELAY_GH_PAT (pat-identity-probe.yml run
+# 48985343253 read it live: HTTP 200, scopes repo and workflow, expiry 2027-06-12). Only this runner can read that value, so only this runner can file its
+# SHA-256 in docs/exposed-secrets.sha256 at ZERO occurrences, which is what makes it impossible to commit the literal later (check-exposed-secrets.mjs).
+# The old value's hash is already there at zero (dead-pat-history-scan.yml).
+#
+# THE GATE is enforced inside scripts/register-secret-hash.mjs, not in this file: a fresh GET /user must answer 200 with the verdict DIFFERENT-PROFILE
+# (pat-identity-probe.mjs, isLiveRecord). A dead value, the exposed profile still authenticating, an inconclusive probe, an empty value: nothing is
+# written and the run goes red.
+#
+# TWO INSTRUMENTS, AND WHAT EACH CAN SAY. (1) The checker (check-exposed-secrets.mjs) run on this runner's checkout AFTER the line is in: it hashes every
+# whitespace- or quote-delimited token of every file and counts the new hash (it must be 0). It is the RATCHET that keeps the literal out from now on,
+# and it is token-bounded: MEASURED 2026-12-12 with a stand-in value, it finds a bare token, a quoted value, `Authorization: token V`, JSON and a
+# markdown link, and it MISSES `KEY=V`, `https://user:V@host` (the form the pre-Rule-80 clones used), `key:V` and a value followed by a full stop.
+# So its zero is not a proof of absence (docs/CC-CMD-2026-12-12-pat-regenerated-install.md, task 6b). (2) The history scan of the five repositories
+# (secret-history-scan.mjs, the same instrument as dead-pat-history-scan.yml) searches every ref's patch text for the literal as a SUBSTRING, which
+# also covers every line of every tracked file (each was added by some commit): that is the proof of absence. The registry line is committed ONLY if (1)
+# passes; if it does not, the file is restored and the run is red, because a registry line that reddens main is worse than the leak it reports.
+# Rule 90: all four instruments run their self-test and their mutation harness first (pat-identity-probe 20 mutants; register-secret-hash 13;
+# secret-history-scan 16). Coverage (Rule 91) is in each artifact: this repository's copy of ONE secret; objects no ref reaches, issue and PR text,
+# Actions logs, Drive and chat history are NOT covered.
+# Exit codes: 0 gate open, registered (or already registered), tree clean, history clean; non-zero otherwise.
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+# One run at a time: every run writes fixed-name artifacts under outbox/new-pat-*.
+concurrency:
+  group: register-pat-hash
+  cancel-in-progress: false
+
+jobs:
+  register:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: The instruments prove themselves first
+        run: |
+          node scripts/pat-identity-probe.mjs --self-test
+          node scripts/mutate-pat-identity-probe.mjs
+          node scripts/register-secret-hash.mjs --self-test
+          node scripts/mutate-register-secret-hash.mjs
+          node scripts/secret-history-scan.mjs --self-test
+          node scripts/mutate-secret-history-scan.mjs
+      - name: The probe - what does GitHub say about the value now?
+        id: gate
+        env:
+          RELAY_GH_PAT: ${{ secrets.RELAY_GH_PAT }}
+        run: |
+          mkdir -p outbox
+          STAMP=$(date -u +%Y%m%dT%H%M%SZ)
+          echo "stamp=$STAMP" >> "$GITHUB_OUTPUT"
+          rc=0
+          node scripts/pat-identity-probe.mjs --env RELAY_GH_PAT --json "outbox/new-pat-probe-$STAMP.json" || rc=$?
+          echo "probe exit code $rc (0 dead or a different profile, 3 the exposed profile still authenticates, 1 inconclusive); the register step decides from the record, not from this code"
+      - name: Register the hash (the gate is inside the script)
+        id: register
+        env:
+          RELAY_GH_PAT: ${{ secrets.RELAY_GH_PAT }}
+        run: |
+          STAMP="${{ steps.gate.outputs.stamp }}"
+          LABEL="RELAY_GH_PAT (classic PAT \"FIELD Deploy\", regenerated 2026-12-12 and installed that day; hash taken by a runner from the repository secret at ${STAMP} after GitHub answered 200 to it, outbox/new-pat-hash-latest.txt)"
+          node scripts/register-secret-hash.mjs --env RELAY_GH_PAT --gate "outbox/new-pat-probe-${STAMP}.json" \
+            --registry docs/exposed-secrets.sha256 --label "$LABEL" 2>&1 | tee outbox/new-pat-hash-latest.txt
+          exit ${PIPESTATUS[0]}
+      - name: Does the registered hash find the value anywhere in this checkout?
+        id: check
+        run: |
+          node scripts/check-exposed-secrets.mjs 2>&1 | tee outbox/new-pat-check-latest.txt
+          exit ${PIPESTATUS[0]}
+      - name: Scan the history of all five repositories for the new value
+        env:
+          RELAY_GH_PAT: ${{ secrets.RELAY_GH_PAT }}
+        run: |
+          node scripts/secret-history-scan.mjs --env RELAY_GH_PAT --owner jeffunglesbee-create \
+            --repos field-relay-nba,field-laboratory,field-tonight,jubilant-bassoon,field-playground \
+            --json "outbox/new-pat-history-scan-${{ steps.gate.outputs.stamp }}.json" 2>&1 | tee outbox/new-pat-history-scan-latest.txt
+          exit ${PIPESTATUS[0]}
+      - name: Do not commit a registry line the checker did not pass
+        if: always() && steps.check.outcome != 'success'
+        run: git checkout -- docs/exposed-secrets.sha256
+      # The repo's one commit-with-retry loop (scripts/probe-commit-retry.sh). A pathspec that matches no file is skipped, so a run that stopped at the gate commits what exists.
+      - name: Commit the registry line and the artifacts
+        if: always()
+        env:
+          PROBE_AUTHOR_NAME: register-pat-hash
+          PROBE_AUTHOR_EMAIL: actions@github.com
+          PROBE_PATHS: docs/exposed-secrets.sha256 outbox/new-pat-probe-*.json outbox/new-pat-hash-latest.txt outbox/new-pat-check-latest.txt outbox/new-pat-history-scan-latest.txt outbox/new-pat-history-scan-*.json
+        run: |
+          bash scripts/probe-commit-retry.sh "probe: new PAT hash registered at zero (RELAY_GH_PAT)"

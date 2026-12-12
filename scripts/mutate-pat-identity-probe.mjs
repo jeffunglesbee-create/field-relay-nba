@@ -34,6 +34,11 @@ const MUTANTS = [
   ['the dead-value gate opens on anything but DEAD', "return record.verdict === 'DEAD';", "return record.verdict !== 'DEAD';"],
   ['the dead-value gate opens on any verdict that starts with D (DIFFERENT-PROFILE)', "return record.verdict === 'DEAD';", "return record.verdict.startsWith('D');"],
   ['the dead-value gate no longer rejects a record with no verdict', "typeof record.verdict !== 'string') throw", "false) throw"],
+  ['the live-value gate opens on any 200 (MATCHES-EXPOSED-PROFILE included)', "return record.verdict === 'DIFFERENT-PROFILE' && record.status === 200;", "return record.status === 200;"],
+  ['the live-value gate also opens on MATCHES-EXPOSED-PROFILE', "return record.verdict === 'DIFFERENT-PROFILE' && record.status === 200;", "return (record.verdict === 'DIFFERENT-PROFILE' || record.verdict === 'MATCHES-EXPOSED-PROFILE') && record.status === 200;"],
+  ['the live-value gate no longer requires a 200', "return record.verdict === 'DIFFERENT-PROFILE' && record.status === 200;", "return record.verdict === 'DIFFERENT-PROFILE';"],
+  ['the live-value gate is inverted', "return record.verdict === 'DIFFERENT-PROFILE' && record.status === 200;", "return record.verdict !== 'DIFFERENT-PROFILE' && record.status === 200;"],
+  ['the live-value gate no longer rejects a record whose status is not a number', "typeof record.status !== 'number') throw", "false) throw"],
 ];
 
 function selfTestOn(file) {

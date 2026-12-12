@@ -31,6 +31,7 @@
 // Usage:  node scripts/pat-identity-probe.mjs [--env NAME] [--json FILE]      the probe
 //         node scripts/pat-identity-probe.mjs --require-dead FILE             exit 0 only if that probe record says DEAD (4 if not, 1 if unreadable)
 //         node scripts/pat-identity-probe.mjs --self-test                      the proof
+// isLiveRecord() is exported for scripts/register-secret-hash.mjs, which imports it (no CLI flag of its own).
 
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -110,6 +111,15 @@ export function scrub(text, secret) {
 export function isDeadRecord(record) {
   if (record === null || typeof record !== 'object' || typeof record.verdict !== 'string') throw new Error('not a probe record: it has no verdict');
   return record.verdict === 'DEAD';
+}
+
+// isLiveRecord(): the gate register-secret-hash.mjs stands on, the mirror of isDeadRecord. A value may be filed as "the NEW secret" only if a
+// fresh GET /user answered 200 AND the verdict is DIFFERENT-PROFILE. MATCHES-EXPOSED-PROFILE is also a 200 and is shut on purpose: a live token
+// with the exposed profile may be the old value still authenticating, and the file must never call that the new one. A record without a verdict
+// and a numeric status is an error and not a "no" (a truncated or wrong file cannot read as a clean answer either way).
+export function isLiveRecord(record) {
+  if (record === null || typeof record !== 'object' || typeof record.verdict !== 'string' || typeof record.status !== 'number') throw new Error('not a probe record: it needs a text verdict and a numeric status');
+  return record.verdict === 'DIFFERENT-PROFILE' && record.status === 200;
 }
 
 // probe(): one GET, with the fetch function passed in so the self-test can drive it.
@@ -228,6 +238,18 @@ async function selfTest() {
     let threw = false;
     try { isDeadRecord(bad); } catch (e) { threw = true; }
     check(`E12e ${name} is an error, not a no`, threw, 'returned an answer');
+  }
+
+  // E13 the live-value gate: only a 200 whose verdict is DIFFERENT-PROFILE opens it
+  check('E13a a 200 DIFFERENT-PROFILE opens the gate', isLiveRecord({ verdict: 'DIFFERENT-PROFILE', status: 200 }) === true, 'closed');
+  check('E13b MATCHES-EXPOSED-PROFILE keeps it shut (the old value still authenticating is never filed as the new one)', isLiveRecord({ verdict: 'MATCHES-EXPOSED-PROFILE', status: 200 }) === false, 'open');
+  check('E13c DEAD keeps it shut', isLiveRecord({ verdict: 'DEAD', status: 401 }) === false, 'open');
+  check('E13d INCONCLUSIVE keeps it shut', isLiveRecord({ verdict: 'INCONCLUSIVE', status: 503 }) === false, 'open');
+  check('E13e DIFFERENT-PROFILE without a 200 keeps it shut', isLiveRecord({ verdict: 'DIFFERENT-PROFILE', status: 403 }) === false, 'open');
+  for (const [name, bad] of [['an empty object', {}], ['null', null], ['a verdict with no status', { verdict: 'DIFFERENT-PROFILE' }], ['a status that is text', { verdict: 'DIFFERENT-PROFILE', status: '200' }]]) {
+    let threw = false;
+    try { isLiveRecord(bad); } catch (e) { threw = true; }
+    check(`E13f ${name} is an error, not a no`, threw, 'returned an answer');
   }
 
   // E11 the output states its own coverage
