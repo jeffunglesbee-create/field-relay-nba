@@ -1,0 +1,90 @@
+name: Dead PAT - hash and git-history scan (RELAY_GH_PAT)
+
+# Dispatch-only, NO schedule. A one-shot measurement (2026-12-12), time-limited by its own subject: the owner regenerated the classic token
+# "FIELD Deploy" (so the old value is dead, GitHub answers 401 to it: pat-identity-probe.yml runs 48938426719 and 48975280294) and has not yet
+# installed the new value in this repository. Until they do, the Actions secret RELAY_GH_PAT still holds the OLD value, and this runner is the only
+# place on earth that can read it: GitHub no longer shows it, and the owner never had it written down. Two questions only that value can answer:
+#   1. Is its literal anywhere in the git history of the five FIELD repositories? (They are public. scripts/secret-history-scan.mjs, the same
+#      instrument as the CBBD key's scan; a hit names a commit, a path and a spelling, never a line of the history or any spelling of the value.)
+#   2. What is its SHA-256, for docs/exposed-secrets.sha256 at zero, so the literal can never be committed? (The hash of a revoked token; the value
+#      is never printed.)
+# THE GATE: nothing is hashed or scanned unless a fresh GET /user on the value answers DEAD (scripts/pat-identity-probe.mjs --require-dead). If the
+# owner has already installed the new value, the secret is live, the gate stays shut, the run goes red on purpose and says so: a live token must
+# not be filed as "the exposed one".
+# Rule 90: both instruments run their self-test and their mutation harness first (pat-identity-probe 15 mutants; secret-history-scan 16).
+# Coverage (Rule 91) is in each artifact: this repository's copy of ONE secret; not the Courier Worker, not other repos' secrets, not objects no ref reaches.
+# Exit codes: 0 gate open, scanned everything, no hit; 3 a hit; 1 the gate shut, an error or an incomplete scan.
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+# One run at a time: every run writes fixed-name artifacts under outbox/dead-pat-*.
+concurrency:
+  group: dead-pat-history-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: The instruments prove themselves first
+        run: |
+          node scripts/pat-identity-probe.mjs --self-test
+          node scripts/mutate-pat-identity-probe.mjs
+          node scripts/secret-history-scan.mjs --self-test
+          node scripts/mutate-secret-history-scan.mjs
+      - name: The gate - does GitHub say the value is dead?
+        id: gate
+        env:
+          RELAY_GH_PAT: ${{ secrets.RELAY_GH_PAT }}
+        run: |
+          mkdir -p outbox
+          STAMP=$(date -u +%Y%m%dT%H%M%SZ)
+          echo "stamp=$STAMP" >> "$GITHUB_OUTPUT"
+          rc=0
+          node scripts/pat-identity-probe.mjs --env RELAY_GH_PAT --json "outbox/dead-pat-probe-$STAMP.json" || rc=$?
+          echo "probe exit code $rc (0 dead or a different profile, 3 the exposed profile still authenticates, 1 inconclusive)"
+          if node scripts/pat-identity-probe.mjs --require-dead "outbox/dead-pat-probe-$STAMP.json"; then
+            echo "dead=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "dead=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: SHA-256 of the dead value (never the value)
+        if: steps.gate.outputs.dead == 'true'
+        env:
+          RELAY_GH_PAT: ${{ secrets.RELAY_GH_PAT }}
+        run: |
+          H=$(printf '%s' "$RELAY_GH_PAT" | sha256sum | cut -d' ' -f1)
+          printf 'sha256 of the dead RELAY_GH_PAT value (the gate said DEAD at %s): %s\n' "${{ steps.gate.outputs.stamp }}" "$H" | tee outbox/dead-pat-hash-latest.txt
+      - name: Scan the history of all five repositories for the dead value
+        if: steps.gate.outputs.dead == 'true'
+        env:
+          RELAY_GH_PAT: ${{ secrets.RELAY_GH_PAT }}
+        run: |
+          node scripts/secret-history-scan.mjs --env RELAY_GH_PAT --owner jeffunglesbee-create \
+            --repos field-relay-nba,field-laboratory,field-tonight,jubilant-bassoon,field-playground \
+            --json "outbox/dead-pat-history-scan-${{ steps.gate.outputs.stamp }}.json" 2>&1 | tee outbox/dead-pat-history-scan-latest.txt
+          exit ${PIPESTATUS[0]}
+      - name: The gate stayed shut - say so, and go red
+        if: steps.gate.outputs.dead != 'true'
+        run: |
+          printf 'NOT RUN: the probe record does not say DEAD, so nothing was hashed or scanned. A live value must not be filed as the exposed one. See outbox/dead-pat-probe-%s.json.\n' "${{ steps.gate.outputs.stamp }}" | tee outbox/dead-pat-history-scan-latest.txt
+          printf 'not computed: the gate stayed shut\n' > outbox/dead-pat-hash-latest.txt
+          printf '{"ran":false,"why":"the probe record did not say DEAD"}\n' > "outbox/dead-pat-history-scan-${{ steps.gate.outputs.stamp }}.json"
+          exit 1
+      # The repo's one commit-with-retry loop (scripts/probe-commit-retry.sh), as the other runner probes call it. Every pathspec below matches a file in both cases.
+      - name: Commit the artifacts
+        if: always()
+        env:
+          PROBE_AUTHOR_NAME: dead-pat-history-scan
+          PROBE_AUTHOR_EMAIL: actions@github.com
+          PROBE_PATHS: outbox/dead-pat-probe-*.json outbox/dead-pat-hash-latest.txt outbox/dead-pat-history-scan-latest.txt outbox/dead-pat-history-scan-*.json
+        run: |
+          bash scripts/probe-commit-retry.sh "probe: dead PAT hash and history scan (RELAY_GH_PAT)"

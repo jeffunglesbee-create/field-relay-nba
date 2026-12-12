@@ -31,6 +31,9 @@ const MUTANTS = [
   ['the value is printed as the class', 'valueClass: classOfValue(secret),', 'valueClass: secret,'],
   ['the COVERAGE line is dropped', "    'COVERAGE             checked 1 secret", "    'checked 1 secret"],
   ['the prefix table calls a fine-grained token classic', "['github_pat_', 'fine-grained personal access token'],", "['github_pat_', 'classic personal access token'],"],
+  ['the dead-value gate opens on anything but DEAD', "return record.verdict === 'DEAD';", "return record.verdict !== 'DEAD';"],
+  ['the dead-value gate opens on any verdict that starts with D (DIFFERENT-PROFILE)', "return record.verdict === 'DEAD';", "return record.verdict.startsWith('D');"],
+  ['the dead-value gate no longer rejects a record with no verdict', "typeof record.verdict !== 'string') throw", "false) throw"],
 ];
 
 function selfTestOn(file) {

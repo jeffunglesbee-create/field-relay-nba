@@ -29,6 +29,7 @@
 // still authenticates (red on purpose); 1 inconclusive (missing value, network failure, odd status).
 //
 // Usage:  node scripts/pat-identity-probe.mjs [--env NAME] [--json FILE]      the probe
+//         node scripts/pat-identity-probe.mjs --require-dead FILE             exit 0 only if that probe record says DEAD (4 if not, 1 if unreadable)
 //         node scripts/pat-identity-probe.mjs --self-test                      the proof
 
 import fs from 'node:fs';
@@ -102,6 +103,13 @@ export function verdict(f) {
 export function scrub(text, secret) {
   if (secret.length === 0) return text;
   return text.split(secret).join('[value removed]');
+}
+
+// isDeadRecord(): the gate the dead-value workflow stands on. A probe record (the --json file) says DEAD or it does not; a file that
+// is not a probe record is an error and not a "no", so a truncated or wrong file cannot read as a clean answer either way.
+export function isDeadRecord(record) {
+  if (record === null || typeof record !== 'object' || typeof record.verdict !== 'string') throw new Error('not a probe record: it has no verdict');
+  return record.verdict === 'DEAD';
 }
 
 // probe(): one GET, with the fetch function passed in so the self-test can drive it.
@@ -211,6 +219,17 @@ async function selfTest() {
   // E10 prefix classes, and only classes
   check('E10 prefix table', classOfValue('ghp_x') === 'classic personal access token' && classOfValue('github_pat_x') === 'fine-grained personal access token' && classOfValue('zzz') === 'unrecognised format', 'wrong class');
 
+  // E12 the dead-value gate: only the verdict DEAD opens it, and a file that is not a probe record is an error
+  check('E12a DEAD opens the gate', isDeadRecord({ verdict: 'DEAD' }) === true, 'closed');
+  check('E12b MATCHES-EXPOSED-PROFILE keeps it shut (a live token is never filed as the dead one)', isDeadRecord({ verdict: 'MATCHES-EXPOSED-PROFILE' }) === false, 'open');
+  check('E12c DIFFERENT-PROFILE keeps it shut', isDeadRecord({ verdict: 'DIFFERENT-PROFILE' }) === false, 'open');
+  check('E12d INCONCLUSIVE keeps it shut', isDeadRecord({ verdict: 'INCONCLUSIVE' }) === false, 'open');
+  for (const [name, bad] of [['an empty object', {}], ['null', null], ['a verdict that is not text', { verdict: 7 }]]) {
+    let threw = false;
+    try { isDeadRecord(bad); } catch (e) { threw = true; }
+    check(`E12e ${name} is an error, not a no`, threw, 'returned an answer');
+  }
+
   // E11 the output states its own coverage
   check('E11 the rendering carries a COVERAGE line naming what was not checked', /COVERAGE .*checked 1 secret.*NOT checked/.test(r.text), 'no coverage line');
 
@@ -222,6 +241,14 @@ async function selfTest() {
 async function main() {
   const argv = process.argv.slice(2);
   if (argv.includes('--self-test')) process.exit(await selfTest());
+  const gateAt = argv.indexOf('--require-dead');
+  if (gateAt !== -1) {
+    let dead;
+    try { dead = isDeadRecord(JSON.parse(fs.readFileSync(argv[gateAt + 1], 'utf8'))); }
+    catch (e) { console.log(`pat-identity-probe --require-dead: cannot decide from ${argv[gateAt + 1]}: ${e.message}`); process.exit(1); }
+    console.log(dead ? 'dead-value gate: the probe record says DEAD; proceeding' : 'dead-value gate: the probe record does not say DEAD; NOT proceeding');
+    process.exit(dead ? 0 : 4);
+  }
   const at = argv.indexOf('--env');
   const name = at === -1 ? 'RELAY_GH_PAT' : argv[at + 1];
   const jsonAt = argv.indexOf('--json');
