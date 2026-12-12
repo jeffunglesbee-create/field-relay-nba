@@ -1,0 +1,57 @@
+name: BSD club capture read
+
+# docs/CC-CMD-2026-12-11-bsd-momentum-capture-dead-request.md, Task 4: after the deploy that stopped the club and World Cup
+# captures asking BSD for /momentum/, does a match captured after the deploy still hold stats.json, incidents.json and a
+# stats.json with a non-empty momentum series? scripts/bsd-club-capture-read.mjs says how, and what its four verdicts mean.
+#
+# CI because the container cannot reach *.workers.dev. The relay's R2 routes it reads are public; no secret is needed.
+# Dispatch with `since` set to the deploy's finish time (2026-12-12T01:40:37Z for deploy run 48909937036).
+
+on:
+  workflow_dispatch:
+    inputs:
+      since:
+        description: 'ISO time; only matches with an R2 key uploaded at or after it are read'
+        required: true
+        default: '2026-12-12T01:40:37Z'
+
+permissions:
+  contents: write
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+
+      - name: The reader can still fail, and each of its mutants is caught
+        run: node scripts/bsd-club-capture-read.mjs --self-test && node scripts/bsd-club-capture-read.mjs --mutate
+
+      - name: Read what the club-league capture has written since the deploy
+        env:
+          SINCE: ${{ inputs.since }}
+        run: node scripts/bsd-club-capture-read.mjs --since "$SINCE" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+
+      - name: Commit the artifact
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.email "claude@field.dev"
+          git config user.name  "FIELD CI"
+          ls outbox/bsd-club-capture-read-*.json >/dev/null 2>&1 || { echo "no artifact was written"; exit 1; }
+          git add outbox/bsd-club-capture-read-*.json
+          git diff --cached --quiet && echo "no change" && exit 0
+          git commit -m "chore: BSD club capture read artifact"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main && git push origin main && break
+            sleep $((i * 5))
+          done
+          git fetch -q origin main
+          git merge-base --is-ancestor HEAD origin/main \
+            || { echo "FAIL: push did not land after retries"; exit 1; }
+          for f in outbox/bsd-club-capture-read-*.json; do
+            git cat-file -e "origin/main:$f" || { echo "FAIL: $f did not land on main"; exit 1; }
+          done
