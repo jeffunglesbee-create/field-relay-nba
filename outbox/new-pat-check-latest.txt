@@ -1,0 +1,6 @@
+PASS  ODDS_API_KEY (exhausted free tier): at most 0 occurrence(s)
+PASS  ODDS_API_KEY_FALLBACK (Starter plan, 500 credits/month): at most 0 occurrence(s)
+PASS  RELAY_SHARED_SECRET (cron/self-call shared secret): at most 33 occurrence(s)
+PASS  BDL_API_KEY literal (BallDontLie, dead): at most 0 occurrence(s)
+PASS  RELAY_GH_PAT (classic PAT "FIELD Deploy", exposed in pre-Rule-80 chat sessions per codex incident exposed-pat-pre-rule80-history; regenerated 2026-12-12, dead; hash taken by a runner from the repo secret after GitHub answered 401, outbox/dead-pat-hash-latest.txt): at most 0 occurrence(s)
+PASS  RELAY_GH_PAT (classic PAT "FIELD Deploy", regenerated 2026-12-12 and installed that day; hash taken by a runner from the repository secret at 20261212T153248Z after GitHub answered 200 to it, outbox/new-pat-hash-latest.txt): at most 0 occurrence(s)
