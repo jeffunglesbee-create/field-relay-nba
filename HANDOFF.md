@@ -1,5 +1,19 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-12 (afternoon) — the rank route finds Iran, USA and Congo DR; all 50 World Cup names answer 200 on the deployed route; Task 5's trigger replaced; the verify job could not run (dead PAT)
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · relay `7d4217dde` (the fix), `3e144d82e` (names probe)
+**Session doc:** outbox/cc-session-2026-12-12-rank-route-names.md.
+
+- **Done condition, read on the deployed relay:** all 50 names the backfill sends answer HTTP 200 through `/fifa-rankings/<team>` (46 did before; the 404s were Congo DR, Iran, USA, United States). Iran: `{"ok":true,"rank":22,"team":"IR Iran","source":"kv"}`; USA and United States: rank 16 "USA"; Congo DR: 41. Probe run 48980129713: arm B2 `rows with a rank for both sides 5` (was 4), no `INCOMPLETE` line; Belgium v Iran (760451) stored peak 70 = current = pre-fix.
+- **Built:** `src/fifa-rank-lookup.js` (alias map and lookup, imported by the route), `scripts/check-fifa-rank-names.mjs` (26 checks, prints its coverage), `scripts/mutate-fifa-rank-names.mjs` (**18 of 18 caught**), two `deploy.yml` steps. Aliases added only for spellings read from the table (probe run 48975768361: "USA", "IR Iran", "Congo DR").
+- **Red, investigated:** deploy run 48976203053 concluded `failure`. The `deploy` job is 192 of 192 steps success; the `verify` job's step 8 (rule-registry check) got HTTP 401 from `api.github.com` with `RELAY_GH_PAT`, which the PAT identity probe read DEAD at 12:40Z (run 48975280294). Nine verify steps behind it were skipped and **did not run on this commit**. This is the owner's PAT rotation, not this change; the regenerated-PAT CC-CMD holds it. The skipped steps stay unread until the secret is replaced.
+- **Premises refuted (Rule 100):** "only Iran and United States are missing" (Congo DR too); my "51 names, 47 answered" (50 and 46); my "the Task 5 trigger is probably met continuously" (D1 read 2026-12-12: soccer NULL finals since 12-05 = 0; no arc begins `{`).
+- **Claim:** the `fifa_rankings_resolve` bullet's prose reads RESOLVED 2026-12-12; the tag is unchanged on purpose (the `nba_oncourt_thresholds` precedent keeps it; the gates pin it). The verdict PASS (run 48948674763) covers Argentina's route answer only.
+- **Task 5:** the trigger is replaced; the read-only comparison is unblocked and built in field-laboratory first (LAB-FIRST-A); the fix waits on a disagreement count above 0 and the owner's choice. Not built this session.
+- **Nothing written to or reset in D1.** D4 and the other owner-gated items are untouched.
+- **Not covered:** a rename in the rankings table after 2026-12-12; stored rows (write-once); the 07-05 table behind the +5 on Spain v Cape Verde (untested).
+
 ## SESSION CLOSE-OUT — 2026-12-12 (night, last) — the secret `RELAY_GH_PAT` is dead (GitHub answers 401 at 05:51Z); the owner's rotation reached GitHub and has not reached this repository, the Worker or the Courier
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · relay `14dfd902f` (`scripts/pat-identity-probe.mjs`, its mutation harness, `.github/workflows/pat-identity-probe.yml`)
