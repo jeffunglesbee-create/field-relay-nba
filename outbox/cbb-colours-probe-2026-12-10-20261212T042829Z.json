@@ -1,0 +1,23 @@
+{
+  "at": "2026-12-12T04:28:29.568Z",
+  "date": "2026-12-10",
+  "board": "ESPN mens-college-basketball scoreboard, groups=50&limit=400",
+  "sidesOnEspn": 38,
+  "sidesWithBothColours": 29,
+  "percentWithBoth": 76.3,
+  "bar": 95,
+  "meetsBar": false,
+  "relaySidesNotEspnsValue": 0,
+  "relaySidesOffShape": 0,
+  "sidesWithoutBothColours": [
+    "Bluefield Ramblin' Rams",
+    "Bellarmine Knights",
+    "Spalding Pelicans",
+    "Nelson American Indian Warriors",
+    "Loyola Chicago Ramblers",
+    "St. Thomas Tommies",
+    "Austin Peay Governors",
+    "Utah Tech Trailblazers",
+    "Justice Lions"
+  ]
+}
