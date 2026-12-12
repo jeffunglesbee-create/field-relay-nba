@@ -119,3 +119,12 @@ No CC-CMD was filed. A search by content (`exposed-pat`, `rotate ... RELAY_GH_PA
 - **Wired:** both checks and both harnesses run in `guards.yml` (pushes that do not touch `src/**`, `wrangler.toml` or `workers/**`) and in `deploy.yml` before the Worker deploy (about 35 seconds).
 - **Local gates, all exit 0:** `workflow-yaml-check`, `check-workflow-timeouts`, `check-workflow-if-eval`, `check-no-literal-secret-writes`, `check-relay-secret-gates`, `check-courier-sync-uses-secrets`, `check-exposed-secrets`, `check-no-bdl`.
 - **Not done:** the dispatch (waits on the owner's "go"), done condition (e), task 6b, task 8, task 7, the codex entry.
+
+## Part 7 (19:34Z) — the Courier install dispatched (the owner said "yes")
+
+**Answer first.** The Courier's own `GITHUB_PAT` is now the new value and its GitHub read authenticates. Whether it can write Actions secrets is not yet proven.
+
+- **Run 49016927596** (`sync-secret-to-worker.yml`, `workflow_dispatch`, inputs `RELAY_GH_PAT` and `field-deploy`, head `a40b45309`, an ancestor check confirms it contains `c18f5683c`). Both jobs `success`, and the conclusions were not the evidence: the logs were read. `sync`: `Syncing RELAY_GH_PAT → field-deploy as GITHUB_PAT...`, Cloudflare `"success": true`, `"errors": []`, `✅ RELAY_GH_PAT synced to field-deploy as GITHUB_PAT`. `verify-courier`, attempt 1: `{"ok":true,"message":"outbox/.courier-liveness-7d21efdc-d7a7-4cc6-833a-6deac3c93bd4 already absent in jeffunglesbee-create/field-relay-nba"}`, then `✅ the Courier's GITHUB_PAT authenticates (answered: already absent)`.
+- **Measured contrast:** the same Courier answered `Public key 401: Bad credentials` to every `/secret` call in deploy run 48985437994. The `/delete` GET now authenticates.
+- **Not proven (Rule 91):** this is one read. `/secret` reads `secrets/public-key` and PUTs the sealed value, which needs the token's `repo` scope on Actions secrets. The artifact for done condition (e) is a real Courier `/secret` answer `"ok":true`. Candidates: `set-field-tonight-secret.yml` (target fixed, rewrites field-tonight's `CLOUDFLARE_API_TOKEN` with this repository's current value, fails the step unless `"ok":true`, commits the answer) or the next deploy's four syncs. Each is a sibling secret write; not run, the owner's go first.
+- **Secret handling:** no value was printed, written or read by this session; the verify job masks its OIDC token; the log contains no secret.
