@@ -1,17 +1,17 @@
-// src/cbbd.js -- GET /cbbd/<path>[?season=YYYY]: a keyed, cached, allow-listed read of api.collegebasketballdata.com (CBBD).
+// src/cbbd.js -- the keyed, cached, rate-limited read of api.collegebasketballdata.com (CBBD), and the college-basketball board's values built from it. The relay serves no /cbbd/<path> route:
+// it was deleted on 2026-12-12 on the owner's direct order, and a request to /cbbd/* now reaches the /nba/* catch-all at the end of the fetch handler: 403, `Path not allowed`,
+// X-RELAY-Error: path-not-whitelisted. What stays is private: cbbdServe() is called in-process by cbbdFetch (below) and by src/cfbd.js, and answers the board's small, purpose-built values.
 //
-// STAGED (Rules 63, 74): no consumer yet. The owner's ask is Step 1 (the relay); the client is Step 2, a separate ask. Blocked by: jubilant-bassoon reading nothing from /cbbd.
-// Unblocked when: it does. Verify when it does (or at any time, from a runner): .github/workflows/cbb-live-verify.yml; docs: CONTRACTS.md "GET /cbbd/<path>".
-//
-// NOT A PUBLIC ROUTE (2026-12-02, after the owner asked for collegebasketballdata.com to be read). The vendor's Terms of Use (effective 2026-08-12, https://collegebasketballdata.com/terms)
-// say, in section 2, "You may not give third parties direct or programmatic access to your key or to stored raw API responses", and, in section 5, that you may not "operate a raw feed, public
-// database mirror, proxy, substitute API, or substantially equivalent data service" or "give customers direct or programmatic access to stored raw API responses". This route returns the vendor's
-// stored answers as sent, so src/index.js lets only the ADMIN BEARER (FIELD_MCP_SECRET) reach it: anyone else is a 401 before the allow-list, the cache or the vendor is touched. Whether the
-// public form broke the Terms is for human review (Rule 45); closing it is the default that does not depend on the answer. Section 4 allows what the client will need: private caching, and
-// displaying "reasonable portions of factual API Data as part of a larger product", so Step 2 serves small purpose-built answers, not this (docs/CC-CMD-2026-12-02-cbb-client-step-2.md).
+// WHY THERE IS NO ROUTE. The vendor's Terms of Use (effective 2026-08-12, https://collegebasketballdata.com/terms) say, in section 2, "You may not give third parties direct or programmatic access to your key or to
+// stored raw API responses", and, in section 5, that you may not "operate a raw feed, public database mirror, proxy, substitute API, or substantially equivalent data service" or "give customers direct or
+// programmatic access to stored raw API responses". The route returned the vendor's stored answers as sent: committed public on 2026-12-02 (985c226ea), gated to the admin bearer (FIELD_MCP_SECRET) the same day (b0b8db76f). Whether
+// either form broke the Terms is for human review (Rule 45); the owner's reading, recorded as theirs in docs/CC-CMD-2026-12-02-cbb-client-step-2.md, is that section 4 allows private server-side caching and
+// normalisation, and displaying "reasonable portions of factual API Data as part of a larger product", which is what the board does. The owner ordered the route removed on 2026-12-12; the cache, the limiter and
+// the board's values were kept.
 //
 // The owner added the CBBD key as the GitHub secret CBBD_API_KEY on 2026-12-02 and asked for a /cbbd proxy that mirrors
-// the relay's other vendor routes (a path prefix, a vendor base, a Bearer key from env). It departs from them in the places
+// the relay's other vendor routes (a path prefix, a vendor base, a Bearer key from env); that proxy is the route deleted on 2026-12-12 (see the top of this file), and what follows describes the path the board still
+// takes through the same code. It departs from the relay's other vendor routes in the places
 // listed below, each because of something found the same day. The cloud sandbox reaches neither CBBD nor ESPN, so what was MEASURED is a
 // runner's (outbox/cbb-source-probe-*.json); what an adversarial review found by running the real worker over stubs is said to be that,
 // and what is INHERITED from an earlier session is said to be that.
@@ -160,12 +160,8 @@ export function worstCaseMonthlyCalls(now = new Date(), days = 31) {
   return { total, per };
 }
 
-// Validate a /cbbd request into the one upstream URL it may become, or say why not. Pure, so it is tested without a Worker.
-// `subpath` is the path after /cbbd and starts with '/'. `params` is a URLSearchParams.
-// NAMED cbbdUrl, and CALLED IN THE ROUTE BLOCK of src/index.js, on purpose: the provenance generator (scripts/build-route-provenance.mjs) reads a
-// route's own body plus the callees whose names end in Url, and resolves a `return handleX(` delegation only against functions in index.js. A handler
-// in this module behind such a delegation is not read at all, and its route is left out of the manifest and stamped `unmapped` (measured 2026-12-02:
-// the first version of this route did exactly that).
+// Validate a vendor read into the one upstream URL it may become, or say why not. Pure, so it is tested without a Worker.
+// `subpath` is a path on the allow-list CBBD_ROUTES and starts with '/'. `params` is a URLSearchParams. Called by cbbdFetch only: the /cbbd route that called it from src/index.js was deleted on 2026-12-12.
 export function cbbdUrl(subpath, params, now = new Date()) {
   if (!Object.hasOwn(CBBD_ROUTES, subpath)) {
     return { ok: false, status: 403, code: 'path-not-allowed', message: `not an allowed path; allowed: ${Object.keys(CBBD_ROUTES).join(', ')}` };
@@ -196,9 +192,8 @@ export function cbbdKey(env) {
   return /^[\x21-\x7e]+$/.test(raw) ? { state: 'set', key: raw } : { state: 'invalid', key: null };
 }
 
-// Methods: the worker's own gate in src/index.js ("Method not allowed", 405) refuses everything but GET before any route runs, and
-// /cbbd/* is on no POST allow-list, so this does not repeat it (an in-route check was written first and was unreachable: the check
-// that runs the real worker found it, scripts/check-cbbd-proxy.mjs R7).
+// Methods: cbbdServe is called in-process with a GET-shaped read and never sees a client's method. (While the route existed, the worker's own gate in src/index.js ("Method not allowed", 405) refused everything
+// but GET before any route ran, and an in-route check was unreachable: the check that runs the real worker found it, scripts/check-cbbd-proxy.mjs R7, which still pins the gate for /cbbd paths.)
 // `req` is what cbbdUrl() returned for this request.
 export async function cbbdServe(req, env, cors0) {
   const exposed = cors0 && cors0['Access-Control-Expose-Headers'];

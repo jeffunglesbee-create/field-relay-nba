@@ -15,7 +15,7 @@
 //   A side whose id matches no team gets null; a team id two rows hold, or a school name two team rows hold, or a name two rating rows hold, is refused instead of resolved (null), so nothing is guessed.
 //   Values are forwarded as sent: a value that is not a finite number is null (never coerced: "7" is not 7).
 //
-// WHERE THE NUMBERS COME FROM: the same keyed, KV-cached, rate-limited path /cbbd uses (cbbdServe: one key, CBBD_API_KEY, which the probe showed authorises CFBD; one pool of 75,000 calls a month
+// WHERE THE NUMBERS COME FROM: the same keyed, KV-cached, rate-limited path the college-basketball board uses (cbbdServe in src/cbbd.js: one key, CBBD_API_KEY, which the probe showed authorises CFBD; one pool of 75,000 calls a month
 // shared by both vendors; no uncached fallback; fail closed without KV or the limiter), for the CURRENT season only, so the set of URLs is fixed: four a season. No path here is reachable from
 // outside: there is NO /cfbd route (the vendor's Terms bar a raw feed or proxy), only this board. The join is kept as a compact map in KV for an hour (BOARD_TTL), so a board request is one KV read.
 //
@@ -32,7 +32,7 @@ const BOARD_KEY = 'cfbd-board:v1:';   // KV key prefix of the compact join map; 
 const BOARD_TTL = 3600;
 
 // The reads, by name: the vendor path and how long the relay keeps the answer (KV's floor is 60 s). The team table is reference data (a day); the ratings change as games are played (six hours,
-// the cadence /cbbd keeps for its own ratings). Each answer took exactly one call on 2026-12-04 (outbox/cfbd-source-probe-latest.txt: the free /info balance before and after each read).
+// the cadence src/cbbd.js keeps for its own ratings). Each answer took exactly one call on 2026-12-04 (outbox/cfbd-source-probe-latest.txt: the free /info balance before and after each read).
 export const CFBD_READS = {
   teams: { path: '/teams/fbs', ttl: 86400 },
   elo: { path: '/ratings/elo', ttl: 21600 },
@@ -42,7 +42,7 @@ export const CFBD_READS = {
 
 // The most vendor calls this module's reads allow in a month: every read, once per ttl window, for the seasons a month can span (two: a month that holds the 1 July rollover). A ceiling for requests
 // that do not overlap (cbbdServe's header, 3: overlapping cold requests each call the vendor, bounded by the CBBD_RATE limiter, not by this); not an estimate of the relay's spend. It is ADDED to
-// the /cbbd ceiling in the shared pool.
+// the college-basketball board's ceiling in the shared pool.
 export function cfbdWorstCaseMonthlyCalls(days = 31, seasons = 2) {
   const per = {};
   let total = 0;
@@ -128,7 +128,7 @@ export function cfbdAttach(games, map) {
   return { sides, joined };
 }
 
-// One vendor read through the /cbbd path (cbbdServe: keyed, KV-cached, rate-limited, fail closed), as data: { ok: true, rows, at } or { ok: false, why } with why = `<name>-<what cbbdServe said>`
+// One vendor read through the cbbdServe path (src/cbbd.js: keyed, KV-cached, rate-limited, fail closed), as data: { ok: true, rows, at } or { ok: false, why } with why = `<name>-<what cbbdServe said>`
 // (key-missing, cache-unreadable, 429, not-json, ...). `at` is when the relay read the rows from the vendor (the stamp cbbdServe puts on the response), or null when it does not say.
 async function cfbdRows(name, season, env) {
   const read = CFBD_READS[name];

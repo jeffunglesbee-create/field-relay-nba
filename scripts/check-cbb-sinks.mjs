@@ -58,7 +58,7 @@ globalThis.fetch = async (input, init = {}) => {
     if (full && process.env.STUB_ESPN === 'down') throw new TypeError('fetch failed');
     const mode = process.env.STUB_LEAK;
     // the verifier's good world: the Division I board holds three events, the default board one, so the day can tell a relay that kept the query from one that dropped it
-    const evs0 = mode === 'good' || mode === 'short' || mode === 'nullrows' || mode === 'nocolour' || mode === 'badcolour' ? (full ? [{ ...event, id: '1' }, { ...event, id: '2' }, { ...event, id: '3' }] : [{ ...event, id: '1' }]) : [event];
+    const evs0 = mode === 'good' || mode === 'routeback' || mode === 'nullrows' || mode === 'nocolour' || mode === 'badcolour' ? (full ? [{ ...event, id: '1' }, { ...event, id: '2' }, { ...event, id: '3' }] : [{ ...event, id: '1' }]) : [event];
     // nocolour: ESPN's AWAY team has neither colour, and its name IS the fake key (so the artifact's list of names has to be redacted to be clean).
     const evs = mode === 'nocolour' ? evs0.map((e) => { const c = JSON.parse(JSON.stringify(e)); const t = c.competitions[0].competitors[1].team; delete t.color; delete t.alternateColor; t.displayName = KEY; return c }) : evs0;
     return Response.json({ leagues: [{ abbreviation: 'NCAAM' }], events: evs });
@@ -79,23 +79,19 @@ globalThis.fetch = async (input, init = {}) => {
     // STUB_LEAK=raw|json|enc|head: exactly ONE spelling of the key, in exactly one place (a response header), and nothing else leaks. Otherwise:
     // a relay that LEAKS, each spelling in a different place, so that a check which stops at the first spelling it finds is seen.
     const mode = process.env.STUB_LEAK || 'all';
-    if (mode === 'good' || mode === 'short' || mode === 'nullrows' || mode === 'nocolour' || mode === 'badcolour') {   // a CLEAN relay: nothing leaks, every check has what it needs; 'short' has five conferences, the one thing wrong
+    if (mode === 'good' || mode === 'routeback' || mode === 'nullrows' || mode === 'nocolour' || mode === 'badcolour') {   // a CLEAN relay: nothing leaks, every check has what it needs; 'routeback' has the old route back, the one thing wrong
       const rows = (n, mk) => Array.from({ length: n }, (_, i) => mk(i));
       globalThis.__n = globalThis.__n || {};
       const first = (globalThis.__n[p] = (globalThis.__n[p] || 0) + 1) === 1;
       const json = (body, status = 200, headers = {}) => new Response(JSON.stringify(body), { status, headers });
-      // The real route is the admin bearer's: every /cbbd path without the bearer is a 401 BEFORE the allow-list (an anonymous caller is told nothing else).
-      if (p.startsWith('/cbbd/') && !admin) return json({ error: 'unauthorized', message: 'this route is not public' }, 401, { 'x-relay-error': 'cbbd-unauthorized' });
-      if (mode === 'nullrows' && p === '/cbbd/conferences') return json([null], 200, { 'x-field-source': 'api.collegebasketballdata.com', 'x-field-kind': 'upstream' });
+      // The /cbbd route is GONE (2026-12-12): any /cbbd path is the catch-all's 403 in a fixed line, with the admin bearer as without it. 'routeback' is the old route behind the bearer (data for it, a 401 for a
+      // caller without it); 'nullrows' answers [null] with a 200.
+      if (p.startsWith('/cbbd/')) {
+        if (mode === 'routeback') return admin ? json(rows(34, (i) => ({ id: i, name: 'n', abbreviation: 'a' })), 200, { 'x-field-proxy': first ? 'relay-cbbd' : 'relay-cbbd-kv' }) : json({ error: 'unauthorized', message: 'this route is not public' }, 401, { 'x-relay-error': 'cbbd-unauthorized' });
+        if (mode === 'nullrows') return json([null], 200);
+        return new Response('Path not allowed', { status: 403, headers: { 'x-relay-error': 'path-not-whitelisted' } });
+      }
       if (mode === 'nullrows' && p.startsWith('/v2/games')) return json({ sport: 'cbb', date: '2026-12-01', count: 1, games: [null] }, 200, { 'x-field-source': 'site.api.espn.com' });
-      if (p === '/cbbd/conferences') return json(rows(mode === 'short' ? 5 : 34, (i) => ({ id: i, name: 'n', abbreviation: 'a' })), 200, { 'x-field-source': 'api.collegebasketballdata.com', 'x-field-kind': 'upstream', 'x-field-proxy': first ? 'relay-cbbd' : 'relay-cbbd-kv' });
-      if (p === '/cbbd/games') return json({ error: 'path-not-allowed' }, 403, { 'x-relay-error': 'cbbd-path-not-allowed' });
-      if (p === '/cbbd/teams?team=Duke') return json({ error: 'param-not-allowed' }, 400, { 'x-relay-error': 'cbbd-param-not-allowed' });
-      if (p === '/cbbd/teams?season=1948') return json({ error: 'param-invalid' }, 400, { 'x-relay-error': 'cbbd-param-invalid' });
-      if (p.endsWith('season=1949')) return json([]);
-      if (p.startsWith('/cbbd/ratings/adjusted')) return json(rows(365, () => ({ team: 't', offensiveRating: 1, defensiveRating: 1, netRating: 0 })));
-      if (p.startsWith('/cbbd/teams')) return json(rows(400, (i) => ({ id: i, school: 's', conference: 'c' })));
-      if (p === '/cbbd/scoreboard') return json([]);
       // The board as the relay now serves it: every side has ESPN's team id, and the envelope carries the vendor's values block (5 of the 6 sides joined) with the credit line. Strings and concatenation only: this text sits inside a template literal.
       // The archive's answers for the day (2026-12-02): with the include query, one CBB row for each of the three events ESPN's full board lists (ids 1 to 3), as seedCbbArchive writes them; without it, another sport's rows only (the table is isolated). Strings and concatenation only.
       if (p.startsWith('/context/date/') && p.endsWith('?include=cbb')) return json({ ok: true, date: p.slice('/context/date/'.length, -'?include=cbb'.length), games: { regular: rows(3, (i) => ({ sport: 'CBB', espn_event_id: String(i + 1), home: 'Home', away: 'Away' })), postseason: [] } });
@@ -111,19 +107,15 @@ globalThis.fetch = async (input, init = {}) => {
     const ADM = process.env.STUB_ADMIN;   // araw|ajson|aenc: exactly ONE spelling of the ADMIN bearer, in one response header, and nothing else leaks
     const one = { raw: KEY, json: js, enc, head: KEY.slice(0, 12), araw: ADM, ajson: JSON.stringify(ADM).slice(1, -1), aenc: encodeURIComponent(ADM) }[mode];
     if (mode === 'status') {   // the key only in a rejected read's message (the status text the artifact prints), nowhere in any response
-      if (p.startsWith('/cbbd/teams?season=1949')) throw new Error('boom ' + KEY);
-      if (p === '/cbbd/conferences') return new Response(JSON.stringify([{ id: 1, name: 'x', abbreviation: 'X' }]), { status: 200, headers: { 'x-field-source': 'api.collegebasketballdata.com', 'x-field-kind': 'upstream' } });
+      if (p === '/cbbd/conferences') throw new Error('boom ' + KEY);   // both reads of the route are rejected, with the key in the message
       return new Response('nope', { status: 404 });
     }
     if (one !== undefined) {
-      if (p === '/cbbd/conferences') return new Response(JSON.stringify([{ id: 1, name: 'x', abbreviation: 'X' }]), { status: 200, headers: { 'x-field-source': 'api.collegebasketballdata.com', 'x-field-kind': 'upstream', 'x-leak': one } });
+      if (p === '/cbbd/conferences') return new Response('Path not allowed', { status: 403, headers: { 'x-relay-error': 'path-not-whitelisted', 'x-leak': one } });
       return new Response('nope', { status: 404 });
     }
-    if (p === '/cbbd/conferences') return new Response(JSON.stringify([{ id: 1, name: 'x', abbreviation: 'X' }]), { status: 200, headers: { 'x-relay-echo-bearer': auth ?? '', 'x-relay-echo-bearer-enc': encodeURIComponent(auth ?? ''), 'x-field-source': 'api.collegebasketballdata.com', 'x-field-kind': 'upstream', 'x-field-route': '/cbbd/conferences?k=' + KEY, 'x-field-leak': js } });
-    if (p === '/cbbd/games') return new Response('no', { status: 403, headers: { 'x-relay-error': enc } });
-    if (p.startsWith('/cbbd/ratings/adjusted')) return new Response('[{"team":"' + enc + '"}]', { status: 200 });
-    if (p.startsWith('/cbbd/teams?season=1949')) throw new Error('boom ' + KEY);
-    if (p.startsWith('/cbbd/teams?season=')) return new Response('[{"id":1,"school":"s","conference":"c","note":"' + js + '"}]', { status: 200 });
+    if (p === '/cbbd/conferences' && auth === null) throw new Error('boom ' + KEY);   // the anonymous read is rejected, with the key in the message
+    if (p === '/cbbd/conferences') return new Response('[{"team":"' + enc + '","note":"' + js + '"}]', { status: 403, headers: { 'x-relay-error': enc, 'x-relay-echo-bearer': auth ?? '', 'x-relay-echo-bearer-enc': encodeURIComponent(auth ?? ''), 'x-field-route': '/cbbd/conferences?k=' + KEY, 'x-field-leak': js } });
     if (p.startsWith('/v2/games')) return Response.json({ sport: 'cbb', count: 0, games: [] }, { headers: { 'x-field-source': 'site.api.espn.com' } });
     return new Response('nope ' + KEY.slice(0, 12), { status: 404 });
   }
@@ -199,7 +191,7 @@ const hosts = (r) => [...new Set(r.reqs.map((q) => new URL(q.url).host))].sort()
   // The verdict, end to end: a good world is green and a broken one red, in the exit code and in the artifact's ok flag.
   const gd = run(VERIFY, [], { ...env, STUB_LEAK: 'good' }, 'verify-good');
   const gdArt = vfile(gd) ? JSON.parse(vfile(gd).text) : null;
-  eq('S14 a CLEAN relay and a day that can tell the query matters: every check passes, the exit is 0, and the artifact says ok: true (the line that decides the run\'s colour has to be seen both ways)', [gd.code, /^23 of 23 passed\.$/m.test(gd.out), gdArt && gdArt.ok, gdArt && gdArt.checks.every((c) => c.ok), leaks(gd)], [0, true, true, true, []]);
+  eq('S14 a CLEAN relay and a day that can tell the query matters: every check passes, the exit is 0, and the artifact says ok: true (the line that decides the run\'s colour has to be seen both ways)', [gd.code, /^15 of 15 passed\.$/m.test(gd.out), gdArt && gdArt.ok, gdArt && gdArt.checks.every((c) => c.ok), leaks(gd)], [0, true, true, true, []]);
   const gdCol = gd.files.find((f) => /^cbb-colours-probe-.*\.json$/.test(f.name));
   const gdColArt = gdCol ? JSON.parse(gdCol.text) : null;
   eq('S14b ... and the colours artifact (Task 0) is written beside it, named for the date, holding counts: 6 sides on ESPN, 6 with both colours, 100%, meetsBar true, none of the relay\'s sides off ESPN\'s value, none off shape, and no side names (none lacks a colour)',
@@ -214,12 +206,12 @@ const hosts = (r) => [...new Set(r.reqs.map((q) => new URL(q.url).host))].sort()
   const bc = run(VERIFY, [], { ...env, STUB_LEAK: 'badcolour' }, 'verify-badcolour'), bca = colourArt(bc);
   eq('S14d a relay that passes ESPN\'s upper case on for one side and a wrong colour for another: only v2-colours fails, the exit is 1, and the artifact counts 6 sides, 6 with both (the bar is met), 2 not ESPN\'s value and 1 off shape',
      [bc.code, failed(bc), bca && [bca.sidesOnEspn, bca.sidesWithBothColours, bca.percentWithBoth, bca.meetsBar, bca.relaySidesNotEspnsValue, bca.relaySidesOffShape, bca.sidesWithoutBothColours.length]], [1, ['v2-colours'], [6, 6, 100, true, 2, 1, 0]]);
-  const sh = run(VERIFY, [], { ...env, STUB_LEAK: 'short' }, 'verify-short');
+  const sh = run(VERIFY, [], { ...env, STUB_LEAK: 'routeback' }, 'verify-routeback');
   const shArt = vfile(sh) ? JSON.parse(vfile(sh).text) : null;
-  eq('S15 the same relay with five conferences instead of 34 and nothing else wrong: exactly conf-200-array fails, the exit is 1, and the artifact says ok: false', [sh.code, shArt && shArt.ok, shArt && shArt.checks.filter((c) => !c.ok).map((c) => c.id).sort()], [1, false, ['conf-200-array']]);
+  eq('S15 a relay on which the old route is back behind the bearer (data for the admin bearer, a 401 for a caller without it) and nothing else is wrong: exactly the two route-is-gone checks fail, the exit is 1, and the artifact says ok: false', [sh.code, shArt && shArt.ok, shArt && shArt.checks.filter((c) => !c.ok).map((c) => c.id).sort()], [1, false, ['cbbd-route-gone-admin', 'cbbd-route-gone-anonymous']]);
   const nu = run(VERIFY, [], { ...env, STUB_LEAK: 'nullrows' }, 'verify-nullrows');
   const nuArt = vfile(nu) ? JSON.parse(vfile(nu).text) : null;
-  eq('S15b a relay that answers [null] for the conferences and games:[null] for the board does not crash the verifier: a verdict is written (ok: false, conf-200-array and v2-shape among the failures), the exit is 1, and there is no stack trace', [nu.code, nuArt && nuArt.ok, nuArt && ['conf-200-array', 'v2-shape'].every((id) => nuArt.checks.some((c) => c.id === id && !c.ok)), /TypeError|at .*:\d+:\d+/.test(nu.err)], [1, false, true, false]);
+  eq('S15b a relay that answers [null] with a 200 for the route and games:[null] for the board does not crash the verifier: a verdict is written (ok: false, cbbd-route-gone-admin and v2-shape among the failures), the exit is 1, and there is no stack trace', [nu.code, nuArt && nuArt.ok, nuArt && ['cbbd-route-gone-admin', 'v2-shape'].every((id) => nuArt.checks.some((c) => c.id === id && !c.ok)), /TypeError|at .*:\d+:\d+/.test(nu.err)], [1, false, true, false]);
   const cr = run(VERIFY, [], { ...env, STUB_LEAK: 'good', STUB_ESPN: 'down' }, 'verify-espn-down');
   eq('S16 ESPN\'s full board unreachable: the verifier does not call that a pass (the id comparison, the query discrimination, the slate, the colours and the archive comparison all fail: with no board there is nothing to compare any of them with; the isolation check does not need the board and passes), exit 1', [cr.code, (vfile(cr) ? JSON.parse(vfile(cr).text).checks.filter((c) => !c.ok).map((c) => c.id).sort() : null)], [1, ['v2-archive-seeded', 'v2-colours', 'v2-ids-match-espn', 'v2-query-discriminates', 'v2-slate-has-games']]);
   for (const [what, spelling] of [['as is', 'raw'], ['JSON-escaped', 'json'], ['URL-encoded', 'enc'], ['cut to its first 12 characters', 'head'], ['inside a rejected read\'s message (the status text), in no response at all', 'status']]) {
@@ -241,8 +233,8 @@ const hosts = (r) => [...new Set(r.reqs.map((q) => new URL(q.url).host))].sort()
   // S17: a run without the admin bearer cannot read /cbbd, and says so in the checks that read it (401s), instead of passing: the gate is real, and a missing secret is not silent.
   { const na = run(VERIFY, [], { CBBD_API_KEY: KEY, RELAY: 'http://relay.test', DATE: '2026-12-01', STUB_LEAK: 'good' }, 'verify-no-admin');
     const naArt = vfile(na) ? JSON.parse(vfile(na).text) : null;
-    eq('S17 with NO admin bearer in the run (FIELD_MCP_SECRET unset) against a clean relay: the /cbbd reads are 401s, conf-200-array fails, the anonymous-refusal check still passes, the exit is 1, and no request carried an Authorization header',
-       [na.code, naArt && naArt.checks.filter((c) => !c.ok).map((c) => c.id).includes('conf-200-array'), naArt && naArt.checks.find((c) => c.id === 'cbbd-refuses-anonymous').ok, na.reqs.some((q) => q.auth !== null)], [1, true, true, false]); }
+    eq('S17 with NO admin bearer in the run (FIELD_MCP_SECRET unset) against a clean relay: the admin read of the route is NOT RUN and fails (a check that did not run is not a pass), the anonymous read still passes, the exit is 1, and no request carried an Authorization header',
+       [na.code, naArt && naArt.checks.filter((c) => !c.ok).map((c) => c.id).includes('cbbd-route-gone-admin'), naArt && naArt.checks.find((c) => c.id === 'cbbd-route-gone-anonymous').ok, na.reqs.some((q) => q.auth !== null)], [1, true, true, false]); }
   for (const [what, v] of [['unset', undefined], ['empty', ''], ['blank', '  \n ']]) {
     // Against a CLEAN relay: the leaking one echoes the admin bearer, and then the check fails for that reason and the absent key is never what fails it (found by scripts/mutate-cbb-sinks.mjs:
     // "a run with no key passes the leak check" survived S12 while the stub leaked). Here the leak check is the ONLY thing that can fail, so it is the only failure.

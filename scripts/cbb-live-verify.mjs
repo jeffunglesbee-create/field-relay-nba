@@ -3,9 +3,10 @@
 // after the deploy, as a dispatch of .github/workflows/cbb-live-verify.yml.
 //
 // WHY THIS EXISTS (Rule 87.3: a verification that has to happen after the deploy is a task in the session, not a carry-forward; Rule 89: a verification names
-// the artifact that proves it). The ask's own checks were: /cbbd/teams (or /ratings/adjusted) answers 200 with X-FIELD-Source stamped, and /v2/games?sport=cbb
-// returns normalized games with curatedRank and H1/H2 labels. This reads those, and the things the in-process check (scripts/check-cbbd-proxy.mjs) cannot:
-//   - the CACHE: the second read of the same /cbbd URL says X-FIELD-Proxy: relay-cbbd-kv and is byte-identical (KV on the real binding, not a Map stub)
+// the artifact that proves it). The ask's own checks (2026-12-02) were: /cbbd/teams (or /ratings/adjusted) answers 200 with X-FIELD-Source stamped, and /v2/games?sport=cbb
+// returns normalized games with curatedRank and H1/H2 labels. The /cbbd route was DELETED on the owner's order (2026-12-12), so the first of those became its opposite and the cache, source
+// and refusal checks that read it went with it. This reads the board, and the things the in-process check (scripts/check-cbbd-proxy.mjs) cannot:
+//   - the ROUTE IS GONE (2026-12-12): /cbbd/conferences answers 403 path-not-whitelisted, in the catch-all's fixed line, to the admin bearer and to a caller with no bearer, and neither is given data
 //   - the SLATE: the relay's cbb board for a day holds exactly the events of ESPN's own groups=50&limit=400 board read in the same run (the premise that the
 //     default board is a featured subset, and that espnQuery fixes it, proven end to end, not only on a stub)
 //   - the KEY: the real CBBD_API_KEY, which this run holds as a secret, appears in no response header or body
@@ -37,7 +38,6 @@ export const keyForms = (key) => {
 // A board whose join map was not in KV answers `cbbd.why: 'building'` ONCE (src/cbbd.js CBBD_BOARD_WAIT_MS: the board never waits on the vendor beyond a bound, the build goes on in the background, the next read finds the
 // map). That is a state the board is allowed to be in, not a verdict about the values, so the measurement waits and asks again, once. Pure, so the self-test breaks it.
 export const isBuilding = (resp) => !!resp && !!resp.body && !!resp.body.cbbd && resp.body.cbbd.ok === false && resp.body.cbbd.why === 'building'
-const ARRAY_KEYS = (rows, keys) => Array.isArray(rows) && rows.length > 0 && rows[0] !== null && typeof rows[0] === 'object' && keys.every((k) => k in rows[0])   // a row that is not an object FAILS the check, it does not throw out of judge()
 
 // R: name -> { status, headers (lower-case names), text, body (parsed JSON or null) }
 // ctx: { key, date: 'YYYY-MM-DD' the board was asked for, espnFull: number | null, espnBare: number | null, espnFullIds: ['espn:<id>', ...], espnFullEvents: ESPN's full board, the raw events }
@@ -78,25 +78,17 @@ export function judge(R, ctx) {
   const checks = []
   const add = (id, ok, detail) => checks.push({ id, ok: !!ok, detail: String(detail) })
   const h = (r, k) => (r && r.headers ? r.headers[k] : undefined)
-  const conf1 = R.conf1, conf2 = R.conf2
-
-  add('conf-200-array', conf1?.status === 200 && ARRAY_KEYS(conf1.body, ['id', 'name', 'abbreviation']) && conf1.body.length >= 30,
-      `status ${conf1?.status}, rows ${Array.isArray(conf1?.body) ? conf1.body.length : 'n/a'}`)
-  add('source-stamped', h(conf1, 'x-field-source') === 'api.collegebasketballdata.com' && h(conf1, 'x-field-kind') === 'upstream',
-      `x-field-source=${h(conf1, 'x-field-source')} x-field-kind=${h(conf1, 'x-field-kind')} x-field-route=${h(conf1, 'x-field-route')}`)
-  add('cache-hit-on-second-read', h(conf2, 'x-field-proxy') === 'relay-cbbd-kv' && conf2?.status === 200 && conf2?.text === conf1?.text,
-      `second read x-field-proxy=${h(conf2, 'x-field-proxy')}, byte-identical=${conf2?.text === conf1?.text}`)
-  add('ratings-200', R.ratings?.status === 200 && ARRAY_KEYS(R.ratings.body, ['team', 'offensiveRating', 'defensiveRating', 'netRating']) && R.ratings.body.length >= 300,
-      `status ${R.ratings?.status}, rows ${Array.isArray(R.ratings?.body) ? R.ratings.body.length : 'n/a'}`)
-  add('teams-200', R.teams?.status === 200 && ARRAY_KEYS(R.teams.body, ['id', 'school', 'conference']) && R.teams.body.length >= 300,
-      `status ${R.teams?.status}, rows ${Array.isArray(R.teams?.body) ? R.teams.body.length : 'n/a'}`)
-  add('scoreboard-200', R.scoreboard?.status === 200 && Array.isArray(R.scoreboard.body) && (R.scoreboard.body.length === 0 || ARRAY_KEYS(R.scoreboard.body, ['status', 'period', 'clock', 'homeTeam', 'awayTeam'])),
-      `status ${R.scoreboard?.status}, games ${Array.isArray(R.scoreboard?.body) ? R.scoreboard.body.length : 'n/a'}`)
-  for (const [name, status, code] of [['refuse-path', 403, 'cbbd-path-not-allowed'], ['refuse-param', 400, 'cbbd-param-not-allowed'], ['refuse-season', 400, 'cbbd-param-invalid']]) {
-    add(name, R[name]?.status === status && h(R[name], 'x-relay-error') === code, `status ${R[name]?.status}, x-relay-error=${h(R[name], 'x-relay-error')}`)
+  // The /cbbd route is GONE (owner order, 2026-12-12; it was the admin bearer's route from 2026-12-02). A read of it is the catch-all's 403 in a fixed line, and carries no data, with the admin
+  // bearer as without one: the bearer must not reopen it. Both reads are judged, because a route that is back for the bearer alone would pass the anonymous one.
+  for (const [name, who] of [['cbbd-route-gone-admin', 'the admin bearer'], ['cbbd-route-gone-anonymous', 'no bearer']]) {
+    const r = R[name]
+    // The admin read proves the route stays gone for the bearer that used to open it. In a run that holds no bearer it carried none, so it proved nothing about that, and a check that did not run is a
+    // failure, not a pass (as the leak check below).
+    const ran = name !== 'cbbd-route-gone-admin' || (typeof ctx.admin === 'string' && ctx.admin.length >= 8)
+    add(name, ran && r?.status === 403 && h(r, 'x-relay-error') === 'path-not-whitelisted' && r.text === 'Path not allowed',
+        ran ? `${who}: status ${r?.status}, x-relay-error=${h(r, 'x-relay-error')}, body ${r && r.text === 'Path not allowed' ? 'is the catch-all line' : Array.isArray(r?.body) ? 'is DATA' : 'is something else'}`
+            : 'NOT RUN: no admin bearer (FIELD_MCP_SECRET) in this run, so the read of the route carried none')
   }
-  // The route is the admin bearer's, not the public's: a request with NO bearer is refused before anything is read, and is given no data.
-  add('cbbd-refuses-anonymous', R.anon?.status === 401 && h(R.anon, 'x-relay-error') === 'cbbd-unauthorized' && !Array.isArray(R.anon.body), `status ${R.anon?.status}, x-relay-error=${h(R.anon, 'x-relay-error')}, body is ${Array.isArray(R.anon?.body) ? 'DATA' : 'not data'}`)
   // The leak check needs the key. Without it the check did not run, and a check that did not run is a failure, not a pass.
   // Headers are searched as `name: value` lines, not as JSON: serializing a header value that holds the JSON-escaped key (or a piece with a quote or a backslash in it) escapes it a second
   // time, and no spelling would match it (found by scripts/check-cbb-sinks.mjs S13: two of the four spellings went undetected). The status is searched too: a rejected read's message is
@@ -173,15 +165,8 @@ if (process.argv.includes('--self-test')) {
   const game = (i, over = {}) => ({ id: `espn:${i}`, sport: 'cbb', league: 'NCAAM', state: i % 3 === 0 ? 'live' : 'post', periodLabel: i % 3 === 0 ? 'H2' : 'F', home: { teamId: String(2 * i), curatedRank: i === 0 ? 14 : 99, cbbd: cbbdOf(2 * i), ...relayHex(2 * i) }, away: { teamId: String(2 * i + 1), curatedRank: null, cbbd: cbbdOf(2 * i + 1), ...relayHex(2 * i + 1) }, ...over })
   const resp = (status, body, headers = {}) => ({ status, headers, body, text: typeof body === 'string' ? body : JSON.stringify(body) })
   const good = () => ({
-    conf1: resp(200, rows(34, (i) => ({ id: i, name: 'n', abbreviation: 'a' })), { 'x-field-source': 'api.collegebasketballdata.com', 'x-field-kind': 'upstream', 'x-field-proxy': 'relay-cbbd' }),
-    conf2: resp(200, rows(34, (i) => ({ id: i, name: 'n', abbreviation: 'a' })), { 'x-field-proxy': 'relay-cbbd-kv' }),
-    ratings: resp(200, rows(365, () => ({ team: 't', offensiveRating: 1, defensiveRating: 1, netRating: 0 }))),
-    teams: resp(200, rows(400, (i) => ({ id: i, school: 's', conference: 'c' }))),
-    scoreboard: resp(200, rows(12, () => ({ status: 'final', period: null, clock: null, homeTeam: {}, awayTeam: {} }))),
-    'refuse-path': resp(403, { error: 'path-not-allowed' }, { 'x-relay-error': 'cbbd-path-not-allowed' }),
-    'refuse-param': resp(400, { error: 'param-not-allowed' }, { 'x-relay-error': 'cbbd-param-not-allowed' }),
-    'refuse-season': resp(400, { error: 'param-invalid' }, { 'x-relay-error': 'cbbd-param-invalid' }),
-    anon: resp(401, { error: 'unauthorized', message: 'this route is not public' }, { 'x-relay-error': 'cbbd-unauthorized' }),
+    'cbbd-route-gone-admin': resp(403, 'Path not allowed', { 'x-relay-error': 'path-not-whitelisted' }),
+    'cbbd-route-gone-anonymous': resp(403, 'Path not allowed', { 'x-relay-error': 'path-not-whitelisted' }),
     archive: resp(200, { ok: true, date: '2026-12-01', games: { regular: rows(66, (i) => ({ sport: 'CBB', espn_event_id: String(i), home: 'Home', away: 'Away', home_score: 70, away_score: 60 })), postseason: [] } }),
     'archive-default': resp(200, { ok: true, date: '2026-12-01', games: { regular: rows(3, (i) => ({ sport: 'NBA', espn_event_id: String(5000 + i), home: 'Home', away: 'Away' })), postseason: [] } }),
     v2: (() => { const games = rows(66, (i) => game(i)); const sd = games.flatMap((g) => [g.home, g.away]); return resp(200, { sport: 'cbb', date: '2026-12-01', count: 66, games, cbbd: { ok: true, season: 2027, at: '2026-12-02T10:01:00.000Z', source: 'api.collegebasketballdata.com', credit: 'Data provided by CollegeBasketballData.com.', sides: sd.length, joined: sd.filter((x) => x.cbbd).length } }, { 'x-field-source': 'site.api.espn.com' }) })(),
@@ -193,18 +178,11 @@ if (process.argv.includes('--self-test')) {
   const ok = (cond, label) => { n++; if (!cond) { bad++; console.error('FAIL', label) } }
   // judge() is called through this and `at` so that a judge that THROWS (a mutant that makes it crash, or a relay answer it did not expect) is a failed assertion with a name, not a crashed self-test.
   const failing = (R, c = ctx()) => { try { return judge(R, c).checks.filter((x) => !x.ok).map((x) => x.id) } catch (e) { return ['THREW ' + String(e && e.message).slice(0, 60)] } }
-  const IDS = ['conf-200-array', 'source-stamped', 'cache-hit-on-second-read', 'ratings-200', 'teams-200', 'scoreboard-200', 'refuse-path', 'refuse-param', 'refuse-season', 'cbbd-refuses-anonymous', 'key-in-no-response',
+  const IDS = ['cbbd-route-gone-admin', 'cbbd-route-gone-anonymous', 'key-in-no-response',
     'v2-200', 'v2-slate-has-games', 'v2-ids-match-espn', 'v2-query-discriminates', 'v2-shape', 'v2-team-ids', 'v2-colours', 'v2-cbbd-values', 'v2-archive-seeded', 'archive-default-isolated', 'v2-live-labels', 'v2-source-stamped']
   ok(judge(good(), ctx()).ok === true, 'a good world passes every check')
-  ok(judge(good(), ctx()).checks.map((c) => c.id).join() === IDS.join(), 'the checks are exactly these twenty-three, in this order (adding or dropping one is an edit to this list)')
+  ok(judge(good(), ctx()).checks.map((c) => c.id).join() === IDS.join(), 'the checks are exactly these fifteen, in this order (adding or dropping one is an edit to this list)')
   const cases = [
-    ['conferences answer 500', (R) => { R.conf1 = resp(500, 'x', R.conf1.headers) }, ['conf-200-array', 'cache-hit-on-second-read']],
-    ['too few conferences', (R) => { R.conf1.body = R.conf1.body.slice(0, 5); R.conf1.text = JSON.stringify(R.conf1.body) }, ['conf-200-array', 'cache-hit-on-second-read']],
-    ['route stamped unmapped', (R) => { R.conf1.headers = { ...R.conf1.headers, 'x-field-source': 'unmapped' } }, ['source-stamped']],
-    ['route stamped with another host', (R) => { R.conf1.headers = { ...R.conf1.headers, 'x-field-source': 'api.collegefootballdata.com' } }, ['source-stamped']],
-    ['conferences answer 502 with a valid array body', (R) => { R.conf1.status = 502 }, ['conf-200-array']],
-    ['ratings rows have no netRating', (R) => { R.ratings.body = R.ratings.body.map(({ netRating, ...r }) => r) }, ['ratings-200']],
-    ['/games answers 200 with the right error header', (R) => { R['refuse-path'] = resp(200, {}, { 'x-relay-error': 'cbbd-path-not-allowed' }) }, ['refuse-path']],
     ['the board says it is nba', (R) => { R.v2.body.sport = 'nba' }, ['v2-200']],
     ['an away side has no curatedRank', (R) => { delete R.v2.body.games[4].away.curatedRank }, ['v2-shape']],
     ['the relay serves a different set of the same size (66 games, none of them ESPN\'s: another day or another group)', (R) => { R.v2.body.games = R.v2.body.games.map((g, i) => ({ ...g, id: `espn:x${i}` })) }, ['v2-ids-match-espn']],
@@ -212,36 +190,30 @@ if (process.argv.includes('--self-test')) {
     ['the relay board has one game ESPN does not', (R) => { R.v2.body.games = [...R.v2.body.games.slice(1), { ...R.v2.body.games[0], id: 'espn:extra' }] }, ['v2-ids-match-espn']],
     ['the relay board is for another date than the one asked', (R) => { R.v2.body.date = '1999-01-01' }, ['v2-200']],
     ['a game on the board is null (judge must fail, not throw)', (R) => { R.v2.body.games[3] = null }, ['v2-shape', 'v2-ids-match-espn', 'v2-team-ids', 'v2-cbbd-values']],
-    ['the conferences body is [null] (judge must fail, not throw)', (R) => { R.conf1.body = [null]; R.conf1.text = '[null]' }, ['conf-200-array']],
-    ['the teams body is [5, 6] (judge must fail, not throw)', (R) => { R.teams.body = [5, 6]; R.teams.text = '[5,6]' }, ['teams-200']],
     ['the relay serves one game twice and lacks another (same length, no game of ESPN\'s extra)', (R) => { R.v2.body.games[1] = { ...R.v2.body.games[0] } }, ['v2-ids-match-espn']],
     ['a live game is labelled with a quarter (Q3): a half sport has none', (R) => { R.v2.body.games[0].periodLabel = 'Q3' }, ['v2-live-labels']],
     ['the board is empty', (R) => { R.v2.body.games = []; R.v2.body.count = 0 }, ['v2-shape', 'v2-slate-has-games', 'v2-ids-match-espn', 'v2-team-ids', 'v2-cbbd-values']],
-    ['route stamped as another kind', (R) => { R.conf1.headers = { ...R.conf1.headers, 'x-field-kind': 'computed' } }, ['source-stamped']],
-    ['/games refused with another reason', (R) => { R['refuse-path'] = resp(403, {}, { 'x-relay-error': 'forbidden' }) }, ['refuse-path']],
-    ['second read is not a cache hit', (R) => { R.conf2.headers = { 'x-field-proxy': 'relay-cbbd' } }, ['cache-hit-on-second-read']],
-    ['second read differs from the first', (R) => { R.conf2.text = '[]' }, ['cache-hit-on-second-read']],
-    ['ratings short', (R) => { R.ratings.body = R.ratings.body.slice(0, 10) }, ['ratings-200']],
-    ['teams answer 401', (R) => { R.teams.status = 401 }, ['teams-200']],
-    ['scoreboard has no period key', (R) => { R.scoreboard.body = rows(3, () => ({ status: 'final' })) }, ['scoreboard-200']],
-    ['/games is not refused', (R) => { R['refuse-path'] = resp(200, [], {}) }, ['refuse-path']],
-    ['team= is not refused', (R) => { R['refuse-param'] = resp(200, [], {}) }, ['refuse-param']],
-    ['season 1948 is not refused', (R) => { R['refuse-season'] = resp(200, [], {}) }, ['refuse-season']],
-    ['an anonymous caller is GIVEN THE DATA (the route is public again)', (R) => { R.anon = resp(200, R.conf1.body, { 'x-field-proxy': 'relay-cbbd-kv' }) }, ['cbbd-refuses-anonymous']],
-    ['an anonymous caller is refused 401 but the body is still the data', (R) => { R.anon = resp(401, R.conf1.body, { 'x-relay-error': 'cbbd-unauthorized' }) }, ['cbbd-refuses-anonymous']],
-    ['an anonymous caller is refused with another reason (a 403 from the allow-list means the gate did not run first)', (R) => { R.anon = resp(403, { error: 'path-not-allowed' }, { 'x-relay-error': 'cbbd-path-not-allowed' }) }, ['cbbd-refuses-anonymous']],
-    ['an anonymous caller is refused with a plain 401 and no relay error code', (R) => { R.anon = resp(401, { error: 'unauthorized' }, {}) }, ['cbbd-refuses-anonymous']],
-    ['an anonymous caller gets a 200 that carries the refusal header (the status, not the header, says whether it was refused)', (R) => { R.anon = resp(200, { error: 'unauthorized' }, { 'x-relay-error': 'cbbd-unauthorized' }) }, ['cbbd-refuses-anonymous']],
-    ['the admin bearer comes back in a header', (R) => { R.teams.headers = { ...R.teams.headers, 'x-debug': `Bearer ${ADMIN}` } }, ['key-in-no-response']],
+    ['the route answers 200 with data for the admin bearer (it is back behind the bearer)', (R) => { R['cbbd-route-gone-admin'] = resp(200, rows(34, (i) => ({ id: i, name: 'n', abbreviation: 'a' })), { 'x-field-proxy': 'relay-cbbd' }) }, ['cbbd-route-gone-admin']],
+    ['the route answers the admin bearer 401 (it is refused, not removed: the catch-all never answered)', (R) => { R['cbbd-route-gone-admin'] = resp(401, { error: 'unauthorized', message: 'this route is not public' }, { 'x-relay-error': 'cbbd-unauthorized' }) }, ['cbbd-route-gone-admin']],
+    ['the route answers an anonymous caller 200 with data (it is public again)', (R) => { R['cbbd-route-gone-anonymous'] = resp(200, rows(34, (i) => ({ id: i, name: 'n', abbreviation: 'a' })), { 'x-field-proxy': 'relay-cbbd-kv' }) }, ['cbbd-route-gone-anonymous']],
+    ['the route answers an anonymous caller 401 (the old refusal: the route still exists)', (R) => { R['cbbd-route-gone-anonymous'] = resp(401, { error: 'unauthorized' }, { 'x-relay-error': 'cbbd-unauthorized' }) }, ['cbbd-route-gone-anonymous']],
+    ['a 403 from the old allow-list (the route is back and refused the path)', (R) => { R['cbbd-route-gone-admin'] = resp(403, { error: 'path-not-allowed' }, { 'x-relay-error': 'cbbd-path-not-allowed' }) }, ['cbbd-route-gone-admin']],
+    ['a 403 with the right header and a body that is data, not the catch-all line', (R) => { R['cbbd-route-gone-anonymous'] = resp(403, rows(3, (i) => ({ id: i })), { 'x-relay-error': 'path-not-whitelisted' }) }, ['cbbd-route-gone-anonymous']],
+    ['a 403 that is not the catch-all (another relay error code)', (R) => { R['cbbd-route-gone-admin'] = resp(403, 'Path not allowed', { 'x-relay-error': 'forbidden' }) }, ['cbbd-route-gone-admin']],
+    ['a 200 that carries the catch-all line and header (the status, not the text, says whether it was refused)', (R) => { R['cbbd-route-gone-admin'] = resp(200, 'Path not allowed', { 'x-relay-error': 'path-not-whitelisted' }) }, ['cbbd-route-gone-admin']],
+    ['a 403 with the catch-all header and a JSON body that is not the fixed line', (R) => { R['cbbd-route-gone-anonymous'] = resp(403, { error: 'unauthorized' }, { 'x-relay-error': 'path-not-whitelisted' }) }, ['cbbd-route-gone-anonymous']],
+    ['the read of the route never answered (ERR): not a pass', (R) => { R['cbbd-route-gone-anonymous'] = { status: 'ERR timeout', headers: {}, text: '', body: null } }, ['cbbd-route-gone-anonymous']],
+    ['the board route is unmapped', (R) => { R.v2.headers = { 'x-field-source': 'unmapped' } }, ['v2-source-stamped']],
+    ['the admin bearer comes back in a header', (R) => { R['cbbd-route-gone-admin'].headers = { ...R['cbbd-route-gone-admin'].headers, 'x-debug': `Bearer ${ADMIN}` } }, ['key-in-no-response']],
     ['the admin bearer comes back in a body', (R) => { R.v2.text = `{"games":[], "note":"${ADMIN}"}` }, ['key-in-no-response']],
-    ['the admin bearer comes back URL-encoded in a header', (R) => { R.teams.headers = { ...R.teams.headers, location: `/x?b=${encodeURIComponent(ADMIN + '/+=')}` } }, ['key-in-no-response'], undefined, `${ADMIN}/+=`],
-    ['the key is in a header', (R) => { R.teams.headers = { ...R.teams.headers, 'x-debug': `Bearer ${KEY}` } }, ['key-in-no-response']],
+    ['the admin bearer comes back URL-encoded in a header', (R) => { R['cbbd-route-gone-admin'].headers = { ...R['cbbd-route-gone-admin'].headers, location: `/x?b=${encodeURIComponent(ADMIN + '/+=')}` } }, ['key-in-no-response'], undefined, `${ADMIN}/+=`],
+    ['the key is in a header', (R) => { R['cbbd-route-gone-admin'].headers = { ...R['cbbd-route-gone-admin'].headers, 'x-debug': `Bearer ${KEY}` } }, ['key-in-no-response']],
     ['the key is in a body', (R) => { R.v2.text = `{"games":[], "note":"${KEY}"}` }, ['key-in-no-response']],
     ['the key is in a body JSON-escaped (a key holding a quote)', (R) => { R.v2.text = `{"note":${JSON.stringify('FAKE"KEY-abc123XYZ-0123')}}` }, ['key-in-no-response'], 'FAKE"KEY-abc123XYZ-0123'],
-    ['the key is in a header URL-encoded', (R) => { R.teams.headers = { ...R.teams.headers, location: `/x?k=${encodeURIComponent('FAKE+KEY/abc123=XYZ-0123')}` } }, ['key-in-no-response'], 'FAKE+KEY/abc123=XYZ-0123'],
-    ['the key is in a header JSON-escaped (a key holding a quote): serialized headers would escape it a second time', (R) => { R.teams.headers = { ...R.teams.headers, 'x-debug': JSON.stringify('FAKE"KEY-abc123XYZ-0123').slice(1, -1) } }, ['key-in-no-response'], 'FAKE"KEY-abc123XYZ-0123'],
-    ['the first 12 characters of a key holding a quote are in a header', (R) => { R.teams.headers = { ...R.teams.headers, 'x-debug': 'FAKE"KEY-abc' } }, ['key-in-no-response'], 'FAKE"KEY-abc123XYZ-0123'],
-    ['the key is in the status text of a rejected read (ERR <message>), which the artifact prints', (R) => { R.teams.status = `ERR boom ${KEY}` }, ['key-in-no-response', 'teams-200']],
+    ['the key is in a header URL-encoded', (R) => { R['cbbd-route-gone-admin'].headers = { ...R['cbbd-route-gone-admin'].headers, location: `/x?k=${encodeURIComponent('FAKE+KEY/abc123=XYZ-0123')}` } }, ['key-in-no-response'], 'FAKE+KEY/abc123=XYZ-0123'],
+    ['the key is in a header JSON-escaped (a key holding a quote): serialized headers would escape it a second time', (R) => { R['cbbd-route-gone-admin'].headers = { ...R['cbbd-route-gone-admin'].headers, 'x-debug': JSON.stringify('FAKE"KEY-abc123XYZ-0123').slice(1, -1) } }, ['key-in-no-response'], 'FAKE"KEY-abc123XYZ-0123'],
+    ['the first 12 characters of a key holding a quote are in a header', (R) => { R['cbbd-route-gone-admin'].headers = { ...R['cbbd-route-gone-admin'].headers, 'x-debug': 'FAKE"KEY-abc' } }, ['key-in-no-response'], 'FAKE"KEY-abc123XYZ-0123'],
+    ['the key is in the status text of a rejected read (ERR <message>), which the artifact prints', (R) => { R['cbbd-route-gone-admin'].status = `ERR boom ${KEY}` }, ['key-in-no-response', 'cbbd-route-gone-admin']],
     ['the first 12 characters of the key are in a body (a truncated echo)', (R) => { R.v2.text = `{"note":"${KEY.slice(0, 12)}"}` }, ['key-in-no-response']],
     ['the relay board holds the default (featured) slate', (R) => { R.v2.body.games = R.v2.body.games.slice(0, 11); R.v2.body.count = 11; R.v2.text = JSON.stringify(R.v2.body) }, ['v2-ids-match-espn']],
     ['count disagrees with games', (R) => { R.v2.body.count = 3 }, ['v2-200']],
@@ -250,7 +222,6 @@ if (process.argv.includes('--self-test')) {
     ['a curatedRank is an object', (R) => { R.v2.body.games[2].home.curatedRank = { current: 5 } }, ['v2-shape']],
     ['a quarter label on a cbb game', (R) => { R.v2.body.games[3].periodLabel = 'Q3'; R.v2.body.games[3].state = 'post' }, ['v2-shape']],
     ['a live game labelled F', (R) => { R.v2.body.games[0].periodLabel = 'F' }, ['v2-live-labels']],
-    ['the board route is unmapped', (R) => { R.v2.headers = { 'x-field-source': 'unmapped' } }, ['v2-source-stamped']],
     ['a side has no teamId', (R) => { delete R.v2.body.games[7].home.teamId }, ['v2-team-ids']],
     ['a teamId is a number (ESPN\'s is a string)', (R) => { R.v2.body.games[7].away.teamId = 156 }, ['v2-team-ids']],
     ['a teamId is an empty string', (R) => { R.v2.body.games[7].home.teamId = '' }, ['v2-team-ids']],
@@ -324,12 +295,6 @@ if (process.argv.includes('--self-test')) {
   }
   // The boundaries of every floor, both sides: a verifier whose floors are one off passes or fails the wrong world.
   { const at = (mutate) => { const R = good(); mutate(R); return failing(R) }
-    const rowsOf = (n) => rows(n, (i) => ({ id: i, name: 'n', abbreviation: 'a' }))
-    const setConf = (n) => (R) => { R.conf1.body = rowsOf(n); R.conf1.text = JSON.stringify(R.conf1.body); R.conf2.text = R.conf1.text }
-    ok(at(setConf(30)).length === 0 && at(setConf(29)).includes('conf-200-array'), 'conferences: 30 rows pass, 29 fail')
-    const setRows = (key, mk, n) => (R) => { R[key].body = rows(n, mk) }
-    ok(at(setRows('ratings', () => ({ team: 't', offensiveRating: 1, defensiveRating: 1, netRating: 0 }), 300)).length === 0 && at(setRows('ratings', () => ({ team: 't', offensiveRating: 1, defensiveRating: 1, netRating: 0 }), 299)).includes('ratings-200'), 'ratings: 300 rows pass, 299 fail')
-    ok(at(setRows('teams', (i) => ({ id: i, school: 's', conference: 'c' }), 300)).length === 0 && at(setRows('teams', (i) => ({ id: i, school: 's', conference: 'c' }), 299)).includes('teams-200'), 'teams: 300 rows pass, 299 fail')
     ok(at((R) => { R.v2.body.games = R.v2.body.games.slice(0, 65); R.v2.body.count = 65 }).includes('v2-ids-match-espn') && at((R) => { R.v2.body.games.push({ ...R.v2.body.games[0], id: 'espn:67' }); R.v2.body.count = 67 }).includes('v2-ids-match-espn'), 'the relay board one game short, and one game over, both fail')
     ok(failing(good(), { ...ctx(), espnBare: 66 }).join() === 'v2-query-discriminates' && judge(good(), { ...ctx(), espnBare: 66 }).ok === false, 'a day on which ESPN\'s default board is as large as the full one cannot show the query matters: that check FAILS (not proven is not a pass), and only that one')
     ok(failing(good(), { ...ctx(), espnBare: null }).join() === 'v2-query-discriminates' && judge(good(), { ...ctx(), espnBare: null }).ok === false, 'and so does a default board that could not be read')
@@ -340,7 +305,7 @@ if (process.argv.includes('--self-test')) {
   ok(broken((R) => { R.v2.body.cbbd.at = null }).length === 0, 'when the ratings were read may be null (the relay says so when it does not know): that passes, it is not a date and not a failure')
   ok(broken((R) => { R.v2.body.games[0].home.cbbd.netRating = null; R.v2.body.games[0].home.cbbd.conference = null; R.v2.body.games[0].home.cbbd.offensiveRating = null; R.v2.body.games[0].home.cbbd.defensiveRating = null }).length === 0, 'a joined side whose conference and ratings are null passes (a vendor team with nothing to show is still a team), as long as another side holds all five')
   ok(failing(good(), { ...ctx(), key: 'abc' }).join() === 'key-in-no-response', 'a "key" too short to be searched for is not accepted as a leak check')
-  ok(failing(good(), { ...ctx(), admin: undefined }).length === 0 && failing(good(), { ...ctx(), admin: 'abc' }).length === 0, 'no admin bearer in this run (or one too short to search for) leaves the leak check as it was: the /cbbd reads then fail on their own 401s, which the other checks name')
+  ok(failing(good(), { ...ctx(), admin: undefined }).join() === 'cbbd-route-gone-admin' && failing(good(), { ...ctx(), admin: 'abc' }).join() === 'cbbd-route-gone-admin', 'no admin bearer in this run (or one too short to search for): the admin read of the route NOT RUN fails, as a check that did not run, and nothing else does')
   ok(failing(good(), { ...ctx(), key: '' }).join() === 'key-in-no-response', 'with no key in the run the leak check FAILS as not run, it does not pass')
   ok(failing(good(), { ...ctx(), espnFull: 0, espnBare: 0, espnFullIds: [] }).includes('v2-slate-has-games') && failing(good(), { ...ctx(), espnFull: 0, espnBare: 0, espnFullIds: [] }).includes('v2-ids-match-espn'), 'a day with no ESPN games cannot be judged: the checks fail rather than pass on emptiness')
   { const bd = (cbbd) => ({ status: 200, headers: {}, text: '', body: { sport: 'cbb', games: [], cbbd } })
@@ -427,8 +392,8 @@ const RELAY = (process.env.RELAY || 'https://field-relay-nba.jeffunglesbee.worke
 // string | undefined: an absent secret is not an empty one, and judge() fails the leak check as NOT RUN for either (the absence-collapse ratchet, Rule 99).
 const KEY_RAW = process.env.CBBD_API_KEY
 const KEY = typeof KEY_RAW === 'string' && KEY_RAW.trim() !== '' ? KEY_RAW.trim() : undefined
-// The relay's admin bearer (FIELD_MCP_SECRET). /cbbd has been the admin bearer's route since 2026-12-02 (the vendor's Terms of Use, sections 2 and 5: no proxy, no raw feed, no third-party access to
-// stored raw responses), so every /cbbd read below sends it, one read sends none on purpose (R.anon), and the leak search below looks for it as well as for the CBBD key. Without it every /cbbd read is a 401.
+// The relay's admin bearer (FIELD_MCP_SECRET). /cbbd was the admin bearer's route from 2026-12-02 until it was deleted (2026-12-12), so the /cbbd read below sends it (the route must stay gone for the
+// bearer that used to open it), the other read sends none on purpose, and the leak search below looks for it as well as for the CBBD key. Without it the first read is sent bare, and the check still judges it.
 const ADMIN_RAW = process.env.FIELD_MCP_SECRET
 const ADMIN = typeof ADMIN_RAW === 'string' && ADMIN_RAW.trim() !== '' ? ADMIN_RAW.trim() : undefined
 const etDate = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d)
@@ -446,20 +411,8 @@ async function get(path, base = RELAY, { auth = base === RELAY && path.startsWit
 }
 
 const R = {}
-R.conf1 = await get('/cbbd/conferences')
-R.conf2 = await get('/cbbd/conferences')
-R.ratings = await get(`/cbbd/ratings/adjusted?season=${SEASON}`)
-R.teams = await get(`/cbbd/teams?season=${SEASON}`)
-R.scoreboard = await get('/cbbd/scoreboard')
-R['refuse-path'] = await get('/cbbd/games')
-R['refuse-param'] = await get('/cbbd/teams?team=Duke')
-R['refuse-season'] = await get('/cbbd/teams?season=1948')
-R.anon = await get('/cbbd/conferences', RELAY, { auth: false })   // NO bearer, on purpose: the route must refuse it before it reads anything
-// NOT JUDGED, RECORDED: the route accepts season 1949 onward on both parameterized paths, and the runner probe read exactly one season (2027) of one of them. These two are the first
-// season each accepts; whatever the vendor answers (a 200, an empty array, a 4xx) is what the artifact then says, and a refusal is remembered by the route for 60 s. They are in R so
-// the key-leak search covers them.
-R['edge-teams-1949'] = await get('/cbbd/teams?season=1949')
-R['edge-ratings-1949'] = await get('/cbbd/ratings/adjusted?season=1949')
+R['cbbd-route-gone-admin'] = await get('/cbbd/conferences')                        // the admin bearer rides on every /cbbd read (get()): the route must still answer it 403
+R['cbbd-route-gone-anonymous'] = await get('/cbbd/conferences', RELAY, { auth: false })   // and NO bearer, on purpose
 R.v2 = await get(`/v2/games?sport=cbb&date=${DATE}`)
 if (isBuilding(R.v2)) { await new Promise((r) => setTimeout(r, 10000)); R.v2 = await get(`/v2/games?sport=cbb&date=${DATE}`) }   // see isBuilding: asked ONCE more, so a board still building is judged as it is
 R.archive = await get(`/context/date/${DATE}?include=cbb`)   // the archive's answer for the day with the cbb rows asked for: they are in a table of their own (seedCbbArchive writes it each journalism tick)

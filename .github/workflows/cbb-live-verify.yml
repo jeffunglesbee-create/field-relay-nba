@@ -1,10 +1,11 @@
 name: CBB live verify
 
-# Dispatch-only, NO schedule. Run once after the deploy that carries /cbbd/* and /v2/games?sport=cbb (2026-12-02), and again whenever either is touched.
+# Dispatch-only, NO schedule. Run once after the deploy that carries /v2/games?sport=cbb (2026-12-02), and again whenever it is touched; from 2026-12-12 it also asserts that /cbbd/* is GONE.
 # It reads the DEPLOYED relay and ESPN, which the cloud sandbox cannot (HTTP 000 to *.workers.dev and ESPN), and holds the real CBBD key as a secret ONLY to prove it
-# appears in no response. It also holds the relay's admin bearer (FIELD_MCP_SECRET): /cbbd has been the admin bearer's route since 2026-12-02 (the vendor's Terms of Use, sections 2 and 5),
-# so its /cbbd reads send it, one read sends none on purpose to see the 401, and it is searched for in every response too. The cost is five metered CBBD calls (the relay's own reads of /conferences, /ratings/adjusted and /teams for the current season, and /teams and /ratings/adjusted for season 1949; /scoreboard consumed 0) from a
-# pool of 75,000 a month shared with CFBD; the second /conferences read is served from KV and costs nothing.
+# appears in no response. It also holds the relay's admin bearer (FIELD_MCP_SECRET): the /cbbd route was the admin bearer's from 2026-12-02 (the vendor's Terms of Use, sections 2 and 5) and was deleted on 2026-12-12 on the owner's order,
+# so the verifier reads /cbbd/conferences twice, once WITH the bearer and once without, and requires the catch-all's answer both times (403, `Path not allowed`, X-RELAY-Error: path-not-whitelisted); the bearer is searched for in every response too.
+# Those two reads cost no vendor call: the catch-all answers before the vendor is asked. The board read (/v2/games?sport=cbb) may make the board's own metered vendor reads when its KV is cold
+# (a pool of 75,000 a month shared with CFBD); this header states no count for them.
 # scripts/cbb-live-verify.mjs: the checks are pure (judge) and its --self-test breaks each on purpose; scripts/mutate-cbb-live-verify.mjs mutates the judge.
 
 on:

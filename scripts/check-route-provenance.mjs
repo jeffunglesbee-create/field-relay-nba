@@ -8,7 +8,7 @@
 // touches every single response in the worker is the highest-blast-radius edit
 // in this repo -- a mistake in it does not break one route, it breaks all 185.
 
-import { readFileSync, writeFileSync, unlinkSync } from 'node:fs';
+import { readFileSync, writeFileSync, unlinkSync, readdirSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { stampProvenance } from '../src/provenance-stamp.js';
 import { ROUTE_PROVENANCE, provenanceFor } from '../src/route-provenance.js';
@@ -75,7 +75,11 @@ if (census) {
                        : `flagged t:1 but the scanner parses it whole: ${extra.join(', ')}`);
 }
 
-const src = readFileSync('src/index.js', 'utf8') + readFileSync('src/ambient-do.js', 'utf8');
+// Every module in src/, because that is what the generator reads (scripts/lib/route-scan.mjs ALL_FILES): a declared host can live in any of them. /v2/games names api.collegebasketballdata.com,
+// which is CBBD_BASE in src/cbbd.js. Until 2026-12-12 this read index.js and ambient-do.js only, and that host was "present" through a COMMENT in the /cbbd route block, so the
+// check passed for a reason unrelated to the code; deleting the route showed it. (A comment anywhere in these files still satisfies it: stripping comments is a separate change.)
+// route-provenance.js is left out: it is the manifest under test and holds every declared host by construction, so counting it would make this check unable to fail (found by the mutation below).
+const src = readdirSync('src').filter(f => f.endsWith('.js') && f !== 'route-provenance.js').map(f => readFileSync(`src/${f}`, 'utf8')).join('\n');
 const bogus = [];
 // The label vocabulary grew, and this check caught every new form -- which is
 // what it is for. Each is admitted deliberately, not by loosening the match:

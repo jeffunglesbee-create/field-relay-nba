@@ -37,7 +37,7 @@ jobs:
         run: |
           node scripts/datamuse-egress-probe.mjs --json-out "outbox/datamuse-egress-probe-$(date -u +%Y-%m-%d).json" 2>&1 | tee outbox/datamuse-egress-probe-latest.txt
           exit ${PIPESTATUS[0]}
-      # The repo's one commit-with-retry loop (scripts/probe-commit-retry.sh), as cbbd-limiter-verify.yml calls it: a conflict on a regenerated -latest.txt keeps THIS run's copy, a rebase that cannot
+      # The repo's one commit-with-retry loop (scripts/probe-commit-retry.sh), as the other runner probes call it: a conflict on a regenerated -latest.txt keeps THIS run's copy, a rebase that cannot
       # resolve is aborted to a clean branch, a pathspec that matches nothing is skipped, and success is the push itself.
       - name: Commit the artifact
         if: always()

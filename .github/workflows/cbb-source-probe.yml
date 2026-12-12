@@ -1,7 +1,7 @@
 name: CBB source probe
 
-# Dispatch-only, NO schedule. Answers, once, the premises the college-basketball wiring (the /cbbd proxy and
-# /v2/games?sport=cbb) rests on and the cloud sandbox cannot test: it gets HTTP 000 to ESPN and a proxy 403 to
+# Dispatch-only, NO schedule. Answers, once, the premises the college-basketball wiring (the vendor reads behind /v2/games?sport=cbb; the /cbbd proxy was deleted on 2026-12-12,
+# which does not change what this probe reads: the vendor directly) rests on and the cloud sandbox cannot test: it gets HTTP 000 to ESPN and a proxy 403 to
 # api.collegebasketballdata.com, and the CBBD key exists only as a GitHub Actions secret. A cron on it would spend
 # CBBD calls for nothing: the key's allowance is a monthly pool shared with CFBD (docs, read 2026-12-02: a free key gets 1,000 calls a month; this account's /info
 # measured Tier 3, 75,000), and this makes three metered calls per dispatch (/teams, /conferences, /ratings/adjusted: each consumed 1 on each of three runs; /scoreboard consumed 0 on five reads and the /info reads are free).

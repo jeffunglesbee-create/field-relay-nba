@@ -16,6 +16,11 @@
  * The CBBD bodies are small stand-ins of the real shapes (the probe artifact lists the real keys); nothing here reads a real key, and the key
  * used is a fake string.
  *
+ * 2026-12-12 (OWNER ORDER): GET /cbbd/* IS GONE. It was the admin bearer's route from 2026-12-02; the owner chose to delete it ("Out of a, b, and leave, the choice is leave", then "Remove A as well", and
+ * confirmed deleting the route when asked). What it served is still done, by the board and by CFBD, as cbbdUrl then cbbdServe. So the checks on that path (R1-R24, Q3) drive those two functions
+ * directly (serveDirect, below), from a URL parsed the way the route parsed it, and the path strings (/cbbd/conferences, ...) are only names for the vendor reads. What is checked through the real
+ * worker is that the route is not there (R26: 403 path-not-whitelisted, with the admin bearer as without it, nothing touched) and that the provenance manifest has no entry for it (R1e).
+ *
  * INDEX_MODULE points the worker elsewhere; scripts/mutate-cbbd-proxy.mjs uses it (and copies src/ with one file changed).
  * DEPLOY_YML does the same for the one workflow file asserted on.
  */
@@ -101,8 +106,15 @@ const makeKv = ({ failGet = false, failPut = false } = {}) => {
 };
 const ctx = () => { const waits = []; return { waitUntil: p => waits.push(p), passThroughOnException() {}, flush: () => Promise.allSettled(waits) }; };
 
+// 2026-12-12: the vendor reads of the removed route, run as the board and CFBD run them. SERVE_CORS is what the route passed (the worker's CORS: allow-origin `*` and its expose list): cbbdServe puts the headers it is given on every answer it makes and adds its own
+// expose list to the caller's. The board and CFBD pass none, and the pins on all of that stay with the function so that a mutant dropping them stays caught. `viaWorker: true` goes through the real worker instead (R7, R26).
+const SERVE_CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Expose-Headers': 'X-JQ-Score, X-JQ-Retries, X-JQ-Layers, X-FIELD-Proxy' };
+function serveDirect(path, env) {
+  const u = new URL(`http://relay.test${path}`);
+  return cbbd.cbbdServe(cbbd.cbbdUrl(u.pathname.slice('/cbbd'.length), u.searchParams), env, SERVE_CORS);
+}
 // auth: the bearer sent (ADMIN by default; null sends no Authorization header at all); extra: more request headers. env gets FIELD_MCP_SECRET = ADMIN unless it already HAS that property (set it to undefined or '' to test an unset secret).
-async function call(path, { env, method = 'GET', auth = ADMIN, extra = {} } = {}) {
+async function call(path, { env, method = 'GET', auth = ADMIN, extra = {}, viaWorker = false } = {}) {
   seen = []; timeouts.length = 0;
   const c = ctx();
   const e0 = env && !('FIELD_MCP_SECRET' in env) ? { ...env, FIELD_MCP_SECRET: ADMIN } : env;
@@ -111,7 +123,9 @@ async function call(path, { env, method = 'GET', auth = ADMIN, extra = {} } = {}
   const k0 = kvLog.length;
   try {
     const t0 = performance.now();
-    r = await worker.fetch(new Request(`http://relay.test${path}`, { method, headers: hdrs }), e0, c);
+    r = path.startsWith('/cbbd/') && !viaWorker
+      ? await serveDirect(path, e0)
+      : await worker.fetch(new Request(`http://relay.test${path}`, { method, headers: hdrs }), e0, c);
     ms = performance.now() - t0;   // the time to the RESPONSE: the background work the code under test hands to waitUntil is flushed after this
     landed = kvLog.length - k0;   // KV writes that had LANDED by the time the response was handed back (an un-awaited write has not)
     await c.flush();
@@ -164,7 +178,7 @@ upstream = { status: 200, body: CONF, reject: false, text: null };
   eq('R1b ... by exactly one upstream read of the vendor URL, with the Bearer key and Accept', [a.upstreamCalls.map(s => s.url), authOf(a), a.upstreamCalls.map(s => s.init?.headers?.Accept)],
      [['https://api.collegebasketballdata.com/conferences'], [`Bearer ${KEY}`], ['application/json']]);
   eq('R1c ... and says it came from the vendor, not the cache', a.headers['x-field-proxy'], 'relay-cbbd');
-  eq('R1e ... stamped X-FIELD-Source with the vendor host, as an upstream: the manifest (src/route-provenance.js) has an entry for /cbbd/, which the generator only finds because the route block calls cbbdUrl', [a.headers['x-field-source'], a.headers['x-field-kind'], a.headers['x-field-route']], ['api.collegebasketballdata.com', 'upstream', '/cbbd/conferences']);
+  eq('R1e ... and the provenance manifest (src/route-provenance.js) has NO entry for /cbbd/: the route is gone, and the generator found the entry only because the route block called cbbdUrl', /"\/cbbd\/"/.test(readFileSync(resolve(dirname(INDEX), 'route-provenance.js'), 'utf8')), false);
   eq('R1g ... and the vendor read does not follow redirects (the Bearer key rides on it)', a.upstreamCalls.map(s => s.init?.redirect), ['manual']);
   eq('R1d ... with a 20 s timeout on the vendor read (AbortSignal.timeout(20000)), so a hung vendor cannot hold the request open', [a.upstreamCalls.map(s => !!s.init?.signal), a.timeouts], [[true], [20000]]);
   eq('R1f ... and the FIRST answer (the one after every TTL expiry) carries CORS, JSON, the cache headers and the data\'s own age: written now, age 0', [a.headers['access-control-allow-origin'], a.headers['content-type'], a.headers['cache-control'], a.headers['x-cache-ttl'], a.headers['x-field-data-written-at'], a.headers['x-field-data-age-seconds']],
@@ -258,8 +272,8 @@ for (const season of ['1949', '2003', '2026', '2027']) {
 }
 for (const method of ['POST', 'PUT', 'DELETE', 'PATCH']) {
   kvLog.length = 0;
-  const p = await call('/cbbd/conferences', { env: withKey(makeKv()), method });
-  eq(`R7 a ${method} is refused 405 by the worker's own method gate (this route repeats none of it), the vendor is not asked and nothing is stored`, [p.status, p.text, p.upstreamCalls.length, kvLog.length], [405, 'Method not allowed', 0, 0]);
+  const p = await call('/cbbd/conferences', { env: withKey(makeKv()), method, viaWorker: true });
+  eq(`R7 a ${method} is refused 405 by the worker's own method gate, which comes before any route (so removing the route changes nothing here), the vendor is not asked and nothing is stored`, [p.status, p.text, p.upstreamCalls.length, kvLog.length], [405, 'Method not allowed', 0, 0]);
 }
 // Upstream failures are passed on, said in one fixed line, and remembered for as long as what they mean lasts (refusalTtl): a client error about the URL for the route's own TTL
 // (86400 s on /conferences), 401 and 403 for 300 s, 429 for 600 s ONLY when the vendor says it is the monthly quota and for KV's 60 s floor otherwise (the in-flight limit the vendor documents, and a text it does not: measured 2026-12-02), anything else for KV's 60 s floor. So a URL the vendor refuses is asked about once per window, not once per request.
@@ -308,39 +322,35 @@ for (const [what, setup, wantStatus, wantTtl] of [
   eq(`R8g ... and a vendor 429 is logged with a label for what it said (quota only where the memory is 600 s), three reads, three labels; no other status is labelled`,
      logged.slice(logAt).filter((l) => l.includes('[CBBD] vendor 429 kind')), wantStatus === 429 ? Array(3).fill(`[CBBD] vendor 429 kind ${wantTtl === 600 ? 'quota' : 'other'}`) : []);
 }
-// THE ROUTE IS THE ADMIN BEARER'S, NOT THE PUBLIC'S (the vendor's Terms of Use, sections 2 and 5: no proxy, no raw feed, no third-party access to stored raw API responses; src/index.js). Each refusal
-// below happens BEFORE the allow-list, the cache, the limiter or the vendor is touched, so each one also asserts that nothing was, and that a stored answer is not readable by it.
+// THE ROUTE IS GONE (owner order, 2026-12-12). Until then it was the admin bearer's route (the vendor's Terms of Use, sections 2 and 5: no proxy, no raw feed, no third-party access to stored raw API responses).
+// A request for it now reaches the /nba/* catch-all at the end of the fetch handler: 403 path-not-whitelisted in a fixed line, BEFORE the key, the cache, the limiter or the vendor is touched. The admin bearer,
+// which used to open it, does not reopen it, and a stored answer is not readable through it. Each case is run through the real worker (viaWorker).
+let nGone = 0;
 {
   upstream = { ...upstream, status: 200, body: [{ id: 1, name: 'x', abbreviation: 'X' }], reject: false, text: null };
-  const STORED = 'STORED-ANSWER-NOBODY-ANONYMOUS-MAY-READ';
+  const STORED = 'STORED-ANSWER-NOBODY-MAY-READ-ANY-MORE';
   const seeded = () => { const kv = makeKv(); kv.m.set('https://api.collegebasketballdata.com/conferences', JSON.stringify([{ id: 9, name: STORED }])); return kv; };
-  const untouched = (c, lim) => [c.upstreamCalls.length, lim.calls.length, c.landed, c.text.includes(STORED)];
   for (const [what, path, opts, envx] of [
-    ['no Authorization header at all', '/cbbd/conferences', { auth: null }, {}],
-    ['a wrong bearer', '/cbbd/conferences', { auth: 'not-the-admin-bearer' }, {}],
-    ['an empty bearer', '/cbbd/conferences', { auth: '' }, {}],
-    ['the right value for a DIFFERENT credential: the relay shared secret, which was once published and is not accepted here', '/cbbd/conferences', { auth: 'the-shared-secret', extra: { 'X-FIELD-Relay': 'the-shared-secret' } }, { RELAY_SHARED_SECRET: 'the-shared-secret' }],
-    ['a path the allow-list would refuse: an anonymous caller learns nothing about the allow-list, so 401 and not 403', '/cbbd/games', { auth: null }, {}],
-    ['a parameter the route would refuse: 401 and not 400', '/cbbd/teams?team=Duke', { auth: null }, {}],
-    ['a season the route would refuse: 401 and not 400', '/cbbd/teams?season=1948', { auth: null }, {}],
-    ['the admin secret UNSET on the Worker, with the header a lazy client would send ("Bearer undefined"): fails closed', '/cbbd/conferences', { auth: 'undefined' }, { FIELD_MCP_SECRET: undefined }],
-    ['the admin secret EMPTY on the Worker, with an empty bearer: fails closed (an empty binding matches no header, an absent one included)', '/cbbd/conferences', { auth: '' }, { FIELD_MCP_SECRET: '' }],
-    ['the admin secret unset on the Worker and NO header: undefined never equals undefined here', '/cbbd/conferences', { auth: null }, { FIELD_MCP_SECRET: undefined }],
+    ['the admin bearer, on /conferences (served until 2026-12-12)', '/cbbd/conferences', {}, {}],
+    ['the admin bearer, on /teams', '/cbbd/teams', {}, {}],
+    ['the admin bearer, on /teams with a season', '/cbbd/teams?season=2027', {}, {}],
+    ['the admin bearer, on /ratings/adjusted', '/cbbd/ratings/adjusted', {}, {}],
+    ['the admin bearer, on /scoreboard', '/cbbd/scoreboard', {}, {}],
+    ['the admin bearer, on a path the allow-list refused (it was 403 path-not-allowed)', '/cbbd/games', {}, {}],
+    ['the admin bearer, on a parameter the route refused (it was 400)', '/cbbd/teams?team=Duke', {}, {}],
+    ['the admin bearer, on the bare prefix', '/cbbd/', {}, {}],
+    ['no Authorization header at all (it was 401)', '/cbbd/conferences', { auth: null }, {}],
+    ['a wrong bearer (it was 401)', '/cbbd/conferences', { auth: 'not-the-admin-bearer' }, {}],
+    ['the admin secret UNSET on the Worker, with the header a lazy client would send', '/cbbd/conferences', { auth: 'undefined' }, { FIELD_MCP_SECRET: undefined }],
   ]) {
+    nGone++;
     kvLog.length = 0;
     const lim = makeLimiter();
-    const c = await call(path, { env: withKey(seeded(), { CBBD_RATE: lim, ...envx }), ...opts });
-    eq(`R25 ${what}: 401 unauthorized in a fixed JSON line with X-RELAY-Error cbbd-unauthorized and CORS`, [c.status, c.body, c.headers['x-relay-error'], c.headers['access-control-allow-origin'], c.headers['content-type']],
-       [401, { error: 'unauthorized', message: 'this route is not public' }, 'cbbd-unauthorized', '*', 'application/json']);
-    eq(`R25b ... and nothing was touched: no vendor call, no limiter call, no KV write, and the stored answer is not in the response`, untouched(c, lim), [0, 0, 0, false]);
-    noKey(`R25c ... and neither the vendor key nor the admin bearer is in it`, c.text, c.headers);
+    const c = await call(path, { env: withKey(seeded(), { CBBD_RATE: lim, ...envx }), viaWorker: true, ...opts });
+    eq(`R26 ${what}: the route is gone, 403 path-not-whitelisted in the catch-all's fixed line (not 200, not 401)`, [c.status, c.text, c.headers['x-relay-error']], [403, 'Path not allowed', 'path-not-whitelisted']);
+    eq(`R26b ... and nothing was touched: no vendor call, no limiter call, no KV write, and the stored answer is not in the response`, [c.upstreamCalls.length, lim.calls.length, c.landed, c.text.includes(STORED)], [0, 0, 0, false]);
+    noKey(`R26c ... and neither the vendor key nor the admin bearer is in it`, c.text, c.headers);
   }
-  // The positive control: the right bearer reads the same stored answer, so the refusals above are the gate and not a broken route.
-  { const lim = makeLimiter(); const c = await call('/cbbd/conferences', { env: withKey(seeded(), { CBBD_RATE: lim }) });
-    eq('R25d the admin bearer reads the stored answer: 200, the stored bytes, served from KV, the vendor and the limiter not asked', [c.status, c.text.includes(STORED), c.headers['x-field-proxy'], c.upstreamCalls.length, lim.calls.length], [200, true, 'relay-cbbd-kv', 0, 0]); }
-  // The helper accepts the bearer with or without its "Bearer " word (the admin routes do the same); a different bearer of the same length does not pass.
-  { const lim = makeLimiter(); const c = await call('/cbbd/conferences', { env: withKey(seeded(), { CBBD_RATE: lim }), auth: ADMIN.replace(/.$/, 'X') });
-    eq('R25e a bearer that differs from the secret in its last character is refused', [c.status, c.upstreamCalls.length], [401, 0]); }
   upstream = { ...upstream, body: null };
 }
 // A vendor that redirects: not followed (no second fetch, whatever the Location says), a 502 in a fixed line, and remembered like a refusal.
@@ -569,14 +579,14 @@ RESET();
     eq(`R22f a vendor ${status} is logged as "[CBBD] vendor answered ${status}", and the line holds nothing of what the vendor said`, logged.slice(l0).filter((l) => l.includes('[CBBD] vendor answered')), [`[CBBD] vendor answered ${status}`]);
   }
   RESET();
-  // R23: every header this route sets that a cross-origin browser client needs is exposed, on every kind of answer (the global list exposes four; the provenance stamp adds its own).
+  // R23: every header cbbdServe sets that a cross-origin browser client would need is exposed, on every kind of answer, beside the list its caller passed (SERVE_CORS carries the worker's four, as the route did). Driven directly since 2026-12-12; no browser reads it any more, and the pins stay with the function.
   const names = ['X-FIELD-Cache', 'X-RELAY-Error', 'X-Cache-TTL', 'X-CallLimit-Remaining', 'X-FIELD-Proxy'];
   const kvE = makeKv();
   const answers = [['a miss', await call('/cbbd/conferences', { env: withKey(kvE) })], ['a hit', await call('/cbbd/conferences', { env: withKey(kvE) })],
                    ['a refused path', await call('/cbbd/games', { env: withKey(makeKv()) })], ['a missing key', await call('/cbbd/conferences', { env: { KALI_CACHE: makeKv() } })]];
   upstream = { ...upstream, status: 429, body: {} }; answers.push(['a vendor 429', await call('/cbbd/teams', { env: withKey(makeKv()) })]); RESET();
-  for (const [what, r] of answers) eq(`R23 ${what} exposes ${names.join(', ')} to a browser (Access-Control-Expose-Headers), beside what the worker already exposes`, names.filter((n) => !(r.headers['access-control-expose-headers'] || '').split(/,\s*/).includes(n)), []);
-  eq('R23b ... and the worker\'s own list is still there (X-JQ-Score) and so is the provenance stamp\'s (X-FIELD-Source)', ['X-JQ-Score', 'X-FIELD-Source'].filter((n) => !(answers[0][1].headers['access-control-expose-headers'] || '').split(/,\s*/).includes(n)), []);
+  for (const [what, r] of answers) eq(`R23 ${what} exposes ${names.join(', ')} to a browser (Access-Control-Expose-Headers), beside what the caller passed`, names.filter((n) => !(r.headers['access-control-expose-headers'] || '').split(/,\s*/).includes(n)), []);
+  eq('R23b ... and the list the caller passed is still there (X-JQ-Score): cbbdServe adds to it, it does not replace it', ['X-JQ-Score'].filter((n) => !(answers[0][1].headers['access-control-expose-headers'] || '').split(/,\s*/).includes(n)), []);
 }
 {
   // R24: the rate limit on the VENDOR read. Consulted only when the vendor would be asked (never on a hit or a remembered failure), keyed by the vendor URL, and fail CLOSED.
@@ -594,7 +604,7 @@ RESET();
   const d1 = await call('/cbbd/conferences', { env: withKey(kvd, { CBBD_RATE: deny }) });
   eq('R24c a read the limiter refuses is a 429 with CORS, X-RELAY-Error cbbd-rate-limited and Retry-After 10, the vendor is NOT asked, and nothing is stored (not as an answer, not as a remembered failure)',
      [d1.status, d1.headers['x-relay-error'], d1.headers['access-control-allow-origin'], d1.headers['retry-after'], d1.headers['x-field-proxy'], d1.upstreamCalls.length, kvLog.length, d1.body?.error], [429, 'cbbd-rate-limited', '*', '10', 'relay-cbbd', 0, 0, 'rate-limited']);
-  eq('R24d ... and Retry-After is exposed to a browser, with the rest', (d1.headers['access-control-expose-headers'] || '').split(/,\s*/).includes('Retry-After'), true);
+  eq('R24d ... and Retry-After is in the list cbbdServe exposes, with the rest', (d1.headers['access-control-expose-headers'] || '').split(/,\s*/).includes('Retry-After'), true);
   noKey('R24e ... and the key is in none of it', d1.text, d1.headers);
   const two = makeLimiter({ allow: 1 }); const kv2 = makeKv();
   const a1 = await call('/cbbd/teams?season=2026', { env: withKey(kv2, { CBBD_RATE: two }) });
@@ -625,7 +635,7 @@ function n0(r) { return [r.text, r.headers]; }
   const N = 20;
   seen = [];
   // A request that throws is a defect of the code under test and must fail the assertion below, not end the run.
-  const rs = await Promise.all(Array.from({ length: N }, () => worker.fetch(new Request('http://relay.test/cbbd/teams?season=2027', { headers: authHeaders }), withKey(kv), ctx()).catch(() => ({ status: 'THREW', text: async () => '' }))));
+  const rs = await Promise.all(Array.from({ length: N }, () => serveDirect('/cbbd/teams?season=2027', withKey(kv)).catch(() => ({ status: 'THREW', text: async () => '' }))));
   await Promise.all(rs.map(r => r.text()));
   const calls = seen.filter(x => x.url.startsWith('https://api.collegebasketballdata.com/')).length;
   eq(`Q3 DOCUMENTED LIMIT, with NO limiter allowing it to bind: ${N} overlapping cold requests for one URL make ${N} vendor calls (a Worker cannot share a pending fetch between requests; KV has no compare-and-set), all answered 200`, [calls, [...new Set(rs.map(r => r.status))]], [N, [200]]);
@@ -633,7 +643,7 @@ function n0(r) { return [r.text, r.headers]; }
   // per location (its own account of it), so this pins the DESIGN, not a guarantee.
   const kvq = makeKv(), limq = makeLimiter({ allow: 5 });
   seen = [];
-  const rq = await Promise.all(Array.from({ length: N }, () => worker.fetch(new Request('http://relay.test/cbbd/teams?season=2027', { headers: authHeaders }), withKey(kvq, { CBBD_RATE: limq }), ctx()).catch(() => ({ status: 'THREW', text: async () => '' }))));
+  const rq = await Promise.all(Array.from({ length: N }, () => serveDirect('/cbbd/teams?season=2027', withKey(kvq, { CBBD_RATE: limq })).catch(() => ({ status: 'THREW', text: async () => '' }))));
   await Promise.all(rq.map(r => r.text()));
   const callsq = seen.filter(x => x.url.startsWith('https://api.collegebasketballdata.com/')).length;
   const count = (st) => rq.filter(r => r.status === st).length;
@@ -1227,8 +1237,8 @@ await new Promise(r => setTimeout(r, 50));   // let a late rejection land
 noKey('L1 the key is in no line the code under test logged, and none carries what a vendor or a thrown error said', logged);
 eq('L1b ... nor the secret detail the stubs plant in vendor bodies and errors', logged.some(l => l.includes(SECRET_DETAIL)), false);
 eq('U1 the code under test raised no unhandled rejection and no uncaught exception in the whole run', unhandled, []);
-say(`COVERAGE: ${total} assertions through the real worker over a pinned clock (2026-12-02) and a fetch stub: GET /cbbd/{conferences,teams,ratings/adjusted,scoreboard} and ${nRefused} refused or malformed requests,`
-  + ` the cache (one KV, several URLs of one path: the key carries the query; a stored answer beats a remembered failure; a hit says the life LEFT, its data's age, and what an unreadable stamp means; the answer byte for byte), the refusal memory by status (400/404/410/422 for the route TTL, 401/403 300 s, 429 600 s only for the quota text and 60 s for every other, the rest 60 s), the admin-bearer gate (401 before the allow-list, the cache, the limiter or the vendor is touched; fail closed on an unset or empty secret; the published shared secret not accepted)`
+say(`COVERAGE: ${total} assertions over a pinned clock (2026-12-02) and a fetch stub: the vendor reads the board and CFBD make (cbbdUrl then cbbdServe, driven directly; /cbbd/{conferences,teams,ratings/adjusted,scoreboard} are their names here) and ${nRefused} refused or malformed ones; the REMOVED route through the real worker (${nGone} requests, each 403 path-not-whitelisted, none reaching the key, the cache, the limiter or the vendor) and the manifest without it;`
+  + ` the cache (one KV, several URLs of one path: the key carries the query; a stored answer beats a remembered failure; a hit says the life LEFT, its data's age, and what an unreadable stamp means; the answer byte for byte), the refusal memory by status (400/404/410/422 for the route TTL, 401/403 300 s, 429 600 s only for the quota text and 60 s for every other, the rest 60 s)`
   + ` and by kind (non-JSON, redirect 300-399, network, body), 204/205/304 without a body, every KV write awaited, the vendor's remaining-calls number, the exposed headers, the rate limit on the vendor read (keyed by the vendor URL, never asked on a hit or a remembered failure, fail closed: a herd of 20 cold requests is cut to 5 vendor calls on a limiter that allows 5), the key states, and the quota bound;`
   + ` GET /v2/games?sport=cbb over five REAL ESPN events (outbox/fixture-cbb-espn-live-2026-12-01.json) plus SYNTHETIC overtimes, a scheduled game and a side with no rank, and wnba, nba, afl and nfl for what must not change; the deploy.yml wrangler step as text;`
   + ` the board bound (a vendor slower than 50 ms of the env knob: building within the bound, the build kept, the next request served from KV; the knob's every boundary); the cbb ARCHIVE (src/cbb-archive.js): seedCbbArchive over the five REAL events and a D1 that RECORDS the statements it is sent (the table made first; one held-rows read by event id from any day, chunked at 90; one batched write, chunked at 50, only of what changed; a moved game moves its row; a canceled one with no score is deleted on that word only; a scored row is never written; a value ESPN omits never erases; an event on two days is handled once; the clock is checked before every read and write), the planner and its helpers by themselves, and /context/date: the DEFAULT response byte for byte unchanged with the table never touched, and ?include=cbb appending rows with exactly the keys of a row in that response.`

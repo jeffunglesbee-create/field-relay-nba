@@ -233,20 +233,12 @@ const M = [
   [CBBD, 'the limiter\'s own words are echoed', "'the rate limiter could not be read, so the vendor was not asked');", "String(e && e.message));"],
   [CBBD, 'the key goes to the log on a refused read', "console.warn('[CBBD] rate limited');", "console.warn('[CBBD] rate limited', k.key);"],
   // ── src/index.js ───────────────────────────────────────────────────────────────────────────────────────────────────
-  [INDEX, 'the /cbbd route is not wired', "if (pathname.startsWith('/cbbd/')) {", "if (pathname.startsWith('/cbbd-x/')) {"],
-  // The admin-bearer gate (the vendor's Terms of Use, sections 2 and 5).
-  [INDEX, 'the /cbbd route needs no bearer: it is public again', "if (!mcpBearerMatches(request.headers.get('Authorization'), env)) {\n                return new Response(JSON.stringify({ error: 'unauthorized'", "if (false) {\n                return new Response(JSON.stringify({ error: 'unauthorized'"],
-  [INDEX, 'the /cbbd gate also accepts the relay shared secret, which was once published', "if (!mcpBearerMatches(request.headers.get('Authorization'), env)) {\n                return new Response(JSON.stringify({ error: 'unauthorized'", "if (!(mcpBearerMatches(request.headers.get('Authorization'), env) || relaySecretMatches(request.headers.get('X-FIELD-Relay'), env))) {\n                return new Response(JSON.stringify({ error: 'unauthorized'"],
-  [INDEX, 'the /cbbd gate fails OPEN on an unset secret: "Bearer undefined" matches', "if (!mcpBearerMatches(request.headers.get('Authorization'), env)) {\n                return new Response(JSON.stringify({ error: 'unauthorized'", "if (String(request.headers.get('Authorization')).replace('Bearer ', '') !== String(env.FIELD_MCP_SECRET)) {\n                return new Response(JSON.stringify({ error: 'unauthorized'"],
-  [INDEX, 'the /cbbd gate compares only a prefix of the bearer', "if (!mcpBearerMatches(request.headers.get('Authorization'), env)) {\n                return new Response(JSON.stringify({ error: 'unauthorized'", "if (!String(request.headers.get('Authorization')).startsWith('Bearer ' + String(env.FIELD_MCP_SECRET).slice(0, 12))) {\n                return new Response(JSON.stringify({ error: 'unauthorized'"],
-  [INDEX, 'a refused /cbbd caller gets no X-RELAY-Error', "'Content-Type': 'application/json', 'X-RELAY-Error': 'cbbd-unauthorized' } });", "'Content-Type': 'application/json' } });"],
-  [INDEX, 'a refused /cbbd caller gets no CORS (a browser could not read the refusal)', "{ status: 401, headers: { ...CORS, 'Content-Type': 'application/json', 'X-RELAY-Error': 'cbbd-unauthorized' } });", "{ status: 401, headers: { 'Content-Type': 'application/json', 'X-RELAY-Error': 'cbbd-unauthorized' } });"],
-  [INDEX, 'the /cbbd gate runs AFTER the allow-list: an anonymous caller is told what is and is not allowed', "if (!mcpBearerMatches(request.headers.get('Authorization'), env)) {\n                return new Response(JSON.stringify({ error: 'unauthorized'", "if (!/^\\/cbbd\\/(teams|conferences|scoreboard|ratings\\/adjusted)$/.test(pathname) ? false : !mcpBearerMatches(request.headers.get('Authorization'), env)) {\n                return new Response(JSON.stringify({ error: 'unauthorized'"],
-  [INDEX, '/cbbd without the slash is routed to the proxy too', "if (pathname.startsWith('/cbbd/')) {", "if (pathname.startsWith('/cbbd')) {"],
-  [INDEX, 'the /cbbd route is wired to the open relayFetch passthrough', "return cbbdServe(cbbdTarget, env, CORS);", "return relayFetch(`https://api.collegebasketballdata.com${pathname.replace(/^\\/cbbd/, '')}${url.search}`, { Authorization: `Bearer ${env.CBBD_API_KEY}` }, 60, 'cbbd', ctx);"],
-  [INDEX, 'the allow-list is bypassed: every path and query goes to the vendor through the cache', "const cbbdTarget = cbbdUrl(pathname.slice('/cbbd'.length), url.searchParams);", "const cbbdTarget = { ok: true, ttl: 60, url: `https://api.collegebasketballdata.com${pathname.slice('/cbbd'.length)}${url.search}` };"],
-  ['route-provenance.js', 'the /cbbd/ manifest entry is deleted (the route would be stamped unmapped)', "  \"/cbbd/\": { k: \"upstream\", s: \"api.collegebasketballdata.com\", p: 1 },\n", ""],
-  ['route-provenance.js', 'the /cbbd/ manifest entry names another host', "s: \"api.collegebasketballdata.com\"", "s: \"api.collegefootballdata.com\""],
+  // The /cbbd route is GONE (owner order, 2026-12-12): each mutant puts it back, in a form it has had or could be given, and R26 (through the real worker) must go red. The first anchor restores the
+  // two imports the route used; the second is where the block goes.
+  [INDEX, 'the route is back, behind the admin bearer, exactly as it was until 2026-12-12', ["import { cbbdBoard } from './cbbd.js';", "        if (pathname.startsWith('/espn-gambit')) {"], ["import { cbbdUrl, cbbdServe, cbbdBoard } from './cbbd.js';", "        if (pathname.startsWith('/cbbd/')) {\n            if (!mcpBearerMatches(request.headers.get('Authorization'), env)) {\n                return new Response(JSON.stringify({ error: 'unauthorized', message: 'this route is not public' }),\n                    { status: 401, headers: { ...CORS, 'Content-Type': 'application/json', 'X-RELAY-Error': 'cbbd-unauthorized' } });\n            }\n            return cbbdServe(cbbdUrl(pathname.slice('/cbbd'.length), url.searchParams), env, CORS);\n        }\n        if (pathname.startsWith('/espn-gambit')) {"]],
+  [INDEX, 'the route is back and PUBLIC (no bearer): the raw proxy the vendor\'s Terms of Use sections 2 and 5 do not allow', ["import { cbbdBoard } from './cbbd.js';", "        if (pathname.startsWith('/espn-gambit')) {"], ["import { cbbdUrl, cbbdServe, cbbdBoard } from './cbbd.js';", "        if (pathname.startsWith('/cbbd/')) {\n            return cbbdServe(cbbdUrl(pathname.slice('/cbbd'.length), url.searchParams), env, CORS);\n        }\n        if (pathname.startsWith('/espn-gambit')) {"]],
+  [INDEX, 'a 401 stub stands where the route was (the route is refused, not removed: the catch-all never answers)', "        if (pathname.startsWith('/espn-gambit')) {", "        if (pathname.startsWith('/cbbd/')) {\n            return new Response(JSON.stringify({ error: 'unauthorized', message: 'this route is not public' }), { status: 401, headers: { ...CORS, 'Content-Type': 'application/json' } });\n        }\n        if (pathname.startsWith('/espn-gambit')) {"],
+  ['route-provenance.js', 'the /cbbd/ manifest entry is back (a route that does not exist is declared)', '  "/cfl/": { k: "upstream", s: "cflscoreboard.cfl.ca + echo.pims.cfl.ca + www.cfl.ca", p: 1 },\n', '  "/cbbd/": { k: "upstream", s: "api.collegebasketballdata.com", p: 1 },\n  "/cfl/": { k: "upstream", s: "cflscoreboard.cfl.ca + echo.pims.cfl.ca + www.cfl.ca", p: 1 },\n'],
   [INDEX, "the ask's own query: limit=50 alone (the featured subset)", "espnQuery: 'groups=50&limit=400' }", "espnQuery: 'limit=50' }"],
   [INDEX, 'no espnQuery (the bare, featured board)', ", espnQuery: 'groups=50&limit=400' }", " }"],
   [INDEX, 'groups=50 without a limit', "espnQuery: 'groups=50&limit=400' }", "espnQuery: 'groups=50' }"],
@@ -505,7 +497,11 @@ const files = { [CBBD]: ['src/cbbd.js', 'utf8'], [ARCH]: ['src/cbb-archive.js', 
 const texts = Object.fromEntries(Object.entries(files).map(([k, [p, enc]]) => [k, enc === 'latin1' ? readLatin1(p) : read(p)]));
 
 let caught = 0, survived = 0, errors = 0, notApplied = 0;
-for (const [file, label, anchorOrList, toOrList] of M) {
+// MUTANT_SHARD=k/n runs every n-th mutation starting at k, so a laptop can run the table in parallel (each mutation costs a few seconds of the check's own timers). Unset, it runs them all, as CI does.
+const SHARD = /^(\d+)\/(\d+)$/.exec(process.env.MUTANT_SHARD || '');
+const mine = SHARD ? M.filter((_, i) => i % Number(SHARD[2]) === Number(SHARD[1])) : M;
+if (SHARD) console.log(`shard ${SHARD[1]} of ${SHARD[2]}: ${mine.length} of ${M.length} mutations\n`);
+for (const [file, label, anchorOrList, toOrList] of mine) {
   // A mutation is ONE anchor and ONE replacement, or two parallel lists of them applied in order (a change that needs two places to be a different program, e.g. reading the
   // memory before the cache). Every anchor must be found exactly once in the text as the earlier ones left it.
   const pairs = Array.isArray(anchorOrList) ? anchorOrList.map((a, i) => [a, toOrList[i]]) : [[anchorOrList, toOrList]];
@@ -525,5 +521,5 @@ for (const [file, label, anchorOrList, toOrList] of M) {
   else if (v === 'pass') { survived++; console.log(`NOT CAUGHT   ${label}`); }
   else { errors++; console.log(`HARNESS ERR  ${label}  (the check crashed or timed out: that is not a catch) ${lastErr}`); }
 }
-console.log(`\n${M.length} mutations: ${caught} caught, ${survived} survived, ${errors} harness errors, ${notApplied} not applied`);
+console.log(`\n${mine.length} mutations: ${caught} caught, ${survived} survived, ${errors} harness errors, ${notApplied} not applied`);
 process.exit(survived === 0 && errors === 0 && notApplied === 0 ? 0 : 1);

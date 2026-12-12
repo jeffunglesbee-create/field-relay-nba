@@ -270,14 +270,14 @@ jobs:
         run: |
           node scripts/check-tennis-draw-twins.mjs
           node scripts/mutate-tennis-draw-twins.mjs
-      # College basketball (2026-12-02): GET /cbbd/* (a keyed, KV-cached, allow-listed read of CollegeBasketballData) and GET /v2/games?sport=cbb (ESPN's Division I
+      # College basketball (2026-12-02): the keyed, KV-cached vendor read of CollegeBasketballData (GET /cbbd/*, the route, was deleted on 2026-12-12 on the owner's order and is asserted gone here) and GET /v2/games?sport=cbb (ESPN's Division I
       # group, with curatedRank and halves). The real worker runs here over a fetch stub, the ESPN events are real captures, and the mutants include two wrong premises:
       # ESPN's `limit=50` (MEASURED on a runner to return the featured subset) and the other vendor routes' cache (caches.default, which does not hit on workers.dev: INHERITED from
-      # src/cache-helpers.js, not measured for /cbbd, which uses KV and does not depend on it). The sinks check runs the probe and the verifier as child processes
+      # src/cache-helpers.js, not measured for the CBBD reads, which use KV and do not depend on it). The sinks check runs the probe and the verifier as child processes
       # against a hostile fetch stub: the key must not leave through stdout, stderr or an artifact, and a good world exits 0 where a broken one exits 1. The commit-step check
       # runs the runner workflows' "Commit the artifact" step against a local bare origin: a push that did not land must end RED. The live shapes are read by scripts/cbb-source-probe.mjs on a
       # runner (cbb-source-probe.yml): the sandbox reaches neither host.
-      - name: College basketball - /cbbd is keyed, allow-listed and cached, cbb asks ESPN for the Division I group, and the key never leaves
+      - name: College basketball - the /cbbd route is gone, the vendor reads stay keyed and cached, cbb asks ESPN for the Division I group, and the key never leaves
         run: |
           node scripts/cbb-source-probe.mjs --self-test
           node scripts/mutate-cbb-source-probe.mjs
@@ -293,8 +293,6 @@ jobs:
           node scripts/mutate-cfb-live-verify.mjs
           node scripts/check-cfb-sinks.mjs
           node scripts/mutate-cfb-sinks.mjs
-          node scripts/cbbd-limiter-verify.mjs --self-test
-          node scripts/mutate-cbbd-limiter-verify.mjs
           node scripts/check-cbb-sinks.mjs
           node scripts/mutate-cbb-sinks.mjs
           node scripts/check-cbb-commit-step.mjs
@@ -1480,7 +1478,7 @@ jobs:
           BSD_API_TOKEN: ${{ secrets.BSD_API_TOKEN }}
           DATAIMPULSE_USER: ${{ secrets.DATAIMPULSE_USER }}
           DATAIMPULSE_PASS: ${{ secrets.DATAIMPULSE_PASS }}
-          # The CollegeBasketballData key (src/cbbd.js, /cbbd/*). The GitHub secret was read as present, with no surrounding
+          # The CollegeBasketballData key (src/cbbd.js; the /cbbd/* route that read it was deleted on 2026-12-12). The GitHub secret was read as present, with no surrounding
           # whitespace and printable ASCII, by a runner on 2026-12-02 (outbox/cbb-source-probe-20261202T035424Z.json).
           CBBD_API_KEY: ${{ secrets.CBBD_API_KEY }}
 

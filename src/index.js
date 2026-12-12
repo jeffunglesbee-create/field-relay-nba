@@ -151,7 +151,7 @@ import { stampProvenance } from './provenance-stamp.js';
 import { squiggleTipForGame, squiggleHomePct, squiggleHeaders, squiggleContactState, isPlainAddress } from './afl-squiggle.js';
 import { withKvProvenance } from './kv-provenance.js';
 import { relayFetch, relayFetchKV } from './cache-helpers.js';
-import { cbbdUrl, cbbdServe, cbbdBoard } from './cbbd.js';
+import { cbbdBoard } from './cbbd.js';
 import { cfbdBoard } from './cfbd.js';
 import { ensureCbbTable, planCbbDay, readHeldCbb, writeCbbPlan, cbbRowsForDate } from './cbb-archive.js';
 import { drawPriceFrom, spreadFrom } from './odds-shape.js';
@@ -5315,7 +5315,7 @@ async function handleV2Games(url, env, ctx, request = null) {
         // cbb only: the vendor's conference, net rating and net rank on each side, forwarded as sent (src/cbbd.js, "THE BOARD'S VALUES"). It never throws and never blocks the board: when it could attach
         // nothing, the envelope's `cbbd` says why and no side carries the key. A board with no games reads nothing from the vendor.
         const _cbbd = sport === 'cbb' && games.length > 0 ? await cbbdBoard(games, date, env, undefined, ctx) : null;
-        // cfb only: the vendor's Elo, SP+ (rating and rank) and FPI on each side, forwarded as sent (src/cfbd.js), read from api.collegefootballdata.com (CFBD) through the /cbbd cache and limiter. Same contract as the cbb line above: never throws, never blocks the board, `cfbd` says why when it attached nothing.
+        // cfb only: the vendor's Elo, SP+ (rating and rank) and FPI on each side, forwarded as sent (src/cfbd.js), read from api.collegefootballdata.com (CFBD) through cbbdServe's cache and limiter (src/cbbd.js). Same contract as the cbb line above: never throws, never blocks the board, `cfbd` says why when it attached nothing.
         const _cfbd = sport === 'cfb' && games.length > 0 ? await cfbdBoard(games, date, env, undefined, ctx) : null;
         return new Response(
             JSON.stringify({ sport, date, games, count: games.length, source: _v2Source,
@@ -18275,22 +18275,6 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
             const targetUrl = `${ATP_BASE}${cleanPath}${url.search || '?scoringTournamentLevel=tour'}`;
             return relayFetch(targetUrl, { 'Accept': 'application/json', 'Origin': 'https://www.atptour.com', 'Referer': 'https://www.atptour.com/' }, ATP_TTL, 'atp', ctx);
         }
-
-        // /cbbd/* -> api.collegebasketballdata.com (CBBD): keyed with env.CBBD_API_KEY, allow-listed, KV-cached. All of it, and why it is
-        // not the relayFetch passthrough shape the other vendor routes use, is in src/cbbd.js.
-        if (pathname.startsWith('/cbbd/')) {
-            // THE ADMIN BEARER'S ROUTE ONLY (2026-12-02). CollegeBasketballData.com's Terms of Use (effective 2026-08-12), sections 2 and 5, say a key holder may not give third parties direct or
-            // programmatic access to stored raw API responses and may not operate a raw feed or proxy; this route returns the vendor's stored answers as sent. So a request without the bearer, or
-            // with a wrong one, is a 401 BEFORE the allow-list, the cache or the vendor is touched (an anonymous caller learns nothing about any of them), and an unset FIELD_MCP_SECRET matches
-            // nothing (mcpBearerMatches fails closed). Whether the public form broke the Terms is for human review (Rule 45); closing it is the default that does not depend on the answer.
-            if (!mcpBearerMatches(request.headers.get('Authorization'), env)) {
-                return new Response(JSON.stringify({ error: 'unauthorized', message: 'this route is not public' }),
-                    { status: 401, headers: { ...CORS, 'Content-Type': 'application/json', 'X-RELAY-Error': 'cbbd-unauthorized' } });
-            }
-            const cbbdTarget = cbbdUrl(pathname.slice('/cbbd'.length), url.searchParams);   // the one vendor URL this request may become, or why not
-            return cbbdServe(cbbdTarget, env, CORS);
-        }
-
 
         // /espn-gambit/* → gambit-api-partner.fantasy.espn.com (ESPN WP — CORS bypass)
         // No auth required. ESPN origin headers injected server-side.
