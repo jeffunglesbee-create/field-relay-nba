@@ -1,0 +1,18 @@
+{
+  "at": "2026-12-12T16:40:01.253Z",
+  "verdict": "DIFFERENT-PROFILE",
+  "status": 200,
+  "login": "jeffunglesbee-create",
+  "valueClass": "classic personal access token",
+  "scopesHeader": "repo, workflow",
+  "expiryHeader": "2027-06-12 04:00:00 UTC",
+  "exposedProfile": {
+    "kind": "classic",
+    "scopes": [
+      "repo",
+      "workflow"
+    ],
+    "expiry": "2027-05-16",
+    "source": "settings page shown by the owner 2026-12-12 (token \"FIELD Deploy\")"
+  }
+}
