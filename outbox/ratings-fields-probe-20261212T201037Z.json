@@ -1,0 +1,1651 @@
+{
+  "probedAt": "2026-12-12T20:10:36.008Z",
+  "cfbdSeason": 2026,
+  "cbbdSeason": 2027,
+  "keyPresent": true,
+  "keyHasSurroundingWhitespace": false,
+  "calls": [
+    {
+      "vendor": "cbbd",
+      "name": "adjusted",
+      "path": "/ratings/adjusted?season=2027",
+      "status": 200,
+      "ms": 260,
+      "bytes": 67615,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-calllimit-remaining": "74860"
+      },
+      "rows": 365,
+      "errorText": null
+    },
+    {
+      "vendor": "cbbd",
+      "name": "teams",
+      "path": "/teams?season=2027",
+      "status": 200,
+      "ms": 187,
+      "bytes": 495467,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-calllimit-remaining": "74859"
+      },
+      "rows": 365,
+      "errorText": null
+    },
+    {
+      "vendor": "cfbd",
+      "name": "elo",
+      "path": "/ratings/elo?year=2026",
+      "status": 200,
+      "ms": 259,
+      "bytes": 9540,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-calllimit-remaining": "74858"
+      },
+      "rows": 138,
+      "errorText": null
+    },
+    {
+      "vendor": "cfbd",
+      "name": "srs",
+      "path": "/ratings/srs?year=2026",
+      "status": 200,
+      "ms": 92,
+      "bytes": 27371,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-calllimit-remaining": "74857"
+      },
+      "rows": 268,
+      "errorText": null
+    },
+    {
+      "vendor": "cfbd",
+      "name": "sp",
+      "path": "/ratings/sp?year=2026",
+      "status": 200,
+      "ms": 113,
+      "bytes": 72253,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-calllimit-remaining": "74856"
+      },
+      "rows": 139,
+      "errorText": null
+    },
+    {
+      "vendor": "cfbd",
+      "name": "fpi",
+      "path": "/ratings/fpi?year=2026",
+      "status": 200,
+      "ms": 110,
+      "bytes": 42583,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-calllimit-remaining": "74855"
+      },
+      "rows": 138,
+      "errorText": null
+    },
+    {
+      "vendor": "cfbd",
+      "name": "core",
+      "path": "/ratings/core?year=2026",
+      "status": 200,
+      "ms": 93,
+      "bytes": 29698,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-calllimit-remaining": "74854"
+      },
+      "rows": 138,
+      "errorText": null
+    },
+    {
+      "vendor": "cfbd",
+      "name": "wepa",
+      "path": "/wepa/team/season?year=2026",
+      "status": 200,
+      "ms": 119,
+      "bytes": 122148,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-calllimit-remaining": "74853"
+      },
+      "rows": 138,
+      "errorText": null
+    },
+    {
+      "vendor": "cfbd",
+      "name": "teamsFbs",
+      "path": "/teams/fbs?year=2026",
+      "status": 200,
+      "ms": 139,
+      "bytes": 202964,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-calllimit-remaining": "74852"
+      },
+      "rows": 138,
+      "errorText": null
+    }
+  ],
+  "files": {
+    "adjusted": {
+      "path": "/ratings/adjusted?season=2027",
+      "census": {
+        "rows": 365,
+        "maxDepth": 2,
+        "maxLeaves": 10,
+        "truncated": [],
+        "paths": {
+          "conference": {
+            "rows": 365,
+            "occurrences": 365,
+            "types": {
+              "string": 365
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "defensiveRating": {
+            "rows": 365,
+            "occurrences": 365,
+            "types": {
+              "number": 365
+            },
+            "min": 86.4,
+            "max": 126.2,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "netRating": {
+            "rows": 365,
+            "occurrences": 365,
+            "types": {
+              "number": 365
+            },
+            "min": -37.5,
+            "max": 41.4,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "offensiveRating": {
+            "rows": 365,
+            "occurrences": 365,
+            "types": {
+              "number": 365
+            },
+            "min": 87.2,
+            "max": 136.4,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "rankings": {
+            "rows": 365,
+            "occurrences": 365,
+            "types": {
+              "object": 365
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "rankings.defense": {
+            "rows": 365,
+            "occurrences": 365,
+            "types": {
+              "number": 365
+            },
+            "min": 1,
+            "max": 365,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "rankings.net": {
+            "rows": 365,
+            "occurrences": 365,
+            "types": {
+              "number": 365
+            },
+            "min": 1,
+            "max": 365,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "rankings.offense": {
+            "rows": 365,
+            "occurrences": 365,
+            "types": {
+              "number": 365
+            },
+            "min": 1,
+            "max": 365,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "season": {
+            "rows": 365,
+            "occurrences": 365,
+            "types": {
+              "number": 365
+            },
+            "min": 2027,
+            "max": 2027,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "team": {
+            "rows": 365,
+            "occurrences": 365,
+            "types": {
+              "string": 365
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "teamId": {
+            "rows": 365,
+            "occurrences": 365,
+            "types": {
+              "number": 365
+            },
+            "min": 1,
+            "max": 1507,
+            "lenMin": null,
+            "lenMax": null
+          }
+        }
+      },
+      "rowBytesWithoutIdentity": {
+        "n": 365,
+        "min": 128,
+        "max": 147,
+        "mean": 137
+      },
+      "identityRemoved": [
+        "season",
+        "teamId",
+        "team"
+      ]
+    },
+    "elo": {
+      "path": "/ratings/elo?year=2026",
+      "census": {
+        "rows": 138,
+        "maxDepth": 1,
+        "maxLeaves": 4,
+        "truncated": [],
+        "paths": {
+          "conference": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "string": 138
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "elo": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": 904,
+            "max": 2287,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "team": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "string": 138
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "year": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": 2026,
+            "max": 2026,
+            "lenMin": null,
+            "lenMax": null
+          }
+        }
+      },
+      "rowBytesWithoutIdentity": {
+        "n": 138,
+        "min": 31,
+        "max": 45,
+        "mean": 37
+      },
+      "identityRemoved": [
+        "year",
+        "team"
+      ]
+    },
+    "srs": {
+      "path": "/ratings/srs?year=2026",
+      "census": {
+        "rows": 268,
+        "maxDepth": 1,
+        "maxLeaves": 6,
+        "truncated": [],
+        "paths": {
+          "conference": {
+            "rows": 268,
+            "occurrences": 268,
+            "types": {
+              "string": 266,
+              "null": 2
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "division": {
+            "rows": 268,
+            "occurrences": 268,
+            "types": {
+              "null": 242,
+              "string": 26
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "ranking": {
+            "rows": 268,
+            "occurrences": 268,
+            "types": {
+              "number": 268
+            },
+            "min": 1,
+            "max": 268,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "rating": {
+            "rows": 268,
+            "occurrences": 268,
+            "types": {
+              "number": 268
+            },
+            "min": -70.4,
+            "max": 28.1,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "team": {
+            "rows": 268,
+            "occurrences": 268,
+            "types": {
+              "string": 268
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "year": {
+            "rows": 268,
+            "occurrences": 268,
+            "types": {
+              "number": 268
+            },
+            "min": 2026,
+            "max": 2026,
+            "lenMin": null,
+            "lenMax": null
+          }
+        }
+      },
+      "rowBytesWithoutIdentity": {
+        "n": 268,
+        "min": 60,
+        "max": 79,
+        "mean": 69
+      },
+      "identityRemoved": [
+        "year",
+        "team"
+      ]
+    },
+    "sp": {
+      "path": "/ratings/sp?year=2026",
+      "census": {
+        "rows": 139,
+        "maxDepth": 3,
+        "maxLeaves": 29,
+        "truncated": [],
+        "paths": {
+          "conference": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "string": 138
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "defense": {
+            "rows": 139,
+            "occurrences": 139,
+            "types": {
+              "object": 139
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "defense.explosiveness": {
+            "rows": 139,
+            "occurrences": 139,
+            "types": {
+              "null": 139
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "defense.havoc": {
+            "rows": 139,
+            "occurrences": 139,
+            "types": {
+              "object": 139
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "defense.havoc.db": {
+            "rows": 139,
+            "occurrences": 139,
+            "types": {
+              "null": 139
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "defense.havoc.frontSeven": {
+            "rows": 139,
+            "occurrences": 139,
+            "types": {
+              "null": 139
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "defense.havoc.total": {
+            "rows": 139,
+            "occurrences": 139,
+            "types": {
+              "null": 139
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "defense.passing": {
+            "rows": 139,
+            "occurrences": 139,
+            "types": {
+              "null": 139
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "defense.passingDowns": {
+            "rows": 139,
+            "occurrences": 139,
+            "types": {
+              "null": 139
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "defense.ranking": {
+            "rows": 139,
+            "occurrences": 139,
+            "types": {
+              "number": 138,
+              "null": 1
+            },
+            "min": 1,
+            "max": 138,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "defense.rating": {
+            "rows": 139,
+            "occurrences": 139,
+            "types": {
+              "number": 139
+            },
+            "min": 7,
+            "max": 43.6,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "defense.rushing": {
+            "rows": 139,
+            "occurrences": 139,
+            "types": {
+              "null": 139
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "defense.standardDowns": {
+            "rows": 139,
+            "occurrences": 139,
+            "types": {
+              "null": 139
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "defense.success": {
+            "rows": 139,
+            "occurrences": 139,
+            "types": {
+              "null": 139
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "offense": {
+            "rows": 139,
+            "occurrences": 139,
+            "types": {
+              "object": 139
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "offense.explosiveness": {
+            "rows": 139,
+            "occurrences": 139,
+            "types": {
+              "null": 139
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "offense.pace": {
+            "rows": 139,
+            "occurrences": 139,
+            "types": {
+              "null": 139
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "offense.passing": {
+            "rows": 139,
+            "occurrences": 139,
+            "types": {
+              "null": 139
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "offense.passingDowns": {
+            "rows": 139,
+            "occurrences": 139,
+            "types": {
+              "null": 139
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "offense.ranking": {
+            "rows": 139,
+            "occurrences": 139,
+            "types": {
+              "number": 138,
+              "null": 1
+            },
+            "min": 1,
+            "max": 138,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "offense.rating": {
+            "rows": 139,
+            "occurrences": 139,
+            "types": {
+              "number": 139
+            },
+            "min": 8.8,
+            "max": 42.3,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "offense.runRate": {
+            "rows": 139,
+            "occurrences": 139,
+            "types": {
+              "null": 139
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "offense.rushing": {
+            "rows": 139,
+            "occurrences": 139,
+            "types": {
+              "null": 139
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "offense.standardDowns": {
+            "rows": 139,
+            "occurrences": 139,
+            "types": {
+              "null": 139
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "offense.success": {
+            "rows": 139,
+            "occurrences": 139,
+            "types": {
+              "null": 139
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "ranking": {
+            "rows": 139,
+            "occurrences": 139,
+            "types": {
+              "number": 138,
+              "null": 1
+            },
+            "min": 1,
+            "max": 138,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "rating": {
+            "rows": 139,
+            "occurrences": 139,
+            "types": {
+              "number": 139
+            },
+            "min": -29.6,
+            "max": 36,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "secondOrderWins": {
+            "rows": 139,
+            "occurrences": 139,
+            "types": {
+              "null": 139
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "sos": {
+            "rows": 139,
+            "occurrences": 139,
+            "types": {
+              "null": 139
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "specialTeams": {
+            "rows": 139,
+            "occurrences": 139,
+            "types": {
+              "object": 139
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "specialTeams.rating": {
+            "rows": 139,
+            "occurrences": 139,
+            "types": {
+              "number": 139
+            },
+            "min": -1.8,
+            "max": 1.7,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "team": {
+            "rows": 139,
+            "occurrences": 139,
+            "types": {
+              "string": 139
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "year": {
+            "rows": 139,
+            "occurrences": 139,
+            "types": {
+              "number": 139
+            },
+            "min": 2026,
+            "max": 2026,
+            "lenMin": null,
+            "lenMax": null
+          }
+        }
+      },
+      "rowBytesWithoutIdentity": {
+        "n": 139,
+        "min": 473,
+        "max": 525,
+        "mean": 487
+      },
+      "identityRemoved": [
+        "year",
+        "team"
+      ]
+    },
+    "fpi": {
+      "path": "/ratings/fpi?year=2026",
+      "census": {
+        "rows": 138,
+        "maxDepth": 2,
+        "maxLeaves": 14,
+        "truncated": [],
+        "paths": {
+          "conference": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "string": 138
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "efficiencies": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "object": 138
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "efficiencies.defense": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": 6.494,
+            "max": 91.397,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "efficiencies.offense": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": 10.473,
+            "max": 91.756,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "efficiencies.overall": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": 12.454,
+            "max": 93.944,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "efficiencies.specialTeams": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": 28.812,
+            "max": 72.049,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "fpi": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": -28.186,
+            "max": 30.756,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "resumeRanks": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "object": 138
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "resumeRanks.averageWinProbability": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": 1,
+            "max": 138,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "resumeRanks.fpi": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": 1,
+            "max": 138,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "resumeRanks.gameControl": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": 1,
+            "max": 124,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "resumeRanks.remainingStrengthOfSchedule": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": 1,
+            "max": 5,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "resumeRanks.strengthOfRecord": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": 1,
+            "max": 137,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "resumeRanks.strengthOfSchedule": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": 1,
+            "max": 138,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "team": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "string": 138
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "year": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": 2026,
+            "max": 2026,
+            "lenMin": null,
+            "lenMax": null
+          }
+        }
+      },
+      "rowBytesWithoutIdentity": {
+        "n": 138,
+        "min": 264,
+        "max": 290,
+        "mean": 276
+      },
+      "identityRemoved": [
+        "year",
+        "team"
+      ]
+    },
+    "core": {
+      "path": "/ratings/core?year=2026",
+      "census": {
+        "rows": 138,
+        "maxDepth": 1,
+        "maxLeaves": 11,
+        "truncated": [],
+        "paths": {
+          "conference": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "string": 138
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "defense": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": -20.76,
+            "max": 33.39,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "defensePlays": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": 536,
+            "max": 821,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "modelVersion": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "string": 138
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "offense": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": -21.59,
+            "max": 19.51,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "offensePlays": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": 515,
+            "max": 828,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "overall": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": -29.02,
+            "max": 37.14,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "team": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "string": 138
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "throughSeasonType": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "string": 138
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "throughWeek": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": 14,
+            "max": 14,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "year": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": 2026,
+            "max": 2026,
+            "lenMin": null,
+            "lenMax": null
+          }
+        }
+      },
+      "rowBytesWithoutIdentity": {
+        "n": 138,
+        "min": 172,
+        "max": 192,
+        "mean": 183
+      },
+      "identityRemoved": [
+        "year",
+        "team"
+      ]
+    },
+    "wepa": {
+      "path": "/wepa/team/season?year=2026",
+      "census": {
+        "rows": 138,
+        "maxDepth": 2,
+        "maxLeaves": 26,
+        "truncated": [],
+        "paths": {
+          "conference": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "string": 138
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "epa": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "object": 138
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "epa.passing": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": -0.04355447474082355,
+            "max": 0.42228400815572875,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "epa.rushing": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": -0.09216126955064438,
+            "max": 0.19219304838073775,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "epa.total": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": -0.10230099156801507,
+            "max": 0.28823916084921614,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "epaAllowed": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "object": 138
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "epaAllowed.passing": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": -0.04493901569407385,
+            "max": 0.38313276926971546,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "epaAllowed.rushing": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": -0.10840785945748035,
+            "max": 0.2940559660867581,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "epaAllowed.total": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": -0.0836949183877969,
+            "max": 0.3639039483519134,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "explosiveness": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": 0.8597831824098966,
+            "max": 1.048252528857104,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "explosivenessAllowed": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": 0.8351921171491289,
+            "max": 1.0979653680767634,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "rushing": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "object": 138
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "rushing.highlightYards": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": 1.3615046877597337,
+            "max": 2.6333126409073926,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "rushing.lineYards": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": 2.2832966113886304,
+            "max": 3.3625165766777005,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "rushing.openFieldYards": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": 0.7620849737476572,
+            "max": 1.8416969652821962,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "rushing.secondLevelYards": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": 0.8148047101206823,
+            "max": 1.268477831724404,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "rushingAllowed": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "object": 138
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "rushingAllowed.highlightYards": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": 1.287809589576339,
+            "max": 2.7118668775404844,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "rushingAllowed.lineYards": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": 2.3444572555526317,
+            "max": 3.5647534964619947,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "rushingAllowed.openFieldYards": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": 0.7074743470900002,
+            "max": 1.928701811561354,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "rushingAllowed.secondLevelYards": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": 0.7778419087825517,
+            "max": 1.3478722390551527,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "successRate": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "object": 138
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "successRate.passingDowns": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": 0.2452529686557153,
+            "max": 0.3691172078273616,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "successRate.standardDowns": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": 0.38969339686927074,
+            "max": 0.5491596847536253,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "successRate.total": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": 0.3113486357622288,
+            "max": 0.5193021407124321,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "successRateAllowed": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "object": 138
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "successRateAllowed.passingDowns": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": 0.23824527500114168,
+            "max": 0.37497055652617095,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "successRateAllowed.standardDowns": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": 0.3881138915758135,
+            "max": 0.5983230267980258,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "successRateAllowed.total": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": 0.31354756096371245,
+            "max": 0.5779695385866122,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "team": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "string": 138
+            },
+            "min": null,
+            "max": null,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "teamId": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": 2,
+            "max": 2751,
+            "lenMin": null,
+            "lenMax": null
+          },
+          "year": {
+            "rows": 138,
+            "occurrences": 138,
+            "types": {
+              "number": 138
+            },
+            "min": 2026,
+            "max": 2026,
+            "lenMin": null,
+            "lenMax": null
+          }
+        }
+      },
+      "rowBytesWithoutIdentity": {
+        "n": 138,
+        "min": 831,
+        "max": 845,
+        "mean": 839
+      },
+      "identityRemoved": [
+        "year",
+        "team",
+        "teamId"
+      ]
+    }
+  },
+  "joins": {
+    "cbbdAdjustedById": {
+      "teams": 365,
+      "exactlyOne": 365,
+      "none": 0,
+      "many": 0,
+      "noneNames": [],
+      "manyNames": []
+    },
+    "cbbdConference": {
+      "compared": 365,
+      "equal": 365,
+      "different": 0,
+      "differing": []
+    },
+    "cfbd_elo_bySchool": {
+      "teams": 138,
+      "exactlyOne": 138,
+      "none": 0,
+      "many": 0,
+      "noneNames": [],
+      "manyNames": []
+    },
+    "cfbd_elo_conference": {
+      "compared": 138,
+      "equal": 138,
+      "different": 0,
+      "differing": []
+    },
+    "cfbd_srs_bySchool": {
+      "teams": 138,
+      "exactlyOne": 136,
+      "none": 0,
+      "many": 2,
+      "noneNames": [],
+      "manyNames": [
+        "Charlotte",
+        "Troy"
+      ]
+    },
+    "cfbd_srs_conference": {
+      "compared": 136,
+      "equal": 136,
+      "different": 0,
+      "differing": []
+    },
+    "cfbd_sp_bySchool": {
+      "teams": 138,
+      "exactlyOne": 138,
+      "none": 0,
+      "many": 0,
+      "noneNames": [],
+      "manyNames": []
+    },
+    "cfbd_sp_conference": {
+      "compared": 138,
+      "equal": 138,
+      "different": 0,
+      "differing": []
+    },
+    "cfbd_fpi_bySchool": {
+      "teams": 138,
+      "exactlyOne": 138,
+      "none": 0,
+      "many": 0,
+      "noneNames": [],
+      "manyNames": []
+    },
+    "cfbd_fpi_conference": {
+      "compared": 138,
+      "equal": 138,
+      "different": 0,
+      "differing": []
+    },
+    "cfbd_core_bySchool": {
+      "teams": 138,
+      "exactlyOne": 138,
+      "none": 0,
+      "many": 0,
+      "noneNames": [],
+      "manyNames": []
+    },
+    "cfbd_core_conference": {
+      "compared": 138,
+      "equal": 138,
+      "different": 0,
+      "differing": []
+    },
+    "cfbd_wepa_bySchool": {
+      "teams": 138,
+      "exactlyOne": 138,
+      "none": 0,
+      "many": 0,
+      "noneNames": [],
+      "manyNames": []
+    },
+    "cfbd_wepa_conference": {
+      "compared": 138,
+      "equal": 33,
+      "different": 105,
+      "differing": [
+        "Air Force: Mountain West vs MWC",
+        "Akron: Mid-American vs MAC",
+        "App State: Sun Belt vs SBC",
+        "Arizona: Big 12 vs B12",
+        "Arizona State: Big 12 vs B12"
+      ]
+    },
+    "cfbd_wepa_byTeamId": {
+      "teams": 138,
+      "exactlyOne": 138,
+      "none": 0,
+      "many": 0,
+      "noneNames": [],
+      "manyNames": []
+    }
+  }
+}

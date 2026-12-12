@@ -1,0 +1,44 @@
+ratings fields probe (key present: yes; CFBD season 2027, CBBD season 2028)
+  /ratings/adjusted?season=2028 -> 200  2 bytes  rows 0  X-CallLimit-Remaining=74860  
+  /teams?season=2028 -> 200  495467 bytes  rows 365  X-CallLimit-Remaining=74859  
+  /ratings/elo?year=2027 -> 200  2 bytes  rows 0  X-CallLimit-Remaining=74858  
+  /ratings/srs?year=2027 -> 200  2 bytes  rows 0  X-CallLimit-Remaining=74857  
+  /ratings/sp?year=2027 -> 200  2 bytes  rows 0  X-CallLimit-Remaining=74856  
+  /ratings/fpi?year=2027 -> 200  2 bytes  rows 0  X-CallLimit-Remaining=74855  
+  /ratings/core?year=2027 -> 200  2 bytes  rows 0  X-CallLimit-Remaining=74854  
+  /wepa/team/season?year=2027 -> 200  2 bytes  rows 0  X-CallLimit-Remaining=74853  
+  /teams/fbs?year=2027 -> 200  202964 bytes  rows 138  X-CallLimit-Remaining=74852  
+
+== adjusted (/ratings/adjusted?season=2028): 0 rows, deepest path 0 levels, most leaves in a row 0, row bytes without season/teamId/team: {"n":0,"min":null,"max":null,"mean":null}
+
+== elo (/ratings/elo?year=2027): 0 rows, deepest path 0 levels, most leaves in a row 0, row bytes without year/team: {"n":0,"min":null,"max":null,"mean":null}
+
+== srs (/ratings/srs?year=2027): 0 rows, deepest path 0 levels, most leaves in a row 0, row bytes without year/team: {"n":0,"min":null,"max":null,"mean":null}
+
+== sp (/ratings/sp?year=2027): 0 rows, deepest path 0 levels, most leaves in a row 0, row bytes without year/team: {"n":0,"min":null,"max":null,"mean":null}
+
+== fpi (/ratings/fpi?year=2027): 0 rows, deepest path 0 levels, most leaves in a row 0, row bytes without year/team: {"n":0,"min":null,"max":null,"mean":null}
+
+== core (/ratings/core?year=2027): 0 rows, deepest path 0 levels, most leaves in a row 0, row bytes without year/team: {"n":0,"min":null,"max":null,"mean":null}
+
+== wepa (/wepa/team/season?year=2027): 0 rows, deepest path 0 levels, most leaves in a row 0, row bytes without year/team/teamId: {"n":0,"min":null,"max":null,"mean":null}
+
+JOINS (teams with exactly one / no / more than one rating row):
+  cbbdAdjustedById           teams 365  exactly one 0  none 365 (Siena, Florida, Iowa, Louisiana, Purdue)  many 0
+  cbbdConference             compared 0  same conference 0  different 0
+  cfbd_elo_bySchool          teams 138  exactly one 0  none 138 (Air Force, Akron, Alabama, App State, Arizona)  many 0
+  cfbd_elo_conference        compared 0  same conference 0  different 0
+  cfbd_srs_bySchool          teams 138  exactly one 0  none 138 (Air Force, Akron, Alabama, App State, Arizona)  many 0
+  cfbd_srs_conference        compared 0  same conference 0  different 0
+  cfbd_sp_bySchool           teams 138  exactly one 0  none 138 (Air Force, Akron, Alabama, App State, Arizona)  many 0
+  cfbd_sp_conference         compared 0  same conference 0  different 0
+  cfbd_fpi_bySchool          teams 138  exactly one 0  none 138 (Air Force, Akron, Alabama, App State, Arizona)  many 0
+  cfbd_fpi_conference        compared 0  same conference 0  different 0
+  cfbd_core_bySchool         teams 138  exactly one 0  none 138 (Air Force, Akron, Alabama, App State, Arizona)  many 0
+  cfbd_core_conference       compared 0  same conference 0  different 0
+  cfbd_wepa_bySchool         teams 138  exactly one 0  none 138 (Air Force, Akron, Alabama, App State, Arizona)  many 0
+  cfbd_wepa_conference       compared 0  same conference 0  different 0
+  cfbd_wepa_byTeamId         teams 138  exactly one 0  none 138 (Air Force, Akron, Alabama, App State, Arizona)  many 0
+
+wrote outbox/ratings-fields-probe-20261212T201331Z.json (8814 bytes)
+COVERAGE: key present: true; reads made: 9 of 9 planned (answered 200: 9; CBBD 2 of 2, CFBD 7 of 7); census of 7 of 7 files. NOT measured: any season but CFBD 2027 and CBBD 2028, the cost of a non-2xx answer, a second key, the vendor's rows on another day (a field a vendor adds later).

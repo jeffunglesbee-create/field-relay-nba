@@ -1,0 +1,435 @@
+{
+  "probedAt": "2026-12-12T20:13:29.843Z",
+  "cfbdSeason": 2027,
+  "cbbdSeason": 2028,
+  "keyPresent": true,
+  "keyHasSurroundingWhitespace": false,
+  "calls": [
+    {
+      "vendor": "cbbd",
+      "name": "adjusted",
+      "path": "/ratings/adjusted?season=2028",
+      "status": 200,
+      "ms": 240,
+      "bytes": 2,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-calllimit-remaining": "74860"
+      },
+      "rows": 0,
+      "errorText": null
+    },
+    {
+      "vendor": "cbbd",
+      "name": "teams",
+      "path": "/teams?season=2028",
+      "status": 200,
+      "ms": 1250,
+      "bytes": 495467,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-calllimit-remaining": "74859"
+      },
+      "rows": 365,
+      "errorText": null
+    },
+    {
+      "vendor": "cfbd",
+      "name": "elo",
+      "path": "/ratings/elo?year=2027",
+      "status": 200,
+      "ms": 159,
+      "bytes": 2,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-calllimit-remaining": "74858"
+      },
+      "rows": 0,
+      "errorText": null
+    },
+    {
+      "vendor": "cfbd",
+      "name": "srs",
+      "path": "/ratings/srs?year=2027",
+      "status": 200,
+      "ms": 117,
+      "bytes": 2,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-calllimit-remaining": "74857"
+      },
+      "rows": 0,
+      "errorText": null
+    },
+    {
+      "vendor": "cfbd",
+      "name": "sp",
+      "path": "/ratings/sp?year=2027",
+      "status": 200,
+      "ms": 55,
+      "bytes": 2,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-calllimit-remaining": "74856"
+      },
+      "rows": 0,
+      "errorText": null
+    },
+    {
+      "vendor": "cfbd",
+      "name": "fpi",
+      "path": "/ratings/fpi?year=2027",
+      "status": 200,
+      "ms": 97,
+      "bytes": 2,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-calllimit-remaining": "74855"
+      },
+      "rows": 0,
+      "errorText": null
+    },
+    {
+      "vendor": "cfbd",
+      "name": "core",
+      "path": "/ratings/core?year=2027",
+      "status": 200,
+      "ms": 50,
+      "bytes": 2,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-calllimit-remaining": "74854"
+      },
+      "rows": 0,
+      "errorText": null
+    },
+    {
+      "vendor": "cfbd",
+      "name": "wepa",
+      "path": "/wepa/team/season?year=2027",
+      "status": 200,
+      "ms": 72,
+      "bytes": 2,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-calllimit-remaining": "74853"
+      },
+      "rows": 0,
+      "errorText": null
+    },
+    {
+      "vendor": "cfbd",
+      "name": "teamsFbs",
+      "path": "/teams/fbs?year=2027",
+      "status": 200,
+      "ms": 89,
+      "bytes": 202964,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-calllimit-remaining": "74852"
+      },
+      "rows": 138,
+      "errorText": null
+    }
+  ],
+  "files": {
+    "adjusted": {
+      "path": "/ratings/adjusted?season=2028",
+      "census": {
+        "rows": 0,
+        "maxDepth": 0,
+        "maxLeaves": 0,
+        "truncated": [],
+        "paths": {}
+      },
+      "rowBytesWithoutIdentity": {
+        "n": 0,
+        "min": null,
+        "max": null,
+        "mean": null
+      },
+      "identityRemoved": [
+        "season",
+        "teamId",
+        "team"
+      ]
+    },
+    "elo": {
+      "path": "/ratings/elo?year=2027",
+      "census": {
+        "rows": 0,
+        "maxDepth": 0,
+        "maxLeaves": 0,
+        "truncated": [],
+        "paths": {}
+      },
+      "rowBytesWithoutIdentity": {
+        "n": 0,
+        "min": null,
+        "max": null,
+        "mean": null
+      },
+      "identityRemoved": [
+        "year",
+        "team"
+      ]
+    },
+    "srs": {
+      "path": "/ratings/srs?year=2027",
+      "census": {
+        "rows": 0,
+        "maxDepth": 0,
+        "maxLeaves": 0,
+        "truncated": [],
+        "paths": {}
+      },
+      "rowBytesWithoutIdentity": {
+        "n": 0,
+        "min": null,
+        "max": null,
+        "mean": null
+      },
+      "identityRemoved": [
+        "year",
+        "team"
+      ]
+    },
+    "sp": {
+      "path": "/ratings/sp?year=2027",
+      "census": {
+        "rows": 0,
+        "maxDepth": 0,
+        "maxLeaves": 0,
+        "truncated": [],
+        "paths": {}
+      },
+      "rowBytesWithoutIdentity": {
+        "n": 0,
+        "min": null,
+        "max": null,
+        "mean": null
+      },
+      "identityRemoved": [
+        "year",
+        "team"
+      ]
+    },
+    "fpi": {
+      "path": "/ratings/fpi?year=2027",
+      "census": {
+        "rows": 0,
+        "maxDepth": 0,
+        "maxLeaves": 0,
+        "truncated": [],
+        "paths": {}
+      },
+      "rowBytesWithoutIdentity": {
+        "n": 0,
+        "min": null,
+        "max": null,
+        "mean": null
+      },
+      "identityRemoved": [
+        "year",
+        "team"
+      ]
+    },
+    "core": {
+      "path": "/ratings/core?year=2027",
+      "census": {
+        "rows": 0,
+        "maxDepth": 0,
+        "maxLeaves": 0,
+        "truncated": [],
+        "paths": {}
+      },
+      "rowBytesWithoutIdentity": {
+        "n": 0,
+        "min": null,
+        "max": null,
+        "mean": null
+      },
+      "identityRemoved": [
+        "year",
+        "team"
+      ]
+    },
+    "wepa": {
+      "path": "/wepa/team/season?year=2027",
+      "census": {
+        "rows": 0,
+        "maxDepth": 0,
+        "maxLeaves": 0,
+        "truncated": [],
+        "paths": {}
+      },
+      "rowBytesWithoutIdentity": {
+        "n": 0,
+        "min": null,
+        "max": null,
+        "mean": null
+      },
+      "identityRemoved": [
+        "year",
+        "team",
+        "teamId"
+      ]
+    }
+  },
+  "joins": {
+    "cbbdAdjustedById": {
+      "teams": 365,
+      "exactlyOne": 0,
+      "none": 365,
+      "many": 0,
+      "noneNames": [
+        "Siena",
+        "Florida",
+        "Iowa",
+        "Louisiana",
+        "Purdue"
+      ],
+      "manyNames": []
+    },
+    "cbbdConference": {
+      "compared": 0,
+      "equal": 0,
+      "different": 0,
+      "differing": []
+    },
+    "cfbd_elo_bySchool": {
+      "teams": 138,
+      "exactlyOne": 0,
+      "none": 138,
+      "many": 0,
+      "noneNames": [
+        "Air Force",
+        "Akron",
+        "Alabama",
+        "App State",
+        "Arizona"
+      ],
+      "manyNames": []
+    },
+    "cfbd_elo_conference": {
+      "compared": 0,
+      "equal": 0,
+      "different": 0,
+      "differing": []
+    },
+    "cfbd_srs_bySchool": {
+      "teams": 138,
+      "exactlyOne": 0,
+      "none": 138,
+      "many": 0,
+      "noneNames": [
+        "Air Force",
+        "Akron",
+        "Alabama",
+        "App State",
+        "Arizona"
+      ],
+      "manyNames": []
+    },
+    "cfbd_srs_conference": {
+      "compared": 0,
+      "equal": 0,
+      "different": 0,
+      "differing": []
+    },
+    "cfbd_sp_bySchool": {
+      "teams": 138,
+      "exactlyOne": 0,
+      "none": 138,
+      "many": 0,
+      "noneNames": [
+        "Air Force",
+        "Akron",
+        "Alabama",
+        "App State",
+        "Arizona"
+      ],
+      "manyNames": []
+    },
+    "cfbd_sp_conference": {
+      "compared": 0,
+      "equal": 0,
+      "different": 0,
+      "differing": []
+    },
+    "cfbd_fpi_bySchool": {
+      "teams": 138,
+      "exactlyOne": 0,
+      "none": 138,
+      "many": 0,
+      "noneNames": [
+        "Air Force",
+        "Akron",
+        "Alabama",
+        "App State",
+        "Arizona"
+      ],
+      "manyNames": []
+    },
+    "cfbd_fpi_conference": {
+      "compared": 0,
+      "equal": 0,
+      "different": 0,
+      "differing": []
+    },
+    "cfbd_core_bySchool": {
+      "teams": 138,
+      "exactlyOne": 0,
+      "none": 138,
+      "many": 0,
+      "noneNames": [
+        "Air Force",
+        "Akron",
+        "Alabama",
+        "App State",
+        "Arizona"
+      ],
+      "manyNames": []
+    },
+    "cfbd_core_conference": {
+      "compared": 0,
+      "equal": 0,
+      "different": 0,
+      "differing": []
+    },
+    "cfbd_wepa_bySchool": {
+      "teams": 138,
+      "exactlyOne": 0,
+      "none": 138,
+      "many": 0,
+      "noneNames": [
+        "Air Force",
+        "Akron",
+        "Alabama",
+        "App State",
+        "Arizona"
+      ],
+      "manyNames": []
+    },
+    "cfbd_wepa_conference": {
+      "compared": 0,
+      "equal": 0,
+      "different": 0,
+      "differing": []
+    },
+    "cfbd_wepa_byTeamId": {
+      "teams": 138,
+      "exactlyOne": 0,
+      "none": 138,
+      "many": 0,
+      "noneNames": [
+        "Air Force",
+        "Akron",
+        "Alabama",
+        "App State",
+        "Arizona"
+      ],
+      "manyNames": []
+    }
+  }
+}
