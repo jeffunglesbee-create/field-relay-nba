@@ -1468,5 +1468,22 @@
     "games_paired_in_window": 243,
     "games_paired_rows_counted": 14,
     "games_paired_rows_skipped": 0
+  },
+  {
+    "at": "2026-12-12T03:55:18.852Z",
+    "provider_used": "9526",
+    "provider_remaining": "90474",
+    "ledger_month_used": 3022,
+    "daily_used": 36,
+    "daily_ceiling": 3800,
+    "degraded_open": {
+      "events": 0,
+      "credits": 0,
+      "last": null
+    },
+    "daily_date": "2026-12-12",
+    "games_paired_in_window": 221,
+    "games_paired_rows_counted": 14,
+    "games_paired_rows_skipped": 0
   }
 ]
