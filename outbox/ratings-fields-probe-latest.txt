@@ -1,0 +1,157 @@
+ratings fields probe (key present: yes; CFBD season 2026, CBBD season 2027)
+  /ratings/adjusted?season=2027 -> 200  67615 bytes  rows 365  X-CallLimit-Remaining=74860  
+  /teams?season=2027 -> 200  495467 bytes  rows 365  X-CallLimit-Remaining=74859  
+  /ratings/elo?year=2026 -> 200  9540 bytes  rows 138  X-CallLimit-Remaining=74858  
+  /ratings/srs?year=2026 -> 200  27371 bytes  rows 268  X-CallLimit-Remaining=74857  
+  /ratings/sp?year=2026 -> 200  72253 bytes  rows 139  X-CallLimit-Remaining=74856  
+  /ratings/fpi?year=2026 -> 200  42583 bytes  rows 138  X-CallLimit-Remaining=74855  
+  /ratings/core?year=2026 -> 200  29698 bytes  rows 138  X-CallLimit-Remaining=74854  
+  /wepa/team/season?year=2026 -> 200  122148 bytes  rows 138  X-CallLimit-Remaining=74853  
+  /teams/fbs?year=2026 -> 200  202964 bytes  rows 138  X-CallLimit-Remaining=74852  
+
+== adjusted (/ratings/adjusted?season=2027): 365 rows, deepest path 2 levels, most leaves in a row 10, row bytes without season/teamId/team: {"n":365,"min":128,"max":147,"mean":137}
+   conference                                   rows  365/365  {"string":365}
+   defensiveRating                              rows  365/365  {"number":365}  86.4..126.2
+   netRating                                    rows  365/365  {"number":365}  -37.5..41.4
+   offensiveRating                              rows  365/365  {"number":365}  87.2..136.4
+   rankings                                     rows  365/365  {"object":365}
+   rankings.defense                             rows  365/365  {"number":365}  1..365
+   rankings.net                                 rows  365/365  {"number":365}  1..365
+   rankings.offense                             rows  365/365  {"number":365}  1..365
+   season                                       rows  365/365  {"number":365}  2027..2027
+   team                                         rows  365/365  {"string":365}
+   teamId                                       rows  365/365  {"number":365}  1..1507
+
+== elo (/ratings/elo?year=2026): 138 rows, deepest path 1 levels, most leaves in a row 4, row bytes without year/team: {"n":138,"min":31,"max":45,"mean":37}
+   conference                                   rows  138/138  {"string":138}
+   elo                                          rows  138/138  {"number":138}  904..2287
+   team                                         rows  138/138  {"string":138}
+   year                                         rows  138/138  {"number":138}  2026..2026
+
+== srs (/ratings/srs?year=2026): 268 rows, deepest path 1 levels, most leaves in a row 6, row bytes without year/team: {"n":268,"min":60,"max":79,"mean":69}
+   conference                                   rows  268/268  {"string":266,"null":2}
+   division                                     rows  268/268  {"null":242,"string":26}
+   ranking                                      rows  268/268  {"number":268}  1..268
+   rating                                       rows  268/268  {"number":268}  -70.4..28.1
+   team                                         rows  268/268  {"string":268}
+   year                                         rows  268/268  {"number":268}  2026..2026
+
+== sp (/ratings/sp?year=2026): 139 rows, deepest path 3 levels, most leaves in a row 29, row bytes without year/team: {"n":139,"min":473,"max":525,"mean":487}
+   conference                                   rows  138/139  {"string":138}
+   defense                                      rows  139/139  {"object":139}
+   defense.explosiveness                        rows  139/139  {"null":139}
+   defense.havoc                                rows  139/139  {"object":139}
+   defense.havoc.db                             rows  139/139  {"null":139}
+   defense.havoc.frontSeven                     rows  139/139  {"null":139}
+   defense.havoc.total                          rows  139/139  {"null":139}
+   defense.passing                              rows  139/139  {"null":139}
+   defense.passingDowns                         rows  139/139  {"null":139}
+   defense.ranking                              rows  139/139  {"number":138,"null":1}  1..138
+   defense.rating                               rows  139/139  {"number":139}  7..43.6
+   defense.rushing                              rows  139/139  {"null":139}
+   defense.standardDowns                        rows  139/139  {"null":139}
+   defense.success                              rows  139/139  {"null":139}
+   offense                                      rows  139/139  {"object":139}
+   offense.explosiveness                        rows  139/139  {"null":139}
+   offense.pace                                 rows  139/139  {"null":139}
+   offense.passing                              rows  139/139  {"null":139}
+   offense.passingDowns                         rows  139/139  {"null":139}
+   offense.ranking                              rows  139/139  {"number":138,"null":1}  1..138
+   offense.rating                               rows  139/139  {"number":139}  8.8..42.3
+   offense.runRate                              rows  139/139  {"null":139}
+   offense.rushing                              rows  139/139  {"null":139}
+   offense.standardDowns                        rows  139/139  {"null":139}
+   offense.success                              rows  139/139  {"null":139}
+   ranking                                      rows  139/139  {"number":138,"null":1}  1..138
+   rating                                       rows  139/139  {"number":139}  -29.6..36
+   secondOrderWins                              rows  139/139  {"null":139}
+   sos                                          rows  139/139  {"null":139}
+   specialTeams                                 rows  139/139  {"object":139}
+   specialTeams.rating                          rows  139/139  {"number":139}  -1.8..1.7
+   team                                         rows  139/139  {"string":139}
+   year                                         rows  139/139  {"number":139}  2026..2026
+
+== fpi (/ratings/fpi?year=2026): 138 rows, deepest path 2 levels, most leaves in a row 14, row bytes without year/team: {"n":138,"min":264,"max":290,"mean":276}
+   conference                                   rows  138/138  {"string":138}
+   efficiencies                                 rows  138/138  {"object":138}
+   efficiencies.defense                         rows  138/138  {"number":138}  6.494..91.397
+   efficiencies.offense                         rows  138/138  {"number":138}  10.473..91.756
+   efficiencies.overall                         rows  138/138  {"number":138}  12.454..93.944
+   efficiencies.specialTeams                    rows  138/138  {"number":138}  28.812..72.049
+   fpi                                          rows  138/138  {"number":138}  -28.186..30.756
+   resumeRanks                                  rows  138/138  {"object":138}
+   resumeRanks.averageWinProbability            rows  138/138  {"number":138}  1..138
+   resumeRanks.fpi                              rows  138/138  {"number":138}  1..138
+   resumeRanks.gameControl                      rows  138/138  {"number":138}  1..124
+   resumeRanks.remainingStrengthOfSchedule      rows  138/138  {"number":138}  1..5
+   resumeRanks.strengthOfRecord                 rows  138/138  {"number":138}  1..137
+   resumeRanks.strengthOfSchedule               rows  138/138  {"number":138}  1..138
+   team                                         rows  138/138  {"string":138}
+   year                                         rows  138/138  {"number":138}  2026..2026
+
+== core (/ratings/core?year=2026): 138 rows, deepest path 1 levels, most leaves in a row 11, row bytes without year/team: {"n":138,"min":172,"max":192,"mean":183}
+   conference                                   rows  138/138  {"string":138}
+   defense                                      rows  138/138  {"number":138}  -20.76..33.39
+   defensePlays                                 rows  138/138  {"number":138}  536..821
+   modelVersion                                 rows  138/138  {"string":138}
+   offense                                      rows  138/138  {"number":138}  -21.59..19.51
+   offensePlays                                 rows  138/138  {"number":138}  515..828
+   overall                                      rows  138/138  {"number":138}  -29.02..37.14
+   team                                         rows  138/138  {"string":138}
+   throughSeasonType                            rows  138/138  {"string":138}
+   throughWeek                                  rows  138/138  {"number":138}  14..14
+   year                                         rows  138/138  {"number":138}  2026..2026
+
+== wepa (/wepa/team/season?year=2026): 138 rows, deepest path 2 levels, most leaves in a row 26, row bytes without year/team/teamId: {"n":138,"min":831,"max":845,"mean":839}
+   conference                                   rows  138/138  {"string":138}
+   epa                                          rows  138/138  {"object":138}
+   epa.passing                                  rows  138/138  {"number":138}  -0.04355447474082355..0.42228400815572875
+   epa.rushing                                  rows  138/138  {"number":138}  -0.09216126955064438..0.19219304838073775
+   epa.total                                    rows  138/138  {"number":138}  -0.10230099156801507..0.28823916084921614
+   epaAllowed                                   rows  138/138  {"object":138}
+   epaAllowed.passing                           rows  138/138  {"number":138}  -0.04493901569407385..0.38313276926971546
+   epaAllowed.rushing                           rows  138/138  {"number":138}  -0.10840785945748035..0.2940559660867581
+   epaAllowed.total                             rows  138/138  {"number":138}  -0.0836949183877969..0.3639039483519134
+   explosiveness                                rows  138/138  {"number":138}  0.8597831824098966..1.048252528857104
+   explosivenessAllowed                         rows  138/138  {"number":138}  0.8351921171491289..1.0979653680767634
+   rushing                                      rows  138/138  {"object":138}
+   rushing.highlightYards                       rows  138/138  {"number":138}  1.3615046877597337..2.6333126409073926
+   rushing.lineYards                            rows  138/138  {"number":138}  2.2832966113886304..3.3625165766777005
+   rushing.openFieldYards                       rows  138/138  {"number":138}  0.7620849737476572..1.8416969652821962
+   rushing.secondLevelYards                     rows  138/138  {"number":138}  0.8148047101206823..1.268477831724404
+   rushingAllowed                               rows  138/138  {"object":138}
+   rushingAllowed.highlightYards                rows  138/138  {"number":138}  1.287809589576339..2.7118668775404844
+   rushingAllowed.lineYards                     rows  138/138  {"number":138}  2.3444572555526317..3.5647534964619947
+   rushingAllowed.openFieldYards                rows  138/138  {"number":138}  0.7074743470900002..1.928701811561354
+   rushingAllowed.secondLevelYards              rows  138/138  {"number":138}  0.7778419087825517..1.3478722390551527
+   successRate                                  rows  138/138  {"object":138}
+   successRate.passingDowns                     rows  138/138  {"number":138}  0.2452529686557153..0.3691172078273616
+   successRate.standardDowns                    rows  138/138  {"number":138}  0.38969339686927074..0.5491596847536253
+   successRate.total                            rows  138/138  {"number":138}  0.3113486357622288..0.5193021407124321
+   successRateAllowed                           rows  138/138  {"object":138}
+   successRateAllowed.passingDowns              rows  138/138  {"number":138}  0.23824527500114168..0.37497055652617095
+   successRateAllowed.standardDowns             rows  138/138  {"number":138}  0.3881138915758135..0.5983230267980258
+   successRateAllowed.total                     rows  138/138  {"number":138}  0.31354756096371245..0.5779695385866122
+   team                                         rows  138/138  {"string":138}
+   teamId                                       rows  138/138  {"number":138}  2..2751
+   year                                         rows  138/138  {"number":138}  2026..2026
+
+JOINS (teams with exactly one / no / more than one rating row):
+  cbbdAdjustedById           teams 365  exactly one 365  none 0  many 0
+  cbbdConference             compared 365  same conference 365  different 0
+  cfbd_elo_bySchool          teams 138  exactly one 138  none 0  many 0
+  cfbd_elo_conference        compared 138  same conference 138  different 0
+  cfbd_srs_bySchool          teams 138  exactly one 136  none 0  many 2 (Charlotte, Troy)
+  cfbd_srs_conference        compared 136  same conference 136  different 0
+  cfbd_sp_bySchool           teams 138  exactly one 138  none 0  many 0
+  cfbd_sp_conference         compared 138  same conference 138  different 0
+  cfbd_fpi_bySchool          teams 138  exactly one 138  none 0  many 0
+  cfbd_fpi_conference        compared 138  same conference 138  different 0
+  cfbd_core_bySchool         teams 138  exactly one 138  none 0  many 0
+  cfbd_core_conference       compared 138  same conference 138  different 0
+  cfbd_wepa_bySchool         teams 138  exactly one 138  none 0  many 0
+  cfbd_wepa_conference       compared 138  same conference 33  different 105 (Air Force: Mountain West vs MWC; Akron: Mid-American vs MAC; App State: Sun Belt vs SBC; Arizona: Big 12 vs B12; Arizona State: Big 12 vs B12)
+  cfbd_wepa_byTeamId         teams 138  exactly one 138  none 0  many 0
+
+wrote outbox/ratings-fields-probe-20261212T201037Z.json (39687 bytes)
+COVERAGE: key present: true; reads made: 9 of 9 planned (answered 200: 9; CBBD 2 of 2, CFBD 7 of 7); census of 7 of 7 files. NOT measured: any season but CFBD 2026 and CBBD 2027, the cost of a non-2xx answer, a second key, the vendor's rows on another day (a field a vendor adds later).
