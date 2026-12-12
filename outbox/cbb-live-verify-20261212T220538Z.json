@@ -1,0 +1,158 @@
+{
+  "at": "2026-12-12T22:05:38.879Z",
+  "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
+  "date": "2026-12-12",
+  "season": 2027,
+  "ctx": {
+    "espnFull": 102,
+    "espnBare": 14,
+    "keyPresent": true
+  },
+  "ok": false,
+  "checks": [
+    {
+      "id": "cbbd-route-gone-admin",
+      "ok": true,
+      "detail": "the admin bearer: status 403, x-relay-error=path-not-whitelisted, body is the catch-all line"
+    },
+    {
+      "id": "cbbd-route-gone-anonymous",
+      "ok": true,
+      "detail": "no bearer: status 403, x-relay-error=path-not-whitelisted, body is the catch-all line"
+    },
+    {
+      "id": "key-in-no-response",
+      "ok": true,
+      "detail": "searched 5 responses for 5 spelling(s) of 2 secret(s) (the key and the admin bearer)"
+    },
+    {
+      "id": "v2-200",
+      "ok": true,
+      "detail": "status 200, games 102, date 2026-12-12 (asked for 2026-12-12)"
+    },
+    {
+      "id": "v2-slate-has-games",
+      "ok": true,
+      "detail": "relay 102, espn groups=50 102"
+    },
+    {
+      "id": "v2-ids-match-espn",
+      "ok": true,
+      "detail": "relay 102 games, ESPN groups=50&limit=400 102 events: 0 ESPN event(s) missing from the relay, 0 relay game(s) not on ESPN's board"
+    },
+    {
+      "id": "v2-query-discriminates",
+      "ok": true,
+      "detail": "ESPN default board 14 vs groups=50&limit=400 102: a relay that dropped the query would be caught today"
+    },
+    {
+      "id": "v2-shape",
+      "ok": true,
+      "detail": "0 game(s) off shape"
+    },
+    {
+      "id": "v2-team-ids",
+      "ok": true,
+      "detail": "0 of 204 side(s) have no team id string (a number or an empty string counts as none)"
+    },
+    {
+      "id": "v2-colours",
+      "ok": true,
+      "detail": "204 side(s) on ESPN's board, 178 carry both colours as six hex digits (87.3%; the CC-CMD's bar of 95% is NOT met: a fact about the ESPN data, recorded in the artifact and not a failure of the relay); 0 side(s) where the relay's value is not ESPN's own, lower-cased, or null; 0 off shape; without both: St. Thomas Tommies, Valparaiso Beacons, Chicago State Cougars, UC Riverside Highlanders, Hampton Pirates, Mississippi U for Women Owls, Tarleton State Texans, Virginia Lynchburg Dragons, Maine Black Bears, Campbell Fighting Camels, St. Bonaventure Bonnies, Stony Brook Seawolves and 14 more"
+    },
+    {
+      "id": "v2-cbbd-values",
+      "ok": true,
+      "detail": "envelope ok=true season=2027 at=2026-12-12T16:55:24.398Z; sides 204 (the board has 204), joined 193 (193 sides carry a value, 193 of them with a conference and all four numbers); 0 side(s) off shape; credit exact"
+    },
+    {
+      "id": "v2-cbbd-all-fields",
+      "ok": true,
+      "detail": "checked 193 of 204 sides (the ones carrying a vendor value); 193 hold an adjusted row; 0 problem(s)"
+    },
+    {
+      "id": "v2-archive-seeded",
+      "ok": false,
+      "detail": "status 200, 102 CBB row(s) in /context/date/2026-12-12?include=cbb for 102 game(s) ESPN played: 2 finished game(s) whose row has no score: 401906811, 401918061; 0 row(s) without two named sides"
+    },
+    {
+      "id": "archive-default-isolated",
+      "ok": true,
+      "detail": "status 200, 83 row(s) in the default /context/date/2026-12-12, 0 of them CBB"
+    },
+    {
+      "id": "v2-live-labels",
+      "ok": true,
+      "detail": "26 live: H2,H1"
+    },
+    {
+      "id": "v2-source-stamped",
+      "ok": true,
+      "detail": "x-field-source=aflapi.afl.com.au + api-web.nhle.com + api.collegebasketballdata.com + api.collegefootballdata.com + api.squiggle.com.au + api.the-odds-api.com + d1:ARCHIVE_DB + d1:WC2026_DB + do:BRACKET_DO + do:GAME_DO + espn-primary-forced-failure.invalid + kaliaflstats.com + kv:FIELD_JOURNALISM + kv:JOURNALISM_QUEUE + r2:FIELD_DATA + site.api.espn.com + sports.bzzoiro.com"
+    }
+  ],
+  "responses": {
+    "cbbd-route-gone-admin": {
+      "status": 403,
+      "headers": {
+        "content-type": "text/plain;charset=UTF-8",
+        "x-field-kind": "unmapped",
+        "x-field-manifest": "2026-12-12T02:57:42.805Z",
+        "x-field-route": "/cbbd/conferences",
+        "x-field-served-at": "2026-12-12T22:05:37.985Z",
+        "x-field-source": "unmapped",
+        "x-relay-error": "path-not-whitelisted"
+      },
+      "bytes": 16
+    },
+    "cbbd-route-gone-anonymous": {
+      "status": 403,
+      "headers": {
+        "content-type": "text/plain;charset=UTF-8",
+        "x-field-kind": "unmapped",
+        "x-field-manifest": "2026-12-12T02:57:42.805Z",
+        "x-field-route": "/cbbd/conferences",
+        "x-field-served-at": "2026-12-12T22:05:38.227Z",
+        "x-field-source": "unmapped",
+        "x-relay-error": "path-not-whitelisted"
+      },
+      "bytes": 16
+    },
+    "v2": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-field-kind": "upstream",
+        "x-field-manifest": "2026-12-12T02:57:42.805Z",
+        "x-field-route": "/v2/games",
+        "x-field-served-at": "2026-12-12T22:05:38.339Z",
+        "x-field-source": "aflapi.afl.com.au + api-web.nhle.com + api.collegebasketballdata.com + api.collegefootballdata.com + api.squiggle.com.au + api.the-odds-api.com + d1:ARCHIVE_DB + d1:WC2026_DB + do:BRACKET_DO + do:GAME_DO + espn-primary-forced-failure.invalid + kaliaflstats.com + kv:FIELD_JOURNALISM + kv:JOURNALISM_QUEUE + r2:FIELD_DATA + site.api.espn.com + sports.bzzoiro.com"
+      },
+      "bytes": 114680
+    },
+    "archive": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-field-kind": "store",
+        "x-field-manifest": "2026-12-12T02:57:42.805Z",
+        "x-field-route": "/context/date/2026-12-12",
+        "x-field-served-at": "2026-12-12T22:05:38.526Z",
+        "x-field-source": "d1:ARCHIVE_DB"
+      },
+      "bytes": 466021
+    },
+    "archive-default": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-field-kind": "store",
+        "x-field-manifest": "2026-12-12T02:57:42.805Z",
+        "x-field-route": "/context/date/2026-12-12",
+        "x-field-served-at": "2026-12-12T22:05:38.659Z",
+        "x-field-source": "d1:ARCHIVE_DB"
+      },
+      "bytes": 404500
+    }
+  }
+}
