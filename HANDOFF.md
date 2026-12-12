@@ -1,5 +1,18 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-12 (night, last) — the secret `RELAY_GH_PAT` is dead (GitHub answers 401 at 05:51Z); the owner's rotation reached GitHub and has not reached this repository, the Worker or the Courier
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · relay `14dfd902f` (`scripts/pat-identity-probe.mjs`, its mutation harness, `.github/workflows/pat-identity-probe.yml`)
+**Session doc:** outbox/cc-session-2026-12-12-pat-identity-probe.md.
+
+- **Read on the live system (run 48938426719, dispatch, success):** one GET /user with the repo secret: HTTP 401, class by prefix `ghp_` (classic-format), no scopes or expiry header, verdict `DEAD`, coverage printed in the artifact (`outbox/pat-identity-probe-latest.txt`): one secret in this repository's Actions, nothing else.
+- **When:** the secret authenticated at 03:38Z (`contracts-identity-check.yml` 48926289124) and 03:45Z (`deploy.yml` 48926917607) and is dead at 05:51Z; that is the owner's rotation window. It does NOT prove the dead token is the one in codex incident `exposed-pat-pre-rule80-history` (GitHub exposes no token id).
+- **Also measured:** `get_head_sha` of the FIELD Handoff tools returns `401 Bad credentials` (about 05:52Z). **Inferred, not measured:** the next `deploy.yml` run uploads the dead value as the Worker's `GITHUB_PAT` (line 1477) and its three steps that read the client repo likely fail; the Deploy Courier's own token is probably the same one. `silently-dead-crons` run 48938124122 (05:47Z) was still in progress and is unread.
+- **A premise refuted:** `outbox/create-field-laboratory-20260809T200051Z.json` has `x_oauth_scopes: null` for this secret; its workflow read the header with a case-sensitive `dict(r.headers).get(...)`, so the null is not evidence the token was non-classic. The new probe reads case-insensitively (self-test E3 pins three spellings).
+- **Rule 90:** 18 self-test cases; 12 of 12 mutants caught, anchors unique and applied, clean baseline run first. Local gates all exit 0.
+- **Still open for the owner:** (1) what "rotated" was (regenerate or a new fine-grained token) and where the new value is; (2) installing it as the Actions secret `RELAY_GH_PAT` in the repository's settings, then re-running `pat-identity-probe.yml`, then `deploy.yml`, then repairing the Courier's token; (3) the old value's hash at zero in `docs/exposed-secrets.sha256`, computed by the owner; (4) token last-used and each repository's secrets, deploy keys, webhooks and workflow history, which only the owner can read; (5) the Resend key. No CC-CMD filed: none covers the PAT, and its tasks depend on (1).
+- **Not covered:** the other four repositories, the Courier, the Worker's secrets, the Resend key.
+
 ## SESSION CLOSE-OUT — 2026-12-12 (night, later) — `/cbbd/*` is deleted on the owner's order; a runner reads 403 `path-not-whitelisted` on the deployed relay, with the bearer and without it
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · relay `b7568dc1d` (the route, its gate, its verifier, two retired probes), `05c98f30c` (CC-CMD and CLAUDE.md), `d056239cd` (a shard switch the absence-collapse ratchet counted); jubilant-bassoon `aa1d4b94` (CONTRACTS.md, byte-identical).
