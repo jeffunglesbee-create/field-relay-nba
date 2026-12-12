@@ -498,7 +498,9 @@ const texts = Object.fromEntries(Object.entries(files).map(([k, [p, enc]]) => [k
 
 let caught = 0, survived = 0, errors = 0, notApplied = 0;
 // MUTANT_SHARD=k/n runs every n-th mutation starting at k, so a laptop can run the table in parallel (each mutation costs a few seconds of the check's own timers). Unset, it runs them all, as CI does.
-const SHARD = /^(\d+)\/(\d+)$/.exec(process.env.MUTANT_SHARD || '');
+const SHARD_RAW = process.env.MUTANT_SHARD;
+const SHARD = SHARD_RAW === undefined ? null : /^(\d+)\/(\d+)$/.exec(SHARD_RAW);
+if (SHARD_RAW !== undefined && (!SHARD || Number(SHARD[2]) === 0)) { console.error(`MUTANT_SHARD must be k/n with n at least 1, got ${JSON.stringify(SHARD_RAW)}; not running every mutation in its place`); process.exit(2); }
 const mine = SHARD ? M.filter((_, i) => i % Number(SHARD[2]) === Number(SHARD[1])) : M;
 if (SHARD) console.log(`shard ${SHARD[1]} of ${SHARD[2]}: ${mine.length} of ${M.length} mutations\n`);
 for (const [file, label, anchorOrList, toOrList] of mine) {
