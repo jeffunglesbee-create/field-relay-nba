@@ -1,5 +1,16 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-12 (the held rank-resolved comparison ran; its prediction failed; the rank route misses Iran)
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · docs and outbox only. No `src/`, no deploy, no D1 write, no row reset. D3 and D4 not decided.
+**Session doc:** outbox/cc-session-2026-12-12-rank-resolved-arc-comparison.md.
+
+- **Ran (trigger `trig_01XNT88fA63tnBudzdbvPVJP`, 00:20Z):** `/fifa-rankings/Argentina` answered 200 (rank 2). `probe-soccer-keyevents-coverage.yml` run 48905033701, success, `outbox/soccer-keyevents-coverage-20261212T002052Z.{json,log}` (`90a838678`): coverage 247 of 247 (B1 34, B2 139, B3 74), canary status 200, `grep -c INCOMPLETE` prints 0, rows with a rank for both sides B1 0, B2 **4**, B3 3.
+- **World Cup rows by class (8 of 247):** both readers 5, pre-fix reader only 1 (France v Spain 760514: same peak 52, arc differs from state 5), neither reader 2 (Spain v Cape Verde 760428, Czechia v Mexico 760467).
+- **The prediction failed.** Spain v Cape Verde's gap is 63 today, not 65 to 73: bonus 4, reconstruction 74, stored 75. A committed record of 2026-07-05 lists gap 65 for the game, which gives 5; so the stored value is what that day's table gives. Not tested (the table of that day is not in hand; Spain's rank then was not read). A World Cup row cannot be required to match a reconstruction made with today's table.
+- **New, unblocked, not built (CC-CMD `docs/CC-CMD-2026-12-11-empty-series-scores-in-scored-soccer.md`, Task 6):** `/fifa-rankings/Iran`, `/United%20States` and `/USA` answer 404 (`IR%20Iran` answers 200, rank 22; `FIFA_NAME_ALIASES` has three entries). It is why B2 is 4 of 5. The relay change deploys the Worker, so it is its own step with its probe-first premises and done condition written in the task.
+- **Still live:** the `fifa_rankings_resolve` claim (tag unchanged) until `staged-verification.yml` reads PASS at 06:00Z; retire it after that read. Task 5 (the client's second writer) stays held; the owner has not answered whether its trigger stays as worded.
+
 ## SESSION CLOSE-OUT — 2026-12-11 (late; the owner's "Yes") — the three early document checks of `guards.yml` now always run, and a guard keeps it so; the verifier I was building for the soccer claim was dropped because the soccer session shipped one first
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · `.github/workflows/guards.yml` (three `if: always()` lines and one new step), `scripts/check-doc-checks-always-run.py`. No `src/`, no deploy, no credits.
