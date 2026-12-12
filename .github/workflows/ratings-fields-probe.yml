@@ -1,0 +1,51 @@
+name: Ratings fields probe
+
+# Dispatch-only, NO schedule. Answers, once, what docs/CC-CMD-2026-12-12-vendor-ratings-all-fields.md rests on and the cloud sandbox cannot test (it gets a proxy 403 to both vendors' hosts, and the
+# key exists only as a GitHub Actions secret): every KEY PATH of CollegeBasketballData's /ratings/adjusted and of CollegeFootballData's elo, srs, sp, fpi, core and wepa rows, to what depth, how many
+# rows hold each, and whether each team joins to exactly one row (the owner, 2026-12-12: "every field in /ratings/adjusted and the CFBD ratings files. we want it all."). It makes nine metered calls
+# per dispatch of the shared 75,000 pool. A cron on it would spend calls for nothing.
+#
+# The script prints measurements and decides nothing. It writes SHAPES (key paths, types, counts, numeric ranges, bytes), never the vendor's rows (Terms section 5), and it never prints the key:
+# scripts/ratings-fields-probe.mjs redacts every value as it is parsed, scans the finished text before writing it, and proves both with --self-test, scripts/check-ratings-fields-sinks.mjs (the
+# program as a child process under a hostile fetch stub) and scripts/mutate-ratings-fields-probe.mjs (each break caught). The seasons are today's, as the relay derives them.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# One run at a time: both runs write outbox/ratings-fields-probe-latest.txt, a fixed name, so overlapping dispatches would conflict on it.
+concurrency:
+  group: ratings-fields-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: The instrument proves itself first
+        run: |
+          node scripts/ratings-fields-probe.mjs --self-test
+          node scripts/check-ratings-fields-sinks.mjs
+          node scripts/mutate-ratings-fields-probe.mjs
+      - name: Measure
+        env:
+          CBBD_API_KEY: ${{ secrets.CBBD_API_KEY }}
+        run: |
+          node scripts/ratings-fields-probe.mjs 2>&1 | tee outbox/ratings-fields-probe-latest.txt
+          exit ${PIPESTATUS[0]}
+      # The repo's one commit-with-retry loop (scripts/probe-commit-retry.sh): a conflict on a regenerated -latest.txt keeps THIS run's copy, a rebase that cannot resolve is aborted to a clean
+      # branch, and success is the push itself, never where HEAD is. Identical to cfbd-source-probe.yml's step.
+      - name: Commit the artifact
+        if: always()
+        env:
+          PROBE_AUTHOR_NAME: ratings-fields-probe
+          PROBE_AUTHOR_EMAIL: actions@github.com
+          PROBE_PATHS: outbox/ratings-fields-probe-latest.txt outbox/ratings-fields-probe-*.json
+        run: |
+          bash scripts/probe-commit-retry.sh "probe: vendor ratings key paths and joins"
