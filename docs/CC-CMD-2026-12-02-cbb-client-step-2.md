@@ -111,3 +111,11 @@ Session doc: `outbox/cc-session-2026-12-12-cbbd-key-checks.md`. Read from source
 - The route's bearer `FIELD_MCP_SECRET` is held by 19 relay workflows (3 read `/cbbd`) and gates the MCP OAuth and the admin routes: its blast radius is larger than this route's. Bearer-authenticated 200s carry `Cache-Control: public, max-age=N` (`src/cbbd.js:225`, pinned in six places of `scripts/check-cbbd-proxy.mjs`); not measured as a leak.
 - The key's value is in none of the five repositories' git history, and the vendor accepts it (run 48919976872: 5 of 5 repositories, 25,779 commits, 0 hits; `/info` 200). Covers git history only; the open codex incident `exposed-pat-pre-rule80-history` (a repo-and-workflow-scope PAT, rotation unconfirmed) is outside it and outranks any change to the route.
 - **Waiting on the owner (nothing is built, none of it is deferred work):** (1) whether that PAT was rotated; (2) option A (remove `/cbbd/*`, with a metadata-only bearer endpoint for the cache and limiter proofs) or leave it, and if left, `private, no-store` on its 200s; (3) at cache expiry, a visibly stale value or a named failure, which gates a forced-refresh warm-up so the public board never calls the vendor. Option B (stripping CORS) was analysed and changes who can read nothing: the 401 comes first.
+
+## Ruling 2026-12-12 (owner): leave `/cbbd/*` as it is
+
+Asked to choose between option A (remove `/cbbd/*`), option B (keep it, strip CORS) and leaving it, the owner answered, in their words: "Out of a, b, and leave, the choice is leave". So:
+
+- Option A and option B are not to be built. `/cbbd/*` stays bearer-only, with its allow-list, its CORS `*` and its pins R1f, R2d and R25 in `scripts/check-cbbd-proxy.mjs` as they are. Nothing may undo or work around this ruling (BUILD-ON-A).
+- **Not covered by the ruling, and not built:** the `Cache-Control: public, max-age=N` to `private, no-store` change on the route's 200s. It was put as a conditional ("if left") recommendation, not as one of the three choices, and the owner's answer does not mention it. It changes behaviour that six pins assert, so it waits for its own answer.
+- Still open: (1) whether the exposed PAT of codex incident `exposed-pat-pre-rule80-history` was rotated; (3) whether a cache expiry serves a visibly stale value or a named failure, which gates the cron warm-up.

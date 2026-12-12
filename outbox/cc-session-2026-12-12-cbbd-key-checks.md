@@ -71,7 +71,7 @@ The owner asked for CBBD and CFBD to be made completely private. Read from sourc
 
 ## Open, with unblock criteria
 
-- The three decisions above. No follow-up is armed: each needs the owner's answer.
+- Decision 2 was answered later the same night: "Out of a, b, and leave, the choice is leave" (owner). Recorded as a ruling in `docs/CC-CMD-2026-12-02-cbb-client-step-2.md`; options A and B are not built. The `private, no-store` change was a conditional recommendation, is not covered by that answer, and is not built. Decisions 1 (the PAT) and 3 (stale value or named failure at expiry) are still the owner's; no follow-up is armed because each needs their answer.
 - The sixth holder of `CBBD_API_KEY`, this workflow, is dispatch-only and stays in the repository; delete it if the owner does not want a standing path that reads the key into a runner.
 - Registering the key's hash at zero in `docs/exposed-secrets.sha256`, so the tracked-file check refuses it if it is ever committed: a runner would compute the hash from the secret. Not done; nobody asked for it.
 
