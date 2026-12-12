@@ -20,7 +20,7 @@ Measured:
 - `silently-dead-crons.yml` run 48938124122 (scheduled, 05:47:51Z) **concluded failure**, read from its job log: `GitHub 401 ... Bad credentials` on `/repos/<owner>/<repo>/actions/workflows` for at least four repositories (field-relay-nba, jubilant-bassoon, field-laboratory, field-playground), each reported `UNREAD, WHOLE REPO NOT JUDGED`. The watch is red and blind, not clean: while the secret is dead it judges no repository's crons.
 
 Inferred, not measured (no run has happened since the rotation):
-- `deploy.yml` line 1477 uploads `RELAY_GH_PAT` as the Worker's `GITHUB_PAT` on every deploy, and lines 2424, 2431 and 2445 read the client repo with it. The next deploy would upload the dead value and those steps would likely fail. The Worker's current `GITHUB_PAT` is the value uploaded at 03:45Z, which the rotation has since revoked.
+- `deploy.yml` uploads `RELAY_GH_PAT` as the Worker's `GITHUB_PAT` on every deploy (line 1486 in the current file; it read 1477 earlier the same day, the file grew), and three later steps (`Rule registry check`, `Completion field-list superset check`, `Soccer league label contract check`) read GitHub with it. The next deploy would upload the dead value and those steps would likely fail. The Worker's current `GITHUB_PAT` is the value uploaded at 03:45Z, which the rotation has since revoked.
 - The Deploy Courier (`workers/field-deploy`) holds its own GitHub token to write Actions secrets (`scripts/check-courier-sync-uses-secrets.mjs`, header). If it is the same token it is dead, and the repo-secret sync path is down until it is replaced. Not measured; the Courier was not called.
 
 ## Premises, and the command that tried to refute each (Rule 100)
@@ -52,3 +52,28 @@ Inferred, not measured (no run has happened since the rotation):
 6. Carried from earlier parts: whether to rotate `FIELD_MCP_SECRET`; stale value or named failure at cache expiry.
 
 No CC-CMD was filed. A search by content (`exposed-pat`, `rotate ... RELAY_GH_PAT`) found none for the PAT; `docs/CC-CMD-2026-08-25-rotate-relay-secret.md` covers `RELAY_SHARED_SECRET`, a different secret. A rotation CC-CMD waits on decision 1, because its tasks depend on the token kind.
+
+## Part 2 (12:40Z to 13:00Z) — the owner said "It was a Regenerate"
+
+**Answer first.** A regenerate keeps the token's name and scopes and replaces the value; GitHub revokes the old one at once. That fits what was measured (the value in the repo secret is classic-format and answers 401). Two things were then done with the one window that closes when the owner installs the new value: the repository secret `RELAY_GH_PAT` still holds the OLD value, a runner is the only reader of it, and nobody else has it written down.
+
+- **Re-probe at 12:40Z** (`pat-identity-probe.yml` run 48975280294): HTTP 401, `DEAD`. The new value is NOT installed in this repository's secret yet.
+- **History scan of the dead value** (`dead-pat-history-scan.yml` run 48975578103, success, gate read DEAD at 12:43:09Z, `outbox/dead-pat-history-scan-latest.txt`): **0 hits in 5 of 5 repositories**, 25,836 commits, every ref the mirror clone advertised, 2 spellings (literal, first-12-characters; the JSON-escaped and URL-encoded forms are the same string). Each repository's commit count equals `rev-list --all`. NOT covered, as the scanner prints: objects no ref reaches, issue, PR and review text, Actions logs, Drive and chat history. So: the old value was not committed to any ref of these five public repositories. It says nothing about the chat sessions the codex incident is about.
+- **Its SHA-256** (`outbox/dead-pat-hash-latest.txt`; the hash of a revoked token, never the value) is now in `docs/exposed-secrets.sha256` at zero occurrences; `check-exposed-secrets.mjs` passes with it. This entry cannot be turned red on purpose here, because nobody has the value to plant; the mechanism is the check's own self-test, which passed.
+- **The gate** that made the above safe: nothing is hashed or scanned unless a fresh `GET /user` says `DEAD` (`pat-identity-probe.mjs --require-dead`, new). Self-test E12a-e and three new mutants: 15 of 15 caught. Had the owner already installed the new value, the gate would have shut, the run would have gone red, and nothing would have been filed as "the exposed one".
+
+**Where the token lives (read from source and workflows; the values were never read).**
+| holder | how it gets the value | read at |
+|---|---|---|
+| Actions secret `RELAY_GH_PAT`, this repository | the owner, in repository settings | the workflows listed in Part 1 |
+| the relay Worker's `GITHUB_PAT` | `deploy.yml` uploads it from `RELAY_GH_PAT` on every deploy (lines 1473, 1486) | 18 lines of `src/index.js` (the first, 4312, is the core mirror) |
+| the Deploy Courier Worker `field-deploy`'s `GITHUB_PAT` | "set once via wrangler", persists across code deploys; `deploy.yml` does not refresh it (comment at line 2151; `workers/field-deploy/src/index.js` lines 9-10, 116) | the Courier's `/secret` |
+| the FIELD Handoff tools | NOT established which Worker holds their token | `get_head_sha` answered 401 at about 05:52Z |
+| the other four repositories' Actions secrets | NOT read | |
+
+`sync-secret-to-worker.yml` writes a Worker secret under the SAME name as the Actions secret and knows only the relay and the Claude proxy, so there is no automated path to the Courier's token (a binding named `GITHUB_PAT` from a secret named `RELAY_GH_PAT` needs a name mapping and a third Worker in its list). The Cloudflare tool in this session returns no bindings for a Worker, so Worker secret names were not listed.
+
+**Not done, on purpose.** No Worker secret was written. Writing a production secret is outward-facing and the owner's choice of path is open: (i) the owner runs `wrangler secret put GITHUB_PAT --name field-deploy` themselves, as the Courier's own comment says, which passes the token through a terminal; or (ii) the sync workflow is extended so the value flows runner to Cloudflare API only (recommended). The tasks, the done condition and the artifacts are in `docs/CC-CMD-2026-12-12-pat-regenerated-install.md`.
+
+**Still open, in order:** the owner installs the new value as the Actions secret `RELAY_GH_PAT`; then re-probe (expected verdict: not DEAD; scopes repo and workflow; an expiry that is not 2027-05-16 unless the owner chose the same date, in which case the probe says MATCHES and the reading needs the date the owner chose); then `deploy.yml`; then the Courier and the Handoff tools; then the other repositories; then the owner's own checks (token last-used, repository secrets, deploy keys, webhooks, collaborators, workflow history, the Resend key).
+
