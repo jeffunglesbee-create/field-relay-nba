@@ -1,0 +1,51 @@
+name: PAT identity probe (RELAY_GH_PAT)
+
+# Dispatch-only, NO schedule. A one-shot measurement (2026-12-12): what kind of GitHub token does the secret RELAY_GH_PAT hold now,
+# and is it the classic token whose settings page the owner showed (scopes repo + workflow, expires 2027-05-16), the one the codex
+# incident exposed-pat-pre-rule80-history says appeared in cleartext before Rule 80? The owner then said it was rotated.
+# One GET https://api.github.com/user; the output is the HTTP status, the login (public), the token CLASS by fixed prefix, the
+# X-OAuth-Scopes and expiry headers and a verdict. The value is never printed (scripts/pat-identity-probe.mjs, header).
+# Rule 90 proof: scripts/mutate-pat-identity-probe.mjs, 12 mutants, each of which has to turn the self-test red.
+# Exit codes: 0 dead or a different profile, 3 the exposed profile still authenticates (red on purpose), 1 inconclusive.
+# Coverage: this repository's copy of ONE secret. The Courier Worker and the other repositories are not asked.
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+# One run at a time: every run writes outbox/pat-identity-probe-latest.txt, a fixed name.
+concurrency:
+  group: pat-identity-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: The instrument proves itself first
+        run: |
+          node scripts/pat-identity-probe.mjs --self-test
+          node scripts/mutate-pat-identity-probe.mjs
+      - name: Ask GitHub who the secret is
+        env:
+          RELAY_GH_PAT: ${{ secrets.RELAY_GH_PAT }}
+        run: |
+          mkdir -p outbox
+          node scripts/pat-identity-probe.mjs --env RELAY_GH_PAT \
+            --json "outbox/pat-identity-probe-$(date -u +%Y%m%dT%H%M%SZ).json" 2>&1 | tee outbox/pat-identity-probe-latest.txt
+          exit ${PIPESTATUS[0]}
+      # The repo's one commit-with-retry loop (scripts/probe-commit-retry.sh), as the other runner probes call it.
+      - name: Commit the artifact
+        if: always()
+        env:
+          PROBE_AUTHOR_NAME: pat-identity-probe
+          PROBE_AUTHOR_EMAIL: actions@github.com
+          PROBE_PATHS: outbox/pat-identity-probe-latest.txt outbox/pat-identity-probe-*.json
+        run: |
+          bash scripts/probe-commit-retry.sh "probe: PAT identity (RELAY_GH_PAT)"
