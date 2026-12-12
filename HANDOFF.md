@@ -1,5 +1,18 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-12 (night) — the CBBD key's value is in no repository's git history, the vendor accepts it, and the Worker received it at 01:39Z; the owner's questions on making the route private are written down and waiting
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · `scripts/secret-history-scan.mjs`, `scripts/mutate-secret-history-scan.mjs` and `.github/workflows/secret-history-scan.yml` (`413a1eee`), the workflow's artifact (`516a4206`), this entry, the session doc and an addendum to `docs/CC-CMD-2026-12-02-cbb-client-step-2.md`. No `src/`, no deploy, no D1 write.
+**Session doc:** outbox/cc-session-2026-12-12-cbbd-key-checks.md.
+
+- **Ran (run 48919976872, `workflow_dispatch`, 02:34Z, success):** all five repositories' histories, every ref the mirror clone advertised: 25,779 commits, each repository's count equal to `rev-list --all` (8815, 4532, 440, 10563, 1429), **0 hits** across 3 spellings; the vendor's free `/info` with the GitHub secret's value answered **200**. Artifacts `outbox/secret-history-scan-20261212T023437Z.json` and `-latest.txt`.
+- **The instrument's proof (Rule 90):** 19 cases, control green, 16 of 16 mutants caught, locally and as the workflow's first step. Before it: 13,117 real commits read equal to `rev-list`; a dry run of the CLI over two real clones.
+- **The Worker's copy:** uploaded by deploy run 48909937036 at 01:39:17Z; `/v2/games?sport=cbb` carried `cbbd` values (cached reads, so "worked recently", not "works now"). That the Worker's value equals the scanned secret is an inference.
+- **Waiting on the owner, nothing built (the CC-CMD addendum has the evidence):** (1) was the exposed PAT of codex incident `exposed-pat-pre-rule80-history` rotated; (2) remove `/cbbd/*` (option A, with a metadata-only bearer endpoint) or leave it, and if left `private, no-store` on its 200s; (3) at cache expiry, a visibly stale value or a named failure (gates a forced-refresh warm-up). Option B, stripping CORS, changes who can read nothing.
+- **A mistake, recorded:** importing `scripts/cbb-live-verify.mjs` runs its live checks; two untracked artifacts it wrote were removed before any staging. Not changed (TOUCH-ONLY-A).
+- **Not covered (Rule 91):** objects no ref reaches, issue and PR text, logs and artifacts, Drive, chats, base64; one run, one runner; the whitespace premise on the secret is unverified today.
+- **Still to read:** the Repo guards run for `413a1eee` (48919971476) was running at 02:46Z; do not call that commit green until it is read.
+
 ## SESSION CLOSE-OUT — 2026-12-12 (the held rank-resolved comparison ran; its prediction failed; the rank route misses Iran)
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · docs and outbox only. No `src/`, no deploy, no D1 write, no row reset. D3 and D4 not decided.
