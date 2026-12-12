@@ -1,5 +1,17 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-12 (night, last) — every field of `/ratings/adjusted` and of the six CFBD rating files is served on the boards, deployed and read live
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · relay `3f8c90476` (feat), `d3974c4d9` (ci), `c7fd59734` (docs); jubilant-bassoon `ad53f16dc` (CONTRACTS.md); field-tonight `cead7690a` (its CC-CMD)
+**Session doc:** outbox/cc-session-2026-12-12-vendor-ratings-all-fields.md.
+
+- **Owner's order:** "every field in /ratings/adjusted and the CFBD ratings files. we want it all." Additive: `side.cbbd.adjusted`; `side.cfbd.conference` and `side.cfbd.ratings { elo, srs, sp, fpi, core, wepa }`. Flat keys unchanged. No route (`/cfbd/*` answers 403 `path-not-whitelisted`). KV keys `cbbd-board:v3:`, `cfbd-board:v2:`. Worst case 1,550 CFBD calls a month (about 14,100 of 75,000 with the CBB table).
+- **Done conditions, read:** deploy run 49027473981 `success`, Repo guards 49027473999 `success`. `v2-cbbd-all-fields` PASS `checked 193 of 204 sides` (run 49031497330) and `checked 31 of 34` on 2026-12-11 (49031657950, 16 of 16 PASS); `cfbd-all-fields` PASS `checked 10 of 10 sides` on 2026-12-05 (49031817234), all six files on all 10; `cfbd-route-gone`, `cbbd-route-gone-*`, `key-in-no-response` PASS. The deployed field-tonight page still decodes the live board (runs 49031924895, 49031926768).
+- **Premises:** P3 partly refuted (SRS repeats Charlotte and Troy: `ratings.srs` null for both), P4 refuted for WEPA (abbreviated conference; `conference` comes from the team table), no `tempo` from the vendor, an empty season answers 200 `[]`.
+- **Not shown:** cfb samples are 2 and 10 sides and Charlotte/Troy were on neither; the cfb envelope `at` is the earliest of the underlying reads (17:04Z), not the time of the three new ones. `v2-archive-seeded` is red on a same-day board with just-finished games and green on a finished day: the open seeder item in `docs/CC-CMD-2026-12-02-cbb-client-step-2.md`, not this change.
+- **Second CC-CMD (Rule 87.4):** field-tonight `docs/CC-CMD-2026-12-12-vendor-ratings-all-fields-display.md` (decode and show the new keys; what the page shows is the owner's design).
+- **Owner-gated, untouched:** D4, a span cap, D-1/D-2 of the client's 2026-12-04 addendum, the CBB seeder dead-hours options, field-tonight decisions 2 and 3, the `/archive/upsets` decision, the Courier's GitHub PAT, any legal reading of the vendors' Terms.
+
 ## SESSION CLOSE-OUT — 2026-12-12 (night, later) — Task 5 option (b), "runner's protections": the client's soccer path has the tally guard and the 7-day window, deployed; refusals shown by fixtures only
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · relay code unchanged; jubilant-bassoon `52a50568b` (SW `2026-12-12b`); lab `043da558`, `038f1abd`
