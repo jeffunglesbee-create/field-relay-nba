@@ -1325,7 +1325,10 @@ jobs:
       # A check demanding 0 for both would be red from the moment it shipped,
       # and a red check nobody can make green is a check that gets deleted.
       - name: no known-exposed credential appears more often than declared
-        run: node scripts/check-exposed-secrets.mjs --self-test && node scripts/check-exposed-secrets.mjs
+        run: |
+          node scripts/check-exposed-secrets.mjs --self-test
+          node scripts/mutate-check-exposed-secrets.mjs
+          node scripts/check-exposed-secrets.mjs
 
       # NO-BDL-A (owner order 2026-12-09, standing, all repositories; "Delete it, commit the guard"). The laboratory's check, byte-identical (its sha256 is recorded
       # in HANDOFF.md and in the 2026-12-09 session doc under outbox/, Part 3). It reads tracked files only and prints what it did not read. It runs here, ahead of the wrangler

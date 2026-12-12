@@ -12,9 +12,10 @@ name: Register the live PAT's hash at zero (RELAY_GH_PAT)
 #
 # TWO INSTRUMENTS, AND WHAT EACH CAN SAY. (1) The checker (check-exposed-secrets.mjs) run on this runner's checkout AFTER the line is in: it hashes every
 # whitespace- or quote-delimited token of every file and counts the new hash (it must be 0). It is the RATCHET that keeps the literal out from now on,
-# and it is token-bounded: MEASURED 2026-12-12 with a stand-in value, it finds a bare token, a quoted value, `Authorization: token V`, JSON and a
-# markdown link, and it MISSES `KEY=V`, `https://user:V@host` (the form the pre-Rule-80 clones used), `key:V` and a value followed by a full stop.
-# So its zero is not a proof of absence (docs/CC-CMD-2026-12-12-pat-regenerated-install.md, task 6b). (2) The history scan of the five repositories
+# and it is token-bounded. Until 2026-12-12 it MISSED `KEY=V`, `https://user:V@host` (the form the pre-Rule-80 clones used), `key:V` and a value
+# followed by a full stop (measured with a stand-in value); task 6b fixed those, and its self-test now pins them, with a mutation harness
+# (mutate-check-exposed-secrets.mjs, 20 mutants). It is still a ratchet over the forms it knows: a value split across lines, or in a string
+# built at runtime, is not seen, so its zero is not a proof of absence (docs/CC-CMD-2026-12-12-pat-regenerated-install.md, task 6b). (2) The history scan of the five repositories
 # (secret-history-scan.mjs, the same instrument as dead-pat-history-scan.yml) searches every ref's patch text for the literal as a SUBSTRING, which
 # also covers every line of every tracked file (each was added by some commit): that is the proof of absence. The registry line is committed ONLY if (1)
 # passes; if it does not, the file is restored and the run is red, because a registry line that reddens main is worse than the leak it reports.
