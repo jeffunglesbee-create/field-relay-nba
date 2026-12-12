@@ -32,14 +32,14 @@
 - **Relay contract (Rule 65):** none changed. **Client consumer:** none. **Integration status:** the check is VERIFIED by tests and mutants; its first runner read is recorded in the session doc.
 - **Rule 78:** the check's read spends at most one vendor call while the table is absent from KV, none after a 200; at most two runs a day.
 
-## SESSION CLOSE-OUT — 2026-12-11 (BSD /momentum/ capture request) — BUILT and pushed, NOT deployed: one gate that is another session's holds the deploy
+## SESSION CLOSE-OUT — 2026-12-11 (BSD /momentum/ capture request) — BUILT, pushed and DEPLOYED; the read of a captured match is armed for 2026-12-12 20:00Z
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · `src/index.js`, `src/context-assembler.js` at `90ca5c11` and `6e4d8382`; baseline `106092dc`.
 **Session doc:** outbox/cc-session-2026-12-11-bsd-momentum-capture-dead-request.md. Spec: docs/CC-CMD-2026-12-11-bsd-momentum-capture-dead-request.md (Status OPEN: Tasks 1 to 3 BUILT, 4 and 5 open).
 
 - **Owner order:** "Yes" (2026-12-11) to running the probe when a match is live and then removing the dead `/momentum/` request. Task 0 met: 404 on 9 of 9 finished and 4 live events in two leagues, neither a mapped club league.
 - **Built:** the capture asks BSD for incidents and stats only (two requests per match per tick, was three); `writeWCResult` no longer retries `/momentum/` and `/average-positions/` seven times each; the dead `momentum.json` read in the context assembler is gone. Pin: `ok 19 assertions`; harness `26 of 26 mutations caught`.
-- **Relay contract (Rule 65):** none changed. **Client consumer:** none. **Integration status:** STAGED. Blocked by: `staged-verifier-check` exits 1 on one untagged STAGED claim in docs/CC-CMD-2026-12-11-empty-series-scores-in-scored-soccer.md (another session's file; that session has asked its owner whether to build the verdict). Unblocked when `node scripts/staged-verifier-check.mjs` exits 0 at `origin/main`. Verify: dispatch `deploy.yml`, require `success`, then read `stats.json` of a club-league match captured after it for a non-empty `momentum` (commands in the session doc).
+- **Relay contract (Rule 65):** none changed. **Client consumer:** none. **Integration status:** DEPLOYED (`deploy.yml` run 48909937036 on `231aea2b`, success at 2026-12-12T01:40:37Z); end-to-end read STAGED. Blocked by: no match in a mapped club league has been captured since the deploy (first read 01:44Z: NOT-MEASURED). Unblocked when a mapped-league match passes its 80 to 120 minute window (English leagues, 2026-12-12 afternoon). Verify: `gh api -X POST repos/jeffunglesbee-create/field-relay-nba/actions/workflows/bsd-club-capture-read.yml/dispatches -f ref=main -f 'inputs[since]=2026-12-12T01:40:37Z'`, then `node -e "console.log(require('./outbox/bsd-club-capture-read-latest.json').verdict)"` must print PASS.
 - **My defect:** deploy run 48878778072 failed at the absence-collapse ratchet because I removed a flagged `|| []` and read the script's last output line, not its exit code. Fixed at `106092dc`; the 96 gate steps it had skipped were then run locally: 95 pass, the one red is the staged claim above.
 - **Held for the owner:** the sibling `shotmap.json` read in `buildBSDHistoryContext` (nothing writes that key); it is outside the "Yes".
 

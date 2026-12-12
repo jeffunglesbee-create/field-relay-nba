@@ -1,6 +1,6 @@
 # Session doc 2026-12-11: stop requesting BSD's /momentum/ and /average-positions/ (CC-CMD-2026-12-11-bsd-momentum-capture-dead-request)
 
-**State at close: BUILT and pushed, NOT DEPLOYED, Task 4 NOT DONE.** The done condition's third clause (a captured match whose `stats.json` carries a non-empty `momentum` series, read after the deploy) is unmet and unmeasured. The deploy is blocked by one gate that is not this CC-CMD's (below).
+**State at close (updated 2026-12-12 01:50Z): BUILT, pushed and DEPLOYED (`deploy.yml` run 48909937036 on `231aea2b`, `success` at 2026-12-12T01:40:37Z). Task 4's read half is NOT DONE.** The done condition's third clause (a captured match whose `stats.json` carries a non-empty `momentum` series, read after the deploy) is unmet: the first read, at 01:44Z, said NOT-MEASURED (0 matches captured since the deploy). The read is armed for 2026-12-12 20:00Z. The section "The one open gate" below records why the deploy waited; it is resolved.
 
 ## HEAD progression (field-relay-nba, `main`)
 
@@ -39,7 +39,13 @@ To avoid a second 40-minute run on the same kind of miss, the 96 skipped steps w
 
 `node scripts/staged-verifier-check.mjs` exits 1: one staged claim names no verifier, the "rank-resolved comparison" bullet in `docs/CC-CMD-2026-12-11-empty-series-scores-in-scored-soccer.md`. It is another session's file; I did not edit it. I messaged that session (2026-12-11 21:2xZ; the message said "~21:40Z", which was wrong by about fifteen minutes). Its reply, read from its transcript, was a question to its own owner: build a verdict (a daily check that `/fifa-rankings/Argentina` answers 200) and add `if: always()` to the document-check steps in `guards.yml`. That is a decision for the claim's owner. Nothing in this CC-CMD weakens or skips that gate.
 
-## Task 4 and 5: unblock criteria (Rule 74)
+## What happened after the gate (2026-12-12 01:00Z follow-up)
+
+- The other session shipped its own verifier for the claim (`staged-verifier-check` exit 0 at `231aea2b`; I read the exit code, in a worktree directory named `field-relay-nba` because the ratchet script requires that name). The ratchet exits 0 there.
+- `deploy.yml` dispatched on `231aea2b` (no src push had triggered a deploy since the failed one): run 48909937036, `success`, 01:01Z to 01:40Z; every step from the first gate to the last bootstrap step `success`, none skipped. The container restarted mid-wait and the waiting job was lost; the run is GitHub's, so it was read from GitHub afterwards.
+- Reader built for the read half: `scripts/bsd-club-capture-read.mjs` (self-test 26 checks, `--mutate` 12 of 12 caught, each read to go red on the check meant for it) and its runner workflow. First run 48914749004 at 01:44Z: 3312 keys, 11 of 11 slugs, **NOT-MEASURED**. `eflcup` holds 0 keys (no Carabao Cup match has been captured yet).
+
+## Task 4 and 5: unblock criteria (Rule 74), as written before the deploy
 
 - **Blocked by:** the staged claim above (the deploy gate step 146 / guards step 13).
 - **Unblocked when:** `node scripts/staged-verifier-check.mjs; echo $?` prints 0 at `origin/main`.
