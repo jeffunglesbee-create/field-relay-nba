@@ -128,3 +128,13 @@ No CC-CMD was filed. A search by content (`exposed-pat`, `rotate ... RELAY_GH_PA
 - **Measured contrast:** the same Courier answered `Public key 401: Bad credentials` to every `/secret` call in deploy run 48985437994. The `/delete` GET now authenticates.
 - **Not proven (Rule 91):** this is one read. `/secret` reads `secrets/public-key` and PUTs the sealed value, which needs the token's `repo` scope on Actions secrets. The artifact for done condition (e) is a real Courier `/secret` answer `"ok":true`. Candidates: `set-field-tonight-secret.yml` (target fixed, rewrites field-tonight's `CLOUDFLARE_API_TOKEN` with this repository's current value, fails the step unless `"ok":true`, commits the answer) or the next deploy's four syncs. Each is a sibling secret write; not run, the owner's go first.
 - **Secret handling:** no value was printed, written or read by this session; the verify job masks its OIDC token; the log contains no secret.
+
+## Part 8 (19:44Z) — the write proof: the Courier answered `"ok":true` on a real `/secret` call (the owner said "yes")
+
+**Answer first.** Done condition (e) is met. `set-field-tonight-secret.yml` run 49017941386 (dispatch, head `3a8c1aba4`): every step `success`, and the Courier's answer, read from the job log and from the committed `outbox/field-tonight-secret-sync-latest.txt` (bot commit `19cece9aa`), is `{"ok":true,"message":"Secret CLOUDFLARE_API_TOKEN updated in jeffunglesbee-create/field-tonight"}` with `HTTP 200`. The step has no `continue-on-error` and fails unless the answer contains `"ok":true`, so its conclusion is itself evidence here, and the answer line was read as well.
+
+- **Contrast, measured:** the 2026-11-27 answer in the same file said `created`; now `updated`. In deploy run 48985437994 every Courier sync answered `Public key 401: Bad credentials`.
+- **What it proves:** the Courier's `GITHUB_PAT` is the new token, reads a repository's Actions public key and writes a secret. Parts 7 and 8 together cover the read path and the write path.
+- **Side effect, stated:** field-tonight's `CLOUDFLARE_API_TOKEN` now holds this repository's current value. Whether that equals the value it held before is not known; I did not read it (GitHub never returns a secret's value) and did not probe field-tonight's deploy.
+- **Not read:** the four Courier syncs inside `deploy.yml`. They will answer on the next relay deploy; the artifact is the log line, not the step's conclusion.
+- **Remaining open:** task 6b (the checker's four blind forms; the owner's call), task 8 (Drive literals), task 7 (owner reviews), the codex incident entry (the owner's call), whether the `health-protocol` Worker needs the value, and the 2026-12-13 12:15Z scheduled `silently-dead-crons` run.
