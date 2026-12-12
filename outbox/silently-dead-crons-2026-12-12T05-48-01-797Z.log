@@ -1,0 +1,41 @@
+=== silently dead crons  repos=4  streak=3  utc=2026-12-12T05:48:01.343Z ===
+    jeffunglesbee-create/field-relay-nba
+    jeffunglesbee-create/jubilant-bassoon
+    jeffunglesbee-create/field-laboratory
+    jeffunglesbee-create/field-playground
+
+  ── jeffunglesbee-create/field-relay-nba ──
+    workflow listing UNREAD: this repo's counts are unknown, not zero
+    UNREAD, WHOLE REPO NOT JUDGED     : GitHub 401 on /repos/jeffunglesbee-create/field-relay-nba/actions/workflows?per_page=100&page=1: { "message": "Bad credentials", "documentation_url": "https://docs.github.com/rest", "status": "401" }  [1 attempt(s)]  (x-github-request-id FFC0:381F1E:32C44A:364693:6B1CE011)
+
+  ── jeffunglesbee-create/jubilant-bassoon ──
+    workflow listing UNREAD: this repo's counts are unknown, not zero
+    UNREAD, WHOLE REPO NOT JUDGED     : GitHub 401 on /repos/jeffunglesbee-create/jubilant-bassoon/actions/workflows?per_page=100&page=1: { "message": "Bad credentials", "documentation_url": "https://docs.github.com/rest", "status": "401" }  [1 attempt(s)]  (x-github-request-id FFC1:C324E:332CC3:36B253:6B1CE011)
+
+  ── jeffunglesbee-create/field-laboratory ──
+    workflow listing UNREAD: this repo's counts are unknown, not zero
+    UNREAD, WHOLE REPO NOT JUDGED     : GitHub 401 on /repos/jeffunglesbee-create/field-laboratory/actions/workflows?per_page=100&page=1: { "message": "Bad credentials", "documentation_url": "https://docs.github.com/rest", "status": "401" }  [1 attempt(s)]  (x-github-request-id FFC2:192C51:33B152:373541:6B1CE011)
+
+  ── jeffunglesbee-create/field-playground ──
+    workflow listing UNREAD: this repo's counts are unknown, not zero
+    UNREAD, WHOLE REPO NOT JUDGED     : GitHub 401 on /repos/jeffunglesbee-create/field-playground/actions/workflows?per_page=100&page=1: { "message": "Bad credentials", "documentation_url": "https://docs.github.com/rest", "status": "401" }  [1 attempt(s)]  (x-github-request-id FFC3:1680D3:3508EB:388D17:6B1CE011)
+
+    COVERAGE: 4 repos, 0 workflows, 0 active, 0 JUDGED
+    (>= 3 completed scheduled runs each). NOT judged: 0 with no
+    schedule: block — their failures surface on the commit that caused them —
+    and 0 that declare a cron but have never produced a run,
+    named above rather than counted. A workflow is judged on its last 3
+    scheduled runs whenever they happened, so a firing delay cannot skew it.
+    DEAD means none of those 3 runs worked: each failed, was skipped, or never
+    started (startup_failure). A window holding anything else — a success, or
+    cancelled, timed_out, action_required, neutral — is counted healthy above.
+    NOT covered: any repo outside the 4 listed at the top.
+    UNREAD (could not be read after retries, NOT judged; the run is RED for it): 0 workflow(s), 4 whole repo(s)
+    listed active, file absent (NOT judged, not red): 0 workflow(s), each named above: GitHub lists it and a contents read of its path answered 404
+
+  ── ratchet (docs/dead-cron-baseline.json) ──
+    carried, already admitted : 0
+    NEW, not in the baseline  : 0
+    UNREAD today, admitted keys not judged : 0
+    baseline entries resolved : 0
+    reviews overdue           : 0
