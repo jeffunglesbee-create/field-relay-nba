@@ -20333,7 +20333,7 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
                     try {
                         const obj = await env.FIELD_DATA.get(`nfl/${season}/${file}`);
                         if (obj) return await obj.json();
-                    } catch (_) {}
+                    } catch (err) { console.error('[NFL-PROJ] R2 read failed:', file, err?.message || err); }
                 }
                 const r = await relayFetch(`${NFLVERSE_RAW_BASE}/${file}`, { 'Accept': 'application/json' }, 3600, 'nflverse', ctx);
                 return r.ok ? await r.json() : null;
