@@ -1,0 +1,11 @@
+20261121  (no query, as the LEAGUES walkers ask)   HTTP 200  events 50, on the requested ET day 0, OFF 50, ET days 19 (2026-12-12T17:00Z to 2027-01-26T00:30Z), week 1, season type 3
+20261121  groups=80                                HTTP 200  events 47, on the requested ET day 0, OFF 47, ET days 18 (2026-12-15T22:30Z to 2027-01-26T00:30Z), week 1, season type 3
+20261212  (no query, as the LEAGUES walkers ask)   HTTP 200  events 50, on the requested ET day 1, OFF 49, ET days 19 (2026-12-12T17:00Z to 2027-01-26T00:30Z), week 1, season type 3
+20261212  groups=80                                HTTP 200  events 47, on the requested ET day 0, OFF 47, ET days 18 (2026-12-15T22:30Z to 2027-01-26T00:30Z), week 1, season type 3
+20261213  (no query, as the LEAGUES walkers ask)   HTTP 200  events 50, on the requested ET day 0, OFF 50, ET days 19 (2026-12-12T17:00Z to 2027-01-26T00:30Z), week 1, season type 3
+20261213  groups=80                                HTTP 200  events 47, on the requested ET day 0, OFF 47, ET days 18 (2026-12-15T22:30Z to 2027-01-26T00:30Z), week 1, season type 3
+20261214  (no query, as the LEAGUES walkers ask)   HTTP 200  events 50, on the requested ET day 0, OFF 50, ET days 19 (2026-12-12T17:00Z to 2027-01-26T00:30Z), week 1, season type 3
+20261214  groups=80                                HTTP 200  events 47, on the requested ET day 0, OFF 47, ET days 18 (2026-12-15T22:30Z to 2027-01-26T00:30Z), week 1, season type 3
+
+coverage: 8 of 8 arms answered 200 with an events array (4 dates x 2 queries; the control date is 20261121); ESPN was asked once per arm, at 2026-12-13T21:44:57.056Z; nothing here was run through the relay or its writer
+COMPLETE (decides nothing; read the arms)

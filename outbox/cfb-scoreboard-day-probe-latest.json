@@ -1,0 +1,340 @@
+{
+ "generated_at": "2026-12-13T21:44:57.056Z",
+ "coverage": "8 of 8 arms answered 200 with an events array (4 dates x 2 queries; the control date is 20261121); ESPN was asked once per arm, at 2026-12-13T21:44:57.056Z; nothing here was run through the relay or its writer",
+ "dates": [
+  "20261121",
+  "20261212",
+  "20261213",
+  "20261214"
+ ],
+ "arms": [
+  {
+   "date": "20261121",
+   "query": "(no query, as the LEAGUES walkers ask)",
+   "url": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=20261121",
+   "status": 200,
+   "ok": true,
+   "week": 1,
+   "season_type": 3,
+   "summary": {
+    "events": 50,
+    "on_requested_et_day": 0,
+    "off_day": 50,
+    "unparsable": 0,
+    "by_et_day": {
+     "2026-12-12": 1,
+     "2026-12-15": 2,
+     "2026-12-16": 1,
+     "2026-12-18": 3,
+     "2026-12-19": 5,
+     "2026-12-21": 2,
+     "2026-12-22": 3,
+     "2026-12-23": 4,
+     "2026-12-24": 2,
+     "2026-12-26": 5,
+     "2026-12-28": 2,
+     "2026-12-29": 3,
+     "2026-12-30": 3,
+     "2026-12-31": 4,
+     "2027-01-01": 3,
+     "2027-01-02": 4,
+     "2027-01-14": 1,
+     "2027-01-15": 1,
+     "2027-01-25": 1
+    },
+    "states": {
+     "post": 1,
+     "pre": 49
+    },
+    "first_start": "2026-12-12T17:00Z",
+    "last_start": "2027-01-26T00:30Z"
+   }
+  },
+  {
+   "date": "20261121",
+   "query": "groups=80",
+   "url": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=20261121&groups=80",
+   "status": 200,
+   "ok": true,
+   "week": 1,
+   "season_type": 3,
+   "summary": {
+    "events": 47,
+    "on_requested_et_day": 0,
+    "off_day": 47,
+    "unparsable": 0,
+    "by_et_day": {
+     "2026-12-15": 2,
+     "2026-12-16": 1,
+     "2026-12-18": 3,
+     "2026-12-19": 3,
+     "2026-12-21": 2,
+     "2026-12-22": 3,
+     "2026-12-23": 4,
+     "2026-12-24": 2,
+     "2026-12-26": 5,
+     "2026-12-28": 2,
+     "2026-12-29": 3,
+     "2026-12-30": 3,
+     "2026-12-31": 4,
+     "2027-01-01": 3,
+     "2027-01-02": 4,
+     "2027-01-14": 1,
+     "2027-01-15": 1,
+     "2027-01-25": 1
+    },
+    "states": {
+     "pre": 47
+    },
+    "first_start": "2026-12-15T22:30Z",
+    "last_start": "2027-01-26T00:30Z"
+   }
+  },
+  {
+   "date": "20261212",
+   "query": "(no query, as the LEAGUES walkers ask)",
+   "url": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=20261212",
+   "status": 200,
+   "ok": true,
+   "week": 1,
+   "season_type": 3,
+   "summary": {
+    "events": 50,
+    "on_requested_et_day": 1,
+    "off_day": 49,
+    "unparsable": 0,
+    "by_et_day": {
+     "2026-12-12": 1,
+     "2026-12-15": 2,
+     "2026-12-16": 1,
+     "2026-12-18": 3,
+     "2026-12-19": 5,
+     "2026-12-21": 2,
+     "2026-12-22": 3,
+     "2026-12-23": 4,
+     "2026-12-24": 2,
+     "2026-12-26": 5,
+     "2026-12-28": 2,
+     "2026-12-29": 3,
+     "2026-12-30": 3,
+     "2026-12-31": 4,
+     "2027-01-01": 3,
+     "2027-01-02": 4,
+     "2027-01-14": 1,
+     "2027-01-15": 1,
+     "2027-01-25": 1
+    },
+    "states": {
+     "post": 1,
+     "pre": 49
+    },
+    "first_start": "2026-12-12T17:00Z",
+    "last_start": "2027-01-26T00:30Z"
+   }
+  },
+  {
+   "date": "20261212",
+   "query": "groups=80",
+   "url": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=20261212&groups=80",
+   "status": 200,
+   "ok": true,
+   "week": 1,
+   "season_type": 3,
+   "summary": {
+    "events": 47,
+    "on_requested_et_day": 0,
+    "off_day": 47,
+    "unparsable": 0,
+    "by_et_day": {
+     "2026-12-15": 2,
+     "2026-12-16": 1,
+     "2026-12-18": 3,
+     "2026-12-19": 3,
+     "2026-12-21": 2,
+     "2026-12-22": 3,
+     "2026-12-23": 4,
+     "2026-12-24": 2,
+     "2026-12-26": 5,
+     "2026-12-28": 2,
+     "2026-12-29": 3,
+     "2026-12-30": 3,
+     "2026-12-31": 4,
+     "2027-01-01": 3,
+     "2027-01-02": 4,
+     "2027-01-14": 1,
+     "2027-01-15": 1,
+     "2027-01-25": 1
+    },
+    "states": {
+     "pre": 47
+    },
+    "first_start": "2026-12-15T22:30Z",
+    "last_start": "2027-01-26T00:30Z"
+   }
+  },
+  {
+   "date": "20261213",
+   "query": "(no query, as the LEAGUES walkers ask)",
+   "url": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=20261213",
+   "status": 200,
+   "ok": true,
+   "week": 1,
+   "season_type": 3,
+   "summary": {
+    "events": 50,
+    "on_requested_et_day": 0,
+    "off_day": 50,
+    "unparsable": 0,
+    "by_et_day": {
+     "2026-12-12": 1,
+     "2026-12-15": 2,
+     "2026-12-16": 1,
+     "2026-12-18": 3,
+     "2026-12-19": 5,
+     "2026-12-21": 2,
+     "2026-12-22": 3,
+     "2026-12-23": 4,
+     "2026-12-24": 2,
+     "2026-12-26": 5,
+     "2026-12-28": 2,
+     "2026-12-29": 3,
+     "2026-12-30": 3,
+     "2026-12-31": 4,
+     "2027-01-01": 3,
+     "2027-01-02": 4,
+     "2027-01-14": 1,
+     "2027-01-15": 1,
+     "2027-01-25": 1
+    },
+    "states": {
+     "post": 1,
+     "pre": 49
+    },
+    "first_start": "2026-12-12T17:00Z",
+    "last_start": "2027-01-26T00:30Z"
+   }
+  },
+  {
+   "date": "20261213",
+   "query": "groups=80",
+   "url": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=20261213&groups=80",
+   "status": 200,
+   "ok": true,
+   "week": 1,
+   "season_type": 3,
+   "summary": {
+    "events": 47,
+    "on_requested_et_day": 0,
+    "off_day": 47,
+    "unparsable": 0,
+    "by_et_day": {
+     "2026-12-15": 2,
+     "2026-12-16": 1,
+     "2026-12-18": 3,
+     "2026-12-19": 3,
+     "2026-12-21": 2,
+     "2026-12-22": 3,
+     "2026-12-23": 4,
+     "2026-12-24": 2,
+     "2026-12-26": 5,
+     "2026-12-28": 2,
+     "2026-12-29": 3,
+     "2026-12-30": 3,
+     "2026-12-31": 4,
+     "2027-01-01": 3,
+     "2027-01-02": 4,
+     "2027-01-14": 1,
+     "2027-01-15": 1,
+     "2027-01-25": 1
+    },
+    "states": {
+     "pre": 47
+    },
+    "first_start": "2026-12-15T22:30Z",
+    "last_start": "2027-01-26T00:30Z"
+   }
+  },
+  {
+   "date": "20261214",
+   "query": "(no query, as the LEAGUES walkers ask)",
+   "url": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=20261214",
+   "status": 200,
+   "ok": true,
+   "week": 1,
+   "season_type": 3,
+   "summary": {
+    "events": 50,
+    "on_requested_et_day": 0,
+    "off_day": 50,
+    "unparsable": 0,
+    "by_et_day": {
+     "2026-12-12": 1,
+     "2026-12-15": 2,
+     "2026-12-16": 1,
+     "2026-12-18": 3,
+     "2026-12-19": 5,
+     "2026-12-21": 2,
+     "2026-12-22": 3,
+     "2026-12-23": 4,
+     "2026-12-24": 2,
+     "2026-12-26": 5,
+     "2026-12-28": 2,
+     "2026-12-29": 3,
+     "2026-12-30": 3,
+     "2026-12-31": 4,
+     "2027-01-01": 3,
+     "2027-01-02": 4,
+     "2027-01-14": 1,
+     "2027-01-15": 1,
+     "2027-01-25": 1
+    },
+    "states": {
+     "post": 1,
+     "pre": 49
+    },
+    "first_start": "2026-12-12T17:00Z",
+    "last_start": "2027-01-26T00:30Z"
+   }
+  },
+  {
+   "date": "20261214",
+   "query": "groups=80",
+   "url": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=20261214&groups=80",
+   "status": 200,
+   "ok": true,
+   "week": 1,
+   "season_type": 3,
+   "summary": {
+    "events": 47,
+    "on_requested_et_day": 0,
+    "off_day": 47,
+    "unparsable": 0,
+    "by_et_day": {
+     "2026-12-15": 2,
+     "2026-12-16": 1,
+     "2026-12-18": 3,
+     "2026-12-19": 3,
+     "2026-12-21": 2,
+     "2026-12-22": 3,
+     "2026-12-23": 4,
+     "2026-12-24": 2,
+     "2026-12-26": 5,
+     "2026-12-28": 2,
+     "2026-12-29": 3,
+     "2026-12-30": 3,
+     "2026-12-31": 4,
+     "2027-01-01": 3,
+     "2027-01-02": 4,
+     "2027-01-14": 1,
+     "2027-01-15": 1,
+     "2027-01-25": 1
+    },
+    "states": {
+     "pre": 47
+    },
+    "first_start": "2026-12-15T22:30Z",
+    "last_start": "2027-01-26T00:30Z"
+   }
+  }
+ ]
+}
