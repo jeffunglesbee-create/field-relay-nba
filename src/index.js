@@ -9824,9 +9824,22 @@ async function handleJournalismCycle(env, opts = {}) {
         console.warn('[journalism] sportContextBlock build failed:', e.message);
     }
 
+    const MAJOR_LEAGUES = new Set(['NFL', 'NBA', 'NHL', 'MLB', 'EPL', 'UEFA Champions League', 'CFB', 'WNBA', 'MLS']);
+    const _leagueCounts = {};
+    for (const m of gameMeta) {
+      if (m?.league && MAJOR_LEAGUES.has(m.league)) {
+        _leagueCounts[m.league] = (_leagueCounts[m.league] || 0) + 1;
+      }
+    }
+    const _reqLeagues = Object.entries(_leagueCounts).map(([lg, n]) => `${lg} (${n})`).join(', ');
+    const requiredLeaguesLine = _reqLeagues
+      ? `REQUIRED LEAGUES TO COVER: ${_reqLeagues}. You MUST include at least 1-2 matchups from EACH listed league.`
+      : '';
+
     const buildPrompt = () => [
       FIELD_VOICE_REGISTER,
       'Write a FIELD Brief for tonight\'s sports slate.',
+      requiredLeaguesLine,
       '',
       'TONIGHT\'S GAMES:',
       ...gameLines.map((l, i) => `- ${l}${oddsAnnotations[i] || ''}`),
