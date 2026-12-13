@@ -1485,5 +1485,31 @@
     "games_paired_in_window": 221,
     "games_paired_rows_counted": 14,
     "games_paired_rows_skipped": 0
+  },
+  {
+    "at": "2026-12-13T02:31:30.382Z",
+    "provider_used": "10318",
+    "provider_remaining": "89682",
+    "ledger_month_used": 3500,
+    "daily_used": 21,
+    "daily_ceiling": 3800,
+    "degraded_open": {
+      "events": 1,
+      "credits": 6,
+      "reasons": {
+        "charge: D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.": 1
+      },
+      "by_hour": {
+        "00": {
+          "events": 1,
+          "overload": 1
+        }
+      },
+      "last": "2026-12-13T00:09:20.510Z"
+    },
+    "daily_date": "2026-12-13",
+    "games_paired_in_window": 191,
+    "games_paired_rows_counted": 14,
+    "games_paired_rows_skipped": 0
   }
 ]
