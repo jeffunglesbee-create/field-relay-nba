@@ -35,7 +35,7 @@ const KV_REPORT_TTL_SECS = 60 * 60 * 48;
 // Curated sport set for Phase 9 schedule sweep. Each name maps to a
 // /v2/games?sport=<name> handler that already exists in the relay.
 // Kept narrow to limit api-sports/ESPN spend per nightly run.
-const PHASE9_SPORTS = ['nba', 'nhl', 'mlb', 'wnba', 'wc26'];
+const PHASE9_SPORTS = ['nfl', 'nba', 'nhl', 'mlb', 'wnba', 'wc26'];
 
 // Read by computeTier (Phase 9 tiering, below) for minPeriod/maxMargin.
 // src/index.js's push-heartbeat loop also imported it until 2026-10-19, when
@@ -746,7 +746,7 @@ async function runPhase9FieldPick(env, today) {
 
     // D1 stores sport as the label value ('MLB', 'WNBA', 'FIFA World Cup 2026', etc.)
     // not the /v2/games shortcodes ('mlb', 'wnba', 'wc26'). Map before querying.
-    const PHASE9_SPORT_LABELS = { nba: 'NBA', nhl: 'NHL', mlb: 'MLB', wnba: 'WNBA', wc26: 'FIFA World Cup 2026' };
+    const PHASE9_SPORT_LABELS = { nfl: 'NFL', nba: 'NBA', nhl: 'NHL', mlb: 'MLB', wnba: 'WNBA', wc26: 'FIFA World Cup 2026' };
     const sportLabels = PHASE9_SPORTS.map(s => PHASE9_SPORT_LABELS[s] || s);
     const ph = sportLabels.map(() => '?').join(',');
 
@@ -1673,8 +1673,26 @@ async function runPhase10APreview(env, today, { aiCallsSoFar = 0 } = {}) {
         return { aiCalls: 0 };
     }
 
-    const schedule = games
-        .slice(0, 16)
+    const bySport = new Map();
+    for (const g of games) {
+        const k = g.sport || 'other';
+        if (!bySport.has(k)) bySport.set(k, []);
+        bySport.get(k).push(g);
+    }
+    const balancedGames = [];
+    let idx = 0;
+    while (balancedGames.length < 16) {
+        let added = false;
+        for (const list of bySport.values()) {
+            if (idx < list.length && balancedGames.length < 16) {
+                balancedGames.push(list[idx]);
+                added = true;
+            }
+        }
+        if (!added) break;
+        idx++;
+    }
+    const schedule = balancedGames
         .map(g => {
             const start = g.commence || g.start || g.kickoff || g.startTime || '';
             const t = start ? new Date(start).toISOString().slice(11, 16) + ' UTC' : '';

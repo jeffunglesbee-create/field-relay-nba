@@ -8829,6 +8829,7 @@ async function handleJournalismCycle(env, opts = {}) {
   // (Rule 5).
   const LEAGUES = [
     {sport:'basketball',league:'nba',        label:'NBA'},
+    {sport:'football',  league:'nfl',        label:'NFL'},
     {sport:'hockey',    league:'nhl',        label:'NHL'},
     {sport:'baseball',  league:'mlb',        label:'MLB'},
     {sport:'basketball',league:'wnba',       label:'WNBA'},
@@ -8901,7 +8902,6 @@ async function handleJournalismCycle(env, opts = {}) {
     {sport:'soccer',    league:'uefa.champions_qual',   label:'UEFA Champions League Qualifying'},
     {sport:'soccer',    league:'uefa.europa_qual',      label:'UEFA Europa League Qualifying'},
     {sport:'soccer',    league:'uefa.europa.conf_qual', label:'UEFA Europa Conference League Qualifying'},
-    {sport:'football',  league:'nfl',        label:'NFL'},
     // College football -- CC-CMD-2026-08-21-archive-seed-coverage, the `cfb`
     // UNDECIDED entry, decided 2026-08-27.
     //
@@ -9842,6 +9842,7 @@ async function handleJournalismCycle(env, opts = {}) {
       '- 100-120 words. 2 short paragraphs. No headers. No bullet points.',
       '- Lead with the most important story — the SPECIFIC situation, not the template.',
       '- CORRECTNESS: write only from the data above. Never invent scores, stats, or facts not listed.',
+      '- MULTI-LEAGUE COVERAGE: When multiple major active leagues appear in TONIGHT\'S GAMES (especially NFL, NBA, NHL, MLB, EPL/UCL), represent each active major league with at least 1-2 marquee matchups rather than spending the entire brief on one or two leagues.',
       '- SLATE BOUNDARY (mandatory): every league or sport you reference must appear in TONIGHT\'S GAMES above. If the Premier League, La Liga, Serie A, Ligue 1, Bundesliga, MLS, or any other league has no game in tonight\'s slate, DO NOT mention it, recap it, or include any result from it. Saying "In England, Man United routed Brighton 3-0" is FABRICATION when no EPL game is in the slate. The brief covers ONLY what is on tonight\'s slate.',
       '- SERIES ACCURACY: A Conference Finals game is NEVER "the NBA Finals" or "the Championship." A Stanley Cup Final game is NEVER a "first-round matchup." Use only the round/series description in the game data. If the series context is unclear, describe it as "a playoff series" — never upgrade it to a championship.',
       JQ_STYLE,  // WOW 6: unified style block (includes LEAGUE BOUNDARIES, SPARINGLY, [CHAMPION], [FEATURED STAT], etc.)
