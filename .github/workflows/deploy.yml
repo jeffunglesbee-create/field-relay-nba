@@ -493,6 +493,13 @@ jobs:
           node scripts/check-bsd-club-capture-leagues.mjs
           node scripts/mutate-bsd-club-capture-leagues.mjs
 
+      # docs/CC-CMD-2026-12-12-context-assembler-shotmap-json-read.md, Task 2: what buildBSDHistoryContext reads from R2 (stats.json and incidents.json per prior World Cup match,
+      # no shotmap.json, no momentum.json) and what it writes into the brief. The real function is cut out of src/context-assembler.js and run against a stub D1 and a recording R2.
+      - name: The BSD history context reads stats.json and incidents.json and nothing else
+        run: |
+          node scripts/check-bsd-history-context.mjs
+          node scripts/mutate-bsd-history-context.mjs
+
       # docs/CC-CMD-2026-11-16-golf-tee-times.md, Task 2: a golf round's start is the
       # earliest teeTime of its in-round competitors, held against the real probe read.
       - name: Golf round tee times summarise the real read

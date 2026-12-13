@@ -727,8 +727,8 @@ async function buildBSDMomentumContext(env, game) {
 // ── buildBSDHistoryContext ────────────────────────────────────────────────
 // Reads R2 BSD captures for prior WC matches involving either team and
 // injects historical shot quality + momentum into the journalism prompt.
-// R2 keys: bsd/wc26/{bsd_event_id}/{shotmap|momentum|incidents|average-positions}.json
-// (written by writeWCResult at game-final, commit a55ebd3).
+// R2 keys read: bsd/wc26/{bsd_event_id}/{stats|incidents}.json (written by the BSD endgame
+// capture and by writeWCResult at game-final).
 // Source: wc_results.bsd_event_id for each team's prior games (commit 0af35ca).
 async function buildBSDHistoryContext(env, game) {
     if (!env?.FIELD_DATA || !env?.WC2026_DB) return '';
@@ -762,11 +762,11 @@ async function buildBSDHistoryContext(env, game) {
             // R2 key: stats.json  Fields: stats.shotmap[], momentum[{m,v}]
             //
             // Club (EPL/MLS etc.): momentum is in stats.json too (/momentum/ answers 404 for
-            // club events; the momentum.json fallback was removed 2026-12-11). The shotmap.json
-            // fallback below is still read; nothing in the relay writes that key.
+            // club events; the momentum.json fallback was removed 2026-12-11). This builder runs
+            // for 'wc26' only (the section table) and every key it reads is under bsd/wc26/.
             //
-            // Strategy: read stats.json first (WC primary path). If absent or
-            // its shotmap is empty, fall back to the club-format shotmap file.
+            // Strategy: stats.json is the one source of the summaries below; if it is absent
+            // they are empty and the line is the score alone.
             let _bsdStats = null;
             try {
                 const _so = await env.FIELD_DATA.get(
@@ -786,20 +786,10 @@ async function buildBSDHistoryContext(env, game) {
                     // on-target: goals + shots with xgot recorded (saved attempts)
                     const _ot    = _wcShots.filter(s => s.type==='goal' || (s.xgot||0)>0).length;
                     shotSummary  = `${_wcShots.length} shots, ${_ot} OT, xG h${_xgH.toFixed(2)} a${_xgA.toFixed(2)}`;
-                } else {
-                    // Club fallback: separate shotmap.json — {shots[], xg, on_target}
-                    const _smO = await env.FIELD_DATA.get(
-                        `bsd/wc26/${match.bsd_event_id}/shotmap.json`);
-                    if (_smO) {
-                        const _sm    = await _smO.json();
-                        const _shots = _sm?.shots || _sm?.results || _sm?.statistics || [];
-                        if (_shots.length) {
-                            const _xgT  = _shots.reduce((s,sh)=>s+(sh.xg||0),0);
-                            const _ot2  = _shots.filter(s=>s.on_target).length;
-                            shotSummary = `${_shots.length} shots, ${_ot2} OT, xG ${_xgT.toFixed(2)}`;
-                        }
-                    }
                 }
+                // No shotmap.json fallback: nothing in the code or its history writes that key, and the
+                // bsd/wc26/ prefix holds only stats.json and incidents.json (plus a few 2-byte
+                // average-positions.json) across 49 matches, read 2026-12-13 (docs/CC-CMD-2026-12-12-context-assembler-shotmap-json-read.md).
             } catch (_) {}
 
             let momentumSummary = '';
