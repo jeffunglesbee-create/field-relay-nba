@@ -1,0 +1,31 @@
+=== odds daily vs vendor  day=2026-12-12  utc=2026-12-13T13:15:36.571Z ===
+
+  2026-12-12 our counter : 493 / 3800
+  our monthly ledger now : 3637
+  vendor cumulative now  : 10453
+  previous reading       : 2026-12-12T14:42:30.659Z  vendor 9706
+  vendor billed in the window : 747   (22.6 h between the two readings)
+  our ledger, same window     : 435   (monthly.used at those two readings)
+  known CI spend              : 240   (1 run(s), 0 undated)
+  residual (window-aligned)   : 72   tolerance 50   <- the verdict
+  diagnostic, NOT the verdict : the UTC day's counter covers a different 24 hours than the window
+  our daily counter (UTC day) : 493
+  residual against that       : 14   tolerance 50
+  unreconciled estimate  : 0 — no call kept an estimate for want of a receipt
+
+  verdict: counter-under-counts
+
+COVERAGE: ONE window of 22.6 h, read for the closed day 2026-12-12; 86 reading(s) on file. knownCI is a
+LOWER bound — it sums what odds-backfill (odds_backfill_progress) and targeted-odds-fill
+(odds_fill_spend, 20 per billed call) record about themselves, and a runner script that
+records nothing is not in it — so the residual above is an UPPER bound on the ledger's
+shortfall over the window, not a measurement of it.
+
+FAIL: the vendor billed 747 in the window where our monthly ledger recorded 435,
+      and 240 of the difference is known CI spend. 72 credits reached the
+      vendor without reaching the ledger.
+      The CEILING reads odds:daily:*, not the ledger: its UTC-day figure is the diagnostic above
+      (493 for 2026-12-12, residual 14). Whether the two counters agree is the question
+      of scripts/watch-odds-daily-vs-monthly.mjs; read it beside this. If the ledger under-counts across
+      three days AND the daily counter agrees with the ledger, the ceiling has been guarding a number
+      below the truth.
