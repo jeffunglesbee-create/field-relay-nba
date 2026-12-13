@@ -1,5 +1,14 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-13 (20:02Z daily read) — three odds watches red on the D1 overload cluster of 12-12; `Repo guards` and the deploy `verify` job red on 50 CFB rows; the Worker is deployed
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · docs and outbox only: `docs/CC-CMD-2026-10-12-degrade-reasons-by-hour.md` (Task 2 read, PARTIAL) and `docs/CC-CMD-2026-09-19-daily-vs-vendor.md` (Note 2026-12-13). No `src/`, no deploy, no dispatch, no credits.
+**Session doc:** outbox/cc-session-2026-12-04-window-fingerprint.md (section 22).
+
+- **Read, the odds watches:** the vendor watch (run 49114165351) is `counter-under-counts`, residual 72 against 50; the attribution gap of 12-12 is `gap-too-wide` (-74 against 25); the pairing-rate watch counts 22 D1 overloads against a budget of 13. All three sit on the 2026-12-12 cluster (`degraded_open`: 22 events and 126 credits at 17Z, 18Z, 22Z and 23Z). The day closed at 493 of 3,800. The vendor watch nets none of the witnessed credits (0 references in its script); whether it should is the owner's call (Note 2026-12-13).
+- **Read, the document gates:** `Repo guards` (runs 49116758783, 49121303929) and the deploy workflow's `verify` job fail one check, `scripts/check-archive-date-keying.mjs`: 50 CFB rows dated 2026-12-13 with start times to 2027-01-26. Skipped 0. First red run on `5d6dc224`; the code between it and the last green run touches neither the check nor a writer. Filed by the shotmap session as `docs/CC-CMD-2026-12-13-cfb-bowl-slate-archived-under-one-date.md`. The `deploy` job succeeded (194 of 194 steps) on all three src pushes since.
+- **Open, each with its unblock (Rule 74):** (1) The 50 rows and the writer are owner-gated (that CC-CMD, Tasks 1 and 2); done when `check-archive-date-keying` exits 0 on the live tables and `guards.yml` and `deploy.yml` conclude `success`. (2) The attribution of the 12-12 overloads needs hour-resolved numbers for the guard's own receipts or for D1's query counts; the overlay with the day's runs ruled out CI volume and the ESPN core mirror, and the lead is the receipts per day (59, 1,233, 630); unblocked by the owner's word on an instrument. (3) The site-drift netting live proof (`docs/CC-CMD-2026-10-23-odds-guard-accounting-edges.md`, item 2) needs two site-drift runs on one UTC day with degrade-open events between them; the scheduler is delivering one run every 16 to 17 hours. (4) A prediction to test: the next `undeployed-src-watch` run should name `5d6dc224`, `23e73471` and `f155ea25` as unbuilt although the deploy job ran; do not dispatch a deploy for it.
+
 ## SESSION CLOSE-OUT — 2026-12-13 (shotmap.json read) — BUILT and the Worker deployed; the run is red on an unrelated check (50 CFB bowl rows dated 2026-12-13) — PARTIAL
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · `src/context-assembler.js` at `5d6dc224`

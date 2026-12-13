@@ -4,10 +4,12 @@
 **Repo:** field-relay-nba
 **Branch:** main — commit directly, do not create a feature branch or PR
 **Type:** B (instrument) — one field added to a counter that already exists
-**Status:** PARTIAL — Task 1 built and deployed 2026-10-30 (`190eb14`, Deploy RELAY Worker run 41088801910: the counter carries `by_hour`; the pairing watch prints it). Task 2 and
-done conditions 1 to 3 need a closed day with degrade events after the deploy, which cannot be produced on demand (see
-"Done conditions, as of 2026-10-30"). Filed rather than deferred, per Rule 87.4, by
-`docs/CC-CMD-2026-10-11-d1-overload-degrades.md`, which could not attribute
+**Status:** PARTIAL 2026-12-13. Task 1 built and deployed 2026-10-30 (`190eb14`, Deploy RELAY Worker run 41088801910: the counter carries `by_hour`; the pairing watch prints it).
+Task 2 and done conditions 1 to 3 were READ on 2026-12-13, the first closed day after that deploy with a non-trivial overload count
+(2026-12-12: 22 events, 126 credits; section "Task 2 read 2026-12-13"). All three conditions are met. The overlay with that day's workflow runs
+does not attribute the overloads; it rules out CI volume and the ESPN core mirror as a common cause. What stays open is the attribution itself, which
+needs hour-resolved numbers for the relay's own traffic that nothing records; the same section carries it with its unblock (Rule 74). Filed rather than
+deferred, per Rule 87.4, by `docs/CC-CMD-2026-10-11-d1-overload-degrades.md`, which could not attribute
 2026-10-11's 155 D1 overloads for want of exactly this.
 
 ## Why
@@ -116,3 +118,41 @@ Two things the document did not know: the VOID window of the CFL experiment (202
 - **2026-11-05 (the seventh closed day after the `by_hour` deploy):** no degrade events. `GET /budget/odds?date=2026-11-05` read 2026-11-06T18:02Z: `daily.degraded_open` is `{"events":0,"credits":0,"last":null}`, `used` 267, `source` d1, `refusals []`. The pairing watch's log for closed day 2026-11-05 exists and was on time: `outbox/odds-pairing-rate-20261106T174706Z.log` (run on 2026-11-06 at 17:47Z) prints `degraded_open : none`, `all degrade events : 0`, `refusals, closed day 2026-11-05 : none` and no `by hour` block, as there were no events to split. Done conditions 1 to 3 still have nothing to observe; the wake re-arms for 2026-11-07 18:00Z (`trig_0161cHqx3qRLq7hs7T1bWx5P`), after which it stops (2026-11-08 is the CFL VOID window, unrelated).
 - **2026-11-06 (the eighth closed day after the `by_hour` deploy):** no degrade events. `GET /budget/odds?date=2026-11-06` read 2026-11-07T18:01Z: `daily.degraded_open` is `{"events":0,"credits":0,"last":null}`, `used` 282, `source` d1, `refusals []`. The pairing watch's log for closed day 2026-11-06 exists and was on time: `outbox/odds-pairing-rate-20261107T164301Z.log` (run on 2026-11-07 at 16:43Z) prints `degraded_open : none`, `all degrade events : 0`, `refusals, closed day 2026-11-06 : none` and no `by hour` block, as there were no events to split. Done conditions 1 to 3 still have nothing to observe; the wake re-arms for 2026-11-08 18:00Z (`trig_0161cHqx3qRLq7hs7T1bWx5P`), where it stops re-arming: 2026-11-08 is the CFL VOID window, unrelated, and the user is told then.
 - **2026-11-07 (the ninth closed day after the `by_hour` deploy):** no degrade events. `GET /budget/odds?date=2026-11-07` read 2026-11-08T18:02Z: `daily.degraded_open` is `{"events":0,"credits":0,"last":null}`, `used` 1056 (the CFL Saturday; `by_site` sums to 1056, `unaccounted` 0), `source` d1, `refusals []`. The pairing watch's log for closed day 2026-11-07 exists and was on time: `outbox/odds-pairing-rate-20261108T165338Z.log` (run on 2026-11-08 at 16:53Z) prints `degraded_open : none`, `D1 overloads : 0`, `all degrade events : 0`, `refusals, closed day 2026-11-07 : none` and no `by hour` block, as there were no events to split. Done conditions 1 to 3 still have nothing to observe. **This was the last wake:** `trig_0161cHqx3qRLq7hs7T1bWx5P` is not re-armed (2026-11-08 to 2026-11-23 is the CFL VOID window, and the nine closed days 2026-10-30 to 2026-11-07 all read 0). Reading the next closed day (2026-11-08) is the owner's to restart: `update_trigger` with a `run_once_at` on that trigger.
+
+## Task 2 read 2026-12-13
+
+**Which day, and why it is the first.** 2026-12-12 is the first closed day after the `by_hour` deploy with a non-trivial overload count. Scan of the committed pairing-watch logs (read 2026-12-13): of the 42 that name a closed day on or after 2026-10-30 (91 logs are on file; the rest predate the deploy or carry no closed-day line), the closed days with any D1 overload are 2026-12-07 (1), 2026-12-09 (3) and 2026-12-12 (22). It is also the first over the watch's budget of 13: 22 overloads count as 44 path events.
+
+**Done conditions, read from artifacts (Rule 89).**
+
+1. `GET /budget/odds?date=2026-12-12`, read 2026-12-13T20:04Z: `daily.degraded_open` is `{"events":22,"credits":126,"reasons":{"charge: D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.":22},"by_hour":{"17":{"events":7,"overload":7},"18":{"events":2,"overload":2},"22":{"events":9,"overload":9},"23":{"events":4,"overload":4}},"last":"2026-12-12T23:08:20.995Z"}`; 7 + 2 + 9 + 4 = 22 = `events`. **Met.**
+2. `outbox/odds-pairing-rate-20261213T023128Z.log` prints `by hour (UTC) : reported — covers 22 of 22 events` and the four hour lines. The `reported` print is now seen live (the `not-reported` print was seen on 2026-10-30). **Met.**
+3. The overlay below. **Met.**
+
+**The overlay.** Workflow runs of this repository created in each UTC hour of 2026-12-12 (`gh api "repos/jeffunglesbee-create/field-relay-nba/actions/runs?created=<hour>&per_page=100"`). Coverage (Rule 91): `total_count` equals the runs returned in each of the nine hours read, 15Z to 23Z, so those hours are complete; the hours before 15Z were not read, because the first overload was at 17Z.
+
+| hour (UTC) | overload events | runs created | ESPN core mirror, mean run time |
+|---|---|---|---|
+| 15 | 0 | 14 | 737 s |
+| 16 | 0 | 11 | 736 s |
+| 17 | 7 | 8 | 734 s |
+| 18 | 2 | 5 | 734 s |
+| 19 | 0 | 15 | 645 s |
+| 20 | 0 | 21 | 734 s |
+| 21 | 0 | 25 | 732 s |
+| 22 | 9 | 14 | 14 s |
+| 23 | 4 | 5 | 194 s (one run of 734 s) |
+
+**What it shows.**
+
+1. **CI volume does not explain it.** The three quiet hours 19Z to 21Z held the most runs (15, 21, 25); the overloaded hours held 8, 5, 14 and 5.
+2. **The ESPN core mirror does not explain it.** It is the one workflow that ran in all nine hours: the relay's `*/15` cron dispatches it (four runs an hour), each run writes `espn_core_mirror` through `/d1/execute`, and a run passes every 2 minutes for up to 12 minutes while a soccer game is live (`.github/workflows/espn-core-mirror.yml`, header). Its runs lasted the full 12 minutes through 15Z to 21Z, which includes the five hours with no events (15, 16, 19, 20, 21), and it was idle in 22Z, the hour with the most events (9). On 2026-12-12 it ran 58 times against 96 on 2026-12-10 and 2026-12-11, none in 06Z to 14Z; the cause of that gap was not read.
+3. **Runs in an overloaded hour and in none of the quiet hours 19Z to 21Z** (a set difference over the complete lists): `WNBA slate to KV` (18Z), `Provenance Census`, `Undeployed src watch (read-only)` and `Verify Tennis Draw` (22Z), `Score Fill (one-shot)` (23Z); 17Z has none. `CBB live verify`, `CFB live verify` and `Provenance Runtime Probe` also ran in 22Z but ran in 21Z too, so they are not on the list. Five single runs, a list and not a finding.
+4. **2026-12-13, a partial day read at 20:04Z** (`GET /budget/odds?date=2026-12-13`): events 00Z 1, 02Z 3, 03Z 2, 06Z 2 (8 events, 48 credits, last 06:45:35.981Z). Scheduled runs created in those hours: `JQ health watch` and `odds coverage census` (00Z), `Odds pairing rate watch` (02Z), `League outranks sport watch`, `Odds site drift`, `Rule 90 Staleness Monitor` and `Run-clock closing stamps watch` (03Z), `Seed coverage` and `Staged verification` (06Z). The hours without events held `Odds Historical Backfill` and `Odds attribution gap` (01Z), `Silently dead crons` and `Verify Pending Follow-Up Checks` (04Z), `BSD frame census`, `NFL per-play EPA route matches the client` and `Undocumented API Health Check` (05Z), and `WNBA slate to KV` (07Z); the mirror ran four times in each of the eight hours. No separation.
+
+**Not attributed, and what is open (Rule 74).**
+
+- *Open:* the cause of the 22 overloads of 2026-12-12 and of the 8 so far on 2026-12-13.
+- *Blocked by:* the relay's own request-time traffic and its crons write D1 without appearing in GitHub's run list, and the only per-hour record the repo keeps is the overload count itself; the guard's reconcile tally is per day.
+- *One measured lead, not a finding:* the receipts the guard counts per day (`reconcile` `n` summed over every cell of `/budget/odds`) were 59 on 2026-12-11 (read 2026-12-12T20:04Z), 1,233 on 2026-12-12 and 630 on 2026-12-13 by 20:04Z; the CFL route went 23, 924, 436 and the WC route 17, 185, 65. The decision of `docs/CC-CMD-2026-10-11-d1-overload-degrades.md` rests on the guard's own load not having grown, and a receipt cost the guard 3 to 4 D1 round trips when that document measured it (2026-10-11). Hourly receipts are not recorded, so the lead cannot be placed in the four overloaded hours with data on file. `/budget/odds` refuses a date more than 2 days old (HTTP 400, `date outside the 2-day odds:site TTL`, read for 2026-12-08, 12-09 and 12-10), so 2026-12-09 (3 overloads) cannot be read to see whether volume was high without overloads.
+- *Unblocked when:* there are hour-resolved numbers, either for the receipts or for D1's own query counts. The first adds a D1 write inside a guard that degrades open on D1 overload, which this document's stop condition ("Do not add a write", written for `by_hour`) exists to prevent, so it is the owner's call; the second needs a read of D1's analytics, which this session has no tool for. *Verify when one exists:* the day's hourly receipts sum to the day's `reconcile` total on `GET /budget/odds?date=<day>`.
