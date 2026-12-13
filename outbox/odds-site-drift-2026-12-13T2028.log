@@ -1,0 +1,37 @@
+=== odds site drift  utc=2026-12-13T20:28:30.998Z ===
+
+  this reading   : 2026-12-13  used 476  by_site_sum 482  gap 6
+  ceiling        : no veto recorded today
+  unreadable     : none
+  degrade-open   : 8 event(s), 48 credit(s) charged to nothing, last 2026-12-13T06:45:35.981Z
+  reconcile      : 633 call(s) over 10 cell(s), credits_kept 474 of used 476
+    site                        state         cache        n   kept
+    fetchSportOddsLive          reconciled    EXPIRED       73    219
+    archiveGameClosing          reconciled    MISS           4    120
+    ambientCaptureClosingOdds   reconciled    EXPIRED       27     81
+    fetchSportOddsLive          reconciled    MISS          14     42
+    identityMismatches          reconciled    MISS           4     12
+    handleCFLOddsProbs          cache-hit     HIT          368      0
+    handleCFLOddsProbs          reconciled    EXPIRED       68      0
+    handleWCOddsProbs           cache-hit     HIT           40      0
+    ... and 2 more cell(s), ranked by kept
+  samples on file: 60  (keeping the last 60)
+
+  INTERVALS for 2026-12-13
+  from      to        usedD    gapD   verdict
+  03:23     20:28      455       6   explained-by-degrade-open  degrade-open +12 witnessed: covers 6 of the 6 gap growth
+
+  verdict: explained-by-degrade-open  over 1 interval(s) of 2 same-day sample(s)
+
+  store    : d1
+  a green here means: batch() is one transaction — the counters cannot disagree unless it is not
+  this run's green: the counters DID part by 6 credit(s); the witnessed degrade-open credits cover all of it, so it is no evidence about the batch either way
+
+COVERAGE: 2 sample(s) of the 2026-12-13 UTC day, 1 interval(s).
+Cross-midnight pairs are REFUSED, not merged, so a day's first reading yields no
+interval. A refund that lands and is undone between two samples is invisible —
+the sampling interval is the floor on what this can see.
+
+  NETTED   : 6 credit(s) of gap growth were set against degrade-open credits the route witnessed in the same interval(s).
+             The witness is a ceiling, not a measurement of the gap (2026-12-09: 26 credits witnessed, gap 0), so a drift of that size would hide here.
+             Netted only where the gap grew and both ends carry the count; an end that is absent, unreadable or above the later one nets nothing.
