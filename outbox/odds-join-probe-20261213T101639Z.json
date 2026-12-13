@@ -1,0 +1,204 @@
+{
+  "probed_at": "2026-12-13T10:16:39.121Z",
+  "probe_date": "2026-12-12",
+  "sports_requested": [
+    "CFB",
+    "NFL",
+    "Bundesliga",
+    "MLS"
+  ],
+  "http": 200,
+  "report": {
+    "date": "2026-12-12",
+    "probed": 4,
+    "matched": 0,
+    "unmatched": 1,
+    "key_resolved": 0,
+    "key_substituted": 0,
+    "key_unchecked": 0,
+    "key_substituted_cross_sport": 0,
+    "sports": {
+      "CFB": {
+        "sport_key": "americanfootball_ncaaf",
+        "odds_events": 48,
+        "d1_rows": 1,
+        "d1_priced": 0,
+        "d1_priced_late": 0,
+        "d1_missing": 1,
+        "odds_events_in_window": 0,
+        "matched": 0,
+        "priceable": 0,
+        "slate_matched": 0,
+        "key_substituted": [],
+        "unmatched": [
+          {
+            "d1_home": "Army",
+            "d1_away": "Navy",
+            "d1_key": "army|navy",
+            "start_time": "2026-12-12T20:00Z",
+            "finalized": true
+          }
+        ],
+        "odds_sample": [
+          {
+            "odds_home": "Tulsa Golden Hurricane",
+            "odds_away": "Kennesaw State Owls",
+            "key": "tulsagoldenhurricane|kennesawstateowls"
+          },
+          {
+            "odds_home": "Buffalo Bulls",
+            "odds_away": "North Texas Mean Green",
+            "key": "buffalobulls|northtexasmeangreen"
+          },
+          {
+            "odds_home": "Fresno State Bulldogs",
+            "odds_away": "South Alabama Jaguars",
+            "key": "fresnostatebulldogs|southalabamajaguars"
+          },
+          {
+            "odds_home": "Florida Atlantic Owls",
+            "odds_away": "UConn Huskies",
+            "key": "floridaatlanticowls|uconnhuskies"
+          },
+          {
+            "odds_home": "Alabama Crimson Tide",
+            "odds_away": "Cincinnati Bearcats",
+            "key": "alabamacrimsontide|cincinnatibearcats"
+          },
+          {
+            "odds_home": "BYU Cougars",
+            "odds_away": "Indiana Hoosiers",
+            "key": "byucougars|indianahoosiers"
+          }
+        ]
+      },
+      "NFL": {
+        "sport_key": "americanfootball_nfl",
+        "odds_events": 30,
+        "d1_rows": 0,
+        "d1_priced": 0,
+        "d1_priced_late": 0,
+        "d1_missing": 0,
+        "odds_events_in_window": 12,
+        "matched": 0,
+        "priceable": 0,
+        "slate_matched": 0,
+        "key_substituted": [],
+        "unmatched": [],
+        "odds_sample": [
+          {
+            "odds_home": "Cleveland Browns",
+            "odds_away": "Atlanta Falcons",
+            "key": "clevelandbrowns|atlantafalcons"
+          },
+          {
+            "odds_home": "Baltimore Ravens",
+            "odds_away": "Tampa Bay Buccaneers",
+            "key": "baltimoreravens|tampabaybuccaneers"
+          },
+          {
+            "odds_home": "Carolina Panthers",
+            "odds_away": "New Orleans Saints",
+            "key": "carolinapanthers|neworleanssaints"
+          },
+          {
+            "odds_home": "Miami Dolphins",
+            "odds_away": "Chicago Bears",
+            "key": "miamidolphins|chicagobears"
+          },
+          {
+            "odds_home": "Cincinnati Bengals",
+            "odds_away": "Kansas City Chiefs",
+            "key": "cincinnatibengals|kansascitychiefs"
+          },
+          {
+            "odds_home": "New York Jets",
+            "odds_away": "Denver Broncos",
+            "key": "newyorkjets|denverbroncos"
+          }
+        ]
+      },
+      "Bundesliga": {
+        "sport_key": "soccer_germany_bundesliga",
+        "odds_events": 12,
+        "d1_rows": 5,
+        "d1_priced": 5,
+        "d1_priced_late": 0,
+        "d1_missing": 0,
+        "odds_events_in_window": 3,
+        "matched": 0,
+        "priceable": 0,
+        "slate_matched": 0,
+        "key_substituted": [],
+        "unmatched": [],
+        "odds_sample": [
+          {
+            "odds_home": "FSV Mainz 05",
+            "odds_away": "SC Freiburg",
+            "key": "fsvmainz05|freiburg"
+          },
+          {
+            "odds_home": "TSG Hoffenheim",
+            "odds_away": "Bayern Munich",
+            "key": "hoffenheim|bayernmunich"
+          },
+          {
+            "odds_home": "Werder Bremen",
+            "odds_away": "Bayer Leverkusen",
+            "key": "werderbremen|bayerleverkusen"
+          },
+          {
+            "odds_home": "Bayern Munich",
+            "odds_away": "Werder Bremen",
+            "key": "bayernmunich|werderbremen"
+          },
+          {
+            "odds_home": "FSV Mainz 05",
+            "odds_away": "1. FC Köln",
+            "key": "fsvmainz05|cologne"
+          },
+          {
+            "odds_home": "Augsburg",
+            "odds_away": "SC Paderborn",
+            "key": "augsburg|scpaderborn"
+          }
+        ]
+      },
+      "MLS": {
+        "sport_key": "soccer_usa_mls",
+        "odds_events": 1,
+        "d1_rows": 3,
+        "d1_priced": 3,
+        "d1_priced_late": 0,
+        "d1_missing": 0,
+        "odds_events_in_window": 0,
+        "matched": 0,
+        "priceable": 0,
+        "slate_matched": 0,
+        "key_substituted": [],
+        "unmatched": [],
+        "odds_sample": [
+          {
+            "odds_home": "Vancouver Whitecaps FC",
+            "odds_away": "New England Revolution",
+            "key": "vancouverwhitecapsfc|newenglandrevolution"
+          }
+        ]
+      }
+    },
+    "sports_compared": [
+      "CFB",
+      "NFL",
+      "Bundesliga",
+      "MLS"
+    ]
+  },
+  "verdict": {
+    "CFB": "NO_JOIN_EVIDENCE: 1 unpriced rows, all finished or under way, so the live feed cannot say whether the join solves them; 0 of 1 rows already priced (0 after kickoff); slate matcher 0",
+    "NFL": "NO_ROWS_AT_ALL: the archive holds no americanfootball_nfl rows on 2026-12-12, and the vendor lists 12 events for it",
+    "Bundesliga": "ALL_PRICED: 5 of 5 rows carry an opening line (vendor had 12 events)",
+    "MLS": "ALL_PRICED: 3 of 3 rows carry an opening line (vendor had 1 events)"
+  },
+  "failed": [],
+  "error": null
+}
