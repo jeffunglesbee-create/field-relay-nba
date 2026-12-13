@@ -20319,7 +20319,7 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
             const defaultSeason = (now.getMonth() >= 7) ? now.getFullYear() : now.getFullYear() - 1;
             const season = Number(url.searchParams.get('season') || defaultSeason);
             const sims = Math.min(5000, Math.max(200, Number(url.searchParams.get('sims') || 2000)));
-            const locksRaw = url.searchParams.get('locks') || '';
+            const locksRaw = url.searchParams.get('locks');
             const locks = {};
             if (locksRaw) {
                 for (const pair of locksRaw.split(',')) {
