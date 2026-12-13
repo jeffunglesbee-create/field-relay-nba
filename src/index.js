@@ -160,6 +160,10 @@ import { summariseGolfTeeTimes, teeTimeRound } from './golf-tee-times.js';
 import { golfRoundLine, regularToPar, golfPlayoffFrom } from './golf-round-line.js';
 import { readCoreMirror, CORE_MIRROR_TABLE } from './espn-core-mirror.js';
 import { playEpa, epTableFrom } from './nfl-epa.js';
+import {
+    parseEspnStandingsTeams, parseEspnScheduleGames, buildTeamRatings,
+    simulateNflSeason, computeGameScenario,
+} from './nfl-playoff-projections.js';
 import { runMLBSavantUpdate } from './mlb-savant-r2.js';
 import { runNFLR2Update } from './nfl-r2.js';
 import { runNHLSeriesUpdate } from './nhl-series-r2.js';
@@ -20307,6 +20311,122 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
             }), { headers: { 'Content-Type': 'application/json',
                              'Cache-Control': `public, max-age=${ESPN_SUMMARY_TTL}`,
                              'X-FIELD-Proxy': 'relay-nfl-epa', ...CORS } });
+        }
+
+        // ── GET /nfl/projections & GET /nfl/scenarios (pull-only Monte Carlo) ─
+        if ((pathname === '/nfl/projections' || pathname === '/nfl/scenarios') && request.method === 'GET') {
+            const now = new Date();
+            const defaultSeason = (now.getMonth() >= 7) ? now.getFullYear() : now.getFullYear() - 1;
+            const season = Number(url.searchParams.get('season') || defaultSeason);
+            const sims = Math.min(5000, Math.max(200, Number(url.searchParams.get('sims') || 2000)));
+            const locksRaw = url.searchParams.get('locks') || '';
+            const locks = {};
+            if (locksRaw) {
+                for (const pair of locksRaw.split(',')) {
+                    const [evId, winAbbr] = pair.split(':').map(s => s.trim());
+                    if (evId && winAbbr) locks[evId] = winAbbr.toUpperCase();
+                }
+            }
+
+            const readNflR2OrGithub = async (file) => {
+                if (env.FIELD_DATA) {
+                    try {
+                        const obj = await env.FIELD_DATA.get(`nfl/${season}/${file}`);
+                        if (obj) return await obj.json();
+                    } catch (_) {}
+                }
+                const r = await relayFetch(`${NFLVERSE_RAW_BASE}/${file}`, { 'Accept': 'application/json' }, 3600, 'nflverse', ctx);
+                return r.ok ? await r.json() : null;
+            };
+
+            const standingsUrl = `https://site.api.espn.com/apis/v2/sports/football/nfl/standings?region=us&lang=en&contentorigin=espn&type=0&level=3&sort=playoffseed%3Aasc`;
+            const weekPromises = Array.from({ length: 18 }, (_, i) =>
+                relayFetch(
+                    `${ESPN_SUMMARY_BASE}/sports/football/nfl/scoreboard?dates=${season}&seasontype=2&week=${i + 1}`,
+                    ESPN_SUMMARY_HEADERS,
+                    300,
+                    'espn-nfl-schedule',
+                    ctx
+                ).then(r => r.ok ? r.json() : null).catch(() => null)
+            );
+
+            const [standingsRes, epaJson, recentEpaJson, ...weekPayloads] = await Promise.all([
+                relayFetch(standingsUrl, ESPN_SUMMARY_HEADERS, ESPN_STANDINGS_PROXY_TTL, 'espn-standings', ctx),
+                readNflR2OrGithub('team_epa.json'),
+                readNflR2OrGithub('team_epa_recent.json'),
+                ...weekPromises,
+            ]);
+            if (!standingsRes.ok) return standingsRes;
+            const standingsJson = await standingsRes.json();
+            const teams = parseEspnStandingsTeams(standingsJson);
+            const games = parseEspnScheduleGames(weekPayloads.filter(Boolean));
+            const ratings = buildTeamRatings(teams, epaJson, recentEpaJson);
+
+            if (pathname === '/nfl/projections') {
+                const result = simulateNflSeason({ teams, games, ratings, locks, simulations: sims });
+                return new Response(JSON.stringify({
+                    ...result,
+                    season,
+                    generatedAt: new Date().toISOString(),
+                }), {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Cache-Control': 'public, max-age=120',
+                        'X-FIELD-Proxy': 'relay-nfl-projections',
+                        ...CORS,
+                    },
+                });
+            }
+
+            // /nfl/scenarios?team=WSH[&event=401873121]
+            const targetTeam = (url.searchParams.get('team') || 'WSH').toUpperCase();
+            const eventId = url.searchParams.get('event');
+            if (eventId) {
+                const scen = computeGameScenario({
+                    teams, games, ratings, eventId, targetTeam, baseLocks: locks, simulations: sims,
+                });
+                return new Response(JSON.stringify({ ...scen, season, generatedAt: new Date().toISOString() }), {
+                    status: scen.error ? 404 : 200,
+                    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=120', ...CORS },
+                });
+            }
+
+            // No event specified: compute leverage for all open games in the earliest open week + team's remaining games
+            const targetInfo = teams.find(t => t.abbr === targetTeam);
+            if (!targetInfo) {
+                return new Response(JSON.stringify({ error: `Unknown team ${targetTeam}` }), {
+                    status: 404, headers: { 'Content-Type': 'application/json', ...CORS },
+                });
+            }
+            const openGames = games.filter(g => g.state !== 'post' && !locks[g.id]);
+            const minWeek = openGames.length ? Math.min(...openGames.map(g => g.week)) : 18;
+            const sameConf = new Set(teams.filter(t => t.conf === targetInfo.conf).map(t => t.abbr));
+            const candidates = openGames.filter(g =>
+                (g.week === minWeek && (sameConf.has(g.home) || sameConf.has(g.away))) ||
+                g.home === targetTeam || g.away === targetTeam
+            ).slice(0, 16);
+            const scenarios = candidates
+                .map(g => computeGameScenario({
+                    teams, games, ratings, eventId: g.id, targetTeam, baseLocks: locks, simulations: Math.min(sims, 1000),
+                }))
+                .filter(s => !s.error)
+                .sort((a, b) => (b.swingPlayoff ?? 0) - (a.swingPlayoff ?? 0));
+
+            return new Response(JSON.stringify({
+                method: 'nfl-epa-mc-v1',
+                season,
+                targetTeam,
+                simulations: Math.min(sims, 1000),
+                generatedAt: new Date().toISOString(),
+                scenarios,
+            }), {
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Cache-Control': 'public, max-age=120',
+                    'X-FIELD-Proxy': 'relay-nfl-scenarios',
+                    ...CORS,
+                },
+            });
         }
 
         // ── /nflverse/{file} → raw.githubusercontent.com/jubilant-bassoon/outbox/nfl ─
