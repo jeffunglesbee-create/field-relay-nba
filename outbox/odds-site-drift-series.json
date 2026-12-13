@@ -1,64 +1,5 @@
 [
   {
-    "at": "2026-11-17T05:24:08.083Z",
-    "date": "2026-11-17",
-    "used": 15,
-    "by_site": {
-      "ambientCaptureClosingOdds": 15,
-      "handleCFLOddsProbs": 0,
-      "getWCPregameLambdas": 0,
-      "handleWCOddsProbs": 0,
-      "fetchSportOddsLive": 0,
-      "fetchSportOddsHistorical": 0,
-      "wpResolver": 0,
-      "ambientFetchLiveOdds": 0,
-      "oddsProxyRoute": 0,
-      "identityMismatches": 0,
-      "archiveOddsBackfill": 0,
-      "archiveGameClosing": 0,
-      "unattributed": 0
-    },
-    "by_site_sum": 15,
-    "unreadable_sites": null,
-    "degraded_open": {
-      "events": 0,
-      "credits": 0,
-      "last": null
-    },
-    "source": "d1",
-    "ceiling_reached_at": null,
-    "reconcile": [
-      {
-        "site": "ambientCaptureClosingOdds",
-        "state": "reconciled",
-        "cache": "EXPIRED",
-        "n": 5,
-        "credits_kept": 15
-      },
-      {
-        "site": "handleCFLOddsProbs",
-        "state": "cache-hit",
-        "cache": "HIT",
-        "n": 7,
-        "credits_kept": 0
-      },
-      {
-        "site": "handleCFLOddsProbs",
-        "state": "reconciled",
-        "cache": "EXPIRED",
-        "n": 2,
-        "credits_kept": 0
-      },
-      {
-        "site": "handleCFLOddsProbs",
-        "state": "reconciled",
-        "cache": "MISS",
-        "n": 1,
-        "credits_kept": 0
-      }
-    ]
-  },
-  {
     "at": "2026-11-17T14:58:58.831Z",
     "date": "2026-11-17",
     "used": 54,
@@ -5036,6 +4977,89 @@
         "state": "reconciled",
         "cache": "MISS",
         "n": 1,
+        "credits_kept": 0
+      }
+    ]
+  },
+  {
+    "at": "2026-12-13T03:23:58.285Z",
+    "date": "2026-12-13",
+    "used": 21,
+    "by_site": {
+      "ambientCaptureClosingOdds": 21,
+      "handleCFLOddsProbs": 0,
+      "handleWCOddsProbs": 0,
+      "getWCPregameLambdas": 0,
+      "fetchSportOddsLive": 0,
+      "fetchSportOddsHistorical": 0,
+      "wpResolver": 0,
+      "ambientFetchLiveOdds": 0,
+      "oddsProxyRoute": 0,
+      "identityMismatches": 0,
+      "archiveOddsBackfill": 0,
+      "archiveGameClosing": 0,
+      "unattributed": 0
+    },
+    "by_site_sum": 21,
+    "unreadable_sites": null,
+    "degraded_open": {
+      "events": 6,
+      "credits": 36,
+      "reasons": {
+        "charge: D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.": 6
+      },
+      "by_hour": {
+        "00": {
+          "events": 1,
+          "overload": 1
+        },
+        "02": {
+          "events": 3,
+          "overload": 3
+        },
+        "03": {
+          "events": 2,
+          "overload": 2
+        }
+      },
+      "last": "2026-12-13T03:16:55.914Z"
+    },
+    "source": "d1",
+    "ceiling_reached_at": null,
+    "reconcile": [
+      {
+        "site": "ambientCaptureClosingOdds",
+        "state": "reconciled",
+        "cache": "EXPIRED",
+        "n": 7,
+        "credits_kept": 21
+      },
+      {
+        "site": "handleCFLOddsProbs",
+        "state": "cache-hit",
+        "cache": "HIT",
+        "n": 171,
+        "credits_kept": 0
+      },
+      {
+        "site": "handleCFLOddsProbs",
+        "state": "reconciled",
+        "cache": "EXPIRED",
+        "n": 31,
+        "credits_kept": 0
+      },
+      {
+        "site": "handleWCOddsProbs",
+        "state": "cache-hit",
+        "cache": "HIT",
+        "n": 16,
+        "credits_kept": 0
+      },
+      {
+        "site": "handleWCOddsProbs",
+        "state": "reconciled",
+        "cache": "EXPIRED",
+        "n": 12,
         "credits_kept": 0
       }
     ]
