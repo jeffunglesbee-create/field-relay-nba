@@ -1,0 +1,50 @@
+name: CFB scoreboard day probe
+
+# Dispatch-only, NO schedule. This answers one question once (docs/CC-CMD-2026-12-13-cfb-bowl-slate-archived-under-one-date.md, Task 0): for a requested date, does
+# ESPN's college-football scoreboard return only events whose Eastern day is that date, asked the way the relay's walkers ask and with groups=80. It decides nothing;
+# the artifact is read by a person. A cron on it would repeat the waste pattern documented in jubilant-bassoon outbox/cc-session-2026-08-16-scheduled-workflow-audit.md.
+#
+# CI because the sandbox gets HTTP 000 to ESPN. Read-only: it asks ESPN's public scoreboard 8 times and writes one file under outbox/.
+
+on:
+  workflow_dispatch:
+    inputs:
+      dates:
+        description: 'Space-separated YYYYMMDD dates. Default: 20261121 (control Saturday) 20261212 20261213 20261214.'
+        required: false
+
+permissions:
+  contents: write
+
+# One run at a time, queued and never cancelled: this workflow commits a FIXED-NAME artifact, and two overlapping runs conflict on it
+# (docs/CC-CMD-2026-12-02-ancestor-guard-false-green-on-conflict.md).
+concurrency:
+  group: cfb-scoreboard-day-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: The probe's own fixtures pass, and fail when the Eastern day is read as the UTC day
+        run: |
+          node scripts/cfb-scoreboard-day-probe.mjs --self-test
+          if PROBE_BREAK=utc node scripts/cfb-scoreboard-day-probe.mjs --self-test; then echo "the broken self-test PASSED: the fixtures cannot tell Eastern from UTC"; exit 1; fi
+      - name: Measure
+        env:
+          DATES: ${{ inputs.dates }}
+        run: |
+          node scripts/cfb-scoreboard-day-probe.mjs $DATES 2>&1 | tee outbox/cfb-scoreboard-day-probe-latest.txt
+          exit ${PIPESTATUS[0]}
+      - name: Commit the artifact
+        if: always()
+        env:
+          PROBE_AUTHOR_NAME: FIELD CI
+          PROBE_AUTHOR_EMAIL: claude@field.dev
+          PROBE_PATHS: outbox/cfb-scoreboard-day-probe-latest.txt outbox/cfb-scoreboard-day-probe-latest.json
+        run: |
+          bash scripts/probe-commit-retry.sh "probe: cfb scoreboard day keying [skip ci]"
