@@ -31,6 +31,10 @@ The owner said "Go with Claudes best recommendations on this issue and state wha
 
 `check-archive-date-keying.mjs` failed in `deploy.yml`'s `verify` job (step 16) and in `guards.yml` (step 71). Cause as far as measured: 50 CFB rows dated 2026-12-13 whose `start_time` runs from 2026-12-12 to 2027-01-26 (bowl-season games, none finished, written at the 10:00Z pass). The check was green at 2026-12-12T21:18Z. Not diagnosed beyond that. Filed as `docs/CC-CMD-2026-12-13-cfb-bowl-slate-archived-under-one-date.md` (Status FILED); the writer fix and the D1 rows are owner-gated and were not touched. No gate was weakened or skipped.
 
+### The probe (owner: "yes, run the CFB scoreboard probe", 2026-12-13)
+
+`scripts/cfb-scoreboard-day-probe.mjs` and `.github/workflows/cfb-scoreboard-day-probe.yml` (committed `011e92a3`); run 49167969861 at 21:44Z, `success`; artifact `outbox/cfb-scoreboard-day-probe-latest.json`. Coverage as printed: `8 of 8 arms answered 200 with an events array (4 dates x 2 queries)`. **Result: ESPN's CFB scoreboard returned the same 50 events (47 with groups=80) for every date asked, including 2026-11-21, a regular-season Saturday that is already past; 0 of 50 on the requested Eastern day for three of the four dates.** The no-query arm's 50 events and its first and last start match the 50 D1 rows. So the rows are what a walker that stamps its own `dateKey` on ESPN's answer writes while ESPN ignores `dates=`. Not shown: when this began, whether it ends with the bowl season, what a date range or a `week` parameter does, and whether the other walkers of this scoreboard are exposed. The probe's self-test goes red (4 of 7) when the Eastern day is read as UTC, and the workflow runs both. Details and the recommended writer fix: `docs/CC-CMD-2026-12-13-cfb-bowl-slate-archived-under-one-date.md` (Evidence 4 and 5, Tasks 1 and 2; the owner's go-ahead for those is not yet given).
+
 ## Unblock criteria (Rule 74) for the one open clause
 
 - **Staged / pending:** the Done condition's last clause (a `deploy.yml` run that concludes `success` on a commit containing `5d6dc224`).
