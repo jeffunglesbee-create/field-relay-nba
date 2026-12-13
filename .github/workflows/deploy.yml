@@ -500,6 +500,14 @@ jobs:
           node scripts/check-bsd-history-context.mjs
           node scripts/mutate-bsd-history-context.mjs
 
+      # docs/CC-CMD-2026-12-13-cfb-bowl-slate-archived-under-one-date.md, Task 1: a scoreboard answer is not trusted to have filtered by day. ESPN returned the same 50 post-season
+      # events for every date asked (probe run 49167969861) and the journalism cycle archived all 50 under one date. eventsOnFieldDay is RUN over that real distribution; the three
+      # walkers of the cycle are read as text and a loop that does not call it fails by count.
+      - name: A scoreboard answer is filtered to the day being walked
+        run: |
+          node scripts/check-scoreboard-day-filter.mjs
+          node scripts/mutate-scoreboard-day-filter.mjs
+
       # docs/CC-CMD-2026-11-16-golf-tee-times.md, Task 2: a golf round's start is the
       # earliest teeTime of its in-round competitors, held against the real probe read.
       - name: Golf round tee times summarise the real read

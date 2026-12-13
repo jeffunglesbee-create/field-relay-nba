@@ -2666,6 +2666,32 @@ function fieldDayOfInstant(value) {
     return new Date(t).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
 }
 
+/**
+ * The events of one ESPN scoreboard answer that kick off on `day` (YYYY-MM-DD), the archive's own Eastern calendar day (fieldDayOfInstant).
+ *
+ * A scoreboard answer is not trusted to have filtered by `dates=`. Measured 2026-12-13 (probe run 49167969861, 8 of 8 arms): ESPN's college-football
+ * scoreboard returned the same 50 post-season events (47 with groups=80) for every date asked, a past regular-season Saturday included, and the journalism
+ * cycle stamped its own day on all of them: 50 rows dated 2026-12-13 whose kickoffs run to 2027-01-26 (docs/CC-CMD-2026-12-13-cfb-bowl-slate-archived-under-one-date.md).
+ * `check-archive-date-keying` requires every row's date to be the Eastern day of its own start_time; this applies that rule at the door.
+ *
+ * The start checked is the competition's (what the row stores as start_time), else the event's. An event whose start cannot be read is KEPT: it cannot be
+ * checked, and the guard skips such rows too. A drop is never silent (a skip is loud where a wrong key is not): one warning per answer, naming the league, the
+ * count and the day. Cannot throw: a non-array answer is an empty list.
+ */
+function eventsOnFieldDay(events, day, label = '') {
+    const list = Array.isArray(events) ? events : [];
+    const kept = [];
+    for (const ev of list) {
+        const d = fieldDayOfInstant(ev?.competitions?.[0]?.date || ev?.date);
+        if (d !== null && d !== day) continue;
+        kept.push(ev);
+    }
+    if (kept.length !== list.length) {
+        console.warn(`[SCOREBOARD-DAY] ${label || '?'}: ${list.length - kept.length} of ${list.length} events are not on ${day} (Eastern kickoff day) and were skipped`);
+    }
+    return kept;
+}
+
 function adaptESPNWCSoccer(ev, sportKey = 'wc26') {
     const comp       = ev.competitions?.[0] || {};
     const teams      = comp.competitors   || [];
@@ -9015,7 +9041,8 @@ async function handleJournalismCycle(env, opts = {}) {
         const r = await fetch(`${ESPN_API_BASE}/sports/${sport}/${league}/scoreboard?dates=${espnDate}`);
         if (!r.ok) continue;
         const d = await r.json();
-        const events = d?.events || [];
+        // ESPN does not always honour dates= (CFB, 2026-12-13): keep the events that kick off on the day walked (eventsOnFieldDay).
+        const events = eventsOnFieldDay(d?.events, dateKey, label);
         for (const ev of events) {
           const line = buildGameLine(ev, label);
           if (line) {
@@ -9305,7 +9332,7 @@ async function handleJournalismCycle(env, opts = {}) {
           const yr = await fetch(`${ESPN_API_BASE}/sports/${sport}/${league}/scoreboard?dates=${yesterdayEspnDate}`);
           if (!yr.ok) continue;
           const yd = await yr.json();
-          for (const ev of (yd?.events || [])) {
+          for (const ev of eventsOnFieldDay(yd?.events, yesterdayKey, label)) {
             const comp = ev.competitions?.[0];
             if (comp?.status?.type?.completed !== true) continue;
             const teams = comp?.competitors || [];
@@ -9995,7 +10022,7 @@ async function handleJournalismCycle(env, opts = {}) {
           const r = await fetch(`${ESPN_API_BASE}/sports/${sport}/${league}/scoreboard?dates=${espnDate}`);
           if (!r.ok) continue;
           const d = await r.json();
-          for (const ev of (d?.events || [])) {
+          for (const ev of eventsOnFieldDay(d?.events, dateKey, label)) {
             const comp = ev.competitions?.[0];
             if (!comp) continue;
             const eventId = ev.id;
