@@ -20347,7 +20347,10 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
                     300,
                     'espn-nfl-schedule',
                     ctx
-                ).then(r => r.ok ? r.json() : null).catch(() => null)
+                ).then(
+                    r => (r.ok ? r.json() : { events: [], _err: r.status }),
+                    err => ({ events: [], _err: err?.message || 'fetch_error' })
+                )
             );
 
             const [standingsRes, epaJson, recentEpaJson, ...weekPayloads] = await Promise.all([
