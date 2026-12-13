@@ -1,0 +1,43 @@
+# Session doc 2026-12-13: remove the `shotmap.json` club fallback from `buildBSDHistoryContext` (CC-CMD-2026-12-12-context-assembler-shotmap-json-read)
+
+**State at close: BUILT, pushed and the Worker DEPLOYED (`deploy` job of run 49116758716 `success`, 194 of 194 steps); the run as a whole is `failure` because its `verify` job failed on an unrelated live-data check. PARTIAL, not DONE.**
+
+## Recommendation stated first, and what was done against it
+
+The owner said "Go with Claudes best recommendations on this issue and state what they are first". Stated before any action: (1) run the two premise checks, and stop at the finding if either refutes; (2) remove the fallback; (3) add the guard first and break it on purpose; (4) run the ratchet and read its exit code; (5) let the `src/` push deploy and read the run's conclusion from GitHub. All five were done. Step 5 read `failure`.
+
+## HEAD progression (field-relay-nba, `main`)
+
+| commit | what |
+|---|---|
+| `e3252f37` | start: the shotmap CC-CMD filed (held) and the momentum CC-CMD closed |
+| `5d6dc224` | `src/context-assembler.js` (the `else` branch removed, two comments corrected), `scripts/check-bsd-history-context.mjs` and `scripts/mutate-bsd-history-context.mjs` (new), `.github/workflows/deploy.yml` (a step after the club-league one) |
+| the commit that carries this document | the CC-CMD record, the new CC-CMD for the CFB rows, this document, the HANDOFF entry |
+
+## Measured before the change (Task 0)
+
+- `bsd/wc26/` in R2 through `/bsd/r2/list`: 101 keys over 2 pages, 49 matches (8341 to 8390), none named `shotmap.json`. Read by me from the probe output, not counted by a program; the coverage line is that sentence.
+- The one caller is the section table (`sports: ['wc26']`); `src/index.js` names the function in two comments only.
+- Refuted claim: the 2026-12-12 CC-CMD said no document names the key. `outbox/cc-bsd-history-context-2026-06-25.md` does, and cites a commit hash (`a55ebd3`) that is not an object in this repository; the first capture commit (`f1e1b1e4`) lists `['momentum', 'stats', 'incidents', 'average-positions']`, so its subject line ("momentum/shotmap/incidents/avg-positions") names a capture the code never made.
+
+## Verified after the change
+
+- `node scripts/check-bsd-history-context.mjs`: `6 of 15 FAILED` on the old source (the intended six), `ok 15 assertions` after the removal.
+- `node scripts/mutate-bsd-history-context.mjs`: `14 of 14 mutations caught; controls ok`. Each mutant's failing assertion was printed and read.
+- `bash scripts/absence-collapse-ratchet.sh`: exit 0. It exited 1 first, on my own harness text (`|| 0` inside a mutant string; the checker scans `scripts/`); fixed in the harness, baseline untouched.
+- Exit codes read for 18 other checks and 3 in-place mutation scripts (listed in the CC-CMD's build record). One apparent failure (`check-empty-catches` exit 2) was a usage error from running it without the workflow's arguments; with them it exits 0 and bare holds at 112.
+
+## The gate that went red (not this CC-CMD's)
+
+`check-archive-date-keying.mjs` failed in `deploy.yml`'s `verify` job (step 16) and in `guards.yml` (step 71). Cause as far as measured: 50 CFB rows dated 2026-12-13 whose `start_time` runs from 2026-12-12 to 2027-01-26 (bowl-season games, none finished, written at the 10:00Z pass). The check was green at 2026-12-12T21:18Z. Not diagnosed beyond that. Filed as `docs/CC-CMD-2026-12-13-cfb-bowl-slate-archived-under-one-date.md` (Status FILED); the writer fix and the D1 rows are owner-gated and were not touched. No gate was weakened or skipped.
+
+## Unblock criteria (Rule 74) for the one open clause
+
+- **Staged / pending:** the Done condition's last clause (a `deploy.yml` run that concludes `success` on a commit containing `5d6dc224`).
+- **Blocked by:** the CFB date-keying rows above.
+- **Unblocked when:** `node scripts/check-archive-date-keying.mjs` exits 0 against the live tables.
+- **Then:** `gh api -X POST repos/jeffunglesbee-create/field-relay-nba/actions/workflows/deploy.yml/dispatches -f ref=main`, and read the run's `conclusion` (`success` required) and the `verify` job's step 16.
+
+## Integration status (Rule 65)
+
+Relay contract: no served route changed. Client consumer: none. Status: DEPLOYED (the `deploy` job and its post-deploy probes succeeded); the removal is verified by the check, not by an observable (the removed read returned null for every World Cup match in R2).

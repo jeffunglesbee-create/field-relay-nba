@@ -1,5 +1,17 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-13 (shotmap.json read) — BUILT and the Worker deployed; the run is red on an unrelated check (50 CFB bowl rows dated 2026-12-13) — PARTIAL
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · `src/context-assembler.js` at `5d6dc224`
+**Session doc:** outbox/cc-session-2026-12-13-shotmap-json-read-removal.md. Spec: docs/CC-CMD-2026-12-12-context-assembler-shotmap-json-read.md (Status PARTIAL).
+
+- **Owner order:** "Go with Claudes best recommendations on this issue and state what they are first" (2026-12-13). Done in the order stated: premises, guard first, removal, ratchet, deploy read from GitHub.
+- **Built:** the `shotmap.json` club fallback is gone from `buildBSDHistoryContext` (nothing wrote that key; `bsd/wc26/` holds 101 keys over 49 matches, none named it; the function runs for `wc26` only). Check `ok 15 assertions` (6 of 15 red on the old source); harness `14 of 14 mutations caught`; ratchet exit 0. Both run in `deploy.yml`.
+- **Deploy, read from GitHub:** run 49116758716: job `deploy` `success` (194 of 194 steps), job `verify` `failure` at step 16. `Repo guards` run 49116758783 failed at step 71, the same check.
+- **The red check is not this change:** `check-archive-date-keying.mjs` found 50 CFB rows in `regular_season_games`, all dated 2026-12-13, with `start_time` from 2026-12-12 to 2027-01-26 (scheduled bowl games, none finished), created 10:00:39Z. It was green at 2026-12-12T21:18Z. Cause not diagnosed (no ESPN or relay read from the sandbox). Filed: docs/CC-CMD-2026-12-13-cfb-bowl-slate-archived-under-one-date.md. `main`'s `verify` job and `Repo guards` stay red until it is resolved.
+- **Owner-gated, untouched:** the writer fix and the 50 rows (a D1 write; they hold `opening_odds` captured today).
+- **Relay contract (Rule 65):** none changed. **Integration status:** DEPLOYED; end condition (a `success` run) pending the CFB item.
+
 ## SESSION CLOSE-OUT — 2026-12-12 (night, last) — every field of `/ratings/adjusted` and of the six CFBD rating files is served on the boards, deployed and read live
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · relay `3f8c90476` (feat), `d3974c4d9` (ci), `c7fd59734` (docs); jubilant-bassoon `ad53f16dc` (CONTRACTS.md); field-tonight `cead7690a` (its CC-CMD)
