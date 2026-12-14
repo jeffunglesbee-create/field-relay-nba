@@ -1,0 +1,34 @@
+name: Archive Coverage Census (read-only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  census:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      RELAY_SHARED_SECRET: ${{ secrets.RELAY_SHARED_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Self-test census queries (read-only guard)
+        run: node scripts/archive-coverage-census.mjs --self-test
+
+      - name: Run ARCHIVE_DB coverage census
+        run: node scripts/archive-coverage-census.mjs
+
+      - name: Commit census artifacts
+        run: |
+          git config user.name "FIELD CI"
+          git config user.email "claude@field.dev"
+          git add outbox/archive-coverage-census-*
+          git diff --cached --quiet || git commit -m "chore: archive coverage census result [skip ci]"
+          git push origin main
