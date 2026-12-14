@@ -31,4 +31,5 @@ jobs:
           git config user.email "claude@field.dev"
           git add outbox/archive-coverage-census-*
           git diff --cached --quiet || git commit -m "chore: archive coverage census result [skip ci]"
+          git pull --rebase origin main
           git push origin main
