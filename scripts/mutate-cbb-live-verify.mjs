@@ -28,6 +28,8 @@ if (run(SRC) !== 'pass' || run(copy) !== 'pass') { console.log('FAIL: the self-t
 console.log('baseline: the self-test passes on the source and on an unmutated copy\n')
 
 const M = [
+  ['shape: a finished game may still say the retired word (post)', "['pre', 'live', 'final'].includes(g.state)", "['pre', 'live', 'final', 'post'].includes(g.state)"],
+  ['shape: a finished game may not say final', "['pre', 'live', 'final'].includes(g.state)", "['pre', 'live', 'post'].includes(g.state)"],
   ['adjusted may be missing from a side', "=== 'adjusted,conference,defensiveRating,netRank,netRating,offensiveRating'", "=== 'conference,defensiveRating,netRank,netRating,offensiveRating'"],
   ['adjusted may be an array', "adjusted: (x) => x === null || (typeof x === 'object' && !Array.isArray(x)), ", "adjusted: (x) => true, "],
   ['a row is not judged against its pinned key paths', "const v = rowVerdict(a, 'adjusted')", "const v = { ok: true, why: '' }"],

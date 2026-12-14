@@ -18,7 +18,8 @@
 // are the laboratory's capture of 2026-11-22 19:41:15Z, three NFL games at halftime served 'pre').
 //
 // Coverage, printed with the result (Rule 91): sport=nba on the ESPN branch,
-// breaks read by ESPN's type.state, WNBA's final word as the control for NBA's,
+// breaks read by ESPN's type.state, WNBA's final word (the same 'final' as NBA's,
+// since 2026-12-14; scripts/check-v2-games-final-word.mjs holds every board's),
 // and the WC writer's guard: NBA and EPL finals are not handed to it, wc26 is
 // (the full club matrix is scripts/check-wc-tables-world-cup-only.mjs). Not
 // checked: the /nba/* passthrough and its readers, which do not read
@@ -179,9 +180,10 @@ async function selfTest() {
   const thrown = await get('nba', 'throw');
   eq('N6 a failed fetch is a 500, not an empty slate', [thrown.status, 'games' in (thrown.body ?? {})], [500, false]);
 
-  // N7: the final word is NBA's alone; WNBA keeps 'post'.
+  // N7: one final word on every basketball board. WNBA said 'post' until 2026-12-14, when the owner chose that the relay says 'final'
+  // everywhere (docs/CC-CMD-2026-10-24-v2-final-word.md, option (a)); the 'sportKey === nba' case that kept NBA apart is gone.
   const wnba = await get('wnba', 'ok');
-  eq("N7 a WNBA final still carries 'post'", (wnba.body?.games ?? []).map(x => x.state), ['post']);
+  eq("N7 a WNBA final carries 'final' and 'F', as an NBA final does", (wnba.body?.games ?? []).map(x => [x.state, x.periodLabel]), [['final', 'F']]);
 
   // N8: the WC writer is the branch's only waitUntil. An NBA final must not
   // reach it, and since 2026-11-07 neither must an EPL final (the writer serves
@@ -210,8 +212,8 @@ async function selfTest() {
   eq('F2 halftime with no situation object from ESPN still carries the flag (the other keys null)',
     f('401873076')?.situation, { down: null, distance: null, yardLine: null, possession: null, isRedZone: false, isHalftime: true });
   eq('F3 an end of quarter (state in, not halftime) is live with no situation and no flag', [f('401873072')?.state, f('401873072')?.periodLabel, f('401873072')?.situation], ['live', 'Q1', null]);
-  eq("F4 a final carries 'post' and 'F'; a scheduled game is pre with an empty label; a postponed one is neither final nor live",
-    [[f('401873073')?.state, f('401873073')?.periodLabel], [f('401873074')?.state, f('401873074')?.periodLabel], f('401873075')?.state], [['post', 'F'], ['pre', ''], 'pre']);
+  eq("F4 a final carries 'final' and 'F'; a scheduled game is pre with an empty label; a postponed one is neither final nor live",
+    [[f('401873073')?.state, f('401873073')?.periodLabel], [f('401873074')?.state, f('401873074')?.periodLabel], f('401873075')?.state], [['final', 'F'], ['pre', ''], 'pre']);
   eq('F5 the requested date is the one asked of ESPN for football',
     nflR.urls.filter(u => u.includes('/scoreboard?dates=')).map(u => u.replace(/^https:\/\/[^/]+/, '')),
     [`/apis/site/v2/sports/football/nfl/scoreboard?dates=${DATE.replace(/-/g, '')}`]);
@@ -227,12 +229,14 @@ const MUTATIONS = [
   ['NBA goes back to a source the Worker cannot read', [[
     "'nba':          { sport: 'nba', espnLeague: 'nba', espnSport: 'basketball', season: '2025-2026' },",
     "'nba':          { sport: 'nba', nbaSource: 'cdn', season: '2025-2026' },"]]],
-  ["NBA's final reads 'post'", [[
-    "stt === 'STATUS_FINAL'                              ? (sportKey === 'nba' ? 'final' : 'post')",
+  // The final word. Until 2026-12-14 the basketball adapter said 'final' for NBA alone and these two rows spelled that line; the owner chose
+  // 'final' everywhere (docs/CC-CMD-2026-10-24-v2-final-word.md), so the rows now put the retired word back, one adapter each.
+  ["a basketball final reads 'post' again (NBA's and WNBA's)", [[
+    "stt === 'STATUS_FINAL'                              ? 'final'",
     "stt === 'STATUS_FINAL'                              ? 'post'"]]],
-  ["every basketball final reads 'final'", [[
-    "stt === 'STATUS_FINAL'                              ? (sportKey === 'nba' ? 'final' : 'post')",
-    "stt === 'STATUS_FINAL'                              ? 'final'"]]],
+  ["a football final reads 'post' again", [[
+    "stt === 'STATUS_FINAL'                                           ? 'final'",
+    "stt === 'STATUS_FINAL'                                           ? 'post'"]]],
   ['an ESPN refusal becomes an empty slate again', [[
     "JSON.stringify({ error: `ESPN upstream ${espnResp.status}`, sport, date }),\n                        { status: 502,",
     "JSON.stringify({ sport, date, games: [], count: 0 }),\n                        { status: 200,"]]],
@@ -264,8 +268,8 @@ const MUTATIONS = [
     "isHalftime: stt === 'STATUS_HALFTIME',\n    } : null;",
     "isHalftime: false,\n    } : null;"]]],
   ['a postponed game reads as final', [[
-    "stt === 'STATUS_FINAL'                              ? (sportKey === 'nba' ? 'final' : 'post')",
-    "stt === 'STATUS_FINAL' || st.type?.state === 'post' ? (sportKey === 'nba' ? 'final' : 'post')"]]],
+    "stt === 'STATUS_FINAL'                              ? 'final'",
+    "stt === 'STATUS_FINAL' || st.type?.state === 'post' ? 'final'"]]],
   ['the WC writer takes no final', [[
     "if (env.WC2026_DB && cfg.espnLeague === 'fifa.world') {\n            const finals = games.filter(g => g.state === 'final');",
     "if (env.WC2026_DB && false) {\n            const finals = games.filter(g => g.state === 'final');"]]],

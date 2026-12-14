@@ -390,6 +390,13 @@ jobs:
           node scripts/check-cbb-commit-step.mjs
           node scripts/mutate-cbb-commit-step.mjs
 
+      # docs/CC-CMD-2026-10-24-v2-final-word.md, option (a), chosen by the owner 2026-12-14: a finished game says 'final' on every V2 board. This check reads src/index.js, so deploy.yml
+      # carries it too (a push that touches src runs it there, before the deploy); it is here so that a push that edits only the check or its mutation list still runs it.
+      - name: A finished game says final on every V2 board, and the check can fail
+        run: |
+          node scripts/check-v2-games-final-word.mjs
+          node scripts/check-v2-games-final-word.mjs --mutate
+
       # The NHL leaders probe (2026-12-04, docs/CC-CMD-2026-12-04-nhl-leaders-allowlist.md, Task 7a): the instrument that reads what the vendor answers for /v1/skater-stats-leaders and
       # /v1/goalie-stats-leaders, which the sandbox cannot reach. Its self-test runs the REAL script as a child process against a stub vendor (eleven worlds, each with the exit code,
       # the coverage line and the artifact it must give), and the 71 mutants must each turn that red. The self-test also reads src/index.js to keep the probe's header set equal to the

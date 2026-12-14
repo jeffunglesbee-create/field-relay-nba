@@ -115,7 +115,7 @@ export function judge(R, ctx) {
   // A day on which ESPN's DEFAULT board is as large as the full one cannot show that the query matters: a relay that dropped groups=50&limit=400 would pass. That is "not proven", and not proven is a failure.
   add('v2-query-discriminates', Number.isInteger(ctx.espnBare) && Number.isInteger(ctx.espnFull) && ctx.espnBare < ctx.espnFull, `ESPN default board ${ctx.espnBare} vs groups=50&limit=400 ${ctx.espnFull}${Number.isInteger(ctx.espnBare) && Number.isInteger(ctx.espnFull) && ctx.espnBare < ctx.espnFull ? ': a relay that dropped the query would be caught today' : ': NOT PROVEN, this day cannot tell a relay that kept the query from one that dropped it; dispatch on a day with a bigger slate'}`)
   const rank = (t) => !!t && typeof t === 'object' && 'curatedRank' in t && (t.curatedRank === null || Number.isInteger(t.curatedRank))
-  const offShape = (g) => !(g && typeof g === 'object' && g.sport === 'cbb' && g.league === 'NCAAM' && rank(g.home) && rank(g.away) && /^(H1|H2|OT\d?|F|NS)$/.test(g.periodLabel) && ['pre', 'live', 'post'].includes(g.state))
+  const offShape = (g) => !(g && typeof g === 'object' && g.sport === 'cbb' && g.league === 'NCAAM' && rank(g.home) && rank(g.away) && /^(H1|H2|OT\d?|F|NS)$/.test(g.periodLabel) && ['pre', 'live', 'final'].includes(g.state))
   add('v2-shape', !!games && games.length > 0 && games.every((g) => !offShape(g)),
       games ? `${games.filter(offShape).length} game(s) off shape` : 'n/a')
   // Team ids (2026-12-02): ESPN's id on EVERY side, a non-empty string (it is the key the vendor's /teams rows carry as sourceId). A number or an empty string is not one. Sides are counted against the games, so a null game fails.
@@ -182,7 +182,7 @@ if (process.argv.includes('--self-test')) {
   // ESPN's own colours for team k as the event carries them (some upper case, two teams with none), and what the relay must make of them: lower-cased, or null.
   const espnHex = (k) => (k % 33 === 0 ? {} : { color: k % 5 === 0 ? 'AA00BB' : '005ca9', alternateColor: k % 4 === 0 ? 'FFFFFF' : 'f2a900' })
   const relayHex = (k) => { const e = espnHex(k); return { color: e.color ? e.color.toLowerCase() : null, alternateColor: e.alternateColor ? e.alternateColor.toLowerCase() : null } }
-  const game = (i, over = {}) => ({ id: `espn:${i}`, sport: 'cbb', league: 'NCAAM', state: i % 3 === 0 ? 'live' : 'post', periodLabel: i % 3 === 0 ? 'H2' : 'F', home: { teamId: String(2 * i), curatedRank: i === 0 ? 14 : 99, cbbd: cbbdOf(2 * i), ...relayHex(2 * i) }, away: { teamId: String(2 * i + 1), curatedRank: null, cbbd: cbbdOf(2 * i + 1), ...relayHex(2 * i + 1) }, ...over })
+  const game = (i, over = {}) => ({ id: `espn:${i}`, sport: 'cbb', league: 'NCAAM', state: i % 3 === 0 ? 'live' : 'final', periodLabel: i % 3 === 0 ? 'H2' : 'F', home: { teamId: String(2 * i), curatedRank: i === 0 ? 14 : 99, cbbd: cbbdOf(2 * i), ...relayHex(2 * i) }, away: { teamId: String(2 * i + 1), curatedRank: null, cbbd: cbbdOf(2 * i + 1), ...relayHex(2 * i + 1) }, ...over })
   const resp = (status, body, headers = {}) => ({ status, headers, body, text: typeof body === 'string' ? body : JSON.stringify(body) })
   const good = () => ({
     'cbbd-route-gone-admin': resp(403, 'Path not allowed', { 'x-relay-error': 'path-not-whitelisted' }),
@@ -240,7 +240,9 @@ if (process.argv.includes('--self-test')) {
     ['a game is labelled WNBA', (R) => { R.v2.body.games[5].league = 'WNBA' }, ['v2-shape']],
     ['a game has no curatedRank', (R) => { delete R.v2.body.games[2].home.curatedRank }, ['v2-shape']],
     ['a curatedRank is an object', (R) => { R.v2.body.games[2].home.curatedRank = { current: 5 } }, ['v2-shape']],
-    ['a quarter label on a cbb game', (R) => { R.v2.body.games[3].periodLabel = 'Q3'; R.v2.body.games[3].state = 'post' }, ['v2-shape']],
+    ['a quarter label on a cbb game', (R) => { R.v2.body.games[3].periodLabel = 'Q3'; R.v2.body.games[3].state = 'final' }, ['v2-shape']],
+    // 2026-12-14: the relay says 'final' for a finished game on every board (docs/CC-CMD-2026-10-24-v2-final-word.md). A finished college game that says 'post' is the old word coming back.
+    ['a finished cbb game carries the retired word (post): the relay says final', (R) => { R.v2.body.games[4].state = 'post' }, ['v2-shape']],
     ['a live game labelled F', (R) => { R.v2.body.games[0].periodLabel = 'F' }, ['v2-live-labels']],
     ['a side has no teamId', (R) => { delete R.v2.body.games[7].home.teamId }, ['v2-team-ids']],
     ['a teamId is a number (ESPN\'s is a string)', (R) => { R.v2.body.games[7].away.teamId = 156 }, ['v2-team-ids']],

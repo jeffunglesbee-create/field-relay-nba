@@ -1931,14 +1931,17 @@ function adaptESPNBasketball(ev, sportKey = 'wnba') {
     const stt   = st.type?.name || '';
     const sit   = comp.situation || {};
 
-    // State. NBA's final is 'final', the word its board has carried since
-    // 2026-06-26 and the only one the client's mapV2ToESPN reads as finished;
-    // WNBA and AFL keep 'post' (docs/CC-CMD-2026-10-22-nba-cdn-403-in-season.md).
+    // State. A finished game is 'final' on every V2 board, the one word the
+    // client's mapV2ToESPN reads as finished. WNBA, AFL and college basketball
+    // said 'post' until 2026-12-14, when the owner chose that the relay says
+    // 'final' everywhere (docs/CC-CMD-2026-10-24-v2-final-word.md, option (a));
+    // NBA alone had said 'final', the word its board had carried since
+    // 2026-06-26 (docs/CC-CMD-2026-10-22-nba-cdn-403-in-season.md).
     // A break (halftime, end of a quarter) is still a game being played: ESPN
     // marks it type.state 'in' under another status name, the way
     // adaptESPNWCSoccer reads it. Read as 'pre', AmbientDO stopped counting the
     // game as live and could send all_final with it still to finish.
-    const state = stt === 'STATUS_FINAL'                              ? (sportKey === 'nba' ? 'final' : 'post')
+    const state = stt === 'STATUS_FINAL'                              ? 'final'
                 : stt === 'STATUS_IN_PROGRESS' || st.type?.state === 'in' ? 'live'
                 : 'pre';
 
@@ -1952,7 +1955,7 @@ function adaptESPNBasketball(ev, sportKey = 'wnba') {
     // after it ended), so a game not yet started ('NS', 'pre') and a scheduled event's curatedRank are NOT measured on real data.
     const isCbb = sportKey === 'cbb';
     const regulation = isCbb ? 2 : 4;
-    const periodLabel = (state === 'post' || state === 'final') ? 'F'
+    const periodLabel = state === 'final' ? 'F'
                       : state === 'live'
                             ? (period > regulation ? `OT${period - regulation > 1 ? period - regulation : ''}` : `${isCbb ? 'H' : 'Q'}${period}`)
                       : 'NS';
@@ -2060,12 +2063,12 @@ function adaptESPNFootball(ev, sport) {
     // outbox/live-capture-nfl-2026-11-22-1941Z.json, three games at halftime), and a consumer that reads
     // 'pre' as 'not started' showed a started game as not started.
     // docs/CC-CMD-2026-11-22-football-break-served-as-pre.md.
-    const state = stt === 'STATUS_FINAL'                                           ? 'post'
+    const state = stt === 'STATUS_FINAL'                                           ? 'final'
                 : stt === 'STATUS_IN_PROGRESS' || stt === 'STATUS_HALFTIME' || st.type?.state === 'in' ? 'live'
                 : 'pre';
 
     const periodNum   = st.period || 0;
-    const periodLabel = state === 'post' ? 'F'
+    const periodLabel = state === 'final' ? 'F'
                       : state === 'live' ? `Q${periodNum}`
                       : '';
 
@@ -2125,7 +2128,7 @@ function adaptESPNMLB(ev) {
     const sit   = comp.situation || {};
 
     // State
-    const state = stt === 'STATUS_FINAL'       ? 'post'
+    const state = stt === 'STATUS_FINAL'       ? 'final'
                 : stt === 'STATUS_IN_PROGRESS' ? 'live'
                 : 'pre';
 
@@ -2136,7 +2139,7 @@ function adaptESPNMLB(ev) {
     const outsMatch  = detail.match(/(\d)\s+out/i);
     const outs       = outsMatch ? parseInt(outsMatch[1]) : null;
     const halfLabel  = state === 'live' ? (isTop ? 'T' : 'B') : '';
-    const periodLabel = state === 'post' ? 'F'
+    const periodLabel = state === 'final' ? 'F'
                       : state === 'live' ? `${halfLabel}${inningNum}`
                       : 'NS';
 
@@ -2217,13 +2220,13 @@ function adaptMlbStatsApi(g) {
     const home  = g.teams?.home || {};
     const away  = g.teams?.away || {};
 
-    const state = abs === 'Final' ? 'post'
+    const state = abs === 'Final' ? 'final'
                 : abs === 'Live'  ? 'live'
                 : 'pre';
 
     const inningNum = ls.currentInning || 1;
     const isTop     = ls.isTopInning !== false;
-    const periodLabel = state === 'post' ? 'F'
+    const periodLabel = state === 'final' ? 'F'
                       : state === 'live' ? `${isTop ? 'T' : 'B'}${inningNum}`
                       : 'NS';
 
@@ -2340,15 +2343,17 @@ async function fetchMlbStatsApiGames(date) {
 //   homeTeam/awayTeam: { teamCity, teamName, teamTricode, score, periods }
 //
 // Target shape is adaptESPNBasketball's WNBA output, NOT the NBA CDN adapter's
-// (removed 2026-10-24). They differed in three ways that would silently break
-// consumers if the NBA one were copied: it emitted state 'final' where WNBA's
-// ESPN output is 'post', it had no `streams` field at all, and no `round`.
+// (removed 2026-10-24). They differed in two ways that would silently break
+// consumers if the NBA one were copied: it had no `streams` field at all, and
+// no `round`. (Until 2026-12-14 it also differed in the state word, 'final'
+// where WNBA's ESPN output said 'post'; every board says 'final' now,
+// docs/CC-CMD-2026-10-24-v2-final-word.md.)
 export function adaptWnbaCDN(g) {
     const status = g?.gameStatus;
-    const state  = status === 3 ? 'post' : status === 2 ? 'live' : 'pre';
+    const state  = status === 3 ? 'final' : status === 2 ? 'live' : 'pre';
 
     const periodNum = g?.period || 0;
-    const periodLabel = state === 'post' ? 'F'
+    const periodLabel = state === 'final' ? 'F'
         : state === 'live'
             ? (periodNum >= 1 && periodNum <= 4 ? `Q${periodNum}` : periodNum > 4 ? `OT${periodNum - 4}` : '')
             : 'NS';

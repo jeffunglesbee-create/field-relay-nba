@@ -95,7 +95,7 @@ for (const [field, v] of Object.entries({
 })) {
   if (!v) fail.push(`secondary ${field} empty`);
 }
-if (!['pre', 'live', 'post'].includes(mlbGame.state)) fail.push(`secondary state not in the primary's vocabulary: ${mlbGame.state}`);
+if (!['pre', 'live', 'final'].includes(mlbGame.state)) fail.push(`secondary state not in the primary's vocabulary: ${mlbGame.state}`);
 if (mlbGame.sport !== espnGame.sport)   fail.push('sport mismatch');
 if (mlbGame.league !== espnGame.league) fail.push('league mismatch');
 

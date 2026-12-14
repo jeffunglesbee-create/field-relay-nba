@@ -67,7 +67,7 @@ async function main() {
             const v2res = await fetch(`${RELAY}/v2/games?date=${date}&sport=${v2sport}`);
             if (v2res.ok) {
                 const data = await v2res.json();
-                v2games = (data.games || []).filter(g => g.state === 'post');
+                v2games = (data.games || []).filter(g => g.state === 'final');
             } else {
                 console.warn(`  v2/games ${v2res.status} for ${v2sport} ${date}`);
             }

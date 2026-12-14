@@ -599,6 +599,15 @@ jobs:
           node scripts/check-v2-games-nba-board.mjs
           node scripts/check-v2-games-nba-board.mjs --mutate
 
+      # docs/CC-CMD-2026-10-24-v2-final-word.md, option (a), chosen by the owner 2026-12-14. A finished
+      # game says 'final' on every V2 board. The client reads that word and no other, so a football-family
+      # final served as 'post' was held as live and never archived. The check runs the real worker over a
+      # stubbed ESPN and statsapi, one board at a time, and says which boards it did not reach.
+      - name: A finished game says final on every V2 board, and the check can fail
+        run: |
+          node scripts/check-v2-games-final-word.mjs
+          node scripts/check-v2-games-final-word.mjs --mutate
+
       # docs/CC-CMD-2026-11-22-kali-shut-down.md. Kali's host now answers its API URLs with an
       # HTML page and HTTP 200 (runner probe 2026-11-22); relayFetchKV must not store that and
       # replay it as JSON.

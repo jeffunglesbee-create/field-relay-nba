@@ -283,7 +283,8 @@ const M = [
   [INDEX, 'the rank is the whole object, not the number', "...(isCbb ? { curatedRank: home.curatedRank?.current ?? null } : {}),", "...(isCbb ? { curatedRank: home.curatedRank ?? null } : {}),"],
   [INDEX, 'an unranked team is 0, not the 99 ESPN sends', "...(isCbb ? { curatedRank: home.curatedRank?.current ?? null } : {}),", "...(isCbb ? { curatedRank: (home.curatedRank?.current === 99 ? 0 : home.curatedRank?.current) ?? null } : {}),"],
   [INDEX, 'the rank on every basketball sport', "...(isCbb ? { curatedRank: home.curatedRank?.current ?? null } : {}),", "...({ curatedRank: home.curatedRank?.current ?? null }),"],
-  [INDEX, 'the final of a cbb game is `final`', "(sportKey === 'nba' ? 'final' : 'post')", "(sportKey === 'nba' || sportKey === 'cbb' ? 'final' : 'post')"],
+  // 2026-12-14: every finished game says `final` (docs/CC-CMD-2026-10-24-v2-final-word.md). The row that put `final` on a cbb final is inverted: it puts `post` back on one. 30 spaces are the adaptESPNBasketball alignment.
+  [INDEX, 'a cbb final reads `post` again (the word it had until 2026-12-14)', "stt === 'STATUS_FINAL'" + ' '.repeat(30) + "? 'final'", "stt === 'STATUS_FINAL'" + ' '.repeat(30) + "? (sportKey === 'cbb' ? 'post' : 'final')"],
   // ── the board's values (2026-12-02): src/cbbd.js "THE BOARD'S VALUES" and the hook in handleV2Games ───────────────────────────────────────────
   [CBBD, 'board: July 1 does not start the next season', "(month >= 7 ? 1 : 0)", "(month >= 8 ? 1 : 0)"],
   [CBBD, 'board: a month 13 is a day', "month >= 1 && month <= 12 ?", "month >= 1 ?"],

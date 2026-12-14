@@ -438,6 +438,13 @@ export class GameDO {
         // majority convention (basketball/WNBA/AFL, MLB), 'final' is
         // used only by NHL and WC26 soccer. This hook likely never fired
         // for MLB either, not just WNBA/AFL as originally reported.
+        // UPDATE 2026-12-14: the two paragraphs above describe the relay as
+        // it was on 2026-07-03. Since 2026-12-14 v2/games says 'final' for a
+        // finished game on every board (docs/CC-CMD-2026-10-24-v2-final-word.md,
+        // option (a)). 'post' stays in this test on purpose: a game stored as
+        // 'post' before that deploy and then served as 'final' is not a new
+        // completion, and a rollback of the relay must not stop this hook.
+        // Dropping it is a change of its own.
         const isCompleted = s => s === 'final' || s === 'post';
         if (isCompleted(facts.state) && !isCompleted(prevState)) {
             try {
