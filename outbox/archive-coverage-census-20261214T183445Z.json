@@ -1,0 +1,1667 @@
+{
+  "schema": "field.archive_census.v1",
+  "measuredAt": "2026-12-14T18:34:45.047Z",
+  "totals": {
+    "regular_season_games": 7723,
+    "postseason_games": 344,
+    "cbb_games": 713,
+    "briefs": 18176
+  },
+  "regular_season_by_sport": [
+    {
+      "sport": "MLB",
+      "total_rows": 1358,
+      "min_date": "2026-05-25",
+      "max_date": "2026-10-28",
+      "distinct_dates": 133,
+      "with_espn_id": 1358,
+      "with_scores": 1333,
+      "with_drama_peak": 1333,
+      "with_drama_arc": 1333,
+      "with_opening_odds": 1255,
+      "with_closing_odds": 1154
+    },
+    {
+      "sport": "CFB",
+      "total_rows": 903,
+      "min_date": "2026-08-29",
+      "max_date": "2026-12-12",
+      "distinct_dates": 61,
+      "with_espn_id": 903,
+      "with_scores": 903,
+      "with_drama_peak": 903,
+      "with_drama_arc": 903,
+      "with_opening_odds": 846,
+      "with_closing_odds": 846
+    },
+    {
+      "sport": "MLS",
+      "total_rows": 754,
+      "min_date": "2026-03-07",
+      "max_date": "2026-12-12",
+      "distinct_dates": 72,
+      "with_espn_id": 338,
+      "with_scores": 330,
+      "with_drama_peak": 330,
+      "with_drama_arc": 330,
+      "with_opening_odds": 507,
+      "with_closing_odds": 386
+    },
+    {
+      "sport": "NHL",
+      "total_rows": 637,
+      "min_date": "2026-09-19",
+      "max_date": "2026-12-14",
+      "distinct_dates": 83,
+      "with_espn_id": 637,
+      "with_scores": 632,
+      "with_drama_peak": 632,
+      "with_drama_arc": 632,
+      "with_opening_odds": 526,
+      "with_closing_odds": 523
+    },
+    {
+      "sport": "NBA",
+      "total_rows": 455,
+      "min_date": "2026-10-03",
+      "max_date": "2026-12-14",
+      "distinct_dates": 67,
+      "with_espn_id": 455,
+      "with_scores": 444,
+      "with_drama_peak": 444,
+      "with_drama_arc": 444,
+      "with_opening_odds": 379,
+      "with_closing_odds": 368
+    },
+    {
+      "sport": "UEFA Champions League",
+      "total_rows": 297,
+      "min_date": "2025-09-16",
+      "max_date": "2026-12-09",
+      "distinct_dates": 46,
+      "with_espn_id": 297,
+      "with_scores": 297,
+      "with_drama_peak": 297,
+      "with_drama_arc": 297,
+      "with_opening_odds": 91,
+      "with_closing_odds": 91
+    },
+    {
+      "sport": "UEFA Europa League",
+      "total_rows": 297,
+      "min_date": "2025-09-24",
+      "max_date": "2026-12-10",
+      "distinct_dates": 28,
+      "with_espn_id": 297,
+      "with_scores": 297,
+      "with_drama_peak": 297,
+      "with_drama_arc": 297,
+      "with_opening_odds": 0,
+      "with_closing_odds": 0
+    },
+    {
+      "sport": "WNBA",
+      "total_rows": 263,
+      "min_date": "2026-05-19",
+      "max_date": "2026-10-31",
+      "distinct_dates": 104,
+      "with_espn_id": 249,
+      "with_scores": 247,
+      "with_drama_peak": 247,
+      "with_drama_arc": 247,
+      "with_opening_odds": 220,
+      "with_closing_odds": 216
+    },
+    {
+      "sport": "NFL",
+      "total_rows": 256,
+      "min_date": "2026-08-13",
+      "max_date": "2026-12-14",
+      "distinct_dates": 55,
+      "with_espn_id": 256,
+      "with_scores": 255,
+      "with_drama_peak": 255,
+      "with_drama_arc": 255,
+      "with_opening_odds": 208,
+      "with_closing_odds": 207
+    },
+    {
+      "sport": "EFL Championship",
+      "total_rows": 252,
+      "min_date": "2026-08-14",
+      "max_date": "2026-12-13",
+      "distinct_dates": 52,
+      "with_espn_id": 252,
+      "with_scores": 252,
+      "with_drama_peak": 252,
+      "with_drama_arc": 252,
+      "with_opening_odds": 36,
+      "with_closing_odds": 36
+    },
+    {
+      "sport": "UEFA Europa Conference League",
+      "total_rows": 243,
+      "min_date": "2025-10-02",
+      "max_date": "2026-12-10",
+      "distinct_dates": 21,
+      "with_espn_id": 243,
+      "with_scores": 243,
+      "with_drama_peak": 243,
+      "with_drama_arc": 243,
+      "with_opening_odds": 0,
+      "with_closing_odds": 0
+    },
+    {
+      "sport": "EFL League Two",
+      "total_rows": 225,
+      "min_date": "2026-08-15",
+      "max_date": "2026-12-12",
+      "distinct_dates": 25,
+      "with_espn_id": 225,
+      "with_scores": 225,
+      "with_drama_peak": 225,
+      "with_drama_arc": 225,
+      "with_opening_odds": 25,
+      "with_closing_odds": 25
+    },
+    {
+      "sport": "EFL League One",
+      "total_rows": 216,
+      "min_date": "2026-08-15",
+      "max_date": "2026-12-12",
+      "distinct_dates": 36,
+      "with_espn_id": 216,
+      "with_scores": 216,
+      "with_drama_peak": 216,
+      "with_drama_arc": 216,
+      "with_opening_odds": 24,
+      "with_closing_odds": 25
+    },
+    {
+      "sport": "EPL",
+      "total_rows": 176,
+      "min_date": "2026-05-09",
+      "max_date": "2026-12-14",
+      "distinct_dates": 51,
+      "with_espn_id": 176,
+      "with_scores": 175,
+      "with_drama_peak": 175,
+      "with_drama_arc": 175,
+      "with_opening_odds": 176,
+      "with_closing_odds": 134
+    },
+    {
+      "sport": "La Liga",
+      "total_rows": 174,
+      "min_date": "2026-05-24",
+      "max_date": "2026-12-14",
+      "distinct_dates": 70,
+      "with_espn_id": 170,
+      "with_scores": 167,
+      "with_drama_peak": 167,
+      "with_drama_arc": 167,
+      "with_opening_odds": 164,
+      "with_closing_odds": 150
+    },
+    {
+      "sport": "Serie A",
+      "total_rows": 150,
+      "min_date": "2026-08-22",
+      "max_date": "2026-12-14",
+      "distinct_dates": 52,
+      "with_espn_id": 150,
+      "with_scores": 148,
+      "with_drama_peak": 148,
+      "with_drama_arc": 148,
+      "with_opening_odds": 150,
+      "with_closing_odds": 128
+    },
+    {
+      "sport": "golf",
+      "total_rows": 142,
+      "min_date": "2026-06-19",
+      "max_date": "2026-12-14",
+      "distinct_dates": 104,
+      "with_espn_id": 135,
+      "with_scores": 0,
+      "with_drama_peak": 142,
+      "with_drama_arc": 142,
+      "with_opening_odds": 0,
+      "with_closing_odds": 0
+    },
+    {
+      "sport": "AFL",
+      "total_rows": 138,
+      "min_date": "2026-03-05",
+      "max_date": "2026-07-03",
+      "distinct_dates": 71,
+      "with_espn_id": 138,
+      "with_scores": 138,
+      "with_drama_peak": 138,
+      "with_drama_arc": 138,
+      "with_opening_odds": 62,
+      "with_closing_odds": 62
+    },
+    {
+      "sport": "Ligue 1",
+      "total_rows": 128,
+      "min_date": "2026-05-13",
+      "max_date": "2026-12-13",
+      "distinct_dates": 46,
+      "with_espn_id": 128,
+      "with_scores": 128,
+      "with_drama_peak": 128,
+      "with_drama_arc": 128,
+      "with_opening_odds": 128,
+      "with_closing_odds": 110
+    },
+    {
+      "sport": "Bundesliga",
+      "total_rows": 117,
+      "min_date": "2026-08-28",
+      "max_date": "2026-12-13",
+      "distinct_dates": 39,
+      "with_espn_id": 117,
+      "with_scores": 117,
+      "with_drama_peak": 117,
+      "with_drama_arc": 117,
+      "with_opening_odds": 117,
+      "with_closing_odds": 117
+    },
+    {
+      "sport": "EFL Trophy",
+      "total_rows": 109,
+      "min_date": "2026-08-18",
+      "max_date": "2026-12-09",
+      "distinct_dates": 18,
+      "with_espn_id": 109,
+      "with_scores": 107,
+      "with_drama_peak": 107,
+      "with_drama_arc": 107,
+      "with_opening_odds": 0,
+      "with_closing_odds": 0
+    },
+    {
+      "sport": "FIFA World Cup",
+      "total_rows": 103,
+      "min_date": "2026-06-11",
+      "max_date": "2026-07-19",
+      "distinct_dates": 34,
+      "with_espn_id": 103,
+      "with_scores": 103,
+      "with_drama_peak": 103,
+      "with_drama_arc": 103,
+      "with_opening_odds": 8,
+      "with_closing_odds": 21
+    },
+    {
+      "sport": "EFL Cup",
+      "total_rows": 81,
+      "min_date": "2026-08-07",
+      "max_date": "2026-10-29",
+      "distinct_dates": 15,
+      "with_espn_id": 81,
+      "with_scores": 81,
+      "with_drama_peak": 81,
+      "with_drama_arc": 81,
+      "with_opening_odds": 81,
+      "with_closing_odds": 81
+    },
+    {
+      "sport": "FA Cup",
+      "total_rows": 60,
+      "min_date": "2026-11-06",
+      "max_date": "2026-12-07",
+      "distinct_dates": 8,
+      "with_espn_id": 60,
+      "with_scores": 60,
+      "with_drama_peak": 60,
+      "with_drama_arc": 60,
+      "with_opening_odds": 0,
+      "with_closing_odds": 0
+    },
+    {
+      "sport": "CFL",
+      "total_rows": 53,
+      "min_date": "2026-06-05",
+      "max_date": "2026-11-15",
+      "distinct_dates": 34,
+      "with_espn_id": 53,
+      "with_scores": 53,
+      "with_drama_peak": 53,
+      "with_drama_arc": 53,
+      "with_opening_odds": 53,
+      "with_closing_odds": 53
+    },
+    {
+      "sport": "UEFA Europa Conference League Qualifying",
+      "total_rows": 48,
+      "min_date": "2026-08-20",
+      "max_date": "2026-08-27",
+      "distinct_dates": 3,
+      "with_espn_id": 48,
+      "with_scores": 48,
+      "with_drama_peak": 48,
+      "with_drama_arc": 48,
+      "with_opening_odds": 0,
+      "with_closing_odds": 0
+    },
+    {
+      "sport": "PGA Tour",
+      "total_rows": 27,
+      "min_date": "2026-06-26",
+      "max_date": "2026-11-13",
+      "distinct_dates": 25,
+      "with_espn_id": 27,
+      "with_scores": 26,
+      "with_drama_peak": 26,
+      "with_drama_arc": 26,
+      "with_opening_odds": 0,
+      "with_closing_odds": 0
+    },
+    {
+      "sport": "UEFA Europa League Qualifying",
+      "total_rows": 24,
+      "min_date": "2026-08-20",
+      "max_date": "2026-08-27",
+      "distinct_dates": 2,
+      "with_espn_id": 24,
+      "with_scores": 24,
+      "with_drama_peak": 24,
+      "with_drama_arc": 24,
+      "with_opening_odds": 0,
+      "with_closing_odds": 0
+    },
+    {
+      "sport": "wnba",
+      "total_rows": 23,
+      "min_date": "2026-07-15",
+      "max_date": "2026-10-29",
+      "distinct_dates": 16,
+      "with_espn_id": 23,
+      "with_scores": 23,
+      "with_drama_peak": 23,
+      "with_drama_arc": 23,
+      "with_opening_odds": 14,
+      "with_closing_odds": 0
+    },
+    {
+      "sport": "UEFA Champions League Qualifying",
+      "total_rows": 11,
+      "min_date": "2026-08-19",
+      "max_date": "2026-08-26",
+      "distinct_dates": 3,
+      "with_espn_id": 11,
+      "with_scores": 11,
+      "with_drama_peak": 11,
+      "with_drama_arc": 11,
+      "with_opening_odds": 0,
+      "with_closing_odds": 0
+    },
+    {
+      "sport": "IPL",
+      "total_rows": 2,
+      "min_date": "2026-05-09",
+      "max_date": "2026-05-11",
+      "distinct_dates": 2,
+      "with_espn_id": 0,
+      "with_scores": 0,
+      "with_drama_peak": 0,
+      "with_drama_arc": 0,
+      "with_opening_odds": 1,
+      "with_closing_odds": 1
+    },
+    {
+      "sport": "AFLW",
+      "total_rows": 1,
+      "min_date": "2026-11-27",
+      "max_date": "2026-11-27",
+      "distinct_dates": 1,
+      "with_espn_id": 1,
+      "with_scores": 1,
+      "with_drama_peak": 1,
+      "with_drama_arc": 1,
+      "with_opening_odds": 0,
+      "with_closing_odds": 0
+    }
+  ],
+  "postseason_by_sport": [
+    {
+      "sport": "MLS",
+      "total_rows": 312,
+      "min_date": "2026-02-04",
+      "max_date": "2026-12-19",
+      "distinct_dates": 75,
+      "with_espn_id": 0,
+      "with_scores": 259
+    },
+    {
+      "sport": "NBA",
+      "total_rows": 15,
+      "min_date": "2026-05-20",
+      "max_date": "2026-06-20",
+      "distinct_dates": 15,
+      "with_espn_id": 0,
+      "with_scores": 11
+    },
+    {
+      "sport": "NHL",
+      "total_rows": 15,
+      "min_date": "2026-05-17",
+      "max_date": "2026-06-15",
+      "distinct_dates": 14,
+      "with_espn_id": 0,
+      "with_scores": 13
+    },
+    {
+      "sport": "UFL",
+      "total_rows": 2,
+      "min_date": "2026-05-25",
+      "max_date": "2026-05-30",
+      "distinct_dates": 2,
+      "with_espn_id": 0,
+      "with_scores": 0
+    }
+  ],
+  "cbb_summary": {
+    "total_rows": 713,
+    "min_date": "2026-12-01",
+    "max_date": "2026-12-15",
+    "distinct_dates": 15,
+    "with_espn_id": 713
+  },
+  "briefs_by_sport_type": [
+    {
+      "sport": "MLB",
+      "brief_type": "game_recap",
+      "total_rows": 1182,
+      "min_date": "2026-06-18",
+      "max_date": "2026-10-18",
+      "with_game_id": 1182
+    },
+    {
+      "sport": "MLB",
+      "brief_type": "mlb_game",
+      "total_rows": 1128,
+      "min_date": "2026-06-16",
+      "max_date": "2026-11-11",
+      "with_game_id": 1068
+    },
+    {
+      "sport": "CFB",
+      "brief_type": "game_live",
+      "total_rows": 951,
+      "min_date": "2026-08-29",
+      "max_date": "2026-12-13",
+      "with_game_id": 951
+    },
+    {
+      "sport": "NHL",
+      "brief_type": "game_recap",
+      "total_rows": 947,
+      "min_date": "2026-09-19",
+      "max_date": "2026-12-14",
+      "with_game_id": 947
+    },
+    {
+      "sport": "CFB",
+      "brief_type": "pre_game",
+      "total_rows": 714,
+      "min_date": "2026-08-29",
+      "max_date": "2027-01-26",
+      "with_game_id": 714
+    },
+    {
+      "sport": "NHL",
+      "brief_type": "game_live",
+      "total_rows": 600,
+      "min_date": "2026-09-19",
+      "max_date": "2026-12-14",
+      "with_game_id": 600
+    },
+    {
+      "sport": "CFB",
+      "brief_type": "game_recap",
+      "total_rows": 598,
+      "min_date": "2026-08-29",
+      "max_date": "2026-12-13",
+      "with_game_id": 598
+    },
+    {
+      "sport": "NULL",
+      "brief_type": "slate",
+      "total_rows": 576,
+      "min_date": "2026-02-04",
+      "max_date": "2026-12-14",
+      "with_game_id": 0
+    },
+    {
+      "sport": "MLB",
+      "brief_type": "game_live",
+      "total_rows": 553,
+      "min_date": "2026-08-21",
+      "max_date": "2026-10-28",
+      "with_game_id": 553
+    },
+    {
+      "sport": "NHL",
+      "brief_type": "pre_game",
+      "total_rows": 523,
+      "min_date": "2026-09-19",
+      "max_date": "2026-12-15",
+      "with_game_id": 523
+    },
+    {
+      "sport": "MLB",
+      "brief_type": "night_owl",
+      "total_rows": 454,
+      "min_date": "2026-06-16",
+      "max_date": "2026-10-29",
+      "with_game_id": 448
+    },
+    {
+      "sport": "NBA",
+      "brief_type": "game_live",
+      "total_rows": 448,
+      "min_date": "2026-10-03",
+      "max_date": "2026-12-14",
+      "with_game_id": 448
+    },
+    {
+      "sport": "MLS",
+      "brief_type": "pre_game",
+      "total_rows": 315,
+      "min_date": "2026-07-22",
+      "max_date": "2026-12-13",
+      "with_game_id": 315
+    },
+    {
+      "sport": "FIFA World Cup",
+      "brief_type": "game_recap",
+      "total_rows": 307,
+      "min_date": "2026-06-18",
+      "max_date": "2026-11-24",
+      "with_game_id": 307
+    },
+    {
+      "sport": "EFL League One",
+      "brief_type": "night_owl",
+      "total_rows": 268,
+      "min_date": "2026-09-11",
+      "max_date": "2026-12-13",
+      "with_game_id": 268
+    },
+    {
+      "sport": "EFL Championship",
+      "brief_type": "night_owl",
+      "total_rows": 265,
+      "min_date": "2026-09-12",
+      "max_date": "2026-12-13",
+      "with_game_id": 265
+    },
+    {
+      "sport": "MLS",
+      "brief_type": "game_recap",
+      "total_rows": 254,
+      "min_date": "2026-07-16",
+      "max_date": "2026-12-12",
+      "with_game_id": 254
+    },
+    {
+      "sport": "MLS",
+      "brief_type": "game_live",
+      "total_rows": 243,
+      "min_date": "2026-08-22",
+      "max_date": "2026-12-12",
+      "with_game_id": 243
+    },
+    {
+      "sport": "NFL",
+      "brief_type": "game_live",
+      "total_rows": 238,
+      "min_date": "2026-08-21",
+      "max_date": "2026-12-14",
+      "with_game_id": 238
+    },
+    {
+      "sport": "MLB",
+      "brief_type": "game_brief",
+      "total_rows": 234,
+      "min_date": "2026-06-02",
+      "max_date": "2026-10-18",
+      "with_game_id": 234
+    },
+    {
+      "sport": "NBA",
+      "brief_type": "game_recap",
+      "total_rows": 231,
+      "min_date": "2026-10-03",
+      "max_date": "2026-12-13",
+      "with_game_id": 231
+    },
+    {
+      "sport": "EPL",
+      "brief_type": "night_owl",
+      "total_rows": 229,
+      "min_date": "2026-09-12",
+      "max_date": "2026-12-14",
+      "with_game_id": 229
+    },
+    {
+      "sport": "NFL",
+      "brief_type": "pre_game",
+      "total_rows": 210,
+      "min_date": "2026-08-14",
+      "max_date": "2026-12-15",
+      "with_game_id": 210
+    },
+    {
+      "sport": "WNBA",
+      "brief_type": "game_recap",
+      "total_rows": 204,
+      "min_date": "2026-06-18",
+      "max_date": "2026-10-31",
+      "with_game_id": 204
+    },
+    {
+      "sport": "NHL",
+      "brief_type": "night_owl",
+      "total_rows": 203,
+      "min_date": "2026-10-25",
+      "max_date": "2026-12-14",
+      "with_game_id": 203
+    },
+    {
+      "sport": "NFL",
+      "brief_type": "game_recap",
+      "total_rows": 201,
+      "min_date": "2026-08-13",
+      "max_date": "2026-12-13",
+      "with_game_id": 201
+    },
+    {
+      "sport": "La Liga",
+      "brief_type": "night_owl",
+      "total_rows": 190,
+      "min_date": "2026-09-11",
+      "max_date": "2026-12-14",
+      "with_game_id": 190
+    },
+    {
+      "sport": "La Liga",
+      "brief_type": "pre_game",
+      "total_rows": 162,
+      "min_date": "2026-08-15",
+      "max_date": "2026-12-14",
+      "with_game_id": 162
+    },
+    {
+      "sport": "La Liga",
+      "brief_type": "game_recap",
+      "total_rows": 161,
+      "min_date": "2026-08-15",
+      "max_date": "2026-12-13",
+      "with_game_id": 161
+    },
+    {
+      "sport": "UEFA Europa League",
+      "brief_type": "night_owl",
+      "total_rows": 158,
+      "min_date": "2026-10-15",
+      "max_date": "2026-12-11",
+      "with_game_id": 158
+    },
+    {
+      "sport": "La Liga",
+      "brief_type": "game_live",
+      "total_rows": 155,
+      "min_date": "2026-08-21",
+      "max_date": "2026-12-14",
+      "with_game_id": 155
+    },
+    {
+      "sport": "EPL",
+      "brief_type": "game_live",
+      "total_rows": 150,
+      "min_date": "2026-08-21",
+      "max_date": "2026-12-14",
+      "with_game_id": 150
+    },
+    {
+      "sport": "Serie A",
+      "brief_type": "game_live",
+      "total_rows": 150,
+      "min_date": "2026-08-22",
+      "max_date": "2026-12-14",
+      "with_game_id": 150
+    },
+    {
+      "sport": "EPL",
+      "brief_type": "game_recap",
+      "total_rows": 149,
+      "min_date": "2026-08-21",
+      "max_date": "2026-12-13",
+      "with_game_id": 149
+    },
+    {
+      "sport": "Serie A",
+      "brief_type": "game_recap",
+      "total_rows": 148,
+      "min_date": "2026-08-22",
+      "max_date": "2026-12-13",
+      "with_game_id": 148
+    },
+    {
+      "sport": "MLB",
+      "brief_type": "pre_game",
+      "total_rows": 147,
+      "min_date": "2026-07-18",
+      "max_date": "2026-10-29",
+      "with_game_id": 147
+    },
+    {
+      "sport": "Bundesliga",
+      "brief_type": "night_owl",
+      "total_rows": 142,
+      "min_date": "2026-08-29",
+      "max_date": "2026-12-13",
+      "with_game_id": 142
+    },
+    {
+      "sport": "FIFA World Cup",
+      "brief_type": "night_owl",
+      "total_rows": 137,
+      "min_date": "2026-06-16",
+      "max_date": "2026-07-20",
+      "with_game_id": 137
+    },
+    {
+      "sport": "NBA",
+      "brief_type": "pre_game",
+      "total_rows": 129,
+      "min_date": "2026-10-09",
+      "max_date": "2026-12-15",
+      "with_game_id": 129
+    },
+    {
+      "sport": "Ligue 1",
+      "brief_type": "game_live",
+      "total_rows": 126,
+      "min_date": "2026-08-21",
+      "max_date": "2026-12-13",
+      "with_game_id": 126
+    },
+    {
+      "sport": "Ligue 1",
+      "brief_type": "game_recap",
+      "total_rows": 126,
+      "min_date": "2026-08-21",
+      "max_date": "2026-12-13",
+      "with_game_id": 126
+    },
+    {
+      "sport": "Serie A",
+      "brief_type": "night_owl",
+      "total_rows": 126,
+      "min_date": "2026-09-12",
+      "max_date": "2026-12-14",
+      "with_game_id": 126
+    },
+    {
+      "sport": "Bundesliga",
+      "brief_type": "game_live",
+      "total_rows": 117,
+      "min_date": "2026-08-28",
+      "max_date": "2026-12-13",
+      "with_game_id": 117
+    },
+    {
+      "sport": "Bundesliga",
+      "brief_type": "game_recap",
+      "total_rows": 117,
+      "min_date": "2026-08-28",
+      "max_date": "2026-12-13",
+      "with_game_id": 117
+    },
+    {
+      "sport": "EFL League Two",
+      "brief_type": "night_owl",
+      "total_rows": 117,
+      "min_date": "2026-09-12",
+      "max_date": "2026-12-13",
+      "with_game_id": 117
+    },
+    {
+      "sport": "UEFA Europa League",
+      "brief_type": "game_live",
+      "total_rows": 108,
+      "min_date": "2026-09-16",
+      "max_date": "2026-12-10",
+      "with_game_id": 108
+    },
+    {
+      "sport": "UEFA Europa League",
+      "brief_type": "game_recap",
+      "total_rows": 108,
+      "min_date": "2026-09-16",
+      "max_date": "2026-12-10",
+      "with_game_id": 108
+    },
+    {
+      "sport": "UEFA Champions League",
+      "brief_type": "game_live",
+      "total_rows": 106,
+      "min_date": "2026-09-08",
+      "max_date": "2026-12-09",
+      "with_game_id": 106
+    },
+    {
+      "sport": "MLS",
+      "brief_type": "night_owl",
+      "total_rows": 102,
+      "min_date": "2026-07-17",
+      "max_date": "2026-12-13",
+      "with_game_id": 102
+    },
+    {
+      "sport": "EFL Trophy",
+      "brief_type": "game_recap",
+      "total_rows": 101,
+      "min_date": "2026-08-18",
+      "max_date": "2026-12-09",
+      "with_game_id": 101
+    },
+    {
+      "sport": "EFL Trophy",
+      "brief_type": "game_live",
+      "total_rows": 100,
+      "min_date": "2026-08-25",
+      "max_date": "2026-12-09",
+      "with_game_id": 100
+    },
+    {
+      "sport": "NBA",
+      "brief_type": "game_brief",
+      "total_rows": 100,
+      "min_date": "2026-05-20",
+      "max_date": "2026-12-13",
+      "with_game_id": 100
+    },
+    {
+      "sport": "UEFA Champions League",
+      "brief_type": "game_recap",
+      "total_rows": 99,
+      "min_date": "2026-09-08",
+      "max_date": "2026-12-09",
+      "with_game_id": 99
+    },
+    {
+      "sport": "MLB",
+      "brief_type": "narrative_context",
+      "total_rows": 98,
+      "min_date": "2026-07-01",
+      "max_date": "2026-08-29",
+      "with_game_id": 98
+    },
+    {
+      "sport": "NBA",
+      "brief_type": "night_owl",
+      "total_rows": 98,
+      "min_date": "2026-10-09",
+      "max_date": "2026-12-14",
+      "with_game_id": 98
+    },
+    {
+      "sport": "UEFA Europa Conference League",
+      "brief_type": "game_live",
+      "total_rows": 90,
+      "min_date": "2026-10-15",
+      "max_date": "2026-12-10",
+      "with_game_id": 90
+    },
+    {
+      "sport": "UEFA Europa Conference League",
+      "brief_type": "game_recap",
+      "total_rows": 90,
+      "min_date": "2026-10-15",
+      "max_date": "2026-12-10",
+      "with_game_id": 90
+    },
+    {
+      "sport": "EPL",
+      "brief_type": "epl_match",
+      "total_rows": 86,
+      "min_date": "2026-07-16",
+      "max_date": "2026-12-04",
+      "with_game_id": 70
+    },
+    {
+      "sport": "WNBA",
+      "brief_type": "game_live",
+      "total_rows": 82,
+      "min_date": "2026-08-21",
+      "max_date": "2026-10-31",
+      "with_game_id": 82
+    },
+    {
+      "sport": "AFL",
+      "brief_type": "game_brief",
+      "total_rows": 81,
+      "min_date": "2026-03-05",
+      "max_date": "2026-06-13",
+      "with_game_id": 81
+    },
+    {
+      "sport": "NHL",
+      "brief_type": "game_brief",
+      "total_rows": 79,
+      "min_date": "2026-05-23",
+      "max_date": "2026-12-12",
+      "with_game_id": 79
+    },
+    {
+      "sport": "EFL Cup",
+      "brief_type": "game_recap",
+      "total_rows": 78,
+      "min_date": "2026-08-08",
+      "max_date": "2026-10-29",
+      "with_game_id": 78
+    },
+    {
+      "sport": "Ligue 1",
+      "brief_type": "night_owl",
+      "total_rows": 77,
+      "min_date": "2026-09-12",
+      "max_date": "2026-12-13",
+      "with_game_id": 77
+    },
+    {
+      "sport": "UEFA Europa Conference League",
+      "brief_type": "night_owl",
+      "total_rows": 74,
+      "min_date": "2026-10-15",
+      "max_date": "2026-12-11",
+      "with_game_id": 74
+    },
+    {
+      "sport": "FIFA World Cup",
+      "brief_type": "wc_matchup",
+      "total_rows": 72,
+      "min_date": "2026-06-11",
+      "max_date": "2026-06-28",
+      "with_game_id": 72
+    },
+    {
+      "sport": "FIFA World Cup",
+      "brief_type": "narrative_context",
+      "total_rows": 63,
+      "min_date": "2026-06-11",
+      "max_date": "2026-07-06",
+      "with_game_id": 63
+    },
+    {
+      "sport": "MLS",
+      "brief_type": "game_brief",
+      "total_rows": 61,
+      "min_date": "2026-02-04",
+      "max_date": "2026-08-07",
+      "with_game_id": 61
+    },
+    {
+      "sport": "FA Cup",
+      "brief_type": "game_recap",
+      "total_rows": 60,
+      "min_date": "2026-11-07",
+      "max_date": "2026-12-07",
+      "with_game_id": 60
+    },
+    {
+      "sport": "FA Cup",
+      "brief_type": "game_live",
+      "total_rows": 58,
+      "min_date": "2026-11-07",
+      "max_date": "2026-12-07",
+      "with_game_id": 58
+    },
+    {
+      "sport": "EPL",
+      "brief_type": "pre_game",
+      "total_rows": 54,
+      "min_date": "2026-08-22",
+      "max_date": "2026-12-14",
+      "with_game_id": 54
+    },
+    {
+      "sport": "EFL Championship",
+      "brief_type": "game_recap",
+      "total_rows": 52,
+      "min_date": "2026-11-25",
+      "max_date": "2026-12-13",
+      "with_game_id": 52
+    },
+    {
+      "sport": "NULL",
+      "brief_type": "compound",
+      "total_rows": 50,
+      "min_date": "2026-07-04",
+      "max_date": "2026-12-13",
+      "with_game_id": 0
+    },
+    {
+      "sport": "EFL Championship",
+      "brief_type": "game_live",
+      "total_rows": 48,
+      "min_date": "2026-11-27",
+      "max_date": "2026-12-13",
+      "with_game_id": 48
+    },
+    {
+      "sport": "UEFA Europa Conference League Qualifying",
+      "brief_type": "game_recap",
+      "total_rows": 48,
+      "min_date": "2026-08-20",
+      "max_date": "2026-08-27",
+      "with_game_id": 48
+    },
+    {
+      "sport": "EFL Cup",
+      "brief_type": "game_live",
+      "total_rows": 47,
+      "min_date": "2026-08-25",
+      "max_date": "2026-10-29",
+      "with_game_id": 47
+    },
+    {
+      "sport": "PGA Tour",
+      "brief_type": "game_recap",
+      "total_rows": 45,
+      "min_date": "2026-06-21",
+      "max_date": "2026-12-13",
+      "with_game_id": 45
+    },
+    {
+      "sport": "EFL Cup",
+      "brief_type": "night_owl",
+      "total_rows": 43,
+      "min_date": "2026-08-08",
+      "max_date": "2026-08-27",
+      "with_game_id": 43
+    },
+    {
+      "sport": "Serie A",
+      "brief_type": "pre_game",
+      "total_rows": 40,
+      "min_date": "2026-08-22",
+      "max_date": "2026-12-14",
+      "with_game_id": 40
+    },
+    {
+      "sport": "EFL Championship",
+      "brief_type": "pre_game",
+      "total_rows": 37,
+      "min_date": "2026-11-29",
+      "max_date": "2026-12-13",
+      "with_game_id": 37
+    },
+    {
+      "sport": "EFL League One",
+      "brief_type": "game_live",
+      "total_rows": 37,
+      "min_date": "2026-11-26",
+      "max_date": "2026-12-12",
+      "with_game_id": 37
+    },
+    {
+      "sport": "EFL League One",
+      "brief_type": "game_recap",
+      "total_rows": 37,
+      "min_date": "2026-11-26",
+      "max_date": "2026-12-12",
+      "with_game_id": 37
+    },
+    {
+      "sport": "EFL League Two",
+      "brief_type": "game_live",
+      "total_rows": 37,
+      "min_date": "2026-11-28",
+      "max_date": "2026-12-12",
+      "with_game_id": 37
+    },
+    {
+      "sport": "EFL League Two",
+      "brief_type": "game_recap",
+      "total_rows": 37,
+      "min_date": "2026-11-28",
+      "max_date": "2026-12-12",
+      "with_game_id": 37
+    },
+    {
+      "sport": "MLS",
+      "brief_type": "epl_match",
+      "total_rows": 32,
+      "min_date": "2026-08-22",
+      "max_date": "2026-11-28",
+      "with_game_id": 0
+    },
+    {
+      "sport": "UEFA Champions League",
+      "brief_type": "pre_game",
+      "total_rows": 31,
+      "min_date": "2026-09-08",
+      "max_date": "2026-12-09",
+      "with_game_id": 31
+    },
+    {
+      "sport": "golf",
+      "brief_type": "game_brief",
+      "total_rows": 31,
+      "min_date": "2026-06-19",
+      "max_date": "2026-12-13",
+      "with_game_id": 31
+    },
+    {
+      "sport": "UEFA Europa League",
+      "brief_type": "pre_game",
+      "total_rows": 28,
+      "min_date": "2026-09-16",
+      "max_date": "2026-12-10",
+      "with_game_id": 28
+    },
+    {
+      "sport": "WNBA",
+      "brief_type": "pre_game",
+      "total_rows": 28,
+      "min_date": "2026-08-23",
+      "max_date": "2026-11-01",
+      "with_game_id": 28
+    },
+    {
+      "sport": "FA Cup",
+      "brief_type": "pre_game",
+      "total_rows": 27,
+      "min_date": "2026-11-07",
+      "max_date": "2026-12-07",
+      "with_game_id": 27
+    },
+    {
+      "sport": "CFL",
+      "brief_type": "night_owl",
+      "total_rows": 25,
+      "min_date": "2026-07-05",
+      "max_date": "2026-11-08",
+      "with_game_id": 25
+    },
+    {
+      "sport": "EFL League One",
+      "brief_type": "pre_game",
+      "total_rows": 25,
+      "min_date": "2026-12-01",
+      "max_date": "2026-12-12",
+      "with_game_id": 25
+    },
+    {
+      "sport": "EFL League Two",
+      "brief_type": "pre_game",
+      "total_rows": 25,
+      "min_date": "2026-12-01",
+      "max_date": "2026-12-12",
+      "with_game_id": 25
+    },
+    {
+      "sport": "UEFA Europa Conference League Qualifying",
+      "brief_type": "game_live",
+      "total_rows": 24,
+      "min_date": "2026-08-26",
+      "max_date": "2026-08-27",
+      "with_game_id": 24
+    },
+    {
+      "sport": "UEFA Europa League Qualifying",
+      "brief_type": "game_recap",
+      "total_rows": 24,
+      "min_date": "2026-08-20",
+      "max_date": "2026-08-27",
+      "with_game_id": 24
+    },
+    {
+      "sport": "wnba",
+      "brief_type": "pre_game",
+      "total_rows": 22,
+      "min_date": "2026-07-19",
+      "max_date": "2026-08-19",
+      "with_game_id": 22
+    },
+    {
+      "sport": "Bundesliga",
+      "brief_type": "pre_game",
+      "total_rows": 21,
+      "min_date": "2026-11-29",
+      "max_date": "2026-12-13",
+      "with_game_id": 21
+    },
+    {
+      "sport": "EFL Trophy",
+      "brief_type": "night_owl",
+      "total_rows": 21,
+      "min_date": "2026-09-22",
+      "max_date": "2026-12-08",
+      "with_game_id": 21
+    },
+    {
+      "sport": "Ligue 1",
+      "brief_type": "pre_game",
+      "total_rows": 21,
+      "min_date": "2026-11-29",
+      "max_date": "2026-12-13",
+      "with_game_id": 21
+    },
+    {
+      "sport": "UEFA Champions League",
+      "brief_type": "night_owl",
+      "total_rows": 21,
+      "min_date": "2026-10-14",
+      "max_date": "2026-12-09",
+      "with_game_id": 21
+    },
+    {
+      "sport": "CFB",
+      "brief_type": "night_owl",
+      "total_rows": 20,
+      "min_date": "2026-09-12",
+      "max_date": "2026-11-14",
+      "with_game_id": 20
+    },
+    {
+      "sport": "FIFA World Cup",
+      "brief_type": "game_brief",
+      "total_rows": 20,
+      "min_date": "2026-06-16",
+      "max_date": "2026-07-14",
+      "with_game_id": 20
+    },
+    {
+      "sport": "UEFA Europa Conference League",
+      "brief_type": "pre_game",
+      "total_rows": 18,
+      "min_date": "2026-12-10",
+      "max_date": "2026-12-10",
+      "with_game_id": 18
+    },
+    {
+      "sport": "WNBA",
+      "brief_type": "game_brief",
+      "total_rows": 18,
+      "min_date": "2026-05-22",
+      "max_date": "2026-07-16",
+      "with_game_id": 18
+    },
+    {
+      "sport": "FIFA World Cup",
+      "brief_type": "game_live",
+      "total_rows": 15,
+      "min_date": "2026-06-19",
+      "max_date": "2026-07-07",
+      "with_game_id": 15
+    },
+    {
+      "sport": "UEFA Europa League Qualifying",
+      "brief_type": "game_live",
+      "total_rows": 12,
+      "min_date": "2026-08-27",
+      "max_date": "2026-08-27",
+      "with_game_id": 12
+    },
+    {
+      "sport": "wnba",
+      "brief_type": "narrative_context",
+      "total_rows": 12,
+      "min_date": "2026-07-02",
+      "max_date": "2026-07-06",
+      "with_game_id": 12
+    },
+    {
+      "sport": "EFL Trophy",
+      "brief_type": "pre_game",
+      "total_rows": 11,
+      "min_date": "2026-12-08",
+      "max_date": "2026-12-09",
+      "with_game_id": 11
+    },
+    {
+      "sport": "PGA Tour",
+      "brief_type": "game_live",
+      "total_rows": 11,
+      "min_date": "2026-08-21",
+      "max_date": "2026-11-19",
+      "with_game_id": 11
+    },
+    {
+      "sport": "PGA Tour",
+      "brief_type": "pre_game",
+      "total_rows": 11,
+      "min_date": "2026-07-16",
+      "max_date": "2026-11-12",
+      "with_game_id": 11
+    },
+    {
+      "sport": "AFL",
+      "brief_type": "night_owl",
+      "total_rows": 10,
+      "min_date": "2026-06-18",
+      "max_date": "2026-08-23",
+      "with_game_id": 10
+    },
+    {
+      "sport": "EPL",
+      "brief_type": "game_brief",
+      "total_rows": 10,
+      "min_date": "2026-05-09",
+      "max_date": "2026-12-02",
+      "with_game_id": 10
+    },
+    {
+      "sport": "Bundesliga",
+      "brief_type": "epl_match",
+      "total_rows": 9,
+      "min_date": "2026-09-05",
+      "max_date": "2026-12-11",
+      "with_game_id": 0
+    },
+    {
+      "sport": "La Liga",
+      "brief_type": "epl_match",
+      "total_rows": 9,
+      "min_date": "2026-09-12",
+      "max_date": "2026-12-03",
+      "with_game_id": 0
+    },
+    {
+      "sport": "FIFA World Cup",
+      "brief_type": "bracket_delta",
+      "total_rows": 8,
+      "min_date": "2026-07-18",
+      "max_date": "2026-11-24",
+      "with_game_id": 8
+    },
+    {
+      "sport": "FIFA World Cup",
+      "brief_type": "standings_snapshot",
+      "total_rows": 8,
+      "min_date": "2026-06-16",
+      "max_date": "2026-06-16",
+      "with_game_id": 8
+    },
+    {
+      "sport": "Ligue 1",
+      "brief_type": "epl_match",
+      "total_rows": 8,
+      "min_date": "2026-09-21",
+      "max_date": "2026-12-13",
+      "with_game_id": 0
+    },
+    {
+      "sport": "UEFA Champions League",
+      "brief_type": "epl_match",
+      "total_rows": 8,
+      "min_date": "2026-10-14",
+      "max_date": "2026-12-10",
+      "with_game_id": 0
+    },
+    {
+      "sport": "UEFA Champions League Qualifying",
+      "brief_type": "game_live",
+      "total_rows": 7,
+      "min_date": "2026-08-25",
+      "max_date": "2026-08-26",
+      "with_game_id": 7
+    },
+    {
+      "sport": "UEFA Champions League Qualifying",
+      "brief_type": "game_recap",
+      "total_rows": 7,
+      "min_date": "2026-08-25",
+      "max_date": "2026-08-26",
+      "with_game_id": 7
+    },
+    {
+      "sport": "wnba",
+      "brief_type": "game_recap",
+      "total_rows": 6,
+      "min_date": "2026-08-23",
+      "max_date": "2026-10-29",
+      "with_game_id": 6
+    },
+    {
+      "sport": "EFL Championship",
+      "brief_type": "epl_match",
+      "total_rows": 5,
+      "min_date": "2026-09-20",
+      "max_date": "2026-12-07",
+      "with_game_id": 0
+    },
+    {
+      "sport": "Serie A",
+      "brief_type": "epl_match",
+      "total_rows": 5,
+      "min_date": "2026-10-16",
+      "max_date": "2026-12-14",
+      "with_game_id": 0
+    },
+    {
+      "sport": "NULL",
+      "brief_type": "epl_match",
+      "total_rows": 4,
+      "min_date": "2026-08-21",
+      "max_date": "2026-09-06",
+      "with_game_id": 0
+    },
+    {
+      "sport": "UEFA Champions League",
+      "brief_type": "game_brief",
+      "total_rows": 4,
+      "min_date": "2026-10-14",
+      "max_date": "2026-11-04",
+      "with_game_id": 4
+    },
+    {
+      "sport": "UEFA Europa Conference League Qualifying",
+      "brief_type": "pre_game",
+      "total_rows": 4,
+      "min_date": "2026-08-20",
+      "max_date": "2026-08-27",
+      "with_game_id": 4
+    },
+    {
+      "sport": "UEFA Europa League Qualifying",
+      "brief_type": "pre_game",
+      "total_rows": 4,
+      "min_date": "2026-08-20",
+      "max_date": "2026-08-27",
+      "with_game_id": 4
+    },
+    {
+      "sport": "MLS",
+      "brief_type": "debrief",
+      "total_rows": 3,
+      "min_date": "2026-05-20",
+      "max_date": "2026-05-20",
+      "with_game_id": 3
+    },
+    {
+      "sport": "NBA",
+      "brief_type": "series_preview",
+      "total_rows": 3,
+      "min_date": "2026-06-16",
+      "max_date": "2026-06-18",
+      "with_game_id": 3
+    },
+    {
+      "sport": "PGA Tour",
+      "brief_type": "game_brief",
+      "total_rows": 3,
+      "min_date": "2026-06-29",
+      "max_date": "2026-07-03",
+      "with_game_id": 3
+    },
+    {
+      "sport": "UEFA Europa League",
+      "brief_type": "epl_match",
+      "total_rows": 3,
+      "min_date": "2026-09-16",
+      "max_date": "2026-09-18",
+      "with_game_id": 0
+    },
+    {
+      "sport": "WNBA",
+      "brief_type": "wnba_game",
+      "total_rows": 3,
+      "min_date": "2026-06-21",
+      "max_date": "2026-06-22",
+      "with_game_id": 3
+    },
+    {
+      "sport": "Billie Jean King Cup · hard",
+      "brief_type": "night_owl",
+      "total_rows": 2,
+      "min_date": "2026-11-21",
+      "max_date": "2026-11-22",
+      "with_game_id": 0
+    },
+    {
+      "sport": "EFL Trophy",
+      "brief_type": "game_brief",
+      "total_rows": 2,
+      "min_date": "2026-11-24",
+      "max_date": "2026-11-24",
+      "with_game_id": 2
+    },
+    {
+      "sport": "FIFA World Cup",
+      "brief_type": "pre_game",
+      "total_rows": 2,
+      "min_date": "2026-07-18",
+      "max_date": "2026-07-19",
+      "with_game_id": 2
+    },
+    {
+      "sport": "Ligue 1",
+      "brief_type": "game_brief",
+      "total_rows": 2,
+      "min_date": "2026-05-13",
+      "max_date": "2026-05-13",
+      "with_game_id": 2
+    },
+    {
+      "sport": "NFL",
+      "brief_type": "night_owl",
+      "total_rows": 2,
+      "min_date": "2026-09-28",
+      "max_date": "2026-09-28",
+      "with_game_id": 2
+    },
+    {
+      "sport": "UEFA Europa Conference League",
+      "brief_type": "epl_match",
+      "total_rows": 2,
+      "min_date": "2026-10-22",
+      "max_date": "2026-11-04",
+      "with_game_id": 0
+    },
+    {
+      "sport": "WNBA",
+      "brief_type": "debrief",
+      "total_rows": 2,
+      "min_date": "2026-05-20",
+      "max_date": "2026-05-20",
+      "with_game_id": 2
+    },
+    {
+      "sport": "NULL",
+      "brief_type": "game_recap",
+      "total_rows": 1,
+      "min_date": "2026-07-16",
+      "max_date": "2026-07-16",
+      "with_game_id": 1
+    },
+    {
+      "sport": "Bundesliga",
+      "brief_type": "game_brief",
+      "total_rows": 1,
+      "min_date": "2026-11-20",
+      "max_date": "2026-11-20",
+      "with_game_id": 1
+    },
+    {
+      "sport": "CFB",
+      "brief_type": "game_brief",
+      "total_rows": 1,
+      "min_date": "2026-12-13",
+      "max_date": "2026-12-13",
+      "with_game_id": 1
+    },
+    {
+      "sport": "La Liga",
+      "brief_type": "game_brief",
+      "total_rows": 1,
+      "min_date": "2026-11-20",
+      "max_date": "2026-11-20",
+      "with_game_id": 1
+    },
+    {
+      "sport": "NBA",
+      "brief_type": "debrief",
+      "total_rows": 1,
+      "min_date": "2026-05-20",
+      "max_date": "2026-05-20",
+      "with_game_id": 1
+    },
+    {
+      "sport": "NBA",
+      "brief_type": "narrative_context",
+      "total_rows": 1,
+      "min_date": "2026-06-03",
+      "max_date": "2026-06-03",
+      "with_game_id": 1
+    },
+    {
+      "sport": "NBA",
+      "brief_type": "stakes",
+      "total_rows": 1,
+      "min_date": "2026-06-16",
+      "max_date": "2026-06-16",
+      "with_game_id": 1
+    },
+    {
+      "sport": "NFL",
+      "brief_type": "game_brief",
+      "total_rows": 1,
+      "min_date": "2026-09-28",
+      "max_date": "2026-09-28",
+      "with_game_id": 1
+    },
+    {
+      "sport": "NHL",
+      "brief_type": "narrative_context",
+      "total_rows": 1,
+      "min_date": "2026-06-03",
+      "max_date": "2026-06-03",
+      "with_game_id": 1
+    },
+    {
+      "sport": "UEFA Europa League",
+      "brief_type": "debrief",
+      "total_rows": 1,
+      "min_date": "2026-05-20",
+      "max_date": "2026-05-20",
+      "with_game_id": 1
+    },
+    {
+      "sport": "nhl",
+      "brief_type": "game_recap",
+      "total_rows": 1,
+      "min_date": "2026-12-07",
+      "max_date": "2026-12-07",
+      "with_game_id": 1
+    }
+  ]
+}

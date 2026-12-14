@@ -1,0 +1,42 @@
+=== ARCHIVE COVERAGE CENSUS (2026-12-14T18:34:45.047Z) ===
+Totals: regular=7723, postseason=344, cbb=713, briefs=18176
+
+--- regular_season_games by sport ---
+MLB: 1358 rows (2026-05-25..2026-10-28, 133d) | espn=1358 scores=1333 drama_peak=1333 drama_arc=1333 open_odds=1255 close_odds=1154
+CFB: 903 rows (2026-08-29..2026-12-12, 61d) | espn=903 scores=903 drama_peak=903 drama_arc=903 open_odds=846 close_odds=846
+MLS: 754 rows (2026-03-07..2026-12-12, 72d) | espn=338 scores=330 drama_peak=330 drama_arc=330 open_odds=507 close_odds=386
+NHL: 637 rows (2026-09-19..2026-12-14, 83d) | espn=637 scores=632 drama_peak=632 drama_arc=632 open_odds=526 close_odds=523
+NBA: 455 rows (2026-10-03..2026-12-14, 67d) | espn=455 scores=444 drama_peak=444 drama_arc=444 open_odds=379 close_odds=368
+UEFA Champions League: 297 rows (2025-09-16..2026-12-09, 46d) | espn=297 scores=297 drama_peak=297 drama_arc=297 open_odds=91 close_odds=91
+UEFA Europa League: 297 rows (2025-09-24..2026-12-10, 28d) | espn=297 scores=297 drama_peak=297 drama_arc=297 open_odds=0 close_odds=0
+WNBA: 263 rows (2026-05-19..2026-10-31, 104d) | espn=249 scores=247 drama_peak=247 drama_arc=247 open_odds=220 close_odds=216
+NFL: 256 rows (2026-08-13..2026-12-14, 55d) | espn=256 scores=255 drama_peak=255 drama_arc=255 open_odds=208 close_odds=207
+EFL Championship: 252 rows (2026-08-14..2026-12-13, 52d) | espn=252 scores=252 drama_peak=252 drama_arc=252 open_odds=36 close_odds=36
+UEFA Europa Conference League: 243 rows (2025-10-02..2026-12-10, 21d) | espn=243 scores=243 drama_peak=243 drama_arc=243 open_odds=0 close_odds=0
+EFL League Two: 225 rows (2026-08-15..2026-12-12, 25d) | espn=225 scores=225 drama_peak=225 drama_arc=225 open_odds=25 close_odds=25
+EFL League One: 216 rows (2026-08-15..2026-12-12, 36d) | espn=216 scores=216 drama_peak=216 drama_arc=216 open_odds=24 close_odds=25
+EPL: 176 rows (2026-05-09..2026-12-14, 51d) | espn=176 scores=175 drama_peak=175 drama_arc=175 open_odds=176 close_odds=134
+La Liga: 174 rows (2026-05-24..2026-12-14, 70d) | espn=170 scores=167 drama_peak=167 drama_arc=167 open_odds=164 close_odds=150
+Serie A: 150 rows (2026-08-22..2026-12-14, 52d) | espn=150 scores=148 drama_peak=148 drama_arc=148 open_odds=150 close_odds=128
+golf: 142 rows (2026-06-19..2026-12-14, 104d) | espn=135 scores=0 drama_peak=142 drama_arc=142 open_odds=0 close_odds=0
+AFL: 138 rows (2026-03-05..2026-07-03, 71d) | espn=138 scores=138 drama_peak=138 drama_arc=138 open_odds=62 close_odds=62
+Ligue 1: 128 rows (2026-05-13..2026-12-13, 46d) | espn=128 scores=128 drama_peak=128 drama_arc=128 open_odds=128 close_odds=110
+Bundesliga: 117 rows (2026-08-28..2026-12-13, 39d) | espn=117 scores=117 drama_peak=117 drama_arc=117 open_odds=117 close_odds=117
+EFL Trophy: 109 rows (2026-08-18..2026-12-09, 18d) | espn=109 scores=107 drama_peak=107 drama_arc=107 open_odds=0 close_odds=0
+FIFA World Cup: 103 rows (2026-06-11..2026-07-19, 34d) | espn=103 scores=103 drama_peak=103 drama_arc=103 open_odds=8 close_odds=21
+EFL Cup: 81 rows (2026-08-07..2026-10-29, 15d) | espn=81 scores=81 drama_peak=81 drama_arc=81 open_odds=81 close_odds=81
+FA Cup: 60 rows (2026-11-06..2026-12-07, 8d) | espn=60 scores=60 drama_peak=60 drama_arc=60 open_odds=0 close_odds=0
+CFL: 53 rows (2026-06-05..2026-11-15, 34d) | espn=53 scores=53 drama_peak=53 drama_arc=53 open_odds=53 close_odds=53
+UEFA Europa Conference League Qualifying: 48 rows (2026-08-20..2026-08-27, 3d) | espn=48 scores=48 drama_peak=48 drama_arc=48 open_odds=0 close_odds=0
+PGA Tour: 27 rows (2026-06-26..2026-11-13, 25d) | espn=27 scores=26 drama_peak=26 drama_arc=26 open_odds=0 close_odds=0
+UEFA Europa League Qualifying: 24 rows (2026-08-20..2026-08-27, 2d) | espn=24 scores=24 drama_peak=24 drama_arc=24 open_odds=0 close_odds=0
+wnba: 23 rows (2026-07-15..2026-10-29, 16d) | espn=23 scores=23 drama_peak=23 drama_arc=23 open_odds=14 close_odds=0
+UEFA Champions League Qualifying: 11 rows (2026-08-19..2026-08-26, 3d) | espn=11 scores=11 drama_peak=11 drama_arc=11 open_odds=0 close_odds=0
+IPL: 2 rows (2026-05-09..2026-05-11, 2d) | espn=0 scores=0 drama_peak=0 drama_arc=0 open_odds=1 close_odds=1
+AFLW: 1 rows (2026-11-27..2026-11-27, 1d) | espn=1 scores=1 drama_peak=1 drama_arc=1 open_odds=0 close_odds=0
+
+--- postseason_games by sport ---
+MLS: 312 rows (2026-02-04..2026-12-19, 75d) | espn=0 scores=259
+NBA: 15 rows (2026-05-20..2026-06-20, 15d) | espn=0 scores=11
+NHL: 15 rows (2026-05-17..2026-06-15, 14d) | espn=0 scores=13
+UFL: 2 rows (2026-05-25..2026-05-30, 2d) | espn=0 scores=0
