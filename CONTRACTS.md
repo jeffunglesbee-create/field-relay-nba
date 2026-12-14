@@ -2332,3 +2332,61 @@ slug (the only three the route serves): uefa.champions | uefa.europa | uefa.euro
   registry and was not separately probed. `/bsd/events/season?league_id=L&season=2026` answers `count` 0 for L = 1, 7, 18 and 83. A caller that needs
   a league's matches for a day uses `/bsd/events/by-date` with `league_id`; `scripts/soccer-player-crosscheck.js` was repaired to do so (`feb3fef`).
 - The BSD names are from the capture of 2026-12-04; a new `bsdLeagueId` is read from a fresh BSD league listing, not copied from this table.
+
+## Game Intelligence Object (`GIO v1`, `field-laboratory` assembled, pull-only, ADR-002 compliant)
+
+Canonical per-game factual intelligence contract. Assembled in `field-laboratory` (`scripts/gio-lib.mjs`) from relay pull routes (`/v2/games`, `/context/game/{id}`, `/espn-summary/...`, and sport-specific R2 stats) without proprietary watch-value/drama judgments (`ADR-002 / Rule F`).
+
+```jsonc
+{
+  "schema": "field.gio.v1",
+  "id": "espn:401910098",               // canonical relay FieldGame id
+  "archiveId": "NBA_2026-12-13_e401910098", // ARCHIVE_DB id when resolved, else null
+  "espnEventId": "401910098",
+  "sport": "nba",
+  "league": "NBA",
+  "state": "pre | live | final",
+  "start": "2026-12-13T20:00Z",
+  "venue": {
+    "name": "Barclays Center",
+    "city": "Brooklyn",
+    "state": "NY",
+    "indoor": true
+  },
+  "broadcast": {
+    "streams": [{ "label": "DAZN (YES)", "market": "Home", "type": "Streaming" }],
+    "hasOta": false
+  },
+  "competitors": {
+    "away": { "name": "Boston Celtics", "abbr": "BOS", "score": 115, "linescores": [23, 24, 44, 24] },
+    "home": { "name": "Brooklyn Nets", "abbr": "BKN", "score": 105, "linescores": [29, 26, 22, 28] }
+  },
+  "market": {
+    "provider": "DraftKings",
+    "details": "BOS -7.5",
+    "overUnder": 213.5,
+    "moneyline": { "away": -316, "home": 255 },
+    "impliedWinProb": { "away": 0.728, "home": 0.272, "draw": null }
+  },
+  "leaders": [
+    { "category": "points", "player": "...", "teamAbbr": "BOS", "displayValue": "..." }
+  ],
+  "context": {
+    "brief": null,                      // factual brief text from ARCHIVE_DB when available
+    "injuriesCount": { "away": 0, "home": 0 },
+    "seasonSeriesSummary": null         // factual series string when available
+  },
+  "provenance": {
+    "assembledAt": "2026-12-14T17:20:00Z",
+    "sources": {
+      "slate": "ok | unavailable",
+      "context": "ok | not_archived | unavailable",
+      "summary": "ok | unavailable"
+    }
+  }
+}
+```
+
+- **No silent empty masking:** `provenance.sources.*` explicitly distinguishes `ok`, `not_archived` (`resolved: false` on `/context/game/{id}`), and `unavailable` (upstream/network failure).
+- **Consumer:** `jubilant-bassoon` (`prototype.html` Story Portal GIO view).
+
