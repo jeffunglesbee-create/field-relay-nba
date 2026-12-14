@@ -1,0 +1,63 @@
+{
+  "ts": "2026-12-14T11:03:51.453Z",
+  "verdict": {
+    "code": 0,
+    "word": "INCONCLUSIVE",
+    "text": "0 CFB rows are dated 2026-12-14, so 0 off-day rows says nothing (a day with no CFB games reads the same)"
+  },
+  "sport": "CFB",
+  "date": "2026-12-14",
+  "perDate": [
+    {
+      "date": "2026-12-13",
+      "n": 50,
+      "first_created": "2026-12-13 10:00:24",
+      "last_created": "2026-12-13 10:00:52"
+    },
+    {
+      "date": "2026-12-12",
+      "n": 1,
+      "first_created": "2026-12-12 10:01:39",
+      "last_created": "2026-12-12 10:01:39"
+    },
+    {
+      "date": "2026-12-05",
+      "n": 5,
+      "first_created": "2026-12-05 10:00:54",
+      "last_created": "2026-12-05 10:00:56"
+    },
+    {
+      "date": "2026-12-04",
+      "n": 5,
+      "first_created": "2026-12-04 10:00:34",
+      "last_created": "2026-12-04 10:00:36"
+    },
+    {
+      "date": "2026-11-28",
+      "n": 53,
+      "first_created": "2026-11-28 10:00:43",
+      "last_created": "2026-11-28 10:00:56"
+    },
+    {
+      "date": "2026-11-27",
+      "n": 13,
+      "first_created": "2026-11-27 10:00:40",
+      "last_created": "2026-11-27 10:00:46"
+    }
+  ],
+  "offOnDate": 0,
+  "mismatches": {
+    "regular_season_games": [
+      {
+        "date": "2026-12-13",
+        "sport": "CFB",
+        "n": 50
+      }
+    ],
+    "postseason_games": []
+  },
+  "examined": {
+    "regular_season_games": 1801,
+    "postseason_games": 0
+  }
+}
