@@ -1,0 +1,48 @@
+name: Read off-day archive rows
+
+# Dispatch-only, read-only (SELECT through /d1/execute). For one sport label and one date: how many rows does the archive hold, and how many are dated on a day other than the
+# Eastern day of their own start_time? Plus the same mismatch scan over both game tables since 2026-11-02, golf and PGA Tour exempt, with its denominator printed
+# (scripts/read-offday-archive-rows.mjs). Written for docs/CC-CMD-2026-12-13-cfb-bowl-slate-archived-under-one-date.md, Task 1's writer done condition: after the
+# 2026-12-14 10:00Z pass, did any CFB row land off its day? The session's Cloudflare connector needed a sign-in on 2026-12-14, so the read runs here instead.
+# Exit 1 only on a measured off-day row on the date asked; a date with no rows reads INCONCLUSIVE, not a pass.
+
+on:
+  workflow_dispatch:
+    inputs:
+      sport:
+        description: 'Sport label, exactly as stored (e.g. CFB)'
+        required: true
+        default: 'CFB'
+      date:
+        description: 'The archive date to check, YYYY-MM-DD'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: The reader can still fail (self-test, then its mutation harness)
+        run: |
+          node scripts/read-offday-archive-rows.mjs --self-test
+          node scripts/mutate-read-offday-archive-rows.mjs
+      - name: Read the archive
+        env:
+          RELAY_SHARED_SECRET: ${{ secrets.RELAY_SHARED_SECRET }}
+          SPORT: ${{ inputs.sport }}
+          DAY: ${{ inputs.date }}
+        run: node scripts/read-offday-archive-rows.mjs --sport "$SPORT" --date "$DAY"
+      - name: Commit the reading
+        if: always()
+        run: |
+          PROBE_AUTHOR_NAME="FIELD CI" \
+          PROBE_AUTHOR_EMAIL="claude@field.dev" \
+          PROBE_PATHS='outbox/offday-archive-rows-*.json' \
+          bash scripts/probe-commit-retry.sh "probe: off-day archive rows"
