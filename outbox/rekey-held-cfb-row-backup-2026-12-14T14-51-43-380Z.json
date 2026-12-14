@@ -1,0 +1,64 @@
+{
+  "ts": "2026-12-14T14:51:44.832Z",
+  "table": "regular_season_games",
+  "oldId": "CFB_2026-12-13_e401874421",
+  "newId": "CFB_2026-12-12_e401874421",
+  "briefId": "game_brief_CFB_CFB_2026-12-13_e401874421_2026-12-13",
+  "row": {
+    "id": "CFB_2026-12-13_e401874421",
+    "sport": "CFB",
+    "league": "CFB",
+    "date": "2026-12-13",
+    "home": "SC State",
+    "away": "Prairie View",
+    "home_score": 34,
+    "away_score": 51,
+    "venue": "Mercedes-Benz Stadium",
+    "streams": null,
+    "note": "Cricket Celebration Bowl",
+    "tags": null,
+    "crew": null,
+    "local_note": null,
+    "created_at": "2026-12-13 10:00:24",
+    "opening_odds": null,
+    "closing_odds": null,
+    "drama_peak": 0,
+    "drama_arc": "null",
+    "espn_event_id": "401874421",
+    "went_to_ot": null,
+    "finalized_at": "2026-12-13 10:00:24",
+    "start_time": "2026-12-12T17:00Z",
+    "importance": null,
+    "inplay_odds": null,
+    "bsd_event_id": null,
+    "home_team_id": "2569",
+    "away_team_id": "2504",
+    "phase": "post-season"
+  },
+  "brief": {
+    "id": "game_brief_CFB_CFB_2026-12-13_e401874421_2026-12-13",
+    "date": "2026-12-13",
+    "brief_type": "game_brief",
+    "sport": "CFB",
+    "game_id": "CFB_2026-12-13_e401874421",
+    "brief_text": "Prairie View 51, SC State 34\n\nPrairie View walked into Mercedes-Benz Stadium and simply overpowered SC State, turning what could've been competitive into a 17-point rout. The Panthers' offense was relentless—51 points in a neutral venue is a statement—while the Bulldogs' defense couldn't find a rhythm. This wasn't about one play or one quarter. It was about one team showing up ready and the other hoping to keep pace. December 13th will be remembered less for the final score than for the gap between what Prairie View brought and what SC State could answer.",
+    "model": "gemini-3.1-flash-lite",
+    "quality_score": 187,
+    "context_hash": null,
+    "word_count": 94,
+    "created_at": "2026-12-14 03:00:55",
+    "source": "backfill",
+    "scoring_version": null,
+    "updated_at": null
+  },
+  "briefList": [
+    {
+      "id": "game_brief_CFB_CFB_2026-12-13_e401874421_2026-12-13",
+      "game_id": "CFB_2026-12-13_e401874421"
+    },
+    {
+      "id": "game_recap_cfb_401874421",
+      "game_id": "401874421"
+    }
+  ]
+}

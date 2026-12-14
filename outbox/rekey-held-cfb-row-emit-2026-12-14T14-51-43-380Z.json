@@ -1,0 +1,17 @@
+{
+  "ts": "2026-12-14T14:51:44.833Z",
+  "code": 0,
+  "lines": [
+    "the row: CFB_2026-12-13_e401874421 Prairie View 51, SC State 34, \"Cricket Celebration Bowl\", start_time 2026-12-12T17:00Z, finalised 2026-12-13 10:00:24, created 2026-12-13 10:00:24, phase post-season",
+    "the target CFB_2026-12-12_e401874421: 0 rows; other regular_season_games rows of ESPN event 401874421: 0; postseason_games rows under either id: 0",
+    "briefs that carry the event: game_brief_CFB_CFB_2026-12-13_e401874421_2026-12-13 (game_id CFB_2026-12-13_e401874421); game_recap_cfb_401874421 (game_id 401874421)",
+    "rows whose game_id carries the event, in the other tables: change_log 0, game_thread_notes 0, odds_history 0",
+    "the transaction: 5 statements, 1085 bytes, sha256 ce83f37a90b005da9eae5ed45494b7d98ba6daca64c8828efa5e3179c6078586",
+    "emitted: backup outbox/rekey-held-cfb-row-backup-2026-12-14T14-51-43-380Z.json, transaction outbox/rekey-held-cfb-row-transaction-2026-12-14T14-51-43-380Z.sql; a holder of a D1-capable credential sends that exact text in ONE call, then --verify reads the result back"
+  ],
+  "mode": "emit",
+  "applied": false,
+  "sha256": "ce83f37a90b005da9eae5ed45494b7d98ba6daca64c8828efa5e3179c6078586",
+  "backupPath": "outbox/rekey-held-cfb-row-backup-2026-12-14T14-51-43-380Z.json",
+  "sqlPath": "outbox/rekey-held-cfb-row-transaction-2026-12-14T14-51-43-380Z.sql"
+}

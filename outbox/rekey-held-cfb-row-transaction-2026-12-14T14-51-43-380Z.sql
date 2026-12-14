@@ -1,0 +1,5 @@
+UPDATE regular_season_games SET id = 'CFB_2026-12-12_e401874421', date = '2026-12-12' WHERE id = 'CFB_2026-12-13_e401874421' AND sport = 'CFB' AND date = '2026-12-13' AND espn_event_id = '401874421' AND start_time = '2026-12-12T17:00Z' AND home_score = 34 AND away_score = 51 AND finalized_at = '2026-12-13 10:00:24';
+SELECT CASE WHEN changes() = 1 THEN 'ok' ELSE json('{') END AS games_guard;
+UPDATE briefs SET game_id = 'CFB_2026-12-12_e401874421' WHERE id = 'game_brief_CFB_CFB_2026-12-13_e401874421_2026-12-13' AND game_id = 'CFB_2026-12-13_e401874421' AND brief_type = 'game_brief' AND sport = 'CFB' AND date = '2026-12-13';
+SELECT CASE WHEN changes() = 1 THEN 'ok' ELSE abs(-9223372036854775807 - 1) END AS brief_guard;
+SELECT CASE WHEN (SELECT COUNT(*) FROM regular_season_games WHERE id = 'CFB_2026-12-12_e401874421' AND date = '2026-12-12') = 1 AND (SELECT COUNT(*) FROM briefs WHERE game_id = 'CFB_2026-12-12_e401874421') = 1 AND (SELECT COUNT(*) FROM briefs WHERE game_id = 'CFB_2026-12-13_e401874421') = 0 THEN 'ok' ELSE json_extract('{}', 'bad-path') END AS written_guard
