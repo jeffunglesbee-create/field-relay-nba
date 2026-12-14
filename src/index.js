@@ -11775,6 +11775,17 @@ export default {
                 }
             }
 
+            // /bsd/events/:id/metadata → BSD /api/v2/events/:id/metadata/
+            // Kit colours (jerseys.{home,away}.{player,GK}.{base,sleeve,number,type,real}), funfacts, ai_preview.
+            const metadataM = pathname.match(/^\/bsd\/events\/(\d+)\/metadata$/);
+            if (metadataM) {
+                const r = await fetch(`${BSD_BASE}/api/v2/events/${metadataM[1]}/metadata/`,
+                    { headers: bsdHeaders });
+                return new Response(await r.text(), { status: r.status,
+                    headers: { 'Content-Type': 'application/json',
+                               'Cache-Control': r.ok ? 'public, max-age=300' : 'no-store', ...CORS } });
+            }
+
             // /bsd/events/:id/odds → BSD /api/v2/events/:id/odds/comparison/
             const oddsM = pathname.match(/^\/bsd\/events\/(\d+)\/odds$/);
             if (oddsM) {
