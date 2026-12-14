@@ -1,0 +1,32 @@
+{
+  "ts": "2026-12-14T14:34:48.589Z",
+  "code": 1,
+  "lines": [
+    "the row: CFB_2026-12-13_e401874421 Prairie View 51, SC State 34, \"Cricket Celebration Bowl\", start_time 2026-12-12T17:00Z, finalised 2026-12-13 10:00:24, created 2026-12-13 10:00:24, phase post-season",
+    "the target CFB_2026-12-12_e401874421: 0 rows; other regular_season_games rows of ESPN event 401874421: 0; postseason_games rows under either id: 0",
+    "rows that name CFB_2026-12-13_e401874421 (game_id): briefs 1, change_log 0, game_thread_notes 0, odds_history 0; rows that name CFB_2026-12-12_e401874421: briefs 0, change_log 0, game_thread_notes 0, odds_history 0",
+    "REFUSED: 1 problem(s), nothing was written:",
+    "  briefs holds 1 rows that name CFB_2026-12-13_e401874421; a UPDATE of the games row alone would orphan them and the owner's word does not name them"
+  ],
+  "mode": "plan",
+  "applied": false,
+  "problems": [
+    "briefs holds 1 rows that name CFB_2026-12-13_e401874421; a UPDATE of the games row alone would orphan them and the owner's word does not name them"
+  ],
+  "around": {
+    "otherEvent": 0,
+    "postseason": 0,
+    "refsOld": {
+      "briefs": 1,
+      "change_log": 0,
+      "game_thread_notes": 0,
+      "odds_history": 0
+    },
+    "refsNew": {
+      "briefs": 0,
+      "change_log": 0,
+      "game_thread_notes": 0,
+      "odds_history": 0
+    }
+  }
+}
