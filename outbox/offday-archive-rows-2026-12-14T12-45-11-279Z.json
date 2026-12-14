@@ -1,0 +1,63 @@
+{
+  "ts": "2026-12-14T12:45:11.280Z",
+  "verdict": {
+    "code": 1,
+    "word": "REFUTED",
+    "text": "1 of 1 CFB rows dated 2026-12-13 are off the Eastern day of their own start_time"
+  },
+  "sport": "CFB",
+  "date": "2026-12-13",
+  "perDate": [
+    {
+      "date": "2026-12-13",
+      "n": 1,
+      "first_created": "2026-12-13 10:00:24",
+      "last_created": "2026-12-13 10:00:24"
+    },
+    {
+      "date": "2026-12-12",
+      "n": 1,
+      "first_created": "2026-12-12 10:01:39",
+      "last_created": "2026-12-12 10:01:39"
+    },
+    {
+      "date": "2026-12-05",
+      "n": 5,
+      "first_created": "2026-12-05 10:00:54",
+      "last_created": "2026-12-05 10:00:56"
+    },
+    {
+      "date": "2026-12-04",
+      "n": 5,
+      "first_created": "2026-12-04 10:00:34",
+      "last_created": "2026-12-04 10:00:36"
+    },
+    {
+      "date": "2026-11-28",
+      "n": 53,
+      "first_created": "2026-11-28 10:00:43",
+      "last_created": "2026-11-28 10:00:56"
+    },
+    {
+      "date": "2026-11-27",
+      "n": 13,
+      "first_created": "2026-11-27 10:00:40",
+      "last_created": "2026-11-27 10:00:46"
+    }
+  ],
+  "offOnDate": 1,
+  "mismatches": {
+    "regular_season_games": [
+      {
+        "date": "2026-12-13",
+        "sport": "CFB",
+        "n": 1
+      }
+    ],
+    "postseason_games": []
+  },
+  "examined": {
+    "regular_season_games": 1752,
+    "postseason_games": 0
+  }
+}
