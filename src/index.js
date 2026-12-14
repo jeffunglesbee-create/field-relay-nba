@@ -2,6 +2,7 @@
 // Built May 31 2026 — Workers Plus active.
 // See src/game-do.js for full ADR-002/RUWT compliance documentation.
 import { GameDO } from './game-do.js';
+import { handleV2GioRoute } from './gio-v1.js';
 import { ARCHIVE_SPORT_TO_ODDS_KEY, archiveSportToOddsKey, cronSportLeagueToOddsKey } from './odds-sport-keys.js';
 import { readQuotaHeader } from './budget-helpers.js';
 import { oddsDigest, reachableCollisions as reachableOf } from './collision-reach.js';
@@ -14962,6 +14963,7 @@ export default {
         // /v2/* — FieldGame normalized routes (Phase 0, ESPN parallel — additive only)
         if (pathname.startsWith('/v2/')) {
             if (pathname === '/v2/games')     return handleV2Games(url, env, ctx, request);
+            if (pathname === '/v2/gio')       return handleV2GioRoute({ url, env, ctx, request, v2Leagues: V2_LEAGUES, fetchV2Games: handleV2Games, corsHeaders: CORS });
             if (pathname === '/v2/golf/player-stats') {
                 const athleteId = url.searchParams.get('athleteId') || '';
                 const season    = url.searchParams.get('season') || '2026';

@@ -1,0 +1,237 @@
+/**
+ * gio-v1.js — Pull-only Game Intelligence Object (field.gio.v1) handler.
+ * ADR-002 / Rule F compliant: factual & statistical intelligence only.
+ */
+
+const OTA_NETWORKS = ['NBC', 'CBS', 'ABC', 'FOX', 'CW', 'ION', 'UNIVISION', 'TELEMUNDO'];
+
+export function isOtaNetwork(label) {
+  const up = String(label || '').toUpperCase().trim();
+  return OTA_NETWORKS.some(n => new RegExp(`(^|[^A-Z0-9])${n}([^A-Z0-9]|$)`).test(up));
+}
+
+export function mlToProb(ml) {
+  const n = Number(ml);
+  if (!Number.isFinite(n) || n === 0) return null;
+  return n < 0 ? (-n) / (-n + 100) : 100 / (n + 100);
+}
+
+export function computeImpliedWinProb(pickcenter, sport) {
+  if (!pickcenter) return null;
+  const awayRaw = mlToProb(pickcenter.awayTeamOdds?.moneyLine);
+  const homeRaw = mlToProb(pickcenter.homeTeamOdds?.moneyLine);
+  if (awayRaw == null || homeRaw == null) return null;
+  const isSoccer = ['epl', 'laliga', 'seriea', 'bundesliga', 'ligue1', 'mls', 'ucl', 'facup', 'eflcup', 'europa', 'conference'].includes(sport);
+  const drawRaw = isSoccer ? mlToProb(pickcenter.drawOdds?.moneyLine ?? pickcenter.drawMoneyLine) : null;
+  const total = awayRaw + homeRaw + (drawRaw ?? 0);
+  if (total <= 0) return null;
+  const round3 = v => Math.round((v / total) * 1000) / 1000;
+  return {
+    away: round3(awayRaw),
+    home: round3(homeRaw),
+    draw: drawRaw != null ? round3(drawRaw) : null,
+  };
+}
+
+function extractLeaders(summaryResp) {
+  const groups = Array.isArray(summaryResp?.leaders) ? summaryResp.leaders : [];
+  const out = [];
+  for (const teamGroup of groups) {
+    const teamAbbr = teamGroup?.team?.abbreviation || null;
+    for (const cat of (teamGroup?.leaders || [])) {
+      const top = cat?.leaders?.[0];
+      if (!top) continue;
+      out.push({
+        category: cat.name || cat.displayName || 'stat',
+        player: top.athlete?.displayName || top.athlete?.shortName || null,
+        teamAbbr,
+        displayValue: top.displayValue ?? null,
+      });
+    }
+  }
+  return out.slice(0, 6);
+}
+
+function extractInjuriesCount(summaryResp, awayId, homeId) {
+  const groups = Array.isArray(summaryResp?.injuries) ? summaryResp.injuries : [];
+  let away = 0;
+  let home = 0;
+  for (const g of groups) {
+    const tid = String(g?.team?.id || '');
+    const cnt = Array.isArray(g?.injuries) ? g.injuries.length : 0;
+    if (awayId && tid === String(awayId)) away += cnt;
+    else if (homeId && tid === String(homeId)) home += cnt;
+  }
+  return { away, home };
+}
+
+export function assembleGioV1({
+  slateGame,
+  contextRow = null,
+  briefRow = null,
+  summaryResp = null,
+  slateOk = Boolean(slateGame),
+  contextOk = true,
+  summaryOk = summaryResp !== null,
+  assembledAt = new Date().toISOString(),
+}) {
+  const g = slateGame || {};
+  const venueInfo = summaryResp?.gameInfo?.venue || null;
+  const pc = Array.isArray(summaryResp?.pickcenter) ? summaryResp.pickcenter[0] : null;
+  const streams = Array.isArray(g.streams) ? g.streams : [];
+  const awayId = contextRow?.away_team_id ?? pc?.awayTeamOdds?.teamId ?? null;
+  const homeId = contextRow?.home_team_id ?? pc?.homeTeamOdds?.teamId ?? null;
+
+  const brief = briefRow?.brief_text || contextRow?.note || null;
+  const seasonSeriesSummary = Array.isArray(summaryResp?.seasonseries) && summaryResp.seasonseries[0]?.summary
+    ? summaryResp.seasonseries[0].summary
+    : null;
+
+  const contextSource = !contextOk
+    ? 'unavailable'
+    : (contextRow ? 'ok' : 'not_archived');
+
+  return {
+    schema: 'field.gio.v1',
+    id: g.id || (g.espnEventId ? `espn:${g.espnEventId}` : null),
+    archiveId: contextRow?.id || null,
+    espnEventId: g.espnEventId || null,
+    sport: g.sport || null,
+    league: g.league || null,
+    state: g.state || null,
+    start: g.start || contextRow?.start_time || null,
+    venue: {
+      name: venueInfo?.fullName || g.venue || contextRow?.venue || null,
+      city: venueInfo?.address?.city || null,
+      state: venueInfo?.address?.state || null,
+      indoor: venueInfo ? venueInfo.grass === false : null,
+    },
+    broadcast: {
+      streams,
+      hasOta: streams.some(s => isOtaNetwork(s?.label)),
+    },
+    competitors: {
+      away: {
+        name: g.away?.name || contextRow?.away || null,
+        abbr: g.away?.abbr || null,
+        score: g.away?.score ?? contextRow?.away_score ?? null,
+        linescores: g.linescores?.away || null,
+      },
+      home: {
+        name: g.home?.name || contextRow?.home || null,
+        abbr: g.home?.abbr || null,
+        score: g.home?.score ?? contextRow?.home_score ?? null,
+        linescores: g.linescores?.home || null,
+      },
+    },
+    market: pc ? {
+      provider: pc.provider?.name || null,
+      details: pc.details || null,
+      overUnder: pc.overUnder ?? null,
+      moneyline: {
+        away: pc.awayTeamOdds?.moneyLine ?? null,
+        home: pc.homeTeamOdds?.moneyLine ?? null,
+      },
+      impliedWinProb: computeImpliedWinProb(pc, g.sport),
+    } : null,
+    leaders: extractLeaders(summaryResp),
+    context: {
+      brief,
+      injuriesCount: extractInjuriesCount(summaryResp, awayId, homeId),
+      seasonSeriesSummary,
+    },
+    provenance: {
+      assembledAt,
+      sources: {
+        slate: slateOk ? 'ok' : 'unavailable',
+        context: contextSource,
+        summary: summaryOk ? 'ok' : 'unavailable',
+      },
+    },
+  };
+}
+
+export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, fetchV2Games, corsHeaders }) {
+  const sport = (url.searchParams.get('sport') || '').toLowerCase();
+  const date = url.searchParams.get('date') || '';
+  const event = url.searchParams.get('event') || '';
+
+  if (!sport || !date || !event) {
+    return new Response(JSON.stringify({ ok: false, error: 'missing required params: sport, date, event' }), {
+      status: 400,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  }
+
+  const v2Url = new URL(url.toString());
+  v2Url.pathname = '/v2/games';
+  v2Url.search = `?sport=${encodeURIComponent(sport)}&date=${encodeURIComponent(date)}`;
+  const slateRes = await fetchV2Games(v2Url, env, ctx, request);
+  if (!slateRes.ok) {
+    return new Response(JSON.stringify({ ok: false, error: `upstream v2/games ${slateRes.status}`, sport, date, event }), {
+      status: 502,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  }
+
+  const slateJson = await slateRes.json();
+  const slateGame = (slateJson.games || []).find(
+    g => g.espnEventId === event || g.id === event || g.id === `espn:${event}`
+  );
+  if (!slateGame) {
+    return new Response(JSON.stringify({ ok: false, error: 'game not found on slate', sport, date, event }), {
+      status: 404,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  }
+
+  let contextRow = null;
+  let briefRow = null;
+  let contextOk = true;
+  if (env.ARCHIVE_DB && slateGame.espnEventId) {
+    try {
+      contextRow = await env.ARCHIVE_DB.prepare(
+        'SELECT id, sport, league, date, home, away, home_score, away_score, venue, note, start_time, away_team_id, home_team_id FROM regular_season_games WHERE espn_event_id = ? LIMIT 1'
+      ).bind(String(slateGame.espnEventId)).first();
+      briefRow = await env.ARCHIVE_DB.prepare(
+        'SELECT brief_text FROM briefs WHERE game_id = ? ORDER BY updated_at DESC LIMIT 1'
+      ).bind(String(slateGame.espnEventId)).first();
+    } catch {
+      contextOk = false;
+    }
+  }
+
+  let summaryResp = null;
+  let summaryOk = false;
+  const leagueCfg = v2Leagues?.[sport];
+  if (leagueCfg?.espnSport && leagueCfg?.espnLeague && slateGame.espnEventId) {
+    const sumUrl = `https://site.api.espn.com/apis/site/v2/sports/${leagueCfg.espnSport}/${leagueCfg.espnLeague}/summary?event=${encodeURIComponent(slateGame.espnEventId)}`;
+    try {
+      const r = await fetch(sumUrl, { cf: { cacheEverything: true, cacheTtl: slateGame.state === 'live' ? 30 : 300 } });
+      summaryOk = r.ok;
+      if (r.ok) summaryResp = await r.json();
+    } catch {
+      summaryOk = false;
+    }
+  }
+
+  const gio = assembleGioV1({
+    slateGame,
+    contextRow,
+    briefRow,
+    summaryResp,
+    slateOk: true,
+    contextOk,
+    summaryOk,
+  });
+
+  const ttl = slateGame.state === 'live' ? 30 : 300;
+  return new Response(JSON.stringify(gio), {
+    status: 200,
+    headers: {
+      ...corsHeaders,
+      'Content-Type': 'application/json',
+      'Cache-Control': `public, max-age=${ttl}`,
+    },
+  });
+}
