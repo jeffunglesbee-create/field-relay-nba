@@ -1069,8 +1069,9 @@ FieldGame (NBA):
   espnEventId  '<ESPN event id>'          equals the archive's espn_event_id
   sport 'nba', league 'NBA'
   state        'pre' | 'live' | 'final'   a break (halftime, end of a
-               quarter) is 'live'. NBA's final is 'final'; WNBA and AFL,
-               on the same adapter, say 'post'
+               quarter) is 'live'. A finished game is 'final' on every
+               V2 board; WNBA, AFL, college basketball, NFL, CFB and MLB
+               said 'post' until 2026-12-14, when the owner chose 'final'
                (docs/CC-CMD-2026-10-24-v2-final-word.md, field-relay-nba)
   start        ISO instant
   home / away  { name: ESPN displayName, abbr, score: number, 0 before tip }
@@ -1172,8 +1173,9 @@ What the laboratory reads of a FieldGame beyond the soccer board's keys (`state`
                 The laboratory joins an id-less game to a card by the card's two club names (home to home, away to away), which is a stand-in for a field the relay does not serve:
                 `docs/CC-CMD-2026-11-22-nhl-feed-espn-event-id.md`.
   home.name, away.name   strings; read for the NHL join.
-  state         'pre' | 'live' | 'final' | 'post'. A finished game is 'final' for nba, nhl and soccer and 'post' for wnba, afl, mlb, nfl and cfb, and the relay has not chosen one
-                word (`docs/CC-CMD-2026-10-24-v2-final-word.md`): the laboratory reads both as over. Anything else is a state the laboratory does not read.
+  state         'pre' | 'live' | 'final'. A finished game is 'final' for every sport (chosen 2026-12-14, `docs/CC-CMD-2026-10-24-v2-final-word.md`; until then wnba, afl, mlb, nfl, cfb and
+                cbb said 'post'). The laboratory reads 'final' as over; its `post` branch was removed with the choice (field-laboratory `373da82d`), so 'post', like any other
+                word, is a state the laboratory does not read.
   periodLabel   verbatim, one string: nba/wnba/afl 'Q<n>' while live (overtime 'OT', 'OT2'...), 'F' when over, 'NS' before; nfl/cfb 'Q<n>' while live, 'F' when over, '' before;
                 nhl 'P<n>' (or the period type when not regulation) while live, '' before; mlb 'T<n>' (top) or 'B<n>' (bottom) of inning n, 'F', 'NS'.
   clock         verbatim: nba 'M:SS' and 'SS.t' under a minute; nhl 'MM:SS' (the adapter's timeRemaining); nfl/cfb 'M:SS'; mlb's clock is not read (its note is the inning alone).
@@ -1189,7 +1191,8 @@ Observed (Rule 73: date, method, conditions), all through field-laboratory's `li
 NBA and NHL, 2026-11-12 01:00Z and 02:00Z (10 NBA games live: `Q2` to `Q4`; NHL `P1`, `P2`, no `espnEventId`); NFL, 2026-11-22 18:34:29Z (7 games live: `Q1`, `Q2`, `clock` `3:45`,
 `2:00`, `15:00`, `espnEventId` a string, `situation` `{ down, distance, yardLine, possession, isRedZone }`, no `isHalftime`; the capture joined 11 of 11 games to archive rows by id);
 NHL, 2026-11-22 18:34:16Z (`nhl:2026020373`, `P1`, `02:57`, no `espnEventId`); and a finished CFB game of 2026-11-21 read through the relay on 2026-11-22 (`state` `post`, `periodLabel`
-`F`, `clock` `0:00`; field-laboratory `outbox/relay-cfb-post-body-2026-11-22.md`).
+`F`, `clock` `0:00`; field-laboratory `outbox/relay-cfb-post-body-2026-11-22.md`). The same board after the change to `final`, read 2026-12-14 18:20Z (the games of 2026-12-12,
+5 of 5 `final`, `periodLabel` `F`, `clock` `0:00`; field-laboratory `outbox/live-capture-cfb-2026-12-12-1820Z.json`).
 FOOTBALL BREAKS, observed 2026-11-22 19:41:15Z (field-laboratory `outbox/live-capture-nfl-2026-11-22-1941Z.json`): three NFL games at halftime (ESPN's own summary for one read `Halftime`) were served
 `state` `pre` with `periodNum` 2, `periodLabel` `""`, `clock` `0:00` and scores, because the adapter read only `STATUS_IN_PROGRESS` as live; four others were `live` in Q2 and Q3. Fixed the same day:
 `docs/CC-CMD-2026-11-22-football-break-served-as-pre.md` (a break is `live`, read by name and by ESPN's `type.state` `in`, and `situation.isHalftime` is set).
@@ -1252,7 +1255,7 @@ FieldGame (cbb) = the FieldGame of the other basketball boards, with:
   clock         ESPN's displayClock, as for the other basketball boards (real: '14:25'; halftime '0:00')
   linescores    { home: number[], away: number[] } one entry per period played: [43] at halftime, [27, 42] after regulation, [26, 32, 10] after one overtime
   situation     live only: { quarter: <ESPN's period: 1 or 2 is a HALF here, the key keeps the basketball name>, clock, possession: null, isHalftime: true exactly when ESPN's status is STATUS_HALFTIME }
-  state         'pre' | 'live' | 'post'. A final is 'post', as WNBA, AFL, NFL and CFB (NBA alone is 'final'). A canceled game (STATUS_CANCELED, state 'post' at ESPN) reads 'pre' with 'NS', as on the other basketball boards.
+  state         'pre' | 'live' | 'final'. A final is 'final', as on every other V2 board (until 2026-12-14 this board said 'post', as WNBA, AFL, NFL and CFB did; NBA alone said 'final'). A canceled game (STATUS_CANCELED, state 'post' at ESPN) reads 'pre' with 'NS', as on the other basketball boards.
 ```
 
 The vendor's values (written 2026-12-02; the owner's option C in `docs/CC-CMD-2026-12-02-cbb-client-step-2.md`: "a CBBD value on each college-basketball card"). Producer: `cbbdBoard` and the functions it calls (`src/cbbd.js`, "THE BOARD'S VALUES"), called from `handleV2Games` for `cbb` boards with at least one game. FORWARDED AS SENT: the relay adds, ranks, rounds and compares nothing, a neutral data vendor publishes these numbers, and they ride a pull, never a push (Rule 47 / ADR-002). Whether four numbers and a conference per team (net rating, net rank, offensive rating, defensive rating) are the "reasonable portions of factual API Data" the vendor's Terms of Use section 4 allow on a public page is for human review (Rule 45); the owner accepted it on 2026-12-03 for the two ratings added that day (`docs/CC-CMD-2026-12-03-cross-sport-relay-plan.md`) and, on 2026-12-12, widened it to every field of the `/ratings/adjusted` row ("every field in /ratings/adjusted and the CFBD ratings files. we want it all."; `docs/CC-CMD-2026-12-12-vendor-ratings-all-fields.md`); nothing here is a legal verdict.
@@ -1285,7 +1288,7 @@ Measured live states, 2026-12-02 03:58Z (22:58 ET on 12-01), over every board of
 A cbb request makes the ESPN read and, for the vendor's values (below), one read of the join in KV (a cold join adds two cached vendor reads and a KV write): no win probability, no Odds call, no D1 write, no brief, and no BSD read. The last needed a change: `handleV2Games`' BSD live block asks BSD for its live events, uncached, once per request, on every other ESPN sport whenever `BSD_API_TOKEN` is set (and matches them to games by team name), so it now skips `cbb` (`sport !== 'cbb'`); the first version of this board said BSD was not read, from a grep, and review found the fetch by running the worker with the token set. Asserted with the token set: the one ESPN URL and no other fetch (the check's stub throws on any other); WNBA still makes the BSD read it always has. AmbientDO does not poll `cbb`, and `cbb` is not in the archive cron's LEAGUES table: it reaches the archive by its own seeder (`seedCbbArchive`, section "cbb rows on `/context/date`" below; `src/seed-manifest.js` `SEEDED_ELSEWHERE`), at 15 to 76 games a day on the seven ET days ending 2026-12-01 (Thanksgiving week; a typical week's volume is unmeasured).
 
 STAGED (Rule 61/74): jubilant-bassoon and field-laboratory do not read this board. Blocked by: `FIELD_V2_SOURCES.cbb`, `V2_PERIOD_PREFIX.cbb` ('H') and an `injectV2SportSection('cbb', ...)` call in jubilant-bassoon, and field-laboratory's `LiveFeed.fs`, none of which exist. field-tonight (a separate site) is the consumer of the vendor's values (CC-CMD above), in progress 2026-12-02; its integration status is recorded in `outbox/` there and in the Step 2 CC-CMD here.
-Known for that work: jubilant-bassoon's `mapV2ToESPN` reads only `state === 'final'` as finished, and this board (like WNBA, NFL and CFB) says `'post'`; its `fg.home.curatedRank` is read into `homeCuratedRank`.
+Known for that work: jubilant-bassoon's `mapV2ToESPN` reads only `state === 'final'` as finished, and this board said `'post'` (like WNBA, NFL and CFB) until 2026-12-14, when every board moved to `'final'`; its `fg.home.curatedRank` is read into `homeCuratedRank`.
 Verify when unblocked: `curl -s "$RELAY/v2/games?sport=cbb&date=$(date +%F)" | node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8")); console.assert(d.games.length>0 && d.games.every(g=>g.league==="NCAAM" && "curatedRank" in g.home && /^(H1|H2|OT\d?|F|NS)$/.test(g.periodLabel)))'`.
 
 ## cbb rows on `/context/date?include=cbb` — `seedCbbArchive` (relay-owned, written 2026-12-02)

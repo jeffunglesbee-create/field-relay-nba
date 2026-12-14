@@ -5,7 +5,7 @@
 **Branch:** main in each repo. Commit directly; no feature branch, no PR.
 **Type:** B (a contract with two values for one state)
 **Confidence gate:** >= 95 before any commit
-**Status:** PARTIAL. TASK 0 done 2026-10-24 (workflow wf_4d87d314-9a8, each premise re-run by a refuter). **The direction is the owner's call** (below).
+**Status:** DONE 2026-12-14. Option (a), the owner's choice ("A, please"): relay `2874aa6`, serving since 17:56:29Z, read on all 8 boards by field-laboratory's probe run 49357545227 (verdict PASS). TASK 0 done 2026-10-24 (workflow wf_4d87d314-9a8, each premise re-run by a refuter). Results, and what is not read yet with its unblock, are at the end.
 **Filed by:** the map and review of TASK 1 of
 `docs/CC-CMD-2026-10-22-nba-cdn-403-in-season.md` (workflows wf_c5379dd3-9f6
 and wf_b338e9b9-f0d), Rule 87.4.
@@ -153,3 +153,37 @@ only inside the 25 s window above, if at all; college basketball is served `post
 the client working end to end for the Night Owl chain, and (b) leaves two words that every later consumer must know again (the laboratory's `LiveFeed.readingFor` already had to). If the owner chooses (a), item 2 of the done
 condition gains one artifact: the committed page-test script run against the relay's real word for CFB, with 1 `night_owl` POST and `espnScores` `post`. **Unblocked when:** the owner names (a) or (b). The weekly CFB read stays at
 zero until one lands; its scheduled prompt says so.
+
+---
+
+## Results 2026-12-14 (option (a); the owner: "A, please")
+
+**Built.** Relay `2874aa6` (13 files, 355 insertions, 36 deletions), serving since 17:56:29Z. Deploy RELAY Worker run 49344709200: the `deploy` and `verify` jobs succeeded. Repo guards run 49344709163: success.
+- `src/index.js`: the five adapters that said `'post'` say `'final'` (`adaptESPNBasketball` for WNBA, AFL and college basketball, `adaptESPNFootball` for NFL and CFB, `adaptESPNMLB`, `adaptMlbStatsApi`, `adaptWnbaCDN`), their `'F'` label tests follow the word,
+  and the `sportKey === 'nba'` case is gone, so every basketball board is one expression. `adaptESPNWCSoccer`, `adaptNhle` and the AFLW path already said `'final'` and are untouched.
+- `src/game-do.js`: a comment only. GameDO and AmbientDO keep accepting both words on purpose: a game stored as `post` before the deploy and served as `final` after it is not a new completion, and a rollback of the relay must not stop the hook.
+- Readers that required `'post'` now read `'final'`: `scripts/score-fill.mjs`, `scripts/mlb-failover-verify.mjs`, `scripts/cbb-live-verify.mjs` and its harness `scripts/mutate-cbb-live-verify.mjs`, `scripts/check-cbb-sinks.mjs`, `scripts/check-cbbd-proxy.mjs`.
+  The two checks whose mutation anchors spell the adapter line moved with it: `scripts/check-v2-games-nba-board.mjs` (N1, N7 and the anchors) and `scripts/mutate-cbbd-proxy.mjs`.
+- New `scripts/check-v2-games-final-word.mjs`, run by `deploy.yml` before the deploy and by `guards.yml`: the real worker on `GET /v2/games` against a stubbed ESPN and statsapi, 14 ok rows (W0 the precondition, W1 to W8 the eight ESPN boards, S1 to S3 the two secondaries and the exported WNBA adapter,
+  G1 and its control: no writer and no brief on a finished game of any ESPN board), and `--mutate`, 12 of 12 caught (each of the five adapters back to `post`, the NBA case back, each of the five label tests on the retired word alone, the World Cup writer's league gate gone).
+
+**Done condition.**
+1. TASK 0's outputs: committed 2026-10-24, above.
+2. One word for a finished game on every V2 board, and the page reading it. field-laboratory probe run 49357545227, evidence `outbox/v2-final-word-20261214T181811Z.txt` and `.json` (field-laboratory `908a09d9`): 8 of 8 boards read after the deploy, 71 of 71 finished games `final` (the label `F` on 7 of 8 boards; nhl labels a regulation final `''`, an overtime final `F/OT`, a shootout final `F/SO`, and its label is not judged),
+   the client's real bundle held 35 of 35 finished games of its 7 polled sports as `post` in `espnScores`, and the Night Owl chain made 1 `night_owl` POST for College Football. The same bodies with `final` put back to `post` fail on every board, in the page (35 held as `in`) and in the owl chain; the run is red unless they do.
+   The artifact this CC-CMD's 2026-12-14 section added to the done condition (the page-test run against the relay's real word for CFB, 1 `night_owl` POST and `espnScores` `post`) is that run's layer O.
+3. The `sportKey === 'nba'` case is removed and `scripts/check-v2-games-nba-board.mjs` N1 and N7 name `'final'`: that check passes at HEAD.
+
+**Read and left alone (premise 2, re-read 2026-12-14).** `src/ambient-do.js` and `src/game-do.js` accept both words. `/nfl/scenarios`' `openGames` filter reads ESPN's own `status.type.state` through `parseEspnScheduleGames`, `src/game-line.js` takes a raw ESPN event, and `scripts/espn-core-mirror.mjs` reads ESPN-core's state: none of them reads the V2 word, so none moved.
+The WNBA slate in KV (`wnba:slate:<date>`, 1800 s) is written by a runner that imports the adapter from `main`, so no slate holding `post` outlives 17:42Z.
+
+**score-fill, measured.** `scripts/score-fill.mjs` covers MLB, WNBA and `FIFA World Cup 2026`; before the change its filter kept only `post`, so a `final` World Cup game could never match. Read after the deploy: `score-fill.yml` dispatched 18:44:37Z (run 49363912393, success): 476 null-score past games, 435 in sports with no V2 board, 41 supported and all 41 unmatched, 0 scores filled, no World Cup row among them.
+The run before the deploy (49199973772, 02:40Z): 500 rows, 475 unsupported, 25 supported and unmatched, 0 filled. The first unmatched rows are the same in both (`MLB | Pirates vs Brewers (2026-07-10)`). The change moved nothing here; the cause of the unmatched MLB rows was not read.
+
+**Not read yet, each with its unblock (Rule 74).**
+- A finished football card on the deployed page on a game day, and the first CFB `night_owl` row written under the fix. Blocked by: no CFB game has finished on the deployed page since 17:56:29Z. Unblocked when: one does. Verify: the weekly read `trig_012tAW791WnG6YqenhkndfzQ` (next run 2026-12-21T12:15Z; its prompt now says the fix has deployed, so a zero is a failure to investigate), or on a game day
+  `gh workflow run v2-final-word-probe.yml -R jeffunglesbee-create/field-laboratory -f after=<time>` for the board and `live-score-probe.yml` there for the card. Done is a CFB `night_owl` row dated after the deploy.
+- The MLB statsapi and WNBA KV secondaries have no live route; `check-v2-games-final-word.mjs` holds them on synthetic fixtures only (S1 to S3).
+- The client's stale-final guard in `fetchV2AllScores` (jubilant-bassoon `src/legacy/field.js`, the `fg.state === 'final' && fg.start` block) applied to NBA, NHL and soccer finals only; it now applies to every sport's finals. Read from source, not run on a live board; the probe's page run passed 35 of 35 under its own clock.
+- field-tonight's two decoders (`src/LiveFeed.fs` `readingFor`, `src/CanonicalFeed.fs` `phaseOfV2`) read both words; the `post` arm of each is dead after this change. Removing it is the owner's call, and nothing was changed there.
+- The laboratory's own `post` arm was removed (field-laboratory `373da82d`), with its Suite row, its probe branches and their mutations.
