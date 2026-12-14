@@ -1,5 +1,14 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-14 (20:02Z daily read) — `Repo guards` and the deploy gate are red on one new swallowed catch in the archive census script; `GET /v2/gio` (`c58810e1`) is not deployed; the CFB rows are cleared
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · docs and outbox only: `docs/CC-CMD-2026-10-12-degrade-reasons-by-hour.md` (a data-point update, Status PARTIAL). No `src/`, no deploy, no dispatch, no credits.
+**Session doc:** outbox/cc-session-2026-12-04-window-fingerprint.md (section 23).
+
+- **Read, the red:** step 69 of `Repo guards` (three runs, from 49361635488) and step 58 of the deploy job (run 49363633826, 136 of 196 steps skipped) fail `scripts/absence-collapse-ratchet.sh`: `flagged [catch-collapse] 45 > baseline 44`, the new site `scripts/archive-coverage-census.mjs` line 142, `d1Select(CENSUS_QUERIES.cbb_summary).catch(() => [])`. First red run on `53634b26` (18:33Z, the commit that added the script), last green `9eb0b918`; reproduced in clean worktrees with the checker CI used (`58350d0`): the parent exits 0, `53634b26` exits 1. The fix is that one line (record the failed read; do not raise the baseline); it is not made from the daily read.
+- **Read, the rest:** vendor `tracks-the-bill` (residual 0 within 50), attribution gap `ok`, site-drift `no-data`, dead-crons 106 judged and 0 new. The pairing-rate watch is red on its overload budget only (8 overloads, 16 path events against 13, closed day 12-13); 2026-12-14 has 0 degrade events at 20:07Z. The prediction of 2026-12-13 held: `undeployed-src-watch` run 49196388756 named `5d6dc224`, `23e73471` and `f155ea25` among 9 unbuilt commits. The CFB rows are cleared (guards 87 of 87 at `9eb0b918`).
+- **Open, each with its unblock (Rule 74):** (1) `c58810e1` is undeployed. Unblocked when `bash scripts/absence-collapse-ratchet.sh` exits 0 on main and `deploy.yml` is dispatched at HEAD (or a src push lands); verify: the newest `deploy.yml` run on `main` concludes `success` and `undeployed-src-watch` reads `deployed`. (2) The cause of the overloads: the by-hour CC-CMD has four (events, receipts) day pairs, 0/59, 22/1,233, 8/836 and 0/359 (partial); unblocked by hour-resolved numbers, which is the owner's call on an instrument.
+
 ## SESSION CLOSE-OUT — 2026-12-13 (20:02Z daily read) — three odds watches red on the D1 overload cluster of 12-12; `Repo guards` and the deploy `verify` job red on 50 CFB rows; the Worker is deployed
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · docs and outbox only: `docs/CC-CMD-2026-10-12-degrade-reasons-by-hour.md` (Task 2 read, PARTIAL) and `docs/CC-CMD-2026-09-19-daily-vs-vendor.md` (Note 2026-12-13). No `src/`, no deploy, no dispatch, no credits.
