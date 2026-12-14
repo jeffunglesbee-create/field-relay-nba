@@ -7,7 +7,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const MIN_ASSERTIONS = 40;
+const MIN_ASSERTIONS = 55;
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const REAL = path.join(dir, 'delete-offday-archive-rows.mjs');
 const MUT = path.join(dir, '.mutant-delete-offday-archive-rows.mjs');
@@ -20,7 +20,7 @@ const MUTANTS = [
   M('the select drops the Eastern-day clause', " AND date != date(start_time,'-5 hours') ORDER BY id`", " ORDER BY id`"),
   M('the select uses the UTC day', "date != date(start_time,'-5 hours') ORDER BY id`", "date != date(start_time) ORDER BY id`"),
   M('the select keeps rows with no start_time', "AND start_time IS NOT NULL AND start_time != '' AND date != date(start_time,'-5 hours') ORDER BY id`", "AND date != date(start_time,'-5 hours') ORDER BY id`"),
-  M('the delete drops the unscored guard', " AND home_score IS NULL AND away_score IS NULL AND finalized_at IS NULL`,", "`,"),
+  M('the delete drops the off-day predicate', " AND date = ? AND date != date(start_time,'-5 hours')`,", " AND date = ?`,"),
   M('the delete drops the sport and date', "params: [...ids, SPORT, DATE],", "params: [...ids],"),
   M('the delete is built for any number of ids', "if (!Array.isArray(ids) || ids.length !== EXPECT) throw new Error(`refusing to build a DELETE for ${Array.isArray(ids) ? ids.length : 'no'} ids; ${EXPECT} expected`);", ''),
   M('the referencing table is not checked', "if (!REFERENCING.includes(table)) throw new Error(`not a referencing table: ${table}`);", ''),
@@ -30,9 +30,20 @@ const MUTANTS = [
   M('the sport is not checked', "if (r.sport !== SPORT) p.push(", "if (false) p.push("),
   M('the date is not checked', "if (r.date !== DATE) p.push(", "if (false) p.push("),
   M('the phase is not checked', "if (r.phase !== PHASE) p.push(", "if (false) p.push("),
-  M('a home score is allowed', "if (r.home_score !== null || r.away_score !== null) p.push(", "if (r.away_score !== null) p.push("),
-  M('an away score is allowed', "if (r.home_score !== null || r.away_score !== null) p.push(", "if (r.home_score !== null) p.push("),
-  M('a finalised row is allowed', "if (r.finalized_at !== null) p.push(", "if (false) p.push("),
+  M('a home score is allowed', "if (r.home_score !== null || r.away_score !== null || r.finalized_at !== null) {\n      const twin", "if (r.away_score !== null || r.finalized_at !== null) {\n      const twin"),
+  M('an away score is allowed', "if (r.home_score !== null || r.away_score !== null || r.finalized_at !== null) {\n      const twin", "if (r.home_score !== null || r.finalized_at !== null) {\n      const twin"),
+  M('a finalised row is allowed', "if (r.home_score !== null || r.away_score !== null || r.finalized_at !== null) {\n      const twin", "if (r.home_score !== null || r.away_score !== null) {\n      const twin"),
+  M('a scored row needs no twin', "if (twin === undefined) p.push(", "if (false) p.push("),
+  M('a twin may carry another final', "t.home_score === r.home_score && t.away_score === r.away_score", "true"),
+  M('a twin may be unfinalised', "&& t.finalized_at !== null && t.finalized_at !== undefined);", ");"),
+  M('a twin may sit on the wrong date', "t.date !== DATE && t.date === easternDay(t.start_time)", "true"),
+  M('a twin may be of another event', "t.espn_event_id === r.espn_event_id && t.id !== r.id", "t.id !== r.id"),
+  M('a row may be its own twin', "t.id !== r.id && t.sport === SPORT", "t.sport === SPORT"),
+  M('a twin may be of another sport', "t.sport === SPORT && t.date !== DATE", "t.date !== DATE"),
+  M('the Eastern day is the UTC day', "{ timeZone: 'America/New_York' });\n}\n\n/** Rows of the same ESPN events", "{ timeZone: 'UTC' });\n}\n\n/** Rows of the same ESPN events"),
+  M('twins are never read', "const twins = scored.length === 0 ? [] : await readTwins(", "const twins = true ? [] : await readTwins("),
+  M('the twin read does not exclude the rows themselves', " AND id NOT IN (${ids.map(() => '?').join(',')})`, params: [...events, ...ids] };", "`, params: [...events] };"),
+  M('the twin read is built for no events', "if (!Array.isArray(events) || events.length === 0) throw new Error('no events to look for twins of');", ''),
   M('created_at is not checked', "if (typeof r.created_at !== 'string' || !r.created_at.startsWith(DATE)) p.push(", "if (false) p.push("),
   M('the problems are not a refusal', "if (problems.length > 0) {", "if (problems.length > 1000) {"),
   M('a re-run on 0 rows is not handled', "if (mode === 'apply' && rows.length === 0) {", "if (false) {"),
