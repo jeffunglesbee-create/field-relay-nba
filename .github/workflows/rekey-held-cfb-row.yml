@@ -1,0 +1,52 @@
+name: Re-key the held CFB row to its own day (one-shot, owner-authorised)
+
+# Dispatch-only. docs/CC-CMD-2026-12-13-cfb-bowl-slate-archived-under-one-date.md, Task 2: the owner said "Yes" on 2026-12-14 to moving the one remaining CFB row, the Cricket
+# Celebration Bowl final (34-51), from id CFB_2026-12-13_e401874421 and date 2026-12-13 to id CFB_2026-12-12_e401874421 and date 2026-12-12 in regular_season_games.
+#   mode=plan   reads only: validates the row, checks the target id is free and that nothing else references either id, writes the full-row backup.
+#   mode=apply  the same validation, then ONE UPDATE (it must change exactly 1 row), then a read-back, then the guard against the live tables.
+# scripts/rekey-held-cfb-row.mjs refuses (exit 1, nothing written) unless the row is exactly as measured. The backup is written before the UPDATE and committed below.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'plan (read only) or apply (one UPDATE)'
+        required: true
+        default: 'plan'
+        type: choice
+        options:
+          - plan
+          - apply
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      RELAY_SHARED_SECRET: ${{ secrets.RELAY_SHARED_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: The script can still refuse (self-test, then its mutation harness)
+        run: |
+          node scripts/rekey-held-cfb-row.mjs --self-test
+          node scripts/mutate-rekey-held-cfb-row.mjs
+      - name: Run
+        env:
+          MODE: ${{ inputs.mode }}
+        run: node scripts/rekey-held-cfb-row.mjs "--$MODE"
+      - name: The guard reads the live tables (apply only)
+        if: ${{ inputs.mode == 'apply' }}
+        run: node scripts/check-archive-date-keying.mjs
+      - name: Commit the backup and the result
+        if: always()
+        run: |
+          PROBE_AUTHOR_NAME="FIELD CI" \
+          PROBE_AUTHOR_EMAIL="claude@field.dev" \
+          PROBE_PATHS='outbox/rekey-held-cfb-row-*.json' \
+          bash scripts/probe-commit-retry.sh "archive: the held CFB row re-key (${{ inputs.mode }})"
