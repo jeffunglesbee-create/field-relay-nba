@@ -118,3 +118,38 @@ words for a finished game, `final` and `post`, which is this CC-CMD's option (b)
 asked to accept as the answer: if the owner picks option (a), `final` everywhere, the `post` branch in `LiveFeed.readingFor` is dead code (Rule 63) and is removed in the same session as the
 relay change, with its Suite row and its mutation (`other-post-is-not-over`). Evidence read 2026-11-22: a finished CFB game of 2026-11-21 serves `state` `post`
 (`outbox/relay-cfb-post-body-2026-11-22.md` in field-laboratory); the relay adapters in `src/index.js` give `post` for WNBA, AFL, MLB, NFL and CFB and `final` for NBA and NHL.
+
+---
+
+## Found 2026-12-14 (field-laboratory, the Night Owl College Football count; the owner: "Cfb games were played, archiving failed")
+
+The weekly read of `CFB` `night_owl` briefs (jubilant-bassoon `docs/CC-CMD-2026-11-26-night-owl-sport-label-predicates.md`, Task 1) read zero on 2026-11-30, 12-07 and 12-14. On 2026-12-14 the owner wrote: "Cfb games were
+played, archiving failed". The games were played and the relay archived them. The Night Owl row is written by the client, and the client does not write it for a game the relay serves as `post`. That is this CC-CMD's
+defect, reaching an archive. Status unchanged; the direction is still the owner's.
+
+**Measured 2026-12-14.** The record is `outbox/cfb-final-word-page-test-2026-12-14.txt` in field-laboratory (commit `1fdc6a1b`), with the script that produced its runs beside it:
+
+| what | result |
+|---|---|
+| the live relay, `GET /v2/games?sport=nfl&date=2026-12-13` | `post` on 13 of 13 games (control, NHL 2026-12-13: `final` on 4 of 4) |
+| the real client page (jubilant-bassoon `b0e8f1e9`, bundled), the relay stubbed to serve the Celebration Bowl's fields with state `final` | `espnScores` `post`; a finals entry saved; Night Owl panel shown; 1 POST of `night_owl_<date>_espn:401874421` to `/archive/brief` |
+| the same page and fixture, state `post` (what the relay serves) | `espnScores` `in` for 45 of 45 s; nothing saved; panel hidden; 0 `night_owl` POST |
+| the same, state `post`, ESPN's one-shot CFB poll answering 4 s after V2's | `post` for about 25 s, then `in` again at the next V2 poll; 1 POST. The one path that writes a CFB row under `post` |
+| ARCHIVE_DB, counts only | CFB `night_owl` rows on 2 of the 13 Saturdays with 44 or more games (09-12 n 7, 11-14 n 13) and NFL on 1 date (09-28 n 2); since 2026-11-01 the 14 sports and leagues served as `final` that played have rows on 6 to 40 days each; the relay's own CFB briefs and the games table hold rows for 11-21 (58 games), 11-28 (53), 12-05 (5) and 12-12 (2) |
+
+So the archive did not fail for the types the relay writes, and no write is attempted for the type the client writes. A margin over 20, which skips the call in `renderNightOwlRecap`, does not explain it: 2026-12-05 and
+2026-12-12 hold no game with a margin over 20. The 20 historical CFB rows are consistent with the 25 s path; that is not shown to be their cause (the order of the two answers on those days was not measured).
+
+**Premise 2 re-read against HEAD `dd92ee0` (Rule 72; the 2026-10-24 grep looked for `=== 'post'` only).** Commands, in field-relay-nba: `grep -anE "state *[!=]==? *'post'|\? *'post'|=== *'post'" src/*.js scripts/*.mjs` and the same for `'final'`.
+- Emitters of `'post'`: `adaptESPNBasketball` (the table above lists WNBA and AFL; it also serves `cbb`, which `isCbb` shows, and only `nba` gets `final`), `adaptESPNFootball`, `adaptESPNMLB`, `adaptMlbStatsApi` and
+  `adaptWnbaCDN`, each with an `'F'` label test on `post`. `cbb` is new since this CC-CMD was filed.
+- Readers that require `post` on V2 objects: `scripts/score-fill.mjs` (the filter `g.state === 'post'`) and `scripts/mlb-failover-verify.mjs` (the vocabulary check), as in TASK 0; and, new, the scripts that carry `post` as a CBB final:
+  `cbb-live-verify.mjs`, `check-cbb-sinks.mjs` and `check-cbbd-proxy.mjs`. Scripts whose mutation anchors spell the adapter line move with it: `check-v2-games-nba-board.mjs` (N1/N7 and the anchors at its lines 231 to 268) and `mutate-cbbd-proxy.mjs`.
+- Readers of `final` on V2 objects that option (a) would newly feed: none found. `state === 'final'` in `src/index.js` sits in the `fifa.world` branch, the NHL branch and `seedAflwArchive` (aflapi's own word); AmbientDO and GameDO accept both.
+- Not affected, because they read ESPN's own word (`status.type.state`): `nfl-playoff-projections.js`, `game-line.js`, `espn-core-mirror.mjs`, `check-cfbd-board.mjs`.
+
+**Effect on the decision.** Neither option is built. What this adds: the cost of leaving it open is named (a finished CFB game is held as live on the page, as the 2026-10-24 run showed for NFL, and the Night Owl panel and its archive row appear
+only inside the 25 s window above, if at all; college basketball is served `post` by the same adapter and has not been run on the page), and (a)'s list grew by the `cbb` scripts. **Recommendation, for the owner to take or not: (a).** It follows Rule 60 and "no fallbacks, only fixes", the page run with `final` shows
+the client working end to end for the Night Owl chain, and (b) leaves two words that every later consumer must know again (the laboratory's `LiveFeed.readingFor` already had to). If the owner chooses (a), item 2 of the done
+condition gains one artifact: the committed page-test script run against the relay's real word for CFB, with 1 `night_owl` POST and `espnScores` `post`. **Unblocked when:** the owner names (a) or (b). The weekly CFB read stays at
+zero until one lands; its scheduled prompt says so.
