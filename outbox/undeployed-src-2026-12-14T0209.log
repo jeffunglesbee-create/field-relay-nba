@@ -1,0 +1,29 @@
+=== undeployed src  repo=jeffunglesbee-create/field-relay-nba  utc=2026-12-14T02:09:03.221Z ===
+
+  deploy triggers on : src/**, wrangler.toml, workers/**   (read from deploy.yml)
+  last GREEN deploy  : c7fd597  2026-12-12T21:18:15Z
+  a deploy running   : false
+
+  verdict            : undeployed
+  commits unbuilt    : 9   oldest 12.5h ago
+      fd8cfae  2026-12-14T00:16:25Z  Regenerate route-provenance manifest for /nfl/projections and /nfl/scenarios
+      97b7873  2026-12-13T23:47:00Z  Log R2 read error instead of bare empty catch in /nfl/projections
+      789497f  2026-12-13T23:19:22Z  Remove || '' on locksRaw in /nfl/projections (Rule 99 ratchet)
+      29a23e4  2026-12-13T23:08:45Z  Replace .catch(() => null) with explicit error handling in /nfl/projections (Rule 99)
+      84d9091  2026-12-13T22:57:53Z  Add pull-only NFL playoff Monte Carlo simulator (/nfl/projections, /nfl/scenarios)
+      05b1695  2026-12-13T21:58:45Z  fix: journalism cycle keeps only the scoreboard events that kick off on the day it walks
+      f155ea2  2026-12-13T15:04:06Z  relay: add deterministic REQUIRED LEAGUES line to handleJournalismCycle prompt
+      23e7347  2026-12-13T14:23:02Z  relay: include NFL in circadian preview (PHASE9_SPORTS + balanced sampling) and prioritize NFL in slate brief
+      5d6dc22  2026-12-13T13:40:25Z  fix: remove the shotmap.json club fallback from buildBSDHistoryContext; nothing writes that key and a club match cannot reach the function
+
+COVERAGE: compares HEAD against the last SUCCESSFUL deploy run's head_sha
+over 3 declared path(s), reading those paths from deploy.yml rather
+than restating them. It does NOT verify the running worker matches that SHA —
+no build stamp exists to check — only that every deploy-triggering commit has
+been through a successful run.
+
+FAIL: 9 commit(s) touch a deploy path and no successful deploy has built them.
+      Oldest is 12.5h old. A red deploy followed by a docs-only fix leaves
+      exactly this state and nothing else reports it: the failed run scrolls
+      away, the fix commit runs no workflows, and git log looks finished.
+      Re-run deploy.yml at HEAD (it accepts workflow_dispatch).
