@@ -1,0 +1,15 @@
+{
+  "ts": "2026-12-14T12:39:17.871Z",
+  "code": 1,
+  "lines": [
+    "scored or finalised: CFB_2026-12-13_e401874421 34-51 finalised 2026-12-13 10:00:24; twins: none",
+    "rows matching: 50; start_time 2026-12-12T17:00Z to 2027-01-26T00:30Z; with an opening_odds capture: 35",
+    "REFUSED: 1 problem(s), nothing was written:",
+    "  CFB_2026-12-13_e401874421: it is scored or finalised (34-51, 2026-12-13 10:00:24) and no correctly dated twin row carries the same final"
+  ],
+  "mode": "plan",
+  "applied": false,
+  "problems": [
+    "CFB_2026-12-13_e401874421: it is scored or finalised (34-51, 2026-12-13 10:00:24) and no correctly dated twin row carries the same final"
+  ]
+}
