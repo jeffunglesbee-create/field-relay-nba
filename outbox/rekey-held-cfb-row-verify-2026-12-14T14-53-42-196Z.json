@@ -1,0 +1,11 @@
+{
+  "ts": "2026-12-14T14:53:43.561Z",
+  "code": 0,
+  "lines": [
+    "verify: games rows under CFB_2026-12-12_e401874421 1, under CFB_2026-12-13_e401874421 0; games columns other than id and date that differ from the backup: none",
+    "verify: the brief on game_brief_CFB_CFB_2026-12-13_e401874421_2026-12-13: game_id CFB_2026-12-12_e401874421; columns other than game_id that differ from the backup: none; briefs still on the old id 0",
+    "verified: CFB_2026-12-13_e401874421 is CFB_2026-12-12_e401874421 dated 2026-12-12 with every other column as backed up, and its brief is on the new id"
+  ],
+  "mode": "verify",
+  "verified": true
+}
