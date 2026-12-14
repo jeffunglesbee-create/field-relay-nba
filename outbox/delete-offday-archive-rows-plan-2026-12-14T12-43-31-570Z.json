@@ -1,0 +1,18 @@
+{
+  "ts": "2026-12-14T12:43:32.120Z",
+  "code": 0,
+  "lines": [
+    "rows matching: 50; start_time 2026-12-12T17:00Z to 2027-01-26T00:30Z; with an opening_odds capture: 35",
+    "scored or finalised: CFB_2026-12-13_e401874421 34-51 finalised 2026-12-13 10:00:24 (HELD, not deleted)",
+    "to delete: 49; held: 1; rows in other tables that name the 49 games (game_id), before: briefs 0, change_log 35, game_thread_notes 0, odds_history 0",
+    "plan only: 50 rows validated and backed up (49 to delete, 1 held); nothing was written"
+  ],
+  "mode": "plan",
+  "applied": false,
+  "referencingBefore": {
+    "briefs": 0,
+    "change_log": 35,
+    "game_thread_notes": 0,
+    "odds_history": 0
+  }
+}
