@@ -1,0 +1,52 @@
+name: Delete the 50 CFB rows archived under 2026-12-13 (one-shot, owner-authorised)
+
+# Dispatch-only. docs/CC-CMD-2026-12-13-cfb-bowl-slate-archived-under-one-date.md, Task 2: the owner said "Yes" on 2026-12-14 to deleting the 50 CFB rows dated 2026-12-13 from
+# regular_season_games (scheduled bowl-season games the journalism cycle stamped with the day it ran, before the writer fix 05b16955).
+#   mode=plan   reads only: validates the rows exactly, writes the full-row backup, counts what other tables hold for these games.
+#   mode=apply  the same validation, then the DELETE (it must change exactly 50 rows), then a read-back, then the guard against the live tables.
+# scripts/delete-offday-archive-rows.mjs refuses (exit 1, nothing written) unless the rows are exactly as measured. The backup is written before the DELETE and committed below.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'plan (read only) or apply (delete)'
+        required: true
+        default: 'plan'
+        type: choice
+        options:
+          - plan
+          - apply
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      RELAY_SHARED_SECRET: ${{ secrets.RELAY_SHARED_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: The script can still refuse (self-test, then its mutation harness)
+        run: |
+          node scripts/delete-offday-archive-rows.mjs --self-test
+          node scripts/mutate-delete-offday-archive-rows.mjs
+      - name: Run
+        env:
+          MODE: ${{ inputs.mode }}
+        run: node scripts/delete-offday-archive-rows.mjs "--$MODE"
+      - name: The guard reads the live tables (apply only)
+        if: ${{ inputs.mode == 'apply' }}
+        run: node scripts/check-archive-date-keying.mjs
+      - name: Commit the backup and the result
+        if: always()
+        run: |
+          PROBE_AUTHOR_NAME="FIELD CI" \
+          PROBE_AUTHOR_EMAIL="claude@field.dev" \
+          PROBE_PATHS='outbox/delete-offday-archive-rows-*.json' \
+          bash scripts/probe-commit-retry.sh "archive: the 50 off-day CFB rows (${{ inputs.mode }})"
