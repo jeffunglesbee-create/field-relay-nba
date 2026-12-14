@@ -1,0 +1,28 @@
+{
+  "ts": "2026-12-14T12:44:34.104Z",
+  "code": 0,
+  "lines": [
+    "rows matching: 50; start_time 2026-12-12T17:00Z to 2027-01-26T00:30Z; with an opening_odds capture: 35",
+    "scored or finalised: CFB_2026-12-13_e401874421 34-51 finalised 2026-12-13 10:00:24 (HELD, not deleted)",
+    "to delete: 49; held: 1; rows in other tables that name the 49 games (game_id), before: briefs 0, change_log 35, game_thread_notes 0, odds_history 0",
+    "DELETE changed 49 rows",
+    "read-back: 1 rows still match (CFB_2026-12-13_e401874421)",
+    "rows in other tables that name the deleted games (game_id), after: briefs 0, change_log 35, game_thread_notes 0, odds_history 0 (not touched)",
+    "applied: 49 rows deleted, 1 held; backup outbox/delete-offday-archive-rows-backup-apply-2026-12-14T12-44-32-592Z.json"
+  ],
+  "mode": "apply",
+  "applied": true,
+  "changes": 49,
+  "referencingBefore": {
+    "briefs": 0,
+    "change_log": 35,
+    "game_thread_notes": 0,
+    "odds_history": 0
+  },
+  "referencingAfter": {
+    "briefs": 0,
+    "change_log": 35,
+    "game_thread_notes": 0,
+    "odds_history": 0
+  }
+}
