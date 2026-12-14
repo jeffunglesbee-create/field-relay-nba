@@ -1,0 +1,16 @@
+{
+  "ts": "2026-12-14T12:36:53.712Z",
+  "code": 1,
+  "lines": [
+    "rows matching: 50; start_time 2026-12-12T17:00Z to 2027-01-26T00:30Z; with an opening_odds capture: 35",
+    "REFUSED: 2 problem(s), nothing was written:",
+    "  CFB_2026-12-13_e401874421: it is scored (34-51)",
+    "  CFB_2026-12-13_e401874421: it is finalised (2026-12-13 10:00:24)"
+  ],
+  "mode": "plan",
+  "applied": false,
+  "problems": [
+    "CFB_2026-12-13_e401874421: it is scored (34-51)",
+    "CFB_2026-12-13_e401874421: it is finalised (2026-12-13 10:00:24)"
+  ]
+}
