@@ -3,10 +3,17 @@ name: NHL GIO fixture capture
 # Real NHL landing and right-rail bodies for the GIO's NHL-native adapter (src/gio-nhl.js), so its extractors are written against values and not against a key inventory.
 # Phase 2 of the "GIO Source Resilience and Sport-Independent Game Identity" handoff of 2026-12-15 (outbox/cc-session-2026-12-15-gio-source-resilience-findings.md, 1.5).
 # CI because the sandbox cannot reach api-web.nhle.com. Reads the NHL scoreboard once, then two gamecenter endpoints per selected game (at most 14 calls), then ESPN's hockey/nhl scoreboards for yesterday and today (UTC) and a summary for up to three events; read-only.
-# The step fails when a selected game does not answer 200 on both endpoints or no body carries a home team. DISPATCH ONLY, no schedule.
+# The step fails when a selected game does not answer 200 on both endpoints or no body carries a home team.
+#
+# SCHEDULE (2026-12-15): twice a night in the NHL season, as `--when-live`. The in-play shape is a STAGED item (docs/CC-CMD-2026-12-14-v2-gio-route.md section 9, verifier nhl_gio_live_shape, check 21 of
+# scripts/verify-staged-items.mjs) and its unblocking event is a capture made while a game is in play, which nobody can be relied on to dispatch at 01:15 UTC. A scheduled run reads the scoreboard once and
+# writes nothing on a night with no game in play; it reads no network once a capture of a game in play is on file; and when it does capture it commits the evidence like a dispatch. The times are when an
+# Eastern game is in its second period (01:15 UTC) and a Pacific one is (03:15 UTC). Once nhl_gio_live_shape reads PASS the schedule has done its job and its two cron lines can be removed.
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '15 1,3 * 10-12,1-6 *'
 
 permissions:
   contents: write
@@ -28,11 +35,20 @@ jobs:
         continue-on-error: true
         run: |
           stamp="$(date -u +%Y%m%dT%H%M%SZ)"
-          node scripts/nhl-gio-fixture-capture.mjs --live --out "outbox/fixture-nhl-gio-native-${stamp}"
-          cat "outbox/fixture-nhl-gio-native-${stamp}.txt" >> "$GITHUB_STEP_SUMMARY"
+          flag=""; [ "${GITHUB_EVENT_NAME}" = "schedule" ] && flag="--when-live"
+          rc=0
+          node scripts/nhl-gio-fixture-capture.mjs --live $flag --out "outbox/fixture-nhl-gio-native-${stamp}" || rc=$?
+          if [ -f "outbox/fixture-nhl-gio-native-${stamp}.json" ]; then
+            echo "wrote=true" >> "$GITHUB_OUTPUT"
+            cat "outbox/fixture-nhl-gio-native-${stamp}.txt" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "nothing was written (the line above says why); this run commits nothing." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit $rc
 
       - name: Read ESPN's NHL summary for real events
         id: espn
+        if: github.event_name == 'workflow_dispatch'
         continue-on-error: true
         run: |
           stamp="$(date -u +%Y%m%dT%H%M%SZ)"
@@ -42,7 +58,7 @@ jobs:
 
       # The repo's one commit-with-retry loop (scripts/probe-commit-retry.sh, tested by scripts/check-probe-commit-retry.sh); success is the push itself.
       - name: Commit the evidence
-        if: always()
+        if: always() && (github.event_name == 'workflow_dispatch' || steps.capture.outputs.wrote == 'true')
         env:
           PROBE_AUTHOR_NAME: nhl-gio-fixture-capture
           PROBE_AUTHOR_EMAIL: actions@github.com
@@ -51,7 +67,7 @@ jobs:
           bash scripts/probe-commit-retry.sh "probe: NHL gamecenter fixtures for the GIO NHL adapter"
 
       - name: Fail when the capture step failed
-        if: steps.capture.outcome != 'success' || steps.espn.outcome != 'success'
+        if: steps.capture.outcome == 'failure' || steps.espn.outcome == 'failure'
         run: |
           echo "nhl-gio-fixture-capture: the NHL step's outcome was ${{ steps.capture.outcome }}, the ESPN step's ${{ steps.espn.outcome }}. The committed .txt files, if any, say why."
           exit 1

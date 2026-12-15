@@ -8,8 +8,8 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 
 const V = 'scripts/staged-verdicts.mjs', X = 'scripts/verify-staged-items.mjs', CHECK = 'scripts/staged-verdicts-check.mjs', ID = 'nhl_gio_live_shape';
-const D = '.github/workflows/deploy.yml', DOC = 'docs/CC-CMD-2026-12-14-v2-gio-route.md';
-for (const f of [V, X, CHECK, D, DOC]) if (spawnSync('git', ['diff', '--quiet', '--', f]).status !== 0) { console.log(`FAIL — ${f} has unstaged changes; restoring would lose them. Stage or commit first.`); process.exit(1); }
+const D = '.github/workflows/deploy.yml', DOC = 'docs/CC-CMD-2026-12-14-v2-gio-route.md', CAP = '.github/workflows/nhl-gio-fixture-capture.yml';
+for (const f of [V, X, CHECK, D, DOC, CAP]) if (spawnSync('git', ['diff', '--quiet', '--', f]).status !== 0) { console.log(`FAIL — ${f} has unstaged changes; restoring would lose them. Stage or commit first.`); process.exit(1); }
 if (spawnSync('node', [CHECK], { stdio: 'ignore' }).status !== 0) { console.log(`FAIL — ${CHECK} is already red on clean source.`); process.exit(1); }
 console.log(`baseline: ${CHECK} passes on clean source\n`);
 
@@ -26,6 +26,8 @@ const M = [
   ['V9 the guard always names it', V, "guardNamesIt: liveFile !== '' && typeof guardText === 'string' && guardText.includes(liveFile)", 'guardNamesIt: true', 'a capture is asserted by a guard that never heard of it'],
   ['V10 a game with no venue is readable', V, "if (name && typeof name.name === 'string' && name.name.length > 0) readable++", 'readable++', 'an in-play document the adapter reads nothing from passes'],
   ['V11 any extension is a capture', V, String.raw`native-\d{8}T\d{6}Z\.json$/`, String.raw`native-\d{8}T\d{6}Z\.\w+$/`, 'the .txt beside each capture is parsed as one'],
+  ['V13 PASS no longer says to remove the schedule', V, 'has done its job and its two cron lines can be removed', 'has done its job', 'a schedule that outlives its purpose'],
+  ['V14 the capture workflow loses its schedule', CAP, "cron: '15 1,3 * 10-12,1-6 *'", "cron: '15 1,3 * * *'", 'the unblocking event is not scheduled for the season it can happen in'],
   ['V12 a game that is not in play counts', V, 'if (!L || !NHL_IN_PLAY.includes(L.gameState)) continue', 'if (!L) continue', 'a finished game is read as one in play'],
   // the executor
   ['E1 the check count is not raised', X, 'const EXPECTED_CHECKS = 21;', 'const EXPECTED_CHECKS = 20;', 'all_passed can be true with check 21 unaccounted for'],

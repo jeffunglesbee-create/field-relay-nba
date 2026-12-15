@@ -845,6 +845,8 @@ for (const [id, countKey] of [['afl_finals_tip_in_season', 'finalsInWindow'], ['
   want('SYNTHETIC LIVE game, read, NOT named by the guard (the shape is captured, not asserted)', P([...real, synth('LIVE')], GUARD_NO), 'PENDING')
   check('nhl_gio_live_shape: that PENDING names the file and what to do (add rows over it)', /fixture-nhl-gio-native-20261216T010000Z\.json/.test(v(P([...real, synth('LIVE')], GUARD_NO))) && /add rows/.test(v(P([...real, synth('LIVE')], GUARD_NO))), v(P([...real, synth('LIVE')], GUARD_NO)))
   want('SYNTHETIC CRIT game (the NHL\'s last-five-minutes state) counts as in play', P([...real, synth('CRIT')], GUARD_YES), 'PASS')
+  check('nhl_gio_live_shape: PASS says the scheduled capture can now be removed (a schedule that outlives its purpose spends runs for nothing)', /nhl-gio-fixture-capture\.yml has done its job and its two cron lines can be removed/.test(v(live)), v(live))
+  check('nhl_gio_live_shape: the capture workflow carries the schedule this verdict tells you to remove, and runs it as --when-live', /cron: '15 1,3 \* 10-12,1-6 \*'/.test(_readFileSync('.github/workflows/nhl-gio-fixture-capture.yml', 'utf8')) && /--when-live/.test(_readFileSync('.github/workflows/nhl-gio-fixture-capture.yml', 'utf8')), '')
   want('SYNTHETIC FUT game is not in play', P([...real, synth('FUT')], GUARD_YES), 'PENDING')
   want('SYNTHETIC OFF game is not in play', P([...real, synth('OFF')], GUARD_YES), 'PENDING')
   want('SYNTHETIC LIVE game whose landing answered 500 is not read (nothing to judge), not FAIL', P([...real, synth('LIVE', (g) => { g.landing.status = 500 })], GUARD_YES), 'PENDING')
