@@ -52,6 +52,7 @@ jobs:
           fetch-depth: 0
 
       - name: no known-exposed credential appears more often than declared
+        if: always()
         run: |
           node scripts/check-exposed-secrets.mjs --self-test
           node scripts/mutate-check-exposed-secrets.mjs
@@ -61,14 +62,17 @@ jobs:
       # in HANDOFF.md and in the 2026-12-09 session doc under outbox/, Part 3). It reads tracked files only, does not read docs/, outbox/, CLAUDE.md or HANDOFF.md (by name), and prints
       # what it did not read. deploy.yml carries the same step: a push that touches src/** does not run this workflow, and the Worker's source is what the check most needs to keep clean.
       - name: No tracked file uses the provider the owner banned (NO-BDL-A)
+        if: always()
         run: node scripts/check-no-bdl.mjs --self-test && node scripts/check-no-bdl.mjs
 
       # docs/CC-CMD-2026-08-25-rotate-relay-secret.md: every gate reads the
       # binding and fails closed, and no literal fallback comes back.
       - name: the relay's gates read the secret from env and fail closed
+        if: always()
         run: node scripts/check-relay-secret-gates.mjs --self-test && node scripts/check-relay-secret-gates.mjs
 
       - name: no workflow installs a credential from a literal
+        if: always()
         run: node scripts/check-no-literal-secret-writes.mjs --self-test && node scripts/check-no-literal-secret-writes.mjs
 
       # docs/CC-CMD-2026-12-12-pat-regenerated-install.md, task 4. sync-secret-to-worker.yml can now write the Courier Worker's own GITHUB_PAT (from the Actions
@@ -76,6 +80,7 @@ jobs:
       # with curl and sleep stubbed, and what they sent is read back: the name map, the refusal of every other secret for that Worker, the id-token boundary, the
       # probe's target. Both checks have mutation harnesses (13 and 22 mutants, about 35 seconds); each asserts that its anchor is unique and applied.
       - name: sync-secret-to-worker maps the Courier's PAT and probes it, and nothing else (wiring, run under bash)
+        if: always()
         run: |
           node scripts/worker-secret-target.mjs --self-test
           node scripts/mutate-worker-secret-target.mjs
@@ -88,7 +93,8 @@ jobs:
         if: always()
         run: node scripts/check-doc-citations.mjs --self-test && node scripts/check-doc-citations.mjs
 
-      - name: every document check runs whatever fails above it
+      # EVERY STEP RUNS WHATEVER FAILS ABOVE IT (the owner, 2026-12-15: "Yes, widen always() to the other 49 steps"; 51 of the 83 run steps lacked it that day, the file having grown since they were counted). Every run step of this file carries `if: always()`, and this step fails on one that does not. The six document checks above are also named on their own line of its output, so a later exemption cannot quietly exempt one. deploy.yml is NOT widened: its gates run before `wrangler deploy` and must stop the deploy.
+      - name: every step of this workflow runs whatever fails above it
         if: always()
         run: python3 scripts/check-doc-checks-always-run.py --self-test && python3 scripts/check-doc-checks-always-run.py
 
@@ -102,6 +108,7 @@ jobs:
       # FOLLOWS each loop rather than policing the shape, because enumerating
       # shapes is exactly what proved incomplete five times.
       - name: every push-retry loop verifies the push landed
+        if: always()
         run: |
           python3 scripts/check-push-lands.py --self-test
           python3 scripts/mutate-push-lands.py
@@ -113,6 +120,7 @@ jobs:
       # every commit step in .github/workflows against a real conflict (a bare origin, two clones, another run changing the same file
       # first) in about 15 seconds. Its mutants (about 3 minutes) run in deploy.yml's pre-deploy gates, as the other slow ones do.
       - name: every commit step lands over a conflict or ends red, never green with the artifact lost
+        if: always()
         run: |
           node scripts/check-ancestor-guard-census.mjs --self-test
           node scripts/check-ancestor-guard-census.mjs
@@ -124,6 +132,7 @@ jobs:
       # real file through real local races in about 7 seconds. The mutation script (about 2.5
       # minutes, and it rewrites the script in place) stays out of the push path.
       - name: the shared commit-retry stages what exists and fails loudly on anything else
+        if: always()
         run: bash scripts/check-probe-commit-retry.sh
 
       # The `Commit results` step of deploy.yml (job `verify`) is the sole deploy path's own
@@ -135,9 +144,11 @@ jobs:
       # copies) stay out of the push path; the anchors-only run below is the part of them that
       # is cheap, and it is what stops them rotting when the step is edited.
       - name: the deploy workflow's Commit results step fails loudly on a real add or commit error
+        if: always()
         run: bash scripts/check-deploy-commit-results.sh
 
       - name: the Commit results mutants still have an anchor in deploy.yml
+        if: always()
         run: python3 scripts/mutate-deploy-commit-results.py --anchors-only
 
       # The deploy job's own gate "a staged claim names a verifier that exists and runs" scans
@@ -167,6 +178,7 @@ jobs:
       # against 4 the day before, and the day's 3800 ceiling was gone by
       # 01:16:29Z. Source-only, so it costs nothing and reaches nothing.
       - name: the WC lambda call stays gated, and the sport list stays one list
+        if: always()
         run: |
           node scripts/check-wc-lambdas-gated.mjs --self-test
           node scripts/check-wc-lambdas-gated.mjs
@@ -175,6 +187,7 @@ jobs:
       # spend the counter never saw, and both catches discarded the error, so
       # nothing said what threw. Source-only.
       - name: a degrade-open names its error and counts it by reason
+        if: always()
         run: |
           node scripts/check-degrade-open-reason.mjs --self-test
           node scripts/check-degrade-open-reason.mjs
@@ -183,6 +196,7 @@ jobs:
       # real chargeOdds on a node:sqlite D1 whose charge batch throws, a pinned clock, a recording KV: one put per
       # degrade, the hour from the same instant as the day key, a record from before the field not claiming coverage.
       - name: the degrade counter files each event under its UTC hour, with no extra write
+        if: always()
         run: |
           node scripts/check-degrade-by-hour.mjs
           node scripts/mutate-degrade-by-hour.mjs
@@ -193,6 +207,7 @@ jobs:
       # 85,000 hard limit could not veto. The gate above proved the error was
       # being named; this one proves the error is not there. Source-only.
       - name: a batch and the helper reading it agree on their statement count
+        if: always()
         run: |
           node scripts/check-batch-order.mjs --self-test
           node scripts/check-batch-order.mjs
@@ -205,6 +220,7 @@ jobs:
       # return BEFORE the charge, which is the half a reading would miss.
       # Source-only.
       - name: the odds-live 404 path returns before the charge
+        if: always()
         run: |
           node scripts/check-odds-live-disabled.mjs --self-test
           node scripts/check-odds-live-disabled.mjs
@@ -214,6 +230,7 @@ jobs:
       # That the edge does so for this route is shown only by the repeat of Task 2b, not by this step.
       # Source-reading, so deploy.yml carries the same step.
       - name: The CFL odds call is one promise registered with waitUntil before its first await
+        if: always()
         run: |
           node scripts/check-cfl-pipeline-registered.mjs --self-test
           node scripts/check-cfl-pipeline-registered.mjs
@@ -224,6 +241,7 @@ jobs:
       # outcomes wrote nothing until 2026-10-08, so a refunded estimate and a
       # kept one were the same from outside.
       - name: reconcile counts every call once, with no read
+        if: always()
         run: |
           node scripts/check-reconcile-tally.mjs --self-test
           node scripts/check-reconcile-tally.mjs
@@ -233,6 +251,7 @@ jobs:
       # NOT claimed: every branch. The check's header names the cases it pins as known and unchanged (a correction rejected before it committed with the mirror fine,
       # a batch that commits and then rejects, a charge that degraded open, the 00:00Z straddle). Executed against node:sqlite; the mutation run proves it can fail.
       - name: the reconcile tally equals the ledger, so a landed refund is never `error`
+        if: always()
         run: |
           node scripts/check-reconcile-refund-landed.mjs
           node scripts/mutate-reconcile-refund-landed.mjs
@@ -240,6 +259,7 @@ jobs:
       # route 403s anything else, and a 403 reads identically to a D1 failure
       # from outside — which is precisely how Task 0b was blocked.
       - name: the odds budget schema is on ARCHIVE_DB and readable from CI
+        if: always()
         run: |
           node scripts/check-odds-budget-schema.mjs --self-test
           node scripts/mutate-odds-budget-schema.mjs
@@ -268,24 +288,29 @@ jobs:
       # money: a seed starting at zero hands the month a second full 85,000
       # ceiling before the hard limit binds again.
       - name: the monthly charge is atomic and its ceiling binds
+        if: always()
         run: |
           node scripts/check-monthly-atomic.mjs
           node scripts/mutate-monthly-atomic.mjs
 
       - name: the monthly odds counter has not grown another non-atomic writer
+        if: always()
         run: |
           node scripts/check-monthly-counter-writers.mjs --self-test
           node scripts/check-monthly-counter-writers.mjs
 
       - name: a ceiling veto is readable from /budget/odds
+        if: always()
         run: |
           node scripts/check-ceiling-reached.mjs
           node scripts/mutate-ceiling-reached.mjs
 
       - name: the odds writers, run for real, match their own game and write only pre-kickoff lines
+        if: always()
         run: node scripts/check-odds-join-shared.mjs
 
       - name: every table a script creates is on the /d1/execute allow-list
+        if: always()
         run: |
           node scripts/check-script-created-tables.mjs --self-test
           node scripts/check-script-created-tables.mjs
@@ -314,6 +339,7 @@ jobs:
       # SQL on node:sqlite and reproduce the same gap signs (E2 daily 90 / sum 150,
       # E3 daily 150 / sum 90) and the 2026-10-18 split reverted (E9, month short).
       - name: the odds budget batch keeps its order and its ceilings
+        if: always()
         run: |
           node scripts/check-odds-budget-batch.mjs --self-test
           node scripts/mutate-odds-budget-batch.mjs
@@ -326,6 +352,7 @@ jobs:
       # 973 of 2,000 sequences. The mutation harness turns each gate, order and
       # cap mutation red or fails by name.
       - name: a per-site cap refuses its own site and charges nothing it refused
+        if: always()
         run: |
           node scripts/check-odds-site-caps.mjs
           node scripts/mutate-odds-site-caps.mjs
@@ -334,6 +361,7 @@ jobs:
       # (2026-10-28): the real worker, a sqlite D1, a vendor stub. The static gates
       # prove the guard maps each selector; only a run proves a route passes it.
       - name: the unauthenticated odds routes spend under their own labels
+        if: always()
         run: |
           node scripts/check-odds-label-split.mjs
           node scripts/mutate-odds-label-split.mjs
@@ -345,6 +373,7 @@ jobs:
       # (2026-11-24, docs/CC-CMD-2026-11-24-afl-round-discovery-sends-a-date-range.md). The real resolver runs here over a
       # stub that refuses a range, with mutants; the live shape is proven by afl-round-live-check.yml.
       - name: AFL round discovery reads ESPN one day at a time
+        if: always()
         run: |
           node scripts/check-afl-round-discovery.mjs
           node scripts/mutate-afl-round-discovery.mjs
@@ -353,6 +382,7 @@ jobs:
       # dropped round 0, and asked Squiggle for a constant year. The real route runs here over the slates the relay served, with mutants
       # (docs/CC-CMD-2026-11-24-afl-finals-round-and-journalism-club-match.md).
       - name: AFL journalism context joins each game to its own tip, in its own year
+        if: always()
         run: |
           node scripts/check-afl-journalism-context.mjs
           node scripts/mutate-afl-journalism-context.mjs
@@ -365,6 +395,7 @@ jobs:
       # runs the runner workflows' "Commit the artifact" step against a local bare origin: a push that did not land must end RED. The live shapes are read by scripts/cbb-source-probe.mjs on a
       # runner (cbb-source-probe.yml): the sandbox reaches neither host.
       - name: College basketball - the /cbbd route is gone, the vendor reads stay keyed and cached, cbb asks ESPN for the Division I group, and the key never leaves
+        if: always()
         run: |
           node scripts/cbb-source-probe.mjs --self-test
           node scripts/mutate-cbb-source-probe.mjs
@@ -393,6 +424,7 @@ jobs:
       # docs/CC-CMD-2026-10-24-v2-final-word.md, option (a), chosen by the owner 2026-12-14: a finished game says 'final' on every V2 board. This check reads src/index.js, so deploy.yml
       # carries it too (a push that touches src runs it there, before the deploy); it is here so that a push that edits only the check or its mutation list still runs it.
       - name: A finished game says final on every V2 board, and the check can fail
+        if: always()
         run: |
           node scripts/check-v2-games-final-word.mjs
           node scripts/check-v2-games-final-word.mjs --mutate
@@ -402,6 +434,7 @@ jobs:
       # the coverage line and the artifact it must give), and the 71 mutants must each turn that red. The self-test also reads src/index.js to keep the probe's header set equal to the
       # relay's NHL_HEADERS, so deploy.yml carries the self-test too. The live answers are read by nhl-leaders-probe.yml on a runner.
       - name: NHL leaders probe - it runs against a stub vendor, its controls can fail, and the mutants turn it red
+        if: always()
         run: |
           node scripts/nhl-leaders-probe.mjs --self-test
           node scripts/mutate-nhl-leaders-probe.mjs
@@ -410,6 +443,7 @@ jobs:
       # for the id the Courier will send. Its self-test runs the REAL script as a child process against a stub proxy (eight worlds, each with its exit code and coverage line), and the 28
       # mutants must each turn that red. The live answers are read by courier-layer2-model-probe.yml on a runner; the stub is not the proxy or Anthropic.
       - name: Courier Layer 2 model probe - it runs against a stub proxy, its controls can fail, and the mutants turn it red
+        if: always()
         run: |
           node scripts/courier-layer2-model-probe.mjs --self-test
           node scripts/mutate-courier-layer2-model-probe.mjs
@@ -418,6 +452,7 @@ jobs:
       # and failed without a log line for six months. This scans src/ and workers/ for ids a probe MEASURED as retired; its self-test runs the command over fixture trees, and over a
       # copy of src/index.js with the string put back, and the 10 mutants must each turn that red. It names no id nobody has measured, and it cannot read a comment from code.
       - name: No file under src or workers names a retired model id, and the check can fail
+        if: always()
         run: |
           node scripts/check-retired-model-ids.mjs --self-test
           node scripts/mutate-check-retired-model-ids.mjs
@@ -426,6 +461,7 @@ jobs:
       # The movers brief probe (2026-12-07, Task 4 of the same CC-CMD): the instrument that reads which model answers the movers brief's request. Its self-test builds the body from the call
       # site's own export over the real prompt builder, and the 11 mutants must each turn that red. The network call itself runs on a runner (movers-brief-proxy-probe.yml).
       - name: Movers brief probe - its verdicts and the body it sends can fail, and the mutants turn it red
+        if: always()
         run: |
           node scripts/movers-brief-proxy-probe.mjs --self-test
           node scripts/mutate-movers-brief-proxy-probe.mjs
@@ -436,6 +472,7 @@ jobs:
       # scripts/fd-cors-lifecycle-probe.mjs and jubilant-bassoon's layer-suites-probe. The marker is a reserved query parameter (six routes forward the client's own query), and the deployed relay is
       # asked to refuse it by scripts/check-relay-reserved-param-live.mjs (deploy.yml STRUCTURAL 4b); its own self-test and 13 mutants run here.
       - name: relayFetch stores its own answer under a key the platform's fill never writes, refuses the marker, and the checks can fail
+        if: always()
         run: |
           node scripts/check-relay-cache-key.mjs
           node scripts/mutate-relay-cache-key.mjs
@@ -447,6 +484,7 @@ jobs:
       # matcher 80 of (2026-10-29, docs/CC-CMD-2026-10-19-cfb-saturday-coverage-and-join-probe.md,
       # Part B). Run against the real 80-row slate, with the mutants.
       - name: the identity diagnostic joins a slate the way the writers do and counts its rows
+        if: always()
         run: |
           node scripts/check-identity-route-join.mjs
           node scripts/mutate-identity-route-join.mjs
@@ -454,6 +492,7 @@ jobs:
       # The identity probe spends billed Odds credits, so its cap, its refusal to retry and its redaction of the secret are
       # proved on a local stub server, and each mutation that would spend more must go red by a named check.
       - name: the identity probe is capped at three calls, never retries, and never prints the secret
+        if: always()
         run: |
           node scripts/probe-identity-mismatches.mjs --self-test
           node scripts/mutate-probe-identity-mismatches.mjs
@@ -461,6 +500,7 @@ jobs:
       # The backfill runner spends billed Odds credits AND writes opening_odds: its cap, its approval number, its once-per-date
       # ledger and its stop on a call that wrote nothing are proved on a local stub server, each mutation red by a named check.
       - name: the odds backfill runner is capped by the owner's number, attempts a date once, and never prints the secret
+        if: always()
         run: |
           node scripts/run-odds-backfill-capped.mjs --self-test
           node scripts/mutate-run-odds-backfill-capped.mjs
@@ -469,6 +509,7 @@ jobs:
       # blob into both columns, so a line captured during the game was reported as the open (2026-10-29,
       # docs/CC-CMD-2026-10-19-cfb-saturday-coverage-and-join-probe.md, Task A2). Run on six real blobs.
       - name: the sentences that say opened skip a line captured after kickoff
+        if: always()
         run: |
           node scripts/check-opening-odds-late.mjs
           node scripts/mutate-opening-odds-late.mjs
@@ -477,6 +518,7 @@ jobs:
       # sport=<label> rows, which for golf was the category-error row the archive no longer writes. Golf is archived
       # as sport=golf, league=<label>. The self-test and six mutations hold that rule.
       - name: the seed-coverage archive rule counts golf the way the archive writes it, and can fail
+        if: always()
         run: |
           node scripts/check-seed-coverage.mjs --self-test
           node scripts/mutate-seed-coverage.mjs
@@ -486,6 +528,7 @@ jobs:
       # the Sunday. The classifier and the script are run against a local relay; the two workflows that
       # call the script are read, and the date expression they compute is executed.
       - name: the Saturday identity-join probe refuses what it cannot measure
+        if: always()
         run: |
           node scripts/check-odds-join-probe.mjs
           node scripts/mutate-odds-join-probe.mjs
@@ -497,6 +540,7 @@ jobs:
       # ODDS_BUDGET_SQL reference must name a statement that exists and bind as many
       # values as it has placeholders.
       - name: every odds budget statement is referenced by a key that exists and bound by its placeholder count
+        if: always()
         run: |
           node scripts/check-odds-sql-binds.mjs --self-test
           node scripts/mutate-odds-sql-binds.mjs
@@ -521,6 +565,7 @@ jobs:
       # of scope, with the date and the reason. A guessing version would fire on
       # every third-party sports API the relay legitimately calls.
       - name: no out-of-scope vendor is back in the relay
+        if: always()
         run: |
           node scripts/check-no-foreign-domain.mjs --self-test
           node scripts/check-no-foreign-domain.mjs
@@ -539,6 +584,7 @@ jobs:
       # It REPORTS a second, unfixed mechanism without gating on it. See the
       # KNOWN GAP line in its output.
       - name: a route claims no host from a function it does not call
+        if: always()
         run: node scripts/mutate-provenance-shadowing.mjs
 
       - name: HANDOFF does not claim a workflow has not run, that has
@@ -551,6 +597,7 @@ jobs:
           node scripts/check-handoff-claims.mjs
 
       - name: One team-name matcher, and it can fail
+        if: always()
         run: |
           node scripts/check-odds-matcher.mjs
           node scripts/check-odds-matcher-wiring.mjs
@@ -558,6 +605,7 @@ jobs:
           node scripts/mutate-odds-matcher.mjs
 
       - name: The backfill cannot pay for a payload and pair none of it
+        if: always()
         run: node scripts/watch-odds-pairing-rate.mjs --self-test
 
       # THE LEDGER THAT DECIDES WHAT NOT TO BUY. These three ran only inside the fill and the seed workflows, so a
@@ -572,6 +620,7 @@ jobs:
       # runs the REAL script with --apply in a child process whose fetch is a stub: an in-memory SQLite for D1, and the two AFL payloads the probe measured for the vendor.
       # The harness runs it on the copies it mutates, so the check is shown to fail where the pins could not.
       - name: The dead-pair ledger can fail, and nothing re-buys a pair that cannot pay
+        if: always()
         run: |
           node scripts/check-dead-pairs.mjs
           node scripts/check-fill-run.mjs
@@ -584,6 +633,7 @@ jobs:
       # a false counter-under-counts (docs/CC-CMD-2026-12-06-rebuy-erases-earlier-spend-from-the-watches.md). The spend is
       # now a log, one row per billed call; this runs the real statements in SQLite, and its harness proves each pin can fail.
       - name: A re-bought pair keeps both purchases in the spend the watches subtract
+        if: always()
         run: |
           node scripts/check-fill-spend.mjs
           node scripts/mutate-fill-spend.mjs
@@ -594,12 +644,14 @@ jobs:
       # Found 2026-12-04 (docs/CC-CMD-2026-12-04-fill-spends-after-its-own-gate-fails.md). This holds every step that
       # names ODDS_API_KEY to the steps before it, across all workflows, and its harness proves it can fail.
       - name: A step that spends vendor credits cannot run after a failed gate
+        if: always()
         run: |
           node scripts/check-spend-after-gate.mjs --self-test
           node scripts/check-spend-after-gate.mjs
           node scripts/mutate-spend-after-gate.mjs
 
       - name: No claim is wider than its declared scope
+        if: always()
         run: |
           node scripts/check-scope-claims.mjs --self-test
           node scripts/check-scope-claims.mjs
