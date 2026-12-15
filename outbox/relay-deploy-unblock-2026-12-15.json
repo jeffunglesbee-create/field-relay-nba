@@ -160,5 +160,29 @@
   "the three KV bootstrap steps of the deploy job were not run locally (Cloudflare credentials); they were success in run 49453016399",
   "why a premise about the ratchet was read from its first block only: not established, recorded as the control above"
  ],
- "genuine_residual": "none in this repository for the order. Open for the owner, filed as docs/CC-CMD-2026-12-15-deploy-gates-report-all-reds.md: Task 1 (if: always() on deploy.yml's 157 pre-deploy gate steps so a blocked deploy lists every red at once) needs the owner's go; Task 2 (106 of the 157 gates run nowhere but at deploy time) needs the owner's choice among a scheduled run, mirroring into guards.yml, or accepting it."
+ "genuine_residual": "none in this repository for the order. Open for the owner, filed as docs/CC-CMD-2026-12-15-deploy-gates-report-all-reds.md: Task 1 (if: always() on deploy.yml's 157 pre-deploy gate steps so a blocked deploy lists every red at once) needs the owner's go; Task 2 (106 of the 157 gates run nowhere but at deploy time) needs the owner's choice among a scheduled run, mirroring into guards.yml, or accepting it.",
+ "updates": [
+  {
+   "at": "2026-12-15T05:05Z",
+   "what": "two of the not_shown_rule_91 items were read by another session (session_01CggeNYeRY9ownjnFMvd6sS, reported 05:00Z)",
+   "bsd_event_metadata": {
+    "before_deploy_step": "404 {\"error\":\"Unknown BSD route\"} at 03:44:19Z",
+    "after": "200 {\"event_id\":1,\"jerseys\":null,\"funfacts\":[],\"ai_preview\":null} at 03:50:50Z",
+    "verified_here": "not re-read; attributed"
+   },
+   "v2_gio_with_parameters": {
+    "request": "GET /v2/gio?sport=nfl&date=2026-12-13&event=401873119",
+    "run": "field-laboratory probe-url 49458287954, workflow_dispatch, success, 03:51:02Z to 03:51:09Z",
+    "result": "200, 2011 bytes, schema field.gio.v1, state final, venue.indoor true (derived from grass === false, unchecked)",
+    "verified_here": "the run exists and succeeded; the response body was not re-read"
+   },
+   "cost_of_that_read": {
+    "odds_api": "none: getWCPregameLambdas 0, unattributed 0, unaccounted 0 on GET /budget/odds?date=2026-12-15; only ambientCaptureClosingOdds 24 (not called by the read)",
+    "source": "football is in V2_NON_SOCCER_WP_SPORTS (src/index.js:1375), check-wc-lambdas-gated PASS (source only), the only JOURNALISM_QUEUE.send in handleV2Games is the NHL block",
+    "not_measured": "the BSD live-events request"
+   },
+   "still_unread": "the X-FIELD-Source header on a live /v2/gio response",
+   "new_gap_for_the_owner": "GET /bsd/events/:id/metadata is named by no document in docs/ and not by CONTRACTS.md (grep, no hits); the client calls it per the other session; CONTRACTS.md must change in both repos together"
+  }
+ ]
 }
