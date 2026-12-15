@@ -1,0 +1,41 @@
+name: v2/gio live verify (read-only)
+
+# docs/CC-CMD-2026-12-14-v2-gio-route.md, "Live verification". Dispatch-only.
+#
+# Reads GET /v2/gio on the DEPLOYED relay with no query string, which the route answers with a 400 before any
+# fetch (it spends no credit and writes nothing), and commits the answer as outbox/v2-gio-live-verify-latest.json.
+# The run is red when the route does not answer as designed, and the artifact is committed either way. The
+# script's own self-test runs first, so a verifier that can no longer tell a live route from a missing one
+# fails before it reads anything.
+#
+# No inputs: the URL is a constant in the script, so nothing typed at dispatch reaches the relay.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: v2-gio-live-verify
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: The verifier can still tell a live route from a missing one
+        run: node scripts/v2-gio-live-verify.mjs --self-test
+      - name: Read GET /v2/gio on the deployed relay
+        run: node scripts/v2-gio-live-verify.mjs
+      - name: Commit the artifact
+        if: always()
+        env:
+          PROBE_AUTHOR_NAME: v2-gio-live-verify
+          PROBE_AUTHOR_EMAIL: actions@github.com
+          PROBE_PATHS: outbox/v2-gio-live-verify-latest.json
+        run: |
+          bash scripts/probe-commit-retry.sh "probe: v2/gio live verify [skip ci]"
