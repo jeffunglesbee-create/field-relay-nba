@@ -1,0 +1,58 @@
+name: BSD GIO fixture capture
+
+# Phase 3 of the "GIO Source Resilience and Sport-Independent Game Identity" handoff of 2026-12-15 (outbox/cc-session-2026-12-15-gio-source-resilience-phase3.md).
+# Captures REAL BSD event-detail and venue bodies for the soccer games whose archive rows are committed in outbox/fixture-archive-soccer-rows-2026-12-13-15.json, asked for by the
+# stored bsd_event_id, plus one not-started event from BSD's list, so src/gio-bsd.js is written and tested against values. CI because the sandbox cannot reach
+# sports.bzzoiro.com and BSD_API_TOKEN lives here as a secret (same reason as bsd-gio-fields-probe.yml). 24 calls declared (scripts/bsd-gio-fixture-capture.mjs CALL_BUDGET);
+# the 25th throws. Controls fail the step when broken. DISPATCH ONLY, no schedule, no inputs.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bsd-gio-fixture-capture
+  cancel-in-progress: false
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+
+      - name: The capture can still fail (self-test)
+        run: node scripts/bsd-gio-fixture-capture.mjs --self-test
+
+      - name: Every control of the capture is mutation-tested
+        run: node scripts/mutate-bsd-gio-fixture-capture.mjs
+
+      - name: Read BSD event detail and venue bodies by the archive's stored ids
+        id: capture
+        continue-on-error: true
+        env:
+          BSD_API_TOKEN: ${{ secrets.BSD_API_TOKEN }}
+        run: |
+          stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+          node scripts/bsd-gio-fixture-capture.mjs --live --out "outbox/fixture-bsd-gio-${stamp}"
+          cat "outbox/fixture-bsd-gio-${stamp}.txt" >> "$GITHUB_STEP_SUMMARY"
+
+      # The repo's one commit-with-retry loop (scripts/probe-commit-retry.sh); success is the push itself.
+      - name: Commit the fixture
+        if: always()
+        env:
+          PROBE_AUTHOR_NAME: bsd-gio-fixture-capture
+          PROBE_AUTHOR_EMAIL: actions@github.com
+          PROBE_PATHS: outbox/fixture-bsd-gio-*T*Z.json outbox/fixture-bsd-gio-*T*Z.txt
+        run: |
+          bash scripts/probe-commit-retry.sh "probe: BSD detail and venue bodies for the GIO soccer adapter"
+
+      - name: Fail when the capture step failed
+        if: steps.capture.outcome != 'success'
+        run: |
+          echo "bsd-gio-fixture-capture: the capture step's outcome was ${{ steps.capture.outcome }}. The committed .txt, if any, says why."
+          exit 1
