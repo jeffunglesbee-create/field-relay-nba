@@ -1,0 +1,28 @@
+=== Basketball Shot-Chart Source Probe (2026-12-15T00:23:57.603Z) ===
+
+## 1. CBBD (api.collegebasketballdata.com)
+spec /swagger/v1/swagger.json: status=200 bytes=3106
+spec /openapi.json: status=404 bytes=151
+spec /api-docs/swagger.json: status=404 bytes=160
+spec /docs/json: status=404 bytes=143
+/scoreboard: status=200 isArray=true len=75
+  sample scoreboard keys: id, startDate, startTimeTbd, tv, neutralSite, conferenceGame, status, period, clock, venue, city, state, homeTeam, awayTeam, betting (id=375877)
+/plays/game/375877: status=200 isArray=true len=464
+  sample play keys: gameId, gameSourceId, gameStartDate, season, seasonType, gameType, tournament, id, sourceId, playType, isHomeTeam, teamId, team, conference, teamSeed, opponentId, opponent, opponentConference, opponentSeed, homeScore, awayScore, homeWinProbability, period, clock, secondsRemaining, scoringPlay, shootingPlay, scoreValue, wallclock, playText, participants, shotInfo, onFloor
+  sample play: {"gameId":375877,"gameSourceId":"401917571","gameStartDate":"2026-12-14T00:00:00.000Z","season":2027,"seasonType":"regular","gameType":"STD","tournament":null,"id":54235091,"sourceId":"401917571122998393","playType":"JumpShot","isHomeTeam":false,"teamId":153,"team":"Loyola Marymount","conference":"WCC","teamSeed":null,"opponentId":162,"opponent":"McNeese","opponentConference":"Southland","opponent
+/plays?gameId=375877: status=404 isArray=false len=n/a
+/games/shots?gameId=375877: status=404 isArray=false len=n/a
+/shots?gameId=375877: status=404 isArray=false len=n/a
+
+## 2. NBA CDN (cdn.nba.com)
+todaysScoreboard_00.json: status=200 ms=254
+  games=11
+  playbyplay_0022600355.json: status=200 ms=146
+  actions=59 withXY=21
+  sample action: {"actionType":"2pt","subType":"Jump Shot","shotResult":"Made","x":86.14255319148936,"y":49.744,"xLegacy":-1,"yLegacy":78}
+
+## 3. stats.nba.com shotchartdetail
+shotchartdetail: status=0 ms=15001 bytes=0 err=TimeoutError: The operation was aborted due to timeout
+
+## 4. NCAA Casablanca (data.ncaa.com)
+ncaa scoreboard 2026-12-13: status=404 ms=906 games=n/a
