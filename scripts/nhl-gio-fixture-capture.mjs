@@ -51,8 +51,22 @@ export function selfTest() {
   row('N4 absent states are named, not dropped', pickGames({ gamesByDate: [{ games: [g(1, 'OFF', '2026-12-10T00:00:00Z')] }] }).statesNotCaptured.join() === 'live,pre,overtime-or-shootout final')
   const sb2 = { gamesByDate: [{ games: [g(10, 'OFF', '2026-12-01T00:00:00Z', { gameOutcome: { lastPeriodType: 'SO' } }), g(11, 'OFF', '2026-12-05T00:00:00Z'), g(12, 'OFF', '2026-12-06T00:00:00Z')] }] }
   row('N6 an OT or shootout final older than the latest finals is still captured', JSON.stringify(pickGames(sb2, { finals: 2 }).picks.map(x => x.id)) === '[12,11,10]', JSON.stringify(pickGames(sb2, { finals: 2 }).picks))
+  const ev = (id, st, date) => ({ id, date, status: { type: { state: st } } })
+  const esb = [{ events: [ev('1', 'post', '2026-12-10T00:00Z'), ev('2', 'post', '2026-12-12T00:00Z'), ev('3', 'post', '2026-12-11T00:00Z'), ev('4', 'pre', '2026-12-16T00:00Z'), ev('5', 'pre', '2026-12-15T00:00Z'), ev('6', 'in', '2026-12-14T00:00Z')] }]
+  row('N7 ESPN: the two latest finals and the earliest not-started event are picked, a live one is not', JSON.stringify(pickEspnEvents(esb).picks.map(x => x.id)) === '["2","3","5"]', JSON.stringify(pickEspnEvents(esb)))
+  row('N8 ESPN: an empty scoreboard picks nothing', pickEspnEvents([{}, null]).picks.length === 0)
   row('N5 an empty scoreboard picks nothing and says every state is missing', pickGames({}).picks.length === 0 && pickGames({}).statesNotCaptured.includes('final'))
   return rs
+}
+
+/** Which ESPN NHL scoreboard events to read a summary for: up to `finals` finished events and the earliest not-started one. Pure. */
+export function pickEspnEvents(scoreboards, { finals = 2 } = {}) {
+  const all = scoreboards.flatMap(sb => sb?.events ?? [])
+  const state = e => e.status?.type?.state ?? e.competitions?.[0]?.status?.type?.state ?? null
+  const byDate = (x, y) => String(x.date).localeCompare(String(y.date))
+  const fin = all.filter(e => state(e) === 'post').sort(byDate).reverse().slice(0, finals)
+  const pre = all.filter(e => state(e) === 'pre').sort(byDate)[0]
+  return { onScoreboard: all.length, picks: [...fin, ...(pre ? [pre] : [])].map(e => ({ id: String(e.id), state: state(e) })) }
 }
 
 async function get(path) {
@@ -89,6 +103,36 @@ export async function live(out) {
   if (failures.length) process.exit(1)
 }
 
+const ESPN = 'https://site.api.espn.com/apis/site/v2'
+async function getUrl(url) {
+  const r = await fetch(url, { signal: AbortSignal.timeout(20000) })
+  const text = await r.text()
+  let body = null
+  try { body = JSON.parse(text) } catch { body = null }
+  return { status: r.status, bytes: text.length, body }
+}
+
+/** ESPN's hockey/nhl summary for real events, the document the GIO's `summary` leg reads for an NHL game once its ESPN id is known (src/gio-v1.js). */
+export async function liveEspn(out, dates) {
+  const sbs = []
+  for (const d of dates) sbs.push((await getUrl(`${ESPN}/sports/hockey/nhl/scoreboard?dates=${d}`)).body)
+  const sel = pickEspnEvents(sbs)
+  const games = []
+  for (const p of sel.picks) {
+    const r = await getUrl(`${ESPN}/sports/hockey/nhl/summary?event=${encodeURIComponent(p.id)}`)
+    games.push({ id: p.id, state: p.state, summary: { status: r.status, body: r.body } })
+  }
+  const ok = games.filter(g => g.summary.status === 200)
+  const doc = { capturedAt: new Date().toISOString(), source: `${ESPN}/sports/hockey/nhl/{scoreboard,summary}`, dates, coverage: `${ok.length} of ${games.length} selected events answered 200; ${sel.onScoreboard} events on the scoreboards of ${dates.join(', ')}`, games }
+  const failures = []
+  if (!games.length) failures.push('no event was selected')
+  if (ok.length !== games.length) failures.push(`${games.length - ok.length} selected event(s) did not answer 200`)
+  const lines = [doc.coverage, ...games.map(g => `  ${g.id} ${g.state}: summary ${g.summary.status}`), failures.length ? `FAIL: ${failures.join(' ; ')}` : 'capture held']
+  if (out) { writeFileSync(`${out}.json`, JSON.stringify(doc)); writeFileSync(`${out}.txt`, `${lines.join('\n')}\n`) }
+  for (const l of lines) console.log(l)
+  if (failures.length) process.exit(1)
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2)
   if (args.includes('--self-test')) {
@@ -103,6 +147,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     await live(i >= 0 ? args[i + 1] : null)
     process.exit(0)
   }
-  console.error('usage: --self-test | --live [--out STEM]')
+  if (args.includes('--live-espn')) {
+    const i = args.indexOf('--out')
+    const di = args.indexOf('--dates')
+    await liveEspn(i >= 0 ? args[i + 1] : null, di >= 0 ? args[di + 1].split(',') : [])
+    process.exit(0)
+  }
+  console.error('usage: --self-test | --live [--out STEM] | --live-espn --dates YYYYMMDD,YYYYMMDD [--out STEM]')
   process.exit(2)
 }
