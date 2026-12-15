@@ -1,5 +1,14 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-15 (the owner's "Yes, widen always() to the other 49 steps") — every run step of `guards.yml` carries `always()`; two reds on main, both from new scripts, now block the deploy
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · `.github/workflows/guards.yml` (51 `if: always()` lines, one step renamed), `scripts/check-doc-checks-always-run.py` (code commit `7d82024c`). No `src/`, no `deploy.yml`, no deploy, no dispatch, no credits.
+**Session doc:** outbox/cc-session-2026-12-04-window-fingerprint.md (section 24). Manifest: `outbox/guards-always-all-2026-12-15.json`.
+
+- **Built (`7d82024c`), Rule 89 artifacts:** 51 of 83 run steps lacked `always()` (49 of 81 when counted on 12-11; two steps were added since). `python3 scripts/check-doc-checks-always-run.py` exits 0 and prints `COVERAGE: 83 of 83`; on the unchanged file it exited 1 with `32 of 83` and named 51 steps; its self-test is 36 of 36, with 166 in-memory mutations of the real file. CI read: `Repo guards` run 49435115262 fails exactly steps 60 and 69 with 0 skipped (85 of 87 success), the guard step is `success`, and the run before it (49428637478 on `a8e716e1`) fails the same two. `Workflow YAML Gate` 49435115300 is `success`. `deploy.yml` is not widened on purpose: its gates must stop the deploy.
+- **The two reds, both from new scripts:** (1) `scripts/archive-coverage-census.mjs` line 142, a swallowed catch (ratchet, first red `53634b26`). (2) `scripts/probe-basketball-shots.mjs` line 19, `catch {}` (bare empty catches 113 against 112, first red `a8e716e1`). `deploy.yml` gates on both (yaml steps 56 and 57 of its deploy job), so `c58810e1` and `c2d119e2` are undeployed, and fixing only (1) moves the deploy failure to (2).
+- **Open, each with its unblock (Rule 74):** (1) The deploy: unblocked when `bash scripts/absence-collapse-ratchet.sh` and `node scripts/check-empty-catches.mjs src scripts` (with the arguments `deploy.yml` passes) both exit 0 on main and `deploy.yml` is dispatched at HEAD; verify: the newest `deploy.yml` run on `main` concludes `success` and `undeployed-src-watch` reads `deployed`. Whose fixes and the dispatch are the owner's word; none was part of this order. (2) Not observed: `always()` on a run whose red step is one of the 51 (none is red); it is modelled in the self-test, and `always()` after a failure was observed in this repository on 2026-12-04 (run 47429033729).
+
 ## SESSION CLOSE-OUT — 2026-12-14 (20:02Z daily read) — `Repo guards` and the deploy gate are red on one new swallowed catch in the archive census script; `GET /v2/gio` (`c58810e1`) is not deployed; the CFB rows are cleared
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · docs and outbox only: `docs/CC-CMD-2026-10-12-degrade-reasons-by-hour.md` (a data-point update, Status PARTIAL). No `src/`, no deploy, no dispatch, no credits.

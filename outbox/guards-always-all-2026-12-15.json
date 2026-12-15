@@ -1,0 +1,50 @@
+{
+  "task": "the owner's order of 2026-12-15: \"Yes, widen always() to the other 49 steps\" (the closing question of the 2026-12-11 report; guards.yml)",
+  "session_doc": "outbox/cc-session-2026-12-04-window-fingerprint.md, section 24",
+  "built_and_landed": {
+    "commit": "7d82024c",
+    "files": [".github/workflows/guards.yml (51 `if: always()` lines, one comment, one step renamed to 'every step of this workflow runs whatever fails above it')", "scripts/check-doc-checks-always-run.py (rule 2: every run step; an EXEMPT table, empty; GitHub's skip rule as a function; 166 in-memory mutations in the self-test)"],
+    "count": {
+      "owner_said": 49,
+      "measured_2026_12_15": "51 of 83 run steps lacked always() (84 yaml steps: 83 run, 1 uses)",
+      "why_not_49": "49 was the count of 2026-12-11, 49 of 81 run steps; two run steps were added after it and both lacked always() (32 carried it then and carry it now before this change)"
+    },
+    "probe_before_the_edit": {
+      "other_if_conditions_among_the_51": 0,
+      "steps_with_id_or_continue_on_error_or_timeout": 0,
+      "steps_that_read_steps_dot_or_GITHUB_ENV_or_GITHUB_OUTPUT": 0,
+      "run_text_that_pushes_commits_posts_or_applies": 0,
+      "concurrency_group": "none, so no cancel-in-progress to interact with",
+      "spend_steps": "none: check-spend-after-gate reads 272 workflows, 5 spend steps, none in guards.yml, 0 findings after the change"
+    },
+    "not_touched": ["deploy.yml: its gates run before `wrangler deploy` (its deploy job: yaml step 56 the empty-catch check, 57 the absence-collapse ratchet, 159 the deploy) and must stop the deploy, so always() there would let a failed gate deploy"]
+  },
+  "done_condition": {
+    "probe": "python3 scripts/check-doc-checks-always-run.py",
+    "expected": "exit 0 and 'COVERAGE: 83 of 83 run step(s) of .github/workflows/guards.yml carry always() (0 exempt); 6 of 6 document-check step(s) among them do'",
+    "red_first": "on the unchanged file: exit 1, 'COVERAGE: 32 of 83', 'FAIL: 51 run step(s) without `if: always()`', each named with the number of steps above it; its self-test failed 2 of 36 (the two assertions about the real file)",
+    "self_test": "36 of 36 after the edit, among them: 83 of 83 single-step deletions of `if` named by rule 2 and hidden by GitHub's skip rule, 83 of 83 replacements by success() the same, and a failure at any of the 84 steps skips nothing after it"
+  },
+  "verified_locally": {
+    "parse_equivalence": "the new parse differs from the old only by `if: always()` on exactly the 51 run steps that had no `if`; nothing outside the steps changed (asserted by the edit script before it wrote the file)",
+    "repo_checks_on_the_edited_file": "workflow-yaml-check, check-push-lands (self-test 17/17, real, python 34 loops), check-workflow-timeouts and mutate-workflow-timeouts, check-workflow-if-eval and mutate-workflow-if-eval, check-spend-after-gate (self-test 33/33, 0 findings): all exit 0",
+    "sweep_of_every_guards_step_on_a_clean_worktree_with_the_change": "83 run-steps, 77 passed, 2 failed, 4 not runnable here (secret or network). The 2 failures are red on main without this change: 'No new bare empty catch' (113 against a baseline of 112) and 'No absence-collapse site appears beyond the baseline' (catch-collapse 45 against 44)"
+  },
+  "ci_on_pushed_head": {
+    "status": "AS REGISTERED BEFORE THE RUN: failure on exactly steps 60 and 69, skipped 0, the new step success",
+    "read_at": "2026-12-15T01:47Z",
+    "runs": {
+      "Repo guards on 7d82024c": {"id": 49435115262, "conclusion": "failure", "job_steps": "87, of which 85 success, 0 skipped, 2 failed: step 60 'No new bare empty catch' and step 69 'No absence-collapse site appears beyond the baseline'", "started": "2026-12-15T01:05:31Z", "finished": "2026-12-15T01:46:47Z"},
+      "Workflow YAML Gate on 7d82024c": {"id": 49435115300, "conclusion": "success", "job_steps": "10 of 10 success"}
+    },
+    "the_guard_step": "step 9, 'every step of this workflow runs whatever fails above it': success",
+    "same_two_reds_without_this_change": "Repo guards run 49428637478 on a8e716e1 (the commit before this one on guards.yml's path): failure, steps 60 and 69, 0 skipped, 85 of 87 success"
+  },
+  "not_shown_rule_91": [
+    "the effect on a run whose red step is one of the 51: none of them is red, so CI could not show it. The self-test models GitHub's skip rule (a failure skips each later step that lacks always()); that always() runs a later step after a failure was observed in this repository on 2026-12-04 (run 47429033729, in docs/CC-CMD-2026-12-04-fill-spends-after-its-own-gate-fails.md), not on this change",
+    "always() also runs after a manual cancel, for the grace period GitHub allows; `!cancelled()` would not. The 32 steps that already carried it behaved the same",
+    "4 of the 83 run steps cannot run in the local sweep (secret or network); the guard reads their `if` from the file, and CI ran all four",
+    "this work spent no credits, made no request to the relay or the vendor, and changed nothing under src/ or deploy.yml"
+  ],
+  "genuine_residual": "two reds on main that are not this change's, each from a new script: (1) scripts/archive-coverage-census.mjs line 142, a swallowed catch (ratchet, first red 53634b26); (2) scripts/probe-basketball-shots.mjs line 19, `catch {}` (empty-catch check, 113 against 112, first red a8e716e1; the check's own text names two ways out: a `// catch-ok: <why>` pragma on the new one, or fewer bare catches elsewhere). deploy.yml gates on BOTH (its deploy job, yaml steps 56 and 57, before the deploy at 159), so c58810e1 and c2d119e2 are undeployed and fixing only the census line would move the deploy failure from the ratchet to the empty-catch gate. Whether and who fixes them is the owner's: they were not part of the order."
+}
