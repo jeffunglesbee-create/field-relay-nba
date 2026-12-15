@@ -1,0 +1,42 @@
+name: v2/gio NHL live verify (read-only)
+
+# docs/CC-CMD-2026-12-14-v2-gio-route.md §9. Dispatch-only.
+#
+# Reads the DEPLOYED relay for an NHL game that has no ESPN event id: GET /v2/games?sport=nhl for a future date (today+2 ... +4, the first
+# with games) and for today, then GET /v2/gio for at most three future games (until one has no ESPN twin) and today's first game. At most
+# 4 slate reads and 4 GIO reads, every URL built from a constant and from dates the script computes: nothing typed at dispatch reaches the relay.
+# The answer is committed as outbox/v2-gio-nhl-live-verify-latest.json whether the run is red or green (a failed run must not leave an older
+# green artifact standing in for it), and the run is red when the GIO does not have the designed shape. The script's own self-test and its
+# mutation check run first, so a verifier that can no longer tell a right answer from a wrong one fails before it reads anything.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: v2-gio-nhl-live-verify
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: The verifier can still tell a right answer from a wrong one
+        run: node scripts/v2-gio-nhl-live-verify.mjs --self-test
+      - name: Every check of the verifier is mutation-tested
+        run: node scripts/mutate-v2-gio-nhl-live-verify.mjs
+      - name: Read an NHL game with no ESPN id on the deployed relay
+        run: node scripts/v2-gio-nhl-live-verify.mjs
+      - name: Commit the artifact
+        if: always()
+        env:
+          PROBE_AUTHOR_NAME: v2-gio-nhl-live-verify
+          PROBE_AUTHOR_EMAIL: actions@github.com
+          PROBE_PATHS: outbox/v2-gio-nhl-live-verify-latest.json
+        run: |
+          bash scripts/probe-commit-retry.sh "probe: v2/gio NHL live verify [skip ci]"
