@@ -26,6 +26,13 @@ const MUTATIONS = [
   ['M5 the date is read from the event param', [["const date = url.searchParams.get('date');", "const date = url.searchParams.get('event');"]], ['T21', 'T24', 'T27']],
   ['M6 an empty param passes the guard (only an absent one fails it)', [[GUARD, 'if (sportParam === null || date === null || event === null) {']],
     ['T14', 'T15', 'T17', 'T18', 'T23', 'T24', 'T26']],
+  // The brief and its type (2026-12-15). The red sets are declared here, from the B rows above, before any run.
+  ['M7 the brief type is not served', [['      brief,\n      briefType,\n', '      brief,\n      briefType: null,\n']], ['B1', 'B5']],
+  ['M8 a type is kept when the brief has no text', [['const briefType = brief ? (briefRow.brief_type || null) : null;', 'const briefType = briefRow?.brief_type || null;']], ['B4']],
+  ['M9 the game row note is a brief again', [['const brief = briefRow?.brief_text || null;', 'const brief = briefRow?.brief_text || contextRow?.note || null;']], ['B3']],
+  ['M10 the LAST brief findBriefs returns is served, not the first', [['briefRow = found?.gameBriefs?.[0] ?? null;', 'briefRow = found?.gameBriefs?.[found.gameBriefs.length - 1] ?? null;']], ['B5']],
+  ['M11 findBriefs is asked for the slate id, not the ESPN event id', [['await findBriefs(env, String(slateGame.espnEventId))', 'await findBriefs(env, String(slateGame.id))']], ['B5']],
+  ['M12 a findBriefs failure still reads context ok', [['      contextOk = false;', '      contextOk = true;']], ['B7']],
 ];
 
 function mutate() {
@@ -85,7 +92,7 @@ const gio = assembleGioV1({
     streams: [{ label: 'DAZN (YES)', market: 'Home', type: 'Streaming' }],
   },
   contextRow: { id: 'NBA_2026-12-13_e401910098', away_team_id: '2', home_team_id: '17' },
-  briefRow: { brief_text: 'Boston pulled away in the third quarter.' },
+  briefRow: { brief_type: 'game_brief', brief_text: 'Boston pulled away in the third quarter.' },
   summaryResp: {
     gameInfo: { venue: { fullName: 'Barclays Center', address: { city: 'Brooklyn', state: 'NY' }, grass: false } },
     pickcenter: [{ provider: { name: 'DraftKings' }, details: 'BOS -7.5', overUnder: 213.5, awayTeamOdds: { moneyLine: -316 }, homeTeamOdds: { moneyLine: 255 } }],
@@ -143,6 +150,61 @@ let rows = 0;
 function row(name, fn) {
   rows++;
   try { fn(); console.log(`  ok   ${name}`); } catch (err) { failed++; console.log(`  FAIL ${name} :: ${String(err.message).split('\n')[0].slice(0, 140)}`); }
+}
+// B rows: the brief, and the type beside it (owner, 2026-12-15: "Besides the text"). The handler reads briefs through findBriefs, the function GET /context/game/{id} reads them with.
+const BASE = { slateGame: GAME, summaryResp: null, assembledAt: '2026-12-15T00:00:00Z' };
+row('B1 a stored brief is served with its brief_type beside the text', () => {
+  const g = assembleGioV1({ ...BASE, contextRow: { id: 'X' }, briefRow: { brief_type: 'game_recap', brief_text: 'Recap text.' } });
+  assert.equal(g.context.brief, 'Recap text.');
+  assert.equal(g.context.briefType, 'game_recap');
+});
+row('B2 a brief with no brief_type is served with briefType null, not a guessed one', () => {
+  const g = assembleGioV1({ ...BASE, contextRow: { id: 'X' }, briefRow: { brief_text: 'Text.' } });
+  assert.equal(g.context.brief, 'Text.');
+  assert.equal(g.context.briefType, null);
+});
+row('B3 the game row note is not a brief: with no stored brief, brief and briefType are null', () => {
+  const g = assembleGioV1({ ...BASE, contextRow: { id: 'X', note: 'Frisco Football Classic' }, briefRow: null });
+  assert.equal(g.context.brief, null);
+  assert.equal(g.context.briefType, null);
+});
+row('B4 a brief with no text has no type either', () => {
+  const g = assembleGioV1({ ...BASE, contextRow: { id: 'X' }, briefRow: { brief_type: 'game_brief', brief_text: '' } });
+  assert.equal(g.context.brief, null);
+  assert.equal(g.context.briefType, null);
+});
+const ROW = { id: 'NBA_2026-12-13_e401910098', sport: 'NBA', league: 'NBA', date: '2026-12-13', home: 'BKN', away: 'BOS', home_score: 105, away_score: 115, venue: null, note: null, start_time: null, away_team_id: '2', home_team_id: '17' };
+const archive = () => ({ prepare: () => ({ bind: () => ({ first: async () => ROW }) }) });
+async function askArchive(findBriefs) {
+  const asked = [];
+  const res = await handleV2GioRoute({
+    url: new URL('https://relay.example/v2/gio?sport=nba&date=2026-12-13&event=401910098'), env: { ARCHIVE_DB: archive() }, ctx: {}, request: null, v2Leagues: {}, corsHeaders: {},
+    handleV2Games: async () => SLATE.game(),
+    findBriefs: async (env, id) => { asked.push(id); return findBriefs(); },
+  });
+  return { status: res.status, body: JSON.parse(await res.text()), asked };
+}
+const BRIEFS = { gameBriefs: [{ brief_type: 'game_brief', brief_text: 'Newest.' }, { brief_type: 'night_owl', brief_text: 'Older.' }], slateBrief: null, priorBrief: null };
+{
+  const r = await askArchive(async () => BRIEFS);
+  row('B5 the handler serves the first brief findBriefs returns (newest first), with its type, asking findBriefs for the ESPN event id', () => {
+    assert.equal(r.status, 200);
+    assert.equal(r.body.context.brief, 'Newest.');
+    assert.equal(r.body.context.briefType, 'game_brief');
+    assert.deepEqual(r.asked, ['401910098']);
+  });
+  const none = await askArchive(async () => ({ gameBriefs: [], slateBrief: null, priorBrief: null }));
+  row('B6 a game with no stored brief is served with brief and briefType null, its context still ok', () => {
+    assert.equal(none.body.context.brief, null);
+    assert.equal(none.body.context.briefType, null);
+    assert.equal(none.body.provenance.sources.context, 'ok');
+  });
+  const broke = await askArchive(async () => { throw new Error('d1 down'); });
+  row('B7 a findBriefs failure reads context unavailable, with no brief', () => {
+    assert.equal(broke.status, 200);
+    assert.equal(broke.body.provenance.sources.context, 'unavailable');
+    assert.equal(broke.body.context.brief, null);
+  });
 }
 const values = (p) => [['absent', null], ['empty', ''], ['present', PRESENT[p]]];
 let n = 0;

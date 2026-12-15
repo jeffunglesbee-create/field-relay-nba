@@ -1,5 +1,14 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-15 (the owner's "Besides the text" and "Serve from the relay", for `field.gio.v1`) — `/v2/gio` already existed; it read its brief by a query of its own and disagreed with `/context/game`
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · `src/gio-v1.js`, `src/index.js`, `scripts/check-gio-v1.mjs`; deploys through `deploy.yml`.
+**Session doc:** outbox/cc-session-2026-12-15-gio-brief-type.md.
+
+- **Found (D1 read-only, 2026-12-15):** event 401910098 has six briefs; the route took the `game_live` text (409 characters), `/context/game` lists the `game_brief` (510). The payload could not say which, which is the case for `briefType`. The game row's `note` is an event label and was the fallback for `brief`.
+- **Changed:** `/v2/gio` reads briefs through `findBriefs` and serves `context.briefType`; no `note` fallback. `check-gio-v1.mjs`: rows B1 to B7, mutations M7 to M12, 12 of 12 caught.
+- **Open, each with its unblock (Rule 74):** (1) the deployed read: a runner GET of `/v2/gio?sport=nba&date=2026-12-13&event=401910098`, expect `context.briefType` `game_brief` and a 510-character brief (done condition in the session doc). (2) The client consumer, STAGED: `prototype.html` reads `/v2/gio`.
+
 ## SESSION CLOSE-OUT — 2026-12-15 (a scheduled follow-up read) — the Drive copy of the long-lived session doc was 12% of it; one dispatch delivered it; this session's docs are new files from here
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · records only, plus one dispatch of `drive-upload-outbox.yml` (run 49512436838). No `src/`, no `deploy.yml`, no credits.

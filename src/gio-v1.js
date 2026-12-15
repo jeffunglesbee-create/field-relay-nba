@@ -82,7 +82,11 @@ export function assembleGioV1({
   const awayId = contextRow?.away_team_id ?? pc?.awayTeamOdds?.teamId ?? null;
   const homeId = contextRow?.home_team_id ?? pc?.homeTeamOdds?.teamId ?? null;
 
-  const brief = briefRow?.brief_text || contextRow?.note || null;
+  // `brief` is the text of one STORED brief, and `briefType` is that brief's `brief_type` (game_brief, game_recap, night_owl, pre_game, game_live, ...), so a reader can tell
+  // what it is reading. The game row's `note` is NOT a brief and is not used for one: in ARCHIVE_DB it is an event or venue label (measured 2026-12-15: NBA 72 of 457 rows,
+  // 14 to 23 characters; CFB 'Frisco Football Classic'; golf 'Rico Hoey -14'), so as a fallback it put a label in `brief` with nothing to say it was one.
+  const brief = briefRow?.brief_text || null;
+  const briefType = brief ? (briefRow.brief_type || null) : null;
   const seasonSeriesSummary = Array.isArray(summaryResp?.seasonseries) && summaryResp.seasonseries[0]?.summary
     ? summaryResp.seasonseries[0].summary
     : null;
@@ -137,6 +141,7 @@ export function assembleGioV1({
     leaders: extractLeaders(summaryResp),
     context: {
       brief,
+      briefType,
       injuriesCount: extractInjuriesCount(summaryResp, awayId, homeId),
       seasonSeriesSummary,
     },
@@ -151,7 +156,7 @@ export function assembleGioV1({
   };
 }
 
-export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, handleV2Games, corsHeaders }) {
+export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, handleV2Games, findBriefs, corsHeaders }) {
   const sportParam = url.searchParams.get('sport');
   const date = url.searchParams.get('date');
   const event = url.searchParams.get('event');
@@ -194,9 +199,12 @@ export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, hand
       contextRow = await env.ARCHIVE_DB.prepare(
         'SELECT id, sport, league, date, home, away, home_score, away_score, venue, note, start_time, away_team_id, home_team_id FROM regular_season_games WHERE espn_event_id = ? LIMIT 1'
       ).bind(String(slateGame.espnEventId)).first();
-      briefRow = await env.ARCHIVE_DB.prepare(
-        'SELECT brief_text FROM briefs WHERE game_id = ? ORDER BY updated_at DESC LIMIT 1'
-      ).bind(String(slateGame.espnEventId)).first();
+      // The briefs of the game, the way GET /context/game/{id} reads them (findBriefs: game_id match or an id that embeds the event id, newest created_at first), so the two
+      // routes cannot disagree about which brief a game has. This was `SELECT brief_text FROM briefs WHERE game_id = ? ORDER BY updated_at DESC LIMIT 1`, which for event
+      // 401910098 can see only the three rows whose game_id is the bare event id and took the one updated last, a game_live brief of a FINAL game, while /context/game
+      // served the game_brief (D1 read 2026-12-15; outbox/cc-session-2026-12-15-relay-gio-route.md in field-laboratory).
+      const found = await findBriefs(env, String(slateGame.espnEventId));
+      briefRow = found?.gameBriefs?.[0] ?? null;
     } catch {
       contextOk = false;
     }
