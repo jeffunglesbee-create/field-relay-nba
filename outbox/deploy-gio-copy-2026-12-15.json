@@ -15,7 +15,7 @@
    "claude/determined-cray-4grt06 (2026-12-01)",
    "claude/zealous-brahmagupta-tm92w3 (2026-06-22)"
   ],
-  "not_visible": "work another session has not pushed; that session's own messages (06:06Z and 06:53Z) asked that the deploy.yml copy wait for the owner's word"
+  "not_visible": "work another session has not pushed; that session's messages said the deploy.yml copy was not done because the owner's yes named guards.yml only (06:06Z) and asked that it wait for the owner's word (06:53Z)"
  },
  "built_and_landed": {
   "commits": [
