@@ -1,0 +1,15 @@
+bsd-gio-fixture 2026-12-15T22:15:06.567Z
+calls made 21 of the declared budget 24; stored-id details answered 200 8 of 8 asked; venues answered 200 8 of 8 asked; 53 events listed, 1 not-started event read
+negative control HTTP 404; rate headers {}
+
+EPL_2026-12-13_e401878746  bsd 209675  detail HTTP 200  Arsenal v Bournemouth  2026-12-13T14:00:00+00:00  venue_id 18  venue HTTP 200  Emirates Stadium / London
+EPL_2026-12-14_e401879205  bsd 642951  detail HTTP 200  Hull City v Tottenham Hotspur  2026-12-14T20:00:00+00:00  venue_id 199  venue HTTP 200  MKM Stadium / Hull
+La Liga_2026-12-13_e401882769  bsd 215677  detail HTTP 200  Real Madrid v Osasuna  2026-12-13T20:00:00+00:00  venue_id 57  venue HTTP 200  Bernabéu / Madrid
+La Liga_2026-12-13_e401882776  bsd 215670  detail HTTP 200  Atlético Madrid v Valencia  2026-12-13T13:00:00+00:00  venue_id 54  venue HTTP 200  Riyadh Air Metropolitano / Madrid
+Serie A_2026-12-13_e401874766  bsd 210200  detail HTTP 200  Inter v Torino  2026-12-13T14:00:00+00:00  venue_id 63  venue HTTP 200  San Siro/Giuseppe Meazza / Milano
+Bundesliga_2026-12-13_e401884707  bsd 213783  detail HTTP 200  TSG Hoffenheim v FC Bayern München  2026-12-13T16:30:00+00:00  venue_id 84  venue HTTP 200  PreZero Arena / Sinsheim
+Ligue 1_2026-12-13_e401876372  bsd 210557  detail HTTP 200  Lorient v LOSC Lille  2026-12-13T14:00:00+00:00  venue_id 108  venue HTTP 200  Stade Yves Allainmat-Le Moustoir / Lorient
+EFL Cup_2026-12-15_e401932185  bsd 649358  detail HTTP 200  Manchester City v Bradford City  2026-12-15T20:00:00+00:00  venue_id 12  venue HTTP 200  Etihad Stadium / Manchester
+not started  bsd 655520  detail HTTP 200  2026-12-16T20:45:00+00:00  venue Estádio José Alvalade / Lisbon
+
+controls held
