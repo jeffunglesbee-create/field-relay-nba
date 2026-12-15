@@ -36,7 +36,7 @@ Two further facts the handoff did not state:
 | family | rows | key | `espn_event_id` holds | names | `start_time` | team ids | written by |
 |---|---|---|---|---|---|---|---|
 | ESPN-keyed | 611 | `NHL_<date>_e<ESPN id>` | ESPN's 9-digit id | nicknames ("Senators") | set | ESPN team ids, only on rows since 2026-11-28 | the 10:00 cron from ESPN's scoreboard (INFERRED from the key shape, `start_time` and team ids; the writer was not traced to a line) |
-| NHL-id-keyed | 38 | `nhl_<date>_e<NHL id>` | the NHL's 10-digit game id | full names ("Ottawa Senators") | null | null | the GameDO final-state write, `src/game-do.js:470-484` (INFERRED from the key shape and the evening `finalized_at`; the writer was not observed) |
+| NHL-id-keyed | 38 | `nhl_<date>_e<NHL id>` | the NHL's 10-digit game id | full names ("Ottawa Senators") | null | null | the GameDO final-state write, `src/game-do.js:470-484` (the payload with `home_score: facts.homeScore`; INFERRED from the key shape and the evening `finalized_at`; the writer was not observed) |
 
 Joins that exist, measured on the 33 NHL slate games of 2026-12-12 to 12-15:
 
@@ -171,7 +171,7 @@ The adapter reads, per soccer GIO: the archive row's `bsd_event_id` (no call), `
 - Worker egress to ESPN for soccer and hockey summaries (only a runner's bare read and the relay's `/espn-summary` proxy were measured; the route's own cached bare fetch is the Worker's own and is unmeasured for those sports).
 - A live NHL game (state `live`): payload shape while in play, the cache TTL's effect, and `clock` fields.
 - BSD coverage of EFL League One and League Two.
-- The writer of the NHL-id-keyed archive rows (inferred from `src/game-do.js:470-484`).
+- The writer of the NHL-id-keyed archive rows (inferred from `src/game-do.js:470-484`, the payload with `home_score: facts.homeScore`).
 - The writer of the ESPN-keyed rows is inferred to be the 10:00 cron; not traced to a line.
 - Whether the 2026-10-10 BSD odds refusal reaches the GIO `market` block (an owner reading).
 

@@ -1,5 +1,16 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-15 (GIO source resilience, Phase 2) — an NHL game is found without an ESPN id and read from the NHL's own documents; built and tested locally, NOT pushed, NOT deployed
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · local commits `8ba0859` (fixture), `62b3c22` (`src/gio-identity.js`, `src/gio-nhl.js`, `src/gio-v1.js`, one line of `src/index.js`, `scripts/check-gio-v1.mjs`), then this docs commit. **Unpushed on purpose:** `src/**` deploys the Worker and the owner's order was to hold the push.
+**Session doc:** outbox/cc-session-2026-12-15-gio-source-resilience-phase2.md (Phase 1: outbox/cc-session-2026-12-15-gio-source-resilience-findings.md).
+
+- **Owner order:** "Yes, build Phase 2 locally" (the handoff "GIO Source Resilience and Sport-Independent Game Identity").
+- **Built:** the ESPN twin of an NHL slate game is found at read time in the archive by one rule (same date, both team nicknames end the slate's full names, start-time minute agrees; two fits or a start mismatch leave the ESPN id null and say why in `identity.espn`); `/v2/gio` also accepts the bare NHL game id; the NHL's landing and right-rail supply venue and city, US broadcasts, three stars, period scores and the season series, with ESPN preferred and a missing value never overwriting a present one; `provenance.groups` (`ok`, `unavailable`, `not_applicable`, `not_attempted`) added, `provenance.sources.slate|context|summary` unchanged.
+- **Verified here:** `check-gio-v1.mjs` 99 rows PASS (51 before), `--mutate` 54 of 54 caught (24 before), over 6 real NHL games, 3 real ESPN summaries and 17 real archive rows. The failure rows are SIMULATED. The in-play NHL shape is NOT VERIFIED (no game was in play at capture). The gate pass over 387 workflow commands found one defect of mine (`check-doc-citations`, fixed) and 5 checks that need CI secrets or network (they run after a push).
+- **Open, each with its unblock (Rule 74):** (1) push and deploy: blocked on the owner's yes; verify with the Phase 5 live artifacts, one NHL game asked with no ESPN id. (2) NHL in-play shape: re-run `nhl-gio-fixture-capture.yml` during an NHL evening (00:00 to 04:00 UTC). (3) Phase 3, BSD soccer fallback; Phase 4, the laboratory's `scripts/gio-lib.mjs` brought level; Phase 5, live verification with ESPN deliberately unavailable (needs a Worker-side switch the owner has not been asked about). (4) the client's `CONTRACTS.md` must be made byte-identical at push time (Rule 86).
+- **Relay contract (Rule 65):** `GET /v2/gio?sport=&date=&event=<ESPN id | slate id | NHL game id>`, `field.gio.v1`, new fields `identity`, `provenance.groups`, `provenance.sources.nhl`. **Client consumer:** `jubilant-bassoon/prototype.html` reads `sources.slate|context|summary` by name and is unaffected. **Integration status:** STAGED (not deployed).
+
 ## SESSION CLOSE-OUT — 2026-12-15 (the owner's "Yes, option A" for revised outbox docs) — the push path of `drive-upload-outbox.yml` now uploads a modified outbox doc as a second Drive file titled with the commit
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · `.github/workflows/drive-upload-outbox.yml` only (commit `223a3420`). No `src/`, no `deploy.yml`, no Apps Script change, no credits.
