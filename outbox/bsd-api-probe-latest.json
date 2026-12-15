@@ -1,7 +1,7 @@
 {
-  "ts": "2026-12-07T20:59:35.606Z",
+  "ts": "2026-12-15T04:01:41.180Z",
   "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
-  "date": "2026-12-07",
+  "date": "2026-12-15",
   "routes": [
     {
       "label": "contract",
@@ -9,7 +9,7 @@
       "url": "https://field-relay-nba.jeffunglesbee.workers.dev/bsd/contract",
       "expect": 200,
       "status": 200,
-      "ms": 418,
+      "ms": 369,
       "contentType": "application/json",
       "cacheControl": "public, max-age=300",
       "bytes": 14679,
@@ -26,69 +26,69 @@
       "url": "https://field-relay-nba.jeffunglesbee.workers.dev/bsd/events/live",
       "expect": 200,
       "status": 200,
-      "ms": 258,
+      "ms": 254,
       "contentType": "application/json",
       "cacheControl": "public, max-age=25",
-      "bytes": 5506,
+      "bytes": 23,
       "shape": "object{count,events}",
-      "itemCount": 11,
+      "itemCount": 0,
       "topLevelKeys": 2,
       "arrayFields": {
-        "events": 11
+        "events": 0
       },
-      "payloadCount": 11,
-      "sample": "{\"count\":11,\"events\":[{\"id\":656621,\"league_id\":108,\"league_name\":\"Eerste Divisie\",\"home_team_id\":2370,\"home_team\":\"Jong FC Utrecht\",\"away_team_id\":1325,\"away_team\":\"Almere City FC\",\"event_date\":\"2026-12-07T19:00:00Z\",\"status\":\"finished\",\"period\":\"FT\",\"current_minute\":null,\"period_started_at\":null,\"home_score\":3,\"away_score\":1,\"penalty_shootout\":null,\"extra_time_score\":null,\"home_score_ht\":1,\"away_score_ht\":1,\"live_websocket\":true,\"websocket_plus\":true,\"realtime_odds\":true,\"last_updated\":\"2026-12-07T20:52:13Z\"},{\"id\":649548,\"league_id\":108,\"league_name\":\"Eerste Divisie\",\"home_team_id\":7891,\"home_team\":\"Jong PSV Eindhoven\",\"away_team_id\":1321,\"away_team\":\"De Graafschap\",\"event_date\":\"2026-12-0"
+      "payloadCount": 0,
+      "sample": "{\"count\":0,\"events\":[]}"
     },
     {
       "label": "events/by-date",
-      "path": "/bsd/events/by-date?date=2026-12-07",
-      "url": "https://field-relay-nba.jeffunglesbee.workers.dev/bsd/events/by-date?date=2026-12-07",
+      "path": "/bsd/events/by-date?date=2026-12-15",
+      "url": "https://field-relay-nba.jeffunglesbee.workers.dev/bsd/events/by-date?date=2026-12-15",
       "expect": 200,
       "status": 200,
-      "ms": 231,
+      "ms": 425,
       "contentType": "application/json",
       "cacheControl": "public, max-age=25",
-      "bytes": 83362,
+      "bytes": 41528,
       "shape": "object{count,next,previous,results}",
-      "itemCount": 30,
+      "itemCount": 16,
       "topLevelKeys": 4,
       "arrayFields": {
-        "results": 30
+        "results": 16
       },
-      "payloadCount": 30,
-      "sample": "{\"count\":30,\"next\":null,\"previous\":null,\"results\":[{\"id\":215585,\"league_id\":2,\"season_id\":1310,\"home_team_id\":30,\"home_team\":\"FC Alverca\",\"away_team_id\":29,\"away_team\":\"Moreirense\",\"home_coach_id\":2023,\"away_coach_id\":9,\"home_coach\":{\"id\":2023,\"name\":\"Sérgio Ricardo Oliveira Ferreira\",\"short_name\":\"S. R. O. Ferreira\",\"country\":\"Portugal\",\"tactical_profile\":\"balanced\",\"preferred_formation\":\"3-4-3\",\"pressing_intensity\":0.49,\"defensive_line\":\"low\",\"top_styles\":[\"park_the_bus\",\"low_block\"]},\"away_coach\":{\"id\":9,\"name\":\"Vasco Costa\",\"short_name\":\"V. Costa\",\"country\":\"Portugal\",\"tactical_profile\":\"balanced\",\"preferred_formation\":\"4-2-3-1\",\"pressing_intensity\":0.46,\"defensive_line\":\"mid\",\"top_style"
+      "payloadCount": 16,
+      "sample": "{\"count\":16,\"next\":null,\"previous\":null,\"results\":[{\"id\":656648,\"league_id\":41,\"season_id\":2052,\"home_team_id\":1262,\"home_team\":\"Real Zaragoza\",\"away_team_id\":44,\"away_team\":\"FC Barcelona\",\"home_coach_id\":1981,\"away_coach_id\":320,\"home_coach\":{\"id\":1981,\"name\":\"Ibai Gómez\",\"short_name\":\"I. Gómez\",\"country\":\"Spain\",\"tactical_profile\":\"attacking\",\"preferred_formation\":\"4-2-3-1\",\"pressing_intensity\":0.638,\"defensive_line\":\"mid\",\"top_styles\":[\"cross_pray\",\"wing_play\"]},\"away_coach\":{\"id\":320,\"name\":\"Hans-Dieter Flick\",\"short_name\":\"H. Flick\",\"country\":\"Germany\",\"tactical_profile\":\"attacking\",\"preferred_formation\":\"4-3-3\",\"pressing_intensity\":0.774,\"defensive_line\":\"high\",\"top_styles\":[\"tiki_taka"
     },
     {
       "label": "shotmap",
-      "path": "/bsd/events/656621/shotmap",
-      "url": "https://field-relay-nba.jeffunglesbee.workers.dev/bsd/events/656621/shotmap",
+      "path": "/bsd/events/656296/shotmap",
+      "url": "https://field-relay-nba.jeffunglesbee.workers.dev/bsd/events/656296/shotmap",
       "expect": 200,
       "status": 200,
-      "ms": 250,
+      "ms": 599,
       "contentType": "application/json",
-      "cacheControl": "no-store",
-      "bytes": 18566,
+      "cacheControl": "public, max-age=60",
+      "bytes": 19510,
       "shape": "object{event_id,stats,xg_estimated,shotmap,momentum,average_positions,xg_per_minute}",
       "itemCount": 7,
       "topLevelKeys": 7,
       "arrayFields": {
-        "shotmap": 34,
+        "shotmap": 33,
         "momentum": 92,
         "xg_per_minute": 29
       },
-      "payloadCount": 155,
-      "sample": "{\"event_id\":656621,\"stats\":{\"home\":{\"duels\":53,\"fouls\":6,\"passes\":414,\"crosses\":{\"value\":1,\"total\":13,\"pct\":8},\"tackles\":17,\"dribbles\":{\"value\":4,\"total\":9,\"pct\":44},\"offsides\":1,\"big_saves\":1,\"red_cards\":0,\"throw_ins\":23,\"clearances\":30,\"free_kicks\":12,\"goal_kicks\":12,\"long_balls\":{\"value\":31,\"total\":85,\"pct\":36},\"recoveries\":47,\"big_chances\":1,\"high_claims\":1,\"tackles_won\":59,\"total_saves\":10,\"total_shots\":12,\"aerial_duels\":{\"value\":14,\"total\":38,\"pct\":37},\"corner_kicks\":3,\"dispossessed\":3,\"ground_duels\":{\"value\":33,\"total\":51,\"pct\":65},\"hit_woodwork\":0,\"blocked_shots\":2,\"interceptions\":10,\"total_tackles\":17,\"average_rating\":8.01,\"expected_goals\":1.2,\"accurate_passes\":298,\"ball_possession\""
+      "payloadCount": 154,
+      "sample": "{\"event_id\":656296,\"stats\":{\"home\":{\"duels\":53,\"fouls\":7,\"passes\":403,\"crosses\":{\"value\":6,\"total\":15,\"pct\":40},\"tackles\":21,\"dribbles\":{\"value\":13,\"total\":24,\"pct\":54},\"offsides\":3,\"throw_ins\":32,\"clearances\":21,\"free_kicks\":7,\"goal_kicks\":11,\"long_balls\":{\"value\":24,\"total\":43,\"pct\":56},\"recoveries\":64,\"big_chances\":4,\"tackles_won\":67,\"total_saves\":3,\"total_shots\":23,\"aerial_duels\":{\"value\":5,\"total\":9,\"pct\":56},\"corner_kicks\":7,\"dispossessed\":10,\"ground_duels\":{\"value\":41,\"total\":78,\"pct\":53},\"yellow_cards\":2,\"blocked_shots\":5,\"interceptions\":13,\"through_balls\":0,\"total_tackles\":21,\"accurate_passes\":312,\"ball_possession\":59,\"shots_on_target\":9,\"goalkeeper_saves\":3,\"shots_inside_box\":16,\"s"
     },
     {
       "label": "momentum",
-      "path": "/bsd/events/656621/momentum",
-      "url": "https://field-relay-nba.jeffunglesbee.workers.dev/bsd/events/656621/momentum",
+      "path": "/bsd/events/656296/momentum",
+      "url": "https://field-relay-nba.jeffunglesbee.workers.dev/bsd/events/656296/momentum",
       "expect": 200,
       "status": 200,
-      "ms": 243,
+      "ms": 225,
       "contentType": "application/json",
-      "cacheControl": "no-store",
-      "bytes": 1543,
+      "cacheControl": "public, max-age=30",
+      "bytes": 1510,
       "shape": "object{event_id,momentum}",
       "itemCount": 2,
       "topLevelKeys": 2,
@@ -96,60 +96,63 @@
         "momentum": 92
       },
       "payloadCount": 92,
-      "sample": "{\"event_id\":\"656621\",\"momentum\":[{\"m\":1,\"v\":-4},{\"m\":2,\"v\":-85},{\"m\":3,\"v\":-54},{\"m\":4,\"v\":-18},{\"m\":5,\"v\":-27},{\"m\":6,\"v\":-38},{\"m\":7,\"v\":-12},{\"m\":8,\"v\":7},{\"m\":9,\"v\":8},{\"m\":10,\"v\":-13},{\"m\":11,\"v\":-10},{\"m\":12,\"v\":-4},{\"m\":13,\"v\":-3},{\"m\":14,\"v\":-67},{\"m\":15,\"v\":-51},{\"m\":16,\"v\":-33},{\"m\":17,\"v\":-99},{\"m\":18,\"v\":-75},{\"m\":19,\"v\":-78},{\"m\":20,\"v\":-37},{\"m\":21,\"v\":-13},{\"m\":22,\"v\":10},{\"m\":23,\"v\":24},{\"m\":24,\"v\":16},{\"m\":25,\"v\":-11},{\"m\":26,\"v\":-14},{\"m\":27,\"v\":-51},{\"m\":28,\"v\":-59},{\"m\":29,\"v\":-9},{\"m\":30,\"v\":-1},{\"m\":31,\"v\":25},{\"m\":32,\"v\":27},{\"m\":33,\"v\":22},{\"m\":34,\"v\":30},{\"m\":35,\"v\":35},{\"m\":36,\"v\":19},{\"m\":37,\"v\":41},{\"m\":38,\"v\":25},{\"m\":39,\"v\":-116},{\"m\":40,\"v\":-64},{\"m\":41,\"v\":-24"
+      "sample": "{\"event_id\":\"656296\",\"momentum\":[{\"m\":1,\"v\":-8},{\"m\":2,\"v\":-9},{\"m\":3,\"v\":41},{\"m\":4,\"v\":27},{\"m\":5,\"v\":69},{\"m\":6,\"v\":46},{\"m\":7,\"v\":36},{\"m\":8,\"v\":25},{\"m\":9,\"v\":-42},{\"m\":10,\"v\":-72},{\"m\":11,\"v\":46},{\"m\":12,\"v\":7},{\"m\":13,\"v\":16},{\"m\":14,\"v\":18},{\"m\":15,\"v\":24},{\"m\":16,\"v\":23},{\"m\":17,\"v\":76},{\"m\":18,\"v\":45},{\"m\":19,\"v\":50},{\"m\":20,\"v\":50},{\"m\":21,\"v\":36},{\"m\":22,\"v\":36},{\"m\":23,\"v\":36},{\"m\":24,\"v\":21},{\"m\":25,\"v\":21},{\"m\":26,\"v\":20},{\"m\":27,\"v\":21},{\"m\":28,\"v\":8},{\"m\":29,\"v\":-36},{\"m\":30,\"v\":-37},{\"m\":31,\"v\":30},{\"m\":32,\"v\":-7},{\"m\":33,\"v\":-2},{\"m\":34,\"v\":2},{\"m\":35,\"v\":-4},{\"m\":36,\"v\":-19},{\"m\":37,\"v\":-6},{\"m\":38,\"v\":36},{\"m\":39,\"v\":19},{\"m\":40,\"v\":13},{\"m\":41,\"v\":9},{\"m\":42,\"v\":-36},{\""
     },
     {
       "label": "incidents",
-      "path": "/bsd/events/656621/incidents",
-      "url": "https://field-relay-nba.jeffunglesbee.workers.dev/bsd/events/656621/incidents",
+      "path": "/bsd/events/656296/incidents",
+      "url": "https://field-relay-nba.jeffunglesbee.workers.dev/bsd/events/656296/incidents",
       "expect": 200,
       "status": 200,
-      "ms": 230,
+      "ms": 547,
       "contentType": "application/json",
       "cacheControl": "public, max-age=60",
-      "bytes": 3428,
+      "bytes": 4791,
       "shape": "object{event_id,incidents}",
       "itemCount": 2,
       "topLevelKeys": 2,
       "arrayFields": {
-        "incidents": 17
+        "incidents": 21
       },
-      "payloadCount": 17,
-      "sample": "{\"event_id\":656621,\"incidents\":[{\"text\":\"FT\",\"type\":\"period\",\"minute\":90,\"is_live\":false,\"away_score\":1,\"home_score\":3},{\"type\":\"goal\",\"minute\":90,\"player\":\"T. d. Boggende\",\"is_home\":true,\"sequence\":[{\"gk\":{\"x\":99,\"y\":50.4},\"gm\":{\"x\":67.2,\"y\":78.83},\"pid\":224032,\"pos\":{\"x\":88.5,\"y\":50},\"body\":\"right-foot\",\"event\":\"goal\",\"player\":\"T. d. Boggende\"}],\"goal_type\":\"penalty\",\"player_id\":224032,\"added_time\":3,\"away_score\":1,\"home_score\":3},{\"type\":\"card\",\"minute\":90,\"player\":\"J. Lawrence\",\"reason\":\"Professional foul last man\",\"is_home\":false,\"card_type\":\"red\",\"player_id\":26488,\"added_time\":2},{\"type\":\"injuryTime\",\"length\":4,\"minute\":90},{\"type\":\"substitution\",\"minute\":79,\"is_home\":false,\"player_in\""
+      "payloadCount": 21,
+      "sample": "{\"event_id\":656296,\"incidents\":[{\"text\":\"FT\",\"type\":\"period\",\"minute\":90,\"is_live\":false,\"away_score\":0,\"home_score\":4},{\"type\":\"goal\",\"assist\":\"K. Bernal\",\"minute\":90,\"player\":\"Geyse\",\"is_home\":true,\"sequence\":[{\"end\":{\"x\":56.9,\"y\":77.9},\"pid\":235855,\"pos\":{\"x\":48.4,\"y\":100},\"event\":\"throw-in\",\"player\":\"K. Bernal\"},{\"end\":{\"x\":51,\"y\":86.6},\"pid\":232935,\"pos\":{\"x\":56.3,\"y\":81.7},\"event\":\"pass\",\"player\":\"A. Soto\"},{\"end\":{\"x\":72.7,\"y\":94.4},\"pid\":235855,\"pos\":{\"x\":51,\"y\":86.6},\"event\":\"ball-movement\",\"player\":\"K. Bernal\"},{\"end\":{\"x\":72.7,\"y\":94.4},\"pid\":235855,\"pos\":{\"x\":72.6,\"y\":95.6},\"event\":\"pass\",\"player\":\"K. Bernal\"},{\"end\":{\"x\":91.8,\"y\":47.9},\"pid\":235855,\"pos\":{\"x\":84.2,\"y\":92.3},\"eve"
     },
     {
       "label": "odds",
-      "path": "/bsd/events/656621/odds",
-      "url": "https://field-relay-nba.jeffunglesbee.workers.dev/bsd/events/656621/odds",
+      "path": "/bsd/events/656296/odds",
+      "url": "https://field-relay-nba.jeffunglesbee.workers.dev/bsd/events/656296/odds",
       "expect": 200,
       "status": 200,
-      "ms": 333,
+      "ms": 240,
       "contentType": "application/json",
       "cacheControl": "public, max-age=30",
-      "bytes": 215132,
+      "bytes": 14153,
       "shape": "object{event_id,event_date,league_id,league_name,home_team_id,home_team,away_team_id,away_team,bookmakers_count,total_odds,markets,main_lines}",
       "itemCount": 12,
       "topLevelKeys": 12,
       "arrayFields": {},
       "payloadCount": null,
-      "sample": "{\"event_id\":656621,\"event_date\":\"2026-12-07T19:00:00Z\",\"league_id\":108,\"league_name\":\"Eerste Divisie\",\"home_team_id\":2370,\"home_team\":\"Jong FC Utrecht\",\"away_team_id\":1325,\"away_team\":\"Almere City FC\",\"bookmakers_count\":79,\"total_odds\":2860,\"markets\":{\"1x2\":{\"HOME\":{\"outcome\":\"HOME\",\"line\":null,\"outcome_name\":\"Jong FC Utrecht\",\"best_odds\":4.3,\"best_bookmaker_slug\":\"fonbet\",\"best_bookmaker_name\":\"fonbet\",\"best_external\":false,\"bookmakers\":{\"1xbet\":{\"decimal_odds\":1.42,\"movement\":\"SHORTENING\",\"updated_at\":\"2026-12-07T20:41:43Z\",\"external\":false},\"pinnacle\":{\"decimal_odds\":4.05,\"movement\":\"\",\"updated_at\":\"2026-12-07T20:41:43Z\",\"external\":false},\"interwetten\":{\"decimal_odds\":3.95,\"movement\":\"\",\""
+      "sample": "{\"event_id\":656296,\"event_date\":\"2026-12-15T01:00:00Z\",\"league_id\":118,\"league_name\":\"Liga MX Femenil\",\"home_team_id\":9583,\"home_team\":\"Club América\",\"away_team_id\":9574,\"away_team\":\"Pumas UNAM\",\"bookmakers_count\":8,\"total_odds\":62,\"markets\":{\"btts\":{\"yes\":{\"outcome\":\"yes\",\"line\":null,\"outcome_name\":\"Yes\",\"best_odds\":1.475,\"best_bookmaker_slug\":\"betway\",\"best_bookmaker_name\":\"Betway\",\"best_external\":false,\"bookmakers\":{\"unibet\":{\"decimal_odds\":1.45,\"movement\":\"SHORTENING\",\"updated_at\":\"2026-12-15T02:20:11Z\",\"external\":false},\"betway\":{\"decimal_odds\":1.475,\"movement\":\"SHORTENING\",\"updated_at\":\"2026-12-15T02:20:11Z\",\"external\":false},\"888sport\":{\"decimal_odds\":1.4,\"movement\":\"SHORTENING\",\"upda"
     },
     {
       "label": "average-positions",
-      "path": "/bsd/events/656621/average-positions",
-      "url": "https://field-relay-nba.jeffunglesbee.workers.dev/bsd/events/656621/average-positions",
+      "path": "/bsd/events/656296/average-positions",
+      "url": "https://field-relay-nba.jeffunglesbee.workers.dev/bsd/events/656296/average-positions",
       "expect": 200,
       "status": 200,
-      "ms": 245,
+      "ms": 221,
       "contentType": "application/json",
       "cacheControl": "public, max-age=120",
-      "bytes": 2,
-      "shape": "object{}",
-      "itemCount": 0,
-      "topLevelKeys": 0,
-      "arrayFields": {},
-      "payloadCount": null,
-      "sample": "{}"
+      "bytes": 2273,
+      "shape": "object{away,home}",
+      "itemCount": 2,
+      "topLevelKeys": 2,
+      "arrayFields": {
+        "away": 15,
+        "home": 15
+      },
+      "payloadCount": 30,
+      "sample": "{\"away\":[{\"n\":12,\"x\":13.3,\"y\":36.9,\"pos\":\"D\",\"name\":\"A. Mendoza\",\"player_id\":233036},{\"n\":28,\"x\":59.5,\"y\":53.5,\"pos\":\"M\",\"name\":\"M. Hernandez\",\"player_id\":233040},{\"n\":47,\"x\":7,\"y\":48.3,\"pos\":\"G\",\"name\":\"W. Toledo\",\"player_id\":233034},{\"n\":34,\"x\":57.6,\"y\":77.4,\"pos\":\"M\",\"name\":\"C. Torres\",\"player_id\":233041},{\"n\":20,\"x\":36.8,\"y\":88.3,\"pos\":\"D\",\"name\":\"M. Sainz\",\"player_id\":233044},{\"n\":10,\"x\":59.1,\"y\":23.6,\"pos\":\"F\",\"name\":\"A. Hix\",\"player_id\":233050},{\"n\":54,\"x\":25.1,\"y\":70,\"pos\":\"D\",\"name\":\"P. Boakye\",\"player_id\":233037},{\"n\":39,\"x\":28.7,\"y\":37.9,\"pos\":\"D\",\"name\":\"J. Dávila\",\"player_id\":233043},{\"n\":67,\"x\":56.4,\"y\":32.7,\"pos\":\"M\",\"name\":\"P. Chinchilla\",\"player_id\":17666},{\"n\":39,\"x\":63.9,\""
     },
     {
       "label": "tennis/live",
@@ -157,32 +160,32 @@
       "url": "https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/matches/live",
       "expect": 200,
       "status": 200,
-      "ms": 328,
+      "ms": 257,
       "contentType": "application/json",
       "cacheControl": "public, max-age=25",
-      "bytes": 21950,
-      "shape": "array[11] of object[62 keys]",
-      "itemCount": 11,
-      "sample": "[{\"id\":63382,\"tournament\":{\"id\":934,\"name\":\"Rio de Janeiro, Brazil Men Singles\",\"circuit\":\"ATP\",\"category\":\"challenger\",\"surface\":\"clay\"},\"player1\":{\"id\":3553,\"name\":\"Fermin Tenti\",\"short_name\":\"F. Tenti\",\"country_code\":\"AR\",\"country_name\":\"Argentina\",\"gender\":\"M\",\"current_ranking\":null},\"player2\":{\"id\":1954,\"name\":\"Federico Aguilar Cardozo\",\"short_name\":\"F. Aguilar Cardozo\",\"country_code\":\"UY\",\"country_name\":\"Uruguay\",\"gender\":\"M\",\"current_ranking\":null},\"is_doubles\":false,\"home_pair\":null,\"away_pair\":null,\"match_date\":\"2026-12-07T16:45:00+00:00\",\"status\":\"interrupted\",\"round_name\":\"Qualification Final\",\"player1_sets\":0,\"player2_sets\":1,\"sets_detail\":[{\"p1\":3,\"p2\":6},{\"p1\":1,\"p2\":0}],\"winne"
+      "bytes": 32939,
+      "shape": "array[16] of object[62 keys]",
+      "itemCount": 16,
+      "sample": "[{\"id\":63845,\"tournament\":{\"id\":947,\"name\":\"UTR PTT Melbourne Women 07\",\"circuit\":\"ATP\",\"category\":\"utr\",\"surface\":\"hard\"},\"player1\":{\"id\":4600,\"name\":\"Nikita Desai\",\"short_name\":\"N. Desai\",\"country_code\":\"AU\",\"country_name\":\"Australia\",\"gender\":\"F\",\"current_ranking\":null},\"player2\":{\"id\":7261,\"name\":\"Elizabeth Nad\",\"short_name\":\"E. Nad\",\"country_code\":\"AU\",\"country_name\":\"Australia\",\"gender\":\"F\",\"current_ranking\":null},\"is_doubles\":false,\"home_pair\":null,\"away_pair\":null,\"match_date\":\"2026-12-15T02:15:00+00:00\",\"status\":\"live\",\"round_name\":\"\",\"player1_sets\":1,\"player2_sets\":0,\"sets_detail\":[{\"p1\":6,\"p2\":2},{\"p1\":3,\"p2\":4}],\"winner_id\":null,\"odds_player1\":1.0714285714285714,\"odds_player2\":7."
     },
     {
       "label": "tennis/by-date",
-      "path": "/bsd/tennis/matches/by-date?date=2026-12-07",
-      "url": "https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/matches/by-date?date=2026-12-07",
+      "path": "/bsd/tennis/matches/by-date?date=2026-12-15",
+      "url": "https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/matches/by-date?date=2026-12-15",
       "expect": 200,
       "status": 200,
-      "ms": 651,
+      "ms": 825,
       "contentType": "application/json",
       "cacheControl": "public, max-age=300",
-      "bytes": 136427,
+      "bytes": 177993,
       "shape": "object{count,declaredCount,truncated,pages,results}",
-      "itemCount": 191,
+      "itemCount": 256,
       "topLevelKeys": 5,
       "arrayFields": {
-        "results": 191
+        "results": 256
       },
-      "payloadCount": 191,
-      "sample": "{\"count\":191,\"declaredCount\":191,\"truncated\":false,\"pages\":2,\"results\":[{\"id\":62798,\"tournament\":{\"id\":927,\"name\":\"UTR PTT Phan Thiet Men 04\",\"circuit\":\"ATP\",\"category\":\"utr\",\"surface\":\"\"},\"player1\":{\"id\":4264,\"name\":\"Piotr Galus\",\"short_name\":\"P. Galus\",\"country_code\":\"PL\",\"country_name\":\"Poland\",\"gender\":\"M\",\"current_ranking\":null},\"player2\":{\"id\":2342,\"name\":\"Simon Knezevic\",\"short_name\":\"S. Knežević\",\"country_code\":\"ME\",\"country_name\":\"Montenegro\",\"gender\":\"M\",\"current_ranking\":null},\"is_doubles\":false,\"home_pair\":null,\"away_pair\":null,\"match_date\":\"2026-12-07T02:00:00+00:00\",\"status\":\"finished\",\"round_name\":\"\",\"player1_sets\":0,\"player2_sets\":2,\"sets_detail\":[{\"p1\":1,\"p2\":6},{\"p1\":3,\"p2\""
+      "payloadCount": 256,
+      "sample": "{\"count\":256,\"declaredCount\":256,\"truncated\":false,\"pages\":3,\"results\":[{\"id\":63834,\"tournament\":{\"id\":947,\"name\":\"UTR PTT Melbourne Women 07\",\"circuit\":\"ATP\",\"category\":\"utr\",\"surface\":\"hard\"},\"player1\":{\"id\":7597,\"name\":\"Breanna Cerasa\",\"short_name\":\"B. Cerasa\",\"country_code\":\"AU\",\"country_name\":\"Australia\",\"gender\":\"F\",\"current_ranking\":null},\"player2\":{\"id\":4940,\"name\":\"Pauline MA\",\"short_name\":\"P. MA\",\"country_code\":\"AU\",\"country_name\":\"Australia\",\"gender\":\"F\",\"current_ranking\":null},\"is_doubles\":false,\"home_pair\":null,\"away_pair\":null,\"match_date\":\"2026-12-15T00:15:00+00:00\",\"status\":\"cancelled\",\"round_name\":\"\",\"player1_sets\":null,\"player2_sets\":null,\"sets_detail\":null,\"winner_id\":null"
     },
     {
       "label": "tennis/by-date (bad date)",
@@ -190,7 +193,7 @@
       "url": "https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/matches/by-date?date=06-09-2026",
       "expect": 400,
       "status": 400,
-      "ms": 62,
+      "ms": 14,
       "contentType": "application/json",
       "cacheControl": null,
       "bytes": 35,
@@ -208,7 +211,7 @@
       "url": "https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/draw?tournament=135",
       "expect": 200,
       "status": 200,
-      "ms": 1281,
+      "ms": 2145,
       "contentType": "application/json",
       "cacheControl": "public, max-age=300",
       "bytes": 58409,
@@ -230,7 +233,7 @@
       "url": "https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/draw",
       "expect": 400,
       "status": 400,
-      "ms": 71,
+      "ms": 32,
       "contentType": "application/json",
       "cacheControl": null,
       "bytes": 106,
@@ -248,7 +251,7 @@
       "url": "https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/draw?tournament=135&season=25",
       "expect": 400,
       "status": 400,
-      "ms": 63,
+      "ms": 14,
       "contentType": "application/json",
       "cacheControl": null,
       "bytes": 31,
@@ -266,7 +269,7 @@
       "url": "https://field-relay-nba.jeffunglesbee.workers.dev/bsd/r2/read?key=notbsd/x.json",
       "expect": 400,
       "status": 400,
-      "ms": 44,
+      "ms": 12,
       "contentType": "application/json",
       "cacheControl": null,
       "bytes": 23,
@@ -284,7 +287,7 @@
       "url": "https://field-relay-nba.jeffunglesbee.workers.dev/bsd/r2/read?key=bsd/__probe_missing__.json",
       "expect": 404,
       "status": 404,
-      "ms": 161,
+      "ms": 120,
       "contentType": "application/json",
       "cacheControl": null,
       "bytes": 56,
@@ -302,7 +305,7 @@
       "url": "https://field-relay-nba.jeffunglesbee.workers.dev/bsd/__definitely_not_a_route__",
       "expect": 404,
       "status": 404,
-      "ms": 42,
+      "ms": 13,
       "contentType": "application/json",
       "cacheControl": null,
       "bytes": 70,
@@ -315,38 +318,36 @@
       "sample": "{\"error\":\"Unknown BSD route\",\"path\":\"/bsd/__definitely_not_a_route__\"}"
     }
   ],
-  "playedCandidateCount": 40,
+  "playedCandidateCount": 1,
   "statusValuesSeen": [
-    "1st_half",
-    "halftime",
-    "2nd_half",
-    "finished",
-    "cancelled"
+    "notstarted",
+    "finished"
   ],
   "discoveredEventIds": [
-    656621,
-    649548,
-    656620,
-    656619,
-    654197,
-    606813,
-    210189,
-    580592,
-    215668,
-    606233
+    656296,
+    656648,
+    656647,
+    656646,
+    649358,
+    604410,
+    649888,
+    649791,
+    649366,
+    606188
   ],
   "eventIdSource": "played-filter",
-  "probedEventId": 656621,
+  "probedEventId": 656296,
   "probedEventStatus": "finished",
   "probedEventPeriod": "FT",
   "coverage": {
-    "routesInSource": 20,
+    "routesInSource": 21,
     "covered": 12,
     "uncovered": [
       "/bsd/coverage",
       "/bsd/events/season",
       "/bsd/events/{id}/broadcasts",
       "/bsd/events/{id}/lineups",
+      "/bsd/events/{id}/metadata",
       "/bsd/r2/list",
       "/bsd/tennis/matches/{id}",
       "/bsd/tennis/tournaments",
@@ -355,12 +356,13 @@
   },
   "summary": {
     "contractOk": true,
-    "coverage": "checked 12 of 20 /bsd/ routes in src/index.js",
+    "coverage": "checked 12 of 21 /bsd/ routes in src/index.js",
     "uncoveredRoutes": [
       "/bsd/coverage",
       "/bsd/events/season",
       "/bsd/events/{id}/broadcasts",
       "/bsd/events/{id}/lineups",
+      "/bsd/events/{id}/metadata",
       "/bsd/r2/list",
       "/bsd/tennis/matches/{id}",
       "/bsd/tennis/tournaments",
@@ -371,9 +373,11 @@
     "http200": 11,
     "emptyButOk": [
       {
-        "label": "average-positions",
-        "bytes": 2,
-        "arrayFields": {},
+        "label": "events/live",
+        "bytes": 23,
+        "arrayFields": {
+          "events": 0
+        },
         "expectedEmpty": null
       }
     ],
@@ -387,25 +391,22 @@
       "unknown route: expect 404, got 404 MET"
     ],
     "discoveredEventIds": [
-      656621,
-      649548,
-      656620,
-      656619,
-      654197,
-      606813,
-      210189,
-      580592,
-      215668,
-      606233
+      656296,
+      656648,
+      656647,
+      656646,
+      649358,
+      604410,
+      649888,
+      649791,
+      649366,
+      606188
     ],
     "eventIdSource": "played-filter",
-    "playedCandidateCount": 40,
+    "playedCandidateCount": 1,
     "statusValuesSeen": [
-      "1st_half",
-      "halftime",
-      "2nd_half",
-      "finished",
-      "cancelled"
+      "notstarted",
+      "finished"
     ]
   }
 }
