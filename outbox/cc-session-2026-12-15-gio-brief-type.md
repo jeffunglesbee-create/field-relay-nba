@@ -47,5 +47,6 @@ field-laboratory `v2-gio-capture` run 49525786640 asked the deployed Worker; evi
 ## STAGED (Rule 63, Rule 74)
 
 SUPERSEDED the same day: the route has a client caller now. `jubilant-bassoon` `prototype.html` `renderPortalGio` reads `GET /v2/gio` and renders `context.briefType` beside the brief (ATOMIC-A: this deploy first, then the client).
-Its record: `jubilant-bassoon` `outbox/cc-session-2026-12-15-prototype-gio-from-relay.md`. Still STAGED there, each with its unblock: the page against this route on a runner (`prototype-gio-check.yml`, `live=true`), and the block on the live site (a `deploy-gate.yml` dispatch, the owner's call).
+Its record: `jubilant-bassoon` `outbox/cc-session-2026-12-15-prototype-gio-from-relay.md`. READ LIVE 2026-12-15 11:24Z: that repository's `prototype-gio-check` run 49528694106 (`live` job) opened the page against this deployed route for event 401910098 and the block showed `Brief · game brief`, the served 510-character brief, venue, series, injuries and the sources line (`8 of 8 rows pass`, `outbox/prototype-gio-live-401910098-20261215T112424Z.txt` there).
+Still STAGED there: the block on the live SITE (a `deploy-gate.yml` dispatch, the owner's call; `prototype.html` is served only that way).
 Verify: `grep -n "v2/gio" prototype.html` in that repository prints the call.
