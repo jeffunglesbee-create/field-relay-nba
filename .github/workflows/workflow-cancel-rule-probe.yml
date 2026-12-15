@@ -11,19 +11,29 @@ name: Workflow cancel rule (live proof)
 # Dispatch-only, no secrets, no writes, nothing in it can reach the relay. It judges nothing: a cancelled run has no judge, so the
 # measurement is taken from outside. The procedure (docs/CC-CMD-2026-12-15-deploy-gates-report-all-reds.md, Task 3):
 #   1. dispatch this workflow on main;
-#   2. read the run's jobs until K2 is `in_progress` (GET /repos/{owner}/{repo}/actions/runs/{run_id}/jobs);
+#   2. read the run's jobs until K2 (first form) or K5 (second form) is `in_progress` (GET /repos/{owner}/{repo}/actions/runs/{run_id}/jobs);
 #   3. POST /repos/{owner}/{repo}/actions/runs/{run_id}/cancel, and note the time;
 #   4. when the run is `completed`, read every step's status, conclusion, started_at and completed_at from the same jobs endpoint.
 #
 # The steps, by the condition each carries:
 #   K1  none       echoes and returns
-#   K2  none       sleeps 180 seconds; the cancel arrives while it runs
+#   K2  none       sleeps 180 seconds; in the first form the cancel arrives while it runs
 #   K3  !cancelled()   the alternative GitHub recommends to always(): must not run after a cancel
-#   K4 to K13   always()   ten steps of 40 seconds each, 6 minutes 40 seconds together, so that a limit on how long GitHub keeps a
-#                          cancelled job alive (if there is one) falls inside the chain and shows where it cuts
+#   K4 to K13   always()   ten steps of sleep_seconds each
 #   K14 none       the deploy step's shape: must not run after a cancel
+#
+# Two forms, because one input changes what each can show:
+#   sleep_seconds 40 (the default): the chain is 6 minutes 40 seconds, so a limit on how long GitHub keeps a cancelled job alive,
+#                   if there is one, falls inside it and shows where it cuts. K14 is then never reached.
+#   sleep_seconds 20: the chain is 3 minutes 20 seconds. The cancel is sent while K5, an always() step, is running, which is where
+#                   it would fall in a deploy (every gate is always()), and K14 is reached if the chain finishes in time.
 on:
   workflow_dispatch:
+    inputs:
+      sleep_seconds:
+        description: 'seconds each always() step sleeps (K4 to K13); 40 makes the chain outlast the grace period, 20 fits inside it'
+        required: false
+        default: '40'
 
 permissions:
   contents: read
@@ -43,35 +53,55 @@ jobs:
       - name: K3 carries !cancelled(), the alternative to always()
         if: ${{ !cancelled() }}
         run: date -u +%T
-      - name: K4 carries always() and sleeps 40 seconds
+      - name: K4 carries always() and sleeps sleep_seconds seconds
         if: always()
-        run: date -u +%T; sleep 40; date -u +%T
-      - name: K5 carries always() and sleeps 40 seconds
+        env:
+          SLEEP_SECONDS: ${{ inputs.sleep_seconds }}
+        run: date -u +%T; sleep "$SLEEP_SECONDS"; date -u +%T
+      - name: K5 carries always() and sleeps sleep_seconds seconds
         if: always()
-        run: date -u +%T; sleep 40; date -u +%T
-      - name: K6 carries always() and sleeps 40 seconds
+        env:
+          SLEEP_SECONDS: ${{ inputs.sleep_seconds }}
+        run: date -u +%T; sleep "$SLEEP_SECONDS"; date -u +%T
+      - name: K6 carries always() and sleeps sleep_seconds seconds
         if: always()
-        run: date -u +%T; sleep 40; date -u +%T
-      - name: K7 carries always() and sleeps 40 seconds
+        env:
+          SLEEP_SECONDS: ${{ inputs.sleep_seconds }}
+        run: date -u +%T; sleep "$SLEEP_SECONDS"; date -u +%T
+      - name: K7 carries always() and sleeps sleep_seconds seconds
         if: always()
-        run: date -u +%T; sleep 40; date -u +%T
-      - name: K8 carries always() and sleeps 40 seconds
+        env:
+          SLEEP_SECONDS: ${{ inputs.sleep_seconds }}
+        run: date -u +%T; sleep "$SLEEP_SECONDS"; date -u +%T
+      - name: K8 carries always() and sleeps sleep_seconds seconds
         if: always()
-        run: date -u +%T; sleep 40; date -u +%T
-      - name: K9 carries always() and sleeps 40 seconds
+        env:
+          SLEEP_SECONDS: ${{ inputs.sleep_seconds }}
+        run: date -u +%T; sleep "$SLEEP_SECONDS"; date -u +%T
+      - name: K9 carries always() and sleeps sleep_seconds seconds
         if: always()
-        run: date -u +%T; sleep 40; date -u +%T
-      - name: K10 carries always() and sleeps 40 seconds
+        env:
+          SLEEP_SECONDS: ${{ inputs.sleep_seconds }}
+        run: date -u +%T; sleep "$SLEEP_SECONDS"; date -u +%T
+      - name: K10 carries always() and sleeps sleep_seconds seconds
         if: always()
-        run: date -u +%T; sleep 40; date -u +%T
-      - name: K11 carries always() and sleeps 40 seconds
+        env:
+          SLEEP_SECONDS: ${{ inputs.sleep_seconds }}
+        run: date -u +%T; sleep "$SLEEP_SECONDS"; date -u +%T
+      - name: K11 carries always() and sleeps sleep_seconds seconds
         if: always()
-        run: date -u +%T; sleep 40; date -u +%T
-      - name: K12 carries always() and sleeps 40 seconds
+        env:
+          SLEEP_SECONDS: ${{ inputs.sleep_seconds }}
+        run: date -u +%T; sleep "$SLEEP_SECONDS"; date -u +%T
+      - name: K12 carries always() and sleeps sleep_seconds seconds
         if: always()
-        run: date -u +%T; sleep 40; date -u +%T
-      - name: K13 carries always() and sleeps 40 seconds
+        env:
+          SLEEP_SECONDS: ${{ inputs.sleep_seconds }}
+        run: date -u +%T; sleep "$SLEEP_SECONDS"; date -u +%T
+      - name: K13 carries always() and sleeps sleep_seconds seconds
         if: always()
-        run: date -u +%T; sleep 40; date -u +%T
+        env:
+          SLEEP_SECONDS: ${{ inputs.sleep_seconds }}
+        run: date -u +%T; sleep "$SLEEP_SECONDS"; date -u +%T
       - name: K14 has no if, as the deploy step has none
         run: date -u +%T
