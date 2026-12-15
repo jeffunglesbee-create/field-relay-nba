@@ -1,0 +1,19 @@
+{
+  "checkedAt": "2026-12-15T03:12:17.833Z",
+  "url": "https://field-relay-nba.jeffunglesbee.workers.dev/v2/gio",
+  "status": 404,
+  "contentType": "text/plain;charset=UTF-8",
+  "cors": "*",
+  "bodyText": "V2 endpoint not found",
+  "body": null,
+  "parseError": "Unexpected token 'V', \"V2 endpoin\"... is not valid JSON",
+  "error": null,
+  "checks": {
+    "status_is_400": false,
+    "content_type_is_json": false,
+    "cors_is_open": true,
+    "body_says_not_ok": false,
+    "body_names_the_missing_params": false
+  },
+  "ok": false
+}
