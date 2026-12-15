@@ -1,0 +1,46 @@
+name: v2/gio soccer live verify (read-only)
+
+# docs/CC-CMD-2026-12-14-v2-gio-route.md §10. Dispatch-only.
+#
+# Reads the DEPLOYED relay for soccer games of the last three ET days: GET /v2/games for the five BSD-covered leagues (epl, laliga, seriea,
+# bundesliga, ligue1) until it holds three final games with an ESPN id (at most 8 slate reads), then GET /v2/gio for those three; and, as a control,
+# one final game of a league BSD does not cover (eflone, efltwo, efltrophy, facup; at most 6 slate reads and 1 GIO read). At most 14 slate reads and
+# 4 GIO reads, every URL built from constants and from dates the script computes: nothing typed at dispatch reaches the relay.
+# It shows the identity side of Phase 3 on the deployed Worker (the id the archive stored reaches identity.providerIds.bsd, the origin is named,
+# the BSD source is absent when ESPN answered). It does NOT exercise the BSD fallback: ESPN answers in production. That is said in the script's header
+# and in the artifact's final line.
+# The answer is committed as outbox/v2-gio-soccer-live-verify-latest.json whether the run is red or green (a failed run must not leave an older
+# green artifact standing in for it), and the run is red when the GIO does not have the designed shape. The script's own self-test and its
+# mutation check run first, so a verifier that can no longer tell a right answer from a wrong one fails before it reads anything.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: v2-gio-soccer-live-verify
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: The verifier can still tell a right answer from a wrong one
+        run: node scripts/v2-gio-soccer-live-verify.mjs --self-test
+      - name: Every check of the verifier is mutation-tested
+        run: node scripts/mutate-v2-gio-soccer-live-verify.mjs
+      - name: Read soccer games with their BSD identity on the deployed relay
+        run: node scripts/v2-gio-soccer-live-verify.mjs
+      - name: Commit the artifact
+        if: always()
+        env:
+          PROBE_AUTHOR_NAME: v2-gio-soccer-live-verify
+          PROBE_AUTHOR_EMAIL: actions@github.com
+          PROBE_PATHS: outbox/v2-gio-soccer-live-verify-latest.json
+        run: |
+          bash scripts/probe-commit-retry.sh "probe: v2/gio soccer live verify [skip ci]"
