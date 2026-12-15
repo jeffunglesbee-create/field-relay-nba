@@ -2354,7 +2354,7 @@ Canonical per-game factual intelligence contract. **Served by the relay: `GET /v
     "name": "Barclays Center",
     "city": "Brooklyn",
     "state": "NY",
-    "indoor": true
+    "indoor": true                      // the SURFACE flag, not a roof: true when ESPN's venue says grass false (turf, a court, a rink), false when grass true, null when the summary has no grass key (soccer) or no summary
   },
   "broadcast": {
     "streams": [{ "label": "DAZN (YES)", "market": "Home", "type": "Streaming" }],
@@ -2369,7 +2369,7 @@ Canonical per-game factual intelligence contract. **Served by the relay: `GET /v
     "details": "BOS -7.5",
     "overUnder": 213.5,
     "moneyline": { "away": -316, "home": 255 },
-    "impliedWinProb": { "away": 0.729, "home": 0.271, "draw": null }
+    "impliedWinProb": { "away": 0.729, "home": 0.271, "draw": null }   // draw is a number only when the price block has a draw price (drawOdds.moneyLine): a three-way market; the shares sum to 1
   },
   "leaders": [
     { "category": "points", "player": "...", "teamAbbr": "BOS", "displayValue": "..." }
@@ -2377,7 +2377,7 @@ Canonical per-game factual intelligence contract. **Served by the relay: `GET /v
   "context": {
     "brief": null,                      // text of ONE stored brief from ARCHIVE_DB, else null
     "briefType": null,                  // that brief's `brief_type` (game_brief | game_recap | night_owl | pre_game | game_live | ...), beside the text; null when `brief` is null
-    "injuriesCount": { "away": 0, "home": 0 },
+    "injuriesCount": { "away": 0, "home": 0 },   // null when the summary has no injuries list (soccer) or there is no summary; {away, home} once the list is present (0 for a team with no entry)
     "seasonSeriesSummary": null         // factual series string when available
   },
   "provenance": {
@@ -2392,6 +2392,8 @@ Canonical per-game factual intelligence contract. **Served by the relay: `GET /v
 ```
 
 - **Which brief:** the one `GET /context/game/{id}` lists first in `archive.gameBriefs` (`game_id` match or an id that embeds the ESPN event id, newest `created_at` first), so the two routes cannot disagree; `briefType` says what kind it is, because `gameBriefs` mixes types (event 401910098, 2026-12-15: `game_brief`, two `night_owl`, `game_recap`, `pre_game`, `game_live`). The game row's `note` is never used for it: in ARCHIVE_DB it is an event or venue label (NBA 72 of 457 rows, 14 to 23 characters; golf `Rico Hoey -14`). (Owner, 2026-12-15: "Besides the text".)
+- **The summary leg (2026-12-15):** ESPN's summary is read for every `V2_LEAGUES` entry that has an ESPN path, `<espnSport || 'soccer'>/<espnLeague>` (`espnSummaryPath` in `src/gio-v1.js`; the rule `handleV2Games` uses for its scoreboard): 26 of 31 entries, all of nba, mlb, wnba, afl, nfl, cfb, cbb and the 19 soccer entries (18 with `sport: 'soccer'` plus `wc26`); none for nhl, pga, aflw, atp, wta. Before this date only the 7 entries with `espnSport` were read, so a soccer game was served no venue, market or leaders. The host is the relay's `ESPN_API_BASE`. A game whose summary ESPN does not answer is served with `provenance.sources.summary: "unavailable"` and the fields above null or empty; an NHL game also needs an ESPN event id on its slate game, which the slate does not carry today (Wave 2). Probed 2026-12-15 from a GitHub runner: ESPN answered the summary with HTTP 200 for 15 soccer competitions, one NHL event and four NFL and CFB events.
+- **Not stated is not zero:** `context.injuriesCount` is `null` when the summary carries no `injuries` list, and `venue.indoor` is `null` when the summary venue has no `grass` key. Both were `{away: 0, home: 0}` and `false` until 2026-12-15, which said "no injuries" and "outdoor" where ESPN said nothing. `venue.indoor` is a surface flag (ESPN's summary venue has no roof key: id, guid, fullName, address, grass, images), so a turf football stadium reads `true`.
 - **No silent empty masking:** `provenance.sources.*` explicitly distinguishes `ok`, `not_archived` (`resolved: false` on `/context/game/{id}`), and `unavailable` (upstream/network failure).
 - **Consumer:** `jubilant-bassoon` (`prototype.html` Story Portal GIO block): reads `GET /v2/gio?sport=<game.sport>&date=<slate date>&event=<game.espnEventId>` and renders the served object (venue, the brief with its `context.briefType` beside it, series, injuries, and the `provenance.sources` line); it assembles nothing itself (owner, 2026-12-15: "Serve from the relay"). A non-200, a body that is not JSON, or another `schema` is a named failure in the block, and a game with no `espnEventId` says so. Held by `scripts/check-prototype-gio.mjs` there (mocked relay, 18 rows, 10 mutants) and, on a runner, against this route (`prototype-gio-check.yml`, `live`).
 
