@@ -33,7 +33,11 @@ const mutations = [
   // 3. clauses inside the checks
   ['clause: the pre-game score and linescores clause removed', "(game.state === 'pre' ? g.competitors?.away?.score === null && g.competitors?.home?.score === null && stateOf('linescores') === 'not_applicable' : true) &&", ''],
   ['clause: the indoor-null clause removed', '(summaryOk ? true : g.venue?.indoor === null);', 'true;'],
-  ['clause: the injuries-count-null clause removed', "(stateOf('injuries') === 'ok' ? isNum(g.context?.injuriesCount) : g.context?.injuriesCount === null) &&", ''],
+  ['clause: the injuries-count-null clause removed', "(stateOf('injuries') === 'ok' ? isCounts(g.context?.injuriesCount) : g.context?.injuriesCount === null) &&", ''],
+  ['clause: an ok injuries group may carry any value', "isCounts(g.context?.injuriesCount) : g.context?.injuriesCount === null", "true : g.context?.injuriesCount === null"],
+  ['clause: injuries counts need not be both teams', "isObj(v) && Number.isInteger(v.away) && v.away >= 0 && Number.isInteger(v.home) && v.home >= 0", "isObj(v) && Number.isInteger(v.away) && v.away >= 0"],
+  ['clause: injuries counts may be negative (away)', "Number.isInteger(v.away) && v.away >= 0 &&", "Number.isInteger(v.away) &&"],
+  ['clause: injuries counts may be negative', "Number.isInteger(v.home) && v.home >= 0", "Number.isInteger(v.home)"],
   ['clause: ESPN as a venue source needs no summary', " && (vsrc !== 'espn_summary' || summaryOk)", ''],
   ['clause: an ESPN id may be any value, not a numeric string', "typeof g.espnEventId === 'string' && /^\\d+$/.test(g.espnEventId) && ", ''],
   ['clause: the market not_attempted requirement removed', " && stateOf('market') === 'not_attempted'", ''],

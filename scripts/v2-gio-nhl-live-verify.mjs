@@ -80,7 +80,8 @@ async function getJson(url) {
 }
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
+// context.injuriesCount is { away, home } (CONTRACTS.md, src/gio-v1.js extractInjuriesCount: a count per team, 0 for a team with no entry once the list exists), or null.
+const isCounts = (v) => isObj(v) && Number.isInteger(v.away) && v.away >= 0 && Number.isInteger(v.home) && v.home >= 0;
 
 // The checks one GIO answer must pass. `game` is the slate game it was asked for. Each is a boolean; a missing body makes every one false.
 export function checkRead(game, res) {
@@ -113,7 +114,7 @@ export function checkRead(game, res) {
   // Every number is a number a source sent: an absent one is null (or an empty list) here and not `ok` there, never 0 and never false.
   const ls = [g.competitors?.away?.linescores, g.competitors?.home?.linescores];
   c.absent_is_null_not_zero =
-    (stateOf('injuries') === 'ok' ? isNum(g.context?.injuriesCount) : g.context?.injuriesCount === null) &&
+    (stateOf('injuries') === 'ok' ? isCounts(g.context?.injuriesCount) : g.context?.injuriesCount === null) &&
     (stateOf('market') === 'ok' ? isObj(g.market) : g.market === null) &&
     (stateOf('linescores') === 'ok' ? ls.some((x) => x !== null && x !== undefined) : ls.every((x) => x === null)) &&
     (stateOf('leaders') === 'ok' ? Array.isArray(g.leaders) && g.leaders.length > 0 : Array.isArray(g.leaders) && g.leaders.length === 0) &&
@@ -229,7 +230,7 @@ function gioFor(game, twin) {
     competitors: { away: { name: 'St. Louis Blues', abbr: 'STL', score: null, linescores: null }, home: { name: 'Boston Bruins', abbr: 'BOS', score: null, linescores: null } },
     market: twin ? { provider: 'DraftKings', details: 'BOS -150', overUnder: 6, moneyline: { away: 130, home: -150 }, impliedWinProb: { away: 0.4, home: 0.6 } } : null,
     leaders: twin ? [{ team: 'BOS', name: 'D. Pastrnak' }] : [],
-    context: { brief: null, briefType: null, injuriesCount: twin ? 2 : null, seasonSeriesSummary: null },
+    context: { brief: null, briefType: null, injuriesCount: twin ? { away: 2, home: 4 } : null, seasonSeriesSummary: null },
     provenance: { assembledAt: '2026-12-15T15:00:00.000Z', sources: { slate: 'ok', context: 'not_archived', summary: twin ? 'ok' : 'unavailable', nhl: 'ok' }, groups },
   };
 }
@@ -293,6 +294,10 @@ async function selfTest() {
     { name: 'single: summary `ok` without an ESPN id', relay: { dates: [FUT], answer: edit(native, (g) => { g.provenance.sources.summary = 'ok'; g.venue.indoor = null; }) }, fails: ['native_only_read_exists', ...only('summary_claim_follows_identity')] },
     { name: 'single: market `unavailable` where no summary was asked (it should be not_attempted)', relay: { dates: [FUT], answer: edit(native, (g) => { g.provenance.groups.market.state = 'unavailable'; }) }, fails: ['native_only_read_exists', ...only('summary_claim_follows_identity')] },
     { name: 'single: injuries count 0 where the group is not ok', relay: { dates: [FUT], answer: edit(native, (g) => { g.context.injuriesCount = 0; }) }, fails: ['native_only_read_exists', ...only('absent_is_null_not_zero')] },
+    { name: 'single: injuries ok with one bare number (the shape this verifier first assumed, and the relay does not serve)', relay: { dates: [FUT, TODAY], answer: (g, d) => (d === FUT ? native(g) : edit(twin, (x) => { x.context.injuriesCount = 6; })(g, d)) }, fails: only('absent_is_null_not_zero') },
+    { name: 'single: injuries ok with a count for one team only', relay: { dates: [FUT, TODAY], answer: (g, d) => (d === FUT ? native(g) : edit(twin, (x) => { x.context.injuriesCount = { away: 2 }; })(g, d)) }, fails: only('absent_is_null_not_zero') },
+    { name: 'single: injuries ok with a negative home count', relay: { dates: [FUT, TODAY], answer: (g, d) => (d === FUT ? native(g) : edit(twin, (x) => { x.context.injuriesCount = { away: 2, home: -1 }; })(g, d)) }, fails: only('absent_is_null_not_zero') },
+    { name: 'single: injuries ok with a negative away count', relay: { dates: [FUT, TODAY], answer: (g, d) => (d === FUT ? native(g) : edit(twin, (x) => { x.context.injuriesCount = { away: -1, home: 4 }; })(g, d)) }, fails: only('absent_is_null_not_zero') },
     { name: 'single: a 0-0 score on a game that has not started', relay: { dates: [FUT], answer: edit(native, (g) => { g.competitors.away.score = 0; g.competitors.home.score = 0; }) }, fails: ['native_only_read_exists', ...only('absent_is_null_not_zero')] },
     { name: 'single: indoor false where no summary was read', relay: { dates: [FUT], answer: edit(native, (g) => { g.venue.indoor = false; }) }, fails: ['native_only_read_exists', ...only('absent_is_null_not_zero')] },
     { name: 'single: a leaders list with the group not ok', relay: { dates: [FUT], answer: edit(native, (g) => { g.leaders = [{ name: 'X' }]; }) }, fails: ['native_only_read_exists', ...only('absent_is_null_not_zero')] },
