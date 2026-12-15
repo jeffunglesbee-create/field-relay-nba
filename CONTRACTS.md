@@ -2338,7 +2338,7 @@ slug (the only three the route serves): uefa.champions | uefa.europa | uefa.euro
 
 ## Game Intelligence Object (`GIO v1`, `field-laboratory` assembled, pull-only, ADR-002 compliant)
 
-Canonical per-game factual intelligence contract. Assembled in `field-laboratory` (`scripts/gio-lib.mjs`) from relay pull routes (`/v2/games`, `/context/game/{id}`, `/espn-summary/...`, and sport-specific R2 stats) without proprietary watch-value/drama judgments (`ADR-002 / Rule F`).
+Canonical per-game factual intelligence contract. **Served by the relay: `GET /v2/gio?sport=<sport>&date=<YYYY-MM-DD>&event=<ESPN event id>`** (`src/gio-v1.js`; 400 with `missing required params: sport, date, event` when any is absent or empty, 404 when the game is not on that day's slate, 502 when the slate did not answer; `Cache-Control: public, max-age=30` for a live game, `300` otherwise), pull-only, without proprietary watch-value/drama judgments (`ADR-002 / Rule F`). `field-laboratory` (`scripts/gio-lib.mjs`) is a second assembler that builds the same object from the relay's pull routes (`/v2/games`, `/context/game/{id}`, `/espn-summary/...`) and is held to this contract; the relay's route is the one a client calls.
 
 ```jsonc
 {
@@ -2369,13 +2369,14 @@ Canonical per-game factual intelligence contract. Assembled in `field-laboratory
     "details": "BOS -7.5",
     "overUnder": 213.5,
     "moneyline": { "away": -316, "home": 255 },
-    "impliedWinProb": { "away": 0.728, "home": 0.272, "draw": null }
+    "impliedWinProb": { "away": 0.729, "home": 0.271, "draw": null }
   },
   "leaders": [
     { "category": "points", "player": "...", "teamAbbr": "BOS", "displayValue": "..." }
   ],
   "context": {
-    "brief": null,                      // factual brief text from ARCHIVE_DB when available
+    "brief": null,                      // text of ONE stored brief from ARCHIVE_DB, else null
+    "briefType": null,                  // that brief's `brief_type` (game_brief | game_recap | night_owl | pre_game | game_live | ...), beside the text; null when `brief` is null
     "injuriesCount": { "away": 0, "home": 0 },
     "seasonSeriesSummary": null         // factual series string when available
   },
@@ -2390,6 +2391,7 @@ Canonical per-game factual intelligence contract. Assembled in `field-laboratory
 }
 ```
 
+- **Which brief:** the one `GET /context/game/{id}` lists first in `archive.gameBriefs` (`game_id` match or an id that embeds the ESPN event id, newest `created_at` first), so the two routes cannot disagree; `briefType` says what kind it is, because `gameBriefs` mixes types (event 401910098, 2026-12-15: `game_brief`, two `night_owl`, `game_recap`, `pre_game`, `game_live`). The game row's `note` is never used for it: in ARCHIVE_DB it is an event or venue label (NBA 72 of 457 rows, 14 to 23 characters; golf `Rico Hoey -14`). (Owner, 2026-12-15: "Besides the text".)
 - **No silent empty masking:** `provenance.sources.*` explicitly distinguishes `ok`, `not_archived` (`resolved: false` on `/context/game/{id}`), and `unavailable` (upstream/network failure).
-- **Consumer:** `jubilant-bassoon` (`prototype.html` Story Portal GIO view).
+- **Consumer:** `jubilant-bassoon` (`prototype.html` Story Portal GIO view): today it assembles its own block from `/espn-summary` and `/context/game/{id}`; it is to read `GET /v2/gio` instead (owner, 2026-12-15: "Serve from the relay"). STAGED until it does: the route has no client caller yet.
 
