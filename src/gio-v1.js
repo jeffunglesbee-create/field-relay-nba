@@ -5,6 +5,7 @@
 
 import { fold, loadNhlDateRows, resolveNhlTwins } from './gio-identity.js';
 import { fetchNhlNative, NHL_NATIVE_TERRITORY } from './gio-nhl.js';
+import { bsdVenueNeeded, fetchBsdVenue } from './gio-bsd.js';
 
 const OTA_NETWORKS = ['NBC', 'CBS', 'ABC', 'FOX', 'CW', 'ION', 'UNIVISION', 'TELEMUNDO'];
 
@@ -120,10 +121,13 @@ export function assembleGioV1({
   identity = null,
   summaryAttempted = summaryResp !== null,
   briefAttempted = contextRow !== null,
+  // bsdVenue: the BSD adapter's answer (src/gio-bsd.js), null when BSD was not asked (it is asked only for a soccer game whose archive row stores a BSD id and whose venue name or city no
+  // other source supplied). identity.bsd says how the BSD id was obtained, identity.bsdEventId what it is.
+  bsdVenue = null,
 }) {
   const g = slateGame || {};
   const nat = nativeNhl;
-  const ident = identity || { espn: g.espnEventId ? 'slate' : 'not_attempted', espnEventId: g.espnEventId || null, nhleGameId: g.nhleGameId != null ? String(g.nhleGameId) : null };
+  const ident = identity || { espn: g.espnEventId ? 'slate' : 'not_attempted', espnEventId: g.espnEventId || null, nhleGameId: g.nhleGameId != null ? String(g.nhleGameId) : null, bsd: 'not_attempted', bsdEventId: null };
   const venueInfo = summaryResp?.gameInfo?.venue || null;
   const pc = Array.isArray(summaryResp?.pickcenter) ? summaryResp.pickcenter[0] : null;
   const streamPick = firstPresent([['slate', Array.isArray(g.streams) ? g.streams : null], ['nhl_native', nat?.streams]]);
@@ -149,10 +153,14 @@ export function assembleGioV1({
   //   not_attempted  no value, and the source that could carry it was not asked (ESPN's summary needs an ESPN id; the archive needs an id to look up)
   // Every number in the object is a number a source sent: an absent one is null here and `unavailable` there, never 0.
   const asked = summaryAttempted || nat !== null;
-  const venueName = firstPresent([['espn_summary', venueInfo?.fullName], ['slate', g.venue], ['nhl_native', nat?.venue?.name], ['archive', contextRow?.venue]]);
-  const venueCity = firstPresent([['espn_summary', venueInfo?.address?.city], ['nhl_native', nat?.venue?.city]]);
+  const venueName = firstPresent([['espn_summary', venueInfo?.fullName], ['slate', g.venue], ['nhl_native', nat?.venue?.name], ['archive', contextRow?.venue], ['bsd', bsdVenue?.venue?.name]]);
+  const venueCity = firstPresent([['espn_summary', venueInfo?.address?.city], ['nhl_native', nat?.venue?.city], ['bsd', bsdVenue?.venue?.city]]);
   const nameConflict = present(venueInfo?.fullName) && present(nat?.venue?.name) && fold(venueInfo.fullName) !== fold(nat.venue.name)
     ? { espn_summary: venueInfo.fullName, nhl_native: nat.venue.name } : null;
+  // BSD ranks last, so when it was asked and named the venue differently from the source that won, the GIO keeps the winner's name and records what BSD said (never a silent overwrite).
+  const bsdName = bsdVenue?.venue?.name;
+  const bsdConflict = present(bsdName) && present(venueName.value) && venueName.source !== 'bsd' && fold(venueName.value) !== fold(bsdName)
+    ? { [venueName.source]: venueName.value, bsd: bsdName } : null;
   const leadersPick = firstPresent([['espn_summary', extractLeaders(summaryResp)], ['nhl_native', nat?.leaders]]);
   const injuriesCount = extractInjuriesCount(summaryResp, awayId, homeId);
   const linescoresAway = g.linescores?.away || nat?.linescores?.away || null;
@@ -161,7 +169,7 @@ export function assembleGioV1({
     identity: ['slate', 'archive_twin'].includes(ident.espn)
       ? { state: 'ok', source: ident.espn }
       : { state: ident.espn === 'not_attempted' ? 'not_attempted' : 'unavailable', source: null, reason: ident.espn },
-    venue: { state: venueName.value ? 'ok' : 'unavailable', source: venueName.source, citySource: venueCity.source, ...(nameConflict ? { conflict: nameConflict } : {}) },
+    venue: { state: venueName.value ? 'ok' : 'unavailable', source: venueName.source, citySource: venueCity.source, ...(nameConflict || bsdConflict ? { conflict: nameConflict || bsdConflict } : {}), ...(bsdVenue && !bsdVenue.venue ? { bsd: bsdVenue.reason || 'unavailable' } : {}) },
     broadcast: { state: streamPick.value ? 'ok' : 'unavailable', source: streamPick.source, ...(streamPick.source === 'nhl_native' ? { territory: NHL_NATIVE_TERRITORY } : {}) },
     linescores: {
       state: g.state === 'pre' ? 'not_applicable' : (linescoresAway || linescoresHome ? 'ok' : 'unavailable'),
@@ -184,7 +192,8 @@ export function assembleGioV1({
     archiveId: contextRow?.id || null,
     espnEventId: ident.espnEventId,
     // How the ESPN id was obtained, and every provider id the game is known by (crosswalk metadata: none of them is the GIO's identity, `id` is).
-    identity: { espn: ident.espn, providerIds: { espn: ident.espnEventId, nhle: ident.nhleGameId } },
+    // identity.bsd: how the BSD id was obtained (archive_stored, none, lookup_failed, not_attempted) or not_applicable for a sport BSD does not cover.
+    identity: { espn: ident.espn, bsd: ident.bsd ?? 'not_attempted', providerIds: { espn: ident.espnEventId, nhle: ident.nhleGameId, bsd: ident.bsdEventId ?? null } },
     sport: g.sport || null,
     league: g.league || null,
     state: g.state || null,
@@ -241,13 +250,15 @@ export function assembleGioV1({
         summary: summaryOk ? 'ok' : 'unavailable',
         // Present only for a game the NHL adapter was asked about.
         ...(nat ? { nhl: nat.landingOk || nat.rightRailOk ? 'ok' : 'unavailable' } : {}),
+        // Present only for a game BSD was asked about.
+        ...(bsdVenue ? { bsd: bsdVenue.venue ? 'ok' : 'unavailable' } : {}),
       },
       groups,
     },
   };
 }
 
-export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, espnBase, nhl = null, handleV2Games, findBriefs, corsHeaders }) {
+export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, espnBase, nhl = null, bsd = null, handleV2Games, findBriefs, corsHeaders }) {
   const sportParam = url.searchParams.get('sport');
   const date = url.searchParams.get('date');
   const event = url.searchParams.get('event');
@@ -312,7 +323,7 @@ export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, espn
       if (twinRow) contextRow = twinRow;
       else if (slateGame.espnEventId) {
         contextRow = await env.ARCHIVE_DB.prepare(
-          'SELECT id, sport, league, date, home, away, home_score, away_score, venue, note, start_time, away_team_id, home_team_id FROM regular_season_games WHERE espn_event_id = ? LIMIT 1'
+          'SELECT id, sport, league, date, home, away, home_score, away_score, venue, note, start_time, away_team_id, home_team_id, bsd_event_id FROM regular_season_games WHERE espn_event_id = ? LIMIT 1'
         ).bind(String(slateGame.espnEventId)).first();
       }
       // The briefs of the game, the way GET /context/game/{id} reads them (findBriefs: game_id match or an id that embeds the id, newest created_at first), so the two
@@ -327,6 +338,18 @@ export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, espn
     } catch {
       contextOk = false;
     }
+  }
+
+  // The BSD id of a soccer game is read off the archive row, the one src/bsd-game-join.js wrote (home AND away in the same orientation, kickoff-gated). It is NOT derived from the slate's
+  // names: measured 2026-12-15, the strict join on the slate's names agreed with the stored id on 22 of 25 games and lost 3 the archive had joined. A sport BSD does not cover
+  // (no bsdLeagueId in V2_LEAGUES) is not_applicable; a game with no row, or a row with no id, is `none`; an archive read that failed is `lookup_failed`, not `none`.
+  const bsdApplicable = Number.isFinite(v2Leagues?.[sport]?.bsdLeagueId);
+  let bsdEventId = null;
+  let bsdVia = bsdApplicable ? 'not_attempted' : 'not_applicable';
+  if (bsdApplicable && briefAttempted) {
+    if (!contextOk) bsdVia = 'lookup_failed';
+    else if (/^\d+$/.test(String(contextRow?.bsd_event_id ?? ''))) { bsdEventId = String(contextRow.bsd_event_id); bsdVia = 'archive_stored'; }
+    else bsdVia = 'none';
   }
 
   // The NHL's own documents (landing, right-rail), asked for every NHL slate game, in parallel with ESPN's summary: they carry what ESPN's summary does not for the leagues
@@ -352,6 +375,12 @@ export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, espn
   }
   const nativeNhl = await nativePromise;
 
+  // BSD is the fallback for a venue ESPN left empty: asked only when a stored id exists AND the name or the city is missing from ESPN's summary, the slate and the archive row. With ESPN's
+  // summary answering (18 of 18 soccer cells of the 2026-12-15 sweep carried both), this is zero BSD calls.
+  const bsdVenue = bsdVia === 'archive_stored' && bsd?.base && bsd?.headers && bsdVenueNeeded({ espnVenue: summaryResp?.gameInfo?.venue, slateVenue: slateGame.venue, archiveVenue: contextRow?.venue })
+    ? await fetchBsdVenue({ base: bsd.base, headers: bsd.headers, bsdEventId, expectedStart: slateGame.start || contextRow?.start_time || null })
+    : null;
+
   const gio = assembleGioV1({
     slateGame,
     contextRow,
@@ -361,7 +390,8 @@ export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, espn
     contextOk,
     summaryOk,
     nativeNhl,
-    identity: { espn: espnVia, espnEventId, nhleGameId: nhleId },
+    identity: { espn: espnVia, espnEventId, nhleGameId: nhleId, bsd: bsdVia, bsdEventId },
+    bsdVenue,
     summaryAttempted,
     briefAttempted,
   });
