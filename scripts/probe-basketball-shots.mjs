@@ -1,6 +1,6 @@
 import { writeFileSync } from 'node:fs';
 
-const CBBD_KEY = (process.env.CBBD_API_KEY || '').trim();
+const CBBD_KEY = process.env.CBBD_API_KEY?.trim();
 const redact = (s) => (CBBD_KEY ? String(s).split(CBBD_KEY).join('[REDACTED]') : String(s));
 
 const lines = [];
