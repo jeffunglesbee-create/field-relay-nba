@@ -152,16 +152,17 @@ export function assembleGioV1({
 }
 
 export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, fetchV2Games, corsHeaders }) {
-  const sport = (url.searchParams.get('sport') || '').toLowerCase();
-  const date = url.searchParams.get('date') || '';
-  const event = url.searchParams.get('event') || '';
+  const sportParam = url.searchParams.get('sport');
+  const date = url.searchParams.get('date');
+  const event = url.searchParams.get('event');
 
-  if (!sport || !date || !event) {
+  if (!sportParam || !date || !event) {
     return new Response(JSON.stringify({ ok: false, error: 'missing required params: sport, date, event' }), {
       status: 400,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
+  const sport = sportParam.toLowerCase();
 
   const v2Url = new URL(url.toString());
   v2Url.pathname = '/v2/games';
