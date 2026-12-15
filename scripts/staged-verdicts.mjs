@@ -661,7 +661,8 @@ fifaRankingsAnswers.mustFailOn = { http: 200, ok: true, rank: null }
 ///   PENDING: no capture on file holds a game in play (gameState LIVE or CRIT), or one does and the guard has no rows over it yet (the actionable state, named).
 ///   FAIL: a capture holds a game in play whose landing answered 200 and the adapter reads no venue name from it: the in-play shape is not the one the adapter was built for.
 ///   PASS: the newest capture holding a game in play is read by the adapter and the guard names that capture's file, so its rows run on every push.
-export const nhlGioNativeFiles = (names) => names.filter((f) => /^fixture-nhl-gio-native-\d{8}T\d{6}Z\.json$/.test(f)).sort()
+const NHL_NATIVE_FILE = /^fixture-nhl-gio-native-\d{8}T\d{6}Z\.json$/
+export const nhlGioNativeFiles = (names) => names.filter((f) => NHL_NATIVE_FILE.test(f)).sort()
 export const NHL_IN_PLAY = ['LIVE', 'CRIT']
 /** `arts` is [{ f: filename, a: parsed capture }] oldest first (nhlGioNativeFiles); `guardText` is the source of scripts/check-gio-v1.mjs; `extract` is src/gio-nhl.js's extractNhlNative, passed in so this module imports nothing from src/. Pure. */
 export const nhlGioLivePayload = (arts, guardText, extract) => {
