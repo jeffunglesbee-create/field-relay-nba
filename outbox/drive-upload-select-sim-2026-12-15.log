@@ -1,0 +1,514 @@
+# drive-upload-outbox.yml, option A: the real select step and the real upload step, run against a scratch repository (Rule 90; docs/CC-CMD-2026-12-05-revised-outbox-docs-never-reach-drive.md, Task 3)
+# Run 2026-12-15 14:29Z on two committed blobs: the workflow at b11fc0b3 (git blob 21c99cb9f4c2129c23c0eb89e97b089e10eaf548, "before") and at 223a3420 (blob 27fdd3bf0295efe5cdd4dc47584630aca7489e34, "after").
+# Method: the harness reads the `run:` text of the step with id `files` and of the step "Upload to Drive via Apps Script" out of the workflow file it is given,
+# replaces the ${{ ... }} expressions with literal values and /tmp/ with a scratch directory (each rewrite counted and asserted), and runs them with `bash -e -c`
+# (GitHub's default for an unspecified shell) inside a scratch git repository of four commits. The upload step posts to a local HTTP server that records every
+# title and body and answers {"id": "sim-N"}, so what is asserted is what the Apps Script would have been sent. The four trigger paths of the select step are
+# run: push over a range, push with an all-zero BEFORE, workflow_dispatch with a pattern, schedule. The harness is a scratch script, not committed to scripts/
+# (nothing would call it); its source follows so the run can be repeated:
+#   git show b11fc0b3:.github/workflows/drive-upload-outbox.yml > before.yml ; git show 223a3420:.github/workflows/drive-upload-outbox.yml > after.yml
+#   python3 sim_drive_select.py before.yml            exits 1: the six rows that name the new behaviour fail
+#   python3 sim_drive_select.py after.yml --mutants  exits 0: 18 of 18 rows, then eight mutants, each applied to a copy of after.yml
+# Mutants: each anchor must occur exactly once in the workflow text, be applied, and change the text, or the run stops; a mutant that leaves every row green prints
+# NOT CAUGHT and fails the run.
+# SHOWS: the previous workflow passes 12 of 18 rows and fails the six that need the revised docs (it selects only the three added docs and sends no tagged title);
+#        the edited workflow passes 18 of 18: added and modified .md docs are selected, a doc deleted in the push, a doc edited then reverted, and a non-.md file
+#        are not, a modified doc's title is tagged " — rev <first 7 of GITHUB_SHA>", an added doc's (including one added and edited in the same push) is not, a name
+#        that is a substring of a revised name (q.md against q.md.md) is not tagged, the first-push, dispatch and schedule paths write no revised list and send plain
+#        titles, and every upload carries the HEAD text of its file. Eight mutants of the edited text (the old filter, the suffix line removed, the revised list
+#        written nowhere, the revised list holding the added docs, the whole-line match dropped, every upload tagged, deleted docs selected, the pathspec widened past
+#        .md) are each red.
+# NOT SHOWN (Rule 91): the ledger-record step (unchanged by this commit; it pushes to origin), the real Apps Script, Drive, and a GitHub-hosted runner. The run that
+#        the push carrying this file triggers, and the Drive listing read afterwards, are the live proof; they are recorded in
+#        outbox/cc-session-2026-12-15-drive-revisions-uploaded-option-a.md.
+
+==================== harness source: sim_drive_select.py ====================
+#!/usr/bin/env python3
+"""
+sim_drive_select.py -- runs the REAL "Find new outbox .md files" step and the
+REAL "Upload to Drive via Apps Script" step of a drive-upload-outbox.yml against
+a scratch git repository, with a local HTTP server standing in for the Apps
+Script. It reads the step text out of the workflow file given on the command
+line, so a mutation of that file changes what runs.
+
+  python3 sim_drive_select.py <workflow.yml> [--mutants]
+
+What is simulated: four trigger paths of the select step (push with a range,
+push with an all-zero BEFORE, workflow_dispatch with a pattern, schedule) and,
+after each, the upload step, which posts to the local server. The server
+records the title and content of every POST and answers {"id": "sim-N"}.
+
+What is NOT simulated (printed in the result, Rule 91): the ledger-record step
+(unchanged by option A, pushes to origin), the real Apps Script, Drive, and the
+GitHub-hosted runner image. The only rewrite of step text is /tmp/ -> a scratch
+directory and ${{ ... }} -> literal values; both are counted and asserted.
+
+Exit 0 when every assertion passes, 1 otherwise. With --mutants it also applies
+each mutant to a copy of the workflow, asserts the anchor is unique and was
+applied, and requires the run to go red; it exits 1 if any mutant is NOT CAUGHT.
+"""
+import http.server
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+
+import yaml
+
+ZERO = "0" * 40
+EMDASH = "—"
+
+
+# ---------------------------------------------------------------- step text
+def load_steps(workflow_path):
+    wf = yaml.safe_load(open(workflow_path, encoding="utf-8"))
+    steps = wf["jobs"]["upload"]["steps"]
+    files = [s for s in steps if s.get("id") == "files"]
+    upload = [s for s in steps if s.get("name") == "Upload to Drive via Apps Script"]
+    assert len(files) == 1, f"expected exactly one step with id 'files', found {len(files)}"
+    assert len(upload) == 1, f"expected exactly one upload step, found {len(upload)}"
+    return files[0]["run"], upload[0]["run"]
+
+
+def render(text, simtmp, exprs):
+    """Replace ${{ expr }} with literal values and /tmp/ with the scratch dir."""
+    def sub_expr(m):
+        key = m.group(1).strip()
+        assert key in exprs, f"unmapped expression ${{{{ {key} }}}}"
+        return exprs[key]
+    out = re.sub(r"\$\{\{(.*?)\}\}", sub_expr, text)
+    assert "${{" not in out, "an expression was left unrendered"
+    n = out.count("/tmp/")
+    assert n > 0, "no /tmp/ path found to redirect: the step text changed shape"
+    out = out.replace("/tmp/", simtmp + "/")
+    assert "/tmp/" not in out.replace(simtmp, ""), "a /tmp/ path survived the redirect"
+    return out
+
+
+# ------------------------------------------------------------- scratch repo
+def git(repo, *args, env=None):
+    e = dict(os.environ)
+    e.update({"GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1"})
+    if env:
+        e.update(env)
+    r = subprocess.run(["git", "-C", repo, *args], capture_output=True, text=True, env=e)
+    assert r.returncode == 0, f"git {' '.join(args)} failed: {r.stderr.strip()}"
+    return r.stdout.strip()
+
+
+def write(repo, rel, text):
+    p = os.path.join(repo, rel)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, "w", encoding="utf-8") as f:
+        f.write(text)
+
+
+def commit(repo, msg):
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", msg)
+    return git(repo, "rev-parse", "HEAD")
+
+
+def make_repo(root):
+    repo = os.path.join(root, "repo")
+    os.makedirs(repo)
+    git(repo, "init", "-q")
+    git(repo, "config", "user.name", "sim")
+    git(repo, "config", "user.email", "sim@example.invalid")
+    # c1: the state before the push
+    write(repo, "outbox/a.md", "# Doc A\nv1\n")
+    write(repo, "outbox/b.md", "# Doc B\nv1\n")
+    write(repo, "outbox/r.md", "# Doc R\nv1\n")
+    write(repo, "outbox/x.log", "log v1\n")
+    write(repo, "outbox/q.md.md", "# Doc QQ\nv1\n")
+    write(repo, "outbox/.drive-uploaded", "a.md\nb.md\nr.md\nq.md.md\n")
+    before = commit(repo, "c1 base")
+    # c2: modify a, add c, modify the log, delete b, modify r, add q (a substring
+    #     of q.md.md), modify q.md.md, add n
+    write(repo, "outbox/a.md", "# Doc A\nv2\n")
+    write(repo, "outbox/c.md", "# Doc C\nv1\n")
+    write(repo, "outbox/x.log", "log v2\n")
+    os.remove(os.path.join(repo, "outbox/b.md"))
+    write(repo, "outbox/r.md", "# Doc R\nv2\n")
+    write(repo, "outbox/q.md", "# Doc Q\nv1\n")
+    write(repo, "outbox/q.md.md", "# Doc QQ\nv2\n")
+    write(repo, "outbox/n.md", "# Doc N\nv1\n")
+    commit(repo, "c2 edits and adds")
+    # c3: revert r (no net change against c1); edit n, which c2 added
+    write(repo, "outbox/r.md", "# Doc R\nv1\n")
+    write(repo, "outbox/n.md", "# Doc N\nv2\n")
+    commit(repo, "c3 revert r, edit n")
+    # c4: edit c, which c2 added
+    write(repo, "outbox/c.md", "# Doc C\nv2\n")
+    head = commit(repo, "c4 edit c")
+    return repo, before, head
+
+
+# ------------------------------------------------------------- fake Apps Script
+class Recorder(http.server.BaseHTTPRequestHandler):
+    posts = []
+
+    def do_POST(self):
+        n = int(self.headers.get("Content-Length", "0"))
+        body = json.loads(self.rfile.read(n).decode("utf-8"))
+        Recorder.posts.append(body)
+        out = json.dumps({"id": f"sim-{len(Recorder.posts)}"}).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(out)))
+        self.end_headers()
+        self.wfile.write(out)
+
+    def log_message(self, *a):
+        pass
+
+
+def start_server():
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Recorder)
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    return srv
+
+
+# ------------------------------------------------------------------- runner
+def run_bash(script, cwd, env):
+    e = {k: v for k, v in os.environ.items()
+         if k.lower() not in ("http_proxy", "https_proxy", "all_proxy")}
+    e.update({"GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1",
+              "NO_PROXY": "127.0.0.1,localhost", "no_proxy": "127.0.0.1,localhost"})
+    e.update(env)
+    # GitHub's default for an unspecified shell on Linux is `bash -e {0}`.
+    return subprocess.run(["bash", "-e", "-c", script], cwd=cwd, env=e,
+                          capture_output=True, text=True)
+
+
+def scenario(label, workflow_steps, repo, before, head, event, pattern, port, root):
+    """Run both steps for one trigger path; return (select_out, posts, files)."""
+    files_text, upload_text = workflow_steps
+    simtmp = os.path.join(root, "tmp-" + label)
+    shutil.rmtree(simtmp, ignore_errors=True)
+    os.makedirs(simtmp)
+    gh_out = os.path.join(simtmp, "gh_output")
+    open(gh_out, "w").close()
+    exprs = {
+        "github.event_name": event,
+        "github.event.before": before,
+        "github.event.inputs.file_pattern": pattern,
+    }
+    sel = render(files_text, simtmp, exprs)
+    # restore the committed ledger state: the schedule path touches it
+    git(repo, "checkout", "-q", "--", ".")
+    r1 = run_bash(sel, repo, {"GITHUB_OUTPUT": gh_out, "GITHUB_SHA": head})
+    out = {"select_rc": r1.returncode, "select_stdout": r1.stdout, "select_stderr": r1.stderr}
+    gh = open(gh_out).read()
+    out["found"] = "found=true" in gh
+    newf = os.path.join(simtmp, "new-files.txt")
+    out["new"] = open(newf).read().split("\n") if os.path.exists(newf) else []
+    out["new"] = [x for x in out["new"] if x]
+    revf = os.path.join(simtmp, "revised.txt")
+    out["revised"] = [x for x in open(revf).read().split("\n") if x] if os.path.exists(revf) else None
+    # upload step, only when the select step found something
+    Recorder.posts = []
+    out["posts"] = []
+    out["upload_rc"] = None
+    if out["found"]:
+        up = render(upload_text, simtmp, {})
+        r2 = run_bash(up, repo, {
+            "APPS_SCRIPT_URL": f"http://127.0.0.1:{port}/exec",
+            "APPS_SCRIPT_SECRET": "sim-secret",
+            "GITHUB_SHA": head,
+        })
+        out["upload_rc"] = r2.returncode
+        out["upload_stdout"] = r2.stdout
+        out["upload_stderr"] = r2.stderr
+        out["posts"] = list(Recorder.posts)
+        okf = os.path.join(simtmp, "uploaded-ok.txt")
+        out["ok_basenames"] = [x for x in open(okf).read().split("\n") if x] if os.path.exists(okf) else []
+    return out
+
+
+class Asserts:
+    def __init__(self):
+        self.rows = []
+
+    def check(self, name, ok, detail=""):
+        self.rows.append((name, bool(ok), detail))
+
+    @property
+    def failed(self):
+        return [r for r in self.rows if not r[1]]
+
+
+def evaluate(workflow_path):
+    A = Asserts()
+    steps = load_steps(workflow_path)
+    root = tempfile.mkdtemp(prefix="drive-sim-", dir=os.environ.get("SIM_ROOT"))
+    try:
+        repo, before, head = make_repo(root)
+        sha7 = head[:7]
+        srv = start_server()
+        port = srv.server_address[1]
+        try:
+            # ------------------------------------------------ push, a range
+            s = scenario("push", steps, repo, before, head, "push", "", port, root)
+            A.check("push: select step exits 0", s["select_rc"] == 0, s["select_stderr"][-200:])
+            want_new = ["outbox/a.md", "outbox/c.md", "outbox/n.md", "outbox/q.md", "outbox/q.md.md"]
+            A.check("push: selects added and modified .md docs, nothing else",
+                    s["new"] == want_new, f"got {s['new']}")
+            A.check("push: a doc deleted in the push (b.md) is not selected", "outbox/b.md" not in s["new"])
+            A.check("push: a doc edited then reverted (r.md) is not selected", "outbox/r.md" not in s["new"])
+            A.check("push: a non-.md file (x.log) is not selected", "outbox/x.log" not in s["new"])
+            A.check("push: revised list is exactly the docs modified against BEFORE",
+                    s["revised"] == ["outbox/a.md", "outbox/q.md.md"], f"got {s['revised']}")
+            titles = {p["content"].split("\n", 1)[0]: p["title"] for p in s["posts"]}
+            by_file = {}
+            for p in s["posts"]:
+                by_file[p["title"]] = p
+            want_titles = [
+                "Doc A " + EMDASH + " rev " + sha7,
+                "Doc C",
+                "Doc N",
+                "Doc Q",
+                "Doc QQ " + EMDASH + " rev " + sha7,
+            ]
+            got_titles = [p["title"] for p in s["posts"]]
+            A.check("push: five uploads, titles in order, revised ones carry ' — rev <sha7>' and added ones are plain",
+                    got_titles == want_titles, f"got {got_titles}")
+            A.check("push: the substring case holds (q.md plain, q.md.md revised)",
+                    "Doc Q" in got_titles and ("Doc QQ " + EMDASH + " rev " + sha7) in got_titles)
+            A.check("push: an added-then-edited doc (n.md) is plain, it is new to Drive", "Doc N" in got_titles)
+            want_content = {
+                "outbox/a.md": "# Doc A\nv2\n", "outbox/c.md": "# Doc C\nv2\n", "outbox/n.md": "# Doc N\nv2\n",
+                "outbox/q.md": "# Doc Q\nv1\n", "outbox/q.md.md": "# Doc QQ\nv2\n",
+            }
+            got_content = [p["content"] for p in s["posts"]]
+            A.check("push: each upload carries the HEAD text of its file",
+                    got_content == [want_content[f] for f in want_new], f"got {got_content}")
+            A.check("push: upload step exits 0", s["upload_rc"] == 0, (s.get("upload_stderr") or "")[-200:])
+            A.check("push: every upload is recorded for the ledger step by basename",
+                    s.get("ok_basenames") == ["a.md", "c.md", "n.md", "q.md", "q.md.md"],
+                    f"got {s.get('ok_basenames')}")
+            # ------------------------------ push, first push (all-zero BEFORE)
+            z = scenario("zero", steps, repo, ZERO, head, "push", "", port, root)
+            A.check("first push: selects every .md at HEAD", z["new"] == [
+                "outbox/a.md", "outbox/c.md", "outbox/n.md", "outbox/q.md", "outbox/q.md.md", "outbox/r.md"],
+                f"got {z['new']}")
+            A.check("first push: no revised list, so no title carries a tag",
+                    z["revised"] is None and all("rev" not in p["title"] for p in z["posts"]),
+                    f"revised={z['revised']} titles={[p['title'] for p in z['posts']]}")
+            # ------------------------------------------- workflow_dispatch
+            d = scenario("dispatch", steps, repo, before, head, "workflow_dispatch", "a.md", port, root)
+            A.check("dispatch: a pattern selects its file", d["new"] == ["outbox/a.md"], f"got {d['new']}")
+            A.check("dispatch: no revised list and a plain title",
+                    d["revised"] is None and [p["title"] for p in d["posts"]] == ["Doc A"],
+                    f"revised={d['revised']} titles={[p['title'] for p in d['posts']]}")
+            # ------------------------------------------------- schedule
+            c = scenario("schedule", steps, repo, before, head, "schedule", "", port, root)
+            A.check("schedule: the ledger sweep selects the docs absent from the ledger",
+                    c["new"] == ["outbox/c.md", "outbox/n.md", "outbox/q.md"], f"got {c['new']}")
+            A.check("schedule: no revised list and plain titles",
+                    c["revised"] is None and [p["title"] for p in c["posts"]] == ["Doc C", "Doc N", "Doc Q"],
+                    f"revised={c['revised']} titles={[p['title'] for p in c['posts']]}")
+        finally:
+            srv.shutdown()
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+    return A
+
+
+# ------------------------------------------------------------------ mutants
+MUTANTS = [
+    ("M1 select added only (the old filter)",
+     "--diff-filter=AM \"$BEFORE\" HEAD -- 'outbox/*.md' 2>/dev/null || echo \"\"",
+     "--diff-filter=A \"$BEFORE\" HEAD -- 'outbox/*.md' 2>/dev/null || echo \"\""),
+    ("M2 suffix line removed",
+     "            grep -qxF \"$FILE\" /tmp/revised.txt 2>/dev/null && TITLE=\"$TITLE — rev ${GITHUB_SHA:0:7}\"\n",
+     ""),
+    ("M3 revised list written nowhere",
+     "> /tmp/revised.txt 2>/dev/null || true",
+     "> /dev/null 2>/dev/null || true"),
+    ("M4 revised list holds the added docs, not the modified ones",
+     "git diff --name-only --diff-filter=M \"$BEFORE\" HEAD -- 'outbox/*.md' > /tmp/revised.txt",
+     "git diff --name-only --diff-filter=A \"$BEFORE\" HEAD -- 'outbox/*.md' > /tmp/revised.txt"),
+    ("M5 whole-line match dropped (-x)",
+     "grep -qxF \"$FILE\" /tmp/revised.txt",
+     "grep -qF \"$FILE\" /tmp/revised.txt"),
+    ("M6 every upload tagged",
+     "grep -qxF \"$FILE\" /tmp/revised.txt 2>/dev/null &&",
+     "true &&"),
+    ("M7 deleted docs selected too",
+     "--diff-filter=AM \"$BEFORE\" HEAD -- 'outbox/*.md' 2>/dev/null || echo \"\"",
+     "--diff-filter=AMD \"$BEFORE\" HEAD -- 'outbox/*.md' 2>/dev/null || echo \"\""),
+    ("M8 pathspec widened past .md",
+     "--diff-filter=AM \"$BEFORE\" HEAD -- 'outbox/*.md' 2>/dev/null || echo \"\"",
+     "--diff-filter=AM \"$BEFORE\" HEAD -- 'outbox/*' 2>/dev/null || echo \"\""),
+]
+
+
+def apply_mutant(src, anchor, repl):
+    n = src.count(anchor)
+    assert n == 1, f"mutant anchor matched {n} times, expected exactly 1"
+    out = src.replace(anchor, repl)
+    assert out != src, "mutant applied but changed nothing"
+    return out
+
+
+def main():
+    if len(sys.argv) < 2:
+        print(__doc__)
+        return 2
+    path = sys.argv[1]
+    run_mutants = "--mutants" in sys.argv[2:]
+    print(f"SIM {path}")
+    A = evaluate(path)
+    for name, ok, detail in A.rows:
+        print(("PASS  " if ok else "FAIL  ") + name + ("" if ok else f"\n        -> {detail}"))
+    print(f"TOTAL: {len(A.rows) - len(A.failed)} passed, {len(A.failed)} failed, of {len(A.rows)} assertions")
+    print("COVERAGE: 4 of 4 trigger paths of the select step (push range, push all-zero BEFORE, "
+          "workflow_dispatch with a pattern, schedule), each followed by the real upload step against a local "
+          "stand-in for the Apps Script; the ledger-record step, the real Apps Script, Drive and the runner "
+          "image are not simulated")
+    rc = 0 if not A.failed else 1
+    if run_mutants:
+        base = open(path, encoding="utf-8").read()
+        not_caught = 0
+        print(f"\nMUTANTS ({len(MUTANTS)}), each applied to a copy of {path}")
+        for label, anchor, repl in MUTANTS:
+            mut = apply_mutant(base, anchor, repl)
+            tmp = tempfile.NamedTemporaryFile("w", suffix=".yml", delete=False, encoding="utf-8")
+            tmp.write(mut)
+            tmp.close()
+            try:
+                M = evaluate(tmp.name)
+            finally:
+                os.unlink(tmp.name)
+            if M.failed:
+                print(f"RED  {label}: {len(M.failed)} of {len(M.rows)} assertions failed, e.g. {M.failed[0][0]!r}")
+            else:
+                print(f"NOT CAUGHT  {label}")
+                not_caught += 1
+        print(f"MUTANT TOTAL: {len(MUTANTS) - not_caught} of {len(MUTANTS)} caught, {not_caught} not caught")
+        if not_caught:
+            rc = 1
+    return rc
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+
+==================== output: before (the workflow at b11fc0b3) ====================
+SIM /tmp/claude-0/-home-user/dfa35103-8193-50fb-8b54-7f960ab15595/scratchpad/optA/blobs/before-b11fc0b3.yml
+PASS  push: select step exits 0
+FAIL  push: selects added and modified .md docs, nothing else
+        -> got ['outbox/c.md', 'outbox/n.md', 'outbox/q.md']
+PASS  push: a doc deleted in the push (b.md) is not selected
+PASS  push: a doc edited then reverted (r.md) is not selected
+PASS  push: a non-.md file (x.log) is not selected
+FAIL  push: revised list is exactly the docs modified against BEFORE
+        -> got None
+FAIL  push: five uploads, titles in order, revised ones carry ' — rev <sha7>' and added ones are plain
+        -> got ['Doc C', 'Doc N', 'Doc Q']
+FAIL  push: the substring case holds (q.md plain, q.md.md revised)
+        ->
+PASS  push: an added-then-edited doc (n.md) is plain, it is new to Drive
+FAIL  push: each upload carries the HEAD text of its file
+        -> got ['# Doc C\nv2\n', '# Doc N\nv2\n', '# Doc Q\nv1\n']
+PASS  push: upload step exits 0
+FAIL  push: every upload is recorded for the ledger step by basename
+        -> got ['c.md', 'n.md', 'q.md']
+PASS  first push: selects every .md at HEAD
+PASS  first push: no revised list, so no title carries a tag
+PASS  dispatch: a pattern selects its file
+PASS  dispatch: no revised list and a plain title
+PASS  schedule: the ledger sweep selects the docs absent from the ledger
+PASS  schedule: no revised list and plain titles
+TOTAL: 12 passed, 6 failed, of 18 assertions
+COVERAGE: 4 of 4 trigger paths of the select step (push range, push all-zero BEFORE, workflow_dispatch with a pattern, schedule), each followed by the real upload step against a local stand-in for the Apps Script; the ledger-record step, the real Apps Script, Drive and the runner image are not simulated
+
+==================== output: after (the workflow at 223a3420), then eight mutants ====================
+SIM /tmp/claude-0/-home-user/dfa35103-8193-50fb-8b54-7f960ab15595/scratchpad/optA/blobs/after-223a3420.yml
+PASS  push: select step exits 0
+PASS  push: selects added and modified .md docs, nothing else
+PASS  push: a doc deleted in the push (b.md) is not selected
+PASS  push: a doc edited then reverted (r.md) is not selected
+PASS  push: a non-.md file (x.log) is not selected
+PASS  push: revised list is exactly the docs modified against BEFORE
+PASS  push: five uploads, titles in order, revised ones carry ' — rev <sha7>' and added ones are plain
+PASS  push: the substring case holds (q.md plain, q.md.md revised)
+PASS  push: an added-then-edited doc (n.md) is plain, it is new to Drive
+PASS  push: each upload carries the HEAD text of its file
+PASS  push: upload step exits 0
+PASS  push: every upload is recorded for the ledger step by basename
+PASS  first push: selects every .md at HEAD
+PASS  first push: no revised list, so no title carries a tag
+PASS  dispatch: a pattern selects its file
+PASS  dispatch: no revised list and a plain title
+PASS  schedule: the ledger sweep selects the docs absent from the ledger
+PASS  schedule: no revised list and plain titles
+TOTAL: 18 passed, 0 failed, of 18 assertions
+COVERAGE: 4 of 4 trigger paths of the select step (push range, push all-zero BEFORE, workflow_dispatch with a pattern, schedule), each followed by the real upload step against a local stand-in for the Apps Script; the ledger-record step, the real Apps Script, Drive and the runner image are not simulated
+
+MUTANTS (8), each applied to a copy of /tmp/claude-0/-home-user/dfa35103-8193-50fb-8b54-7f960ab15595/scratchpad/optA/blobs/after-223a3420.yml
+RED  M1 select added only (the old filter): 5 of 18 assertions failed, e.g. 'push: selects added and modified .md docs, nothing else'
+RED  M2 suffix line removed: 2 of 18 assertions failed, e.g. "push: five uploads, titles in order, revised ones carry ' — rev <sha7>' and added ones are plain"
+RED  M3 revised list written nowhere: 3 of 18 assertions failed, e.g. 'push: revised list is exactly the docs modified against BEFORE'
+RED  M4 revised list holds the added docs, not the modified ones: 4 of 18 assertions failed, e.g. 'push: revised list is exactly the docs modified against BEFORE'
+RED  M5 whole-line match dropped (-x): 2 of 18 assertions failed, e.g. "push: five uploads, titles in order, revised ones carry ' — rev <sha7>' and added ones are plain"
+RED  M6 every upload tagged: 6 of 18 assertions failed, e.g. "push: five uploads, titles in order, revised ones carry ' — rev <sha7>' and added ones are plain"
+RED  M7 deleted docs selected too: 8 of 18 assertions failed, e.g. 'push: selects added and modified .md docs, nothing else'
+RED  M8 pathspec widened past .md: 5 of 18 assertions failed, e.g. 'push: selects added and modified .md docs, nothing else'
+MUTANT TOTAL: 8 of 8 caught, 0 not caught
+
+==================== the workflow lints on the edited tree (exit code and the last or summary line of each) ====================
+$ node scripts/workflow-yaml-check.mjs
+  rc=0   last line: scheduled-job check: 42 of 275 workflow(s) declare a schedule; 43 root job(s) judged on a schedule event: 42 run, 1 skipped, 0 undecided (0 read a value this file cannot know, 0 did not parse, 0 are text templates)
+$ node scripts/check-push-lands.mjs
+  rc=0   last line: PASS: 0 defect(s)
+$ python3 scripts/check-push-lands.py
+  rc=0   last line: OK: all 34 push-retry loop(s) verify that the push landed.
+$ node scripts/check-workflow-if-eval.mjs
+  rc=0   last line: proven by scripts/mutate-workflow-if-eval.mjs.
+$ node scripts/check-workflow-timeouts.mjs
+  rc=0   last line: checked 1 of 275 workflow file(s): 1 job(s) and 1 urlopen call(s). The other 274 file(s) are NOT judged here, and neither is any request that is not a Python urlopen (docs/CC-CMD-2026-11-03-workflow-jobs-have-no-time-limit.md, T
+$ node scripts/mutate-workflow-timeouts.mjs
+  rc=0   summary line: 28 of 28 mutations caught.
+$ node scripts/check-spend-after-gate.mjs
+  rc=0   last line: COVERAGE: 275 workflow file(s), 289 job(s), 5 step(s) that name ODDS_API_KEY. A spend step is judged against the steps BEFORE it in its own job; it does not follow a secret through a script it calls, or through a reusable workfl
+$ node scripts/check-no-literal-secret-writes.mjs
+  rc=0   last line: PASS  no workflow installs a credential from a literal
+$ node scripts/check-ancestor-guard-census.mjs
+  rc=0   last line: PASS: no commit step ends green with its artifact lost.
+$ python3 scripts/check-doc-checks-always-run.py
+  rc=0   last line: OK: all 84 run step(s) of .github/workflows/guards.yml carry always(); all 158 pre-deploy run step(s) of .github/workflows/deploy.yml carry always() and nothing from the deploy step on can run after a failure.
+$ node scripts/check-saturday-probe-workflow.mjs
+  rc=0   last line: 35 of 35 passed.
+
+==================== premises (Rule 100): the commands that could have refuted them, and their output ====================
+$ git rev-parse --is-shallow-repository
+true
+
+$ git log --since=2026-12-01 --diff-filter=A --format=%h -- 'outbox/live-verify-*.md' | wc -l   (premise: deploy.yml's post-deploy note is a new file each time, not a rewrite)
+35
+$ git log --since=2026-12-01 --diff-filter=M --format=%h -- 'outbox/live-verify-*.md' | wc -l
+0
+
+$ git log --since=2026-12-01 --diff-filter=M --format=@@%h --name-only -- 'outbox/*.md'   (premise: the volume option A adds is what the Rule 42 write-up said)
+commits that modified an outbox .md since 2026-12-01: 153
+modifications: 167  distinct docs: 39  per day over 15 days: 11.1
+most edited: cc-session-2026-12-04-window-fingerprint.md x36, cc-session-2026-12-06-ruwt-licence-addendum. x21, cc-session-2026-12-12-pat-identity-probe.md x14
+largest batch of modified docs in one commit: 3
+
+$ git log --since=2026-12-01 --diff-filter=R --name-status --format=@@%h -- 'outbox/*.md' | grep -c '^R'   (premise: renames are not a case that matters)
+0
+
+$ git log --diff-filter=AM --name-only -- 'outbox/*.md'   (whole shallow history, premise: no commit adds or edits enough docs to meet the 15-minute job limit)
+commits that added or modified an outbox .md: 1495  largest counts in one commit: [5, 4, 3, 3, 3, 3]
+git log --oneline | wc -l  -> 8598
+
+Read with the Drive connector (get_file_metadata), 2026-12-15: file 1k_UVkfHb61LV5k36IAYIHXW5sVLwYCN2, uploaded by the push path at 09:56Z, title
+"CC session 2026-12-15 — a session doc extended for eleven days was 12% in Drive; a follow-up read found it and one dispatch delivered it" (an em-dash in a title
+survives the path the new tag takes: the shell variable, the argument, json.dumps, the Apps Script). fileSize 4971 equals the repo file.

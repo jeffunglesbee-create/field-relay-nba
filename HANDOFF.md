@@ -1,5 +1,17 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-15 (the owner's "Yes, option A" for revised outbox docs) — the push path of `drive-upload-outbox.yml` now uploads a modified outbox doc as a second Drive file titled with the commit
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · `.github/workflows/drive-upload-outbox.yml` only (commit `223a3420`). No `src/`, no `deploy.yml`, no Apps Script change, no credits.
+**Session doc:** outbox/cc-session-2026-12-15-drive-revisions-uploaded-option-a.md.
+
+- **Asked and answered:** "rule 42 this please, what is the least disruptive change for this to achieve the results needed?" The write-up recommended option A of Task 3 in `docs/CC-CMD-2026-12-05-revised-outbox-docs-never-reach-drive.md`; the owner: "Yes, option A".
+- **Changed:** the select step uses `--diff-filter=AM` and writes the modified docs to `/tmp/revised.txt`; the upload step appends ` — rev <first 7 of GITHUB_SHA>` to their titles; the `::warning` for an edited doc is removed (it was the stand-in). The first-push, dispatch and schedule paths and the ledger step are unchanged.
+- **Done (read 2026-12-15, local):** the real step text run against a scratch repository with a stand-in for the Apps Script: the previous workflow passes 12 of 18 rows, the edited one 18 of 18, eight mutants each red; ten workflow lints and the timeouts mutation harness exit 0. Log with the harness source: `outbox/drive-upload-select-sim-2026-12-15.log`. Not simulated: the ledger step, the real Apps Script, Drive, a runner.
+- **Live proof:** recorded in section 8 of the session doc (the run of the push that carries it, then the Drive listing after a second push that edits that doc). Done condition there: two Drive files for the doc, the second titled ` — rev <sha7>`, its `fileSize` equal to the repo file's.
+- **Limits accepted with A, each with its remedy (Rule 74):** a revision whose upload failed, or that was committed with the skip directive, is not retried by the sweep (dispatch with `file_pattern` the basename); older copies stay in Drive (the connector reports `canTrash` false) and the tag tells them apart; the tag is the head commit of the push. The practice "an outbox doc is not edited after its first push" is no longer needed for delivery.
+- **Open, each with its unblock (Rule 74):** (1) the nine other sessions' stale docs: each is delivered by its next edit, or by one dispatch (`file_pattern` the basename; adds a plain-titled copy); the owner decides. (2) The 13,866-byte Drive copy `1k1w6iqhfGXfvlqAkmTbZgyy6wuX_AKYM` remains; the owner can trash it. (3) The open items of the entries below are unchanged.
+
 ## SESSION CLOSE-OUT — 2026-12-15 (the owner's "Besides the text" and "Serve from the relay", for `field.gio.v1`) — `/v2/gio` already existed; it read its brief by a query of its own and disagreed with `/context/game`
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · `src/gio-v1.js`, `src/index.js`, `scripts/check-gio-v1.mjs`; deploys through `deploy.yml`.
