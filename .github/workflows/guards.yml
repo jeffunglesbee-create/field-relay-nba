@@ -964,3 +964,12 @@ jobs:
           node scripts/check-bsd-next-goal-census.mjs --self-test
           node scripts/check-bsd-next-goal-census.mjs
           node scripts/check-bsd-next-goal-census-run.mjs
+
+      # docs/CC-CMD-2026-12-14-v2-gio-route.md, section 5 (Rule 74): until this step nothing ran the route's unit test. scripts/check-gio-v1.mjs asks the /v2/gio guard every
+      # sport, date and event combination (27 of 27: each absent, empty or present; 26 must answer 400 and ask the slate for nothing) and gives the one that passes the guard three
+      # upstream answers (a game, no game, upstream down). --mutate breaks src/gio-v1.js six ways, and each break must turn the check red on the rows it declares. Wired on the owner's
+      # "yes" of 2026-12-15. It reads src/gio-v1.js and this workflow ignores src/**, so a push that touches only src/ does not run it here, and on 2026-12-15 deploy.yml did not carry
+      # it either; docs/CC-CMD-2026-10-19-guards-only-src-readers.md records the same gap for six other guards.
+      - name: GET /v2/gio asks for sport, date and event, in every combination, and the check can fail
+        if: always()
+        run: node scripts/check-gio-v1.mjs && node scripts/check-gio-v1.mjs --mutate
