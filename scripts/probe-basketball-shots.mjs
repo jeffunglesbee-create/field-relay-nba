@@ -1,7 +1,13 @@
 import { writeFileSync } from 'node:fs';
 
 const CBBD_KEY = process.env.CBBD_API_KEY?.trim();
-const redact = (s) => (CBBD_KEY ? String(s).split(CBBD_KEY).join('[REDACTED]') : String(s));
+const BBS_KEY = process.env.BBS_API_KEY?.trim();
+const redact = (s) => {
+  let out = String(s);
+  if (CBBD_KEY) out = out.split(CBBD_KEY).join('[REDACTED_CBBD]');
+  if (BBS_KEY) out = out.split(BBS_KEY).join('[REDACTED_BBS]');
+  return out;
+};
 
 const lines = [];
 const log = (s = '') => {
@@ -125,6 +131,33 @@ if (ncaaSb.ok && ncaaSb.json?.games?.[0]?.game?.url) {
   log(`  ncaa pbp.json (${u}): status=${pbp.status} bytes=${pbp.bytes || 0}`);
   if (pbp.ok && pbp.json) {
     log(`  ncaa pbp keys: ${Object.keys(pbp.json).join(', ')}`);
+  }
+}
+
+// 5. Big Balls Sports Data (bigballsdata.com)
+log('\n## 5. Big Balls Sports Data (api.bigballsdata.com)');
+const bbsEndpoints = await getJson('https://bigballsdata.com/league-endpoints.json', { Accept: 'application/json' }, 10000);
+log(`league-endpoints.json: status=${bbsEndpoints.status} bytes=${bbsEndpoints.bytes || 0}${bbsEndpoints.error ? ' err=' + bbsEndpoints.error : ''}`);
+const bbsSpec = await getJson('https://bigballsdata.com/openapi.json', { Accept: 'application/json' }, 10000);
+log(`openapi.json: status=${bbsSpec.status} bytes=${bbsSpec.bytes || 0}${bbsSpec.error ? ' err=' + bbsSpec.error : ''}`);
+if (bbsSpec.ok && bbsSpec.json?.paths) {
+  const shotPaths = Object.keys(bbsSpec.json.paths).filter((p) => /shot|play/i.test(p));
+  log(`  matching shot/play paths: ${shotPaths.join(', ') || 'none'}`);
+}
+if (!BBS_KEY) {
+  const noKey = await getJson('https://api.bigballsdata.com/v1/matches?league=nba&limit=5', { Accept: 'application/json' }, 10000);
+  log(`unauthenticated /v1/matches?league=nba: status=${noKey.status} body=${noKey.text}`);
+  log('BBS_API_KEY not set (add secret BBS_API_KEY to test keyed/Pro shot endpoints)');
+} else {
+  const bh = { Authorization: `Bearer ${BBS_KEY}`, Accept: 'application/json' };
+  const matches = await getJson('https://api.bigballsdata.com/v1/matches?league=nba&limit=5', bh, 15000);
+  log(`/v1/matches?league=nba: status=${matches.status} count=${matches.json?.data?.length ?? 'n/a'}${matches.error ? ' err=' + matches.error : ''}`);
+  const pShots = await getJson('https://api.bigballsdata.com/v1/players/1/shots?limit=5', bh, 15000);
+  log(`/v1/players/1/shots: status=${pShots.status} body=${pShots.text}`);
+  const matchId = matches.json?.data?.find((m) => m.match_id)?.match_id;
+  if (matchId) {
+    const gShots = await getJson(`https://api.bigballsdata.com/v1/nba/games/${matchId}/shots`, bh, 15000);
+    log(`/v1/nba/games/${matchId}/shots: status=${gShots.status} body=${gShots.text}`);
   }
 }
 

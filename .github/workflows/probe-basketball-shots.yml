@@ -18,9 +18,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
-      - name: Probe CBBD, NBA CDN, stats.nba.com, NCAA
+      - name: Probe CBBD, NBA CDN, stats.nba.com, NCAA, Big Balls
         env:
           CBBD_API_KEY: ${{ secrets.CBBD_API_KEY }}
+          BBS_API_KEY: ${{ secrets.BBS_API_KEY }}
         run: node scripts/probe-basketball-shots.mjs
       - name: Commit the artifact
         if: always()
