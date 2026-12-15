@@ -1,6 +1,6 @@
 # CC-CMD 2026-12-14: `GET /v2/gio` Pull-Only `field.gio.v1` Route (`field-relay-nba`)
 
-**Status:** BUILT — pushed 2026-12-14 as `c58810e1`, and not deployed until the gates it tripped were cleared (section 3); it is done when the artifact in section 4 reads `"ok": true`.
+**Status:** BUILT — pushed 2026-12-14 as `c58810e1`; deployed 2026-12-15 03:50Z by `deploy.yml` run 49453016399 after the gates it tripped were cleared (section 3). The live check of section 4 read `"ok": false` (404) before the deploy and `"ok": true` (400, the three-parameter error) after it. Not read live: a request with `sport`, `date` and `event` (it calls `handleV2Games`, which can charge the Odds API and enqueue briefs), so the assembled `field.gio.v1` object rests on the unit test.
 
 ## 1. Scope
 - `src/gio-v1.js`: pull-only `field.gio.v1` assembler (`assembleGioV1`, `handleV2GioRoute`), combining `handleV2Games`, `ARCHIVE_DB` (`regular_season_games` + `briefs` wrapped in `try/catch`), and ESPN summary (`cf: { cacheEverything: true, cacheTtl: 30|300 }`). Compliant with `ADR-002 / Rule F` (factual & statistical only) and `NO-BDL-A`.

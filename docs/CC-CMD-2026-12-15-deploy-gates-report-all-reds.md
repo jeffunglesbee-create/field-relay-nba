@@ -1,0 +1,27 @@
+# CC-CMD 2026-12-15: `deploy.yml`'s pre-deploy gates report one red per run, and 106 of its 157 run nowhere else
+
+**Status:** FILED — Task 1 awaits the owner's go (`deploy.yml` is the sole deploy path, Rule 39); Task 2 awaits the owner's choice among its three options.
+
+## 1. BUILD-ON-A check
+Searched by content on 2026-12-15: `grep -l 'always()' docs/*.md` then `deploy.yml` in the same file returns nothing. The documents that touch the neighbouring ground are `docs/CC-CMD-2026-12-04-fill-spends-after-its-own-gate-fails.md` (a spend step that ran after a red gate; its fix is in `guards.yml` and a guard step) and the widening recorded in `outbox/cc-session-2026-12-04-window-fingerprint.md` section 24 (`guards.yml` only; the comment block in that file says `deploy.yml` was not widened and why). Neither says that `deploy.yml`'s own gates hide each other. This is the first document that does.
+
+## 2. What was measured (Rule 73: 2026-12-15; method; conditions)
+- **Method:** the 157 `run` steps of the `deploy` job that precede the `Deploy to Cloudflare Workers` step were read from `deploy.yml`, each step's `scripts/…` paths extracted, and compared with the `scripts/…` paths of the 83 `run` steps of `guards.yml`.
+- **106 of the 157 pre-deploy steps invoke scripts that appear nowhere in `guards.yml`.** They are evaluated only when a push to `src/**`, `wrangler.toml` or `workers/**` starts a deploy. A push that touches none of those paths (a script, a workflow, a doc, an outbox file) is checked by `guards.yml`'s 83 steps and by none of the 106.
+- **None of the 157 carries an `if`,** and neither does the `Deploy to Cloudflare Workers` step or the 34 steps after it. A red gate therefore skips every step below it. The failed deploys of 2026-12-14 (runs 49363633826 and 49397023734) stopped at step 58 with 136 of 196 steps skipped.
+- **What that hid, measured by running every one of the 157 steps locally on a clean worktree of the unfixed head `99b7d09a`:** 148 passed, 3 failed, 6 skipped (secrets or a 24-minute step). The three red gates were "No new bare empty catch" (113 against 112), "No absence-collapse site appears beyond the baseline" (red in TWO categories, `catch-collapse` 45 against 44 and `|| ''` 60 against 56), and "no aggregate launders an unknown into a number" (step 130 of the job, never reached by a deploy run). A fourth, "Route provenance manifest matches the code, and the stamp is safe", was green at `99b7d09a` and red from 02:11Z, when the automated census re-measure (`0a37af69`) listed `/v2/gio` as `unread`. The deploy reached none of them but the first. Fixing them took ten commits (section 3 of `docs/CC-CMD-2026-12-14-v2-gio-route.md` and `outbox/relay-deploy-unblock-2026-12-15.json`).
+- **Not measured:** how many of the 106 would have been red on an earlier commit; the Actions minutes `guards.yml` would add if it carried them (a `guards.yml` run is about 38 minutes today, a deploy run about 40).
+
+## 3. Task 1 — every pre-deploy gate step reports (needs the owner's go)
+Put `if: always()` on the 157 pre-deploy gate steps of `deploy.yml` and leave the `Deploy to Cloudflare Workers` step and everything after it as they are. The deploy step's implicit `if: success()` is false once any earlier step failed, so one red gate still stops the deploy; the difference is that a blocked deploy lists every red gate in one run instead of one per attempt (the same change the owner ordered for `guards.yml` on 2026-12-15, applied to the gate half of this file only).
+- **Probe block first:** `python3 scripts/check-doc-checks-always-run.py` already models GitHub's skip rule for `guards.yml`; Task 1 extends it, or adds a sibling, to read `deploy.yml`, requiring `always()` on every step before the deploy step and forbidding it on the deploy step and after.
+- **Done condition (Rule 89):** (a) the guard exits 1 on today's `deploy.yml` naming 157 steps and exits 0 after the edit; (b) its self-test mutates the real file (each of the 157 gate steps loses its `if`; the deploy step gains `always()`) and every mutation turns it red; (c) `check-workflow-if-eval`, `check-workflow-timeouts`, `check-push-lands` and the Workflow YAML Gate pass; (d) the next blocked deploy lists all its red gates (read from the run's job steps: failed count equal to the number of red gates, the deploy step `skipped`).
+- **Unblock (Rule 74):** the owner says yes to Task 1. Nothing else blocks it.
+
+## 4. Task 2 — the 106 gates that run only at deploy time (needs the owner's choice)
+Options, none built:
+- **(a)** a scheduled, read-only run of the pre-deploy gate steps against `main` (no deploy step), once a day; a red is read by the daily read of the watches. Cost: about 40 Actions minutes a day.
+- **(b)** mirror the cheapest of the 106 into `guards.yml`, which every push runs. Cost: minutes on every push, and `guards.yml` is already the longest run.
+- **(c)** accept it, with Task 1 in place so that the first deploy after a quiet period reports every red at once.
+- **Recommendation:** Task 1, then (c) for a month, then decide on (a) from how many reds a deploy actually finds. The reason is the measurement above: four red gates in a day came from three commits by two authors (`53634b26`, `a8e716e1`, `c58810e1`), and a daily gate run would have named them within 24 hours but not at the commit.
+- **Unblock (Rule 74):** the owner names a number of Actions minutes a day, or chooses (c).

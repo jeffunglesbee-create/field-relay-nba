@@ -1,0 +1,164 @@
+{
+ "task": "The owner's \"yes\" (2026-12-15) to: fix the swallowed catch at scripts/archive-coverage-census.mjs line 142 and the empty catch at scripts/probe-basketball-shots.mjs line 19, push to main, then dispatch the deploy on main. Executed as ten commits, one push, one deploy run (started by the push, not by a dispatch), two live readings of GET /v2/gio.",
+ "session_doc": "outbox/cc-session-2026-12-04-window-fingerprint.md, section 25",
+ "premise_refuted": {
+  "claim": "two reds, two one-line fixes (the question put to the owner on 2026-12-14 and again at the end of section 24)",
+  "refuting_command": "run all 157 pre-deploy run steps of deploy.yml on a clean worktree of the unfixed head 99b7d09a (a step runner over the workflow's own run text; 6 steps not runnable here: 3 KV bootstraps and the known-exposed-credential check need secrets, the college-basketball step takes about 24 minutes, one more reads secrets)",
+  "result_on_99b7d09a": "157 run steps: 148 passed, 3 failed, 6 skipped. Failed: No new bare empty catch; No absence-collapse site appears beyond the baseline (red in TWO categories: catch-collapse 45 against 44, and || '' 60 against 56 with four new sites, one in the probe script and three in src/gio-v1.js); no aggregate launders an unknown into a number (three reduce lines in the census script).",
+  "why_the_earlier_reads_missed": "the ratchet prints two RATCHET FAILED blocks and the earlier reproduction read the first; the aggregate gate is step 130 of the job and the failed deploys of 2026-12-14 stopped at step 58 with 136 of 196 steps skipped, so no run had ever evaluated it",
+  "a_fourth_gate_arrived_while_working": "Route provenance manifest matches the code, and the stamp is safe: green at 99b7d09a, red from 2026-12-15T02:11Z, when the automated census re-measure 0a37af69 listed /v2/gio as unread (bodyOf() in scripts/lib/route-scan.mjs looked a delegated handler up in src/index.js only; /v2/gio is the only one of 231 routes whose dispatch calls an imported handler). My first sweeps ran on a tree that did not yet contain 0a37af69; the second, after a fetch, found it.",
+  "control": "run the whole pre-deploy gate list on a clean tree before putting a count of reds to the owner (Rule 100: an untested premise is not reported as a finding)"
+ },
+ "built_and_landed": {
+  "pushed_head": "e785d30d1e61ae54a6432967bdc973261c97f39e",
+  "base": "49828aff",
+  "branch": "main (fast-forward push, git rev-parse HEAD equals origin/main)",
+  "commits": [
+   {
+    "sha": "1a7343a7",
+    "what": "the archive census fails when its cbb_games query fails instead of reporting zero cbb games",
+    "red_first": "fake relay failing the cbb query: unfixed script exit 0, 2 artifacts written, cbb=0, no D1 error shown",
+    "green": "exit 1, 0 artifacts, the D1 SELECT error named; control with all four queries succeeding still writes both artifacts with cbb_games 713; the real run of 2026-12-14 shows the query succeeds (713 rows); ratchet catch-collapse 45 to 44"
+   },
+   {
+    "sha": "cd0ac6bf",
+    "what": "the basketball probe says when a response body is not JSON, instead of swallowing the parse error",
+    "red_first": "fetch stubbed to answer HTML: 0 of 9 non-JSON bodies reported with the key set, 0 of 3 without; empty-catch check 113 against baseline 112",
+    "green": "9 and 3 reported, JSON bodies report none (0), the key literal appears in neither stdout nor the artifact; empty-catch check reads 112"
+   },
+   {
+    "sha": "fcf4d04e",
+    "what": "the basketball probe reads CBBD_API_KEY without turning an absent variable into an empty string",
+    "red_first": "ratchet || '' 60 against 56",
+    "green": "59; unset, set-but-empty and set behave as before (three-state harness; the empty-key run still prints CBBD_API_KEY not set)"
+   },
+   {
+    "sha": "2bc9b97e",
+    "what": "GET /v2/gio reads its three query parameters without turning an absent one into an empty string",
+    "red_first": "ratchet || '' 59 against 56, the three remaining sites in src/gio-v1.js",
+    "green": "36 requests (sport absent/empty/nba/NBA by date by event) answer identically before and after in status, body and upstream URL (34 are 400s, 2 reach the upstream step); scripts/check-gio-v1.mjs PASS; ratchet exit 0"
+   },
+   {
+    "sha": "97fc497c",
+    "what": "a dispatch-only live check of GET /v2/gio with no parameters (scripts/v2-gio-live-verify.mjs, .github/workflows/v2-gio-live-verify.yml)",
+    "red_first": "self-test plays 10 relay answers (before the deploy: the catch-all 403, a 404; after it; a redirect to a page that would pass; five wrong answers) and one dead relay; each of the 5 checks has a case only it catches; 7 mutations (each check forced true, some() for every(), the redirect followed) all turn it red, anchors asserted unique and applied",
+    "green": "self-test PASS; lint steps for workflows (credential literal, commit-step landing, push-retry, spend-after-gate, if-eval, timeouts, Workflow YAML Gate) pass on the tree that holds it"
+   },
+   {
+    "sha": "0ecd2a0c",
+    "what": "the archive census totals refuse a row with no numeric total_rows instead of counting it as zero",
+    "red_first": "scripts/check-aggregate-launders-unknowns.mjs exit 1 naming scripts/archive-coverage-census.mjs lines 93, 94, 95; the new self-test assertion (a row with no total_rows must throw) fails on the old code with Missing expected exception",
+    "green": "gate exit 0 and census self-test PASS; the committed census of 2026-12-14 (32 + 4 + 149 rows, every total_rows a JSON number) rebuilds through the new totals to the same four numbers, 7723, 344, 713, 18176"
+   },
+   {
+    "sha": "7b59a8d1",
+    "what": "docs: the census and gio CC-CMDs say what was built, what blocked the deploy, and what proves it live"
+   },
+   {
+    "sha": "58d3c4dd",
+    "what": "the route scanner reads a delegated handler that lives in another module, so /v2/gio is declared in the provenance manifest (scripts/lib/route-scan.mjs, scripts/mutate-provenance-shadowing.mjs, src/route-provenance.js)",
+    "red_first": "the extended harness on the old scanner: 4 of 5 invariants, exit 1 (the new fixture route /delta, handled in a second module, is absent)",
+    "green": "5 of 5 invariants and 3 of 3 mutations caught (the new one removes the fallback); regenerating the manifest changes exactly one entry plus the two route counts and the timestamp; check-route-provenance exit 0"
+   },
+   {
+    "sha": "41d4afd0",
+    "what": "/v2/gio calls the /v2/games handler it is given by that handler's own name (fetchV2Games was also the browser client's function), so the provenance manifest derives the route's sources from the code",
+    "red_first": "with the scanner fix alone the manifest named two sources for /v2/gio (d1:ARCHIVE_DB + site.api.espn.com), a header that would understate a response whose slate comes from /v2/games",
+    "green": "the entry now lists 12 sources derived from the code; the 36-request differential against the code as it stood at 99b7d09a answers identically; check-gio-v1 PASS; check-route-provenance exit 0"
+   },
+   {
+    "sha": "e785d30d",
+    "what": "docs: the gio CC-CMD records the provenance gate; both CC-CMDs name the fixes by what they do instead of by hashes that were rebased away"
+   }
+  ]
+ },
+ "verified_locally": {
+  "pre_deploy_gates_unfixed_head": "99b7d09a, 157 run steps: 148 passed, 3 failed, 6 skipped (serial)",
+  "pre_deploy_gates_final_tree": "a local head one docs commit and one outbox ledger line short of the pushed tree (its hash was rebased away), 157 run steps in three shards plus three steps run separately: 154 passed, 0 failed, 3 skipped (the three KV bootstrap steps need Cloudflare credentials; they were success in the deploy run)",
+  "doc_gates_on_the_pushed_tree": "6 of 6 deploy steps matched by the doc and provenance patterns pass on the tree one outbox ledger line short of the pushed one (provenance manifest, provenance stamp, no-BDL, doc citations anchored, HANDOFF description, staged-claim verifier); cc-cmd-status-check run directly exits 0",
+  "guards_sweep_final_tree": "83 run steps: 79 passed, 0 failed, 4 skipped (secrets: two of them ran as deploy steps and passed)",
+  "coverage_statement_rule_91": "every runnable gate of both workflows; the skipped ones are named, and CI ran them"
+ },
+ "ci_on_pushed_head": {
+  "head": "e785d30d1e61ae54a6432967bdc973261c97f39e",
+  "Deploy RELAY Worker": {
+   "id": 49453016399,
+   "event": "push (src/** changed), not a dispatch",
+   "conclusion": "success",
+   "started": "2026-12-15T03:11:50Z",
+   "updated": "2026-12-15T03:51:47Z",
+   "deploy_job": "196 of 196 steps success, 0 skipped, 0 failed",
+   "verify_job": "19 of 19 steps success, 0 skipped, 0 failed",
+   "gate_steps_that_stopped_the_earlier_deploys": "57 No new bare empty catch: success; 58 No absence-collapse site appears beyond the baseline: success; 76 Route provenance manifest matches the code, and the stamp is safe: success; 130 no aggregate launders an unknown into a number: success",
+   "deploy_step": "160 Deploy to Cloudflare Workers: success, 03:50:11Z to 03:50:32Z; 161 Deploy gate (relay is live): success"
+  },
+  "Repo guards": {
+   "id": 49453016542,
+   "conclusion": "success",
+   "started": "2026-12-15T03:11:50Z",
+   "updated": "2026-12-15T03:50:00Z",
+   "job_steps": "87 of 87 success, 0 skipped, 0 failed"
+  },
+  "Workflow YAML Gate": {
+   "id": 49453016414,
+   "conclusion": "success"
+  },
+  "cbb archive on a real SQL engine": {
+   "id": 49453016462,
+   "conclusion": "success"
+  }
+ },
+ "live_verification": {
+  "route": "GET https://field-relay-nba.jeffunglesbee.workers.dev/v2/gio, no query string (answers 400 before any fetch: spends nothing, writes nothing)",
+  "before_the_deploy": {
+   "run": 49453057772,
+   "dispatched": "2026-12-15T03:12:08Z",
+   "run_conclusion": "failure at step 5 (the self-test, step 4, passed)",
+   "artifact_commit": "5602bce4",
+   "reading": {
+    "status": 404,
+    "content_type": "text/plain;charset=UTF-8",
+    "cors": "*",
+    "body": "V2 endpoint not found",
+    "checks": {
+     "status_is_400": false,
+     "content_type_is_json": false,
+     "cors_is_open": true,
+     "body_says_not_ok": false,
+     "body_names_the_missing_params": false
+    },
+    "ok": false
+   }
+  },
+  "after_the_deploy": {
+   "run": 49458259211,
+   "dispatched": "2026-12-15T03:50:49Z",
+   "run_conclusion": "success",
+   "artifact_commit": "721545b2",
+   "reading": {
+    "status": 400,
+    "content_type": "application/json",
+    "cors": "*",
+    "body": "{\"ok\":false,\"error\":\"missing required params: sport, date, event\"}",
+    "checks": {
+     "status_is_400": true,
+     "content_type_is_json": true,
+     "cors_is_open": true,
+     "body_says_not_ok": true,
+     "body_names_the_missing_params": true
+    },
+    "ok": true
+   }
+  }
+ },
+ "done_condition": "outbox/v2-gio-live-verify-latest.json reads ok:false (404) before the deploy and ok:true (400 with the named error) after it: MET, both readings are commits on main (5602bce4, 721545b2); the deploy run concluded success with every pre-deploy gate success: MET (49453016399); Repo guards on the pushed head 87 of 87: MET (49453016542)",
+ "not_shown_rule_91": [
+  "the assembled field.gio.v1 object for a real game: a request with sport, date and event calls handleV2Games (NBA and NHL finals enqueue briefs, soccer charges the Odds API for lambdas), so none was sent; the unit test covers assembly and the live check covers the route's existence and its parameter validation only",
+  "the BSD match-day metadata route from c2d119e2 (/bsd/events/:id/metadata) is deployed with the same run and was not read live: it is a vendor read through the BSD token and was not probed",
+  "the provenance header stamped on a live /v2/gio response: the verifier records content-type and the CORS header, not X-FIELD-Source; the manifest entry is what the stamp reads, and check-route-provenance asserts every declared source appears in the source it names",
+  "undeployed-src-watch after this deploy: it runs hourly at :35 and counts only deploy runs that concluded success; its next reading is not in this record",
+  "the three KV bootstrap steps of the deploy job were not run locally (Cloudflare credentials); they were success in run 49453016399",
+  "why a premise about the ratchet was read from its first block only: not established, recorded as the control above"
+ ],
+ "genuine_residual": "none in this repository for the order. Open for the owner, filed as docs/CC-CMD-2026-12-15-deploy-gates-report-all-reds.md: Task 1 (if: always() on deploy.yml's 157 pre-deploy gate steps so a blocked deploy lists every red at once) needs the owner's go; Task 2 (106 of the 157 gates run nowhere but at deploy time) needs the owner's choice among a scheduled run, mirroring into guards.yml, or accepting it."
+}
