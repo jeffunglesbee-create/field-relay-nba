@@ -1,0 +1,32 @@
+name: Probe basketball shot-chart sources
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: probe-basketball-shots
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Probe CBBD, NBA CDN, stats.nba.com, NCAA
+        env:
+          CBBD_API_KEY: ${{ secrets.CBBD_API_KEY }}
+        run: node scripts/probe-basketball-shots.mjs
+      - name: Commit the artifact
+        if: always()
+        env:
+          PROBE_AUTHOR_NAME: probe-basketball-shots
+          PROBE_AUTHOR_EMAIL: actions@github.com
+          PROBE_PATHS: outbox/probe-basketball-shots-latest.txt
+        run: |
+          bash scripts/probe-commit-retry.sh "probe: basketball shot-chart sources"
