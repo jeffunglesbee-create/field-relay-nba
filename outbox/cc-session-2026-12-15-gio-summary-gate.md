@@ -32,6 +32,11 @@ Docs commit: `CONTRACTS.md` GIO section (summary coverage, "not stated is not ze
 2. **Widen `espnSummaryAllowed`?** It refuses `eng.league_cup` and the three qualifying competitions (underscore) and `australian-football/afl` (hyphen in the sport segment); the 2026-12-11 CC-CMD left it as a deploy-sized option and `check-espn-summary-allow-list.mjs` pins the shape. Nothing in this change needs it.
 3. **Push and deploy** the four commits. Rule 70: relay first; the client's `CONTRACTS.md` copy (byte-identical, Rule 86) follows the deploy.
 
+## Update 2026-12-15, after the deploy (VERIFIED)
+- Pushed `86d2c80`; deploy run 49601539616 success; guards run 49601539591 success. Done-condition command on sweep run 49610828162's evidence (`outbox/gio-breadth-sweep-20261215T180702Z.json`, field-laboratory): `soccer cells 18 bad 0`, exit 0.
+- Client `CONTRACTS.md` synced byte-identical, jubilant-bassoon `a866ee8`; the STAGED diff command below printed no difference. The push-triggered identity check failed first (the relay copy moved before the client's) and passed on re-dispatch, run 49603710986.
+- Open owner decisions 1 and 2 above are unchanged and still open; decision 3 (push and deploy) is closed.
+
 ## STAGED (Rule 74)
 - Client `CONTRACTS.md` sync. Blocked by: relay deploy. Unblocked when: `deploy.yml` succeeds for the pushed commits. Verify: `diff <(sed -n '/^## Game Intelligence Object/,/^## /p' field-relay-nba/CONTRACTS.md) <(sed -n '/^## Game Intelligence Object/,/^## /p' jubilant-bassoon/CONTRACTS.md)` prints nothing.
 - NHL through `/v2/gio`: the slate game has no `espnEventId`. Wave 2 (identity), owner decision against the 2026-07-15 "no resolver" recommendation.
