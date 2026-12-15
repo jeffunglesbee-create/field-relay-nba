@@ -46,7 +46,8 @@ import { closingAfterOpening, soccerOpeningCoverage,
          threadNotesCleanup, d1WriteProvenance, aflRoundInSeason, aflFinalsTip, aflRegularTip, squiggleContactSet, squiggleContactStateOf, aflapiContactSet, aflapiContactStateOf, uefaHistoryWritten, UEFA_HISTORY_WINDOWS,
          oddsBudgetCharging, vendorWatchWindowAligned, vendorWatchPayload, vendorWatchLogFiles,
          cflAbortRepeatLosesNothing, cflAbortRepeatPayload, cflAbortArtifactFiles, deployCommitResults, cfbSeederNote, CFB_NOTE_LABELLED_DAYS, lateDeficitServed, LATE_DEFICIT_SPORTS,
-         nbaOncourtThresholds, nbaOncourtTerminal, nbaOncourtRetirable, summarizeServedPage, nbaLivePayload, nbaLiveLogFiles, NBA_LIVE_LOGS_FROM, fifaRankingsAnswers } from './staged-verdicts.mjs';
+         nbaOncourtThresholds, nbaOncourtTerminal, nbaOncourtRetirable, summarizeServedPage, nbaLivePayload, nbaLiveLogFiles, NBA_LIVE_LOGS_FROM, fifaRankingsAnswers, nhlGioLiveShape, nhlGioLivePayload, nhlGioNativeFiles } from './staged-verdicts.mjs';
+import { extractNhlNative } from '../src/gio-nhl.js';
 
 const RELAY = 'https://field-relay-nba.jeffunglesbee.workers.dev';
 // Check 19 reads files the laboratory's probe workflow commits to field-laboratory outbox/. staged-verification.yml checks the laboratory out to this directory; `lab` is its `path:` and is pinned there by
@@ -144,7 +145,7 @@ async function d1(sql, params = []) {
     return j.results || [];
 }
 
-const EXPECTED_CHECKS = 20;
+const EXPECTED_CHECKS = 21;
 const m = { probed_at: new Date().toISOString(), query_ok: false, checks: [], error: null };
 const add = (c) => m.checks.push(c);
 
@@ -1106,6 +1107,32 @@ try {
         status: `PENDING — could not read: ${String(e.message || e).slice(0, 120)}`,
     });
 }
+
+// ── Check 21: the NHL's in-play document is captured, the GIO adapter reads it, and the guard asserts it (docs/CC-CMD-2026-12-14-v2-gio-route.md section 9, the STAGED in-play shape) ──
+// Files, not D1 or the relay: the committed captures of scripts/nhl-gio-fixture-capture.mjs (outbox/fixture-nhl-gio-native-*.json) and the guard's own source (scripts/check-gio-v1.mjs). No network, no spend.
+try {
+    const files = nhlGioNativeFiles(readdirSync('outbox'));
+    const p = nhlGioLivePayload(files.map((f) => ({ f, a: JSON.parse(readFileSync(`outbox/${f}`, 'utf8')) })), readFileSync('scripts/check-gio-v1.mjs', 'utf8'), extractNhlNative);
+    add({
+        id: 'nhl_gio_live_shape',
+        what: "the NHL's own landing and right-rail documents have been captured for a game in play, src/gio-nhl.js reads a venue name from them, and scripts/check-gio-v1.mjs names the capture so its rows run on every push",
+        qualifying_rows: p.liveGames,
+        artifacts_on_file: p.artifacts,
+        readable_live_games: p.readable,
+        decided_by: p.liveFile || null,
+        guard_names_it: p.guardNamesIt,
+        coverage: `${p.artifacts} capture file(s) in outbox/ read; judges what is on file, not the live NHL`,
+        status: nhlGioLiveShape(p),
+    });
+} catch (e) {
+    add({
+        id: 'nhl_gio_live_shape',
+        what: "an NHL capture of a game in play is on file, read by the adapter and named by the guard",
+        qualifying_rows: 0,
+        status: `PENDING — could not read: ${String(e.message || e).slice(0, 120)}`,
+    });
+}
+// ── end of check 21 ──
 
 m.summary = m.checks.map(c => `${c.id}: ${c.status}`);
 // Named, not a literal. This was `=== 3` and would have silently reported

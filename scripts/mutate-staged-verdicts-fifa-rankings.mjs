@@ -27,8 +27,8 @@ const M = [
   ['V10 the negative control no longer fails', V, 'fifaRankingsAnswers.mustFailOn = { http: 200, ok: true, rank: null }', 'fifaRankingsAnswers.mustFailOn = { http: 200, ok: true, rank: 1 }', 'a control that passes'],
   ['V11 the verdict is not registered', V, '  fifa_rankings_resolve: fifaRankingsAnswers,\n', '', 'a verdict nobody runs'],
   // the executor
-  ['E1 the check count is not raised', X, 'const EXPECTED_CHECKS = 20;', 'const EXPECTED_CHECKS = 19;', 'all_passed can be true with check 20 unaccounted for'],
-  ['E2 a failed read is PASS', X, "status: `PENDING — could not read: ${String(e.message || e).slice(0, 120)}`,\n    });\n}\n\nm.summary", "status: `PASS — could not read: ${String(e.message || e).slice(0, 120)}`,\n    });\n}\n\nm.summary", 'a read that failed reads as verified'],
+  ['E1 the check count is not raised', X, 'const EXPECTED_CHECKS = 21;', 'const EXPECTED_CHECKS = 20;', 'all_passed can be true with check 21 unaccounted for'],
+  ['E2 a failed read is PASS', X, "status: `PENDING — could not read: ${String(e.message || e).slice(0, 120)}`,\n    });\n}\n\n// ── Check 21", "status: `PASS — could not read: ${String(e.message || e).slice(0, 120)}`,\n    });\n}\n\n// ── Check 21", 'a read that failed reads as verified'],
   ['E3 another team is read', X, '/fifa-rankings/Argentina`, { headers', '/fifa-rankings/Brazil`, { headers', 'the route is probed for a team the claim does not name'],
   ['E4 the verdict is bypassed', X, 'status: fifaRankingsAnswers(payload),', "status: 'PASS',", 'the manifest says PASS whatever the route answers'],
   ['E5 the user agent is dropped', X, "{ headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(30000) });\n    let body = null;", "{ signal: AbortSignal.timeout(30000) });\n    let body = null;", 'a read the relay may refuse as anonymous'],

@@ -91,7 +91,7 @@ const M = [
   ['Y6 unfinished logs are not recorded', V, "incomplete: parsed.filter((x) => x.state === 'incomplete').map((x) => x.f),", 'incomplete: [],', 'a run that did not finish is invisible'],
   ['Y7 logs on file counts only the finished ones', V, 'logsOnFile: logs.length, logsUsable: ok.length,', 'logsOnFile: ok.length, logsUsable: ok.length,', 'the coverage denominator hides what was skipped'],
   // the executor
-  ['E1 the check count is not raised', X, 'const EXPECTED_CHECKS = 20;', 'const EXPECTED_CHECKS = 19;', 'all_passed can be true with check 20 unaccounted for'],
+  ['E1 the check count is not raised', X, 'const EXPECTED_CHECKS = 21;', 'const EXPECTED_CHECKS = 20;', 'all_passed can be true with check 21 unaccounted for'],
   ['E2 a failed read is PASS', X, "status: `PENDING — could not read: ${String(e.message || e).slice(0, 120)}`,\n    });\n}\n\n// ── Check 20", "status: `PASS — could not read: ${String(e.message || e).slice(0, 120)}`,\n    });\n}\n\n// ── Check 20", 'a laboratory that was not checked out reads as verified'],
   ['E3 the wrong directory is read', X, 'const dir = `${LAB_DIR}/outbox`;', 'const dir = `${LAB_DIR}`;', 'the laboratory\'s root is listed, not its outbox'],
   ['E4 the verdict is bypassed', X, 'status: nbaOncourtTerminal(p, served),', "status: 'PASS',", 'the manifest says PASS whatever the logs hold'],

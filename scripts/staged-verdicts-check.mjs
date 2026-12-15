@@ -95,6 +95,7 @@ const CAN_PASS = {
   late_deficit_served_live: { led: 2, ledNoStats: 2, ledNoStatsMissing: 0, lateDeficit: 2 },
   nba_oncourt_thresholds: { logsOnFile: 2, logsUsable: 2, incomplete: [], malformed: [], readings: 14, read: 14, inPlay: 14, logsAllReadable: true, teamReadings: 28, active5: 28, replayMatch: 28 },
   fifa_rankings_resolve: { http: 200, ok: true, rank: 1 },
+  nhl_gio_live_shape: { artifacts: 3, liveGames: 2, readable: 2, liveFile: 'fixture-nhl-gio-native-20261216T010000Z.json', guardNamesIt: true },
   d1_write_provenance: { everEntries: 9, controlEntries: 3, dashEntries: 1, windowHours: 48, gameDaysInWindow: 2, controlAttempted: true },
 }
 // EVERY REGISTERED VERDICT NEEDS A CLEAN PAYLOAD, not just the ones someone
@@ -372,7 +373,7 @@ for (const [id, countKey] of [['afl_finals_tip_in_season', 'finalsInWindow'], ['
   const src = _readFileSync('scripts/verify-staged-items.mjs', 'utf8')
   const i0 = src.indexOf('// ── Check 17'), j0 = src.indexOf('// ── Check 18')
   check('cfb_seeder_note: the executor block is found', i0 > 0 && j0 > i0, `markers ${i0} ${j0}`)
-  check('cfb_seeder_note: the executor says how many checks there are (20)', /const EXPECTED_CHECKS = 20;/.test(src), '')
+  check('cfb_seeder_note: the executor says how many checks there are (21)', /const EXPECTED_CHECKS = 21;/.test(src), '')
   const baseline = /const T_CFB_NOTE_DEPLOY\s*=\s*'([^']+)'/.exec(src)?.[1]
   check('cfb_seeder_note: the baseline is the completion time of deploy run 47180009690, the first deploy carrying commit 9c7b4d1 (2026-12-03 19:31:56)', baseline === '2026-12-03 19:31:56', String(baseline))
   const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor
@@ -430,7 +431,7 @@ for (const [id, countKey] of [['afl_finals_tip_in_season', 'finalsInWindow'], ['
   const src = _readFileSync('scripts/verify-staged-items.mjs', 'utf8')
   const i0 = src.indexOf('// ── Check 18'), j0 = src.indexOf('// ── Check 19')
   check('late_deficit_served_live: the executor block is found, after check 17 and before check 19', i0 > src.indexOf('// ── Check 17') && j0 > i0, `markers ${i0} ${j0}`)
-  check('late_deficit_served_live: the executor says how many checks there are (20)', /const EXPECTED_CHECKS = 20;/.test(src), '')
+  check('late_deficit_served_live: the executor says how many checks there are (21)', /const EXPECTED_CHECKS = 21;/.test(src), '')
   const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor
   const runBlock = async (get) => {
     const checks = []
@@ -651,7 +652,7 @@ for (const [id, countKey] of [['afl_finals_tip_in_season', 'finalsInWindow'], ['
   const src = _readFileSync('scripts/verify-staged-items.mjs', 'utf8')
   const i0 = src.indexOf('// ── Check 19'), j0 = src.indexOf('// ── Check 20')
   check('nba_oncourt_thresholds executor: the block is found, after check 18 and before the summary', i0 > src.indexOf('// ── Check 18') && j0 > i0, `markers ${i0} ${j0}`)
-  check('nba_oncourt_thresholds executor: the executor says how many checks there are (20)', /const EXPECTED_CHECKS = 20;/.test(src), '')
+  check('nba_oncourt_thresholds executor: the executor says how many checks there are (21)', /const EXPECTED_CHECKS = 21;/.test(src), '')
   check('nba_oncourt_thresholds executor: the laboratory is read from LAB_DIR, which defaults to lab (the path the workflow checks it out to)', /const LAB_DIR = process\.env\.LAB_DIR \|\| 'lab';/.test(src), '')
   check('nba_oncourt_thresholds executor: the block only reads (no write, append or remove)', i0 > 0 && !/writeFileSync|appendFileSync|rmSync|unlinkSync|renameSync/.test(src.slice(i0, j0)), '')
   // THE NAMES THE BLOCK USES MUST BE THE VERIFIER'S OWN. The block below runs with its dependencies handed in by name, so a name missing from the verifier's import line would not show in those runs: on the runner it
@@ -782,9 +783,9 @@ for (const [id, countKey] of [['afl_finals_tip_in_season', 'finalsInWindow'], ['
     /probe-soccer-keyevents-coverage\.yml/.test(v(P(200, true, 1))) && /rows with a rank for both sides/.test(v(P(200, true, 1))) && /daily cap/.test(v(P(502, false, undefined))), v(P(200, true, 1)) + ' | ' + v(P(502, false, undefined)))
   // THE EXECUTOR: the real block of scripts/verify-staged-items.mjs against a stubbed fetch.
   const src = _readFileSync('scripts/verify-staged-items.mjs', 'utf8')
-  const i0 = src.indexOf('// ── Check 20'), j0 = src.indexOf('m.summary = ')
-  check('fifa_rankings_resolve: the executor block is found, after check 19 and before the summary', i0 > src.indexOf('// ── Check 19') && j0 > i0, `markers ${i0} ${j0}`)
-  check('fifa_rankings_resolve: the executor says how many checks there are (20)', /const EXPECTED_CHECKS = 20;/.test(src), '')
+  const i0 = src.indexOf('// ── Check 20'), j0 = src.indexOf('// ── Check 21')
+  check('fifa_rankings_resolve: the executor block is found, after check 19 and before check 21', i0 > src.indexOf('// ── Check 19') && j0 > i0, `markers ${i0} ${j0}`)
+  check('fifa_rankings_resolve: the executor says how many checks there are (21)', /const EXPECTED_CHECKS = 21;/.test(src), '')
   const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor
   const RELAY_T = 'https://relay.test', UA_T = 'ua-test'
   const runBlock = async (fetchImpl) => {
@@ -816,6 +817,79 @@ for (const [id, countKey] of [['afl_finals_tip_in_season', 'finalsInWindow'], ['
   const doc = _readFileSync('docs/CC-CMD-2026-12-11-empty-series-scores-in-scored-soccer.md', 'utf8')
   check('fifa_rankings_resolve claim: the STAGED rank-resolved comparison carries the tag that resolves to this id', /\*\*STAGED\*\* \(verifier: fifa_rankings_resolve @ relay\/staged-verification\.yml\)/.test(doc), '')
   check('fifa_rankings_resolve workflow: deploy.yml runs this verdict\'s mutation script (a guard nobody runs catches nothing)', _readFileSync('.github/workflows/deploy.yml', 'utf8').includes('node scripts/mutate-staged-verdicts-fifa-rankings.mjs'), '')
+}
+
+// ── nhl_gio_live_shape: the payload builder over the REAL captures and a SYNTHETIC in-play one, each state the verdict can reach, and the executor block itself ──
+// The two real captures on file (2026-12-15 18:16 and 18:19 UTC) hold no game in play, so they can only show PENDING. An in-play capture is built here from a real one by setting a game's
+// gameState (SYNTHETIC, labelled in every row name), because the item exists precisely because no real one is on file yet.
+{
+  const v = VERDICTS.nhl_gio_live_shape ?? (() => 'NOT REGISTERED')
+  check('nhl_gio_live_shape: the verdict is registered in VERDICTS, so the executor and the claim resolve to the same decision', typeof VERDICTS.nhl_gio_live_shape === 'function', '')
+  const sv = await import('./staged-verdicts.mjs')
+  const { extractNhlNative } = await import('../src/gio-nhl.js')
+  const REAL = ['fixture-nhl-gio-native-20261215T181654Z.json', 'fixture-nhl-gio-native-20261215T181944Z.json']
+  const real = REAL.map((f) => ({ f, a: JSON.parse(_readFileSync(`outbox/${f}`, 'utf8')) }))
+  const LIVE_NAME = 'fixture-nhl-gio-native-20261216T010000Z.json'
+  const synth = (state, mut = (g) => g) => { const a = JSON.parse(JSON.stringify(real[0].a)); a.games[0].landing.body.gameState = state; mut(a.games[0]); return { f: LIVE_NAME, a } }
+  const GUARD_NO = 'check-gio-v1 source that names the 20261215T181654Z capture only'
+  const GUARD_YES = `${GUARD_NO} and ${LIVE_NAME}`
+  const P = (arts, guard = GUARD_NO) => sv.nhlGioLivePayload(arts, guard, extractNhlNative)
+  const want = (name, payload, w) => check(`nhl_gio_live_shape: ${name} is ${w}`, String(v(payload)).startsWith(w), String(v(payload)))
+  const p0 = P(real)
+  check('nhl_gio_live_shape: the two real captures hold no game in play (the states they hold are OFF and FUT, read from the files)', p0.artifacts === 2 && p0.liveGames === 0 && p0.readable === 0 && p0.liveFile === '' && p0.guardNamesIt === false, JSON.stringify(p0))
+  want('the real captures alone (no game in play)', p0, 'PENDING')
+  check('nhl_gio_live_shape: PENDING names how to get one (the capture workflow, an NHL evening)', /nhl-gio-fixture-capture\.yml/.test(v(p0)) && /00:00 to 04:00 UTC/.test(v(p0)), v(p0))
+  const live = P([...real, synth('LIVE')], GUARD_YES)
+  check('nhl_gio_live_shape: SYNTHETIC LIVE game counted once, read by the adapter, named by the guard', live.liveGames === 1 && live.readable === 1 && live.liveFile === LIVE_NAME && live.guardNamesIt === true, JSON.stringify(live))
+  want('SYNTHETIC LIVE game, read, named by the guard', live, 'PASS')
+  want('SYNTHETIC LIVE game, read, NOT named by the guard (the shape is captured, not asserted)', P([...real, synth('LIVE')], GUARD_NO), 'PENDING')
+  check('nhl_gio_live_shape: that PENDING names the file and what to do (add rows over it)', /fixture-nhl-gio-native-20261216T010000Z\.json/.test(v(P([...real, synth('LIVE')], GUARD_NO))) && /add rows/.test(v(P([...real, synth('LIVE')], GUARD_NO))), v(P([...real, synth('LIVE')], GUARD_NO)))
+  want('SYNTHETIC CRIT game (the NHL\'s last-five-minutes state) counts as in play', P([...real, synth('CRIT')], GUARD_YES), 'PASS')
+  want('SYNTHETIC FUT game is not in play', P([...real, synth('FUT')], GUARD_YES), 'PENDING')
+  want('SYNTHETIC OFF game is not in play', P([...real, synth('OFF')], GUARD_YES), 'PENDING')
+  want('SYNTHETIC LIVE game whose landing answered 500 is not read (nothing to judge), not FAIL', P([...real, synth('LIVE', (g) => { g.landing.status = 500 })], GUARD_YES), 'PENDING')
+  want('SYNTHETIC LIVE game whose landing carries NO venue is FAIL (the adapter reads nothing from an in-play document), never PASS', P([...real, synth('LIVE', (g) => { delete g.landing.body.venue })], GUARD_YES), 'FAIL')
+  want('SYNTHETIC LIVE game whose venue is an empty string is FAIL', P([...real, synth('LIVE', (g) => { g.landing.body.venue = { default: '' } })], GUARD_YES), 'FAIL')
+  want('SYNTHETIC LIVE game with no right-rail (it answered 500) is still read for its venue and PASSES: the right-rail is not what this verdict judges', P([...real, synth('LIVE', (g) => { g.rightRail.status = 500 })], GUARD_YES), 'PASS')
+  want('a capture with no games array is nothing to judge, not a crash', P([...real, { f: LIVE_NAME, a: {} }], GUARD_YES), 'PENDING')
+  want('a null capture is nothing to judge, not a crash', P([...real, { f: LIVE_NAME, a: null }], GUARD_YES), 'PENDING')
+  check('nhl_gio_live_shape: the filename test takes the capture files and nothing else (a stray .txt, the ESPN capture, a name with no stamp)',
+    JSON.stringify(sv.nhlGioNativeFiles(['fixture-nhl-gio-native-20261215T181654Z.json', 'fixture-nhl-gio-native-20261215T181654Z.txt', 'fixture-espn-nhl-summary-20261215T181945Z.json', 'fixture-nhl-gio-native-latest.json', 'fixture-nhl-gio-native-20261216T010000Z.json'])) === JSON.stringify(['fixture-nhl-gio-native-20261215T181654Z.json', LIVE_NAME]), '')
+  check('nhl_gio_live_shape: the states that count as in play are exactly LIVE and CRIT', JSON.stringify(sv.NHL_IN_PLAY) === JSON.stringify(['LIVE', 'CRIT']), JSON.stringify(sv.NHL_IN_PLAY))
+  // THE EXECUTOR BLOCK, run with stand-ins for the files it reads.
+  const src = _readFileSync('scripts/verify-staged-items.mjs', 'utf8')
+  const i0 = src.indexOf('// ── Check 21'), j0 = src.indexOf('// ── end of check 21 ──')
+  check('nhl_gio_live_shape: the executor block is found, after check 20 and before the summary', i0 > src.indexOf('// ── Check 20') && j0 > i0 && j0 < src.indexOf('m.summary = '), `markers ${i0} ${j0}`)
+  check('nhl_gio_live_shape: the executor says how many checks there are (21)', /const EXPECTED_CHECKS = 21;/.test(src), '')
+  const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor
+  const runBlock = async ({ names, files, guard }) => {
+    const checks = [], read = [], dirs = []
+    const readdirSync = (d) => { dirs.push(d); if (names instanceof Error) throw names; return names }
+    const readFileSync = (path) => { read.push(path); if (path === 'scripts/check-gio-v1.mjs') return guard; const f = path.replace(/^outbox\//, ''); if (!(f in files)) throw new Error(`ENOENT ${path}`); return files[f] }
+    await (new AsyncFunction('add', 'readdirSync', 'readFileSync', 'nhlGioNativeFiles', 'nhlGioLivePayload', 'nhlGioLiveShape', 'extractNhlNative', src.slice(i0, j0)))(c => checks.push(c), readdirSync, readFileSync, sv.nhlGioNativeFiles, sv.nhlGioLivePayload, VERDICTS.nhl_gio_live_shape, extractNhlNative)
+    return { c: checks[0], n: checks.length, read, dirs }
+  }
+  const liveCap = synth('LIVE')
+  const files = { [REAL[0]]: JSON.stringify(real[0].a), [REAL[1]]: JSON.stringify(real[1].a), [LIVE_NAME]: JSON.stringify(liveCap.a) }
+  const none = await runBlock({ names: [...REAL, 'staged-verification-20261215T063000Z.json'], files, guard: GUARD_YES })
+  check('nhl_gio_live_shape executor: the real captures alone are PENDING with no qualifying row, one check, reading outbox/ and the guard and nothing else',
+    none.n === 1 && none.c.id === 'nhl_gio_live_shape' && String(none.c.status).startsWith('PENDING') && none.c.qualifying_rows === 0 && none.c.artifacts_on_file === 2 && JSON.stringify(none.dirs) === JSON.stringify(['outbox']) && none.read.every((r) => r === 'scripts/check-gio-v1.mjs' || /^outbox\/fixture-nhl-gio-native-/.test(r)), JSON.stringify(none.c))
+  const pass = await runBlock({ names: [...REAL, LIVE_NAME], files, guard: GUARD_YES })
+  check('nhl_gio_live_shape executor: an in-play capture the guard names is PASS, decided by that file, qualifying the one game',
+    pass.n === 1 && String(pass.c.status).startsWith('PASS') && pass.c.qualifying_rows === 1 && pass.c.decided_by === LIVE_NAME && pass.c.guard_names_it === true && pass.c.readable_live_games === 1, JSON.stringify(pass.c))
+  const unnamed = await runBlock({ names: [...REAL, LIVE_NAME], files, guard: GUARD_NO })
+  check('nhl_gio_live_shape executor: the same capture with the guard not naming it is PENDING, never PASS', unnamed.n === 1 && String(unnamed.c.status).startsWith('PENDING') && unnamed.c.guard_names_it === false, JSON.stringify(unnamed.c))
+  const noVenue = synth('LIVE', (g) => { delete g.landing.body.venue })
+  const failed = await runBlock({ names: [...REAL, LIVE_NAME], files: { ...files, [LIVE_NAME]: JSON.stringify(noVenue.a) }, guard: GUARD_YES })
+  check('nhl_gio_live_shape executor: an in-play capture the adapter reads nothing from is FAIL, never PASS and never PENDING', failed.n === 1 && String(failed.c.status).startsWith('FAIL'), JSON.stringify(failed.c))
+  const corrupt = await runBlock({ names: [...REAL, LIVE_NAME], files: { ...files, [LIVE_NAME]: '{not json' }, guard: GUARD_YES })
+  check('nhl_gio_live_shape executor: a capture that is not JSON is PENDING "could not read" with no rows, one check, never PASS', corrupt.n === 1 && /^PENDING — could not read: /.test(String(corrupt.c.status)) && corrupt.c.qualifying_rows === 0 && corrupt.c.id === 'nhl_gio_live_shape', JSON.stringify(corrupt.c))
+  const noDir = await runBlock({ names: new Error('ENOENT outbox'), files, guard: GUARD_YES })
+  check('nhl_gio_live_shape executor: an outbox that cannot be listed is PENDING "could not read", one check, never PASS', noDir.n === 1 && /^PENDING — could not read: ENOENT outbox/.test(String(noDir.c.status)) && noDir.c.qualifying_rows === 0, JSON.stringify(noDir.c))
+  // THE CLAIM AND THE WORKFLOWS: the tag resolves to this id, the schedule runs the executor, and the deploy gate runs this verdict's mutation script.
+  const doc = _readFileSync('docs/CC-CMD-2026-12-14-v2-gio-route.md', 'utf8')
+  check('nhl_gio_live_shape claim: the STAGED in-play shape carries the tag that resolves to this id', /\*\*STAGED\*\* \(verifier: nhl_gio_live_shape @ relay\/staged-verification\.yml\)/.test(doc), '')
+  check('nhl_gio_live_shape workflow: deploy.yml runs this verdict\'s mutation script (a guard nobody runs catches nothing)', _readFileSync('.github/workflows/deploy.yml', 'utf8').includes('node scripts/mutate-staged-verdicts-nhl-live-shape.mjs'), '')
 }
 
 console.log(fail ? `\n${fail} failed` : `\n${pass} passed`)

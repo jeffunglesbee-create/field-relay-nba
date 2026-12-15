@@ -652,6 +652,41 @@ export const fifaRankingsAnswers = ({ http, ok, rank }) =>
 // A 200 that carries no rank. The verdict that called this PASS would announce an unblock the comparison could not use.
 fifaRankingsAnswers.mustFailOn = { http: 200, ok: true, rank: null }
 
+/// Check 21 — has the NHL's own document been read for a game IN PLAY, and does the GIO adapter read it?
+///
+/// docs/CC-CMD-2026-12-14-v2-gio-route.md section 9 (source resilience Phase 2). src/gio-nhl.js reads venue, broadcasts, stars, period scores and the season series from the NHL's landing
+/// and right-rail documents. Every document its guard (scripts/check-gio-v1.mjs) was written against is a finished game or one not yet started: no game was in play when they were captured
+/// (outbox/fixture-nhl-gio-native-20261215T181654Z.json says "states NOT captured: live"). What an in-play document holds is unread. scripts/nhl-gio-fixture-capture.mjs captures one when
+/// it runs while a game is in play; this verdict judges what is on file. It is a verdict over FILES (the committed captures and the guard's own source), not over the network.
+///   PENDING: no capture on file holds a game in play (gameState LIVE or CRIT), or one does and the guard has no rows over it yet (the actionable state, named).
+///   FAIL: a capture holds a game in play whose landing answered 200 and the adapter reads no venue name from it: the in-play shape is not the one the adapter was built for.
+///   PASS: the newest capture holding a game in play is read by the adapter and the guard names that capture's file, so its rows run on every push.
+export const nhlGioNativeFiles = (names) => names.filter((f) => /^fixture-nhl-gio-native-\d{8}T\d{6}Z\.json$/.test(f)).sort()
+export const NHL_IN_PLAY = ['LIVE', 'CRIT']
+/** `arts` is [{ f: filename, a: parsed capture }] oldest first (nhlGioNativeFiles); `guardText` is the source of scripts/check-gio-v1.mjs; `extract` is src/gio-nhl.js's extractNhlNative, passed in so this module imports nothing from src/. Pure. */
+export const nhlGioLivePayload = (arts, guardText, extract) => {
+  let liveGames = 0, readable = 0, liveFile = ''
+  for (const { f, a } of arts) {
+    for (const g of (a && Array.isArray(a.games) ? a.games : [])) {
+      const L = g && g.landing && g.landing.status === 200 && g.landing.body && typeof g.landing.body === 'object' ? g.landing.body : null
+      if (!L || !NHL_IN_PLAY.includes(L.gameState)) continue
+      liveGames++
+      liveFile = f
+      const R = g.rightRail && g.rightRail.status === 200 && g.rightRail.body && typeof g.rightRail.body === 'object' ? g.rightRail.body : null
+      const name = extract({ landing: L, rightRail: R, awayAbbr: L.awayTeam && L.awayTeam.abbrev, homeAbbr: L.homeTeam && L.homeTeam.abbrev }).venue
+      if (name && typeof name.name === 'string' && name.name.length > 0) readable++
+    }
+  }
+  return { artifacts: arts.length, liveGames, readable, liveFile, guardNamesIt: liveFile !== '' && typeof guardText === 'string' && guardText.includes(liveFile) }
+}
+export const nhlGioLiveShape = ({ artifacts, liveGames, readable, liveFile, guardNamesIt }) =>
+  !(liveGames > 0) ? `PENDING — none of the ${artifacts} NHL capture(s) on file holds a game in play (gameState LIVE or CRIT): run nhl-gio-fixture-capture.yml while a game is in play (an NHL evening, 00:00 to 04:00 UTC)`
+  : readable < liveGames ? `FAIL — ${liveFile} holds ${liveGames} game(s) in play and the adapter reads a venue name from ${readable} of them: the in-play landing document is not the shape src/gio-nhl.js was built for`
+  : !guardNamesIt ? `PENDING — ${liveFile} holds ${liveGames} game(s) in play and the adapter reads all of them, but scripts/check-gio-v1.mjs does not name that file: add rows over it (the in-play shape is captured, not yet asserted)`
+  : `PASS — ${liveFile} holds ${liveGames} game(s) in play, the adapter reads a venue name from ${readable}, and scripts/check-gio-v1.mjs names the file`
+// A capture holding games in play that the adapter reads nothing from. The verdict that called this PASS (or PENDING) would hide the one finding this item exists to surface.
+nhlGioLiveShape.mustFailOn = { artifacts: 2, liveGames: 2, readable: 0, liveFile: 'fixture-nhl-gio-native-20261216T010000Z.json', guardNamesIt: true }
+
 export const VERDICTS = {
   closing_after_opening: closingAfterOpening,
   soccer_opening_coverage: soccerOpeningCoverage,
@@ -673,4 +708,5 @@ export const VERDICTS = {
   late_deficit_served_live: lateDeficitServed,
   nba_oncourt_thresholds: nbaOncourtTerminal,
   fifa_rankings_resolve: fifaRankingsAnswers,
+  nhl_gio_live_shape: nhlGioLiveShape,
 }
