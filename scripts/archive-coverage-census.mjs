@@ -139,7 +139,7 @@ async function runCensus() {
   const [regular_season_by_sport, postseason_by_sport, cbb_summary, briefs_by_sport_type] = await Promise.all([
     d1Select(CENSUS_QUERIES.regular_season_by_sport),
     d1Select(CENSUS_QUERIES.postseason_by_sport),
-    d1Select(CENSUS_QUERIES.cbb_summary).catch(() => []),
+    d1Select(CENSUS_QUERIES.cbb_summary),
     d1Select(CENSUS_QUERIES.briefs_by_sport_type),
   ]);
 
