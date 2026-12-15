@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-15T21:10:31.827Z",
+  "checkedAt": "2026-12-15T21:12:33.700Z",
   "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
   "today": "2026-12-15",
   "coverage": {
@@ -174,7 +174,7 @@
           "seasonSeriesSummary": "STL leads series 1-0"
         },
         "provenance": {
-          "assembledAt": "2026-12-15T21:10:33.130Z",
+          "assembledAt": "2026-12-15T21:12:34.891Z",
           "sources": {
             "slate": "ok",
             "context": "not_archived",
@@ -297,10 +297,10 @@
         "groups_complete": true,
         "native_source_reported": true,
         "summary_claim_follows_identity": true,
-        "absent_is_null_not_zero": false,
+        "absent_is_null_not_zero": true,
         "venue_has_a_named_source": true
       },
-      "ok": false,
+      "ok": true,
       "body": {
         "schema": "field.gio.v1",
         "id": "nhl:2026020536",
@@ -353,7 +353,7 @@
           }
         },
         "market": {
-          "provider": "DraftKings",
+          "provider": "Draft Kings",
           "details": "FLA -120",
           "overUnder": 6.5,
           "moneyline": {
@@ -408,13 +408,13 @@
           "brief": "PANTHERS @ BRUINS\nTNT · TD Garden · Scheduled\n\nSeth Jones leads Florida this season with 33 points through the regular season, while Morgan Geekie paces Boston with 31 points through the regular season. The Panthers enter 11-6-4 on the road this season; the Bruins sit 11-8-0 at home this season. Markstrom starts for Florida, Swayman for Boston. DraftKings favors the Panthers at -120.",
           "briefType": "game_live",
           "injuriesCount": {
-            "away": 2,
+            "away": 1,
             "home": 4
           },
           "seasonSeriesSummary": "Series tied 1-1"
         },
         "provenance": {
-          "assembledAt": "2026-12-15T21:10:34.020Z",
+          "assembledAt": "2026-12-15T21:12:35.795Z",
           "sources": {
             "slate": "ok",
             "context": "ok",
@@ -477,8 +477,8 @@
     "every_read_groups_complete": true,
     "every_read_native_source_reported": true,
     "every_read_summary_claim_follows_identity": true,
-    "every_read_absent_is_null_not_zero": false,
+    "every_read_absent_is_null_not_zero": true,
     "every_read_venue_has_a_named_source": true
   },
-  "ok": false
+  "ok": true
 }
