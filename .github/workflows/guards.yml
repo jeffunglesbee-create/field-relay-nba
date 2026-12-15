@@ -23,9 +23,10 @@ name: Repo guards
 # job does not run, and ONLY the guards that deploy.yml also carries run. A
 # guard that reads src/ and lives here alone does not stop a deploy. Until
 # 2026-10-19 that was true of every odds guard; twelve now have deploy.yml
-# copies (docs/CC-CMD-2026-10-18-odds-gate-reads-wrapper-bodies.md). Six other
-# src-reading guards are still here alone, measured by census on 2026-10-19 and
-# filed as docs/CC-CMD-2026-10-19-guards-only-src-readers.md. A mixed push runs
+# copies (docs/CC-CMD-2026-10-18-odds-gate-reads-wrapper-bodies.md). Eleven other
+# src-reading guards are still here alone, counted on 2026-12-15 by the census in
+# docs/CC-CMD-2026-10-19-guards-only-src-readers.md (it printed six on 2026-10-19; the
+# /v2/gio check has had a deploy.yml copy since 2026-12-15). A mixed push runs
 # both; that is ~20 seconds and worth it.
 
 on:
@@ -968,8 +969,8 @@ jobs:
       # docs/CC-CMD-2026-12-14-v2-gio-route.md, section 5 (Rule 74): until this step nothing ran the route's unit test. scripts/check-gio-v1.mjs asks the /v2/gio guard every
       # sport, date and event combination (27 of 27: each absent, empty or present; 26 must answer 400 and ask the slate for nothing) and gives the one that passes the guard three
       # upstream answers (a game, no game, upstream down). --mutate breaks src/gio-v1.js six ways, and each break must turn the check red on the rows it declares. Wired on the owner's
-      # "yes" of 2026-12-15. It reads src/gio-v1.js and this workflow ignores src/**, so a push that touches only src/ does not run it here, and on 2026-12-15 deploy.yml did not carry
-      # it either; docs/CC-CMD-2026-10-19-guards-only-src-readers.md records the same gap for six other guards.
+      # "yes" of 2026-12-15. It reads src/gio-v1.js and this workflow ignores src/**, so a push that touches only src/ does not run it here; deploy.yml carries a copy of this step
+      # before its deploy step (the owner's "yes" of 2026-12-15), and that is the push that runs it. docs/CC-CMD-2026-10-19-guards-only-src-readers.md records the same gap for eleven other guards.
       - name: GET /v2/gio asks for sport, date and event, in every combination, and the check can fail
         if: always()
         run: node scripts/check-gio-v1.mjs && node scripts/check-gio-v1.mjs --mutate

@@ -19,7 +19,7 @@ jobs:
       # EVERY RUN STEP BEFORE THE DEPLOY STEP CARRIES `if: always()` (the owner, 2026-12-15, "yes" to Task 1 of
       # docs/CC-CMD-2026-12-15-deploy-gates-report-all-reds.md). A red gate used to skip every gate below it: runs 49363633826 and
       # 49397023734 (2026-12-14) both stopped at job step 58 with 136 of 196 steps skipped, after 30 minutes. Now a blocked deploy runs
-      # all 157 gates (38.2 minutes in run 49453016399) and reports every red one.
+      # every gate (157 of them, 38.2 minutes, in run 49453016399) and reports every red one.
       # THE DEPLOY STEP (id wrangler_deploy) AND EVERY STEP AFTER IT CARRY NO `if`, and that is what still stops the deploy: a step with
       # no `if` has an implicit success(), which reads the whole job, so it is skipped once any gate above it has failed, whether or not
       # that gate carried always(). Read on a runner, not assumed: .github/workflows/workflow-skip-rule-probe.yml, run 49476867282.
@@ -680,6 +680,17 @@ jobs:
         run: |
           node scripts/check-v2-games-final-word.mjs
           node scripts/check-v2-games-final-word.mjs --mutate
+
+      # docs/CC-CMD-2026-12-14-v2-gio-route.md, section 5, and docs/CC-CMD-2026-10-19-guards-only-src-readers.md, TASK 1: the copy of
+      # the guards.yml step of 8d98e568, added on the owner's "yes" of 2026-12-15. guards.yml ignores src/**, so a push that touches only
+      # src/ started a deploy without this check (c2d119e2: Deploy RELAY Worker ran, Repo guards did not). scripts/check-gio-v1.mjs asks
+      # the /v2/gio guard every sport, date and event combination (27 of 27: each absent, empty or present; 26 must answer 400 and ask
+      # the slate for nothing) and gives the one that passes three upstream answers; --mutate breaks src/gio-v1.js six ways and each
+      # break must turn the check red. It runs offline in about a second. if: always() is required here (rule D1 of
+      # scripts/check-doc-checks-always-run.py).
+      - name: GET /v2/gio asks for sport, date and event, in every combination, and the check can fail
+        if: always()
+        run: node scripts/check-gio-v1.mjs && node scripts/check-gio-v1.mjs --mutate
 
       # docs/CC-CMD-2026-11-22-kali-shut-down.md. Kali's host now answers its API URLs with an
       # HTML page and HTTP 200 (runner probe 2026-11-22); relayFetchKV must not store that and

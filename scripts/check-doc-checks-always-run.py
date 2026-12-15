@@ -20,7 +20,8 @@ form is held to one shape so the check can be read: `success()`, `failure()`, `c
 not count.
 
 THE THIRD ORDER (2026-12-15, the owner's "yes" to Task 1 of docs/CC-CMD-2026-12-15-deploy-gates-report-all-reds.md): deploy.yml.
-Its `deploy` job is 157 gate steps, then `wrangler deploy` (the one step with id wrangler_deploy), then 34 steps that follow it.
+Its `deploy` job was 157 gate steps when this was written and is 158 since the /v2/gio copy of 2026-12-15 (the count is read from the
+file, never from this sentence), then `wrangler deploy` (the one step with id wrangler_deploy), then 34 steps that follow it.
 A red gate skipped every gate below it: runs 49363633826 and 49397023734 (2026-12-14, read from the Actions API on 2026-12-15)
 both stopped at job step 58 with 136 of 196 steps skipped, after 30 minutes, and running all 157 gates by hand on 2026-12-15
 found further red ones behind it (the CC-CMD lists them). So:
