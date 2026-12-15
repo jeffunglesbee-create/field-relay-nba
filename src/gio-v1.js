@@ -122,7 +122,10 @@ export function assembleGioV1({
       name: venueInfo?.fullName || g.venue || contextRow?.venue || null,
       city: venueInfo?.address?.city || null,
       state: venueInfo?.address?.state || null,
-      indoor: venueInfo ? venueInfo.grass === false : null,
+      // `grass` is the playing SURFACE (false: artificial turf, a court, a rink), not a roof: ESPN's summary venue has no roof key (keys id, guid, fullName, address, grass, images;
+      // probed 2026-12-15 on 4 football events), so a turf football stadium reads true here. A venue with no `grass` key (soccer: 0 of 15 competitions carry it) says nothing, so
+      // it is null, not false (outdoor). Whether `indoor` should be served for football at all is an open owner decision (docs/CC-CMD-2026-12-14-gio-v1-vertical-slice.md).
+      indoor: typeof venueInfo?.grass === 'boolean' ? venueInfo.grass === false : null,
     },
     broadcast: {
       streams,

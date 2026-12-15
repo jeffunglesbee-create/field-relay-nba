@@ -42,6 +42,9 @@ const MUTATIONS = [
   // The injuries list (2026-12-15). Declared from the G rows below, before any run.
   ['M18 an absent injuries list is counted as 0 and 0 again', [['  if (!Array.isArray(summaryResp?.injuries)) return null;\n  const groups = summaryResp.injuries;', '  const groups = Array.isArray(summaryResp?.injuries) ? summaryResp.injuries : [];']], ['G7', 'G8']],
   ['M19 an empty injuries list is read as not stated', [['  if (!Array.isArray(summaryResp?.injuries)) return null;', '  if (!summaryResp?.injuries?.length) return null;']], ['G9']],
+  // The surface flag (2026-12-15). Declared from the G rows below, before any run.
+  ['M20 a venue with no grass key reads outdoor again', [["typeof venueInfo?.grass === 'boolean' ? venueInfo.grass === false : null", 'venueInfo ? venueInfo.grass === false : null']], ['G10']],
+  ['M21 the surface flag is read the wrong way round', [["venueInfo.grass === false : null", 'venueInfo.grass === true : null']], ['G11', 'G12']],
 ];
 
 function mutate() {
@@ -290,6 +293,15 @@ async function askSummary(leagues, game, answer) {
     assert.deepEqual(withInj([{ team: { id: '2' }, injuries: [{ id: 'a' }] }]).context.injuriesCount, { away: 1, home: 0 });
     assert.deepEqual(gio.context.injuriesCount, { away: 1, home: 0 });
   });
+}
+{
+  const venueOf = (venue) => assembleGioV1({ ...BASE, summaryResp: venue === undefined ? null : { gameInfo: { venue } } }).venue.indoor;
+  row('G10 a venue with no grass key (soccer) and no summary at all serve indoor null, not false', () => {
+    assert.equal(venueOf({ fullName: 'The Ground', address: { city: 'Hull' } }), null);
+    assert.equal(venueOf(undefined), null);
+  });
+  row('G11 grass false serves indoor true (the surface flag as it was read before)', () => assert.equal(venueOf({ fullName: 'Arena', grass: false }), true));
+  row('G12 grass true serves indoor false', () => assert.equal(venueOf({ fullName: 'Ground', grass: true }), false));
 }
 const values = (p) => [['absent', null], ['empty', ''], ['present', PRESENT[p]]];
 let n = 0;
