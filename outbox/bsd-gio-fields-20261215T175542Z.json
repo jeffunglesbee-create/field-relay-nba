@@ -1,0 +1,3151 @@
+{
+ "ranAt": "2026-12-15T17:55:43.634Z",
+ "listEvents": 53,
+ "finished": {
+  "id": 215592,
+  "league_id": 2,
+  "venue_id": 37,
+  "has_xg": true
+ },
+ "open": {
+  "id": 656648,
+  "league_id": 41,
+  "venue_id": 3299
+ },
+ "finishedEvent": {
+  "detail": {
+   "path": "/api/v2/events/215592/",
+   "status": 200,
+   "bytes": 4327,
+   "ms": 269,
+   "topKeys": [
+    "id",
+    "league_id",
+    "season_id",
+    "home_team_id",
+    "home_team",
+    "away_team_id",
+    "away_team",
+    "home_coach_id",
+    "away_coach_id",
+    "home_coach",
+    "away_coach",
+    "referee_id",
+    "venue_id",
+    "event_date",
+    "status",
+    "replaced_by",
+    "round_number",
+    "round_name",
+    "group_name",
+    "stage",
+    "stage_name",
+    "round_label",
+    "period",
+    "current_minute",
+    "period_started_at",
+    "home_score",
+    "away_score",
+    "home_score_ht",
+    "away_score_ht",
+    "penalty_shootout",
+    "extra_time_score",
+    "is_local_derby",
+    "is_neutral_ground",
+    "travel_distance_km",
+    "weather",
+    "pitch_condition",
+    "attendance",
+    "live_websocket",
+    "websocket_plus",
+    "realtime_odds",
+    "highlights",
+    "head_to_head",
+    "has_xg",
+    "previous_leg_event_id"
+   ],
+   "pathCount": 94,
+   "cutByDepth": false,
+   "cutByCap": false,
+   "paths": {
+    "id": [
+     "number"
+    ],
+    "league_id": [
+     "number"
+    ],
+    "season_id": [
+     "number"
+    ],
+    "home_team_id": [
+     "number"
+    ],
+    "home_team": [
+     "string"
+    ],
+    "away_team_id": [
+     "number"
+    ],
+    "away_team": [
+     "string"
+    ],
+    "home_coach_id": [
+     "number"
+    ],
+    "away_coach_id": [
+     "number"
+    ],
+    "home_coach": [
+     "object"
+    ],
+    "home_coach.id": [
+     "number"
+    ],
+    "home_coach.name": [
+     "string"
+    ],
+    "home_coach.short_name": [
+     "string"
+    ],
+    "home_coach.country": [
+     "string"
+    ],
+    "home_coach.tactical_profile": [
+     "string"
+    ],
+    "home_coach.preferred_formation": [
+     "string"
+    ],
+    "home_coach.pressing_intensity": [
+     "number"
+    ],
+    "home_coach.defensive_line": [
+     "string"
+    ],
+    "home_coach.top_styles": [
+     "array"
+    ],
+    "home_coach.top_styles[]": [
+     "string"
+    ],
+    "away_coach": [
+     "object"
+    ],
+    "away_coach.id": [
+     "number"
+    ],
+    "away_coach.name": [
+     "string"
+    ],
+    "away_coach.short_name": [
+     "string"
+    ],
+    "away_coach.country": [
+     "string"
+    ],
+    "away_coach.tactical_profile": [
+     "string"
+    ],
+    "away_coach.preferred_formation": [
+     "string"
+    ],
+    "away_coach.pressing_intensity": [
+     "number"
+    ],
+    "away_coach.defensive_line": [
+     "string"
+    ],
+    "away_coach.top_styles": [
+     "array"
+    ],
+    "away_coach.top_styles[]": [
+     "string"
+    ],
+    "referee_id": [
+     "number"
+    ],
+    "venue_id": [
+     "number"
+    ],
+    "event_date": [
+     "string"
+    ],
+    "status": [
+     "string"
+    ],
+    "replaced_by": [
+     "null"
+    ],
+    "round_number": [
+     "number"
+    ],
+    "round_name": [
+     "string"
+    ],
+    "group_name": [
+     "null"
+    ],
+    "stage": [
+     "string"
+    ],
+    "stage_name": [
+     "string"
+    ],
+    "round_label": [
+     "string"
+    ],
+    "period": [
+     "string"
+    ],
+    "current_minute": [
+     "number"
+    ],
+    "period_started_at": [
+     "string"
+    ],
+    "home_score": [
+     "number"
+    ],
+    "away_score": [
+     "number"
+    ],
+    "home_score_ht": [
+     "number"
+    ],
+    "away_score_ht": [
+     "number"
+    ],
+    "penalty_shootout": [
+     "null"
+    ],
+    "extra_time_score": [
+     "null"
+    ],
+    "is_local_derby": [
+     "boolean"
+    ],
+    "is_neutral_ground": [
+     "boolean"
+    ],
+    "travel_distance_km": [
+     "number"
+    ],
+    "weather": [
+     "object"
+    ],
+    "weather.code": [
+     "number"
+    ],
+    "weather.description": [
+     "string"
+    ],
+    "weather.wind_speed": [
+     "number"
+    ],
+    "weather.temperature_c": [
+     "number"
+    ],
+    "pitch_condition": [
+     "number"
+    ],
+    "attendance": [
+     "null"
+    ],
+    "live_websocket": [
+     "boolean"
+    ],
+    "websocket_plus": [
+     "boolean"
+    ],
+    "realtime_odds": [
+     "boolean"
+    ],
+    "highlights": [
+     "array"
+    ],
+    "highlights[]": [
+     "object"
+    ],
+    "highlights[].kind": [
+     "string"
+    ],
+    "highlights[].title": [
+     "string"
+    ],
+    "highlights[].url": [
+     "string"
+    ],
+    "highlights[].thumbnail": [
+     "string"
+    ],
+    "highlights[].published_at": [
+     "string"
+    ],
+    "head_to_head": [
+     "object"
+    ],
+    "head_to_head.total_matches": [
+     "number"
+    ],
+    "head_to_head.home_wins": [
+     "number"
+    ],
+    "head_to_head.draws": [
+     "number"
+    ],
+    "head_to_head.away_wins": [
+     "number"
+    ],
+    "head_to_head.home_goals": [
+     "number"
+    ],
+    "head_to_head.away_goals": [
+     "number"
+    ],
+    "head_to_head.avg_total_goals": [
+     "number"
+    ],
+    "head_to_head.home_win_rate": [
+     "number"
+    ],
+    "head_to_head.away_win_rate": [
+     "number"
+    ],
+    "head_to_head.recent_matches": [
+     "array"
+    ],
+    "head_to_head.recent_matches[]": [
+     "object"
+    ],
+    "head_to_head.recent_matches[].away": [
+     "string"
+    ],
+    "head_to_head.recent_matches[].date": [
+     "string"
+    ],
+    "head_to_head.recent_matches[].home": [
+     "string"
+    ],
+    "head_to_head.recent_matches[].score": [
+     "string"
+    ],
+    "head_to_head.recent_matches[].event_id": [
+     "number"
+    ],
+    "head_to_head.recent_matches[].away_score": [
+     "number"
+    ],
+    "head_to_head.recent_matches[].home_score": [
+     "number"
+    ],
+    "head_to_head.recent_matches[].away_team_id": [
+     "number"
+    ],
+    "head_to_head.recent_matches[].home_team_id": [
+     "number"
+    ],
+    "has_xg": [
+     "boolean"
+    ],
+    "previous_leg_event_id": [
+     "null"
+    ]
+   },
+   "venueName": null,
+   "venueCity": null
+  },
+  "availability/": {
+   "path": "/api/v2/events/215592/availability/",
+   "status": 200,
+   "bytes": 1303,
+   "ms": 224,
+   "topKeys": [
+    "event_id",
+    "status",
+    "lineup_status",
+    "available",
+    "stat_keys",
+    "odds_markets"
+   ],
+   "pathCount": 19,
+   "cutByDepth": false,
+   "cutByCap": false,
+   "paths": {
+    "event_id": [
+     "number"
+    ],
+    "status": [
+     "string"
+    ],
+    "lineup_status": [
+     "string"
+    ],
+    "available": [
+     "object"
+    ],
+    "available.stats": [
+     "boolean"
+    ],
+    "available.lineups": [
+     "boolean"
+    ],
+    "available.incidents": [
+     "boolean"
+    ],
+    "available.shotmap": [
+     "boolean"
+    ],
+    "available.xg": [
+     "boolean"
+    ],
+    "available.momentum": [
+     "boolean"
+    ],
+    "available.average_positions": [
+     "boolean"
+    ],
+    "available.player_stats": [
+     "boolean"
+    ],
+    "available.prediction": [
+     "boolean"
+    ],
+    "available.broadcasts": [
+     "boolean"
+    ],
+    "available.odds": [
+     "boolean"
+    ],
+    "stat_keys": [
+     "array"
+    ],
+    "stat_keys[]": [
+     "string"
+    ],
+    "odds_markets": [
+     "array"
+    ],
+    "odds_markets[]": [
+     "string"
+    ]
+   },
+   "venueName": null,
+   "venueCity": null
+  },
+  "player-stats/": {
+   "path": "/api/v2/events/215592/player-stats/",
+   "status": 200,
+   "bytes": 86529,
+   "ms": 270,
+   "topKeys": [
+    "event_id",
+    "count",
+    "player_stats"
+   ],
+   "pathCount": 96,
+   "cutByDepth": false,
+   "cutByCap": false,
+   "paths": {
+    "event_id": [
+     "number"
+    ],
+    "count": [
+     "number"
+    ],
+    "player_stats": [
+     "array"
+    ],
+    "player_stats[]": [
+     "object"
+    ],
+    "player_stats[].id": [
+     "number"
+    ],
+    "player_stats[].player_id": [
+     "number"
+    ],
+    "player_stats[].event_id": [
+     "number"
+    ],
+    "player_stats[].team_id": [
+     "number"
+    ],
+    "player_stats[].minutes_played": [
+     "number"
+    ],
+    "player_stats[].rating": [
+     "null",
+     "number"
+    ],
+    "player_stats[].bsd_rating": [
+     "null",
+     "number"
+    ],
+    "player_stats[].bsd_rating_breakdown": [
+     "null",
+     "object"
+    ],
+    "player_stats[].bsd_rating_breakdown.baseline": [
+     "number"
+    ],
+    "player_stats[].bsd_rating_breakdown.passing": [
+     "number"
+    ],
+    "player_stats[].bsd_rating_breakdown.attacking": [
+     "number"
+    ],
+    "player_stats[].bsd_rating_breakdown.duels": [
+     "number"
+    ],
+    "player_stats[].bsd_rating_breakdown.defending": [
+     "number"
+    ],
+    "player_stats[].bsd_rating_breakdown.goalkeeping": [
+     "null",
+     "number"
+    ],
+    "player_stats[].bsd_rating_breakdown.possession": [
+     "number"
+    ],
+    "player_stats[].bsd_rating_breakdown.discipline": [
+     "number"
+    ],
+    "player_stats[].bsd_rating_breakdown.team": [
+     "number"
+    ],
+    "player_stats[].market_value_eur": [
+     "null",
+     "number"
+    ],
+    "player_stats[].touches": [
+     "number"
+    ],
+    "player_stats[].goals": [
+     "number"
+    ],
+    "player_stats[].goal_assist": [
+     "number"
+    ],
+    "player_stats[].expected_goals": [
+     "null",
+     "number"
+    ],
+    "player_stats[].expected_assists": [
+     "null",
+     "number"
+    ],
+    "player_stats[].total_shots": [
+     "number"
+    ],
+    "player_stats[].shots_on_target": [
+     "number"
+    ],
+    "player_stats[].key_pass": [
+     "number"
+    ],
+    "player_stats[].total_pass": [
+     "number"
+    ],
+    "player_stats[].accurate_pass": [
+     "number"
+    ],
+    "player_stats[].total_long_balls": [
+     "number"
+    ],
+    "player_stats[].accurate_long_balls": [
+     "number"
+    ],
+    "player_stats[].total_cross": [
+     "number"
+    ],
+    "player_stats[].accurate_cross": [
+     "number"
+    ],
+    "player_stats[].total_contest": [
+     "number"
+    ],
+    "player_stats[].won_contest": [
+     "number"
+    ],
+    "player_stats[].duel_won": [
+     "number"
+    ],
+    "player_stats[].duel_lost": [
+     "number"
+    ],
+    "player_stats[].aerial_won": [
+     "number"
+    ],
+    "player_stats[].aerial_lost": [
+     "number"
+    ],
+    "player_stats[].total_tackle": [
+     "number"
+    ],
+    "player_stats[].won_tackle": [
+     "number"
+    ],
+    "player_stats[].total_clearance": [
+     "number"
+    ],
+    "player_stats[].interception": [
+     "number"
+    ],
+    "player_stats[].ball_recovery": [
+     "number"
+    ],
+    "player_stats[].blocked_scoring_attempt": [
+     "number"
+    ],
+    "player_stats[].dispossessed": [
+     "number"
+    ],
+    "player_stats[].possession_lost": [
+     "number"
+    ],
+    "player_stats[].was_fouled": [
+     "number"
+    ],
+    "player_stats[].fouls": [
+     "number"
+    ],
+    "player_stats[].yellow_card": [
+     "number"
+    ],
+    "player_stats[].red_card": [
+     "number"
+    ],
+    "player_stats[].penalty_won": [
+     "number"
+    ],
+    "player_stats[].penalty_miss": [
+     "number"
+    ],
+    "player_stats[].penalty_conceded": [
+     "number"
+    ],
+    "player_stats[].penalty_save": [
+     "number"
+    ],
+    "player_stats[].penalty_faced": [
+     "number"
+    ],
+    "player_stats[].saves": [
+     "number"
+    ],
+    "player_stats[].goals_conceded": [
+     "number"
+    ],
+    "player_stats[].punches": [
+     "number"
+    ],
+    "player_stats[].high_claims": [
+     "number"
+    ],
+    "player_stats[].good_high_claim": [
+     "number"
+    ],
+    "player_stats[].accurate_keeper_sweeper": [
+     "number"
+    ],
+    "player_stats[].total_keeper_sweeper": [
+     "number"
+    ],
+    "player_stats[].goals_prevented": [
+     "null",
+     "number"
+    ],
+    "player_stats[].keeper_save_value": [
+     "null",
+     "number"
+    ],
+    "player_stats[].goalkeeper_value_normalized": [
+     "null",
+     "number"
+    ],
+    "player_stats[].big_chance_created": [
+     "number"
+    ],
+    "player_stats[].big_chance_missed": [
+     "number"
+    ],
+    "player_stats[].expected_goals_on_target": [
+     "null",
+     "number"
+    ],
+    "player_stats[].hit_woodwork": [
+     "number"
+    ],
+    "player_stats[].last_man_tackle": [
+     "number"
+    ],
+    "player_stats[].outfielder_block": [
+     "number"
+    ],
+    "player_stats[].saved_shots_from_inside_the_box": [
+     "number"
+    ],
+    "player_stats[].clearance_off_line": [
+     "number"
+    ],
+    "player_stats[].challenge_lost": [
+     "number"
+    ],
+    "player_stats[].total_offside": [
+     "number"
+    ],
+    "player_stats[].error_lead_to_a_goal": [
+     "number"
+    ],
+    "player_stats[].error_lead_to_a_shot": [
+     "number"
+    ],
+    "player_stats[].defensive_value_normalized": [
+     "null",
+     "number"
+    ],
+    "player_stats[].pass_value_normalized": [
+     "null",
+     "number"
+    ],
+    "player_stats[].shot_value_normalized": [
+     "null",
+     "number"
+    ],
+    "player_stats[].dribble_value_normalized": [
+     "null",
+     "number"
+    ],
+    "player_stats[].ball_carries_count": [
+     "number"
+    ],
+    "player_stats[].progressive_ball_carries_count": [
+     "number"
+    ],
+    "player_stats[].total_ball_carries_distance": [
+     "null",
+     "number"
+    ],
+    "player_stats[].total_progressive_ball_carries_distance": [
+     "null",
+     "number"
+    ],
+    "player_stats[].best_ball_carry_progression": [
+     "null",
+     "number"
+    ],
+    "player_stats[].total_progression": [
+     "number"
+    ],
+    "player_stats[].unsuccessful_touch": [
+     "number"
+    ],
+    "player_stats[].accurate_opposition_half_passes": [
+     "number"
+    ],
+    "player_stats[].total_opposition_half_passes": [
+     "number"
+    ],
+    "player_stats[].accurate_own_half_passes": [
+     "number"
+    ],
+    "player_stats[].total_own_half_passes": [
+     "number"
+    ]
+   },
+   "venueName": null,
+   "venueCity": null
+  },
+  "box-score/": {
+   "path": "/api/v2/events/215592/box-score/",
+   "status": 404,
+   "bytes": 53,
+   "ms": 256,
+   "topKeys": [
+    "error",
+    "status",
+    "detail"
+   ],
+   "pathCount": 3,
+   "cutByDepth": false,
+   "cutByCap": false,
+   "paths": {
+    "error": [
+     "boolean"
+    ],
+    "status": [
+     "number"
+    ],
+    "detail": [
+     "string"
+    ]
+   },
+   "venueName": null,
+   "venueCity": null
+  },
+  "lineups/": {
+   "path": "/api/v2/events/215592/lineups/",
+   "status": 200,
+   "bytes": 7048,
+   "ms": 907,
+   "topKeys": [
+    "event_id",
+    "lineup_status",
+    "beta",
+    "lineups",
+    "unavailable_players",
+    "updated_at"
+   ],
+   "pathCount": 38,
+   "cutByDepth": true,
+   "cutByCap": false,
+   "paths": {
+    "event_id": [
+     "number"
+    ],
+    "lineup_status": [
+     "string"
+    ],
+    "beta": [
+     "boolean"
+    ],
+    "lineups": [
+     "object"
+    ],
+    "lineups.home": [
+     "object"
+    ],
+    "lineups.home.team_id": [
+     "number"
+    ],
+    "lineups.home.team_name": [
+     "string"
+    ],
+    "lineups.home.formation": [
+     "string"
+    ],
+    "lineups.home.confidence": [
+     "null"
+    ],
+    "lineups.home.players": [
+     "array"
+    ],
+    "lineups.home.players[]": [
+     "object"
+    ],
+    "lineups.home.substitutes": [
+     "array"
+    ],
+    "lineups.home.substitutes[]": [
+     "object"
+    ],
+    "lineups.away": [
+     "object"
+    ],
+    "lineups.away.team_id": [
+     "number"
+    ],
+    "lineups.away.team_name": [
+     "string"
+    ],
+    "lineups.away.formation": [
+     "string"
+    ],
+    "lineups.away.confidence": [
+     "null"
+    ],
+    "lineups.away.players": [
+     "array"
+    ],
+    "lineups.away.players[]": [
+     "object"
+    ],
+    "lineups.away.substitutes": [
+     "array"
+    ],
+    "lineups.away.substitutes[]": [
+     "object"
+    ],
+    "unavailable_players": [
+     "object"
+    ],
+    "unavailable_players.home": [
+     "array"
+    ],
+    "unavailable_players.home[]": [
+     "object"
+    ],
+    "unavailable_players.home[].id": [
+     "number"
+    ],
+    "unavailable_players.home[].name": [
+     "string"
+    ],
+    "unavailable_players.home[].short_name": [
+     "string"
+    ],
+    "unavailable_players.home[].status": [
+     "string"
+    ],
+    "unavailable_players.home[].reason": [
+     "string"
+    ],
+    "unavailable_players.away": [
+     "array"
+    ],
+    "unavailable_players.away[]": [
+     "object"
+    ],
+    "unavailable_players.away[].id": [
+     "number"
+    ],
+    "unavailable_players.away[].name": [
+     "string"
+    ],
+    "unavailable_players.away[].short_name": [
+     "string"
+    ],
+    "unavailable_players.away[].status": [
+     "string"
+    ],
+    "unavailable_players.away[].reason": [
+     "string"
+    ],
+    "updated_at": [
+     "string"
+    ]
+   },
+   "venueName": null,
+   "venueCity": null
+  },
+  "stats/": {
+   "path": "/api/v2/events/215592/stats/",
+   "status": 200,
+   "bytes": 21912,
+   "ms": 1563,
+   "topKeys": [
+    "event_id",
+    "stats",
+    "xg_estimated",
+    "shotmap",
+    "momentum",
+    "average_positions",
+    "xg_per_minute"
+   ],
+   "pathCount": 386,
+   "cutByDepth": true,
+   "cutByCap": false,
+   "paths": {
+    "event_id": [
+     "number"
+    ],
+    "stats": [
+     "object"
+    ],
+    "stats.home": [
+     "object"
+    ],
+    "stats.home.duels": [
+     "number"
+    ],
+    "stats.home.fouls": [
+     "number"
+    ],
+    "stats.home.passes": [
+     "number"
+    ],
+    "stats.home.crosses": [
+     "object"
+    ],
+    "stats.home.crosses.value": [
+     "number"
+    ],
+    "stats.home.crosses.total": [
+     "number"
+    ],
+    "stats.home.crosses.pct": [
+     "number"
+    ],
+    "stats.home.punches": [
+     "number"
+    ],
+    "stats.home.tackles": [
+     "number"
+    ],
+    "stats.home.dribbles": [
+     "object"
+    ],
+    "stats.home.dribbles.value": [
+     "number"
+    ],
+    "stats.home.dribbles.total": [
+     "number"
+    ],
+    "stats.home.dribbles.pct": [
+     "number"
+    ],
+    "stats.home.offsides": [
+     "number"
+    ],
+    "stats.home.big_saves": [
+     "number"
+    ],
+    "stats.home.throw_ins": [
+     "number"
+    ],
+    "stats.home.clearances": [
+     "number"
+    ],
+    "stats.home.free_kicks": [
+     "number"
+    ],
+    "stats.home.goal_kicks": [
+     "number"
+    ],
+    "stats.home.long_balls": [
+     "object"
+    ],
+    "stats.home.long_balls.value": [
+     "number"
+    ],
+    "stats.home.long_balls.total": [
+     "number"
+    ],
+    "stats.home.long_balls.pct": [
+     "number"
+    ],
+    "stats.home.recoveries": [
+     "number"
+    ],
+    "stats.home.big_chances": [
+     "number"
+    ],
+    "stats.home.high_claims": [
+     "number"
+    ],
+    "stats.home.tackles_won": [
+     "number"
+    ],
+    "stats.home.total_saves": [
+     "number"
+    ],
+    "stats.home.total_shots": [
+     "number"
+    ],
+    "stats.home.aerial_duels": [
+     "object"
+    ],
+    "stats.home.aerial_duels.value": [
+     "number"
+    ],
+    "stats.home.aerial_duels.total": [
+     "number"
+    ],
+    "stats.home.aerial_duels.pct": [
+     "number"
+    ],
+    "stats.home.corner_kicks": [
+     "number"
+    ],
+    "stats.home.dispossessed": [
+     "number"
+    ],
+    "stats.home.ground_duels": [
+     "object"
+    ],
+    "stats.home.ground_duels.value": [
+     "number"
+    ],
+    "stats.home.ground_duels.total": [
+     "number"
+    ],
+    "stats.home.ground_duels.pct": [
+     "number"
+    ],
+    "stats.home.yellow_cards": [
+     "number"
+    ],
+    "stats.home.blocked_shots": [
+     "number"
+    ],
+    "stats.home.interceptions": [
+     "number"
+    ],
+    "stats.home.through_balls": [
+     "number"
+    ],
+    "stats.home.total_tackles": [
+     "number"
+    ],
+    "stats.home.average_rating": [
+     "number"
+    ],
+    "stats.home.expected_goals": [
+     "number"
+    ],
+    "stats.home.accurate_passes": [
+     "number"
+    ],
+    "stats.home.ball_possession": [
+     "number"
+    ],
+    "stats.home.goals_prevented": [
+     "number"
+    ],
+    "stats.home.shots_on_target": [
+     "number"
+    ],
+    "stats.home.goalkeeper_saves": [
+     "number"
+    ],
+    "stats.home.shots_inside_box": [
+     "number"
+    ],
+    "stats.home.shots_off_target": [
+     "number"
+    ],
+    "stats.home.final_third_phase": [
+     "object"
+    ],
+    "stats.home.final_third_phase.value": [
+     "number"
+    ],
+    "stats.home.final_third_phase.total": [
+     "number"
+    ],
+    "stats.home.final_third_phase.pct": [
+     "number"
+    ],
+    "stats.home.shots_outside_box": [
+     "number"
+    ],
+    "stats.home.big_chances_missed": [
+     "number"
+    ],
+    "stats.home.big_chances_scored": [
+     "number"
+    ],
+    "stats.home.final_third_entries": [
+     "number"
+    ],
+    "stats.home.errors_lead_to_a_shot": [
+     "number"
+    ],
+    "stats.home.fouled_in_final_third": [
+     "number"
+    ],
+    "stats.home.touches_in_penalty_area": [
+     "number"
+    ],
+    "stats.home.expected_goals_on_target": [
+     "number"
+    ],
+    "stats.home.attack": [
+     "number"
+    ],
+    "stats.home.ball_safe": [
+     "number"
+    ],
+    "stats.home.dangerous_attack": [
+     "number"
+    ],
+    "stats.home.attack_pct": [
+     "number"
+    ],
+    "stats.home.ball_safe_pct": [
+     "number"
+    ],
+    "stats.home.dangerous_attack_pct": [
+     "number"
+    ],
+    "stats.home.red_cards": [
+     "number"
+    ],
+    "stats.home.pass_accuracy_pct": [
+     "number"
+    ],
+    "stats.home.xg": [
+     "object"
+    ],
+    "stats.home.xg.actual": [
+     "number"
+    ],
+    "stats.home.xg.estimated": [
+     "boolean"
+    ],
+    "stats.away": [
+     "object"
+    ],
+    "stats.away.duels": [
+     "number"
+    ],
+    "stats.away.fouls": [
+     "number"
+    ],
+    "stats.away.passes": [
+     "number"
+    ],
+    "stats.away.crosses": [
+     "object"
+    ],
+    "stats.away.crosses.value": [
+     "number"
+    ],
+    "stats.away.crosses.total": [
+     "number"
+    ],
+    "stats.away.crosses.pct": [
+     "number"
+    ],
+    "stats.away.punches": [
+     "number"
+    ],
+    "stats.away.tackles": [
+     "number"
+    ],
+    "stats.away.dribbles": [
+     "object"
+    ],
+    "stats.away.dribbles.value": [
+     "number"
+    ],
+    "stats.away.dribbles.total": [
+     "number"
+    ],
+    "stats.away.dribbles.pct": [
+     "number"
+    ],
+    "stats.away.offsides": [
+     "number"
+    ],
+    "stats.away.big_saves": [
+     "number"
+    ],
+    "stats.away.throw_ins": [
+     "number"
+    ],
+    "stats.away.clearances": [
+     "number"
+    ],
+    "stats.away.free_kicks": [
+     "number"
+    ],
+    "stats.away.goal_kicks": [
+     "number"
+    ],
+    "stats.away.long_balls": [
+     "object"
+    ],
+    "stats.away.long_balls.value": [
+     "number"
+    ],
+    "stats.away.long_balls.total": [
+     "number"
+    ],
+    "stats.away.long_balls.pct": [
+     "number"
+    ],
+    "stats.away.recoveries": [
+     "number"
+    ],
+    "stats.away.big_chances": [
+     "number"
+    ],
+    "stats.away.high_claims": [
+     "number"
+    ],
+    "stats.away.tackles_won": [
+     "number"
+    ],
+    "stats.away.total_saves": [
+     "number"
+    ],
+    "stats.away.total_shots": [
+     "number"
+    ],
+    "stats.away.aerial_duels": [
+     "object"
+    ],
+    "stats.away.aerial_duels.value": [
+     "number"
+    ],
+    "stats.away.aerial_duels.total": [
+     "number"
+    ],
+    "stats.away.aerial_duels.pct": [
+     "number"
+    ],
+    "stats.away.corner_kicks": [
+     "number"
+    ],
+    "stats.away.dispossessed": [
+     "number"
+    ],
+    "stats.away.ground_duels": [
+     "object"
+    ],
+    "stats.away.ground_duels.value": [
+     "number"
+    ],
+    "stats.away.ground_duels.total": [
+     "number"
+    ],
+    "stats.away.ground_duels.pct": [
+     "number"
+    ],
+    "stats.away.yellow_cards": [
+     "number"
+    ],
+    "stats.away.blocked_shots": [
+     "number"
+    ],
+    "stats.away.interceptions": [
+     "number"
+    ],
+    "stats.away.through_balls": [
+     "number"
+    ],
+    "stats.away.total_tackles": [
+     "number"
+    ],
+    "stats.away.average_rating": [
+     "number"
+    ],
+    "stats.away.expected_goals": [
+     "number"
+    ],
+    "stats.away.accurate_passes": [
+     "number"
+    ],
+    "stats.away.ball_possession": [
+     "number"
+    ],
+    "stats.away.goals_prevented": [
+     "number"
+    ],
+    "stats.away.shots_on_target": [
+     "number"
+    ],
+    "stats.away.goalkeeper_saves": [
+     "number"
+    ],
+    "stats.away.shots_inside_box": [
+     "number"
+    ],
+    "stats.away.shots_off_target": [
+     "number"
+    ],
+    "stats.away.final_third_phase": [
+     "object"
+    ],
+    "stats.away.final_third_phase.value": [
+     "number"
+    ],
+    "stats.away.final_third_phase.total": [
+     "number"
+    ],
+    "stats.away.final_third_phase.pct": [
+     "number"
+    ],
+    "stats.away.shots_outside_box": [
+     "number"
+    ],
+    "stats.away.big_chances_missed": [
+     "number"
+    ],
+    "stats.away.big_chances_scored": [
+     "number"
+    ],
+    "stats.away.final_third_entries": [
+     "number"
+    ],
+    "stats.away.errors_lead_to_a_shot": [
+     "number"
+    ],
+    "stats.away.fouled_in_final_third": [
+     "number"
+    ],
+    "stats.away.touches_in_penalty_area": [
+     "number"
+    ],
+    "stats.away.expected_goals_on_target": [
+     "number"
+    ],
+    "stats.away.attack": [
+     "number"
+    ],
+    "stats.away.ball_safe": [
+     "number"
+    ],
+    "stats.away.dangerous_attack": [
+     "number"
+    ],
+    "stats.away.attack_pct": [
+     "number"
+    ],
+    "stats.away.ball_safe_pct": [
+     "number"
+    ],
+    "stats.away.dangerous_attack_pct": [
+     "number"
+    ],
+    "stats.away.red_cards": [
+     "number"
+    ],
+    "stats.away.pass_accuracy_pct": [
+     "number"
+    ],
+    "stats.away.xg": [
+     "object"
+    ],
+    "stats.away.xg.actual": [
+     "number"
+    ],
+    "stats.away.xg.estimated": [
+     "boolean"
+    ],
+    "stats.first_half": [
+     "object"
+    ],
+    "stats.first_half.home": [
+     "object"
+    ],
+    "stats.first_half.home.duels": [
+     "number"
+    ],
+    "stats.first_half.home.fouls": [
+     "number"
+    ],
+    "stats.first_half.home.passes": [
+     "number"
+    ],
+    "stats.first_half.home.crosses": [
+     "object"
+    ],
+    "stats.first_half.home.tackles": [
+     "number"
+    ],
+    "stats.first_half.home.dribbles": [
+     "object"
+    ],
+    "stats.first_half.home.offsides": [
+     "number"
+    ],
+    "stats.first_half.home.throw_ins": [
+     "number"
+    ],
+    "stats.first_half.home.clearances": [
+     "number"
+    ],
+    "stats.first_half.home.free_kicks": [
+     "number"
+    ],
+    "stats.first_half.home.goal_kicks": [
+     "number"
+    ],
+    "stats.first_half.home.long_balls": [
+     "object"
+    ],
+    "stats.first_half.home.recoveries": [
+     "number"
+    ],
+    "stats.first_half.home.big_chances": [
+     "number"
+    ],
+    "stats.first_half.home.tackles_won": [
+     "number"
+    ],
+    "stats.first_half.home.total_saves": [
+     "number"
+    ],
+    "stats.first_half.home.total_shots": [
+     "number"
+    ],
+    "stats.first_half.home.aerial_duels": [
+     "object"
+    ],
+    "stats.first_half.home.corner_kicks": [
+     "number"
+    ],
+    "stats.first_half.home.dispossessed": [
+     "number"
+    ],
+    "stats.first_half.home.ground_duels": [
+     "object"
+    ],
+    "stats.first_half.home.yellow_cards": [
+     "number"
+    ],
+    "stats.first_half.home.blocked_shots": [
+     "number"
+    ],
+    "stats.first_half.home.interceptions": [
+     "number"
+    ],
+    "stats.first_half.home.through_balls": [
+     "number"
+    ],
+    "stats.first_half.home.total_tackles": [
+     "number"
+    ],
+    "stats.first_half.home.expected_goals": [
+     "number"
+    ],
+    "stats.first_half.home.accurate_passes": [
+     "number"
+    ],
+    "stats.first_half.home.ball_possession": [
+     "number"
+    ],
+    "stats.first_half.home.shots_on_target": [
+     "number"
+    ],
+    "stats.first_half.home.goalkeeper_saves": [
+     "number"
+    ],
+    "stats.first_half.home.shots_inside_box": [
+     "number"
+    ],
+    "stats.first_half.home.shots_off_target": [
+     "number"
+    ],
+    "stats.first_half.home.shots_outside_box": [
+     "number"
+    ],
+    "stats.first_half.home.big_chances_missed": [
+     "number"
+    ],
+    "stats.first_half.home.big_chances_scored": [
+     "number"
+    ],
+    "stats.first_half.home.final_third_entries": [
+     "number"
+    ],
+    "stats.first_half.home.fouled_in_final_third": [
+     "number"
+    ],
+    "stats.first_half.home.expected_goals_on_target": [
+     "number"
+    ],
+    "stats.first_half.home.pass_accuracy_pct": [
+     "number"
+    ],
+    "stats.first_half.home.xg": [
+     "object"
+    ],
+    "stats.first_half.home.red_cards": [
+     "null"
+    ],
+    "stats.first_half.away": [
+     "object"
+    ],
+    "stats.first_half.away.duels": [
+     "number"
+    ],
+    "stats.first_half.away.fouls": [
+     "number"
+    ],
+    "stats.first_half.away.passes": [
+     "number"
+    ],
+    "stats.first_half.away.crosses": [
+     "object"
+    ],
+    "stats.first_half.away.tackles": [
+     "number"
+    ],
+    "stats.first_half.away.dribbles": [
+     "object"
+    ],
+    "stats.first_half.away.offsides": [
+     "number"
+    ],
+    "stats.first_half.away.throw_ins": [
+     "number"
+    ],
+    "stats.first_half.away.clearances": [
+     "number"
+    ],
+    "stats.first_half.away.free_kicks": [
+     "number"
+    ],
+    "stats.first_half.away.goal_kicks": [
+     "number"
+    ],
+    "stats.first_half.away.long_balls": [
+     "object"
+    ],
+    "stats.first_half.away.recoveries": [
+     "number"
+    ],
+    "stats.first_half.away.big_chances": [
+     "number"
+    ],
+    "stats.first_half.away.tackles_won": [
+     "number"
+    ],
+    "stats.first_half.away.total_saves": [
+     "number"
+    ],
+    "stats.first_half.away.total_shots": [
+     "number"
+    ],
+    "stats.first_half.away.aerial_duels": [
+     "object"
+    ],
+    "stats.first_half.away.corner_kicks": [
+     "number"
+    ],
+    "stats.first_half.away.dispossessed": [
+     "number"
+    ],
+    "stats.first_half.away.ground_duels": [
+     "object"
+    ],
+    "stats.first_half.away.yellow_cards": [
+     "number"
+    ],
+    "stats.first_half.away.blocked_shots": [
+     "number"
+    ],
+    "stats.first_half.away.interceptions": [
+     "number"
+    ],
+    "stats.first_half.away.through_balls": [
+     "number"
+    ],
+    "stats.first_half.away.total_tackles": [
+     "number"
+    ],
+    "stats.first_half.away.expected_goals": [
+     "number"
+    ],
+    "stats.first_half.away.accurate_passes": [
+     "number"
+    ],
+    "stats.first_half.away.ball_possession": [
+     "number"
+    ],
+    "stats.first_half.away.shots_on_target": [
+     "number"
+    ],
+    "stats.first_half.away.goalkeeper_saves": [
+     "number"
+    ],
+    "stats.first_half.away.shots_inside_box": [
+     "number"
+    ],
+    "stats.first_half.away.shots_off_target": [
+     "number"
+    ],
+    "stats.first_half.away.shots_outside_box": [
+     "number"
+    ],
+    "stats.first_half.away.big_chances_missed": [
+     "number"
+    ],
+    "stats.first_half.away.big_chances_scored": [
+     "number"
+    ],
+    "stats.first_half.away.final_third_entries": [
+     "number"
+    ],
+    "stats.first_half.away.fouled_in_final_third": [
+     "number"
+    ],
+    "stats.first_half.away.expected_goals_on_target": [
+     "number"
+    ],
+    "stats.first_half.away.pass_accuracy_pct": [
+     "number"
+    ],
+    "stats.first_half.away.xg": [
+     "object"
+    ],
+    "stats.first_half.away.red_cards": [
+     "null"
+    ],
+    "stats.second_half": [
+     "object"
+    ],
+    "stats.second_half.home": [
+     "object"
+    ],
+    "stats.second_half.home.duels": [
+     "number"
+    ],
+    "stats.second_half.home.fouls": [
+     "number"
+    ],
+    "stats.second_half.home.passes": [
+     "number"
+    ],
+    "stats.second_half.home.crosses": [
+     "object"
+    ],
+    "stats.second_half.home.tackles": [
+     "number"
+    ],
+    "stats.second_half.home.dribbles": [
+     "object"
+    ],
+    "stats.second_half.home.offsides": [
+     "number"
+    ],
+    "stats.second_half.home.throw_ins": [
+     "number"
+    ],
+    "stats.second_half.home.clearances": [
+     "number"
+    ],
+    "stats.second_half.home.free_kicks": [
+     "number"
+    ],
+    "stats.second_half.home.goal_kicks": [
+     "number"
+    ],
+    "stats.second_half.home.long_balls": [
+     "object"
+    ],
+    "stats.second_half.home.recoveries": [
+     "number"
+    ],
+    "stats.second_half.home.big_chances": [
+     "number"
+    ],
+    "stats.second_half.home.tackles_won": [
+     "number"
+    ],
+    "stats.second_half.home.total_saves": [
+     "number"
+    ],
+    "stats.second_half.home.total_shots": [
+     "number"
+    ],
+    "stats.second_half.home.aerial_duels": [
+     "object"
+    ],
+    "stats.second_half.home.corner_kicks": [
+     "number"
+    ],
+    "stats.second_half.home.dispossessed": [
+     "number"
+    ],
+    "stats.second_half.home.ground_duels": [
+     "object"
+    ],
+    "stats.second_half.home.yellow_cards": [
+     "number"
+    ],
+    "stats.second_half.home.blocked_shots": [
+     "number"
+    ],
+    "stats.second_half.home.interceptions": [
+     "number"
+    ],
+    "stats.second_half.home.through_balls": [
+     "number"
+    ],
+    "stats.second_half.home.total_tackles": [
+     "number"
+    ],
+    "stats.second_half.home.expected_goals": [
+     "number"
+    ],
+    "stats.second_half.home.accurate_passes": [
+     "number"
+    ],
+    "stats.second_half.home.ball_possession": [
+     "number"
+    ],
+    "stats.second_half.home.shots_on_target": [
+     "number"
+    ],
+    "stats.second_half.home.goalkeeper_saves": [
+     "number"
+    ],
+    "stats.second_half.home.shots_inside_box": [
+     "number"
+    ],
+    "stats.second_half.home.shots_off_target": [
+     "number"
+    ],
+    "stats.second_half.home.shots_outside_box": [
+     "number"
+    ],
+    "stats.second_half.home.big_chances_missed": [
+     "number"
+    ],
+    "stats.second_half.home.big_chances_scored": [
+     "number"
+    ],
+    "stats.second_half.home.final_third_entries": [
+     "number"
+    ],
+    "stats.second_half.home.fouled_in_final_third": [
+     "number"
+    ],
+    "stats.second_half.home.expected_goals_on_target": [
+     "number"
+    ],
+    "stats.second_half.home.pass_accuracy_pct": [
+     "number"
+    ],
+    "stats.second_half.home.xg": [
+     "object"
+    ],
+    "stats.second_half.home.red_cards": [
+     "null"
+    ],
+    "stats.second_half.away": [
+     "object"
+    ],
+    "stats.second_half.away.duels": [
+     "number"
+    ],
+    "stats.second_half.away.fouls": [
+     "number"
+    ],
+    "stats.second_half.away.passes": [
+     "number"
+    ],
+    "stats.second_half.away.crosses": [
+     "object"
+    ],
+    "stats.second_half.away.tackles": [
+     "number"
+    ],
+    "stats.second_half.away.dribbles": [
+     "object"
+    ],
+    "stats.second_half.away.offsides": [
+     "number"
+    ],
+    "stats.second_half.away.throw_ins": [
+     "number"
+    ],
+    "stats.second_half.away.clearances": [
+     "number"
+    ],
+    "stats.second_half.away.free_kicks": [
+     "number"
+    ],
+    "stats.second_half.away.goal_kicks": [
+     "number"
+    ],
+    "stats.second_half.away.long_balls": [
+     "object"
+    ],
+    "stats.second_half.away.recoveries": [
+     "number"
+    ],
+    "stats.second_half.away.big_chances": [
+     "number"
+    ],
+    "stats.second_half.away.tackles_won": [
+     "number"
+    ],
+    "stats.second_half.away.total_saves": [
+     "number"
+    ],
+    "stats.second_half.away.total_shots": [
+     "number"
+    ],
+    "stats.second_half.away.aerial_duels": [
+     "object"
+    ],
+    "stats.second_half.away.corner_kicks": [
+     "number"
+    ],
+    "stats.second_half.away.dispossessed": [
+     "number"
+    ],
+    "stats.second_half.away.ground_duels": [
+     "object"
+    ],
+    "stats.second_half.away.yellow_cards": [
+     "number"
+    ],
+    "stats.second_half.away.blocked_shots": [
+     "number"
+    ],
+    "stats.second_half.away.interceptions": [
+     "number"
+    ],
+    "stats.second_half.away.through_balls": [
+     "number"
+    ],
+    "stats.second_half.away.total_tackles": [
+     "number"
+    ],
+    "stats.second_half.away.expected_goals": [
+     "number"
+    ],
+    "stats.second_half.away.accurate_passes": [
+     "number"
+    ],
+    "stats.second_half.away.ball_possession": [
+     "number"
+    ],
+    "stats.second_half.away.shots_on_target": [
+     "number"
+    ],
+    "stats.second_half.away.goalkeeper_saves": [
+     "number"
+    ],
+    "stats.second_half.away.shots_inside_box": [
+     "number"
+    ],
+    "stats.second_half.away.shots_off_target": [
+     "number"
+    ],
+    "stats.second_half.away.shots_outside_box": [
+     "number"
+    ],
+    "stats.second_half.away.big_chances_missed": [
+     "number"
+    ],
+    "stats.second_half.away.big_chances_scored": [
+     "number"
+    ],
+    "stats.second_half.away.final_third_entries": [
+     "number"
+    ],
+    "stats.second_half.away.fouled_in_final_third": [
+     "number"
+    ],
+    "stats.second_half.away.expected_goals_on_target": [
+     "number"
+    ],
+    "stats.second_half.away.pass_accuracy_pct": [
+     "number"
+    ],
+    "stats.second_half.away.xg": [
+     "object"
+    ],
+    "stats.second_half.away.red_cards": [
+     "null"
+    ],
+    "xg_estimated": [
+     "boolean"
+    ],
+    "shotmap": [
+     "array"
+    ],
+    "shotmap[]": [
+     "object"
+    ],
+    "shotmap[].gm": [
+     "object"
+    ],
+    "shotmap[].gm.x": [
+     "number"
+    ],
+    "shotmap[].gm.y": [
+     "number"
+    ],
+    "shotmap[].gm.z": [
+     "number"
+    ],
+    "shotmap[].xg": [
+     "number"
+    ],
+    "shotmap[].gml": [
+     "string"
+    ],
+    "shotmap[].min": [
+     "number"
+    ],
+    "shotmap[].pos": [
+     "object"
+    ],
+    "shotmap[].pos.x": [
+     "number"
+    ],
+    "shotmap[].pos.y": [
+     "number"
+    ],
+    "shotmap[].pos.z": [
+     "number"
+    ],
+    "shotmap[].sit": [
+     "string"
+    ],
+    "shotmap[].body": [
+     "string"
+    ],
+    "shotmap[].home": [
+     "boolean"
+    ],
+    "shotmap[].type": [
+     "string"
+    ],
+    "shotmap[].xgot": [
+     "null",
+     "number"
+    ],
+    "shotmap[].added": [
+     "number"
+    ],
+    "shotmap[].gtype": [
+     "string"
+    ],
+    "shotmap[].player_id": [
+     "number"
+    ],
+    "shotmap[].xg_estimated": [
+     "boolean"
+    ],
+    "shotmap[].block": [
+     "object"
+    ],
+    "shotmap[].block.x": [
+     "number"
+    ],
+    "shotmap[].block.y": [
+     "number"
+    ],
+    "shotmap[].block.z": [
+     "number"
+    ],
+    "momentum": [
+     "array"
+    ],
+    "momentum[]": [
+     "object"
+    ],
+    "momentum[].m": [
+     "number"
+    ],
+    "momentum[].v": [
+     "number"
+    ],
+    "average_positions": [
+     "object"
+    ],
+    "average_positions.away": [
+     "array"
+    ],
+    "average_positions.away[]": [
+     "object"
+    ],
+    "average_positions.away[].n": [
+     "number"
+    ],
+    "average_positions.away[].x": [
+     "number"
+    ],
+    "average_positions.away[].y": [
+     "number"
+    ],
+    "average_positions.away[].pos": [
+     "string"
+    ],
+    "average_positions.away[].name": [
+     "string"
+    ],
+    "average_positions.away[].player_id": [
+     "number"
+    ],
+    "average_positions.home": [
+     "array"
+    ],
+    "average_positions.home[]": [
+     "object"
+    ],
+    "average_positions.home[].n": [
+     "number"
+    ],
+    "average_positions.home[].x": [
+     "number"
+    ],
+    "average_positions.home[].y": [
+     "number"
+    ],
+    "average_positions.home[].pos": [
+     "string"
+    ],
+    "average_positions.home[].name": [
+     "string"
+    ],
+    "average_positions.home[].player_id": [
+     "number"
+    ],
+    "xg_per_minute": [
+     "array"
+    ],
+    "xg_per_minute[]": [
+     "object"
+    ],
+    "xg_per_minute[].m": [
+     "number"
+    ],
+    "xg_per_minute[].xg_home": [
+     "number"
+    ],
+    "xg_per_minute[].xg_away": [
+     "number"
+    ],
+    "xg_per_minute[].cum_home": [
+     "number"
+    ],
+    "xg_per_minute[].cum_away": [
+     "number"
+    ],
+    "xg_per_minute[].estimated": [
+     "boolean"
+    ]
+   },
+   "venueName": null,
+   "venueCity": null
+  },
+  "pregame/": {
+   "path": "/api/v2/events/215592/pregame/",
+   "status": 404,
+   "bytes": 53,
+   "ms": 407,
+   "topKeys": [
+    "error",
+    "status",
+    "detail"
+   ],
+   "pathCount": 3,
+   "cutByDepth": false,
+   "cutByCap": false,
+   "paths": {
+    "error": [
+     "boolean"
+    ],
+    "status": [
+     "number"
+    ],
+    "detail": [
+     "string"
+    ]
+   },
+   "venueName": null,
+   "venueCity": null
+  },
+  "h2h/": {
+   "path": "/api/v2/events/215592/h2h/",
+   "status": 200,
+   "bytes": 1974,
+   "ms": 268,
+   "topKeys": [
+    "total_matches",
+    "home_wins",
+    "draws",
+    "away_wins",
+    "home_goals",
+    "away_goals",
+    "avg_total_goals",
+    "home_win_rate",
+    "away_win_rate",
+    "recent_matches"
+   ],
+   "pathCount": 20,
+   "cutByDepth": false,
+   "cutByCap": false,
+   "paths": {
+    "total_matches": [
+     "number"
+    ],
+    "home_wins": [
+     "number"
+    ],
+    "draws": [
+     "number"
+    ],
+    "away_wins": [
+     "number"
+    ],
+    "home_goals": [
+     "number"
+    ],
+    "away_goals": [
+     "number"
+    ],
+    "avg_total_goals": [
+     "number"
+    ],
+    "home_win_rate": [
+     "number"
+    ],
+    "away_win_rate": [
+     "number"
+    ],
+    "recent_matches": [
+     "array"
+    ],
+    "recent_matches[]": [
+     "object"
+    ],
+    "recent_matches[].away": [
+     "string"
+    ],
+    "recent_matches[].date": [
+     "string"
+    ],
+    "recent_matches[].home": [
+     "string"
+    ],
+    "recent_matches[].score": [
+     "string"
+    ],
+    "recent_matches[].event_id": [
+     "number"
+    ],
+    "recent_matches[].away_score": [
+     "number"
+    ],
+    "recent_matches[].home_score": [
+     "number"
+    ],
+    "recent_matches[].away_team_id": [
+     "number"
+    ],
+    "recent_matches[].home_team_id": [
+     "number"
+    ]
+   },
+   "venueName": null,
+   "venueCity": null
+  },
+  "venue": {
+   "path": "/api/v2/venues/37/",
+   "status": 200,
+   "bytes": 254,
+   "ms": 179,
+   "topKeys": [
+    "id",
+    "name",
+    "city",
+    "country",
+    "country_code",
+    "capacity",
+    "latitude",
+    "longitude",
+    "pitch_length_m",
+    "pitch_width_m",
+    "built_year",
+    "home_team_id",
+    "competition_assignments"
+   ],
+   "pathCount": 13,
+   "cutByDepth": false,
+   "cutByCap": false,
+   "paths": {
+    "id": [
+     "number"
+    ],
+    "name": [
+     "string"
+    ],
+    "city": [
+     "string"
+    ],
+    "country": [
+     "string"
+    ],
+    "country_code": [
+     "string"
+    ],
+    "capacity": [
+     "number"
+    ],
+    "latitude": [
+     "number"
+    ],
+    "longitude": [
+     "number"
+    ],
+    "pitch_length_m": [
+     "number"
+    ],
+    "pitch_width_m": [
+     "number"
+    ],
+    "built_year": [
+     "number"
+    ],
+    "home_team_id": [
+     "number"
+    ],
+    "competition_assignments": [
+     "array"
+    ]
+   },
+   "venueName": "Estádio da Luz",
+   "venueCity": "Lisbon"
+  }
+ },
+ "openEvent": {
+  "detail": {
+   "path": "/api/v2/events/656648/",
+   "status": 200,
+   "bytes": 3488,
+   "ms": 507,
+   "topKeys": [
+    "id",
+    "league_id",
+    "season_id",
+    "home_team_id",
+    "home_team",
+    "away_team_id",
+    "away_team",
+    "home_coach_id",
+    "away_coach_id",
+    "home_coach",
+    "away_coach",
+    "referee_id",
+    "venue_id",
+    "event_date",
+    "status",
+    "replaced_by",
+    "round_number",
+    "round_name",
+    "group_name",
+    "stage",
+    "stage_name",
+    "round_label",
+    "period",
+    "current_minute",
+    "period_started_at",
+    "home_score",
+    "away_score",
+    "home_score_ht",
+    "away_score_ht",
+    "penalty_shootout",
+    "extra_time_score",
+    "is_local_derby",
+    "is_neutral_ground",
+    "travel_distance_km",
+    "weather",
+    "pitch_condition",
+    "attendance",
+    "live_websocket",
+    "websocket_plus",
+    "realtime_odds",
+    "highlights",
+    "head_to_head",
+    "has_xg",
+    "previous_leg_event_id"
+   ],
+   "pathCount": 88,
+   "cutByDepth": false,
+   "cutByCap": false,
+   "paths": {
+    "id": [
+     "number"
+    ],
+    "league_id": [
+     "number"
+    ],
+    "season_id": [
+     "number"
+    ],
+    "home_team_id": [
+     "number"
+    ],
+    "home_team": [
+     "string"
+    ],
+    "away_team_id": [
+     "number"
+    ],
+    "away_team": [
+     "string"
+    ],
+    "home_coach_id": [
+     "number"
+    ],
+    "away_coach_id": [
+     "number"
+    ],
+    "home_coach": [
+     "object"
+    ],
+    "home_coach.id": [
+     "number"
+    ],
+    "home_coach.name": [
+     "string"
+    ],
+    "home_coach.short_name": [
+     "string"
+    ],
+    "home_coach.country": [
+     "string"
+    ],
+    "home_coach.tactical_profile": [
+     "string"
+    ],
+    "home_coach.preferred_formation": [
+     "string"
+    ],
+    "home_coach.pressing_intensity": [
+     "number"
+    ],
+    "home_coach.defensive_line": [
+     "string"
+    ],
+    "home_coach.top_styles": [
+     "array"
+    ],
+    "home_coach.top_styles[]": [
+     "string"
+    ],
+    "away_coach": [
+     "object"
+    ],
+    "away_coach.id": [
+     "number"
+    ],
+    "away_coach.name": [
+     "string"
+    ],
+    "away_coach.short_name": [
+     "string"
+    ],
+    "away_coach.country": [
+     "string"
+    ],
+    "away_coach.tactical_profile": [
+     "string"
+    ],
+    "away_coach.preferred_formation": [
+     "string"
+    ],
+    "away_coach.pressing_intensity": [
+     "number"
+    ],
+    "away_coach.defensive_line": [
+     "string"
+    ],
+    "away_coach.top_styles": [
+     "array"
+    ],
+    "away_coach.top_styles[]": [
+     "string"
+    ],
+    "referee_id": [
+     "number"
+    ],
+    "venue_id": [
+     "number"
+    ],
+    "event_date": [
+     "string"
+    ],
+    "status": [
+     "string"
+    ],
+    "replaced_by": [
+     "null"
+    ],
+    "round_number": [
+     "number"
+    ],
+    "round_name": [
+     "string"
+    ],
+    "group_name": [
+     "null"
+    ],
+    "stage": [
+     "string"
+    ],
+    "stage_name": [
+     "string"
+    ],
+    "round_label": [
+     "string"
+    ],
+    "period": [
+     "string"
+    ],
+    "current_minute": [
+     "null"
+    ],
+    "period_started_at": [
+     "null"
+    ],
+    "home_score": [
+     "null"
+    ],
+    "away_score": [
+     "null"
+    ],
+    "home_score_ht": [
+     "null"
+    ],
+    "away_score_ht": [
+     "null"
+    ],
+    "penalty_shootout": [
+     "null"
+    ],
+    "extra_time_score": [
+     "null"
+    ],
+    "is_local_derby": [
+     "boolean"
+    ],
+    "is_neutral_ground": [
+     "boolean"
+    ],
+    "travel_distance_km": [
+     "number"
+    ],
+    "weather": [
+     "object"
+    ],
+    "weather.code": [
+     "null"
+    ],
+    "weather.description": [
+     "null"
+    ],
+    "weather.wind_speed": [
+     "null"
+    ],
+    "weather.temperature_c": [
+     "null"
+    ],
+    "pitch_condition": [
+     "null"
+    ],
+    "attendance": [
+     "null"
+    ],
+    "live_websocket": [
+     "boolean"
+    ],
+    "websocket_plus": [
+     "boolean"
+    ],
+    "realtime_odds": [
+     "boolean"
+    ],
+    "highlights": [
+     "array"
+    ],
+    "head_to_head": [
+     "object"
+    ],
+    "head_to_head.total_matches": [
+     "number"
+    ],
+    "head_to_head.home_wins": [
+     "number"
+    ],
+    "head_to_head.draws": [
+     "number"
+    ],
+    "head_to_head.away_wins": [
+     "number"
+    ],
+    "head_to_head.home_goals": [
+     "number"
+    ],
+    "head_to_head.away_goals": [
+     "number"
+    ],
+    "head_to_head.avg_total_goals": [
+     "number"
+    ],
+    "head_to_head.home_win_rate": [
+     "number"
+    ],
+    "head_to_head.away_win_rate": [
+     "number"
+    ],
+    "head_to_head.recent_matches": [
+     "array"
+    ],
+    "head_to_head.recent_matches[]": [
+     "object"
+    ],
+    "head_to_head.recent_matches[].away": [
+     "string"
+    ],
+    "head_to_head.recent_matches[].date": [
+     "string"
+    ],
+    "head_to_head.recent_matches[].home": [
+     "string"
+    ],
+    "head_to_head.recent_matches[].score": [
+     "string"
+    ],
+    "head_to_head.recent_matches[].event_id": [
+     "number"
+    ],
+    "head_to_head.recent_matches[].away_score": [
+     "number"
+    ],
+    "head_to_head.recent_matches[].home_score": [
+     "number"
+    ],
+    "head_to_head.recent_matches[].away_team_id": [
+     "number"
+    ],
+    "head_to_head.recent_matches[].home_team_id": [
+     "number"
+    ],
+    "has_xg": [
+     "boolean"
+    ],
+    "previous_leg_event_id": [
+     "null"
+    ]
+   },
+   "venueName": null,
+   "venueCity": null
+  },
+  "availability/": {
+   "path": "/api/v2/events/656648/availability/",
+   "status": 200,
+   "bytes": 441,
+   "ms": 487,
+   "topKeys": [
+    "event_id",
+    "status",
+    "lineup_status",
+    "available",
+    "stat_keys",
+    "odds_markets"
+   ],
+   "pathCount": 18,
+   "cutByDepth": false,
+   "cutByCap": false,
+   "paths": {
+    "event_id": [
+     "number"
+    ],
+    "status": [
+     "string"
+    ],
+    "lineup_status": [
+     "string"
+    ],
+    "available": [
+     "object"
+    ],
+    "available.stats": [
+     "boolean"
+    ],
+    "available.lineups": [
+     "boolean"
+    ],
+    "available.incidents": [
+     "boolean"
+    ],
+    "available.shotmap": [
+     "boolean"
+    ],
+    "available.xg": [
+     "boolean"
+    ],
+    "available.momentum": [
+     "boolean"
+    ],
+    "available.average_positions": [
+     "boolean"
+    ],
+    "available.player_stats": [
+     "boolean"
+    ],
+    "available.prediction": [
+     "boolean"
+    ],
+    "available.broadcasts": [
+     "boolean"
+    ],
+    "available.odds": [
+     "boolean"
+    ],
+    "stat_keys": [
+     "array"
+    ],
+    "odds_markets": [
+     "array"
+    ],
+    "odds_markets[]": [
+     "string"
+    ]
+   },
+   "venueName": null,
+   "venueCity": null
+  },
+  "player-stats/": {
+   "path": "/api/v2/events/656648/player-stats/",
+   "status": 200,
+   "bytes": 47,
+   "ms": 242,
+   "topKeys": [
+    "event_id",
+    "count",
+    "player_stats"
+   ],
+   "pathCount": 3,
+   "cutByDepth": false,
+   "cutByCap": false,
+   "paths": {
+    "event_id": [
+     "number"
+    ],
+    "count": [
+     "number"
+    ],
+    "player_stats": [
+     "array"
+    ]
+   },
+   "venueName": null,
+   "venueCity": null
+  },
+  "box-score/": {
+   "path": "/api/v2/events/656648/box-score/",
+   "status": 404,
+   "bytes": 53,
+   "ms": 231,
+   "topKeys": [
+    "error",
+    "status",
+    "detail"
+   ],
+   "pathCount": 3,
+   "cutByDepth": false,
+   "cutByCap": false,
+   "paths": {
+    "error": [
+     "boolean"
+    ],
+    "status": [
+     "number"
+    ],
+    "detail": [
+     "string"
+    ]
+   },
+   "venueName": null,
+   "venueCity": null
+  },
+  "lineups/": {
+   "path": "/api/v2/events/656648/lineups/",
+   "status": 200,
+   "bytes": 6313,
+   "ms": 808,
+   "topKeys": [
+    "event_id",
+    "lineup_status",
+    "beta",
+    "lineups",
+    "unavailable_players",
+    "updated_at"
+   ],
+   "pathCount": 32,
+   "cutByDepth": true,
+   "cutByCap": false,
+   "paths": {
+    "event_id": [
+     "number"
+    ],
+    "lineup_status": [
+     "string"
+    ],
+    "beta": [
+     "boolean"
+    ],
+    "lineups": [
+     "object"
+    ],
+    "lineups.home": [
+     "object"
+    ],
+    "lineups.home.team_id": [
+     "number"
+    ],
+    "lineups.home.team_name": [
+     "string"
+    ],
+    "lineups.home.formation": [
+     "string"
+    ],
+    "lineups.home.confidence": [
+     "number"
+    ],
+    "lineups.home.players": [
+     "array"
+    ],
+    "lineups.home.players[]": [
+     "object"
+    ],
+    "lineups.home.substitutes": [
+     "array"
+    ],
+    "lineups.home.substitutes[]": [
+     "object"
+    ],
+    "lineups.away": [
+     "object"
+    ],
+    "lineups.away.team_id": [
+     "number"
+    ],
+    "lineups.away.team_name": [
+     "string"
+    ],
+    "lineups.away.formation": [
+     "string"
+    ],
+    "lineups.away.confidence": [
+     "number"
+    ],
+    "lineups.away.players": [
+     "array"
+    ],
+    "lineups.away.players[]": [
+     "object"
+    ],
+    "lineups.away.substitutes": [
+     "array"
+    ],
+    "lineups.away.substitutes[]": [
+     "object"
+    ],
+    "unavailable_players": [
+     "object"
+    ],
+    "unavailable_players.home": [
+     "array"
+    ],
+    "unavailable_players.away": [
+     "array"
+    ],
+    "unavailable_players.away[]": [
+     "object"
+    ],
+    "unavailable_players.away[].id": [
+     "number"
+    ],
+    "unavailable_players.away[].name": [
+     "string"
+    ],
+    "unavailable_players.away[].short_name": [
+     "string"
+    ],
+    "unavailable_players.away[].status": [
+     "string"
+    ],
+    "unavailable_players.away[].reason": [
+     "string"
+    ],
+    "updated_at": [
+     "string"
+    ]
+   },
+   "venueName": null,
+   "venueCity": null
+  },
+  "stats/": {
+   "path": "/api/v2/events/656648/stats/",
+   "status": 200,
+   "bytes": 515,
+   "ms": 515,
+   "topKeys": [
+    "event_id",
+    "stats",
+    "xg_estimated",
+    "shotmap",
+    "momentum",
+    "average_positions",
+    "xg_per_minute"
+   ],
+   "pathCount": 31,
+   "cutByDepth": false,
+   "cutByCap": false,
+   "paths": {
+    "event_id": [
+     "number"
+    ],
+    "stats": [
+     "object"
+    ],
+    "stats.home": [
+     "object"
+    ],
+    "stats.home.xg": [
+     "object"
+    ],
+    "stats.home.xg.actual": [
+     "null"
+    ],
+    "stats.home.xg.estimated": [
+     "null"
+    ],
+    "stats.home.ball_possession": [
+     "null"
+    ],
+    "stats.home.total_shots": [
+     "null"
+    ],
+    "stats.home.shots_on_target": [
+     "null"
+    ],
+    "stats.home.corner_kicks": [
+     "null"
+    ],
+    "stats.home.fouls": [
+     "null"
+    ],
+    "stats.home.yellow_cards": [
+     "null"
+    ],
+    "stats.home.red_cards": [
+     "null"
+    ],
+    "stats.home.offsides": [
+     "null"
+    ],
+    "stats.away": [
+     "object"
+    ],
+    "stats.away.xg": [
+     "object"
+    ],
+    "stats.away.xg.actual": [
+     "null"
+    ],
+    "stats.away.xg.estimated": [
+     "null"
+    ],
+    "stats.away.ball_possession": [
+     "null"
+    ],
+    "stats.away.total_shots": [
+     "null"
+    ],
+    "stats.away.shots_on_target": [
+     "null"
+    ],
+    "stats.away.corner_kicks": [
+     "null"
+    ],
+    "stats.away.fouls": [
+     "null"
+    ],
+    "stats.away.yellow_cards": [
+     "null"
+    ],
+    "stats.away.red_cards": [
+     "null"
+    ],
+    "stats.away.offsides": [
+     "null"
+    ],
+    "xg_estimated": [
+     "boolean"
+    ],
+    "shotmap": [
+     "array"
+    ],
+    "momentum": [
+     "array"
+    ],
+    "average_positions": [
+     "object"
+    ],
+    "xg_per_minute": [
+     "array"
+    ]
+   },
+   "venueName": null,
+   "venueCity": null
+  },
+  "pregame/": {
+   "path": "/api/v2/events/656648/pregame/",
+   "status": 404,
+   "bytes": 53,
+   "ms": 282,
+   "topKeys": [
+    "error",
+    "status",
+    "detail"
+   ],
+   "pathCount": 3,
+   "cutByDepth": false,
+   "cutByCap": false,
+   "paths": {
+    "error": [
+     "boolean"
+    ],
+    "status": [
+     "number"
+    ],
+    "detail": [
+     "string"
+    ]
+   },
+   "venueName": null,
+   "venueCity": null
+  },
+  "h2h/": {
+   "path": "/api/v2/events/656648/h2h/",
+   "status": 200,
+   "bytes": 2041,
+   "ms": 606,
+   "topKeys": [
+    "total_matches",
+    "home_wins",
+    "draws",
+    "away_wins",
+    "home_goals",
+    "away_goals",
+    "avg_total_goals",
+    "home_win_rate",
+    "away_win_rate",
+    "recent_matches"
+   ],
+   "pathCount": 20,
+   "cutByDepth": false,
+   "cutByCap": false,
+   "paths": {
+    "total_matches": [
+     "number"
+    ],
+    "home_wins": [
+     "number"
+    ],
+    "draws": [
+     "number"
+    ],
+    "away_wins": [
+     "number"
+    ],
+    "home_goals": [
+     "number"
+    ],
+    "away_goals": [
+     "number"
+    ],
+    "avg_total_goals": [
+     "number"
+    ],
+    "home_win_rate": [
+     "number"
+    ],
+    "away_win_rate": [
+     "number"
+    ],
+    "recent_matches": [
+     "array"
+    ],
+    "recent_matches[]": [
+     "object"
+    ],
+    "recent_matches[].away": [
+     "string"
+    ],
+    "recent_matches[].date": [
+     "string"
+    ],
+    "recent_matches[].home": [
+     "string"
+    ],
+    "recent_matches[].score": [
+     "string"
+    ],
+    "recent_matches[].event_id": [
+     "number"
+    ],
+    "recent_matches[].away_score": [
+     "number"
+    ],
+    "recent_matches[].home_score": [
+     "number"
+    ],
+    "recent_matches[].away_team_id": [
+     "number"
+    ],
+    "recent_matches[].home_team_id": [
+     "number"
+    ]
+   },
+   "venueName": null,
+   "venueCity": null
+  },
+  "venue": {
+   "path": "/api/v2/venues/3299/",
+   "status": 200,
+   "bytes": 251,
+   "ms": 186,
+   "topKeys": [
+    "id",
+    "name",
+    "city",
+    "country",
+    "country_code",
+    "capacity",
+    "latitude",
+    "longitude",
+    "pitch_length_m",
+    "pitch_width_m",
+    "built_year",
+    "home_team_id",
+    "competition_assignments"
+   ],
+   "pathCount": 13,
+   "cutByDepth": false,
+   "cutByCap": false,
+   "paths": {
+    "id": [
+     "number"
+    ],
+    "name": [
+     "string"
+    ],
+    "city": [
+     "string"
+    ],
+    "country": [
+     "string"
+    ],
+    "country_code": [
+     "string"
+    ],
+    "capacity": [
+     "number"
+    ],
+    "latitude": [
+     "null"
+    ],
+    "longitude": [
+     "null"
+    ],
+    "pitch_length_m": [
+     "null"
+    ],
+    "pitch_width_m": [
+     "null"
+    ],
+    "built_year": [
+     "null"
+    ],
+    "home_team_id": [
+     "null"
+    ],
+    "competition_assignments": [
+     "array"
+    ]
+   },
+   "venueName": "Estadio Ibercaja",
+   "venueCity": "Zaragoza"
+  }
+ },
+ "negativeControlStatus": 404,
+ "coverage": "calls made 21 of the declared budget 24; endpoints answered 200 14 of 18 asked (53 events listed)",
+ "rateHeaders": {},
+ "failures": []
+}

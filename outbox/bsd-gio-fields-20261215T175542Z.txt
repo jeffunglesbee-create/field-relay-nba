@@ -1,0 +1,28 @@
+bsd-gio-fields 2026-12-15T17:55:43.634Z
+calls made 21 of the declared budget 24; endpoints answered 200 14 of 18 asked (53 events listed)
+finished: {"id":215592,"league_id":2,"venue_id":37,"has_xg":true}  open: {"id":656648,"league_id":41,"venue_id":3299}  negative control HTTP 404
+rate headers: {}
+
+FINISHED
+  detail         HTTP 200 4327B paths 94  top: id,league_id,season_id,home_team_id,home_team,away_team_id,away_team,home_coach_id,away_coach_id,home_coach,away_coach,referee_id,venue_id,event_date,status,replaced_by,round_number,round_name,group_name,stage,stage_name,round_label,period,current_minute,period_started_at,home_score,away_score,home_score_ht,away_score_ht,penalty_shootout,extra_time_score,is_local_derby,is_neutral_ground,travel_distance_km,weather,pitch_condition,attendance,live_websocket,websocket_plus,realtime_odds,highlights,head_to_head,has_xg,previous_leg_event_id
+  availability/  HTTP 200 1303B paths 19  top: event_id,status,lineup_status,available,stat_keys,odds_markets
+  player-stats/  HTTP 200 86529B paths 96  top: event_id,count,player_stats
+  box-score/     HTTP 404 53B paths 3  top: error,status,detail
+  lineups/       HTTP 200 7048B paths 38 (depth-cut)  top: event_id,lineup_status,beta,lineups,unavailable_players,updated_at
+  stats/         HTTP 200 21912B paths 386 (depth-cut)  top: event_id,stats,xg_estimated,shotmap,momentum,average_positions,xg_per_minute
+  pregame/       HTTP 404 53B paths 3  top: error,status,detail
+  h2h/           HTTP 200 1974B paths 20  top: total_matches,home_wins,draws,away_wins,home_goals,away_goals,avg_total_goals,home_win_rate,away_win_rate,recent_matches
+  venue          HTTP 200 254B paths 13  top: id,name,city,country,country_code,capacity,latitude,longitude,pitch_length_m,pitch_width_m,built_year,home_team_id,competition_assignments  venue name: Estádio da Luz / Lisbon
+
+OPEN
+  detail         HTTP 200 3488B paths 88  top: id,league_id,season_id,home_team_id,home_team,away_team_id,away_team,home_coach_id,away_coach_id,home_coach,away_coach,referee_id,venue_id,event_date,status,replaced_by,round_number,round_name,group_name,stage,stage_name,round_label,period,current_minute,period_started_at,home_score,away_score,home_score_ht,away_score_ht,penalty_shootout,extra_time_score,is_local_derby,is_neutral_ground,travel_distance_km,weather,pitch_condition,attendance,live_websocket,websocket_plus,realtime_odds,highlights,head_to_head,has_xg,previous_leg_event_id
+  availability/  HTTP 200 441B paths 18  top: event_id,status,lineup_status,available,stat_keys,odds_markets
+  player-stats/  HTTP 200 47B paths 3  top: event_id,count,player_stats
+  box-score/     HTTP 404 53B paths 3  top: error,status,detail
+  lineups/       HTTP 200 6313B paths 32 (depth-cut)  top: event_id,lineup_status,beta,lineups,unavailable_players,updated_at
+  stats/         HTTP 200 515B paths 31  top: event_id,stats,xg_estimated,shotmap,momentum,average_positions,xg_per_minute
+  pregame/       HTTP 404 53B paths 3  top: error,status,detail
+  h2h/           HTTP 200 2041B paths 20  top: total_matches,home_wins,draws,away_wins,home_goals,away_goals,avg_total_goals,home_win_rate,away_win_rate,recent_matches
+  venue          HTTP 200 251B paths 13  top: id,name,city,country,country_code,capacity,latitude,longitude,pitch_length_m,pitch_width_m,built_year,home_team_id,competition_assignments  venue name: Estadio Ibercaja / Zaragoza
+
+controls held
