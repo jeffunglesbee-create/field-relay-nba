@@ -1,0 +1,93 @@
+{
+  "probed_at": "2026-12-15T05:57:12.461Z",
+  "ok": false,
+  "error": null,
+  "stage1_dictionary": {
+    "season_clubs": 20,
+    "dictionary_entries": 23,
+    "unmapped_this_season": [],
+    "entries_for_clubs_not_in_this_season": [
+      "BUR",
+      "WHU",
+      "WOL"
+    ],
+    "espn_abbreviations_observed": [
+      "ARS (Arsenal)",
+      "AVL (Aston Villa)",
+      "BHA (Brighton & Hove Albion)",
+      "BOU (AFC Bournemouth)",
+      "BRE (Brentford)",
+      "CHE (Chelsea)",
+      "COV (Coventry City)",
+      "CRY (Crystal Palace)",
+      "EVE (Everton)",
+      "FUL (Fulham)",
+      "HUL (Hull City)",
+      "IPS (Ipswich Town)",
+      "LEE (Leeds United)",
+      "LIV (Liverpool)",
+      "MAN (Manchester United)",
+      "MNC (Manchester City)",
+      "NEW (Newcastle United)",
+      "NFO (Nottingham Forest)",
+      "SUN (Sunderland)",
+      "TOT (Tottenham Hotspur)"
+    ]
+  },
+  "stage2_builder": {
+    "gameweek": 15,
+    "fixtures_built": 4,
+    "non_empty": 4,
+    "with_table_line": 4,
+    "with_wdl_triple": [],
+    "sample": "\n[FPL MATCH EVENTS]\nGoals: Lewis-Potter (BRE), Anthony (BRE)\nAssists: O.Dango (BRE), Yarmoliuk (BRE)\nYellow cards: J.Cuenca (FUL), Tete (FUL), Charles (FUL), Schade (BRE)\nSaves: Kelleher (BRE) 7, Leno (FUL) 2\nFPL bonus: Kelleher (BRE) +3, Anthony (BRE) +2, Lewis-Potter (BRE) +1\nTop BPS: Kelleher (BRE) 42, Anthony (BRE) 33, Lewis-Potter (BRE) 31\nLeague table: Fulham 16th on 0 points from 0 | Brentford 6th on 0 points from 0\n(FPL carries no goal timings — do not state minutes from this block.)"
+  },
+  "stage3_archive": {
+    "baseline": "2026-08-23T05:33:53Z",
+    "briefs_total": 20,
+    "briefs_governed": 20,
+    "briefs_predating_the_fix": 0,
+    "historical_findings": {
+      "cite_wdl": 0,
+      "banned_phrases": []
+    },
+    "cite_wdl": [
+      "game_recap_epl_401879207",
+      "game_recap_epl_401879208",
+      "game_recap_epl_401878745",
+      "game_recap_epl_401878746",
+      "game_recap_epl_401878742",
+      "game_recap_epl_401878743",
+      "game_recap_epl_401878744",
+      "game_recap_epl_401879206",
+      "game_recap_epl_401879209",
+      "game_recap_epl_401878748",
+      "game_recap_epl_401879214",
+      "game_recap_epl_401878747",
+      "game_recap_epl_401879211",
+      "game_recap_epl_401879215",
+      "game_recap_epl_401879216",
+      "game_recap_epl_401879213"
+    ],
+    "claim_minute": [
+      "game_recap_epl_401879207",
+      "game_recap_epl_401878745",
+      "game_recap_epl_401878746",
+      "game_recap_epl_401878742",
+      "game_recap_epl_401878744",
+      "game_recap_epl_401879206",
+      "game_recap_epl_401879209",
+      "game_recap_epl_401879214",
+      "game_recap_epl_401879211",
+      "game_recap_epl_401879215",
+      "game_recap_epl_401879216",
+      "game_recap_epl_401879213"
+    ],
+    "say_stalemate": [],
+    "banned_phrases": [
+      "game_recap_epl_401878748: secured the win"
+    ],
+    "note": null
+  },
+  "verdict": "FAIL — archived briefs cite a W-D-L record: game_recap_epl_401879207, game_recap_epl_401879208, game_recap_epl_401878745 | archived briefs claim a minute: game_recap_epl_401879207, game_recap_epl_401878745, game_recap_epl_401878746 | archived briefs use a banned phrase: game_recap_epl_401878748: secured the win"
+}
