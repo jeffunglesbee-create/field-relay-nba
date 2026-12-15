@@ -45,6 +45,11 @@ const MUTATIONS = [
   // The surface flag (2026-12-15). Declared from the G rows below, before any run.
   ['M20 a venue with no grass key reads outdoor again', [["typeof venueInfo?.grass === 'boolean' ? venueInfo.grass === false : null", 'venueInfo ? venueInfo.grass === false : null']], ['G10']],
   ['M21 the surface flag is read the wrong way round', [["venueInfo.grass === false : null", 'venueInfo.grass === true : null']], ['G11', 'G12']],
+  // The draw price (2026-12-15). Declared from the G rows below, before any run.
+  ['M22 the draw price is not read', [['const drawRaw = mlToProb(pickcenter.drawOdds?.moneyLine);', 'const drawRaw = null;']], ['G13']],
+  ['M23 a drawMoneyLine key ESPN does not send is read as a fallback', [['mlToProb(pickcenter.drawOdds?.moneyLine);', 'mlToProb(pickcenter.drawOdds?.moneyLine ?? pickcenter.drawMoneyLine);']], ['G15']],
+  ['M24 the draw price is read only for a short list of sports again', [['export function computeImpliedWinProb(pickcenter) {', 'export function computeImpliedWinProb(pickcenter, sport) {'], ['impliedWinProb: computeImpliedWinProb(pc),', 'impliedWinProb: computeImpliedWinProb(pc, g.sport),'],
+    ['const drawRaw = mlToProb(pickcenter.drawOdds?.moneyLine);', "const drawRaw = ['epl', 'laliga'].includes(sport) ? mlToProb(pickcenter.drawOdds?.moneyLine) : null;"]], ['G13']],
 ];
 
 function mutate() {
@@ -302,6 +307,19 @@ async function askSummary(leagues, game, answer) {
   });
   row('G11 grass false serves indoor true (the surface flag as it was read before)', () => assert.equal(venueOf({ fullName: 'Arena', grass: false }), true));
   row('G12 grass true serves indoor false', () => assert.equal(venueOf({ fullName: 'Ground', grass: true }), false));
+}
+{
+  const priced = (sport, pc) => assembleGioV1({ slateGame: { ...GAME, sport }, summaryResp: { pickcenter: [pc] }, assembledAt: '2026-12-15T00:00:00Z' }).market.impliedWinProb;
+  // By hand, not from the function: -150 is 150/250 = 0.6, +350 is 100/450 = 0.2222, +330 is 100/430 = 0.2326; their sum is 1.0548, so 0.569, 0.211 and 0.220, which sum to 1.
+  row('G13 a three-way market of a competition no sport list ever named (eflone) keeps its draw: away 0.569, home 0.211, draw 0.22', () => {
+    assert.deepEqual(priced('eflone', { awayTeamOdds: { moneyLine: -150 }, homeTeamOdds: { moneyLine: 350 }, drawOdds: { moneyLine: 330 } }), { away: 0.569, home: 0.211, draw: 0.22 });
+  });
+  row('G14 a two-way market (no draw price) is a two-way probability: -316 and +255 give 0.729 and 0.271, draw null', () => {
+    assert.deepEqual(priced('nba', { awayTeamOdds: { moneyLine: -316 }, homeTeamOdds: { moneyLine: 255 } }), { away: 0.729, home: 0.271, draw: null });
+  });
+  row('G15 only drawOdds.moneyLine is a draw price: a drawMoneyLine key (which ESPN did not send in 15 of 15 events) is not read', () => {
+    assert.equal(priced('epl', { awayTeamOdds: { moneyLine: -130 }, homeTeamOdds: { moneyLine: 380 }, drawMoneyLine: 265 }).draw, null);
+  });
 }
 const values = (p) => [['absent', null], ['empty', ''], ['present', PRESENT[p]]];
 let n = 0;

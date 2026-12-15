@@ -26,13 +26,16 @@ export function mlToProb(ml) {
   return n < 0 ? (-n) / (-n + 100) : 100 / (n + 100);
 }
 
-export function computeImpliedWinProb(pickcenter, sport) {
+// A three-way market carries a draw price at `drawOdds.moneyLine`: present in 15 of 15 soccer events across 15 competitions, absent in the NBA and NHL events (probed 2026-12-15,
+// outbox/espn-summary-gio-fields-20261215T170705Z.* in field-laboratory); `drawMoneyLine` was present in 0 of 15. The draw share is read from the price, not from a list of
+// sports: the list this replaced had 11 keys and left out eflchamp, eflone, efltwo and efltrophy, whose published draw price would have been dropped and the three-way market
+// served as a two-way probability that sums to 1.
+export function computeImpliedWinProb(pickcenter) {
   if (!pickcenter) return null;
   const awayRaw = mlToProb(pickcenter.awayTeamOdds?.moneyLine);
   const homeRaw = mlToProb(pickcenter.homeTeamOdds?.moneyLine);
   if (awayRaw == null || homeRaw == null) return null;
-  const isSoccer = ['epl', 'laliga', 'seriea', 'bundesliga', 'ligue1', 'mls', 'ucl', 'facup', 'eflcup', 'europa', 'conference'].includes(sport);
-  const drawRaw = isSoccer ? mlToProb(pickcenter.drawOdds?.moneyLine ?? pickcenter.drawMoneyLine) : null;
+  const drawRaw = mlToProb(pickcenter.drawOdds?.moneyLine);
   const total = awayRaw + homeRaw + (drawRaw ?? 0);
   if (total <= 0) return null;
   const round3 = v => Math.round((v / total) * 1000) / 1000;
@@ -153,7 +156,7 @@ export function assembleGioV1({
         away: pc.awayTeamOdds?.moneyLine ?? null,
         home: pc.homeTeamOdds?.moneyLine ?? null,
       },
-      impliedWinProb: computeImpliedWinProb(pc, g.sport),
+      impliedWinProb: computeImpliedWinProb(pc),
     } : null,
     leaders: extractLeaders(summaryResp),
     context: {
