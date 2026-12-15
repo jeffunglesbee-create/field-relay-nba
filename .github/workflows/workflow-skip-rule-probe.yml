@@ -1,0 +1,60 @@
+name: Workflow skip rule (live proof)
+
+# What GitHub does to the steps after a failed `if: always()` step, observed on a runner instead of modelled.
+#
+# scripts/check-doc-checks-always-run.py models the rule: a failure skips each later step that lacks always(); an always() step
+# still runs; and a step with NO `if` is skipped after any failure even when an always() step ran in between, because its
+# implicit `if: success()` reads the whole job. deploy.yml's gate steps carry always() so that one red gate cannot hide the
+# others, and its `wrangler deploy` step carries nothing, so a red gate must still stop the deploy. That last clause is the one a
+# wrong model would make dangerous, so it is read here.
+#
+# Dispatch-only, no secrets, no writes. The `subject` job fails on purpose and is `continue-on-error`, so the run is green exactly
+# when the `judge` job reads this pattern from the GitHub API:
+#
+#   P1 success   an ordinary step before the failure
+#   P2 failure   always(), fails on purpose
+#   P3 success   always(), runs after the failure
+#   P4 skipped   no `if`, the deploy step's shape
+#   P5 skipped   no `if`, the shape of every step after it
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  subject:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    continue-on-error: true
+    steps:
+      - name: P1 an ordinary step before the failure
+        run: echo "P1 ran"
+      - name: P2 carries always() and fails on purpose
+        if: always()
+        run: exit 1
+      - name: P3 carries always() and runs after the failure
+        if: always()
+        run: echo "P3 ran after P2 failed"
+      - name: P4 has no if, as the deploy step has none
+        run: echo "P4 must not run"
+      - name: P5 has no if, as the steps after the deploy step have none
+        run: echo "P5 must not run"
+
+  judge:
+    needs: subject
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: The subject's steps read as the rule says
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/jobs" \
+            --jq '.jobs[] | select(.name == "subject") | .steps[] | select(.name | test("^P[0-9] ")) | "\(.name[0:2]) \(.conclusion)"' > got.txt
+          printf 'P1 success\nP2 failure\nP3 success\nP4 skipped\nP5 skipped\n' > want.txt
+          echo "observed:"; cat got.txt
+          echo "expected:"; cat want.txt
+          diff -u want.txt got.txt
