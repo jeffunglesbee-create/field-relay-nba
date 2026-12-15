@@ -116,14 +116,16 @@ jobs:
             if [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
               NEW=$(find outbox -name '*.md' -type f 2>/dev/null | sort)
             else
-              NEW=$(git diff --name-only --diff-filter=A "$BEFORE" HEAD -- 'outbox/*.md' 2>/dev/null || echo "")
-              # This path uploads ADDED files only. A doc edited after its first
-              # upload never reaches Drive, and the ledger path skips it too (its
-              # basename is already recorded). Say so, instead of staying silent:
+              # Added AND modified files. This path used to select added files
+              # only, so a doc edited after its first upload stayed stale in
+              # Drive (the ledger path skips it too: its basename is already
+              # recorded). Owner's choice A, 2026-12-15: every revision is
+              # uploaded as a new Drive file. The Apps Script creates one file
+              # per POST and cannot update one in place (that is option B), so
+              # the upload step puts the commit in the revision's title.
               # docs/CC-CMD-2026-12-05-revised-outbox-docs-never-reach-drive.md
-              for f in $(git diff --name-only --diff-filter=M "$BEFORE" HEAD -- 'outbox/*.md' 2>/dev/null || true); do
-                echo "::warning file=$f::edited outbox doc NOT uploaded to Drive (push path uploads added files only). Dispatch with file_pattern=$(basename "$f")"
-              done
+              NEW=$(git diff --name-only --diff-filter=AM "$BEFORE" HEAD -- 'outbox/*.md' 2>/dev/null || echo "")
+              git diff --name-only --diff-filter=M "$BEFORE" HEAD -- 'outbox/*.md' > /tmp/revised.txt 2>/dev/null || true
             fi
           fi
 
@@ -168,6 +170,9 @@ jobs:
             [ -z "$FILE" ] && continue
             TITLE=$(head -1 "$FILE" | sed 's/^# //')
             [ -z "$TITLE" ] && TITLE=$(basename "$FILE" .md)
+            # A revision is a new Drive file, and two files with one title
+            # cannot be told apart. Only the push path writes /tmp/revised.txt.
+            grep -qxF "$FILE" /tmp/revised.txt 2>/dev/null && TITLE="$TITLE — rev ${GITHUB_SHA:0:7}"
             echo "Uploading: $FILE"
 
             RESULT=$(python3 /tmp/upload.py "$APPS_SCRIPT_URL" "$APPS_SCRIPT_SECRET" "$TITLE" "$FOLDER" "$FILE")
