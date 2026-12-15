@@ -39,7 +39,7 @@ const badRes = await handleV2GioRoute({
   ctx: {},
   request: null,
   v2Leagues: {},
-  fetchV2Games: async () => new Response('{}', { status: 200 }),
+  handleV2Games: async () => new Response('{}', { status: 200 }),
   corsHeaders: {},
 });
 assert.equal(badRes.status, 400);

@@ -3,7 +3,7 @@
  * v2-gio-live-verify.mjs — is GET /v2/gio live on the DEPLOYED relay?
  * docs/CC-CMD-2026-12-14-v2-gio-route.md, "Live verification" (Rule 89: the artifact for the deploy of 2026-12-15).
  *
- * The request carries NO query string, on purpose. With sport, date and event the route calls fetchV2Games,
+ * The request carries NO query string, on purpose. With sport, date and event the route calls handleV2Games,
  * which for soccer charges the Odds API and for NBA/NHL enqueues briefs. Without them handleV2GioRoute answers
  * 400 before any fetch, so this request spends nothing and writes nothing. The URL is a constant: nothing a
  * dispatcher can type reaches it.

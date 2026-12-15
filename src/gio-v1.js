@@ -151,7 +151,7 @@ export function assembleGioV1({
   };
 }
 
-export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, fetchV2Games, corsHeaders }) {
+export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, handleV2Games, corsHeaders }) {
   const sportParam = url.searchParams.get('sport');
   const date = url.searchParams.get('date');
   const event = url.searchParams.get('event');
@@ -167,7 +167,7 @@ export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, fetc
   const v2Url = new URL(url.toString());
   v2Url.pathname = '/v2/games';
   v2Url.search = `?sport=${encodeURIComponent(sport)}&date=${encodeURIComponent(date)}`;
-  const slateRes = await fetchV2Games(v2Url, env, ctx, request);
+  const slateRes = await handleV2Games(v2Url, env, ctx, request);
   if (!slateRes.ok) {
     return new Response(JSON.stringify({ ok: false, error: `upstream v2/games ${slateRes.status}`, sport, date, event }), {
       status: 502,
