@@ -42,5 +42,6 @@ The sandbox cannot reach the relay, `probe_relay_route` does not list `/v2/gio`,
 - **"Besides the text"** (the type of the brief): `context.briefType` is served beside `context.brief`. The route also read its brief by a query of its own
   (`game_id = <event id> ORDER BY updated_at DESC`) that disagreed with `GET /context/game/{id}` for event 401910098 (a `game_live` text of a final game, 409 characters, against the `game_brief`, 510),
   so it now reads through `findBriefs`, the function `/context/game` uses, and takes `gameBriefs[0]`. The game row's `note` (an event or venue label) is no longer a fallback for `brief`.
-- **"Serve from the relay"**: this route is that. What is left is the consumer (the client's Story Portal block reads `/v2/gio`), STAGED in the session doc with its unblock criteria.
+- **"Serve from the relay"**: this route is that. What was left, the consumer (the client's Story Portal block reads `/v2/gio`), is built: `jubilant-bassoon` `prototype.html` `renderPortalGio`, `docs/CC-CMD-2026-12-14-prototype-gio-and-baseline.md` there ("Update 2026-12-15"). Its two remaining STAGED steps are in that repository's session doc.
+- **Done condition met, 2026-12-15 11:07Z** (deploy run 49519220661 `success`; field-laboratory `v2-gio-capture` run 49525786640): the deployed route serves the 510-character `game_brief` of event 401910098 with `context.briefType` `"game_brief"`, `check-gio-live PASS`, `/v2/gio` and `/context/game` agree (`TWO ROUTES AGREE ON THE BRIEF: true`). Details: `outbox/cc-session-2026-12-15-gio-brief-type.md`, "RESULT".
 

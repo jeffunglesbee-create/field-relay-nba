@@ -12,6 +12,13 @@ The deployed `GET /v2/gio?sport=nba&date=2026-12-13&event=401910098` serves `con
 `/context/game/NBA_2026-12-13_e401910098` lists first) and `context.briefType` equal to `"game_brief"`, read by a runner and asserted by `node -e`. Before: 409 characters, no `briefType`
 (`outbox/v2-gio-401910098-20261215T102625Z.txt` in field-laboratory, run 49518478301).
 
+## RESULT: the done condition is met (read 2026-12-15 11:07Z)
+
+Deploy RELAY Worker run 49519220661 (head `135c502`): `success`, 197 of 197 steps, 0 failed (deploy step 161 `success`).
+field-laboratory `v2-gio-capture` run 49525786640 asked the deployed Worker; evidence `outbox/v2-gio-401910098-20261215T110713Z.{json,txt,context.json}` there:
+`GET /v2/gio?sport=nba&date=2026-12-13&event=401910098`: HTTP 200, 1996 bytes; `context.brief` 510 characters, `context.briefType` `"game_brief"`; `provenance.sources` `{"slate":"ok","context":"ok","summary":"ok"}`;
+`check-gio-live PASS`; `/context/game/NBA_2026-12-13_e401910098` `gameBriefs[0]` 510 characters, type `"game_brief"`; `TWO ROUTES AGREE ON THE BRIEF: true`. Before: 409 characters, no `briefType`.
+
 ## What was read, and from where (Rule 73; D1 read-only through the Cloudflare connector, 2026-12-15 ~10:20 UTC)
 
 - `briefs` has `updated_at` (nullable), `game_id`, `brief_type`; `regular_season_games` has every column the route selects. The queries were valid, so this was not a column error.
@@ -39,5 +46,6 @@ The deployed `GET /v2/gio?sport=nba&date=2026-12-13&event=401910098` serves `con
 
 ## STAGED (Rule 63, Rule 74)
 
-The route has no client caller. The client's `#portalGioBox` (`prototype.html`, `updatePortalGio`) assembles its own block from `/espn-summary` and `/context/game/{id}`.
-Unblocked when: the client reads `GET /v2/gio` and renders `context.briefType` (ATOMIC-A: this deploy first). Verify: `grep -n "v2/gio" prototype.html` prints the call.
+SUPERSEDED the same day: the route has a client caller now. `jubilant-bassoon` `prototype.html` `renderPortalGio` reads `GET /v2/gio` and renders `context.briefType` beside the brief (ATOMIC-A: this deploy first, then the client).
+Its record: `jubilant-bassoon` `outbox/cc-session-2026-12-15-prototype-gio-from-relay.md`. Still STAGED there, each with its unblock: the page against this route on a runner (`prototype-gio-check.yml`, `live=true`), and the block on the live site (a `deploy-gate.yml` dispatch, the owner's call).
+Verify: `grep -n "v2/gio" prototype.html` in that repository prints the call.
