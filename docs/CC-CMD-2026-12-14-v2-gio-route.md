@@ -29,3 +29,9 @@ The sandbox cannot reach the relay, `probe_relay_route` does not list `/v2/gio`,
 - Dispatch: `gh api -X POST repos/jeffunglesbee-create/field-relay-nba/actions/workflows/v2-gio-live-verify.yml/dispatches -f ref=main`
 
 **Done condition:** the artifact reads `"ok": false` (status 403 or 404) before the deploy of the push that carries these fixes and `"ok": true` after it. Both readings are recorded in `outbox/cc-session-2026-12-04-window-fingerprint.md`, section 25.
+
+## 5. Open (Rule 74): nothing runs `scripts/check-gio-v1.mjs`
+- **Measured 2026-12-15 (Rule 73), after a message from another session said so:** `git grep -n check-gio-v1 origin/main -- .github package.json` prints nothing. The route's unit test is in no workflow and no `package.json`, so a change to `src/gio-v1.js` is not exercised by CI. The parameter changes of 2026-12-15 were checked only by the 36-request differential, run locally.
+- **Said by that session, not verified by me:** it holds an expanded request table for the script (29 rows plus a `--mutate` mode, 6 of 6 mutants caught) and will push it, scripts-only. Nothing in this section depends on its numbers.
+- **Unblocked when** that table is on `main` and the owner says yes to one `guards.yml` step: `node scripts/check-gio-v1.mjs && node scripts/check-gio-v1.mjs --mutate`, carrying `if: always()` (`scripts/check-doc-checks-always-run.py` requires it). **Verify (Rule 89):** that guard prints `COVERAGE: 84 of 84` and the next `Repo guards` run lists the step as `success`.
+- **Also open, the owner's:** a request with `sport`, `date` and `event` is the only way to read the assembled object live. Its cost on the NFL path of `handleV2Games` is unmeasured here; the Odds API and brief paths are the two named in section 4. Any read that can spend needs the owner's explicit number.
