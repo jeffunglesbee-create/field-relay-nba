@@ -7,6 +7,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { total } from './lib/summary-invariants.mjs';
 
 const RELAY_BASE = process.env.RELAY_BASE || 'https://field-relay-nba.jeffunglesbee.workers.dev';
 
@@ -89,10 +90,18 @@ async function d1Select(sql) {
   return normalizeRows(body);
 }
 
+// A row with no numeric total_rows is a finding about the response, never a zero
+// (scripts/lib/summary-invariants.mjs total(); scripts/check-aggregate-launders-unknowns.mjs).
+function sumTotalRows(rows, label) {
+  const t = total(rows, 'total_rows');
+  if (t.skipped !== 0) throw new Error(`${label}: ${t.skipped} of ${rows.length} row(s) have no numeric total_rows`);
+  return t.sum;
+}
+
 export function buildCensusSummary({ regular_season_by_sport, postseason_by_sport, cbb_summary, briefs_by_sport_type, ts }) {
-  const regTotal = regular_season_by_sport.reduce((acc, r) => acc + Number(r.total_rows || 0), 0);
-  const postTotal = postseason_by_sport.reduce((acc, r) => acc + Number(r.total_rows || 0), 0);
-  const briefsTotal = briefs_by_sport_type.reduce((acc, r) => acc + Number(r.total_rows || 0), 0);
+  const regTotal = sumTotalRows(regular_season_by_sport, 'regular_season_by_sport');
+  const postTotal = sumTotalRows(postseason_by_sport, 'postseason_by_sport');
+  const briefsTotal = sumTotalRows(briefs_by_sport_type, 'briefs_by_sport_type');
   return {
     schema: 'field.archive_census.v1',
     measuredAt: ts,
@@ -130,6 +139,19 @@ function runSelfTest() {
   assert.equal(summary.totals.postseason_games, 12);
   assert.equal(summary.totals.cbb_games, 400);
   assert.equal(summary.totals.briefs, 80);
+
+  // A row with no numeric total_rows is a finding about the response, never a zero.
+  const noRows = { postseason_by_sport: [], cbb_summary: [], briefs_by_sport_type: [], ts: '2026-12-14T18:25:00Z' };
+  assert.throws(
+    () => buildCensusSummary({ ...noRows, regular_season_by_sport: [{ sport: 'NBA' }] }),
+    /regular_season_by_sport: 1 of 1 row\(s\) have no numeric total_rows/,
+  );
+  assert.throws(
+    () => buildCensusSummary({ ...noRows, regular_season_by_sport: [], briefs_by_sport_type: [{ sport: 'NBA', total_rows: null }] }),
+    /briefs_by_sport_type: 1 of 1 row\(s\) have no numeric total_rows/,
+  );
+  // ... and a table with no rows at all is a real zero.
+  assert.equal(buildCensusSummary({ ...noRows, regular_season_by_sport: [] }).totals.regular_season_games, 0);
   console.log('archive-coverage-census self-test PASS (read-only SQL + summary assertions)');
 }
 
