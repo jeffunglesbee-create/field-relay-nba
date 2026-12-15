@@ -1,0 +1,8 @@
+6 of 6 selected games answered 200 on both endpoints; 87 games on the scoreboard; states NOT captured: live
+  2026020535 OFF: landing 200 right-rail 200
+  2026020534 OFF: landing 200 right-rail 200
+  2026020533 OFF: landing 200 right-rail 200
+  2026020532 OFF: landing 200 right-rail 200
+  2026020531 OFF: landing 200 right-rail 200
+  2026020536 FUT: landing 200 right-rail 200
+capture held
