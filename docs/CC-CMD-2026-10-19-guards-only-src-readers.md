@@ -85,3 +85,30 @@ The six left are:
 
 - No change to `src/` behaviour.
 - Do not loosen any guard to make it fit the deploy path.
+
+## Addendum 2026-12-15 (BUILD-ON-A): the census at HEAD prints twelve steps, and the newest is the `/v2/gio` check
+
+The census above, re-run at `8d98e56` (TASK 0, item 1: "the list may have changed"), prints **twelve** steps, not six. In printed order:
+
+```
+the relay's gates read the secret from env and fail closed
+NHL leaders probe - it runs against a stub vendor, its controls can fail, and the mutants turn it red
+no out-of-scope vendor is back in the relay
+a route claims no host from a function it does not call
+The dead-pair ledger can fail, and nothing re-buys a pair that cannot pay
+A re-bought pair keeps both purchases in the spend the watches subtract
+The on-ice reconstruction still refuses what contradicts situationCode
+The hockey WP scorer still refuses what it cannot read
+the BSD frame check's self-test and mutations pass (the census itself runs in bsd-frame-census.yml)
+the BSD WS recorder fails when it is broken on purpose
+the vendor watch judges the window, not the UTC day
+GET /v2/gio asks for sport, date and event, in every combination, and the check can fail
+```
+
+The last is new. `scripts/check-gio-v1.mjs` (the `/v2/gio` request table and its six mutants; it imports `src/gio-v1.js`) was added to `guards.yml` on 2026-12-15 (`8d98e56`) on the owner's "yes" to one `guards.yml` step, and `deploy.yml` does not carry it (`git grep -n check-gio-v1 -- .github` names `guards.yml` only). The other eleven were not examined in that session; TASK 0, item 2 is still open for them.
+
+- **Measured 2026-12-15 (Rule 73), from the push history:** `c2d119e` touched only `src/index.js`. The runs that push started are `Deploy RELAY Worker` and `cbb archive on a real SQL engine`; no `Repo guards` run. A push that touches only `src/` therefore starts a deploy without the new step.
+- **TASK 0, item 2, done for the new step (tree `05cf800`):** `rc` 0 in 1.03 s under `bash -e` on a fresh clone with no `node_modules`. `grep -n -E 'fetch\(|curl|https?://|git ' scripts/check-gio-v1.mjs` finds the `spawnSync` of `process.execPath` (the mutation mode's own runs) and the stub URLs `example.com` and `relay.example`, no network call and no git use; `src/gio-v1.js` has no imports.
+- **TASK 1, applied to the new step:** it runs offline and fast, so the recommended copy is one step in `deploy.yml` before "Deploy to Cloudflare Workers", as `check-v2-games-final-word.mjs` is carried in both workflows. Not done: `deploy.yml` is the sole deploy path (Rule 39) and the owner's "yes" named `guards.yml` only. `docs/CC-CMD-2026-12-15-deploy-gates-report-all-reds.md` Task 1 landed as `491d303` (06:19Z), so the copy carries `if: always()` like the other 157 pre-deploy gates, and `scripts/check-doc-checks-always-run.py` requires it (rule D1).
+- **Unblock (Rule 74):** the owner says yes to that one `deploy.yml` step. **Verify (Rule 89):** `git grep -n check-gio-v1 -- .github` names `guards.yml` and `deploy.yml`, and the next `Deploy RELAY Worker` run on a push that touches `src/` lists the step `success`.
+- **A count in two places is stale:** the `guards.yml` header ("six other src-reading guards") and the comment above the new step ("the same gap for six other guards") both repeat this document's 2026-10-19 count. Both are literally true of what this document recorded then; neither is the HEAD count.
