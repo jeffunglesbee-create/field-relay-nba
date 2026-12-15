@@ -1,0 +1,423 @@
+{
+ "task": "Task 3 of docs/CC-CMD-2026-12-15-deploy-gates-report-all-reds.md: what GitHub does to a job's steps when its run is cancelled by hand",
+ "session_doc": "outbox/cc-session-2026-12-04-window-fingerprint.md, section 26",
+ "workflow": ".github/workflows/workflow-cancel-rule-probe.yml (9b6e4768; the sleep_seconds input, cf461c8c)",
+ "method": {
+  "dispatch": "gh api -X POST repos/jeffunglesbee-create/field-relay-nba/actions/workflows/workflow-cancel-rule-probe.yml/dispatches -f ref=main   (second form adds: -f 'inputs[sleep_seconds]=20')",
+  "wait_then_cancel": "poll gh api repos/jeffunglesbee-create/field-relay-nba/actions/runs/RUN_ID/jobs until the named step is in_progress, then: gh api -X POST repos/jeffunglesbee-create/field-relay-nba/actions/runs/RUN_ID/cancel  (HTTP 202 both times)",
+  "read": "gh api repos/jeffunglesbee-create/field-relay-nba/actions/runs/RUN_ID/jobs   (every step's status, conclusion, started_at, completed_at, as in the tables below)",
+  "controller": "a scratch shell script that issues those three calls; it is not committed, and the calls above are what it ran"
+ },
+ "runs": {
+  "first_form": {
+   "form": "first",
+   "sleep_seconds": 40,
+   "run": {
+    "id": 49478839922,
+    "html_url": "https://github.com/jeffunglesbee-create/field-relay-nba/actions/runs/49478839922",
+    "name": "Workflow cancel rule (live proof)",
+    "event": "workflow_dispatch",
+    "head_sha": "9b6e47689035606fac0a7df42a5a7304540727e5",
+    "status": "completed",
+    "conclusion": "cancelled",
+    "created_at": "2026-12-15T06:23:30Z",
+    "updated_at": "2026-12-15T06:44:02Z"
+   },
+   "job": {
+    "name": "subject",
+    "status": "completed",
+    "conclusion": "cancelled",
+    "started_at": "2026-12-15T06:38:50Z",
+    "completed_at": "2026-12-15T06:44:01Z"
+   },
+   "cancel_requested_at": "2026-12-15T06:39:00Z",
+   "step_in_progress_when_the_cancel_was_sent": "K2 (an ordinary step, no if)",
+   "status_of_that_step_just_before": "in_progress",
+   "seconds_from_cancel_request_to_job_completed": 301.0,
+   "steps": [
+    {
+     "number": 1,
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-15T06:38:50Z",
+     "completed_at": "2026-12-15T06:38:50Z",
+     "seconds": 0.0,
+     "started_after_cancel_s": -10.0,
+     "completed_after_cancel_s": -10.0
+    },
+    {
+     "number": 2,
+     "name": "K1 an ordinary step before the long one",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-15T06:38:50Z",
+     "completed_at": "2026-12-15T06:38:50Z",
+     "seconds": 0.0,
+     "started_after_cancel_s": -10.0,
+     "completed_after_cancel_s": -10.0
+    },
+    {
+     "number": 3,
+     "name": "K2 an ordinary long step; the run is cancelled while it runs",
+     "status": "completed",
+     "conclusion": "cancelled",
+     "started_at": "2026-12-15T06:38:50Z",
+     "completed_at": "2026-12-15T06:39:14Z",
+     "seconds": 24.0,
+     "started_after_cancel_s": -10.0,
+     "completed_after_cancel_s": 14.0
+    },
+    {
+     "number": 4,
+     "name": "K3 carries !cancelled(), the alternative to always()",
+     "status": "completed",
+     "conclusion": "skipped",
+     "started_at": "2026-12-15T06:39:14Z",
+     "completed_at": "2026-12-15T06:39:14Z",
+     "seconds": 0.0,
+     "started_after_cancel_s": 14.0,
+     "completed_after_cancel_s": 14.0
+    },
+    {
+     "number": 5,
+     "name": "K4 carries always() and sleeps 40 seconds",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-15T06:39:14Z",
+     "completed_at": "2026-12-15T06:39:54Z",
+     "seconds": 40.0,
+     "started_after_cancel_s": 14.0,
+     "completed_after_cancel_s": 54.0
+    },
+    {
+     "number": 6,
+     "name": "K5 carries always() and sleeps 40 seconds",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-15T06:39:54Z",
+     "completed_at": "2026-12-15T06:40:34Z",
+     "seconds": 40.0,
+     "started_after_cancel_s": 54.0,
+     "completed_after_cancel_s": 94.0
+    },
+    {
+     "number": 7,
+     "name": "K6 carries always() and sleeps 40 seconds",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-15T06:40:34Z",
+     "completed_at": "2026-12-15T06:41:14Z",
+     "seconds": 40.0,
+     "started_after_cancel_s": 94.0,
+     "completed_after_cancel_s": 134.0
+    },
+    {
+     "number": 8,
+     "name": "K7 carries always() and sleeps 40 seconds",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-15T06:41:14Z",
+     "completed_at": "2026-12-15T06:41:54Z",
+     "seconds": 40.0,
+     "started_after_cancel_s": 134.0,
+     "completed_after_cancel_s": 174.0
+    },
+    {
+     "number": 9,
+     "name": "K8 carries always() and sleeps 40 seconds",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-15T06:41:54Z",
+     "completed_at": "2026-12-15T06:42:34Z",
+     "seconds": 40.0,
+     "started_after_cancel_s": 174.0,
+     "completed_after_cancel_s": 214.0
+    },
+    {
+     "number": 10,
+     "name": "K9 carries always() and sleeps 40 seconds",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-15T06:42:34Z",
+     "completed_at": "2026-12-15T06:43:14Z",
+     "seconds": 40.0,
+     "started_after_cancel_s": 214.0,
+     "completed_after_cancel_s": 254.0
+    },
+    {
+     "number": 11,
+     "name": "K10 carries always() and sleeps 40 seconds",
+     "status": "in_progress",
+     "conclusion": null,
+     "started_at": "2026-12-15T06:43:14Z",
+     "completed_at": null,
+     "seconds": null,
+     "started_after_cancel_s": 254.0,
+     "completed_after_cancel_s": null
+    },
+    {
+     "number": 12,
+     "name": "K11 carries always() and sleeps 40 seconds",
+     "status": "pending",
+     "conclusion": null,
+     "started_at": null,
+     "completed_at": null,
+     "seconds": null,
+     "started_after_cancel_s": null,
+     "completed_after_cancel_s": null
+    },
+    {
+     "number": 13,
+     "name": "K12 carries always() and sleeps 40 seconds",
+     "status": "pending",
+     "conclusion": null,
+     "started_at": null,
+     "completed_at": null,
+     "seconds": null,
+     "started_after_cancel_s": null,
+     "completed_after_cancel_s": null
+    },
+    {
+     "number": 14,
+     "name": "K13 carries always() and sleeps 40 seconds",
+     "status": "pending",
+     "conclusion": null,
+     "started_at": null,
+     "completed_at": null,
+     "seconds": null,
+     "started_after_cancel_s": null,
+     "completed_after_cancel_s": null
+    },
+    {
+     "number": 15,
+     "name": "K14 has no if, as the deploy step has none",
+     "status": "pending",
+     "conclusion": null,
+     "started_at": null,
+     "completed_at": null,
+     "seconds": null,
+     "started_after_cancel_s": null,
+     "completed_after_cancel_s": null
+    }
+   ]
+  },
+  "second_form": {
+   "form": "second",
+   "sleep_seconds": 20,
+   "run": {
+    "id": 49482201219,
+    "html_url": "https://github.com/jeffunglesbee-create/field-relay-nba/actions/runs/49482201219",
+    "name": "Workflow cancel rule (live proof)",
+    "event": "workflow_dispatch",
+    "head_sha": "cf461c8c5ed0c29b7ff509a0a9d7cb3fdab454fd",
+    "status": "completed",
+    "conclusion": "cancelled",
+    "created_at": "2026-12-15T06:47:13Z",
+    "updated_at": "2026-12-15T06:53:40Z"
+   },
+   "job": {
+    "name": "subject",
+    "status": "completed",
+    "conclusion": "cancelled",
+    "started_at": "2026-12-15T06:47:17Z",
+    "completed_at": "2026-12-15T06:53:40Z"
+   },
+   "cancel_requested_at": "2026-12-15T06:50:40Z",
+   "step_in_progress_when_the_cancel_was_sent": "K5 (an always() step)",
+   "status_of_that_step_just_before": "in_progress",
+   "seconds_from_cancel_request_to_job_completed": 180.0,
+   "steps": [
+    {
+     "number": 1,
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-15T06:47:18Z",
+     "completed_at": "2026-12-15T06:47:18Z",
+     "seconds": 0.0,
+     "started_after_cancel_s": -202.0,
+     "completed_after_cancel_s": -202.0
+    },
+    {
+     "number": 2,
+     "name": "K1 an ordinary step before the long one",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-15T06:47:18Z",
+     "completed_at": "2026-12-15T06:47:18Z",
+     "seconds": 0.0,
+     "started_after_cancel_s": -202.0,
+     "completed_after_cancel_s": -202.0
+    },
+    {
+     "number": 3,
+     "name": "K2 an ordinary long step; the run is cancelled while it runs",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-15T06:47:18Z",
+     "completed_at": "2026-12-15T06:50:18Z",
+     "seconds": 180.0,
+     "started_after_cancel_s": -202.0,
+     "completed_after_cancel_s": -22.0
+    },
+    {
+     "number": 4,
+     "name": "K3 carries !cancelled(), the alternative to always()",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-15T06:50:18Z",
+     "completed_at": "2026-12-15T06:50:18Z",
+     "seconds": 0.0,
+     "started_after_cancel_s": -22.0,
+     "completed_after_cancel_s": -22.0
+    },
+    {
+     "number": 5,
+     "name": "K4 carries always() and sleeps sleep_seconds seconds",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-15T06:50:18Z",
+     "completed_at": "2026-12-15T06:50:38Z",
+     "seconds": 20.0,
+     "started_after_cancel_s": -22.0,
+     "completed_after_cancel_s": -2.0
+    },
+    {
+     "number": 6,
+     "name": "K5 carries always() and sleeps sleep_seconds seconds",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-15T06:50:38Z",
+     "completed_at": "2026-12-15T06:50:58Z",
+     "seconds": 20.0,
+     "started_after_cancel_s": -2.0,
+     "completed_after_cancel_s": 18.0
+    },
+    {
+     "number": 7,
+     "name": "K6 carries always() and sleeps sleep_seconds seconds",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-15T06:50:58Z",
+     "completed_at": "2026-12-15T06:51:18Z",
+     "seconds": 20.0,
+     "started_after_cancel_s": 18.0,
+     "completed_after_cancel_s": 38.0
+    },
+    {
+     "number": 8,
+     "name": "K7 carries always() and sleeps sleep_seconds seconds",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-15T06:51:18Z",
+     "completed_at": "2026-12-15T06:51:38Z",
+     "seconds": 20.0,
+     "started_after_cancel_s": 38.0,
+     "completed_after_cancel_s": 58.0
+    },
+    {
+     "number": 9,
+     "name": "K8 carries always() and sleeps sleep_seconds seconds",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-15T06:51:38Z",
+     "completed_at": "2026-12-15T06:51:58Z",
+     "seconds": 20.0,
+     "started_after_cancel_s": 58.0,
+     "completed_after_cancel_s": 78.0
+    },
+    {
+     "number": 10,
+     "name": "K9 carries always() and sleeps sleep_seconds seconds",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-15T06:51:58Z",
+     "completed_at": "2026-12-15T06:52:18Z",
+     "seconds": 20.0,
+     "started_after_cancel_s": 78.0,
+     "completed_after_cancel_s": 98.0
+    },
+    {
+     "number": 11,
+     "name": "K10 carries always() and sleeps sleep_seconds seconds",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-15T06:52:18Z",
+     "completed_at": "2026-12-15T06:52:38Z",
+     "seconds": 20.0,
+     "started_after_cancel_s": 98.0,
+     "completed_after_cancel_s": 118.0
+    },
+    {
+     "number": 12,
+     "name": "K11 carries always() and sleeps sleep_seconds seconds",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-15T06:52:38Z",
+     "completed_at": "2026-12-15T06:52:58Z",
+     "seconds": 20.0,
+     "started_after_cancel_s": 118.0,
+     "completed_after_cancel_s": 138.0
+    },
+    {
+     "number": 13,
+     "name": "K12 carries always() and sleeps sleep_seconds seconds",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-15T06:52:58Z",
+     "completed_at": "2026-12-15T06:53:18Z",
+     "seconds": 20.0,
+     "started_after_cancel_s": 138.0,
+     "completed_after_cancel_s": 158.0
+    },
+    {
+     "number": 14,
+     "name": "K13 carries always() and sleeps sleep_seconds seconds",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-15T06:53:18Z",
+     "completed_at": "2026-12-15T06:53:38Z",
+     "seconds": 20.0,
+     "started_after_cancel_s": 158.0,
+     "completed_after_cancel_s": 178.0
+    },
+    {
+     "number": 15,
+     "name": "K14 has no if, as the deploy step has none",
+     "status": "completed",
+     "conclusion": "skipped",
+     "started_at": "2026-12-15T06:53:38Z",
+     "completed_at": "2026-12-15T06:53:38Z",
+     "seconds": 0.0,
+     "started_after_cancel_s": 178.0,
+     "completed_after_cancel_s": 178.0
+    },
+    {
+     "number": 16,
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-15T06:53:38Z",
+     "completed_at": "2026-12-15T06:53:38Z",
+     "seconds": 0.0,
+     "started_after_cancel_s": 178.0,
+     "completed_after_cancel_s": 178.0
+    }
+   ]
+  }
+ },
+ "observed": [
+  "A step with always() that is in flight when the cancel arrives is NOT interrupted: K5 completed `success` after 20 s (second form). An ordinary step in flight is: K2 ended `cancelled` 14 s after the request (first form).",
+  "always() steps after the request keep running: K4 to K9 (six of 40 s) completed `success` up to 254 s after it in the first form, and all of K6 to K13 (eight of 20 s) completed `success` up to 178 s after it in the second.",
+  "GitHub ended the job 301 seconds after the request (first form, once observed): the step in flight, K10, was left `in_progress` and K11 to K14 `pending`, and the job and run concluded `cancelled`. The second form finished inside that limit.",
+  "A step with `if: ${{ !cancelled() }}` was `skipped` after the request (K3, first form).",
+  "A step with NO `if`, the shape of the deploy step, was `skipped` after the request, with no step before it failed or cancelled (K14, second form: K1 to K13 all `success`). A cancel therefore cannot go on to run the deploy step once the gates finish.",
+  "The first form could not show K14 (never reached); the second could not show the 301-second limit (finished before it). Each answers the question the other leaves."
+ ],
+ "not_shown": [
+  "The limit of 301 seconds was seen once and was not varied; a second observation would show whether it is fixed.",
+  "Both runs were cancelled through the API (POST .../cancel). A cancel from the web page was not tried; it is expected to use the same call and was not measured.",
+  "deploy.yml itself was not cancelled, and cannot be without deploying production (a dispatch of it deploys)."
+ ]
+}

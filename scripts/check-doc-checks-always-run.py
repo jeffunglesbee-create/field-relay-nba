@@ -36,10 +36,15 @@ failed, and the deploy step is skipped. It was read on a runner, not assumed:
 purpose, P3 always() ran after it, P4 and P5 with no `if` were skipped, read from the Actions API). What it costs: a blocked
 deploy now runs all 157 gates, 38.2 minutes in run 49453016399, where the two blocked runs above took 30 minutes.
 
-WHAT THIS DOES NOT COVER. A cancelled run is NOT measured: the probe workflow cancels nothing, so what 157 always() steps do
-after a manual cancel, and whether the deploy step is then skipped, has not been read from a runner (Task 3 of the CC-CMD
-measures it). A step that needs an earlier step's output: none does today in either file (no pre-deploy step has an `id`, and
-none reads `steps.` or GITHUB_ENV), and one that did would belong in EXEMPT or DEPLOY_EXEMPT with that reason.
+A MANUAL CANCEL, read on a runner on 2026-12-15 (.github/workflows/workflow-cancel-rule-probe.yml, runs 49478839922 and
+49482201219; the step tables are in outbox/workflow-cancel-rule-probe-2026-12-15.json). An always() step in flight when the
+request arrives is not interrupted (it ended `success`), the always() steps after it keep running, and GitHub ended the job 301
+seconds after the request (seen once), leaving the step in flight `in_progress` and the rest `pending`. A `!cancelled()` step
+was skipped, and so was a step with no `if`, the deploy step's shape, with no step before it failed or cancelled. So a cancel
+does not stop the gates at once, and it still cannot deploy.
+
+WHAT THIS DOES NOT COVER. A step that needs an earlier step's output: none does today in either file (no pre-deploy step has an
+`id`, and none reads `steps.` or GITHUB_ENV), and one that did would belong in EXEMPT or DEPLOY_EXEMPT with that reason.
 
 Usage: python3 scripts/check-doc-checks-always-run.py [--file GUARDS_PATH] [--deploy-file DEPLOY_PATH] | --self-test
 Rule 90: the self-test deletes `if` from every run step of the REAL file, in memory, one step at a time, and replaces it with

@@ -1,0 +1,156 @@
+{
+ "task": "the owner's \"yes\" of 2026-12-15 to: put `if: always()` on the 157 pre-deploy gate steps in deploy.yml (the deploy step stays as it is, so one red still blocks the deploy), extend scripts/check-doc-checks-always-run.py to keep that true with a failing run first, and push both to main",
+ "session_doc": "outbox/cc-session-2026-12-04-window-fingerprint.md, section 26",
+ "cc_cmd": "docs/CC-CMD-2026-12-15-deploy-gates-report-all-reds.md (Task 1 BUILT, Task 3 BUILT and measured, Task 2 awaits the owner)",
+ "built_and_landed": {
+  "commits": [
+   {
+    "sha": "868365db",
+    "what": ".github/workflows/workflow-skip-rule-probe.yml: dispatch-only live proof of what GitHub does after a failed always() step"
+   },
+   {
+    "sha": "491d303b",
+    "what": "deploy.yml: `if: always()` on the 157 run steps before the deploy step (+ a nine-line comment); scripts/check-doc-checks-always-run.py: rules D1 and D2 and the deploy.yml half of its self-test; guards.yml: one comment sentence corrected"
+   },
+   {
+    "sha": "9b6e4768",
+    "what": ".github/workflows/workflow-cancel-rule-probe.yml: dispatch-only probe of a manual cancel"
+   },
+   {
+    "sha": "cf461c8c",
+    "what": "the cancel probe takes `sleep_seconds`, so a second form can finish inside GitHub's grace period"
+   }
+  ],
+  "deploy_yml_diff": "166 lines added, 0 removed: 157 `if: always()` and a 9-line comment; the parse differs from the old one only by that line on exactly the 157 run steps before the step with id wrangler_deploy (asserted by the editing script); nothing outside the deploy job's steps changed",
+  "no_src_no_deploy": "no file under src/, wrangler.toml or workers/ changed, so deploy.yml did not start; nothing was dispatched on it"
+ },
+ "probe_before_the_edit": {
+  "premise_always_on_a_gate_cannot_ship_a_failed_gate": {
+   "command": ".github/workflows/workflow-skip-rule-probe.yml, dispatched on main (gh api), judge job reads the steps from the Actions API",
+   "run": 49476867282,
+   "result": "success: P1 success, P2 (always(), exit 1) failure, P3 (always()) success, P4 and P5 (no `if`) skipped",
+   "correction": "my earlier text said always() on deploy.yml would let a failed gate deploy; that is true of the deploy step and false of the gates"
+  },
+  "premise_no_pre_deploy_gate_spends_or_calls_out": {
+   "command": "a marker scan (secrets., API_KEY, CLOUDFLARE, curl, wget, fetch(, wrangler , gh api, https://) over the 157 steps' run, env and with text",
+   "result": "5 of 158 pre-deploy steps hit: steps 2 to 4 (idempotent Cloudflare KV bootstraps, continue-on-error, first after checkout, run on every deploy already) and steps 120 and 139 (matched only on script names ending secrets.mjs); ODDS_API_KEY is in deploy.yml once, in a comment (line 1548), in no step"
+  },
+  "cost_measured": {
+   "all_157_gates": "38.2 minutes of the deploy job's 39.4 (run 49453016399, Actions API, job steps 3 to 159)",
+   "two_blocked_runs_of_2026_12_14": "runs 49363633826 and 49397023734: deploy job 30.2 and 30.1 minutes, both failed at job step 58 with 136 of 196 steps skipped",
+   "longest_gate": "job step 29, 22.6 minutes; median gate under one second; 5 gates over 60 s",
+   "deploy_runs_on_2026_12_14_utc": "five (49397023734 failure, 49363633826 failure, 49344709200 success, 49314754975 success by dispatch, 49183905891 failure); only the first two are claimed to have stopped at step 58"
+  }
+ },
+ "done_condition": {
+  "probe": "python3 scripts/check-doc-checks-always-run.py",
+  "red_first": "on the unchanged deploy.yml: exit 1, `COVERAGE: 0 of 157 pre-deploy run step(s) ... carry always()`, all 157 steps named (first 'Bootstrap KV namespace (field-push-subs)', last 'voice register exemplars stay in their sport'); --self-test exit 1, 70 of 71 (the one FAIL is the assertion on the real file)",
+  "green": "after the edit: exit 0, `COVERAGE: 84 of 84 run step(s) of guards.yml ...` and `COVERAGE: 157 of 157 pre-deploy run step(s) of deploy.yml carry always() (0 exempt); the deploy step (id wrangler_deploy) and the 34 step(s) after it cannot run after a failure`; --self-test 71 of 71",
+  "self_test_mutations": "on a fixed in-memory copy: 157 gates each lose their `if` (157 of 157 named by D1, 157 of 157 hidden by the skip model), 157 each get success() (the same), the deploy step takes always(), failure(), !cancelled() and `success() || always()` (each named by D2 and shown shipping), each of the 34 later steps takes always() (34 of 34 named)"
+ },
+ "verified_locally": {
+  "lints_exit_0": "workflow-yaml-check (275 workflow files), check-push-lands (self-test 17 of 17, real, python: 34 loops), check-workflow-if-eval, check-workflow-timeouts, check-spend-after-gate, check-no-literal-secret-writes, check-ancestor-guard-census, python3 -m py_compile of the guard",
+  "skip_prose": "node scripts/check-commit-skip-prose.mjs origin/main..HEAD: no commit message suppresses CI, before each push"
+ },
+ "corrections_before_the_push": [
+  "the comment and docstring said 'every deploy attempt of 2026-12-14 stopped at gate 58': five deploy runs began that UTC day and two failed there (49363633826, 49397023734, read from the API)",
+  "'three more gates were red behind it' was a double count of the CC-CMD's three; removed",
+  "'about 40 minutes instead of the time to the first red' replaced by the measured 30.2/30.1 and 38.2",
+  "a quotation of GitHub's documentation written from memory; removed",
+  "the CC-CMD said ODDS_API_KEY appears in deploy.yml at or after the deploy step; it appears once, in a comment"
+ ],
+ "cancel_probe": {
+  "artifact": "outbox/workflow-cancel-rule-probe-2026-12-15.json",
+  "runs": [
+   49478839922,
+   49482201219
+  ],
+  "result": "an always() step in flight when the cancel arrives is not interrupted; always() steps after it keep running; the job ended 301 s after the request (seen once); a !cancelled() step and a step with no `if` (the deploy step's shape) were skipped; so a cancel cannot reach the deploy step",
+  "confirms": "outbox/guards-always-all-2026-12-15.json, not_shown_rule_91[1], which stated the always()-after-cancel behaviour as documented and was unmeasured; the measurement agrees with it"
+ },
+ "queue_observed": {
+  "at": "2026-12-15T06:28:48Z",
+  "in_progress": "3 Repo guards runs",
+  "queued": "4 runs (the YAML Gate for 491d303b since 06:19:42Z, the cancel probe since 06:23:30Z, the guards run and the YAML Gate for 9b6e4768), besides an ESPN core API mirror run queued since 2026-12-07 (47899791928); the YAML Gate for 491d303b started about 17 minutes after it was created",
+  "not_read": "whether three concurrent jobs is a limit of the plan"
+ },
+ "ci_on_pushed_heads": {
+  "read_at": "2026-12-15T07:12Z",
+  "on_491d303b": {
+   "repo_guards": {
+    "run": 49478297879,
+    "name": "Repo guards",
+    "head": "491d303b",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-15T06:19:42Z",
+    "job": "guards",
+    "steps": 88,
+    "step_counts": {
+     "success": 88
+    },
+    "minutes": 47.0,
+    "asked": {
+     "every step of this workflow runs whatever fails above it": "success",
+     "GET /v2/gio asks for sport, date and event, in every combination, and ": "success"
+    }
+   },
+   "workflow_yaml_gate": {
+    "run": 49478297931,
+    "name": "Workflow YAML Gate",
+    "head": "491d303b",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-15T06:19:42Z",
+    "job": "parse",
+    "steps": 10,
+    "step_counts": {
+     "success": 10
+    },
+    "minutes": 0.3,
+    "asked": {}
+   }
+  },
+  "on_9b6e4768": {
+   "repo_guards": {
+    "run": 49478780932,
+    "name": "Repo guards",
+    "head": "9b6e4768",
+    "status": "in_progress",
+    "conclusion": null,
+    "created_at": "2026-12-15T06:23:05Z",
+    "job": "guards",
+    "steps": 87,
+    "step_counts": {
+     "success": 55,
+     "in_progress": 1,
+     "pending": 31
+    },
+    "minutes": null,
+    "asked": {}
+   },
+   "workflow_yaml_gate": {
+    "run": 49478781016,
+    "name": "Workflow YAML Gate",
+    "head": "9b6e4768",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-15T06:23:05Z",
+    "job": "parse",
+    "steps": 10,
+    "step_counts": {
+     "success": 10
+    },
+    "minutes": 0.3,
+    "asked": {}
+   }
+  },
+  "note": "Repo guards on a push that touches no src/**, wrangler.toml or workers/** takes 38.1 minutes alone (run 49453016542) and 44.9 to 45.5 with three at once (runs 49475918528 and 49476856624); the YAML Gate waited 15 to 17 minutes for a runner behind them (runs 49478297931, 49478781016)."
+ },
+ "not_shown_rule_91": [
+  "deploy.yml behind a red gate, on the real file: modelled by run 49476867282 (same structure: always() steps, a failing one, then steps with no `if`), not observed; a dispatch of deploy.yml deploys production. Unblocked by the first deploy run after 491d303b with a red gate; verify: gh api repos/jeffunglesbee-create/field-relay-nba/actions/runs/RUN_ID/jobs --jq '.jobs[] | select(.name==\"deploy\") | {failed: [.steps[] | select(.conclusion==\"failure\") | .name], deploy_step: (.steps[] | select(.name==\"Deploy to Cloudflare Workers\") | .conclusion)}'",
+  "the 301-second limit was seen once; a cancel from the web page was not tried",
+  "the Repo guards runs on the later probe-only heads (9b6e4768 and cf461c8c) were still in progress when this was written unless the ci_on_pushed_heads block says otherwise"
+ ],
+ "genuine_residual": "Task 2 of the CC-CMD (106 of the 157 gates are evaluated only when a push to src/**, wrangler.toml or workers/** starts a deploy) awaits the owner's choice; `!cancelled()` instead of `always()` on the gates is the owner's call (CC-CMD section 5); /bsd/events/:id/metadata in both CONTRACTS.md copies awaits the owner's yes"
+}
