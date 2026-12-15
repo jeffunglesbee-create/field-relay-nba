@@ -1,9 +1,15 @@
 {
-  "checkedAt": "2026-12-15T03:50:58.735Z",
+  "checkedAt": "2026-12-15T05:09:58.863Z",
   "url": "https://field-relay-nba.jeffunglesbee.workers.dev/v2/gio",
   "status": 400,
   "contentType": "application/json",
   "cors": "*",
+  "stamp": {
+    "route": "/v2/gio",
+    "kind": "upstream",
+    "source": "aflapi.afl.com.au + api-web.nhle.com + d1:ARCHIVE_DB + d1:WC2026_DB + do:BRACKET_DO + do:GAME_DO + espn-primary-forced-failure.invalid + kv:FIELD_JOURNALISM + kv:JOURNALISM_QUEUE + r2:FIELD_DATA + site.api.espn.com + sports.bzzoiro.com",
+    "manifest": "2026-12-15T02:45:15.106Z"
+  },
   "bodyText": "{\"ok\":false,\"error\":\"missing required params: sport, date, event\"}",
   "body": {
     "ok": false,
@@ -16,7 +22,8 @@
     "content_type_is_json": true,
     "cors_is_open": true,
     "body_says_not_ok": true,
-    "body_names_the_missing_params": true
+    "body_names_the_missing_params": true,
+    "stamp_matches_manifest": true
   },
   "ok": true
 }
