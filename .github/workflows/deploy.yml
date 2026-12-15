@@ -16,10 +16,20 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
+      # EVERY RUN STEP BEFORE THE DEPLOY STEP CARRIES `if: always()` (the owner, 2026-12-15, "yes" to Task 1 of
+      # docs/CC-CMD-2026-12-15-deploy-gates-report-all-reds.md). A red gate used to skip every gate below it: runs 49363633826 and
+      # 49397023734 (2026-12-14) both stopped at job step 58 with 136 of 196 steps skipped, after 30 minutes. Now a blocked deploy runs
+      # all 157 gates (38.2 minutes in run 49453016399) and reports every red one.
+      # THE DEPLOY STEP (id wrangler_deploy) AND EVERY STEP AFTER IT CARRY NO `if`, and that is what still stops the deploy: a step with
+      # no `if` has an implicit success(), which reads the whole job, so it is skipped once any gate above it has failed, whether or not
+      # that gate carried always(). Read on a runner, not assumed: .github/workflows/workflow-skip-rule-probe.yml, run 49476867282.
+      # scripts/check-doc-checks-always-run.py holds both halves (rules D1 and D2) and runs in guards.yml; do not add an `if` to the deploy
+      # step or to anything after it, and do not remove one from a gate.
       - uses: actions/checkout@v4
 
       # ── KV Bootstrap: create field-push-subs if missing, patch wrangler.toml ──
       - name: Bootstrap KV namespace (field-push-subs)
+        if: always()
         continue-on-error: true
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -39,6 +49,7 @@ jobs:
 
       # ── KV Bootstrap: create field-journalism if missing (O(1) Newspaper L2) ──
       - name: Bootstrap KV namespace (field-journalism)
+        if: always()
         continue-on-error: true
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -58,6 +69,7 @@ jobs:
 
       # ── KV Bootstrap: create field-mcp-oauth if missing (Tier 1 Phase 2) ───
       - name: Bootstrap KV namespace (field-mcp-oauth)
+        if: always()
         continue-on-error: true
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -80,6 +92,7 @@ jobs:
       # session. Warn-not-block — some overlaps are legitimate (mutually
       # exclusive env.X/!env.X branches, GET vs POST on the same path).
       - name: Check for shadowed route prefixes (warn-only)
+        if: always()
         continue-on-error: true
         run: node scripts/check-route-shadowing.mjs src/index.js
 
@@ -89,6 +102,7 @@ jobs:
       # client's code held verbatim as the reference. Offline — no network, so it
       # costs nothing and cannot flake on a third party.
       - name: The relay's EPA is the client's EPA
+        if: always()
         run: node scripts/nfl-epa-transcription-check.mjs
 
       # Static, pre-deploy, and deliberately BLOCKING (no continue-on-error).
@@ -99,6 +113,7 @@ jobs:
       # actually drives archive writes. This closes that gap before deploy
       # rather than after. See CC-CMD-2026-08-20-uefa-club-competitions.
       - name: Soccer three-table contract — LEAGUES vs SOCCER_LEAGUE_LABELS vs V2_LEAGUES
+        if: always()
         run: node scripts/check-leagues-label-contract.mjs
 
       # The generalisation of the step above. That one checks the three SOCCER
@@ -112,6 +127,7 @@ jobs:
       # cannot run here -- it needs the deployed archive -- and runs daily in
       # seed-coverage.yml against a PAST date.
       - name: Every fetchable competition is declared, none silently absent
+        if: always()
         run: node scripts/check-seed-coverage.mjs --self-test && node scripts/mutate-seed-coverage.mjs && node scripts/check-seed-coverage.mjs
 
       # The seed table declares a label; detectSportClass has to recognise it,
@@ -121,6 +137,7 @@ jobs:
       # (both fixed 2026-08-24), then CFB, EFL Cup and EFL Trophy, found by
       # census on 2026-08-29. 'efl cup' does not contain 'epl'.
       - name: Every seeded label classifies to a sport class
+        if: always()
         run: node scripts/check-seeded-labels-classify.mjs --self-test && node scripts/check-seeded-labels-classify.mjs
 
       # Blocking. On 2026-09-05 the provider reported 23,544 credits used where
@@ -131,6 +148,7 @@ jobs:
       # to most of the ways this worker spends money. This is the gate that
       # keeps it from going blind again.
       - name: Every odds call is charged to the monthly ledger
+        if: always()
         run: node scripts/check-odds-calls-guarded.mjs
 
       # Blocking, and fast (about a second): every case of the odds-wrapper
@@ -143,6 +161,7 @@ jobs:
       # NOT say a mutant is caught; the full run does. src-only pushes are where the
       # drift comes from and guards.yml ignores src/**, so it lives here.
       - name: The odds harness's mutation anchors still match the source
+        if: always()
         run: node scripts/mutate-deploy-odds-wrappers.mjs --anchors-only
 
       # Blocking. CC-CMD-2026-10-14-push-cron-gambit-path, ruled 2026-10-18:
@@ -151,6 +170,7 @@ jobs:
       # "no live games". A src-only push could restore it, and guards.yml
       # ignores src/**, so the check that keeps the decision runs here too.
       - name: The push cron's live-game half stays absent, and says so
+        if: always()
         run: node scripts/check-push-cron-live-absence.mjs --self-test && node scripts/check-push-cron-live-absence.mjs
 
       # Blocking. ADR-006 (2026-12-09), outbox/ADR-006-nba-stats-player-averages-2026-12-09.md: the /nba-stats
@@ -158,6 +178,7 @@ jobs:
       # NBA_STATS_ALLOWED_PATHS said not to broaden it without a Rule 45 review; a src-only push could, and
       # guards.yml ignores src/**, so the check that keeps the decision runs here too.
       - name: The /nba-stats allow-list is the declared one, and the proxy stores nothing
+        if: always()
         run: node scripts/mutate-nba-stats-scope.mjs && node scripts/check-nba-stats-scope.mjs
 
       # ── The odds charger's guards, on the path that deploys ─────────────────
@@ -170,6 +191,7 @@ jobs:
       # Copied verbatim from guards.yml, which keeps its own copies for
       # scripts-only pushes. Each blocks the deploy step below.
       - name: a degrade-open names its error and counts it by reason
+        if: always()
         run: |
           node scripts/check-degrade-open-reason.mjs --self-test
           node scripts/check-degrade-open-reason.mjs
@@ -178,37 +200,44 @@ jobs:
       # real chargeOdds on a node:sqlite D1 whose charge batch throws, a pinned clock, a recording KV: one put per
       # degrade, the hour from the same instant as the day key, a record from before the field not claiming coverage.
       - name: the degrade counter files each event under its UTC hour, with no extra write
+        if: always()
         run: |
           node scripts/check-degrade-by-hour.mjs
           node scripts/mutate-degrade-by-hour.mjs
 
       - name: a batch and the helper reading it agree on their statement count
+        if: always()
         run: |
           node scripts/check-batch-order.mjs --self-test
           node scripts/check-batch-order.mjs
 
       - name: the odds-live 404 path returns before the charge
+        if: always()
         run: |
           node scripts/check-odds-live-disabled.mjs --self-test
           node scripts/check-odds-live-disabled.mjs
 
       - name: the odds budget schema is on ARCHIVE_DB and readable from CI
+        if: always()
         run: |
           node scripts/check-odds-budget-schema.mjs --self-test
           node scripts/mutate-odds-budget-schema.mjs
           node scripts/check-odds-budget-schema.mjs
 
       - name: the monthly charge is atomic and its ceiling binds
+        if: always()
         run: |
           node scripts/check-monthly-atomic.mjs
           node scripts/mutate-monthly-atomic.mjs
 
       - name: the monthly odds counter has not grown another non-atomic writer
+        if: always()
         run: |
           node scripts/check-monthly-counter-writers.mjs --self-test
           node scripts/check-monthly-counter-writers.mjs
 
       - name: a ceiling veto is readable from /budget/odds
+        if: always()
         run: |
           node scripts/check-ceiling-reached.mjs
           node scripts/mutate-ceiling-reached.mjs
@@ -221,6 +250,7 @@ jobs:
       # SQL on node:sqlite and reproduce the same gap signs (E2 daily 90 / sum 150,
       # E3 daily 150 / sum 90) and the 2026-10-18 split reverted (E9, month short).
       - name: the odds budget batch keeps its order and its ceilings
+        if: always()
         run: |
           node scripts/check-odds-budget-batch.mjs --self-test
           node scripts/mutate-odds-budget-batch.mjs
@@ -233,6 +263,7 @@ jobs:
       # 973 of 2,000 sequences. The mutation harness turns each gate, order and
       # cap mutation red or fails by name.
       - name: a per-site cap refuses its own site and charges nothing it refused
+        if: always()
         run: |
           node scripts/check-odds-site-caps.mjs
           node scripts/mutate-odds-site-caps.mjs
@@ -241,6 +272,7 @@ jobs:
       # (2026-10-28): the real worker, a sqlite D1, a vendor stub. The static gates
       # prove the guard maps each selector; only a run proves a route passes it.
       - name: the unauthenticated odds routes spend under their own labels
+        if: always()
         run: |
           node scripts/check-odds-label-split.mjs
           node scripts/mutate-odds-label-split.mjs
@@ -252,6 +284,7 @@ jobs:
       # (2026-11-24, docs/CC-CMD-2026-11-24-afl-round-discovery-sends-a-date-range.md). The real resolver runs here over a
       # stub that refuses a range, with mutants; the live shape is proven by afl-round-live-check.yml.
       - name: AFL round discovery reads ESPN one day at a time
+        if: always()
         run: |
           node scripts/check-afl-round-discovery.mjs
           node scripts/mutate-afl-round-discovery.mjs
@@ -260,6 +293,7 @@ jobs:
       # dropped round 0, and asked Squiggle for a constant year. The real route runs here over the slates the relay served, with mutants
       # (docs/CC-CMD-2026-11-24-afl-finals-round-and-journalism-club-match.md).
       - name: AFL journalism context joins each game to its own tip, in its own year
+        if: always()
         run: |
           node scripts/check-afl-journalism-context.mjs
           node scripts/mutate-afl-journalism-context.mjs
@@ -267,6 +301,7 @@ jobs:
       # Tennis draws (2026-12-03, docs/CC-CMD-2026-12-03-tennis-draw-409-live-link.md): a `scheduled` row twinned by a PLAYED row for the same pairing in the same round is a stale
       # duplicate and is excluded and reported (src/tennis-draw-twins.js), checked against the rows measured on tournaments 216, 367 and 915; each mutation of the module must turn the check red.
       - name: Tennis draw - a stale scheduled twin of a played row is excluded and reported
+        if: always()
         run: |
           node scripts/check-tennis-draw-twins.mjs
           node scripts/mutate-tennis-draw-twins.mjs
@@ -278,6 +313,7 @@ jobs:
       # runs the runner workflows' "Commit the artifact" step against a local bare origin: a push that did not land must end RED. The live shapes are read by scripts/cbb-source-probe.mjs on a
       # runner (cbb-source-probe.yml): the sandbox reaches neither host.
       - name: College basketball - the /cbbd route is gone, the vendor reads stay keyed and cached, cbb asks ESPN for the Division I group, and the key never leaves
+        if: always()
         run: |
           node scripts/cbb-source-probe.mjs --self-test
           node scripts/mutate-cbb-source-probe.mjs
@@ -306,12 +342,14 @@ jobs:
       # The NHL leaders probe's self-test (docs/CC-CMD-2026-12-04-nhl-leaders-allowlist.md, Task 7a). It reads src/index.js to keep the probe's header set equal to NHL_HEADERS, so a push
       # that changes those headers is judged here, on the deploy, and not only by guards.yml, which skips a src-only push. Its 71 mutants run in guards.yml.
       - name: NHL leaders probe - its header set still equals the relay's NHL_HEADERS
+        if: always()
         run: node scripts/nhl-leaders-probe.mjs --self-test
 
       # Retired model ids (2026-12-07, docs/CC-CMD-2026-12-03-courier-layer2-hop-1042.md, Task 4). The id Anthropic retired on 2026-06-15 sat in the Courier and in the WC movers brief
       # and failed without a log line for six months. This scans src/ and workers/ for ids a probe MEASURED as retired; its self-test runs the command over fixture trees, and over a
       # copy of src/index.js with the string put back, and the 10 mutants must each turn that red. It names no id nobody has measured, and it cannot read a comment from code.
       - name: No file under src or workers names a retired model id, and the check can fail
+        if: always()
         run: |
           node scripts/check-retired-model-ids.mjs --self-test
           node scripts/mutate-check-retired-model-ids.mjs
@@ -320,6 +358,7 @@ jobs:
       # The movers brief probe (2026-12-07, Task 4 of the same CC-CMD): the instrument that reads which model answers the movers brief's request. Its self-test builds the body from the call
       # site's own export over the real prompt builder, and the 11 mutants must each turn that red. The network call itself runs on a runner (movers-brief-proxy-probe.yml).
       - name: Movers brief probe - its verdicts and the body it sends can fail, and the mutants turn it red
+        if: always()
         run: |
           node scripts/movers-brief-proxy-probe.mjs --self-test
           node scripts/mutate-movers-brief-proxy-probe.mjs
@@ -330,6 +369,7 @@ jobs:
       # scripts/fd-cors-lifecycle-probe.mjs and jubilant-bassoon's layer-suites-probe. The marker is a reserved query parameter (six routes forward the client's own query), and the deployed relay is
       # asked to refuse it by scripts/check-relay-reserved-param-live.mjs (STRUCTURAL 4b below); its own self-test and 13 mutants run here.
       - name: relayFetch stores its own answer under a key the platform's fill never writes, refuses the marker, and the checks can fail
+        if: always()
         run: |
           node scripts/check-relay-cache-key.mjs
           node scripts/mutate-relay-cache-key.mjs
@@ -339,6 +379,7 @@ jobs:
       # docs/CC-CMD-2026-12-02-ancestor-guard-false-green-on-conflict.md: the census (guards.yml runs it, with its self-test) RUNS every
       # commit step in .github/workflows against a real conflict; this is its Rule 90 half, 26 mutants that each must turn its self-test red.
       - name: every commit step lands over a conflict or ends red, and the check can fail
+        if: always()
         run: node scripts/mutate-ancestor-guard-census.mjs
 
       # /identity/mismatches is the diagnostic the Saturday probe reads. It joined on resolved pair keys
@@ -346,6 +387,7 @@ jobs:
       # matcher 80 of (2026-10-29, docs/CC-CMD-2026-10-19-cfb-saturday-coverage-and-join-probe.md,
       # Part B). Run against the real 80-row slate, with the mutants.
       - name: the identity diagnostic joins a slate the way the writers do and counts its rows
+        if: always()
         run: |
           node scripts/check-identity-route-join.mjs
           node scripts/mutate-identity-route-join.mjs
@@ -354,6 +396,7 @@ jobs:
       # blob into both columns, so a line captured during the game was reported as the open (2026-10-29,
       # docs/CC-CMD-2026-10-19-cfb-saturday-coverage-and-join-probe.md, Task A2). Run on six real blobs.
       - name: the sentences that say opened skip a line captured after kickoff
+        if: always()
         run: |
           node scripts/check-opening-odds-late.mjs
           node scripts/mutate-opening-odds-late.mjs
@@ -363,23 +406,27 @@ jobs:
       # ODDS_BUDGET_SQL reference must name a statement that exists and bind as many
       # values as it has placeholders.
       - name: every odds budget statement is referenced by a key that exists and bound by its placeholder count
+        if: always()
         run: |
           node scripts/check-odds-sql-binds.mjs --self-test
           node scripts/mutate-odds-sql-binds.mjs
           node scripts/check-odds-sql-binds.mjs
 
       - name: The backfill cannot pay for a payload and pair none of it
+        if: always()
         run: node scripts/watch-odds-pairing-rate.mjs --self-test
 
       # Three more odds guards that read src/ and ran only in guards.yml, found
       # by the 2026-10-19 review's census (the CC-CMD's filename regex missed
       # them: 'reconcile', 'lambdas' and 'tables' match none of its words).
       - name: the WC lambda call stays gated, and the sport list stays one list
+        if: always()
         run: |
           node scripts/check-wc-lambdas-gated.mjs --self-test
           node scripts/check-wc-lambdas-gated.mjs
 
       - name: reconcile counts every call once, with no read
+        if: always()
         run: |
           node scripts/check-reconcile-tally.mjs --self-test
           node scripts/check-reconcile-tally.mjs
@@ -389,11 +436,13 @@ jobs:
       # NOT claimed: every branch. The check's header names the cases it pins as known and unchanged (a correction rejected before it committed with the mirror fine,
       # a batch that commits and then rejects, a charge that degraded open, the 00:00Z straddle). Executed against node:sqlite; the mutation run proves it can fail.
       - name: the reconcile tally equals the ledger, so a landed refund is never `error`
+        if: always()
         run: |
           node scripts/check-reconcile-refund-landed.mjs
           node scripts/mutate-reconcile-refund-landed.mjs
 
       - name: every table a script creates is on the /d1/execute allow-list
+        if: always()
         run: |
           node scripts/check-script-created-tables.mjs --self-test
           node scripts/check-script-created-tables.mjs
@@ -404,9 +453,11 @@ jobs:
       # into absence and the 193 rows that answered read as 193 that did not.
       # Self-test first — a check that can no longer fail is not a check.
       - name: The BSD absence check can still fail
+        if: always()
         run: node scripts/check-bsd-field-absence.mjs --self-test
 
       - name: A missing BSD field is distinguishable from a zero one
+        if: always()
         run: node scripts/check-bsd-field-absence.mjs
 
       # Blocking. Two silent-failure modes on /bsd/coverage: the branch slipping
@@ -414,9 +465,11 @@ jobs:
       # a token it never wanted; and a credential being attached to an endpoint
       # that does not want one. Neither would be noticed from the outside.
       - name: The coverage-state check can still fail
+        if: always()
         run: node scripts/check-coverage-states.mjs --self-test
 
       - name: /bsd/coverage is token-free, above the guard, and three-stated
+        if: always()
         run: node scripts/check-coverage-states.mjs
 
       # Blocking. /context/game answers a lookup for any string, and findBriefs
@@ -442,14 +495,17 @@ jobs:
       # declared sources became "whatever fell inside 1500 lines". Five mutations,
       # the first restoring the raw counter.
       - name: The brace counter reads structure, not prose
+        if: always()
         run: |
           node scripts/check-brace-balance.mjs
           node scripts/mutate-brace-balance.mjs
 
       - name: A partial route parse says so in the manifest
+        if: always()
         run: node scripts/mutate-route-provenance-truncation.mjs
 
       - name: One team-name matcher, and it can fail
+        if: always()
         run: |
           node scripts/check-odds-matcher.mjs
           node scripts/check-odds-matcher-wiring.mjs
@@ -457,6 +513,7 @@ jobs:
           node scripts/mutate-odds-matcher.mjs
 
       - name: The BSD game join joins what it should, and each rule can fail
+        if: always()
         run: |
           # docs/CC-CMD-2026-10-27-bsd-event-id-on-game-rows.md: the join over the captured fixture and a synthetic
           # corpus, the I/O wiring as source, and 24 mutations (7 of the rule, 17 of the wiring), each of which must
@@ -489,6 +546,7 @@ jobs:
       # docs/CC-CMD-2026-08-08-efl-carabao-cup-coverage.md, "Addendum 2026-11-26": which BSD leagues the club-league endgame capture reaches (the Carabao Cup, league 40, since that day)
       # and what a match costs (two BSD requests per tick since 2026-12-11, docs/CC-CMD-2026-12-11-bsd-momentum-capture-dead-request.md). The real functions are cut out of src/index.js and run against a scripted live feed and a recording R2; 26 mutations, each of which must turn it red.
       - name: The BSD club-league capture reaches the leagues it should, at the cost it should
+        if: always()
         run: |
           node scripts/check-bsd-club-capture-leagues.mjs
           node scripts/mutate-bsd-club-capture-leagues.mjs
@@ -496,6 +554,7 @@ jobs:
       # docs/CC-CMD-2026-12-12-context-assembler-shotmap-json-read.md, Task 2: what buildBSDHistoryContext reads from R2 (stats.json and incidents.json per prior World Cup match,
       # no shotmap.json, no momentum.json) and what it writes into the brief. The real function is cut out of src/context-assembler.js and run against a stub D1 and a recording R2.
       - name: The BSD history context reads stats.json and incidents.json and nothing else
+        if: always()
         run: |
           node scripts/check-bsd-history-context.mjs
           node scripts/mutate-bsd-history-context.mjs
@@ -504,6 +563,7 @@ jobs:
       # events for every date asked (probe run 49167969861) and the journalism cycle archived all 50 under one date. eventsOnFieldDay is RUN over that real distribution; the three
       # walkers of the cycle are read as text and a loop that does not call it fails by count.
       - name: A scoreboard answer is filtered to the day being walked
+        if: always()
         run: |
           node scripts/check-scoreboard-day-filter.mjs
           node scripts/mutate-scoreboard-day-filter.mjs
@@ -511,6 +571,7 @@ jobs:
       # docs/CC-CMD-2026-11-16-golf-tee-times.md, Task 2: a golf round's start is the
       # earliest teeTime of its in-round competitors, held against the real probe read.
       - name: Golf round tee times summarise the real read
+        if: always()
         run: node scripts/check-golf-tee-times.mjs --self-test && node scripts/check-golf-tee-times.mjs
 
       # docs/CC-CMD-2026-10-14-espn-host-flip.md Task 3: the core API is 403 to the Worker, so the five
@@ -519,12 +580,15 @@ jobs:
       # src/golf-round-line.js: a golf player's today/thru are the current round's (they were round 1's in
       # every round, so a new round read as complete the moment it began), held on a real scoreboard read.
       - name: Golf today and thru are the current round's
+        if: always()
         run: node scripts/check-golf-round-line.mjs --self-test && node scripts/check-golf-round-line.mjs
 
       - name: ESPN core reads come from the runner mirror
+        if: always()
         run: node scripts/check-espn-core-mirror.mjs --self-test && node scripts/check-espn-core-mirror.mjs
 
       - name: No new bare empty catch
+        if: always()
         run: |
           # DUPLICATED FROM guards.yml ON PURPOSE. guards.yml carries
           # `paths-ignore: src/**`, so on a src-only push it does not run — and
@@ -545,21 +609,25 @@ jobs:
       # docs/absence-collapse-baseline.json. The script is jubilant-bassoon's,
       # cloned and run, not copied; see scripts/absence-collapse-ratchet.sh.
       - name: No absence-collapse site appears beyond the baseline
+        if: always()
         run: bash scripts/absence-collapse-ratchet.sh
 
       - name: No claim is wider than its declared scope
+        if: always()
         run: |
           node scripts/check-scope-claims.mjs --self-test
           node scripts/check-scope-claims.mjs
           node scripts/mutate-scope-claims.mjs
 
       - name: Every odds call names which consumer spent it
+        if: always()
         run: |
           node scripts/check-odds-attribution.mjs --self-test
           node scripts/check-odds-attribution.mjs
           node scripts/mutate-odds-attribution.mjs
 
       - name: AmbientDO reports a failed setAlarm instead of swallowing it
+        if: always()
         run: |
           node scripts/check-ambient-alarm-failure.mjs
           node scripts/mutate-ambient-alarm-failure.mjs
@@ -568,6 +636,7 @@ jobs:
       # oversized scores:today was refused on every write, the object restarted
       # each poll, and each restart bought every live game's closing line again.
       - name: AmbientDO buys one closing line per game, however often it restarts
+        if: always()
         run: |
           node scripts/check-ambient-capture-dedup.mjs
           node scripts/check-ambient-capture-dedup.mjs --mutate
@@ -576,6 +645,7 @@ jobs:
       # written 2 rows since 09-01 against thousands of billed calls (id-substring
       # match, UTC date), and every line it did write was late.
       - name: AmbientDO's closing line is bought before kickoff and lands on its own row
+        if: always()
         run: |
           node scripts/check-ambient-capture-write.mjs
           node scripts/check-ambient-capture-write.mjs --mutate
@@ -586,6 +656,7 @@ jobs:
       # brief for every final it keeps reading, every hour. (The NBA CDN board
       # had the other pipeline until 2026-10-24.)
       - name: AmbientDO's poll does not start the NHL brief pipeline
+        if: always()
         run: |
           node scripts/check-v2-games-ambient-no-briefs.mjs
           node scripts/check-v2-games-ambient-no-briefs.mjs --mutate
@@ -595,6 +666,7 @@ jobs:
       # AmbientDO never saw an NBA kickoff. The board is ESPN's now, a refusal is
       # a 502, and an NBA final keeps the word the client reads.
       - name: The NBA board is ESPN's, and a failed read is not an empty slate
+        if: always()
         run: |
           node scripts/check-v2-games-nba-board.mjs
           node scripts/check-v2-games-nba-board.mjs --mutate
@@ -604,6 +676,7 @@ jobs:
       # final served as 'post' was held as live and never archived. The check runs the real worker over a
       # stubbed ESPN and statsapi, one board at a time, and says which boards it did not reach.
       - name: A finished game says final on every V2 board, and the check can fail
+        if: always()
         run: |
           node scripts/check-v2-games-final-word.mjs
           node scripts/check-v2-games-final-word.mjs --mutate
@@ -612,6 +685,7 @@ jobs:
       # HTML page and HTTP 200 (runner probe 2026-11-22); relayFetchKV must not store that and
       # replay it as JSON.
       - name: relayFetchKV does not store a body that is not JSON
+        if: always()
         run: |
           node scripts/check-kali-nonjson-not-cached.mjs
           node scripts/check-kali-nonjson-not-cached.mjs --mutate
@@ -620,6 +694,7 @@ jobs:
       # API: a refusal, a page that is not JSON and a status nobody has read are each a named 502, never an empty slate,
       # and the slate is the ET day of the kickoff.
       - name: The AFLW board is aflapi's, and an unreadable answer is not an empty slate
+        if: always()
         run: |
           node scripts/check-v2-games-aflw.mjs
           node scripts/check-v2-games-aflw.mjs --mutate
@@ -628,6 +703,7 @@ jobs:
       # LEAGUES table cannot see AFLW, so the journalism cycle writes the day's AFLW matches through /archive/game. The step
       # must not duplicate or re-write, must skip on a failed read, and must never throw into the cycle.
       - name: AFLW matches reach the archive once, and the step never breaks the cycle
+        if: always()
         run: |
           node scripts/check-aflw-archive-seed.mjs
           node scripts/check-aflw-archive-seed.mjs --mutate
@@ -635,6 +711,7 @@ jobs:
       # docs/CC-CMD-2026-12-01-game-note-from-espn-competition-notes.md. An NBA Cup game's note comes from ESPN's competition notes (NBA only), computed on both ESPN walks
       # and sent by all three /archive/game bodies; field-tonight's Scout Gate D reads it.
       - name: An NBA Cup game's note reaches the archive, for the NBA only
+        if: always()
         run: |
           node scripts/check-competition-note.mjs
           node scripts/check-competition-note.mjs --mutate
@@ -646,6 +723,7 @@ jobs:
       # and six teams. The real worker, every soccer key read from V2_LEAGUES at five
       # rounds, with wc26 as the control, and eleven mutants of the two gates.
       - name: The World Cup tables hold the World Cup, and only the World Cup
+        if: always()
         run: |
           node scripts/check-wc-tables-world-cup-only.mjs
           node scripts/check-wc-tables-world-cup-only.mjs --mutate
@@ -660,6 +738,7 @@ jobs:
       # and all twelve group letters as controls; red on the unfixed source (13
       # cases), and twenty-seven mutants.
       - name: A World Cup knockout game is never filed through the group path
+        if: always()
         run: |
           node scripts/check-wc-knockout-not-group.mjs
           node scripts/check-wc-knockout-not-group.mjs --mutate
@@ -669,6 +748,7 @@ jobs:
       # group or answered. The real handler: red on the unfixed source (6 cases),
       # seventeen mutants.
       - name: POST /wc/admin/seed completes, whole
+        if: always()
         run: |
           node scripts/check-wc-admin-seed.mjs
           node scripts/check-wc-admin-seed.mjs --mutate
@@ -678,11 +758,13 @@ jobs:
       # an hour after spring-forward. src/field-date.js is shared by index.js
       # and AmbientDO.
       - name: The slate date is the ET date held until 4am, across DST
+        if: always()
         run: |
           node scripts/check-field-date-key.mjs
           node scripts/check-field-date-key.mjs --mutate
 
       - name: /context/game refuses an id it cannot resolve
+        if: always()
         run: node scripts/check-context-game-id-forms.mjs
 
       # Blocking, and the highest blast radius of any gate here: the response
@@ -691,6 +773,7 @@ jobs:
       # mutations are proven to fail this check, including deleting the guard
       # that keeps /ws/game/* WebSocket upgrades from being rebuilt.
       - name: Route provenance manifest matches the code, and the stamp is safe
+        if: always()
         run: node scripts/check-route-provenance.mjs
 
       # The stamp follows the CONTENT, not the clock. src/route-provenance.js is
@@ -704,6 +787,7 @@ jobs:
       # change would make X-FIELD-Manifest stop identifying which manifest
       # answered, which is the opposite defect and no better.
       - name: The provenance stamp moves only when the provenance does
+        if: always()
         run: |
           node scripts/check-provenance-stamp-stability.mjs
           node scripts/mutate-provenance-stamp-stability.mjs
@@ -715,6 +799,7 @@ jobs:
       # quietly stop recording anything. Four mutations proven to fail this,
       # including wrapping env and then passing the raw one on.
       - name: Every KV write records who wrote it, and the wrap cannot lose a write
+        if: always()
         run: node scripts/check-kv-provenance.mjs
 
       # Every symbol a module calls from a sibling, it must import.
@@ -723,6 +808,7 @@ jobs:
       # referenced an identifier they never imported, and those objects
       # threw ReferenceError at construction in production for a day.
       - name: Every cross-module call resolves to an import
+        if: always()
         run: node scripts/check-imports-resolve.mjs
 
       # The check above read code through three regex replaces until 2026-10-29,
@@ -731,6 +817,7 @@ jobs:
       # A check that has only ever passed has proven nothing (Rule 90): the
       # self-test runs it on fixtures, the mutants prove the self-test can fail.
       - name: The import check reads code, not comments (self-test and mutants)
+        if: always()
         run: |
           node scripts/check-imports-resolve-selftest.mjs
           node scripts/mutate-imports-resolve.mjs
@@ -740,6 +827,7 @@ jobs:
       # response without CORS is unreachable from a page, and the browser
       # reports the miss as a CORS error rather than the status it really is.
       - name: Every Durable Object response carries CORS
+        if: always()
         run: node scripts/check-do-cors.mjs
 
       # The gate above reads src/*-do.js only, so it cannot see a route in
@@ -752,6 +840,7 @@ jobs:
       # requires each to turn exactly the declared rows red.
       # docs/CC-CMD-2026-12-08-gamedo-http-routes-carry-no-cors.md
       - name: The three GameDO HTTP routes answer with CORS, and the check can fail
+        if: always()
         run: |
           node scripts/check-gamedo-http-cors.mjs
           node scripts/mutate-gamedo-http-cors.mjs
@@ -765,6 +854,7 @@ jobs:
       # days, and by the end it was not one row among 71, it was the only row.
       # Nothing caught it because nothing was looking.
       - name: Every market value comes from a market
+        if: always()
         run: node scripts/check-no-fabricated-values.mjs
 
       # BSD returns HTTP 400 for a parameter it does not recognise — measured
@@ -779,6 +869,7 @@ jobs:
       # filter. One call site knew and the other did not, and nothing connected
       # them. This is the connection.
       - name: Every parameter sent to BSD is one BSD documents
+        if: always()
         run: node scripts/bsd-param-guard.mjs --self-test && node scripts/bsd-param-guard.mjs
 
       # Blocking. The guard has to charge an ESTIMATE before the call; the
@@ -788,6 +879,7 @@ jobs:
       # provider billed 0. Four mutations proven, including reconciling a cache
       # hit to the stale receipt it replays.
       - name: Every charged odds call is reconciled against the receipt
+        if: always()
         run: node scripts/check-odds-reconciled.mjs
 
       # Blocking. docs/CC-CMD-2026-10-13-vendor-residual-window.md, Task 3. A client that abandons /cfl/odds-probs stopped the awaited charge-fetch-reconcile-tally
@@ -797,6 +889,7 @@ jobs:
       # harness puts the original defect and forty-six other breaks back, each in a copy of the source and each caught by the clause it breaks, plus five benign edits that must
       # stay green.
       - name: The CFL odds call is one promise registered with waitUntil before its first await
+        if: always()
         run: |
           node scripts/check-cfl-pipeline-registered.mjs --self-test
           node scripts/check-cfl-pipeline-registered.mjs
@@ -809,6 +902,7 @@ jobs:
       # one predicate; what breaks is a read site quietly going back to the
       # column name, so both the rule and its five call sites are checked.
       - name: Consumers read the last PRE-KICKOFF price, not the closing column
+        if: always()
         run: |
           node scripts/check-odds-consumer-rules.mjs
           node scripts/check-odds-consumer-wiring.mjs
@@ -820,6 +914,7 @@ jobs:
       # tables and both odds columns, so it named itself for writes that matched
       # nothing: 44 entries for 22 rows it demonstrably did not write.
       - name: The backfill logs only writes it actually made
+        if: always()
         run: node scripts/check-odds-backfill-attribution.mjs
 
       # Blocking. extractOddsForGame stamps `capturedAt || new Date()`, and
@@ -828,6 +923,7 @@ jobs:
       # snapshot. 22 archived closing lines carry the clock, all of them
       # predating a1937eb (2026-08-22T21:11:07Z) which fixed it.
       - name: A closing line's captured_at is a snapshot time, not the clock
+        if: always()
         run: node scripts/check-captured-at-explicit.mjs
 
       # ADR-002 PROHIBITED #3 at the generation step. Blocking: a raw composite
@@ -836,6 +932,7 @@ jobs:
       # this constrains prompts only. See CC-CMD-2026-08-20-brief-data-quality
       # ask 1.
       - name: No raw drama number in generated prose
+        if: always()
         run: node scripts/check-no-drama-number-in-prompts.mjs
 
       # The Morning Report writes one template, "Quiet night across the slate", for two
@@ -846,6 +943,7 @@ jobs:
       # check to go red for the stated reason each time (Rule 90).
       # docs/CC-CMD-2026-10-30-morning-report-degraded-reason.md
       - name: the Morning Report template says why it was written
+        if: always()
         run: |
           node scripts/check-morning-report-degraded.mjs
           node scripts/mutate-morning-report-degraded.mjs
@@ -859,6 +957,7 @@ jobs:
       # away. Then it breaks the module 45 ways and requires the check to go red for the stated
       # reason each time (Rule 90). docs/CC-CMD-2026-10-30-morning-report-degraded-reason.md
       - name: the Morning Report cites games by id
+        if: always()
         run: |
           node scripts/check-morning-report-cite.mjs
           node scripts/mutate-morning-report-cite.mjs
@@ -870,6 +969,7 @@ jobs:
       # breaks the rule 6 ways and requires the check to go red for the stated reason each time (Rule 90).
       # docs/CC-CMD-2026-10-30-morning-report-degraded-reason.md
       - name: a drawn game is not a finding (Phase 3 names a winner)
+        if: always()
         run: |
           node scripts/check-truth-is-ties.mjs
           node scripts/mutate-truth-is-ties.mjs
@@ -878,12 +978,14 @@ jobs:
       # write site pasting the 'game_recap' literal back in, or the enqueue
       # dropping isFinal, both silently restore the pre-fix behaviour.
       - name: game_recap gated on finality
+        if: always()
         run: node scripts/check-game-recap-classification.mjs
 
       # ask 3: briefs.sport must carry the declared label verbatim. A lowercased
       # column value is unreachable by every sport-filtered read while still
       # looking correct in the row's id. Second occurrence of this bug class.
       - name: briefs.sport carries declared labels
+        if: always()
         run: node scripts/check-brief-sport-label.mjs
 
       # The canonicaliser, evaluated rather than pattern-matched. A regex
@@ -892,6 +994,7 @@ jobs:
       # measured accumulating on 2026-09-09, and against the two lowercase
       # labels the games tables really carry.
       - name: the sport canonicaliser maps what was measured, and leaves labels alone
+        if: always()
         run: node scripts/check-sport-canonicaliser.mjs --self-test
 
       # The queue partition's ARITHMETIC is its teeth: open + undetermined +
@@ -905,6 +1008,7 @@ jobs:
       # coverage gap still exactly six vendor keys -- closing that gap is new
       # Odds API spend and belongs to a budget decision, not a refactor.
       - name: the odds-key tables are one table, and unchanged by the move
+        if: always()
         run: |
           node scripts/check-odds-key-equivalence.mjs --self-test
           node scripts/check-odds-key-equivalence.mjs
@@ -921,12 +1025,15 @@ jobs:
       # is the actual invariant — a fixed line-window was the first attempt and
       # it flagged correct code.
       - name: a failed D1 read is distinguishable from an empty one
+        if: always()
         run: node scripts/check-d1-failure-distinguishable.mjs
 
       - name: the odds quota gate distinguishes null from zero
+        if: always()
         run: node scripts/check-quota-gate-ordering.mjs src/index.js
 
       - name: the cc-cmd queue partition accounts for every row
+        if: always()
         run: node scripts/check-queue-partition.mjs --self-test
 
       # CC-CMD-2026-08-21-closing-odds-capture: the odds backfill wrote
@@ -935,6 +1042,7 @@ jobs:
       # forever. The only visible symptom was in another repo — the laboratory's
       # OddsStory.Moved branch, shipped since June, had never been reachable.
       - name: closing_odds is not pre-filled for unplayed games
+        if: always()
         run: node scripts/check-closing-odds-not-prefilled.mjs
 
       # The odds join keys on resolveTeamKey(home)|resolveTeamKey(away). A
@@ -943,6 +1051,7 @@ jobs:
       # and Real Sociedad played each other on 2026-08-21 — a "strip leading
       # Real" rule would have had a live chance to swap them that day.
       - name: team identity — no two clubs share a key
+        if: always()
         run: node scripts/check-team-identity-collisions.mjs
 
       # The same resolver, one step earlier: is the key it returns derived from
@@ -952,6 +1061,7 @@ jobs:
       # difference (`San José St` -> sanjosest, NOT a substitution) is the whole
       # diagnostic, and it is also the one that got written twice.
       - name: a resolved key derives from its own name
+        if: always()
         run: |
           node scripts/check-team-key-substitution.mjs
           node scripts/mutate-team-key-substitution.mjs
@@ -964,6 +1074,7 @@ jobs:
       # six-hourly watch failing). Gated here because the condition they decide
       # is what tells a human the archive is clean.
       - name: a collision is reachable only if its rows disagree about odds
+        if: always()
         run: |
           node scripts/check-collision-reach.mjs
           node scripts/mutate-collision-reach.mjs
@@ -975,6 +1086,7 @@ jobs:
       # being made — and pins the comparison to instants, since a guard that
       # compares these timestamps as text is worse than no guard.
       - name: no writer can stamp a post-kickoff price as the close
+        if: always()
         run: |
           node scripts/check-closing-odds-kickoff-guard.mjs
           node scripts/mutate-closing-odds-kickoff-guard.mjs
@@ -986,6 +1098,7 @@ jobs:
       # table now records the ambiguity and the odds join resolves it from the
       # vendor payload it already holds.
       - name: a shared nickname is recorded, not resolved by file order
+        if: always()
         run: |
           node scripts/check-ambiguous-team-identity.mjs
           node scripts/mutate-ambiguous-team-identity.mjs
@@ -996,6 +1109,7 @@ jobs:
       # function out of src/index.js and runs it; the mutation script restores
       # the old pattern and the ways a hyphen edit could widen the shape.
       - name: /espn-summary admits the college league slugs and nothing wider
+        if: always()
         run: |
           node scripts/check-espn-summary-allow-list.mjs
           node scripts/mutate-espn-summary-allow-list.mjs
@@ -1009,6 +1123,7 @@ jobs:
       # three call sites bridge vendor names to FIELD names with no payload and
       # rely on these aliases, and the check holds that set closed.
       - name: a short form means its club only inside its own sport
+        if: always()
         run: |
           node scripts/check-sport-blind-resolution.mjs
           node scripts/mutate-sport-blind-resolution.mjs
@@ -1021,6 +1136,7 @@ jobs:
       # response. That protection lives in three SELECT/dispatch shapes a fourth
       # writer could fail to copy, and nothing was holding it. This is it.
       - name: every odds writer fetches its own sport's payload
+        if: always()
         run: |
           node scripts/check-odds-writers-sport-scoped.mjs
           node scripts/mutate-odds-writers-sport-scoped.mjs
@@ -1028,6 +1144,7 @@ jobs:
       # The odds writers run for real over node:sqlite: the per-team join, and no
       # opening line after kickoff (docs/CC-CMD-2026-10-21-historical-closing-join-misses-four-sports.md).
       - name: the odds writers, run for real, match their own game and write only pre-kickoff lines
+        if: always()
         run: |
           node scripts/check-odds-join-shared.mjs
           node scripts/mutate-odds-join-shared.mjs
@@ -1037,6 +1154,7 @@ jobs:
       # the failure mode: the set it refuses to decide is the set a delete must
       # not touch. Gated here because nothing else would notice that rule going.
       - name: the duplicate-row keeper table still refuses what it cannot decide
+        if: always()
         run: |
           node scripts/check-duplicate-row-keeper-table.mjs
           node scripts/mutate-duplicate-row-keeper-table.mjs
@@ -1045,6 +1163,7 @@ jobs:
       # for, because inline in YAML nothing could exercise it. It is a script
       # now, and this drives it through a real conflict between two real clones.
       - name: the probe commit loop can still recover from a real race
+        if: always()
         run: |
           bash scripts/check-probe-commit-retry.sh
           python3 scripts/mutate-probe-commit-retry.py
@@ -1054,6 +1173,7 @@ jobs:
       # job. This stops a ninth, and shrinks as each is fixed. A gate that goes
       # red on day one gets disabled, and a disabled gate protects nothing.
       - name: no NEW workflow swallows a mutating git failure
+        if: always()
         run: |
           node scripts/check-git-state-swallow.mjs
           node scripts/mutate-git-state-swallow.mjs
@@ -1063,6 +1183,7 @@ jobs:
       # their real loop text, extracted from the YAML, and stops vouching for
       # either the moment it stops aborting.
       - name: the abort-form loops still earn their ratchet exclusion
+        if: always()
         run: |
           bash scripts/check-abort-form-loop.sh
           python3 scripts/mutate-abort-form-loop.py
@@ -1074,6 +1195,7 @@ jobs:
       # ambiguity; the other four still fold last-write-wins, so for them a
       # collision has no mechanism behind it and must never ship.
       - name: no identity table silently overwrites its own key
+        if: always()
         run: |
           node scripts/check-identity-table-collisions.mjs
           node scripts/mutate-identity-table-collisions.mjs
@@ -1086,6 +1208,7 @@ jobs:
       # carries its own date; on any other date it contributes nothing and
       # expires with no action required.
       - name: a budget grant cannot outlive its day
+        if: always()
         run: |
           node scripts/check-odds-ceiling-grant.mjs
           node scripts/mutate-odds-ceiling-grant.mjs
@@ -1093,6 +1216,7 @@ jobs:
       # Layer 2f: a brief must never quote a number that exists only as an
       # example in the style rules. Two live EPL briefs did on 2026-08-22.
       - name: prompt-example numbers cannot leak into prose
+        if: always()
         run: node scripts/check-prompt-example-leak.mjs
 
       # The sport-key table is indexed by two shapes of each name, spaced and
@@ -1102,6 +1226,7 @@ jobs:
       # League Baseball" resolved to no ESPN slug -- returning '' with no
       # error, indistinguishable from "ESPN had no leaders yet".
       - name: sport-key normalization reaches both key shapes
+        if: always()
         run: node scripts/sport-key-check.mjs
 
       # ask 5: recaps ground in ESPN scoring plays. Two failure modes are
@@ -1112,6 +1237,7 @@ jobs:
       # invites the generator to report the score as of the 8th-from-last
       # play as final, which is how a live EPL brief invented "a 2-1 result".
       - name: scoring-play selection stays in budget and states its truncation
+        if: always()
         run: node scripts/match-events-check.mjs
 
       # The other half of ask 5, and the half that was actually broken.
@@ -1127,6 +1253,7 @@ jobs:
       # requires the corresponding check to go red -- it caught one of the five
       # matching the function DECLARATION instead of the call site.
       - name: the live recap path assembles context
+        if: always()
         run: node scripts/check-recap-assembles-context.mjs --self-test && node scripts/check-recap-assembles-context.mjs
 
       # The Courier writes a named Actions secret into a named repo, OIDC in,
@@ -1138,6 +1265,7 @@ jobs:
       # that. Deleting the step is the other way to make it green, and that
       # blinds check:sport-vocabulary there permanently. Both are caught.
       - name: Courier secret syncs carry variables, not values
+        if: always()
         run: node scripts/check-courier-sync-uses-secrets.mjs --self-test && node scripts/check-courier-sync-uses-secrets.mjs
 
       # docs/CC-CMD-2026-12-12-pat-regenerated-install.md, task 4. sync-secret-to-worker.yml can now write the Courier Worker's own GITHUB_PAT (from the Actions
@@ -1145,6 +1273,7 @@ jobs:
       # with curl and sleep stubbed, and what they sent is read back: the name map, the refusal of every other secret for that Worker, the id-token boundary, the
       # probe's target. Both checks have mutation harnesses (13 and 22 mutants, about 35 seconds); each asserts that its anchor is unique and applied.
       - name: sync-secret-to-worker maps the Courier's PAT and probes it, and nothing else (wiring, run under bash)
+        if: always()
         run: |
           node scripts/worker-secret-target.mjs --self-test
           node scripts/mutate-worker-secret-target.mjs
@@ -1159,6 +1288,7 @@ jobs:
       # prompt assembled empty context. `entries` was already being computed and
       # read by nothing. The empty-but-fresh case is the negative control here.
       - name: a fresh but empty source is stale
+        if: always()
         run: node scripts/sentinel-content-check.mjs
 
       # SCORING_ERAS' own header says to add an entry BEFORE deploying any
@@ -1170,6 +1300,7 @@ jobs:
       # instrument. This makes the rule mechanical: change SCALE without
       # recording an era and the deploy stops.
       - name: a SCALE change is recorded as a scoring era
+        if: always()
         run: node scripts/check-scoring-era-recorded.mjs
 
       # Five of SCALE's ten entries were read by nothing. `grep -n "SCALE\."
@@ -1182,6 +1313,7 @@ jobs:
       # dim 1-5. This reads each ceiling out of the expression that produces it,
       # so a declared weight and its implementation cannot disagree again.
       - name: declared weights equal implementation ceilings
+        if: always()
         run: node scripts/check-scale-matches-implementation.mjs --self-test && node scripts/check-scale-matches-implementation.mjs
 
       # Dim 11 candidate, STAGED: consumed by rescore-quality-6b.mjs, not yet by
@@ -1191,6 +1323,7 @@ jobs:
       # are asserted as input/output pairs, plus both abstain cases, plus a
       # control that the same prose scores differently against different facts.
       - name: finality agreement scores the 2x2, not the prose
+        if: always()
         run: node scripts/finality-agreement-check.mjs
 
       # Dim 10 after era 6. It used to count how many matchupNote words came
@@ -1201,6 +1334,7 @@ jobs:
       # works alone across these sports, and the first version called MLB 5-3
       # lopsided because 3/5 is exactly 0.6.
       - name: margin agreement is sport-free and cannot be satisfied by copying
+        if: always()
         run: node scripts/margin-agreement-check.mjs
 
       # The generalizable half of era 6, and the gap that era flagged in its own
@@ -1212,6 +1346,7 @@ jobs:
       # every name in those lists resolves to a live SCALE key, and that each
       # cap equals what the dimension actually produces with the fact missing.
       - name: slate caps resolve against SCALE and are derived, not declared twice
+        if: always()
         run: node scripts/check-slate-caps-are-derived.mjs --self-test && node scripts/check-slate-caps-are-derived.mjs
 
       # A caller says something and the callee stopped listening. On 2026-07-16
@@ -1222,6 +1357,7 @@ jobs:
       # a floor of 999 accepted a score of 126 with zero retries. It survived 39
       # days, and the queue item that found it proposed changing 110 to 196.
       - name: every key passed in an options literal is read by its callee
+        if: always()
         run: node scripts/check-opts-keys-are-read.mjs --self-test && node scripts/check-opts-keys-are-read.mjs
 
       # briefs_counted: 0 beside cleared_196: 66, published twice, both with
@@ -1232,6 +1368,7 @@ jobs:
       # invariants and requires them to go red, so "this would have caught it"
       # stays a demonstrated fact rather than a claim about code nobody ran.
       - name: no aggregate launders an unknown into a number
+        if: always()
         run: node scripts/check-aggregate-launders-unknowns.mjs --self-test && node scripts/check-aggregate-launders-unknowns.mjs
 
       # docs/CC-CMD-2026-10-28-bsd-ws-fanout-field-names.md. AmbientDO's _bsdOnFrame read
@@ -1241,6 +1378,7 @@ jobs:
       # the real function and asserts the payload carries what the frame carries. The
       # mutation half breaks the real source and the check itself, baseline first.
       - name: the BSD WebSocket fan-out forwards every recorded frame under its own field names
+        if: always()
         run: |
           node scripts/check-bsd-ws-fanout.mjs --self-test
           node scripts/mutate-bsd-ws-fanout.mjs
@@ -1255,6 +1393,7 @@ jobs:
       # before the request, 429/401/402/403 stop the day, absent is not empty, one datapoint per attempt. The
       # mutation half breaks the real source 47 ways and the check's own anchors 3, baseline first.
       - name: the BSD stats poll spends only what it counted first, and stops itself
+        if: always()
         run: |
           node scripts/check-bsd-stats-poll.mjs --self-test
           node scripts/mutate-bsd-stats-poll.mjs
@@ -1274,6 +1413,7 @@ jobs:
       # Run against the real pre-fix source, committed as a fixture, the graph
       # reports all three at once. Adding a dependency is now adding an edge.
       - name: every name in the graph resolves to a name that exists
+        if: always()
         run: node scripts/check-name-graph.mjs --self-test && node scripts/check-name-graph.mjs
 
       # A rule that teaches by printing the broken sentence is its own attack
@@ -1283,6 +1423,7 @@ jobs:
       # stop cross-window comparisons. Real clubs plus a real-looking figure made
       # the copy read as plausible EPL prose instead of obvious garbage.
       - name: no forbidden example is copyable prose
+        if: always()
         run: node scripts/check-negative-examples-are-not-instantiable.mjs --self-test && node scripts/check-negative-examples-are-not-instantiable.mjs
 
       # THE ANSWER TO "WHY DOES EVERY BRIEF KEEP GETTING CONTAMINATED". Sport
@@ -1291,6 +1432,7 @@ jobs:
       # forgetting is silent. One check over every source, so a new context
       # source is covered the day it is added rather than after its incident.
       - name: no sport's prompt names another sport's league
+        if: always()
         run: node scripts/check-no-foreign-league-in-prompt.mjs --self-test && node scripts/check-no-foreign-league-in-prompt.mjs
 
       # Association football prices THREE outcomes and extractOddsForGame matched
@@ -1300,6 +1442,7 @@ jobs:
       # otherwise drop the price again, which is the defect class that emptied
       # UNREACHABLE_DIMS the same day.
       - name: soccer h2h yields a draw, and no other market gains one
+        if: always()
         run: node scripts/three-way-odds-check.mjs
 
       # The spread's point does not say who is favoured, and that was measured
@@ -1319,6 +1462,7 @@ jobs:
       # The guard exercises the real spreadFrom and mutation-proves itself: it
       # goes red on the pre-fix inline construction, so a revert cannot pass it.
       - name: the spread carries the price that gives its point a meaning
+        if: always()
         run: node scripts/check-spread-price-captured.mjs --self-test && node scripts/check-spread-price-captured.mjs
 
       # The archive catch-up walks an ESPN scoreboard per LEAGUES row and derives
@@ -1336,11 +1480,13 @@ jobs:
       # carrying the value between them reads `undefined` and passes everything.
       # Each link is mutated independently in the self-test.
       - name: no opening line is written onto a finished game
+        if: always()
         run: |
           node scripts/check-opening-odds-not-at-finalisation.mjs --self-test
           node scripts/check-opening-odds-not-at-finalisation.mjs
 
       - name: no individual-competitor event reaches the archive catch-up or the slate prompt
+        if: always()
         run: node scripts/check-individual-sports-not-archived.mjs --self-test && node scripts/check-individual-sports-not-archived.mjs
 
       # A ratchet, not a ban, and the difference is why it can be green today.
@@ -1354,6 +1500,7 @@ jobs:
       # A check demanding 0 for both would be red from the moment it shipped,
       # and a red check nobody can make green is a check that gets deleted.
       - name: no known-exposed credential appears more often than declared
+        if: always()
         run: |
           node scripts/check-exposed-secrets.mjs --self-test
           node scripts/mutate-check-exposed-secrets.mjs
@@ -1363,6 +1510,7 @@ jobs:
       # in HANDOFF.md and in the 2026-12-09 session doc under outbox/, Part 3). It reads tracked files only and prints what it did not read. It runs here, ahead of the wrangler
       # deploy step, so a Worker carrying a token of the provider the owner banned is refused before it ships; guards.yml carries the same step for pushes that do not touch src/**.
       - name: No tracked file uses the provider the owner banned (NO-BDL-A)
+        if: always()
         run: node scripts/check-no-bdl.mjs --self-test && node scripts/check-no-bdl.mjs
 
       # Line numbers rot. Six citations were published into CC-CMDs on the
@@ -1378,6 +1526,7 @@ jobs:
       # cannot be satisfied from memory -- which is the real defect, since every
       # wrong figure published that day came from recall rather than a probe.
       - name: doc citations are anchored, not just numbered
+        if: always()
         run: node scripts/check-doc-citations.mjs --self-test && node scripts/check-doc-citations.mjs
 
       # CLAUDE.md's session protocol opens with "Read HANDOFF.md first". On
@@ -1392,6 +1541,7 @@ jobs:
       # goes red on normal work gets deleted. One day of grace: a session's own
       # same-day commits never trip it; work still unrecorded tomorrow does.
       - name: HANDOFF still describes this repository
+        if: always()
         run: node scripts/check-handoff-current.mjs --self-test && node scripts/check-handoff-current.mjs
 
       # `.github/workflows/update-odds-key.yml`, deleted 2026-08-25, was named
@@ -1408,6 +1558,7 @@ jobs:
       # in it: a literal cannot be rotated, cannot be audited, and is in git
       # history the moment it is written.
       - name: no workflow installs a credential from a literal
+        if: always()
         run: node scripts/check-no-literal-secret-writes.mjs --self-test && node scripts/check-no-literal-secret-writes.mjs
 
       # Ported from field-laboratory 2026-08-23, both halves of one idea: a
@@ -1424,54 +1575,65 @@ jobs:
       # next :30 mark post-deploy" for 34 days, during which that cron fired
       # roughly 816 times unobserved. It is check 5 now.
       - name: the D1 provenance instrumentation is wired to every site it declares
+        if: always()
         run: node scripts/d1-provenance-check.mjs --self-test && node scripts/d1-provenance-check.mjs
 
       - name: every staged verdict can fail, and can pass
+        if: always()
         run: node scripts/staged-verdicts-check.mjs
 
       # Rule 90 for the two verdicts that read files (check 8, the vendor watch's log and series; check 9, the CFL abort repeat's artifact): the 2026-11-01 review found 8 of 20
       # mutants of the first payload parser surviving, because a test looped over the very list it was checking. Each mutation breaks one clause and the checker must go red on it.
       - name: the file-reading staged verdicts are mutation-tested
+        if: always()
         run: node scripts/mutate-staged-verdicts-vendor-watch.mjs
 
       # Rule 90 for check 16 (the staged 524-row UEFA history write, docs/CC-CMD-2026-10-27-bsd-event-id-on-game-rows.md, Addendum 2026-11-27 part 3): each mutation breaks one clause of the verdict
       # or of the executor block that counts the four archive windows, and the checker must go red on a line naming uefa_history_written. The claim's tag resolves to this verifier, so a verifier
       # that could not fail would make the tag a promise nothing keeps.
       - name: the UEFA history staged verdict and its executor are mutation-tested
+        if: always()
         run: node scripts/mutate-staged-verdicts-uefa-history.mjs
 
       # Rule 90 for check 17 (the staged CFB seeder note, docs/CC-CMD-2026-12-03-cross-sport-relay-plan.md item 5): each mutation breaks one clause of the verdict or of the executor block that counts
       # the CFB rows created since the deploy, and the checker must go red on a line naming cfb_seeder_note. The claim's tag resolves to this verifier.
       - name: the CFB seeder-note staged verdict and its executor are mutation-tested
+        if: always()
         run: node scripts/mutate-staged-verdicts-cfb-seeder-note.mjs
 
       # Rule 90 for check 18 (the staged late_deficit claim, docs/CC-CMD-2026-10-14-push-cron-gambit-path.md Task 3): each mutation breaks one clause of the verdict or of the executor block, and
       # staged-verdicts-check must go red on a line naming late_deficit_served_live. The claim was untagged when it was committed and failed the gate below on the deploy of 2026-12-07 (run 47740774925).
       - name: the late_deficit staged verdict and its executor are mutation-tested
+        if: always()
         run: node scripts/mutate-staged-verdicts-late-deficit.mjs
 
       # Rule 90 for check 19 (the staged NBA on-court and stint-figure features, docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md section 6, thresholds U0 to U2): each mutation breaks one clause of the verdict,
       # of the parser that reads the live probe's log, of the payload builder, of the executor block or of the workflow that checks the laboratory out, and staged-verdicts-check must go red on a line naming
       # nba_oncourt_thresholds. The two table rows' tags resolve to this verifier; the rows went untagged once and took Repo guards red on 0aa16d5.
       - name: the NBA on-court staged verdict, its log parser and its executor are mutation-tested
+        if: always()
         run: node scripts/mutate-staged-verdicts-nba-oncourt.mjs
 
       # Rule 90 for check 20 (the staged rank-resolved comparison, docs/CC-CMD-2026-12-11-empty-series-scores-in-scored-soccer.md "What it does not establish"): each mutation breaks one clause of the verdict,
       # of the executor block that reads /fifa-rankings/Argentina, of the claim's tag or of this step, and staged-verdicts-check must go red on a line naming fifa_rankings_resolve. The claim went untagged once
       # and took Repo guards red on 88add15fa; the tag resolves to this verifier.
       - name: the rank-lookup staged verdict and its executor are mutation-tested
+        if: always()
         run: node scripts/mutate-staged-verdicts-fifa-rankings.mjs
 
       # docs/CC-CMD-2026-12-11-empty-series-scores-in-scored-soccer.md Task 6: every team name the drama backfill sends to /fifa-rankings finds its entry in the rankings table, through src/fifa-rank-lookup.js, which the route imports.
       # Four of the 50 names answered 404 on 2026-12-12 (Congo DR, Iran, USA, United States) and the games that carry them were scored with no rank bonus, silently.
       - name: every team name the backfill sends finds its rankings entry, through the module the route runs
+        if: always()
         run: node scripts/check-fifa-rank-names.mjs
 
       # Rule 90 for that check: each mutation removes an alias, breaks the lookup, makes the route stop using the module or grow a copy of the map, edits the fixture, or unwires this step, and the check must go red on a line naming fifa-rank-names.
       - name: the rankings name check is mutation-tested
+        if: always()
         run: node scripts/mutate-fifa-rank-names.mjs
 
       - name: a staged claim names a verifier that exists and runs
+        if: always()
         run: node scripts/staged-verifier-check.mjs --self-test && node scripts/staged-verifier-check.mjs
 
       # Four guards written earlier today ran nowhere. A guard nobody runs
@@ -1482,21 +1644,25 @@ jobs:
       # "stunned" because hasCliche was imported at index.js:70 and never
       # called, and the relay's own BANNED_PHRASES carried none of the seven.
       - name: banned journalism phrases are rejected
+        if: always()
         run: node scripts/banned-phrase-check.mjs
 
       # Layer 2g: "their best stretch in 12 games" next to "over the last 20"
       # is a comparison across two windows the source data never compared.
       - name: cross-window comparisons are detected
+        if: always()
         run: node scripts/cross-window-check.mjs
 
       # Sport scoping: an NBA analytics citation rule reaching an EPL prompt
       # is how a soccer brief ends up citing a champion's field-goal rate.
       - name: prose style rules stay in their sport
+        if: always()
         run: node scripts/prose-style-scope-check.mjs
 
       # Voice exemplars leak their own figures into prose (layer 2f). Scoping
       # them by sport must not defeat that detector -- this checks both.
       - name: voice register exemplars stay in their sport
+        if: always()
         run: node scripts/voice-register-scope-check.mjs
 
       - name: Deploy to Cloudflare Workers

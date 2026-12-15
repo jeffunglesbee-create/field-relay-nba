@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Every step of guards.yml runs whatever fails above it.
+"""Every step of guards.yml runs whatever fails above it, and so does every gate of deploy.yml; the deploy step does not.
 
 guards.yml is one job of about eighty steps, and a step that fails stops every later step that does not carry
 `if: always()`. On 2026-12-11 `every anchored citation still resolves` went red at 00:46Z (a CC-CMD paragraph added two
@@ -19,17 +19,35 @@ EVERY run step of guards.yml carries it, so that one red step cannot hide anothe
 form is held to one shape so the check can be read: `success()`, `failure()`, `cancelled()` and `<condition> || always()` do
 not count.
 
-WHAT THIS DOES NOT COVER. deploy.yml: its gates run before `wrangler deploy` and MUST stop the deploy, so always() there would
-let a failed gate deploy; this script never reads deploy.yml. A cancelled run: always() also runs after a manual cancel, for
-the grace period GitHub allows (`!cancelled()` would not); the steps that already carried it behaved the same. A step that
-needs an earlier step's output: none does today (no step has an `id`, and none reads `steps.` or GITHUB_ENV), and one that did
-would belong in EXEMPT with that reason.
+THE THIRD ORDER (2026-12-15, the owner's "yes" to Task 1 of docs/CC-CMD-2026-12-15-deploy-gates-report-all-reds.md): deploy.yml.
+Its `deploy` job is 157 gate steps, then `wrangler deploy` (the one step with id wrangler_deploy), then 34 steps that follow it.
+A red gate skipped every gate below it: runs 49363633826 and 49397023734 (2026-12-14, read from the Actions API on 2026-12-15)
+both stopped at job step 58 with 136 of 196 steps skipped, after 30 minutes, and running all 157 gates by hand on 2026-12-15
+found further red ones behind it (the CC-CMD lists them). So:
 
-Usage: python3 scripts/check-doc-checks-always-run.py [--file PATH] | --self-test
+  D1. every `run` step BEFORE the deploy step carries always(), so that one red gate cannot hide another;
+  D2. the deploy step and every step after it cannot run once an earlier step has failed: no `if`, or `success()` or
+      `success() && <condition>`. `always()`, `failure()`, `!cancelled()` and `success() || ...` would let a failed gate ship.
+
+D2 is the half that matters for safety: always() on the DEPLOY step would let a failed gate ship, and on a gate it does not. A
+step with no `if` has an implicit `success()`, which reads the whole job: once an always() gate has failed, the job has
+failed, and the deploy step is skipped. It was read on a runner, not assumed:
+.github/workflows/workflow-skip-rule-probe.yml, run 49476867282 on 2026-12-15 (P2 always() failed on
+purpose, P3 always() ran after it, P4 and P5 with no `if` were skipped, read from the Actions API). What it costs: a blocked
+deploy now runs all 157 gates, 38.2 minutes in run 49453016399, where the two blocked runs above took 30 minutes.
+
+WHAT THIS DOES NOT COVER. A cancelled run is NOT measured: the probe workflow cancels nothing, so what 157 always() steps do
+after a manual cancel, and whether the deploy step is then skipped, has not been read from a runner (Task 3 of the CC-CMD
+measures it). A step that needs an earlier step's output: none does today in either file (no pre-deploy step has an `id`, and
+none reads `steps.` or GITHUB_ENV), and one that did would belong in EXEMPT or DEPLOY_EXEMPT with that reason.
+
+Usage: python3 scripts/check-doc-checks-always-run.py [--file GUARDS_PATH] [--deploy-file DEPLOY_PATH] | --self-test
 Rule 90: the self-test deletes `if` from every run step of the REAL file, in memory, one step at a time, and replaces it with
 `success()` in a second pass; the check must name that step each time, and GitHub's skip rule (a failure skips each later step
 that lacks always()) must then hide it. A list that matched nothing would pass forever, so the real file must run all six
-document checks and at least MIN_RUN_STEPS run steps."""
+document checks and at least MIN_RUN_STEPS run steps. For deploy.yml the self-test builds a FIXED in-memory copy (always() on every
+gate), so that its mutations work before and after the file is edited; it then breaks that copy one gate at a time, puts always() on
+the deploy step and on each step after it, and requires D1 or D2 to name each break and the skip model to show it."""
 import copy
 import re
 import sys
@@ -42,6 +60,11 @@ DOC_CHECKS = ['check-doc-citations', 'staged-verifier-check', 'check-handoff-cla
 # step name -> why it must NOT run after a step above it failed. A reviewed edit to this file, like a baseline. Empty today.
 EXEMPT = {}
 MIN_RUN_STEPS = 80
+
+DEPLOY = '.github/workflows/deploy.yml'
+DEPLOY_STEP_ID = 'wrangler_deploy'
+DEPLOY_EXEMPT = {}      # the same shape as EXEMPT, for the gate steps of deploy.yml. Empty today.
+MIN_DEPLOY_GATES = 150
 
 
 def steps_of(doc):
@@ -98,6 +121,63 @@ def skipped_after(doc, k):
     """GitHub's rule for one job: once step k fails, each LATER run step whose `if` is not an always() form is skipped.
     The names of those steps (an exempt step is one that is meant to be skipped)."""
     return [name_of(s) for s in steps_of(doc)[k + 1:] if is_run(s) and not carries_always(s) and name_of(s) not in EXEMPT]
+
+
+def deploy_steps(doc):
+    return doc['jobs']['deploy']['steps']
+
+
+def deploy_index(doc):
+    """Index of the wrangler deploy step: the one step with id DEPLOY_STEP_ID. Exactly one, or nothing here can say where the gates end."""
+    hits = [i for i, s in enumerate(deploy_steps(doc)) if s.get('id') == DEPLOY_STEP_ID]
+    if len(hits) != 1:
+        raise SystemExit(f'FAIL: deploy.yml has {len(hits)} step(s) with id {DEPLOY_STEP_ID}; exactly 1 is needed to know where the gates end')
+    return hits[0]
+
+
+def runs_after_failure(step):
+    """True when the step can run after an earlier step failed: any `if` that is not `success()` or `success() && <condition>`.
+    No `if` is an implicit success(), which is why the deploy step is skipped after a red gate."""
+    cond = step.get('if')
+    if cond is None:
+        return False
+    c = str(cond).strip()
+    m = re.fullmatch(r'\$\{\{(.*)\}\}', c, re.S)
+    if m:
+        c = m.group(1).strip()
+    return not (c == 'success()' or c.startswith('success() &&'))
+
+
+def judge_deploy(doc):
+    """Rules D1 and D2. (the number of pre-deploy run steps, [(index, name)] of those without always() that are not exempt,
+    [(index, name)] of the steps from the deploy step on that can run after an earlier step failed)"""
+    steps = deploy_steps(doc)
+    di = deploy_index(doc)
+    n, bad_gates, bad_tail = 0, [], []
+    for i, s in enumerate(steps):
+        if i < di:
+            if not is_run(s):
+                continue
+            n += 1
+            if name_of(s) not in DEPLOY_EXEMPT and not carries_always(s):
+                bad_gates.append((i, name_of(s)))
+        elif runs_after_failure(s):
+            bad_tail.append((i, name_of(s)))
+    return n, bad_gates, bad_tail
+
+
+def deploy_gates_skipped_after(doc, k):
+    """GitHub's rule for the gates: once step k fails, each LATER pre-deploy run step that lacks always() is skipped. Their indexes."""
+    di = deploy_index(doc)
+    steps = deploy_steps(doc)
+    return [i for i in range(k + 1, di) if is_run(steps[i]) and not carries_always(steps[i]) and name_of(steps[i]) not in DEPLOY_EXEMPT]
+
+
+def deploy_runs_after_a_failed_gate(doc):
+    """... and for the deploy: the indexes of the steps from the deploy step on that STILL RUN after any one pre-deploy step failed.
+    Must be none."""
+    di = deploy_index(doc)
+    return [i for i, s in enumerate(deploy_steps(doc)) if i >= di and runs_after_failure(s)]
 
 
 def self_test():
@@ -185,6 +265,86 @@ def self_test():
             del steps_of(m)[i]['if']
             t(f'mutation: without `if: always()` the document-check step "{name_of(s)[:60]}" is named by rule 1', name_of(s) in judge(m)[1])
     t('the real file is unchanged by the mutations (they were made on copies)', judge_all(yaml.safe_load(open(WORKFLOW)))[1] == bad)
+    # ---- deploy.yml: rules D1 and D2 ----------------------------------------------------------------------------------
+    def dwf(*steps):
+        return {'jobs': {'deploy': {'steps': list(steps)}}}
+
+    gate = lambda name='g', **kw: {'name': name, 'run': 'echo x', **kw}
+    always_gate = lambda name='g': gate(name, **{'if': 'always()'})
+    ship = lambda **kw: {'name': 'ship', 'id': DEPLOY_STEP_ID, 'uses': 'x/y@v1', **kw}
+    after = lambda name='after', **kw: {'name': name, 'run': 'echo y', **kw}
+    t('D1: a gate with no `if` is named', judge_deploy(dwf(gate(), ship()))[1] == [(0, 'g')])
+    t('D1: a gate with `if: always()` is clean', judge_deploy(dwf(always_gate(), ship()))[1] == [])
+    t('D1: `success()` on a gate is named', len(judge_deploy(dwf(gate(**{'if': 'success()'}), ship()))[1]) == 1)
+    t('D1: a non-run step before the deploy step is not judged', judge_deploy(dwf({'uses': 'actions/checkout@v4'}, ship()))[:2] == (0, []))
+    t('D2: a deploy step and a step after it with no `if` are clean', judge_deploy(dwf(always_gate(), ship(), after()))[2] == [])
+    t('D2: `success()` and `success() && cond` are clean',
+      judge_deploy(dwf(always_gate(), ship(**{'if': 'success()'}), after(**{'if': "success() && github.ref == 'x'"})))[2] == [])
+    for cond in ('always()', '${{ always() }}', 'failure()', 'cancelled()', '!cancelled()', '${{ !cancelled() }}', 'success() || always()', "github.ref == 'x'"):
+        t(f'D2: `{cond}` on the deploy step is named', judge_deploy(dwf(always_gate(), ship(**{'if': cond})))[2] == [(1, 'ship')])
+    t('D2: always() on a step AFTER the deploy step is named',
+      judge_deploy(dwf(always_gate(), ship(), after('a1'), after('a2', **{'if': 'always()'})))[2] == [(3, 'a2')])
+    for label, broken in (('no deploy step', dwf(always_gate())), ('two deploy steps', dwf(always_gate(), ship(), ship()))):
+        try:
+            deploy_index(broken)
+            stopped = False
+        except SystemExit:
+            stopped = True
+        t(f'a file with {label} stops the check', stopped)
+    t('model: a failure at the first step skips a later plain gate and not an always() one',
+      deploy_gates_skipped_after(dwf(always_gate('a'), gate('b'), always_gate('c'), ship()), 0) == [1])
+    t('model: with always() on every gate nothing is skipped and the deploy step does not run after a failed gate',
+      deploy_gates_skipped_after(dwf(always_gate('a'), always_gate('b'), ship(), after()), 0) == []
+      and deploy_runs_after_a_failed_gate(dwf(always_gate('a'), ship(), after())) == [])
+    t('model: with always() on the deploy step it WOULD run after a failed gate',
+      deploy_runs_after_a_failed_gate(dwf(always_gate('a'), ship(**{'if': 'always()'}))) == [1])
+    # the real deploy.yml
+    dreal = yaml.safe_load(open(DEPLOY))
+    di = deploy_index(dreal)
+    dsteps = deploy_steps(dreal)
+    n_after = len(dsteps) - di - 1
+    dn, dbad, dtail = judge_deploy(dreal)
+    t(f'the real deploy.yml has at least {MIN_DEPLOY_GATES} pre-deploy run steps (found {dn})', dn >= MIN_DEPLOY_GATES)
+    t('every DEPLOY_EXEMPT entry names a step that exists', all(any(name_of(s) == e for s in dsteps[:di]) for e in DEPLOY_EXEMPT))
+    t(f'the real deploy.yml: the deploy step and the {n_after} after it cannot run after a failed gate', dtail == [])
+    t(f'the real deploy.yml: every pre-deploy run step carries always() ({dn - len(dbad)} of {dn}, {len(DEPLOY_EXEMPT)} exempt)', dbad == [])
+    # A FIXED copy, so that the mutations below work before the file is edited as well as after
+    fixed = copy.deepcopy(dreal)
+    for s in deploy_steps(fixed)[:di]:
+        if is_run(s) and name_of(s) not in DEPLOY_EXEMPT:
+            s['if'] = 'always()'
+    fn, fbad, ftail = judge_deploy(fixed)
+    t('the fixed copy of deploy.yml is clean under D1 and D2', fbad == [] and ftail == [] and fn == dn)
+    t(f'the fixed copy: a failure at any one of its {di} pre-deploy steps skips no later gate',
+      all(deploy_gates_skipped_after(fixed, k) == [] for k in range(di)))
+    t(f'the fixed copy: the deploy step and the {n_after} after it do not run after a failed gate', deploy_runs_after_a_failed_gate(fixed) == [])
+    gate_idx = [i for i, s in enumerate(dsteps[:di]) if is_run(s) and name_of(s) not in DEPLOY_EXEMPT]
+    for label, apply in (('`if` deleted', lambda s: s.pop('if', None)), ('`if` replaced by success()', lambda s: s.__setitem__('if', 'success()'))):
+        named = hidden = 0
+        for i in gate_idx:
+            m = copy.deepcopy(fixed)
+            apply(deploy_steps(m)[i])
+            if any(j == i for j, _ in judge_deploy(m)[1]):
+                named += 1
+            # step 0 is the checkout: a failure there is the earliest failure any gate can be hidden by
+            if i in deploy_gates_skipped_after(m, 0):
+                hidden += 1
+        t(f'deploy mutation, {label}, one gate at a time: {named} of {len(gate_idx)} named by D1 and {hidden} of {len(gate_idx)} hidden by the skip rule',
+          named == len(gate_idx) and hidden == len(gate_idx))
+    for label, cond in (('always()', 'always()'), ('failure()', 'failure()'), ('!cancelled()', '${{ !cancelled() }}'), ('success() || always()', 'success() || always()')):
+        m = copy.deepcopy(fixed)
+        deploy_steps(m)[di]['if'] = cond
+        t(f'deploy mutation: `if: {label}` on the deploy step is named by D2 and shown shipping after a failed gate',
+          judge_deploy(m)[2] == [(di, name_of(dsteps[di]))] and deploy_runs_after_a_failed_gate(m) == [di])
+    named = 0
+    for i in range(di + 1, len(dsteps)):
+        m = copy.deepcopy(fixed)
+        deploy_steps(m)[i]['if'] = 'always()'
+        if any(j == i for j, _ in judge_deploy(m)[2]) and i in deploy_runs_after_a_failed_gate(m):
+            named += 1
+    t(f'deploy mutation: `if: always()` on any one of the {n_after} steps after the deploy step: {named} named by D2 and shown running after a failed gate',
+      named == n_after)
+    t('the real deploy.yml is unchanged by the mutations (they were made on copies)', judge_deploy(yaml.safe_load(open(DEPLOY)))[1] == dbad)
     print(f'\n{ok}/{ok + fail} checks passed')
     return fail == 0
 
@@ -192,6 +352,7 @@ def self_test():
 if '--self-test' in sys.argv:
     sys.exit(0 if self_test() else 1)
 path = sys.argv[sys.argv.index('--file') + 1] if '--file' in sys.argv else WORKFLOW
+dpath = sys.argv[sys.argv.index('--deploy-file') + 1] if '--deploy-file' in sys.argv else DEPLOY
 doc = yaml.safe_load(open(path))
 checked, bad_doc = judge(doc)
 n, bad = judge_all(doc)
@@ -199,11 +360,35 @@ print(f'COVERAGE: {n - len(bad)} of {n} run step(s) of {path} carry always() ({l
       f'{len(checked) - len(bad_doc)} of {len(checked)} document-check step(s) among them do ({", ".join(DOC_CHECKS)}).')
 for name, why in EXEMPT.items():
     print(f'      exempt: {name} -- {why}')
+ddoc = yaml.safe_load(open(dpath))
+dn, dbad, dtail = judge_deploy(ddoc)
+di = deploy_index(ddoc)
+n_after = len(deploy_steps(ddoc)) - di - 1
+print(f'COVERAGE: {dn - len(dbad)} of {dn} pre-deploy run step(s) of {dpath} carry always() ({len(DEPLOY_EXEMPT)} exempt); '
+      f'the deploy step (id {DEPLOY_STEP_ID}) and the {n_after} step(s) after it {"cannot" if not dtail else "CAN, in " + str(len(dtail)) + " case(s),"} run after a failure.')
+for name, why in DEPLOY_EXEMPT.items():
+    print(f'      exempt: {name} -- {why}')
+failed = False
 if bad or bad_doc:
-    print(f'\nFAIL: {len(bad)} run step(s) without `if: always()`' + (f', {len(bad_doc)} of them document checks:' if bad_doc else ':'))
+    failed = True
+    print(f'\nFAIL: {path}: {len(bad)} run step(s) without `if: always()`' + (f', {len(bad_doc)} of them document checks:' if bad_doc else ':'))
     for i, name in bad:
         print(f'      step {i + 1}: {name}{"   [document check]" if name in bad_doc else ""}   (skipped when any of the {i} step(s) above it fails)')
     print('\nA step that fails stops every later step that lacks always(). A red step must not hide the gates behind it:\n'
           'add `if: always()` to the step, or `always() && <condition>` if it needs one (see this script for why, and for EXEMPT).')
+if dbad:
+    failed = True
+    print(f'\nFAIL: {dpath}: {len(dbad)} of {dn} pre-deploy run step(s) without `if: always()` (rule D1):')
+    for i, name in dbad:
+        print(f'      step {i + 1}: {name}   (skipped when any of the {i} step(s) above it fails)')
+    print('\nA red gate must not hide the gates behind it, so a blocked deploy reports every red one. Add `if: always()` to each of them;\n'
+          'the deploy step and the steps after it keep no `if`, so one red gate still stops the deploy (rule D2, and the docstring above).')
+if dtail:
+    failed = True
+    print(f'\nFAIL: {dpath}: {len(dtail)} step(s) from the deploy step on that can run after a failed gate (rule D2):')
+    for i, name in dtail:
+        print(f'      step {i + 1}: {name}')
+    print('\nThese must have no `if`, or `success()` / `success() && <condition>`: always(), failure() and !cancelled() ship after a red gate.')
+if failed:
     sys.exit(1)
-print(f'\nOK: all {n} run step(s) carry always().')
+print(f'\nOK: all {n} run step(s) of {path} carry always(); all {dn} pre-deploy run step(s) of {dpath} carry always() and nothing from the deploy step on can run after a failure.')
