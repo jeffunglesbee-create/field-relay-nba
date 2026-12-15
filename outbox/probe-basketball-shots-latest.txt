@@ -1,28 +1,44 @@
-=== Basketball Shot-Chart Source Probe (2026-12-15T00:23:57.603Z) ===
+=== Basketball Shot-Chart Source Probe (2026-12-15T04:21:13.934Z) ===
 
 ## 1. CBBD (api.collegebasketballdata.com)
+  non-JSON body from https://api.collegebasketballdata.com/swagger/v1/swagger.json (HTTP 200, 3106 bytes): Unexpected token '<', "
+<!-- HTML "... is not valid JSON | starts: "\n<!-- HTML for static distribution bundle build -->\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\">\n  \n"
 spec /swagger/v1/swagger.json: status=200 bytes=3106
+  non-JSON body from https://api.collegebasketballdata.com/openapi.json (HTTP 404, 151 bytes): Unexpected token '<', "<!DOCTYPE "... is not valid JSON | starts: "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot GET /open"
 spec /openapi.json: status=404 bytes=151
+  non-JSON body from https://api.collegebasketballdata.com/api-docs/swagger.json (HTTP 404, 160 bytes): Unexpected token '<', "<!DOCTYPE "... is not valid JSON | starts: "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot GET /api-"
 spec /api-docs/swagger.json: status=404 bytes=160
+  non-JSON body from https://api.collegebasketballdata.com/docs/json (HTTP 404, 143 bytes): Unexpected token '<', "<!DOCTYPE "... is not valid JSON | starts: "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot GET /json"
 spec /docs/json: status=404 bytes=143
 /scoreboard: status=200 isArray=true len=75
   sample scoreboard keys: id, startDate, startTimeTbd, tv, neutralSite, conferenceGame, status, period, clock, venue, city, state, homeTeam, awayTeam, betting (id=375877)
 /plays/game/375877: status=200 isArray=true len=464
   sample play keys: gameId, gameSourceId, gameStartDate, season, seasonType, gameType, tournament, id, sourceId, playType, isHomeTeam, teamId, team, conference, teamSeed, opponentId, opponent, opponentConference, opponentSeed, homeScore, awayScore, homeWinProbability, period, clock, secondsRemaining, scoringPlay, shootingPlay, scoreValue, wallclock, playText, participants, shotInfo, onFloor
   sample play: {"gameId":375877,"gameSourceId":"401917571","gameStartDate":"2026-12-14T00:00:00.000Z","season":2027,"seasonType":"regular","gameType":"STD","tournament":null,"id":54235091,"sourceId":"401917571122998393","playType":"JumpShot","isHomeTeam":false,"teamId":153,"team":"Loyola Marymount","conference":"WCC","teamSeed":null,"opponentId":162,"opponent":"McNeese","opponentConference":"Southland","opponent
+  non-JSON body from https://api.collegebasketballdata.com/plays (HTTP 404, 144 bytes): Unexpected token '<', "<!DOCTYPE "... is not valid JSON | starts: "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot GET /play"
 /plays?gameId=375877: status=404 isArray=false len=n/a
+  non-JSON body from https://api.collegebasketballdata.com/games/shots (HTTP 404, 150 bytes): Unexpected token '<', "<!DOCTYPE "... is not valid JSON | starts: "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot GET /game"
 /games/shots?gameId=375877: status=404 isArray=false len=n/a
+  non-JSON body from https://api.collegebasketballdata.com/shots (HTTP 404, 144 bytes): Unexpected token '<', "<!DOCTYPE "... is not valid JSON | starts: "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot GET /shot"
 /shots?gameId=375877: status=404 isArray=false len=n/a
 
 ## 2. NBA CDN (cdn.nba.com)
-todaysScoreboard_00.json: status=200 ms=254
+todaysScoreboard_00.json: status=200 ms=110
   games=11
   playbyplay_0022600355.json: status=200 ms=146
-  actions=59 withXY=21
+  actions=585 withXY=152
   sample action: {"actionType":"2pt","subType":"Jump Shot","shotResult":"Made","x":86.14255319148936,"y":49.744,"xLegacy":-1,"yLegacy":78}
 
 ## 3. stats.nba.com shotchartdetail
-shotchartdetail: status=0 ms=15001 bytes=0 err=TimeoutError: The operation was aborted due to timeout
+shotchartdetail: status=0 ms=15002 bytes=0 err=TimeoutError: The operation was aborted due to timeout
 
 ## 4. NCAA Casablanca (data.ncaa.com)
-ncaa scoreboard 2026-12-13: status=404 ms=906 games=n/a
+  non-JSON body from https://data.ncaa.com/casablanca/scoreboard/basketball-men/d1/2026/12/13/scoreboard.json (HTTP 404, 337 bytes): Unexpected token '<', "<?xml vers"... is not valid JSON | starts: "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>NoSuchKey</Code><Message>The specified key does not exist.</Message>"
+ncaa scoreboard 2026-12-13: status=404 ms=614 games=n/a
+
+## 5. Big Balls Sports Data (api.bigballsdata.com)
+league-endpoints.json: status=200 bytes=347037
+openapi.json: status=200 bytes=945694
+  matching shot/play paths: /v1/players/{id}, /v1/players/{id}/club-form, /v1/players/{id}/stats, /v1/players/{id}/gamelog, /v1/as-of/player-props, /v1/players, /v1/nba/games/{id}/plays, /v1/nba/players/{id}/stats, /v1/nba/players/{id}/season-averages, /v1/nba/players/{id}/advanced-stats, /v1/nba/players/{id}/advanced-game-stats, /v1/nba/players/{id}/contracts, /v1/nba/players/{id}/contract-seasons, /v1/nfl/games/{id}/plays, /v1/nfl/players/{id}/stats, /v1/live-stats/{sport}/{matchId}/players, /v1/live-stats/american_football/{matchId}/plays, /v1/nba/players/{id}/props, /v1/nhl/players/{player_id}/props, /v1/odds/player-props/historical, /v1/odds/player-props/coverage, /v1/wc2026/players/{id}/tournament, /v1/players/{id}/career, /v1/players/{id}/transfers, /v1/players/{id}/trophies, /v1/teams/{id}/playoffs, /v1/cricket/players/{id}, /v1/stored/matches/{id}/plays, /v1/stored/players, /v1/players/{id}/profile, /v1/players/{id}/game-log, /v1/players/{id}/rolling-stats, /v1/players/{id}/season-projection, /v1/players/{id}/streak, /v1/players/{id}/birthday-splits, /v1/players/{id}/tier, /v1/nba/players/{id}/splits, /v1/nhl/games/{game_id}/plays, /v1/nfl/players/{id}/game-log, /v1/players/{id}/shots, /v1/players/{id}/injury, /v1/players/{id}/vs-team/{teamId}, /v1/nba/players/{id}/season
+unauthenticated /v1/matches?league=nba: status=401 body={"error":{"code":"unauthorized","message":"missing API key","retryable":false},"suggested_fix":"Send your key as 'Authorization: Bearer bbs_live_…' or header 'X-Api-Key: …'. Create or find your key at https://bigballsdata.com/dashboard.","docs_url":"https://bigballsdata.com/docs/errors","support":{"discord":"https://discord.gg/H2WJBQurbq","email":"support@bigballsdata.com"},"meta":{"request_id":"8
+BBS_API_KEY not set (add secret BBS_API_KEY to test keyed/Pro shot endpoints)
