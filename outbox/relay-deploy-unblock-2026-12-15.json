@@ -183,6 +183,21 @@
    },
    "still_unread": "the X-FIELD-Source header on a live /v2/gio response",
    "new_gap_for_the_owner": "GET /bsd/events/:id/metadata is named by no document in docs/ and not by CONTRACTS.md (grep, no hits); the client calls it per the other session; CONTRACTS.md must change in both repos together"
+  },
+  {
+   "at": "2026-12-15T05:10Z",
+   "what": "the X-FIELD-Source stamp on a live /v2/gio answer was read; two earlier records said it waited on a game being named, which was wrong (the no-parameter 400 is stamped like any answer)",
+   "run": 49468739347,
+   "dispatched": "2026-12-15T05:09:48Z",
+   "artifact_commit": "ea87a12c",
+   "reading": {
+    "X-FIELD-Route": "/v2/gio",
+    "X-FIELD-Kind": "upstream",
+    "X-FIELD-Source": "equal to the committed manifest entry (12 sources)",
+    "X-FIELD-Manifest": "2026-12-15T02:45:15.106Z"
+   },
+   "checks": "six of six true (the sixth, stamp_matches_manifest, added to scripts/v2-gio-live-verify.mjs in c504f158; self-test 15 answers, 11 of 11 mutations caught)",
+   "still_unread": "the BSD live-events request a parametric /v2/gio makes when BSD_API_TOKEN is set"
   }
  ]
 }
