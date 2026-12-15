@@ -39,6 +39,9 @@ const MUTATIONS = [
   ['M15 tennis and golf (espnSource) are no longer left out', [['if (!cfg?.espnLeague || cfg.espnSource) return null;', 'if (!cfg?.espnLeague) return null;']], ['G1']],
   ['M16 the ESPN host is hardcoded again', [['${espnBase}/sports/${summaryPath}/summary', 'https://site.api.espn.com/apis/site/v2/sports/${summaryPath}/summary']], ['G4']],
   ['M17 a league with no espnLeague gets a path', [['if (!cfg?.espnLeague || cfg.espnSource) return null;', 'if (!cfg || cfg.espnSource) return null;']], ['G1', 'G5']],
+  // The injuries list (2026-12-15). Declared from the G rows below, before any run.
+  ['M18 an absent injuries list is counted as 0 and 0 again', [['  if (!Array.isArray(summaryResp?.injuries)) return null;\n  const groups = summaryResp.injuries;', '  const groups = Array.isArray(summaryResp?.injuries) ? summaryResp.injuries : [];']], ['G7', 'G8']],
+  ['M19 an empty injuries list is read as not stated', [['  if (!Array.isArray(summaryResp?.injuries)) return null;', '  if (!summaryResp?.injuries?.length) return null;']], ['G9']],
 ];
 
 function mutate() {
@@ -276,6 +279,16 @@ async function askSummary(leagues, game, answer) {
     assert.equal(refused.body.provenance.sources.summary, 'unavailable');
     assert.equal(refused.body.market, null);
     assert.equal(refused.body.competitors.home.name, 'Home FC');
+  });
+}
+{
+  const withInj = (injuries) => assembleGioV1({ slateGame: GAME, contextRow: { id: 'X', away_team_id: '2', home_team_id: '17' }, summaryResp: { gameInfo: {}, ...(injuries === undefined ? {} : { injuries }) }, assembledAt: '2026-12-15T00:00:00Z' });
+  row('G7 a summary with no injuries list (soccer) serves injuriesCount null, not 0 and 0', () => assert.equal(withInj(undefined).context.injuriesCount, null));
+  row('G8 no summary at all (unavailable) serves injuriesCount null', () => assert.equal(assembleGioV1({ ...BASE, contextRow: { id: 'X' } }).context.injuriesCount, null));
+  row('G9 a present list is counted by team: an empty list is 0 and 0, and one entry for the away team is 1 and 0', () => {
+    assert.deepEqual(withInj([]).context.injuriesCount, { away: 0, home: 0 });
+    assert.deepEqual(withInj([{ team: { id: '2' }, injuries: [{ id: 'a' }] }]).context.injuriesCount, { away: 1, home: 0 });
+    assert.deepEqual(gio.context.injuriesCount, { away: 1, home: 0 });
   });
 }
 const values = (p) => [['absent', null], ['empty', ''], ['present', PRESENT[p]]];

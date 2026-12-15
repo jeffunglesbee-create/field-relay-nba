@@ -62,8 +62,12 @@ function extractLeaders(summaryResp) {
   return out.slice(0, 6);
 }
 
+// ESPN's summary carries an `injuries` list for some sports (nba, nfl, nhl: probed 2026-12-15) and none for others (soccer: 0 of 15 competitions; two CFB games). A list that is
+// absent says nothing about injuries, so it is null, not {away: 0, home: 0}; a list that is present and has no entry for a team is 0 for that team. Until 2026-12-15 this
+// returned 0/0 whenever the summary was absent, which is every NHL and soccer game the route served (20 of 20 summary-unavailable cells of the breadth sweep).
 function extractInjuriesCount(summaryResp, awayId, homeId) {
-  const groups = Array.isArray(summaryResp?.injuries) ? summaryResp.injuries : [];
+  if (!Array.isArray(summaryResp?.injuries)) return null;
+  const groups = summaryResp.injuries;
   let away = 0;
   let home = 0;
   for (const g of groups) {
