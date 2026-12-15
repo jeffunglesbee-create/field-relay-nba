@@ -2,7 +2,7 @@
 
 Handoff: "Claude Code Handoff — GIO Source Resilience and Sport-Independent Game Identity" (2026-12-15). Phase 1 is `outbox/cc-session-2026-12-15-gio-source-resilience-findings.md`. Owner order for this phase, answering "Want me to build Phase 2 locally ... and hold the push until you approve it?": **"Yes, build Phase 2 locally"**.
 
-**Status: BUILT, TESTED, PUSHED to `main` on 2026-12-15 (tip `38f4825`, 19:13Z), NOT DEPLOYED.** The owner approved the push ("Yes, push the relay") after the build was held for approval. The first deploy run stopped at its own staged-claim gate on a defect of mine (section 12) and was cancelled before the Worker step; a fix and a fresh `deploy.yml` dispatch follow it. Nothing in this document is labelled live-verified for the new route behaviour.
+**Status: BUILT, TESTED, PUSHED, DEPLOYED (run 49639168074 on `db0eb44`, success 21:10Z) and LIVE-READ for NHL (artifact `outbox/v2-gio-nhl-live-verify-latest.json`, run 49648588284, `ok: true`). Not done: the in-play NHL shape, soccer (Phase 3), the lab mirror (Phase 4), the ESPN-switched soccer read (Phase 5).** First push 2026-12-15 19:13Z (`38f4825`). The owner approved the push ("Yes, push the relay") after the build was held for approval. The first deploy run stopped at its own staged-claim gate on a defect of mine (section 12) and was cancelled before the Worker step; a fix and a fresh `deploy.yml` dispatch follow it. Sections 1 to 14 were written before the deploy and keep their wording; section 15 is the live read.
 
 Labels: **VERIFIED** (a command's output, cited), **READ** (source or record at the cited place, not executed), **SIMULATED** (a mock answering as a failing upstream would), **NOT VERIFIED** (said so, with what would verify it).
 
@@ -110,7 +110,7 @@ Per `GET /v2/gio` for an NHL slate game, new behaviour only, READ from `src/gio-
 
 ## 9. Integration state (Rule 65) and consumers audited (Rule 70)
 
-- **Relay contract:** `GET /v2/gio?sport=<sport>&date=<YYYY-MM-DD>&event=<ESPN event id | slate id | NHL game id>`, `field.gio.v1`; added fields `identity`, `provenance.groups`, `provenance.sources.nhl`; TTL 30 s live, 300 s otherwise. **STAGED** (not deployed).
+- **Relay contract:** `GET /v2/gio?sport=<sport>&date=<YYYY-MM-DD>&event=<ESPN event id | slate id | NHL game id>`, `field.gio.v1`; added fields `identity`, `provenance.groups`, `provenance.sources.nhl`; TTL 30 s live, 300 s otherwise. DEPLOYED 2026-12-15 21:10Z and read live for one NHL game with no ESPN id and one with a twin (section 15); the in-play shape stays staged (`nhl_gio_live_shape`).
 - **Client consumer:** `jubilant-bassoon/prototype.html` reads `provenance.sources.slate|context|summary` by name (line 1781) and asks with `event=<game.espnEventId>`, so an NHL game without one is still named as such there; unchanged and out of scope until the relay contract is stable. READ by grep and read, not run.
 - **Others read:** field-laboratory `scripts/check-gio-live.mjs` checks the three `sources` by name; `gio-breadth-sweep-lib.mjs` reads `sources` as one object; `jubilant-bassoon/scripts/check-prototype-gio.mjs` builds its own mocks. None enumerates keys, so the added keys change none of them (READ). **field-tonight has no GIO consumer** (`grep -rn 'v2/gio\|gio.v1'` finds nothing); an earlier belief in this session that it had a `Gio.fs` decoder was wrong and is corrected in `docs/CC-CMD-2026-12-14-v2-gio-route.md`.
 - **Known mismatch:** none open at the contract level. **Byte-identity (Rule 86):** the relay's `CONTRACTS.md` has changed and the client's has not. At push time the client copy is made identical **first or in the same step**; on the last push the relay moved first and the relay's `CONTRACTS.md identity check` went red until the client caught up (the check compares the two repos' `main`).
@@ -119,10 +119,10 @@ Per `GET /v2/gio` for an NHL slate game, new behaviour only, READ from `src/gio-
 
 | workstream | existing | implemented | tested (here) | live-verified | deployed |
 |---|---|---|---|---|---|
-| A, sport-independent identity lookup for NHL | `espnEventId` on the slate for ESPN-sourced sports | `gio-identity.js` read-time twin; bare NHL id accepted | 99-row guard, 54 mutations | **no** (needs deploy) | **no** |
-| B, NHL-native adapter | the NHL landing fetch in `handleV2Games`; the NHL slate | `gio-nhl.js` landing + right-rail | N1–N9 over 6 real games | **no**; in-play shape NOT VERIFIED | **no** |
+| A, sport-independent identity lookup for NHL | `espnEventId` on the slate for ESPN-sourced sports | `gio-identity.js` read-time twin; bare NHL id accepted | 99-row guard, 54 mutations | **yes, for NHL**: a future-date game answered `identity.espn: none`, `espnEventId: null`; today's game answered `archive_twin` with its ESPN id (section 15) | **yes** |
+| B, NHL-native adapter | the NHL landing fetch in `handleV2Games`; the NHL slate | `gio-nhl.js` landing + right-rail | N1–N9 over 6 real games | **yes, for a game not started**: venue and city, US broadcasts and the season series read from `nhl_native`; in-play shape NOT VERIFIED | **yes** |
 | C, BSD soccer fallback | `bsd-game-join.js`, archive `bsd_event_id` | **not started** | none | none | none |
-| D, provenance semantics | `provenance.sources.*` | `provenance.groups`, four states | A1–A5, R10, R11 | **no** | **no** |
+| D, provenance semantics | `provenance.sources.*` | `provenance.groups`, four states | A1–A5, R10, R11 | **yes, for NHL**: all nine groups present with a state on both reads; `market` and `injuries` `not_attempted` on the native-only read | **yes** |
 
 The handoff's 13-item final report is not written yet: it is due when Phase 5 is done, and these Phase 2 labels feed it.
 
@@ -168,3 +168,15 @@ Section 12 gave the in-play item an executor; the event it waits for was still "
 
 **Fix:** `nhlGioNativeFiles` now filters with a named regex (`NHL_NATIVE_FILE.test(f)`), so the anchor is unique again. All seven re-run on the fixed tree: vendor-watch 37 of 37, nhl-live-shape 26 of 26, cfb-seeder-note 24 of 24, fifa-rankings 28 of 28, late-deficit 27 of 27, uefa-history 21 of 21, nba-oncourt 122 of 122. `staged-verdicts-check.mjs` 600 rows pass. `watch-odds-daily-vs-vendor.mjs --self-test` and `check-refusal-streak.mjs`, the other two files that read the verdicts module, pass.
 
+## 15. The live read of the deployed route (Rule 87 task 3, Rule 89; read 2026-12-15 21:10Z to 21:13Z)
+
+Deploy `49639168074` (dispatched on `db0eb44`) succeeded, both jobs (`deploy`, `verify`), 21:10:06Z. The route and the NHL read were then read by two runner workflows, not by this sandbox (the sandbox cannot reach `*.workers.dev`).
+
+- **The route is live:** `v2-gio-live-verify.yml`, run 49648170429, `success`; artifact `outbox/v2-gio-live-verify-latest.json`: `GET /v2/gio` with no query answers 400 `missing required params: sport, date, event`, stamped `/v2/gio`, manifest `2026-12-15T02:45:15.106Z`.
+- **NHL read, new workflow `v2-gio-nhl-live-verify.yml` (`9c32683`, fixed in `9e0bad3`):** the first run, 49648176495 on the deployed relay, was RED on one check, and the defect was the verifier's: it asserted `context.injuriesCount` is a number (written from recall, not probed), where `CONTRACTS.md` and `extractInjuriesCount` say `{away, home}` and the relay served `{away: 2, home: 4}`. Fixed, the bare number and the negative and one-sided counts became failing cases (28 answers; 32 mutations, 32 caught), and the run 49648588284 on `9e0bad3` is `ok: true` with no check false.
+- **What that artifact shows (coverage: read 2 slates, 19 games on them, and 2 GIOs, 1 of them with no ESPN id):**
+  - `nhl:2026020551`, 2026-12-17, state `pre`, no archive row: `identity.espn: none`, `espnEventId: null`, `sources.summary: unavailable`, `sources.nhl: ok`; venue `TD Garden` / `Boston` (name from `slate`, city from `nhl_native`); broadcast from `nhl_native` (US); series `STL leads series 1-0` from `nhl_native`; `market` and `injuries` groups `not_attempted`; `market: null`, `injuriesCount: null`, `venue.indoor: null`, scores null, `linescores` `not_applicable`. No zero was served for an absent value.
+  - `nhl:2026020536`, 2026-12-15, state `pre`: `identity.espn: archive_twin`, `espnEventId: 401892931`, summary `ok`, venue and city from `espn_summary`, `injuriesCount {away: 1, home: 4}`, market object, series from `espn_summary`, brief from `archive`.
+- **Not covered, said where it is read (Rule 91):** two of the 19 slate games were read. No game in play (the live shape stays staged; the scheduled capture is the unblock). A game with an ESPN id and ESPN deliberately switched off: not read (the Worker has no switch, an owner decision). Soccer: not built. The playoffs path is unread (`postseason_games`).
+- **My earlier expectation that the venue name would come from `nhl_native` was wrong:** the slate game already carries `venue`, and `firstPresent` ranks `slate` above `nhl_native`, so the name is `slate` and only the city is `nhl_native`. The check asserts a named source from the allowed set, not a particular one.
+- **Sandbox boundary:** all live reads here were made by GitHub runners; this container reads `/v2/games` through the Handoff tool and nothing else of the Worker.
