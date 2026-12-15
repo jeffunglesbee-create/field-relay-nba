@@ -145,6 +145,16 @@ function bodyOf(startLine) {
     const d = lines[j].match(/return\s+(\w+)\s*\(/);
     if (d && /^(handle|build|run|get|serve)/i.test(d[1])) {
       const fnLine = lines.findIndex(l => new RegExp(`^(export\\s+)?(async\\s+)?function\\s+${d[1]}\\b`).test(l));
+      if (fnLine < 0) {
+        // THE HANDLER MAY LIVE IN ANOTHER MODULE. The lookup above searches src/index.js only, so a
+        // dispatch like `return handleV2GioRoute({...})` (defined in src/gio-v1.js) came back
+        // unresolved: the generator skips an unresolved route, the census calls it `unread`, and the
+        // provenance gate then fails with "1 unmapped". Measured 2026-12-15: /v2/gio was the only
+        // one of 231 routes whose dispatch calls an imported handler. functionBody() already
+        // searches every module, with the same brace-balancing, so it is used for the fallback.
+        const elsewhere = functionBody(d[1]);
+        if (elsewhere) return { text: elsewhere, via: d[1], resolved: true };
+      }
       if (fnLine >= 0) {
         // BRACE-BALANCE, NOT "until the next function declaration" — the same
         // correction functionBody() already carries, which was applied there and
