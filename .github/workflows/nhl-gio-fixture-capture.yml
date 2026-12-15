@@ -1,0 +1,48 @@
+name: NHL GIO fixture capture
+
+# Real NHL landing and right-rail bodies for the GIO's NHL-native adapter (src/gio-nhl.js), so its extractors are written against values and not against a key inventory.
+# Phase 2 of the "GIO Source Resilience and Sport-Independent Game Identity" handoff of 2026-12-15 (outbox/cc-session-2026-12-15-gio-source-resilience-findings.md, 1.5).
+# CI because the sandbox cannot reach api-web.nhle.com. Reads the scoreboard once, then two gamecenter endpoints per selected game (at most 14 calls); read-only.
+# The step fails when a selected game does not answer 200 on both endpoints or no body carries a home team. DISPATCH ONLY, no schedule.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+
+      - name: The capture can still fail (self-test)
+        run: node scripts/nhl-gio-fixture-capture.mjs --self-test
+
+      - name: Read the NHL scoreboard, landing and right-rail
+        id: capture
+        continue-on-error: true
+        run: |
+          stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+          node scripts/nhl-gio-fixture-capture.mjs --live --out "outbox/fixture-nhl-gio-native-${stamp}"
+          cat "outbox/fixture-nhl-gio-native-${stamp}.txt" >> "$GITHUB_STEP_SUMMARY"
+
+      # The repo's one commit-with-retry loop (scripts/probe-commit-retry.sh, tested by scripts/check-probe-commit-retry.sh); success is the push itself.
+      - name: Commit the evidence
+        if: always()
+        env:
+          PROBE_AUTHOR_NAME: nhl-gio-fixture-capture
+          PROBE_AUTHOR_EMAIL: actions@github.com
+          PROBE_PATHS: outbox/fixture-nhl-gio-native-*T*Z.json outbox/fixture-nhl-gio-native-*T*Z.txt
+        run: |
+          bash scripts/probe-commit-retry.sh "probe: NHL gamecenter fixtures for the GIO NHL adapter"
+
+      - name: Fail when the capture step failed
+        if: steps.capture.outcome != 'success'
+        run: |
+          echo "nhl-gio-fixture-capture: the capture step's outcome was ${{ steps.capture.outcome }}. The committed .txt, if any, says why."
+          exit 1

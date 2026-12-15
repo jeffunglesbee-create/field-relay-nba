@@ -1,0 +1,108 @@
+#!/usr/bin/env node
+// nhl-gio-fixture-capture.mjs: capture REAL NHL gamecenter landing and right-rail bodies, so the GIO's NHL adapter (src/gio-nhl.js) is written and tested against values
+// and not against a key inventory. Phase 2 of the GIO source resilience handoff of 2026-12-15 (outbox/cc-session-2026-12-15-gio-source-resilience-findings.md, 1.5).
+//
+// The Phase 1 probe (field-laboratory run 49606644663) read 94 and 98 key PATHS from a final's landing and right-rail and no values. A path inventory cannot say what a goalie's
+// three-star entry holds, whether `venueLocation.default` is a city, or what an overtime final's linescore looks like; these bodies can. Read directly from api-web.nhle.com with
+// the relay's own NHL_HEADERS (src/index.js, read 2026-12-15); the Phase 1 probe measured the relay's /nhl/* proxy answering with the same byte count as this host for 12 of 12 reads.
+//
+// Selection: the five latest FINALS on the scoreboard (an overtime or shootout final is kept when present, so that shape is captured if it exists), the earliest not-started game and
+// one game in play when there is one. Coverage is printed where the verdict is (Rule 91): games on the scoreboard, games captured, and the states NOT captured.
+//
+//   node scripts/nhl-gio-fixture-capture.mjs --self-test
+//   node scripts/nhl-gio-fixture-capture.mjs --live --out outbox/fixture-nhl-gio-native-<stamp>   (writes <stamp>.json and <stamp>.txt)
+import { writeFileSync } from 'node:fs'
+import { pathToFileURL } from 'node:url'
+
+export const NHL = 'https://api-web.nhle.com'
+export const NHL_HEADERS = {
+  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+  Referer: 'https://www.nhl.com/', Origin: 'https://www.nhl.com', Accept: 'application/json',
+}
+const FINAL = ['FINAL', 'OFF']
+const LIVE = ['LIVE', 'CRIT']
+
+/** Which scoreboard games to capture. Pure. */
+export function pickGames(scoreboard, { finals = 5 } = {}) {
+  const all = (scoreboard?.gamesByDate ?? []).flatMap(d => d.games ?? [])
+  const byStart = (a, b) => String(a.startTimeUTC).localeCompare(String(b.startTimeUTC))
+  const fin = all.filter(g => FINAL.includes(g.gameState)).sort(byStart).reverse()
+  const ot = fin.filter(g => ['OT', 'SO'].includes(g.gameOutcome?.lastPeriodType ?? g.periodDescriptor?.periodType))
+  const chosen = [...fin.slice(0, finals)]
+  if (ot[0] && !chosen.some(g => g.id === ot[0].id)) chosen.push(ot[0])
+  const pre = all.filter(g => !FINAL.includes(g.gameState) && !LIVE.includes(g.gameState)).sort(byStart)[0]
+  const live = all.filter(g => LIVE.includes(g.gameState)).sort(byStart)[0]
+  return {
+    onScoreboard: all.length,
+    picks: [...chosen, ...(pre ? [pre] : []), ...(live ? [live] : [])].map(g => ({ id: g.id, gameState: g.gameState })),
+    statesNotCaptured: [!live && 'live', !pre && 'pre', !fin.length && 'final', !ot[0] && 'overtime-or-shootout final'].filter(Boolean),
+  }
+}
+
+export function selfTest() {
+  const rs = []
+  const row = (name, ok, detail = '') => rs.push({ name, ok: Boolean(ok), detail })
+  const g = (id, gameState, startTimeUTC, extra = {}) => ({ id, gameState, startTimeUTC, ...extra })
+  const sb = { gamesByDate: [{ games: [g(1, 'OFF', '2026-12-10T00:00:00Z'), g(2, 'FINAL', '2026-12-11T00:00:00Z'), g(3, 'OFF', '2026-12-12T00:00:00Z', { gameOutcome: { lastPeriodType: 'OT' } }), g(4, 'FUT', '2026-12-16T00:00:00Z'), g(5, 'PRE', '2026-12-15T00:00:00Z'), g(6, 'LIVE', '2026-12-14T00:00:00Z')] }] }
+  const p = pickGames(sb, { finals: 1 })
+  row('N1 the latest final, the OT final, the earliest open game and the live game are picked', JSON.stringify(p.picks.map(x => x.id)) === '[3,5,6]', JSON.stringify(p))
+  row('N2 an OT final already among the latest finals is not added twice', pickGames(sb, { finals: 2 }).picks.filter(x => x.id === 3).length === 1)
+  row('N3 the earliest open game is the one that starts first', p.picks.some(x => x.id === 5) && !p.picks.some(x => x.id === 4))
+  row('N4 absent states are named, not dropped', pickGames({ gamesByDate: [{ games: [g(1, 'OFF', '2026-12-10T00:00:00Z')] }] }).statesNotCaptured.join() === 'live,pre,overtime-or-shootout final')
+  const sb2 = { gamesByDate: [{ games: [g(10, 'OFF', '2026-12-01T00:00:00Z', { gameOutcome: { lastPeriodType: 'SO' } }), g(11, 'OFF', '2026-12-05T00:00:00Z'), g(12, 'OFF', '2026-12-06T00:00:00Z')] }] }
+  row('N6 an OT or shootout final older than the latest finals is still captured', JSON.stringify(pickGames(sb2, { finals: 2 }).picks.map(x => x.id)) === '[12,11,10]', JSON.stringify(pickGames(sb2, { finals: 2 }).picks))
+  row('N5 an empty scoreboard picks nothing and says every state is missing', pickGames({}).picks.length === 0 && pickGames({}).statesNotCaptured.includes('final'))
+  return rs
+}
+
+async function get(path) {
+  const r = await fetch(`${NHL}${path}`, { headers: NHL_HEADERS, signal: AbortSignal.timeout(20000) })
+  const text = await r.text()
+  let body = null
+  try { body = JSON.parse(text) } catch { body = null }
+  return { status: r.status, bytes: text.length, body }
+}
+
+export async function live(out) {
+  const sb = await get('/v1/scoreboard/now')
+  if (sb.status !== 200) throw new Error(`scoreboard/now answered ${sb.status}`)
+  const sel = pickGames(sb.body)
+  const games = []
+  for (const p of sel.picks) {
+    const landing = await get(`/v1/gamecenter/${p.id}/landing`)
+    const rightRail = await get(`/v1/gamecenter/${p.id}/right-rail`)
+    games.push({ id: p.id, scoreboardState: p.gameState, landing: { status: landing.status, body: landing.body }, rightRail: { status: rightRail.status, body: rightRail.body } })
+  }
+  const ok = games.filter(g => g.landing.status === 200 && g.rightRail.status === 200)
+  const doc = {
+    capturedAt: new Date().toISOString(), source: `${NHL}/v1/gamecenter/{id}/{landing,right-rail}`, headers: 'the relay NHL_HEADERS',
+    coverage: `${ok.length} of ${games.length} selected games answered 200 on both endpoints; ${sel.onScoreboard} games on the scoreboard; states NOT captured: ${sel.statesNotCaptured.join(', ') || 'none'}`,
+    games,
+  }
+  const failures = []
+  if (!games.length) failures.push('no game was selected')
+  if (ok.length !== games.length) failures.push(`${games.length - ok.length} selected game(s) did not answer 200 on both endpoints`)
+  if (!games.some(g => g.landing.body?.homeTeam?.abbrev)) failures.push('no landing body carries a home team: the capture is blind')
+  const lines = [doc.coverage, ...games.map(g => `  ${g.id} ${g.scoreboardState}: landing ${g.landing.status} right-rail ${g.rightRail.status}`), failures.length ? `FAIL: ${failures.join(' ; ')}` : 'capture held']
+  if (out) { writeFileSync(`${out}.json`, JSON.stringify(doc)); writeFileSync(`${out}.txt`, `${lines.join('\n')}\n`) }
+  for (const l of lines) console.log(l)
+  if (failures.length) process.exit(1)
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const args = process.argv.slice(2)
+  if (args.includes('--self-test')) {
+    const rs = selfTest()
+    for (const r of rs) console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${r.name}${r.ok ? '' : `  ${r.detail}`}`)
+    const bad = rs.filter(r => !r.ok).length
+    console.log(`${rs.length - bad} of ${rs.length} self-test rows passed`)
+    process.exit(bad ? 1 : 0)
+  }
+  if (args.includes('--live')) {
+    const i = args.indexOf('--out')
+    await live(i >= 0 ? args[i + 1] : null)
+    process.exit(0)
+  }
+  console.error('usage: --self-test | --live [--out STEM]')
+  process.exit(2)
+}
