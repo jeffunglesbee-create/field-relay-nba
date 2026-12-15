@@ -1,0 +1,51 @@
+name: BSD GIO fields probe
+
+# Which of a GIO's fields does BSD carry for a soccer event (venue name, injuries, player numbers), and in what shape? Phase 1 of the "GIO Source Resilience and
+# Sport-Independent Game Identity" handoff of 2026-12-15 (outbox/cc-session-2026-12-15-gio-source-resilience-findings.md). PROBE ONLY: nothing ships from this workflow.
+# CI because the sandbox cannot reach sports.bzzoiro.com and BSD_API_TOKEN lives here as a secret (same reason as bsd-surface-probe.yml). 24 calls declared
+# (scripts/bsd-gio-fields-probe.mjs CALL_BUDGET), the 25th throws. The run's controls (a finished event's detail answers with a home team; a nonexistent id does not
+# answer 200) fail the step when broken. DISPATCH ONLY, no schedule.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+
+      - name: The probe can still fail (self-test)
+        run: node scripts/bsd-gio-fields-probe.mjs --self-test
+
+      - name: Read BSD event detail, venue, availability and player endpoints
+        id: probe
+        continue-on-error: true
+        env:
+          BSD_API_TOKEN: ${{ secrets.BSD_API_TOKEN }}
+        run: |
+          stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+          node scripts/bsd-gio-fields-probe.mjs --live --out "outbox/bsd-gio-fields-${stamp}"
+          cat "outbox/bsd-gio-fields-${stamp}.txt" >> "$GITHUB_STEP_SUMMARY"
+
+      # The repo's one commit-with-retry loop (scripts/probe-commit-retry.sh, tested by scripts/check-probe-commit-retry.sh); success is the push itself.
+      - name: Commit the evidence
+        if: always()
+        env:
+          PROBE_AUTHOR_NAME: bsd-gio-fields-probe
+          PROBE_AUTHOR_EMAIL: actions@github.com
+          PROBE_PATHS: outbox/bsd-gio-fields-*T*Z.json outbox/bsd-gio-fields-*T*Z.txt
+        run: |
+          bash scripts/probe-commit-retry.sh "probe: BSD GIO fields for the source recon"
+
+      - name: Fail when the probe's step failed
+        if: steps.probe.outcome != 'success'
+        run: |
+          echo "bsd-gio-fields-probe: the probe step's outcome was ${{ steps.probe.outcome }}. The committed .txt, if any, says why."
+          exit 1
