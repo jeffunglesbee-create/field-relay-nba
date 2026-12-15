@@ -1,0 +1,248 @@
+# The /v2/gio check in deploy.yml: a mutation run (Rule 90; docs/CC-CMD-2026-10-19-guards-only-src-readers.md, done condition 2)
+# Run 2026-12-15 08:2xZ on the commit 9fafd9014111b8f163111e76547d768e4c0c2ae9 (parent 7229fa99ad9e170775c33ff4efdbcf66a2ca272c).
+# Method: each half runs on a committed `git archive` copy of one commit (a temp directory, git init, one commit), and the step under test
+# is read out of THAT copy's .github/workflows/deploy.yml, not from the working tree. The harness is a scratch script, not committed to
+# scripts/ (nothing would call it); its source follows so the run can be repeated:
+#   git archive REV | tar -x -C DIR && (cd DIR && git init -q && git add -A && git commit -qm x)
+#   python3 mutate_gio_step.py DIR before    REV = the parent: no gio step in deploy.yml; runs the deploy.yml steps that read src/gio-v1.js with the guard weakened
+#   python3 mutate_gio_step.py DIR after     REV = the pushed commit: reads the step, control, seven weakened guards, two edits that change nothing
+# Anchors: each must occur exactly once in src/gio-v1.js, be applied, change the text, and leave a file `node --check` accepts, or the case is
+# not run and counts as a failure. The source is restored after every case and its hash compared at the end; git status must be empty.
+# One defect of the harness itself, found and fixed before this run: its stray-file check read the tree after restoring the source, so it flagged
+# all nine cases; the fixed version reads it before (and `git status --porcelain` plus a listing of src/ confirm nothing is left).
+# SHOWS: before the change 0 of 6 deploy.yml steps that read src/gio-v1.js turn red when the guard loses its event test; after it the new step
+#        turns red on all seven weakened guards (each first failing row named), stays green on two edits that change nothing, and the check's own six
+#        mutations run inside it (control output below). NOT SHOWN: the step inside a deploy run (nothing under src/, wrangler.toml or workers/ has
+#        changed since the last deploy, e785d30d, and a dispatch of deploy.yml deploys production); the same text is green on the guards.yml runner.
+
+==================== harness source: mutate_gio_step.py ====================
+#!/usr/bin/env python3
+"""Rule 90 for the deploy path: does deploy.yml stop a weakened /v2/gio guard?  (docs/CC-CMD-2026-10-19-guards-only-src-readers.md, done condition 2)
+
+usage: mutate_gio_step.py TREE_DIR after    TREE_DIR holds a committed copy of the tree WITH the new step; reads the step out of ITS deploy.yml
+       mutate_gio_step.py TREE_DIR before   TREE_DIR holds the tree WITHOUT the step; runs the deploy.yml steps that read src/gio-v1.js
+                                            (through scripts/lib/route-scan.mjs) with the guard weakened, and expects them all to stay green
+
+The step is run the way GitHub runs a `run:` step, `bash -e -c <text>` from the repository root. Every mutation names its anchors; each anchor must
+occur exactly once in src/gio-v1.js, be applied, change the text, and leave a file `node --check` accepts, or the case is not run and the result is
+NOT CAUGHT-by-default (the harness counts it as a failure). The source is restored after every case and its hash compared at the end.
+"""
+import hashlib, os, subprocess, sys, time
+import yaml
+
+TREE = os.path.abspath(sys.argv[1]); MODE = sys.argv[2]
+GIO = os.path.join(TREE, 'src', 'gio-v1.js')
+STEP_NAME = 'GET /v2/gio asks for sport, date and event, in every combination, and the check can fail'
+GUARD = 'if (!sportParam || !date || !event) {'
+RED = [  # (name, [(from, to)])
+    ('G1 the event test is gone from the guard', [(GUARD, 'if (!sportParam || !date) {')]),
+    ('G2 the date test is gone from the guard', [(GUARD, 'if (!sportParam || !event) {')]),
+    ('G3 the sport test is gone from the guard', [(GUARD, 'if (!date || !event) {')]),
+    ('G4 the guard answers with another error text', [("'missing required params: sport, date, event'", "'missing params'")]),
+    ('G5 the guard answers 200 instead of 400', [('      status: 400,\n', '      status: 200,\n')]),
+    ('G6 the sport is no longer lower-cased', [('const sport = sportParam.toLowerCase();', 'const sport = sportParam;')]),
+    ('G7 the assembled object names another schema', [("schema: 'field.gio.v1',", "schema: 'field.gio.v2',")]),
+]
+GREEN = [  # must stay green: edits that change no behaviour and touch no anchor of the check's own mutations
+    ('C1 a comment reworded', [('ADR-002 / Rule F compliant: factual & statistical intelligence only.', 'ADR-002 / Rule F compliant: factual and statistical intelligence only.')]),
+    ('C2 a comment line added at the end of the file', [('export function isOtaNetwork(label) {', '// harmless comment line\nexport function isOtaNetwork(label) {')]),
+]
+
+def sh(text, timeout=900):
+    t = time.time(); r = subprocess.run(['bash', '-e', '-c', text], cwd=TREE, capture_output=True, text=True, timeout=timeout)
+    return r.returncode, round(time.time() - t, 2), (r.stdout + r.stderr)
+
+def snapshot():
+    h = hashlib.sha256()
+    for root in ('src', 'scripts'):
+        for dp, dn, fn in sorted(os.walk(os.path.join(TREE, root))):
+            dn[:] = sorted(d for d in dn if d != 'node_modules')
+            for f in sorted(fn):
+                p = os.path.join(dp, f); h.update(p.encode()); h.update(open(p, 'rb').read())
+    return h.hexdigest()[:16]
+
+def workflow_steps():
+    d = yaml.safe_load(open(os.path.join(TREE, '.github/workflows/deploy.yml')))
+    steps = d['jobs']['deploy']['steps']
+    di = next(i for i, s in enumerate(steps) if s.get('id') == 'wrangler_deploy')
+    return steps, di
+
+def apply(source, edits):
+    text = source
+    for a, b in edits:
+        n = text.count(a)
+        if n != 1: return None, f'anchor occurs {n} times: {a[:60]!r}'
+        if a == b: return None, 'the mutation changes nothing'
+        text = text.replace(a, b)
+    return text, None
+
+def parses(text):
+    tmp = os.path.join(TREE, 'src', '.parse-check.mjs'); open(tmp, 'w').write(text)
+    try: return subprocess.run(['node', '--check', tmp], capture_output=True, text=True).returncode == 0
+    finally: os.unlink(tmp)
+
+orig = open(GIO).read(); orig_hash = snapshot()
+steps, di = workflow_steps()
+print(f'tree {TREE}\nmode {MODE}; deploy job: {len(steps)} yaml steps, the deploy step is yaml step {di + 1}')
+
+if MODE == 'before':
+    named = [s for s in steps if STEP_NAME == s.get('name')]
+    print(f'steps of deploy.yml named like the gio check: {len(named)} (expected 0 before the change)')
+    reading = ['check-brace-balance', 'check-empty-catches', 'check-odds-writers-sport-scoped', 'check-route-provenance', 'check-team-key-substitution', 'mutate-brace-balance', 'mutate-route-provenance-truncation']
+    picks = [(i, s) for i, s in enumerate(steps[:di]) if s.get('run') and any(f'scripts/{r}.mjs' in s['run'] for r in reading)]
+    print(f'deploy.yml steps that run a script reading src/gio-v1.js through scripts/lib/route-scan.mjs: {len(picks)} (looked up by script name: {len(reading)} scripts)')
+    mutated, why = apply(orig, [(GUARD, 'if (!sportParam || !date) {')])
+    assert mutated and parses(mutated), why
+    ctrl = []
+    for i, s in picks:
+        rc, sec, out = sh(s['run']); ctrl.append((i, s['name'], rc, sec))
+        print(f'  control    yaml step {i + 1:3d} rc={rc} {sec:6.1f}s  {s["name"][:80]}')
+    open(GIO, 'w').write(mutated)
+    caught = 0; ran = 0
+    try:
+        for (i, s), (_, _, crc, _) in zip(picks, ctrl):
+            if crc != 0: print(f'  skipped    yaml step {i + 1:3d} (red or not runnable on the unmutated tree)'); continue
+            ran += 1; rc, sec, out = sh(s['run'])
+            print(f'  G1 mutant  yaml step {i + 1:3d} rc={rc} {sec:6.1f}s  {"CAUGHT" if rc != 0 else "stays green (the weakened guard ships)"}')
+            caught += rc != 0
+    finally: open(GIO, 'w').write(orig)
+    assert snapshot() == orig_hash, 'the source was not restored'
+    print(f'\nRESULT before: {ran} steps that read src/gio-v1.js ran green on the unmutated tree; with the guard weakened (G1) {caught} of them turned red, {ran - caught} stayed green')
+    sys.exit(0)
+
+# ---- after
+named = [(i, s) for i, s in enumerate(steps) if s.get('name') == STEP_NAME]
+assert len(named) == 1, f'{len(named)} steps named like the gio check'
+i, step = named[0]; assert i < di, 'the step is after the deploy step'
+assert step.get('if') == 'always()', step.get('if'); assert 'continue-on-error' not in step
+text = step['run']; print(f'the step: yaml step {i + 1} of {len(steps)}, before the deploy step (yaml step {di + 1}); if: {step["if"]}; run: {text.strip()!r}')
+fails = 0
+rc, sec, out = sh(text); print(f'CONTROL   rc={rc} {sec}s  {"green" if rc == 0 else "RED"}'); fails += rc != 0
+print('          ' + ' | '.join(l.strip() for l in out.splitlines() if 'checked' in l or 'PASS' in l or 'mutations:' in l)[:200])
+def case(name, edits, expect_red):
+    global fails
+    mutated, why = apply(orig, edits)
+    if why: print(f'ANCHOR    {name}: {why}: not run'); fails += 1; return
+    if not parses(mutated): print(f'NOT PARSED {name}: not run'); fails += 1; return
+    open(GIO, 'w').write(mutated); pre = snapshot()
+    try:
+        rc, sec, out = sh(text)
+        leftover = snapshot() != pre   # read BEFORE the source is restored: only a file the step itself left behind makes it differ
+    finally: open(GIO, 'w').write(orig)
+    first = next((l.strip() for l in out.splitlines() if l.strip().startswith(('FAIL', 'T', 'AssertionError', 'ANCHOR', 'BASELINE')) or 'FAIL' in l), '')
+    ok = (rc != 0) if expect_red else (rc == 0)
+    verdict = ('CAUGHT   ' if ok else 'NOT CAUGHT') if expect_red else ('GREEN    ' if ok else 'WENT RED ')
+    print(f'{verdict} {name}  rc={rc} {sec}s  anchors unique and applied, parses{"; STRAY FILES LEFT" if leftover else ""}' + (f'\n          first failing line: {first[:150]}' if (rc != 0 and first) else ''))
+    fails += (not ok) + leftover
+for n, e in RED: case(n, e, True)
+for n, e in GREEN: case(n, e, False)
+rc, sec, out = sh(text); print(f'CONTROL   rc={rc} {sec}s  {"green" if rc == 0 else "RED"} (after restoring the source)'); fails += rc != 0
+assert snapshot() == orig_hash, 'the source tree differs from the one the run started with'
+gs = subprocess.run(['git', 'status', '--porcelain'], cwd=TREE, capture_output=True, text=True).stdout.strip()
+stray = [f for f in os.listdir(os.path.join(TREE, 'src')) if f.startswith('.mutant') or f.startswith('.parse')]
+print(f'git status --porcelain after all cases: {gs or "(empty)"}; stray .mutant/.parse files in src/: {stray or "none"}')
+fails += bool(gs) + bool(stray)
+print(f'\nRESULT after: {len(RED)} weakened guards, each must turn the deploy.yml step red; {len(GREEN)} edits that change nothing must stay green; control green before and after; source restored (hash {orig_hash}); failures: {fails}')
+sys.exit(1 if fails else 0)
+
+==================== output: before (tree = parent commit) ====================
+tree /tmp/claude-0/-home-user/dfa35103-8193-50fb-8b54-7f960ab15595/scratchpad/gio/final-before
+mode before; deploy job: 193 yaml steps, the deploy step is yaml step 159
+steps of deploy.yml named like the gio check: 0 (expected 0 before the change)
+deploy.yml steps that run a script reading src/gio-v1.js through scripts/lib/route-scan.mjs: 6 (looked up by script name: 7 scripts)
+  control    yaml step  46 rc=0    0.6s  The brace counter reads structure, not prose
+  control    yaml step  47 rc=0   16.6s  A partial route parse says so in the manifest
+  control    yaml step  56 rc=0   22.5s  No new bare empty catch
+  control    yaml step  75 rc=0    2.1s  Route provenance manifest matches the code, and the stamp is safe
+  control    yaml step 102 rc=0    4.0s  a resolved key derives from its own name
+  control    yaml step 108 rc=0    0.8s  every odds writer fetches its own sport's payload
+  G1 mutant  yaml step  46 rc=0    0.5s  stays green (the weakened guard ships)
+  G1 mutant  yaml step  47 rc=0   16.6s  stays green (the weakened guard ships)
+  G1 mutant  yaml step  56 rc=0   21.4s  stays green (the weakened guard ships)
+  G1 mutant  yaml step  75 rc=0    2.0s  stays green (the weakened guard ships)
+  G1 mutant  yaml step 102 rc=0    4.0s  stays green (the weakened guard ships)
+  G1 mutant  yaml step 108 rc=0    0.8s  stays green (the weakened guard ships)
+
+RESULT before: 6 steps that read src/gio-v1.js ran green on the unmutated tree; with the guard weakened (G1) 0 of them turned red, 6 stayed green
+exit=0
+
+==================== output: after (tree = pushed commit) ====================
+tree /tmp/claude-0/-home-user/dfa35103-8193-50fb-8b54-7f960ab15595/scratchpad/gio/final-after
+mode after; deploy job: 194 yaml steps, the deploy step is yaml step 160
+the step: yaml step 66 of 194, before the deploy step (yaml step 160); if: always(); run: 'node scripts/check-gio-v1.mjs && node scripts/check-gio-v1.mjs --mutate'
+CONTROL   rc=0 0.76s  green
+          checked 27 of 27 request combinations (sport, date and event each absent, empty or present; 26 must answer 400 and ask the slate for nothing) and, for the one that passes the guard, 3 upstream answers
+CAUGHT    G1 the event test is gone from the guard  rc=1 0.07s  anchors unique and applied, parses
+          first failing line: FAIL T25 sport=present date=present event=absent answers 400, names the missing params and asks the slate for nothing :: status 404
+CAUGHT    G2 the date test is gone from the guard  rc=1 0.07s  anchors unique and applied, parses
+          first failing line: FAIL T21 sport=present date=absent event=present answers 400, names the missing params and asks the slate for nothing :: status 200
+CAUGHT    G3 the sport test is gone from the guard  rc=1 0.09s  anchors unique and applied, parses
+          first failing line: FAIL T09 sport=absent date=present event=present answers 400, names the missing params and asks the slate for nothing :: the handler threw: TypeError:
+CAUGHT    G4 the guard answers with another error text  rc=1 0.07s  anchors unique and applied, parses
+          first failing line: FAIL T01 sport=absent date=absent event=absent answers 400, names the missing params and asks the slate for nothing :: Expected values to be strictly
+CAUGHT    G5 the guard answers 200 instead of 400  rc=1 0.07s  anchors unique and applied, parses
+          first failing line: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+CAUGHT    G6 the sport is no longer lower-cased  rc=1 0.1s  anchors unique and applied, parses
+          first failing line: FAIL T27 sport=present date=present event=present upstream=game answers 200 :: Expected values to be strictly deep-equal:
+CAUGHT    G7 the assembled object names another schema  rc=1 0.06s  anchors unique and applied, parses
+          first failing line: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+GREEN     C1 a comment reworded  rc=0 0.8s  anchors unique and applied, parses
+GREEN     C2 a comment line added at the end of the file  rc=0 0.83s  anchors unique and applied, parses
+CONTROL   rc=0 0.78s  green (after restoring the source)
+git status --porcelain after all cases: (empty); stray .mutant/.parse files in src/: none
+
+RESULT after: 7 weakened guards, each must turn the deploy.yml step red; 2 edits that change nothing must stay green; control green before and after; source restored (hash b843f483def42339); failures: 0
+exit=0
+
+==================== the step run unmutated, whole output (control): bash -e -c 'node scripts/check-gio-v1.mjs && node scripts/check-gio-v1.mjs --mutate' ====================
+  ok   T01 sport=absent date=absent event=absent answers 400, names the missing params and asks the slate for nothing
+  ok   T02 sport=absent date=absent event=empty answers 400, names the missing params and asks the slate for nothing
+  ok   T03 sport=absent date=absent event=present answers 400, names the missing params and asks the slate for nothing
+  ok   T04 sport=absent date=empty event=absent answers 400, names the missing params and asks the slate for nothing
+  ok   T05 sport=absent date=empty event=empty answers 400, names the missing params and asks the slate for nothing
+  ok   T06 sport=absent date=empty event=present answers 400, names the missing params and asks the slate for nothing
+  ok   T07 sport=absent date=present event=absent answers 400, names the missing params and asks the slate for nothing
+  ok   T08 sport=absent date=present event=empty answers 400, names the missing params and asks the slate for nothing
+  ok   T09 sport=absent date=present event=present answers 400, names the missing params and asks the slate for nothing
+  ok   T10 sport=empty date=absent event=absent answers 400, names the missing params and asks the slate for nothing
+  ok   T11 sport=empty date=absent event=empty answers 400, names the missing params and asks the slate for nothing
+  ok   T12 sport=empty date=absent event=present answers 400, names the missing params and asks the slate for nothing
+  ok   T13 sport=empty date=empty event=absent answers 400, names the missing params and asks the slate for nothing
+  ok   T14 sport=empty date=empty event=empty answers 400, names the missing params and asks the slate for nothing
+  ok   T15 sport=empty date=empty event=present answers 400, names the missing params and asks the slate for nothing
+  ok   T16 sport=empty date=present event=absent answers 400, names the missing params and asks the slate for nothing
+  ok   T17 sport=empty date=present event=empty answers 400, names the missing params and asks the slate for nothing
+  ok   T18 sport=empty date=present event=present answers 400, names the missing params and asks the slate for nothing
+  ok   T19 sport=present date=absent event=absent answers 400, names the missing params and asks the slate for nothing
+  ok   T20 sport=present date=absent event=empty answers 400, names the missing params and asks the slate for nothing
+  ok   T21 sport=present date=absent event=present answers 400, names the missing params and asks the slate for nothing
+  ok   T22 sport=present date=empty event=absent answers 400, names the missing params and asks the slate for nothing
+  ok   T23 sport=present date=empty event=empty answers 400, names the missing params and asks the slate for nothing
+  ok   T24 sport=present date=empty event=present answers 400, names the missing params and asks the slate for nothing
+  ok   T25 sport=present date=present event=absent answers 400, names the missing params and asks the slate for nothing
+  ok   T26 sport=present date=present event=empty answers 400, names the missing params and asks the slate for nothing
+  ok   T27 sport=present date=present event=present upstream=game answers 200
+  ok   T27 sport=present date=present event=present upstream=nogame answers 404
+  ok   T27 sport=present date=present event=present upstream=down answers 502
+
+checked 27 of 27 request combinations (sport, date and event each absent, empty or present; 26 must answer 400 and ask the slate for nothing) and, for the one that passes the guard, 3 upstream answers (a game, no game, the slate down): 29 rows. Not checked here: the route wiring in src/index.js (the handler is called directly), the ESPN summary and ARCHIVE_DB legs (v2Leagues and env are empty in the table; the assembler fixture above carries their shapes), and the live Worker
+check-gio-v1 PASS
+  CAUGHT     M1 the date test is gone from the guard
+               by: T21 T24
+  CAUGHT     M2 the event test is gone from the guard
+               by: T25 T26
+  CAUGHT     M3 the sport test is gone from the guard
+               by: T09 T18
+  CAUGHT     M4 the sport is no longer lower-cased
+               by: T27
+  CAUGHT     M5 the date is read from the event param
+               by: T21 T24 T27
+  CAUGHT     M6 an empty param passes the guard (only an absent one fails it)
+               by: T14 T15 T17 T18 T23 T24 T26
+
+mutations: 6 of 6 caught (baseline green first; each anchor unique, applied and parsed)
+
+real	0m0.762s
+user	0m0.601s
+sys	0m0.174s
+rc=0

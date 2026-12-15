@@ -1,0 +1,101 @@
+{
+ "task": "the owner's \"yes\" of 2026-12-15 to: add the check-gio-v1 step to .github/workflows/deploy.yml before the \"Deploy to Cloudflare Workers\" step, so a push that touches only src/ also runs it; the owner also asked whether this had happened in another session",
+ "session_doc": "outbox/cc-session-2026-12-04-window-fingerprint.md, section 27",
+ "cc_cmds": [
+  "docs/CC-CMD-2026-10-19-guards-only-src-readers.md (Status PARTIAL; second addendum)",
+  "docs/CC-CMD-2026-12-14-v2-gio-route.md (section 5)",
+  "docs/CC-CMD-2026-12-15-deploy-gates-report-all-reds.md (rule D1 applies to the new step)"
+ ],
+ "searched_first": {
+  "command": "git grep -n check-gio-v1 over origin/main and over each other remote branch; git log origin/main --since=2026-12-15T00:00:00Z -- .github/workflows/deploy.yml; git ls-remote --heads origin",
+  "result": "check-gio-v1 appears in guards.yml only (8d98e568, the other relay session). deploy.yml had one commit that day (491d303b, the always() change). No arrivals between the last fetch and the push.",
+  "other_branches": [
+   "ccr-7fa7ff1c-jy4p5q (newest commit 2026-12-14)",
+   "ccr-fb852d69-i1ylmp (2026-12-07)",
+   "claude/determined-cray-4grt06 (2026-12-01)",
+   "claude/zealous-brahmagupta-tm92w3 (2026-06-22)"
+  ],
+  "not_visible": "work another session has not pushed; that session's own messages (06:06Z and 06:53Z) asked that the deploy.yml copy wait for the owner's word"
+ },
+ "built_and_landed": {
+  "commits": [
+   {
+    "sha": "9fafd901",
+    "what": "deploy.yml: one step (verbatim from guards.yml, if: always()) after the final-word gate, and one count in this session's own comment corrected; guards.yml: the step's comment and the header's count; scripts/check-doc-checks-always-run.py: a docstring"
+   }
+  ],
+  "deploy_yml": "193 -> 194 yaml steps; the parse differs from the old one by that step only, at yaml step 66; the step equals the one in guards.yml (asserted by the editing script)",
+  "census_after": "eleven guards-only src-readers (twelve at 8d98e568, six on 2026-10-19)",
+  "guard": "python3 scripts/check-doc-checks-always-run.py prints COVERAGE: 158 of 158 pre-deploy run steps; self-test 71 of 71; in a copy of deploy.yml with the new step's if dropped it exits 1 naming step 66"
+ },
+ "red_first": {
+  "mutation": "in src/gio-v1.js: if (!sportParam || !date || !event) { becomes if (!sportParam || !date) {  (G1)",
+  "tree": "committed git archive copy of 7229fa99 (the parent)",
+  "result": "the 6 deploy.yml steps that read src/gio-v1.js through scripts/lib/route-scan.mjs (yaml steps 46, 47, 56, 75, 102, 108) ran green on the unmutated tree and 0 of 6 turned red under G1: the weakened guard would have shipped"
+ },
+ "read_after": {
+  "log": "outbox/deploy-gio-step-mutations-2026-12-15.log (harness source, both outputs, and the unmutated step's whole output)",
+  "tree": "committed git archive copy of 9fafd901; the step is read out of that copy's deploy.yml and run as bash -e -c",
+  "control": "green in 0.73 s; 27 of 27 request combinations; its own mutations 6 of 6 caught",
+  "weakened_guards": "7 of 7 turn the step red, the first failing row named each time (T25, T21, T09, T01, an assertion, T27, an assertion)",
+  "harmless_edits": "2 of 2 stay green (a reworded comment, an added comment line)",
+  "restored": "the source hash equals the starting hash; git status --porcelain empty; no .mutant or .parse file in src/"
+ },
+ "corrections_before_commit": [
+  "the harness flagged STRAY FILES LEFT on all nine cases: it read the tree after restoring the source; fixed to read before the restore, and confirmed by git status and a listing of src/",
+  "the log's control section was first captured through /usr/bin/time, which this machine lacks, so it held an error message (rc 127); captured again with the shell's own timer before the log was committed"
+ ],
+ "premise_checked": {
+  "premise": "a temporary file the check writes under src/ cannot be uploaded by wrangler",
+  "command": "grep -n -i -E '^main|no_bundle|find_additional_modules|^\\[\\[rules\\]\\]' wrangler.toml",
+  "result": "main = \"src/index.js\" and none of the others; --mutate writes src/.mutant-<pid>-gio-v1.js for a fraction of a second and removes it in a finally",
+  "related": "a cancelled run does not reach the deploy step (outbox/workflow-cancel-rule-probe-2026-12-15.json)"
+ },
+ "ci_on_pushed_head": {
+  "read_at": "2026-12-15T08:52Z",
+  "repo_guards": {
+   "run": 49495089232,
+   "name": "Repo guards",
+   "head": "9fafd901",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2026-12-15T08:12:30Z",
+   "job": "guards",
+   "steps": 88,
+   "step_counts": {
+    "success": 88
+   },
+   "minutes": 38.6,
+   "asked": {
+    "every step of this workflow runs whatever fails above it": "success",
+    "GET /v2/gio asks for sport, date and event, in every combination, and ": "success"
+   }
+  },
+  "workflow_yaml_gate": {
+   "run": 49495089220,
+   "name": "Workflow YAML Gate",
+   "head": "9fafd901",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2026-12-15T08:12:30Z",
+   "job": "parse",
+   "steps": 10,
+   "step_counts": {
+    "success": 10
+   },
+   "minutes": 0.4,
+   "asked": {}
+  },
+  "runs_started_by_the_push": [
+   "Repo guards",
+   "Workflow YAML Gate"
+  ],
+  "deploy_run_started": false,
+  "note": "deploy.yml starts on a push to src/**, wrangler.toml or workers/** or on a dispatch; this push touched none of those paths and nothing was dispatched, so no deploy ran"
+ },
+ "not_shown_rule_91": [
+  "the step in a deploy run: nothing under src/, wrangler.toml or workers/ has changed since the last deploy (e785d30d) and a dispatch of deploy.yml deploys production. Unblocked by the next deploy run started by a push that touches those paths. Verify: gh api repos/jeffunglesbee-create/field-relay-nba/actions/runs/RUN_ID/jobs --jq '.jobs[] | select(.name==\"deploy\") | .steps[] | select(.name | startswith(\"GET /v2/gio asks\")) | .conclusion' prints success",
+  "work another session has not pushed"
+ ],
+ "genuine_residual": "the other eleven guards-only src-reading steps and a census ratchet (the owner's per-step choice, docs/CC-CMD-2026-10-19-guards-only-src-readers.md TASK 1); Task 2 of the deploy-gates CC-CMD; always() against !cancelled() on the gates; /bsd/events/:id/metadata in both CONTRACTS.md copies"
+}
