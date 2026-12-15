@@ -72,10 +72,11 @@
   "at": "2026-12-15T06:28:48Z",
   "in_progress": "3 Repo guards runs",
   "queued": "4 runs (the YAML Gate for 491d303b since 06:19:42Z, the cancel probe since 06:23:30Z, the guards run and the YAML Gate for 9b6e4768), besides an ESPN core API mirror run queued since 2026-12-07 (47899791928); the YAML Gate for 491d303b started about 17 minutes after it was created",
-  "not_read": "whether three concurrent jobs is a limit of the plan"
+  "later_read": "at 2026-12-15T07:10Z five Repo guards runs were in progress at once and none was queued, so the wait at 06:28Z was not a cap of three, which I first inferred from it",
+  "not_read": "the cause of the wait"
  },
  "ci_on_pushed_heads": {
-  "read_at": "2026-12-15T07:12Z",
+  "read_at": "2026-12-15T07:16Z",
   "on_491d303b": {
    "repo_guards": {
     "run": 49478297879,
@@ -122,9 +123,9 @@
     "job": "guards",
     "steps": 87,
     "step_counts": {
-     "success": 55,
+     "success": 74,
      "in_progress": 1,
-     "pending": 31
+     "pending": 12
     },
     "minutes": null,
     "asked": {}
@@ -145,7 +146,7 @@
     "asked": {}
    }
   },
-  "note": "Repo guards on a push that touches no src/**, wrangler.toml or workers/** takes 38.1 minutes alone (run 49453016542) and 44.9 to 45.5 with three at once (runs 49475918528 and 49476856624); the YAML Gate waited 15 to 17 minutes for a runner behind them (runs 49478297931, 49478781016)."
+  "note": "Repo guards on a push that touches no src/**, wrangler.toml or workers/** takes 38.1 minutes alone (run 49453016542) and 44.9 to 47.0 with other guards runs overlapping it (runs 49475918528, 49476856624, 49478297879); the YAML Gate runs waited 14 to 17 minutes to start (runs 49478781016 and 49478297931, created 06:23:05Z and 06:19:42Z, started about 06:37Z and 06:36:30Z)."
  },
  "not_shown_rule_91": [
   "deploy.yml behind a red gate, on the real file: modelled by run 49476867282 (same structure: always() steps, a failing one, then steps with no `if`), not observed; a dispatch of deploy.yml deploys production. Unblocked by the first deploy run after 491d303b with a red gate; verify: gh api repos/jeffunglesbee-create/field-relay-nba/actions/runs/RUN_ID/jobs --jq '.jobs[] | select(.name==\"deploy\") | {failed: [.steps[] | select(.conclusion==\"failure\") | .name], deploy_step: (.steps[] | select(.name==\"Deploy to Cloudflare Workers\") | .conclusion)}'",
