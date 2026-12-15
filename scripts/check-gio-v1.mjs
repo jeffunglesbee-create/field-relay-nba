@@ -33,6 +33,12 @@ const MUTATIONS = [
   ['M10 the LAST brief findBriefs returns is served, not the first', [['briefRow = found?.gameBriefs?.[0] ?? null;', 'briefRow = found?.gameBriefs?.[found.gameBriefs.length - 1] ?? null;']], ['B5']],
   ['M11 findBriefs is asked for the slate id, not the ESPN event id', [['await findBriefs(env, String(slateGame.espnEventId))', 'await findBriefs(env, String(slateGame.id))']], ['B5']],
   ['M12 a findBriefs failure still reads context ok', [['      contextOk = false;', '      contextOk = true;']], ['B7']],
+  // The summary gate (2026-12-15). Red sets declared here, from the G rows below, before any run.
+  ['M13 the summary is asked for only where espnSport is set (the gate as it was)', [['if (!cfg?.espnLeague || cfg.espnSource) return null;', 'if (!cfg?.espnLeague || !cfg.espnSport || cfg.espnSource) return null;']], ['G1', 'G4']],
+  ['M14 the soccer default is gone', [["return `${cfg.espnSport || 'soccer'}/${cfg.espnLeague}`;", 'return `${cfg.espnSport}/${cfg.espnLeague}`;']], ['G1', 'G4']],
+  ['M15 tennis and golf (espnSource) are no longer left out', [['if (!cfg?.espnLeague || cfg.espnSource) return null;', 'if (!cfg?.espnLeague) return null;']], ['G1']],
+  ['M16 the ESPN host is hardcoded again', [['${espnBase}/sports/${summaryPath}/summary', 'https://site.api.espn.com/apis/site/v2/sports/${summaryPath}/summary']], ['G4']],
+  ['M17 a league with no espnLeague gets a path', [['if (!cfg?.espnLeague || cfg.espnSource) return null;', 'if (!cfg || cfg.espnSource) return null;']], ['G1', 'G5']],
 ];
 
 function mutate() {
@@ -75,7 +81,7 @@ function mutate() {
 }
 if (process.argv.includes('--mutate')) process.exit(mutate());
 
-const { assembleGioV1, handleV2GioRoute } = await import(pathToFileURL(process.env.GIO_MODULE || GIO).href);
+const { assembleGioV1, handleV2GioRoute, espnSummaryPath } = await import(pathToFileURL(process.env.GIO_MODULE || GIO).href);
 
 const gio = assembleGioV1({
   slateGame: {
@@ -204,6 +210,72 @@ const BRIEFS = { gameBriefs: [{ brief_type: 'game_brief', brief_text: 'Newest.' 
     assert.equal(broke.status, 200);
     assert.equal(broke.body.provenance.sources.context, 'unavailable');
     assert.equal(broke.body.context.brief, null);
+  });
+}
+// G rows: the summary leg. G1 reads the 31 REAL V2_LEAGUES entries out of src/index.js (the source, not a copy of it) and runs the gate over them.
+const INDEX_SRC = readFileSync(fileURLToPath(new URL('../src/index.js', import.meta.url)), 'utf8');
+const V2 = (() => {
+  const a = INDEX_SRC.indexOf('const V2_LEAGUES = {');
+  const b = INDEX_SRC.indexOf('\n};', a);
+  const body = INDEX_SRC.slice(a + 'const V2_LEAGUES = '.length, b + 3).replace(/^\s*\/\/.*$/gm, '').replace(/,\s*\/\/[^\n]*$/gm, ',').replace(/([^:"'])\/\/[^\n]*$/gm, '$1');
+  return new Function('return ' + body.trim().replace(/;$/, ''))();
+})();
+row('G1 the gate over the 31 real V2_LEAGUES entries: 26 have a summary path, nhl, pga, aflw, atp and wta have none, and all 19 soccer-pathed entries read soccer/<espnLeague>', () => {
+  assert.equal(Object.keys(V2).length, 31);
+  const none = Object.keys(V2).filter(k => espnSummaryPath(V2[k]) === null).sort();
+  assert.deepEqual(none, ['aflw', 'atp', 'nhl', 'pga', 'wta']);
+  const soccer = Object.keys(V2).filter(k => V2[k].sport === 'soccer' || k === 'wc26');
+  assert.equal(soccer.length, 19);
+  for (const k of soccer) assert.equal(espnSummaryPath(V2[k]), `soccer/${V2[k].espnLeague}`, k);
+  for (const k of Object.keys(V2).filter(k => V2[k].espnSport)) assert.equal(espnSummaryPath(V2[k]), `${V2[k].espnSport}/${V2[k].espnLeague}`, k);
+  assert.equal(Object.keys(V2).filter(k => V2[k].espnSport).length, 7);
+});
+row('G2 the rule is the one handleV2Games uses: its default is still `cfg.espnSport || \'soccer\'` beside cfg.espnLeague', () => {
+  assert.equal(INDEX_SRC.split("const _espnSportPath = cfg.espnSport || 'soccer';").length - 1, 1);
+});
+row('G3 the /v2/gio route is wired with ESPN_API_BASE, the one constant that moves when ESPN\'s host flips', () => {
+  assert.equal(INDEX_SRC.split('espnBase: ESPN_API_BASE').length - 1, 1);
+  assert.equal(INDEX_SRC.split("const ESPN_API_BASE        = 'https://site.api.espn.com/apis/site/v2';").length - 1, 1);
+});
+const BASE_URL = 'https://espn.test/apis/site/v2';
+const SOCCER_GAME = { id: 'espn:401879205', espnEventId: '401879205', sport: 'epl', league: 'EPL', state: 'final', start: '2026-12-13T15:00Z', away: { name: 'Away FC', abbr: 'AWY', score: 1 }, home: { name: 'Home FC', abbr: 'HOM', score: 0 }, venue: null, streams: [] };
+const SOCCER_SUMMARY = {
+  gameInfo: { venue: { fullName: 'The Ground', address: { city: 'Hull' } } },
+  pickcenter: [{ provider: { name: 'DraftKings' }, overUnder: 2.5, awayTeamOdds: { moneyLine: -130, teamId: '1' }, homeTeamOdds: { moneyLine: 380, teamId: '2' }, drawOdds: { moneyLine: 265 } }],
+  leaders: [{ team: { abbreviation: 'AWY' }, leaders: [{ name: 'goals', leaders: [{ athlete: { displayName: 'A Player' }, displayValue: '1' }] }] }],
+};
+async function askSummary(leagues, game, answer) {
+  const urls = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (u) => { urls.push(String(u)); return answer(); };
+  try {
+    const res = await handleV2GioRoute({
+      url: new URL(`https://relay.example/v2/gio?sport=${game.sport}&date=2026-12-13&event=${game.espnEventId}`), env: {}, ctx: {}, request: null, v2Leagues: leagues, espnBase: BASE_URL, corsHeaders: {},
+      handleV2Games: async () => new Response(JSON.stringify({ games: [game] }), { status: 200 }),
+    });
+    return { status: res.status, body: JSON.parse(await res.text()), urls };
+  } finally { globalThis.fetch = realFetch; }
+}
+{
+  const r = await askSummary({ epl: { sport: 'soccer', espnLeague: 'eng.1' } }, SOCCER_GAME, () => new Response(JSON.stringify(SOCCER_SUMMARY), { status: 200 }));
+  row('G4 a soccer game (an entry with espnLeague and no espnSport) asks ESPN for soccer/<league> on the given base, and its venue, market and leaders are served', () => {
+    assert.deepEqual(r.urls, [`${BASE_URL}/sports/soccer/eng.1/summary?event=401879205`]);
+    assert.equal(r.body.provenance.sources.summary, 'ok');
+    assert.equal(r.body.venue.name, 'The Ground');
+    assert.equal(r.body.market.provider, 'DraftKings');
+    assert.equal(r.body.leaders.length, 1);
+  });
+  const none = await askSummary({ nhl: { sport: 'nhl', nhleSource: true } }, { ...SOCCER_GAME, sport: 'nhl', league: 'NHL' }, () => new Response('{}', { status: 200 }));
+  row('G5 a league with no ESPN path (nhl) asks ESPN for nothing and reads summary unavailable', () => {
+    assert.deepEqual(none.urls, []);
+    assert.equal(none.body.provenance.sources.summary, 'unavailable');
+  });
+  const refused = await askSummary({ epl: { sport: 'soccer', espnLeague: 'eng.1' } }, SOCCER_GAME, () => new Response('Access Denied', { status: 403 }));
+  row('G6 ESPN refusing the summary reads summary unavailable and the game is still served', () => {
+    assert.equal(refused.status, 200);
+    assert.equal(refused.body.provenance.sources.summary, 'unavailable');
+    assert.equal(refused.body.market, null);
+    assert.equal(refused.body.competitors.home.name, 'Home FC');
   });
 }
 const values = (p) => [['absent', null], ['empty', ''], ['present', PRESENT[p]]];

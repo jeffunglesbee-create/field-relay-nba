@@ -10,6 +10,16 @@ export function isOtaNetwork(label) {
   return OTA_NETWORKS.some(n => new RegExp(`(^|[^A-Z0-9])${n}([^A-Z0-9]|$)`).test(up));
 }
 
+// The ESPN path of a league's summary, `<sport>/<league>`, or null when the league has none. It is the rule handleV2Games' ESPN branch uses to build its scoreboard
+// URL (src/index.js, `cfg.espnSport || 'soccer'` beside `cfg.espnLeague`), minus the entries that branch never reaches because they are answered earlier: espnSource
+// (atp and wta, tennis; pga, golf). A soccer entry carries `espnLeague` and no `espnSport`, which is why `|| 'soccer'` is the rule and not a lookup: until 2026-12-15 this
+// route asked for the summary only where `espnSport` was set (7 of the 31 entries) and served no venue, market or leaders for any soccer game. scripts/check-gio-v1.mjs
+// runs this over the 31 real V2_LEAGUES entries and pins the handleV2Games line it copies.
+export function espnSummaryPath(cfg) {
+  if (!cfg?.espnLeague || cfg.espnSource) return null;
+  return `${cfg.espnSport || 'soccer'}/${cfg.espnLeague}`;
+}
+
 export function mlToProb(ml) {
   const n = Number(ml);
   if (!Number.isFinite(n) || n === 0) return null;
@@ -156,7 +166,7 @@ export function assembleGioV1({
   };
 }
 
-export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, handleV2Games, findBriefs, corsHeaders }) {
+export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, espnBase, handleV2Games, findBriefs, corsHeaders }) {
   const sportParam = url.searchParams.get('sport');
   const date = url.searchParams.get('date');
   const event = url.searchParams.get('event');
@@ -212,9 +222,10 @@ export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, hand
 
   let summaryResp = null;
   let summaryOk = false;
-  const leagueCfg = v2Leagues?.[sport];
-  if (leagueCfg?.espnSport && leagueCfg?.espnLeague && slateGame.espnEventId) {
-    const sumUrl = `https://site.api.espn.com/apis/site/v2/sports/${leagueCfg.espnSport}/${leagueCfg.espnLeague}/summary?event=${encodeURIComponent(slateGame.espnEventId)}`;
+  // espnBase is the relay's ESPN_API_BASE, passed in so that this route follows the one constant that moves when ESPN's host flips (index.js, flipped twice in 2026).
+  const summaryPath = espnSummaryPath(v2Leagues?.[sport]);
+  if (summaryPath && espnBase && slateGame.espnEventId) {
+    const sumUrl = `${espnBase}/sports/${summaryPath}/summary?event=${encodeURIComponent(slateGame.espnEventId)}`;
     try {
       const r = await fetch(sumUrl, { cf: { cacheEverything: true, cacheTtl: slateGame.state === 'live' ? 30 : 300 } });
       summaryOk = r.ok;
