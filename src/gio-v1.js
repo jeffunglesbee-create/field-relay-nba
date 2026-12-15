@@ -3,6 +3,9 @@
  * ADR-002 / Rule F compliant: factual & statistical intelligence only.
  */
 
+import { fold, loadNhlDateRows, resolveNhlTwins } from './gio-identity.js';
+import { fetchNhlNative, NHL_NATIVE_TERRITORY } from './gio-nhl.js';
+
 const OTA_NETWORKS = ['NBC', 'CBS', 'ABC', 'FOX', 'CW', 'ION', 'UNIVISION', 'TELEMUNDO'];
 
 export function isOtaNetwork(label) {
@@ -18,6 +21,26 @@ export function isOtaNetwork(label) {
 export function espnSummaryPath(cfg) {
   if (!cfg?.espnLeague || cfg.espnSource) return null;
   return `${cfg.espnSport || 'soccer'}/${cfg.espnLeague}`;
+}
+
+// ESPN's summary path for an NHL game. V2_LEAGUES has no espnLeague for the NHL (its slate is NHLE's), so espnSummaryPath is null for it, and this is used only for a game whose
+// ESPN id the archive twin lookup resolved. Probed 2026-12-15 (outbox/fixture-espn-nhl-summary-20261215T181945Z.json): `hockey/nhl/summary?event=<id>` answered 200 for 3 of 3
+// events (two finals, one not started) with gameInfo.venue, pickcenter, leaders, injuries and seasonseries.
+export const NHL_ESPN_SUMMARY_PATH = 'hockey/nhl';
+
+// A value counts as present when it is not null, undefined, an empty string or an empty list. firstPresent walks the sources in the order given (the preferred source first) and
+// returns the first present value with the NAME of the source it came from; a source that has nothing never replaces one that has.
+const present = v => v !== null && v !== undefined && v !== '' && !(Array.isArray(v) && v.length === 0);
+function firstPresent(candidates) {
+  for (const [source, value] of candidates) if (present(value)) return { value, source };
+  return { value: null, source: null };
+}
+
+// The newest of the briefs found under every id the game is keyed by. Ties keep the first, so one list in findBriefs' own order (newest first) yields its first.
+function newestBrief(rows) {
+  let best = null;
+  for (const r of rows) if (!best || String(r?.created_at ?? '') > String(best.created_at ?? '')) best = r;
+  return best;
 }
 
 export function mlToProb(ml) {
@@ -91,11 +114,20 @@ export function assembleGioV1({
   contextOk = true,
   summaryOk = summaryResp !== null,
   assembledAt = new Date().toISOString(),
+  // nativeNhl: the NHL adapter's answer (src/gio-nhl.js), null when it was not asked. identity: how the ESPN event id was obtained. summaryAttempted / briefAttempted: whether
+  // ESPN's summary / the archive's briefs were asked at all, which is what separates `unavailable` from `not_attempted` in provenance.groups.
+  nativeNhl = null,
+  identity = null,
+  summaryAttempted = summaryResp !== null,
+  briefAttempted = contextRow !== null,
 }) {
   const g = slateGame || {};
+  const nat = nativeNhl;
+  const ident = identity || { espn: g.espnEventId ? 'slate' : 'not_attempted', espnEventId: g.espnEventId || null, nhleGameId: g.nhleGameId != null ? String(g.nhleGameId) : null };
   const venueInfo = summaryResp?.gameInfo?.venue || null;
   const pc = Array.isArray(summaryResp?.pickcenter) ? summaryResp.pickcenter[0] : null;
-  const streams = Array.isArray(g.streams) ? g.streams : [];
+  const streamPick = firstPresent([['slate', Array.isArray(g.streams) ? g.streams : null], ['nhl_native', nat?.streams]]);
+  const streams = streamPick.value ?? [];
   const awayId = contextRow?.away_team_id ?? pc?.awayTeamOdds?.teamId ?? null;
   const homeId = contextRow?.home_team_id ?? pc?.homeTeamOdds?.teamId ?? null;
 
@@ -104,9 +136,43 @@ export function assembleGioV1({
   // 14 to 23 characters; CFB 'Frisco Football Classic'; golf 'Rico Hoey -14'), so as a fallback it put a label in `brief` with nothing to say it was one.
   const brief = briefRow?.brief_text || null;
   const briefType = brief ? (briefRow.brief_type || null) : null;
-  const seasonSeriesSummary = Array.isArray(summaryResp?.seasonseries) && summaryResp.seasonseries[0]?.summary
-    ? summaryResp.seasonseries[0].summary
-    : null;
+  const seriesPick = firstPresent([
+    ['espn_summary', Array.isArray(summaryResp?.seasonseries) ? summaryResp.seasonseries[0]?.summary : null],
+    ['nhl_native', nat?.seasonSeriesSummary],
+  ]);
+  const seasonSeriesSummary = seriesPick.value;
+
+  // Field-group provenance (2026-12-15, the source-resilience handoff). One record per group: `state` and the `source` of the value.
+  //   ok             a value is present; `source` names where it came from (espn_summary, nhl_native, slate, archive)
+  //   unavailable    no value, and a source that could carry it was asked (or is the slate) and did not supply it
+  //   not_applicable no value, and the game's state means none can exist (a game that has not started has no period scores)
+  //   not_attempted  no value, and the source that could carry it was not asked (ESPN's summary needs an ESPN id; the archive needs an id to look up)
+  // Every number in the object is a number a source sent: an absent one is null here and `unavailable` there, never 0.
+  const asked = summaryAttempted || nat !== null;
+  const venueName = firstPresent([['espn_summary', venueInfo?.fullName], ['slate', g.venue], ['nhl_native', nat?.venue?.name], ['archive', contextRow?.venue]]);
+  const venueCity = firstPresent([['espn_summary', venueInfo?.address?.city], ['nhl_native', nat?.venue?.city]]);
+  const nameConflict = present(venueInfo?.fullName) && present(nat?.venue?.name) && fold(venueInfo.fullName) !== fold(nat.venue.name)
+    ? { espn_summary: venueInfo.fullName, nhl_native: nat.venue.name } : null;
+  const leadersPick = firstPresent([['espn_summary', extractLeaders(summaryResp)], ['nhl_native', nat?.leaders]]);
+  const injuriesCount = extractInjuriesCount(summaryResp, awayId, homeId);
+  const linescoresAway = g.linescores?.away || nat?.linescores?.away || null;
+  const linescoresHome = g.linescores?.home || nat?.linescores?.home || null;
+  const groups = {
+    identity: ['slate', 'archive_twin'].includes(ident.espn)
+      ? { state: 'ok', source: ident.espn }
+      : { state: ident.espn === 'not_attempted' ? 'not_attempted' : 'unavailable', source: null, reason: ident.espn },
+    venue: { state: venueName.value ? 'ok' : 'unavailable', source: venueName.source, citySource: venueCity.source, ...(nameConflict ? { conflict: nameConflict } : {}) },
+    broadcast: { state: streamPick.value ? 'ok' : 'unavailable', source: streamPick.source, ...(streamPick.source === 'nhl_native' ? { territory: NHL_NATIVE_TERRITORY } : {}) },
+    linescores: {
+      state: g.state === 'pre' ? 'not_applicable' : (linescoresAway || linescoresHome ? 'ok' : 'unavailable'),
+      source: g.state === 'pre' ? null : (g.linescores?.away || g.linescores?.home ? 'slate' : (linescoresAway || linescoresHome ? 'nhl_native' : null)),
+    },
+    leaders: { state: leadersPick.value ? 'ok' : (asked ? 'unavailable' : 'not_attempted'), source: leadersPick.source },
+    market: { state: pc ? 'ok' : (summaryAttempted ? 'unavailable' : 'not_attempted'), source: pc ? 'espn_summary' : null },
+    injuries: { state: injuriesCount !== null ? 'ok' : (summaryAttempted ? 'unavailable' : 'not_attempted'), source: injuriesCount !== null ? 'espn_summary' : null },
+    series: { state: seriesPick.value ? 'ok' : (asked ? 'unavailable' : 'not_attempted'), source: seriesPick.source },
+    brief: { state: brief ? 'ok' : (briefAttempted ? 'unavailable' : 'not_attempted'), source: brief ? 'archive' : null },
+  };
 
   const contextSource = !contextOk
     ? 'unavailable'
@@ -116,14 +182,16 @@ export function assembleGioV1({
     schema: 'field.gio.v1',
     id: g.id || (g.espnEventId ? `espn:${g.espnEventId}` : null),
     archiveId: contextRow?.id || null,
-    espnEventId: g.espnEventId || null,
+    espnEventId: ident.espnEventId,
+    // How the ESPN id was obtained, and every provider id the game is known by (crosswalk metadata: none of them is the GIO's identity, `id` is).
+    identity: { espn: ident.espn, providerIds: { espn: ident.espnEventId, nhle: ident.nhleGameId } },
     sport: g.sport || null,
     league: g.league || null,
     state: g.state || null,
     start: g.start || contextRow?.start_time || null,
     venue: {
-      name: venueInfo?.fullName || g.venue || contextRow?.venue || null,
-      city: venueInfo?.address?.city || null,
+      name: venueName.value,
+      city: venueCity.value,
       state: venueInfo?.address?.state || null,
       // `grass` is the playing SURFACE (false: artificial turf, a court, a rink), not a roof: ESPN's summary venue has no roof key (keys id, guid, fullName, address, grass, images;
       // probed 2026-12-15 on 4 football events), so a turf football stadium reads true here. A venue with no `grass` key (soccer: 0 of 15 competitions carry it) says nothing, so
@@ -139,13 +207,13 @@ export function assembleGioV1({
         name: g.away?.name || contextRow?.away || null,
         abbr: g.away?.abbr || null,
         score: g.away?.score ?? contextRow?.away_score ?? null,
-        linescores: g.linescores?.away || null,
+        linescores: linescoresAway,
       },
       home: {
         name: g.home?.name || contextRow?.home || null,
         abbr: g.home?.abbr || null,
         score: g.home?.score ?? contextRow?.home_score ?? null,
-        linescores: g.linescores?.home || null,
+        linescores: linescoresHome,
       },
     },
     market: pc ? {
@@ -158,11 +226,11 @@ export function assembleGioV1({
       },
       impliedWinProb: computeImpliedWinProb(pc),
     } : null,
-    leaders: extractLeaders(summaryResp),
+    leaders: leadersPick.value ?? [],
     context: {
       brief,
       briefType,
-      injuriesCount: extractInjuriesCount(summaryResp, awayId, homeId),
+      injuriesCount,
       seasonSeriesSummary,
     },
     provenance: {
@@ -171,12 +239,15 @@ export function assembleGioV1({
         slate: slateOk ? 'ok' : 'unavailable',
         context: contextSource,
         summary: summaryOk ? 'ok' : 'unavailable',
+        // Present only for a game the NHL adapter was asked about.
+        ...(nat ? { nhl: nat.landingOk || nat.rightRailOk ? 'ok' : 'unavailable' } : {}),
       },
+      groups,
     },
   };
 }
 
-export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, espnBase, handleV2Games, findBriefs, corsHeaders }) {
+export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, espnBase, nhl = null, handleV2Games, findBriefs, corsHeaders }) {
   const sportParam = url.searchParams.get('sport');
   const date = url.searchParams.get('date');
   const event = url.searchParams.get('event');
@@ -201,8 +272,9 @@ export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, espn
   }
 
   const slateJson = await slateRes.json();
+  // An NHL slate game is found by its slate id (`nhl:<NHL game id>`, which this has always matched) or by the bare NHL game id: no ESPN id is needed to ask for it.
   const slateGame = (slateJson.games || []).find(
-    g => g.espnEventId === event || g.id === event || g.id === `espn:${event}`
+    g => g.espnEventId === event || g.id === event || g.id === `espn:${event}` || (g.nhleGameId != null && String(g.nhleGameId) === event)
   );
   if (!slateGame) {
     return new Response(JSON.stringify({ ok: false, error: 'game not found on slate', sport, date, event }), {
@@ -214,28 +286,62 @@ export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, espn
   let contextRow = null;
   let briefRow = null;
   let contextOk = true;
-  if (env.ARCHIVE_DB && slateGame.espnEventId) {
+
+  // Identity. A game with an ESPN id on the slate has it. An NHL slate game has the NHL's own id and no ESPN id, so its ESPN twin is read from the archive, once, by the one rule in
+  // src/gio-identity.js, and an answer that is not exactly one verified row leaves the ESPN id null (and says why in identity.espn). The ESPN id is then used exactly as a slate id is.
+  const nhleId = slateGame.nhleGameId != null ? String(slateGame.nhleGameId) : null;
+  let espnEventId = slateGame.espnEventId ? String(slateGame.espnEventId) : null;
+  let espnVia = espnEventId ? 'slate' : 'not_attempted';
+  let twinRow = null;
+  if (!espnEventId && nhleId && env.ARCHIVE_DB) {
     try {
-      contextRow = await env.ARCHIVE_DB.prepare(
-        'SELECT id, sport, league, date, home, away, home_score, away_score, venue, note, start_time, away_team_id, home_team_id FROM regular_season_games WHERE espn_event_id = ? LIMIT 1'
-      ).bind(String(slateGame.espnEventId)).first();
-      // The briefs of the game, the way GET /context/game/{id} reads them (findBriefs: game_id match or an id that embeds the event id, newest created_at first), so the two
+      const twins = resolveNhlTwins(slateGame, date, await loadNhlDateRows(env.ARCHIVE_DB, date));
+      espnVia = twins.espn.status === 'resolved' ? 'archive_twin' : twins.espn.status;
+      espnEventId = twins.espn.eventId;
+      twinRow = twins.contextRow;
+    } catch {
+      espnVia = 'lookup_failed';
+      contextOk = false;
+    }
+  }
+
+  const briefIds = [...new Set([espnEventId, nhleId].filter(Boolean))];
+  const briefAttempted = Boolean(env.ARCHIVE_DB && briefIds.length);
+  if (briefAttempted) {
+    try {
+      if (twinRow) contextRow = twinRow;
+      else if (slateGame.espnEventId) {
+        contextRow = await env.ARCHIVE_DB.prepare(
+          'SELECT id, sport, league, date, home, away, home_score, away_score, venue, note, start_time, away_team_id, home_team_id FROM regular_season_games WHERE espn_event_id = ? LIMIT 1'
+        ).bind(String(slateGame.espnEventId)).first();
+      }
+      // The briefs of the game, the way GET /context/game/{id} reads them (findBriefs: game_id match or an id that embeds the id, newest created_at first), so the two
       // routes cannot disagree about which brief a game has. This was `SELECT brief_text FROM briefs WHERE game_id = ? ORDER BY updated_at DESC LIMIT 1`, which for event
       // 401910098 can see only the three rows whose game_id is the bare event id and took the one updated last, a game_live brief of a FINAL game, while /context/game
       // served the game_brief (D1 read 2026-12-15; outbox/cc-session-2026-12-15-relay-gio-route.md in field-laboratory).
-      const found = await findBriefs(env, String(slateGame.espnEventId));
-      briefRow = found?.gameBriefs?.[0] ?? null;
+      // An NHL game's briefs are keyed under BOTH ids (D1 read 2026-12-15, event 401892926 / game 2026020531: the pre-game, live and recap briefs under the ESPN id, a recap and a
+      // night-owl under the NHL id, whose ids embed it), so each id is asked and the newest brief of all is served.
+      const found = [];
+      for (const id of briefIds) found.push(...((await findBriefs(env, id))?.gameBriefs ?? []));
+      briefRow = newestBrief(found);
     } catch {
       contextOk = false;
     }
   }
 
+  // The NHL's own documents (landing, right-rail), asked for every NHL slate game, in parallel with ESPN's summary: they carry what ESPN's summary does not for the leagues
+  // ESPN is not asked about, and the games whose ESPN id could not be resolved still get their venue city, broadcasts, period scores, three stars and season series.
+  const nativePromise = nhl?.base && nhleId
+    ? fetchNhlNative({ base: nhl.base, headers: nhl.headers, nhleGameId: nhleId, live: slateGame.state === 'live', awayAbbr: slateGame.away?.abbr, homeAbbr: slateGame.home?.abbr })
+    : Promise.resolve(null);
+
   let summaryResp = null;
   let summaryOk = false;
   // espnBase is the relay's ESPN_API_BASE, passed in so that this route follows the one constant that moves when ESPN's host flips (index.js, flipped twice in 2026).
-  const summaryPath = espnSummaryPath(v2Leagues?.[sport]);
-  if (summaryPath && espnBase && slateGame.espnEventId) {
-    const sumUrl = `${espnBase}/sports/${summaryPath}/summary?event=${encodeURIComponent(slateGame.espnEventId)}`;
+  const summaryPath = espnSummaryPath(v2Leagues?.[sport]) ?? (nhleId ? NHL_ESPN_SUMMARY_PATH : null);
+  const summaryAttempted = Boolean(summaryPath && espnBase && espnEventId);
+  if (summaryAttempted) {
+    const sumUrl = `${espnBase}/sports/${summaryPath}/summary?event=${encodeURIComponent(espnEventId)}`;
     try {
       const r = await fetch(sumUrl, { cf: { cacheEverything: true, cacheTtl: slateGame.state === 'live' ? 30 : 300 } });
       summaryOk = r.ok;
@@ -244,6 +350,7 @@ export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, espn
       summaryOk = false;
     }
   }
+  const nativeNhl = await nativePromise;
 
   const gio = assembleGioV1({
     slateGame,
@@ -253,6 +360,10 @@ export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, espn
     slateOk: true,
     contextOk,
     summaryOk,
+    nativeNhl,
+    identity: { espn: espnVia, espnEventId, nhleGameId: nhleId },
+    summaryAttempted,
+    briefAttempted,
   });
 
   const ttl = slateGame.state === 'live' ? 30 : 300;
