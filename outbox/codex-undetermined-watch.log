@@ -1,10 +1,10 @@
-checked 302 of 302 cc-cmd-queue rows — the instrument partitions every row, so the denominator is the whole table
+checked 303 of 303 cc-cmd-queue rows — the instrument partitions every row, so the denominator is the whole table
 
 {
-  "total": 302,
-  "open": 28,
+  "total": 303,
+  "open": 16,
   "undetermined": 1,
-  "closed": 273
+  "closed": 286
 }
 
 FAIL  no queue row is undetermined
