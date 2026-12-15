@@ -1,5 +1,15 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-15 (a scheduled follow-up read) — the Drive copy of the long-lived session doc was 12% of it; one dispatch delivered it; this session's docs are new files from here
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · records only, plus one dispatch of `drive-upload-outbox.yml` (run 49512436838). No `src/`, no `deploy.yml`, no credits.
+**Session doc:** outbox/cc-session-2026-12-15-drive-delivery-of-appended-session-doc.md.
+
+- **Read:** the six runs of the follow-up are green. `Repo guards` on `700fceb4`, `7b64d473` and `b6d6af92`: 88 of 88 steps each (37.8, 47.0 and 47.8 minutes). The three `FIELD Outbox to Drive` runs: `success`, each with both upload steps skipped.
+- **Found (Rule 91, a green run whose denominator is invisible):** those skips mean nothing was delivered. The Drive copy of `outbox/cc-session-2026-12-04-window-fingerprint.md` was 13,866 bytes against 115,554 in the repo (12.0%): the push path uploads added files only and the ledger holds its basename, so no later version of it was in Drive (a search by its title prefix finds only the 12-04 copy). Ten outbox docs were edited after their first upload since 12-11 (shallow clone, a lower bound); nine are other sessions' and were not dispatched.
+- **Done:** one dispatch with `file_pattern` the basename, the remedy the warning names: run 49512436838 `success`, Drive doc `1POddNvcEcC9kkrtOW47GMuv3LHUJ0s7j`, 115,554 bytes, equal to the repo file. The stale 13,866-byte copy `1k1w6iqhfGXfvlqAkmTbZgyy6wuX_AKYM` remains (the connector reports `canTrash` false; the owner can trash it). From here a session's doc is a new file, which the push path delivers, and an outbox doc is not edited after its first push. The data point is in `docs/CC-CMD-2026-12-05-revised-outbox-docs-never-reach-drive.md` (Status PARTIAL, unchanged).
+- **Open, each with its unblock (Rule 74):** (1) Task 3 of that CC-CMD (A: the push path selects added and modified files; B: the Apps Script updates in place; C: leave it): the owner's choice; verify with a Drive search by title, one file per basename and its size equal to the repo file's. (2) The nine other stale docs: the owner decides whether to deliver them (one dispatch each, `file_pattern` the basename; each adds a same-titled copy). (3) The open items of the entry below are unchanged.
+
 ## SESSION CLOSE-OUT — 2026-12-15 (the owner's "yes" to copying the `/v2/gio` check into `deploy.yml`) — a push that touches only `src/` now runs it before the deploy step; the owner asked whether another session had done it, and it had not
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · code `9fafd901` (`.github/workflows/deploy.yml`: one step and one comment corrected; `.github/workflows/guards.yml`: two comments; `scripts/check-doc-checks-always-run.py`: a docstring), then records only. No `src/`, no deploy, no dispatch of `deploy.yml`, no credits.
