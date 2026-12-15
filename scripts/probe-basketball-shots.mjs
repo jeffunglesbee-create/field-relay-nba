@@ -16,7 +16,14 @@ async function getJson(url, headers = {}, timeoutMs = 15000) {
     const r = await fetch(url, { headers, signal: AbortSignal.timeout(timeoutMs) });
     const text = await r.text();
     let json = null;
-    try { json = JSON.parse(text); } catch {}
+    try {
+      json = JSON.parse(text);
+    } catch (e) {
+      // A body that is not JSON (an HTML block page, a challenge, a cut-off read) is what a
+      // probe exists to report. json stays null for the callers, so it is said here, at the
+      // one place every request passes through, with the start of what came back.
+      log(`  non-JSON body from ${url.split('?')[0]} (HTTP ${r.status}, ${text.length} bytes): ${e.message} | starts: ${JSON.stringify(text.slice(0, 120))}`);
+    }
     return { ok: r.ok, status: r.status, ms: Date.now() - t0, bytes: text.length, json, text: text.slice(0, 400) };
   } catch (e) {
     return { ok: false, status: 0, ms: Date.now() - t0, error: e.name + ': ' + e.message };
