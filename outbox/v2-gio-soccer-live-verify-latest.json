@@ -1,16 +1,57 @@
 {
-  "checkedAt": "2026-12-16T00:24:29.199Z",
+  "checkedAt": "2026-12-16T15:39:33.775Z",
   "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
-  "today": "2026-12-15",
+  "today": "2026-12-16",
   "coverage": {
-    "coveredSlateReads": 3,
-    "controlSlateReads": 6,
-    "gioReads": 3,
+    "coveredSlateReads": 8,
+    "controlSlateReads": 1,
+    "gioReads": 5,
     "storedIdReads": 3,
-    "controlReads": 0,
-    "text": "read 3 covered slates and 3 GIOs of final games (3 with a stored BSD id), 6 control slates and 0 control GIOs (NO control game on the three days: every_control_read_ok is vacuous)"
+    "controlReads": 1,
+    "refusalReads": 3,
+    "text": "read 8 covered slates and 3 GIOs of final games (3 with a stored BSD id), 1 control slates and 1 control GIOs; the switch: 1 switched read of espn:401879205 and 3 refused requests"
   },
   "slates": [
+    {
+      "sport": "epl",
+      "date": "2026-12-15",
+      "role": "covered",
+      "status": 200,
+      "count": 0,
+      "error": null
+    },
+    {
+      "sport": "laliga",
+      "date": "2026-12-15",
+      "role": "covered",
+      "status": 200,
+      "count": 0,
+      "error": null
+    },
+    {
+      "sport": "seriea",
+      "date": "2026-12-15",
+      "role": "covered",
+      "status": 200,
+      "count": 0,
+      "error": null
+    },
+    {
+      "sport": "bundesliga",
+      "date": "2026-12-15",
+      "role": "covered",
+      "status": 200,
+      "count": 0,
+      "error": null
+    },
+    {
+      "sport": "ligue1",
+      "date": "2026-12-15",
+      "role": "covered",
+      "status": 200,
+      "count": 0,
+      "error": null
+    },
     {
       "sport": "epl",
       "date": "2026-12-14",
@@ -37,50 +78,10 @@
     },
     {
       "sport": "eflone",
-      "date": "2026-12-14",
+      "date": "2026-12-15",
       "role": "control",
       "status": 200,
-      "count": 0,
-      "error": null
-    },
-    {
-      "sport": "efltwo",
-      "date": "2026-12-14",
-      "role": "control",
-      "status": 200,
-      "count": 0,
-      "error": null
-    },
-    {
-      "sport": "efltrophy",
-      "date": "2026-12-14",
-      "role": "control",
-      "status": 200,
-      "count": 0,
-      "error": null
-    },
-    {
-      "sport": "facup",
-      "date": "2026-12-14",
-      "role": "control",
-      "status": 200,
-      "count": 0,
-      "error": null
-    },
-    {
-      "sport": "eflone",
-      "date": "2026-12-13",
-      "role": "control",
-      "status": 200,
-      "count": 0,
-      "error": null
-    },
-    {
-      "sport": "efltwo",
-      "date": "2026-12-13",
-      "role": "control",
-      "status": 200,
-      "count": 0,
+      "count": 3,
       "error": null
     }
   ],
@@ -230,7 +231,158 @@
       "ok": true
     }
   ],
-  "controls": [],
+  "controls": [
+    {
+      "sport": "eflone",
+      "date": "2026-12-15",
+      "asked": "espn:401880825",
+      "status": 200,
+      "error": null,
+      "identity": {
+        "espn": "slate",
+        "bsd": "not_applicable",
+        "providerIds": {
+          "espn": "401880825",
+          "nhle": null,
+          "bsd": null
+        }
+      },
+      "sources": {
+        "slate": "ok",
+        "context": "ok",
+        "summary": "ok"
+      },
+      "checks": {
+        "status_is_200": true,
+        "schema_is_gio_v1": true,
+        "id_is_the_slate_id": true,
+        "bsd_not_applicable": true
+      },
+      "ok": true
+    }
+  ],
+  "switch": {
+    "secretPresent": true,
+    "asked": "espn:401879205",
+    "read": {
+      "sport": "epl",
+      "date": "2026-12-14",
+      "status": 200,
+      "cacheControl": "no-store",
+      "switchHeader": "off",
+      "error": null,
+      "identity": {
+        "espn": "slate",
+        "bsd": "archive_stored",
+        "providerIds": {
+          "espn": "401879205",
+          "nhle": null,
+          "bsd": "642951"
+        }
+      },
+      "sources": {
+        "slate": "ok",
+        "context": "ok",
+        "summary": "unavailable",
+        "bsd": "ok"
+      },
+      "venueGroup": {
+        "state": "ok",
+        "source": "slate",
+        "citySource": "bsd",
+        "conflict": {
+          "slate": "The MKM Stadium",
+          "bsd": "MKM Stadium"
+        }
+      },
+      "venue": {
+        "name": "The MKM Stadium",
+        "city": "Hull",
+        "state": null,
+        "indoor": null
+      },
+      "checks": {
+        "status_is_200": true,
+        "schema_is_gio_v1": true,
+        "id_is_the_slate_id": true,
+        "espn_id_matches_slate": true,
+        "bsd_origin_named": true,
+        "bsd_id_agrees_with_origin": true,
+        "bsd_source_follows_need": true,
+        "bsd_not_asked_when_espn_answered": true,
+        "groups_complete": true,
+        "absent_is_null_not_zero": true,
+        "venue_has_a_named_source": true,
+        "switch_header_says_off": true,
+        "not_stored": true,
+        "summary_left_out": true,
+        "no_group_from_espn_summary": true,
+        "bsd_asked_and_answered": true,
+        "city_is_bsds": true,
+        "same_game_as_the_ordinary_read": true
+      },
+      "ok": true
+    },
+    "refusals": [
+      {
+        "kind": "no bearer",
+        "want": 401,
+        "status": 401,
+        "cacheControl": "no-store",
+        "switchHeader": null,
+        "error": null,
+        "body": {
+          "ok": false,
+          "error": "espn-off switch not authorized"
+        },
+        "checks": {
+          "status_as_designed": true,
+          "is_an_error_not_a_gio": true,
+          "not_stored": true,
+          "no_switch_header": true
+        },
+        "ok": true
+      },
+      {
+        "kind": "a wrong bearer",
+        "want": 401,
+        "status": 401,
+        "cacheControl": "no-store",
+        "switchHeader": null,
+        "error": null,
+        "body": {
+          "ok": false,
+          "error": "espn-off switch not authorized"
+        },
+        "checks": {
+          "status_as_designed": true,
+          "is_an_error_not_a_gio": true,
+          "not_stored": true,
+          "no_switch_header": true
+        },
+        "ok": true
+      },
+      {
+        "kind": "the right bearer and a value other than off",
+        "want": 400,
+        "status": 400,
+        "cacheControl": "no-store",
+        "switchHeader": null,
+        "error": null,
+        "body": {
+          "ok": false,
+          "error": "_espn must be 'off' or absent"
+        },
+        "checks": {
+          "status_as_designed": true,
+          "is_an_error_not_a_gio": true,
+          "not_stored": true,
+          "no_switch_header": true
+        },
+        "ok": true
+      }
+    ]
+  },
   "checks": {
     "gio_was_read": true,
     "stored_id_read_exists": true,
@@ -245,7 +397,31 @@
     "every_read_bsd_not_asked_when_espn_answered": true,
     "every_read_groups_complete": true,
     "every_read_absent_is_null_not_zero": true,
-    "every_read_venue_has_a_named_source": true
+    "every_read_venue_has_a_named_source": true,
+    "switch_secret_present": true,
+    "switched_read_exists": true,
+    "switched_status_is_200": true,
+    "switched_schema_is_gio_v1": true,
+    "switched_id_is_the_slate_id": true,
+    "switched_espn_id_matches_slate": true,
+    "switched_bsd_origin_named": true,
+    "switched_bsd_id_agrees_with_origin": true,
+    "switched_bsd_source_follows_need": true,
+    "switched_bsd_not_asked_when_espn_answered": true,
+    "switched_groups_complete": true,
+    "switched_absent_is_null_not_zero": true,
+    "switched_venue_has_a_named_source": true,
+    "switched_switch_header_says_off": true,
+    "switched_not_stored": true,
+    "switched_summary_left_out": true,
+    "switched_no_group_from_espn_summary": true,
+    "switched_bsd_asked_and_answered": true,
+    "switched_city_is_bsds": true,
+    "switched_same_game_as_the_ordinary_read": true,
+    "switch_refusals_status_as_designed": true,
+    "switch_refusals_is_an_error_not_a_gio": true,
+    "switch_refusals_not_stored": true,
+    "switch_refusals_no_switch_header": true
   },
   "ok": true
 }
