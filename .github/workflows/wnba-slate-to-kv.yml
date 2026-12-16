@@ -15,7 +15,16 @@ name: WNBA slate to KV
 
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    # May through October only (the month field, UTC). The owner's order of
+    # 2026-12-16, "gate it May through October", on a measured failure: from
+    # 2026-12-14 the source, cdn.wnba.com/static/json/liveData/scoreboard/
+    # todaysScoreboard_10.json, answers HTTP 200 with the site's HTML page, the
+    # script exits 1 on it, and four scheduled runs in a row failed, which the
+    # dead-cron watch reports as new decay. Its CC-CMD says "during the WNBA
+    # season"; the schedule ran all year. The last success, 2026-12-13, stored
+    # an empty slate. workflow_dispatch below is not gated.
+    # docs/CC-CMD-2026-08-09-wnba-failover-via-kv.md, Addendum 2026-12-16.
+    - cron: '*/5 * * 5-10 *'
   workflow_dispatch:
 
 # No `contents: write` — this workflow writes to KV via an authenticated relay
