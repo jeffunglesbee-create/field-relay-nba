@@ -37,7 +37,7 @@ The watch's own two definitions (`uncommented` and `cronFromSource`, read out of
 
 ## 5. Callers (Rule 13)
 
-No script in the repo parses a cron's fields (`git grep` for `parseCron`, `cronFields`, `nextFire` and a `split` on a cron finds none). The dead-cron watch extracts the cron text and, for a workflow with no scheduled run, applies an age grace on `created_at`; this workflow has runs. `src/index.js:4343` says the workflow runs at `*/5` (60 runs, measured 2026-11-19): true in season, unchanged by the gate. `docs/CC-CMD-2026-10-14-espn-host-flip.md:154` records that measurement. `scripts/wnba-failover-verify.mjs` and `scripts/check-v2-games-final-word.mjs` use the producer script, not its schedule.
+No script in the repo parses a cron's fields (`git grep` for `parseCron`, `cronFields`, `nextFire` and a `split` on a cron finds none). The dead-cron watch extracts the cron text and, for a workflow with no scheduled run, applies an age grace on `created_at`; this workflow has runs. `src/index.js:4343` says the workflow runs at `*/5` (`60 runs, measured 2026-11-19`): true in season, unchanged by the gate. `docs/CC-CMD-2026-10-14-espn-host-flip.md:154` records that measurement. `scripts/wnba-failover-verify.mjs` and `scripts/check-v2-games-final-word.mjs` use the producer script, not its schedule.
 
 ## 6. Coverage (Rule 91) and what is not shown
 
