@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-15T02:11:29.878Z",
+  "generated_at": "2026-12-16T02:28:33.710Z",
   "file": "src/index.js",
   "effective": {
-    "named": 189,
+    "named": 190,
     "readsNothing": 2,
     "undeclared": 1,
-    "unmapped": 1,
-    "stamped": 192,
+    "unmapped": 0,
+    "stamped": 193,
     "of": 193
   },
   "method": "static parse of the route table and each answering function; not a live probe",
@@ -14,16 +14,15 @@
     "dispatch_lines": 231,
     "distinct_paths": 201,
     "data_surfaces": 193,
-    "self_describing": 6
+    "self_describing": 7
   },
   "tally": {
     "protocol": 8,
     "none": 135,
     "passthrough": 23,
     "source-only": 5,
-    "both": 6,
-    "age-only": 23,
-    "unread": 1
+    "both": 7,
+    "age-only": 23
   },
   "self_tests": {
     "pass": 10,
@@ -1928,10 +1927,10 @@
       "line": 14977,
       "method": "ANY",
       "via": "handleV2GioRoute",
-      "state": "unread",
-      "age": false,
-      "source": false,
-      "helpers_followed": 0
+      "state": "both",
+      "age": true,
+      "source": true,
+      "helpers_followed": 12
     },
     {
       "path": "/v2/golf/competitor-stats",
