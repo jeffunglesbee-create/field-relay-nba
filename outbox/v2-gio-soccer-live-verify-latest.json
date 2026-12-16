@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-16T15:39:33.775Z",
+  "checkedAt": "2026-12-16T20:13:49.599Z",
   "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
   "today": "2026-12-16",
   "coverage": {
@@ -7,9 +7,11 @@
     "controlSlateReads": 1,
     "gioReads": 5,
     "storedIdReads": 3,
+    "listReads": 3,
+    "listSearchReads": 0,
     "controlReads": 1,
     "refusalReads": 3,
-    "text": "read 8 covered slates and 3 GIOs of final games (3 with a stored BSD id), 1 control slates and 1 control GIOs; the switch: 1 switched read of espn:401879205 and 3 refused requests"
+    "text": "read 8 covered slates and 3 GIOs of final games (3 with a stored BSD id, 3 of those with a named unavailable list), 1 control slates and 1 control GIOs; the switch: 1 switched read of espn:401879205 and 3 refused requests"
   },
   "slates": [
     {
@@ -94,6 +96,7 @@
       "cacheControl": "public, max-age=300",
       "error": null,
       "storedId": true,
+      "listServed": true,
       "identity": {
         "espn": "slate",
         "bsd": "archive_stored",
@@ -106,12 +109,19 @@
       "sources": {
         "slate": "ok",
         "context": "ok",
-        "summary": "ok"
+        "summary": "ok",
+        "bsd": "ok"
       },
       "venueGroup": {
         "state": "ok",
         "source": "espn_summary",
         "citySource": "espn_summary"
+      },
+      "injuriesGroup": {
+        "state": "ok",
+        "source": "bsd",
+        "lineupStatus": "confirmed",
+        "beta": false
       },
       "venue": {
         "name": "The MKM Stadium",
@@ -130,7 +140,9 @@
         "bsd_not_asked_when_espn_answered": true,
         "groups_complete": true,
         "absent_is_null_not_zero": true,
-        "venue_has_a_named_source": true
+        "venue_has_a_named_source": true,
+        "lineups_asked_for_a_stored_id": true,
+        "unavailable_fields_coherent": true
       },
       "ok": true
     },
@@ -142,6 +154,7 @@
       "cacheControl": "public, max-age=300",
       "error": null,
       "storedId": true,
+      "listServed": true,
       "identity": {
         "espn": "slate",
         "bsd": "archive_stored",
@@ -154,12 +167,19 @@
       "sources": {
         "slate": "ok",
         "context": "ok",
-        "summary": "ok"
+        "summary": "ok",
+        "bsd": "ok"
       },
       "venueGroup": {
         "state": "ok",
         "source": "espn_summary",
         "citySource": "espn_summary"
+      },
+      "injuriesGroup": {
+        "state": "ok",
+        "source": "bsd",
+        "lineupStatus": "confirmed",
+        "beta": false
       },
       "venue": {
         "name": "RCDE Stadium",
@@ -178,7 +198,9 @@
         "bsd_not_asked_when_espn_answered": true,
         "groups_complete": true,
         "absent_is_null_not_zero": true,
-        "venue_has_a_named_source": true
+        "venue_has_a_named_source": true,
+        "lineups_asked_for_a_stored_id": true,
+        "unavailable_fields_coherent": true
       },
       "ok": true
     },
@@ -190,6 +212,7 @@
       "cacheControl": "public, max-age=300",
       "error": null,
       "storedId": true,
+      "listServed": true,
       "identity": {
         "espn": "slate",
         "bsd": "archive_stored",
@@ -202,12 +225,19 @@
       "sources": {
         "slate": "ok",
         "context": "ok",
-        "summary": "ok"
+        "summary": "ok",
+        "bsd": "ok"
       },
       "venueGroup": {
         "state": "ok",
         "source": "espn_summary",
         "citySource": "espn_summary"
+      },
+      "injuriesGroup": {
+        "state": "ok",
+        "source": "bsd",
+        "lineupStatus": "confirmed",
+        "beta": false
       },
       "venue": {
         "name": "New Balance Arena",
@@ -226,7 +256,9 @@
         "bsd_not_asked_when_espn_answered": true,
         "groups_complete": true,
         "absent_is_null_not_zero": true,
-        "venue_has_a_named_source": true
+        "venue_has_a_named_source": true,
+        "lineups_asked_for_a_stored_id": true,
+        "unavailable_fields_coherent": true
       },
       "ok": true
     }
@@ -256,7 +288,8 @@
         "status_is_200": true,
         "schema_is_gio_v1": true,
         "id_is_the_slate_id": true,
-        "bsd_not_applicable": true
+        "bsd_not_applicable": true,
+        "unavailable_absent": true
       },
       "ok": true
     }
@@ -289,15 +322,18 @@
       "venueGroup": {
         "state": "ok",
         "source": "slate",
-        "citySource": "bsd",
-        "conflict": {
-          "slate": "The MKM Stadium",
-          "bsd": "MKM Stadium"
-        }
+        "citySource": null,
+        "bsd": "event_unavailable"
+      },
+      "injuriesGroup": {
+        "state": "ok",
+        "source": "bsd",
+        "lineupStatus": "confirmed",
+        "beta": false
       },
       "venue": {
         "name": "The MKM Stadium",
-        "city": "Hull",
+        "city": null,
         "state": null,
         "indoor": null
       },
@@ -313,15 +349,17 @@
         "groups_complete": true,
         "absent_is_null_not_zero": true,
         "venue_has_a_named_source": true,
+        "lineups_asked_for_a_stored_id": true,
+        "unavailable_fields_coherent": true,
         "switch_header_says_off": true,
         "not_stored": true,
         "summary_left_out": true,
         "no_group_from_espn_summary": true,
         "bsd_asked_and_answered": true,
-        "city_is_bsds": true,
+        "city_is_bsds": false,
         "same_game_as_the_ordinary_read": true
       },
-      "ok": true
+      "ok": false
     },
     "refusals": [
       {
@@ -386,6 +424,7 @@
   "checks": {
     "gio_was_read": true,
     "stored_id_read_exists": true,
+    "named_list_read_exists": true,
     "every_control_read_ok": true,
     "every_read_status_is_200": true,
     "every_read_schema_is_gio_v1": true,
@@ -398,8 +437,10 @@
     "every_read_groups_complete": true,
     "every_read_absent_is_null_not_zero": true,
     "every_read_venue_has_a_named_source": true,
+    "every_read_lineups_asked_for_a_stored_id": true,
+    "every_read_unavailable_fields_coherent": true,
     "switch_secret_present": true,
-    "switched_read_exists": true,
+    "switched_read_exists": false,
     "switched_status_is_200": true,
     "switched_schema_is_gio_v1": true,
     "switched_id_is_the_slate_id": true,
@@ -411,17 +452,19 @@
     "switched_groups_complete": true,
     "switched_absent_is_null_not_zero": true,
     "switched_venue_has_a_named_source": true,
+    "switched_lineups_asked_for_a_stored_id": true,
+    "switched_unavailable_fields_coherent": true,
     "switched_switch_header_says_off": true,
     "switched_not_stored": true,
     "switched_summary_left_out": true,
     "switched_no_group_from_espn_summary": true,
     "switched_bsd_asked_and_answered": true,
-    "switched_city_is_bsds": true,
+    "switched_city_is_bsds": false,
     "switched_same_game_as_the_ordinary_read": true,
     "switch_refusals_status_as_designed": true,
     "switch_refusals_is_an_error_not_a_gio": true,
     "switch_refusals_not_stored": true,
     "switch_refusals_no_switch_header": true
   },
-  "ok": true
+  "ok": false
 }
