@@ -1,15 +1,16 @@
 # FIELD Relay — HANDOFF
 
-## SESSION CLOSE-OUT — 2026-12-16 (GIO source resilience, Phase 5) — the ESPN-off switch is built locally so the BSD fallback can be read on the deployed Worker; NOT PUSHED, NOT DEPLOYED
+## SESSION CLOSE-OUT — 2026-12-16 (GIO source resilience, Phase 5) — the ESPN-off switch is built, pushed, DEPLOYED (run 49824960714) and the BSD fallback READ LIVE on the deployed Worker (run 49835415867, `ok: true`, 38 of 38)
 
-**HEAD:** see the commit that carries this entry · **Branch:** main · three local commits on `93833be` (route and check; verifier and workflow; records), plus one `CONTRACTS.md` commit in jubilant-bassoon.
+**HEAD:** see the commit that carries this entry · **Branch:** main · pushed 2026-12-16: relay `0c942bf` (route and check), `5ffdabf` (verifier and workflow), `e929fda` (records), jubilant-bassoon `3fff50f` (the `CONTRACTS.md` copy); this entry is updated by the records commit that follows them.
 **Session doc:** outbox/cc-session-2026-12-16-gio-espn-off-switch.md (Phase 3: outbox/cc-session-2026-12-15-gio-source-resilience-phase3.md).
 
 - **Owner order:** "Yes, build the ESPN-off switch".
 - **Built:** `GET /v2/gio?...&_espn=off`, gated by the admin bearer (`FIELD_MCP_SECRET`, `mcpBearerMatches`; not the published relay secret), fails closed (401 / 400, `no-store`) before any upstream work; an allowed read leaves ESPN's summary out and is marked by the header `X-FIELD-Espn-Switch: off` and `Cache-Control: no-store`, not by the body. The live verifier reads one switched soccer game and three refused requests.
 - **Verified here:** `check-gio-v1.mjs` 136 rows PASS (128 before), `--mutate` 98 of 98 (83 before); the verifier self-test PASS and its mutation script 85 of 85 (52 before); 16 offline gates rc 0. ESPN's refusal is SIMULATED (a stand-in that answers, so a summary not sent is the switch).
-- **Not done, and why:** push (a push deploys the Worker; the owner's separate approval); the live read (after the deploy: dispatch `v2-gio-soccer-live-verify.yml`; done when its artifact has `ok: true` and `switch.read.ok: true`); a switched NHL read; whether `FIELD_MCP_SECRET` in the repo's secrets still equals the Worker's (last evidence run 45059147244, 2026-11-22).
-- **Next:** the owner's yes on the push, then the deploy, then the dispatch.
+- **Live read (Rule 89):** `v2-gio-soccer-live-verify.yml` run 49835415867, artifact `outbox/v2-gio-soccer-live-verify-latest.json` (bot commit `46be1f3`), `ok: true`, 38 of 38 checks. Coverage: 8 covered slates, 3 GIOs of final games (3 with a stored BSD id), 1 control, 1 switched read (`espn:401879205`, "The MKM Stadium, Hull", city from BSD, `summary: unavailable`, `X-FIELD-Espn-Switch: off`, `no-store`) and 3 refused requests (401, 401, 400). Checks on the pushed commits: `deploy.yml` 49824960714, `Repo guards` 49824960847, `CONTRACTS.md identity check` 49824960803 (relay) and 49824948007 (client), client smoke 49824947907, all success.
+- **Not done, and why:** a switched NHL read (no row, no verifier path); the real edge cache holding a BSD answer (each BSD request was sent once); the other 13 BSD-covered keys read live; the lab's parity against the new relay (it does not send `_espn`; not re-run).
+- **Next:** Phase 5's NHL in-play shape (scheduled capture `nhl-gio-fixture-capture.yml --when-live`), then the final report labelling existing, implemented, tested, live-verified and deployed.
 
 ## SESSION CLOSE-OUT — 2026-12-15 (GIO source resilience, Phase 3) — a soccer game's venue is read from BSD when no other source has it; pushed, DEPLOYED (run 49677341598, 2026-12-16 00:22Z) and read live on the normal path (run 49683003176, `ok: true`, 3 of 3 stored ids); the fallback itself is tested, not read live
 
