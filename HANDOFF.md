@@ -1,15 +1,15 @@
 # FIELD Relay — HANDOFF
 
-## SESSION CLOSE-OUT — 2026-12-16 (GIO who is unavailable) — per-side injuries, suspensions and named players with BSD's reasons are BUILT AND TESTED LOCALLY in three repositories; NOT pushed, NOT deployed, NOT read live
+## SESSION CLOSE-OUT — 2026-12-16 (GIO who is unavailable) — per-side injuries, suspensions and named players with BSD's reasons are PUSHED, DEPLOYED and READ LIVE in the relay and the client; the laboratory is built and NOT pushed
 
-**HEAD:** see the commit that carries this entry · **Branch:** main · nothing of this is pushed yet (the owner's approval is the gate); the base is `89bb0b5`.
+**HEAD:** see the commit that carries this entry · **Branch:** main · relay pushed `df1e47b`..`025b779` and docs `c04834f`, deploy run 49884210403 `success`; the client pushed `c0be2ec`; the laboratory is NOT pushed (held for a runner gate run and the owner's approval). Live read: verifier run 49893893074 RED once (BSD's event read did not answer on the ESPN-off read, cause NOT known), re-dispatch run 49894535001 `ok: true` with 2 of 3 stored-id reads carrying a named list; measured and unmeasured items in section 13 item 1 of the CC-CMD.
 **Session doc:** outbox/cc-session-2026-12-16-gio-unavailable-players.md (CC-CMD section 13 of docs/CC-CMD-2026-12-14-v2-gio-route.md).
 
 - **Owner order:** "We need injuries and suspensions per side. We need suspensionscount. We I'll need the player names and free-text reasons" (option b, with a consumer found or built).
 - **Built:** `context.injuriesCount`, `context.suspensionsCount`, `context.unavailablePlayers` from BSD's lineups for a soccer game with a stored BSD id (`src/gio-bsd.js`, `src/gio-v1.js`); the injuries group carries `source: "bsd"`, `lineupStatus`, `beta`; null when BSD listed nobody. `check-gio-v1.mjs` 156 rows PASS, `--mutate` 141 of 141. Consumer: jubilant-bassoon `prototype.html` Story Portal (29 of 29 rows, 20 of 20 mutants, smoke 1369/0). Laboratory mirror: parity 170 of 170, mutations 78 of 78.
 - **Live verifier:** reads the new fields (13 read, 5 control, 4 run checks); self-test 96 answers, mutations 154 of 154 (first run 126 of 156: three redundant clauses removed, 27 missing cases added). It also fixes two checks that would have gone red against this route.
 - **Orientation (Rule 100), MEASURED: HOLDS.** That `unavailable_players.home` is the event's home team: `bsd-unavailable-orientation-probe.yml` run 49884303090, `outbox/bsd-unavailable-orientation-20261216T192627Z.json`: 57 of 57 lineups orientations agree; 53 of 92 entries placed, all 53 agree (home 26, away 27), 0 contradictions, 39 never seen elsewhere; 4 leagues, 21 days, first page of each day. Self-test 36 rows, mutations 68 of 68.
-- **Next (in this order, ATOMIC-A):** push the relay, read the `deploy.yml` run, dispatch `v2-gio-soccer-live-verify.yml` and `bsd-unavailable-orientation-probe.yml`, then push jubilant-bassoon, then field-laboratory. Exact commands and the done condition: section 13 of the CC-CMD.
+- **Next:** the owner decides whether to chase the one red verifier run (measure the failing BSD call's status and whether the edge cache hits here; a retry on a timed-out BSD read is a design change and is not made); then the laboratory: a runner gate run, the owner's approval, `verify-full.yml` and `gio-parity.yml`. Exact commands and the done conditions: section 13 of the CC-CMD.
 
 ## SESSION CLOSE-OUT — 2026-12-16 (GIO owner decisions 5.3 and indoor) — the BSD `unavailable_players` values are read (2 statuses); `venue.indoor` is served for basketball and hockey only
 
