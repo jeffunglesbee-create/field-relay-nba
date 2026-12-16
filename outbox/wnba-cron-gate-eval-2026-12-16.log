@@ -1,0 +1,339 @@
+# wnba-slate-to-kv.yml: the schedule gated to May through October (Rule 90; docs/CC-CMD-2026-08-09-wnba-failover-via-kv.md, Addendum 2026-12-16)
+# Run 2026-12-16 21:55Z on two committed blobs: the workflow at 494efff1 (git blob 6d331aeab5da49f31f247277eacb645c003b72be, "before") and at db1c2ce2 (blob 94e5b0573a39ec12caba2d0ca4ba2df3d5780694, "after").
+# Method: the harness reads the cron text out of the workflow file it is given (YAML parse, on.schedule[0].cron), evaluates it with a small five-field cron evaluator at named UTC instants,
+# over every day of June 2026, every hour of 2026-06-01 and the 15th of each month of 2026, and compares the parsed workflow with the one before the change, ignoring on.schedule. It is a scratch
+# script, not committed to scripts/ (nothing would call it); its source follows so the run can be repeated:
+#   git show 494efff1:.github/workflows/wnba-slate-to-kv.yml > before.yml ; git show db1c2ce2:.github/workflows/wnba-slate-to-kv.yml > after.yml
+#   python3 eval_cron_gate.py before.yml --baseline before.yml              exits 1: the five rows that say it must not fire off season fail
+#   python3 eval_cron_gate.py after.yml --baseline before.yml --mutants     exits 0: 14 of 14 rows, then nine mutants, each applied to a copy of after.yml
+# Mutants: each anchor must occur exactly once and change the text, or the run stops; a mutant that leaves every row green prints NOT CAUGHT and fails the run.
+# SHOWS: the previous schedule (every 5 minutes, all year) passes 9 of 14 rows and fails the five that need it silent in the off season; the edited one passes 14 of 14: it fires on the
+#        5-minute grid from 2026-05-01 00:00Z to 2026-10-31 23:55Z and again from 2027-05-01 00:00Z, in exactly the months May to October, and at none of the off-season instants named (among them
+#        the minutes of the four failed runs); workflow_dispatch is still a trigger; nothing in the workflow but its schedule differs. Nine mutants (the gate removed, the window opening
+#        in April or June, closing in September or running into November, a 10-minute cadence, the range in the day-of-month field, workflow_dispatch removed, a job renamed) are each red.
+# NOT SHOWN (Rule 91): that GitHub's scheduler runs it (the first scheduled run is 2027-05-01 at the earliest; the push that carries this file is the evidence GitHub accepts the text: an invalid
+#        cron would show as a failed run with no jobs), that the source serves JSON when the 2027 season opens, and the workflow's steps (the source answers HTML out of season).
+
+==================== harness source: eval_cron_gate.py ====================
+#!/usr/bin/env python3
+"""
+eval_cron_gate.py -- does the schedule of .github/workflows/wnba-slate-to-kv.yml fire in May through
+October and at no other time, and is the rest of the workflow untouched?
+
+  python3 eval_cron_gate.py <workflow.yml> --baseline <the workflow before the change> [--mutants]
+
+The cron text is read out of the workflow file given, parsed with a small evaluator (minute, hour,
+day-of-month, month and day-of-week; `*`, `*/n`, `a-b`, `a-b/n` and lists) and asked whether it fires at
+named UTC instants. GitHub's own scheduler is not run: it is checked only that the text is a valid
+five-field cron the evaluator reads, and the push that lands this is the evidence GitHub accepts it
+(an invalid cron would show as a failed run with no jobs). Exit 0 when every assertion passes. With
+--mutants each mutant is applied to a copy of the workflow, its anchor asserted to occur exactly once
+and to change the text, and the run must go red; any mutant that stays green is NOT CAUGHT and fails.
+"""
+import datetime as dt
+import os
+import sys
+import tempfile
+
+import yaml
+
+UTC = dt.timezone.utc
+
+
+def parse_field(text, lo, hi):
+    values = set()
+    for part in text.split(','):
+        step = 1
+        if '/' in part:
+            part, s = part.split('/')
+            step = int(s)
+        if part == '*':
+            a, b = lo, hi
+        elif '-' in part:
+            a, b = (int(x) for x in part.split('-'))
+        else:
+            a = b = int(part)
+        assert lo <= a <= b <= hi, f"field {text!r} out of range {lo}-{hi}"
+        values.update(range(a, b + 1, step))
+    return values
+
+
+def fires(cron, t):
+    f = cron.split()
+    assert len(f) == 5, f"cron {cron!r} has {len(f)} fields"
+    minute, hour = parse_field(f[0], 0, 59), parse_field(f[1], 0, 23)
+    dom, month, dow = f[2], parse_field(f[3], 1, 12), f[4]
+    dom_set, dow_set = parse_field(dom, 1, 31), parse_field(dow, 0, 7)
+    cron_dow = (t.weekday() + 1) % 7  # Monday=1 .. Sunday=0
+    dow_hit = cron_dow in dow_set or (cron_dow == 0 and 7 in dow_set)
+    if dom == '*' and dow == '*':
+        day_ok = True
+    elif dom == '*':
+        day_ok = dow_hit
+    elif dow == '*':
+        day_ok = t.day in dom_set
+    else:
+        day_ok = (t.day in dom_set) or dow_hit
+    return t.minute in minute and t.hour in hour and t.month in month and day_ok
+
+
+def at(y, mo, d, h, mi):
+    return dt.datetime(y, mo, d, h, mi, tzinfo=UTC)
+
+
+def load(path):
+    doc = yaml.safe_load(open(path, encoding='utf-8'))
+    on = doc.get('on', doc.get(True))
+    sched = on['schedule']
+    assert len(sched) == 1, f"expected one schedule entry, found {len(sched)}"
+    return doc, on, sched[0]['cron']
+
+
+def strip_cron(doc):
+    on = doc.get('on', doc.get(True))
+    key = 'on' if 'on' in doc else True
+    copy = yaml.safe_load(yaml.safe_dump(doc))
+    copy[key]['schedule'] = '<removed>'
+    return copy
+
+
+class Rows:
+    def __init__(self):
+        self.rows = []
+
+    def check(self, name, ok, detail=''):
+        self.rows.append((name, bool(ok), detail))
+
+    @property
+    def failed(self):
+        return [r for r in self.rows if not r[1]]
+
+
+def evaluate(path, baseline_path):
+    R = Rows()
+    doc, on, cron = load(path)
+    base_doc, _, base_cron = load(baseline_path)
+    R.check('the schedule is a five-field cron', len(cron.split()) == 5, repr(cron))
+    R.check('it fires on the 5-minute grid: 2026-06-01 12:00Z and 12:05Z, not 12:03Z or 12:07Z',
+            fires(cron, at(2026, 6, 1, 12, 0)) and fires(cron, at(2026, 6, 1, 12, 5))
+            and not fires(cron, at(2026, 6, 1, 12, 3)) and not fires(cron, at(2026, 6, 1, 12, 7)))
+    R.check('it fires at the first minute of the window, 2026-05-01 00:00Z', fires(cron, at(2026, 5, 1, 0, 0)))
+    R.check('it fires at the last minute of the window, 2026-10-31 23:55Z', fires(cron, at(2026, 10, 31, 23, 55)))
+    R.check('it fires in the middle of the season, 2026-07-04 12:35Z', fires(cron, at(2026, 7, 4, 12, 35)))
+    R.check('it fires again when the next season opens, 2027-05-01 00:00Z', fires(cron, at(2027, 5, 1, 0, 0)))
+    R.check('it does not fire one minute before the window, 2026-04-30 23:55Z', not fires(cron, at(2026, 4, 30, 23, 55)))
+    R.check('it does not fire when the window closes, 2026-11-01 00:00Z', not fires(cron, at(2026, 11, 1, 0, 0)))
+    R.check('it does not fire when the failures happened, 2026-12-14 10:50Z and 2026-12-16 14:50Z',
+            not fires(cron, at(2026, 12, 14, 10, 50)) and not fires(cron, at(2026, 12, 16, 14, 50)))
+    R.check('it does not fire in the winter, 2027-01-15 12:00Z, nor on 2027-04-30 23:55Z',
+            not fires(cron, at(2027, 1, 15, 12, 0)) and not fires(cron, at(2027, 4, 30, 23, 55)))
+    months = sorted(m for m in range(1, 13) if fires(cron, at(2026, m, 15, 12, 0)))
+    R.check('the months it fires in, probed on the 15th at 12:00Z, are exactly May to October',
+            months == [5, 6, 7, 8, 9, 10], f"got {months}")
+    R.check('every day of June and every hour of 2026-06-01 fires at minute 0 (day and hour are not narrowed)',
+            all(fires(cron, at(2026, 6, d, 12, 0)) for d in range(1, 31))
+            and all(fires(cron, at(2026, 6, 1, h, 0)) for h in range(24)))
+    R.check('workflow_dispatch is still a trigger (the gate does not cover a manual run)', 'workflow_dispatch' in on)
+    R.check('nothing but the schedule differs from the workflow before the change',
+            strip_cron(doc) == strip_cron(base_doc),
+            'the parsed workflows differ outside on.schedule')
+    return R, cron, base_cron
+
+
+MUTANTS = [
+    ("M1 the gate removed (month field *)", "* * 5-10 *'", "* * * *'"),
+    ("M2 the window opens in April", "* * 5-10 *'", "* * 4-10 *'"),
+    ("M3 the window closes in September", "* * 5-10 *'", "* * 5-9 *'"),
+    ("M4 the window opens in June", "* * 5-10 *'", "* * 6-10 *'"),
+    ("M5 the window runs on into November", "* * 5-10 *'", "* * 5-11 *'"),
+    ("M6 the cadence becomes 10 minutes", "- cron: '*/5 * * 5-10 *'", "- cron: '*/10 * * 5-10 *'"),
+    ("M7 the range lands in the day-of-month field", "- cron: '*/5 * * 5-10 *'", "- cron: '*/5 * 5-10 * *'"),
+    ("M8 workflow_dispatch removed", "  workflow_dispatch:\n", ""),
+    ("M9 the job renamed (a change outside the schedule)", "  produce:\n", "  produce2:\n"),
+]
+
+
+def apply_mutant(src, anchor, repl):
+    n = src.count(anchor)
+    assert n == 1, f"mutant anchor {anchor!r} matched {n} times, expected exactly 1"
+    out = src.replace(anchor, repl)
+    assert out != src, "mutant applied but changed nothing"
+    return out
+
+
+def main():
+    args = sys.argv[1:]
+    if not args or '--baseline' not in args:
+        print(__doc__)
+        return 2
+    path = args[0]
+    baseline = args[args.index('--baseline') + 1]
+    R, cron, base_cron = evaluate(path, baseline)
+    print(f"EVAL {path}\n  cron here : {cron!r}\n  cron before: {base_cron!r}")
+    for name, ok, detail in R.rows:
+        print(("PASS  " if ok else "FAIL  ") + name + ("" if ok else f"\n        -> {detail}"))
+    print(f"TOTAL: {len(R.rows) - len(R.failed)} passed, {len(R.failed)} failed, of {len(R.rows)} assertions")
+    print("COVERAGE: the cron text is judged by this script's own evaluator on the UTC instants named in the rows, "
+          "every day of June 2026, every hour of 2026-06-01 and the 15th of each month of 2026; GitHub's scheduler is not run here (the first scheduled run is 2027-05-01 at the "
+          "earliest), and the workflow's steps are not run (the source answers HTML out of season).")
+    rc = 0 if not R.failed else 1
+    if '--mutants' in args:
+        base_src = open(path, encoding='utf-8').read()
+        missed = 0
+        print(f"\nMUTANTS ({len(MUTANTS)}), each applied to a copy of {path}")
+        for label, anchor, repl in MUTANTS:
+            mut = apply_mutant(base_src, anchor, repl)
+            tmp = tempfile.NamedTemporaryFile('w', suffix='.yml', delete=False, encoding='utf-8')
+            tmp.write(mut)
+            tmp.close()
+            try:
+                M, _, _ = evaluate(tmp.name, baseline)
+            finally:
+                os.unlink(tmp.name)
+            if M.failed:
+                print(f"RED  {label}: {len(M.failed)} of {len(M.rows)} assertions failed, e.g. {M.failed[0][0]!r}")
+            else:
+                print(f"NOT CAUGHT  {label}")
+                missed += 1
+        print(f"MUTANT TOTAL: {len(MUTANTS) - missed} of {len(MUTANTS)} caught, {missed} not caught")
+        if missed:
+            rc = 1
+    return rc
+
+
+if __name__ == '__main__':
+    sys.exit(main())
+
+==================== output: before (the workflow at 494efff1) ====================
+EVAL /tmp/claude-0/-home-user/dfa35103-8193-50fb-8b54-7f960ab15595/scratchpad/wnbaGate/blobs/before-494efff1.yml
+  cron here : '*/5 * * * *'
+  cron before: '*/5 * * * *'
+PASS  the schedule is a five-field cron
+PASS  it fires on the 5-minute grid: 2026-06-01 12:00Z and 12:05Z, not 12:03Z or 12:07Z
+PASS  it fires at the first minute of the window, 2026-05-01 00:00Z
+PASS  it fires at the last minute of the window, 2026-10-31 23:55Z
+PASS  it fires in the middle of the season, 2026-07-04 12:35Z
+PASS  it fires again when the next season opens, 2027-05-01 00:00Z
+FAIL  it does not fire one minute before the window, 2026-04-30 23:55Z
+        ->
+FAIL  it does not fire when the window closes, 2026-11-01 00:00Z
+        ->
+FAIL  it does not fire when the failures happened, 2026-12-14 10:50Z and 2026-12-16 14:50Z
+        ->
+FAIL  it does not fire in the winter, 2027-01-15 12:00Z, nor on 2027-04-30 23:55Z
+        ->
+FAIL  the months it fires in, probed on the 15th at 12:00Z, are exactly May to October
+        -> got [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+PASS  every day of June and every hour of 2026-06-01 fires at minute 0 (day and hour are not narrowed)
+PASS  workflow_dispatch is still a trigger (the gate does not cover a manual run)
+PASS  nothing but the schedule differs from the workflow before the change
+TOTAL: 9 passed, 5 failed, of 14 assertions
+COVERAGE: the cron text is judged by this script's own evaluator on the UTC instants named in the rows, every day of June 2026, every hour of 2026-06-01 and the 15th of each month of 2026; GitHub's scheduler is not run here (the first scheduled run is 2027-05-01 at the earliest), and the workflow's steps are not run (the source answers HTML out of season).
+
+==================== output: after (the workflow at db1c2ce2), then nine mutants ====================
+EVAL /tmp/claude-0/-home-user/dfa35103-8193-50fb-8b54-7f960ab15595/scratchpad/wnbaGate/blobs/after-db1c2ce2.yml
+  cron here : '*/5 * * 5-10 *'
+  cron before: '*/5 * * * *'
+PASS  the schedule is a five-field cron
+PASS  it fires on the 5-minute grid: 2026-06-01 12:00Z and 12:05Z, not 12:03Z or 12:07Z
+PASS  it fires at the first minute of the window, 2026-05-01 00:00Z
+PASS  it fires at the last minute of the window, 2026-10-31 23:55Z
+PASS  it fires in the middle of the season, 2026-07-04 12:35Z
+PASS  it fires again when the next season opens, 2027-05-01 00:00Z
+PASS  it does not fire one minute before the window, 2026-04-30 23:55Z
+PASS  it does not fire when the window closes, 2026-11-01 00:00Z
+PASS  it does not fire when the failures happened, 2026-12-14 10:50Z and 2026-12-16 14:50Z
+PASS  it does not fire in the winter, 2027-01-15 12:00Z, nor on 2027-04-30 23:55Z
+PASS  the months it fires in, probed on the 15th at 12:00Z, are exactly May to October
+PASS  every day of June and every hour of 2026-06-01 fires at minute 0 (day and hour are not narrowed)
+PASS  workflow_dispatch is still a trigger (the gate does not cover a manual run)
+PASS  nothing but the schedule differs from the workflow before the change
+TOTAL: 14 passed, 0 failed, of 14 assertions
+COVERAGE: the cron text is judged by this script's own evaluator on the UTC instants named in the rows, every day of June 2026, every hour of 2026-06-01 and the 15th of each month of 2026; GitHub's scheduler is not run here (the first scheduled run is 2027-05-01 at the earliest), and the workflow's steps are not run (the source answers HTML out of season).
+
+MUTANTS (9), each applied to a copy of /tmp/claude-0/-home-user/dfa35103-8193-50fb-8b54-7f960ab15595/scratchpad/wnbaGate/blobs/after-db1c2ce2.yml
+RED  M1 the gate removed (month field *): 5 of 14 assertions failed, e.g. 'it does not fire one minute before the window, 2026-04-30 23:55Z'
+RED  M2 the window opens in April: 3 of 14 assertions failed, e.g. 'it does not fire one minute before the window, 2026-04-30 23:55Z'
+RED  M3 the window closes in September: 2 of 14 assertions failed, e.g. 'it fires at the last minute of the window, 2026-10-31 23:55Z'
+RED  M4 the window opens in June: 3 of 14 assertions failed, e.g. 'it fires at the first minute of the window, 2026-05-01 00:00Z'
+RED  M5 the window runs on into November: 2 of 14 assertions failed, e.g. 'it does not fire when the window closes, 2026-11-01 00:00Z'
+RED  M6 the cadence becomes 10 minutes: 3 of 14 assertions failed, e.g. 'it fires on the 5-minute grid: 2026-06-01 12:00Z and 12:05Z, not 12:03Z or 12:07Z'
+RED  M7 the range lands in the day-of-month field: 7 of 14 assertions failed, e.g. 'it fires on the 5-minute grid: 2026-06-01 12:00Z and 12:05Z, not 12:03Z or 12:07Z'
+RED  M8 workflow_dispatch removed: 2 of 14 assertions failed, e.g. 'workflow_dispatch is still a trigger (the gate does not cover a manual run)'
+RED  M9 the job renamed (a change outside the schedule): 1 of 14 assertions failed, e.g. 'nothing but the schedule differs from the workflow before the change'
+MUTANT TOTAL: 9 of 9 caught, 0 not caught
+
+==================== the workflow lints on the edited tree (exit code and the last or summary line of each) ====================
+$ node scripts/workflow-yaml-check.mjs
+  rc=0   last line: scheduled-job check: 43 of 282 workflow(s) declare a schedule; 44 root job(s) judged on a schedule event: 43 run, 1 skipped, 0 undecided (0 read a value this file cannot know, 0 did not parse, 0 are t
+$ node scripts/check-push-lands.mjs
+  rc=0   last line: PASS: 0 defect(s)
+$ python3 scripts/check-push-lands.py
+  rc=0   last line: OK: all 34 push-retry loop(s) verify that the push landed.
+$ node scripts/check-workflow-if-eval.mjs
+  rc=0   last line: proven by scripts/mutate-workflow-if-eval.mjs.
+$ node scripts/check-workflow-timeouts.mjs
+  rc=0   last line: checked 1 of 282 workflow file(s): 1 job(s) and 1 urlopen call(s). The other 281 file(s) are NOT judged here, and neither is any request that is not a Python urlopen (docs/CC-CMD-2026-11-03-workflow-j
+$ node scripts/check-spend-after-gate.mjs
+  rc=0   last line: COVERAGE: 282 workflow file(s), 296 job(s), 5 step(s) that name ODDS_API_KEY. A spend step is judged against the steps BEFORE it in its own job; it does not follow a secret through a script it calls,
+$ node scripts/check-no-literal-secret-writes.mjs
+  rc=0   last line: PASS  no workflow installs a credential from a literal
+$ node scripts/check-ancestor-guard-census.mjs
+  rc=0   last line: PASS: no commit step ends green with its artifact lost.
+$ python3 scripts/check-doc-checks-always-run.py
+  rc=0   last line: OK: all 84 run step(s) of .github/workflows/guards.yml carry always(); all 159 pre-deploy run step(s) of .github/workflows/deploy.yml carry always() and nothing from the deploy step on can run after a
+$ node scripts/watch-silently-dead-crons.mjs --self-test
+  rc=0   summary line: self-test: 160/160
+
+==================== premises (Rule 100): the commands that could have refuted them, and their output ====================
+$ git log --format="%h %an %cI | %s" -- .github/workflows/wnba-slate-to-kv.yml scripts/wnba-slate-to-kv.mjs   (premise: no commit changed the workflow or the script between the last success and the first failure)
+17b966d9 FIELD CI 2026-10-13T06:51:54+00:00 | fix: scripts and workflows send the shared secret from the Actions secret
+c8849d9b FIELD CI 2026-08-08T23:52:32+00:00 | feat: WNBA failover via KV — CI as data plane
+
+$ for each run: the source line and the verdict line of the step "Run node scripts/wnba-slate-to-kv.mjs" (gh api .../actions/jobs/<id>/logs)   (premise: the four failures share one cause, and the last success is of another kind)
+run 49177914174  2026-12-13T23:18:43Z	schedule	success
+    source: HTTP 200 text/plain
+    adapted 0 game(s) for 2026-12-13
+    PASS: slate stored.
+run 49269329261  2026-12-14T10:51:28Z	schedule	failure
+    source: HTTP 200 text/html
+    FATAL: source did not return JSON (Unexpected token '<', "<!DOCTYPE "... is not valid JSON). First 200 chars: <!DOCTYPE html>
+run 49493615783  2026-12-15T08:03:21Z	schedule	failure
+    source: HTTP 200 text/html
+    FATAL: source did not return JSON (Unexpected token '<', "<!DOCTYPE "... is not valid JSON). First 200 chars: <!DOCTYPE html>
+run 49711797650  2026-12-16T03:39:18Z	schedule	failure
+    source: HTTP 200 text/html
+    FATAL: source did not return JSON (Unexpected token '<', "<!DOCTYPE "... is not valid JSON). First 200 chars: <!DOCTYPE html>
+run 49824841504  2026-12-16T14:51:17Z	schedule	failure
+    source: HTTP 200 text/html
+    FATAL: source did not return JSON (Unexpected token '<', "<!DOCTYPE "... is not valid JSON). First 200 chars: <!DOCTYPE html>
+
+$ grep -n "event=schedule" scripts/watch-silently-dead-crons.mjs | head -2   (premise: the watch has no age window, so the four failures stay its last three completed scheduled runs until the next scheduled run)
+1205:        `/repos/${repo}/actions/workflows/${w.id}/runs?event=schedule&per_page=${STREAK}&status=completed`, runsShape);
+
+$ the watch's own cronFromSource and uncommented, read out of scripts/watch-silently-dead-crons.mjs and evaluated on the edited workflow (premise: the watch still reads a schedule from it despite the new comment lines)
+  wnba-slate-to-kv.yml           -> "*/5 * * 5-10 *"
+  nhl-gio-fixture-capture.yml    -> "15 1,3 * 10-12,1-6 *"
+
+$ grep -n "2026-10-17" scripts/check-ambient-capture-write.mjs   (premise: the season reaches October; a WNBA game dated 2026-10-17 is the evidence, not a schedule read)
+345:        row('WNBA_2026-10-17_e401918305', 'WNBA', '2026-10-17', '2026-10-17T20:00Z', 'Valkyries', 'Dream', '401918305'),
+349:    eq('W9: the lowercase duplicate is not written', w.updates, ['regular_season_games/WNBA_2026-10-17_e401918305']);
+
+$ git grep -n "wnba-slate-to-kv" -- . ":!outbox"   (callers of the workflow by name, Rule 13)
+docs/CC-CMD-2026-08-09-wnba-failover-via-kv.md:89:`.github/workflows/wnba-slate-to-kv.yml`, cron every 5 minutes during
+docs/CC-CMD-2026-10-14-espn-host-flip.md:154:| a GitHub schedule can keep a live mirror fresh | gaps between 60 scheduled runs of `wnba-slate-to-kv.yml` (`*/5`) and `auto-merge-stray-branche
+scripts/check-v2-games-final-word.mjs:93:// api-web's cousin for the WNBA secondary: the producer's input (scripts/wnba-slate-to-kv.mjs hands each of these to adaptWnbaCDN).
+scripts/check-v2-games-final-word.mjs:178:  // S2: the WNBA secondary, as the route serves it. The producer (scripts/wnba-slate-to-kv.mjs) adapts each CDN game with
+scripts/wnba-failover-verify.mjs:23:try { console.log(execSync('node scripts/wnba-slate-to-kv.mjs', { encoding: 'utf8' })); }
+scripts/wnba-slate-to-kv.mjs:25:console.log(`=== wnba-slate-to-kv  utc=${started} ===`);
+src/index.js:4343:// (wnba-slate-to-kv.yml at */5, 60 runs, measured 2026-11-19), so the mirror's
+
+Read with the Cloudflare D1 connector (d1_database_query), read-only, 2026-12-16, database field-archive (cc49101c-0569-4d41-8e7a-be139cde4f26):
+$ SELECT substr(date,1,7) AS month, count(*) AS games, min(date) AS first_day, max(date) AS last_day FROM regular_season_games WHERE sport = 'WNBA' AND date >= '2025-01-01' GROUP BY substr(date,1,7) ORDER BY month
+  2026-05   19 games   2026-05-19 .. 2026-05-31
+  2026-06   33 games   2026-06-02 .. 2026-06-30
+  2026-07   73 games   2026-07-02 .. 2026-07-31
+  2026-08   85 games   2026-08-01 .. 2026-08-30
+  2026-09   38 games   2026-09-17 .. 2026-09-30
+  2026-10   15 games   2026-10-01 .. 2026-10-31
+(premise: the season is May through October. 263 rows, none dated outside 2026-05-19 to 2026-10-31 since 2025-01-01. The archive was created on 2026-06-15, so the lack of rows before May 2026 is not evidence about April.)

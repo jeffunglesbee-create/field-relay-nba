@@ -142,3 +142,13 @@ failover already introduced. Do not create a second mechanism.
 `outbox/cc-session-2026-08-09-wnba-failover-via-kv.md`: the Task 1
 re-probe, the five Task 4 artifacts, and an explicit statement of the
 real staleness bound observed — not the configured one.
+
+## Addendum 2026-12-16 — the schedule runs May through October only (the owner's order)
+
+**Found** by the 2026-12-16 20:02Z daily read: the dead-cron watch (run 49730116399) reported this workflow as new decay, "FAILING 3 CONSECUTIVE RUNS". Four scheduled runs in a row failed: 12-14 10:51Z (49269329261), 12-15 08:03Z (49493615783), 12-16 03:39Z (49711797650) and 12-16 14:51Z (49824841504), each with `source: HTTP 200 text/html` and `FATAL: source did not return JSON`. The last success, 12-13 23:18Z (49177914174), got `text/plain` and stored an empty slate. Neither the workflow nor the script has changed since 2026-10-13 (`17b966d9`): the source, `cdn.wnba.com/static/json/liveData/scoreboard/todaysScoreboard_10.json`, now answers HTTP 200 with the WNBA site's own page. Task 2 above says "cron every 5 minutes during the WNBA season"; the file ran `*/5 * * * *` all year.
+
+**Decision (owner, 2026-12-16, "yes, gate it May through October"):** `- cron: '*/5 * * 5-10 *'`, commit `db1c2ce2`. `workflow_dispatch` is not gated and nothing else changed. The months rest on a read of the archive: 263 WNBA rows dated 2026-05-19 to 2026-10-31 and none outside that range since 2025-01-01 (the archive was created on 2026-06-15, so April is not measured). Evidence: `outbox/wnba-cron-gate-eval-2026-12-16.log` (the previous schedule passes 9 of 14 rows, this one 14 of 14, nine mutants each red). Record: `outbox/cc-session-2026-12-16-wnba-slate-cron-season-gate.md`.
+
+**Not verified:** that the source serves JSON again when the 2027 season opens. The dead-cron watch is the check: a failure in May shows as the same decay.
+
+**Open (Rule 74), the owner's word:** the watch judges a workflow on its last 3 completed scheduled runs with no age window, so with no scheduled run before May the four failures stay the last three. The decay stays in its report as new, and its run stays red, until the first 2027 runs, unless it is admitted in `docs/dead-cron-baseline.json`. Proposed entry: key `jeffunglesbee-create/field-relay-nba:.github/workflows/wnba-slate-to-kv.yml`, kind `dead`, first_seen 2026-12-16, red_since 2026-12-14, review_by 2027-05-31, unblocked_by "the 2027 season's first scheduled runs succeed, or the source serves JSON again". Verify when built: the next `silently-dead-crons` run prints `carried, already admitted : 1` and `NEW, not in the baseline  : 0` and exits 0.

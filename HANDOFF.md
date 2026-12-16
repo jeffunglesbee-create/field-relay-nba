@@ -1,5 +1,15 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-16 (the owner's "yes, gate it May through October") — `wnba-slate-to-kv.yml` runs May through October only; the dead-cron watch keeps its decay until May unless the baseline admits it
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · `.github/workflows/wnba-slate-to-kv.yml` only (commit `db1c2ce2`). No `src/`, no script, no secrets, no credits.
+**Session doc:** outbox/cc-session-2026-12-16-wnba-slate-cron-season-gate.md.
+
+- **Found (the 20:02Z daily read):** the dead-cron watch (run 49730116399) was red on one decay not in the baseline: four scheduled runs of `wnba-slate-to-kv.yml` failed in a row from 12-14 10:51Z, each `source: HTTP 200 text/html`, `FATAL: source did not return JSON`. The last success (12-13) got `text/plain` and stored an empty slate. The workflow and script are unchanged since 2026-10-13, so the source changed, in the off season; its CC-CMD says "during the WNBA season" and the schedule ran all year.
+- **Changed:** the cron is `*/5 * * 5-10 *`; `workflow_dispatch` is not gated. The months rest on the archive: 263 WNBA rows dated 2026-05-19 to 2026-10-31, none outside it since 2025-01-01.
+- **Done (read 2026-12-16, local):** the cron text evaluated on named instants: the previous schedule passes 9 of 14 rows and fails the five that say it must be silent off season; the new one 14 of 14; nine mutants each red; nine workflow lints and the watch's self-test (160/160) exit 0. Log with the harness source: `outbox/wnba-cron-gate-eval-2026-12-16.log`. Not run: GitHub's scheduler (first scheduled run 2027-05-01 at the earliest).
+- **Open, each with its unblock (Rule 74):** (1) the watch judges the last 3 completed scheduled runs with no age window, so the four failures keep `wnba-slate-to-kv.yml` in its report as new decay until the 2027 runs: the owner says whether to admit it in `docs/dead-cron-baseline.json` (proposed entry and `review_by` 2027-05-31 in the CC-CMD addendum); verify with the next `silently-dead-crons` run: `carried, already admitted : 1`, `NEW : 0`. (2) Not verified: that the source serves JSON when the 2027 season opens; the watch is the check.
+
 ## SESSION CLOSE-OUT — 2026-12-16 (GIO who is unavailable) — per-side injuries, suspensions and named players with BSD's reasons are PUSHED, DEPLOYED and READ LIVE in the relay and the client; the laboratory is built and NOT pushed
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · relay pushed `df1e47b`..`025b779` and docs `c04834f`, deploy run 49884210403 `success`; the client pushed `c0be2ec`; the laboratory is NOT pushed (held for a runner gate run and the owner's approval). Live read: verifier run 49893893074 RED once (BSD's event read did not answer on the ESPN-off read, cause NOT known), re-dispatch run 49894535001 `ok: true` with 2 of 3 stored-id reads carrying a named list; measured and unmeasured items in section 13 item 1 of the CC-CMD.
