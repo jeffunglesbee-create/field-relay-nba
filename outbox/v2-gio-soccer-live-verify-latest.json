@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-16T20:13:49.599Z",
+  "checkedAt": "2026-12-16T20:16:56.295Z",
   "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
   "today": "2026-12-16",
   "coverage": {
@@ -7,11 +7,11 @@
     "controlSlateReads": 1,
     "gioReads": 5,
     "storedIdReads": 3,
-    "listReads": 3,
+    "listReads": 2,
     "listSearchReads": 0,
     "controlReads": 1,
     "refusalReads": 3,
-    "text": "read 8 covered slates and 3 GIOs of final games (3 with a stored BSD id, 3 of those with a named unavailable list), 1 control slates and 1 control GIOs; the switch: 1 switched read of espn:401879205 and 3 refused requests"
+    "text": "read 8 covered slates and 3 GIOs of final games (3 with a stored BSD id, 2 of those with a named unavailable list), 1 control slates and 1 control GIOs; the switch: 1 switched read of espn:401879205 and 3 refused requests"
   },
   "slates": [
     {
@@ -154,7 +154,7 @@
       "cacheControl": "public, max-age=300",
       "error": null,
       "storedId": true,
-      "listServed": true,
+      "listServed": false,
       "identity": {
         "espn": "slate",
         "bsd": "archive_stored",
@@ -168,7 +168,7 @@
         "slate": "ok",
         "context": "ok",
         "summary": "ok",
-        "bsd": "ok"
+        "bsd": "unavailable"
       },
       "venueGroup": {
         "state": "ok",
@@ -176,10 +176,9 @@
         "citySource": "espn_summary"
       },
       "injuriesGroup": {
-        "state": "ok",
-        "source": "bsd",
-        "lineupStatus": "confirmed",
-        "beta": false
+        "state": "unavailable",
+        "source": null,
+        "bsd": "lineups_unavailable"
       },
       "venue": {
         "name": "RCDE Stadium",
@@ -322,8 +321,11 @@
       "venueGroup": {
         "state": "ok",
         "source": "slate",
-        "citySource": null,
-        "bsd": "event_unavailable"
+        "citySource": "bsd",
+        "conflict": {
+          "slate": "The MKM Stadium",
+          "bsd": "MKM Stadium"
+        }
       },
       "injuriesGroup": {
         "state": "ok",
@@ -333,7 +335,7 @@
       },
       "venue": {
         "name": "The MKM Stadium",
-        "city": null,
+        "city": "Hull",
         "state": null,
         "indoor": null
       },
@@ -356,10 +358,10 @@
         "summary_left_out": true,
         "no_group_from_espn_summary": true,
         "bsd_asked_and_answered": true,
-        "city_is_bsds": false,
+        "city_is_bsds": true,
         "same_game_as_the_ordinary_read": true
       },
-      "ok": false
+      "ok": true
     },
     "refusals": [
       {
@@ -440,7 +442,7 @@
     "every_read_lineups_asked_for_a_stored_id": true,
     "every_read_unavailable_fields_coherent": true,
     "switch_secret_present": true,
-    "switched_read_exists": false,
+    "switched_read_exists": true,
     "switched_status_is_200": true,
     "switched_schema_is_gio_v1": true,
     "switched_id_is_the_slate_id": true,
@@ -459,12 +461,12 @@
     "switched_summary_left_out": true,
     "switched_no_group_from_espn_summary": true,
     "switched_bsd_asked_and_answered": true,
-    "switched_city_is_bsds": false,
+    "switched_city_is_bsds": true,
     "switched_same_game_as_the_ordinary_read": true,
     "switch_refusals_status_as_designed": true,
     "switch_refusals_is_an_error_not_a_gio": true,
     "switch_refusals_not_stored": true,
     "switch_refusals_no_switch_header": true
   },
-  "ok": false
+  "ok": true
 }
