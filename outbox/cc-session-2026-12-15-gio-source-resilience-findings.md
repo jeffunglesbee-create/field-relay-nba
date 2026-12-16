@@ -179,7 +179,7 @@ The adapter reads, per soccer GIO: the archive row's `bsd_event_id` (no call), `
 
 1. **Which identity extension: A, B or C.** A is recommended on the evidence (33 of 33, no schema change); it is read-time, which the 2026-07-15 recommendation did not admit. C is the admissible write-time shape and costs a migration.
 2. **Whether the NHL slate should read past `scoreboard/now`** (`/v1/schedule/{date}`), which Workstream A's "a real NHL game" does not need but a GIO for last week's game does.
-3. **Whether BSD's `unavailable_players` may fill `context.injuriesCount` for soccer** (ESPN's soccer summary has no injuries list, so the field is null today), or be served as a differently named field, or not at all. The handoff says fallback success is not field equivalence; BSD's list is availability for the match, ESPN's NHL/NBA list is injuries.
+3. **(2026-12-16: the values were read, see section 12 of `docs/CC-CMD-2026-12-14-v2-gio-route.md`; the decision is still open.)** **Whether BSD's `unavailable_players` may fill `context.injuriesCount` for soccer** (ESPN's soccer summary has no injuries list, so the field is null today), or be served as a differently named field, or not at all. The handoff says fallback success is not field equivalence; BSD's list is availability for the match, ESPN's NHL/NBA list is injuries.
 
 Every push to this repository's `main` that touches `src/**` deploys the Worker; Phases 2 to 4 each deploy. I will ask before each push.
 

@@ -32,24 +32,14 @@ Neither is modified. The new probe imports `makeClient` from the second and `rea
 | the self-test can fail | `node scripts/mutate-bsd-unavailable-values-probe.mjs`: **42 of 42 caught**. The first run caught 41; one survivor (events-with-entries per state was not asserted) was closed by adding that to row V10, not by deleting the mutation. |
 | the guards that read a new script or workflow | rc 0: `check-no-bdl`, `check-relay-secret-gates`, `check-no-literal-secret-writes`, `check-workflow-if-eval`, `check-workflow-timeouts`, `check-exposed-secrets`, `check-ancestor-guard-census`, `workflow-yaml-check` |
 
-## 5. NOT verified: the live read (STAGED until the dispatch is read)
+## 5. Verified live (read 2026-12-16)
 
-- **What is staged:** the values themselves. The sandbox cannot reach `sports.bzzoiro.com` and the token is a repository secret, so only a runner can read them.
-- **Unblocked when:** `bsd-unavailable-values-probe.yml` is dispatched and its artifact is committed.
-- **Verify (Rule 89, an artifact, not a feeling):**
-
-```
-node -e '
-const fs=require("fs");const f=fs.readdirSync("outbox").filter(n=>/^bsd-unavailable-values-.*T.*Z\.json$/.test(n)).sort().pop();
-const o=JSON.parse(fs.readFileSync("outbox/"+f,"utf8"));
-console.assert(o.failures.length===0,"failures",o.failures);
-console.assert(o.values.entries_total>0,"no entry read");
-console.assert(o.negativeControlStatus!==200,"negative control");
-console.log(f,o.coverage);'
-```
-
-- **Done condition (Rule 87):** that command exits 0 and prints a coverage line with a denominator. The values are then read by a person and recorded in section 12 of the route CC-CMD; the decision between the four options stays the owner's.
+- **Run:** `bsd-unavailable-values-probe.yml` run 49858089065, success; artifact `outbox/bsd-unavailable-values-20261216T172156Z.json` (+ `.txt`), committed by the bot and pulled.
+- **The staged command was run on that artifact, rc 0:** `bsd-unavailable-values-20261216T172156Z.json events listed 85 across 3 day(s) (first page of each, limit 100); sampled 52 (pre-match 25 of 55, finished 23 of 23, other 4 of 7) across 22 of 22 league(s) listed; lineups answered 200 for 52 of 52; 128 unavailable entries in 29 of 52 answers; calls made 56 of the budget 60`.
+- **Values:** `status` is `injured` 124 and `suspended` 4 and nothing else; `reason` has 32 distinct values; all four suspensions carry `status: suspended`, all other entries `injured`; entry keys `id name reason short_name status` in 128 of 128; negative control HTTP 404; no rate-limit headers.
+- **Not measured:** whether an empty list means none or not reported (21 of 52 answers carried the containers and no entry); a live (in-play) match's list (4 sampled "other" events); the per-call cost of serving it.
+- **Recorded for the owner:** section 12 of `docs/CC-CMD-2026-12-14-v2-gio-route.md`.
 
 ## 6. What this does not decide
 
-Nothing about serving. `context.injuriesCount` stays `null` for soccer and `unavailable_players` stays unread by the relay until the owner chooses from the four options once the values are on the record.
+Nothing about serving. `context.injuriesCount` stays `null` for soccer and `unavailable_players` stays unread by the relay until the owner chooses from the four options (keep null; a differently named field; `injuriesCount` from the `injured` entries only; never) with the values on the record.
