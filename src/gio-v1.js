@@ -5,7 +5,7 @@
 
 import { fold, loadNhlDateRows, resolveNhlTwins } from './gio-identity.js';
 import { fetchNhlNative, NHL_NATIVE_TERRITORY } from './gio-nhl.js';
-import { bsdVenueNeeded, fetchBsdVenue } from './gio-bsd.js';
+import { bsdVenueNeeded, fetchBsdVenue, fetchBsdLineups } from './gio-bsd.js';
 
 const OTA_NETWORKS = ['NBC', 'CBS', 'ABC', 'FOX', 'CW', 'ION', 'UNIVISION', 'TELEMUNDO'];
 
@@ -139,6 +139,9 @@ export function assembleGioV1({
   // bsdVenue: the BSD adapter's answer (src/gio-bsd.js), null when BSD was not asked (it is asked only for a soccer game whose archive row stores a BSD id and whose venue name or city no
   // other source supplied). identity.bsd says how the BSD id was obtained, identity.bsdEventId what it is.
   bsdVenue = null,
+  // bsdLineups: the BSD adapter's answer about who is unavailable (src/gio-bsd.js, fetchBsdLineups), null when it was not asked (it is asked for every soccer game whose archive row stores a BSD
+  // id). Its names, reasons and per-side injury and suspension counts are the only ones the GIO has for soccer: ESPN's soccer summary carries no injuries list (0 of 15 competitions, 2026-12-15).
+  bsdLineups = null,
   // sportFamily: sportFamilyOf(the league's V2_LEAGUES entry). Only INDOOR_SURFACE_FAMILIES get an `indoor`; a caller that passes nothing gets null for it (fail closed).
   sportFamily = null,
 }) {
@@ -179,7 +182,20 @@ export function assembleGioV1({
   const bsdConflict = present(bsdName) && present(venueName.value) && venueName.source !== 'bsd' && fold(venueName.value) !== fold(bsdName)
     ? { [venueName.source]: venueName.value, bsd: bsdName } : null;
   const leadersPick = firstPresent([['espn_summary', extractLeaders(summaryResp)], ['nhl_native', nat?.leaders]]);
-  const injuriesCount = extractInjuriesCount(summaryResp, awayId, homeId);
+  // Who is unavailable. BSD's list ranks first because it is the only source with names, reasons and suspensions, and it serves only when it holds at least one entry (an empty list cannot be told from
+  // "not reported", so it is null and not 0 and 0); ESPN's count is the answer when BSD gave none, and the names and suspensions then stay null. ESPN's soccer summary has no injuries list, so for a
+  // soccer game the two never both exist; if they ever do, BSD's is served and ESPN's is not compared (unobserved: 0 of 15 soccer competitions).
+  const bsdUnavail = bsdLineups && bsdLineups.unavailablePlayers ? bsdLineups : null;
+  const injuriesPick = firstPresent([['bsd', bsdUnavail?.injuriesCount], ['espn_summary', extractInjuriesCount(summaryResp, awayId, homeId)]]);
+  const injuriesCount = injuriesPick.value;
+  // What BSD said about its own answer, kept beside the group whether or not it was used: why it gave nothing, the lineup's state and beta (never defaulted), and the entries it listed but did not
+  // count (a status that is neither word) or could not name.
+  const bsdInjuriesNote = bsdLineups ? {
+    ...(bsdLineups.reason ? { bsd: bsdLineups.reason } : {}),
+    ...(bsdLineups.lineupStatus !== null ? { lineupStatus: bsdLineups.lineupStatus, beta: bsdLineups.beta } : {}),
+    ...(bsdLineups.uncounted ? { uncounted: bsdLineups.uncounted } : {}),
+    ...(bsdLineups.dropped ? { dropped: bsdLineups.dropped } : {}),
+  } : {};
   const linescoresAway = g.linescores?.away || nat?.linescores?.away || null;
   const linescoresHome = g.linescores?.home || nat?.linescores?.home || null;
   const groups = {
@@ -194,7 +210,7 @@ export function assembleGioV1({
     },
     leaders: { state: leadersPick.value ? 'ok' : (asked ? 'unavailable' : 'not_attempted'), source: leadersPick.source },
     market: { state: pc ? 'ok' : (summaryAttempted ? 'unavailable' : 'not_attempted'), source: pc ? 'espn_summary' : null },
-    injuries: { state: injuriesCount !== null ? 'ok' : (summaryAttempted ? 'unavailable' : 'not_attempted'), source: injuriesCount !== null ? 'espn_summary' : null },
+    injuries: { state: injuriesCount !== null ? 'ok' : (summaryAttempted || bsdLineups ? 'unavailable' : 'not_attempted'), source: injuriesPick.source, ...bsdInjuriesNote },
     series: { state: seriesPick.value ? 'ok' : (asked ? 'unavailable' : 'not_attempted'), source: seriesPick.source },
     brief: { state: brief ? 'ok' : (briefAttempted ? 'unavailable' : 'not_attempted'), source: brief ? 'archive' : null },
   };
@@ -258,6 +274,10 @@ export function assembleGioV1({
       brief,
       briefType,
       injuriesCount,
+      // Per side, BSD only (ESPN has no suspension count and was not asked for names): null when BSD gave no entry, never 0 for "not reported".
+      suspensionsCount: bsdUnavail?.suspensionsCount ?? null,
+      // Every player BSD lists as unavailable, in BSD's order, with BSD's own `status` word and free-text `reason` (null when BSD sent none, never a made-up word).
+      unavailablePlayers: bsdUnavail?.unavailablePlayers ?? null,
       seasonSeriesSummary,
     },
     provenance: {
@@ -268,8 +288,8 @@ export function assembleGioV1({
         summary: summaryOk ? 'ok' : 'unavailable',
         // Present only for a game the NHL adapter was asked about.
         ...(nat ? { nhl: nat.landingOk || nat.rightRailOk ? 'ok' : 'unavailable' } : {}),
-        // Present only for a game BSD was asked about.
-        ...(bsdVenue ? { bsd: bsdVenue.venue ? 'ok' : 'unavailable' } : {}),
+        // Present only for a game BSD was asked about: ok when any BSD document supplied a value that was used (the venue, or at least one unavailable player), unavailable when BSD was asked and supplied none.
+        ...(bsdVenue || bsdLineups ? { bsd: bsdVenue?.venue || bsdUnavail ? 'ok' : 'unavailable' } : {}),
       },
       groups,
     },
@@ -390,6 +410,13 @@ export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, espn
     ? fetchNhlNative({ base: nhl.base, headers: nhl.headers, nhleGameId: nhleId, live: slateGame.state === 'live', awayAbbr: slateGame.away?.abbr, homeAbbr: slateGame.home?.abbr })
     : Promise.resolve(null);
 
+  // BSD's lineups document names who is unavailable and why. It is asked for every soccer game whose archive row stores a BSD id (the venue below only when a venue field is missing), in parallel with
+  // ESPN's summary and the venue, and costs one upstream call per 120 s (predicted) or 3600 s (confirmed) per game through the edge cache; a game with no stored id, a league BSD does not cover, or
+  // no BSD token costs none.
+  const bsdLineupsPromise = bsdVia === 'archive_stored' && bsd?.base && bsd?.headers
+    ? fetchBsdLineups({ base: bsd.base, headers: bsd.headers, bsdEventId })
+    : Promise.resolve(null);
+
   let summaryResp = null;
   let summaryOk = false;
   // espnBase is the relay's ESPN_API_BASE, passed in so that this route follows the one constant that moves when ESPN's host flips (index.js, flipped twice in 2026).
@@ -412,6 +439,7 @@ export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, espn
   const bsdVenue = bsdVia === 'archive_stored' && bsd?.base && bsd?.headers && bsdVenueNeeded({ espnVenue: summaryResp?.gameInfo?.venue, slateVenue: slateGame.venue, archiveVenue: contextRow?.venue })
     ? await fetchBsdVenue({ base: bsd.base, headers: bsd.headers, bsdEventId, expectedStart: slateGame.start || contextRow?.start_time || null })
     : null;
+  const bsdLineups = await bsdLineupsPromise;
 
   const gio = assembleGioV1({
     slateGame,
@@ -424,6 +452,7 @@ export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, espn
     nativeNhl,
     identity: { espn: espnVia, espnEventId, nhleGameId: nhleId, bsd: bsdVia, bsdEventId },
     bsdVenue,
+    bsdLineups,
     sportFamily: sportFamilyOf(v2Leagues?.[sport]),
     summaryAttempted,
     briefAttempted,

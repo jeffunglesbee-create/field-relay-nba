@@ -1,0 +1,861 @@
+{
+ "about": "Two REAL bodies of BSD GET /api/v2/events/{id}/lineups/, copied verbatim (parsed and re-serialised, no key added, removed or changed) from field-laboratory data/lineups-confirmed.json and data/lineups-predicted.json. The lab captured them 2026-10-11 (lab commit bb112d57). They are the only real lineups bodies the repositories hold: the 2026-12-16 values probe (outbox/bsd-unavailable-values-20261216T172156Z.json) kept counts and values, not bodies. Used by scripts/check-gio-v1.mjs rows L*.",
+ "source": {
+  "repo": "field-laboratory",
+  "commit": "bb112d57",
+  "files": {
+   "confirmed": {
+    "path": "data/lineups-confirmed.json",
+    "sha256": "1bd86070e290773857da4835e2bc83ed13658c4bc4396d856837fecb845f465c"
+   },
+   "predicted": {
+    "path": "data/lineups-predicted.json",
+    "sha256": "0df2aceaaefac84c67617f3eff886e07a974bff7857b73731561ec43362abf49"
+   }
+  }
+ },
+ "confirmed": {
+  "event_id": 5327,
+  "lineup_status": "confirmed",
+  "beta": false,
+  "lineups": {
+   "home": {
+    "team_id": 275,
+    "team_name": "Charlotte FC",
+    "formation": "4-2-3-1",
+    "confidence": null,
+    "players": [
+     {
+      "id": 9216,
+      "name": "Kristijan Kahlina",
+      "short_name": "K. Kahlina",
+      "position": "G",
+      "jersey_number": 1,
+      "captain": false,
+      "ai_score": null
+     },
+     {
+      "id": 9222,
+      "name": "Nathan Byrne",
+      "short_name": "N. Byrne",
+      "position": "D",
+      "jersey_number": 14,
+      "captain": false,
+      "ai_score": null
+     },
+     {
+      "id": 12102,
+      "name": "Morrison Agyemang",
+      "short_name": "A. Morrison",
+      "position": "D",
+      "jersey_number": 44,
+      "captain": false,
+      "ai_score": null
+     },
+     {
+      "id": 9688,
+      "name": "Henry Kessler",
+      "short_name": "H. Kessler",
+      "position": "D",
+      "jersey_number": 22,
+      "captain": false,
+      "ai_score": null
+     },
+     {
+      "id": 9706,
+      "name": "David Schnegg",
+      "short_name": "D. Schnegg",
+      "position": "D",
+      "jersey_number": 23,
+      "captain": false,
+      "ai_score": null
+     },
+     {
+      "id": 9234,
+      "name": "Ashley Westwood",
+      "short_name": "A. Westwood",
+      "position": "M",
+      "jersey_number": 8,
+      "captain": true,
+      "ai_score": null
+     },
+     {
+      "id": 9249,
+      "name": "Brandt Bronico",
+      "short_name": "B. Bronico",
+      "position": "M",
+      "jersey_number": 13,
+      "captain": false,
+      "ai_score": null
+     },
+     {
+      "id": 9270,
+      "name": "Liel Abada",
+      "short_name": "L. Abada",
+      "position": "M",
+      "jersey_number": 11,
+      "captain": false,
+      "ai_score": null
+     },
+     {
+      "id": 9765,
+      "name": "Pep Biel",
+      "short_name": "P. Biel",
+      "position": "M",
+      "jersey_number": 16,
+      "captain": false,
+      "ai_score": null
+     },
+     {
+      "id": 8966,
+      "name": "Allan Saint-Maximin",
+      "short_name": "A. Saint-Maximin",
+      "position": "M",
+      "jersey_number": 10,
+      "captain": false,
+      "ai_score": null
+     },
+     {
+      "id": 9261,
+      "name": "Idan Toklomati",
+      "short_name": "I. Toklomati",
+      "position": "F",
+      "jersey_number": 9,
+      "captain": false,
+      "ai_score": null
+     }
+    ],
+    "substitutes": [
+     {
+      "id": 9231,
+      "name": "Harry Toffolo",
+      "short_name": "H. Toffolo",
+      "position": "D",
+      "jersey_number": 15,
+      "captain": false,
+      "ai_score": null
+     },
+     {
+      "id": 9070,
+      "name": "Luca De La Torre",
+      "short_name": "L. D. L. Torre",
+      "position": "M",
+      "jersey_number": 17,
+      "captain": false,
+      "ai_score": null
+     },
+     {
+      "id": 48313,
+      "name": "Will Cleary",
+      "short_name": "W. Cleary",
+      "position": "D",
+      "jersey_number": 35,
+      "captain": false,
+      "ai_score": null
+     },
+     {
+      "id": 15449,
+      "name": "Rodolfo Aloko",
+      "short_name": "R. Aloko",
+      "position": "F",
+      "jersey_number": 37,
+      "captain": false,
+      "ai_score": null
+     },
+     {
+      "id": 9238,
+      "name": "Djibril Diani",
+      "short_name": "D. Diani",
+      "position": "M",
+      "jersey_number": 28,
+      "captain": false,
+      "ai_score": null
+     },
+     {
+      "id": 12101,
+      "name": "Tyler Miller",
+      "short_name": "T. Miller",
+      "position": "G",
+      "jersey_number": 21,
+      "captain": false,
+      "ai_score": null
+     },
+     {
+      "id": 9285,
+      "name": "Andrew Privett",
+      "short_name": "A. Privett",
+      "position": "D",
+      "jersey_number": 4,
+      "captain": false,
+      "ai_score": null
+     },
+     {
+      "id": 143009,
+      "name": "Nathan Richmond",
+      "short_name": "N. Richmond",
+      "position": "F",
+      "jersey_number": 71,
+      "captain": false,
+      "ai_score": null
+     },
+     {
+      "id": 9304,
+      "name": "Tyger Smalls",
+      "short_name": "T. Smalls",
+      "position": "F",
+      "jersey_number": 25,
+      "captain": false,
+      "ai_score": null
+     }
+    ]
+   },
+   "away": {
+    "team_id": 286,
+    "team_name": "FC Dallas",
+    "formation": "3-4-2-1",
+    "confidence": null,
+    "players": [
+     {
+      "id": 9673,
+      "name": "Daniel",
+      "short_name": "Daniel",
+      "position": "G",
+      "jersey_number": 42,
+      "captain": false,
+      "ai_score": null
+     },
+     {
+      "id": 9322,
+      "name": "Osaze Urhoghide",
+      "short_name": "O. Urhoghide",
+      "position": "D",
+      "jersey_number": 3,
+      "captain": false,
+      "ai_score": null
+     },
+     {
+      "id": 9341,
+      "name": "Lalas Abubakar",
+      "short_name": "L. Abubakar",
+      "position": "D",
+      "jersey_number": 5,
+      "captain": false,
+      "ai_score": null
+     },
+     {
+      "id": 9323,
+      "name": "Nolan Norris",
+      "short_name": "N. Norris",
+      "position": "D",
+      "jersey_number": 32,
+      "captain": false,
+      "ai_score": null
+     },
+     {
+      "id": 12135,
+      "name": "Herman Johansson",
+      "short_name": "H. Johansson",
+      "position": "M",
+      "jersey_number": 14,
+      "captain": false,
+      "ai_score": null
+     },
+     {
+      "id": 9326,
+      "name": "Kaick",
+      "short_name": "Kaick",
+      "position": "M",
+      "jersey_number": 55,
+      "captain": false,
+      "ai_score": null
+     },
+     {
+      "id": 9329,
+      "name": "Christian Cappis",
+      "short_name": "C. Cappis",
+      "position": "M",
+      "jersey_number": 12,
+      "captain": false,
+      "ai_score": null
+     },
+     {
+      "id": 9325,
+      "name": "Shaq Moore",
+      "short_name": "S. Moore",
+      "position": "M",
+      "jersey_number": 18,
+      "captain": true,
+      "ai_score": null
+     },
+     {
+      "id": 13542,
+      "name": "Joaquín Valiente",
+      "short_name": "J. Valiente",
+      "position": "F",
+      "jersey_number": 21,
+      "captain": false,
+      "ai_score": null
+     },
+     {
+      "id": 9337,
+      "name": "Patrickson Delgado",
+      "short_name": "P. Delgado",
+      "position": "F",
+      "jersey_number": 8,
+      "captain": false,
+      "ai_score": null
+     },
+     {
+      "id": 9332,
+      "name": "Logan Farrington",
+      "short_name": "L. Farrington",
+      "position": "F",
+      "jersey_number": 23,
+      "captain": false,
+      "ai_score": null
+     }
+    ],
+    "substitutes": [
+     {
+      "id": 9320,
+      "name": "Sebastien Ibeagha",
+      "short_name": "S. Ibeagha",
+      "position": "D",
+      "jersey_number": 25,
+      "captain": false,
+      "ai_score": null
+     },
+     {
+      "id": 4138,
+      "name": "Santiago Moreno",
+      "short_name": "S. Moreno",
+      "position": "F",
+      "jersey_number": 10,
+      "captain": false,
+      "ai_score": null
+     },
+     {
+      "id": 9331,
+      "name": "Petar Musa",
+      "short_name": "P. Musa",
+      "position": "F",
+      "jersey_number": 9,
+      "captain": false,
+      "ai_score": null
+     },
+     {
+      "id": 9330,
+      "name": "Bernard Kamungo",
+      "short_name": "B. Kamungo",
+      "position": "F",
+      "jersey_number": 77,
+      "captain": false,
+      "ai_score": null
+     },
+     {
+      "id": 83038,
+      "name": "Daniel Job",
+      "short_name": "D. Job",
+      "position": "M",
+      "jersey_number": 7,
+      "captain": false,
+      "ai_score": null
+     },
+     {
+      "id": 9611,
+      "name": "Jonathan Sirois",
+      "short_name": "J. Sirois",
+      "position": "G",
+      "jersey_number": 40,
+      "captain": false,
+      "ai_score": null
+     },
+     {
+      "id": 12136,
+      "name": "Ran Binyamin",
+      "short_name": "R. Binyamin",
+      "position": "M",
+      "jersey_number": 6,
+      "captain": false,
+      "ai_score": null
+     },
+     {
+      "id": 9328,
+      "name": "Ramiro",
+      "short_name": "Ramiro",
+      "position": "M",
+      "jersey_number": 17,
+      "captain": false,
+      "ai_score": null
+     },
+     {
+      "id": 9343,
+      "name": "Sam Sarver",
+      "short_name": "S. Sarver",
+      "position": "F",
+      "jersey_number": 28,
+      "captain": false,
+      "ai_score": null
+     }
+    ]
+   }
+  },
+  "unavailable_players": {
+   "home": [
+    {
+     "id": 13572,
+     "name": "Aron John",
+     "short_name": "A. John",
+     "status": "injured",
+     "reason": "Shoulder Injury"
+    },
+    {
+     "id": 9261,
+     "name": "Idan Toklomati",
+     "short_name": "I. Toklomati",
+     "status": "injured",
+     "reason": "Knee Injury"
+    },
+    {
+     "id": 59029,
+     "name": "Nimfasha Berchimas",
+     "short_name": "N. Berchimas",
+     "status": "injured",
+     "reason": "Broken Foot"
+    },
+    {
+     "id": 9229,
+     "name": "Tim Ream",
+     "short_name": "T. Ream",
+     "status": "suspended",
+     "reason": "red_card_suspension"
+    }
+   ],
+   "away": [
+    {
+     "id": 24022,
+     "name": "Kaka Scabin",
+     "short_name": "K. Scabin",
+     "status": "injured",
+     "reason": "Knee Injury"
+    }
+   ]
+  },
+  "updated_at": "2026-10-11T01:42:09Z"
+ },
+ "predicted": {
+  "event_id": 220230,
+  "lineup_status": "predicted",
+  "beta": true,
+  "lineups": {
+   "home": {
+    "team_id": 4784,
+    "team_name": "Boyacá Chicó FC",
+    "formation": "4-1-4-1",
+    "confidence": 0.85,
+    "players": [
+     {
+      "id": 91559,
+      "name": "David Agudelo",
+      "short_name": "D. Agudelo",
+      "position": "G",
+      "jersey_number": 1,
+      "ai_score": 0.763
+     },
+     {
+      "id": 87194,
+      "name": "Cristian Blanco",
+      "short_name": "C. Blanco",
+      "position": "D",
+      "jersey_number": 14,
+      "ai_score": 0.648
+     },
+     {
+      "id": 19038,
+      "name": "Jefferson Mena",
+      "short_name": "J. Mena",
+      "position": "D",
+      "jersey_number": 4,
+      "ai_score": 0.854
+     },
+     {
+      "id": 91560,
+      "name": "Jhonier Alomía",
+      "short_name": "J. Alomía",
+      "position": "D",
+      "jersey_number": 5,
+      "ai_score": 0.656
+     },
+     {
+      "id": 91558,
+      "name": "Cristián Mosquera",
+      "short_name": "C. Mosquera",
+      "position": "M",
+      "jersey_number": 24,
+      "ai_score": 0.784
+     },
+     {
+      "id": 74757,
+      "name": "Santiago Mera",
+      "short_name": "S. Mera",
+      "position": "M",
+      "jersey_number": 16,
+      "ai_score": 0.79
+     },
+     {
+      "id": 86792,
+      "name": "Estiven Sarria",
+      "short_name": "E. Sarria",
+      "position": "M",
+      "jersey_number": 17,
+      "ai_score": 0.749
+     },
+     {
+      "id": 74745,
+      "name": "Juan Diaz",
+      "short_name": "J. Diaz",
+      "position": "M",
+      "jersey_number": 6,
+      "ai_score": 0.861
+     },
+     {
+      "id": 74751,
+      "name": "Sebastian Salazar",
+      "short_name": "S. Salazar",
+      "position": "M",
+      "jersey_number": 8,
+      "ai_score": 0.784
+     },
+     {
+      "id": 87182,
+      "name": "Jacobo Pimentel",
+      "short_name": "J. Pimentel",
+      "position": "M",
+      "jersey_number": 21,
+      "ai_score": 0.498
+     },
+     {
+      "id": 38816,
+      "name": "Alejandro Maya",
+      "short_name": "A. Maya",
+      "position": "M",
+      "jersey_number": 22,
+      "ai_score": 0.411
+     }
+    ],
+    "substitutes": [
+     {
+      "id": 74853,
+      "name": "Yesus Cabrera",
+      "short_name": "Yesus Cabrera",
+      "position": "M",
+      "jersey_number": 10,
+      "ai_score": 0.365
+     },
+     {
+      "id": 74739,
+      "name": "Sebastián Palma",
+      "short_name": "J. Palma",
+      "position": "D",
+      "jersey_number": 25,
+      "ai_score": 0.332
+     },
+     {
+      "id": 74772,
+      "name": "Branndon Zapata",
+      "short_name": "B. Zapata",
+      "position": "G",
+      "jersey_number": 12,
+      "ai_score": 0.327
+     },
+     {
+      "id": 91556,
+      "name": "Sander Navarro",
+      "short_name": "S. Navarro",
+      "position": "D",
+      "jersey_number": 15,
+      "ai_score": 0.307
+     },
+     {
+      "id": 87180,
+      "name": "Isaac Camargo",
+      "short_name": "I. Camargo",
+      "position": "F",
+      "jersey_number": 9,
+      "ai_score": 0.299
+     },
+     {
+      "id": 87181,
+      "name": "Felipe Cifuentes",
+      "short_name": "F. Cifuentes",
+      "position": "F",
+      "jersey_number": 7,
+      "ai_score": 0.295
+     },
+     {
+      "id": 87195,
+      "name": "Daniel Polanco",
+      "short_name": "D. Polanco",
+      "position": "D",
+      "jersey_number": 2,
+      "ai_score": 0.29
+     },
+     {
+      "id": 74755,
+      "name": "Delio Ramírez",
+      "short_name": "D. Ramírez",
+      "position": "M",
+      "jersey_number": 11,
+      "ai_score": 0.25
+     },
+     {
+      "id": 98100,
+      "name": "Sebastián Viveros",
+      "short_name": "S. Viveros",
+      "position": "M",
+      "jersey_number": 20,
+      "ai_score": 0.243
+     },
+     {
+      "id": 74742,
+      "name": "Juan Quiceno",
+      "short_name": "J. Quiceno",
+      "position": "D",
+      "jersey_number": 3,
+      "ai_score": 0.233
+     },
+     {
+      "id": 205885,
+      "name": "Jeronimo Pimentel",
+      "short_name": "J. Pimentel",
+      "position": "M",
+      "jersey_number": 19,
+      "ai_score": 0.05
+     },
+     {
+      "id": 94528,
+      "name": "Luis Carabalí Carrera",
+      "short_name": "L. C. Carrera",
+      "position": "F",
+      "jersey_number": 29,
+      "ai_score": 0.01
+     }
+    ]
+   },
+   "away": {
+    "team_id": 4635,
+    "team_name": "Cúcuta Deportivo",
+    "formation": "5-4-1",
+    "confidence": 0.791,
+    "players": [
+     {
+      "id": 74782,
+      "name": "Federico Abadía",
+      "short_name": "F. Abadía",
+      "position": "G",
+      "jersey_number": 12,
+      "ai_score": 0.87
+     },
+     {
+      "id": 74833,
+      "name": "Brayan Montaño",
+      "short_name": "B. Montaño",
+      "position": "D",
+      "jersey_number": 30,
+      "ai_score": 0.787
+     },
+     {
+      "id": 74834,
+      "name": "Jhon Quiñónes",
+      "short_name": "J. Quiñónes",
+      "position": "D",
+      "jersey_number": 4,
+      "ai_score": 0.616
+     },
+     {
+      "id": 74786,
+      "name": "Diego Calcaterra",
+      "short_name": "D. Calcaterra",
+      "position": "D",
+      "jersey_number": 3,
+      "ai_score": 0.461
+     },
+     {
+      "id": 74784,
+      "name": "Yair Joao Abonia Vasquez",
+      "short_name": "J. Abonia",
+      "position": "D",
+      "jersey_number": 26,
+      "ai_score": 0.67
+     },
+     {
+      "id": 92741,
+      "name": "Gustavo Torres",
+      "short_name": "G. Torres",
+      "position": "M",
+      "jersey_number": 11,
+      "ai_score": 0.623
+     },
+     {
+      "id": 74794,
+      "name": "Victor Mejia",
+      "short_name": "V. Mejia",
+      "position": "M",
+      "jersey_number": 5,
+      "ai_score": 0.646
+     },
+     {
+      "id": 74797,
+      "name": "Leider Berdugo",
+      "short_name": "L. Berdugo",
+      "position": "M",
+      "jersey_number": 10,
+      "ai_score": 0.749
+     },
+     {
+      "id": 92742,
+      "name": "Carlos Rentería",
+      "short_name": "C. Rentería",
+      "position": "M",
+      "jersey_number": 77,
+      "ai_score": 0.65
+     },
+     {
+      "id": 74851,
+      "name": "Juan Ceballos",
+      "short_name": "J. Ceballos",
+      "position": "M",
+      "jersey_number": 8,
+      "ai_score": 0.535
+     },
+     {
+      "id": 74800,
+      "name": "Jaime Peralta",
+      "short_name": "J. Peralta",
+      "position": "F",
+      "jersey_number": 9,
+      "ai_score": 0.679
+     }
+    ],
+    "substitutes": [
+     {
+      "id": 74831,
+      "name": "Mauricio Duarte",
+      "short_name": "M. Duarte",
+      "position": "D",
+      "jersey_number": 27,
+      "ai_score": 0.413
+     },
+     {
+      "id": 74862,
+      "name": "Leison Ochoa",
+      "short_name": "l. ochoa",
+      "position": "D",
+      "jersey_number": 17,
+      "ai_score": 0.394
+     },
+     {
+      "id": 74308,
+      "name": "Kevin Tamayo",
+      "short_name": "K. Tamayo",
+      "position": "D",
+      "jersey_number": 14,
+      "ai_score": 0.373
+     },
+     {
+      "id": 74692,
+      "name": "Hernán Lópes",
+      "short_name": "H. Lópes",
+      "position": "D",
+      "jersey_number": 2,
+      "ai_score": 0.354
+     },
+     {
+      "id": 30624,
+      "name": "Marlon Carabali",
+      "short_name": "M. Carabali",
+      "position": "M",
+      "jersey_number": 21,
+      "ai_score": 0.352
+     },
+     {
+      "id": 87031,
+      "name": "Dayan Pérez",
+      "short_name": "D. Pérez",
+      "position": "M",
+      "jersey_number": 20,
+      "ai_score": 0.347
+     },
+     {
+      "id": 74832,
+      "name": "Lucas Ríos",
+      "short_name": "L. Ríos",
+      "position": "M",
+      "jersey_number": 29,
+      "ai_score": 0.313
+     },
+     {
+      "id": 74806,
+      "name": "Sebastián Tamara",
+      "short_name": "S. Tamara",
+      "position": "M",
+      "jersey_number": 33,
+      "ai_score": 0.28
+     },
+     {
+      "id": 74238,
+      "name": "Jader Manyoma",
+      "short_name": "J. Manyoma",
+      "position": "M",
+      "jersey_number": 7,
+      "ai_score": 0.274
+     },
+     {
+      "id": 74802,
+      "name": "Jhonatan Agudelo",
+      "short_name": "J. Agudelo",
+      "position": "F",
+      "jersey_number": 32,
+      "ai_score": 0.274
+     },
+     {
+      "id": 13909,
+      "name": "Jesus Diaz",
+      "short_name": "J. Diaz",
+      "position": "M",
+      "jersey_number": 31,
+      "ai_score": 0.238
+     },
+     {
+      "id": 74792,
+      "name": "Kevin Londoño",
+      "short_name": "K. Londoño",
+      "position": "M",
+      "jersey_number": 16,
+      "ai_score": 0.226
+     }
+    ]
+   }
+  },
+  "unavailable_players": {
+   "home": [],
+   "away": [
+    {
+     "id": 74836,
+     "name": "Hassler Smith Beltrán Vera",
+     "short_name": "H. S. B. Vera",
+     "status": "injured",
+     "reason": "Broken Toe"
+    },
+    {
+     "id": 74653,
+     "name": "Samir Mayo",
+     "short_name": "S. Mayo",
+     "status": "injured",
+     "reason": "Knock Injury"
+    }
+   ]
+  },
+  "updated_at": "2026-10-11T14:34:03Z"
+ }
+}

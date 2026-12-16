@@ -37,13 +37,13 @@ const MUTATIONS = [
   ['M11 findBriefs is asked for the slate id, not the ESPN event id', [['(await findBriefs(env, id))', '(await findBriefs(env, String(slateGame.id)))']], ['B5', 'R3', 'R6']],
   ['M12 a findBriefs failure still reads context ok', [['briefRow = newestBrief(found);\n    } catch {\n      contextOk = false;', 'briefRow = newestBrief(found);\n    } catch {\n      contextOk = true;']], ['B7', 'S13']],
   // The summary gate (2026-12-15). Red sets declared here, from the G rows below, before any run.
-  ['M13 the summary is asked for only where espnSport is set (the gate as it was)', [['if (!cfg?.espnLeague || cfg.espnSource) return null;', 'if (!cfg?.espnLeague || !cfg.espnSport || cfg.espnSource) return null;']], ['G1', 'G4', 'W2', 'S6b', 'S8', 'S8b', 'X2', 'Y3']],
+  ['M13 the summary is asked for only where espnSport is set (the gate as it was)', [['if (!cfg?.espnLeague || cfg.espnSource) return null;', 'if (!cfg?.espnLeague || !cfg.espnSport || cfg.espnSource) return null;']], ['G1', 'G4', 'W2', 'S6b', 'S8', 'S8b', 'X2', 'Y3', 'L10', 'L11']],
   ['M14 the soccer default is gone', [["return `${cfg.espnSport || 'soccer'}/${cfg.espnLeague}`;", 'return `${cfg.espnSport}/${cfg.espnLeague}`;']], ['G1', 'G4']],
   ['M15 tennis and golf (espnSource) are no longer left out', [['if (!cfg?.espnLeague || cfg.espnSource) return null;', 'if (!cfg?.espnLeague) return null;']], ['G1']],
   ['M16 the ESPN host is hardcoded again', [['${espnBase}/sports/${summaryPath}/summary', 'https://site.api.espn.com/apis/site/v2/sports/${summaryPath}/summary']], ['G4', 'R1', 'R13a']],
   ['M17 a league with no espnLeague gets a path', [['if (!cfg?.espnLeague || cfg.espnSource) return null;', 'if (!cfg || cfg.espnSource) return null;']], ['G1', 'G5', 'R1', 'R1b', 'R5', 'R9', 'R10']],
   // The injuries list (2026-12-15). Declared from the G rows below, before any run.
-  ['M18 an absent injuries list is counted as 0 and 0 again', [['  if (!Array.isArray(summaryResp?.injuries)) return null;\n  const groups = summaryResp.injuries;', '  const groups = Array.isArray(summaryResp?.injuries) ? summaryResp.injuries : [];']], ['G7', 'G8', 'R4', 'R11', 'R12', 'A4', 'A5', 'S6b']],
+  ['M18 an absent injuries list is counted as 0 and 0 again', [['  if (!Array.isArray(summaryResp?.injuries)) return null;\n  const groups = summaryResp.injuries;', '  const groups = Array.isArray(summaryResp?.injuries) ? summaryResp.injuries : [];']], ['G7', 'G8', 'R4', 'R11', 'R12', 'A4', 'A5', 'S6b', 'L12', 'L13', 'A9']],
   ['M19 an empty injuries list is read as not stated', [['  if (!Array.isArray(summaryResp?.injuries)) return null;', '  if (!summaryResp?.injuries?.length) return null;']], ['G9']],
   // The surface flag (2026-12-15). Declared from the G rows below, before any run.
   ['M20 a venue with no grass key reads outdoor again', [["typeof venueInfo?.grass === 'boolean' ? venueInfo.grass === false : null", 'venueInfo ? venueInfo.grass === false : null']], ['G10']],
@@ -78,12 +78,12 @@ const MUTATIONS = [
   ['M45 the NHL documents are asked for only when an ESPN id is known (ESPN required again)', [['const nativePromise = nhl?.base && nhleId', 'const nativePromise = nhl?.base && nhleId && espnEventId']], ['R6', 'R7', 'R8', 'R11', 'R12']],
   ['M46 an NHL game\'s briefs are asked under the ESPN id only', [['[...new Set([espnEventId, nhleId].filter(Boolean))]', '[espnEventId].filter(Boolean)']], ['R3', 'R6']],
   ['M47 not_applicable is collapsed into unavailable', [["g.state === 'pre' ? 'not_applicable'", "g.state === 'pre' ? 'unavailable'"]], ['R10', 'R11', 'A4']],
-  ['M48 a missing value in the preferred source overwrites a present one in the next', [['for (const [source, value] of candidates) if (present(value)) return { value, source };', 'for (const [source, value] of candidates) return { value, source };']], ['R1b', 'R4', 'R7', 'R11', 'R12', 'A2', 'A4', 'A5', 'A1', 'S6', 'S6b', 'S6c', 'S7', 'S8b', 'S9', 'S10', 'S10b', 'S11', 'S12', 'A6', 'A7']],
+  ['M48 a missing value in the preferred source overwrites a present one in the next', [['for (const [source, value] of candidates) if (present(value)) return { value, source };', 'for (const [source, value] of candidates) return { value, source };']], ['R1b', 'R4', 'R7', 'R11', 'R12', 'A2', 'A4', 'A5', 'A1', 'S6', 'S6b', 'S6c', 'S7', 'S8b', 'S9', 'S10', 'S10b', 'S11', 'S12', 'A6', 'A7', 'G7', 'G8', 'G9', 'R10', 'L12', 'L13', 'A8', 'A9']],
   ['M49 the NHL-derived series wording is preferred over ESPN\'s', [["    ['espn_summary', Array.isArray(summaryResp?.seasonseries) ? summaryResp.seasonseries[0]?.summary : null],\n    ['nhl_native', nat?.seasonSeriesSummary],", "    ['nhl_native', nat?.seasonSeriesSummary],\n    ['espn_summary', Array.isArray(summaryResp?.seasonseries) ? summaryResp.seasonseries[0]?.summary : null],"]], ['R1b', 'A2']],
   ['M50 the bare NHL game id no longer finds the game', [[' || (g.nhleGameId != null && String(g.nhleGameId) === event)', '']], ['R2']],
   ['M51 an identity lookup failure still reads context ok', [["      espnVia = 'lookup_failed';\n      contextOk = false;", "      espnVia = 'lookup_failed';\n      contextOk = true;"]], ['R7']],
   ['M52 ESPN is asked for an NHL game whose ESPN id is not known', [['const summaryAttempted = Boolean(summaryPath && espnBase && espnEventId);', 'const summaryAttempted = Boolean(summaryPath && espnBase && (espnEventId || nhleId));']], ['R6', 'R7', 'R11']],
-  ['M53 sources.nhl is served for every game', [["...(nat ? { nhl: nat.landingOk || nat.rightRailOk ? 'ok' : 'unavailable' } : {}),", "nhl: nat ? (nat.landingOk || nat.rightRailOk ? 'ok' : 'unavailable') : 'not_attempted',"]], ['R9', 'R13a', 'S6', 'S16', 'X1', 'X2']],
+  ['M53 sources.nhl is served for every game', [["...(nat ? { nhl: nat.landingOk || nat.rightRailOk ? 'ok' : 'unavailable' } : {}),", "nhl: nat ? (nat.landingOk || nat.rightRailOk ? 'ok' : 'unavailable') : 'not_attempted',"]], ['R9', 'R13a', 'S6', 'S16', 'X1', 'X2', 'L10']],
   ['M54 a game in play is cached 300 s', [["const ttl = slateGame.state === 'live' ? 30 : 300;", 'const ttl = 300;']], ['R1d']],
   // The red sets of M12, M13, M18, M20, M48 and M53 above were extended on 2026-12-15 with the Phase 3 rows that go red under the same break (each read, not assumed: the soccer rows depend on the summary
   // path (M13), on a failed archive read being seen as failed (M12), on an absent injuries list staying null (M18), on a venue with no grass key staying null (M20), on the venue winner and on
@@ -93,30 +93,30 @@ const MUTATIONS = [
   ['M55 BSD ranks first for the venue name', [["['archive', contextRow?.venue], ['bsd', bsdVenue?.venue?.name]]", "['archive', contextRow?.venue]]"], ["const venueName = firstPresent([['espn_summary', venueInfo?.fullName],", "const venueName = firstPresent([['bsd', bsdVenue?.venue?.name], ['espn_summary', venueInfo?.fullName],"]], ['S6', 'S7', 'S8b', 'A6']],
   ['M56 BSD ranks first for the venue city', [["['nhl_native', nat?.venue?.city], ['bsd', bsdVenue?.venue?.city]]", "['nhl_native', nat?.venue?.city]]"], ["const venueCity = firstPresent([['espn_summary', venueInfo?.address?.city],", "const venueCity = firstPresent([['bsd', bsdVenue?.venue?.city], ['espn_summary', venueInfo?.address?.city],"]], ['A6']],
   ['M57 BSD is asked without a stored id', [["const bsdVenue = bsdVia === 'archive_stored' && bsd?.base", 'const bsdVenue = bsd?.base']], ['S9']],
-  ['M58 BSD is asked though the other sources answered (the need test is gone)', [[' && bsdVenueNeeded({ espnVenue: summaryResp?.gameInfo?.venue, slateVenue: slateGame.venue, archiveVenue: contextRow?.venue })', '']], ['S8', 'X2']],
-  ['M59 every sport counts as covered by BSD', [['const bsdApplicable = Number.isFinite(v2Leagues?.[sport]?.bsdLeagueId);', 'const bsdApplicable = true;']], ['R1', 'R13a', 'S14']],
+  ['M58 BSD is asked though the other sources answered (the need test is gone)', [[' && bsdVenueNeeded({ espnVenue: summaryResp?.gameInfo?.venue, slateVenue: slateGame.venue, archiveVenue: contextRow?.venue })', '']], ['S8', 'X2', 'L10', 'L11']],
+  ['M59 every sport counts as covered by BSD', [['const bsdApplicable = Number.isFinite(v2Leagues?.[sport]?.bsdLeagueId);', 'const bsdApplicable = true;']], ['R1', 'R13a', 'S14', 'L13']],
   ['M60 an archive read that failed is reported as no stored id', [["if (!contextOk) bsdVia = 'lookup_failed';", "if (!contextOk) bsdVia = 'none';"]], ['S13']],
   ['M61 what BSD said when it differs from the winner is not recorded', [['? { [venueName.source]: venueName.value, bsd: bsdName } : null;', '? null : null;']], ['S7', 'S8b', 'A6']],
-  ['M62 sources.bsd is served for every game', [["...(bsdVenue ? { bsd: bsdVenue.venue ? 'ok' : 'unavailable' } : {}),", "bsd: bsdVenue ? (bsdVenue.venue ? 'ok' : 'unavailable') : 'not_attempted',"]], ['R1', 'R4', 'S8', 'S9', 'S12', 'A7', 'X2']],
+  ['M62 sources.bsd is served for every game', [["...(bsdVenue || bsdLineups ? { bsd: bsdVenue?.venue || bsdUnavail ? 'ok' : 'unavailable' } : {}),", "bsd: bsdVenue || bsdLineups ? (bsdVenue?.venue || bsdUnavail ? 'ok' : 'unavailable') : 'not_attempted',"]], ['R1', 'R4', 'S9', 'S12', 'A7', 'L13', 'A8', 'A10']],
   ['M63 the BSD fallback is removed (the handoff\'s own mutation)', [["const bsdVenue = bsdVia === 'archive_stored' &&", "const bsdVenue = false && bsdVia === 'archive_stored' &&"]], ['S6', 'S6c', 'S7', 'S8b', 'S10', 'S10b', 'S11', 'S15', 'X1']],
   ['M64 the game\'s start is not given to the kickoff check', [['expectedStart: slateGame.start || contextRow?.start_time || null }', 'expectedStart: null }']], ['S11']],
-  ['M65 the archive read does not select bsd_event_id', [['home_team_id, bsd_event_id FROM regular_season_games WHERE espn_event_id = ? LIMIT 1', 'home_team_id FROM regular_season_games WHERE espn_event_id = ? LIMIT 1']], ['S6', 'S6c', 'S7', 'S8', 'S8b', 'S10', 'S10b', 'S11', 'S12', 'S15', 'X1']],
+  ['M65 the archive read does not select bsd_event_id', [['home_team_id, bsd_event_id FROM regular_season_games WHERE espn_event_id = ? LIMIT 1', 'home_team_id FROM regular_season_games WHERE espn_event_id = ? LIMIT 1']], ['S6', 'S6c', 'S7', 'S8', 'S8b', 'S10', 'S10b', 'S11', 'S12', 'S15', 'X1', 'S6b', 'L10', 'L11', 'L12', 'X2']],
   ['M66 the need test ignores the city', [['const haveCity = present(espnVenue?.address?.city);', 'const haveCity = true;']], ['S4', 'S6', 'S7', 'S8b', 'S10', 'S10b', 'S11', 'S15', 'X1'], 'gio-bsd'],
   ['M67 the archive and the slate no longer supply a name', [['const haveName = present(espnVenue?.fullName) || present(slateVenue) || present(archiveVenue);', 'const haveName = present(espnVenue?.fullName);']], ['S4'], 'gio-bsd'],
   ['M68 the kickoff check is gone', [['if (gap !== null && gap > BSD_KICKOFF_REFUSE_MINUTES) return', 'if (false) return']], ['S3', 'S3b', 'S11'], 'gio-bsd'],
   ['M69 a kickoff exactly on the refuse window is refused', [['gap > BSD_KICKOFF_REFUSE_MINUTES', 'gap >= BSD_KICKOFF_REFUSE_MINUTES']], ['S3b'], 'gio-bsd'],
   ['M70 the id the event answered is not compared with the id asked', [['if (String(detail.id) !== String(bsdEventId)) return', 'if (false) return']], ['S3'], 'gio-bsd'],
   ['M71 the id the venue answered is not compared with the one the event named', [['if (String(venue.id) !== String(venueId)) return', 'if (false) return']], ['S3'], 'gio-bsd'],
-  ['M72 the edge cache is not read', [['const hit = cache ? await cache.match(key) : null;', 'const hit = null;']], ['S5', 'S15'], 'gio-bsd'],
-  ['M73 the cache entry lives ten times as long as the constant says', [["'Cache-Control': `public, max-age=${BSD_TTL_SECONDS}`", "'Cache-Control': 'public, max-age=3000'"]], ['S5'], 'gio-bsd'],
-  ['M74 a failure is thrown, not read as unavailable', [['    return json;\n  } catch {\n    return null;\n  }', '    return json;\n  } catch (e) {\n    throw e;\n  }']], ['S5b', 'S10b'], 'gio-bsd'],
-  ['M75 an id that is not a number is asked upstream', [['if (!/^\\d+$/.test(id)) return', 'if (false) return']], ['S5b'], 'gio-bsd'],
+  ['M72 the edge cache is not read', [['const hit = cache ? await cache.match(key) : null;', 'const hit = null;']], ['S5', 'S15', 'L7'], 'gio-bsd'],
+  ['M73 the cache entry lives ten times as long as the constant says', [["'Cache-Control': `public, max-age=${seconds}`", "'Cache-Control': 'public, max-age=3000'"]], ['S5', 'L7'], 'gio-bsd'],
+  ['M74 a failure is thrown, not read as unavailable', [['    return json;\n  } catch {\n    return null;\n  }', '    return json;\n  } catch (e) {\n    throw e;\n  }']], ['S5b', 'S10b', 'L9'], 'gio-bsd'],
+  ['M75 an id that is not a number is asked upstream', [['if (!/^\\d+$/.test(id)) return { bsdEventId: id, ...extractBsdVenue', 'if (false) return { bsdEventId: id, ...extractBsdVenue']], ['S5b'], 'gio-bsd'],
   ['M76 the venue is asked though the event did not answer', [['const venue = venueIdOk ? await getJson(', 'const venue = true ? await getJson(']], ['S5b', 'S10'], 'gio-bsd'],
-  ['M77 the headers are not sent', [['fetchFn(url, { headers, signal: AbortSignal.timeout(BSD_TIMEOUT_MS) })', 'fetchFn(url, { signal: AbortSignal.timeout(BSD_TIMEOUT_MS) })']], ['S5'], 'gio-bsd'],
-  ['M78 no timeout signal is sent', [['fetchFn(url, { headers, signal: AbortSignal.timeout(BSD_TIMEOUT_MS) })', 'fetchFn(url, { headers })']], ['S5'], 'gio-bsd'],
-  ['M79 an empty or blank venue field is served as a value', [["const text = v => (typeof v === 'string' && v.trim() ? v.trim() : null);", "const text = v => (typeof v === 'string' ? v : null);"]], ['S3', 'S3c'], 'gio-bsd'],
+  ['M77 the headers are not sent', [['fetchFn(url, { headers, signal: AbortSignal.timeout(BSD_TIMEOUT_MS) })', 'fetchFn(url, { signal: AbortSignal.timeout(BSD_TIMEOUT_MS) })']], ['S5', 'L7'], 'gio-bsd'],
+  ['M78 no timeout signal is sent', [['fetchFn(url, { headers, signal: AbortSignal.timeout(BSD_TIMEOUT_MS) })', 'fetchFn(url, { headers })']], ['S5', 'L7'], 'gio-bsd'],
+  ['M79 an empty or blank venue field is served as a value', [["const text = v => (typeof v === 'string' && v.trim() ? v.trim() : null);", "const text = v => (typeof v === 'string' ? v : null);"]], ['S3', 'S3c', 'L3', 'L5', 'L6'], 'gio-bsd'],
   ['M80 the reason BSD gave no venue is not recorded in the venue group', [["...(bsdVenue && !bsdVenue.venue ? { bsd: bsdVenue.reason || 'unavailable' } : {})", '']], ['S10', 'S10b', 'S11', 'A7']],
-  ['M81 sources.bsd says ok when BSD returned no venue', [["...(bsdVenue ? { bsd: bsdVenue.venue ? 'ok' : 'unavailable' } : {}),", "...(bsdVenue ? { bsd: 'ok' } : {}),"]], ['S10', 'S10b', 'S11', 'A7']],
+  ['M81 sources.bsd says ok when BSD returned no venue', [["...(bsdVenue || bsdLineups ? { bsd: bsdVenue?.venue || bsdUnavail ? 'ok' : 'unavailable' } : {}),", "...(bsdVenue || bsdLineups ? { bsd: 'ok' } : {}),"]], ['S8', 'S10', 'S10b', 'S11', 'X2', 'L12', 'A7', 'A10']],
   ['M82 the route call no longer passes BSD', [["bsd: env.BSD_API_TOKEN ? { base:", "bsd: false ? { base:"]], ['W1'], 'index'],
   ['M83 the route call sends the token under another scheme', [["headers: { 'Authorization': `Token ${env.BSD_API_TOKEN}`, 'User-Agent': 'FIELD/1.0', 'Accept': 'application/json' } } : null, handleV2Games, findBriefs,", "headers: { 'Authorization': `Bearer ${env.BSD_API_TOKEN}`, 'User-Agent': 'FIELD/1.0', 'Accept': 'application/json' } } : null, handleV2Games, findBriefs,"]], ['W1'], 'index'],
   ['M84 the ESPN-off switch is open to every caller (the gate is not asked)', [["if (!espnOffAllowed(request)) return refuse(401, 'espn-off switch not authorized');", "if (false) return refuse(401, 'espn-off switch not authorized');"]], ['X3', 'X4', 'X5']],
@@ -144,6 +144,40 @@ const MUTATIONS = [
   ['M106 the NHL entry is classified as basketball', [["  if (cfg?.nhleSource === true) return 'hockey';", "  if (cfg?.nhleSource === true) return 'basketball';"]], ['Y1']],
   ['M107 the route does not pass the sport family to the assembler', [["    sportFamily: sportFamilyOf(v2Leagues?.[sport]),\n", '']], ['Y3', 'R1b']],
   ['M108 the route classifies the sport KEY, not the league entry', [['sportFamily: sportFamilyOf(v2Leagues?.[sport]),', 'sportFamily: sportFamilyOf(sport),']], ['Y3', 'R1b']],
+  // 2026-12-16: BSD's lineups (who is unavailable: injuries, suspensions, names, reasons). The red sets are declared here, from the L, A, S and X rows, before any run.
+  ["M109 the lineups document is asked from the event URL (no /lineups/ segment)", [["`${base}/api/v2/events/${id}/lineups/`","`${base}/api/v2/events/${id}/`"]], ['L7','L8','L10','L11','L12','S6','S6b','S8','S10','S15','X1','X2'], 'gio-bsd'],
+  ["M110 a confirmed lineup is stored for 120 s, not 3600", [["state === 'confirmed' ? 3600 :","state === 'confirmed' ? 120 :"]], ['L7'], 'gio-bsd'],
+  ["M111 a predicted lineup is stored for 3600 s, not 120", [["state === 'predicted' ? 120 : 0;","state === 'predicted' ? 3600 : 0;"]], ['L7'], 'gio-bsd'],
+  ["M112 a lineup in no settled state is stored for 300 s, not at all", [["state === 'predicted' ? 120 : 0;","state === 'predicted' ? 120 : 300;"]], ['L7','L8'], 'gio-bsd'],
+  ["M113 a body about another game is stored", [["isObj(json) && String(json.event_id) === id ? bsdLineupsTtl(","isObj(json) ? bsdLineupsTtl("]], ['L8'], 'gio-bsd'],
+  ["M114 the lineups body is stored for the default 300 s whatever its state", [["url: `${base}/api/v2/events/${id}/lineups/`, headers, cost, ttl })","url: `${base}/api/v2/events/${id}/lineups/`, headers, cost })"]], ['L7','L8'], 'gio-bsd'],
+  ["M115 a zero horizon is stored anyway", [["if (cache && seconds > 0) await cache.put","if (cache) await cache.put"]], ['L8'], 'gio-bsd'],
+  ["M116 lists with no usable entry are served as zero counts", [["if (away.length + home.length === 0) return nothing('no_entries', lineupStatus, beta, dropped);","if (false) return nothing('no_entries', lineupStatus, beta, dropped);"]], ['L3','L12'], 'gio-bsd'],
+  ["M117 a body about another game is read", [["if (String(body.event_id) !== String(bsdEventId)) return nothing('event_mismatch');","if (false) return nothing('event_mismatch');"]], ['L3','L8','L12'], 'gio-bsd'],
+  ["M118 a missing lineup status reads predicted", [["if (status === undefined || status === null || status === '') return 'status-absent';","if (status === undefined || status === null || status === '') return 'predicted';"]], ['L4','L8'], 'gio-bsd'],
+  ["M119 an unrecognised lineup status reads confirmed", [["status === 'predicted' || status === 'confirmed' ? status : `status-unrecognised:${status}`;","status === 'predicted' || status === 'confirmed' ? status : 'confirmed';"]], ['L4','L8'], 'gio-bsd'],
+  ["M120 beta is not carried", [["const beta = typeof body.beta === 'boolean' ? body.beta : null;","const beta = null;"]], ['L1','L2','L3','L4','L10','L11','L12','A9','A10'], 'gio-bsd'],
+  ["M121 a missing or non-boolean beta reads false", [["typeof body.beta === 'boolean' ? body.beta : null","body.beta === true"]], ['L4'], 'gio-bsd'],
+  ["M122 the home and away lists are swapped", [["const away = side(body.unavailable_players.away);\n  const home = side(body.unavailable_players.home);","const away = side(body.unavailable_players.home);\n  const home = side(body.unavailable_players.away);"]], ['L1','L2','L4','L5','L6','L10','L11','A9','S15'], 'gio-bsd'],
+  ["M123 an injury count includes the suspended", [["const injuriesCount = { away: count(away, 'injured'), home: count(home, 'injured') };","const injuriesCount = { away: count(away, 'injured') + count(away, 'suspended'), home: count(home, 'injured') + count(home, 'suspended') };"]], ['L1','L4','L5','L6','L10','S15','A9'], 'gio-bsd'],
+  ["M124 the suspension count is every entry that is not an injury", [["const suspensionsCount = { away: count(away, 'suspended'), home: count(home, 'suspended') };","const suspensionsCount = { away: away.length - injuriesCount.away, home: home.length - injuriesCount.home };"]], ['L6','A10'], 'gio-bsd'],
+  ["M125 a status is matched without regard to case", [["list.filter((p) => p.status === word).length","list.filter((p) => String(p.status).toLowerCase() === word).length"]], ['L6'], 'gio-bsd'],
+  ["M126 entries in neither count are not reported", [["const uncounted = away.length + home.length - injuriesCount.away - injuriesCount.home - suspensionsCount.away - suspensionsCount.home;","const uncounted = 0;"]], ['L6','A10'], 'gio-bsd'],
+  ["M127 a missing reason reads unknown", [["reason: text(e.reason) });","reason: text(e.reason) ?? 'unknown' });"]], ['L5'], 'gio-bsd'],
+  ["M128 a player with no name is not named by short_name", [["(text(e.name) ?? text(e.short_name))","text(e.name)"]], ['L5'], 'gio-bsd'],
+  ["M129 an entry with no name is listed", [["if (name === null) { dropped++; continue; }","if (name === null) { dropped++; }"]], ['L3','L5'], 'gio-bsd'],
+  ["M130 entries with no name are not counted as dropped", [["if (name === null) { dropped++; continue; }","if (name === null) { continue; }"]], ['L3','L5','A10'], 'gio-bsd'],
+  ["M131 the lineups document is asked without the headers", [["url: `${base}/api/v2/events/${id}/lineups/`, headers, cost, ttl })","url: `${base}/api/v2/events/${id}/lineups/`, cost, ttl })"]], ['L7'], 'gio-bsd'],
+  ["M132 an id that is not a number is asked upstream for the lineups", [["if (!/^\\d+$/.test(id)) return { bsdEventId: id, ...extractBsdUnavailable","if (false) return { bsdEventId: id, ...extractBsdUnavailable"]], ['L9'], 'gio-bsd'],
+  ["M133 the lineups are asked for a game with no stored BSD id", [["const bsdLineupsPromise = bsdVia === 'archive_stored' && bsd?.base","const bsdLineupsPromise = bsd?.base"]], ['S9','L13']],
+  ["M134 the route does not pass BSD's lineups to the assembler", [["    bsdVenue,\n    bsdLineups,\n    sportFamily:","    bsdVenue,\n    sportFamily:"]], ['S6b','S8','S10','S10b','S15','L10','L11','L12','X2']],
+  ["M135 the injuries group does not say why BSD gave none", [["...(bsdLineups.reason ? { bsd: bsdLineups.reason } : {}),",""]], ['S6b','S10','S10b','L12','A9']],
+  ["M136 the lineup state and beta are not carried into the injuries group", [["...(bsdLineups.lineupStatus !== null ? { lineupStatus: bsdLineups.lineupStatus, beta: bsdLineups.beta } : {}),",""]], ['L10','L11','L12','A9','A10']],
+  ["M137 ESPN's injury count ranks above BSD's", [["[['bsd', bsdUnavail?.injuriesCount], ['espn_summary', extractInjuriesCount(summaryResp, awayId, homeId)]]","[['espn_summary', extractInjuriesCount(summaryResp, awayId, homeId)], ['bsd', bsdUnavail?.injuriesCount]]"]], ['A9']],
+  ["M138 the suspension count is not served", [["suspensionsCount: bsdUnavail?.suspensionsCount ?? null,","suspensionsCount: null,"]], ['L10','L11','A9']],
+  ["M139 the named list is not served", [["unavailablePlayers: bsdUnavail?.unavailablePlayers ?? null,","unavailablePlayers: null,"]], ['L10','L11','A9']],
+  ["M140 a lineups answer with no entry counts as a usable one", [["const bsdUnavail = bsdLineups && bsdLineups.unavailablePlayers ? bsdLineups : null;","const bsdUnavail = bsdLineups ? bsdLineups : null;"]], ['S8','S10','S10b','S11','X2','L12','A10']],
+  ["M141 sources.bsd ignores the lineups", [["bsdVenue?.venue || bsdUnavail ? 'ok' : 'unavailable'","bsdVenue?.venue ? 'ok' : 'unavailable'"]], ['L10','A10']],
 ];
 
 // A mutation names the module it breaks (the 4th element: 'gio-v1' by default, or 'gio-identity' / 'gio-nhl'). For another module the harness writes the weakened copy beside
@@ -208,7 +242,9 @@ if (process.argv.includes('--mutate')) process.exit(mutate());
 const { assembleGioV1, handleV2GioRoute, espnSummaryPath, sportFamilyOf, INDOOR_SURFACE_FAMILIES } = await import(pathToFileURL(process.env.GIO_MODULE || GIO).href);
 const { resolveNhlTwins } = await import(pathToFileURL(process.env.GIO_IDENTITY_MODULE || IDENT).href);
 const { extractNhlNative, fetchNhlNative } = await import(pathToFileURL(process.env.GIO_NHL_MODULE || NHL_NATIVE).href);
-const { extractBsdVenue, fetchBsdVenue, bsdVenueNeeded, BSD_TTL_SECONDS } = await import(pathToFileURL(process.env.GIO_BSD_MODULE || BSD_MOD).href);
+const BSDM = await import(pathToFileURL(process.env.GIO_BSD_MODULE || BSD_MOD).href);
+// Destructured from the namespace on purpose: an export that does not exist is undefined here and turns the rows that call it red, where a named import would stop the whole file with a SyntaxError.
+const { extractBsdVenue, fetchBsdVenue, bsdVenueNeeded, BSD_TTL_SECONDS, extractBsdUnavailable, fetchBsdLineups, bsdLineupState, bsdLineupsTtl } = BSDM;
 const { resolveTeamKey } = await import('../src/identity-resolver.js');
 
 const gio = assembleGioV1({
@@ -984,13 +1020,20 @@ function fakeCache(store = new Map()) {
   } };
 }
 // The BSD stand-in server: answers from the real captures by id, and counts what it was asked.
-function bsdServer({ fail = null } = {}) {
+// `lineups` maps a BSD event id to what its lineups document answers: a body (200), or { status, text } for a refusal. An id with no entry answers 404, as a game BSD has no lineups for does.
+function bsdServer({ fail = null, lineups = {} } = {}) {
   const asked = [];
   const answer = async (u, init) => {
     const url = String(u);
     asked.push({ url, headers: init?.headers ?? null, signal: init?.signal ?? null });
     if (fail === 'throw') throw new Error('bsd unreachable');
     if (fail === 'http500') return new Response('boom', { status: 500 });
+    const lu = url.match(/\/api\/v2\/events\/(\d+)\/lineups\/$/);
+    if (lu) {
+      const l = lineups[lu[1]];
+      if (l === undefined) return new Response('{}', { status: 404 });
+      return typeof l.status === 'number' && typeof l.text === 'string' ? new Response(l.text, { status: l.status }) : jsonRes(l);
+    }
     const ev = url.match(/\/api\/v2\/events\/(\d+)\/$/);
     if (ev) {
       const g = BSD_FX.games.find(x => x.bsdEventId === ev[1]);
@@ -1053,13 +1096,182 @@ row('S5b a failure of any kind is a named absence and never a throw: a 500 on th
   assert.deepEqual([s5b.e.venue, s5b.e.reason, s5b.eAsked], [null, 'event_unavailable', 0]);
 });
 
+// L rows (2026-12-16, owner: "We need injuries and suspensions per side. We need suspensionscount. I'll need the player names and free-text reasons"): BSD's `unavailable_players`, read from
+// the lineups document of the game's stored BSD id. Fixtures: the only two REAL lineups bodies the repositories hold (outbox/fixture-bsd-lineups-captures-2026-10-11.json, copied verbatim from
+// the laboratory), one confirmed with a suspension, one predicted. Where a row needs a shape the captures do not hold (no name, a status that is neither word, a blank reason, empty lists) the
+// row says SIMULATED: the 128 entries of the 2026-12-16 values probe had none of those (status exactly injured 124 and suspended 4, every entry the same five keys), so they are cases the code
+// must refuse or carry, not cases BSD has been seen to send.
+// The three BSD documents a soccer game can cost, by URL, and a list of URLs as a set (the lineups are asked beside the event, so the ORDER of the asks is not a contract).
+const EV = (id) => `${BSD_BASE_T}/api/v2/events/${id}/`;
+const VE = (id) => `${BSD_BASE_T}/api/v2/venues/${id}/`;
+const LU = (id) => `${BSD_BASE_T}/api/v2/events/${id}/lineups/`;
+const asSet = (a) => [...a].sort();
+const LFX = FX('fixture-bsd-lineups-captures-2026-10-11.json');
+// SIMULATED: a real lineups body with its event_id set to the id the archive row stored for the game under test, so one real body can answer for the soccer rows' game.
+const lineupsAs = (body, id) => ({ ...body, event_id: Number(id) });
+// What an extraction that read nothing says: every value null (never 0), the reason, what BSD said about the lineup if it answered about this game.
+const nothing = (reason, lineupStatus = null, beta = null, dropped = 0) => ({ reason, lineupStatus, beta, injuriesCount: null, suspensionsCount: null, unavailablePlayers: null, uncounted: 0, dropped });
+const CONFIRMED_PLAYERS = {
+  away: [{ name: 'Kaka Scabin', status: 'injured', reason: 'Knee Injury' }],
+  home: [{ name: 'Aron John', status: 'injured', reason: 'Shoulder Injury' }, { name: 'Idan Toklomati', status: 'injured', reason: 'Knee Injury' }, { name: 'Nimfasha Berchimas', status: 'injured', reason: 'Broken Foot' }, { name: 'Tim Ream', status: 'suspended', reason: 'red_card_suspension' }],
+};
+const PREDICTED_PLAYERS = { away: [{ name: 'Hassler Smith Beltrán Vera', status: 'injured', reason: 'Broken Toe' }, { name: 'Samir Mayo', status: 'injured', reason: 'Knock Injury' }], home: [] };
+const withUnavailable = (home, away, over = {}) => ({ ...LFX.confirmed, unavailable_players: { home, away }, ...over });
+row('L0 the lineups fixture is the two real captures it says it is: the confirmed body is event 5327 and the predicted one 220230, each with lineup_status, beta and an unavailable_players holding a home and an away list, every entry exactly the keys id, name, reason, short_name, status, and the source files\' hashes recorded', () => {
+  assert.deepEqual([LFX.confirmed.event_id, LFX.confirmed.lineup_status, LFX.confirmed.beta], [5327, 'confirmed', false]);
+  assert.deepEqual([LFX.predicted.event_id, LFX.predicted.lineup_status, LFX.predicted.beta], [220230, 'predicted', true]);
+  for (const b of [LFX.confirmed, LFX.predicted]) for (const side of ['home', 'away']) {
+    assert.ok(Array.isArray(b.unavailable_players[side]), side);
+    for (const e of b.unavailable_players[side]) assert.deepEqual(Object.keys(e).sort(), ['id', 'name', 'reason', 'short_name', 'status']);
+  }
+  assert.deepEqual([LFX.confirmed, LFX.predicted].map(b => b.unavailable_players.home.length + b.unavailable_players.away.length), [5, 2]);
+  assert.match(LFX.source.files.confirmed.sha256, /^[0-9a-f]{64}$/);
+  assert.match(LFX.source.files.predicted.sha256, /^[0-9a-f]{64}$/);
+});
+row('L1 the confirmed capture (real, event 5327): injured and suspended are counted per side, every player is listed in BSD\'s order with BSD\'s own status and free-text reason, the lineup is confirmed and not beta, and nothing is dropped or left uncounted', () => {
+  const want = { reason: null, lineupStatus: 'confirmed', beta: false, injuriesCount: { away: 1, home: 3 }, suspensionsCount: { away: 0, home: 1 }, unavailablePlayers: CONFIRMED_PLAYERS, uncounted: 0, dropped: 0 };
+  assert.deepEqual(extractBsdUnavailable({ body: LFX.confirmed, bsdEventId: '5327' }), want);
+  assert.deepEqual(extractBsdUnavailable({ body: LFX.confirmed, bsdEventId: 5327 }), want, 'the id asked may be a number');
+});
+row('L2 the predicted capture (real, event 220230): a side with no entry reads 0 and [] once the other side has entries, the lineup is predicted and beta, the free-text reasons are BSD\'s words', () => {
+  assert.deepEqual(extractBsdUnavailable({ body: LFX.predicted, bsdEventId: '220230' }),
+    { reason: null, lineupStatus: 'predicted', beta: true, injuriesCount: { away: 2, home: 0 }, suspensionsCount: { away: 0, home: 0 }, unavailablePlayers: PREDICTED_PLAYERS, uncounted: 0, dropped: 0 });
+});
+row('L3 what is not a usable answer reads as one reason each and never as a zero: no body, a body about another game, no unavailable_players, lists with no usable entry; the lineup status is carried only when the body is about the asked game', () => {
+  const C = LFX.confirmed;
+  const { unavailable_players: _drop, ...noUp } = C;
+  const cases = [
+    ['null body', null, nothing('lineups_unavailable')],
+    ['an array', [], nothing('lineups_unavailable')],
+    ['a string', 'x', nothing('lineups_unavailable')],
+    ['another game\'s body', LFX.predicted, nothing('event_mismatch')],
+    ['no event_id', { ...C, event_id: undefined }, nothing('event_mismatch')],
+    ['no unavailable_players key', noUp, nothing('no_unavailable_players', 'confirmed', false)],
+    ['unavailable_players null', { ...C, unavailable_players: null }, nothing('no_unavailable_players', 'confirmed', false)],
+    ['unavailable_players an array', { ...C, unavailable_players: [] }, nothing('no_unavailable_players', 'confirmed', false)],
+    ['both lists empty (SIMULATED)', withUnavailable([], []), nothing('no_entries', 'confirmed', false)],
+    ['no side keys (SIMULATED)', { ...C, unavailable_players: {} }, nothing('no_entries', 'confirmed', false)],
+    ['sides that are not lists (SIMULATED)', { ...C, unavailable_players: { home: 'x', away: null } }, nothing('no_entries', 'confirmed', false)],
+    ['only entries with no name (SIMULATED)', withUnavailable([{ id: 1, status: 'injured', reason: 'x' }], [{ name: '  ', short_name: null, status: 'suspended' }]), nothing('no_entries', 'confirmed', false, 2)],
+  ];
+  for (const [label, body, want] of cases) assert.deepEqual(extractBsdUnavailable({ body, bsdEventId: '5327' }), want, label);
+  assert.deepEqual(extractBsdUnavailable({ body: LFX.confirmed, bsdEventId: '999' }), nothing('event_mismatch'), 'the id asked is compared, not assumed');
+});
+row('L4 the four lineup states are never collapsed and a missing one is neither predicted nor confirmed (Rule 99): absent, null and empty read status-absent, an unknown word is carried, the injuries are served in every state, and beta is a boolean or null', () => {
+  const states = [[undefined, 'status-absent'], [null, 'status-absent'], ['', 'status-absent'], ['predicted', 'predicted'], ['confirmed', 'confirmed'], ['live', 'status-unrecognised:live'], ['CONFIRMED', 'status-unrecognised:CONFIRMED'], [0, 'status-unrecognised:0']];
+  for (const [v, want] of states) {
+    const body = { ...LFX.confirmed };
+    if (v === undefined) delete body.lineup_status; else body.lineup_status = v;
+    const x = extractBsdUnavailable({ body, bsdEventId: '5327' });
+    assert.equal(x.lineupStatus, want, JSON.stringify(v));
+    assert.equal(bsdLineupState(v), want, `bsdLineupState ${JSON.stringify(v)}`);
+    assert.deepEqual(x.injuriesCount, { away: 1, home: 3 }, `served in the ${want} state`);
+  }
+  for (const [v, want] of [[true, true], [false, false], ['true', null], [1, null], [null, null], [undefined, null]]) {
+    const body = { ...LFX.confirmed };
+    if (v === undefined) delete body.beta; else body.beta = v;
+    assert.equal(extractBsdUnavailable({ body, bsdEventId: '5327' }).beta, want, `beta ${JSON.stringify(v)}`);
+  }
+});
+row('L5 an entry is read the way BSD sends it and no word is made up (SIMULATED shapes): the name is `name` and else `short_name`, trimmed; an entry with neither is dropped and counted, never listed or counted as an injury; a blank, null or missing reason is null, never "unknown"; a reason BSD sent is kept verbatim', () => {
+  const x = extractBsdUnavailable({
+    bsdEventId: '5327',
+    body: withUnavailable(
+      [{ id: 1, name: '  Padded Name  ', status: 'injured', reason: ' Knee Injury ' }, { id: 2, short_name: 'A. Short', status: 'injured', reason: '' }, { id: 3, name: 'No Reason', status: 'suspended' }, { id: 4, name: 'Null Reason', status: 'injured', reason: null }],
+      [{ id: 5, status: 'injured', reason: 'lost its name' }, { name: '', short_name: null, status: 'injured' }, 'a string', null, 7, { id: 6, name: 'Blank Reason', status: 'injured', reason: '   ' }],
+    ),
+  });
+  assert.deepEqual(x.unavailablePlayers, {
+    home: [{ name: 'Padded Name', status: 'injured', reason: 'Knee Injury' }, { name: 'A. Short', status: 'injured', reason: null }, { name: 'No Reason', status: 'suspended', reason: null }, { name: 'Null Reason', status: 'injured', reason: null }],
+    away: [{ name: 'Blank Reason', status: 'injured', reason: null }],
+  });
+  assert.equal(x.dropped, 5, 'two objects with no name, a string, a null and a number');
+  assert.deepEqual([x.injuriesCount, x.suspensionsCount], [{ away: 1, home: 3 }, { away: 0, home: 1 }]);
+  assert.ok(JSON.stringify(x).toLowerCase().includes('unknown') === false);
+});
+row('L6 a status is counted by its exact word and listed verbatim (SIMULATED shapes): only `injured` is an injury and only `suspended` a suspension, any other word or none is listed, counted in neither and counted as uncounted, a side is never credited with the other\'s entries, and BSD\'s order is kept', () => {
+  const x = extractBsdUnavailable({
+    bsdEventId: '5327',
+    body: withUnavailable(
+      [{ name: 'H1', status: 'injured', reason: 'a' }, { name: 'H2', status: 'injured', reason: 'b' }, { name: 'H3', status: 'doubtful', reason: 'c' }, { name: 'H4', status: 'Injured', reason: 'd' }],
+      [{ name: 'A1', status: 'suspended', reason: 'e' }, { name: 'A2', status: '', reason: 'f' }, { name: 'A3', reason: 'g' }, { name: 'A4', status: 'injured', reason: 'h' }],
+    ),
+  });
+  assert.deepEqual(x.injuriesCount, { away: 1, home: 2 });
+  assert.deepEqual(x.suspensionsCount, { away: 1, home: 0 });
+  assert.equal(x.uncounted, 4, 'doubtful, Injured (the word is not case-folded), an empty status and a missing one');
+  assert.deepEqual(x.unavailablePlayers.home.map(p => [p.name, p.status]), [['H1', 'injured'], ['H2', 'injured'], ['H3', 'doubtful'], ['H4', 'Injured']]);
+  assert.deepEqual(x.unavailablePlayers.away.map(p => [p.name, p.status]), [['A1', 'suspended'], ['A2', null], ['A3', null], ['A4', 'injured']]);
+  const one = extractBsdUnavailable({ bsdEventId: '5327', body: withUnavailable('x', [{ name: 'Only Away', status: 'injured', reason: 'z' }]) });
+  assert.deepEqual([one.injuriesCount, one.unavailablePlayers.home], [{ away: 1, home: 0 }, []], 'a side that is not a list is no entries for that side, and the other side is still served');
+});
+// L7: the document, asked and cached. Awaited before the rows (a row is synchronous).
+const luFetch = (srv, cache, id = '5327') => fetchBsdLineups({ base: BSD_BASE_T, headers: { Authorization: 'Token t' }, bsdEventId: id, fetchFn: srv.answer, cache });
+// The work is awaited at the top of the file, so a throw here would stop every row after it: it is caught and handed to the rows, which assert it did not happen (noThrow) and so go red one by one.
+const luAsk = async (lineups, { fail = null, id = '5327' } = {}) => {
+  try { const srv = bsdServer({ fail, lineups }); const cache = fakeCache(); const first = await luFetch(srv, cache.default, id); const second = await luFetch(srv, cache.default, id); return { srv, cache, first, second }; }
+  catch (e) { return { threw: String(e).split('\n')[0] }; }
+};
+const noThrow = (...rs) => { for (const r of rs) assert.equal(r.threw, undefined, `the work threw: ${r.threw}`); };
+const luStrip = ({ bsdEventId: _i, cost: _c, ...rest }) => rest;
+const luConfirmed = await luAsk({ 5327: LFX.confirmed });
+const luPredicted = await luAsk({ 220230: LFX.predicted }, { id: '220230' });
+const luNoStatus = await luAsk({ 5327: (() => { const b = { ...LFX.confirmed }; delete b.lineup_status; return b; })() });
+const luUnknown = await luAsk({ 5327: { ...LFX.confirmed, lineup_status: 'live' } });
+const luOther = await luAsk({ 5327: LFX.predicted });
+const luFailures = {
+  http500: await luAsk({}, { fail: 'http500' }),
+  thrown: await luAsk({}, { fail: 'throw' }),
+  notFound: await luAsk({}),
+  notJson: await luAsk({ 5327: { status: 200, text: '<html>not json</html>' } }),
+  refused: await luAsk({ 5327: { status: 403, text: 'Access Denied' } }),
+};
+const luBadId = [];
+for (const id of ['abc', '5327/../x', '', '53 27']) { const srv = bsdServer({ lineups: { 5327: LFX.confirmed } }); const cache = fakeCache(); try { luBadId.push([id, await luFetch(srv, cache.default, id), srv.asked.length]); } catch (e) { luBadId.push([id, { threw: String(e).split('\n')[0] }, -1]); } }
+row('L7 fetchBsdLineups asks the one lineups document of the stored id, once, with the headers it was given and a timeout signal, returns the extraction beside what it cost, and caches the body for the lineup state\'s horizon (confirmed 3600 s, predicted 120 s); the second read costs no upstream call', () => {
+  noThrow(luConfirmed, luPredicted);
+  assert.deepEqual(luConfirmed.srv.asked.map(a => a.url), [LU(5327)]);
+  assert.deepEqual(luConfirmed.srv.asked[0].headers, { Authorization: 'Token t' });
+  assert.ok(luConfirmed.srv.asked[0].signal instanceof AbortSignal);
+  assert.deepEqual(luConfirmed.first.cost, { cacheHits: 0, upstream: 1 });
+  assert.deepEqual(luConfirmed.second.cost, { cacheHits: 1, upstream: 0 });
+  assert.equal(luConfirmed.first.bsdEventId, '5327');
+  assert.deepEqual(luStrip(luConfirmed.first), extractBsdUnavailable({ body: LFX.confirmed, bsdEventId: '5327' }));
+  assert.deepEqual(luStrip(luConfirmed.second), luStrip(luConfirmed.first));
+  assert.equal(luConfirmed.cache.store.get(LU(5327)).cc, 'public, max-age=3600');
+  assert.equal(luPredicted.cache.store.get(LU(220230)).cc, 'public, max-age=120');
+  assert.deepEqual([luPredicted.first.cost.upstream, luPredicted.second.cost.upstream], [1, 0]);
+  assert.deepEqual([bsdLineupsTtl('confirmed'), bsdLineupsTtl('predicted'), bsdLineupsTtl('status-absent'), bsdLineupsTtl('status-unrecognised:live'), bsdLineupsTtl(null), bsdLineupsTtl(undefined)], [3600, 120, 0, 0, 0, 0]);
+});
+row('L8 a body that is not a settled answer is never stored as one: a lineup with no status, a status that is neither word, and a body about another game are read each time (two upstream calls for two reads, nothing in the cache), and the other game\'s body yields no list', () => {
+  noThrow(luNoStatus, luUnknown, luOther);
+  for (const [label, r] of [['no status', luNoStatus], ['unrecognised status', luUnknown], ['another game', luOther]]) {
+    assert.equal(r.cache.store.size, 0, label);
+    assert.deepEqual([r.first.cost.upstream, r.second.cost.upstream, r.second.cost.cacheHits], [1, 1, 0], label);
+  }
+  assert.equal(luNoStatus.first.lineupStatus, 'status-absent');
+  assert.equal(luUnknown.first.lineupStatus, 'status-unrecognised:live');
+  assert.deepEqual(luStrip(luOther.first), nothing('event_mismatch'));
+});
+row('L9 a failure of any kind is lineups_unavailable and never an exception or a zero: an HTTP 500, a throw, a 404, a 200 that is not JSON, a 403, and an id that is not a number (no call at all); none is stored', () => {
+  noThrow(...Object.values(luFailures), ...luBadId.map(x => x[1]));
+  for (const [label, r] of Object.entries(luFailures)) {
+    assert.deepEqual(luStrip(r.first), nothing('lineups_unavailable'), label);
+    assert.equal(r.cache.store.size, 0, label);
+  }
+  for (const [id, r, asked] of luBadId) {
+    assert.deepEqual(luStrip(r), nothing('lineups_unavailable'), JSON.stringify(id));
+    assert.equal(asked, 0, `${JSON.stringify(id)} asked upstream`);
+  }
+});
+
 // The route for a soccer game. The archive row is a real one, the BSD answers are the real captures, ESPN's summary is a STAND-IN or a SIMULATED refusal.
-async function askSoccer({ rowId = ARS, espn = 'down', slateVenue, archive = {}, bsd = 'on', bsdFail = null, cache = null, dbFail = false, league = { sport: 'soccer', espnLeague: 'eng.1', bsdLeagueId: 1 }, sport = 'epl', espnSwitch = null, gate = 'unset' } = {}) {
+async function askSoccer({ rowId = ARS, espn = 'down', slateVenue, archive = {}, bsd = 'on', bsdFail = null, cache = null, dbFail = false, league = { sport: 'soccer', espnLeague: 'eng.1', bsdLeagueId: 1 }, sport = 'epl', espnSwitch = null, gate = 'unset', lineups = {} } = {}) {
   const r = { ...socRow(rowId), ...archive };
   const game = { id: `espn:${r.espn_event_id}`, espnEventId: r.espn_event_id, sport: 'soccer', league: r.league, state: 'final', start: r.start_time,
     home: { name: r.home, abbr: null, score: r.home_score }, away: { name: r.away, abbr: null, score: r.away_score }, ...(slateVenue !== undefined ? { venue: slateVenue } : {}) };
   const db = { calls: [], prepare(sql) { return { bind: (...a) => ({ first: async () => { db.calls.push(sql); if (dbFail) throw new Error('d1 down'); const cols = (sql.match(/^SELECT (.+?) FROM /s)?.[1] || '').split(',').map(c => c.trim()); return Object.fromEntries(Object.entries(r).filter(([k]) => cols.includes(k))); }, all: async () => ({ results: [] }) }) }; } };
-  const srv = bsdServer({ fail: bsdFail });
+  const srv = bsdServer({ fail: bsdFail, lineups });
   const espnUrls = [];
   const slateAsked = [];
   const realFetch = globalThis.fetch;
@@ -1090,22 +1302,24 @@ async function askSoccer({ rowId = ARS, espn = 'down', slateVenue, archive = {},
 }
 {
   const down = await askSoccer();
-  row('S6 ESPN refusing the summary (SIMULATED 403) for a game whose archive row stores a BSD id: BSD is asked (the event, then its venue), the city is BSD\'s, the name stays the archive\'s (BSD ranks last), the sources and groups say so', () => {
+  row('S6 ESPN refusing the summary (SIMULATED 403) for a game whose archive row stores a BSD id: BSD is asked (the event, then its venue, and the lineups), the city is BSD\'s, the name stays the archive\'s (BSD ranks last), the sources and groups say so', () => {
     assert.equal(down.status, 200);
-    assert.deepEqual(down.bsdAsked, [`${BSD_BASE_T}/api/v2/events/209675/`, `${BSD_BASE_T}/api/v2/venues/18/`]);
+    assert.deepEqual(asSet(down.bsdAsked), asSet([EV(209675), VE(18), LU(209675)]));
     assert.deepEqual(down.body.venue, { name: 'Emirates Stadium', city: 'London', state: null, indoor: null });
     assert.deepEqual(down.body.identity, { espn: 'slate', bsd: 'archive_stored', providerIds: { espn: '401878746', nhle: null, bsd: '209675' } });
     assert.deepEqual(down.body.provenance.sources, { slate: 'ok', context: 'ok', summary: 'unavailable', bsd: 'ok' });
     const v = down.body.provenance.groups.venue;
     assert.deepEqual([v.state, v.source, v.citySource, 'conflict' in v, 'bsd' in v], ['ok', 'archive', 'bsd', false, false]);
   });
-  row('S6b the BSD values are exactly the ones BSD sent and nothing else is taken from BSD: market and injuries stay null with group state unavailable (asked ESPN, no answer), leaders empty, no zero anywhere, lineups never asked', () => {
+  row('S6b the BSD values are exactly the ones BSD sent and nothing else is taken from BSD: the market stays null and the leaders empty, no zero anywhere; the lineups were asked and BSD had none for this id (404), so the three injury fields are null and the injuries group names why; no stats, odds, h2h or availability document is read', () => {
     const b = down.body;
     assert.equal(b.market, null);
-    assert.equal(b.context.injuriesCount, null);
+    assert.deepEqual([b.context.injuriesCount, b.context.suspensionsCount, b.context.unavailablePlayers], [null, null, null]);
     assert.deepEqual(b.leaders, []);
     assert.deepEqual([b.provenance.groups.market.state, b.provenance.groups.injuries.state, b.provenance.groups.leaders.state], ['unavailable', 'unavailable', 'unavailable']);
-    assert.ok(down.bsdAsked.every(u => !/lineups|player-stats|stats|odds|h2h|availability/.test(u)));
+    assert.deepEqual(b.provenance.groups.injuries, { state: 'unavailable', source: null, bsd: 'lineups_unavailable' });
+    assert.ok(down.bsdAsked.includes(LU(209675)));
+    assert.ok(down.bsdAsked.every(u => !/player-stats|stats|odds|h2h|availability/.test(u)));
   });
   const noName = await askSoccer({ rowId: INT, archive: { venue: null } });
   row('S6c with no name from any other source (slate none, archive null) BSD supplies the name too, and the group says so', () => {
@@ -1120,10 +1334,10 @@ async function askSoccer({ rowId = ARS, espn = 'down', slateVenue, archive = {},
     assert.deepEqual(hull.body.provenance.groups.venue.conflict, { archive: 'The MKM Stadium', bsd: 'MKM Stadium' });
   });
   const ok = await askSoccer({ espn: 'ok' });
-  row('S8 ESPN answering with the venue\'s name and city (STAND-IN summary): BSD is not asked at all, the venue is ESPN\'s, sources has no bsd key, the BSD id is still reported', () => {
-    assert.deepEqual(ok.bsdAsked, []);
+  row('S8 ESPN answering with the venue\'s name and city (STAND-IN summary): BSD\'s event and venue are not asked (only its lineups are, and it had none: 404), the venue is ESPN\'s, sources.bsd says that one call returned nothing, the BSD id is still reported', () => {
+    assert.deepEqual(ok.bsdAsked, [LU(209675)]);
     assert.deepEqual(ok.body.venue, { name: 'Emirates Stadium (ESPN stand-in)', city: 'London (ESPN stand-in)', state: null, indoor: null });
-    assert.equal('bsd' in ok.body.provenance.sources, false);
+    assert.equal(ok.body.provenance.sources.bsd, 'unavailable');
     assert.equal(ok.body.identity.bsd, 'archive_stored');
     assert.equal(ok.body.identity.providerIds.bsd, '209675');
     const v = ok.body.provenance.groups.venue;
@@ -1131,7 +1345,7 @@ async function askSoccer({ rowId = ARS, espn = 'down', slateVenue, archive = {},
   });
   const nocity = await askSoccer({ espn: 'nocity' });
   row('S8b ESPN naming the venue but giving no city (STAND-IN): BSD is asked, fills the city only, and ESPN\'s name stays (BSD\'s "Emirates Stadium" differs from the stand-in\'s name and is recorded)', () => {
-    assert.equal(nocity.bsdAsked.length, 2);
+    assert.equal(nocity.bsdAsked.length, 3, 'the event, its venue, and the lineups');
     assert.equal(nocity.body.venue.name, 'Emirates Stadium (ESPN stand-in)');
     assert.equal(nocity.body.venue.city, 'London');
     const v = nocity.body.provenance.groups.venue;
@@ -1153,7 +1367,8 @@ async function askSoccer({ rowId = ARS, espn = 'down', slateVenue, archive = {},
     assert.equal(dead.body.provenance.sources.bsd, 'unavailable');
     assert.equal(dead.body.provenance.groups.venue.bsd, 'event_unavailable');
     assert.deepEqual(dead.body.venue, { name: 'Emirates Stadium', city: null, state: null, indoor: null });
-    assert.deepEqual(dead.bsdAsked, [`${BSD_BASE_T}/api/v2/events/209675/`], 'a failed event read makes no venue read');
+    assert.deepEqual(asSet(dead.bsdAsked), asSet([EV(209675), LU(209675)]), 'a failed event read makes no venue read');
+    assert.equal(dead.body.provenance.groups.injuries.bsd, 'lineups_unavailable');
   });
   const gone = await askSoccer({ bsdFail: 'throw' });
   row('S10b BSD unreachable (SIMULATED: the request throws): 200, sources.bsd unavailable, the venue group names event_unavailable, the archive name is served and the city is null', () => {
@@ -1161,6 +1376,7 @@ async function askSoccer({ rowId = ARS, espn = 'down', slateVenue, archive = {},
     assert.equal(gone.body.provenance.sources.bsd, 'unavailable');
     assert.equal(gone.body.provenance.groups.venue.bsd, 'event_unavailable');
     assert.deepEqual(gone.body.venue, { name: 'Emirates Stadium', city: null, state: null, indoor: null });
+    assert.equal(gone.body.provenance.groups.injuries.bsd, 'lineups_unavailable');
   });
   const late = await askSoccer({ bsdFail: 'late' });
   row('S11 BSD answering with an event whose kickoff is hours from the game\'s (SIMULATED: the real body with its event_date moved to 03:00Z the next day): its venue is not used, and the group says kickoff_mismatch', () => {
@@ -1188,17 +1404,76 @@ async function askSoccer({ rowId = ARS, espn = 'down', slateVenue, archive = {},
     assert.deepEqual(eflone.bsdAsked, []);
   });
   const shared = fakeCache();
-  const c1 = await askSoccer({ cache: shared });
-  const c2 = await askSoccer({ cache: shared });
-  row('S15 two renders of the same game with ESPN down cost BSD two upstream requests in all: the second is served from the edge cache (REAL edge cache not exercised: a fake keyed by URL)', () => {
-    assert.equal(c1.bsdAsked.length, 2);
+  const sim = { '209675': lineupsAs(LFX.confirmed, 209675) };
+  const c1 = await askSoccer({ cache: shared, lineups: sim });
+  const c2 = await askSoccer({ cache: shared, lineups: sim });
+  row('S15 two renders of the same game with ESPN down cost BSD three upstream requests in all (the event, its venue, the lineups; the lineups body is the real confirmed capture with its event_id set to the game\'s, SIMULATED): the second is served from the edge cache (REAL edge cache not exercised: a fake keyed by URL)', () => {
+    assert.equal(c1.bsdAsked.length, 3);
     assert.equal(c2.bsdAsked.length, 0);
     assert.deepEqual(c2.body.venue, c1.body.venue);
+    assert.deepEqual(c1.body.context.injuriesCount, { away: 1, home: 3 });
+    assert.deepEqual(c2.body.context, c1.body.context);
     assert.equal(c2.body.provenance.sources.bsd, 'ok');
   });
   row('S16 the response is cached 300 s as before (a final), and the NHL-only fields are absent from a soccer object', () => {
     assert.equal('nhl' in down.body.provenance.sources, false);
     assert.equal(down.body.espnEventId, '401878746');
+  });
+
+  // L rows through the route. ESPN answers (a STAND-IN with the venue's name and city), so BSD's event and venue are not asked and what BSD was asked is the lineups alone. The archive row's stored
+  // BSD id is OVERRIDDEN with the id of the real capture (5327 confirmed, 220230 predicted), so the route reads a real body under its own event_id; the game's teams are the archive row's and are
+  // not compared with the capture's (the join that wrote the stored id did that, S1).
+  const lcOk = await askSoccer({ espn: 'ok', archive: { bsd_event_id: '5327' }, lineups: { 5327: LFX.confirmed } });
+  const lpOk = await askSoccer({ espn: 'ok', archive: { bsd_event_id: '220230' }, lineups: { 220230: LFX.predicted } });
+  const lNone = await askSoccer({ espn: 'ok', archive: { bsd_event_id: '5327' } });
+  const lWrong = await askSoccer({ espn: 'ok', archive: { bsd_event_id: '5327' }, lineups: { 5327: LFX.predicted } });
+  const lEmpty = await askSoccer({ espn: 'ok', archive: { bsd_event_id: '5327' }, lineups: { 5327: withUnavailable([], []) } });
+  const l500 = await askSoccer({ espn: 'ok', archive: { bsd_event_id: '5327' }, bsdFail: 'http500', lineups: { 5327: LFX.confirmed } });
+  row('L10 a soccer game with a stored BSD id and a confirmed lineup (REAL capture): injuriesCount, suspensionsCount and the named list are BSD\'s, per side, BSD asked for the lineups alone, the injuries group names BSD and the lineup state, the counts agree with the list, and sources.bsd is ok', () => {
+    const b = lcOk.body;
+    assert.equal(lcOk.status, 200);
+    assert.deepEqual(lcOk.bsdAsked, [LU(5327)]);
+    assert.deepEqual(b.context.injuriesCount, { away: 1, home: 3 });
+    assert.deepEqual(b.context.suspensionsCount, { away: 0, home: 1 });
+    assert.deepEqual(b.context.unavailablePlayers, CONFIRMED_PLAYERS);
+    assert.deepEqual(b.provenance.groups.injuries, { state: 'ok', source: 'bsd', lineupStatus: 'confirmed', beta: false });
+    assert.deepEqual(b.provenance.sources, { slate: 'ok', context: 'ok', summary: 'ok', bsd: 'ok' });
+    assert.equal(b.identity.providerIds.bsd, '5327');
+    for (const side of ['away', 'home']) assert.equal(b.context.injuriesCount[side] + b.context.suspensionsCount[side], b.context.unavailablePlayers[side].length, side);
+    assert.equal(b.venue.name, 'Emirates Stadium (ESPN stand-in)', 'the venue is still ESPN\'s');
+  });
+  row('L11 the predicted capture (REAL, event 220230): the same fields, the lineup state carried as predicted and beta true beside them (the injuries are served in either state, and the state is never dropped), a side with no entry is 0 and []', () => {
+    const b = lpOk.body;
+    assert.deepEqual(lpOk.bsdAsked, [LU(220230)]);
+    assert.deepEqual([b.context.injuriesCount, b.context.suspensionsCount], [{ away: 2, home: 0 }, { away: 0, home: 0 }]);
+    assert.deepEqual(b.context.unavailablePlayers, PREDICTED_PLAYERS);
+    assert.deepEqual(b.provenance.groups.injuries, { state: 'ok', source: 'bsd', lineupStatus: 'predicted', beta: true });
+  });
+  row('L12 when BSD gives no usable answer the three fields are null and the group says why, one reason each, never a zero: no lineups (404), a body about another game, lists with no entry, a refusal (SIMULATED 500); sources.bsd is unavailable and the game is still served', () => {
+    const cases = [
+      ['404', lNone, { state: 'unavailable', source: null, bsd: 'lineups_unavailable' }],
+      ['another game\'s body', lWrong, { state: 'unavailable', source: null, bsd: 'event_mismatch' }],
+      ['both lists empty (SIMULATED)', lEmpty, { state: 'unavailable', source: null, bsd: 'no_entries', lineupStatus: 'confirmed', beta: false }],
+      ['500 (SIMULATED)', l500, { state: 'unavailable', source: null, bsd: 'lineups_unavailable' }],
+    ];
+    for (const [label, r, group] of cases) {
+      assert.equal(r.status, 200, label);
+      assert.deepEqual([r.body.context.injuriesCount, r.body.context.suspensionsCount, r.body.context.unavailablePlayers], [null, null, null], label);
+      assert.deepEqual(r.body.provenance.groups.injuries, group, label);
+      assert.equal(r.body.provenance.sources.bsd, 'unavailable', label);
+      assert.equal(r.body.competitors.home.name, socRow(ARS).home, label);
+    }
+  });
+  const lOff = await askSoccer({ espn: 'ok', bsd: 'off', archive: { bsd_event_id: '5327' }, lineups: { 5327: LFX.confirmed } });
+  const lNoId = await askSoccer({ espn: 'ok', archive: { bsd_event_id: null }, lineups: { 5327: LFX.confirmed } });
+  const lNotCovered = await askSoccer({ espn: 'ok', league: { sport: 'soccer', espnLeague: 'eng.3', bsdLeagueId: null }, sport: 'eflone', archive: { bsd_event_id: '5327' }, lineups: { 5327: LFX.confirmed } });
+  const lDb = await askSoccer({ espn: 'ok', dbFail: true, lineups: { 5327: LFX.confirmed } });
+  row('L13 BSD\'s lineups are asked only for a game BSD covers whose archive row stores an id, and only when BSD is wired: with no token, no stored id, a league BSD does not cover, or an archive that failed, no lineups call is made and the three fields are null', () => {
+    for (const [label, r] of [['no token', lOff], ['no stored id', lNoId], ['league not covered', lNotCovered], ['archive failed', lDb]]) {
+      assert.deepEqual(r.bsdAsked, [], label);
+      assert.deepEqual([r.body.context.injuriesCount, r.body.context.suspensionsCount, r.body.context.unavailablePlayers], [null, null, null], label);
+      assert.equal('bsd' in r.body.provenance.sources, false, label);
+    }
   });
 
   // X rows: the ESPN-off switch (`?_espn=off`, owner order 2026-12-16). The stand-in ESPN below ANSWERS (espn: 'up'), so a summary that was not sent is the switch, not an outage.
@@ -1208,18 +1483,18 @@ async function askSoccer({ rowId = ARS, espn = 'down', slateVenue, archive = {},
   row('X1 ?_espn=off from an allowed caller sends no request to ESPN though ESPN would have answered, BSD is asked, and the object is, key for key, the one a real ESPN refusal gives (S6), assembledAt aside', () => {
     assert.equal(swOff.status, 200);
     assert.deepEqual(swOff.espnUrls, []);
-    assert.deepEqual(swOff.bsdAsked, [`${BSD_BASE_T}/api/v2/events/209675/`, `${BSD_BASE_T}/api/v2/venues/18/`]);
+    assert.deepEqual(asSet(swOff.bsdAsked), asSet([EV(209675), VE(18), LU(209675)]));
     assert.deepEqual(swOff.body.provenance.sources, { slate: 'ok', context: 'ok', summary: 'unavailable', bsd: 'ok' });
     assert.deepEqual(strip(swOff.body), strip(down.body));
   });
-  row('X2 a switched read says so in a header and is never stored; the same game read without the switch has neither, asks ESPN once, asks BSD nothing, and is cached 300 s', () => {
+  row('X2 a switched read says so in a header and is never stored; the same game read without the switch has neither, asks ESPN once, asks BSD only for the lineups (the venue is ESPN\'s), and is cached 300 s', () => {
     assert.equal(swOff.headers.get('X-FIELD-Espn-Switch'), 'off');
     assert.equal(swOff.headers.get('Cache-Control'), 'no-store');
     assert.equal(ctl.headers.get('X-FIELD-Espn-Switch'), null);
     assert.equal(ctl.headers.get('Cache-Control'), 'public, max-age=300');
     assert.equal(ctl.espnUrls.length, 1);
-    assert.deepEqual(ctl.bsdAsked, []);
-    assert.deepEqual(ctl.body.provenance.sources, { slate: 'ok', context: 'ok', summary: 'ok' });
+    assert.deepEqual(ctl.bsdAsked, [LU(209675)]);
+    assert.deepEqual(ctl.body.provenance.sources, { slate: 'ok', context: 'ok', summary: 'ok', bsd: 'unavailable' });
   });
   const denied = await askSoccer({ espn: 'up', espnSwitch: 'off', gate: 'deny' });
   const unwired = await askSoccer({ espn: 'up', espnSwitch: 'off', gate: 'unset' });
@@ -1374,6 +1649,46 @@ row('A7 an assembly with no BSD answer says so: identity.bsd not_attempted, prov
   assert.equal(failed.provenance.sources.bsd, 'unavailable');
   assert.equal(failed.provenance.groups.venue.bsd, 'venue_empty');
   assert.equal(failed.venue.city, null);
+});
+
+// A8 to A10: where the injuries come from. Every BSD input below is the real extractor run over a real capture, not a hand-written shape.
+// Built outside a row, so a throw is caught here (the rows then go red on the wrong value) rather than stopping the file.
+const attempt = (f) => { try { return f(); } catch (e) { return { threw: String(e).split('\n')[0] }; } };
+const luReal = attempt(() => extractBsdUnavailable({ body: LFX.confirmed, bsdEventId: '5327' }));
+const luLost = attempt(() => extractBsdUnavailable({ body: null, bsdEventId: '5327' }));
+row('A8 a game BSD was not asked about is unchanged: the NBA fixture keeps ESPN\'s injuriesCount and its group, and the two BSD-only fields are null (not 0, not {})', () => {
+  assert.deepEqual(gio.context.injuriesCount, { away: 1, home: 0 });
+  assert.deepEqual([gio.context.suspensionsCount, gio.context.unavailablePlayers], [null, null]);
+  assert.deepEqual(gio.provenance.groups.injuries, { state: 'ok', source: 'espn_summary' });
+  assert.equal('bsd' in gio.provenance.sources, false);
+});
+row('A9 BSD\'s list ranks first for the injuries because it is the only source with names and suspensions, and ESPN\'s count is the answer only when BSD gave none: with both, the counts and the list are BSD\'s; with BSD lost, ESPN\'s count is served, the two BSD-only fields stay null and the group says BSD was asked and failed', () => {
+  const slateGame = { id: 'espn:1', espnEventId: '1', sport: 'soccer', league: 'EPL', state: 'final', start: '2026-12-13T14:00Z', home: { name: 'A' }, away: { name: 'B' } };
+  const contextRow = { id: 'X', away_team_id: '2', home_team_id: '17' };
+  const summaryResp = { gameInfo: {}, injuries: [{ team: { id: '2' }, injuries: [{ id: 'a' }, { id: 'b' }, { id: 'c' }] }] };
+  const both = assembleGioV1({ slateGame, contextRow, summaryResp, bsdLineups: luReal });
+  assert.deepEqual(both.context.injuriesCount, { away: 1, home: 3 });
+  assert.deepEqual(both.context.suspensionsCount, { away: 0, home: 1 });
+  assert.deepEqual(both.context.unavailablePlayers, CONFIRMED_PLAYERS);
+  assert.deepEqual(both.provenance.groups.injuries, { state: 'ok', source: 'bsd', lineupStatus: 'confirmed', beta: false });
+  const lost = assembleGioV1({ slateGame, contextRow, summaryResp, bsdLineups: luLost });
+  assert.deepEqual(lost.context.injuriesCount, { away: 3, home: 0 });
+  assert.deepEqual([lost.context.suspensionsCount, lost.context.unavailablePlayers], [null, null]);
+  assert.deepEqual(lost.provenance.groups.injuries, { state: 'ok', source: 'espn_summary', bsd: 'lineups_unavailable' });
+  const alone = assembleGioV1({ slateGame, contextRow, bsdLineups: luLost });
+  assert.deepEqual(alone.provenance.groups.injuries, { state: 'unavailable', source: null, bsd: 'lineups_unavailable' }, 'BSD asked and failed, ESPN not asked: unavailable, not not_attempted');
+  const unasked = assembleGioV1({ slateGame, contextRow });
+  assert.deepEqual(unasked.provenance.groups.injuries, { state: 'not_attempted', source: null });
+});
+row('A10 sources.bsd is ok when any BSD document supplied a value and unavailable when BSD was asked and supplied none, and absent when it was not asked: venue ok + lineups lost, venue lost + lineups ok, both lost, lineups lost alone, lineups ok alone, neither asked; and the uncounted and dropped counts reach the group only when above zero', () => {
+  const slateGame = { id: 'espn:1', espnEventId: '1', sport: 'soccer', state: 'final', home: { name: 'A' }, away: { name: 'B' } };
+  const venueOk = { venue: { name: 'N', city: 'C' }, reason: null };
+  const venueLost = { venue: null, reason: 'venue_empty' };
+  const src = (o) => assembleGioV1({ slateGame, ...o }).provenance.sources.bsd;
+  assert.deepEqual([src({ bsdVenue: venueOk, bsdLineups: luLost }), src({ bsdVenue: venueLost, bsdLineups: luReal }), src({ bsdVenue: venueLost, bsdLineups: luLost }), src({ bsdLineups: luLost }), src({ bsdLineups: luReal }), src({})],
+    ['ok', 'ok', 'unavailable', 'unavailable', 'ok', undefined]);
+  const odd = extractBsdUnavailable({ bsdEventId: '5327', body: withUnavailable([{ name: 'H1', status: 'doubtful', reason: 'a' }, { status: 'injured' }], [{ name: 'A1', status: 'injured', reason: 'b' }]) });
+  assert.deepEqual(assembleGioV1({ slateGame, bsdLineups: odd }).provenance.groups.injuries, { state: 'ok', source: 'bsd', lineupStatus: 'confirmed', beta: false, uncounted: 1, dropped: 1 });
 });
 
 // Y3: the same decision through the real route. The league's own V2_LEAGUES entry (the real one, read out of src/index.js) decides, ESPN's summary is a SIMULATED answer carrying only a
