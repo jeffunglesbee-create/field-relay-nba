@@ -1,0 +1,1006 @@
+{
+ "ranAt": "2026-12-16T19:26:27.148Z",
+ "thresholds": {
+  "MIN_DOCS": 10,
+  "MIN_AGREE": 5,
+  "MIN_AGREE_PER_SIDE": 2
+ },
+ "verdict": "HOLDS",
+ "lists": [
+  {
+   "day": "2026-11-26",
+   "status": 200,
+   "rows": 55,
+   "more_pages": false
+  },
+  {
+   "day": "2026-11-27",
+   "status": 200,
+   "rows": 58,
+   "more_pages": false
+  },
+  {
+   "day": "2026-11-28",
+   "status": 200,
+   "rows": 100,
+   "more_pages": true
+  },
+  {
+   "day": "2026-11-29",
+   "status": 200,
+   "rows": 100,
+   "more_pages": true
+  },
+  {
+   "day": "2026-11-30",
+   "status": 200,
+   "rows": 21,
+   "more_pages": false
+  },
+  {
+   "day": "2026-12-01",
+   "status": 200,
+   "rows": 64,
+   "more_pages": false
+  },
+  {
+   "day": "2026-12-02",
+   "status": 200,
+   "rows": 64,
+   "more_pages": false
+  },
+  {
+   "day": "2026-12-03",
+   "status": 200,
+   "rows": 45,
+   "more_pages": false
+  },
+  {
+   "day": "2026-12-04",
+   "status": 200,
+   "rows": 48,
+   "more_pages": false
+  },
+  {
+   "day": "2026-12-05",
+   "status": 200,
+   "rows": 100,
+   "more_pages": true
+  },
+  {
+   "day": "2026-12-06",
+   "status": 200,
+   "rows": 100,
+   "more_pages": true
+  },
+  {
+   "day": "2026-12-07",
+   "status": 200,
+   "rows": 30,
+   "more_pages": false
+  },
+  {
+   "day": "2026-12-08",
+   "status": 200,
+   "rows": 40,
+   "more_pages": false
+  },
+  {
+   "day": "2026-12-09",
+   "status": 200,
+   "rows": 50,
+   "more_pages": false
+  },
+  {
+   "day": "2026-12-10",
+   "status": 200,
+   "rows": 55,
+   "more_pages": false
+  },
+  {
+   "day": "2026-12-11",
+   "status": 200,
+   "rows": 51,
+   "more_pages": false
+  },
+  {
+   "day": "2026-12-12",
+   "status": 200,
+   "rows": 100,
+   "more_pages": true
+  },
+  {
+   "day": "2026-12-13",
+   "status": 200,
+   "rows": 100,
+   "more_pages": true
+  },
+  {
+   "day": "2026-12-14",
+   "status": 200,
+   "rows": 35,
+   "more_pages": false
+  },
+  {
+   "day": "2026-12-15",
+   "status": 200,
+   "rows": 18,
+   "more_pages": false
+  },
+  {
+   "day": "2026-12-16",
+   "status": 200,
+   "rows": 36,
+   "more_pages": false
+  }
+ ],
+ "leaguesChosen": [
+  {
+   "league": 80,
+   "events": 14,
+   "teams": 8,
+   "perTeam": 3.5
+  },
+  {
+   "league": 112,
+   "events": 19,
+   "teams": 12,
+   "perTeam": 3.17
+  },
+  {
+   "league": 17,
+   "events": 27,
+   "teams": 18,
+   "perTeam": 3
+  },
+  {
+   "league": 108,
+   "events": 28,
+   "teams": 20,
+   "perTeam": 2.8
+  }
+ ],
+ "lineupsOrientation": {
+  "agree": 57,
+  "swapped": 0,
+  "other": 0,
+  "missing": 0
+ },
+ "entries": {
+  "total": 92,
+  "agree": 53,
+  "contradict": 0,
+  "both": 0,
+  "undetermined": 39,
+  "bySide": {
+   "home": {
+    "agree": 26,
+    "contradict": 0,
+    "both": 0,
+    "undetermined": 25
+   },
+   "away": {
+    "agree": 27,
+    "contradict": 0,
+    "both": 0,
+    "undetermined": 14
+   }
+  },
+  "withoutPlayerId": 0
+ },
+ "swapControl": {
+  "held": true,
+  "contradictionsWhenSwapped": 53,
+  "agreementsWhenSwapped": 0
+ },
+ "perDoc": [
+  {
+   "eventId": 657146,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 656628,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 656629,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 656626,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 656627,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 656573,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 656572,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 655482,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 655481,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 655480,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 655479,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 655478,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 655475,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 655443,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654835,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654836,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654834,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654837,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654839,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654838,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654821,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654823,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654825,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654820,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654822,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654824,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654811,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654806,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654807,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654808,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654810,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654809,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 655657,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654229,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654228,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654348,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654227,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654226,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654225,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654347,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654222,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654346,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654345,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654221,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654220,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 642911,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654217,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654344,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654216,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654215,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654214,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654343,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654213,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654212,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654209,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654208,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  },
+  {
+   "eventId": 654207,
+   "status": 200,
+   "aboutThisEvent": true,
+   "orientation": "agree"
+  }
+ ],
+ "perEntry": [
+  {
+   "eventId": 657146,
+   "side": "home",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 657146,
+   "side": "home",
+   "verdict": "undetermined"
+  },
+  {
+   "eventId": 657146,
+   "side": "away",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 657146,
+   "side": "away",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 656628,
+   "side": "home",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 656628,
+   "side": "home",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 656628,
+   "side": "home",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 656628,
+   "side": "home",
+   "verdict": "undetermined"
+  },
+  {
+   "eventId": 656628,
+   "side": "home",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 656629,
+   "side": "home",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 656629,
+   "side": "home",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 656629,
+   "side": "home",
+   "verdict": "undetermined"
+  },
+  {
+   "eventId": 656629,
+   "side": "away",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 656629,
+   "side": "away",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 656629,
+   "side": "away",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 656629,
+   "side": "away",
+   "verdict": "undetermined"
+  },
+  {
+   "eventId": 656629,
+   "side": "away",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 656629,
+   "side": "away",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 656626,
+   "side": "home",
+   "verdict": "undetermined"
+  },
+  {
+   "eventId": 656626,
+   "side": "home",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 656626,
+   "side": "home",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 656626,
+   "side": "home",
+   "verdict": "undetermined"
+  },
+  {
+   "eventId": 656626,
+   "side": "home",
+   "verdict": "undetermined"
+  },
+  {
+   "eventId": 656626,
+   "side": "away",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 656626,
+   "side": "away",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 656627,
+   "side": "home",
+   "verdict": "undetermined"
+  },
+  {
+   "eventId": 656627,
+   "side": "home",
+   "verdict": "undetermined"
+  },
+  {
+   "eventId": 656627,
+   "side": "home",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 656627,
+   "side": "away",
+   "verdict": "undetermined"
+  },
+  {
+   "eventId": 656573,
+   "side": "away",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 656573,
+   "side": "away",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 656573,
+   "side": "away",
+   "verdict": "undetermined"
+  },
+  {
+   "eventId": 656573,
+   "side": "away",
+   "verdict": "undetermined"
+  },
+  {
+   "eventId": 656572,
+   "side": "home",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 656572,
+   "side": "home",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 656572,
+   "side": "home",
+   "verdict": "undetermined"
+  },
+  {
+   "eventId": 656572,
+   "side": "home",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 656572,
+   "side": "away",
+   "verdict": "undetermined"
+  },
+  {
+   "eventId": 656572,
+   "side": "away",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 655482,
+   "side": "home",
+   "verdict": "undetermined"
+  },
+  {
+   "eventId": 655482,
+   "side": "home",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 655482,
+   "side": "away",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 655482,
+   "side": "away",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 655482,
+   "side": "away",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 655482,
+   "side": "away",
+   "verdict": "undetermined"
+  },
+  {
+   "eventId": 655481,
+   "side": "home",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 655481,
+   "side": "away",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 655481,
+   "side": "away",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 655481,
+   "side": "away",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 655480,
+   "side": "home",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 655480,
+   "side": "home",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 655480,
+   "side": "home",
+   "verdict": "undetermined"
+  },
+  {
+   "eventId": 655480,
+   "side": "home",
+   "verdict": "undetermined"
+  },
+  {
+   "eventId": 655480,
+   "side": "home",
+   "verdict": "undetermined"
+  },
+  {
+   "eventId": 655480,
+   "side": "home",
+   "verdict": "undetermined"
+  },
+  {
+   "eventId": 655480,
+   "side": "away",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 655480,
+   "side": "away",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 655480,
+   "side": "away",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 655480,
+   "side": "away",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 655479,
+   "side": "home",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 655479,
+   "side": "home",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 655479,
+   "side": "away",
+   "verdict": "undetermined"
+  },
+  {
+   "eventId": 655478,
+   "side": "home",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 655478,
+   "side": "home",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 655478,
+   "side": "home",
+   "verdict": "undetermined"
+  },
+  {
+   "eventId": 655478,
+   "side": "home",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 655478,
+   "side": "home",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 655478,
+   "side": "away",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 655475,
+   "side": "home",
+   "verdict": "undetermined"
+  },
+  {
+   "eventId": 655475,
+   "side": "away",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 655475,
+   "side": "away",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 655443,
+   "side": "home",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 655443,
+   "side": "home",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 655443,
+   "side": "home",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 655443,
+   "side": "home",
+   "verdict": "undetermined"
+  },
+  {
+   "eventId": 655443,
+   "side": "away",
+   "verdict": "undetermined"
+  },
+  {
+   "eventId": 655443,
+   "side": "away",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 654836,
+   "side": "away",
+   "verdict": "undetermined"
+  },
+  {
+   "eventId": 654822,
+   "side": "home",
+   "verdict": "undetermined"
+  },
+  {
+   "eventId": 654807,
+   "side": "away",
+   "verdict": "undetermined"
+  },
+  {
+   "eventId": 654229,
+   "side": "away",
+   "verdict": "agree"
+  },
+  {
+   "eventId": 654229,
+   "side": "away",
+   "verdict": "undetermined"
+  },
+  {
+   "eventId": 654228,
+   "side": "home",
+   "verdict": "undetermined"
+  },
+  {
+   "eventId": 654225,
+   "side": "home",
+   "verdict": "undetermined"
+  },
+  {
+   "eventId": 654225,
+   "side": "away",
+   "verdict": "undetermined"
+  },
+  {
+   "eventId": 654347,
+   "side": "home",
+   "verdict": "undetermined"
+  },
+  {
+   "eventId": 654220,
+   "side": "home",
+   "verdict": "undetermined"
+  },
+  {
+   "eventId": 642911,
+   "side": "home",
+   "verdict": "undetermined"
+  },
+  {
+   "eventId": 654217,
+   "side": "home",
+   "verdict": "undetermined"
+  },
+  {
+   "eventId": 654216,
+   "side": "away",
+   "verdict": "undetermined"
+  },
+  {
+   "eventId": 654343,
+   "side": "away",
+   "verdict": "undetermined"
+  },
+  {
+   "eventId": 654209,
+   "side": "home",
+   "verdict": "undetermined"
+  }
+ ],
+ "negativeControlStatus": 404,
+ "rateHeaders": {},
+ "coverage": "events listed 1270 over 21 day(s) (first page of each, limit 100), finished 1181, usable (both team ids) 1181; 4 league(s) chosen; documents read 57 of 57 asked (200 and about the event); 38 team(s), 1 to 5 documents each (median 3); 92 unavailable entries, 53 determined (53 agree, 0 contradict), 0 seen for both teams, 39 never seen elsewhere; 79 calls of the budget 80",
+ "failures": []
+}

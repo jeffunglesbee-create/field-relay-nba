@@ -1,0 +1,11 @@
+bsd-unavailable-orientation 2026-12-16T19:26:27.148Z
+VERDICT: HOLDS (thresholds: 10 documents, 5 agreeing entries, 2 on each side, 0 contradictions, 0 swapped lineups)
+events listed 1270 over 21 day(s) (first page of each, limit 100), finished 1181, usable (both team ids) 1181; 4 league(s) chosen; documents read 57 of 57 asked (200 and about the event); 38 team(s), 1 to 5 documents each (median 3); 92 unavailable entries, 53 determined (53 agree, 0 contradict), 0 seen for both teams, 39 never seen elsewhere; 79 calls of the budget 80
+negative control HTTP 404; rate headers {}
+lists: 2026-11-26 HTTP 200 55 rows; 2026-11-27 HTTP 200 58 rows; 2026-11-28 HTTP 200 100 rows (more pages not read); 2026-11-29 HTTP 200 100 rows (more pages not read); 2026-11-30 HTTP 200 21 rows; 2026-12-01 HTTP 200 64 rows; 2026-12-02 HTTP 200 64 rows; 2026-12-03 HTTP 200 45 rows; 2026-12-04 HTTP 200 48 rows; 2026-12-05 HTTP 200 100 rows (more pages not read); 2026-12-06 HTTP 200 100 rows (more pages not read); 2026-12-07 HTTP 200 30 rows; 2026-12-08 HTTP 200 40 rows; 2026-12-09 HTTP 200 50 rows; 2026-12-10 HTTP 200 55 rows; 2026-12-11 HTTP 200 51 rows; 2026-12-12 HTTP 200 100 rows (more pages not read); 2026-12-13 HTTP 200 100 rows (more pages not read); 2026-12-14 HTTP 200 35 rows; 2026-12-15 HTTP 200 18 rows; 2026-12-16 HTTP 200 36 rows
+leagues: [{"league":80,"events":14,"teams":8,"perTeam":3.5},{"league":112,"events":19,"teams":12,"perTeam":3.17},{"league":17,"events":27,"teams":18,"perTeam":3},{"league":108,"events":28,"teams":20,"perTeam":2.8}]
+premise A, lineups orientation (lineups.home.team_id = the event's home_team_id): {"agree":57,"swapped":0,"other":0,"missing":0}
+premise B, unavailable orientation: total 92; agree 53, contradict 0, both 0, undetermined 39; home {"agree":26,"contradict":0,"both":0,"undetermined":25}; away {"agree":27,"contradict":0,"both":0,"undetermined":14}; entries with no player id 0
+swap control: held (swapped: 53 contradictions, 0 agreements)
+
+controls held
