@@ -1,21 +1,20 @@
 
-=== 2026-12-14 — 23 row(s) across regular+postseason
+=== 2026-12-15 — 20 row(s) across regular+postseason
   sport label            rows  opening  closing  draw   seq  untimed  outOfOrder
-  EPL                       1        1        1     1     1        0           0
-  La Liga                   1        1        1     1     1        0           0
-  NBA                      11       11       11     0    11        0           0
-  NFL                       1        1        0     0     0        0           0
-  NHL                       6        5        5     0     5        0           0
-  Serie A                   2        2        2     2     2        0           0
-  golf                      1        0        0     0     0        0           0
+  CFB                       2        2        1     0     1        0           0
+  EFL Cup                   1        0        0     0     0        0           0
+  EFL League One            3        3        3     3     3        0           0
+  EFL League Two            1        1        1     1     1        0           0
+  NBA                       2        2        1     0     1        0           0
+  NHL                      11       11       11     0    11        0           0
 
-  of 20 closing snapshot(s): 20 a verified sequence, 0 unverifiable, 0 out of order
+  of 17 closing snapshot(s): 17 a verified sequence, 0 unverifiable, 0 out of order
 
-  one real opening_odds payload: {"source":"draftkings","captured_at":"2026-12-14T10:00:47.565Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":370,"away":-130,"draw":270}}
+  one real opening_odds payload: {"source":"draftkings","captured_at":"2026-12-15T10:00:39.961Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":-198,"away":164},"spread":{"home":-4,"away":4,"homePrice":-110,
 
-  checked 7 distinct sport label(s) on this date — every label present, not a sample
+  checked 6 distinct sport label(s) on this date — every label present, not a sample
 
-=== 2026-12-15 — 0 row(s) across regular+postseason
+=== 2026-12-16 — 0 row(s) across regular+postseason
   sport label            rows  opening  closing  draw   seq  untimed  outOfOrder
 
   of 0 closing snapshot(s): 0 a verified sequence, 0 unverifiable, 0 out of order
