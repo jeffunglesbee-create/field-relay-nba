@@ -2,7 +2,7 @@
 
 Handoff: "Claude Code Handoff — GIO Source Resilience and Sport-Independent Game Identity" (2026-12-15). Phase 1 is `outbox/cc-session-2026-12-15-gio-source-resilience-findings.md`, Phase 2 is `outbox/cc-session-2026-12-15-gio-source-resilience-phase2.md`. Owner orders for this phase, answering "Do you want me to build Phase 3 locally now, the soccer fallback using BSD ... with ESPN preferred and the push held for your yes?": "Yes, build Phase 3 locally", then, mid-build, "And yes on push". The push is read as approval to push this phase to relay `main` once the gates pass, which deploys the Worker; the byte-identical client `CONTRACTS.md` copy (Rule 86) goes to jubilant-bassoon `main` with it.
 
-**Status: BUILT, TESTED, gate pass recorded in section 6. Push, deploy and the live soccer read are recorded in section 12 as they happen.** The only field BSD fills is the venue's name and city. Nothing else is read from BSD, and the reasons are in section 3.
+**Status: BUILT, TESTED (gate pass in section 6), PUSHED, DEPLOYED (run 49677341598, 2026-12-16 00:22:50Z) and READ LIVE on the normal path (run 49683003176, `ok: true`, 3 of 3 stored ids; section 12). The BSD fallback itself is tested over real BSD bodies with a SIMULATED ESPN refusal, not read live.** The only field BSD fills is the venue's name and city. Nothing else is read from BSD, and the reasons are in section 3.
 
 Labels: **VERIFIED** (a command's output, cited), **READ** (source or record at the cited place, not executed), **SIMULATED** (a mock answering as a failing upstream would), **NOT VERIFIED** (said so, with what would verify it).
 
@@ -84,7 +84,7 @@ Defects in how I ran the gates, recorded under Rule 77 (the change's code was no
 
 ## 8. What was NOT done, and what unblocks it (Rule 74)
 
-1. **The live soccer read with ESPN deliberately unavailable.** ESPN refusing is SIMULATED in S6. A live read with ESPN left out needs a Worker-side switch that does not exist; adding one is an owner decision (it would be a debug path in a production route), so it is proposed, not built. What IS verifiable live without it: the normal path, a soccer game read from the deployed relay, which must answer `identity.bsd: 'archive_stored'`, `providerIds.bsd` a numeric string, no `sources.bsd`, and the venue from `espn_summary`. That read is section 12's task.
+1. **The live soccer read with ESPN deliberately unavailable.** ESPN refusing is SIMULATED in S6. A live read with ESPN left out needs a Worker-side switch that does not exist; adding one is an owner decision (it would be a debug path in a production route), so it is proposed, not built. What IS verifiable live without it: the normal path, a soccer game read from the deployed relay, which must answer `identity.bsd: 'archive_stored'`, `providerIds.bsd` a numeric string, no `sources.bsd`, and the venue from `espn_summary`. That read is section 12.1 (done, run 49683003176).
 2. **`unavailable_players` as `injuriesCount`:** owner decision 5.3. Unblocked by an owner answer; the field stays `null` with group state `unavailable` until then.
 3. **BSD broadcasts:** `/bsd/.../broadcasts` was not probed here; unblocked by a probe (the workflow `bsd-broadcasts-probe.yml` exists).
 4. **`venue.indoor` for football, widening `espnSummaryAllowed`, the NHL slate past `scoreboard/now`, BSD odds refusal's reach over `market`:** open owner items from Phase 1, unchanged.
@@ -94,19 +94,46 @@ Defects in how I ran the gates, recorded under Rule 77 (the change's code was no
 
 - **Relay contract:** `GET /v2/gio?sport&date&event`, `field.gio.v1`, adds `identity.bsd`, `identity.providerIds.bsd`, `provenance.sources.bsd` (only when BSD was asked), `provenance.groups.venue.bsd` and the `bsd` form of `conflict`; `CONTRACTS.md` updated, the client copy byte-identical.
 - **Consumers (READ 2026-12-15):** `prototype.html` reads `provenance.sources.slate|context|summary` by name; the lab's checks read `sources.slate|context|summary` by name and `sources` as one object; none enumerates keys, so the added keys change none of them. `identity.providerIds` gained a key the Phase 2 consumers do not read.
-- **Integration status:** relay side BUILT and TESTED; end to end (data source, relay, client, DOM) is VERIFIED for the relay half only after section 12; the client renders none of the new fields (its consumer is out of scope until the contract is stable).
+- **Integration status:** relay side BUILT and TESTED; end to end (data source, relay, client, DOM) is VERIFIED for the relay half on the normal soccer path (section 12.1); the client renders none of the new fields (its consumer is out of scope until the contract is stable).
 
 ## 10. Phase 3 against the handoff's workstreams (existing / implemented / tested / live-verified / deployed)
 
 | workstream | existing | implemented | tested (here) | live-verified | deployed |
 |---|---|---|---|---|---|
-| A, identity lookup | NHL twin (Phase 2) | `identity.bsd`, the id read off the archive row | S1, S6 to S9, S12 to S14 | after section 12 | after section 12 |
+| A, identity lookup | NHL twin (Phase 2) | `identity.bsd`, the id read off the archive row | S1, S6 to S9, S12 to S14 | yes, 3 of 3 stored ids read `archive_stored` (section 12.1) | yes, run 49677341598 |
 | B, NHL adapter | Phase 2 | unchanged | unchanged | Phase 2 | Phase 2 |
-| C, BSD soccer fallback | `bsd-game-join.js`, archive `bsd_event_id` | `gio-bsd.js`, wiring, venue only | 29 new rows, 29 new mutations | NOT YET (section 8.1 and 12) | after section 12 |
-| D, provenance semantics | Phase 2 groups | `sources.bsd`, `groups.venue.bsd`, `conflict` for BSD | S6 to S11, A6, A7 | after section 12 | after section 12 |
+| C, BSD soccer fallback | `bsd-game-join.js`, archive `bsd_event_id` | `gio-bsd.js`, wiring, venue only | 29 new rows, 29 new mutations | NO: ESPN answered on all 3 reads, so BSD was correctly not asked; the fallback is tested only (section 12.1, 8.1) | yes, run 49677341598 |
+| D, provenance semantics | Phase 2 groups | `sources.bsd`, `groups.venue.bsd`, `conflict` for BSD | S6 to S11, A6, A7 | the normal-path half: groups complete, no zero, every venue has a named source, no `sources.bsd` when ESPN answered (section 12.1); the BSD-asked half NOT | yes, run 49677341598 |
 
 ## 11. Run log (artifacts)
 
 - `bsd-gio-fixture-capture.yml` run 49660851193, artifact `outbox/fixture-bsd-gio-20261215T221456Z.json` and `.txt`.
 - `outbox/fixture-archive-soccer-rows-2026-12-13-15.json` (25 rows, D1 read 2026-12-15).
 - `outbox/bsd-gio-fields-20261215T175542Z.{json,txt}` (the field probe the design was written from).
+
+## 12. Push, deploy and live read (recorded 2026-12-16)
+
+### 12.1 Push, deploy, and the live soccer read (Rule 89, artifacts named)
+
+- **Pushed** to `main` 2026-12-15 about 23:48Z: `f6e8cea` (`feat:`, `src/gio-bsd.js`, `src/gio-v1.js`, one line of `src/index.js`, `scripts/check-gio-v1.mjs`), `123a191` (`ci:`, the soccer live verifier, its mutation script, its dispatch-only workflow), `28ada9e` (`docs:`, `CONTRACTS.md`, the CC-CMD section 10, this document, HANDOFF). The client copy of `CONTRACTS.md` is jubilant-bassoon `03d0108`, byte-identical (Rule 86). Branch `main`, no PR.
+- **Deployed (VERIFIED):** `deploy.yml` run 49677341598, success 2026-12-16 00:22:50Z; its steps "Deploy to Cloudflare Workers", "Deploy gate" and "the routes this deploy touched still answer" and its `verify` job are success.
+- **Live read (VERIFIED, runner):** `v2-gio-soccer-live-verify.yml` run 49683003176, success; artifact `outbox/v2-gio-soccer-live-verify-latest.json` (bot commit `ed9660d`), `checkedAt` 2026-12-16T00:24:29Z, `ok: true`, 14 of 14 checks true. **Coverage, as the artifact prints it:** read 3 covered slates and 3 GIOs of final games (3 with a stored BSD id), 6 control slates and 0 control GIOs. **There was no control game on the three days, so `every_control_read_ok` is vacuous.** The 3 reads:
+
+| sport | ESPN id | `identity.bsd` | `providerIds.bsd` | venue | venue group |
+|---|---|---|---|---|---|
+| epl | 401879205 | `archive_stored` | 642951 | The MKM Stadium, Hull | `ok`, name and city from `espn_summary` |
+| laliga | 401882772 | `archive_stored` | 215673 | RCDE Stadium, Barcelona | `ok`, name and city from `espn_summary` |
+| seriea | 401875032 | `archive_stored` | 210197 | New Balance Arena, Bergamo | `ok`, name and city from `espn_summary` |
+
+  In all three `provenance.sources` is `{slate, context, summary: ok}` with no `bsd` key: ESPN answered, so BSD was not asked, as designed (the check `every_read_bsd_not_asked_when_espn_answered` is true over a body that is a GIO, not over a refusal). `venue.indoor` is `null` on all three (football: open item, section 8.4).
+- **What this does and does not show (Rule 100).** It shows the deployed route returns the new identity fields from the archive row on a real soccer game, the soccer summary answers with name and city on 3 of 3 (the lab sweep gave 18 of 18), and no BSD call is made when ESPN answers. It does NOT show that the fallback works when ESPN is empty: that is covered by `check-gio-v1.mjs` over real BSD bodies with ESPN refused by a mock (SIMULATED), and the live proof needs the owner decision of section 8.1. It does not show the real edge cache holding a BSD answer for 300 s.
+- **Premise tried and held:** "a soccer game ESPN answers for costs no BSD call." One command refuted-or-held it: the artifact's `sources` has no `bsd` key on 3 of 3 reads. A game read twice would be needed to show cache reuse, and none was read twice.
+
+### 12.2 Checks that ran on the pushed commits
+
+- Relay Repo guards run 49677341529 on `28ada9e`: success (about 39 minutes). `CONTRACTS.md identity check`: success on the relay (run 49677341527) and the client (run 49677332979). Workflow YAML gate, Outbox-to-Drive, cbb archive: success. The guards step that needs `RELAY_SHARED_SECRET` ran in CI, where the secret exists; locally only its self-test ran (section 6.1).
+- Client "Smoke Test + Live Verify" run 49677333088 on `03d0108` failed in "Browser runtime tests (Playwright)": one test, F10 (`?debug=1` panel renders without error), 37 of 38 passed. The error is the page's own console: a fetch to `api.github.com/.../actions/runs?per_page=3` "blocked by CORS policy: Permission was denied for this request to access the `loopback` address space" (the debug panel's CI-status fetch). The commit changes `CONTRACTS.md` only, so it cannot have touched the page; the same commit class on `8634d5f` was green. The failed job was re-run (attempt 2); its result is in 12.3.
+
+### 12.3 Result of the client re-run
+
+Re-run (attempt 2) of run 49677333088: success, all jobs green, 38 of 38 passed with 1 flaky. F10 failed its first try again, this time with `page.goto: Timeout 30000ms exceeded` on the live URL `?debug=1` (31.1 s), then passed on its retry (2.4 s). So F10 failed three of four tries across the two attempts, with two different errors (the loopback CORS denial, a navigation timeout), and passed the fourth. Both are the browser's view of the live deployed client from a runner. **Cause: NOT identified.** What is established: `CONTRACTS.md` is the only file `03d0108` changes, the test and the page are untouched by this session (`git log` for `field_browser.test.js` shows no commit of this session), and the debug panel's fetch is `RUNS_URL` in `src/legacy/field.js` (`api.github.com/.../actions/runs?per_page=3`). What is not: why Chrome on the runner called `api.github.com` a loopback address, or how often F10 is flaky (no count was taken). That is a client test-infrastructure question; it is recorded here and not worked around (no skip, no quarantine).
