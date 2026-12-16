@@ -1,0 +1,791 @@
+{
+ "ranAt": "2026-12-16T17:21:56.951Z",
+ "lists": [
+  {
+   "day": "2026-12-15",
+   "status": 200,
+   "rows": 18,
+   "more_pages": false
+  },
+  {
+   "day": "2026-12-16",
+   "status": 200,
+   "rows": 36,
+   "more_pages": false
+  },
+  {
+   "day": "2026-12-17",
+   "status": 200,
+   "rows": 31,
+   "more_pages": false
+  }
+ ],
+ "available": {
+  "pre-match": 55,
+  "finished": 23,
+  "other": 7
+ },
+ "perEvent": [
+  {
+   "eventId": 655520,
+   "state": "pre-match",
+   "league": 92,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "predicted"
+  },
+  {
+   "eventId": 656656,
+   "state": "pre-match",
+   "league": 41,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "predicted"
+  },
+  {
+   "eventId": 656431,
+   "state": "pre-match",
+   "league": 120,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "predicted"
+  },
+  {
+   "eventId": 649359,
+   "state": "pre-match",
+   "league": 40,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "predicted"
+  },
+  {
+   "eventId": 604421,
+   "state": "pre-match",
+   "league": 42,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "predicted"
+  },
+  {
+   "eventId": 656669,
+   "state": "pre-match",
+   "league": 25,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "predicted"
+  },
+  {
+   "eventId": 655509,
+   "state": "pre-match",
+   "league": 97,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "predicted"
+  },
+  {
+   "eventId": 655461,
+   "state": "pre-match",
+   "league": 36,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "predicted"
+  },
+  {
+   "eventId": 601419,
+   "state": "pre-match",
+   "league": 83,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "predicted"
+  },
+  {
+   "eventId": 224775,
+   "state": "pre-match",
+   "league": 87,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "predicted"
+  },
+  {
+   "eventId": 654231,
+   "state": "pre-match",
+   "league": 17,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "predicted"
+  },
+  {
+   "eventId": 656729,
+   "state": "pre-match",
+   "league": 107,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "predicted"
+  },
+  {
+   "eventId": 657147,
+   "state": "pre-match",
+   "league": 80,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "predicted"
+  },
+  {
+   "eventId": 655519,
+   "state": "pre-match",
+   "league": 92,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "confirmed"
+  },
+  {
+   "eventId": 656655,
+   "state": "pre-match",
+   "league": 41,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "predicted"
+  },
+  {
+   "eventId": 656430,
+   "state": "pre-match",
+   "league": 120,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "predicted"
+  },
+  {
+   "eventId": 649360,
+   "state": "pre-match",
+   "league": 40,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "predicted"
+  },
+  {
+   "eventId": 656670,
+   "state": "pre-match",
+   "league": 25,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "predicted"
+  },
+  {
+   "eventId": 601415,
+   "state": "pre-match",
+   "league": 83,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "predicted"
+  },
+  {
+   "eventId": 654230,
+   "state": "pre-match",
+   "league": 17,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "predicted"
+  },
+  {
+   "eventId": 655585,
+   "state": "pre-match",
+   "league": 92,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "predicted"
+  },
+  {
+   "eventId": 656654,
+   "state": "pre-match",
+   "league": 41,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "predicted"
+  },
+  {
+   "eventId": 656429,
+   "state": "pre-match",
+   "league": 120,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "predicted"
+  },
+  {
+   "eventId": 649768,
+   "state": "pre-match",
+   "league": 40,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "predicted"
+  },
+  {
+   "eventId": 601398,
+   "state": "pre-match",
+   "league": 83,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "predicted"
+  },
+  {
+   "eventId": 656648,
+   "state": "finished",
+   "league": 41,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "confirmed"
+  },
+  {
+   "eventId": 649358,
+   "state": "finished",
+   "league": 40,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "confirmed"
+  },
+  {
+   "eventId": 604410,
+   "state": "finished",
+   "league": 42,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "confirmed"
+  },
+  {
+   "eventId": 649888,
+   "state": "finished",
+   "league": 86,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "confirmed"
+  },
+  {
+   "eventId": 606188,
+   "state": "finished",
+   "league": 87,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "confirmed"
+  },
+  {
+   "eventId": 654227,
+   "state": "finished",
+   "league": 17,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "confirmed"
+  },
+  {
+   "eventId": 375424,
+   "state": "finished",
+   "league": 88,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "confirmed"
+  },
+  {
+   "eventId": 604401,
+   "state": "finished",
+   "league": 98,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "unavailable"
+  },
+  {
+   "eventId": 607445,
+   "state": "finished",
+   "league": 104,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "confirmed"
+  },
+  {
+   "eventId": 656296,
+   "state": "finished",
+   "league": 118,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "confirmed"
+  },
+  {
+   "eventId": 655521,
+   "state": "finished",
+   "league": 92,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "confirmed"
+  },
+  {
+   "eventId": 212342,
+   "state": "finished",
+   "league": 49,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "confirmed"
+  },
+  {
+   "eventId": 657148,
+   "state": "finished",
+   "league": 81,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "confirmed"
+  },
+  {
+   "eventId": 656647,
+   "state": "finished",
+   "league": 41,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "confirmed"
+  },
+  {
+   "eventId": 649366,
+   "state": "finished",
+   "league": 86,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "confirmed"
+  },
+  {
+   "eventId": 654226,
+   "state": "finished",
+   "league": 17,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "confirmed"
+  },
+  {
+   "eventId": 212341,
+   "state": "finished",
+   "league": 49,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "confirmed"
+  },
+  {
+   "eventId": 656646,
+   "state": "finished",
+   "league": 41,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "confirmed"
+  },
+  {
+   "eventId": 604471,
+   "state": "finished",
+   "league": 86,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "confirmed"
+  },
+  {
+   "eventId": 654228,
+   "state": "finished",
+   "league": 17,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "confirmed"
+  },
+  {
+   "eventId": 656645,
+   "state": "finished",
+   "league": 41,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "confirmed"
+  },
+  {
+   "eventId": 654348,
+   "state": "finished",
+   "league": 17,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "confirmed"
+  },
+  {
+   "eventId": 656644,
+   "state": "finished",
+   "league": 41,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "confirmed"
+  },
+  {
+   "eventId": 649791,
+   "state": "other:postponed",
+   "league": 91,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "predicted"
+  },
+  {
+   "eventId": 649916,
+   "state": "other:1st_half",
+   "league": 24,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "confirmed"
+  },
+  {
+   "eventId": 654229,
+   "state": "other:2nd_half",
+   "league": 17,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "confirmed"
+  },
+  {
+   "eventId": 604283,
+   "state": "other:2nd_half",
+   "league": 98,
+   "status": 200,
+   "aboutThisEvent": true,
+   "lineup_status": "unavailable"
+  }
+ ],
+ "values": {
+  "events_read": 52,
+  "events_with_entries": 29,
+  "events_with_a_container_and_no_entry": 21,
+  "events_without_a_container": 2,
+  "entries_total": 128,
+  "malformed_entries": 0,
+  "side_containers": {
+   "home:array": 50,
+   "away:array": 50
+  },
+  "by_state": {
+   "pre-match": {
+    "events": 25,
+    "events_with_entries": 18,
+    "entries": 78
+   },
+   "finished": {
+    "events": 23,
+    "events_with_entries": 9,
+    "entries": 46
+   },
+   "other:postponed": {
+    "events": 1,
+    "events_with_entries": 0,
+    "entries": 0
+   },
+   "other:1st_half": {
+    "events": 1,
+    "events_with_entries": 1,
+    "entries": 2
+   },
+   "other:2nd_half": {
+    "events": 2,
+    "events_with_entries": 1,
+    "entries": 2
+   }
+  },
+  "status": {
+   "distinct": 2,
+   "values": [
+    {
+     "value": "injured",
+     "count": 124
+    },
+    {
+     "value": "suspended",
+     "count": 4
+    }
+   ],
+   "other_distinct": 0,
+   "other_count": 0
+  },
+  "reason": {
+   "distinct": 32,
+   "values": [
+    {
+     "value": "Muscle Injury",
+     "count": 31
+    },
+    {
+     "value": "Cruciate Ligament Injury",
+     "count": 15
+    },
+    {
+     "value": "Hamstring Injury",
+     "count": 14
+    },
+    {
+     "value": "Knee Injury",
+     "count": 9
+    },
+    {
+     "value": "Thigh Injury",
+     "count": 7
+    },
+    {
+     "value": "Unknown",
+     "count": 7
+    },
+    {
+     "value": "Ankle Injury",
+     "count": 5
+    },
+    {
+     "value": "Calf Injury",
+     "count": 5
+    },
+    {
+     "value": "Achilles Tendon Injury",
+     "count": 3
+    },
+    {
+     "value": "Physical Discomfort",
+     "count": 3
+    },
+    {
+     "value": "Back Injury",
+     "count": 2
+    },
+    {
+     "value": "Broken Leg",
+     "count": 2
+    },
+    {
+     "value": "Knock Injury",
+     "count": 2
+    },
+    {
+     "value": "Leg Injury",
+     "count": 2
+    },
+    {
+     "value": "Ligament Injury",
+     "count": 2
+    },
+    {
+     "value": "red_card_suspension",
+     "count": 2
+    },
+    {
+     "value": "yellow_card_accumulation_suspension",
+     "count": 2
+    },
+    {
+     "value": "<empty>",
+     "count": 1
+    },
+    {
+     "value": "Anterior Cruciate Ligament",
+     "count": 1
+    },
+    {
+     "value": "Appendicitis",
+     "count": 1
+    },
+    {
+     "value": "Broken Collarbone",
+     "count": 1
+    },
+    {
+     "value": "Broken Foot",
+     "count": 1
+    },
+    {
+     "value": "Broken Hand",
+     "count": 1
+    },
+    {
+     "value": "Broken Rib",
+     "count": 1
+    },
+    {
+     "value": "Dislocated Shoulder",
+     "count": 1
+    },
+    {
+     "value": "Finger Injury",
+     "count": 1
+    },
+    {
+     "value": "Foot Injury",
+     "count": 1
+    },
+    {
+     "value": "Groin Injury",
+     "count": 1
+    },
+    {
+     "value": "Heel Injury",
+     "count": 1
+    },
+    {
+     "value": "Overload",
+     "count": 1
+    },
+    {
+     "value": "Pulled Muscle",
+     "count": 1
+    },
+    {
+     "value": "other",
+     "count": 1
+    }
+   ],
+   "other_distinct": 0,
+   "other_count": 0
+  },
+  "pairs": {
+   "distinct": 32,
+   "values": [
+    {
+     "value": "injured | Muscle Injury",
+     "count": 31
+    },
+    {
+     "value": "injured | Cruciate Ligament Injury",
+     "count": 15
+    },
+    {
+     "value": "injured | Hamstring Injury",
+     "count": 14
+    },
+    {
+     "value": "injured | Knee Injury",
+     "count": 9
+    },
+    {
+     "value": "injured | Thigh Injury",
+     "count": 7
+    },
+    {
+     "value": "injured | Unknown",
+     "count": 7
+    },
+    {
+     "value": "injured | Ankle Injury",
+     "count": 5
+    },
+    {
+     "value": "injured | Calf Injury",
+     "count": 5
+    },
+    {
+     "value": "injured | Achilles Tendon Injury",
+     "count": 3
+    },
+    {
+     "value": "injured | Physical Discomfort",
+     "count": 3
+    },
+    {
+     "value": "injured | Back Injury",
+     "count": 2
+    },
+    {
+     "value": "injured | Broken Leg",
+     "count": 2
+    },
+    {
+     "value": "injured | Knock Injury",
+     "count": 2
+    },
+    {
+     "value": "injured | Leg Injury",
+     "count": 2
+    },
+    {
+     "value": "injured | Ligament Injury",
+     "count": 2
+    },
+    {
+     "value": "suspended | red_card_suspension",
+     "count": 2
+    },
+    {
+     "value": "suspended | yellow_card_accumulation_suspension",
+     "count": 2
+    },
+    {
+     "value": "injured | <empty>",
+     "count": 1
+    },
+    {
+     "value": "injured | Anterior Cruciate Ligament",
+     "count": 1
+    },
+    {
+     "value": "injured | Appendicitis",
+     "count": 1
+    },
+    {
+     "value": "injured | Broken Collarbone",
+     "count": 1
+    },
+    {
+     "value": "injured | Broken Foot",
+     "count": 1
+    },
+    {
+     "value": "injured | Broken Hand",
+     "count": 1
+    },
+    {
+     "value": "injured | Broken Rib",
+     "count": 1
+    },
+    {
+     "value": "injured | Dislocated Shoulder",
+     "count": 1
+    },
+    {
+     "value": "injured | Finger Injury",
+     "count": 1
+    },
+    {
+     "value": "injured | Foot Injury",
+     "count": 1
+    },
+    {
+     "value": "injured | Groin Injury",
+     "count": 1
+    },
+    {
+     "value": "injured | Heel Injury",
+     "count": 1
+    },
+    {
+     "value": "injured | Overload",
+     "count": 1
+    },
+    {
+     "value": "injured | Pulled Muscle",
+     "count": 1
+    },
+    {
+     "value": "injured | other",
+     "count": 1
+    }
+   ],
+   "other_distinct": 0,
+   "other_count": 0
+  },
+  "entry_key_sets": {
+   "id,name,reason,short_name,status": 128
+  },
+  "note": "tallies are over every entry in the sampled answers; a value's meaning is read by a person, not by this script"
+ },
+ "reason_rate_all_states": {
+  "events_with_a_list": 50,
+  "events_without_a_list": 2,
+  "players_total": 128,
+  "players_carrying_a_reason_KEY": 128,
+  "players_with_a_NON_NULL_reason": 127,
+  "non_null_reason_rate": 0.9922,
+  "rate_denominator": 128,
+  "container_shapes_seen": [
+   "away,home"
+  ],
+  "note": "rate is over named players across the sampled events"
+ },
+ "negativeControlStatus": 404,
+ "rateHeaders": {},
+ "coverage": "events listed 85 across 3 day(s) (first page of each, limit 100); sampled 52 (pre-match 25 of 55, finished 23 of 23, other 4 of 7) across 22 of 22 league(s) listed; lineups answered 200 for 52 of 52; 128 unavailable entries in 29 of 52 answers; calls made 56 of the budget 60",
+ "failures": []
+}

@@ -1,0 +1,82 @@
+bsd-unavailable-values 2026-12-16T17:21:56.951Z
+events listed 85 across 3 day(s) (first page of each, limit 100); sampled 52 (pre-match 25 of 55, finished 23 of 23, other 4 of 7) across 22 of 22 league(s) listed; lineups answered 200 for 52 of 52; 128 unavailable entries in 29 of 52 answers; calls made 56 of the budget 60
+negative control HTTP 404; rate headers {}
+lists: 2026-12-15 HTTP 200 18 rows; 2026-12-16 HTTP 200 36 rows; 2026-12-17 HTTP 200 31 rows
+by state: {"pre-match":{"events":25,"events_with_entries":18,"entries":78},"finished":{"events":23,"events_with_entries":9,"entries":46},"other:postponed":{"events":1,"events_with_entries":0,"entries":0},"other:1st_half":{"events":1,"events_with_entries":1,"entries":2},"other:2nd_half":{"events":2,"events_with_entries":1,"entries":2}}
+containers: {"home:array":50,"away:array":50}; entry key sets: {"id,name,reason,short_name,status":128}; malformed 0
+events with entries 29, with a container and no entry 21, without a container 2
+tallies are over every entry in the sampled answers; a value's meaning is read by a person, not by this script
+
+STATUS: 2 distinct value(s)
+    124  injured
+      4  suspended
+
+REASON: 32 distinct value(s)
+     31  Muscle Injury
+     15  Cruciate Ligament Injury
+     14  Hamstring Injury
+      9  Knee Injury
+      7  Thigh Injury
+      7  Unknown
+      5  Ankle Injury
+      5  Calf Injury
+      3  Achilles Tendon Injury
+      3  Physical Discomfort
+      2  Back Injury
+      2  Broken Leg
+      2  Knock Injury
+      2  Leg Injury
+      2  Ligament Injury
+      2  red_card_suspension
+      2  yellow_card_accumulation_suspension
+      1  <empty>
+      1  Anterior Cruciate Ligament
+      1  Appendicitis
+      1  Broken Collarbone
+      1  Broken Foot
+      1  Broken Hand
+      1  Broken Rib
+      1  Dislocated Shoulder
+      1  Finger Injury
+      1  Foot Injury
+      1  Groin Injury
+      1  Heel Injury
+      1  Overload
+      1  Pulled Muscle
+      1  other
+
+STATUS | REASON: 32 distinct value(s)
+     31  injured | Muscle Injury
+     15  injured | Cruciate Ligament Injury
+     14  injured | Hamstring Injury
+      9  injured | Knee Injury
+      7  injured | Thigh Injury
+      7  injured | Unknown
+      5  injured | Ankle Injury
+      5  injured | Calf Injury
+      3  injured | Achilles Tendon Injury
+      3  injured | Physical Discomfort
+      2  injured | Back Injury
+      2  injured | Broken Leg
+      2  injured | Knock Injury
+      2  injured | Leg Injury
+      2  injured | Ligament Injury
+      2  suspended | red_card_suspension
+      2  suspended | yellow_card_accumulation_suspension
+      1  injured | <empty>
+      1  injured | Anterior Cruciate Ligament
+      1  injured | Appendicitis
+      1  injured | Broken Collarbone
+      1  injured | Broken Foot
+      1  injured | Broken Hand
+      1  injured | Broken Rib
+      1  injured | Dislocated Shoulder
+      1  injured | Finger Injury
+      1  injured | Foot Injury
+      1  injured | Groin Injury
+      1  injured | Heel Injury
+      1  injured | Overload
+      1  injured | Pulled Muscle
+      1  injured | other
+
+controls held
