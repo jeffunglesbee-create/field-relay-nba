@@ -1,0 +1,60 @@
+name: BSD unavailable_players values probe
+
+# What do the VALUES of BSD's `unavailable_players[].status` and `.reason` say, so the owner can decide whether the list may stand for `context.injuriesCount` for soccer
+# (decision 5.3 of outbox/cc-session-2026-12-15-gio-source-resilience-findings.md; docs/CC-CMD-2026-12-14-v2-gio-route.md section 12)? PROBE ONLY: nothing ships from this
+# workflow, and the script records no player name or id. Builds on bsd-lineups-probe.mjs (counted `reason` null or not-null over 3 events and got no entry at all) and
+# bsd-gio-fields-probe.mjs (read the keys, not the values).
+# CI because the sandbox cannot reach sports.bzzoiro.com and BSD_API_TOKEN lives here as a secret (same reason as bsd-gio-fields-probe.yml). 58 calls at about 6 a second
+# against BSD's documented 10 a second per IP; the hard cap is 60 (scripts/bsd-unavailable-values-probe.mjs BUDGET) and a plan over it throws before a call is made.
+# The run's controls (a lineups answer that is 200 and about the event asked; a nonexistent event that does not answer 200; at least one entry read) fail the step when broken.
+# DISPATCH ONLY, no schedule.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bsd-unavailable-values-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+
+      - name: The probe can still fail (self-test, then the mutations of it)
+        run: |
+          node scripts/bsd-unavailable-values-probe.mjs --self-test
+          node scripts/mutate-bsd-unavailable-values-probe.mjs
+
+      - name: Read the lineups of a sample of events and tally the values
+        id: probe
+        continue-on-error: true
+        env:
+          BSD_API_TOKEN: ${{ secrets.BSD_API_TOKEN }}
+        run: |
+          stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+          node scripts/bsd-unavailable-values-probe.mjs --live --require-players --out "outbox/bsd-unavailable-values-${stamp}"
+          cat "outbox/bsd-unavailable-values-${stamp}.txt" >> "$GITHUB_STEP_SUMMARY"
+
+      # The repo's one commit-with-retry loop (scripts/probe-commit-retry.sh, tested by scripts/check-probe-commit-retry.sh); success is the push itself.
+      - name: Commit the evidence
+        if: always()
+        env:
+          PROBE_AUTHOR_NAME: bsd-unavailable-values-probe
+          PROBE_AUTHOR_EMAIL: actions@github.com
+          PROBE_PATHS: outbox/bsd-unavailable-values-*T*Z.json outbox/bsd-unavailable-values-*T*Z.txt
+        run: |
+          bash scripts/probe-commit-retry.sh "probe: BSD unavailable_players values for decision 5.3"
+
+      - name: Fail when the probe's step failed
+        if: steps.probe.outcome != 'success'
+        run: |
+          echo "bsd-unavailable-values-probe: the probe step's outcome was ${{ steps.probe.outcome }}. The committed .txt, if any, says why."
+          exit 1
