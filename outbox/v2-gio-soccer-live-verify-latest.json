@@ -1,0 +1,251 @@
+{
+  "checkedAt": "2026-12-16T00:24:29.199Z",
+  "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
+  "today": "2026-12-15",
+  "coverage": {
+    "coveredSlateReads": 3,
+    "controlSlateReads": 6,
+    "gioReads": 3,
+    "storedIdReads": 3,
+    "controlReads": 0,
+    "text": "read 3 covered slates and 3 GIOs of final games (3 with a stored BSD id), 6 control slates and 0 control GIOs (NO control game on the three days: every_control_read_ok is vacuous)"
+  },
+  "slates": [
+    {
+      "sport": "epl",
+      "date": "2026-12-14",
+      "role": "covered",
+      "status": 200,
+      "count": 1,
+      "error": null
+    },
+    {
+      "sport": "laliga",
+      "date": "2026-12-14",
+      "role": "covered",
+      "status": 200,
+      "count": 1,
+      "error": null
+    },
+    {
+      "sport": "seriea",
+      "date": "2026-12-14",
+      "role": "covered",
+      "status": 200,
+      "count": 2,
+      "error": null
+    },
+    {
+      "sport": "eflone",
+      "date": "2026-12-14",
+      "role": "control",
+      "status": 200,
+      "count": 0,
+      "error": null
+    },
+    {
+      "sport": "efltwo",
+      "date": "2026-12-14",
+      "role": "control",
+      "status": 200,
+      "count": 0,
+      "error": null
+    },
+    {
+      "sport": "efltrophy",
+      "date": "2026-12-14",
+      "role": "control",
+      "status": 200,
+      "count": 0,
+      "error": null
+    },
+    {
+      "sport": "facup",
+      "date": "2026-12-14",
+      "role": "control",
+      "status": 200,
+      "count": 0,
+      "error": null
+    },
+    {
+      "sport": "eflone",
+      "date": "2026-12-13",
+      "role": "control",
+      "status": 200,
+      "count": 0,
+      "error": null
+    },
+    {
+      "sport": "efltwo",
+      "date": "2026-12-13",
+      "role": "control",
+      "status": 200,
+      "count": 0,
+      "error": null
+    }
+  ],
+  "reads": [
+    {
+      "sport": "epl",
+      "date": "2026-12-14",
+      "asked": "espn:401879205",
+      "status": 200,
+      "cacheControl": "public, max-age=300",
+      "error": null,
+      "storedId": true,
+      "identity": {
+        "espn": "slate",
+        "bsd": "archive_stored",
+        "providerIds": {
+          "espn": "401879205",
+          "nhle": null,
+          "bsd": "642951"
+        }
+      },
+      "sources": {
+        "slate": "ok",
+        "context": "ok",
+        "summary": "ok"
+      },
+      "venueGroup": {
+        "state": "ok",
+        "source": "espn_summary",
+        "citySource": "espn_summary"
+      },
+      "venue": {
+        "name": "The MKM Stadium",
+        "city": "Hull",
+        "state": null,
+        "indoor": null
+      },
+      "checks": {
+        "status_is_200": true,
+        "schema_is_gio_v1": true,
+        "id_is_the_slate_id": true,
+        "espn_id_matches_slate": true,
+        "bsd_origin_named": true,
+        "bsd_id_agrees_with_origin": true,
+        "bsd_source_follows_need": true,
+        "bsd_not_asked_when_espn_answered": true,
+        "groups_complete": true,
+        "absent_is_null_not_zero": true,
+        "venue_has_a_named_source": true
+      },
+      "ok": true
+    },
+    {
+      "sport": "laliga",
+      "date": "2026-12-14",
+      "asked": "espn:401882772",
+      "status": 200,
+      "cacheControl": "public, max-age=300",
+      "error": null,
+      "storedId": true,
+      "identity": {
+        "espn": "slate",
+        "bsd": "archive_stored",
+        "providerIds": {
+          "espn": "401882772",
+          "nhle": null,
+          "bsd": "215673"
+        }
+      },
+      "sources": {
+        "slate": "ok",
+        "context": "ok",
+        "summary": "ok"
+      },
+      "venueGroup": {
+        "state": "ok",
+        "source": "espn_summary",
+        "citySource": "espn_summary"
+      },
+      "venue": {
+        "name": "RCDE Stadium",
+        "city": "Barcelona",
+        "state": null,
+        "indoor": null
+      },
+      "checks": {
+        "status_is_200": true,
+        "schema_is_gio_v1": true,
+        "id_is_the_slate_id": true,
+        "espn_id_matches_slate": true,
+        "bsd_origin_named": true,
+        "bsd_id_agrees_with_origin": true,
+        "bsd_source_follows_need": true,
+        "bsd_not_asked_when_espn_answered": true,
+        "groups_complete": true,
+        "absent_is_null_not_zero": true,
+        "venue_has_a_named_source": true
+      },
+      "ok": true
+    },
+    {
+      "sport": "seriea",
+      "date": "2026-12-14",
+      "asked": "espn:401875032",
+      "status": 200,
+      "cacheControl": "public, max-age=300",
+      "error": null,
+      "storedId": true,
+      "identity": {
+        "espn": "slate",
+        "bsd": "archive_stored",
+        "providerIds": {
+          "espn": "401875032",
+          "nhle": null,
+          "bsd": "210197"
+        }
+      },
+      "sources": {
+        "slate": "ok",
+        "context": "ok",
+        "summary": "ok"
+      },
+      "venueGroup": {
+        "state": "ok",
+        "source": "espn_summary",
+        "citySource": "espn_summary"
+      },
+      "venue": {
+        "name": "New Balance Arena",
+        "city": "Bergamo",
+        "state": null,
+        "indoor": null
+      },
+      "checks": {
+        "status_is_200": true,
+        "schema_is_gio_v1": true,
+        "id_is_the_slate_id": true,
+        "espn_id_matches_slate": true,
+        "bsd_origin_named": true,
+        "bsd_id_agrees_with_origin": true,
+        "bsd_source_follows_need": true,
+        "bsd_not_asked_when_espn_answered": true,
+        "groups_complete": true,
+        "absent_is_null_not_zero": true,
+        "venue_has_a_named_source": true
+      },
+      "ok": true
+    }
+  ],
+  "controls": [],
+  "checks": {
+    "gio_was_read": true,
+    "stored_id_read_exists": true,
+    "every_control_read_ok": true,
+    "every_read_status_is_200": true,
+    "every_read_schema_is_gio_v1": true,
+    "every_read_id_is_the_slate_id": true,
+    "every_read_espn_id_matches_slate": true,
+    "every_read_bsd_origin_named": true,
+    "every_read_bsd_id_agrees_with_origin": true,
+    "every_read_bsd_source_follows_need": true,
+    "every_read_bsd_not_asked_when_espn_answered": true,
+    "every_read_groups_complete": true,
+    "every_read_absent_is_null_not_zero": true,
+    "every_read_venue_has_a_named_source": true
+  },
+  "ok": true
+}
