@@ -1,0 +1,33 @@
+name: ESPN Unrivaled coverage probe
+
+# Reconnaissance only. Do not infer ESPN support from an empty 200 response.
+# Keep this manual until the provider path and useful coverage are demonstrated.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: espn-unrivaled-coverage-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Probe ESPN Unrivaled endpoints and WNBA control
+        run: node scripts/probe-espn-unrivaled-coverage.mjs
+      - name: Preserve machine-readable results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: espn-unrivaled-coverage-probe
+          path: outbox/espn-unrivaled-coverage-probe.json
+          if-no-files-found: warn
+          retention-days: 30
