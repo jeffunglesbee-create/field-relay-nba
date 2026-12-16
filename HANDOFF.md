@@ -9,7 +9,7 @@
 - **Probe (read):** `bsd-unavailable-values-probe.yml` run 49858089065, `outbox/bsd-unavailable-values-20261216T172156Z.json`: 128 entries in 29 of 52 lineups answers (52 sampled across 22 of 22 leagues, 56 of 60 calls); `status` is `injured` 124 and `suspended` 4; 32 distinct `reason` values; separable by `status`. Whether an empty list means none or not reported is NOT measured. The serving decision stays the owner's (section 12 of `docs/CC-CMD-2026-12-14-v2-gio-route.md`).
 - **Indoor (built, gated, deployed only after the push):** `INDOOR_SURFACE_FAMILIES` and `sportFamilyOf` in `src/gio-v1.js`; 4 of 31 keys serve `indoor` (nba, wnba, cbb, nhl); every other sport answers null. `check-gio-v1.mjs` 139 rows PASS (136 before), `--mutate` 108 of 108 (98 before); the laboratory's parity 155 of 155 cases, `venue.indoor` family 62 of 62, `--mutate` 55 of 55.
 - **Not done, and why:** whether ESPN reports `grass: false` for an outdoor NHL game (unprobed, UNVERIFIED); the deployed Worker read after the change; the NHL in-play shape (waits for `nhl-gio-fixture-capture.yml --when-live`).
-- **Next:** read the deployed `/v2/gio` for a cfb and an nba game (artifact command in the indoor session doc), then the final handoff report.
+- **Next:** the push and deploy of the indoor change, then a read of the deployed `/v2/gio` for a cfb and an nba game (artifact command in the indoor session doc). The final handoff report: outbox/cc-session-2026-12-16-gio-final-handoff-report.md.
 
 ## SESSION CLOSE-OUT — 2026-12-16 (GIO source resilience, Phase 5) — the ESPN-off switch is built, pushed, DEPLOYED (run 49824960714) and the BSD fallback READ LIVE on the deployed Worker (run 49835415867, `ok: true`, 38 of 38)
 
