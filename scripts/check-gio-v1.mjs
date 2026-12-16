@@ -37,7 +37,7 @@ const MUTATIONS = [
   ['M11 findBriefs is asked for the slate id, not the ESPN event id', [['(await findBriefs(env, id))', '(await findBriefs(env, String(slateGame.id)))']], ['B5', 'R3', 'R6']],
   ['M12 a findBriefs failure still reads context ok', [['briefRow = newestBrief(found);\n    } catch {\n      contextOk = false;', 'briefRow = newestBrief(found);\n    } catch {\n      contextOk = true;']], ['B7', 'S13']],
   // The summary gate (2026-12-15). Red sets declared here, from the G rows below, before any run.
-  ['M13 the summary is asked for only where espnSport is set (the gate as it was)', [['if (!cfg?.espnLeague || cfg.espnSource) return null;', 'if (!cfg?.espnLeague || !cfg.espnSport || cfg.espnSource) return null;']], ['G1', 'G4', 'W2', 'S6b', 'S8', 'S8b']],
+  ['M13 the summary is asked for only where espnSport is set (the gate as it was)', [['if (!cfg?.espnLeague || cfg.espnSource) return null;', 'if (!cfg?.espnLeague || !cfg.espnSport || cfg.espnSource) return null;']], ['G1', 'G4', 'W2', 'S6b', 'S8', 'S8b', 'X2']],
   ['M14 the soccer default is gone', [["return `${cfg.espnSport || 'soccer'}/${cfg.espnLeague}`;", 'return `${cfg.espnSport}/${cfg.espnLeague}`;']], ['G1', 'G4']],
   ['M15 tennis and golf (espnSource) are no longer left out', [['if (!cfg?.espnLeague || cfg.espnSource) return null;', 'if (!cfg?.espnLeague) return null;']], ['G1']],
   ['M16 the ESPN host is hardcoded again', [['${espnBase}/sports/${summaryPath}/summary', 'https://site.api.espn.com/apis/site/v2/sports/${summaryPath}/summary']], ['G4', 'R1', 'R13a']],
@@ -83,7 +83,7 @@ const MUTATIONS = [
   ['M50 the bare NHL game id no longer finds the game', [[' || (g.nhleGameId != null && String(g.nhleGameId) === event)', '']], ['R2']],
   ['M51 an identity lookup failure still reads context ok', [["      espnVia = 'lookup_failed';\n      contextOk = false;", "      espnVia = 'lookup_failed';\n      contextOk = true;"]], ['R7']],
   ['M52 ESPN is asked for an NHL game whose ESPN id is not known', [['const summaryAttempted = Boolean(summaryPath && espnBase && espnEventId);', 'const summaryAttempted = Boolean(summaryPath && espnBase && (espnEventId || nhleId));']], ['R6', 'R7', 'R11']],
-  ['M53 sources.nhl is served for every game', [["...(nat ? { nhl: nat.landingOk || nat.rightRailOk ? 'ok' : 'unavailable' } : {}),", "nhl: nat ? (nat.landingOk || nat.rightRailOk ? 'ok' : 'unavailable') : 'not_attempted',"]], ['R9', 'R13a', 'S6', 'S16']],
+  ['M53 sources.nhl is served for every game', [["...(nat ? { nhl: nat.landingOk || nat.rightRailOk ? 'ok' : 'unavailable' } : {}),", "nhl: nat ? (nat.landingOk || nat.rightRailOk ? 'ok' : 'unavailable') : 'not_attempted',"]], ['R9', 'R13a', 'S6', 'S16', 'X1', 'X2']],
   ['M54 a game in play is cached 300 s', [["const ttl = slateGame.state === 'live' ? 30 : 300;", 'const ttl = 300;']], ['R1d']],
   // The red sets of M12, M13, M18, M20, M48 and M53 above were extended on 2026-12-15 with the Phase 3 rows that go red under the same break (each read, not assumed: the soccer rows depend on the summary
   // path (M13), on a failed archive read being seen as failed (M12), on an absent injuries list staying null (M18), on a venue with no grass key staying null (M20), on the venue winner and on
@@ -93,15 +93,15 @@ const MUTATIONS = [
   ['M55 BSD ranks first for the venue name', [["['archive', contextRow?.venue], ['bsd', bsdVenue?.venue?.name]]", "['archive', contextRow?.venue]]"], ["const venueName = firstPresent([['espn_summary', venueInfo?.fullName],", "const venueName = firstPresent([['bsd', bsdVenue?.venue?.name], ['espn_summary', venueInfo?.fullName],"]], ['S6', 'S7', 'S8b', 'A6']],
   ['M56 BSD ranks first for the venue city', [["['nhl_native', nat?.venue?.city], ['bsd', bsdVenue?.venue?.city]]", "['nhl_native', nat?.venue?.city]]"], ["const venueCity = firstPresent([['espn_summary', venueInfo?.address?.city],", "const venueCity = firstPresent([['bsd', bsdVenue?.venue?.city], ['espn_summary', venueInfo?.address?.city],"]], ['A6']],
   ['M57 BSD is asked without a stored id', [["const bsdVenue = bsdVia === 'archive_stored' && bsd?.base", 'const bsdVenue = bsd?.base']], ['S9']],
-  ['M58 BSD is asked though the other sources answered (the need test is gone)', [[' && bsdVenueNeeded({ espnVenue: summaryResp?.gameInfo?.venue, slateVenue: slateGame.venue, archiveVenue: contextRow?.venue })', '']], ['S8']],
+  ['M58 BSD is asked though the other sources answered (the need test is gone)', [[' && bsdVenueNeeded({ espnVenue: summaryResp?.gameInfo?.venue, slateVenue: slateGame.venue, archiveVenue: contextRow?.venue })', '']], ['S8', 'X2']],
   ['M59 every sport counts as covered by BSD', [['const bsdApplicable = Number.isFinite(v2Leagues?.[sport]?.bsdLeagueId);', 'const bsdApplicable = true;']], ['R1', 'R13a', 'S14']],
   ['M60 an archive read that failed is reported as no stored id', [["if (!contextOk) bsdVia = 'lookup_failed';", "if (!contextOk) bsdVia = 'none';"]], ['S13']],
   ['M61 what BSD said when it differs from the winner is not recorded', [['? { [venueName.source]: venueName.value, bsd: bsdName } : null;', '? null : null;']], ['S7', 'S8b', 'A6']],
-  ['M62 sources.bsd is served for every game', [["...(bsdVenue ? { bsd: bsdVenue.venue ? 'ok' : 'unavailable' } : {}),", "bsd: bsdVenue ? (bsdVenue.venue ? 'ok' : 'unavailable') : 'not_attempted',"]], ['R1', 'R4', 'S8', 'S9', 'S12', 'A7']],
-  ['M63 the BSD fallback is removed (the handoff\'s own mutation)', [["const bsdVenue = bsdVia === 'archive_stored' &&", "const bsdVenue = false && bsdVia === 'archive_stored' &&"]], ['S6', 'S6c', 'S7', 'S8b', 'S10', 'S10b', 'S11', 'S15']],
+  ['M62 sources.bsd is served for every game', [["...(bsdVenue ? { bsd: bsdVenue.venue ? 'ok' : 'unavailable' } : {}),", "bsd: bsdVenue ? (bsdVenue.venue ? 'ok' : 'unavailable') : 'not_attempted',"]], ['R1', 'R4', 'S8', 'S9', 'S12', 'A7', 'X2']],
+  ['M63 the BSD fallback is removed (the handoff\'s own mutation)', [["const bsdVenue = bsdVia === 'archive_stored' &&", "const bsdVenue = false && bsdVia === 'archive_stored' &&"]], ['S6', 'S6c', 'S7', 'S8b', 'S10', 'S10b', 'S11', 'S15', 'X1']],
   ['M64 the game\'s start is not given to the kickoff check', [['expectedStart: slateGame.start || contextRow?.start_time || null }', 'expectedStart: null }']], ['S11']],
-  ['M65 the archive read does not select bsd_event_id', [['home_team_id, bsd_event_id FROM regular_season_games WHERE espn_event_id = ? LIMIT 1', 'home_team_id FROM regular_season_games WHERE espn_event_id = ? LIMIT 1']], ['S6', 'S6c', 'S7', 'S8', 'S8b', 'S10', 'S10b', 'S11', 'S12', 'S15']],
-  ['M66 the need test ignores the city', [['const haveCity = present(espnVenue?.address?.city);', 'const haveCity = true;']], ['S4', 'S6', 'S7', 'S8b', 'S10', 'S10b', 'S11', 'S15'], 'gio-bsd'],
+  ['M65 the archive read does not select bsd_event_id', [['home_team_id, bsd_event_id FROM regular_season_games WHERE espn_event_id = ? LIMIT 1', 'home_team_id FROM regular_season_games WHERE espn_event_id = ? LIMIT 1']], ['S6', 'S6c', 'S7', 'S8', 'S8b', 'S10', 'S10b', 'S11', 'S12', 'S15', 'X1']],
+  ['M66 the need test ignores the city', [['const haveCity = present(espnVenue?.address?.city);', 'const haveCity = true;']], ['S4', 'S6', 'S7', 'S8b', 'S10', 'S10b', 'S11', 'S15', 'X1'], 'gio-bsd'],
   ['M67 the archive and the slate no longer supply a name', [['const haveName = present(espnVenue?.fullName) || present(slateVenue) || present(archiveVenue);', 'const haveName = present(espnVenue?.fullName);']], ['S4'], 'gio-bsd'],
   ['M68 the kickoff check is gone', [['if (gap !== null && gap > BSD_KICKOFF_REFUSE_MINUTES) return', 'if (false) return']], ['S3', 'S3b', 'S11'], 'gio-bsd'],
   ['M69 a kickoff exactly on the refuse window is refused', [['gap > BSD_KICKOFF_REFUSE_MINUTES', 'gap >= BSD_KICKOFF_REFUSE_MINUTES']], ['S3b'], 'gio-bsd'],
@@ -119,6 +119,21 @@ const MUTATIONS = [
   ['M81 sources.bsd says ok when BSD returned no venue', [["...(bsdVenue ? { bsd: bsdVenue.venue ? 'ok' : 'unavailable' } : {}),", "...(bsdVenue ? { bsd: 'ok' } : {}),"]], ['S10', 'S10b', 'S11', 'A7']],
   ['M82 the route call no longer passes BSD', [["bsd: env.BSD_API_TOKEN ? { base:", "bsd: false ? { base:"]], ['W1'], 'index'],
   ['M83 the route call sends the token under another scheme', [["headers: { 'Authorization': `Token ${env.BSD_API_TOKEN}`, 'User-Agent': 'FIELD/1.0', 'Accept': 'application/json' } } : null, handleV2Games, findBriefs,", "headers: { 'Authorization': `Bearer ${env.BSD_API_TOKEN}`, 'User-Agent': 'FIELD/1.0', 'Accept': 'application/json' } } : null, handleV2Games, findBriefs,"]], ['W1'], 'index'],
+  ['M84 the ESPN-off switch is open to every caller (the gate is not asked)', [["if (!espnOffAllowed(request)) return refuse(401, 'espn-off switch not authorized');", "if (false) return refuse(401, 'espn-off switch not authorized');"]], ['X3', 'X4', 'X5']],
+  ['M85 a route call that wires no gate opens the switch (the default is open)', [["espnOffAllowed = () => false }) {", "espnOffAllowed = () => true }) {"]], ['X4']],
+  ['M86 a switch value other than off is not refused', [["if (espnSwitch !== 'off') return refuse(400, \"_espn must be 'off' or absent\");", "if (false) return refuse(400, \"_espn must be 'off' or absent\");"]], ['X5']],
+  ['M87 only the exact value off counts as the switch (any other value is read as no switch, and not even gated)', [["const espnOff = espnSwitch !== null;", "const espnOff = espnSwitch === 'off';"]], ['X5']],
+  ['M88 ESPN\'s summary is still asked when the switch is on', [["if (summaryAttempted && !espnOff) {", "if (summaryAttempted) {"]], ['X1']],
+  ['M89 a switched read says ESPN was not asked at all (not_attempted) instead of asked and unanswered', [["const summaryAttempted = Boolean(summaryPath && espnBase && espnEventId);", "const summaryAttempted = Boolean(summaryPath && espnBase && espnEventId && !espnOff);"]], ['X1']],
+  ['M90 a switched read is cached like an ordinary one', [["'Cache-Control': espnOff ? 'no-store' : `public, max-age=${ttl}`,", "'Cache-Control': `public, max-age=${ttl}`,"]], ['X2']],
+  ['M91 a switched read carries no header saying the switch took', [["...(espnOff ? { 'X-FIELD-Espn-Switch': 'off' } : {}),", ""]], ['X2']],
+  ['M92 the switch\'s refusals are cacheable', [["'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });", "'Content-Type': 'application/json' } });"]], ['X3', 'X5']],
+  ['M93 the refused switch still reads the slate first', [["if (!espnOffAllowed(request)) return refuse(401, 'espn-off switch not authorized');", "if (!espnOffAllowed(request)) { await handleV2Games(new URL(url.toString()), env, ctx, request); return refuse(401, 'espn-off switch not authorized'); }"]], ['X3', 'X4']],
+  ['M94 the route call gates the switch with the shared relay secret, which is published', [["espnOffAllowed: (req) => mcpBearerMatches(req?.headers.get('Authorization'), env)", "espnOffAllowed: (req) => relaySecretMatches(req?.headers.get('X-FIELD-Relay'), env)"]], ['X7'], 'index'],
+  ['M95 the route call gates the switch with nothing (always allowed)', [["espnOffAllowed: (req) => mcpBearerMatches(req?.headers.get('Authorization'), env)", "espnOffAllowed: (req) => true"]], ['X7'], 'index'],
+  ['M96 the route call does not wire the gate at all', [[", espnOffAllowed: (req) => mcpBearerMatches(req?.headers.get('Authorization'), env) });", " });"]], ['X7'], 'index'],
+  ['M97 the admin bearer check accepts any header', [["typeof header === 'string' && header.replace('Bearer ', '') === s;", "typeof header === 'string' && header.replace('Bearer ', '') !== undefined;"]], ['X8'], 'index'],
+  ['M98 the admin bearer check accepts an empty secret (an unset binding then matches an empty header)', [["return typeof s === 'string' && s.length > 0 && typeof header === 'string'", "return typeof s === 'string' && typeof header === 'string'"]], ['X8'], 'index'],
 ];
 
 // A mutation names the module it breaks (the 4th element: 'gio-v1' by default, or 'gio-identity' / 'gio-nhl'). For another module the harness writes the weakened copy beside
@@ -1002,13 +1017,14 @@ row('S5b a failure of any kind is a named absence and never a throw: a 500 on th
 });
 
 // The route for a soccer game. The archive row is a real one, the BSD answers are the real captures, ESPN's summary is a STAND-IN or a SIMULATED refusal.
-async function askSoccer({ rowId = ARS, espn = 'down', slateVenue, archive = {}, bsd = 'on', bsdFail = null, cache = null, dbFail = false, league = { sport: 'soccer', espnLeague: 'eng.1', bsdLeagueId: 1 }, sport = 'epl' } = {}) {
+async function askSoccer({ rowId = ARS, espn = 'down', slateVenue, archive = {}, bsd = 'on', bsdFail = null, cache = null, dbFail = false, league = { sport: 'soccer', espnLeague: 'eng.1', bsdLeagueId: 1 }, sport = 'epl', espnSwitch = null, gate = 'unset' } = {}) {
   const r = { ...socRow(rowId), ...archive };
   const game = { id: `espn:${r.espn_event_id}`, espnEventId: r.espn_event_id, sport: 'soccer', league: r.league, state: 'final', start: r.start_time,
     home: { name: r.home, abbr: null, score: r.home_score }, away: { name: r.away, abbr: null, score: r.away_score }, ...(slateVenue !== undefined ? { venue: slateVenue } : {}) };
   const db = { calls: [], prepare(sql) { return { bind: (...a) => ({ first: async () => { db.calls.push(sql); if (dbFail) throw new Error('d1 down'); const cols = (sql.match(/^SELECT (.+?) FROM /s)?.[1] || '').split(',').map(c => c.trim()); return Object.fromEntries(Object.entries(r).filter(([k]) => cols.includes(k))); }, all: async () => ({ results: [] }) }) }; } };
   const srv = bsdServer({ fail: bsdFail });
   const espnUrls = [];
+  const slateAsked = [];
   const realFetch = globalThis.fetch;
   const realCaches = globalThis.caches;
   globalThis.fetch = async (u, init) => {
@@ -1022,14 +1038,17 @@ async function askSoccer({ rowId = ARS, espn = 'down', slateVenue, archive = {},
   if (cache) globalThis.caches = cache;
   try {
     const res = await handleV2GioRoute({
-      url: new URL(`https://relay.example/v2/gio?sport=${sport}&date=${r.date}&event=${r.espn_event_id}`), env: { ARCHIVE_DB: db }, ctx: {}, request: null,
+      url: new URL(`https://relay.example/v2/gio?sport=${sport}&date=${r.date}&event=${r.espn_event_id}${espnSwitch === null ? '' : `&_espn=${espnSwitch}`}`), env: { ARCHIVE_DB: db }, ctx: {},
+      request: new Request('https://relay.example/v2/gio', { headers: { Authorization: gate === 'deny' ? 'Bearer not-the-admin-bearer' : 'Bearer admin-stand-in' } }),
       v2Leagues: { [sport]: league }, espnBase: ESPN_BASE_T, nhl: null, bsd: bsd === 'on' ? { base: BSD_BASE_T, headers: { Authorization: 'Token test' } } : null, corsHeaders: {},
-      handleV2Games: async () => new Response(JSON.stringify({ games: [game] }), { status: 200 }),
+      handleV2Games: async (u) => { slateAsked.push(String(u)); return new Response(JSON.stringify({ games: [game] }), { status: 200 }); },
       findBriefs: async () => ({ gameBriefs: [], slateBrief: null, priorBrief: null }),
+      // gate 'unset': the caller wires nothing (the default refuses). 'allow' / 'deny': the check index.js makes, over a stand-in bearer (X8 runs the real function).
+      ...(gate === 'unset' ? {} : { espnOffAllowed: (req) => req?.headers.get('Authorization') === 'Bearer admin-stand-in' }),
     });
-    return { status: res.status, body: JSON.parse(await res.text()), bsdAsked: srv.asked.map(a => a.url), espnUrls, db };
+    return { status: res.status, headers: res.headers, body: JSON.parse(await res.text()), bsdAsked: srv.asked.map(a => a.url), espnUrls, slateAsked, db };
   } catch (err) {
-    return { status: 0, threw: String(err).split('\n')[0], body: {}, bsdAsked: srv.asked.map(a => a.url), espnUrls, db };
+    return { status: 0, threw: String(err).split('\n')[0], headers: new Headers(), body: {}, bsdAsked: srv.asked.map(a => a.url), espnUrls, slateAsked, db };
   } finally { globalThis.fetch = realFetch; globalThis.caches = realCaches; }
 }
 {
@@ -1143,6 +1162,81 @@ async function askSoccer({ rowId = ARS, espn = 'down', slateVenue, archive = {},
   row('S16 the response is cached 300 s as before (a final), and the NHL-only fields are absent from a soccer object', () => {
     assert.equal('nhl' in down.body.provenance.sources, false);
     assert.equal(down.body.espnEventId, '401878746');
+  });
+
+  // X rows: the ESPN-off switch (`?_espn=off`, owner order 2026-12-16). The stand-in ESPN below ANSWERS (espn: 'up'), so a summary that was not sent is the switch, not an outage.
+  const strip = (b) => { const c = JSON.parse(JSON.stringify(b)); delete c.provenance.assembledAt; return c; };
+  const ctl = await askSoccer({ espn: 'up' });
+  const swOff = await askSoccer({ espn: 'up', espnSwitch: 'off', gate: 'allow' });
+  row('X1 ?_espn=off from an allowed caller sends no request to ESPN though ESPN would have answered, BSD is asked, and the object is, key for key, the one a real ESPN refusal gives (S6), assembledAt aside', () => {
+    assert.equal(swOff.status, 200);
+    assert.deepEqual(swOff.espnUrls, []);
+    assert.deepEqual(swOff.bsdAsked, [`${BSD_BASE_T}/api/v2/events/209675/`, `${BSD_BASE_T}/api/v2/venues/18/`]);
+    assert.deepEqual(swOff.body.provenance.sources, { slate: 'ok', context: 'ok', summary: 'unavailable', bsd: 'ok' });
+    assert.deepEqual(strip(swOff.body), strip(down.body));
+  });
+  row('X2 a switched read says so in a header and is never stored; the same game read without the switch has neither, asks ESPN once, asks BSD nothing, and is cached 300 s', () => {
+    assert.equal(swOff.headers.get('X-FIELD-Espn-Switch'), 'off');
+    assert.equal(swOff.headers.get('Cache-Control'), 'no-store');
+    assert.equal(ctl.headers.get('X-FIELD-Espn-Switch'), null);
+    assert.equal(ctl.headers.get('Cache-Control'), 'public, max-age=300');
+    assert.equal(ctl.espnUrls.length, 1);
+    assert.deepEqual(ctl.bsdAsked, []);
+    assert.deepEqual(ctl.body.provenance.sources, { slate: 'ok', context: 'ok', summary: 'ok' });
+  });
+  const denied = await askSoccer({ espn: 'up', espnSwitch: 'off', gate: 'deny' });
+  const unwired = await askSoccer({ espn: 'up', espnSwitch: 'off', gate: 'unset' });
+  const untouched = (r) => r.slateAsked.length === 0 && r.espnUrls.length === 0 && r.bsdAsked.length === 0 && r.db.calls.length === 0;
+  row('X3 ?_espn=off from a caller the gate refuses answers 401, never a normal read: nothing is asked of the slate, the archive, ESPN or BSD, nothing is cached, and no header says the switch took', () => {
+    assert.equal(denied.status, 401);
+    assert.deepEqual(denied.body, { ok: false, error: 'espn-off switch not authorized' });
+    assert.equal(denied.headers.get('Cache-Control'), 'no-store');
+    assert.equal(denied.headers.get('X-FIELD-Espn-Switch'), null);
+    assert.ok(untouched(denied), JSON.stringify({ slate: denied.slateAsked, espn: denied.espnUrls, bsd: denied.bsdAsked, db: denied.db.calls }));
+  });
+  row('X4 a route call that wires no gate refuses the switch (the default is closed): 401 and nothing asked', () => {
+    assert.equal(unwired.status, 401);
+    assert.ok(untouched(unwired));
+  });
+  const odd = [];
+  for (const v of ['on', '1', 'true', '', 'OFF', 'off ']) odd.push([v, await askSoccer({ espn: 'up', espnSwitch: encodeURIComponent(v), gate: 'allow' })]);
+  const oddDenied = await askSoccer({ espn: 'up', espnSwitch: 'on', gate: 'deny' });
+  row('X5 a switch value other than `off` is refused with 400 and nothing asked (on, 1, true, empty, OFF, "off "), and an unauthorized caller gets 401 before its value is looked at', () => {
+    for (const [v, r] of odd) {
+      assert.equal(r.status, 400, JSON.stringify(v));
+      assert.deepEqual(r.body, { ok: false, error: "_espn must be 'off' or absent" }, JSON.stringify(v));
+      assert.equal(r.headers.get('Cache-Control'), 'no-store', JSON.stringify(v));
+      assert.ok(untouched(r), JSON.stringify(v));
+    }
+    assert.equal(oddDenied.status, 401);
+  });
+  row('X6 the switch leaves everything but ESPN\'s summary as it was: the slate is read once, the archive the same number of times as in an ordinary read, and identity is the same', () => {
+    assert.deepEqual(swOff.slateAsked, ctl.slateAsked);
+    assert.equal(swOff.slateAsked.length, 1);
+    assert.equal(swOff.db.calls.length, ctl.db.calls.length);
+    assert.deepEqual(swOff.body.identity, ctl.body.identity);
+    assert.deepEqual(swOff.body.competitors, ctl.body.competitors);
+  });
+  // X7 and X8 read src/index.js (the source, not a copy): the gate the route is called with, and the real function it names.
+  const gateCall = INDEX_SRC.split('\n').filter(l => l.includes('handleV2GioRoute({'));
+  row('X7 the route call passes the ADMIN bearer check as the switch\'s gate (mcpBearerMatches over the Authorization header), once, and not the shared relay secret, which is published (the 10-14 ruling: gating with a published credential is worse than leaving it open)', () => {
+    assert.equal(gateCall.length, 1);
+    assert.ok(gateCall[0].includes("espnOffAllowed: (req) => mcpBearerMatches(req?.headers.get('Authorization'), env)"), gateCall[0].slice(-260));
+    assert.equal(gateCall[0].includes('relaySecretMatches'), false);
+    assert.equal(INDEX_SRC.split('espnOffAllowed').length - 1, 1);
+  });
+  const gateFn = (() => {
+    const a = INDEX_SRC.indexOf('function mcpBearerMatches(header, env) {');
+    const b = INDEX_SRC.indexOf('\n}\n', a);
+    assert.ok(a > 0 && b > a, 'mcpBearerMatches not found in src/index.js');
+    return new Function('return ' + INDEX_SRC.slice(a, b + 2))();
+  })();
+  row('X8 the real mcpBearerMatches (read out of src/index.js and run): the admin bearer opens it, with or without "Bearer ", and nothing else does: no header, a wrong one, the relay secret, an empty header, an unset or empty FIELD_MCP_SECRET (even with an empty header)', () => {
+    const env = { FIELD_MCP_SECRET: 'admin-s3cret', RELAY_SHARED_SECRET: 'relay-s3cret' };
+    assert.equal(gateFn('Bearer admin-s3cret', env), true);
+    assert.equal(gateFn('admin-s3cret', env), true);
+    for (const h of [undefined, null, '', 'Bearer ', 'Bearer wrong', 'wrong', 'relay-s3cret', 'Bearer relay-s3cret', 'admin-s3cret ']) assert.equal(gateFn(h, env), false, JSON.stringify(h));
+    for (const e of [{}, { FIELD_MCP_SECRET: '' }, { FIELD_MCP_SECRET: undefined }, null, undefined]) for (const h of [undefined, '', 'Bearer ', 'Bearer undefined', 'undefined']) assert.equal(gateFn(h, e), false, JSON.stringify([h, e]));
   });
 }
 

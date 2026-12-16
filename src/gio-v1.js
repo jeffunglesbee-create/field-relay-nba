@@ -258,7 +258,8 @@ export function assembleGioV1({
   };
 }
 
-export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, espnBase, nhl = null, bsd = null, handleV2Games, findBriefs, corsHeaders }) {
+// espnOffAllowed: (request) => boolean, the gate of the ESPN-off switch (below). index.js passes the admin-bearer check; the default refuses, so a caller that does not wire it cannot open the switch.
+export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, espnBase, nhl = null, bsd = null, handleV2Games, findBriefs, corsHeaders, espnOffAllowed = () => false }) {
   const sportParam = url.searchParams.get('sport');
   const date = url.searchParams.get('date');
   const event = url.searchParams.get('event');
@@ -270,6 +271,19 @@ export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, espn
     });
   }
   const sport = sportParam.toLowerCase();
+
+  // THE ESPN-OFF SWITCH (owner order 2026-12-16: "Yes, build the ESPN-off switch"; outbox/cc-session-2026-12-15-gio-source-resilience-phase3.md section 8.1). `?_espn=off`, from a caller that
+  // passes `espnOffAllowed`, leaves ESPN's SUMMARY out of this one read, so the BSD venue fallback can be read on the deployed Worker, where ESPN otherwise always answers. It is the one
+  // thing it does: the slate (ESPN's scoreboard), the archive, the NHL's own documents and BSD are read as always, and the ESPN request is simply not sent. The read is then the one
+  // a REAL ESPN refusal gives (summaryAttempted, summaryOk false: sources.summary 'unavailable'), which is the point; it is marked by a response header, not by the body, and never cached.
+  // Fail closed, and before any upstream work: not allowed is 401 (never a normal read, which a verifier could mistake for a switched one), and a value other than `off` is 400.
+  const espnSwitch = url.searchParams.get('_espn');
+  const espnOff = espnSwitch !== null;
+  if (espnOff) {
+    const refuse = (status, error) => new Response(JSON.stringify({ ok: false, error }), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+    if (!espnOffAllowed(request)) return refuse(401, 'espn-off switch not authorized');
+    if (espnSwitch !== 'off') return refuse(400, "_espn must be 'off' or absent");
+  }
 
   const v2Url = new URL(url.toString());
   v2Url.pathname = '/v2/games';
@@ -363,7 +377,7 @@ export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, espn
   // espnBase is the relay's ESPN_API_BASE, passed in so that this route follows the one constant that moves when ESPN's host flips (index.js, flipped twice in 2026).
   const summaryPath = espnSummaryPath(v2Leagues?.[sport]) ?? (nhleId ? NHL_ESPN_SUMMARY_PATH : null);
   const summaryAttempted = Boolean(summaryPath && espnBase && espnEventId);
-  if (summaryAttempted) {
+  if (summaryAttempted && !espnOff) {
     const sumUrl = `${espnBase}/sports/${summaryPath}/summary?event=${encodeURIComponent(espnEventId)}`;
     try {
       const r = await fetch(sumUrl, { cf: { cacheEverything: true, cacheTtl: slateGame.state === 'live' ? 30 : 300 } });
@@ -402,7 +416,9 @@ export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, espn
     headers: {
       ...corsHeaders,
       'Content-Type': 'application/json',
-      'Cache-Control': `public, max-age=${ttl}`,
+      // A read with ESPN's summary left out is never stored: it would stand in, for the next reader, for the game's ordinary object. The header is how the one who asked sees that the switch took.
+      'Cache-Control': espnOff ? 'no-store' : `public, max-age=${ttl}`,
+      ...(espnOff ? { 'X-FIELD-Espn-Switch': 'off' } : {}),
     },
   });
 }

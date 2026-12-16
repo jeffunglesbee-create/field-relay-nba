@@ -14974,7 +14974,7 @@ export default {
         // /v2/* — FieldGame normalized routes (Phase 0, ESPN parallel — additive only)
         if (pathname.startsWith('/v2/')) {
             if (pathname === '/v2/games')     return handleV2Games(url, env, ctx, request);
-            if (pathname === '/v2/gio')       return handleV2GioRoute({ url, env, ctx, request, v2Leagues: V2_LEAGUES, espnBase: ESPN_API_BASE, nhl: { base: NHL_BASE, headers: NHL_HEADERS }, bsd: env.BSD_API_TOKEN ? { base: 'https://sports.bzzoiro.com', headers: { 'Authorization': `Token ${env.BSD_API_TOKEN}`, 'User-Agent': 'FIELD/1.0', 'Accept': 'application/json' } } : null, handleV2Games, findBriefs, corsHeaders: CORS });
+            if (pathname === '/v2/gio')       return handleV2GioRoute({ url, env, ctx, request, v2Leagues: V2_LEAGUES, espnBase: ESPN_API_BASE, nhl: { base: NHL_BASE, headers: NHL_HEADERS }, bsd: env.BSD_API_TOKEN ? { base: 'https://sports.bzzoiro.com', headers: { 'Authorization': `Token ${env.BSD_API_TOKEN}`, 'User-Agent': 'FIELD/1.0', 'Accept': 'application/json' } } : null, handleV2Games, findBriefs, corsHeaders: CORS, espnOffAllowed: (req) => mcpBearerMatches(req?.headers.get('Authorization'), env) });
             if (pathname === '/v2/golf/player-stats') {
                 const athleteId = url.searchParams.get('athleteId') || '';
                 const season    = url.searchParams.get('season') || '2026';
