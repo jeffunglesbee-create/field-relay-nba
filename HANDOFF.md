@@ -1,5 +1,16 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-16 (GIO source resilience, Phase 5) — the ESPN-off switch is built locally so the BSD fallback can be read on the deployed Worker; NOT PUSHED, NOT DEPLOYED
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · three local commits on `93833be` (route and check; verifier and workflow; records), plus one `CONTRACTS.md` commit in jubilant-bassoon.
+**Session doc:** outbox/cc-session-2026-12-16-gio-espn-off-switch.md (Phase 3: outbox/cc-session-2026-12-15-gio-source-resilience-phase3.md).
+
+- **Owner order:** "Yes, build the ESPN-off switch".
+- **Built:** `GET /v2/gio?...&_espn=off`, gated by the admin bearer (`FIELD_MCP_SECRET`, `mcpBearerMatches`; not the published relay secret), fails closed (401 / 400, `no-store`) before any upstream work; an allowed read leaves ESPN's summary out and is marked by the header `X-FIELD-Espn-Switch: off` and `Cache-Control: no-store`, not by the body. The live verifier reads one switched soccer game and three refused requests.
+- **Verified here:** `check-gio-v1.mjs` 136 rows PASS (128 before), `--mutate` 98 of 98 (83 before); the verifier self-test PASS and its mutation script 85 of 85 (52 before); 16 offline gates rc 0. ESPN's refusal is SIMULATED (a stand-in that answers, so a summary not sent is the switch).
+- **Not done, and why:** push (a push deploys the Worker; the owner's separate approval); the live read (after the deploy: dispatch `v2-gio-soccer-live-verify.yml`; done when its artifact has `ok: true` and `switch.read.ok: true`); a switched NHL read; whether `FIELD_MCP_SECRET` in the repo's secrets still equals the Worker's (last evidence run 45059147244, 2026-11-22).
+- **Next:** the owner's yes on the push, then the deploy, then the dispatch.
+
 ## SESSION CLOSE-OUT — 2026-12-15 (GIO source resilience, Phase 3) — a soccer game's venue is read from BSD when no other source has it; pushed, DEPLOYED (run 49677341598, 2026-12-16 00:22Z) and read live on the normal path (run 49683003176, `ok: true`, 3 of 3 stored ids); the fallback itself is tested, not read live
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · Pushed 2026-12-15 about 23:48Z: `f6e8cea` (`feat:`, `src/gio-bsd.js`, `src/gio-v1.js`, one line of `src/index.js`, `scripts/check-gio-v1.mjs`), `123a191` (the soccer live verifier), `28ada9e` (records). **Deployed** 2026-12-16 00:22:50Z (`deploy.yml` run 49677341598, success). Client `CONTRACTS.md` copy: jubilant-bassoon `03d0108`, byte-identical.
