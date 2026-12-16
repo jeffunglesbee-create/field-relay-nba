@@ -1,0 +1,70 @@
+{
+ "ranAt": "2026-12-16T19:13:18.523Z",
+ "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
+ "deployed": {
+  "head": "89bb0b5",
+  "deployRun": 49864500628,
+  "deployConclusion": "success",
+  "guardsRuns": [
+   {
+    "id": 49864500688,
+    "conclusion": "success"
+   },
+   {
+    "id": 49858056013,
+    "conclusion": "success"
+   }
+  ]
+ },
+ "slatesRead": "GET /v2/games for nba 2026-12-15 and 2026-12-14 and cfb 2026-12-15 and 2026-12-14 (one request each; the games chosen are the first final game of each slate)",
+ "reads": [
+  {
+   "request": "/v2/gio?sport=nba&date=2026-12-15&event=espn:401910115",
+   "httpStatus": 200,
+   "schema": "field.gio.v1",
+   "state": "final",
+   "venue": {
+    "name": "Rocket Arena",
+    "city": "Cleveland",
+    "state": "OH",
+    "indoor": true
+   },
+   "summarySource": "ok",
+   "assertion": "venue.indoor is true or false, not null",
+   "passed": true
+  },
+  {
+   "request": "/v2/gio?sport=nba&date=2026-12-14&event=espn:401910104",
+   "httpStatus": 200,
+   "schema": "field.gio.v1",
+   "state": "final",
+   "venue": {
+    "name": "Spectrum Center",
+    "city": "Charlotte",
+    "state": "NC",
+    "indoor": true
+   },
+   "summarySource": "ok",
+   "assertion": "venue.indoor is true or false, not null",
+   "passed": true
+  },
+  {
+   "request": "/v2/gio?sport=cfb&date=2026-12-15&event=espn:401874403",
+   "httpStatus": 200,
+   "schema": "field.gio.v1",
+   "state": "final",
+   "venue": {
+    "name": "Cramton Bowl",
+    "city": "Montgomery",
+    "state": "AL",
+    "indoor": null
+   },
+   "summarySource": "ok",
+   "assertion": "venue.indoor === null",
+   "passed": true
+  }
+ ],
+ "allPassed": true,
+ "coverage": "3 games read of 15 final games on the 4 slates read: nba 2026-12-15 (2 final games, 1 read), nba 2026-12-14 (11 final games, 1 read), cfb 2026-12-15 (2 final games, 1 read), cfb 2026-12-14 (0 games). Every other game was NOT read.",
+ "notRead": "outdoor NHL (ESPN grass value unprobed); the three new fields (suspensionsCount, unavailablePlayers) are not in the deployed body because that work is not pushed"
+}

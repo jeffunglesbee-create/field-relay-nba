@@ -72,7 +72,7 @@ Added: the `identity` block; `provenance.groups` (nine groups: identity, venue, 
 
 ## 10. Deployment run and deployed verification (deployed)
 
-`deploy.yml` runs: Phase 2 `49639168074` (success 2026-12-15 21:10Z, after two earlier stops on my own gates, fixed by `9c0163e` and `db0eb44`); Phase 3 `49677341598` (2026-12-16 00:22Z); Phase 5 `49824960714` (2026-12-16 15:38Z). The probe changed no `src/` file and deployed nothing. `venue.indoor` and the client `CONTRACTS.md` copy are **not** deployed. Repo guards run 49858056013 on the probe's push (`b3f6aa1`) was still in progress when this was written (earlier guard runs took 40 to 47 minutes); its two sibling runs, Workflow YAML Gate 49858055941 and FIELD Outbox to Drive 49858055974, are success.
+`deploy.yml` runs: Phase 2 `49639168074` (success 2026-12-15 21:10Z, after two earlier stops on my own gates, fixed by `9c0163e` and `db0eb44`); Phase 3 `49677341598` (2026-12-16 00:22Z); Phase 5 `49824960714` (2026-12-16 15:38Z). The probe changed no `src/` file and deployed nothing. `venue.indoor` and the client `CONTRACTS.md` copy were **not** deployed when this was written; update 2026-12-16 ~19:15Z: the relay half IS deployed (run 49864500628, `89bb0b5`, success) and was read live (gap 1 below); the client copy is still not pushed. Repo guards run 49858056013 on the probe's push (`b3f6aa1`) was still in progress when this was written (earlier guard runs took 40 to 47 minutes); its two sibling runs, Workflow YAML Gate 49858055941 and FIELD Outbox to Drive 49858055974, are success.
 
 ## 11. API-cost and caching impact (tested by reading the source, measured only where stated)
 
@@ -86,7 +86,7 @@ Pull-only: nothing scheduled by the route, no cron changed, no binding, Durable 
 **Decisions made by the owner this round:** probe run (done); `indoor` for basketball and hockey (implemented, awaiting the push); both assemblers kept while the parity runs (no demotion; the parity compares them on 155 cases); NHL in-play capture tonight (scheduled, unread).
 
 **Gaps, each with what unblocks it:**
-1. The push and deploy of the indoor change, then a read of the deployed `/v2/gio` for a cfb and an nba game (artifact command in `cc-session-2026-12-16-gio-indoor-families.md` section 4).
+1. ~~The push and deploy of the indoor change, then a read of the deployed `/v2/gio` for a cfb and an nba game~~ DONE 2026-12-16 ~19:15Z: deploy run 49864500628 success at `89bb0b5`; nba `indoor: true` on 2 games, cfb `indoor: null` on 1 game, 3 of 15 final games read, no nba `false` seen (artifact `outbox/v2-gio-indoor-live-read-20261216.json`; `cc-session-2026-12-16-gio-indoor-families.md` section 4).
 2. An outdoor NHL game's ESPN `grass` value is unprobed (UNVERIFIED): if ESPN reports `grass: false` there, hockey `indoor: true` is wrong for that game.
 3. The NHL in-play shape, an NHL switched read, the other 13 BSD keys, and the real edge cache are unread.
 4. The lab: `identity.espn` of an NHL game is not ported (5 of 31 games differ between the lab and the relay in the Phase 4b live read: 3 NHL, 2 `eflcup`, none caused by that change); the full gate for the indoor change waits for `verify-full.yml` after the push; `gio-breadth-sweep.yml` has not been dispatched on the pushed code; `drift-sentinel.yml`'s first run with the new step has not been read.
