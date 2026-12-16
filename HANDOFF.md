@@ -1,5 +1,16 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-16 (GIO who is unavailable) — per-side injuries, suspensions and named players with BSD's reasons are BUILT AND TESTED LOCALLY in three repositories; NOT pushed, NOT deployed, NOT read live
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · nothing of this is pushed yet (the owner's approval is the gate); the base is `89bb0b5`.
+**Session doc:** outbox/cc-session-2026-12-16-gio-unavailable-players.md (CC-CMD section 13 of docs/CC-CMD-2026-12-14-v2-gio-route.md).
+
+- **Owner order:** "We need injuries and suspensions per side. We need suspensionscount. We I'll need the player names and free-text reasons" (option b, with a consumer found or built).
+- **Built:** `context.injuriesCount`, `context.suspensionsCount`, `context.unavailablePlayers` from BSD's lineups for a soccer game with a stored BSD id (`src/gio-bsd.js`, `src/gio-v1.js`); the injuries group carries `source: "bsd"`, `lineupStatus`, `beta`; null when BSD listed nobody. `check-gio-v1.mjs` 156 rows PASS, `--mutate` 141 of 141. Consumer: jubilant-bassoon `prototype.html` Story Portal (29 of 29 rows, 20 of 20 mutants, smoke 1369/0). Laboratory mirror: parity 170 of 170, mutations 78 of 78.
+- **Live verifier:** reads the new fields (13 read, 5 control, 4 run checks); self-test 96 answers, mutations 154 of 154 (first run 126 of 156: three redundant clauses removed, 27 missing cases added). It also fixes two checks that would have gone red against this route.
+- **UNVERIFIED (Rule 100):** that `unavailable_players.home` is the event's home team. `scripts/bsd-unavailable-orientation-probe.mjs` + workflow `bsd-unavailable-orientation-probe.yml` (dispatch only) measure it; self-test 36 rows, mutations 68 of 68; NOT RUN. CONTRACTS.md says UNVERIFIED.
+- **Next (in this order, ATOMIC-A):** push the relay, read the `deploy.yml` run, dispatch `v2-gio-soccer-live-verify.yml` and `bsd-unavailable-orientation-probe.yml`, then push jubilant-bassoon, then field-laboratory. Exact commands and the done condition: section 13 of the CC-CMD.
+
 ## SESSION CLOSE-OUT — 2026-12-16 (GIO owner decisions 5.3 and indoor) — the BSD `unavailable_players` values are read (2 statuses); `venue.indoor` is served for basketball and hockey only
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · probe pushed `b3f6aa1`; the indoor change is in the commit that carries this entry (a `src/**` change: `deploy.yml` deploys it).
