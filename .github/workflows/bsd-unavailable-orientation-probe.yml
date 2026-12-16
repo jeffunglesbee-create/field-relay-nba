@@ -1,0 +1,60 @@
+name: BSD unavailable_players orientation probe
+
+# Is `unavailable_players.home` BSD's list for the event's HOME team, and `.away` for its away team? The relay serves per-side unavailable players from BSD's lineups document and
+# takes the document's own `home`/`away` keys as the event's; no entry names a team, so the premise was assumed, never measured (Rule 100, PREMISE-FIRST-A; docs/CC-CMD-2026-12-14-v2-gio-route.md
+# section 13). PROBE ONLY: nothing ships from this workflow, and the script records no player name or id (event ids, sides, verdict words and counts).
+# The thresholds are in the script's header and in the artifact: HOLDS needs 10 documents, 5 agreeing entries (2 a side), 0 contradictions, 0 swapped lineups; anything under that is
+# UNMEASURED and fails the step, and a contradiction or a swapped document is REFUTED (a finding, written and committed).
+# CI because the sandbox cannot reach sports.bzzoiro.com and BSD_API_TOKEN lives here as a secret (same reason as bsd-unavailable-values-probe.yml). 79 calls at about 6 a second against
+# BSD's documented 10 a second per IP; the hard cap is 80 (scripts/bsd-unavailable-orientation-probe.mjs BUDGET) and a plan over it throws before a call is made.
+# DISPATCH ONLY, no schedule.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bsd-unavailable-orientation-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+
+      - name: The probe can still fail (self-test, then the mutations of it)
+        run: |
+          node scripts/bsd-unavailable-orientation-probe.mjs --self-test
+          node scripts/mutate-bsd-unavailable-orientation-probe.mjs
+
+      - name: Read the lineups of finished events and judge the orientation
+        id: probe
+        continue-on-error: true
+        env:
+          BSD_API_TOKEN: ${{ secrets.BSD_API_TOKEN }}
+        run: |
+          stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+          node scripts/bsd-unavailable-orientation-probe.mjs --live --out "outbox/bsd-unavailable-orientation-${stamp}"
+          cat "outbox/bsd-unavailable-orientation-${stamp}.txt" >> "$GITHUB_STEP_SUMMARY"
+
+      # The repo's one commit-with-retry loop (scripts/probe-commit-retry.sh, tested by scripts/check-probe-commit-retry.sh); success is the push itself.
+      - name: Commit the evidence
+        if: always()
+        env:
+          PROBE_AUTHOR_NAME: bsd-unavailable-orientation-probe
+          PROBE_AUTHOR_EMAIL: actions@github.com
+          PROBE_PATHS: outbox/bsd-unavailable-orientation-*T*Z.json outbox/bsd-unavailable-orientation-*T*Z.txt
+        run: |
+          bash scripts/probe-commit-retry.sh "probe: BSD unavailable_players orientation (is the home key the home team)"
+
+      - name: Fail when the probe's step failed
+        if: steps.probe.outcome != 'success'
+        run: |
+          echo "bsd-unavailable-orientation-probe: the probe step's outcome was ${{ steps.probe.outcome }}. The committed .txt, if any, says why."
+          exit 1
