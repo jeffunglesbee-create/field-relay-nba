@@ -37,7 +37,7 @@ const MUTATIONS = [
   ['M11 findBriefs is asked for the slate id, not the ESPN event id', [['(await findBriefs(env, id))', '(await findBriefs(env, String(slateGame.id)))']], ['B5', 'R3', 'R6']],
   ['M12 a findBriefs failure still reads context ok', [['briefRow = newestBrief(found);\n    } catch {\n      contextOk = false;', 'briefRow = newestBrief(found);\n    } catch {\n      contextOk = true;']], ['B7', 'S13']],
   // The summary gate (2026-12-15). Red sets declared here, from the G rows below, before any run.
-  ['M13 the summary is asked for only where espnSport is set (the gate as it was)', [['if (!cfg?.espnLeague || cfg.espnSource) return null;', 'if (!cfg?.espnLeague || !cfg.espnSport || cfg.espnSource) return null;']], ['G1', 'G4', 'W2', 'S6b', 'S8', 'S8b', 'X2']],
+  ['M13 the summary is asked for only where espnSport is set (the gate as it was)', [['if (!cfg?.espnLeague || cfg.espnSource) return null;', 'if (!cfg?.espnLeague || !cfg.espnSport || cfg.espnSource) return null;']], ['G1', 'G4', 'W2', 'S6b', 'S8', 'S8b', 'X2', 'Y3']],
   ['M14 the soccer default is gone', [["return `${cfg.espnSport || 'soccer'}/${cfg.espnLeague}`;", 'return `${cfg.espnSport}/${cfg.espnLeague}`;']], ['G1', 'G4']],
   ['M15 tennis and golf (espnSource) are no longer left out', [['if (!cfg?.espnLeague || cfg.espnSource) return null;', 'if (!cfg?.espnLeague) return null;']], ['G1']],
   ['M16 the ESPN host is hardcoded again', [['${espnBase}/sports/${summaryPath}/summary', 'https://site.api.espn.com/apis/site/v2/sports/${summaryPath}/summary']], ['G4', 'R1', 'R13a']],
@@ -46,8 +46,8 @@ const MUTATIONS = [
   ['M18 an absent injuries list is counted as 0 and 0 again', [['  if (!Array.isArray(summaryResp?.injuries)) return null;\n  const groups = summaryResp.injuries;', '  const groups = Array.isArray(summaryResp?.injuries) ? summaryResp.injuries : [];']], ['G7', 'G8', 'R4', 'R11', 'R12', 'A4', 'A5', 'S6b']],
   ['M19 an empty injuries list is read as not stated', [['  if (!Array.isArray(summaryResp?.injuries)) return null;', '  if (!summaryResp?.injuries?.length) return null;']], ['G9']],
   // The surface flag (2026-12-15). Declared from the G rows below, before any run.
-  ['M20 a venue with no grass key reads outdoor again', [["typeof venueInfo?.grass === 'boolean' ? venueInfo.grass === false : null", 'venueInfo ? venueInfo.grass === false : null']], ['G10', 'S8']],
-  ['M21 the surface flag is read the wrong way round', [["venueInfo.grass === false : null", 'venueInfo.grass === true : null']], ['G11', 'G12', 'R1b']],
+  ['M20 a venue with no grass key reads outdoor again', [["typeof venueInfo?.grass === 'boolean' ? venueInfo.grass === false : null", 'venueInfo ? venueInfo.grass === false : null']], ['G10']],
+  ['M21 the surface flag is read the wrong way round', [["venueInfo.grass === false : null", 'venueInfo.grass === true : null']], ['G11', 'G12', 'R1b', 'Y3']],
   // The draw price (2026-12-15). Declared from the G rows below, before any run.
   ['M22 the draw price is not read', [['const drawRaw = mlToProb(pickcenter.drawOdds?.moneyLine);', 'const drawRaw = null;']], ['G13']],
   ['M23 a drawMoneyLine key ESPN does not send is read as a fallback', [['mlToProb(pickcenter.drawOdds?.moneyLine);', 'mlToProb(pickcenter.drawOdds?.moneyLine ?? pickcenter.drawMoneyLine);']], ['G15']],
@@ -134,6 +134,16 @@ const MUTATIONS = [
   ['M96 the route call does not wire the gate at all', [[", espnOffAllowed: (req) => mcpBearerMatches(req?.headers.get('Authorization'), env) });", " });"]], ['X7'], 'index'],
   ['M97 the admin bearer check accepts any header', [["typeof header === 'string' && header.replace('Bearer ', '') === s;", "typeof header === 'string' && header.replace('Bearer ', '') !== undefined;"]], ['X8'], 'index'],
   ['M98 the admin bearer check accepts an empty secret (an unset binding then matches an empty header)', [["return typeof s === 'string' && s.length > 0 && typeof header === 'string'", "return typeof s === 'string' && typeof header === 'string'"]], ['X8'], 'index'],
+  ['M99 football is in the sports an indoor flag is served for', [["export const INDOOR_SURFACE_FAMILIES = ['basketball', 'hockey'];", "export const INDOOR_SURFACE_FAMILIES = ['basketball', 'hockey', 'football'];"]], ['Y1', 'Y2', 'Y3']],
+  ['M100 indoor ignores the sport again (a surface flag is read as a roof everywhere)', [["INDOOR_SURFACE_FAMILIES.includes(sportFamily) && typeof venueInfo?.grass === 'boolean' ?", "typeof venueInfo?.grass === 'boolean' ?"]], ['Y2', 'Y3']],
+  ['M101 a game with no sport family is served indoor (fail open instead of closed)', [["INDOOR_SURFACE_FAMILIES.includes(sportFamily) && typeof venueInfo?.grass === 'boolean' ?", "(sportFamily == null || INDOOR_SURFACE_FAMILIES.includes(sportFamily)) && typeof venueInfo?.grass === 'boolean' ?"]], ['Y2', 'Y3']],
+  ['M102 basketball is not in the sports an indoor flag is served for', [["export const INDOOR_SURFACE_FAMILIES = ['basketball', 'hockey'];", "export const INDOOR_SURFACE_FAMILIES = ['hockey'];"]], ['G11', 'G12', 'Y1', 'Y3']],
+  ['M103 hockey is not in the sports an indoor flag is served for', [["export const INDOOR_SURFACE_FAMILIES = ['basketball', 'hockey'];", "export const INDOOR_SURFACE_FAMILIES = ['basketball'];"]], ['G11', 'G12', 'Y1', 'R1b']],
+  ['M104 an entry with an ESPN sport is no longer classified by it', [["  if (typeof cfg?.espnSport === 'string') return cfg.espnSport;\n", '']], ['Y1', 'Y3']],
+  ['M105 the NHL entry is no longer classified as hockey', [["  if (cfg?.nhleSource === true) return 'hockey';\n", '']], ['Y1', 'R1b']],
+  ['M106 the NHL entry is classified as basketball', [["  if (cfg?.nhleSource === true) return 'hockey';", "  if (cfg?.nhleSource === true) return 'basketball';"]], ['Y1']],
+  ['M107 the route does not pass the sport family to the assembler', [["    sportFamily: sportFamilyOf(v2Leagues?.[sport]),\n", '']], ['Y3', 'R1b']],
+  ['M108 the route classifies the sport KEY, not the league entry', [['sportFamily: sportFamilyOf(v2Leagues?.[sport]),', 'sportFamily: sportFamilyOf(sport),']], ['Y3', 'R1b']],
 ];
 
 // A mutation names the module it breaks (the 4th element: 'gio-v1' by default, or 'gio-identity' / 'gio-nhl'). For another module the harness writes the weakened copy beside
@@ -195,7 +205,7 @@ function mutate() {
 }
 if (process.argv.includes('--mutate')) process.exit(mutate());
 
-const { assembleGioV1, handleV2GioRoute, espnSummaryPath } = await import(pathToFileURL(process.env.GIO_MODULE || GIO).href);
+const { assembleGioV1, handleV2GioRoute, espnSummaryPath, sportFamilyOf, INDOOR_SURFACE_FAMILIES } = await import(pathToFileURL(process.env.GIO_MODULE || GIO).href);
 const { resolveNhlTwins } = await import(pathToFileURL(process.env.GIO_IDENTITY_MODULE || IDENT).href);
 const { extractNhlNative, fetchNhlNative } = await import(pathToFileURL(process.env.GIO_NHL_MODULE || NHL_NATIVE).href);
 const { extractBsdVenue, fetchBsdVenue, bsdVenueNeeded, BSD_TTL_SECONDS } = await import(pathToFileURL(process.env.GIO_BSD_MODULE || BSD_MOD).href);
@@ -421,13 +431,40 @@ async function askSummary(leagues, game, answer) {
   });
 }
 {
-  const venueOf = (venue) => assembleGioV1({ ...BASE, summaryResp: venue === undefined ? null : { gameInfo: { venue } } }).venue.indoor;
+  const venueOf = (venue, sportFamily = 'basketball') => assembleGioV1({ ...BASE, sportFamily, summaryResp: venue === undefined ? null : { gameInfo: { venue } } }).venue.indoor;
   row('G10 a venue with no grass key (soccer) and no summary at all serve indoor null, not false', () => {
     assert.equal(venueOf({ fullName: 'The Ground', address: { city: 'Hull' } }), null);
     assert.equal(venueOf(undefined), null);
   });
-  row('G11 grass false serves indoor true (the surface flag as it was read before)', () => assert.equal(venueOf({ fullName: 'Arena', grass: false }), true));
-  row('G12 grass true serves indoor false', () => assert.equal(venueOf({ fullName: 'Ground', grass: true }), false));
+  row('G11 grass false serves indoor true for basketball and for hockey (a court and a rink: the surface flag implies a building)', () => {
+    assert.equal(venueOf({ fullName: 'Arena', grass: false }), true);
+    assert.equal(venueOf({ fullName: 'Rink', grass: false }, 'hockey'), true);
+  });
+  row('G12 grass true serves indoor false for basketball and for hockey', () => {
+    assert.equal(venueOf({ fullName: 'Ground', grass: true }), false);
+    assert.equal(venueOf({ fullName: 'Ground', grass: true }, 'hockey'), false);
+  });
+  // Y rows: the owner decision of 2026-12-16, "Keep for basketball and hockey": `indoor` is served for those two sports and is null for every other one.
+  row('Y1 the real V2_LEAGUES entries (31, read out of src/index.js): exactly nba, wnba, cbb and nhl are in a sport whose surface flag is served as indoor; nfl and cfb are football, mlb baseball, afl australian-football; every soccer entry and every other one has no family', () => {
+    assert.deepEqual([...INDOOR_SURFACE_FAMILIES].sort(), ['basketball', 'hockey']);
+    assert.equal(Object.keys(V2).length, 31);
+    const served = Object.keys(V2).filter(k => INDOOR_SURFACE_FAMILIES.includes(sportFamilyOf(V2[k]))).sort();
+    assert.deepEqual(served, ['cbb', 'nba', 'nhl', 'wnba']);
+    assert.deepEqual(['nba', 'wnba', 'cbb', 'nhl', 'nfl', 'cfb', 'mlb', 'afl'].map(k => sportFamilyOf(V2[k])), ['basketball', 'basketball', 'basketball', 'hockey', 'football', 'football', 'baseball', 'australian-football']);
+    const soccer = Object.keys(V2).filter(k => V2[k].sport === 'soccer' || k === 'wc26');
+    assert.equal(soccer.length, 19);
+    for (const k of soccer) assert.equal(sportFamilyOf(V2[k]), null, k);
+    assert.equal(sportFamilyOf(undefined), null);
+    assert.equal(sportFamilyOf({}), null);
+  });
+  row('Y2 a surface flag is not a roof outside basketball and hockey: grass false (turf) and grass true serve indoor null for football, baseball, australian-football, soccer, a family nobody classified and no family at all', () => {
+    for (const family of ['football', 'baseball', 'australian-football', 'soccer', 'curling', null]) {
+      assert.equal(venueOf({ fullName: 'SoFi Stadium', grass: false }, family), null, `${family} grass false`);
+      assert.equal(venueOf({ fullName: 'Lambeau Field', grass: true }, family), null, `${family} grass true`);
+    }
+    // A caller that passes no family at all (the parameter's own default), not a default of this helper's.
+    assert.equal(assembleGioV1({ ...BASE, summaryResp: { gameInfo: { venue: { fullName: 'Arena', grass: false } } } }).venue.indoor, null, 'no family passed');
+  });
 }
 {
   const priced = (sport, pc) => assembleGioV1({ slateGame: { ...GAME, sport }, summaryResp: { pickcenter: [pc] }, assembledAt: '2026-12-15T00:00:00Z' }).market.impliedWinProb;
@@ -1338,6 +1375,36 @@ row('A7 an assembly with no BSD answer says so: identity.bsd not_attempted, prov
   assert.equal(failed.provenance.groups.venue.bsd, 'venue_empty');
   assert.equal(failed.venue.city, null);
 });
+
+// Y3: the same decision through the real route. The league's own V2_LEAGUES entry (the real one, read out of src/index.js) decides, ESPN's summary is a SIMULATED answer carrying only a
+// venue with a `grass` flag, and the summary is asked in every case, so a null is the decision and not an absence.
+async function askIndoor({ key, grass }) {
+  const game = { id: 'espn:401000001', espnEventId: '401000001', sport: key, league: key.toUpperCase(), state: 'final', start: '2026-12-13T00:00:00Z', home: { name: 'Home', abbr: 'HOM', score: 1 }, away: { name: 'Away', abbr: 'AWY', score: 0 } };
+  const realFetch = globalThis.fetch;
+  const urls = [];
+  globalThis.fetch = async (u) => { urls.push(String(u)); return jsonRes({ gameInfo: { venue: { fullName: 'A Venue', ...(grass === undefined ? {} : { grass }) } } }); };
+  try {
+    const res = await handleV2GioRoute({
+      url: new URL(`https://relay.example/v2/gio?sport=${key}&date=2026-12-13&event=401000001`), env: {}, ctx: {}, request: null, v2Leagues: { [key]: V2[key] }, espnBase: ESPN_BASE_T, nhl: null, bsd: null, corsHeaders: {},
+      handleV2Games: async () => new Response(JSON.stringify({ games: [game] }), { status: 200 }),
+      findBriefs: async () => ({ gameBriefs: [], slateBrief: null, priorBrief: null }),
+    });
+    return { status: res.status, indoor: JSON.parse(await res.text()).venue?.indoor, urls };
+  } finally { globalThis.fetch = realFetch; }
+}
+{
+  const soccerKey = Object.keys(V2).find(k => V2[k].sport === 'soccer' && V2[k].espnLeague);
+  const cases = [['nba', false, true], ['nba', true, false], ['wnba', false, true], ['cbb', false, true], ['cfb', false, null], ['cfb', true, null], ['nfl', false, null], ['mlb', false, null], ['mlb', true, null], [soccerKey, false, null]];
+  const got = [];
+  for (const [key, grass, want] of cases) got.push({ key, grass, want, ...(await askIndoor({ key, grass })) });
+  row('Y3 through the real route, with the league\'s real entry: indoor is true for nba, wnba and cbb (grass false), false for nba grass true, and null for cfb, nfl, mlb and a soccer league, whatever the flag says, with the summary asked every time', () => {
+    for (const r of got) {
+      assert.equal(r.status, 200, r.key);
+      assert.equal(r.urls.length, 1, `${r.key}: the summary was asked once`);
+      assert.equal(r.indoor, r.want, `${r.key} grass ${r.grass}`);
+    }
+  });
+}
 
 console.log(`\nchecked ${n} of 27 request combinations (sport, date and event each absent, empty or present; ${n - 1} must answer 400 and ask the slate for nothing) and, for the one that passes the guard, 3 upstream answers (a game, no game, the slate down): ${rows} rows. Not checked here: the route wiring in src/index.js is read as text (G3, W1) and not run, the handler is called directly, the ESPN summary and ARCHIVE_DB legs (v2Leagues and env are empty in the table; the assembler fixture above carries their shapes), and the live Worker`);
 console.log(failed ? `SELF-TEST FAILED: ${failed}` : 'check-gio-v1 PASS');

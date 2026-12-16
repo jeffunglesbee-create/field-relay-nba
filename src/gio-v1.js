@@ -29,6 +29,21 @@ export function espnSummaryPath(cfg) {
 // events (two finals, one not started) with gameInfo.venue, pickcenter, leaders, injuries and seasonseries.
 export const NHL_ESPN_SUMMARY_PATH = 'hockey/nhl';
 
+// The sports for which a GIO may say a game is INDOOR. ESPN's summary venue carries `grass` (the playing SURFACE) and no roof key, so `grass: false` is read as indoor only where a
+// non-grass surface implies a building: a basketball court and a hockey rink. It is not read as indoor for football: artificial turf says nothing about a roof (probed 2026-12-15 on
+// the deployed route: Cramton Bowl, Mercedes-Benz Stadium and SoFi all read `true`, and a turf stadium can be open to the sky), and baseball and soccer carry no usable flag. Owner
+// decision 2026-12-16, "Keep for basketball and hockey" (docs/CC-CMD-2026-12-14-v2-gio-route.md, section 12; it was the open `venue.indoor` item of section 8).
+export const INDOOR_SURFACE_FAMILIES = ['basketball', 'hockey'];
+
+// The sport family of a V2_LEAGUES entry, for the one question above: ESPN's own sport segment where the entry has one (basketball: nba, wnba, cbb), 'hockey' for the NHL (its slate is
+// NHLE's, so the entry has `nhleSource` and no `espnSport`), and null for everything else, including every soccer entry (it carries `espnLeague` and no `espnSport`). Null means "no
+// decision to serve indoor", which is the fail-closed answer: an entry nobody classified never says a game is indoor.
+export function sportFamilyOf(cfg) {
+  if (typeof cfg?.espnSport === 'string') return cfg.espnSport;
+  if (cfg?.nhleSource === true) return 'hockey';
+  return null;
+}
+
 // A value counts as present when it is not null, undefined, an empty string or an empty list. firstPresent walks the sources in the order given (the preferred source first) and
 // returns the first present value with the NAME of the source it came from; a source that has nothing never replaces one that has.
 const present = v => v !== null && v !== undefined && v !== '' && !(Array.isArray(v) && v.length === 0);
@@ -124,6 +139,8 @@ export function assembleGioV1({
   // bsdVenue: the BSD adapter's answer (src/gio-bsd.js), null when BSD was not asked (it is asked only for a soccer game whose archive row stores a BSD id and whose venue name or city no
   // other source supplied). identity.bsd says how the BSD id was obtained, identity.bsdEventId what it is.
   bsdVenue = null,
+  // sportFamily: sportFamilyOf(the league's V2_LEAGUES entry). Only INDOOR_SURFACE_FAMILIES get an `indoor`; a caller that passes nothing gets null for it (fail closed).
+  sportFamily = null,
 }) {
   const g = slateGame || {};
   const nat = nativeNhl;
@@ -203,9 +220,10 @@ export function assembleGioV1({
       city: venueCity.value,
       state: venueInfo?.address?.state || null,
       // `grass` is the playing SURFACE (false: artificial turf, a court, a rink), not a roof: ESPN's summary venue has no roof key (keys id, guid, fullName, address, grass, images;
-      // probed 2026-12-15 on 4 football events), so a turf football stadium reads true here. A venue with no `grass` key (soccer: 0 of 15 competitions carry it) says nothing, so
-      // it is null, not false (outdoor). Whether `indoor` should be served for football at all is an open owner decision (docs/CC-CMD-2026-12-14-gio-v1-vertical-slice.md).
-      indoor: typeof venueInfo?.grass === 'boolean' ? venueInfo.grass === false : null,
+      // probed 2026-12-15 on 4 football events), so a turf football stadium would read true. It is served only for the sports in INDOOR_SURFACE_FAMILIES (basketball, hockey: owner
+      // decision 2026-12-16); for every other sport it is null, because a surface flag is not a roof. A venue with no `grass` key (soccer: 0 of 15 competitions carry it) says
+      // nothing either, so it is null, not false (outdoor).
+      indoor: INDOOR_SURFACE_FAMILIES.includes(sportFamily) && typeof venueInfo?.grass === 'boolean' ? venueInfo.grass === false : null,
     },
     broadcast: {
       streams,
@@ -406,6 +424,7 @@ export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, espn
     nativeNhl,
     identity: { espn: espnVia, espnEventId, nhleGameId: nhleId, bsd: bsdVia, bsdEventId },
     bsdVenue,
+    sportFamily: sportFamilyOf(v2Leagues?.[sport]),
     summaryAttempted,
     briefAttempted,
   });
