@@ -1,36 +1,36 @@
 {
-  "checkedAt": "2026-12-15T21:12:33.700Z",
+  "checkedAt": "2026-12-17T02:03:25.070Z",
   "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
-  "today": "2026-12-15",
+  "today": "2026-12-16",
   "coverage": {
     "slateReads": 2,
     "gioReads": 2,
-    "slateGamesSeen": 19,
+    "slateGamesSeen": 12,
     "gioGamesRead": 2,
     "nativeOnlyReads": 1,
-    "text": "read 2 slates (19 games on them) and 2 GIOs, 1 of them with no ESPN id"
+    "text": "read 2 slates (12 games on them) and 2 GIOs, 1 of them with no ESPN id"
   },
   "slates": [
     {
-      "date": "2026-12-17",
+      "date": "2026-12-18",
       "role": "future",
       "status": 200,
       "count": 8,
       "error": null
     },
     {
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "role": "today",
       "status": 200,
-      "count": 11,
+      "count": 4,
       "error": null
     }
   ],
   "reads": [
     {
-      "date": "2026-12-17",
+      "date": "2026-12-18",
       "role": "future",
-      "asked": "nhl:2026020551",
+      "asked": "nhl:2026020560",
       "slateState": "pre",
       "status": 200,
       "cacheControl": "public, max-age=300",
@@ -38,9 +38,11 @@
       "nativeOnly": true,
       "identity": {
         "espn": "none",
+        "bsd": "not_applicable",
         "providerIds": {
           "espn": null,
-          "nhle": "2026020551"
+          "nhle": "2026020560",
+          "bsd": null
         }
       },
       "groups": {
@@ -76,8 +78,8 @@
           "source": null
         },
         "series": {
-          "state": "ok",
-          "source": "nhl_native"
+          "state": "unavailable",
+          "source": null
         },
         "brief": {
           "state": "unavailable",
@@ -100,51 +102,44 @@
         "groups_complete": true,
         "native_source_reported": true,
         "summary_claim_follows_identity": true,
+        "scoreboard_claim_follows_identity": true,
         "absent_is_null_not_zero": true,
         "venue_has_a_named_source": true
       },
       "ok": true,
       "body": {
         "schema": "field.gio.v1",
-        "id": "nhl:2026020551",
+        "id": "nhl:2026020560",
         "archiveId": null,
         "espnEventId": null,
         "identity": {
           "espn": "none",
+          "bsd": "not_applicable",
           "providerIds": {
             "espn": null,
-            "nhle": "2026020551"
+            "nhle": "2026020560",
+            "bsd": null
           }
         },
         "sport": "nhl",
         "league": "NHL",
         "state": "pre",
-        "start": "2026-12-18T00:00:00Z",
+        "start": "2026-12-18T18:00:00Z",
         "venue": {
-          "name": "TD Garden",
-          "city": "Boston",
+          "name": "PSD Bank Dome",
+          "city": "Düsseldorf",
           "state": null,
           "indoor": null
         },
         "broadcast": {
           "streams": [
             {
-              "label": "ABC32",
-              "market": "Away",
+              "label": "NHLN",
+              "market": "National",
               "type": null
             },
             {
-              "label": "BN+",
-              "market": "Away",
-              "type": null
-            },
-            {
-              "label": "NESN",
-              "market": "Home",
-              "type": null
-            },
-            {
-              "label": "STLNHL",
+              "label": "CHSN",
               "market": "Away",
               "type": null
             }
@@ -153,14 +148,14 @@
         },
         "competitors": {
           "away": {
-            "name": "St. Louis Blues",
-            "abbr": "STL",
+            "name": "Chicago Blackhawks",
+            "abbr": "CHI",
             "score": null,
             "linescores": null
           },
           "home": {
-            "name": "Boston Bruins",
-            "abbr": "BOS",
+            "name": "Ottawa Senators",
+            "abbr": "OTT",
             "score": null,
             "linescores": null
           }
@@ -171,10 +166,12 @@
           "brief": null,
           "briefType": null,
           "injuriesCount": null,
-          "seasonSeriesSummary": "STL leads series 1-0"
+          "suspensionsCount": null,
+          "unavailablePlayers": null,
+          "seasonSeriesSummary": null
         },
         "provenance": {
-          "assembledAt": "2026-12-15T21:12:34.891Z",
+          "assembledAt": "2026-12-17T02:03:25.839Z",
           "sources": {
             "slate": "ok",
             "context": "not_archived",
@@ -214,8 +211,8 @@
               "source": null
             },
             "series": {
-              "state": "ok",
-              "source": "nhl_native"
+              "state": "unavailable",
+              "source": null
             },
             "brief": {
               "state": "unavailable",
@@ -226,19 +223,21 @@
       }
     },
     {
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "role": "today",
-      "asked": "nhl:2026020536",
-      "slateState": "pre",
+      "asked": "nhl:2026020547",
+      "slateState": "live",
       "status": 200,
-      "cacheControl": "public, max-age=300",
+      "cacheControl": "public, max-age=30",
       "error": null,
       "nativeOnly": false,
       "identity": {
         "espn": "archive_twin",
+        "bsd": "not_applicable",
         "providerIds": {
-          "espn": "401892931",
-          "nhle": "2026020536"
+          "espn": "401892942",
+          "nhle": "2026020547",
+          "bsd": null
         }
       },
       "groups": {
@@ -257,8 +256,8 @@
           "territory": "US"
         },
         "linescores": {
-          "state": "not_applicable",
-          "source": null
+          "state": "ok",
+          "source": "nhl_native"
         },
         "leaders": {
           "state": "ok",
@@ -285,7 +284,8 @@
         "slate": "ok",
         "context": "ok",
         "summary": "ok",
-        "nhl": "ok"
+        "nhl": "ok",
+        "scoreboard": "ok"
       },
       "checks": {
         "status_is_200": true,
@@ -297,36 +297,44 @@
         "groups_complete": true,
         "native_source_reported": true,
         "summary_claim_follows_identity": true,
+        "scoreboard_claim_follows_identity": true,
         "absent_is_null_not_zero": true,
         "venue_has_a_named_source": true
       },
       "ok": true,
       "body": {
         "schema": "field.gio.v1",
-        "id": "nhl:2026020536",
-        "archiveId": "NHL_2026-12-15_e401892931",
-        "espnEventId": "401892931",
+        "id": "nhl:2026020547",
+        "archiveId": "NHL_2026-12-16_e401892942",
+        "espnEventId": "401892942",
         "identity": {
           "espn": "archive_twin",
+          "bsd": "not_applicable",
           "providerIds": {
-            "espn": "401892931",
-            "nhle": "2026020536"
+            "espn": "401892942",
+            "nhle": "2026020547",
+            "bsd": null
           }
         },
         "sport": "nhl",
         "league": "NHL",
-        "state": "pre",
-        "start": "2026-12-16T00:00:00Z",
+        "state": "live",
+        "start": "2026-12-17T00:30:00Z",
         "venue": {
-          "name": "TD Garden",
-          "city": "Boston",
-          "state": "MA",
+          "name": "Xfinity Mobile Arena",
+          "city": "Philadelphia",
+          "state": "PA",
           "indoor": true
         },
         "broadcast": {
           "streams": [
             {
               "label": "TNT",
+              "market": "National",
+              "type": null
+            },
+            {
+              "label": "truTV",
               "market": "National",
               "type": null
             },
@@ -340,86 +348,77 @@
         },
         "competitors": {
           "away": {
-            "name": "Florida Panthers",
-            "abbr": "FLA",
-            "score": null,
-            "linescores": null
+            "name": "New York Rangers",
+            "abbr": "NYR",
+            "score": 0,
+            "linescores": [
+              0,
+              0
+            ]
           },
           "home": {
-            "name": "Boston Bruins",
-            "abbr": "BOS",
-            "score": null,
-            "linescores": null
+            "name": "Philadelphia Flyers",
+            "abbr": "PHI",
+            "score": 3,
+            "linescores": [
+              2,
+              1
+            ]
           }
         },
         "market": {
           "provider": "Draft Kings",
-          "details": "FLA -120",
-          "overUnder": 6.5,
+          "details": "PHI -155",
+          "overUnder": 5.5,
           "moneyline": {
-            "away": -120,
-            "home": 100
+            "away": 130,
+            "home": -155
           },
           "impliedWinProb": {
-            "away": 0.522,
-            "home": 0.478,
+            "away": 0.417,
+            "home": 0.583,
             "draw": null
           }
         },
         "leaders": [
           {
             "category": "goals",
-            "player": "Casey Mittelstadt",
-            "teamAbbr": "BOS",
-            "displayValue": "12"
+            "player": "Sean Couturier",
+            "teamAbbr": "PHI",
+            "displayValue": "1"
           },
           {
             "category": "assists",
-            "player": "David Pastrnak",
-            "teamAbbr": "BOS",
-            "displayValue": "22"
+            "player": "Michael Bunting",
+            "teamAbbr": "PHI",
+            "displayValue": "1"
           },
           {
             "category": "points",
-            "player": "David Pastrnak",
-            "teamAbbr": "BOS",
-            "displayValue": "33"
-          },
-          {
-            "category": "goals",
-            "player": "Brady Tkachuk",
-            "teamAbbr": "FLA",
-            "displayValue": "16"
-          },
-          {
-            "category": "assists",
-            "player": "Matthew Tkachuk",
-            "teamAbbr": "FLA",
-            "displayValue": "32"
-          },
-          {
-            "category": "points",
-            "player": "Matthew Tkachuk",
-            "teamAbbr": "FLA",
-            "displayValue": "40"
+            "player": "Sean Couturier",
+            "teamAbbr": "PHI",
+            "displayValue": "1"
           }
         ],
         "context": {
-          "brief": "PANTHERS @ BRUINS\nTNT · TD Garden · Scheduled\n\nSeth Jones leads Florida this season with 33 points through the regular season, while Morgan Geekie paces Boston with 31 points through the regular season. The Panthers enter 11-6-4 on the road this season; the Bruins sit 11-8-0 at home this season. Markstrom starts for Florida, Swayman for Boston. DraftKings favors the Panthers at -120.",
-          "briefType": "game_live",
+          "brief": "Matvei Michkov's 15 goals this season lead Philadelphia's attack against a Rangers road defense that has surrendered 6 wins, 9 losses, and 1 overtime loss through 16 road contests. Dylan Garand starts for New York while Joseph Woll takes the net for the Flyers in a matchup where DraftKings favors Philadelphia at -148 on TNT tonight.",
+          "briefType": "pre_game",
           "injuriesCount": {
-            "away": 1,
-            "home": 4
+            "away": 5,
+            "home": 1
           },
-          "seasonSeriesSummary": "Series tied 1-1"
+          "suspensionsCount": null,
+          "unavailablePlayers": null,
+          "seasonSeriesSummary": "NYR lead series 1-0"
         },
         "provenance": {
-          "assembledAt": "2026-12-15T21:12:35.795Z",
+          "assembledAt": "2026-12-17T02:03:26.625Z",
           "sources": {
             "slate": "ok",
             "context": "ok",
             "summary": "ok",
-            "nhl": "ok"
+            "nhl": "ok",
+            "scoreboard": "ok"
           },
           "groups": {
             "identity": {
@@ -437,8 +436,8 @@
               "territory": "US"
             },
             "linescores": {
-              "state": "not_applicable",
-              "source": null
+              "state": "ok",
+              "source": "nhl_native"
             },
             "leaders": {
               "state": "ok",
@@ -477,6 +476,7 @@
     "every_read_groups_complete": true,
     "every_read_native_source_reported": true,
     "every_read_summary_claim_follows_identity": true,
+    "every_read_scoreboard_claim_follows_identity": true,
     "every_read_absent_is_null_not_zero": true,
     "every_read_venue_has_a_named_source": true
   },
