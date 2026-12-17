@@ -29,7 +29,7 @@ mkdirSync('outbox', { recursive: true })
 const out = { at: new Date().toISOString(), base: BASE, results: {} }
 for (const slug of SLUGS) {
   const url = `${BASE}/${slug}/standings`
-  const r = { url }
+  const r = { url, groups: [] }
   try {
     const res = await fetch(url, { headers: { 'User-Agent': 'FIELD/1.0', 'Accept': 'application/json' } })
     r.http = res.status
@@ -65,7 +65,7 @@ for (const slug of SLUGS) {
     }
   } catch (e) { r.fetchError = String(e?.message || e) }
   out.results[slug] = r
-  console.log(`${slug.padEnd(22)} http=${r.http} bytes=${r.bytes} groups=${JSON.stringify((r.groups ?? []).map(g => g.entries))} ordered=${r.orderedByPoints} rank=${JSON.stringify(r.rankAmong ?? null)} notes=${(r.notesSeen ?? []).length}`)
+  console.log(`${slug.padEnd(22)} http=${r.http} bytes=${r.bytes} groups=${JSON.stringify(r.groups.map(g => g.entries))} ordered=${r.orderedByPoints} rank=${JSON.stringify(r.rankAmong ?? null)} notes=${(r.notesSeen ?? []).length}`)
 }
 // the scoreboard event the cron loop reads for the cup tie on today's slate: do its team ids match the standings entries' ids?
 out.scoreboards = {}
@@ -88,7 +88,7 @@ out.noTableBodies = {}
 for (const slug of ['eng.league_cup', 'eng.fa', 'uefa.champions_qual']) {
   try { out.noTableBodies[slug] = (await (await fetch(`${BASE}/${slug}/standings`, { headers: { 'User-Agent': 'FIELD/1.0' } })).text()).slice(0, 600) } catch (e) { out.noTableBodies[slug] = String(e) }
 }
-const read = Object.values(out.results).filter(r => r.http === 200 && (r.groups ?? []).some(g => g.entries > 0)).length
+const read = Object.values(out.results).filter(r => r.http === 200 && r.groups.some(g => g.entries > 0)).length
 console.log(`\nCoverage: ${SLUGS.length} competitions fetched, ${read} returned a table with entries, ${SLUGS.length - read} did not; one fetch each, bare URL, ${out.at}`)
 out.coverage = { fetched: SLUGS.length, withEntries: read }
 mkdirSync('outbox', { recursive: true })
