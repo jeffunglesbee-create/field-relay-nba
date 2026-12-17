@@ -78,7 +78,7 @@ const MUTATIONS = [
   ['M45 the NHL documents are asked for only when an ESPN id is known (ESPN required again)', [['const nativePromise = nhl?.base && nhleId', 'const nativePromise = nhl?.base && nhleId && espnEventId']], ['R6', 'R7', 'R8', 'R11', 'R12']],
   ['M46 an NHL game\'s briefs are asked under the ESPN id only', [['[...new Set([espnEventId, nhleId].filter(Boolean))]', '[espnEventId].filter(Boolean)']], ['R3', 'R6']],
   ['M47 not_applicable is collapsed into unavailable', [["g.state === 'pre' ? 'not_applicable'", "g.state === 'pre' ? 'unavailable'"]], ['R10', 'R11', 'A4']],
-  ['M48 a missing value in the preferred source overwrites a present one in the next', [['for (const [source, value] of candidates) if (present(value)) return { value, source };', 'for (const [source, value] of candidates) return { value, source };']], ['R1b', 'R4', 'R7', 'R11', 'R12', 'A2', 'A4', 'A5', 'A1', 'S6', 'S6b', 'S6c', 'S7', 'S8b', 'S9', 'S10', 'S10b', 'S11', 'S12', 'A6', 'A7', 'G7', 'G8', 'G9', 'R10', 'L12', 'L13', 'A8', 'A9']],
+  ['M48 a missing value in the preferred source overwrites a present one in the next', [['for (const [source, value] of candidates) if (present(value)) return { value, source };', 'for (const [source, value] of candidates) return { value, source };']], ['R1b', 'R4', 'R7', 'R11', 'R12', 'A2', 'A4', 'A5', 'A1', 'S6', 'S6b', 'S6c', 'S7', 'S8b', 'S9', 'S10', 'S10b', 'S11', 'S12', 'A6', 'A7', 'G7', 'G8', 'G9', 'R10', 'L12', 'L13', 'A8', 'A9', 'IP3', 'IP5']],
   ['M49 the NHL-derived series wording is preferred over ESPN\'s', [["    ['espn_summary', Array.isArray(summaryResp?.seasonseries) ? summaryResp.seasonseries[0]?.summary : null],\n    ['nhl_native', nat?.seasonSeriesSummary],", "    ['nhl_native', nat?.seasonSeriesSummary],\n    ['espn_summary', Array.isArray(summaryResp?.seasonseries) ? summaryResp.seasonseries[0]?.summary : null],"]], ['R1b', 'A2']],
   ['M50 the bare NHL game id no longer finds the game', [[' || (g.nhleGameId != null && String(g.nhleGameId) === event)', '']], ['R2']],
   ['M51 an identity lookup failure still reads context ok', [["      espnVia = 'lookup_failed';\n      contextOk = false;", "      espnVia = 'lookup_failed';\n      contextOk = true;"]], ['R7']],
@@ -189,6 +189,14 @@ const MUTATIONS = [
   ["M148 a game in play has its scoreboard cached as long as a final", [["cacheTtl: live ? 30 : 300", "cacheTtl: 300"]], ['H4']],
   ["M149 a thrown scoreboard read is not caught", [["  } catch {\n    return { asked: true, ok: false, indoor: null, reason: 'unreadable' };", "  } catch (e) {\n    throw e;"]], ['H3','H8']],
   ["M150 the date is sent with its dashes", [["const ymd = String(date || '').replace(/-/g, '');", "const ymd = String(date || '');"]], ['R1','R1b','H1','H2','H4','H8']],
+  // The in-play rows IP0-IP7 (2026-12-17). Until now one mutation (M35) targeted src/gio-nhl.js, so no break of the adapter's venue, period scores, series or stars had ever turned a row red. The red sets below were declared from the row ids, then corrected to the observed set where a row of the N, R or A blocks goes red under the same break.
+  ["M151 the venue name is read from the city key", [["const name = text(landing?.venue?.default);","const name = text(landing?.venueLocation?.default);"]], ["N1","A3","IP1","IP7"], 'gio-nhl'],
+  ["M152 a broadcast loses its market label", [["market: MARKET_LABEL[b.market] ?? null,","market: null,"]], ["N2","R1b","IP2"], 'gio-nhl'],
+  ["M153 an empty star list reads as no list", [["if (!Array.isArray(stars)) return null;","if (!Array.isArray(stars) || stars.length === 0) return null;"]], ["IP3"], 'gio-nhl'],
+  ["M154 the last period of the right-rail table is left out of the period scores", [["const away = by.map(p => finite(p?.away));","const away = by.slice(0, -1).map(p => finite(p?.away));"],["const home = by.map(p => finite(p?.home));","const home = by.slice(0, -1).map(p => finite(p?.home));"]], ["N5","N7b","N8a","R1b","R12","A5","IP4","IP7"], 'gio-nhl'],
+  ["M155 the series is worded for the side that trails", [["return away > home ? ","return away < home ? "]], ["N6","N7c","R4","A2","IP5","IP7"], 'gio-nhl'],
+  ["M156 the adapter serves the clock of a game in play", [["    seasonSeriesSummary: extractSeries(rightRail, awayAbbr, homeAbbr),\n","    seasonSeriesSummary: extractSeries(rightRail, awayAbbr, homeAbbr),\n    clock: landing?.clock ?? null,\n"]], ["IP6"], 'gio-nhl'],
+  ["M157 a lost right-rail takes the venue with it", [["    venue: extractVenue(landing),\n","    venue: rightRail ? extractVenue(landing) : null,\n"]], ["IP7"], 'gio-nhl'],
 ];
 
 // A mutation names the module it breaks (the 4th element: 'gio-v1' by default, or 'gio-identity' / 'gio-nhl'). For another module the harness writes the weakened copy beside
@@ -549,8 +557,8 @@ async function askSummary(leagues, game, answer) {
   });
 }
 // ---- Phase 2 rows (2026-12-15, the source-resilience handoff): the NHL identity lookup, the NHL-native adapter, field-group provenance. ----
-// Every fixture is a REAL capture, named and read here: six NHL games from api-web (five finals, one not started; NO game in play was captured, so no row below claims the live
-// shape), three ESPN hockey/nhl summaries, and the archive's NHL rows of two dates exactly as D1 returned them. What a row builds from them (a slate game, a database stand-in,
+// Every fixture is a REAL capture, named and read here: six NHL games from api-web (five finals, one not started; NO game in play was captured, so no row of the N, R and A blocks
+// claims the live shape; the in-play rows IP0-IP7 below read a later capture), three ESPN hockey/nhl summaries, and the archive's NHL rows of two dates exactly as D1 returned them. What a row builds from them (a slate game, a database stand-in,
 // a fetch stand-in) is labelled where it is built. Rows that force a failure (an upstream refusing, a malformed body, a timeout) are SIMULATED failures, not live ones.
 const FX = (n) => JSON.parse(readFileSync(fileURLToPath(new URL(`../outbox/${n}`, import.meta.url)), 'utf8'));
 const NATIVE_FX = FX('fixture-nhl-gio-native-20261215T181654Z.json');
@@ -1726,7 +1734,82 @@ row('A5 nothing absent becomes a zero anywhere in a native-only final: every num
   assert.equal(g.context.injuriesCount, null);
   assert.equal(g.leaders[1].displayValue, '0.952 SV%, 1.00 GAA');
 });
-console.log(`  Phase 2 fixtures: ${NATIVE_FX.games.length} NHL games (5 final, 1 not started; no game in play), ${ESPN_FX.games.length} ESPN NHL summaries, ${ARCH_FX.rows.length} archive rows of 2 dates; identity rows I1-I11, adapter rows N1-N9, route rows R1-R13, assembler rows A1-A5`);
+// ---- In-play rows (2026-12-17): the one capture of a game IN PLAY. ----
+// outbox/fixture-nhl-gio-native-20261217T014827Z.json: seven NHL games from api-web, one of them LIVE (NYR at PHI, 2026020547, period 2 with 12:48 left, 0-3), captured by
+// nhl-gio-fixture-capture.yml run 49953633676 at 2026-12-17T01:48:28Z. ONE game in play was captured and none in CRIT, so what these rows assert is that one game's documents:
+// they do not say what a CRIT game, an overtime game in play or a shootout in play holds. Naming this file here is what lets the staged verdict nhl_gio_live_shape read PASS.
+const LIVE_FX = FX('fixture-nhl-gio-native-20261217T014827Z.json');
+const liveGame = LIVE_FX.games.find(g => g.id === 2026020547);
+const liveNat = (over = {}) => {
+  const L = over.landing === undefined ? liveGame.landing.body : over.landing;
+  const R = over.rightRail === undefined ? liveGame.rightRail.body : over.rightRail;
+  return extractNhlNative({ landing: L, rightRail: R, awayAbbr: liveGame.landing.body.awayTeam.abbrev, homeAbbr: liveGame.landing.body.homeTeam.abbrev });
+};
+// A slate game as adaptNhle builds one for a game in play (src/index.js adaptNhle: LIVE and CRIT are 'live'); the score is the scoreboard's, which the landing also carries.
+const liveSlate = () => {
+  const L = liveGame.landing.body;
+  const team = (t) => ({ name: `${t.placeName.default} ${t.commonName.default}`, abbr: t.abbrev, score: t.score ?? null });
+  return { id: `nhl:${L.id}`, nhleGameId: L.id, sport: 'nhl', league: 'NHL', state: 'live', start: L.startTimeUTC, home: team(L.homeTeam), away: team(L.awayTeam), venue: L.venue.default };
+};
+row('IP0 the in-play fixture is the capture this block says it is: 7 games (5 final, 1 not started, 1 LIVE and none CRIT), the LIVE one NYR at PHI in period 2 REG, clock running, score 0-3, with the right-rail naming two periods', () => {
+  assert.deepEqual(LIVE_FX.games.map(g => g.landing.body.gameState), ['OFF', 'OFF', 'OFF', 'OFF', 'OFF', 'PRE', 'LIVE']);
+  const L = liveGame.landing.body;
+  assert.deepEqual([L.awayTeam.abbrev, L.homeTeam.abbrev, L.awayTeam.score, L.homeTeam.score], ['NYR', 'PHI', 0, 3]);
+  assert.deepEqual([L.periodDescriptor.number, L.periodDescriptor.periodType, L.clock.running, L.clock.inIntermission], [2, 'REG', true, false]);
+  assert.equal(liveGame.rightRail.body.linescore.byPeriod.length, 2);
+  assert.equal(liveGame.landing.status, 200); assert.equal(liveGame.rightRail.status, 200);
+});
+row('IP1 a game in play has its venue name and city in the landing like any other: Xfinity Mobile Arena, Philadelphia', () => {
+  assert.deepEqual(liveNat().venue, { name: 'Xfinity Mobile Arena', city: 'Philadelphia' });
+});
+row('IP2 a game in play has its US broadcasts in the NHL\'s order, all three national, type null: TNT, truTV, HBO MAX', () => {
+  assert.ok(liveGame.landing.body.tvBroadcasts.every(b => b.countryCode === 'US'), 'the capture holds no Canadian entry, so this row says nothing about filtering');
+  assert.deepEqual(liveNat().streams, [{ label: 'TNT', market: 'National', type: null }, { label: 'truTV', market: 'National', type: null }, { label: 'HBO MAX', market: 'National', type: null }]);
+});
+row('IP3 the NHL names no star while a game is in play (threeStars is the empty list): the adapter reads [] and the GIO built from it serves leaders [] with the group unavailable, not ok', () => {
+  assert.deepEqual(liveGame.landing.body.summary.threeStars, []);
+  assert.deepEqual(liveNat().leaders, []);
+  const g = assembleGioV1({ slateGame: liveSlate(), nativeNhl: liveNat() });
+  assert.deepEqual(g.leaders, []);
+  assert.deepEqual(g.provenance.groups.leaders, { state: 'unavailable', source: null });
+});
+row('IP4 period scores in play are one number per period played so far, the period in progress included, and they sum to the score on the landing (0 and 3); the GIO serves them as nhl_native with state live', () => {
+  assert.deepEqual(liveNat().linescores, { away: [0, 0], home: [2, 1] });
+  const L = liveGame.landing.body;
+  const n = liveNat().linescores;
+  assert.equal(n.away.length, L.periodDescriptor.number, 'one entry per period played, the one in progress counted');
+  assert.equal(n.away.reduce((a, b) => a + b, 0), L.awayTeam.score);
+  assert.equal(n.home.reduce((a, b) => a + b, 0), L.homeTeam.score);
+  const g = assembleGioV1({ slateGame: liveSlate(), nativeNhl: liveNat() });
+  assert.equal(g.state, 'live');
+  assert.deepEqual([g.competitors.away.score, g.competitors.home.score], [0, 3]);
+  assert.deepEqual([g.competitors.away.linescores, g.competitors.home.linescores], [[0, 0], [2, 1]]);
+  assert.deepEqual(g.provenance.groups.linescores, { state: 'ok', source: 'nhl_native' });
+});
+row('IP5 the season series in play is the NHL\'s seasonSeriesWins (1-0 for NYR), worded for the leader of the series and not of the game, which PHI leads 3-0', () => {
+  assert.deepEqual(liveGame.rightRail.body.seasonSeriesWins, { awayTeamWins: 1, homeTeamWins: 0 });
+  assert.equal(liveNat().seasonSeriesSummary, 'NYR leads series 1-0');
+  assert.equal(assembleGioV1({ slateGame: liveSlate(), nativeNhl: liveNat() }).context.seasonSeriesSummary, 'NYR leads series 1-0');
+});
+row('IP6 the adapter reads nothing of the game\'s clock, period or state from the in-play landing: its output is its eight keys, and the state served is the slate\'s', () => {
+  assert.deepEqual(Object.keys(liveNat()), ['attempted', 'landingOk', 'rightRailOk', 'venue', 'streams', 'leaders', 'linescores', 'seasonSeriesSummary']);
+  assert.ok(!/clock|periodDescriptor|timeRemaining/.test(JSON.stringify(liveNat())));
+  assert.equal(assembleGioV1({ slateGame: { ...liveSlate(), state: 'pre' }, nativeNhl: liveNat() }).state, 'pre', 'the GIO\'s state is the slate\'s, whatever the landing says');
+});
+row('IP7 one document of a game in play failing leaves the other\'s fields: no right-rail keeps the venue and the broadcasts and loses the period scores and the series; no landing keeps those two (the series wording takes its abbreviations from the slate, not the landing) and loses the venue, the broadcasts and the stars', () => {
+  const noRail = liveNat({ rightRail: null });
+  assert.deepEqual([noRail.landingOk, noRail.rightRailOk], [true, false]);
+  assert.deepEqual(noRail.venue, { name: 'Xfinity Mobile Arena', city: 'Philadelphia' });
+  assert.equal(noRail.streams.length, 3);
+  assert.equal(noRail.linescores, null); assert.equal(noRail.seasonSeriesSummary, null);
+  const noLanding = liveNat({ landing: null });
+  assert.deepEqual([noLanding.landingOk, noLanding.rightRailOk], [false, true]);
+  assert.equal(noLanding.venue, null); assert.equal(noLanding.streams, null); assert.equal(noLanding.leaders, null);
+  assert.deepEqual(noLanding.linescores, { away: [0, 0], home: [2, 1] });
+  assert.equal(noLanding.seasonSeriesSummary, 'NYR leads series 1-0', 'the abbreviations come from the slate (awayAbbr, homeAbbr), so a lost landing does not lose the wording');
+});
+console.log(`  Phase 2 fixtures: ${NATIVE_FX.games.length} NHL games (5 final, 1 not started; the in-play capture is separate), ${ESPN_FX.games.length} ESPN NHL summaries, ${ARCH_FX.rows.length} archive rows of 2 dates; identity rows I1-I11, adapter rows N1-N9, route rows R1-R13, assembler rows A1-A5`);
+console.log(`  In-play fixture: ${LIVE_FX.games.length} NHL games, 1 LIVE (NYR at PHI) and 0 CRIT, rows IP0-IP7 cover that one game`);
 
 const values = (p) => [['absent', null], ['empty', ''], ['present', PRESENT[p]]];
 let n = 0;

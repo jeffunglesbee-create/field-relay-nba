@@ -1,5 +1,16 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-17 (the owner's "Yes, build the in-play rows locally and hold the push, the push is approved") — rows IP0-IP7 over the in-play NHL capture; the roof-flag change READ LIVE on the deployed Worker
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · `scripts/check-gio-v1.mjs`, `docs/CC-CMD-2026-12-14-v2-gio-route.md` and this entry in one commit; `src/gio-nhl.js` (header comment only) in a second, so a push of both deploys the Worker (`deploy.yml`, `src/**`).
+**Session doc:** outbox/cc-session-2026-12-17-nhl-in-play-rows-relay.md (CC-CMD section 9, the STAGED in-play item).
+
+- **Roof flag, live (supersedes open item 1 of the entry below):** relay deploy run 49949728545 `success` (37 minutes), verifier run 49955904773 `success`, artifact `outbox/v2-gio-nhl-live-verify-latest.json` (2026-12-17T02:03:25Z): `nhl:2026020547` at Xfinity Mobile Arena `venue.indoor` `true`, `provenance.sources.scoreboard` `"ok"`; `nhl:2026020560` (no ESPN id) `indoor` `null` with no scoreboard source. The outdoor `false` is not read yet (item 2 below).
+- **Built:** `check-gio-v1.mjs` rows IP0-IP7 over `outbox/fixture-nhl-gio-native-20261217T014827Z.json` (NYR at PHI, `LIVE`, period 2, 0-3; run 49953633676) and mutations M151-M157 over `src/gio-nhl.js` (one mutation targeted that file before); M48's declared set gained IP3 and IP5.
+- **Measured in play (one game):** `threeStars` is `[]`, `byPeriod` holds the periods played with the one in progress, `seasonSeriesWins` follows the series and not the game, and the adapter reads none of `clock` or `periodDescriptor`.
+- **Checks (local, 2026-12-17):** `check-gio-v1.mjs` PASS 174 rows (166 before); `--mutate` 157 of 157 caught (150 before); IP0 red alone on a fixture broken on purpose; check 21's verdict over the committed files PASS (it was PENDING, `guard_names_it` false, in the runner manifest of 01:52Z); `staged-verdicts-check` 600 passed; `check-no-bdl` 0 hits.
+- **Open, each with its unblock (Rule 74):** (1) check 21 on a runner: the 06:00 UTC `staged-verification.yml` run on 2026-12-18 (or a dispatch, owner's yes) must read `guard_names_it` true and PASS; (2) the 2026-12-31 Winter Classic: `GET /v2/gio?sport=nhl&date=2026-12-31&event=2026020647` expecting `venue.indoor` `false`, once the NHL slate window reaches it (about 12-21), before 23:00Z on 12-31; (3) a game in `CRIT`, an overtime or a shootout in play is not captured; (4) the laboratory's `verify-full` for the mirror commit `593ab9a3` has not run (owner's yes).
+
 ## SESSION CLOSE-OUT — 2026-12-17 (the owner's "Temporary rinks are built for outdoor games") — hockey `venue.indoor` comes from ESPN's scoreboard roof flag, not the surface; BUILT AND COMMITTED LOCALLY, NOT PUSHED, NOT DEPLOYED
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · `src/gio-v1.js` changes, so a push deploys the Worker (`deploy.yml`). Push held for the owner's approval.
