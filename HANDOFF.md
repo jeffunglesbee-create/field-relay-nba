@@ -1,5 +1,16 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-17 (the owner's "soccer briefs need to take the table into consideration for context. This is all competitions") — table position in every soccer brief; BUILT, DEPLOY RUNNING
+
+**HEAD:** `ec9106dc` (pushed to main; deploy run 50118128213 in progress at the time of writing) · **Branch:** main · `src/soccer-table.js` (new), `src/index.js`, `src/route-provenance.js` changed, so the push deploys.
+**Session doc:** outbox/cc-session-2026-12-17-soccer-table-context.md (spec: `docs/CC-CMD-2026-12-17-soccer-table-context.md`).
+
+- **Built:** one line of table facts (position, points, games played, goal difference, ESPN's zone note; no W-D-L triple) is appended to the data every soccer brief is written from: the per-game cron loop (pre-game, game brief, validator), the slate lines, and the `/journalism/game-complete` recap context. Leagues, EFL Trophy groups, the UEFA league phase and MLS conferences read their own table; the EFL Cup, FA Cup and the three UEFA qualifying rounds have no table (ESPN: HTTP 200, no entries), so each club's position in its own domestic league is read. Matched by ESPN team id (the EFL Trophy table holds under-21 sides under the senior club's short name); the completion route has names only and refuses an ambiguous one. Before kickoff the line is part of the game hash, so a brief written without it is rewritten once.
+- **Read, not assumed (2026-12-17, GitHub runner):** 19 competitions, 14 return a table, 5 do not; the scoreboard's team ids equal the standings' ids; today's tie is Fleetwood Town 9th in League Two (27 pts from 19), Everton 13th in the Premier League (18 pts from 15).
+- **Checks:** `scripts/check-soccer-table.mjs` (five real payloads in `scripts/fixtures/soccer-standings/`, 24 mutants, all caught), registered in `deploy.yml` and `guards.yml`. Running the deploy workflow's own check scripts locally before the deploy reached them found one real red (the provenance manifest, fixed in `b6cd8040`).
+- **Found, not fixed (BUILD-ON-A, in the open `docs/CC-CMD-2026-11-29-pre-game-prompt-window-leak.md`, addendum 2026-12-17):** the stored brief for the 3pm EFL Cup tie says Fleetwood "earned a 0-0 draw at home in this matchup, forcing the tie into extra time"; the game had not kicked off. The `pre_game` D1 row is written once and is read by the recap as `Pre-game:` context.
+- **Open, each with its unblock (Rule 74):** (1) done-condition read after the deploy and one cron tick: `curl -s https://field-relay-nba.jeffunglesbee.workers.dev/journalism/game/401932186` must show a `contextHash` ending `:t<hex>`, a `generatedAt` after the deploy, and no "0-0 draw"; result goes in the session doc; (2) the `pre_game` row `pre_game_EFL Cup_2026-12-17_e401932186` still carries the invented sentence until it is deleted (a production D1 delete, waiting on the owner's yes) or the game finalises.
+
 ## SESSION CLOSE-OUT — 2026-12-17 (the owner's "Is soccer classifier and goal tally from 12-11 complete?" and "Yes") — the 12-11 soccer fix read in production, and the label-coverage gap recorded; DOCS ONLY, nothing deployed
 
 **HEAD:** the docs commit on top of origin/main · **Branch:** main · docs and outbox only: nothing under `src/`, `scripts/` or `.github/` changed, so a push does not deploy the Worker.
