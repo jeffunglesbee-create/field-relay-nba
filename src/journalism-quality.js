@@ -148,8 +148,13 @@ export const SCORING_ERAS = [
   // table exists to keep is about scores, not about the formula: a stored total
   // on one side of this line abstained on Dim 11 and on the other side does not,
   // so a window that spans it compares two different things. `from` is the
-  // commit time; `briefs.scoring_version` is the authority for any row written
-  // after ask 6, and eraForDate is only the fallback for rows without one.
+  // commit time; `briefs.scoring_version` is the authority for the era a row was
+  // scored under, but only as far as its writer keeps it current: until ask A0c
+  // the three upserts that stamp on insert (kv_sweep, kv_repair, the game-brief
+  // consumer) rewrote quality_score on conflict and left the stamp alone, so a
+  // row first written under era 6 and rewritten under era 7 carried an era-7
+  // score under an era-6 stamp. eraForDate is only the fallback for rows
+  // without a stamp.
   {
     era: 7,
     from: '2026-12-17T13:30:00Z',

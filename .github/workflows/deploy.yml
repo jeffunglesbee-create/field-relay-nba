@@ -1350,6 +1350,21 @@ jobs:
           node scripts/check-game-brief-finality-forwarded.mjs
           node scripts/mutate-game-brief-finality-forwarded.mjs
 
+      # briefs.scoring_version names the scorer that graded a row. Three writers
+      # stamp it on INSERT and all three are ON CONFLICT DO UPDATE that rewrote
+      # quality_score and left the stamp, so a row rewritten after era 7 held an
+      # era-7 score under an era-6 stamp (CC-CMD-2026-08-23-finality-dimension,
+      # follow-up 2026-12-17, ask A0c). This takes each statement out of
+      # src/index.js as written, runs it on a real SQL engine (node:sqlite, as
+      # check-ambient-capture-write.mjs does) against the briefs DDL from the same
+      # file, and requires the rewrite to restamp; the second command breaks each
+      # site on purpose and requires the check to go red.
+      - name: briefs upserts restamp scoring_version
+        if: always()
+        run: |
+          node scripts/check-briefs-upsert-restamps-scoring-version.mjs
+          node scripts/mutate-briefs-upsert-restamps-scoring-version.mjs
+
       # Dim 10 after era 6. It used to count how many matchupNote words came
       # back out of the prose -- an echo test the prompt itself supplied the
       # answer to, on a column populated for 0.54% of finalized non-golf games.

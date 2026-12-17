@@ -1,5 +1,17 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-17 (the owner's "Both please", first half) — ask A0c: the three stamping briefs upserts restamp `scoring_version`; BUILT LOCALLY, PUSH HELD
+
+**HEAD:** the A0c commit on top of `05dbc33` (local; the push is held for the owner's yes) · **Branch:** main · `src/index.js` and `src/journalism-quality.js` changed (a comment), so a push deploys the Worker.
+**Session doc:** outbox/cc-session-2026-12-17-finality-forward-a0-relay.md, section "A0c" (field-laboratory `docs/CC-CMD-2026-08-23-finality-dimension.md`, follow-up 2026-12-17, ask A0c).
+
+- **Defect:** the KV sweep (~7055), the KV repair (~15225) and the queue consumer's game-brief route (~23367) stamp `briefs.scoring_version` on insert and are `ON CONFLICT(id) DO UPDATE` that rewrote `quality_score` without rewriting the stamp. A row first written under era 6 and rewritten under era 7 held an era-7 score under an era-6 stamp, and `/quality/report` (`row.scoring_version ?? derived.era`) put it in the era-6 window.
+- **Built:** `scoring_version = excluded.scoring_version` in each of the three `DO UPDATE SET` clauses; the era-7 comment in `SCORING_ERAS` corrected (it said the stamp was the authority for any row written after ask 6); `scripts/check-briefs-upsert-restamps-scoring-version.mjs` (33 assertions, runs the statements as written on `node:sqlite` against the DDL from the same file) and `scripts/mutate-briefs-upsert-restamps-scoring-version.mjs` (14 of 14 caught, 2 controls); one `deploy.yml` step. No new era: no score changes.
+- **Checks (local, 2026-12-17):** the new check run on `git show HEAD:src/index.js` is red at exactly the three sites (`got 6` each) and green on the fixed source; mutation harness 14 of 14 and the tracked tree byte-identical before and after; `check-scoring-era-recorded`, `check-game-brief-finality-forwarded`, `check-scale-matches-implementation`, `check-opts-keys-are-read`, `check-name-graph`, `check-no-bdl`, `check-doc-citations`, `check-scope-claims`, `workflow-yaml-check` exit 0; `check-empty-catches` holds at 112 after 60 leftover `src/.mutant-tree-*` directories from a killed local run were removed.
+- **Done-read correction:** "written after the deploy" is `COALESCE(updated_at, created_at)`, not `created_at` (the `briefs_set_updated_at` trigger moves `updated_at` when the prose changes; a first insert leaves it NULL).
+- **Not verified:** the runner run of the new step; a D1 execution (the engine here is SQLite, as D1 is, but D1 was only read); the rows already rewritten after the A0 deploy at 15:09:05Z and before this one, which the session doc gives a read-only query for and does not correct.
+- **Filed, not built (A0d):** writers that rewrite `quality_score` and never stamp: the slate cron upsert (~10004), `/archive/brief` (~14762) and the rescore UPDATE sites (~8769, ~15668, ~15827). The check prints their count and does not assert it.
+
 ## SESSION CLOSE-OUT — 2026-12-17 (the owner's "build A0 locally and hold the push") — the queue consumer hands Dim 11 the fact it holds; PUSHED AND DEPLOYED (8634b8e, deploy run 50075814324 success 2026-12-17T15:09:05Z)
 
 **HEAD:** `8634b8e` (pushed 2026-12-17T14:27Z on the owner's "Yes") · **Branch:** main · `src/journalism-quality.js` and `src/index.js` changed, so the push deployed the Worker (`deploy.yml`, run 50075814324; Repo guards 50075814353, Workflow YAML Gate 50075814304 and the cbb SQL-engine run 50075814311 also success).

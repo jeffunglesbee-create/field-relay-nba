@@ -7059,7 +7059,8 @@ async function sweepKVBriefs(env) {
            brief_text    = excluded.brief_text,
            quality_score = excluded.quality_score,
            context_hash  = excluded.context_hash,
-           word_count    = excluded.word_count`
+           word_count    = excluded.word_count,
+           scoring_version = excluded.scoring_version`
       ).bind(
         briefId,
         sweepDate, _sweepType, sport, gameId, briefText, qualityScore, contextHash,
@@ -15228,6 +15229,7 @@ export default {
                                word_count = excluded.word_count,
                                quality_score = excluded.quality_score,
                                context_hash = excluded.context_hash,
+                               scoring_version = excluded.scoring_version,
                                source = CASE WHEN briefs.source = 'completion-trigger' THEN briefs.source ELSE excluded.source END`
                         ).bind(
                             id, date, _repairType, canonicalizeBriefSport(cand.sport) || null, String(eventId), text,
@@ -23370,6 +23372,7 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
                      word_count = excluded.word_count,
                      quality_score = excluded.quality_score,
                      context_hash = excluded.context_hash,
+                     scoring_version = excluded.scoring_version,
                      source = CASE WHEN briefs.source = 'completion-trigger' THEN briefs.source ELSE excluded.source END`
                 ).bind(
                   // id keeps the raw job.sport slug (e.g. 'wc26') -- unrelated to the
