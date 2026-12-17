@@ -5,7 +5,7 @@
 **Branch:** main. Commit directly; no feature branch, no PR.
 **Type:** B (a new fact in the data every soccer game brief is written from, one new outbound fetch per competition per run)
 **Confidence gate:** >= 95 before any commit
-**Status:** BUILT 2026-12-17, `d1b6e9fc`. Deploy and the done-condition read: see "Done condition" and the session doc.
+**Status:** DEPLOYED and the game-brief done condition MET 2026-12-17: code `d1b6e9fc`, `b6cd8040`, `ec9106dc`; deploy `workflow_dispatch` run 50127979694 (the push run 50118128213 failed on an unrelated ratchet site, fixed in `f79263a8`); read 19:36Z, `contextHash` `5cf18885:t-10f39802`, text uses Everton 13th / Fleetwood 9th with the line's figures. The hash can start with a minus sign (the regex below was corrected from `[0-9a-f]+` to `-?[0-9a-f]+`). Slate line and completion-route recap are STAGED with unblock criteria in the session doc.
 **Filed by:** the owner, 2026-12-17: "Next games aren't until 3pm est, but soccer briefs need to take the table into consideration for context. This is all competitions".
 
 BUILD-ON-A: searched `docs/CC-CMD-*.md` for standings / league table / table position. Five files matched (`2026-06-24-wc-brief-standings-context`, `2026-12-11-soccer-classifier-and-goal-tally-guard`, `2026-09-11-epl-identity-resolve`, `2026-12-03-cross-sport-relay-plan`, `2026-06-24-wc-brief-standings-context`'s outbox record). Only the World Cup one is about brief context, and it is the World Cup only. None holds or rules on this work.
@@ -57,7 +57,7 @@ For the EFL Cup quarter-final Fleetwood Town v Everton (`espnEventId 401932186`,
 ```
 curl -s https://field-relay-nba.jeffunglesbee.workers.dev/journalism/game/401932186 | node -e '
  const d=JSON.parse(require("fs").readFileSync(0,"utf8"));
- console.assert(/:t[0-9a-f]+$/.test(d.contextHash), "hash carries the table", d.contextHash);
+ console.assert(/:t-?[0-9a-f]+$/.test(d.contextHash), "hash carries the table", d.contextHash);
  console.assert(d.generatedAt > DEPLOY_MS, "regenerated after the deploy");
  console.assert(/League Two|Premier League|9th|13th/.test(d.brief), "the text uses the table");'
 ```
