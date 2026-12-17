@@ -387,6 +387,15 @@ jobs:
           node scripts/check-odds-backfill-sport-filter.mjs
           node scripts/mutate-odds-backfill-sport-filter.mjs
 
+      # The drama-backfill queue is read by sport (2026-12-17, the owner's 2b: docs/CC-CMD-2026-12-11-soccer-classifier-and-goal-tally-guard.md,
+      # "Rulings of 2026-12-17"). The real worker over a sqlite D1 with decoy rows; the request with no sport is pinned to the old SQL, and
+      # the mutation harness breaks a copy of the route in each way the check exists to catch.
+      - name: GET /archive/drama-missing lists only the sports it is asked for
+        if: always()
+        run: |
+          node scripts/check-drama-missing-sport-filter.mjs
+          node scripts/mutate-drama-missing-sport-filter.mjs
+
       # AFL's round is found from ESPN's scoreboard. It was sent as one date RANGE, which ESPN answers 400; the resolver
       # read that as "no round" and returned null without a log line, so every AFL pick resolved to no win probability
       # (2026-11-24, docs/CC-CMD-2026-11-24-afl-round-discovery-sends-a-date-range.md). The real resolver runs here over a

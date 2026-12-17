@@ -2020,6 +2020,53 @@ needs no matching change** (Rule 91 SCOPE-LEGIBLE-A, cross-repo radius).
 catch returns, or if any `d1AllOrError` result has `.results` read before
 `.error` is checked.
 
+## GET /archive/drama-missing — the `sport` filter (relay-owned, written 2026-12-17)
+
+**Added 2026-12-17**, on the owner's ruling "2b" of 2026-12-17
+(`docs/CC-CMD-2026-12-11-soccer-classifier-and-goal-tally-guard.md`, "Rulings of
+2026-12-17"). The need is D-1 and D-2 of jubilant-bassoon
+`docs/CC-CMD-2026-07-02-drama-backfill-client.md` (addendum of 2026-12-04).
+
+`GET /archive/drama-missing?limit=N` lists the newest `limit` rows (default 5, at
+most 20) that have no `drama_peak` and a final score, of every sport. It takes one
+optional parameter:
+
+| request | answer |
+|---|---|
+| no `sport` | what it always was: HTTP 200 `{ok:true, games:[...]}`, the same rows in the same order, the same SQL |
+| `?sport=A,B` | only the rows whose `regular_season_games.sport` is one of the labels named, newest first, the cap of 20 applied AFTER the filter: HTTP 200 `{ok:true, games:[...]}` |
+| a well-formed label no row carries | HTTP 200 `{ok:true, games:[]}` |
+| `?sport=` empty, an empty element (`A,,B`, a leading or trailing comma), an element with leading or trailing whitespace, more than 40 labels, a label over 64 characters, or `sport` given twice | HTTP 400 `{ok:false, error:"?sport= must be given once, as 1 to 40 exact sport labels ..."}` before any D1 call |
+| a failed D1 read | HTTP 503 `{ok:false, error:"query_failed", detail:"drama-missing: ..."}` (unchanged; the section above) |
+
+- **The labels are the archive's, verbatim.** A label is a value of
+  `regular_season_games.sport` (`EPL`, `MLS`, `UEFA Europa Conference League`,
+  `EFL Cup`, `MLB`), compared exactly: case-sensitive (`WNBA` and `wnba` are two
+  labels in the archive), no trimming, bound as parameters and never written into
+  the SQL. A malformed list is refused, never read as "all rows" and never
+  narrowed to its first element. The route holds no list of sports and no class
+  token such as `soccer`: which labels a caller may ask for is the caller's table.
+- **Read 2026-12-17 (SELECT over `regular_season_games` through the Cloudflare D1
+  tool, 7,796 rows):** 32 distinct labels, the longest 40 characters, 0 rows whose
+  label holds a comma, 0 with leading or trailing whitespace, 0 with no label. The
+  limits (40 labels, 64 characters) sit above every label the archive holds.
+- **Why the filter is in the route.** The cap of 20 is spent on the newest rows of
+  every sport. A caller that can rebuild only some sports (the client's backfill
+  rebuilds MLB and soccer) cannot clear the others, and a filter applied to the
+  unfiltered 20 rows leaves the cap spent on rows it throws away.
+- **Consumers.** jubilant-bassoon `runDramaBackfillDiscovery` sends `?limit=20` with
+  no `sport` and is unchanged by this deploy; its routing change (send `&sport=` with
+  the labels it can rebuild) follows this deploy (Rule 70, relay first).
+  `scripts/drama-backfill.mjs`, `scripts/probe-d1-failure-shape-live.mjs`, the
+  laboratory's `scripts/check-drama-backfill.py` and the client's
+  `scripts/savant-csv-probe.py` send no `sport`. **jubilant-bassoon's copy of this
+  contract must be synced** (Rule 86).
+- **Held by** `scripts/check-drama-missing-sport-filter.mjs` (the real route over a
+  SQLite D1 with decoy rows; the request with no `sport` pinned to the old SQL up to
+  whitespace and bound with the limit alone) and
+  `scripts/mutate-drama-missing-sport-filter.mjs`, which breaks a copy of the route
+  in each way the check exists to catch. Both run in `guards.yml` and `deploy.yml`.
+
 ## GET /context/game/{id} — `resolved` and `id_form` (relay-owned)
 
 **Added 2026-09-12.** The response previously carried `game: null` for two

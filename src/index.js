@@ -13910,6 +13910,21 @@ export default {
                         { status: 503, headers: { ...CORS, 'Content-Type': 'application/json' } });
                 }
                 const limit = Math.min(20, parseInt(url.searchParams.get('limit')) || 5);
+                // ?sport=A,B — only rows whose regular_season_games.sport is one of the exact labels named
+                // (docs/CC-CMD-2026-12-11-soccer-classifier-and-goal-tally-guard.md, "Rulings of 2026-12-17", 2b;
+                // consumer: jubilant-bassoon runDramaBackfillDiscovery, which sends it once this is deployed).
+                // The 20-row cap is applied after the filter, so a caller that can rebuild only some sports
+                // spends the cap on rows it can use. One comma-separated list of exact labels: case-sensitive,
+                // no trimming, at most 40 labels of at most 64 characters, bound as parameters. Anything else
+                // is a 400 before any D1 call, never "all rows". No `sport`: the request is as it was.
+                const _sportParams = url.searchParams.getAll('sport');
+                const _sportLabels = _sportParams.length === 0 ? [] : _sportParams[0].split(',');
+                if (_sportParams.length > 1 || _sportLabels.length > 40
+                    || _sportLabels.some((label) => label === '' || label !== label.trim() || label.length > 64)) {
+                    return new Response(JSON.stringify({ ok: false, error: '?sport= must be given once, as 1 to 40 exact sport labels separated by commas, each 1 to 64 characters with no leading or trailing whitespace' }),
+                        { status: 400, headers: { ...CORS, 'Content-Type': 'application/json' } });
+                }
+                const _sportClause = _sportParams.length === 0 ? '' : ` AND sport IN (${_sportLabels.map(() => '?').join(',')})`;
                 // Most-recent-first: Night Stars only ever surfaces "yesterday" — old
                 // backlog beyond the active recap window has no real product value to
                 // recover urgently. Recency-first also means the client naturally
@@ -13918,10 +13933,10 @@ export default {
                     `SELECT id, sport, date, home, away, home_score, away_score,
                             espn_event_id
                      FROM regular_season_games
-                     WHERE drama_peak IS NULL AND home_score IS NOT NULL
+                     WHERE drama_peak IS NULL AND home_score IS NOT NULL${_sportClause}
                      ORDER BY date DESC
                      LIMIT ?`
-                ).bind(limit);
+                ).bind(..._sportLabels, limit);
                 const rows = await d1AllOrError(_dramaMissingStmt, 'drama-missing');
                 if (rows.error) return d1FailureResponse(rows.error);
                 return new Response(JSON.stringify({ ok: true, games: rows.results }),
