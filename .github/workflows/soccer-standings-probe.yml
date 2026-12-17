@@ -1,0 +1,17 @@
+name: Soccer standings probe
+
+# One-shot (workflow_dispatch): reads ESPN's standings endpoint for every soccer competition in the relay's LEAGUES table and
+# commits the shapes to outbox/. Built before the table-context code that reads them. See scripts/soccer-standings-probe.mjs.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    uses: ./.github/workflows/_reusable-probe.yml
+    with:
+      script: scripts/soccer-standings-probe.mjs
+      commit_message: "chore: soccer standings probe result"
