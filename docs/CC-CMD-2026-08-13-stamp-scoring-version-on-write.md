@@ -96,3 +96,19 @@ a scoring path was missed in TASK 0, and names which day to look at.
 ## Outbox
 
 `outbox/cc-session-2026-08-13-stamp-scoring-version-on-write.md`
+
+---
+
+## Addendum 2026-12-17 — status, and what the site table found (BUILD-ON-A: added here, not filed again)
+
+**Status, which this CC-CMD never carried.** Until today the done condition below was false. Writers that stamp on insert exist (the KV sweep, the KV repair, the queue consumer, kv_capture), but six writers of `quality_score` never did, so a read-only D1 query on 2026-12-17 found 6,691 of 18,397 scored rows with no `scoring_version`, 5,862 of them dated 2026-08-25 or later (cron `pre_game` 2,432, client `night_owl` 2,247 and `mlb_game` 453, backfill `game_brief` 258, `slate` 320, others 152; attributed by `source` and `brief_type`, not row by row).
+
+**TASK 0, done in `outbox/cc-session-2026-12-17-finality-forward-a0-relay.md`, section "A0d"** (one row per site: 15 `INTO briefs` and 4 `UPDATE briefs`). It was written in the same commit as the edit, not before it as the task asked; the enumeration itself (a probe of every writer) preceded the edit in the session. Sites that write a literal NULL or 0 are NOT stamped, as TASK 0 requires: the two pre_game inserts, the slate repair, the debrief blob. The four backfill inserts, the slate cron upsert, the `/archive/brief` upsert and the three UPDATEs that set `quality_score` were the gap. The two non-obvious ones: the `/archive/brief` upsert keeps an old score when scoring fails, so its restamp is conditional on a new score, and its stamp is bound only for a score the relay computed; and the score UPDATEs also run on rows that have no timestamp to read (a score-only write moves neither `created_at` nor `updated_at`).
+
+**TASK 1, built locally in the A0d commit (push held)**, from `CURRENT_SCORING_ERA`, one added column value per qualifying site, no refactor. The check `scripts/check-briefs-upsert-restamps-scoring-version.mjs` (85 assertions, harness 42 of 42) now holds the rule so a new writer is read first.
+
+**TASK 2's query needs two corrections before it is run.** `date >= date('now','-1 day')` selects by game date, so it includes rows written by the old code on the deploy day, and `pre_game` rows are dated as far ahead as 2027-01-26 (in the 2026-12-17 read) and scored before the deploy. Use, with `<D>` the UTC time the deploy job finished and at least 24 hours of live writes after it: (1) `SELECT COUNT(*) FROM briefs WHERE quality_score IS NOT NULL AND scoring_version IS NULL AND source <> 'debrief_backfill' AND created_at >= '<D>'` returns 0; (2) the same without the `created_at` clause, read at `<D>` and again 24 hours later, does not grow. The second is the only live evidence for the score UPDATE paths, because they leave no timestamp. `debrief_backfill` rows store a literal 0 on a JSON blob and are excluded on purpose.
+
+**Open, and not decided here: what the stamp means.** Eras 7 and 8 are input eras: SCALE and `scoreProse` did not move; the change is whether the caller hands Dim 11 the finality fact. `CURRENT_SCORING_ERA` therefore names the formula build, not the inputs. Read from the call sites, seven of the nine writers stamped today abstain on Dim 11 (no `finalizedAt`), and two supply it. The KV repair already stamped that way before A0d. Whether era-scoped calibration should treat an abstaining score stamped 8 as an era-8 score is unmeasured and is the owner's call.
+
+DONE CONDITION (replaces 2 above; UNRUN until the push and a deploy): queries (1) and (2).
