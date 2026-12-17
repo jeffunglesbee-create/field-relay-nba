@@ -7052,18 +7052,37 @@ async function sweepKVBriefs(env) {
       // that later write would use -- narrower than the original bug and
       // not fully closable without changing the KV-key convention itself,
       // out of this CC-CMD's scope).
+      //
+      // CC-CMD-2026-12-17-sweep-overwrites-pre-game-row: the lookup below was
+      // written with no brief_type and no ORDER BY, so for a game with a pre_game, a game_live
+      // and a game_recap row (all share game_id) it took whichever D1 returned
+      // first, the oldest, which is the pre_game row. The sweep's DO UPDATE then wrote
+      // the KV text over that row's brief_text: 20 of 20 games with a recap on
+      // 2026-12-17 had a pre_game row whose text was the recap's, and the
+      // original pre-game brief was lost from D1. The sweep writes only
+      // game_live and game_recap rows (it never writes pre_game), so it may
+      // refresh only those: restrict the lookup to those two types, prefer the
+      // type this sweep is about to write, newest first so the choice is
+      // deterministic. No live/recap row at all falls through to the
+      // reconstructed id below, which is what a brand-new game already did.
+      //
+      // `_sweepType` (ask 2: a repair path must not promote a live snapshot to
+      // a recap; brief_type is excluded from the ON CONFLICT UPDATE SET below,
+      // so it governs FRESH inserts and, here, which existing row is preferred)
+      // is computed BEFORE the lookup because the lookup binds it.
+      const _sweepFinal = await isGameFinalByEventId(env, gameId);
+      const _sweepType  = gameBriefTypeForFinality(_sweepFinal);
       let existingId = null;
       try {
         const existingRow = await env.ARCHIVE_DB.prepare(
-          `SELECT id FROM briefs WHERE game_id = ? OR game_id LIKE '%:' || ? LIMIT 1`
-        ).bind(gameId, gameId).first();
+          `SELECT id FROM briefs
+            WHERE (game_id = ? OR game_id LIKE '%:' || ?)
+              AND brief_type IN ('game_live', 'game_recap')
+            ORDER BY (brief_type = ?) DESC, created_at DESC
+            LIMIT 1`
+        ).bind(gameId, gameId, _sweepType).first();
         if (existingRow) existingId = existingRow.id;
       } catch (e) { console.error("[KV-SWEEP] existing-row lookup failed:", e.message); }
-      // ask 2: a repair path must not promote a live snapshot to a recap.
-      // brief_type is already excluded from the ON CONFLICT UPDATE SET below, so
-      // this only governs FRESH inserts.
-      const _sweepFinal = await isGameFinalByEventId(env, gameId);
-      const _sweepType  = gameBriefTypeForFinality(_sweepFinal);
       const briefId = existingId || `${_sweepType}_${String(sport || '').toLowerCase()}_${gameId}`;
       // DO UPDATE, not DO NOTHING: now that ids genuinely collide with real
       // rows, this turns the sweep into an active repair mechanism for the

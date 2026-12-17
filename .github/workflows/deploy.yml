@@ -236,6 +236,15 @@ jobs:
           node scripts/check-soccer-table.mjs --self-test
           node scripts/check-soccer-table.mjs
 
+      # sweepKVBriefs looked a row up by game_id alone, so for a game with pre_game, game_live and game_recap rows it took the
+      # oldest, the pre_game row, and wrote the KV brief text over it (20 of 20 games with a recap on 2026-12-17). The lookup is
+      # executed on a real SQL engine against three-row fixtures; the self-test breaks it ten ways, one of them the old query (Rule 90).
+      - name: the KV sweep refreshes only the live or recap row, never the pre_game row
+        if: always()
+        run: |
+          node scripts/check-sweep-row-type.mjs --self-test
+          node scripts/check-sweep-row-type.mjs
+
       - name: the odds-live 404 path returns before the charge
         if: always()
         run: |
