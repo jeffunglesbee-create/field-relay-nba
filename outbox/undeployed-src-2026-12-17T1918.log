@@ -1,0 +1,20 @@
+=== undeployed src  repo=jeffunglesbee-create/field-relay-nba  utc=2026-12-17T19:18:20.475Z ===
+
+  deploy triggers on : src/**, wrangler.toml, workers/**   (read from deploy.yml)
+  last GREEN deploy  : 74d5504  2026-12-17T16:52:14Z
+  a deploy running   : true
+
+  verdict            : in_flight
+  commits unbuilt    : 4   oldest 2.1h ago
+      0f41e06  2026-12-17T18:41:21Z  fix: every briefs writer that writes a score stamps scoring_version (ask A0d)
+      ec9106d  2026-12-17T17:47:44Z  feat: the slate brief's soccer lines carry the same table position as the per-game briefs
+      b6cd804  2026-12-17T17:44:32Z  fix: the route provenance manifest records /journalism/game-complete's new upstream, ESPN standings
+      d1b6e9f  2026-12-17T17:12:54Z  feat: soccer briefs carry each side's table position, in every competition
+
+COVERAGE: compares HEAD against the last SUCCESSFUL deploy run's head_sha
+over 3 declared path(s), reading those paths from deploy.yml rather
+than restating them. It does NOT verify the running worker matches that SHA —
+no build stamp exists to check — only that every deploy-triggering commit has
+been through a successful run.
+
+OK: 4 commit(s) pending, and a deploy is running now.
