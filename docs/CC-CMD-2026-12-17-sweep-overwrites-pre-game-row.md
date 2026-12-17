@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-17
 **Repo:** jeffunglesbee-create/field-relay-nba (sole)
-**Status:** OPEN, not built. Found while reading the recap for the soccer table work (`docs/CC-CMD-2026-12-17-soccer-table-context.md`); filed rather than fixed because it changes a production write path and the owner has not asked for it (Rule 69). Builds on `docs/CC-CMD-2026-07-16-sweep-kv-briefs-id-mismatch.md`, which wrote the lookup.
+**Status:** BUILT and deployed 2026-12-17: commit `61ec6cac`, deploy run 50173781328 (deploy step finished 23:12:40Z), guards run 50173781057 `success`. The production read at 23:28Z is consistent with the fix and is not proof; the proof is the 2026-12-18 read below. The 20 pre_game rows already overwritten are NOT repaired (owner decision, a production D1 write; the original text is not in D1). Found while reading the recap for `docs/CC-CMD-2026-12-17-soccer-table-context.md`; builds on `docs/CC-CMD-2026-07-16-sweep-kv-briefs-id-mismatch.md`.
 **Branch:** main, commit directly.
 
 ## Probe block (run first, Rule 87.1)
@@ -37,3 +37,10 @@ sed -n 7055,7096p src/index.js
 ## Done condition
 
 The two-row assertion above passes on a game that finishes after the deploy, the check script's mutation is caught, and the outbox manifest names the commit, deploy run and probe output.
+
+## Result (2026-12-17T23:28Z, after deploy; Rule 73: D1 `SELECT` and `/journalism/game/401932186` read, conditions: 20 finished games with a recap row)
+
+- Built: `sweepKVBriefs` looks up `game_id` restricted to `game_live` and `game_recap`, prefers the swept type, newest first; `_sweepType` is computed before the lookup. `scripts/check-sweep-row-type.mjs` runs that lookup on `node:sqlite` over six fixture games; its self-test breaks it 10 ways (all caught, the old query among them) and the pre-fix source fails it with `pre_game_G1` returned. Registered in `deploy.yml` and `guards.yml`. 90 cheap deploy gates passed locally first; the deploy passed all gates.
+- Production read: `SELECT count(*) FROM briefs WHERE brief_type='pre_game' AND updated_at > '2026-12-17 23:12:40'` returned **0**. At 23:17:07Z to 23:18:56Z the queue consumer regenerated the recap of the same 20 games (the Fleetwood v Everton `generatedAt` 1797549427259 is 23:17:07Z and equals the D1 `game_recap` `updated_at`, so the writer was the consumer, not the sweep), each of which has a `pre_game` row (`pre_game_rows` = 1 for all 20), and the KV key for it is live. Before the fix, each of the three observed rewrites of a `pre_game` row came 3.6, 4.4 and 9.4 minutes after the matching live or recap write (17:32:12 to 17:35:49, 19:31:27 to 19:35:49, 22:01:39 to 22:11:05). At 23:28Z it was 10.9 minutes since the last recap write and all 20 `pre_game` rows still carried their 22:10-22:11 text and `updated_at`. For Fleetwood v Everton the `pre_game` row is 452 characters (the older recap text) and the recap is now 522.
+- **What this read does not prove (Rule 91):** I did not observe a sweep run; the sweep's cadence is read from comments that disagree (every 15 minutes, every 5), and the three delays above are the only measured ones. Twenty games is twenty rows of one situation, not twenty independent tests. A sweep that ran and found no live KV key would also leave the `pre_game` rows alone. So this is consistent with the fix and would also be consistent with the sweep not having run.
+- **The proof, armed for 2026-12-18T23:30Z:** `SELECT count(*) AS games_with_pre_and_recap, sum(CASE WHEN p.context_hash = r.context_hash AND p.brief_text = r.brief_text THEN 1 ELSE 0 END) AS pre_game_text_equals_recap_text FROM briefs p JOIN briefs r ON r.game_id = p.game_id AND r.brief_type = 'game_recap' AND r.date = p.date WHERE p.brief_type = 'pre_game' AND p.date = '2026-12-18'`. PASS = denominator above 0 and equal = 0. Today the same query returned 20 and 20.
