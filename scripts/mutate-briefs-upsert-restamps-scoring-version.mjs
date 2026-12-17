@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-// Mutation harness for scripts/check-briefs-upsert-restamps-scoring-version.mjs (CLAUDE.md Rule 90).
+// Mutation harness for scripts/check-briefs-upsert-restamps-scoring-version.mjs (CLAUDE.md Rule 90). Covers the three
+// A0c upserts and, from ask A0d, every other writer of briefs.quality_score: the slate cron and /archive/brief upserts,
+// the four backfill inserts, kv_capture, the three score UPDATEs, and the writers that must NOT stamp.
 // Each mutant is a broken copy of ONE tracked file (src/index.js), written to a temp directory -- the tracked file is
 // never written -- and run through the check with --source; it must turn the check red. The harness distrusts itself
 // first: every anchor must occur exactly once, every mutant must differ from the source, and the unmodified copy and a
@@ -19,7 +21,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const MIN_ASSERTIONS = 33;
+const MIN_ASSERTIONS = 85;
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(dir, '..');
 const CHECK = path.join(dir, 'check-briefs-upsert-restamps-scoring-version.mjs');
@@ -38,6 +40,7 @@ const SWEEP_UPSERT = `ON CONFLICT(id) DO UPDATE SET
            ${SWEEP}`;
 const CONSUMER_INSERT = 'word_count, source, scoring_version)\n                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
 
+const L = (...lines) => lines.join('\n');
 const M = (name, anchor, replacement) => ({ name, anchor, replacement });
 const A = (name, append) => ({ name, anchor: null, append }); // a statement added at the end of the file
 const MUTANTS = [
@@ -55,11 +58,60 @@ const MUTANTS = [
   M('kv_sweep: the upsert becomes DO NOTHING', SWEEP_UPSERT, 'ON CONFLICT(id) DO NOTHING'),
   M('consumer: the stamp is dropped from the insert list', CONSUMER_INSERT, 'word_count, source)\n                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'),
   // a new writer, and a statement the check cannot run as written
-  A('a fourth stamping upsert that never restamps', '\nconst _newWriter = `INSERT INTO briefs (id, date, brief_type, brief_text, quality_score, scoring_version) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET quality_score = excluded.quality_score`;\n'),
+  A('a sixth stamping upsert that never restamps', '\nconst _newWriter = `INSERT INTO briefs (id, date, brief_type, brief_text, quality_score, scoring_version) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET quality_score = excluded.quality_score`;\n'),
   A('a briefs INSERT that interpolates', '\nconst _interp = `INSERT INTO briefs (id) VALUES (${someId})`;\n'),
   // the DDL the premise rests on
   M('the updated_at trigger no longer fires', 'WHEN NEW.brief_text IS NOT OLD.brief_text', 'WHEN 0'),
   M('the scoring_version column is not created', 'ALTER TABLE briefs ADD COLUMN scoring_version INTEGER DEFAULT NULL', 'ALTER TABLE briefs ADD COLUMN scoring_ver INTEGER DEFAULT NULL'),
+
+  // ---- ask A0d: every other writer of briefs.quality_score ----
+  // the slate cron upsert
+  M('slate cron: the restamp is removed', L('           word_count = excluded.word_count,', '           scoring_version = excluded.scoring_version`'), '           word_count = excluded.word_count`'),
+  M('slate cron: the stamp column is dropped from the insert list',
+    L('           (id, date, brief_type, sport, brief_text, model, quality_score, context_hash, word_count, source, scoring_version)', "         VALUES (?, ?, 'slate', NULL, ?, ?, ?, ?, ?, 'cron', ?)"),
+    L('           (id, date, brief_type, sport, brief_text, model, quality_score, context_hash, word_count, source)', "         VALUES (?, ?, 'slate', NULL, ?, ?, ?, ?, ?, 'cron')")),
+  M('slate cron: a hard-coded era in the bind', L('        contextHash,', '        prose.split(/\\s+/).length,', '        CURRENT_SCORING_ERA'), L('        contextHash,', '        prose.split(/\\s+/).length,', '        7')),
+  // the /archive/brief upsert, whose score may be absent or the caller's
+  M('archive: the restamp is removed', L('                       scoring_version = CASE WHEN excluded.quality_score IS NOT NULL THEN excluded.scoring_version ELSE briefs.scoring_version END,', '                       source = excluded.source`'), '                       source = excluded.source`'),
+  M('archive: the restamp is unconditional (a failed score wipes the old stamp)', 'CASE WHEN excluded.quality_score IS NOT NULL THEN excluded.scoring_version ELSE briefs.scoring_version END', 'excluded.scoring_version'),
+  M('archive: the restamp keeps an existing stamp', 'CASE WHEN excluded.quality_score IS NOT NULL THEN excluded.scoring_version ELSE briefs.scoring_version END', 'COALESCE(briefs.scoring_version, excluded.scoring_version)'),
+  M('archive: the stamp is bound for a caller-supplied score too', '_scoredByRelay ? CURRENT_SCORING_ERA : null', 'CURRENT_SCORING_ERA'),
+  M('archive: a hard-coded era in the bind', '_scoredByRelay ? CURRENT_SCORING_ERA : null', '_scoredByRelay ? 7 : null'),
+  M('archive: the guard is never set from the scorer', L('                        finalScore = qResult?.score ?? null;', '                        _scoredByRelay = finalScore !== null;'), '                        finalScore = qResult?.score ?? null;'),
+  M('archive: the guard is set true even when the scorer returned nothing', '_scoredByRelay = finalScore !== null;', '_scoredByRelay = true;'),
+  M('archive: a caller-supplied score is marked as relay-scored', 'let _scoredByRelay = false;', "let _scoredByRelay = typeof quality_score === 'number';"),
+  // the three score UPDATEs
+  M('score-fill UPDATE: the stamp is removed', L('`UPDATE briefs SET quality_score = ?, scoring_version = ? WHERE id = ?`)', '                    .bind(_sfScore, CURRENT_SCORING_ERA, _sfRow.id).run();'), L('`UPDATE briefs SET quality_score = ? WHERE id = ?`)', '                    .bind(_sfScore, _sfRow.id).run();')),
+  M('score-fill UPDATE: a hard-coded era in the bind', '.bind(_sfScore, CURRENT_SCORING_ERA, _sfRow.id)', '.bind(_sfScore, 7, _sfRow.id)'),
+  M('/backfill/brief-scores UPDATE: the stamp is removed', L('                            `UPDATE briefs SET quality_score = ?, scoring_version = ? WHERE id = ?`', '                        ).bind(score, CURRENT_SCORING_ERA, row.id).run();', '                        scored.push('), L('                            `UPDATE briefs SET quality_score = ? WHERE id = ?`', '                        ).bind(score, row.id).run();', '                        scored.push(')),
+  M('backfill-score UPDATE: the stamp is removed', L('                            `UPDATE briefs SET quality_score = ?, scoring_version = ? WHERE id = ?`', '                        ).bind(score, CURRENT_SCORING_ERA, row.id).run();', '                        bfResults.push('), L('                            `UPDATE briefs SET quality_score = ? WHERE id = ?`', '                        ).bind(score, row.id).run();', '                        bfResults.push(')),
+  M('backfill-score UPDATE: a hard-coded era in the bind', L('                        ).bind(score, CURRENT_SCORING_ERA, row.id).run();', '                        bfResults.push('), L('                        ).bind(score, 3, row.id).run();', '                        bfResults.push(')),
+  // the four backfill inserts and kv_capture: a first insert that scores and never stamped
+  M('series_preview backfill: the stamp is dropped',
+    L('         (id, date, brief_type, sport, game_id, brief_text, model, quality_score, word_count, source, scoring_version)', "       VALUES (?, ?, 'series_preview', ?, ?, ?, 'gemini-3.1-flash-lite', ?, ?, 'backfill', ?)"),
+    L('         (id, date, brief_type, sport, game_id, brief_text, model, quality_score, word_count, source)', "       VALUES (?, ?, 'series_preview', ?, ?, ?, 'gemini-3.1-flash-lite', ?, ?, 'backfill')")),
+  M('game_brief backfill (the dated one): the stamp is dropped',
+    L('         (id, date, brief_type, sport, game_id, brief_text, model, quality_score, word_count, source, scoring_version)', "       VALUES (?, ?, 'game_brief', ?, ?, ?, 'gemini-3.1-flash-lite', ?, ?, 'backfill', ?)"),
+    L('         (id, date, brief_type, sport, game_id, brief_text, model, quality_score, word_count, source)', "       VALUES (?, ?, 'game_brief', ?, ?, ?, 'gemini-3.1-flash-lite', ?, ?, 'backfill')")),
+  M('slate backfill: the stamp is dropped',
+    L('       (id, date, brief_type, sport, brief_text, model, quality_score, word_count, source, scoring_version)', "     VALUES (?, ?, 'slate', NULL, ?, 'gemini-3.1-flash-lite', ?, ?, 'backfill', ?)"),
+    L('       (id, date, brief_type, sport, brief_text, model, quality_score, word_count, source)', "     VALUES (?, ?, 'slate', NULL, ?, 'gemini-3.1-flash-lite', ?, ?, 'backfill')")),
+  M('game_brief backfill (the route): the stamp is dropped',
+    L('                               (id, date, brief_type, sport, game_id, brief_text, model, quality_score, word_count, source, scoring_version)', "                             VALUES (?, ?, 'game_brief', ?, ?, ?, 'gemini-3.1-flash-lite', ?, ?, 'backfill', ?)"),
+    L('                               (id, date, brief_type, sport, game_id, brief_text, model, quality_score, word_count, source)', "                             VALUES (?, ?, 'game_brief', ?, ?, ?, 'gemini-3.1-flash-lite', ?, ?, 'backfill')")),
+  M('kv_capture: the stamp is dropped',
+    L('                                   (id, date, brief_type, sport, game_id, brief_text, quality_score, source, word_count, scoring_version)', "                                 VALUES (?, ?, ?, ?, ?, ?, ?, 'kv_capture', ?, ?)"),
+    L('                                   (id, date, brief_type, sport, game_id, brief_text, quality_score, source, word_count)', "                                 VALUES (?, ?, ?, ?, ?, ?, ?, 'kv_capture', ?)")),
+  // the writers that must NOT stamp, and must not carry a hard-coded score
+  M('slate repair (a NULL score): a stamp is added to a row that has no score',
+    L('                            quality_score, word_count, source)', "                         VALUES (?, ?, 'slate', NULL, ?, NULL, NULL, ?, 'kv_repair')`"),
+    L('                            quality_score, word_count, source, scoring_version)', "                         VALUES (?, ?, 'slate', NULL, ?, NULL, NULL, ?, 'kv_repair', ?)`")),
+  M('debrief: a hard-coded score of 150 where the literal 0 was', "'debrief', ?, ?, ?, 0, ?, 'debrief_backfill')", "'debrief', ?, ?, ?, 150, ?, 'debrief_backfill')"),
+  M('pre_game (batch): the NULL score becomes a bound score with no stamp', L("                 VALUES (?, ?, 'pre_game', ?, ?, ?, ?, NULL, ?, 'cron')", '                 ON CONFLICT(id) DO NOTHING`', '              ).bind(`pre_game_${g.rowId}`'), L("                 VALUES (?, ?, 'pre_game', ?, ?, ?, ?, ?, ?, 'cron')", '                 ON CONFLICT(id) DO NOTHING`', '              ).bind(`pre_game_${g.rowId}`')),
+  A('a no-score INSERT that stamps', '\nconst _x = `INSERT INTO briefs (id, date, brief_type, brief_text, quality_score, scoring_version) VALUES (?, ?, ?, ?, NULL, ?)`;\n'),
+  A('a new score INSERT that never stamps', '\nconst _y = `INSERT INTO briefs (id, date, brief_type, brief_text, quality_score) VALUES (?, ?, ?, ?, ?)`;\n'),
+  A('a new UPDATE that sets quality_score and never stamps', '\nconst _z = `UPDATE briefs SET quality_score = ? WHERE id = ?`;\n'),
+  A('an UPDATE briefs that is not a template literal', '\ndb.exec("UPDATE briefs SET quality_score = 1");\n'),
 ];
 let bad = 0; const problems = [];
 const TMP = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'mutate-briefs-restamp-')));

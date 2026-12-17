@@ -7789,12 +7789,13 @@ async function executeSeriesPreviewBackfill(env) {
 
     await env.ARCHIVE_DB.prepare(
       `INSERT INTO briefs
-         (id, date, brief_type, sport, game_id, brief_text, model, quality_score, word_count, source)
-       VALUES (?, ?, 'series_preview', ?, ?, ?, 'gemini-3.1-flash-lite', ?, ?, 'backfill')
+         (id, date, brief_type, sport, game_id, brief_text, model, quality_score, word_count, source, scoring_version)
+       VALUES (?, ?, 'series_preview', ?, ?, ?, 'gemini-3.1-flash-lite', ?, ?, 'backfill', ?)
        ON CONFLICT(id) DO NOTHING`
     ).bind(
       `series_preview_${seriesKey}`,
-      briefDate, sport, seriesKey, prose, qResult.score, prose.split(/\s+/).length
+      briefDate, sport, seriesKey, prose, qResult.score, prose.split(/\s+/).length,
+      CURRENT_SCORING_ERA
     ).run();
     series_processed++;
   }
@@ -7912,12 +7913,13 @@ async function executeGameBriefBackfill(env, date) {
 
     await env.ARCHIVE_DB.prepare(
       `INSERT INTO briefs
-         (id, date, brief_type, sport, game_id, brief_text, model, quality_score, word_count, source)
-       VALUES (?, ?, 'game_brief', ?, ?, ?, 'gemini-3.1-flash-lite', ?, ?, 'backfill')
+         (id, date, brief_type, sport, game_id, brief_text, model, quality_score, word_count, source, scoring_version)
+       VALUES (?, ?, 'game_brief', ?, ?, ?, 'gemini-3.1-flash-lite', ?, ?, 'backfill', ?)
        ON CONFLICT(id) DO NOTHING`
     ).bind(
       `game_brief_${sport}_${gameId}_${date}`,
-      date, sport, gameId, prose, qResult.score, prose.split(/\s+/).length
+      date, sport, gameId, prose, qResult.score, prose.split(/\s+/).length,
+      CURRENT_SCORING_ERA
     ).run();
     games_processed++;
   }
@@ -8003,15 +8005,16 @@ async function executeBackfill(env, date) {
 
   await env.ARCHIVE_DB.prepare(
     `INSERT INTO briefs
-       (id, date, brief_type, sport, brief_text, model, quality_score, word_count, source)
-     VALUES (?, ?, 'slate', NULL, ?, 'gemini-3.1-flash-lite', ?, ?, 'backfill')
+       (id, date, brief_type, sport, brief_text, model, quality_score, word_count, source, scoring_version)
+     VALUES (?, ?, 'slate', NULL, ?, 'gemini-3.1-flash-lite', ?, ?, 'backfill', ?)
      ON CONFLICT(id) DO NOTHING`
   ).bind(
     `slate_${date}_backfill`,
     date,
     prose,
     score,
-    prose.split(/\s+/).length
+    prose.split(/\s+/).length,
+    CURRENT_SCORING_ERA
   ).run();
 
   return {
@@ -8801,8 +8804,8 @@ async function handleJournalismCycle(env, opts = {}) {
                 }
                 const _sfScore = await jqScoreProse(_sfRow.brief_text, { sport: _sfRow.sport, game: _sfGameCtx });
                 if (_sfScore != null) {
-                  await env.ARCHIVE_DB.prepare(`UPDATE briefs SET quality_score = ? WHERE id = ?`)
-                    .bind(_sfScore, _sfRow.id).run();
+                  await env.ARCHIVE_DB.prepare(`UPDATE briefs SET quality_score = ?, scoring_version = ? WHERE id = ?`)
+                    .bind(_sfScore, CURRENT_SCORING_ERA, _sfRow.id).run();
                   _sfScored++;
                 } else { _sfFailed++; }
               } catch (e) { _sfFailed++; console.error(`[SCORE-FILL] ${_sfRow.id} failed:`, e.message); }
@@ -10048,12 +10051,13 @@ async function handleJournalismCycle(env, opts = {}) {
       await cleanupChangelog(env).catch((e) => { console.error("[ARCHIVE-SLATE] changelog cleanup failed:", e.message); });
       await env.ARCHIVE_DB.prepare(
         `INSERT INTO briefs
-           (id, date, brief_type, sport, brief_text, model, quality_score, context_hash, word_count, source)
-         VALUES (?, ?, 'slate', NULL, ?, ?, ?, ?, ?, 'cron')
+           (id, date, brief_type, sport, brief_text, model, quality_score, context_hash, word_count, source, scoring_version)
+         VALUES (?, ?, 'slate', NULL, ?, ?, ?, ?, ?, 'cron', ?)
          ON CONFLICT(id) DO UPDATE SET
            brief_text = excluded.brief_text,
            quality_score = excluded.quality_score,
-           word_count = excluded.word_count`
+           word_count = excluded.word_count,
+           scoring_version = excluded.scoring_version`
       ).bind(
         `slate_${dateKey}_cron`,
         dateKey,
@@ -10061,7 +10065,8 @@ async function handleJournalismCycle(env, opts = {}) {
         'gemini-3.1-flash-lite',
         finalScore,
         contextHash,
-        prose.split(/\s+/).length
+        prose.split(/\s+/).length,
+        CURRENT_SCORING_ERA
       ).run();
     } catch (e) { console.error("[ARCHIVE-SLATE] slate brief D1 write failed:", e.message); /* archive failure must not break journalism cron */ }
 
@@ -14756,6 +14761,9 @@ export default {
                 // absent; never regenerate (maxRetries:1, store-only). Scoring
                 // failure must never block archival (Rule 5).
                 let finalScore = typeof quality_score === 'number' ? quality_score : null;
+                // A0d: the stamp names the scorer, so it is bound only for a score THIS relay computed.
+                // A score the caller supplied has no known scorer and is stored with no stamp.
+                let _scoredByRelay = false;
                 if (finalScore === null && brief_text && brief_text.length > 50) {
                     try {
                         const PROXY_URL = env.CLAUDE_PROXY_URL || 'https://field-claude-proxy.jeffunglesbee.workers.dev';
@@ -14818,17 +14826,19 @@ export default {
                             matchupNote: _archiveMatchupNote,
                         });
                         finalScore = qResult?.score ?? null;
+                        _scoredByRelay = finalScore !== null;
                     } catch (e) { console.error("[ARCHIVE-BRIEF] quality scoring failed:", e.message); /* scoring failure must not break archival */ }
                 }
 
                 await env.ARCHIVE_DB.prepare(
                     `INSERT INTO briefs
-                       (id, date, brief_type, sport, game_id, brief_text, model, quality_score, context_hash, word_count, source)
-                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                       (id, date, brief_type, sport, game_id, brief_text, model, quality_score, context_hash, word_count, source, scoring_version)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                      ON CONFLICT(id) DO UPDATE SET
                        brief_text = excluded.brief_text,
                        word_count = excluded.word_count,
                        quality_score = COALESCE(excluded.quality_score, briefs.quality_score),
+                       scoring_version = CASE WHEN excluded.quality_score IS NOT NULL THEN excluded.scoring_version ELSE briefs.scoring_version END,
                        source = excluded.source`
                 ).bind(
                     id, date, brief_type,
@@ -14839,7 +14849,8 @@ export default {
                     finalScore,
                     context_hash || null,
                     typeof word_count === 'number' ? word_count : brief_text.split(/\s+/).length,
-                    source || 'client'
+                    source || 'client',
+                    _scoredByRelay ? CURRENT_SCORING_ERA : null
                 ).run();
                 return new Response(JSON.stringify({ ok: true, scored: finalScore !== null }),
                     { status: 200, headers: { ...CORS, 'Content-Type': 'application/json' } });
@@ -15621,8 +15632,8 @@ export default {
 
                         await env.ARCHIVE_DB.prepare(
                             `INSERT INTO briefs
-                               (id, date, brief_type, sport, game_id, brief_text, model, quality_score, word_count, source)
-                             VALUES (?, ?, 'game_brief', ?, ?, ?, 'gemini-3.1-flash-lite', ?, ?, 'backfill')
+                               (id, date, brief_type, sport, game_id, brief_text, model, quality_score, word_count, source, scoring_version)
+                             VALUES (?, ?, 'game_brief', ?, ?, ?, 'gemini-3.1-flash-lite', ?, ?, 'backfill', ?)
                              ON CONFLICT(id) DO NOTHING`
                         ).bind(
                             `game_brief_${game.sport}_${game.id}_${game.date}`,
@@ -15631,7 +15642,8 @@ export default {
                             String(game.id),
                             finalText,
                             qResult.score,
-                            finalText.split(/\s+/).length
+                            finalText.split(/\s+/).length,
+                            CURRENT_SCORING_ERA
                         ).run();
 
                         results.push({ id: game.id, ok: true, words: finalText.split(/\s+/).length, score: qResult.score });
@@ -15730,8 +15742,8 @@ export default {
                     const score = qResult?.score ?? null;
                     if (score !== null) {
                         await env.ARCHIVE_DB.prepare(
-                            `UPDATE briefs SET quality_score = ? WHERE id = ?`
-                        ).bind(score, row.id).run();
+                            `UPDATE briefs SET quality_score = ?, scoring_version = ? WHERE id = ?`
+                        ).bind(score, CURRENT_SCORING_ERA, row.id).run();
                         scored.push({ id: row.id, brief_type: row.brief_type, score });
                     } else {
                         failed.push({ id: row.id, reason: 'null score' });
@@ -15889,8 +15901,8 @@ export default {
                         }
                         const score = await jqScoreProse(row.brief_text, { sport: row.sport, game: gameCtx });
                         await env.ARCHIVE_DB.prepare(
-                            `UPDATE briefs SET quality_score = ? WHERE id = ?`
-                        ).bind(score, row.id).run();
+                            `UPDATE briefs SET quality_score = ?, scoring_version = ? WHERE id = ?`
+                        ).bind(score, CURRENT_SCORING_ERA, row.id).run();
                         bfResults.push({ id: row.id, old: null, new: score });
                         bfScored++;
                     } catch (_) {

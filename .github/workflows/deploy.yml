@@ -1367,8 +1367,12 @@ jobs:
       # src/index.js as written, runs it on a real SQL engine (node:sqlite, as
       # check-ambient-capture-write.mjs does) against the briefs DDL from the same
       # file, and requires the rewrite to restamp; the second command breaks each
-      # site on purpose and requires the check to go red.
-      - name: briefs upserts restamp scoring_version
+      # site on purpose and requires the check to go red. Ask A0d widened it from
+      # those three upserts to every writer of quality_score (the other two upserts,
+      # five first inserts, three UPDATEs): 5,862 scored rows dated 2026-08-25 or
+      # later carried no stamp because those writers never wrote one
+      # (CC-CMD-2026-08-13-stamp-scoring-version-on-write).
+      - name: briefs score writers stamp scoring_version
         if: always()
         run: |
           node scripts/check-briefs-upsert-restamps-scoring-version.mjs
