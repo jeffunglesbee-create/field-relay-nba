@@ -50,7 +50,12 @@ const EXPECTED_SCALE_FINGERPRINT =
 // than the era that introduced the fingerprint (6, margin rename). The
 // correction rule further down still reads it as "newer than PREVIOUS_ERA",
 // which 8 satisfies.
-const EXPECTED_ERA_FOR_FINGERPRINT = 8;
+//
+// 9 as of 2026-12-17 (ask A2), and the fingerprint again did NOT move: era 9
+// changes how Dim 11 READS the prose against its fact (the finality lexicon), not
+// SCALE. The fingerprint cannot see a lexicon edit; the era entry is the record,
+// and scripts/check-finality-lexicon-a2.mjs is what makes the edit visible.
+const EXPECTED_ERA_FOR_FINGERPRINT = 9;
 
 // The fingerprint this one REPLACED, and the era it belonged to. Without this
 // the file has no history and the correction rule below cannot fire: it compared

@@ -1375,6 +1375,20 @@ jobs:
           node scripts/check-game-brief-finality-forwarded.mjs
           node scripts/mutate-game-brief-finality-forwarded.mjs
 
+      # Dim 11 reads prose against its fact through a lexicon, and that lexicon was
+      # closed from stored rows (CC-CMD-2026-08-23-finality-dimension, follow-up
+      # 2026-12-17, ask A2; era 9): six result forms read a game as finished, and
+      # `scoreless` in a result sense and `through 90|120 minutes` stopped reading
+      # as hedges. The check runs the real finalityAgreement over verbatim stored
+      # excerpts (the row id beside each) on both sides of the fact, with controls;
+      # the second command breaks each form and each exclusion on purpose and
+      # requires the check to go red.
+      - name: the finality lexicon reads the stored forms
+        if: always()
+        run: |
+          node scripts/check-finality-lexicon-a2.mjs
+          node scripts/mutate-finality-lexicon-a2.mjs
+
       # briefs.scoring_version names the scorer that graded a row. Three writers
       # stamp it on INSERT and all three are ON CONFLICT DO UPDATE that rewrote
       # quality_score and left the stamp, so a row rewritten after era 7 held an

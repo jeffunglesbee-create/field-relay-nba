@@ -177,6 +177,20 @@ export const SCORING_ERAS = [
     measuredEffect: "PER ROW: as era 7, a stored total moves by +10 when the prose reads final, 0 when it reads neither way and -10 when it reads hedged or contradicts itself, on rows whose job came from these three paths. THE POPULATION IT REACHES (D1 field-archive, read 2026-12-17 at about 16:20Z): /journalism/game-complete rows (source 'completion-trigger', all game_recap) number 69 over all time (NHL 38, WNBA 24 across two sport labels, NBA 7), 8 of them since 2026-12-10 (dated 2026-12-12 to 2026-12-14, mean 199.4); WC26 result rows (id game_%_wc26_%) number 83, dated 2026-06-24 to 2026-11-24, mean 202.6, source 'cron'. The NHL result site's rows cannot be counted: they are source 'cron' game_recap rows with the same ids the 15-minute cycle writes for a final NHL game (930 NHL game_recap rows, mean 170.3, from both senders), so the share this path contributes is unknown. NOT MEASURED: the shift in the stored mean on any of the three paths, and no row has been rescored with isFinal true. The nearest measurements are era 5's (128 fact-stratified rows, Dim 11 averaging 6.9 on finalized rows and 10.0 on live ones against the abstaining 10) and era 7's single text, cited for the order of magnitude only.",
     recordedRetroactively: false,
   },
+  // An INSTRUMENT change in Dim 11's reading only: SCALE, scoreProse's arithmetic
+  // and the 294 total are untouched (check-scoring-era-recorded.mjs's SCALE
+  // fingerprint did not move). Eras 7 and 8 changed whether Dim 11 is HANDED its
+  // fact; this changes how it READS the prose against that fact, so the same text
+  // scores differently on either side of this line. `from` is the commit time;
+  // `briefs.scoring_version` is the authority for the era a row was scored under.
+  {
+    era: 9,
+    from: '2026-12-17T20:48:00Z',
+    deploy: 'CC-CMD-2026-08-23-finality-dimension follow-up 2026-12-17, ask A2',
+    change: "Dim 11's lexicon closed from stored rows. (1) Six forms now read a game as finished: a score then a result noun (\"a 115-107 victory\", \"a 5–3 win\", \"a 1-1 draw\", en dash included), win or victory over/against, `past <Team>` (\"carried Oklahoma City past Toronto 116-110\"), `drew N-N`, \"N-th-minute winner\" and \"through four quarters\". (2) `through 90 minutes` and `through 120 minutes` no longer read as a clock hedge: they are the length of a completed football match, and are not read as finished either (a stored FA Cup row has a game headed for a shootout after \"3-3 through 120 minutes\"). (3) `scoreless` in a result sense (\"played to a scoreless draw\", \"broke the scoreless tie\", \"held Pitt scoreless in the fourth quarter\", \"holding Lyon scoreless\") no longer reads as a hedge; `remain(s) scoreless` and a bare `scoreless` elsewhere still do. scoreProse, SCALE and the nominal total (294) are unchanged, and no retry, accept or rewrite decision reads the score (6aed3bb, era 2), so what is served is unchanged. Searched for and NOT added because no stored row shows them: an en dash in `won N-N` / `wins N-N` (0 rows) and an em-dash score (0 rows).",
+    measuredEffect: "READINGS, the same stored texts under the old and the new lexicon (D1 field-archive, read-only, 2026-12-17; counted by SQL LIKE flags on a normalised text, NOT by the shipped regexes, so these are approximations, and the checks run the real function on verbatim stored sentences). game_recap, n=5463 (the game is finished): neither->final 1634, hedged->final 22, mixed->final 57, hedged->neither 47, hedged->mixed 40, unchanged 3663. game_live, n=4582: neither->final 546, hedged->final 9, mixed->final 21, hedged->neither 38, hedged->mixed 6, unchanged 3962. PER ROW under a finished fact: neither->final is +10, hedged or mixed->final is +20; on the 5463 recap rows Dim 11 averages about 12.8 of 20 under the old lexicon and about 16.2 under the new, about +3.4 on the 294 total if every one is scored as finished. WHAT MOVED THE HEDGE: a bare `scoreless` was the ONLY hedge cue on 127 recap and 77 live rows (result senses: 83 recap, 43 live; `scoreless draw/stalemate/tie` with no past verb 21 and 16, left as they were; live-state forms 6 and 8; unclassified 17 and 10); `through 90|120 minutes` appears in 45 recap rows (41 read hedged) and 29 live rows (24). `through four quarters`: 14 rows, 10 games, 9 describe the finished game and 1 is forward-looking (\"maintain it through four quarters\", cfb_401858244). NOT MEASURED, and it is the first question for the new final forms: whether the 576 game_live rows that move to final were live at their last write, because a game_live row's text follows its latest write and its type is not the fact; a 13-row spot check of the rows the score-led and win-over forms move (1 in 23 of that pool, no other lexicon cue in the row) found all 13 describing their own game as finished and none citing an earlier game, which is a sample and not a rate. Not added, with the reason: `defeat` as a verb (\"to defeat X\" is forward-looking), `blanked`/`shut out`/`dismantled` (14 of 623 live-cue rows would become self-contradicting, and `shutout` is also a noun in live text), a bare `draw`/`drew` (96 live rows). No row has been rescored by the shipped code, and the effect on any stored mean is not measured.",
+    recordedRetroactively: false,
+  },
 ];
 
 // Which scoring era a brief's stored score belongs to, from its `date`.
@@ -1166,8 +1180,42 @@ export const FINALITY_MAX = 20;
 // Observed in real briefs. The hedge list is the same vocabulary as
 // rescore-quality-6b's LIVE_LANG predicate, which was derived from live rows
 // rather than imagined, plus the innings/break forms that predicate misses.
-const _READS_HEDGED = /\b(scoreless|at halftime|at the half|at the break|through \d+ (?:minutes|innings)|(?:first|second)-half action|minutes into|innings into|currently|so far this (?:half|game)|remains? (?:tied|scoreless))\b/i;
+// `through 90 minutes` and `through 120 minutes` are not a clock reading: they are
+// the length of a completed football match (ask A2, rows in the era 9 entry), so
+// they are excluded here. They are NOT read as finished either: a stored FA Cup row
+// says "head to a shootout after finishing 3-3 through 120 minutes of play", a game
+// still being played. Abstaining is the dimension's own answer to prose it cannot read.
+const _READS_HEDGED = /\b(scoreless|at halftime|at the half|at the break|through (?!(?:90|120) minutes\b)\d+ (?:minutes|innings)|(?:first|second)-half action|minutes into|innings into|currently|so far this (?:half|game)|remains? (?:tied|scoreless))\b/i;
 const _READS_FINAL  = /\b(final score|finished|held on|held off|closed out|survived|sealed|clinched|advanced|beat|defeated|edged|downed|swept|fell to|lost to|won \d+-\d+|wins? \d+-\d+)\b/i;
+
+// ── Ask A2: the lexicon, closed from the corpus ─────────────────────────────
+// CC-CMD-2026-08-23-finality-dimension, follow-up 2026-12-17. Every form below
+// was read off stored `briefs` rows (field-archive, game_recap n=5463 and
+// game_live n=4582, read 2026-12-17); the rows, the counts and what they do NOT
+// show are in the era 9 entry and in outbox/cc-session-2026-12-17-finality-lexicon-a2-relay.md.
+// A form with no stored row is not here: an en-dash in `won N-N` and an em-dash
+// score were each searched for and matched 0 rows, so neither was added.
+//
+// `scoreless` describing what a side DID ("held Pitt scoreless", "played to a
+// scoreless draw", "broke the scoreless tie") reports a result, not the state of
+// the game now, so it is masked before the hedge test. The sentence is masked,
+// not the word list: a bare `scoreless` stays a hedge everywhere else, and
+// `remain(s) scoreless` is tested on the unmasked text so a causative verb earlier
+// in the sentence cannot hide it.
+const _SCORELESS_AS_RESULT = /\b(?:played to a|finished in a|ended in a|broke a|broke the|break the|breaking the)\s+scoreless\b|\b(?:held|holding|holds?|kept|keeps?|keeping|leaving|leaves|left)\b[^.!?\n]{0,40}?\bscoreless\b/gi;
+const _REMAINS_SCORELESS = /\bremains? scoreless\b/i;
+
+// Forms that read a game as finished and that the stored rows show. `past <team>`
+// is case-sensitive on purpose (a team is capitalised; "the past", "past three
+// games" are not), and weekday and month names are excluded.
+const _FINAL_FORMS = [
+  ['score-led result', /\b\d+\s*[-–]\s*\d+\s+(?:(?:road|home)\s+)?(?:win|victory|loss|defeat|draw|rout)\b/i],
+  ['win over', /\b(?:win|victory)\s+(?:over|against)\b/i],
+  ['past a team', /\bpast\s+(?!(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|January|February|March|April|May|June|July|August|September|October|November|December)\b)[A-Z]/],
+  ['drew a score', /\bdrew\s+\d+\s*[-–]\s*\d+\b/i],
+  ['minute winner', /\b\d+(?:st|nd|rd|th)-minute winner\b/i],
+  ['through four quarters', /\bthrough four quarters\b/i],
+];
 
 /**
  * @param {string} text
@@ -1181,8 +1229,9 @@ const _READS_FINAL  = /\b(final score|finished|held on|held off|closed out|survi
  */
 export function finalityAgreement(text, isFinal) {
   const t = String(text || '');
-  const hedged = _READS_HEDGED.test(t);
-  const final_ = _READS_FINAL.test(t);
+  const hedged = _READS_HEDGED.test(t.replace(_SCORELESS_AS_RESULT, (m) => m.replace(/scoreless/i, 'blanked')))
+              || _REMAINS_SCORELESS.test(t);
+  const final_ = _READS_FINAL.test(t) || _FINAL_FORMS.some(([, re]) => re.test(t));
   const reading = hedged && final_ ? 'mixed' : hedged ? 'hedged' : final_ ? 'final' : 'neither';
 
   if (isFinal === null || isFinal === undefined)
