@@ -1,5 +1,16 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-17 (the owner's "Temporary rinks are built for outdoor games") — hockey `venue.indoor` comes from ESPN's scoreboard roof flag, not the surface; BUILT AND COMMITTED LOCALLY, NOT PUSHED, NOT DEPLOYED
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · `src/gio-v1.js` changes, so a push deploys the Worker (`deploy.yml`). Push held for the owner's approval.
+**Session doc:** outbox/cc-session-2026-12-17-hockey-roof-flag-relay.md (CC-CMD section 12 of docs/CC-CMD-2026-12-14-v2-gio-route.md, amendment of 2026-12-17).
+
+- **Owner ruling:** a rink says nothing about a roof; `grass === false` is retired for hockey. Basketball stays on the surface rule (no outdoor basketball game read; recorded, not decided).
+- **Measured (field-laboratory run 49945087546, outbox file `espn-summary-gio-fields-20261217T005032Z.json` there):** ESPN's summary says `grass false` for the 2026 Winter Classic, the 2026 Stadium Series and the 2026-12-31 Winter Classic (Rice-Eccles Stadium, NHL game 2026020647, 23:00Z); ESPN's scoreboard venue carries a boolean `indoor` (arena true, loanDepot park true, Raymond James false, Rice-Eccles false).
+- **Built:** `fetchEspnRoof` and `extractScoreboardRoof`, `INDOOR_ROOF_FAMILIES = ['hockey']`, `provenance.sources.scoreboard`; one cached scoreboard read per date, fail closed (null), skipped under the ESPN-off switch. CONTRACTS.md amended.
+- **Checks (local, 2026-12-17):** `check-gio-v1.mjs` 166 rows PASS (156 before); `--mutate` 150 of 150 caught (141 before); NHL live verifier self-test PASS and its 39 of 39 mutations caught; `check-no-bdl` 0 hits.
+- **Open, each with its unblock (Rule 74):** (1) push, deploy (`deploy.yml`), then dispatch `v2-gio-nhl-live-verify.yml` and read an arena game as `indoor: true` with `sources.scoreboard: "ok"`; (2) the 2026-12-31 game, `GET /v2/gio?sport=nhl&date=2026-12-31&event=2026020647`, answers `indoor: false` once the NHL slate window carries the date (about 2026-12-21); deploy before 2026-12-31 23:00Z; (3) the laboratory mirror (`gio-lib.mjs`, parity) and the jubilant-bassoon `CONTRACTS.md` copy (Rule 86). Not measured: the flag on every NHL arena; other sports.
+
 ## SESSION CLOSE-OUT — 2026-12-16 (the owner's "yes, gate it May through October" and "yes, add the baseline entry") — `wnba-slate-to-kv.yml` runs May through October only and is admitted in the dead-cron baseline until the 2027 season
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · `.github/workflows/wnba-slate-to-kv.yml` only (commit `db1c2ce2`). No `src/`, no script, no secrets, no credits.

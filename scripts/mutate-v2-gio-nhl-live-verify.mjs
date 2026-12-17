@@ -19,7 +19,7 @@ const SRC = path.join(here, 'v2-gio-nhl-live-verify.mjs');
 const source = fs.readFileSync(SRC, 'utf8');
 const READ_CHECKS = [
   'status_is_200', 'schema_is_gio_v1', 'id_is_the_slate_id', 'nhle_id_matches', 'identity_outcome_is_named', 'espn_id_agrees_with_identity',
-  'groups_complete', 'native_source_reported', 'summary_claim_follows_identity', 'absent_is_null_not_zero', 'venue_has_a_named_source',
+  'groups_complete', 'native_source_reported', 'summary_claim_follows_identity', 'scoreboard_claim_follows_identity', 'absent_is_null_not_zero', 'venue_has_a_named_source',
 ];
 
 // [name, anchor, replacement]
@@ -32,7 +32,13 @@ const mutations = [
   ['run: a native-only read counts even when it failed its checks', 'out.reads.some((r) => r.nativeOnly && r.ok)', 'out.reads.some((r) => r.nativeOnly)'],
   // 3. clauses inside the checks
   ['clause: the pre-game score and linescores clause removed', "(game.state === 'pre' ? g.competitors?.away?.score === null && g.competitors?.home?.score === null && stateOf('linescores') === 'not_applicable' : true) &&", ''],
-  ['clause: the indoor-null clause removed', '(summaryOk ? true : g.venue?.indoor === null);', 'true;'],
+  ['clause: the indoor-null clause removed', "(scoreboard === 'ok' ? typeof g.venue?.indoor === 'boolean' : g.venue?.indoor === null);", 'true;'],
+  ['clause: indoor need not be a boolean when the scoreboard is ok', "(scoreboard === 'ok' ? typeof g.venue?.indoor === 'boolean' : g.venue?.indoor === null);", "(scoreboard === 'ok' ? true : g.venue?.indoor === null);"],
+  ['clause: indoor may be a boolean when the scoreboard was not read', "(scoreboard === 'ok' ? typeof g.venue?.indoor === 'boolean' : g.venue?.indoor === null);", "(scoreboard === 'ok' ? typeof g.venue?.indoor === 'boolean' : true);"],
+  ['clause: the scoreboard may be reported for a game with no ESPN id', "obtained ? ['ok', 'unavailable'].includes(scoreboard) : isObj(g.provenance?.sources) && scoreboard === undefined;", "obtained ? ['ok', 'unavailable'].includes(scoreboard) : isObj(g.provenance?.sources);"],
+  ['clause: a body with no sources passes for no scoreboard key', "isObj(g.provenance?.sources) && scoreboard === undefined;", "scoreboard === undefined;"],
+  ['clause: the scoreboard may be unreported for a game with an ESPN id', "obtained ? ['ok', 'unavailable'].includes(scoreboard) : isObj(g.provenance?.sources)", "obtained ? true : isObj(g.provenance?.sources)"],
+  ['clause: the scoreboard state may be any string', "['ok', 'unavailable'].includes(scoreboard)", "typeof scoreboard === 'string'"],
   ['clause: the injuries-count-null clause removed', "(stateOf('injuries') === 'ok' ? isCounts(g.context?.injuriesCount) : g.context?.injuriesCount === null) &&", ''],
   ['clause: an ok injuries group may carry any value', "isCounts(g.context?.injuriesCount) : g.context?.injuriesCount === null", "true : g.context?.injuriesCount === null"],
   ['clause: injuries counts need not be both teams', "isObj(v) && Number.isInteger(v.away) && v.away >= 0 && Number.isInteger(v.home) && v.home >= 0", "isObj(v) && Number.isInteger(v.away) && v.away >= 0"],

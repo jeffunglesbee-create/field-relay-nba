@@ -26,7 +26,7 @@ const MUTATIONS = [
   ['M2 the event test is gone from the guard', [[GUARD, 'if (!sportParam || !date) {']], ['T25', 'T26']],
   ['M3 the sport test is gone from the guard', [[GUARD, 'if (!date || !event) {']], ['T09', 'T18']],
   ['M4 the sport is no longer lower-cased', [['const sport = sportParam.toLowerCase();', 'const sport = sportParam;']], ['T27']],
-  ['M5 the date is read from the event param', [["const date = url.searchParams.get('date');", "const date = url.searchParams.get('event');"]], ['T21', 'T24', 'T27', 'R1', 'R1b', 'R2', 'R3', 'R4', 'R5', 'R6', 'R9', 'R10']],
+  ['M5 the date is read from the event param', [["const date = url.searchParams.get('date');", "const date = url.searchParams.get('event');"]], ['T21', 'T24', 'T27', 'R1', 'R1b', 'R2', 'R3', 'R4', 'R5', 'R6', 'R9', 'R10', 'H1', 'H2', 'H3', 'H4', 'H6']],
   ['M6 an empty param passes the guard (only an absent one fails it)', [[GUARD, 'if (sportParam === null || date === null || event === null) {']],
     ['T14', 'T15', 'T17', 'T18', 'T23', 'T24', 'T26']],
   // The brief and its type (2026-12-15). The red sets are declared here, from the B rows above, before any run.
@@ -41,13 +41,13 @@ const MUTATIONS = [
   ['M14 the soccer default is gone', [["return `${cfg.espnSport || 'soccer'}/${cfg.espnLeague}`;", 'return `${cfg.espnSport}/${cfg.espnLeague}`;']], ['G1', 'G4']],
   ['M15 tennis and golf (espnSource) are no longer left out', [['if (!cfg?.espnLeague || cfg.espnSource) return null;', 'if (!cfg?.espnLeague) return null;']], ['G1']],
   ['M16 the ESPN host is hardcoded again', [['${espnBase}/sports/${summaryPath}/summary', 'https://site.api.espn.com/apis/site/v2/sports/${summaryPath}/summary']], ['G4', 'R1', 'R13a']],
-  ['M17 a league with no espnLeague gets a path', [['if (!cfg?.espnLeague || cfg.espnSource) return null;', 'if (!cfg || cfg.espnSource) return null;']], ['G1', 'G5', 'R1', 'R1b', 'R5', 'R9', 'R10']],
+  ['M17 a league with no espnLeague gets a path', [['if (!cfg?.espnLeague || cfg.espnSource) return null;', 'if (!cfg || cfg.espnSource) return null;']], ['G1', 'G5', 'R1', 'R1b', 'R5', 'R9', 'R10', 'H1', 'H2', 'H3', 'H4']],
   // The injuries list (2026-12-15). Declared from the G rows below, before any run.
   ['M18 an absent injuries list is counted as 0 and 0 again', [['  if (!Array.isArray(summaryResp?.injuries)) return null;\n  const groups = summaryResp.injuries;', '  const groups = Array.isArray(summaryResp?.injuries) ? summaryResp.injuries : [];']], ['G7', 'G8', 'R4', 'R11', 'R12', 'A4', 'A5', 'S6b', 'L12', 'L13', 'A9']],
   ['M19 an empty injuries list is read as not stated', [['  if (!Array.isArray(summaryResp?.injuries)) return null;', '  if (!summaryResp?.injuries?.length) return null;']], ['G9']],
   // The surface flag (2026-12-15). Declared from the G rows below, before any run.
-  ['M20 a venue with no grass key reads outdoor again', [["typeof venueInfo?.grass === 'boolean' ? venueInfo.grass === false : null", 'venueInfo ? venueInfo.grass === false : null']], ['G10']],
-  ['M21 the surface flag is read the wrong way round', [["venueInfo.grass === false : null", 'venueInfo.grass === true : null']], ['G11', 'G12', 'R1b', 'Y3']],
+  ['M20 a venue with no grass key reads outdoor again', [["typeof venueInfo?.grass === 'boolean' ? venueInfo.grass === false : null", 'venueInfo ? venueInfo.grass === false : null']], ['G10', 'G13']],
+  ['M21 the surface flag is read the wrong way round', [["venueInfo.grass === false : null", 'venueInfo.grass === true : null']], ['G11', 'G12', 'G13', 'Y3']],
   // The draw price (2026-12-15). Declared from the G rows below, before any run.
   ['M22 the draw price is not read', [['const drawRaw = mlToProb(pickcenter.drawOdds?.moneyLine);', 'const drawRaw = null;']], ['G13']],
   ['M23 a drawMoneyLine key ESPN does not send is read as a fallback', [['mlToProb(pickcenter.drawOdds?.moneyLine);', 'mlToProb(pickcenter.drawOdds?.moneyLine ?? pickcenter.drawMoneyLine);']], ['G15']],
@@ -74,7 +74,7 @@ const MUTATIONS = [
   ['M41 a live game is cached 300 s upstream', [['const ttl = live ? 30 : 300;', 'const ttl = 300;']], ['N9'], 'gio-nhl'],
   ['M42 the relay\'s NHL headers are not sent', [['fetchFn(url, { headers, signal, cf:', 'fetchFn(url, { signal, cf:']], ['N9'], 'gio-nhl'],
   ['M43 a fetch failure is thrown, not read as unavailable', [['  } catch {\n    return null;\n  }', '  } catch (e) {\n    throw e;\n  }']], ['N8b', 'N8c'], 'gio-nhl'],
-  ['M44 the NHL identity lookup is removed', [['if (!espnEventId && nhleId && env.ARCHIVE_DB) {', 'if (false) {']], ['R1', 'R1b', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R9', 'R10', 'R11']],
+  ['M44 the NHL identity lookup is removed', [['if (!espnEventId && nhleId && env.ARCHIVE_DB) {', 'if (false) {']], ['R1', 'R1b', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R9', 'R10', 'R11', 'H1', 'H2', 'H3', 'H4', 'H6']],
   ['M45 the NHL documents are asked for only when an ESPN id is known (ESPN required again)', [['const nativePromise = nhl?.base && nhleId', 'const nativePromise = nhl?.base && nhleId && espnEventId']], ['R6', 'R7', 'R8', 'R11', 'R12']],
   ['M46 an NHL game\'s briefs are asked under the ESPN id only', [['[...new Set([espnEventId, nhleId].filter(Boolean))]', '[espnEventId].filter(Boolean)']], ['R3', 'R6']],
   ['M47 not_applicable is collapsed into unavailable', [["g.state === 'pre' ? 'not_applicable'", "g.state === 'pre' ? 'unavailable'"]], ['R10', 'R11', 'A4']],
@@ -82,7 +82,7 @@ const MUTATIONS = [
   ['M49 the NHL-derived series wording is preferred over ESPN\'s', [["    ['espn_summary', Array.isArray(summaryResp?.seasonseries) ? summaryResp.seasonseries[0]?.summary : null],\n    ['nhl_native', nat?.seasonSeriesSummary],", "    ['nhl_native', nat?.seasonSeriesSummary],\n    ['espn_summary', Array.isArray(summaryResp?.seasonseries) ? summaryResp.seasonseries[0]?.summary : null],"]], ['R1b', 'A2']],
   ['M50 the bare NHL game id no longer finds the game', [[' || (g.nhleGameId != null && String(g.nhleGameId) === event)', '']], ['R2']],
   ['M51 an identity lookup failure still reads context ok', [["      espnVia = 'lookup_failed';\n      contextOk = false;", "      espnVia = 'lookup_failed';\n      contextOk = true;"]], ['R7']],
-  ['M52 ESPN is asked for an NHL game whose ESPN id is not known', [['const summaryAttempted = Boolean(summaryPath && espnBase && espnEventId);', 'const summaryAttempted = Boolean(summaryPath && espnBase && (espnEventId || nhleId));']], ['R6', 'R7', 'R11']],
+  ['M52 ESPN is asked for an NHL game whose ESPN id is not known', [['const summaryAttempted = Boolean(summaryPath && espnBase && espnEventId);', 'const summaryAttempted = Boolean(summaryPath && espnBase && (espnEventId || nhleId));']], ['R6', 'R7', 'R11', 'H5']],
   ['M53 sources.nhl is served for every game', [["...(nat ? { nhl: nat.landingOk || nat.rightRailOk ? 'ok' : 'unavailable' } : {}),", "nhl: nat ? (nat.landingOk || nat.rightRailOk ? 'ok' : 'unavailable') : 'not_attempted',"]], ['R9', 'R13a', 'S6', 'S16', 'X1', 'X2', 'L10']],
   ['M54 a game in play is cached 300 s', [["const ttl = slateGame.state === 'live' ? 30 : 300;", 'const ttl = 300;']], ['R1d']],
   // The red sets of M12, M13, M18, M20, M48 and M53 above were extended on 2026-12-15 with the Phase 3 rows that go red under the same break (each read, not assumed: the soccer rows depend on the summary
@@ -123,8 +123,8 @@ const MUTATIONS = [
   ['M85 a route call that wires no gate opens the switch (the default is open)', [["espnOffAllowed = () => false }) {", "espnOffAllowed = () => true }) {"]], ['X4']],
   ['M86 a switch value other than off is not refused', [["if (espnSwitch !== 'off') return refuse(400, \"_espn must be 'off' or absent\");", "if (false) return refuse(400, \"_espn must be 'off' or absent\");"]], ['X5']],
   ['M87 only the exact value off counts as the switch (any other value is read as no switch, and not even gated)', [["const espnOff = espnSwitch !== null;", "const espnOff = espnSwitch === 'off';"]], ['X5']],
-  ['M88 ESPN\'s summary is still asked when the switch is on', [["if (summaryAttempted && !espnOff) {", "if (summaryAttempted) {"]], ['X1']],
-  ['M89 a switched read says ESPN was not asked at all (not_attempted) instead of asked and unanswered', [["const summaryAttempted = Boolean(summaryPath && espnBase && espnEventId);", "const summaryAttempted = Boolean(summaryPath && espnBase && espnEventId && !espnOff);"]], ['X1']],
+  ['M88 ESPN\'s summary is still asked when the switch is on', [["if (summaryAttempted && !espnOff) {", "if (summaryAttempted) {"]], ['X1', 'H6']],
+  ['M89 a switched read says ESPN was not asked at all (not_attempted) instead of asked and unanswered', [["const summaryAttempted = Boolean(summaryPath && espnBase && espnEventId);", "const summaryAttempted = Boolean(summaryPath && espnBase && espnEventId && !espnOff);"]], ['X1', 'H6']],
   ['M90 a switched read is cached like an ordinary one', [["'Cache-Control': espnOff ? 'no-store' : `public, max-age=${ttl}`,", "'Cache-Control': `public, max-age=${ttl}`,"]], ['X2']],
   ['M91 a switched read carries no header saying the switch took', [["...(espnOff ? { 'X-FIELD-Espn-Switch': 'off' } : {}),", ""]], ['X2']],
   ['M92 the switch\'s refusals are cacheable', [["'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });", "'Content-Type': 'application/json' } });"]], ['X3', 'X5']],
@@ -134,16 +134,17 @@ const MUTATIONS = [
   ['M96 the route call does not wire the gate at all', [[", espnOffAllowed: (req) => mcpBearerMatches(req?.headers.get('Authorization'), env) });", " });"]], ['X7'], 'index'],
   ['M97 the admin bearer check accepts any header', [["typeof header === 'string' && header.replace('Bearer ', '') === s;", "typeof header === 'string' && header.replace('Bearer ', '') !== undefined;"]], ['X8'], 'index'],
   ['M98 the admin bearer check accepts an empty secret (an unset binding then matches an empty header)', [["return typeof s === 'string' && s.length > 0 && typeof header === 'string'", "return typeof s === 'string' && typeof header === 'string'"]], ['X8'], 'index'],
-  ['M99 football is in the sports an indoor flag is served for', [["export const INDOOR_SURFACE_FAMILIES = ['basketball', 'hockey'];", "export const INDOOR_SURFACE_FAMILIES = ['basketball', 'hockey', 'football'];"]], ['Y1', 'Y2', 'Y3']],
+  ['M99 football is in the sports an indoor flag is served for', [["export const INDOOR_SURFACE_FAMILIES = ['basketball'];", "export const INDOOR_SURFACE_FAMILIES = ['basketball', 'football'];"]], ['Y1', 'Y2', 'Y3']],
   ['M100 indoor ignores the sport again (a surface flag is read as a roof everywhere)', [["INDOOR_SURFACE_FAMILIES.includes(sportFamily) && typeof venueInfo?.grass === 'boolean' ?", "typeof venueInfo?.grass === 'boolean' ?"]], ['Y2', 'Y3']],
   ['M101 a game with no sport family is served indoor (fail open instead of closed)', [["INDOOR_SURFACE_FAMILIES.includes(sportFamily) && typeof venueInfo?.grass === 'boolean' ?", "(sportFamily == null || INDOOR_SURFACE_FAMILIES.includes(sportFamily)) && typeof venueInfo?.grass === 'boolean' ?"]], ['Y2', 'Y3']],
-  ['M102 basketball is not in the sports an indoor flag is served for', [["export const INDOOR_SURFACE_FAMILIES = ['basketball', 'hockey'];", "export const INDOOR_SURFACE_FAMILIES = ['hockey'];"]], ['G11', 'G12', 'Y1', 'Y3']],
-  ['M103 hockey is not in the sports an indoor flag is served for', [["export const INDOOR_SURFACE_FAMILIES = ['basketball', 'hockey'];", "export const INDOOR_SURFACE_FAMILIES = ['basketball'];"]], ['G11', 'G12', 'Y1', 'R1b']],
+  ['M102 basketball is not in the sports an indoor flag is served for', [["export const INDOOR_SURFACE_FAMILIES = ['basketball'];", "export const INDOOR_SURFACE_FAMILIES = [];"]], ['G11', 'G12', 'G13', 'Y1', 'Y3']],
+  // M103 was "hockey is not in the sports an indoor flag is served for" (the surface list held hockey until 2026-12-17). Now: hockey is read from the surface again, the ruling reversed.
+  ['M103 hockey indoor is read from the surface again (a rink is read as a roof)', [["? (typeof roof?.indoor === 'boolean' ? roof.indoor : null)", "? (typeof venueInfo?.grass === 'boolean' ? venueInfo.grass === false : null)"]], ['G11', 'G12', 'G13', 'H2', 'H3']],
   ['M104 an entry with an ESPN sport is no longer classified by it', [["  if (typeof cfg?.espnSport === 'string') return cfg.espnSport;\n", '']], ['Y1', 'Y3']],
-  ['M105 the NHL entry is no longer classified as hockey', [["  if (cfg?.nhleSource === true) return 'hockey';\n", '']], ['Y1', 'R1b']],
-  ['M106 the NHL entry is classified as basketball', [["  if (cfg?.nhleSource === true) return 'hockey';", "  if (cfg?.nhleSource === true) return 'basketball';"]], ['Y1']],
-  ['M107 the route does not pass the sport family to the assembler', [["    sportFamily: sportFamilyOf(v2Leagues?.[sport]),\n", '']], ['Y3', 'R1b']],
-  ['M108 the route classifies the sport KEY, not the league entry', [['sportFamily: sportFamilyOf(v2Leagues?.[sport]),', 'sportFamily: sportFamilyOf(sport),']], ['Y3', 'R1b']],
+  ['M105 the NHL entry is no longer classified as hockey', [["  if (cfg?.nhleSource === true) return 'hockey';\n", '']], ['Y1', 'R1b', 'R1', 'H1', 'H2', 'H3', 'H4', 'H6', 'R4']],
+  ['M106 the NHL entry is classified as basketball', [["  if (cfg?.nhleSource === true) return 'hockey';", "  if (cfg?.nhleSource === true) return 'basketball';"]], ['Y1', 'R1', 'H1', 'H2', 'H3', 'H4', 'H6', 'R4']],
+  ['M107 the route does not pass the sport family to the assembler', [["    sportFamily: sportFamilyOf(v2Leagues?.[sport]),\n", '']], ['Y3', 'R1b', 'H1', 'H2']],
+  ['M108 the route classifies the sport KEY, not the league entry', [['sportFamily: sportFamilyOf(v2Leagues?.[sport]),', 'sportFamily: sportFamilyOf(sport),']], ['Y3', 'R1b', 'H1', 'H2']],
   // 2026-12-16: BSD's lineups (who is unavailable: injuries, suspensions, names, reasons). The red sets are declared here, from the L, A, S and X rows, before any run.
   ["M109 the lineups document is asked from the event URL (no /lineups/ segment)", [["`${base}/api/v2/events/${id}/lineups/`","`${base}/api/v2/events/${id}/`"]], ['L7','L8','L10','L11','L12','S6','S6b','S8','S10','S15','X1','X2'], 'gio-bsd'],
   ["M110 a confirmed lineup is stored for 120 s, not 3600", [["state === 'confirmed' ? 3600 :","state === 'confirmed' ? 120 :"]], ['L7'], 'gio-bsd'],
@@ -178,6 +179,16 @@ const MUTATIONS = [
   ["M139 the named list is not served", [["unavailablePlayers: bsdUnavail?.unavailablePlayers ?? null,","unavailablePlayers: null,"]], ['L10','L11','A9']],
   ["M140 a lineups answer with no entry counts as a usable one", [["const bsdUnavail = bsdLineups && bsdLineups.unavailablePlayers ? bsdLineups : null;","const bsdUnavail = bsdLineups ? bsdLineups : null;"]], ['S8','S10','S10b','S11','X2','L12','A10']],
   ["M141 sources.bsd ignores the lineups", [["bsdVenue?.venue || bsdUnavail ? 'ok' : 'unavailable'","bsdVenue?.venue ? 'ok' : 'unavailable'"]], ['L10','A10']],
+  // 2026-12-17, the hockey roof flag (owner: "Temporary rinks are built for outdoor games, so they can both be played on ice and be outdoors"). Red sets declared from the rows above before the first run.
+  ["M142 the roof flag is read from the first event of the board, not the game's own", [["const ev = events.find(e => e?.id != null && String(e.id) === String(espnEventId));", "const ev = events[0];"]], ['R1b','H1','H2','H3','H7']],
+  ["M143 the scoreboard is asked with no date", [["scoreboard?dates=${ymd}`", "scoreboard`"]], ['R1','R1b','H1','H2','H4']],
+  ["M144 basketball is asked for the roof flag too", [["INDOOR_ROOF_FAMILIES.includes(sportFamilyOf(v2Leagues?.[sport])) && summaryAttempted;", "[...INDOOR_ROOF_FAMILIES, 'basketball'].includes(sportFamilyOf(v2Leagues?.[sport])) && summaryAttempted;"]], ['Y3', 'R13a']],
+  ["M145 the ESPN-off switch still sends the scoreboard", [["    : espnOff ? Promise.resolve({ asked: true, ok: false, indoor: null, reason: 'not_sent' })\n", ""]], ['H6']],
+  ["M146 a failed or missing roof read serves indoor false (fail open instead of closed)", [["? (typeof roof?.indoor === 'boolean' ? roof.indoor : null)", "? (roof?.indoor ?? false)"]], ['G13', 'H3', 'H5', 'H6', 'R12', 'G11', 'G12']],
+  ["M147 sources.scoreboard says ok whatever the read gave", [["roof.ok && typeof roof.indoor === 'boolean' ? 'ok' : 'unavailable'", "'ok'"]], ['G14','H3','H6','R4']],
+  ["M148 a game in play has its scoreboard cached as long as a final", [["cacheTtl: live ? 30 : 300", "cacheTtl: 300"]], ['H4']],
+  ["M149 a thrown scoreboard read is not caught", [["  } catch {\n    return { asked: true, ok: false, indoor: null, reason: 'unreadable' };", "  } catch (e) {\n    throw e;"]], ['H3','H8']],
+  ["M150 the date is sent with its dashes", [["const ymd = String(date || '').replace(/-/g, '');", "const ymd = String(date || '');"]], ['R1','R1b','H1','H2','H4','H8']],
 ];
 
 // A mutation names the module it breaks (the 4th element: 'gio-v1' by default, or 'gio-identity' / 'gio-nhl'). For another module the harness writes the weakened copy beside
@@ -239,7 +250,7 @@ function mutate() {
 }
 if (process.argv.includes('--mutate')) process.exit(mutate());
 
-const { assembleGioV1, handleV2GioRoute, espnSummaryPath, sportFamilyOf, INDOOR_SURFACE_FAMILIES } = await import(pathToFileURL(process.env.GIO_MODULE || GIO).href);
+const { assembleGioV1, handleV2GioRoute, espnSummaryPath, sportFamilyOf, INDOOR_SURFACE_FAMILIES, INDOOR_ROOF_FAMILIES, extractScoreboardRoof, fetchEspnRoof } = await import(pathToFileURL(process.env.GIO_MODULE || GIO).href);
 const { resolveNhlTwins } = await import(pathToFileURL(process.env.GIO_IDENTITY_MODULE || IDENT).href);
 const { extractNhlNative, fetchNhlNative } = await import(pathToFileURL(process.env.GIO_NHL_MODULE || NHL_NATIVE).href);
 const BSDM = await import(pathToFileURL(process.env.GIO_BSD_MODULE || BSD_MOD).href);
@@ -472,20 +483,42 @@ async function askSummary(leagues, game, answer) {
     assert.equal(venueOf({ fullName: 'The Ground', address: { city: 'Hull' } }), null);
     assert.equal(venueOf(undefined), null);
   });
-  row('G11 grass false serves indoor true for basketball and for hockey (a court and a rink: the surface flag implies a building)', () => {
+  row('G11 grass false serves indoor true for basketball (a court: the surface flag implies a building) and null for hockey (a rink implies nothing: temporary rinks are built for outdoor games, owner 2026-12-17)', () => {
     assert.equal(venueOf({ fullName: 'Arena', grass: false }), true);
-    assert.equal(venueOf({ fullName: 'Rink', grass: false }, 'hockey'), true);
+    assert.equal(venueOf({ fullName: 'Rink', grass: false }, 'hockey'), null);
   });
-  row('G12 grass true serves indoor false for basketball and for hockey', () => {
+  row('G12 grass true serves indoor false for basketball and null for hockey', () => {
     assert.equal(venueOf({ fullName: 'Ground', grass: true }), false);
-    assert.equal(venueOf({ fullName: 'Ground', grass: true }, 'hockey'), false);
+    assert.equal(venueOf({ fullName: 'Ground', grass: true }, 'hockey'), null);
   });
-  // Y rows: the owner decision of 2026-12-16, "Keep for basketball and hockey": `indoor` is served for those two sports and is null for every other one.
-  row('Y1 the real V2_LEAGUES entries (31, read out of src/index.js): exactly nba, wnba, cbb and nhl are in a sport whose surface flag is served as indoor; nfl and cfb are football, mlb baseball, afl australian-football; every soccer entry and every other one has no family', () => {
-    assert.deepEqual([...INDOOR_SURFACE_FAMILIES].sort(), ['basketball', 'hockey']);
+  row('G13 hockey serves the roof flag the scoreboard gave and only that: true, false, null for a failed read, no read or a flag that is not a boolean, whatever the summary\'s grass says; basketball never reads it', () => {
+    const hockey = (roof, grass) => assembleGioV1({ ...BASE, sportFamily: 'hockey', roof, summaryResp: { gameInfo: { venue: { fullName: 'V', ...(grass === undefined ? {} : { grass }) } } } }).venue.indoor;
+    assert.equal(hockey({ asked: true, ok: true, indoor: false }, false), false, 'an open-air stadium whose summary says grass false (the 2026-12-31 Winter Classic)');
+    assert.equal(hockey({ asked: true, ok: true, indoor: true }, true), true, 'an arena whose summary says grass true');
+    assert.equal(hockey({ asked: true, ok: false, indoor: null, reason: 'http_503' }, false), null);
+    assert.equal(hockey(null, false), null);
+    assert.equal(hockey({ asked: true, ok: true, indoor: 'yes' }, false), null);
+    const court = (roof, venue) => assembleGioV1({ ...BASE, sportFamily: 'basketball', roof, summaryResp: { gameInfo: { venue } } }).venue.indoor;
+    assert.equal(court({ asked: true, ok: true, indoor: true }, { fullName: 'V' }), null, 'basketball does not read the roof flag');
+    assert.equal(court({ asked: true, ok: true, indoor: false }, { fullName: 'V', grass: false }), true, 'basketball still reads the surface');
+  });
+  row('G14 sources.scoreboard is present only when the roof flag was asked: ok for a boolean answer, unavailable for a failed one, absent for no read and for any other sport', () => {
+    const src = (sportFamily, roof) => assembleGioV1({ ...BASE, sportFamily, roof }).provenance.sources.scoreboard;
+    assert.equal(src('hockey', { asked: true, ok: true, indoor: false }), 'ok');
+    assert.equal(src('hockey', { asked: true, ok: true, indoor: true }), 'ok');
+    assert.equal(src('hockey', { asked: true, ok: false, indoor: null, reason: 'event_absent' }), 'unavailable');
+    assert.equal(src('hockey', null), undefined);
+    assert.equal(src('basketball', null), undefined);
+  });
+  // Y rows: the owner decision of 2026-12-16, "Keep for basketball and hockey": `indoor` is served for those two sports and is null for every other one. Amended 2026-12-17 (owner:
+  // "Temporary rinks are built for outdoor games, so they can both be played on ice and be outdoors"): hockey is served from the scoreboard venue's roof flag, not the surface.
+  row('Y1 the real V2_LEAGUES entries (31, read out of src/index.js): the surface flag is served as indoor for nba, wnba and cbb (basketball) only, the roof flag for nhl (hockey) only; nfl and cfb are football, mlb baseball, afl australian-football; every soccer entry and every other one has no family', () => {
+    assert.deepEqual([...INDOOR_SURFACE_FAMILIES].sort(), ['basketball']);
+    assert.deepEqual([...INDOOR_ROOF_FAMILIES].sort(), ['hockey']);
     assert.equal(Object.keys(V2).length, 31);
     const served = Object.keys(V2).filter(k => INDOOR_SURFACE_FAMILIES.includes(sportFamilyOf(V2[k]))).sort();
-    assert.deepEqual(served, ['cbb', 'nba', 'nhl', 'wnba']);
+    assert.deepEqual(served, ['cbb', 'nba', 'wnba']);
+    assert.deepEqual(Object.keys(V2).filter(k => INDOOR_ROOF_FAMILIES.includes(sportFamilyOf(V2[k]))).sort(), ['nhl']);
     assert.deepEqual(['nba', 'wnba', 'cbb', 'nhl', 'nfl', 'cfb', 'mlb', 'afl'].map(k => sportFamilyOf(V2[k])), ['basketball', 'basketball', 'basketball', 'hockey', 'football', 'football', 'baseball', 'australian-football']);
     const soccer = Object.keys(V2).filter(k => V2[k].sport === 'soccer' || k === 'wc26');
     assert.equal(soccer.length, 19);
@@ -493,7 +526,7 @@ async function askSummary(leagues, game, answer) {
     assert.equal(sportFamilyOf(undefined), null);
     assert.equal(sportFamilyOf({}), null);
   });
-  row('Y2 a surface flag is not a roof outside basketball and hockey: grass false (turf) and grass true serve indoor null for football, baseball, australian-football, soccer, a family nobody classified and no family at all', () => {
+  row('Y2 a surface flag is not a roof outside basketball (and not for hockey either: G11): grass false (turf) and grass true serve indoor null for football, baseball, australian-football, soccer, a family nobody classified and no family at all', () => {
     for (const family of ['football', 'baseball', 'australian-football', 'soccer', 'curling', null]) {
       assert.equal(venueOf({ fullName: 'SoFi Stadium', grass: false }, family), null, `${family} grass false`);
       assert.equal(venueOf({ fullName: 'Lambeau Field', grass: true }, family), null, `${family} grass true`);
@@ -734,14 +767,33 @@ function archiveDb({ rows = ARCH_FX.rows, fail = false } = {}) {
     }) }),
   };
 }
-async function askNhl({ nhle = 2026020535, date = '2026-12-14', event = null, db = archiveDb(), withNhl = true, nhlFail = null, espnFail = null, state = null, briefs = null, noDb = false } = {}) {
+// The ESPN SCOREBOARD stand-in (SIMULATED: no scoreboard body is committed as a capture). Its shape is the one measured on 2026-12-17 (lab run 49945087546, outbox/espn-summary-gio-fields-
+// 20261217T005032Z.json: events[].competitions[0].venue with keys id, fullName, address, indoor). A decoy event comes FIRST and carries the opposite flag, so a read of the first event of the
+// board instead of the game's own is seen. `flag` undefined leaves the key out.
+const scoreboardOf = (id, flag, { withGame = true } = {}) => ({ events: [
+  { id: '401999999', name: 'Decoy at Decoy', competitions: [{ venue: { fullName: 'Decoy Arena', address: { city: 'Decoy' }, indoor: flag === undefined ? true : !flag } }] },
+  ...(withGame ? [{ id, name: 'Away at Home', competitions: [{ venue: { id: '1', fullName: 'SAP Center at San Jose', address: { city: 'San Jose', state: 'CA' }, ...(flag === undefined ? {} : { indoor: flag }) } }] }] : []),
+] });
+// board: what ESPN's scoreboard answers. arena (indoor true), outdoor (false), noflag (the venue has no `indoor` key), absent (the game is not on the board), refused (403), down (the fetch throws), badjson.
+async function askNhl({ nhle = 2026020535, date = '2026-12-14', event = null, db = archiveDb(), withNhl = true, nhlFail = null, espnFail = null, state = null, briefs = null, noDb = false, board = 'arena', espnOff = false } = {}) {
   const game = slateOf(nhle, state ? { state } : {});
   const urls = [];
+  const boards = [];
+  const cfs = [];
   const asked = [];
   const realFetch = globalThis.fetch;
-  globalThis.fetch = async (u) => {
+  globalThis.fetch = async (u, init) => {
     const url = String(u);
     urls.push(url);
+    if (/hockey\/nhl\/scoreboard\?dates=\d+$/.test(url)) {
+      boards.push(url);
+      cfs.push(init?.cf);
+      if (espnFail === 'refused' || board === 'refused') return new Response('Access Denied', { status: 403 });
+      if (board === 'down') throw new TypeError('fetch failed');
+      if (board === 'badjson') return new Response('<html>not json', { status: 200 });
+      const flags = { arena: true, outdoor: false, noflag: undefined, absent: true };
+      return jsonRes(scoreboardOf('401892930', flags[board], { withGame: board !== 'absent' }));
+    }
     if (url.startsWith(NHL_BASE_T)) {
       const m = url.match(/gamecenter\/(\d+)\/(landing|right-rail)$/);
       if (nhlFail === 'all') return new Response('boom', { status: 500 });
@@ -755,18 +807,23 @@ async function askNhl({ nhle = 2026020535, date = '2026-12-14', event = null, db
   };
   try {
     const res = await handleV2GioRoute({
-      url: new URL(`https://relay.example/v2/gio?sport=nhl&date=${date}&event=${event ?? game.id}`), env: noDb ? {} : { ARCHIVE_DB: db }, ctx: {}, request: null,
+      url: new URL(`https://relay.example/v2/gio?sport=nhl&date=${date}&event=${event ?? game.id}${espnOff ? '&_espn=off' : ''}`), env: noDb ? {} : { ARCHIVE_DB: db }, ctx: {},
+      request: espnOff ? new Request('https://relay.example/v2/gio', { headers: { Authorization: 'Bearer admin-stand-in' } }) : null,
+      ...(espnOff ? { espnOffAllowed: (req) => req?.headers.get('Authorization') === 'Bearer admin-stand-in' } : {}),
       v2Leagues: { nhl: { sport: 'nhl', nhleSource: true } }, espnBase: ESPN_BASE_T, nhl: withNhl ? { base: NHL_BASE_T, headers: { 'X-NHL': '1' } } : null, corsHeaders: {},
       handleV2Games: async () => new Response(JSON.stringify({ games: [game] }), { status: 200 }),
       findBriefs: async (env, id) => { asked.push(id); return briefs ? briefs(id) : { gameBriefs: [], slateBrief: null, priorBrief: null }; },
     });
-    return { status: res.status, body: JSON.parse(await res.text()), urls, asked, db, cache: res.headers.get('Cache-Control') };
+    return { status: res.status, body: JSON.parse(await res.text()), urls, boards, cfs, asked, db, cache: res.headers.get('Cache-Control') };
+  } catch (err) {
+    // A route that throws is a failed row (status 0, an empty body), not a crashed check: a weakened copy of the route is run through this too.
+    return { status: 0, threw: String(err).split('\n')[0], body: {}, urls, boards, cfs, asked, db, cache: null };
   } finally { globalThis.fetch = realFetch; }
 }
 const ESPN_URL_535 = `${ESPN_BASE_T}/sports/hockey/nhl/summary?event=401892930`;
 {
   const r = await askNhl();
-  row('R1 an NHL game asked for with no ESPN id: its ESPN twin is read from the archive ONCE (one date read), the id is 401892930, the summary is asked for under it and served, the NHL is asked for its two documents', () => {
+  row('R1 an NHL game asked for with no ESPN id: its ESPN twin is read from the archive ONCE (one date read), the id is 401892930, the summary and the scoreboard are asked for under it and served, the NHL is asked for its two documents', () => {
     assert.equal(r.status, 200);
     assert.equal(r.db.calls.length, 1);
     assert.match(r.db.calls[0].sql, /FROM regular_season_games WHERE date = \? AND lower\(sport\) = 'nhl'/);
@@ -775,8 +832,8 @@ const ESPN_URL_535 = `${ESPN_BASE_T}/sports/hockey/nhl/summary?event=401892930`;
     assert.equal(r.body.espnEventId, '401892930');
     assert.equal(r.body.archiveId, 'NHL_2026-12-14_e401892930');
     assert.deepEqual(r.body.identity, { espn: 'archive_twin', bsd: 'not_applicable', providerIds: { espn: '401892930', nhle: '2026020535', bsd: null } });
-    assert.deepEqual(r.urls.sort(), [ESPN_URL_535, `${NHL_BASE_T}/v1/gamecenter/2026020535/landing`, `${NHL_BASE_T}/v1/gamecenter/2026020535/right-rail`].sort());
-    assert.deepEqual(r.body.provenance.sources, { slate: 'ok', context: 'ok', summary: 'ok', nhl: 'ok' });
+    assert.deepEqual(r.urls.sort(), [ESPN_URL_535, `${ESPN_BASE_T}/sports/hockey/nhl/scoreboard?dates=20261214`, `${NHL_BASE_T}/v1/gamecenter/2026020535/landing`, `${NHL_BASE_T}/v1/gamecenter/2026020535/right-rail`].sort());
+    assert.deepEqual(r.body.provenance.sources, { slate: 'ok', context: 'ok', summary: 'ok', nhl: 'ok', scoreboard: 'ok' });
   });
   row('R1b the object holds ESPN\'s market, leaders, injuries, surface and series AND the NHL\'s streams and period scores, each from the source its group names', () => {
     const b = r.body;
@@ -815,11 +872,84 @@ const ESPN_URL_535 = `${ESPN_BASE_T}/sports/hockey/nhl/summary?event=401892930`;
     assert.equal(briefs.body.provenance.groups.brief.state, 'ok');
   });
 }
+// H rows: the roof flag of a hockey game's venue (owner, 2026-12-17: "Temporary rinks are built for outdoor games, so they can both be played on ice and be outdoors"). ESPN's summary says
+// `grass: false` for a rink wherever it stands, so `indoor` for hockey comes from the venue's own `indoor` on ESPN's SCOREBOARD for the slate's date. The scoreboard is a SIMULATED answer.
+{
+  const arena = await askNhl();
+  const outdoor = await askNhl({ board: 'outdoor' });
+  const SB = `${ESPN_BASE_T}/sports/hockey/nhl/scoreboard?dates=20261214`;
+  row('H1 an NHL game: ESPN\'s scoreboard is asked ONCE, for the slate\'s date as YYYYMMDD, edge-cached 300 s, beside the summary and the two NHL documents; the venue\'s own flag is served and sources.scoreboard is ok', () => {
+    assert.deepEqual(arena.boards, [SB]);
+    assert.deepEqual(arena.cfs, [{ cacheEverything: true, cacheTtl: 300 }]);
+    assert.equal(arena.body.venue.indoor, true);
+    assert.equal(arena.body.provenance.sources.scoreboard, 'ok');
+  });
+  row('H2 an open-air stadium serves indoor false although ESPN\'s summary says grass false (the fixture\'s summary does): the flag of the game\'s own event, not the first event of the board, and not the surface', () => {
+    assert.equal(espnBody('401892930').gameInfo.venue.grass, false, 'the premise: the summary says grass false');
+    assert.equal(outdoor.body.venue.indoor, false);
+    assert.equal(outdoor.body.provenance.sources.scoreboard, 'ok');
+    assert.equal(outdoor.body.venue.name, 'SAP Center at San Jose');
+  });
+  const bad = {};
+  for (const b of ['noflag', 'absent', 'refused', 'down', 'badjson']) bad[b] = await askNhl({ board: b });
+  row('H3 a scoreboard with no flag, without the game, refused (SIMULATED 403), thrown (SIMULATED timeout) or not JSON serves indoor null (not the surface, not false), sources.scoreboard unavailable, and the rest of the object whole', () => {
+    for (const [k, r] of Object.entries(bad)) {
+      assert.equal(r.status, 200, k);
+      assert.equal(r.body.venue.indoor, null, k);
+      assert.equal(r.body.provenance.sources.scoreboard, 'unavailable', k);
+      assert.equal(r.body.venue.name, 'SAP Center at San Jose', k);
+      assert.equal(r.body.market.provider, 'DraftKings', k);
+      assert.equal(r.body.provenance.sources.summary, 'ok', k);
+    }
+  });
+  const inPlay = await askNhl({ state: 'live' });
+  row('H4 a game in play: the scoreboard is cached 30 s (SIMULATED live state, as R1d)', () => assert.deepEqual(inPlay.cfs, [{ cacheEverything: true, cacheTtl: 30 }]));
+  const noId = await askNhl({ db: archiveDb({ rows: [] }) });
+  row('H5 an NHL game whose ESPN id could not be resolved asks the scoreboard for nothing: indoor null and no `scoreboard` key in sources (not asked is not unavailable)', () => {
+    assert.deepEqual(noId.boards, []);
+    assert.equal(noId.body.venue.indoor, null);
+    assert.equal('scoreboard' in noId.body.provenance.sources, false);
+  });
+  const off = await askNhl({ espnOff: true });
+  row('H6 the ESPN-off switch leaves the scoreboard out with the summary: neither URL is asked, sources.scoreboard reads unavailable as a refusal would, indoor null', () => {
+    assert.deepEqual(off.boards, []);
+    assert.equal(off.urls.some(u => /summary\?event=/.test(u)), false);
+    assert.equal(off.body.provenance.sources.scoreboard, 'unavailable');
+    assert.equal(off.body.provenance.sources.summary, 'unavailable');
+    assert.equal(off.body.venue.indoor, null);
+  });
+  row('H7 extractScoreboardRoof reads the flag of the event with that id (a number or a string) and infers nothing: no events, no competitions, no venue, a flag that is not a boolean and a grass key without `indoor` are each null', () => {
+    const b = { events: [{ id: 5, competitions: [{ venue: { indoor: false } }] }, { id: '6', competitions: [{ venue: { fullName: 'x', grass: false } }] }, { id: '7', competitions: [{ venue: { indoor: 'yes' } }] }, { id: '8' }] };
+    assert.deepEqual(extractScoreboardRoof(b, '5'), { found: true, indoor: false });
+    assert.deepEqual(extractScoreboardRoof(b, 5), { found: true, indoor: false });
+    for (const id of ['6', '7', '8']) assert.deepEqual(extractScoreboardRoof(b, id), { found: true, indoor: null }, id);
+    assert.deepEqual(extractScoreboardRoof(b, '99'), { found: false, indoor: null });
+    for (const x of [null, undefined, {}, { events: 'x' }, { events: [null, 7] }, []]) assert.deepEqual(extractScoreboardRoof(x, '5'), { found: false, indoor: null });
+  });
+  const roofOf = async (fetchFn, date = '2026-12-14', live = false) => {
+    try { return await fetchEspnRoof({ espnBase: ESPN_BASE_T, path: 'hockey/nhl', date, espnEventId: '5', live, fetchFn }); } catch (err) { return { asked: null, ok: null, indoor: null, reason: `THREW ${String(err).split('\n')[0]}` }; }
+  };
+  const answer = (b, status = 200) => async () => new Response(typeof b === 'string' ? b : JSON.stringify(b), { status });
+  const reasons = {
+    ok: await roofOf(answer({ events: [{ id: '5', competitions: [{ venue: { indoor: false } }] }] })),
+    http: await roofOf(answer('x', 503)),
+    absent: await roofOf(answer({ events: [] })),
+    noflag: await roofOf(answer({ events: [{ id: '5', competitions: [{ venue: {} }] }] })),
+    thrown: await roofOf(async () => { throw new TypeError('fetch failed'); }),
+    json: await roofOf(answer('<html>')),
+    date: await roofOf(answer({}), 'tomorrow'),
+  };
+  row('H8 fetchEspnRoof names each reason and never throws: ok, http_503, event_absent, no_flag, unreadable (a thrown fetch and a body that is not JSON), bad_date', () => {
+    assert.deepEqual(reasons.ok, { asked: true, ok: true, indoor: false, reason: null });
+    assert.deepEqual(Object.fromEntries(Object.entries(reasons).slice(1).map(([k, v]) => [k, [v.asked, v.ok, v.indoor, v.reason]])),
+      { http: [true, false, null, 'http_503'], absent: [true, false, null, 'event_absent'], noflag: [true, false, null, 'no_flag'], thrown: [true, false, null, 'unreadable'], json: [true, false, null, 'unreadable'], date: [true, false, null, 'bad_date'] });
+  });
+}
 {
   const refused = await askNhl({ espnFail: 'refused' });
   row('R4 ESPN refusing the summary (SIMULATED 403) leaves a native-fed object: sources.summary unavailable, market and injuries null with group state unavailable (asked, no answer), leaders and streams from the NHL', () => {
     assert.equal(refused.status, 200);
-    assert.deepEqual(refused.body.provenance.sources, { slate: 'ok', context: 'ok', summary: 'unavailable', nhl: 'ok' });
+    assert.deepEqual(refused.body.provenance.sources, { slate: 'ok', context: 'ok', summary: 'unavailable', nhl: 'ok', scoreboard: 'unavailable' });
     assert.equal(refused.body.market, null);
     assert.equal(refused.body.context.injuriesCount, null);
     assert.equal(refused.body.espnEventId, '401892930', 'the id is still known: the refusal is the summary\'s, not the identity\'s');

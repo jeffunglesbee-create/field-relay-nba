@@ -44,6 +44,7 @@ export const READ_CHECKS = [
   'groups_complete',
   'native_source_reported',
   'summary_claim_follows_identity',
+  'scoreboard_claim_follows_identity',
   'absent_is_null_not_zero',
   'venue_has_a_named_source',
 ];
@@ -92,6 +93,8 @@ export function checkRead(game, res) {
   const espn = idn?.espn;
   const obtained = ID_OBTAINED.includes(espn);
   const summaryOk = has && g.provenance?.sources?.summary === 'ok';
+  // The roof flag (2026-12-17, owner: temporary rinks are built for outdoor games, so a rink is no roof): hockey `venue.indoor` comes from ESPN's scoreboard, reported as sources.scoreboard.
+  const scoreboard = has ? g.provenance?.sources?.scoreboard : undefined;
   const stateOf = (k) => groups?.[k]?.state;
   const c = Object.fromEntries(READ_CHECKS.map((k) => [k, false]));
   c.status_is_200 = res.status === 200;
@@ -111,6 +114,9 @@ export function checkRead(game, res) {
   c.summary_claim_follows_identity = obtained
     ? ['ok', 'unavailable'].includes(g.provenance?.sources?.summary)
     : g.provenance?.sources?.summary === 'unavailable' && stateOf('market') === 'not_attempted' && stateOf('injuries') === 'not_attempted';
+  // The scoreboard is asked only with an ESPN id, as the summary is: with one it is `ok` or `unavailable`, without one there is no `scoreboard` key at all (not asked is not unavailable).
+  // A body with no `sources` at all (a 403 catch-all) must not pass for "no scoreboard key": the not-obtained branch needs the sources object to be there.
+  c.scoreboard_claim_follows_identity = obtained ? ['ok', 'unavailable'].includes(scoreboard) : isObj(g.provenance?.sources) && scoreboard === undefined;
   // Every number is a number a source sent: an absent one is null (or an empty list) here and not `ok` there, never 0 and never false.
   const ls = [g.competitors?.away?.linescores, g.competitors?.home?.linescores];
   c.absent_is_null_not_zero =
@@ -120,7 +126,7 @@ export function checkRead(game, res) {
     (stateOf('leaders') === 'ok' ? Array.isArray(g.leaders) && g.leaders.length > 0 : Array.isArray(g.leaders) && g.leaders.length === 0) &&
     (stateOf('series') === 'ok' ? typeof g.context?.seasonSeriesSummary === 'string' && g.context.seasonSeriesSummary.length > 0 : g.context?.seasonSeriesSummary === null) &&
     (game.state === 'pre' ? g.competitors?.away?.score === null && g.competitors?.home?.score === null && stateOf('linescores') === 'not_applicable' : true) &&
-    (summaryOk ? true : g.venue?.indoor === null);
+    (scoreboard === 'ok' ? typeof g.venue?.indoor === 'boolean' : g.venue?.indoor === null);
   const vn = g.venue?.name;
   const vsrc = groups?.venue?.source;
   c.venue_has_a_named_source = typeof vn === 'string' && vn.length > 0
@@ -231,7 +237,7 @@ function gioFor(game, twin) {
     market: twin ? { provider: 'DraftKings', details: 'BOS -150', overUnder: 6, moneyline: { away: 130, home: -150 }, impliedWinProb: { away: 0.4, home: 0.6 } } : null,
     leaders: twin ? [{ team: 'BOS', name: 'D. Pastrnak' }] : [],
     context: { brief: null, briefType: null, injuriesCount: twin ? { away: 2, home: 4 } : null, seasonSeriesSummary: null },
-    provenance: { assembledAt: '2026-12-15T15:00:00.000Z', sources: { slate: 'ok', context: 'not_archived', summary: twin ? 'ok' : 'unavailable', nhl: 'ok' }, groups },
+    provenance: { assembledAt: '2026-12-15T15:00:00.000Z', sources: { slate: 'ok', context: 'not_archived', summary: twin ? 'ok' : 'unavailable', nhl: 'ok', ...(twin ? { scoreboard: 'ok' } : {}) }, groups },
   };
 }
 
@@ -299,7 +305,12 @@ async function selfTest() {
     { name: 'single: injuries ok with a negative home count', relay: { dates: [FUT, TODAY], answer: (g, d) => (d === FUT ? native(g) : edit(twin, (x) => { x.context.injuriesCount = { away: 2, home: -1 }; })(g, d)) }, fails: only('absent_is_null_not_zero') },
     { name: 'single: injuries ok with a negative away count', relay: { dates: [FUT, TODAY], answer: (g, d) => (d === FUT ? native(g) : edit(twin, (x) => { x.context.injuriesCount = { away: -1, home: 4 }; })(g, d)) }, fails: only('absent_is_null_not_zero') },
     { name: 'single: a 0-0 score on a game that has not started', relay: { dates: [FUT], answer: edit(native, (g) => { g.competitors.away.score = 0; g.competitors.home.score = 0; }) }, fails: ['native_only_read_exists', ...only('absent_is_null_not_zero')] },
-    { name: 'single: indoor false where no summary was read', relay: { dates: [FUT], answer: edit(native, (g) => { g.venue.indoor = false; }) }, fails: ['native_only_read_exists', ...only('absent_is_null_not_zero')] },
+    { name: 'single: scoreboard `ok` without an ESPN id', relay: { dates: [FUT], answer: edit(native, (g) => { g.provenance.sources.scoreboard = 'ok'; g.venue.indoor = false; }) }, fails: ['native_only_read_exists', ...only('scoreboard_claim_follows_identity')] },
+    { name: 'single: the scoreboard not reported for a game with an ESPN id', relay: { dates: [FUT, TODAY], answer: (g, d) => (d === FUT ? native(g) : edit(twin, (x) => { delete x.provenance.sources.scoreboard; x.venue.indoor = null; })(g, d)) }, fails: only('scoreboard_claim_follows_identity') },
+    { name: 'single: a scoreboard state outside ok and unavailable', relay: { dates: [FUT, TODAY], answer: (g, d) => (d === FUT ? native(g) : edit(twin, (x) => { x.provenance.sources.scoreboard = 'maybe'; x.venue.indoor = null; })(g, d)) }, fails: only('scoreboard_claim_follows_identity') },
+    { name: 'single: scoreboard ok with indoor null (the flag was not served)', relay: { dates: [FUT, TODAY], answer: (g, d) => (d === FUT ? native(g) : edit(twin, (x) => { x.venue.indoor = null; })(g, d)) }, fails: only('absent_is_null_not_zero') },
+    { name: 'single: scoreboard unavailable with a boolean indoor (a surface guess)', relay: { dates: [FUT, TODAY], answer: (g, d) => (d === FUT ? native(g) : edit(twin, (x) => { x.provenance.sources.scoreboard = 'unavailable'; })(g, d)) }, fails: only('absent_is_null_not_zero') },
+    { name: 'single: indoor false where no scoreboard was read', relay: { dates: [FUT], answer: edit(native, (g) => { g.venue.indoor = false; }) }, fails: ['native_only_read_exists', ...only('absent_is_null_not_zero')] },
     { name: 'single: a leaders list with the group not ok', relay: { dates: [FUT], answer: edit(native, (g) => { g.leaders = [{ name: 'X' }]; }) }, fails: ['native_only_read_exists', ...only('absent_is_null_not_zero')] },
     { name: 'single: a venue name with the venue group unavailable', relay: { dates: [FUT], answer: edit(native, (g) => { g.provenance.groups.venue.state = 'unavailable'; }) }, fails: ['native_only_read_exists', ...only('venue_has_a_named_source')] },
     { name: 'single: a venue taken from ESPN with no ESPN summary', relay: { dates: [FUT], answer: edit(native, (g) => { g.provenance.groups.venue.source = 'espn_summary'; }) }, fails: ['native_only_read_exists', ...only('venue_has_a_named_source')] },

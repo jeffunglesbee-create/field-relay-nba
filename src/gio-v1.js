@@ -30,10 +30,49 @@ export function espnSummaryPath(cfg) {
 export const NHL_ESPN_SUMMARY_PATH = 'hockey/nhl';
 
 // The sports for which a GIO may say a game is INDOOR. ESPN's summary venue carries `grass` (the playing SURFACE) and no roof key, so `grass: false` is read as indoor only where a
-// non-grass surface implies a building: a basketball court and a hockey rink. It is not read as indoor for football: artificial turf says nothing about a roof (probed 2026-12-15 on
+// non-grass surface implies a building: a basketball court. It is not read as indoor for football: artificial turf says nothing about a roof (probed 2026-12-15 on
 // the deployed route: Cramton Bowl, Mercedes-Benz Stadium and SoFi all read `true`, and a turf stadium can be open to the sky), and baseball and soccer carry no usable flag. Owner
 // decision 2026-12-16, "Keep for basketball and hockey" (docs/CC-CMD-2026-12-14-v2-gio-route.md, section 12; it was the open `venue.indoor` item of section 8).
-export const INDOOR_SURFACE_FAMILIES = ['basketball', 'hockey'];
+// HOCKEY WAS TAKEN OUT OF THIS LIST on 2026-12-17: temporary rinks are built for outdoor games, so a rink says nothing about a roof either (owner: "Temporary rinks are built for outdoor
+// games, so they can both be played on ice and be outdoors"). Measured the same day (lab run 49945087546, outbox/espn-summary-gio-fields-20261217T005032Z.txt): ESPN's summary says
+// `grass: false` for the 2026 Winter Classic, the 2026 Stadium Series and the 2026-12-31 Winter Classic at Rice-Eccles Stadium, all played outdoors or in a stadium, so the old rule
+// served `indoor: true` for an open-air stadium. Basketball is left as it was: no outdoor basketball game has been read, and that is the same inference, recorded, not decided.
+export const INDOOR_SURFACE_FAMILIES = ['basketball'];
+
+// The sports whose `indoor` comes from a ROOF flag, not from the surface: ESPN's SCOREBOARD venue carries `indoor` (a boolean: keys id, fullName, address, indoor; measured 2026-12-17 on 4
+// events: an arena true, loanDepot park true, Raymond James Stadium false, Rice-Eccles Stadium false), and ESPN's summary venue does not (keys id, guid, fullName, address, grass, images).
+// The NHL's own documents carry no flag either (src/gio-nhl.js). The flag is the VENUE's, not the game's: it says whether the building is enclosed, not how a game in it was staged.
+// ESPN dates its scoreboard by the Eastern date, which is the slate's `date` (the three outdoor games of 2026-01-02, 2026-02-01 and 2026-12-31 each sat on the board of that date).
+export const INDOOR_ROOF_FAMILIES = ['hockey'];
+
+// The event `espnEventId` on an ESPN scoreboard body, and the roof flag of its venue. Pure. `found` says whether the event is on the board at all; `indoor` is the venue's own boolean
+// or null (no `indoor` key, or not a boolean: nothing is inferred from the other keys).
+export function extractScoreboardRoof(board, espnEventId) {
+  const events = Array.isArray(board?.events) ? board.events : [];
+  const ev = events.find(e => e?.id != null && String(e.id) === String(espnEventId));
+  if (!ev) return { found: false, indoor: null };
+  const venue = Array.isArray(ev.competitions) ? ev.competitions[0]?.venue : null;
+  return { found: true, indoor: typeof venue?.indoor === 'boolean' ? venue.indoor : null };
+}
+
+// One ESPN scoreboard read for the roof flag of one game: `${espnBase}/sports/${path}/scoreboard?dates=YYYYMMDD`, edge-cached like the summary beside it (cacheEverything, 300 s, 30 s for a
+// live game; the URL is per DATE, so every game of that date shares one cached body). Never throws: a refusal (http_<status>), a read that did not complete or a body that is not JSON
+// (unreadable), a board without the event (event_absent), a venue without the flag (no_flag) and a date that is not YYYY-MM-DD (bad_date) are each an `ok: false` with the reason, and the
+// GIO serves `indoor: null` for them (fail closed).
+export async function fetchEspnRoof({ espnBase, path, date, espnEventId, live = false, fetchFn = fetch }) {
+  const ymd = String(date || '').replace(/-/g, '');
+  if (!/^\d{8}$/.test(ymd)) return { asked: true, ok: false, indoor: null, reason: 'bad_date' };
+  try {
+    const r = await fetchFn(`${espnBase}/sports/${path}/scoreboard?dates=${ymd}`, { cf: { cacheEverything: true, cacheTtl: live ? 30 : 300 } });
+    if (!r.ok) return { asked: true, ok: false, indoor: null, reason: `http_${r.status}` };
+    const { found, indoor } = extractScoreboardRoof(await r.json(), espnEventId);
+    if (!found) return { asked: true, ok: false, indoor: null, reason: 'event_absent' };
+    if (indoor === null) return { asked: true, ok: false, indoor: null, reason: 'no_flag' };
+    return { asked: true, ok: true, indoor, reason: null };
+  } catch {
+    return { asked: true, ok: false, indoor: null, reason: 'unreadable' };
+  }
+}
 
 // The sport family of a V2_LEAGUES entry, for the one question above: ESPN's own sport segment where the entry has one (basketball: nba, wnba, cbb), 'hockey' for the NHL (its slate is
 // NHLE's, so the entry has `nhleSource` and no `espnSport`), and null for everything else, including every soccer entry (it carries `espnLeague` and no `espnSport`). Null means "no
@@ -142,8 +181,11 @@ export function assembleGioV1({
   // bsdLineups: the BSD adapter's answer about who is unavailable (src/gio-bsd.js, fetchBsdLineups), null when it was not asked (it is asked for every soccer game whose archive row stores a BSD
   // id). Its names, reasons and per-side injury and suspension counts are the only ones the GIO has for soccer: ESPN's soccer summary carries no injuries list (0 of 15 competitions, 2026-12-15).
   bsdLineups = null,
-  // sportFamily: sportFamilyOf(the league's V2_LEAGUES entry). Only INDOOR_SURFACE_FAMILIES get an `indoor`; a caller that passes nothing gets null for it (fail closed).
+  // sportFamily: sportFamilyOf(the league's V2_LEAGUES entry). Only INDOOR_SURFACE_FAMILIES (from the surface) and INDOOR_ROOF_FAMILIES (from `roof`) get an `indoor`; a caller that passes
+  // nothing gets null for it (fail closed).
   sportFamily = null,
+  // roof: fetchEspnRoof's answer ({ asked, ok, indoor, reason }), null when the scoreboard was not asked (only a hockey game with an ESPN id is asked).
+  roof = null,
 }) {
   const g = slateGame || {};
   const nat = nativeNhl;
@@ -236,10 +278,12 @@ export function assembleGioV1({
       city: venueCity.value,
       state: venueInfo?.address?.state || null,
       // `grass` is the playing SURFACE (false: artificial turf, a court, a rink), not a roof: ESPN's summary venue has no roof key (keys id, guid, fullName, address, grass, images;
-      // probed 2026-12-15 on 4 football events), so a turf football stadium would read true. It is served only for the sports in INDOOR_SURFACE_FAMILIES (basketball, hockey: owner
-      // decision 2026-12-16); for every other sport it is null, because a surface flag is not a roof. A venue with no `grass` key (soccer: 0 of 15 competitions carry it) says
-      // nothing either, so it is null, not false (outdoor).
-      indoor: INDOOR_SURFACE_FAMILIES.includes(sportFamily) && typeof venueInfo?.grass === 'boolean' ? venueInfo.grass === false : null,
+      // probed 2026-12-15 on 4 football events), so a turf football stadium would read true. It is served from the surface only for the sports in INDOOR_SURFACE_FAMILIES (basketball:
+      // owner decision 2026-12-16); for hockey it is the ESPN scoreboard venue's own roof flag (fetchEspnRoof), never the surface (2026-12-17); for every other sport it is null, because a
+      // surface flag is not a roof. A venue with no `grass` key (soccer: 0 of 15 competitions carry it) says nothing either, so it is null, not false (outdoor).
+      indoor: INDOOR_ROOF_FAMILIES.includes(sportFamily)
+        ? (typeof roof?.indoor === 'boolean' ? roof.indoor : null)
+        : (INDOOR_SURFACE_FAMILIES.includes(sportFamily) && typeof venueInfo?.grass === 'boolean' ? venueInfo.grass === false : null),
     },
     broadcast: {
       streams,
@@ -288,6 +332,9 @@ export function assembleGioV1({
         summary: summaryOk ? 'ok' : 'unavailable',
         // Present only for a game the NHL adapter was asked about.
         ...(nat ? { nhl: nat.landingOk || nat.rightRailOk ? 'ok' : 'unavailable' } : {}),
+        // Present only for a game whose roof flag was asked of ESPN's scoreboard (hockey with an ESPN id): ok when the scoreboard named the event and its venue carried the flag,
+        // unavailable otherwise (the reason is in the route's answer to fetchEspnRoof, not served: `indoor` is null).
+        ...(roof?.asked ? { scoreboard: roof.ok && typeof roof.indoor === 'boolean' ? 'ok' : 'unavailable' } : {}),
         // Present only for a game BSD was asked about: ok when any BSD document supplied a value that was used (the venue, or at least one unavailable player), unavailable when BSD was asked and supplied none.
         ...(bsdVenue || bsdLineups ? { bsd: bsdVenue?.venue || bsdUnavail ? 'ok' : 'unavailable' } : {}),
       },
@@ -422,6 +469,12 @@ export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, espn
   // espnBase is the relay's ESPN_API_BASE, passed in so that this route follows the one constant that moves when ESPN's host flips (index.js, flipped twice in 2026).
   const summaryPath = espnSummaryPath(v2Leagues?.[sport]) ?? (nhleId ? NHL_ESPN_SUMMARY_PATH : null);
   const summaryAttempted = Boolean(summaryPath && espnBase && espnEventId);
+  // The roof flag of a hockey game's venue (2026-12-17), asked of ESPN's SCOREBOARD for the slate's date in parallel with the summary: one cached call per date, shared by every game of it.
+  // The ESPN-off switch leaves it out as it leaves the summary out, and reads as a refusal would (asked, not ok). Asked only for a game whose ESPN id is known: no id, no read.
+  const roofAsked = INDOOR_ROOF_FAMILIES.includes(sportFamilyOf(v2Leagues?.[sport])) && summaryAttempted;
+  const roofPromise = !roofAsked ? Promise.resolve(null)
+    : espnOff ? Promise.resolve({ asked: true, ok: false, indoor: null, reason: 'not_sent' })
+    : fetchEspnRoof({ espnBase, path: summaryPath, date, espnEventId, live: slateGame.state === 'live' });
   if (summaryAttempted && !espnOff) {
     const sumUrl = `${espnBase}/sports/${summaryPath}/summary?event=${encodeURIComponent(espnEventId)}`;
     try {
@@ -433,6 +486,7 @@ export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, espn
     }
   }
   const nativeNhl = await nativePromise;
+  const roof = await roofPromise;
 
   // BSD is the fallback for a venue ESPN left empty: asked only when a stored id exists AND the name or the city is missing from ESPN's summary, the slate and the archive row. With ESPN's
   // summary answering (18 of 18 soccer cells of the 2026-12-15 sweep carried both), this is zero BSD calls.
@@ -454,6 +508,7 @@ export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, espn
     bsdVenue,
     bsdLineups,
     sportFamily: sportFamilyOf(v2Leagues?.[sport]),
+    roof,
     summaryAttempted,
     briefAttempted,
   });
