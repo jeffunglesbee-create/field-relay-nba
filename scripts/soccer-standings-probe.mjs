@@ -25,6 +25,7 @@ const groups = (j) => {
   return []
 }
 
+mkdirSync('outbox', { recursive: true })
 const out = { at: new Date().toISOString(), base: BASE, results: {} }
 for (const slug of SLUGS) {
   const url = `${BASE}/${slug}/standings`
@@ -36,6 +37,8 @@ for (const slug of SLUGS) {
     r.bytes = text.length
     let j = null
     try { j = JSON.parse(text) } catch { r.parse = 'not json: ' + text.slice(0, 120) }
+    // the body itself, byte for byte, for the shapes the parser must read: a league, a lower league, groups, a league phase, conferences
+    if (j && ['eng.1', 'eng.4', 'eng.trophy', 'uefa.champions', 'usa.1'].includes(slug)) writeFileSync(`outbox/soccer-standings-raw-${slug}.json`, text)
     if (j) {
       r.topKeys = Object.keys(j)
       r.name = j.name ?? null
