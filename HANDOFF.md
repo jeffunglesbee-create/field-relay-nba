@@ -1,5 +1,17 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-17 (the owner's "Yes" to building the label-coverage check) — a check fails when a soccer label the relay writes is one its backfill does not call soccer; BUILT, IN BOTH WORKFLOWS, SEEN ON A LABORATORY RUNNER
+
+**HEAD:** the docs commit on top of `02ec3da` (the code), on top of origin/main `51356a8` · **Branch:** main · `scripts/` and `.github/workflows/` changed and `src/` did not, so the push runs Repo guards and does not deploy the Worker.
+**Session doc:** outbox/cc-session-2026-12-17-label-coverage-check.md (the CC-CMD section "Built 2026-12-17" in docs/CC-CMD-2026-12-11-soccer-classifier-and-goal-tally-guard.md; the laboratory's part is field-laboratory/outbox/cc-session-2026-12-17-label-coverage-lab.md, `83cc7aa5`).
+
+- **Built:** `scripts/check-backfill-soccer-labels.mjs` and its harness `scripts/mutate-backfill-soccer-labels.mjs`, the laboratory's, byte for byte (`cmp` against the committed blobs exits 0), and a step "Every soccer label this relay writes is one its backfill calls soccer" in `deploy.yml` (after "Every seeded label classifies to a sport class") and in `guards.yml` (after the keyEvents coverage probe), both `if: always()`. The check evaluates `LEAGUES` (the cron table), `SOCCER_LEAGUE_LABELS` and `classifySport` and exits 1 naming every soccer label `classifySport` calls `other`; such a label is stored NotScored, write-once, before any ESPN request (the 628 finals of 2026-08-07 to 2026-12-09). On this tree it prints `checked 19 of 19 soccer labels: 19 called soccer by classifySport, 0 not`.
+- **Proof (local, 2026-12-17):** self-test 35 of 35; harness 75 of 75 mutations caught, 13 of 13 declared-green mutants stayed green, 88 of 88 applied; the two mutations the CC-CMD asked for, on copies of the real text, both exit 1 and name the label (`Copa del Rey`, `Serie A`); the census of guards-only src-readers prints 11 before and 11 after, and 12 for a control with the step in `guards.yml` only; eleven workflow gates and repo-wide scanners exit 0 (listed in the session doc).
+- **A premise corrected (Rule 100):** the CC-CMD put the check "beside `check-seeded-labels-classify.mjs` in both workflows"; both of its siblings are steps of `deploy.yml` only, so the `guards.yml` step sits beside the keyEvents coverage probe.
+- **Observed on a runner, from the laboratory:** field-laboratory `verify` run 50144648728 (`83cc7aa5`), job `drama-backfill`, steps 8 and 9 `success`: the harness `75 of 75 mutations caught`, and the check against this repository's main at `51356a8` `checked 19 of 19`, PASS.
+- **Unchanged:** nothing in D1 was read, written or reset; `classifySport`'s names were not widened; D4 stays with the owner and counsel; no workflow was dispatched.
+- **Open, each with its unblock (Rule 74):** (1) the `guards.yml` step in a run of this repository, unblocked when Repo guards on the pushed head completes; (2) the `deploy.yml` step, unblocked when the next push that touches `src/**` starts `Deploy RELAY Worker` and the run reaches it (no deploy is dispatched for this). The verify command, for either run id, is in the session doc, section 6.
+
 ## SESSION CLOSE-OUT — 2026-12-17 (the owner's "what about a0d?" and "Yes to all, for all") — ask A0d: every briefs writer that writes a score stamps `scoring_version`; BUILT LOCALLY, PUSH HELD
 
 **HEAD:** the A0d code commit and its docs commit on top of `c26e9dc` (unpushed) · **Branch:** main · `src/index.js` and `.github/workflows/deploy.yml` changed, so the push will deploy the Worker.
