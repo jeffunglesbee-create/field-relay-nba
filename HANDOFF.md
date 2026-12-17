@@ -1,5 +1,17 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-17 (the owner's "Build a2 locally, all approvals given") — ask A2: Dim 11's lexicon closed from stored rows; era 9; BUILT LOCALLY, PUSH HELD
+
+**HEAD:** the A2 code commit `7abd76e` and its docs commit on top of `0386e2d` · **Branch:** main · `src/journalism-quality.js` and `.github/workflows/deploy.yml` changed, so the push will deploy the Worker.
+**Session doc:** outbox/cc-session-2026-12-17-finality-lexicon-a2-relay.md (covering CC-CMD, found by content: field-laboratory `docs/CC-CMD-2026-08-23-finality-dimension.md`, follow-up 2026-12-17, ask A2).
+
+- **Measured (read-only D1, 2026-12-17):** a bare `scoreless` was the only hedge cue on 127 of 5463 `game_recap` rows and 77 of 4582 `game_live` rows; most are a result sense ("played to a scoreless draw", "held Pitt scoreless"). `through 90|120 minutes` is in 45 recap and 29 live rows. Counts are SQL LIKE flags, not the shipped regexes.
+- **Built:** six final forms (score then a result noun, win or victory over/against, `past <Team>`, `drew N-N`, `Nth-minute winner`, `through four quarters`); `scoreless` in a result sense masked before the hedge test; `through 90|120 minutes` out of the hedge and NOT made final (a stored FA Cup row has a game still live at 3-3 through 120). Era 9 (an instrument change in Dim 11's reading; SCALE and the 294 total do not move). Searched for and not added: an en-dash `won N-N` and an em-dash score (0 rows each), `defeat` as a verb, `blanked`/`shut out`, bare `draw`/`drew`.
+- **Checks (local):** `scripts/check-finality-lexicon-a2.mjs` 61 assertions on 12 verbatim stored excerpts plus controls, RED on the pre-A2 source (44 of 61 failed, re-measured); `scripts/mutate-finality-lexicon-a2.mjs` 30 of 30 caught, tree hash unchanged; a new `deploy.yml` step runs both. Every non-mutation `node scripts/*.mjs` command in `deploy.yml` and `guards.yml`: 260 distinct, 257 exit 0, two `--live` checks need `RELAY_SHARED_SECRET` and were not run here, one was my extraction cut at a line continuation and exits 0 when run in full.
+- **Not measured:** whether the 576 `game_live` rows that move to final were live at their last write; the effect on any stored mean (the +3.4 on the 294 is a what-if over recap rows scored as finished); no stored row has been rescored by the shipped code.
+- **Not verified:** any production read (no push, no deploy); the two `--live` checks.
+- **Open, each with its unblock (Rule 74):** (1) the push, unblocked by the owner's yes; (2) the deploy step observed `success`, unblocked when Deploy RELAY Worker completes on the pushed head; (3) `scoring_version = 9` on a row scored after the deploy, unblocked by one scoring cron tick; (4) a before and after on stored rows, unblocked by the owner's yes to dispatch `rescore-quality-6b.yml`.
+
 ## SESSION CLOSE-OUT — 2026-12-17 (the owner's "Yes" to building the label-coverage check) — a check fails when a soccer label the relay writes is one its backfill does not call soccer; BUILT, IN BOTH WORKFLOWS, PASSING IN Repo guards (the deploy.yml step has no deploy run to show yet)
 
 **HEAD:** `166511e` (the records) on top of `02ec3da` (the code), on top of origin/main `51356a8`; the commit that holds this paragraph follows them and records the Repo guards run below · **Branch:** main · `scripts/` and `.github/workflows/` changed and `src/` did not, so the pushes run Repo guards and do not deploy the Worker.
