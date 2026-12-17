@@ -10,6 +10,7 @@ import { stampKickoff, kickoffMark } from './odds-kickoff.js';
 import { supersededScheduledRows } from './tennis-draw-twins.js';
 import { forwardBsdFields } from './bsd-fields.js';
 import { buildGameLine, computeLiveGameHash } from './game-line.js';
+import { soccerTableFact, tableReader } from './soccer-table.js';
 import { chunk as pgChunk, buildPreGameBatchPrompt, parsePreGameBatch, validatePreGameBrief } from './pre-game-batch.js';
 // A closing line captured after kickoff is an in-play price. Prose must not
 // call it a close -- MEASURED 2026-09-14: 126 debrief rows would have.
@@ -153,7 +154,7 @@ function mcpBearerMatches(header, env) {
 import { stampProvenance } from './provenance-stamp.js';
 import { squiggleTipForGame, squiggleHomePct, squiggleHeaders, squiggleContactState, isPlainAddress } from './afl-squiggle.js';
 import { withKvProvenance } from './kv-provenance.js';
-import { relayFetch, relayFetchKV } from './cache-helpers.js';
+import { relayFetch, relayFetchKV, relayFetchAwaited } from './cache-helpers.js';
 import { cbbdBoard } from './cbbd.js';
 import { cfbdBoard } from './cfbd.js';
 import { ensureCbbTable, planCbbDay, readHeldCbb, writeCbbPlan, cbbRowsForDate } from './cbb-archive.js';
@@ -1044,6 +1045,18 @@ const ESPN_SUMMARY_HEADERS = {
 // level=2 yields children[] = AFC/NFC, which is the shape the client parser expects.
 const ESPN_STANDINGS_PROXY_BASE = 'https://site.api.espn.com/apis/v2/sports';
 const ESPN_STANDINGS_PROXY_TTL  = 900;   // standings move slowly; 15 min edge cache
+
+// Table context for soccer briefs (src/soccer-table.js, docs/CC-CMD-2026-12-17-soccer-table-context.md). One reader per
+// journalism run: each competition's standings are fetched at most once per run, however many games it has, and a failed read
+// is a null table (no line), never a throw. Same URL, headers, TTL and source tag as the /espn-standings route above, so the
+// edge cache is shared with it (Rule 78: ESPN's site API takes no key and has no quota; the cost is the fetch count, which this
+// bounds at one per standings slug per run, 15-minute edge TTL).
+function soccerTableReader() {
+    return tableReader(async (slug) => {
+        const r = await relayFetchAwaited(`${ESPN_STANDINGS_PROXY_BASE}/soccer/${slug}/standings`, ESPN_SUMMARY_HEADERS, ESPN_STANDINGS_PROXY_TTL, 'espn-standings', 4000);
+        return r.ok ? r.json() : null;
+    });
+}
 function espnStandingsAllowed(path) {
     return /^\/[a-z]+\/[a-z0-9.-]+\/standings$/.test(path.split('?')[0]);
 }
@@ -2621,6 +2634,19 @@ function canonicalizeBriefSport(sport) {
     const cased = sportCasingMatch(raw);
     if (cased) return cased;
     return raw;
+}
+
+// The ESPN soccer slug (eng.1, eng.league_cup ...) for whatever the caller calls the competition: a V2 sport key ('epl', 'eflcup') or an
+// archive label ('EPL', 'EFL Cup'), either case. GameDO's `sport` comes from the client's query string and its form was not read, so
+// both are accepted. null when it is neither, which is every non-soccer sport, and the caller adds nothing.
+function soccerSlugForLabel(sport) {
+    const raw = String(sport || '').trim();
+    if (!raw) return null;
+    const lower = raw.toLowerCase();
+    let key = V2_LEAGUES[lower] ? lower : null;
+    if (!key) key = Object.keys(SOCCER_LEAGUE_LABELS).find(k => SOCCER_LEAGUE_LABELS[k].toLowerCase() === lower) || null;
+    const slug = key ? V2_LEAGUES[key]?.espnLeague : null;
+    return V2_LEAGUES[key]?.sport === 'soccer' && slug ? slug : null;
 }
 
 // CC-CMD-2026-07-15-brief-game-kv-id-convention: strips a leading sport-tag
@@ -10035,6 +10061,7 @@ async function handleJournalismCycle(env, opts = {}) {
     // Falls back to old sync path if Queue not bound.
     const gameBriefResults = [];
     const _pgDeferred = [];
+    const _getSoccerTable = soccerTableReader();
     if (env.JOURNALISM_QUEUE) {
       for (const {sport, league, label, individual} of LEAGUES) {
         if (individual) continue;
@@ -10048,8 +10075,24 @@ async function handleJournalismCycle(env, opts = {}) {
             const eventId = ev.id;
             if (!eventId) continue;
 
+            // Table context for soccer (src/soccer-table.js). Read before the hash because, BEFORE KICKOFF, a changed table is a
+            // changed brief: an earlier game finishing moves both sides' position, and the brief should say so. After kickoff the
+            // table is left out of the hash, so a brief is not rewritten every time another match ends; the line is still in the
+            // prompt of whichever generation the score/status change triggers. Rule 5: a table that cannot be read is no line.
+            let _tableFact = '';
+            if (sport === 'soccer') {
+              try {
+                const _tc = comp.competitors || [];
+                const _th = _tc.find(t => t.homeAway === 'home') || _tc[0];
+                const _ta = _tc.find(t => t.homeAway === 'away') || _tc[1];
+                const _club = (t) => ({ id: t?.team?.id, name: t?.team?.shortDisplayName || t?.team?.displayName || '' });
+                if (_th?.team && _ta?.team) _tableFact = await soccerTableFact(league, _club(_th), _club(_ta), _getSoccerTable);
+              } catch (e) { console.error('[GAME-BRIEF-ENQUEUE] soccer table context failed (non-fatal):', e.message); }
+            }
+
             // Skip if already cached and context unchanged
-            const gameHash = computeLiveGameHash(ev, label);
+            const gameHash = computeLiveGameHash(ev, label)
+              + (_tableFact && comp.status?.type?.state === 'pre' ? `:t${computeGameHash(_tableFact)}` : '');
             // Unchanged context skips the game-brief ENQUEUE only. It used to `continue` the whole
             // iteration, which also skipped the pre_game D1 write below, so a game whose KV brief
             // already existed never got a pre_game row if its D1 game row appeared later.
@@ -10068,8 +10111,9 @@ async function handleJournalismCycle(env, opts = {}) {
               } catch (e) { console.error("[GAME-BRIEF-ENQUEUE] cached game-hash parse failed:", e.message); }
             }
 
-            const gameLine = buildGameLine(ev, label);
-            if (!gameLine) continue;
+            const _baseGameLine = buildGameLine(ev, label);
+            if (!_baseGameLine) continue;
+            const gameLine = _tableFact ? `${_baseGameLine} · ${_tableFact}` : _baseGameLine;
 
             const teams = comp.competitors || [];
             const home = teams.find(t => t.homeAway === 'home') || teams[0];
@@ -20074,6 +20118,23 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
                         ]);
                     } catch (e) {
                         console.error('[GAME-COMPLETE] sport context assembly failed (non-fatal):', e.message);
+                    }
+
+                    // Table context for a soccer recap (src/soccer-table.js). This route has the clubs' names and the competition, not ESPN
+                    // team ids, so the clubs are matched by exact full or short name, and a name that is not unique in a table (the EFL
+                    // Trophy's under-21 sides share their senior club's short name) gets no line. The EPL's FPL block already carries a
+                    // "League table:" line and is not repeated. Bounded and best-effort like the assembly above (Rule 5).
+                    try {
+                        const _tslug = soccerSlugForLabel(sport);
+                        if (_tslug && !/League table:/.test(sportContext)) {
+                            const _tf = await Promise.race([
+                                soccerTableFact(_tslug, { name: home }, { name: away }, soccerTableReader()),
+                                new Promise(r => setTimeout(() => r(''), 6000)),
+                            ]);
+                            if (_tf) sportContext = sportContext ? `${sportContext}\n${_tf}` : _tf;
+                        }
+                    } catch (e) {
+                        console.error('[GAME-COMPLETE] soccer table context failed (non-fatal):', e.message);
                     }
 
                     const prompt = buildGameCompletePrompt({ sport, home, away, homeScore, awayScore, debriefCtx, sportContext });

@@ -213,6 +213,15 @@ jobs:
           node scripts/check-batch-order.mjs --self-test
           node scripts/check-batch-order.mjs
 
+      # The soccer table line (src/soccer-table.js) is read off five real ESPN standings payloads kept byte for byte in
+      # scripts/fixtures/soccer-standings/, and its wiring into the per-game cron loop and the recap route is checked in
+      # src/index.js. The self-test breaks each rule on purpose; a mutant that is not caught fails the step (Rule 90).
+      - name: soccer briefs carry each side's table position, matched by team id
+        if: always()
+        run: |
+          node scripts/check-soccer-table.mjs --self-test
+          node scripts/check-soccer-table.mjs
+
       # _fetchLiveOdds called /v4/sports/{sport}/odds-live, which the vendor
       # 404s — measured, run 38186065943, with /odds returning 401 on the same
       # sport keys as the control. Every call was a 404, so it never produced an
