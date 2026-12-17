@@ -11,7 +11,7 @@
 // returns an acknowledgement, or a pure computation. That is a real answer, not
 // a gap, and the gate checks it stays true.
 
-export const ROUTE_PROVENANCE_GENERATED_AT = "2026-12-15T02:45:15.106Z";
+export const ROUTE_PROVENANCE_GENERATED_AT = "2026-12-17T17:44:03.610Z";
 export const ROUTE_PROVENANCE = {
   "/admin/archive/backfill-went-to-ot": { k: "trigger", s: "d1:ARCHIVE_DB" },
   "/admin/bsd-game-join": { k: "trigger", s: "d1:ARCHIVE_DB" },
@@ -112,7 +112,7 @@ export const ROUTE_PROVENANCE = {
   "/journalism/brief/history": { k: "store", s: "d1:ARCHIVE_DB" },
   "/journalism/context-probe": { k: "upstream", s: "site.api.espn.com" },
   "/journalism/enqueue": { k: "store", s: "kv:FIELD_JOURNALISM + kv:JOURNALISM_QUEUE" },
-  "/journalism/game-complete": { k: "store", s: "d1:ARCHIVE_DB + kv:FIELD_JOURNALISM + kv:JOURNALISM_QUEUE" },
+  "/journalism/game-complete": { k: "upstream", s: "d1:ARCHIVE_DB + kv:FIELD_JOURNALISM + kv:JOURNALISM_QUEUE + site.api.espn.com" },
   "/journalism/game-lines": { k: "store", s: "kv:FIELD_JOURNALISM" },
   "/journalism/game/": { k: "store", s: "kv:FIELD_JOURNALISM", p: 1 },
   "/journalism/generate": { k: "upstream", s: "field-claude-proxy.jeffunglesbee.workers.dev + kv:FIELD_JOURNALISM" },
