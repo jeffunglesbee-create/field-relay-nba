@@ -1,0 +1,2570 @@
+{
+ "at": "2026-12-17T17:04:20.588Z",
+ "base": "https://site.api.espn.com/apis/v2/sports/soccer",
+ "results": {
+  "eng.1": {
+   "url": "https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings",
+   "http": 200,
+   "bytes": 68940,
+   "topKeys": [
+    "uid",
+    "id",
+    "name",
+    "abbreviation",
+    "children",
+    "season",
+    "seasons"
+   ],
+   "name": "English Premier League",
+   "seasonYear": 2026,
+   "error": null,
+   "groups": [
+    {
+     "name": "2026-27 English Premier League",
+     "standingsName": "overall",
+     "entries": 20
+    }
+   ],
+   "entryKeys": [
+    "team",
+    "note",
+    "stats"
+   ],
+   "teamKeys": [
+    "id",
+    "uid",
+    "location",
+    "name",
+    "abbreviation",
+    "displayName",
+    "shortDisplayName",
+    "isActive",
+    "logos",
+    "links",
+    "isNational"
+   ],
+   "firstEntry": {
+    "team": {
+     "id": "359",
+     "uid": "s:600~t:359",
+     "displayName": "Arsenal",
+     "shortDisplayName": "Arsenal",
+     "abbreviation": "ARS"
+    },
+    "note": {
+     "color": "#81D6AC",
+     "description": "Champions League",
+     "rank": 1
+    },
+    "stats": {
+     "gamesPlayed": 15,
+     "losses": 1,
+     "pointDifferential": 13,
+     "points": 34,
+     "pointsAgainst": 12,
+     "pointsFor": 25,
+     "ties": 4,
+     "wins": 10,
+     "advanced": 0,
+     "deductions": 0,
+     "ppg": 0,
+     "rank": 1,
+     "rankChange": 0
+    }
+   },
+   "statNames": [
+    "advanced",
+    "deductions",
+    "gamesPlayed",
+    "losses",
+    "overall",
+    "pointDifferential",
+    "points",
+    "pointsAgainst",
+    "pointsFor",
+    "ppg",
+    "rank",
+    "rankChange",
+    "ties",
+    "wins"
+   ],
+   "rankAmong": [
+    "rank",
+    "rankChange"
+   ],
+   "notesSeen": [
+    "1|Champions League|#81D6AC",
+    "2|Champions League|#81D6AC",
+    "3|Champions League|#81D6AC",
+    "4|Champions League|#81D6AC",
+    "5|Europa League|##B5E7CE",
+    "18|Relegation|#FF7F84",
+    "19|Relegation|#FF7F84",
+    "20|Relegation|#FF7F84"
+   ],
+   "orderedByPoints": true,
+   "gamesPlayedSpread": {
+    "min": 15,
+    "max": 15
+   },
+   "teamIdsPresent": true,
+   "rawFirstTwoEntries": [
+    {
+     "team": {
+      "id": "359",
+      "uid": "s:600~t:359",
+      "location": "Arsenal",
+      "name": "Arsenal",
+      "abbreviation": "ARS",
+      "displayName": "Arsenal",
+      "shortDisplayName": "Arsenal",
+      "isActive": true,
+      "logos": [
+       {
+        "href": "https://a.espncdn.com/i/teamlogos/soccer/500/359.png",
+        "width": 500,
+        "height": 500,
+        "alt": "",
+        "rel": [
+         "full",
+         "default"
+        ],
+        "lastUpdated": "2019-05-08T16:07Z"
+       }
+      ],
+      "links": [
+       {
+        "language": "en-US",
+        "rel": [
+         "clubhouse",
+         "desktop",
+         "team"
+        ],
+        "href": "https://www.espn.com/soccer/club/_/id/359/arsenal",
+        "text": "Clubhouse",
+        "shortText": "Clubhouse",
+        "isExternal": false,
+        "isPremium": false
+       }
+      ],
+      "isNational": false
+     },
+     "note": {
+      "color": "#81D6AC",
+      "description": "Champions League",
+      "rank": 1
+     },
+     "stats": [
+      {
+       "name": "gamesPlayed",
+       "displayName": "Games Played",
+       "shortDisplayName": "GP",
+       "description": "Number of Games Played",
+       "abbreviation": "GP",
+       "type": "gamesplayed",
+       "value": 15,
+       "displayValue": "15"
+      },
+      {
+       "name": "losses",
+       "displayName": "Losses",
+       "shortDisplayName": "L",
+       "description": "Losses",
+       "abbreviation": "L",
+       "type": "losses",
+       "value": 1,
+       "displayValue": "1"
+      },
+      {
+       "name": "pointDifferential",
+       "displayName": "Goal Difference",
+       "shortDisplayName": "GD",
+       "description": "Goal Difference",
+       "abbreviation": "GD",
+       "type": "pointdifferential",
+       "value": 13,
+       "displayValue": "+13"
+      },
+      {
+       "name": "points",
+       "displayName": "Points",
+       "shortDisplayName": "P",
+       "description": "Points",
+       "abbreviation": "P",
+       "type": "points",
+       "value": 34,
+       "displayValue": "34"
+      },
+      {
+       "name": "pointsAgainst",
+       "displayName": "Goals Against",
+       "shortDisplayName": "A",
+       "description": "Goals Against",
+       "abbreviation": "A",
+       "type": "pointsagainst",
+       "value": 12,
+       "displayValue": "12"
+      },
+      {
+       "name": "pointsFor",
+       "displayName": "Goals For",
+       "shortDisplayName": "F",
+       "description": "Goals For",
+       "abbreviation": "F",
+       "type": "pointsfor",
+       "value": 25,
+       "displayValue": "25"
+      },
+      {
+       "name": "ties",
+       "displayName": "Draws",
+       "shortDisplayName": "D",
+       "description": "Draws",
+       "abbreviation": "D",
+       "type": "ties",
+       "value": 4,
+       "displayValue": "4"
+      },
+      {
+       "name": "wins",
+       "displayName": "Wins",
+       "shortDisplayName": "W",
+       "description": "Wins",
+       "abbreviation": "W",
+       "type": "wins",
+       "value": 10,
+       "displayValue": "10"
+      },
+      {
+       "name": "advanced",
+       "displayName": "Advanced",
+       "shortDisplayName": "ADV",
+       "description": "Advanced",
+       "abbreviation": "ADV",
+       "type": "advanced",
+       "value": 0,
+       "displayValue": "0"
+      },
+      {
+       "name": "deductions",
+       "displayName": "Point Deductions",
+       "shortDisplayName": "Deductions",
+       "description": "Point Deductions",
+       "abbreviation": "PD",
+       "type": "deductions",
+       "value": 0,
+       "displayValue": ""
+      },
+      {
+       "name": "ppg",
+       "displayName": "Points Per Game",
+       "shortDisplayName": "PPG",
+       "description": "Points Per Game",
+       "abbreviation": "PPG",
+       "type": "ppg",
+       "value": 0,
+       "displayValue": "0"
+      },
+      {
+       "name": "rank",
+       "displayName": "Rank",
+       "shortDisplayName": "Rank",
+       "description": "Rank",
+       "abbreviation": "R",
+       "type": "rank",
+       "value": 1,
+       "displayValue": "1"
+      },
+      {
+       "name": "rankChange",
+       "displayName": "Rank Change",
+       "shortDisplayName": "Rank Change",
+       "description": "Rank Change",
+       "abbreviation": "RC",
+       "type": "rankchange",
+       "value": 0,
+       "displayValue": "0"
+      },
+      {
+       "id": "0",
+       "name": "overall",
+       "abbreviation": "Total",
+       "displayName": "Overall",
+       "shortDisplayName": "OVER",
+       "description": "Overall Record",
+       "type": "total",
+       "summary": "10-4-1",
+       "displayValue": "10-4-1"
+      }
+     ]
+    },
+    {
+     "team": {
+      "id": "382",
+      "uid": "s:600~t:382",
+      "location": "Manchester City",
+      "name": "Manchester City",
+      "abbreviation": "MNC",
+      "displayName": "Manchester City",
+      "shortDisplayName": "Man City",
+      "isActive": true,
+      "logos": [
+       {
+        "href": "https://a.espncdn.com/i/teamlogos/soccer/500/382.png",
+        "width": 500,
+        "height": 500,
+        "alt": "",
+        "rel": [
+         "full",
+         "default"
+        ],
+        "lastUpdated": "2019-05-08T16:07Z"
+       }
+      ],
+      "links": [
+       {
+        "language": "en-US",
+        "rel": [
+         "clubhouse",
+         "desktop",
+         "team"
+        ],
+        "href": "https://www.espn.com/soccer/club/_/id/382/manchester-city",
+        "text": "Clubhouse",
+        "shortText": "Clubhouse",
+        "isExternal": false,
+        "isPremium": false
+       }
+      ],
+      "isNational": false
+     },
+     "note": {
+      "color": "#81D6AC",
+      "description": "Champions League",
+      "rank": 2
+     },
+     "stats": [
+      {
+       "name": "gamesPlayed",
+       "displayName": "Games Played",
+       "shortDisplayName": "GP",
+       "description": "Number of Games Played",
+       "abbreviation": "GP",
+       "type": "gamesplayed",
+       "value": 15,
+       "displayValue": "15"
+      },
+      {
+       "name": "losses",
+       "displayName": "Losses",
+       "shortDisplayName": "L",
+       "description": "Losses",
+       "abbreviation": "L",
+       "type": "losses",
+       "value": 3,
+       "displayValue": "3"
+      },
+      {
+       "name": "pointDifferential",
+       "displayName": "Goal Difference",
+       "shortDisplayName": "GD",
+       "description": "Goal Difference",
+       "abbreviation": "GD",
+       "type": "pointdifferential",
+       "value": 10,
+       "displayValue": "+10"
+      },
+      {
+       "name": "points",
+       "displayName": "Points",
+       "shortDisplayName": "P",
+       "description": "Points",
+       "abbreviation": "P",
+       "type": "points",
+       "value": 28,
+       "displayValue": "28"
+      },
+      {
+       "name": "pointsAgainst",
+       "displayName": "Goals Against",
+       "shortDisplayName": "A",
+       "description": "Goals Against",
+       "abbreviation": "A",
+       "type": "pointsagainst",
+       "value": 20,
+       "displayValue": "20"
+      },
+      {
+       "name": "pointsFor",
+       "displayName": "Goals For",
+       "shortDisplayName": "F",
+       "description": "Goals For",
+       "abbreviation": "F",
+       "type": "pointsfor",
+       "value": 30,
+       "displayValue": "30"
+      },
+      {
+       "name": "ties",
+       "displayName": "Draws",
+       "shortDisplayName": "D",
+       "description": "Draws",
+       "abbreviation": "D",
+       "type": "ties",
+       "value": 4,
+       "displayValue": "4"
+      },
+      {
+       "name": "wins",
+       "displayName": "Wins",
+       "shortDisplayName": "W",
+       "description": "Wins",
+       "abbreviation": "W",
+       "type": "wins",
+       "value": 8,
+       "displayValue": "8"
+      },
+      {
+       "name": "advanced",
+       "displayName": "Advanced",
+       "shortDisplayName": "ADV",
+       "description": "Advanced",
+       "abbreviation": "ADV",
+       "type": "advanced",
+       "value": 0,
+       "displayValue": "0"
+      },
+      {
+       "name": "deductions",
+       "displayName": "Point Deductions",
+       "shortDisplayName": "Deductions",
+       "description": "Point Deductions",
+       "abbreviation": "PD",
+       "type": "deductions",
+       "value": 0,
+       "displayValue": ""
+      },
+      {
+       "name": "ppg",
+       "displayName": "Points Per Game",
+       "shortDisplayName": "PPG",
+       "description": "Points Per Game",
+       "abbreviation": "PPG",
+       "type": "ppg",
+       "value": 0,
+       "displayValue": "0"
+      },
+      {
+       "name": "rank",
+       "displayName": "Rank",
+       "shortDisplayName": "Rank",
+       "description": "Rank",
+       "abbreviation": "R",
+       "type": "rank",
+       "value": 2,
+       "displayValue": "2"
+      },
+      {
+       "name": "rankChange",
+       "displayName": "Rank Change",
+       "shortDisplayName": "Rank Change",
+       "description": "Rank Change",
+       "abbreviation": "RC",
+       "type": "rankchange",
+       "value": 0,
+       "displayValue": "0"
+      },
+      {
+       "id": "0",
+       "name": "overall",
+       "abbreviation": "Total",
+       "displayName": "Overall",
+       "shortDisplayName": "OVER",
+       "description": "Overall Record",
+       "type": "total",
+       "summary": "8-4-3",
+       "displayValue": "8-4-3"
+      }
+     ]
+    }
+   ]
+  },
+  "usa.1": {
+   "url": "https://site.api.espn.com/apis/v2/sports/soccer/usa.1/standings",
+   "http": 200,
+   "bytes": 137545,
+   "topKeys": [
+    "uid",
+    "id",
+    "name",
+    "abbreviation",
+    "children",
+    "season",
+    "seasons"
+   ],
+   "name": "MLS",
+   "seasonYear": 2027,
+   "error": null,
+   "groups": [
+    {
+     "name": "Eastern Conference",
+     "standingsName": "overall",
+     "entries": 15
+    },
+    {
+     "name": "Western Conference",
+     "standingsName": "overall",
+     "entries": 15
+    }
+   ],
+   "entryKeys": [
+    "team",
+    "note",
+    "stats"
+   ],
+   "teamKeys": [
+    "id",
+    "uid",
+    "location",
+    "name",
+    "abbreviation",
+    "displayName",
+    "shortDisplayName",
+    "isActive",
+    "logos",
+    "links",
+    "isNational"
+   ],
+   "firstEntry": {
+    "team": {
+     "id": "182",
+     "uid": "s:600~t:182",
+     "displayName": "Chicago Fire FC",
+     "shortDisplayName": "Chicago",
+     "abbreviation": "CHI"
+    },
+    "note": {
+     "color": "#B5E7CE",
+     "description": "Qualifies for MLS Cup Playoffs - Round One Best-of-3 series",
+     "rank": 4
+    },
+    "stats": {
+     "gamesPlayed": 34,
+     "losses": 11,
+     "pointDifferential": 10,
+     "points": 55,
+     "pointsAgainst": 54,
+     "pointsFor": 64,
+     "ties": 7,
+     "wins": 16,
+     "advanced": 0,
+     "deductions": 0,
+     "ppg": 0,
+     "rank": 4,
+     "rankChange": 0
+    }
+   },
+   "statNames": [
+    "advanced",
+    "deductions",
+    "gamesPlayed",
+    "losses",
+    "overall",
+    "pointDifferential",
+    "points",
+    "pointsAgainst",
+    "pointsFor",
+    "ppg",
+    "rank",
+    "rankChange",
+    "ties",
+    "wins"
+   ],
+   "rankAmong": [
+    "rank",
+    "rankChange"
+   ],
+   "notesSeen": [
+    "4|Qualifies for MLS Cup Playoffs - Round One Best-of-3 series|#B5E7CE",
+    "7|Qualifies for MLS Cup Playoffs - Round One Best-of-3 series|#B5E7CE",
+    "3|Qualifies for MLS Cup Playoffs - Round One Best-of-3 series|#B5E7CE",
+    "6|Qualifies for MLS Cup Playoffs - Round One Best-of-3 series|#B5E7CE",
+    "8|Qualifies for MLS Cup Playoffs - Wild Card Matches|#B2BFD0",
+    "9|Qualifies for MLS Cup Playoffs - Wild Card Matches|#B2BFD0",
+    "1|Qualifies for MLS Cup Playoffs - Round One Best-of-3 series|#B5E7CE",
+    "2|Qualifies for MLS Cup Playoffs - Round One Best-of-3 series|#B5E7CE",
+    "5|Qualifies for MLS Cup Playoffs - Round One Best-of-3 series|#B5E7CE"
+   ],
+   "orderedByPoints": false,
+   "gamesPlayedSpread": {
+    "min": 34,
+    "max": 34
+   },
+   "teamIdsPresent": true
+  },
+  "esp.1": {
+   "url": "https://site.api.espn.com/apis/v2/sports/soccer/esp.1/standings",
+   "http": 200,
+   "bytes": 68476,
+   "topKeys": [
+    "uid",
+    "id",
+    "name",
+    "abbreviation",
+    "children",
+    "season",
+    "seasons"
+   ],
+   "name": "Spanish LALIGA",
+   "seasonYear": 2026,
+   "error": null,
+   "groups": [
+    {
+     "name": "2026-27 LALIGA",
+     "standingsName": "overall",
+     "entries": 20
+    }
+   ],
+   "entryKeys": [
+    "team",
+    "note",
+    "stats"
+   ],
+   "teamKeys": [
+    "id",
+    "uid",
+    "location",
+    "name",
+    "abbreviation",
+    "displayName",
+    "shortDisplayName",
+    "isActive",
+    "logos",
+    "links",
+    "isNational"
+   ],
+   "firstEntry": {
+    "team": {
+     "id": "83",
+     "uid": "s:600~t:83",
+     "displayName": "Barcelona",
+     "shortDisplayName": "Barcelona",
+     "abbreviation": "BAR"
+    },
+    "note": {
+     "color": "#81D6AC",
+     "description": "Champions League",
+     "rank": 1
+    },
+    "stats": {
+     "gamesPlayed": 17,
+     "losses": 1,
+     "pointDifferential": 50,
+     "points": 48,
+     "pointsAgainst": 18,
+     "pointsFor": 68,
+     "ties": 0,
+     "wins": 16,
+     "advanced": 0,
+     "deductions": 0,
+     "ppg": 0,
+     "rank": 1,
+     "rankChange": 0
+    }
+   },
+   "statNames": [
+    "advanced",
+    "deductions",
+    "gamesPlayed",
+    "losses",
+    "overall",
+    "pointDifferential",
+    "points",
+    "pointsAgainst",
+    "pointsFor",
+    "ppg",
+    "rank",
+    "rankChange",
+    "ties",
+    "wins"
+   ],
+   "rankAmong": [
+    "rank",
+    "rankChange"
+   ],
+   "notesSeen": [
+    "1|Champions League|#81D6AC",
+    "2|Champions League|#81D6AC",
+    "3|Champions League|#81D6AC",
+    "4|Champions League|#81D6AC",
+    "5|Champions League|#81D6AC",
+    "6|Europa League|#c6d1e0",
+    "7|Conference League qualifying|#B2BFD0",
+    "10|Europa League|##c6d1e0",
+    "18|Relegation|#FF7F84",
+    "19|Relegation|#FF7F84",
+    "20|Relegation|#FF7F84"
+   ],
+   "orderedByPoints": true,
+   "gamesPlayedSpread": {
+    "min": 16,
+    "max": 17
+   },
+   "teamIdsPresent": true
+  },
+  "ita.1": {
+   "url": "https://site.api.espn.com/apis/v2/sports/soccer/ita.1/standings",
+   "http": 200,
+   "bytes": 68554,
+   "topKeys": [
+    "uid",
+    "id",
+    "name",
+    "abbreviation",
+    "children",
+    "season",
+    "seasons"
+   ],
+   "name": "Italian Serie A",
+   "seasonYear": 2026,
+   "error": null,
+   "groups": [
+    {
+     "name": "2026-2027 Italian Serie A",
+     "standingsName": "overall",
+     "entries": 20
+    }
+   ],
+   "entryKeys": [
+    "team",
+    "note",
+    "stats"
+   ],
+   "teamKeys": [
+    "id",
+    "uid",
+    "location",
+    "name",
+    "abbreviation",
+    "displayName",
+    "shortDisplayName",
+    "isActive",
+    "logos",
+    "links",
+    "isNational"
+   ],
+   "firstEntry": {
+    "team": {
+     "id": "112",
+     "uid": "s:600~t:112",
+     "displayName": "Lazio",
+     "shortDisplayName": "Lazio",
+     "abbreviation": "LAZ"
+    },
+    "note": {
+     "color": "#81D6AC",
+     "description": "Champions League",
+     "rank": 1
+    },
+    "stats": {
+     "gamesPlayed": 15,
+     "losses": 0,
+     "pointDifferential": 21,
+     "points": 39,
+     "pointsAgainst": 13,
+     "pointsFor": 34,
+     "ties": 3,
+     "wins": 12,
+     "advanced": 0,
+     "deductions": 0,
+     "ppg": 0,
+     "rank": 1,
+     "rankChange": 0
+    }
+   },
+   "statNames": [
+    "advanced",
+    "deductions",
+    "gamesPlayed",
+    "losses",
+    "overall",
+    "pointDifferential",
+    "points",
+    "pointsAgainst",
+    "pointsFor",
+    "ppg",
+    "rank",
+    "rankChange",
+    "ties",
+    "wins"
+   ],
+   "rankAmong": [
+    "rank",
+    "rankChange"
+   ],
+   "notesSeen": [
+    "1|Champions League|#81D6AC",
+    "2|Champions League|#81D6AC",
+    "3|Champions League|#81D6AC",
+    "4|Champions League|#81D6AC",
+    "5|Europa League|#B2BFD0",
+    "6|Europa League|#B2BFD0",
+    "7|Conference League qualifying|#B2BFD0",
+    "18|Relegated|#FF7F84",
+    "19|Relegated|#FF7F84",
+    "20|Relegated|#FF7F84"
+   ],
+   "orderedByPoints": true,
+   "gamesPlayedSpread": {
+    "min": 15,
+    "max": 15
+   },
+   "teamIdsPresent": true
+  },
+  "ger.1": {
+   "url": "https://site.api.espn.com/apis/v2/sports/soccer/ger.1/standings",
+   "http": 200,
+   "bytes": 64199,
+   "topKeys": [
+    "uid",
+    "id",
+    "name",
+    "abbreviation",
+    "children",
+    "season",
+    "seasons"
+   ],
+   "name": "German Bundesliga",
+   "seasonYear": 2026,
+   "error": null,
+   "groups": [
+    {
+     "name": "2026-27 German Bundesliga",
+     "standingsName": "overall",
+     "entries": 18
+    }
+   ],
+   "entryKeys": [
+    "team",
+    "note",
+    "stats"
+   ],
+   "teamKeys": [
+    "id",
+    "uid",
+    "location",
+    "name",
+    "abbreviation",
+    "displayName",
+    "shortDisplayName",
+    "isActive",
+    "logos",
+    "links",
+    "isNational"
+   ],
+   "firstEntry": {
+    "team": {
+     "id": "124",
+     "uid": "s:600~t:124",
+     "displayName": "Borussia Dortmund",
+     "shortDisplayName": "Dortmund",
+     "abbreviation": "DOR"
+    },
+    "note": {
+     "color": "#81D6AC",
+     "description": "Champions League",
+     "rank": 1
+    },
+    "stats": {
+     "gamesPlayed": 13,
+     "losses": 1,
+     "pointDifferential": 12,
+     "points": 30,
+     "pointsAgainst": 11,
+     "pointsFor": 23,
+     "ties": 3,
+     "wins": 9,
+     "advanced": 0,
+     "deductions": 0,
+     "ppg": 0,
+     "rank": 1,
+     "rankChange": 0
+    }
+   },
+   "statNames": [
+    "advanced",
+    "deductions",
+    "gamesPlayed",
+    "losses",
+    "overall",
+    "pointDifferential",
+    "points",
+    "pointsAgainst",
+    "pointsFor",
+    "ppg",
+    "rank",
+    "rankChange",
+    "ties",
+    "wins"
+   ],
+   "rankAmong": [
+    "rank",
+    "rankChange"
+   ],
+   "notesSeen": [
+    "1|Champions League|#81D6AC",
+    "2|Champions League|#81D6AC",
+    "3|Champions League|#81D6AC",
+    "4|Champions League|#81D6AC",
+    "5|Europa League|#B2BFD0",
+    "6|Europa League|#B2BFD0",
+    "7|Conference League qualifying|#B2BFD0",
+    "16|Relegation playoff|#FEB4B5",
+    "17|Relegation|#FF7F84",
+    "18|Relegation|#FF7F84"
+   ],
+   "orderedByPoints": true,
+   "gamesPlayedSpread": {
+    "min": 13,
+    "max": 13
+   },
+   "teamIdsPresent": true
+  },
+  "fra.1": {
+   "url": "https://site.api.espn.com/apis/v2/sports/soccer/fra.1/standings",
+   "http": 200,
+   "bytes": 63250,
+   "topKeys": [
+    "uid",
+    "id",
+    "name",
+    "abbreviation",
+    "children",
+    "season",
+    "seasons"
+   ],
+   "name": "French Ligue 1",
+   "seasonYear": 2026,
+   "error": null,
+   "groups": [
+    {
+     "name": "French Ligue 1 2026-27",
+     "standingsName": "overall",
+     "entries": 18
+    }
+   ],
+   "entryKeys": [
+    "team",
+    "note",
+    "stats"
+   ],
+   "teamKeys": [
+    "id",
+    "uid",
+    "location",
+    "name",
+    "abbreviation",
+    "displayName",
+    "shortDisplayName",
+    "isActive",
+    "logos",
+    "links",
+    "isNational"
+   ],
+   "firstEntry": {
+    "team": {
+     "id": "160",
+     "uid": "s:600~t:160",
+     "displayName": "Paris Saint-Germain",
+     "shortDisplayName": "PSG",
+     "abbreviation": "PSG"
+    },
+    "note": {
+     "color": "#81D6AC",
+     "description": "Champions League",
+     "rank": 1
+    },
+    "stats": {
+     "gamesPlayed": 14,
+     "losses": 1,
+     "pointDifferential": 19,
+     "points": 35,
+     "pointsAgainst": 12,
+     "pointsFor": 31,
+     "ties": 2,
+     "wins": 11,
+     "advanced": 0,
+     "deductions": 0,
+     "ppg": 0,
+     "rank": 1,
+     "rankChange": 0
+    }
+   },
+   "statNames": [
+    "advanced",
+    "deductions",
+    "gamesPlayed",
+    "losses",
+    "overall",
+    "pointDifferential",
+    "points",
+    "pointsAgainst",
+    "pointsFor",
+    "ppg",
+    "rank",
+    "rankChange",
+    "ties",
+    "wins"
+   ],
+   "rankAmong": [
+    "rank",
+    "rankChange"
+   ],
+   "notesSeen": [
+    "1|Champions League|#81D6AC",
+    "2|Champions League|#81D6AC",
+    "3|Champions League|#81D6AC",
+    "4|Champions League qualifying|#B5E7CE",
+    "5|Europa League|#B2BFD0",
+    "6|Europa League|#B2BFD0",
+    "7|Conference League qualifying|#B2BFD0",
+    "16|Relegation playoff|#FEB4B5",
+    "17|Relegation|#FF7F84",
+    "18|Relegation|#FF7F84"
+   ],
+   "orderedByPoints": true,
+   "gamesPlayedSpread": {
+    "min": 14,
+    "max": 14
+   },
+   "teamIdsPresent": true
+  },
+  "eng.2": {
+   "url": "https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings",
+   "http": 200,
+   "bytes": 88553,
+   "topKeys": [
+    "uid",
+    "id",
+    "name",
+    "abbreviation",
+    "children",
+    "season",
+    "seasons"
+   ],
+   "name": "English League Championship",
+   "seasonYear": 2026,
+   "error": null,
+   "groups": [
+    {
+     "name": "2026-27 English League Championship",
+     "standingsName": "overall",
+     "entries": 24
+    }
+   ],
+   "entryKeys": [
+    "team",
+    "note",
+    "stats"
+   ],
+   "teamKeys": [
+    "id",
+    "uid",
+    "location",
+    "name",
+    "abbreviation",
+    "displayName",
+    "shortDisplayName",
+    "isActive",
+    "logos",
+    "links",
+    "isNational"
+   ],
+   "firstEntry": {
+    "team": {
+     "id": "369",
+     "uid": "s:600~t:369",
+     "displayName": "Middlesbrough",
+     "shortDisplayName": "Boro",
+     "abbreviation": "MID"
+    },
+    "note": {
+     "color": "#81D6AC",
+     "description": "Promotion",
+     "rank": 1
+    },
+    "stats": {
+     "gamesPlayed": 21,
+     "losses": 3,
+     "pointDifferential": 16,
+     "points": 42,
+     "pointsAgainst": 24,
+     "pointsFor": 40,
+     "ties": 6,
+     "wins": 12,
+     "advanced": 0,
+     "deductions": 0,
+     "ppg": 0,
+     "rank": 1,
+     "rankChange": 0
+    }
+   },
+   "statNames": [
+    "advanced",
+    "deductions",
+    "gamesPlayed",
+    "losses",
+    "overall",
+    "pointDifferential",
+    "points",
+    "pointsAgainst",
+    "pointsFor",
+    "ppg",
+    "rank",
+    "rankChange",
+    "ties",
+    "wins"
+   ],
+   "rankAmong": [
+    "rank",
+    "rankChange"
+   ],
+   "notesSeen": [
+    "1|Promotion|#81D6AC",
+    "2|Promotion|#81D6AC",
+    "3|Promotion playoffs|#B5E7CE",
+    "4|Promotion playoffs|#B5E7CE",
+    "5|Promotion playoffs|#B5E7CE",
+    "6|Promotion playoffs|#B5E7CE",
+    "7|Promotion Playoffs|#B5E7CE",
+    "8|Promotion Playoffs|#B5E7CE",
+    "22|Relegation|#FF7F84",
+    "23|Relegation|#FF7F84",
+    "24|Relegation|#FF7F84"
+   ],
+   "orderedByPoints": true,
+   "gamesPlayedSpread": {
+    "min": 21,
+    "max": 21
+   },
+   "teamIdsPresent": true
+  },
+  "eng.3": {
+   "url": "https://site.api.espn.com/apis/v2/sports/soccer/eng.3/standings",
+   "http": 200,
+   "bytes": 87942,
+   "topKeys": [
+    "uid",
+    "id",
+    "name",
+    "abbreviation",
+    "children",
+    "season",
+    "seasons"
+   ],
+   "name": "English League One",
+   "seasonYear": 2026,
+   "error": null,
+   "groups": [
+    {
+     "name": "2026-2027 English League One",
+     "standingsName": "overall",
+     "entries": 24
+    }
+   ],
+   "entryKeys": [
+    "team",
+    "note",
+    "stats"
+   ],
+   "teamKeys": [
+    "id",
+    "uid",
+    "location",
+    "name",
+    "abbreviation",
+    "displayName",
+    "shortDisplayName",
+    "isActive",
+    "logos",
+    "links",
+    "isNational"
+   ],
+   "firstEntry": {
+    "team": {
+     "id": "335",
+     "uid": "s:600~t:335",
+     "displayName": "Huddersfield Town",
+     "shortDisplayName": "Huddersfield",
+     "abbreviation": "HUD"
+    },
+    "note": {
+     "color": "#81D6AC",
+     "description": "Promotion",
+     "rank": 1
+    },
+    "stats": {
+     "gamesPlayed": 18,
+     "losses": 2,
+     "pointDifferential": 18,
+     "points": 38,
+     "pointsAgainst": 15,
+     "pointsFor": 33,
+     "ties": 5,
+     "wins": 11,
+     "advanced": 0,
+     "deductions": 0,
+     "ppg": 0,
+     "rank": 1,
+     "rankChange": 0
+    }
+   },
+   "statNames": [
+    "advanced",
+    "deductions",
+    "gamesPlayed",
+    "losses",
+    "overall",
+    "pointDifferential",
+    "points",
+    "pointsAgainst",
+    "pointsFor",
+    "ppg",
+    "rank",
+    "rankChange",
+    "ties",
+    "wins"
+   ],
+   "rankAmong": [
+    "rank",
+    "rankChange"
+   ],
+   "notesSeen": [
+    "1|Promotion|#81D6AC",
+    "2|Promotion|#81D6AC",
+    "3|Promotion playoffs|#B5E7CE",
+    "4|Promotion playoffs|#B5E7CE",
+    "5|Promotion playoffs|#B5E7CE",
+    "6|Promotion playoffs|#B5E7CE",
+    "21|Relegation|#FF7F84",
+    "22|Relegation|#FF7F84",
+    "23|Relegation|#FF7F84",
+    "24|Relegation|#FF7F84"
+   ],
+   "orderedByPoints": true,
+   "gamesPlayedSpread": {
+    "min": 17,
+    "max": 19
+   },
+   "teamIdsPresent": true
+  },
+  "eng.4": {
+   "url": "https://site.api.espn.com/apis/v2/sports/soccer/eng.4/standings",
+   "http": 200,
+   "bytes": 87781,
+   "topKeys": [
+    "uid",
+    "id",
+    "name",
+    "abbreviation",
+    "children",
+    "season",
+    "seasons"
+   ],
+   "name": "English League Two",
+   "seasonYear": 2026,
+   "error": null,
+   "groups": [
+    {
+     "name": "2026-2027 English League Two",
+     "standingsName": "overall",
+     "entries": 24
+    }
+   ],
+   "entryKeys": [
+    "team",
+    "note",
+    "stats"
+   ],
+   "teamKeys": [
+    "id",
+    "uid",
+    "location",
+    "name",
+    "abbreviation",
+    "displayName",
+    "shortDisplayName",
+    "isActive",
+    "logos",
+    "links",
+    "isNational"
+   ],
+   "firstEntry": {
+    "team": {
+     "id": "280",
+     "uid": "s:600~t:280",
+     "displayName": "Barnet",
+     "shortDisplayName": "Barnet",
+     "abbreviation": "BAR"
+    },
+    "note": {
+     "color": "#81D6AC",
+     "description": "Promotion",
+     "rank": 1
+    },
+    "stats": {
+     "gamesPlayed": 18,
+     "losses": 2,
+     "pointDifferential": 14,
+     "points": 36,
+     "pointsAgainst": 21,
+     "pointsFor": 35,
+     "ties": 6,
+     "wins": 10,
+     "advanced": 0,
+     "deductions": 0,
+     "ppg": 0,
+     "rank": 1,
+     "rankChange": 0
+    }
+   },
+   "statNames": [
+    "advanced",
+    "deductions",
+    "gamesPlayed",
+    "losses",
+    "overall",
+    "pointDifferential",
+    "points",
+    "pointsAgainst",
+    "pointsFor",
+    "ppg",
+    "rank",
+    "rankChange",
+    "ties",
+    "wins"
+   ],
+   "rankAmong": [
+    "rank",
+    "rankChange"
+   ],
+   "notesSeen": [
+    "1|Promotion|#81D6AC",
+    "2|Promotion|#81D6AC",
+    "3|Promotion|#81D6AC",
+    "4|Promotion playoffs|#B5E7CE",
+    "5|Promotion playoffs|#B5E7CE",
+    "6|Promotion playoffs|#B5E7CE",
+    "7|Promotion playoffs|#B5E7CE",
+    "23|Relegation|#FF7F84",
+    "24|Relegation|#FF7F84"
+   ],
+   "orderedByPoints": true,
+   "gamesPlayedSpread": {
+    "min": 18,
+    "max": 19
+   },
+   "teamIdsPresent": true
+  },
+  "eng.league_cup": {
+   "url": "https://site.api.espn.com/apis/v2/sports/soccer/eng.league_cup/standings",
+   "http": 200,
+   "bytes": 232,
+   "topKeys": [
+    "uid",
+    "id",
+    "name",
+    "abbreviation",
+    "season",
+    "seasons"
+   ],
+   "name": "English Carabao Cup",
+   "seasonYear": 2026,
+   "error": null,
+   "groups": []
+  },
+  "eng.trophy": {
+   "url": "https://site.api.espn.com/apis/v2/sports/soccer/eng.trophy/standings",
+   "http": 200,
+   "bytes": 208555,
+   "topKeys": [
+    "uid",
+    "id",
+    "name",
+    "abbreviation",
+    "children",
+    "season",
+    "seasons"
+   ],
+   "name": "English EFL Trophy",
+   "seasonYear": 2026,
+   "error": null,
+   "groups": [
+    {
+     "name": "Northern Group A",
+     "standingsName": "overall",
+     "entries": 4
+    },
+    {
+     "name": "Northern Group B",
+     "standingsName": "overall",
+     "entries": 4
+    },
+    {
+     "name": "Northern Group C",
+     "standingsName": "overall",
+     "entries": 4
+    },
+    {
+     "name": "Northern Group D",
+     "standingsName": "overall",
+     "entries": 4
+    },
+    {
+     "name": "Northern Group E",
+     "standingsName": "overall",
+     "entries": 4
+    },
+    {
+     "name": "Northern Group F",
+     "standingsName": "overall",
+     "entries": 4
+    },
+    {
+     "name": "Northern Group G",
+     "standingsName": "overall",
+     "entries": 4
+    },
+    {
+     "name": "Northern Group H",
+     "standingsName": "overall",
+     "entries": 4
+    },
+    {
+     "name": "Southern Group A",
+     "standingsName": "overall",
+     "entries": 4
+    },
+    {
+     "name": "Southern Group B",
+     "standingsName": "overall",
+     "entries": 4
+    },
+    {
+     "name": "Southern Group C",
+     "standingsName": "overall",
+     "entries": 4
+    },
+    {
+     "name": "Southern Group D",
+     "standingsName": "overall",
+     "entries": 4
+    },
+    {
+     "name": "Southern Group E",
+     "standingsName": "overall",
+     "entries": 4
+    },
+    {
+     "name": "Southern Group F",
+     "standingsName": "overall",
+     "entries": 4
+    },
+    {
+     "name": "Southern Group G",
+     "standingsName": "overall",
+     "entries": 4
+    },
+    {
+     "name": "Southern Group H",
+     "standingsName": "overall",
+     "entries": 4
+    }
+   ],
+   "entryKeys": [
+    "team",
+    "stats"
+   ],
+   "teamKeys": [
+    "id",
+    "uid",
+    "location",
+    "name",
+    "abbreviation",
+    "displayName",
+    "shortDisplayName",
+    "isActive",
+    "logos",
+    "links",
+    "isNational"
+   ],
+   "firstEntry": {
+    "team": {
+     "id": "399",
+     "uid": "s:600~t:399",
+     "displayName": "Sheffield Wednesday",
+     "shortDisplayName": "Sheffield Wed",
+     "abbreviation": "SHW"
+    },
+    "note": null,
+    "stats": {
+     "gamesPlayed": 3,
+     "losses": 1,
+     "pointDifferential": -1,
+     "points": 6,
+     "pointsAgainst": 5,
+     "pointsFor": 4,
+     "ties": 0,
+     "wins": 2,
+     "advanced": 0,
+     "deductions": 0,
+     "ppg": 0,
+     "rank": 2,
+     "rankChange": 0
+    }
+   },
+   "statNames": [
+    "advanced",
+    "deductions",
+    "gamesPlayed",
+    "losses",
+    "overall",
+    "pointDifferential",
+    "points",
+    "pointsAgainst",
+    "pointsFor",
+    "ppg",
+    "rank",
+    "rankChange",
+    "ties",
+    "wins"
+   ],
+   "rankAmong": [
+    "rank",
+    "rankChange"
+   ],
+   "notesSeen": [],
+   "orderedByPoints": false,
+   "gamesPlayedSpread": {
+    "min": 3,
+    "max": 3
+   },
+   "teamIdsPresent": true
+  },
+  "eng.fa": {
+   "url": "https://site.api.espn.com/apis/v2/sports/soccer/eng.fa/standings",
+   "http": 200,
+   "bytes": 225,
+   "topKeys": [
+    "uid",
+    "id",
+    "name",
+    "abbreviation",
+    "season",
+    "seasons"
+   ],
+   "name": "English FA Cup",
+   "seasonYear": 2026,
+   "error": null,
+   "groups": []
+  },
+  "uefa.champions": {
+   "url": "https://site.api.espn.com/apis/v2/sports/soccer/uefa.champions/standings",
+   "http": 200,
+   "bytes": 143598,
+   "topKeys": [
+    "uid",
+    "id",
+    "name",
+    "abbreviation",
+    "children",
+    "season",
+    "seasons"
+   ],
+   "name": "UEFA Champions League",
+   "seasonYear": 2026,
+   "error": null,
+   "groups": [
+    {
+     "name": "League Phase",
+     "standingsName": "overall",
+     "entries": 36
+    }
+   ],
+   "entryKeys": [
+    "team",
+    "note",
+    "stats"
+   ],
+   "teamKeys": [
+    "id",
+    "uid",
+    "location",
+    "name",
+    "abbreviation",
+    "displayName",
+    "shortDisplayName",
+    "isActive",
+    "logos",
+    "links",
+    "isNational"
+   ],
+   "firstEntry": {
+    "team": {
+     "id": "86",
+     "uid": "s:600~t:86",
+     "displayName": "Real Madrid",
+     "shortDisplayName": "Real Madrid",
+     "abbreviation": "RMA"
+    },
+    "note": {
+     "color": "#81D6AC",
+     "description": "Qualifies for round of 16",
+     "rank": 1
+    },
+    "stats": {
+     "gamesPlayed": 6,
+     "losses": 0,
+     "pointDifferential": 12,
+     "points": 18,
+     "pointsAgainst": 10,
+     "pointsFor": 22,
+     "ties": 0,
+     "wins": 6,
+     "advanced": 0,
+     "deductions": 0,
+     "ppg": 0,
+     "rank": 1,
+     "rankChange": 0
+    }
+   },
+   "statNames": [
+    "advanced",
+    "deductions",
+    "gamesPlayed",
+    "losses",
+    "overall",
+    "pointDifferential",
+    "points",
+    "pointsAgainst",
+    "pointsFor",
+    "ppg",
+    "rank",
+    "rankChange",
+    "ties",
+    "wins"
+   ],
+   "rankAmong": [
+    "rank",
+    "rankChange"
+   ],
+   "notesSeen": [
+    "1|Qualifies for round of 16|#81D6AC",
+    "2|Qualifies for round of 16|#81D6AC",
+    "3|Qualifies for round of 16|#81D6AC",
+    "4|Qualifies for round of 16|#81D6AC",
+    "5|Qualifies for round of 16|#81D6AC",
+    "6|Qualifies for round of 16|#81D6AC",
+    "7|Qualifies for round of 16|#81D6AC",
+    "8|Qualifies for round of 16|#81D6AC",
+    "9|Knockout phase playoffs - seeded|#B5E7CE",
+    "10|Knockout phase playoffs - seeded|#B5E7CE",
+    "11|Knockout phase playoffs - seeded|#B5E7CE",
+    "12|Knockout phase playoffs - seeded|#B5E7CE",
+    "13|Knockout phase playoffs - seeded|#B5E7CE",
+    "14|Knockout phase playoffs - seeded|#B5E7CE",
+    "15|Knockout phase playoffs - seeded|#B5E7CE",
+    "16|Knockout phase playoffs - seeded|#B5E7CE",
+    "17|Knockout phase playoffs - unseeded|#B2BFD0",
+    "18|Knockout phase playoffs - unseeded|#B2BFD0",
+    "19|Knockout phase playoffs - unseeded|#B2BFD0",
+    "20|Knockout phase playoffs - unseeded|#B2BFD0",
+    "21|Knockout phase playoffs - unseeded|#B2BFD0",
+    "22|Knockout phase playoffs - unseeded|#B2BFD0",
+    "23|Knockout phase playoffs - unseeded|#B2BFD0",
+    "24|Knockout phase playoffs - unseeded|#B2BFD0",
+    "25|Eliminated|#FF7F84",
+    "26|Eliminated|#FF7F84",
+    "27|Eliminated|#FF7F84",
+    "28|Eliminated|#FF7F84",
+    "29|Eliminated|#FF7F84",
+    "30|Eliminated|#FF7F84",
+    "31|Eliminated|#FF7F84",
+    "32|Eliminated|#FF7F84",
+    "33|Eliminated|#FF7F84",
+    "34|Eliminated|#FF7F84",
+    "35|Eliminated|#FF7F84",
+    "36|Eliminated|#FF7F84"
+   ],
+   "orderedByPoints": true,
+   "gamesPlayedSpread": {
+    "min": 6,
+    "max": 6
+   },
+   "teamIdsPresent": true,
+   "rawFirstTwoEntries": [
+    {
+     "team": {
+      "id": "86",
+      "uid": "s:600~t:86",
+      "location": "Real Madrid",
+      "name": "Real Madrid",
+      "abbreviation": "RMA",
+      "displayName": "Real Madrid",
+      "shortDisplayName": "Real Madrid",
+      "isActive": true,
+      "logos": [
+       {
+        "href": "https://a.espncdn.com/i/teamlogos/soccer/500/86.png",
+        "width": 500,
+        "height": 500,
+        "alt": "",
+        "rel": [
+         "full",
+         "default"
+        ],
+        "lastUpdated": "2019-05-08T16:07Z"
+       }
+      ],
+      "links": [
+       {
+        "language": "en-US",
+        "rel": [
+         "clubhouse",
+         "desktop",
+         "team"
+        ],
+        "href": "https://www.espn.com/soccer/club/_/id/86/real-madrid",
+        "text": "Clubhouse",
+        "shortText": "Clubhouse",
+        "isExternal": false,
+        "isPremium": false
+       }
+      ],
+      "isNational": false
+     },
+     "note": {
+      "color": "#81D6AC",
+      "description": "Qualifies for round of 16",
+      "rank": 1
+     },
+     "stats": [
+      {
+       "name": "gamesPlayed",
+       "displayName": "Games Played",
+       "shortDisplayName": "GP",
+       "description": "Number of Games Played",
+       "abbreviation": "GP",
+       "type": "gamesplayed",
+       "value": 6,
+       "displayValue": "6"
+      },
+      {
+       "name": "losses",
+       "displayName": "Losses",
+       "shortDisplayName": "L",
+       "description": "Losses",
+       "abbreviation": "L",
+       "type": "losses",
+       "value": 0,
+       "displayValue": "0"
+      },
+      {
+       "name": "pointDifferential",
+       "displayName": "Goal Difference",
+       "shortDisplayName": "GD",
+       "description": "Goal Difference",
+       "abbreviation": "GD",
+       "type": "pointdifferential",
+       "value": 12,
+       "displayValue": "+12"
+      },
+      {
+       "name": "points",
+       "displayName": "Points",
+       "shortDisplayName": "P",
+       "description": "Points",
+       "abbreviation": "P",
+       "type": "points",
+       "value": 18,
+       "displayValue": "18"
+      },
+      {
+       "name": "pointsAgainst",
+       "displayName": "Goals Against",
+       "shortDisplayName": "A",
+       "description": "Goals Against",
+       "abbreviation": "A",
+       "type": "pointsagainst",
+       "value": 10,
+       "displayValue": "10"
+      },
+      {
+       "name": "pointsFor",
+       "displayName": "Goals For",
+       "shortDisplayName": "F",
+       "description": "Goals For",
+       "abbreviation": "F",
+       "type": "pointsfor",
+       "value": 22,
+       "displayValue": "22"
+      },
+      {
+       "name": "ties",
+       "displayName": "Draws",
+       "shortDisplayName": "D",
+       "description": "Draws",
+       "abbreviation": "D",
+       "type": "ties",
+       "value": 0,
+       "displayValue": "0"
+      },
+      {
+       "name": "wins",
+       "displayName": "Wins",
+       "shortDisplayName": "W",
+       "description": "Wins",
+       "abbreviation": "W",
+       "type": "wins",
+       "value": 6,
+       "displayValue": "6"
+      },
+      {
+       "name": "advanced",
+       "displayName": "Advanced",
+       "shortDisplayName": "ADV",
+       "description": "Advanced",
+       "abbreviation": "ADV",
+       "type": "advanced",
+       "value": 0,
+       "displayValue": "0"
+      },
+      {
+       "name": "deductions",
+       "displayName": "Point Deductions",
+       "shortDisplayName": "Deductions",
+       "description": "Point Deductions",
+       "abbreviation": "PD",
+       "type": "deductions",
+       "value": 0,
+       "displayValue": ""
+      },
+      {
+       "name": "ppg",
+       "displayName": "Points Per Game",
+       "shortDisplayName": "PPG",
+       "description": "Points Per Game",
+       "abbreviation": "PPG",
+       "type": "ppg",
+       "value": 0,
+       "displayValue": "0"
+      },
+      {
+       "name": "rank",
+       "displayName": "Rank",
+       "shortDisplayName": "Rank",
+       "description": "Rank",
+       "abbreviation": "R",
+       "type": "rank",
+       "value": 1,
+       "displayValue": "1"
+      },
+      {
+       "name": "rankChange",
+       "displayName": "Rank Change",
+       "shortDisplayName": "Rank Change",
+       "description": "Rank Change",
+       "abbreviation": "RC",
+       "type": "rankchange",
+       "value": 0,
+       "displayValue": "0"
+      },
+      {
+       "id": "0",
+       "name": "overall",
+       "abbreviation": "Total",
+       "displayName": "Overall",
+       "shortDisplayName": "OVER",
+       "description": "Overall Record",
+       "type": "total",
+       "summary": "6-0-0",
+       "displayValue": "6-0-0"
+      }
+     ]
+    },
+    {
+     "team": {
+      "id": "83",
+      "uid": "s:600~t:83",
+      "location": "Barcelona",
+      "name": "Barcelona",
+      "abbreviation": "BAR",
+      "displayName": "Barcelona",
+      "shortDisplayName": "Barcelona",
+      "isActive": true,
+      "logos": [
+       {
+        "href": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
+        "width": 500,
+        "height": 500,
+        "alt": "",
+        "rel": [
+         "full",
+         "default"
+        ],
+        "lastUpdated": "2019-05-08T16:07Z"
+       }
+      ],
+      "links": [
+       {
+        "language": "en-US",
+        "rel": [
+         "clubhouse",
+         "desktop",
+         "team"
+        ],
+        "href": "https://www.espn.com/soccer/club/_/id/83/barcelona",
+        "text": "Clubhouse",
+        "shortText": "Clubhouse",
+        "isExternal": false,
+        "isPremium": false
+       }
+      ],
+      "isNational": false
+     },
+     "note": {
+      "color": "#81D6AC",
+      "description": "Qualifies for round of 16",
+      "rank": 2
+     },
+     "stats": [
+      {
+       "name": "gamesPlayed",
+       "displayName": "Games Played",
+       "shortDisplayName": "GP",
+       "description": "Number of Games Played",
+       "abbreviation": "GP",
+       "type": "gamesplayed",
+       "value": 6,
+       "displayValue": "6"
+      },
+      {
+       "name": "losses",
+       "displayName": "Losses",
+       "shortDisplayName": "L",
+       "description": "Losses",
+       "abbreviation": "L",
+       "type": "losses",
+       "value": 1,
+       "displayValue": "1"
+      },
+      {
+       "name": "pointDifferential",
+       "displayName": "Goal Difference",
+       "shortDisplayName": "GD",
+       "description": "Goal Difference",
+       "abbreviation": "GD",
+       "type": "pointdifferential",
+       "value": 12,
+       "displayValue": "+12"
+      },
+      {
+       "name": "points",
+       "displayName": "Points",
+       "shortDisplayName": "P",
+       "description": "Points",
+       "abbreviation": "P",
+       "type": "points",
+       "value": 15,
+       "displayValue": "15"
+      },
+      {
+       "name": "pointsAgainst",
+       "displayName": "Goals Against",
+       "shortDisplayName": "A",
+       "description": "Goals Against",
+       "abbreviation": "A",
+       "type": "pointsagainst",
+       "value": 8,
+       "displayValue": "8"
+      },
+      {
+       "name": "pointsFor",
+       "displayName": "Goals For",
+       "shortDisplayName": "F",
+       "description": "Goals For",
+       "abbreviation": "F",
+       "type": "pointsfor",
+       "value": 20,
+       "displayValue": "20"
+      },
+      {
+       "name": "ties",
+       "displayName": "Draws",
+       "shortDisplayName": "D",
+       "description": "Draws",
+       "abbreviation": "D",
+       "type": "ties",
+       "value": 0,
+       "displayValue": "0"
+      },
+      {
+       "name": "wins",
+       "displayName": "Wins",
+       "shortDisplayName": "W",
+       "description": "Wins",
+       "abbreviation": "W",
+       "type": "wins",
+       "value": 5,
+       "displayValue": "5"
+      },
+      {
+       "name": "advanced",
+       "displayName": "Advanced",
+       "shortDisplayName": "ADV",
+       "description": "Advanced",
+       "abbreviation": "ADV",
+       "type": "advanced",
+       "value": 0,
+       "displayValue": "0"
+      },
+      {
+       "name": "deductions",
+       "displayName": "Point Deductions",
+       "shortDisplayName": "Deductions",
+       "description": "Point Deductions",
+       "abbreviation": "PD",
+       "type": "deductions",
+       "value": 0,
+       "displayValue": ""
+      },
+      {
+       "name": "ppg",
+       "displayName": "Points Per Game",
+       "shortDisplayName": "PPG",
+       "description": "Points Per Game",
+       "abbreviation": "PPG",
+       "type": "ppg",
+       "value": 0,
+       "displayValue": "0"
+      },
+      {
+       "name": "rank",
+       "displayName": "Rank",
+       "shortDisplayName": "Rank",
+       "description": "Rank",
+       "abbreviation": "R",
+       "type": "rank",
+       "value": 2,
+       "displayValue": "2"
+      },
+      {
+       "name": "rankChange",
+       "displayName": "Rank Change",
+       "shortDisplayName": "Rank Change",
+       "description": "Rank Change",
+       "abbreviation": "RC",
+       "type": "rankchange",
+       "value": 0,
+       "displayValue": "0"
+      },
+      {
+       "id": "0",
+       "name": "overall",
+       "abbreviation": "Total",
+       "displayName": "Overall",
+       "shortDisplayName": "OVER",
+       "description": "Overall Record",
+       "type": "total",
+       "summary": "5-0-1",
+       "displayValue": "5-0-1"
+      }
+     ]
+    }
+   ]
+  },
+  "uefa.europa": {
+   "url": "https://site.api.espn.com/apis/v2/sports/soccer/uefa.europa/standings",
+   "http": 200,
+   "bytes": 135278,
+   "topKeys": [
+    "uid",
+    "id",
+    "name",
+    "abbreviation",
+    "children",
+    "season",
+    "seasons"
+   ],
+   "name": "UEFA Europa League",
+   "seasonYear": 2026,
+   "error": null,
+   "groups": [
+    {
+     "name": "League Phase",
+     "standingsName": "overall",
+     "entries": 36
+    }
+   ],
+   "entryKeys": [
+    "team",
+    "note",
+    "stats"
+   ],
+   "teamKeys": [
+    "id",
+    "uid",
+    "location",
+    "name",
+    "abbreviation",
+    "displayName",
+    "shortDisplayName",
+    "isActive",
+    "logos",
+    "links",
+    "isNational"
+   ],
+   "firstEntry": {
+    "team": {
+     "id": "111",
+     "uid": "s:600~t:111",
+     "displayName": "Juventus",
+     "shortDisplayName": "Juventus",
+     "abbreviation": "JUV"
+    },
+    "note": {
+     "color": "#81D6AC",
+     "description": "Qualifies for round of 16",
+     "rank": 1
+    },
+    "stats": {
+     "gamesPlayed": 6,
+     "losses": 0,
+     "pointDifferential": 14,
+     "points": 16,
+     "pointsAgainst": 6,
+     "pointsFor": 20,
+     "ties": 1,
+     "wins": 5,
+     "advanced": 0,
+     "deductions": 0,
+     "ppg": 0,
+     "rank": 1,
+     "rankChange": 0
+    }
+   },
+   "statNames": [
+    "advanced",
+    "deductions",
+    "gamesPlayed",
+    "losses",
+    "overall",
+    "pointDifferential",
+    "points",
+    "pointsAgainst",
+    "pointsFor",
+    "ppg",
+    "rank",
+    "rankChange",
+    "ties",
+    "wins"
+   ],
+   "rankAmong": [
+    "rank",
+    "rankChange"
+   ],
+   "notesSeen": [
+    "1|Qualifies for round of 16|#81D6AC",
+    "2|Qualifies for round of 16|#81D6AC",
+    "3|Qualifies for round of 16|#81D6AC",
+    "4|Qualifies for round of 16|#81D6AC",
+    "5|Qualifies for round of 16|#81D6AC",
+    "6|Qualifies for round of 16|#81D6AC",
+    "7|Qualifies for round of 16|#81D6AC",
+    "8|Qualifies for round of 16|#81D6AC",
+    "9|Knockout phase playoffs - seeded|#B5E7CE",
+    "10|Knockout phase playoffs - seeded|#B5E7CE",
+    "11|Knockout phase playoffs - seeded|#B5E7CE",
+    "12|Knockout phase playoffs - seeded|#B5E7CE",
+    "13|Knockout phase playoffs - seeded|#B5E7CE",
+    "14|Knockout phase playoffs - seeded|#B5E7CE",
+    "15|Knockout phase playoffs - seeded|#B5E7CE",
+    "16|Knockout phase playoffs - seeded|#B5E7CE",
+    "17|Knockout phase playoffs - unseeded|#B2BFD0",
+    "18|Knockout phase playoffs - unseeded|#B2BFD0",
+    "19|Knockout phase playoffs - unseeded|#B2BFD0",
+    "20|Knockout phase playoffs - unseeded|#B2BFD0",
+    "21|Knockout phase playoffs - unseeded|#B2BFD0",
+    "22|Knockout phase playoffs - unseeded|#B2BFD0",
+    "23|Knockout phase playoffs - unseeded|#B2BFD0",
+    "24|Knockout phase playoffs - unseeded|#B2BFD0",
+    "25|Eliminated|#FF7F84",
+    "26|Eliminated|#FF7F84",
+    "27|Eliminated|#FF7F84",
+    "28|Eliminated|#FF7F84",
+    "29|Eliminated|#FF7F84",
+    "30|Eliminated|#FF7F84",
+    "31|Eliminated|#FF7F84",
+    "32|Eliminated|#FF7F84",
+    "33|Eliminated|#FF7F84",
+    "34|Eliminated|#FF7F84",
+    "35|Eliminated|#FF7F84",
+    "36|Eliminated|#FF7F84"
+   ],
+   "orderedByPoints": true,
+   "gamesPlayedSpread": {
+    "min": 6,
+    "max": 6
+   },
+   "teamIdsPresent": true
+  },
+  "uefa.europa.conf": {
+   "url": "https://site.api.espn.com/apis/v2/sports/soccer/uefa.europa.conf/standings",
+   "http": 200,
+   "bytes": 116603,
+   "topKeys": [
+    "uid",
+    "id",
+    "name",
+    "abbreviation",
+    "children",
+    "season",
+    "seasons"
+   ],
+   "name": "UEFA Conference League",
+   "seasonYear": 2026,
+   "error": null,
+   "groups": [
+    {
+     "name": "League Phase",
+     "standingsName": "overall",
+     "entries": 36
+    }
+   ],
+   "entryKeys": [
+    "team",
+    "note",
+    "stats"
+   ],
+   "teamKeys": [
+    "id",
+    "uid",
+    "location",
+    "name",
+    "abbreviation",
+    "displayName",
+    "shortDisplayName",
+    "isActive",
+    "logos",
+    "links",
+    "isNational"
+   ],
+   "firstEntry": {
+    "team": {
+     "id": "174",
+     "uid": "s:600~t:174",
+     "displayName": "AS Monaco",
+     "shortDisplayName": "Monaco",
+     "abbreviation": "MON"
+    },
+    "note": {
+     "color": "#81D6AC",
+     "description": "Qualifies for round of 16",
+     "rank": 1
+    },
+    "stats": {
+     "gamesPlayed": 5,
+     "losses": 0,
+     "pointDifferential": 7,
+     "points": 13,
+     "pointsAgainst": 5,
+     "pointsFor": 12,
+     "ties": 1,
+     "wins": 4,
+     "advanced": 0,
+     "deductions": 0,
+     "ppg": 0,
+     "rank": 1,
+     "rankChange": 0
+    }
+   },
+   "statNames": [
+    "advanced",
+    "deductions",
+    "gamesPlayed",
+    "losses",
+    "overall",
+    "pointDifferential",
+    "points",
+    "pointsAgainst",
+    "pointsFor",
+    "ppg",
+    "rank",
+    "rankChange",
+    "ties",
+    "wins"
+   ],
+   "rankAmong": [
+    "rank",
+    "rankChange"
+   ],
+   "notesSeen": [
+    "1|Qualifies for round of 16|#81D6AC",
+    "2|Qualifies for round of 16|#81D6AC",
+    "3|Qualifies for round of 16|#81D6AC",
+    "4|Qualifies for round of 16|#81D6AC",
+    "5|Qualifies for round of 16|#81D6AC",
+    "6|Qualifies for round of 16|#81D6AC",
+    "7|Qualifies for round of 16|#81D6AC",
+    "8|Qualifies for round of 16|#81D6AC",
+    "9|Knockout phase playoffs - seeded|#B5E7CE",
+    "10|Knockout phase playoffs - seeded|#B5E7CE",
+    "11|Knockout phase playoffs - seeded|#B5E7CE",
+    "12|Knockout phase playoffs - seeded|#B5E7CE",
+    "13|Knockout phase playoffs - seeded|#B5E7CE",
+    "14|Knockout phase playoffs - seeded|#B5E7CE",
+    "15|Knockout phase playoffs - seeded|#B5E7CE",
+    "16|Knockout phase playoffs - seeded|#B5E7CE",
+    "17|Knockout phase playoffs - unseeded|#B2BFD0",
+    "18|Knockout phase playoffs - unseeded|#B2BFD0",
+    "19|Knockout phase playoffs - unseeded|#B2BFD0",
+    "20|Knockout phase playoffs - unseeded|#B2BFD0",
+    "21|Knockout phase playoffs - unseeded|#B2BFD0",
+    "22|Knockout phase playoffs - unseeded|#B2BFD0",
+    "23|Knockout phase playoffs - unseeded|#B2BFD0",
+    "24|Knockout phase playoffs - unseeded|#B2BFD0",
+    "25|Eliminated|#FF7F84",
+    "26|Eliminated|#FF7F84",
+    "27|Eliminated|#FF7F84",
+    "28|Eliminated|#FF7F84",
+    "29|Eliminated|#FF7F84",
+    "30|Eliminated|#FF7F84",
+    "31|Eliminated|#FF7F84",
+    "32|Eliminated|#FF7F84",
+    "33|Eliminated|#FF7F84",
+    "34|Eliminated|#FF7F84",
+    "35|Eliminated|#FF7F84",
+    "36|Eliminated|#FF7F84"
+   ],
+   "orderedByPoints": true,
+   "gamesPlayedSpread": {
+    "min": 5,
+    "max": 5
+   },
+   "teamIdsPresent": true
+  },
+  "uefa.champions_qual": {
+   "url": "https://site.api.espn.com/apis/v2/sports/soccer/uefa.champions_qual/standings",
+   "http": 200,
+   "bytes": 282,
+   "topKeys": [
+    "uid",
+    "id",
+    "name",
+    "abbreviation",
+    "season",
+    "seasons"
+   ],
+   "name": "UEFA Champions League Qualifying",
+   "seasonYear": 2026,
+   "error": null,
+   "groups": []
+  },
+  "uefa.europa_qual": {
+   "url": "https://site.api.espn.com/apis/v2/sports/soccer/uefa.europa_qual/standings",
+   "http": 200,
+   "bytes": 273,
+   "topKeys": [
+    "uid",
+    "id",
+    "name",
+    "abbreviation",
+    "season",
+    "seasons"
+   ],
+   "name": "UEFA Europa League Qualifying",
+   "seasonYear": 2026,
+   "error": null,
+   "groups": []
+  },
+  "uefa.europa.conf_qual": {
+   "url": "https://site.api.espn.com/apis/v2/sports/soccer/uefa.europa.conf_qual/standings",
+   "http": 200,
+   "bytes": 285,
+   "topKeys": [
+    "uid",
+    "id",
+    "name",
+    "abbreviation",
+    "season",
+    "seasons"
+   ],
+   "name": "UEFA Conference League Qualifying",
+   "seasonYear": 2026,
+   "error": null,
+   "groups": []
+  },
+  "fifa.world": {
+   "url": "https://site.api.espn.com/apis/v2/sports/soccer/fifa.world/standings",
+   "http": 200,
+   "bytes": 169104,
+   "topKeys": [
+    "uid",
+    "id",
+    "name",
+    "abbreviation",
+    "children",
+    "season",
+    "seasons"
+   ],
+   "name": "FIFA World Cup",
+   "seasonYear": 2026,
+   "error": null,
+   "groups": [
+    {
+     "name": "Group A",
+     "standingsName": "overall",
+     "entries": 4
+    },
+    {
+     "name": "Group B",
+     "standingsName": "overall",
+     "entries": 4
+    },
+    {
+     "name": "Group C",
+     "standingsName": "overall",
+     "entries": 4
+    },
+    {
+     "name": "Group D",
+     "standingsName": "overall",
+     "entries": 4
+    },
+    {
+     "name": "Group E",
+     "standingsName": "overall",
+     "entries": 4
+    },
+    {
+     "name": "Group F",
+     "standingsName": "overall",
+     "entries": 4
+    },
+    {
+     "name": "Group G",
+     "standingsName": "overall",
+     "entries": 4
+    },
+    {
+     "name": "Group H",
+     "standingsName": "overall",
+     "entries": 4
+    },
+    {
+     "name": "Group I",
+     "standingsName": "overall",
+     "entries": 4
+    },
+    {
+     "name": "Group J",
+     "standingsName": "overall",
+     "entries": 4
+    },
+    {
+     "name": "Group K",
+     "standingsName": "overall",
+     "entries": 4
+    },
+    {
+     "name": "Group L",
+     "standingsName": "overall",
+     "entries": 4
+    }
+   ],
+   "entryKeys": [
+    "team",
+    "note",
+    "stats"
+   ],
+   "teamKeys": [
+    "id",
+    "uid",
+    "location",
+    "name",
+    "abbreviation",
+    "displayName",
+    "shortDisplayName",
+    "isActive",
+    "logos",
+    "links",
+    "isNational"
+   ],
+   "firstEntry": {
+    "team": {
+     "id": "203",
+     "uid": "s:600~t:203",
+     "displayName": "Mexico",
+     "shortDisplayName": "Mexico",
+     "abbreviation": "MEX"
+    },
+    "note": {
+     "color": "#81D6AC",
+     "description": "Advance to Round of 32",
+     "rank": 1
+    },
+    "stats": {
+     "gamesPlayed": 3,
+     "losses": 0,
+     "pointDifferential": 6,
+     "points": 9,
+     "pointsAgainst": 0,
+     "pointsFor": 6,
+     "ties": 0,
+     "wins": 3,
+     "advanced": 1,
+     "deductions": 0,
+     "ppg": 0,
+     "rank": 1,
+     "rankChange": 0
+    }
+   },
+   "statNames": [
+    "advanced",
+    "deductions",
+    "gamesPlayed",
+    "losses",
+    "overall",
+    "pointDifferential",
+    "points",
+    "pointsAgainst",
+    "pointsFor",
+    "ppg",
+    "rank",
+    "rankChange",
+    "ties",
+    "wins"
+   ],
+   "rankAmong": [
+    "rank",
+    "rankChange"
+   ],
+   "notesSeen": [
+    "1|Advance to Round of 32|#81D6AC",
+    "4|Eliminated|#FF7F84",
+    "3|Best 8 advance|#B5E7CE",
+    "2|Advance to Round of 32|#81D6AC"
+   ],
+   "orderedByPoints": false,
+   "gamesPlayedSpread": {
+    "min": 3,
+    "max": 3
+   },
+   "teamIdsPresent": true
+  }
+ },
+ "coverage": {
+  "fetched": 19,
+  "withEntries": 14
+ }
+}
