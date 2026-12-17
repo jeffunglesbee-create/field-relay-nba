@@ -56,11 +56,34 @@ for (const slug of SLUGS) {
         r.gamesPlayedSpread = (() => { const v = gs.flatMap(g => g.entries.map(e => Number(statsOf(e).gamesPlayed))).filter(Number.isFinite); return v.length ? { min: Math.min(...v), max: Math.max(...v) } : null })()
         r.teamIdsPresent = gs.every(g => g.entries.every(e => e?.team?.id != null))
       }
+      // every entry, compactly, so a later session can build fixtures and look a club up without a second fetch
+      r.compact = gs.map(g => ({ group: g.name, entries: g.entries.map(e => { const st = statsOf(e); return { id: e.team?.id ?? null, name: e.team?.displayName ?? null, short: e.team?.shortDisplayName ?? null, abbr: e.team?.abbreviation ?? null, rank: st.rank ?? null, gp: st.gamesPlayed ?? null, w: st.wins ?? null, d: st.ties ?? null, l: st.losses ?? null, pts: st.points ?? null, gd: st.pointDifferential ?? null, ded: st.deductions ?? null, note: e.note ? { rank: e.note.rank ?? null, description: e.note.description ?? null } : null } }) }))
       if (slug === 'eng.1' || slug === 'uefa.champions') r.rawFirstTwoEntries = gs.find(g => g.entries.length)?.entries.slice(0, 2) ?? null
     }
   } catch (e) { r.fetchError = String(e?.message || e) }
   out.results[slug] = r
   console.log(`${slug.padEnd(22)} http=${r.http} bytes=${r.bytes} groups=${JSON.stringify((r.groups ?? []).map(g => g.entries))} ordered=${r.orderedByPoints} rank=${JSON.stringify(r.rankAmong ?? null)} notes=${(r.notesSeen ?? []).length}`)
+}
+// the scoreboard event the cron loop reads for the cup tie on today's slate: do its team ids match the standings entries' ids?
+out.scoreboards = {}
+for (const [slug, date] of [['eng.league_cup', '20261217'], ['eng.league_cup', '20261216']]) {
+  const url = `https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/scoreboard?dates=${date}`
+  const r = { url }
+  try {
+    const res = await fetch(url, { headers: { 'User-Agent': 'FIELD/1.0', 'Accept': 'application/json' } })
+    r.http = res.status
+    const j = await res.json()
+    r.leagueKeys = Object.keys(j.leagues?.[0] ?? {})
+    r.leagueSlug = j.leagues?.[0]?.slug ?? null
+    r.events = (j.events ?? []).map(ev => { const c = ev.competitions?.[0]; return { id: ev.id, name: ev.name, date: ev.date, status: c?.status?.type?.description, notes: c?.notes ?? null, round: c?.round ?? null, competitors: (c?.competitors ?? []).map(t => ({ homeAway: t.homeAway, id: t.team?.id, uid: t.team?.uid, displayName: t.team?.displayName, short: t.team?.shortDisplayName, abbr: t.team?.abbreviation, recordKeys: (t.records ?? []).map(x => x.name ?? x.type), records: t.records ?? null })) } })
+  } catch (e) { r.fetchError = String(e?.message || e) }
+  out.scoreboards[`${slug}@${date}`] = r
+  console.log(`scoreboard ${slug} ${date} http=${r.http} events=${(r.events ?? []).length}`)
+}
+// what the table-less competitions actually return
+out.noTableBodies = {}
+for (const slug of ['eng.league_cup', 'eng.fa', 'uefa.champions_qual']) {
+  try { out.noTableBodies[slug] = (await (await fetch(`${BASE}/${slug}/standings`, { headers: { 'User-Agent': 'FIELD/1.0' } })).text()).slice(0, 600) } catch (e) { out.noTableBodies[slug] = String(e) }
 }
 const read = Object.values(out.results).filter(r => r.http === 200 && (r.groups ?? []).some(g => g.entries > 0)).length
 console.log(`\nCoverage: ${SLUGS.length} competitions fetched, ${read} returned a table with entries, ${SLUGS.length - read} did not; one fetch each, bare URL, ${out.at}`)
