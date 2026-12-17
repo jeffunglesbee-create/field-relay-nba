@@ -2,7 +2,7 @@
 
 ## SESSION CLOSE-OUT — 2026-12-17 (the owner's "soccer briefs need to take the table into consideration for context. This is all competitions") — table position in every soccer brief; BUILT, DEPLOY RUNNING
 
-**HEAD:** `ec9106dc` (pushed to main; deploy run 50118128213 in progress at the time of writing) · **Branch:** main · `src/soccer-table.js` (new), `src/index.js`, `src/route-provenance.js` changed, so the push deploys.
+**HEAD:** `f79263a8` (the code is `ec9106dc`; its push deploy, run 50118128213, failed at the absence-collapse ratchet on my probe script, fixed in `f79263a8`; redeployed by `workflow_dispatch`, run 50127979694, started 18:36:09Z) · **Branch:** main · `src/soccer-table.js` (new), `src/index.js`, `src/route-provenance.js` changed, so the push deploys.
 **Session doc:** outbox/cc-session-2026-12-17-soccer-table-context.md (spec: `docs/CC-CMD-2026-12-17-soccer-table-context.md`).
 
 - **Built:** one line of table facts (position, points, games played, goal difference, ESPN's zone note; no W-D-L triple) is appended to the data every soccer brief is written from: the per-game cron loop (pre-game, game brief, validator), the slate lines, and the `/journalism/game-complete` recap context. Leagues, EFL Trophy groups, the UEFA league phase and MLS conferences read their own table; the EFL Cup, FA Cup and the three UEFA qualifying rounds have no table (ESPN: HTTP 200, no entries), so each club's position in its own domestic league is read. Matched by ESPN team id (the EFL Trophy table holds under-21 sides under the senior club's short name); the completion route has names only and refuses an ambiguous one. Before kickoff the line is part of the game hash, so a brief written without it is rewritten once.
