@@ -132,7 +132,10 @@ export function wiringFindings(idx, m) {
   need('the per-game cron loop must read the table for soccer events', /if \(sport === 'soccer'\) \{\s*try \{[\s\S]*?soccerTableFact\(league, _club\(_th\), _club\(_ta\), _getSoccerTable\)/);
   need('the game line must carry the table fact', /const gameLine = _tableFact \? `\$\{_baseGameLine\} · \$\{_tableFact\}` : _baseGameLine;/);
   need('the hash must include the table before kickoff only', /_tableFact && comp\.status\?\.type\?\.state === 'pre' \? `:t\$\{computeGameHash\(_tableFact\)\}` : ''/);
-  need('one reader per cycle, created before the loop', /const _getSoccerTable = soccerTableReader\(\);\s*\n\s*if \(env\.JOURNALISM_QUEUE\) \{/);
+  need('one reader per run, created before the slate loop so the slate and the per-game briefs share it', /const gameMeta = \[\];[^\n]*\n[\s\S]{0,400}?const _getSoccerTable = soccerTableReader\(\);\s*\n\s*try \{/);
+  need('the slate line carries the table fact, in place, so gameLines and gameMeta stay parallel', /const _gi = gameLines\.push\(line\) - 1;[\s\S]*?gameLines\[_gi\] = `\$\{line\} · \$\{_slateTable\}`/);
+  if ((idx.match(/gameLines\.push\(line\)/g) || []).length !== 1) out.push('index.js: the slate must push each line to gameLines exactly once, or gameLines and gameMeta (indexed together by the odds step) drift apart');
+  if ((idx.match(/const _getSoccerTable = soccerTableReader\(\);/g) || []).length !== 1) out.push('index.js: exactly one _getSoccerTable reader must be created per run');
   need('the completion route must add the table to the recap context', /soccerTableFact\(_tslug, \{ name: home \}, \{ name: away \}, soccerTableReader\(\)\)/);
   need('the completion route must not repeat the FPL block\'s league table', /_tslug && !\/League table:\/\.test\(sportContext\)/);
   need('the reader must use the standings route\'s URL, headers, TTL and source tag', /relayFetchAwaited\(`\$\{ESPN_STANDINGS_PROXY_BASE\}\/soccer\/\$\{slug\}\/standings`, ESPN_SUMMARY_HEADERS, ESPN_STANDINGS_PROXY_TTL, 'espn-standings'/);
@@ -184,7 +187,9 @@ export const INDEX_MUTANTS = [
   ['the cron never reads the table', "if (sport === 'soccer') {\n              try {\n                const _tc", "if (false) {\n              try {\n                const _tc"],
   ['the recap path drops the FPL guard', "_tslug && !/League table:/.test(sportContext)", '_tslug'],
   ['the recap path never asks for the table', 'soccerTableFact(_tslug, { name: home }, { name: away }, soccerTableReader())', "Promise.resolve('')"],
-  ['a new reader per game instead of per cycle', 'const _getSoccerTable = soccerTableReader();\n    if (env.JOURNALISM_QUEUE) {', 'if (env.JOURNALISM_QUEUE) {'],
+  ['the reader is not created before the slate loop', 'const _getSoccerTable = soccerTableReader();\n  try {', 'const _getSoccerTableX = soccerTableReader();\n  try {'],
+  ['the slate line drops the table fact', 'if (_slateTable) gameLines[_gi] = `${line} · ${_slateTable}`;', ''],
+  ['the slate line is pushed, not placed (gameLines drifts from gameMeta)', 'const _gi = gameLines.push(line) - 1;', 'const _gi = gameLines.push(line) - 1; gameLines.push(line);'],
   ['the reader changes the standings TTL', "ESPN_STANDINGS_PROXY_TTL, 'espn-standings', 4000", "60, 'espn-standings', 4000"],
   ['the slug helper returns a non-soccer sport\'s league', "return V2_LEAGUES[key]?.sport === 'soccer' && slug ? slug : null;", 'return slug || null;'],
 ];

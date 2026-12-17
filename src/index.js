@@ -9053,6 +9053,9 @@ async function handleJournalismCycle(env, opts = {}) {
   // pushed line so the odds-injection step (below) can look up opening_odds
   // in the archive without re-parsing the line string.
   const gameMeta = [];
+  // One standings reader for the whole run: the slate lines below and the per-game briefs further down share it, so each
+  // competition's table is fetched at most once per run (src/soccer-table.js).
+  const _getSoccerTable = soccerTableReader();
   try {
     for (const {sport,league,label,individual} of LEAGUES) {
       // AN INDIVIDUAL SPORT HAS NO TWO SIDES, AND buildGameLine INVENTS THEM.
@@ -9092,13 +9095,22 @@ async function handleJournalismCycle(env, opts = {}) {
         for (const ev of events) {
           const line = buildGameLine(ev, label);
           if (line) {
-            gameLines.push(line);
+            const _gi = gameLines.push(line) - 1;   // gameLines and gameMeta stay parallel: the odds step below indexes one by the other
             const comp = ev.competitions?.[0];
             const teams = comp?.competitors || [];
             const home = teams.find(t => t.homeAway === 'home') || teams[0];
             const away = teams.find(t => t.homeAway === 'away') || teams[1];
             const homeName = home?.team?.shortDisplayName || home?.team?.displayName || '';
             const awayName = away?.team?.shortDisplayName || away?.team?.displayName || '';
+            // The same table line the per-game briefs carry (src/soccer-table.js), appended to the slate line so the slate brief
+            // reads each soccer game's table position too. Rule 5: no table is no line.
+            if (sport === 'soccer' && home?.team && away?.team) {
+              try {
+                const _slateTable = await soccerTableFact(league,
+                  { id: home.team.id, name: homeName }, { id: away.team.id, name: awayName }, _getSoccerTable);
+                if (_slateTable) gameLines[_gi] = `${line} · ${_slateTable}`;
+              } catch (e) { console.error('[journalism-cycle] soccer table context for the slate line failed (non-fatal):', e.message); }
+            }
             // CC-CMD-2026-07-14-mls-identity-resolver: only MLS games carry a
             // stats-api.mlssoccer.com club ID -- feeds buildSoccerSeasonFormContext
             // (context-assembler.js), which was silently returning '' for
@@ -10061,7 +10073,6 @@ async function handleJournalismCycle(env, opts = {}) {
     // Falls back to old sync path if Queue not bound.
     const gameBriefResults = [];
     const _pgDeferred = [];
-    const _getSoccerTable = soccerTableReader();
     if (env.JOURNALISM_QUEUE) {
       for (const {sport, league, label, individual} of LEAGUES) {
         if (individual) continue;
