@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T17:24:56.790Z",
+  "generated_at": "2026-12-17T13:28:08.212Z",
   "file": "src/index.js",
   "effective": {
     "named": 190,
@@ -1930,7 +1930,7 @@
       "state": "both",
       "age": true,
       "source": true,
-      "helpers_followed": 12
+      "helpers_followed": 15
     },
     {
       "path": "/v2/golf/competitor-stats",
