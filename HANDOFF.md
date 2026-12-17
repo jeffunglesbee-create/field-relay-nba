@@ -1,5 +1,17 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-17 (the owner's "A1 option 2, A7 about 75 words, then build A6") — ask A6: the echoed FIELD GAME BRIEF header comes out of stored briefs; BUILT LOCALLY, PUSH HELD
+
+**HEAD:** `83184cd` (code) and the docs commit above it, both on top of `61ec6ca` (unpushed) · **Branch:** main · `src/journalism-quality.js`, `src/index.js` and `.github/workflows/deploy.yml` changed, so the push will deploy the Worker.
+**Session doc:** outbox/cc-session-2026-12-17-echoed-header-a6-relay.md (covering CC-CMD, found by content: field-laboratory `docs/CC-CMD-2026-08-23-finality-dimension.md`, finding F7 and ask A6; the rulings on A1 and A7 are recorded there too).
+
+- **Measured (read-only D1, 2026-12-17):** 404 stored `briefs` rows open with the header (game_live 186, game_recap 110, pre_game 105, narrative_context 3), all with a blank line after a block of 1 to 3 lines and at most 140 characters; 70 are mixed case. The owner's Getafe @ Ajax brief stores it (a `pre_game` row), so it is in the text and not added at render. Four more rows contain the phrase mid-text and are model refusals.
+- **Built:** `stripEchoedHeader` (pure, in `src/journalism-quality.js`), called last by `stripMarkdown` (all 8 callers) and ahead of both pre-game validators, because `validatePreGameBrief`'s "names neither team" gate can be passed by the header alone (a premise I had not tried, refuted by one run). No scoring era: SCALE and `scoreProse` do not move.
+- **Checks (local):** `scripts/check-echoed-header-a6.mjs` 58 assertions on 12 verbatim stored rows, 2 stored refusals and 15 labelled controls, RED on the pre-A6 source (42 of 58 failed); `scripts/mutate-echoed-header-a6.mjs` 19 of 19 caught, tree hash unchanged; a new `deploy.yml` step runs both. 260 of 263 non-mutation commands in the two workflows exit 0; the other three are two runner-only `--live` checks (secret) and one extraction cut. The 33 `src/index.js` mutation harnesses that `deploy.yml` or `guards.yml` name all exit 0 (33 of 41 that contain the file; 8 are named by neither workflow and were not run; `mutate-cbbd-proxy` 433 of 433 in 951 s).
+- **Known limit:** `quality_score` is computed before the strip; on 4 full rows it moves by at most 2 of 160 to 186 when the header is removed. Not a rate.
+- **Not verified:** any production read (no push, no deploy); the 404 rows already stored (forward only; a repair is a D1 write and needs the owner's yes); the 3 narrative_context rows; CRLF.
+- **Open, each with its unblock (Rule 74):** (1) the push, unblocked by the owner's yes; (2) the deploy step observed `success`, unblocked when Deploy RELAY Worker completes on the pushed head; (3) rows written after the deploy carry no header, read with a denominator, unblocked by the next cron cycles; (4) the stored rows, unblocked by the owner's yes to a write.
+
 ## SESSION CLOSE-OUT — 2026-12-17 (the owner's "Build a2 locally, all approvals given") — ask A2: Dim 11's lexicon closed from stored rows; era 9; BUILT LOCALLY, PUSH HELD
 
 **HEAD:** the A2 code commit `7abd76e` and its docs commit on top of `0386e2d` · **Branch:** main · `src/journalism-quality.js` and `.github/workflows/deploy.yml` changed, so the push will deploy the Worker.

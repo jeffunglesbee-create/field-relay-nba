@@ -1,0 +1,87 @@
+# Session 2026-12-17: ask A6, the echoed `FIELD GAME BRIEF` header comes out of stored briefs (relay)
+
+**Covering CC-CMD (found by content, BUILD-ON-A):** field-laboratory `docs/CC-CMD-2026-08-23-finality-dimension.md`, finding F7 and ask A6. No new CC-CMD was filed.
+**Owner order:** "A1 option 2, A7 about 75 words, then build A6" (rulings recorded in the lab CC-CMD, lab `688c0be7`, pushed with the rest). Read as: build A6 locally and hold the push. A push needs its own yes.
+**HEAD progression:** starts at `61ec6ca` (origin/main when this was built). Local commits on top of it, unpushed: `83184cd` (code) and the docs commit that carries this file and HANDOFF.
+**Status:** BUILT LOCALLY, PUSH HELD. Nothing here is deployed, so nothing is observed in production.
+
+## What changed
+
+| file | change |
+|---|---|
+| `src/journalism-quality.js` | NEW export `stripEchoedHeader(text)`, a pure function, with the evidence in the comment above it. |
+| `src/index.js` | `stripMarkdown` calls it last, after the markdown that can wrap the header has come off. The two pre-game validators (`validatePreGameBrief`, single and batch) are handed the stripped text. The import list gains `stripEchoedHeader as jqStripEchoedHeader`. |
+| `scripts/check-echoed-header-a6.mjs` | NEW. 58 assertions. Runs the real strip and the real `stripMarkdown` (its source is cut out of `src/index.js` and compiled, so it is the shipped function) over 12 verbatim stored rows, 2 stored refusals and 15 labelled controls. |
+| `scripts/mutate-echoed-header-a6.mjs` | NEW. 19 mutants across both files; each anchor asserted unique and applied. |
+| `.github/workflows/deploy.yml` | NEW step "the echoed prompt header comes off stored briefs", beside the other Dim 11 steps. |
+
+**No scoring era.** `scoreProse`, SCALE and every Dim are untouched. The strip runs after the chain, as the ask specifies, so the score is still computed on the text the chain saw (see P6 for what that costs).
+
+## The rule, and where it came from
+
+Strip, from the start of the text only: a line beginning `FIELD GAME BRIEF` (any case, word boundary after BRIEF), then 0 to 2 more non-empty lines, then a blank line, and the whole block at most 200 characters. Anything else is returned as it came: a shape not seen in the data is not guessed at.
+
+## Premises, each tried against stored rows (Rule 100). D1 `field-archive`, read-only, 2026-12-17
+
+| premise | command | result |
+|---|---|---|
+| P1 the header is in the stored text, not added when the page renders | `brief_text LIKE 'FIELD GAME BRIEF%'` | 404 rows: game_live 186, game_recap 110, pre_game 105, narrative_context 3. The owner's Getafe @ Ajax brief is `pre_game_UEFA Europa Conference League_2026-12-17_e401915731`, and its stored text opens with the header. This resolves what I could not say earlier from the screenshot. |
+| P2 the header block never contains prose | longest block, blocks over 140 characters, blocks containing `. ` | longest 140 characters, 0 over 140; the 5 blocks with `. ` are `St.` in a team name (Mississippi St., Texas St., St. Louis) and `vs.` |
+| P3 a blank line follows every header | `instr(brief_text, char(10)\|\|char(10)) > 0` | 404 of 404 |
+| P4 the phrase elsewhere is not an echoed header | `instr(upper(brief_text),'FIELD GAME BRIEF') > 1` | 4 rows, all stored model refusals ("I cannot write this FIELD Game Brief because ..."). The match is anchored to the start so they are untouched, and two are in the check as stored-row controls |
+| P5 the character after BRIEF is a word boundary, and case varies | `substr(brief_text,17,1)`, `GLOB` (case-sensitive) | newline 363, colon 39, space 2; exact case 334 of 404, so 70 are mixed case ("FIELD Game Brief") and the match is case-insensitive |
+| P6 stripping after the chain leaves the stored score where it was | the real `scoreProse` on 4 full stored rows, with and without the header | score changes by -1, 0, +1, +2 on scores of 160 to 186; words 93 to 83, 70 to 64, 89 to 78, 106 to 95. Four rows, not a rate. See "Known limit" |
+| P7 the pre-game validators are unaffected by the order | read `validatePreGameBrief` in `src/pre-game-batch.js`; run it | REFUTED. Its "names neither team" gate is satisfied by a header that names both teams. A brief whose prose names neither would pass on the header and be stored without it. So both pre-game sites strip before they validate (a control in the check shows the hole and the refusal) |
+| P8 every writer passes through `stripMarkdown` | `GROUP BY source` on the 404, and the 8 callers read in source | sources: cron 400, kv_capture 3, completion-trigger 1. The 3 kv_capture rows are `narrative_context`, not a game brief, and are not covered |
+
+## Callers of `stripMarkdown` (Rule 13), all eight, as read from source at `61ec6ca`
+
+Every caller stores or serves the text it gets back, and every one is run after the header strip, which is idempotent and touches only text that starts with the header. Series brief (after the chain, stored); game-brief backfill (after the chain, stored); the single pre-game writer and the batch pre-game writer (a validator runs first, now on the stripped text); the cron game-brief writer (after the chain, stored); the synchronous `/journalism/generate` route; the queue consumer's game-brief route (writes `brief:game:<id>` in KV and the archive row); the queue consumer's job result (`jobs:<id>`). Word counts are computed from the stripped text at the writers read (`finalText.split(...)`), so a stored `word_count` follows the stored text.
+
+## Known limit
+
+`quality_score` is computed by the chain on the text before the strip. On the 4 rows read the score moves by at most 2 points on a 160 to 186 scale when the header is removed; this is a size, not a bound. If it matters, the strip could move in front of the chain, which would change what the scorer is handed (an input change like eras 7 and 8, so a new era). That is a different decision and was not made here.
+
+Historical `word_count` on header rows is overstated by the header's words (6 to 11 words on the 4 rows read). A7's ruling is "about 75 words"; a stored count taken from before the deploy includes the header and should be read with that in mind.
+
+## Verified, locally (2026-12-17)
+
+| check | result |
+|---|---|
+| `node scripts/check-echoed-header-a6.mjs` | `ok 58 assertions`, PASS |
+| the same check on the pre-A6 source (`git show HEAD:` copies of both files, `--quality` and `--index`) | RED, exit 1: 42 of 58 failed, 16 passed (the stored refusals and the controls that must come out unchanged) |
+| `node scripts/mutate-echoed-header-a6.mjs` | exit 0, 19 of 19 mutations caught, each by the intended assertion; controls ok (unmodified and comment-only copies pass); tracked-tree `git diff` and `git status` hashes unchanged before and after |
+| `workflow-yaml-check` | 283 files, 0 failing |
+| `check-game-brief-finality-forwarded` and its harness (30 of 30), `pre-game-batch-test` (the two scripts that name the text I edited) | pass |
+| every non-mutation `node scripts/*.mjs` command in `deploy.yml` and `guards.yml` | 263 distinct commands; 260 exit 0; 3 non-zero: `check-queue-partition --live` and `check-sport-canonicaliser --live` stop at "RELAY_SHARED_SECRET is not set" (runner-only, not run here), and `check-empty-catches` was cut at a line continuation by my own extraction and exits 0 with the arguments the workflows give it |
+
+**The mutation sweep over `src/index.js` (checked 33 of 152 `scripts/mutate-*.mjs` harnesses).** CI runs every harness its two workflows name, and a changed anchor in `src/index.js` would fail the deploy, so each harness that names that file was run here, in series, with no concurrent edits. 41 harnesses contain the literal `src/index.js`; 33 are named in `deploy.yml` or `guards.yml` and were run with the workflow's own arguments (one with `--anchors-only`, as CI does). Result: 33 of 33 exit 0. First pass on the uncommitted tree: 28 exit 0, 4 refused to start because they will not mutate a dirty `src/index.js` (`mutate-fifa-rank-names`, `mutate-fill-spend`, `mutate-odds-attribution`, `mutate-team-key-substitution`), and `mutate-cbbd-proxy` hit my own 900 s cap with 432 caught and 1 harness error (the kill, not a surviving mutant). The code was then committed locally as `83184cd` and those five were re-run on the clean tree with a 3000 s cap: all exit 0, `mutate-cbbd-proxy` 433 of 433 caught, 0 survived, 0 harness errors, 951 s; `mutate-fifa-rank-names` 18 of 18. The tracked-tree `git diff` hash was identical before and after the second pass. **Not run:** the 8 harnesses that contain `src/index.js` but are named by neither workflow (`mutate-captured-at-explicit`, `mutate-datamuse-egress-probe`, `mutate-espn-task0-probe`, `mutate-fd-cors-lifecycle-probe`, `mutate-repoint-oklahoma-odds-history`, `mutate-run-archive-league-history-backfill`, `mutate-team-identity-columns`, `mutate-write-oklahoma-audit-rows`), and the 111 that do not contain that literal. One cost worth knowing: `mutate-cbbd-proxy` alone takes about 16 minutes, so the deploy's check steps are long for a reason that predates A6.
+
+## NOT verified
+
+- Any production read: nothing is pushed or deployed.
+- Rows already stored. The fix is forward only: 404 rows carry the header today. Live and pre-game rows are overwritten on their next write; a finished `game_recap` row keeps it until someone rewrites it. A one-off repair would be a D1 write and needs the owner's yes; it is not built and not proposed here.
+- The 3 `narrative_context` rows (source kv_capture), which are not a game brief.
+- CRLF line endings: no stored row has a carriage return, so the check records "unchanged" as the intended behaviour and no more.
+- `check-queue-partition --live` and `check-sport-canonicaliser --live` (secret, runner only).
+
+## Seen while probing, not built
+
+Four stored rows are a model's refusal rather than a brief: `pre_game_CFB_2026-12-13_e401874301` and `game_live_cfb_401874301` ("I cannot write this FIELD Game Brief because the matchup details are incomplete ..."), `pre_game_NBA_2026-12-14_e401910108` and `game_live_nba_401910108` ("I appreciate the detailed instructions, but I need to flag a critical issue with the source data provided ..."). Two games, 12-13 and 12-14, `scoring_version` NULL or 6. Whether any was served is not read. Filed as finding F8 in the lab CC-CMD, as a candidate for ask A1's refusal list; not an ask until ruled.
+
+## Done condition (Rule 87)
+
+1. After the push, the `deploy.yml` step "the echoed prompt header comes off stored briefs" is `success` in the run for the pushed head, printing `ok 58 assertions` and `19 of 19 mutations caught`.
+   Probe: `gh api repos/jeffunglesbee-create/field-relay-nba/actions/runs/<id>/jobs`, then the step's conclusion and its log lines.
+2. After the deploy, read-only on `field-archive`, rows written since the deploy do not open with the header, with the denominator beside it so a zero is not read as coverage:
+   `SELECT COUNT(*) AS rows_touched, SUM(CASE WHEN brief_text LIKE 'FIELD GAME BRIEF%' THEN 1 ELSE 0 END) AS with_header FROM briefs WHERE updated_at >= '<deploy finished>' AND brief_type IN ('game_live','game_recap','pre_game')` returns `with_header` 0 with `rows_touched` printed.
+   If `with_header` is not 0, name the source and writer of each row; a writer that bypasses `stripMarkdown` is the likely cause, and it is the next fix, not an explanation.
+
+## Open, each with its unblock (Rule 74)
+
+| item | blocked by | unblocked when | verify |
+|---|---|---|---|
+| push of the A6 commits | the owner's yes | the owner says yes | the verified push loop; `git merge-base --is-ancestor HEAD origin/main` |
+| deploy step observed | the push | Deploy RELAY Worker completes on the pushed head | done condition 1 |
+| live rows free of the header | the deploy and a rewrite of each live row | after deploy, the next cron cycles | done condition 2 |
+| the 404 stored rows | the owner's yes to a D1 write | the owner says yes | `SELECT COUNT(*) ... LIKE 'FIELD GAME BRIEF%'` falls to the rows deliberately left |
