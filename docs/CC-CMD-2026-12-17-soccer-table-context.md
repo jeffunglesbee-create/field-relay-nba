@@ -59,10 +59,10 @@ curl -s https://field-relay-nba.jeffunglesbee.workers.dev/journalism/game/401932
  const d=JSON.parse(require("fs").readFileSync(0,"utf8"));
  console.assert(/:t[0-9a-f]+$/.test(d.contextHash), "hash carries the table", d.contextHash);
  console.assert(d.generatedAt > DEPLOY_MS, "regenerated after the deploy");
- console.assert(!/0-0 draw/.test(d.brief), "the invented draw is gone");'
+ console.assert(/League Two|Premier League|9th|13th/.test(d.brief), "the text uses the table");'
 ```
 
-The brief text is the model's, so the table line reaching the prompt is proved by `contextHash` (the hash is computed from the line) and the model using it is read from the text, not assumed. Results are in the session doc, `outbox/cc-session-2026-12-17-soccer-table-context.md`.
+(The earlier assertion `!/0-0 draw/` was dropped: read at 18:11Z, the stored brief already had no such sentence before the deploy, so it could not tell this work from not having it. The text assertion is a read of the model's output and may fail without the code being wrong; it is reported either way.) The brief text is the model's, so the table line reaching the prompt is proved by `contextHash` (the hash is computed from the line) and the model using it is read from the text, not assumed. Results are in the session doc, `outbox/cc-session-2026-12-17-soccer-table-context.md`.
 
 ## Decisions, each with its reason (nothing here is deferred work)
 

@@ -19,7 +19,7 @@
 
 ## Defect found while measuring, not caused by this work
 
-The stored brief for today's 3pm tie, `brief:game:401932186` and the D1 rows `game_live_efl cup_401932186` and `pre_game_EFL Cup_2026-12-17_e401932186`, says Fleetwood "earned a 0-0 draw at home in this matchup, forcing the tie into extra time". The game had not kicked off. Recorded as an addendum to the open `docs/CC-CMD-2026-11-29-pre-game-prompt-window-leak.md` (BUILD-ON-A). The `pre_game` row is not rewritten by the cron (it writes one per game, `ON CONFLICT DO NOTHING`), and the post-game recap reads it as `Pre-game:` context.
+The stored brief for today's 3pm tie, `brief:game:401932186` and the D1 rows `game_live_efl cup_401932186` and `pre_game_EFL Cup_2026-12-17_e401932186`, says Fleetwood "earned a 0-0 draw at home in this matchup, forcing the tie into extra time". The game had not kicked off. Recorded as an addendum to the open `docs/CC-CMD-2026-11-29-pre-game-prompt-window-leak.md` (BUILD-ON-A). **Correction, read 18:11Z:** that text is no longer stored. KV and both D1 rows now hold a 304-character brief with no `0-0`, `draw` or `extra time` (`generatedAt` 17:32:12Z, `updated_at` 17:32:12 and 17:35:49, hash still `5cf18885` with no `:t`, so before the table-line deploy). What rewrote it is not measured. I proposed deleting the `pre_game` row on the premise that it held the sentence; the owner said yes; the premise was false when I went to act, so **no delete was made**. The cause of my error: the 424-character read was ~17:12Z and I carried it forward as current for an hour without a re-read (Rule 100, a premise published without the one command that would refute it).
 
 ## My own errors in this session
 
