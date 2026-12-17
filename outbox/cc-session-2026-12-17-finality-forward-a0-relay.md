@@ -2,8 +2,8 @@
 
 **Scope.** `field-relay-nba`, the `type: 'game-brief'` route of the queue consumer in `src/index.js`, and `src/journalism-quality.js`.
 **Source of the ask.** field-laboratory `docs/CC-CMD-2026-08-23-finality-dimension.md`, "Follow-up 2026-12-17", ask A0 (finding F1). Owner order: "build A0 locally and hold the push".
-**Status: BUILT AND COMMITTED LOCALLY. NOT PUSHED. NOT DEPLOYED.** A push to `main` touches `src/**`, so it deploys the Worker (`deploy.yml`).
-**HEAD progression.** base `8bae8c0` (origin/main at the time) -> one local commit (its hash is in HANDOFF.md's entry).
+**Status: PUSHED AND DEPLOYED.** Built and committed locally first (owner: "build A0 locally and hold the push"); pushed to `main` as `8634b8e` at 2026-12-17T14:27Z on the owner's "Yes"; `deploy.yml` run 50075814324 finished `success` at 15:09:05Z.
+**HEAD progression.** base `8bae8c0` -> rebased onto `0fcd9d0` at push -> `8634b8e`.
 
 ## What was wrong
 
@@ -41,13 +41,31 @@
 
 ## Not verified, not measured
 
-- **The deploy gate on a runner.** 300 distinct scripts run there; this container ran the ones that read the two edited files. A push runs all of them.
+- ~~The deploy gate on a runner~~ READ 2026-12-17: see "Read on the runner" below.
 - **The shift in the stored mean.** The population is known (D1 `field-archive`, `source = 'cron'`, from 2026-12-10, read 2026-12-17: 332 `game_live` rows averaging 186, 234 `game_recap` rows averaging 182.4, all era 6). The effect on those rows is not measured: `game_recap` holds jobs that sent no `isFinal`, so the share with a fact set is not recoverable from the table, and the rows' texts were not rescored. The era entry says so.
 - **The fact reaching the stored score at runtime.** Nothing in D1 records Dim 11's verdict. See the done condition.
 
+## Read on the runner (2026-12-17, read at 15:09-15:12Z)
+
+| run | name | conclusion |
+|---|---|---|
+| 50075814324 | Deploy RELAY Worker | success, 14:27:49Z to 15:09:05Z; job `deploy` 199 steps, job `verify` 19 steps, none non-success, none skipped |
+| 50075814353 | Repo guards | success, 88 of 88 steps |
+| 50075814304 | Workflow YAML Gate | success |
+| 50075814311 | cbb archive on a real SQL engine | success |
+
+The new gate step ("the game-brief consumer hands Dim 11 the fact it holds") is step 128 of the `deploy` job. Its conclusion is `success`, and its own output is in the job log (job 154383083160): `ok 31 assertions`, `PASS: the game-brief consumer forwards isFinal to Dim 11...`, then `20 of 20 mutations caught; controls ok; 31 assertions required of each clean copy`, at 15:04:39 to 15:04:40Z. It was read from the log, not inferred from the step's conclusion.
+
+## First done-condition read (D1 `field-archive`, 15:10Z): ZERO era-7 rows, and the filter is weaker than I wrote
+
+`SELECT scoring_version, brief_type, source, COUNT(*) ... WHERE brief_type IN ('game_live','game_recap') AND date >= '2026-12-17'` returned 32 `game_live` (mean 194.4, created 10:01-10:03Z) and 4 `game_recap` (mean 161.5), all `cron`, all `scoring_version` 6. The newest was created before the deploy finished, so zero is expected, not a defect.
+
+**A defect in my own done condition, found by reading the consumer's upsert (`src/index.js` ~23368).** The `ON CONFLICT(id) DO UPDATE SET` rewrites `brief_text`, `word_count`, `quality_score`, `context_hash` and `source`, and NOT `scoring_version` (or `created_at`). A row first written under era 6 and rewritten after the deploy therefore keeps the stamp 6 with an era-7 score. Only a game whose row is first inserted after the deploy is stamped 7. So (a) `scoring_version = 7` undercounts the rows A0 touched; (b) the era entry's comment, "`briefs.scoring_version` is the authority for any row written after ask 6", is true for first inserts and false for rewrites; (c) `/quality/report` reads `row.scoring_version ?? derived.era` (~15937), so an era-6 window can hold era-7 scores. This is older than A0 (every earlier era boundary crossed it the same way), and A0 is what makes it matter now, because the +10 / -10 shift lands on rows that stay stamped 6 for as long as their game is rewritten. **A0c, proposed, not built:** add `scoring_version = excluded.scoring_version` to the `DO UPDATE SET`; a src change, so a deploy, and it wants the owner's yes. Until then the done-condition read below must filter on `date` and `created_at`, not on `scoring_version = 7` alone.
+
 ## Open, each with its unblock (Rule 74)
 
-1. **Push.** Owner's yes. Then `deploy.yml` runs every gate (about 38 minutes in the last measured run) and deploys.
-2. **Done condition after deploy** (an artifact, not "deploy succeeded"): a D1 read of `briefs` for `source = 'cron'`, `brief_type IN ('game_live','game_recap')`, `scoring_version = 7` returns rows, and for N >= 20 of them the stored `quality_score` equals `scoreProse(brief_text, { sport, game: { home, away, homeScore, awayScore, finalizedAt: <true for game_recap, null for game_live> } })` using the row's game from `regular_season_games`, and is 10 above or below the same rescore with the key omitted wherever the text has a finality reading. Team names or the score at generation can differ from the archive row, so a mismatch is a lead to read, not yet a defect. UNRUN.
+1. ~~Push~~ DONE, see "Read on the runner".
+2. **Done condition after deploy** (an artifact, not "deploy succeeded"; read it with the `scoring_version` caveat in the section above, so also filter on `created_at` after 2026-12-17T15:09Z): a D1 read of `briefs` for `source = 'cron'`, `brief_type IN ('game_live','game_recap')`, `scoring_version = 7` returns rows, and for N >= 20 of them the stored `quality_score` equals `scoreProse(brief_text, { sport, game: { home, away, homeScore, awayScore, finalizedAt: <true for game_recap, null for game_live> } })` using the row's game from `regular_season_games`, and is 10 above or below the same rescore with the key omitted wherever the text has a finality reading. Team names or the score at generation can differ from the archive row, so a mismatch is a lead to read, not yet a defect. UNRUN.
 3. **A0b, found while building, not built.** Three of the four sites that send no `isFinal` build `RESULT:` prompts for finished games (WC26 ~3622, NHL result ~5534, game-complete ~20070). Sending `isFinal: true` from them would give Dim 11 its fact there too, and would not move any `brief_type` (an unsent flag already classifies as `game_recap`). It touches three more call sites and wants its own commit and its own measured effect. Filed in the laboratory finality CC-CMD under ask A0, not built here (TOUCH-ONLY).
-4. **Not touched on purpose:** the jobId route's `runQualityChain` call (`index.js` ~23487), which builds `game` from `job.home/away` and carries no `isFinal` in any job shape found.
+4. **A0c, found by the first done-condition read, not built.** `scoring_version` is not rewritten when a briefs row is upserted (above). One line in the `DO UPDATE SET`; a deploy; the owner's yes. The era-7 comment in `SCORING_ERAS` that calls `scoring_version` the authority should be corrected in the same commit.
+5. **Not touched on purpose:** the jobId route's `runQualityChain` call (`index.js` ~23487), which builds `game` from `job.home/away` and carries no `isFinal` in any job shape found.
