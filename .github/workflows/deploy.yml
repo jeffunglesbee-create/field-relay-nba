@@ -140,6 +140,22 @@ jobs:
         if: always()
         run: node scripts/check-seeded-labels-classify.mjs --self-test && node scripts/check-seeded-labels-classify.mjs
 
+      # The step above asks detectSportClass about every seeded label. The Drama backfill has its own classifier,
+      # classifySport in scripts/drama-backfill.mjs, and nothing tied the soccer labels this relay writes (LEAGUES,
+      # the cron table, and SOCCER_LEAGUE_LABELS) to it. A label it does not call soccer goes down the other branch
+      # and is stored NotScored (drama_peak 0, drama_arc 'null'), write-once, before any ESPN request: five
+      # competitions were stored that way (628 finals, 2026-08-07 to 2026-12-09) until five exact names were added
+      # to classifySport. This reads all three from this checkout, evaluates them, and exits 1 naming every soccer
+      # label classifySport does not call soccer (19 of 19 do today); a second reading of the text that disagrees
+      # with the evaluation makes the run VOID, exit 2. The check is the laboratory's, byte-identical (LAB-FIRST-A).
+      # Its harness makes it fail on purpose first: 75 of 75 mutations caught, on frozen copies of this text, so a
+      # legitimate table edit does not abort it. A guard that reads src/ must run here as well as in guards.yml,
+      # because a push that changes only src/ starts this workflow and not that one.
+      # docs/CC-CMD-2026-12-11-soccer-classifier-and-goal-tally-guard.md, "Built 2026-12-17".
+      - name: Every soccer label this relay writes is one its backfill calls soccer
+        if: always()
+        run: node scripts/check-backfill-soccer-labels.mjs --self-test && node scripts/mutate-backfill-soccer-labels.mjs && node scripts/check-backfill-soccer-labels.mjs
+
       # Blocking. On 2026-09-05 the provider reported 23,544 credits used where
       # our own counter reported 5,749, and the cause was five call sites that
       # spent provider quota and contributed nothing to the counter

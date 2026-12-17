@@ -879,6 +879,20 @@ jobs:
         if: always()
         run: node scripts/check-soccer-keyevents-coverage.mjs --self-test
 
+      # docs/CC-CMD-2026-12-11-soccer-classifier-and-goal-tally-guard.md, "Built 2026-12-17". The probe above reads
+      # the backfill; this reads the same classifySport against the relay's soccer label tables. Every soccer label
+      # LEAGUES (the cron table) and SOCCER_LEAGUE_LABELS can write must be one classifySport calls soccer, or the
+      # game is stored NotScored (drama_peak 0, drama_arc 'null'), write-once, before any ESPN request: five
+      # competitions were stored that way (628 finals, 2026-08-07 to 2026-12-09) until five exact names were added.
+      # The check is the laboratory's, byte-identical (LAB-FIRST-A), and runs in deploy.yml as well: a push that
+      # changes only scripts/drama-backfill.mjs starts this workflow, and one that changes only src/ starts that one.
+      # Its harness makes it fail on purpose first: 75 of 75 mutations caught, 13 of 13 declared-equivalent
+      # mutants stay green, on frozen copies of the relay text. It sits beside the probe above because that reads
+      # the same backfill; the seeded-labels check named in the CC-CMD is a step of deploy.yml only.
+      - name: Every soccer label this relay writes is one its backfill calls soccer
+        if: always()
+        run: node scripts/check-backfill-soccer-labels.mjs --self-test && node scripts/mutate-backfill-soccer-labels.mjs && node scripts/check-backfill-soccer-labels.mjs
+
       # LAST, AND THAT IS THE POINT. This checked HANDOFF.md's staleness from
       # step 6, and the gates here are sequential steps in ONE job, so its red
       # SKIPPED every step after it: the credential scan's siblings, the odds
