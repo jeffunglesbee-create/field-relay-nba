@@ -1398,6 +1398,18 @@ jobs:
           node scripts/check-finality-lexicon-a2.mjs
           node scripts/mutate-finality-lexicon-a2.mjs
 
+      # Some model output opens with the prompt's own header ("FIELD GAME BRIEF", a matchup line, a blank line).
+      # 404 stored rows carry it (CC-CMD-2026-08-23-finality-dimension, finding F7, ask A6). stripMarkdown now
+      # removes it after the quality chain, and the two pre-game validators judge the stripped text. The check runs
+      # the real strip and the real stripMarkdown over verbatim stored rows, a stored refusal that quotes the phrase
+      # (which must come out unchanged), and controls; the second command breaks each part on purpose and requires
+      # the check to go red.
+      - name: the echoed prompt header comes off stored briefs
+        if: always()
+        run: |
+          node scripts/check-echoed-header-a6.mjs
+          node scripts/mutate-echoed-header-a6.mjs
+
       # briefs.scoring_version names the scorer that graded a row. Three writers
       # stamp it on INSERT and all three are ON CONFLICT DO UPDATE that rewrote
       # quality_score and left the stamp, so a row rewritten after era 7 held an

@@ -1301,6 +1301,32 @@ export function gameFromBriefJob(job) {
 }
 
 // ── Layer 1: style block (synced from FIELD_PROSE_STYLE) ────────────────────
+// ── Ask A6: the echoed prompt header ────────────────────────────────────────
+// CC-CMD-2026-08-23-finality-dimension, finding F7, ask A6. Some model output opens with the prompt's own
+// header: a `FIELD GAME BRIEF` line (any case) and up to two lines after it (the matchup, a league or venue
+// line, a status such as `Final: 1-0 | Paramount+`), then a blank line, then the prose. The string is in no
+// tracked source file of the five repositories (F7), so this works on the OUTPUT and does not need its source.
+//
+// Read from stored `briefs` rows (field-archive, D1, 2026-12-17; the row ids are printed by
+// scripts/check-echoed-header-a6.mjs): 404 rows begin with it (cron: game_live 186, game_recap 109, pre_game 105,
+// completion-trigger 1; kv_capture narrative_context 3). Every one has a blank line after the header block; the
+// block is 1 to 3 lines and at most 140 characters; 70 of the 404 are mixed case ("FIELD Game Brief"); the next
+// character after BRIEF is a newline (363), a colon (39) or a space (2). The only rows with the phrase anywhere
+// else are 4 refusals ("I cannot write this FIELD Game Brief because ..."), which are not an echoed header and
+// are left alone because the match is anchored to the start.
+//
+// The block must END at a blank line and stay within 200 characters, so a header that runs into the prose
+// with no blank line is not stripped: a shape this has not seen is left as it came, not guessed at.
+const _ECHOED_HEADER = /^FIELD GAME BRIEF\b[^\n]*(?:\n[^\n]+){0,2}\n[ \t]*\n/i;
+const _ECHOED_HEADER_MAX = 200;
+export function stripEchoedHeader(text) {
+  if (typeof text !== 'string') return text;
+  const t = text.replace(/^\s+/, '');
+  const m = _ECHOED_HEADER.exec(t);
+  if (m === null || m[0].length > _ECHOED_HEADER_MAX) return text;
+  return t.slice(m[0].length).replace(/^\s+/, '');
+}
+
 export const PROSE_STYLE_RULES = [
   '- STYLE: specificity over metaphor. "48 minutes from their first Finals since 1999" not "looking to punch their ticket."',
   '- STYLE: numbers over adjectives. "Brunson\'s 29.0 PPG this series" not "Brunson has been dominant."',

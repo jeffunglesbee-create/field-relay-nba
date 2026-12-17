@@ -82,6 +82,7 @@ import {
   runQualityChain,
   gameFromBriefJob,
   scoreProse as jqScoreProse,
+  stripEchoedHeader as jqStripEchoedHeader,
   hasCliche as jqHasCliche,
   hasCrossSportHallucination as jqHasCrossSport,
   _buildVoiceJudgePrompt,
@@ -6250,14 +6251,16 @@ function buildGameCompletePrompt({ sport, home, away, homeScore, awayScore, debr
 // queue consumer (WOW 8 async path) so both surfaces stay clean.
 function stripMarkdown(s) {
   if (!s) return s;
-  return s
+  // Ask A6: the echoed `FIELD GAME BRIEF` header comes out last, after the markdown that can wrap it
+  // ("# FIELD GAME BRIEF", "**FIELD GAME BRIEF**") has been removed. Every caller below stores or serves the result.
+  return jqStripEchoedHeader(s
     .replace(/^#{1,6}\s+/gm, '')          // # ## ### headers
     .replace(/\*\*(.+?)\*\*/g, '$1')      // **bold**
     .replace(/__(.+?)__/g, '$1')          // __bold__
     .replace(/`(.+?)`/g, '$1')            // `inline code`
     .replace(/^[-*+]\s+/gm, '')           // bullet list markers
     .replace(/\n{3,}/g, '\n\n')           // collapse triple newlines
-    .trim();
+    .trim());
 }
 
 // ── WC brief grammar sanitizer (June 18 2026) ──────────────────────────────
@@ -10273,7 +10276,7 @@ async function handleJournalismCycle(env, opts = {}) {
                       'Write only from data above. No invented stats.',
                     ].filter(Boolean).join('\n');
                     const _pgProse = await callProxy(_pgPrompt);
-                    if (_pgProse && _pgProse.length >= 30 && validatePreGameBrief(_pgProse, { label, home: homeName, away: awayName, gameLine, banned: RELAY_BANNED }).ok) {
+                    if (_pgProse && _pgProse.length >= 30 && validatePreGameBrief(jqStripEchoedHeader(_pgProse), { label, home: homeName, away: awayName, gameLine, banned: RELAY_BANNED }).ok) {
                       const _pgStripped = stripMarkdown(_pgProse);
                       const _pgDateStr = (ev.date || new Date().toISOString()).slice(0, 10);
                       await env.ARCHIVE_DB.prepare(
@@ -10366,7 +10369,7 @@ async function handleJournalismCycle(env, opts = {}) {
             const briefs = parsePreGameBatch(answer);
             for (const g of group) {
               const text = briefs.get(g.id);
-              const verdict = text ? validatePreGameBrief(text, { label: lbl, home: g.home, away: g.away, gameLine: g.gameLine, banned: RELAY_BANNED }) : { ok: false, reason: 'missing from batch' };
+              const verdict = text ? validatePreGameBrief(jqStripEchoedHeader(text), { label: lbl, home: g.home, away: g.away, gameLine: g.gameLine, banned: RELAY_BANNED }) : { ok: false, reason: 'missing from batch' };
               if (!verdict.ok) { _pgRejected++; console.warn(`[PRE-GAME-BATCH] ${g.id} not written: ${verdict.reason}`); continue; }
               const stripped = stripMarkdown(text);
               await env.ARCHIVE_DB.prepare(
