@@ -1,0 +1,17 @@
+=== undeployed src  repo=jeffunglesbee-create/field-relay-nba  utc=2026-12-17T23:01:17.215Z ===
+
+  deploy triggers on : src/**, wrangler.toml, workers/**   (read from deploy.yml)
+  last GREEN deploy  : 903760a  2026-12-17T21:30:26Z
+  a deploy running   : true
+
+  verdict            : in_flight
+  commits unbuilt    : 1   oldest 0.5h ago
+      61ec6ca  2026-12-17T22:32:10Z  fix: the KV sweep refreshes only the live or recap row of a game, never its pre_game row
+
+COVERAGE: compares HEAD against the last SUCCESSFUL deploy run's head_sha
+over 3 declared path(s), reading those paths from deploy.yml rather
+than restating them. It does NOT verify the running worker matches that SHA —
+no build stamp exists to check — only that every deploy-triggering commit has
+been through a successful run.
+
+OK: 1 commit(s) pending, and a deploy is running now.
