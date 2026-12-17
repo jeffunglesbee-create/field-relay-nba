@@ -1,5 +1,17 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-17 (the owner's "build A0 locally and hold the push") — the queue consumer hands Dim 11 the fact it holds; BUILT AND COMMITTED LOCALLY, NOT PUSHED, NOT DEPLOYED
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · `src/journalism-quality.js` and `src/index.js` change, so a push deploys the Worker (`deploy.yml`). Push held for the owner's approval.
+**Session doc:** outbox/cc-session-2026-12-17-finality-forward-a0-relay.md (field-laboratory `docs/CC-CMD-2026-08-23-finality-dimension.md`, follow-up 2026-12-17, ask A0, finding F1).
+
+- **Defect:** Dim 11 reads its fact from `opts.game.finalizedAt` only. The game-brief route of the queue consumer built `game` with no such key, so the dimension abstained at 10 of 20 on every row that path writes, while `job.isFinal` (ESPN's completed flag, already classifying the archive row) was in scope.
+- **Built:** `gameFromBriefJob` in `src/journalism-quality.js` (true -> `finalizedAt: true`, false -> `null`, unsent -> key omitted, so an unsent flag keeps abstaining); the call site in `src/index.js`; `SCORING_ERAS` entry 7 (an input change: SCALE and the 294 total untouched); `scripts/check-scoring-era-recorded.mjs` tracks era 7; `scripts/check-game-brief-finality-forwarded.mjs` (31 assertions) and its mutation harness (20 of 20 caught); one `deploy.yml` gate step.
+- **What changes and what does not:** stored `quality_score` on rows whose job carries `isFinal` moves by +10, 0 or -10. What is served, retried or rewritten does not change: the chain returned the same text, retries, layers and proxy calls with the key absent, null and true. Only the 15-minute cycle sends `isFinal`; the WC26, NHL result, golf and game-complete sites still abstain (A0b in the session doc, not built).
+- **Checks (local, 2026-12-17):** the new check PASS; mutation harness 20 of 20; era guard red with era 7 and the constant at 6, green after; `check-no-bdl` 0 hits; 134 of the 136 deploy-gate scripts that read the two edited files exit 0 (one needs `RELAY_SHARED_SECRET`, one passes with the workflow's own arguments). Local runs only, as of 2026-12-17: the full deploy gate is read by the push.
+- **Not measured:** the shift in the stored mean. The population is 332 `game_live` rows (mean 186) and 234 `game_recap` rows (mean 182.4), `source = 'cron'`, from 2026-12-10, all era 6.
+- **Open, each with its unblock (Rule 74):** (1) push on the owner's yes, then read the deploy run; (2) the post-deploy probe in the session doc (rescore N >= 20 era-7 `game_recap` rows with their own scores and `finalizedAt: true`; the stored score must equal the rescore); (3) A0b, three more call sites, its own commit.
+
 ## SESSION CLOSE-OUT — 2026-12-17 (the owner's "Yes, build the in-play rows locally and hold the push, the push is approved") — rows IP0-IP7 over the in-play NHL capture; the roof-flag change READ LIVE on the deployed Worker
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · `scripts/check-gio-v1.mjs`, `docs/CC-CMD-2026-12-14-v2-gio-route.md` and this entry in one commit; `src/gio-nhl.js` (header comment only) in a second, so a push of both deploys the Worker (`deploy.yml`, `src/**`).

@@ -142,6 +142,22 @@ export const SCORING_ERAS = [
     measuredEffect: 'BEFORE: Dim 10 scored zero on 128 of 128 re-scored rows, 30 of 294 points dark. Not for want of running -- regular_season_games.note is populated on 37 of 1322 finalized games, and 30 of those 37 are golf leaderboard strings ("Wyndham Clark -17") for a sport that has no matchup at all, so the headline 2.8% is 0.54% (7/1292) once the sport that cannot use the column is set aside. Of those 7, five are broadcast carriage ("Sunday Night Baseball on NBC/Peacock", "Local RSN blacked out") and two are real editorial hooks. POPULATING IT WOULD HAVE MADE THE DIMENSION WORSE: the note is injected into the prompt, so counting note words in the prose pays 30 points for parroting an input, which is the behaviour check-prompt-example-leak.mjs exists to catch one file over. Margin agreement reads a RELATION between two numbers that is present on ~100% of finalized rows and cannot be copied from the prompt. AFTER, and it took three runs to get an honest one. Run 16 met the stated done condition -- marginAgreement nonzero on 128 of 128 rows against the 0 of 190 matchupDepth managed -- and that number was worth almost nothing: 124 of the 128 were ABSTAINS at the midpoint, so the done condition I wrote was satisfiable by a dimension that separates nothing (Rule 89, against my own spec). Run 17 added the census that can tell those apart: 4 rows judged, 3.1%, 0 disagreements, separation UNDERPOWERED. Reachability 0% -> 100%, judgement 0% -> 3.1%. Run 18 carried the PROSE of six abstaining briefs rather than the count, because "no-clear-reading" has two causes with different fixes and the old Dim 10 spent two months fixed the wrong way. Five of six said it outright -- "break the deadlock", "scoreless stalemate", "scoreless draw", "dominated" -- in words the regex did not hold. Blind regex, not silent prose, and the misses had one shape: one-run, one-possession, walk-off, extra innings. The thresholds were made sport-free and the VOCABULARY was left American, on a corpus that is mostly European soccer. Run 19, after widening it: judged 4 -> 17 (3.1% -> 13.3%), no-clear-reading 47 -> 34, and the dimension caught its first real defect, one row calling a tight game a rout. Separation is still UNDERPOWERED at n=1 on the disagree side and is reported as such rather than claimed. GENUINE RESIDUAL, both measured: 34 rows whose prose still makes no closeness claim, and 56 with no result to judge -- 32 with no game row at all and 24 with a game row whose home_score is null, which is a data gap in regular_season_games, not the dimension declining. REPEATED: run 20 (outbox/rescore-quality-6b-20260824T151659Z.json) returned a byte-identical census on the same build -- 16 agrees, 34 no-clear-reading, 21 no-honest-verdict, 56 unknown-result, 1 calls-a-tight-game-a-rout -- so the 17 is the instrument, not a sampling accident. nonzero_rows_per_dim.marginAgreement reads 127 of 128 there rather than 128, and the missing row is the defect: a dimension that can only ever return nonzero cannot penalise anything. Manifests: before outbox/rescore-quality-6b-20260824T125155Z.json, after outbox/rescore-quality-6b-20260824T142137Z.json and outbox/rescore-quality-6b-20260824T151659Z.json (both: census_agrees true, totals_add_up true, path_disagreement 0).',
     recordedRetroactively: false,
   },
+  // An INPUT change, not an instrument change: scoreProse, SCALE and the nominal
+  // total are untouched, which is why scripts/check-scoring-era-recorded.mjs's
+  // SCALE fingerprint did not move. It is an era anyway, because the rule this
+  // table exists to keep is about scores, not about the formula: a stored total
+  // on one side of this line abstained on Dim 11 and on the other side does not,
+  // so a window that spans it compares two different things. `from` is the
+  // commit time; `briefs.scoring_version` is the authority for any row written
+  // after ask 6, and eraForDate is only the fallback for rows without one.
+  {
+    era: 7,
+    from: '2026-12-17T13:30:00Z',
+    deploy: 'CC-CMD-2026-08-23-finality-dimension follow-up 2026-12-17, ask A0',
+    change: "Dim 11's fact supplied on the queue consumer's game-brief path: opts.game.finalizedAt is now forwarded from job.isFinal (gameFromBriefJob), where it was never passed and the dimension abstained at 10 of 20 on every row it scored. scoreProse, SCALE and the nominal total (294) are unchanged. What is served and retried is unchanged too: no retry, accept or rewrite decision reads the score (6aed3bb, era 2), and runQualityChain returned the same text, retries, layers_fired and proxy calls with the key absent, null and true (probe 2026-12-17, scores 173 / 163 / 183, every other field identical).",
+    measuredEffect: "PER ROW: Dim 11 moves from 10 (abstain) to 20 when the prose agrees with the fact, 10 when it reads neither way, 0 when it disagrees or contradicts itself, so a stored total moves by +10, 0 or -10 on rows whose job carries isFinal. THE POPULATION IT REACHES (D1 field-archive, source 'cron', date >= 2026-12-10, read 2026-12-17): 332 game_live rows (mean 186.0) and 234 game_recap rows (mean 182.4), all stamped era 6; game_recap also holds jobs that sent no isFinal, so the share with a fact set cannot be recovered from the table. Of the five type 'game-brief' enqueue sites in src/index.js only the 15-minute cycle sends isFinal; the other four (WC26, NHL result, golf, game-complete) still abstain. NOT MEASURED: the shift in the stored mean over this path's own rows. The nearest measurement is era 5's, on 128 fact-stratified rows with the fact supplied: Dim 11 averaged 6.9 on finalized rows and 10.0 on live ones, about -3.1 and 0.0 against the abstaining 10 -- a different population, cited for the order of magnitude and not as this change's effect. One real text, the Suns brief of 2026-12-17 (finality CC-CMD follow-up, F1): 196 abstaining, 186 as not final, 206 as final.",
+    recordedRetroactively: false,
+  },
 ];
 
 // Which scoring era a brief's stored score belongs to, from its `date`.
@@ -1174,6 +1190,46 @@ export function finalityAgreement(text, isFinal) {
   const agrees = isFinal ? reading === 'final' : reading === 'hedged';
   return { score: agrees ? FINALITY_MAX : 0, reading,
            verdict: agrees ? 'agrees' : (isFinal ? 'hedges-a-finished-game' : 'calls-a-live-game-final') };
+}
+
+/**
+ * The `game` option runQualityChain takes, built from a queued game-brief job.
+ *
+ * WHY THIS EXISTS (CC-CMD-2026-08-23-finality-dimension, follow-up 2026-12-17,
+ * ask A0). scoreProse reads Dim 11's fact from `opts.game.finalizedAt` and from
+ * nowhere else: a truthy value means the game is over, an explicit `null` means
+ * it is not, and anything else -- the key absent -- makes the dimension abstain
+ * at the midpoint. The queue consumer built `game` inline with no `finalizedAt`,
+ * so on the path that writes the desk's per-game briefs the dimension abstained
+ * on every row while the job in hand carried the answer: `job.isFinal` is ESPN's
+ * own `status.type.completed`, already trusted at the enqueue site and already
+ * used to classify the archive row (`game_live` / `game_recap`).
+ *
+ * The mapping is deliberately three-valued, because the scorer is:
+ *   job.isFinal === true   -> finalizedAt: true   (game over)
+ *   job.isFinal === false  -> finalizedAt: null   (game not over)
+ *   anything else          -> the key is OMITTED  (unknown; the dimension abstains)
+ * Four of the five enqueue sites send no `isFinal`; an old job already on the
+ * queue has none either. Those must keep abstaining, so "not sent" is never
+ * collapsed into "false".
+ *
+ * `true` is not a timestamp and is not dressed as one: the job carries ESPN's
+ * flag, not a finalisation time, and the scorer reads only truthiness and null.
+ * Inventing an instant to put there would be a fabricated fact.
+ *
+ * Changes what the chain SCORES, not what it does: no retry, accept or rewrite
+ * decision reads the score (see the 6aed3bb entry in SCORING_ERAS), so the text
+ * served is identical with or without this key. Recorded as era 7.
+ *
+ * @param {object} job  a game-brief queue job
+ * @returns {object|null} the `game` option, or null when the job names no teams
+ */
+export function gameFromBriefJob(job) {
+  if (!job || !job.home || !job.away) return null;
+  const game = { home: job.home, away: job.away, homeScore: job.homeScore, awayScore: job.awayScore };
+  if (job.isFinal === true) game.finalizedAt = true;
+  else if (job.isFinal === false) game.finalizedAt = null;
+  return game;
 }
 
 // ── Layer 1: style block (synced from FIELD_PROSE_STYLE) ────────────────────

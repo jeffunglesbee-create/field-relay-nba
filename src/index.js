@@ -79,6 +79,7 @@ import {
   voiceRegisterFor,
   FIELD_VOICE_REGISTER,
   runQualityChain,
+  gameFromBriefJob,
   scoreProse as jqScoreProse,
   hasCliche as jqHasCliche,
   hasCrossSportHallucination as jqHasCrossSport,
@@ -23324,9 +23325,12 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
             // Full quality chain — matches backfill + cron slate pipeline
             const qResult = await runQualityChain(jobPrompt, initial, callProxy, {
               sport: job.sport || null,
-              game: (job.home && job.away)
-                ? { home: job.home, away: job.away, homeScore: job.homeScore, awayScore: job.awayScore }
-                : null,
+              // CC-CMD-2026-08-23-finality-dimension follow-up 2026-12-17, ask A0:
+              // this literal had no finalizedAt, so Dim 11 abstained on every row
+              // while job.isFinal (ESPN's completed flag, used below to classify
+              // the archive row) sat in hand. gameFromBriefJob forwards it
+              // three-valued: true -> final, false -> not final, unsent -> abstain.
+              game: gameFromBriefJob(job),
               matchupNote: job.matchupNote || null,
             });
             const finalText = stripMarkdown(qResult.text);

@@ -42,7 +42,14 @@ const EXPECTED_SCALE_FINGERPRINT =
 // `correctedOn` on the latest era saying why no score moved. Without that
 // escape hatch this check forces a fake era; without the requirement, a real
 // reweighting could hide behind the word "correction".
-const EXPECTED_ERA_FOR_FINGERPRINT = 6;
+//
+// 7 as of 2026-12-17, and the fingerprint above did NOT move: era 7 changed an
+// INPUT to Dim 11 (the queue consumer now forwards job.isFinal), not SCALE.
+// The constant therefore tracks the CURRENT era, which is what the
+// "CURRENT_SCORING_ERA is ..." row below asserts, rather than the era that
+// introduced the fingerprint (6, margin rename). The correction rule further
+// down still reads it as "newer than PREVIOUS_ERA", which 7 satisfies.
+const EXPECTED_ERA_FOR_FINGERPRINT = 7;
 
 // The fingerprint this one REPLACED, and the era it belonged to. Without this
 // the file has no history and the correction rule below cannot fire: it compared

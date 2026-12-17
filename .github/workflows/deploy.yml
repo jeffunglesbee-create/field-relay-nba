@@ -1337,6 +1337,19 @@ jobs:
         if: always()
         run: node scripts/finality-agreement-check.mjs
 
+      # Dim 11 needs its fact SUPPLIED. The 2x2 above feeds it by hand; the queue
+      # consumer's game-brief route built `game` with no finalizedAt, so on the
+      # path that writes the desk's per-game briefs the dimension abstained on
+      # every row while job.isFinal sat in scope (CC-CMD-2026-08-23-finality-
+      # dimension, follow-up 2026-12-17, ask A0). This runs the helper through the
+      # real scorer and the real chain, scans the call site, and the second command
+      # breaks each of those on purpose and requires the check to go red.
+      - name: the game-brief consumer hands Dim 11 the fact it holds
+        if: always()
+        run: |
+          node scripts/check-game-brief-finality-forwarded.mjs
+          node scripts/mutate-game-brief-finality-forwarded.mjs
+
       # Dim 10 after era 6. It used to count how many matchupNote words came
       # back out of the prose -- an echo test the prompt itself supplied the
       # answer to, on a column populated for 0.54% of finalized non-golf games.
