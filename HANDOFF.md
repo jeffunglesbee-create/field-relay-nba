@@ -1,5 +1,17 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-17 (the owner's "Both please", second half) — ask A0b: the WC26 result, NHL result and game-complete enqueues send `isFinal: true`, era 8; BUILT LOCALLY, PUSH HELD
+
+**HEAD:** the A0b commit on top of the A0c commit (both local; the push is held for the owner's yes, one yes for both) · **Branch:** main · `src/index.js` and `src/journalism-quality.js` changed, so a push deploys the Worker.
+**Session doc:** outbox/cc-session-2026-12-17-finality-forward-a0-relay.md, section "A0b" (field-laboratory `docs/CC-CMD-2026-08-23-finality-dimension.md`, follow-up 2026-12-17, ask A0b).
+
+- **Defect:** of the five `type: 'game-brief'` enqueue sites only the 15-minute cycle sent `isFinal`, so Dim 11 abstained at 10 of 20 on every row the other four wrote. Three of those four build `RESULT:` prompts for finished games.
+- **Built:** `isFinal: true` at the WC26 result, NHL result and `/journalism/game-complete` literals, each with its reason beside it; `SCORING_ERAS` entry 8 (an input change; SCALE and the 294 total untouched; `scripts/check-scoring-era-recorded.mjs` tracks 8); `scripts/check-game-brief-finality-forwarded.mjs` 31 to 38 assertions (every enqueue literal read whole and classified; the A0 era assertion split into one per era because era 8 would have made "the latest era names the helper" vacuous); its harness 20 to 30 mutants. The golf enqueue and the jobId route still send nothing.
+- **What changes and what does not:** a stored `quality_score` on rows from the three paths moves by +10, 0 or -10. No `brief_type` moves (an unsent flag and `true` both classify as `game_recap`); what is served, retried or rewritten does not change. Population (D1, about 16:20Z): 69 game-complete rows all time (8 since 2026-12-10), 83 WC26 rows (2026-06-24 to 2026-11-24); the NHL result site's rows cannot be told from the cycle's.
+- **Checks (local, 2026-12-17):** the extended check is red on the A0c source at exactly the three sites and on the A0c quality module at era 8; harness 30 of 30 with the tracked tree identical before and after; `check-scoring-era-recorded`, `check-game-recap-classification`, `check-scale-matches-implementation`, `check-opts-keys-are-read`, `check-name-graph`, `check-no-bdl`, `check-scope-claims`, `check-doc-citations` (budget 9) exit 0.
+- **Not measured, not verified:** the shift in the stored mean on any of the three paths; whether `isFinal` is true of each game at runtime (premises are readings of the callers; the route is publicly POSTable); nothing has run on the deploy runner.
+- **Open, each with its unblock (Rule 74):** (1) push on the owner's yes, then read the deploy run; (2) the done-condition read in the session doc (a `completion-trigger` row stamped 8 whose stored score equals the rescore with `finalizedAt: true`), executed by dispatching `jq-calibration-force-probe.yml` after the deploy, which needs the owner's yes.
+
 ## SESSION CLOSE-OUT — 2026-12-17 (the owner's "Both please", first half) — ask A0c: the three stamping briefs upserts restamp `scoring_version`; BUILT LOCALLY, PUSH HELD
 
 **HEAD:** the A0c commit on top of `05dbc33` (local; the push is held for the owner's yes) · **Branch:** main · `src/index.js` and `src/journalism-quality.js` changed (a comment), so a push deploys the Worker.

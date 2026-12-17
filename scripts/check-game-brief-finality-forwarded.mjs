@@ -23,10 +23,12 @@
 //      rather than read;
 //   5. the game-brief route in src/index.js calls the helper, and imports it.
 //
-// What it does NOT check, said here so a green run is not read as more: the other
-// four `type: 'game-brief'` enqueue sites send no isFinal and still abstain (the
-// check prints that as a note, not an assertion), and the jobId route's own
-// runQualityChain call is untouched.
+// Ask A0b added the enqueue sites: the WC26 result, NHL result and /journalism/game-complete
+// literals must each send a literal `isFinal: true` and the 15-minute cycle must still send ESPN's
+// completed flag. What it does NOT check, said here so a green run is not read as more: the golf
+// enqueue (no two sides) sends no isFinal and still abstains (printed as a note, not asserted),
+// whether a job's isFinal is TRUE of the game (the premises are in the session doc, read from the
+// callers, not executed), and the jobId route's own runQualityChain call, which is untouched.
 //
 // Flags (used by scripts/mutate-game-brief-finality-forwarded.mjs, which runs this
 // against broken copies): --source <index.js>  --quality <journalism-quality.js>
@@ -150,13 +152,51 @@ check('that call passes `game: gameFromBriefJob(job)`', /\bgame:\s*gameFromBrief
 check('that call no longer builds the game inline from job.home/job.away',
   !/job\.home\s*&&\s*job\.away/.test(call), call.slice(0, 200));
 
-// ── The era record names the change ──────────────────────────────────────────
-const latest = SCORING_ERAS[SCORING_ERAS.length - 1];
-check('the latest scoring era is 7 or later and names gameFromBriefJob',
-  CURRENT_SCORING_ERA >= 7 && /gameFromBriefJob/.test(String(latest?.change)),
-  `era ${latest?.era}: ${String(latest?.change).slice(0, 120)}`);
+// ── The enqueue sites (ask A0b) ──────────────────────────────────────────────
+// Every `JOURNALISM_QUEUE.send({ type: 'game-brief', ... })` literal, taken out of the code whole,
+// classified by what is in it, and held to what it must send. A site that sends no isFinal makes
+// the dimension abstain on every row it writes, and nothing else shows it.
+const sends = [];
+for (const m of code.matchAll(/type:\s*'game-brief'/g)) {
+  const open = code.lastIndexOf('JOURNALISM_QUEUE.send(', m.index);
+  const start = open >= 0 ? code.indexOf('{', open) : -1;
+  let depth = 0, end = -1;
+  for (let i = start; start >= 0 && i < code.length; i++) {
+    if (code[i] === '{') depth++;
+    else if (code[i] === '}' && --depth === 0) { end = i; break; }
+  }
+  sends.push(start >= 0 && end > start && m.index > start && m.index < end ? code.slice(start, end + 1) : '');
+}
+const kindOf = (lit) => /source:\s*'completion-trigger'/.test(lit) ? 'game-complete'
+  : /sport:\s*'wc26'/.test(lit) ? 'wc26-result'
+  : /sport:\s*'nhl'/.test(lit) ? 'nhl-result'
+  : /isFinal:\s*!!comp\b/.test(lit) ? 'cycle' : 'other';
+const kinds = sends.map(kindOf).sort();
+check(`the code has 5 type 'game-brief' enqueue literals, each read whole (found ${sends.length})`,
+  sends.length === 5 && sends.every((l) => l.length > 0));
+check('they are the cycle, game-complete, wc26-result, nhl-result and one other (golf)',
+  JSON.stringify(kinds) === JSON.stringify(['cycle', 'game-complete', 'nhl-result', 'other', 'wc26-result']),
+  JSON.stringify(kinds));
+const lit = (k) => sends.find((l) => kindOf(l) === k) || '';
+for (const k of ['game-complete', 'wc26-result', 'nhl-result']) {
+  check(`the ${k} enqueue sends isFinal: true (a literal true, not a string or a derived value)`,
+    /\bisFinal:\s*true\b/.test(lit(k)), lit(k).slice(0, 160));
+}
+check('the 15-minute cycle still sends isFinal from ESPN\'s completed flag',
+  /\bisFinal:\s*!!comp\.status\?\.type\?\.completed\b/.test(lit('cycle')), lit('cycle').slice(0, 160));
 
-console.log('\nnote: of the five type \'game-brief\' enqueue sites only the 15-minute cycle sends isFinal; the other four still abstain (not asserted here).');
+// ── The era records name the changes ─────────────────────────────────────────
+const era7 = SCORING_ERAS.find((e) => e.era === 7);
+check('era 7 exists and names gameFromBriefJob',
+  CURRENT_SCORING_ERA >= 7 && /gameFromBriefJob/.test(String(era7?.change)),
+  `era 7: ${String(era7?.change).slice(0, 120)}`);
+const era8 = SCORING_ERAS.find((e) => e.era === 8);
+check('era 8 exists and names gameFromBriefJob and the WC26, NHL and game-complete sites',
+  CURRENT_SCORING_ERA >= 8 && /gameFromBriefJob/.test(String(era8?.change))
+    && /WC26/.test(String(era8?.change)) && /NHL/.test(String(era8?.change)) && /game-complete/.test(String(era8?.change)),
+  `era 8: ${String(era8?.change).slice(0, 160)}`);
+
+console.log(`\nnote: ${kinds.filter((k) => k === 'other').length} of the ${sends.length} type 'game-brief' enqueue sites sends no isFinal and still abstains (golf, no two sides); the jobId route's runQualityChain call is untouched (not asserted here).`);
 if (fail) { console.log(`\n${fail} of ${total} failed`); process.exit(1); }
 console.log(`\nok ${total} assertions`);
 console.log('PASS: the game-brief consumer forwards isFinal to Dim 11, three-valued, and changes only the score.');

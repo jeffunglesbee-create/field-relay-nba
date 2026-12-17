@@ -163,6 +163,20 @@ export const SCORING_ERAS = [
     measuredEffect: "PER ROW: Dim 11 moves from 10 (abstain) to 20 when the prose agrees with the fact, 10 when it reads neither way, 0 when it disagrees or contradicts itself, so a stored total moves by +10, 0 or -10 on rows whose job carries isFinal. THE POPULATION IT REACHES (D1 field-archive, source 'cron', date >= 2026-12-10, read 2026-12-17): 332 game_live rows (mean 186.0) and 234 game_recap rows (mean 182.4), all stamped era 6; game_recap also holds jobs that sent no isFinal, so the share with a fact set cannot be recovered from the table. Of the five type 'game-brief' enqueue sites in src/index.js only the 15-minute cycle sends isFinal; the other four (WC26, NHL result, golf, game-complete) still abstain. NOT MEASURED: the shift in the stored mean over this path's own rows. The nearest measurement is era 5's, on 128 fact-stratified rows with the fact supplied: Dim 11 averaged 6.9 on finalized rows and 10.0 on live ones, about -3.1 and 0.0 against the abstaining 10 -- a different population, cited for the order of magnitude and not as this change's effect. One real text, the Suns brief of 2026-12-17 (finality CC-CMD follow-up, F1): 196 abstaining, 186 as not final, 206 as final.",
     recordedRetroactively: false,
   },
+  // An INPUT change again, and the second half of the same ask: era 7 supplied
+  // Dim 11's fact on the one enqueue site that already sent job.isFinal (the
+  // 15-minute cycle); this supplies it on three that built `RESULT:` prompts for
+  // finished games and sent nothing. SCALE, scoreProse and the 294 total are
+  // untouched. Rows from these paths gain the same +10 / 0 / -10, so a window
+  // that spans this line mixes rows that abstained with rows that did not.
+  {
+    era: 8,
+    from: '2026-12-17T16:28:00Z',
+    deploy: 'CC-CMD-2026-08-23-finality-dimension follow-up 2026-12-17, ask A0b',
+    change: "Dim 11's fact supplied from three more enqueue sites: the WC26 result, the NHL result and /journalism/game-complete jobs now carry isFinal: true, so gameFromBriefJob hands Dim 11 finalizedAt: true on rows those paths write, where the dimension abstained at 10 of 20. scoreProse, SCALE and the nominal total (294) are unchanged. What is served, retried and rewritten is unchanged: gameBriefTypeForFinality maps an unsent flag and true to the same game_recap, so no brief_type moves, and no retry, accept or rewrite decision reads the score (6aed3bb, era 2). The golf site (no two sides) and the jobId route still send no isFinal and still abstain.",
+    measuredEffect: "PER ROW: as era 7, a stored total moves by +10 when the prose reads final, 0 when it reads neither way and -10 when it reads hedged or contradicts itself, on rows whose job came from these three paths. THE POPULATION IT REACHES (D1 field-archive, read 2026-12-17 at about 16:20Z): /journalism/game-complete rows (source 'completion-trigger', all game_recap) number 69 over all time (NHL 38, WNBA 24 across two sport labels, NBA 7), 8 of them since 2026-12-10 (dated 2026-12-12 to 2026-12-14, mean 199.4); WC26 result rows (id game_%_wc26_%) number 83, dated 2026-06-24 to 2026-11-24, mean 202.6, source 'cron'. The NHL result site's rows cannot be counted: they are source 'cron' game_recap rows with the same ids the 15-minute cycle writes for a final NHL game (930 NHL game_recap rows, mean 170.3, from both senders), so the share this path contributes is unknown. NOT MEASURED: the shift in the stored mean on any of the three paths, and no row has been rescored with isFinal true. The nearest measurements are era 5's (128 fact-stratified rows, Dim 11 averaging 6.9 on finalized rows and 10.0 on live ones against the abstaining 10) and era 7's single text, cited for the order of magnitude only.",
+    recordedRetroactively: false,
+  },
 ];
 
 // Which scoring era a brief's stored score belongs to, from its `date`.

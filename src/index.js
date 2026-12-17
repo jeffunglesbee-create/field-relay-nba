@@ -3626,6 +3626,11 @@ async function writeWCResult(db, game, env, ctx) {
                 gameHash: computeGameHash(prompt),
                 max_tokens: 300,
                 sport: 'wc26',
+                // ask A0b: a finished game, by construction. writeWCResult is reached only for
+                // games the caller has already filtered to state 'final' and for stored
+                // wc_results rows rebuilt by the WC26 sweep, and the prompt above says RESULT.
+                // Dim 11 gets its fact from this flag (gameFromBriefJob).
+                isFinal: true,
                 home: homeName,
                 away: awayName,
                 homeScore,
@@ -5538,6 +5543,9 @@ async function handleV2Games(url, env, ctx, request = null) {
                                     gameHash:    computeGameHash(prompt),
                                     max_tokens:  300,
                                     sport:       'nhl',
+                                    // ask A0b: nhlFinals above is games.filter(g => g.state === 'final'),
+                                    // and adaptNhle maps only gameState FINAL or OFF to 'final'.
+                                    isFinal:     true,
                                     home, away, homeScore, awayScore,
                                     enqueuedAt:  Date.now(),
                                 });
@@ -20080,6 +20088,11 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
                         away,
                         homeScore:   homeScore ?? null,
                         awayScore:   awayScore ?? null,
+                        // ask A0b: this route's contract is a completion event. Its one production
+                        // caller, GameDO, fires it once at the state:final transition (the
+                        // `archived` flag); every other caller in the repo is a one-shot dispatch
+                        // script posting a completed (synthetic or real) result.
+                        isFinal:     true,
                         enqueuedAt:  Date.now(),
                         source:      'completion-trigger',
                     });
