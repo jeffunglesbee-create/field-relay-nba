@@ -2,14 +2,16 @@
  * gio-nhl.js — the NHL-native adapter of the GIO: what api-web.nhle.com says about a game, in the GIO's field shapes, with no ESPN id and no ESPN summary.
  *
  * Source: two documents per game, `GET /v1/gamecenter/{id}/landing` and `GET /v1/gamecenter/{id}/right-rail`. The field paths and their values were read from real
- * bodies on 2026-12-15 (outbox/fixture-nhl-gio-native-20261215T181654Z.json: five finals including an overtime and a shootout final, and one not-started game; a game IN PLAY was
- * not captured, so the live shape is UNVERIFIED and every extractor below returns null for a key it does not find rather than a default). Only the fields found there are read.
+ * bodies on 2026-12-15 (outbox/fixture-nhl-gio-native-20261215T181654Z.json: five finals including an overtime and a shootout final, and one not-started game). One game IN PLAY was
+ * captured on 2026-12-17 (outbox/fixture-nhl-gio-native-20261217T014827Z.json: NYR at PHI, LIVE, period 2): in play the landing carries `summary.threeStars` as the empty list and the
+ * right-rail `linescore.byPeriod` holds the periods played so far, the one in progress included; the rows IP0-IP7 of scripts/check-gio-v1.mjs read that capture. No game in CRIT has been
+ * captured, and what a CRIT, an overtime or a shootout game in play holds is UNVERIFIED. Every extractor below returns null for a key it does not find rather than a default. Only the fields found there are read.
  * The NHL documents carry no market, no injuries, no venue state and no indoor flag, and this module does not invent them.
  *
  * What is read, and from where:
  *   venue.name / venue.city     landing `venue.default`, `venueLocation.default` (a city; no state)
  *   broadcast.streams           landing `tvBroadcasts[]`, the entries whose `countryCode` is US (the list also carries CA entries)
- *   leaders                     landing `summary.threeStars[]`, present for a FINAL game only (absent in the not-started body)
+ *   leaders                     landing `summary.threeStars[]`: named for a FINAL game, the empty list in play, absent in the not-started body
  *   competitors.*.linescores    right-rail `linescore.byPeriod[]`, one number per period (the shootout period carries the winner's deciding goal, as the NHL publishes it)
  *   context.seasonSeriesSummary right-rail `seasonSeriesWins.{awayTeamWins,homeTeamWins}`, worded like ESPN's own series text ("SJ leads series 2-0", "Series tied 1-1")
  *
