@@ -26,8 +26,8 @@ const M = [
   ['V9 the guard always names it', V, "guardNamesIt: liveFile !== '' && typeof guardText === 'string' && guardText.includes(liveFile)", 'guardNamesIt: true', 'a capture is asserted by a guard that never heard of it'],
   ['V10 a game with no venue is readable', V, "if (name && typeof name.name === 'string' && name.name.length > 0) readable++", 'readable++', 'an in-play document the adapter reads nothing from passes'],
   ['V11 any extension is a capture', V, String.raw`native-\d{8}T\d{6}Z\.json$/`, String.raw`native-\d{8}T\d{6}Z\.\w+$/`, 'the .txt beside each capture is parsed as one'],
-  ['V13 PASS no longer says to remove the schedule', V, 'has done its job and its two cron lines can be removed', 'has done its job', 'a schedule that outlives its purpose'],
-  ['V14 the capture workflow loses its schedule', CAP, "cron: '15 1,3 * 10-12,1-6 *'", "cron: '15 1,3 * * *'", 'the unblocking event is not scheduled for the season it can happen in'],
+  ['V13 PASS no longer says the schedule is gone', V, 'has done its job and its schedule was removed on 2026-12-18, so the workflow is dispatch-only', 'has done its job', 'a PASS that says nothing of the schedule it retired'],
+  ['V14 the capture workflow gets its schedule back', CAP, 'on:\n  workflow_dispatch:\n', "on:\n  workflow_dispatch:\n  schedule:\n    - cron: '15 1,3 * * *'\n", 'a schedule that outlives its purpose spends runs for nothing'],
   ['V12 a game that is not in play counts', V, 'if (!L || !NHL_IN_PLAY.includes(L.gameState)) continue', 'if (!L) continue', 'a finished game is read as one in play'],
   // the executor
   ['E1 the check count is not raised', X, 'const EXPECTED_CHECKS = 21;', 'const EXPECTED_CHECKS = 20;', 'all_passed can be true with check 21 unaccounted for'],

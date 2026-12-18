@@ -8,12 +8,10 @@ name: NHL GIO fixture capture
 # SCHEDULE (2026-12-15): twice a night in the NHL season, as `--when-live`. The in-play shape is a STAGED item (docs/CC-CMD-2026-12-14-v2-gio-route.md section 9, verifier nhl_gio_live_shape, check 21 of
 # scripts/verify-staged-items.mjs) and its unblocking event is a capture made while a game is in play, which nobody can be relied on to dispatch at 01:15 UTC. A scheduled run reads the scoreboard once and
 # writes nothing on a night with no game in play; it reads no network once a capture of a game in play is on file; and when it does capture it commits the evidence like a dispatch. The times are when an
-# Eastern game is in its second period (01:15 UTC) and a Pacific one is (03:15 UTC). Once nhl_gio_live_shape reads PASS the schedule has done its job and its two cron lines can be removed.
+# Eastern game is in its second period (01:15 UTC) and a Pacific one is (03:15 UTC). REMOVED 2026-12-18 on the owner's order: nhl_gio_live_shape read PASS in outbox/staged-verification-20261217T122147Z.json, decided by outbox/fixture-nhl-gio-native-20261217T014827Z.json (captured by run 49953633676 at 01:48Z, one game in play), so the schedule had done its job. The workflow is now dispatch-only. The `--when-live` branch below fires only for a `schedule` event, so a dispatch does not take it.
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '15 1,3 * 10-12,1-6 *'
 
 permissions:
   contents: write
