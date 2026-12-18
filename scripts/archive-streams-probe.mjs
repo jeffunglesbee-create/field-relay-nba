@@ -56,15 +56,28 @@ export const classify = (row, boards) => {
   return 'eventNotOnBoard';
 };
 
+/** Whether the PRE-GAME SEED would have written a value for this competition: it reads `comp.broadcasts` names only (src/index.js `gameMeta`), never `geoBroadcasts`. A game that lists only in
+ *  `geoBroadcasts` is on ESPN's board with a broadcast and still gets `streams` null from the seed. Pure. */
+export const seedWouldWrite = (comp) => (Array.isArray(comp?.broadcasts) ? comp.broadcasts : []).flatMap((b) => (Array.isArray(b?.names) ? b.names : [])).filter(Boolean).length > 0;
+
+/** The competition a row's event is, from the boards (day first, then the next), or null. Pure. */
+export const competitionOf = (row, boards) => {
+  const id = row.espn_event_id == null ? '' : String(row.espn_event_id).trim();
+  if (!id) return null;
+  for (const b of boards) if (b.has(id)) return b.get(id);
+  return null;
+};
+
 /** Counts per label, split by seeded (opening_odds present) or not. `classified`: [{ label, seeded, cls }]. Pure. */
 export const tally = (classified) => {
   const out = {};
-  for (const { label, seeded, cls } of classified) {
-    const t = (out[label] ??= { asked: 0, seeded: 0, unseeded: 0, ...Object.fromEntries(CLASSES.map((c) => [c, 0])), ...Object.fromEntries(CLASSES.map((c) => [`${c}Seeded`, 0])) });
+  for (const { label, seeded, cls, seedVisible } of classified) {
+    const t = (out[label] ??= { asked: 0, seeded: 0, unseeded: 0, ...Object.fromEntries(CLASSES.map((c) => [c, 0])), ...Object.fromEntries(CLASSES.map((c) => [`${c}Seeded`, 0])), withBroadcastFieldTheSeedReads: 0, withGeoBroadcastsOnly: 0 });
     t.asked++;
     t[seeded ? 'seeded' : 'unseeded']++;
     t[cls]++;
     if (seeded) t[`${cls}Seeded`]++;
+    if (cls === 'eventWithBroadcast') t[seedVisible ? 'withBroadcastFieldTheSeedReads' : 'withGeoBroadcastsOnly']++;
   }
   return out;
 };
@@ -90,11 +103,20 @@ const selfTest = () => {
   eq('nextDay across a month', nextDay('2026-11-30'), '2026-12-01');
   const t = tally([{ label: 'NHL', seeded: true, cls: 'eventWithBroadcast' }, { label: 'NHL', seeded: false, cls: 'eventNotOnBoard' }, { label: 'NHL', seeded: false, cls: 'eventNotOnBoard' }]);
   eq('tally counts asked, seeded, unseeded and the class', [t.NHL.asked, t.NHL.seeded, t.NHL.unseeded, t.NHL.eventWithBroadcast, t.NHL.eventNotOnBoard, t.NHL.eventWithBroadcastSeeded, t.NHL.eventNotOnBoardSeeded], [3, 1, 2, 1, 2, 1, 0]);
+  eq('the seed reads broadcasts names', seedWouldWrite({ broadcasts: [{ names: ['X'] }] }), true);
+  eq('the seed does not read geoBroadcasts', seedWouldWrite({ geoBroadcasts: [{ media: { shortName: 'X' } }] }), false);
+  eq('empty names: the seed writes nothing', seedWouldWrite({ broadcasts: [{ names: [] }] }), false);
+  eq('no competition: the seed writes nothing', seedWouldWrite(null), false);
+  eq('the competition of a row is found on the next day', competitionOf({ espn_event_id: '7' }, [board, next]) === next.get('7'), true);
+  eq('no competition for a row with no id', competitionOf({ espn_event_id: null }, [board]), null);
+  const t2 = tally([{ label: 'A', seeded: true, cls: 'eventWithBroadcast', seedVisible: true }, { label: 'A', seeded: true, cls: 'eventWithBroadcast', seedVisible: false }, { label: 'A', seeded: false, cls: 'eventNoBroadcast', seedVisible: false }]);
+  eq('the broadcasts the seed would miss are counted apart', [t2.A.withBroadcastFieldTheSeedReads, t2.A.withGeoBroadcastsOnly], [1, 1]);
   eq('the labels asked are the 17 the relay walks', Object.keys(ESPN_LABELS).length, 17);
   const wrong = [];
   const refuse = (name, got, want) => { if (JSON.stringify(got) === JSON.stringify(want)) wrong.push(name); };
   refuse('a row with no ESPN id counted as found', classify({ espn_event_id: null }, [board]), 'eventNoBroadcast');
   refuse('an empty names list counted as a broadcast', listsBroadcast({ broadcasts: [{ names: [] }] }), true);
+  refuse('geoBroadcasts counted as read by the seed', seedWouldWrite({ geoBroadcasts: [{ media: { shortName: 'X' } }] }), true);
   refuse('the next day ignored', classify({ espn_event_id: '7' }, [board, next]), 'eventNotOnBoard');
   if (wrong.length) bad.push(`expectations that should have been refused were not: ${wrong.join('; ')}`);
   if (bad.length) { console.error('archive-streams-probe self-test FAILED:\n  ' + bad.join('\n  ')); process.exit(1); }
@@ -139,7 +161,7 @@ const run = async () => {
   for (const row of rows) {
     const [b1, b2] = [await board(row.sport, row.date), await board(row.sport, nextDay(row.date))];
     if (!b1.m || !b2.m) { boardFailures++; continue; }
-    classified.push({ label: row.sport, seeded: Number(row.seeded) === 1, cls: classify(row, [b1.m, b2.m]) });
+    classified.push({ label: row.sport, seeded: Number(row.seeded) === 1, cls: classify(row, [b1.m, b2.m]), seedVisible: seedWouldWrite(competitionOf(row, [b1.m, b2.m])) });
   }
   const t = tally(classified);
   const artifact = {
@@ -151,7 +173,7 @@ const run = async () => {
   fs.mkdirSync('outbox', { recursive: true });
   fs.writeFileSync('outbox/archive-streams-probe-latest.json', JSON.stringify(artifact, null, 1) + '\n');
   console.log(artifact.coverage);
-  for (const [l, v] of Object.entries(t)) console.log(`${l}: asked ${v.asked} (seeded ${v.seeded}, unseeded ${v.unseeded}); no ESPN id ${v.noEspnId}, not on board ${v.eventNotOnBoard}, on board with no broadcast ${v.eventNoBroadcast}, on board WITH a broadcast ${v.eventWithBroadcast}`);
+  for (const [l, v] of Object.entries(t)) console.log(`${l}: asked ${v.asked} (seeded ${v.seeded}, unseeded ${v.unseeded}); no ESPN id ${v.noEspnId}, not on board ${v.eventNotOnBoard}, on board with no broadcast ${v.eventNoBroadcast}, on board WITH a broadcast ${v.eventWithBroadcast} (in the field the seed reads ${v.withBroadcastFieldTheSeedReads}, in geoBroadcasts only ${v.withGeoBroadcastsOnly})`);
   console.log(`not asked: ${notAsked.map((r) => `${r.sport} ${r.n}`).join(', ') || 'none'}`);
   process.exit(boardFailures === 0 ? 0 : 1);
 };

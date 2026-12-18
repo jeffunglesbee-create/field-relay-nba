@@ -17,12 +17,15 @@ const MUTANTS = [
   ['an event id not read as a string', "[String(e.id), e.competitions?.[0] ?? null]", "[e.id, e.competitions?.[0] ?? null]"],
   ['an event without an id kept', "filter((e) => e?.id != null)", "filter((e) => e)"],
   ['a row with no ESPN id looked up anyway', "if (!id) return 'noEspnId';", ""],
-  ['a blank id not trimmed', "String(row.espn_event_id).trim()", "String(row.espn_event_id)"],
+  ['a blank id not trimmed', "String(row.espn_event_id).trim();\n  if (!id) return 'noEspnId';", "String(row.espn_event_id);\n  if (!id) return 'noEspnId';"],
   ['the next day ignored', "for (const b of boards) {", "for (const b of boards.slice(0, 1)) {"],
   ['a found event with no broadcast called a broadcast', "listsBroadcast(b.get(id)) ? 'eventWithBroadcast' : 'eventNoBroadcast'", "'eventWithBroadcast'"],
   ['seeded rows not split out', "if (seeded) t[`${cls}Seeded`]++;", ""],
   ['asked not counted', "t.asked++;", ""],
   ['a month boundary lost in nextDay', "+ 86400000).toISOString()", "+ 86400000 * 0).toISOString()"],
+  ['the seed credited with geoBroadcasts', "(Array.isArray(comp?.broadcasts) ? comp.broadcasts : []).flatMap", "(Array.isArray(comp?.geoBroadcasts) ? comp.geoBroadcasts : []).flatMap"],
+  ['an empty seed value counted', ".filter(Boolean).length > 0;", ".length > -1;"],
+  ['geo-only games counted as seed-readable', "t[seedVisible ? 'withBroadcastFieldTheSeedReads' : 'withGeoBroadcastsOnly']++;", "t.withBroadcastFieldTheSeedReads++;"],
   ['a label dropped from the walk', "'FA Cup': ['soccer', 'eng.fa'],", ""],
 ];
 let caught = 0;
