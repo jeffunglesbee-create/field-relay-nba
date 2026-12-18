@@ -46,3 +46,22 @@ Neither is a regression from the A3 work: the first file was added by `547d46e` 
 ## One thing to know
 
 Another session was active in this repository while this was done (`eaf9165`, `cbacf4e`, `bbf6869` landed during it). The edits above touch only the lines named and were rebased over its commits. If that session edits the same status lines or the same workflow steps, its change wins on conflict and the check will say so.
+
+## Read, 2026-12-18 22:35Z: the guards run on the pushed commit
+
+`Repo guards` run 50395957965, head `f310ee1`, started 21:50Z and concluded **failure** at 22:35Z. `gh api .../actions/runs/50395957965/jobs`:
+
+| step | result |
+|---|---|
+| 10 `every push-retry loop verifies the push landed` | success |
+| 83 `CC-CMD status lines are greppable and consistent` | success |
+| 93 `the figure-window record is insert-only and wired, and the prompt's leaders line did not move` | success |
+| **74 `No absence-collapse site appears beyond the baseline`** | **failure** |
+
+Step 74 is a third red step, and it is not one of the two this file names. The done condition above ("success, or fails only on a step this file does not name") is met, and the step is reported here rather than set aside.
+
+- `bash scripts/absence-collapse-ratchet.sh` on `f310ee1`: `RATCHET FAILED: field-relay-nba flagged [|| []] 199 > baseline 198`, naming `scripts/backfill-archive-streams.mjs` and `scripts/mutate-bsd-history-context.mjs`.
+- The same script on `72058c3` (a scratch worktree): `ratchet OK`. Step 74 also passed in run 50384807846 on that head.
+- `git diff 72058c3..f310ee1`, added lines containing `|| []`: 3 in `scripts/backfill-archive-streams.mjs` and 1 in `scripts/mutate-backfill-archive-streams.mjs`; none in any file the A3 or guards commits touch. Both files were added by another session's commits (`bbf6869`, 2026-12-18 19:44Z, and `dd7f7bb`).
+- **Not established:** why the ratchet also names `scripts/mutate-bsd-history-context.mjs`, which has been unchanged since 2026-12-14 and was green at `72058c3`. The count rose by one while the output names two sites, so one name may be an identity mismatch in the ratchet's site key. Not investigated further here.
+- **Not done:** the repair. It is a change to that session's scripts (the chain `r.body?.results || r.body?.data || r.body?.broadcasts || []` is three levels, which Rule 76 treats as a contract problem) or an accepted baseline bump, which the ratchet's own header calls a reviewable commit. Both belong to the owner and to that session.
