@@ -59,6 +59,9 @@ export const summaryNames = (body) => {
   return names;
 };
 
+/** The rows of BSD's broadcast body: the body itself when it is an array, its `results` when that is an array, otherwise null. null is NOT an empty list: a body of an unknown shape is a failed read, never "no listing". Pure. */
+export const bsdRowsOf = (body) => (Array.isArray(body) ? body : (Array.isArray(body?.results) ? body.results : null));
+
 /** US-territory channel names from BSD's broadcast rows, de-duplicated in first-seen order; and the territory-stated rate. A row with no stated territory is never counted as US. Pure. */
 export const bsdUsNames = (rows) => {
   const list = Array.isArray(rows) ? rows : [];
@@ -122,6 +125,11 @@ const selfTest = () => {
   eq('summary: header broadcasts with media.shortName', summaryNames({ header: { competitions: [{ broadcasts: [{ media: { shortName: 'Y' } }] }] } }), ['Y']);
   eq('summary: nothing listed', summaryNames({ header: { competitions: [{}] } }), []);
   eq('summary: a non-array is ignored', summaryNames({ broadcasts: 'x' }), []);
+  eq('a bare array is the rows', bsdRowsOf([1, 2]), [1, 2]);
+  eq('results is the rows', bsdRowsOf({ results: [3] }), [3]);
+  eq('an empty results is an empty list, not a failure', bsdRowsOf({ results: [] }), []);
+  eq('an unknown shape is null, not an empty list', bsdRowsOf({ data: [1] }), null);
+  eq('a null body is null', bsdRowsOf(null), null);
   const rows = [{ country_code: 'US', channel_name: 'CBS Sports Network' }, { country_code: 'GB', channel_name: 'Sky' }, { country_code: 'US', channel_name: 'CBS Sports Network' }, { country_code: null, channel_name: 'Mystery' }, { country_code: 'US', channel_name: 'Paramount+' }];
   eq('only US rows, de-duplicated, in order', bsdUsNames(rows).names, ['CBS Sports Network', 'Paramount+']);
   eq('a row with no stated territory is not US and not counted as stated', [bsdUsNames(rows).stated, bsdUsNames(rows).total], [4, 5]);
@@ -153,6 +161,7 @@ const selfTest = () => {
   const wrong = [];
   const refuse = (name, got, want) => { if (JSON.stringify(got) === JSON.stringify(want)) wrong.push(name); };
   refuse('fills counted as rows left', leftOf({ 'filled:espn-board': 5, 'unfillable:x': 2 }), 7);
+  refuse('an unknown shape read as an empty list', bsdRowsOf({ data: [1] }), []);
   refuse('a non-US row used', bsdUsNames(rows).names, ['CBS Sports Network', 'Sky', 'Paramount+']);
   refuse('an unstated territory counted as stated', bsdUsNames(rows).stated, 5);
   refuse('a changed-nothing write called filled', disposition({ value: 'X', tier: 't', learned: L({}), apply: true, changes: 0 }).kind, 'filled');
@@ -220,7 +229,7 @@ const run = async () => {
         learned.bsdTried = true;
         const r = await bsdRows(String(row.bsd_event_id).trim());
         if (r.status !== 200) learned.bsdFailed = true;
-        else { const us = bsdUsNames(Array.isArray(r.body) ? r.body : (r.body?.results || r.body?.data || r.body?.broadcasts || [])); learned.bsdTotal = us.total; learned.bsdStated = us.stated; value = streamsFromBroadcasts(us.names); if (value) tier = 'bsd'; }
+        else { const list = bsdRowsOf(r.body); if (list === null) learned.bsdFailed = true; else { const us = bsdUsNames(list); learned.bsdTotal = us.total; learned.bsdStated = us.stated; value = streamsFromBroadcasts(us.names); if (value) tier = 'bsd'; } }
       }
     }
     let changes = null;

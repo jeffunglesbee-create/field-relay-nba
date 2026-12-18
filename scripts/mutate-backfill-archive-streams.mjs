@@ -10,6 +10,8 @@ const SRC = join(HERE, 'backfill-archive-streams.mjs');
 const COPY = join(HERE, '.mutant-backfill-archive-streams.mjs');
 const text = readFileSync(SRC, 'utf8');
 const MUTANTS = [
+  ['an unknown BSD shape read as no listing', "(Array.isArray(body?.results) ? body.results : null)", "(Array.isArray(body?.results) ? body.results : [])"],
+  ['results ignored', "Array.isArray(body) ? body : (Array.isArray(body?.results)", "Array.isArray(body) ? body : (false"],
   ['a non-US BSD row used', "if (r?.country_code === 'US' &&", "if ("],
   ['an unstated territory counted as stated', "typeof r?.country_code === 'string' && r.country_code.trim() !== ''", "true"],
   ['BSD duplicates kept', "&& !names.includes(r.channel_name.trim())", ""],
