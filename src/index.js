@@ -160,6 +160,7 @@ import { relayFetch, relayFetchKV, relayFetchAwaited } from './cache-helpers.js'
 import { cbbdBoard } from './cbbd.js';
 import { cfbdBoard } from './cfbd.js';
 import { ensureCbbTable, planCbbDay, readHeldCbb, writeCbbPlan, cbbRowsForDate } from './cbb-archive.js';
+import { streamsFromBroadcasts, fillBlankStreams } from './archive-streams.js';
 import { drawPriceFrom, spreadFrom } from './odds-shape.js';
 import { summariseGolfTeeTimes, teeTimeRound } from './golf-tee-times.js';
 import { golfRoundLine, regularToPar, golfPlayoffFrom } from './golf-round-line.js';
@@ -9276,6 +9277,9 @@ async function handleJournalismCycle(env, opts = {}) {
             // later ticks) -- it must compute went_to_ot itself, the same
             // way GameDO does, or the field is permanently stuck at NULL.
             went_to_ot: computeWentToOT(gm.league, gm.periodNum),
+            // CC-CMD-2026-12-18-archive-streams-gap Task 2: this path wrote no `streams` although gm.broadcasts is already in gameMeta, so a game first archived at its end (no pre-game seed)
+            // kept `streams` null for good. /archive/game's COALESCE(excluded.streams, streams) means a null here cannot erase a value, and a listed one fills a blank.
+            streams: streamsFromBroadcasts(gm.broadcasts),
           }),
         }).catch((e) => { console.error("[ARCHIVE-CATCHUP] archive write failed, will retry next cycle:", e.message); });
         _catchupFilled++;
@@ -9287,6 +9291,12 @@ async function handleJournalismCycle(env, opts = {}) {
     if (_catchupFilled > 0) {
       console.log(`[ARCHIVE-CATCHUP] ${_catchupFilled} finals gap-filled`);
     }
+    // CC-CMD-2026-12-18-archive-streams-gap Task 2: a row that already exists (seeded before ESPN listed its broadcast, or finalised by GameDO, which never reaches the catch-up)
+    // keeps a blank `streams` for good, because the seed skips an existing row. This fills a BLANK one only; the guard is in the SQL (src/archive-streams.js).
+    try {
+      const _streams = await fillBlankStreams(env, gameMeta, dateKey);
+      if (_streams.filled > 0 || _streams.errors > 0) console.log(`[ARCHIVE-STREAMS] ${JSON.stringify(_streams)}`);
+    } catch (e) { console.error("[ARCHIVE-STREAMS] step failed:", e.message); /* an archive streams failure must never block the journalism cycle (Rule 5) */ }
   } catch (e) { console.error("[ARCHIVE-CATCHUP] league fetch / catch-up setup failed:", e.message); /* league fetch / catch-up setup failure must never block WC morning-brief or slate-brief paths below */ }
 
   // ── AFLW archive seed (docs/CC-CMD-2026-11-22-aflw-live-source.md, Task 3) ─────────────────────
