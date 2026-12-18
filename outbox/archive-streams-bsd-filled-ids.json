@@ -1,0 +1,285 @@
+{
+ "source": "apply run 50393469962, commit eaf9165f: rows filled by the bsd tier before the first-page-only finding",
+ "rows": [
+  {
+   "id": "UEFA Europa League Qualifying_2026-08-20_kairatalmaty_anderlecht",
+   "tbl": "regular_season_games",
+   "label": "UEFA Europa League Qualifying"
+  },
+  {
+   "id": "Ligue 1_2026-08-22_lens_auxerre",
+   "tbl": "regular_season_games",
+   "label": "Ligue 1"
+  },
+  {
+   "id": "Ligue 1_2026-08-22_troyes_parisfc",
+   "tbl": "regular_season_games",
+   "label": "Ligue 1"
+  },
+  {
+   "id": "Ligue 1_2026-08-23_angers_lille",
+   "tbl": "regular_season_games",
+   "label": "Ligue 1"
+  },
+  {
+   "id": "Ligue 1_2026-08-23_lehavreac_monaco",
+   "tbl": "regular_season_games",
+   "label": "Ligue 1"
+  },
+  {
+   "id": "UEFA Champions League Qualifying_2026-08-25_lasklinz_celtic",
+   "tbl": "regular_season_games",
+   "label": "UEFA Champions League Qualifying"
+  },
+  {
+   "id": "Ligue 1_2026-08-28_lille_psg",
+   "tbl": "regular_season_games",
+   "label": "Ligue 1"
+  },
+  {
+   "id": "Ligue 1_2026-08-29_brest_toulouse",
+   "tbl": "regular_season_games",
+   "label": "Ligue 1"
+  },
+  {
+   "id": "Ligue 1_2026-09-05_e401876473",
+   "tbl": "regular_season_games",
+   "label": "Ligue 1"
+  },
+  {
+   "id": "Ligue 1_2026-09-05_e401876474",
+   "tbl": "regular_season_games",
+   "label": "Ligue 1"
+  },
+  {
+   "id": "Ligue 1_2026-09-11_e401876459",
+   "tbl": "regular_season_games",
+   "label": "Ligue 1"
+  },
+  {
+   "id": "Ligue 1_2026-09-12_e401876458",
+   "tbl": "regular_season_games",
+   "label": "Ligue 1"
+  },
+  {
+   "id": "EFL Cup_2026-09-15_e401914284",
+   "tbl": "regular_season_games",
+   "label": "EFL Cup"
+  },
+  {
+   "id": "Ligue 1_2026-09-19_e401876457",
+   "tbl": "regular_season_games",
+   "label": "Ligue 1"
+  },
+  {
+   "id": "Ligue 1_2026-09-19_e401876455",
+   "tbl": "regular_season_games",
+   "label": "Ligue 1"
+  },
+  {
+   "id": "Ligue 1_2026-09-19_e401876450",
+   "tbl": "regular_season_games",
+   "label": "Ligue 1"
+  },
+  {
+   "id": "Ligue 1_2026-10-10_e401876444",
+   "tbl": "regular_season_games",
+   "label": "Ligue 1"
+  },
+  {
+   "id": "Ligue 1_2026-10-10_e401876448",
+   "tbl": "regular_season_games",
+   "label": "Ligue 1"
+  },
+  {
+   "id": "Ligue 1_2026-10-10_e401876445",
+   "tbl": "regular_season_games",
+   "label": "Ligue 1"
+  },
+  {
+   "id": "EFL Championship_2026-10-13_e401880231",
+   "tbl": "regular_season_games",
+   "label": "EFL Championship"
+  },
+  {
+   "id": "EFL Championship_2026-10-13_e401880230",
+   "tbl": "regular_season_games",
+   "label": "EFL Championship"
+  },
+  {
+   "id": "EFL Championship_2026-10-13_e401880229",
+   "tbl": "regular_season_games",
+   "label": "EFL Championship"
+  },
+  {
+   "id": "EFL Championship_2026-10-13_e401880228",
+   "tbl": "regular_season_games",
+   "label": "EFL Championship"
+  },
+  {
+   "id": "EFL Championship_2026-10-13_e401880232",
+   "tbl": "regular_season_games",
+   "label": "EFL Championship"
+  },
+  {
+   "id": "EFL Championship_2026-10-14_e401880221",
+   "tbl": "regular_season_games",
+   "label": "EFL Championship"
+  },
+  {
+   "id": "Ligue 1_2026-10-25_e401876429",
+   "tbl": "regular_season_games",
+   "label": "Ligue 1"
+  },
+  {
+   "id": "Ligue 1_2026-10-25_e401876430",
+   "tbl": "regular_season_games",
+   "label": "Ligue 1"
+  },
+  {
+   "id": "Ligue 1_2026-10-25_e401876424",
+   "tbl": "regular_season_games",
+   "label": "Ligue 1"
+  },
+  {
+   "id": "Ligue 1_2026-11-21_e401876403",
+   "tbl": "regular_season_games",
+   "label": "Ligue 1"
+  },
+  {
+   "id": "Ligue 1_2026-11-21_e401876402",
+   "tbl": "regular_season_games",
+   "label": "Ligue 1"
+  },
+  {
+   "id": "Ligue 1_2026-11-28_e401876391",
+   "tbl": "regular_season_games",
+   "label": "Ligue 1"
+  },
+  {
+   "id": "Ligue 1_2026-11-28_e401876390",
+   "tbl": "regular_season_games",
+   "label": "Ligue 1"
+  },
+  {
+   "id": "Ligue 1_2026-11-28_e401876388",
+   "tbl": "regular_season_games",
+   "label": "Ligue 1"
+  },
+  {
+   "id": "Ligue 1_2026-12-05_e401876385",
+   "tbl": "regular_season_games",
+   "label": "Ligue 1"
+  },
+  {
+   "id": "Ligue 1_2026-12-05_e401876381",
+   "tbl": "regular_season_games",
+   "label": "Ligue 1"
+  },
+  {
+   "id": "Ligue 1_2026-12-05_e401876379",
+   "tbl": "regular_season_games",
+   "label": "Ligue 1"
+  },
+  {
+   "id": "Ligue 1_2026-12-06_e401876380",
+   "tbl": "regular_season_games",
+   "label": "Ligue 1"
+  },
+  {
+   "id": "Ligue 1_2026-12-12_e401876376",
+   "tbl": "regular_season_games",
+   "label": "Ligue 1"
+  },
+  {
+   "id": "Ligue 1_2026-12-12_e401876374",
+   "tbl": "regular_season_games",
+   "label": "Ligue 1"
+  },
+  {
+   "id": "Ligue 1_2026-12-12_e401876373",
+   "tbl": "regular_season_games",
+   "label": "Ligue 1"
+  },
+  {
+   "id": "EFL Championship_2026-12-12_e401880098",
+   "tbl": "regular_season_games",
+   "label": "EFL Championship"
+  },
+  {
+   "id": "EFL Championship_2026-12-12_e401880097",
+   "tbl": "regular_season_games",
+   "label": "EFL Championship"
+  },
+  {
+   "id": "Ligue 1_2026-12-13_e401876369",
+   "tbl": "regular_season_games",
+   "label": "Ligue 1"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-07_roundonebestof3series_2026-11-21",
+   "tbl": "postseason_games",
+   "label": "MLS"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-05_roundonebestof3series_2026-11-22",
+   "tbl": "postseason_games",
+   "label": "MLS"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-06_roundonebestof3series_2026-11-28",
+   "tbl": "postseason_games",
+   "label": "MLS"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-07_roundonebestof3series_2026-11-28",
+   "tbl": "postseason_games",
+   "label": "MLS"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-08_roundonebestof3series_2026-11-28",
+   "tbl": "postseason_games",
+   "label": "MLS"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-05_roundonebestof3series_2026-11-28",
+   "tbl": "postseason_games",
+   "label": "MLS"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-02_roundonebestof3series_2026-11-28",
+   "tbl": "postseason_games",
+   "label": "MLS"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-01_roundonebestof3series_2026-11-28",
+   "tbl": "postseason_games",
+   "label": "MLS"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-03_roundonebestof3series_2026-11-29",
+   "tbl": "postseason_games",
+   "label": "MLS"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-04_roundonebestof3series_2026-11-29",
+   "tbl": "postseason_games",
+   "label": "MLS"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-07_roundonebestof3series_2026-12-03",
+   "tbl": "postseason_games",
+   "label": "MLS"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-02_roundonebestof3series_2026-12-03",
+   "tbl": "postseason_games",
+   "label": "MLS"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-03_roundonebestof3series_2026-12-03",
+   "tbl": "postseason_games",
+   "label": "MLS"
+  }
+ ]
+}
