@@ -81,3 +81,12 @@ The owner approved removing the `|| []` chain in the archive-streams backfill (s
 **Done condition for step 74, not met yet:** the `Repo guards` run on the pushed commit has no failed step, or fails only on one not named here. The run that started at `4e5e828` is the other session's to read; I have not read it. Artifact: `gh api repos/jeffunglesbee-create/field-relay-nba/actions/runs/<id>/jobs --jq '[.jobs[].steps[]|select(.conclusion=="failure")|.name]'`.
 
 **A finding made while probing, not fixed (Rule 100: it was the premise under test, and it failed):** 4 of the 5 events returned fewer rows than `count` (50 of 121, 50 of 51, 50 of 122, 50 of 232; 46 of 46 for the fifth), so the backfill's BSD tier reads one page and computes `bsdTotal`, `bsdStated` and the US names over at most 50 rows. Added to the covering CC-CMD as section 8 of `docs/CC-CMD-2026-12-18-archive-streams-gap.md`, with the probe to rerun and a note that section 7's "14 where BSD lists no US channel" were decided on the first page. The fix changes the accounting and may need a relay route change, so it is the owner's.
+
+## Step 83 came back, 2026-12-18 ~23:20Z (owner: "Yes" to putting PARTIAL ahead of the Status line)
+
+After the other session's later edit, `docs/CC-CMD-2026-12-18-archive-streams-gap.md` carried `**Status:** Task 1 BUILT and RUN (3a). ...`, which opens with a word outside the vocabulary, so `scripts/cc-cmd-status-check.mjs` failed its "every status opens with a word from the vocabulary" check. Measured on a clean checkout of origin's `521a0c3` (a scratch worktree, not my tree): `FAIL every status opens with a word from the vocabulary`, the file named, exit 1. The cause is not from my commits; the last edit to that line was the other session's.
+
+The fix is one word, `PARTIAL.`, put ahead of the other session's text and nothing else changed (Tasks 1 to 3 built and run, Task 4 not started, so the word is accurate). After: `PASS` on all 5 checks, `331 without, budget 331`, exit 0. The line is the owner's and that session's text; if it is rewritten to open with a vocabulary word, this prefix can go.
+
+Not read yet: the guards run on the pushed commit. Artifact when read: `gh api repos/jeffunglesbee-create/field-relay-nba/actions/runs/<id>/jobs --jq '[.jobs[].steps[]|select(.conclusion=="failure")|.name]'`.
+

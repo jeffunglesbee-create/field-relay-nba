@@ -2,7 +2,7 @@
 
 **Repo:** field-relay-nba (a writer fix and a backfill); the consumer is field-tonight (`docs/CC-CMD-2026-12-17-picks-persistence-priority-backfill.md`, task B, whose census and MLB fill measured the gap).
 **Type:** B (bug in a writer) plus a data backfill.
-**Status:** Task 1 BUILT and RUN (3a). Task 2 BUILT, deployed by a dispatch of `deploy.yml` (section 7). Task 3 BUILT and RUN (section 7): 708 rows filled, 1,808 accounted for with the source named. Task 4 is field-tonight's task D, not started.
+**Status:** PARTIAL. Task 1 BUILT and RUN (3a). Task 2 BUILT, deployed by a dispatch of `deploy.yml` (section 7). Task 3 BUILT and RUN (section 7): 708 rows filled, 1,808 accounted for with the source named. Task 4 is field-tonight's task D, not started.
 
 ## 0. BUILD-ON-A
 
