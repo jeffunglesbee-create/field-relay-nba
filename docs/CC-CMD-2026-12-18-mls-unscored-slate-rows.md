@@ -10,6 +10,8 @@ Searched `docs/` by content (`-mls-`, `MLS_`, `mls` id, `unscored`): no CC-CMD n
 - Their ids are `2026-09-04-mls-van-stl`, not the `MLS_2026-09-04_e761770` shape the ESPN walk writes. They carry opening odds and no start time.
 - 2026-09-04: 15 rows of the first shape, none scored, none with streams, beside ONE row of the second shape (`NYCFC v Nashville`, scored 0-0, with streams and a start time). The other 14 fixtures of that slate have no scored row in the table that day.
 
+- Across BOTH tables the archive-streams probe (run 50366162137) found **600 of 608** null-streams MLS rows with no ESPN id.
+
 ## 2. Premises, each with the one command that tests it (Rule 100)
 | premise | command | state |
 |---|---|---|
