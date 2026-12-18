@@ -1,7 +1,7 @@
 # CC-CMD 2026-12-18: Archive rows no ESPN listing can fill: the separate sources, and who holds each
 
 **Repo:** field-relay-nba (the accounting) with field-tonight (two of the sources). **Type:** B.
-**Status:** FILED with `docs/CC-CMD-2026-12-18-archive-streams-gap.md` Task 3. Owner, 2026-12-18: "if a row can't be filled then a separate source must be used and accounted for in the build."
+**Status:** BUILT 2026-12-18 (results in section 6). FILED with `docs/CC-CMD-2026-12-18-archive-streams-gap.md` Task 3. Owner, 2026-12-18: "if a row can't be filled then a separate source must be used and accounted for in the build."
 
 ## 0. BUILD-ON-A
 The EFL tiers' broadcast listing is owned by field-tonight `docs/CC-CMD-2026-12-01-efl-streaming-listings.md` (Roku Golazo); this CC-CMD does not duplicate it, it names it as the source for those rows and says what the archive needs from it. The MLS rows without a game are `docs/CC-CMD-2026-12-18-mls-unscored-slate-rows.md`. The relay's BSD broadcasts route (`docs/CC-CMD-2026-10-10-bsd-broadcasts-territory.md`, DONE) is used as is, territory filter applied by the caller.
@@ -16,7 +16,7 @@ Every null-streams row in the window gets ONE disposition, and the run fails if 
 | EFL Championship 96, EFL Cup 39 | lists nothing for these | BSD first (all 223 and 49 have a BSD id); what BSD lists no US channel for stays with the Golazo CC-CMD | this build (tier 3), then the same CC-CMD |
 | Ligue 1 67 | lists nothing | BSD (all 67 have a BSD id) | this build (tier 3); what is left has no source identified |
 | UEFA qualifiers 79, UEFA main 11 | not asked (qualifier slugs unknown) / asked with ESPN's public slugs, unverified | BSD (every one has a BSD id) | this build (tier 3) |
-| NHL 52 (38 not on ESPN's board) | event not found by day | ESPN per-event summary by id (tier 2); the dry run says whether it answers | this build (tier 2); if it does not, the reason is named and no source is identified |
+| NHL 52 (38 not on ESPN's board) | event not found by day | MEASURED: ESPN's summary does not know them either; 39 rows have ids starting `nhl_` carrying NHL's own game id, and NHL's landing document (tier 2b) filled 38 | this build (tier 2b); 13 remain with ESPN ids and no NHL id |
 | FA Cup 45 | lists nothing | none identified | named in the accounting |
 | MLB 2 | not on the board | MLB statsapi (schedule broadcasts), which field-tonight already reads for a verdict | field-tonight picks-reconstruct-v2 |
 | MLS 600 (both tables) | no ESPN id | NOT filled: held back as unscored rows with no ESPN id | `CC-CMD-2026-12-18-mls-unscored-slate-rows.md` |
@@ -33,3 +33,9 @@ Every null-streams row in the window gets ONE disposition, and the run fails if 
 
 ## 4. Done condition
 After the apply run, `outbox/archive-streams-backfill-apply-latest.json` reads `sumsToRowsAsked: true` and `afterApply.equalsUnfilledAndHeldBackPerLabel: true`, and every label with rows left has a `nextSource` that names a document. Nothing is left as a bare null.
+
+## 5. Found while building: non-broadcast tokens in `streams`
+70 archive rows hold `resolveBundle:<KEY>` (EPL 26, WNBA 19, La Liga 10, MLS 10, Ligue 1 2, IPL 2, MLB 1; D1, 2026-12-18). The token is the CLIENT's bundle-table key (`jubilant-bassoon src/legacy/field.js` `resolveBundle`, which posts to `/archive/game`); the relay stores any string it is given. Premise to test before acting (Rule 100): that these rows come from the client's post and not from a relay path; command: `grep -n "resolveBundle" ~/jubilant-bassoon/src/legacy/field.js` and the `/archive/game` caller at lines 13869 and 13908. Not fixed here. Options for the owner: reject or null a value that starts `resolveBundle:` at `/archive/game` (Rule 60, the relay owns the contract) and clear the 70.
+
+## 6. Results (2026-12-18)
+The three added sources worked where the probe said they could: `espn-summary` filled 2 MLB rows that were not on the board, `bsd` filled 56 (Ligue 1 32, MLS 13, EFL Championship 8, EFL Cup 1, UEFA Champions League qualifying 1, Europa League qualifying 1), `nhl-landing` filled 38. What no source filled is named in section 2 and in the artifact; the UNTESTED candidates (NBA schedule document, aflapi, the CFL source) are the next ones to probe, each a one-command read on a runner before anything is built on it.
