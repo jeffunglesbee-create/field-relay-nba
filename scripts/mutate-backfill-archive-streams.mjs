@@ -12,6 +12,9 @@ const text = readFileSync(SRC, 'utf8');
 const MUTANTS = [
   ['an unknown BSD shape read as no listing', "(Array.isArray(body?.results) ? body.results : null)", "(Array.isArray(body?.results) ? body.results : [])"],
   ['results ignored', "Array.isArray(body) ? body : (Array.isArray(body?.results)", "Array.isArray(body) ? body : (false"],
+  ['a non-US NHL network used', "if (b?.countryCode === 'US' && typeof b.network", "if (typeof b.network"],
+  ['an NHL document with no list read as empty', "if (!Array.isArray(landing?.tvBroadcasts)) return null;", ""],
+  ['NHL failure not named', "if (learned.nhlFailed) return 'nhl-landing-failed';", ""],
   ['a non-US BSD row used', "if (r?.country_code === 'US' &&", "if ("],
   ['an unstated territory counted as stated', "typeof r?.country_code === 'string' && r.country_code.trim() !== ''", "true"],
   ['BSD duplicates kept', "&& !names.includes(r.channel_name.trim())", ""],
