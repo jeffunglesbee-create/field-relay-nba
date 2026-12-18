@@ -4,7 +4,7 @@
 **Branch:** `main` — commit directly, no feature branch, no PR
 **Target repo:** `jeffunglesbee-create/field-relay-nba` (producer)
 **Paired consumer doc:** `field-tonight/docs/CC-CMD-2026-12-17-picks-persistence-priority-backfill.md`
-**Status:** PART 3 HELD, PARTS 1 AND 2 NOT STARTED (2026-12-18). Held on an owner ruling, see "Hold, 2026-12-18" at the end. The paired consumer's priority exclusion (field > scout > deep, client side) is BUILT in field-tonight `5055278` and does not depend on this file.
+**Status:** PART 3 SUPERSEDED (owner ruling 2026-12-18, see "Decision, 2026-12-18" at the end: the picks are computed by the page and saved by a runner in field-tonight `outbox/picks/`, built the same day; nothing is computed or stored on the relay). PARTS 1 AND 2 NOT STARTED (2026-12-18); Part 4 (picks in editorials) HELD: it needs the relay to read picks, which now live in a git file. Held on an owner ruling, see "Hold, 2026-12-18" at the end. The paired consumer's priority exclusion (field > scout > deep, client side) is BUILT in field-tonight `5055278` and does not depend on this file.
 **Origin:** Owner, 2026-12-17: *"Let's make sure all the picks (field picks, scout picks and deep cuts) are being saved. Also the priority level is field, scout, deep, if a game is in a higher level, it can't be in a lower level."* + *"Is backfill available for all three? How can historical standings be sourced?"*
 
 ---
@@ -100,4 +100,12 @@ Read from this repo at HEAD `2383356e` on 2026-12-18, before any code:
 **Decision for the owner (nothing here changes until it is made):** (a) rule that picks may be computed and stored on the relay (then Part 3 proceeds, with the two-copy risk accepted or the F# logic compiled for the Worker); or (b) keep the relay to facts and persist the picks some other way, for example the page writing its own pick to the owner's storage; or (c) persist only what the relay already computes (`field_pick`) and leave scout and deep to the client.
 
 **What does not need that ruling:** Part 1 (a daily `standings_snapshot` writer) and Part 2 (historical standings from `regular_season_games`, `/nhl/v1/standings/{date}`, `/mlb-stats/standings`) are factual data, relay-permitted under Rule 47, and feed a consumer that already exists (`/context/date/{date}` queries `brief_type = 'standings_snapshot'`). They are unblocked and not started: each changes the `0 9 * * *` cron or adds a D1 writer, which Rule 39 asks to be mapped first.
+
+---
+
+## Decision, 2026-12-18
+
+Owner: "all three must be saved somewhere for later retrieval, computation should follow Claude's best recommendations." Recommendation taken: the page computes (the one implementation, field-tonight `src/Scout.fs` and `src/DeepCuts.fs`), a runner loads the deployed page and saves what each tier named to field-tonight `outbox/picks/<day>.json` (`picks-record.yml`, daily 10:20 UTC; first record PASS, run 50307841135). This relay is untouched: no scout_pick or deep_cuts computed or stored here (Rule 47), no write route. **Part 3 is therefore superseded and not built.** Field's Pick stays as it is (`runPhase9FieldPick`, unchanged).
+
+Not decided, so not built: **Part 4** (Jinx grading, Morning Report tags, the circadian preview and a per-game `field_picks` context provider reading `scout_pick` and `deep_cuts`) assumed the relay held the picks. It does not. If the owner wants those editorials to mention scout and deep picks, the relay would have to read the saved file (a GitHub raw fetch from the Worker) or the page would have to post it: both are a design choice for the owner. **Parts 1 and 2** (standings snapshots and standings as of a date) are unchanged: facts the relay may serve, unblocked, not started.
 
