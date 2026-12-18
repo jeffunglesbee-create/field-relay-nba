@@ -1,5 +1,13 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-18 (Repo guards, two red steps) — step 10 and step 83 were red on main before the A3 push; fixed on the owner's "yes to all, for all"; THE GUARDS RUN ON THE FIX IS NOT YET READ
+
+**Session doc:** outbox/cc-session-2026-12-18-guards-two-red-steps.md · **Branch:** main · no `src/**`, so no Worker deploy.
+
+- **Step 10** (every push-retry loop verifies the push landed): `archive-streams-probe.yml` and `archive-streams-backfill.yml` now fetch `origin/main` after the loop and fail unless `HEAD` is an ancestor of it. `check-push-lands.py` read 2 unguarded loops and now reads `all-guarded` (285 workflows, 36 loops); `mutate-push-lands.py` 6 of 6.
+- **Step 83** (CC-CMD status lines): three CC-CMDs filed 2026-12-18 had their status inline on the `**Repo:**` or `**Type:**` line, which the check cannot read; each is on its own line, word for word. `CC-CMD-2026-12-17-picks-persistence-priority-backfill.md` gains `OPEN.` ahead of the owner's ruling text, which is untouched. The check read 334 without a status against a budget of 331 and now reads 331.
+- **Not verified:** the guards run on the pushed commit. **Done condition:** its conclusion is success, or it fails only on a step the session doc does not name.
+
 ## SESSION CLOSE-OUT — 2026-12-18 (ask A3 stage 2, the relay side) — each game brief is recorded against the leaders its prompt carried, insert-only; BUILT LOCALLY, PUSH HELD, NOTHING LIVE
 
 **Session doc:** outbox/cc-session-2026-12-18-a3-stage2-relay.md; first production read: outbox/cc-session-2026-12-18-a3-stage2-relay-done-condition.md · **Branch:** main · code commit `b3507ac`, PUSHED with `72058c3` on the owner's yes and DEPLOYED (run 50384807358, success 21:31Z); the first read (21:33Z) is PARTIAL: the route is live and wrote 3 rows, `compared` is still 0 because no NBA or NHL job has been consumed since the deploy.
