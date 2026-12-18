@@ -2,7 +2,7 @@
 
 **Repo:** field-relay-nba (a writer fix and a backfill); the consumer is field-tonight (`docs/CC-CMD-2026-12-17-picks-persistence-priority-backfill.md`, task B, whose census and MLB fill measured the gap).
 **Type:** B (bug in a writer) plus a data backfill.
-**Status:** Task 1 BUILT and RUN (3a). Task 2 BUILT, deployed by a dispatch of `deploy.yml` (section 7). Task 3 BUILT and RUN (section 7): 708 rows filled, 1,808 accounted for with the source named. Task 4 is field-tonight's task D, not started.
+**Status:** PARTIAL. Task 1 BUILT and RUN (3a). Task 2 BUILT, deployed by a dispatch of `deploy.yml` (section 7). Task 3 BUILT and RUN (section 7): 708 rows filled, 1,808 accounted for with the source named. Task 4 is field-tonight's task D, not started.
 
 ## 0. BUILD-ON-A
 
@@ -87,3 +87,9 @@ What it settled (premises of section 3):
 **Found on the way, not touched.** 70 rows hold a non-broadcast token in `streams`: `resolveBundle:LIGUE_1` and the like (EPL 26, WNBA 19, La Liga 10, MLS 10, Ligue 1 2, IPL 2, MLB 1). The string is a key of the CLIENT's bundle table (`jubilant-bassoon src/legacy/field.js` `resolveBundle`), and the client posts to `/archive/game`; the relay stores what it is given. Not fixed here (touch-only; the client keeps its code). A fix belongs to the relay's contract (Rule 60: reject a bundle key) or the client's post; filed as section 5 of the alternate-sources CC-CMD.
 
 **Task 2 verified in production (2026-12-18).** `NBA_2026-12-18_e401910138` (Pistons v Cavaliers, seeded with null `streams`, ESPN listing a broadcast per the dry run at 21:49Z) was still null at 22:07Z and at 23:38Z, the minute the dispatched deploy finished, and held a value at the next read, 23:47Z (D1 SELECT). The row is the done-condition's case: a game whose row existed before ESPN listed its broadcast. The wider done condition (a full day's finals with no null where ESPN lists) is checked by re-running `archive-streams-probe.yml` for a past day.
+
+## 8. Finding, 2026-12-18: the BSD tier reads one page of at most 50 rows (BUILD-ON-A: added here, not filed again)
+
+Read 2026-12-18 ~22:50Z against the live relay, `GET /bsd/events/{id}/broadcasts`, for the first 5 distinct `bsd_event_id` on `/context/date/2026-12-18`: every answer is `{ "count": N, "results": [...] }` with no `next`, and **4 of 5 return fewer rows than `count`**: event 657222 returns 50 of 121, 210211 50 of 51, 213789 50 of 122, 214236 50 of 232; only 210213 is whole (46 of 46). The route forwards BSD's first page and the Task 3 backfill reads that page (`bsdRowsOf`, `bsdUsNames` in `scripts/backfill-archive-streams.mjs`), so `bsdTotal`, `bsdStated` and the US names are computed over the first 50 rows. A US row on a later page is not seen: such a game would be recorded `unfillable` (or `bsd-states-no-territory`) when BSD does list a US channel for it. Section 7's "14 where BSD lists no US channel" (MLS) were decided on that first page; they were not re-measured here. Whether BSD orders US rows first is not known.
+
+Not fixed here, because it changes the accounting and may need a relay route change (the route would have to follow BSD's paging, or state that it did not) and that is the owner's and this CC-CMD's call. A fix needs the backfill to read `count` and either fetch the rest or name the row `unfillable:bsd-first-page-only`. Probe, to rerun: `curl -s https://field-relay-nba.jeffunglesbee.workers.dev/bsd/events/657222/broadcasts | node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8"));console.log(d.count,d.results.length)'` prints `121 50` today.

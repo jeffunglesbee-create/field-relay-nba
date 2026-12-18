@@ -65,3 +65,28 @@ Step 74 is a third red step, and it is not one of the two this file names. The d
 - `git diff 72058c3..f310ee1`, added lines containing `|| []`: 3 in `scripts/backfill-archive-streams.mjs` and 1 in `scripts/mutate-backfill-archive-streams.mjs`; none in any file the A3 or guards commits touch. Both files were added by another session's commits (`bbf6869`, 2026-12-18 19:44Z, and `dd7f7bb`).
 - **Not established:** why the ratchet also names `scripts/mutate-bsd-history-context.mjs`, which has been unchanged since 2026-12-14 and was green at `72058c3`. The count rose by one while the output names two sites, so one name may be an identity mismatch in the ratchet's site key. Not investigated further here.
 - **Not done:** the repair. It is a change to that session's scripts (the chain `r.body?.results || r.body?.data || r.body?.broadcasts || []` is three levels, which Rule 76 treats as a contract problem) or an accepted baseline bump, which the ratchet's own header calls a reviewable commit. Both belong to the owner and to that session.
+
+## Step 74: repaired by another session before my fix could land, 2026-12-18 ~23:10Z (owner: "yes to both", then "Yes" to the push)
+
+The owner approved removing the `|| []` chain in the archive-streams backfill (step 74, `199 > 198`), and I built and committed that locally (`6fa0030`, `bsdRowsOf` throwing on any shape but `{ results }`). On the rebase before the push, the rebase stopped with a conflict in `scripts/backfill-archive-streams.mjs`: the session that owns the file had landed the same repair of the same site in `4e5e828` ("an unknown BSD body shape is a failed read, not an empty listing"), with the same function name and a different contract. Nothing of mine was pushed (the retry loop's `git push origin HEAD:main` ran while HEAD was origin's own commit, and the remote head read equal to origin's `521a0c3` afterwards).
+
+**Decision: my code commit was dropped (`git rebase --skip`), theirs stands.** Reason: theirs returns `null` for an unknown shape and the run records `bsd-upstream-failed` for that row, so the accounting still sums and the failure is a named disposition; mine would have stopped the whole run. A second `bsdRowsOf` under the same name would have been a duplicate working against a landed fix (BUILD-ON-A). Their version also accepts a bare array, which the live route does not return (probed 5 of 5, below), so it is wider than the contract, and that is theirs to tighten.
+
+| item | detail |
+|---|---|
+| step 74 on origin's code | `bash scripts/absence-collapse-ratchet.sh` on the rebased tree: `ratchet OK: no op in field-relay-nba rose above ... baseline`, with no change from me |
+| their checks, run by me on the rebased tree | `backfill-archive-streams --self-test` ok; `mutate-backfill-archive-streams.mjs`: `22 mutations: 22 caught, 0 not` |
+| the premise I tested first | `curl` on `/bsd/events/{id}/broadcasts` for 5 live events from `/context/date/2026-12-18` (657222, 210211, 210213, 213789, 214236): top-level keys `count,results` on 5 of 5, nothing under `data` or `broadcasts`, no bare array |
+
+**Done condition for step 74, not met yet:** the `Repo guards` run on the pushed commit has no failed step, or fails only on one not named here. The run that started at `4e5e828` is the other session's to read; I have not read it. Artifact: `gh api repos/jeffunglesbee-create/field-relay-nba/actions/runs/<id>/jobs --jq '[.jobs[].steps[]|select(.conclusion=="failure")|.name]'`.
+
+**A finding made while probing, not fixed (Rule 100: it was the premise under test, and it failed):** 4 of the 5 events returned fewer rows than `count` (50 of 121, 50 of 51, 50 of 122, 50 of 232; 46 of 46 for the fifth), so the backfill's BSD tier reads one page and computes `bsdTotal`, `bsdStated` and the US names over at most 50 rows. Added to the covering CC-CMD as section 8 of `docs/CC-CMD-2026-12-18-archive-streams-gap.md`, with the probe to rerun and a note that section 7's "14 where BSD lists no US channel" were decided on the first page. The fix changes the accounting and may need a relay route change, so it is the owner's.
+
+## Step 83 came back, 2026-12-18 ~23:20Z (owner: "Yes" to putting PARTIAL ahead of the Status line)
+
+After the other session's later edit, `docs/CC-CMD-2026-12-18-archive-streams-gap.md` carried `**Status:** Task 1 BUILT and RUN (3a). ...`, which opens with a word outside the vocabulary, so `scripts/cc-cmd-status-check.mjs` failed its "every status opens with a word from the vocabulary" check. Measured on a clean checkout of origin's `521a0c3` (a scratch worktree, not my tree): `FAIL every status opens with a word from the vocabulary`, the file named, exit 1. The cause is not from my commits; the last edit to that line was the other session's.
+
+The fix is one word, `PARTIAL.`, put ahead of the other session's text and nothing else changed (Tasks 1 to 3 built and run, Task 4 not started, so the word is accurate). After: `PASS` on all 5 checks, `331 without, budget 331`, exit 0. The line is the owner's and that session's text; if it is rewritten to open with a vocabulary word, this prefix can go.
+
+Not read yet: the guards run on the pushed commit. Artifact when read: `gh api repos/jeffunglesbee-create/field-relay-nba/actions/runs/<id>/jobs --jq '[.jobs[].steps[]|select(.conclusion=="failure")|.name]'`.
+
