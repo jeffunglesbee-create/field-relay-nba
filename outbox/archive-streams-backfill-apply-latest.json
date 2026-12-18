@@ -1,11 +1,11 @@
 {
- "generated_at": "2026-12-18T21:43:01.495Z",
+ "generated_at": "2026-12-18T23:02:23.985Z",
  "mode": "apply",
  "window": {
   "from": "2026-05-01",
   "to": "2026-12-17"
  },
- "coverage": "2516 of 2516 null-streams rows given a disposition; 0 without one; 670 write(s) attempted; 483 board read(s), 46 summary read(s), 308 BSD read(s)",
+ "coverage": "1846 of 1846 null-streams rows given a disposition; 0 without one; 38 write(s) attempted; 326 board read(s), 44 summary read(s), 252 BSD read(s)",
  "sumsToRowsAsked": true,
  "perLabel": {
   "AFL": {
@@ -14,53 +14,16 @@
     "unfillable:no-source-for-this-label": 74
    }
   },
-  "UEFA Champions League": {
-   "rows": 5,
-   "byDisposition": {
-    "filled:espn-board": 5
-   }
-  },
-  "UEFA Europa League": {
-   "rows": 3,
-   "byDisposition": {
-    "filled:espn-board": 3
-   }
-  },
-  "UEFA Europa Conference League": {
-   "rows": 3,
-   "byDisposition": {
-    "filled:espn-board": 3
-   }
-  },
-  "MLB": {
-   "rows": 295,
-   "byDisposition": {
-    "filled:espn-board": 293,
-    "filled:espn-summary": 2
-   }
-  },
   "CFL": {
    "rows": 53,
    "byDisposition": {
     "unfillable:no-source-for-this-label": 53
    }
   },
-  "FIFA World Cup": {
-   "rows": 92,
-   "byDisposition": {
-    "filled:espn-board": 92
-   }
-  },
   "golf": {
    "rows": 142,
    "byDisposition": {
     "unfillable:no-source-for-this-label": 142
-   }
-  },
-  "WNBA": {
-   "rows": 28,
-   "byDisposition": {
-    "filled:espn-board": 28
    }
   },
   "PGA Tour": {
@@ -76,45 +39,25 @@
    }
   },
   "MLS": {
-   "rows": 608,
+   "rows": 592,
    "byDisposition": {
     "heldBack:unscored-no-espn-id": 465,
-    "filled:espn-board": 3,
     "unfillable:espn-event-not-found-board-or-summary": 5,
     "unfillable:no-espn-id": 108,
-    "unfillable:espn-lists-none-and-bsd-lists-no-us-channel": 14,
-    "filled:bsd": 13
+    "unfillable:espn-lists-none-and-bsd-lists-no-us-channel": 14
    }
   },
   "EFL Cup": {
-   "rows": 49,
+   "rows": 38,
    "byDisposition": {
-    "filled:espn-board": 10,
     "unfillable:espn-lists-none-and-bsd-lists-no-us-channel": 33,
-    "unfillable:espn-lists-none-and-bsd-has-no-listing": 5,
-    "filled:bsd": 1
-   }
-  },
-  "NFL": {
-   "rows": 3,
-   "byDisposition": {
-    "filled:espn-board": 3
-   }
-  },
-  "EFL Championship": {
-   "rows": 223,
-   "byDisposition": {
-    "filled:espn-board": 127,
-    "unfillable:espn-lists-none-and-bsd-lists-no-us-channel": 87,
-    "unfillable:espn-lists-none-and-bsd-has-no-listing": 1,
-    "filled:bsd": 8
+    "unfillable:espn-lists-none-and-bsd-has-no-listing": 5
    }
   },
   "EFL League One": {
-   "rows": 219,
+   "rows": 218,
    "byDisposition": {
-    "unfillable:espn-lists-none": 218,
-    "filled:espn-board": 1
+    "unfillable:espn-lists-none": 218
    }
   },
   "EFL League Two": {
@@ -131,16 +74,14 @@
    }
   },
   "UEFA Champions League Qualifying": {
-   "rows": 11,
+   "rows": 10,
    "byDisposition": {
-    "unfillable:espn-lists-none-and-bsd-lists-no-us-channel": 10,
-    "filled:bsd": 1
+    "unfillable:espn-lists-none-and-bsd-lists-no-us-channel": 10
    }
   },
   "UEFA Europa League Qualifying": {
-   "rows": 21,
+   "rows": 20,
    "byDisposition": {
-    "filled:bsd": 1,
     "unfillable:espn-event-not-found-and-bsd-has-no-listing": 9,
     "unfillable:espn-lists-none-and-bsd-lists-no-us-channel": 11
    }
@@ -153,25 +94,29 @@
    }
   },
   "Ligue 1": {
-   "rows": 67,
+   "rows": 35,
    "byDisposition": {
-    "unfillable:espn-lists-none-and-bsd-lists-no-us-channel": 35,
-    "filled:bsd": 32
+    "unfillable:espn-lists-none-and-bsd-lists-no-us-channel": 35
+   }
+  },
+  "EFL Championship": {
+   "rows": 88,
+   "byDisposition": {
+    "unfillable:espn-lists-none-and-bsd-lists-no-us-channel": 87,
+    "unfillable:espn-lists-none-and-bsd-has-no-listing": 1
    }
   },
   "NHL": {
-   "rows": 52,
+   "rows": 51,
    "byDisposition": {
     "unfillable:espn-lists-none": 13,
-    "filled:espn-board": 1,
-    "unfillable:espn-event-not-found-board-or-summary": 38
+    "filled:nhl-landing": 38
    }
   },
   "NBA": {
-   "rows": 92,
+   "rows": 52,
    "byDisposition": {
-    "unfillable:espn-lists-none": 52,
-    "filled:espn-board": 40
+    "unfillable:espn-lists-none": 52
    }
   },
   "CFB": {
@@ -180,17 +125,10 @@
     "unfillable:no-source-for-this-label": 7
    }
   },
-  "La Liga": {
-   "rows": 2,
-   "byDisposition": {
-    "filled:espn-board": 2
-   }
-  },
   "FA Cup": {
-   "rows": 45,
+   "rows": 44,
    "byDisposition": {
-    "unfillable:espn-lists-none": 44,
-    "filled:espn-board": 1
+    "unfillable:espn-lists-none": 44
    }
   },
   "AFLW": {
@@ -242,11 +180,6 @@
    "ref": "field-tonight docs/CC-CMD-2026-12-01-efl-streaming-listings.md",
    "rowsLeft": 38
   },
-  "EFL Championship": {
-   "source": "Roku Golazo listings",
-   "ref": "field-tonight docs/CC-CMD-2026-12-01-efl-streaming-listings.md",
-   "rowsLeft": 88
-  },
   "EFL League One": {
    "source": "Roku Golazo listings",
    "ref": "field-tonight docs/CC-CMD-2026-12-01-efl-streaming-listings.md",
@@ -282,10 +215,15 @@
    "ref": "docs/CC-CMD-2026-12-18-archive-streams-alternate-sources.md",
    "rowsLeft": 35
   },
+  "EFL Championship": {
+   "source": "Roku Golazo listings",
+   "ref": "field-tonight docs/CC-CMD-2026-12-01-efl-streaming-listings.md",
+   "rowsLeft": 88
+  },
   "NHL": {
-   "source": "none identified",
-   "ref": "docs/CC-CMD-2026-12-18-archive-streams-alternate-sources.md",
-   "rowsLeft": 51
+   "source": "NHL's own landing document (api-web.nhle.com), already read by src/gio-nhl.js",
+   "ref": "this build, tier 2b",
+   "rowsLeft": 13
   },
   "NBA": {
    "source": "none identified",
@@ -314,28 +252,25 @@
   }
  },
  "espnSummaryTopLevelKeys": [
-  "againstTheSpread",
-  "article",
-  "atBats",
   "boxscore",
   "broadcasts",
+  "commentary",
   "format",
   "gameInfo",
+  "hasOdds",
   "header",
-  "injuries",
+  "keyEvents",
+  "lastFiveGames",
+  "leaders",
   "meta",
   "news",
-  "notes",
   "odds",
   "pickcenter",
-  "plays",
-  "playsMap",
   "rosters",
   "seasonseries",
   "standings",
   "videos",
-  "wallclockAvailable",
-  "winprobability"
+  "wallclockAvailable"
  ],
  "afterApply": {
   "nullRowsByLabel": {
@@ -352,7 +287,7 @@
    "Ligue 1": 35,
    "MLS": 592,
    "NBA": 52,
-   "NHL": 51,
+   "NHL": 13,
    "PGA Tour": 13,
    "UEFA Champions League Qualifying": 10,
    "UEFA Europa Conference League Qualifying": 47,
@@ -429,60 +364,12 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "UEFA Champions League_2026-05-05_e401862896",
-   "tbl": "regular_season_games",
-   "label": "UEFA Champions League",
-   "date": "2026-05-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "UEFA Champions League_2026-05-06_e401862895",
-   "tbl": "regular_season_games",
-   "label": "UEFA Champions League",
-   "date": "2026-05-06",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "AFL_2026-05-07_fremantle_hawthorn",
    "tbl": "regular_season_games",
    "label": "AFL",
    "date": "2026-05-07",
    "kind": "unfillable",
    "detail": "no-source-for-this-label"
-  },
-  {
-   "id": "UEFA Europa League_2026-05-07_e401862910",
-   "tbl": "regular_season_games",
-   "label": "UEFA Europa League",
-   "date": "2026-05-07",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "UEFA Europa League_2026-05-07_e401862909",
-   "tbl": "regular_season_games",
-   "label": "UEFA Europa League",
-   "date": "2026-05-07",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "UEFA Europa Conference League_2026-05-07_e401862927",
-   "tbl": "regular_season_games",
-   "label": "UEFA Europa Conference League",
-   "date": "2026-05-07",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "UEFA Europa Conference League_2026-05-07_e401862928",
-   "tbl": "regular_season_games",
-   "label": "UEFA Europa Conference League",
-   "date": "2026-05-07",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "AFL_2026-05-08_brisbanelions_carlton",
@@ -621,14 +508,6 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "2026-05-20-europa-scfreiburg-astonvilla",
-   "tbl": "regular_season_games",
-   "label": "UEFA Europa League",
-   "date": "2026-05-20",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "AFL_2026-05-21_hawthorn_adelaide",
    "tbl": "regular_season_games",
    "label": "AFL",
@@ -701,380 +580,12 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "2026-05-25-mlb-pittsb-chicag",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-25",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-25-mlb-baltim-tampa",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-25",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-25-mlb-milwau-stlo",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-25",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-25-mlb-chicag-minnes",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-25",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-25-mlb-newyo-cincin",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-25",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-25-mlb-sanfr-arizon",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-25",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-25-mlb-clevel-washin",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-25",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-25-mlb-sandi-philad",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-25",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-25-mlb-texas-housto",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-25",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-25-mlb-toront-miami",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-25",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-26-mlb-losan-colora",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-26",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-26-mlb-athlet-seattl",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-26",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-26-mlb-clevel-washin",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-26",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-26-mlb-baltim-tampa",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-26",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-26-mlb-detroi-losan",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-26",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-26-mlb-pittsb-chicag",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-26",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-26-mlb-boston-atlant",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-26",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-26-mlb-toront-miami",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-26",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-26-mlb-newyo-cincin",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-26",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-26-mlb-chicag-minnes",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-26",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-26-mlb-kansas-newyo",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-26",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-26-mlb-milwau-stlo",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-26",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-27-mlb-texas-housto",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-27",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-27-mlb-losan-colora",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-27",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-27-mlb-toront-miami",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-27",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-27-mlb-clevel-washin",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-27",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-27-mlb-milwau-stlo",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-27",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-27-mlb-athlet-seattl",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-27",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-27-mlb-sanfr-arizon",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-27",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-27-mlb-sandi-philad",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-27",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-27-mlb-baltim-tampa",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-27",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-27-mlb-detroi-losan",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-27",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-27-mlb-pittsb-chicag",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-27",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-27-mlb-boston-atlant",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-27",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-27-mlb-newyo-cincin",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-27",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-27-mlb-kansas-newyo",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-27",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-27-mlb-chicag-minnes",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-27",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-27-conference-crystalpalace-rayovallecano",
-   "tbl": "regular_season_games",
-   "label": "UEFA Europa Conference League",
-   "date": "2026-05-27",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-28-mlb-texas-housto",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-28",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-28-mlb-losan-colora",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-28",
-   "kind": "filled",
-   "detail": "espn-summary"
-  },
-  {
-   "id": "2026-05-28-mlb-detroi-losan",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-28",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-28-mlb-chicag-minnes",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-28",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-28-mlb-boston-atlant",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-28",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-28-mlb-baltim-toront",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-28",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-28-mlb-pittsb-chicag",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-28",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "AFL_2026-05-28_stkilda_hawthorn",
    "tbl": "regular_season_games",
    "label": "AFL",
    "date": "2026-05-28",
    "kind": "unfillable",
    "detail": "no-source-for-this-label"
-  },
-  {
-   "id": "2026-05-29-mlb-texas-housto",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-29",
-   "kind": "filled",
-   "detail": "espn-summary"
   },
   {
    "id": "AFL_2026-05-29_carlton_geelong",
@@ -1109,134 +620,6 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "2026-05-30-ucl-psg-arsenal",
-   "tbl": "regular_season_games",
-   "label": "UEFA Champions League",
-   "date": "2026-05-30",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-31-mlb-baltim-toront",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-31",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-31-mlb-washin-sandi",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-31",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-31-mlb-pittsb-minnes",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-31",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-31-mlb-clevel-boston",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-31",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-31-mlb-tampa-losan",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-31",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-31-mlb-cincin-atlant",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-31",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-31-mlb-newyo-miami",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-31",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-31-mlb-chicag-detroi",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-31",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-31-mlb-housto-milwau",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-31",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-31-mlb-texas-kansas",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-31",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-31-mlb-colora-sanfr",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-31",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-31-mlb-athlet-newyo",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-31",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-31-mlb-seattl-arizon",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-31",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-31-mlb-losan-philad",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-31",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-31-mlb-stlo-chicag",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-31",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "AFL_2026-05-31_melbourne_greaterwesternsydney",
    "tbl": "regular_season_games",
    "label": "AFL",
@@ -1253,172 +636,12 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "mlb_2026-06-02_tampabayra_detroittig",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "mlb_2026-06-02_bostonreds_baltimoreo",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "mlb_2026-06-02_washington_miamimarli",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "mlb_2026-06-02_newyorkyan_clevelandg",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "mlb_2026-06-02_cincinnati_kansascity",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "mlb_2026-06-02_atlantabra_torontoblu",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "mlb_2026-06-02_minnesotat_chicagowhi",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "mlb_2026-06-02_milwaukeeb_sanfrancis",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "mlb_2026-06-02_st.louisca_texasrange",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "mlb_2026-06-03_chicagocub_athletics",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-03",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "mlb_2026-06-03_houstonast_pittsburgh",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-03",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "mlb_2026-06-03_losangeles_coloradoro",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-03",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "mlb_2026-06-03_arizonadia_losangeles",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-03",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "mlb_2026-06-03_seattlemar_newyorkmet",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-03",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "AFL_2026-06-04_adelaide_geelong",
    "tbl": "regular_season_games",
    "label": "AFL",
    "date": "2026-06-04",
    "kind": "unfillable",
    "detail": "no-source-for-this-label"
-  },
-  {
-   "id": "mlb_2026-06-05_philadelph_chicagowhi",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "mlb_2026-06-05_newyorkyan_bostonreds",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "mlb_2026-06-05_torontoblu_baltimoreo",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "mlb_2026-06-05_miamimarli_tampabayra",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "mlb_2026-06-05_atlantabra_pittsburgh",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "mlb_2026-06-05_detroittig_seattlemar",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-05",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "AFL_2026-06-05_hawthorn_westernbulldogs",
@@ -1435,54 +658,6 @@
    "date": "2026-06-05",
    "kind": "unfillable",
    "detail": "no-source-for-this-label"
-  },
-  {
-   "id": "mlb_2026-06-06_houstonast_athletics",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-06",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "mlb_2026-06-06_st.louisca_cincinnati",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-06",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "mlb_2026-06-06_chicagocub_sanfrancis",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-06",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "mlb_2026-06-06_milwaukeeb_coloradoro",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-06",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "mlb_2026-06-06_arizonadia_washington",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-06",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "mlb_2026-06-06_sandiegopa_newyorkmet",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-06",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "AFL_2026-06-06_northmelbourne_fremantle",
@@ -1533,148 +708,12 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "mlb_2026-06-08_baltimoreo_seattlemar",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-08",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "mlb_2026-06-08_tampabayra_bostonreds",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-08",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "AFL_2026-06-08_collingwood_melbourne",
    "tbl": "regular_season_games",
    "label": "AFL",
    "date": "2026-06-08",
    "kind": "unfillable",
    "detail": "no-source-for-this-label"
-  },
-  {
-   "id": "mlb_2026-06-09_baltimoreo_seattlemar",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-09",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "mlb_2026-06-09_miamimarli_arizonadia",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-09",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "mlb_2026-06-09_tampabayra_bostonreds",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-09",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "mlb_2026-06-09_clevelandg_newyorkyan",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-09",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "mlb_2026-06-09_detroittig_minnesotat",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-09",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "mlb_2026-06-09_pittsburgh_losangeles",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-09",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "mlb_2026-06-09_torontoblu_philadelph",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-09",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "mlb_2026-06-09_newyorkmet_st.louisca",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-09",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "mlb_2026-06-09_chicagowhi_atlantabra",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-09",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "mlb_2026-06-09_kansascity_texasrange",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-09",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "mlb_2026-06-09_losangeles_houstonast",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-09",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "mlb_2026-06-09_sandiegopa_cincinnati",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-09",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "mlb_2026-06-09_sanfrancis_washington",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-09",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "mlb_2026-06-09_athletics_milwaukeeb",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-09",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "mlb_2026-06-10_coloradoro_chicagocub",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-10",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "AFL_2026-06-11_westernbulldogs_adelaide",
@@ -1685,44 +724,12 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "FIFA World Cup 2026_2026-06-11_mexico_southafrica",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-11",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-11_southkorea_czechia",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-11",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "AFL_2026-06-12_geelong_goldcoast",
    "tbl": "regular_season_games",
    "label": "AFL",
    "date": "2026-06-12",
    "kind": "unfillable",
    "detail": "no-source-for-this-label"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-12_canada_bosniaherzegovina",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-12",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-12_unitedstates_paraguay",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-12",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "AFL_2026-06-13_melbourne_essendon",
@@ -1749,30 +756,6 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "FIFA World Cup 2026_2026-06-13_qatar_switzerland",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-13",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-13_brazil_morocco",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-13",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-13_haiti_scotland",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-13",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "AFL_2026-06-14_richmond_brisbanelions",
    "tbl": "regular_season_games",
    "label": "AFL",
@@ -1789,180 +772,12 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "FIFA World Cup 2026_2026-06-14_australia_trkiye",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-14",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-14_germany_curao",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-14",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-14_netherlands_japan",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-14",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-14_ivorycoast_ecuador",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-14",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-14_sweden_tunisia",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-14",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-15_spain_capeverde",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-15",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-15_belgium_egypt",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-15",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-15_saudiarabia_uruguay",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-15",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-15_iran_newzealand",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-15",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-16_france_senegal",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-16",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-16_iraq_norway",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-16",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-16_argentina_algeria",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-16",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-17_austria_jordan",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-17",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-17_portugal_congodr",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-17",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-17_england_croatia",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-17",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-17_ghana_panama",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-17",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-17_uzbekistan_colombia",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-17",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "AFL_2026-06-18_fremantle_geelong",
    "tbl": "regular_season_games",
    "label": "AFL",
    "date": "2026-06-18",
    "kind": "unfillable",
    "detail": "no-source-for-this-label"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-18_czechia_southafrica",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-18",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-18_switzerland_bosniaherzegovina",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-18",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-18_canada_qatar",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-18",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-18_mexico_southkorea",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-18",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "golf_2026-06-19_usopen_r2",
@@ -1981,38 +796,6 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "FIFA World Cup 2026_2026-06-19_unitedstates_australia",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-19",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-19_scotland_morocco",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-19",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-19_brazil_haiti",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-19",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-19_trkiye_paraguay",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-19",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "golf_2026-06-20_usopen_r2",
    "tbl": "regular_season_games",
    "label": "golf",
@@ -2027,78 +810,6 @@
    "date": "2026-06-20",
    "kind": "unfillable",
    "detail": "no-source-for-this-label"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-20_netherlands_sweden",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-20",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-20_tigers_whitesox",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-20",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-20_yankees_reds",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-20",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-20_cubs_bluejays",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-20",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-20_germany_ivorycoast",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-20",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-20_braves_brewers",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-20",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-20_rays_nationals",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-20",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-20_rangers_padres",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-20",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-20_marlins_giants",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-20",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "golf_2026-06-20_usopen_r4",
@@ -2133,22 +844,6 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "FIFA World Cup 2026_2026-06-20_ecuador_curao",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-20",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-21_tunisia_japan",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-21",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "golf_2026-06-21_usopen_r3",
    "tbl": "regular_season_games",
    "label": "golf",
@@ -2163,134 +858,6 @@
    "date": "2026-06-21",
    "kind": "unfillable",
    "detail": "no-source-for-this-label"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-21_spain_saudiarabia",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-21",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-21_marlins_giants",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-21",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-21_rays_nationals",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-21",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-21_braves_brewers",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-21",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-21_astros_guardians",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-21",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-21_tigers_whitesox",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-21",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-21_yankees_reds",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-21",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-21_belgium_iran",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-21",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-21_rangers_padres",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-21",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-21_royals_cardinals",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-21",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-21_diamondbacks_twins",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-21",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-21_rockies_pirates",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-21",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "WNBA_2026-06-21_aces_valkyries",
-   "tbl": "regular_season_games",
-   "label": "WNBA",
-   "date": "2026-06-21",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-21_mariners_redsox",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-21",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-21_athletics_angels",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-21",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-21_dodgers_orioles",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-21",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "AFL_2026-06-21_richmond_northmelbourne",
@@ -2309,212 +876,12 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "FIFA World Cup 2026_2026-06-21_uruguay_capeverde",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-21",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-21_newzealand_egypt",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-21",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "golf_2026-06-22_usopen_r4",
    "tbl": "regular_season_games",
    "label": "golf",
    "date": "2026-06-22",
    "kind": "unfillable",
    "detail": "no-source-for-this-label"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-22_argentina_austria",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-22",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-22_france_iraq",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-22",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-22_norway_senegal",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-22",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-22_jordan_algeria",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-22",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-23_portugal_uzbekistan",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-23",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-23_england_ghana",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-23",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-23_bluejays_astros",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-23",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-23_panama_croatia",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-23",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-23_colombia_congodr",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-23",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-24_marlins_rangers",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-24",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-24_mets_cubs",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-24",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-24_bosniaherz_qatar",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-24",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-24_switzerland_canada",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-24",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-24_rockies_redsox",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-24",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-24_angels_orioles",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-24",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-24_morocco_haiti",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-24",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-24_scotland_brazil",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-24",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-24_czechia_mexico",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-24",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-24_southafrica_southkorea",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-24",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-25_rays_royals",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-25",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-25_pirates_mariners",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-25",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-25_curaao_ivorycoast",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-25",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-25_ecuador_germany",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-25",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "golf_2026-06-25_travelerschampionship_r1",
@@ -2525,52 +892,12 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "MLB_2026-06-25_giants_athletics",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-25",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "AFL_2026-06-25_brisbanelions_sydney",
    "tbl": "regular_season_games",
    "label": "AFL",
    "date": "2026-06-25",
    "kind": "unfillable",
    "detail": "no-source-for-this-label"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-25_japan_sweden",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-25",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-25_tunisia_netherlands",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-25",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-25_paraguay_australia",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-25",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-25_trkiye_unitedstates",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-25",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "golf_2026-06-26_travelerschampionship_r1",
@@ -2589,22 +916,6 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "FIFA World Cup 2026_2026-06-26_norway_france",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-26",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-26_senegal_iraq",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-26",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "PGA Tour_2026-06-26_src401811953",
    "tbl": "regular_season_games",
    "label": "PGA Tour",
@@ -2621,108 +932,12 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "FIFA World Cup 2026_2026-06-26_capeverde_saudiarabia",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-26",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-26_uruguay_spain",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-26",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-26_egypt_iran",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-26",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-26_newzealand_belgium",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-26",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "golf_2026-06-27_travelerschampionship_r3",
    "tbl": "regular_season_games",
    "label": "golf",
    "date": "2026-06-27",
    "kind": "unfillable",
    "detail": "no-source-for-this-label"
-  },
-  {
-   "id": "MLB_2026-06-27_redsox_yankees",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-27",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-27_tigers_astros",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-27",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "WNBA_2026-06-27_tempo_mercury",
-   "tbl": "regular_season_games",
-   "label": "WNBA",
-   "date": "2026-06-27",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-27_bluejays_rangers",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-27",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-27_whitesox_royals",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-27",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-27_croatia_ghana",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-27",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-27_panama_england",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-27",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-27_pirates_reds",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-27",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "AFL_2026-06-27_carlton_westcoast",
@@ -2747,182 +962,6 @@
    "date": "2026-06-27",
    "kind": "unfillable",
    "detail": "no-source-for-this-label"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-27_colombia_portugal",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-27",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-27_congodr_uzbekistan",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-27",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-27_algeria_austria",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-27",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-27_jordan_argentina",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-27",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "WNBA_2026-06-28_wings_lynx",
-   "tbl": "regular_season_games",
-   "label": "WNBA",
-   "date": "2026-06-28",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-28_rays_diamondbacks",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-28",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-28_bluejays_rangers",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-28",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-28_orioles_nationals",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-28",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-28_cardinals_marlins",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-28",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-28_twins_rockies",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-28",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-28_mets_phillies",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-28",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-28_southafrica_canada",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-28",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-28_guardians_mariners",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-28",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-28_whitesox_royals",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-28",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-28_tigers_astros",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-28",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-28_brewers_cubs",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-28",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-28_pirates_reds",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-28",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-28_angels_athletics",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-28",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-28_giants_braves",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-28",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "WNBA_2026-06-28_sky_aces",
-   "tbl": "regular_season_games",
-   "label": "WNBA",
-   "date": "2026-06-28",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "WNBA_2026-06-28_mystics_fire",
-   "tbl": "regular_season_games",
-   "label": "WNBA",
-   "date": "2026-06-28",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-28_padres_dodgers",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-28",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "AFL_2026-06-28_northmelbourne_essendon",
@@ -2957,436 +996,12 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "FIFA World Cup 2026_2026-06-29_brazil_japan",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-29",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-29_germany_paraguay",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-29",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "golf_2026-06-30_travelerschampionship_r5",
    "tbl": "regular_season_games",
    "label": "golf",
    "date": "2026-06-30",
    "kind": "unfillable",
    "detail": "no-source-for-this-label"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-30_ivorycoast_norway",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-30",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-30_france_sweden",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-30",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-30_orioles_whitesox",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-30",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-30_phillies_pirates",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-30",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-30_guardians_rangers",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-30",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "WNBA_2026-06-30_liberty_aces",
-   "tbl": "regular_season_games",
-   "label": "WNBA",
-   "date": "2026-06-30",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-30_bluejays_mets",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-30",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-30_yankees_tigers",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-30",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-30_braves_cardinals",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-30",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-30_redsox_nationals",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-30",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-30_brewers_reds",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-30",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-30_royals_rays",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-30",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-30_astros_twins",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-30",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-30_cubs_padres",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-30",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-30_rockies_marlins",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-30",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-30_mariners_angels",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-30",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-30_athletics_dodgers",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-30",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-06-30_diamondbacks_giants",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-06-30",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-06-30_mexico_ecuador",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-06-30",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-01_orioles_whitesox",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-01",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-01_guardians_rangers",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-01",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-01_yankees_tigers",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-01",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-01_redsox_nationals",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-01",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-01_cubs_padres",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-01",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-01_bluejays_mets",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-01",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-01_phillies_pirates",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-01",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-01_braves_cardinals",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-01",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-01_royals_rays",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-01",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-01_brewers_reds",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-01",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-01_astros_twins",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-01",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-01_rockies_marlins",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-01",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-01_athletics_dodgers",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-01",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-01_diamondbacks_giants",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-01",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-07-01_england_congodr",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-07-01",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-07-01_belgium_senegal",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-07-01",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-07-01_usa_bosniaherz",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-07-01",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-02_phillies_pirates",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-02_brewers_reds",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-02_rockies_marlins",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-02_guardians_whitesox",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-02_braves_cardinals",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-02_royals_rays",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-02_rangers_tigers",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-02_mariners_angels",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-02_dodgers_padres",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "WNBA_2026-07-02_mystics_dream",
-   "tbl": "regular_season_games",
-   "label": "WNBA",
-   "date": "2026-07-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "WNBA_2026-07-02_sun_wings",
-   "tbl": "regular_season_games",
-   "label": "WNBA",
-   "date": "2026-07-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "WNBA_2026-07-02_mercury_storm",
-   "tbl": "regular_season_games",
-   "label": "WNBA",
-   "date": "2026-07-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-07-02_spain_austria",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-07-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-07-02_portugal_croatia",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-07-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-07-02_switzerland_algeria",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-07-02",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "PGA Tour_2026-07-02_src401811954",
@@ -3411,150 +1026,6 @@
    "date": "2026-07-02",
    "kind": "unfillable",
    "detail": "no-source-for-this-label"
-  },
-  {
-   "id": "MLB_2026-07-03_cubs_cardinals",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-03",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-03_nationals_pirates",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-03",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-03_yankees_twins",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-03",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-03_reds_orioles",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-03",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-03_guardians_whitesox",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-03",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-03_braves_mets",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-03",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-03_rockies_giants",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-03",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-03_astros_rays",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-03",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-03_angels_redsox",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-03",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-03_athletics_marlins",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-03",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-03_diamondbacks_brewers",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-03",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-03_dodgers_padres",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-03",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-03_mariners_bluejays",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-03",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "WNBA_2026-07-03_liberty_lynx",
-   "tbl": "regular_season_games",
-   "label": "WNBA",
-   "date": "2026-07-03",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "WNBA_2026-07-03_aces_sky",
-   "tbl": "regular_season_games",
-   "label": "WNBA",
-   "date": "2026-07-03",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-07-03_australia_egypt",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-07-03",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-07-03_argentina_capeverde",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-07-03",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-07-03_colombia_ghana",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-07-03",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "PGA Tour_2026-07-03_src401811954",
@@ -3589,158 +1060,6 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "MLB_2026-07-04_nationals_pirates",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-04",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-04_yankees_twins",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-04",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-04_rangers_tigers",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-04",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-04_mariners_bluejays",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-04",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-04_reds_orioles",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-04",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-04_guardians_whitesox",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-04",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-04_astros_rays",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-04",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-04_braves_mets",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-04",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-04_cubs_cardinals",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-04",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-04_royals_phillies",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-04",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-04_rockies_giants",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-04",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-04_angels_redsox",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-04",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-04_athletics_marlins",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-04",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-04_diamondbacks_brewers",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-04",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-04_dodgers_padres",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-04",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "WNBA_2026-07-04_dream_valkyries",
-   "tbl": "regular_season_games",
-   "label": "WNBA",
-   "date": "2026-07-04",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "WNBA_2026-07-04_storm_fire",
-   "tbl": "regular_season_games",
-   "label": "WNBA",
-   "date": "2026-07-04",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-07-04_canada_morocco",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-07-04",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-07-04_paraguay_france",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-07-04",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "golf_2026-07-04_johndeereclassic_r2",
    "tbl": "regular_season_games",
    "label": "golf",
@@ -3757,260 +1076,12 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "MLB_2026-07-05_braves_mets",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-05_nationals_pirates",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-05_reds_orioles",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-05_yankees_twins",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-05_guardians_whitesox",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-05_cubs_cardinals",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-05_royals_phillies",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-05_rangers_tigers",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-05_astros_rays",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-05_rockies_giants",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-05_diamondbacks_brewers",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-05_athletics_marlins",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-05_mariners_bluejays",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-05_dodgers_padres",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-05_angels_redsox",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "WNBA_2026-07-05_tempo_wings",
-   "tbl": "regular_season_games",
-   "label": "WNBA",
-   "date": "2026-07-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "WNBA_2026-07-05_aces_fever",
-   "tbl": "regular_season_games",
-   "label": "WNBA",
-   "date": "2026-07-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-07-05_brazil_norway",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-07-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-07-05_mexico_england",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-07-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "golf_2026-07-05_johndeereclassic_r4",
    "tbl": "regular_season_games",
    "label": "golf",
    "date": "2026-07-05",
    "kind": "unfillable",
    "detail": "no-source-for-this-label"
-  },
-  {
-   "id": "MLB_2026-07-06_royals_phillies",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-06",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-06_rays_yankees",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-06",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-06_nationals_astros",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-06",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-06_braves_mets",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-06",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-06_cardinals_brewers",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-06",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-06_padres_diamondbacks",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-06",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-06_giants_bluejays",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-06",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-07-06_dodgers_rockies",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-07-06",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "WNBA_2026-07-06_mystics_valkyries",
-   "tbl": "regular_season_games",
-   "label": "WNBA",
-   "date": "2026-07-06",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "WNBA_2026-07-06_lynx_sun",
-   "tbl": "regular_season_games",
-   "label": "WNBA",
-   "date": "2026-07-06",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "WNBA_2026-07-06_sparks_storm",
-   "tbl": "regular_season_games",
-   "label": "WNBA",
-   "date": "2026-07-06",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "FIFA World Cup 2026_2026-07-06_portugal_spain",
-   "tbl": "regular_season_games",
-   "label": "FIFA World Cup",
-   "date": "2026-07-06",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "golf_2026-07-06_johndeereclassic_r4",
@@ -4853,438 +1924,6 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "MLB_2026-08-05_astros_bluejays",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-05_cubs_dodgers",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-05_rangers_giants",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-05_rockies_rays",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-05_orioles_angels",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-05_reds_athletics",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-05_guardians_mets",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-05_yankees_cardinals",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-05_phillies_nationals",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-05_redsox_whitesox",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-05_braves_marlins",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-05_brewers_pirates",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-05_royals_twins",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-05_mariners_tigers",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-05_diamondbacks_padres",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "WNBA_2026-08-05_dream_mercury",
-   "tbl": "regular_season_games",
-   "label": "WNBA",
-   "date": "2026-08-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "WNBA_2026-08-05_liberty_storm",
-   "tbl": "regular_season_games",
-   "label": "WNBA",
-   "date": "2026-08-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "WNBA_2026-08-05_mystics_wings",
-   "tbl": "regular_season_games",
-   "label": "WNBA",
-   "date": "2026-08-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "WNBA_2026-08-05_sky_sparks",
-   "tbl": "regular_season_games",
-   "label": "WNBA",
-   "date": "2026-08-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-06_orioles_angels",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-06",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-06_reds_athletics",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-06",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-06_guardians_mets",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-06",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-06_brewers_pirates",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-06",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-06_cubs_bluejays",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-06",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-06_mariners_tigers",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-06",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-06_phillies_nationals",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-06",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-06_redsox_whitesox",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-06",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-06_braves_marlins",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-06",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-06_royals_twins",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-06",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-06_diamondbacks_padres",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-06",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "WNBA_2026-08-06_fever_aces",
-   "tbl": "regular_season_games",
-   "label": "WNBA",
-   "date": "2026-08-06",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "WNBA_2026-08-06_lynx_sparks",
-   "tbl": "regular_season_games",
-   "label": "WNBA",
-   "date": "2026-08-06",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "WNBA_2026-08-06_fire_tempo",
-   "tbl": "regular_season_games",
-   "label": "WNBA",
-   "date": "2026-08-06",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-07_pirates_mets",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-07",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-07_phillies_bluejays",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-07",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-07_nationals_reds",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-07",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-07_yankees_braves",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-07",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-07_marlins_angels",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-07",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-07_redsox_athletics",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-07",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-07_whitesox_guardians",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-07",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-07_brewers_twins",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-07",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-07_royals_cubs",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-07",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-07_rangers_orioles",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-07",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-07_cardinals_rockies",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-07",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-07_padres_astros",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-07",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-07_diamondbacks_dodgers",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-07",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-07_mariners_rays",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-07",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-08-07_giants_tigers",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-08-07",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "WNBA_2026-08-07_sun_mercury",
-   "tbl": "regular_season_games",
-   "label": "WNBA",
-   "date": "2026-08-07",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "WNBA_2026-08-07_mystics_dream",
-   "tbl": "regular_season_games",
-   "label": "WNBA",
-   "date": "2026-08-07",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "WNBA_2026-08-07_wings_valkyries",
-   "tbl": "regular_season_games",
-   "label": "WNBA",
-   "date": "2026-08-07",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Cup_2026-08-07_wolves_portvale",
-   "tbl": "regular_season_games",
-   "label": "EFL Cup",
-   "date": "2026-08-07",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Cup_2026-08-07_wycombe_stevenage",
-   "tbl": "regular_season_games",
-   "label": "EFL Cup",
-   "date": "2026-08-07",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Cup_2026-08-07_boro_wrexham",
-   "tbl": "regular_season_games",
-   "label": "EFL Cup",
-   "date": "2026-08-07",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "CFL_2026-08-07_saskatchewanroughriders_ottawaredblacks",
    "tbl": "regular_season_games",
    "label": "CFL",
@@ -5299,14 +1938,6 @@
    "date": "2026-08-08",
    "kind": "unfillable",
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
-  },
-  {
-   "id": "EFL Cup_2026-08-08_qpr_millwall",
-   "tbl": "regular_season_games",
-   "label": "EFL Cup",
-   "date": "2026-08-08",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "EFL Cup_2026-08-08_wimbledon_newport",
@@ -5349,14 +1980,6 @@
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
   },
   {
-   "id": "EFL Cup_2026-08-08_burnley_nottscounty",
-   "tbl": "regular_season_games",
-   "label": "EFL Cup",
-   "date": "2026-08-08",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "EFL Cup_2026-08-08_burtonalbion_blackburn",
    "tbl": "regular_season_games",
    "label": "EFL Cup",
@@ -5381,14 +2004,6 @@
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
   },
   {
-   "id": "EFL Cup_2026-08-08_derby_lincolncity",
-   "tbl": "regular_season_games",
-   "label": "EFL Cup",
-   "date": "2026-08-08",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "EFL Cup_2026-08-08_fleetwoodtown_chesterfield",
    "tbl": "regular_season_games",
    "label": "EFL Cup",
@@ -5411,14 +2026,6 @@
    "date": "2026-08-08",
    "kind": "unfillable",
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
-  },
-  {
-   "id": "EFL Cup_2026-08-08_leicester_northampton",
-   "tbl": "regular_season_games",
-   "label": "EFL Cup",
-   "date": "2026-08-08",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "EFL Cup_2026-08-08_leytonorient_oxfordutd",
@@ -5477,14 +2084,6 @@
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
   },
   {
-   "id": "EFL Cup_2026-08-08_swansea_birmingham",
-   "tbl": "regular_season_games",
-   "label": "EFL Cup",
-   "date": "2026-08-08",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "EFL Cup_2026-08-08_watford_crawley",
    "tbl": "regular_season_games",
    "label": "EFL Cup",
@@ -5493,28 +2092,12 @@
    "detail": "espn-lists-none-and-bsd-has-no-listing"
   },
   {
-   "id": "EFL Cup_2026-08-08_westham_portsmouth",
-   "tbl": "regular_season_games",
-   "label": "EFL Cup",
-   "date": "2026-08-08",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "EFL Cup_2026-08-08_cheltenham_charlton",
    "tbl": "regular_season_games",
    "label": "EFL Cup",
    "date": "2026-08-08",
    "kind": "unfillable",
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
-  },
-  {
-   "id": "EFL Cup_2026-08-08_colchester_southampton",
-   "tbl": "regular_season_games",
-   "label": "EFL Cup",
-   "date": "2026-08-08",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "EFL Cup_2026-08-08_rotherham_westbrom",
@@ -5589,30 +2172,6 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "NFL_2026-08-13_bengals_lions",
-   "tbl": "regular_season_games",
-   "label": "NFL",
-   "date": "2026-08-13",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "NFL_2026-08-13_patriots_colts",
-   "tbl": "regular_season_games",
-   "label": "NFL",
-   "date": "2026-08-13",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "NFL_2026-08-13_texans_chargers",
-   "tbl": "regular_season_games",
-   "label": "NFL",
-   "date": "2026-08-13",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "CFL_2026-08-13_calgarystampeders_bclions",
    "tbl": "regular_season_games",
    "label": "CFL",
@@ -5635,14 +2194,6 @@
    "date": "2026-08-14",
    "kind": "unfillable",
    "detail": "no-source-for-this-label"
-  },
-  {
-   "id": "EFL Championship_2026-08-14_e401880340",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-08-14",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "2026-08-15-mls-sea-van",
@@ -5747,70 +2298,6 @@
    "date": "2026-08-15",
    "kind": "heldBack",
    "detail": "unscored-no-espn-id"
-  },
-  {
-   "id": "EFL Championship_2026-08-15_e401880339",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-08-15",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-08-15_e401880338",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-08-15",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-08-15_e401880337",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-08-15",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-08-15_e401880336",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-08-15",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-08-15_e401880335",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-08-15",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-08-15_e401880334",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-08-15",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-08-15_e401880333",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-08-15",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-08-15_e401880332",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-08-15",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "EFL League One_2026-08-15_e401880922",
@@ -6085,22 +2572,6 @@
    "detail": "unscored-no-espn-id"
   },
   {
-   "id": "EFL Championship_2026-08-16_e401880331",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-08-16",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-08-16_e401880330",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-08-16",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "2026-08-17-mls-sea-van",
    "tbl": "regular_season_games",
    "label": "MLS",
@@ -6123,14 +2594,6 @@
    "date": "2026-08-17",
    "kind": "unfillable",
    "detail": "no-source-for-this-label"
-  },
-  {
-   "id": "EFL Championship_2026-08-17_e401880329",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-08-17",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "EFL Trophy_2026-08-18_leytonorient_wimbledon",
@@ -6339,14 +2802,6 @@
    "date": "2026-08-20",
    "kind": "heldBack",
    "detail": "unscored-no-espn-id"
-  },
-  {
-   "id": "UEFA Europa League Qualifying_2026-08-20_kairatalmaty_anderlecht",
-   "tbl": "regular_season_games",
-   "label": "UEFA Europa League Qualifying",
-   "date": "2026-08-20",
-   "kind": "filled",
-   "detail": "bsd"
   },
   {
    "id": "UEFA Europa League Qualifying_2026-08-20_jagiellonia_iberia1999",
@@ -6701,14 +3156,6 @@
    "detail": "unscored-no-espn-id"
   },
   {
-   "id": "Ligue 1_2026-08-22_lens_auxerre",
-   "tbl": "regular_season_games",
-   "label": "Ligue 1",
-   "date": "2026-08-22",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
    "id": "Ligue 1_2026-08-22_lemans_brest",
    "tbl": "regular_season_games",
    "label": "Ligue 1",
@@ -6731,14 +3178,6 @@
    "date": "2026-08-22",
    "kind": "unfillable",
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
-  },
-  {
-   "id": "Ligue 1_2026-08-22_troyes_parisfc",
-   "tbl": "regular_season_games",
-   "label": "Ligue 1",
-   "date": "2026-08-22",
-   "kind": "filled",
-   "detail": "bsd"
   },
   {
    "id": "golf_2026-08-22_bmwchampionship_r2",
@@ -6805,22 +3244,6 @@
    "detail": "unscored-no-espn-id"
   },
   {
-   "id": "EFL Championship_2026-08-22_e401880328",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-08-22",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-08-22_e401880325",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-08-22",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "EFL Championship_2026-08-22_e401880324",
    "tbl": "regular_season_games",
    "label": "EFL Championship",
@@ -6829,28 +3252,12 @@
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
   },
   {
-   "id": "EFL Championship_2026-08-22_e401880327",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-08-22",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "EFL Championship_2026-08-22_e401880326",
    "tbl": "regular_season_games",
    "label": "EFL Championship",
    "date": "2026-08-22",
    "kind": "unfillable",
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
-  },
-  {
-   "id": "EFL Championship_2026-08-22_e401880323",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-08-22",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "EFL Championship_2026-08-22_e401880322",
@@ -6875,22 +3282,6 @@
    "date": "2026-08-22",
    "kind": "unfillable",
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
-  },
-  {
-   "id": "EFL Championship_2026-08-22_e401880318",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-08-22",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-08-22_e401880317",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-08-22",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "EFL League One_2026-08-22_e401880908",
@@ -7133,22 +3524,6 @@
    "detail": "unscored-no-espn-id"
   },
   {
-   "id": "Ligue 1_2026-08-23_angers_lille",
-   "tbl": "regular_season_games",
-   "label": "Ligue 1",
-   "date": "2026-08-23",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
-   "id": "Ligue 1_2026-08-23_lehavreac_monaco",
-   "tbl": "regular_season_games",
-   "label": "Ligue 1",
-   "date": "2026-08-23",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
    "id": "Ligue 1_2026-08-23_rennes_psg",
    "tbl": "regular_season_games",
    "label": "Ligue 1",
@@ -7195,14 +3570,6 @@
    "date": "2026-08-23",
    "kind": "heldBack",
    "detail": "unscored-no-espn-id"
-  },
-  {
-   "id": "EFL Championship_2026-08-23_e401880319",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-08-23",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "golf_2026-08-24_bmwchampionship_r4",
@@ -7339,14 +3706,6 @@
    "date": "2026-08-25",
    "kind": "unfillable",
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
-  },
-  {
-   "id": "UEFA Champions League Qualifying_2026-08-25_lasklinz_celtic",
-   "tbl": "regular_season_games",
-   "label": "UEFA Champions League Qualifying",
-   "date": "2026-08-25",
-   "kind": "filled",
-   "detail": "bsd"
   },
   {
    "id": "UEFA Champions League Qualifying_2026-08-26_aekathens_levskisofia",
@@ -7645,14 +4004,6 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "Ligue 1_2026-08-28_lille_psg",
-   "tbl": "regular_season_games",
-   "label": "Ligue 1",
-   "date": "2026-08-28",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
    "id": "golf_2026-08-28_tourchampionship_r1",
    "tbl": "regular_season_games",
    "label": "golf",
@@ -7667,14 +4018,6 @@
    "date": "2026-08-28",
    "kind": "unfillable",
    "detail": "no-source-for-this-label"
-  },
-  {
-   "id": "EFL Championship_2026-08-28_e401880305",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-08-28",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "2026-08-29-mls-stl-dal",
@@ -7707,14 +4050,6 @@
    "date": "2026-08-29",
    "kind": "unfillable",
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
-  },
-  {
-   "id": "Ligue 1_2026-08-29_brest_toulouse",
-   "tbl": "regular_season_games",
-   "label": "Ligue 1",
-   "date": "2026-08-29",
-   "kind": "filled",
-   "detail": "bsd"
   },
   {
    "id": "Ligue 1_2026-08-29_lorient_troyes",
@@ -7813,22 +4148,6 @@
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
   },
   {
-   "id": "EFL Championship_2026-08-29_e401880310",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-08-29",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-08-29_e401880306",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-08-29",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "EFL Championship_2026-08-29_e401880316",
    "tbl": "regular_season_games",
    "label": "EFL Championship",
@@ -7853,44 +4172,12 @@
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
   },
   {
-   "id": "EFL Championship_2026-08-29_e401880313",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-08-29",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "EFL Championship_2026-08-29_e401880312",
    "tbl": "regular_season_games",
    "label": "EFL Championship",
    "date": "2026-08-29",
    "kind": "unfillable",
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
-  },
-  {
-   "id": "EFL Championship_2026-08-29_e401880309",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-08-29",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-08-29_e401880308",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-08-29",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-08-29_e401880307",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-08-29",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "EFL League One_2026-08-29_e401880897",
@@ -8253,30 +4540,6 @@
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
   },
   {
-   "id": "EFL Championship_2026-09-01_e401880297",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-09-01",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-09-01_e401880304",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-09-01",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-09-01_e401880299",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-09-01",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "EFL League One_2026-09-01_e401880885",
    "tbl": "regular_season_games",
    "label": "EFL League One",
@@ -8429,156 +4692,12 @@
    "detail": "espn-lists-none"
   },
   {
-   "id": "MLB_2026-09-02_e401816775",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-09-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-09-02_e401816773",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-09-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-09-02_e401816779",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-09-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-09-02_e401816786",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-09-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-09-02_e401816784",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-09-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-09-02_e401816776",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-09-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-09-02_e401816778",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-09-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-09-02_e401816774",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-09-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-09-02_e401816777",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-09-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-09-02_e401816780",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-09-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-09-02_e401816781",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-09-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-09-02_e401816782",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-09-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-09-02_e401816783",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-09-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-09-02_e401816785",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-09-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLB_2026-09-02_e401816787",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-09-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-09-02_e401880295",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-09-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-09-02_e401880294",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-09-02",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "EFL Championship_2026-09-02_e401880293",
    "tbl": "regular_season_games",
    "label": "EFL Championship",
    "date": "2026-09-02",
    "kind": "unfillable",
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
-  },
-  {
-   "id": "EFL Championship_2026-09-02_e401880296",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-09-02",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "EFL League One_2026-09-02_e401880886",
@@ -8773,22 +4892,6 @@
    "detail": "unscored-no-espn-id"
   },
   {
-   "id": "Ligue 1_2026-09-05_e401876473",
-   "tbl": "regular_season_games",
-   "label": "Ligue 1",
-   "date": "2026-09-05",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
-   "id": "Ligue 1_2026-09-05_e401876474",
-   "tbl": "regular_season_games",
-   "label": "Ligue 1",
-   "date": "2026-09-05",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
    "id": "Ligue 1_2026-09-05_e401876470",
    "tbl": "regular_season_games",
    "label": "Ligue 1",
@@ -8845,28 +4948,12 @@
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
   },
   {
-   "id": "EFL Championship_2026-09-05_e401880287",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-09-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "EFL Championship_2026-09-05_e401880284",
    "tbl": "regular_season_games",
    "label": "EFL Championship",
    "date": "2026-09-05",
    "kind": "unfillable",
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
-  },
-  {
-   "id": "EFL Championship_2026-09-05_e401880291",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-09-05",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "EFL Championship_2026-09-05_e401880289",
@@ -8885,44 +4972,12 @@
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
   },
   {
-   "id": "EFL Championship_2026-09-05_e401880286",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-09-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "EFL Championship_2026-09-05_e401880285",
    "tbl": "regular_season_games",
    "label": "EFL Championship",
    "date": "2026-09-05",
    "kind": "unfillable",
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
-  },
-  {
-   "id": "EFL Championship_2026-09-05_e401880282",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-09-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-09-05_e401880281",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-09-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-09-05_e401880283",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-09-05",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "EFL League One_2026-09-05_e401880866",
@@ -9205,14 +5260,6 @@
    "detail": "unscored-no-espn-id"
   },
   {
-   "id": "EFL Championship_2026-09-06_e401880292",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-09-06",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "CFL_2026-09-07_e13419726",
    "tbl": "regular_season_games",
    "label": "CFL",
@@ -9301,22 +5348,6 @@
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
   },
   {
-   "id": "EFL Championship_2026-09-08_e401880269",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-09-08",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-09-08_e401880275",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-09-08",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "2026-09-09-mls-sea-skc",
    "tbl": "regular_season_games",
    "label": "MLS",
@@ -9379,22 +5410,6 @@
    "date": "2026-09-09",
    "kind": "unfillable",
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
-  },
-  {
-   "id": "EFL Championship_2026-09-09_e401880270",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-09-09",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-09-09_e401880272",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-09-09",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "2026-09-10-mls-van-la",
@@ -9477,22 +5492,6 @@
    "detail": "espn-lists-none"
   },
   {
-   "id": "Ligue 1_2026-09-11_e401876459",
-   "tbl": "regular_season_games",
-   "label": "Ligue 1",
-   "date": "2026-09-11",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
-   "id": "EFL Championship_2026-09-11_e401880257",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-09-11",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "2026-09-12-mls-sd-phi",
    "tbl": "regular_season_games",
    "label": "MLS",
@@ -9523,14 +5522,6 @@
    "date": "2026-09-12",
    "kind": "heldBack",
    "detail": "unscored-no-espn-id"
-  },
-  {
-   "id": "Ligue 1_2026-09-12_e401876458",
-   "tbl": "regular_season_games",
-   "label": "Ligue 1",
-   "date": "2026-09-12",
-   "kind": "filled",
-   "detail": "bsd"
   },
   {
    "id": "Ligue 1_2026-09-12_e401876466",
@@ -9637,22 +5628,6 @@
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
   },
   {
-   "id": "EFL Championship_2026-09-12_e401880265",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-09-12",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-09-12_e401880258",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-09-12",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "EFL Championship_2026-09-12_e401880268",
    "tbl": "regular_season_games",
    "label": "EFL Championship",
@@ -9669,14 +5644,6 @@
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
   },
   {
-   "id": "EFL Championship_2026-09-12_e401880264",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-09-12",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "EFL Championship_2026-09-12_e401880263",
    "tbl": "regular_season_games",
    "label": "EFL Championship",
@@ -9691,22 +5658,6 @@
    "date": "2026-09-12",
    "kind": "unfillable",
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
-  },
-  {
-   "id": "EFL Championship_2026-09-12_e401880260",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-09-12",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-09-12_e401880259",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-09-12",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "EFL League One_2026-09-12_e401880851",
@@ -9989,28 +5940,12 @@
    "detail": "unscored-no-espn-id"
   },
   {
-   "id": "EFL Championship_2026-09-13_e401880262",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-09-13",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "2026-09-14-mls-sd-phi",
    "tbl": "regular_season_games",
    "label": "MLS",
    "date": "2026-09-14",
    "kind": "heldBack",
    "detail": "unscored-no-espn-id"
-  },
-  {
-   "id": "EFL Cup_2026-09-15_e401914284",
-   "tbl": "regular_season_games",
-   "label": "EFL Cup",
-   "date": "2026-09-15",
-   "kind": "filled",
-   "detail": "bsd"
   },
   {
    "id": "EFL Cup_2026-09-15_e401914285",
@@ -10067,14 +6002,6 @@
    "date": "2026-09-15",
    "kind": "unfillable",
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
-  },
-  {
-   "id": "EFL Championship_2026-09-15_e401880280",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-09-15",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "EFL Cup_2026-09-16_e401914266",
@@ -10253,14 +6180,6 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "EFL Championship_2026-09-18_e401880255",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-09-18",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "2026-09-19-mls-sj-lafc",
    "tbl": "regular_season_games",
    "label": "MLS",
@@ -10317,30 +6236,6 @@
    "detail": "espn-lists-none"
   },
   {
-   "id": "Ligue 1_2026-09-19_e401876457",
-   "tbl": "regular_season_games",
-   "label": "Ligue 1",
-   "date": "2026-09-19",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
-   "id": "Ligue 1_2026-09-19_e401876455",
-   "tbl": "regular_season_games",
-   "label": "Ligue 1",
-   "date": "2026-09-19",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
-   "id": "Ligue 1_2026-09-19_e401876450",
-   "tbl": "regular_season_games",
-   "label": "Ligue 1",
-   "date": "2026-09-19",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
    "id": "golf_2026-09-19_biltmorechampionshipasheville_r3",
    "tbl": "regular_season_games",
    "label": "golf",
@@ -10381,36 +6276,12 @@
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
   },
   {
-   "id": "EFL Championship_2026-09-19_e401880251",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-09-19",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "EFL Championship_2026-09-19_e401880247",
    "tbl": "regular_season_games",
    "label": "EFL Championship",
    "date": "2026-09-19",
    "kind": "unfillable",
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
-  },
-  {
-   "id": "EFL Championship_2026-09-19_e401880256",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-09-19",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-09-19_e401880254",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-09-19",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "EFL Championship_2026-09-19_e401880252",
@@ -10435,14 +6306,6 @@
    "date": "2026-09-19",
    "kind": "unfillable",
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
-  },
-  {
-   "id": "EFL Championship_2026-09-19_e401880245",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-09-19",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "EFL League One_2026-09-19_e401880849",
@@ -10741,14 +6604,6 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "EFL Championship_2026-09-20_e401880246",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-09-20",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "EFL Championship_2026-09-20_e401880250",
    "tbl": "regular_season_games",
    "label": "EFL Championship",
@@ -10987,14 +6842,6 @@
    "date": "2026-09-23",
    "kind": "unfillable",
    "detail": "espn-lists-none"
-  },
-  {
-   "id": "NHL_2026-09-23_e401879369",
-   "tbl": "regular_season_games",
-   "label": "NHL",
-   "date": "2026-09-23",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "2026-09-24-mls-sea-rsl",
@@ -11453,14 +7300,6 @@
    "detail": "unscored-no-espn-id"
   },
   {
-   "id": "MLS_2026-09-30_e761833",
-   "tbl": "regular_season_games",
-   "label": "MLS",
-   "date": "2026-09-30",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "golf_2026-10-01_bankofutahchampionship_r1",
    "tbl": "regular_season_games",
    "label": "golf",
@@ -11677,52 +7516,12 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "NBA_2026-10-05_e401898388",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-10-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "NBA_2026-10-05_e401908947",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-10-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "NBA_2026-10-05_e401914102",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-10-05",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "golf_2026-10-05_bankofutahchampionship_r4",
    "tbl": "regular_season_games",
    "label": "golf",
    "date": "2026-10-05",
    "kind": "unfillable",
    "detail": "no-source-for-this-label"
-  },
-  {
-   "id": "NBA_2026-10-06_e401898389",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-10-06",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "NBA_2026-10-06_e401914128",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-10-06",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "EFL Trophy_2026-10-06_e401906364",
@@ -11877,76 +7676,12 @@
    "detail": "espn-lists-none"
   },
   {
-   "id": "MLS_2026-10-06_e761660",
-   "tbl": "regular_season_games",
-   "label": "MLS",
-   "date": "2026-10-06",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "2026-10-07-mls-chi-van",
    "tbl": "regular_season_games",
    "label": "MLS",
    "date": "2026-10-07",
    "kind": "heldBack",
    "detail": "unscored-no-espn-id"
-  },
-  {
-   "id": "NBA_2026-10-07_e401898391",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-10-07",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "NBA_2026-10-07_e401908620",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-10-07",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "NBA_2026-10-07_e401908939",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-10-07",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "NBA_2026-10-08_e401898392",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-10-08",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "NBA_2026-10-08_e401898393",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-10-08",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "NBA_2026-10-08_e401901823",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-10-08",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "NBA_2026-10-08_e401898394",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-10-08",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "golf_2026-10-08_baycurrentclassic_r1",
@@ -12027,14 +7762,6 @@
    "date": "2026-10-09",
    "kind": "unfillable",
    "detail": "no-source-for-this-label"
-  },
-  {
-   "id": "EFL Championship_2026-10-09_e401880233",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-09",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "2026-10-10-mls-stl-la",
@@ -12165,54 +7892,6 @@
    "detail": "espn-lists-none"
   },
   {
-   "id": "NBA_2026-10-10_e401898396",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-10-10",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "NBA_2026-10-10_e401898397",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-10-10",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "NBA_2026-10-10_e401898399",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-10-10",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "Ligue 1_2026-10-10_e401876444",
-   "tbl": "regular_season_games",
-   "label": "Ligue 1",
-   "date": "2026-10-10",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
-   "id": "Ligue 1_2026-10-10_e401876448",
-   "tbl": "regular_season_games",
-   "label": "Ligue 1",
-   "date": "2026-10-10",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
-   "id": "Ligue 1_2026-10-10_e401876445",
-   "tbl": "regular_season_games",
-   "label": "Ligue 1",
-   "date": "2026-10-10",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
    "id": "CFB_2026-10-10_e401856827",
    "tbl": "regular_season_games",
    "label": "CFB",
@@ -12251,86 +7930,6 @@
    "date": "2026-10-10",
    "kind": "unfillable",
    "detail": "no-source-for-this-label"
-  },
-  {
-   "id": "EFL Championship_2026-10-10_e401880242",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-10",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-10-10_e401880236",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-10",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-10-10_e401880234",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-10",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-10-10_e401880244",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-10",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-10-10_e401880243",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-10",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-10-10_e401880241",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-10",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-10-10_e401880240",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-10",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-10-10_e401880239",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-10",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-10-10_e401880238",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-10",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-10-10_e401880235",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-10",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "EFL League One_2026-10-10_e401880807",
@@ -12573,14 +8172,6 @@
    "detail": "unscored-no-espn-id"
   },
   {
-   "id": "NBA_2026-10-11_e401901821",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-10-11",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "golf_2026-10-11_baycurrentclassic_r4",
    "tbl": "regular_season_games",
    "label": "golf",
@@ -12595,38 +8186,6 @@
    "date": "2026-10-11",
    "kind": "unfillable",
    "detail": "no-source-for-this-label"
-  },
-  {
-   "id": "EFL Championship_2026-10-11_e401880237",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-11",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "NBA_2026-10-12_e401914130",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-10-12",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "NBA_2026-10-12_e401898402",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-10-12",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "NBA_2026-10-12_e401898721",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-10-12",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "golf_2026-10-12_baycurrentclassic_r4",
@@ -12659,22 +8218,6 @@
    "date": "2026-10-13",
    "kind": "unfillable",
    "detail": "espn-lists-none"
-  },
-  {
-   "id": "NBA_2026-10-13_e401908621",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-10-13",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "NBA_2026-10-13_e401901826",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-10-13",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "EFL Trophy_2026-10-13_e401906255",
@@ -12723,70 +8266,6 @@
    "date": "2026-10-13",
    "kind": "unfillable",
    "detail": "espn-lists-none"
-  },
-  {
-   "id": "EFL Championship_2026-10-13_e401880231",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-13",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
-   "id": "EFL Championship_2026-10-13_e401880230",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-13",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
-   "id": "EFL Championship_2026-10-13_e401880229",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-13",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
-   "id": "EFL Championship_2026-10-13_e401880228",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-13",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
-   "id": "EFL Championship_2026-10-13_e401880226",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-13",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-10-13_e401880225",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-13",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-10-13_e401880232",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-13",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
-   "id": "EFL Championship_2026-10-13_e401880227",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-13",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "2026-10-14-mls-stl-van",
@@ -12909,92 +8388,12 @@
    "detail": "unscored-no-espn-id"
   },
   {
-   "id": "UEFA Champions League_2026-10-14_e401915416",
-   "tbl": "regular_season_games",
-   "label": "UEFA Champions League",
-   "date": "2026-10-14",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "UEFA Champions League_2026-10-14_e401915415",
-   "tbl": "regular_season_games",
-   "label": "UEFA Champions League",
-   "date": "2026-10-14",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "NBA_2026-10-14_e401898404",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-10-14",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "NBA_2026-10-14_e401898405",
    "tbl": "regular_season_games",
    "label": "NBA",
    "date": "2026-10-14",
    "kind": "unfillable",
    "detail": "espn-lists-none"
-  },
-  {
-   "id": "NBA_2026-10-14_e401898722",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-10-14",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "NBA_2026-10-14_e401908942",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-10-14",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "NBA_2026-10-14_e401914125",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-10-14",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-10-14_e401880223",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-14",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-10-14_e401880222",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-14",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-10-14_e401880221",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-14",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
-   "id": "EFL Championship_2026-10-14_e401880224",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-14",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "2026-10-15-mls-stl-van",
@@ -13101,62 +8500,6 @@
    "detail": "espn-lists-none"
   },
   {
-   "id": "NBA_2026-10-16_e401914126",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-10-16",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "NBA_2026-10-16_e401898408",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-10-16",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "NBA_2026-10-16_e401898843",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-10-16",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "NBA_2026-10-16_e401901822",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-10-16",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "NBA_2026-10-16_e401908943",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-10-16",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "NBA_2026-10-16_e401898409",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-10-16",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "NBA_2026-10-16_e401908948",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-10-16",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "CFL_2026-10-16_e13419747",
    "tbl": "regular_season_games",
    "label": "CFL",
@@ -13171,14 +8514,6 @@
    "date": "2026-10-16",
    "kind": "unfillable",
    "detail": "no-source-for-this-label"
-  },
-  {
-   "id": "EFL Championship_2026-10-16_e401880218",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-16",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "2026-10-17-mls-nyc-lafc",
@@ -13333,28 +8668,12 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "EFL Championship_2026-10-17_e401880216",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-17",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "EFL Championship_2026-10-17_e401880215",
    "tbl": "regular_season_games",
    "label": "EFL Championship",
    "date": "2026-10-17",
    "kind": "unfillable",
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
-  },
-  {
-   "id": "EFL Championship_2026-10-17_e401880211",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-17",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "EFL Championship_2026-10-17_e401880220",
@@ -13381,44 +8700,12 @@
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
   },
   {
-   "id": "EFL Championship_2026-10-17_e401880214",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-17",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-10-17_e401880213",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-17",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-10-17_e401880212",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-17",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "EFL Championship_2026-10-17_e401880210",
    "tbl": "regular_season_games",
    "label": "EFL Championship",
    "date": "2026-10-17",
    "kind": "unfillable",
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
-  },
-  {
-   "id": "EFL Championship_2026-10-17_e401880209",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-17",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "EFL League One_2026-10-17_e401880797",
@@ -13685,14 +8972,6 @@
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
   },
   {
-   "id": "EFL Championship_2026-10-20_e401880277",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-20",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "EFL League One_2026-10-20_e401880790",
    "tbl": "regular_season_games",
    "label": "EFL League One",
@@ -13885,22 +9164,6 @@
    "detail": "unscored-no-espn-id"
   },
   {
-   "id": "La Liga_2026-10-21_e401882870",
-   "tbl": "regular_season_games",
-   "label": "La Liga",
-   "date": "2026-10-21",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "MLS_2026-10-21_e761773",
-   "tbl": "regular_season_games",
-   "label": "MLS",
-   "date": "2026-10-21",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "EFL League One_2026-10-21_e401880779",
    "tbl": "regular_season_games",
    "label": "EFL League One",
@@ -13955,14 +9218,6 @@
    "date": "2026-10-23",
    "kind": "unfillable",
    "detail": "no-source-for-this-label"
-  },
-  {
-   "id": "EFL Championship_2026-10-23_e401880207",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-23",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "2026-10-24-mls-lafc-la",
@@ -14113,8 +9368,8 @@
    "tbl": "regular_season_games",
    "label": "NHL",
    "date": "2026-10-24",
-   "kind": "unfillable",
-   "detail": "espn-event-not-found-board-or-summary"
+   "kind": "filled",
+   "detail": "nhl-landing"
   },
   {
    "id": "CFL_2026-10-24_e13419753",
@@ -14133,60 +9388,12 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "EFL Championship_2026-10-24_e401880205",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-24",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-10-24_e401880203",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-24",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "EFL Championship_2026-10-24_e401880200",
    "tbl": "regular_season_games",
    "label": "EFL Championship",
    "date": "2026-10-24",
    "kind": "unfillable",
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
-  },
-  {
-   "id": "EFL Championship_2026-10-24_e401880208",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-24",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-10-24_e401880206",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-24",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-10-24_e401880204",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-24",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-10-24_e401880202",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-24",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "EFL Championship_2026-10-24_e401880201",
@@ -14203,22 +9410,6 @@
    "date": "2026-10-24",
    "kind": "unfillable",
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
-  },
-  {
-   "id": "EFL Championship_2026-10-24_e401880198",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-24",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-10-24_e401880197",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-24",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "EFL League One_2026-10-24_e401880772",
@@ -14469,30 +9660,6 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "Ligue 1_2026-10-25_e401876429",
-   "tbl": "regular_season_games",
-   "label": "Ligue 1",
-   "date": "2026-10-25",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
-   "id": "Ligue 1_2026-10-25_e401876430",
-   "tbl": "regular_season_games",
-   "label": "Ligue 1",
-   "date": "2026-10-25",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
-   "id": "Ligue 1_2026-10-25_e401876424",
-   "tbl": "regular_season_games",
-   "label": "Ligue 1",
-   "date": "2026-10-25",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
    "id": "golf_2026-10-25_butterfieldbermudachampionship_r4",
    "tbl": "regular_season_games",
    "label": "golf",
@@ -14505,8 +9672,8 @@
    "tbl": "regular_season_games",
    "label": "NHL",
    "date": "2026-10-25",
-   "kind": "unfillable",
-   "detail": "espn-event-not-found-board-or-summary"
+   "kind": "filled",
+   "detail": "nhl-landing"
   },
   {
    "id": "2026-10-26-mls-lafc-la",
@@ -14861,14 +10028,6 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "EFL Championship_2026-10-30_e401880190",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-30",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "EFL League Two_2026-10-30_e401881283",
    "tbl": "regular_season_games",
    "label": "EFL League Two",
@@ -15017,16 +10176,16 @@
    "tbl": "regular_season_games",
    "label": "NHL",
    "date": "2026-10-31",
-   "kind": "unfillable",
-   "detail": "espn-event-not-found-board-or-summary"
+   "kind": "filled",
+   "detail": "nhl-landing"
   },
   {
    "id": "nhl_2026-10-31_e2026020217",
    "tbl": "regular_season_games",
    "label": "NHL",
    "date": "2026-10-31",
-   "kind": "unfillable",
-   "detail": "espn-event-not-found-board-or-summary"
+   "kind": "filled",
+   "detail": "nhl-landing"
   },
   {
    "id": "CFL_2026-10-31_e14617290",
@@ -15041,16 +10200,16 @@
    "tbl": "regular_season_games",
    "label": "NHL",
    "date": "2026-10-31",
-   "kind": "unfillable",
-   "detail": "espn-event-not-found-board-or-summary"
+   "kind": "filled",
+   "detail": "nhl-landing"
   },
   {
    "id": "nhl_2026-10-31_e2026020219",
    "tbl": "regular_season_games",
    "label": "NHL",
    "date": "2026-10-31",
-   "kind": "unfillable",
-   "detail": "espn-event-not-found-board-or-summary"
+   "kind": "filled",
+   "detail": "nhl-landing"
   },
   {
    "id": "CFL_2026-10-31_e14617316",
@@ -15061,28 +10220,12 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "EFL Championship_2026-10-31_e401880194",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-31",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "EFL Championship_2026-10-31_e401880191",
    "tbl": "regular_season_games",
    "label": "EFL Championship",
    "date": "2026-10-31",
    "kind": "unfillable",
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
-  },
-  {
-   "id": "EFL Championship_2026-10-31_e401880188",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-31",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "EFL Championship_2026-10-31_e401880196",
@@ -15101,52 +10244,12 @@
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
   },
   {
-   "id": "EFL Championship_2026-10-31_e401880193",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-31",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-10-31_e401880192",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-31",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-10-31_e401880189",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-31",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "EFL Championship_2026-10-31_e401880187",
    "tbl": "regular_season_games",
    "label": "EFL Championship",
    "date": "2026-10-31",
    "kind": "unfillable",
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
-  },
-  {
-   "id": "EFL Championship_2026-10-31_e401880186",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-31",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-10-31_e401880185",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-10-31",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "EFL League One_2026-10-31_e401880765",
@@ -15385,8 +10488,8 @@
    "tbl": "regular_season_games",
    "label": "NHL",
    "date": "2026-11-01",
-   "kind": "unfillable",
-   "detail": "espn-event-not-found-board-or-summary"
+   "kind": "filled",
+   "detail": "nhl-landing"
   },
   {
    "id": "EFL League One_2026-11-01_e401880758",
@@ -15501,36 +10604,12 @@
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
   },
   {
-   "id": "EFL Championship_2026-11-03_e401880179",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-11-03",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "EFL Championship_2026-11-03_e401880178",
    "tbl": "regular_season_games",
    "label": "EFL Championship",
    "date": "2026-11-03",
    "kind": "unfillable",
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
-  },
-  {
-   "id": "EFL Championship_2026-11-03_e401880184",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-11-03",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-11-03_e401880177",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-11-03",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "EFL League One_2026-11-03_e401880835",
@@ -15573,30 +10652,6 @@
    "detail": "espn-lists-none"
   },
   {
-   "id": "EFL Championship_2026-11-04_e401880175",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-11-04",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-11-04_e401880173",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-11-04",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-11-04_e401880176",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-11-04",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "EFL League One_2026-11-04_e401880891",
    "tbl": "regular_season_games",
    "label": "EFL League One",
@@ -15637,28 +10692,12 @@
    "detail": "espn-lists-none"
   },
   {
-   "id": "FA Cup_2026-11-06_e401931109",
-   "tbl": "regular_season_games",
-   "label": "FA Cup",
-   "date": "2026-11-06",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "PGA Tour_2026-11-06_e401850979",
    "tbl": "regular_season_games",
    "label": "PGA Tour",
    "date": "2026-11-06",
    "kind": "unfillable",
    "detail": "no-source-for-this-label"
-  },
-  {
-   "id": "EFL Championship_2026-11-06_e401880167",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-11-06",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "2026-11-07-mls-phi-tor",
@@ -16001,16 +11040,16 @@
    "tbl": "regular_season_games",
    "label": "NHL",
    "date": "2026-11-07",
-   "kind": "unfillable",
-   "detail": "espn-event-not-found-board-or-summary"
+   "kind": "filled",
+   "detail": "nhl-landing"
   },
   {
    "id": "nhl_2026-11-07_e2026020266",
    "tbl": "regular_season_games",
    "label": "NHL",
    "date": "2026-11-07",
-   "kind": "unfillable",
-   "detail": "espn-event-not-found-board-or-summary"
+   "kind": "filled",
+   "detail": "nhl-landing"
   },
   {
    "id": "CFL_2026-11-07_e13463064",
@@ -16029,60 +11068,12 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "EFL Championship_2026-11-07_e401880170",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-11-07",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-11-07_e401880166",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-11-07",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-11-07_e401880161",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-11-07",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-11-07_e401880172",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-11-07",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-11-07_e401880171",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-11-07",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "EFL Championship_2026-11-07_e401880169",
    "tbl": "regular_season_games",
    "label": "EFL Championship",
    "date": "2026-11-07",
    "kind": "unfillable",
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
-  },
-  {
-   "id": "EFL Championship_2026-11-07_e401880168",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-11-07",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "EFL Championship_2026-11-07_e401880165",
@@ -16099,22 +11090,6 @@
    "date": "2026-11-07",
    "kind": "unfillable",
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
-  },
-  {
-   "id": "EFL Championship_2026-11-07_e401880163",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-11-07",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-11-07_e401880162",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-11-07",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "NBA_2026-11-08_e401909945",
@@ -16153,8 +11128,8 @@
    "tbl": "regular_season_games",
    "label": "NHL",
    "date": "2026-11-08",
-   "kind": "unfillable",
-   "detail": "espn-event-not-found-board-or-summary"
+   "kind": "filled",
+   "detail": "nhl-landing"
   },
   {
    "id": "golf_2026-11-08_worldwidetechnologychampionship_r5",
@@ -16361,8 +11336,8 @@
    "tbl": "regular_season_games",
    "label": "NHL",
    "date": "2026-11-12",
-   "kind": "unfillable",
-   "detail": "espn-event-not-found-board-or-summary"
+   "kind": "filled",
+   "detail": "nhl-landing"
   },
   {
    "id": "NBA_2026-11-13_e401909299",
@@ -16433,16 +11408,16 @@
    "tbl": "regular_season_games",
    "label": "NHL",
    "date": "2026-11-14",
-   "kind": "unfillable",
-   "detail": "espn-event-not-found-board-or-summary"
+   "kind": "filled",
+   "detail": "nhl-landing"
   },
   {
    "id": "nhl_2026-11-14_e2026020312",
    "tbl": "regular_season_games",
    "label": "NHL",
    "date": "2026-11-14",
-   "kind": "unfillable",
-   "detail": "espn-event-not-found-board-or-summary"
+   "kind": "filled",
+   "detail": "nhl-landing"
   },
   {
    "id": "EFL League One_2026-11-14_e401880754",
@@ -16581,14 +11556,6 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "nba_2026-11-15_e401909985",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-11-15",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "CFB_2026-11-15_e401856887",
    "tbl": "regular_season_games",
    "label": "CFB",
@@ -16701,30 +11668,6 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "EFL League One_2026-11-20_e401880742",
-   "tbl": "regular_season_games",
-   "label": "EFL League One",
-   "date": "2026-11-20",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "Ligue 1_2026-11-21_e401876403",
-   "tbl": "regular_season_games",
-   "label": "Ligue 1",
-   "date": "2026-11-21",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
-   "id": "Ligue 1_2026-11-21_e401876402",
-   "tbl": "regular_season_games",
-   "label": "Ligue 1",
-   "date": "2026-11-21",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
    "id": "Ligue 1_2026-11-21_e401876396",
    "tbl": "regular_season_games",
    "label": "Ligue 1",
@@ -16745,32 +11688,16 @@
    "tbl": "regular_season_games",
    "label": "NHL",
    "date": "2026-11-21",
-   "kind": "unfillable",
-   "detail": "espn-event-not-found-board-or-summary"
+   "kind": "filled",
+   "detail": "nhl-landing"
   },
   {
    "id": "nhl_2026-11-21_e2026020360",
    "tbl": "regular_season_games",
    "label": "NHL",
    "date": "2026-11-21",
-   "kind": "unfillable",
-   "detail": "espn-event-not-found-board-or-summary"
-  },
-  {
-   "id": "EFL Championship_2026-11-21_e401880156",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-11-21",
    "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-11-21_e401880155",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-11-21",
-   "kind": "filled",
-   "detail": "espn-board"
+   "detail": "nhl-landing"
   },
   {
    "id": "EFL Championship_2026-11-21_e401880153",
@@ -16787,22 +11714,6 @@
    "date": "2026-11-21",
    "kind": "unfillable",
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
-  },
-  {
-   "id": "EFL Championship_2026-11-21_e401880158",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-11-21",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-11-21_e401880157",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-11-21",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "EFL Championship_2026-11-21_e401880154",
@@ -16827,22 +11738,6 @@
    "date": "2026-11-21",
    "kind": "unfillable",
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
-  },
-  {
-   "id": "EFL Championship_2026-11-21_e401880150",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-11-21",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "EFL Championship_2026-11-21_e401880149",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-11-21",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "EFL League One_2026-11-21_e401880741",
@@ -17057,8 +11952,8 @@
    "tbl": "regular_season_games",
    "label": "NHL",
    "date": "2026-11-22",
-   "kind": "unfillable",
-   "detail": "espn-event-not-found-board-or-summary"
+   "kind": "filled",
+   "detail": "nhl-landing"
   },
   {
    "id": "golf_2026-11-22_thersmclassic_r3",
@@ -17067,14 +11962,6 @@
    "date": "2026-11-22",
    "kind": "unfillable",
    "detail": "no-source-for-this-label"
-  },
-  {
-   "id": "EFL Championship_2026-11-22_e401880159",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-11-22",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "golf_2026-11-23_thersmclassic_r4",
@@ -17149,14 +12036,6 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "EFL Championship_2026-11-24_e401880148",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-11-24",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "EFL Championship_2026-11-24_e401880147",
    "tbl": "regular_season_games",
    "label": "EFL Championship",
@@ -17189,28 +12068,12 @@
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
   },
   {
-   "id": "EFL Championship_2026-11-24_e401880143",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-11-24",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "EFL Championship_2026-11-24_e401880142",
    "tbl": "regular_season_games",
    "label": "EFL Championship",
    "date": "2026-11-24",
    "kind": "unfillable",
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
-  },
-  {
-   "id": "EFL Championship_2026-11-24_e401880141",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-11-24",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "EFL League One_2026-11-24_e401880824",
@@ -17293,28 +12156,12 @@
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
   },
   {
-   "id": "EFL Championship_2026-11-25_e401880139",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-11-25",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "EFL Championship_2026-11-25_e401880137",
    "tbl": "regular_season_games",
    "label": "EFL Championship",
    "date": "2026-11-25",
    "kind": "unfillable",
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
-  },
-  {
-   "id": "EFL Championship_2026-11-25_e401880138",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-11-25",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "EFL League One_2026-11-26_e401880728",
@@ -17333,14 +12180,6 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "NBA_2026-11-27_e401909328",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-11-27",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "NBA_2026-11-27_e401909330",
    "tbl": "regular_season_games",
    "label": "NBA",
@@ -17353,88 +12192,64 @@
    "tbl": "regular_season_games",
    "label": "NHL",
    "date": "2026-11-27",
-   "kind": "unfillable",
-   "detail": "espn-event-not-found-board-or-summary"
+   "kind": "filled",
+   "detail": "nhl-landing"
   },
   {
    "id": "nhl_2026-11-27_e2026020403",
    "tbl": "regular_season_games",
    "label": "NHL",
    "date": "2026-11-27",
-   "kind": "unfillable",
-   "detail": "espn-event-not-found-board-or-summary"
+   "kind": "filled",
+   "detail": "nhl-landing"
   },
   {
    "id": "nhl_2026-11-27_e2026020407",
    "tbl": "regular_season_games",
    "label": "NHL",
    "date": "2026-11-27",
-   "kind": "unfillable",
-   "detail": "espn-event-not-found-board-or-summary"
+   "kind": "filled",
+   "detail": "nhl-landing"
   },
   {
    "id": "nhl_2026-11-27_e2026020404",
    "tbl": "regular_season_games",
    "label": "NHL",
    "date": "2026-11-27",
-   "kind": "unfillable",
-   "detail": "espn-event-not-found-board-or-summary"
+   "kind": "filled",
+   "detail": "nhl-landing"
   },
   {
    "id": "nhl_2026-11-27_e2026020405",
    "tbl": "regular_season_games",
    "label": "NHL",
    "date": "2026-11-27",
-   "kind": "unfillable",
-   "detail": "espn-event-not-found-board-or-summary"
+   "kind": "filled",
+   "detail": "nhl-landing"
   },
   {
    "id": "nhl_2026-11-27_e2026020406",
    "tbl": "regular_season_games",
    "label": "NHL",
    "date": "2026-11-27",
-   "kind": "unfillable",
-   "detail": "espn-event-not-found-board-or-summary"
+   "kind": "filled",
+   "detail": "nhl-landing"
   },
   {
    "id": "nhl_2026-11-27_e2026020410",
    "tbl": "regular_season_games",
    "label": "NHL",
    "date": "2026-11-27",
-   "kind": "unfillable",
-   "detail": "espn-event-not-found-board-or-summary"
+   "kind": "filled",
+   "detail": "nhl-landing"
   },
   {
    "id": "nhl_2026-11-27_e2026020408",
    "tbl": "regular_season_games",
    "label": "NHL",
    "date": "2026-11-27",
-   "kind": "unfillable",
-   "detail": "espn-event-not-found-board-or-summary"
-  },
-  {
-   "id": "Ligue 1_2026-11-28_e401876391",
-   "tbl": "regular_season_games",
-   "label": "Ligue 1",
-   "date": "2026-11-28",
    "kind": "filled",
-   "detail": "bsd"
-  },
-  {
-   "id": "Ligue 1_2026-11-28_e401876390",
-   "tbl": "regular_season_games",
-   "label": "Ligue 1",
-   "date": "2026-11-28",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
-   "id": "Ligue 1_2026-11-28_e401876388",
-   "tbl": "regular_season_games",
-   "label": "Ligue 1",
-   "date": "2026-11-28",
-   "kind": "filled",
-   "detail": "bsd"
+   "detail": "nhl-landing"
   },
   {
    "id": "Ligue 1_2026-11-28_e401876387",
@@ -17665,8 +12480,8 @@
    "tbl": "regular_season_games",
    "label": "NHL",
    "date": "2026-11-28",
-   "kind": "unfillable",
-   "detail": "espn-event-not-found-board-or-summary"
+   "kind": "filled",
+   "detail": "nhl-landing"
   },
   {
    "id": "NBA_2026-11-29_e401910055",
@@ -17697,32 +12512,8 @@
    "tbl": "regular_season_games",
    "label": "NHL",
    "date": "2026-11-29",
-   "kind": "unfillable",
-   "detail": "espn-event-not-found-board-or-summary"
-  },
-  {
-   "id": "nba_2026-11-29_e401910054",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-11-29",
    "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "nba_2026-11-29_e401910051",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-11-29",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "nba_2026-11-29_e401910052",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-11-29",
-   "kind": "filled",
-   "detail": "espn-board"
+   "detail": "nhl-landing"
   },
   {
    "id": "NBA_2026-11-30_e401910062",
@@ -18029,30 +12820,6 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "Ligue 1_2026-12-05_e401876385",
-   "tbl": "regular_season_games",
-   "label": "Ligue 1",
-   "date": "2026-12-05",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
-   "id": "Ligue 1_2026-12-05_e401876381",
-   "tbl": "regular_season_games",
-   "label": "Ligue 1",
-   "date": "2026-12-05",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
-   "id": "Ligue 1_2026-12-05_e401876379",
-   "tbl": "regular_season_games",
-   "label": "Ligue 1",
-   "date": "2026-12-05",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
    "id": "EFL Championship_2026-12-05_e401880114",
    "tbl": "regular_season_games",
    "label": "EFL Championship",
@@ -18201,24 +12968,24 @@
    "tbl": "regular_season_games",
    "label": "NHL",
    "date": "2026-12-05",
-   "kind": "unfillable",
-   "detail": "espn-event-not-found-board-or-summary"
+   "kind": "filled",
+   "detail": "nhl-landing"
   },
   {
    "id": "nhl_2026-12-05_e2026020464",
    "tbl": "regular_season_games",
    "label": "NHL",
    "date": "2026-12-05",
-   "kind": "unfillable",
-   "detail": "espn-event-not-found-board-or-summary"
+   "kind": "filled",
+   "detail": "nhl-landing"
   },
   {
    "id": "nhl_2026-12-05_e2026020466",
    "tbl": "regular_season_games",
    "label": "NHL",
    "date": "2026-12-05",
-   "kind": "unfillable",
-   "detail": "espn-event-not-found-board-or-summary"
+   "kind": "filled",
+   "detail": "nhl-landing"
   },
   {
    "id": "golf_2026-12-05_heroworldchallenge_r3",
@@ -18233,16 +13000,16 @@
    "tbl": "regular_season_games",
    "label": "NHL",
    "date": "2026-12-05",
-   "kind": "unfillable",
-   "detail": "espn-event-not-found-board-or-summary"
+   "kind": "filled",
+   "detail": "nhl-landing"
   },
   {
    "id": "nhl_2026-12-05_e2026020468",
    "tbl": "regular_season_games",
    "label": "NHL",
    "date": "2026-12-05",
-   "kind": "unfillable",
-   "detail": "espn-event-not-found-board-or-summary"
+   "kind": "filled",
+   "detail": "nhl-landing"
   },
   {
    "id": "NBA_2026-12-06_e401937102",
@@ -18251,14 +13018,6 @@
    "date": "2026-12-06",
    "kind": "unfillable",
    "detail": "espn-lists-none"
-  },
-  {
-   "id": "Ligue 1_2026-12-06_e401876380",
-   "tbl": "regular_season_games",
-   "label": "Ligue 1",
-   "date": "2026-12-06",
-   "kind": "filled",
-   "detail": "bsd"
   },
   {
    "id": "golf_2026-12-06_heroworldchallenge_r3",
@@ -18281,16 +13040,8 @@
    "tbl": "regular_season_games",
    "label": "NHL",
    "date": "2026-12-06",
-   "kind": "unfillable",
-   "detail": "espn-event-not-found-board-or-summary"
-  },
-  {
-   "id": "nba_2026-12-06_e401937096",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-12-06",
    "kind": "filled",
-   "detail": "espn-board"
+   "detail": "nhl-landing"
   },
   {
    "id": "golf_2026-12-07_heroworldchallenge_r4",
@@ -18445,14 +13196,6 @@
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
   },
   {
-   "id": "La Liga_2026-12-09_e401882849",
-   "tbl": "regular_season_games",
-   "label": "La Liga",
-   "date": "2026-12-09",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
    "id": "NBA_2026-12-10_e401937107",
    "tbl": "regular_season_games",
    "label": "NBA",
@@ -18533,30 +13276,6 @@
    "detail": "espn-lists-none"
   },
   {
-   "id": "Ligue 1_2026-12-12_e401876376",
-   "tbl": "regular_season_games",
-   "label": "Ligue 1",
-   "date": "2026-12-12",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
-   "id": "Ligue 1_2026-12-12_e401876374",
-   "tbl": "regular_season_games",
-   "label": "Ligue 1",
-   "date": "2026-12-12",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
-   "id": "Ligue 1_2026-12-12_e401876373",
-   "tbl": "regular_season_games",
-   "label": "Ligue 1",
-   "date": "2026-12-12",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
    "id": "EFL Championship_2026-12-12_e401880093",
    "tbl": "regular_season_games",
    "label": "EFL Championship",
@@ -18571,22 +13290,6 @@
    "date": "2026-12-12",
    "kind": "unfillable",
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
-  },
-  {
-   "id": "EFL Championship_2026-12-12_e401880098",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-12-12",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
-   "id": "EFL Championship_2026-12-12_e401880097",
-   "tbl": "regular_season_games",
-   "label": "EFL Championship",
-   "date": "2026-12-12",
-   "kind": "filled",
-   "detail": "bsd"
   },
   {
    "id": "EFL Championship_2026-12-12_e401880095",
@@ -18793,16 +13496,16 @@
    "tbl": "regular_season_games",
    "label": "NHL",
    "date": "2026-12-12",
-   "kind": "unfillable",
-   "detail": "espn-event-not-found-board-or-summary"
+   "kind": "filled",
+   "detail": "nhl-landing"
   },
   {
    "id": "nhl_2026-12-12_e2026020514",
    "tbl": "regular_season_games",
    "label": "NHL",
    "date": "2026-12-12",
-   "kind": "unfillable",
-   "detail": "espn-event-not-found-board-or-summary"
+   "kind": "filled",
+   "detail": "nhl-landing"
   },
   {
    "id": "golf_2026-12-12_pgatourqschoolpresentedbykornferry_r3",
@@ -18817,16 +13520,16 @@
    "tbl": "regular_season_games",
    "label": "NHL",
    "date": "2026-12-12",
-   "kind": "unfillable",
-   "detail": "espn-event-not-found-board-or-summary"
+   "kind": "filled",
+   "detail": "nhl-landing"
   },
   {
    "id": "nhl_2026-12-12_e2026020516",
    "tbl": "regular_season_games",
    "label": "NHL",
    "date": "2026-12-12",
-   "kind": "unfillable",
-   "detail": "espn-event-not-found-board-or-summary"
+   "kind": "filled",
+   "detail": "nhl-landing"
   },
   {
    "id": "CFB_2026-12-12_e401874421",
@@ -18853,20 +13556,12 @@
    "detail": "espn-lists-none"
   },
   {
-   "id": "Ligue 1_2026-12-13_e401876369",
-   "tbl": "regular_season_games",
-   "label": "Ligue 1",
-   "date": "2026-12-13",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
    "id": "nhl_2026-12-13_e2026020527",
    "tbl": "regular_season_games",
    "label": "NHL",
    "date": "2026-12-13",
-   "kind": "unfillable",
-   "detail": "espn-event-not-found-board-or-summary"
+   "kind": "filled",
+   "detail": "nhl-landing"
   },
   {
    "id": "golf_2026-12-13_pgatourqschoolpresentedbykornferry_r4",
@@ -18875,22 +13570,6 @@
    "date": "2026-12-13",
    "kind": "unfillable",
    "detail": "no-source-for-this-label"
-  },
-  {
-   "id": "nba_2026-12-13_e401910098",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-12-13",
-   "kind": "filled",
-   "detail": "espn-board"
-  },
-  {
-   "id": "nba_2026-12-13_e401910099",
-   "tbl": "regular_season_games",
-   "label": "NBA",
-   "date": "2026-12-13",
-   "kind": "filled",
-   "detail": "espn-board"
   },
   {
    "id": "golf_2026-12-14_pgatourqschoolpresentedbykornferry_r4",
@@ -18929,8 +13608,8 @@
    "tbl": "regular_season_games",
    "label": "NHL",
    "date": "2026-12-14",
-   "kind": "unfillable",
-   "detail": "espn-event-not-found-board-or-summary"
+   "kind": "filled",
+   "detail": "nhl-landing"
   },
   {
    "id": "EFL League One_2026-12-15_e401880825",
@@ -20053,14 +14732,6 @@
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
   },
   {
-   "id": "MLS_MLS-COM-000002_R16-07_roundonebestof3series_2026-11-21",
-   "tbl": "postseason_games",
-   "label": "MLS",
-   "date": "2026-11-21",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
    "id": "MLS_MLS-COM-000002_R16-08_roundonebestof3series_2026-11-21",
    "tbl": "postseason_games",
    "label": "MLS",
@@ -20083,14 +14754,6 @@
    "date": "2026-11-22",
    "kind": "unfillable",
    "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
-  },
-  {
-   "id": "MLS_MLS-COM-000002_R16-05_roundonebestof3series_2026-11-22",
-   "tbl": "postseason_games",
-   "label": "MLS",
-   "date": "2026-11-22",
-   "kind": "filled",
-   "detail": "bsd"
   },
   {
    "id": "MLS_MLS-COM-000002_R16-01_roundonebestof3series_2026-11-23",
@@ -20171,70 +14834,6 @@
    "date": "2026-11-25",
    "kind": "heldBack",
    "detail": "unscored-no-espn-id"
-  },
-  {
-   "id": "MLS_MLS-COM-000002_R16-06_roundonebestof3series_2026-11-28",
-   "tbl": "postseason_games",
-   "label": "MLS",
-   "date": "2026-11-28",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
-   "id": "MLS_MLS-COM-000002_R16-07_roundonebestof3series_2026-11-28",
-   "tbl": "postseason_games",
-   "label": "MLS",
-   "date": "2026-11-28",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
-   "id": "MLS_MLS-COM-000002_R16-08_roundonebestof3series_2026-11-28",
-   "tbl": "postseason_games",
-   "label": "MLS",
-   "date": "2026-11-28",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
-   "id": "MLS_MLS-COM-000002_R16-05_roundonebestof3series_2026-11-28",
-   "tbl": "postseason_games",
-   "label": "MLS",
-   "date": "2026-11-28",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
-   "id": "MLS_MLS-COM-000002_R16-02_roundonebestof3series_2026-11-28",
-   "tbl": "postseason_games",
-   "label": "MLS",
-   "date": "2026-11-28",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
-   "id": "MLS_MLS-COM-000002_R16-01_roundonebestof3series_2026-11-28",
-   "tbl": "postseason_games",
-   "label": "MLS",
-   "date": "2026-11-28",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
-   "id": "MLS_MLS-COM-000002_R16-03_roundonebestof3series_2026-11-29",
-   "tbl": "postseason_games",
-   "label": "MLS",
-   "date": "2026-11-29",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
-   "id": "MLS_MLS-COM-000002_R16-04_roundonebestof3series_2026-11-29",
-   "tbl": "postseason_games",
-   "label": "MLS",
-   "date": "2026-11-29",
-   "kind": "filled",
-   "detail": "bsd"
   },
   {
    "id": "MLS_MLS-COM-000002_R16-06_roundonebestof3series_2026-12-01",
@@ -20373,14 +14972,6 @@
    "detail": "unscored-no-espn-id"
   },
   {
-   "id": "MLS_MLS-COM-000002_R16-07_roundonebestof3series_2026-12-03",
-   "tbl": "postseason_games",
-   "label": "MLS",
-   "date": "2026-12-03",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
    "id": "MLS_MLS-COM-000002_R16-08_roundonebestof3series_2026-12-03",
    "tbl": "postseason_games",
    "label": "MLS",
@@ -20395,22 +14986,6 @@
    "date": "2026-12-03",
    "kind": "heldBack",
    "detail": "unscored-no-espn-id"
-  },
-  {
-   "id": "MLS_MLS-COM-000002_R16-02_roundonebestof3series_2026-12-03",
-   "tbl": "postseason_games",
-   "label": "MLS",
-   "date": "2026-12-03",
-   "kind": "filled",
-   "detail": "bsd"
-  },
-  {
-   "id": "MLS_MLS-COM-000002_R16-03_roundonebestof3series_2026-12-03",
-   "tbl": "postseason_games",
-   "label": "MLS",
-   "date": "2026-12-03",
-   "kind": "filled",
-   "detail": "bsd"
   },
   {
    "id": "MLS_MLS-COM-000002_R16-04_roundonebestof3series_2026-12-03",
