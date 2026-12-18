@@ -2,7 +2,7 @@
 
 **Repo:** field-relay-nba (a writer fix and a backfill); the consumer is field-tonight (`docs/CC-CMD-2026-12-17-picks-persistence-priority-backfill.md`, task B, whose census and MLB fill measured the gap).
 **Type:** B (bug in a writer) plus a data backfill.
-**Status:** FILED. Task 1 (the read-only probe) is BUILT and RUN (section 3a); Tasks 2 to 4 are unblocked for the sports section 3a names and NOT built (they change the production writer and write to D1; awaiting the owner's go-ahead).
+**Status:** Task 1 BUILT and RUN (3a). Task 2 BUILT, deployed by a dispatch of `deploy.yml` (section 7). Task 3 BUILT and RUN (section 7): 708 rows filled, 1,808 accounted for with the source named. Task 4 is field-tonight's task D, not started.
 
 ## 0. BUILD-ON-A
 
@@ -71,3 +71,17 @@ What it settled (premises of section 3):
 ## 6. Outbox manifest (last task)
 
 `outbox/cc-session-2026-12-18-archive-streams-gap.md`: commit, the probe run id and its artifact's coverage line, each task's done-condition output, and the residual (only rows ESPN cannot list).
+
+## 7. Tasks 2 and 3: built and run (2026-12-18)
+
+**Task 2.** `src/archive-streams.js` (`streamsFromBroadcasts`, `fillStatements`, `fillBlankStreams`), the catch-up body in `src/index.js` now carries `streams`, and a `[ARCHIVE-STREAMS]` step after the catch-up fills a blank `streams` from the day's ESPN listing. The guard is in the SQL (`AND (streams IS NULL OR TRIM(streams) = '')`), rows are found by `date` AND `espn_event_id` because `espn_event_id` has no index (sqlite_master, 2026-12-18). Proof: `scripts/check-archive-streams.mjs` runs the real statements against SQLite (node:sqlite), 12 mutants in `scripts/mutate-archive-streams.mjs` all caught. Not changed: the seed (it still writes once; the fill step covers the rows it skips).
+
+**Found on the way, and fixed before it shipped.** Running every `deploy.yml` gate locally on the committed tree found one real defect of mine: `check-aggregate-launders-unknowns` rejected a `reduce` over counts in the backfill script (replaced with a loop, `leftOf`), and the deploy run itself then failed the absence-collapse ratchet on a `|| []` chain over BSD's body (replaced by `bsdRowsOf`, where an unknown shape is a failed read, not an empty listing). `check-handoff-current` fails identically on a clean `origin/main` (not mine); the `--live` and secret-needing gates need a runner.
+
+**Found on the way, not a defect in the code.** Merging my branch to main did NOT deploy it: the stray-branch auto-merge push does not trigger `deploy.yml`, and the run that did start (`72058c3b`) predates my merge. For about an hour production ran code without Task 2, and the row the check watched stayed null with ESPN listing its broadcast. `deploy.yml` was dispatched by hand (workflow_dispatch is one of its own triggers); `git diff 72058c3b origin/main -- src` showed only my two files undeployed.
+
+**Task 3.** `scripts/backfill-archive-streams.mjs` + `archive-streams-backfill.yml`, dry run by default. Source chain: `espn-board`, `espn-summary`, `nhl-landing` (NHL's own landing document, for the 39 rows whose id starts `nhl_` and whose `espn_event_id` is NHL's game id, which ESPN does not know), `bsd` (US-territory rows only). Every row gets one disposition and the run fails if they do not sum. Apply run 1 (50393469962, 2,516 null rows asked): 670 filled (espn-board 612, espn-summary 2, bsd 56), after-apply null counts equal the unfilled plus held-back count per label. Apply run 2 (50406089610, after adding the NHL tier; 1,846 rows asked): 38 filled by `nhl-landing`, 0 already had a value, 1,808 left, again equal per label. **Total filled 708.** Spot check in D1: MLB, WNBA and World Cup have 0 null `streams` in the window; Ligue 1 35, NHL 51 (38 of its 51 were `nhl_` rows, since filled), NBA 52, EFL Championship 88 before the second run.
+
+**The 1,808 left, and the source for each** (from `outbox/archive-streams-backfill-apply-latest.json`, `nextSource`): MLS 592 (467 held back as unscored rows with no ESPN id, 108 with no id at all, 17 others; the second CC-CMD), EFL League Two 227, League One 218, Trophy 109, Championship 88, Cup 38 (Roku Golazo listings, field-tonight's CC-CMD), golf 142 and PGA Tour 13 (none needed: never a pick), AFL 74, CFL 53 (UNTESTED candidates named, not used), NBA 52 (UNTESTED candidate), FA Cup 44, Ligue 1 35, UEFA qualifiers 77, lowercase `wnba` 23, CFB 7, NHL 13, UFL 2, AFLW 1 (none identified; `docs/CC-CMD-2026-12-18-archive-streams-alternate-sources.md`). "None identified" is a statement the artifact makes per label; it is not a silent null.
+
+**Found on the way, not touched.** 70 rows hold a non-broadcast token in `streams`: `resolveBundle:LIGUE_1` and the like (EPL 26, WNBA 19, La Liga 10, MLS 10, Ligue 1 2, IPL 2, MLB 1). The string is a key of the CLIENT's bundle table (`jubilant-bassoon src/legacy/field.js` `resolveBundle`), and the client posts to `/archive/game`; the relay stores what it is given. Not fixed here (touch-only; the client keeps its code). A fix belongs to the relay's contract (Rule 60: reject a bundle key) or the client's post; filed as section 5 of the alternate-sources CC-CMD.

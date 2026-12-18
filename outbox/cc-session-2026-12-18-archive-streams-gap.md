@@ -22,5 +22,10 @@ The probe run and Tasks 2 to 4 of the first CC-CMD, each gated on the probe's co
 
 `2019 of 2019 null-streams rows classified (0 not classified); 17 labels asked; 568 scoreboard reads`. 509 rows can be filled from ESPN (MLB 293, EFL Championship 127, NBA 40, WNBA 28, EFL Cup 10, NFL 3, La Liga 2, MLS 3, and one each of League One, FA Cup, NHL). The hypothesis that the seed misses games ESPN lists only in `geoBroadcasts` is refuted (0 such rows). NHL: 38 of 52 rows are not on ESPN's board (cause unknown). MLS: 600 of 608 have no ESPN id. Detail and the premises it settled: section 3a of the CC-CMD.
 
-## Not built, and why
-Tasks 2 and 3 change the production relay writer and write to the production archive; the owner asked for the filing. They are unblocked and wait for the go-ahead.
+
+## Tasks 2 and 3 (owner: "Build tasks 2 and 3", then "if a row can't be filled then a separate source must be used and accounted for in the build")
+Built: `src/archive-streams.js`, the catch-up body and the fill step in `src/index.js`, `scripts/check-archive-streams.mjs` (real SQLite) and `scripts/mutate-archive-streams.mjs` (12 of 12), `scripts/backfill-archive-streams.mjs` (22 of 22 mutants) and `archive-streams-backfill.yml`, `docs/CC-CMD-2026-12-18-archive-streams-alternate-sources.md`.
+Ran: dry run, then apply twice (runs 50393469962 and 50406089610): 708 rows filled, 1,808 accounted with a named next source, null counts equal the accounting per label after each apply. Details and the rows-left table: section 7 of the gap CC-CMD.
+Verified here: every `deploy.yml` node gate on the committed tree (found two defects of mine, fixed), the absence-collapse ratchet, the commit-retry and abort-form-loop gates. Not run here: the `--live` and secret-needing gates (a runner), and `check-handoff-current` (red on a clean origin/main too).
+Deploy: the auto-merge push did not deploy my code; `deploy.yml` was dispatched by hand (the merge commit's push is by a token that starts no workflow, and the one run that started carried an older commit).
+Residual: Task 2's done condition on the first full day after deploy (see below).
