@@ -1,6 +1,7 @@
 # CC-CMD 2026-12-18: MLS rows that are never played (id shape `YYYY-MM-DD-mls-xxx-yyy`)
 
-**Repo:** field-relay-nba. **Type:** A (data defect, cause unknown). **Status:** FILED, found while measuring `docs/CC-CMD-2026-12-18-archive-streams-gap.md`. Nothing is changed by this filing.
+**Repo:** field-relay-nba. **Type:** A (data defect, cause unknown).
+**Status:** FILED, found while measuring `docs/CC-CMD-2026-12-18-archive-streams-gap.md`. Nothing is changed by this filing.
 
 ## 0. BUILD-ON-A
 Searched `docs/` by content (`-mls-`, `MLS_`, `mls` id, `unscored`): no CC-CMD names this id shape. `CC-CMD-2026-08-06-apply-soccer-league-label-fix` (the MLS mislabel) and `CC-CMD-2026-07-14-mls-identity-resolver` concern the label and the club-id lookup, not unplayed rows. Not covered; this is new.

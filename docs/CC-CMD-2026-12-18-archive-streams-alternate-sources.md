@@ -1,6 +1,7 @@
 # CC-CMD 2026-12-18: Archive rows no ESPN listing can fill: the separate sources, and who holds each
 
-**Repo:** field-relay-nba (the accounting) with field-tonight (two of the sources). **Type:** B. **Status:** FILED with `docs/CC-CMD-2026-12-18-archive-streams-gap.md` Task 3. Owner, 2026-12-18: "if a row can't be filled then a separate source must be used and accounted for in the build."
+**Repo:** field-relay-nba (the accounting) with field-tonight (two of the sources). **Type:** B.
+**Status:** FILED with `docs/CC-CMD-2026-12-18-archive-streams-gap.md` Task 3. Owner, 2026-12-18: "if a row can't be filled then a separate source must be used and accounted for in the build."
 
 ## 0. BUILD-ON-A
 The EFL tiers' broadcast listing is owned by field-tonight `docs/CC-CMD-2026-12-01-efl-streaming-listings.md` (Roku Golazo); this CC-CMD does not duplicate it, it names it as the source for those rows and says what the archive needs from it. The MLS rows without a game are `docs/CC-CMD-2026-12-18-mls-unscored-slate-rows.md`. The relay's BSD broadcasts route (`docs/CC-CMD-2026-10-10-bsd-broadcasts-territory.md`, DONE) is used as is, territory filter applied by the caller.

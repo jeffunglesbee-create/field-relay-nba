@@ -4,7 +4,7 @@
 **Branch:** `main` — commit directly, no feature branch, no PR
 **Target repo:** `jeffunglesbee-create/field-relay-nba` (producer)
 **Paired consumer doc:** `field-tonight/docs/CC-CMD-2026-12-17-picks-persistence-priority-backfill.md`
-**Status:** PART 3 SUPERSEDED (owner ruling 2026-12-18, see "Decision, 2026-12-18" at the end: the picks are computed by the page and saved by a runner in field-tonight `outbox/picks/`, built the same day; nothing is computed or stored on the relay). PARTS 1 AND 2 NOT STARTED (2026-12-18); Part 4 (picks in editorials) HELD: it needs the relay to read picks, which now live in a git file. Held on an owner ruling, see "Hold, 2026-12-18" at the end. The paired consumer's priority exclusion (field > scout > deep, client side) is BUILT in field-tonight `5055278` and does not depend on this file.
+**Status:** OPEN. PART 3 SUPERSEDED (owner ruling 2026-12-18, see "Decision, 2026-12-18" at the end: the picks are computed by the page and saved by a runner in field-tonight `outbox/picks/`, built the same day; nothing is computed or stored on the relay). PARTS 1 AND 2 NOT STARTED (2026-12-18); Part 4 (picks in editorials) HELD: it needs the relay to read picks, which now live in a git file. Held on an owner ruling, see "Hold, 2026-12-18" at the end. The paired consumer's priority exclusion (field > scout > deep, client side) is BUILT in field-tonight `5055278` and does not depend on this file.
 **Origin:** Owner, 2026-12-17: *"Let's make sure all the picks (field picks, scout picks and deep cuts) are being saved. Also the priority level is field, scout, deep, if a game is in a higher level, it can't be in a lower level."* + *"Is backfill available for all three? How can historical standings be sourced?"*
 
 ---

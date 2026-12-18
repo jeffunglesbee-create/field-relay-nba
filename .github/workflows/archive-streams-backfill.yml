@@ -59,6 +59,9 @@ jobs:
           git add outbox/archive-streams-backfill-*-latest.json
           git diff --cached --quiet || git commit -m "backfill: the archive streams accounting"
           for i in 1 2 3; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep $((i * 5)); done
+          git fetch -q origin main
+          git merge-base --is-ancestor HEAD origin/main \
+            || { echo "FAIL: push did not land after retries"; exit 1; }
       - name: The result decides the job
         if: steps.backfill.outcome == 'failure'
         run: |

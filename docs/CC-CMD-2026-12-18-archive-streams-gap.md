@@ -1,7 +1,8 @@
 # CC-CMD 2026-12-18: Archive rows with null `streams` (task B of the picks persistence CC-CMD)
 
 **Repo:** field-relay-nba (a writer fix and a backfill); the consumer is field-tonight (`docs/CC-CMD-2026-12-17-picks-persistence-priority-backfill.md`, task B, whose census and MLB fill measured the gap).
-**Type:** B (bug in a writer) plus a data backfill. **Status:** FILED. Task 1 (the read-only probe) is BUILT and RUN (section 3a); Tasks 2 to 4 are unblocked for the sports section 3a names and NOT built (they change the production writer and write to D1; awaiting the owner's go-ahead).
+**Type:** B (bug in a writer) plus a data backfill.
+**Status:** FILED. Task 1 (the read-only probe) is BUILT and RUN (section 3a); Tasks 2 to 4 are unblocked for the sports section 3a names and NOT built (they change the production writer and write to D1; awaiting the owner's go-ahead).
 
 ## 0. BUILD-ON-A
 

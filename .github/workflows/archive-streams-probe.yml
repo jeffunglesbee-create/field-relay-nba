@@ -48,6 +48,9 @@ jobs:
           git add outbox/archive-streams-probe-latest.json
           git diff --cached --quiet || git commit -m "probe: which null-streams archive rows ESPN still lists a broadcast for"
           for i in 1 2 3; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep $((i * 5)); done
+          git fetch -q origin main
+          git merge-base --is-ancestor HEAD origin/main \
+            || { echo "FAIL: push did not land after retries"; exit 1; }
       - name: The probe's result decides the job
         if: steps.probe.outcome == 'failure'
         run: |
