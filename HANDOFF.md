@@ -1,5 +1,16 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-18 (ask A3 stage 2, the relay side) — each game brief is recorded against the leaders its prompt carried, insert-only; BUILT LOCALLY, PUSH HELD, NOTHING LIVE
+
+**Session doc:** outbox/cc-session-2026-12-18-a3-stage2-relay.md · **Branch:** main · code commit `b3507ac` (one ahead of `origin/main` `8d3a7ba`); the push deploys the Worker (`src/**`), so it waits for the owner's yes.
+
+- **Built (owner: "whatever gets us the most information without deleting or overwriting anything"; "A, and B only if the question is left open"):** `buildGameLineParts` in `src/game-line.js` (one extractor for the prompt line and the record; the line is byte-identical on 48 of 48 real events); `src/figure-window.js` (the stage 1 pairing functions ported, `judgeBrief`, the INSERT-only table `figure_window_records` on `ARCHIVE_DB`, the read); the slate enqueue site forwards `leaders`; the game-brief consumer writes one row per briefs write in its own try/catch; `GET /quality/figure-window` (503 `query_failed` on a failed read). Changes no `brief_text`, score, era or `scoring_version`.
+- **Verified here:** `check-figure-window-record.mjs` 411 assertions (real SQL on node:sqlite, insert-only by source scan, wiring); `mutate-figure-window-record.mjs` 69 of 69 caught; route manifest 194 routes; scope-claims, absence-collapse ratchet, empty-catches baseline, D1-failure guard, doc-citations all pass; one step added to `deploy.yml` and `guards.yml`.
+- **NOT verified, said where it is read:** the live queue and consumer (nothing here runs the cron); `leaders` surviving queue serialisation; NBA in-play labels (no NBA game was live on 2026-12-18); how many of stage 1's 33 mislabels the line would have caught (the prompt was never stored). Coverage of the record itself: only the game-brief consumer, only jobs from the dominant slate site carry `leaders` (others are `no-comparator`), NBA and NHL only.
+- **Done condition (UNRUN, needs the deploy plus one slate cycle):** `GET /quality/figure-window?date=<UTC date>` answers `coverage.rows >= 1` and `coverage.compared >= 1`; commands in the session doc.
+- **A disclosure:** a blanket sweep of the workflows' guard commands ran `scripts/distribute-relay-secret.sh` once; it exited at its first line (no secret variable set here), so nothing was written. It is excluded by name now.
+- **STAGED (Rule 74):** the lab-side mislabel read of this route (field-laboratory CC-CMD-2026-08-23, A3 stage 2). Its daily executor of the route's shape and comparator count is built locally in field-laboratory (`40b2faa4`, push held) and reads `HTTP 403` today, the true state before the deploy. **Open:** the push; the client `CONTRACTS.md` copy must be synced from this one; comparator B only if the record leaves the question open.
+
 ## SESSION CLOSE-OUT — 2026-12-18 (the scheduled A0d done-condition read) — ask A0d read in production: 0 unstamped scored rows since the deploy, 85 of 85 stamped; MET
 
 **Session doc:** outbox/cc-session-2026-12-17-finality-forward-a0-relay.md, section "A0d done-condition read" · **Branch:** main · docs only, so no Worker deploy.
