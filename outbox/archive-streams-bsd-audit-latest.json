@@ -1,0 +1,513 @@
+{
+ "generated_at": "2026-12-18T23:52:10.788Z",
+ "coverage": "56 row(s) audited, 56 read, 0 not read",
+ "truncated": 3,
+ "whole": 53,
+ "storedEqualsFirstPage": 56,
+ "rows": [
+  {
+   "id": "UEFA Europa League Qualifying_2026-08-20_kairatalmaty_anderlecht",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 5,
+   "count": 5,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "Ligue 1_2026-08-22_lens_auxerre",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 34,
+   "count": 34,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "Ligue 1_2026-08-22_troyes_parisfc",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 19,
+   "count": 19,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "Ligue 1_2026-08-23_angers_lille",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 38,
+   "count": 38,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "Ligue 1_2026-08-23_lehavreac_monaco",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 48,
+   "count": 48,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "UEFA Champions League Qualifying_2026-08-25_lasklinz_celtic",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 27,
+   "count": 27,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "Ligue 1_2026-08-28_lille_psg",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 33,
+   "count": 33,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "Ligue 1_2026-08-29_brest_toulouse",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 38,
+   "count": 38,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "Ligue 1_2026-09-05_e401876473",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 27,
+   "count": 27,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "Ligue 1_2026-09-05_e401876474",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 43,
+   "count": 43,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "Ligue 1_2026-09-11_e401876459",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 29,
+   "count": 29,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "Ligue 1_2026-09-12_e401876458",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 24,
+   "count": 24,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "EFL Cup_2026-09-15_e401914284",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 10,
+   "count": 10,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "Ligue 1_2026-09-19_e401876457",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 21,
+   "count": 21,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "Ligue 1_2026-09-19_e401876455",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 27,
+   "count": 27,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "Ligue 1_2026-09-19_e401876450",
+   "found": true,
+   "read": true,
+   "truncated": true,
+   "pageCount": 50,
+   "count": 52,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "Ligue 1_2026-10-10_e401876444",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 28,
+   "count": 28,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "Ligue 1_2026-10-10_e401876448",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 22,
+   "count": 22,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "Ligue 1_2026-10-10_e401876445",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 24,
+   "count": 24,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "EFL Championship_2026-10-13_e401880231",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 10,
+   "count": 10,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "EFL Championship_2026-10-13_e401880230",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 10,
+   "count": 10,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "EFL Championship_2026-10-13_e401880229",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 10,
+   "count": 10,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "EFL Championship_2026-10-13_e401880228",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 14,
+   "count": 14,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "EFL Championship_2026-10-13_e401880232",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 9,
+   "count": 9,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "EFL Championship_2026-10-14_e401880221",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 15,
+   "count": 15,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "Ligue 1_2026-10-25_e401876429",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 23,
+   "count": 23,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "Ligue 1_2026-10-25_e401876430",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 26,
+   "count": 26,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "Ligue 1_2026-10-25_e401876424",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 23,
+   "count": 23,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "Ligue 1_2026-11-21_e401876403",
+   "found": true,
+   "read": true,
+   "truncated": true,
+   "pageCount": 50,
+   "count": 52,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "Ligue 1_2026-11-21_e401876402",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 34,
+   "count": 34,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "Ligue 1_2026-11-28_e401876391",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 28,
+   "count": 28,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "Ligue 1_2026-11-28_e401876390",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 28,
+   "count": 28,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "Ligue 1_2026-11-28_e401876388",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 49,
+   "count": 49,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "Ligue 1_2026-12-05_e401876385",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 19,
+   "count": 19,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "Ligue 1_2026-12-05_e401876381",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 17,
+   "count": 17,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "Ligue 1_2026-12-05_e401876379",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 44,
+   "count": 44,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "Ligue 1_2026-12-06_e401876380",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 35,
+   "count": 35,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "Ligue 1_2026-12-12_e401876376",
+   "found": true,
+   "read": true,
+   "truncated": true,
+   "pageCount": 50,
+   "count": 54,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "Ligue 1_2026-12-12_e401876374",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 20,
+   "count": 20,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "Ligue 1_2026-12-12_e401876373",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 24,
+   "count": 24,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "EFL Championship_2026-12-12_e401880098",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 9,
+   "count": 9,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "EFL Championship_2026-12-12_e401880097",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 17,
+   "count": 17,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "Ligue 1_2026-12-13_e401876369",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 21,
+   "count": 21,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-07_roundonebestof3series_2026-11-21",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 22,
+   "count": 22,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-05_roundonebestof3series_2026-11-22",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 13,
+   "count": 13,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-06_roundonebestof3series_2026-11-28",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 9,
+   "count": 9,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-07_roundonebestof3series_2026-11-28",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 9,
+   "count": 9,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-08_roundonebestof3series_2026-11-28",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 12,
+   "count": 12,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-05_roundonebestof3series_2026-11-28",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 9,
+   "count": 9,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-02_roundonebestof3series_2026-11-28",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 9,
+   "count": 9,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-01_roundonebestof3series_2026-11-28",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 14,
+   "count": 14,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-03_roundonebestof3series_2026-11-29",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 9,
+   "count": 9,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-04_roundonebestof3series_2026-11-29",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 12,
+   "count": 12,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-07_roundonebestof3series_2026-12-03",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 10,
+   "count": 10,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-02_roundonebestof3series_2026-12-03",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 11,
+   "count": 11,
+   "storedEqualsFirstPage": true
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-03_roundonebestof3series_2026-12-03",
+   "found": true,
+   "read": true,
+   "truncated": false,
+   "pageCount": 10,
+   "count": 10,
+   "storedEqualsFirstPage": true
+  }
+ ]
+}
