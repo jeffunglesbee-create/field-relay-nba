@@ -1785,9 +1785,13 @@ async function runPhase12QualityAlert(env, date) {
 
     const summary = rows.results || [];
 
+    // 'pre_game_overwritten': pre_game rows the KV sweep rewrote with the recap's text and score, relabelled
+    // 2026-12-18 (docs/CC-CMD-2026-12-17-sweep-overwrites-pre-game-row.md, "Earlier days"). Their score is the
+    // recap's, not a pre-game brief's, so grading them as a type of their own is noise.
     const ENRICHMENT = new Set([
         'wc_matchup', 'standings_snapshot', 'narrative_context',
         'enrichment', 'kv_harvest', 'wc_tab',
+        'pre_game_overwritten',
     ]);
 
     // Lower-tier English soccer leagues: ESPN-only, no BSD analytics layer.

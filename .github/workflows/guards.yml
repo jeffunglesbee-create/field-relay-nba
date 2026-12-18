@@ -237,6 +237,12 @@ jobs:
           node scripts/check-debrief-pre-game-line.mjs --self-test
           node scripts/check-debrief-pre-game-line.mjs
 
+      - name: every quality alert that groups briefs by brief_type excludes the relabelled pre_game rows
+        if: always()
+        run: |
+          node scripts/check-relabelled-pre-game-type.mjs --self-test
+          node scripts/check-relabelled-pre-game-type.mjs
+
       # _fetchLiveOdds called /v4/sports/{sport}/odds-live, which the vendor
       # 404s — measured, run 38186065943, with /odds returning 401 on the same
       # sport keys as the control. Every call was a 404, so it never produced an

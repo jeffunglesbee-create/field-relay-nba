@@ -16005,9 +16005,12 @@ export default {
             // Enrichment types: static context data seeded into D1, not
             // journalism prose. Scoring them produces noise — exclude from
             // alerts. They remain visible in `summary`.
+            // 'pre_game_overwritten': pre_game rows the KV sweep rewrote with the recap's text and score, relabelled
+            // 2026-12-18 (docs/CC-CMD-2026-12-17-sweep-overwrites-pre-game-row.md, "Earlier days"); the score is the recap's.
             const ENRICHMENT_TYPES = new Set([
                 'wc_matchup', 'standings_snapshot', 'narrative_context',
                 'enrichment', 'kv_harvest', 'wc_tab',
+                'pre_game_overwritten',
             ]);
             // ── Per-brief-type calibration (CC-CMD-2026-07-14-jq-context-
             // and-calibration) — restores the per-type-aware threshold that
@@ -22366,7 +22369,7 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
                     if (env.ARCHIVE_DB) {
                         try {
                             const since = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10);
-                            const ENRICHMENT_SH = new Set(['wc_matchup','standings_snapshot','narrative_context','enrichment','kv_harvest','wc_tab']);
+                            const ENRICHMENT_SH = new Set(['wc_matchup','standings_snapshot','narrative_context','enrichment','kv_harvest','wc_tab','pre_game_overwritten']);
                             const q = await env.ARCHIVE_DB.prepare(`
                                 SELECT brief_type, sport, COUNT(*) as total, COUNT(quality_score) as scored,
                                        ROUND(AVG(quality_score), 1) as avg_score

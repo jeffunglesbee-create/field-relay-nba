@@ -251,6 +251,12 @@ jobs:
           node scripts/check-debrief-pre-game-line.mjs --self-test
           node scripts/check-debrief-pre-game-line.mjs
 
+      - name: every quality alert that groups briefs by brief_type excludes the relabelled pre_game rows
+        if: always()
+        run: |
+          node scripts/check-relabelled-pre-game-type.mjs --self-test
+          node scripts/check-relabelled-pre-game-type.mjs
+
       - name: the odds-live 404 path returns before the charge
         if: always()
         run: |
