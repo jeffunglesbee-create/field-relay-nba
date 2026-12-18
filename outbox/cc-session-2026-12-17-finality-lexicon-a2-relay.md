@@ -108,8 +108,27 @@ Set to the commit time of the code commit (it must be greater than era 8's `2026
 
 | item | blocked by | unblocked when | verify |
 |---|---|---|---|
-| push of the A2 commits | the owner's yes | the owner says yes | the verified push loop; `git merge-base --is-ancestor HEAD origin/main` |
-| deploy step observed | the push | Deploy RELAY Worker completes on the pushed head | done condition 1 |
-| era 9 rows in D1 | the deploy and one scoring cron tick | after deploy | done condition 2 |
+| push of the A2 commits | the owner's yes | DONE: pushed 2026-12-17 | `git merge-base --is-ancestor HEAD origin/main` |
+| deploy step observed | the push | DONE: run 50162267810 `success` at 2026-12-17T22:12:50Z, step 131 printed `ok 61 assertions` and `30 of 30 mutations caught` | done condition 1 |
+| era 9 rows in D1 | the deploy and the next scored write (not "one cron tick": nothing had been scored at 22:13Z, and the first scored write landed 22:50:33Z) | DONE: 76 of 76 scored rows touched since the deploy are version 9, 0 are 8 | done condition 2, read 2026-12-18 07:30Z |
 | before/after rescore | the owner's yes to dispatch `rescore-quality-6b.yml` | the owner says yes | a before and after mean per `scoring_version` |
 | the 576-row live question | a read of each row's last write against its game's state | not scheduled | per-row join of `briefs.updated_at` to the game's final time |
+
+## Production read (2026-12-18 07:30Z, read-only on `field-archive`)
+
+**Done condition 2: met.** Filter: `quality_score IS NOT NULL AND (created_at >= '2026-12-17 22:11:12' OR updated_at >= '2026-12-17 22:11:12')`. Result: `scoring_version` 9, n = 76, and no other value. Denominator, so a zero is not read as coverage: 76 rows touched since the deploy, 76 scored, 0 unscored. First touch 2026-12-17 22:50:33, last 2026-12-18 06:51:00.
+
+| brief_type | source | scoring_version | rows |
+|---|---|---|---|
+| game_recap | cron | 9 | 33 |
+| night_owl | client | 9 | 19 |
+| game_live | cron | 9 | 12 |
+| pre_game | cron | 9 | 8 |
+| compound | client | 9 | 1 |
+| epl_match | client | 9 | 1 |
+| slate | client | 9 | 1 |
+| slate | cron | 9 | 1 |
+
+No row carries 8 after the deploy, so there is no writer to name. **What this does not show:** the filter keeps rows whose `created_at` or `updated_at` moved, and `updated_at` moves only when the prose changes, so a scored write with identical text is not in the 76; and a writer that wrote nothing in this window is unread. It shows that every writer that did write, in these eight type and source pairs, stamped 9.
+
+**Repo guards run 50162267730** (the A2 push, head `903760a`): `failure`. 89 of 90 steps `success`; the one failure is step 79 "CC-CMD status lines are greppable and consistent", `FAIL every status opens with a word from the vocabulary`, naming `docs/CC-CMD-2026-12-17-soccer-table-context.md` only. It is the same step and the same file `outbox/cc-session-2026-12-17-label-coverage-check.md` records as not that work's, and not A2's either: the Status line opened "DEPLOYED", which is not a vocabulary word. Commit `708a1da` made it open "PARTIAL", and `node scripts/cc-cmd-status-check.mjs` reports `PASS every status opens with a word from the vocabulary` on today's tree. Later guards runs: 5 of the last 6 success; the one red, 50205375090 on `4747f0f`, failed steps 8 and 15 (different steps), was not read for this record, and the next runs are green.
