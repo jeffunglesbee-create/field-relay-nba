@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-18T18:56:40.720Z",
+ "generated_at": "2026-12-18T18:59:47.044Z",
  "window": {
   "from": "2026-05-01",
   "to": "2026-12-17"
@@ -89,7 +89,9 @@
    "noEspnIdSeeded": 0,
    "eventNotOnBoardSeeded": 0,
    "eventNoBroadcastSeeded": 15,
-   "eventWithBroadcastSeeded": 0
+   "eventWithBroadcastSeeded": 0,
+   "withBroadcastFieldTheSeedReads": 127,
+   "withGeoBroadcastsOnly": 0
   },
   "EFL Cup": {
    "asked": 49,
@@ -102,7 +104,9 @@
    "noEspnIdSeeded": 0,
    "eventNotOnBoardSeeded": 0,
    "eventNoBroadcastSeeded": 39,
-   "eventWithBroadcastSeeded": 10
+   "eventWithBroadcastSeeded": 10,
+   "withBroadcastFieldTheSeedReads": 10,
+   "withGeoBroadcastsOnly": 0
   },
   "EFL League One": {
    "asked": 219,
@@ -115,7 +119,9 @@
    "noEspnIdSeeded": 0,
    "eventNotOnBoardSeeded": 0,
    "eventNoBroadcastSeeded": 27,
-   "eventWithBroadcastSeeded": 0
+   "eventWithBroadcastSeeded": 0,
+   "withBroadcastFieldTheSeedReads": 1,
+   "withGeoBroadcastsOnly": 0
   },
   "EFL League Two": {
    "asked": 227,
@@ -128,7 +134,9 @@
    "noEspnIdSeeded": 0,
    "eventNotOnBoardSeeded": 0,
    "eventNoBroadcastSeeded": 27,
-   "eventWithBroadcastSeeded": 0
+   "eventWithBroadcastSeeded": 0,
+   "withBroadcastFieldTheSeedReads": 0,
+   "withGeoBroadcastsOnly": 0
   },
   "EFL Trophy": {
    "asked": 109,
@@ -141,7 +149,9 @@
    "noEspnIdSeeded": 0,
    "eventNotOnBoardSeeded": 0,
    "eventNoBroadcastSeeded": 0,
-   "eventWithBroadcastSeeded": 0
+   "eventWithBroadcastSeeded": 0,
+   "withBroadcastFieldTheSeedReads": 0,
+   "withGeoBroadcastsOnly": 0
   },
   "FA Cup": {
    "asked": 45,
@@ -154,7 +164,9 @@
    "noEspnIdSeeded": 0,
    "eventNotOnBoardSeeded": 0,
    "eventNoBroadcastSeeded": 0,
-   "eventWithBroadcastSeeded": 0
+   "eventWithBroadcastSeeded": 0,
+   "withBroadcastFieldTheSeedReads": 1,
+   "withGeoBroadcastsOnly": 0
   },
   "La Liga": {
    "asked": 2,
@@ -167,7 +179,9 @@
    "noEspnIdSeeded": 0,
    "eventNotOnBoardSeeded": 0,
    "eventNoBroadcastSeeded": 0,
-   "eventWithBroadcastSeeded": 1
+   "eventWithBroadcastSeeded": 1,
+   "withBroadcastFieldTheSeedReads": 2,
+   "withGeoBroadcastsOnly": 0
   },
   "Ligue 1": {
    "asked": 67,
@@ -180,7 +194,9 @@
    "noEspnIdSeeded": 0,
    "eventNotOnBoardSeeded": 0,
    "eventNoBroadcastSeeded": 67,
-   "eventWithBroadcastSeeded": 0
+   "eventWithBroadcastSeeded": 0,
+   "withBroadcastFieldTheSeedReads": 0,
+   "withGeoBroadcastsOnly": 0
   },
   "MLB": {
    "asked": 295,
@@ -193,7 +209,9 @@
    "noEspnIdSeeded": 0,
    "eventNotOnBoardSeeded": 0,
    "eventNoBroadcastSeeded": 0,
-   "eventWithBroadcastSeeded": 193
+   "eventWithBroadcastSeeded": 193,
+   "withBroadcastFieldTheSeedReads": 293,
+   "withGeoBroadcastsOnly": 0
   },
   "MLS": {
    "asked": 608,
@@ -206,7 +224,9 @@
    "noEspnIdSeeded": 249,
    "eventNotOnBoardSeeded": 0,
    "eventNoBroadcastSeeded": 0,
-   "eventWithBroadcastSeeded": 2
+   "eventWithBroadcastSeeded": 2,
+   "withBroadcastFieldTheSeedReads": 3,
+   "withGeoBroadcastsOnly": 0
   },
   "NBA": {
    "asked": 92,
@@ -219,7 +239,9 @@
    "noEspnIdSeeded": 0,
    "eventNotOnBoardSeeded": 0,
    "eventNoBroadcastSeeded": 45,
-   "eventWithBroadcastSeeded": 1
+   "eventWithBroadcastSeeded": 1,
+   "withBroadcastFieldTheSeedReads": 40,
+   "withGeoBroadcastsOnly": 0
   },
   "NFL": {
    "asked": 3,
@@ -232,7 +254,9 @@
    "noEspnIdSeeded": 0,
    "eventNotOnBoardSeeded": 0,
    "eventNoBroadcastSeeded": 0,
-   "eventWithBroadcastSeeded": 0
+   "eventWithBroadcastSeeded": 0,
+   "withBroadcastFieldTheSeedReads": 3,
+   "withGeoBroadcastsOnly": 0
   },
   "NHL": {
    "asked": 52,
@@ -245,7 +269,9 @@
    "noEspnIdSeeded": 0,
    "eventNotOnBoardSeeded": 2,
    "eventNoBroadcastSeeded": 0,
-   "eventWithBroadcastSeeded": 0
+   "eventWithBroadcastSeeded": 0,
+   "withBroadcastFieldTheSeedReads": 1,
+   "withGeoBroadcastsOnly": 0
   },
   "WNBA": {
    "asked": 28,
@@ -258,7 +284,9 @@
    "noEspnIdSeeded": 0,
    "eventNotOnBoardSeeded": 0,
    "eventNoBroadcastSeeded": 0,
-   "eventWithBroadcastSeeded": 16
+   "eventWithBroadcastSeeded": 16,
+   "withBroadcastFieldTheSeedReads": 28,
+   "withGeoBroadcastsOnly": 0
   }
  }
 }
