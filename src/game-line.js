@@ -135,7 +135,43 @@ function formatOdds(comp) {
   return `Line${prov}: ${bits.join(', ')}`;
 }
 
-export function buildGameLine(ev, league) {
+// ── The leaders of a game, as data and as the prompt's line ─────────────────────────────────────
+// CC-CMD-2026-08-23-finality-dimension, ask A3 stage 2 (owner, 2026-12-18). The prompt's
+// `Season leaders:` / `Game leaders:` line is the only place the model is told which number is
+// a season figure and which a game figure, and until now it was built as a string and thrown
+// away, so nothing could later ask whether the brief kept that label. One extractor and one
+// renderer serve both the line and the record that judges the brief against it, so the two
+// cannot disagree about what the prompt said. The line itself must not move: the golden file
+// scripts/fixtures/game-line-leaders-golden.json holds the lines the unchanged function wrote
+// for 48 real scoreboard events and scripts/check-figure-window-record.mjs requires them byte for byte.
+//
+// ESPN serves a leader's value as a display string and the window is not in the number. The
+// `state` decides the label (pre -> Season, anything else -> Game); the live scoreboard read of
+// 2026-12-18 (48 events) showed NHL pre-game values are season totals and in-play and post-game
+// values are the game's.
+export function leadersOfTeams(first, second) {
+  const groups = [];
+  for (const team of [first, second]) {
+    const abbr = team.team?.abbreviation || '';
+    const items = [];
+    for (const lg of (team.leaders || []).slice(0, 3)) {
+      const top = lg.leaders?.[0];
+      if (top?.displayValue && top?.athlete?.displayName) {
+        const cat = lg.shortDisplayName || lg.abbreviation || '';
+        items.push({ player: top.athlete.displayName, value: top.displayValue, cat });
+      }
+    }
+    if (items.length) groups.push({ abbr, items });
+  }
+  return groups;
+}
+export const renderLeaderItem = it => `${it.player} ${it.value}${it.cat ? ' ' + it.cat : ''}`.trim();
+export const renderLeaderGroups = groups => groups.map(g => `${g.abbr}: ${g.items.map(renderLeaderItem).join(', ')}`);
+
+// buildGameLine, plus the leaders it rendered: { line, leaders } where leaders is null when the
+// line carries none, else { window: 'Season'|'Game', groups, text } and `text` is the exact
+// segment inside `line`. buildGameLine below is this function's `line`.
+export function buildGameLineParts(ev, league) {
   const comp = ev?.competitions?.[0];
   if (!comp) return null;
   const teams = Array.isArray(comp.competitors) ? comp.competitors : [];
@@ -170,19 +206,11 @@ export function buildGameLine(ev, league) {
   const matchup = soccer ? `${firstLabel} v ${secondLabel}` : `${firstLabel} @ ${secondLabel}`;
 
   // Top 3 leader categories per team (ESPN serves season averages pre-game and in-game box leaders during/after play).
-  const leaders = [];
-  for (const team of [first, second]) {
-    const teamAbbr = team.team?.abbreviation || '';
-    const teamLeaders = [];
-    for (const lg of (team.leaders || []).slice(0, 3)) {
-      const top = lg.leaders?.[0];
-      if (top?.displayValue && top?.athlete?.displayName) {
-        const cat = lg.shortDisplayName || lg.abbreviation || '';
-        teamLeaders.push(`${top.athlete.displayName} ${top.displayValue}${cat ? ' ' + cat : ''}`.trim());
-      }
-    }
-    if (teamLeaders.length) leaders.push(`${teamAbbr}: ${teamLeaders.join(', ')}`);
-  }
+  const leaderGroups = leadersOfTeams(first, second);
+  const leaders = leaderGroups.length
+    ? { window: state === 'pre' ? 'Season' : 'Game', groups: leaderGroups }
+    : null;
+  if (leaders) leaders.text = `${leaders.window} leaders: ${renderLeaderGroups(leaderGroups).join(' · ')}`;
 
   // Probable starting pitchers (MLB) / projected goalies (NHL).
   const probables = [];
@@ -218,10 +246,14 @@ export function buildGameLine(ev, league) {
   parts.push(broadcast);
   if (series) parts.push(series);
   else if (noteHeadline) parts.push(noteHeadline);
-  if (leaders.length) parts.push(`${state === 'pre' ? 'Season' : 'Game'} leaders: ${leaders.join(' · ')}`);
+  if (leaders) parts.push(leaders.text);
   if (probables.length) parts.push(`Probables: ${probables.join(', ')}`);
 
-  return parts.filter(Boolean).join(' · ');
+  return { line: parts.filter(Boolean).join(' · '), leaders };
+}
+
+export function buildGameLine(ev, league) {
+  return buildGameLineParts(ev, league)?.line ?? null;
 }
 
 /**

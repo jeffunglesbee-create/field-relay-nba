@@ -1,5 +1,25 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-18 (ask A3 stage 2, the relay side) — each game brief is recorded against the leaders its prompt carried, insert-only; BUILT LOCALLY, PUSH HELD, NOTHING LIVE
+
+**Session doc:** outbox/cc-session-2026-12-18-a3-stage2-relay.md · **Branch:** main · code commit `b3507ac` (one ahead of `origin/main` `8d3a7ba`); the push deploys the Worker (`src/**`), so it waits for the owner's yes.
+
+- **Built (owner: "whatever gets us the most information without deleting or overwriting anything"; "A, and B only if the question is left open"):** `buildGameLineParts` in `src/game-line.js` (one extractor for the prompt line and the record; the line is byte-identical on 48 of 48 real events); `src/figure-window.js` (the stage 1 pairing functions ported, `judgeBrief`, the INSERT-only table `figure_window_records` on `ARCHIVE_DB`, the read); the slate enqueue site forwards `leaders`; the game-brief consumer writes one row per briefs write in its own try/catch; `GET /quality/figure-window` (503 `query_failed` on a failed read). Changes no `brief_text`, score, era or `scoring_version`.
+- **Verified here:** `check-figure-window-record.mjs` 411 assertions (real SQL on node:sqlite, insert-only by source scan, wiring); `mutate-figure-window-record.mjs` 69 of 69 caught; route manifest 194 routes; scope-claims, absence-collapse ratchet, empty-catches baseline, D1-failure guard, doc-citations all pass; one step added to `deploy.yml` and `guards.yml`.
+- **NOT verified, said where it is read:** the live queue and consumer (nothing here runs the cron); `leaders` surviving queue serialisation; NBA in-play labels (no NBA game was live on 2026-12-18); how many of stage 1's 33 mislabels the line would have caught (the prompt was never stored). Coverage of the record itself: only the game-brief consumer, only jobs from the dominant slate site carry `leaders` (others are `no-comparator`), NBA and NHL only.
+- **Done condition (UNRUN, needs the deploy plus one slate cycle):** `GET /quality/figure-window?date=<UTC date>` answers `coverage.rows >= 1` and `coverage.compared >= 1`; commands in the session doc.
+- **A disclosure:** a blanket sweep of the workflows' guard commands ran `scripts/distribute-relay-secret.sh` once; it exited at its first line (no secret variable set here), so nothing was written. It is excluded by name now.
+- **STAGED (Rule 74):** the lab-side mislabel read of this route (field-laboratory CC-CMD-2026-08-23, A3 stage 2). Its daily executor of the route's shape and comparator count is built locally in field-laboratory (`40b2faa4`, push held) and reads `HTTP 403` today, the true state before the deploy. **Open:** the push; the client `CONTRACTS.md` copy must be synced from this one; comparator B only if the record leaves the question open.
+
+## SESSION CLOSE-OUT — 2026-12-18 (the scheduled A0d done-condition read) — ask A0d read in production: 0 unstamped scored rows since the deploy, 85 of 85 stamped; MET
+
+**Session doc:** outbox/cc-session-2026-12-17-finality-forward-a0-relay.md, section "A0d done-condition read" · **Branch:** main · docs only, so no Worker deploy.
+
+- **Read (read-only D1, `field-archive`, `changes: 0` on every query):** deploy run 50131975712 (head `2a453e0`, `deploy` finished 19:40:54Z on 2026-12-17, steps 130, 165 and 166 success, re-read from the Actions API). (1) scored rows with no stamp created at or after that time: **0**; (2) all scored rows with no stamp: **6,682**, under the baseline 6,689; (3) the denominator: **85 scored rows written after the deploy, 85 stamped, all version 9**, newest 2026-12-18 19:45:26, so the zero is measured over a window that saw writes.
+- **Writers the 85 exercised:** cron `game_recap` 35, cron `game_live` 26, client `night_owl` 20, one each client `compound`, `epl_match`, `slate` and cron `slate`. **Not exercised, unread live:** the backfill inserts, `kv_capture`, the completion-trigger path, `mlb_game` and `bracket_do` via `/archive/brief`, and the score UPDATEs on unstamped rows.
+- **The 7 below baseline:** 66 rows created before the deploy were touched after it and all 66 are stamped; consistent with a rewrite, not proven (no baseline row list was kept).
+- **Not done, not claimed:** the 6,682 older rows keep no stamp (forward only); no row was rescored; the 28 window rows and the dead `--when-live` branch remain as named.
+
 ## SESSION CLOSE-OUT — 2026-12-18 (the owner's "2. Yes") — the NHL capture workflow loses its schedule; PUSHED, THE SCHEDULE'S ABSENCE NOT YET OBSERVED
 
 **Session doc:** outbox/cc-session-2026-12-18-nhl-capture-schedule-removed-relay.md · **Branch:** main · no `src/`, `wrangler.toml` or `workers/` change, so no Worker deploy.
@@ -61,7 +81,7 @@
 - **Unchanged:** nothing in D1 was read, written or reset; `classifySport`'s names were not widened; D4 stays with the owner and counsel; no workflow was dispatched.
 - **Open from this work:** nothing. The `deploy.yml` step is observed (Deploy RELAY Worker run 50162267810) and the red at step 79 is fixed (`708a1da`; Repo guards run 50163029219). D4 and the CC-CMD's other holds are the owner's and unchanged: D4 is unblocked by the owner's decision with counsel (Rule 45). The verify command, for a run id, is in the session doc, section 6.
 
-## SESSION CLOSE-OUT — 2026-12-17 (the owner's "what about a0d?" and "Yes to all, for all") — ask A0d: every briefs writer that writes a score stamps `scoring_version`; BUILT LOCALLY, PUSH HELD
+## SESSION CLOSE-OUT — 2026-12-17 (the owner's "what about a0d?" and "Yes to all, for all") — ask A0d: every briefs writer that writes a score stamps `scoring_version`; BUILT LOCALLY, PUSH HELD (CORRECTED 2026-12-18: PUSHED, DEPLOYED, DONE CONDITION READ AND MET; see the first entry)
 
 **HEAD:** the A0d code commit and its docs commit on top of `c26e9dc` (unpushed) · **Branch:** main · `src/index.js` and `.github/workflows/deploy.yml` changed, so the push will deploy the Worker.
 **Session doc:** outbox/cc-session-2026-12-17-finality-forward-a0-relay.md, section "A0d" (covering CC-CMD, found by content: `docs/CC-CMD-2026-08-13-stamp-scoring-version-on-write.md`, its addendum of this date; field-laboratory `docs/CC-CMD-2026-08-23-finality-dimension.md`, ask A0d).
