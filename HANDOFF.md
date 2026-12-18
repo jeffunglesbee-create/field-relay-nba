@@ -1,5 +1,14 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-18 (the owner's "2. Yes") — the NHL capture workflow loses its schedule; PUSHED, THE SCHEDULE'S ABSENCE NOT YET OBSERVED
+
+**Session doc:** outbox/cc-session-2026-12-18-nhl-capture-schedule-removed-relay.md · **Branch:** main · no `src/`, `wrangler.toml` or `workers/` change, so no Worker deploy.
+
+- **Done:** the one cron expression `'15 1,3 * 10-12,1-6 *'` (01:15 and 03:15 UTC; "two cron lines" was two times, not two lines) and its `schedule:` key are out of `.github/workflows/nhl-gio-fixture-capture.yml`, because check 21 (`nhl_gio_live_shape`) reads PASS in `outbox/staged-verification-20261217T122147Z.json`. The workflow is dispatch-only.
+- **Ripple, fixed with it:** the verdict's PASS text (`scripts/staged-verdicts.mjs`), two rows of `scripts/staged-verdicts-check.mjs`, and mutations V13 and V14 of `scripts/mutate-staged-verdicts-nhl-live-shape.mjs` all assumed the cron existed. `staged-verdicts-check` 600 passed; the harness 26 of 26 caught, tree hash unchanged.
+- **Left, named:** the `--when-live` branch in the workflow now fires only for a `schedule` event and is unreachable from it; its removal is a separate change.
+- **Not verified:** no `schedule`-event run of the workflow after the push (next slot 2026-12-19T01:15Z); the next `staged-verification` manifest carrying the new PASS text; the runner's guards run on this push.
+
 ## SESSION CLOSE-OUT — 2026-12-18 (the owner's "1a. 2b. 3b.") — `GET /archive/drama-missing` takes `?sport=`, the client routes and caps its backfill, Task 4's trigger is read daily; DEPLOYED AND JUDGED LIVE, ONE READING WAITING FOR A ROW
 
 **HEAD:** the docs commit that holds this paragraph, on top of `e596ab8` (another session's docs commit) · **Branch:** main. The code is `88ef266`, pushed with its records as `1c59cda` at about 2026-12-18T00:45Z; **deploy:** Deploy RELAY Worker run 50195268335 `success` (step 170, "Deploy to Cloudflare Workers", `completed success`, 01:21:08Z to 01:21:28Z; step 29, the new check, `success`).
