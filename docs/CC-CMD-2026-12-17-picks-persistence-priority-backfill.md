@@ -1,0 +1,88 @@
+# CC-CMD-2026-12-17 — Picks Persistence, Priority Exclusion & Backfill (`field-relay-nba`)
+
+**Date:** 2026-12-17
+**Branch:** `main` — commit directly, no feature branch, no PR
+**Target repo:** `jeffunglesbee-create/field-relay-nba` (producer)
+**Paired consumer doc:** `field-tonight/docs/CC-CMD-2026-12-17-picks-persistence-priority-backfill.md`
+**Status:** PLANNED (ready for implementation)
+**Origin:** Owner, 2026-12-17: *"Let's make sure all the picks (field picks, scout picks and deep cuts) are being saved. Also the priority level is field, scout, deep, if a game is in a higher level, it can't be in a lower level."* + *"Is backfill available for all three? How can historical standings be sourced?"*
+
+---
+
+## 1. Current State & Gaps (Verified 2026-12-17)
+
+1. **Persistence:**
+   - `field_pick` is computed by `runPhase9FieldPick` (`src/analytics-engine.js`) and saved to `ARCHIVE_DB.analytics_output` (`feature = 'field_pick'`, `date = today`) + KV `field:pick:{today}`, and served in `/analytics/newspaper/{date}` (`src/index.js`).
+   - `scout_pick` and `deep_cuts` are **not** computed or saved anywhere in `field-relay-nba` (they are computed ephemerally client-side in `field-tonight` / `field-laboratory`, and drop `Final` games as `now` advances).
+2. **Priority Exclusion (`field` > `scout` > `deep`):**
+   - No exclusion exists between tiers. A non-national-TV game winning `field_pick` is not excluded from `scout_pick` or `deep_cuts`, and `scout_pick` is duplicated in its `deep_cuts` daypart window.
+3. **Backfill & Historical Standings:**
+   - Phase 9 (`field_pick`) currently only runs for `today` inside the daily cron; there is no `/analytics/field-pick/recompute?date=YYYY-MM-DD` endpoint.
+   - D1 (`regular_season_games`, `postseason_games`, `postseason_series`, `cbb_games`) already archives `streams`, `note`, `round`, `opening_odds`, `closing_odds`, and kickoff times (`start`), which covers Scout Gates 0, A, D, E and Deep Cuts windows.
+   - Live-only feeds (Gate B NBA milestones, Gate C season-to-date clash stats, Gate F `espn-standings/soccer/eng.1..4/standings`) are not archived per date. Note that `briefs` has a `standings_snapshot` `brief_type` queried by `/context/date/{date}`, but no daily writer populates it yet.
+
+---
+
+## 2. Implementation Plan (`field-relay-nba`)
+
+### Part 1 — Daily Standings Snapshot Writer (Forward-Looking Exactness)
+1. Add a lightweight daily snapshot step in `src/analytics-engine.js` (during the `0 9 * * *` cron, before pick computation) that captures:
+   - English football standings (`eng.1`–`eng.4`) from `/espn-standings/soccer/{slug}/standings` (preserving ESPN's zone labels).
+   - Store under `briefs` (`brief_type = 'standings_snapshot'`, `date = today`, `source = 'enrichment'`, `game_id = slug`) or in `analytics_output` (`feature = 'standings_snapshot'`).
+2. Existing `/context/date/{date}` queries (`brief_type = 'standings_snapshot' AND date <= ? ORDER BY date DESC LIMIT 12`) will automatically serve these snapshots for future dates.
+
+### Part 2 — Historical Standings Sourcing (For Backfill)
+1. **English Football (`eng.1`–`eng.4`, Gate F `Stakes`):**
+   - Reconstruct point-in-time standings as of any historical date `D` deterministically from `ARCHIVE_DB.regular_season_games` (`WHERE sport = ? AND date < ? AND home_score IS NOT NULL AND away_score IS NOT NULL` within the season window): 3 pts win, 1 pt draw, 0 pts loss, sorted by points, goal difference, goals for.
+   - Map rank-based zone boundaries (Champions League, Europa League, Promotion, Playoffs, Relegation) from the competition's current `/espn-standings/soccer/{slug}/standings` response.
+2. **NHL & MLB (already whitelisted in `src/index.js`):**
+   - **NHL:** `GET /nhl/v1/standings/{YYYY-MM-DD}` (`NHL_ALLOWED_PREFIXES`).
+   - **MLB:** `GET /mlb-stats/standings?leagueId=103,104&season=YYYY&date=YYYY-MM-DD` (`MLB_STATS_API_ALLOWED_PREFIXES`).
+3. **ESPN-backed leagues without `?date=` support:** reconstruct W/L/T from `regular_season_games` when needed (`espn-standings` only supports `?season=YYYY`).
+
+### Part 3 — Priority-Ordered Pick Computation & Persistence (`src/analytics-engine.js`)
+Compute all three pick tiers in strict priority order for `date` (`today` in cron, or `targetDate` in recompute/backfill):
+1. **Tier 1 — `field_pick` (`runPhase9FieldPick(env, date)`):**
+   - Runs first. Extract `fieldPickGameId` (when not `pass`/`skipped`).
+2. **Tier 2 — `scout_pick` (`runPhase9BScoutPick(env, date, { excludeIds })`):**
+   - `excludeIds = Set([fieldPickGameId].filter(Boolean))`.
+   - Evaluates the date's slate (from `regular_season_games` + `postseason_games`, plus `standings_snapshot` / reconstructed `eng.1`–`eng.4` table for Gate F) using Scout's gate precedence (Gate 0 broadcast check, Gate A–F, nearest-to-even coin-flip tiebreak).
+   - For historical backfill (`date < today`), evaluate as of pre-slate kickoff rather than dropping `Final` games at wall-clock `now`.
+   - Save to `ARCHIVE_DB.analytics_output` (`feature = 'scout_pick'`, `date`, `value` JSON with `game_id`, `sport`, `home`, `away`, `gate`, `reasons`, `level`, `excluded_ids`) and KV `field:scout_pick:{date}` (48h TTL).
+3. **Tier 3 — `deep_cuts` (`runPhase9CDeepCuts(env, date, { excludeIds })`):**
+   - `excludeIds = Set([fieldPickGameId, scoutPickGameId].filter(Boolean))`.
+   - Partition placeable games into ET daypart windows (`7:30am` & `10am` weekends only; `12pm`, `2pm`, `4pm`, `7:30pm`, `10pm` daily) using `DeepCuts.fs` edge/halfway rules, excluding `excludeIds`.
+   - Run Scout selection per window and save the full day's board (`windows[]`, `not_placed[]`, `excluded_ids`) to `ARCHIVE_DB.analytics_output` (`feature = 'deep_cuts'`, `date`) and KV `field:deep_cuts:{date}` (48h TTL).
+
+### Part 4 — Newspaper Bundle & Backfill Endpoints (`src/index.js`)
+1. **`GET /analytics/newspaper/{date}`:**
+   - Include `scout_pick: preview.scout_pick?.value || null` and `deep_cuts: preview.deep_cuts?.value || null` alongside `pick` (`field_pick`).
+2. **Recompute / Backfill Routes:**
+   - `POST /analytics/field-pick/recompute?date=YYYY-MM-DD` (recomputes `field_pick` for `date`, then cascades `scout_pick` and `deep_cuts` so priority exclusion stays consistent).
+   - `POST /analytics/picks/recompute?date=YYYY-MM-DD` (single endpoint to recompute all three tiers in order `field` → `scout` → `deep` for any historical or current `date`).
+   - Add `scout_pick` and `deep_cuts` to `PURE_FEATURES` in `src/analytics-engine.js` (no AI calls; zero LLM cost on backfill).
+
+---
+
+## 3. Verification Plan
+- `node --check src/index.js` and `node --check src/analytics-engine.js`
+- `node scripts/check-no-bdl.mjs` and `node scripts/check-exposed-secrets.mjs`
+- Unit/smoke check asserting:
+  1. Disjointness: `field_pick.game_id ∉ {scout_pick.game_id} ∪ deep_cuts.window_picks` and `scout_pick.game_id ∉ deep_cuts.window_picks`.
+  2. Backfill on a past date with `eng.1`–`eng.4` matches reconstructs table stakes from `regular_season_games` (`date < D`) and populates all three rows in `analytics_output`.
+  3. `/analytics/newspaper/{date}` returns `pick`, `scout_pick`, and `deep_cuts` with no overlapping `game_id`.
+
+---
+
+## 4. Featuring Picks in Editorials & Analytics Features (`field-relay-nba`)
+
+Because Field's Pick, Scout's Pick, and Deep Cuts are FIELD's own first-party metrics, all three tiers (with `field` > `scout` > `deep` priority already enforced) should be surfaced across downstream editorials and analytics features:
+
+1. **Phase 4 — Jinx / Delivery Counter (`runPhase4Jinx` in `src/analytics-engine.js`):**
+   - Extend `runPhase4Jinx` beyond `field_pick` to also grade yesterday's `scout_pick` and `deep_cuts` window picks against the completed slate, recording per-tier delivery/accuracy stats in `analytics_output` (`feature = 'jinx'`).
+2. **Phase 5 — Morning Report (`runPhase5MorningReport` / `src/morning-report.js`):**
+   - Tag `citableGames` with their resolved pick tier (`field_pick` | `scout_pick` | `deep_cut:<window>`) and include yesterday's pick delivery outcomes in the Morning Report's deterministic game lines / summary so the morning editorial naturally references how FIELD's picks played out.
+3. **Phase 10A — Circadian Preview (`runPhase10APreview` in `src/analytics-engine.js`):**
+   - Read today's `scout_pick` and `deep_cuts` alongside `field_pick` so the daytime preview highlights all three tiers.
+4. **Per-Game Recaps & Editorials (`src/context-assembler.js`):**
+   - Add a `field_picks` context provider in `CONTEXT_PROVIDERS` that reads `analytics_output` (`field_pick`, `scout_pick`, `deep_cuts`) for `game.date` and injects the game's pre-game pick tier and qualifying gate/reasons into recap and slate-brief prompts (replacing `jubilant-bassoon`'s `localStorage`-only `field_scout_pick_` context).
