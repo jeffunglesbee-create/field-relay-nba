@@ -245,6 +245,12 @@ jobs:
           node scripts/check-sweep-row-type.mjs --self-test
           node scripts/check-sweep-row-type.mjs
 
+      - name: the recap prompt's Pre-game line is the game's own pre_game brief, never the newest brief of another type
+        if: always()
+        run: |
+          node scripts/check-debrief-pre-game-line.mjs --self-test
+          node scripts/check-debrief-pre-game-line.mjs
+
       - name: the odds-live 404 path returns before the charge
         if: always()
         run: |

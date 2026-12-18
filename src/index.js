@@ -8295,6 +8295,22 @@ async function findBriefs(env, id) {
     }
     return results;
 }
+// The text of a game's own pre_game brief, or null. CC-CMD-2026-12-17-debrief-pre-game-line-takes-newest-brief-of-any-type.
+// The two recap-prompt sites (the cron debrief block and /journalism/game-complete) print this as ` Pre-game: ...`.
+// They used findBriefs(...).gameBriefs[0], the newest of up to five briefs of ANY type for the game: for a game that
+// already had a live or recap row that was the previous recap or live text, and for a game with a night_owl row from a
+// later day it was that. Read 2026-12-17: 5 of 617 December games match six rows under findBriefs' predicate, so
+// LIMIT 5 can also cut the pre_game row itself (401879222). Same predicate as findBriefs, plus the type, newest first.
+// No pre_game row gives null, and both sites print the line only when this is non-empty.
+async function findPreGameBrief(env, id) {
+    const row = await env.ARCHIVE_DB.prepare(
+        `SELECT brief_text FROM briefs
+         WHERE (game_id = ? OR id LIKE ?) AND brief_type = 'pre_game'
+         ORDER BY created_at DESC
+         LIMIT 1`
+    ).bind(id, `%${id}%`).first();
+    return row?.brief_text ?? null;
+}
 async function findBracketDelta(env, id) {
     if (!env.ARCHIVE_DB) return null;
     try {
@@ -10202,13 +10218,12 @@ async function handleJournalismCycle(env, opts = {}) {
                    LIMIT 1`
                 ).bind(eventId, eventId).first();
                 if (_archRow?.id) {
-                  const [_gameRow, _briefs, _seriesRow] = await Promise.all([
+                  const [_gameRow, _preGameBrief, _seriesRow] = await Promise.all([
                     findGame(env, _archRow.id),
-                    findBriefs(env, _archRow.id),
+                    findPreGameBrief(env, _archRow.id),
                     findSeries(env, _archRow.id),
                   ]);
                   if (_gameRow) {
-                    const _preGameBrief = _briefs?.gameBriefs?.[0]?.brief_text ?? null;
                     let _seriesSummary = null;
                     if (_seriesRow?.games?.length) {
                       const _comp = _seriesRow.games.filter(g => g.home_score != null && g.away_score != null);
@@ -10241,7 +10256,7 @@ async function handleJournalismCycle(env, opts = {}) {
 
             // Pre-game brief for significant upcoming games — playoff or national TV only.
             // Writes to D1 briefs (brief_type='pre_game') with game_id=internalId so
-            // findBriefs can surface it as pre_game_brief in the debrief context later.
+            // findPreGameBrief can surface it as pre_game_brief in the debrief context later.
             // Only writes if the game row already exists in D1 (espn_event_id lookup).
             // Archive failure must NEVER break journalism (Rule 5).
             if (comp.status?.type?.state === 'pre' && env.ARCHIVE_DB) {
@@ -20111,13 +20126,12 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
                     let debriefCtx = null;
                     if (env.ARCHIVE_DB) {
                         try {
-                            const [gameRow, briefs, seriesRow] = await Promise.all([
+                            const [gameRow, preGameBrief, seriesRow] = await Promise.all([
                                 findGame(env, gameId),
-                                findBriefs(env, gameId),
+                                findPreGameBrief(env, gameId),
                                 findSeries(env, gameId),
                             ]);
                             if (gameRow) {
-                                const preGameBrief = briefs?.gameBriefs?.[0]?.brief_text ?? null;
                                 let series_summary = null;
                                 if (seriesRow?.games?.length) {
                                     const completed = seriesRow.games.filter(g => g.home_score != null && g.away_score != null);
