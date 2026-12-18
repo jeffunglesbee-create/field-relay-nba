@@ -1,0 +1,256 @@
+#!/usr/bin/env node
+/**
+ * backfill-archive-streams.mjs — fill a BLANK `streams` on past archive rows, and ACCOUNT FOR every row it could not fill.
+ * docs/CC-CMD-2026-12-18-archive-streams-gap.md, Task 3 (owner: "if a row can't be filled then a separate source must be used and accounted for in the build").
+ *
+ * EVERY null-streams row in the window gets exactly one disposition, and the dispositions sum to the rows asked (the run fails if they do not). The source chain, in order:
+ *   1. espn-board    ESPN's scoreboard for the row's day or the next lists the event: its `broadcasts` names, joined as the pre-game seed joins them.
+ *   2. espn-summary  the event is NOT on the board: ESPN's per-event summary, asked by the row's ESPN id (NHL and a few others; whether it answers is measured by the dry run, not assumed).
+ *   3. bsd           a row with a BSD event id (soccer) that ESPN could not fill: the relay's own GET /bsd/events/:id/broadcasts, US-territory rows only (the route states territory and the caller filters,
+ *                    docs/CC-CMD-2026-10-10-bsd-broadcasts-territory.md); a row whose listing states no US territory is NOT filled.
+ *   A row no source can fill is `unfillable:<reason>` and carries the NAME of the source that could be wired next (NEXT_SOURCE), never a silent null. Unscored rows with no ESPN id (the
+ *   second CC-CMD's rows) are `heldBack`, not filled: a broadcast on a game that was never played is a value on a row that should not exist.
+ *
+ * WRITE: `UPDATE <table> SET streams = ? WHERE id = ? AND (streams IS NULL OR TRIM(streams) = '')` through the relay's /d1/execute (the runner reads ESPN, which answers this Worker with 403 on
+ * some hosts; the existing runner-writes pattern, docs/CC-CMD-2026-10-14-espn-host-flip.md). The guard is in the SQL: a row that has a value is never replaced; first write wins. DRY RUN is the
+ * default; --apply writes.
+ *
+ * The artifact holds ids, counts and dispositions, never a broadcaster name (Rule 45). Coverage is printed (Rule 91).
+ *
+ * Usage: node scripts/backfill-archive-streams.mjs --self-test
+ *        RELAY_SHARED_SECRET=... node scripts/backfill-archive-streams.mjs [--from D] [--to D] [--apply]     (runner only)
+ */
+import fs from 'node:fs';
+import { normalizeRows } from './archive-coverage-census.mjs';
+import { ESPN_LABELS, eventsById, nextDay, competitionOf } from './archive-streams-probe.mjs';
+import { streamsFromBroadcasts, BLANK_STREAMS } from '../src/archive-streams.js';
+
+const RELAY_BASE = process.env.RELAY_BASE || 'https://field-relay-nba.jeffunglesbee.workers.dev';
+const ESPN = 'https://site.api.espn.com/apis/site/v2/sports';
+
+/** Labels asked of ESPN's scoreboard that the relay's own walk does not carry. The slugs are ESPN's public ones, NOT verified against this relay; a wrong one shows up in the dry run as `espn-event-not-found`. */
+export const EXTRA_ESPN_LABELS = {
+  'FIFA World Cup': ['soccer', 'fifa.world'], 'UEFA Champions League': ['soccer', 'uefa.champions'], 'UEFA Europa League': ['soccer', 'uefa.europa'], 'UEFA Europa Conference League': ['soccer', 'uefa.europa.conf'],
+};
+export const ALL_ESPN_LABELS = { ...ESPN_LABELS, ...EXTRA_ESPN_LABELS };
+
+/** The source that could fill what this run could not, by label, and the CC-CMD or doc that holds it. 'none identified' is a statement, not a default. */
+export const NEXT_SOURCE = {
+  'EFL League One': { source: 'Roku Golazo listings', ref: 'field-tonight docs/CC-CMD-2026-12-01-efl-streaming-listings.md' },
+  'EFL League Two': { source: 'Roku Golazo listings', ref: 'field-tonight docs/CC-CMD-2026-12-01-efl-streaming-listings.md' },
+  'EFL Trophy': { source: 'Roku Golazo listings', ref: 'field-tonight docs/CC-CMD-2026-12-01-efl-streaming-listings.md' },
+  'EFL Championship': { source: 'Roku Golazo listings', ref: 'field-tonight docs/CC-CMD-2026-12-01-efl-streaming-listings.md' },
+  'EFL Cup': { source: 'Roku Golazo listings', ref: 'field-tonight docs/CC-CMD-2026-12-01-efl-streaming-listings.md' },
+  'MLB': { source: "MLB's statsapi schedule (broadcasts)", ref: 'field-tonight picks-reconstruct-v2 (derives a verdict, stores no name)' },
+  'MLS': { source: 'none identified', ref: 'docs/CC-CMD-2026-12-18-mls-unscored-slate-rows.md (the unscored rows)' },
+  'golf': { source: 'none needed: an individual-competitor event, never a pick', ref: 'field-tonight NotAContest' },
+  'PGA Tour': { source: 'none needed: an individual-competitor event, never a pick', ref: 'field-tonight NotAContest' },
+};
+export const NO_SOURCE = { source: 'none identified', ref: 'docs/CC-CMD-2026-12-18-archive-streams-alternate-sources.md' };
+
+/** ESPN's `broadcasts` names for a competition, exactly the seed's `(comp.broadcasts || []).map(b => b.names || []).flat()`. Pure. */
+export const seedNames = (comp) => (comp?.broadcasts || []).map((b) => b.names || []).flat();
+
+/** Names from ESPN's per-event summary. The shape is read defensively (probe it with the dry run): `header.competitions[0].broadcasts` as { names } or { media: { shortName } }, or a top-level `broadcasts`. Pure. */
+export const summaryNames = (body) => {
+  const lists = [body?.header?.competitions?.[0]?.broadcasts, body?.broadcasts, body?.competitions?.[0]?.broadcasts].filter(Array.isArray);
+  const names = [];
+  for (const list of lists) for (const b of list) { if (Array.isArray(b?.names)) names.push(...b.names); else if (b?.media?.shortName) names.push(b.media.shortName); }
+  return names;
+};
+
+/** US-territory channel names from BSD's broadcast rows, de-duplicated in first-seen order; and the territory-stated rate. A row with no stated territory is never counted as US. Pure. */
+export const bsdUsNames = (rows) => {
+  const list = Array.isArray(rows) ? rows : [];
+  const stated = list.filter((r) => typeof r?.country_code === 'string' && r.country_code.trim() !== '').length;
+  const names = [];
+  for (const r of list) if (r?.country_code === 'US' && typeof r.channel_name === 'string' && r.channel_name.trim() && !names.includes(r.channel_name.trim())) names.push(r.channel_name.trim());
+  return { names, stated, total: list.length };
+};
+
+/** The reason a row is `unfillable`, from what the chain learned. Pure. `learned`: { espnLabel, hasEspnId, boardFound, boardListed, summaryTried, summaryNames, bsdTried, bsdUs, bsdStated, bsdTotal, bsdFailed }. */
+export const unfillableReason = (learned) => {
+  if (learned.bsdFailed) return 'bsd-upstream-failed';
+  if (!learned.espnLabel && !learned.bsdTried) return 'no-source-for-this-label';
+  if (learned.espnLabel && !learned.hasEspnId && !learned.bsdTried) return 'no-espn-id';
+  if (learned.bsdTried && learned.bsdTotal === 0) return learned.boardFound ? 'espn-lists-none-and-bsd-has-no-listing' : 'espn-event-not-found-and-bsd-has-no-listing';
+  if (learned.bsdTried && learned.bsdStated === 0) return 'bsd-states-no-territory';
+  if (learned.bsdTried) return 'espn-lists-none-and-bsd-lists-no-us-channel';
+  if (learned.boardFound) return 'espn-lists-none';
+  return learned.summaryTried ? 'espn-event-not-found-board-or-summary' : 'espn-event-not-found';
+};
+
+/** The disposition of one row, given what the chain found. `value` is the text to store or null. Pure. */
+export const disposition = ({ value, tier, learned, heldBack, apply, changes }) => {
+  if (heldBack) return { kind: 'heldBack', detail: 'unscored-no-espn-id' };
+  if (value === null) return { kind: 'unfillable', detail: unfillableReason(learned) };
+  if (!apply) return { kind: 'would-fill', detail: tier };
+  return changes === 1 ? { kind: 'filled', detail: tier } : { kind: 'already-had-value', detail: tier };
+};
+
+/** The accounting: counts per label per `kind:detail`, the total, and whether it sums to the rows asked. `rows`: [{ label, disp }]. Pure. */
+export const account = (rows, asked) => {
+  const perLabel = {};
+  for (const { label, disp } of rows) {
+    const t = (perLabel[label] ??= { rows: 0, byDisposition: {} });
+    t.rows++;
+    const k = `${disp.kind}:${disp.detail}`;
+    t.byDisposition[k] = (t.byDisposition[k] ?? 0) + 1;
+  }
+  const accounted = rows.length;
+  return { perLabel, accounted, asked, sums: accounted === asked };
+};
+
+/** The next source named for every unfillable label in an accounting. Pure. */
+export const nextSources = (acct) => Object.fromEntries(Object.entries(acct.perLabel)
+  .filter(([, v]) => Object.keys(v.byDisposition).some((k) => k.startsWith('unfillable:') || k.startsWith('heldBack:')))
+  .map(([label, v]) => [label, { ...(NEXT_SOURCE[label] ?? NO_SOURCE), rowsLeft: Object.entries(v.byDisposition).filter(([k]) => k.startsWith('unfillable:') || k.startsWith('heldBack:')).reduce((a, [, n]) => a + n, 0) }]));
+
+const selfTest = () => {
+  const bad = [];
+  const eq = (name, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) bad.push(`${name}: got ${JSON.stringify(got)} want ${JSON.stringify(want)}`); };
+  eq('the seed names, as the seed reads them', seedNames({ broadcasts: [{ names: ['A', 'B'] }, { names: ['C'] }] }), ['A', 'B', 'C']);
+  eq('no broadcasts: no names', seedNames({}), []);
+  eq('summary: header broadcasts with names', summaryNames({ header: { competitions: [{ broadcasts: [{ names: ['X'] }] }] } }), ['X']);
+  eq('summary: header broadcasts with media.shortName', summaryNames({ header: { competitions: [{ broadcasts: [{ media: { shortName: 'Y' } }] }] } }), ['Y']);
+  eq('summary: nothing listed', summaryNames({ header: { competitions: [{}] } }), []);
+  eq('summary: a non-array is ignored', summaryNames({ broadcasts: 'x' }), []);
+  const rows = [{ country_code: 'US', channel_name: 'CBS Sports Network' }, { country_code: 'GB', channel_name: 'Sky' }, { country_code: 'US', channel_name: 'CBS Sports Network' }, { country_code: null, channel_name: 'Mystery' }, { country_code: 'US', channel_name: 'Paramount+' }];
+  eq('only US rows, de-duplicated, in order', bsdUsNames(rows).names, ['CBS Sports Network', 'Paramount+']);
+  eq('a row with no stated territory is not US and not counted as stated', [bsdUsNames(rows).stated, bsdUsNames(rows).total], [4, 5]);
+  eq('no rows', bsdUsNames(undefined), { names: [], stated: 0, total: 0 });
+  eq('a blank channel name is dropped', bsdUsNames([{ country_code: 'US', channel_name: '  ' }]).names, []);
+  const L = (o) => ({ espnLabel: true, hasEspnId: true, boardFound: true, boardListed: false, summaryTried: false, bsdTried: false, bsdTotal: 0, bsdStated: 0, bsdFailed: false, ...o });
+  eq('a label ESPN is not asked of and no BSD id', unfillableReason(L({ espnLabel: false })), 'no-source-for-this-label');
+  eq('no ESPN id and no BSD id', unfillableReason(L({ hasEspnId: false })), 'no-espn-id');
+  eq('ESPN found the event and lists none', unfillableReason(L({})), 'espn-lists-none');
+  eq('ESPN never found the event', unfillableReason(L({ boardFound: false })), 'espn-event-not-found');
+  eq('ESPN never found the event, board and summary tried', unfillableReason(L({ boardFound: false, summaryTried: true })), 'espn-event-not-found-board-or-summary');
+  eq('BSD has no listing', unfillableReason(L({ bsdTried: true })), 'espn-lists-none-and-bsd-has-no-listing');
+  eq('BSD states no territory', unfillableReason(L({ bsdTried: true, bsdTotal: 3, bsdStated: 0 })), 'bsd-states-no-territory');
+  eq('BSD lists channels but none in the US', unfillableReason(L({ bsdTried: true, bsdTotal: 3, bsdStated: 3 })), 'espn-lists-none-and-bsd-lists-no-us-channel');
+  eq('BSD failed is its own reason, not "none"', unfillableReason(L({ bsdTried: true, bsdFailed: true })), 'bsd-upstream-failed');
+  eq('held back wins over everything', disposition({ value: 'X', tier: 'espn-board', learned: L({}), heldBack: true, apply: true, changes: 1 }), { kind: 'heldBack', detail: 'unscored-no-espn-id' });
+  eq('no value is unfillable with its reason', disposition({ value: null, learned: L({}), apply: true }), { kind: 'unfillable', detail: 'espn-lists-none' });
+  eq('a dry run says would-fill', disposition({ value: 'X', tier: 'bsd', learned: L({}), apply: false }), { kind: 'would-fill', detail: 'bsd' });
+  eq('a write that changed one row is filled', disposition({ value: 'X', tier: 'espn-board', learned: L({}), apply: true, changes: 1 }), { kind: 'filled', detail: 'espn-board' });
+  eq('a write that changed no row is already-had-value, not filled', disposition({ value: 'X', tier: 'espn-board', learned: L({}), apply: true, changes: 0 }), { kind: 'already-had-value', detail: 'espn-board' });
+  const acct = account([{ label: 'A', disp: { kind: 'filled', detail: 'espn-board' } }, { label: 'A', disp: { kind: 'unfillable', detail: 'espn-lists-none' } }, { label: 'B', disp: { kind: 'heldBack', detail: 'unscored-no-espn-id' } }], 3);
+  eq('the accounting sums to the rows asked', [acct.accounted, acct.sums], [3, true]);
+  eq('an accounting that drops a row does not sum', account([{ label: 'A', disp: { kind: 'filled', detail: 'x' } }], 2).sums, false);
+  eq('every unfillable or held label names its next source and rows left', nextSources(acct), { A: { ...NO_SOURCE, rowsLeft: 1 }, B: { ...NO_SOURCE, rowsLeft: 1 } });
+  eq('the EFL tiers name the Golazo CC-CMD', NEXT_SOURCE['EFL League One'].ref.includes('efl-streaming-listings'), true);
+  eq('the stored text for a fill is the seed join', streamsFromBroadcasts(['ESPN', 'ESPN+']), 'ESPN, ESPN+');
+  eq('the guard text is the one the writer uses', BLANK_STREAMS, "(streams IS NULL OR TRIM(streams) = '')");
+  const wrong = [];
+  const refuse = (name, got, want) => { if (JSON.stringify(got) === JSON.stringify(want)) wrong.push(name); };
+  refuse('a non-US row used', bsdUsNames(rows).names, ['CBS Sports Network', 'Sky', 'Paramount+']);
+  refuse('an unstated territory counted as stated', bsdUsNames(rows).stated, 5);
+  refuse('a changed-nothing write called filled', disposition({ value: 'X', tier: 't', learned: L({}), apply: true, changes: 0 }).kind, 'filled');
+  if (wrong.length) bad.push(`expectations that should have been refused were not: ${wrong.join('; ')}`);
+  if (bad.length) { console.error('backfill-archive-streams self-test FAILED:\n  ' + bad.join('\n  ')); process.exit(1); }
+  console.log('backfill-archive-streams self-test: ok (the deliberately wrong expectations were refused)');
+};
+
+const argOf = (name, def) => { const i = process.argv.indexOf(name); return i >= 0 ? process.argv[i + 1] : def; };
+
+async function d1(sql, params = []) {
+  const secret = process.env.RELAY_SHARED_SECRET;
+  if (!secret) throw new Error('RELAY_SHARED_SECRET is required for /d1/execute');
+  const res = await fetch(`${RELAY_BASE}/d1/execute`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-FIELD-Relay': secret }, body: JSON.stringify({ sql, params }) });
+  const body = await res.json();
+  if (!res.ok || body.success === false) throw new Error(`D1 failed: HTTP ${res.status} ${JSON.stringify(body).slice(0, 300)}`);
+  return body;
+}
+
+const run = async () => {
+  const from = argOf('--from', '2026-05-01'), to = argOf('--to', '2026-12-17'), apply = process.argv.includes('--apply');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to)) { console.error('--from and --to are YYYY-MM-DD'); process.exit(2); }
+  const rows = [];
+  for (const table of ['regular_season_games', 'postseason_games']) {
+    const got = normalizeRows(await d1(`SELECT '${table}' AS tbl, id, sport, date, espn_event_id, bsd_event_id, (home_score IS NOT NULL) AS scored FROM ${table} WHERE date >= '${from}' AND date <= '${to}' AND ${BLANK_STREAMS}`));
+    rows.push(...got);
+  }
+  const boards = new Map(), summaries = new Map(), bsd = new Map();
+  const getJson = async (url, headers = {}) => { try { const r = await fetch(url, { headers: { 'User-Agent': 'FIELD/1.0', ...headers } }); return { status: r.status, body: r.ok ? await r.json() : null }; } catch { return { status: 0, body: null }; } };
+  const board = async (label, day) => {
+    const key = `${label}|${day}`;
+    if (!boards.has(key)) { const [sport, league] = ALL_ESPN_LABELS[label]; const r = await getJson(`${ESPN}/${sport}/${league}/scoreboard?dates=${day.replaceAll('-', '')}&limit=300`); boards.set(key, r.body ? eventsById(r.body) : null); }
+    return boards.get(key);
+  };
+  const summary = async (label, id) => {
+    const key = `${label}|${id}`;
+    if (!summaries.has(key)) { const [sport, league] = ALL_ESPN_LABELS[label]; summaries.set(key, await getJson(`${ESPN}/${sport}/${league}/summary?event=${encodeURIComponent(id)}`)); }
+    return summaries.get(key);
+  };
+  const bsdRows = async (id) => {
+    if (!bsd.has(id)) { const r = await getJson(`${RELAY_BASE}/bsd/events/${encodeURIComponent(id)}/broadcasts`); bsd.set(id, r); }
+    return bsd.get(id);
+  };
+  const out = [], shapes = { summaryKeys: null }, details = [];
+  let writes = 0;
+  for (const row of rows) {
+    const label = row.sport, hasEspnId = !!String(row.espn_event_id ?? '').trim(), hasBsd = !!String(row.bsd_event_id ?? '').trim();
+    const learned = { espnLabel: label in ALL_ESPN_LABELS, hasEspnId, boardFound: false, boardListed: false, summaryTried: false, bsdTried: false, bsdTotal: 0, bsdStated: 0, bsdFailed: false };
+    const heldBack = Number(row.scored) === 0 && !hasEspnId;
+    let value = null, tier = null;
+    if (!heldBack) {
+      if (learned.espnLabel && hasEspnId) {
+        const [b1, b2] = [await board(label, row.date), await board(label, nextDay(row.date))];
+        const comp = b1 && b2 ? competitionOf(row, [b1, b2]) : null;
+        learned.boardFound = comp !== null;
+        if (comp) { value = streamsFromBroadcasts(seedNames(comp)); if (value) tier = 'espn-board'; }
+        else {
+          learned.summaryTried = true;
+          const s = await summary(label, String(row.espn_event_id).trim());
+          if (s.body && !shapes.summaryKeys) shapes.summaryKeys = Object.keys(s.body).sort();
+          value = streamsFromBroadcasts(summaryNames(s.body)); if (value) tier = 'espn-summary';
+        }
+      }
+      if (!value && hasBsd) {
+        learned.bsdTried = true;
+        const r = await bsdRows(String(row.bsd_event_id).trim());
+        if (r.status !== 200) learned.bsdFailed = true;
+        else { const us = bsdUsNames(Array.isArray(r.body) ? r.body : (r.body?.results || r.body?.data || r.body?.broadcasts || [])); learned.bsdTotal = us.total; learned.bsdStated = us.stated; value = streamsFromBroadcasts(us.names); if (value) tier = 'bsd'; }
+      }
+    }
+    let changes = null;
+    if (apply && value) {
+      const res = await d1(`UPDATE ${row.tbl === 'postseason_games' ? 'postseason_games' : 'regular_season_games'} SET streams = ? WHERE id = ? AND ${BLANK_STREAMS}`, [value, row.id]);
+      changes = Number(res?.meta?.changes ?? NaN); writes++;
+      if (!Number.isFinite(changes)) throw new Error(`the write for ${row.id} did not report meta.changes`);
+    }
+    const disp = disposition({ value, tier, learned, heldBack, apply, changes });
+    out.push({ label, disp });
+    details.push({ id: row.id, tbl: row.tbl, label, date: row.date, ...disp });
+  }
+  const acct = account(out, rows.length);
+  let after = null;
+  if (apply) {
+    after = {};
+    for (const table of ['regular_season_games', 'postseason_games']) for (const r of normalizeRows(await d1(`SELECT sport, COUNT(*) AS n FROM ${table} WHERE date >= '${from}' AND date <= '${to}' AND ${BLANK_STREAMS} GROUP BY sport`))) after[r.sport] = (after[r.sport] ?? 0) + Number(r.n);
+  }
+  const left = Object.fromEntries(Object.entries(acct.perLabel).map(([l, v]) => [l, Object.entries(v.byDisposition).filter(([k]) => k.startsWith('unfillable:') || k.startsWith('heldBack:')).reduce((a, [, n]) => a + n, 0)]));
+  const afterMatches = after ? Object.keys({ ...left, ...after }).every((l) => (left[l] ?? 0) === (after[l] ?? 0)) : null;
+  const artifact = {
+    generated_at: new Date().toISOString(), mode: apply ? 'apply' : 'dry-run', window: { from, to },
+    coverage: `${acct.accounted} of ${rows.length} null-streams rows given a disposition; ${rows.length - acct.accounted} without one; ${writes} write(s) attempted; ${boards.size} board read(s), ${summaries.size} summary read(s), ${bsd.size} BSD read(s)`,
+    sumsToRowsAsked: acct.sums, perLabel: acct.perLabel, nextSource: nextSources(acct), espnSummaryTopLevelKeys: shapes.summaryKeys,
+    afterApply: after ? { nullRowsByLabel: after, equalsUnfilledAndHeldBackPerLabel: afterMatches } : null, rows: details,
+  };
+  fs.mkdirSync('outbox', { recursive: true });
+  const file = `outbox/archive-streams-backfill-${apply ? 'apply' : 'dry-run'}-latest.json`;
+  fs.writeFileSync(file, JSON.stringify(artifact, null, 1) + '\n');
+  console.log(artifact.coverage);
+  for (const [l, v] of Object.entries(acct.perLabel)) console.log(`${l}: ${v.rows} rows: ${Object.entries(v.byDisposition).map(([k, n]) => `${k} ${n}`).join(', ')}`);
+  console.log('next source for what is left:'); for (const [l, v] of Object.entries(artifact.nextSource)) console.log(`  ${l}: ${v.rowsLeft} row(s) -> ${v.source} (${v.ref})`);
+  if (after) console.log(`after the writes, null rows per label ${afterMatches ? 'EQUAL' : 'DO NOT EQUAL'} the unfilled and held-back count`);
+  const ok = acct.sums && (afterMatches !== false);
+  console.log(ok ? 'PASS: every row has a disposition and the counts agree' : 'FAIL: the accounting does not agree');
+  process.exit(ok ? 0 : 1);
+};
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  if (process.argv.includes('--self-test')) selfTest();
+  else run().catch((e) => { console.error(e); process.exit(1); });
+}
