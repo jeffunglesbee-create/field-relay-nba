@@ -19,6 +19,10 @@ on:
         description: 'true to WRITE; anything else is a dry run'
         required: false
         default: 'false'
+      audit_bsd:
+        description: 'true to run the READ-ONLY audit of the rows the bsd tier already filled (first-page-only finding) instead of a backfill'
+        required: false
+        default: 'false'
 
 permissions:
   contents: write
@@ -47,7 +51,11 @@ jobs:
           IN_FROM: ${{ github.event.inputs.from }}
           IN_TO: ${{ github.event.inputs.to }}
           IN_APPLY: ${{ github.event.inputs.apply }}
+          IN_AUDIT: ${{ github.event.inputs.audit_bsd }}
         run: |
+          if [ "$IN_AUDIT" = "true" ]; then
+            node scripts/backfill-archive-streams.mjs --audit-bsd 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+          fi
           FLAG=""
           if [ "$IN_APPLY" = "true" ]; then FLAG="--apply"; fi
           node scripts/backfill-archive-streams.mjs --from "$IN_FROM" --to "$IN_TO" $FLAG 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
@@ -56,7 +64,7 @@ jobs:
         run: |
           git config user.name "FIELD CI"
           git config user.email "claude@field.dev"
-          git add outbox/archive-streams-backfill-*-latest.json
+          git add outbox/archive-streams-backfill-*-latest.json outbox/archive-streams-bsd-audit-latest.json
           git diff --cached --quiet || git commit -m "backfill: the archive streams accounting"
           for i in 1 2 3; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep $((i * 5)); done
           git fetch -q origin main
