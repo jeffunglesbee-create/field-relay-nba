@@ -4,7 +4,7 @@
 **Branch:** `main` — commit directly, no feature branch, no PR
 **Target repo:** `jeffunglesbee-create/field-relay-nba` (producer)
 **Paired consumer doc:** `field-tonight/docs/CC-CMD-2026-12-17-picks-persistence-priority-backfill.md`
-**Status:** PLANNED (ready for implementation)
+**Status:** PART 3 HELD, PARTS 1 AND 2 NOT STARTED (2026-12-18). Held on an owner ruling, see "Hold, 2026-12-18" at the end. The paired consumer's priority exclusion (field > scout > deep, client side) is BUILT in field-tonight `5055278` and does not depend on this file.
 **Origin:** Owner, 2026-12-17: *"Let's make sure all the picks (field picks, scout picks and deep cuts) are being saved. Also the priority level is field, scout, deep, if a game is in a higher level, it can't be in a lower level."* + *"Is backfill available for all three? How can historical standings be sourced?"*
 
 ---
@@ -86,3 +86,18 @@ Because Field's Pick, Scout's Pick, and Deep Cuts are FIELD's own first-party me
    - Read today's `scout_pick` and `deep_cuts` alongside `field_pick` so the daytime preview highlights all three tiers.
 4. **Per-Game Recaps & Editorials (`src/context-assembler.js`):**
    - Add a `field_picks` context provider in `CONTEXT_PROVIDERS` that reads `analytics_output` (`field_pick`, `scout_pick`, `deep_cuts`) for `game.date` and injects the game's pre-game pick tier and qualifying gate/reasons into recap and slate-brief prompts (replacing `jubilant-bassoon`'s `localStorage`-only `field_scout_pick_` context).
+
+---
+
+## Hold, 2026-12-18 (found before building; BUILD-ON-A: added here, not filed again)
+
+Read from this repo at HEAD `2383356e` on 2026-12-18, before any code:
+
+1. **Part 3 computes `scout_pick` and `deep_cuts` in the relay and stores them** (`analytics_output`, KV). Rule 47 (RELAY-IS-DUMB), in this repo's `CLAUDE.md` "the single most important rule", forbids the relay computing "any value where receiving it answers 'should I watch this game?'" and "Do NOT store interest levels ... in any binding". A scout pick and a deep cut are that value by their own wording ("the one game tonight you'd never find on your own, but definitely should watch").
+2. **The precedent is unexplained, not an exemption.** `runPhase9FieldPick` exists (`src/analytics-engine.js:744`, called at line 1956) and stores `field_pick`. A grep of `CONTRACTS.md`, `HANDOFF.md` and `docs/CC-CMD-2026-06-22-newspaper-relay.md` for a ruling that permits it found none. Whether the owner has ruled that picks may live on the relay is not in the repo.
+3. **Part 3 is also a second implementation of Scout** (`Scout.fs` gates 0 and A to F, the coin-flip tiebreak, `DeepCuts.fs` windows) in JavaScript, next to the F# one the page runs: two copies that can drift.
+
+**Decision for the owner (nothing here changes until it is made):** (a) rule that picks may be computed and stored on the relay (then Part 3 proceeds, with the two-copy risk accepted or the F# logic compiled for the Worker); or (b) keep the relay to facts and persist the picks some other way, for example the page writing its own pick to the owner's storage; or (c) persist only what the relay already computes (`field_pick`) and leave scout and deep to the client.
+
+**What does not need that ruling:** Part 1 (a daily `standings_snapshot` writer) and Part 2 (historical standings from `regular_season_games`, `/nhl/v1/standings/{date}`, `/mlb-stats/standings`) are factual data, relay-permitted under Rule 47, and feed a consumer that already exists (`/context/date/{date}` queries `brief_type = 'standings_snapshot'`). They are unblocked and not started: each changes the `0 9 * * *` cron or adds a D1 writer, which Rule 39 asks to be mapped first.
+
