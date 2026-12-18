@@ -17,3 +17,10 @@ Owner: "File task B in field-relay-nba" (task B of field-tonight's `docs/CC-CMD-
 
 ## Carry-forward
 The probe run and Tasks 2 to 4 of the first CC-CMD, each gated on the probe's counts; Task 1 of the second CC-CMD. The probe's run id and coverage line are added below when it lands.
+
+## The probe's result (run 50366162137, after a first run 50365684441 that did not yet split by what the seed reads)
+
+`2019 of 2019 null-streams rows classified (0 not classified); 17 labels asked; 568 scoreboard reads`. 509 rows can be filled from ESPN (MLB 293, EFL Championship 127, NBA 40, WNBA 28, EFL Cup 10, NFL 3, La Liga 2, MLS 3, and one each of League One, FA Cup, NHL). The hypothesis that the seed misses games ESPN lists only in `geoBroadcasts` is refuted (0 such rows). NHL: 38 of 52 rows are not on ESPN's board (cause unknown). MLS: 600 of 608 have no ESPN id. Detail and the premises it settled: section 3a of the CC-CMD.
+
+## Not built, and why
+Tasks 2 and 3 change the production relay writer and write to the production archive; the owner asked for the filing. They are unblocked and wait for the go-ahead.
