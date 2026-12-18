@@ -2,8 +2,8 @@
 
 **Covering CC-CMD (found by content, BUILD-ON-A):** field-laboratory `docs/CC-CMD-2026-08-23-finality-dimension.md`, finding F7 and ask A6. No new CC-CMD was filed.
 **Owner order:** "A1 option 2, A7 about 75 words, then build A6" (rulings recorded in the lab CC-CMD, lab `688c0be7`, pushed with the rest). Read as: build A6 locally and hold the push. A push needs its own yes.
-**HEAD progression:** starts at `61ec6ca` (origin/main when this was built). Local commits on top of it, unpushed: `83184cd` (code) and the docs commit that carries this file and HANDOFF.
-**Status:** BUILT LOCALLY, PUSH HELD. Nothing here is deployed, so nothing is observed in production.
+**HEAD progression:** starts at `61ec6ca` (origin/main when this was built). Pushed to `main` after a rebase onto `525fe6c`: `83184cd` (code) and `2c2e472` (this file and HANDOFF).
+**Status:** PUSHED AND DEPLOYED 2026-12-18T00:16:50Z (Deploy RELAY Worker run 50184017603 `success`; its step "the echoed prompt header comes off stored briefs" printed `ok 58 assertions` and `19 of 19 mutations caught`; Repo guards run 50184017689 `success`). Done condition 1 is met. The production read (done condition 2) is open: 0 of 24 rows touched since the deploy open with the header, but only 3 are game_live rows, so it is not yet a result (read below).
 
 ## What changed
 
@@ -59,7 +59,7 @@ Historical `word_count` on header rows is overstated by the header's words (6 to
 
 ## NOT verified
 
-- Any production read: nothing is pushed or deployed.
+- A production read that separates the fix from chance: see "Production read" below; the first read had 3 comparable rows.
 - Rows already stored. The fix is forward only: 404 rows carry the header today. Live and pre-game rows are overwritten on their next write; a finished `game_recap` row keeps it until someone rewrites it. A one-off repair would be a D1 write and needs the owner's yes; it is not built and not proposed here.
 - The 3 `narrative_context` rows (source kv_capture), which are not a game brief.
 - CRLF line endings: no stored row has a carriage return, so the check records "unchanged" as the intended behaviour and no more.
@@ -77,11 +77,15 @@ Four stored rows are a model's refusal rather than a brief: `pre_game_CFB_2026-1
    `SELECT COUNT(*) AS rows_touched, SUM(CASE WHEN brief_text LIKE 'FIELD GAME BRIEF%' THEN 1 ELSE 0 END) AS with_header FROM briefs WHERE updated_at >= '<deploy finished>' AND brief_type IN ('game_live','game_recap','pre_game')` returns `with_header` 0 with `rows_touched` printed.
    If `with_header` is not 0, name the source and writer of each row; a writer that bypasses `stripMarkdown` is the likely cause, and it is the next fix, not an explanation.
 
+## Production read
+
+2026-12-18 00:35:11Z, read-only on `field-archive`, rows touched (`COALESCE(updated_at, created_at)`) at or after the deploy's finish 00:16:50Z: 24 rows (game_recap 20, game_live 3, slate 1), 0 open with the header, 0 contain the phrase anywhere. The three hours before the deploy, 21:16:50Z to 00:16:50Z: 37 rows (game_live 29, pre_game 8), 16 open with the header (game_live 13, pre_game 3). **What this does and does not show:** the 0 of 24 is consistent with the fix, but only 3 of the 24 are a type that carried the header at the earlier rate (13 of 29 for game_live), and 0 of 3 would happen about 1 time in 6 by chance; the 20 recap rows are a type where the header is rare in storage anyway (110 of 5463 stored). So this read does not yet separate the fix from chance.
+
 ## Open, each with its unblock (Rule 74)
 
 | item | blocked by | unblocked when | verify |
 |---|---|---|---|
-| push of the A6 commits | the owner's yes | the owner says yes | the verified push loop; `git merge-base --is-ancestor HEAD origin/main` |
-| deploy step observed | the push | Deploy RELAY Worker completes on the pushed head | done condition 1 |
-| live rows free of the header | the deploy and a rewrite of each live row | after deploy, the next cron cycles | done condition 2 |
+| push of the A6 commits | the owner's yes | DONE: pushed 2026-12-17, `83184cd` and `2c2e472` on `main` | `git merge-base --is-ancestor HEAD origin/main` |
+| deploy step observed | the push | DONE: run 50184017603 `success`, step printed `ok 58 assertions` and `19 of 19 mutations caught` | done condition 1 |
+| live rows free of the header | at least 20 game_live or pre_game rows written after the deploy (at the earlier rate of 16 of 37, 0 of 20 would happen about 12 times in a million by chance) | tonight's games, the next cron cycles; a read is scheduled for 2026-12-18T03:30Z | done condition 2, restricted to `brief_type IN ('game_live','pre_game')`, with both counts printed |
 | the 404 stored rows | the owner's yes to a D1 write | the owner says yes | `SELECT COUNT(*) ... LIKE 'FIELD GAME BRIEF%'` falls to the rows deliberately left |
