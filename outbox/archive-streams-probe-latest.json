@@ -1,0 +1,264 @@
+{
+ "generated_at": "2026-12-18T18:56:40.720Z",
+ "window": {
+  "from": "2026-05-01",
+  "to": "2026-12-17"
+ },
+ "coverage": "2019 of 2019 null-streams rows classified (0 not classified: an ESPN scoreboard did not answer); 17 labels asked; 568 scoreboard reads",
+ "notAsked": [
+  {
+   "sport": "golf",
+   "nullStreamsRows": 142,
+   "why": "not a label the relay walks from ESPN, or a source other than ESPN"
+  },
+  {
+   "sport": "FIFA World Cup",
+   "nullStreamsRows": 92,
+   "why": "not a label the relay walks from ESPN, or a source other than ESPN"
+  },
+  {
+   "sport": "AFL",
+   "nullStreamsRows": 74,
+   "why": "not a label the relay walks from ESPN, or a source other than ESPN"
+  },
+  {
+   "sport": "CFL",
+   "nullStreamsRows": 53,
+   "why": "not a label the relay walks from ESPN, or a source other than ESPN"
+  },
+  {
+   "sport": "UEFA Europa Conference League Qualifying",
+   "nullStreamsRows": 47,
+   "why": "not a label the relay walks from ESPN, or a source other than ESPN"
+  },
+  {
+   "sport": "wnba",
+   "nullStreamsRows": 23,
+   "why": "not a label the relay walks from ESPN, or a source other than ESPN"
+  },
+  {
+   "sport": "UEFA Europa League Qualifying",
+   "nullStreamsRows": 21,
+   "why": "not a label the relay walks from ESPN, or a source other than ESPN"
+  },
+  {
+   "sport": "PGA Tour",
+   "nullStreamsRows": 13,
+   "why": "not a label the relay walks from ESPN, or a source other than ESPN"
+  },
+  {
+   "sport": "UEFA Champions League Qualifying",
+   "nullStreamsRows": 11,
+   "why": "not a label the relay walks from ESPN, or a source other than ESPN"
+  },
+  {
+   "sport": "CFB",
+   "nullStreamsRows": 7,
+   "why": "not a label the relay walks from ESPN, or a source other than ESPN"
+  },
+  {
+   "sport": "UEFA Champions League",
+   "nullStreamsRows": 5,
+   "why": "not a label the relay walks from ESPN, or a source other than ESPN"
+  },
+  {
+   "sport": "UEFA Europa League",
+   "nullStreamsRows": 3,
+   "why": "not a label the relay walks from ESPN, or a source other than ESPN"
+  },
+  {
+   "sport": "UEFA Europa Conference League",
+   "nullStreamsRows": 3,
+   "why": "not a label the relay walks from ESPN, or a source other than ESPN"
+  },
+  {
+   "sport": "AFLW",
+   "nullStreamsRows": 1,
+   "why": "not a label the relay walks from ESPN, or a source other than ESPN"
+  }
+ ],
+ "perLabel": {
+  "EFL Championship": {
+   "asked": 223,
+   "seeded": 15,
+   "unseeded": 208,
+   "noEspnId": 0,
+   "eventNotOnBoard": 0,
+   "eventNoBroadcast": 96,
+   "eventWithBroadcast": 127,
+   "noEspnIdSeeded": 0,
+   "eventNotOnBoardSeeded": 0,
+   "eventNoBroadcastSeeded": 15,
+   "eventWithBroadcastSeeded": 0
+  },
+  "EFL Cup": {
+   "asked": 49,
+   "seeded": 49,
+   "unseeded": 0,
+   "noEspnId": 0,
+   "eventNotOnBoard": 0,
+   "eventNoBroadcast": 39,
+   "eventWithBroadcast": 10,
+   "noEspnIdSeeded": 0,
+   "eventNotOnBoardSeeded": 0,
+   "eventNoBroadcastSeeded": 39,
+   "eventWithBroadcastSeeded": 10
+  },
+  "EFL League One": {
+   "asked": 219,
+   "seeded": 27,
+   "unseeded": 192,
+   "noEspnId": 0,
+   "eventNotOnBoard": 0,
+   "eventNoBroadcast": 218,
+   "eventWithBroadcast": 1,
+   "noEspnIdSeeded": 0,
+   "eventNotOnBoardSeeded": 0,
+   "eventNoBroadcastSeeded": 27,
+   "eventWithBroadcastSeeded": 0
+  },
+  "EFL League Two": {
+   "asked": 227,
+   "seeded": 27,
+   "unseeded": 200,
+   "noEspnId": 0,
+   "eventNotOnBoard": 0,
+   "eventNoBroadcast": 227,
+   "eventWithBroadcast": 0,
+   "noEspnIdSeeded": 0,
+   "eventNotOnBoardSeeded": 0,
+   "eventNoBroadcastSeeded": 27,
+   "eventWithBroadcastSeeded": 0
+  },
+  "EFL Trophy": {
+   "asked": 109,
+   "seeded": 0,
+   "unseeded": 109,
+   "noEspnId": 0,
+   "eventNotOnBoard": 1,
+   "eventNoBroadcast": 108,
+   "eventWithBroadcast": 0,
+   "noEspnIdSeeded": 0,
+   "eventNotOnBoardSeeded": 0,
+   "eventNoBroadcastSeeded": 0,
+   "eventWithBroadcastSeeded": 0
+  },
+  "FA Cup": {
+   "asked": 45,
+   "seeded": 0,
+   "unseeded": 45,
+   "noEspnId": 0,
+   "eventNotOnBoard": 0,
+   "eventNoBroadcast": 44,
+   "eventWithBroadcast": 1,
+   "noEspnIdSeeded": 0,
+   "eventNotOnBoardSeeded": 0,
+   "eventNoBroadcastSeeded": 0,
+   "eventWithBroadcastSeeded": 0
+  },
+  "La Liga": {
+   "asked": 2,
+   "seeded": 1,
+   "unseeded": 1,
+   "noEspnId": 0,
+   "eventNotOnBoard": 0,
+   "eventNoBroadcast": 0,
+   "eventWithBroadcast": 2,
+   "noEspnIdSeeded": 0,
+   "eventNotOnBoardSeeded": 0,
+   "eventNoBroadcastSeeded": 0,
+   "eventWithBroadcastSeeded": 1
+  },
+  "Ligue 1": {
+   "asked": 67,
+   "seeded": 67,
+   "unseeded": 0,
+   "noEspnId": 0,
+   "eventNotOnBoard": 0,
+   "eventNoBroadcast": 67,
+   "eventWithBroadcast": 0,
+   "noEspnIdSeeded": 0,
+   "eventNotOnBoardSeeded": 0,
+   "eventNoBroadcastSeeded": 67,
+   "eventWithBroadcastSeeded": 0
+  },
+  "MLB": {
+   "asked": 295,
+   "seeded": 193,
+   "unseeded": 102,
+   "noEspnId": 0,
+   "eventNotOnBoard": 2,
+   "eventNoBroadcast": 0,
+   "eventWithBroadcast": 293,
+   "noEspnIdSeeded": 0,
+   "eventNotOnBoardSeeded": 0,
+   "eventNoBroadcastSeeded": 0,
+   "eventWithBroadcastSeeded": 193
+  },
+  "MLS": {
+   "asked": 608,
+   "seeded": 251,
+   "unseeded": 357,
+   "noEspnId": 600,
+   "eventNotOnBoard": 5,
+   "eventNoBroadcast": 0,
+   "eventWithBroadcast": 3,
+   "noEspnIdSeeded": 249,
+   "eventNotOnBoardSeeded": 0,
+   "eventNoBroadcastSeeded": 0,
+   "eventWithBroadcastSeeded": 2
+  },
+  "NBA": {
+   "asked": 92,
+   "seeded": 46,
+   "unseeded": 46,
+   "noEspnId": 0,
+   "eventNotOnBoard": 0,
+   "eventNoBroadcast": 52,
+   "eventWithBroadcast": 40,
+   "noEspnIdSeeded": 0,
+   "eventNotOnBoardSeeded": 0,
+   "eventNoBroadcastSeeded": 45,
+   "eventWithBroadcastSeeded": 1
+  },
+  "NFL": {
+   "asked": 3,
+   "seeded": 0,
+   "unseeded": 3,
+   "noEspnId": 0,
+   "eventNotOnBoard": 0,
+   "eventNoBroadcast": 0,
+   "eventWithBroadcast": 3,
+   "noEspnIdSeeded": 0,
+   "eventNotOnBoardSeeded": 0,
+   "eventNoBroadcastSeeded": 0,
+   "eventWithBroadcastSeeded": 0
+  },
+  "NHL": {
+   "asked": 52,
+   "seeded": 2,
+   "unseeded": 50,
+   "noEspnId": 0,
+   "eventNotOnBoard": 38,
+   "eventNoBroadcast": 13,
+   "eventWithBroadcast": 1,
+   "noEspnIdSeeded": 0,
+   "eventNotOnBoardSeeded": 2,
+   "eventNoBroadcastSeeded": 0,
+   "eventWithBroadcastSeeded": 0
+  },
+  "WNBA": {
+   "asked": 28,
+   "seeded": 16,
+   "unseeded": 12,
+   "noEspnId": 0,
+   "eventNotOnBoard": 0,
+   "eventNoBroadcast": 0,
+   "eventWithBroadcast": 28,
+   "noEspnIdSeeded": 0,
+   "eventNotOnBoardSeeded": 0,
+   "eventNoBroadcastSeeded": 0,
+   "eventWithBroadcastSeeded": 16
+  }
+ }
+}
