@@ -1,0 +1,55 @@
+# READ-ONLY probe (scripts/archive-streams-probe.mjs): for the archive rows whose `streams` is null or blank, does ESPN's scoreboard still list a broadcast for the game?
+# docs/CC-CMD-2026-12-18-archive-streams-gap.md Task 1. Writes nothing to D1 or the relay; commits only outbox/archive-streams-probe-latest.json (counts per sport, no broadcaster name).
+# Needs a runner: the authoring sandbox reaches neither *.workers.dev nor site.api.espn.com. Dispatch only.
+name: archive-streams-probe
+
+on:
+  workflow_dispatch:
+    inputs:
+      from:
+        description: 'first day, YYYY-MM-DD'
+        required: false
+        default: '2026-05-01'
+      to:
+        description: 'last day, YYYY-MM-DD'
+        required: false
+        default: '2026-12-17'
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      RELAY_SHARED_SECRET: ${{ secrets.RELAY_SHARED_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: The probe's own logic, before it measures anything
+        run: |
+          node scripts/archive-streams-probe.mjs --self-test
+          node scripts/mutate-archive-streams-probe.mjs
+      - name: Read the archive and ESPN
+        id: probe
+        continue-on-error: true
+        env:
+          IN_FROM: ${{ github.event.inputs.from }}
+          IN_TO: ${{ github.event.inputs.to }}
+        run: node scripts/archive-streams-probe.mjs --from "$IN_FROM" --to "$IN_TO" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+      - name: Commit the counts
+        if: always()
+        run: |
+          git config user.name "FIELD CI"
+          git config user.email "claude@field.dev"
+          git add outbox/archive-streams-probe-latest.json
+          git diff --cached --quiet || git commit -m "probe: which null-streams archive rows ESPN still lists a broadcast for"
+          for i in 1 2 3; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep $((i * 5)); done
+      - name: The probe's result decides the job
+        if: steps.probe.outcome == 'failure'
+        run: |
+          echo "archive-streams-probe did not classify every row: see the step summary"
+          exit 1
