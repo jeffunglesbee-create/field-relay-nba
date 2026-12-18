@@ -6,6 +6,8 @@
  * EVERY null-streams row in the window gets exactly one disposition, and the dispositions sum to the rows asked (the run fails if they do not). The source chain, in order:
  *   1. espn-board    ESPN's scoreboard for the row's day or the next lists the event: its `broadcasts` names, joined as the pre-game seed joins them.
  *   2. espn-summary  the event is NOT on the board: ESPN's per-event summary, asked by the row's ESPN id (NHL and a few others; whether it answers is measured by the dry run, not assumed).
+ *   2b. nhl-landing  a row whose id starts `nhl_` carries NHL's OWN game id in `espn_event_id` (39 rows, measured 2026-12-18; ESPN does not know it): NHL's landing document
+ *                    (`api-web.nhle.com/v1/gamecenter/<id>/landing`, the one src/gio-nhl.js reads), its `tvBroadcasts` entries for the US territory.
  *   3. bsd           a row with a BSD event id (soccer) that ESPN could not fill: the relay's own GET /bsd/events/:id/broadcasts, US-territory rows only (the route states territory and the caller filters,
  *                    docs/CC-CMD-2026-10-10-bsd-broadcasts-territory.md); a row whose listing states no US territory is NOT filled.
  *   A row no source can fill is `unfillable:<reason>` and carries the NAME of the source that could be wired next (NEXT_SOURCE), never a silent null. Unscored rows with no ESPN id (the
@@ -42,6 +44,7 @@ export const NEXT_SOURCE = {
   'EFL Championship': { source: 'Roku Golazo listings', ref: 'field-tonight docs/CC-CMD-2026-12-01-efl-streaming-listings.md' },
   'EFL Cup': { source: 'Roku Golazo listings', ref: 'field-tonight docs/CC-CMD-2026-12-01-efl-streaming-listings.md' },
   'MLB': { source: "MLB's statsapi schedule (broadcasts)", ref: 'field-tonight picks-reconstruct-v2 (derives a verdict, stores no name)' },
+  'NHL': { source: "NHL's own landing document (api-web.nhle.com), already read by src/gio-nhl.js", ref: 'this build, tier 2b' },
   'MLS': { source: 'none identified', ref: 'docs/CC-CMD-2026-12-18-mls-unscored-slate-rows.md (the unscored rows)' },
   'golf': { source: 'none needed: an individual-competitor event, never a pick', ref: 'field-tonight NotAContest' },
   'PGA Tour': { source: 'none needed: an individual-competitor event, never a pick', ref: 'field-tonight NotAContest' },
@@ -62,6 +65,15 @@ export const summaryNames = (body) => {
 /** The rows of BSD's broadcast body: the body itself when it is an array, its `results` when that is an array, otherwise null. null is NOT an empty list: a body of an unknown shape is a failed read, never "no listing". Pure. */
 export const bsdRowsOf = (body) => (Array.isArray(body) ? body : (Array.isArray(body?.results) ? body.results : null));
 
+/** NHL's landing document: the US network names, or null when the document does not carry `tvBroadcasts` at all (a failed read, NOT "no listing"; [] means it carried the list and no US entry). The same
+ *  reading as src/gio-nhl.js extractStreams (countryCode 'US', non-blank network). Pure. */
+export const nhlLandingNames = (landing) => {
+  if (!Array.isArray(landing?.tvBroadcasts)) return null;
+  const names = [];
+  for (const b of landing.tvBroadcasts) if (b?.countryCode === 'US' && typeof b.network === 'string' && b.network.trim() && !names.includes(b.network.trim())) names.push(b.network.trim());
+  return names;
+};
+
 /** US-territory channel names from BSD's broadcast rows, de-duplicated in first-seen order; and the territory-stated rate. A row with no stated territory is never counted as US. Pure. */
 export const bsdUsNames = (rows) => {
   const list = Array.isArray(rows) ? rows : [];
@@ -71,8 +83,10 @@ export const bsdUsNames = (rows) => {
   return { names, stated, total: list.length };
 };
 
-/** The reason a row is `unfillable`, from what the chain learned. Pure. `learned`: { espnLabel, hasEspnId, boardFound, boardListed, summaryTried, summaryNames, bsdTried, bsdUs, bsdStated, bsdTotal, bsdFailed }. */
+/** The reason a row is `unfillable`, from what the chain learned. Pure. `learned`: { nhlTried, nhlFailed, espnLabel, hasEspnId, boardFound, boardListed, summaryTried, summaryNames, bsdTried, bsdUs, bsdStated, bsdTotal, bsdFailed }. */
 export const unfillableReason = (learned) => {
+  if (learned.nhlFailed) return 'nhl-landing-failed';
+  if (learned.nhlTried && !learned.bsdTried) return 'nhl-landing-lists-no-us-network';
   if (learned.bsdFailed) return 'bsd-upstream-failed';
   if (!learned.espnLabel && !learned.bsdTried) return 'no-source-for-this-label';
   if (learned.espnLabel && !learned.hasEspnId && !learned.bsdTried) return 'no-espn-id';
@@ -130,6 +144,10 @@ const selfTest = () => {
   eq('an empty results is an empty list, not a failure', bsdRowsOf({ results: [] }), []);
   eq('an unknown shape is null, not an empty list', bsdRowsOf({ data: [1] }), null);
   eq('a null body is null', bsdRowsOf(null), null);
+  eq('NHL landing: US networks only, in order, without duplicates', nhlLandingNames({ tvBroadcasts: [{ countryCode: 'US', network: 'ESPN' }, { countryCode: 'CA', network: 'SN' }, { countryCode: 'US', network: 'ESPN' }, { countryCode: 'US', network: 'TNT' }] }), ['ESPN', 'TNT']);
+  eq('NHL landing: a list with no US entry is [], not null', nhlLandingNames({ tvBroadcasts: [{ countryCode: 'CA', network: 'SN' }] }), []);
+  eq('NHL landing: a document without the list is null (a failed read)', nhlLandingNames({}), null);
+  eq('NHL landing: a blank network is dropped', nhlLandingNames({ tvBroadcasts: [{ countryCode: 'US', network: '  ' }] }), []);
   const rows = [{ country_code: 'US', channel_name: 'CBS Sports Network' }, { country_code: 'GB', channel_name: 'Sky' }, { country_code: 'US', channel_name: 'CBS Sports Network' }, { country_code: null, channel_name: 'Mystery' }, { country_code: 'US', channel_name: 'Paramount+' }];
   eq('only US rows, de-duplicated, in order', bsdUsNames(rows).names, ['CBS Sports Network', 'Paramount+']);
   eq('a row with no stated territory is not US and not counted as stated', [bsdUsNames(rows).stated, bsdUsNames(rows).total], [4, 5]);
@@ -144,6 +162,8 @@ const selfTest = () => {
   eq('BSD has no listing', unfillableReason(L({ bsdTried: true })), 'espn-lists-none-and-bsd-has-no-listing');
   eq('BSD states no territory', unfillableReason(L({ bsdTried: true, bsdTotal: 3, bsdStated: 0 })), 'bsd-states-no-territory');
   eq('BSD lists channels but none in the US', unfillableReason(L({ bsdTried: true, bsdTotal: 3, bsdStated: 3 })), 'espn-lists-none-and-bsd-lists-no-us-channel');
+  eq('NHL landing failed is its own reason', unfillableReason(L({ nhlTried: true, nhlFailed: true })), 'nhl-landing-failed');
+  eq('NHL landing lists no US network', unfillableReason(L({ nhlTried: true })), 'nhl-landing-lists-no-us-network');
   eq('BSD failed is its own reason, not "none"', unfillableReason(L({ bsdTried: true, bsdFailed: true })), 'bsd-upstream-failed');
   eq('held back wins over everything', disposition({ value: 'X', tier: 'espn-board', learned: L({}), heldBack: true, apply: true, changes: 1 }), { kind: 'heldBack', detail: 'unscored-no-espn-id' });
   eq('no value is unfillable with its reason', disposition({ value: null, learned: L({}), apply: true }), { kind: 'unfillable', detail: 'espn-lists-none' });
@@ -161,6 +181,8 @@ const selfTest = () => {
   const wrong = [];
   const refuse = (name, got, want) => { if (JSON.stringify(got) === JSON.stringify(want)) wrong.push(name); };
   refuse('fills counted as rows left', leftOf({ 'filled:espn-board': 5, 'unfillable:x': 2 }), 7);
+  refuse('a document with no list read as no US entry', nhlLandingNames({}), []);
+  refuse('a non-US network used', nhlLandingNames({ tvBroadcasts: [{ countryCode: 'CA', network: 'SN' }] }), ['SN']);
   refuse('an unknown shape read as an empty list', bsdRowsOf({ data: [1] }), []);
   refuse('a non-US row used', bsdUsNames(rows).names, ['CBS Sports Network', 'Sky', 'Paramount+']);
   refuse('an unstated territory counted as stated', bsdUsNames(rows).stated, 5);
@@ -224,6 +246,13 @@ const run = async () => {
           if (s.body && !shapes.summaryKeys) shapes.summaryKeys = Object.keys(s.body).sort();
           value = streamsFromBroadcasts(summaryNames(s.body)); if (value) tier = 'espn-summary';
         }
+      }
+      if (!value && /^nhl_/.test(String(row.id)) && hasEspnId) {
+        learned.nhlTried = true;
+        const r = await getJson(`https://api-web.nhle.com/v1/gamecenter/${encodeURIComponent(String(row.espn_event_id).trim())}/landing`);
+        const names = r.status === 200 ? nhlLandingNames(r.body) : null;
+        if (names === null) learned.nhlFailed = true;
+        else { value = streamsFromBroadcasts(names); if (value) tier = 'nhl-landing'; }
       }
       if (!value && hasBsd) {
         learned.bsdTried = true;
