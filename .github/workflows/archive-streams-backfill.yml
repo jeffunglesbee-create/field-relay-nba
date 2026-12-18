@@ -64,7 +64,8 @@ jobs:
         run: |
           git config user.name "FIELD CI"
           git config user.email "claude@field.dev"
-          git add outbox/archive-streams-backfill-*-latest.json outbox/archive-streams-bsd-audit-latest.json
+          # each file only if this run wrote it: `git add` of a missing path refuses the whole command and stages nothing
+          for f in outbox/archive-streams-backfill-*-latest.json outbox/archive-streams-bsd-audit-latest.json; do [ -e "$f" ] && git add "$f"; done
           git diff --cached --quiet || git commit -m "backfill: the archive streams accounting"
           for i in 1 2 3; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep $((i * 5)); done
           git fetch -q origin main

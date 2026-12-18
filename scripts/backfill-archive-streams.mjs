@@ -239,7 +239,7 @@ const audit = async (file) => {
 };
 
 const run = async () => {
-  if (process.argv.includes('--audit-bsd')) return audit(argOf('--audit-bsd', 'outbox/archive-streams-bsd-filled-ids.json'));
+  if (process.argv.includes('--audit-bsd')) return audit(argOf('--audit-bsd', undefined) ?? 'outbox/archive-streams-bsd-filled-ids.json');
   const from = argOf('--from', '2026-05-01'), to = argOf('--to', '2026-12-17'), apply = process.argv.includes('--apply');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to)) { console.error('--from and --to are YYYY-MM-DD'); process.exit(2); }
   const rows = [];
