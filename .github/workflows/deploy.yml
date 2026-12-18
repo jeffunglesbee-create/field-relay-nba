@@ -1450,6 +1450,21 @@ jobs:
           node scripts/check-briefs-upsert-restamps-scoring-version.mjs
           node scripts/mutate-briefs-upsert-restamps-scoring-version.mjs
 
+      # docs/CC-CMD-2026-08-23-finality-dimension.md (field-laboratory), ask A3 stage 2, owner 2026-12-18: "the most information without
+      # deleting or overwriting anything". The queue consumer writes one INSERT-only row per briefs write into figure_window_records: the
+      # text it judged, the leaders the prompt carried and a verdict per count figure (src/figure-window.js). This runs the code and not a
+      # reading of it: the 48 real scoreboard lines the refactored buildGameLine must reproduce byte for byte, 25 judged sentences against
+      # real leaders, the DDL, INSERT and read on a real SQL engine (a second write adds a row and leaves the first), no UPDATE or DELETE
+      # anywhere, and the enqueue site, the consumer's own try/catch and the route read out of src/index.js. The second command breaks it 69
+      # ways on purpose and every break must turn the check red. scripts/game-line-test.mjs is the older six-family test of the file the
+      # refactor touched; nothing ran it before this step.
+      - name: the figure-window record is insert-only and wired, and the prompt's leaders line did not move
+        if: always()
+        run: |
+          node scripts/game-line-test.mjs
+          node scripts/check-figure-window-record.mjs
+          node scripts/mutate-figure-window-record.mjs
+
       # Dim 10 after era 6. It used to count how many matchupNote words came
       # back out of the prose -- an echo test the prompt itself supplied the
       # answer to, on a column populated for 0.54% of finalized non-golf games.

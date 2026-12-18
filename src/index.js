@@ -9,7 +9,8 @@ import { oddsDigest, reachableCollisions as reachableOf } from './collision-reac
 import { stampKickoff, kickoffMark } from './odds-kickoff.js';
 import { supersededScheduledRows } from './tennis-draw-twins.js';
 import { forwardBsdFields } from './bsd-fields.js';
-import { buildGameLine, computeLiveGameHash } from './game-line.js';
+import { buildGameLine, buildGameLineParts, computeLiveGameHash } from './game-line.js';
+import { writeFigureWindowRecord, readFigureWindowRecords } from './figure-window.js';
 import { soccerTableFact, tableReader } from './soccer-table.js';
 import { chunk as pgChunk, buildPreGameBatchPrompt, parsePreGameBatch, validatePreGameBrief } from './pre-game-batch.js';
 // A closing line captured after kickoff is an in-play price. Prose must not
@@ -10165,7 +10166,11 @@ async function handleJournalismCycle(env, opts = {}) {
               } catch (e) { console.error("[GAME-BRIEF-ENQUEUE] cached game-hash parse failed:", e.message); }
             }
 
-            const _baseGameLine = buildGameLine(ev, label);
+            // A3 stage 2: buildGameLineParts is buildGameLine plus the leaders it rendered, so the job can
+            // carry the exact `Season leaders:` / `Game leaders:` segment (and which window it names) that the
+            // prompt below shows the model; `leaders.text` is a substring of `_baseGameLine` and so of `gameLine`.
+            const _gameParts = buildGameLineParts(ev, label);
+            const _baseGameLine = _gameParts?.line ?? null;
             if (!_baseGameLine) continue;
             const gameLine = _tableFact ? `${_baseGameLine} · ${_tableFact}` : _baseGameLine;
 
@@ -10359,6 +10364,11 @@ async function handleJournalismCycle(env, opts = {}) {
               // the gate for the debrief block, so this is the same signal, not
               // a new judgement.
               isFinal:    !!comp.status?.type?.completed,
+              // A3 stage 2: the leaders line the prompt carries, as data -- { window: 'Season'|'Game', groups,
+              // text } or null when the line has none. The consumer judges the finished brief against it and
+              // records the verdict (src/figure-window.js, the A3 stage 2 record). A job queued before this
+              // field existed has none and is recorded as 'no-comparator'.
+              leaders:    _gameParts.leaders,
               cycleId,
               prompt:     gamePrompt,
               max_tokens: 400,
@@ -15968,6 +15978,30 @@ export default {
                 return new Response(JSON.stringify({ ok: false, error: e.message }),
                     { status: 500, headers: { ...CORS, 'Content-Type': 'application/json' } });
             }
+        }
+
+        // GET /quality/figure-window — the A3 stage 2 record (src/figure-window.js): one row per game-brief
+        // consumer write, the text judged, the leaders its prompt carried and a verdict per count figure, with
+        // the aggregates under the same filter so the denominator prints with the answer (Rule 91).
+        // Query: date=YYYY-MM-DD, sport=NBA|NHL|..., coverage=compared|no-comparator|sport-not-judged, limit (50, max 200), offset.
+        // Read-only. Consumer: field-laboratory's A3 stage 2 read (docs/CC-CMD-2026-08-23-finality-dimension.md).
+        if (pathname === '/quality/figure-window' && request.method === 'GET') {
+            if (!env.ARCHIVE_DB) return new Response(
+                JSON.stringify({ ok: false, error: 'ARCHIVE_DB not bound' }),
+                { status: 503, headers: { ...CORS, 'Content-Type': 'application/json' } }
+            );
+            const sp = url.searchParams;
+            let fw;
+            try {
+                fw = await readFigureWindowRecords(env, {
+                    date: sp.get('date'), sport: sp.get('sport'), coverage: sp.get('coverage'),
+                    limit: sp.get('limit'), offset: sp.get('offset'),
+                });
+            } catch (e) {
+                // Rule 99 (CONTRACTS.md, "A failed D1 read is a 503"): a failed read is never an empty success.
+                fw = { status: 503, body: { ok: false, error: 'query_failed', detail: `figure-window: ${e.message}` } };
+            }
+            return new Response(JSON.stringify(fw.body), { status: fw.status, headers: { ...CORS, 'Content-Type': 'application/json' } });
         }
 
         // GET /quality/report — quality-score rollup over N days for the
@@ -23559,6 +23593,32 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
                   // flag it `ambiguous` (~L12981). A stored value ends the guessing.
                   CURRENT_SCORING_ERA
                 ).run();
+                // CC-CMD-2026-08-23-finality-dimension, ask A3 stage 2 (owner, 2026-12-18: the most information,
+                // nothing deleted or overwritten). One INSERT-only row per consumer write: the text just written,
+                // the leaders its prompt carried, and a verdict per count figure. It changes no brief, score or
+                // stamp, and a failure here is logged and must not touch the delivery or the briefs row above.
+                try {
+                  await writeFigureWindowRecord(env, {
+                    briefId: `${_jobBriefType}_${String(job.sport || '').toLowerCase()}_${job.eventId}`,
+                    date: briefDate,
+                    gameId: String(job.eventId),
+                    sport: canonicalizeBriefSport(job.sport) || null,
+                    briefType: _jobBriefType,
+                    jobId: job.jobId || null,
+                    cycleId: job.cycleId || null,
+                    text: finalText,
+                    leaders: job.leaders ?? null,
+                  });
+                } catch (e) {
+                  console.error("[JOURNALISM-QUEUE] figure-window record failed:", e.message);
+                  try {
+                    if (env.FIELD_JOURNALISM) {
+                      await env.FIELD_JOURNALISM.put('journalism:last-figure-window-error', JSON.stringify({
+                        ts: new Date().toISOString(), eventId: String(job.eventId), error: e.message,
+                      }), { expirationTtl: 7 * 86400 });
+                    }
+                  } catch (_) { /* telemetry write must never itself break delivery */ }
+                }
               }
             } catch (e) {
               console.error("[JOURNALISM-QUEUE] archive write failed:", e.message);

@@ -1,0 +1,7638 @@
+{
+ "about": "Real ESPN scoreboard events (NBA and NHL, 2026-12-16..18 ET, captured 2026-12-18 19:27Z by field-laboratory) rebuilt into ESPN shape, with the lines the UNCHANGED buildGameLine (field-relay-nba 8d3a7ba) produced for them. The leaders refactor must reproduce every line byte for byte.",
+ "events": [
+  {
+   "league": "nba",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401910133",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "pre",
+        "description": "Scheduled"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "0",
+        "team": {
+         "abbreviation": "CHA",
+         "shortDisplayName": "CHA"
+        },
+        "leaders": [
+         {
+          "name": "pointsPerGame",
+          "displayName": "Points Per Game",
+          "shortDisplayName": "PPG",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "19.7",
+            "value": 19.69565200805664,
+            "athlete": {
+             "displayName": "Brandon Miller"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "reboundsPerGame",
+          "displayName": "Rebounds Per Game",
+          "shortDisplayName": "RPG",
+          "abbreviation": "REB",
+          "leaders": [
+           {
+            "displayValue": "10.6",
+            "value": 10.636363983154297,
+            "athlete": {
+             "displayName": "Moussa Diabate"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assistsPerGame",
+          "displayName": "Assists Per Game",
+          "shortDisplayName": "APG",
+          "abbreviation": "AST",
+          "leaders": [
+           {
+            "displayValue": "3.1",
+            "value": 3.095238208770752,
+            "athlete": {
+             "displayName": "Grayson Allen"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "19.7 PPG, 4.8 RPG, 2.9 APG, 1.0 SPG, 0.7 BPG",
+            "value": 27.958694458007812,
+            "athlete": {
+             "displayName": "Brandon Miller"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "abbreviation": "OKC",
+         "shortDisplayName": "OKC"
+        },
+        "leaders": [
+         {
+          "name": "pointsPerGame",
+          "displayName": "Points Per Game",
+          "shortDisplayName": "PPG",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "31.2",
+            "value": 31.15999984741211,
+            "athlete": {
+             "displayName": "Shai Gilgeous-Alexander"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "reboundsPerGame",
+          "displayName": "Rebounds Per Game",
+          "shortDisplayName": "RPG",
+          "abbreviation": "REB",
+          "leaders": [
+           {
+            "displayValue": "11.1",
+            "value": 11.125,
+            "athlete": {
+             "displayName": "Isaiah Hartenstein"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assistsPerGame",
+          "displayName": "Assists Per Game",
+          "shortDisplayName": "APG",
+          "abbreviation": "AST",
+          "leaders": [
+           {
+            "displayValue": "5.2",
+            "value": 5.199999809265137,
+            "athlete": {
+             "displayName": "Shai Gilgeous-Alexander"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "31.2 PPG, 4.2 RPG, 5.2 APG, 0.8 SPG, 0.8 BPG",
+            "value": 46.040000915527344,
+            "athlete": {
+             "displayName": "Shai Gilgeous-Alexander"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nba",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401910135",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "pre",
+        "description": "Scheduled"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "0",
+        "team": {
+         "abbreviation": "WSH",
+         "shortDisplayName": "WSH"
+        },
+        "leaders": [
+         {
+          "name": "pointsPerGame",
+          "displayName": "Points Per Game",
+          "shortDisplayName": "PPG",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "24.8",
+            "value": 24.75,
+            "athlete": {
+             "displayName": "Anthony Davis"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "reboundsPerGame",
+          "displayName": "Rebounds Per Game",
+          "shortDisplayName": "RPG",
+          "abbreviation": "REB",
+          "leaders": [
+           {
+            "displayValue": "11.2",
+            "value": 11.208333015441895,
+            "athlete": {
+             "displayName": "Anthony Davis"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assistsPerGame",
+          "displayName": "Assists Per Game",
+          "shortDisplayName": "APG",
+          "abbreviation": "AST",
+          "leaders": [
+           {
+            "displayValue": "8.9",
+            "value": 8.88888931274414,
+            "athlete": {
+             "displayName": "Trae Young"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "24.8 PPG, 11.2 RPG, 2.5 APG, 1.2 SPG, 1.5 BPG",
+            "value": 44.63125228881836,
+            "athlete": {
+             "displayName": "Anthony Davis"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "abbreviation": "NY",
+         "shortDisplayName": "NY"
+        },
+        "leaders": [
+         {
+          "name": "pointsPerGame",
+          "displayName": "Points Per Game",
+          "shortDisplayName": "PPG",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "25.3",
+            "value": 25.259260177612305,
+            "athlete": {
+             "displayName": "Jalen Brunson"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "reboundsPerGame",
+          "displayName": "Rebounds Per Game",
+          "shortDisplayName": "RPG",
+          "abbreviation": "REB",
+          "leaders": [
+           {
+            "displayValue": "13.1",
+            "value": 13.119999885559082,
+            "athlete": {
+             "displayName": "Karl-Anthony Towns"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assistsPerGame",
+          "displayName": "Assists Per Game",
+          "shortDisplayName": "APG",
+          "abbreviation": "AST",
+          "leaders": [
+           {
+            "displayValue": "6.1",
+            "value": 6.111111164093018,
+            "athlete": {
+             "displayName": "Jalen Brunson"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "21.2 PPG, 13.1 RPG, 4.0 APG, 0.8 SPG, 0.8 BPG",
+            "value": 43.57600021362305,
+            "athlete": {
+             "displayName": "Karl-Anthony Towns"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nba",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401910139",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "pre",
+        "description": "Scheduled"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "0",
+        "team": {
+         "abbreviation": "TOR",
+         "shortDisplayName": "TOR"
+        },
+        "leaders": [
+         {
+          "name": "pointsPerGame",
+          "displayName": "Points Per Game",
+          "shortDisplayName": "PPG",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "20.1",
+            "value": 20.117647171020508,
+            "athlete": {
+             "displayName": "RJ Barrett"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "reboundsPerGame",
+          "displayName": "Rebounds Per Game",
+          "shortDisplayName": "RPG",
+          "abbreviation": "REB",
+          "leaders": [
+           {
+            "displayValue": "7.3",
+            "value": 7.333333492279053,
+            "athlete": {
+             "displayName": "Jakob Poeltl"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assistsPerGame",
+          "displayName": "Assists Per Game",
+          "shortDisplayName": "APG",
+          "abbreviation": "AST",
+          "leaders": [
+           {
+            "displayValue": "7.3",
+            "value": 7.26086950302124,
+            "athlete": {
+             "displayName": "Immanuel Quickley"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "20.1 PPG, 5.8 RPG, 4.1 APG, 0.4 SPG, 0.4 BPG",
+            "value": 31.985294342041016,
+            "athlete": {
+             "displayName": "RJ Barrett"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "abbreviation": "GS",
+         "shortDisplayName": "GS"
+        },
+        "leaders": [
+         {
+          "name": "pointsPerGame",
+          "displayName": "Points Per Game",
+          "shortDisplayName": "PPG",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "19.0",
+            "value": 19.038461685180664,
+            "athlete": {
+             "displayName": "Yaxel Lendeborg"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "reboundsPerGame",
+          "displayName": "Rebounds Per Game",
+          "shortDisplayName": "RPG",
+          "abbreviation": "REB",
+          "leaders": [
+           {
+            "displayValue": "7.5",
+            "value": 7.461538314819336,
+            "athlete": {
+             "displayName": "Yaxel Lendeborg"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assistsPerGame",
+          "displayName": "Assists Per Game",
+          "shortDisplayName": "APG",
+          "abbreviation": "AST",
+          "leaders": [
+           {
+            "displayValue": "4.0",
+            "value": 3.961538553237915,
+            "athlete": {
+             "displayName": "Yaxel Lendeborg"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "29.4 PPG, 3.4 RPG, 3.8 APG, 0.8 SPG, 0.2 BPG",
+            "value": 44.41071319580078,
+            "athlete": {
+             "displayName": "Stephen Curry"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nba",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401910136",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "pre",
+        "description": "Scheduled"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "0",
+        "team": {
+         "abbreviation": "BOS",
+         "shortDisplayName": "BOS"
+        },
+        "leaders": [
+         {
+          "name": "pointsPerGame",
+          "displayName": "Points Per Game",
+          "shortDisplayName": "PPG",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "27.1",
+            "value": 27.125,
+            "athlete": {
+             "displayName": "Jayson Tatum"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "reboundsPerGame",
+          "displayName": "Rebounds Per Game",
+          "shortDisplayName": "RPG",
+          "abbreviation": "REB",
+          "leaders": [
+           {
+            "displayValue": "7.4",
+            "value": 7.400000095367432,
+            "athlete": {
+             "displayName": "Neemias Queta"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assistsPerGame",
+          "displayName": "Assists Per Game",
+          "shortDisplayName": "APG",
+          "abbreviation": "AST",
+          "leaders": [
+           {
+            "displayValue": "6.8",
+            "value": 6.833333492279053,
+            "athlete": {
+             "displayName": "Jayson Tatum"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "27.1 PPG, 7.2 RPG, 6.8 APG, 1.0 SPG, 0.6 BPG",
+            "value": 44.829166412353516,
+            "athlete": {
+             "displayName": "Jayson Tatum"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "abbreviation": "UTAH",
+         "shortDisplayName": "UTAH"
+        },
+        "leaders": [
+         {
+          "name": "pointsPerGame",
+          "displayName": "Points Per Game",
+          "shortDisplayName": "PPG",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "20.9",
+            "value": 20.851852416992188,
+            "athlete": {
+             "displayName": "Keyonte George"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "reboundsPerGame",
+          "displayName": "Rebounds Per Game",
+          "shortDisplayName": "RPG",
+          "abbreviation": "REB",
+          "leaders": [
+           {
+            "displayValue": "6.3",
+            "value": 6.333333492279053,
+            "athlete": {
+             "displayName": "Jaxson Hayes"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assistsPerGame",
+          "displayName": "Assists Per Game",
+          "shortDisplayName": "APG",
+          "abbreviation": "AST",
+          "leaders": [
+           {
+            "displayValue": "6.6",
+            "value": 6.55555534362793,
+            "athlete": {
+             "displayName": "Keyonte George"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "20.9 PPG, 3.7 RPG, 6.6 APG, 0.9 SPG, 0.2 BPG",
+            "value": 34.35555648803711,
+            "athlete": {
+             "displayName": "Keyonte George"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nba",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401910137",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "pre",
+        "description": "Scheduled"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "0",
+        "team": {
+         "abbreviation": "BKN",
+         "shortDisplayName": "BKN"
+        },
+        "leaders": [
+         {
+          "name": "pointsPerGame",
+          "displayName": "Points Per Game",
+          "shortDisplayName": "PPG",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "22.9",
+            "value": 22.884614944458008,
+            "athlete": {
+             "displayName": "Julius Randle"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "reboundsPerGame",
+          "displayName": "Rebounds Per Game",
+          "shortDisplayName": "RPG",
+          "abbreviation": "REB",
+          "leaders": [
+           {
+            "displayValue": "7.9",
+            "value": 7.884615421295166,
+            "athlete": {
+             "displayName": "Day'Ron Sharpe"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assistsPerGame",
+          "displayName": "Assists Per Game",
+          "shortDisplayName": "APG",
+          "abbreviation": "AST",
+          "leaders": [
+           {
+            "displayValue": "4.3",
+            "value": 4.346153736114502,
+            "athlete": {
+             "displayName": "Julius Randle"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "22.9 PPG, 6.2 RPG, 4.3 APG, 1.1 SPG, 0.1 BPG",
+            "value": 36.519229888916016,
+            "athlete": {
+             "displayName": "Julius Randle"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "abbreviation": "ORL",
+         "shortDisplayName": "ORL"
+        },
+        "leaders": [
+         {
+          "name": "pointsPerGame",
+          "displayName": "Points Per Game",
+          "shortDisplayName": "PPG",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "18.9",
+            "value": 18.91666603088379,
+            "athlete": {
+             "displayName": "Desmond Bane"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "reboundsPerGame",
+          "displayName": "Rebounds Per Game",
+          "shortDisplayName": "RPG",
+          "abbreviation": "REB",
+          "leaders": [
+           {
+            "displayValue": "8.8",
+            "value": 8.760000228881836,
+            "athlete": {
+             "displayName": "Wendell Carter Jr."
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assistsPerGame",
+          "displayName": "Assists Per Game",
+          "shortDisplayName": "APG",
+          "abbreviation": "AST",
+          "leaders": [
+           {
+            "displayValue": "5.2",
+            "value": 5.190476417541504,
+            "athlete": {
+             "displayName": "Anthony Black"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "18.9 PPG, 3.6 RPG, 3.0 APG, 1.0 SPG, 0.4 BPG",
+            "value": 29.241666793823242,
+            "athlete": {
+             "displayName": "Desmond Bane"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nba",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401910138",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "pre",
+        "description": "Scheduled"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "0",
+        "team": {
+         "abbreviation": "DET",
+         "shortDisplayName": "DET"
+        },
+        "leaders": [
+         {
+          "name": "pointsPerGame",
+          "displayName": "Points Per Game",
+          "shortDisplayName": "PPG",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "15.6",
+            "value": 15.631579399108887,
+            "athlete": {
+             "displayName": "Duncan Robinson"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "reboundsPerGame",
+          "displayName": "Rebounds Per Game",
+          "shortDisplayName": "RPG",
+          "abbreviation": "REB",
+          "leaders": [
+           {
+            "displayValue": "8.4",
+            "value": 8.4399995803833,
+            "athlete": {
+             "displayName": "Ausar Thompson"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assistsPerGame",
+          "displayName": "Assists Per Game",
+          "shortDisplayName": "APG",
+          "abbreviation": "AST",
+          "leaders": [
+           {
+            "displayValue": "5.6",
+            "value": 5.599999904632568,
+            "athlete": {
+             "displayName": "Ausar Thompson"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "11.2 PPG, 8.4 RPG, 5.6 APG, 1.5 SPG, 1.2 BPG",
+            "value": 30.558000564575195,
+            "athlete": {
+             "displayName": "Ausar Thompson"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "abbreviation": "CLE",
+         "shortDisplayName": "CLE"
+        },
+        "leaders": [
+         {
+          "name": "pointsPerGame",
+          "displayName": "Points Per Game",
+          "shortDisplayName": "PPG",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "25.2",
+            "value": 25.230770111083984,
+            "athlete": {
+             "displayName": "Donovan Mitchell"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "reboundsPerGame",
+          "displayName": "Rebounds Per Game",
+          "shortDisplayName": "RPG",
+          "abbreviation": "REB",
+          "leaders": [
+           {
+            "displayValue": "8.4",
+            "value": 8.375,
+            "athlete": {
+             "displayName": "Jarrett Allen"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assistsPerGame",
+          "displayName": "Assists Per Game",
+          "shortDisplayName": "APG",
+          "abbreviation": "AST",
+          "leaders": [
+           {
+            "displayValue": "6.5",
+            "value": 6.480000019073486,
+            "athlete": {
+             "displayName": "James Harden"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "25.2 PPG, 4.5 RPG, 5.3 APG, 1.6 SPG, 0.4 BPG",
+            "value": 40.19038391113281,
+            "athlete": {
+             "displayName": "Donovan Mitchell"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nba",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401910134",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "pre",
+        "description": "Scheduled"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "0",
+        "team": {
+         "abbreviation": "MIA",
+         "shortDisplayName": "MIA"
+        },
+        "leaders": [
+         {
+          "name": "pointsPerGame",
+          "displayName": "Points Per Game",
+          "shortDisplayName": "PPG",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "27.2",
+            "value": 27.20833396911621,
+            "athlete": {
+             "displayName": "Giannis Antetokounmpo"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "reboundsPerGame",
+          "displayName": "Rebounds Per Game",
+          "shortDisplayName": "RPG",
+          "abbreviation": "REB",
+          "leaders": [
+           {
+            "displayValue": "13.0",
+            "value": 12.958333015441895,
+            "athlete": {
+             "displayName": "Giannis Antetokounmpo"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assistsPerGame",
+          "displayName": "Assists Per Game",
+          "shortDisplayName": "APG",
+          "abbreviation": "AST",
+          "leaders": [
+           {
+            "displayValue": "8.9",
+            "value": 8.884614944458008,
+            "athlete": {
+             "displayName": "Davion Mitchell"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "27.2 PPG, 13.0 RPG, 5.3 APG, 1.0 SPG, 1.2 BPG",
+            "value": 51.83958435058594,
+            "athlete": {
+             "displayName": "Giannis Antetokounmpo"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "abbreviation": "LAC",
+         "shortDisplayName": "LAC"
+        },
+        "leaders": [
+         {
+          "name": "pointsPerGame",
+          "displayName": "Points Per Game",
+          "shortDisplayName": "PPG",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "19.7",
+            "value": 19.719999313354492,
+            "athlete": {
+             "displayName": "Darius Garland"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "reboundsPerGame",
+          "displayName": "Rebounds Per Game",
+          "shortDisplayName": "RPG",
+          "abbreviation": "REB",
+          "leaders": [
+           {
+            "displayValue": "5.1",
+            "value": 5.079999923706055,
+            "athlete": {
+             "displayName": "Brook Lopez"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assistsPerGame",
+          "displayName": "Assists Per Game",
+          "shortDisplayName": "APG",
+          "abbreviation": "AST",
+          "leaders": [
+           {
+            "displayValue": "6.7",
+            "value": 6.71999979019165,
+            "athlete": {
+             "displayName": "Darius Garland"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "19.7 PPG, 2.1 RPG, 6.7 APG, 0.7 SPG, 0.2 BPG",
+            "value": 31.726001739501953,
+            "athlete": {
+             "displayName": "Darius Garland"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nba",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401910140",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "pre",
+        "description": "Scheduled"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "0",
+        "team": {
+         "abbreviation": "MEM",
+         "shortDisplayName": "MEM"
+        },
+        "leaders": [
+         {
+          "name": "pointsPerGame",
+          "displayName": "Points Per Game",
+          "shortDisplayName": "PPG",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "17.4",
+            "value": 17.44444465637207,
+            "athlete": {
+             "displayName": "Cedric Coward"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "reboundsPerGame",
+          "displayName": "Rebounds Per Game",
+          "shortDisplayName": "RPG",
+          "abbreviation": "REB",
+          "leaders": [
+           {
+            "displayValue": "8.1",
+            "value": 8.11111068725586,
+            "athlete": {
+             "displayName": "Cedric Coward"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assistsPerGame",
+          "displayName": "Assists Per Game",
+          "shortDisplayName": "APG",
+          "abbreviation": "AST",
+          "leaders": [
+           {
+            "displayValue": "6.0",
+            "value": 5.964285850524902,
+            "athlete": {
+             "displayName": "Cam Spencer"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "17.4 PPG, 8.1 RPG, 3.5 APG, 1.3 SPG, 0.5 BPG",
+            "value": 33.122222900390625,
+            "athlete": {
+             "displayName": "Cedric Coward"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "abbreviation": "HOU",
+         "shortDisplayName": "HOU"
+        },
+        "leaders": [
+         {
+          "name": "pointsPerGame",
+          "displayName": "Points Per Game",
+          "shortDisplayName": "PPG",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "22.1",
+            "value": 22.08333396911621,
+            "athlete": {
+             "displayName": "Alperen Sengun"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "reboundsPerGame",
+          "displayName": "Rebounds Per Game",
+          "shortDisplayName": "RPG",
+          "abbreviation": "REB",
+          "leaders": [
+           {
+            "displayValue": "8.9",
+            "value": 8.916666984558105,
+            "athlete": {
+             "displayName": "Alperen Sengun"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assistsPerGame",
+          "displayName": "Assists Per Game",
+          "shortDisplayName": "APG",
+          "abbreviation": "AST",
+          "leaders": [
+           {
+            "displayValue": "7.4",
+            "value": 7.416666507720947,
+            "athlete": {
+             "displayName": "Alperen Sengun"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "22.1 PPG, 8.9 RPG, 7.4 APG, 0.9 SPG, 0.8 BPG",
+            "value": 44.797916412353516,
+            "athlete": {
+             "displayName": "Alperen Sengun"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nba",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401910141",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "pre",
+        "description": "Scheduled"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "0",
+        "team": {
+         "abbreviation": "MIL",
+         "shortDisplayName": "MIL"
+        },
+        "leaders": [
+         {
+          "name": "pointsPerGame",
+          "displayName": "Points Per Game",
+          "shortDisplayName": "PPG",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "20.9",
+            "value": 20.923076629638672,
+            "athlete": {
+             "displayName": "Tyler Herro"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "reboundsPerGame",
+          "displayName": "Rebounds Per Game",
+          "shortDisplayName": "RPG",
+          "abbreviation": "REB",
+          "leaders": [
+           {
+            "displayValue": "7.8",
+            "value": 7.75,
+            "athlete": {
+             "displayName": "Kel'el Ware"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assistsPerGame",
+          "displayName": "Assists Per Game",
+          "shortDisplayName": "APG",
+          "abbreviation": "AST",
+          "leaders": [
+           {
+            "displayValue": "4.6",
+            "value": 4.57692289352417,
+            "athlete": {
+             "displayName": "Tyler Herro"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "20.9 PPG, 4.0 RPG, 4.6 APG, 0.8 SPG, 0.2 BPG",
+            "value": 32.463462829589844,
+            "athlete": {
+             "displayName": "Tyler Herro"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "abbreviation": "PHX",
+         "shortDisplayName": "PHX"
+        },
+        "leaders": [
+         {
+          "name": "pointsPerGame",
+          "displayName": "Points Per Game",
+          "shortDisplayName": "PPG",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "25.4",
+            "value": 25.384614944458008,
+            "athlete": {
+             "displayName": "Devin Booker"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "reboundsPerGame",
+          "displayName": "Rebounds Per Game",
+          "shortDisplayName": "RPG",
+          "abbreviation": "REB",
+          "leaders": [
+           {
+            "displayValue": "6.8",
+            "value": 6.807692527770996,
+            "athlete": {
+             "displayName": "Miles Bridges"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assistsPerGame",
+          "displayName": "Assists Per Game",
+          "shortDisplayName": "APG",
+          "abbreviation": "AST",
+          "leaders": [
+           {
+            "displayValue": "5.0",
+            "value": 5,
+            "athlete": {
+             "displayName": "Devin Booker"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "25.4 PPG, 2.7 RPG, 5.0 APG, 1.0 SPG, 0.2 BPG",
+            "value": 37.24422836303711,
+            "athlete": {
+             "displayName": "Devin Booker"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nba",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401910142",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "pre",
+        "description": "Scheduled"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "0",
+        "team": {
+         "abbreviation": "MIN",
+         "shortDisplayName": "MIN"
+        },
+        "leaders": [
+         {
+          "name": "pointsPerGame",
+          "displayName": "Points Per Game",
+          "shortDisplayName": "PPG",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "18.6",
+            "value": 18.571428298950195,
+            "athlete": {
+             "displayName": "Ayo Dosunmu"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "reboundsPerGame",
+          "displayName": "Rebounds Per Game",
+          "shortDisplayName": "RPG",
+          "abbreviation": "REB",
+          "leaders": [
+           {
+            "displayValue": "10.0",
+            "value": 10.038461685180664,
+            "athlete": {
+             "displayName": "Rudy Gobert"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assistsPerGame",
+          "displayName": "Assists Per Game",
+          "shortDisplayName": "APG",
+          "abbreviation": "AST",
+          "leaders": [
+           {
+            "displayValue": "6.3",
+            "value": 6.333333492279053,
+            "athlete": {
+             "displayName": "LaMelo Ball"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "17.2 PPG, 6.6 RPG, 4.0 APG, 1.4 SPG, 0.9 BPG",
+            "value": 33.227779388427734,
+            "athlete": {
+             "displayName": "Jaden McDaniels"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "abbreviation": "LAL",
+         "shortDisplayName": "LAL"
+        },
+        "leaders": [
+         {
+          "name": "pointsPerGame",
+          "displayName": "Points Per Game",
+          "shortDisplayName": "PPG",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "36.1",
+            "value": 36.1363639831543,
+            "athlete": {
+             "displayName": "Luka Doncic"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "reboundsPerGame",
+          "displayName": "Rebounds Per Game",
+          "shortDisplayName": "RPG",
+          "abbreviation": "REB",
+          "leaders": [
+           {
+            "displayValue": "11.2",
+            "value": 11.15999984741211,
+            "athlete": {
+             "displayName": "Walker Kessler"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assistsPerGame",
+          "displayName": "Assists Per Game",
+          "shortDisplayName": "APG",
+          "abbreviation": "AST",
+          "leaders": [
+           {
+            "displayValue": "7.7",
+            "value": 7.681818008422852,
+            "athlete": {
+             "displayName": "Luka Doncic"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "36.1 PPG, 6.6 RPG, 7.7 APG, 1.8 SPG, 0.5 BPG",
+            "value": 56.479549407958984,
+            "athlete": {
+             "displayName": "Luka Doncic"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nba",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401910143",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "pre",
+        "description": "Scheduled"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "0",
+        "team": {
+         "abbreviation": "NO",
+         "shortDisplayName": "NO"
+        },
+        "leaders": [
+         {
+          "name": "pointsPerGame",
+          "displayName": "Points Per Game",
+          "shortDisplayName": "PPG",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "23.4",
+            "value": 23.360000610351562,
+            "athlete": {
+             "displayName": "Zion Williamson"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "reboundsPerGame",
+          "displayName": "Rebounds Per Game",
+          "shortDisplayName": "RPG",
+          "abbreviation": "REB",
+          "leaders": [
+           {
+            "displayValue": "7.1",
+            "value": 7.0714287757873535,
+            "athlete": {
+             "displayName": "Derik Queen"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assistsPerGame",
+          "displayName": "Assists Per Game",
+          "shortDisplayName": "APG",
+          "abbreviation": "AST",
+          "leaders": [
+           {
+            "displayValue": "5.4",
+            "value": 5.392857074737549,
+            "athlete": {
+             "displayName": "Jeremiah Fears"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "23.4 PPG, 5.7 RPG, 3.1 APG, 1.5 SPG, 0.9 BPG",
+            "value": 38.593997955322266,
+            "athlete": {
+             "displayName": "Zion Williamson"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "abbreviation": "SAC",
+         "shortDisplayName": "SAC"
+        },
+        "leaders": [
+         {
+          "name": "pointsPerGame",
+          "displayName": "Points Per Game",
+          "shortDisplayName": "PPG",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "24.9",
+            "value": 24.920000076293945,
+            "athlete": {
+             "displayName": "Darius Acuff Jr."
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "reboundsPerGame",
+          "displayName": "Rebounds Per Game",
+          "shortDisplayName": "RPG",
+          "abbreviation": "REB",
+          "leaders": [
+           {
+            "displayValue": "12.8",
+            "value": 12.75,
+            "athlete": {
+             "displayName": "Domantas Sabonis"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assistsPerGame",
+          "displayName": "Assists Per Game",
+          "shortDisplayName": "APG",
+          "abbreviation": "AST",
+          "leaders": [
+           {
+            "displayValue": "6.8",
+            "value": 6.840000152587891,
+            "athlete": {
+             "displayName": "Darius Acuff Jr."
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "24.9 PPG, 3.7 RPG, 6.8 APG, 0.8 SPG, 0.3 BPG",
+            "value": 37.25,
+            "athlete": {
+             "displayName": "Darius Acuff Jr."
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nba",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401910144",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "pre",
+        "description": "Scheduled"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "0",
+        "team": {
+         "abbreviation": "SA",
+         "shortDisplayName": "SA"
+        },
+        "leaders": [
+         {
+          "name": "pointsPerGame",
+          "displayName": "Points Per Game",
+          "shortDisplayName": "PPG",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "32.2",
+            "value": 32.19230651855469,
+            "athlete": {
+             "displayName": "Victor Wembanyama"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "reboundsPerGame",
+          "displayName": "Rebounds Per Game",
+          "shortDisplayName": "RPG",
+          "abbreviation": "REB",
+          "leaders": [
+           {
+            "displayValue": "12.5",
+            "value": 12.538461685180664,
+            "athlete": {
+             "displayName": "Victor Wembanyama"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assistsPerGame",
+          "displayName": "Assists Per Game",
+          "shortDisplayName": "APG",
+          "abbreviation": "AST",
+          "leaders": [
+           {
+            "displayValue": "6.7",
+            "value": 6.740740776062012,
+            "athlete": {
+             "displayName": "Stephon Castle"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "32.2 PPG, 12.5 RPG, 3.2 APG, 1.4 SPG, 3.7 BPG",
+            "value": 59.14230728149414,
+            "athlete": {
+             "displayName": "Victor Wembanyama"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "abbreviation": "CHI",
+         "shortDisplayName": "CHI"
+        },
+        "leaders": [
+         {
+          "name": "pointsPerGame",
+          "displayName": "Points Per Game",
+          "shortDisplayName": "PPG",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "20.8",
+            "value": 20.8125,
+            "athlete": {
+             "displayName": "Norman Powell"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "reboundsPerGame",
+          "displayName": "Rebounds Per Game",
+          "shortDisplayName": "RPG",
+          "abbreviation": "REB",
+          "leaders": [
+           {
+            "displayValue": "7.6",
+            "value": 7.6086955070495605,
+            "athlete": {
+             "displayName": "Jalen Smith"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assistsPerGame",
+          "displayName": "Assists Per Game",
+          "shortDisplayName": "APG",
+          "abbreviation": "AST",
+          "leaders": [
+           {
+            "displayValue": "8.8",
+            "value": 8.791666984558105,
+            "athlete": {
+             "displayName": "Josh Giddey"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "10.7 PPG, 6.5 RPG, 8.8 APG, 0.5 SPG, 0.5 BPG",
+            "value": 28.53333282470703,
+            "athlete": {
+             "displayName": "Josh Giddey"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nba",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401910130",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "post",
+        "description": "Final"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "100",
+        "team": {
+         "abbreviation": "IND",
+         "shortDisplayName": "IND"
+        },
+        "leaders": [
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Pts",
+          "abbreviation": "Pts",
+          "leaders": [
+           {
+            "displayValue": "22",
+            "value": 22,
+            "athlete": {
+             "displayName": "Aaron Nesmith"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rebounds",
+          "displayName": "Rebounds",
+          "shortDisplayName": "Reb",
+          "abbreviation": "Reb",
+          "leaders": [
+           {
+            "displayValue": "10",
+            "value": 10,
+            "athlete": {
+             "displayName": "Ivica Zubac"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Ast",
+          "abbreviation": "Ast",
+          "leaders": [
+           {
+            "displayValue": "9",
+            "value": 9,
+            "athlete": {
+             "displayName": "Andrew Nembhard"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "16 PTS, 10 REB",
+            "value": 32.599998474121094,
+            "athlete": {
+             "displayName": "Ivica Zubac"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "108",
+        "team": {
+         "abbreviation": "POR",
+         "shortDisplayName": "POR"
+        },
+        "leaders": [
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Pts",
+          "abbreviation": "Pts",
+          "leaders": [
+           {
+            "displayValue": "22",
+            "value": 22,
+            "athlete": {
+             "displayName": "Deni Avdija"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rebounds",
+          "displayName": "Rebounds",
+          "shortDisplayName": "Reb",
+          "abbreviation": "Reb",
+          "leaders": [
+           {
+            "displayValue": "10",
+            "value": 10,
+            "athlete": {
+             "displayName": "Deni Avdija"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Ast",
+          "abbreviation": "Ast",
+          "leaders": [
+           {
+            "displayValue": "13",
+            "value": 13,
+            "athlete": {
+             "displayName": "Ja Morant"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "21 PTS, 13 AST",
+            "value": 47.599998474121094,
+            "athlete": {
+             "displayName": "Ja Morant"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nba",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401910131",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "post",
+        "description": "Final"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "111",
+        "team": {
+         "abbreviation": "PHI",
+         "shortDisplayName": "PHI"
+        },
+        "leaders": [
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Pts",
+          "abbreviation": "Pts",
+          "leaders": [
+           {
+            "displayValue": "31",
+            "value": 31,
+            "athlete": {
+             "displayName": "Tyrese Maxey"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rebounds",
+          "displayName": "Rebounds",
+          "shortDisplayName": "Reb",
+          "abbreviation": "Reb",
+          "leaders": [
+           {
+            "displayValue": "7",
+            "value": 7,
+            "athlete": {
+             "displayName": "LeBron James"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Ast",
+          "abbreviation": "Ast",
+          "leaders": [
+           {
+            "displayValue": "6",
+            "value": 6,
+            "athlete": {
+             "displayName": "LeBron James"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "31 PTS",
+            "value": 46.5,
+            "athlete": {
+             "displayName": "Tyrese Maxey"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "108",
+        "team": {
+         "abbreviation": "DAL",
+         "shortDisplayName": "DAL"
+        },
+        "leaders": [
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Pts",
+          "abbreviation": "Pts",
+          "leaders": [
+           {
+            "displayValue": "23",
+            "value": 23,
+            "athlete": {
+             "displayName": "Santi Aldama"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rebounds",
+          "displayName": "Rebounds",
+          "shortDisplayName": "Reb",
+          "abbreviation": "Reb",
+          "leaders": [
+           {
+            "displayValue": "13",
+            "value": 13,
+            "athlete": {
+             "displayName": "Cooper Flagg"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Ast",
+          "abbreviation": "Ast",
+          "leaders": [
+           {
+            "displayValue": "13",
+            "value": 13,
+            "athlete": {
+             "displayName": "Cooper Flagg"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "23 PTS, 9 REB",
+            "value": 45.099998474121094,
+            "athlete": {
+             "displayName": "Santi Aldama"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nba",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401910132",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "post",
+        "description": "Final"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "115",
+        "team": {
+         "abbreviation": "DEN",
+         "shortDisplayName": "DEN"
+        },
+        "leaders": [
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Pts",
+          "abbreviation": "Pts",
+          "leaders": [
+           {
+            "displayValue": "33",
+            "value": 33,
+            "athlete": {
+             "displayName": "Jamal Murray"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rebounds",
+          "displayName": "Rebounds",
+          "shortDisplayName": "Reb",
+          "abbreviation": "Reb",
+          "leaders": [
+           {
+            "displayValue": "11",
+            "value": 11,
+            "athlete": {
+             "displayName": "Nikola Jokic"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Ast",
+          "abbreviation": "Ast",
+          "leaders": [
+           {
+            "displayValue": "10",
+            "value": 10,
+            "athlete": {
+             "displayName": "Jamal Murray"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "33 PTS, 10 AST",
+            "value": 55.25,
+            "athlete": {
+             "displayName": "Jamal Murray"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "122",
+        "team": {
+         "abbreviation": "ATL",
+         "shortDisplayName": "ATL"
+        },
+        "leaders": [
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Pts",
+          "abbreviation": "Pts",
+          "leaders": [
+           {
+            "displayValue": "32",
+            "value": 32,
+            "athlete": {
+             "displayName": "Nickeil Alexander-Walker"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rebounds",
+          "displayName": "Rebounds",
+          "shortDisplayName": "Reb",
+          "abbreviation": "Reb",
+          "leaders": [
+           {
+            "displayValue": "11",
+            "value": 11,
+            "athlete": {
+             "displayName": "Dyson Daniels"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Ast",
+          "abbreviation": "Ast",
+          "leaders": [
+           {
+            "displayValue": "8",
+            "value": 8,
+            "athlete": {
+             "displayName": "Dyson Daniels"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "32 PTS",
+            "value": 44.75,
+            "athlete": {
+             "displayName": "Nickeil Alexander-Walker"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nba",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401910117",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "post",
+        "description": "Final"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "119",
+        "team": {
+         "abbreviation": "BOS",
+         "shortDisplayName": "BOS"
+        },
+        "leaders": [
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Pts",
+          "abbreviation": "Pts",
+          "leaders": [
+           {
+            "displayValue": "36",
+            "value": 36,
+            "athlete": {
+             "displayName": "Jayson Tatum"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rebounds",
+          "displayName": "Rebounds",
+          "shortDisplayName": "Reb",
+          "abbreviation": "Reb",
+          "leaders": [
+           {
+            "displayValue": "11",
+            "value": 11,
+            "athlete": {
+             "displayName": "Neemias Queta"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Ast",
+          "abbreviation": "Ast",
+          "leaders": [
+           {
+            "displayValue": "8",
+            "value": 8,
+            "athlete": {
+             "displayName": "Mike Conley"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "36 PTS, 7 REB, 6 AST",
+            "value": 51.599998474121094,
+            "athlete": {
+             "displayName": "Jayson Tatum"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "114",
+        "team": {
+         "abbreviation": "WSH",
+         "shortDisplayName": "WSH"
+        },
+        "leaders": [
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Pts",
+          "abbreviation": "Pts",
+          "leaders": [
+           {
+            "displayValue": "31",
+            "value": 31,
+            "athlete": {
+             "displayName": "Anthony Davis"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rebounds",
+          "displayName": "Rebounds",
+          "shortDisplayName": "Reb",
+          "abbreviation": "Reb",
+          "leaders": [
+           {
+            "displayValue": "19",
+            "value": 19,
+            "athlete": {
+             "displayName": "Anthony Davis"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Ast",
+          "abbreviation": "Ast",
+          "leaders": [
+           {
+            "displayValue": "12",
+            "value": 12,
+            "athlete": {
+             "displayName": "Trae Young"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "31 PTS, 19 REB",
+            "value": 57.20000076293945,
+            "athlete": {
+             "displayName": "Anthony Davis"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nba",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401910118",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "post",
+        "description": "Final"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "109",
+        "team": {
+         "abbreviation": "CHA",
+         "shortDisplayName": "CHA"
+        },
+        "leaders": [
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Pts",
+          "abbreviation": "Pts",
+          "leaders": [
+           {
+            "displayValue": "23",
+            "value": 23,
+            "athlete": {
+             "displayName": "Brandon Miller"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rebounds",
+          "displayName": "Rebounds",
+          "shortDisplayName": "Reb",
+          "abbreviation": "Reb",
+          "leaders": [
+           {
+            "displayValue": "13",
+            "value": 13,
+            "athlete": {
+             "displayName": "Brandon Miller"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Ast",
+          "abbreviation": "Ast",
+          "leaders": [
+           {
+            "displayValue": "6",
+            "value": 6,
+            "athlete": {
+             "displayName": "Brandon Miller"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "23 PTS, 13 REB, 6 AST",
+            "value": 42.5,
+            "athlete": {
+             "displayName": "Brandon Miller"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "86",
+        "team": {
+         "abbreviation": "LAC",
+         "shortDisplayName": "LAC"
+        },
+        "leaders": [
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Pts",
+          "abbreviation": "Pts",
+          "leaders": [
+           {
+            "displayValue": "14",
+            "value": 14,
+            "athlete": {
+             "displayName": "Keaton Wagler"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rebounds",
+          "displayName": "Rebounds",
+          "shortDisplayName": "Reb",
+          "abbreviation": "Reb",
+          "leaders": [
+           {
+            "displayValue": "7",
+            "value": 7,
+            "athlete": {
+             "displayName": "Isaiah Jackson"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Ast",
+          "abbreviation": "Ast",
+          "leaders": [
+           {
+            "displayValue": "6",
+            "value": 6,
+            "athlete": {
+             "displayName": "Darius Garland"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "10 PTS, 6 AST, 3 STL",
+            "value": 19.899999618530273,
+            "athlete": {
+             "displayName": "Darius Garland"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nba",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401910119",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "post",
+        "description": "Final"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "108",
+        "team": {
+         "abbreviation": "DET",
+         "shortDisplayName": "DET"
+        },
+        "leaders": [
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Pts",
+          "abbreviation": "Pts",
+          "leaders": [
+           {
+            "displayValue": "17",
+            "value": 17,
+            "athlete": {
+             "displayName": "Duncan Robinson"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rebounds",
+          "displayName": "Rebounds",
+          "shortDisplayName": "Reb",
+          "abbreviation": "Reb",
+          "leaders": [
+           {
+            "displayValue": "11",
+            "value": 11,
+            "athlete": {
+             "displayName": "Ausar Thompson"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Ast",
+          "abbreviation": "Ast",
+          "leaders": [
+           {
+            "displayValue": "5",
+            "value": 5,
+            "athlete": {
+             "displayName": "Daniss Jenkins"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "12 PTS, 11 REB",
+            "value": 32.099998474121094,
+            "athlete": {
+             "displayName": "Ausar Thompson"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "120",
+        "team": {
+         "abbreviation": "PHX",
+         "shortDisplayName": "PHX"
+        },
+        "leaders": [
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Pts",
+          "abbreviation": "Pts",
+          "leaders": [
+           {
+            "displayValue": "40",
+            "value": 40,
+            "athlete": {
+             "displayName": "Devin Booker"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rebounds",
+          "displayName": "Rebounds",
+          "shortDisplayName": "Reb",
+          "abbreviation": "Reb",
+          "leaders": [
+           {
+            "displayValue": "8",
+            "value": 8,
+            "athlete": {
+             "displayName": "Jordan Goodwin"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Ast",
+          "abbreviation": "Ast",
+          "leaders": [
+           {
+            "displayValue": "7",
+            "value": 7,
+            "athlete": {
+             "displayName": "Jordan Goodwin"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "40 PTS",
+            "value": 53.599998474121094,
+            "athlete": {
+             "displayName": "Devin Booker"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nba",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401910120",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "post",
+        "description": "Final"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "129",
+        "team": {
+         "abbreviation": "IND",
+         "shortDisplayName": "IND"
+        },
+        "leaders": [
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Pts",
+          "abbreviation": "Pts",
+          "leaders": [
+           {
+            "displayValue": "33",
+            "value": 33,
+            "athlete": {
+             "displayName": "Kelly Oubre Jr."
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rebounds",
+          "displayName": "Rebounds",
+          "shortDisplayName": "Reb",
+          "abbreviation": "Reb",
+          "leaders": [
+           {
+            "displayValue": "8",
+            "value": 8,
+            "athlete": {
+             "displayName": "Ivica Zubac"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Ast",
+          "abbreviation": "Ast",
+          "leaders": [
+           {
+            "displayValue": "7",
+            "value": 7,
+            "athlete": {
+             "displayName": "Tyrese Haliburton"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "33 PTS",
+            "value": 47.849998474121094,
+            "athlete": {
+             "displayName": "Kelly Oubre Jr."
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "106",
+        "team": {
+         "abbreviation": "GS",
+         "shortDisplayName": "GS"
+        },
+        "leaders": [
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Pts",
+          "abbreviation": "Pts",
+          "leaders": [
+           {
+            "displayValue": "26",
+            "value": 26,
+            "athlete": {
+             "displayName": "Brandin Podziemski"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rebounds",
+          "displayName": "Rebounds",
+          "shortDisplayName": "Reb",
+          "abbreviation": "Reb",
+          "leaders": [
+           {
+            "displayValue": "6",
+            "value": 6,
+            "athlete": {
+             "displayName": "Charles Bassey"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Ast",
+          "abbreviation": "Ast",
+          "leaders": [
+           {
+            "displayValue": "5",
+            "value": 5,
+            "athlete": {
+             "displayName": "Draymond Green"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "26 PTS, 3 STL",
+            "value": 43,
+            "athlete": {
+             "displayName": "Brandin Podziemski"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nba",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401910121",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "post",
+        "description": "Final"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "112",
+        "team": {
+         "abbreviation": "ORL",
+         "shortDisplayName": "ORL"
+        },
+        "leaders": [
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Pts",
+          "abbreviation": "Pts",
+          "leaders": [
+           {
+            "displayValue": "22",
+            "value": 22,
+            "athlete": {
+             "displayName": "Desmond Bane"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rebounds",
+          "displayName": "Rebounds",
+          "shortDisplayName": "Reb",
+          "abbreviation": "Reb",
+          "leaders": [
+           {
+            "displayValue": "9",
+            "value": 9,
+            "athlete": {
+             "displayName": "Goga Bitadze"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Ast",
+          "abbreviation": "Ast",
+          "leaders": [
+           {
+            "displayValue": "7",
+            "value": 7,
+            "athlete": {
+             "displayName": "Jalen Suggs"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "22 PTS",
+            "value": 33.75,
+            "athlete": {
+             "displayName": "Desmond Bane"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "130",
+        "team": {
+         "abbreviation": "CLE",
+         "shortDisplayName": "CLE"
+        },
+        "leaders": [
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Pts",
+          "abbreviation": "Pts",
+          "leaders": [
+           {
+            "displayValue": "26",
+            "value": 26,
+            "athlete": {
+             "displayName": "James Harden"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rebounds",
+          "displayName": "Rebounds",
+          "shortDisplayName": "Reb",
+          "abbreviation": "Reb",
+          "leaders": [
+           {
+            "displayValue": "12",
+            "value": 12,
+            "athlete": {
+             "displayName": "Evan Mobley"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Ast",
+          "abbreviation": "Ast",
+          "leaders": [
+           {
+            "displayValue": "7",
+            "value": 7,
+            "athlete": {
+             "displayName": "James Harden"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "26 PTS, 7 AST, 3 STL",
+            "value": 46.599998474121094,
+            "athlete": {
+             "displayName": "James Harden"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nba",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401910122",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "post",
+        "description": "Final"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "118",
+        "team": {
+         "abbreviation": "BKN",
+         "shortDisplayName": "BKN"
+        },
+        "leaders": [
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Pts",
+          "abbreviation": "Pts",
+          "leaders": [
+           {
+            "displayValue": "28",
+            "value": 28,
+            "athlete": {
+             "displayName": "Julius Randle"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rebounds",
+          "displayName": "Rebounds",
+          "shortDisplayName": "Reb",
+          "abbreviation": "Reb",
+          "leaders": [
+           {
+            "displayValue": "11",
+            "value": 11,
+            "athlete": {
+             "displayName": "Day'Ron Sharpe"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Ast",
+          "abbreviation": "Ast",
+          "leaders": [
+           {
+            "displayValue": "6",
+            "value": 6,
+            "athlete": {
+             "displayName": "Day'Ron Sharpe"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "28 PTS",
+            "value": 45.099998474121094,
+            "athlete": {
+             "displayName": "Julius Randle"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "124",
+        "team": {
+         "abbreviation": "DAL",
+         "shortDisplayName": "DAL"
+        },
+        "leaders": [
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Pts",
+          "abbreviation": "Pts",
+          "leaders": [
+           {
+            "displayValue": "35",
+            "value": 35,
+            "athlete": {
+             "displayName": "Cooper Flagg"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rebounds",
+          "displayName": "Rebounds",
+          "shortDisplayName": "Reb",
+          "abbreviation": "Reb",
+          "leaders": [
+           {
+            "displayValue": "9",
+            "value": 9,
+            "athlete": {
+             "displayName": "Morez Johnson Jr."
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Ast",
+          "abbreviation": "Ast",
+          "leaders": [
+           {
+            "displayValue": "13",
+            "value": 13,
+            "athlete": {
+             "displayName": "Cooper Flagg"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "35 PTS, 7 REB, 13 AST, 4 STL",
+            "value": 68.5,
+            "athlete": {
+             "displayName": "Cooper Flagg"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nba",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401910123",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "post",
+        "description": "Final"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "93",
+        "team": {
+         "abbreviation": "TOR",
+         "shortDisplayName": "TOR"
+        },
+        "leaders": [
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Pts",
+          "abbreviation": "Pts",
+          "leaders": [
+           {
+            "displayValue": "24",
+            "value": 24,
+            "athlete": {
+             "displayName": "Jakob Poeltl"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rebounds",
+          "displayName": "Rebounds",
+          "shortDisplayName": "Reb",
+          "abbreviation": "Reb",
+          "leaders": [
+           {
+            "displayValue": "7",
+            "value": 7,
+            "athlete": {
+             "displayName": "Allen Graves"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Ast",
+          "abbreviation": "Ast",
+          "leaders": [
+           {
+            "displayValue": "8",
+            "value": 8,
+            "athlete": {
+             "displayName": "Jamal Shead"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "24 PTS",
+            "value": 35.5,
+            "athlete": {
+             "displayName": "Jakob Poeltl"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "106",
+        "team": {
+         "abbreviation": "SA",
+         "shortDisplayName": "SA"
+        },
+        "leaders": [
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Pts",
+          "abbreviation": "Pts",
+          "leaders": [
+           {
+            "displayValue": "26",
+            "value": 26,
+            "athlete": {
+             "displayName": "Victor Wembanyama"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rebounds",
+          "displayName": "Rebounds",
+          "shortDisplayName": "Reb",
+          "abbreviation": "Reb",
+          "leaders": [
+           {
+            "displayValue": "16",
+            "value": 16,
+            "athlete": {
+             "displayName": "Victor Wembanyama"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Ast",
+          "abbreviation": "Ast",
+          "leaders": [
+           {
+            "displayValue": "8",
+            "value": 8,
+            "athlete": {
+             "displayName": "Stephon Castle"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "26 PTS, 16 REB, 8 BLK",
+            "value": 60,
+            "athlete": {
+             "displayName": "Victor Wembanyama"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nba",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401910124",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "post",
+        "description": "Final"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "131",
+        "team": {
+         "abbreviation": "CHI",
+         "shortDisplayName": "CHI"
+        },
+        "leaders": [
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Pts",
+          "abbreviation": "Pts",
+          "leaders": [
+           {
+            "displayValue": "19",
+            "value": 19,
+            "athlete": {
+             "displayName": "Matas Buzelis"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rebounds",
+          "displayName": "Rebounds",
+          "shortDisplayName": "Reb",
+          "abbreviation": "Reb",
+          "leaders": [
+           {
+            "displayValue": "10",
+            "value": 10,
+            "athlete": {
+             "displayName": "Josh Giddey"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Ast",
+          "abbreviation": "Ast",
+          "leaders": [
+           {
+            "displayValue": "11",
+            "value": 11,
+            "athlete": {
+             "displayName": "Tre Jones"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "19 PTS",
+            "value": 33.400001525878906,
+            "athlete": {
+             "displayName": "Matas Buzelis"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "96",
+        "team": {
+         "abbreviation": "UTAH",
+         "shortDisplayName": "UTAH"
+        },
+        "leaders": [
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Pts",
+          "abbreviation": "Pts",
+          "leaders": [
+           {
+            "displayValue": "17",
+            "value": 17,
+            "athlete": {
+             "displayName": "Keyonte George"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rebounds",
+          "displayName": "Rebounds",
+          "shortDisplayName": "Reb",
+          "abbreviation": "Reb",
+          "leaders": [
+           {
+            "displayValue": "13",
+            "value": 13,
+            "athlete": {
+             "displayName": "Brice Sensabaugh"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Ast",
+          "abbreviation": "Ast",
+          "leaders": [
+           {
+            "displayValue": "7",
+            "value": 7,
+            "athlete": {
+             "displayName": "Cam Thomas"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "13 PTS, 13 REB",
+            "value": 25.600000381469727,
+            "athlete": {
+             "displayName": "Brice Sensabaugh"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nba",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401910125",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "post",
+        "description": "Final"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "113",
+        "team": {
+         "abbreviation": "MEM",
+         "shortDisplayName": "MEM"
+        },
+        "leaders": [
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Pts",
+          "abbreviation": "Pts",
+          "leaders": [
+           {
+            "displayValue": "27",
+            "value": 27,
+            "athlete": {
+             "displayName": "Cedric Coward"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rebounds",
+          "displayName": "Rebounds",
+          "shortDisplayName": "Reb",
+          "abbreviation": "Reb",
+          "leaders": [
+           {
+            "displayValue": "10",
+            "value": 10,
+            "athlete": {
+             "displayName": "Cedric Coward"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Ast",
+          "abbreviation": "Ast",
+          "leaders": [
+           {
+            "displayValue": "11",
+            "value": 11,
+            "athlete": {
+             "displayName": "Cam Spencer"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "27 PTS, 10 REB",
+            "value": 44.95000076293945,
+            "athlete": {
+             "displayName": "Cedric Coward"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "106",
+        "team": {
+         "abbreviation": "MIA",
+         "shortDisplayName": "MIA"
+        },
+        "leaders": [
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Pts",
+          "abbreviation": "Pts",
+          "leaders": [
+           {
+            "displayValue": "30",
+            "value": 30,
+            "athlete": {
+             "displayName": "Bam Adebayo"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rebounds",
+          "displayName": "Rebounds",
+          "shortDisplayName": "Reb",
+          "abbreviation": "Reb",
+          "leaders": [
+           {
+            "displayValue": "20",
+            "value": 20,
+            "athlete": {
+             "displayName": "Giannis Antetokounmpo"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Ast",
+          "abbreviation": "Ast",
+          "leaders": [
+           {
+            "displayValue": "10",
+            "value": 10,
+            "athlete": {
+             "displayName": "Davion Mitchell"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "30 PTS",
+            "value": 42.79999923706055,
+            "athlete": {
+             "displayName": "Bam Adebayo"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nba",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401910126",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "post",
+        "description": "Final"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "113",
+        "team": {
+         "abbreviation": "NO",
+         "shortDisplayName": "NO"
+        },
+        "leaders": [
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Pts",
+          "abbreviation": "Pts",
+          "leaders": [
+           {
+            "displayValue": "28",
+            "value": 28,
+            "athlete": {
+             "displayName": "Zion Williamson"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rebounds",
+          "displayName": "Rebounds",
+          "shortDisplayName": "Reb",
+          "abbreviation": "Reb",
+          "leaders": [
+           {
+            "displayValue": "5",
+            "value": 5,
+            "athlete": {
+             "displayName": "Zion Williamson"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Ast",
+          "abbreviation": "Ast",
+          "leaders": [
+           {
+            "displayValue": "6",
+            "value": 6,
+            "athlete": {
+             "displayName": "Jalen Green"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "28 PTS",
+            "value": 38.70000076293945,
+            "athlete": {
+             "displayName": "Zion Williamson"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "114",
+        "team": {
+         "abbreviation": "NY",
+         "shortDisplayName": "NY"
+        },
+        "leaders": [
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Pts",
+          "abbreviation": "Pts",
+          "leaders": [
+           {
+            "displayValue": "25",
+            "value": 25,
+            "athlete": {
+             "displayName": "Jalen Brunson"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rebounds",
+          "displayName": "Rebounds",
+          "shortDisplayName": "Reb",
+          "abbreviation": "Reb",
+          "leaders": [
+           {
+            "displayValue": "11",
+            "value": 11,
+            "athlete": {
+             "displayName": "Karl-Anthony Towns"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Ast",
+          "abbreviation": "Ast",
+          "leaders": [
+           {
+            "displayValue": "12",
+            "value": 12,
+            "athlete": {
+             "displayName": "Jalen Brunson"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "25 PTS, 12 AST",
+            "value": 43.29999923706055,
+            "athlete": {
+             "displayName": "Jalen Brunson"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nba",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401910127",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "post",
+        "description": "Final"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "113",
+        "team": {
+         "abbreviation": "OKC",
+         "shortDisplayName": "OKC"
+        },
+        "leaders": [
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Pts",
+          "abbreviation": "Pts",
+          "leaders": [
+           {
+            "displayValue": "27",
+            "value": 27,
+            "athlete": {
+             "displayName": "Shai Gilgeous-Alexander"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rebounds",
+          "displayName": "Rebounds",
+          "shortDisplayName": "Reb",
+          "abbreviation": "Reb",
+          "leaders": [
+           {
+            "displayValue": "8",
+            "value": 8,
+            "athlete": {
+             "displayName": "Aday Mara"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Ast",
+          "abbreviation": "Ast",
+          "leaders": [
+           {
+            "displayValue": "5",
+            "value": 5,
+            "athlete": {
+             "displayName": "Shai Gilgeous-Alexander"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "21 PTS, 8 REB, 5 BLK",
+            "value": 46.45000076293945,
+            "athlete": {
+             "displayName": "Aday Mara"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "102",
+        "team": {
+         "abbreviation": "SAC",
+         "shortDisplayName": "SAC"
+        },
+        "leaders": [
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Pts",
+          "abbreviation": "Pts",
+          "leaders": [
+           {
+            "displayValue": "14",
+            "value": 14,
+            "athlete": {
+             "displayName": "De'Andre Hunter"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rebounds",
+          "displayName": "Rebounds",
+          "shortDisplayName": "Reb",
+          "abbreviation": "Reb",
+          "leaders": [
+           {
+            "displayValue": "10",
+            "value": 10,
+            "athlete": {
+             "displayName": "Domantas Sabonis"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Ast",
+          "abbreviation": "Ast",
+          "leaders": [
+           {
+            "displayValue": "7",
+            "value": 7,
+            "athlete": {
+             "displayName": "Darius Acuff Jr."
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "14 PTS, 7 REB",
+            "value": 25.399999618530273,
+            "athlete": {
+             "displayName": "De'Andre Hunter"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nba",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401910128",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "post",
+        "description": "Final"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "122",
+        "team": {
+         "abbreviation": "HOU",
+         "shortDisplayName": "HOU"
+        },
+        "leaders": [
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Pts",
+          "abbreviation": "Pts",
+          "leaders": [
+           {
+            "displayValue": "21",
+            "value": 21,
+            "athlete": {
+             "displayName": "Kevin Durant"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rebounds",
+          "displayName": "Rebounds",
+          "shortDisplayName": "Reb",
+          "abbreviation": "Reb",
+          "leaders": [
+           {
+            "displayValue": "10",
+            "value": 10,
+            "athlete": {
+             "displayName": "Jabari Smith Jr."
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Ast",
+          "abbreviation": "Ast",
+          "leaders": [
+           {
+            "displayValue": "5",
+            "value": 5,
+            "athlete": {
+             "displayName": "Alperen Sengun"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "15 PTS, 6 REB, 3 STL",
+            "value": 32.95000076293945,
+            "athlete": {
+             "displayName": "Alperen Sengun"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "111",
+        "team": {
+         "abbreviation": "MIL",
+         "shortDisplayName": "MIL"
+        },
+        "leaders": [
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Pts",
+          "abbreviation": "Pts",
+          "leaders": [
+           {
+            "displayValue": "18",
+            "value": 18,
+            "athlete": {
+             "displayName": "Brayden Burries"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rebounds",
+          "displayName": "Rebounds",
+          "shortDisplayName": "Reb",
+          "abbreviation": "Reb",
+          "leaders": [
+           {
+            "displayValue": "9",
+            "value": 9,
+            "athlete": {
+             "displayName": "Kel'el Ware"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Ast",
+          "abbreviation": "Ast",
+          "leaders": [
+           {
+            "displayValue": "6",
+            "value": 6,
+            "athlete": {
+             "displayName": "Brayden Burries"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "18 PTS, 6 AST, 3 STL",
+            "value": 33.54999923706055,
+            "athlete": {
+             "displayName": "Brayden Burries"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nba",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401910129",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "post",
+        "description": "Final"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "118",
+        "team": {
+         "abbreviation": "MIN",
+         "shortDisplayName": "MIN"
+        },
+        "leaders": [
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Pts",
+          "abbreviation": "Pts",
+          "leaders": [
+           {
+            "displayValue": "28",
+            "value": 28,
+            "athlete": {
+             "displayName": "Ayo Dosunmu"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rebounds",
+          "displayName": "Rebounds",
+          "shortDisplayName": "Reb",
+          "abbreviation": "Reb",
+          "leaders": [
+           {
+            "displayValue": "10",
+            "value": 10,
+            "athlete": {
+             "displayName": "Ayo Dosunmu"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Ast",
+          "abbreviation": "Ast",
+          "leaders": [
+           {
+            "displayValue": "17",
+            "value": 17,
+            "athlete": {
+             "displayName": "LaMelo Ball"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "28 PTS, 10 REB",
+            "value": 51.04999923706055,
+            "athlete": {
+             "displayName": "Ayo Dosunmu"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "121",
+        "team": {
+         "abbreviation": "LAL",
+         "shortDisplayName": "LAL"
+        },
+        "leaders": [
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Pts",
+          "abbreviation": "Pts",
+          "leaders": [
+           {
+            "displayValue": "42",
+            "value": 42,
+            "athlete": {
+             "displayName": "Luka Doncic"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rebounds",
+          "displayName": "Rebounds",
+          "shortDisplayName": "Reb",
+          "abbreviation": "Reb",
+          "leaders": [
+           {
+            "displayValue": "12",
+            "value": 12,
+            "athlete": {
+             "displayName": "Walker Kessler"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Ast",
+          "abbreviation": "Ast",
+          "leaders": [
+           {
+            "displayValue": "4",
+            "value": 4,
+            "athlete": {
+             "displayName": "Luka Doncic"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "rating",
+          "displayName": "Rating",
+          "shortDisplayName": "RAT",
+          "abbreviation": "RAT",
+          "leaders": [
+           {
+            "displayValue": "35 PTS, 10 REB",
+            "value": 55.900001525878906,
+            "athlete": {
+             "displayName": "Austin Reaves"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nhl",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401891810",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "in",
+        "description": "In Progress"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "1",
+        "team": {
+         "abbreviation": "OTT",
+         "shortDisplayName": "OTT"
+        },
+        "leaders": [
+         {
+          "name": "goals",
+          "displayName": "Goals",
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Nikolas Matinpalo"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Drake Batherson"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Nikolas Matinpalo"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "1",
+        "team": {
+         "abbreviation": "CHI",
+         "shortDisplayName": "CHI"
+        },
+        "leaders": [
+         {
+          "name": "goals",
+          "displayName": "Goals",
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Tyler Bertuzzi"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Anton Frondell"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Tyler Bertuzzi"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nhl",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401892955",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "pre",
+        "description": "Scheduled"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "0",
+        "team": {
+         "abbreviation": "NYR",
+         "shortDisplayName": "NYR"
+        },
+        "leaders": [
+         {
+          "name": "goals",
+          "displayName": "Goals",
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "14",
+            "value": 14,
+            "athlete": {
+             "displayName": "Alexis Lafreniere"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "33",
+            "value": 33,
+            "athlete": {
+             "displayName": "Adam Fox"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "36",
+            "value": 36,
+            "athlete": {
+             "displayName": "Adam Fox"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "abbreviation": "NSH",
+         "shortDisplayName": "NSH"
+        },
+        "leaders": [
+         {
+          "name": "goals",
+          "displayName": "Goals",
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "18",
+            "value": 18,
+            "athlete": {
+             "displayName": "Steven Stamkos"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "27",
+            "value": 27,
+            "athlete": {
+             "displayName": "Roman Josi"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "38",
+            "value": 38,
+            "athlete": {
+             "displayName": "Steven Stamkos"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nhl",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401892956",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "pre",
+        "description": "Scheduled"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "0",
+        "team": {
+         "abbreviation": "PHI",
+         "shortDisplayName": "PHI"
+        },
+        "leaders": [
+         {
+          "name": "goals",
+          "displayName": "Goals",
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "16",
+            "value": 16,
+            "athlete": {
+             "displayName": "Matvei Michkov"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "17",
+            "value": 17,
+            "athlete": {
+             "displayName": "Jamie Drysdale"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "27",
+            "value": 27,
+            "athlete": {
+             "displayName": "Matvei Michkov"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "abbreviation": "DET",
+         "shortDisplayName": "DET"
+        },
+        "leaders": [
+         {
+          "name": "goals",
+          "displayName": "Goals",
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "13",
+            "value": 13,
+            "athlete": {
+             "displayName": "Lucas Raymond"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "21",
+            "value": 21,
+            "athlete": {
+             "displayName": "Lucas Raymond"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "34",
+            "value": 34,
+            "athlete": {
+             "displayName": "Lucas Raymond"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nhl",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401892957",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "pre",
+        "description": "Scheduled"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "0",
+        "team": {
+         "abbreviation": "PIT",
+         "shortDisplayName": "PIT"
+        },
+        "leaders": [
+         {
+          "name": "goals",
+          "displayName": "Goals",
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "12",
+            "value": 12,
+            "athlete": {
+             "displayName": "Tommy Novak"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "25",
+            "value": 25,
+            "athlete": {
+             "displayName": "Erik Karlsson"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "31",
+            "value": 31,
+            "athlete": {
+             "displayName": "Evgeni Malkin"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "abbreviation": "SEA",
+         "shortDisplayName": "SEA"
+        },
+        "leaders": [
+         {
+          "name": "goals",
+          "displayName": "Goals",
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "12",
+            "value": 12,
+            "athlete": {
+             "displayName": "Jordan Eberle"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "19",
+            "value": 19,
+            "athlete": {
+             "displayName": "Brandon Montour"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "27",
+            "value": 27,
+            "athlete": {
+             "displayName": "Brandon Montour"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nhl",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401892954",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "pre",
+        "description": "Scheduled"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "0",
+        "team": {
+         "abbreviation": "BUF",
+         "shortDisplayName": "BUF"
+        },
+        "leaders": [
+         {
+          "name": "goals",
+          "displayName": "Goals",
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "20",
+            "value": 20,
+            "athlete": {
+             "displayName": "Tage Thompson"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "24",
+            "value": 24,
+            "athlete": {
+             "displayName": "Zach Benson"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "36",
+            "value": 36,
+            "athlete": {
+             "displayName": "Tage Thompson"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "abbreviation": "MTL",
+         "shortDisplayName": "MTL"
+        },
+        "leaders": [
+         {
+          "name": "goals",
+          "displayName": "Goals",
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "13",
+            "value": 13,
+            "athlete": {
+             "displayName": "Cole Caufield"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "26",
+            "value": 26,
+            "athlete": {
+             "displayName": "Lane Hutson"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "32",
+            "value": 32,
+            "athlete": {
+             "displayName": "Lane Hutson"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nhl",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401892958",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "pre",
+        "description": "Scheduled"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "0",
+        "team": {
+         "abbreviation": "MIN",
+         "shortDisplayName": "MIN"
+        },
+        "leaders": [
+         {
+          "name": "goals",
+          "displayName": "Goals",
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "16",
+            "value": 16,
+            "athlete": {
+             "displayName": "Matt Boldy"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "30",
+            "value": 30,
+            "athlete": {
+             "displayName": "Quinn Hughes"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "39",
+            "value": 39,
+            "athlete": {
+             "displayName": "Matt Boldy"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "abbreviation": "ANA",
+         "shortDisplayName": "ANA"
+        },
+        "leaders": [
+         {
+          "name": "goals",
+          "displayName": "Goals",
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "29",
+            "value": 29,
+            "athlete": {
+             "displayName": "Cutter Gauthier"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "35",
+            "value": 35,
+            "athlete": {
+             "displayName": "Jackson LaCombe"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "42",
+            "value": 42,
+            "athlete": {
+             "displayName": "Cutter Gauthier"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nhl",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401892959",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "pre",
+        "description": "Scheduled"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "0",
+        "team": {
+         "abbreviation": "COL",
+         "shortDisplayName": "COL"
+        },
+        "leaders": [
+         {
+          "name": "goals",
+          "displayName": "Goals",
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "21",
+            "value": 21,
+            "athlete": {
+             "displayName": "Artturi Lehkonen"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "28",
+            "value": 28,
+            "athlete": {
+             "displayName": "Cale Makar"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "35",
+            "value": 35,
+            "athlete": {
+             "displayName": "Cale Makar"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "abbreviation": "CAR",
+         "shortDisplayName": "CAR"
+        },
+        "leaders": [
+         {
+          "name": "goals",
+          "displayName": "Goals",
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "18",
+            "value": 18,
+            "athlete": {
+             "displayName": "Sebastian Aho"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "27",
+            "value": 27,
+            "athlete": {
+             "displayName": "Sebastian Aho"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "45",
+            "value": 45,
+            "athlete": {
+             "displayName": "Sebastian Aho"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nhl",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401892960",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "pre",
+        "description": "Scheduled"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "0",
+        "team": {
+         "abbreviation": "VGK",
+         "shortDisplayName": "VGK"
+        },
+        "leaders": [
+         {
+          "name": "goals",
+          "displayName": "Goals",
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "13",
+            "value": 13,
+            "athlete": {
+             "displayName": "Jack Eichel"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "33",
+            "value": 33,
+            "athlete": {
+             "displayName": "Mitch Marner"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "42",
+            "value": 42,
+            "athlete": {
+             "displayName": "Jack Eichel"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "abbreviation": "NYI",
+         "shortDisplayName": "NYI"
+        },
+        "leaders": [
+         {
+          "name": "goals",
+          "displayName": "Goals",
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "13",
+            "value": 13,
+            "athlete": {
+             "displayName": "Bo Horvat"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "20",
+            "value": 20,
+            "athlete": {
+             "displayName": "Matthew Schaefer"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "29",
+            "value": 29,
+            "athlete": {
+             "displayName": "Bo Horvat"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nhl",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401892946",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "post",
+        "description": "Final"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "3",
+        "team": {
+         "abbreviation": "BOS",
+         "shortDisplayName": "BOS"
+        },
+        "leaders": [
+         {
+          "name": "goals",
+          "displayName": "Goals",
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Sean Kuraly"
+            },
+            "team": null
+           },
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Marat Khusnutdinov"
+            },
+            "team": null
+           },
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Morgan Geekie"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Will Borgen"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Sean Kuraly"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "5",
+        "team": {
+         "abbreviation": "STL",
+         "shortDisplayName": "STL"
+        },
+        "leaders": [
+         {
+          "name": "goals",
+          "displayName": "Goals",
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "2",
+            "value": 2,
+            "athlete": {
+             "displayName": "Mason McTavish"
+            },
+            "team": null
+           },
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Alexey Toropchenko"
+            },
+            "team": null
+           },
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Jake Neighbours"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "2",
+            "value": 2,
+            "athlete": {
+             "displayName": "Pius Suter"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "2",
+            "value": 2,
+            "athlete": {
+             "displayName": "Mason McTavish"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nhl",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401892947",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "post",
+        "description": "Final"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "4",
+        "team": {
+         "abbreviation": "TB",
+         "shortDisplayName": "TB"
+        },
+        "leaders": [
+         {
+          "name": "goals",
+          "displayName": "Goals",
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Anthony Cirelli"
+            },
+            "team": null
+           },
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Jake Guentzel"
+            },
+            "team": null
+           },
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Sam O'Reilly"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "2",
+            "value": 2,
+            "athlete": {
+             "displayName": "Max Crozier"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "2",
+            "value": 2,
+            "athlete": {
+             "displayName": "Anthony Cirelli"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "3",
+        "team": {
+         "abbreviation": "CGY",
+         "shortDisplayName": "CGY"
+        },
+        "leaders": [
+         {
+          "name": "goals",
+          "displayName": "Goals",
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Martin Pospisil"
+            },
+            "team": null
+           },
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Mikael Backlund"
+            },
+            "team": null
+           },
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Joel Farabee"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Adam Klapka"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Mikael Backlund"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nhl",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401892949",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "post",
+        "description": "Final"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "2",
+        "team": {
+         "abbreviation": "PIT",
+         "shortDisplayName": "PIT"
+        },
+        "leaders": [
+         {
+          "name": "goals",
+          "displayName": "Goals",
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Atley Calvert"
+            },
+            "team": null
+           },
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Sidney Crosby"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Rickard Rakell"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Sidney Crosby"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "3",
+        "team": {
+         "abbreviation": "LA",
+         "shortDisplayName": "LA"
+        },
+        "leaders": [
+         {
+          "name": "goals",
+          "displayName": "Goals",
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Adrian Kempe"
+            },
+            "team": null
+           },
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Erik Haula"
+            },
+            "team": null
+           },
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Kevin Fiala"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Artemi Panarin"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Erik Haula"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nhl",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401892950",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "post",
+        "description": "Final"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "1",
+        "team": {
+         "abbreviation": "WSH",
+         "shortDisplayName": "WSH"
+        },
+        "leaders": [
+         {
+          "name": "goals",
+          "displayName": "Goals",
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Jordan Kyrou"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Rasmus Sandin"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Jordan Kyrou"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "4",
+        "team": {
+         "abbreviation": "DET",
+         "shortDisplayName": "DET"
+        },
+        "leaders": [
+         {
+          "name": "goals",
+          "displayName": "Goals",
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Lucas Raymond"
+            },
+            "team": null
+           },
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Marco Kasper"
+            },
+            "team": null
+           },
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Michael Brandsegg-Nygard"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "2",
+            "value": 2,
+            "athlete": {
+             "displayName": "Andrew Copp"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "2",
+            "value": 2,
+            "athlete": {
+             "displayName": "Lucas Raymond"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nhl",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401892951",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "post",
+        "description": "Final"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "4",
+        "team": {
+         "abbreviation": "CBJ",
+         "shortDisplayName": "CBJ"
+        },
+        "leaders": [
+         {
+          "name": "goals",
+          "displayName": "Goals",
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Zach Werenski"
+            },
+            "team": null
+           },
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Luca Del Bel Belluz"
+            },
+            "team": null
+           },
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Cole Sillinger"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "2",
+            "value": 2,
+            "athlete": {
+             "displayName": "Kent Johnson"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "2",
+            "value": 2,
+            "athlete": {
+             "displayName": "Zach Werenski"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "3",
+        "team": {
+         "abbreviation": "SEA",
+         "shortDisplayName": "SEA"
+        },
+        "leaders": [
+         {
+          "name": "goals",
+          "displayName": "Goals",
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "2",
+            "value": 2,
+            "athlete": {
+             "displayName": "Ryan Winterton"
+            },
+            "team": null
+           },
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Kaapo Kakko"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "2",
+            "value": 2,
+            "athlete": {
+             "displayName": "Jagger Firkus"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "2",
+            "value": 2,
+            "athlete": {
+             "displayName": "Ryan Winterton"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nhl",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401892948",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "post",
+        "description": "Final"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "2",
+        "team": {
+         "abbreviation": "NJ",
+         "shortDisplayName": "NJ"
+        },
+        "leaders": [
+         {
+          "name": "goals",
+          "displayName": "Goals",
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Connor Brown"
+            },
+            "team": null
+           },
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Nico Hischier"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Dougie Hamilton"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Connor Brown"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "1",
+        "team": {
+         "abbreviation": "TOR",
+         "shortDisplayName": "TOR"
+        },
+        "leaders": [
+         {
+          "name": "goals",
+          "displayName": "Goals",
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Kirill Marchenko"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "William Nylander"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Kirill Marchenko"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nhl",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401892952",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "post",
+        "description": "Final"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "5",
+        "team": {
+         "abbreviation": "EDM",
+         "shortDisplayName": "EDM"
+        },
+        "leaders": [
+         {
+          "name": "goals",
+          "displayName": "Goals",
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "2",
+            "value": 2,
+            "athlete": {
+             "displayName": "Leon Draisaitl"
+            },
+            "team": null
+           },
+           {
+            "displayValue": "2",
+            "value": 2,
+            "athlete": {
+             "displayName": "Connor McDavid"
+            },
+            "team": null
+           },
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Owen Michaels"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "2",
+            "value": 2,
+            "athlete": {
+             "displayName": "Leon Draisaitl"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "4",
+            "value": 4,
+            "athlete": {
+             "displayName": "Leon Draisaitl"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "1",
+        "team": {
+         "abbreviation": "DAL",
+         "shortDisplayName": "DAL"
+        },
+        "leaders": [
+         {
+          "name": "goals",
+          "displayName": "Goals",
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Jason Robertson"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Thomas Harley"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Jason Robertson"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nhl",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401892953",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "post",
+        "description": "Final"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "1",
+        "team": {
+         "abbreviation": "UTA",
+         "shortDisplayName": "UTA"
+        },
+        "leaders": [
+         {
+          "name": "goals",
+          "displayName": "Goals",
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Logan Cooley"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Clayton Keller"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Logan Cooley"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "abbreviation": "CAR",
+         "shortDisplayName": "CAR"
+        },
+        "leaders": []
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nhl",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401892942",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "post",
+        "description": "Final"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "4",
+        "team": {
+         "abbreviation": "PHI",
+         "shortDisplayName": "PHI"
+        },
+        "leaders": [
+         {
+          "name": "goals",
+          "displayName": "Goals",
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Denver Barkey"
+            },
+            "team": null
+           },
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Sean Couturier"
+            },
+            "team": null
+           },
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Matvei Michkov"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Denver Barkey"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "2",
+            "value": 2,
+            "athlete": {
+             "displayName": "Denver Barkey"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "2",
+        "team": {
+         "abbreviation": "NYR",
+         "shortDisplayName": "NYR"
+        },
+        "leaders": [
+         {
+          "name": "goals",
+          "displayName": "Goals",
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "2",
+            "value": 2,
+            "athlete": {
+             "displayName": "Alexis Lafreniere"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "2",
+            "value": 2,
+            "athlete": {
+             "displayName": "Adam Fox"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "2",
+            "value": 2,
+            "athlete": {
+             "displayName": "Alexis Lafreniere"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nhl",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401892943",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "post",
+        "description": "Final"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "5",
+        "team": {
+         "abbreviation": "COL",
+         "shortDisplayName": "COL"
+        },
+        "leaders": [
+         {
+          "name": "goals",
+          "displayName": "Goals",
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "3",
+            "value": 3,
+            "athlete": {
+             "displayName": "Nicolas Roy"
+            },
+            "team": null
+           },
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Artturi Lehkonen"
+            },
+            "team": null
+           },
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Parker Kelly"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "3",
+            "value": 3,
+            "athlete": {
+             "displayName": "Cale Makar"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "3",
+            "value": 3,
+            "athlete": {
+             "displayName": "Nicolas Roy"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "3",
+        "team": {
+         "abbreviation": "NYI",
+         "shortDisplayName": "NYI"
+        },
+        "leaders": [
+         {
+          "name": "goals",
+          "displayName": "Goals",
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Matias Maccelli"
+            },
+            "team": null
+           },
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Matthew Kessel"
+            },
+            "team": null
+           },
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Jean-Gabriel Pageau"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "2",
+            "value": 2,
+            "athlete": {
+             "displayName": "Ondrej Palat"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "2",
+            "value": 2,
+            "athlete": {
+             "displayName": "Ondrej Palat"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nhl",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401892944",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "post",
+        "description": "Final"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "4",
+        "team": {
+         "abbreviation": "ANA",
+         "shortDisplayName": "ANA"
+        },
+        "leaders": [
+         {
+          "name": "goals",
+          "displayName": "Goals",
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Beckett Sennecke"
+            },
+            "team": null
+           },
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Alex Killorn"
+            },
+            "team": null
+           },
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Cutter Gauthier"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Beckett Sennecke"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "2",
+            "value": 2,
+            "athlete": {
+             "displayName": "Beckett Sennecke"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "2",
+        "team": {
+         "abbreviation": "VAN",
+         "shortDisplayName": "VAN"
+        },
+        "leaders": [
+         {
+          "name": "goals",
+          "displayName": "Goals",
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Luke Schenn"
+            },
+            "team": null
+           },
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Brendan Gallagher"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Kirill Kudryavtsev"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Luke Schenn"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "league": "nhl",
+   "capturedFrom": "field-laboratory outbox/espn-scoreboard-leaders-20261218T192726Z.json",
+   "event": {
+    "id": "401892945",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "post",
+        "description": "Final"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "3",
+        "team": {
+         "abbreviation": "VGK",
+         "shortDisplayName": "VGK"
+        },
+        "leaders": [
+         {
+          "name": "goals",
+          "displayName": "Goals",
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Jeremy Lauzon"
+            },
+            "team": null
+           },
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Trevor Connelly"
+            },
+            "team": null
+           },
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Shea Theodore"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "2",
+            "value": 2,
+            "athlete": {
+             "displayName": "Braeden Bowman"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "2",
+            "value": 2,
+            "athlete": {
+             "displayName": "Braeden Bowman"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "4",
+        "team": {
+         "abbreviation": "SJ",
+         "shortDisplayName": "SJ"
+        },
+        "leaders": [
+         {
+          "name": "goals",
+          "displayName": "Goals",
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Will Smith"
+            },
+            "team": null
+           },
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Tyler Toffoli"
+            },
+            "team": null
+           },
+           {
+            "displayValue": "1",
+            "value": 1,
+            "athlete": {
+             "displayName": "Kiefer Sherwood"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "assists",
+          "displayName": "Assists",
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "2",
+            "value": 2,
+            "athlete": {
+             "displayName": "Ivar Stenberg"
+            },
+            "team": null
+           }
+          ]
+         },
+         {
+          "name": "points",
+          "displayName": "Points",
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "2",
+            "value": 2,
+            "athlete": {
+             "displayName": "Ivar Stenberg"
+            },
+            "team": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "lines": [
+  "OKC @ CHA · Scheduled · NBA · Season leaders: OKC: Shai Gilgeous-Alexander 31.2 PPG, Isaiah Hartenstein 11.1 RPG, Shai Gilgeous-Alexander 5.2 APG · CHA: Brandon Miller 19.7 PPG, Moussa Diabate 10.6 RPG, Grayson Allen 3.1 APG",
+  "NY @ WSH · Scheduled · NBA · Season leaders: NY: Jalen Brunson 25.3 PPG, Karl-Anthony Towns 13.1 RPG, Jalen Brunson 6.1 APG · WSH: Anthony Davis 24.8 PPG, Anthony Davis 11.2 RPG, Trae Young 8.9 APG",
+  "GS @ TOR · Scheduled · NBA · Season leaders: GS: Yaxel Lendeborg 19.0 PPG, Yaxel Lendeborg 7.5 RPG, Yaxel Lendeborg 4.0 APG · TOR: RJ Barrett 20.1 PPG, Jakob Poeltl 7.3 RPG, Immanuel Quickley 7.3 APG",
+  "UTAH @ BOS · Scheduled · NBA · Season leaders: UTAH: Keyonte George 20.9 PPG, Jaxson Hayes 6.3 RPG, Keyonte George 6.6 APG · BOS: Jayson Tatum 27.1 PPG, Neemias Queta 7.4 RPG, Jayson Tatum 6.8 APG",
+  "ORL @ BKN · Scheduled · NBA · Season leaders: ORL: Desmond Bane 18.9 PPG, Wendell Carter Jr. 8.8 RPG, Anthony Black 5.2 APG · BKN: Julius Randle 22.9 PPG, Day'Ron Sharpe 7.9 RPG, Julius Randle 4.3 APG",
+  "CLE @ DET · Scheduled · NBA · Season leaders: CLE: Donovan Mitchell 25.2 PPG, Jarrett Allen 8.4 RPG, James Harden 6.5 APG · DET: Duncan Robinson 15.6 PPG, Ausar Thompson 8.4 RPG, Ausar Thompson 5.6 APG",
+  "LAC @ MIA · Scheduled · NBA · Season leaders: LAC: Darius Garland 19.7 PPG, Brook Lopez 5.1 RPG, Darius Garland 6.7 APG · MIA: Giannis Antetokounmpo 27.2 PPG, Giannis Antetokounmpo 13.0 RPG, Davion Mitchell 8.9 APG",
+  "HOU @ MEM · Scheduled · NBA · Season leaders: HOU: Alperen Sengun 22.1 PPG, Alperen Sengun 8.9 RPG, Alperen Sengun 7.4 APG · MEM: Cedric Coward 17.4 PPG, Cedric Coward 8.1 RPG, Cam Spencer 6.0 APG",
+  "PHX @ MIL · Scheduled · NBA · Season leaders: PHX: Devin Booker 25.4 PPG, Miles Bridges 6.8 RPG, Devin Booker 5.0 APG · MIL: Tyler Herro 20.9 PPG, Kel'el Ware 7.8 RPG, Tyler Herro 4.6 APG",
+  "LAL @ MIN · Scheduled · NBA · Season leaders: LAL: Luka Doncic 36.1 PPG, Walker Kessler 11.2 RPG, Luka Doncic 7.7 APG · MIN: Ayo Dosunmu 18.6 PPG, Rudy Gobert 10.0 RPG, LaMelo Ball 6.3 APG",
+  "SAC @ NO · Scheduled · NBA · Season leaders: SAC: Darius Acuff Jr. 24.9 PPG, Domantas Sabonis 12.8 RPG, Darius Acuff Jr. 6.8 APG · NO: Zion Williamson 23.4 PPG, Derik Queen 7.1 RPG, Jeremiah Fears 5.4 APG",
+  "CHI @ SA · Scheduled · NBA · Season leaders: CHI: Norman Powell 20.8 PPG, Jalen Smith 7.6 RPG, Josh Giddey 8.8 APG · SA: Victor Wembanyama 32.2 PPG, Victor Wembanyama 12.5 RPG, Stephon Castle 6.7 APG",
+  "POR 108 @ IND 100 · Final · NBA · Game leaders: POR: Deni Avdija 22 Pts, Deni Avdija 10 Reb, Ja Morant 13 Ast · IND: Aaron Nesmith 22 Pts, Ivica Zubac 10 Reb, Andrew Nembhard 9 Ast",
+  "DAL 108 @ PHI 111 · Final · NBA · Game leaders: DAL: Santi Aldama 23 Pts, Cooper Flagg 13 Reb, Cooper Flagg 13 Ast · PHI: Tyrese Maxey 31 Pts, LeBron James 7 Reb, LeBron James 6 Ast",
+  "ATL 122 @ DEN 115 · Final · NBA · Game leaders: ATL: Nickeil Alexander-Walker 32 Pts, Dyson Daniels 11 Reb, Dyson Daniels 8 Ast · DEN: Jamal Murray 33 Pts, Nikola Jokic 11 Reb, Jamal Murray 10 Ast",
+  "WSH 114 @ BOS 119 · Final · NBA · Game leaders: WSH: Anthony Davis 31 Pts, Anthony Davis 19 Reb, Trae Young 12 Ast · BOS: Jayson Tatum 36 Pts, Neemias Queta 11 Reb, Mike Conley 8 Ast",
+  "LAC 86 @ CHA 109 · Final · NBA · Game leaders: LAC: Keaton Wagler 14 Pts, Isaiah Jackson 7 Reb, Darius Garland 6 Ast · CHA: Brandon Miller 23 Pts, Brandon Miller 13 Reb, Brandon Miller 6 Ast",
+  "PHX 120 @ DET 108 · Final · NBA · Game leaders: PHX: Devin Booker 40 Pts, Jordan Goodwin 8 Reb, Jordan Goodwin 7 Ast · DET: Duncan Robinson 17 Pts, Ausar Thompson 11 Reb, Daniss Jenkins 5 Ast",
+  "GS 106 @ IND 129 · Final · NBA · Game leaders: GS: Brandin Podziemski 26 Pts, Charles Bassey 6 Reb, Draymond Green 5 Ast · IND: Kelly Oubre Jr. 33 Pts, Ivica Zubac 8 Reb, Tyrese Haliburton 7 Ast",
+  "CLE 130 @ ORL 112 · Final · NBA · Game leaders: CLE: James Harden 26 Pts, Evan Mobley 12 Reb, James Harden 7 Ast · ORL: Desmond Bane 22 Pts, Goga Bitadze 9 Reb, Jalen Suggs 7 Ast",
+  "DAL 124 @ BKN 118 · Final · NBA · Game leaders: DAL: Cooper Flagg 35 Pts, Morez Johnson Jr. 9 Reb, Cooper Flagg 13 Ast · BKN: Julius Randle 28 Pts, Day'Ron Sharpe 11 Reb, Day'Ron Sharpe 6 Ast",
+  "SA 106 @ TOR 93 · Final · NBA · Game leaders: SA: Victor Wembanyama 26 Pts, Victor Wembanyama 16 Reb, Stephon Castle 8 Ast · TOR: Jakob Poeltl 24 Pts, Allen Graves 7 Reb, Jamal Shead 8 Ast",
+  "UTAH 96 @ CHI 131 · Final · NBA · Game leaders: UTAH: Keyonte George 17 Pts, Brice Sensabaugh 13 Reb, Cam Thomas 7 Ast · CHI: Matas Buzelis 19 Pts, Josh Giddey 10 Reb, Tre Jones 11 Ast",
+  "MIA 106 @ MEM 113 · Final · NBA · Game leaders: MIA: Bam Adebayo 30 Pts, Giannis Antetokounmpo 20 Reb, Davion Mitchell 10 Ast · MEM: Cedric Coward 27 Pts, Cedric Coward 10 Reb, Cam Spencer 11 Ast",
+  "NY 114 @ NO 113 · Final · NBA · Game leaders: NY: Jalen Brunson 25 Pts, Karl-Anthony Towns 11 Reb, Jalen Brunson 12 Ast · NO: Zion Williamson 28 Pts, Zion Williamson 5 Reb, Jalen Green 6 Ast",
+  "SAC 102 @ OKC 113 · Final · NBA · Game leaders: SAC: De'Andre Hunter 14 Pts, Domantas Sabonis 10 Reb, Darius Acuff Jr. 7 Ast · OKC: Shai Gilgeous-Alexander 27 Pts, Aday Mara 8 Reb, Shai Gilgeous-Alexander 5 Ast",
+  "MIL 111 @ HOU 122 · Final · NBA · Game leaders: MIL: Brayden Burries 18 Pts, Kel'el Ware 9 Reb, Brayden Burries 6 Ast · HOU: Kevin Durant 21 Pts, Jabari Smith Jr. 10 Reb, Alperen Sengun 5 Ast",
+  "LAL 121 @ MIN 118 · Final · NBA · Game leaders: LAL: Luka Doncic 42 Pts, Walker Kessler 12 Reb, Luka Doncic 4 Ast · MIN: Ayo Dosunmu 28 Pts, Ayo Dosunmu 10 Reb, LaMelo Ball 17 Ast",
+  "CHI 1 @ OTT 1 · In Progress · NHL · Game leaders: CHI: Tyler Bertuzzi 1 Goals, Anton Frondell 1 Assists, Tyler Bertuzzi 1 Points · OTT: Nikolas Matinpalo 1 Goals, Drake Batherson 1 Assists, Nikolas Matinpalo 1 Points",
+  "NSH @ NYR · Scheduled · NHL · Season leaders: NSH: Steven Stamkos 18 Goals, Roman Josi 27 Assists, Steven Stamkos 38 Points · NYR: Alexis Lafreniere 14 Goals, Adam Fox 33 Assists, Adam Fox 36 Points",
+  "DET @ PHI · Scheduled · NHL · Season leaders: DET: Lucas Raymond 13 Goals, Lucas Raymond 21 Assists, Lucas Raymond 34 Points · PHI: Matvei Michkov 16 Goals, Jamie Drysdale 17 Assists, Matvei Michkov 27 Points",
+  "SEA @ PIT · Scheduled · NHL · Season leaders: SEA: Jordan Eberle 12 Goals, Brandon Montour 19 Assists, Brandon Montour 27 Points · PIT: Tommy Novak 12 Goals, Erik Karlsson 25 Assists, Evgeni Malkin 31 Points",
+  "MTL @ BUF · Scheduled · NHL · Season leaders: MTL: Cole Caufield 13 Goals, Lane Hutson 26 Assists, Lane Hutson 32 Points · BUF: Tage Thompson 20 Goals, Zach Benson 24 Assists, Tage Thompson 36 Points",
+  "ANA @ MIN · Scheduled · NHL · Season leaders: ANA: Cutter Gauthier 29 Goals, Jackson LaCombe 35 Assists, Cutter Gauthier 42 Points · MIN: Matt Boldy 16 Goals, Quinn Hughes 30 Assists, Matt Boldy 39 Points",
+  "CAR @ COL · Scheduled · NHL · Season leaders: CAR: Sebastian Aho 18 Goals, Sebastian Aho 27 Assists, Sebastian Aho 45 Points · COL: Artturi Lehkonen 21 Goals, Cale Makar 28 Assists, Cale Makar 35 Points",
+  "NYI @ VGK · Scheduled · NHL · Season leaders: NYI: Bo Horvat 13 Goals, Matthew Schaefer 20 Assists, Bo Horvat 29 Points · VGK: Jack Eichel 13 Goals, Mitch Marner 33 Assists, Jack Eichel 42 Points",
+  "STL 5 @ BOS 3 · Final · NHL · Game leaders: STL: Mason McTavish 2 Goals, Pius Suter 2 Assists, Mason McTavish 2 Points · BOS: Sean Kuraly 1 Goals, Will Borgen 1 Assists, Sean Kuraly 1 Points",
+  "CGY 3 @ TB 4 · Final · NHL · Game leaders: CGY: Martin Pospisil 1 Goals, Adam Klapka 1 Assists, Mikael Backlund 1 Points · TB: Anthony Cirelli 1 Goals, Max Crozier 2 Assists, Anthony Cirelli 2 Points",
+  "LA 3 @ PIT 2 · Final · NHL · Game leaders: LA: Adrian Kempe 1 Goals, Artemi Panarin 1 Assists, Erik Haula 1 Points · PIT: Atley Calvert 1 Goals, Rickard Rakell 1 Assists, Sidney Crosby 1 Points",
+  "DET 4 @ WSH 1 · Final · NHL · Game leaders: DET: Lucas Raymond 1 Goals, Andrew Copp 2 Assists, Lucas Raymond 2 Points · WSH: Jordan Kyrou 1 Goals, Rasmus Sandin 1 Assists, Jordan Kyrou 1 Points",
+  "SEA 3 @ CBJ 4 · Final · NHL · Game leaders: SEA: Ryan Winterton 2 Goals, Jagger Firkus 2 Assists, Ryan Winterton 2 Points · CBJ: Zach Werenski 1 Goals, Kent Johnson 2 Assists, Zach Werenski 2 Points",
+  "TOR 1 @ NJ 2 · Final · NHL · Game leaders: TOR: Kirill Marchenko 1 Goals, William Nylander 1 Assists, Kirill Marchenko 1 Points · NJ: Connor Brown 1 Goals, Dougie Hamilton 1 Assists, Connor Brown 1 Points",
+  "DAL 1 @ EDM 5 · Final · NHL · Game leaders: DAL: Jason Robertson 1 Goals, Thomas Harley 1 Assists, Jason Robertson 1 Points · EDM: Leon Draisaitl 2 Goals, Leon Draisaitl 2 Assists, Leon Draisaitl 4 Points",
+  "CAR 0 @ UTA 1 · Final · NHL · Game leaders: UTA: Logan Cooley 1 Goals, Clayton Keller 1 Assists, Logan Cooley 1 Points",
+  "NYR 2 @ PHI 4 · Final · NHL · Game leaders: NYR: Alexis Lafreniere 2 Goals, Adam Fox 2 Assists, Alexis Lafreniere 2 Points · PHI: Denver Barkey 1 Goals, Denver Barkey 1 Assists, Denver Barkey 2 Points",
+  "NYI 3 @ COL 5 · Final · NHL · Game leaders: NYI: Matias Maccelli 1 Goals, Ondrej Palat 2 Assists, Ondrej Palat 2 Points · COL: Nicolas Roy 3 Goals, Cale Makar 3 Assists, Nicolas Roy 3 Points",
+  "VAN 2 @ ANA 4 · Final · NHL · Game leaders: VAN: Luke Schenn 1 Goals, Kirill Kudryavtsev 1 Assists, Luke Schenn 1 Points · ANA: Beckett Sennecke 1 Goals, Beckett Sennecke 1 Assists, Beckett Sennecke 2 Points",
+  "SJ 4 @ VGK 3 · Final · NHL · Game leaders: SJ: Will Smith 1 Goals, Ivar Stenberg 2 Assists, Ivar Stenberg 2 Points · VGK: Jeremy Lauzon 1 Goals, Braeden Bowman 2 Assists, Braeden Bowman 2 Points"
+ ]
+}
