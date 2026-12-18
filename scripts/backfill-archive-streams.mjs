@@ -88,6 +88,13 @@ export const disposition = ({ value, tier, learned, heldBack, apply, changes }) 
   return changes === 1 ? { kind: 'filled', detail: tier } : { kind: 'already-had-value', detail: tier };
 };
 
+/** The rows an accounting leaves without a value (unfillable or held back), summed with a loop over counts this script itself wrote, so no absent field is coerced to a number. Pure. */
+export const leftOf = (byDisposition) => {
+  let n = 0;
+  for (const [k, count] of Object.entries(byDisposition)) if (k.startsWith('unfillable:') || k.startsWith('heldBack:')) n += count;
+  return n;
+};
+
 /** The accounting: counts per label per `kind:detail`, the total, and whether it sums to the rows asked. `rows`: [{ label, disp }]. Pure. */
 export const account = (rows, asked) => {
   const perLabel = {};
@@ -104,7 +111,7 @@ export const account = (rows, asked) => {
 /** The next source named for every unfillable label in an accounting. Pure. */
 export const nextSources = (acct) => Object.fromEntries(Object.entries(acct.perLabel)
   .filter(([, v]) => Object.keys(v.byDisposition).some((k) => k.startsWith('unfillable:') || k.startsWith('heldBack:')))
-  .map(([label, v]) => [label, { ...(NEXT_SOURCE[label] ?? NO_SOURCE), rowsLeft: Object.entries(v.byDisposition).filter(([k]) => k.startsWith('unfillable:') || k.startsWith('heldBack:')).reduce((a, [, n]) => a + n, 0) }]));
+  .map(([label, v]) => [label, { ...(NEXT_SOURCE[label] ?? NO_SOURCE), rowsLeft: leftOf(v.byDisposition) }]));
 
 const selfTest = () => {
   const bad = [];
@@ -137,6 +144,7 @@ const selfTest = () => {
   eq('a write that changed no row is already-had-value, not filled', disposition({ value: 'X', tier: 'espn-board', learned: L({}), apply: true, changes: 0 }), { kind: 'already-had-value', detail: 'espn-board' });
   const acct = account([{ label: 'A', disp: { kind: 'filled', detail: 'espn-board' } }, { label: 'A', disp: { kind: 'unfillable', detail: 'espn-lists-none' } }, { label: 'B', disp: { kind: 'heldBack', detail: 'unscored-no-espn-id' } }], 3);
   eq('the accounting sums to the rows asked', [acct.accounted, acct.sums], [3, true]);
+  eq('rows left counts unfillable and held back, not fills', leftOf({ 'filled:espn-board': 5, 'unfillable:espn-lists-none': 2, 'heldBack:unscored-no-espn-id': 1, 'already-had-value:bsd': 4 }), 3);
   eq('an accounting that drops a row does not sum', account([{ label: 'A', disp: { kind: 'filled', detail: 'x' } }], 2).sums, false);
   eq('every unfillable or held label names its next source and rows left', nextSources(acct), { A: { ...NO_SOURCE, rowsLeft: 1 }, B: { ...NO_SOURCE, rowsLeft: 1 } });
   eq('the EFL tiers name the Golazo CC-CMD', NEXT_SOURCE['EFL League One'].ref.includes('efl-streaming-listings'), true);
@@ -144,6 +152,7 @@ const selfTest = () => {
   eq('the guard text is the one the writer uses', BLANK_STREAMS, "(streams IS NULL OR TRIM(streams) = '')");
   const wrong = [];
   const refuse = (name, got, want) => { if (JSON.stringify(got) === JSON.stringify(want)) wrong.push(name); };
+  refuse('fills counted as rows left', leftOf({ 'filled:espn-board': 5, 'unfillable:x': 2 }), 7);
   refuse('a non-US row used', bsdUsNames(rows).names, ['CBS Sports Network', 'Sky', 'Paramount+']);
   refuse('an unstated territory counted as stated', bsdUsNames(rows).stated, 5);
   refuse('a changed-nothing write called filled', disposition({ value: 'X', tier: 't', learned: L({}), apply: true, changes: 0 }).kind, 'filled');
@@ -230,7 +239,7 @@ const run = async () => {
     after = {};
     for (const table of ['regular_season_games', 'postseason_games']) for (const r of normalizeRows(await d1(`SELECT sport, COUNT(*) AS n FROM ${table} WHERE date >= '${from}' AND date <= '${to}' AND ${BLANK_STREAMS} GROUP BY sport`))) after[r.sport] = (after[r.sport] ?? 0) + Number(r.n);
   }
-  const left = Object.fromEntries(Object.entries(acct.perLabel).map(([l, v]) => [l, Object.entries(v.byDisposition).filter(([k]) => k.startsWith('unfillable:') || k.startsWith('heldBack:')).reduce((a, [, n]) => a + n, 0)]));
+  const left = Object.fromEntries(Object.entries(acct.perLabel).map(([l, v]) => [l, leftOf(v.byDisposition)]));
   const afterMatches = after ? Object.keys({ ...left, ...after }).every((l) => (left[l] ?? 0) === (after[l] ?? 0)) : null;
   const artifact = {
     generated_at: new Date().toISOString(), mode: apply ? 'apply' : 'dry-run', window: { from, to },

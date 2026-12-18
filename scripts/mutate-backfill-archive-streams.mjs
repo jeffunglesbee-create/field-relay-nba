@@ -24,6 +24,8 @@ const MUTANTS = [
   ['no territory not named', "if (learned.bsdTried && learned.bsdStated === 0) return 'bsd-states-no-territory';", ""],
   ['the accounting always sums', "sums: accounted === asked", "sums: true"],
   ['the next source dropped for held back rows', "Object.keys(v.byDisposition).some((k) => k.startsWith('unfillable:') || k.startsWith('heldBack:'))", "Object.keys(v.byDisposition).some((k) => k.startsWith('unfillable:'))"],
+  ['rows left count the fills too', "if (k.startsWith('unfillable:') || k.startsWith('heldBack:')) n += count;", "n += count;"],
+  ['held back rows not counted as left', "if (k.startsWith('unfillable:') || k.startsWith('heldBack:')) n += count;", "if (k.startsWith('unfillable:')) n += count;"],
   ['the EFL tiers lose their named source', "'EFL League One': { source: 'Roku Golazo listings', ref: 'field-tonight docs/CC-CMD-2026-12-01-efl-streaming-listings.md' },", ""],
 ];
 let caught = 0; const problems = [];
