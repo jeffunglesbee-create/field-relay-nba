@@ -1,0 +1,178 @@
+{
+  "ts": "2026-12-19T19:52:19.443Z",
+  "code": 0,
+  "lines": [
+    "approved: 8 stubs (8 distinct twins) from outbox/cross-date-stub-plan-2026-12-19T16-03-45-313Z.json; pinned blobs: 14; live state: 8 to fill and delete, 0 filled and waiting to delete, 0 done",
+    "evidence re-read live: 8 of 8 stubs have no second ESPN-id row of the same two clubs in the window; 8 twin dates are Eastern dates; 8 stubs are the day before; 8 were created on 2026-06-30",
+    "rows in other tables that name the 8 stubs (game_id), before: briefs 0, odds_history 8, game_thread_notes 0, change_log 42",
+    "MLS rows in regular_season_games: 582; 8 stubs, 8 twins and 8 odds_history rows read whole and written to outbox/apply-cross-date-stub-history-fill-delete-backup-plan-2026-12-19T19-52-17-529Z.json",
+    "  FILL  2026-07-31-mls-col-atx -> FIFA World Cup 2026_2026-08-01_colorado_austin  closing_odds captured_at 2026-07-31T23:55:14Z (25.6 h before kickoff), opening_odds captured_at 2026-07-31T10:00:24.179Z (39.5 h before kickoff)",
+    "  FILL  2026-07-31-mls-dc-nsh -> FIFA World Cup 2026_2026-08-01_dcunited_nashville  closing_odds captured_at 2026-07-31T23:54:53Z (23.6 h before kickoff)",
+    "  FILL  2026-07-31-mls-la-dal -> FIFA World Cup 2026_2026-08-01_lagalaxy_dallas  closing_odds captured_at 2026-07-31T23:54:53Z (26.6 h before kickoff), opening_odds captured_at 2026-07-31T10:00:24.179Z (40.5 h before kickoff)",
+    "  FILL  2026-07-31-mls-min-sd -> FIFA World Cup 2026_2026-08-01_minnesota_sandiego  closing_odds captured_at 2026-07-31T23:55:14Z (24.6 h before kickoff), opening_odds captured_at 2026-07-31T10:00:24.179Z (38.5 h before kickoff)",
+    "  FILL  2026-07-31-mls-por-sea -> FIFA World Cup 2026_2026-08-01_portland_seattle  closing_odds captured_at 2026-07-31T23:54:53Z (26.8 h before kickoff), opening_odds captured_at 2026-07-31T10:00:24.179Z (40.7 h before kickoff)",
+    "  FILL  2026-07-31-mls-stl-rsl -> FIFA World Cup 2026_2026-08-01_stlouis_saltlake  closing_odds captured_at 2026-07-31T23:54:53Z (24.6 h before kickoff), opening_odds captured_at 2026-07-31T10:00:24.179Z (38.5 h before kickoff)",
+    "  FILL  2026-09-04-mls-cin-dc -> MLS_2026-09-05_e761773  closing_odds captured_at 2026-09-04T23:55:27Z (23.6 h before kickoff)",
+    "  FILL  2026-10-17-mls-cin-clb -> MLS_2026-10-18_e761889  closing_odds captured_at 2026-10-17T23:54:37Z (21.1 h before kickoff), opening_odds captured_at 2026-10-17T23:54:37Z (21.1 h before kickoff)",
+    "plan only: 8 pairs validated against the live archive; nothing was written"
+  ],
+  "mode": "plan",
+  "applied": false,
+  "states": [
+    {
+      "stub": "2026-07-31-mls-col-atx",
+      "state": "FILL",
+      "needs": [
+        "closing_odds",
+        "opening_odds"
+      ]
+    },
+    {
+      "stub": "2026-07-31-mls-dc-nsh",
+      "state": "FILL",
+      "needs": [
+        "closing_odds"
+      ]
+    },
+    {
+      "stub": "2026-07-31-mls-la-dal",
+      "state": "FILL",
+      "needs": [
+        "closing_odds",
+        "opening_odds"
+      ]
+    },
+    {
+      "stub": "2026-07-31-mls-min-sd",
+      "state": "FILL",
+      "needs": [
+        "closing_odds",
+        "opening_odds"
+      ]
+    },
+    {
+      "stub": "2026-07-31-mls-por-sea",
+      "state": "FILL",
+      "needs": [
+        "closing_odds",
+        "opening_odds"
+      ]
+    },
+    {
+      "stub": "2026-07-31-mls-stl-rsl",
+      "state": "FILL",
+      "needs": [
+        "closing_odds",
+        "opening_odds"
+      ]
+    },
+    {
+      "stub": "2026-09-04-mls-cin-dc",
+      "state": "FILL",
+      "needs": [
+        "closing_odds"
+      ]
+    },
+    {
+      "stub": "2026-10-17-mls-cin-clb",
+      "state": "FILL",
+      "needs": [
+        "closing_odds",
+        "opening_odds"
+      ]
+    }
+  ],
+  "hours": [
+    {
+      "stub": "2026-07-31-mls-col-atx",
+      "column": "closing_odds",
+      "captured_at": "2026-07-31T23:55:14Z",
+      "hours_before_kickoff": 25.6
+    },
+    {
+      "stub": "2026-07-31-mls-col-atx",
+      "column": "opening_odds",
+      "captured_at": "2026-07-31T10:00:24.179Z",
+      "hours_before_kickoff": 39.5
+    },
+    {
+      "stub": "2026-07-31-mls-dc-nsh",
+      "column": "closing_odds",
+      "captured_at": "2026-07-31T23:54:53Z",
+      "hours_before_kickoff": 23.6
+    },
+    {
+      "stub": "2026-07-31-mls-la-dal",
+      "column": "closing_odds",
+      "captured_at": "2026-07-31T23:54:53Z",
+      "hours_before_kickoff": 26.6
+    },
+    {
+      "stub": "2026-07-31-mls-la-dal",
+      "column": "opening_odds",
+      "captured_at": "2026-07-31T10:00:24.179Z",
+      "hours_before_kickoff": 40.5
+    },
+    {
+      "stub": "2026-07-31-mls-min-sd",
+      "column": "closing_odds",
+      "captured_at": "2026-07-31T23:55:14Z",
+      "hours_before_kickoff": 24.6
+    },
+    {
+      "stub": "2026-07-31-mls-min-sd",
+      "column": "opening_odds",
+      "captured_at": "2026-07-31T10:00:24.179Z",
+      "hours_before_kickoff": 38.5
+    },
+    {
+      "stub": "2026-07-31-mls-por-sea",
+      "column": "closing_odds",
+      "captured_at": "2026-07-31T23:54:53Z",
+      "hours_before_kickoff": 26.8
+    },
+    {
+      "stub": "2026-07-31-mls-por-sea",
+      "column": "opening_odds",
+      "captured_at": "2026-07-31T10:00:24.179Z",
+      "hours_before_kickoff": 40.7
+    },
+    {
+      "stub": "2026-07-31-mls-stl-rsl",
+      "column": "closing_odds",
+      "captured_at": "2026-07-31T23:54:53Z",
+      "hours_before_kickoff": 24.6
+    },
+    {
+      "stub": "2026-07-31-mls-stl-rsl",
+      "column": "opening_odds",
+      "captured_at": "2026-07-31T10:00:24.179Z",
+      "hours_before_kickoff": 38.5
+    },
+    {
+      "stub": "2026-09-04-mls-cin-dc",
+      "column": "closing_odds",
+      "captured_at": "2026-09-04T23:55:27Z",
+      "hours_before_kickoff": 23.6
+    },
+    {
+      "stub": "2026-10-17-mls-cin-clb",
+      "column": "closing_odds",
+      "captured_at": "2026-10-17T23:54:37Z",
+      "hours_before_kickoff": 21.1
+    },
+    {
+      "stub": "2026-10-17-mls-cin-clb",
+      "column": "opening_odds",
+      "captured_at": "2026-10-17T23:54:37Z",
+      "hours_before_kickoff": 21.1
+    }
+  ],
+  "refsBefore": {
+    "briefs": 0,
+    "odds_history": 8,
+    "game_thread_notes": 0,
+    "change_log": 42
+  },
+  "sportBefore": 582
+}
