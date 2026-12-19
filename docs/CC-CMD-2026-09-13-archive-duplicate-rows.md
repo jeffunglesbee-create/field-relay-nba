@@ -211,3 +211,21 @@ The executor refuses to apply anything while a conflict stands, by design ("COAL
 4. Only then the 92 fills, and last, with the owner's approval, the deletion of the dash-scheme twins.
 
 **First probe, before building (Rule 100):** is the dash-scheme writer still producing rows? The latest conflicting date is 2026-10-28; Task 1 of this CC-CMD names two producers (`/archive/game`'s three id shapes, and one external writer this repository cannot write from). If one is still active the count grows while it is being cleaned, and the fix is the writer, not the merge.
+
+## Found 2026-12-19 (read-only; added here under BUILD-ON-A by a field-tonight session, nothing built)
+
+Read from the archive D1 (`field-archive`) on 2026-12-19, two SELECTs by team name and date, after a colour census of the deployed field-tonight page read one MLS card on its 2026-12-19 slate and an ESPN-id row for the same clubs sat one day earlier.
+
+**The MLS Cup final is stored as three rows, and the stub pair is the 2026-11-22 class again, now across two dates.**
+
+| table | id | date | home v away | `espn_event_id` | `start_time` | score | finalized |
+|---|---|---|---|---|---|---|---|
+| `regular_season_games` | `MLS_2026-12-18_e401938809` | 2026-12-18 | Vancouver v New England | 401938809 | 2026-12-19T02:00Z | 1-0 | 2026-12-19 10:00:50 |
+| `postseason_games` | `MLS_MLS-COM-000002_F-01_mlscuppresentedbyaudi_2026-12-18` | 2026-12-18 | New England Revolution v TBC Away | null | null | null | null |
+| `postseason_games` | `MLS_MLS-COM-000002_F-01_mlscuppresentedbyaudi_2026-12-19` | 2026-12-19 | Vancouver Whitecaps FC v New England Revolution | null | null | null | null |
+
+- **Same match: established by every field that can be compared, not by an id.** Same two clubs, same venue (BC Place on the ESPN-id row and on the 12-19 stub), the stubs' `series_key` `MLS-COM-000002_F-01` is game 1 of the final, and an MLS Cup is one match. The stubs carry no ESPN id, so no key joins them to the ESPN-id row. The 12-18 stub's venue is "TBC".
+- **The stubs are the unresolved-placeholder shape that `CC-CMD-2026-07-15-archive-game-series-upsert-key` describes** (a `TBC Away` row beside the resolved one under one `series_key`), and the two stubs sit on different dates (12-18 created 2026-12-13, 12-19 created 2026-12-14), so one series slot produced two rows a day apart.
+- **What the page did with it.** The 2026-12-19 slate showed the final from the 12-19 stub, with no score, for a match the ESPN-id row records as finished 1-0. The census record is `outbox/tint-census-2026-12-19.json` in field-tonight; this was read as a card being present, not what the card said, so how the card read is not established.
+- **Not established, and not to be read as a finding:** why the stub is dated 12-19 when the ESPN-id row's `date` is the Eastern day 12-18 and its `start_time` is 02:00Z on 12-19. A UTC-day date on the stub would fit, and one read of the postseason writer's date derivation would confirm or refute it. How many other postseason stubs sit a day away from their ESPN-id twin is also unmeasured; the 2026-12-02 dry run counts same-slate collisions only, so a cross-date pair is outside its denominator (the same blind spot "Not claimed" names for the Oklahoma pair).
+- **Consequence for the plan above:** the symmetric merge pairs rows inside one slate, so it would not pair these. Any cleanup of the stubs needs a cross-date rule (series key and the two club names), and the keeper rule's carry-the-stub's-odds condition (item 2 of the 2026-11-22 findings) applies unchanged. Nothing is deleted or written by this finding.
