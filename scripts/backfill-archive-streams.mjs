@@ -180,6 +180,10 @@ const selfTest = () => {
   eq('first-page-only is its own reason', unfillableReason({ espnLabel: true, hasEspnId: true, boardFound: true, bsdTried: true, bsdTotal: 50, bsdStated: 50, bsdTruncated: true }), 'bsd-first-page-only');
   eq('the route saying incomplete is truncated whatever the count', bsdTruncated({ count: 3, results: [1, 2, 3] }, [1, 2, 3], 'false'), true);
   eq('the route saying complete is not truncated', bsdTruncated({ count: 121, results: new Array(121) }, new Array(121), 'true'), false);
+  eq('a flag followed by another flag has no file', fileArgOf(['--repair-bsd', '--apply'], '--repair-bsd'), undefined);
+  eq('a flag that is last has no file', fileArgOf(['--repair-bsd'], '--repair-bsd'), undefined);
+  eq('a flag followed by a path has that path', fileArgOf(['--repair-bsd', 'x.json', '--apply'], '--repair-bsd'), 'x.json');
+  eq('an absent flag has no file', fileArgOf(['--apply'], '--repair-bsd'), undefined);
   eq('same names: any order', sameNames('B, A', ['A', 'B']), true);
   eq('same names: a subset is not the same', sameNames('A', ['A', 'B']), false);
   eq('same names: an empty value is not complete', sameNames('', []), false);
@@ -237,6 +241,7 @@ const selfTest = () => {
   refuse('fills counted as rows left', leftOf({ 'filled:espn-board': 5, 'unfillable:x': 2 }), 7);
   refuse('a fixture with no genius id indexed', cflIndex([{ broadcasting_options: ['Y'] }]).size, 1);
   refuse('an incomplete read called whole', bsdTruncated({ count: 3, results: [1, 2, 3] }, [1, 2, 3], 'false'), false);
+  refuse('a flag read as a path', fileArgOf(['--repair-bsd', '--apply'], '--repair-bsd'), '--apply');
   refuse('a subset called complete', sameNames('A', ['A', 'B']), true);
   refuse('a value with a foreign name extended', extendable('A, Z', ['A', 'B', 'C']), true);
   refuse('a short page called whole', bsdTruncated({ count: 121, results: new Array(50) }, new Array(50)), false);
@@ -250,6 +255,9 @@ const selfTest = () => {
   if (bad.length) { console.error('backfill-archive-streams self-test FAILED:\n  ' + bad.join('\n  ')); process.exit(1); }
   console.log('backfill-archive-streams self-test: ok (the deliberately wrong expectations were refused)');
 };
+
+/** The value after a flag that takes an OPTIONAL file name: undefined when the flag is last or the next word is another flag (`--repair-bsd --apply` must not read "--apply" as a path). Pure. */
+export const fileArgOf = (argv, name) => { const i = argv.indexOf(name); const v = i >= 0 ? argv[i + 1] : undefined; return v === undefined || v.startsWith('--') ? undefined : v; };
 
 const argOf = (name, def) => { const i = process.argv.indexOf(name); return i >= 0 ? process.argv[i + 1] : def; };
 
@@ -324,8 +332,8 @@ const repair = async (auditFile, apply) => {
 };
 
 const run = async () => {
-  if (process.argv.includes('--repair-bsd')) return repair(argOf('--repair-bsd', undefined) ?? 'outbox/archive-streams-bsd-truncated-ids.json', process.argv.includes('--apply'));
-  if (process.argv.includes('--audit-bsd')) return audit(argOf('--audit-bsd', undefined) ?? 'outbox/archive-streams-bsd-filled-ids.json');
+  if (process.argv.includes('--repair-bsd')) return repair(fileArgOf(process.argv, '--repair-bsd') ?? 'outbox/archive-streams-bsd-truncated-ids.json', process.argv.includes('--apply'));
+  if (process.argv.includes('--audit-bsd')) return audit(fileArgOf(process.argv, '--audit-bsd') ?? 'outbox/archive-streams-bsd-filled-ids.json');
   const from = argOf('--from', '2026-05-01'), to = argOf('--to', '2026-12-17'), apply = process.argv.includes('--apply');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to)) { console.error('--from and --to are YYYY-MM-DD'); process.exit(2); }
   const rows = [];
