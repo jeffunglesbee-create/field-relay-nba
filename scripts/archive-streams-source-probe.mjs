@@ -26,6 +26,14 @@ export const broadcastPaths = (node, path = '', out = new Set(), depth = 0) => {
   return out;
 };
 
+/** The SHAPE of a value, with types in place of values (never a value): objects keep their keys, arrays show their first element's shape and their length class. Pure. */
+export const shapeOf = (v, depth = 0) => {
+  if (v === null) return 'null';
+  if (Array.isArray(v)) return v.length === 0 ? 'array(0)' : [`array(${v.length > 1 ? 'many' : '1'})`, depth > 4 ? '...' : shapeOf(v[0], depth + 1)];
+  if (typeof v === 'object') return depth > 4 ? 'object...' : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, shapeOf(x, depth + 1)]));
+  return typeof v;
+};
+
 /** Counts per path over several documents: { path: documentsWithIt }. Pure. */
 export const tallyPaths = (docs) => {
   const t = {};
@@ -43,10 +51,12 @@ const selfTest = () => {
   eq('arrays are walked with []', [...broadcastPaths({ games: [{ tvChannel: 'Y' }] })], ['games[].tvChannel']);
   eq('a key that merely contains letters of tv is not matched', [...broadcastPaths({ activity: 'x', tvt: 'x' })], []);
   eq('streams counts', [...broadcastPaths({ streams: 'x' })], ['streams']);
+  eq('shape keeps keys and types, never values', shapeOf({ name: 'secret', n: 3, list: [{ x: true }, { x: false }], none: null, empty: [] }), { name: 'string', n: 'number', list: ['array(many)', { x: 'boolean' }], none: 'null', empty: 'array(0)' });
   eq('tally counts documents', tallyPaths([{ tv: 'a' }, { tv: 'b' }, { x: 1 }]), { tv: 2 });
   eq('depth is bounded', [...broadcastPaths(JSON.parse('{"a":'.repeat(12) + '1' + '}'.repeat(12)))], []);
   const wrong = [];
   const refuse = (name, got, want) => { if (JSON.stringify(got) === JSON.stringify(want)) wrong.push(name); };
+  refuse('a value leaked into a shape', shapeOf({ name: 'secret' }), { name: 'secret' });
   refuse('an empty array counted', [...broadcastPaths({ broadcasters: [] })], ['broadcasters']);
   refuse('null counted', [...broadcastPaths({ network: null })], ['network']);
   if (wrong.length) bad.push(`expectations that should have been refused were not: ${wrong.join('; ')}`);
@@ -69,11 +79,15 @@ const run = async () => {
   const cflHeaders = { Referer: 'https://www.cfl.ca/', Accept: 'application/json, text/javascript, */*; q=0.01', 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.1 Safari/605.1.15' };
   const fx = await getJson('https://echo.pims.cfl.ca/api/seasons/75/fixtures', cflHeaders);
   const fixtures = Array.isArray(fx.body) ? fx.body : (Array.isArray(fx.body?.data) ? fx.body.data : (Array.isArray(fx.body?.fixtures) ? fx.body.fixtures : []));
-  report.sources['echo.pims.cfl.ca fixtures'] = { status: fx.status, documents: Math.min(fixtures.length, 20), topLevelKeys: fx.body && !Array.isArray(fx.body) ? Object.keys(fx.body).sort() : null, pathsWithValues: tallyPaths(fixtures.slice(0, 20)) };
-  // aflapi matches (competition 3, AFLW), the endpoint the relay reads
-  const am = await getJson('https://aflapi.afl.com.au/afl/v2/matches?competitionId=3&compSeasonId=0&pageSize=20');
+  report.sources['echo.pims.cfl.ca fixtures'] = { status: fx.status, documents: Math.min(fixtures.length, 20), topLevelKeys: fx.body && !Array.isArray(fx.body) ? Object.keys(fx.body).sort() : null, pathsWithValues: tallyPaths(fixtures.slice(0, 20)),
+    shapes: { broadcasting_options: shapeOf(fixtures.find((f) => f?.broadcasting_options && (!Array.isArray(f.broadcasting_options) || f.broadcasting_options.length))?.broadcasting_options), streaming_availability: shapeOf(fixtures.find((f) => f?.streaming_availability && (!Array.isArray(f.streaming_availability) || f.streaming_availability.length))?.streaming_availability) },
+    fixtureIdKeys: Object.keys(fixtures[0] ?? {}).filter((k) => /id$|^id/i.test(k)).sort(), fixtureCount: fixtures.length };
+  // aflapi matches (competition 3, AFLW): the two reads src/index.js readAflapiBoard makes (the season id of the year, then that season's matches)
+  const cs = await getJson('https://aflapi.afl.com.au/afl/v2/competitions/3/compseasons?pageSize=100');
+  const season = Array.isArray(cs.body?.compSeasons) ? cs.body.compSeasons.find((c) => String(c?.name ?? '').startsWith('2026 ')) : null;
+  const am = season ? await getJson(`https://aflapi.afl.com.au/afl/v2/matches?competitionId=3&compSeasonId=${season.id}&pageSize=200`) : { status: cs.status, body: null };
   const matches = Array.isArray(am.body?.matches) ? am.body.matches : [];
-  report.sources['aflapi matches (AFLW)'] = { status: am.status, documents: matches.length, topLevelKeys: am.body ? Object.keys(am.body).sort() : null, pathsWithValues: tallyPaths(matches) };
+  report.sources['aflapi matches (AFLW)'] = { status: am.status, documents: matches.length, topLevelKeys: am.body ? Object.keys(am.body).sort() : null, pathsWithValues: tallyPaths(matches.slice(0, 40)), season2026Found: !!season };
   fs.mkdirSync('outbox', { recursive: true });
   fs.writeFileSync('outbox/archive-streams-source-probe-latest.json', JSON.stringify(report, null, 1) + '\n');
   for (const [k, v] of Object.entries(report.sources)) console.log(`${k}: HTTP ${v.status}, ${v.documents} document(s), broadcast-like paths with a value: ${JSON.stringify(v.pathsWithValues)}`);
