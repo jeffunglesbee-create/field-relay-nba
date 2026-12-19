@@ -8,7 +8,7 @@ The owner's words: "Yes" to "build the production feed locally now, with the pus
 
 | repo | before | after (local) |
 |---|---|---|
-| field-relay-nba | `382cf2580`, then `3d400b597` (origin/main after another session pushed `f84f0b6a7`, the `GET /quality/prompt-records` route, while this work was held) | `74a6da64d` (the route, helper, checks, provenance, CONTRACTS, workflow steps; first built as `a31ed0d4a` and rebased with conflicts in five files, resolved by keeping both sides), then this record |
+| field-relay-nba | `382cf2580`, then `3d400b597` (origin/main after another session pushed `f84f0b6a7`, the `GET /quality/prompt-records` route, while this work was held) | `96605e421` as pushed (`74a6da64d` before the final rebase onto `origin/main`; the route, helper, checks, provenance, CONTRACTS, workflow steps; first built as `a31ed0d4a` and rebased with conflicts in five files, resolved by keeping both sides), then this record, pushed as `406312a9a` |
 | jubilant-bassoon | `7a8bcd4d`, then `a7c23c3e` (the client's copy took the prompt-records section in `7dd3bd08`) | the CONTRACTS.md copy, re-made byte-identical to the rebased relay file |
 | field-laboratory | `68c6399c` (held, sentinel promotion) on `origin/main` `8f84badd` | `8ebd99c0` (the daily record, its harness, its workflow), `cec318d7` (the CC-CMD status) |
 
@@ -39,7 +39,7 @@ The owner's words: "Yes" to "build the production feed locally now, with the pus
 ## The sweep, with its denominator (Rule 91)
 
 Run twice. The first sweep was on the tree before the rebase (49 harnesses read `src/index.js`; it found the collision above and two in-place harnesses that refuse an uncommitted tree).
-The sweep that counts is the second one, on the REBASED committed tree `74a6da64d`, one harness at a time, with the 12 gate scripts first:
+The sweep that counts is the second one, on the REBASED committed tree `74a6da64d` (the hash before the final rebase; pushed as `96605e421`), one harness at a time, with the 12 gate scripts first:
 
 - **50 harnesses read `src/index.js`** (49 plus the other session's `mutate-prompt-record.mjs`). **48 of 50 exit 0.**
   `mutate-cbbd-proxy.mjs` 433 of 433 caught in 973 s (a 900 s cap had cut it to 432 and one `HARNESS ERR` in the first sweep: a timeout, not a catch); `mutate-prompt-record.mjs` 99 of 99;
@@ -75,11 +75,15 @@ this record only; a fix is a one-anchor edit and its own commit.
 The check runs the route block on stubs and the read helper against a `node:sqlite` adapter shaped like D1. It has never run against production D1 or through the Worker runtime, so a difference
 between SQLite and D1's SQL dialect on `COUNT(DISTINCT brief_id)` or the `GROUP BY` would not be seen here.
 
+## Production read after the deploy (added 2026-12-19, Rule 73 context: curl and a read-only `SELECT`, live, one read each)
+
+Deploy RELAY Worker run 50544221634 `success` (completed 22:29:35Z) and Repo guards run 50544221593 `success` (22:36:17Z), both on `406312a9a`; in each, the step "the live-checks feed counts per sport label, fails loudly, and the table stays insert-only" is `success`. Read 2026-12-19 22:40Z: `GET /quality/live-checks?limit=1` answers `ok: true`, `coverage.rows` 165 (briefs 39; clean 161, retried-accepted 3, refused 1; 161 + 3 + 1 = 165), and `SELECT COUNT(*) FROM live_check_records` on `field-archive` is 165 (165 with `date = '2026-12-19'`); `?date=2026-12-19` gives `coverage.rows` 165 and its 11 `by_sport` entries sum to 165. Not read: any row's `draft_text` through the route, and the route under a failing D1 (the 503 path is covered by the check only).
+
 ## Not verified, each with its unblock (Rule 74)
 
 | item | blocked by | unblocked when | verify |
 |---|---|---|---|
-| the route on production D1 | the relay push is held; the route is not deployed | the owner says yes to the push and Deploy RELAY Worker succeeds | `curl -s "https://field-relay-nba.jeffunglesbee.workers.dev/quality/live-checks?limit=1"` answers `ok: true`, and `coverage.rows` equals `SELECT COUNT(*) FROM live_check_records` on `field-archive` (read 2026-12-19 earlier in the session: 84 rows) |
+| the route on production D1 (VERIFIED 2026-12-19, see "Production read after the deploy") | was the relay push; deployed by run 50544221634 | done | `curl -s "https://field-relay-nba.jeffunglesbee.workers.dev/quality/live-checks?limit=1"` answers `ok: true`, and `coverage.rows` equals `SELECT COUNT(*) FROM live_check_records` on `field-archive` (read 2026-12-19 earlier in the session: 84 rows) |
 | its consumer (Rule 63) | the lab push is held | the lab pushes and `live-checks-record` is dispatched once with `date` set to a finished UTC day | `outbox/live-checks-by-sport-<date>.json` is committed by the run and its `per_label[].rows` sum to the day's row count |
 | the contracts identity check | the client push is held | the client's `main` has the copy before the relay's push | `.github/workflows/contracts-identity-check.yml` passes on the relay push |
 | the first run of the new `deploy.yml` and `guards.yml` steps on a runner | the push | the push | both runs show the step "the live-checks feed counts per sport label, fails loudly, and the table stays insert-only" green |
@@ -87,6 +91,6 @@ between SQLite and D1's SQL dialect on `COUNT(DISTINCT brief_id)` or the `GROUP 
 ## Order of the pushes, when the owner says yes (one yes per push)
 
 1. `jubilant-bassoon` `main`: the CONTRACTS.md copy (the same file as the relay's merged one; `cmp` empty).
-2. `field-relay-nba` `main`: `74a6da64d` and this record; watch Deploy RELAY Worker and Repo guards.
+2. `field-relay-nba` `main`: `96605e421` and this record (`406312a9a`), pushed 2026-12-19; Deploy RELAY Worker run 50544221634 and Repo guards run 50544221593, both `success`.
 3. `field-laboratory` `main`: rebuild the three lab commits on `origin/main`. `68c6399c` (the sentinel promotion) stays local until the 2026-12-20 07:00Z sentinel read and its own yes, so the
    two new lab commits are cherry-picked onto `origin/main` without it, as was done for the earlier docs commits.
