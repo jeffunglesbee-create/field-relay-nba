@@ -1,0 +1,318 @@
+{
+  "ts": "2026-12-19T22:07:08.468Z",
+  "code": 0,
+  "lines": [
+    "approved: 21 stubs (21 distinct twins) from outbox/cross-date-stub-plan-2026-12-19T16-03-45-313Z.json; 16 repoint pairs and 5 leave pairs pinned; live state: 16 to repoint and delete, 5 to delete, 0 done",
+    "evidence re-read live: 21 of 21 stubs have no second ESPN-id row of the same two clubs in the window; 21 twin dates are Eastern dates; 21 stubs are the day before; 21 were created on 2026-06-30",
+    "rows in other tables that name the 21 stubs (game_id), before: briefs 0, odds_history 21, game_thread_notes 0, change_log 68",
+    "MLS rows in regular_season_games: 574; 21 stubs, 21 twins and 21 odds_history rows (5 more name the twins) read whole and written to outbox/apply-cross-date-stub-history-repoint-delete-backup-plan-2026-12-19T22-07-00-936Z.json",
+    "  REPOINT-THEN-DELETE  2026-07-31-mls-cin-sj -> FIFA World Cup 2026_2026-08-01_cincinnati_sanjose  repoint  2026-07-31-mls-cin-sj_betmgm_close (25.9 h before kickoff, vendor start -136 min from the twin's)",
+    "  REPOINT-THEN-DELETE  2026-07-31-mls-mtl-ne -> FIFA World Cup 2026_2026-08-01_cfmontral_newengland  repoint  2026-07-31-mls-mtl-ne_betmgm_close (23.6 h before kickoff, vendor start 0 min from the twin's)",
+    "  REPOINT-THEN-DELETE  2026-08-15-mls-atx-dal -> MLS_2026-08-16_austin_dallas  repoint  2026-08-15-mls-atx-dal_fanduel_close (24.6 h before kickoff, vendor start 0 min from the twin's)",
+    "  REPOINT-THEN-DELETE  2026-08-15-mls-sea-van -> MLS_2026-08-16_seattle_vancouver  repoint  2026-08-15-mls-sea-van_fanduel_close (26.6 h before kickoff, vendor start 0 min from the twin's)",
+    "  REPOINT-THEN-DELETE  2026-08-29-mls-stl-dal -> MLS_2026-08-30_stlouis_dallas  repoint  2026-08-29-mls-stl-dal_betrivers_close (23.1 h before kickoff, vendor start 0 min from the twin's)",
+    "  REPOINT-THEN-DELETE  2026-09-04-mls-atx-sj -> MLS_2026-09-05_e761778  repoint  2026-09-04-mls-atx-sj_mybookieag_close (24.6 h before kickoff, vendor start 0 min from the twin's)",
+    "  REPOINT-THEN-DELETE  2026-09-04-mls-dal-skc -> MLS_2026-09-05_e761779  repoint  2026-09-04-mls-dal-skc_mybookieag_close (24.6 h before kickoff, vendor start 0 min from the twin's)",
+    "  REPOINT-THEN-DELETE  2026-09-04-mls-la-ne -> MLS_2026-09-05_e761782  repoint  2026-09-04-mls-la-ne_mybookieag_close (25.6 h before kickoff, vendor start 0 min from the twin's)",
+    "  REPOINT-THEN-DELETE  2026-09-04-mls-phi-mtl -> MLS_2026-09-05_e761772  repoint  2026-09-04-mls-phi-mtl_mybookieag_close (23.6 h before kickoff, vendor start 0 min from the twin's)",
+    "  REPOINT-THEN-DELETE  2026-09-04-mls-por-min -> MLS_2026-09-05_e761783  repoint  2026-09-04-mls-por-min_mybookieag_close (26.6 h before kickoff, vendor start 0 min from the twin's)",
+    "  REPOINT-THEN-DELETE  2026-09-04-mls-van-stl -> MLS_2026-09-05_e761784  repoint  2026-09-04-mls-van-stl_fanduel_close (26.6 h before kickoff, vendor start 0 min from the twin's)",
+    "  REPOINT-THEN-DELETE  2026-09-12-mls-sd-phi -> MLS_2026-09-13_e761814  repoint  2026-09-12-mls-sd-phi_betrivers_close (25.1 h before kickoff, vendor start 0 min from the twin's)",
+    "  REPOINT-THEN-DELETE  2026-09-12-mls-van-atx -> MLS_2026-09-13_e761813  repoint  2026-09-12-mls-van-atx_betrivers_close (22.6 h before kickoff, vendor start 0 min from the twin's)",
+    "  DELETE  2026-09-18-mls-dc-clt -> MLS_2026-09-19_e761819  leave  2026-09-18-mls-dc-clt_betrivers_close (23.6 h before kickoff, vendor start 0 min from the twin's)",
+    "  DELETE  2026-09-18-mls-mtl-clb -> MLS_2026-09-19_e761818  leave  2026-09-18-mls-mtl-clb_betrivers_close (23.6 h before kickoff, vendor start 0 min from the twin's)",
+    "  DELETE  2026-09-18-mls-ne-orl -> MLS_2026-09-19_e761816  leave  2026-09-18-mls-ne-orl_betrivers_close (23.6 h before kickoff, vendor start 0 min from the twin's)",
+    "  REPOINT-THEN-DELETE  2026-09-18-mls-sj-lafc -> MLS_2026-09-19_e761817  repoint  2026-09-18-mls-sj-lafc_betrivers_close (23.6 h before kickoff, vendor start 0 min from the twin's)",
+    "  DELETE  2026-09-26-mls-clb-mia -> MLS_2026-09-27_e761844  leave  2026-09-26-mls-clb-mia_mybookieag_close (23.1 h before kickoff, vendor start 0 min from the twin's)",
+    "  DELETE  2026-10-10-mls-stl-la -> MLS_2026-10-11_e761859  leave  2026-10-10-mls-stl-la_fanduel_close (23.1 h before kickoff, vendor start 0 min from the twin's)",
+    "  REPOINT-THEN-DELETE  2026-10-31-mls-atl-tor -> MLS_2026-11-01_e761931  repoint  2026-10-31-mls-atl-tor_betrivers_close (21.6 h before kickoff, vendor start 0 min from the twin's)",
+    "  REPOINT-THEN-DELETE  2026-10-31-mls-van-sea -> MLS_2026-11-01_e761927  repoint  2026-10-31-mls-van-sea_betrivers_close (20.6 h before kickoff, vendor start 0 min from the twin's)",
+    "plan only: 21 pairs validated against the live archive; nothing was written"
+  ],
+  "mode": "plan",
+  "applied": false,
+  "states": [
+    {
+      "stub": "2026-07-31-mls-cin-sj",
+      "state": "REPOINT-THEN-DELETE",
+      "kind": "repoint"
+    },
+    {
+      "stub": "2026-07-31-mls-mtl-ne",
+      "state": "REPOINT-THEN-DELETE",
+      "kind": "repoint"
+    },
+    {
+      "stub": "2026-08-15-mls-atx-dal",
+      "state": "REPOINT-THEN-DELETE",
+      "kind": "repoint"
+    },
+    {
+      "stub": "2026-08-15-mls-sea-van",
+      "state": "REPOINT-THEN-DELETE",
+      "kind": "repoint"
+    },
+    {
+      "stub": "2026-08-29-mls-stl-dal",
+      "state": "REPOINT-THEN-DELETE",
+      "kind": "repoint"
+    },
+    {
+      "stub": "2026-09-04-mls-atx-sj",
+      "state": "REPOINT-THEN-DELETE",
+      "kind": "repoint"
+    },
+    {
+      "stub": "2026-09-04-mls-dal-skc",
+      "state": "REPOINT-THEN-DELETE",
+      "kind": "repoint"
+    },
+    {
+      "stub": "2026-09-04-mls-la-ne",
+      "state": "REPOINT-THEN-DELETE",
+      "kind": "repoint"
+    },
+    {
+      "stub": "2026-09-04-mls-phi-mtl",
+      "state": "REPOINT-THEN-DELETE",
+      "kind": "repoint"
+    },
+    {
+      "stub": "2026-09-04-mls-por-min",
+      "state": "REPOINT-THEN-DELETE",
+      "kind": "repoint"
+    },
+    {
+      "stub": "2026-09-04-mls-van-stl",
+      "state": "REPOINT-THEN-DELETE",
+      "kind": "repoint"
+    },
+    {
+      "stub": "2026-09-12-mls-sd-phi",
+      "state": "REPOINT-THEN-DELETE",
+      "kind": "repoint"
+    },
+    {
+      "stub": "2026-09-12-mls-van-atx",
+      "state": "REPOINT-THEN-DELETE",
+      "kind": "repoint"
+    },
+    {
+      "stub": "2026-09-18-mls-dc-clt",
+      "state": "DELETE",
+      "kind": "leave"
+    },
+    {
+      "stub": "2026-09-18-mls-mtl-clb",
+      "state": "DELETE",
+      "kind": "leave"
+    },
+    {
+      "stub": "2026-09-18-mls-ne-orl",
+      "state": "DELETE",
+      "kind": "leave"
+    },
+    {
+      "stub": "2026-09-18-mls-sj-lafc",
+      "state": "REPOINT-THEN-DELETE",
+      "kind": "repoint"
+    },
+    {
+      "stub": "2026-09-26-mls-clb-mia",
+      "state": "DELETE",
+      "kind": "leave"
+    },
+    {
+      "stub": "2026-10-10-mls-stl-la",
+      "state": "DELETE",
+      "kind": "leave"
+    },
+    {
+      "stub": "2026-10-31-mls-atl-tor",
+      "state": "REPOINT-THEN-DELETE",
+      "kind": "repoint"
+    },
+    {
+      "stub": "2026-10-31-mls-van-sea",
+      "state": "REPOINT-THEN-DELETE",
+      "kind": "repoint"
+    }
+  ],
+  "hours": [
+    {
+      "stub": "2026-07-31-mls-cin-sj",
+      "kind": "repoint",
+      "state": "REPOINT-THEN-DELETE",
+      "snapshot_time": "2026-07-31T23:54:53Z",
+      "hours_before_kickoff": 25.9,
+      "commence_minus_start_minutes": -136
+    },
+    {
+      "stub": "2026-07-31-mls-mtl-ne",
+      "kind": "repoint",
+      "state": "REPOINT-THEN-DELETE",
+      "snapshot_time": "2026-07-31T23:54:53Z",
+      "hours_before_kickoff": 23.6,
+      "commence_minus_start_minutes": 0
+    },
+    {
+      "stub": "2026-08-15-mls-atx-dal",
+      "kind": "repoint",
+      "state": "REPOINT-THEN-DELETE",
+      "snapshot_time": "2026-08-15T23:54:59Z",
+      "hours_before_kickoff": 24.6,
+      "commence_minus_start_minutes": 0
+    },
+    {
+      "stub": "2026-08-15-mls-sea-van",
+      "kind": "repoint",
+      "state": "REPOINT-THEN-DELETE",
+      "snapshot_time": "2026-08-15T23:54:59Z",
+      "hours_before_kickoff": 26.6,
+      "commence_minus_start_minutes": 0
+    },
+    {
+      "stub": "2026-08-29-mls-stl-dal",
+      "kind": "repoint",
+      "state": "REPOINT-THEN-DELETE",
+      "snapshot_time": "2026-08-29T23:55:08Z",
+      "hours_before_kickoff": 23.1,
+      "commence_minus_start_minutes": 0
+    },
+    {
+      "stub": "2026-09-04-mls-atx-sj",
+      "kind": "repoint",
+      "state": "REPOINT-THEN-DELETE",
+      "snapshot_time": "2026-09-04T23:55:27Z",
+      "hours_before_kickoff": 24.6,
+      "commence_minus_start_minutes": 0
+    },
+    {
+      "stub": "2026-09-04-mls-dal-skc",
+      "kind": "repoint",
+      "state": "REPOINT-THEN-DELETE",
+      "snapshot_time": "2026-09-04T23:55:27Z",
+      "hours_before_kickoff": 24.6,
+      "commence_minus_start_minutes": 0
+    },
+    {
+      "stub": "2026-09-04-mls-la-ne",
+      "kind": "repoint",
+      "state": "REPOINT-THEN-DELETE",
+      "snapshot_time": "2026-09-04T23:55:27Z",
+      "hours_before_kickoff": 25.6,
+      "commence_minus_start_minutes": 0
+    },
+    {
+      "stub": "2026-09-04-mls-phi-mtl",
+      "kind": "repoint",
+      "state": "REPOINT-THEN-DELETE",
+      "snapshot_time": "2026-09-04T23:55:27Z",
+      "hours_before_kickoff": 23.6,
+      "commence_minus_start_minutes": 0
+    },
+    {
+      "stub": "2026-09-04-mls-por-min",
+      "kind": "repoint",
+      "state": "REPOINT-THEN-DELETE",
+      "snapshot_time": "2026-09-04T23:55:27Z",
+      "hours_before_kickoff": 26.6,
+      "commence_minus_start_minutes": 0
+    },
+    {
+      "stub": "2026-09-04-mls-van-stl",
+      "kind": "repoint",
+      "state": "REPOINT-THEN-DELETE",
+      "snapshot_time": "2026-09-04T23:55:24Z",
+      "hours_before_kickoff": 26.6,
+      "commence_minus_start_minutes": 0
+    },
+    {
+      "stub": "2026-09-12-mls-sd-phi",
+      "kind": "repoint",
+      "state": "REPOINT-THEN-DELETE",
+      "snapshot_time": "2026-09-12T23:54:47Z",
+      "hours_before_kickoff": 25.1,
+      "commence_minus_start_minutes": 0
+    },
+    {
+      "stub": "2026-09-12-mls-van-atx",
+      "kind": "repoint",
+      "state": "REPOINT-THEN-DELETE",
+      "snapshot_time": "2026-09-12T23:54:47Z",
+      "hours_before_kickoff": 22.6,
+      "commence_minus_start_minutes": 0
+    },
+    {
+      "stub": "2026-09-18-mls-dc-clt",
+      "kind": "leave",
+      "state": "DELETE",
+      "snapshot_time": "2026-09-18T23:55:28Z",
+      "hours_before_kickoff": 23.6,
+      "commence_minus_start_minutes": 0
+    },
+    {
+      "stub": "2026-09-18-mls-mtl-clb",
+      "kind": "leave",
+      "state": "DELETE",
+      "snapshot_time": "2026-09-18T23:55:28Z",
+      "hours_before_kickoff": 23.6,
+      "commence_minus_start_minutes": 0
+    },
+    {
+      "stub": "2026-09-18-mls-ne-orl",
+      "kind": "leave",
+      "state": "DELETE",
+      "snapshot_time": "2026-09-18T23:55:28Z",
+      "hours_before_kickoff": 23.6,
+      "commence_minus_start_minutes": 0
+    },
+    {
+      "stub": "2026-09-18-mls-sj-lafc",
+      "kind": "repoint",
+      "state": "REPOINT-THEN-DELETE",
+      "snapshot_time": "2026-09-18T23:55:28Z",
+      "hours_before_kickoff": 23.6,
+      "commence_minus_start_minutes": 0
+    },
+    {
+      "stub": "2026-09-26-mls-clb-mia",
+      "kind": "leave",
+      "state": "DELETE",
+      "snapshot_time": "2026-09-26T23:53:57Z",
+      "hours_before_kickoff": 23.1,
+      "commence_minus_start_minutes": 0
+    },
+    {
+      "stub": "2026-10-10-mls-stl-la",
+      "kind": "leave",
+      "state": "DELETE",
+      "snapshot_time": "2026-10-10T23:55:30Z",
+      "hours_before_kickoff": 23.1,
+      "commence_minus_start_minutes": 0
+    },
+    {
+      "stub": "2026-10-31-mls-atl-tor",
+      "kind": "repoint",
+      "state": "REPOINT-THEN-DELETE",
+      "snapshot_time": "2026-10-31T23:54:56Z",
+      "hours_before_kickoff": 21.6,
+      "commence_minus_start_minutes": 0
+    },
+    {
+      "stub": "2026-10-31-mls-van-sea",
+      "kind": "repoint",
+      "state": "REPOINT-THEN-DELETE",
+      "snapshot_time": "2026-10-31T23:54:56Z",
+      "hours_before_kickoff": 20.6,
+      "commence_minus_start_minutes": 0
+    }
+  ],
+  "refsBefore": {
+    "briefs": 0,
+    "odds_history": 21,
+    "game_thread_notes": 0,
+    "change_log": 68
+  },
+  "sportBefore": 574
+}
