@@ -1,0 +1,155 @@
+{
+  "ts": "2026-12-19T12:09:33.059Z",
+  "likes": [
+    "EFL Cup"
+  ],
+  "tablesRead": [
+    "regular_season_games",
+    "postseason_games"
+  ],
+  "labels": {
+    "EFL Cup": {
+      "rows": 85,
+      "joined": 85,
+      "dates": 18,
+      "firstDate": "2026-08-07",
+      "lastDate": "2026-12-17",
+      "tables": {
+        "regular_season_games": 85
+      }
+    }
+  },
+  "dates": [
+    "2026-08-07",
+    "2026-08-08",
+    "2026-08-09",
+    "2026-08-10",
+    "2026-08-25",
+    "2026-08-26",
+    "2026-08-27",
+    "2026-09-08",
+    "2026-09-09",
+    "2026-09-15",
+    "2026-09-16",
+    "2026-09-17",
+    "2026-10-27",
+    "2026-10-28",
+    "2026-10-29",
+    "2026-12-15",
+    "2026-12-16",
+    "2026-12-17"
+  ],
+  "rowsByTable": {
+    "regular_season_games": [
+      {
+        "sport": "EFL Cup",
+        "date": "2026-08-07",
+        "n": 3,
+        "joined": 3
+      },
+      {
+        "sport": "EFL Cup",
+        "date": "2026-08-08",
+        "n": 29,
+        "joined": 29
+      },
+      {
+        "sport": "EFL Cup",
+        "date": "2026-08-09",
+        "n": 1,
+        "joined": 1
+      },
+      {
+        "sport": "EFL Cup",
+        "date": "2026-08-10",
+        "n": 1,
+        "joined": 1
+      },
+      {
+        "sport": "EFL Cup",
+        "date": "2026-08-25",
+        "n": 17,
+        "joined": 17
+      },
+      {
+        "sport": "EFL Cup",
+        "date": "2026-08-26",
+        "n": 4,
+        "joined": 4
+      },
+      {
+        "sport": "EFL Cup",
+        "date": "2026-08-27",
+        "n": 2,
+        "joined": 2
+      },
+      {
+        "sport": "EFL Cup",
+        "date": "2026-09-08",
+        "n": 5,
+        "joined": 5
+      },
+      {
+        "sport": "EFL Cup",
+        "date": "2026-09-09",
+        "n": 1,
+        "joined": 1
+      },
+      {
+        "sport": "EFL Cup",
+        "date": "2026-09-15",
+        "n": 5,
+        "joined": 5
+      },
+      {
+        "sport": "EFL Cup",
+        "date": "2026-09-16",
+        "n": 4,
+        "joined": 4
+      },
+      {
+        "sport": "EFL Cup",
+        "date": "2026-09-17",
+        "n": 1,
+        "joined": 1
+      },
+      {
+        "sport": "EFL Cup",
+        "date": "2026-10-27",
+        "n": 2,
+        "joined": 2
+      },
+      {
+        "sport": "EFL Cup",
+        "date": "2026-10-28",
+        "n": 5,
+        "joined": 5
+      },
+      {
+        "sport": "EFL Cup",
+        "date": "2026-10-29",
+        "n": 1,
+        "joined": 1
+      },
+      {
+        "sport": "EFL Cup",
+        "date": "2026-12-15",
+        "n": 1,
+        "joined": 1
+      },
+      {
+        "sport": "EFL Cup",
+        "date": "2026-12-16",
+        "n": 2,
+        "joined": 2
+      },
+      {
+        "sport": "EFL Cup",
+        "date": "2026-12-17",
+        "n": 1,
+        "joined": 1
+      }
+    ],
+    "postseason_games": []
+  }
+}
