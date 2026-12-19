@@ -1,9 +1,9 @@
 {
- "generated_at": "2026-12-18T23:52:10.788Z",
+ "generated_at": "2026-12-19T02:22:08.568Z",
  "coverage": "56 row(s) audited, 56 read, 0 not read",
- "truncated": 3,
- "whole": 53,
- "storedEqualsFirstPage": 56,
+ "truncated": 0,
+ "whole": 56,
+ "storedEqualsFirstPage": 55,
  "rows": [
   {
    "id": "UEFA Europa League Qualifying_2026-08-20_kairatalmaty_anderlecht",
@@ -144,8 +144,8 @@
    "id": "Ligue 1_2026-09-19_e401876450",
    "found": true,
    "read": true,
-   "truncated": true,
-   "pageCount": 50,
+   "truncated": false,
+   "pageCount": 52,
    "count": 52,
    "storedEqualsFirstPage": true
   },
@@ -261,8 +261,8 @@
    "id": "Ligue 1_2026-11-21_e401876403",
    "found": true,
    "read": true,
-   "truncated": true,
-   "pageCount": 50,
+   "truncated": false,
+   "pageCount": 52,
    "count": 52,
    "storedEqualsFirstPage": true
   },
@@ -342,10 +342,10 @@
    "id": "Ligue 1_2026-12-12_e401876376",
    "found": true,
    "read": true,
-   "truncated": true,
-   "pageCount": 50,
+   "truncated": false,
+   "pageCount": 54,
    "count": 54,
-   "storedEqualsFirstPage": true
+   "storedEqualsFirstPage": false
   },
   {
    "id": "Ligue 1_2026-12-12_e401876374",
