@@ -31,6 +31,7 @@ const MUTANTS = [
   ['the label compared case-sensitively', "n.trim().toLowerCase() === label.toLowerCase()", "n.trim() === label"],
   ['a table entry dropped', "WNBA_USA: 'USA Net',", ""],
   ['the no-network reason dropped', "if (learned.placeholder && !learned.bundleKnown) return 'placeholder-token-has-no-network';", ""],
+  ['a kept placeholder not named', "if (learned.placeholder) return 'placeholder-kept-no-sourced-listing';", ""],
   ['a short page called whole', "body.count > rows.length", "body.count > rows.length + 1000"],
   ['truncation not named', "if (learned.bsdTried && learned.bsdTruncated) return 'bsd-first-page-only';", ""],
   ['a non-US BSD row used', "if (r?.country_code === 'US' &&", "if ("],
