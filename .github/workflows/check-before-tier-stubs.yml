@@ -1,0 +1,37 @@
+name: Check the "a day before the twin" stub tier (read only)
+
+# Dispatch-only, read-only (SELECT through /d1/execute). The 33 stubs of the cross-date plan that are dated a day BEFORE their ESPN-id twin (29 DELETE, 4 FILL-THEN-DELETE) rest only on
+# "the same two clubs, one day before the twin". This reads, for each, every row of either game table within 3 days whose two clubs are the same, and says whether any other row carries an
+# ESPN event id (a possible second game), whether the twin's date is its Eastern calendar date, and when each stub was created. docs/CC-CMD-2026-09-13-archive-duplicate-rows.md, "Found 2026-12-19".
+# It writes nothing to the archive. A result is not a pass or a fail: the step is red only when the read itself fails.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: The check can still fail (self-test, then its mutation harness)
+        run: |
+          node scripts/check-before-tier-stubs.mjs --self-test
+          node scripts/mutate-check-before-tier-stubs.mjs
+      - name: Read the archive
+        env:
+          RELAY_SHARED_SECRET: ${{ secrets.RELAY_SHARED_SECRET }}
+        run: node scripts/check-before-tier-stubs.mjs
+      - name: Commit the reading
+        if: always()
+        run: |
+          PROBE_AUTHOR_NAME="FIELD CI" \
+          PROBE_AUTHOR_EMAIL="claude@field.dev" \
+          PROBE_PATHS='outbox/before-tier-stub-check-*.json' \
+          bash scripts/probe-commit-retry.sh "probe: before-tier stub check"
