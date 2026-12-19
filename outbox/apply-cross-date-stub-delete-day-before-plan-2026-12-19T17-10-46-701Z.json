@@ -1,0 +1,21 @@
+{
+  "ts": "2026-12-19T17:10:54.757Z",
+  "code": 0,
+  "lines": [
+    "approved: 29 stubs (29 distinct twins) from outbox/cross-date-stub-plan-2026-12-19T16-03-45-313Z.json; live plan rows read: 95; live DELETE before rows NOT in the record, left alone: 0",
+    "evidence re-read live: 29 of 29 stubs have no second ESPN-id row of the same two clubs in the window; 29 twin dates are Eastern dates; 29 stubs are the day before; 29 were created on 2026-06-30",
+    "rows in other tables that name the 29 stubs (game_id), before: briefs 0, odds_history 0, game_thread_notes 0, change_log 41",
+    "MLS rows in regular_season_games: 615; 29 stubs and 29 twins read whole and written to outbox/apply-cross-date-stub-delete-day-before-backup-plan-2026-12-19T17-10-46-701Z.json",
+    "plan only: 29 approved stubs validated against the live archive; nothing was written"
+  ],
+  "mode": "plan",
+  "applied": false,
+  "refsBefore": {
+    "briefs": 0,
+    "odds_history": 0,
+    "game_thread_notes": 0,
+    "change_log": 41
+  },
+  "sportBefore": 615,
+  "extras": 0
+}
