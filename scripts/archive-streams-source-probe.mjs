@@ -82,6 +82,23 @@ const run = async () => {
   report.sources['echo.pims.cfl.ca fixtures'] = { status: fx.status, documents: Math.min(fixtures.length, 20), topLevelKeys: fx.body && !Array.isArray(fx.body) ? Object.keys(fx.body).sort() : null, pathsWithValues: tallyPaths(fixtures.slice(0, 20)),
     shapes: { broadcasting_options: shapeOf(fixtures.find((f) => f?.broadcasting_options && (!Array.isArray(f.broadcasting_options) || f.broadcasting_options.length))?.broadcasting_options), streaming_availability: shapeOf(fixtures.find((f) => f?.streaming_availability && (!Array.isArray(f.streaming_availability) || f.streaming_availability.length))?.streaming_availability) },
     fixtureIdKeys: Object.keys(fixtures[0] ?? {}).filter((k) => /id$|^id/i.test(k)).sort(), fixtureCount: fixtures.length };
+  // CFL internal API, more: its fixture keys by type, whether it pages, and whether its ID is the id the archive's CFL rows carry (read from the archive when the secret is present)
+  const fx2 = await getJson('https://echo.pims.cfl.ca/api/seasons/75/fixtures?limit=300&per_page=300', cflHeaders);
+  const fixtures2 = Array.isArray(fx2.body) ? fx2.body : (Array.isArray(fx2.body?.data) ? fx2.body.data : []);
+  let archiveCfl = null;
+  if (process.env.RELAY_SHARED_SECRET) {
+    try {
+      const rr = await fetch('https://field-relay-nba.jeffunglesbee.workers.dev/d1/execute', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-FIELD-Relay': process.env.RELAY_SHARED_SECRET }, body: JSON.stringify({ sql: "SELECT id, date, espn_event_id FROM regular_season_games WHERE sport = 'CFL' AND date >= '2026-05-01'", params: [] }) });
+      const jj = await rr.json();
+      archiveCfl = Array.isArray(jj?.results) ? jj.results : null;
+    } catch { archiveCfl = null; }
+  }
+  const fxIds = new Set(fixtures2.map((f) => String(f?.ID)));
+  report.sources['echo.pims.cfl.ca fixtures'].more = {
+    withLimitParams: { status: fx2.status, fixtureCount: fixtures2.length }, fixtureKeyTypes: shapeOf(fixtures2[0] ?? fixtures[0] ?? null),
+    archiveCflRows: archiveCfl === null ? null : archiveCfl.length, archiveIdsEqualFixtureID: archiveCfl === null ? null : archiveCfl.filter((r) => fxIds.has(String(r.espn_event_id))).length,
+    fixtureWithBroadcastingOptions: fixtures2.filter((f) => Array.isArray(f?.broadcasting_options) && f.broadcasting_options.length).length,
+  };
   // aflapi matches (competition 3, AFLW): the two reads src/index.js readAflapiBoard makes (the season id of the year, then that season's matches)
   const cs = await getJson('https://aflapi.afl.com.au/afl/v2/competitions/3/compseasons?pageSize=100');
   const season = Array.isArray(cs.body?.compSeasons) ? cs.body.compSeasons.find((c) => String(c?.name ?? '').startsWith('2026 ')) : null;
