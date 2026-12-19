@@ -113,7 +113,8 @@ const run = async () => {
   report.sources['aflapi matches (AFLW)'] = { status: am.status, documents: matches.length, topLevelKeys: am.body ? Object.keys(am.body).sort() : null, pathsWithValues: tallyPaths(matches.slice(0, 40)), season2026Found: !!season };
   // Squiggle, read the way the relay reads it: Squiggle's own rule is a User-Agent that identifies the bot and holds a contact address (src/afl-squiggle.js squiggleHeaders). The address is the one the owner
   // supplied for the purpose on 2026-12-19 (passed in as SQUIGGLE_CONTACT); with none, the source is NOT asked, never asked bare.
-  const contact = (process.env.SQUIGGLE_CONTACT ?? '').trim();
+  const contactRaw = process.env.SQUIGGLE_CONTACT;
+  const contact = typeof contactRaw === 'string' ? contactRaw.trim() : '';
   if (contact) {
     const sqUa = { 'User-Agent': `FIELD-Global-Sports-Intelligence/1.0 (jeffunglesbee-create/jubilant-bassoon) - ${contact}` };
     const games = await getJson('https://api.squiggle.com.au/?q=games;year=2026', sqUa);
