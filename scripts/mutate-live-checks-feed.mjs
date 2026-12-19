@@ -8,10 +8,11 @@
 // not a pass.
 //
 // SCOPE: readLiveCheckRecords|writeLiveCheckRecord|live_check_records
-// SCOPE-EXCLUDES: scripts/check-live-checks-feed.mjs scripts/check-live-refusal-a1.mjs scripts/mutate-live-refusal-a1.mjs
+// SCOPE-EXCLUDES: scripts/check-live-checks-feed.mjs scripts/check-live-refusal-a1.mjs scripts/mutate-live-refusal-a1.mjs scripts/check-finish-table.mjs
 // (The population is the files that define or call the table's functions. The omissions from FILES are the two checks
 // that read them: the instruments. scripts/check-live-refusal-a1.mjs and its harness own the WRITER's behaviour and the
-// consumer block; this harness owns the READ and the route.)
+// consumer block; this harness owns the READ and the route. scripts/check-finish-table.mjs names the
+// table in prose only (the source label of a stored sentence): it neither defines nor calls it.)
 //
 // NOT MUTATED, with the reason:
 //   - the order of the keys inside by_sport and first_verdicts: the check compares them with sorted keys on purpose, so a
