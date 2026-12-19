@@ -1,0 +1,863 @@
+{
+  "ts": "2026-12-19T16:54:35.157Z",
+  "wrote_nothing": true,
+  "record": "outbox/cross-date-stub-plan-2026-12-19T16-03-45-313Z.json",
+  "window_days": 3,
+  "rows_read": 1445,
+  "summary": {
+    "checked": 33,
+    "no_other_game": 33,
+    "other_game": 0,
+    "unread": 0,
+    "twin_date_is_eastern_date": 33,
+    "twin_date_not_eastern_date": 0,
+    "twin_without_start_time": 0,
+    "stub_is_day_before_twin": 33,
+    "stub_created_days": {
+      "2026-06-30": 33
+    },
+    "other_stub_rows": 16,
+    "other_stub_days_from_twin": {
+      "0": 16
+    },
+    "other_id_rows": 0
+  },
+  "results": [
+    {
+      "stub": "2026-07-31-mls-chi-clt",
+      "twin": "FIFA World Cup 2026_2026-08-01_chicago_charlotte",
+      "action": "FILL-THEN-DELETE",
+      "stub_date": "2026-07-31",
+      "twin_date": "2026-08-01",
+      "window": [
+        "2026-07-28",
+        "2026-08-03"
+      ],
+      "problems": [],
+      "others_with_id": [],
+      "others_without_id": [],
+      "twin_start_time": "2026-08-02T00:30Z",
+      "twin_eastern_date": "2026-08-01",
+      "twin_date_is_eastern_date": true,
+      "stub_is_day_before_twin": true,
+      "stub_created_day": "2026-06-30",
+      "verdict": "no-other-game"
+    },
+    {
+      "stub": "2026-07-31-mls-mia-clb",
+      "twin": "FIFA World Cup 2026_2026-08-01_miami_columbus",
+      "action": "DELETE",
+      "stub_date": "2026-07-31",
+      "twin_date": "2026-08-01",
+      "window": [
+        "2026-07-28",
+        "2026-08-03"
+      ],
+      "problems": [],
+      "others_with_id": [],
+      "others_without_id": [
+        {
+          "table": "regular_season_games",
+          "id": "2026-08-01-mls-mia-clb",
+          "date": "2026-08-01",
+          "days_from_stub": 1,
+          "days_from_twin": 0,
+          "espn_event_id": null,
+          "start_time": null,
+          "created_at": "2026-09-14 16:14:06"
+        }
+      ],
+      "twin_start_time": "2026-08-02T00:10Z",
+      "twin_eastern_date": "2026-08-01",
+      "twin_date_is_eastern_date": true,
+      "stub_is_day_before_twin": true,
+      "stub_created_day": "2026-06-30",
+      "verdict": "no-other-game"
+    },
+    {
+      "stub": "2026-07-31-mls-phi-atl",
+      "twin": "FIFA World Cup 2026_2026-08-01_philadelphia_atlanta",
+      "action": "DELETE",
+      "stub_date": "2026-07-31",
+      "twin_date": "2026-08-01",
+      "window": [
+        "2026-07-28",
+        "2026-08-03"
+      ],
+      "problems": [],
+      "others_with_id": [],
+      "others_without_id": [
+        {
+          "table": "regular_season_games",
+          "id": "2026-08-01-mls-phi-atl",
+          "date": "2026-08-01",
+          "days_from_stub": 1,
+          "days_from_twin": 0,
+          "espn_event_id": null,
+          "start_time": null,
+          "created_at": "2026-07-06 13:49:51"
+        }
+      ],
+      "twin_start_time": "2026-08-01T23:30Z",
+      "twin_eastern_date": "2026-08-01",
+      "twin_date_is_eastern_date": true,
+      "stub_is_day_before_twin": true,
+      "stub_created_day": "2026-06-30",
+      "verdict": "no-other-game"
+    },
+    {
+      "stub": "2026-07-31-mls-rbny-orl",
+      "twin": "FIFA World Cup 2026_2026-08-01_redbullny_orlando",
+      "action": "FILL-THEN-DELETE",
+      "stub_date": "2026-07-31",
+      "twin_date": "2026-08-01",
+      "window": [
+        "2026-07-28",
+        "2026-08-03"
+      ],
+      "problems": [],
+      "others_with_id": [],
+      "others_without_id": [
+        {
+          "table": "regular_season_games",
+          "id": "2026-08-01-mls-rbny-orl",
+          "date": "2026-08-01",
+          "days_from_stub": 1,
+          "days_from_twin": 0,
+          "espn_event_id": null,
+          "start_time": null,
+          "created_at": "2026-07-06 13:49:51"
+        }
+      ],
+      "twin_start_time": "2026-08-01T23:30Z",
+      "twin_eastern_date": "2026-08-01",
+      "twin_date_is_eastern_date": true,
+      "stub_is_day_before_twin": true,
+      "stub_created_day": "2026-06-30",
+      "verdict": "no-other-game"
+    },
+    {
+      "stub": "2026-07-31-mls-skc-hou",
+      "twin": "FIFA World Cup 2026_2026-08-01_kansascity_houston",
+      "action": "FILL-THEN-DELETE",
+      "stub_date": "2026-07-31",
+      "twin_date": "2026-08-01",
+      "window": [
+        "2026-07-28",
+        "2026-08-03"
+      ],
+      "problems": [],
+      "others_with_id": [],
+      "others_without_id": [],
+      "twin_start_time": "2026-08-02T00:30Z",
+      "twin_eastern_date": "2026-08-01",
+      "twin_date_is_eastern_date": true,
+      "stub_is_day_before_twin": true,
+      "stub_created_day": "2026-06-30",
+      "verdict": "no-other-game"
+    },
+    {
+      "stub": "2026-07-31-mls-van-lafc",
+      "twin": "FIFA World Cup 2026_2026-08-01_vancouver_lafc",
+      "action": "DELETE",
+      "stub_date": "2026-07-31",
+      "twin_date": "2026-08-01",
+      "window": [
+        "2026-07-28",
+        "2026-08-03"
+      ],
+      "problems": [],
+      "others_with_id": [],
+      "others_without_id": [
+        {
+          "table": "regular_season_games",
+          "id": "2026-08-01-mls-van-lafc",
+          "date": "2026-08-01",
+          "days_from_stub": 1,
+          "days_from_twin": 0,
+          "espn_event_id": null,
+          "start_time": "2026-08-01T23:30Z",
+          "created_at": "2026-07-06 13:49:51"
+        }
+      ],
+      "twin_start_time": "2026-08-01T23:30Z",
+      "twin_eastern_date": "2026-08-01",
+      "twin_date_is_eastern_date": true,
+      "stub_is_day_before_twin": true,
+      "stub_created_day": "2026-06-30",
+      "verdict": "no-other-game"
+    },
+    {
+      "stub": "2026-08-15-mls-chi-por",
+      "twin": "MLS_2026-08-16_chicago_portland",
+      "action": "DELETE",
+      "stub_date": "2026-08-15",
+      "twin_date": "2026-08-16",
+      "window": [
+        "2026-08-12",
+        "2026-08-18"
+      ],
+      "problems": [],
+      "others_with_id": [],
+      "others_without_id": [
+        {
+          "table": "regular_season_games",
+          "id": "2026-08-16-mls-chi-por",
+          "date": "2026-08-16",
+          "days_from_stub": 1,
+          "days_from_twin": 0,
+          "espn_event_id": null,
+          "start_time": null,
+          "created_at": "2026-09-14 16:14:06"
+        }
+      ],
+      "twin_start_time": "2026-08-16T22:00Z",
+      "twin_eastern_date": "2026-08-16",
+      "twin_date_is_eastern_date": true,
+      "stub_is_day_before_twin": true,
+      "stub_created_day": "2026-06-30",
+      "verdict": "no-other-game"
+    },
+    {
+      "stub": "2026-08-15-mls-nyc-phi",
+      "twin": "MLS_2026-08-16_nycfc_philadelphia",
+      "action": "DELETE",
+      "stub_date": "2026-08-15",
+      "twin_date": "2026-08-16",
+      "window": [
+        "2026-08-12",
+        "2026-08-18"
+      ],
+      "problems": [],
+      "others_with_id": [],
+      "others_without_id": [
+        {
+          "table": "regular_season_games",
+          "id": "2026-08-16-mls-nyc-phi",
+          "date": "2026-08-16",
+          "days_from_stub": 1,
+          "days_from_twin": 0,
+          "espn_event_id": null,
+          "start_time": null,
+          "created_at": "2026-09-14 16:14:06"
+        }
+      ],
+      "twin_start_time": "2026-08-16T22:00Z",
+      "twin_eastern_date": "2026-08-16",
+      "twin_date_is_eastern_date": true,
+      "stub_is_day_before_twin": true,
+      "stub_created_day": "2026-06-30",
+      "verdict": "no-other-game"
+    },
+    {
+      "stub": "2026-08-22-mls-atl-skc",
+      "twin": "MLS_2026-08-23_atlanta_kansascity",
+      "action": "DELETE",
+      "stub_date": "2026-08-22",
+      "twin_date": "2026-08-23",
+      "window": [
+        "2026-08-19",
+        "2026-08-25"
+      ],
+      "problems": [],
+      "others_with_id": [],
+      "others_without_id": [
+        {
+          "table": "regular_season_games",
+          "id": "2026-08-23-mls-atl-skc",
+          "date": "2026-08-23",
+          "days_from_stub": 1,
+          "days_from_twin": 0,
+          "espn_event_id": null,
+          "start_time": null,
+          "created_at": "2026-09-14 16:14:05"
+        }
+      ],
+      "twin_start_time": "2026-08-23T23:00Z",
+      "twin_eastern_date": "2026-08-23",
+      "twin_date_is_eastern_date": true,
+      "stub_is_day_before_twin": true,
+      "stub_created_day": "2026-06-30",
+      "verdict": "no-other-game"
+    },
+    {
+      "stub": "2026-08-22-mls-ne-nyc",
+      "twin": "MLS_2026-08-23_newengland_nycfc",
+      "action": "DELETE",
+      "stub_date": "2026-08-22",
+      "twin_date": "2026-08-23",
+      "window": [
+        "2026-08-19",
+        "2026-08-25"
+      ],
+      "problems": [],
+      "others_with_id": [],
+      "others_without_id": [
+        {
+          "table": "regular_season_games",
+          "id": "2026-08-23-mls-ne-nyc",
+          "date": "2026-08-23",
+          "days_from_stub": 1,
+          "days_from_twin": 0,
+          "espn_event_id": null,
+          "start_time": null,
+          "created_at": "2026-09-14 16:14:04"
+        }
+      ],
+      "twin_start_time": "2026-08-23T20:30Z",
+      "twin_eastern_date": "2026-08-23",
+      "twin_date_is_eastern_date": true,
+      "stub_is_day_before_twin": true,
+      "stub_created_day": "2026-06-30",
+      "verdict": "no-other-game"
+    },
+    {
+      "stub": "2026-08-29-mls-clb-ne",
+      "twin": "MLS_2026-08-30_columbus_newengland",
+      "action": "DELETE",
+      "stub_date": "2026-08-29",
+      "twin_date": "2026-08-30",
+      "window": [
+        "2026-08-26",
+        "2026-09-01"
+      ],
+      "problems": [],
+      "others_with_id": [],
+      "others_without_id": [
+        {
+          "table": "regular_season_games",
+          "id": "2026-08-30-mls-clb-ne",
+          "date": "2026-08-30",
+          "days_from_stub": 1,
+          "days_from_twin": 0,
+          "espn_event_id": null,
+          "start_time": null,
+          "created_at": "2026-09-14 16:14:04"
+        }
+      ],
+      "twin_start_time": "2026-08-30T20:30Z",
+      "twin_eastern_date": "2026-08-30",
+      "twin_date_is_eastern_date": true,
+      "stub_is_day_before_twin": true,
+      "stub_created_day": "2026-06-30",
+      "verdict": "no-other-game"
+    },
+    {
+      "stub": "2026-09-04-mls-clb-col",
+      "twin": "MLS_2026-09-05_e761775",
+      "action": "DELETE",
+      "stub_date": "2026-09-04",
+      "twin_date": "2026-09-05",
+      "window": [
+        "2026-09-01",
+        "2026-09-07"
+      ],
+      "problems": [],
+      "others_with_id": [],
+      "others_without_id": [
+        {
+          "table": "regular_season_games",
+          "id": "2026-09-05-mls-clb-col",
+          "date": "2026-09-05",
+          "days_from_stub": 1,
+          "days_from_twin": 0,
+          "espn_event_id": null,
+          "start_time": null,
+          "created_at": "2026-09-14 16:14:04"
+        }
+      ],
+      "twin_start_time": "2026-09-05T23:30Z",
+      "twin_eastern_date": "2026-09-05",
+      "twin_date_is_eastern_date": true,
+      "stub_is_day_before_twin": true,
+      "stub_created_day": "2026-06-30",
+      "verdict": "no-other-game"
+    },
+    {
+      "stub": "2026-09-04-mls-clt-hou",
+      "twin": "MLS_2026-09-05_e761774",
+      "action": "DELETE",
+      "stub_date": "2026-09-04",
+      "twin_date": "2026-09-05",
+      "window": [
+        "2026-09-01",
+        "2026-09-07"
+      ],
+      "problems": [],
+      "others_with_id": [],
+      "others_without_id": [
+        {
+          "table": "regular_season_games",
+          "id": "2026-09-05-mls-clt-hou",
+          "date": "2026-09-05",
+          "days_from_stub": 1,
+          "days_from_twin": 0,
+          "espn_event_id": null,
+          "start_time": null,
+          "created_at": "2026-09-14 16:14:04"
+        }
+      ],
+      "twin_start_time": "2026-09-05T23:30Z",
+      "twin_eastern_date": "2026-09-05",
+      "twin_date_is_eastern_date": true,
+      "stub_is_day_before_twin": true,
+      "stub_created_day": "2026-06-30",
+      "verdict": "no-other-game"
+    },
+    {
+      "stub": "2026-09-04-mls-mia-atl",
+      "twin": "MLS_2026-09-05_e761777",
+      "action": "DELETE",
+      "stub_date": "2026-09-04",
+      "twin_date": "2026-09-05",
+      "window": [
+        "2026-09-01",
+        "2026-09-07"
+      ],
+      "problems": [],
+      "others_with_id": [],
+      "others_without_id": [],
+      "twin_start_time": "2026-09-06T01:05Z",
+      "twin_eastern_date": "2026-09-05",
+      "twin_date_is_eastern_date": true,
+      "stub_is_day_before_twin": true,
+      "stub_created_day": "2026-06-30",
+      "verdict": "no-other-game"
+    },
+    {
+      "stub": "2026-09-04-mls-orl-sd",
+      "twin": "MLS_2026-09-05_e761771",
+      "action": "DELETE",
+      "stub_date": "2026-09-04",
+      "twin_date": "2026-09-05",
+      "window": [
+        "2026-09-01",
+        "2026-09-07"
+      ],
+      "problems": [],
+      "others_with_id": [],
+      "others_without_id": [
+        {
+          "table": "regular_season_games",
+          "id": "2026-09-05-mls-orl-sd",
+          "date": "2026-09-05",
+          "days_from_stub": 1,
+          "days_from_twin": 0,
+          "espn_event_id": null,
+          "start_time": null,
+          "created_at": "2026-09-14 16:14:04"
+        }
+      ],
+      "twin_start_time": "2026-09-05T23:30Z",
+      "twin_eastern_date": "2026-09-05",
+      "twin_date_is_eastern_date": true,
+      "stub_is_day_before_twin": true,
+      "stub_created_day": "2026-06-30",
+      "verdict": "no-other-game"
+    },
+    {
+      "stub": "2026-09-04-mls-rsl-lafc",
+      "twin": "MLS_2026-09-05_e761781",
+      "action": "DELETE",
+      "stub_date": "2026-09-04",
+      "twin_date": "2026-09-05",
+      "window": [
+        "2026-09-01",
+        "2026-09-07"
+      ],
+      "problems": [],
+      "others_with_id": [],
+      "others_without_id": [],
+      "twin_start_time": "2026-09-06T01:30Z",
+      "twin_eastern_date": "2026-09-05",
+      "twin_date_is_eastern_date": true,
+      "stub_is_day_before_twin": true,
+      "stub_created_day": "2026-06-30",
+      "verdict": "no-other-game"
+    },
+    {
+      "stub": "2026-09-04-mls-sea-rbny",
+      "twin": "MLS_2026-09-05_e761780",
+      "action": "FILL-THEN-DELETE",
+      "stub_date": "2026-09-04",
+      "twin_date": "2026-09-05",
+      "window": [
+        "2026-09-01",
+        "2026-09-07"
+      ],
+      "problems": [],
+      "others_with_id": [],
+      "others_without_id": [],
+      "twin_start_time": "2026-09-06T00:30Z",
+      "twin_eastern_date": "2026-09-05",
+      "twin_date_is_eastern_date": true,
+      "stub_is_day_before_twin": true,
+      "stub_created_day": "2026-06-30",
+      "verdict": "no-other-game"
+    },
+    {
+      "stub": "2026-09-04-mls-tor-chi",
+      "twin": "MLS_2026-09-05_e761776",
+      "action": "DELETE",
+      "stub_date": "2026-09-04",
+      "twin_date": "2026-09-05",
+      "window": [
+        "2026-09-01",
+        "2026-09-07"
+      ],
+      "problems": [],
+      "others_with_id": [],
+      "others_without_id": [
+        {
+          "table": "regular_season_games",
+          "id": "2026-09-05-mls-tor-chi",
+          "date": "2026-09-05",
+          "days_from_stub": 1,
+          "days_from_twin": 0,
+          "espn_event_id": null,
+          "start_time": null,
+          "created_at": "2026-09-14 16:14:04"
+        }
+      ],
+      "twin_start_time": "2026-09-05T23:30Z",
+      "twin_eastern_date": "2026-09-05",
+      "twin_date_is_eastern_date": true,
+      "stub_is_day_before_twin": true,
+      "stub_created_day": "2026-06-30",
+      "verdict": "no-other-game"
+    },
+    {
+      "stub": "2026-09-12-mls-chi-ne",
+      "twin": "MLS_2026-09-13_e761812",
+      "action": "DELETE",
+      "stub_date": "2026-09-12",
+      "twin_date": "2026-09-13",
+      "window": [
+        "2026-09-09",
+        "2026-09-15"
+      ],
+      "problems": [],
+      "others_with_id": [],
+      "others_without_id": [
+        {
+          "table": "regular_season_games",
+          "id": "2026-09-13-mls-chi-ne",
+          "date": "2026-09-13",
+          "days_from_stub": 1,
+          "days_from_twin": 0,
+          "espn_event_id": null,
+          "start_time": null,
+          "created_at": "2026-09-14 16:14:03"
+        }
+      ],
+      "twin_start_time": "2026-09-13T21:30Z",
+      "twin_eastern_date": "2026-09-13",
+      "twin_date_is_eastern_date": true,
+      "stub_is_day_before_twin": true,
+      "stub_created_day": "2026-06-30",
+      "verdict": "no-other-game"
+    },
+    {
+      "stub": "2026-09-18-mls-col-sea",
+      "twin": "MLS_2026-09-19_e761826",
+      "action": "DELETE",
+      "stub_date": "2026-09-18",
+      "twin_date": "2026-09-19",
+      "window": [
+        "2026-09-15",
+        "2026-09-21"
+      ],
+      "problems": [],
+      "others_with_id": [],
+      "others_without_id": [],
+      "twin_start_time": "2026-09-20T01:30Z",
+      "twin_eastern_date": "2026-09-19",
+      "twin_date_is_eastern_date": true,
+      "stub_is_day_before_twin": true,
+      "stub_created_day": "2026-06-30",
+      "verdict": "no-other-game"
+    },
+    {
+      "stub": "2026-09-18-mls-dal-atx",
+      "twin": "MLS_2026-09-19_e761822",
+      "action": "DELETE",
+      "stub_date": "2026-09-18",
+      "twin_date": "2026-09-19",
+      "window": [
+        "2026-09-15",
+        "2026-09-21"
+      ],
+      "problems": [],
+      "others_with_id": [],
+      "others_without_id": [],
+      "twin_start_time": "2026-09-20T00:30Z",
+      "twin_eastern_date": "2026-09-19",
+      "twin_date_is_eastern_date": true,
+      "stub_is_day_before_twin": true,
+      "stub_created_day": "2026-06-30",
+      "verdict": "no-other-game"
+    },
+    {
+      "stub": "2026-09-18-mls-hou-cin",
+      "twin": "MLS_2026-09-19_e761820",
+      "action": "DELETE",
+      "stub_date": "2026-09-18",
+      "twin_date": "2026-09-19",
+      "window": [
+        "2026-09-15",
+        "2026-09-21"
+      ],
+      "problems": [],
+      "others_with_id": [],
+      "others_without_id": [],
+      "twin_start_time": "2026-09-20T00:30Z",
+      "twin_eastern_date": "2026-09-19",
+      "twin_date_is_eastern_date": true,
+      "stub_is_day_before_twin": true,
+      "stub_created_day": "2026-06-30",
+      "verdict": "no-other-game"
+    },
+    {
+      "stub": "2026-09-18-mls-min-la",
+      "twin": "MLS_2026-09-19_e761821",
+      "action": "DELETE",
+      "stub_date": "2026-09-18",
+      "twin_date": "2026-09-19",
+      "window": [
+        "2026-09-15",
+        "2026-09-21"
+      ],
+      "problems": [],
+      "others_with_id": [],
+      "others_without_id": [],
+      "twin_start_time": "2026-09-20T00:30Z",
+      "twin_eastern_date": "2026-09-19",
+      "twin_date_is_eastern_date": true,
+      "stub_is_day_before_twin": true,
+      "stub_created_day": "2026-06-30",
+      "verdict": "no-other-game"
+    },
+    {
+      "stub": "2026-09-18-mls-nsh-chi",
+      "twin": "MLS_2026-09-19_e761827",
+      "action": "DELETE",
+      "stub_date": "2026-09-18",
+      "twin_date": "2026-09-19",
+      "window": [
+        "2026-09-15",
+        "2026-09-21"
+      ],
+      "problems": [],
+      "others_with_id": [],
+      "others_without_id": [],
+      "twin_start_time": "2026-09-20T01:30Z",
+      "twin_eastern_date": "2026-09-19",
+      "twin_date_is_eastern_date": true,
+      "stub_is_day_before_twin": true,
+      "stub_created_day": "2026-06-30",
+      "verdict": "no-other-game"
+    },
+    {
+      "stub": "2026-09-18-mls-por-atl",
+      "twin": "MLS_2026-09-19_e761828",
+      "action": "DELETE",
+      "stub_date": "2026-09-18",
+      "twin_date": "2026-09-19",
+      "window": [
+        "2026-09-15",
+        "2026-09-21"
+      ],
+      "problems": [],
+      "others_with_id": [],
+      "others_without_id": [],
+      "twin_start_time": "2026-09-20T02:30Z",
+      "twin_eastern_date": "2026-09-19",
+      "twin_date_is_eastern_date": true,
+      "stub_is_day_before_twin": true,
+      "stub_created_day": "2026-06-30",
+      "verdict": "no-other-game"
+    },
+    {
+      "stub": "2026-09-18-mls-rsl-van",
+      "twin": "MLS_2026-09-19_e761825",
+      "action": "DELETE",
+      "stub_date": "2026-09-18",
+      "twin_date": "2026-09-19",
+      "window": [
+        "2026-09-15",
+        "2026-09-21"
+      ],
+      "problems": [],
+      "others_with_id": [],
+      "others_without_id": [],
+      "twin_start_time": "2026-09-20T01:30Z",
+      "twin_eastern_date": "2026-09-19",
+      "twin_date_is_eastern_date": true,
+      "stub_is_day_before_twin": true,
+      "stub_created_day": "2026-06-30",
+      "verdict": "no-other-game"
+    },
+    {
+      "stub": "2026-09-18-mls-skc-phi",
+      "twin": "MLS_2026-09-19_e761823",
+      "action": "DELETE",
+      "stub_date": "2026-09-18",
+      "twin_date": "2026-09-19",
+      "window": [
+        "2026-09-15",
+        "2026-09-21"
+      ],
+      "problems": [],
+      "others_with_id": [],
+      "others_without_id": [],
+      "twin_start_time": "2026-09-20T00:30Z",
+      "twin_eastern_date": "2026-09-19",
+      "twin_date_is_eastern_date": true,
+      "stub_is_day_before_twin": true,
+      "stub_created_day": "2026-06-30",
+      "verdict": "no-other-game"
+    },
+    {
+      "stub": "2026-09-18-mls-stl-tor",
+      "twin": "MLS_2026-09-19_e761824",
+      "action": "DELETE",
+      "stub_date": "2026-09-18",
+      "twin_date": "2026-09-19",
+      "window": [
+        "2026-09-15",
+        "2026-09-21"
+      ],
+      "problems": [],
+      "others_with_id": [],
+      "others_without_id": [],
+      "twin_start_time": "2026-09-20T00:30Z",
+      "twin_eastern_date": "2026-09-19",
+      "twin_date_is_eastern_date": true,
+      "stub_is_day_before_twin": true,
+      "stub_created_day": "2026-06-30",
+      "verdict": "no-other-game"
+    },
+    {
+      "stub": "2026-10-24-mls-lafc-la",
+      "twin": "MLS_2026-10-25_e761904",
+      "action": "DELETE",
+      "stub_date": "2026-10-24",
+      "twin_date": "2026-10-25",
+      "window": [
+        "2026-10-21",
+        "2026-10-27"
+      ],
+      "problems": [],
+      "others_with_id": [],
+      "others_without_id": [],
+      "twin_start_time": "2026-10-26T01:00Z",
+      "twin_eastern_date": "2026-10-25",
+      "twin_date_is_eastern_date": true,
+      "stub_is_day_before_twin": true,
+      "stub_created_day": "2026-06-30",
+      "verdict": "no-other-game"
+    },
+    {
+      "stub": "2026-10-31-mls-lafc-min",
+      "twin": "MLS_2026-11-01_e761921",
+      "action": "DELETE",
+      "stub_date": "2026-10-31",
+      "twin_date": "2026-11-01",
+      "window": [
+        "2026-10-28",
+        "2026-11-03"
+      ],
+      "problems": [],
+      "others_with_id": [],
+      "others_without_id": [
+        {
+          "table": "regular_season_games",
+          "id": "2026-11-01-mls-lafc-min",
+          "date": "2026-11-01",
+          "days_from_stub": 1,
+          "days_from_twin": 0,
+          "espn_event_id": null,
+          "start_time": null,
+          "created_at": "2026-07-06 13:49:45"
+        }
+      ],
+      "twin_start_time": "2026-11-02T01:30Z",
+      "twin_eastern_date": "2026-11-01",
+      "twin_date_is_eastern_date": true,
+      "stub_is_day_before_twin": true,
+      "stub_created_day": "2026-06-30",
+      "verdict": "no-other-game"
+    },
+    {
+      "stub": "2026-10-31-mls-ne-mia",
+      "twin": "MLS_2026-11-01_e761932",
+      "action": "DELETE",
+      "stub_date": "2026-10-31",
+      "twin_date": "2026-11-01",
+      "window": [
+        "2026-10-28",
+        "2026-11-03"
+      ],
+      "problems": [],
+      "others_with_id": [],
+      "others_without_id": [],
+      "twin_start_time": "2026-11-02T00:00Z",
+      "twin_eastern_date": "2026-11-01",
+      "twin_date_is_eastern_date": true,
+      "stub_is_day_before_twin": true,
+      "stub_created_day": "2026-06-30",
+      "verdict": "no-other-game"
+    },
+    {
+      "stub": "2026-10-31-mls-nsh-rbny",
+      "twin": "MLS_2026-11-01_e761920",
+      "action": "DELETE",
+      "stub_date": "2026-10-31",
+      "twin_date": "2026-11-01",
+      "window": [
+        "2026-10-28",
+        "2026-11-03"
+      ],
+      "problems": [],
+      "others_with_id": [],
+      "others_without_id": [
+        {
+          "table": "regular_season_games",
+          "id": "2026-11-01-mls-nsh-rbny",
+          "date": "2026-11-01",
+          "days_from_stub": 1,
+          "days_from_twin": 0,
+          "espn_event_id": null,
+          "start_time": null,
+          "created_at": "2026-07-06 13:49:45"
+        }
+      ],
+      "twin_start_time": "2026-11-01T21:30Z",
+      "twin_eastern_date": "2026-11-01",
+      "twin_date_is_eastern_date": true,
+      "stub_is_day_before_twin": true,
+      "stub_created_day": "2026-06-30",
+      "verdict": "no-other-game"
+    },
+    {
+      "stub": "2026-10-31-mls-por-hou",
+      "twin": "MLS_2026-11-01_e761933",
+      "action": "DELETE",
+      "stub_date": "2026-10-31",
+      "twin_date": "2026-11-01",
+      "window": [
+        "2026-10-28",
+        "2026-11-03"
+      ],
+      "problems": [],
+      "others_with_id": [],
+      "others_without_id": [],
+      "twin_start_time": "2026-11-02T02:45Z",
+      "twin_eastern_date": "2026-11-01",
+      "twin_date_is_eastern_date": true,
+      "stub_is_day_before_twin": true,
+      "stub_created_day": "2026-06-30",
+      "verdict": "no-other-game"
+    }
+  ]
+}
