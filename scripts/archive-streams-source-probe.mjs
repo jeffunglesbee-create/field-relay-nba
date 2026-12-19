@@ -95,6 +95,9 @@ const run = async () => {
   }
   const fxIds = new Set(fixtures2.map((f) => String(f?.ID)));
   const geniusIds = new Map(fixtures2.map((f) => [String(f?.genius?.id), f]));
+  // printed to the run log ONLY, never written to the artifact (Rule 45): which distinct values the CFL list holds, so a human can see whether it states a territory
+  { const c = {}; for (const f of fixtures2) for (const n of (Array.isArray(f?.broadcasting_options) ? f.broadcasting_options : [])) c[n] = (c[n] ?? 0) + 1; console.log(`LOG ONLY, CFL broadcasting_options distinct values: ${JSON.stringify(c)}`);
+    const sa = {}; for (const f of fixtures2) { const v = f?.streaming_availability; if (typeof v === 'string' && v) sa[v] = (sa[v] ?? 0) + 1; } console.log(`LOG ONLY, CFL streaming_availability distinct values: ${JSON.stringify(sa)}`); }
   report.sources['echo.pims.cfl.ca fixtures'].more = {
     withLimitParams: { status: fx2.status, fixtureCount: fixtures2.length }, fixtureKeyTypes: shapeOf(fixtures2[0] ?? fixtures[0] ?? null),
     archiveCflRows: archiveCfl === null ? null : archiveCfl.length, archiveIdsEqualFixtureID: archiveCfl === null ? null : archiveCfl.filter((r) => fxIds.has(String(r.espn_event_id))).length,
