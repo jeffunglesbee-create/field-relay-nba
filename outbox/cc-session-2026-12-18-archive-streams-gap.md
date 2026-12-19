@@ -38,3 +38,7 @@ Section 8 of the gap CC-CMD (added by a parallel session, merged here) shows 4 o
 - Paging built, deployed and proven (section 8b of the gap CC-CMD): audit 0 truncated of 56; repair 1 extended, 2 already complete; 32 more BSD fills.
 - Task D (field-tonight): `outbox/cc-session-2026-12-19-picks-v3.md`.
 - Gates: the full `deploy.yml` sweep after the ratchet ran clean locally except three that need a runner or are red on a clean main (`check-handoff-current`, `--live` checks, the secret-needing date-keying guard).
+
+## 2026-12-19 (later): the placeholders and Squiggle
+- `resolveBundle:`: replaced by sourced listings on 54 rows (apply run 50435202457), decode tested at 44 of 54 and left off, 14 kept and accounted, 19 held back. Sections 5a and 8c.
+- Squiggle: read through the relay's own `/squiggle` route (the standing User-Agent; the contact is a Worker secret, reported unset on 2026-12-16; no address of mine was used): negative, no broadcaster field. The AFL rows' ids are Squiggle game ids, which is the useful fact: the id join is exact if a broadcaster source for AFL is ever found.
