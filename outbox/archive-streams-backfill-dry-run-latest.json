@@ -1,11 +1,11 @@
 {
- "generated_at": "2026-12-19T03:01:39.680Z",
+ "generated_at": "2026-12-19T14:43:34.127Z",
  "mode": "dry-run",
  "window": {
   "from": "2026-05-01",
   "to": "2026-12-17"
  },
- "coverage": "1803 of 1803 null-streams rows given a disposition; 0 without one; 0 write(s) attempted; 365 board read(s), 95 summary read(s), 222 BSD read(s)",
+ "coverage": "1749 of 1749 null-streams rows given a disposition; 0 without one; 0 write(s) attempted; 334 board read(s), 80 summary read(s), 220 BSD read(s)",
  "sumsToRowsAsked": true,
  "perLabel": {
   "AFL": {
@@ -20,49 +20,16 @@
     "heldBack:unscored-no-espn-id": 2
    }
   },
-  "EPL": {
-   "rows": 26,
-   "byDisposition": {
-    "would-fill:espn-board": 26
-   }
-  },
-  "Ligue 1": {
-   "rows": 21,
-   "byDisposition": {
-    "would-fill:bsd": 2,
-    "unfillable:espn-lists-none-and-bsd-lists-no-us-channel": 19
-   }
-  },
   "WNBA": {
-   "rows": 19,
+   "rows": 10,
    "byDisposition": {
-    "heldBack:unscored-no-espn-id": 10,
-    "would-fill:espn-summary": 4,
-    "would-fill:espn-board": 5
-   }
-  },
-  "MLS": {
-   "rows": 588,
-   "byDisposition": {
-    "would-fill:espn-board": 4,
-    "would-fill:espn-summary": 6,
-    "heldBack:unscored-no-espn-id": 465,
-    "unfillable:espn-event-not-found-board-or-summary": 5,
-    "unfillable:no-espn-id": 108
+    "heldBack:unscored-no-espn-id": 10
    }
   },
   "La Liga": {
-   "rows": 10,
+   "rows": 4,
    "byDisposition": {
-    "would-fill:espn-summary": 5,
-    "would-fill:espn-board": 1,
     "heldBack:unscored-no-espn-id": 4
-   }
-  },
-  "MLB": {
-   "rows": 1,
-   "byDisposition": {
-    "would-fill:espn-board": 1
    }
   },
   "golf": {
@@ -81,6 +48,14 @@
    "rows": 23,
    "byDisposition": {
     "unfillable:no-source-for-this-label": 23
+   }
+  },
+  "MLS": {
+   "rows": 578,
+   "byDisposition": {
+    "heldBack:unscored-no-espn-id": 465,
+    "unfillable:espn-event-not-found-board-or-summary": 5,
+    "unfillable:no-espn-id": 108
    }
   },
   "EFL Cup": {
@@ -126,6 +101,12 @@
    "rows": 47,
    "byDisposition": {
     "unfillable:espn-event-not-found-and-bsd-has-no-listing": 28,
+    "unfillable:espn-lists-none-and-bsd-lists-no-us-channel": 19
+   }
+  },
+  "Ligue 1": {
+   "rows": 19,
+   "byDisposition": {
     "unfillable:espn-lists-none-and-bsd-lists-no-us-channel": 19
    }
   },
@@ -182,20 +163,10 @@
    "ref": "docs/CC-CMD-2026-12-18-archive-streams-alternate-sources.md",
    "rowsLeft": 2
   },
-  "Ligue 1": {
-   "source": "none identified",
-   "ref": "docs/CC-CMD-2026-12-18-archive-streams-alternate-sources.md",
-   "rowsLeft": 19
-  },
   "WNBA": {
    "source": "none identified",
    "ref": "docs/CC-CMD-2026-12-18-archive-streams-alternate-sources.md",
    "rowsLeft": 10
-  },
-  "MLS": {
-   "source": "none identified",
-   "ref": "docs/CC-CMD-2026-12-18-mls-unscored-slate-rows.md (the unscored rows)",
-   "rowsLeft": 578
   },
   "La Liga": {
    "source": "none identified",
@@ -216,6 +187,11 @@
    "source": "none identified",
    "ref": "docs/CC-CMD-2026-12-18-archive-streams-alternate-sources.md",
    "rowsLeft": 23
+  },
+  "MLS": {
+   "source": "none identified",
+   "ref": "docs/CC-CMD-2026-12-18-mls-unscored-slate-rows.md (the unscored rows)",
+   "rowsLeft": 578
   },
   "EFL Cup": {
    "source": "Roku Golazo listings",
@@ -252,6 +228,11 @@
    "ref": "docs/CC-CMD-2026-12-18-archive-streams-alternate-sources.md",
    "rowsLeft": 47
   },
+  "Ligue 1": {
+   "source": "none identified",
+   "ref": "docs/CC-CMD-2026-12-18-archive-streams-alternate-sources.md",
+   "rowsLeft": 19
+  },
   "EFL Championship": {
    "source": "Roku Golazo listings",
    "ref": "field-tonight docs/CC-CMD-2026-12-01-efl-streaming-listings.md",
@@ -284,100 +265,27 @@
   }
  },
  "espnSummaryTopLevelKeys": [
-  "againstTheSpread",
-  "article",
   "boxscore",
   "broadcasts",
+  "commentary",
   "format",
   "gameInfo",
+  "hasOdds",
   "header",
-  "injuries",
+  "keyEvents",
+  "lastFiveGames",
   "leaders",
   "meta",
   "news",
   "odds",
   "pickcenter",
-  "plays",
+  "rosters",
   "seasonseries",
   "standings",
   "videos",
-  "wallclockAvailable",
-  "winprobability"
+  "wallclockAvailable"
  ],
- "bundleKeyTableCheck": {
-  "EPL_PEACOCK": {
-   "sourcedListing": 16,
-   "decodedLabelAmongThem": 13,
-   "notAmongThem": 3,
-   "noLabel": 0
-  },
-  "EPL_NBC": {
-   "sourcedListing": 2,
-   "decodedLabelAmongThem": 2,
-   "notAmongThem": 0,
-   "noLabel": 0
-  },
-  "EPL_USA": {
-   "sourcedListing": 8,
-   "decodedLabelAmongThem": 5,
-   "notAmongThem": 3,
-   "noLabel": 0
-  },
-  "LIGUE_1": {
-   "sourcedListing": 2,
-   "decodedLabelAmongThem": 0,
-   "notAmongThem": 2,
-   "noLabel": 0
-  },
-  "WNBA_USA": {
-   "sourcedListing": 2,
-   "decodedLabelAmongThem": 1,
-   "notAmongThem": 1,
-   "noLabel": 0
-  },
-  "WNBA_ION": {
-   "sourcedListing": 2,
-   "decodedLabelAmongThem": 2,
-   "notAmongThem": 0,
-   "noLabel": 0
-  },
-  "MLS_SOCCER": {
-   "sourcedListing": 10,
-   "decodedLabelAmongThem": 10,
-   "notAmongThem": 0,
-   "noLabel": 0
-  },
-  "LALIGA": {
-   "sourcedListing": 6,
-   "decodedLabelAmongThem": 6,
-   "notAmongThem": 0,
-   "noLabel": 0
-  },
-  "WNBA_NBC": {
-   "sourcedListing": 3,
-   "decodedLabelAmongThem": 2,
-   "notAmongThem": 1,
-   "noLabel": 0
-  },
-  "MLB_ESPN": {
-   "sourcedListing": 1,
-   "decodedLabelAmongThem": 1,
-   "notAmongThem": 0,
-   "noLabel": 0
-  },
-  "WNBA_NBCSN": {
-   "sourcedListing": 1,
-   "decodedLabelAmongThem": 1,
-   "notAmongThem": 0,
-   "noLabel": 0
-  },
-  "WNBA_PRIME": {
-   "sourcedListing": 1,
-   "decodedLabelAmongThem": 1,
-   "notAmongThem": 0,
-   "noLabel": 0
-  }
- },
+ "bundleKeyTableCheck": {},
  "afterApply": null,
  "rows": [
   {
@@ -477,46 +385,6 @@
    "detail": "unscored-no-espn-id"
   },
   {
-   "id": "2026-05-09-epl-liverp-chelse",
-   "tbl": "regular_season_games",
-   "label": "EPL",
-   "date": "2026-05-09",
-   "kind": "would-fill",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-09-epl-sunder-manche",
-   "tbl": "regular_season_games",
-   "label": "EPL",
-   "date": "2026-05-09",
-   "kind": "would-fill",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-09-epl-bright-wolver",
-   "tbl": "regular_season_games",
-   "label": "EPL",
-   "date": "2026-05-09",
-   "kind": "would-fill",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-09-epl-fulham-afcbo",
-   "tbl": "regular_season_games",
-   "label": "EPL",
-   "date": "2026-05-09",
-   "kind": "would-fill",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-09-epl-manche-brentf",
-   "tbl": "regular_season_games",
-   "label": "EPL",
-   "date": "2026-05-09",
-   "kind": "would-fill",
-   "detail": "espn-board"
-  },
-  {
    "id": "AFL_2026-05-09_northmelbourne_sydney",
    "tbl": "regular_season_games",
    "label": "AFL",
@@ -549,38 +417,6 @@
    "detail": "espn-event-not-found-board-or-summary"
   },
   {
-   "id": "2026-05-10-epl-burnle-aston",
-   "tbl": "regular_season_games",
-   "label": "EPL",
-   "date": "2026-05-10",
-   "kind": "would-fill",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-10-epl-crysta-everto",
-   "tbl": "regular_season_games",
-   "label": "EPL",
-   "date": "2026-05-10",
-   "kind": "would-fill",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-10-epl-nottin-newcas",
-   "tbl": "regular_season_games",
-   "label": "EPL",
-   "date": "2026-05-10",
-   "kind": "would-fill",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-10-epl-westh-arsena",
-   "tbl": "regular_season_games",
-   "label": "EPL",
-   "date": "2026-05-10",
-   "kind": "would-fill",
-   "detail": "espn-board"
-  },
-  {
    "id": "AFL_2026-05-10_melbourne_westcoast",
    "tbl": "regular_season_games",
    "label": "AFL",
@@ -603,30 +439,6 @@
    "date": "2026-05-11",
    "kind": "heldBack",
    "detail": "unscored-no-espn-id"
-  },
-  {
-   "id": "2026-05-13-epl-manche-crysta",
-   "tbl": "regular_season_games",
-   "label": "EPL",
-   "date": "2026-05-13",
-   "kind": "would-fill",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-13-ligue1-brest-strasb",
-   "tbl": "regular_season_games",
-   "label": "Ligue 1",
-   "date": "2026-05-13",
-   "kind": "would-fill",
-   "detail": "bsd"
-  },
-  {
-   "id": "2026-05-13-ligue1-lens-paris",
-   "tbl": "regular_season_games",
-   "label": "Ligue 1",
-   "date": "2026-05-13",
-   "kind": "would-fill",
-   "detail": "bsd"
   },
   {
    "id": "AFL_2026-05-14_brisbanelions_geelong",
@@ -677,54 +489,6 @@
    "detail": "espn-event-not-found-board-or-summary"
   },
   {
-   "id": "2026-05-17-epl-manche-nottin",
-   "tbl": "regular_season_games",
-   "label": "EPL",
-   "date": "2026-05-17",
-   "kind": "would-fill",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-17-epl-brentf-crysta",
-   "tbl": "regular_season_games",
-   "label": "EPL",
-   "date": "2026-05-17",
-   "kind": "would-fill",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-17-epl-everto-sunder",
-   "tbl": "regular_season_games",
-   "label": "EPL",
-   "date": "2026-05-17",
-   "kind": "would-fill",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-17-epl-leeds-bright",
-   "tbl": "regular_season_games",
-   "label": "EPL",
-   "date": "2026-05-17",
-   "kind": "would-fill",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-17-epl-wolver-fulham",
-   "tbl": "regular_season_games",
-   "label": "EPL",
-   "date": "2026-05-17",
-   "kind": "would-fill",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-17-epl-newcas-westh",
-   "tbl": "regular_season_games",
-   "label": "EPL",
-   "date": "2026-05-17",
-   "kind": "would-fill",
-   "detail": "espn-board"
-  },
-  {
    "id": "AFL_2026-05-17_essendon_fremantle",
    "tbl": "regular_season_games",
    "label": "AFL",
@@ -765,14 +529,6 @@
    "detail": "unscored-no-espn-id"
   },
   {
-   "id": "2026-05-20-wnba-toront-phoeni",
-   "tbl": "regular_season_games",
-   "label": "WNBA",
-   "date": "2026-05-20",
-   "kind": "would-fill",
-   "detail": "espn-summary"
-  },
-  {
    "id": "AFL_2026-05-21_hawthorn_adelaide",
    "tbl": "regular_season_games",
    "label": "AFL",
@@ -797,14 +553,6 @@
    "detail": "unscored-no-espn-id"
   },
   {
-   "id": "2026-05-22-wnba-connec-seattl",
-   "tbl": "regular_season_games",
-   "label": "WNBA",
-   "date": "2026-05-22",
-   "kind": "would-fill",
-   "detail": "espn-board"
-  },
-  {
    "id": "AFL_2026-05-22_richmond_essendon",
    "tbl": "regular_season_games",
    "label": "AFL",
@@ -819,38 +567,6 @@
    "date": "2026-05-22",
    "kind": "unfillable",
    "detail": "espn-event-not-found-board-or-summary"
-  },
-  {
-   "id": "2026-05-23-mls-stlo-austin",
-   "tbl": "regular_season_games",
-   "label": "MLS",
-   "date": "2026-05-23",
-   "kind": "would-fill",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-23-mls-minnes-reals",
-   "tbl": "regular_season_games",
-   "label": "MLS",
-   "date": "2026-05-23",
-   "kind": "would-fill",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-23-mls-charlo-newen",
-   "tbl": "regular_season_games",
-   "label": "MLS",
-   "date": "2026-05-23",
-   "kind": "would-fill",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-23-mls-fccin-orland",
-   "tbl": "regular_season_games",
-   "label": "MLS",
-   "date": "2026-05-23",
-   "kind": "would-fill",
-   "detail": "espn-board"
   },
   {
    "id": "2026-05-23-wnba-golden-newyo",
@@ -917,174 +633,6 @@
    "detail": "espn-event-not-found-board-or-summary"
   },
   {
-   "id": "2026-05-24-mls-portla-sanjo",
-   "tbl": "regular_season_games",
-   "label": "MLS",
-   "date": "2026-05-24",
-   "kind": "would-fill",
-   "detail": "espn-summary"
-  },
-  {
-   "id": "2026-05-24-mls-sandi-vancou",
-   "tbl": "regular_season_games",
-   "label": "MLS",
-   "date": "2026-05-24",
-   "kind": "would-fill",
-   "detail": "espn-summary"
-  },
-  {
-   "id": "2026-05-24-mls-chicag-toront",
-   "tbl": "regular_season_games",
-   "label": "MLS",
-   "date": "2026-05-24",
-   "kind": "would-fill",
-   "detail": "espn-summary"
-  },
-  {
-   "id": "2026-05-24-mls-nashvi-newyo",
-   "tbl": "regular_season_games",
-   "label": "MLS",
-   "date": "2026-05-24",
-   "kind": "would-fill",
-   "detail": "espn-summary"
-  },
-  {
-   "id": "2026-05-24-mls-sporti-redbu",
-   "tbl": "regular_season_games",
-   "label": "MLS",
-   "date": "2026-05-24",
-   "kind": "would-fill",
-   "detail": "espn-summary"
-  },
-  {
-   "id": "2026-05-24-mls-lagal-housto",
-   "tbl": "regular_season_games",
-   "label": "MLS",
-   "date": "2026-05-24",
-   "kind": "would-fill",
-   "detail": "espn-summary"
-  },
-  {
-   "id": "2026-05-24-epl-bright-manche",
-   "tbl": "regular_season_games",
-   "label": "EPL",
-   "date": "2026-05-24",
-   "kind": "would-fill",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-24-epl-burnle-wolver",
-   "tbl": "regular_season_games",
-   "label": "EPL",
-   "date": "2026-05-24",
-   "kind": "would-fill",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-24-epl-crysta-arsena",
-   "tbl": "regular_season_games",
-   "label": "EPL",
-   "date": "2026-05-24",
-   "kind": "would-fill",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-24-epl-fulham-newcas",
-   "tbl": "regular_season_games",
-   "label": "EPL",
-   "date": "2026-05-24",
-   "kind": "would-fill",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-24-epl-liverp-brentf",
-   "tbl": "regular_season_games",
-   "label": "EPL",
-   "date": "2026-05-24",
-   "kind": "would-fill",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-24-epl-manche-aston",
-   "tbl": "regular_season_games",
-   "label": "EPL",
-   "date": "2026-05-24",
-   "kind": "would-fill",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-24-epl-nottin-afcbo",
-   "tbl": "regular_season_games",
-   "label": "EPL",
-   "date": "2026-05-24",
-   "kind": "would-fill",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-24-epl-sunder-chelse",
-   "tbl": "regular_season_games",
-   "label": "EPL",
-   "date": "2026-05-24",
-   "kind": "would-fill",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-24-epl-totten-everto",
-   "tbl": "regular_season_games",
-   "label": "EPL",
-   "date": "2026-05-24",
-   "kind": "would-fill",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-24-epl-westh-leeds",
-   "tbl": "regular_season_games",
-   "label": "EPL",
-   "date": "2026-05-24",
-   "kind": "would-fill",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-24-laliga-girona-elche",
-   "tbl": "regular_season_games",
-   "label": "La Liga",
-   "date": "2026-05-24",
-   "kind": "would-fill",
-   "detail": "espn-summary"
-  },
-  {
-   "id": "2026-05-24-laliga-mallor-realo",
-   "tbl": "regular_season_games",
-   "label": "La Liga",
-   "date": "2026-05-24",
-   "kind": "would-fill",
-   "detail": "espn-summary"
-  },
-  {
-   "id": "2026-05-24-laliga-villar-atleti",
-   "tbl": "regular_season_games",
-   "label": "La Liga",
-   "date": "2026-05-24",
-   "kind": "would-fill",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-24-laliga-valenc-barcel",
-   "tbl": "regular_season_games",
-   "label": "La Liga",
-   "date": "2026-05-24",
-   "kind": "would-fill",
-   "detail": "espn-summary"
-  },
-  {
-   "id": "2026-05-24-laliga-realm-athlet",
-   "tbl": "regular_season_games",
-   "label": "La Liga",
-   "date": "2026-05-24",
-   "kind": "would-fill",
-   "detail": "espn-summary"
-  },
-  {
    "id": "2026-05-24-laliga-reals-getafe",
    "tbl": "regular_season_games",
    "label": "La Liga",
@@ -1117,30 +665,6 @@
    "detail": "unscored-no-espn-id"
   },
   {
-   "id": "2026-05-24-laliga-realb-levant",
-   "tbl": "regular_season_games",
-   "label": "La Liga",
-   "date": "2026-05-24",
-   "kind": "would-fill",
-   "detail": "espn-summary"
-  },
-  {
-   "id": "2026-05-24-wnba-losan-lasve",
-   "tbl": "regular_season_games",
-   "label": "WNBA",
-   "date": "2026-05-24",
-   "kind": "would-fill",
-   "detail": "espn-summary"
-  },
-  {
-   "id": "2026-05-24-wnba-dallas-newyo",
-   "tbl": "regular_season_games",
-   "label": "WNBA",
-   "date": "2026-05-24",
-   "kind": "would-fill",
-   "detail": "espn-board"
-  },
-  {
    "id": "AFL_2026-05-24_greaterwesternsydney_brisbanelions",
    "tbl": "regular_season_games",
    "label": "AFL",
@@ -1157,30 +681,6 @@
    "detail": "espn-event-not-found-board-or-summary"
   },
   {
-   "id": "2026-05-25-mlb-kansas-newyo",
-   "tbl": "regular_season_games",
-   "label": "MLB",
-   "date": "2026-05-25",
-   "kind": "would-fill",
-   "detail": "espn-board"
-  },
-  {
-   "id": "2026-05-26-wnba-newyo-portla",
-   "tbl": "regular_season_games",
-   "label": "WNBA",
-   "date": "2026-05-26",
-   "kind": "would-fill",
-   "detail": "espn-summary"
-  },
-  {
-   "id": "2026-05-27-wnba-newyo-phoeni",
-   "tbl": "regular_season_games",
-   "label": "WNBA",
-   "date": "2026-05-27",
-   "kind": "would-fill",
-   "detail": "espn-board"
-  },
-  {
    "id": "2026-05-28-wnba-minnes-atlant",
    "tbl": "regular_season_games",
    "label": "WNBA",
@@ -1195,22 +695,6 @@
    "date": "2026-05-28",
    "kind": "unfillable",
    "detail": "espn-event-not-found-board-or-summary"
-  },
-  {
-   "id": "2026-05-29-wnba-golden-indian",
-   "tbl": "regular_season_games",
-   "label": "WNBA",
-   "date": "2026-05-29",
-   "kind": "would-fill",
-   "detail": "espn-summary"
-  },
-  {
-   "id": "2026-05-29-wnba-newyo-phoeni",
-   "tbl": "regular_season_games",
-   "label": "WNBA",
-   "date": "2026-05-29",
-   "kind": "would-fill",
-   "detail": "espn-board"
   },
   {
    "id": "AFL_2026-05-29_carlton_geelong",
@@ -1251,14 +735,6 @@
    "date": "2026-05-31",
    "kind": "heldBack",
    "detail": "unscored-no-espn-id"
-  },
-  {
-   "id": "2026-05-31-wnba-golden-lasve",
-   "tbl": "regular_season_games",
-   "label": "WNBA",
-   "date": "2026-05-31",
-   "kind": "would-fill",
-   "detail": "espn-board"
   },
   {
    "id": "AFL_2026-05-31_melbourne_greaterwesternsydney",
