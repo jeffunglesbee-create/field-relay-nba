@@ -1,0 +1,65 @@
+name: Apply the cross-date stub history repoint-then-delete (the 21 day-before stubs held for an odds_history row whose twin lacks nothing)
+
+# Dispatch-only. docs/CC-CMD-2026-09-13-archive-duplicate-rows.md, section "Found 2026-12-19". The owner said "Yes" to BUILDING the step that deletes the 21 stubs, dated the day BEFORE
+# their twin, that the plan held for exactly one odds_history row and whose twin already holds both odds blobs (record outbox/cross-date-stub-plan-2026-12-19T16-03-45-313Z.json), and
+# repoints their history rows to the twin. Running apply writes to and deletes from the production archive: dispatch it only after the owner says so.
+#   mode=plan   reads and validates every one of the 21 against the live archive (the planner's verdict with the odds_history reference set aside, the audited odds_history row, its
+#               orientation, its capture time against the twin's kickoff and its vendor start against the twin's start_time, the progress rows, this tier's evidence), prints how many
+#               hours before kickoff each row was captured, writes the full-row backup (stubs, twins and their odds_history rows), writes nothing else.
+#   mode=apply  the same validation, then per pair: for the 16 pairs whose twin has no history row of its own, one UPDATE that moves the stub's row to the twin (exactly 1 row), a read-back;
+#               then one guarded DELETE of the stub (exactly 1 row), a read-back. The 5 pairs whose twin already holds its own post-kickoff row are only deleted: their row stays where it is.
+#               Then the MLS count and every odds_history row. Needs confirm_count=21. A run that dies half way is finished by running it again.
+# scripts/apply-cross-date-stub-history-repoint-delete.mjs refuses (exit 1, nothing written) if a single one of the 21 is no longer what the plan said. The backup is written before the first
+# write and committed below even when the run fails. change_log is not written by this step.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'plan (read only) or apply (move rows and delete)'
+        required: true
+        default: 'plan'
+        type: choice
+        options:
+          - plan
+          - apply
+      confirm_count:
+        description: 'apply only: type 21'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      RELAY_SHARED_SECRET: ${{ secrets.RELAY_SHARED_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: The script can still refuse (self-test against a real SQLite, then its mutation harness)
+        run: |
+          node scripts/apply-cross-date-stub-history-repoint-delete.mjs --self-test
+          node scripts/mutate-apply-cross-date-stub-history-repoint-delete.mjs
+      - name: Run
+        env:
+          MODE: ${{ inputs.mode }}
+          CONFIRM: ${{ inputs.confirm_count }}
+        run: |
+          if [ "$MODE" = "apply" ]; then
+            node scripts/apply-cross-date-stub-history-repoint-delete.mjs --apply --confirm-count "$CONFIRM"
+          else
+            node scripts/apply-cross-date-stub-history-repoint-delete.mjs --plan
+          fi
+      - name: Commit the backup and the result
+        if: always()
+        run: |
+          PROBE_AUTHOR_NAME="FIELD CI" \
+          PROBE_AUTHOR_EMAIL="claude@field.dev" \
+          PROBE_PATHS='outbox/apply-cross-date-stub-history-repoint-delete-*' \
+          bash scripts/probe-commit-retry.sh "archive: cross-date stub history repoint-then-delete (${{ inputs.mode }})"
