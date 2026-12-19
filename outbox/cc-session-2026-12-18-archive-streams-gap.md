@@ -42,3 +42,6 @@ Section 8 of the gap CC-CMD (added by a parallel session, merged here) shows 4 o
 ## 2026-12-19 (later): the placeholders and Squiggle
 - `resolveBundle:`: replaced by sourced listings on 54 rows (apply run 50435202457), decode tested at 44 of 54 and left off, 33 kept and accounted (14 with a named reason, 19 held back). Sections 5a and 8c.
 - Squiggle: read through the relay's own `/squiggle` route (the standing User-Agent; the contact is a Worker secret, reported unset on 2026-12-16; no address of mine was used): negative, no broadcaster field. The AFL rows' ids are Squiggle game ids, which is the useful fact: the id join is exact if a broadcaster source for AFL is ever found.
+
+## 2026-12-19 (latest): Squiggle read with the supplied contact
+Owner supplied `claude@field.dev` as the contact. Squiggle read directly (run 50439491596): games 218 and tips 218, HTTP 200, no broadcast-like key with a value; all 138 AFL archive rows are Squiggle game ids. Negative as a broadcaster source. The relay's Worker secret `SQUIGGLE_CONTACT` is still unset (check 14, `outbox/staged-verification-20261219T034605Z.json`): setting it is the owner's step (dashboard or `wrangler secret put`), not done here.
