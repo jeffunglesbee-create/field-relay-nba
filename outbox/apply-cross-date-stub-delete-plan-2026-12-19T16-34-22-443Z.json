@@ -1,0 +1,20 @@
+{
+  "ts": "2026-12-19T16:34:28.055Z",
+  "code": 0,
+  "lines": [
+    "approved: 140 stubs (140 distinct twins) from outbox/cross-date-stub-plan-2026-12-19T16-03-45-313Z.json; live plan rows read: 235; live DELETE after-utc rows NOT in the record, left alone: 0",
+    "rows in other tables that name the 140 stubs (game_id), before: briefs 0, odds_history 0, game_thread_notes 0, change_log 140",
+    "MLS rows in regular_season_games: 755; 140 stubs and 140 twins read whole and written to outbox/apply-cross-date-stub-delete-backup-plan-2026-12-19T16-34-22-443Z.json",
+    "plan only: 140 approved stubs validated against the live archive; nothing was written"
+  ],
+  "mode": "plan",
+  "applied": false,
+  "refsBefore": {
+    "briefs": 0,
+    "odds_history": 0,
+    "game_thread_notes": 0,
+    "change_log": 140
+  },
+  "sportBefore": 755,
+  "extras": 0
+}
