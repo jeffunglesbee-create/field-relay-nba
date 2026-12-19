@@ -1,0 +1,44 @@
+name: Read cross-date stubs
+
+# Dispatch-only, read-only (SELECT through /d1/execute). For one sport label: how many archive rows with no ESPN event id (a "stub") are the same match as an ESPN-id row dated
+# on another day, and is that day the UTC day of the twin's kickoff? Prints its coverage (stubs examined, twins examined, twins with a start_time) and every cross-date pair
+# (scripts/read-cross-date-stubs.mjs). Written for docs/CC-CMD-2026-09-13-archive-duplicate-rows.md, section "Found 2026-12-19": the same-slate collision census cannot see
+# a pair that spans two dates, and three pairs read by hand all carried the UTC day. This reads every one. It writes nothing to the archive.
+# A census is not a pass or a fail: the step is red only when the read itself fails.
+
+on:
+  workflow_dispatch:
+    inputs:
+      sport:
+        description: 'Sport label, exactly as stored (e.g. MLS)'
+        required: true
+        default: 'MLS'
+
+permissions:
+  contents: write
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: The reader can still fail (self-test, then its mutation harness)
+        run: |
+          node scripts/read-cross-date-stubs.mjs --self-test
+          node scripts/mutate-read-cross-date-stubs.mjs
+      - name: Read the archive
+        env:
+          RELAY_SHARED_SECRET: ${{ secrets.RELAY_SHARED_SECRET }}
+          SPORT: ${{ inputs.sport }}
+        run: node scripts/read-cross-date-stubs.mjs --sport "$SPORT"
+      - name: Commit the reading
+        if: always()
+        run: |
+          PROBE_AUTHOR_NAME="FIELD CI" \
+          PROBE_AUTHOR_EMAIL="claude@field.dev" \
+          PROBE_PATHS='outbox/cross-date-stubs-*.json' \
+          bash scripts/probe-commit-retry.sh "probe: cross-date stubs"
