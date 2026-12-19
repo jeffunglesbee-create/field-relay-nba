@@ -1,5 +1,14 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-19 (cross-date archive stubs counted: 235 of the 460 MLS stubs that have a twin are on another date, 160 of them on the twin's UTC kickoff day) — read-only reader built and run, nothing written to the archive
+
+**Session doc:** outbox/cc-session-2026-12-19-cross-date-stubs.md (the premises tested, the reader, the counts with their denominators, what is not shown) · **Branch:** main · `scripts/`, `.github/workflows/`, `docs/` and `outbox/`, no `src/**`, so no Worker deploy.
+
+- **Read:** `read-cross-date-stubs` run 50500783351: 728 MLS stubs against 339 ESPN-id rows (318 with a start_time); same-day 225, cross-date-utc 160, cross-date-adjacent 75, no-twin 256, placeholder 12. The finding and its correction are in `docs/CC-CMD-2026-09-13-archive-duplicate-rows.md`, section "Found 2026-12-19".
+- **Corrected:** this session's earlier statement that a stub's date is the UTC kickoff day (3 pairs) holds for 160 of 160 stubs dated after their twin and fails as a rule: 71 stubs are dated a day before it, 62 of them created 2026-06-30.
+- **Not shown:** the writer's source (outside this repository); the 9 postseason stubs dated a day before; the reason 251 postseason stubs have no twin; how the page rendered any cross-date stub beyond the 2026-12-19 final.
+- **Relay contract (Rule 65):** none changed. **Client consumer:** none. **Integration status:** reader VERIFIED on live data.
+
 ## SESSION CLOSE-OUT — 2026-12-19 (Carabao Cup capture: the live proof is in) — 4 of 4 archived Cup matches (2026-12-15 to 12-17) are in R2 under `bsd/eflcup/` with incidents and stats; the census reads `eventsPerSlug.eflcup` 4; the 2026-11-26 staged row is verified
 
 **Session doc:** outbox/cc-session-2026-11-26-carabao-cup-capture.md (Part 2; spec `docs/CC-CMD-2026-08-08-efl-carabao-cup-coverage.md`, "Addendum 2026-11-26", the staged section) · **Branch:** main · docs and outbox only, no `src/**`, so no Worker deploy.
