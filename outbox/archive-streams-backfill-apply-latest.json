@@ -1,23 +1,23 @@
 {
- "generated_at": "2026-12-18T23:02:23.985Z",
+ "generated_at": "2026-12-19T00:31:57.173Z",
  "mode": "apply",
  "window": {
   "from": "2026-05-01",
   "to": "2026-12-17"
  },
- "coverage": "1846 of 1846 null-streams rows given a disposition; 0 without one; 38 write(s) attempted; 326 board read(s), 44 summary read(s), 252 BSD read(s)",
+ "coverage": "1808 of 1808 null-streams rows given a disposition; 0 without one; 60 write(s) attempted; 355 board read(s), 81 summary read(s), 252 BSD read(s)",
  "sumsToRowsAsked": true,
  "perLabel": {
   "AFL": {
    "rows": 74,
    "byDisposition": {
-    "unfillable:no-source-for-this-label": 74
+    "unfillable:espn-event-not-found-board-or-summary": 74
    }
   },
   "CFL": {
    "rows": 53,
    "byDisposition": {
-    "unfillable:no-source-for-this-label": 53
+    "filled:cfl-fixtures": 53
    }
   },
   "golf": {
@@ -44,7 +44,7 @@
     "heldBack:unscored-no-espn-id": 465,
     "unfillable:espn-event-not-found-board-or-summary": 5,
     "unfillable:no-espn-id": 108,
-    "unfillable:espn-lists-none-and-bsd-lists-no-us-channel": 14
+    "unfillable:bsd-first-page-only": 14
    }
   },
   "EFL Cup": {
@@ -76,7 +76,8 @@
   "UEFA Champions League Qualifying": {
    "rows": 10,
    "byDisposition": {
-    "unfillable:espn-lists-none-and-bsd-lists-no-us-channel": 10
+    "unfillable:espn-lists-none-and-bsd-lists-no-us-channel": 8,
+    "unfillable:bsd-first-page-only": 2
    }
   },
   "UEFA Europa League Qualifying": {
@@ -96,7 +97,8 @@
   "Ligue 1": {
    "rows": 35,
    "byDisposition": {
-    "unfillable:espn-lists-none-and-bsd-lists-no-us-channel": 35
+    "unfillable:bsd-first-page-only": 21,
+    "unfillable:espn-lists-none-and-bsd-lists-no-us-channel": 14
    }
   },
   "EFL Championship": {
@@ -107,10 +109,9 @@
    }
   },
   "NHL": {
-   "rows": 51,
+   "rows": 13,
    "byDisposition": {
-    "unfillable:espn-lists-none": 13,
-    "filled:nhl-landing": 38
+    "unfillable:espn-lists-none": 13
    }
   },
   "NBA": {
@@ -122,7 +123,8 @@
   "CFB": {
    "rows": 7,
    "byDisposition": {
-    "unfillable:no-source-for-this-label": 7
+    "filled:espn-board": 6,
+    "filled:espn-summary": 1
    }
   },
   "FA Cup": {
@@ -146,14 +148,9 @@
  },
  "nextSource": {
   "AFL": {
-   "source": "none identified",
+   "source": "UNTESTED candidate: aflapi, which the relay already reads, if it lists broadcasters",
    "ref": "docs/CC-CMD-2026-12-18-archive-streams-alternate-sources.md",
    "rowsLeft": 74
-  },
-  "CFL": {
-   "source": "none identified",
-   "ref": "docs/CC-CMD-2026-12-18-archive-streams-alternate-sources.md",
-   "rowsLeft": 53
   },
   "golf": {
    "source": "none needed: an individual-competitor event, never a pick",
@@ -221,19 +218,14 @@
    "rowsLeft": 88
   },
   "NHL": {
-   "source": "NHL's own landing document (api-web.nhle.com), already read by src/gio-nhl.js",
-   "ref": "this build, tier 2b",
+   "source": "NHL's landing document (tier 2b) needs NHL's own game id; these rows carry ESPN's, so there is no id to ask it with",
+   "ref": "docs/CC-CMD-2026-12-18-archive-streams-alternate-sources.md",
    "rowsLeft": 13
   },
   "NBA": {
-   "source": "none identified",
+   "source": "UNTESTED candidate: the NBA's own schedule document, if it lists broadcasters per game",
    "ref": "docs/CC-CMD-2026-12-18-archive-streams-alternate-sources.md",
    "rowsLeft": 52
-  },
-  "CFB": {
-   "source": "none identified",
-   "ref": "docs/CC-CMD-2026-12-18-archive-streams-alternate-sources.md",
-   "rowsLeft": 7
   },
   "FA Cup": {
    "source": "none identified",
@@ -276,8 +268,6 @@
   "nullRowsByLabel": {
    "AFL": 74,
    "AFLW": 1,
-   "CFB": 7,
-   "CFL": 53,
    "EFL Championship": 88,
    "EFL Cup": 38,
    "EFL League One": 218,
@@ -305,7 +295,7 @@
    "label": "AFL",
    "date": "2026-05-01",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-01_adelaide_portadelaide",
@@ -313,7 +303,7 @@
    "label": "AFL",
    "date": "2026-05-01",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-02_essendon_brisbanelions",
@@ -321,7 +311,7 @@
    "label": "AFL",
    "date": "2026-05-02",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-02_westcoast_richmond",
@@ -329,7 +319,7 @@
    "label": "AFL",
    "date": "2026-05-02",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-02_geelong_northmelbourne",
@@ -337,7 +327,7 @@
    "label": "AFL",
    "date": "2026-05-02",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-02_carlton_stkilda",
@@ -345,7 +335,7 @@
    "label": "AFL",
    "date": "2026-05-02",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-03_sydney_melbourne",
@@ -353,7 +343,7 @@
    "label": "AFL",
    "date": "2026-05-03",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-03_goldcoast_greaterwesternsydney",
@@ -361,7 +351,7 @@
    "label": "AFL",
    "date": "2026-05-03",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-07_fremantle_hawthorn",
@@ -369,7 +359,7 @@
    "label": "AFL",
    "date": "2026-05-07",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-08_brisbanelions_carlton",
@@ -377,7 +367,7 @@
    "label": "AFL",
    "date": "2026-05-08",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-08_portadelaide_westernbulldogs",
@@ -385,7 +375,7 @@
    "label": "AFL",
    "date": "2026-05-08",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-09_northmelbourne_sydney",
@@ -393,7 +383,7 @@
    "label": "AFL",
    "date": "2026-05-09",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-09_greaterwesternsydney_essendon",
@@ -401,7 +391,7 @@
    "label": "AFL",
    "date": "2026-05-09",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-09_goldcoast_stkilda",
@@ -409,7 +399,7 @@
    "label": "AFL",
    "date": "2026-05-09",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-09_geelong_collingwood",
@@ -417,7 +407,7 @@
    "label": "AFL",
    "date": "2026-05-09",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-10_melbourne_westcoast",
@@ -425,7 +415,7 @@
    "label": "AFL",
    "date": "2026-05-10",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-10_richmond_adelaide",
@@ -433,7 +423,7 @@
    "label": "AFL",
    "date": "2026-05-10",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-14_brisbanelions_geelong",
@@ -441,7 +431,7 @@
    "label": "AFL",
    "date": "2026-05-14",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-15_sydney_collingwood",
@@ -449,7 +439,7 @@
    "label": "AFL",
    "date": "2026-05-15",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-15_goldcoast_portadelaide",
@@ -457,7 +447,7 @@
    "label": "AFL",
    "date": "2026-05-15",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-16_adelaide_northmelbourne",
@@ -465,7 +455,7 @@
    "label": "AFL",
    "date": "2026-05-16",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-16_melbourne_hawthorn",
@@ -473,7 +463,7 @@
    "label": "AFL",
    "date": "2026-05-16",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-16_carlton_westernbulldogs",
@@ -481,7 +471,7 @@
    "label": "AFL",
    "date": "2026-05-16",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-17_essendon_fremantle",
@@ -489,7 +479,7 @@
    "label": "AFL",
    "date": "2026-05-17",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-17_stkilda_richmond",
@@ -497,7 +487,7 @@
    "label": "AFL",
    "date": "2026-05-17",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-17_westcoast_greaterwesternsydney",
@@ -505,7 +495,7 @@
    "label": "AFL",
    "date": "2026-05-17",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-21_hawthorn_adelaide",
@@ -513,7 +503,7 @@
    "label": "AFL",
    "date": "2026-05-21",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-22_richmond_essendon",
@@ -521,7 +511,7 @@
    "label": "AFL",
    "date": "2026-05-22",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-22_fremantle_stkilda",
@@ -529,7 +519,7 @@
    "label": "AFL",
    "date": "2026-05-22",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-23_northmelbourne_goldcoast",
@@ -537,7 +527,7 @@
    "label": "AFL",
    "date": "2026-05-23",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-23_geelong_sydney",
@@ -545,7 +535,7 @@
    "label": "AFL",
    "date": "2026-05-23",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-23_collingwood_westcoast",
@@ -553,7 +543,7 @@
    "label": "AFL",
    "date": "2026-05-23",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-23_portadelaide_carlton",
@@ -561,7 +551,7 @@
    "label": "AFL",
    "date": "2026-05-23",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-24_greaterwesternsydney_brisbanelions",
@@ -569,7 +559,7 @@
    "label": "AFL",
    "date": "2026-05-24",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-24_westernbulldogs_melbourne",
@@ -577,7 +567,7 @@
    "label": "AFL",
    "date": "2026-05-24",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-28_stkilda_hawthorn",
@@ -585,7 +575,7 @@
    "label": "AFL",
    "date": "2026-05-28",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-29_carlton_geelong",
@@ -593,7 +583,7 @@
    "label": "AFL",
    "date": "2026-05-29",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-30_sydney_richmond",
@@ -601,7 +591,7 @@
    "label": "AFL",
    "date": "2026-05-30",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-30_brisbanelions_fremantle",
@@ -609,7 +599,7 @@
    "label": "AFL",
    "date": "2026-05-30",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-30_westernbulldogs_collingwood",
@@ -617,7 +607,7 @@
    "label": "AFL",
    "date": "2026-05-30",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-31_melbourne_greaterwesternsydney",
@@ -625,7 +615,7 @@
    "label": "AFL",
    "date": "2026-05-31",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-05-31_westcoast_essendon",
@@ -633,7 +623,7 @@
    "label": "AFL",
    "date": "2026-05-31",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-06-04_adelaide_geelong",
@@ -641,7 +631,7 @@
    "label": "AFL",
    "date": "2026-06-04",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-06-05_hawthorn_westernbulldogs",
@@ -649,15 +639,15 @@
    "label": "AFL",
    "date": "2026-06-05",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "CFL_2026-06-05_calgarystampeders_winnipegbluebombers",
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-06-05",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "AFL_2026-06-06_northmelbourne_fremantle",
@@ -665,7 +655,7 @@
    "label": "AFL",
    "date": "2026-06-06",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-06-06_goldcoast_brisbanelions",
@@ -673,7 +663,7 @@
    "label": "AFL",
    "date": "2026-06-06",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-06-06_westcoast_portadelaide",
@@ -681,15 +671,15 @@
    "label": "AFL",
    "date": "2026-06-06",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "CFL_2026-06-06_ottawaredblacks_edmontonelks",
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-06-06",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "AFL_2026-06-07_sydney_stkilda",
@@ -697,7 +687,7 @@
    "label": "AFL",
    "date": "2026-06-07",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-06-07_essendon_carlton",
@@ -705,7 +695,7 @@
    "label": "AFL",
    "date": "2026-06-07",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-06-08_collingwood_melbourne",
@@ -713,7 +703,7 @@
    "label": "AFL",
    "date": "2026-06-08",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-06-11_westernbulldogs_adelaide",
@@ -721,7 +711,7 @@
    "label": "AFL",
    "date": "2026-06-11",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-06-12_geelong_goldcoast",
@@ -729,7 +719,7 @@
    "label": "AFL",
    "date": "2026-06-12",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-06-13_melbourne_essendon",
@@ -737,7 +727,7 @@
    "label": "AFL",
    "date": "2026-06-13",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-06-13_northmelbourne_westcoast",
@@ -745,7 +735,7 @@
    "label": "AFL",
    "date": "2026-06-13",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-06-13_portadelaide_sydney",
@@ -753,7 +743,7 @@
    "label": "AFL",
    "date": "2026-06-13",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-06-14_richmond_brisbanelions",
@@ -761,7 +751,7 @@
    "label": "AFL",
    "date": "2026-06-14",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-06-14_stkilda_greaterwesternsydney",
@@ -769,7 +759,7 @@
    "label": "AFL",
    "date": "2026-06-14",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-06-18_fremantle_geelong",
@@ -777,7 +767,7 @@
    "label": "AFL",
    "date": "2026-06-18",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "golf_2026-06-19_usopen_r2",
@@ -793,7 +783,7 @@
    "label": "AFL",
    "date": "2026-06-19",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "golf_2026-06-20_usopen_r2",
@@ -825,7 +815,7 @@
    "label": "AFL",
    "date": "2026-06-20",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-06-20_greaterwesternsydney_carlton",
@@ -833,7 +823,7 @@
    "label": "AFL",
    "date": "2026-06-20",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-06-20_collingwood_portadelaide",
@@ -841,7 +831,7 @@
    "label": "AFL",
    "date": "2026-06-20",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "golf_2026-06-21_usopen_r3",
@@ -865,7 +855,7 @@
    "label": "AFL",
    "date": "2026-06-21",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-06-21_stkilda_westernbulldogs",
@@ -873,7 +863,7 @@
    "label": "AFL",
    "date": "2026-06-21",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "golf_2026-06-22_usopen_r4",
@@ -897,7 +887,7 @@
    "label": "AFL",
    "date": "2026-06-25",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "golf_2026-06-26_travelerschampionship_r1",
@@ -929,7 +919,7 @@
    "label": "AFL",
    "date": "2026-06-26",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "golf_2026-06-27_travelerschampionship_r3",
@@ -945,7 +935,7 @@
    "label": "AFL",
    "date": "2026-06-27",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-06-27_collingwood_richmond",
@@ -953,7 +943,7 @@
    "label": "AFL",
    "date": "2026-06-27",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-06-27_portadelaide_adelaide",
@@ -961,7 +951,7 @@
    "label": "AFL",
    "date": "2026-06-27",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-06-28_northmelbourne_essendon",
@@ -969,7 +959,7 @@
    "label": "AFL",
    "date": "2026-06-28",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-06-28_fremantle_goldcoast",
@@ -977,7 +967,7 @@
    "label": "AFL",
    "date": "2026-06-28",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "golf_2026-06-29_travelerschampionship_r5",
@@ -1025,7 +1015,7 @@
    "label": "AFL",
    "date": "2026-07-02",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "PGA Tour_2026-07-03_src401811954",
@@ -1049,7 +1039,7 @@
    "label": "AFL",
    "date": "2026-07-03",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "AFL_2026-07-03_westcoast_adelaide",
@@ -1057,7 +1047,7 @@
    "label": "AFL",
    "date": "2026-07-03",
    "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "detail": "espn-event-not-found-board-or-summary"
   },
   {
    "id": "golf_2026-07-04_johndeereclassic_r2",
@@ -1928,8 +1918,8 @@
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-08-07",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "EFL Cup_2026-08-08_cambridge_barnet",
@@ -2136,16 +2126,16 @@
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-08-08",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "CFL_2026-08-08_bclions_hamiltontigercats",
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-08-08",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "2026-08-08-mls-ne-hou",
@@ -2176,8 +2166,8 @@
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-08-13",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "golf_2026-08-14_fedexstjudechampionship_r2",
@@ -2192,8 +2182,8 @@
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-08-14",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "2026-08-15-mls-sea-van",
@@ -2248,16 +2238,16 @@
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-08-15",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "CFL_2026-08-15_hamiltontigercats_saskatchewanroughriders",
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-08-15",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "2026-08-15-mls-atl-rbny",
@@ -3096,8 +3086,8 @@
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-08-20",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "EFL League One_2026-08-20_e401880903",
@@ -3113,7 +3103,7 @@
    "label": "Ligue 1",
    "date": "2026-08-21",
    "kind": "unfillable",
-   "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
+   "detail": "bsd-first-page-only"
   },
   {
    "id": "golf_2026-08-21_bmwchampionship_r1",
@@ -3136,8 +3126,8 @@
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-08-21",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "2026-08-22-mls-ne-nyc",
@@ -3177,7 +3167,7 @@
    "label": "Ligue 1",
    "date": "2026-08-22",
    "kind": "unfillable",
-   "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
+   "detail": "bsd-first-page-only"
   },
   {
    "id": "golf_2026-08-22_bmwchampionship_r2",
@@ -3192,8 +3182,8 @@
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-08-22",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "2026-08-22-mls-rbny-chi",
@@ -3529,7 +3519,7 @@
    "label": "Ligue 1",
    "date": "2026-08-23",
    "kind": "unfillable",
-   "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
+   "detail": "bsd-first-page-only"
   },
   {
    "id": "golf_2026-08-23_bmwchampionship_r3",
@@ -3552,8 +3542,8 @@
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-08-23",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "2026-08-23-mls-ne-nyc",
@@ -3713,7 +3703,7 @@
    "label": "UEFA Champions League Qualifying",
    "date": "2026-08-26",
    "kind": "unfillable",
-   "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
+   "detail": "bsd-first-page-only"
   },
   {
    "id": "UEFA Champions League Qualifying_2026-08-26_lyon_fenerbahce",
@@ -3721,7 +3711,7 @@
    "label": "UEFA Champions League Qualifying",
    "date": "2026-08-26",
    "kind": "unfillable",
-   "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
+   "detail": "bsd-first-page-only"
   },
   {
    "id": "UEFA Champions League Qualifying_2026-08-26_nkcelje_sbratislava",
@@ -4016,8 +4006,8 @@
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-08-28",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "2026-08-29-mls-stl-dal",
@@ -4065,7 +4055,7 @@
    "label": "Ligue 1",
    "date": "2026-08-29",
    "kind": "unfillable",
-   "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
+   "detail": "bsd-first-page-only"
   },
   {
    "id": "wnba_2026-08-29_newyorkliberty_chicagosky",
@@ -4080,16 +4070,16 @@
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-08-29",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "CFL_2026-08-29_saskatchewanroughriders_torontoargonauts",
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-08-29",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "2026-08-29-mls-rbny-phi",
@@ -4409,7 +4399,7 @@
    "label": "Ligue 1",
    "date": "2026-08-30",
    "kind": "unfillable",
-   "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
+   "detail": "bsd-first-page-only"
   },
   {
    "id": "Ligue 1_2026-08-30_rennes_lemans",
@@ -4425,7 +4415,7 @@
    "label": "Ligue 1",
    "date": "2026-08-30",
    "kind": "unfillable",
-   "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
+   "detail": "bsd-first-page-only"
   },
   {
    "id": "golf_2026-08-30_tourchampionship_r4",
@@ -4456,8 +4446,8 @@
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-08-30",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "2026-08-30-mls-stl-dal",
@@ -4745,7 +4735,7 @@
    "label": "Ligue 1",
    "date": "2026-09-03",
    "kind": "unfillable",
-   "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
+   "detail": "bsd-first-page-only"
   },
   {
    "id": "2026-09-04-mls-van-stl",
@@ -4865,7 +4855,7 @@
    "label": "Ligue 1",
    "date": "2026-09-04",
    "kind": "unfillable",
-   "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
+   "detail": "bsd-first-page-only"
   },
   {
    "id": "Ligue 1_2026-09-04_e401876469",
@@ -4873,15 +4863,15 @@
    "label": "Ligue 1",
    "date": "2026-09-04",
    "kind": "unfillable",
-   "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
+   "detail": "bsd-first-page-only"
   },
   {
    "id": "CFL_2026-09-04_e13419724",
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-09-04",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "2026-09-04-mls-nyc-nsh",
@@ -4897,7 +4887,7 @@
    "label": "Ligue 1",
    "date": "2026-09-05",
    "kind": "unfillable",
-   "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
+   "detail": "bsd-first-page-only"
   },
   {
    "id": "2026-09-05-mls-tor-chi",
@@ -5241,15 +5231,15 @@
    "label": "Ligue 1",
    "date": "2026-09-06",
    "kind": "unfillable",
-   "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
+   "detail": "bsd-first-page-only"
   },
   {
    "id": "CFL_2026-09-06_e13419725",
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-09-06",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "2026-09-06-mls-mia-atl",
@@ -5264,16 +5254,16 @@
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-09-07",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "CFL_2026-09-07_e13419727",
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-09-07",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "EFL League One_2026-09-07_e401880872",
@@ -5529,7 +5519,7 @@
    "label": "Ligue 1",
    "date": "2026-09-12",
    "kind": "unfillable",
-   "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
+   "detail": "bsd-first-page-only"
   },
   {
    "id": "Ligue 1_2026-09-12_e401876464",
@@ -5553,39 +5543,39 @@
    "label": "Ligue 1",
    "date": "2026-09-12",
    "kind": "unfillable",
-   "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
+   "detail": "bsd-first-page-only"
   },
   {
    "id": "CFL_2026-09-12_e13419728",
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-09-12",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "CFL_2026-09-12_e13419729",
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-09-12",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "CFL_2026-09-12_e13419730",
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-09-12",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "CFL_2026-09-12_e13419731",
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-09-12",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "2026-09-12-mls-orl-tor",
@@ -5913,7 +5903,7 @@
    "label": "Ligue 1",
    "date": "2026-09-13",
    "kind": "unfillable",
-   "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
+   "detail": "bsd-first-page-only"
   },
   {
    "id": "Ligue 1_2026-09-13_e401876465",
@@ -5921,7 +5911,7 @@
    "label": "Ligue 1",
    "date": "2026-09-13",
    "kind": "unfillable",
-   "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
+   "detail": "bsd-first-page-only"
   },
   {
    "id": "2026-09-13-mls-van-atx",
@@ -6161,7 +6151,7 @@
    "label": "Ligue 1",
    "date": "2026-09-18",
    "kind": "unfillable",
-   "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
+   "detail": "bsd-first-page-only"
   },
   {
    "id": "golf_2026-09-18_biltmorechampionshipasheville_r2",
@@ -6176,8 +6166,8 @@
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-09-18",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "2026-09-19-mls-sj-lafc",
@@ -6256,16 +6246,16 @@
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-09-19",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "CFL_2026-09-19_e13419734",
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-09-19",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "EFL Championship_2026-09-19_e401880253",
@@ -6896,16 +6886,16 @@
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-09-25",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "CFL_2026-09-25_e13419736",
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-09-25",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "2026-09-26-mls-van-dc",
@@ -7056,16 +7046,16 @@
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-09-26",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "CFL_2026-09-26_e13419738",
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-09-26",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "EFL League One_2026-09-26_e401880837",
@@ -7336,16 +7326,16 @@
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-10-02",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "CFL_2026-10-02_e13419740",
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-10-02",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "golf_2026-10-03_bankofutahchampionship_r2",
@@ -7376,16 +7366,16 @@
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-10-03",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "CFL_2026-10-03_e13419742",
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-10-03",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "EFL League One_2026-10-03_e401880822",
@@ -7713,15 +7703,15 @@
    "label": "Ligue 1",
    "date": "2026-10-09",
    "kind": "unfillable",
-   "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
+   "detail": "bsd-first-page-only"
   },
   {
    "id": "CFB_2026-10-09_e401858487",
    "tbl": "regular_season_games",
    "label": "CFB",
    "date": "2026-10-09",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "espn-board"
   },
   {
    "id": "golf_2026-10-09_baycurrentclassic_r2",
@@ -7744,8 +7734,8 @@
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-10-09",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "PGA Tour_2026-10-09_e401850916",
@@ -7760,8 +7750,8 @@
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-10-09",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "2026-10-10-mls-stl-la",
@@ -7896,8 +7886,8 @@
    "tbl": "regular_season_games",
    "label": "CFB",
    "date": "2026-10-10",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "espn-board"
   },
   {
    "id": "golf_2026-10-10_baycurrentclassic_r3",
@@ -7920,8 +7910,8 @@
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-10-10",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "PGA Tour_2026-10-10_e401850916",
@@ -8200,8 +8190,8 @@
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-10-12",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "PGA Tour_2026-10-12_e401850916",
@@ -8504,16 +8494,16 @@
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-10-16",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "CFL_2026-10-16_e13419748",
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-10-16",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "2026-10-17-mls-nyc-lafc",
@@ -8648,8 +8638,8 @@
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-10-17",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "wnba_2026-10-17_e401918305",
@@ -8664,8 +8654,8 @@
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-10-17",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "EFL Championship_2026-10-17_e401880215",
@@ -8969,7 +8959,7 @@
    "label": "Ligue 1",
    "date": "2026-10-18",
    "kind": "unfillable",
-   "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
+   "detail": "bsd-first-page-only"
   },
   {
    "id": "EFL League One_2026-10-20_e401880790",
@@ -9208,16 +9198,16 @@
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-10-23",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "CFL_2026-10-23_e13419752",
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-10-23",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "2026-10-24-mls-lafc-la",
@@ -9364,28 +9354,20 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "nhl_2026-10-24_e2026020168",
-   "tbl": "regular_season_games",
-   "label": "NHL",
-   "date": "2026-10-24",
-   "kind": "filled",
-   "detail": "nhl-landing"
-  },
-  {
    "id": "CFL_2026-10-24_e13419753",
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-10-24",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "CFL_2026-10-24_e13419754",
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-10-24",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "EFL Championship_2026-10-24_e401880200",
@@ -9668,14 +9650,6 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "nhl_2026-10-25_e2026020180",
-   "tbl": "regular_season_games",
-   "label": "NHL",
-   "date": "2026-10-25",
-   "kind": "filled",
-   "detail": "nhl-landing"
-  },
-  {
    "id": "2026-10-26-mls-lafc-la",
    "tbl": "regular_season_games",
    "label": "MLS",
@@ -9697,7 +9671,7 @@
    "label": "Ligue 1",
    "date": "2026-10-26",
    "kind": "unfillable",
-   "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
+   "detail": "bsd-first-page-only"
   },
   {
    "id": "golf_2026-10-26_butterfieldbermudachampionship_r4",
@@ -10172,52 +10146,20 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "nhl_2026-10-31_e2026020218",
-   "tbl": "regular_season_games",
-   "label": "NHL",
-   "date": "2026-10-31",
-   "kind": "filled",
-   "detail": "nhl-landing"
-  },
-  {
-   "id": "nhl_2026-10-31_e2026020217",
-   "tbl": "regular_season_games",
-   "label": "NHL",
-   "date": "2026-10-31",
-   "kind": "filled",
-   "detail": "nhl-landing"
-  },
-  {
    "id": "CFL_2026-10-31_e14617290",
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-10-31",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
-  },
-  {
-   "id": "nhl_2026-10-31_e2026020220",
-   "tbl": "regular_season_games",
-   "label": "NHL",
-   "date": "2026-10-31",
    "kind": "filled",
-   "detail": "nhl-landing"
-  },
-  {
-   "id": "nhl_2026-10-31_e2026020219",
-   "tbl": "regular_season_games",
-   "label": "NHL",
-   "date": "2026-10-31",
-   "kind": "filled",
-   "detail": "nhl-landing"
+   "detail": "cfl-fixtures"
   },
   {
    "id": "CFL_2026-10-31_e14617316",
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-10-31",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "EFL Championship_2026-10-31_e401880191",
@@ -10482,14 +10424,6 @@
    "date": "2026-11-01",
    "kind": "unfillable",
    "detail": "no-source-for-this-label"
-  },
-  {
-   "id": "nhl_2026-11-01_e2026020227",
-   "tbl": "regular_season_games",
-   "label": "NHL",
-   "date": "2026-11-01",
-   "kind": "filled",
-   "detail": "nhl-landing"
   },
   {
    "id": "EFL League One_2026-11-01_e401880758",
@@ -11036,36 +10970,20 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "nhl_2026-11-07_e2026020265",
-   "tbl": "regular_season_games",
-   "label": "NHL",
-   "date": "2026-11-07",
-   "kind": "filled",
-   "detail": "nhl-landing"
-  },
-  {
-   "id": "nhl_2026-11-07_e2026020266",
-   "tbl": "regular_season_games",
-   "label": "NHL",
-   "date": "2026-11-07",
-   "kind": "filled",
-   "detail": "nhl-landing"
-  },
-  {
    "id": "CFL_2026-11-07_e13463064",
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-11-07",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "CFL_2026-11-07_e13463065",
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-11-07",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "EFL Championship_2026-11-07_e401880169",
@@ -11122,14 +11040,6 @@
    "date": "2026-11-08",
    "kind": "unfillable",
    "detail": "no-source-for-this-label"
-  },
-  {
-   "id": "nhl_2026-11-08_e2026020277",
-   "tbl": "regular_season_games",
-   "label": "NHL",
-   "date": "2026-11-08",
-   "kind": "filled",
-   "detail": "nhl-landing"
   },
   {
    "id": "golf_2026-11-08_worldwidetechnologychampionship_r5",
@@ -11332,14 +11242,6 @@
    "detail": "espn-lists-none"
   },
   {
-   "id": "nhl_2026-11-12_e2026020309",
-   "tbl": "regular_season_games",
-   "label": "NHL",
-   "date": "2026-11-12",
-   "kind": "filled",
-   "detail": "nhl-landing"
-  },
-  {
    "id": "NBA_2026-11-13_e401909299",
    "tbl": "regular_season_games",
    "label": "NBA",
@@ -11368,24 +11270,24 @@
    "tbl": "regular_season_games",
    "label": "CFB",
    "date": "2026-11-14",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "espn-board"
   },
   {
    "id": "CFB_2026-11-14_e401856886",
    "tbl": "regular_season_games",
    "label": "CFB",
    "date": "2026-11-14",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "espn-board"
   },
   {
    "id": "CFB_2026-11-14_e401856857",
    "tbl": "regular_season_games",
    "label": "CFB",
    "date": "2026-11-14",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "espn-board"
   },
   {
    "id": "golf_2026-11-14_austinchampionshippresbycompliancesolutions_r2",
@@ -11402,22 +11304,6 @@
    "date": "2026-11-14",
    "kind": "unfillable",
    "detail": "no-source-for-this-label"
-  },
-  {
-   "id": "nhl_2026-11-14_e2026020321",
-   "tbl": "regular_season_games",
-   "label": "NHL",
-   "date": "2026-11-14",
-   "kind": "filled",
-   "detail": "nhl-landing"
-  },
-  {
-   "id": "nhl_2026-11-14_e2026020312",
-   "tbl": "regular_season_games",
-   "label": "NHL",
-   "date": "2026-11-14",
-   "kind": "filled",
-   "detail": "nhl-landing"
   },
   {
    "id": "EFL League One_2026-11-14_e401880754",
@@ -11560,8 +11446,8 @@
    "tbl": "regular_season_games",
    "label": "CFB",
    "date": "2026-11-15",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "espn-board"
   },
   {
    "id": "golf_2026-11-15_austinchampionshippresbycompliancesolutions_r4",
@@ -11576,8 +11462,8 @@
    "tbl": "regular_season_games",
    "label": "CFL",
    "date": "2026-11-15",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "cfl-fixtures"
   },
   {
    "id": "NBA_2026-11-16_e401909998",
@@ -11649,7 +11535,7 @@
    "label": "Ligue 1",
    "date": "2026-11-20",
    "kind": "unfillable",
-   "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
+   "detail": "bsd-first-page-only"
   },
   {
    "id": "golf_2026-11-20_thersmclassic_r1",
@@ -11682,22 +11568,6 @@
    "date": "2026-11-21",
    "kind": "unfillable",
    "detail": "no-source-for-this-label"
-  },
-  {
-   "id": "nhl_2026-11-21_e2026020359",
-   "tbl": "regular_season_games",
-   "label": "NHL",
-   "date": "2026-11-21",
-   "kind": "filled",
-   "detail": "nhl-landing"
-  },
-  {
-   "id": "nhl_2026-11-21_e2026020360",
-   "tbl": "regular_season_games",
-   "label": "NHL",
-   "date": "2026-11-21",
-   "kind": "filled",
-   "detail": "nhl-landing"
   },
   {
    "id": "EFL Championship_2026-11-21_e401880153",
@@ -11948,14 +11818,6 @@
    "detail": "espn-lists-none"
   },
   {
-   "id": "nhl_2026-11-22_e2026020373",
-   "tbl": "regular_season_games",
-   "label": "NHL",
-   "date": "2026-11-22",
-   "kind": "filled",
-   "detail": "nhl-landing"
-  },
-  {
    "id": "golf_2026-11-22_thersmclassic_r3",
    "tbl": "regular_season_games",
    "label": "golf",
@@ -12188,76 +12050,12 @@
    "detail": "espn-lists-none"
   },
   {
-   "id": "nhl_2026-11-27_e2026020400",
-   "tbl": "regular_season_games",
-   "label": "NHL",
-   "date": "2026-11-27",
-   "kind": "filled",
-   "detail": "nhl-landing"
-  },
-  {
-   "id": "nhl_2026-11-27_e2026020403",
-   "tbl": "regular_season_games",
-   "label": "NHL",
-   "date": "2026-11-27",
-   "kind": "filled",
-   "detail": "nhl-landing"
-  },
-  {
-   "id": "nhl_2026-11-27_e2026020407",
-   "tbl": "regular_season_games",
-   "label": "NHL",
-   "date": "2026-11-27",
-   "kind": "filled",
-   "detail": "nhl-landing"
-  },
-  {
-   "id": "nhl_2026-11-27_e2026020404",
-   "tbl": "regular_season_games",
-   "label": "NHL",
-   "date": "2026-11-27",
-   "kind": "filled",
-   "detail": "nhl-landing"
-  },
-  {
-   "id": "nhl_2026-11-27_e2026020405",
-   "tbl": "regular_season_games",
-   "label": "NHL",
-   "date": "2026-11-27",
-   "kind": "filled",
-   "detail": "nhl-landing"
-  },
-  {
-   "id": "nhl_2026-11-27_e2026020406",
-   "tbl": "regular_season_games",
-   "label": "NHL",
-   "date": "2026-11-27",
-   "kind": "filled",
-   "detail": "nhl-landing"
-  },
-  {
-   "id": "nhl_2026-11-27_e2026020410",
-   "tbl": "regular_season_games",
-   "label": "NHL",
-   "date": "2026-11-27",
-   "kind": "filled",
-   "detail": "nhl-landing"
-  },
-  {
-   "id": "nhl_2026-11-27_e2026020408",
-   "tbl": "regular_season_games",
-   "label": "NHL",
-   "date": "2026-11-27",
-   "kind": "filled",
-   "detail": "nhl-landing"
-  },
-  {
    "id": "Ligue 1_2026-11-28_e401876387",
    "tbl": "regular_season_games",
    "label": "Ligue 1",
    "date": "2026-11-28",
    "kind": "unfillable",
-   "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
+   "detail": "bsd-first-page-only"
   },
   {
    "id": "EFL Championship_2026-11-28_e401880135",
@@ -12476,14 +12274,6 @@
    "detail": "espn-lists-none"
   },
   {
-   "id": "nhl_2026-11-28_e2026020415",
-   "tbl": "regular_season_games",
-   "label": "NHL",
-   "date": "2026-11-28",
-   "kind": "filled",
-   "detail": "nhl-landing"
-  },
-  {
    "id": "NBA_2026-11-29_e401910055",
    "tbl": "regular_season_games",
    "label": "NBA",
@@ -12506,14 +12296,6 @@
    "date": "2026-11-29",
    "kind": "unfillable",
    "detail": "espn-lists-none"
-  },
-  {
-   "id": "nhl_2026-11-29_e2026020428",
-   "tbl": "regular_season_games",
-   "label": "NHL",
-   "date": "2026-11-29",
-   "kind": "filled",
-   "detail": "nhl-landing"
   },
   {
    "id": "NBA_2026-11-30_e401910062",
@@ -12964,52 +12746,12 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "nhl_2026-12-05_e2026020465",
-   "tbl": "regular_season_games",
-   "label": "NHL",
-   "date": "2026-12-05",
-   "kind": "filled",
-   "detail": "nhl-landing"
-  },
-  {
-   "id": "nhl_2026-12-05_e2026020464",
-   "tbl": "regular_season_games",
-   "label": "NHL",
-   "date": "2026-12-05",
-   "kind": "filled",
-   "detail": "nhl-landing"
-  },
-  {
-   "id": "nhl_2026-12-05_e2026020466",
-   "tbl": "regular_season_games",
-   "label": "NHL",
-   "date": "2026-12-05",
-   "kind": "filled",
-   "detail": "nhl-landing"
-  },
-  {
    "id": "golf_2026-12-05_heroworldchallenge_r3",
    "tbl": "regular_season_games",
    "label": "golf",
    "date": "2026-12-05",
    "kind": "unfillable",
    "detail": "no-source-for-this-label"
-  },
-  {
-   "id": "nhl_2026-12-05_e2026020467",
-   "tbl": "regular_season_games",
-   "label": "NHL",
-   "date": "2026-12-05",
-   "kind": "filled",
-   "detail": "nhl-landing"
-  },
-  {
-   "id": "nhl_2026-12-05_e2026020468",
-   "tbl": "regular_season_games",
-   "label": "NHL",
-   "date": "2026-12-05",
-   "kind": "filled",
-   "detail": "nhl-landing"
   },
   {
    "id": "NBA_2026-12-06_e401937102",
@@ -13034,14 +12776,6 @@
    "date": "2026-12-06",
    "kind": "unfillable",
    "detail": "no-source-for-this-label"
-  },
-  {
-   "id": "nhl_2026-12-06_e2026020476",
-   "tbl": "regular_season_games",
-   "label": "NHL",
-   "date": "2026-12-06",
-   "kind": "filled",
-   "detail": "nhl-landing"
   },
   {
    "id": "golf_2026-12-07_heroworldchallenge_r4",
@@ -13492,22 +13226,6 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "nhl_2026-12-12_e2026020515",
-   "tbl": "regular_season_games",
-   "label": "NHL",
-   "date": "2026-12-12",
-   "kind": "filled",
-   "detail": "nhl-landing"
-  },
-  {
-   "id": "nhl_2026-12-12_e2026020514",
-   "tbl": "regular_season_games",
-   "label": "NHL",
-   "date": "2026-12-12",
-   "kind": "filled",
-   "detail": "nhl-landing"
-  },
-  {
    "id": "golf_2026-12-12_pgatourqschoolpresentedbykornferry_r3",
    "tbl": "regular_season_games",
    "label": "golf",
@@ -13516,28 +13234,12 @@
    "detail": "no-source-for-this-label"
   },
   {
-   "id": "nhl_2026-12-12_e2026020517",
-   "tbl": "regular_season_games",
-   "label": "NHL",
-   "date": "2026-12-12",
-   "kind": "filled",
-   "detail": "nhl-landing"
-  },
-  {
-   "id": "nhl_2026-12-12_e2026020516",
-   "tbl": "regular_season_games",
-   "label": "NHL",
-   "date": "2026-12-12",
-   "kind": "filled",
-   "detail": "nhl-landing"
-  },
-  {
    "id": "CFB_2026-12-12_e401874421",
    "tbl": "regular_season_games",
    "label": "CFB",
    "date": "2026-12-12",
-   "kind": "unfillable",
-   "detail": "no-source-for-this-label"
+   "kind": "filled",
+   "detail": "espn-summary"
   },
   {
    "id": "golf_2026-12-13_pgatourqschoolpresentedbykornferry_r3",
@@ -13554,14 +13256,6 @@
    "date": "2026-12-13",
    "kind": "unfillable",
    "detail": "espn-lists-none"
-  },
-  {
-   "id": "nhl_2026-12-13_e2026020527",
-   "tbl": "regular_season_games",
-   "label": "NHL",
-   "date": "2026-12-13",
-   "kind": "filled",
-   "detail": "nhl-landing"
   },
   {
    "id": "golf_2026-12-13_pgatourqschoolpresentedbykornferry_r4",
@@ -13602,14 +13296,6 @@
    "date": "2026-12-14",
    "kind": "unfillable",
    "detail": "espn-lists-none"
-  },
-  {
-   "id": "nhl_2026-12-14_e2026020531",
-   "tbl": "regular_season_games",
-   "label": "NHL",
-   "date": "2026-12-14",
-   "kind": "filled",
-   "detail": "nhl-landing"
   },
   {
    "id": "EFL League One_2026-12-15_e401880825",
@@ -14721,7 +14407,7 @@
    "label": "MLS",
    "date": "2026-11-20",
    "kind": "unfillable",
-   "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
+   "detail": "bsd-first-page-only"
   },
   {
    "id": "MLS_MLS-COM-000002_WC-01_wildcardmatches_2026-11-20",
@@ -14729,7 +14415,7 @@
    "label": "MLS",
    "date": "2026-11-20",
    "kind": "unfillable",
-   "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
+   "detail": "bsd-first-page-only"
   },
   {
    "id": "MLS_MLS-COM-000002_R16-08_roundonebestof3series_2026-11-21",
@@ -14737,7 +14423,7 @@
    "label": "MLS",
    "date": "2026-11-21",
    "kind": "unfillable",
-   "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
+   "detail": "bsd-first-page-only"
   },
   {
    "id": "MLS_MLS-COM-000002_R16-04_roundonebestof3series_2026-11-21",
@@ -14745,7 +14431,7 @@
    "label": "MLS",
    "date": "2026-11-21",
    "kind": "unfillable",
-   "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
+   "detail": "bsd-first-page-only"
   },
   {
    "id": "MLS_MLS-COM-000002_R16-06_roundonebestof3series_2026-11-22",
@@ -14753,7 +14439,7 @@
    "label": "MLS",
    "date": "2026-11-22",
    "kind": "unfillable",
-   "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
+   "detail": "bsd-first-page-only"
   },
   {
    "id": "MLS_MLS-COM-000002_R16-01_roundonebestof3series_2026-11-23",
@@ -14761,7 +14447,7 @@
    "label": "MLS",
    "date": "2026-11-23",
    "kind": "unfillable",
-   "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
+   "detail": "bsd-first-page-only"
   },
   {
    "id": "MLS_MLS-COM-000002_R16-03_roundonebestof3series_2026-11-24",
@@ -14769,7 +14455,7 @@
    "label": "MLS",
    "date": "2026-11-24",
    "kind": "unfillable",
-   "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
+   "detail": "bsd-first-page-only"
   },
   {
    "id": "MLS_MLS-COM-000002_R16-06_roundonebestof3series_2026-11-25",
@@ -14809,7 +14495,7 @@
    "label": "MLS",
    "date": "2026-11-25",
    "kind": "unfillable",
-   "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
+   "detail": "bsd-first-page-only"
   },
   {
    "id": "MLS_MLS-COM-000002_R16-03_roundonebestof3series_2026-11-25",
@@ -15025,7 +14711,7 @@
    "label": "MLS",
    "date": "2026-12-06",
    "kind": "unfillable",
-   "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
+   "detail": "bsd-first-page-only"
   },
   {
    "id": "MLS_MLS-COM-000002_QF-03_conferencesemifinals_2026-12-06",
@@ -15033,7 +14719,7 @@
    "label": "MLS",
    "date": "2026-12-06",
    "kind": "unfillable",
-   "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
+   "detail": "bsd-first-page-only"
   },
   {
    "id": "MLS_MLS-COM-000002_QF-01_conferencesemifinals_2026-12-06",
@@ -15041,7 +14727,7 @@
    "label": "MLS",
    "date": "2026-12-06",
    "kind": "unfillable",
-   "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
+   "detail": "bsd-first-page-only"
   },
   {
    "id": "MLS_MLS-COM-000002_QF-02_conferencesemifinals_2026-12-06",
@@ -15049,7 +14735,7 @@
    "label": "MLS",
    "date": "2026-12-06",
    "kind": "unfillable",
-   "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
+   "detail": "bsd-first-page-only"
   },
   {
    "id": "MLS_MLS-COM-000002_SF-02_conferencefinals_2026-12-12",
@@ -15057,7 +14743,7 @@
    "label": "MLS",
    "date": "2026-12-12",
    "kind": "unfillable",
-   "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
+   "detail": "bsd-first-page-only"
   },
   {
    "id": "MLS_MLS-COM-000002_SF-01_conferencefinals_2026-12-13",
@@ -15065,7 +14751,7 @@
    "label": "MLS",
    "date": "2026-12-13",
    "kind": "unfillable",
-   "detail": "espn-lists-none-and-bsd-lists-no-us-channel"
+   "detail": "bsd-first-page-only"
   }
  ]
 }
