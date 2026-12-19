@@ -1,7 +1,7 @@
 {
- "written": "2026-12-11",
+ "written": "2026-12-19",
  "heads": {
-  "field-relay-nba": "653563ef"
+  "field-relay-nba": "f50cce9"
  },
  "repos": {
   "field-relay-nba": {
@@ -46,6 +46,7 @@
      "field-relay-nba/scripts/measure-progress-reset-cost.mjs :: return Array.isArray(r) ? (r[0]?.results || r) : (r.results || []);",
      "field-relay-nba/scripts/mlb-failover-verify.mjs :: const espnEvents = (await espnRes.json()).events || [];",
      "field-relay-nba/scripts/mlb-failover-verify.mjs :: const mlbGames = (await mlbRes.json()).dates?.flatMap(d => d.games || []) || [];",
+     "field-relay-nba/scripts/mutate-bsd-history-context.mjs :: \"a${_xgA.toFixed(2)}`;\\n                } else {\\n                    const _smO = await env.FIELD_DATA.get(`bsd/wc26/${match.bsd_event_id}/",
      "field-relay-nba/scripts/numeric-espn-upsert-key-verify.mjs :: return j.results || [];",
      "field-relay-nba/scripts/preflight-archive-backfills.mjs :: const rows = (r) => (Array.isArray(r) ? (r[0]?.results || r) : (r.results || []));",
      "field-relay-nba/scripts/preflight-archive-backfills.mjs :: return body.results || body.result || [];",
@@ -129,7 +130,6 @@
      "field-relay-nba/src/analytics-engine.js :: for (const r of (histRes.results || [])) {",
      "field-relay-nba/src/analytics-engine.js :: for (const r of (res.results || [])) {",
      "field-relay-nba/src/analytics-engine.js :: return res.results || [];",
-     "field-relay-nba/src/context-assembler.js :: const _shots = _sm?.shots || _sm?.results || _sm?.statistics || [];",
      "field-relay-nba/src/context-assembler.js :: const vals = (d.momentum || d.results || d.data || [])",
      "field-relay-nba/src/context-assembler.js :: for (const row of (postRows.results || [])) {",
      "field-relay-nba/src/context-assembler.js :: for (const row of (preRows.results || [])) {",
@@ -144,7 +144,6 @@
      "field-relay-nba/src/index.js :: ...(regMissing.results || []),",
      "field-relay-nba/src/index.js :: ...(regRes.results || []).map(r => r.id),",
      "field-relay-nba/src/index.js :: ...(rsP.results || []).map(r => r.sport),",
-     "field-relay-nba/src/index.js :: : (parsed?.results || parsed?.data || parsed?.broadcasts || []);",
      "field-relay-nba/src/index.js :: ? ((await resultsRes.value.json()).results || []) : [];",
      "field-relay-nba/src/index.js :: ? ((await resultsRes.value.json()).results || []) : [];",
      "field-relay-nba/src/index.js :: `).all()).results || [];",

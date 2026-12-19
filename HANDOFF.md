@@ -1,5 +1,9 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-19 (BSD paging fix not live: the deploy stopped at the ratchet's own mutation) — `bac2fca` already built the fix; deploy 50416698750 and the guards run on `f4dcae8` (50417574714) both failed on `absence-collapse-ratchet.sh` (`MUTATION NOT CAUGHT`), because the fix removed one `|| []` and the baseline kept the slack (197 < 198); the baseline is lowered 198 to 197 locally, STAGED until pushed and a deploy concludes success
+
+Record: `outbox/cc-session-2026-12-19-bsd-paging-live-read.md` (the premise, both log reads, the baseline diff line by line, and the live-read verifier). The live read of the five events is STAGED there with its unblock criteria.
+
 ## SESSION CLOSE-OUT — 2026-12-18 (Repo guards, two red steps) — step 10 and step 83 were red on main before the A3 push; fixed on the owner's "yes to all, for all"; BOTH GREEN IN THE GUARDS RUN ON THE FIX (50395957965); THE THIRD RED STEP, 74, WAS REPAIRED BY ANOTHER SESSION (4e5e828) AND IS GREEN IN THE GUARDS RUN ON d3427ae (50412002475)
 
 **Session doc:** outbox/cc-session-2026-12-18-guards-two-red-steps.md · **Branch:** main · no `src/**`, so no Worker deploy.
