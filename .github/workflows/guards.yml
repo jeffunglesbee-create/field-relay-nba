@@ -1060,3 +1060,17 @@ jobs:
         run: |
           node scripts/check-prompt-record.mjs
           node scripts/mutate-prompt-record.mjs
+
+      # docs/CC-CMD-2026-12-19-sport-vocabulary-ledger.md (field-laboratory), task 3: GET /quality/live-checks reads live_check_records (ask A1's
+      # insert-only record) and prints the counts per sport label beside the rows, so the laboratory's daily per-label record has a denominator for
+      # every rate. This runs the code and not a reading of it: the read on a real SQL engine over rows written by the shipped writer (the counts
+      # recomputed from the raw rows by a second pass, every filter, paging with the cap on a 205-row table, a row with no sport label still counted),
+      # the route block cut out of src/index.js and run with stubs (a failed D1 read is a 503, never an empty success), and the table stays
+      # insert-only. The second command breaks it 55 ways on purpose and every break must turn the check red.
+      # It reads src/ and this workflow ignores src/**, so a push that touches only src/ does not run it here; deploy.yml carries the copy that does,
+      # and this one runs when the check or its harness change.
+      - name: the live-checks feed counts per sport label, fails loudly, and the table stays insert-only
+        if: always()
+        run: |
+          node scripts/check-live-checks-feed.mjs
+          node scripts/mutate-live-checks-feed.mjs

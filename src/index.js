@@ -12,7 +12,7 @@ import { forwardBsdFields } from './bsd-fields.js';
 import { buildGameLine, buildGameLineParts, computeLiveGameHash } from './game-line.js';
 import { writeFigureWindowRecord, readFigureWindowRecords } from './figure-window.js';
 import { writePromptRecord, readPromptRecords } from './prompt-record.js';
-import { writeLiveCheckRecord } from './live-refusal.js';
+import { writeLiveCheckRecord, readLiveCheckRecords } from './live-refusal.js';
 import { soccerTableFact, tableReader } from './soccer-table.js';
 import { chunk as pgChunk, buildPreGameBatchPrompt, parsePreGameBatch, validatePreGameBrief } from './pre-game-batch.js';
 // A closing line captured after kickoff is an in-play price. Prose must not
@@ -16058,6 +16058,31 @@ export default {
                 pr = { status: 503, body: { ok: false, error: 'query_failed', detail: `prompt-records: ${e.message}` } };
             }
             return new Response(JSON.stringify(pr.body), { status: pr.status, headers: { ...CORS, 'Content-Type': 'application/json' } });
+        }
+
+        // GET /quality/live-checks — the A1 record (src/live-refusal.js): one row per live-brief check, the outcome
+        // (clean | retried-accepted | refused), the verdict that fired first, and the draft and retried texts on a hit, with
+        // the per-sport counts under the same filter so the denominator prints with the answer (Rule 91).
+        // Query: date=YYYY-MM-DD, sport=<label as stored, e.g. NHL or EFL League Two>, outcome=clean|retried-accepted|refused,
+        // limit (50, max 200), offset. Read-only. Consumer: field-laboratory's daily per-label record
+        // (docs/CC-CMD-2026-12-19-sport-vocabulary-ledger.md, task 3).
+        if (pathname === '/quality/live-checks' && request.method === 'GET') {
+            if (!env.ARCHIVE_DB) return new Response(
+                JSON.stringify({ ok: false, error: 'ARCHIVE_DB not bound' }),
+                { status: 503, headers: { ...CORS, 'Content-Type': 'application/json' } }
+            );
+            const sp = url.searchParams;
+            let lc;
+            try {
+                lc = await readLiveCheckRecords(env, {
+                    date: sp.get('date'), sport: sp.get('sport'), outcome: sp.get('outcome'),
+                    limit: sp.get('limit'), offset: sp.get('offset'),
+                });
+            } catch (e) {
+                // A failed read is a 503 with its cause, never an empty success (Rule 99; CONTRACTS.md, "A failed D1 read is a 503").
+                lc = { status: 503, body: { ok: false, error: 'query_failed', detail: `live-checks: ${e.message}` } };
+            }
+            return new Response(JSON.stringify(lc.body), { status: lc.status, headers: { ...CORS, 'Content-Type': 'application/json' } });
         }
 
         // GET /quality/report — quality-score rollup over N days for the

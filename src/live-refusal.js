@@ -8,8 +8,11 @@
 // is INSERT-only, never read by any served route, and keeps the draft and the retried text on every hit.
 //
 // One row per check, including the clean ones (no texts kept for those): the clean rows are the denominator.
-// There is no route over this table. It is read with SQL on ARCHIVE_DB (the D1 console, the Cloudflare MCP
-// connector, or POST /d1/execute), and by `scripts/check-live-refusal-a1.mjs` through the shipped functions.
+// Until 2026-12-19 there was no route over this table and it was read with SQL on ARCHIVE_DB (the D1 console,
+// the Cloudflare MCP connector). GET /quality/live-checks (`readLiveCheckRecords` below) is now the one read
+// route: read-only, the rows plus the per-sport counts under the SAME filter, so the denominator prints with
+// every answer (Rule 91). The module still writes with exactly one statement, the INSERT. It is exercised through the
+// shipped functions by `scripts/check-live-refusal-a1.mjs` (the write) and `scripts/check-live-checks-feed.mjs` (the read).
 //
 // Every runtime CREATE TABLE in this repo is on ARCHIVE_DB (budget-helpers.js); this one is too.
 
@@ -86,4 +89,64 @@ export async function writeLiveCheckRecord(env, rec) {
     hit ? String(lc.draft ?? '') : null, hit && lc.candidate != null ? String(lc.candidate) : null,
   ).run();
   return outcome;
+}
+
+export const LIVE_CHECK_COVERS =
+  'One row per live-brief check: every game-brief queue job that the queue consumer sent for a game its job said was NOT over (isFinal false), after the chain ran. ' +
+  "A finished game, and a job that sent no isFinal, is not checked and has no row. 'clean' means the first draft passed; 'retried-accepted' means it failed once and the retry passed; " +
+  "'refused' means the retry failed too and the briefs write was skipped. draft_text and candidate_text are kept only on a hit. " +
+  'A verdict is evidence, not a ruling: the texts stay so any row can be re-read, and first_verdict names which reading fired.';
+
+const _dateOk = d => /^\d{4}-\d{2}-\d{2}$/.test(d);
+const _lim = v => Math.max(1, Math.min(200, Number.isFinite(Number(v)) && v != null ? Math.trunc(Number(v)) : 50));
+const _off = v => Math.max(0, Number.isFinite(Number(v)) && v != null ? Math.trunc(Number(v)) : 0);
+
+/**
+ * GET /quality/live-checks: rows plus the counts under the same filter, so the denominator prints with the answer.
+ * Read-only. `by_sport` is the cross-tabulation the daily per-label record in field-laboratory reads: one entry per
+ * sport label as stored (null stays null, it is not folded into another label), each with its rows, the distinct
+ * briefs behind them and its counts by outcome and by first verdict.
+ */
+export async function readLiveCheckRecords(env, { date, sport, outcome, limit, offset } = {}) {
+  if (date != null && !_dateOk(date)) return { status: 400, body: { ok: false, error: 'date must be YYYY-MM-DD' } };
+  if (outcome != null && !LIVE_CHECK_OUTCOMES.includes(outcome)) return { status: 400, body: { ok: false, error: `outcome must be one of ${LIVE_CHECK_OUTCOMES.join(', ')}` } };
+  await ensureLiveCheckTable(env);
+  const lim = _lim(limit);
+  const off = _off(offset);
+  const clauses = ['1=1']; const binds = [];
+  if (date) { clauses.push('date = ?'); binds.push(date); }
+  if (sport) { clauses.push('sport = ?'); binds.push(sport); }
+  if (outcome) { clauses.push('outcome = ?'); binds.push(outcome); }
+  const where = clauses.join(' AND ');
+  const cross = await env.ARCHIVE_DB.prepare(
+    `SELECT sport, outcome, first_verdict, COUNT(*) AS n
+     FROM live_check_records WHERE ${where}
+     GROUP BY sport, outcome, first_verdict ORDER BY sport, outcome, first_verdict`).bind(...binds).all();
+  const briefs = await env.ARCHIVE_DB.prepare(
+    `SELECT sport, COUNT(DISTINCT brief_id) AS briefs
+     FROM live_check_records WHERE ${where} GROUP BY sport`).bind(...binds).all();
+  const briefsOf = new Map(briefs.results.map(r => [r.sport, r.briefs]));
+  const by = new Map();
+  const totals = { rows: 0, clean: 0, 'retried-accepted': 0, refused: 0 };
+  for (const r of cross.results) {
+    if (!by.has(r.sport)) by.set(r.sport, { sport: r.sport, rows: 0, briefs: briefsOf.get(r.sport) ?? 0, outcomes: { clean: 0, 'retried-accepted': 0, refused: 0 }, first_verdicts: {} });
+    const e = by.get(r.sport);
+    e.rows += r.n; e.outcomes[r.outcome] = (e.outcomes[r.outcome] ?? 0) + r.n; e.first_verdicts[r.first_verdict] = (e.first_verdicts[r.first_verdict] ?? 0) + r.n;
+    totals.rows += r.n; totals[r.outcome] = (totals[r.outcome] ?? 0) + r.n;
+  }
+  const rows = await env.ARCHIVE_DB.prepare(
+    `SELECT id, recorded_at, date, brief_id, game_id, sport, job_id, cycle_id, game_hash, outcome, first_verdict,
+            first_hits, final_hits, banned, draft_text, candidate_text
+     FROM live_check_records WHERE ${where} ORDER BY id ASC LIMIT ? OFFSET ?`).bind(...binds, lim, off).all();
+  const results = rows.results.map(({ first_hits, final_hits, banned, ...row }) => ({
+    ...row, first_hits: JSON.parse(first_hits), final_hits: JSON.parse(final_hits), banned: JSON.parse(banned),
+  }));
+  const total = totals.rows;
+  return { status: 200, body: {
+    ok: true, covers: LIVE_CHECK_COVERS,
+    filter: { date: date ?? null, sport: sport ?? null, outcome: outcome ?? null },
+    coverage: { rows: total, briefs: [...briefsOf.values()].reduce((a, b) => a + b, 0), clean: totals.clean, retried_accepted: totals['retried-accepted'], refused: totals.refused },
+    by_sport: [...by.values()],
+    total, count: results.length, offset: off, hasMore: off + results.length < total, results,
+  } };
 }

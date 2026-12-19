@@ -91,7 +91,7 @@ const MUTANTS = [
   M('i', 'the record names the wrong brief id', "briefId: `game_live_${String(job.sport || '').toLowerCase()}_${job.eventId}`,", "briefId: `game_recap_${String(job.sport || '').toLowerCase()}_${job.eventId}`,"),
   M('i', 'the record leaves out the cycle', `cycleId: job.cycleId || null,\n                  gameHash: job.gameHash || null,\n                  liveCheck: _a1,`, `gameHash: job.gameHash || null,\n                  liveCheck: _a1,`),
   M('i', 'the record leaves out the game hash', `gameHash: job.gameHash || null,\n                  liveCheck: _a1,`, `liveCheck: _a1,`),
-  M('i', 'the import of the recorder is removed', `import { writeLiveCheckRecord } from './live-refusal.js';\n`, ``),
+  M('i', 'the import of the recorder is removed', `import { writeLiveCheckRecord, readLiveCheckRecords } from './live-refusal.js';\n`, `import { readLiveCheckRecords } from './live-refusal.js';\n`),
   // ── the served-brief read (done condition iii) ──
   M('s', 'a game that is not live is judged', `if (g.state !== 'live') continue;\n    const unmapped`, `const unmapped`),
   M('s', 'a live game with no served brief passes', `(counts.calls_final > 0 || counts.no_brief > 0) ? 'FAIL'`, `(counts.calls_final > 0) ? 'FAIL'`),

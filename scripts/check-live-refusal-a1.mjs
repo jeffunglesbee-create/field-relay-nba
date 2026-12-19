@@ -250,7 +250,7 @@ check('the A1 block is found in the game-brief consumer, after its runQualityCha
 const callText = indexSrc.slice(callAt, B0);
 check('the consumer passes refuseLive: true and liveClean: stripMarkdown', /\brefuseLive:\s*true,/.test(callText) && /\bliveClean:\s*stripMarkdown,/.test(callText));
 check('the consumer still builds game with gameFromBriefJob(job) (the live fact comes from the job)', /game:\s*gameFromBriefJob\(job\),/.test(callText));
-check('the module is imported', /import \{ writeLiveCheckRecord \} from '\.\/live-refusal\.js';/.test(indexSrc));
+check('the module is imported', /import \{[^}]*\bwriteLiveCheckRecord\b[^}]*\} from '\.\/live-refusal\.js';/.test(indexSrc));
 const firstKvPut = indexSrc.indexOf('`brief:game:${stripKVIdPrefix(job.eventId)}`', B1);
 const firstUpsert = indexSrc.indexOf('INSERT INTO briefs', B1);
 check('the block sits BEFORE the KV put and the briefs upsert of the same consumer (a refusal never reaches either)', B0 < B1 && B1 < firstKvPut && firstKvPut < firstUpsert && B1 - B0 < 4000);
