@@ -32,3 +32,9 @@ Task 2 verified in production: the row `NBA_2026-12-18_e401910138` went from nul
 
 ## Another session's finding, acted on (BSD forwards one page of at most 50 rows)
 Section 8 of the gap CC-CMD (added by a parallel session, merged here) shows 4 of 5 sampled BSD events answer with fewer rows than `count`. Acted on: the backfill no longer fills from a short page (`bsd-first-page-only`), a read-only audit of the 56 BSD fills found 53 whole and 3 truncated (named in 8a, not reverted), and the accounting was re-run (37 rows moved from "no US channel" to "first page only"). Open: the relay route does not follow BSD's paging; changing a route is the owner's decision.
+
+## 2026-12-19: the candidate sources, BSD paging, the three rows (owner: update the original CC-CMD with the additional sources if tested; resolve the truncated rows cleanly; follow BSD's paging; then task D)
+- The screenshot's sources tested one by one; table in section 2a of `docs/CC-CMD-2026-12-18-archive-streams-alternate-sources.md`. New fills: CFL 53 (the CFL's own fixtures list, matched by genius id), CFB 7 (ESPN). Negative: AFL on ESPN, the CFL scoreboard, aflapi (AFLW). Not used: third-party rules and pages (Rule 45); Squiggle not tested (needs a contact address).
+- Paging built, deployed and proven (section 8b of the gap CC-CMD): audit 0 truncated of 56; repair 1 extended, 2 already complete; 32 more BSD fills.
+- Task D (field-tonight): `outbox/cc-session-2026-12-19-picks-v3.md`.
+- Gates: the full `deploy.yml` sweep after the ratchet ran clean locally except three that need a runner or are red on a clean main (`check-handoff-current`, `--live` checks, the secret-needing date-keying guard).
