@@ -45,3 +45,6 @@ Section 8 of the gap CC-CMD (added by a parallel session, merged here) shows 4 o
 
 ## 2026-12-19 (latest): Squiggle read with the supplied contact
 Owner supplied `claude@field.dev` as the contact. Squiggle read directly (run 50439491596): games 218 and tips 218, HTTP 200, no broadcast-like key with a value; all 138 AFL archive rows are Squiggle game ids. Negative as a broadcaster source. The relay's Worker secret `SQUIGGLE_CONTACT` is still unset (check 14, `outbox/staged-verification-20261219T034605Z.json`): setting it is the owner's step (dashboard or `wrangler secret put`), not done here.
+
+## 2026-12-19: the decode switched on for the 14 (owner's order)
+Workflow input `decode_bundle_keys` added; dry run 50499916399 (14 rows, nothing else), apply 50500508709 (14 written). Section 5b of the alternate-sources CC-CMD: these are the client's May predictions at roughly 81% measured agreement, not listings. 19 placeholder rows remain, all unscored with no ESPN id.
