@@ -161,6 +161,7 @@ import { cbbdBoard } from './cbbd.js';
 import { cfbdBoard } from './cfbd.js';
 import { ensureCbbTable, planCbbDay, readHeldCbb, writeCbbPlan, cbbRowsForDate } from './cbb-archive.js';
 import { streamsFromBroadcasts, fillBlankStreams } from './archive-streams.js';
+import { readAllPages } from './bsd-paging.js';
 import { drawPriceFrom, spreadFrom } from './odds-shape.js';
 import { summariseGolfTeeTimes, teeTimeRound } from './golf-tee-times.js';
 import { golfRoundLine, regularToPar, golfPlayoffFrom } from './golf-round-line.js';
@@ -11770,35 +11771,47 @@ export default {
                     : `${BSD_BASE}/api/v2/tv-channels/${bcastChanM[1]}/broadcasts/`;
                 const maxAge = bcastEventM ? 300 : 900;
                 try {
-                    const r = await fetch(upstream, { headers: bsdHeaders });
-                    const text = await r.text();
-                    if (!r.ok) {
+                    // CC-CMD-2026-12-18-archive-streams-gap section 8: BSD answers ONE page (at most 50 rows) though `count` says more, and no `next`. readAllPages (src/bsd-paging.js) reads the
+                    // rest by whichever paging parameter the vendor honours, accepts a strategy only when it adds rows not seen, and says whether the listing is complete. A listing it could not
+                    // finish is served as what it got, with X-Broadcast-Complete: false, so a caller never mistakes a page for the whole.
+                    const getPage = async (q) => {
+                        let u = q.url;
+                        if (!u) {
+                            const qs = new URLSearchParams();
+                            for (const [k, v] of Object.entries(q)) qs.set(k, String(v));
+                            u = qs.toString() ? `${upstream}?${qs.toString()}` : upstream;
+                        }
+                        const pr = await fetch(u, { headers: bsdHeaders });
+                        let json;
+                        try { json = await pr.json(); } catch (_) { json = undefined; }
+                        return { status: pr.status, json };
+                    };
+                    const all = await readAllPages(getPage);
+                    if (!all.ok) {
                         return new Response(JSON.stringify({
-                            error: 'broadcasts upstream failed', upstreamStatus: r.status,
+                            error: 'broadcasts upstream failed', upstreamStatus: all.status,
                             note: 'This is NOT "not televised" and NOT "no territory". The call failed; the listing is unknown.',
                         }), { status: 502, headers: { 'Content-Type': 'application/json',
                                  'X-Broadcast-State': 'upstream-failed', ...CORS } });
                     }
                     // The rate is STATED, never applied. A caller filtering by
                     // territory needs to know how much of the set states one.
-                    let rows = [];
-                    try {
-                        const parsed = JSON.parse(text);
-                        rows = Array.isArray(parsed) ? parsed
-                             : (parsed?.results || parsed?.data || parsed?.broadcasts || []);
-                        if (!Array.isArray(rows)) rows = [];
-                    } catch (_) { /* forwarded verbatim regardless */ }
+                    const rows = all.rows;
                     const stated = rows.filter(x => {
                         const c = x?.country_code;
                         return c !== undefined && c !== null && !(typeof c === 'string' && c.trim() === '');
                     }).length;
-                    return new Response(text, { status: 200, headers: {
+                    // Whole pages keep the vendor's own body; a read that had to page is served as the merged listing.
+                    const body = all.strategy === null ? all.firstJson : { ...all.firstJson, count: all.declared, results: rows, next: null };
+                    return new Response(JSON.stringify(body), { status: 200, headers: {
                         'Content-Type': 'application/json',
                         'Cache-Control': `public, max-age=${maxAge}`,
                         'X-Broadcast-State': rows.length === 0 ? 'served-empty' : 'vendor',
                         // Denominator included deliberately: a rate without one
                         // cannot be told from a rate of zero.
                         'X-Broadcast-Territory-Stated': `${stated}/${rows.length}`,
+                        'X-Broadcast-Complete': all.complete === null ? 'unknown' : String(all.complete),
+                        'X-Broadcast-Paging': all.strategy ?? 'none',
                         ...CORS,
                     } });
                 } catch (e) {

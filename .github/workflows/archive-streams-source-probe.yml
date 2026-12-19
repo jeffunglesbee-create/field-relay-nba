@@ -1,0 +1,41 @@
+# READ-ONLY, keys only: do the candidate sources named for the archive rows ESPN cannot fill (the CFL scoreboard, the CFL internal API, aflapi) carry a broadcaster at all?
+# scripts/archive-streams-source-probe.mjs, docs/CC-CMD-2026-12-18-archive-streams-alternate-sources.md section 2. Writes JSON key paths and counts, never a value. Dispatch only.
+name: archive-streams-source-probe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: The probe's own logic
+        run: node scripts/archive-streams-source-probe.mjs --self-test
+      - name: Read the sources
+        id: probe
+        continue-on-error: true
+        run: node scripts/archive-streams-source-probe.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+      - name: Commit the key paths
+        if: always()
+        run: |
+          git config user.name "FIELD CI"
+          git config user.email "claude@field.dev"
+          for f in outbox/archive-streams-source-probe-latest.json; do [ -e "$f" ] && git add "$f"; done
+          git diff --cached --quiet || git commit -m "probe: which candidate sources carry a broadcaster field"
+          for i in 1 2 3; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep $((i * 5)); done
+          git fetch -q origin main
+          git merge-base --is-ancestor HEAD origin/main \
+            || { echo "FAIL: push did not land after retries"; exit 1; }
+      - name: The result decides the job
+        if: steps.probe.outcome == 'failure'
+        run: |
+          echo "archive-streams-source-probe: a source did not answer: see the step summary"
+          exit 1
