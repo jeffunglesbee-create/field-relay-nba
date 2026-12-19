@@ -1,0 +1,42 @@
+{
+  "ts": "2026-12-19T17:44:31.495Z",
+  "code": 0,
+  "lines": [
+    "approved: 4 stubs (4 distinct twins) from outbox/cross-date-stub-plan-2026-12-19T16-03-45-313Z.json; pinned snapshots: 4; live state: 4 to fill and delete, 0 filled and waiting to delete, 0 done",
+    "evidence re-read live: 4 of 4 stubs have no second ESPN-id row of the same two clubs in the window; 4 twin dates are Eastern dates; 4 stubs are the day before; 4 were created on 2026-06-30",
+    "rows in other tables that name the 4 stubs (game_id), before: briefs 0, odds_history 0, game_thread_notes 0, change_log 8",
+    "MLS rows in regular_season_games: 586; 4 stubs and 4 twins read whole and written to outbox/apply-cross-date-stub-fill-delete-backup-plan-2026-12-19T17-44-26-058Z.json",
+    "  FILL  2026-07-31-mls-chi-clt -> FIFA World Cup 2026_2026-08-01_chicago_charlotte  snapshot captured_at 2026-07-31T10:00:24.179Z moneyline {\"home\":-190,\"away\":390}",
+    "  FILL  2026-07-31-mls-rbny-orl -> FIFA World Cup 2026_2026-08-01_redbullny_orlando  snapshot captured_at 2026-07-31T10:00:24.179Z moneyline {\"home\":110,\"away\":185}",
+    "  FILL  2026-07-31-mls-skc-hou -> FIFA World Cup 2026_2026-08-01_kansascity_houston  snapshot captured_at 2026-07-31T10:00:24.179Z moneyline {\"home\":200,\"away\":120}",
+    "  FILL  2026-09-04-mls-sea-rbny -> MLS_2026-09-05_e761780  snapshot captured_at 2026-09-04T10:01:04.970Z moneyline {\"home\":-115,\"away\":250,\"draw\":280}",
+    "plan only: 4 pairs validated against the live archive; nothing was written"
+  ],
+  "mode": "plan",
+  "applied": false,
+  "states": [
+    {
+      "stub": "2026-07-31-mls-chi-clt",
+      "state": "FILL"
+    },
+    {
+      "stub": "2026-07-31-mls-rbny-orl",
+      "state": "FILL"
+    },
+    {
+      "stub": "2026-07-31-mls-skc-hou",
+      "state": "FILL"
+    },
+    {
+      "stub": "2026-09-04-mls-sea-rbny",
+      "state": "FILL"
+    }
+  ],
+  "refsBefore": {
+    "briefs": 0,
+    "odds_history": 0,
+    "game_thread_notes": 0,
+    "change_log": 8
+  },
+  "sportBefore": 586
+}
