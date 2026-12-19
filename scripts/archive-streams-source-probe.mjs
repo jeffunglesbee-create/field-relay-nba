@@ -111,11 +111,37 @@ const run = async () => {
   const am = season ? await getJson(`https://aflapi.afl.com.au/afl/v2/matches?competitionId=3&compSeasonId=${season.id}&pageSize=200`) : { status: cs.status, body: null };
   const matches = Array.isArray(am.body?.matches) ? am.body.matches : [];
   report.sources['aflapi matches (AFLW)'] = { status: am.status, documents: matches.length, topLevelKeys: am.body ? Object.keys(am.body).sort() : null, pathsWithValues: tallyPaths(matches.slice(0, 40)), season2026Found: !!season };
+  // Squiggle, read the way the relay reads it: Squiggle's own rule is a User-Agent that identifies the bot and holds a contact address (src/afl-squiggle.js squiggleHeaders). The address is the one the owner
+  // supplied for the purpose on 2026-12-19 (passed in as SQUIGGLE_CONTACT); with none, the source is NOT asked, never asked bare.
+  const contact = (process.env.SQUIGGLE_CONTACT ?? '').trim();
+  if (contact) {
+    const sqUa = { 'User-Agent': `FIELD-Global-Sports-Intelligence/1.0 (jeffunglesbee-create/jubilant-bassoon) - ${contact}` };
+    const games = await getJson('https://api.squiggle.com.au/?q=games;year=2026', sqUa);
+    const list = Array.isArray(games.body?.games) ? games.body.games : [];
+    const tips = await getJson('https://api.squiggle.com.au/?q=tips;year=2026;source=8', sqUa);
+    const tipList = Array.isArray(tips.body?.tips) ? tips.body.tips : [];
+    let archiveAfl = null;
+    if (process.env.RELAY_SHARED_SECRET) {
+      try {
+        const rr = await fetch('https://field-relay-nba.jeffunglesbee.workers.dev/d1/execute', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-FIELD-Relay': process.env.RELAY_SHARED_SECRET }, body: JSON.stringify({ sql: "SELECT id, date, espn_event_id FROM regular_season_games WHERE sport = 'AFL' AND date >= '2026-03-01'", params: [] }) });
+        const jj = await rr.json(); archiveAfl = Array.isArray(jj?.results) ? jj.results : null;
+      } catch { archiveAfl = null; }
+    }
+    const ids = new Set(list.map((g) => String(g?.id)));
+    report.sources['squiggle (games and tips, read with the contact UA)'] = {
+      status: games.status, tipsStatus: tips.status, documents: list.length, tipDocuments: tipList.length,
+      gameKeyTypes: shapeOf(list[0] ?? null), tipKeyTypes: shapeOf(tipList[0] ?? null),
+      pathsWithValues: tallyPaths(list), tipPathsWithValues: tallyPaths(tipList.slice(0, 50)),
+      archiveAflRows: archiveAfl === null ? null : archiveAfl.length, archiveIdsEqualSquiggleGameId: archiveAfl === null ? null : archiveAfl.filter((r) => ids.has(String(r.espn_event_id))).length,
+    };
+  } else {
+    report.notAsked.push({ source: 'Squiggle (games, tips)', why: 'SQUIGGLE_CONTACT was not supplied to this run, and Squiggle is not asked without a contact address in the User-Agent' });
+  }
   fs.mkdirSync('outbox', { recursive: true });
   fs.writeFileSync('outbox/archive-streams-source-probe-latest.json', JSON.stringify(report, null, 1) + '\n');
   for (const [k, v] of Object.entries(report.sources)) console.log(`${k}: HTTP ${v.status}, ${v.documents} document(s), broadcast-like paths with a value: ${JSON.stringify(v.pathsWithValues)}`);
   console.log(`coverage: 3 sources asked, ${report.notAsked.length} named and not asked`);
-  process.exit(Object.values(report.sources).every((v) => v.status === 200) ? 0 : 1);
+  process.exit(Object.values(report.sources).every((v) => v.status === 200 && (v.tipsStatus === undefined || v.tipsStatus === 200)) ? 0 : 1);
 };
 
 if (import.meta.url === `file://${process.argv[1]}`) {
