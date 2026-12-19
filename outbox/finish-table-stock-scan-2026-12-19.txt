@@ -1,0 +1,42 @@
+stock read 2026-12-19T22:43:12.844Z; quality source src/journalism-quality.js
+coverage game_live: 4672 rows read of route total 4672 (at the last page 4672), 4672 distinct ids -> whole
+coverage game_recap: 5574 rows read of route total 5574 (at the last page 5574), 5574 distinct ids -> whole
+
+type | class | rows | a table row fires | LIVE reading moves | FINISHED reading moves
+game_live | baseball | 553 | 0 | 0 | 0
+game_live | basketball | 564 | 0 | 0 | 0
+game_live | football | 1192 | 0 | 0 | 0
+game_live | golf | 11 | 0 | 0 | 0
+game_live | hockey | 640 | 3 | 2 | 2
+game_live | soccer | 1712 | 3 | 3 | 3
+game_recap | baseball | 1183 | 0 | 0 | 0
+game_recap | basketball | 452 | 0 | 0 | 0
+game_recap | football | 803 | 1 | 0 | 0
+game_recap | golf | 45 | 0 | 0 | 0
+game_recap | hockey | 1002 | 0 | 0 | 0
+game_recap | soccer | 2088 | 1 | 1 | 1
+game_recap | unclassified | 1 | 0 | 0 | 0
+TOTAL | 10246 | 8 | 6 | 6
+
+transitions:
+  game_live | hockey | finished agrees -> no-clear-reading: 2
+  game_live | hockey | live calls-a-live-game-final -> no-clear-reading: 2
+  game_live | soccer | finished agrees -> no-clear-reading: 1
+  game_live | soccer | finished contradicts-itself -> hedges-a-finished-game: 2
+  game_live | soccer | live calls-a-live-game-final -> no-clear-reading: 1
+  game_live | soccer | live contradicts-itself -> agrees: 2
+  game_recap | soccer | finished agrees -> no-clear-reading: 1
+  game_recap | soccer | live calls-a-live-game-final -> no-clear-reading: 1
+
+rows where a table row fires: 8 of 10246
+  game_live_nhl_401892946 | 2026-12-17 | NHL | hockey-past-a-team-with-the-clock | live calls-a-live-game-final -> no-clear-reading | finished agrees -> no-clear-reading | ["past Boston 5-3 in the third period"]
+  game_live_nhl_401892929 | 2026-12-14 | NHL | hockey-past-a-team-with-the-clock | live calls-a-live-game-final -> no-clear-reading | finished agrees -> no-clear-reading | ["past Colorado 1-0 through one"]
+  game_live_uefa europa league_401915500 | 2026-12-10 | UEFA Europa League | soccer-holds-a-draw | live calls-a-live-game-final -> no-clear-reading | finished agrees -> no-clear-reading | ["holds a 2-2 draw"]
+  game_live_mls_401933724 | 2026-11-28 | MLS | soccer-holds-a-draw | live contradicts-itself -> agrees | finished contradicts-itself -> hedges-a-finished-game | ["holds a 2-2 draw"]
+  game_live_fa cup_401931116 | 2026-11-07 | FA Cup | soccer-holds-a-draw | live contradicts-itself -> agrees | finished contradicts-itself -> hedges-a-finished-game | ["holds Blackpool to a 1-1 draw"]
+  game_live_nhl_401879414 | 2026-09-26 | NHL | hockey-past-a-team-with-the-clock | live agrees -> agrees | finished hedges-a-finished-game -> hedges-a-finished-game | ["past unbeaten Vegas 1–0 through 20 minutes"]
+  game_recap_cfb_401862844 | 2026-12-12 | CFB | football-finished-a-split-record | live calls-a-live-game-final -> calls-a-live-game-final | finished agrees -> agrees | ["finished 4-5 in conference play"]
+  game_recap_FIFA World Cup_760500 | 2026-07-03 | FIFA World Cup | soccer-holds-a-draw | live calls-a-live-game-final -> no-clear-reading | finished agrees -> no-clear-reading | ["holds Argentina to a 1-1 draw"]
+
+control: 8 known rows; missing 0; read differently from the hand reading 0; fires on a row NOT in the ledger: 0
+RESULT: control held; every row the table fires on is one already read by hand

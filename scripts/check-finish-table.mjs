@@ -294,7 +294,7 @@ console.log('stock exposure, constants read by SQL on the first occurrence in ea
 console.log('  soccer (17 labels named in the query, 1461 game_live + 1800 game_recap rows): `hold*` before `N-N draw`: 3 game_live + 1 game_recap, all four read as live-state sentences');
 console.log('  football (CFB + NFL, 1192 game_live + 803 game_recap rows): `finished` + a home/road/conference record: 1 row (a game_recap, L-019, where `beat Navy 27-24` still reads)');
 console.log('  hockey (NHL, 640 game_live + 1001 game_recap rows): `past` + score + a clock: 4 game_live (3 match the shipped pattern; the 4th is "through three periods"), 0 game_recap');
-console.log('NOT COUNTED: how many stored rows change reading under the shipped regexes (a runner read over all rows is task 4 of the ledger CC-CMD); the earlier-game marker (L-017, L-018) is not built.');
+console.log('COUNTED SEPARATELY (not part of this check): the stock read of 2026-12-19, outbox/finish-table-stock-scan-2026-12-19.mjs, found the shipped regexes fire on 8 of 10246 stored rows, all 8 already in the ledger. NOT BUILT: the earlier-game marker (L-017, L-018).');
 console.log(fail ? `\n${fail} failed` : `\nok ${passed} assertions`);
 if (!fail) console.log('PASS: the table hides the three live-score and record phrases it has evidence for, only in their classes, and leaves every other sentence and class as it was.');
 process.exit(fail ? 1 : 0);
