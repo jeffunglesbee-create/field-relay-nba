@@ -11,7 +11,7 @@
  *                    (it holds Canadian and US networks together); it is stored as the vendor gave it, the way the ESPN rows store theirs.
  *   2b. nhl-landing  a row whose id starts `nhl_` carries NHL's OWN game id in `espn_event_id` (39 rows, measured 2026-12-18; ESPN does not know it): NHL's landing document
  *                    (`api-web.nhle.com/v1/gamecenter/<id>/landing`, the one src/gio-nhl.js reads), its `tvBroadcasts` entries for the US territory.
- *   4. bundle-key    a row holding `resolveBundle:<KEY>` (the CLIENT's bundle key, written into 98 archive rows in May 2026, 70 regular and 28 postseason; none after 2026-05-31) that no sourced tier could
+ *   4. bundle-key    (ONLY with --decode-bundle-keys; off by default, see below) a row holding `resolveBundle:<KEY>` (the CLIENT's bundle key, written into 98 archive rows in May 2026, 70 regular and 28 postseason; none after 2026-05-31) that no sourced tier could
  *                    replace: the key NAMES the network FIELD's own table gave that game (EPL_PEACOCK, NBA_ESPN, WNBA_USA ...), decoded by the exact table BUNDLE_KEY_LABELS. A token is a PLACEHOLDER,
  *                    never data, so it counts as blank for the guard; a sourced listing replaces it first, and for every token row a source also lists the run records whether the decoded label is among the
  *                    listed names (counts per key), which is the test of the table before it is relied on.
@@ -145,6 +145,7 @@ export const bsdUsNames = (rows) => {
 /** The reason a row is `unfillable`, from what the chain learned. Pure. `learned`: { placeholder, bundleKnown, cflTried, cflFailed, cflFound, bsdTruncated, nhlTried, nhlFailed, espnLabel, hasEspnId, boardFound, boardListed, summaryTried, summaryNames, bsdTried, bsdUs, bsdStated, bsdTotal, bsdFailed }. */
 export const unfillableReason = (learned) => {
   if (learned.placeholder && !learned.bundleKnown) return 'placeholder-token-has-no-network';
+  if (learned.placeholder) return 'placeholder-kept-no-sourced-listing';
   if (learned.cflTried && learned.cflFailed) return 'cfl-fixtures-unreadable';
   if (learned.cflTried && !learned.cflFound) return 'cfl-fixture-not-found';
   if (learned.cflTried) return 'cfl-fixture-lists-none';
@@ -222,6 +223,7 @@ const selfTest = () => {
   eq('no label agrees with nothing', labelAgrees(null, ['NBC']), false);
   eq('every table entry is a non-empty string', Object.values(BUNDLE_KEY_LABELS).every((v) => typeof v === 'string' && v.trim() !== ''), true);
   eq('the table holds the 19 keys the archive carries besides IPL', Object.keys(BUNDLE_KEY_LABELS).length, 19);
+  eq('a placeholder whose key is known but which no source listed is kept, with its own reason', unfillableReason({ placeholder: true, bundleKnown: true }), 'placeholder-kept-no-sourced-listing');
   eq('a placeholder with no network has its own reason', unfillableReason({ placeholder: true, bundleKnown: false }), 'placeholder-token-has-no-network');
   eq('a flag followed by another flag has no file', fileArgOf(['--repair-bsd', '--apply'], '--repair-bsd'), undefined);
   eq('a flag that is last has no file', fileArgOf(['--repair-bsd'], '--repair-bsd'), undefined);
@@ -406,6 +408,8 @@ const run = async () => {
   const out = [], shapes = { summaryKeys: null }, details = [];
   let cflFixtures;
   const bundleCheck = {};
+  // OFF unless asked for: the table's measured agreement with sourced listings (bundleKeyTableCheck) is the evidence on which a decoded label may or may not be written as a listing
+  const decodeBundleKeys = process.argv.includes('--decode-bundle-keys');
   let writes = 0;
   for (const row of rows) {
     const label = row.sport, hasEspnId = !!String(row.espn_event_id ?? '').trim(), hasBsd = !!String(row.bsd_event_id ?? '').trim();
@@ -454,7 +458,7 @@ const run = async () => {
       const label = bundleKeyLabel(row.current_streams);
       const key = String(row.current_streams).slice(PLACEHOLDER_PREFIX.length).trim();
       if (value) { const c = (bundleCheck[key] ??= { sourcedListing: 0, decodedLabelAmongThem: 0, notAmongThem: 0, noLabel: 0 }); c.sourcedListing++; if (label === null) c.noLabel++; else if (labelAgrees(label, value.split(', '))) c.decodedLabelAmongThem++; else c.notAmongThem++; }
-      else if (label !== null) { value = label; tier = 'bundle-key'; }
+      else if (label !== null && decodeBundleKeys) { value = label; tier = 'bundle-key'; }
     }
     let changes = null;
     if (apply && value) {
