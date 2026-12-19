@@ -90,3 +90,20 @@ The fix is one word, `PARTIAL.`, put ahead of the other session's text and nothi
 
 Not read yet: the guards run on the pushed commit. Artifact when read: `gh api repos/jeffunglesbee-create/field-relay-nba/actions/runs/<id>/jobs --jq '[.jobs[].steps[]|select(.conclusion=="failure")|.name]'`.
 
+## Read, 2026-12-19 00:17Z: both guards runs
+
+| run | commit | created | concluded | steps | step 74 (absence-collapse) | step 83 (CC-CMD status lines) | step 93 (figure-window record) |
+|---|---|---|---|---|---|---|---|
+| 50408383731 | `9c24791` | 2026-12-18T23:13:09Z | failure, 23:52:03Z | 95: 94 success, 1 failure | success; log `ratchet OK`, and the ratchet's own mutation line `RATCHET FAILED ... 199 > baseline 198` shows the check can still go red | **failure**: log `FAIL every status opens with a word from the vocabulary`, naming `CC-CMD-2026-12-18-archive-streams-gap.md` | success |
+| 50412002475 | `d3427ae` | 2026-12-18T23:39:36Z | **success**, 2026-12-19T00:17:01Z | 95: 95 success, 0 failure, 0 skipped, 0 cancelled | success (00:11:45Z) | success (00:12:24Z) | success (00:16:58Z) |
+
+Read through `gh api repos/jeffunglesbee-create/field-relay-nba/actions/runs/<id>` and `.../jobs`; run A's log through `.../actions/jobs/<job id>/logs` once the run had finished (the log of a run in progress answers 404). Coverage: 2 runs of the 2 this session pushed, all 95 steps of each read.
+
+What the pair shows:
+
+- **Step 74 was repaired by the other session's `4e5e828`, not by me.** It is green in both runs, and neither run contains a commit of mine that touches the script (mine was dropped on the rebase). Run A's failure is not step 74.
+- **Run A's one red step is step 83, and it is the Status line I changed in `d3427ae`.** Before reading the log I reproduced it at `9c24791` in a scratch worktree with the step's own command (`node scripts/cc-cmd-status-check.mjs`): the vocabulary check fails and names that file, the other four pass. The log then said the same thing. Run B, which differs from A only by that one word (and records), has step 83 green.
+- **Done condition of step 74 (the `Repo guards` run on the pushed commit has no failed step): met on `d3427ae`**, run 50412002475.
+
+Not verified: that the other session's `Status` line stays inside the vocabulary after its next edit (the check is what will say), and the live backfill run on the first-page finding (section 8 of the archive-streams-gap CC-CMD), which is open and the owner's.
+
