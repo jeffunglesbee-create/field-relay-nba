@@ -1,0 +1,62 @@
+name: Apply the cross-date stub delete (the day-before tier, delete only, 29)
+
+# Dispatch-only. docs/CC-CMD-2026-09-13-archive-duplicate-rows.md, section "Found 2026-12-19". The owner said "Yes" to BUILDING the apply step for the 29 delete-only stubs dated the
+# day BEFORE their twin (record outbox/cross-date-stub-plan-2026-12-19T16-03-45-313Z.json; the 4 FILL-THEN-DELETE stubs of that relation and the other holds are not in it). Running apply
+# is a separate delete on the production archive: dispatch it only after the owner says so.
+#   mode=plan   reads and validates every one of the 29 against the live archive (the first tier's checks, plus this tier's own evidence re-read live), writes the full-row backup, deletes nothing.
+#   mode=apply  the same validation, then ONE DELETE statement (all or nothing; it must change exactly 29 rows), then a read-back. Needs confirm_count=29.
+# scripts/apply-cross-date-stub-delete-day-before.mjs refuses (exit 1, nothing written) if a single one of the 29 is no longer what the plan said, or if the evidence the owner decided on
+# (no other ESPN-id game of the same two clubs within 3 days, the twin date is its Eastern date, the stub is the day before it, the stub was created 2026-06-30) no longer holds.
+# The backup is written before the DELETE and committed below even when the run fails.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'plan (read only) or apply (delete)'
+        required: true
+        default: 'plan'
+        type: choice
+        options:
+          - plan
+          - apply
+      confirm_count:
+        description: 'apply only: type 29'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      RELAY_SHARED_SECRET: ${{ secrets.RELAY_SHARED_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: The script can still refuse (self-test, then its mutation harness)
+        run: |
+          node scripts/apply-cross-date-stub-delete-day-before.mjs --self-test
+          node scripts/mutate-apply-cross-date-stub-delete-day-before.mjs
+      - name: Run
+        env:
+          MODE: ${{ inputs.mode }}
+          CONFIRM: ${{ inputs.confirm_count }}
+        run: |
+          if [ "$MODE" = "apply" ]; then
+            node scripts/apply-cross-date-stub-delete-day-before.mjs --apply --confirm-count "$CONFIRM"
+          else
+            node scripts/apply-cross-date-stub-delete-day-before.mjs --plan
+          fi
+      - name: Commit the backup and the result
+        if: always()
+        run: |
+          PROBE_AUTHOR_NAME="FIELD CI" \
+          PROBE_AUTHOR_EMAIL="claude@field.dev" \
+          PROBE_PATHS='outbox/apply-cross-date-stub-delete-day-before-*' \
+          bash scripts/probe-commit-retry.sh "archive: cross-date stub delete, day-before tier (${{ inputs.mode }})"
