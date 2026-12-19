@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-19T00:18:09.788Z",
+ "generated_at": "2026-12-19T00:19:31.226Z",
  "sources": {
   "cflscoreboard rounds.json": {
    "status": 200,
@@ -31,7 +31,52 @@
     "season_id",
     "venue_id"
    ],
-   "fixtureCount": 15
+   "fixtureCount": 15,
+   "more": {
+    "withLimitParams": {
+     "status": 200,
+     "fixtureCount": 95
+    },
+    "fixtureKeyTypes": {
+     "ID": "number",
+     "format": "number",
+     "season_id": "number",
+     "season_game_count": "number",
+     "home_team_id": "number",
+     "home_game_count": "number",
+     "away_team_id": "number",
+     "week": "number",
+     "game_type_id": "number",
+     "start_at_local": "string",
+     "start_at": "string",
+     "venue_id": "number",
+     "pregame_at_local": "string",
+     "away_team_score": "number",
+     "game_clock": "string",
+     "game_status": "string",
+     "home_team_score": "number",
+     "total_periods": "number",
+     "broadcasting_options": [
+      "array(many)",
+      "string"
+     ],
+     "fixture_type": "string",
+     "fixture_type_id": "number",
+     "fixture_subtype": "string",
+     "fixture_subtype_id": "number",
+     "genius": {
+      "id": "number"
+     },
+     "metadata": {
+      "created_at": "string",
+      "revision_at": "string",
+      "revision": "number"
+     }
+    },
+    "archiveCflRows": 53,
+    "archiveIdsEqualFixtureID": 0,
+    "fixtureWithBroadcastingOptions": 86
+   }
   },
   "aflapi matches (AFLW)": {
    "status": 200,
