@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-19T00:19:31.226Z",
+ "generated_at": "2026-12-19T00:20:34.934Z",
  "sources": {
   "cflscoreboard rounds.json": {
    "status": 200,
@@ -75,6 +75,8 @@
     },
     "archiveCflRows": 53,
     "archiveIdsEqualFixtureID": 0,
+    "archiveIdsEqualGeniusId": 53,
+    "ofThoseWithBroadcastingOptions": 53,
     "fixtureWithBroadcastingOptions": 86
    }
   },
