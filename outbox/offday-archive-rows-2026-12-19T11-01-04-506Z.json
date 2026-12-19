@@ -1,0 +1,57 @@
+{
+  "ts": "2026-12-19T11:01:04.506Z",
+  "verdict": {
+    "code": 0,
+    "word": "CONSISTENT",
+    "text": "5 CFB rows are dated 2026-12-19, 0 of them off the Eastern day of their own start_time (no control: this does not show the old writer would have failed on this day)"
+  },
+  "sport": "CFB",
+  "date": "2026-12-19",
+  "perDate": [
+    {
+      "date": "2026-12-19",
+      "n": 5,
+      "first_created": "2026-12-19 10:00:43",
+      "last_created": "2026-12-19 10:00:45"
+    },
+    {
+      "date": "2026-12-18",
+      "n": 3,
+      "first_created": "2026-12-18 10:00:41",
+      "last_created": "2026-12-18 10:00:42"
+    },
+    {
+      "date": "2026-12-16",
+      "n": 1,
+      "first_created": "2026-12-16 10:00:35",
+      "last_created": "2026-12-16 10:00:35"
+    },
+    {
+      "date": "2026-12-15",
+      "n": 2,
+      "first_created": "2026-12-15 10:00:31",
+      "last_created": "2026-12-15 10:00:31"
+    },
+    {
+      "date": "2026-12-12",
+      "n": 2,
+      "first_created": "2026-12-12 10:01:39",
+      "last_created": "2026-12-13 10:00:24"
+    },
+    {
+      "date": "2026-12-05",
+      "n": 5,
+      "first_created": "2026-12-05 10:00:54",
+      "last_created": "2026-12-05 10:00:56"
+    }
+  ],
+  "offOnDate": 0,
+  "mismatches": {
+    "regular_season_games": [],
+    "postseason_games": []
+  },
+  "examined": {
+    "regular_season_games": 1922,
+    "postseason_games": 0
+  }
+}
