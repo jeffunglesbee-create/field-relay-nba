@@ -1,7 +1,26 @@
 {
- "generated_at": "2026-12-19T02:23:03.642Z",
+ "generated_at": "2026-12-19T02:24:24.790Z",
  "mode": "dry-run",
- "coverage": "0 truncated row(s) asked",
- "tally": {},
- "rows": []
+ "coverage": "3 truncated row(s) asked",
+ "tally": {
+  "not-a-subset-left-alone": 2,
+  "would-extend": 1
+ },
+ "rows": [
+  {
+   "id": "Ligue 1_2026-09-19_e401876450",
+   "disp": "not-a-subset-left-alone",
+   "pagingStrategyHeaderSeen": true
+  },
+  {
+   "id": "Ligue 1_2026-11-21_e401876403",
+   "disp": "not-a-subset-left-alone",
+   "pagingStrategyHeaderSeen": true
+  },
+  {
+   "id": "Ligue 1_2026-12-12_e401876376",
+   "disp": "would-extend",
+   "pagingStrategyHeaderSeen": true
+  }
+ ]
 }
