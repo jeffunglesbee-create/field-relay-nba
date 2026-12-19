@@ -49,7 +49,7 @@ if (!dayFn.error && !filterFn.error) {
 const ev = (id, date) => ({ id: String(id), date, competitions: [{ date }] });
 const ids = (list) => list.map((e) => e.id);
 if (on) {
-  // the real distribution of ESPN's no-query answer for every date asked, copied from outbox/cfb-scoreboard-day-probe-latest.json (run 49167969861, 2026-12-13T21:44Z); 17:00Z is noon or
+  // the real distribution of ESPN's no-query answer for every date asked, copied from outbox/cfb-scoreboard-day-probe-2026-12-13T21-44Z.json (run 49167969861, 2026-12-13T21:44Z); 17:00Z is noon or
   // 1pm Eastern, so each event is on the Eastern day it is filed under
   const REAL = { '2026-12-12': 1, '2026-12-15': 2, '2026-12-16': 1, '2026-12-18': 3, '2026-12-19': 5, '2026-12-21': 2, '2026-12-22': 3, '2026-12-23': 4, '2026-12-24': 2, '2026-12-26': 5, '2026-12-28': 2, '2026-12-29': 3, '2026-12-30': 3, '2026-12-31': 4, '2027-01-01': 3, '2027-01-02': 4, '2027-01-14': 1, '2027-01-15': 1, '2027-01-25': 1 };
   const answer = Object.entries(REAL).flatMap(([day, k]) => Array.from({ length: k }, (_, i) => ev(`${day}#${i}`, `${day}T17:00Z`)));
