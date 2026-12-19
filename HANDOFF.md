@@ -1,6 +1,6 @@
 # FIELD Relay — HANDOFF
 
-## SESSION CLOSE-OUT — 2026-12-19 (BSD paging fix LIVE: 51 of 51 events probed are served whole) — `bac2fca` (another session) built it; its first deploy and the guards run on `f4dcae8` failed on `absence-collapse-ratchet.sh` (`MUTATION NOT CAUGHT`, baseline slack 197 < 198); `ddcfcb1` lowered the baseline 198 to 197 and deploy 50425321924 concluded success; the guards run on `8b57502` failed on step 87 from MY HANDOFF entry (no `Session doc:` marker), marker added locally, guards run on that fix not read
+## SESSION CLOSE-OUT — 2026-12-19 (BSD paging fix LIVE: 51 of 51 events probed are served whole) — `bac2fca` (another session) built it; its first deploy and the guards run on `f4dcae8` failed on `absence-collapse-ratchet.sh` (`MUTATION NOT CAUGHT`, baseline slack 197 < 198); `ddcfcb1` lowered the baseline 198 to 197 and deploy 50425321924 concluded success; the guards run on `8b57502` failed on step 87 from MY HANDOFF entry (no `Session doc:` marker), marker added, and the guards run on that fix (50432281638, f1b4ef8) is green, 95 of 95 steps
 
 **Session doc:** outbox/cc-session-2026-12-19-bsd-paging-live-read.md (the premise, both log reads, the baseline diff line by line, the deploy, and the live read of 5 and then 51 events: rows equal to `count`, `X-Broadcast-Complete: true`, vendor paging is `limit` at 200 and `page`). The STAGED paging claim is RESOLVED there. Not verified: the backfill repair run, which is the other session's.
 
