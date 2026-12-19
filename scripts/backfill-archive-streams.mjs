@@ -11,6 +11,10 @@
  *                    (it holds Canadian and US networks together); it is stored as the vendor gave it, the way the ESPN rows store theirs.
  *   2b. nhl-landing  a row whose id starts `nhl_` carries NHL's OWN game id in `espn_event_id` (39 rows, measured 2026-12-18; ESPN does not know it): NHL's landing document
  *                    (`api-web.nhle.com/v1/gamecenter/<id>/landing`, the one src/gio-nhl.js reads), its `tvBroadcasts` entries for the US territory.
+ *   4. bundle-key    a row holding `resolveBundle:<KEY>` (the CLIENT's bundle key, written into 98 archive rows in May 2026, 70 regular and 28 postseason; none after 2026-05-31) that no sourced tier could
+ *                    replace: the key NAMES the network FIELD's own table gave that game (EPL_PEACOCK, NBA_ESPN, WNBA_USA ...), decoded by the exact table BUNDLE_KEY_LABELS. A token is a PLACEHOLDER,
+ *                    never data, so it counts as blank for the guard; a sourced listing replaces it first, and for every token row a source also lists the run records whether the decoded label is among the
+ *                    listed names (counts per key), which is the test of the table before it is relied on.
  *   3. bsd           a row with a BSD event id (soccer) that ESPN could not fill: the relay's own GET /bsd/events/:id/broadcasts, US-territory rows only (the route states territory and the caller filters,
  *                    docs/CC-CMD-2026-10-10-bsd-broadcasts-territory.md); a row whose listing states no US territory is NOT filled.
  *   A row no source can fill is `unfillable:<reason>` and carries the NAME of the source that could be wired next (NEXT_SOURCE), never a silent null. Unscored rows with no ESPN id (the
@@ -58,6 +62,30 @@ export const NEXT_SOURCE = {
   'PGA Tour': { source: 'none needed: an individual-competitor event, never a pick', ref: 'field-tonight NotAContest' },
 };
 export const NO_SOURCE = { source: 'none identified', ref: 'docs/CC-CMD-2026-12-18-archive-streams-alternate-sources.md' };
+
+/** The placeholder the client wrote where a listing belonged (docs/CC-CMD-2026-12-18-archive-streams-gap.md section 5, measured 2026-12-19): never data, so a blank for every guard here. */
+export const PLACEHOLDER_PREFIX = 'resolveBundle:';
+export const isPlaceholder = (s) => typeof s === 'string' && s.startsWith(PLACEHOLDER_PREFIX);
+export const BLANK_OR_PLACEHOLDER = `(${BLANK_STREAMS} OR streams LIKE '${PLACEHOLDER_PREFIX}%')`;
+
+/** What each bundle key found in the archive names, as the network FIELD's own client table gave the game (jubilant-bassoon src/legacy/field.js: BUNDLE_CHIP_MAP for NBA_ESPN, NBA_ABC, NBA_NBC, NHL_TNT, NHL_ESPN,
+ *  NHL_ABC, EPL_PEACOCK, EPL_NBC; the others by the key's own words and that file's bundle comments: "EPL on USA Network cable", "ION Fri doubleheaders", "MLS: Apple TV exclusive", "Ligue 1: beIN Sports",
+ *  "La Liga: ESPN+"). Spelled as Scout's own registry spells the outlet where it lists one. Exact keys, no pattern (Rule 50). 'IPL' has no network in that table and is NOT in this one. */
+export const BUNDLE_KEY_LABELS = {
+  EPL_NBC: 'NBC', EPL_PEACOCK: 'Peacock', EPL_USA: 'USA Net', LALIGA: 'ESPN+', LIGUE_1: 'beIn Sports', MLB_ESPN: 'ESPN', MLS_SOCCER: 'Apple TV',
+  WNBA_CBS: 'CBS', WNBA_ION: 'ION', WNBA_NBC: 'NBC', WNBA_NBCSN: 'NBCSN', WNBA_PRIME: 'Prime Video', WNBA_USA: 'USA Net',
+  NBA_ABC: 'ABC', NBA_ESPN: 'ESPN', NBA_NBC: 'NBC', NHL_ABC: 'ABC', NHL_ESPN: 'ESPN', NHL_TNT: 'TNT',
+};
+
+/** The label a placeholder decodes to, or null (not a placeholder, or a key this table does not hold). Pure. */
+export const bundleKeyLabel = (streams) => {
+  if (!isPlaceholder(streams)) return null;
+  const key = streams.slice(PLACEHOLDER_PREFIX.length).trim();
+  return Object.prototype.hasOwnProperty.call(BUNDLE_KEY_LABELS, key) ? BUNDLE_KEY_LABELS[key] : null;
+};
+
+/** Whether a decoded label is among the names a source lists (case-insensitive, exact). Pure. */
+export const labelAgrees = (label, listedNames) => typeof label === 'string' && (Array.isArray(listedNames) ? listedNames : []).some((n) => typeof n === 'string' && n.trim().toLowerCase() === label.toLowerCase());
 
 /** ESPN's `broadcasts` names for a competition, exactly the seed's `(comp.broadcasts || []).map(b => b.names || []).flat()`. Pure. */
 export const seedNames = (comp) => (comp?.broadcasts || []).map((b) => b.names || []).flat();
@@ -114,8 +142,9 @@ export const bsdUsNames = (rows) => {
   return { names, stated, total: list.length };
 };
 
-/** The reason a row is `unfillable`, from what the chain learned. Pure. `learned`: { cflTried, cflFailed, cflFound, bsdTruncated, nhlTried, nhlFailed, espnLabel, hasEspnId, boardFound, boardListed, summaryTried, summaryNames, bsdTried, bsdUs, bsdStated, bsdTotal, bsdFailed }. */
+/** The reason a row is `unfillable`, from what the chain learned. Pure. `learned`: { placeholder, bundleKnown, cflTried, cflFailed, cflFound, bsdTruncated, nhlTried, nhlFailed, espnLabel, hasEspnId, boardFound, boardListed, summaryTried, summaryNames, bsdTried, bsdUs, bsdStated, bsdTotal, bsdFailed }. */
 export const unfillableReason = (learned) => {
+  if (learned.placeholder && !learned.bundleKnown) return 'placeholder-token-has-no-network';
   if (learned.cflTried && learned.cflFailed) return 'cfl-fixtures-unreadable';
   if (learned.cflTried && !learned.cflFound) return 'cfl-fixture-not-found';
   if (learned.cflTried) return 'cfl-fixture-lists-none';
@@ -180,6 +209,20 @@ const selfTest = () => {
   eq('first-page-only is its own reason', unfillableReason({ espnLabel: true, hasEspnId: true, boardFound: true, bsdTried: true, bsdTotal: 50, bsdStated: 50, bsdTruncated: true }), 'bsd-first-page-only');
   eq('the route saying incomplete is truncated whatever the count', bsdTruncated({ count: 3, results: [1, 2, 3] }, [1, 2, 3], 'false'), true);
   eq('the route saying complete is not truncated', bsdTruncated({ count: 121, results: new Array(121) }, new Array(121), 'true'), false);
+  eq('a placeholder decodes by its exact key', bundleKeyLabel('resolveBundle:EPL_PEACOCK'), 'Peacock');
+  eq('a key the table does not hold decodes to nothing', bundleKeyLabel('resolveBundle:IPL'), null);
+  eq('a real value is not a placeholder', bundleKeyLabel('Peacock'), null);
+  eq('only a value that STARTS with the prefix is decoded (a string that merely ends in a key is not)', bundleKeyLabel('abcdefghijklmnEPL_NBC'), null);
+  eq('the prefix alone is a placeholder with no key', bundleKeyLabel('resolveBundle:'), null);
+  eq('an inherited property name is not a key', bundleKeyLabel('resolveBundle:constructor'), null);
+  eq('isPlaceholder: the prefix', [isPlaceholder('resolveBundle:X'), isPlaceholder('resolveBundle'), isPlaceholder(null), isPlaceholder('ESPN')], [true, false, false, false]);
+  eq('the guard treats a placeholder as blank and a value as not', [BLANK_OR_PLACEHOLDER.includes("streams LIKE 'resolveBundle:%'"), BLANK_OR_PLACEHOLDER.includes('streams IS NULL')], [true, true]);
+  eq('a decoded label among the listed names, any case', labelAgrees('Peacock', ['NBC', 'peacock']), true);
+  eq('a decoded label not among them', labelAgrees('Peacock', ['NBC']), false);
+  eq('no label agrees with nothing', labelAgrees(null, ['NBC']), false);
+  eq('every table entry is a non-empty string', Object.values(BUNDLE_KEY_LABELS).every((v) => typeof v === 'string' && v.trim() !== ''), true);
+  eq('the table holds the 19 keys the archive carries besides IPL', Object.keys(BUNDLE_KEY_LABELS).length, 19);
+  eq('a placeholder with no network has its own reason', unfillableReason({ placeholder: true, bundleKnown: false }), 'placeholder-token-has-no-network');
   eq('a flag followed by another flag has no file', fileArgOf(['--repair-bsd', '--apply'], '--repair-bsd'), undefined);
   eq('a flag that is last has no file', fileArgOf(['--repair-bsd'], '--repair-bsd'), undefined);
   eq('a flag followed by a path has that path', fileArgOf(['--repair-bsd', 'x.json', '--apply'], '--repair-bsd'), 'x.json');
@@ -241,6 +284,9 @@ const selfTest = () => {
   refuse('fills counted as rows left', leftOf({ 'filled:espn-board': 5, 'unfillable:x': 2 }), 7);
   refuse('a fixture with no genius id indexed', cflIndex([{ broadcasting_options: ['Y'] }]).size, 1);
   refuse('an incomplete read called whole', bsdTruncated({ count: 3, results: [1, 2, 3] }, [1, 2, 3], 'false'), false);
+  refuse('an inherited name decoded', bundleKeyLabel('resolveBundle:constructor'), 'Object');
+  refuse('a string ending in a key decoded', bundleKeyLabel('abcdefghijklmnEPL_NBC'), 'NBC');
+  refuse('a real value decoded', bundleKeyLabel('ESPN'), 'ESPN');
   refuse('a flag read as a path', fileArgOf(['--repair-bsd', '--apply'], '--repair-bsd'), '--apply');
   refuse('a subset called complete', sameNames('A', ['A', 'B']), true);
   refuse('a value with a foreign name extended', extendable('A, Z', ['A', 'B', 'C']), true);
@@ -338,7 +384,7 @@ const run = async () => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to)) { console.error('--from and --to are YYYY-MM-DD'); process.exit(2); }
   const rows = [];
   for (const table of ['regular_season_games', 'postseason_games']) {
-    const got = normalizeRows(await d1(`SELECT '${table}' AS tbl, id, sport, date, espn_event_id, bsd_event_id, (home_score IS NOT NULL) AS scored FROM ${table} WHERE date >= '${from}' AND date <= '${to}' AND ${BLANK_STREAMS}`));
+    const got = normalizeRows(await d1(`SELECT '${table}' AS tbl, id, sport, date, espn_event_id, bsd_event_id, streams AS current_streams, (home_score IS NOT NULL) AS scored FROM ${table} WHERE date >= '${from}' AND date <= '${to}' AND ${BLANK_OR_PLACEHOLDER}`));
     rows.push(...got);
   }
   const boards = new Map(), summaries = new Map(), bsd = new Map();
@@ -359,10 +405,11 @@ const run = async () => {
   };
   const out = [], shapes = { summaryKeys: null }, details = [];
   let cflFixtures;
+  const bundleCheck = {};
   let writes = 0;
   for (const row of rows) {
     const label = row.sport, hasEspnId = !!String(row.espn_event_id ?? '').trim(), hasBsd = !!String(row.bsd_event_id ?? '').trim();
-    const learned = { espnLabel: label in ALL_ESPN_LABELS, hasEspnId, boardFound: false, boardListed: false, summaryTried: false, bsdTried: false, bsdTotal: 0, bsdStated: 0, bsdFailed: false };
+    const learned = { placeholder: isPlaceholder(row.current_streams), bundleKnown: bundleKeyLabel(row.current_streams) !== null, espnLabel: label in ALL_ESPN_LABELS, hasEspnId, boardFound: false, boardListed: false, summaryTried: false, bsdTried: false, bsdTotal: 0, bsdStated: 0, bsdFailed: false };
     const heldBack = Number(row.scored) === 0 && !hasEspnId;
     let value = null, tier = null;
     if (!heldBack) {
@@ -402,9 +449,16 @@ const run = async () => {
         else { const list = bsdRowsOf(r.body); if (list === null) learned.bsdFailed = true; else { const us = bsdUsNames(list); learned.bsdTotal = us.total; learned.bsdStated = us.stated; learned.bsdTruncated = bsdTruncated(r.body, list, r.complete); if (!learned.bsdTruncated) { value = streamsFromBroadcasts(us.names); if (value) tier = 'bsd'; } } }
       }
     }
+    // the placeholder's own key, as the LAST tier, and the test of the table beside every sourced fill
+    if (learned.placeholder && !heldBack) {
+      const label = bundleKeyLabel(row.current_streams);
+      const key = String(row.current_streams).slice(PLACEHOLDER_PREFIX.length).trim();
+      if (value) { const c = (bundleCheck[key] ??= { sourcedListing: 0, decodedLabelAmongThem: 0, notAmongThem: 0, noLabel: 0 }); c.sourcedListing++; if (label === null) c.noLabel++; else if (labelAgrees(label, value.split(', '))) c.decodedLabelAmongThem++; else c.notAmongThem++; }
+      else if (label !== null) { value = label; tier = 'bundle-key'; }
+    }
     let changes = null;
     if (apply && value) {
-      const res = await d1(`UPDATE ${row.tbl === 'postseason_games' ? 'postseason_games' : 'regular_season_games'} SET streams = ? WHERE id = ? AND ${BLANK_STREAMS}`, [value, row.id]);
+      const res = await d1(`UPDATE ${row.tbl === 'postseason_games' ? 'postseason_games' : 'regular_season_games'} SET streams = ? WHERE id = ? AND ${BLANK_OR_PLACEHOLDER}`, [value, row.id]);
       changes = Number(res?.meta?.changes ?? NaN); writes++;
       if (!Number.isFinite(changes)) throw new Error(`the write for ${row.id} did not report meta.changes`);
     }
@@ -416,14 +470,14 @@ const run = async () => {
   let after = null;
   if (apply) {
     after = {};
-    for (const table of ['regular_season_games', 'postseason_games']) for (const r of normalizeRows(await d1(`SELECT sport, COUNT(*) AS n FROM ${table} WHERE date >= '${from}' AND date <= '${to}' AND ${BLANK_STREAMS} GROUP BY sport`))) after[r.sport] = (after[r.sport] ?? 0) + Number(r.n);
+    for (const table of ['regular_season_games', 'postseason_games']) for (const r of normalizeRows(await d1(`SELECT sport, COUNT(*) AS n FROM ${table} WHERE date >= '${from}' AND date <= '${to}' AND ${BLANK_OR_PLACEHOLDER} GROUP BY sport`))) after[r.sport] = (after[r.sport] ?? 0) + Number(r.n);
   }
   const left = Object.fromEntries(Object.entries(acct.perLabel).map(([l, v]) => [l, leftOf(v.byDisposition)]));
   const afterMatches = after ? Object.keys({ ...left, ...after }).every((l) => (left[l] ?? 0) === (after[l] ?? 0)) : null;
   const artifact = {
     generated_at: new Date().toISOString(), mode: apply ? 'apply' : 'dry-run', window: { from, to },
     coverage: `${acct.accounted} of ${rows.length} null-streams rows given a disposition; ${rows.length - acct.accounted} without one; ${writes} write(s) attempted; ${boards.size} board read(s), ${summaries.size} summary read(s), ${bsd.size} BSD read(s)`,
-    sumsToRowsAsked: acct.sums, perLabel: acct.perLabel, nextSource: nextSources(acct), espnSummaryTopLevelKeys: shapes.summaryKeys,
+    sumsToRowsAsked: acct.sums, perLabel: acct.perLabel, nextSource: nextSources(acct), espnSummaryTopLevelKeys: shapes.summaryKeys, bundleKeyTableCheck: bundleCheck,
     afterApply: after ? { nullRowsByLabel: after, equalsUnfilledAndHeldBackPerLabel: afterMatches } : null, rows: details,
   };
   fs.mkdirSync('outbox', { recursive: true });
