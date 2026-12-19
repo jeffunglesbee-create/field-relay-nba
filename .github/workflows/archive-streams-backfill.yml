@@ -19,6 +19,10 @@ on:
         description: 'true to WRITE; anything else is a dry run'
         required: false
         default: 'false'
+      decode_bundle_keys:
+        description: 'true to write the network a resolveBundle key names for a placeholder no source listed (the owner switched it on 2026-12-19; measured agreement with sourced listings 44 of 54)'
+        required: false
+        default: 'false'
       repair_bsd:
         description: 'true to COMPLETE the values the audit found written from a truncated BSD page (a dry run unless apply is also true)'
         required: false
@@ -59,12 +63,14 @@ jobs:
           IN_APPLY: ${{ github.event.inputs.apply }}
           IN_AUDIT: ${{ github.event.inputs.audit_bsd }}
           IN_REPAIR: ${{ github.event.inputs.repair_bsd }}
+          IN_DECODE: ${{ github.event.inputs.decode_bundle_keys }}
         run: |
           if [ "$IN_AUDIT" = "true" ]; then
             node scripts/backfill-archive-streams.mjs --audit-bsd 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
           fi
           FLAG=""
           if [ "$IN_APPLY" = "true" ]; then FLAG="--apply"; fi
+          if [ "$IN_DECODE" = "true" ]; then FLAG="$FLAG --decode-bundle-keys"; fi
           if [ "$IN_REPAIR" = "true" ]; then
             node scripts/backfill-archive-streams.mjs --repair-bsd $FLAG 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
           fi
