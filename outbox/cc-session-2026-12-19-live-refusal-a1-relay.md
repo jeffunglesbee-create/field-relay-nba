@@ -3,7 +3,7 @@
 **Covering CC-CMD (found by content, BUILD-ON-A):** field-laboratory `docs/CC-CMD-2026-08-23-finality-dimension.md`, ask A1 and findings F1, F3 and F9. No new CC-CMD was filed. Its A1 text, the rulings (A1 option 2, 2026-12-17: the last accepted brief stays served with its "as of", so A5 comes first) and the holds were read before building; nothing here undoes or works around one.
 **Owner order:** "Build A1 locally" (2026-12-19). Read as: build and commit locally and hold the push. A push needs its own yes.
 **HEAD progression:** starts at `e02ee67`; `origin/main` was `9a739c6` when this was written (three docs and outbox commits by other sessions, no `src/**`). The commit is local.
-**Status:** BUILT AND PUSHED to `main` on the owner's "Yes" (2026-12-19), after being built locally under "Build A1 locally". The deploy run and the first production read are NOT yet recorded here; until they are, nothing here has run in production.
+**Status:** BUILT, PUSHED (`108b728db`, 2026-12-19 15:57Z, on the owner's "Yes") AND DEPLOYED (run 50507955995 `success` 16:38Z, Worker version `b4b1aa74`), after being built locally under "Build A1 locally". First production read below: 16 checks, 1 refusal, and it reads as a false positive.
 
 ## What changed
 
@@ -82,7 +82,7 @@ So the refusal inherits the lexicon's reading of season and record language. If 
 
 ## Not verified, with unblock criteria (Rule 74)
 
-1. **Production behaviour of A1 (STAGED).** Blocked by: the owner's yes to push, the deploy, and one live evening. Unblocked when `live_check_records` has rows. Verify, read-only, on `field-archive`: `SELECT outcome, COUNT(*) FROM live_check_records WHERE date = '<day>' GROUP BY outcome;` (clean, retried-accepted, refused: the denominator is the sum), and for the refused rows `SELECT brief_id, first_hits, final_hits, draft_text, candidate_text FROM live_check_records WHERE outcome = 'refused';`.
+1. **Production behaviour of A1: PARTLY READ** (the section "Production read" below, 16 checks). One live NBA evening is still unread. It was blocked by the push and the deploy; both are done, and `live_check_records` has rows. Verify, read-only, on `field-archive`: `SELECT outcome, COUNT(*) FROM live_check_records WHERE date = '<day>' GROUP BY outcome;` (clean, retried-accepted, refused: the denominator is the sum), and for the refused rows `SELECT brief_id, first_hits, final_hits, draft_text, candidate_text FROM live_check_records WHERE outcome = 'refused';`.
 2. **Done condition (iii).** Blocked by: the deploy and a live NBA evening. Verify: `NODE_USE_ENV_PROXY=1 node scripts/live-brief-served-read.mjs --sports nba --json <file>`; RESULT PASS with `checked N` and N at least 1, the per-game list is the artifact. NOT JUDGED (exit 2) is not a pass.
 3. **The refused game's label on the page.** A5 shows "as of" on a brief older than the next cron tick; that a refused game then shows the old brief with its label is read from the source (P2) and not seen on the deployed field-tonight page.
 4. **The false-positive rate of the detector on live prose.** Blocked by: the owner's call above and data from item 1.
@@ -94,3 +94,25 @@ So the refusal inherits the lexicon's reading of season and record language. If 
 ## Run notes
 
 The local sweep of every command in `deploy.yml`'s job was run twice. The first run's timeout killed `mutate-cbbd-proxy.mjs`'s shell and left the node process running, which kept writing `src/.mutant-tree-*` copies while later steps ran; it and 434 leftover directories (all created by that run, all gitignored) were removed, and the second run killed whole process groups. Two real failures of mine were found by the sweep and fixed: `check-script-created-tables.mjs` read a `CREATE TABLE` pattern in my check as a script creating the table, and `mutate-finality-lexicon-a2.mjs` found its mask anchor twice because my evidence function repeated the A2 expression verbatim (the same read showed the evidence took its hedged words from the unmasked text; now fixed and asserted).
+
+## Production read, 2026-12-19 (after the deploy)
+
+Read-only, from `field-archive` and the served routes. The deploy run was 50507955995 (`success`, 16:38Z); the table did not exist at 16:40Z (`sqlite_master`) and had rows by 16:49Z, because it is created by the first game-brief job that carries a check.
+
+| cycle | checks | clean | retried-accepted | refused |
+|---|---|---|---|---|
+| 16:46Z | 13 | 12 | 0 | 1 |
+| 17:01Z | 3 | 3 | 0 | 0 |
+| total | 16 | 15 | 0 | 1 |
+
+Coverage (Rule 91): 16 checks over two cycles, soccer only (an NBA game was not live), so this is not a rate and not the NBA done condition.
+
+**The one refusal, read in full.** `game_live_efl league two_401881207`, Tranmere v Swindon, the 89th minute, 1-1. The draft: "Fourth-place Tranmere holds a 1-1 draw against 22nd-place Swindon ... in the 89th minute." `finalityEvidence` on it returns `final: ["1-1 draw"]` and nothing else, verdict `calls-a-live-game-final`. The retry (the model answered the prompt that says the game is in progress): "Fourth-place Tranmere currently holds a 1-1 draw ... in the 89th minute", evidence `final: ["1-1 draw"]`, `hedged: ["currently"]`, verdict `contradicts-itself`, so refused. By my reading both texts are correct live prose and the lexicon read "draw" as a finished game. That is a false positive, observed once in production.
+
+**What it cost.** The previous accepted brief stayed served: "Swindon leads 1-0 at the 59th minute following A. Munda's 46th-minute goal", 1,989 s old at 16:50Z, while the game stood 1-1 at the 89th. That is the option 2 the owner ruled working as designed, and it serves a wrong score for the time it holds. At 17:06Z the game is final and the served text is a correct recap ("Swindon held 4th-place Tranmere to a 1-1 draw ...", 247 s old).
+
+**How far the word reaches (measured on the 4,672 stored rows, the stock from the sizing, judged with HEAD's functions).** "draw" is the only final evidence on 63 of the 1,386 final-calling rows (4.5%); 134 rows carry it among their evidence. The larger evidence phrases: "fell to" 420, "victory over" 318, "finished" 199, "defeated" 189, "2-1 victory" 65 (phrases counted; a row can carry several; `finalityEvidence` lists at most four per row). So narrowing "draw" alone would clear a small part, and the other phrases are the ones the six post-deploy rows showed misfiring ("this season", an earlier game, a live score in a period).
+
+**Served read.** `scripts/live-brief-served-read.mjs`: 16:40Z, 10 sports, 28 live games, 28 with a served brief, 0 call the game final, 0 contradict, 0 banned, PASS; 17:06Z, 11 sports, 2 live games, 2 served, 0, PASS. Most of the 16:40Z briefs were written before the deploy, so the first is a baseline, and neither reading includes an NBA game.
+
+**Owner decision, now with a production instance.** The detector refused a correct brief and left a wrong score served for the game's last half hour. Options: (a) leave it and read the NBA evening; (b) narrow the final reading for in-play markers ("Nth minute", "currently", "at halftime", "in the Nth period"), as its own commit and scoring era under A2 (a `finalityAgreement` change moves the stored score); (c) keep recording and stop refusing (the call site's `refuseLive` flag), a one-line change that needs its own deploy. Each is a build, a push and a deploy, each needing the owner's yes; none is started.
