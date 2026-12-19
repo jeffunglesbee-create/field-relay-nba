@@ -1,0 +1,94 @@
+{
+ "_what": "Verbatim stored briefs rows of brief_type game_live, read 2026-12-19 from field-archive through GET /archive/query?brief_type=game_live (4672 of 4672 rows paged, 50 a page, ordered date DESC). Used by scripts/check-live-refusal-a1.mjs. text is brief_text untouched.",
+ "_sizing": {
+  "read_at": "2026-12-19",
+  "rows": 4672,
+  "distinct_ids": 4672,
+  "calls_a_live_game_final": 1386,
+  "contradicts_itself": 18,
+  "banned_phrase": 223,
+  "any_hit": 1489,
+  "since_deploy_cutoff": "2026-12-18 00:16:50",
+  "since_deploy": {
+   "rows": 110,
+   "calls_a_live_game_final": 4,
+   "contradicts_itself": 1,
+   "banned_phrase": 1,
+   "any_hit": 6
+  }
+ },
+ "rows": [
+  {
+   "id": "game_live_nhl_401892957",
+   "role": "calls-final",
+   "updated_at": "2026-12-19 03:10:39",
+   "source": "cron",
+   "sport": "NHL",
+   "text": "Erik Karlsson recorded 2 goals and 3 points tonight to lead Pittsburgh to a 5-4 victory over Seattle at PPG Paints Arena. Jordan Eberle matched that production with 2 goals and 3 points tonight for the Kraken. Pittsburgh improved to 9-8-2 at home this season while Seattle fell to 6-7-3 on the road.",
+   "note": "Written 03:10Z after the game ended by wall clock; the job said not completed at enqueue. A race between the flag and the text, not a model error."
+  },
+  {
+   "id": "game_live_epl_401879203",
+   "role": "contradicts",
+   "updated_at": "2026-12-19 13:16:00",
+   "source": "cron",
+   "sport": "EPL",
+   "text": "Brentford’s C. Kelleher received a red card in the 31st minute, complicating a 1-1 draw against Newcastle at halftime. D. Ouattara scored in the 4th minute for Brentford, while H. Barnes equalized in the 34th minute. Brentford holds 25 points through 15 games this season, while Newcastle has 22 points through 15 games.",
+   "note": "Says \"at halftime\" and \"1-1 draw\" in one sentence."
+  },
+  {
+   "id": "game_live_nhl_401891810",
+   "role": "banned",
+   "updated_at": "2026-12-18 20:46:42",
+   "source": "cron",
+   "sport": "NHL",
+   "text": "BLACKHAWKS @ SENATORS\n\nOliver Moore's goal and Frank Nazar's assist powered Chicago's road upset over Ottawa tonight, with the Blackhawks (12-20-2 this season, 4-12-1 on the road) defeating the Senators 3-1 despite Ottawa's 12-3-4 home record this season. The road team scored twice in the third period to overcome Andre Burakovsky's first-period goal for the hosts.",
+   "note": "Banned phrase \"to overcome\"; the finality verdict is no-clear-reading (\"defeating\" is not in the lexicon)."
+  },
+  {
+   "id": "game_live_efl league one_401880053",
+   "role": "clean-agrees",
+   "updated_at": "2026-12-19 12:46:42",
+   "source": "cron",
+   "sport": "EFL League One",
+   "text": "Luton sits 4th in the EFL League One table with 31 points through 18 games, while Sheffield Wednesday holds 10th place with 27 points through 19 games. The teams remain scoreless 14 minutes into this match at Hillsborough. DraftKings lists Luton as a +115 favorite with an over-under of 2.5 goals.",
+   "note": "A live game read as live."
+  },
+  {
+   "id": "game_live_efl league two_401880701",
+   "role": "clean-neither",
+   "updated_at": "2026-12-19 12:32:07",
+   "source": "cron",
+   "sport": "EFL League Two",
+   "text": "York City enters this EFL League Two match at LNER Community Stadium holding 27 points through 19 games this season, while Crawley sits in the relegation zone with 18 points through 18 games this season. Ollie Pearce leads York City with 8 goals this season, whereas Dylan Morgan leads Crawley with 4 goals this season.",
+   "note": "No finality wording at all."
+  },
+  {
+   "id": "game_live_serie a_401874996",
+   "role": "doubtful",
+   "updated_at": "2026-12-18 21:32:08",
+   "source": "cron",
+   "sport": "Serie A",
+   "text": "Inter Milan's 5-1 rout at Lecce this season extends their Serie A dominance: the visitors sit 2nd in the table with 34 points through 15 games, while Lecce (13 points through 15 games) remain 15th. Nicolò Barella scored twice this match, joining Paolo Esposito, Willy Geubbels, and Marcus Thuram in Inter's attack. Leccë's fourth-place goal-differential deficit this season—minus-14 through 15 games versus Inter's plus-19—illustrates the gulf between these squads.",
+   "note": "A past result of the season (\"5-1 rout at Lecce this season\"); the detector reads it as the live game being over. Read, not asserted: it looks like a false positive."
+  },
+  {
+   "id": "game_live_nhl_401892946",
+   "role": "doubtful",
+   "updated_at": "2026-12-18 02:31:28",
+   "source": "cron",
+   "sport": "NHL",
+   "text": "Mason McTavish scored 2 goals this season to lead St. Louis past Boston 5-3 in the third period at TD Garden. The Blues' road record sits at 5-8-2 this season, while the Bruins' home mark stands 12-8-0. Pius Suter added 2 assists for the visitors; Sean Kuraly scored once for the hosts.",
+   "note": "\"lead St. Louis past Boston 5-3 in the third period\": a live score; the \"past <Team>\" form reads it as a result. Read, not asserted: it looks like a false positive."
+  },
+  {
+   "id": "game_live_cfb_401874298",
+   "role": "doubtful",
+   "updated_at": "2026-12-19 12:32:05",
+   "source": "cron",
+   "sport": "CFB",
+   "text": "Miami hosts Texas Tech at Hard Rock Stadium for this College Football Playoff First Round game on TNT. Miami finished this season with a 7-0 home record, while Texas Tech posted a 4-1 road record this season. Darian Mensah threw 36 touchdowns this season, compared to Will Hammond’s 6 touchdowns this season.",
+   "note": "\"Miami finished this season with a 7-0 home record\": a season record; \"finished\" reads as the game being over. Read, not asserted: it looks like a false positive."
+  }
+ ]
+}

@@ -1439,6 +1439,19 @@ jobs:
           node scripts/check-echoed-header-a6.mjs
           node scripts/mutate-echoed-header-a6.mjs
 
+      # A LIVE game's brief that still calls the game over, contradicts itself, or holds a banned phrase after the
+      # chain's last rewrite gets one more retry naming the verdict, and if that retry still fails it is not stored:
+      # the previous brief stays served and its updated_at does not move (CC-CMD-2026-08-23-finality-dimension, ask
+      # A1; owner ruling 2026-12-17, option 2). The check runs the real chain with a scripted proxy over verbatim
+      # stored game_live rows, the recorder against a recording D1, and the consumer's A1 block cut out of
+      # src/index.js and executed with stubs; the second command breaks each refusal path on purpose and every break
+      # must turn the check red.
+      - name: a live brief that still fails after one retry is not stored
+        if: always()
+        run: |
+          node scripts/check-live-refusal-a1.mjs
+          node scripts/mutate-live-refusal-a1.mjs
+
       # briefs.scoring_version names the scorer that graded a row. Three writers
       # stamp it on INSERT and all three are ON CONFLICT DO UPDATE that rewrote
       # quality_score and left the stamp, so a row rewritten after era 7 held an

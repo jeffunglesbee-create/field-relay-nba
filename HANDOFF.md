@@ -1,5 +1,17 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-19 (the owner's "Build A1 locally") — ask A1: a live brief that still fails after one retry is not stored; BUILT; PUSHED ON THE OWNER'S "Yes"; the deploy run and the first production read are recorded when they happen
+
+**HEAD:** the commit that carries this entry (see `git log`; it was rebased onto `origin/main` at the push) · **Branch:** main · `src/journalism-quality.js`, `src/index.js`, `src/live-refusal.js` (new), so the push triggers a Worker deploy.
+**Session doc:** outbox/cc-session-2026-12-19-live-refusal-a1-relay.md (covering CC-CMD, found by content: field-laboratory `docs/CC-CMD-2026-08-23-finality-dimension.md`, ask A1 and findings F1, F3, F9).
+
+- **Built:** a last layer in `runQualityChain`, opt-in (`refuseLive`) and only for a game the job says is not over (`finalizedAt === null`): a final-calling or self-contradicting verdict, or a banned phrase, gets ONE retry naming the verdict and the words; a retry that still fails is refused, and the consumer then acks and skips both the KV put and the briefs upsert, so the previous brief and its `updated_at` stay (A5's label reads that). An insert-only table `live_check_records` records every check (texts kept on a hit); no route reads it.
+- **Measured (done condition (i), read 2026-12-19 13:23Z, `GET /archive/query`, 4,672 of 4,672 stored `game_live` rows):** 1,386 call a live game final, 18 contradict themselves, 223 hold a banned phrase, 1,489 any hit (31.9%); since the A0 deploy 6 of 110 (5.5%). Not measured: how many the refusal would REFUSE (needs the model).
+- **Read, not asserted:** of the 4 final-calling rows since the deploy, 3 look like false positives (a season result, a live score "past Boston 5-3 in the third period", a season record); the owner decides whether to ship as built or narrow the lexicon first (a scoring era).
+- **Checks (local):** `scripts/check-live-refusal-a1.mjs` 86 assertions, red on the pre-A1 source; `scripts/mutate-live-refusal-a1.mjs` 70 of 70 caught; a new `deploy.yml` step runs both. `scripts/live-brief-served-read.mjs` is done condition (iii) as a command; its baseline against the deployed relay at 14:36Z: 6 live soccer games, 6 served briefs, 0 call the game final, PASS.
+- **Not verified:** production behaviour (nothing read from production yet), the model's response to the retry prompt (the proxy is scripted), what the client shows when the KV copy expires 3600 s after the last accepted write.
+- **Open, each with its unblock (Rule 74):** (1) the deploy run of this commit, then one live evening: `SELECT outcome, COUNT(*) FROM live_check_records WHERE date = '<day>' GROUP BY outcome;` on `field-archive`; (2) done condition (iii): `NODE_USE_ENV_PROXY=1 node scripts/live-brief-served-read.mjs --sports nba`, PASS with N at least 1; (3) the detector decision above.
+
 ## SESSION CLOSE-OUT — 2026-12-19 (cross-date archive stubs counted: 235 of the 460 MLS stubs that have a twin are on another date, 160 of them on the twin's UTC kickoff day) — read-only reader built and run, nothing written to the archive
 
 **Session doc:** outbox/cc-session-2026-12-19-cross-date-stubs.md (the premises tested, the reader, the counts with their denominators, what is not shown) · **Branch:** main · `scripts/`, `.github/workflows/`, `docs/` and `outbox/`, no `src/**`, so no Worker deploy.

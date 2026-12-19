@@ -11,6 +11,7 @@ import { supersededScheduledRows } from './tennis-draw-twins.js';
 import { forwardBsdFields } from './bsd-fields.js';
 import { buildGameLine, buildGameLineParts, computeLiveGameHash } from './game-line.js';
 import { writeFigureWindowRecord, readFigureWindowRecords } from './figure-window.js';
+import { writeLiveCheckRecord } from './live-refusal.js';
 import { soccerTableFact, tableReader } from './soccer-table.js';
 import { chunk as pgChunk, buildPreGameBatchPrompt, parsePreGameBatch, validatePreGameBrief } from './pre-game-batch.js';
 // A closing line captured after kickoff is an in-play price. Prose must not
@@ -23550,7 +23551,49 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
               // three-valued: true -> final, false -> not final, unsent -> abstain.
               game: gameFromBriefJob(job),
               matchupNote: job.matchupNote || null,
+              // CC-CMD-2026-08-23-finality-dimension ask A1: the chain's last gate. Applies only where
+              // gameFromBriefJob says the game is NOT over (job.isFinal === false); a finished game and a
+              // job that sent no isFinal run exactly as before. liveClean is the function that makes the
+              // stored text, so the text judged is the text that would be stored.
+              refuseLive: true,
+              liveClean: stripMarkdown,
             });
+            // A1: the check's decision is recorded (insert-only, its own try/catch), and a brief that
+            // still fails after its one retry is NOT stored. Both writes below are skipped, so the
+            // previous KV entry and the previous briefs row stay exactly as they are: the old text keeps
+            // being served and its `updated_at` does not move, which is what the "as of" label (A5) reads.
+            // The queue message is acked, not retried: the next cron cycle enqueues this game again, and
+            // its gameHash is not in the KV entry (the refused attempt never wrote it), so it is not
+            // skipped as unchanged.
+            const _a1 = qResult.live_check || null;
+            if (_a1) {
+              try {
+                await writeLiveCheckRecord(env, {
+                  date: new Date(job.enqueuedAt || Date.now()).toISOString().slice(0, 10),
+                  briefId: `game_live_${String(job.sport || '').toLowerCase()}_${job.eventId}`,
+                  gameId: String(job.eventId),
+                  sport: canonicalizeBriefSport(job.sport) || null,
+                  jobId: job.jobId || null,
+                  cycleId: job.cycleId || null,
+                  gameHash: job.gameHash || null,
+                  liveCheck: _a1,
+                });
+              } catch (e) {
+                console.error("[JOURNALISM-QUEUE] live-check record failed:", e.message);
+                try {
+                  if (env.FIELD_JOURNALISM) {
+                    await env.FIELD_JOURNALISM.put('journalism:last-live-check-error', JSON.stringify({
+                      ts: new Date().toISOString(), eventId: String(job.eventId), error: e.message,
+                    }), { expirationTtl: 7 * 86400 });
+                  }
+                } catch (_) { /* telemetry write must never itself break delivery */ }
+              }
+              if (_a1.refused) {
+                console.log(`[JOURNALISM-QUEUE] A1 refused live brief ${job.eventId} (${_a1.final.join(',')}); previous brief stays served`);
+                msg.ack();
+                continue;
+              }
+            }
             const finalText = stripMarkdown(qResult.text);
             const qualityScore = qResult.score ?? null;
             await env.FIELD_JOURNALISM.put(

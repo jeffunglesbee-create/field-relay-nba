@@ -1260,6 +1260,85 @@ export function finalityAgreement(text, isFinal) {
            verdict: agrees ? 'agrees' : (isFinal ? 'hedges-a-finished-game' : 'calls-a-live-game-final') };
 }
 
+// ── Ask A1: a live brief that still reads wrong after one retry is not stored ───────────────────────────────
+// CC-CMD-2026-08-23-finality-dimension, follow-up 2026-12-17, ask A1 (owner ruling 2026-12-17: option 2, the
+// last accepted brief stays served with its "as of" -- ask A5). Layer 2h retries a banned phrase once and then
+// accepts the retried text without looking at it again (finding F3), and no layer reads finality at all (F1):
+// a live brief that calls the game over is stored and served like any other.
+//
+// WHAT COUNTS AS A HIT, and nothing else: finalityAgreement(text, false) names `calls-a-live-game-final` or
+// `contradicts-itself`, or hasCliche(text) names a banned phrase. The same two detectors the chain already owns;
+// no new lexicon, no score threshold ("Cost is a hit rate times one proxy call, not a threshold").
+//
+// finalityEvidence reports WHICH words made the reading, for the retry prompt only. It reads the same patterns
+// finalityAgreement reads and decides nothing: the verdict is finalityAgreement's, and the check asserts the two
+// agree on every verbatim stored row it uses.
+export function finalityEvidence(text) {
+  const t = String(text || '');
+  const take = (re, from, into, limit) => {
+    const g = new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g');
+    let m;
+    while ((m = g.exec(from)) !== null && into.length < limit) {
+      const s = m[0].trim();
+      if (s && !into.includes(s)) into.push(s);
+      if (m[0].length === 0) g.lastIndex++;
+    }
+  };
+  const final = [], hedged = [];
+  take(_READS_FINAL, t, final, 4);
+  for (const [, re] of _FINAL_FORMS) take(re, t, final, 4);
+  // The hedged reading is taken from the text with "held ... scoreless" read as a result, exactly as
+  // finalityAgreement reads it; "remains scoreless" is read from the text as it came.
+  const asResult = t.replace(_SCORELESS_AS_RESULT, (hit) => hit.replace(/scoreless/i, 'blanked'));
+  take(_READS_HEDGED, asResult, hedged, 3);
+  take(_REMAINS_SCORELESS, t, hedged, 3);
+  return { final, hedged };
+}
+
+/**
+ * What would stop a LIVE game's brief from being stored. `hits` is empty when the text is acceptable.
+ * `clean` is applied first so the text judged is the text that would be stored (the consumer passes
+ * stripMarkdown, which removes an echoed prompt header, ask A6).
+ * @returns {{hits:string[], verdict:string, banned:string[]}}
+ */
+export function liveBriefHits(text, clean = (s) => s) {
+  const t = clean(String(text || ''));
+  const verdict = finalityAgreement(t, false).verdict;
+  const banned = hasCliche(t);
+  const hits = [];
+  if (verdict === 'calls-a-live-game-final' || verdict === 'contradicts-itself') hits.push(verdict);
+  if (banned.length) hits.push('banned-phrase');
+  return { hits, verdict, banned };
+}
+
+/** The one retry A1 makes: the prompt, then the verdict(s) named with the words that caused them. */
+export function liveRetryPrompt(prompt, text, check) {
+  const ev = finalityEvidence(text);
+  const quote = (a) => a.map(s => `"${s}"`).join(', ');
+  const parts = [];
+  if (check.hits.includes('calls-a-live-game-final')) {
+    parts.push(
+      `LIVE GAME — CRITICAL: this game is still in progress, and your draft reads as if it is over` +
+      `${ev.final.length ? ` (${quote(ev.final)})` : ''}. ` +
+      `Do not describe this game as won, lost, finished or decided. A score is a current score, not a result. ` +
+      `Earlier games may be named only as earlier games.`);
+  }
+  if (check.hits.includes('contradicts-itself')) {
+    parts.push(
+      `LIVE GAME — CRITICAL: your draft says the game is in progress${ev.hedged.length ? ` (${quote(ev.hedged)})` : ''} ` +
+      `and also reads as finished${ev.final.length ? ` (${quote(ev.final)})` : ''}. ` +
+      `This game is still in progress: remove every phrase that treats it as over.`);
+  }
+  if (check.hits.includes('banned-phrase')) {
+    parts.push(
+      `BANNED PHRASE — CRITICAL: your draft contains ${check.banned.map(c => `"${c}"`).join(', ')}. ` +
+      `These are banned outright in FIELD copy, not discouraged. Rewrite the sentence they appear in ` +
+      `so it says what actually happened instead. Do not substitute a synonym for the same hype — ` +
+      `the fix is a concrete fact, not a quieter adjective.`);
+  }
+  return prompt + '\n\n' + parts.join('\n\n') + '\n\nRewrite the whole brief with these corrections applied.';
+}
+
 /**
  * The `game` option runQualityChain takes, built from a queued game-brief job.
  *
@@ -2128,6 +2207,35 @@ export async function runQualityChain(prompt, initialText, callProxy, opts = {})
   // opaque percentile input, confirmed -- TASK 0.2) -- descriptive only.
   // Nothing above this comment uses it to decide retry or acceptance.
 
+  // A1: the last gate, after every rewrite above (CC-CMD-2026-08-23-finality-dimension, ask A1). A LIVE game's
+  // brief is judged by the two deterministic detectors the chain already owns; a hit gets ONE retry naming
+  // it, and a retry that still fails is reported as refused, for the caller to leave unwritten. Opt-in
+  // (`opts.refuseLive`) and only for a game the caller says is not over (`game.finalizedAt === null`, which
+  // gameFromBriefJob sets from ESPN's own completed flag): every other caller, and every finished or
+  // finality-unknown game, runs exactly as before. The retry does not spend `maxRetries` (the earlier layers
+  // may have used all seven) and its text is not re-read by the layers above it, like every other layer's.
+  let live_check = null;
+  if (opts.refuseLive === true && game && game.finalizedAt === null) {
+    const clean = typeof opts.liveClean === 'function' ? opts.liveClean : (s) => s;
+    const first = liveBriefHits(text, clean);
+    live_check = { first: first.hits, verdict: first.verdict, banned: first.banned, retried: false,
+                   final: first.hits, refused: false, accepted_retry: false, candidate: null, draft: text };
+    if (first.hits.length) {
+      const retried = await callProxy(liveRetryPrompt(prompt, clean(text), first));
+      if (retried && retried.length > 30) {
+        const candidate = retried.trim();
+        const second = liveBriefHits(candidate, clean);
+        live_check.retried = true;
+        live_check.final = second.hits;
+        live_check.candidate = candidate;
+        if (second.hits.length === 0) { text = candidate; retries++; layers_fired.push('A1'); live_check.accepted_retry = true; }
+        else live_check.refused = true;
+      } else {
+        live_check.refused = true;   // no usable retry: the draft still fails
+      }
+    }
+  }
+
   const finalScore = await scoreProse(text, { sport, game, matchupNote });
   return {
     text,
@@ -2135,6 +2243,7 @@ export async function runQualityChain(prompt, initialText, callProxy, opts = {})
     retries,
     layers_fired,
     ms: Date.now() - t0,
+    ...(live_check ? { live_check } : {}),
   };
 }
 
