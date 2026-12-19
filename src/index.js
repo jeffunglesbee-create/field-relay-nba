@@ -18206,7 +18206,12 @@ export default {
                 const text = await r.text();
                 if (!r.ok) {
                     let upstreamMessage = null;
-                    try { const errJson = JSON.parse(text); if (errJson && typeof errJson.message === 'string') upstreamMessage = errJson.message; } catch (_) {}
+                    try {
+                        const errJson = JSON.parse(text);
+                        if (errJson && typeof errJson.message === 'string') upstreamMessage = errJson.message;
+                    } catch (_parseErr) {
+                        if (text) upstreamMessage = text.slice(0, 160);
+                    }
                     return new Response(JSON.stringify({
                         error: 'nhl stats upstream failed', upstreamStatus: r.status,
                         ...(upstreamMessage ? { upstreamMessage } : {}),
