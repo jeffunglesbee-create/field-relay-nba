@@ -1,5 +1,9 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-19 (BSD paging fix not live: the deploy stopped at the ratchet's own mutation) — `bac2fca` already built the fix; deploy 50416698750 and the guards run on `f4dcae8` (50417574714) both failed on `absence-collapse-ratchet.sh` (`MUTATION NOT CAUGHT`), because the fix removed one `|| []` and the baseline kept the slack (197 < 198); the baseline is lowered 198 to 197 locally, STAGED until pushed and a deploy concludes success
+
+Record: `outbox/cc-session-2026-12-19-bsd-paging-live-read.md` (the premise, both log reads, the baseline diff line by line, and the live-read verifier). The live read of the five events is STAGED there with its unblock criteria.
+
 ## SESSION CLOSE-OUT — 2026-12-18 (Repo guards, two red steps) — step 10 and step 83 were red on main before the A3 push; fixed on the owner's "yes to all, for all"; BOTH GREEN IN THE GUARDS RUN ON THE FIX (50395957965); THE THIRD RED STEP, 74, WAS REPAIRED BY ANOTHER SESSION (4e5e828) AND IS GREEN IN THE GUARDS RUN ON d3427ae (50412002475)
 
 **Session doc:** outbox/cc-session-2026-12-18-guards-two-red-steps.md · **Branch:** main · no `src/**`, so no Worker deploy.
@@ -11,7 +15,7 @@
 
 ## SESSION CLOSE-OUT — 2026-12-18 (ask A3 stage 2, the relay side) — each game brief is recorded against the leaders its prompt carried, insert-only; BUILT LOCALLY, PUSH HELD, NOTHING LIVE
 
-**Session doc:** outbox/cc-session-2026-12-18-a3-stage2-relay.md; first production read: outbox/cc-session-2026-12-18-a3-stage2-relay-done-condition.md · **Branch:** main · code commit `b3507ac`, PUSHED with `72058c3` on the owner's yes and DEPLOYED (run 50384807358, success 21:31Z); the first read (21:33Z) is PARTIAL: the route is live and wrote 3 rows, `compared` is still 0 because no NBA or NHL job has been consumed since the deploy.
+**Session doc:** outbox/cc-session-2026-12-18-a3-stage2-relay.md; first production read: outbox/cc-session-2026-12-18-a3-stage2-relay-done-condition.md · **Branch:** main · code commit `b3507ac`, PUSHED with `72058c3` on the owner's yes and DEPLOYED (run 50384807358, success 21:31Z); the first read (21:33Z) is PARTIAL: the route is live and wrote 3 rows, `compared` is still 0 because no NBA or NHL job has been consumed since the deploy. **Second read, 2026-12-19 01:16Z (`outbox/cc-session-2026-12-19-a3-stage2-relay-done-condition-2.md`): the done condition is MET** — 114 rows over two UTC dates, 75 compared, 110 figures, 2 mislabels in 1 row (NHL, a game goal written as "this season"); 114 of 114 earlier rows unchanged across two reads; the lab's `figure-window-record` line reads LANDED.
 
 - **Built (owner: "whatever gets us the most information without deleting or overwriting anything"; "A, and B only if the question is left open"):** `buildGameLineParts` in `src/game-line.js` (one extractor for the prompt line and the record; the line is byte-identical on 48 of 48 real events); `src/figure-window.js` (the stage 1 pairing functions ported, `judgeBrief`, the INSERT-only table `figure_window_records` on `ARCHIVE_DB`, the read); the slate enqueue site forwards `leaders`; the game-brief consumer writes one row per briefs write in its own try/catch; `GET /quality/figure-window` (503 `query_failed` on a failed read). Changes no `brief_text`, score, era or `scoring_version`.
 - **Verified here:** `check-figure-window-record.mjs` 411 assertions (real SQL on node:sqlite, insert-only by source scan, wiring); `mutate-figure-window-record.mjs` 69 of 69 caught; route manifest 194 routes; scope-claims, absence-collapse ratchet, empty-catches baseline, D1-failure guard, doc-citations all pass; one step added to `deploy.yml` and `guards.yml`.
