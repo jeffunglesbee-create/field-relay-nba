@@ -17,7 +17,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const MIN_ASSERTIONS = 86;
+const MIN_ASSERTIONS = 91;
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(dir, '..');
 const CHECK = path.join(dir, 'check-live-refusal-a1.mjs');
@@ -93,13 +93,18 @@ const MUTANTS = [
   M('i', 'the record leaves out the game hash', `gameHash: job.gameHash || null,\n                  liveCheck: _a1,`, `liveCheck: _a1,`),
   M('i', 'the import of the recorder is removed', `import { writeLiveCheckRecord } from './live-refusal.js';\n`, ``),
   // ── the served-brief read (done condition iii) ──
-  M('s', 'a game that is not live is judged', `if (g.state !== 'live') continue;\n    const b = briefs`, `const b = briefs`),
+  M('s', 'a game that is not live is judged', `if (g.state !== 'live') continue;\n    const unmapped`, `const unmapped`),
   M('s', 'a live game with no served brief passes', `(counts.calls_final > 0 || counts.no_brief > 0) ? 'FAIL'`, `(counts.calls_final > 0) ? 'FAIL'`),
   M('s', 'a brief that calls the game final does not fail', `(counts.calls_final > 0 || counts.no_brief > 0) ? 'FAIL'`, `(counts.no_brief > 0) ? 'FAIL'`),
   M('s', 'no live game is a PASS', `counts.live === 0 ? 'NOT JUDGED'`, `counts.live === 0 ? 'PASS'`),
   M('s', 'the brief is judged as if the game were final', `const fa = text === null ? null : finalityAgreement(text, false);`, `const fa = text === null ? null : finalityAgreement(text, true);`),
   M('s', 'a self-contradiction fails the condition', `(counts.calls_final > 0 || counts.no_brief > 0) ? 'FAIL'`, `(counts.calls_final > 0 || counts.no_brief > 0 || counts.contradicts > 0) ? 'FAIL'`),
   M('s', 'the brief age is not read from generatedAt', `Math.round((nowMs - b.generatedAt) / 1000)`, `Math.round(nowMs / 1000)`),
+  M('s', 'an unmappable game counts as a game without a brief', `no_brief: count(r => !r.served && !r.unmapped)`, `no_brief: count(r => !r.served)`),
+  M('s', 'unmappable games do not stop a PASS', `: counts.unmapped > 0 ? 'NOT JUDGED' : 'PASS'`, `: 'PASS'`),
+  M('s', 'an unmappable game outranks a brief that calls its game final', `(counts.calls_final > 0 || counts.no_brief > 0) ? 'FAIL' : counts.unmapped > 0 ? 'NOT JUDGED' : 'PASS'`, `counts.unmapped > 0 ? 'NOT JUDGED' : (counts.calls_final > 0 || counts.no_brief > 0) ? 'FAIL' : 'PASS'`),
+  M('s', 'any board id is taken as a brief key', `const m = /^espn:(\\d+)$/.exec(String(g.id ?? ''));`, `const m = /^(?:espn:)?(.*)$/.exec(String(g.id ?? ''));`),
+  M('s', 'the ESPN id on the entry is ignored', `if (g.espnEventId) return String(g.espnEventId);\n  const m`, `const m`),
   M('s', 'an empty brief object counts as a served brief', `const text = b && typeof b.brief === 'string' ? b.brief : null;`, `const text = b ? String(b.brief) : null;`),
   M('i', 'the consumer builds game without the job\'s finality fact', `game: gameFromBriefJob(job),\n              matchupNote: job.matchupNote || null,\n              // CC-CMD-2026-08-23-finality-dimension ask A1`, `game: { home: job.home, away: job.away },\n              matchupNote: job.matchupNote || null,\n              // CC-CMD-2026-08-23-finality-dimension ask A1`),
 ];

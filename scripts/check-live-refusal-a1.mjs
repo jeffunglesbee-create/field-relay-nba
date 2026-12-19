@@ -37,7 +37,7 @@ const REFUSAL_PATH = path.resolve(flag('--refusal') || 'src/live-refusal.js');
 const SERVED_PATH = path.resolve(flag('--served') || 'scripts/live-brief-served-read.mjs');
 const q = await import(pathToFileURL(path.resolve(flag('--quality') || 'src/journalism-quality.js')).href);
 const rf = await import(pathToFileURL(REFUSAL_PATH).href);
-const { judgeServed } = await import(pathToFileURL(SERVED_PATH).href);
+const { judgeServed, eventIdOf } = await import(pathToFileURL(SERVED_PATH).href);
 const indexSrc = fs.readFileSync(path.resolve(flag('--index') || 'src/index.js'), 'utf8');
 const refusalSrc = fs.readFileSync(REFUSAL_PATH, 'utf8');
 const fx = JSON.parse(fs.readFileSync(path.resolve('scripts/fixtures/live-refusal-a1-rows.json'), 'utf8'));
@@ -315,9 +315,23 @@ console.log('\n[5] scripts/live-brief-served-read.mjs: the judge, on stub boards
   const judgedAsLive = judgeServed([G('1')], { 1: served(ROW.final.text) }, now);
   check('the verdict is finalityAgreement(text, false), the live reading', judgedAsLive.rows[0].verdict === finalityAgreement(ROW.final.text, false).verdict);
   check('a brief object with no text is a game with no served brief', judgeServed([G('1')], { 1: { brief: null } }, now).counts.no_brief === 1);
+  // An NHL slate game is `nhl:<NHL game id>` with no ESPN event id (read live 2026-12-19: 9 of 9 NHL games, 0 with one): its brief
+  // key is unknown, so it is not mappable, which is neither "has a brief" nor "has none".
+  const NHLG = { eventId: null, boardId: 'nhl:2026020567', sport: 'nhl', home: 'New Jersey Devils', away: 'Boston Bruins', homeScore: 0, awayScore: 1, clock: '13:29', state: 'live' };
+  const unm = judgeServed([G('1'), NHLG], { 1: served(ROW.agrees.text) }, now);
+  check('a live game with no ESPN event id is not mappable: NOT JUDGED beside a clean game, listed by its board id, not counted as without a brief',
+    unm.result === 'NOT JUDGED' && unm.counts.unmapped === 1 && unm.counts.no_brief === 0 && unm.rows[1].id === 'nhl:2026020567' && unm.rows[1].unmapped === true, show(unm.counts));
+  const unmBad = judgeServed([G('1'), NHLG], { 1: served(ROW.final.text) }, now);
+  check('a brief that calls its game final is still a FAIL beside an unmappable game', unmBad.result === 'FAIL' && unmBad.counts.calls_final === 1 && unmBad.counts.unmapped === 1, show(unmBad.counts));
+  const unmAll = judgeServed([NHLG], {}, now);
+  check('only unmappable live games: NOT JUDGED, never PASS and never FAIL', unmAll.result === 'NOT JUDGED' && unmAll.counts.live === 1 && unmAll.counts.unmapped === 1, show(unmAll.counts));
+  check('the brief key is the entry\'s espnEventId, else the digits of an espn:<digits> id',
+    eventIdOf({ id: 'nhl:2026020567', espnEventId: '401892957' }) === '401892957' && eventIdOf({ id: 'espn:401874296' }) === '401874296' && eventIdOf({ id: 'espn:401874296', espnEventId: 401874296 }) === '401874296');
+  check('an NHL slate id, a non-numeric espn id and an entry with neither have no brief key (null, not a guess)',
+    eventIdOf({ id: 'nhl:2026020567', nhleGameId: 2026020567 }) === null && eventIdOf({ id: 'espn:abc' }) === null && eventIdOf({}) === null);
 }
 
 console.log(`\ncoverage: ${fx.rows.length} verbatim stored rows (${DOUBTFUL.length} of them read-not-asserted) of ${fx._sizing.rows} game_live rows; ` +
-  `11 chain scenarios with a scripted proxy; recorder against a recording D1 mock; the consumer's A1 block executed with stubs; the served-brief read's judge on 9 stub boards.`);
+  `11 chain scenarios with a scripted proxy; recorder against a recording D1 mock; the consumer's A1 block executed with stubs; the served-brief read's judge on 11 stub boards and its brief-key mapping on 6 board entries.`);
 if (fail) { console.log(`\n${fail} failed, ${passed} passed`); process.exit(1); }
 console.log(`ok ${passed} assertions`);
