@@ -1452,6 +1452,17 @@ jobs:
           node scripts/check-live-refusal-a1.mjs
           node scripts/mutate-live-refusal-a1.mjs
 
+      # Ask A1 option (b): the per-sport finish table. A phrase the finality lexicon reads as "the game is over" can
+      # report a live score or a split record in its own sentence (three stored cases: "holds a 1-1 draw", "finished
+      # this season with a 7-0 home record", "past Boston 5-3 in the third period"). The check runs the real reading
+      # on verbatim stored sentences with and without the sport; the harness breaks each row, each class gate and
+      # each place the sport is passed, and every break must turn the check red.
+      - name: the finish table hides the live-score and record phrases it has evidence for, only in their classes
+        if: always()
+        run: |
+          node scripts/check-finish-table.mjs
+          node scripts/mutate-finish-table.mjs
+
       # briefs.scoring_version names the scorer that graded a row. Three writers
       # stamp it on INSERT and all three are ON CONFLICT DO UPDATE that rewrote
       # quality_score and left the stamp, so a row rewritten after era 7 held an

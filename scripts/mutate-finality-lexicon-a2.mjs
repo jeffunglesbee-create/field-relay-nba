@@ -29,7 +29,7 @@ const PAST_TEAM = R`  ['past a team', /\bpast\s+(?!(?:Monday|Tuesday|Wednesday|T
 const DREW = R`  ['drew a score', /\bdrew\s+\d+\s*[-–]\s*\d+\b/i],` + '\n';
 const MINUTE_WINNER = R`  ['minute winner', /\b\d+(?:st|nd|rd|th)-minute winner\b/i],` + '\n';
 const FOUR_Q = R`  ['through four quarters', /\bthrough four quarters\b/i],` + '\n';
-const SOME = R`_FINAL_FORMS.some(([, re]) => re.test(t))`;
+const SOME = R`_FINAL_FORMS.some(([, re]) => re.test(forFinal))`;
 const MASK_CALL = R`t.replace(_SCORELESS_AS_RESULT, (m) => m.replace(/scoreless/i, 'blanked'))`;
 const REMAINS_CALL = R`
               || _REMAINS_SCORELESS.test(t);`;
@@ -56,7 +56,7 @@ const MUTANTS = [
   M('through four quarters: widened to three quarters', R`/\bthrough four quarters\b/i],`, R`/\bthrough (?:three|four) quarters\b/i],`),
   // the forms are not consulted at all
   M('the final forms are never consulted', R` || ${SOME};`.trimStart(), R`;`),
-  M('the final forms are ANDed with the old words instead of ORed', R`_READS_FINAL.test(t) || ${SOME}`, R`_READS_FINAL.test(t) && ${SOME}`),
+  M('the final forms are ANDed with the old words instead of ORed', R`_READS_FINAL.test(forFinal) || ${SOME}`, R`_READS_FINAL.test(forFinal) && ${SOME}`),
   // the hedge exclusion
   M('through 90|120 minutes reads as a clock hedge again', THROUGH, R`through \d+ (?:minutes|innings)`),
   M('only 90 is excluded, not 120', R`(?!(?:90|120) minutes\b)`, R`(?!(?:90) minutes\b)`),

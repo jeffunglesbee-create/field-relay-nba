@@ -48,7 +48,7 @@ const MUTANTS = [
   M('quality', 'the home score is replaced by the away score', GAME_LINE, 'const game = { home: job.home, away: job.away, homeScore: job.awayScore, awayScore: job.awayScore };'),
   M('quality', 'the away score is replaced by the home score', GAME_LINE, 'const game = { home: job.home, away: job.away, homeScore: job.homeScore, awayScore: job.homeScore };'),
   // the scorer stops listening (the 39-day scoreThreshold shape)
-  M('quality', 'scoreProse stops reading finalizedAt', 'opts.game ? (opts.game.finalizedAt ? true : (opts.game.finalizedAt === null ? false : null)) : null);', 'null);'),
+  M('quality', 'scoreProse stops reading finalizedAt', 'opts.game ? (opts.game.finalizedAt ? true : (opts.game.finalizedAt === null ? false : null)) : null,', 'null,'),
   // something other than the scorer starts reading the fact
   M('quality', 'the chain adds a layer when the game is final', CHAIN_END, `  if (game && game.finalizedAt === true) layers_fired.push('final-aware');\n${CHAIN_END}`),
   M('quality', 'the chain rewrites the text when the game is live', CHAIN_END, `  if (game && game.finalizedAt === null) text = text + ' Live.';\n${CHAIN_END}`),

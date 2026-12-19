@@ -191,6 +191,18 @@ export const SCORING_ERAS = [
     measuredEffect: "READINGS, the same stored texts under the old and the new lexicon (D1 field-archive, read-only, 2026-12-17; counted by SQL LIKE flags on a normalised text, NOT by the shipped regexes, so these are approximations, and the checks run the real function on verbatim stored sentences). game_recap, n=5463 (the game is finished): neither->final 1634, hedged->final 22, mixed->final 57, hedged->neither 47, hedged->mixed 40, unchanged 3663. game_live, n=4582: neither->final 546, hedged->final 9, mixed->final 21, hedged->neither 38, hedged->mixed 6, unchanged 3962. PER ROW under a finished fact: neither->final is +10, hedged or mixed->final is +20; on the 5463 recap rows Dim 11 averages about 12.8 of 20 under the old lexicon and about 16.2 under the new, about +3.4 on the 294 total if every one is scored as finished. WHAT MOVED THE HEDGE: a bare `scoreless` was the ONLY hedge cue on 127 recap and 77 live rows (result senses: 83 recap, 43 live; `scoreless draw/stalemate/tie` with no past verb 21 and 16, left as they were; live-state forms 6 and 8; unclassified 17 and 10); `through 90|120 minutes` appears in 45 recap rows (41 read hedged) and 29 live rows (24). `through four quarters`: 14 rows, 10 games, 9 describe the finished game and 1 is forward-looking (\"maintain it through four quarters\", cfb_401858244). NOT MEASURED, and it is the first question for the new final forms: whether the 576 game_live rows that move to final were live at their last write, because a game_live row's text follows its latest write and its type is not the fact; a 13-row spot check of the rows the score-led and win-over forms move (1 in 23 of that pool, no other lexicon cue in the row) found all 13 describing their own game as finished and none citing an earlier game, which is a sample and not a rate. Not added, with the reason: `defeat` as a verb (\"to defeat X\" is forward-looking), `blanked`/`shut out`/`dismantled` (14 of 623 live-cue rows would become self-contradicting, and `shutout` is also a noun in live text), a bare `draw`/`drew` (96 live rows). No row has been rescored by the shipped code, and the effect on any stored mean is not measured.",
     recordedRetroactively: false,
   },
+  // An INSTRUMENT change in Dim 11's reading, again: SCALE, scoreProse's arithmetic and the 294 total are untouched
+  // (check-scoring-era-recorded.mjs's SCALE fingerprint did not move). Era 9 changed WHICH words read a game as
+  // finished; this changes WHERE a phrase is read, per sport class, so the same text scores differently on either
+  // side of this line. `from` is the commit time; `briefs.scoring_version` is the authority for a row's era.
+  {
+    era: 10,
+    from: '2026-12-19T22:30:00Z',
+    deploy: 'CC-CMD-2026-08-23-finality-dimension follow-up 2026-12-17, ask A1 option (b); CC-CMD-2026-12-19-sport-vocabulary-ledger task 2',
+    change: "Dim 11's FINAL reading is taken, for a text whose sport is known, from the text with the class's FINISH_TABLE phrases removed (finishReading): soccer-holds-a-draw (a present-tense hold/holds/holding taking a level score, \"holds a 1-1 draw\", \"holds Blackpool to a 1-1 draw\": the score a live match stands at), football-finished-a-split-record (`finished` followed in the same clause by a home, road, away or conference-play record: a record of some of the games), hockey-past-a-team-with-the-clock (`past <Team> N-N` followed at once by \"in the third period\" or \"through 20 minutes\"/\"through one\": the score and the clock a live game stands at). Only the phrase is removed; every other word in the sentence still reads, the hedge reading is taken from the whole text, and a sport with no row (baseball, basketball, golf, tennis, an unclassified or missing label) keeps today's reading, with `finish.status` saying `no row`. scoreProse passes opts.sport to finalityAgreement, and the A1 live check (liveBriefHits, finalityEvidence, liveRetryPrompt) passes the chain's sport, so the one reading serves the score and the refusal. scoreProse, SCALE and the nominal total (294) are unchanged. Not built, so a later session does not add it from memory: the earlier-game marker (\"a 5-1 rout at Lecce this season\", L-017; \"a 0-0 draw this series\", L-018).",
+    measuredEffect: "READINGS, verbatim stored sentences through the real function (scripts/check-finish-table.mjs, 11 stored sentences of the 2026-12-19 read): a live game's text moves from calls-a-live-game-final to no-clear-reading on 7 of them (a Dim 11 move of 0 -> 10 of 20 when the game is live) and from contradicts-itself to agrees on 3 (the hedge in the same text now reads alone, 0 -> 20); one stored sentence is unchanged by the row that fires on it; and the same texts under a FINISHED game's reading move from agrees to no-clear-reading (-10, 7 of 11) or from contradicts-itself to hedges-a-finished-game (0 -> 0, 3 of 11). So the table costs recall on a finished game whose prose uses the phrase in its live sense, which the stored texts show for a handful of rows whose type is recap and whose text is live. STOCK EXPOSURE (D1 field-archive, read-only, 2026-12-19, SQL on the first occurrence of each phrase in each row, APPROXIMATE, not the shipped regexes): soccer, 17 labels, 1461 game_live + 1800 game_recap rows: `hold*` before `N-N draw` in 3 game_live and 1 game_recap rows, all read as live-state sentences; football (CFB, NFL), 1192 game_live + 803 game_recap rows: `finished` with a home/road/conference record in 1 game_recap row (it also says `beat Navy 27-24`, so its reading does not move); hockey (NHL), 640 game_live + 1001 game_recap rows: `past` + score + a clock in 4 game_live rows, 3 of which the shipped pattern matches, and 0 game_recap rows. The whole-season form (`finished its regular season at 10-2`) is NOT a row because the stock holds 50 such rows (9 game_live, 41 game_recap) that read as finished games beside their result. NOT MEASURED: how many stored rows move under the shipped regexes (a runner read over every row is task 4 of the ledger CC-CMD), the shift in the stored mean on any class, and whether a recap of a finished game ever uses present-tense \"hold X to a 1-1 draw\" (none is stored). PRODUCTION: of the 84 live checks read on 2026-12-19, two were refused or retried on exactly these phrases (live_check_records 13, EFL League Two, refused; 82, CFB, retried and accepted).",
+    recordedRetroactively: false,
+  },
 ];
 
 // Which scoring era a brief's stored score belongs to, from its `date`.
@@ -388,6 +400,85 @@ export const SPORT_VOCAB_VIOLATIONS = {
     extra_period: 'extra time / stoppage time (not overtime, OT, or extra innings)'
   }
 };
+
+// ── Ask A1, option (b): the per-sport finish table ──────────────────────────────────────────────────────────
+// CC-CMD-2026-12-19-sport-vocabulary-ledger task 2; owner ruling 2026-12-19, "A1, b please". A word the finality
+// lexicon reads as "this game is over" (`finished`, `N-N draw`, `past <Team> N-N`) can report something else in the
+// SAME sentence: the score a live game stands at now, a season record, an earlier game. Each row below names ONE
+// such phrase in ONE sport class, with the kind of thing it reports, and removes only that phrase from the text
+// the FINAL reading is taken from. The hedge reading is taken from the whole text, as before, and every other
+// word in the sentence still reads as it did: a row hides a phrase, never a sentence.
+//
+// RULES (the ledger's, docs/CC-CMD-2026-12-19-sport-vocabulary-ledger.md in field-laboratory):
+//   - A sport class with no row here keeps today's reading, and the result says `no row` (so an unclassified or
+//     unmodelled sport cannot look classified). A caller that passes no sport at all gets today's reading and no
+//     `finish` key.
+//   - A phrase is matched in its sentence (no pattern crosses . ! ? ; , or a newline), never as a bare word.
+//   - A row exists only where a stored sentence was read; `ledger` names them (L-nnn). The count of sentences is
+//     the evidence, and it is printed beside the result by scripts/check-finish-table.mjs (Rule 91).
+//   - Keys are detectSportClass's classes, not a new spelling of sport.
+//   - Reading changes a stored Dim 11 score, so this table has its own SCORING_ERAS entry (era 10).
+// NOT BUILT, with the reason, so a later session does not add it from memory: the earlier-game marker
+// ("a 5-1 rout at Lecce this season", "a 0-0 draw this series"; L-017, L-018). Its pattern is generic and the
+// stock holds many sentences that put `this season` near a score about the game being written, so its effect on
+// finished games cannot be counted by SQL; it needs the runner read in task 4.
+export const FINISH_TABLE = {
+  soccer: [
+    {
+      id: 'soccer-holds-a-draw',
+      kind: 'live-score',
+      // A present-tense `hold(s)/holding` taking a level score ("holds a 1-1 draw", "holds Blackpool to a 1-1
+      // draw") names the score a live match stands at. Past tense ("held X to a 1-1 draw") and "hold on for a
+      // 1-1 draw" do not match: `held` is not `hold`, and the team group takes capitalised words only.
+      ledger: ['L-001', 'L-009', 'L-010', 'L-011', 'L-012'],
+      re: /\b[Hh]old(?:s|ing)?\s+(?:[A-Z][\w.'’-]*(?:\s+[A-Z][\w.'’-]*){0,2}\s+to\s+)?(?:a|an|the)\s+\d+\s*[-–]\s*\d+\s+draw\b/g,
+    },
+  ],
+  football: [
+    {
+      id: 'football-finished-a-split-record',
+      kind: 'record',
+      // `finished` followed, in the same clause, by a record that covers only some of the games (home, road,
+      // away, conference play) cannot say the game being written is over. `finished the game|contest|match` is
+      // NOT matched (a stored live-slot row says "Chattanooga finished the game at 7-5 this season": the game is
+      // over there). Whole-season forms ("finished its regular season at 10-2") are NOT matched: in a finished game they sit beside the result, and the stock
+      // holds 50 rows of them (9 game_live, 41 game_recap; SQL on the
+      // first `finished` in each row, read 2026-12-19).
+      ledger: ['L-003', 'L-013', 'L-019'],
+      re: /\bfinished\b(?!\s+(?:the|this)\s+(?:game|contest|match)\b)[^.!?;,\n]{0,40}?\b(?:(?:home|road|away)\s+record|in\s+(?:conference|league|division)\s+play)\b/gi,
+    },
+  ],
+  hockey: [
+    {
+      id: 'hockey-past-a-team-with-the-clock',
+      kind: 'live-score',
+      // `past <Team> N-N` followed at once by the period or the clock the score stands at ("past Boston 5-3 in the
+      // third period", "past Vegas 1-0 through 20 minutes", "past Colorado 1-0 through one"). The same form
+      // with no clock ("past Toronto 4-3 tonight", "past Montreal 4-3 in overtime") is a result and stays one.
+      ledger: ['L-014', 'L-016'],
+      re: /\bpast\b[^.!?;,\n]{1,40}?\s\d+\s*[-–]\s*\d+\s+(?:in\s+the\s+(?:first|second|third)\s+period|through\s+(?:one|two|\d+\s+minutes))\b/gi,
+    },
+  ],
+};
+
+/**
+ * The text the FINAL reading is taken from, for one sport. Pure.
+ * @returns {{text:string, class:string|null, status:'row'|'no row', applied:string[]}}
+ *   `no row` = the sport's class has no entry in FINISH_TABLE (or the sport is unclassified): the text comes back
+ *   untouched. `row` = the class has entries; `applied` lists the ones that matched in this text.
+ */
+export function finishReading(text, sport) {
+  const t = String(text || '');
+  const cls = detectSportClass(sport);
+  const rows = cls ? FINISH_TABLE[cls] : null;
+  if (!rows) return { text: t, class: cls, status: 'no row', applied: [] };
+  const applied = [];
+  let out = t;
+  for (const row of rows) {
+    out = out.replace(row.re, () => { if (!applied.includes(row.id)) applied.push(row.id); return ' '; });
+  }
+  return { text: out, class: cls, status: 'row', applied };
+}
 
 export function detectSportClass(sport) {
   const s = (sport||'').toLowerCase();
@@ -994,7 +1085,8 @@ export async function scoreProse(text, opts = {}) {
   // midpoint and says so, rather than scoring zero. Dim 10 scored zero on 190 of
   // 190 rows for two months and passed every aggregate test while doing nothing.
   const dim11 = finalityAgreement(text,
-    opts.game ? (opts.game.finalizedAt ? true : (opts.game.finalizedAt === null ? false : null)) : null);
+    opts.game ? (opts.game.finalizedAt ? true : (opts.game.finalizedAt === null ? false : null)) : null,
+    opts.sport);
 
   // Full 294-point ceiling — all 11 dimensions active.
   const total = Math.min(294, Math.max(0,
@@ -1220,22 +1312,29 @@ const _FINAL_FORMS = [
 /**
  * @param {string} text
  * @param {true|false|null} isFinal  true = game finalized, false = not, null = unknown
- * @returns {{score:number, reading:string, verdict:string}}
+ * @param {string|null} [sport]  the sport label; given, the class's FINISH_TABLE phrases are removed from the FINAL reading
+ * @returns {{score:number, reading:string, verdict:string, finish?:{class:string|null, status:string, applied:string[]}}}
  *
  * `null` scores the midpoint and says so. A slate brief covers many games and
  * has no single finality; scoring it zero would repeat Dim 10's failure, where a
  * dimension that was zero on 190 of 190 rows passed every aggregate test for two
  * months while doing nothing.
  */
-export function finalityAgreement(text, isFinal) {
+export function finalityAgreement(text, isFinal, sport) {
   const t = String(text || '');
+  // Ask A1 option (b): when the caller names a sport (a label, or null/'' for "none known"), the FINAL reading is
+  // taken from the text with that class's FINISH_TABLE phrases removed. A caller that passes NO sport (the
+  // argument is undefined) gets exactly the reading it always had and no `finish` key.
+  const fin = sport === undefined ? null : finishReading(t, sport);
+  const forFinal = fin ? fin.text : t;
   const hedged = _READS_HEDGED.test(t.replace(_SCORELESS_AS_RESULT, (m) => m.replace(/scoreless/i, 'blanked')))
               || _REMAINS_SCORELESS.test(t);
-  const final_ = _READS_FINAL.test(t) || _FINAL_FORMS.some(([, re]) => re.test(t));
+  const final_ = _READS_FINAL.test(forFinal) || _FINAL_FORMS.some(([, re]) => re.test(forFinal));
   const reading = hedged && final_ ? 'mixed' : hedged ? 'hedged' : final_ ? 'final' : 'neither';
+  const out = (r) => (fin ? { ...r, finish: { class: fin.class, status: fin.status, applied: fin.applied } } : r);
 
   if (isFinal === null || isFinal === undefined)
-    return { score: FINALITY_MAX / 2, reading, verdict: 'unknown-finality' };
+    return out({ score: FINALITY_MAX / 2, reading, verdict: 'unknown-finality' });
 
   // `mixed` scores ZERO, not the midpoint. Changed 2026-08-24 after the live
   // corpus produced four of them: briefs carrying BOTH hedging and resolution
@@ -1251,13 +1350,13 @@ export function finalityAgreement(text, isFinal) {
   // Its own verdict, not folded into no-clear-reading: the two have different
   // fixes. `neither` wants richer prose; `contradicts-itself` wants a rewrite.
   if (reading === 'mixed')
-    return { score: 0, reading, verdict: 'contradicts-itself' };
+    return out({ score: 0, reading, verdict: 'contradicts-itself' });
   if (reading === 'neither')
-    return { score: FINALITY_MAX / 2, reading, verdict: 'no-clear-reading' };
+    return out({ score: FINALITY_MAX / 2, reading, verdict: 'no-clear-reading' });
 
   const agrees = isFinal ? reading === 'final' : reading === 'hedged';
-  return { score: agrees ? FINALITY_MAX : 0, reading,
-           verdict: agrees ? 'agrees' : (isFinal ? 'hedges-a-finished-game' : 'calls-a-live-game-final') };
+  return out({ score: agrees ? FINALITY_MAX : 0, reading,
+           verdict: agrees ? 'agrees' : (isFinal ? 'hedges-a-finished-game' : 'calls-a-live-game-final') });
 }
 
 // ── Ask A1: a live brief that still reads wrong after one retry is not stored ───────────────────────────────
@@ -1273,8 +1372,10 @@ export function finalityAgreement(text, isFinal) {
 // finalityEvidence reports WHICH words made the reading, for the retry prompt only. It reads the same patterns
 // finalityAgreement reads and decides nothing: the verdict is finalityAgreement's, and the check asserts the two
 // agree on every verbatim stored row it uses.
-export function finalityEvidence(text) {
+export function finalityEvidence(text, sport) {
   const t = String(text || '');
+  const fin = sport === undefined ? null : finishReading(t, sport);
+  const forFinal = fin ? fin.text : t;
   const take = (re, from, into, limit) => {
     const g = new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g');
     let m;
@@ -1285,8 +1386,8 @@ export function finalityEvidence(text) {
     }
   };
   const final = [], hedged = [];
-  take(_READS_FINAL, t, final, 4);
-  for (const [, re] of _FINAL_FORMS) take(re, t, final, 4);
+  take(_READS_FINAL, forFinal, final, 4);
+  for (const [, re] of _FINAL_FORMS) take(re, forFinal, final, 4);
   // The hedged reading is taken from the text with "held ... scoreless" read as a result, exactly as
   // finalityAgreement reads it; "remains scoreless" is read from the text as it came.
   const asResult = t.replace(_SCORELESS_AS_RESULT, (hit) => hit.replace(/scoreless/i, 'blanked'));
@@ -1299,21 +1400,24 @@ export function finalityEvidence(text) {
  * What would stop a LIVE game's brief from being stored. `hits` is empty when the text is acceptable.
  * `clean` is applied first so the text judged is the text that would be stored (the consumer passes
  * stripMarkdown, which removes an echoed prompt header, ask A6).
- * @returns {{hits:string[], verdict:string, banned:string[]}}
+ * `sport` (the label the chain was given, or null) selects the class's FINISH_TABLE phrases (ask A1 option (b));
+ * omitted, the reading is the word-level one. `finish` is present only when a sport was passed.
+ * @returns {{hits:string[], verdict:string, banned:string[], finish?:{class:string|null, status:string, applied:string[]}}}
  */
-export function liveBriefHits(text, clean = (s) => s) {
+export function liveBriefHits(text, clean = (s) => s, sport) {
   const t = clean(String(text || ''));
-  const verdict = finalityAgreement(t, false).verdict;
+  const agreement = finalityAgreement(t, false, sport);
+  const verdict = agreement.verdict;
   const banned = hasCliche(t);
   const hits = [];
   if (verdict === 'calls-a-live-game-final' || verdict === 'contradicts-itself') hits.push(verdict);
   if (banned.length) hits.push('banned-phrase');
-  return { hits, verdict, banned };
+  return agreement.finish ? { hits, verdict, banned, finish: agreement.finish } : { hits, verdict, banned };
 }
 
 /** The one retry A1 makes: the prompt, then the verdict(s) named with the words that caused them. */
-export function liveRetryPrompt(prompt, text, check) {
-  const ev = finalityEvidence(text);
+export function liveRetryPrompt(prompt, text, check, sport) {
+  const ev = finalityEvidence(text, sport);
   const quote = (a) => a.map(s => `"${s}"`).join(', ');
   const parts = [];
   if (check.hits.includes('calls-a-live-game-final')) {
@@ -2217,14 +2321,14 @@ export async function runQualityChain(prompt, initialText, callProxy, opts = {})
   let live_check = null;
   if (opts.refuseLive === true && game && game.finalizedAt === null) {
     const clean = typeof opts.liveClean === 'function' ? opts.liveClean : (s) => s;
-    const first = liveBriefHits(text, clean);
+    const first = liveBriefHits(text, clean, sport);
     live_check = { first: first.hits, verdict: first.verdict, banned: first.banned, retried: false,
                    final: first.hits, refused: false, accepted_retry: false, candidate: null, draft: text };
     if (first.hits.length) {
-      const retried = await callProxy(liveRetryPrompt(prompt, clean(text), first));
+      const retried = await callProxy(liveRetryPrompt(prompt, clean(text), first, sport));
       if (retried && retried.length > 30) {
         const candidate = retried.trim();
-        const second = liveBriefHits(candidate, clean);
+        const second = liveBriefHits(candidate, clean, sport);
         live_check.retried = true;
         live_check.final = second.hits;
         live_check.candidate = candidate;

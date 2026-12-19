@@ -55,7 +55,11 @@ const EXPECTED_SCALE_FINGERPRINT =
 // changes how Dim 11 READS the prose against its fact (the finality lexicon), not
 // SCALE. The fingerprint cannot see a lexicon edit; the era entry is the record,
 // and scripts/check-finality-lexicon-a2.mjs is what makes the edit visible.
-const EXPECTED_ERA_FOR_FINGERPRINT = 9;
+//
+// 10 as of 2026-12-19 (ask A1 option (b)), the fingerprint again did NOT move: era 10 changes WHERE Dim 11 reads a
+// phrase (a per-sport finish table, FINISH_TABLE), not SCALE. scripts/check-finish-table.mjs is what makes the edit
+// visible.
+const EXPECTED_ERA_FOR_FINGERPRINT = 10;
 
 // The fingerprint this one REPLACED, and the era it belonged to. Without this
 // the file has no history and the correction rule below cannot fire: it compared

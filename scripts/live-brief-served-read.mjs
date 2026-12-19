@@ -49,7 +49,9 @@ export function judgeServed(games, briefs, nowMs = Date.now()) {
     }
     const b = briefs[g.eventId] ?? null;
     const text = b && typeof b.brief === 'string' ? b.brief : null;
-    const fa = text === null ? null : finalityAgreement(text, false);
+    // The board's sport key selects the class's finish-table rows (ask A1 option (b)), the same reading the consumer's
+    // refusal makes: a brief the refusal let through on a table phrase must not fail the condition that audits it.
+    const fa = text === null ? null : finalityAgreement(text, false, g.sport);
     rows.push({
       id: g.eventId, sport: g.sport, home: g.home, away: g.away, homeScore: g.homeScore, awayScore: g.awayScore, clock: g.clock,
       brief_age_s: text === null || !b.generatedAt ? null : Math.round((nowMs - b.generatedAt) / 1000),
