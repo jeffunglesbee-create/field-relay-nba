@@ -1,0 +1,17 @@
+=== undeployed src  repo=jeffunglesbee-create/field-relay-nba  utc=2026-12-19T00:52:16.652Z ===
+
+  deploy triggers on : src/**, wrangler.toml, workers/**   (read from deploy.yml)
+  last GREEN deploy  : a6fefe8  2026-12-18T22:52:12Z
+  a deploy running   : true
+
+  verdict            : in_flight
+  commits unbuilt    : 1   oldest 0.6h ago
+      bac2fca  2026-12-19T00:15:17Z  feat: the BSD broadcasts route reads every page it can and says whether the listing is complete; a repair for the rows written from a short page; AFL and CFB asked of ESPN; a keys-only probe of the candidate sources
+
+COVERAGE: compares HEAD against the last SUCCESSFUL deploy run's head_sha
+over 3 declared path(s), reading those paths from deploy.yml rather
+than restating them. It does NOT verify the running worker matches that SHA —
+no build stamp exists to check — only that every deploy-triggering commit has
+been through a successful run.
+
+OK: 1 commit(s) pending, and a deploy is running now.
