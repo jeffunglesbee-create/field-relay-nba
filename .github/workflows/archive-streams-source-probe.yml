@@ -4,6 +4,11 @@ name: archive-streams-source-probe
 
 on:
   workflow_dispatch:
+    inputs:
+      squiggle_contact:
+        description: 'the contact address for the Squiggle User-Agent (Squiggle requires one); empty = Squiggle is not asked'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -24,6 +29,8 @@ jobs:
       - name: Read the sources
         id: probe
         continue-on-error: true
+        env:
+          SQUIGGLE_CONTACT: ${{ github.event.inputs.squiggle_contact }}
         run: node scripts/archive-streams-source-probe.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
       - name: Commit the key paths
         if: always()
