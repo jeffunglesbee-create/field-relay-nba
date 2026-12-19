@@ -18205,8 +18205,11 @@ export default {
                 });
                 const text = await r.text();
                 if (!r.ok) {
+                    let upstreamMessage = null;
+                    try { const errJson = JSON.parse(text); if (errJson && typeof errJson.message === 'string') upstreamMessage = errJson.message; } catch (_) {}
                     return new Response(JSON.stringify({
                         error: 'nhl stats upstream failed', upstreamStatus: r.status,
+                        ...(upstreamMessage ? { upstreamMessage } : {}),
                         note: 'This is NOT "no shift data for this game". The call failed.',
                     }), { status: 502, headers: { 'Content-Type': 'application/json',
                              'X-NhlStats-State': 'upstream-failed', ...CORS } });
