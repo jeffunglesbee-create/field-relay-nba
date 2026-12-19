@@ -44,3 +44,28 @@ Artifact, run on the changed tree with the CI checker: `JB_CHECKOUT=<jubilant-ba
 STAGED: `GET /bsd/events/:id/broadcasts` serves the whole listing (rows equal to the body's `count`, `X-Broadcast-Complete: true`, `X-Broadcast-Paging` naming the strategy). Blocked by: no successful deploy of `bac2fca`; the baseline change above must land first and `deploy.yml` be dispatched (a push of only `docs/**` does not trigger it). Unblocked when: a deploy run concludes success. Verify: for each of events 657222, 210211, 210213, 213789, 214236, `curl -s -D - https://field-relay-nba.jeffunglesbee.workers.dev/bsd/events/<id>/broadcasts` and compare `count` with `results.length`, and read `x-broadcast-complete`, `x-broadcast-paging`, `x-field-manifest` (newer than `2026-12-18T20:11:26Z`). If `x-broadcast-complete` is `false` or the strategy is `none` for a count above 50, the vendor's paging parameter is none of `next`, `page`, `offset`: find it on a runner with `scripts/bsd-broadcasts-probe.mjs` against the vendor, never by guessing. Coverage when read: 5 events of the 5 sampled on 2026-12-18, not of every event.
 
 Not verified: the backfill repair run (the other session's), and any event outside the five.
+
+## Read, 2026-12-19 02:19Z: the deploy, the live paging, and one guards step that was mine
+
+**Deploy.** Run 50425321924 (`workflow_dispatch`, created 01:27:25Z, on `20f00a4`, which contains `bac2fca`, `ddcfcb1` and `8b57502` and differs from `8b57502` only by the bot's `outbox/.drive-uploaded` ledger; `src` and the baseline are identical) concluded **success** at 02:04:38Z: job `deploy` 210 of 210 steps, job `verify` 19 of 19. The ratchet step that failed in run 50416698750 passed.
+
+**Live paging, 51 events.** After the deploy, `GET /bsd/events/:id/broadcasts` for the 5 events of the first sample and then for every distinct `bsd_event_id` on the `/context/date` slates of 2026-12-13 to 2026-12-18, 2026-12-20 and 2026-12-21 (the 12-20 and 12-21 slates had none; the one id on the 12-19 slate, 657222, was probed separately): **51 of 51 served whole** (`results` length equal to the body's `count`, every row `id` distinct, `X-Broadcast-Complete: true`). Coverage: 51 events, every id those slates carry, not a sample of them; events outside those dates are not read.
+
+| event | count before the deploy | rows before | count after | rows after | complete | paging |
+|---|---|---|---|---|---|---|
+| 657222 | 121 | 50 | 121 | 121 | true | none |
+| 210211 | 51 | 50 | 51 | 51 | true | none |
+| 210213 | 46 | 46 | 46 | 46 | true | none |
+| 213789 | 122 | 50 | 122 | 122 | true | none |
+| 214236 | 232 | 50 | 232 | 232 | true | page |
+
+Across the 51: 30 have a count above 50, 9 above 200 (the largest 408); `X-Broadcast-Paging` is `none` for 42 and `page` for 9. The 9 that paged are the 9 above 200.
+
+**Two expectations I wrote into the scheduled read were wrong, and the data says why.**
+- I expected `X-Broadcast-Paging` to name a strategy wherever the count is above 50. It is `none` for 121 and 122 rows because the route's first call asks for `limit=200` and the vendor honours it, so the whole listing arrives in one call; `page` appears only above 200. So the vendor's paging parameters are `limit` (honoured at 200 rows, observed) and `page` (the second and later pages, observed on 9 events). `next` is absent and `offset` was never needed. Nothing about the vendor was guessed; the three strategies the route tries in order are the ones that did the work.
+- I expected `x-field-manifest` to be newer than `2026-12-18T20:11:26Z`. It reads `2026-12-18T20:11:26.272Z` before and after the deploy, so it is not a deploy marker; the deploy proof is the new `x-broadcast-complete` header and rows equal to the count.
+
+**The STAGED claim above is RESOLVED** (unblock: deploy run 50425321924 concluded success; verify: the table). Not verified: the backfill repair run, which is the other session's, and the cost of a paged request (a count above 200 is two or three upstream calls and the route sets no `cf` cache on them; the only callers are the backfill and probe workflows, per the search above).
+
+**Guards run 50425268128 on `8b57502` failed on one step, 87 `HANDOFF close-outs name a session doc that exists`, and the cause is mine.** Log, read: `248 close-out(s) in HANDOFF.md; 241 name a session doc, 7 do not (budget 6) ... FAIL a close-out names a session doc: 7 without, budget 6`, newest without: my entry of `ddcfcb1`. I had written `Record: outbox/...`, and `scripts/check-closeout-session-doc.mjs` reads a `Session doc:` marker. I ran the citation and claims checks before the push and not this one, which is the miss. Reproduced locally before the change (`7 without, budget 6`, exit 1); the marker is added in the entry (see the HANDOFF line), and the check's result after is in the commit that carries this section. Not read: a guards run on that commit.
+
