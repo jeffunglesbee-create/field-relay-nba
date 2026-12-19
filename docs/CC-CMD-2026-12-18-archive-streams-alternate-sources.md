@@ -1,7 +1,7 @@
 # CC-CMD 2026-12-18: Archive rows no ESPN listing can fill: the separate sources, and who holds each
 
 **Repo:** field-relay-nba (the accounting) with field-tonight (two of the sources). **Type:** B.
-**Status:** BUILT 2026-12-18 (results in section 6). FILED with `docs/CC-CMD-2026-12-18-archive-streams-gap.md` Task 3. Owner, 2026-12-18: "if a row can't be filled then a separate source must be used and accounted for in the build."
+**Status:** BUILT 2026-12-18; the candidate sources of 2026-12-19 are TESTED in section 2a (results in sections 6 and 7). FILED with `docs/CC-CMD-2026-12-18-archive-streams-gap.md` Task 3. Owner, 2026-12-18: "if a row can't be filled then a separate source must be used and accounted for in the build."
 
 ## 0. BUILD-ON-A
 The EFL tiers' broadcast listing is owned by field-tonight `docs/CC-CMD-2026-12-01-efl-streaming-listings.md` (Roku Golazo); this CC-CMD does not duplicate it, it names it as the source for those rows and says what the archive needs from it. The MLS rows without a game are `docs/CC-CMD-2026-12-18-mls-unscored-slate-rows.md`. The relay's BSD broadcasts route (`docs/CC-CMD-2026-10-10-bsd-broadcasts-territory.md`, DONE) is used as is, territory filter applied by the caller.
@@ -23,6 +23,25 @@ Every null-streams row in the window gets ONE disposition, and the run fails if 
 | AFL 74, CFL 53, AFLW 1, FIFA World Cup 92 (until asked), CFB 7 | not asked, other writers | none identified; World Cup and CFB are tried through ESPN's public slugs, the rest are named | named in the accounting |
 | golf 142, PGA Tour 13 | not asked | none needed: an individual-competitor event, never a pick | named in the accounting |
 | lowercase `wnba` 23 | not asked (label) | the label's own CC-CMD, not this one | named in the accounting |
+
+
+## 2a. The candidate sources added 2026-12-19 (from a parallel Antigravity session's Section 2), each tested before it was written into this build
+Listed in that session's edit as sources for the rows left. Each is a claim until one command has read a real document of it (Rule 72); this table is that result. Keys-only probe: `scripts/archive-streams-source-probe.mjs`, workflow `archive-streams-source-probe.yml`, artifact `outbox/archive-streams-source-probe-latest.json`; the ESPN rows by the backfill dry run (run 50417607425).
+
+| claimed source | for | result (2026-12-19) |
+|---|---|---|
+| BSD, `bsdLeagueId: 6` | Ligue 1 (67) | USED (tier `bsd`, US-territory rows only). Held back by the first-page-only finding until the route pages (`src/bsd-paging.js`, section 8 of the gap CC-CMD). |
+| ESPN `fra.1` + the Drive Broadcast Accuracy doc, the `LIGUE_1` bundle | Ligue 1 | ESPN `fra.1`: MEASURED, lists nothing for 67 of 67 rows (run 50366162137). `LIGUE_1` is the CLIENT's bundle-table key, which is what 70 archive rows wrongly hold as `streams` (section 5). A doc stating that beIN carries the league is a rule, not a per-game listing: not used. |
+| ESPN summary + `api-web.nhle.com` `tvBroadcasts` / `nhleGameId` | NHL (52) | USED. ESPN's summary does not know the 38 `nhl_` rows (they carry NHL's own id); NHL's landing document filled 38 (tier `nhl-landing`). 13 rows carry ESPN ids and have no NHL id. |
+| ESPN `soccer/eng.fa` only; `bsdLeagueId: null`; ESPN+ via `bundleIfListed` | FA Cup (45) | CONFIRMED NEGATIVE: ESPN lists nothing for 44 of 45; 0 of 45 rows have a BSD id (D1). `bundleIfListed` is the client's. Stays unfilled, named. |
+| ESPN `australian-football/afl` | AFL (74) | TESTED NEGATIVE: 74 of 74 not found, board or summary. The rows' `espn_event_id` (e.g. 38494) is not an ESPN event id. |
+| Squiggle (`src/afl-squiggle.js`), Kali AFL Stats | AFL | NOT TESTED. Squiggle's terms ask for a contact address in the User-Agent, which is the owner's to supply, and the module describes tips, rounds and games. Kali AFL Stats is a third party whose terms are for a human to read (Rule 45). |
+| `cflscoreboard.cfl.ca` | CFL (53) | TESTED NEGATIVE: 20 completed tournaments read, no broadcast-like field with a value. |
+| `echo.pims.cfl.ca/api` | CFL (53) | TESTED POSITIVE and USED (tier `cfl-fixtures`): `/seasons/75/fixtures?limit=300&per_page=300` returns 95 fixtures, 86 with `broadcasting_options` (a list of strings); **all 53 CFL archive rows equal a fixture's `genius.id` exactly** (no name matching) and all 53 have a list. 53 filled. The list states no territory (Canadian and US networks together; the run log shows six distinct values), so it is stored as the vendor gave it, as the ESPN rows are; the doc says so rather than hiding it. |
+| FBSchedules "2026 US TV rule: 34 games on CBSSN, others free on CFL+" | CFL | NOT USED: a third party page and a rule, not a per-game listing (Rule 45). Observation only: the CFL list above carries CBSSN on 34 games, the same count. |
+| `aflapi.afl.com.au/afl/v2/matches` (competition 3, `aflw:<id>`) | AFLW (1) | TESTED NEGATIVE: 117 matches read the way the relay reads them, no broadcast-like field with a value. |
+| ESPN `soccer/fifa.world` + the FBref GH Actions workflow | FIFA World Cup (92) | ESPN USED and MEASURED: 92 of 92 filled (apply run 50393469962). FBref not needed. |
+| ESPN `football/college-football` + CollegeFootballData (`src/cfbd.js`) | CFB (7) | ESPN USED and MEASURED: 7 of 7 filled (6 on the board with `groups=80`, 1 by the summary). CollegeFootballData not needed. |
 
 ## 3. Premises, each with the one command that tests it
 | premise | command | state |
