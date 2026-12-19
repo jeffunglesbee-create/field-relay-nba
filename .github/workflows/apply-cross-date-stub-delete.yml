@@ -1,0 +1,61 @@
+name: Apply the cross-date stub delete (the UTC-day tier of 140)
+
+# Dispatch-only. docs/CC-CMD-2026-09-13-archive-duplicate-rows.md, section "Found 2026-12-19". The owner said "Yes" to BUILDING the apply step for the 140 UTC-day deletes of the
+# dry-run plan (record outbox/cross-date-stub-plan-2026-12-19T16-03-45-313Z.json) and to leaving the other 95 stubs held. Running apply is a separate delete on the production archive:
+# dispatch it only after the owner says so.
+#   mode=plan   reads and validates every one of the 140 against the live archive, writes the full-row backup, deletes nothing.
+#   mode=apply  the same validation, then ONE DELETE statement (all or nothing; it must change exactly 140 rows), then a read-back. Needs confirm_count=140.
+# scripts/apply-cross-date-stub-delete.mjs refuses (exit 1, nothing written) if a single one of the 140 is no longer what the plan said. The backup is written before the DELETE and
+# committed below even when the run fails.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'plan (read only) or apply (delete)'
+        required: true
+        default: 'plan'
+        type: choice
+        options:
+          - plan
+          - apply
+      confirm_count:
+        description: 'apply only: type 140'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      RELAY_SHARED_SECRET: ${{ secrets.RELAY_SHARED_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: The script can still refuse (self-test, then its mutation harness)
+        run: |
+          node scripts/apply-cross-date-stub-delete.mjs --self-test
+          node scripts/mutate-apply-cross-date-stub-delete.mjs
+      - name: Run
+        env:
+          MODE: ${{ inputs.mode }}
+          CONFIRM: ${{ inputs.confirm_count }}
+        run: |
+          if [ "$MODE" = "apply" ]; then
+            node scripts/apply-cross-date-stub-delete.mjs --apply --confirm-count "$CONFIRM"
+          else
+            node scripts/apply-cross-date-stub-delete.mjs --plan
+          fi
+      - name: Commit the backup and the result
+        if: always()
+        run: |
+          PROBE_AUTHOR_NAME="FIELD CI" \
+          PROBE_AUTHOR_EMAIL="claude@field.dev" \
+          PROBE_PATHS='outbox/apply-cross-date-stub-delete-*' \
+          bash scripts/probe-commit-retry.sh "archive: cross-date stub delete, UTC-day tier (${{ inputs.mode }})"
