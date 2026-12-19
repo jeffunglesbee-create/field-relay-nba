@@ -1,0 +1,43 @@
+{
+  "ts": "2026-12-19T17:49:52.975Z",
+  "code": 0,
+  "lines": [
+    "approved: 4 stubs (4 distinct twins) from outbox/cross-date-stub-plan-2026-12-19T16-03-45-313Z.json; pinned snapshots: 4; live state: 4 to fill and delete, 0 filled and waiting to delete, 0 done",
+    "evidence re-read live: 4 of 4 stubs have no second ESPN-id row of the same two clubs in the window; 4 twin dates are Eastern dates; 4 stubs are the day before; 4 were created on 2026-06-30",
+    "rows in other tables that name the 4 stubs (game_id), before: briefs 0, odds_history 0, game_thread_notes 0, change_log 8",
+    "MLS rows in regular_season_games: 586; 4 stubs and 4 twins read whole and written to outbox/apply-cross-date-stub-fill-delete-backup-apply-2026-12-19T17-49-50-084Z.json",
+    "  FILL  2026-07-31-mls-chi-clt -> FIFA World Cup 2026_2026-08-01_chicago_charlotte  snapshot captured_at 2026-07-31T10:00:24.179Z moneyline {\"home\":-190,\"away\":390}",
+    "  FILL  2026-07-31-mls-rbny-orl -> FIFA World Cup 2026_2026-08-01_redbullny_orlando  snapshot captured_at 2026-07-31T10:00:24.179Z moneyline {\"home\":110,\"away\":185}",
+    "  FILL  2026-07-31-mls-skc-hou -> FIFA World Cup 2026_2026-08-01_kansascity_houston  snapshot captured_at 2026-07-31T10:00:24.179Z moneyline {\"home\":200,\"away\":120}",
+    "  FILL  2026-09-04-mls-sea-rbny -> MLS_2026-09-05_e761780  snapshot captured_at 2026-09-04T10:01:04.970Z moneyline {\"home\":-115,\"away\":250,\"draw\":280}",
+    "FIFA World Cup 2026_2026-08-01_chicago_charlotte: the fill changed 1 rows",
+    "2026-07-31-mls-chi-clt: the DELETE changed 1 rows",
+    "FIFA World Cup 2026_2026-08-01_redbullny_orlando: the fill changed 1 rows",
+    "2026-07-31-mls-rbny-orl: the DELETE changed 1 rows",
+    "FIFA World Cup 2026_2026-08-01_kansascity_houston: the fill changed 1 rows",
+    "2026-07-31-mls-skc-hou: the DELETE changed 1 rows",
+    "MLS_2026-09-05_e761780: the fill changed 1 rows",
+    "2026-09-04-mls-sea-rbny: the DELETE changed 1 rows",
+    "read-back: 4 twins filled and 4 stubs deleted, each twin holds its stub's opening_odds byte for byte and is otherwise unchanged; MLS rows 586 -> 582",
+    "rows in other tables that name the deleted ids (game_id), after: briefs 0, odds_history 0, game_thread_notes 0, change_log 8 (not touched)",
+    "applied: 4 twins filled, 4 stubs deleted; backup outbox/apply-cross-date-stub-fill-delete-backup-apply-2026-12-19T17-49-50-084Z.json"
+  ],
+  "mode": "apply",
+  "applied": true,
+  "filled": 4,
+  "deleted": 4,
+  "refsBefore": {
+    "briefs": 0,
+    "odds_history": 0,
+    "game_thread_notes": 0,
+    "change_log": 8
+  },
+  "refsAfter": {
+    "briefs": 0,
+    "odds_history": 0,
+    "game_thread_notes": 0,
+    "change_log": 8
+  },
+  "sportBefore": 586,
+  "sportAfter": 582
+}
