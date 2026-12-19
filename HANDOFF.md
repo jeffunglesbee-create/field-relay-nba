@@ -1,5 +1,16 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-19 (the owner's "A1, b please") — ask A1, option (b): a per-sport finish table so the live check stops reading a live score or a season record as a final call, BUILT AND COMMITTED LOCALLY, PUSH HELD
+
+**HEAD:** `64641c759` plus the docs commit that carries this entry (local until the owner's push; `origin/main` was `061d0d5ca` at the last fetch, no file overlap) · **Branch:** main · `src/journalism-quality.js` (a `src/**` change, so the push will trigger a Worker deploy), `scripts/live-brief-served-read.mjs`, `scripts/check-finish-table.mjs`, `scripts/mutate-finish-table.mjs` (new), four harness anchors, one `deploy.yml` step.
+**Session doc:** outbox/cc-session-2026-12-19-finish-table-a1b-relay.md (covering CC-CMD, found by content: field-laboratory `docs/CC-CMD-2026-12-19-sport-vocabulary-ledger.md`, task 2; ask A1 of `docs/CC-CMD-2026-08-23-finality-dimension.md`).
+
+- **Built:** `FINISH_TABLE` (soccer, football, hockey, one row each) and `finishReading(text, sport)`; a row removes a matched phrase from the text the FINAL reading is taken from, the hedge reading stays on the whole text; a null, unclassified or row-less sport reads as before. `finalityAgreement`, `finalityEvidence`, `liveBriefHits`, `liveRetryPrompt` take the sport; `scoreProse` and the A1 call sites pass it. Era 10 (a Dim 11 instrument change, `SCALE` and 294 unchanged). The served-brief verifier reads the same table.
+- **Checks (local):** `check-finish-table` 108 assertions; `mutate-finish-table` 49 of 49 caught; A1 harness 75 of 75, A2 30 of 30, game-brief 30 of 30 after their anchors moved; anchor census over 170 harnesses, 10 changed, all read; 15 neighbouring checks exit 0; no-provider guard and skip-prose check clean.
+- **Not built:** the earlier-game marker (ledger L-017, L-018): generic, exposure not countable by SQL.
+- **Not measured:** how many stored rows move under the shipped patterns; task 2's 20-text hand-read sample (needs task 4); any production effect.
+- **Open, each with its unblock (Rule 74):** the table in production is STAGED until the push and a green deploy; then the three reads in the session doc's "Not verified" section. Lab half: ledger rows L-009 to L-019 and task 2 status, local in `field-laboratory`.
+
 ## SESSION CLOSE-OUT — 2026-12-19 (the owner's "Yes, build the prompt records") — the first-pass game-brief prompt is stored, categorised and verifiable: PUSHED AND DEPLOYED; PRODUCTION READ: 6 records, 6 of 6 reconstruct to their SHA-256, 1 debrief `Pre-game:` line checked and it matches the `pre_game` row; the journalism cost analysis is filed, not ranked
 
 **HEAD:** `3d400b59` (the guard fix; the feature is `f84f0b6a`; pushed 2026-12-19 20:09Z and 20:58Z; `Deploy RELAY Worker` run 50538956748 `success` at 21:37Z, dispatched because the guard fix touches only `scripts/**`; run 50534038005 on `f84f0b6a` failed one step that was not this change; `Repo guards` runs 50534038019 and 50538930474 `success`) · **Branch:** main · `src/prompt-record.js` (new), `src/index.js`, `src/route-provenance.js`, `scripts/`, `.github/workflows/`, `CONTRACTS.md`; client `jubilant-bassoon` `7dd3bd08` (`CONTRACTS.md` only).
