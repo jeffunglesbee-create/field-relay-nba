@@ -3,7 +3,7 @@
 Scope: `docs/CC-CMD-2026-09-13-archive-duplicate-rows.md`, section "Found 2026-12-19" (added under BUILD-ON-A; no new CC-CMD filed). Read-only against the archive; nothing was written to D1.
 
 ## HEAD progression
-`9a739c62` (first finding) -> `f52ba8cc` (stub date read as the UTC day, on 3 pairs) -> `fd20806c` (the reader) -> this commit (the census result and its correction).
+`9a739c62` (first finding) -> `f52ba8cc` (stub date read as the UTC day, on 3 pairs) -> `fd20806c` (the reader) -> the census result and its correction -> `42e367c4` (the dry-run planner, its mutation harness and workflow) -> this commit (the plan's result).
 
 ## What was built
 - `scripts/read-cross-date-stubs.mjs`: SELECT-only reader. Every row of one sport with no ESPN event id (a stub) against every row with one (a twin), in both game tables, paired by `resolveTeamKey` (the census's own join key, unordered). Seven classes, coverage printed with the result. 49 assertions.
@@ -28,3 +28,10 @@ Scope: `docs/CC-CMD-2026-09-13-archive-duplicate-rows.md`, section "Found 2026-1
 
 ## Carry-forward
 No second CC-CMD: the open work is the cleanup decision, which sits behind the owner approval already written into `docs/CC-CMD-2026-09-13-archive-duplicate-rows.md` ("nothing here is authorised until the owner approves the deletion"). Relay contract (Rule 65): none changed. Client consumer: none. Integration status: reader VERIFIED on live data (run 50500783351).
+
+## Part 2: the dry-run plan (owner: "write a cleanup plan for the 235 cross-date stubs ... written but not run")
+- **Built:** `scripts/plan-cross-date-stubs.mjs` (47 assertions), `scripts/mutate-plan-cross-date-stubs.mjs` (33 mutants, 33 caught, every one by an assertion; the first run caught 32 and the survivor, a gap of two or more days read as "before", showed the self-test had no case for a stub dated far before its twin, so one was added; three mutants that had failed only by crashing were made to fail on assertions), `.github/workflows/plan-cross-date-stubs.yml` (dispatch only; the self-test and the harness run before the read). The planner's one relay helper throws on any statement that is not a SELECT, and a self-test sends it a DELETE and an UPDATE.
+- **Run:** 50508529141 on `42e367c4`, all steps green; record `outbox/cross-date-stub-plan-2026-12-19T16-03-45-313Z.json` and `.md`. Result, coverage and the two evidence tiers are in the CC-CMD section: 169 DELETE, 4 FILL-THEN-DELETE, 62 HOLD of 235, 432 of 432 pair rows read back.
+- **Premises, and what tested each (Rule 100):** "the references are only in `briefs`" refuted by the 2026-11-18 finding already in the CC-CMD, so `odds_history`, `game_thread_notes` and `change_log` are read too, and the run found 32 `odds_history` rows (29 stubs held on them); "the relay can read every table that names a game id" refuted: `figure_window_records` and `bracket_snapshots` are not on its list, so the 173 non-held ids were read through the D1 connector (0 rows each; the id list was copied from the plan's own output, so a mistyped id would have dropped one id from that check).
+- **Not verified:** that the 33 "a day before" stubs are the same game as their twin rather than a different game of the same two clubs; the series-context readers of `postseason_games` (the 29 postseason holds wait on that audit); what a delete does to the 189 `change_log` rows that name a planned stub; the writer that made the stubs (outside this repository).
+- **Done condition for this part:** the plan record exists, says `wrote_nothing: true`, and carries 235 rows each with an action and a reason (read from the committed JSON). The cleanup itself is not done and is not authorised: the owner decides which tier, if any, is applied.

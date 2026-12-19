@@ -20,6 +20,7 @@
 - **Corrected:** this session's earlier statement that a stub's date is the UTC kickoff day (3 pairs) holds for 160 of 160 stubs dated after their twin and fails as a rule: 71 stubs are dated a day before it, 62 of them created 2026-06-30.
 - **Not shown:** the writer's source (outside this repository); the 9 postseason stubs dated a day before; the reason 251 postseason stubs have no twin; how the page rendered any cross-date stub beyond the 2026-12-19 final.
 - **Relay contract (Rule 65):** none changed. **Client consumer:** none. **Integration status:** reader VERIFIED on live data.
+- **Plan (the owner's "write a cleanup plan", not run):** `plan-cross-date-stubs` run 50508529141 on `42e367c4`: of the 235 cross-date stubs, 169 DELETE, 4 FILL-THEN-DELETE (the twin takes `opening_odds` first), 62 HOLD (29 pointed at by `odds_history`, 29 postseason stubs, 4 whose twin has no `start_time`); 432 of 432 pair rows read back; `figure_window_records` and `bracket_snapshots` read 0 rows for the 173 non-held ids. Record `outbox/cross-date-stub-plan-2026-12-19T16-03-45-313Z.json` (`wrote_nothing: true`). Nothing is applied; the owner approves or rejects a tier first (the 140 on the UTC kickoff day, and the 33 a day before the twin, are separate evidence).
 
 ## SESSION CLOSE-OUT — 2026-12-19 (Carabao Cup capture: the live proof is in) — 4 of 4 archived Cup matches (2026-12-15 to 12-17) are in R2 under `bsd/eflcup/` with incidents and stats; the census reads `eventsPerSlug.eflcup` 4; the 2026-11-26 staged row is verified
 
