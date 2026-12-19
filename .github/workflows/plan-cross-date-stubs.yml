@@ -1,0 +1,43 @@
+name: Plan cross-date stub cleanup
+
+# Dispatch-only, read-only (SELECT through /d1/execute). A DRY-RUN PLAN for the archive stubs the census (read-cross-date-stubs.yml) found on another date than their ESPN-id twin:
+# per stub, DELETE, FILL-THEN-DELETE (the twin takes the stub's odds or other columns first), or HOLD with the reason (scripts/plan-cross-date-stubs.mjs). Written for
+# docs/CC-CMD-2026-09-13-archive-duplicate-rows.md, section "Found 2026-12-19". The script has no write path and the committed plan says wrote_nothing: true.
+# Nothing in that CC-CMD authorises a write until the owner approves a plan. The step is red only when the read itself fails.
+
+on:
+  workflow_dispatch:
+    inputs:
+      sport:
+        description: 'Sport label, exactly as stored (e.g. MLS)'
+        required: true
+        default: 'MLS'
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: The planner can still fail (self-test, then its mutation harness)
+        run: |
+          node scripts/plan-cross-date-stubs.mjs --self-test
+          node scripts/mutate-plan-cross-date-stubs.mjs
+      - name: Read the archive and write the plan
+        env:
+          RELAY_SHARED_SECRET: ${{ secrets.RELAY_SHARED_SECRET }}
+          SPORT: ${{ inputs.sport }}
+        run: node scripts/plan-cross-date-stubs.mjs --sport "$SPORT"
+      - name: Commit the plan
+        if: always()
+        run: |
+          PROBE_AUTHOR_NAME="FIELD CI" \
+          PROBE_AUTHOR_EMAIL="claude@field.dev" \
+          PROBE_PATHS='outbox/cross-date-stub-plan-*' \
+          bash scripts/probe-commit-retry.sh "probe: cross-date stub plan"
