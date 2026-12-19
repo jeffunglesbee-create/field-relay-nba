@@ -1,0 +1,60 @@
+# CC-CMD — faster, cheaper journalism: measure the levers from the prompt record, then rank them (nothing changes in production until the owner rules)
+
+**Status:** OPEN — filed 2026-12-19 from the owner's "Analysis: we'll want the options that lead to faster, cheaper journalism" and the clarification "The faster and cheaper refers to the journalism production not the backend build". The instrument exists (`f84f0b6a`, deployed 2026-12-19 21:37Z; `GET /quality/prompt-records`); the first read is n = 6 and ranks nothing. Task 1 needs an owner decision (a column added to a production table). Tasks 2 and 3 are unblocked once a full slate has been recorded: an evening read is armed for 2026-12-20 06:00Z. BUILD-ON-A: searched `docs/CC-CMD-*.md` by content (`voice judge`, `voiceRegisterFor`, `proxy call`, `journalism cost`); the CC-CMDs that own the judge and the pricing are named in "Rulings that stand" and nothing here undoes them.
+
+## Why this is a CC-CMD (Rule 87.4)
+
+The session that built the prompt record could say what the records contain and could not rank levers from six rows. The ranking is work, so it is filed rather than left as a remark. Session doc: `outbox/cc-session-2026-12-19-prompt-records.md`.
+
+## Probe block (run first, Rule 87.1)
+
+```
+cd /home/user/field-relay-nba && git log --oneline -5
+grep -an "callProxy(" src/journalism-quality.js | wc -l
+grep -an "layers_fired.length === 0 && retries < maxRetries" src/journalism-quality.js
+node --no-warnings -e 'import("./src/journalism-quality.js").then(m=>{const j=m._buildVoiceJudgePrompt("x".repeat(650));console.log(j.length)})'
+curl -s "https://field-relay-nba.jeffunglesbee.workers.dev/quality/prompt-records?date=$(date -u +%F)&limit=1" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);console.log(JSON.stringify(j.coverage),JSON.stringify(j.by_site))})'
+```
+
+## What was measured (Rule 73: date, method, conditions)
+
+- **The voice judge prompt is 14,811 characters for a 650-character draft; the rubric alone is 14,161.** `_buildVoiceJudgePrompt` imported from `src/journalism-quality.js` at `3d400b59`, 2026-12-19, a 650-character placeholder draft. The generation prompts recorded so far are 5,557 to 7,449 characters.
+- **The judge runs on every first pass that no earlier layer retried**, and a retry never re-judges: `if (layers_fired.length === 0 && retries < maxRetries)` (`src/journalism-quality.js`, the 3b block; the comment above it says the judge "adds a mandatory extra call" and that re-judging would cost "a third call for minimal gain"). A clean brief therefore costs at least two proxy calls.
+- **Every retry re-sends the whole prompt** with a correction appended (`prompt + "\n\nCRITICAL CORRECTION..."` and the other retry builders; the judge-fail retry is `[prompt, '', '── VOICE CORRECTION ──', ...]`), so the static voice and style blocks travel again on each retry.
+- **First production records (`field-archive`, `prompt_records`, 2026-12-19 21:39:15Z to 21:46:35Z, n = 6, conditions: Saturday late afternoon, six consumer writes):**
+  - proxy calls per brief: 2 (1 brief), 3 (3), 4 (2); mean 3.17. Elapsed 3,066 to 4,658 ms; mean 3,991 ms.
+  - prompt size 5,557 to 7,449 characters, of which 82.3% to 91.3% is static block text (`prompt_blocks`): 4,941 to 6,799 characters. The game-specific body is 642 to 1,122 characters.
+  - by site: `cron-game` 4 rows, mean 5,769 characters, 3.5 calls, 3,903 ms, 0 carry the voice register; `nhl-final` 2 rows, mean 7,448 characters, 2.5 calls, 4,168 ms, 2 carry it.
+  - storage: the 6 records are 37,971 characters whole and are held as 4,421 characters of body plus 21,966 characters in 4 shared blocks.
+- **Not measured:** which layer made each extra call (the record counts calls, not layers); the answering model (`briefs.model` holds the model the relay asked for, `claude-haiku-4-5-20251001` on the consumer paths, not the one that answered: the answering model is only in the proxy's `X-FIELD-Model` response header, CLAUDE.md "Journalism Model"); tokens (nothing here counts them); money. The 2026-07-16 comparison CC-CMD states per-token prices; that is older than 14 days and has not been re-verified, so no cost in money is computed anywhere in this CC-CMD.
+- **Regeneration (`briefs`, since 2026-12-05, `SELECT` only, 2026-12-19):** all 611 `game_live` cron rows were rewritten at least once. `briefs` keeps one row per brief and its last `updated_at`, so the number of rewrites per game is unknown until the records have a day in them.
+
+## The levers, each stated with what is known and what would decide it
+
+1. **The judge's rubric (14,161 characters per judged brief).** Known: the size and that it runs on clean first passes. Open: the share of briefs it fails (the call that earns its cost) and what a shorter rubric or a sampled judge does to `quality_score`. Cost side from the record; quality side from the judge verdicts and `quality_score`.
+2. **Retries re-sending the full prompt.** Known: they do. Open: how many calls are retries versus the judge (needs `layers_fired`, Task 1).
+3. **Regenerations per live game.** Known: the cron's `gameHash` changes with status, period and score (`computeLiveGameHash`), so each change is a full job. Open: how many per game per evening, from the record's rows per `brief_id`. A minimum interval per game is a freshness decision, not an engineering one.
+4. **The static share of each prompt** (82% to 91% so far). Known: the cron per-game prompt carries style rules and no voice register, `nhl-final` carries the register. Open: what the register buys at the cron site (earlier measurement: CBB's register is 13,628 characters against 7,687 for soccer, and no CBB recap exists in the window).
+5. **Which model answers.** Open: not recorded. A provider-side cache for a stable prefix can only be judged once the answering model and the proxy's response fields are known.
+
+## Rulings that stand (read before touching any lever)
+
+- `docs/CC-CMD-2026-07-16-journalism-quality-gate-redesign.md` and `docs/CC-CMD-2026-07-17-structured-voice-judge.md`: the voice judge is a deliberate quality gate with a circuit breaker and no re-verdict; this CC-CMD proposes nothing that removes it. A change to it needs the owner's ruling and a measured quality side.
+- `docs/CC-CMD-2026-08-23-finality-dimension.md` (field-laboratory), ask A1: the live-brief refusal retry is a quality gate; leave it.
+- `docs/CC-CMD-2026-07-16-gemini-model-comparison.md`: "No production config changed as a result of this dispatch alone" is the precedent for a measurement-only CC-CMD. Same here.
+- CLAUDE.md: RELAY-IS-DUMB, Rule 5 (a record write never breaks journalism), `wrangler.toml` bindings and cron frequencies are not touched.
+
+## Tasks
+
+1. **Owner decision, then build:** extend the record with `layers_fired` (from `runQualityChain`'s result), `answering_model` (the proxy's `X-FIELD-Model` header) and any token counts the proxy response carries. It is a column added to `prompt_records` on `field-archive` (a production DDL change on an insert-only table), so it waits for the owner's yes. Probe first: read what `callProxy` can return today without changing its type.
+2. **Read a full slate** (after 2026-12-20 06:00Z, `recorded_at >= '2026-12-19 21:38:00'`, `field-archive`, `SELECT` only):
+   ```
+   SELECT site, sport, brief_type, COUNT(*) n, ROUND(AVG(prompt_chars)) chars, ROUND(AVG(proxy_calls),2) calls, ROUND(AVG(elapsed_ms)) ms FROM prompt_records GROUP BY site, sport, brief_type ORDER BY n DESC;
+   SELECT proxy_calls, COUNT(*) FROM prompt_records GROUP BY proxy_calls ORDER BY proxy_calls;
+   SELECT brief_id, COUNT(*) writes FROM prompt_records GROUP BY brief_id HAVING writes > 1 ORDER BY writes DESC LIMIT 20;
+   ```
+3. **Write `outbox/journalism-cost-levers-<date>.md`:** one table per lever with the measured size and its denominator, the quality side named for each, and the owner's decision list. Each figure carries its n (Rule 91). Characters and calls only unless the owner supplies a price.
+
+## Done condition (Rule 89, an artifact)
+
+`outbox/journalism-cost-levers-<date>.md` exists, prints n for every table, names the judge's share of input characters per clean brief as `judge_chars / (judge_chars + prompt_chars)` with both terms from the records, lists the regenerations per game, and states for each lever what the owner must decide. No production file is changed by this CC-CMD until the owner rules on a lever.
