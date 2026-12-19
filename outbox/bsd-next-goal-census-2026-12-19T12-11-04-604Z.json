@@ -1,0 +1,245 @@
+{
+  "ts": "2026-12-19T12:11:04.604Z",
+  "base": "https://sports.bzzoiro.com",
+  "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
+  "tokenPresent": true,
+  "callBudget": 16,
+  "readCap": 1500,
+  "deadlineSeconds": 420,
+  "fetchTimeoutSeconds": 30,
+  "bsdCallsMade": 14,
+  "stopped": null,
+  "analysisError": null,
+  "readsMade": 347,
+  "reachedTarget": true,
+  "coverageLine": "ledger: 2222 unique calls (COMPLETE, reported 2222 then 2222, 12 pages, 0 duplicates) | R2: 3577 keys, 1715 events with incidents.json (COMPLETE) | reads: 347 parsed of 347 attempted | calls: 501 gradeable of 2222 (617 in a tracked league, 535 with an incidents.json, 18 with a full-time capture) | BSD calls 14/16",
+  "bsdLog": [
+    {
+      "key": "count_first",
+      "status": 200,
+      "ms": 1378
+    },
+    {
+      "key": "page_0",
+      "status": 200,
+      "ms": 340
+    },
+    {
+      "key": "page_1",
+      "status": 200,
+      "ms": 1271
+    },
+    {
+      "key": "page_2",
+      "status": 200,
+      "ms": 321
+    },
+    {
+      "key": "page_3",
+      "status": 200,
+      "ms": 1439
+    },
+    {
+      "key": "page_4",
+      "status": 200,
+      "ms": 275
+    },
+    {
+      "key": "page_5",
+      "status": 200,
+      "ms": 5801
+    },
+    {
+      "key": "page_6",
+      "status": 200,
+      "ms": 296
+    },
+    {
+      "key": "page_7",
+      "status": 200,
+      "ms": 244
+    },
+    {
+      "key": "page_8",
+      "status": 200,
+      "ms": 4897
+    },
+    {
+      "key": "page_9",
+      "status": 200,
+      "ms": 241
+    },
+    {
+      "key": "page_10",
+      "status": 200,
+      "ms": 6572
+    },
+    {
+      "key": "page_11",
+      "status": 200,
+      "ms": 7331
+    },
+    {
+      "key": "count_last",
+      "status": 200,
+      "ms": 213
+    }
+  ],
+  "analysis": {
+    "ledger": {
+      "verdict": "COMPLETE",
+      "why": null,
+      "uniqueCalls": 2222,
+      "duplicates": 0,
+      "rowsWithoutId": 0,
+      "pages": 12,
+      "reportedFirst": 2222,
+      "reportedLast": 2222,
+      "drift": 0,
+      "distinctEvents": 1461,
+      "outcomes": {
+        "open": 1,
+        "hit": 1598,
+        "miss": 604,
+        "nogoal": 19
+      },
+      "byMonth": {
+        "2026-12": 332,
+        "2026-11": 558,
+        "2026-10": 595,
+        "2026-09": 404,
+        "2026-08": 333
+      },
+      "rowsWithoutEventId": 0,
+      "rowsWithoutResolvedMinute": 151,
+      "oldestCalledAt": "2026-08-05T17:47:07Z",
+      "newestCalledAt": "2026-12-19T11:42:07Z"
+    },
+    "r2": {
+      "verdict": "COMPLETE",
+      "why": null,
+      "keys": 3577,
+      "pages": 5,
+      "keysNotMatchingTheLayout": 0,
+      "files": {
+        "incidents.json": 1715,
+        "stats.json": 1717,
+        "average-positions.json": 145
+      },
+      "events": 1717,
+      "eventsWithIncidents": 1715,
+      "eventsPerSlug": {
+        "bundesliga": 117,
+        "conference": 36,
+        "eflchamp": 253,
+        "eflcup": 4,
+        "epl": 149,
+        "europa": 180,
+        "laliga": 162,
+        "ligue1": 126,
+        "mls": 316,
+        "seriea": 152,
+        "ucl": 171,
+        "wc26": 49
+      },
+      "idsUnderMoreThanOneSlug": 0
+    },
+    "reads": {
+      "attempted": 347,
+      "parsed": 347,
+      "notFound404": 0,
+      "failedOrBlocked": 0,
+      "blockedByDeadline": 0,
+      "parseFailures": 0,
+      "capped": false
+    },
+    "captures": {
+      "ofLedgerEvents": 347,
+      "fullTime": 14,
+      "state": {
+        "in-play": 333,
+        "full-time": 14
+      },
+      "liveRowMinute": {
+        "90": 333
+      },
+      "periodTexts": {
+        "Second half/true": 333,
+        "HT/false": 347,
+        "FT/false": 14,
+        "ET/false": 1
+      },
+      "goalCountMatchesFinal": {
+        "yes": 13,
+        "no": 1
+      }
+    },
+    "calls": {
+      "partialBecause": [],
+      "verdict": "ANSWERED",
+      "uniqueCalls": 2222,
+      "inTrackedLeague": 617,
+      "distinctEventsInTrackedLeague": 399,
+      "trackedLeagueWithoutIncidentsKey": 82,
+      "distinctTrackedEventsWithoutKey": 52,
+      "withIncidentsKeyOutsideTrackedLeagues": 0,
+      "withIncidentsKey": 535,
+      "withReadableCapture": 535,
+      "withFullTimeCapture": 18,
+      "coveredByCapture": 501,
+      "gradeable": 501,
+      "distinctEventsGradeable": 327,
+      "gradeableBy": {
+        "a goal within 1 minute": 483,
+        "full time": 18
+      },
+      "gradeableByOutcome": {
+        "hit": 378,
+        "miss": 123
+      },
+      "gradeableBySlug": {
+        "mls": 61,
+        "seriea": 66,
+        "bundesliga": 52,
+        "conference": 20,
+        "eflcup": 2,
+        "laliga": 75,
+        "ligue1": 36,
+        "eflchamp": 32,
+        "europa": 49,
+        "ucl": 69,
+        "epl": 39
+      },
+      "gradeableByMonth": {
+        "2026-12": 85,
+        "2026-11": 125,
+        "2026-10": 144,
+        "2026-09": 97,
+        "2026-08": 50
+      },
+      "goalDistanceByCaptureState": {
+        "in-play": {
+          "0": 483,
+          "no goal in the capture": 1
+        },
+        "full-time": {
+          "0": 18
+        }
+      },
+      "gradeableIfToleranceWere": {
+        "0": 501,
+        "1": 501,
+        "2": 501
+      },
+      "notGradeableBecause": {
+        "outcome is open": 1,
+        "no incidents.json in R2 for the event": 1569,
+        "no resolved_minute": 131,
+        "the capture did not see full time and holds no goal within 1 minute of the resolution": 1,
+        "outcome is nogoal": 19
+      },
+      "note": "gradeable = outcome hit or miss, a resolved_minute, an incidents.json that was read and either saw full time or holds a goal within 1 minute of resolved_minute. A period row's minute is not a clock. It says nothing about whether the vendor was right."
+    },
+    "coverageLine": "ledger: 2222 unique calls (COMPLETE, reported 2222 then 2222, 12 pages, 0 duplicates) | R2: 3577 keys, 1715 events with incidents.json (COMPLETE) | reads: 347 parsed of 347 attempted | calls: 501 gradeable of 2222 (617 in a tracked league, 535 with an incidents.json, 18 with a full-time capture) | BSD calls 14/16"
+  }
+}
