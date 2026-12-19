@@ -104,3 +104,12 @@ No second CC-CMD: the open work is the cleanup decision, which sits behind the o
 - **Nothing was written to the archive.** The 62 holds are unchanged.
 - **Not verified:** the outside writer re-inserting a deleted stub; the page; a live read of the two archive routes.
 - **Carry-forward:** none that is mine to do. The decision (delete the 29 and accept the label loss, or build the `phase` reader change first, or keep them held) is the owner's; the reader change is code and data work with its own deploy, and is not started.
+
+## Part 12: audit of the 29 `odds_history` holds (owner: "Yes", read only)
+
+- **Method (Rule 73 context):** 2026-12-19, SELECTs through the Cloudflare D1 connector (read only, every result `changes: 0`), the real `pairOrientation` run over the 29 pairs as the connector returned them (29 straight, control swapped), and a read of `.github/scripts/odds-backfill.js` and `scripts/repoint-oklahoma-odds-history.mjs`. The 29 pairs were taken from the committed plan record, not retyped. Full findings are in the CC-CMD section "Found 2026-12-19", bullet "Audit of the 29 `odds_history` holds".
+- **Premises tested, each by one query or one read:** that the stub's history row is the twin's match (28 of 29 `commence_time` equal the twin's `start_time`; one is 2 h 16 min off, unexplained); that it is the right way round (29 of 29 straight); that it is pre-kickoff (29 of 29); that the twins have nothing of their own (5 do, all post-kickoff).
+- **A premise of mine was refuted:** I expected these 29 to be plain deletes with a repoint. The twin lacks a blob the stub holds in 8 of 29 (6 with both empty, 2 with `closing_odds` empty), because the planner held the rows on the history reference before it evaluated a fill.
+- **The ordering finding:** the daily sync would fill an empty twin from a repointed history row with one snapshot in both columns, so the repoint must come after the fill, not before.
+- **Nothing was written to the archive.** The 62 holds are unchanged.
+- **Carry-forward:** none that is mine to do. The tier needs the owner's choice among the four options in the CC-CMD, and then a build and a plan-mode run before any write.
