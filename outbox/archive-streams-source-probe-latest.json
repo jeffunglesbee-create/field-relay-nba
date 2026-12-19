@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-19T00:16:27.103Z",
+ "generated_at": "2026-12-19T00:18:09.788Z",
  "sources": {
   "cflscoreboard rounds.json": {
    "status": 200,
@@ -13,16 +13,35 @@
    "pathsWithValues": {
     "broadcasting_options": 15,
     "streaming_availability": 13
-   }
+   },
+   "shapes": {
+    "broadcasting_options": [
+     "array(many)",
+     "string"
+    ],
+    "streaming_availability": "string"
+   },
+   "fixtureIdKeys": [
+    "ID",
+    "away_team_id",
+    "fixture_subtype_id",
+    "fixture_type_id",
+    "game_type_id",
+    "home_team_id",
+    "season_id",
+    "venue_id"
+   ],
+   "fixtureCount": 15
   },
   "aflapi matches (AFLW)": {
    "status": 200,
-   "documents": 0,
+   "documents": 117,
    "topLevelKeys": [
     "matches",
     "meta"
    ],
-   "pathsWithValues": {}
+   "pathsWithValues": {},
+   "season2026Found": true
   }
  },
  "notAsked": [
