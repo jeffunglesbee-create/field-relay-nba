@@ -33,6 +33,8 @@ const ESPN = 'https://site.api.espn.com/apis/site/v2/sports';
 /** Labels asked of ESPN's scoreboard that the relay's own walk does not carry. The slugs are ESPN's public ones, NOT verified against this relay; a wrong one shows up in the dry run as `espn-event-not-found`. */
 export const EXTRA_ESPN_LABELS = {
   'FIFA World Cup': ['soccer', 'fifa.world'], 'UEFA Champions League': ['soccer', 'uefa.champions'], 'UEFA Europa League': ['soccer', 'uefa.europa'], 'UEFA Europa Conference League': ['soccer', 'uefa.europa.conf'],
+  // added 2026-12-19 from the candidate list in docs/CC-CMD-2026-12-18-archive-streams-alternate-sources.md; whether ESPN lists a broadcast for them is MEASURED by the dry run, not assumed
+  'AFL': ['australian-football', 'afl'], 'CFB': ['football', 'college-football', 'groups=80'],
 };
 export const ALL_ESPN_LABELS = { ...ESPN_LABELS, ...EXTRA_ESPN_LABELS };
 
@@ -79,7 +81,15 @@ export const nhlLandingNames = (landing) => {
 
 /** Whether BSD's answer holds fewer rows than it says exist: the relay forwards ONE page (at most 50 rows) and states `count`. A listing read from a truncated page can miss the local feed that makes a game
  *  findable, so a game whose US names come from one is NOT filled (a subset can turn "local available" into "national only"). Pure. */
-export const bsdTruncated = (body, rows) => Number.isFinite(body?.count) && Array.isArray(rows) && body.count > rows.length;
+export const bsdTruncated = (body, rows, completeHeader) => completeHeader === 'false' || (Number.isFinite(body?.count) && Array.isArray(rows) && body.count > rows.length);
+
+/** Whether a stored value written from a truncated page can be extended to the full listing without replacing anything true: it is non-empty, every name in it is in the full list, and the full list is longer. Pure. */
+export const extendable = (current, fullNames) => {
+  const cur = String(current ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+  if (cur.length === 0) return false;
+  const full = new Set(fullNames);
+  return cur.every((n) => full.has(n)) && fullNames.length > cur.length;
+};
 
 /** US-territory channel names from BSD's broadcast rows, de-duplicated in first-seen order; and the territory-stated rate. A row with no stated territory is never counted as US. Pure. */
 export const bsdUsNames = (rows) => {
@@ -151,6 +161,12 @@ const selfTest = () => {
   eq('a whole page is not truncated', bsdTruncated({ count: 46, results: new Array(46) }, new Array(46)), false);
   eq('a bare array has no count and is not called truncated', bsdTruncated([1, 2], [1, 2]), false);
   eq('first-page-only is its own reason', unfillableReason({ espnLabel: true, hasEspnId: true, boardFound: true, bsdTried: true, bsdTotal: 50, bsdStated: 50, bsdTruncated: true }), 'bsd-first-page-only');
+  eq('the route saying incomplete is truncated whatever the count', bsdTruncated({ count: 3, results: [1, 2, 3] }, [1, 2, 3], 'false'), true);
+  eq('the route saying complete is not truncated', bsdTruncated({ count: 121, results: new Array(121) }, new Array(121), 'true'), false);
+  eq('extend: a strict subset of the full listing', extendable('A, B', ['A', 'B', 'C']), true);
+  eq('extend: an equal listing is not extended', extendable('A, B', ['A', 'B']), false);
+  eq('extend: a value with a name the full listing lacks is left alone', extendable('A, Z', ['A', 'B', 'C']), false);
+  eq('extend: an empty value is not extended here (the fill handles blanks)', extendable('', ['A']), false);
   eq('a bare array is the rows', bsdRowsOf([1, 2]), [1, 2]);
   eq('results is the rows', bsdRowsOf({ results: [3] }), [3]);
   eq('an empty results is an empty list, not a failure', bsdRowsOf({ results: [] }), []);
@@ -193,6 +209,8 @@ const selfTest = () => {
   const wrong = [];
   const refuse = (name, got, want) => { if (JSON.stringify(got) === JSON.stringify(want)) wrong.push(name); };
   refuse('fills counted as rows left', leftOf({ 'filled:espn-board': 5, 'unfillable:x': 2 }), 7);
+  refuse('an incomplete read called whole', bsdTruncated({ count: 3, results: [1, 2, 3] }, [1, 2, 3], 'false'), false);
+  refuse('a value with a foreign name extended', extendable('A, Z', ['A', 'B', 'C']), true);
   refuse('a short page called whole', bsdTruncated({ count: 121, results: new Array(50) }, new Array(50)), false);
   refuse('a document with no list read as no US entry', nhlLandingNames({}), []);
   refuse('a non-US network used', nhlLandingNames({ tvBroadcasts: [{ countryCode: 'CA', network: 'SN' }] }), ['SN']);
@@ -224,10 +242,10 @@ const audit = async (file) => {
   for (const { id, tbl } of ids) {
     const table = tbl === 'postseason_games' ? 'postseason_games' : 'regular_season_games';
     const row = normalizeRows(await d1(`SELECT id, bsd_event_id, streams FROM ${table} WHERE id = ?`, [id]))[0];
-    const r = row?.bsd_event_id ? await (async () => { try { const x = await fetch(`${RELAY_BASE}/bsd/events/${encodeURIComponent(String(row.bsd_event_id).trim())}/broadcasts`); return { status: x.status, body: x.ok ? await x.json() : null }; } catch { return { status: 0, body: null }; } })() : { status: 0, body: null };
+    const r = row?.bsd_event_id ? await (async () => { try { const x = await fetch(`${RELAY_BASE}/bsd/events/${encodeURIComponent(String(row.bsd_event_id).trim())}/broadcasts`); return { status: x.status, body: x.ok ? await x.json() : null, complete: x.headers.get('x-broadcast-complete') }; } catch { return { status: 0, body: null, complete: null }; } })() : { status: 0, body: null, complete: null };
     const list = bsdRowsOf(r.body);
     const stored = row?.streams ?? null;
-    out.push({ id, found: !!row, read: list !== null, truncated: list === null ? null : bsdTruncated(r.body, list), pageCount: list === null ? null : list.length, count: Number.isFinite(r.body?.count) ? r.body.count : null,
+    out.push({ id, found: !!row, read: list !== null, truncated: list === null ? null : bsdTruncated(r.body, list, r.complete), pageCount: list === null ? null : list.length, count: Number.isFinite(r.body?.count) ? r.body.count : null,
       storedEqualsFirstPage: list === null ? null : stored === streamsFromBroadcasts(bsdUsNames(list).names) });
   }
   const n = (f) => out.filter(f).length;
@@ -238,7 +256,40 @@ const audit = async (file) => {
   process.exit(out.every((x) => x.read) ? 0 : 1);
 };
 
+/** Completes the values the audit found written from a truncated BSD page (docs/CC-CMD-2026-12-18-archive-streams-gap.md section 8a), once the route pages. Only a value that is a strict subset of the full
+ *  listing is extended, and the write is guarded by the exact value read, so nothing else can change. Dry run unless --apply. Writes ids and dispositions, never a name. */
+const repair = async (auditFile, apply) => {
+  const ids = JSON.parse(fs.readFileSync(auditFile, 'utf8')).rows.filter((r) => r.truncated === true);
+  const out = [];
+  for (const { id } of ids) {
+    const table = 'regular_season_games';
+    const row = normalizeRows(await d1(`SELECT id, bsd_event_id, streams FROM ${table} WHERE id = ?`, [id]))[0];
+    let x = { status: 0, body: null, complete: null };
+    if (row?.bsd_event_id) { try { const f = await fetch(`${RELAY_BASE}/bsd/events/${encodeURIComponent(String(row.bsd_event_id).trim())}/broadcasts`); x = { status: f.status, body: f.ok ? await f.json() : null, complete: f.headers.get('x-broadcast-complete') }; } catch { /* x stays a failed read */ } }
+    const list = bsdRowsOf(x.body);
+    let disp = 'not-read';
+    if (list !== null) {
+      if (bsdTruncated(x.body, list, x.complete)) disp = 'still-truncated';
+      else {
+        const names = bsdUsNames(list).names;
+        if (!extendable(row?.streams, names)) disp = 'not-a-subset-left-alone';
+        else if (!apply) disp = 'would-extend';
+        else {
+          const res = await d1(`UPDATE ${table} SET streams = ? WHERE id = ? AND streams = ?`, [streamsFromBroadcasts(names), id, row.streams]);
+          disp = Number(res?.meta?.changes) === 1 ? 'extended' : 'changed-meanwhile-left-alone';
+        }
+      }
+    }
+    out.push({ id, disp, pagingStrategyHeaderSeen: x.status === 200 });
+  }
+  const tally = {}; for (const o of out) tally[o.disp] = (tally[o.disp] ?? 0) + 1;
+  fs.writeFileSync('outbox/archive-streams-bsd-repair-latest.json', JSON.stringify({ generated_at: new Date().toISOString(), mode: apply ? 'apply' : 'dry-run', coverage: `${out.length} truncated row(s) asked`, tally, rows: out }, null, 1) + '\n');
+  console.log(`${out.length} truncated row(s) asked; ${JSON.stringify(tally)}`);
+  process.exit(out.every((o) => o.disp !== 'not-read' && o.disp !== 'still-truncated') ? 0 : 1);
+};
+
 const run = async () => {
+  if (process.argv.includes('--repair-bsd')) return repair(argOf('--repair-bsd', undefined) ?? 'outbox/archive-streams-bsd-audit-latest.json', process.argv.includes('--apply'));
   if (process.argv.includes('--audit-bsd')) return audit(argOf('--audit-bsd', undefined) ?? 'outbox/archive-streams-bsd-filled-ids.json');
   const from = argOf('--from', '2026-05-01'), to = argOf('--to', '2026-12-17'), apply = process.argv.includes('--apply');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to)) { console.error('--from and --to are YYYY-MM-DD'); process.exit(2); }
@@ -248,10 +299,10 @@ const run = async () => {
     rows.push(...got);
   }
   const boards = new Map(), summaries = new Map(), bsd = new Map();
-  const getJson = async (url, headers = {}) => { try { const r = await fetch(url, { headers: { 'User-Agent': 'FIELD/1.0', ...headers } }); return { status: r.status, body: r.ok ? await r.json() : null }; } catch { return { status: 0, body: null }; } };
+  const getJson = async (url, headers = {}) => { try { const r = await fetch(url, { headers: { 'User-Agent': 'FIELD/1.0', ...headers } }); return { status: r.status, body: r.ok ? await r.json() : null, complete: r.headers.get('x-broadcast-complete') }; } catch { return { status: 0, body: null, complete: null }; } };
   const board = async (label, day) => {
     const key = `${label}|${day}`;
-    if (!boards.has(key)) { const [sport, league] = ALL_ESPN_LABELS[label]; const r = await getJson(`${ESPN}/${sport}/${league}/scoreboard?dates=${day.replaceAll('-', '')}&limit=300`); boards.set(key, r.body ? eventsById(r.body) : null); }
+    if (!boards.has(key)) { const [sport, league, extra] = ALL_ESPN_LABELS[label]; const r = await getJson(`${ESPN}/${sport}/${league}/scoreboard?dates=${day.replaceAll('-', '')}&limit=300${extra ? `&${extra}` : ''}`); boards.set(key, r.body ? eventsById(r.body) : null); }
     return boards.get(key);
   };
   const summary = async (label, id) => {
@@ -294,7 +345,7 @@ const run = async () => {
         learned.bsdTried = true;
         const r = await bsdRows(String(row.bsd_event_id).trim());
         if (r.status !== 200) learned.bsdFailed = true;
-        else { const list = bsdRowsOf(r.body); if (list === null) learned.bsdFailed = true; else { const us = bsdUsNames(list); learned.bsdTotal = us.total; learned.bsdStated = us.stated; learned.bsdTruncated = bsdTruncated(r.body, list); if (!learned.bsdTruncated) { value = streamsFromBroadcasts(us.names); if (value) tier = 'bsd'; } } }
+        else { const list = bsdRowsOf(r.body); if (list === null) learned.bsdFailed = true; else { const us = bsdUsNames(list); learned.bsdTotal = us.total; learned.bsdStated = us.stated; learned.bsdTruncated = bsdTruncated(r.body, list, r.complete); if (!learned.bsdTruncated) { value = streamsFromBroadcasts(us.names); if (value) tier = 'bsd'; } } }
       }
     }
     let changes = null;
