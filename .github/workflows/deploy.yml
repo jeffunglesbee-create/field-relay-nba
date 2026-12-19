@@ -1486,6 +1486,22 @@ jobs:
           node scripts/check-figure-window-record.mjs
           node scripts/mutate-figure-window-record.mjs
 
+      # docs/CC-CMD-2026-12-17-debrief-pre-game-line-takes-newest-brief-of-any-type.md, owner 2026-12-19: "build the prompt records",
+      # stored, categorized and verified, and "the options that lead to faster, cheaper journalism". The queue consumer writes one
+      # INSERT-only row per briefs write into prompt_records: the first-pass prompt it sent (the static voice and style blocks stored
+      # once in prompt_blocks), its enqueue site, its categories and what the brief cost to make (src/prompt-record.js). This runs
+      # the code and not a reading of it: the split rebuilds 52 real-shaped prompts byte for byte and keeps the body under a quarter
+      # of a game-complete prompt, the DDL, INSERTs and read on a real SQL engine (a second write adds a row, a block is sent once,
+      # a failed write leaves nothing), the verification of a debrief prompt's Pre-game line against the game's pre_game row (one
+      # prompt of each verdict), no UPDATE or DELETE anywhere, and the five enqueue sites, the consumer's counter and its own
+      # try/catch and the route read out of src/index.js. The second command breaks it 98 ways on purpose and every break must
+      # turn the check red.
+      - name: the prompt record is insert-only, lossless, cheap and wired
+        if: always()
+        run: |
+          node scripts/check-prompt-record.mjs
+          node scripts/mutate-prompt-record.mjs
+
       # Dim 10 after era 6. It used to count how many matchupNote words came
       # back out of the prose -- an echo test the prompt itself supplied the
       # answer to, on a column populated for 0.54% of finalized non-golf games.

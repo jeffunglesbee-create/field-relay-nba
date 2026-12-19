@@ -11,6 +11,7 @@ import { supersededScheduledRows } from './tennis-draw-twins.js';
 import { forwardBsdFields } from './bsd-fields.js';
 import { buildGameLine, buildGameLineParts, computeLiveGameHash } from './game-line.js';
 import { writeFigureWindowRecord, readFigureWindowRecords } from './figure-window.js';
+import { writePromptRecord, readPromptRecords } from './prompt-record.js';
 import { writeLiveCheckRecord } from './live-refusal.js';
 import { soccerTableFact, tableReader } from './soccer-table.js';
 import { chunk as pgChunk, buildPreGameBatchPrompt, parsePreGameBatch, validatePreGameBrief } from './pre-game-batch.js';
@@ -3652,6 +3653,7 @@ async function writeWCResult(db, game, env, ctx) {
         try {
             await env.JOURNALISM_QUEUE.send({
                 type: 'game-brief',
+                promptSite: 'wc-result',   // src/prompt-record.js PROMPT_SITES: which prompt builder made this job
                 prompt,
                 eventId: game.id,
                 gameHash: computeGameHash(prompt),
@@ -5569,6 +5571,7 @@ async function handleV2Games(url, env, ctx, request = null) {
                             try {
                                 await env.JOURNALISM_QUEUE.send({
                                     type:        'game-brief',
+                                    promptSite:  'nhl-final',
                                     prompt,
                                     eventId:     g.id,
                                     gameHash:    computeGameHash(prompt),
@@ -9716,6 +9719,7 @@ async function handleJournalismCycle(env, opts = {}) {
 
             await env.JOURNALISM_QUEUE.send({
               type: 'game-brief',
+              promptSite: 'golf-round',
               prompt,
               eventId: `golf_${eventId}_R${roundNum}`,
               gameHash: computeGameHash(prompt),
@@ -10362,6 +10366,7 @@ async function handleJournalismCycle(env, opts = {}) {
             const jobId = crypto.randomUUID();
             await env.JOURNALISM_QUEUE.send({
               type:       'game-brief',
+              promptSite: 'cron-game',
               jobId,
               eventId,
               gameHash,
@@ -16028,6 +16033,33 @@ export default {
             return new Response(JSON.stringify(fw.body), { status: fw.status, headers: { ...CORS, 'Content-Type': 'application/json' } });
         }
 
+        // GET /quality/prompt-records — the prompt record (src/prompt-record.js): one row per game-brief consumer write, the
+        // first-pass prompt it sent (static voice and style blocks stored once and expanded on `full=1`), its enqueue site,
+        // and what the brief cost to make (prompt_chars, proxy_calls, elapsed_ms), with the aggregates and a per-site
+        // breakdown under the same filter so the denominator prints with the answer (Rule 91).
+        // Query: date=YYYY-MM-DD, sport, site=wc-result|nhl-final|golf-round|cron-game|game-complete, brief_type=game_recap|game_live,
+        // game_id, full=1 (adds `prompt`, page capped at 50), verify=pre-game-line (needs date), limit (50, max 200), offset.
+        // Read-only. Consumer: the recap-prompt verification in docs/CC-CMD-2026-12-17-debrief-pre-game-line-takes-newest-brief-of-any-type.md.
+        if (pathname === '/quality/prompt-records' && request.method === 'GET') {
+            if (!env.ARCHIVE_DB) return new Response(
+                JSON.stringify({ ok: false, error: 'ARCHIVE_DB not bound' }),
+                { status: 503, headers: { ...CORS, 'Content-Type': 'application/json' } }
+            );
+            const sp = url.searchParams;
+            let pr;
+            try {
+                pr = await readPromptRecords(env, {
+                    date: sp.get('date'), sport: sp.get('sport'), site: sp.get('site'), briefType: sp.get('brief_type'),
+                    gameId: sp.get('game_id'), full: sp.get('full'), verify: sp.get('verify'),
+                    limit: sp.get('limit'), offset: sp.get('offset'),
+                });
+            } catch (e) {
+                // A failed D1 read is a 503, never an empty success (Rule 99; CONTRACTS.md "A failed D1 read is a 503").
+                pr = { status: 503, body: { ok: false, error: 'query_failed', detail: `prompt-records: ${e.message}` } };
+            }
+            return new Response(JSON.stringify(pr.body), { status: pr.status, headers: { ...CORS, 'Content-Type': 'application/json' } });
+        }
+
         // GET /quality/report — quality-score rollup over N days for the
         // O(1) Newspaper alert chip + supervisor-side degradation watch.
         // Groups briefs by (brief_type, sport), surfaces avg/min/max +
@@ -20283,6 +20315,7 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
                     const prompt = buildGameCompletePrompt({ sport, home, away, homeScore, awayScore, debriefCtx, sportContext });
                     await env.JOURNALISM_QUEUE.send({
                         type:        'game-brief',
+                        promptSite:  'game-complete',
                         prompt,
                         eventId:     gameId,
                         gameHash:    computeGameHash(prompt),
@@ -23456,6 +23489,10 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
         if (job.type === 'game-brief') {
           if (!env.FIELD_JOURNALISM) { msg.ack(); continue; }
           try {
+            // The prompt record's cost fields (src/prompt-record.js): how long this job took and how many calls it made to
+            // the proxy (first pass, every quality-chain retry, the voice judge). Counters only; nothing reads them here.
+            const _jobT0 = Date.now();
+            let _proxyCalls = 0;
             // Cache check, added 2026-07-03 -- real, confirmed gap: this
             // handler already WRITES to FIELD_JOURNALISM (below) for
             // downstream readers, but never checked it before generating,
@@ -23503,6 +23540,7 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
             }
 
             const callProxy = async (promptText) => {
+              _proxyCalls++;
               const r = await fetch(PROXY_URL, {
                 method: 'POST',
                 headers: {'Content-Type':'application/json','X-FIELD-Relay':env.RELAY_SHARED_SECRET},
@@ -23688,6 +23726,38 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
                   try {
                     if (env.FIELD_JOURNALISM) {
                       await env.FIELD_JOURNALISM.put('journalism:last-figure-window-error', JSON.stringify({
+                        ts: new Date().toISOString(), eventId: String(job.eventId), error: e.message,
+                      }), { expirationTtl: 7 * 86400 });
+                    }
+                  } catch (_) { /* telemetry write must never itself break delivery */ }
+                }
+                // The prompt record (src/prompt-record.js; owner 2026-12-19, "build the prompt records"): the FIRST-PASS
+                // prompt this job sent, its site, and what the brief cost to make. INSERT-only, its own try/catch, its
+                // own telemetry key; a failure here is logged and touches neither the delivery nor the rows above.
+                try {
+                  // Named once, outside the call: the same expression as the briefs INSERT above, kept off the figure-window
+                  // record's `briefId:` line so scripts/mutate-figure-window-record.mjs still finds that anchor once.
+                  const _promptBriefId = `${_jobBriefType}_${String(job.sport || '').toLowerCase()}_${job.eventId}`;
+                  await writePromptRecord(env, {
+                    prompt: jobPrompt,
+                    briefId: _promptBriefId,
+                    date: briefDate,
+                    gameId: String(job.eventId),
+                    briefType: _jobBriefType,
+                    sport: canonicalizeBriefSport(job.sport) || null,
+                    jobId: job.jobId || null,
+                    cycleId: job.cycleId || null,
+                    site: job.promptSite ?? null,
+                    source: job.source ?? 'cron',
+                    gameHash: job.gameHash || null,
+                    proxyCalls: _proxyCalls,
+                    elapsedMs: Date.now() - _jobT0,
+                  });
+                } catch (e) {
+                  console.error("[JOURNALISM-QUEUE] prompt record failed:", e.message);
+                  try {
+                    if (env.FIELD_JOURNALISM) {
+                      await env.FIELD_JOURNALISM.put('journalism:last-prompt-record-error', JSON.stringify({
                         ts: new Date().toISOString(), eventId: String(job.eventId), error: e.message,
                       }), { expirationTtl: 7 * 86400 });
                     }
