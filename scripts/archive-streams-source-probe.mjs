@@ -94,9 +94,12 @@ const run = async () => {
     } catch { archiveCfl = null; }
   }
   const fxIds = new Set(fixtures2.map((f) => String(f?.ID)));
+  const geniusIds = new Map(fixtures2.map((f) => [String(f?.genius?.id), f]));
   report.sources['echo.pims.cfl.ca fixtures'].more = {
     withLimitParams: { status: fx2.status, fixtureCount: fixtures2.length }, fixtureKeyTypes: shapeOf(fixtures2[0] ?? fixtures[0] ?? null),
     archiveCflRows: archiveCfl === null ? null : archiveCfl.length, archiveIdsEqualFixtureID: archiveCfl === null ? null : archiveCfl.filter((r) => fxIds.has(String(r.espn_event_id))).length,
+    archiveIdsEqualGeniusId: archiveCfl === null ? null : archiveCfl.filter((r) => geniusIds.has(String(r.espn_event_id))).length,
+    ofThoseWithBroadcastingOptions: archiveCfl === null ? null : archiveCfl.filter((r) => { const f = geniusIds.get(String(r.espn_event_id)); return f && Array.isArray(f.broadcasting_options) && f.broadcasting_options.length > 0; }).length,
     fixtureWithBroadcastingOptions: fixtures2.filter((f) => Array.isArray(f?.broadcasting_options) && f.broadcasting_options.length).length,
   };
   // aflapi matches (competition 3, AFLW): the two reads src/index.js readAflapiBoard makes (the season id of the year, then that season's matches)
