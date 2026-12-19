@@ -1,5 +1,14 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-19 (Carabao Cup capture: the live proof is in) — 4 of 4 archived Cup matches (2026-12-15 to 12-17) are in R2 under `bsd/eflcup/` with incidents and stats; the census reads `eventsPerSlug.eflcup` 4; the 2026-11-26 staged row is verified
+
+**Session doc:** outbox/cc-session-2026-11-26-carabao-cup-capture.md (Part 2; spec `docs/CC-CMD-2026-08-08-efl-carabao-cup-coverage.md`, "Addendum 2026-11-26", the staged section) · **Branch:** main · docs and outbox only, no `src/**`, so no Worker deploy.
+
+- **Read, not inferred (all on 2026-12-19, from 12:09Z):** archive reader run 50485555694 (`EFL Cup` 85 rows ending 2026-12-17, against 81 ending 2026-10-29; four new rows, all joined) and census run 50485676607 (`analysis.r2.eventsPerSlug.eflcup` = 4, the CC-CMD's own assert passes; `calls.gradeableBySlug.eflcup` = 2). A direct R2 listing of `bsd/eflcup/`: 8 keys, 4 events, each with `incidents.json` and `stats.json`; the control `bsd/epl/` lists 149 events, the census's `epl` figure. The four archive rows' `bsd_event_id` values are 4 of 4 present as R2 directories, 0 directories without a row.
+- **Closed:** that BSD's `/api/v2/events/live/` lists Carabao Cup matches (the capture writes only from that feed, and it wrote four). The staged row of the 2026-11-26 close-out below is verified; nothing is waiting on this item, and the one-shot follow-up has ended.
+- **Not shown:** the minute each capture ran (the `[BSD-CLUB-ENDGAME]` log lines were not read); the files' content beyond their sizes; whether four is every Cup match played those days (it is every archived one); the semi-finals and the final, which are not in the archive yet.
+- **Relay contract (Rule 65):** none changed. **Client consumer:** none. **Integration status:** capture VERIFIED on 4 matches (archive and R2 agree 4 to 4).
+
 ## SESSION CLOSE-OUT — 2026-12-19 (BSD paging fix LIVE: 51 of 51 events probed are served whole) — `bac2fca` (another session) built it; its first deploy and the guards run on `f4dcae8` failed on `absence-collapse-ratchet.sh` (`MUTATION NOT CAUGHT`, baseline slack 197 < 198); `ddcfcb1` lowered the baseline 198 to 197 and deploy 50425321924 concluded success; the guards run on `8b57502` failed on step 87 from MY HANDOFF entry (no `Session doc:` marker), marker added, and the guards run on that fix (50432281638, f1b4ef8) is green, 95 of 95 steps
 
 **Session doc:** outbox/cc-session-2026-12-19-bsd-paging-live-read.md (the premise, both log reads, the baseline diff line by line, the deploy, and the live read of 5 and then 51 events: rows equal to `count`, `X-Broadcast-Complete: true`, vendor paging is `limit` at 200 and `page`). The STAGED paging claim is RESOLVED there. Not verified: the backfill repair run, which is the other session's.
