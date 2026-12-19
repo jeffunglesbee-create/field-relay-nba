@@ -6,6 +6,9 @@
  * EVERY null-streams row in the window gets exactly one disposition, and the dispositions sum to the rows asked (the run fails if they do not). The source chain, in order:
  *   1. espn-board    ESPN's scoreboard for the row's day or the next lists the event: its `broadcasts` names, joined as the pre-game seed joins them.
  *   2. espn-summary  the event is NOT on the board: ESPN's per-event summary, asked by the row's ESPN id (NHL and a few others; whether it answers is measured by the dry run, not assumed).
+ *   2c. cfl-fixtures the CFL's own fixtures list (echo.pims.cfl.ca/api/seasons/75/fixtures, the API src/index.js already reads for /cfl/fixtures): MEASURED 2026-12-19, every one of the 53 CFL archive rows has a
+ *                    fixture whose `genius.id` equals the row's `espn_event_id` (an exact id, no name matching) and every one carries `broadcasting_options`, a list of strings. The list states NO territory
+ *                    (it holds Canadian and US networks together); it is stored as the vendor gave it, the way the ESPN rows store theirs.
  *   2b. nhl-landing  a row whose id starts `nhl_` carries NHL's OWN game id in `espn_event_id` (39 rows, measured 2026-12-18; ESPN does not know it): NHL's landing document
  *                    (`api-web.nhle.com/v1/gamecenter/<id>/landing`, the one src/gio-nhl.js reads), its `tvBroadcasts` entries for the US territory.
  *   3. bsd           a row with a BSD event id (soccer) that ESPN could not fill: the relay's own GET /bsd/events/:id/broadcasts, US-territory rows only (the route states territory and the caller filters,
@@ -49,7 +52,7 @@ export const NEXT_SOURCE = {
   'NHL': { source: "NHL's landing document (tier 2b) needs NHL's own game id; these rows carry ESPN's, so there is no id to ask it with", ref: 'docs/CC-CMD-2026-12-18-archive-streams-alternate-sources.md' },
   'NBA': { source: "UNTESTED candidate: the NBA's own schedule document, if it lists broadcasters per game", ref: 'docs/CC-CMD-2026-12-18-archive-streams-alternate-sources.md' },
   'AFL': { source: 'UNTESTED candidate: aflapi, which the relay already reads, if it lists broadcasters', ref: 'docs/CC-CMD-2026-12-18-archive-streams-alternate-sources.md' },
-  'CFL': { source: "UNTESTED candidate: the CFL source the relay's archive collection already reads, if it lists broadcasters", ref: 'docs/CC-CMD-2026-12-18-archive-streams-alternate-sources.md' },
+  'CFL': { source: "the CFL's own fixtures list (tier 2c, MEASURED: 53 of 53 rows matched by genius id)", ref: 'docs/CC-CMD-2026-12-18-archive-streams-alternate-sources.md' },
   'MLS': { source: 'none identified', ref: 'docs/CC-CMD-2026-12-18-mls-unscored-slate-rows.md (the unscored rows)' },
   'golf': { source: 'none needed: an individual-competitor event, never a pick', ref: 'field-tonight NotAContest' },
   'PGA Tour': { source: 'none needed: an individual-competitor event, never a pick', ref: 'field-tonight NotAContest' },
@@ -91,6 +94,17 @@ export const extendable = (current, fullNames) => {
   return cur.every((n) => full.has(n)) && fullNames.length > cur.length;
 };
 
+/** The CFL fixtures indexed by `genius.id` (as a string), each with its `broadcasting_options` strings; a fixture with no genius id is not indexed. Pure. */
+export const cflIndex = (fixtures) => {
+  const m = new Map();
+  for (const f of Array.isArray(fixtures) ? fixtures : []) {
+    const id = f?.genius?.id;
+    if (id === undefined || id === null) continue;
+    m.set(String(id), Array.isArray(f.broadcasting_options) ? f.broadcasting_options.filter((x) => typeof x === 'string') : []);
+  }
+  return m;
+};
+
 /** US-territory channel names from BSD's broadcast rows, de-duplicated in first-seen order; and the territory-stated rate. A row with no stated territory is never counted as US. Pure. */
 export const bsdUsNames = (rows) => {
   const list = Array.isArray(rows) ? rows : [];
@@ -100,8 +114,11 @@ export const bsdUsNames = (rows) => {
   return { names, stated, total: list.length };
 };
 
-/** The reason a row is `unfillable`, from what the chain learned. Pure. `learned`: { bsdTruncated, nhlTried, nhlFailed, espnLabel, hasEspnId, boardFound, boardListed, summaryTried, summaryNames, bsdTried, bsdUs, bsdStated, bsdTotal, bsdFailed }. */
+/** The reason a row is `unfillable`, from what the chain learned. Pure. `learned`: { cflTried, cflFailed, cflFound, bsdTruncated, nhlTried, nhlFailed, espnLabel, hasEspnId, boardFound, boardListed, summaryTried, summaryNames, bsdTried, bsdUs, bsdStated, bsdTotal, bsdFailed }. */
 export const unfillableReason = (learned) => {
+  if (learned.cflTried && learned.cflFailed) return 'cfl-fixtures-unreadable';
+  if (learned.cflTried && !learned.cflFound) return 'cfl-fixture-not-found';
+  if (learned.cflTried) return 'cfl-fixture-lists-none';
   if (learned.nhlFailed) return 'nhl-landing-failed';
   if (learned.nhlTried && !learned.bsdTried) return 'nhl-landing-lists-no-us-network';
   if (learned.bsdFailed) return 'bsd-upstream-failed';
@@ -167,6 +184,12 @@ const selfTest = () => {
   eq('extend: an equal listing is not extended', extendable('A, B', ['A', 'B']), false);
   eq('extend: a value with a name the full listing lacks is left alone', extendable('A, Z', ['A', 'B', 'C']), false);
   eq('extend: an empty value is not extended here (the fill handles blanks)', extendable('', ['A']), false);
+  eq('CFL: indexed by genius id as a string, strings only', [...cflIndex([{ genius: { id: 13419675 }, broadcasting_options: ['A', 'B', 7] }, { genius: {}, broadcasting_options: ['X'] }, { broadcasting_options: ['Y'] }]).entries()], [['13419675', ['A', 'B']]]);
+  eq('CFL: a fixture with no list is indexed with an empty list, not skipped', [...cflIndex([{ genius: { id: 1 } }]).entries()], [['1', []]]);
+  eq('CFL: a non-array is no index', cflIndex(null).size, 0);
+  eq('CFL: not found is its own reason', unfillableReason({ cflTried: true, cflFailed: false, cflFound: false }), 'cfl-fixture-not-found');
+  eq('CFL: found with no list is its own reason', unfillableReason({ cflTried: true, cflFailed: false, cflFound: true }), 'cfl-fixture-lists-none');
+  eq('CFL: an unreadable list is not "not found"', unfillableReason({ cflTried: true, cflFailed: true }), 'cfl-fixtures-unreadable');
   eq('a bare array is the rows', bsdRowsOf([1, 2]), [1, 2]);
   eq('results is the rows', bsdRowsOf({ results: [3] }), [3]);
   eq('an empty results is an empty list, not a failure', bsdRowsOf({ results: [] }), []);
@@ -209,6 +232,7 @@ const selfTest = () => {
   const wrong = [];
   const refuse = (name, got, want) => { if (JSON.stringify(got) === JSON.stringify(want)) wrong.push(name); };
   refuse('fills counted as rows left', leftOf({ 'filled:espn-board': 5, 'unfillable:x': 2 }), 7);
+  refuse('a fixture with no genius id indexed', cflIndex([{ broadcasting_options: ['Y'] }]).size, 1);
   refuse('an incomplete read called whole', bsdTruncated({ count: 3, results: [1, 2, 3] }, [1, 2, 3], 'false'), false);
   refuse('a value with a foreign name extended', extendable('A, Z', ['A', 'B', 'C']), true);
   refuse('a short page called whole', bsdTruncated({ count: 121, results: new Array(50) }, new Array(50)), false);
@@ -315,6 +339,7 @@ const run = async () => {
     return bsd.get(id);
   };
   const out = [], shapes = { summaryKeys: null }, details = [];
+  let cflFixtures;
   let writes = 0;
   for (const row of rows) {
     const label = row.sport, hasEspnId = !!String(row.espn_event_id ?? '').trim(), hasBsd = !!String(row.bsd_event_id ?? '').trim();
@@ -333,6 +358,16 @@ const run = async () => {
           if (s.body && !shapes.summaryKeys) shapes.summaryKeys = Object.keys(s.body).sort();
           value = streamsFromBroadcasts(summaryNames(s.body)); if (value) tier = 'espn-summary';
         }
+      }
+      if (!value && label === 'CFL' && hasEspnId) {
+        learned.cflTried = true;
+        if (cflFixtures === undefined) {
+          const r = await getJson('https://echo.pims.cfl.ca/api/seasons/75/fixtures?limit=300&per_page=300', { Referer: 'https://www.cfl.ca/', Accept: 'application/json, text/javascript, */*; q=0.01', 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.1 Safari/605.1.15' });
+          const list = Array.isArray(r.body) ? r.body : (Array.isArray(r.body?.data) ? r.body.data : null);
+          cflFixtures = r.status === 200 && list !== null ? cflIndex(list) : null;
+        }
+        if (cflFixtures === null) learned.cflFailed = true;
+        else { const names = cflFixtures.get(String(row.espn_event_id).trim()); learned.cflFound = names !== undefined; if (names) { value = streamsFromBroadcasts(names); if (value) tier = 'cfl-fixtures'; } }
       }
       if (!value && /^nhl_/.test(String(row.id)) && hasEspnId) {
         learned.nhlTried = true;
