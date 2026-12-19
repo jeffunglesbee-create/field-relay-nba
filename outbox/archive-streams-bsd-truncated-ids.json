@@ -1,0 +1,8 @@
+{
+ "source": "archive-streams-bsd-audit run 50413466319 (read-only audit of the 56 rows the bsd tier filled from a first page): the rows whose BSD page was shorter than its count",
+ "rows": [
+  { "id": "Ligue 1_2026-09-19_e401876450", "truncated": true },
+  { "id": "Ligue 1_2026-11-21_e401876403", "truncated": true },
+  { "id": "Ligue 1_2026-12-12_e401876376", "truncated": true }
+ ]
+}
