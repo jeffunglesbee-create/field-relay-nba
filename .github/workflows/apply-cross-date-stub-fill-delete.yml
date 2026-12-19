@@ -1,0 +1,63 @@
+name: Apply the cross-date stub fill-then-delete (the 4 FILL stubs of the day-before tier)
+
+# Dispatch-only. docs/CC-CMD-2026-09-13-archive-duplicate-rows.md, section "Found 2026-12-19". The owner said "Yes" to BUILDING the step for the 4 FILL-THEN-DELETE stubs dated the day BEFORE
+# their twin (record outbox/cross-date-stub-plan-2026-12-19T16-03-45-313Z.json): it writes the stub's opening_odds onto the twin, reads it back, then deletes the stub. Running apply writes
+# to and deletes from the production archive: dispatch it only after the owner says so.
+#   mode=plan   reads and validates every one of the 4 against the live archive (the planner's verdict, the pinned snapshot, the kickoff and orientation checks, this tier's evidence), writes the
+#               full-row backup, writes nothing else.
+#   mode=apply  the same validation, then per pair: one UPDATE of the twin (must change exactly 1 row), a read-back, one guarded DELETE of the stub (exactly 1 row), a read-back; then the MLS
+#               count. Needs confirm_count=4. A run that dies half way is finished by running it again.
+# scripts/apply-cross-date-stub-fill-delete.mjs refuses (exit 1, nothing written) if a single one of the 4 is no longer what the plan said. The backup is written before the first write and
+# committed below even when the run fails. change_log is not written by this step.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'plan (read only) or apply (write and delete)'
+        required: true
+        default: 'plan'
+        type: choice
+        options:
+          - plan
+          - apply
+      confirm_count:
+        description: 'apply only: type 4'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      RELAY_SHARED_SECRET: ${{ secrets.RELAY_SHARED_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: The script can still refuse (self-test against a real SQLite, then its mutation harness)
+        run: |
+          node scripts/apply-cross-date-stub-fill-delete.mjs --self-test
+          node scripts/mutate-apply-cross-date-stub-fill-delete.mjs
+      - name: Run
+        env:
+          MODE: ${{ inputs.mode }}
+          CONFIRM: ${{ inputs.confirm_count }}
+        run: |
+          if [ "$MODE" = "apply" ]; then
+            node scripts/apply-cross-date-stub-fill-delete.mjs --apply --confirm-count "$CONFIRM"
+          else
+            node scripts/apply-cross-date-stub-fill-delete.mjs --plan
+          fi
+      - name: Commit the backup and the result
+        if: always()
+        run: |
+          PROBE_AUTHOR_NAME="FIELD CI" \
+          PROBE_AUTHOR_EMAIL="claude@field.dev" \
+          PROBE_PATHS='outbox/apply-cross-date-stub-fill-delete-*' \
+          bash scripts/probe-commit-retry.sh "archive: cross-date stub fill-then-delete (${{ inputs.mode }})"
