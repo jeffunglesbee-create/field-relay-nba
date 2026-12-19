@@ -296,7 +296,7 @@ async function selfTest() {
   const depsOf = (state, o = {}) => ({
     existing: async (list) => new Set(list.filter((i) => state.rows.has(i))),
     rowsOf: async (list) => list.filter((i) => state.rows.has(i)).map((i) => ({ ...state.rows.get(i) })),
-    refCounts: async (list) => Object.fromEntries(Object.keys(state.refs).map((t) => [t, list.reduce((a, i) => a + (state.refs[t].get(i) ?? 0), 0)])),
+    refCounts: async (list) => Object.fromEntries(Object.keys(state.refs).map((t) => [t, list.reduce((a, i) => a + (state.refs[t].has(i) ? state.refs[t].get(i) : 0), 0)])),
     sportCount: async () => [...state.rows.values()].filter((r) => r.sport === SPORT_LABEL).length,
     livePlan: async () => { state.events.push('livePlan'); return { rows: state.plan.map((r) => ({ ...r })), full: new Map([...state.rows.entries()].map(([k, v]) => [`${TABLE}:${k}`, { ...v }])) }; },
     del: async (q) => {
@@ -403,7 +403,7 @@ async function selfTest() {
       if ((m = /^SELECT \* FROM regular_season_games WHERE id IN/.exec(j.sql))) { res.end(JSON.stringify({ success: true, results: j.params.filter((i) => lw.rows.has(i)).map((i) => ({ ...lw.rows.get(i) })) })); return; }
       if (/^SELECT COUNT\(\*\) AS n FROM \w+ WHERE game_id IN/.test(j.sql) && j.params.includes('bad-count-id')) { res.end(JSON.stringify({ success: true, results: [{ n: '3' }] })); return; }
       if (/WHERE sport = \?/.test(j.sql) && j.params[0] === 'BADSPORT') { res.end(JSON.stringify({ success: true, results: [{ n: 'x' }] })); return; }
-      if ((m = /^SELECT COUNT\(\*\) AS n FROM (\w+) WHERE game_id IN/.exec(j.sql))) { res.end(JSON.stringify({ success: true, results: [{ n: j.params.reduce((a, i) => a + (lw.refs[m[1]].get(i) ?? 0), 0) }] })); return; }
+      if ((m = /^SELECT COUNT\(\*\) AS n FROM (\w+) WHERE game_id IN/.exec(j.sql))) { res.end(JSON.stringify({ success: true, results: [{ n: j.params.reduce((a, i) => a + (lw.refs[m[1]].has(i) ? lw.refs[m[1]].get(i) : 0), 0) }] })); return; }
       if (/^SELECT COUNT\(\*\) AS n FROM regular_season_games WHERE sport = \?/.test(j.sql)) { res.end(JSON.stringify({ success: true, results: [{ n: [...lw.rows.values()].filter((r) => r.sport === j.params[0]).length }] })); return; }
       res.end(JSON.stringify({ success: false, error: 'stub: unexpected statement' }));
     });

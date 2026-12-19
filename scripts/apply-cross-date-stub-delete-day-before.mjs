@@ -260,7 +260,7 @@ async function selfTest() {
   const depsOf = (state, o = {}) => ({
     existing: async (list) => new Set(list.filter((i) => state.rows.has(i))),
     rowsOf: async (list) => list.filter((i) => state.rows.has(i)).map((i) => ({ ...state.rows.get(i) })),
-    refCounts: async (list) => Object.fromEntries(Object.keys(state.refs).map((t) => [t, list.reduce((a, i) => a + (state.refs[t].get(i) ?? 0), 0)])),
+    refCounts: async (list) => Object.fromEntries(Object.keys(state.refs).map((t) => [t, list.reduce((a, i) => a + (state.refs[t].has(i) ? state.refs[t].get(i) : 0), 0)])),
     sportCount: async () => [...state.rows.values()].filter((r) => r.sport === SPORT_LABEL).length,
     livePlan: async () => { state.events.push('livePlan'); return { rows: state.plan.map((r) => ({ ...r })), full: new Map([...state.rows.entries()].map(([k, v]) => [`${TABLE}:${k}`, { ...v }])) }; },
     evidence: async (approved) => { state.events.push('evidence'); return (await checkAll(approved.map((a) => ({ stub: a.stub, twin: a.twin, stub_date: a.stub_date, twin_date: a.twin_date, action: a.action })), windowRows(state))).results; },
