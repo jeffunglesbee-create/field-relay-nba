@@ -17,6 +17,7 @@ const MUTANTS = [
   ['NHL failure not named', "if (learned.nhlFailed) return 'nhl-landing-failed';", ""],
   ['the route incomplete header ignored', "completeHeader === 'false' || (", "false || ("],
   ['a foreign name allowed in an extension', "return cur.every((n) => full.has(n)) && fullNames.length > cur.length;", "return fullNames.length > cur.length;"],
+  ['a subset called complete', "cur.length === fullNames.length && cur.every", "cur.every"],
   ['an equal listing extended', "&& fullNames.length > cur.length;", "&& fullNames.length >= cur.length;"],
   ['CFL fixtures indexed by the wrong key', "const id = f?.genius?.id;", "const id = f?.ID;"],
   ['a CFL fixture without a genius id indexed', "if (id === undefined || id === null) continue;", ""],

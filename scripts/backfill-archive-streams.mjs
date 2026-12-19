@@ -180,6 +180,9 @@ const selfTest = () => {
   eq('first-page-only is its own reason', unfillableReason({ espnLabel: true, hasEspnId: true, boardFound: true, bsdTried: true, bsdTotal: 50, bsdStated: 50, bsdTruncated: true }), 'bsd-first-page-only');
   eq('the route saying incomplete is truncated whatever the count', bsdTruncated({ count: 3, results: [1, 2, 3] }, [1, 2, 3], 'false'), true);
   eq('the route saying complete is not truncated', bsdTruncated({ count: 121, results: new Array(121) }, new Array(121), 'true'), false);
+  eq('same names: any order', sameNames('B, A', ['A', 'B']), true);
+  eq('same names: a subset is not the same', sameNames('A', ['A', 'B']), false);
+  eq('same names: an empty value is not complete', sameNames('', []), false);
   eq('extend: a strict subset of the full listing', extendable('A, B', ['A', 'B', 'C']), true);
   eq('extend: an equal listing is not extended', extendable('A, B', ['A', 'B']), false);
   eq('extend: a value with a name the full listing lacks is left alone', extendable('A, Z', ['A', 'B', 'C']), false);
@@ -234,6 +237,7 @@ const selfTest = () => {
   refuse('fills counted as rows left', leftOf({ 'filled:espn-board': 5, 'unfillable:x': 2 }), 7);
   refuse('a fixture with no genius id indexed', cflIndex([{ broadcasting_options: ['Y'] }]).size, 1);
   refuse('an incomplete read called whole', bsdTruncated({ count: 3, results: [1, 2, 3] }, [1, 2, 3], 'false'), false);
+  refuse('a subset called complete', sameNames('A', ['A', 'B']), true);
   refuse('a value with a foreign name extended', extendable('A, Z', ['A', 'B', 'C']), true);
   refuse('a short page called whole', bsdTruncated({ count: 121, results: new Array(50) }, new Array(50)), false);
   refuse('a document with no list read as no US entry', nhlLandingNames({}), []);
@@ -280,6 +284,12 @@ const audit = async (file) => {
   process.exit(out.every((x) => x.read) ? 0 : 1);
 };
 
+/** Whether a stored value already names exactly the full listing (same names, any order): nothing to extend. Pure. */
+export const sameNames = (current, fullNames) => {
+  const cur = String(current ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+  return cur.length > 0 && cur.length === fullNames.length && cur.every((n) => fullNames.includes(n));
+};
+
 /** Completes the values the audit found written from a truncated BSD page (docs/CC-CMD-2026-12-18-archive-streams-gap.md section 8a), once the route pages. Only a value that is a strict subset of the full
  *  listing is extended, and the write is guarded by the exact value read, so nothing else can change. Dry run unless --apply. Writes ids and dispositions, never a name. */
 const repair = async (auditFile, apply) => {
@@ -296,7 +306,8 @@ const repair = async (auditFile, apply) => {
       if (bsdTruncated(x.body, list, x.complete)) disp = 'still-truncated';
       else {
         const names = bsdUsNames(list).names;
-        if (!extendable(row?.streams, names)) disp = 'not-a-subset-left-alone';
+        if (sameNames(row?.streams, names)) disp = 'already-complete';
+        else if (!extendable(row?.streams, names)) disp = 'not-a-subset-left-alone';
         else if (!apply) disp = 'would-extend';
         else {
           const res = await d1(`UPDATE ${table} SET streams = ? WHERE id = ? AND streams = ?`, [streamsFromBroadcasts(names), id, row.streams]);
