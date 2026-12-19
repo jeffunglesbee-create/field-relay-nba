@@ -1,0 +1,42 @@
+{
+ "generated_at": "2026-12-19T00:16:27.103Z",
+ "sources": {
+  "cflscoreboard rounds.json": {
+   "status": 200,
+   "documents": 20,
+   "pathsWithValues": {}
+  },
+  "echo.pims.cfl.ca fixtures": {
+   "status": 200,
+   "documents": 15,
+   "topLevelKeys": null,
+   "pathsWithValues": {
+    "broadcasting_options": 15,
+    "streaming_availability": 13
+   }
+  },
+  "aflapi matches (AFLW)": {
+   "status": 200,
+   "documents": 0,
+   "topLevelKeys": [
+    "matches",
+    "meta"
+   ],
+   "pathsWithValues": {}
+  }
+ },
+ "notAsked": [
+  {
+   "source": "Squiggle",
+   "why": "its terms ask for a contact address in the User-Agent, which is the owner to supply; src/afl-squiggle.js describes tips, rounds and games, not a broadcaster"
+  },
+  {
+   "source": "FBSchedules (CFL US TV)",
+   "why": "a third party page and a rule (\"34 games on one network\"), not a per-game listing; its terms are for a human to read (Rule 45)"
+  },
+  {
+   "source": "FBref, CollegeFootballData, the Drive Broadcast Accuracy doc",
+   "why": "not per-game broadcast listings for these rows, or a third party whose terms are for a human to read (Rule 45)"
+  }
+ ]
+}
