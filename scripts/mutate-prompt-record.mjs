@@ -8,9 +8,11 @@
 // harness, not a pass.
 //
 // SCOPE: writePromptRecord|readPromptRecords|verifyPreGameLines|splitPrompt|promptSite
-// SCOPE-EXCLUDES: scripts/check-prompt-record.mjs
+// SCOPE-EXCLUDES: scripts/check-prompt-record.mjs scripts/check-brief-row-date.mjs scripts/mutate-brief-row-date.mjs
 // (The population is the files that define or call the record's functions, plus the module the split reads its static blocks
-// from. The one omission from FILES is the check this harness mutates against: it is the instrument.)
+// from. The one omission from FILES is the check this harness mutates against: it is the instrument. The other two excluded
+// files, added 2026-12-20, only NAME the `promptSite` labels of the five game-brief enqueue sites to pin which of them send
+// `gameDay`; they call none of the record's functions, and the word is the whole of their overlap with this scope.)
 //
 // NOT MUTATED, with the reason:
 //   - the final `reconstructPrompt(body, ...) !== full` guard in splitPrompt: it defends against two static blocks that
