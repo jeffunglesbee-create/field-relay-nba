@@ -1,0 +1,426 @@
+{
+  "probedAt": "2026-12-20T19:23:38.836Z",
+  "probes": {
+    "ngs_w15_pass_charts": {
+      "status": 200,
+      "total": 6,
+      "count": 6,
+      "games": {
+        "2026121700": [
+          {
+            "player": "Brock Purdy",
+            "teamId": "4500",
+            "ts": 1797568119283,
+            "att": 33,
+            "cmp": 24
+          },
+          {
+            "player": "Justin Herbert",
+            "teamId": "4400",
+            "ts": 1797568142690,
+            "att": 45,
+            "cmp": 29
+          }
+        ],
+        "2026121900": [
+          {
+            "player": "Caleb Williams",
+            "teamId": "0810",
+            "ts": 1797781909741,
+            "att": 36,
+            "cmp": 26
+          },
+          {
+            "player": "Josh Allen",
+            "teamId": "0610",
+            "ts": 1797781933076,
+            "att": 28,
+            "cmp": 17
+          }
+        ],
+        "2026121901": [
+          {
+            "player": "Sam Darnold",
+            "teamId": "4600",
+            "ts": 1797728764216,
+            "att": 28,
+            "cmp": 21
+          },
+          {
+            "player": "Joe Milton III",
+            "teamId": "3700",
+            "ts": 1797728790556,
+            "att": 24,
+            "cmp": 16
+          }
+        ]
+      },
+      "hasAtlWas": false,
+      "fullSampleChart": {
+        "season": 2026,
+        "seasonType": "REG",
+        "week": 15,
+        "gameId": 2026121901,
+        "teamId": "4600",
+        "esbId": "DAR466141",
+        "position": "QB",
+        "playerNameSlug": "sam-darnold",
+        "playerName": "Sam Darnold",
+        "firstName": "Sam",
+        "lastName": "Darnold",
+        "headshot": "https://static.www.nfl.com/image/upload/{formatInstructions}/league/fyay8vruj0cqmhopufzk",
+        "type": "pass",
+        "timestamp": 1797728764216,
+        "imageName": "pass-chart_DAR466141_2026-REG-15_1797728762187.jpeg",
+        "smallImg": "//charts-cdn-b.nextgenstats.nfl.com/static-charts/300/pass-chart_DAR466141_2026-REG-15_1797728762187.jpeg",
+        "mediumImg": "//charts-cdn-b.nextgenstats.nfl.com/static-charts/600/pass-chart_DAR466141_2026-REG-15_1797728762187.jpeg",
+        "largeImg": "//charts-cdn-b.nextgenstats.nfl.com/static-charts/900/pass-chart_DAR466141_2026-REG-15_1797728762187.jpeg",
+        "extraLargeImg": "//charts-cdn-b.nextgenstats.nfl.com/static-charts/1200/pass-chart_DAR466141_2026-REG-15_1797728762187.jpeg",
+        "touchdowns": 2,
+        "completions": 21,
+        "interceptions": 0,
+        "passingYards": 221,
+        "attempts": 28,
+        "passerRating": 121.3,
+        "completionPercentage": 75
+      }
+    },
+    "ngs_w15_route_charts": {
+      "status": 200,
+      "total": 6,
+      "count": 6,
+      "uniqueGameIds": [
+        2026121901,
+        2026121900,
+        2026121700
+      ],
+      "hasAtlWas": false,
+      "sampleTimestamps": [
+        {
+          "player": "Jaxon Smith-Njigba",
+          "gameId": 2026121901,
+          "ts": 1797728781460
+        },
+        {
+          "player": "DeVonta Smith",
+          "gameId": 2026121901,
+          "ts": 1797728810399
+        },
+        {
+          "player": "Luther Burden III",
+          "gameId": 2026121900,
+          "ts": 1797781925517
+        },
+        {
+          "player": "DJ Moore",
+          "gameId": 2026121900,
+          "ts": 1797781951135
+        }
+      ]
+    },
+    "ngs_w15_carry_charts": {
+      "status": 200,
+      "total": 6,
+      "count": 6,
+      "uniqueGameIds": [
+        2026121901,
+        2026121900,
+        2026121700
+      ],
+      "hasAtlWas": false,
+      "sampleTimestamps": [
+        {
+          "player": "Zach Charbonnet",
+          "gameId": 2026121901,
+          "ts": 1797728771283
+        },
+        {
+          "player": "Saquon Barkley",
+          "gameId": 2026121901,
+          "ts": 1797728800279
+        },
+        {
+          "player": "Kyle Monangai",
+          "gameId": 2026121900,
+          "ts": 1797781916805
+        },
+        {
+          "player": "James Cook",
+          "gameId": 2026121900,
+          "ts": 1797781942027
+        }
+      ]
+    },
+    "ngs_sample_img": {
+      "url": "//charts-cdn-b.nextgenstats.nfl.com/static-charts/1200/pass-chart_DAR466141_2026-REG-15_1797728762187.jpeg",
+      "status": null,
+      "error": "Failed to parse URL from //charts-cdn-b.nextgenstats.nfl.com/static-charts/1200/pass-chart_DAR466141_2026-REG-15_1797728762187.jpeg"
+    },
+    "ngs_statboard_passing_2026": {
+      "status": 200,
+      "bytes": 44764,
+      "count": 36,
+      "sampleKeys": [
+        "season",
+        "seasonType",
+        "gamesPlayed",
+        "playerName",
+        "position",
+        "teamId",
+        "player",
+        "attempts",
+        "completions",
+        "interceptions",
+        "completionPercentage",
+        "expectedCompletionPercentage",
+        "completionPercentageAboveExpectation",
+        "passYards",
+        "passTouchdowns",
+        "passerRating",
+        "avgTimeToThrow",
+        "avgIntendedAirYards",
+        "avgCompletedAirYards",
+        "avgAirYardsDifferential",
+        "avgAirDistance",
+        "maxAirDistance",
+        "maxCompletedAirDistance",
+        "avgAirYardsToSticks",
+        "aggressiveness"
+      ],
+      "sampleNestedPlayerKeys": [
+        "gsisId",
+        "displayName",
+        "shortName",
+        "esbId",
+        "positionGroup",
+        "position",
+        "jerseyNumber",
+        "currentTeamId",
+        "season",
+        "gsisItId",
+        "smartId",
+        "firstName",
+        "lastName",
+        "footballName",
+        "ngsPosition",
+        "ngsPositionGroup",
+        "uniformNumber",
+        "status",
+        "headshot"
+      ],
+      "sampleRow": {
+        "name": "C.J. Stroud",
+        "team": "2120",
+        "week": null,
+        "metrics": {
+          "season": 2026,
+          "gamesPlayed": 14,
+          "attempts": 491,
+          "completions": 312,
+          "interceptions": 7,
+          "completionPercentage": 63.543788187372705,
+          "expectedCompletionPercentage": 60.605987780040735,
+          "completionPercentageAboveExpectation": 2.9378004073319697,
+          "passYards": 3532,
+          "passTouchdowns": 26,
+          "passerRating": 96.72012898845892,
+          "avgTimeToThrow": 2.861751028806584
+        }
+      },
+      "atlWasMatch": {
+        "name": "Jayden Daniels",
+        "week": null,
+        "metrics": {
+          "season": 2026,
+          "gamesPlayed": 12,
+          "attempts": 313,
+          "completions": 205,
+          "interceptions": 3,
+          "completionPercentage": 65.49520766773162,
+          "expectedCompletionPercentage": 65.58476038338658,
+          "completionPercentageAboveExpectation": -0.08955271565496137,
+          "passYards": 2155,
+          "passTouchdowns": 12
+        }
+      }
+    },
+    "ngs_statboard_rushing_2026": {
+      "status": 200,
+      "bytes": 44009,
+      "count": 47,
+      "sampleKeys": [
+        "playerName",
+        "teamId",
+        "player",
+        "efficiency",
+        "percentAttemptsGteEightDefenders",
+        "avgTimeToLos",
+        "rushAttempts",
+        "rushYards",
+        "avgRushYards",
+        "rushTouchdowns",
+        "expectedRushYards",
+        "rushYardsOverExpected",
+        "rushYardsOverExpectedPerAtt",
+        "rushPctOverExpected"
+      ],
+      "sampleNestedPlayerKeys": [
+        "gsisId",
+        "displayName",
+        "shortName",
+        "esbId",
+        "positionGroup",
+        "position",
+        "jerseyNumber",
+        "currentTeamId",
+        "season",
+        "gsisItId",
+        "smartId",
+        "firstName",
+        "lastName",
+        "footballName",
+        "ngsPosition",
+        "ngsPositionGroup",
+        "uniformNumber",
+        "status",
+        "headshot"
+      ],
+      "sampleRow": {
+        "name": "Bijan Robinson",
+        "team": "0200",
+        "week": null,
+        "metrics": {
+          "efficiency": 3.7029396984924627,
+          "percentAttemptsGteEightDefenders": 25,
+          "avgTimeToLos": 2.885796460176991,
+          "rushAttempts": 248,
+          "rushYards": 1194,
+          "avgRushYards": 4.814516129032258,
+          "rushTouchdowns": 7,
+          "expectedRushYards": 928.62472238547,
+          "rushYardsOverExpected": 242.37527761452998,
+          "rushYardsOverExpectedPerAtt": 1.0015507339443388,
+          "rushPctOverExpected": 0.45041322314049587
+        }
+      },
+      "atlWasMatch": {
+        "name": "Bijan Robinson",
+        "week": null,
+        "metrics": {
+          "efficiency": 3.7029396984924627,
+          "percentAttemptsGteEightDefenders": 25,
+          "avgTimeToLos": 2.885796460176991,
+          "rushAttempts": 248,
+          "rushYards": 1194,
+          "avgRushYards": 4.814516129032258,
+          "rushTouchdowns": 7,
+          "expectedRushYards": 928.62472238547,
+          "rushYardsOverExpected": 242.37527761452998,
+          "rushYardsOverExpectedPerAtt": 1.0015507339443388
+        }
+      }
+    },
+    "ngs_statboard_receiving_2026": {
+      "status": 200,
+      "bytes": 108821,
+      "count": 117,
+      "sampleKeys": [
+        "playerName",
+        "player",
+        "position",
+        "teamId",
+        "avgCushion",
+        "avgSeparation",
+        "avgIntendedAirYards",
+        "percentShareOfIntendedAirYards",
+        "receptions",
+        "targets",
+        "catchPercentage",
+        "yards",
+        "recTouchdowns",
+        "avgYAC",
+        "avgExpectedYAC",
+        "avgYACAboveExpectation"
+      ],
+      "sampleNestedPlayerKeys": [
+        "gsisId",
+        "displayName",
+        "shortName",
+        "esbId",
+        "positionGroup",
+        "position",
+        "jerseyNumber",
+        "currentTeamId",
+        "season",
+        "gsisItId",
+        "smartId",
+        "firstName",
+        "lastName",
+        "footballName",
+        "ngsPosition",
+        "ngsPositionGroup",
+        "uniformNumber",
+        "status",
+        "headshot"
+      ],
+      "sampleRow": {
+        "name": "Jakobi Meyers",
+        "team": "2250",
+        "week": null,
+        "metrics": {
+          "avgCushion": 8.087701149425287,
+          "avgSeparation": 3.007218259784329,
+          "avgIntendedAirYards": 10.930769230769231,
+          "percentShareOfIntendedAirYards": 26.159243441122637,
+          "receptions": 57,
+          "targets": 91,
+          "catchPercentage": 62.637362637362635,
+          "yards": 724,
+          "recTouchdowns": 3,
+          "avgYAC": 2.5705263157894733,
+          "avgExpectedYAC": 2.4945765161612568,
+          "avgYACAboveExpectation": 0.07594979962821657
+        }
+      },
+      "atlWasMatch": {
+        "name": "Dalton Schultz",
+        "week": null,
+        "metrics": {
+          "avgCushion": 6.8465384615384615,
+          "avgSeparation": 3.5866780713146738,
+          "avgIntendedAirYards": 6.828358208955223,
+          "percentShareOfIntendedAirYards": 10.963861196319016,
+          "receptions": 46,
+          "targets": 67,
+          "catchPercentage": 68.65671641791045,
+          "yards": 459,
+          "recTouchdowns": 2,
+          "avgYAC": 4.253043478260869
+        }
+      }
+    },
+    "ngs_statboard_passing_w15": {
+      "status": 200,
+      "count": 9,
+      "players": [
+        "Joe Milton III",
+        "Sam Darnold",
+        "Cam Ward",
+        "Caleb Williams",
+        "Spencer Rattler",
+        "Justin Herbert",
+        "Brock Purdy",
+        "Josh Allen",
+        "Joe Burrow"
+      ],
+      "hasAtlWas": false
+    },
+    "yahoo_shangrila_nfl": {
+      "status": 200,
+      "dataKeys": [
+        "leagues"
+      ],
+      "sample": "{\"leagues\":[{\"alias\":{\"url\":\"https://sports.yahoo.com/nfl/\",\"navigationLinks\":[{\"value\":\"https://sports.yahoo.com/nfl/schedule\"},{\"value\":\"https://sports.yahoo.com/nfl/scoreboard\"}],\"subpages\":[{\"url\":\"https://sports.yahoo.com/nfl/schedule/\"},{\"url\":\"https://sports.yahoo.com/nfl/scoreboard/\"}]},\"currentWeek\":15,\"games\""
+    }
+  }
+}

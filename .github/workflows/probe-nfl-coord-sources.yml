@@ -1,0 +1,14 @@
+name: Probe NFL Coordinate Sources
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    uses: ./.github/workflows/_reusable-probe.yml
+    with:
+      script: scripts/probe-nfl-coord-sources.mjs
+      commit_message: "chore: nfl coord sources probe result [skip ci]"
