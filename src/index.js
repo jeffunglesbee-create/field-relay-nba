@@ -13,6 +13,7 @@ import { buildGameLine, buildGameLineParts, computeLiveGameHash } from './game-l
 import { writeFigureWindowRecord, readFigureWindowRecords } from './figure-window.js';
 import { writePromptRecord, readPromptRecords } from './prompt-record.js';
 import { writeLiveCheckRecord, readLiveCheckRecords } from './live-refusal.js';
+import { briefRowDate } from './brief-date.js';
 import { soccerTableFact, tableReader } from './soccer-table.js';
 import { chunk as pgChunk, buildPreGameBatchPrompt, parsePreGameBatch, validatePreGameBrief } from './pre-game-batch.js';
 // A closing line captured after kickoff is an in-play price. Prose must not
@@ -3650,6 +3651,11 @@ async function writeWCResult(db, game, env, ctx) {
             `SPORT BOUNDARY: This is a World Cup 2026 (soccer) match. Write ONLY soccer content. Do not reference players, stats, or terminology from any other sport. If context is empty, write from the score and date only.`,
             `Write the brief as a single paragraph. No headers, no bullet points.`,
         ].join('\n');
+        // CC-CMD-2026-08-23-finality-dimension item 8: the game's Eastern day, the archive's own rule (fieldDayOfInstant), so the
+        // consumer dates the briefs row by the game and not by the UTC day this job is enqueued. `matchDate` above is a UTC slice of
+        // the start and is left alone: it keys wc_results, not the briefs row.
+        const _wcGameDay = fieldDayOfInstant(game.start);
+        if (_wcGameDay === null) console.warn(`[GAME-DAY] WC26 result ${game.id}: no readable start, the brief row will carry the UTC day of the enqueue`);
         try {
             await env.JOURNALISM_QUEUE.send({
                 type: 'game-brief',
@@ -3670,6 +3676,7 @@ async function writeWCResult(db, game, env, ctx) {
                 awayScore,
                 matchupNote: rawMatchupNote,
                 bracketTriggeredBy: `${homeName}_${awayName}_${matchDate}`.replace(/\s+/g, '_').slice(0, 120),
+                gameDay: _wcGameDay,
                 enqueuedAt: Date.now(),
             });
         } catch (e) {
@@ -5568,6 +5575,10 @@ async function handleV2Games(url, env, ctx, request = null) {
                                 `Write the brief as a single paragraph. No headers, no bullet points.`,
                             ].filter(Boolean).join('\n');
 
+                            // CC-CMD-2026-08-23-finality-dimension item 8: g.start is the NHL's startTimeUTC (adaptNhle); its Eastern day is the
+                            // game's day, which the consumer binds to the briefs row in place of the UTC day of the enqueue.
+                            const _nhlGameDay = fieldDayOfInstant(g.start);
+                            if (_nhlGameDay === null) console.warn(`[GAME-DAY] NHL final ${g.id}: no readable start, the brief row will carry the UTC day of the enqueue`);
                             try {
                                 await env.JOURNALISM_QUEUE.send({
                                     type:        'game-brief',
@@ -5581,6 +5592,7 @@ async function handleV2Games(url, env, ctx, request = null) {
                                     // and adaptNhle maps only gameState FINAL or OFF to 'final'.
                                     isFinal:     true,
                                     home, away, homeScore, awayScore,
+                                    gameDay:     _nhlGameDay,
                                     enqueuedAt:  Date.now(),
                                 });
                             } catch (e) {
@@ -10376,6 +10388,9 @@ async function handleJournalismCycle(env, opts = {}) {
               homeScore,
               awayScore,
               matchupNote,
+              // CC-CMD-2026-08-23-finality-dimension item 8: the field day this loop kept the event for (eventsOnFieldDay above), which is
+              // the game's Eastern day; the consumer binds it to the briefs row instead of the UTC day of `now`.
+              gameDay:    dateKey,
               // ask 2: ESPN's own completed flag, forwarded so the consumer can
               // classify without a second lookup. Already trusted at ~L8548 as
               // the gate for the debrief block, so this is the same signal, not
@@ -23676,6 +23691,11 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
               if (env.ARCHIVE_DB) {
                 await ensureBriefsTable(env);
                 const briefDate = new Date(job.enqueuedAt || Date.now()).toISOString().slice(0, 10);
+                // Item 8 of CC-CMD-2026-08-23-finality-dimension (owner, 2026-12-20: "Dating a day later is not intended."): the briefs ROW
+                // carries the game's Eastern day when the job sends one (WC26 result, NHL final, cron game), else the UTC enqueue day as
+                // before (game-complete, golf, a job queued before this). The figure-window and prompt records below keep `briefDate`, the
+                // UTC enqueue day the laboratory reads them by. The upsert never rewrites `date`, so a later job does not move a row.
+                const _briefRowDay = briefRowDate(job, briefDate);
                 // ask 2: this is the dominant real writer. job.isFinal carries
                 // ESPN's own status.type.completed from the enqueue site, so the
                 // classification uses the state AT GENERATION TIME -- the truth
@@ -23703,7 +23723,7 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
                   // (line 14842's bracket-impact check keys off that literal) --
                   // canonicalize only at this final persistence boundary.
                   `${_jobBriefType}_${String(job.sport || '').toLowerCase()}_${job.eventId}`,
-                  briefDate,
+                  _briefRowDay,
                   _jobBriefType,
                   canonicalizeBriefSport(job.sport) || null,
                   String(job.eventId),

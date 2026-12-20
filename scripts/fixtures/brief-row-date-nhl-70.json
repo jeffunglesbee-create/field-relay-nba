@@ -1,0 +1,495 @@
+{
+ "_about": "The 70 NHL game_recap rows written by the relay in the dead hours (created 03:00Z to 09:59Z, 2026-12-06 to 2026-12-20) on field-archive, each with the game start the NHL API gives (api-web.nhle.com/v1/gamecenter/<id>/landing, read 2026-12-20) and the briefs.date the row carries. Every row is dated the ET day plus one. Source of the ids and dates: outbox/nhl-recap-date-check-2026-12-20.mjs in field-laboratory.",
+ "rows": [
+  {
+   "nhleId": "2026020473",
+   "start": "2026-12-06T01:00:00Z",
+   "gameDate": "2026-12-05",
+   "storedBriefDate": "2026-12-06",
+   "createdAt": "2026-12-06 03:35"
+  },
+  {
+   "nhleId": "2026020474",
+   "start": "2026-12-06T03:00:00Z",
+   "gameDate": "2026-12-05",
+   "storedBriefDate": "2026-12-06",
+   "createdAt": "2026-12-06 07:43"
+  },
+  {
+   "nhleId": "2026020475",
+   "start": "2026-12-06T03:00:00Z",
+   "gameDate": "2026-12-05",
+   "storedBriefDate": "2026-12-06",
+   "createdAt": "2026-12-06 07:43"
+  },
+  {
+   "nhleId": "2026020480",
+   "start": "2026-12-07T01:00:00Z",
+   "gameDate": "2026-12-06",
+   "storedBriefDate": "2026-12-07",
+   "createdAt": "2026-12-07 03:50"
+  },
+  {
+   "nhleId": "2026020481",
+   "start": "2026-12-07T01:00:00Z",
+   "gameDate": "2026-12-06",
+   "storedBriefDate": "2026-12-07",
+   "createdAt": "2026-12-07 03:50"
+  },
+  {
+   "nhleId": "2026020483",
+   "start": "2026-12-08T00:00:00Z",
+   "gameDate": "2026-12-07",
+   "storedBriefDate": "2026-12-08",
+   "createdAt": "2026-12-08 03:29"
+  },
+  {
+   "nhleId": "2026020485",
+   "start": "2026-12-08T02:00:00Z",
+   "gameDate": "2026-12-07",
+   "storedBriefDate": "2026-12-08",
+   "createdAt": "2026-12-08 05:01"
+  },
+  {
+   "nhleId": "2026020486",
+   "start": "2026-12-09T00:00:00Z",
+   "gameDate": "2026-12-08",
+   "storedBriefDate": "2026-12-09",
+   "createdAt": "2026-12-09 03:03"
+  },
+  {
+   "nhleId": "2026020488",
+   "start": "2026-12-09T00:00:00Z",
+   "gameDate": "2026-12-08",
+   "storedBriefDate": "2026-12-09",
+   "createdAt": "2026-12-09 03:03"
+  },
+  {
+   "nhleId": "2026020489",
+   "start": "2026-12-09T00:30:00Z",
+   "gameDate": "2026-12-08",
+   "storedBriefDate": "2026-12-09",
+   "createdAt": "2026-12-09 03:03"
+  },
+  {
+   "nhleId": "2026020490",
+   "start": "2026-12-09T00:00:00Z",
+   "gameDate": "2026-12-08",
+   "storedBriefDate": "2026-12-09",
+   "createdAt": "2026-12-09 03:03"
+  },
+  {
+   "nhleId": "2026020491",
+   "start": "2026-12-09T01:00:00Z",
+   "gameDate": "2026-12-08",
+   "storedBriefDate": "2026-12-09",
+   "createdAt": "2026-12-09 04:10"
+  },
+  {
+   "nhleId": "2026020493",
+   "start": "2026-12-09T01:00:00Z",
+   "gameDate": "2026-12-08",
+   "storedBriefDate": "2026-12-09",
+   "createdAt": "2026-12-09 03:45"
+  },
+  {
+   "nhleId": "2026020494",
+   "start": "2026-12-09T01:00:00Z",
+   "gameDate": "2026-12-08",
+   "storedBriefDate": "2026-12-09",
+   "createdAt": "2026-12-09 03:45"
+  },
+  {
+   "nhleId": "2026020495",
+   "start": "2026-12-09T03:00:00Z",
+   "gameDate": "2026-12-08",
+   "storedBriefDate": "2026-12-09",
+   "createdAt": "2026-12-09 06:06"
+  },
+  {
+   "nhleId": "2026020497",
+   "start": "2026-12-10T00:30:00Z",
+   "gameDate": "2026-12-09",
+   "storedBriefDate": "2026-12-10",
+   "createdAt": "2026-12-10 03:43"
+  },
+  {
+   "nhleId": "2026020498",
+   "start": "2026-12-10T02:30:00Z",
+   "gameDate": "2026-12-09",
+   "storedBriefDate": "2026-12-10",
+   "createdAt": "2026-12-10 05:44"
+  },
+  {
+   "nhleId": "2026020499",
+   "start": "2026-12-11T00:00:00Z",
+   "gameDate": "2026-12-10",
+   "storedBriefDate": "2026-12-11",
+   "createdAt": "2026-12-11 04:33"
+  },
+  {
+   "nhleId": "2026020500",
+   "start": "2026-12-11T00:00:00Z",
+   "gameDate": "2026-12-10",
+   "storedBriefDate": "2026-12-11",
+   "createdAt": "2026-12-11 04:33"
+  },
+  {
+   "nhleId": "2026020501",
+   "start": "2026-12-11T00:00:00Z",
+   "gameDate": "2026-12-10",
+   "storedBriefDate": "2026-12-11",
+   "createdAt": "2026-12-11 04:33"
+  },
+  {
+   "nhleId": "2026020502",
+   "start": "2026-12-11T00:00:00Z",
+   "gameDate": "2026-12-10",
+   "storedBriefDate": "2026-12-11",
+   "createdAt": "2026-12-11 04:33"
+  },
+  {
+   "nhleId": "2026020503",
+   "start": "2026-12-11T00:00:00Z",
+   "gameDate": "2026-12-10",
+   "storedBriefDate": "2026-12-11",
+   "createdAt": "2026-12-11 04:33"
+  },
+  {
+   "nhleId": "2026020504",
+   "start": "2026-12-11T00:00:00Z",
+   "gameDate": "2026-12-10",
+   "storedBriefDate": "2026-12-11",
+   "createdAt": "2026-12-11 04:33"
+  },
+  {
+   "nhleId": "2026020505",
+   "start": "2026-12-11T00:00:00Z",
+   "gameDate": "2026-12-10",
+   "storedBriefDate": "2026-12-11",
+   "createdAt": "2026-12-11 04:33"
+  },
+  {
+   "nhleId": "2026020506",
+   "start": "2026-12-11T00:00:00Z",
+   "gameDate": "2026-12-10",
+   "storedBriefDate": "2026-12-11",
+   "createdAt": "2026-12-11 04:33"
+  },
+  {
+   "nhleId": "2026020507",
+   "start": "2026-12-11T02:00:00Z",
+   "gameDate": "2026-12-10",
+   "storedBriefDate": "2026-12-11",
+   "createdAt": "2026-12-11 05:11"
+  },
+  {
+   "nhleId": "2026020508",
+   "start": "2026-12-11T02:00:00Z",
+   "gameDate": "2026-12-10",
+   "storedBriefDate": "2026-12-11",
+   "createdAt": "2026-12-11 04:33"
+  },
+  {
+   "nhleId": "2026020509",
+   "start": "2026-12-11T02:30:00Z",
+   "gameDate": "2026-12-10",
+   "storedBriefDate": "2026-12-11",
+   "createdAt": "2026-12-11 07:08"
+  },
+  {
+   "nhleId": "2026020510",
+   "start": "2026-12-12T00:00:00Z",
+   "gameDate": "2026-12-11",
+   "storedBriefDate": "2026-12-12",
+   "createdAt": "2026-12-12 03:27"
+  },
+  {
+   "nhleId": "2026020511",
+   "start": "2026-12-12T00:00:00Z",
+   "gameDate": "2026-12-11",
+   "storedBriefDate": "2026-12-12",
+   "createdAt": "2026-12-12 03:28"
+  },
+  {
+   "nhleId": "2026020512",
+   "start": "2026-12-12T00:00:00Z",
+   "gameDate": "2026-12-11",
+   "storedBriefDate": "2026-12-12",
+   "createdAt": "2026-12-12 03:28"
+  },
+  {
+   "nhleId": "2026020513",
+   "start": "2026-12-12T03:00:00Z",
+   "gameDate": "2026-12-11",
+   "storedBriefDate": "2026-12-12",
+   "createdAt": "2026-12-12 07:02"
+  },
+  {
+   "nhleId": "2026020519",
+   "start": "2026-12-13T00:00:00Z",
+   "gameDate": "2026-12-12",
+   "storedBriefDate": "2026-12-13",
+   "createdAt": "2026-12-13 03:09"
+  },
+  {
+   "nhleId": "2026020523",
+   "start": "2026-12-13T01:00:00Z",
+   "gameDate": "2026-12-12",
+   "storedBriefDate": "2026-12-13",
+   "createdAt": "2026-12-13 03:50"
+  },
+  {
+   "nhleId": "2026020524",
+   "start": "2026-12-13T02:00:00Z",
+   "gameDate": "2026-12-12",
+   "storedBriefDate": "2026-12-13",
+   "createdAt": "2026-12-13 05:38"
+  },
+  {
+   "nhleId": "2026020525",
+   "start": "2026-12-13T03:00:00Z",
+   "gameDate": "2026-12-12",
+   "storedBriefDate": "2026-12-13",
+   "createdAt": "2026-12-13 05:38"
+  },
+  {
+   "nhleId": "2026020526",
+   "start": "2026-12-13T03:00:00Z",
+   "gameDate": "2026-12-12",
+   "storedBriefDate": "2026-12-13",
+   "createdAt": "2026-12-13 05:38"
+  },
+  {
+   "nhleId": "2026020529",
+   "start": "2026-12-14T00:00:00Z",
+   "gameDate": "2026-12-13",
+   "storedBriefDate": "2026-12-14",
+   "createdAt": "2026-12-14 03:09"
+  },
+  {
+   "nhleId": "2026020530",
+   "start": "2026-12-14T01:00:00Z",
+   "gameDate": "2026-12-13",
+   "storedBriefDate": "2026-12-14",
+   "createdAt": "2026-12-14 04:58"
+  },
+  {
+   "nhleId": "2026020533",
+   "start": "2026-12-15T00:30:00Z",
+   "gameDate": "2026-12-14",
+   "storedBriefDate": "2026-12-15",
+   "createdAt": "2026-12-15 03:13"
+  },
+  {
+   "nhleId": "2026020534",
+   "start": "2026-12-15T02:00:00Z",
+   "gameDate": "2026-12-14",
+   "storedBriefDate": "2026-12-15",
+   "createdAt": "2026-12-15 04:59"
+  },
+  {
+   "nhleId": "2026020535",
+   "start": "2026-12-15T03:00:00Z",
+   "gameDate": "2026-12-14",
+   "storedBriefDate": "2026-12-15",
+   "createdAt": "2026-12-15 08:48"
+  },
+  {
+   "nhleId": "2026020536",
+   "start": "2026-12-16T00:00:00Z",
+   "gameDate": "2026-12-15",
+   "storedBriefDate": "2026-12-16",
+   "createdAt": "2026-12-16 05:06"
+  },
+  {
+   "nhleId": "2026020537",
+   "start": "2026-12-16T00:00:00Z",
+   "gameDate": "2026-12-15",
+   "storedBriefDate": "2026-12-16",
+   "createdAt": "2026-12-16 05:07"
+  },
+  {
+   "nhleId": "2026020538",
+   "start": "2026-12-16T00:30:00Z",
+   "gameDate": "2026-12-15",
+   "storedBriefDate": "2026-12-16",
+   "createdAt": "2026-12-16 05:07"
+  },
+  {
+   "nhleId": "2026020539",
+   "start": "2026-12-16T00:00:00Z",
+   "gameDate": "2026-12-15",
+   "storedBriefDate": "2026-12-16",
+   "createdAt": "2026-12-16 05:07"
+  },
+  {
+   "nhleId": "2026020540",
+   "start": "2026-12-16T00:00:00Z",
+   "gameDate": "2026-12-15",
+   "storedBriefDate": "2026-12-16",
+   "createdAt": "2026-12-16 05:07"
+  },
+  {
+   "nhleId": "2026020541",
+   "start": "2026-12-16T00:00:00Z",
+   "gameDate": "2026-12-15",
+   "storedBriefDate": "2026-12-16",
+   "createdAt": "2026-12-16 05:07"
+  },
+  {
+   "nhleId": "2026020542",
+   "start": "2026-12-16T01:00:00Z",
+   "gameDate": "2026-12-15",
+   "storedBriefDate": "2026-12-16",
+   "createdAt": "2026-12-16 05:07"
+  },
+  {
+   "nhleId": "2026020543",
+   "start": "2026-12-16T01:00:00Z",
+   "gameDate": "2026-12-15",
+   "storedBriefDate": "2026-12-16",
+   "createdAt": "2026-12-16 05:07"
+  },
+  {
+   "nhleId": "2026020544",
+   "start": "2026-12-16T01:00:00Z",
+   "gameDate": "2026-12-15",
+   "storedBriefDate": "2026-12-16",
+   "createdAt": "2026-12-16 05:07"
+  },
+  {
+   "nhleId": "2026020545",
+   "start": "2026-12-16T02:00:00Z",
+   "gameDate": "2026-12-15",
+   "storedBriefDate": "2026-12-16",
+   "createdAt": "2026-12-16 05:08"
+  },
+  {
+   "nhleId": "2026020546",
+   "start": "2026-12-16T02:30:00Z",
+   "gameDate": "2026-12-15",
+   "storedBriefDate": "2026-12-16",
+   "createdAt": "2026-12-16 05:31"
+  },
+  {
+   "nhleId": "2026020547",
+   "start": "2026-12-17T00:30:00Z",
+   "gameDate": "2026-12-16",
+   "storedBriefDate": "2026-12-17",
+   "createdAt": "2026-12-17 03:17"
+  },
+  {
+   "nhleId": "2026020548",
+   "start": "2026-12-17T02:00:00Z",
+   "gameDate": "2026-12-16",
+   "storedBriefDate": "2026-12-17",
+   "createdAt": "2026-12-17 05:21"
+  },
+  {
+   "nhleId": "2026020549",
+   "start": "2026-12-17T02:00:00Z",
+   "gameDate": "2026-12-16",
+   "storedBriefDate": "2026-12-17",
+   "createdAt": "2026-12-17 05:21"
+  },
+  {
+   "nhleId": "2026020550",
+   "start": "2026-12-17T03:00:00Z",
+   "gameDate": "2026-12-16",
+   "storedBriefDate": "2026-12-17",
+   "createdAt": "2026-12-17 06:00"
+  },
+  {
+   "nhleId": "2026020553",
+   "start": "2026-12-18T00:30:00Z",
+   "gameDate": "2026-12-17",
+   "storedBriefDate": "2026-12-18",
+   "createdAt": "2026-12-18 03:06"
+  },
+  {
+   "nhleId": "2026020557",
+   "start": "2026-12-18T01:00:00Z",
+   "gameDate": "2026-12-17",
+   "storedBriefDate": "2026-12-18",
+   "createdAt": "2026-12-18 03:50"
+  },
+  {
+   "nhleId": "2026020558",
+   "start": "2026-12-18T02:00:00Z",
+   "gameDate": "2026-12-17",
+   "storedBriefDate": "2026-12-18",
+   "createdAt": "2026-12-18 04:48"
+  },
+  {
+   "nhleId": "2026020559",
+   "start": "2026-12-19T00:30:00Z",
+   "gameDate": "2026-12-18",
+   "storedBriefDate": "2026-12-19",
+   "createdAt": "2026-12-19 03:19"
+  },
+  {
+   "nhleId": "2026020564",
+   "start": "2026-12-19T01:00:00Z",
+   "gameDate": "2026-12-18",
+   "storedBriefDate": "2026-12-19",
+   "createdAt": "2026-12-19 03:46"
+  },
+  {
+   "nhleId": "2026020565",
+   "start": "2026-12-19T02:00:00Z",
+   "gameDate": "2026-12-18",
+   "storedBriefDate": "2026-12-19",
+   "createdAt": "2026-12-19 05:04"
+  },
+  {
+   "nhleId": "2026020566",
+   "start": "2026-12-19T03:00:00Z",
+   "gameDate": "2026-12-18",
+   "storedBriefDate": "2026-12-19",
+   "createdAt": "2026-12-19 06:33"
+  },
+  {
+   "nhleId": "2026020570",
+   "start": "2026-12-20T00:00:00Z",
+   "gameDate": "2026-12-19",
+   "storedBriefDate": "2026-12-20",
+   "createdAt": "2026-12-20 05:11"
+  },
+  {
+   "nhleId": "2026020571",
+   "start": "2026-12-20T00:00:00Z",
+   "gameDate": "2026-12-19",
+   "storedBriefDate": "2026-12-20",
+   "createdAt": "2026-12-20 05:11"
+  },
+  {
+   "nhleId": "2026020572",
+   "start": "2026-12-20T00:00:00Z",
+   "gameDate": "2026-12-19",
+   "storedBriefDate": "2026-12-20",
+   "createdAt": "2026-12-20 05:11"
+  },
+  {
+   "nhleId": "2026020573",
+   "start": "2026-12-20T00:00:00Z",
+   "gameDate": "2026-12-19",
+   "storedBriefDate": "2026-12-20",
+   "createdAt": "2026-12-20 05:11"
+  },
+  {
+   "nhleId": "2026020574",
+   "start": "2026-12-20T00:00:00Z",
+   "gameDate": "2026-12-19",
+   "storedBriefDate": "2026-12-20",
+   "createdAt": "2026-12-20 05:11"
+  },
+  {
+   "nhleId": "2026020575",
+   "start": "2026-12-20T03:00:00Z",
+   "gameDate": "2026-12-19",
+   "storedBriefDate": "2026-12-20",
+   "createdAt": "2026-12-20 05:48"
+  }
+ ]
+}

@@ -1538,6 +1538,21 @@ jobs:
           node scripts/check-live-checks-feed.mjs
           node scripts/mutate-live-checks-feed.mjs
 
+      # docs/CC-CMD-2026-08-23-finality-dimension.md (field-laboratory), A1 follow-on item 8, owner 2026-12-20: "Dating a day later is not
+      # intended." The queue consumer bound briefs.date to the UTC day of the job's enqueue, so a recap first written after 00:00Z (a game that
+      # ends after 8 pm ET) was dated the day after its game and GET /context/date/<day> did not serve it on its own day. A job may now carry
+      # gameDay (the archive's own Eastern-day rule, fieldDayOfInstant) and the consumer binds it to the briefs ROW; the figure-window, prompt
+      # and live-check records keep the UTC enqueue day. This runs the code and not a reading of it: the module's table (a real day wins, an
+      # absent one keeps the enqueue day, a malformed one warns by name and never throws), the 70 real NHL games of the census run through the
+      # real fieldDayOfInstant, six real D1 rows, and the wiring read out of src/index.js (the five known enqueue sites, gameDay at three and
+      # absent at game-complete and golf, the INSERT's date position, the upsert never rewriting date). The second command breaks it 30 ways on
+      # purpose and every break must turn the check red.
+      - name: a game brief's row carries the game's Eastern day where the job sends one, and the records keep the UTC day
+        if: always()
+        run: |
+          node scripts/check-brief-row-date.mjs
+          node scripts/mutate-brief-row-date.mjs
+
       # Dim 10 after era 6. It used to count how many matchupNote words came
       # back out of the prose -- an echo test the prompt itself supplied the
       # answer to, on a column populated for 0.54% of finalized non-golf games.
