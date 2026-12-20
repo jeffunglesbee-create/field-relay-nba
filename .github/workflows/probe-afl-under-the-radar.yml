@@ -1,0 +1,21 @@
+name: Probe AFL under-the-radar sources
+
+# One-shot read-only probe of under-the-radar AFL sources:
+# - api.afl.com.au WMCTok anonymous mint + CFS commentaryFeed / matchInterchange / coach teamStats / matchItem
+# - api.afl.com.au StatsPro season stats
+# - supercoach.com.au AFL 2026 (no auth)
+# - api.squiggle.com.au sources count
+# - ips.betfair.com.au geo-block check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    uses: ./.github/workflows/_reusable-probe.yml
+    with:
+      script: scripts/probe-afl-under-the-radar.mjs
+      commit_message: "chore: AFL under-the-radar probe [skip ci]"
