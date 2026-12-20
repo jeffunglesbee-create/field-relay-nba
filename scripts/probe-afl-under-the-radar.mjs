@@ -59,7 +59,7 @@ async function fetchJson(url, opts = {}) {
       status: res.status,
       elapsedMs,
       bytes: Buffer.byteLength(text, 'utf8'),
-      contentType: res.headers.get('content-type') || '',
+      contentType: res.headers.get('content-type'),
       json,
       textHead: json ? null : text.slice(0, 220),
     };
