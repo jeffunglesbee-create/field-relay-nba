@@ -1,0 +1,979 @@
+{
+  "ts": "2026-12-20T02:25:03.915Z",
+  "matchId": "CD_M20260140001",
+  "wmctok": {
+    "status": 200,
+    "ok": true,
+    "hasToken": true
+  },
+  "matchItem": {
+    "status": 200,
+    "bytes": 26605,
+    "weather": {
+      "description": "Partly cloudy",
+      "tempInCelsius": 29,
+      "weatherType": "MOSTLY_SUNNY"
+    },
+    "scoreMap": {
+      "awayScoreZones": [],
+      "homeScoreZones": []
+    },
+    "homeTeamScoreChart": {
+      "goals": 20,
+      "leftBehinds": 5,
+      "leftPosters": 1,
+      "rightBehinds": 5,
+      "rightPosters": 1,
+      "rushedBehinds": 0,
+      "touchedBehinds": 0
+    },
+    "awayTeamScoreChart": {
+      "goals": 10,
+      "leftBehinds": 3,
+      "leftPosters": 0,
+      "rightBehinds": 3,
+      "rightPosters": 0,
+      "rushedBehinds": 2,
+      "touchedBehinds": 1
+    },
+    "scoreWormCount": 51,
+    "scoreWormFirst5": [
+      {
+        "teamName": {
+          "teamAbbr": "CARL",
+          "teamName": "Carlton",
+          "teamNickname": "Blues"
+        },
+        "teamId": "CD_T30",
+        "playerScore": {
+          "player": {
+            "playerId": "CD_I1009241",
+            "playerName": {
+              "givenName": "Brodie",
+              "surname": "Kemp"
+            },
+            "captain": false,
+            "playerJumperNumber": null
+          },
+          "scoreBreakdown": {
+            "behinds": 1,
+            "goals": 0,
+            "superGoals": null,
+            "totalScore": 1
+          }
+        },
+        "periodNumber": 1,
+        "periodSeconds": 54,
+        "scoreType": "BEHIND",
+        "homeOrAway": "AWAY",
+        "aggregateHomeScore": 0,
+        "aggregateAwayScore": 1,
+        "scoreValue": 1
+      },
+      {
+        "teamName": {
+          "teamAbbr": "SYD",
+          "teamName": "Sydney Swans",
+          "teamNickname": "Swans"
+        },
+        "teamId": "CD_T160",
+        "playerScore": {
+          "player": {
+            "playerId": "CD_I996731",
+            "playerName": {
+              "givenName": "Charlie",
+              "surname": "Curnow"
+            },
+            "captain": false,
+            "playerJumperNumber": null
+          },
+          "scoreBreakdown": {
+            "behinds": 1,
+            "goals": 0,
+            "superGoals": null,
+            "totalScore": 1
+          }
+        },
+        "periodNumber": 1,
+        "periodSeconds": 335,
+        "scoreType": "BEHIND",
+        "homeOrAway": "HOME",
+        "aggregateHomeScore": 1,
+        "aggregateAwayScore": 1,
+        "scoreValue": 1
+      },
+      {
+        "teamName": {
+          "teamAbbr": "CARL",
+          "teamName": "Carlton",
+          "teamNickname": "Blues"
+        },
+        "teamId": "CD_T30",
+        "playerScore": {
+          "player": {
+            "playerId": "CD_I1009241",
+            "playerName": {
+              "givenName": "Brodie",
+              "surname": "Kemp"
+            },
+            "captain": false,
+            "playerJumperNumber": null
+          },
+          "scoreBreakdown": {
+            "behinds": 1,
+            "goals": 1,
+            "superGoals": null,
+            "totalScore": 7
+          }
+        },
+        "periodNumber": 1,
+        "periodSeconds": 368,
+        "scoreType": "GOAL",
+        "homeOrAway": "AWAY",
+        "aggregateHomeScore": 1,
+        "aggregateAwayScore": 7,
+        "scoreValue": 6
+      },
+      {
+        "teamName": {
+          "teamAbbr": "SYD",
+          "teamName": "Sydney Swans",
+          "teamNickname": "Swans"
+        },
+        "teamId": "CD_T160",
+        "playerScore": {
+          "player": {
+            "playerId": "CD_I996731",
+            "playerName": {
+              "givenName": "Charlie",
+              "surname": "Curnow"
+            },
+            "captain": false,
+            "playerJumperNumber": null
+          },
+          "scoreBreakdown": {
+            "behinds": 2,
+            "goals": 0,
+            "superGoals": null,
+            "totalScore": 2
+          }
+        },
+        "periodNumber": 1,
+        "periodSeconds": 448,
+        "scoreType": "BEHIND",
+        "homeOrAway": "HOME",
+        "aggregateHomeScore": 2,
+        "aggregateAwayScore": 7,
+        "scoreValue": 1
+      },
+      {
+        "teamName": {
+          "teamAbbr": "CARL",
+          "teamName": "Carlton",
+          "teamNickname": "Blues"
+        },
+        "teamId": "CD_T30",
+        "playerScore": {
+          "player": {
+            "playerId": "CD_I997100",
+            "playerName": {
+              "givenName": "Will",
+              "surname": "Hayward"
+            },
+            "captain": false,
+            "playerJumperNumber": null
+          },
+          "scoreBreakdown": {
+            "behinds": 0,
+            "goals": 1,
+            "superGoals": null,
+            "totalScore": 6
+          }
+        },
+        "periodNumber": 1,
+        "periodSeconds": 487,
+        "scoreType": "GOAL",
+        "homeOrAway": "AWAY",
+        "aggregateHomeScore": 2,
+        "aggregateAwayScore": 13,
+        "scoreValue": 6
+      }
+    ],
+    "scoreWormLast3": [
+      {
+        "teamName": {
+          "teamAbbr": "SYD",
+          "teamName": "Sydney Swans",
+          "teamNickname": "Swans"
+        },
+        "teamId": "CD_T160",
+        "playerScore": {
+          "player": {
+            "playerId": "CD_I1012014",
+            "playerName": {
+              "givenName": "Chad",
+              "surname": "Warner"
+            },
+            "captain": false,
+            "playerJumperNumber": null
+          },
+          "scoreBreakdown": {
+            "behinds": 3,
+            "goals": 1,
+            "superGoals": null,
+            "totalScore": 9
+          }
+        },
+        "periodNumber": 4,
+        "periodSeconds": 1598,
+        "scoreType": "BEHIND",
+        "homeOrAway": "HOME",
+        "aggregateHomeScore": 131,
+        "aggregateAwayScore": 68,
+        "scoreValue": 1
+      },
+      {
+        "teamName": {
+          "teamAbbr": "CARL",
+          "teamName": "Carlton",
+          "teamNickname": "Blues"
+        },
+        "teamId": "CD_T30",
+        "playerScore": null,
+        "periodNumber": 4,
+        "periodSeconds": 1844,
+        "scoreType": "RUSHED_BEHIND",
+        "homeOrAway": "AWAY",
+        "aggregateHomeScore": 131,
+        "aggregateAwayScore": 69,
+        "scoreValue": 1
+      },
+      {
+        "teamName": {
+          "teamAbbr": "SYD",
+          "teamName": "Sydney Swans",
+          "teamNickname": "Swans"
+        },
+        "teamId": "CD_T160",
+        "playerScore": {
+          "player": {
+            "playerId": "CD_I1012210",
+            "playerName": {
+              "givenName": "Matt",
+              "surname": "Roberts"
+            },
+            "captain": false,
+            "playerJumperNumber": null
+          },
+          "scoreBreakdown": {
+            "behinds": 1,
+            "goals": 2,
+            "superGoals": null,
+            "totalScore": 13
+          }
+        },
+        "periodNumber": 4,
+        "periodSeconds": 1886,
+        "scoreType": "BEHIND",
+        "homeOrAway": "HOME",
+        "aggregateHomeScore": 132,
+        "aggregateAwayScore": 69,
+        "scoreValue": 1
+      }
+    ]
+  },
+  "coachTeamStats": {
+    "status": 200,
+    "bytes": 5079,
+    "data": {
+      "matchInfo": {
+        "awayBehinds": 9,
+        "awayGoals": 10,
+        "awayScore": 69,
+        "awaySquadAbbr": "CARL",
+        "awaySquadId": "CD_T30",
+        "awaySquadName": "Carlton",
+        "awaySquadNickname": "Blues",
+        "homeBehinds": 12,
+        "homeGoals": 20,
+        "homeScore": 132,
+        "homeSquadAbbr": "SYD",
+        "homeSquadId": "CD_T160",
+        "homeSquadName": "Sydney Swans",
+        "homeSquadNickname": "Swans",
+        "matchId": "CD_M20260140001",
+        "matchStatus": "Concluded",
+        "period": 4,
+        "periodComplete": 4,
+        "periodSecs": 1891,
+        "venueCode": "SCG",
+        "venueId": "CD_V60",
+        "venueName": "SCG"
+      },
+      "reportName": "matchTeamStats",
+      "aflScoreTypes": {
+        "scoreTypes": [
+          {
+            "goal": 10,
+            "leftBehind": 3,
+            "leftBehindPost": 0,
+            "rightBehind": 3,
+            "rightBehindPost": 0,
+            "rushed": 2,
+            "squadId": "CD_T30",
+            "touched": 1
+          },
+          {
+            "goal": 20,
+            "leftBehind": 5,
+            "leftBehindPost": 1,
+            "rightBehind": 5,
+            "rightBehindPost": 1,
+            "rushed": 0,
+            "squadId": "CD_T160",
+            "touched": 0
+          }
+        ]
+      },
+      "scoreDetails": {
+        "scoreDetails": [
+          {
+            "biggestLead": 63,
+            "biggestLeadPeriod": 4,
+            "biggestLeadPeriodSecs": 1243,
+            "lastGoalPeriod": 4,
+            "lastGoalPeriodSecs": 1532,
+            "lastInLeadPeriod": 4,
+            "lastInLeadPeriodSecs": 1891,
+            "lastScorePeriod": 4,
+            "lastScorePeriodSec": 1886,
+            "lastScoreType": "Behind",
+            "squadId": "CD_T160",
+            "timeInFrontSecs": 3887
+          },
+          {
+            "biggestLead": 22,
+            "biggestLeadPeriod": 3,
+            "biggestLeadPeriodSecs": 197,
+            "lastGoalPeriod": 4,
+            "lastGoalPeriodSecs": 1313,
+            "lastInLeadPeriod": 3,
+            "lastInLeadPeriodSecs": 758,
+            "lastScorePeriod": 4,
+            "lastScorePeriodSec": 1844,
+            "lastScoreType": "Behind",
+            "squadId": "CD_T30",
+            "timeInFrontSecs": 3851
+          }
+        ]
+      },
+      "interchanges": {
+        "interchanges": [
+          {
+            "interchangeLimit": 75,
+            "interchangesMade": 75,
+            "playerInterchangeList": [
+              {
+                "currentSub": false,
+                "firstName": "Dane",
+                "interchangeReason": "Normal",
+                "playerId": "CD_I290307",
+                "subbedOff": false,
+                "surname": "Rampe",
+                "timeOnBenchSecs": 809
+              },
+              {
+                "currentSub": false,
+                "firstName": "Callum",
+                "interchangeReason": "Normal",
+                "playerId": "CD_I993905",
+                "subbedOff": false,
+                "surname": "Mills",
+                "timeOnBenchSecs": 470
+              },
+              {
+                "currentSub": false,
+                "firstName": "Charlie",
+                "interchangeReason": "Normal",
+                "playerId": "CD_I996731",
+                "subbedOff": false,
+                "surname": "Curnow",
+                "timeOnBenchSecs": 456
+              },
+              {
+                "currentSub": false,
+                "firstName": "Tom",
+                "interchangeReason": "Normal",
+                "playerId": "CD_I996765",
+                "subbedOff": false,
+                "surname": "Papley",
+                "timeOnBenchSecs": 444
+              },
+              {
+                "currentSub": false,
+                "firstName": "Errol",
+                "interchangeReason": "Normal",
+                "playerId": "CD_I1013128",
+                "subbedOff": false,
+                "surname": "Gulden",
+                "timeOnBenchSecs": 84
+              }
+            ],
+            "squadId": "CD_T160"
+          },
+          {
+            "interchangeLimit": 75,
+            "interchangesMade": 73,
+            "playerInterchangeList": [
+              {
+                "currentSub": false,
+                "firstName": "Adam",
+                "interchangeReason": "OUT",
+                "playerId": "CD_I295461",
+                "subbedOff": false,
+                "surname": "Saad",
+                "timeOnBenchSecs": 1891
+              },
+              {
+                "currentSub": false,
+                "firstName": "Jacob",
+                "interchangeReason": "Normal",
+                "playerId": "CD_I993832",
+                "subbedOff": false,
+                "surname": "Weitering",
+                "timeOnBenchSecs": 244
+              },
+              {
+                "currentSub": false,
+                "firstName": "Will",
+                "interchangeReason": "Normal",
+                "playerId": "CD_I997100",
+                "subbedOff": false,
+                "surname": "Hayward",
+                "timeOnBenchSecs": 816
+              },
+              {
+                "currentSub": false,
+                "firstName": "Ben",
+                "interchangeReason": "Normal",
+                "playerId": "CD_I998130",
+                "subbedOff": false,
+                "surname": "Ainsworth",
+                "timeOnBenchSecs": 333
+              },
+              {
+                "currentSub": false,
+                "firstName": "Sam",
+                "interchangeReason": "Normal",
+                "playerId": "CD_I1006094",
+                "subbedOff": false,
+                "surname": "Walsh",
+                "timeOnBenchSecs": 330
+              }
+            ],
+            "squadId": "CD_T30"
+          }
+        ]
+      },
+      "possession": {
+        "last10InDisputePerc": 41,
+        "matchInDisputePerc": 17,
+        "periodInDisputePerc": 17,
+        "squadPossessionList": [
+          {
+            "last10PossessionPerc": 30,
+            "matchPossessionPerc": 41,
+            "periodPossessionPerc": 47,
+            "squadId": "CD_T160"
+          },
+          {
+            "last10PossessionPerc": 30,
+            "matchPossessionPerc": 42,
+            "periodPossessionPerc": 36,
+            "squadId": "CD_T30"
+          }
+        ]
+      }
+    }
+  },
+  "commentaryFeed": {
+    "status": 200,
+    "bytes": 19459,
+    "totalEvents": 99,
+    "first6": [
+      {
+        "comment": "Carlton's 38 tackles was its sixth lowest tally since 2016. They lost the tackle count by 29 and lost the pressure rating 167 to 190.",
+        "periodNumber": 4,
+        "periodSeconds": 1891,
+        "playerId": null,
+        "teamId": null,
+        "scoreEvent": false
+      },
+      {
+        "comment": "It was one of the more comprehensive second half displays by the Swans in the second half. Justin McInerney was superb with 31 disposals at 84 per cent efficiency, 14 score involvements, six score assists and three goals.",
+        "periodNumber": 4,
+        "periodSeconds": 1891,
+        "playerId": null,
+        "teamId": null,
+        "scoreEvent": false
+      },
+      {
+        "comment": "The siren has sounded to end Q4.",
+        "periodNumber": 4,
+        "periodSeconds": 1891,
+        "playerId": null,
+        "teamId": null,
+        "scoreEvent": false
+      },
+      {
+        "comment": "BEHIND - Swans (Matt Roberts)",
+        "periodNumber": 4,
+        "periodSeconds": 1886,
+        "playerId": "CD_I1012210",
+        "teamId": "CD_T160",
+        "scoreEvent": true
+      },
+      {
+        "comment": "BEHIND - Blues (Rushed)",
+        "periodNumber": 4,
+        "periodSeconds": 1844,
+        "playerId": null,
+        "teamId": "CD_T30",
+        "scoreEvent": true
+      },
+      {
+        "comment": "BEHIND - Swans (Chad Warner)",
+        "periodNumber": 4,
+        "periodSeconds": 1598,
+        "playerId": "CD_I1012014",
+        "teamId": "CD_T160",
+        "scoreEvent": true
+      }
+    ],
+    "last6": [
+      {
+        "comment": "Don't forget to enter your tips for this match, you have until the bounce to make your selection.",
+        "periodNumber": 0,
+        "periodSeconds": 0,
+        "playerId": null,
+        "teamId": null,
+        "scoreEvent": false
+      },
+      {
+        "comment": "Outs for Blues: No Change",
+        "periodNumber": 0,
+        "periodSeconds": 0,
+        "playerId": null,
+        "teamId": null,
+        "scoreEvent": false
+      },
+      {
+        "comment": "Ins for Blues: No Change",
+        "periodNumber": 0,
+        "periodSeconds": 0,
+        "playerId": null,
+        "teamId": null,
+        "scoreEvent": false
+      },
+      {
+        "comment": "Outs for Swans: No Change",
+        "periodNumber": 0,
+        "periodSeconds": 0,
+        "playerId": null,
+        "teamId": null,
+        "scoreEvent": false
+      },
+      {
+        "comment": "Ins for Swans: No Change",
+        "periodNumber": 0,
+        "periodSeconds": 0,
+        "playerId": null,
+        "teamId": null,
+        "scoreEvent": false
+      },
+      {
+        "comment": "Welcome to SCG for the Sydney Swans v Carlton Round 0 clash.",
+        "periodNumber": 0,
+        "periodSeconds": 0,
+        "playerId": null,
+        "teamId": null,
+        "scoreEvent": false
+      }
+    ]
+  },
+  "matchInterchange": {
+    "status": 200,
+    "bytes": 2924,
+    "homeCounts": {
+      "interchangeCap": 75,
+      "interchangeCountQ1": 15,
+      "interchangeCountQ2": 21,
+      "interchangeCountQ3": 21,
+      "interchangeCountQ4": 18,
+      "totalInterchangeCount": 75
+    },
+    "awayCounts": {
+      "interchangeCap": 75,
+      "interchangeCountQ1": 18,
+      "interchangeCountQ2": 20,
+      "interchangeCountQ3": 18,
+      "interchangeCountQ4": 17,
+      "totalInterchangeCount": 73
+    },
+    "homeSample2": [
+      {
+        "benchReason": "ROTATION",
+        "interchangeCount": 9,
+        "player": {
+          "playerId": "CD_I996731",
+          "playerName": {
+            "givenName": "Charlie",
+            "surname": "Curnow"
+          },
+          "captain": false,
+          "playerJumperNumber": 35
+        },
+        "powerRating": 5,
+        "teamId": "CD_T160",
+        "timeOnBench": 456,
+        "timeOnGround": 6035
+      },
+      {
+        "benchReason": "ROTATION",
+        "interchangeCount": 9,
+        "player": {
+          "playerId": "CD_I1013128",
+          "playerName": {
+            "givenName": "Errol",
+            "surname": "Gulden"
+          },
+          "captain": false,
+          "playerJumperNumber": 21
+        },
+        "powerRating": 4,
+        "teamId": "CD_T160",
+        "timeOnBench": 84,
+        "timeOnGround": 6415
+      }
+    ]
+  },
+  "aflFantasy": {
+    "players": {
+      "status": 200,
+      "bytes": 986346,
+      "isArray": true,
+      "count": 808,
+      "topKeys": [
+        "id",
+        "first_name",
+        "last_name",
+        "slug",
+        "dob",
+        "squad_id",
+        "cost",
+        "status",
+        "stats",
+        "positions",
+        "original_positions",
+        "is_bye",
+        "locked"
+      ],
+      "sample1": {
+        "id": 1023261,
+        "first_name": "Nick",
+        "last_name": "Daicos",
+        "slug": "nick-daicos",
+        "dob": "2003-01-03",
+        "squad_id": 40,
+        "cost": 1089000,
+        "status": "playing",
+        "stats": {
+          "prices": {
+            "1": 1074000,
+            "2": 1005000,
+            "3": 1008000,
+            "4": 1008000,
+            "5": 989000,
+            "6": 1009000,
+            "7": 1053000,
+            "8": 1092000,
+            "9": 1099000,
+            "10": 1066000,
+            "11": 1024000,
+            "12": 1013000,
+            "13": 1026000,
+            "14": 1024000,
+            "15": 1024000,
+            "16": 1025000,
+            "17": 1054000,
+            "18": 1087000,
+            "19": 1080000,
+            "20": 1121000,
+            "21": 1170000,
+            "22": 1175000,
+            "23": 1150000,
+            "24": 1123000,
+            "25": 1089000
+          },
+          "scores": {
+            "0": 60,
+            "1": 95,
+            "2": 136,
+            "4": 76,
+            "5": 136,
+            "6": 131,
+            "7": 120,
+            "8": 92,
+            "9": 67,
+            "10": 88,
+            "11": 129,
+            "12": 128,
+            "13": 83,
+            "15": 102,
+            "16": 137,
+            "17": 132,
+            "18": 78,
+            "19": 162,
+            "20": 146,
+            "21": 92,
+            "22": 88,
+            "23": 106,
+            "24": 103
+          },
+          "ranks": {
+            "0": 28,
+            "1": 30,
+            "2": 5,
+            "4": 51,
+            "5": 1,
+            "6": 2,
+            "7": 11,
+            "8": 34,
+            "9": 59,
+            "10": 36,
+            "11": 9,
+            "12": 5,
+            "13": 40,
+            "15": 25,
+            "16": 1,
+            "17": 5,
+            "18": 52,
+            "19": 2,
+            "20": 3,
+            "21": 35,
+            "22": 39,
+            "23": 23,
+            "24": 24
+          },
+          "season_rank": 7,
+          "games_played": 23,
+          "total_points": 2487,
+          "avg_points": 108.1,
+          "high_score": 162,
+          "low_score": 60,
+          "last_3_avg": 99,
+          "last_5_avg": 107,
+          "selections": 83862,
+          "selections_info": {
+            "c": 5.96,
+            "vc": 11.8,
+            "bc": 0.44,
+            "emg": 0.17
+          },
+          "owned_by": 53.73,
+          "adp": 0,
+          "proj_avg": 112.04,
+          "rd_tog": 87,
+          "tog": 85,
+          "career_avg": 102.0341,
+          "career_avg_vs": {
+            "10": 106.8571,
+            "20": 107.6667,
+            "30": 89.875,
+            "50": 103.1667,
+            "60": 113.8,
+            "70": 95,
+            "80": 90.6667,
+            "90": 104,
+            "100": 107.75,
+            "110": 91.6,
+            "120": 114.25,
+            "130": 100.25,
+            "140": 105.25,
+            "150": 127,
+            "160": 95.8,
+            "1000": 103.8,
+            "1010": 88
+          },
+          "leagues_rostered": 99.5,
+          "last_3_proj_avg": 0
+        },
+        "positions": [
+          2
+        ],
+        "original_positions": [
+          2
+        ],
+        "is_bye": 0,
+        "locked": 0
+      }
+    },
+    "rounds": {
+      "status": 200,
+      "bytes": 130533,
+      "isArray": true,
+      "count": 25,
+      "topKeys": [
+        "id",
+        "status",
+        "start",
+        "end",
+        "bye_squads",
+        "is_bye",
+        "is_partial_bye",
+        "is_final",
+        "lockout",
+        "saturday_lockout",
+        "locked",
+        "lifted_at",
+        "matches"
+      ],
+      "sample1": {
+        "id": 0,
+        "status": "complete",
+        "start": "2025-03-07T19:40:00+11:00",
+        "end": "2025-03-09T15:20:00+11:00",
+        "bye_squads": [
+          10,
+          20,
+          30,
+          50,
+          60,
+          70,
+          1000,
+          90,
+          100,
+          110,
+          120,
+          130,
+          150,
+          140
+        ],
+        "is_bye": 0,
+        "is_partial_bye": 0,
+        "is_final": 0,
+        "lockout": "full",
+        "saturday_lockout": "full",
+        "locked": [
+          160,
+          80
+        ],
+        "lifted_at": "2025-03-11T09:49:23+11:00",
+        "matches": [
+          {
+            "id": 127260002,
+            "round": 0,
+            "match": 2,
+            "home_squad_id": 160,
+            "home_squad_odds": 0,
+            "home_squad_odds_id": "",
+            "away_squad_id": 80,
+            "away_squad_odds": 0,
+            "away_squad_odds_id": "",
+            "venue_id": 60,
+            "status": "complete",
+            "is_postponed": 0,
+            "fantasy_hidden": 0,
+            "tipping_hidden": 0,
+            "date": "2025-03-07T19:40:00+11:00",
+            "is_first": 1,
+            "is_last": 0,
+            "is_match_day": 0,
+            "is_margin_game": 1,
+            "saturday_lock": 0,
+            "hashtag": "",
+            "venue_name": "SCG",
+            "home_squad_name": "Sydney Swans",
+            "away_squad_name": "Hawthorn",
+            "home_score": 76,
+            "away_score": 96,
+            "home_goals": 11,
+            "away_goals": 14,
+            "home_behinds": 10,
+            "away_behinds": 12,
+            "lockout": "partial"
+          },
+          {
+            "id": 127260004,
+            "round": 0,
+            "match": 4,
+            "home_squad_id": 1010,
+            "home_squad_odds": 0,
+            "home_squad_odds_id": "",
+            "away_squad_id": 40,
+            "away_squad_odds": 0,
+            "away_squad_odds_id": "",
+            "venue_id": 43,
+            "status": "complete",
+            "is_postponed": 0,
+            "fantasy_hidden": 0,
+            "tipping_hidden": 0,
+            "date": "2025-03-09T15:20:00+11:00",
+            "is_first": 0,
+            "is_last": 1,
+            "is_match_day": 0,
+            "is_margin_game": 0,
+            "saturday_lock": 1,
+            "hashtag": "",
+            "venue_name": "ENGIE Stadium",
+            "home_squad_name": "GWS GIANTS",
+            "away_squad_name": "Collingwood",
+            "home_score": 104,
+            "away_score": 52,
+            "home_goals": 15,
+            "away_goals": 6,
+            "home_behinds": 14,
+            "away_behinds": 16,
+            "lockout": "full"
+          }
+        ]
+      }
+    },
+    "squads": {
+      "status": 200,
+      "bytes": 1396,
+      "isArray": true,
+      "count": 18,
+      "topKeys": [
+        "id",
+        "full_name",
+        "name",
+        "short_name"
+      ],
+      "sample1": {
+        "id": 10,
+        "full_name": "Adelaide Crows",
+        "name": "Adelaide Crows",
+        "short_name": "ADE"
+      }
+    },
+    "venues": {
+      "status": 200,
+      "bytes": 1843,
+      "isArray": true,
+      "count": 22,
+      "topKeys": [
+        "id",
+        "name",
+        "short_name",
+        "timezone"
+      ],
+      "sample1": {
+        "id": 2,
+        "name": "Ninja Stadium",
+        "short_name": "NS",
+        "timezone": "Australia/Hobart"
+      }
+    }
+  }
+}
