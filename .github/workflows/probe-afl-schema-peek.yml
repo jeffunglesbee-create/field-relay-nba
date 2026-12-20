@@ -1,0 +1,17 @@
+name: Probe AFL schema peek
+
+# Deep schema peek on concluded 2026 AFL match CD_M20260140001 (Sydney vs Carlton)
+# plus official AFL Fantasy static JSON check (FPL-style workaround).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    uses: ./.github/workflows/_reusable-probe.yml
+    with:
+      script: scripts/probe-afl-schema-peek.mjs
+      commit_message: "chore: AFL schema peek probe [skip ci]"
