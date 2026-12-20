@@ -11,8 +11,11 @@
 //
 // THE FIX UNDER TEST. Three enqueue sites send `gameDay` (the archive's own Eastern day of the game, the same rule
 // check-archive-date-keying.mjs holds: fieldDayOfInstant) and the consumer binds it to the briefs ROW. Two sites do not
-// and are named here: game-complete (GameDO sends no start, only the UTC day of the final transition) and golf (a round,
-// not a game). A job without `gameDay` keeps the UTC enqueue day, as every job did. The figure-window and prompt records
+// and is named here: golf (a round, not a game). The fourth, game-complete, was added on the owner's order of 2026-12-20
+// ("Decision 1, option 2"): GameDO sends it no start, only the UTC day of the final transition, so the route asks the archive
+// for the game's start by its ESPN id (src/brief-date.js archiveGameDay) and sends the Eastern day of it, or null when the
+// archive has none (NHL: the archive row GameDO writes carries no start_time) or its rows disagree. A job without `gameDay`
+// keeps the UTC enqueue day, as every job did. The figure-window and prompt records
 // keep the UTC enqueue day (the laboratory reads /quality/figure-window "for ONE UTC date"), so `date: briefDate,` stays.
 //
 // WHAT THIS CHECKS, by running the code and not by reading it (Rule 89):
@@ -24,14 +27,17 @@
 //     game's day. The same for the 5 late-dated recaps read from D1 that join by ESPN id, with a same-day control that
 //     must not move. A UTC slice of the start (what the WC26 `matchDate` is) gives the wrong day for some of the 70, which
 //     is why the sites do not use it.
-//  3. THE WIRING, by source of src/index.js: five `game-brief` enqueue sites, `gameDay` at exactly three of them and at
+//  2b. THE ARCHIVE LOOKUP (archiveGameDay), run against an in-memory SQLite holding the real columns and rows read from D1 on
+//      2026-12-20, with the SQL the route sends: one day, none, ambiguous, unreadable, both tables, the late game.
+//  3. THE WIRING, by source of src/index.js: five `game-brief` enqueue sites, `gameDay` at exactly four of them and at
 //     the right expression, the consumer's briefs INSERT binds the module's answer, the two records still bind the UTC
 //     enqueue day, and the upsert's DO UPDATE never rewrites `date` (so an existing row is not moved by a later job).
 //
 // COVERAGE, printed with the result (Rule 91): 70 NHL rows (the whole measured population), 6 D1 rows, 5 enqueue sites
 // (3 carry gameDay, 2 by design do not). NOT covered, said here: the live queue (nothing here runs the cron or the
 // consumer), that a real production job carries gameDay (needs a deploy and a game that ends after 00:00Z), the
-// game-complete and golf sites, the 38 `nhl:` rows not measured, and every row already written (this changes none).
+// golf site, the 38 `nhl:` rows not measured, that GameDO's archive write has landed when game-complete looks (they are fired
+// together, unawaited; the NBA and WNBA schedule rows exist hours earlier, an NHL row does not), and every row already written.
 //
 // Flags (used by scripts/mutate-brief-row-date.mjs, which runs this against broken copies):
 //   --src <dir>  directory holding brief-date.js and index.js (default src)   --fail-fast
@@ -140,6 +146,45 @@ if (BD && typeof BD.briefRowDate === 'function' && typeof BD.isGameDay === 'func
   }
 }
 
+// ── 2b. the archive lookup, run against SQLite ─────────────────────────────
+// The tables carry the columns the lookup reads (espn_event_id, start_time); the rows are the shapes read from field-archive on
+// 2026-12-20. makeD1 is the repo's own in-memory adapter (check-cbb-archive-sql.mjs): prepare(sql).bind(...).all().
+if (BD && typeof BD.archiveGameDay === 'function') {
+  const { DatabaseSync } = await import('node:sqlite');
+  const makeDb = (regular, post) => {
+    const db = new DatabaseSync(':memory:');
+    for (const t of ['regular_season_games', 'postseason_games']) db.exec(`CREATE TABLE ${t} (id TEXT PRIMARY KEY, sport TEXT, date TEXT, espn_event_id TEXT, start_time TEXT)`);
+    let n = 0;
+    for (const [t, rows] of [['regular_season_games', regular], ['postseason_games', post]]) for (const [eid, start, date] of rows) db.prepare(`INSERT INTO ${t} (id, sport, date, espn_event_id, start_time) VALUES (?, 'X', ?, ?, ?)`).run(`${t}-${++n}`, date ?? '2026-12-20', eid, start);
+    const stmt = (sql, params = []) => ({ bind: (...a) => stmt(sql, a), all: async () => ({ results: db.prepare(sql).all(...params).map(r => ({ ...r })) }) });
+    return { prepare: sql => stmt(sql) };
+  };
+  const ask = async (regular, post, id) => { try { return await BD.archiveGameDay(makeDb(regular, post), id, fieldDayOfInstant); } catch (e) { return { threw: e.message }; } };
+  const ONE = d => ({ day: d, reason: 'one' }), NONE = { day: null, reason: 'none' };
+  // NBA 401910149 (WSH at BKN): the schedule row carries the start; the row GameDO writes at the final carries none. Same ESPN id.
+  eq('an NBA game: the schedule row gives the day, the null-start row is not read', await ask([['401910149', '2026-12-20T20:00Z'], ['401910149', null]], [], '401910149'), ONE('2026-12-20'));
+  // NBA 401937079: start 2026-12-09T00:00Z is the 8th in Eastern. A UTC slice says the 9th, which is the day the row carried.
+  eq('a game that starts after 00:00Z is the Eastern day before the UTC one', await ask([['401937079', '2026-12-09T00:00Z']], [], '401937079'), ONE('2026-12-08'));
+  eq('an NHL game: the archive row has no start_time, so there is no day (the job sends none)', await ask([['2026020576', null]], [], '2026020576'), NONE);
+  eq('an id the archive does not hold gives no day', await ask([['401910149', '2026-12-20T20:00Z']], [], '999'), NONE);
+  eq('an empty archive gives no day', await ask([], [], '401910149'), NONE);
+  eq('WNBA and wnba duplicate rows on one day are one day', await ask([['401857068', '2026-08-02T19:00Z'], ['401857068', '2026-08-02T19:00Z']], [], '401857068'), ONE('2026-08-02'));
+  eq('a game held only in postseason_games is found (both tables are read)', await ask([], [['401857186', '2026-12-18T01:30Z']], '401857186'), ONE('2026-12-17'));
+  eq('a game in both tables on one day is one day', await ask([['401857187', '2026-12-18T20:00Z']], [['401857187', '2026-12-18T20:00Z']], '401857187'), ONE('2026-12-18'));
+  // La Liga 401882849 holds two start times (2026-10-10T12:00Z and 2026-12-09T19:00Z): a reused id. Never pick one.
+  eq('an id whose rows are on two Eastern days gives no day', await ask([['401882849', '2026-10-10T12:00Z'], ['401882849', '2026-12-09T19:00Z']], [], '401882849'), { day: null, reason: 'ambiguous' });
+  eq('two days across the two tables give no day', await ask([['401882850', '2026-10-10T12:00Z']], [['401882850', '2026-10-11T12:00Z']], '401882850'), { day: null, reason: 'ambiguous' });
+  eq('a start that cannot be read gives no day, and says so', await ask([['401882851', 'not a time']], [], '401882851'), { day: null, reason: 'unreadable' });
+  eq('one readable start and one unreadable give no day', await ask([['401882852', '2026-12-20T20:00Z'], ['401882852', 'not a time']], [], '401882852'), { day: null, reason: 'unreadable' });
+  eq('a number is the same id as its digits', await ask([['401910149', '2026-12-20T20:00Z']], [], 401910149), ONE('2026-12-20'));
+  eq('a neighbouring id is not matched (no LIKE)', await ask([['4019101490', '2026-12-20T20:00Z'], ['40191014', '2026-12-20T20:00Z']], [], '401910149'), NONE);
+  const thrower = { prepare: () => ({ bind: () => ({ all: async () => { throw new Error('D1_ERROR: x'); } }) }) };
+  let threw = null; try { await BD.archiveGameDay(thrower, '1', fieldDayOfInstant); } catch (e) { threw = e.message; }
+  ok('a failing read throws to the caller (the route catches it; the helper does not guess)', threw === 'D1_ERROR: x', String(threw));
+} else {
+  ok('src/brief-date.js exports archiveGameDay', false);
+}
+
 // ── 3. the wiring, by source of src/index.js ────────────────────────────────
 function sendBlocks(text) {
   const out = []; const START = 'JOURNALISM_QUEUE.send({';
@@ -160,15 +205,25 @@ for (const b of sendBlocks(indexText)) {
   sites[site] = b;
 }
 eq('the game-brief enqueue sites are the five known ones', Object.keys(sites).sort(), ['cron-game', 'game-complete', 'golf-round', 'nhl-final', 'wc-result']);
-for (const s of ['wc-result', 'nhl-final', 'cron-game']) ok(`site ${s} sends gameDay`, /\bgameDay:\s/.test(sites[s] || ''));
-for (const s of ['game-complete', 'golf-round']) ok(`site ${s} does not send gameDay (named in the CC-CMD, not hidden)`, !/\bgameDay\b/.test(sites[s] || ''));
+for (const s of ['wc-result', 'nhl-final', 'cron-game', 'game-complete']) ok(`site ${s} sends gameDay`, /\bgameDay:\s/.test(sites[s] || ''));
+for (const s of ['golf-round']) ok(`site ${s} does not send gameDay (named in the CC-CMD, not hidden)`, !/\bgameDay\b/.test(sites[s] || ''));
+ok('game-complete sends the archive\'s answer, not the UTC day of the final', /\bgameDay:\s+_gcGameDay,/.test(sites['game-complete'] || '') && !/\bgameDay:\s+(?:body|date)/.test(sites['game-complete'] || ''));
+ok('game-complete asks the archive with fieldDayOfInstant, once', count(indexText, 'archiveGameDay(env.ARCHIVE_DB, gameId, fieldDayOfInstant)') === 1);
+{
+  const at = indexText.indexOf('archiveGameDay(env.ARCHIVE_DB, gameId, fieldDayOfInstant)');
+  const around = at < 0 ? '' : indexText.slice(Math.max(0, at - 260), at + 760);
+  ok('the lookup runs only with an archive bound, inside a try that logs and carries on (Rule 5)', /if \(env\.ARCHIVE_DB\) \{\s+try \{[\s\S]*archiveGameDay[\s\S]*\} catch \(e\) \{\s+console\.error\('\[GAME-DAY\] game-complete archive lookup failed \(non-fatal\):', e\.message\);/.test(around), around.slice(0, 200));
+  ok('a start that disagrees or cannot be read is warned about by name; none is not', /_gc\.reason === 'ambiguous' \|\| _gc\.reason === 'unreadable'/.test(around) && /\[GAME-DAY\] game-complete \$\{gameId\}/.test(around));
+  ok("the lookup's day is what the job sends (it is not discarded)", count(indexText, '_gcGameDay = _gc.day;') === 1);
+  ok('the lookup sits before the enqueue it feeds', at > 0 && at < indexText.indexOf("promptSite:  'game-complete'"));
+}
 ok('wc-result sends the Eastern day of the game start', /\bgameDay:\s+_wcGameDay,/.test(sites['wc-result'] || '') && count(indexText, 'const _wcGameDay = fieldDayOfInstant(game.start);') === 1);
 ok('nhl-final sends the Eastern day of the game start', /\bgameDay:\s+_nhlGameDay,/.test(sites['nhl-final'] || '') && count(indexText, 'const _nhlGameDay = fieldDayOfInstant(g.start);') === 1);
 ok('cron-game sends the field day the loop filtered the scoreboard by', /\bgameDay:\s+dateKey,/.test(sites['cron-game'] || ''));
-ok('the two start-derived sites say so when a start cannot be read', count(indexText, '[GAME-DAY]') >= 2);
+ok('the two start-derived sites say so when a start cannot be read', count(indexText, '[GAME-DAY] WC26') + count(indexText, '[GAME-DAY] NHL final') === 2);
 eq('no other game-brief job sends gameDay as a UTC slice of the instant', count(indexText, 'gameDay: new Date('), 0);
 
-ok("src/index.js imports briefRowDate from './brief-date.js'", count(indexText, "import { briefRowDate } from './brief-date.js';") === 1);
+ok("src/index.js imports briefRowDate and archiveGameDay from './brief-date.js'", count(indexText, "import { briefRowDate, archiveGameDay } from './brief-date.js';") === 1);
 const BD_LINE = "const briefDate = new Date(job.enqueuedAt || Date.now()).toISOString().slice(0, 10);";
 ok('the consumer still names the UTC enqueue day once', count(indexText, BD_LINE) === 1);
 ok('the consumer asks the module for the briefs row date, from the job and the enqueue day', count(indexText, 'const _briefRowDay = briefRowDate(job, briefDate);') === 1);
@@ -184,6 +239,6 @@ eq('no record is bound to the briefs row date', count(indexText, 'date: _briefRo
 }
 
 console.log(failed ? `${failed} of ${total} assertions FAILED` : `ok ${total} assertions`);
-console.log(`coverage: ${NHL70.length} NHL rows (the measured population of 70; 38 further nhl: rows are not measured), 6 D1 rows (5 late-dated, 1 same-day control), ${Object.keys(sites).length} game-brief enqueue sites (3 send gameDay, 2 by design do not: game-complete, golf-round)`);
-console.log('not covered: the live queue and consumer (nothing here runs them); that a production job carries gameDay (needs a deploy and a game final after 00:00Z); rows already written');
+console.log(`coverage: ${NHL70.length} NHL rows (the measured population of 70; 38 further nhl: rows are not measured), 6 D1 rows (5 late-dated, 1 same-day control), ${Object.keys(sites).length} game-brief enqueue sites (4 send gameDay, 1 by design does not: golf-round), 15 archive-lookup cases run against SQLite (a late NBA game, an NHL row with no start, a reused id, both tables, an unreadable start)`);
+console.log('not covered: the live queue and consumer (nothing here runs them); that a production job carries gameDay (needs a deploy and a game final after 00:00Z); that the archive row exists when game-complete looks (GameDO fires the archive write and this route unawaited, at once); the golf site; rows already written');
 process.exit(failed ? 1 : 0);

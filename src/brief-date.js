@@ -12,7 +12,8 @@
 // that sent it, so it is warned about by name and the row keeps the enqueue day; it is never guessed at and never thrown,
 // because the consumer's archive write must not break delivery (CLAUDE.md Rule 5).
 //
-// Pure, and importable by the check (scripts/check-brief-row-date.mjs).
+// Importable by the check (scripts/check-brief-row-date.mjs): briefRowDate and isGameDay are pure; archiveGameDay reads through
+// a database handle it is given, so the check runs the same SQL against SQLite.
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -30,4 +31,35 @@ export function briefRowDate(job, enqueueDay) {
     if (isGameDay(g)) return g;
     console.warn(`[BRIEF-DATE] job ${job?.eventId ?? '?'} carries gameDay ${typeof g}:${String(g).slice(0, 40)}, which is not a YYYY-MM-DD day; the row keeps the enqueue's UTC day ${enqueueDay}`);
     return enqueueDay;
+}
+
+// The game's Eastern day, taken from the archive, for the one job that has no start of its own: /journalism/game-complete. Its
+// caller (GameDO) sends the game's ids and score and the UTC day of the final, which for a game that ends after 00:00Z is the day
+// after it was played. Owner order 2026-12-20, "Decision 1, option 2": ask the archive for the start and use its Eastern day.
+//
+// `db` is the ARCHIVE_DB binding; `dayOf` is fieldDayOfInstant (src/index.js, not exported, so the caller passes it). The lookup
+// is by ESPN event id, in both tables, over rows that carry a start_time: findGame() cannot do it for this route, because the
+// route's id is the bare ESPN (or NHL) id and findGame matches the archive's own id (`nba_2026-12-20_e401910149`) or an
+// `espn:` prefix. An event id can be held more than once (the schedule row, and the row GameDO writes at the final, which has
+// no start_time; WNBA and wnba spellings; and, in a handful of soccer and golf ids, one id reused for two fixtures). It answers
+// a day only when every start it finds is readable and they all fall on one Eastern day. Anything else is `day: null`, with
+// the reason, and the job sends none, so the row keeps the UTC enqueue day exactly as before: no guess, because a wrong day is
+// silent where a missing one is not. A failing read throws to the caller, which logs it and carries on (CLAUDE.md Rule 5).
+//
+//   reason 'one'        every start maps to the same day
+//   reason 'none'       the archive has no start for this id (every NHL id today: GameDO's row for it carries none)
+//   reason 'ambiguous'  the starts fall on more than one Eastern day
+//   reason 'unreadable' a start is present and does not parse
+export async function archiveGameDay(db, gameId, dayOf) {
+    const id = String(gameId);
+    const { results } = await db.prepare(
+        `SELECT start_time FROM regular_season_games WHERE espn_event_id = ? AND start_time IS NOT NULL
+         UNION ALL
+         SELECT start_time FROM postseason_games WHERE espn_event_id = ? AND start_time IS NOT NULL`
+    ).bind(id, id).all();
+    const days = (results || []).map(r => dayOf(r.start_time));
+    if (days.length === 0) return { day: null, reason: 'none' };
+    if (days.some(d => !isGameDay(d))) return { day: null, reason: 'unreadable' };
+    const distinct = [...new Set(days)];
+    return distinct.length === 1 ? { day: distinct[0], reason: 'one' } : { day: null, reason: 'ambiguous' };
 }

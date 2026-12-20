@@ -6,7 +6,7 @@
 // every mutant must differ from the file, and the unmodified copy and a comment-only copy of each file must pass with at
 // least MIN_ASSERTIONS assertions. NOT CAUGHT, or an anchor that is not unique, is a failure of the harness, not a pass.
 //
-// SCOPE: briefRowDate|isGameDay|_briefRowDay|_wcGameDay|_nhlGameDay
+// SCOPE: briefRowDate|isGameDay|archiveGameDay|_briefRowDay|_wcGameDay|_nhlGameDay|_gcGameDay
 // SCOPE-EXCLUDES: scripts/check-brief-row-date.mjs
 // (The population is the files that define or call the date helper and the three site variables. The one omission from
 // FILES is the check this harness mutates against: it is the instrument, and mutating the instrument is not what this
@@ -17,6 +17,9 @@
 //     every string the expression rejects (a timestamp, a padded day, a short month), so removing the expression changes no
 //     answer. It is an equivalent mutant, said here and not left to look like coverage. Removing BOTH is the mutant
 //     "any string is a day".
+//   - `String(gameId)` in archiveGameDay, taken out alone: SQLite applies the column's TEXT affinity to a bound number, so the
+//     number and its digits are the same id (the check runs both). An equivalent mutant, said here and not left to look like
+//     coverage.
 //   - the wording of any warning beyond the two facts the check reads (the tag and the job's id), and any comment.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -48,10 +51,28 @@ const MUTANTS = [
   M(BD, "the warning does not name the job", "job ${job?.eventId ?? '?'} carries", 'job ? carries'),
   M(BD, 'a malformed gameDay throws into the consumer', "    console.warn(`[BRIEF-DATE] job ${job?.eventId ?? '?'} carries gameDay ${typeof g}:${String(g).slice(0, 40)}, which is not a YYYY-MM-DD day; the row keeps the enqueue's UTC day ${enqueueDay}`);\n    return enqueueDay;\n", "    throw new Error('bad gameDay');\n"),
   M(BD, 'the module reads another field', 'const g = job?.gameDay;', 'const g = job?.gameDate;'),
+  // ---- the archive lookup (archiveGameDay) ----
+  M(BD, 'the lookup takes the first day when the rows disagree', "return distinct.length === 1 ? { day: distinct[0], reason: 'one' } : { day: null, reason: 'ambiguous' };", "return { day: distinct[0], reason: 'one' };"),
+  M(BD, 'an unreadable start is not flagged', "    if (days.some(d => !isGameDay(d))) return { day: null, reason: 'unreadable' };\n", ''),
+  M(BD, 'an unreadable start is flagged only when every start is unreadable', 'if (days.some(d => !isGameDay(d)))', 'if (days.every(d => !isGameDay(d)))'),
+  M(BD, 'no start at all is not told apart from a disagreement', "    if (days.length === 0) return { day: null, reason: 'none' };\n", ''),
+  M(BD, 'the lookup reads the null-start row GameDO writes', "WHERE espn_event_id = ? AND start_time IS NOT NULL\n         UNION ALL", "WHERE espn_event_id = ?\n         UNION ALL"),
+  M(BD, 'the lookup reads regular_season_games only', "\n         UNION ALL\n         SELECT start_time FROM postseason_games WHERE espn_event_id = ? AND start_time IS NOT NULL", ''),
+  M(BD, 'the lookup binds the id once, so the postseason half matches nothing', '.bind(id, id).all()', '.bind(id).all()'),
+  M(BD, 'the lookup matches a neighbouring id (LIKE)', 'FROM regular_season_games WHERE espn_event_id = ? AND', "FROM regular_season_games WHERE espn_event_id LIKE '%' || ? || '%' AND"),
+  M(BD, 'the lookup takes the UTC slice of the start, not the Eastern day', 'const days = (results || []).map(r => dayOf(r.start_time));', 'const days = (results || []).map(r => String(r.start_time).slice(0, 10));'),
   // ---- the wiring (index.js) ----
+  M(IX, 'the game-complete site stops sending gameDay', '                        gameDay:     _gcGameDay,\n', ''),
+  M(IX, 'the game-complete gameDay is the UTC day of the final that GameDO sent', 'gameDay:     _gcGameDay,', 'gameDay:     body?.date ?? null,'),
+  M(IX, 'the game-complete gameDay is a constant', 'gameDay:     _gcGameDay,', "gameDay:     '2026-01-01',"),
+  M(IX, 'the game-complete lookup is given a UTC slice for the day rule', 'archiveGameDay(env.ARCHIVE_DB, gameId, fieldDayOfInstant)', 'archiveGameDay(env.ARCHIVE_DB, gameId, v => String(v).slice(0, 10))'),
+  M(IX, 'the game-complete lookup result is discarded', '_gcGameDay = _gc.day;', '_gcGameDay = null;'),
+  M(IX, 'the game-complete lookup no longer logs a failed read by name', "'[GAME-DAY] game-complete archive lookup failed (non-fatal):'", "'[ARCHIVE] lookup failed:'"),
+  M(IX, 'the game-complete lookup no longer warns on a disagreement', "if (_gc.reason === 'ambiguous' || _gc.reason === 'unreadable') console.warn(`[GAME-DAY] game-complete ${gameId}: ${_gc.reason} archive start times, the brief row will carry the UTC day of the enqueue`);\n", ''),
+  M(IX, 'the archiveGameDay import is dropped', "import { briefRowDate, archiveGameDay } from './brief-date.js';", "import { briefRowDate } from './brief-date.js';"),
   M(IX, 'the briefs INSERT binds the UTC enqueue day again', '_briefRowDay,\n                  _jobBriefType,', 'briefDate,\n                  _jobBriefType,'),
   M(IX, 'the consumer skips the module', 'const _briefRowDay = briefRowDate(job, briefDate);', 'const _briefRowDay = briefDate;'),
-  M(IX, 'the import of briefRowDate is dropped', "import { briefRowDate } from './brief-date.js';\n", ''),
+  M(IX, 'the import of the brief-date module is dropped', "import { briefRowDate, archiveGameDay } from './brief-date.js';\n", ''),
   M(IX, 'the figure-window record is moved to the row day', 'briefId: `${_jobBriefType}_${String(job.sport || \'\').toLowerCase()}_${job.eventId}`,\n                    date: briefDate,', 'briefId: `${_jobBriefType}_${String(job.sport || \'\').toLowerCase()}_${job.eventId}`,\n                    date: _briefRowDay,'),
   M(IX, 'the prompt record is moved to the row day', 'briefId: _promptBriefId,\n                    date: briefDate,', 'briefId: _promptBriefId,\n                    date: _briefRowDay,'),
   M(IX, 'the upsert rewrites date on conflict', "scoring_version = excluded.scoring_version,\n                     source = CASE WHEN briefs.source = 'completion-trigger' THEN briefs.source ELSE excluded.source END`", "scoring_version = excluded.scoring_version,\n                     date = excluded.date,\n                     source = CASE WHEN briefs.source = 'completion-trigger' THEN briefs.source ELSE excluded.source END`"),
@@ -65,7 +86,6 @@ const MUTANTS = [
   M(IX, 'the NHL site no longer says when the start is unreadable', "                            if (_nhlGameDay === null) console.warn(`[GAME-DAY] NHL final ${g.id}: no readable start, the brief row will carry the UTC day of the enqueue`);\n", ''),
   M(IX, 'the cron game site stops sending gameDay', '              gameDay:    dateKey,\n', ''),
   M(IX, 'the cron game gameDay is the UTC day of now', '              gameDay:    dateKey,\n', '              gameDay:    new Date(now).toISOString().slice(0, 10),\n'),
-  M(IX, 'the game-complete site starts sending a gameDay (a fourth site, unreviewed)', "                        isFinal:     true,\n                        enqueuedAt:  Date.now(),\n                        source:      'completion-trigger',", "                        isFinal:     true,\n                        gameDay:     '2026-01-01',\n                        enqueuedAt:  Date.now(),\n                        source:      'completion-trigger',"),
   M(IX, 'the golf site starts sending a gameDay', 'away: `Round ${roundNum}`,\n', 'away: `Round ${roundNum}`,\n              gameDay: \'2026-01-01\',\n'),
   A(IX, 'a sixth game-brief enqueue site appears', "\nconst _sixth = () => env.JOURNALISM_QUEUE.send({ type: 'game-brief', promptSite: 'new-site', prompt: '', eventId: 'x' });\n"),
 ];

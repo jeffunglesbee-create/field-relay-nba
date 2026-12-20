@@ -13,7 +13,7 @@ import { buildGameLine, buildGameLineParts, computeLiveGameHash } from './game-l
 import { writeFigureWindowRecord, readFigureWindowRecords } from './figure-window.js';
 import { writePromptRecord, readPromptRecords } from './prompt-record.js';
 import { writeLiveCheckRecord, readLiveCheckRecords } from './live-refusal.js';
-import { briefRowDate } from './brief-date.js';
+import { briefRowDate, archiveGameDay } from './brief-date.js';
 import { soccerTableFact, tableReader } from './soccer-table.js';
 import { chunk as pgChunk, buildPreGameBatchPrompt, parsePreGameBatch, validatePreGameBrief } from './pre-game-batch.js';
 // A closing line captured after kickoff is an in-play price. Prose must not
@@ -20352,6 +20352,23 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
                         console.error('[GAME-COMPLETE] soccer table context failed (non-fatal):', e.message);
                     }
 
+                    // CC-CMD-2026-08-23-finality-dimension item 8 (owner order 2026-12-20, "Decision 1, option 2"): this route is given
+                    // no start, only the ids, the score and (from GameDO) the UTC day of the final, which for a game that ends after
+                    // 00:00Z is the day after it was played. The archive holds the start: ask it for the game's Eastern day by ESPN id
+                    // (src/brief-date.js archiveGameDay, one indexless read, about 8k rows, once per game at its final). Null when it
+                    // has none (every NHL id: GameDO's row carries no start_time) or its rows disagree, and the row then keeps the UTC
+                    // day of the enqueue, as it always did. A failed read never reaches the enqueue (Rule 5).
+                    let _gcGameDay = null;
+                    if (env.ARCHIVE_DB) {
+                        try {
+                            const _gc = await archiveGameDay(env.ARCHIVE_DB, gameId, fieldDayOfInstant);
+                            _gcGameDay = _gc.day;
+                            if (_gc.reason === 'ambiguous' || _gc.reason === 'unreadable') console.warn(`[GAME-DAY] game-complete ${gameId}: ${_gc.reason} archive start times, the brief row will carry the UTC day of the enqueue`);
+                        } catch (e) {
+                            console.error('[GAME-DAY] game-complete archive lookup failed (non-fatal):', e.message);
+                        }
+                    }
+
                     const prompt = buildGameCompletePrompt({ sport, home, away, homeScore, awayScore, debriefCtx, sportContext });
                     await env.JOURNALISM_QUEUE.send({
                         type:        'game-brief',
@@ -20370,6 +20387,7 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
                         // `archived` flag); every other caller in the repo is a one-shot dispatch
                         // script posting a completed (synthetic or real) result.
                         isFinal:     true,
+                        gameDay:     _gcGameDay,
                         enqueuedAt:  Date.now(),
                         source:      'completion-trigger',
                     });
