@@ -20387,9 +20387,9 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
                         // `archived` flag); every other caller in the repo is a one-shot dispatch
                         // script posting a completed (synthetic or real) result.
                         isFinal:     true,
-                        gameDay:     _gcGameDay,
                         enqueuedAt:  Date.now(),
                         source:      'completion-trigger',
+                        gameDay:     _gcGameDay,
                     });
                 }
             } catch (e) { console.error("[GAME-COMPLETE] DO fan-out failed:", e.message); /* errors must not surface — DO fan-out cannot be affected */ }
