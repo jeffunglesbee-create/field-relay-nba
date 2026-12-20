@@ -1,0 +1,517 @@
+{
+  "ts": "2026-12-20T02:21:29.630Z",
+  "purpose": "Probe under-the-radar AFL data sources (WMCTok, CFS commentaryFeed, matchInterchange, coach teamStats, StatsPro, SuperCoach, Squiggle, Betfair IPS)",
+  "results": {
+    "aflapi_matches_r1": {
+      "status": 200,
+      "ok": true,
+      "elapsedMs": 469,
+      "bytes": 9034,
+      "contentType": "application/json",
+      "topKeys": [
+        "meta",
+        "matches"
+      ],
+      "keyCount": 2,
+      "len_matches": 3,
+      "sample": {
+        "meta": {
+          "code": 200,
+          "pagination": "{Object keys=page,numPages,pageSize,numEntries}"
+        },
+        "matches": [
+          "{Object keys=id,providerId,compSeason,round,home,away,venue,utcStartTime}",
+          "{Object keys=id,providerId,compSeason,round,home,away,venue,utcStartTime}"
+        ]
+      }
+    },
+    "afl_picked": {
+      "id": 8041,
+      "providerId": "CD_M20260140001",
+      "compSeasonProviderId": "CD_S2026014",
+      "status": "CONCLUDED",
+      "utcStartTime": "2026-03-05T08:30:00.000+0000",
+      "home": "Sydney Swans",
+      "away": "Carlton"
+    },
+    "wmctok_post": {
+      "status": 200,
+      "ok": true,
+      "elapsedMs": 159,
+      "bytes": 273,
+      "contentType": "application/json",
+      "topKeys": [
+        "disclaimer",
+        "token"
+      ],
+      "hasToken": true,
+      "tokenLen": 32,
+      "error": null,
+      "textHead": null
+    },
+    "cfs_commentaryFeed_afl": {
+      "status": 200,
+      "ok": true,
+      "elapsedMs": 632,
+      "bytes": 19459,
+      "contentType": "application/json",
+      "topKeys": [
+        "matchId",
+        "lastUpdated",
+        "commentaryEvent"
+      ],
+      "keyCount": 3,
+      "len_commentaryEvent": 99,
+      "sample": {
+        "matchId": "CD_M20260140001",
+        "lastUpdated": "2026-03-05T11:25:32.678+0000",
+        "commentaryEvent": [
+          "{Object keys=comment,periodNumber,periodSeconds,playerId,teamId,scoreEvent}",
+          "{Object keys=comment,periodNumber,periodSeconds,playerId,teamId,scoreEvent}"
+        ]
+      }
+    },
+    "cfs_matchInterchange_afl": {
+      "status": 200,
+      "ok": true,
+      "elapsedMs": 289,
+      "bytes": 2924,
+      "contentType": "application/json",
+      "topKeys": [
+        "awayInterchange",
+        "awayInterchangeCounts",
+        "homeInterchange",
+        "homeInterchangeCounts",
+        "matchId"
+      ],
+      "keyCount": 5,
+      "len_awayInterchange": 5,
+      "len_homeInterchange": 5,
+      "sample": {
+        "awayInterchange": [
+          "{Object keys=benchReason,interchangeCount,player,powerRating,teamId,timeOnBench,timeOnGround}",
+          "{Object keys=benchReason,interchangeCount,player,powerRating,teamId,timeOnBench,timeOnGround}"
+        ],
+        "awayInterchangeCounts": {
+          "interchangeCap": 75,
+          "interchangeCountQ1": 18,
+          "interchangeCountQ2": 20,
+          "interchangeCountQ3": 18,
+          "interchangeCountQ4": 17,
+          "totalInterchangeCount": 73
+        },
+        "homeInterchange": [
+          "{Object keys=benchReason,interchangeCount,player,powerRating,teamId,timeOnBench,timeOnGround}",
+          "{Object keys=benchReason,interchangeCount,player,powerRating,teamId,timeOnBench,timeOnGround}"
+        ],
+        "homeInterchangeCounts": {
+          "interchangeCap": 75,
+          "interchangeCountQ1": 15,
+          "interchangeCountQ2": 21,
+          "interchangeCountQ3": 21,
+          "interchangeCountQ4": 18,
+          "totalInterchangeCount": 75
+        },
+        "matchId": "CD_M20260140001"
+      }
+    },
+    "cfs_coach_teamStats_afl": {
+      "status": 200,
+      "ok": true,
+      "elapsedMs": 240,
+      "bytes": 5079,
+      "contentType": "application/json",
+      "topKeys": [
+        "matchInfo",
+        "reportName",
+        "aflScoreTypes",
+        "scoreDetails",
+        "interchanges",
+        "possession"
+      ],
+      "keyCount": 6,
+      "sample": {
+        "matchInfo": {
+          "awayBehinds": 9,
+          "awayGoals": 10,
+          "awayScore": 69,
+          "awaySquadAbbr": "CARL",
+          "awaySquadId": "CD_T30",
+          "awaySquadName": "Carlton",
+          "awaySquadNickname": "Blues",
+          "homeBehinds": 12,
+          "homeGoals": 20,
+          "homeScore": 132,
+          "homeSquadAbbr": "SYD",
+          "homeSquadId": "CD_T160",
+          "homeSquadName": "Sydney Swans",
+          "homeSquadNickname": "Swans"
+        },
+        "reportName": "matchTeamStats",
+        "aflScoreTypes": {
+          "scoreTypes": "[Array(2)]"
+        },
+        "scoreDetails": {
+          "scoreDetails": "[Array(2)]"
+        },
+        "interchanges": {
+          "interchanges": "[Array(2)]"
+        },
+        "possession": {
+          "last10InDisputePerc": 41,
+          "matchInDisputePerc": 17,
+          "periodInDisputePerc": 17,
+          "squadPossessionList": "[Array(2)]"
+        }
+      }
+    },
+    "cfs_matchItem_afl": {
+      "status": 200,
+      "ok": true,
+      "elapsedMs": 263,
+      "bytes": 26605,
+      "contentType": "application/json",
+      "topKeys": [
+        "match",
+        "venue",
+        "round",
+        "liveVideos",
+        "score",
+        "k2kSponsored"
+      ],
+      "keyCount": 6,
+      "len_liveVideos": 0,
+      "sample": {
+        "match": {
+          "name": "Sydney Swans Vs Carlton",
+          "date": "2026-03-05T08:30:00.000+0000",
+          "status": "CONCLUDED",
+          "matchId": "CD_M20260140001",
+          "venue": "CD_V60",
+          "utcStartTime": "2026-03-05T08:30:00",
+          "homeTeamId": "CD_T160",
+          "awayTeamId": "CD_T30",
+          "homeTeam": "{Object keys=name,timeZone,teamId,abbr,nickname,badgeAssetURL,flagAssetURL}",
+          "awayTeam": "{Object keys=name,timeZone,teamId,abbr,nickname,badgeAssetURL,flagAssetURL}",
+          "round": "CD_R202601400",
+          "venueLocalStartTime": "2026-03-05T19:30:00",
+          "abbr": "SYD V CARL",
+          "thanksTicketLink": null
+        },
+        "venue": {
+          "address": "Sydney",
+          "name": "SCG",
+          "state": "NSW",
+          "timeZone": "Australia/Sydney",
+          "venueId": "CD_V60",
+          "abbreviation": "SCG",
+          "imageURL": null,
+          "capacity": null,
+          "groundDimension": null,
+          "latitude": null,
+          "longitude": null,
+          "ticketProviderLink": null,
+          "androidStadiumLink": null,
+          "iosStadiumLink": null
+        },
+        "round": {
+          "name": "Opening Round",
+          "year": "2026",
+          "roundId": "CD_R202601400",
+          "abbreviation": "OR",
+          "competitionId": "CD_S2026014",
+          "roundNumber": 0
+        },
+        "liveVideos": [],
+        "score": {
+          "status": "CONCLUDED",
+          "matchId": "CD_M20260140001",
+          "homeTeamScore": "{Object keys=matchScore,periodScore,rushedBehinds,minutesInFront}",
+          "awayTeamScore": "{Object keys=matchScore,periodScore,rushedBehinds,minutesInFront}",
+          "matchClock": "{Object keys=periods}",
+          "weather": "{Object keys=description,tempInCelsius,weatherType}",
+          "scoreWorm": "{Object keys=scoringEvents}",
+          "scoreMap": "{Object keys=awayScoreZones,homeScoreZones}",
+          "homeTeamScoreChart": "{Object keys=goals,leftBehinds,leftPosters,rightBehinds,rightPosters,rushedBehinds,touchedBehinds}",
+          "awayTeamScoreChart": "{Object keys=goals,leftBehinds,leftPosters,rightBehinds,rightPosters,rushedBehinds,touchedBehinds}",
+          "lastUpdated": "2026-03-05T11:25:35.846+0000"
+        },
+        "k2kSponsored": false
+      },
+      "matchStatus": "CONCLUDED"
+    },
+    "cfs_commentaryFeed_aflw_gf": {
+      "status": 200,
+      "ok": true,
+      "elapsedMs": 248,
+      "bytes": 16476,
+      "contentType": "application/json",
+      "topKeys": [
+        "matchId",
+        "lastUpdated",
+        "commentaryEvent"
+      ],
+      "keyCount": 3,
+      "len_commentaryEvent": 67,
+      "sample": {
+        "matchId": "CD_M20262641601",
+        "lastUpdated": "2026-11-27T11:10:41.083+0000",
+        "commentaryEvent": [
+          "{Object keys=comment,periodNumber,periodSeconds,playerId,teamId,scoreEvent}",
+          "{Object keys=comment,periodNumber,periodSeconds,playerId,teamId,scoreEvent}"
+        ]
+      }
+    },
+    "cfs_matchInterchange_aflw_gf": {
+      "status": 200,
+      "ok": true,
+      "elapsedMs": 273,
+      "bytes": 2953,
+      "contentType": "application/json",
+      "topKeys": [
+        "awayInterchange",
+        "awayInterchangeCounts",
+        "homeInterchange",
+        "homeInterchangeCounts",
+        "matchId"
+      ],
+      "keyCount": 5,
+      "len_awayInterchange": 5,
+      "len_homeInterchange": 5,
+      "sample": {
+        "awayInterchange": [
+          "{Object keys=benchReason,interchangeCount,player,powerRating,teamId,timeOnBench,timeOnGround}",
+          "{Object keys=benchReason,interchangeCount,player,powerRating,teamId,timeOnBench,timeOnGround}"
+        ],
+        "awayInterchangeCounts": {
+          "interchangeCap": 60,
+          "interchangeCountQ1": 9,
+          "interchangeCountQ2": 14,
+          "interchangeCountQ3": 11,
+          "interchangeCountQ4": 9,
+          "totalInterchangeCount": 43
+        },
+        "homeInterchange": [
+          "{Object keys=benchReason,interchangeCount,player,powerRating,teamId,timeOnBench,timeOnGround}",
+          "{Object keys=benchReason,interchangeCount,player,powerRating,teamId,timeOnBench,timeOnGround}"
+        ],
+        "homeInterchangeCounts": {
+          "interchangeCap": 60,
+          "interchangeCountQ1": 14,
+          "interchangeCountQ2": 13,
+          "interchangeCountQ3": 12,
+          "interchangeCountQ4": 6,
+          "totalInterchangeCount": 45
+        },
+        "matchId": "CD_M20262641601"
+      }
+    },
+    "cfs_coach_teamStats_aflw_gf": {
+      "status": 200,
+      "ok": true,
+      "elapsedMs": 236,
+      "bytes": 5117,
+      "contentType": "application/json",
+      "topKeys": [
+        "matchInfo",
+        "reportName",
+        "aflScoreTypes",
+        "scoreDetails",
+        "interchanges",
+        "possession"
+      ],
+      "keyCount": 6,
+      "sample": {
+        "matchInfo": {
+          "awayBehinds": 6,
+          "awayGoals": 2,
+          "awayScore": 18,
+          "awaySquadAbbr": "MELB",
+          "awaySquadId": "CD_T7386",
+          "awaySquadName": "Melbourne",
+          "awaySquadNickname": "Demons",
+          "homeBehinds": 8,
+          "homeGoals": 6,
+          "homeScore": 44,
+          "homeSquadAbbr": "NMFC",
+          "homeSquadId": "CD_T8466",
+          "homeSquadName": "North Melbourne",
+          "homeSquadNickname": "Kangaroos"
+        },
+        "reportName": "matchTeamStats",
+        "aflScoreTypes": {
+          "scoreTypes": "[Array(2)]"
+        },
+        "scoreDetails": {
+          "scoreDetails": "[Array(2)]"
+        },
+        "interchanges": {
+          "interchanges": "[Array(2)]"
+        },
+        "possession": {
+          "last10InDisputePerc": 55,
+          "matchInDisputePerc": 23,
+          "periodInDisputePerc": 22,
+          "squadPossessionList": "[Array(2)]"
+        }
+      }
+    },
+    "cfs_matchItem_aflw_gf": {
+      "status": 200,
+      "ok": true,
+      "elapsedMs": 247,
+      "bytes": 12830,
+      "contentType": "application/json",
+      "topKeys": [
+        "match",
+        "venue",
+        "round",
+        "liveVideos",
+        "score",
+        "k2kSponsored"
+      ],
+      "keyCount": 6,
+      "len_liveVideos": 0,
+      "sample": {
+        "match": {
+          "name": "North Melbourne Vs Melbourne",
+          "date": "2026-11-27T08:45:00.000+0000",
+          "status": "CONCLUDED",
+          "matchId": "CD_M20262641601",
+          "venue": "CD_V50",
+          "utcStartTime": "2026-11-27T08:45:00",
+          "homeTeamId": "CD_T8466",
+          "awayTeamId": "CD_T7386",
+          "homeTeam": "{Object keys=name,timeZone,teamId,abbr,nickname,badgeAssetURL,flagAssetURL}",
+          "awayTeam": "{Object keys=name,timeZone,teamId,abbr,nickname,badgeAssetURL,flagAssetURL}",
+          "round": "CD_R202626416",
+          "venueLocalStartTime": "2026-11-27T19:45:00",
+          "abbr": "NMFC V MELB",
+          "thanksTicketLink": null
+        },
+        "venue": {
+          "address": "Melbourne",
+          "name": "IKON Park",
+          "state": "VIC",
+          "timeZone": "Australia/Melbourne",
+          "venueId": "CD_V50",
+          "abbreviation": "IKP",
+          "imageURL": null,
+          "capacity": null,
+          "groundDimension": null,
+          "latitude": null,
+          "longitude": null,
+          "ticketProviderLink": null,
+          "androidStadiumLink": null,
+          "iosStadiumLink": null
+        },
+        "round": {
+          "name": "Grand Final",
+          "year": "2026",
+          "roundId": "CD_R202626416",
+          "abbreviation": "GF",
+          "competitionId": "CD_S2026264",
+          "roundNumber": 16
+        },
+        "liveVideos": [],
+        "score": {
+          "status": "CONCLUDED",
+          "matchId": "CD_M20262641601",
+          "homeTeamScore": "{Object keys=matchScore,periodScore,rushedBehinds,minutesInFront}",
+          "awayTeamScore": "{Object keys=matchScore,periodScore,rushedBehinds,minutesInFront}",
+          "matchClock": "{Object keys=periods}",
+          "weather": "{Object keys=description,tempInCelsius,weatherType}",
+          "scoreWorm": "{Object keys=scoringEvents}",
+          "scoreMap": "{Object keys=awayScoreZones,homeScoreZones}",
+          "homeTeamScoreChart": "{Object keys=goals,leftBehinds,leftPosters,rightBehinds,rightPosters,rushedBehinds,touchedBehinds}",
+          "awayTeamScoreChart": "{Object keys=goals,leftBehinds,leftPosters,rightBehinds,rightPosters,rushedBehinds,touchedBehinds}",
+          "lastUpdated": "2026-11-27T11:10:44.676+0000"
+        },
+        "k2kSponsored": false
+      },
+      "matchStatus": "CONCLUDED"
+    },
+    "statspro_players_season": {
+      "status": 200,
+      "ok": true,
+      "elapsedMs": 2113,
+      "bytes": 9676221,
+      "contentType": "application/json",
+      "topKeys": [
+        "search",
+        "totalResults",
+        "players"
+      ],
+      "keyCount": 3,
+      "len_players": 812,
+      "sample": {
+        "search": {
+          "context": "{Object keys=context,identifier}",
+          "playerNameLike": null,
+          "teamIds": null,
+          "ageRanges": null,
+          "heightRanges": null,
+          "weightRanges": null,
+          "playerPositions": null,
+          "kickingFoot": null,
+          "statesOfOrigin": null
+        },
+        "totalResults": 812,
+        "players": [
+          "{Object keys=playerId,playerDetails,team,gamesPlayed,benchmarkedTotals,benchmarkedAverages}",
+          "{Object keys=playerId,playerDetails,team,gamesPlayed,benchmarkedTotals,benchmarkedAverages}"
+        ]
+      }
+    },
+    "supercoach_settings": {
+      "status": 403,
+      "ok": false,
+      "elapsedMs": 206,
+      "bytes": 431,
+      "contentType": "text/html",
+      "textHead": "<HTML><HEAD>\n<TITLE>Access Denied</TITLE>\n</HEAD><BODY>\n<H1>Access Denied</H1>\n \nYou don't have permission to access \"http&#58;&#47;&#47;www&#46;supercoach&#46;com&#46;au&#47;2026&#47;api&#47;afl&#47;classic&#47;v1&#47;s"
+    },
+    "supercoach_fixtures": {
+      "status": 403,
+      "ok": false,
+      "elapsedMs": 88,
+      "bytes": 431,
+      "contentType": "text/html",
+      "textHead": "<HTML><HEAD>\n<TITLE>Access Denied</TITLE>\n</HEAD><BODY>\n<H1>Access Denied</H1>\n \nYou don't have permission to access \"http&#58;&#47;&#47;www&#46;supercoach&#46;com&#46;au&#47;2026&#47;api&#47;afl&#47;classic&#47;v1&#47;f"
+    },
+    "supercoach_players": {
+      "status": 403,
+      "ok": false,
+      "elapsedMs": 78,
+      "bytes": 442,
+      "contentType": "text/html",
+      "textHead": "<HTML><HEAD>\n<TITLE>Access Denied</TITLE>\n</HEAD><BODY>\n<H1>Access Denied</H1>\n \nYou don't have permission to access \"http&#58;&#47;&#47;www&#46;supercoach&#46;com&#46;au&#47;2026&#47;api&#47;afl&#47;classic&#47;v1&#47;p"
+    },
+    "squiggle_sources": {
+      "status": 200,
+      "ok": true,
+      "elapsedMs": 333,
+      "bytes": 5273,
+      "contentType": "application/json; charset=UTF-8",
+      "topKeys": [
+        "sources"
+      ],
+      "keyCount": 1,
+      "len_sources": 41,
+      "sample": {
+        "sources": [
+          "{Object keys=url,icon,id,name}",
+          "{Object keys=url,icon,id,name}"
+        ]
+      }
+    },
+    "betfair_ips": {
+      "status": 403,
+      "ok": false,
+      "elapsedMs": 139,
+      "bytes": 3105,
+      "contentType": "text/html",
+      "textHead": "<!DOCTYPE html>\n<html lang=\"en-US\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Betfair</title>\n    <meta name=\"theme-color\" content=\"#f5b942\">\n"
+    }
+  }
+}
