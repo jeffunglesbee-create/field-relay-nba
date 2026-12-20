@@ -1,0 +1,213 @@
+{
+  "probed_at": "2026-12-20T02:21:33.997Z",
+  "probe_date": "2026-12-19",
+  "sports_requested": [
+    "CFB",
+    "NFL",
+    "Bundesliga",
+    "MLS"
+  ],
+  "http": 200,
+  "report": {
+    "date": "2026-12-19",
+    "probed": 4,
+    "matched": 0,
+    "unmatched": 3,
+    "key_resolved": 0,
+    "key_substituted": 0,
+    "key_unchecked": 0,
+    "key_substituted_cross_sport": 0,
+    "sports": {
+      "CFB": {
+        "sport_key": "americanfootball_ncaaf",
+        "odds_events": 35,
+        "d1_rows": 5,
+        "d1_priced": 3,
+        "d1_priced_late": 0,
+        "d1_missing": 2,
+        "odds_events_in_window": 1,
+        "matched": 0,
+        "priceable": 0,
+        "slate_matched": 0,
+        "key_substituted": [],
+        "unmatched": [
+          {
+            "d1_home": "S Dakota St",
+            "d1_away": "South Dakota",
+            "d1_key": "sdakotast|southdakota",
+            "start_time": "2026-12-19T21:00Z",
+            "finalized": true
+          },
+          {
+            "d1_home": "Montana St",
+            "d1_away": "SF Austin",
+            "d1_key": "montanast|sfaustin",
+            "start_time": "2026-12-20T01:00Z",
+            "finalized": false
+          }
+        ],
+        "odds_sample": [
+          {
+            "odds_home": "Miami Hurricanes",
+            "odds_away": "Texas Tech Red Raiders",
+            "key": "miamihurricanes|texastechredraiders"
+          },
+          {
+            "odds_home": "Middle Tennessee Blue Raiders",
+            "odds_away": "Appalachian State Mountaineers",
+            "key": "middletennesseeblueraiders|appalachianstatemountaineers"
+          },
+          {
+            "odds_home": "Texas State Bobcats",
+            "odds_away": "Western Michigan Broncos",
+            "key": "texasstatebobcats|westernmichiganbroncos"
+          },
+          {
+            "odds_home": "Miami (OH) RedHawks",
+            "odds_away": "Delaware Blue Hens",
+            "key": "miamiohredhawks|delawarebluehens"
+          },
+          {
+            "odds_home": "Georgia Southern Eagles",
+            "odds_away": "Toledo Rockets",
+            "key": "georgiasoutherneagles|toledorockets"
+          },
+          {
+            "odds_home": "Washington Huskies",
+            "odds_away": "Arizona State Sun Devils",
+            "key": "washingtonhuskies|arizonastatesundevils"
+          }
+        ]
+      },
+      "NFL": {
+        "sport_key": "americanfootball_nfl",
+        "odds_events": 26,
+        "d1_rows": 2,
+        "d1_priced": 2,
+        "d1_priced_late": 0,
+        "d1_missing": 0,
+        "odds_events_in_window": 12,
+        "matched": 0,
+        "priceable": 0,
+        "slate_matched": 0,
+        "key_substituted": [],
+        "unmatched": [],
+        "odds_sample": [
+          {
+            "odds_home": "Buffalo Bills",
+            "odds_away": "Chicago Bears",
+            "key": "buffalobills|chicagobears"
+          },
+          {
+            "odds_home": "Washington Commanders",
+            "odds_away": "Atlanta Falcons",
+            "key": "washingtoncommanders|atlantafalcons"
+          },
+          {
+            "odds_home": "Pittsburgh Steelers",
+            "odds_away": "Baltimore Ravens",
+            "key": "pittsburghsteelers|baltimoreravens"
+          },
+          {
+            "odds_home": "Carolina Panthers",
+            "odds_away": "Cincinnati Bengals",
+            "key": "carolinapanthers|cincinnatibengals"
+          },
+          {
+            "odds_home": "New York Giants",
+            "odds_away": "Cleveland Browns",
+            "key": "newyorkgiants|clevelandbrowns"
+          },
+          {
+            "odds_home": "Green Bay Packers",
+            "odds_away": "Miami Dolphins",
+            "key": "greenbaypackers|miamidolphins"
+          }
+        ]
+      },
+      "Bundesliga": {
+        "sport_key": "soccer_germany_bundesliga",
+        "odds_events": 12,
+        "d1_rows": 5,
+        "d1_priced": 5,
+        "d1_priced_late": 0,
+        "d1_missing": 0,
+        "odds_events_in_window": 3,
+        "matched": 0,
+        "priceable": 0,
+        "slate_matched": 0,
+        "key_substituted": [],
+        "unmatched": [],
+        "odds_sample": [
+          {
+            "odds_home": "SC Freiburg",
+            "odds_away": "VfB Stuttgart",
+            "key": "freiburg|stuttgart"
+          },
+          {
+            "odds_home": "Union Berlin",
+            "odds_away": "TSG Hoffenheim",
+            "key": "unionberlin|hoffenheim"
+          },
+          {
+            "odds_home": "FC Schalke 04",
+            "odds_away": "Borussia Monchengladbach",
+            "key": "schalke|borussiamonchengladbach"
+          },
+          {
+            "odds_home": "Borussia Dortmund",
+            "odds_away": "FSV Mainz 05",
+            "key": "dortmund|fsvmainz05"
+          },
+          {
+            "odds_home": "1. FC Köln",
+            "odds_away": "SC Freiburg",
+            "key": "cologne|freiburg"
+          },
+          {
+            "odds_home": "VfB Stuttgart",
+            "odds_away": "Augsburg",
+            "key": "stuttgart|augsburg"
+          }
+        ]
+      },
+      "MLS": {
+        "sport_key": "soccer_usa_mls",
+        "odds_events": 0,
+        "d1_rows": 1,
+        "d1_priced": 0,
+        "d1_priced_late": 0,
+        "d1_missing": 1,
+        "odds_events_in_window": 0,
+        "matched": 0,
+        "priceable": 0,
+        "slate_matched": 0,
+        "key_substituted": [],
+        "unmatched": [
+          {
+            "d1_home": "Vancouver Whitecaps FC",
+            "d1_away": "New England Revolution",
+            "d1_key": "vancouverwhitecapsfc|newenglandrevolution",
+            "start_time": null,
+            "finalized": true
+          }
+        ],
+        "odds_sample": []
+      }
+    },
+    "sports_compared": [
+      "CFB",
+      "NFL",
+      "Bundesliga",
+      "MLS"
+    ]
+  },
+  "verdict": {
+    "CFB": "NO_JOIN_EVIDENCE: 2 unpriced rows, all finished or under way, so the live feed cannot say whether the join solves them; 3 of 5 rows already priced (0 after kickoff); slate matcher 0",
+    "NFL": "ALL_PRICED: 2 of 2 rows carry an opening line (vendor had 26 events)",
+    "Bundesliga": "ALL_PRICED: 5 of 5 rows carry an opening line (vendor had 12 events)",
+    "MLS": "C1_VENDOR: fetch ok but 0 events served for soccer_usa_mls"
+  },
+  "failed": [],
+  "error": null
+}
