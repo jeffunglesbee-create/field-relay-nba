@@ -1359,6 +1359,198 @@ export function finalityAgreement(text, isFinal, sport) {
            verdict: agrees ? 'agrees' : (isFinal ? 'hedges-a-finished-game' : 'calls-a-live-game-final') });
 }
 
+// ── Ask A9 of CC-CMD-2026-08-23-finality-dimension (field-laboratory docs/): arithmetic a brief's own claims must pass
+// against the facts the prompt carried. No model call, no score: a deterministic reading of two things a stored brief
+// has said, each against the text the model was given.
+//
+//   1. A QUARTER CLAIM (finding G5). "ahead 117-114 through three quarters" names a score and a number of quarters.
+//      The prompt's game-data line carries the quarter scores (`Q1-Q4: 32-35, 30-33, 28-23, 24-26`, away first, one
+//      pair per quarter, the last pair of a live game the quarter in progress), so the score after N quarters is the
+//      sum of the first N pairs. A score bound to the phrase that is neither that pair nor its reverse is a hit
+//      (`quarter-claim-mismatch`). WIRED: liveBriefHits (src/journalism-quality.js) reads it for a live game.
+//   2. A RECORD CLAIM (findings G3, G4, premise P5). "improved to 12-15", "fell to 14-13 overall": a record moved
+//      to by a result. P5 (2026-12-20) found the context's record at final is the POST-game record, so the record
+//      a recap claims must be one the context already holds, not the context's plus the result. A claimed record the
+//      context does not hold is a hit (`record-claim-not-in-context`). STAGED, not wired: see recordClaimHits.
+//
+// WHAT THIS IS NOT. It is not a reading of every number in a brief: a quarter claim with no score bound to it is not
+// judged, and neither is a claim about a quarter still in progress. Each abstention is a status on the claim, so a
+// reader of the result sees how many claims were judged beside how many hit (Rule 91).
+//
+// Everything here is pure: strings in, plain objects out. It lives in this file, not its own, because every check that
+// mutates this file copies it to a temporary directory and a relative import would not resolve there.
+
+export const QUARTER_HIT = 'quarter-claim-mismatch';
+export const RECORD_HIT = 'record-claim-not-in-context';
+
+const NUMBER_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
+
+// ── the prompt's game-data line ──────────────────────────────────────────────────────────────────────────────
+
+/**
+ * What the prompt's `Game data:` line and `Status:` line carry that A9 reads.
+ *   periods: `Q1-Qn: a-b, a-b, ...` (basketball quarters), away first, null when absent or malformed
+ *   state:   'final' | 'halftime' | 'live' | 'pre' | null, from the `Status:` line
+ *   teams:   { away, home } each { name, records: ['14-12', '4-10', ...] } from `Name (W-L season, W-L road) score @ ...`
+ * @param {string} prompt
+ * @returns {{periods: ({unit:'Q', away:number[], home:number[]}|null), state: (string|null), teams: ({away:object, home:object}|null)}|null}
+ *          null when the prompt carries no `Game data:` line
+ */
+export function parsePromptContext(prompt) {
+  const p = String(prompt || '');
+  const gd = /^Game data: (.*)$/m.exec(p);
+  if (!gd) return null;
+  const line = gd[1];
+
+  let periods = null;
+  const q = /\bQ1-Q(\d+): (\d+-\d+(?:, \d+-\d+)*)/.exec(line);
+  if (q) {
+    const pairs = q[2].split(', ').map((s) => s.split('-').map(Number));
+    if (pairs.length === Number(q[1])) periods = { unit: 'Q', away: pairs.map((x) => x[0]), home: pairs.map((x) => x[1]) };
+  }
+
+  let state = null;
+  const st = /^Status: ([^.\n]*)/m.exec(p);
+  if (st) {
+    if (/\bfinal\b/i.test(st[1])) state = 'final';
+    else if (/\bhalftime\b/i.test(st[1])) state = 'halftime';
+    else if (/\bscheduled\b/i.test(st[1])) state = 'pre';
+    else state = 'live';
+  }
+
+  let teams = null;
+  const t = /^(.+?) \(([^)]*)\)(?: \d+)? @ (.+?) \(([^)]*)\)(?: \d+)?(?= ·|$)/.exec(line);
+  if (t) {
+    const recs = (s) => [...s.matchAll(/(\d+-\d+(?:-\d+)?) (?:season|home|road|conf)\b/g)].map((m) => m[1]);
+    teams = { away: { name: t[1], records: recs(t[2]) }, home: { name: t[3], records: recs(t[4]) } };
+  }
+  return { periods, state, teams };
+}
+
+// ── 1. the quarter claim ─────────────────────────────────────────────────────────────────────────────────────
+
+// "through three quarters", "after two quarters", "through the first two quarters". Only the plural is read: "through
+// the third quarter" can mean through its start, through its end or during it, and no stored row decides which.
+const QUARTER_PHRASE = /\b(?:through|after)\s+(?:the\s+)?(?:first\s+)?(one|two|three|four|five|six|[1-6])\s+quarters\b/gi;
+const SCORE_PAIR = /(?<![\d.:-])(\d{1,3})-(\d{1,3})(?![\d:-])/g;
+// A W-L record looks like a score. These follow or precede a record, not a score.
+const RECORD_AFTER = /^\s*(?:overall\b|season\b|record\b|at home\b|home\b|on the road\b|road\b|away\b|in conference\b|conf\b)/i;
+const RECORD_BEFORE = /(?:record of|improved to|improves to|fell to|falls to|moved to|moves to|dropped to|drops to|now|sits at|sitting at)\s+$/i;
+// What ends the clause a phrase and its score share. A score on the far side of one of these is another claim's.
+const CLAUSE_BREAK = /[;—–]|(?:,|\s)\s*(?:as|while|but|though|although|despite|whereas|before|which|who|with|and)\b/i;
+const NEAR = 48;       // characters between a score and its phrase, within one clause
+const NEAR_LEAD = 80;  // when the phrase opens the sentence, the score may follow the clause that names the teams
+
+function sentenceSpans(text) {
+  const spans = [];
+  let from = 0;
+  const re = /(?<=[.!?])\s+(?=["“(]?[A-Z])|\n+/g;
+  let m;
+  while ((m = re.exec(text)) !== null) { spans.push([from, m.index]); from = m.index + m[0].length; }
+  spans.push([from, text.length]);
+  return spans;
+}
+
+/** Every "through N quarters" claim in the text, with the scores bound to it. Pure, no context needed. */
+export function quarterClaims(text) {
+  const t = String(text || '');
+  const claims = [];
+  for (const [s, e] of sentenceSpans(t)) {
+    const sentence = t.slice(s, e);
+    const pairs = [];
+    for (const m of sentence.matchAll(SCORE_PAIR)) {
+      const before = sentence.slice(0, m.index);
+      const after = sentence.slice(m.index + m[0].length);
+      if (RECORD_AFTER.test(after) || RECORD_BEFORE.test(before)) continue;
+      pairs.push({ raw: m[0], a: Number(m[1]), b: Number(m[2]), start: m.index, end: m.index + m[0].length });
+    }
+    for (const ph of sentence.matchAll(QUARTER_PHRASE)) {
+      const n = NUMBER_WORDS[ph[1].toLowerCase()] ?? Number(ph[1]);
+      const pStart = ph.index, pEnd = ph.index + ph[0].length;
+      const opens = sentence.slice(0, pStart).trim() === '';
+      const bound = pairs.filter((p) => {
+        if (p.end <= pStart) { const gap = sentence.slice(p.end, pStart); return gap.length <= NEAR && !CLAUSE_BREAK.test(gap); }
+        if (p.start >= pEnd) {
+          const gap = sentence.slice(pEnd, p.start);
+          if (opens) return gap.length <= NEAR_LEAD && !/[;—–]/.test(gap);
+          return gap.length <= NEAR && !CLAUSE_BREAK.test(gap);
+        }
+        return false;
+      });
+      claims.push({ phrase: ph[0], n, sentence, pairs: bound.map((p) => p.raw) });
+    }
+  }
+  return claims;
+}
+
+/**
+ * Judge each quarter claim against the quarter scores in the context.
+ * status per claim: 'ok' (a bound score is the running score after N quarters, in either order), 'mismatch' (a
+ * bound score exists and none is), 'no-score' (no score bound to the phrase), 'incomplete' (the context does not
+ * hold N finished quarters), 'no-context' (the prompt carries no quarter scores).
+ * @returns {{hits: string[], claims: object[], counts: object}} `hits` is [QUARTER_HIT] when any claim is a mismatch
+ */
+export function judgeQuarterClaims(text, ctx) {
+  const claims = quarterClaims(text);
+  const per = ctx && ctx.periods;
+  // The last listed quarter of a game in progress is the one being played: only the quarters before it are finished.
+  const finished = per ? (ctx.state === 'final' || ctx.state === 'halftime' ? per.away.length : per.away.length - 1) : 0;
+  const sum = (a, n) => a.slice(0, n).reduce((x, y) => x + y, 0);
+  const out = claims.map((c) => {
+    if (!per) return { ...c, status: 'no-context' };
+    if (c.n > finished) return { ...c, status: 'incomplete', finished };
+    const away = sum(per.away, c.n), home = sum(per.home, c.n);
+    if (!c.pairs.length) return { ...c, status: 'no-score', away, home };
+    const ok = c.pairs.some((raw) => {
+      const [x, y] = raw.split('-').map(Number);
+      return (x === away && y === home) || (x === home && y === away);
+    });
+    return { ...c, status: ok ? 'ok' : 'mismatch', away, home };
+  });
+  const counts = { claims: out.length, ok: 0, mismatch: 0, 'no-score': 0, incomplete: 0, 'no-context': 0 };
+  for (const c of out) counts[c.status]++;
+  const teams = ctx && ctx.teams ? { away: ctx.teams.away.name, home: ctx.teams.home.name } : null;
+  return { hits: counts.mismatch ? [QUARTER_HIT] : [], claims: out, counts, teams };
+}
+
+// ── 2. the record claim (STAGED) ─────────────────────────────────────────────────────────────────────────────
+
+// "improved to 12-15", "fell to 14-13", "improved its home record to 13-1", "dropped to 4-6". A series record, a
+// last-N record and a streak are other windows and are not read.
+const RECORD_CLAIM = /\b(?:improv(?:ed|es|ing)|fell|falls|falling|dropp(?:ed|ing)|drops|moved|moves|moving|slipp(?:ed|ing)|slips)\s+(?:its\s+|their\s+)?(?:(?:home|road|overall|season)\s+)?(?:record\s+)?to\s+(\d{1,2}-\d{1,2}(?:-\d{1,2})?)\b/gi;
+const OTHER_WINDOW = /\b(?:series|(?:last|past|previous|prior)\s+(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty)|straight|in a row|streak|head-to-head|meetings?)\b/i;
+
+/**
+ * The record a recap says a team moved to, against the records the prompt carried. P5 (2026-12-20): at final the
+ * context holds the post-game record, so a record moved to must already be one of the context's.
+ * status per claim: 'ok', 'not-in-context', 'other-window' (a series, last-N or streak record), 'no-context' (no
+ * records, or the game is not final).
+ *
+ * STAGED (Rule 63/74): called by the check, not by the write path. Unblock: the owner's ruling on what a refused
+ * FINAL recap leaves served and where the check's decision is recorded (the live-check record holds live-brief checks only);
+ * see outbox/cc-session-2026-12-20-a9-claim-arithmetic-relay.md.
+ */
+export function recordClaimHits(text, ctx) {
+  const t = String(text || '');
+  const known = ctx && ctx.state === 'final' && ctx.teams
+    ? new Set([...ctx.teams.away.records, ...ctx.teams.home.records])
+    : null;
+  const claims = [];
+  for (const [s, e] of sentenceSpans(t)) {
+    const sentence = t.slice(s, e);
+    for (const m of sentence.matchAll(RECORD_CLAIM)) {
+      let status;
+      if (OTHER_WINDOW.test(sentence)) status = 'other-window';
+      else if (!known || known.size === 0) status = 'no-context';
+      else status = known.has(m[1]) ? 'ok' : 'not-in-context';
+      claims.push({ phrase: m[0], record: m[1], sentence, status });
+    }
+  }
+  const counts = { claims: claims.length, ok: 0, 'not-in-context': 0, 'other-window': 0, 'no-context': 0 };
+  for (const c of claims) counts[c.status]++;
+  return { hits: counts['not-in-context'] ? [RECORD_HIT] : [], claims, counts };
+}
+
 // ── Ask A1: a live brief that still reads wrong after one retry is not stored ───────────────────────────────
 // CC-CMD-2026-08-23-finality-dimension, follow-up 2026-12-17, ask A1 (owner ruling 2026-12-17: option 2, the
 // last accepted brief stays served with its "as of" -- ask A5). Layer 2h retries a banned phrase once and then
@@ -1402,9 +1594,11 @@ export function finalityEvidence(text, sport) {
  * stripMarkdown, which removes an echoed prompt header, ask A6).
  * `sport` (the label the chain was given, or null) selects the class's FINISH_TABLE phrases (ask A1 option (b));
  * omitted, the reading is the word-level one. `finish` is present only when a sport was passed.
- * @returns {{hits:string[], verdict:string, banned:string[], finish?:{class:string|null, status:string, applied:string[]}}}
+ * `ctx` (parsePromptContext(prompt), or null) lets ask A9's quarter-claim reading judge a "through N quarters" score
+ * against the quarter scores the prompt carried; omitted, there is no such reading and no `claims` key.
+ * @returns {{hits:string[], verdict:string, banned:string[], finish?:{class:string|null, status:string, applied:string[]}, claims?:object}}
  */
-export function liveBriefHits(text, clean = (s) => s, sport) {
+export function liveBriefHits(text, clean = (s) => s, sport, ctx) {
   const t = clean(String(text || ''));
   const agreement = finalityAgreement(t, false, sport);
   const verdict = agreement.verdict;
@@ -1412,7 +1606,11 @@ export function liveBriefHits(text, clean = (s) => s, sport) {
   const hits = [];
   if (verdict === 'calls-a-live-game-final' || verdict === 'contradicts-itself') hits.push(verdict);
   if (banned.length) hits.push('banned-phrase');
-  return agreement.finish ? { hits, verdict, banned, finish: agreement.finish } : { hits, verdict, banned };
+  const claims = ctx ? judgeQuarterClaims(t, ctx) : null;
+  if (claims) hits.push(...claims.hits);
+  const out = agreement.finish ? { hits, verdict, banned, finish: agreement.finish } : { hits, verdict, banned };
+  if (claims) out.claims = claims;
+  return out;
 }
 
 /** The one retry A1 makes: the prompt, then the verdict(s) named with the words that caused them. */
@@ -1439,6 +1637,16 @@ export function liveRetryPrompt(prompt, text, check, sport) {
       `These are banned outright in FIELD copy, not discouraged. Rewrite the sentence they appear in ` +
       `so it says what actually happened instead. Do not substitute a synonym for the same hype — ` +
       `the fix is a concrete fact, not a quieter adjective.`);
+  }
+  if (check.hits.includes(QUARTER_HIT)) {
+    const tm = check.claims && check.claims.teams;
+    for (const c of ((check.claims && check.claims.claims) || []).filter((x) => x.status === 'mismatch').slice(0, 2)) {
+      parts.push(
+        `SCORE WINDOW — CRITICAL: your draft says "${c.phrase}" beside the score ${c.pairs.map((p) => `"${p}"`).join(' and ')}, ` +
+        `but the quarter scores in the game data add up to ${tm ? `${tm.away} ${c.away}, ${tm.home} ${c.home}` : `${c.away}-${c.home} (away-home)`} ` +
+        `after ${c.n} ${c.n === 1 ? 'quarter' : 'quarters'}. A score "through N quarters" is the running total after those ` +
+        `quarters, not the score now. Use that running total for that point in the game, or call the score you gave the current score.`);
+    }
   }
   return prompt + '\n\n' + parts.join('\n\n') + '\n\nRewrite the whole brief with these corrections applied.';
 }
@@ -2321,14 +2529,15 @@ export async function runQualityChain(prompt, initialText, callProxy, opts = {})
   let live_check = null;
   if (opts.refuseLive === true && game && game.finalizedAt === null) {
     const clean = typeof opts.liveClean === 'function' ? opts.liveClean : (s) => s;
-    const first = liveBriefHits(text, clean, sport);
+    const claimCtx = parsePromptContext(prompt);   // ask A9: the quarter scores the prompt carried (null when it carried none)
+    const first = liveBriefHits(text, clean, sport, claimCtx);
     live_check = { first: first.hits, verdict: first.verdict, banned: first.banned, retried: false,
                    final: first.hits, refused: false, accepted_retry: false, candidate: null, draft: text };
     if (first.hits.length) {
       const retried = await callProxy(liveRetryPrompt(prompt, clean(text), first, sport));
       if (retried && retried.length > 30) {
         const candidate = retried.trim();
-        const second = liveBriefHits(candidate, clean, sport);
+        const second = liveBriefHits(candidate, clean, sport, claimCtx);
         live_check.retried = true;
         live_check.final = second.hits;
         live_check.candidate = candidate;

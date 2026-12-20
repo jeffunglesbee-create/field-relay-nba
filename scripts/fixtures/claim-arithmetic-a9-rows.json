@@ -1,0 +1,478 @@
+{
+ "_what": "Verbatim stored briefs rows (field-archive, table briefs, read-only through the Cloudflare D1 query tool on 2026-12-20, the id column is the key) beside the ESPN facts for the same game (https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=<espn_event>, header.competitions[0], fetched 2026-12-20). ESPN is the ORACLE: scripts/check-claim-arithmetic-a9.mjs computes the running score after N quarters from ESPN's own linescores in code that shares nothing with src/journalism-quality.js, and compares what each brief says to it. `hand` is the claim list read by eye from each text (the phrase, and the score that belongs to it, or null when the only score in the sentence is another figure's). The context a prompt would have carried is REBUILT from ESPN (state Final, every quarter listed), because the prompt record starts 2026-12-19 21:39Z and none of these briefs has a stored prompt; a through-N-quarters claim reads the first N quarters only, which are final once played, so the rebuilt context judges them the same as the live one did. The Wizards row also has a live variant (fourth quarter in progress) in the check.",
+ "_read": "2026-12-20",
+ "rows": [
+  {
+   "id": "game_live_nba_401910117",
+   "brief_type": "game_live",
+   "date": "2026-12-16",
+   "scoring_version": 6,
+   "espn_event": "401910117",
+   "role": "finding G5: the running score after three quarters was 90-91, the brief says 117-114",
+   "text": "Anthony Davis dropped 31 points this season to lead Washington, but Jayson Tatum's 36 points this season kept Boston ahead 117-114 through three quarters at TD Garden. The Celtics' 8-2 home record this season faces the Wizards' 5-9 road record this season as Boston protects a three-point lead in the fourth quarter on ESPN.",
+   "hand": [
+    {
+     "phrase": "through three quarters",
+     "score": "117-114"
+    }
+   ],
+   "espn": {
+    "status": "Final",
+    "away": {
+     "name": "Wizards",
+     "score": 114,
+     "linescores": [
+      32,
+      30,
+      28,
+      24
+     ],
+     "total": "9-18",
+     "split": "5-10"
+    },
+    "home": {
+     "name": "Celtics",
+     "score": 119,
+     "linescores": [
+      35,
+      33,
+      23,
+      28
+     ],
+     "total": "19-8",
+     "split": "9-2"
+    }
+   }
+  },
+  {
+   "id": "game_live_nba_401910125",
+   "brief_type": "game_live",
+   "date": "2026-12-16",
+   "scoring_version": 6,
+   "espn_event": "401910125",
+   "role": "a second stored row whose score after three quarters is not the one named",
+   "text": "FIELD GAME BRIEF\nHeat @ Grizzlies | NBA\n\nBam Adebayo's 20 points tonight this season couldn't overcome a Grizzlies squad that led 75-73 through three quarters. Memphis's defense held Miami to 73 total points across four periods, while Cam Spencer supplied 13 points this game to anchor the home side's offense. At 7-6 at home this season, the Grizzlies (18-9) edged the Heat (17-8, 7-5 road) in a defensive grind decided by execution over explosiveness.",
+   "hand": [
+    {
+     "phrase": "through three quarters",
+     "score": "75-73"
+    }
+   ],
+   "espn": {
+    "status": "Final",
+    "away": {
+     "name": "Heat",
+     "score": 106,
+     "linescores": [
+      36,
+      23,
+      16,
+      31
+     ],
+     "total": "17-9",
+     "split": "7-6"
+    },
+    "home": {
+     "name": "Grizzlies",
+     "score": 113,
+     "linescores": [
+      29,
+      28,
+      23,
+      33
+     ],
+     "total": "19-9",
+     "split": "8-6"
+    }
+   }
+  },
+  {
+   "id": "game_live_nba_401910106",
+   "brief_type": "game_live",
+   "date": "2026-12-14",
+   "scoring_version": 6,
+   "espn_event": "401910106",
+   "role": "a score that opens the sentence-initial form and is not the running score",
+   "text": "76ers @ Magic | NBCSN\n\nJoel Embiid's 26 points tonight trail Jalen Suggs' 26 points this season, yet Philadelphia's road record of 8-3 this season masks a deeper problem: Orlando sits 1-7 at home this season while the 76ers arrived as road warriors. Through three quarters, the Magic lead 80-75, with Suggs adding 10 rebounds tonight and Anthony Black distributing 8 assists tonight—enough to exploit Philadelphia's fourth-quarter struggles, where the 76ers managed just 21 points through Q4 this game.",
+   "hand": [
+    {
+     "phrase": "Through three quarters",
+     "score": "80-75"
+    }
+   ],
+   "espn": {
+    "status": "Final",
+    "away": {
+     "name": "76ers",
+     "score": 101,
+     "linescores": [
+      29,
+      23,
+      23,
+      26
+     ],
+     "total": "18-9",
+     "split": "8-4"
+    },
+    "home": {
+     "name": "Magic",
+     "score": 133,
+     "linescores": [
+      34,
+      34,
+      33,
+      32
+     ],
+     "total": "13-11",
+     "split": "2-7"
+    }
+   }
+  },
+  {
+   "id": "game_live_nba_401910048",
+   "brief_type": "game_live",
+   "date": "2026-11-28",
+   "scoring_version": 6,
+   "espn_event": "401910048",
+   "role": "control: the named score IS the running score after three quarters",
+   "text": "Indiana leads 84-78 at the United Center after three quarters. Kelly Oubre Jr. paces the Pacers with 19 points tonight, while Ivica Zubac controls the glass with 14 rebounds tonight. Buddy Hield leads the Bulls with 15 points tonight and 8 assists tonight, supported by Jalen Smith’s 8 rebounds tonight.",
+   "hand": [
+    {
+     "phrase": "after three quarters",
+     "score": "84-78"
+    }
+   ],
+   "espn": {
+    "status": "Final",
+    "away": {
+     "name": "Pacers",
+     "score": 107,
+     "linescores": [
+      32,
+      26,
+      26,
+      23
+     ],
+     "total": "6-14",
+     "split": "3-7"
+    },
+    "home": {
+     "name": "Bulls",
+     "score": 108,
+     "linescores": [
+      21,
+      29,
+      28,
+      30
+     ],
+     "total": "7-12",
+     "split": "3-6"
+    }
+   }
+  },
+  {
+   "id": "game_recap_nba_401937096",
+   "brief_type": "game_recap",
+   "date": "2026-12-06",
+   "scoring_version": 6,
+   "espn_event": "401937096",
+   "role": "control: the score is the running score after two quarters, in the other order",
+   "text": "Alperen Sengun fueled the Rockets' 121-110 victory tonight at Toyota Center, recording 35 points, 12 rebounds, and 8 assists. Houston improved its home record to 13-1 this season by outscoring Phoenix 72-51 through the first two quarters. Despite Dillon Brooks scoring 32 points tonight, Phoenix fell to 4-6 on the road this season.",
+   "hand": [
+    {
+     "phrase": "through the first two quarters",
+     "score": "72-51"
+    }
+   ],
+   "espn": {
+    "status": "Final",
+    "away": {
+     "name": "Suns",
+     "score": 110,
+     "linescores": [
+      25,
+      26,
+      26,
+      33
+     ],
+     "total": "10-12",
+     "split": "4-6"
+    },
+    "home": {
+     "name": "Rockets",
+     "score": 121,
+     "linescores": [
+      31,
+      41,
+      22,
+      27
+     ],
+     "total": "18-5",
+     "split": "13-1"
+    }
+   }
+  },
+  {
+   "id": "game_live_nba_401909330",
+   "brief_type": "game_live",
+   "date": "2026-11-27",
+   "scoring_version": 6,
+   "espn_event": "401909330",
+   "role": "control: 70-69 is the running score after three quarters",
+   "text": "Jalen Johnson leads all scorers with 22 points tonight as the Hawks hold a 70-69 edge over the Celtics through three quarters of this NBA Cup group play matchup. Jayson Tatum contributes 20 points tonight, while Neemias Queta secures 18 rebounds tonight to anchor the Boston interior at TD Garden.",
+   "hand": [
+    {
+     "phrase": "through three quarters",
+     "score": "70-69"
+    }
+   ],
+   "espn": {
+    "status": "Final",
+    "away": {
+     "name": "Hawks",
+     "score": 87,
+     "linescores": [
+      14,
+      25,
+      31,
+      17
+     ],
+     "total": "12-6",
+     "split": "7-3"
+    },
+    "home": {
+     "name": "Celtics",
+     "score": 86,
+     "linescores": [
+      29,
+      22,
+      18,
+      17
+     ],
+     "total": "12-7",
+     "split": "6-2"
+    }
+   }
+  },
+  {
+   "id": "game_live_nba_401909309",
+   "brief_type": "game_live",
+   "date": "2026-11-20",
+   "scoring_version": 6,
+   "espn_event": "401909309",
+   "role": "control: 75-69 is the running score after three quarters",
+   "text": "Anthony Davis leads the Wizards with 29 points and 9 rebounds tonight, fueling a 75-69 lead over the Bulls through three quarters of this NBA Cup group play matchup. Norman Powell paces Chicago with 13 points tonight, while Tre Jones contributes 6 assists tonight to keep the Bulls within six.",
+   "hand": [
+    {
+     "phrase": "through three quarters",
+     "score": "75-69"
+    }
+   ],
+   "espn": {
+    "status": "Final",
+    "away": {
+     "name": "Wizards",
+     "score": 98,
+     "linescores": [
+      22,
+      30,
+      23,
+      23
+     ],
+     "total": "6-11",
+     "split": "4-6"
+    },
+    "home": {
+     "name": "Bulls",
+     "score": 94,
+     "linescores": [
+      29,
+      31,
+      9,
+      25
+     ],
+     "total": "4-11",
+     "split": "1-5"
+    }
+   }
+  },
+  {
+   "id": "game_live_nba_401910102",
+   "brief_type": "game_live",
+   "date": "2026-12-13",
+   "scoring_version": 6,
+   "espn_event": "401910102",
+   "role": "control: five quarters (overtime), the score is the running score after the fifth period",
+   "text": "FIELD GAME BRIEF\nClippers @ Spurs | In Progress\n\nVictor Wembanyama scored 46 points this season while pulling down 15 rebounds and dishing 8 assists tonight, lifting San Antonio past Los Angeles 111-106 through five quarters at Frost Bank Center. Darius Garland led the Clippers with 28 points this season and distributed 7 assists. The Spurs, riding a home record of 10-3 this season, are outpacing a Clippers squad that sits 1-11 on the road this season.",
+   "hand": [
+    {
+     "phrase": "through five quarters",
+     "score": "111-106"
+    }
+   ],
+   "espn": {
+    "status": "Final",
+    "away": {
+     "name": "Clippers",
+     "score": 106,
+     "linescores": [
+      36,
+      26,
+      15,
+      20,
+      9
+     ],
+     "total": "5-19",
+     "split": "1-12"
+    },
+    "home": {
+     "name": "Spurs",
+     "score": 111,
+     "linescores": [
+      15,
+      29,
+      26,
+      27,
+      14
+     ],
+     "total": "21-5",
+     "split": "11-3"
+    }
+   }
+  },
+  {
+   "id": "game_live_nba_401910126",
+   "brief_type": "game_live",
+   "date": "2026-12-16",
+   "scoring_version": 6,
+   "espn_event": "401910126",
+   "role": "abstain: the 79-76 in the sentence is the current score, a player figure is what \"through three quarters\" qualifies",
+   "text": "Josh Hart leads New York with 18 points through three quarters as the Knicks hold a 79-76 edge over New Orleans at the 4:28 mark of Q4. Jalen Brunson orchestrates the offense with 8 assists this game while Karl-Anthony Towns corrals 9 rebounds. The Pelicans' Zion Williamson matches Hart's 18 points tonight but hasn't found consistent support—Jalen Green manages only 4 assists through three quarters as New Orleans searches for offensive rhythm at home.",
+   "hand": [
+    {
+     "phrase": "through three quarters",
+     "score": null
+    },
+    {
+     "phrase": "through three quarters",
+     "score": null
+    }
+   ],
+   "espn": {
+    "status": "Final",
+    "away": {
+     "name": "Knicks",
+     "score": 114,
+     "linescores": [
+      35,
+      22,
+      31,
+      26
+     ],
+     "total": "15-12",
+     "split": "8-6"
+    },
+    "home": {
+     "name": "Pelicans",
+     "score": 113,
+     "linescores": [
+      23,
+      25,
+      44,
+      21
+     ],
+     "total": "8-20",
+     "split": "4-11"
+    }
+   }
+  },
+  {
+   "id": "game_live_nba_401910134",
+   "brief_type": "game_live",
+   "date": "2026-12-18",
+   "scoring_version": 9,
+   "espn_event": "401910134",
+   "role": "abstain: the score is in another sentence; both phrases qualify player figures",
+   "text": "Giannis Antetokounmpo leads the Heat with 26 points and 9 rebounds through three quarters tonight at Kaseya Center. Miami holds an 84-69 lead over the Clippers with 3:13 remaining in the third period. Darius Garland paces Los Angeles with 16 points and 7 assists through three quarters tonight.",
+   "hand": [
+    {
+     "phrase": "through three quarters",
+     "score": null
+    },
+    {
+     "phrase": "through three quarters",
+     "score": null
+    }
+   ],
+   "espn": {
+    "status": "Final",
+    "away": {
+     "name": "Clippers",
+     "score": 106,
+     "linescores": [
+      33,
+      20,
+      23,
+      30
+     ],
+     "total": "5-21",
+     "split": "1-14"
+    },
+    "home": {
+     "name": "Heat",
+     "score": 117,
+     "linescores": [
+      30,
+      28,
+      36,
+      23
+     ],
+     "total": "18-9",
+     "split": "11-3"
+    }
+   }
+  },
+  {
+   "id": "game_recap_nba_401910120",
+   "brief_type": "game_recap",
+   "date": "2026-12-16",
+   "scoring_version": 6,
+   "espn_event": "401910120",
+   "role": "finding G4: the two records the recap says teams moved to are not the records the final context holds",
+   "text": "Kelly Oubre Jr. scored 33 points this season to lead Indiana past Golden State 129-106, with the Pacers outscoring the Warriors by 23 points through four quarters at Gainbridge Fieldhouse. Golden State fell to 14-13 overall and 4-11 on the road, while Indiana improved to 12-15 at home with a 7-7 record there.",
+   "hand": [
+    {
+     "phrase": "through four quarters",
+     "score": null
+    }
+   ],
+   "espn": {
+    "status": "Final",
+    "away": {
+     "name": "Warriors",
+     "score": 106,
+     "linescores": [
+      22,
+      31,
+      18,
+      35
+     ],
+     "total": "14-12",
+     "split": "4-10"
+    },
+    "home": {
+     "name": "Pacers",
+     "score": 129,
+     "linescores": [
+      31,
+      32,
+      33,
+      33
+     ],
+     "total": "11-15",
+     "split": "6-7"
+    }
+   }
+  }
+ ]
+}

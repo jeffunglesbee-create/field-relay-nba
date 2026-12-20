@@ -1463,6 +1463,19 @@ jobs:
           node scripts/check-finish-table.mjs
           node scripts/mutate-finish-table.mjs
 
+      # Ask A9: the arithmetic a brief's own claims must pass against the facts its prompt carried. A "through N
+      # quarters" score in a LIVE brief must be the running total of the quarter scores the prompt listed; a mismatch
+      # joins the A1 hits and takes the same one retry (the Wizards brief said 117-114 where the quarters add up to
+      # 90-91). The check reads eleven verbatim stored briefs against ESPN's own linescores, five stored prompts, and
+      # the real chain with a scripted proxy; the record rule ("improved to", "fell to") is built and proven but STAGED
+      # (not in the write path, unblock criteria in outbox/cc-session-2026-12-20-a9-claim-arithmetic-relay.md). The
+      # second command breaks each rule on purpose and every break must turn the check red.
+      - name: a quarter score a live brief names is the running score of the quarters the prompt listed
+        if: always()
+        run: |
+          node scripts/check-claim-arithmetic-a9.mjs
+          node scripts/mutate-claim-arithmetic-a9.mjs
+
       # briefs.scoring_version names the scorer that graded a row. Three writers
       # stamp it on INSERT and all three are ON CONFLICT DO UPDATE that rewrote
       # quality_score and left the stamp, so a row rewritten after era 7 held an

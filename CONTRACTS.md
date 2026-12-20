@@ -2651,7 +2651,7 @@ GET /quality/live-checks?date=YYYY-MM-DD&sport=NHL&outcome=refused&limit=50&offs
 | `calls-a-live-game-final` | the draft reads as if the game is over (a hit) |
 | `contradicts-itself` | the draft carries both readings (a hit) |
 
-`first_hits` and `final_hits` are the detector names from the first draft and the retry (`calls-a-live-game-final`, `contradicts-itself`, `banned-phrase`); `banned` is the banned phrases found in the first draft. An empty `final_hits` on a hit row means the retry fixed it.
+`first_hits` and `final_hits` are the detector names from the first draft and the retry (`calls-a-live-game-final`, `contradicts-itself`, `banned-phrase`, `quarter-claim-mismatch`); `banned` is the banned phrases found in the first draft. An empty `final_hits` on a hit row means the retry fixed it. `quarter-claim-mismatch` (ask A9) names a draft whose "through N quarters" score is not the running score the prompt's quarter scores add up to; it is NOT a finality reading, so a row whose only hit is `quarter-claim-mismatch` has a `first_verdict` of `agrees` or `no-clear-reading` and an `outcome` other than `clean`. It is judged only for a game with at least N finished quarters in the prompt, and only for a score bound to the phrase; a claim with no score, or about a quarter in progress, is not judged and is not a hit.
 
 ### Reading rules
 

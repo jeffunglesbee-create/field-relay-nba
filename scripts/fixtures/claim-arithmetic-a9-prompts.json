@@ -1,0 +1,51 @@
+{
+ "_what": "The Status: and Game data: lines of five stored prompts, copied verbatim from GET /quality/prompt-records?date=2026-12-20&sport=NBA&full=1 (read 2026-12-20, relay production). Only these two lines are kept: they are the lines src parsePromptContext reads. prompt_record_id is the row id on that route.",
+ "_read": "2026-12-20",
+ "rows": [
+  {
+   "prompt_record_id": 169,
+   "recorded_at": "2026-12-20 00:01:36",
+   "game_id": "401910145",
+   "brief_type": "game_live",
+   "site": "cron-game",
+   "status_line": "Status: In Progress. Broadcast: NBA League Pass.",
+   "game_data_line": "Game data: Trail Blazers (16-11 season, 9-5 road) 43 @ Hornets (9-17 season, 7-8 home) 51 · In Progress · Live: 1:59 P2 — Last play: Trail Blazers offensive team rebound · Q1-Q2: 26-20, 17-31 · Spectrum Center [indoor] · NBA League Pass · Game leaders: POR: Ja Morant 15 Pts, Robert Williams III 6 Reb, Robert Williams III 3 Ast · CHA: Naz Reid 11 Pts, Naz Reid 5 Reb, Moussa Diabate 3 Ast"
+  },
+  {
+   "prompt_record_id": 171,
+   "recorded_at": "2026-12-20 00:16:11",
+   "game_id": "401910145",
+   "brief_type": "game_live",
+   "site": "cron-game",
+   "status_line": "Status: Halftime. Broadcast: NBA League Pass.",
+   "game_data_line": "Game data: Trail Blazers (16-11 season, 9-5 road) 49 @ Hornets (9-17 season, 7-8 home) 56 · Halftime · Live: 0.0 P2 — Last play: End of the 2nd Quarter · Q1-Q2: 26-20, 23-36 · Spectrum Center [indoor] · NBA League Pass · Game leaders: POR: Ja Morant 15 Pts, Robert Williams III 6 Reb, Deni Avdija 4 Ast · CHA: Coby White 14 Pts, Naz Reid 5 Reb, Moussa Diabate 3 Ast"
+  },
+  {
+   "prompt_record_id": 271,
+   "recorded_at": "2026-12-20 01:31:08",
+   "game_id": "401910145",
+   "brief_type": "game_live",
+   "site": "cron-game",
+   "status_line": "Status: In Progress. Broadcast: NBA League Pass.",
+   "game_data_line": "Game data: Trail Blazers (16-11 season, 9-5 road) 111 @ Hornets (9-17 season, 7-8 home) 108 · In Progress · Live: 2:26 P5 — Last play: Trail Blazers Full timeout · Q1-Q5: 26-20, 23-36, 32-27, 25-23, 5-2 · Spectrum Center [indoor] · NBA League Pass · Game leaders: POR: Ja Morant 31 Pts, Deni Avdija 12 Reb, Deni Avdija 9 Ast · CHA: Coby White 30 Pts, Naz Reid 9 Reb, Coby White 4 Ast"
+  },
+  {
+   "prompt_record_id": 282,
+   "recorded_at": "2026-12-20 01:45:54",
+   "game_id": "401910145",
+   "brief_type": "game_recap",
+   "site": "cron-game",
+   "status_line": "Status: Final. Broadcast: NBA League Pass.",
+   "game_data_line": "Game data: Trail Blazers (17-11 season, 10-5 road) 119 @ Hornets (9-18 season, 7-9 home) 108 · Final · Q1-Q5: 26-20, 23-36, 32-27, 25-23, 13-2 · Spectrum Center [indoor] · NBA League Pass · Game leaders: POR: Ja Morant 31 Pts, Deni Avdija 12 Reb, Deni Avdija 9 Ast · CHA: Coby White 30 Pts, Moussa Diabate 9 Reb, Coby White 4 Ast"
+  },
+  {
+   "prompt_record_id": 173,
+   "recorded_at": "2026-12-20 00:16:18",
+   "game_id": "401910147",
+   "brief_type": "game_live",
+   "site": "cron-game",
+   "status_line": "Status: Scheduled. Broadcast: NBA League Pass.",
+   "game_data_line": "Game data: Bulls (12-15 season, 6-6 road) @ Mavericks (15-11 season, 9-5 home) · Scheduled · Line (DraftKings): DAL -5.5, O/U 227.5 · American Airlines Center [indoor] · NBA League Pass · Season leaders: CHI: Norman Powell 21.0 PPG, Josh Giddey 6.6 RPG, Josh Giddey 8.8 APG · DAL: Cooper Flagg 25.8 PPG, Cooper Flagg 6.8 RPG, Cooper Flagg 7.7 APG"
+  }
+ ]
+}
