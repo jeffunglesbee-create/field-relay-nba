@@ -1,0 +1,115 @@
+{
+  "probed_at": "2026-12-20T18:04:27.365Z",
+  "game": {
+    "id": "401873133",
+    "name": "Miami Dolphins at Green Bay Packers",
+    "date": "20261220",
+    "state": "in"
+  },
+  "route": "https://field-relay-nba.jeffunglesbee.workers.dev/nfl/epa/plays?event=401873133",
+  "route_plays": 0,
+  "client_plays": 0,
+  "disagreements": 0,
+  "pairs": [],
+  "verdict": "FAILED",
+  "trigger": "heartbeat",
+  "checks_passed": 9,
+  "checks_failed": 10,
+  "checks": [
+    {
+      "check": "the route returns 200",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "check": "the payload carries a plays array",
+      "ok": true,
+      "detail": "object"
+    },
+    {
+      "check": "the plays array is NOT empty",
+      "ok": false,
+      "detail": "0 play(s)"
+    },
+    {
+      "check": "every entry has finite epa / ep_start / ep_end",
+      "ok": false,
+      "detail": "0 non-finite epa"
+    },
+    {
+      "check": "every entry has a boolean scoringPlay",
+      "ok": false,
+      "detail": "0 non-boolean"
+    },
+    {
+      "check": "every entry carries its drive index",
+      "ok": false,
+      "detail": "currentDrive=1"
+    },
+    {
+      "check": "every entry carries the three lookup inputs, in range",
+      "ok": false,
+      "detail": "0 bad down"
+    },
+    {
+      "check": "currentDrive is the last drive index or null, and driveCount agrees",
+      "ok": true,
+      "detail": "currentDrive=1 driveCount=2"
+    },
+    {
+      "check": "the EP table is readable through the relay",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "check": "the EP table unwraps to a populated lookup",
+      "ok": true,
+      "detail": "1120 key(s) — the document has ~8 top-level keys, the table ~1120"
+    },
+    {
+      "check": "the summary is readable through the relay",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "check": "the client reference produced plays to compare against",
+      "ok": false,
+      "detail": "0"
+    },
+    {
+      "check": "the route and the client agree on how many plays have an EPA",
+      "ok": true,
+      "detail": "route 0, client 0"
+    },
+    {
+      "check": "at least 10 pairs are available to enumerate",
+      "ok": false,
+      "detail": "0"
+    },
+    {
+      "check": "every play agrees with the client to 2dp",
+      "ok": true,
+      "detail": "0 of 0 differ"
+    },
+    {
+      "check": "every situation label rebuilds from the served numbers, on live data",
+      "ok": true,
+      "detail": "0 of 0 differ"
+    },
+    {
+      "check": "...across distinct labels, not one repeated",
+      "ok": false,
+      "detail": "0 distinct label(s)"
+    },
+    {
+      "check": "the route returns real EPA, not a field of zeros",
+      "ok": false,
+      "detail": "0 of 0 plays have a non-zero epa"
+    },
+    {
+      "check": "...and ep_start is a looked-up value, not the `?? 0` miss",
+      "ok": false,
+      "detail": "0 of 0 plays have a non-zero ep_start"
+    }
+  ]
+}
