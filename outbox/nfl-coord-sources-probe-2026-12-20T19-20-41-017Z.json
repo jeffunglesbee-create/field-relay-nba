@@ -1,0 +1,408 @@
+{
+  "probedAt": "2026-12-20T19:20:41.017Z",
+  "probes": {
+    "espn_scoreboard": {
+      "status": 200,
+      "ok": true,
+      "eventsCount": 16,
+      "matchedGame": {
+        "id": "401873127",
+        "shortName": "ATL @ WSH",
+        "status": "Halftime"
+      }
+    },
+    "espn_summary": {
+      "status": 200,
+      "ok": true,
+      "topKeys": [
+        "boxscore",
+        "format",
+        "gameInfo",
+        "drives",
+        "leaders",
+        "injuries",
+        "broadcasts",
+        "pickcenter",
+        "odds",
+        "againstTheSpread",
+        "scoringPlays",
+        "videos",
+        "news",
+        "winprobability",
+        "header",
+        "wallclockAvailable",
+        "meta",
+        "standings"
+      ],
+      "driveCount": 10,
+      "samplePlayKeys": [
+        "id",
+        "sequenceNumber",
+        "type",
+        "text",
+        "awayScore",
+        "homeScore",
+        "period",
+        "clock",
+        "scoringPlay",
+        "priority",
+        "scoreValue",
+        "modified",
+        "wallclock",
+        "teamParticipants",
+        "isPenalty",
+        "statYardage",
+        "start",
+        "end",
+        "isTurnover"
+      ],
+      "samplePlayStartKeys": [
+        "down",
+        "distance",
+        "yardLine",
+        "yardsToEndzone",
+        "team"
+      ],
+      "samplePlayEndKeys": [
+        "down",
+        "distance",
+        "yardLine",
+        "yardsToEndzone",
+        "team"
+      ],
+      "coordLikeKeys": [
+        "clock",
+        "wallclock"
+      ],
+      "samplePlayText": "END QUARTER 2"
+    },
+    "espn_core_plays": {
+      "status": 200,
+      "ok": true,
+      "count": 85,
+      "itemKeys": [
+        "$ref",
+        "id",
+        "sequenceNumber",
+        "type",
+        "text",
+        "shortText",
+        "alternativeText",
+        "shortAlternativeText",
+        "awayScore",
+        "homeScore",
+        "period",
+        "clock",
+        "scoringPlay",
+        "priority",
+        "scoreValue",
+        "modified",
+        "team",
+        "participants",
+        "probability",
+        "wallclock",
+        "teamParticipants",
+        "isPenalty",
+        "statYardage",
+        "drive",
+        "start",
+        "end",
+        "isTurnover"
+      ],
+      "startKeys": [
+        "down",
+        "distance",
+        "yardLine",
+        "yardsToEndzone",
+        "downDistanceText",
+        "shortDownDistanceText",
+        "possessionText",
+        "team"
+      ],
+      "endKeys": [
+        "down",
+        "distance",
+        "yardLine",
+        "yardsToEndzone",
+        "downDistanceText",
+        "shortDownDistanceText",
+        "possessionText",
+        "team"
+      ],
+      "coordLikeKeys": [
+        "clock",
+        "participants[0].position",
+        "wallclock",
+        "start.possessionText",
+        "end.possessionText"
+      ],
+      "pointAfter": null,
+      "wallclock": "2026-12-20T18:14:48Z"
+    },
+    "ngs_chart_pass_2026": {
+      "status": 200,
+      "ok": true,
+      "bytes": 18033,
+      "error": null,
+      "topKeys": [
+        "season",
+        "seasonType",
+        "week",
+        "teamId",
+        "type",
+        "count",
+        "offset",
+        "total",
+        "charts"
+      ],
+      "sampleKeys": [
+        "season",
+        "seasonType",
+        "week",
+        "gameId",
+        "teamId",
+        "esbId",
+        "position",
+        "playerNameSlug",
+        "playerName",
+        "firstName",
+        "lastName",
+        "headshot",
+        "type",
+        "timestamp",
+        "imageName",
+        "smallImg",
+        "mediumImg",
+        "largeImg",
+        "extraLargeImg",
+        "touchdowns"
+      ],
+      "sampleItem": {
+        "gameId": 2026121901,
+        "week": 15,
+        "season": 2026,
+        "playerName": "Sam Darnold",
+        "position": "QB",
+        "imageUrl": null
+      },
+      "sampleText": null
+    },
+    "ngs_chart_pass_2025": {
+      "status": 200,
+      "ok": true,
+      "bytes": 18005,
+      "error": null,
+      "topKeys": [
+        "season",
+        "seasonType",
+        "week",
+        "teamId",
+        "type",
+        "count",
+        "offset",
+        "total",
+        "charts"
+      ],
+      "sampleKeys": [
+        "season",
+        "seasonType",
+        "week",
+        "gameId",
+        "teamId",
+        "esbId",
+        "position",
+        "playerNameSlug",
+        "playerName",
+        "firstName",
+        "lastName",
+        "headshot",
+        "type",
+        "timestamp",
+        "imageName",
+        "smallImg",
+        "mediumImg",
+        "largeImg",
+        "extraLargeImg",
+        "touchdowns"
+      ],
+      "sampleItem": {
+        "gameId": 2026010413,
+        "week": 18,
+        "season": 2025,
+        "playerName": "Aaron Rodgers",
+        "position": "QB",
+        "imageUrl": null
+      },
+      "sampleText": null
+    },
+    "ngs_chart_route_2026": {
+      "status": 200,
+      "ok": true,
+      "bytes": 16607,
+      "error": null,
+      "topKeys": [
+        "season",
+        "seasonType",
+        "week",
+        "teamId",
+        "type",
+        "count",
+        "offset",
+        "total",
+        "charts"
+      ],
+      "sampleKeys": [
+        "season",
+        "seasonType",
+        "week",
+        "gameId",
+        "teamId",
+        "esbId",
+        "position",
+        "playerNameSlug",
+        "playerName",
+        "firstName",
+        "lastName",
+        "headshot",
+        "type",
+        "timestamp",
+        "imageName",
+        "smallImg",
+        "mediumImg",
+        "largeImg",
+        "extraLargeImg",
+        "touchdowns"
+      ],
+      "sampleItem": {
+        "gameId": 2026121901,
+        "week": 15,
+        "season": 2026,
+        "playerName": "Jaxon Smith-Njigba",
+        "position": "WR",
+        "imageUrl": null
+      },
+      "sampleText": null
+    },
+    "ngs_chart_carry_2026": {
+      "status": 200,
+      "ok": true,
+      "bytes": 16577,
+      "error": null,
+      "topKeys": [
+        "season",
+        "seasonType",
+        "week",
+        "teamId",
+        "type",
+        "count",
+        "offset",
+        "total",
+        "charts"
+      ],
+      "sampleKeys": [
+        "season",
+        "seasonType",
+        "week",
+        "gameId",
+        "teamId",
+        "esbId",
+        "position",
+        "playerNameSlug",
+        "playerName",
+        "firstName",
+        "lastName",
+        "headshot",
+        "type",
+        "timestamp",
+        "imageName",
+        "smallImg",
+        "mediumImg",
+        "largeImg",
+        "extraLargeImg",
+        "touchdowns"
+      ],
+      "sampleItem": {
+        "gameId": 2026121901,
+        "week": 15,
+        "season": 2026,
+        "playerName": "Zach Charbonnet",
+        "position": "RB",
+        "imageUrl": null
+      },
+      "sampleText": null
+    },
+    "ngs_statboard_passing_2026": {
+      "status": 200,
+      "ok": true,
+      "bytes": 44764,
+      "error": null,
+      "topKeys": [
+        "season",
+        "seasonType",
+        "filter",
+        "threshold",
+        "stats"
+      ],
+      "sampleKeys": [],
+      "sampleItem": null,
+      "sampleText": null
+    },
+    "ngs_prod_passing_2026": {
+      "status": 403,
+      "ok": false,
+      "bytes": 23,
+      "error": null,
+      "topKeys": [
+        "message"
+      ],
+      "sampleKeys": [],
+      "sampleItem": null,
+      "sampleText": null
+    },
+    "nfl_shield_current": {
+      "status": 401,
+      "ok": false,
+      "bytes": 434,
+      "error": null,
+      "topKeys": [],
+      "sampleText": "\n<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Strict//EN\"\n \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd\">\n<html>\n  <head>\n    <title>401 Unauthorized</title>\n  </head>\n  <body"
+    },
+    "nfl_v1_reroute": {
+      "status": 404,
+      "ok": false,
+      "bytes": 0,
+      "error": null,
+      "topKeys": [],
+      "sampleText": null
+    },
+    "fox_bifrost_nfl_scores": {
+      "status": 401,
+      "ok": false,
+      "bytes": 205,
+      "error": null,
+      "topKeys": [
+        "fault"
+      ],
+      "sampleText": null
+    },
+    "cbs_napi_nfl_scores": {
+      "status": 403,
+      "ok": false,
+      "bytes": 490,
+      "error": null,
+      "topKeys": [],
+      "sampleText": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>AccessDenied</Code><Message>User: arn:aws:iam::344193339475:user/fastly/fastly-s3-cdn-assets is not authorized to perform: s3:ListBucket on resource: \"arn:aws:s3:::i-aw"
+    },
+    "yahoo_shangrila_nfl": {
+      "status": 200,
+      "ok": true,
+      "bytes": 1125,
+      "error": null,
+      "topKeys": [
+        "data",
+        "extensions"
+      ],
+      "sampleText": null
+    }
+  }
+}
