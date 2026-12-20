@@ -1,5 +1,17 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-20 (the armed read of the prompt record, owner: "faster and cheaper journalism production") — the full-slate read: 181 of 403 recorded generations re-sent a prompt identical to the previous write of the same brief; READ ONLY, NOTHING CHANGED IN PRODUCTION
+
+**HEAD:** the docs commit that carries this entry (on `main`; no `src/**` change, no deploy) · **Branch:** main
+**Session doc:** outbox/journalism-cost-levers-2026-12-20.md (covering CC-CMD, found by content: `docs/CC-CMD-2026-12-19-journalism-cost-levers.md`, now PARTIAL).
+
+- **Read (Rule 73):** `field-archive` `SELECT` only and `GET /quality/prompt-records`, 2026-12-20 06:00Z to 06:30Z. n = 403 records, 94 briefs, 87 games, 2026-12-19 21:39:15 to 2026-12-20 05:48:13; first-pass prompts only (retry and judge prompts are not recorded).
+- **Found (lever 6, new):** 181 of 403 records (44.9%) re-sent a prompt with the same `prompt_sha` as the previous write of that brief: 525 of 1,230 proxy calls (42.7%), 1,136,935 of 2,486,643 first-pass characters (45.7%), 591,924 of 1,449,874 ms (40.8%). The cron's finished-game recaps: 164 of 164 with a previous write. Cause, tested: the dedup entry `brief:game:<id>` is written with `expirationTtl: 3600` (`src/index.js` ~L23673); 0 of 183 cron-site repeats came sooner than 3,600 s (minimum 3,622 s). The KV entries were not read, so expiry is inferred.
+- **Not answerable from the record:** the judge's share of input characters (no `judge_chars`, no `layers_fired`): 70.2% of a two-call brief's input if its second call is the judge, between 0 and about 53% of all input over the slate. Quality side of every lever: not measured.
+- **Verified:** `verify=pre-game-line` 105 of 105 (12-19) and 118 of 118 (12-20) `line-matches-row`; the `game-complete` site has its first row and the prompt hashes to its `prompt_sha` (n = 1). `wc-result` and `golf-round` still have 0 rows (STAGED, unblock as in `outbox/cc-session-2026-12-19-prompt-records.md`).
+- **Open, owner decisions:** lever 6's durable skip (Task 4 of the CC-CMD; the probe that `briefs.context_hash` equals the record's `game_hash` passed, 59 of 59); Task 1 (`layers_fired`, `answering_model`, tokens on `prompt_records`); a minimum interval for live regenerations; the voice register at the cron site.
+- **Found, not fixed:** `Repo guards` steps 62 and 95 and `Deploy RELAY Worker` steps 66 and 143 failed on `a9b60cfb` because `64641c75` put the name `live_check_records` into `src/journalism-quality.js` and `scripts/check-finish-table.mjs`, which `scripts/mutate-live-checks-feed.mjs` and the live-checks feed check count as unlisted. Another session's commit; the last green deploy this session read was run 50538956748.
+
 ## SESSION CLOSE-OUT — 2026-12-19 (the owner's "A1, b please") — ask A1, option (b): a per-sport finish table so the live check stops reading a live score or a season record as a final call, BUILT AND COMMITTED LOCALLY, PUSH HELD
 
 **HEAD:** `64641c759` plus the docs commit that carries this entry (local until the owner's push; `origin/main` was `061d0d5ca` at the last fetch, no file overlap) · **Branch:** main · `src/journalism-quality.js` (a `src/**` change, so the push will trigger a Worker deploy), `scripts/live-brief-served-read.mjs`, `scripts/check-finish-table.mjs`, `scripts/mutate-finish-table.mjs` (new), four harness anchors, one `deploy.yml` step.

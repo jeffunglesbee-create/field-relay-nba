@@ -67,7 +67,7 @@ Full detail and the lever list are in `docs/CC-CMD-2026-12-19-journalism-cost-le
 ## Open items, each with an unblock (Rule 74)
 
 1. **STAGED: the `wc-result`, `golf-round` and `game-complete` sites.** Blocked by: no job has run through them since the deploy. Unblocked by: a World Cup result, a golf round, a `/journalism/game-complete` call. Verify: `curl -s "https://field-relay-nba.jeffunglesbee.workers.dev/quality/prompt-records?site=game-complete&limit=1" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);console.assert(j.coverage.rows>=1,j.coverage)})'`.
-2. **Armed (trigger `trig_016Co9XcwBzEZ8cLCWRJ6bEA`, 2026-12-20 06:00Z):** the full-slate read of `docs/CC-CMD-2026-12-19-journalism-cost-levers.md`, Task 2, and its outbox artifact.
+2. **DONE 2026-12-20 06:30Z** (trigger `trig_016Co9XcwBzEZ8cLCWRJ6bEA` fired): the full-slate read of `docs/CC-CMD-2026-12-19-journalism-cost-levers.md`, Tasks 2 and 3, is `outbox/journalism-cost-levers-2026-12-20.md`.
 3. **Owner decision:** the record's `layers_fired`, `answering_model` and token counts (`docs/CC-CMD-2026-12-19-journalism-cost-levers.md`, Task 1): a column added to a production table.
 4. **Owner decision (unchanged from earlier in the session):** whether "both pre game brief types" meant another type than `pre_game_overwritten`, whose rows all hold post-game text (`docs/CC-CMD-2026-12-17-debrief-pre-game-line-takes-newest-brief-of-any-type.md`, section "Prompt record"). Also unchanged and not built: adding or dropping `voiceRegisterFor` at the cron site.
 5. **Not touched, noted:** NHL games have two `briefs` rows each (`game_recap_nhl_nhl:2026020567` from the consumer and `game_recap_nhl_2026020567` from the completion path); not investigated here.

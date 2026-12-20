@@ -1,6 +1,6 @@
 # CC-CMD — faster, cheaper journalism: measure the levers from the prompt record, then rank them (nothing changes in production until the owner rules)
 
-**Status:** OPEN — filed 2026-12-19 from the owner's "Analysis: we'll want the options that lead to faster, cheaper journalism" and the clarification "The faster and cheaper refers to the journalism production not the backend build". The instrument exists (`f84f0b6a`, deployed 2026-12-19 21:37Z; `GET /quality/prompt-records`); the first read is n = 6 and ranks nothing. Task 1 needs an owner decision (a column added to a production table). Tasks 2 and 3 are unblocked once a full slate has been recorded: an evening read is armed for 2026-12-20 06:00Z. BUILD-ON-A: searched `docs/CC-CMD-*.md` by content (`voice judge`, `voiceRegisterFor`, `proxy call`, `journalism cost`); the CC-CMDs that own the judge and the pricing are named in "Rulings that stand" and nothing here undoes them.
+**Status:** PARTIAL — Tasks 2 and 3 done 2026-12-20 (`outbox/journalism-cost-levers-2026-12-20.md`, n = 403 records; it found lever 6, identical-prompt regeneration after the one-hour dedup entry expires: 181 of 403 records, 525 of 1,230 proxy calls); Tasks 1 and 4 wait for the owner. Filed 2026-12-19 from the owner's "Analysis: we'll want the options that lead to faster, cheaper journalism" and the clarification "The faster and cheaper refers to the journalism production not the backend build". The instrument exists (`f84f0b6a`, deployed 2026-12-19 21:37Z; `GET /quality/prompt-records`); the first read is n = 6 and ranks nothing. Task 1 needs an owner decision (a column added to a production table). Tasks 2 and 3 ran on the full slate of 2026-12-19 evening (the read armed for 2026-12-20 06:00Z). BUILD-ON-A: searched `docs/CC-CMD-*.md` by content (`voice judge`, `voiceRegisterFor`, `proxy call`, `journalism cost`); the CC-CMDs that own the judge and the pricing are named in "Rulings that stand" and nothing here undoes them.
 
 ## Why this is a CC-CMD (Rule 87.4)
 
@@ -36,6 +36,7 @@ curl -s "https://field-relay-nba.jeffunglesbee.workers.dev/quality/prompt-record
 3. **Regenerations per live game.** Known: the cron's `gameHash` changes with status, period and score (`computeLiveGameHash`), so each change is a full job. Open: how many per game per evening, from the record's rows per `brief_id`. A minimum interval per game is a freshness decision, not an engineering one.
 4. **The static share of each prompt** (82% to 91% so far). Known: the cron per-game prompt carries style rules and no voice register, `nhl-final` carries the register. Open: what the register buys at the cron site (earlier measurement: CBB's register is 13,628 characters against 7,687 for soccer, and no CBB recap exists in the window).
 5. **Which model answers.** Open: not recorded. A provider-side cache for a stable prefix can only be judged once the answering model and the proxy's response fields are known.
+6. **A finished game regenerated from an identical prompt (found by the 2026-12-20 read).** Known: the dedup entry `brief:game:<id>` is written with `expirationTtl: 3600` (`src/index.js` ~L23673) and both the cron and the consumer skip only while it lives; 181 of 403 records re-sent a prompt with the same `prompt_sha` as the previous write of that brief, 164 of 164 for the cron's recaps with a previous write, and no cron-site repeat came sooner than 3,622 s. Open: whether a later sample ever beat the one it replaced (only the last text and score are kept). A durable check against `briefs.context_hash` is an owner decision (Task 4).
 
 ## Rulings that stand (read before touching any lever)
 
@@ -47,13 +48,15 @@ curl -s "https://field-relay-nba.jeffunglesbee.workers.dev/quality/prompt-record
 ## Tasks
 
 1. **Owner decision, then build:** extend the record with `layers_fired` (from `runQualityChain`'s result), `answering_model` (the proxy's `X-FIELD-Model` header) and any token counts the proxy response carries. It is a column added to `prompt_records` on `field-archive` (a production DDL change on an insert-only table), so it waits for the owner's yes. Probe first: read what `callProxy` can return today without changing its type.
-2. **Read a full slate** (after 2026-12-20 06:00Z, `recorded_at >= '2026-12-19 21:38:00'`, `field-archive`, `SELECT` only):
+2. **DONE 2026-12-20: read a full slate** (after 2026-12-20 06:00Z, `recorded_at >= '2026-12-19 21:38:00'`, `field-archive`, `SELECT` only):
    ```
    SELECT site, sport, brief_type, COUNT(*) n, ROUND(AVG(prompt_chars)) chars, ROUND(AVG(proxy_calls),2) calls, ROUND(AVG(elapsed_ms)) ms FROM prompt_records GROUP BY site, sport, brief_type ORDER BY n DESC;
    SELECT proxy_calls, COUNT(*) FROM prompt_records GROUP BY proxy_calls ORDER BY proxy_calls;
    SELECT brief_id, COUNT(*) writes FROM prompt_records GROUP BY brief_id HAVING writes > 1 ORDER BY writes DESC LIMIT 20;
    ```
-3. **Write `outbox/journalism-cost-levers-<date>.md`:** one table per lever with the measured size and its denominator, the quality side named for each, and the owner's decision list. Each figure carries its n (Rule 91). Characters and calls only unless the owner supplies a price.
+3. **DONE 2026-12-20: write `outbox/journalism-cost-levers-<date>.md`:** one table per lever with the measured size and its denominator, the quality side named for each, and the owner's decision list. Each figure carries its n (Rule 91). Characters and calls only unless the owner supplies a price.
+
+4. **Owner decision, then build: skip an unchanged finished game for good.** Today both the cron enqueue (`src/index.js` ~L10181) and the consumer (~L23554) dedup on KV `brief:game:<id>`, which expires after 3,600 s, so a finished game is regenerated from an identical prompt about hourly. The fix to price is a second check against `briefs.context_hash` (the column already holds the hash) in the cron enqueue, for a final game only, kept inside Rule 5 (a failed read falls through to the current behaviour). Probe (run 2026-12-20, passed): `briefs.context_hash` equals the record's `game_hash` for the latest record of each of the 59 cron recap briefs, 59 of 59; rerun it at build time, since a mismatch means the column is not the same hash and the fix is not this one. Mutation first (Rule 90): a harness that makes the check pass on a different hash must fail. Done when a second slate's records show 0 same-prompt repeats for `game_recap` at `cron-game` (query in the artifact's "Reproduce" section), with the quality side stated: the stored text and `quality_score` of those briefs before and after. Waits for the owner's ruling on lever 6.
 
 ## Done condition (Rule 89, an artifact)
 
