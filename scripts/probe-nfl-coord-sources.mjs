@@ -20,7 +20,7 @@ async function fetchJson(url, headers = ngsHeaders) {
     const res = await fetch(url, { headers, signal: ctl.signal });
     const text = await res.text();
     let json = null;
-    try { json = JSON.parse(text); } catch {}
+    try { json = JSON.parse(text); } catch { /* catch-ok: the body may not be JSON; json stays null and the first 220 characters come back as sample */ }
     return { url, status: res.status, ok: res.ok, bytes: text.length, json, sample: json ? null : text.slice(0, 220) };
   } catch (err) {
     return { url, status: null, ok: false, error: String(err?.message || err) };
