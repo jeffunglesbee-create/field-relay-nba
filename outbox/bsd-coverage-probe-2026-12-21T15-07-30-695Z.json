@@ -1,0 +1,137 @@
+{
+  "capturedAt": "2026-12-21T15:07:30.695Z",
+  "endpoint": "/api/v2/coverage/",
+  "q1_tokenFree": {
+    "answer": true,
+    "noTokenStatus": 200,
+    "withTokenStatus": 200
+  },
+  "coverage": [
+    {
+      "sport": "football",
+      "name": "Football",
+      "status": "in_season",
+      "events_next_7d": 168,
+      "events_next_30d": 1246,
+      "events_last_7d": 498,
+      "priced_next_7d": 119,
+      "live_now": 0,
+      "next_event_at": "2026-12-21T17:00:00+00:00",
+      "last_event_at": "2026-12-21T15:00:00+00:00",
+      "docs_url": "/docs/football/",
+      "_state": "priced"
+    },
+    {
+      "sport": "tennis",
+      "name": "Tennis",
+      "status": "in_season",
+      "events_next_7d": 48,
+      "events_next_30d": 48,
+      "events_last_7d": 946,
+      "priced_next_7d": 0,
+      "live_now": 7,
+      "next_event_at": "2026-12-21T15:30:00+00:00",
+      "last_event_at": "2026-12-21T15:00:00+00:00",
+      "docs_url": "/docs/tennis/",
+      "_state": "in-season-unpriced"
+    },
+    {
+      "sport": "basketball",
+      "name": "Basketball",
+      "status": "in_season",
+      "events_next_7d": 116,
+      "events_next_30d": 514,
+      "events_last_7d": 139,
+      "priced_next_7d": 63,
+      "live_now": 0,
+      "next_event_at": "2026-12-22T00:00:00+00:00",
+      "last_event_at": "2026-12-21T03:00:00+00:00",
+      "docs_url": "/docs/basketball/",
+      "_state": "priced"
+    },
+    {
+      "sport": "hockey",
+      "name": "Hockey",
+      "status": "in_season",
+      "events_next_7d": 152,
+      "events_next_30d": 830,
+      "events_last_7d": 224,
+      "priced_next_7d": 74,
+      "live_now": 1,
+      "next_event_at": "2026-12-21T16:00:00+00:00",
+      "last_event_at": "2026-12-21T12:30:00+00:00",
+      "docs_url": "/docs/hockey/",
+      "_state": "priced"
+    },
+    {
+      "sport": "darts",
+      "name": "Darts",
+      "status": "in_season",
+      "events_next_7d": 24,
+      "events_next_30d": 24,
+      "events_last_7d": 141,
+      "priced_next_7d": 24,
+      "live_now": 1,
+      "next_event_at": "2026-12-21T15:45:00+00:00",
+      "last_event_at": "2026-12-21T14:45:00+00:00",
+      "docs_url": "/docs/darts/",
+      "_state": "priced"
+    },
+    {
+      "sport": "csgo",
+      "name": "CS2",
+      "status": "off_season",
+      "events_next_7d": 0,
+      "events_next_30d": 0,
+      "events_last_7d": 0,
+      "priced_next_7d": 0,
+      "live_now": 0,
+      "next_event_at": null,
+      "last_event_at": "2026-11-16T11:09:00+00:00",
+      "docs_url": "/docs/csgo/",
+      "_state": "not-in-season"
+    },
+    {
+      "sport": "horseracing",
+      "name": "Horse Racing",
+      "status": "in_season",
+      "events_next_7d": 96,
+      "events_next_30d": 100,
+      "events_last_7d": 910,
+      "priced_next_7d": 96,
+      "live_now": 0,
+      "next_event_at": "2026-12-21T15:10:00+00:00",
+      "last_event_at": "2026-12-21T15:00:00+00:00",
+      "docs_url": "/docs/horseracing/",
+      "_state": "priced"
+    }
+  ],
+  "q2_perLeagueSeason": {
+    "answer": "YES — a current-season flag exists upstream",
+    "leagueId": 1,
+    "season": {
+      "status": 200,
+      "evidence": {
+        "kind": "object",
+        "keys": [
+          "league_id",
+          "season"
+        ],
+        "flags": [],
+        "hasCurrentFlag": false
+      }
+    },
+    "seasons": {
+      "status": 200,
+      "evidence": {
+        "kind": "list",
+        "count": 35,
+        "flags": [
+          "is_current"
+        ],
+        "hasCurrentFlag": true
+      }
+    }
+  },
+  "coverageNote": "Coverage is per SPORT, not per competition. It says football is in season; it does not say the EFL Two is."
+}
