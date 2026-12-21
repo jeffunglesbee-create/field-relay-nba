@@ -1371,7 +1371,8 @@ export function finalityAgreement(text, isFinal, sport) {
 //   2. A RECORD CLAIM (findings G3, G4, premise P5). "improved to 12-15", "fell to 14-13 overall": a record moved
 //      to by a result. P5 (2026-12-20) found the context's record at final is the POST-game record, so the record
 //      a recap claims must be one the context already holds, not the context's plus the result. A claimed record the
-//      context does not hold is a hit (`record-claim-not-in-context`). STAGED, not wired: see recordClaimHits.
+//      context does not hold is a hit (`record-claim-not-in-context`). WIRED 2026-12-21 (owner: "Option 1"): runQualityChain reads it
+//      for a FINAL game (opts.checkFinalRecord), takes one retry, and never refuses; see recordClaimHits and recordRetryPrompt.
 //
 // WHAT THIS IS NOT. It is not a reading of every number in a brief: a quarter claim with no score bound to it is not
 // judged, and neither is a claim about a quarter still in progress. Each abstention is a status on the claim, so a
@@ -1513,7 +1514,7 @@ export function judgeQuarterClaims(text, ctx) {
   return { hits: counts.mismatch ? [QUARTER_HIT] : [], claims: out, counts, teams };
 }
 
-// ── 2. the record claim (STAGED) ─────────────────────────────────────────────────────────────────────────────
+// ── 2. the record claim (WIRED) ─────────────────────────────────────────────────────────────────────────────
 
 // "improved to 12-15", "fell to 14-13", "improved its home record to 13-1", "dropped to 4-6". A series record, a
 // last-N record and a streak are other windows and are not read.
@@ -1526,9 +1527,10 @@ const OTHER_WINDOW = /\b(?:series|(?:last|past|previous|prior)\s+(?:\d+|one|two|
  * status per claim: 'ok', 'not-in-context', 'other-window' (a series, last-N or streak record), 'no-context' (no
  * records, or the game is not final).
  *
- * STAGED (Rule 63/74): called by the check, not by the write path. Unblock: the owner's ruling on what a refused
- * FINAL recap leaves served and where the check's decision is recorded (the live-check record holds live-brief checks only);
- * see outbox/cc-session-2026-12-20-a9-claim-arithmetic-relay.md.
+ * WIRED 2026-12-21: runQualityChain calls it for a FINAL game when the caller opts in (opts.checkFinalRecord). The owner's rulings
+ * ("A9#1 no. A9#2 new table", then "Option 1"): a refused final recap may not leave the live brief served, so a hit takes ONE
+ * retry and is never refused; a retry that repeats the hit leaves the first draft served as before; the decision is recorded in
+ * its own table (src/final-recap-check.js). See outbox/cc-session-2026-12-20-a9-claim-arithmetic-relay.md.
  */
 export function recordClaimHits(text, ctx) {
   const t = String(text || '');
@@ -1549,6 +1551,26 @@ export function recordClaimHits(text, ctx) {
   const counts = { claims: claims.length, ok: 0, 'not-in-context': 0, 'other-window': 0, 'no-context': 0 };
   for (const c of claims) counts[c.status]++;
   return { hits: counts['not-in-context'] ? [RECORD_HIT] : [], claims, counts };
+}
+
+/**
+ * The one retry the final-recap record check makes (ask A9, option 1): the prompt, then each claimed record the game data does
+ * not hold, named with the records it does hold. P5 (measured 2026-12-20, and again 2026-12-21 on seven teams against ESPN's own
+ * results): at final the records in the game data are the post-game ones, so the paragraph says so. Every fact in it came out of
+ * the prompt itself. A check with no such claim leaves the prompt unchanged.
+ */
+export function recordRetryPrompt(prompt, text, check, ctx) {
+  const bad = ((check && check.claims) || []).filter((c) => c.status === 'not-in-context');
+  if (!bad.length) return prompt;
+  const teams = ctx && ctx.teams ? [ctx.teams.away, ctx.teams.home] : [];
+  const held = teams.filter((t) => t.records.length).map((t) => `${t.name} ${t.records.join(', ')}`).join('; ');
+  const named = [...new Set(bad.map((c) => `"${c.phrase}"`))].join(' and ');
+  return prompt + '\n\n' +
+    `RECORD — CRITICAL: your draft says ${named}, which ${bad.length === 1 ? 'is' : 'are'} not ${bad.length === 1 ? 'a record' : 'records'} the game data holds. ` +
+    `The records in the game data are the records AFTER this game: this game's result is already counted in them. ` +
+    `The game data holds ${held || 'no records'}. State each record exactly as the game data gives it, or leave the record out; ` +
+    `do not add this game's result to a record again.` +
+    '\n\nRewrite the whole brief with the record corrected.';
 }
 
 // ── Ask A1: a live brief that still reads wrong after one retry is not stored ───────────────────────────────
@@ -2549,6 +2571,43 @@ export async function runQualityChain(prompt, initialText, callProxy, opts = {})
     }
   }
 
+  // A9 option 1 (CC-CMD-2026-08-23-finality-dimension; owner 2026-12-21: "A9#1 no. A9#2 new table", then "Option 1"): a FINAL
+  // game's recap whose "improved/fell to W-L" claim names a record its prompt's game data does not hold gets ONE retry naming it.
+  // A retry that clears the claim (and introduces no banned phrase) replaces the draft; a retry that does not, or that returns nothing
+  // usable, leaves the draft served exactly as it was. Nothing is refused: a refused final recap would leave the live brief
+  // served as the game's brief (A9#1). The decision is returned for the caller to record (src/final-recap-check.js). Opt-in
+  // (`opts.checkFinalRecord`) and only for a game the caller says IS over (`game.finalizedAt === true`, which gameFromBriefJob
+  // sets from ESPN's completed flag): the live gate above is A1's and the two never both run. The retry does not spend
+  // `maxRetries`, and its text is not re-read by the layers above it, like every other layer's.
+  let final_check = null;
+  if (opts.checkFinalRecord === true && game && game.finalizedAt === true) {
+    const clean = typeof opts.liveClean === 'function' ? opts.liveClean : (s) => s;
+    const recCtx = parsePromptContext(prompt);
+    const first = recordClaimHits(clean(text), recCtx);
+    final_check = { first: first.hits, final: first.hits, counts: first.counts,
+                    claims: first.claims.map(({ phrase, record, status }) => ({ phrase, record, status })),
+                    banned: [], retried: false, accepted_retry: false, kept_draft: false, candidate: null, draft: text };
+    if (first.hits.length) {
+      const retried = await callProxy(recordRetryPrompt(prompt, clean(text), first, recCtx));
+      if (retried && retried.length > 30) {
+        const candidate = retried.trim();
+        const second = recordClaimHits(clean(candidate), recCtx);
+        // A banned phrase the retry INTRODUCES is a reason to keep the draft; one the draft already held is not (a stored recap can
+        // carry "to overcome" through every earlier layer, and a retry that fixes the record and keeps that phrase is no worse).
+        const draftBanned = hasCliche(clean(text));
+        const introduced = hasCliche(clean(candidate)).filter((b) => !draftBanned.includes(b));
+        final_check.retried = true;
+        final_check.candidate = candidate;
+        final_check.banned = introduced;
+        final_check.final = introduced.length ? [...second.hits, 'banned-phrase'] : second.hits;
+        if (final_check.final.length === 0) { text = candidate; retries++; layers_fired.push('A9r'); final_check.accepted_retry = true; }
+        else final_check.kept_draft = true;
+      } else {
+        final_check.kept_draft = true;   // no usable retry: the draft still carries the claim and stays served
+      }
+    }
+  }
+
   const finalScore = await scoreProse(text, { sport, game, matchupNote });
   return {
     text,
@@ -2557,6 +2616,7 @@ export async function runQualityChain(prompt, initialText, callProxy, opts = {})
     layers_fired,
     ms: Date.now() - t0,
     ...(live_check ? { live_check } : {}),
+    ...(final_check ? { final_check } : {}),
   };
 }
 

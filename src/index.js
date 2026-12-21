@@ -13,6 +13,7 @@ import { buildGameLine, buildGameLineParts, computeLiveGameHash } from './game-l
 import { writeFigureWindowRecord, readFigureWindowRecords } from './figure-window.js';
 import { writePromptRecord, readPromptRecords } from './prompt-record.js';
 import { writeLiveCheckRecord, readLiveCheckRecords } from './live-refusal.js';
+import { writeFinalRecapCheckRecord } from './final-recap-check.js';
 import { briefRowDate, archiveGameDay } from './brief-date.js';
 import { soccerTableFact, tableReader } from './soccer-table.js';
 import { chunk as pgChunk, buildPreGameBatchPrompt, parsePreGameBatch, validatePreGameBrief } from './pre-game-batch.js';
@@ -23653,6 +23654,10 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
               // stored text, so the text judged is the text that would be stored.
               refuseLive: true,
               liveClean: stripMarkdown,
+              // A9 option 1 (owner 2026-12-21): for a FINISHED game (job.isFinal === true) the chain reads the recap's "improved/fell
+              // to W-L" claims against the records its own prompt carried and takes one retry on a claim the prompt does not hold.
+              // Nothing is refused; a retry that does not clear the claim leaves the draft served. The decision is recorded below.
+              checkFinalRecord: true,
             });
             // A1: the check's decision is recorded (insert-only, its own try/catch), and a brief that
             // still fails after its one retry is NOT stored. Both writes below are skipped, so the
@@ -23793,6 +23798,35 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
                       }), { expirationTtl: 7 * 86400 });
                     }
                   } catch (_) { /* telemetry write must never itself break delivery */ }
+                }
+                // A9 option 1 (owner 2026-12-21: "A9#1 no. A9#2 new table", then "Option 1"): the final-recap record check's decision, one
+                // INSERT-only row into its own table (src/final-recap-check.js), after the briefs row it describes, with its own try/catch
+                // and its own telemetry key. It changes no brief, score or stamp, and a failure here is logged and touches nothing above.
+                const _fc = qResult.final_check || null;
+                const _fcBriefId = `${_jobBriefType}_${String(job.sport || '').toLowerCase()}_${job.eventId}`;
+                if (_fc) {
+                  try {
+                    await writeFinalRecapCheckRecord(env, {
+                      date: briefDate,
+                      briefId: _fcBriefId,
+                      gameId: String(job.eventId),
+                      sport: canonicalizeBriefSport(job.sport) || null,
+                      site: job.promptSite || null,
+                      jobId: job.jobId || null,
+                      cycleId: job.cycleId || null,
+                      gameHash: job.gameHash || null,
+                      finalCheck: _fc,
+                    });
+                  } catch (e) {
+                    console.error("[JOURNALISM-QUEUE] final-recap check record failed:", e.message);
+                    try {
+                      if (env.FIELD_JOURNALISM) {
+                        await env.FIELD_JOURNALISM.put('journalism:last-final-recap-check-error', JSON.stringify({
+                          ts: new Date().toISOString(), eventId: String(job.eventId), error: e.message,
+                        }), { expirationTtl: 7 * 86400 });
+                      }
+                    } catch (_) { /* telemetry write must never itself break delivery */ }
+                  }
                 }
                 // The prompt record (src/prompt-record.js; owner 2026-12-19, "build the prompt records"): the FIRST-PASS
                 // prompt this job sent, its site, and what the brief cost to make. INSERT-only, its own try/catch, its

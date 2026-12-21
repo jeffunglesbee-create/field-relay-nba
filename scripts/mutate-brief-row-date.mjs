@@ -74,6 +74,7 @@ const MUTANTS = [
   M(IX, 'the consumer skips the module', 'const _briefRowDay = briefRowDate(job, briefDate);', 'const _briefRowDay = briefDate;'),
   M(IX, 'the import of the brief-date module is dropped', "import { briefRowDate, archiveGameDay } from './brief-date.js';\n", ''),
   M(IX, 'the figure-window record is moved to the row day', 'briefId: `${_jobBriefType}_${String(job.sport || \'\').toLowerCase()}_${job.eventId}`,\n                    date: briefDate,', 'briefId: `${_jobBriefType}_${String(job.sport || \'\').toLowerCase()}_${job.eventId}`,\n                    date: _briefRowDay,'),
+  M(IX, 'the final-recap record is moved to the row day', 'date: briefDate,\n                      briefId: _fcBriefId,', 'date: _briefRowDay,\n                      briefId: _fcBriefId,'),
   M(IX, 'the prompt record is moved to the row day', 'briefId: _promptBriefId,\n                    date: briefDate,', 'briefId: _promptBriefId,\n                    date: _briefRowDay,'),
   M(IX, 'the upsert rewrites date on conflict', "scoring_version = excluded.scoring_version,\n                     source = CASE WHEN briefs.source = 'completion-trigger' THEN briefs.source ELSE excluded.source END`", "scoring_version = excluded.scoring_version,\n                     date = excluded.date,\n                     source = CASE WHEN briefs.source = 'completion-trigger' THEN briefs.source ELSE excluded.source END`"),
   M(IX, 'the WC26 site stops sending gameDay', '                gameDay: _wcGameDay,\n', ''),

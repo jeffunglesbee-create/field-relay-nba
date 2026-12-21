@@ -1467,14 +1467,28 @@ jobs:
       # quarters" score in a LIVE brief must be the running total of the quarter scores the prompt listed; a mismatch
       # joins the A1 hits and takes the same one retry (the Wizards brief said 117-114 where the quarters add up to
       # 90-91). The check reads eleven verbatim stored briefs against ESPN's own linescores, five stored prompts, and
-      # the real chain with a scripted proxy; the record rule ("improved to", "fell to") is built and proven but STAGED
-      # (not in the write path, unblock criteria in outbox/cc-session-2026-12-20-a9-claim-arithmetic-relay.md). The
-      # second command breaks each rule on purpose and every break must turn the check red.
+      # the real chain with a scripted proxy; the record rule ("improved to", "fell to") is read only for a FINAL game
+      # and is checked by the next step (owner ruling 2026-12-21, "Option 1"). The second command breaks each rule on
+      # purpose and every break must turn the check red.
       - name: a quarter score a live brief names is the running score of the quarters the prompt listed
         if: always()
         run: |
           node scripts/check-claim-arithmetic-a9.mjs
           node scripts/mutate-claim-arithmetic-a9.mjs
+
+      # Ask A9, the record rule, for a FINAL game (owner rulings 2026-12-21: "A9#1 no. A9#2 new table", then "Option 1").
+      # A final recap that says a team "improved to" / "fell to" a record the prompt's game data does not hold (the
+      # data holds the records AFTER the game, so adding this game's result again is a wrong record) takes ONE retry
+      # naming the claim; a retry that clears it replaces the draft; a repeat leaves the first draft served exactly as
+      # before, flagged. Nothing is refused. Every decision is one row of final_recap_check_records on ARCHIVE_DB
+      # (src/final-recap-check.js). The check reads twenty verbatim stored final recaps (five that hit), the real chain
+      # with a scripted proxy, the recorder against a recording D1, and the consumer's block cut out of src/index.js
+      # and executed; the second command breaks each rule on purpose and every break must turn the check red.
+      - name: a final recap that adds this game's result to a record again takes one retry and is never refused
+        if: always()
+        run: |
+          node scripts/check-final-recap-record.mjs
+          node scripts/mutate-final-recap-record.mjs
 
       # briefs.scoring_version names the scorer that graded a row. Three writers
       # stamp it on INSERT and all three are ON CONFLICT DO UPDATE that rewrote

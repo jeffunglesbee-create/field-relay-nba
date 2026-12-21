@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Ask A9 (CC-CMD-2026-08-23-finality-dimension): the arithmetic a brief's own claims must pass against the facts its
 // prompt carried. WIRED: a "through N quarters" score against the quarter scores (live games, the A1 gate).
-// STAGED: a record a recap says a team moved to, against the final context's records (recordClaimHits).
+// WIRED (2026-12-21, owner: "Option 1"): a record a recap says a team moved to, against the final context's records (recordClaimHits),
+// in runQualityChain's final-recap block with one retry and no refusal; its own checks are scripts/check-final-recap-record.mjs.
 //
 // WHAT THIS RUNS, and how each part is run:
 //   1. parsePromptContext over the Status and Game data lines of FIVE REAL STORED PROMPTS (prompt records of
@@ -341,11 +342,14 @@ console.log('\n[7] the source');
 check('the two hit names are the strings the record stores (first_hits and final_hits carry them verbatim)', QUARTER_HIT === 'quarter-claim-mismatch' && RECORD_HIT === 'record-claim-not-in-context', `${QUARTER_HIT} / ${RECORD_HIT}`);
 check('the quarter hit name is documented in CONTRACTS.md beside the other detector names', contractsSrc.includes(QUARTER_HIT) && /`calls-a-live-game-final`, `contradicts-itself`, `banned-phrase`, `quarter-claim-mismatch`/.test(contractsSrc), 'CONTRACTS.md first_hits line');
 const callersOfRecord = (qualitySrc.match(/\brecordClaimHits\(/g) || []).length;
-check('recordClaimHits is STAGED: defined here, called nowhere in the write path (src/journalism-quality.js has one definition, src/index.js none)', callersOfRecord === 1 && !/recordClaimHits/.test(indexSrc), `occurrences in journalism-quality.js: ${callersOfRecord}`);
-check('recordClaimHits carries its STAGED tag and the unblock it waits on', /STAGED \(Rule 63\/74\)[\s\S]{0,600}ruling on what a refused/.test(qualitySrc));
+const finalBlock = qualitySrc.slice(qualitySrc.indexOf('opts.checkFinalRecord === true'), qualitySrc.indexOf('scoreProse(', qualitySrc.indexOf('opts.checkFinalRecord === true')));
+const liveBlock = qualitySrc.slice(qualitySrc.indexOf('opts.refuseLive === true'), qualitySrc.indexOf('opts.checkFinalRecord === true'));
+const liveFn = (/export function liveBriefHits[\s\S]*?\n}\n/.exec(qualitySrc) || [''])[0];
+check('recordClaimHits is WIRED for final recaps only: defined once, called twice in the checkFinalRecord block, not in the live (A1) block, not in liveBriefHits, not in src/index.js', callersOfRecord === 3 && (finalBlock.match(/\brecordClaimHits\(/g) || []).length === 2 && finalBlock.length > 200 && liveBlock.length > 200 && !/recordClaimHits/.test(liveBlock) && liveFn.length > 100 && !/recordClaimHits/.test(liveFn) && !/recordClaimHits/.test(indexSrc), `occurrences in journalism-quality.js: ${callersOfRecord}; final block ${finalBlock.length} chars, live block ${liveBlock.length} chars`);
+check('recordClaimHits carries its WIRED note (the owner ruling, one retry, no refusal) and no STAGED tag', /WIRED 2026-12-21: runQualityChain calls it for a FINAL game[\s\S]{0,700}never refused/.test(qualitySrc) && !/the record claim \(STAGED\)/.test(qualitySrc) && !/STAGED \(Rule 63\/74\)[\s\S]{0,600}ruling on what a refused/.test(qualitySrc));
 check('the chain passes the prompt context to BOTH judgements (the first and the retried text)', /liveBriefHits\(text, clean, sport, claimCtx\)/.test(qualitySrc) && /liveBriefHits\(candidate, clean, sport, claimCtx\)/.test(qualitySrc));
 check('the scoring is unchanged: scoreProse does not call the claim functions', !/judgeQuarterClaims|parsePromptContext/.test((/export async function scoreProse[\s\S]*?\n}\n/.exec(qualitySrc) || [''])[0]));
 
-console.log(`\ncoverage: ${nRows} verbatim stored briefs (${nRowsJudged} with a score the detector judged), ${nClaims} "through N quarters" claims of which ${nJudged} judged and ${nHit} hit, against ESPN linescores; ${fxPrompts.rows.length} stored prompts parsed; 1 stored recap for the record rule (staged); the chain with a scripted proxy. A sample of the corpus, not a rate.`);
+console.log(`\ncoverage: ${nRows} verbatim stored briefs (${nRowsJudged} with a score the detector judged), ${nClaims} "through N quarters" claims of which ${nJudged} judged and ${nHit} hit, against ESPN linescores; ${fxPrompts.rows.length} stored prompts parsed; 1 stored recap for the record rule (wired; its own 20-recap check is scripts/check-final-recap-record.mjs); the chain with a scripted proxy. A sample of the corpus, not a rate.`);
 if (fail) { console.log(`\n${fail} failed, ${passed} passed`); process.exit(1); }
 console.log(`ok ${passed} assertions`);

@@ -106,7 +106,7 @@ const MUTANTS = [
   M('q', 'the chain passes no context to either judgement', `const claimCtx = parsePromptContext(prompt);`, `const claimCtx = null;`),
   M('q', 'the first judgement of the chain is read without the context', `const first = liveBriefHits(text, clean, sport, claimCtx);`, `const first = liveBriefHits(text, clean, sport);`),
   M('q', 'the retried text is accepted without the context (it may repeat the mistake)', `const second = liveBriefHits(candidate, clean, sport, claimCtx);`, `const second = liveBriefHits(candidate, clean, sport);`),
-  M('q', 'the record rule is wired into the write path (it is STAGED)', `const claimCtx = parsePromptContext(prompt);`, `const claimCtx = parsePromptContext(prompt); recordClaimHits(text, claimCtx);`),
+  M('q', 'the record rule leaks into the live (A1) path (it reads final recaps only)', `const claimCtx = parsePromptContext(prompt);`, `const claimCtx = parsePromptContext(prompt); recordClaimHits(text, claimCtx);`),
   M('q', 'the scoring reads the quarter claim (the scoring era is unchanged)', `export async function scoreProse(text, opts = {}) {`, `export async function scoreProse(text, opts = {}) { judgeQuarterClaims(text, null);`),
   // ── the record rule (staged) ──
   M('q', '"fell to" is no longer a record claim', RCLAIM, RCLAIM.replace('|fell|falls|falling|', '|')),

@@ -15,7 +15,7 @@
 // ("Decision 1, option 2"): GameDO sends it no start, only the UTC day of the final transition, so the route asks the archive
 // for the game's start by its ESPN id (src/brief-date.js archiveGameDay) and sends the Eastern day of it, or null when the
 // archive has none (NHL: the archive row GameDO writes carries no start_time) or its rows disagree. A job without `gameDay`
-// keeps the UTC enqueue day, as every job did. The figure-window and prompt records
+// keeps the UTC enqueue day, as every job did. The figure-window, prompt and (from 2026-12-21) final-recap records
 // keep the UTC enqueue day (the laboratory reads /quality/figure-window "for ONE UTC date"), so `date: briefDate,` stays.
 //
 // WHAT THIS CHECKS, by running the code and not by reading it (Rule 89):
@@ -228,7 +228,7 @@ const BD_LINE = "const briefDate = new Date(job.enqueuedAt || Date.now()).toISOS
 ok('the consumer still names the UTC enqueue day once', count(indexText, BD_LINE) === 1);
 ok('the consumer asks the module for the briefs row date, from the job and the enqueue day', count(indexText, 'const _briefRowDay = briefRowDate(job, briefDate);') === 1);
 ok("the briefs INSERT binds the module's answer in the date position", /`\$\{_jobBriefType\}_\$\{String\(job\.sport \|\| ''\)\.toLowerCase\(\)\}_\$\{job\.eventId\}`,\s+_briefRowDay,\s+_jobBriefType,/.test(indexText));
-eq('the figure-window and prompt records keep the UTC enqueue day', count(indexText, 'date: briefDate,'), 2);
+eq('the figure-window, prompt and final-recap records keep the UTC enqueue day', count(indexText, 'date: briefDate,'), 3);
 eq('no record is bound to the briefs row date', count(indexText, 'date: _briefRowDay'), 0);
 {
   const from = indexText.indexOf('const _briefRowDay = briefRowDate(job, briefDate);');

@@ -1,0 +1,176 @@
+{
+  "_read": "2026-12-21, read-only. D1 field-archive (cc49101c-0569-4d41-8e7a-be139cde4f26): prompt_records (site cron-game, brief_type game_recap, body holds Status: Final) joined to briefs on brief_id, one row per distinct brief_id, rows written 2026-12-19..21. `line` is the prompt's Game data line cut before the venue; `text` is the stored brief_text, verbatim. The ESPN truth in `note` is from the team schedule endpoint (site.api.espn.com .../teams/<abbr>/schedule), results counted by the reader, 2026-12-21.",
+  "_sizing": {
+    "distinct_recaps": 20,
+    "sports": {
+      "NBA": 5,
+      "NHL": 3,
+      "NFL": 12
+    },
+    "with_a_record_claim": 17,
+    "hits": 5,
+    "note": "the 20 distinct final cron-game recaps (NBA, NHL, NFL) found by the first read on 2026-12-21; the second read the same day found 8 more (3 CFB, 5 NHL, 0 hits, 2 with a claim that matches the context), run through recordClaimHits but not added here, so the expected tuples and the harness stay as proven"
+  },
+  "rows": [
+    {
+      "id": "401910145",
+      "sport": "NBA",
+      "line": "Trail Blazers (17-11 season, 10-5 road) 119 @ Hornets (9-18 season, 7-9 home) 108 · Final · Q1-Q5: 26-20, 23-36, 32-27, 25-23, 13-2 · Spectrum Center [indoor]",
+      "text": "Ja Morant scored 31 points tonight to lead the Trail Blazers past the Hornets in a 119-108 overtime victory at Spectrum Center. Coby White recorded 30 points tonight for Charlotte. Deni Avdija finished with 12 rebounds tonight, while Moussa Diabate grabbed 9 rebounds tonight to lead the Hornets.",
+      "role": "no-hit",
+      "note": ""
+    },
+    {
+      "id": "401910146",
+      "sport": "NBA",
+      "line": "Magic (14-13 season, 12-5 road) 91 @ Hawks (17-10 season, 7-5 home) 99 · Final · Q1-Q4: 22-18, 28-39, 21-20, 20-22 · State Farm Arena [indoor]",
+      "text": "Nickeil Alexander-Walker led the Hawks to a 99-91 victory over the Magic at State Farm Arena, recording 24 points tonight. Desmond Bane paced Orlando with 22 points tonight. Atlanta improved to 8-5 at home this season, while Orlando fell to 12-6 on the road this season.",
+      "role": "hit",
+      "note": "ATL after the game 17-10, home 7-5 (ESPN team schedule, counted); the context says the same, so the claimed 8-5 is one game past it. ORL: the context road 12-5 is the same event, claimed 12-6."
+    },
+    {
+      "id": "401910149",
+      "sport": "NBA",
+      "line": "Wizards (10-19 season, 5-11 road) 102 @ Nets (10-18 season, 3-10 home) 105 · Final · Q1-Q4: 33-28, 16-23, 26-28, 27-26 · Barclays Center [indoor]",
+      "text": "Brooklyn edged Washington 105-102 at Barclays Center, snapping a home losing streak to move to 4-10 at home this season. Trey Murphy III paced the Nets with 22 points tonight, while Anthony Davis led the Wizards with 23 points tonight. Washington falls to 5-12 on the road this season.",
+      "role": "hit",
+      "note": "BKN after the game 10-18, home 3-10 (ESPN team schedule, counted); WSH road 5-11 in the context, claimed 5-12. The sentence \"to move to 4-10 at home\" is not read: `move` is not in the rule's verb list and the sentence says streak."
+    },
+    {
+      "id": "401910150",
+      "sport": "NBA",
+      "line": "Rockets (21-8 season, 7-6 road) 106 @ Raptors (12-16 season, 7-8 home) 108 · Final · Q1-Q4: 32-29, 27-22, 20-31, 27-26 · Scotiabank Arena [indoor]",
+      "text": "Toronto overcame a double-digit deficit to upset the Rockets 108-106 at Scotiabank Arena. Collin Murray-Boyles led the Raptors with 20 points tonight, while Alperen Sengun recorded 26 points tonight for Houston. The Raptors improved to 7-8 at home this season, while the Rockets fell to 7-6 on the road this season.",
+      "role": "ok",
+      "note": "TOR after the game 12-16, home 7-8 (ESPN team schedule, counted); the claimed 7-8 is right. HOU road 7-6 is the context."
+    },
+    {
+      "id": "401910151",
+      "sport": "NBA",
+      "line": "Suns (14-14 season, 7-6 road) 105 @ Grizzlies (19-11 season, 8-8 home) 96 · Final · Q1-Q4: 22-23, 26-26, 34-25, 23-22 · FedExForum [indoor]",
+      "text": "Devin Booker carried the Suns to a 105-96 road win over the Grizzlies tonight, recording 35 points, 9 rebounds, and 5 assists. Booker improved his 25.7 PPG average this season with this performance. Cedric Coward led Memphis with 31 points tonight, surpassing his 17.2 PPG average this season.",
+      "role": "no-hit",
+      "note": ""
+    },
+    {
+      "id": "401892962",
+      "sport": "NHL",
+      "line": "Flames (7-11-3 road) 1 @ Panthers (10-4-0 home) 4 · Final · P1-P3: 0-3, 1-1, 0-0 · Amerant Bank Arena [indoor]",
+      "text": "Florida defeated Calgary 4-1 at Amerant Bank Arena behind Sam Reinhart’s one goal and one assist tonight. Seth Jones recorded two points tonight, while Matvei Gridin scored Calgary's lone goal tonight. Florida improved to 10-4-0 at home this season, while Calgary fell to 7-11-3 on the road this season.",
+      "role": "no-hit",
+      "note": ""
+    },
+    {
+      "id": "401892961",
+      "sport": "NHL",
+      "line": "Bruins (7-6-1 road) 2 @ Devils (16-4-0 home) 5 · Final · P1-P3: 1-2, 0-2, 1-1 · Prudential Center [indoor]",
+      "text": "Arseny Gritsyuk recorded 3 points tonight to lead the Devils to a 5-2 victory over the Bruins at Prudential Center. New Jersey improved to 16-4-0 at home this season, while Boston fell to 7-6-1 on the road this season. Jonathan Aspirot scored 1 goal tonight for the Bruins.",
+      "role": "no-hit",
+      "note": ""
+    },
+    {
+      "id": "401892970",
+      "sport": "NHL",
+      "line": "Flyers (6-10-3 road) 4 @ Bruins (12-10-0 home) 1 · Final · P1-P3: 2-1, 1-0, 1-0 · TD Garden [indoor]",
+      "text": "Noah Cates scored 2 goals tonight to lead the Flyers to a 4-1 victory over the Bruins at TD Garden. Charlie McAvoy netted the lone goal tonight for Boston, while Jeremy Swayman and Aleksei Kolosov guarded the nets. Philadelphia improved its road record to 6-10-3 this season.",
+      "role": "no-hit",
+      "note": ""
+    },
+    {
+      "id": "401873125",
+      "sport": "NFL",
+      "line": "Seahawks (9-5 season, 3-3 road) 25 @ Eagles (4-10 season, 2-6 home) 17 · Final · Q1-Q4: 3-3, 3-7, 9-7, 10-0 · Lincoln Financial Field · Fox",
+      "text": "Seattle improved to 10-5 this season after defeating Philadelphia 25-17 at Lincoln Financial Field. The Seahawks outscored the Eagles 10-0 in the fourth quarter this game to overcome a halftime deficit. Jaxon Smith-Njigba entered this game with 1,548 yards this season, while DeVonta Smith held 611 yards this season.",
+      "role": "hit",
+      "note": "SEA after the game 9-5 (ESPN team schedule, counted); the claimed 10-5 is one game past it."
+    },
+    {
+      "id": "401873133",
+      "sport": "NFL",
+      "line": "Dolphins (1-13 season, 1-7 road) 7 @ Packers (8-6 season, 4-3 home) 28 · Final · Q1-Q4: 0-0, 7-14, 0-0, 0-14 · Lambeau Field · Fox",
+      "text": "Green Bay improved to 8-6 this season by defeating the 1-13 Dolphins 28-7 at Lambeau Field. Christian Watson entered the game with 10 receiving touchdowns this season, while Malik Willis recorded 6 interceptions this season. The Packers covered the 13.5-point spread this season by outscoring the Dolphins 14-7 in the second quarter.",
+      "role": "no-hit",
+      "note": ""
+    },
+    {
+      "id": "401873131",
+      "sport": "NFL",
+      "line": "Colts (4-10 season, 2-6 road) 14 @ Titans (3-11 season, 2-5 home) 20 · Final · Q1-Q4: 0-14, 7-6, 7-0, 0-0 · Nissan Stadium · CBS",
+      "text": "Tennessee overcame a 14-point first-quarter deficit to defeat Indianapolis 20-14 at Nissan Stadium. Despite entering as 1.5-point favorites this season, the Colts failed to score after the opening period. The Titans improved to 3-11 this season, while the Colts fell to 4-10 this season following the CBS broadcast.",
+      "role": "ok",
+      "note": "TEN after the game 3-11 (ESPN team schedule, counted); the claimed 3-11 is right. IND 4-10 is the context."
+    },
+    {
+      "id": "401873130",
+      "sport": "NFL",
+      "line": "Browns (8-6 season, 2-5 road) 13 @ Giants (8-5-1 season, 5-3 home) 21 · Final · Q1-Q4: 3-0, 7-0, 0-7, 3-14 · MetLife Stadium · CBS",
+      "text": "Giants home-field advantage proved decisive at MetLife Stadium as New York defeated the Browns 21-13. Malik Nabers led all players with 917 receiving yards this season, while Harold Fannin Jr. paced the Browns with 702 receiving yards this season. The Giants improved to 5-3 at home this season.",
+      "role": "no-hit",
+      "note": ""
+    },
+    {
+      "id": "401873127",
+      "sport": "NFL",
+      "line": "Falcons (4-10 season, 3-4 road) 22 @ Commanders (6-7-1 season, 4-3-1 home) 21 · Final · Q1-Q4: 0-0, 0-7, 14-7, 8-7 · Northwest Stadium · Fox",
+      "text": "Atlanta overcame a 5.5-point spread at Northwest Stadium to defeat Washington 22-21 this week. Bijan Robinson entered this game with 1,151 rushing yards this season, while Jayden Daniels led the Commanders with 2,027 passing yards this season. The Falcons improved their road record to 3-4 this season with the win.",
+      "role": "no-hit",
+      "note": ""
+    },
+    {
+      "id": "401873129",
+      "sport": "NFL",
+      "line": "Bengals (9-5 season, 4-4 road) 20 @ Panthers (8-6 season, 4-3 home) 45 · Final · Q1-Q4: 7-14, 6-17, 0-7, 7-7 · Bank of America Stadium · Fox",
+      "text": "Carolina dominated Cincinnati 45-20 at Bank of America Stadium as the Panthers improved to 9-6 this season while the Bengals fell to 9-6 this season. Bryce Young threw for 3,522 yards this season to outpace Joe Burrow, who recorded 3,759 passing yards this season in the loss.",
+      "role": "hit",
+      "note": "CAR after the game 8-6 and CIN 9-5 (ESPN team schedule, counted); both claimed 9-6 are one game past."
+    },
+    {
+      "id": "401873134",
+      "sport": "NFL",
+      "line": "Saints (4-10 season, 3-4 road) 32 @ Buccaneers (5-9 season, 2-6 home) 20 · Final · Q1-Q4: 3-0, 0-10, 22-7, 7-3 · Raymond James Stadium · Fox",
+      "text": "New Orleans overcame a 6.5-point spread to defeat Tampa Bay 32-20 at Raymond James Stadium. The Saints improved to 4-10 this season while the Buccaneers fell to 5-9 this season. Spencer Rattler recorded 4 touchdowns this season, outperforming Baker Mayfield, who tallied 11 touchdowns this season during the broadcast on Fox.",
+      "role": "no-hit",
+      "note": ""
+    },
+    {
+      "id": "401873132",
+      "sport": "NFL",
+      "line": "Jaguars (10-4 season, 4-3 road) 16 @ Texans (5-9 season, 2-5 home) 10 · Final · Q1-Q4: 3-0, 10-3, 3-7, 0-0 · Reliant Stadium [indoor] · CBS",
+      "text": "Jacksonville defeated Houston 16-10 at Reliant Stadium despite entering the contest as road underdogs. The Jaguars improved their road record to 5-3 this season while dropping the Texans to 2-6 at home this season. C.J. Stroud finished the game with 3,494 passing yards through 14 games this season.",
+      "role": "hit-unchecked",
+      "note": "The claimed 5-3 JAX road record against a context road record of 4-3. NOT counted against ESPN's schedule: read as a hit by the rule, not asserted as a true error."
+    },
+    {
+      "id": "401873135",
+      "sport": "NFL",
+      "line": "Jets (5-9 season, 4-4 road) 35 @ Cardinals (4-10 season, 1-6 home) 14 · Final · Q1-Q4: 7-0, 10-0, 10-7, 8-7 · State Farm Stadium [indoor] · Fox",
+      "text": "New York Jets quarterback play overwhelmed the Arizona Cardinals in a 35-14 victory at State Farm Stadium. The Jets improved to 5-9 this season by scoring 17 points in the first half while holding the 4-10 Cardinals to zero points during the same two quarters of play.",
+      "role": "no-hit",
+      "note": ""
+    },
+    {
+      "id": "401873128",
+      "sport": "NFL",
+      "line": "Ravens (4-9-1 season, 3-4-1 road) 13 @ Steelers (8-5-1 season, 6-0-1 home) 13 · Final · Q1-Q5: 0-0, 7-10, 0-0, 6-3, 0-0 · Acrisure Stadium · CBS",
+      "text": "Pittsburgh’s home unbeaten streak remains intact after a 13-13 tie against Baltimore at Acrisure Stadium. Aaron Rodgers finished this season with 16 touchdowns, while Derrick Henry concluded this season with 12 rushing touchdowns. The Steelers moved to 6-0-1 at home this season, and the Ravens reached 3-4-1 on the road this season.",
+      "role": "no-hit",
+      "note": ""
+    },
+    {
+      "id": "401873137",
+      "sport": "NFL",
+      "line": "Broncos (11-3 season, 5-3 road) 31 @ Raiders (5-9 season, 1-6 home) 30 · Final · Q1-Q4: 3-3, 14-17, 7-7, 7-3 · Allegiant Stadium [indoor] · CBS",
+      "text": "Denver edged Las Vegas 31-30 at Allegiant Stadium, improving the Broncos to an 11-3 record this season while dropping the Raiders to 5-9 this season. Denver overcame a 17-14 halftime deficit by outscoring Las Vegas 14-10 in the second half of this CBS broadcast.",
+      "role": "no-hit",
+      "note": ""
+    },
+    {
+      "id": "401873136",
+      "sport": "NFL",
+      "line": "Cowboys (5-9 season, 3-4 road) 23 @ Rams (8-6 season, 4-4 home) 30 · Final · Q1-Q4: 0-0, 13-7, 0-16, 10-7 · SoFi Stadium · CBS",
+      "text": "Los Angeles improved to 8-6 this season by defeating Dallas 30-23 at SoFi Stadium. The Rams outscored the Cowboys 16-0 in the third quarter to secure the win. CeeDee Lamb finished with 1,341 receiving yards this season, while Blake Corum recorded 931 rushing yards for Los Angeles this season.",
+      "role": "no-hit",
+      "note": ""
+    }
+  ]
+}
