@@ -1091,3 +1091,9 @@ jobs:
         run: |
           node scripts/check-brief-row-date.mjs
           node scripts/mutate-brief-row-date.mjs
+      # R1(a), 2026-12-21: the check reads src/ and this workflow ignores src/**, so a push that touches only src/ does not run it here; deploy.yml carries the copy that does.
+      - name: the yesterday catch-up asks for the recap of an NBA final that has none, once, and the gate is untouched (Rule 90)
+        if: always()
+        run: |
+          node scripts/check-yesterday-recap.mjs
+          node scripts/mutate-yesterday-recap.mjs

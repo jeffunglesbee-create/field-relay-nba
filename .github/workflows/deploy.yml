@@ -235,6 +235,14 @@ jobs:
           node scripts/check-archive-finalize.mjs
           node scripts/mutate-archive-finalize.mjs
 
+      # finality-dimension ruling R1(a), 2026-12-21: scripts/check-yesterday-recap.mjs runs src/yesterday-recap.js against a real SQLite, a fake KV and a fake route and reads the call out of
+      # src/index.js; the second command breaks it 31 ways on purpose and every break must turn the check red.
+      - name: the yesterday catch-up asks for the recap of an NBA final that has none, once, and the gate is untouched (Rule 90)
+        if: always()
+        run: |
+          node scripts/check-yesterday-recap.mjs
+          node scripts/mutate-yesterday-recap.mjs
+
       - name: a batch and the helper reading it agree on their statement count
         if: always()
         run: |

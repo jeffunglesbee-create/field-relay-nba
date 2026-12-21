@@ -221,6 +221,7 @@ import { validateUrl as validateBrowserUrl, browserQuick } from './browser-quick
 import { dramaScoreLive as dramaScoreLiveTest } from './drama-score-test.js';
 import { competitionNote } from './competition-note.js';
 import { finalizeYesterday } from './archive-finalize.js';
+import { enqueueYesterdayRecaps } from './yesterday-recap.js';
 
 // ── relayOperation() — field-relay-nba's analog of jubilant-bassoon's
 // fieldOperation() (CC-CMD-2026-07-12-relay-operation-primitive) ───────────
@@ -9574,6 +9575,13 @@ async function handleJournalismCycle(env, opts = {}) {
       if (_ydayFilled > 0) {
         console.log(`[ARCHIVE-YDAY] ${_ydayFilled} yesterday finals gap-filled`);
       }
+      // finality-dimension ruling R1(a), 2026-12-21: the recap this catch-up omitted. A final game that ends after the live hours reaches the cron's per-game recap
+      // never and /journalism/game-complete only when GameDO held it; this asks that route for the recap of each final here (NBA only, the league that was measured)
+      // that has none. Runs after the writes above so the archive row the route reads for its debrief and its game day is there. src/yesterday-recap.js; never throws.
+      try {
+        const _rc = await enqueueYesterdayRecaps(env, yesterdayFinals, { relayBase: ydayRelayBase, fetchFn: (u, i) => fetch(u, i) });
+        if (_rc.enqueued > 0 || _rc.errors > 0) console.log(`[RECAP-CATCHUP] ${JSON.stringify(_rc)}`);
+      } catch (e) { console.error("[RECAP-CATCHUP] step failed:", e.message); /* a recap catch-up failure never breaks the yesterday catch-up (Rule 5) */ }
     } catch (e) { console.error("[ARCHIVE-YDAY] yesterday catch-up failed:", e.message); /* yesterday catch-up failure never breaks journalism */ }
     // ── CFL ARCHIVE COLLECTION ───────────────────────────────────────────
     // CC-CMD-2026-08-08-cfl-archive-collection.
