@@ -32,6 +32,15 @@ A9: "'Through N quarters' against the linescores (G5); 'improved to' or 'fell to
 
 **Unblock (Rule 74):** the owner rules on both. **Verify when unblocked:** replay the stored Pacers and Warriors recap prompt through `runQualityChain` with a scripted proxy: the draft ("fell to 14-13", "improved to 12-15") must take the A1 retry and a repeat must be refused, in a new row of `scripts/check-claim-arithmetic-a9.mjs`, with its mutants added to the harness.
 
+## Rulings, 2026-12-21 (the owner: "A9#1 no. A9#2 new table")
+
+Read as the answers to the two rulings above, in the order they were put (the reading is mine; the owner can correct it):
+
+1. **A refused final recap leaving the live brief served as the game's brief is not acceptable.** A1's refuse-and-leave design is therefore not applied to a final recap. The ruling does not say what is done instead.
+2. **The decision about a final recap is recorded in a new table**, not in `live_check_records`: task 3's series and the `GET /quality/live-checks` contract do not change; the new table is a schema change on ARCHIVE_DB (every runtime CREATE TABLE in this repo is there; `src/live-refusal.js` is the pattern).
+
+**Not ruled, so not built (asked of the owner 2026-12-21):** what a final recap does when `recordClaimHits` fires, namely whether it takes the one retry, and what is written if the retry repeats the hit (the draft, the candidate, or neither). **Also still open:** whether a quarter mismatch needs a column of its own; "new table" is not an answer to that and I have not taken it as one. The record rule stays outside the write path until the first is ruled.
+
 ## Evidence
 
 **The oracle shares no code with the source.** `scripts/fixtures/claim-arithmetic-a9-rows.json` holds 11 verbatim stored briefs (D1 `briefs`, read 2026-12-20) and ESPN's own linescores for each game (`site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=<id>`), summed by a function written for the check file, and the score a person reading each text says belongs to each claim.
