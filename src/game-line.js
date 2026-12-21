@@ -34,16 +34,22 @@ function rankPrefix(team) {
   return Number.isInteger(r) && r >= 1 && r <= 25 ? `#${r} ` : '';
 }
 
-function recordSummary(team, isHome) {
+function recordSummary(team, isHome, bothSplits = false) {
   const recs = Array.isArray(team?.records) ? team.records : [];
   const find = (...types) => recs.find(r => types.includes(String(r?.type || '').toLowerCase()))?.summary || '';
   const total = find('total');
   // Probed 2026-11-28: NBA/NHL/MLB/NFL use 'home'/'road'; CFB uses 'homerecord'/'awayrecord' + 'vsconf'.
   const split = isHome ? find('home', 'homerecord') : find('road', 'awayrecord');
+  // Ask A8 (i) of docs/CC-CMD-2026-08-23-finality-dimension.md (owner, 2026-12-21): the split this team's line did NOT carry. For the NBA the away
+  // team was given only its road record and the home team only its home record, so a brief could say "despite their 6-7 home record" about a
+  // team whose road record (the other half of that comparison) was nowhere in the prompt. Probed 2026-12-21 on the NBA scoreboard: 20 of 20
+  // competitors carry total, home AND road. Off for every other sport (their lines are byte for byte what they were).
+  const other = bothSplits ? (isHome ? find('road', 'awayrecord') : find('home', 'homerecord')) : '';
   const conf = find('vsconf');
   const parts = [];
   if (total) parts.push(`${total} season`);
   if (split) parts.push(`${split} ${isHome ? 'home' : 'road'}`);
+  if (other) parts.push(`${other} ${isHome ? 'road' : 'home'}`);
   if (conf) parts.push(`${conf} conf`);
   return parts.length ? ` (${parts.join(', ')})` : '';
 }
@@ -201,8 +207,9 @@ export function buildGameLineParts(ev, league) {
   const soccer = isSoccerLeague(league);
   const first = soccer ? home : away;
   const second = soccer ? away : home;
-  const firstLabel = `${soccer ? homeName : awayName}${recordSummary(first, soccer)}${state !== 'pre' && (soccer ? homeScore : awayScore) !== '' ? ' ' + (soccer ? homeScore : awayScore) : ''}`.trim();
-  const secondLabel = `${soccer ? awayName : homeName}${recordSummary(second, !soccer)}${state !== 'pre' && (soccer ? awayScore : homeScore) !== '' ? ' ' + (soccer ? awayScore : homeScore) : ''}`.trim();
+  const bothSplits = league === 'NBA';
+  const firstLabel = `${soccer ? homeName : awayName}${recordSummary(first, soccer, bothSplits)}${state !== 'pre' && (soccer ? homeScore : awayScore) !== '' ? ' ' + (soccer ? homeScore : awayScore) : ''}`.trim();
+  const secondLabel = `${soccer ? awayName : homeName}${recordSummary(second, !soccer, bothSplits)}${state !== 'pre' && (soccer ? awayScore : homeScore) !== '' ? ' ' + (soccer ? awayScore : homeScore) : ''}`.trim();
   const matchup = soccer ? `${firstLabel} v ${secondLabel}` : `${firstLabel} @ ${secondLabel}`;
 
   // Top 3 leader categories per team (ESPN serves season averages pre-game and in-game box leaders during/after play).

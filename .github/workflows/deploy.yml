@@ -1490,6 +1490,19 @@ jobs:
           node scripts/check-final-recap-record.mjs
           node scripts/mutate-final-recap-record.mjs
 
+      # Ask A8 part (i) (CC-CMD-2026-08-23-finality-dimension; owner, 2026-12-21): a brief said a team fell "despite" a home
+      # record that was under .500 and worse than that team's own road record, and the road record was not in the prompt. The
+      # NBA game line now gives each team the split it lacked, and one universal style rule, "- RECORDS:", says to state a
+      # record plainly and not to attach a concession to it unless the Game data line holds both halves of the comparison.
+      # The check runs the real buildGameLine over three scoreboard events copied verbatim from ESPN (the owner's game, a
+      # scheduled one and one in play), every other league label (unchanged), the line as A9 reads it, and the rule's reach;
+      # the second command breaks each part on purpose and every break must turn the check red.
+      - name: the NBA game line gives each team both splits and the style block says to state a record plainly
+        if: always()
+        run: |
+          node scripts/check-record-sentence-a8.mjs
+          node scripts/mutate-record-sentence-a8.mjs
+
       # briefs.scoring_version names the scorer that graded a row. Three writers
       # stamp it on INSERT and all three are ON CONFLICT DO UPDATE that rewrote
       # quality_score and left the stamp, so a row rewritten after era 7 held an
