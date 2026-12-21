@@ -1,5 +1,14 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-21 (the owner's "All picks approved", ruling R1(a)) — the yesterday catch-up asks for the recap of an NBA final that has none. BUILT AND COMMITTED LOCALLY, push held
+
+**Session doc:** outbox/cc-session-2026-12-21-yesterday-recap-relay.md (covering CC-CMD, found by content: field-laboratory `docs/CC-CMD-2026-08-23-finality-dimension.md`, ask A1 follow-on and ruling R1; note added to `docs/CC-CMD-2026-12-21-finalize-single-source.md`, Task 2).
+
+- **Found (ARCHIVE_DB, read 2026-12-21):** 55 of 86 distinct NBA games of 2026-12-06 to 2026-12-19 have no `game_recap_nba_<id>` row (the earlier "55 of 89" counted archive rows; 58 of 96 through 2026-12-20), under no id form, and every one was finalized at the 10:00Z tick. The live-hours yesterday catch-up writes the game row and no brief.
+- **Built (`cae321c81`, local):** `src/yesterday-recap.js` (`enqueueYesterdayRecaps`) and one call after the `_ydayFilled` log of the live-hours catch-up in `handleJournalismCycle`: per NBA final with no recap row, one POST to `/journalism/game-complete` (the existing writer), at most 4 per tick, one ask per game per 48 h (KV `recap-catchup:<id>`). NBA only, because only NBA was counted. `isLiveHours` is untouched. `check-yesterday-recap` (red first) and `mutate-yesterday-recap` (31 of 31) are in `deploy.yml` and `guards.yml`. Gate sweep over 399 of 401 script lines: see the session doc.
+- **STAGED:** not deployed, not pushed (the push deploys the Worker because `src/**` changed, and needs the owner's yes). Blocked by: that push. Unblocked when: the deploy of this commit finishes. Verify on the first night after: the ARCHIVE_DB read in the session doc's done condition returns 0 for the finished Eastern day, and the 10:00Z tick log holds a `[RECAP-CATCHUP]` line.
+- **Carry-forward:** 4 NBA games have two `regular_season_games` rows (GameDO row plus catch-up row, e.g. 401910149); not fixed (Rule 69). When Task 2 of the finalize-single-source CC-CMD lands, `check-yesterday-recap` goes red until its anchors move with the call: intended.
+
 ## SESSION CLOSE-OUT — 2026-12-21 (the owner's "Build the finalize step" / "All at once please") — the dead-hours finalize step. BUILT AND COMMITTED, deploy to be dispatched by hand
 
 **Session doc:** outbox/cc-session-2026-12-21-dead-hours-finalize.md (covering CC-CMD: `docs/CC-CMD-2026-07-16-dead-hours-bypass.md`, addendum 2026-12-21; follow-up `docs/CC-CMD-2026-12-21-finalize-single-source.md`).
