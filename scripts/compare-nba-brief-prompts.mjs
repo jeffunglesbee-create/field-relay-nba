@@ -212,8 +212,8 @@ const proxyAsk = (proxyUrl, secret) => async (prompt) => {
     });
     const model = r.headers.get('X-FIELD-Model') || null;
     if (!r.ok) return { text: null, model, status: r.status };
-    const d = await r.json().catch(() => null);
-    const text = d ? (d.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('').trim() || null : null;
+    const d = await r.json(); // a body that is not JSON throws into the catch below and is counted as an error, not as an empty text
+    const text = (d.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('').trim() || null;
     return { text, model, status: r.status };
   } catch (e) { return { text: null, model: null, error: e.message }; }
 };
