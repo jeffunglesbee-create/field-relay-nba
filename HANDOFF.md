@@ -2,7 +2,7 @@
 
 ## SESSION CLOSE-OUT — 2026-12-20 (the owner's "Decision 1, option 2. Decision 2, wait then repair") — item 8, continued: `game-complete` sends the game's Eastern day from the archive. BUILT LOCALLY, PUSH HELD
 
-**HEAD:** local `cdc52401c` over `origin/main` `9f55612bb` (3 commits ahead: `65e05ff26` the build, `a20afc145` CONTRACTS.md, `cdc52401c` the anchor fix; 0 behind at the last fetch; the commit carrying this entry follows). Client `8f97006b` (CONTRACTS.md copy), lab `35d923b6` and `26d38e28` (CC-CMD item 8 (viii) and the 39-row read), both local.
+**HEAD:** local `main`, four commits over `origin/main` `9f55612bb` (`65e05ff26` the build, `a20afc145` CONTRACTS.md, `cdc52401c` the anchor fix, `494bf3219` this record), then a merge of `origin/main` (two docs-only commits that landed meanwhile, no file overlap with these). Not pushed. Client `8f97006b` (CONTRACTS.md copy), lab `35d923b6` and `26d38e28` (CC-CMD item 8 (viii) and the 39-row read), both local.
 **Session doc:** outbox/cc-session-2026-12-20-brief-row-date-relay.md, Part 2 (covering CC-CMD: field-laboratory `docs/CC-CMD-2026-08-23-finality-dimension.md`, item 8 (viii)).
 
 - **Built (wired, local):** `archiveGameDay` in `src/brief-date.js` reads `espn_event_id` in both archive tables over rows with a `start_time` and the `/journalism/game-complete` route sends `gameDay` (the Eastern day), or null when the archive has none, the starts fall on two Eastern days or one cannot be read; null keeps the UTC enqueue day as before. `golf-round` is the only enqueue site that still sends none.
