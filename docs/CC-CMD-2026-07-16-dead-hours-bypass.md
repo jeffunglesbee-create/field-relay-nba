@@ -39,3 +39,26 @@ Both blocked verifications (UTC-rollover write-side, calibration real-data accum
 - TASK 2 (30 pts): real D1/quality-report confirmation that both blocked threads now have real data
 
 Do not commit unless confidence >= 95. If score < 95, report verbatim and stop.
+
+---
+
+## 2026-12-21 addendum: the finalize step (BUILD-ON-A: added here, not filed as a new CC-CMD)
+
+**Status:** BUILT, committed, deploy to be dispatched by hand (the push to `claude/start-s4sgt1` is merged to main by the auto-merge workflow, and that merge does not trigger `deploy.yml`). Owner orders in chat, 2026-12-21: "Check the page", then "Build the finalize step", then "All at once please". The 2026-07-16 text above stands: the `isLiveHours` gate is untouched, and this addendum does not remove it.
+
+**Finding (measured, not read):**
+1. `handleJournalismCycle` returns before its catch-up steps when `hour` is 03:00-09:59 UTC. A game that ends after about 03:00 UTC keeps no score and no `finalized_at` until the 10:00 UTC tick.
+2. ARCHIVE_DB: all 11 late games of 2026-12-18 were finalized at 2026-12-19 10:00:47-51 UTC; all 10 of 2026-12-19 at 2026-12-20 10:00:40-47 UTC. Dates 2026-12-10..18 held 0 unfinalized rows at the time of the read.
+3. The deployed page, read at 06:17 UTC on 2026-12-21 (field-tonight run 50741642984, `outbox/live-card-probe-overnight-latest.json` there): six finished games of 2026-12-20 (Rangers @ Islanders, Ducks @ Oilers, Pistons @ Celtics, Warriors @ Bucks, Kraken @ Avalanche, Lions @ Vikings) showed "Start time passed, no score served" and no post-game brief. Coverage of that read: 70 cards on the page, 49 matched a relay game row by id; the other 21 were not checked.
+
+**Premise tried first (Rule 100):** that the gap reaches the viewer. One probe command, above, answered it: yes.
+
+**Built:** `src/archive-finalize.js` (`finalizeYesterday`), called once from the dead-hours branch of `handleJournalismCycle`, before the existing backfill. It is the yesterday catch-up (ESPN scoreboard to `POST /archive/game`) and nothing else: no brief, no model call, no slate, no seed. In those hours the UTC "yesterday" is the Eastern day the late games belong to. Three departures from the inline block, each on purpose: it asks the archive first whether any row of the day is unfinalized and makes no ESPN call when none is (Rule 78); its already-scored read is bounded by the indexed `date`; it counts a refused POST as an error instead of as a fill. Budget: at most 23 scoreboard fetches per tick (the two-sided rows of the cron `LEAGUES`), plus one D1 read per finished game and one write per unscored one, against the Worker's `[limits] subrequests = 100000`.
+
+**Checks (local, Rule 90):** `scripts/check-archive-finalize.mjs` (real SQLite reads, a fake ESPN and a fake `/archive/game`; the league list and the POST body key order are compared with the inline block in `src/index.js`; the call must sit between the live-hours gate and the backfill) and `scripts/mutate-archive-finalize.mjs` (18 of 18 caught). Wired into `deploy.yml` as a step.
+
+**Known duplication, and its guard:** the finalize module holds a copy of the two-sided `LEAGUES` rows and the body's key list, because `LEAGUES` is declared inside the function after the dead-hours return and eight existing scripts anchor on its exact text. The check fails when either copy drifts from `src/index.js`. Moving `LEAGUES` to module scope and calling the module from the live path is a larger, separate change; it is **CC-CMD-2026-12-21-finalize-single-source** in the Task list below, with its own done condition.
+
+**Not covered, named:** European soccer that kicks off 05:00-10:00 UTC (the Eastern day is already the next day, so neither this step's "yesterday" nor anything else in the dead hours reaches it) still finalizes at the 10:00 UTC tick.
+
+**Done condition (probe, run inside this session once the deploy lands):** on the first night after the deploy that has a game ending after 03:00 UTC, dispatch field-tonight `live-card-probe` with `overnight: true` and `day` set to that Eastern day, at about 06:00 UTC. `outbox/live-card-probe-overnight-latest.json` must carry `summary.staleUnfinalized` of 0 for games that are over, where the 2026-12-21 06:17 UTC read carried 6. ARCHIVE_DB: `SELECT COUNT(*) FROM regular_season_games WHERE date = '<day>' AND finalized_at IS NULL AND start_time < '<run time minus 4 hours>'` returns 0 before 10:00 UTC.

@@ -220,6 +220,7 @@ import { validateUrl as validateBrowserUrl, browserQuick } from './browser-quick
 // TEST-ONLY — drama score CPU cost measurement. Remove before any real migration ships.
 import { dramaScoreLive as dramaScoreLiveTest } from './drama-score-test.js';
 import { competitionNote } from './competition-note.js';
+import { finalizeYesterday } from './archive-finalize.js';
 
 // ── relayOperation() — field-relay-nba's analog of jubilant-bassoon's
 // fieldOperation() (CC-CMD-2026-07-12-relay-operation-primitive) ───────────
@@ -8676,6 +8677,21 @@ async function handleJournalismCycle(env, opts = {}) {
     // the authoritative skip-check lives in pickNextBackfillDate which queries
     // briefs.source='backfill'. Archive failure must NEVER break journalism
     // (CLAUDE.md Rule 5) — entire block wrapped in try/catch.
+    // docs/CC-CMD-2026-07-16-dead-hours-bypass.md "2026-12-21: the finalize step". The catch-up steps below the live-hours gate never ran in these hours, so a game ending after about 03:00 UTC kept no score
+    // and no finalized_at until the 10:00 UTC tick (measured 2026-12-18 and 2026-12-19). This finalizes yesterday's finished games only: no brief, no model call, no seed. Rule 5: a failure here
+    // never blocks the backfill below.
+    let finalizeResult = null;
+    if (env.ARCHIVE_DB) {
+      try {
+        finalizeResult = await finalizeYesterday(env, {
+          espnApiBase: ESPN_API_BASE,
+          relayBase: `https://field-relay-nba.${env.WORKER_DOMAIN || 'jeffunglesbee.workers.dev'}`,
+          eventsOnFieldDay, noteOf: competitionNote, computeWentToOT,
+          fetchFn: (url, init) => fetch(url, init),
+        });
+        if (finalizeResult.posted > 0 || finalizeResult.errors > 0) console.log(`[ARCHIVE-FINALIZE] ${JSON.stringify(finalizeResult)}`);
+      } catch (e) { console.error("[ARCHIVE-FINALIZE] step failed:", e.message); /* a finalize failure never breaks the dead-hours backfill (Rule 5) */ }
+    }
     if (env.ARCHIVE_DB) {
       try {
         const nextDate = await pickNextBackfillDate(env);
@@ -8913,14 +8929,16 @@ async function handleJournalismCycle(env, opts = {}) {
 
         if (!nextDate && !oddsResult && !sweepResult && !gameBriefResult
             && !(seriesPreviewResult && seriesPreviewResult.ok) && !(wc26SweepResult && wc26SweepResult.ok)
-            && !(scoreFillResult && scoreFillResult.scored > 0)) {
+            && !(scoreFillResult && scoreFillResult.scored > 0)
+            && !(finalizeResult && finalizeResult.posted > 0)) {
           return {ok:false, reason:`dead hours (UTC ${hour}); backfill complete`};
         }
         return {
           ok: !!(briefResult && briefResult.ok) || !!(oddsResult && oddsResult.ok)
               || !!sweepResult || !!(gameBriefResult && gameBriefResult.ok)
               || !!(seriesPreviewResult && seriesPreviewResult.ok) || !!(wc26SweepResult && wc26SweepResult.ok)
-              || !!(scoreFillResult && scoreFillResult.scored > 0),
+              || !!(scoreFillResult && scoreFillResult.scored > 0)
+              || !!(finalizeResult && finalizeResult.posted > 0),
           reason: nextDate
             ? `backfill ${nextDate}: ${briefResult.reason || (briefResult.ok ? 'wrote brief' : 'no result')}`
             : sweepResult ? `kv_sweep: ${sweepResult.swept} briefs captured`
@@ -8932,6 +8950,7 @@ async function handleJournalismCycle(env, opts = {}) {
           seriesPreviewBackfill: seriesPreviewResult,
           wc26Sweep: wc26SweepResult,
           scoreFill: scoreFillResult,
+          finalize: finalizeResult,
         };
       } catch (e) {
         console.error("[BACKFILL] dead-hour block failed:", e.message);

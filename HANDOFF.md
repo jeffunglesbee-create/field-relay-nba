@@ -1,5 +1,13 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-21 (the owner's "Build the finalize step" / "All at once please") — the dead-hours finalize step. BUILT AND COMMITTED, deploy to be dispatched by hand
+
+**Session doc:** outbox/cc-session-2026-12-21-dead-hours-finalize.md (covering CC-CMD: `docs/CC-CMD-2026-07-16-dead-hours-bypass.md`, addendum 2026-12-21; follow-up `docs/CC-CMD-2026-12-21-finalize-single-source.md`).
+
+- **Found:** a game ending after about 03:00 UTC kept no score and no `finalized_at` until the 10:00 UTC tick; the deployed page showed six finished games as "Start time passed, no score served" at 06:17 UTC. Measured on ARCHIVE_DB and on the page (field-tonight run 50741642984).
+- **Built:** `src/archive-finalize.js` (`finalizeYesterday`), called once in the dead-hours branch of `handleJournalismCycle`: the yesterday catch-up only, no brief and no model call, no ESPN call when nothing of the day is unfinalized. The `isLiveHours` gate is untouched. `check-archive-finalize` and `mutate-archive-finalize` (18 of 18) are wired into `deploy.yml`.
+- **STAGED:** not run on the deployed Worker. Verify with field-tonight `live-card-probe` (`overnight: true`, the Eastern day) at about 06:00 UTC after a night with a late game: `staleUnfinalized` 0.
+
 ## SESSION CLOSE-OUT — 2026-12-21 (the owner's "Yes, start A8") — ask A8 part (i): an NBA game line carries both of each team's home and road records, and the shared style block says to state a record plainly. BUILT AND COMMITTED LOCALLY, push held
 
 **HEAD:** `0ab12288b` (the build) and the docs commit that carries this entry, local over `origin/main` `292686c63`. Not pushed. `src/**` changed, so the push triggers a Worker deploy. Lab: `43455ebd` (part (ii), the census) plus the A8 status on the CC-CMD, local. Client: nothing (no response shape moved; `CONTRACTS.md` unchanged).
