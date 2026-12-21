@@ -40,7 +40,7 @@ const MUTANTS = [
   ['the call handed an empty list', X, "enqueueYesterdayRecaps(env, yesterdayFinals, { relayBase: ydayRelayBase,", "enqueueYesterdayRecaps(env, [], { relayBase: ydayRelayBase,"],
   ['the call outside its own try', X, "      try {\n        const _rc = await enqueueYesterdayRecaps", "      {\n        const _rc = await enqueueYesterdayRecaps"],
   ['the live-hours gate edited', X, "const isLiveHours = hour >= 10 || hour <= 2;", "const isLiveHours = hour >= 3 || hour <= 2;"],
-  ["the consumer's id form changed (at the INSERT's bind)", X, "`${_jobBriefType}_${String(job.sport || '').toLowerCase()}_${job.eventId}`,\n                  _briefRowDay,", "`${_jobBriefType}_${job.eventId}`,\n                  _briefRowDay,"],
+  ["the consumer's id form changed (at the INSERT's bind)", X, "canonicalize only at this final persistence boundary.\n                  `${_jobBriefType}_${String(job.sport || '').toLowerCase()}_${job.eventId}`,", "canonicalize only at this final persistence boundary.\n                  `${_jobBriefType}_${job.eventId}`,"],
   ['the route reads one field fewer', X, "const { sport, gameId, home, away, homeScore, awayScore } = body || {};", "const { sport, gameId, home, away, homeScore } = body || {};"],
   ['the route closed to a POST from the Worker', X, "\n            && !(pathname === '/journalism/game-complete' && request.method === 'POST')", ""],
   ['GameDO sends a key this step does not', G, "homeScore:  facts.homeScore,\n                            awayScore:  facts.awayScore,\n                            date,", "homeScore:  facts.homeScore,\n                            awayScore:  facts.awayScore,\n                            period:     facts.period,\n                            date,"],

@@ -160,7 +160,7 @@ ok('the call hands over the catch-up\'s own finals and relay base', /enqueueYest
 ok('the step cannot break the catch-up: its call is inside its own try', /try \{\n\s+const _rc = await enqueueYesterdayRecaps/.test(idx));
 
 // the id form is the queue consumer's
-ok("the consumer's id form, at the briefs INSERT's bind, is `${brief_type}_${sport lower-cased}_${eventId}`", idx.split("`${_jobBriefType}_${String(job.sport || '').toLowerCase()}_${job.eventId}`,\n                  _briefRowDay,").length === 2);
+ok("the consumer's id form, at the briefs INSERT's bind, is `${brief_type}_${sport lower-cased}_${eventId}`", idx.split("canonicalize only at this final persistence boundary.\n                  `${_jobBriefType}_${String(job.sport || '').toLowerCase()}_${job.eventId}`,").length === 2);
 ok('a final job is a game_recap', /function gameBriefTypeForFinality\(isFinal\) \{\n\s+if \(isFinal === true\)\s+return 'game_recap';/.test(idx));
 
 // the body is the one GameDO sends to the route, key for key (apart from `date`, which the route does not read)
