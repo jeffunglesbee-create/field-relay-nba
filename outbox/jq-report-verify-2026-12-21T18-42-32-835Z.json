@@ -1,0 +1,565 @@
+{
+  "ts": "2026-12-21T18:42:32.835Z",
+  "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
+  "days": 30,
+  "httpStatus": 200,
+  "alertCount": 36,
+  "alerts": [
+    {
+      "brief_type": "epl_match",
+      "sport": "Serie A",
+      "alert": "high_failure_rate",
+      "threshold": 129,
+      "threshold_source": "brief_type_p25(n=31,mixed_eras)",
+      "avg_score": 138.2,
+      "failure_pct": 50,
+      "below_flat_240_pct": 100
+    },
+    {
+      "brief_type": "epl_match",
+      "sport": "UEFA Champions League",
+      "alert": "high_failure_rate",
+      "threshold": 129,
+      "threshold_source": "brief_type_p25(n=31,mixed_eras)",
+      "avg_score": 143.3,
+      "failure_pct": 33,
+      "below_flat_240_pct": 100
+    },
+    {
+      "brief_type": "game_recap",
+      "sport": "PGA Tour",
+      "alert": "avg_below_calibrated_p25",
+      "threshold": 178,
+      "threshold_source": "brief_type_p25(n=133,era10)",
+      "avg_score": 153,
+      "failure_pct": 100,
+      "below_flat_240_pct": 100
+    },
+    {
+      "brief_type": "night_owl",
+      "sport": "CFB",
+      "alert": "avg_below_calibrated_p25",
+      "threshold": 159,
+      "threshold_source": "brief_type_p25(n=101,era10)",
+      "avg_score": 154.8,
+      "failure_pct": 63,
+      "below_flat_240_pct": 100
+    },
+    {
+      "brief_type": "night_owl",
+      "sport": "UEFA Champions League",
+      "alert": "avg_below_calibrated_p25",
+      "threshold": 159,
+      "threshold_source": "brief_type_p25(n=101,era10)",
+      "avg_score": 157.3,
+      "failure_pct": 50,
+      "below_flat_240_pct": 100
+    },
+    {
+      "brief_type": "night_owl",
+      "sport": "Ligue 1",
+      "alert": "high_failure_rate",
+      "threshold": 159,
+      "threshold_source": "brief_type_p25(n=101,era10)",
+      "avg_score": 159.7,
+      "failure_pct": 39,
+      "below_flat_240_pct": 100
+    },
+    {
+      "brief_type": "night_owl",
+      "sport": "NFL",
+      "alert": "high_failure_rate",
+      "threshold": 159,
+      "threshold_source": "brief_type_p25(n=101,era10)",
+      "avg_score": 159.7,
+      "failure_pct": 50,
+      "below_flat_240_pct": 100
+    },
+    {
+      "brief_type": "night_owl",
+      "sport": "EFL League Two",
+      "alert": "high_failure_rate",
+      "threshold": 159,
+      "threshold_source": "brief_type_p25(n=101,era10)",
+      "avg_score": 160,
+      "failure_pct": 42,
+      "below_flat_240_pct": 100
+    },
+    {
+      "brief_type": "night_owl",
+      "sport": "EFL Championship",
+      "alert": "high_failure_rate",
+      "threshold": 159,
+      "threshold_source": "brief_type_p25(n=101,era10)",
+      "avg_score": 160.1,
+      "failure_pct": 37,
+      "below_flat_240_pct": 100
+    },
+    {
+      "brief_type": "night_owl",
+      "sport": "EFL League One",
+      "alert": "high_failure_rate",
+      "threshold": 159,
+      "threshold_source": "brief_type_p25(n=101,era10)",
+      "avg_score": 161,
+      "failure_pct": 32,
+      "below_flat_240_pct": 100
+    },
+    {
+      "brief_type": "night_owl",
+      "sport": "NBA",
+      "alert": "high_failure_rate",
+      "threshold": 159,
+      "threshold_source": "brief_type_p25(n=101,era10)",
+      "avg_score": 162.4,
+      "failure_pct": 38,
+      "below_flat_240_pct": 100
+    },
+    {
+      "brief_type": "night_owl",
+      "sport": "La Liga",
+      "alert": "high_failure_rate",
+      "threshold": 159,
+      "threshold_source": "brief_type_p25(n=101,era10)",
+      "avg_score": 162.9,
+      "failure_pct": 28,
+      "below_flat_240_pct": 100
+    },
+    {
+      "brief_type": "slate",
+      "sport": "all",
+      "alert": "high_failure_rate",
+      "threshold": 160,
+      "threshold_source": "brief_type_p25(n=17,era10)",
+      "avg_score": 163.8,
+      "failure_pct": 35,
+      "below_flat_240_pct": 100
+    },
+    {
+      "brief_type": "night_owl",
+      "sport": "EPL",
+      "alert": "high_failure_rate",
+      "threshold": 159,
+      "threshold_source": "brief_type_p25(n=101,era10)",
+      "avg_score": 164,
+      "failure_pct": 28,
+      "below_flat_240_pct": 100
+    },
+    {
+      "brief_type": "night_owl",
+      "sport": "Serie A",
+      "alert": "high_failure_rate",
+      "threshold": 159,
+      "threshold_source": "brief_type_p25(n=101,era10)",
+      "avg_score": 164.5,
+      "failure_pct": 29,
+      "below_flat_240_pct": 100
+    },
+    {
+      "brief_type": "night_owl",
+      "sport": "Bundesliga",
+      "alert": "high_failure_rate",
+      "threshold": 159,
+      "threshold_source": "brief_type_p25(n=101,era10)",
+      "avg_score": 164.7,
+      "failure_pct": 23,
+      "below_flat_240_pct": 100
+    },
+    {
+      "brief_type": "night_owl",
+      "sport": "UEFA Europa Conference League",
+      "alert": "high_failure_rate",
+      "threshold": 159,
+      "threshold_source": "brief_type_p25(n=101,era10)",
+      "avg_score": 165.2,
+      "failure_pct": 22,
+      "below_flat_240_pct": 100
+    },
+    {
+      "brief_type": "night_owl",
+      "sport": "NHL",
+      "alert": "high_failure_rate",
+      "threshold": 159,
+      "threshold_source": "brief_type_p25(n=101,era10)",
+      "avg_score": 165.9,
+      "failure_pct": 25,
+      "below_flat_240_pct": 100
+    },
+    {
+      "brief_type": "night_owl",
+      "sport": "EFL Trophy",
+      "alert": "high_failure_rate",
+      "threshold": 159,
+      "threshold_source": "brief_type_p25(n=101,era10)",
+      "avg_score": 166.8,
+      "failure_pct": 30,
+      "below_flat_240_pct": 100
+    },
+    {
+      "brief_type": "night_owl",
+      "sport": "UEFA Europa League",
+      "alert": "high_failure_rate",
+      "threshold": 159,
+      "threshold_source": "brief_type_p25(n=101,era10)",
+      "avg_score": 166.8,
+      "failure_pct": 22,
+      "below_flat_240_pct": 100
+    },
+    {
+      "brief_type": "pre_game",
+      "sport": "CFB",
+      "alert": "high_failure_rate",
+      "threshold": 168,
+      "threshold_source": "brief_type_p25(n=158,era10)",
+      "avg_score": 169.2,
+      "failure_pct": 38,
+      "below_flat_240_pct": 100
+    },
+    {
+      "brief_type": "game_recap",
+      "sport": "NHL",
+      "alert": "avg_below_calibrated_p25",
+      "threshold": 178,
+      "threshold_source": "brief_type_p25(n=133,era10)",
+      "avg_score": 173.1,
+      "failure_pct": 57,
+      "below_flat_240_pct": 100
+    },
+    {
+      "brief_type": "game_live",
+      "sport": "CFB",
+      "alert": "avg_below_calibrated_p25",
+      "threshold": 177,
+      "threshold_source": "brief_type_p25(n=83,era10)",
+      "avg_score": 174.9,
+      "failure_pct": 54,
+      "below_flat_240_pct": 100
+    },
+    {
+      "brief_type": "pre_game",
+      "sport": "EFL League Two",
+      "alert": "high_failure_rate",
+      "threshold": 168,
+      "threshold_source": "brief_type_p25(n=158,era10)",
+      "avg_score": 175.5,
+      "failure_pct": 24,
+      "below_flat_240_pct": 100
+    },
+    {
+      "brief_type": "pre_game",
+      "sport": "NFL",
+      "alert": "high_failure_rate",
+      "threshold": 168,
+      "threshold_source": "brief_type_p25(n=158,era10)",
+      "avg_score": 176,
+      "failure_pct": 24,
+      "below_flat_240_pct": 100
+    },
+    {
+      "brief_type": "game_live",
+      "sport": "NFL",
+      "alert": "high_failure_rate",
+      "threshold": 177,
+      "threshold_source": "brief_type_p25(n=83,era10)",
+      "avg_score": 177.8,
+      "failure_pct": 55,
+      "below_flat_240_pct": 100
+    },
+    {
+      "brief_type": "game_brief",
+      "sport": "NBA",
+      "alert": "high_failure_rate",
+      "threshold": 171,
+      "threshold_source": "brief_type_p25(n=36,era10)",
+      "avg_score": 178,
+      "failure_pct": 21,
+      "below_flat_240_pct": 100
+    },
+    {
+      "brief_type": "game_recap",
+      "sport": "CFB",
+      "alert": "high_failure_rate",
+      "threshold": 178,
+      "threshold_source": "brief_type_p25(n=133,era10)",
+      "avg_score": 180.6,
+      "failure_pct": 48,
+      "below_flat_240_pct": 100
+    },
+    {
+      "brief_type": "game_live",
+      "sport": "La Liga",
+      "alert": "high_failure_rate",
+      "threshold": 177,
+      "threshold_source": "brief_type_p25(n=83,era10)",
+      "avg_score": 182,
+      "failure_pct": 27,
+      "below_flat_240_pct": 100
+    },
+    {
+      "brief_type": "game_recap",
+      "sport": "EPL",
+      "alert": "high_failure_rate",
+      "threshold": 178,
+      "threshold_source": "brief_type_p25(n=133,era10)",
+      "avg_score": 183.2,
+      "failure_pct": 20,
+      "below_flat_240_pct": 100
+    },
+    {
+      "brief_type": "game_recap",
+      "sport": "NFL",
+      "alert": "high_failure_rate",
+      "threshold": 178,
+      "threshold_source": "brief_type_p25(n=133,era10)",
+      "avg_score": 184.3,
+      "failure_pct": 37,
+      "below_flat_240_pct": 100
+    },
+    {
+      "brief_type": "game_live",
+      "sport": "UEFA Champions League",
+      "alert": "high_failure_rate",
+      "threshold": 177,
+      "threshold_source": "brief_type_p25(n=83,era10)",
+      "avg_score": 184.5,
+      "failure_pct": 25,
+      "below_flat_240_pct": 100
+    },
+    {
+      "brief_type": "game_live",
+      "sport": "Ligue 1",
+      "alert": "high_failure_rate",
+      "threshold": 177,
+      "threshold_source": "brief_type_p25(n=83,era10)",
+      "avg_score": 184.6,
+      "failure_pct": 23,
+      "below_flat_240_pct": 100
+    },
+    {
+      "brief_type": "game_recap",
+      "sport": "Ligue 1",
+      "alert": "high_failure_rate",
+      "threshold": 178,
+      "threshold_source": "brief_type_p25(n=133,era10)",
+      "avg_score": 184.6,
+      "failure_pct": 26,
+      "below_flat_240_pct": 100
+    },
+    {
+      "brief_type": "game_recap",
+      "sport": "La Liga",
+      "alert": "high_failure_rate",
+      "threshold": 178,
+      "threshold_source": "brief_type_p25(n=133,era10)",
+      "avg_score": 185.6,
+      "failure_pct": 25,
+      "below_flat_240_pct": 100
+    },
+    {
+      "brief_type": "game_recap",
+      "sport": "FA Cup",
+      "alert": "high_failure_rate",
+      "threshold": 178,
+      "threshold_source": "brief_type_p25(n=133,era10)",
+      "avg_score": 188.8,
+      "failure_pct": 25,
+      "below_flat_240_pct": 100
+    }
+  ],
+  "selfContradictory": [],
+  "stillUsingFlat240": 35,
+  "alertCountLegacyPredicate": 80,
+  "legacyBaselinePresent": true,
+  "calibration": [
+    {
+      "brief_type": "bracket_delta",
+      "p25": 0,
+      "count": 6,
+      "era_scoped": false,
+      "era": null,
+      "window_count": 6
+    },
+    {
+      "brief_type": "compound",
+      "p25": 125,
+      "count": 10,
+      "era_scoped": false,
+      "era": null,
+      "window_count": 10
+    },
+    {
+      "brief_type": "epl_match",
+      "p25": 129,
+      "count": 31,
+      "era_scoped": false,
+      "era": null,
+      "window_count": 31
+    },
+    {
+      "brief_type": "game_brief",
+      "p25": 171,
+      "count": 36,
+      "era_scoped": true,
+      "era": 10,
+      "window_count": 81
+    },
+    {
+      "brief_type": "game_live",
+      "p25": 177,
+      "count": 83,
+      "era_scoped": true,
+      "era": 10,
+      "window_count": 1289
+    },
+    {
+      "brief_type": "game_recap",
+      "p25": 178,
+      "count": 133,
+      "era_scoped": true,
+      "era": 10,
+      "window_count": 1174
+    },
+    {
+      "brief_type": "night_owl",
+      "p25": 159,
+      "count": 101,
+      "era_scoped": true,
+      "era": 10,
+      "window_count": 1084
+    },
+    {
+      "brief_type": "pre_game",
+      "p25": 168,
+      "count": 158,
+      "era_scoped": true,
+      "era": 10,
+      "window_count": 592
+    },
+    {
+      "brief_type": "pre_game_overwritten",
+      "p25": 180,
+      "count": 436,
+      "era_scoped": false,
+      "era": null,
+      "window_count": 436
+    },
+    {
+      "brief_type": "slate",
+      "p25": 160,
+      "count": 17,
+      "era_scoped": true,
+      "era": 10,
+      "window_count": 89
+    }
+  ],
+  "eraScopedCount": 6,
+  "mixedEraCount": 4,
+  "thresholdSources": [
+    "brief_type_p25(n=31,mixed_eras)",
+    "brief_type_p25(n=133,era10)",
+    "brief_type_p25(n=101,era10)",
+    "brief_type_p25(n=17,era10)",
+    "brief_type_p25(n=158,era10)",
+    "brief_type_p25(n=83,era10)",
+    "brief_type_p25(n=36,era10)"
+  ],
+  "scoringEras": [
+    {
+      "era": 2,
+      "from": "2026-07-16T01:36:49Z",
+      "deploy": "6aed3bb",
+      "change": "Dim 1 redefined per-sentence; Dim 4 clamped to [0,1] (was unbounded). AMENDED 2026-08-24: this entry recorded one of 6aed3bb's two changes. The commit's own subject line names the other -- \"replace 3b's numeric retry-accept gate with a qualitative voice judge\" -- which deleted `const THRESHOLD = opts.scoreThreshold || 240` and the `score < THRESHOLD` retry trigger. That was right; the composite it gated scored this file's labeled anti-exemplar 214 and its real Exemplar A 136. But it orphaned ten call sites still passing scoreThreshold, plus getQualityTarget and loadQualityCalibration upstream of them, and nothing noticed for 39 days: measured 2026-08-24, a floor of 999 accepted a score of 126 with zero retries. AN ERA ENTRY MUST RECORD WHAT A COMMIT DID TO THE RETRY PATH, not only to the score, because a scoring change and a gating change are both changes to what quality means. Removed in 3536aca along with the guard that would have caught it, scripts/check-opts-keys-are-read.mjs.",
+      "measuredEffect": "mlb_game stored mean 203.2 -> 135.4 (n=325 pre / 267 post); rescored delta +0.9",
+      "recordedRetroactively": true
+    },
+    {
+      "era": 3,
+      "from": "2026-08-13T03:20:00Z",
+      "deploy": "CC-CMD-2026-08-13-jq-density-unit-fix",
+      "change": "Dim 4 ratio unit: (properNouns+numbers)/sent -> numbers/sent, matching the FIELD_PROSE_STYLE rule it cites",
+      "measuredEffect": "Dim 4 floored 91.2% -> 7.9% of briefs; mean contribution 0.35 -> 9.89 of 16 pts (n=592)",
+      "recordedRetroactively": false
+    },
+    {
+      "era": 4,
+      "from": "2026-08-23T15:00:00Z",
+      "deploy": "CC-CMD-2026-08-20-brief-data-quality ask 6b",
+      "change": "SCALE reweighted toward the dimensions that separate finished prose from in-progress prose: arc 45->55, ctx 25->32, temporal 20->25, funded by voice 30->20, density 16->10, matchup 30->24. Nominal total unchanged at 300.",
+      "measuredEffect": "RECORDED AS 6.4 -> 11.5 pts; THE LIVE EFFECT IS 4.5 pts at 1.8x the standard error, which the script itself calls INDISTINGUISHABLE from noise (n=80/class, 2026-08-24, outbox/rescore-quality-6b-20260824T051526Z.json). The 11.5 was a candidate weighting evaluated arithmetically as sum(dim_k * SCALE_k), and scoreProse does not read SCALE for dims 6-10, so it simulated an instrument that was never deployed. Proof in one file: the 04:58 manifest reports current gap 4.5 from scoreProse and 8.6 from the same-named candidate; after SCALE was corrected the 05:15 manifest reports 4.5 for both. Only density 16->10 was ever applied, density being a dim 1-5. Reweighting ceiling is 38.2 against the real scale (was quoted 41.6 against the declared one).",
+      "recordedRetroactively": false,
+      "correctedOn": "2026-08-24T04:00:00Z",
+      "correction": "SCALE dims 6-10 were documentation, not weights: arc 55->45, ctx 32->25, temporal 25->20, voice 20->30, matchup 24->30, restoring the values the code actually reaches. Declared total 300->294. No score changes -- scoreProse reads SCALE only for dims 1-5. Guarded from here by scripts/check-scale-matches-implementation.mjs."
+    },
+    {
+      "era": 5,
+      "from": "2026-08-24T05:45:00Z",
+      "deploy": "CC-CMD-2026-08-23-finality-dimension",
+      "change": "Dim 11 added: finality agreement, 20 points, the first dimension that reads game state. Funded entirely from the two proxies it replaces -- arc 45->33 (literals 10/10/10/15 -> 8/8/8/9), ctx 25->17 (8/8/9 -> 6/6/5). Nominal total unchanged at 294. Scores prose-vs-fact AGREEMENT both ways: a recap reading as final on a finished game and a brief hedging about a live one both score 20; either mismatch scores 0; self-contradicting prose scores 0 under its own verdict; unknown finality and no-finality-reading abstain at 10.",
+      "measuredEffect": "BEFORE -> AFTER, same script, same 128 fact-stratified rows, artifacts outbox/rescore-quality-6b-20260824T053829Z.json and -20260824T121117Z.json. THE HEADLINE: the LIVE_LANG prose gap collapsed from -14.1 at 4.4x the standard error to -0.2 at 0.1x (rescored.gap_rescored in both manifests). CORRECTED 2026-08-24: this first read \"-11.1 at 4.1x\" for the BEFORE. That number is not from the before-run at all -- it is candidates.current in the AFTER run, and that block was itself broken: scripts/rescore-quality-6b.mjs mapped DIM_TO_SCALE.matchupDepth -> \"matchup\" with no entry for finality, so after era 5 added Dim 11 the candidate reconstruction silently omitted 20 of 294 points and (dims[k] || 0) * (W[k] ?? 0) coerced the missing names to zero. So the published before/after compared two different instruments inside one run, one of them measuring a rubric that excluded the very dimension the era added. The figures above use gap_rescored on both runs, which agreed with the candidate block before era 5 (-14.0 vs -14.1) and diverged by 10.9 after it -- that divergence is how the defect was found. THE CONCLUSION IS UNCHANGED AND THE EFFECT IS LARGER than was published. Before era 5 the rubric paid briefs using in-progress language 14.1 points MORE than briefs reading as final, significantly; it now pays them the same. That is the correction era 4 set out to make and did not, because era 4 changed a table the scorer does not read for dims 6-10. Dim 11 charges 10-20 points on exactly the rows that were benefiting -- 28 of 128 briefs hedge about games that had already finished, against 1 that calls a live game final. SECONDARY, and largely definitional since Dim 11 defines the groups: agrees-vs-disagrees separation -4.0 (0.9x) -> +15.7 (3.6x). It is 15.7 rather than 20 because the arc 45->33 and ctx 25->17 refund costs 4.3 points back, which is the funding showing up rather than being asserted. Dim 11 scores non-zero on both sides of the fact (6.9 on finalized rows, 10.0 on live), the test Dim 10 failed silently for two months at zero on 190 of 190. CAVEAT ON THE FIRST ATTEMPT: run 20260824T062958Z showed no movement because the rescore script passed opts.game without finalizedAt, so the dimension abstained on all 128 rows; both paths now cross-check per row (path_disagreement, 0 in the run cited) and the workflow fails rather than publishing totals scored by an abstaining dimension.",
+      "recordedRetroactively": false
+    },
+    {
+      "era": 6,
+      "from": "2026-08-24T13:10:00Z",
+      "deploy": "CC-CMD-2026-08-23-matchup-note-starvation",
+      "change": "Dim 10 re-pointed from matchupNote ECHO to margin agreement. Same 30 points, no scatter, total unchanged at 294. SCALE key renamed matchup -> margin, deliberately: a weight-preserving semantic change is invisible to the era fingerprint, and renaming is what makes this era detectable at all. Sport-free thresholds: tight = went to extra time or decided by <=1; lopsided = margin >=3 AND loser <=60% of winner; everything between abstains.",
+      "measuredEffect": "BEFORE: Dim 10 scored zero on 128 of 128 re-scored rows, 30 of 294 points dark. Not for want of running -- regular_season_games.note is populated on 37 of 1322 finalized games, and 30 of those 37 are golf leaderboard strings (\"Wyndham Clark -17\") for a sport that has no matchup at all, so the headline 2.8% is 0.54% (7/1292) once the sport that cannot use the column is set aside. Of those 7, five are broadcast carriage (\"Sunday Night Baseball on NBC/Peacock\", \"Local RSN blacked out\") and two are real editorial hooks. POPULATING IT WOULD HAVE MADE THE DIMENSION WORSE: the note is injected into the prompt, so counting note words in the prose pays 30 points for parroting an input, which is the behaviour check-prompt-example-leak.mjs exists to catch one file over. Margin agreement reads a RELATION between two numbers that is present on ~100% of finalized rows and cannot be copied from the prompt. AFTER, and it took three runs to get an honest one. Run 16 met the stated done condition -- marginAgreement nonzero on 128 of 128 rows against the 0 of 190 matchupDepth managed -- and that number was worth almost nothing: 124 of the 128 were ABSTAINS at the midpoint, so the done condition I wrote was satisfiable by a dimension that separates nothing (Rule 89, against my own spec). Run 17 added the census that can tell those apart: 4 rows judged, 3.1%, 0 disagreements, separation UNDERPOWERED. Reachability 0% -> 100%, judgement 0% -> 3.1%. Run 18 carried the PROSE of six abstaining briefs rather than the count, because \"no-clear-reading\" has two causes with different fixes and the old Dim 10 spent two months fixed the wrong way. Five of six said it outright -- \"break the deadlock\", \"scoreless stalemate\", \"scoreless draw\", \"dominated\" -- in words the regex did not hold. Blind regex, not silent prose, and the misses had one shape: one-run, one-possession, walk-off, extra innings. The thresholds were made sport-free and the VOCABULARY was left American, on a corpus that is mostly European soccer. Run 19, after widening it: judged 4 -> 17 (3.1% -> 13.3%), no-clear-reading 47 -> 34, and the dimension caught its first real defect, one row calling a tight game a rout. Separation is still UNDERPOWERED at n=1 on the disagree side and is reported as such rather than claimed. GENUINE RESIDUAL, both measured: 34 rows whose prose still makes no closeness claim, and 56 with no result to judge -- 32 with no game row at all and 24 with a game row whose home_score is null, which is a data gap in regular_season_games, not the dimension declining. REPEATED: run 20 (outbox/rescore-quality-6b-20260824T151659Z.json) returned a byte-identical census on the same build -- 16 agrees, 34 no-clear-reading, 21 no-honest-verdict, 56 unknown-result, 1 calls-a-tight-game-a-rout -- so the 17 is the instrument, not a sampling accident. nonzero_rows_per_dim.marginAgreement reads 127 of 128 there rather than 128, and the missing row is the defect: a dimension that can only ever return nonzero cannot penalise anything. Manifests: before outbox/rescore-quality-6b-20260824T125155Z.json, after outbox/rescore-quality-6b-20260824T142137Z.json and outbox/rescore-quality-6b-20260824T151659Z.json (both: census_agrees true, totals_add_up true, path_disagreement 0).",
+      "recordedRetroactively": false
+    },
+    {
+      "era": 7,
+      "from": "2026-12-17T13:30:00Z",
+      "deploy": "CC-CMD-2026-08-23-finality-dimension follow-up 2026-12-17, ask A0",
+      "change": "Dim 11's fact supplied on the queue consumer's game-brief path: opts.game.finalizedAt is now forwarded from job.isFinal (gameFromBriefJob), where it was never passed and the dimension abstained at 10 of 20 on every row it scored. scoreProse, SCALE and the nominal total (294) are unchanged. What is served and retried is unchanged too: no retry, accept or rewrite decision reads the score (6aed3bb, era 2), and runQualityChain returned the same text, retries, layers_fired and proxy calls with the key absent, null and true (probe 2026-12-17, scores 173 / 163 / 183, every other field identical).",
+      "measuredEffect": "PER ROW: Dim 11 moves from 10 (abstain) to 20 when the prose agrees with the fact, 10 when it reads neither way, 0 when it disagrees or contradicts itself, so a stored total moves by +10, 0 or -10 on rows whose job carries isFinal. THE POPULATION IT REACHES (D1 field-archive, source 'cron', date >= 2026-12-10, read 2026-12-17): 332 game_live rows (mean 186.0) and 234 game_recap rows (mean 182.4), all stamped era 6; game_recap also holds jobs that sent no isFinal, so the share with a fact set cannot be recovered from the table. Of the five type 'game-brief' enqueue sites in src/index.js only the 15-minute cycle sends isFinal; the other four (WC26, NHL result, golf, game-complete) still abstain. NOT MEASURED: the shift in the stored mean over this path's own rows. The nearest measurement is era 5's, on 128 fact-stratified rows with the fact supplied: Dim 11 averaged 6.9 on finalized rows and 10.0 on live ones, about -3.1 and 0.0 against the abstaining 10 -- a different population, cited for the order of magnitude and not as this change's effect. One real text, the Suns brief of 2026-12-17 (finality CC-CMD follow-up, F1): 196 abstaining, 186 as not final, 206 as final.",
+      "recordedRetroactively": false
+    },
+    {
+      "era": 8,
+      "from": "2026-12-17T16:28:00Z",
+      "deploy": "CC-CMD-2026-08-23-finality-dimension follow-up 2026-12-17, ask A0b",
+      "change": "Dim 11's fact supplied from three more enqueue sites: the WC26 result, the NHL result and /journalism/game-complete jobs now carry isFinal: true, so gameFromBriefJob hands Dim 11 finalizedAt: true on rows those paths write, where the dimension abstained at 10 of 20. scoreProse, SCALE and the nominal total (294) are unchanged. What is served, retried and rewritten is unchanged: gameBriefTypeForFinality maps an unsent flag and true to the same game_recap, so no brief_type moves, and no retry, accept or rewrite decision reads the score (6aed3bb, era 2). The golf site (no two sides) and the jobId route still send no isFinal and still abstain.",
+      "measuredEffect": "PER ROW: as era 7, a stored total moves by +10 when the prose reads final, 0 when it reads neither way and -10 when it reads hedged or contradicts itself, on rows whose job came from these three paths. THE POPULATION IT REACHES (D1 field-archive, read 2026-12-17 at about 16:20Z): /journalism/game-complete rows (source 'completion-trigger', all game_recap) number 69 over all time (NHL 38, WNBA 24 across two sport labels, NBA 7), 8 of them since 2026-12-10 (dated 2026-12-12 to 2026-12-14, mean 199.4); WC26 result rows (id game_%_wc26_%) number 83, dated 2026-06-24 to 2026-11-24, mean 202.6, source 'cron'. The NHL result site's rows cannot be counted: they are source 'cron' game_recap rows with the same ids the 15-minute cycle writes for a final NHL game (930 NHL game_recap rows, mean 170.3, from both senders), so the share this path contributes is unknown. NOT MEASURED: the shift in the stored mean on any of the three paths, and no row has been rescored with isFinal true. The nearest measurements are era 5's (128 fact-stratified rows, Dim 11 averaging 6.9 on finalized rows and 10.0 on live ones against the abstaining 10) and era 7's single text, cited for the order of magnitude only.",
+      "recordedRetroactively": false
+    },
+    {
+      "era": 9,
+      "from": "2026-12-17T20:48:00Z",
+      "deploy": "CC-CMD-2026-08-23-finality-dimension follow-up 2026-12-17, ask A2",
+      "change": "Dim 11's lexicon closed from stored rows. (1) Six forms now read a game as finished: a score then a result noun (\"a 115-107 victory\", \"a 5–3 win\", \"a 1-1 draw\", en dash included), win or victory over/against, `past <Team>` (\"carried Oklahoma City past Toronto 116-110\"), `drew N-N`, \"N-th-minute winner\" and \"through four quarters\". (2) `through 90 minutes` and `through 120 minutes` no longer read as a clock hedge: they are the length of a completed football match, and are not read as finished either (a stored FA Cup row has a game headed for a shootout after \"3-3 through 120 minutes\"). (3) `scoreless` in a result sense (\"played to a scoreless draw\", \"broke the scoreless tie\", \"held Pitt scoreless in the fourth quarter\", \"holding Lyon scoreless\") no longer reads as a hedge; `remain(s) scoreless` and a bare `scoreless` elsewhere still do. scoreProse, SCALE and the nominal total (294) are unchanged, and no retry, accept or rewrite decision reads the score (6aed3bb, era 2), so what is served is unchanged. Searched for and NOT added because no stored row shows them: an en dash in `won N-N` / `wins N-N` (0 rows) and an em-dash score (0 rows).",
+      "measuredEffect": "READINGS, the same stored texts under the old and the new lexicon (D1 field-archive, read-only, 2026-12-17; counted by SQL LIKE flags on a normalised text, NOT by the shipped regexes, so these are approximations, and the checks run the real function on verbatim stored sentences). game_recap, n=5463 (the game is finished): neither->final 1634, hedged->final 22, mixed->final 57, hedged->neither 47, hedged->mixed 40, unchanged 3663. game_live, n=4582: neither->final 546, hedged->final 9, mixed->final 21, hedged->neither 38, hedged->mixed 6, unchanged 3962. PER ROW under a finished fact: neither->final is +10, hedged or mixed->final is +20; on the 5463 recap rows Dim 11 averages about 12.8 of 20 under the old lexicon and about 16.2 under the new, about +3.4 on the 294 total if every one is scored as finished. WHAT MOVED THE HEDGE: a bare `scoreless` was the ONLY hedge cue on 127 recap and 77 live rows (result senses: 83 recap, 43 live; `scoreless draw/stalemate/tie` with no past verb 21 and 16, left as they were; live-state forms 6 and 8; unclassified 17 and 10); `through 90|120 minutes` appears in 45 recap rows (41 read hedged) and 29 live rows (24). `through four quarters`: 14 rows, 10 games, 9 describe the finished game and 1 is forward-looking (\"maintain it through four quarters\", cfb_401858244). NOT MEASURED, and it is the first question for the new final forms: whether the 576 game_live rows that move to final were live at their last write, because a game_live row's text follows its latest write and its type is not the fact; a 13-row spot check of the rows the score-led and win-over forms move (1 in 23 of that pool, no other lexicon cue in the row) found all 13 describing their own game as finished and none citing an earlier game, which is a sample and not a rate. Not added, with the reason: `defeat` as a verb (\"to defeat X\" is forward-looking), `blanked`/`shut out`/`dismantled` (14 of 623 live-cue rows would become self-contradicting, and `shutout` is also a noun in live text), a bare `draw`/`drew` (96 live rows). No row has been rescored by the shipped code, and the effect on any stored mean is not measured.",
+      "recordedRetroactively": false
+    },
+    {
+      "era": 10,
+      "from": "2026-12-19T22:30:00Z",
+      "deploy": "CC-CMD-2026-08-23-finality-dimension follow-up 2026-12-17, ask A1 option (b); CC-CMD-2026-12-19-sport-vocabulary-ledger task 2",
+      "change": "Dim 11's FINAL reading is taken, for a text whose sport is known, from the text with the class's FINISH_TABLE phrases removed (finishReading): soccer-holds-a-draw (a present-tense hold/holds/holding taking a level score, \"holds a 1-1 draw\", \"holds Blackpool to a 1-1 draw\": the score a live match stands at), football-finished-a-split-record (`finished` followed in the same clause by a home, road, away or conference-play record: a record of some of the games), hockey-past-a-team-with-the-clock (`past <Team> N-N` followed at once by \"in the third period\" or \"through 20 minutes\"/\"through one\": the score and the clock a live game stands at). Only the phrase is removed; every other word in the sentence still reads, the hedge reading is taken from the whole text, and a sport with no row (baseball, basketball, golf, tennis, an unclassified or missing label) keeps today's reading, with `finish.status` saying `no row`. scoreProse passes opts.sport to finalityAgreement, and the A1 live check (liveBriefHits, finalityEvidence, liveRetryPrompt) passes the chain's sport, so the one reading serves the score and the refusal. scoreProse, SCALE and the nominal total (294) are unchanged. Not built, so a later session does not add it from memory: the earlier-game marker (\"a 5-1 rout at Lecce this season\", L-017; \"a 0-0 draw this series\", L-018).",
+      "measuredEffect": "READINGS, verbatim stored sentences through the real function (scripts/check-finish-table.mjs, 11 stored sentences of the 2026-12-19 read): a live game's text moves from calls-a-live-game-final to no-clear-reading on 7 of them (a Dim 11 move of 0 -> 10 of 20 when the game is live) and from contradicts-itself to agrees on 3 (the hedge in the same text now reads alone, 0 -> 20); one stored sentence is unchanged by the row that fires on it; and the same texts under a FINISHED game's reading move from agrees to no-clear-reading (-10, 7 of 11) or from contradicts-itself to hedges-a-finished-game (0 -> 0, 3 of 11). So the table costs recall on a finished game whose prose uses the phrase in its live sense, which the stored texts show for a handful of rows whose type is recap and whose text is live. STOCK EXPOSURE (D1 field-archive, read-only, 2026-12-19, SQL on the first occurrence of each phrase in each row, APPROXIMATE, not the shipped regexes): soccer, 17 labels, 1461 game_live + 1800 game_recap rows: `hold*` before `N-N draw` in 3 game_live and 1 game_recap rows, all read as live-state sentences; football (CFB, NFL), 1192 game_live + 803 game_recap rows: `finished` with a home/road/conference record in 1 game_recap row (it also says `beat Navy 27-24`, so its reading does not move); hockey (NHL), 640 game_live + 1001 game_recap rows: `past` + score + a clock in 4 game_live rows, 3 of which the shipped pattern matches, and 0 game_recap rows. The whole-season form (`finished its regular season at 10-2`) is NOT a row because the stock holds 50 such rows (9 game_live, 41 game_recap) that read as finished games beside their result. NOT MEASURED: how many stored rows move under the shipped regexes (a runner read over every row is task 4 of the ledger CC-CMD), the shift in the stored mean on any class, and whether a recap of a finished game ever uses present-tense \"hold X to a 1-1 draw\" (none is stored). PRODUCTION: of the 84 live checks read on 2026-12-19, two were refused or retried on exactly these phrases (live-check record 13, EFL League Two, refused; record 82, CFB, retried and accepted).",
+      "recordedRetroactively": false
+    }
+  ],
+  "windowStraddlesEra": [
+    {
+      "era": 7,
+      "from": "2026-12-17T13:30:00Z",
+      "deploy": "CC-CMD-2026-08-23-finality-dimension follow-up 2026-12-17, ask A0"
+    },
+    {
+      "era": 8,
+      "from": "2026-12-17T16:28:00Z",
+      "deploy": "CC-CMD-2026-08-23-finality-dimension follow-up 2026-12-17, ask A0b"
+    },
+    {
+      "era": 9,
+      "from": "2026-12-17T20:48:00Z",
+      "deploy": "CC-CMD-2026-08-23-finality-dimension follow-up 2026-12-17, ask A2"
+    },
+    {
+      "era": 10,
+      "from": "2026-12-19T22:30:00Z",
+      "deploy": "CC-CMD-2026-08-23-finality-dimension follow-up 2026-12-17, ask A1 option (b); CC-CMD-2026-12-19-sport-vocabulary-ledger task 2"
+    }
+  ],
+  "era3Recorded": true
+}
