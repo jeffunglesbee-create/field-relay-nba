@@ -116,3 +116,55 @@ Push-order note: `deploy.yml` filters on `src/**`, so the first relay push start
 **Identity.** The unpushed commits are authored `claude@field.dev` / `FIELD CI`, as the relay's `CLAUDE.md` says. A stop hook asked for `noreply@anthropic.com`; I kept the repo's rule and told the owner; the owner's reply ("Yes, add it and push both") addressed the push and said nothing about the identity.
 
 **Still STAGED (Rule 74).** Verifier `brief-row-date` (`lab/drift-sentinel.yml`) reads `LANDED` only after an NHL game ends after 00:00Z and its recap is written. By hand: `curl -s https://field-relay-nba.jeffunglesbee.workers.dev/context/date/<the game's Eastern day>` lists an `nhl:` `cron` `game_recap` whose `created_at` day is after its `date`. Open decisions are unchanged: how `game-complete` gets a game day, and the stored-row repair.
+
+## Part 2 — Decision 1 built, Decision 2 recorded (2026-12-20, from about 23:00Z)
+
+**Owner order, verbatim:** "Decision 1, option 2. Decision 2, wait then repair". Decision 1 is `game-complete` getting a game day from the archive; Decision 2 is the repair of the rows already written. Everything below is local; the push is held for the owner's own yes.
+
+**HEAD progression:** `9f55612bb` (origin/main, a bot's undeployed-src watch) -> `65e05ff26` (the build) -> `a20afc145` (CONTRACTS.md) -> `cdc52401c` (the `gameDay` line moved to the end of the job, after the sweep found the anchor it broke) -> the commit that carries this part and HANDOFF. Client: `8f97006b` (CONTRACTS.md copy, byte-identical, checked with `cmp`). Lab: `35d923b6` and `26d38e28` (CC-CMD item 8 (viii); the 39-row read).
+
+### Premises tested (Rule 100), one command each, before the build
+
+| premise | one command | result |
+|---|---|---|
+| the route can use `findGame`, which it already runs | the first two `findGame` predicates over the 76 completion-trigger rows' `game_id` (D1) | **refuted: 0 of 76.** `findGame` matches the archive's own id (`nba_2026-12-20_e401910149`) or an `espn:` prefix; GameDO sends the bare id. A side finding: `debriefCtx` is only set when `findGame` returns a row, so on this evidence the completion recap's debrief context (drama peak, odds, series line) has been null for every GameDO completion. Not traced further, not part of this item. |
+| the archive holds a `start_time` for what GameDO sends | by month and sport, `espn_event_id = game_id` joined to both tables, `start_time IS NOT NULL` | NBA 8 of 8, WNBA 24 of 24 (18 `WNBA`, 6 `wnba`), **NHL 0 of 43**, MLB 0 of 1 (not archived; id `espn:8880001`) |
+| an NHL game has a twin archive row with a start | same sport, teams and day, other id, for the six latest NHL completions | none: only `nhl_<day>_e<NHLE id>`, `start_time` null |
+| the archive row's `date` can stand in for a start | `date` against the Eastern day of `start_time`, rows that have one | holds, 4,331 of 4,331 rows (MLB, CFB, NHL, NBA, MLS, NFL, WNBA, EPL), but **GameDO writes the finalization row with `date` = the UTC day of the final** (the `/archive/game` handler takes `date` from the body) and no late-final NHL or NBA finalization row exists yet to read, so `date` is not a verified source for them; `start_time` is the measured one |
+| one ESPN id is one fixture | ids with two distinct non-null `start_time` values | 10 (the full list, under a limit of 12): 1 PGA Tour, 3 `golf_` ids, 2 La Liga, 2 EFL Trophy, 2 MLS, e.g. La Liga 401882849 at 2026-10-10 and 2026-12-09; the build answers a day only when every start falls on one Eastern day |
+| the lookup is cheap | `meta.rows_read` of the exact query (id 401910149) | 8,112 rows, `espn_event_id` has no index, once per game at its final |
+| WNBA and `wnba` are two games | ids held under more than one `sport` value, and WNBA ids with two distinct start times | 23 ids, all 23 are exactly the pair `WNBA,wnba` (0 other), and 0 of them carry two distinct start times: one game each |
+| the archive row exists when the route looks | read in `game-do.js` | **not established.** GameDO fires `/archive/game` and `/journalism/game-complete` together and unawaited. For NBA and WNBA the schedule row (created 10:00:26 for a 20:00Z game, `start_time` set) is there hours before; a row GameDO writes at the final may not be. Either way the fallback is today's behaviour. |
+
+### What was built
+
+- `archiveGameDay(db, gameId, dayOf)` in `src/brief-date.js`: `espn_event_id` in `regular_season_games` and `postseason_games`, rows with a `start_time`; `{ day, reason }` with reason `one`, `none`, `ambiguous` or `unreadable`; a failing read throws to the caller.
+- `/journalism/game-complete` (`src/index.js`): before the prompt is built, inside `if (env.ARCHIVE_DB)` and a try that logs `[GAME-DAY] game-complete archive lookup failed (non-fatal)`, calls it with `fieldDayOfInstant`, warns `[GAME-DAY] game-complete <id>: ambiguous|unreadable ...` and sends `gameDay: _gcGameDay` (null when the archive has no day). The consumer is unchanged: null keeps the UTC enqueue day.
+- `CONTRACTS.md` (relay and client): `game-complete` moved from "sends none" to "sends it from the archive"; counts and the not-covered line updated.
+- Not touched: `golf-round`, GameDO, `findGame`, the consumer, the three records.
+
+### Verified, with the artifact
+
+| command | result |
+|---|---|
+| `node --no-warnings scripts/check-brief-row-date.mjs` | `ok 124 assertions`; **red 8 of 109 before the code existed**; 15 cases run the lookup's own SQL against in-memory SQLite |
+| `node --no-warnings scripts/mutate-brief-row-date.mjs` | 46 of 46 caught (17 new on the lookup and its wiring, 1 retired), positive control 124 assertions; `String(gameId)` is named as an equivalent mutant |
+| `node --check src/index.js`, `node --check src/brief-date.js` | syntax ok |
+| `git diff --staged` of `src/index.js` | 1 import, 1 block of 17 lines, 1 job field; no other function touched. Callers of what changed: the one route; `briefRowDate`, `isGameDay` unchanged |
+| the whole `deploy.yml` and `guards.yml` run list, in three fresh `git archive` clones of `cdc52401c` (each with its own repository, steps run in parallel across the clones, one at a time within each) | 215 distinct plain script command sets run: **211 pass, 4 stop at a secret only the runner holds** (`RELAY_SHARED_SECRET` for `check-sport-canonicaliser --live`, `check-queue-partition --live` and `check-archive-date-keying`; an OIDC token for `distribute-relay-secret.sh`); `absence-collapse-ratchet.sh` insists the checkout directory be named `field-relay-nba` and passes from one so named. 48 steps that are not a plain script command were left to CI. **The first sweep (of `a20afc145`) found one fault of mine:** `mutate-game-brief-finality-forwarded.mjs` anchors the three contiguous lines `isFinal`, `enqueuedAt`, `source` of the game-complete enqueue and my `gameDay` line sat between the first two (anchor count 0 instead of 1); moved to the end of the job in `cdc52401c`, and the whole sweep re-run from fresh clones. |
+
+### Not verified, each with its unblock (Rule 74)
+
+1. **That a production game-complete job carries `gameDay`, and that the row is filed under the game's day.** Blocked by: the push and the deploy, and an NBA or WNBA game that ends after 00:00Z. Verify: `SELECT id, date, created_at FROM briefs WHERE source = 'completion-trigger' AND created_at >= '<deploy time>' AND CAST(strftime('%H', created_at) AS INTEGER) < 5` must show each NBA or WNBA row's `date` one day before its created UTC day. No lab verifier for this path is built.
+2. **That the archive row is there when the route looks** (above). Unblock: the same query shows a late NBA or WNBA row dated the day before; a row dated the created day means the lookup missed, and `[GAME-DAY]` is silent for a miss by design (reason `none`).
+3. **NHL.** Stays on the fallback: 0 of 43 have a start in the archive. The NHL's own `startTimeUTC` (as `nhl-final` uses) would need the route to fetch it, or GameDO to send it; neither is ordered.
+
+### Decision 2, recorded: wait, then repair
+
+No D1 write. It waits for the lab verifier `brief-row-date` to read `LANDED` (the deploy, an NHL game that ends after 00:00Z, a second distinct probe date, about 2026-12-22). **The reads it also waited for are done (read-only, 2026-12-20; lab `outbox/nhl-recap-date-check-39-2026-12-20.mjs` and its `.out.txt`, commit `26d38e28`).** The `nhl:` rows not in the first 70 number 39 (38 at the census plus 2026020576, written at 20:37Z after it): 39 of 39 answered by api-web.nhle.com, 0 errors, all `OFF`; 25 filed the day after the game, 14 on the game's day, 0 other; all 39 carry the UTC day they were written under and the 25 were written after 00:00Z. With the 70: **95 of 109 `nhl:` recaps are a day late, 14 are not.** The 5 unjoined rows are not games with a day to repair: two golf round recaps (written 21:46Z and 20:16Z), `game_recap_nhl_failed` (a `kv_sweep` row whose game id is the word `failed`; a junk row, not investigated) and two MLB rows for the synthetic game 8880001. The repair set is the 95.
+
+Then one repair under one order: an `UPDATE` of `briefs.date` only, by id, guarded on the old value, a printed plan, an `outbox/` snapshot of the rows first (precedent: `scripts/delete-offday-archive-rows.mjs`), a re-count as the done condition; `figure_window_records`, `prompt_records` and `live_check_records` untouched. The final go on the exact plan is the owner's before the write. **Withdrawn: my caution to leave out the last two days' rows.** The lab verifier reads `/context/date/<yesterday UTC>` once per run (`briefRowDateLanded` and its entry in `scripts/cc-cmd-followup.mjs`) and every row the repair would move ends up on 2026-12-19 or earlier, which is never again "yesterday" after the run of 2026-12-20, so a repaired row cannot read as a false `LANDED`. From the code and the dates; not run on repaired data. Not built: the repair script (it waits on the verifier and the owner's go).
+
+### Read while here: the `golf-round` enqueue site (the lab record called it unread)
+
+Read in `src/index.js` (the golf block of the journalism cycle, every 15 minutes): when `golfData.active` and the round's status matches `complete|official|final`, a KV key `brief:golf:round:<eventId>:R<round>` (TTL 86400) is checked and the job is enqueued with `eventId` `golf_<eventId>_R<round>`, `sport: 'PGA Tour'`, `enqueuedAt: Date.now()`, no `isFinal`, no `gameDay`. So its row is dated the UTC day of the cron tick that first saw the round complete. D1, read 2026-12-20: 23 golf recap rows listed, mostly the tournament's last round (R4, two R5), created 10:30Z to 22:46Z; **2 of the 23 were created after 00:00Z** (2026-11-09 00:15:43Z, round R5, and 2026-10-05 00:31:41Z, round R4), so `date` is the next UTC day for those, probably a day after the round. Not read: which fields `golfData` carries (whether it has the round's own day), and the round's day for those two rows against the archive's golf rows. No change made.
