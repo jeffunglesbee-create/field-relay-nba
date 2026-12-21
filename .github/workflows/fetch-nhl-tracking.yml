@@ -1,0 +1,14 @@
+name: Fetch NHL 2026020582 Off-Puck Tracking
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    uses: ./.github/workflows/_reusable-probe.yml
+    with:
+      script: scripts/fetch-nhl-2026020582-tracking.mjs
+      commit_message: "chore: nhl 2026020582 pptReplay tracking + shifts [skip ci]"
