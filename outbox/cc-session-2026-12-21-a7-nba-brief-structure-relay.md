@@ -70,3 +70,9 @@ STAGED: `nba-brief-prompt-compare.yml` run. Blocked by: the owner's yes to a dis
 1. Push and deploy: need the owner's yes; a push with `src/**` changes deploys the Worker.
 2. Dispatch the comparison after the push; read the five pairs; rule on enforcement from the word counts it prints (the 75 +/- 10 and 75 +/- 20 shares with their denominators).
 3. `buildGameCompletePrompt` (the recap) and the backfill prompts are not given the structure; whether they should is a ruling for after the pairs are read.
+
+## Correction, 2026-12-21 22:20Z: the compare script added one absence-collapse site, and the push of it was read red
+
+Pushing `582ffeb43` (the owner's "Push now") the client's pre-push hook refused its own push: `RATCHET FAILED: field-relay-nba flagged [|| []] 198 > baseline 197`, naming `scripts/compare-nba-brief-prompts.mjs :: let records = body.results || [];`. The relay's own `deploy.yml` runs the same ratchet (`scripts/absence-collapse-ratchet.sh`), so the A7 build commit `0910224cd` had added a site the gate counts. The sweep recorded for this build did not include the ratchet step, and nothing in the build read it. It is a fallback written into a script that exists to refuse to guess, which is the script's own opening rule ("this script will not guess").
+
+Fix, the one line: a response without a `results` array stops the run with the keys it did have (exit 2), and `records = body.results` reads it. `node --check` clean; `--self-test` ok; `scripts/mutate-compare-nba-brief-prompts.mjs` 32 of 32 caught (none anchors on the line); `bash scripts/absence-collapse-ratchet.sh` against the working tree: "ratchet OK" (its own mutation, a collapse added to `src/`, is caught first). Coverage: the one site; the other relay scripts were not re-swept here.

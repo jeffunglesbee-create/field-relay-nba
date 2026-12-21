@@ -321,7 +321,8 @@ async function main() {
   const r = await fetch(`${RELAY}/quality/prompt-records?site=cron-game&sport=NBA&brief_type=game_recap&full=1&limit=50`);
   if (!r.ok) { console.error(`prompt-records answered ${r.status}`); process.exit(2); }
   const body = await r.json();
-  let records = body.results || [];
+  if (!Array.isArray(body.results)) { console.error(`prompt-records has no results array (keys: ${Object.keys(body).join(',')}); this script will not guess.`); process.exit(2); }
+  let records = body.results;
   if (body.hasMore) { console.error(`prompt-records has more than one page (${body.total} rows); this run reads the first ${records.length} only`); }
   if (typeof args.games === 'string') { const want = new Set(args.games.split(',')); records = records.filter((x) => want.has(x.game_id)); }
   const gamesIn = new Set(records.map((x) => x.game_id));
