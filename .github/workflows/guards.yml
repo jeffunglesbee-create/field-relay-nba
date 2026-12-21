@@ -1097,3 +1097,11 @@ jobs:
         run: |
           node scripts/check-yesterday-recap.mjs
           node scripts/mutate-yesterday-recap.mjs
+      # A7, ruled R3 2026-12-21: the checks read src/ and this workflow ignores src/**; deploy.yml carries the copy that runs on a src push.
+      - name: the NBA game prompt carries the ruled length target and structure for a game in play or over, and nothing else changes (Rule 90)
+        if: always()
+        run: |
+          node scripts/check-game-brief-rules.mjs
+          node scripts/mutate-game-brief-rules.mjs
+          node scripts/compare-nba-brief-prompts.mjs --self-test
+          node scripts/mutate-compare-nba-brief-prompts.mjs

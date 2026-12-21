@@ -222,6 +222,7 @@ import { dramaScoreLive as dramaScoreLiveTest } from './drama-score-test.js';
 import { competitionNote } from './competition-note.js';
 import { finalizeYesterday } from './archive-finalize.js';
 import { enqueueYesterdayRecaps } from './yesterday-recap.js';
+import { nbaGameBriefRules } from './game-brief-rules.js';
 
 // ── relayOperation() — field-relay-nba's analog of jubilant-bassoon's
 // fieldOperation() (CC-CMD-2026-07-12-relay-operation-primitive) ───────────
@@ -10388,6 +10389,9 @@ async function handleJournalismCycle(env, opts = {}) {
 
             if (_unchangedGame) continue;  // pre_game write above has run; nothing to enqueue
 
+            // finality-dimension ask A7 (ruled R3, 2026-12-21): an NBA game in play or over takes an about-75-word target and G2's structure in place of the
+            // "40-60 words" line. null for every other league, for a playoff game and for a game that has not started: those keep their line byte for byte.
+            const _nbaBrief = nbaGameBriefRules({ label, isPlayoff, state: comp.status?.type?.state });
             const gamePrompt = [
               `Write a FIELD Game Brief for this ${label} game.`,
               `${awayName} @ ${homeName}.`,
@@ -10398,7 +10402,8 @@ async function handleJournalismCycle(env, opts = {}) {
               '',
               isPlayoff
                 ? 'Rules: 50-70 words. Lead with the series stakes. Tactical focus — what decides this game.'
-                : `Rules: 40-60 words. Lead with the most interesting fact about ${label === 'MLB' ? 'the pitching matchup or park conditions' : label === 'WNBA' ? 'the standings context' : 'the matchup'}. One complete thought.`,
+                : _nbaBrief ? _nbaBrief.rules : `Rules: 40-60 words. Lead with the most interesting fact about ${label === 'MLB' ? 'the pitching matchup or park conditions' : label === 'WNBA' ? 'the standings context' : 'the matchup'}. One complete thought.`,
+              _nbaBrief ? _nbaBrief.structure : null,
               proseStyleFor(label),  // sport-gated: no NBA rules in a soccer brief
               'Write only from data above. No invented stats.',
             ].filter(Boolean).join('\n');

@@ -1,0 +1,56 @@
+name: NBA brief prompt comparison (ask A7)
+
+# Dispatch-only, NO schedule, one run per dispatch. Finality-dimension CC-CMD ask A7, ruled R3 2026-12-21 (field-laboratory docs/CC-CMD-2026-08-23-finality-dimension.md): for the finished NBA
+# games whose first-pass 'cron-game' prompts the relay has stored (GET /quality/prompt-records), generate first-pass briefs under the prompt as deployed and under the same prompt with the
+# about-75-word target and G2's structure (src/game-brief-rules.js), score every text with the deterministic checks and the composite, and write the totals with their denominators and the
+# first pairs for the owner to read. scripts/compare-nba-brief-prompts.mjs holds the whole plan in its header.
+#
+# COST (Rule 78, printed by the script before the first call too): games x samples x 2 proxy calls, one per text, first pass only. With the nine finished games stored on 2026-12-21 and the
+# default three samples that is 9 x 3 x 2 = 54 calls at max_tokens 400. The quality chain's retries and voice judge are NOT run (the script says so in its report).
+#
+# Inputs: samples (1-10, default 3), pairs (default 5), games (comma list of ESPN event ids; default every finished game the route holds).
+
+on:
+  workflow_dispatch:
+    inputs:
+      samples: { description: 'first-pass texts per game per arm (1-10)', required: false, default: '3' }
+      pairs: { description: 'game pairs printed for the owner to read', required: false, default: '5' }
+      games: { description: 'comma list of ESPN event ids (default: every finished NBA game with a stored prompt)', required: false, default: '' }
+
+permissions:
+  contents: write
+
+# A fixed output name, so overlapping dispatches would conflict on it.
+concurrency:
+  group: nba-brief-prompt-compare
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: The instrument proves itself first
+        run: node scripts/compare-nba-brief-prompts.mjs --self-test
+      - name: Compare
+        env:
+          RELAY_SHARED_SECRET: ${{ secrets.RELAY_SHARED_SECRET }}
+          SAMPLES: ${{ inputs.samples }}
+          PAIRS: ${{ inputs.pairs }}
+          GAMES: ${{ inputs.games }}
+        run: |
+          args=(--samples="$SAMPLES" --pairs="$PAIRS" --out=outbox/nba-brief-prompt-compare-latest.txt)
+          if [ -n "$GAMES" ]; then args+=(--games="$GAMES"); fi
+          node scripts/compare-nba-brief-prompts.mjs "${args[@]}" 2>&1 | tee outbox/nba-brief-prompt-compare-run.log
+          exit ${PIPESTATUS[0]}
+      - name: Commit the artifacts
+        if: always()
+        env:
+          PROBE_AUTHOR_NAME: nba-brief-prompt-compare
+          PROBE_AUTHOR_EMAIL: actions@github.com
+          PROBE_PATHS: outbox/nba-brief-prompt-compare-latest.txt outbox/nba-brief-prompt-compare-latest.json outbox/nba-brief-prompt-compare-run.log
+        run: |
+          bash scripts/probe-commit-retry.sh "probe: the A7 NBA brief prompt comparison, old prompt against about-75-word structure"

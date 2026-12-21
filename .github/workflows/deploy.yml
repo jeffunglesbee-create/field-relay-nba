@@ -243,6 +243,16 @@ jobs:
           node scripts/check-yesterday-recap.mjs
           node scripts/mutate-yesterday-recap.mjs
 
+      # Ask A7, ruled R3 2026-12-21: the NBA per-game prompt's about-75-word target and structure line. The check reads the two lines and the wiring in src/index.js (36 breaks, each must turn it red);
+      # the comparison script's own self-test runs offline over real stored prompts and a fake proxy (32 breaks). The comparison itself is a dispatched workflow (nba-brief-prompt-compare.yml), not a step here.
+      - name: the NBA game prompt carries the ruled length target and structure for a game in play or over, and nothing else changes (Rule 90)
+        if: always()
+        run: |
+          node scripts/check-game-brief-rules.mjs
+          node scripts/mutate-game-brief-rules.mjs
+          node scripts/compare-nba-brief-prompts.mjs --self-test
+          node scripts/mutate-compare-nba-brief-prompts.mjs
+
       - name: a batch and the helper reading it agree on their statement count
         if: always()
         run: |
