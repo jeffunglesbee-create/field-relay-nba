@@ -4,8 +4,10 @@ import path from 'node:path';
 
 const GAME_ID = '2026020582';
 const HEADERS = {
-  'User-Agent': 'Mozilla/5.0 (compatible; field-probe/1.0)',
-  'Accept': 'application/json',
+  'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+  'Accept': 'application/json, text/plain, */*',
+  'Referer': 'https://www.nhl.com/',
+  'Origin': 'https://www.nhl.com',
 };
 
 const pbpUrl = `https://api-web.nhle.com/v1/gamecenter/${GAME_ID}/play-by-play`;
@@ -138,7 +140,7 @@ try {
     shiftsByGoal = goalsOut.map(g => {
       const gs = toSec(g.time);
       const onIce = rows
-        .filter(r => r.period === g.period && r.typeCode === 517 && toSec(r.startTime) <= gs && gs <= toSec(r.endTime))
+        .filter(r => r.period === g.period && r.typeCode === 517 && toSec(r.startTime) < gs && gs <= toSec(r.endTime))
         .map(r => ({
           playerId: r.playerId,
           teamAbbrev: r.teamAbbrev,
