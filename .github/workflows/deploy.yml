@@ -229,6 +229,12 @@ jobs:
           node scripts/check-bsd-paging.mjs
           node scripts/mutate-bsd-paging.mjs
 
+      - name: the dead-hours finalize step posts a finished game's score and reads the cron's own table (Rule 90)
+        if: always()
+        run: |
+          node scripts/check-archive-finalize.mjs
+          node scripts/mutate-archive-finalize.mjs
+
       - name: a batch and the helper reading it agree on their statement count
         if: always()
         run: |
