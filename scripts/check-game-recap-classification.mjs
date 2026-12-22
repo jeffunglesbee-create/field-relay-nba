@@ -23,7 +23,9 @@
 
 import { readFileSync } from 'node:fs';
 
-const FILE = 'src/index.js';
+// `--source F` aims the check at another file (the mutation harness, scripts/mutate-game-recap-classification.mjs, uses it).
+const _si = process.argv.indexOf('--source');
+const FILE = _si > 0 ? process.argv[_si + 1] : 'src/index.js';
 const raw = readFileSync(FILE, 'utf8');
 const code = raw
     .replace(/\/\*[\s\S]*?\*\//g, '')
@@ -73,6 +75,60 @@ if (!/isFinal:\s*!!comp\.status\?\.type\?\.completed/.test(code)) {
     console.error('       to game_recap — the exact pre-fix behaviour, silently.');
 } else {
     console.log('ok: enqueue forwards ESPN status.type.completed as isFinal');
+}
+
+// 5. A KV-to-D1 writer types a row by the game's state WHEN THE TEXT WAS WRITTEN, not by whether the game is final now.
+//    Owner, 2026-12-22: "Mid game text is not a recap but should be kept." On 2026-12-21, 5 of 8 NBA recaps were kv_capture
+//    rows identical to the same game's game_live row: the game ended after its last in-play text, and typing by the game's
+//    state at capture time filed that text as a recap. The consumer's KV payload now carries isFinal, and kv_capture reads it.
+const putOk = /FIELD_JOURNALISM\.put\(\s*`brief:game:\$\{stripKVIdPrefix\(job\.eventId\)\}`,\s*JSON\.stringify\(\{[^}]*?\bisFinal:\s*job\.isFinal\s*===\s*undefined\s*\?\s*null\s*:\s*!!job\.isFinal[^}]*?\}\)/.test(code);
+if (!putOk) {
+    failed = true;
+    console.error("FAIL: the consumer's brief:game KV payload does not carry the job's isFinal (the game's state when the text was written).");
+} else {
+    console.log("ok: the brief:game KV payload carries isFinal");
+}
+
+const capAt = code.indexOf("'kv_capture', ?, ?)");
+const capBefore = capAt > 0 ? code.slice(0, capAt) : '';
+const callRe = /classifyGameBriefType\(\{\s*isFinal:\s*([^,]+?),\s*homeScore:\s*home_score\s*\}\)/g;
+const lastCall = [...capBefore.matchAll(callRe)].pop();
+const readsFlag = /typeof\s+parsed\.isFinal\s*===\s*'boolean'\s*\)\s*kvIsFinal\s*=\s*parsed\.isFinal\s*;/.test(capBefore.slice(capBefore.lastIndexOf('KV brief capture') > 0 ? capBefore.lastIndexOf('KV brief capture') : 0));
+if (capAt < 0 || !lastCall || !readsFlag) {
+    failed = true;
+    console.error('FAIL: kv_capture no longer reads the payload\'s isFinal and types the row by it (found: INSERT '
+        + (capAt > 0) + ', classify call ' + Boolean(lastCall) + ', flag read ' + readsFlag + ').');
+} else {
+    // Run the source's own expression: the helpers and the argument of kv_capture's classify call, taken from the file as written.
+    const gb = code.match(/function gameBriefTypeForFinality\(isFinal\)\s*\{[\s\S]*?\n\}/);
+    const cl = code.match(/function classifyGameBriefType\(\{ isFinal, homeScore \}\)\s*\{[\s\S]*?\n\}/);
+    if (!gb || !cl) {
+        failed = true;
+        console.error('FAIL: the two classification helpers could not be read from the source to run the decision.');
+    } else {
+        let decide;
+        try { decide = new Function('kvIsFinal', '_isFinal', `${gb[0]}\n${cl[0]}\nreturn classifyGameBriefType({ isFinal: ${lastCall[1].trim()}, homeScore: 1 });`); }
+        catch (e) { failed = true; console.error('FAIL: kv_capture\'s type decision does not run: ' + e.message); }
+        if (decide) {
+            // [payload isFinal, game final now, the type kv_capture must file]
+            const table = [
+                [false, true,  'game_live'],    // the defect: written in play, the game has ended since
+                [false, false, 'game_live'],
+                [true,  false, 'game_recap'],   // written after the game ended
+                [true,  true,  'game_recap'],
+                [null,  true,  'game_recap'],   // no flag (a raw string, an entry older than the field): the game's state now decides
+                [null,  false, 'game_live'],
+                [null,  null,  'game_recap'],   // finality unknown and no flag: the helper's stated default
+                [false, null,  'game_live'],
+            ];
+            let bad = 0;
+            for (const [flag, now, want] of table) {
+                let got; try { got = decide(flag, now); } catch (e) { got = 'threw ' + e.message; }
+                if (got !== want) { bad++; console.error(`FAIL: kv_capture types (payload isFinal ${flag}, final now ${now}) as ${got}, want ${want}`); }
+            }
+            if (bad) failed = true; else console.log(`ok: kv_capture types ${table.length} of ${table.length} (payload flag x game state now) cases as intended`);
+        }
+    }
 }
 
 if (failed) process.exit(1);

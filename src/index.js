@@ -14565,10 +14565,12 @@ export default {
                             if (kvVal) break;
                         }
                         let briefText = kvVal;
+                        let kvIsFinal = null;
                         if (kvVal && kvVal[0] === '{') {
                             try {
                                 const parsed = JSON.parse(kvVal);
                                 briefText = parsed.brief || parsed.brief_text || parsed.text || null;
+                                if (typeof parsed.isFinal === 'boolean') kvIsFinal = parsed.isFinal;
                             } catch (e) { console.error("[ARCHIVE-GAME] KV brief JSON parse failed:", e.message); /* treat as raw string */ }
                         }
                         if (briefText && briefText.length > 50) {
@@ -14578,7 +14580,13 @@ export default {
                             // final -- see classifyGameBriefType's note.
                             const _isFinal = await isGameFinalByEventId(env, sid);
                             if (_isFinal === null) console.warn(`[ARCHIVE-GAME] finality unknown for ${sid}; defaulting brief_type to game_recap`);
-                            const briefType = classifyGameBriefType({ isFinal: _isFinal, homeScore: home_score });
+                            // The text was written in play or after the game; the KV payload says which (isFinal, set by the consumer
+                            // that wrote it). A game that ENDED after its last in-play text is final now, and typing by that filed
+                            // the mid-game text as a recap (5 of 8 NBA recaps of 2026-12-21, each identical to its game_live row).
+                            // The game's state now decides only for a payload with no flag: a raw string, or an entry written before the
+                            // field existed (gone within the one-hour KV TTL). Mid-game text is kept, as game_live; under the game_live
+                            // id the cron already wrote, the insert below changes nothing.
+                            const briefType = classifyGameBriefType({ isFinal: kvIsFinal ?? _isFinal, homeScore: home_score });
                             const briefId = `${briefType}_${sportKey}_${sid}`;
                             let kvCaptureScore = null;
                             try {
@@ -23769,6 +23777,10 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
                 home: job.home,
                 away: job.away,
                 cycleId: job.cycleId,
+                // The game's state WHEN THIS TEXT WAS WRITTEN (the same job.isFinal the row below is typed by). The KV-to-D1
+                // writers type a row by this, not by whether the game is final NOW: a game ends after its last in-play text
+                // and the text does not become a recap. null = the job did not say.
+                isFinal: job.isFinal === undefined ? null : !!job.isFinal,
               }),
               {expirationTtl: 3600}
             );

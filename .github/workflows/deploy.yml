@@ -1087,6 +1087,12 @@ jobs:
         if: always()
         run: node scripts/check-game-recap-classification.mjs
 
+      # Owner, 2026-12-22: "Mid game text is not a recap but should be kept." The KV payload carries the game's state when the text
+      # was written, and kv_capture types by it; each mutation breaks one part of that in a copy and the check above must go red.
+      - name: kv_capture types by the state at generation, and the check can fail
+        if: always()
+        run: node scripts/mutate-game-recap-classification.mjs
+
       # ask 3: briefs.sport must carry the declared label verbatim. A lowercased
       # column value is unreachable by every sport-filtered read while still
       # looking correct in the row's id. Second occurrence of this bug class.
