@@ -60,17 +60,26 @@ async function read(label, url, headers) {
   try {
     const r = await fetch(url, { headers, redirect: 'manual' });
     const body = await r.text();
-    let games = null, source = null;
+    let games = null, source = null, json = false, actions = null, xyActions = null, shotResults = null;
     try {
       const j = JSON.parse(body);
+      json = true;
       if (Array.isArray(j?.scoreboard?.games)) games = j.scoreboard.games.length;
       else if (Array.isArray(j?.games)) games = j.games.length;
       else if (Array.isArray(j?.events)) games = j.events.length;
+      const plays = j?.game?.actions ?? j?.actions ?? j?.plays ?? j?.playByPlay;
+      if (Array.isArray(plays)) {
+        actions = plays.length;
+        xyActions = plays.filter(p => p?.x != null && p?.y != null &&
+          Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y))).length;
+        shotResults = plays.filter(p => p?.shotResult != null).length;
+      }
       source = j?.source ?? null;
     } catch (_) { /* not JSON */ }
     return { label, url, status: r.status, ms: Date.now() - t, bytes: body.length,
       type: r.headers.get('content-type'), server: r.headers.get('server'),
-      games, source, head: games === null ? body.slice(0, 160).replace(/\s+/g, ' ') : undefined };
+      json, games, actions, xyActions, shotResults, source,
+      head: !json ? body.slice(0, 160).replace(/\\s+/g, ' ') : undefined };
   } catch (e) {
     return { label, url, status: 0, ms: Date.now() - t, error: String(e?.message ?? e) };
   }
