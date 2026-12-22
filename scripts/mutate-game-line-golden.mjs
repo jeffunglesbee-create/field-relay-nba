@@ -1,0 +1,84 @@
+#!/usr/bin/env node
+// Each part of the line, broken on purpose, must turn check-game-line-golden.mjs red (Rule 90).
+//
+// A break is applied to a COPY of src/game-line.js in a temporary directory; the check reads it through
+// GAME_LINE_SRC. Every anchor must occur exactly once, or nothing was broken and the harness fails.
+// A break whose variant no real event in the fixture shows cannot be caught: it is listed as not
+// exercised, never counted as caught.
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const check = path.join(here, 'check-game-line-golden.mjs');
+const source = readFileSync(path.join(here, '..', 'src', 'game-line.js'), 'utf8');
+const golden = JSON.parse(readFileSync(path.join(here, 'fixtures', 'game-line-variants-golden.json'), 'utf8'));
+const covered = new Set(golden.covered);
+
+// [name, the variant that must be in the fixture for this break to show, text to find, text to put]
+const BREAKS = [
+  ['season record word', 'record:season', '`${total} season`', '`${total} total`'],
+  ['home and road words swapped', 'record:home', "`${split} ${isHome ? 'home' : 'road'}`", "`${split} ${isHome ? 'road' : 'home'}`"],
+  ['NBA second split dropped', 'record:both-splits', "const bothSplits = league === 'NBA';", 'const bothSplits = false;'],
+  ['conference word', 'record:conference', '`${conf} conf`', '`${conf} conference`'],
+  ['rank mark', 'rank', '? `#${r} ` :', '? `(${r}) ` :'],
+  ['home score dropped', 'soccer:post', "const homeScore = home.score ?? '';", "const homeScore = '';"],
+  ['status word', 'soccer:pre', 'const parts = [matchup, status];', 'const parts = [matchup, status.toUpperCase()];'],
+  ['live prefix', 'live', '`Live: ${situation}`', '`Now: ${situation}`'],
+  ['live clock dropped', 'live', "const clock = comp?.status?.displayClock || '';", "const clock = '';"],
+  ['down and distance dropped', 'live:down-and-distance', 'if (sit.downDistanceText) {', 'if (false) {'],
+  ['red zone mark', 'live:red-zone', "sit.downDistanceText + (sit.isRedZone ? ' [red zone]' : '')", 'sit.downDistanceText'],
+  ['outs word', 'live:count-and-outs', '`${sit.outs} out`', '`${sit.outs} outs`'],
+  ['runners word', 'live:runners', "`on ${bases.join('/')}`", "`at ${bases.join('/')}`"],
+  ['last play words', 'live:last-play', '`Last play: ${lastText.slice(0, 110)}`', '`Last: ${lastText.slice(0, 110)}`'],
+  ['last play not cut', 'live:last-play-cut', 'lastText.slice(0, 110)', 'lastText'],
+  ['period unit', 'linescores:periods', "league === 'NHL' ? 'P' :", "league === 'NHL' ? 'Q' :"],
+  ['quarter unit', 'linescores:quarters', "league === 'MLB' ? 'Inn' : 'Q';", "league === 'MLB' ? 'Inn' : 'Qtr';"],
+  ['inning unit', 'linescores:innings', "league === 'MLB' ? 'Inn' :", "league === 'MLB' ? 'I' :"],
+  ['innings not shortened', 'linescores:innings-shortened', 'pairs.length > 9', 'pairs.length > 99'],
+  ['period scores swapped', 'linescores:quarters', 'pairs.push(`${v1}-${v2}`)', 'pairs.push(`${v2}-${v1}`)'],
+  ['goals word', 'soccer:goal', '`Goals: ${goals', '`Scorers: ${goals'],
+  ['penalty mark', 'soccer:penalty', "' (pen)'", "' (p)'"],
+  ['own goal mark', 'soccer:own-goal', "' (OG)'", "' (og)'"],
+  ['red cards word', 'soccer:red-card', '`Red cards: ${reds', '`Sent off: ${reds'],
+  ['odds provider dropped', 'odds:provider', '` (${o.provider.name})`', "''"],
+  ['over under word', 'odds:over-under', '`O/U ${o.overUnder}`', '`OU ${o.overUnder}`'],
+  ['venue dropped', 'venue', 'if (venueName) parts.push(`${venueName}${indoorFlag}`);', ''],
+  ['indoor mark dropped', 'venue:indoor', 'parts.push(`${venueName}${indoorFlag}`)', 'parts.push(venueName)'],
+  ['no broadcast fallback', 'broadcast:none-listed', "|| String(league || '').toUpperCase();", "|| '';"],
+  ['series joiner', 'series:summary', "[roundName, seriesSummary].filter(Boolean).join(' — ')", "[roundName, seriesSummary].filter(Boolean).join(' - ')"],
+  ['note headline dropped', 'note:in-place-of-round', "comp.notes?.[0]?.headline || '';", "'';"],
+  ['leader window always Season', 'leaders:game', "window: state === 'pre' ? 'Season' : 'Game'", "window: 'Season'"],
+  ['leader item punctuation', 'leaders:season', '`${it.player} ${it.value}', '`${it.player}: ${it.value}'],
+  ['two leader categories only', 'leaders:season', '.slice(0, 3)', '.slice(0, 2)'],
+  ['pitcher record punctuation', 'probables:record-and-era', '`${wins}-${losses}, ${era} ERA`', '`${wins}/${losses}, ${era} ERA`'],
+  ['starter team dropped', 'probables:name-only', ': `${ath.displayName} (${teamAbbr})`', ': `${ath.displayName}`'],
+  ['soccer printed away first', 'label:EPL', '`${firstLabel} v ${secondLabel}`', '`${secondLabel} v ${firstLabel}`'],
+  ['individual sports not refused', 'refused:individual-sport', 'if (teams.length !== 2 || !teams[0]?.team || !teams[1]?.team) return null;', 'if (teams.length < 2) return null;'],
+];
+
+const run = dir => spawnSync(process.execPath, [check], { env: { ...process.env, ...(dir ? { GAME_LINE_SRC: dir } : {}) }, encoding: 'utf8' });
+
+const control = run(null);
+if (control.status !== 0) { console.log(control.stdout); console.log('FAIL: the unbroken source does not pass'); process.exit(1); }
+
+let caught = 0, wrong = 0;
+const skipped = [];
+for (const [name, variant, find, put] of BREAKS) {
+  if (source.split(find).length !== 2) { wrong++; console.log(`FAIL ${name}: anchor occurs ${source.split(find).length - 1} times, nothing was broken`); continue; }
+  if (!covered.has(variant)) { skipped.push(`${name} (${variant})`); continue; }
+  const dir = mkdtempSync(path.join(tmpdir(), 'game-line-'));
+  try {
+    writeFileSync(path.join(dir, 'game-line.js'), source.replace(find, () => put));
+    writeFileSync(path.join(dir, 'package.json'), '{"type":"module"}\n');
+    const r = run(dir);
+    // caught means the check reached its own verdict and it was red; a crash is not a catch
+    if (r.status !== 0 && /^FAIL case \d+ .*line is byte-identical$/m.test(r.stdout)) caught++;
+    else { wrong++; console.log(`FAIL ${name}: not caught (exit ${r.status})\n${(r.stderr || '').slice(0, 300)}`); }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+console.log(`${wrong ? 'FAIL' : 'PASS'}: ${caught} of ${BREAKS.length - skipped.length} breaks caught, on a clean control`);
+console.log(`not exercised (no real event shows it): ${skipped.join('; ') || 'none'}`);
+process.exit(wrong ? 1 : 0);

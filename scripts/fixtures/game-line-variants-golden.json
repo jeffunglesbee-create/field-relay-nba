@@ -1,0 +1,4364 @@
+{
+ "about": {
+  "captured": "2026-12-22T21:12:14.765Z",
+  "source": "site.api.espn.com scoreboards, the paths of the LEAGUES table in src/index.js (and golf/pga once), plus one NHL and one NBA in-play event taken from fixtures already here",
+  "linesWrittenBy": "src/game-line.js as of 2026-12-22, before section 8 of the GIO CC-CMD; never regenerate them to make the check pass",
+  "cut": "events hold only the fields the line reads; the cut changed no line on any of 5263 of 5263 fetched events",
+  "chosen": "fewest events that together show every variant present in the fetched set"
+ },
+ "covered": [
+  "baseball:post",
+  "baseball:pre",
+  "basketball:in",
+  "basketball:post",
+  "basketball:pre",
+  "broadcast:none-listed",
+  "football:in",
+  "football:post",
+  "football:pre",
+  "hockey:in",
+  "hockey:post",
+  "hockey:pre",
+  "label:Bundesliga",
+  "label:CFB",
+  "label:EFL Championship",
+  "label:EFL Cup",
+  "label:EFL League One",
+  "label:EFL League Two",
+  "label:EFL Trophy",
+  "label:EPL",
+  "label:FA Cup",
+  "label:FIFA World Cup",
+  "label:La Liga",
+  "label:Ligue 1",
+  "label:MLB",
+  "label:MLS",
+  "label:NBA",
+  "label:NFL",
+  "label:NHL",
+  "label:Serie A",
+  "label:UEFA Champions League",
+  "label:UEFA Champions League Qualifying",
+  "label:UEFA Europa Conference League",
+  "label:UEFA Europa Conference League Qualifying",
+  "label:UEFA Europa League",
+  "label:UEFA Europa League Qualifying",
+  "label:WNBA",
+  "leaders:game",
+  "leaders:season",
+  "linescores:innings",
+  "linescores:innings-shortened",
+  "linescores:periods",
+  "linescores:quarters",
+  "live",
+  "live:down-and-distance",
+  "live:last-play",
+  "live:last-play-cut",
+  "note:in-place-of-round",
+  "odds:over-under",
+  "odds:provider",
+  "probables:name-only",
+  "probables:record-and-era",
+  "rank",
+  "record:both-splits",
+  "record:conference",
+  "record:home",
+  "record:road",
+  "record:season",
+  "refused:individual-sport",
+  "series:summary",
+  "soccer:goal",
+  "soccer:in",
+  "soccer:own-goal",
+  "soccer:penalty",
+  "soccer:post",
+  "soccer:pre",
+  "soccer:red-card",
+  "venue",
+  "venue:indoor"
+ ],
+ "cases": [
+  {
+   "label": "CFB",
+   "date": "today",
+   "event": {
+    "id": "401874409",
+    "competitions": [
+     {
+      "status": {
+       "displayClock": "13:16",
+       "period": 4,
+       "type": {
+        "state": "in",
+        "description": "In Progress"
+       }
+      },
+      "venue": {
+       "fullName": "Juan Ramón Loubriel Stadium",
+       "indoor": false
+      },
+      "broadcasts": [
+       {
+        "names": [
+         "ESPN"
+        ]
+       }
+      ],
+      "notes": [
+       {
+        "headline": "Sanders Grossman Law Puerto Rico Bowl"
+       }
+      ],
+      "type": {},
+      "situation": {
+       "downDistanceText": "1st & 10 at DEL 39",
+       "isRedZone": false,
+       "down": 1,
+       "distance": 10,
+       "lastPlay": {
+        "text": "(13:26) No Huddle-Shotgun #11 D.Bellisari pass complete short right to #8 D.Witten caught at MIA44, for 24 yards to the DEL39 (#29 G.Mullins), 1ST DOWN"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "14",
+        "team": {
+         "id": "193",
+         "shortDisplayName": "Miami OH",
+         "displayName": "Miami (OH) RedHawks",
+         "abbreviation": "M-OH"
+        },
+        "curatedRank": {
+         "current": 99
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "8-4"
+         },
+         {
+          "type": "homerecord",
+          "summary": "4-2"
+         },
+         {
+          "type": "awayrecord",
+          "summary": "4-2"
+         },
+         {
+          "type": "vsconf",
+          "summary": "6-2"
+         }
+        ],
+        "linescores": [
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 7,
+          "displayValue": "7"
+         },
+         {
+          "value": 7,
+          "displayValue": "7"
+         },
+         {
+          "value": 0,
+          "displayValue": "0"
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "3",
+        "team": {
+         "id": "48",
+         "shortDisplayName": "Delaware",
+         "displayName": "Delaware Blue Hens",
+         "abbreviation": "DEL"
+        },
+        "curatedRank": {
+         "current": 99
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "6-6"
+         },
+         {
+          "type": "homerecord",
+          "summary": "4-2"
+         },
+         {
+          "type": "awayrecord",
+          "summary": "2-4"
+         },
+         {
+          "type": "vsconf",
+          "summary": "4-4"
+         }
+        ],
+        "linescores": [
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 3,
+          "displayValue": "3"
+         },
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 0,
+          "displayValue": "0"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "line": "Delaware (6-6 season, 2-4 road, 4-4 conf) 3 @ Miami OH (8-4 season, 4-2 home, 6-2 conf) 14 · In Progress · Live: 13:16 P4 — 1st & 10 at DEL 39 — Last play: (13:26) No Huddle-Shotgun #11 D.Bellisari pass complete short right to #8 D.Witten caught at MIA44, for 24 yar · Q1-Q4: 0-0, 3-7, 0-7, 0-0 · Juan Ramón Loubriel Stadium · ESPN · Sanders Grossman Law Puerto Rico Bowl",
+   "leaders": null
+  },
+  {
+   "label": "NHL",
+   "date": "202609",
+   "event": {
+    "id": "401879370",
+    "competitions": [
+     {
+      "status": {
+       "displayClock": "0:00",
+       "period": 3,
+       "type": {
+        "state": "post",
+        "description": "Final"
+       }
+      },
+      "venue": {
+       "fullName": "SAP Center at San Jose",
+       "indoor": true
+      },
+      "broadcasts": [],
+      "notes": [],
+      "type": {},
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "10",
+        "team": {
+         "id": "18",
+         "shortDisplayName": "Sharks",
+         "displayName": "San Jose Sharks",
+         "abbreviation": "SJ"
+        },
+        "curatedRank": {
+         "current": 99
+        },
+        "records": [
+         {
+          "type": "ytd",
+          "summary": "1-1-1"
+         },
+         {
+          "type": "home",
+          "summary": "1-0-1"
+         },
+         {
+          "type": "road",
+          "summary": "0-1-0"
+         }
+        ],
+        "linescores": [
+         {
+          "value": 5,
+          "displayValue": "5"
+         },
+         {
+          "value": 2,
+          "displayValue": "2"
+         },
+         {
+          "value": 3,
+          "displayValue": "3"
+         }
+        ],
+        "leaders": [
+         {
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "3",
+            "athlete": {
+             "displayName": "Ivar Stenberg"
+            }
+           }
+          ]
+         },
+         {
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "3",
+            "athlete": {
+             "displayName": "Michael Misa"
+            }
+           }
+          ]
+         },
+         {
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "4",
+            "athlete": {
+             "displayName": "Ivar Stenberg"
+            }
+           }
+          ]
+         }
+        ],
+        "probables": [
+         {
+          "athlete": {
+           "displayName": "Alex Nedeljkovic"
+          },
+          "statistics": []
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "id": "25",
+         "shortDisplayName": "Ducks",
+         "displayName": "Anaheim Ducks",
+         "abbreviation": "ANA"
+        },
+        "curatedRank": {
+         "current": 99
+        },
+        "records": [
+         {
+          "type": "ytd",
+          "summary": "1-2-0"
+         },
+         {
+          "type": "home",
+          "summary": "1-1-0"
+         },
+         {
+          "type": "road",
+          "summary": "0-1-0"
+         }
+        ],
+        "linescores": [
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 0,
+          "displayValue": "0"
+         }
+        ],
+        "probables": [
+         {
+          "athlete": {
+           "displayName": "Ville Husso"
+          },
+          "statistics": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "line": "Ducks (0-1-0 road) 0 @ Sharks (1-0-1 home) 10 · Final · P1-P3: 0-5, 0-2, 0-3 · SAP Center at San Jose [indoor] · NHL · Game leaders: SJ: Ivar Stenberg 3 Goals, Michael Misa 3 Assists, Ivar Stenberg 4 Points · Probables: Ville Husso (ANA), Alex Nedeljkovic (SJ)",
+   "leaders": {
+    "window": "Game",
+    "groups": [
+     {
+      "abbr": "SJ",
+      "items": [
+       {
+        "player": "Ivar Stenberg",
+        "value": "3",
+        "cat": "Goals"
+       },
+       {
+        "player": "Michael Misa",
+        "value": "3",
+        "cat": "Assists"
+       },
+       {
+        "player": "Ivar Stenberg",
+        "value": "4",
+        "cat": "Points"
+       }
+      ]
+     }
+    ],
+    "text": "Game leaders: SJ: Ivar Stenberg 3 Goals, Michael Misa 3 Assists, Ivar Stenberg 4 Points"
+   }
+  },
+  {
+   "label": "NBA",
+   "date": "202612",
+   "event": {
+    "id": "401909099",
+    "competitions": [
+     {
+      "status": {
+       "displayClock": "0.0",
+       "period": 0,
+       "type": {
+        "state": "pre",
+        "description": "Scheduled"
+       }
+      },
+      "venue": {
+       "fullName": "crypto.com Arena",
+       "indoor": true
+      },
+      "broadcasts": [
+       {
+        "names": [
+         "ABC",
+         "ESPN"
+        ]
+       }
+      ],
+      "odds": [
+       {
+        "details": "LAL -7.5",
+        "overUnder": 226.5,
+        "provider": {
+         "name": "DraftKings"
+        }
+       }
+      ],
+      "notes": [],
+      "type": {},
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "0",
+        "team": {
+         "id": "13",
+         "shortDisplayName": "Lakers",
+         "displayName": "Los Angeles Lakers",
+         "abbreviation": "LAL"
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "23-6"
+         },
+         {
+          "type": "home",
+          "summary": "10-3"
+         },
+         {
+          "type": "road",
+          "summary": "13-3"
+         }
+        ],
+        "leaders": [
+         {
+          "shortDisplayName": "PPG",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "36.5",
+            "athlete": {
+             "displayName": "Luka Doncic"
+            }
+           }
+          ]
+         },
+         {
+          "shortDisplayName": "RPG",
+          "abbreviation": "REB",
+          "leaders": [
+           {
+            "displayValue": "11.4",
+            "athlete": {
+             "displayName": "Walker Kessler"
+            }
+           }
+          ]
+         },
+         {
+          "shortDisplayName": "APG",
+          "abbreviation": "AST",
+          "leaders": [
+           {
+            "displayValue": "7.8",
+            "athlete": {
+             "displayName": "Luka Doncic"
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "id": "20",
+         "shortDisplayName": "76ers",
+         "displayName": "Philadelphia 76ers",
+         "abbreviation": "PHI"
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "19-10"
+         },
+         {
+          "type": "home",
+          "summary": "11-5"
+         },
+         {
+          "type": "road",
+          "summary": "8-5"
+         }
+        ],
+        "leaders": [
+         {
+          "shortDisplayName": "PPG",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "24.3",
+            "athlete": {
+             "displayName": "Tyrese Maxey"
+            }
+           }
+          ]
+         },
+         {
+          "shortDisplayName": "RPG",
+          "abbreviation": "REB",
+          "leaders": [
+           {
+            "displayValue": "6.4",
+            "athlete": {
+             "displayName": "LeBron James"
+            }
+           }
+          ]
+         },
+         {
+          "shortDisplayName": "APG",
+          "abbreviation": "AST",
+          "leaders": [
+           {
+            "displayValue": "6.5",
+            "athlete": {
+             "displayName": "LeBron James"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "line": "76ers (19-10 season, 8-5 road, 11-5 home) @ Lakers (23-6 season, 10-3 home, 13-3 road) · Scheduled · Line (DraftKings): LAL -7.5, O/U 226.5 · crypto.com Arena [indoor] · ABC · Season leaders: PHI: Tyrese Maxey 24.3 PPG, LeBron James 6.4 RPG, LeBron James 6.5 APG · LAL: Luka Doncic 36.5 PPG, Walker Kessler 11.4 RPG, Luka Doncic 7.8 APG",
+   "leaders": {
+    "window": "Season",
+    "groups": [
+     {
+      "abbr": "PHI",
+      "items": [
+       {
+        "player": "Tyrese Maxey",
+        "value": "24.3",
+        "cat": "PPG"
+       },
+       {
+        "player": "LeBron James",
+        "value": "6.4",
+        "cat": "RPG"
+       },
+       {
+        "player": "LeBron James",
+        "value": "6.5",
+        "cat": "APG"
+       }
+      ]
+     },
+     {
+      "abbr": "LAL",
+      "items": [
+       {
+        "player": "Luka Doncic",
+        "value": "36.5",
+        "cat": "PPG"
+       },
+       {
+        "player": "Walker Kessler",
+        "value": "11.4",
+        "cat": "RPG"
+       },
+       {
+        "player": "Luka Doncic",
+        "value": "7.8",
+        "cat": "APG"
+       }
+      ]
+     }
+    ],
+    "text": "Season leaders: PHI: Tyrese Maxey 24.3 PPG, LeBron James 6.4 RPG, LeBron James 6.5 APG · LAL: Luka Doncic 36.5 PPG, Walker Kessler 11.4 RPG, Luka Doncic 7.8 APG"
+   }
+  },
+  {
+   "label": "EFL Trophy",
+   "date": "202611",
+   "event": {
+    "id": "401906342",
+    "competitions": [
+     {
+      "status": {
+       "displayClock": "90'+3'",
+       "period": 2,
+       "type": {
+        "state": "post",
+        "description": "Full Time"
+       }
+      },
+      "venue": {
+       "fullName": "Cledara Abbey Stadium"
+      },
+      "broadcasts": [],
+      "odds": [
+       null
+      ],
+      "notes": [],
+      "details": [
+       {
+        "scoringPlay": false,
+        "type": {
+         "text": "Red Card"
+        },
+        "clock": {
+         "displayValue": "38'"
+        },
+        "athletesInvolved": [
+         {
+          "shortName": "B. Barclay",
+          "displayName": "Ben Barclay"
+         }
+        ]
+       },
+       {
+        "scoringPlay": true,
+        "type": {
+         "text": "Penalty - Scored"
+        },
+        "clock": {
+         "displayValue": "40'"
+        },
+        "athletesInvolved": [
+         {
+          "shortName": "I. Heath",
+          "displayName": "Isaac Heath"
+         }
+        ]
+       },
+       {
+        "scoringPlay": true,
+        "type": {
+         "text": "Goal"
+        },
+        "clock": {
+         "displayValue": "43'"
+        },
+        "athletesInvolved": [
+         {
+          "shortName": "R. Bangura-Williams",
+          "displayName": "Raees Bangura-Williams"
+         }
+        ]
+       },
+       {
+        "scoringPlay": true,
+        "type": {
+         "text": "Goal"
+        },
+        "clock": {
+         "displayValue": "50'"
+        },
+        "athletesInvolved": [
+         {
+          "shortName": "D. Efobi",
+          "displayName": "Daniel Efobi"
+         }
+        ]
+       },
+       {
+        "scoringPlay": true,
+        "type": {
+         "text": "Goal"
+        },
+        "clock": {
+         "displayValue": "54'"
+        },
+        "athletesInvolved": [
+         {
+          "shortName": "C. Stead",
+          "displayName": "Callum Stead"
+         }
+        ]
+       },
+       {
+        "scoringPlay": false,
+        "type": {
+         "text": "Yellow Card"
+        },
+        "clock": {
+         "displayValue": "57'"
+        },
+        "athletesInvolved": [
+         {
+          "shortName": "I. Alakiu",
+          "displayName": "Isaiah Fariq Alakiu"
+         }
+        ]
+       },
+       {
+        "scoringPlay": true,
+        "type": {
+         "text": "Own Goal"
+        },
+        "clock": {
+         "displayValue": "65'"
+        },
+        "athletesInvolved": [
+         {
+          "shortName": "T. Ferdinand",
+          "displayName": "Tate Ferdinand"
+         }
+        ]
+       },
+       {
+        "scoringPlay": true,
+        "type": {
+         "text": "Goal"
+        },
+        "clock": {
+         "displayValue": "68'"
+        },
+        "athletesInvolved": [
+         {
+          "shortName": "C. Stead",
+          "displayName": "Callum Stead"
+         }
+        ]
+       }
+      ],
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "6",
+        "team": {
+         "id": "351",
+         "shortDisplayName": "Cambridge",
+         "displayName": "Cambridge United",
+         "abbreviation": "CAM"
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "3-0-0"
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "id": "18774",
+         "shortDisplayName": "Brighton U21",
+         "displayName": "Brighton & Hove Albion U21",
+         "abbreviation": "BHA"
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "1-0-2"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "line": "Cambridge (3-0-0 season) 6 v Brighton U21 (1-0-2 season) 0 · Full Time · Goals: I. Heath 40' (pen), R. Bangura-Williams 43', D. Efobi 50', C. Stead 54', T. Ferdinand 65' (OG), C. Stead 68' · Red cards: B. Barclay 38' · Cledara Abbey Stadium · EFL TROPHY",
+   "leaders": null
+  },
+  {
+   "label": "MLB",
+   "date": "202610",
+   "event": {
+    "id": "401908004",
+    "competitions": [
+     {
+      "status": {
+       "displayClock": "0:00",
+       "period": 9,
+       "type": {
+        "state": "post",
+        "description": "Final"
+       }
+      },
+      "venue": {
+       "fullName": "Petco Park",
+       "indoor": false
+      },
+      "broadcasts": [
+       {
+        "names": [
+         "FS1"
+        ]
+       }
+      ],
+      "series": {
+       "summary": "MIL leads series 2-1",
+       "type": {}
+      },
+      "notes": [
+       {
+        "headline": "NLDS - Game 3"
+       }
+      ],
+      "type": {},
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "4",
+        "team": {
+         "id": "25",
+         "shortDisplayName": "Padres",
+         "displayName": "San Diego Padres",
+         "abbreviation": "SD"
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "91-71"
+         },
+         {
+          "type": "home",
+          "summary": "51-30"
+         },
+         {
+          "type": "road",
+          "summary": "40-41"
+         }
+        ],
+        "linescores": [
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 2,
+          "displayValue": "2"
+         },
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 1,
+          "displayValue": "1"
+         },
+         {
+          "value": 1,
+          "displayValue": "1"
+         },
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 0,
+          "displayValue": "0"
+         }
+        ],
+        "leaders": [
+         {
+          "shortDisplayName": "BA",
+          "abbreviation": "AVG",
+          "leaders": [
+           {
+            "displayValue": "1-3, RBI, BB",
+            "athlete": {
+             "displayName": "Manny Machado"
+            }
+           }
+          ]
+         },
+         {
+          "shortDisplayName": "HR",
+          "abbreviation": "HR",
+          "leaders": [
+           {
+            "displayValue": "2-2, HR, RBI, R",
+            "athlete": {
+             "displayName": "Jake Cronenworth"
+            }
+           }
+          ]
+         },
+         {
+          "shortDisplayName": "RBI",
+          "abbreviation": "RBI",
+          "leaders": [
+           {
+            "displayValue": "1-3, RBI, BB",
+            "athlete": {
+             "displayName": "Manny Machado"
+            }
+           }
+          ]
+         }
+        ],
+        "probables": [
+         {
+          "athlete": {
+           "displayName": "Nick Pivetta"
+          },
+          "statistics": [
+           {
+            "abbreviation": "SV",
+            "displayValue": "0"
+           },
+           {
+            "abbreviation": "L",
+            "displayValue": "0"
+           },
+           {
+            "abbreviation": "W",
+            "displayValue": "0"
+           },
+           {
+            "abbreviation": "ERA",
+            "displayValue": "3.52"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "3",
+        "team": {
+         "id": "8",
+         "shortDisplayName": "Brewers",
+         "displayName": "Milwaukee Brewers",
+         "abbreviation": "MIL"
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "103-59"
+         },
+         {
+          "type": "home",
+          "summary": "55-26"
+         },
+         {
+          "type": "road",
+          "summary": "48-33"
+         }
+        ],
+        "linescores": [
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 1,
+          "displayValue": "1"
+         },
+         {
+          "value": 1,
+          "displayValue": "1"
+         },
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 1,
+          "displayValue": "1"
+         },
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 0,
+          "displayValue": "0"
+         }
+        ],
+        "leaders": [
+         {
+          "shortDisplayName": "BA",
+          "abbreviation": "AVG",
+          "leaders": [
+           {
+            "displayValue": "3-4, HR, RBI, 2 R, BB",
+            "athlete": {
+             "displayName": "William Contreras"
+            }
+           }
+          ]
+         },
+         {
+          "shortDisplayName": "HR",
+          "abbreviation": "HR",
+          "leaders": [
+           {
+            "displayValue": "3-4, HR, RBI, 2 R, BB",
+            "athlete": {
+             "displayName": "William Contreras"
+            }
+           }
+          ]
+         },
+         {
+          "shortDisplayName": "RBI",
+          "abbreviation": "RBI",
+          "leaders": [
+           {
+            "displayValue": "2-4, RBI, BB",
+            "athlete": {
+             "displayName": "Christian Yelich"
+            }
+           }
+          ]
+         }
+        ],
+        "probables": [
+         {
+          "athlete": {
+           "displayName": "Dustin May"
+          },
+          "statistics": [
+           {
+            "abbreviation": "SV",
+            "displayValue": "0"
+           },
+           {
+            "abbreviation": "L",
+            "displayValue": "0"
+           },
+           {
+            "abbreviation": "W",
+            "displayValue": "0"
+           },
+           {
+            "abbreviation": "ERA",
+            "displayValue": "5.73"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "line": "Brewers (103-59 season, 48-33 road) 3 @ Padres (91-71 season, 51-30 home) 4 · Final · Inn1-Inn8: 0-0, 0-0, 0-2, 1-0, 1-1, 0-1, 1-0, 0-0 · Petco Park · FS1 · NLDS - Game 3 — MIL leads series 2-1 · Game leaders: MIL: William Contreras 3-4, HR, RBI, 2 R, BB BA, William Contreras 3-4, HR, RBI, 2 R, BB HR, Christian Yelich 2-4, RBI, BB RBI · SD: Manny Machado 1-3, RBI, BB BA, Jake Cronenworth 2-2, HR, RBI, R HR, Manny Machado 1-3, RBI, BB RBI · Probables: Dustin May (MIL, 0-0, 5.73 ERA), Nick Pivetta (SD, 0-0, 3.52 ERA)",
+   "leaders": {
+    "window": "Game",
+    "groups": [
+     {
+      "abbr": "MIL",
+      "items": [
+       {
+        "player": "William Contreras",
+        "value": "3-4, HR, RBI, 2 R, BB",
+        "cat": "BA"
+       },
+       {
+        "player": "William Contreras",
+        "value": "3-4, HR, RBI, 2 R, BB",
+        "cat": "HR"
+       },
+       {
+        "player": "Christian Yelich",
+        "value": "2-4, RBI, BB",
+        "cat": "RBI"
+       }
+      ]
+     },
+     {
+      "abbr": "SD",
+      "items": [
+       {
+        "player": "Manny Machado",
+        "value": "1-3, RBI, BB",
+        "cat": "BA"
+       },
+       {
+        "player": "Jake Cronenworth",
+        "value": "2-2, HR, RBI, R",
+        "cat": "HR"
+       },
+       {
+        "player": "Manny Machado",
+        "value": "1-3, RBI, BB",
+        "cat": "RBI"
+       }
+      ]
+     }
+    ],
+    "text": "Game leaders: MIL: William Contreras 3-4, HR, RBI, 2 R, BB BA, William Contreras 3-4, HR, RBI, 2 R, BB HR, Christian Yelich 2-4, RBI, BB RBI · SD: Manny Machado 1-3, RBI, BB BA, Jake Cronenworth 2-2, HR, RBI, R HR, Manny Machado 1-3, RBI, BB RBI"
+   }
+  },
+  {
+   "label": "WNBA",
+   "date": "202607",
+   "event": {
+    "id": "401857072",
+    "competitions": [
+     {
+      "status": {
+       "displayClock": "0.0",
+       "period": 0,
+       "type": {
+        "state": "post",
+        "description": "Postponed"
+       }
+      },
+      "venue": {
+       "fullName": "College Park Center",
+       "indoor": true
+      },
+      "broadcasts": [],
+      "notes": [
+       {
+        "headline": "Travel Issues - Makeup date July 20"
+       }
+      ],
+      "type": {},
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "0",
+        "team": {
+         "id": "3",
+         "shortDisplayName": "Wings",
+         "displayName": "Dallas Wings",
+         "abbreviation": "DAL"
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "27-17"
+         },
+         {
+          "type": "home",
+          "summary": "16-6"
+         },
+         {
+          "type": "road",
+          "summary": "11-11"
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "id": "9",
+         "shortDisplayName": "Liberty",
+         "displayName": "New York Liberty",
+         "abbreviation": "NY"
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "26-18"
+         },
+         {
+          "type": "home",
+          "summary": "14-8"
+         },
+         {
+          "type": "road",
+          "summary": "12-10"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "line": "Liberty (26-18 season, 12-10 road) 0 @ Wings (27-17 season, 16-6 home) 0 · Postponed · College Park Center [indoor] · WNBA · Travel Issues - Makeup date July 20",
+   "leaders": null
+  },
+  {
+   "label": "NFL",
+   "date": "202610",
+   "event": {
+    "id": "401872972",
+    "competitions": [
+     {
+      "status": {
+       "displayClock": "0:00",
+       "period": 4,
+       "type": {
+        "state": "post",
+        "description": "Final"
+       }
+      },
+      "venue": {
+       "fullName": "Soldier Field",
+       "indoor": false
+      },
+      "broadcasts": [
+       {
+        "names": [
+         "Fox"
+        ]
+       }
+      ],
+      "notes": [],
+      "type": {},
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "23",
+        "team": {
+         "id": "3",
+         "shortDisplayName": "Bears",
+         "displayName": "Chicago Bears",
+         "abbreviation": "CHI"
+        },
+        "curatedRank": {
+         "current": 99
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "3-1"
+         },
+         {
+          "type": "home",
+          "summary": "2-1"
+         },
+         {
+          "type": "road",
+          "summary": "1-0"
+         }
+        ],
+        "linescores": [
+         {
+          "value": 7,
+          "displayValue": "7"
+         },
+         {
+          "value": 6,
+          "displayValue": "6"
+         },
+         {
+          "value": 7,
+          "displayValue": "7"
+         },
+         {
+          "value": 3,
+          "displayValue": "3"
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "12",
+        "team": {
+         "id": "20",
+         "shortDisplayName": "Jets",
+         "displayName": "New York Jets",
+         "abbreviation": "NYJ"
+        },
+        "curatedRank": {
+         "current": 99
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "1-3"
+         },
+         {
+          "type": "home",
+          "summary": "0-1"
+         },
+         {
+          "type": "road",
+          "summary": "1-2"
+         }
+        ],
+        "linescores": [
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 3,
+          "displayValue": "3"
+         },
+         {
+          "value": 3,
+          "displayValue": "3"
+         },
+         {
+          "value": 6,
+          "displayValue": "6"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "line": "Jets (1-3 season, 1-2 road) 12 @ Bears (3-1 season, 2-1 home) 23 · Final · Q1-Q4: 0-7, 3-6, 3-7, 6-3 · Soldier Field · Fox",
+   "leaders": null
+  },
+  {
+   "label": "EFL Championship",
+   "date": "202612",
+   "event": {
+    "id": "401879672",
+    "competitions": [
+     {
+      "status": {
+       "displayClock": "0'",
+       "type": {
+        "state": "pre",
+        "description": "Scheduled"
+       }
+      },
+      "venue": {
+       "fullName": "The Den"
+      },
+      "broadcasts": [],
+      "odds": [
+       null
+      ],
+      "notes": [],
+      "details": [],
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "0",
+        "team": {
+         "id": "391",
+         "shortDisplayName": "Millwall",
+         "displayName": "Millwall",
+         "abbreviation": "MIL"
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "6-6-10"
+         }
+        ],
+        "leaders": [
+         {
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "4",
+            "athlete": {
+             "displayName": "Lyndon Dykes"
+            }
+           }
+          ]
+         },
+         {
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "4",
+            "athlete": {
+             "displayName": "Lyndon Dykes"
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "id": "385",
+         "shortDisplayName": "Portsmouth",
+         "displayName": "Portsmouth",
+         "abbreviation": "POR"
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "8-5-9"
+         }
+        ],
+        "leaders": [
+         {
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "4",
+            "athlete": {
+             "displayName": "Terry Devlin"
+            }
+           }
+          ]
+         },
+         {
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "4",
+            "athlete": {
+             "displayName": "Terry Devlin"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "line": "Millwall (6-6-10 season) v Portsmouth (8-5-9 season) · Scheduled · The Den · EFL CHAMPIONSHIP · Season leaders: MIL: Lyndon Dykes 4 Goals, Lyndon Dykes 4 Goals · POR: Terry Devlin 4 Goals, Terry Devlin 4 Goals",
+   "leaders": {
+    "window": "Season",
+    "groups": [
+     {
+      "abbr": "MIL",
+      "items": [
+       {
+        "player": "Lyndon Dykes",
+        "value": "4",
+        "cat": "Goals"
+       },
+       {
+        "player": "Lyndon Dykes",
+        "value": "4",
+        "cat": "Goals"
+       }
+      ]
+     },
+     {
+      "abbr": "POR",
+      "items": [
+       {
+        "player": "Terry Devlin",
+        "value": "4",
+        "cat": "Goals"
+       },
+       {
+        "player": "Terry Devlin",
+        "value": "4",
+        "cat": "Goals"
+       }
+      ]
+     }
+    ],
+    "text": "Season leaders: MIL: Lyndon Dykes 4 Goals, Lyndon Dykes 4 Goals · POR: Terry Devlin 4 Goals, Terry Devlin 4 Goals"
+   }
+  },
+  {
+   "label": "EFL League One",
+   "date": "today",
+   "event": {
+    "id": "401880833",
+    "competitions": [
+     {
+      "status": {
+       "displayClock": "69'",
+       "period": 2,
+       "type": {
+        "state": "in",
+        "description": "Second Half"
+       }
+      },
+      "venue": {
+       "fullName": "One Call Stadium"
+      },
+      "broadcasts": [],
+      "odds": [
+       {
+        "details": "MNF +105",
+        "overUnder": 2.5,
+        "provider": {
+         "name": "DraftKings"
+        }
+       }
+      ],
+      "notes": [],
+      "details": [
+       {
+        "scoringPlay": true,
+        "type": {
+         "text": "Goal"
+        },
+        "clock": {
+         "displayValue": "30'"
+        },
+        "athletesInvolved": [
+         {
+          "shortName": "G. Abbott",
+          "displayName": "George Abbott"
+         }
+        ]
+       },
+       {
+        "scoringPlay": false,
+        "type": {
+         "text": "Yellow Card"
+        },
+        "clock": {
+         "displayValue": "62'"
+        },
+        "athletesInvolved": [
+         {
+          "shortName": "D. Oshilaja",
+          "displayName": "Deji Oshilaja"
+         }
+        ]
+       },
+       {
+        "scoringPlay": true,
+        "type": {
+         "text": "Goal"
+        },
+        "clock": {
+         "displayValue": "63'"
+        },
+        "athletesInvolved": [
+         {
+          "shortName": "A. Dobra",
+          "displayName": "Armando Dobra"
+         }
+        ]
+       }
+      ],
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "1",
+        "team": {
+         "id": "304",
+         "shortDisplayName": "Mansfield",
+         "displayName": "Mansfield Town",
+         "abbreviation": "MNF"
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "5-6-7"
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "1",
+        "team": {
+         "id": "309",
+         "shortDisplayName": "Leyton Orient",
+         "displayName": "Leyton Orient",
+         "abbreviation": "LEY"
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "8-2-8"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "line": "Mansfield (5-6-7 season) 1 v Leyton Orient (8-2-8 season) 1 · Second Half · Live: 69' P2 · Goals: G. Abbott 30', A. Dobra 63' · Line (DraftKings): MNF +105, O/U 2.5 · One Call Stadium · EFL LEAGUE ONE",
+   "leaders": null
+  },
+  {
+   "label": "CFB",
+   "date": "today",
+   "event": {
+    "id": "401874396",
+    "competitions": [
+     {
+      "status": {
+       "displayClock": "0:00",
+       "period": 0,
+       "type": {
+        "state": "pre",
+        "description": "Scheduled"
+       }
+      },
+      "venue": {
+       "fullName": "Sun Bowl",
+       "indoor": false
+      },
+      "broadcasts": [
+       {
+        "names": [
+         "CBS"
+        ]
+       }
+      ],
+      "odds": [
+       {
+        "details": "UCLA -4.5",
+        "overUnder": 49.5,
+        "provider": {
+         "name": "DraftKings"
+        }
+       }
+      ],
+      "notes": [
+       {
+        "headline": "Old El Paso Sun Bowl"
+       }
+      ],
+      "type": {},
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "0",
+        "team": {
+         "id": "26",
+         "shortDisplayName": "UCLA",
+         "displayName": "UCLA Bruins",
+         "abbreviation": "UCLA"
+        },
+        "curatedRank": {
+         "current": 15
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "10-3"
+         },
+         {
+          "type": "homerecord",
+          "summary": "6-1"
+         },
+         {
+          "type": "awayrecord",
+          "summary": "4-1"
+         },
+         {
+          "type": "vsconf",
+          "summary": "7-2"
+         }
+        ],
+        "leaders": [
+         {
+          "shortDisplayName": "PASS",
+          "abbreviation": "PYDS",
+          "leaders": [
+           {
+            "displayValue": "140/245, 1771 YDS, 10 TD, 8 INT",
+            "athlete": {
+             "displayName": "Ty Dieffenbach"
+            }
+           }
+          ]
+         },
+         {
+          "shortDisplayName": "RUSH",
+          "abbreviation": "RYDS",
+          "leaders": [
+           {
+            "displayValue": "181 CAR, 1006 YDS, 14 TD",
+            "athlete": {
+             "displayName": "Wayne Knight"
+            }
+           }
+          ]
+         },
+         {
+          "shortDisplayName": "REC",
+          "abbreviation": "RECYDS",
+          "leaders": [
+           {
+            "displayValue": "62 REC, 751 YDS, 4 TD",
+            "athlete": {
+             "displayName": "Semaj Morgan"
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "id": "2567",
+         "shortDisplayName": "SMU",
+         "displayName": "SMU Mustangs",
+         "abbreviation": "SMU"
+        },
+        "curatedRank": {
+         "current": 99
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "7-5"
+         },
+         {
+          "type": "homerecord",
+          "summary": "6-1"
+         },
+         {
+          "type": "awayrecord",
+          "summary": "1-4"
+         },
+         {
+          "type": "vsconf",
+          "summary": "5-4"
+         }
+        ],
+        "leaders": [
+         {
+          "shortDisplayName": "PASS",
+          "abbreviation": "PYDS",
+          "leaders": [
+           {
+            "displayValue": "281/402, 3514 YDS, 28 TD, 8 INT",
+            "athlete": {
+             "displayName": "Kevin Jennings"
+            }
+           }
+          ]
+         },
+         {
+          "shortDisplayName": "RUSH",
+          "abbreviation": "RYDS",
+          "leaders": [
+           {
+            "displayValue": "197 CAR, 954 YDS, 10 TD",
+            "athlete": {
+             "displayName": "Kendrick Raphael"
+            }
+           }
+          ]
+         },
+         {
+          "shortDisplayName": "REC",
+          "abbreviation": "RECYDS",
+          "leaders": [
+           {
+            "displayValue": "76 REC, 900 YDS, 6 TD",
+            "athlete": {
+             "displayName": "Yamir Knight"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "line": "SMU (7-5 season, 1-4 road, 5-4 conf) @ #15 UCLA (10-3 season, 6-1 home, 7-2 conf) · Scheduled · Line (DraftKings): UCLA -4.5, O/U 49.5 · Sun Bowl · CBS · Old El Paso Sun Bowl · Season leaders: SMU: Kevin Jennings 281/402, 3514 YDS, 28 TD, 8 INT PASS, Kendrick Raphael 197 CAR, 954 YDS, 10 TD RUSH, Yamir Knight 76 REC, 900 YDS, 6 TD REC · UCLA: Ty Dieffenbach 140/245, 1771 YDS, 10 TD, 8 INT PASS, Wayne Knight 181 CAR, 1006 YDS, 14 TD RUSH, Semaj Morgan 62 REC, 751 YDS, 4 TD REC",
+   "leaders": {
+    "window": "Season",
+    "groups": [
+     {
+      "abbr": "SMU",
+      "items": [
+       {
+        "player": "Kevin Jennings",
+        "value": "281/402, 3514 YDS, 28 TD, 8 INT",
+        "cat": "PASS"
+       },
+       {
+        "player": "Kendrick Raphael",
+        "value": "197 CAR, 954 YDS, 10 TD",
+        "cat": "RUSH"
+       },
+       {
+        "player": "Yamir Knight",
+        "value": "76 REC, 900 YDS, 6 TD",
+        "cat": "REC"
+       }
+      ]
+     },
+     {
+      "abbr": "UCLA",
+      "items": [
+       {
+        "player": "Ty Dieffenbach",
+        "value": "140/245, 1771 YDS, 10 TD, 8 INT",
+        "cat": "PASS"
+       },
+       {
+        "player": "Wayne Knight",
+        "value": "181 CAR, 1006 YDS, 14 TD",
+        "cat": "RUSH"
+       },
+       {
+        "player": "Semaj Morgan",
+        "value": "62 REC, 751 YDS, 4 TD",
+        "cat": "REC"
+       }
+      ]
+     }
+    ],
+    "text": "Season leaders: SMU: Kevin Jennings 281/402, 3514 YDS, 28 TD, 8 INT PASS, Kendrick Raphael 197 CAR, 954 YDS, 10 TD RUSH, Yamir Knight 76 REC, 900 YDS, 6 TD REC · UCLA: Ty Dieffenbach 140/245, 1771 YDS, 10 TD, 8 INT PASS, Wayne Knight 181 CAR, 1006 YDS, 14 TD RUSH, Semaj Morgan 62 REC, 751 YDS, 4 TD REC"
+   }
+  },
+  {
+   "label": "MLB",
+   "date": "today",
+   "event": {
+    "id": "401917888",
+    "competitions": [
+     {
+      "status": {
+       "displayClock": "0:00",
+       "period": 1,
+       "type": {
+        "state": "pre",
+        "description": "Scheduled"
+       }
+      },
+      "venue": {
+       "fullName": "Clover Park",
+       "indoor": false
+      },
+      "broadcasts": [],
+      "notes": [],
+      "type": {},
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "0",
+        "team": {
+         "id": "21",
+         "shortDisplayName": "Mets",
+         "displayName": "New York Mets",
+         "abbreviation": "NYM"
+        }
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "id": "28",
+         "shortDisplayName": "Marlins",
+         "displayName": "Miami Marlins",
+         "abbreviation": "MIA"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "line": "Marlins @ Mets · Scheduled · Clover Park · MLB",
+   "leaders": null
+  },
+  {
+   "label": "UEFA Europa League",
+   "date": "202609",
+   "event": {
+    "id": "401915589",
+    "competitions": [
+     {
+      "status": {
+       "displayClock": "90'+3'",
+       "period": 2,
+       "type": {
+        "state": "post",
+        "description": "Full Time"
+       }
+      },
+      "venue": {
+       "fullName": "Giulesti Stadium"
+      },
+      "broadcasts": [
+       {
+        "names": [
+         "Paramount+"
+        ]
+       }
+      ],
+      "odds": [
+       null
+      ],
+      "notes": [],
+      "details": [],
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "0",
+        "team": {
+         "id": "13083",
+         "shortDisplayName": "Hapoel Be'er",
+         "displayName": "Hapoel Be'er",
+         "abbreviation": "HBE"
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "0-1-0"
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "id": "597",
+         "shortDisplayName": "Dinamo Zagreb",
+         "displayName": "Dinamo Zagreb",
+         "abbreviation": "DZG"
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "0-1-0"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "line": "Hapoel Be'er (0-1-0 season) 0 v Dinamo Zagreb (0-1-0 season) 0 · Full Time · Giulesti Stadium · Paramount+",
+   "leaders": null
+  },
+  {
+   "label": "PGA Tour",
+   "date": "20260412",
+   "event": {
+    "id": "401811941",
+    "competitions": [
+     {
+      "status": {
+       "period": 4,
+       "type": {
+        "state": "post",
+        "description": "Final"
+       }
+      },
+      "broadcasts": [
+       {
+        "names": [
+         "ESPN",
+         "ESPN+",
+         "CBS",
+         "Prime Video",
+         "Paramount+"
+        ]
+       }
+      ],
+      "competitors": [
+       {
+        "score": "-12",
+        "linescores": [
+         {
+          "value": 67,
+          "displayValue": "-5"
+         },
+         {
+          "value": 65,
+          "displayValue": "-7"
+         },
+         {
+          "value": 73,
+          "displayValue": "+1"
+         },
+         {
+          "value": 71,
+          "displayValue": "-1"
+         }
+        ]
+       },
+       {
+        "score": "-11",
+        "linescores": [
+         {
+          "value": 70,
+          "displayValue": "-2"
+         },
+         {
+          "value": 74,
+          "displayValue": "+2"
+         },
+         {
+          "value": 65,
+          "displayValue": "-7"
+         },
+         {
+          "value": 68,
+          "displayValue": "-4"
+         }
+        ]
+       },
+       {
+        "score": "-10",
+        "linescores": [
+         {
+          "value": 74,
+          "displayValue": "+2"
+         },
+         {
+          "value": 66,
+          "displayValue": "-6"
+         },
+         {
+          "value": 72,
+          "displayValue": "E"
+         },
+         {
+          "value": 66,
+          "displayValue": "-6"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "line": null,
+   "leaders": null
+  },
+  {
+   "label": "UEFA Europa Conference League Qualifying",
+   "date": "202607",
+   "event": {
+    "id": "401877808",
+    "competitions": [
+     {
+      "status": {
+       "displayClock": "90'+3'",
+       "period": 2,
+       "type": {
+        "state": "post",
+        "description": "Full Time"
+       }
+      },
+      "venue": {
+       "fullName": "Elbasan Arena"
+      },
+      "broadcasts": [],
+      "odds": [
+       null
+      ],
+      "series": {},
+      "notes": [
+       {
+        "headline": "1st Leg"
+       }
+      ],
+      "details": [
+       {
+        "scoringPlay": true,
+        "type": {
+         "text": "Goal"
+        },
+        "clock": {
+         "displayValue": "69'"
+        },
+        "athletesInvolved": [
+         {
+          "shortName": "R. Karimov",
+          "displayName": "Ramazan Karimov"
+         }
+        ]
+       }
+      ],
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "0",
+        "team": {
+         "id": "515",
+         "shortDisplayName": "Dinamo City",
+         "displayName": "Dinamo City",
+         "abbreviation": "DIN"
+        }
+       },
+       {
+        "homeAway": "away",
+        "score": "1",
+        "team": {
+         "id": "12124",
+         "shortDisplayName": "FC Astana",
+         "displayName": "FC Astana",
+         "abbreviation": "AST"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "line": "Dinamo City 0 v FC Astana 1 · Full Time · Goals: R. Karimov 69' · Elbasan Arena · UEFA EUROPA CONFERENCE LEAGUE QUALIFYING · 1st Leg",
+   "leaders": null
+  },
+  {
+   "label": "UEFA Champions League Qualifying",
+   "date": "202607",
+   "event": {
+    "id": "401877768",
+    "competitions": [
+     {
+      "status": {
+       "displayClock": "90'+5'",
+       "period": 2,
+       "type": {
+        "state": "post",
+        "description": "Full Time"
+       }
+      },
+      "venue": {
+       "fullName": "Şükrü Saracoğlu Stadium"
+      },
+      "broadcasts": [],
+      "odds": [
+       null
+      ],
+      "series": {},
+      "notes": [
+       {
+        "headline": "1st Leg"
+       }
+      ],
+      "details": [
+       {
+        "scoringPlay": true,
+        "type": {
+         "text": "Goal - Free-kick"
+        },
+        "clock": {
+         "displayValue": "37'"
+        },
+        "athletesInvolved": [
+         {
+          "shortName": "Talisca",
+          "displayName": "Talisca"
+         }
+        ]
+       }
+      ],
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "1",
+        "team": {
+         "id": "436",
+         "shortDisplayName": "Fenerbahce",
+         "displayName": "Fenerbahce",
+         "abbreviation": "FEN"
+        }
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "id": "8180",
+         "shortDisplayName": "Gornik Zabrz",
+         "displayName": "Gornik Zabrze",
+         "abbreviation": "GOR"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "line": "Fenerbahce 1 v Gornik Zabrz 0 · Full Time · Goals: Talisca 37' · Şükrü Saracoğlu Stadium · UEFA CHAMPIONS LEAGUE QUALIFYING · 1st Leg",
+   "leaders": null
+  },
+  {
+   "label": "UEFA Europa League Qualifying",
+   "date": "202607",
+   "event": {
+    "id": "401878077",
+    "competitions": [
+     {
+      "status": {
+       "displayClock": "90'+10'",
+       "period": 2,
+       "type": {
+        "state": "post",
+        "description": "Full Time"
+       }
+      },
+      "venue": {
+       "fullName": "Arena Lublin"
+      },
+      "broadcasts": [],
+      "odds": [
+       null
+      ],
+      "series": {},
+      "notes": [
+       {
+        "headline": "1st Leg"
+       }
+      ],
+      "details": [
+       {
+        "scoringPlay": false,
+        "type": {
+         "text": "Yellow Card"
+        },
+        "clock": {
+         "displayValue": "71'"
+        },
+        "athletesInvolved": [
+         {
+          "shortName": "M. Drammeh",
+          "displayName": "Mouhamadou Drammeh"
+         }
+        ]
+       }
+      ],
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "0",
+        "team": {
+         "id": "440",
+         "shortDisplayName": "Dynamo Kyiv",
+         "displayName": "Dynamo Kyiv",
+         "abbreviation": "KYIV"
+        }
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "id": "8091",
+         "shortDisplayName": "U. Cluj",
+         "displayName": "Universitatea Cluj",
+         "abbreviation": "UNCL"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "line": "Dynamo Kyiv 0 v U. Cluj 0 · Full Time · Arena Lublin · UEFA EUROPA LEAGUE QUALIFYING · 1st Leg",
+   "leaders": null
+  },
+  {
+   "label": "EFL League Two",
+   "date": "202609",
+   "event": {
+    "id": "401881390",
+    "competitions": [
+     {
+      "status": {
+       "displayClock": "90'+6'",
+       "period": 2,
+       "type": {
+        "state": "post",
+        "description": "Full Time"
+       }
+      },
+      "venue": {
+       "fullName": "St James Park"
+      },
+      "broadcasts": [],
+      "odds": [
+       null
+      ],
+      "notes": [],
+      "details": [
+       {
+        "scoringPlay": false,
+        "type": {
+         "text": "Yellow Card"
+        },
+        "clock": {
+         "displayValue": "77'"
+        },
+        "athletesInvolved": [
+         {
+          "shortName": "E. Ahui",
+          "displayName": "Elicha Ahui"
+         }
+        ]
+       }
+      ],
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "0",
+        "team": {
+         "id": "324",
+         "shortDisplayName": "Exeter",
+         "displayName": "Exeter City",
+         "abbreviation": "EXE"
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "1-2-2"
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "id": "401",
+         "shortDisplayName": "Walsall",
+         "displayName": "Walsall",
+         "abbreviation": "WAL"
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "2-3-0"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "line": "Exeter (1-2-2 season) 0 v Walsall (2-3-0 season) 0 · Full Time · St James Park · EFL LEAGUE TWO",
+   "leaders": null
+  },
+  {
+   "label": "EPL",
+   "date": "202609",
+   "event": {
+    "id": "401879279",
+    "competitions": [
+     {
+      "status": {
+       "displayClock": "90'+5'",
+       "period": 2,
+       "type": {
+        "state": "post",
+        "description": "Full Time"
+       }
+      },
+      "venue": {
+       "fullName": "Anfield"
+      },
+      "broadcasts": [
+       {
+        "names": [
+         "Peacock"
+        ]
+       }
+      ],
+      "odds": [
+       null
+      ],
+      "notes": [],
+      "details": [
+       {
+        "scoringPlay": false,
+        "type": {
+         "text": "Yellow Card"
+        },
+        "clock": {
+         "displayValue": "81'"
+        },
+        "athletesInvolved": [
+         {
+          "shortName": "K. Tete",
+          "displayName": "Kenny Tete"
+         }
+        ]
+       }
+      ],
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "0",
+        "team": {
+         "id": "364",
+         "shortDisplayName": "Liverpool",
+         "displayName": "Liverpool",
+         "abbreviation": "LIV"
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "1-3-0"
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "id": "370",
+         "shortDisplayName": "Fulham",
+         "displayName": "Fulham",
+         "abbreviation": "FUL"
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "0-1-3"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "line": "Liverpool (1-3-0 season) 0 v Fulham (0-1-3 season) 0 · Full Time · Anfield · Peacock",
+   "leaders": null
+  },
+  {
+   "label": "FIFA World Cup",
+   "date": "202606",
+   "event": {
+    "id": "760481",
+    "competitions": [
+     {
+      "status": {
+       "displayClock": "90'+6'",
+       "period": 2,
+       "type": {
+        "state": "post",
+        "description": "Full Time"
+       }
+      },
+      "venue": {
+       "fullName": "Hard Rock Stadium"
+      },
+      "broadcasts": [
+       {
+        "names": [
+         "Fox",
+         "Tele",
+         "FOX One"
+        ]
+       }
+      ],
+      "odds": [
+       null
+      ],
+      "notes": [],
+      "details": [
+       {
+        "scoringPlay": false,
+        "type": {
+         "text": "Yellow Card"
+        },
+        "clock": {
+         "displayValue": "86'"
+        },
+        "athletesInvolved": [
+         {
+          "shortName": "G. Puerta",
+          "displayName": "Gustavo Puerta"
+         }
+        ]
+       }
+      ],
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "0",
+        "team": {
+         "id": "208",
+         "shortDisplayName": "Colombia",
+         "displayName": "Colombia",
+         "abbreviation": "COL"
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "2-1-0"
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "id": "482",
+         "shortDisplayName": "Portugal",
+         "displayName": "Portugal",
+         "abbreviation": "POR"
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "1-2-0"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "line": "Colombia (2-1-0 season) 0 v Portugal (1-2-0 season) 0 · Full Time · Hard Rock Stadium · Fox",
+   "leaders": null
+  },
+  {
+   "label": "MLS",
+   "date": "202610",
+   "event": {
+    "id": "761919",
+    "competitions": [
+     {
+      "status": {
+       "displayClock": "90'+6'",
+       "period": 2,
+       "type": {
+        "state": "post",
+        "description": "Full Time"
+       }
+      },
+      "venue": {
+       "fullName": "TQL Stadium"
+      },
+      "broadcasts": [
+       {
+        "names": [
+         "Apple TV"
+        ]
+       }
+      ],
+      "odds": [
+       null
+      ],
+      "notes": [],
+      "details": [
+       {
+        "scoringPlay": true,
+        "type": {
+         "text": "Goal"
+        },
+        "clock": {
+         "displayValue": "70'"
+        },
+        "athletesInvolved": [
+         {
+          "shortName": "A. Jabbari",
+          "displayName": "Ayoub Jabbari"
+         }
+        ]
+       }
+      ],
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "1",
+        "team": {
+         "id": "18267",
+         "shortDisplayName": "Cincinnati",
+         "displayName": "FC Cincinnati",
+         "abbreviation": "CIN"
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "12-10-11"
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "id": "10739",
+         "shortDisplayName": "Philadelphia",
+         "displayName": "Philadelphia Union",
+         "abbreviation": "PHI"
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "13-8-12"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "line": "Cincinnati (12-10-11 season) 1 v Philadelphia (13-8-12 season) 0 · Full Time · Goals: A. Jabbari 70' · TQL Stadium · Apple TV",
+   "leaders": null
+  },
+  {
+   "label": "Bundesliga",
+   "date": "202611",
+   "event": {
+    "id": "401884729",
+    "competitions": [
+     {
+      "status": {
+       "displayClock": "90'+3'",
+       "period": 2,
+       "type": {
+        "state": "post",
+        "description": "Full Time"
+       }
+      },
+      "venue": {
+       "fullName": "Veltins Arena"
+      },
+      "broadcasts": [
+       {
+        "names": [
+         "Fandango"
+        ]
+       }
+      ],
+      "odds": [
+       null
+      ],
+      "notes": [],
+      "details": [
+       {
+        "scoringPlay": false,
+        "type": {
+         "text": "Yellow Card"
+        },
+        "clock": {
+         "displayValue": "65'"
+        },
+        "athletesInvolved": [
+         {
+          "shortName": "M. Mittelstädt",
+          "displayName": "Maximilian Mittelstädt"
+         }
+        ]
+       }
+      ],
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "0",
+        "team": {
+         "id": "133",
+         "shortDisplayName": "Schalke",
+         "displayName": "Schalke 04",
+         "abbreviation": "S04"
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "1-4-5"
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "id": "134",
+         "shortDisplayName": "Stuttgart",
+         "displayName": "VfB Stuttgart",
+         "abbreviation": "VFB"
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "4-1-5"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "line": "Schalke (1-4-5 season) 0 v Stuttgart (4-1-5 season) 0 · Full Time · Veltins Arena · Fandango",
+   "leaders": null
+  },
+  {
+   "label": "UEFA Champions League",
+   "date": "202611",
+   "event": {
+    "id": "401915384",
+    "competitions": [
+     {
+      "status": {
+       "displayClock": "90'+3'",
+       "period": 2,
+       "type": {
+        "state": "post",
+        "description": "Full Time"
+       }
+      },
+      "venue": {
+       "fullName": "Aspmyra Stadion"
+      },
+      "broadcasts": [
+       {
+        "names": [
+         "CBSSN",
+         "Paramount+"
+        ]
+       }
+      ],
+      "odds": [
+       null
+      ],
+      "notes": [],
+      "details": [
+       {
+        "scoringPlay": false,
+        "type": {
+         "text": "Yellow Card"
+        },
+        "clock": {
+         "displayValue": "76'"
+        }
+       },
+       {
+        "scoringPlay": false,
+        "type": {
+         "text": "Yellow Card"
+        },
+        "clock": {
+         "displayValue": "83'"
+        },
+        "athletesInvolved": [
+         {
+          "shortName": "N. Ngoy",
+          "displayName": "Nathan Ngoy"
+         }
+        ]
+       }
+      ],
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "0",
+        "team": {
+         "id": "2980",
+         "shortDisplayName": "Bodo/Glimt",
+         "displayName": "Bodo/Glimt",
+         "abbreviation": "BODO"
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "1-1-2"
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "id": "166",
+         "shortDisplayName": "Lille",
+         "displayName": "Lille",
+         "abbreviation": "LILL"
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "0-1-3"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "line": "Bodo/Glimt (1-1-2 season) 0 v Lille (0-1-3 season) 0 · Full Time · Aspmyra Stadion · CBSSN",
+   "leaders": null
+  },
+  {
+   "label": "Serie A",
+   "date": "20261219",
+   "event": {
+    "id": "401875044",
+    "competitions": [
+     {
+      "status": {
+       "displayClock": "90'+4'",
+       "period": 2,
+       "type": {
+        "state": "post",
+        "description": "Full Time"
+       }
+      },
+      "venue": {
+       "fullName": "San Siro"
+      },
+      "broadcasts": [
+       {
+        "names": [
+         "Paramount+"
+        ]
+       }
+      ],
+      "odds": [
+       null
+      ],
+      "notes": [],
+      "details": [
+       {
+        "scoringPlay": true,
+        "type": {
+         "text": "Goal"
+        },
+        "clock": {
+         "displayValue": "40'"
+        },
+        "athletesInvolved": [
+         {
+          "shortName": "C. Pulisic",
+          "displayName": "Christian Pulisic"
+         }
+        ]
+       },
+       {
+        "scoringPlay": true,
+        "type": {
+         "text": "Goal"
+        },
+        "clock": {
+         "displayValue": "62'"
+        },
+        "athletesInvolved": [
+         {
+          "shortName": "N. Paz",
+          "displayName": "Nico Paz"
+         }
+        ]
+       }
+      ],
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "1",
+        "team": {
+         "id": "103",
+         "shortDisplayName": "Milan",
+         "displayName": "AC Milan",
+         "abbreviation": "MIL"
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "10-5-1"
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "1",
+        "team": {
+         "id": "2572",
+         "shortDisplayName": "Como",
+         "displayName": "Como",
+         "abbreviation": "COMO"
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "10-3-3"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "line": "Milan (10-5-1 season) 1 v Como (10-3-3 season) 1 · Full Time · Goals: C. Pulisic 40', N. Paz 62' · San Siro · Paramount+",
+   "leaders": null
+  },
+  {
+   "label": "Ligue 1",
+   "date": "202609",
+   "event": {
+    "id": "401876464",
+    "competitions": [
+     {
+      "status": {
+       "displayClock": "90'+6'",
+       "period": 2,
+       "type": {
+        "state": "post",
+        "description": "Full Time"
+       }
+      },
+      "venue": {
+       "fullName": "Stade Océane"
+      },
+      "broadcasts": [],
+      "odds": [
+       null
+      ],
+      "notes": [],
+      "details": [
+       {
+        "scoringPlay": false,
+        "type": {
+         "text": "Yellow Card"
+        },
+        "clock": {
+         "displayValue": "32'"
+        },
+        "athletesInvolved": [
+         {
+          "shortName": "J. Lefort",
+          "displayName": "Jordan Lefort"
+         }
+        ]
+       },
+       {
+        "scoringPlay": false,
+        "type": {
+         "text": "Yellow Card"
+        },
+        "clock": {
+         "displayValue": "90'+4'"
+        },
+        "athletesInvolved": [
+         {
+          "shortName": "A. Touba",
+          "displayName": "Ahmed Touba"
+         }
+        ]
+       }
+      ],
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "0",
+        "team": {
+         "id": "3236",
+         "shortDisplayName": "Le Havre AC",
+         "displayName": "Le Havre AC",
+         "abbreviation": "HAC"
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "0-2-2"
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "id": "7868",
+         "shortDisplayName": "Angers",
+         "displayName": "Angers",
+         "abbreviation": "ANG"
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "1-1-2"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "line": "Le Havre AC (0-2-2 season) 0 v Angers (1-1-2 season) 0 · Full Time · Stade Océane · LIGUE 1",
+   "leaders": null
+  },
+  {
+   "label": "FA Cup",
+   "date": "202611",
+   "event": {
+    "id": "401931083",
+    "competitions": [
+     {
+      "status": {
+       "displayClock": "90'+4'",
+       "period": 2,
+       "type": {
+        "state": "post",
+        "description": "Full Time"
+       }
+      },
+      "venue": {
+       "fullName": "Meadow Park"
+      },
+      "broadcasts": [],
+      "odds": [
+       null
+      ],
+      "notes": [],
+      "details": [
+       {
+        "scoringPlay": true,
+        "type": {
+         "text": "Goal"
+        },
+        "clock": {
+         "displayValue": "11'"
+        },
+        "athletesInvolved": [
+         {
+          "shortName": "J. Mellish",
+          "displayName": "Jon Mellish"
+         }
+        ]
+       },
+       {
+        "scoringPlay": true,
+        "type": {
+         "text": "Goal"
+        },
+        "clock": {
+         "displayValue": "36'"
+        },
+        "athletesInvolved": [
+         {
+          "shortName": "M. Fox",
+          "displayName": "Morgan Fox"
+         }
+        ]
+       },
+       {
+        "scoringPlay": true,
+        "type": {
+         "text": "Goal"
+        },
+        "clock": {
+         "displayValue": "74'"
+        },
+        "athletesInvolved": [
+         {
+          "shortName": "M. Fox",
+          "displayName": "Morgan Fox"
+         }
+        ]
+       }
+      ],
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "0",
+        "team": {
+         "id": "2595",
+         "shortDisplayName": "Boreham Wood",
+         "displayName": "Boreham Wood",
+         "abbreviation": "BOR"
+        }
+       },
+       {
+        "homeAway": "away",
+        "score": "3",
+        "team": {
+         "id": "350",
+         "shortDisplayName": "Wigan",
+         "displayName": "Wigan Athletic",
+         "abbreviation": "WGA"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "line": "Boreham Wood 0 v Wigan 3 · Full Time · Goals: J. Mellish 11', M. Fox 36', M. Fox 74' · Meadow Park · FA CUP",
+   "leaders": null
+  },
+  {
+   "label": "La Liga",
+   "date": "202609",
+   "event": {
+    "id": "401882866",
+    "competitions": [
+     {
+      "status": {
+       "displayClock": "90'+5'",
+       "period": 2,
+       "type": {
+        "state": "post",
+        "description": "Full Time"
+       }
+      },
+      "venue": {
+       "fullName": "San Mamés"
+      },
+      "broadcasts": [
+       {
+        "names": [
+         "ESPN Deportes",
+         "ESPN+"
+        ]
+       }
+      ],
+      "odds": [
+       null
+      ],
+      "notes": [],
+      "details": [
+       {
+        "scoringPlay": false,
+        "type": {
+         "text": "Yellow Card"
+        },
+        "clock": {
+         "displayValue": "71'"
+        },
+        "athletesInvolved": [
+         {
+          "shortName": "I. Ruiz de Galarreta",
+          "displayName": "Iñigo Ruiz de Galarreta"
+         }
+        ]
+       },
+       {
+        "scoringPlay": false,
+        "type": {
+         "text": "Yellow Card"
+        },
+        "clock": {
+         "displayValue": "90'+3'"
+        },
+        "athletesInvolved": [
+         {
+          "shortName": "J. Areso",
+          "displayName": "Jesús Areso"
+         }
+        ]
+       }
+      ],
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "0",
+        "team": {
+         "id": "93",
+         "shortDisplayName": "Athletic",
+         "displayName": "Athletic Club",
+         "abbreviation": "ATH"
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "2-2-2"
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "id": "96",
+         "shortDisplayName": "Alavés",
+         "displayName": "Alavés",
+         "abbreviation": "ALA"
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "3-2-2"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "line": "Athletic (2-2-2 season) 0 v Alavés (3-2-2 season) 0 · Full Time · San Mamés · ESPN Deportes",
+   "leaders": null
+  },
+  {
+   "label": "UEFA Europa Conference League",
+   "date": "today",
+   "event": {
+    "id": "401915619",
+    "competitions": [
+     {
+      "status": {
+       "displayClock": "90'+4'",
+       "period": 2,
+       "type": {
+        "state": "post",
+        "description": "Full Time"
+       }
+      },
+      "venue": {
+       "fullName": "Estadi de la FAF d'Encamp"
+      },
+      "broadcasts": [
+       {
+        "names": [
+         "Paramount+"
+        ]
+       }
+      ],
+      "odds": [
+       null
+      ],
+      "notes": [],
+      "details": [
+       {
+        "scoringPlay": false,
+        "type": {
+         "text": "Yellow Card"
+        },
+        "clock": {
+         "displayValue": "74'"
+        },
+        "athletesInvolved": [
+         {
+          "shortName": "M. Knudsen",
+          "displayName": "Magnus Knudsen"
+         }
+        ]
+       },
+       {
+        "scoringPlay": false,
+        "type": {
+         "text": "Yellow Card"
+        },
+        "clock": {
+         "displayValue": "80'"
+        },
+        "athletesInvolved": [
+         {
+          "shortName": "K. Arnstad",
+          "displayName": "Kristian Malt Arnstad"
+         }
+        ]
+       }
+      ],
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "0",
+        "team": {
+         "id": "20703",
+         "shortDisplayName": "Inter D'Escaldes",
+         "displayName": "Inter D'Escaldes",
+         "abbreviation": "IDE"
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "1-1-4"
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "id": "7853",
+         "shortDisplayName": "AGF",
+         "displayName": "AGF",
+         "abbreviation": "AGF"
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "2-3-1"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "line": "Inter D'Escaldes (1-1-4 season) 0 v AGF (2-3-1 season) 0 · Full Time · Estadi de la FAF d'Encamp · Paramount+",
+   "leaders": null
+  },
+  {
+   "label": "EFL Cup",
+   "date": "202609",
+   "event": {
+    "id": "401914285",
+    "competitions": [
+     {
+      "status": {
+       "displayClock": "90'+5'",
+       "period": 2,
+       "type": {
+        "state": "post",
+        "description": "Full Time"
+       }
+      },
+      "venue": {
+       "fullName": "Madejski Stadium"
+      },
+      "broadcasts": [],
+      "odds": [
+       null
+      ],
+      "notes": [],
+      "details": [
+       {
+        "scoringPlay": true,
+        "type": {
+         "text": "Goal"
+        },
+        "clock": {
+         "displayValue": "3'"
+        },
+        "athletesInvolved": [
+         {
+          "shortName": "C. Wilson",
+          "displayName": "Callum Wilson"
+         }
+        ]
+       },
+       {
+        "scoringPlay": true,
+        "type": {
+         "text": "Goal"
+        },
+        "clock": {
+         "displayValue": "45'+1'"
+        },
+        "athletesInvolved": [
+         {
+          "shortName": "F. Carvalho",
+          "displayName": "Fábio Carvalho"
+         }
+        ]
+       },
+       {
+        "scoringPlay": true,
+        "type": {
+         "text": "Goal - Header"
+        },
+        "clock": {
+         "displayValue": "72'"
+        },
+        "athletesInvolved": [
+         {
+          "shortName": "P. O'Conner",
+          "displayName": "Paudie O'Conner"
+         }
+        ]
+       }
+      ],
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "1",
+        "team": {
+         "id": "338",
+         "shortDisplayName": "Reading",
+         "displayName": "Reading",
+         "abbreviation": "REA"
+        }
+       },
+       {
+        "homeAway": "away",
+        "score": "2",
+        "team": {
+         "id": "337",
+         "shortDisplayName": "Brentford",
+         "displayName": "Brentford",
+         "abbreviation": "BRE"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "line": "Reading 1 v Brentford 2 · Full Time · Goals: C. Wilson 3', F. Carvalho 45'+1', P. O'Conner 72' · Madejski Stadium · EFL CUP",
+   "leaders": null
+  },
+  {
+   "label": "NHL",
+   "date": "fixtures/game-line-leaders-golden.json",
+   "event": {
+    "id": "401891810",
+    "competitions": [
+     {
+      "status": {
+       "type": {
+        "state": "in",
+        "description": "In Progress"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "1",
+        "team": {
+         "shortDisplayName": "OTT",
+         "abbreviation": "OTT"
+        },
+        "leaders": [
+         {
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "athlete": {
+             "displayName": "Nikolas Matinpalo"
+            }
+           }
+          ]
+         },
+         {
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "athlete": {
+             "displayName": "Drake Batherson"
+            }
+           }
+          ]
+         },
+         {
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "athlete": {
+             "displayName": "Nikolas Matinpalo"
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "1",
+        "team": {
+         "shortDisplayName": "CHI",
+         "abbreviation": "CHI"
+        },
+        "leaders": [
+         {
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "athlete": {
+             "displayName": "Tyler Bertuzzi"
+            }
+           }
+          ]
+         },
+         {
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "athlete": {
+             "displayName": "Anton Frondell"
+            }
+           }
+          ]
+         },
+         {
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "1",
+            "athlete": {
+             "displayName": "Tyler Bertuzzi"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "line": "CHI 1 @ OTT 1 · In Progress · NHL · Game leaders: CHI: Tyler Bertuzzi 1 Goals, Anton Frondell 1 Assists, Tyler Bertuzzi 1 Points · OTT: Nikolas Matinpalo 1 Goals, Drake Batherson 1 Assists, Nikolas Matinpalo 1 Points",
+   "leaders": {
+    "window": "Game",
+    "groups": [
+     {
+      "abbr": "CHI",
+      "items": [
+       {
+        "player": "Tyler Bertuzzi",
+        "value": "1",
+        "cat": "Goals"
+       },
+       {
+        "player": "Anton Frondell",
+        "value": "1",
+        "cat": "Assists"
+       },
+       {
+        "player": "Tyler Bertuzzi",
+        "value": "1",
+        "cat": "Points"
+       }
+      ]
+     },
+     {
+      "abbr": "OTT",
+      "items": [
+       {
+        "player": "Nikolas Matinpalo",
+        "value": "1",
+        "cat": "Goals"
+       },
+       {
+        "player": "Drake Batherson",
+        "value": "1",
+        "cat": "Assists"
+       },
+       {
+        "player": "Nikolas Matinpalo",
+        "value": "1",
+        "cat": "Points"
+       }
+      ]
+     }
+    ],
+    "text": "Game leaders: CHI: Tyler Bertuzzi 1 Goals, Anton Frondell 1 Assists, Tyler Bertuzzi 1 Points · OTT: Nikolas Matinpalo 1 Goals, Drake Batherson 1 Assists, Nikolas Matinpalo 1 Points"
+   }
+  },
+  {
+   "label": "NHL",
+   "date": "202612",
+   "event": {
+    "id": "401893040",
+    "competitions": [
+     {
+      "status": {
+       "displayClock": "0:00",
+       "period": 0,
+       "type": {
+        "state": "pre",
+        "description": "Scheduled"
+       }
+      },
+      "venue": {
+       "fullName": "Scotiabank Saddledome",
+       "indoor": true
+      },
+      "broadcasts": [
+       {
+        "names": [
+         "ESPN+"
+        ]
+       }
+      ],
+      "notes": [],
+      "type": {},
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "0",
+        "team": {
+         "id": "3",
+         "shortDisplayName": "Flames",
+         "displayName": "Calgary Flames",
+         "abbreviation": "CGY"
+        },
+        "curatedRank": {
+         "current": 99
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "14-19-4"
+         },
+         {
+          "type": "home",
+          "summary": "7-8-1"
+         },
+         {
+          "type": "road",
+          "summary": "7-11-3"
+         }
+        ],
+        "leaders": [
+         {
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "13",
+            "athlete": {
+             "displayName": "Joel Farabee"
+            }
+           }
+          ]
+         },
+         {
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "16",
+            "athlete": {
+             "displayName": "Joel Farabee"
+            }
+           }
+          ]
+         },
+         {
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "29",
+            "athlete": {
+             "displayName": "Joel Farabee"
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "0",
+        "team": {
+         "id": "28",
+         "shortDisplayName": "Jets",
+         "displayName": "Winnipeg Jets",
+         "abbreviation": "WPG"
+        },
+        "curatedRank": {
+         "current": 99
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "18-15-5"
+         },
+         {
+          "type": "home",
+          "summary": "10-7-2"
+         },
+         {
+          "type": "road",
+          "summary": "8-8-3"
+         }
+        ],
+        "leaders": [
+         {
+          "shortDisplayName": "Goals",
+          "abbreviation": "G",
+          "leaders": [
+           {
+            "displayValue": "26",
+            "athlete": {
+             "displayName": "Kyle Connor"
+            }
+           }
+          ]
+         },
+         {
+          "shortDisplayName": "Assists",
+          "abbreviation": "A",
+          "leaders": [
+           {
+            "displayValue": "29",
+            "athlete": {
+             "displayName": "Mark Scheifele"
+            }
+           }
+          ]
+         },
+         {
+          "shortDisplayName": "Points",
+          "abbreviation": "PTS",
+          "leaders": [
+           {
+            "displayValue": "46",
+            "athlete": {
+             "displayName": "Kyle Connor"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "line": "Jets (18-15-5 season, 8-8-3 road) @ Flames (14-19-4 season, 7-8-1 home) · Scheduled · Scotiabank Saddledome [indoor] · ESPN+ · Season leaders: WPG: Kyle Connor 26 Goals, Mark Scheifele 29 Assists, Kyle Connor 46 Points · CGY: Joel Farabee 13 Goals, Joel Farabee 16 Assists, Joel Farabee 29 Points",
+   "leaders": {
+    "window": "Season",
+    "groups": [
+     {
+      "abbr": "WPG",
+      "items": [
+       {
+        "player": "Kyle Connor",
+        "value": "26",
+        "cat": "Goals"
+       },
+       {
+        "player": "Mark Scheifele",
+        "value": "29",
+        "cat": "Assists"
+       },
+       {
+        "player": "Kyle Connor",
+        "value": "46",
+        "cat": "Points"
+       }
+      ]
+     },
+     {
+      "abbr": "CGY",
+      "items": [
+       {
+        "player": "Joel Farabee",
+        "value": "13",
+        "cat": "Goals"
+       },
+       {
+        "player": "Joel Farabee",
+        "value": "16",
+        "cat": "Assists"
+       },
+       {
+        "player": "Joel Farabee",
+        "value": "29",
+        "cat": "Points"
+       }
+      ]
+     }
+    ],
+    "text": "Season leaders: WPG: Kyle Connor 26 Goals, Mark Scheifele 29 Assists, Kyle Connor 46 Points · CGY: Joel Farabee 13 Goals, Joel Farabee 16 Assists, Joel Farabee 29 Points"
+   }
+  },
+  {
+   "label": "NBA",
+   "date": "fixtures/nba-scoreboard-records-a8.json",
+   "event": {
+    "id": "401910156",
+    "competitions": [
+     {
+      "status": {
+       "displayClock": "4:06",
+       "period": 3,
+       "type": {
+        "state": "in",
+        "description": "In Progress"
+       }
+      },
+      "venue": {
+       "fullName": "TD Garden",
+       "indoor": true
+      },
+      "broadcasts": [
+       {
+        "names": [
+         "NBA League Pass"
+        ]
+       }
+      ],
+      "notes": [],
+      "type": {},
+      "situation": {
+       "lastPlay": {
+        "text": "Celtics offensive team rebound"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "88",
+        "team": {
+         "id": "2",
+         "shortDisplayName": "Celtics",
+         "displayName": "Boston Celtics",
+         "abbreviation": "BOS"
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "20-8"
+         },
+         {
+          "type": "home",
+          "summary": "10-2"
+         },
+         {
+          "type": "road",
+          "summary": "10-6"
+         }
+        ],
+        "linescores": [
+         {
+          "value": 33,
+          "displayValue": "33"
+         },
+         {
+          "value": 32,
+          "displayValue": "32"
+         },
+         {
+          "value": 23,
+          "displayValue": "23"
+         }
+        ],
+        "leaders": [
+         {
+          "shortDisplayName": "Pts",
+          "abbreviation": "Pts",
+          "leaders": [
+           {
+            "displayValue": "28",
+            "athlete": {
+             "displayName": "Paul George"
+            }
+           }
+          ]
+         },
+         {
+          "shortDisplayName": "Reb",
+          "abbreviation": "Reb",
+          "leaders": [
+           {
+            "displayValue": "8",
+            "athlete": {
+             "displayName": "Jayson Tatum"
+            }
+           }
+          ]
+         },
+         {
+          "shortDisplayName": "Ast",
+          "abbreviation": "Ast",
+          "leaders": [
+           {
+            "displayValue": "6",
+            "athlete": {
+             "displayName": "Derrick White"
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "87",
+        "team": {
+         "id": "8",
+         "shortDisplayName": "Pistons",
+         "displayName": "Detroit Pistons",
+         "abbreviation": "DET"
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "16-11"
+         },
+         {
+          "type": "home",
+          "summary": "7-7"
+         },
+         {
+          "type": "road",
+          "summary": "9-4"
+         }
+        ],
+        "linescores": [
+         {
+          "value": 37,
+          "displayValue": "37"
+         },
+         {
+          "value": 26,
+          "displayValue": "26"
+         },
+         {
+          "value": 24,
+          "displayValue": "24"
+         }
+        ],
+        "leaders": [
+         {
+          "shortDisplayName": "Pts",
+          "abbreviation": "Pts",
+          "leaders": [
+           {
+            "displayValue": "19",
+            "athlete": {
+             "displayName": "Daniss Jenkins"
+            }
+           }
+          ]
+         },
+         {
+          "shortDisplayName": "Reb",
+          "abbreviation": "Reb",
+          "leaders": [
+           {
+            "displayValue": "10",
+            "athlete": {
+             "displayName": "John Collins"
+            }
+           }
+          ]
+         },
+         {
+          "shortDisplayName": "Ast",
+          "abbreviation": "Ast",
+          "leaders": [
+           {
+            "displayValue": "6",
+            "athlete": {
+             "displayName": "Duncan Robinson"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "line": "Pistons (16-11 season, 9-4 road, 7-7 home) 87 @ Celtics (20-8 season, 10-2 home, 10-6 road) 88 · In Progress · Live: 4:06 P3 — Last play: Celtics offensive team rebound · Q1-Q3: 37-33, 26-32, 24-23 · TD Garden [indoor] · NBA League Pass · Game leaders: DET: Daniss Jenkins 19 Pts, John Collins 10 Reb, Duncan Robinson 6 Ast · BOS: Paul George 28 Pts, Jayson Tatum 8 Reb, Derrick White 6 Ast",
+   "leaders": {
+    "window": "Game",
+    "groups": [
+     {
+      "abbr": "DET",
+      "items": [
+       {
+        "player": "Daniss Jenkins",
+        "value": "19",
+        "cat": "Pts"
+       },
+       {
+        "player": "John Collins",
+        "value": "10",
+        "cat": "Reb"
+       },
+       {
+        "player": "Duncan Robinson",
+        "value": "6",
+        "cat": "Ast"
+       }
+      ]
+     },
+     {
+      "abbr": "BOS",
+      "items": [
+       {
+        "player": "Paul George",
+        "value": "28",
+        "cat": "Pts"
+       },
+       {
+        "player": "Jayson Tatum",
+        "value": "8",
+        "cat": "Reb"
+       },
+       {
+        "player": "Derrick White",
+        "value": "6",
+        "cat": "Ast"
+       }
+      ]
+     }
+    ],
+    "text": "Game leaders: DET: Daniss Jenkins 19 Pts, John Collins 10 Reb, Duncan Robinson 6 Ast · BOS: Paul George 28 Pts, Jayson Tatum 8 Reb, Derrick White 6 Ast"
+   }
+  },
+  {
+   "label": "MLB",
+   "date": "202606",
+   "event": {
+    "id": "401815668",
+    "competitions": [
+     {
+      "status": {
+       "displayClock": "0:00",
+       "period": 10,
+       "type": {
+        "state": "post",
+        "description": "Final"
+       }
+      },
+      "venue": {
+       "fullName": "Wrigley Field",
+       "indoor": false
+      },
+      "broadcasts": [
+       {
+        "names": [
+         "NBC",
+         "Peacock"
+        ]
+       }
+      ],
+      "notes": [],
+      "type": {},
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "1",
+        "team": {
+         "id": "16",
+         "shortDisplayName": "Cubs",
+         "displayName": "Chicago Cubs",
+         "abbreviation": "CHC"
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "34-32"
+         },
+         {
+          "type": "home",
+          "summary": "20-15"
+         },
+         {
+          "type": "road",
+          "summary": "14-17"
+         }
+        ],
+        "linescores": [
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 1,
+          "displayValue": "1"
+         },
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 0,
+          "displayValue": "0"
+         }
+        ],
+        "leaders": [
+         {
+          "shortDisplayName": "BA",
+          "abbreviation": "AVG",
+          "leaders": [
+           {
+            "displayValue": "1-3, BB",
+            "athlete": {
+             "displayName": "Nico Hoerner"
+            }
+           }
+          ]
+         },
+         {
+          "shortDisplayName": "HR",
+          "abbreviation": "HR",
+          "leaders": [
+           {
+            "displayValue": "1-4, R, K",
+            "athlete": {
+             "displayName": "Carson Kelly"
+            }
+           }
+          ]
+         },
+         {
+          "shortDisplayName": "RBI",
+          "abbreviation": "RBI",
+          "leaders": [
+           {
+            "displayValue": "1-2, RBI, BB",
+            "athlete": {
+             "displayName": "Moises Ballesteros"
+            }
+           }
+          ]
+         }
+        ],
+        "probables": [
+         {
+          "athlete": {
+           "displayName": "Jameson Taillon"
+          },
+          "statistics": [
+           {
+            "abbreviation": "SV",
+            "displayValue": "0"
+           },
+           {
+            "abbreviation": "L",
+            "displayValue": "6"
+           },
+           {
+            "abbreviation": "W",
+            "displayValue": "2"
+           },
+           {
+            "abbreviation": "ERA",
+            "displayValue": "5.65"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "2",
+        "team": {
+         "id": "26",
+         "shortDisplayName": "Giants",
+         "displayName": "San Francisco Giants",
+         "abbreviation": "SF"
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "27-39"
+         },
+         {
+          "type": "home",
+          "summary": "12-16"
+         },
+         {
+          "type": "road",
+          "summary": "15-23"
+         }
+        ],
+        "linescores": [
+         {
+          "value": 1,
+          "displayValue": "1"
+         },
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 1,
+          "displayValue": "1"
+         }
+        ],
+        "leaders": [
+         {
+          "shortDisplayName": "BA",
+          "abbreviation": "AVG",
+          "leaders": [
+           {
+            "displayValue": "2-3, RBI, BB",
+            "athlete": {
+             "displayName": "Matt Chapman"
+            }
+           }
+          ]
+         },
+         {
+          "shortDisplayName": "HR",
+          "abbreviation": "HR",
+          "leaders": [
+           {
+            "displayValue": "0-4, 3 K",
+            "athlete": {
+             "displayName": "Willy Adames"
+            }
+           }
+          ]
+         },
+         {
+          "shortDisplayName": "RBI",
+          "abbreviation": "RBI",
+          "leaders": [
+           {
+            "displayValue": "2-3, RBI, BB",
+            "athlete": {
+             "displayName": "Matt Chapman"
+            }
+           }
+          ]
+         }
+        ],
+        "probables": [
+         {
+          "athlete": {
+           "displayName": "Trevor McDonald"
+          },
+          "statistics": [
+           {
+            "abbreviation": "SV",
+            "displayValue": "0"
+           },
+           {
+            "abbreviation": "L",
+            "displayValue": "7"
+           },
+           {
+            "abbreviation": "W",
+            "displayValue": "3"
+           },
+           {
+            "abbreviation": "ERA",
+            "displayValue": "5.12"
+           },
+           {
+            "abbreviation": "E",
+            "displayValue": "2"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "line": "Giants (27-39 season, 15-23 road) 2 @ Cubs (34-32 season, 20-15 home) 1 · Final · Innings 1-10: 0-0, 0-0, 0-0, 1-0 · Wrigley Field · NBC · Game leaders: SF: Matt Chapman 2-3, RBI, BB BA, Willy Adames 0-4, 3 K HR, Matt Chapman 2-3, RBI, BB RBI · CHC: Nico Hoerner 1-3, BB BA, Carson Kelly 1-4, R, K HR, Moises Ballesteros 1-2, RBI, BB RBI · Probables: Trevor McDonald (SF, 3-7, 5.12 ERA), Jameson Taillon (CHC, 2-6, 5.65 ERA)",
+   "leaders": {
+    "window": "Game",
+    "groups": [
+     {
+      "abbr": "SF",
+      "items": [
+       {
+        "player": "Matt Chapman",
+        "value": "2-3, RBI, BB",
+        "cat": "BA"
+       },
+       {
+        "player": "Willy Adames",
+        "value": "0-4, 3 K",
+        "cat": "HR"
+       },
+       {
+        "player": "Matt Chapman",
+        "value": "2-3, RBI, BB",
+        "cat": "RBI"
+       }
+      ]
+     },
+     {
+      "abbr": "CHC",
+      "items": [
+       {
+        "player": "Nico Hoerner",
+        "value": "1-3, BB",
+        "cat": "BA"
+       },
+       {
+        "player": "Carson Kelly",
+        "value": "1-4, R, K",
+        "cat": "HR"
+       },
+       {
+        "player": "Moises Ballesteros",
+        "value": "1-2, RBI, BB",
+        "cat": "RBI"
+       }
+      ]
+     }
+    ],
+    "text": "Game leaders: SF: Matt Chapman 2-3, RBI, BB BA, Willy Adames 0-4, 3 K HR, Matt Chapman 2-3, RBI, BB RBI · CHC: Nico Hoerner 1-3, BB BA, Carson Kelly 1-4, R, K HR, Moises Ballesteros 1-2, RBI, BB RBI"
+   }
+  }
+ ]
+}

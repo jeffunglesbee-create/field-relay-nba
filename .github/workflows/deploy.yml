@@ -1575,6 +1575,14 @@ jobs:
           node scripts/check-figure-window-record.mjs
           node scripts/mutate-figure-window-record.mjs
 
+      # Task 0 of section 8 of field-laboratory docs/CC-CMD-2026-12-14-gio-v1-vertical-slice.md: the game line is to be
+      # rebuilt from GIO's facts, so every variant of it that a real scoreboard event shows is pinned byte for byte first.
+      - name: every variant of the game line still reads byte for byte
+        if: always()
+        run: |
+          node scripts/check-game-line-golden.mjs
+          node scripts/mutate-game-line-golden.mjs
+
       # docs/CC-CMD-2026-12-17-debrief-pre-game-line-takes-newest-brief-of-any-type.md, owner 2026-12-19: "build the prompt records",
       # stored, categorized and verified, and "the options that lead to faster, cheaper journalism". The queue consumer writes one
       # INSERT-only row per briefs write into prompt_records: the first-pass prompt it sent (the static voice and style blocks stored

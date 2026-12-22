@@ -1,5 +1,14 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-22 (owner: "Yes, write the plan into the GIO CC-CMD"; BUILD-ON-A: task 0 built, being unblocked) — every variant of the game line pinned byte for byte. BUILT AND COMMITTED LOCALLY, push held
+
+**Session doc:** outbox/cc-session-2026-12-22-game-line-golden-relay.md (plan: field-laboratory/docs/CC-CMD-2026-12-14-gio-v1-vertical-slice.md, section 8)
+
+- **Added:** `scripts/check-game-line-golden.mjs`, its fixture of real ESPN events, `scripts/mutate-game-line-golden.mjs`, one `deploy.yml` step. No file under `src/` changed.
+- **Measured:** 32 real events cover 69 of 73 variants; 35 of 35 breaks caught.
+- **Not covered:** `baseball:in`, `live:red-zone`, `live:count-and-outs`, `live:runners`. `scripts/game-line-test.mjs` asserts the last three with made-up events and goes red when each is broken.
+- **Next:** task 1 (the facts reader), after the owner's answer on whether `/v2/gio` serves the new fields.
+
 ## SESSION CLOSE-OUT — 2026-12-22 (owner: "yes" to building the window-only version of the GIO journalism change locally, nothing pushed) — `leaders[].window`
 
 **Session doc:** outbox/cc-session-2026-12-22-gio-leaders-window-relay.md (laboratory half: field-laboratory/outbox/cc-session-2026-12-22-gio-leaders-window-lab.md)
