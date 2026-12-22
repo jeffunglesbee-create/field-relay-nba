@@ -1,5 +1,14 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-22 — `GET /nfl/live/plays` (the compact live NFL plays an artifact reads through the connector's 12 KB probe). BUILT, DEPLOYED, VERIFIED ON A FINISHED GAME; IN-PROGRESS CHECK STAGED
+
+**Session doc:** outbox/cc-session-2026-12-22-nfl-live-plays.md (covering CC-CMD: none; owner's order "Push to relay main"; follow-up `docs/CC-CMD-2026-12-22-nfl-epa-plays-duplicate-drive.md`)
+
+- **Built (`c2b8a5ce`, deploy run 50975221735, success):** `src/nfl-live-plays.js`, the route in `src/index.js`, the probe tool's allow-list entry, `CONTRACTS.md`, `scripts/check-nfl-live-plays.mjs` (10 checks, 7 mutants) in `deploy.yml`.
+- **Verified:** the deployed route (200, 6,128 bytes, last id equals ESPN's) and through `probe_relay_route` (`bodyBytes` 6128, not cut).
+- **STAGED:** an in-progress game through the deployed route. Blocked by: no live NFL game (the Monday game finished). Unblocked when: the next live NFL game. Verify: the command in the session doc.
+- **Found, not touched:** `/nfl/epa/plays` serves the drive in progress twice (CC-CMD above); `check-handoff-current` is red on `origin/main` (names `05f5ed0`, not on main).
+
 ## SESSION CLOSE-OUT — 2026-12-21 (the owner's "All picks approved", ruling R3) — the NBA game prompt takes an about-75-word target and a structure line, and a comparison to read. BUILT AND COMMITTED LOCALLY, push held, comparison awaiting a dispatch
 
 **Session doc:** outbox/cc-session-2026-12-21-a7-nba-brief-structure-relay.md (covering CC-CMD, found by content: field-laboratory `docs/CC-CMD-2026-08-23-finality-dimension.md`, ask A7 and ruling R3).
