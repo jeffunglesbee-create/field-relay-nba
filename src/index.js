@@ -223,6 +223,7 @@ import { competitionNote } from './competition-note.js';
 import { finalizeYesterday } from './archive-finalize.js';
 import { enqueueYesterdayRecaps } from './yesterday-recap.js';
 import { nbaGameBriefRules } from './game-brief-rules.js';
+import { livePlaysFrom } from './nfl-live-plays.js';
 
 // ── relayOperation() — field-relay-nba's analog of jubilant-bassoon's
 // fieldOperation() (CC-CMD-2026-07-12-relay-operation-primitive) ───────────
@@ -20675,6 +20676,33 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
                              'X-FIELD-Proxy': 'relay-nfl-epa', ...CORS } });
         }
 
+        // GET /nfl/live/plays?event={espnGameId}&last={1..20, default 12} -- the newest plays of one NFL game, compact.
+        // WHY: probe_relay_route (the MCP tool a claude.ai artifact calls through the owner's FIELD Handoff connector, because a hosted page
+        // may not fetch another host) cuts every reply at 12 KB, and ESPN's NFL summary is ~595 KB with the plays after the cut. This route is the
+        // plays and the header only, trimmed (oldest plays first) until the body is under LIVE_PLAYS_MAX_BYTES, so the reply is always whole JSON.
+        // It is play-by-play FACTS (type, text, down and distance, where the ball started and ended, who is named), served on pull only (Rule 47,
+        // Rule A): no value judgement, no field a viewer could read as "watch this". The upstream is the summary the 25 s route /espn-summary and
+        // /nfl/epa/plays already borrow, through relayFetch at the same TTL (Rule 78). `yardsToEndzone` is ESPN's own and is passed through unchanged.
+        // Consumer: the field-playground prototype nfl-live-frankenstein-3d (an artifact; mcp watchTool on this route).
+        if (pathname === '/nfl/live/plays' && request.method === 'GET') {
+            const event = url.searchParams.get('event');
+            if (!event || !/^[0-9]+$/.test(event))
+                return new Response(JSON.stringify({ error: 'event must be a numeric ESPN game id' }),
+                    { status: 400, headers: { 'Content-Type': 'application/json', ...CORS } });
+            const lastRaw = url.searchParams.get('last');
+            if (lastRaw !== null && !/^[0-9]{1,2}$/.test(lastRaw))
+                return new Response(JSON.stringify({ error: 'last must be a whole number from 1 to 20' }),
+                    { status: 400, headers: { 'Content-Type': 'application/json', ...CORS } });
+            const last = lastRaw === null ? 12 : Math.min(20, Math.max(1, Number(lastRaw)));
+            const summaryRes = await relayFetch(
+                `${ESPN_SUMMARY_BASE}/sports/football/nfl/summary?event=${event}`,
+                ESPN_SUMMARY_HEADERS, ESPN_SUMMARY_TTL, 'espn-summary', ctx);
+            if (!summaryRes.ok) return summaryRes;
+            const body = livePlaysFrom(await summaryRes.json(), event, last, Date.now());
+            return new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json',
+                'Cache-Control': `public, max-age=${ESPN_SUMMARY_TTL}`, 'X-FIELD-Proxy': 'relay-nfl-live-plays', ...CORS } });
+        }
+
         // ── GET /nfl/projections & GET /nfl/scenarios (pull-only Monte Carlo) ─
         if ((pathname === '/nfl/projections' || pathname === '/nfl/scenarios') && request.method === 'GET') {
             const now = new Date();
@@ -23011,6 +23039,8 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
                         '/wc/brief/tournament',
                         '/ambient/state',
                         '/v2/games',
+                        // 2026-12-22, owner's order ("Push to relay main"): the compact live NFL plays an artifact reads through this tool (12 KB body cut).
+                        '/nfl/live/plays',
                         // P0 carry-forward (2026-06-05): first step to diagnose
                         // fetchNBAScoreboard()/_nbaGameIdMap path. NYK@SAS Finals
                         // G2 is the first live exposure tonight.

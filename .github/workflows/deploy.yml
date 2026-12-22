@@ -105,6 +105,14 @@ jobs:
         if: always()
         run: node scripts/nfl-epa-transcription-check.mjs
 
+      # GET /nfl/live/plays: the compact reply an artifact reads through the MCP probe tool (12 KB cut). Real plays
+      # from a game of 2026-12-22 (fixture), 10 checks with their denominators, then seven mutants each of which must go red.
+      - name: The compact live NFL plays reply
+        if: always()
+        run: |
+          node scripts/check-nfl-live-plays.mjs
+          node scripts/check-nfl-live-plays.mjs --mutate
+
       # Static, pre-deploy, and deliberately BLOCKING (no continue-on-error).
       # The "Soccer league label contract check" further down is a live check
       # against /v2/games -- it verified V2_LEAGUES <-> SOCCER_LEAGUE_LABELS and

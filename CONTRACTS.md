@@ -2727,3 +2727,39 @@ briefs.date  (the row the consumer inserts)
 - **Consumers:** `GET /context/date/<day>` (the brief is now served on the game's own Eastern day); the windowed readers of `briefs.date` in `src/analytics-engine.js` and `src/index.js` (`date >= ?` ranges, per-day `GROUP BY`) see a late recap on its game's day. `GET /context/game/...` is keyed on the game, not the date, and does not change.
 - **Verification:** `scripts/check-brief-row-date.mjs` (the module's table, the 70 real NHL games and six real D1 rows through the real `fieldDayOfInstant`, the archive lookup's own SQL run against SQLite over the row shapes read from D1, and the wiring read out of `src/index.js`) and `scripts/mutate-brief-row-date.mjs` (46 breaks, each must turn the check red), run by `deploy.yml` and `guards.yml`. **Not covered by either:** the live queue and consumer (nothing there runs them), that a production job carries `gameDay` (needs a deploy and a game that ends after 00:00Z), and that the archive row is there when `game-complete` looks (the two POSTs are unawaited and concurrent). **STAGED until then:** `curl -s 'https://field-relay-nba.jeffunglesbee.workers.dev/context/date/<the game's Eastern day>'` must list the recap of a game that ended after 8 pm ET, written after the deploy.
 - jubilant-bassoon's copy of this file must be synced with this change.
+
+## GET /nfl/live/plays?event={espnGameId}&last={1..20, default 12} (relay route)
+
+The newest plays of one NFL game, compact, for a consumer that cannot read ESPN's whole summary (~600 KB, the plays after the first 12 KB).
+Producer: `src/nfl-live-plays.js` + the route in `src/index.js`, upstream the same 25 s summary `/espn-summary` and `/nfl/epa/plays` use.
+Consumer: field-playground `prototypes/nfl-live-frankenstein-3d` (a claude.ai artifact reading the route through the FIELD Handoff
+connector's `probe_relay_route`, which cuts any reply at 12 KB; the route is in that tool's allow-list for this reason). Pull only; no value judgement.
+
+```json
+{
+  "event": "401873139", "state": "in", "status": "STATUS_IN_PROGRESS", "detail": "1:49 - 4th Quarter", "period": 4, "clock": "1:49",
+  "away": { "id": "17", "abbr": "NE", "color": "002a5c", "altColor": "c60c30", "score": 16 },
+  "home": { "id": "12", "abbr": "KC", "color": "e31837", "altColor": "ffb612", "score": 20 },
+  "playsInFeed": 184, "servedAt": "2026-12-22T04:12:00.000Z",
+  "plays": [
+    { "id": "4018731393697", "seq": 369700, "period": 4, "clock": "5:09", "type": "Pass Reception",
+      "text": "(No Huddle, Shotgun) T.DeVito pass short right to R.Doubs to KC 41 for 14 yards (A.Gilman).",
+      "start": { "team": "NE", "yardsToEndzone": 55, "down": 2, "distance": 10 }, "end": { "team": "NE", "yardsToEndzone": 41, "down": 2, "distance": 10 },
+      "yards": 14, "yac": 3, "scoring": false, "turnover": false, "penalty": false, "score": [13, 20],
+      "wallclock": "2026-12-22T03:53:31Z", "modified": "2026-12-22T03:53Z",
+      "who": [ { "role": "passer", "id": "4240391", "name": "Tommy DeVito", "jersey": "16", "pos": "QB", "team": "NE" } ] }
+  ]
+}
+```
+
+| field | meaning |
+|-------|---------|
+| `plays` | the newest `last` plays of the feed, oldest first, NEWEST LAST. Trimmed from the OLD end until the body is under 11,000 bytes, so the reply is always whole JSON and may hold fewer than `last` (`playsInFeed` is the feed's full count). |
+| `plays` (once each) | a play is served once. ESPN lists the drive in progress in BOTH `drives.previous` and `drives.current` (measured 2026-12-22 on event 401873139: the last `previous` drive and `current` were the same drive, id 40187313919), so the tail plays arrive twice; the first listing keeps its place and the names are taken from whichever listing carried them. `playsInFeed` counts distinct plays. |
+| `plays[].start`, `.end` | where the ball was at the snap and where the play ended; `yardsToEndzone` is ESPN's own (yards to the end zone of the team named in `team`, i.e. the team with the ball) and is passed through unchanged. `null` for a play ESPN gives no spot (none seen in a live game on 2026-12-22). |
+| `plays[].who` | ESPN's `participants`, with roles as ESPN names them (`passer`, `receiver`, `tackler` ...). **ESPN attaches participants to the newest play only** (measured 2026-12-22 over four snapshots of one live game: 1 of 174, 0 of 188, 1 of 184, direct from ESPN and through the relay): a consumer that wants the named players of a play must keep them as the play arrives. Older plays have `who: []`; their text still names the players, abbreviated. |
+| `plays[].yards`, `.yac` | ESPN's `statYardage` and `yardsAfterCatch`. |
+| `servedAt` | when this body was shaped (the upstream summary may be up to 25 s older; ESPN's own wallclock for a play runs 30 to 55 s behind the snap, measured 2026-12-22 over 4 plays with a 10 s poll). |
+
+**Not served:** scores per team beyond the two in `away`/`home`, odds, win probability, anything from `pickcenter`, boxscore or leaders.
+The jubilant-bassoon copy of this contract must be synced if a client reads the route.

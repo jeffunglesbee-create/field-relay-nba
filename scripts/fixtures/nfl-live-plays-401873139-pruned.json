@@ -1,0 +1,785 @@
+{
+ "_source": {
+  "what": "ESPN NFL summary, NE at KC, event 401873139 (2026-12-21 ET, Monday night), pruned to the fields src/nfl-live-plays.js reads; one real play of each type that occurred plus one with no start or end",
+  "via": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/football/nfl/summary?event=401873139",
+  "fetchedAt": "2026-12-22T04:12Z",
+  "statusAtFetch": "STATUS_IN_PROGRESS 1:49 Q4",
+  "playsInFeed": 184,
+  "kept": 15,
+  "types": [
+   "Kickoff",
+   "Rush",
+   "Pass Incompletion",
+   "Pass Reception",
+   "Punt",
+   "Passing Touchdown",
+   "Official Timeout",
+   "Fumble Recovery (Opponent)",
+   "Rushing Touchdown",
+   "End Period",
+   "Field Goal Good",
+   "Sack",
+   "Penalty",
+   "Timeout"
+  ],
+  "note": "The one real play that carried participants is from the 03:54Z snapshot of the same event (ESPN attaches participants to the newest play only; measured 2026-12-22 over four snapshots); the other 14 are from the 04:12Z snapshot."
+ },
+ "header": {
+  "competitions": [
+   {
+    "status": {
+     "type": {
+      "state": "in",
+      "name": "STATUS_IN_PROGRESS",
+      "detail": "1:49 - 4th Quarter"
+     },
+     "period": 4,
+     "displayClock": "1:49"
+    },
+    "competitors": [
+     {
+      "homeAway": "home",
+      "score": "20",
+      "team": {
+       "id": "12",
+       "abbreviation": "KC",
+       "color": "e31837",
+       "alternateColor": "ffb612"
+      }
+     },
+     {
+      "homeAway": "away",
+      "score": "16",
+      "team": {
+       "id": "17",
+       "abbreviation": "NE",
+       "color": "002a5c",
+       "alternateColor": "c60c30"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "drives": {
+  "previous": [
+   {
+    "plays": [
+     {
+      "id": "40187313941",
+      "sequenceNumber": "4100",
+      "type": {
+       "id": "53",
+       "text": "Kickoff",
+       "abbreviation": "K"
+      },
+      "text": "A.Borregales kicks 60 yards from NE 35 to KC 5, out of bounds. PENALTY on NE-A.Borregales, Kickoff Out of Bounds, placed at KC 40.",
+      "awayScore": 0,
+      "homeScore": 0,
+      "period": {
+       "number": 1
+      },
+      "clock": {
+       "displayValue": "15:00"
+      },
+      "scoringPlay": false,
+      "modified": "2026-12-22T01:22Z",
+      "wallclock": "2026-12-22T01:16:16Z",
+      "isPenalty": true,
+      "isTurnover": false,
+      "statYardage": 25,
+      "start": {
+       "team": {
+        "id": "17"
+       },
+       "yardsToEndzone": 65,
+       "down": 0,
+       "distance": 0,
+       "yardLine": 65
+      },
+      "end": {
+       "team": {
+        "id": "12"
+       },
+       "yardsToEndzone": 60,
+       "down": 1,
+       "distance": 10,
+       "yardLine": 40,
+       "downDistanceText": "1st & 10 at KC 40"
+      },
+      "participants": []
+     },
+     {
+      "id": "40187313957",
+      "sequenceNumber": "5700",
+      "type": {
+       "id": "5",
+       "text": "Rush",
+       "abbreviation": "RUSH"
+      },
+      "text": "K.Walker left end to KC 37 for -3 yards (M.Williams).",
+      "awayScore": 0,
+      "homeScore": 0,
+      "period": {
+       "number": 1
+      },
+      "clock": {
+       "displayValue": "15:00"
+      },
+      "scoringPlay": false,
+      "modified": "2026-12-22T01:20Z",
+      "wallclock": "2026-12-22T01:16:56Z",
+      "isPenalty": false,
+      "isTurnover": false,
+      "statYardage": -3,
+      "start": {
+       "team": {
+        "id": "12"
+       },
+       "yardsToEndzone": 60,
+       "down": 1,
+       "distance": 10,
+       "yardLine": 40,
+       "downDistanceText": "1st & 10 at KC 40"
+      },
+      "end": {
+       "team": {
+        "id": "12"
+       },
+       "yardsToEndzone": 63,
+       "down": 2,
+       "distance": 13,
+       "yardLine": 37,
+       "downDistanceText": "2nd & 13 at KC 37"
+      },
+      "participants": []
+     },
+     {
+      "id": "40187313991",
+      "sequenceNumber": "9100",
+      "type": {
+       "id": "3",
+       "text": "Pass Incompletion"
+      },
+      "text": "(Shotgun) P.Mahomes pass incomplete short right to J.Downs.",
+      "awayScore": 0,
+      "homeScore": 0,
+      "period": {
+       "number": 1
+      },
+      "clock": {
+       "displayValue": "14:28"
+      },
+      "scoringPlay": false,
+      "modified": "2026-12-22T01:20Z",
+      "wallclock": "2026-12-22T01:17:29Z",
+      "isPenalty": false,
+      "isTurnover": false,
+      "statYardage": 0,
+      "start": {
+       "team": {
+        "id": "12"
+       },
+       "yardsToEndzone": 63,
+       "down": 2,
+       "distance": 13,
+       "yardLine": 37,
+       "downDistanceText": "2nd & 13 at KC 37"
+      },
+      "end": {
+       "team": {
+        "id": "12"
+       },
+       "yardsToEndzone": 63,
+       "down": 3,
+       "distance": 13,
+       "yardLine": 37,
+       "downDistanceText": "3rd & 13 at KC 37"
+      },
+      "participants": []
+     },
+     {
+      "id": "401873139114",
+      "sequenceNumber": "11400",
+      "type": {
+       "id": "24",
+       "text": "Pass Reception",
+       "abbreviation": "REC"
+      },
+      "text": "(Shotgun) P.Mahomes pass short right to T.Kelce to KC 43 for 6 yards (R.Spillane; C.Davis).",
+      "awayScore": 0,
+      "homeScore": 0,
+      "period": {
+       "number": 1
+      },
+      "clock": {
+       "displayValue": "14:23"
+      },
+      "scoringPlay": false,
+      "modified": "2026-12-22T01:20Z",
+      "wallclock": "2026-12-22T01:18:08Z",
+      "isPenalty": false,
+      "isTurnover": false,
+      "statYardage": 6,
+      "yardsAfterCatch": 0,
+      "start": {
+       "team": {
+        "id": "12"
+       },
+       "yardsToEndzone": 63,
+       "down": 3,
+       "distance": 13,
+       "yardLine": 37,
+       "downDistanceText": "3rd & 13 at KC 37"
+      },
+      "end": {
+       "team": {
+        "id": "12"
+       },
+       "yardsToEndzone": 57,
+       "down": 4,
+       "distance": 7,
+       "yardLine": 43,
+       "downDistanceText": "4th & 7 at KC 43"
+      },
+      "participants": []
+     },
+     {
+      "id": "401873139139",
+      "sequenceNumber": "13900",
+      "type": {
+       "id": "52",
+       "text": "Punt",
+       "abbreviation": "PUNT"
+      },
+      "text": "M.Araiza punts 57 yards to end zone, Center-J.Winchester, Touchback.",
+      "awayScore": 0,
+      "homeScore": 0,
+      "period": {
+       "number": 1
+      },
+      "clock": {
+       "displayValue": "13:48"
+      },
+      "scoringPlay": false,
+      "modified": "2026-12-22T01:20Z",
+      "wallclock": "2026-12-22T01:18:44Z",
+      "isPenalty": false,
+      "isTurnover": false,
+      "statYardage": 0,
+      "start": {
+       "team": {
+        "id": "12"
+       },
+       "yardsToEndzone": 43,
+       "down": 4,
+       "distance": 7,
+       "yardLine": 43,
+       "downDistanceText": "4th & 7 at KC 43"
+      },
+      "end": {
+       "team": {
+        "id": "17"
+       },
+       "yardsToEndzone": 80,
+       "down": 1,
+       "distance": 10,
+       "yardLine": 80,
+       "downDistanceText": "1st & 10 at NE 20"
+      },
+      "participants": []
+     },
+     {
+      "id": "401873139329",
+      "sequenceNumber": "32900",
+      "type": {
+       "id": "67",
+       "text": "Passing Touchdown",
+       "abbreviation": "TD"
+      },
+      "text": "(Shotgun) T.DeVito pass short left to E.Raridon for 49 yards, TOUCHDOWN. A.Borregales extra point is GOOD, Center-J.Ashby, Holder-M.Wishnowsky.",
+      "awayScore": 7,
+      "homeScore": 0,
+      "period": {
+       "number": 1
+      },
+      "clock": {
+       "displayValue": "9:49"
+      },
+      "scoringPlay": true,
+      "modified": "2026-12-22T01:25Z",
+      "wallclock": "2026-12-22T01:23:53Z",
+      "isPenalty": false,
+      "isTurnover": false,
+      "statYardage": 49,
+      "yardsAfterCatch": 35,
+      "start": {
+       "team": {
+        "id": "17"
+       },
+       "yardsToEndzone": 49,
+       "down": 4,
+       "distance": 1,
+       "yardLine": 49,
+       "downDistanceText": "4th & 1 at KC 49"
+      },
+      "end": {
+       "team": {
+        "id": "17"
+       },
+       "yardsToEndzone": 0,
+       "down": -1,
+       "distance": 10,
+       "yardLine": 0
+      },
+      "participants": []
+     },
+     {
+      "id": "401873139367",
+      "sequenceNumber": "36700",
+      "type": {
+       "id": "74",
+       "text": "Official Timeout",
+       "abbreviation": "Off TO"
+      },
+      "text": "Official Timeout at 09:49.",
+      "awayScore": 7,
+      "homeScore": 0,
+      "period": {
+       "number": 1
+      },
+      "clock": {
+       "displayValue": "9:49"
+      },
+      "scoringPlay": false,
+      "modified": "2026-12-22T01:25Z",
+      "wallclock": "2026-12-22T01:24:56Z",
+      "isPenalty": false,
+      "isTurnover": false,
+      "statYardage": 0,
+      "start": {
+       "team": {
+        "id": "17"
+       },
+       "yardsToEndzone": 0,
+       "down": -1,
+       "distance": 0,
+       "yardLine": 65,
+       "downDistanceText": " & Goal at NE 35"
+      },
+      "end": {
+       "team": {
+        "id": "17"
+       },
+       "yardsToEndzone": 0,
+       "down": -1,
+       "distance": 0,
+       "yardLine": 65
+      },
+      "participants": []
+     },
+     {
+      "id": "401873139620",
+      "sequenceNumber": "62000",
+      "type": {
+       "id": "29",
+       "text": "Fumble Recovery (Opponent)"
+      },
+      "text": "T.DeVito FUMBLES (Aborted) at NE 34, touched at NE 34, RECOVERED by KC-D.Tranquill at NE 35. D.Tranquill to NE 11 for 24 yards (J.Wilson).",
+      "awayScore": 7,
+      "homeScore": 0,
+      "period": {
+       "number": 1
+      },
+      "clock": {
+       "displayValue": "5:54"
+      },
+      "scoringPlay": false,
+      "modified": "2026-12-22T01:38Z",
+      "wallclock": "2026-12-22T01:36:21Z",
+      "isPenalty": false,
+      "isTurnover": true,
+      "statYardage": 24,
+      "start": {
+       "team": {
+        "id": "17"
+       },
+       "yardsToEndzone": 62,
+       "down": 2,
+       "distance": 10,
+       "yardLine": 62,
+       "downDistanceText": "2nd & 10 at NE 38"
+      },
+      "end": {
+       "team": {
+        "id": "12"
+       },
+       "yardsToEndzone": 11,
+       "down": 1,
+       "distance": 10,
+       "yardLine": 89,
+       "downDistanceText": "1st & 10 at NE 11"
+      },
+      "participants": []
+     },
+     {
+      "id": "401873139719",
+      "sequenceNumber": "71900",
+      "type": {
+       "id": "68",
+       "text": "Rushing Touchdown",
+       "abbreviation": "TD"
+      },
+      "text": "K.Walker right end for 2 yards, TOUCHDOWN. J.Tucker extra point is GOOD, Center-J.Winchester, Holder-M.Araiza.",
+      "awayScore": 7,
+      "homeScore": 7,
+      "period": {
+       "number": 1
+      },
+      "clock": {
+       "displayValue": "4:08"
+      },
+      "scoringPlay": true,
+      "modified": "2026-12-22T01:42Z",
+      "wallclock": "2026-12-22T01:39:21Z",
+      "isPenalty": false,
+      "isTurnover": false,
+      "statYardage": 2,
+      "start": {
+       "team": {
+        "id": "12"
+       },
+       "yardsToEndzone": 2,
+       "down": 4,
+       "distance": 1,
+       "yardLine": 98,
+       "downDistanceText": "4th & 1 at NE 2"
+      },
+      "end": {
+       "team": {
+        "id": "12"
+       },
+       "yardsToEndzone": 0,
+       "down": -1,
+       "distance": 10,
+       "yardLine": 100
+      },
+      "participants": []
+     },
+     {
+      "id": "401873139970",
+      "sequenceNumber": "97000",
+      "type": {
+       "id": "2",
+       "text": "End Period",
+       "abbreviation": "EP"
+      },
+      "text": "END QUARTER 1",
+      "awayScore": 7,
+      "homeScore": 7,
+      "period": {
+       "number": 1
+      },
+      "clock": {
+       "displayValue": "0:00"
+      },
+      "scoringPlay": false,
+      "modified": "2026-12-22T01:48Z",
+      "wallclock": "2026-12-22T01:48:36Z",
+      "isPenalty": false,
+      "isTurnover": false,
+      "statYardage": 0,
+      "start": {
+       "team": {
+        "id": "17"
+       },
+       "yardsToEndzone": 31,
+       "down": 1,
+       "distance": 10,
+       "yardLine": 31
+      },
+      "end": {
+       "team": {
+        "id": "17"
+       },
+       "yardsToEndzone": 31,
+       "down": 1,
+       "distance": 10,
+       "yardLine": 31,
+       "downDistanceText": "1st & 10 at KC 31"
+      },
+      "participants": []
+     },
+     {
+      "id": "4018731391060",
+      "sequenceNumber": "106000",
+      "type": {
+       "id": "59",
+       "text": "Field Goal Good",
+       "abbreviation": "FG"
+      },
+      "text": "A.Borregales 45 yard field goal is GOOD, Center-J.Ashby, Holder-M.Wishnowsky.",
+      "awayScore": 10,
+      "homeScore": 7,
+      "period": {
+       "number": 2
+      },
+      "clock": {
+       "displayValue": "13:28"
+      },
+      "scoringPlay": true,
+      "modified": "2026-12-22T01:55Z",
+      "wallclock": "2026-12-22T01:53:53Z",
+      "isPenalty": false,
+      "isTurnover": false,
+      "statYardage": 45,
+      "start": {
+       "team": {
+        "id": "17"
+       },
+       "yardsToEndzone": 27,
+       "down": 4,
+       "distance": 6,
+       "yardLine": 27,
+       "downDistanceText": "4th & 6 at KC 27"
+      },
+      "end": {
+       "team": {
+        "id": "17"
+       },
+       "yardsToEndzone": 0,
+       "down": -1,
+       "distance": 10,
+       "yardLine": 0
+      },
+      "participants": []
+     },
+     {
+      "id": "4018731391166",
+      "sequenceNumber": "116600",
+      "type": {
+       "id": "7",
+       "text": "Sack"
+      },
+      "text": "P.Mahomes sacked ob at KC 46 for 0 yards (E.Ponder).",
+      "awayScore": 10,
+      "homeScore": 7,
+      "period": {
+       "number": 2
+      },
+      "clock": {
+       "displayValue": "12:24"
+      },
+      "scoringPlay": false,
+      "modified": "2026-12-22T02:03Z",
+      "wallclock": "2026-12-22T01:58:39Z",
+      "isPenalty": false,
+      "isTurnover": false,
+      "statYardage": 0,
+      "start": {
+       "team": {
+        "id": "12"
+       },
+       "yardsToEndzone": 54,
+       "down": 1,
+       "distance": 10,
+       "yardLine": 46,
+       "downDistanceText": "1st & 10 at KC 46"
+      },
+      "end": {
+       "team": {
+        "id": "12"
+       },
+       "yardsToEndzone": 54,
+       "down": 2,
+       "distance": 10,
+       "yardLine": 46,
+       "downDistanceText": "2nd & 10 at KC 46"
+      },
+      "participants": []
+     },
+     {
+      "id": "4018731391428",
+      "sequenceNumber": "142800",
+      "type": {
+       "id": "8",
+       "text": "Penalty",
+       "abbreviation": "PEN"
+      },
+      "text": "C.Kiner left end to NE 36 for no gain (G.Karlaftis). PENALTY on NE-M.Hollins, Offensive Holding, 10 yards, enforced at NE 36 - No Play.",
+      "awayScore": 10,
+      "homeScore": 14,
+      "period": {
+       "number": 2
+      },
+      "clock": {
+       "displayValue": "8:14"
+      },
+      "scoringPlay": false,
+      "modified": "2026-12-22T02:09Z",
+      "wallclock": "2026-12-22T02:08:09Z",
+      "isPenalty": true,
+      "isTurnover": false,
+      "statYardage": -10,
+      "start": {
+       "team": {
+        "id": "17"
+       },
+       "yardsToEndzone": 64,
+       "down": 2,
+       "distance": 4,
+       "yardLine": 64,
+       "downDistanceText": "2nd & 4 at NE 36"
+      },
+      "end": {
+       "team": {
+        "id": "17"
+       },
+       "yardsToEndzone": 74,
+       "down": 2,
+       "distance": 14,
+       "yardLine": 74,
+       "downDistanceText": "2nd & 14 at NE 26"
+      },
+      "participants": []
+     },
+     {
+      "id": "4018731391919",
+      "sequenceNumber": "191900",
+      "type": {
+       "id": "21",
+       "text": "Timeout",
+       "abbreviation": "TO"
+      },
+      "text": "Timeout #1 by KC at 00:55.",
+      "awayScore": 10,
+      "homeScore": 14,
+      "period": {
+       "number": 2
+      },
+      "clock": {
+       "displayValue": "0:55"
+      },
+      "scoringPlay": false,
+      "modified": "2026-12-22T02:30Z",
+      "wallclock": "2026-12-22T02:29:47Z",
+      "isPenalty": false,
+      "isTurnover": false,
+      "statYardage": 0,
+      "start": {
+       "team": {
+        "id": "17"
+       },
+       "yardsToEndzone": 0,
+       "down": 1,
+       "distance": 10,
+       "yardLine": 30,
+       "downDistanceText": "1st & 10 at KC 30"
+      },
+      "end": {
+       "team": {
+        "id": "17"
+       },
+       "yardsToEndzone": 30,
+       "down": 1,
+       "distance": 10,
+       "yardLine": 30,
+       "downDistanceText": "1st & 10 at KC 30"
+      },
+      "participants": []
+     },
+     {
+      "id": "4018731393697",
+      "sequenceNumber": "369700",
+      "type": {
+       "id": "24",
+       "text": "Pass Reception",
+       "abbreviation": "REC"
+      },
+      "text": " (No Huddle, Shotgun) T.DeVito pass short right to R.Doubs to KC 41 for 14 yards (A.Gilman).",
+      "awayScore": 13,
+      "homeScore": 20,
+      "period": {
+       "number": 4
+      },
+      "clock": {
+       "displayValue": "5:09"
+      },
+      "scoringPlay": false,
+      "scoreValue": 0,
+      "modified": "2026-12-22T03:53Z",
+      "wallclock": "2026-12-22T03:53:31Z",
+      "isPenalty": false,
+      "isTurnover": false,
+      "statYardage": 14,
+      "yardsAfterCatch": 4,
+      "start": {
+       "team": {
+        "id": "17"
+       },
+       "yardsToEndzone": 55,
+       "down": 3,
+       "distance": 1,
+       "yardLine": 55,
+       "downDistanceText": "3rd & 1 at NE 45"
+      },
+      "end": {
+       "team": {
+        "id": "17"
+       },
+       "yardsToEndzone": 41,
+       "down": 1,
+       "distance": 10,
+       "yardLine": 41,
+       "downDistanceText": "1st & 10 at KC 41"
+      },
+      "participants": [
+       {
+        "type": "passer",
+        "athlete": {
+         "id": "4240391",
+         "displayName": "Tommy DeVito",
+         "jersey": "16",
+         "position": {
+          "abbreviation": "QB"
+         },
+         "team": {
+          "abbreviation": "NE"
+         }
+        }
+       },
+       {
+        "type": "receiver",
+        "athlete": {
+         "id": "4361432",
+         "displayName": "Romeo Doubs",
+         "jersey": "87",
+         "position": {
+          "abbreviation": "WR"
+         },
+         "team": {
+          "abbreviation": "NE"
+         }
+        }
+       },
+       {
+        "type": "tackler",
+        "athlete": {
+         "id": "4039413",
+         "displayName": "Alohi Gilman",
+         "jersey": "17",
+         "position": {
+          "abbreviation": "S"
+         },
+         "team": {
+          "abbreviation": "KC"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

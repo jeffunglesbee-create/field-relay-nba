@@ -4,14 +4,14 @@
 //
 // Where each route's data comes from, read out of the handler that answers it.
 // The response wrapper in src/index.js stamps X-FIELD-Source from this, so all
-// 196 routes describe themselves without 196 hand edits.
+// 197 routes describe themselves without 197 hand edits.
 //
 // `k` is the kind of surface, `s` the declared upstreams and storage bindings.
 // s: null means the route answers without reading anything -- a trigger that
 // returns an acknowledgement, or a pure computation. That is a real answer, not
 // a gap, and the gate checks it stays true.
 
-export const ROUTE_PROVENANCE_GENERATED_AT = "2026-12-19T21:12:02.884Z";
+export const ROUTE_PROVENANCE_GENERATED_AT = "2026-12-22T04:08:27.731Z";
 export const ROUTE_PROVENANCE = {
   "/admin/archive/backfill-went-to-ot": { k: "trigger", s: "d1:ARCHIVE_DB" },
   "/admin/bsd-game-join": { k: "trigger", s: "d1:ARCHIVE_DB" },
@@ -135,6 +135,7 @@ export const ROUTE_PROVENANCE = {
   "/nba-stats": { k: "proxy", s: "stats.nba.com", p: 1 },
   "/nfl-r2-update": { k: "store", s: "r2:FIELD_DATA" },
   "/nfl/epa/plays": { k: "proxy", s: "raw.githubusercontent.com + site.api.espn.com" },
+  "/nfl/live/plays": { k: "proxy", s: "site.api.espn.com" },
   "/nfl/projections": { k: "proxy", s: "r2:FIELD_DATA + raw.githubusercontent.com + site.api.espn.com" },
   "/nfl/scenarios": { k: "proxy", s: "r2:FIELD_DATA + raw.githubusercontent.com + site.api.espn.com" },
   "/nflverse/": { k: "proxy", s: "r2:FIELD_DATA + raw.githubusercontent.com", p: 1 },
@@ -226,7 +227,7 @@ export const ROUTE_PROVENANCE = {
 // `t: 1` marks an entry whose sources are a PARTIAL READ. The scanner walks
 // forward at most 1500 lines looking for brace balance; when a handler block is
 // longer than that the scan gives up, and `s` describes only what fitted inside
-// the window. 0 of 196 entries are in that state.
+// the window. 0 of 197 entries are in that state.
 //
 // It is not cosmetic. /archive/'s window ended nine lines past the /cfl/ routes,
 // so the entry claimed echo.pims.cfl.ca and www.cfl.ca — hosts /archive/* never
