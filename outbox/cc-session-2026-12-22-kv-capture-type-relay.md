@@ -39,6 +39,10 @@ Not built, on purpose (Rule 42, "not needlessly complicated"): an edit to the ye
 5. `CONTRACTS.md` gates (`check-cbbd-proxy`, `check-claim-arithmetic-a9`, `check-drama-missing-sport-filter`, `match-events-check`, the provider-ban guard, doc citations) pass on the edited tree.
 6. Gate sweep: the section "Gate sweep" below.
 
+## Merge with origin
+
+`origin/main` moved while this was built (three commits, among them `63e74561f`, "one league table and one yesterday sweep, for the live hours and the dead hours", which edits `src/index.js` and `src/archive-finalize.js`). Local `main` merged it (no conflict, merge commit `e4f5b5e51`), and on the merged tree: `node --check src/index.js`; `check-game-recap-classification` PASS; `mutate-game-recap-classification` 9 of 9 caught; `check-yesterday-recap`, the empty-catch gate (112), the provider-ban guard (0 hits), doc citations (budget 9), `check-commit-skip-prose` and the Rule 99 ratchet pass. The gate sweep below ran on the tree before this merge, so the merge's own `src/` change was covered by the targeted gates only, not by the sweep.
+
 ## Gate sweep
 
 Every distinct plain `node scripts/...` or `bash scripts/...` line of `deploy.yml` and `guards.yml`, run in two isolated copies (the changed tree and `HEAD`), four at a time per copy: **375 lines in the changed tree (the new mutation harness is the one extra), 374 at `HEAD`; 347 exit 0 in each.** Same exit code in both for 369 lines; 5 lines differ (`check-provenance-stamp-stability`, `mutate-route-provenance-truncation`, `mutate-staged-verdicts-fifa-rankings`, `mutate-team-key-substitution`, `staged-verdicts-check`), and each of the 5 passes when run alone in both copies: the difference was parallel mutators rewriting files in one copy, not the change. 28 lines failed in the changed tree (25 of them identically at `HEAD`, 3 among the 5 above). Re-run one at a time in a clean copy of the changed tree:
