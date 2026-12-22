@@ -8660,6 +8660,165 @@ async function runWCMorningBrief(env, dateKey, now) {
   }
 }
 
+/** What src/archive-finalize.js needs from this file, in one place for both of its callers. */
+function finalizeDeps(env) {
+  return {
+    espnApiBase: ESPN_API_BASE,
+    relayBase: `https://field-relay-nba.${env.WORKER_DOMAIN || 'jeffunglesbee.workers.dev'}`,
+    leagues: LEAGUES,
+    eventsOnFieldDay, noteOf: competitionNote, computeWentToOT,
+    fetchFn: (url, init) => fetch(url, init),
+  };
+}
+
+// The cron's league table, one copy: the journalism cycle's slate walk, its catch-up walks, and src/archive-finalize.js (the yesterday catch-up, live hours and dead hours) all read it.
+// It was declared inside handleJournalismCycle, after the dead-hours return, which kept the dead-hours branch from reading it (docs/CC-CMD-2026-12-21-finalize-single-source.md).
+const LEAGUES = [
+  {sport:'basketball',league:'nba',        label:'NBA'},
+  {sport:'football',  league:'nfl',        label:'NFL'},
+  {sport:'hockey',    league:'nhl',        label:'NHL'},
+  {sport:'baseball',  league:'mlb',        label:'MLB'},
+  {sport:'basketball',league:'wnba',       label:'WNBA'},
+  {sport:'soccer',    league:'eng.1',      label:'EPL'},
+  {sport:'soccer',    league:'usa.1',      label:'MLS'},
+  {sport:'soccer',    league:'esp.1',      label:'La Liga'},
+  {sport:'soccer',    league:'ita.1',      label:'Serie A'},
+  {sport:'soccer',    league:'ger.1',      label:'Bundesliga'},
+  {sport:'soccer',    league:'fra.1',      label:'Ligue 1'},
+  // EFL Cup (Carabao) — CC-CMD-2026-08-08-efl-carabao-cup-coverage.
+  // label MUST stay identical to SOCCER_LEAGUE_LABELS.eflcup: the three
+  // archive-write sites below send `sport: gm.league`, and that value both
+  // persists into the archive `sport` column and builds the archive id
+  // prefix. A mismatch between the two tables would split one competition
+  // across two id namespaces.
+  {sport:'soccer',    league:'eng.league_cup', label:'EFL Cup'},
+  {sport:'soccer',    league:'eng.trophy',   label:'EFL Trophy'},
+  // EFL Championship (eng.2) -- the owner's "build both next", 2026-11-25: SEEDED, not excluded (it was UNDECIDED in src/seed-manifest.js since the
+  // seed-coverage CC-CMD). The cups above were seeded and the league tier was not, so the archive held no Championship row, and the BSD next-goal
+  // grade's 25 calls on 19 Championship matches could not reach their ESPN match through it (field-laboratory
+  // docs/CC-CMD-2026-11-23-bsd-next-goal-independent-reference.md, Task 3). Label identical to SOCCER_LEAGUE_LABELS.eflchamp, for the reason on the
+  // EFL Cup row. League One and League Two stay UNDECIDED: nothing here asked for them.
+  {sport:'soccer',    league:'eng.2',        label:'EFL Championship'},
+  // EFL League One (eng.3) and EFL League Two (eng.4) -- decided 2026-11-26, on the owner's "go with Claude's best recommendations": SEEDED, no longer UNDECIDED in
+  // src/seed-manifest.js. The evidence (docs/CC-CMD-2026-10-27-bsd-event-id-on-game-rows.md, "Addendum 2026-11-26, part 2"): the product already writes briefs for these games
+  // (/archive/query?sport=EFL League One held 208 and EFL League Two 94, all source 'client', 2026-11-26) while no game row existed, so the archive held the briefs and not the games;
+  // the V2 routes, SOCCER_LEAGUE_LABELS and the morning report's soccer family already carry both labels; the cost of a seeded league is one scoreboard read a day plus about two
+  // short Haiku briefs per game played after the seed. Labels identical to SOCCER_LEAGUE_LABELS.eflone / .efltwo, for the reason on the EFL Cup row. LOWER_SOCCER still keeps both
+  // out of the Phase 12 quality alerts (no analytics layer: bsdLeagueId stays null).
+  {sport:'soccer',    league:'eng.3',        label:'EFL League One'},
+  {sport:'soccer',    league:'eng.4',        label:'EFL League Two'},
+  // FA Cup (CC-CMD-2026-08-08-fa-cup-coverage). label MUST stay identical to SOCCER_LEAGUE_LABELS.facup, for the
+  // reason on the EFL Cup row above; 'FA Cup' and not ESPN's "English FA Cup" or a sponsor name, which would enter
+  // the archive id.
+  {sport:'soccer',    league:'eng.fa',       label:'FA Cup'},
+  // UEFA club competitions -- CC-CMD-2026-08-20-uefa-club-competitions.
+  // These were already in V2_LEAGUES (slugs + BSD lids) and already had
+  // SOCCER_LEAGUE_LABELS entries, so /v2/games?sport=ucl already worked on
+  // demand. What was missing is exactly this table: LEAGUES is what the
+  // journalism cron fetches and archive-writes, and /context/date reads ONLY
+  // ARCHIVE_DB. Config without a LEAGUES row means the competition is
+  // reachable but never persisted -- which is why /context/date/2026-08-19
+  // listed 49 games with no Champions League among them while the config
+  // looked correct.
+  //
+  // NOTE for anyone verifying this: /archive/query?sport=... reads the
+  // BRIEFS table, not regular_season_games (see its handler comment). The
+  // CC-CMD cited count 0 from that route as evidence of missing games; it
+  // actually only proves no journalism brief exists. The games-table
+  // evidence is /context/date, and that is the route to check this against.
+  //
+  // Labels are copied VERBATIM from SOCCER_LEAGUE_LABELS and must stay that
+  // way, for the reason already documented on the EFL Cup row above: the
+  // archive-write sites send `sport: gm.league`, so this label both lands in
+  // the archive `sport` column and forms the archive id prefix. A drifting
+  // label splits one competition across two id namespaces.
+  //
+  // The qualifying slugs are included deliberately, not as extra scope.
+  // Probed 2026-08-20 via CF-Worker egress against site.web.api:
+  //   uefa.champions?dates=20260819      -> events: [] (season still 2025-26, type Final)
+  //   uefa.champions_qual?dates=20260819 -> real fixtures (LASK Linz at Celtic, FT, Playoff Round)
+  // The CC-CMD's own cited observation date is a QUALIFYING matchday. Adding
+  // only the three main slugs would have satisfied the ask as written and
+  // still rendered zero games on the very date that motivated it. UEFA's
+  // Jul-Aug qualifying and Aug-May main draw are one competition to a viewer
+  // and two slugs to ESPN; covering only half is a fallback, not a fix.
+  {sport:'soccer',    league:'uefa.champions',        label:'UEFA Champions League'},
+  {sport:'soccer',    league:'uefa.europa',           label:'UEFA Europa League'},
+  {sport:'soccer',    league:'uefa.europa.conf',      label:'UEFA Europa Conference League'},
+  {sport:'soccer',    league:'uefa.champions_qual',   label:'UEFA Champions League Qualifying'},
+  {sport:'soccer',    league:'uefa.europa_qual',      label:'UEFA Europa League Qualifying'},
+  {sport:'soccer',    league:'uefa.europa.conf_qual', label:'UEFA Europa Conference League Qualifying'},
+  // College football -- CC-CMD-2026-08-21-archive-seed-coverage, the `cfb`
+  // UNDECIDED entry, decided 2026-08-27.
+  //
+  // CFB was in V2_LEAGUES since 2026-07-03 and in no LEAGUES row, so
+  // /v2/games?sport=cfb answered on demand and /context/date never carried a
+  // single college game. jubilant-bassoon renders it as a first-class section
+  // (injectV2SportSection('cfb', 'College Football'), shipped 2026-07-15, with
+  // real curatedRank poll badges and a featured tier) off the LIVE route --
+  // so the client had CFB and the archive did not.
+  //
+  // That closed a loop in field-laboratory: its Sport registry models a
+  // competition on FIRST OBSERVATION (EPL's own case reads "First observed
+  // live on 2026-08-21"; UFL stays unmodelled because "nothing here has ever
+  // seen a UFL fixture"). With no archive rows there was nothing to observe,
+  // so CFB could never be modelled there. This row is what breaks it.
+  //
+  // LABEL: 'CFB', declared here BEFORE any row lands, because the archive
+  // writes `sport: gm.league` from this field and a label chosen after the
+  // fact orphans the rows already written (CC-CMD-2026-08-20-brief-data-quality
+  // ask 3). 'CFB' matches this table's short-name register (NBA/NHL/MLB/NFL)
+  // and jubilant-bassoon's own FETCH_LEAGUES `section:"CFB"`. Its
+  // 'College Football' is a section HEADING, not a sport key -- the client's
+  // own `_sport` is the lowercase slug 'cfb'.
+  //
+  // VOLUME, measured not assumed (scripts/cfb-volume-probe.mjs, artifact
+  // outbox/cfb-volume-probe-latest.txt, run 2026-08-27): the 2026 Saturdays
+  // 08-29/09-05/09-12/09-19 returned 8, 68, 80 and 71 events. Peak 80, against
+  // ~15 for MLB. This is the largest single slate any row in this table adds.
+  //
+  // groups=80 IS NOT APPENDED, and that is deliberate here rather than
+  // overlooked. V2_LEAGUES:1212 says the param scopes college-football to FBS
+  // and that "the default returns the same count today" -- a claim from
+  // 2026-07-03, out of season, and the only occurrence of the string in this
+  // repository. The probe re-verified it IN SEASON: unscoped and groups=80
+  // returned identical counts on all four dates, delta 0. So the plain URL is
+  // correct today. It still relies on an undocumented ESPN default that
+  // jubilant-bassoon does not rely on -- it appends the param explicitly --
+  // and closing that asymmetry means threading a per-row query parameter
+  // through four loops over this table, which is its own change, not a
+  // hitchhiker on a seed row (Rule 69).
+  {sport:'football',  league:'college-football', label:'CFB'},
+  // Gap C: WC added Jun 10 2026 — label must contain 'FIFA World Cup'
+  // so slateHasWorldCup() / buildWCTeamContextBlock() trigger correctly.
+  // Slug 'fifa.world' confirmed via html_probe (CF worker IP, 200 OK).
+  // isLiveHours gate (UTC 10-2) covers all WC group-stage kickoffs (UTC 17-01).
+  {sport:'soccer',    league:'fifa.world', label:'FIFA World Cup'},
+  // `individual: true` — the competitors of this event are PLAYERS, not two
+  // sides. Every other entry in this table is a team sport, and the per-event
+  // handling below derives home/away with
+  //   teams.find(t => t.homeAway === 'home') || teams[0]
+  // whose fallback exists for neutral-site fixtures where ESPN omits
+  // `homeAway`. It cannot tell a neutral site from a leaderboard, so on a
+  // golf event it silently returns the first two PLAYERS.
+  //
+  // Measured 2026-08-25 (field-laboratory
+  // docs/CC-CMD-2026-08-25-golf-sport-label.md): that produced archive rows
+  // `sport='PGA Tour'` with home=null, away=null (a golf competitor carries
+  // `athlete`, not `team`, so both names resolve to '') and
+  // home_score=away_score=-6 — the top two players of the BMW Championship's
+  // first round, stripped of their names. PGA Tour is a LEAGUE within golf,
+  // alongside the Korn Ferry, Champions, LPGA and DP World tours; writing it
+  // into the `sport` column is a category error, and the same rows already
+  // exist correctly as `sport='golf'` from the golf-aware [GOLF-BRIEF] path
+  // below (same ESPN event 401811963 on both).
+  //
+  // Flagged on the ENTRY rather than tested as `sport === 'golf'` at the use
+  // site, so the next individual-competitor league added here carries the
+  // fact with it instead of needing the gate widened.
+  {sport:'golf',      league:'pga',        label:'PGA Tour', individual:true},
+];
+
 async function handleJournalismCycle(env, opts = {}) {
   if (!env.FIELD_JOURNALISM) return {ok:false, reason:'KV not configured'};
   const now = Date.now();
@@ -8686,12 +8845,7 @@ async function handleJournalismCycle(env, opts = {}) {
     let finalizeResult = null;
     if (env.ARCHIVE_DB) {
       try {
-        finalizeResult = await finalizeYesterday(env, {
-          espnApiBase: ESPN_API_BASE,
-          relayBase: `https://field-relay-nba.${env.WORKER_DOMAIN || 'jeffunglesbee.workers.dev'}`,
-          eventsOnFieldDay, noteOf: competitionNote, computeWentToOT,
-          fetchFn: (url, init) => fetch(url, init),
-        });
+        finalizeResult = await finalizeYesterday(env, finalizeDeps(env), Date.now(), { gateOnUnfinalized: true });
         if (finalizeResult.posted > 0 || finalizeResult.errors > 0) console.log(`[ARCHIVE-FINALIZE] ${JSON.stringify(finalizeResult)}`);
       } catch (e) { console.error("[ARCHIVE-FINALIZE] step failed:", e.message); /* a finalize failure never breaks the dead-hours backfill (Rule 5) */ }
     }
@@ -8982,151 +9136,6 @@ async function handleJournalismCycle(env, opts = {}) {
   // re-fetched. Whole block wrapped in try/catch so a failure here can
   // never block the WC morning-brief or slate-brief paths that follow
   // (Rule 5).
-  const LEAGUES = [
-    {sport:'basketball',league:'nba',        label:'NBA'},
-    {sport:'football',  league:'nfl',        label:'NFL'},
-    {sport:'hockey',    league:'nhl',        label:'NHL'},
-    {sport:'baseball',  league:'mlb',        label:'MLB'},
-    {sport:'basketball',league:'wnba',       label:'WNBA'},
-    {sport:'soccer',    league:'eng.1',      label:'EPL'},
-    {sport:'soccer',    league:'usa.1',      label:'MLS'},
-    {sport:'soccer',    league:'esp.1',      label:'La Liga'},
-    {sport:'soccer',    league:'ita.1',      label:'Serie A'},
-    {sport:'soccer',    league:'ger.1',      label:'Bundesliga'},
-    {sport:'soccer',    league:'fra.1',      label:'Ligue 1'},
-    // EFL Cup (Carabao) — CC-CMD-2026-08-08-efl-carabao-cup-coverage.
-    // label MUST stay identical to SOCCER_LEAGUE_LABELS.eflcup: the three
-    // archive-write sites below send `sport: gm.league`, and that value both
-    // persists into the archive `sport` column and builds the archive id
-    // prefix. A mismatch between the two tables would split one competition
-    // across two id namespaces.
-    {sport:'soccer',    league:'eng.league_cup', label:'EFL Cup'},
-    {sport:'soccer',    league:'eng.trophy',   label:'EFL Trophy'},
-    // EFL Championship (eng.2) -- the owner's "build both next", 2026-11-25: SEEDED, not excluded (it was UNDECIDED in src/seed-manifest.js since the
-    // seed-coverage CC-CMD). The cups above were seeded and the league tier was not, so the archive held no Championship row, and the BSD next-goal
-    // grade's 25 calls on 19 Championship matches could not reach their ESPN match through it (field-laboratory
-    // docs/CC-CMD-2026-11-23-bsd-next-goal-independent-reference.md, Task 3). Label identical to SOCCER_LEAGUE_LABELS.eflchamp, for the reason on the
-    // EFL Cup row. League One and League Two stay UNDECIDED: nothing here asked for them.
-    {sport:'soccer',    league:'eng.2',        label:'EFL Championship'},
-    // EFL League One (eng.3) and EFL League Two (eng.4) -- decided 2026-11-26, on the owner's "go with Claude's best recommendations": SEEDED, no longer UNDECIDED in
-    // src/seed-manifest.js. The evidence (docs/CC-CMD-2026-10-27-bsd-event-id-on-game-rows.md, "Addendum 2026-11-26, part 2"): the product already writes briefs for these games
-    // (/archive/query?sport=EFL League One held 208 and EFL League Two 94, all source 'client', 2026-11-26) while no game row existed, so the archive held the briefs and not the games;
-    // the V2 routes, SOCCER_LEAGUE_LABELS and the morning report's soccer family already carry both labels; the cost of a seeded league is one scoreboard read a day plus about two
-    // short Haiku briefs per game played after the seed. Labels identical to SOCCER_LEAGUE_LABELS.eflone / .efltwo, for the reason on the EFL Cup row. LOWER_SOCCER still keeps both
-    // out of the Phase 12 quality alerts (no analytics layer: bsdLeagueId stays null).
-    {sport:'soccer',    league:'eng.3',        label:'EFL League One'},
-    {sport:'soccer',    league:'eng.4',        label:'EFL League Two'},
-    // FA Cup (CC-CMD-2026-08-08-fa-cup-coverage). label MUST stay identical to SOCCER_LEAGUE_LABELS.facup, for the
-    // reason on the EFL Cup row above; 'FA Cup' and not ESPN's "English FA Cup" or a sponsor name, which would enter
-    // the archive id.
-    {sport:'soccer',    league:'eng.fa',       label:'FA Cup'},
-    // UEFA club competitions -- CC-CMD-2026-08-20-uefa-club-competitions.
-    // These were already in V2_LEAGUES (slugs + BSD lids) and already had
-    // SOCCER_LEAGUE_LABELS entries, so /v2/games?sport=ucl already worked on
-    // demand. What was missing is exactly this table: LEAGUES is what the
-    // journalism cron fetches and archive-writes, and /context/date reads ONLY
-    // ARCHIVE_DB. Config without a LEAGUES row means the competition is
-    // reachable but never persisted -- which is why /context/date/2026-08-19
-    // listed 49 games with no Champions League among them while the config
-    // looked correct.
-    //
-    // NOTE for anyone verifying this: /archive/query?sport=... reads the
-    // BRIEFS table, not regular_season_games (see its handler comment). The
-    // CC-CMD cited count 0 from that route as evidence of missing games; it
-    // actually only proves no journalism brief exists. The games-table
-    // evidence is /context/date, and that is the route to check this against.
-    //
-    // Labels are copied VERBATIM from SOCCER_LEAGUE_LABELS and must stay that
-    // way, for the reason already documented on the EFL Cup row above: the
-    // archive-write sites send `sport: gm.league`, so this label both lands in
-    // the archive `sport` column and forms the archive id prefix. A drifting
-    // label splits one competition across two id namespaces.
-    //
-    // The qualifying slugs are included deliberately, not as extra scope.
-    // Probed 2026-08-20 via CF-Worker egress against site.web.api:
-    //   uefa.champions?dates=20260819      -> events: [] (season still 2025-26, type Final)
-    //   uefa.champions_qual?dates=20260819 -> real fixtures (LASK Linz at Celtic, FT, Playoff Round)
-    // The CC-CMD's own cited observation date is a QUALIFYING matchday. Adding
-    // only the three main slugs would have satisfied the ask as written and
-    // still rendered zero games on the very date that motivated it. UEFA's
-    // Jul-Aug qualifying and Aug-May main draw are one competition to a viewer
-    // and two slugs to ESPN; covering only half is a fallback, not a fix.
-    {sport:'soccer',    league:'uefa.champions',        label:'UEFA Champions League'},
-    {sport:'soccer',    league:'uefa.europa',           label:'UEFA Europa League'},
-    {sport:'soccer',    league:'uefa.europa.conf',      label:'UEFA Europa Conference League'},
-    {sport:'soccer',    league:'uefa.champions_qual',   label:'UEFA Champions League Qualifying'},
-    {sport:'soccer',    league:'uefa.europa_qual',      label:'UEFA Europa League Qualifying'},
-    {sport:'soccer',    league:'uefa.europa.conf_qual', label:'UEFA Europa Conference League Qualifying'},
-    // College football -- CC-CMD-2026-08-21-archive-seed-coverage, the `cfb`
-    // UNDECIDED entry, decided 2026-08-27.
-    //
-    // CFB was in V2_LEAGUES since 2026-07-03 and in no LEAGUES row, so
-    // /v2/games?sport=cfb answered on demand and /context/date never carried a
-    // single college game. jubilant-bassoon renders it as a first-class section
-    // (injectV2SportSection('cfb', 'College Football'), shipped 2026-07-15, with
-    // real curatedRank poll badges and a featured tier) off the LIVE route --
-    // so the client had CFB and the archive did not.
-    //
-    // That closed a loop in field-laboratory: its Sport registry models a
-    // competition on FIRST OBSERVATION (EPL's own case reads "First observed
-    // live on 2026-08-21"; UFL stays unmodelled because "nothing here has ever
-    // seen a UFL fixture"). With no archive rows there was nothing to observe,
-    // so CFB could never be modelled there. This row is what breaks it.
-    //
-    // LABEL: 'CFB', declared here BEFORE any row lands, because the archive
-    // writes `sport: gm.league` from this field and a label chosen after the
-    // fact orphans the rows already written (CC-CMD-2026-08-20-brief-data-quality
-    // ask 3). 'CFB' matches this table's short-name register (NBA/NHL/MLB/NFL)
-    // and jubilant-bassoon's own FETCH_LEAGUES `section:"CFB"`. Its
-    // 'College Football' is a section HEADING, not a sport key -- the client's
-    // own `_sport` is the lowercase slug 'cfb'.
-    //
-    // VOLUME, measured not assumed (scripts/cfb-volume-probe.mjs, artifact
-    // outbox/cfb-volume-probe-latest.txt, run 2026-08-27): the 2026 Saturdays
-    // 08-29/09-05/09-12/09-19 returned 8, 68, 80 and 71 events. Peak 80, against
-    // ~15 for MLB. This is the largest single slate any row in this table adds.
-    //
-    // groups=80 IS NOT APPENDED, and that is deliberate here rather than
-    // overlooked. V2_LEAGUES:1212 says the param scopes college-football to FBS
-    // and that "the default returns the same count today" -- a claim from
-    // 2026-07-03, out of season, and the only occurrence of the string in this
-    // repository. The probe re-verified it IN SEASON: unscoped and groups=80
-    // returned identical counts on all four dates, delta 0. So the plain URL is
-    // correct today. It still relies on an undocumented ESPN default that
-    // jubilant-bassoon does not rely on -- it appends the param explicitly --
-    // and closing that asymmetry means threading a per-row query parameter
-    // through four loops over this table, which is its own change, not a
-    // hitchhiker on a seed row (Rule 69).
-    {sport:'football',  league:'college-football', label:'CFB'},
-    // Gap C: WC added Jun 10 2026 — label must contain 'FIFA World Cup'
-    // so slateHasWorldCup() / buildWCTeamContextBlock() trigger correctly.
-    // Slug 'fifa.world' confirmed via html_probe (CF worker IP, 200 OK).
-    // isLiveHours gate (UTC 10-2) covers all WC group-stage kickoffs (UTC 17-01).
-    {sport:'soccer',    league:'fifa.world', label:'FIFA World Cup'},
-    // `individual: true` — the competitors of this event are PLAYERS, not two
-    // sides. Every other entry in this table is a team sport, and the per-event
-    // handling below derives home/away with
-    //   teams.find(t => t.homeAway === 'home') || teams[0]
-    // whose fallback exists for neutral-site fixtures where ESPN omits
-    // `homeAway`. It cannot tell a neutral site from a leaderboard, so on a
-    // golf event it silently returns the first two PLAYERS.
-    //
-    // Measured 2026-08-25 (field-laboratory
-    // docs/CC-CMD-2026-08-25-golf-sport-label.md): that produced archive rows
-    // `sport='PGA Tour'` with home=null, away=null (a golf competitor carries
-    // `athlete`, not `team`, so both names resolve to '') and
-    // home_score=away_score=-6 — the top two players of the BMW Championship's
-    // first round, stripped of their names. PGA Tour is a LEAGUE within golf,
-    // alongside the Korn Ferry, Champions, LPGA and DP World tours; writing it
-    // into the `sport` column is a category error, and the same rows already
-    // exist correctly as `sport='golf'` from the golf-aware [GOLF-BRIEF] path
-    // below (same ESPN event 401811963 on both).
-    //
-    // Flagged on the ENTRY rather than tested as `sport === 'golf'` at the use
-    // site, so the next individual-competitor league added here carries the
-    // fact with it instead of needing the gate widened.
-    {sport:'golf',      league:'pga',        label:'PGA Tour', individual:true},
-  ];
   // computeWentToOT is now module-scoped (see above handleJournalismCycle) --
   // CC-CMD-2026-07-12-completion-field-parity hoisted it so /archive/score-by-id
   // could reuse the exact same function. Closure still resolves it here unchanged.
@@ -9464,116 +9473,13 @@ async function handleJournalismCycle(env, opts = {}) {
     // weren't archived, and POSTs them to /archive/game.
     // NEVER feeds gameLines/gameMeta — those stay single-date (EPL-phantom fix).
     try {
-      const yesterdayKey = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-      const yesterdayEspnDate = yesterdayKey.replace(/-/g, '');
-      const ydayRelayBase = `https://field-relay-nba.${env.WORKER_DOMAIN || 'jeffunglesbee.workers.dev'}`;
-      const yesterdayFinals = [];
-      for (const {sport, league, label, individual} of LEAGUES) {
-        // The THIRD gate, the one the 2026-08-25 golf-label fix missed
-        // (field-laboratory docs/CC-CMD-2026-08-25-golf-sport-label.md). This sweep
-        // walks LEAGUES itself, so the slate walk's gate never reached it, and every
-        // PGA event since 2026-10-08 was archived here as sport='PGA Tour' with no
-        // sides, the top two players' scores, and ESPN's midnight placeholder as its
-        // start (rows created the day after their date, finalized at creation;
-        // ARCHIVE_DB read 2026-11-18). Skipped before the ESPN call, as the slate
-        // walk does.
-        if (individual) continue;
-        try {
-          const yr = await fetch(`${ESPN_API_BASE}/sports/${sport}/${league}/scoreboard?dates=${yesterdayEspnDate}`);
-          if (!yr.ok) continue;
-          const yd = await yr.json();
-          for (const ev of eventsOnFieldDay(yd?.events, yesterdayKey, label)) {
-            const comp = ev.competitions?.[0];
-            if (comp?.status?.type?.completed !== true) continue;
-            const teams = comp?.competitors || [];
-            const home = teams.find(t => t.homeAway === 'home') || teams[0];
-            const away = teams.find(t => t.homeAway === 'away') || teams[1];
-            yesterdayFinals.push({
-              sport,
-              league: label,
-              home: home?.team?.shortDisplayName || home?.team?.displayName || '',
-              away: away?.team?.shortDisplayName || away?.team?.displayName || '',
-              homeTeamId: home?.team?.id != null && String(home.team.id) !== '' ? String(home.team.id) : null,
-              awayTeamId: away?.team?.id != null && String(away.team.id) !== '' ? String(away.team.id) : null,
-              phase: ev.season?.slug || comp?.notes?.[0]?.headline || null,
-              note: competitionNote(label, comp),
-              homeScore: home?.score ?? null,
-              awayScore: away?.score ?? null,
-              periodNum: comp?.status?.period ?? null,
-              startTime: comp?.date || null,
-              venue: comp?.venue?.fullName || '',
-              eventId: String(ev.id || ''),
-            });
-          }
-        } catch (e) { console.error("[ARCHIVE-YDAY] per-league ESPN fetch (yesterday) failed:", e.message); }
-      }
-      let _ydayFilled = 0;
-      for (const gm of yesterdayFinals) {
-        if (!gm.eventId) continue;
-        let existing;
-        try {
-          existing = await env.ARCHIVE_DB.prepare(
-            `SELECT home_score FROM regular_season_games WHERE espn_event_id = ?
-             UNION ALL
-             SELECT home_score FROM postseason_games WHERE espn_event_id = ?
-             LIMIT 1`
-          ).bind(gm.eventId, gm.eventId).first();
-        } catch (e) {
-          console.error("[ARCHIVE-YDAY] dedup-check read failed, skipping this game to avoid a duplicate archive write:", e.message);
-          continue;
-        }
-        if (existing && existing.home_score !== null) continue;
-        await fetch(ydayRelayBase + '/archive/game', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            // CC-CMD-2026-08-06-apply-soccer-league-label-fix: was
-            //   gm.sport === 'soccer' ? 'FIFA World Cup 2026' : gm.league
-            // `gm.sport` is ESPN's TOP-LEVEL sport (the literal 'soccer'), not the
-            // competition -- so that ternary relabeled EVERY soccer league as the
-            // World Cup. Measured 2026-08-06: 52 of 60 checkable archived rows
-            // (86.7%) mislabeled, all really MLS. `gm.league` already carries the
-            // correct per-competition label from this file's own LEAGUES table, and
-            // the non-soccer branch of that same ternary was already using it.
-            //
-            // The prior comment here (CC-CMD-2026-07-15-wc-label-fragmentation)
-            // concluded "no change needed" because canonicalizeBriefSport() already
-            // normalizes the persisted `sport` COLUMN. That reasoning solved label
-            // FRAGMENTATION (12 WC26 variants -> 1 canonical) but not label
-            // CORRECTNESS: canonicalizeBriefSport maps anything starting with
-            // 'fifa world cup' TO the canonical WC label, so it cemented the MLS
-            // mislabel rather than fixing it. It also predates MLS sharing this
-            // branch.
-            //
-            // Its one still-valid point is preserved: this literal feeds
-            // /archive/game's `id` construction (id = `${sport}_${date}_...`, built
-            // BEFORE canonicalizeBriefSport is applied). For genuine WC rows the
-            // persisted `sport` column is UNCHANGED by this fix -- LEAGUES' own WC
-            // label is 'FIFA World Cup', which canonicalizeBriefSport still maps to
-            // SOCCER_LEAGUE_LABELS.wc26 exactly as before -- only the id PREFIX
-            // changes. Safe to land only when no soccer row is seeded-but-unfinal;
-            // verified zero exposed rows before this deployed.
-            sport: gm.league,
-            league: gm.league,
-            date: yesterdayKey,
-            home: gm.home,
-            away: gm.away,
-            home_team_id: gm.homeTeamId || null,
-            away_team_id: gm.awayTeamId || null,
-            phase: gm.phase || null,
-            note: gm.note || null,
-            home_score: gm.homeScore,
-            away_score: gm.awayScore,
-            venue: gm.venue,
-            start_time: gm.startTime || null,
-            source_id: gm.eventId,
-            // CC-CMD-2026-07-11-wenttoot-actual-fix: same reasoning as the
-            // today's-finals catch-up loop above -- this is a one-shot write.
-            went_to_ot: computeWentToOT(gm.league, gm.periodNum),
-          }),
-        }).catch((e) => { console.error("[ARCHIVE-YDAY] archive write failed, will retry next cycle:", e.message); });
-        _ydayFilled++;
-      }
+      // The sweep itself is src/archive-finalize.js (finalizeYesterday), the one copy of it: this call (live hours, no gate, so a game with no row at all is still inserted)
+      // and the dead-hours call in the branch above (gated on an unfinalized row of the day). docs/CC-CMD-2026-12-21-finalize-single-source.md.
+      const _fd = finalizeDeps(env);
+      const ydayRelayBase = _fd.relayBase;
+      const _yd = await finalizeYesterday(env, _fd, Date.now(), { gateOnUnfinalized: false });
+      const yesterdayFinals = _yd.finals;
+      const _ydayFilled = _yd.posted;
       if (_ydayFilled > 0) {
         console.log(`[ARCHIVE-YDAY] ${_ydayFilled} yesterday finals gap-filled`);
       }

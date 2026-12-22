@@ -44,7 +44,7 @@ const read = (p) => { try { return fs.readFileSync(p, 'utf8') } catch (e) { retu
 
 const SRC = read(CHECK)
 // THE FROZEN SUBJECTS (see WHY THE SUBJECTS ARE FROZEN above). Verbatim from field-relay-nba at fff339f: IDX holds SOCCER_LEAGUE_LABELS (src/index.js line 2470 there), the cron table
-// inside handleJournalismCycle (line 8905, two-space indent) and the ten-space table of the same name in the context probe (line 18693, the one the cron-table anchor must not find);
+// (declared inside handleJournalismCycle, two-space indent, there; at MODULE SCOPE since 2026-12-21, docs/CC-CMD-2026-12-21-finalize-single-source.md, and this copy was moved the same way, no other change to it) and the ten-space table of the same name in the context probe (line 18693, the one the cron-table anchor must not find);
 // BF holds classifySport, soccerLeagueSlug and the banner that ends the classifier's text (scripts/drama-backfill.mjs lines 303 to 331). The code between those places is left out.
 // A backtick of the original is written \` here and nothing else is escaped.
 const IDX = `// field-relay-nba src/index.js at fff339f: the three places scripts/check-backfill-soccer-labels.mjs reads, copied verbatim. The code between them is left out.
@@ -88,8 +88,7 @@ const SOCCER_LEAGUE_LABELS = {
     ligue1:     'Ligue 1',
 };
 
-async function handleJournalismCycle(env) {
-  const LEAGUES = [
+const LEAGUES = [
     {sport:'basketball',league:'nba',        label:'NBA'},
     {sport:'football',  league:'nfl',        label:'NFL'},
     {sport:'hockey',    league:'nhl',        label:'NHL'},
@@ -233,7 +232,9 @@ async function handleJournalismCycle(env) {
     // site, so the next individual-competitor league added here carries the
     // fact with it instead of needing the gate widened.
     {sport:'golf',      league:'pga',        label:'PGA Tour', individual:true},
-  ];
+];
+
+async function handleJournalismCycle(env) {
 }
 
 async function handleContextProbe(env, url) {
@@ -339,8 +340,8 @@ const I = [
   { id: 'E08', what: 'EQUIVALENT: a trailing comment on a cron-table row (the text scan must still read the row, not call it blind)', file: 'idx', from: ROW_EPL, to: `${ROW_EPL} // the exact name`, expect: { code: 0 } },
   { id: 'E09', what: 'EQUIVALENT: a trailing comment on a SOCCER_LEAGUE_LABELS entry (the line scan must still read the entry)', file: 'idx', from: ENTRY_EPL, to: `${ENTRY_EPL} // the exact name`, expect: { code: 0 } },
   // the anchors: each must be found exactly once, or the check is VOID and says which
-  { id: 'I18', what: 'the ten-space decoy table gets a two-space indent: the cron-table anchor occurs twice', file: 'idx', from: '          const LEAGUES = [', to: '  const LEAGUES = [', expect: { code: 2, why: /^VOID {2}src\/index\.js: the start of LEAGUES \(the cron table\) \(.*\) occurs 2 times, not once/m } },
-  { id: 'I19', what: 'the cron table is renamed: the anchor occurs nowhere', file: 'idx', from: '\n  const LEAGUES = [', to: '\n  const LEAGUES2 = [', expect: { code: 2, why: /^VOID {2}src\/index\.js: the start of LEAGUES \(the cron table\) \(.*\) occurs 0 times, not once/m } },
+  { id: 'I18', what: 'the ten-space decoy table loses its indent: the cron-table anchor occurs twice', file: 'idx', from: '          const LEAGUES = [', to: 'const LEAGUES = [', expect: { code: 2, why: /^VOID {2}src\/index\.js: the start of LEAGUES \(the cron table\) \(.*\) occurs 2 times, not once/m } },
+  { id: 'I19', what: 'the cron table is renamed: the anchor occurs nowhere', file: 'idx', from: '\nconst LEAGUES = [', to: '\nconst LEAGUES2 = [', expect: { code: 2, why: /^VOID {2}src\/index\.js: the start of LEAGUES \(the cron table\) \(.*\) occurs 0 times, not once/m } },
   { id: 'I20', what: 'SOCCER_LEAGUE_LABELS is renamed: the anchor occurs nowhere', file: 'idx', from: 'const SOCCER_LEAGUE_LABELS = {', to: 'const SOCCER_LEAGUE_LABELS2 = {', expect: { code: 2, why: /^VOID {2}src\/index\.js: the start of SOCCER_LEAGUE_LABELS \(.*\) occurs 0 times, not once/m } },
   { id: 'I21', what: 'classifySport is renamed (the anchor is a prefix of the new name, which then evaluates to nothing)', file: 'bf', from: 'function classifySport(sport) {', to: 'function classifySport2(sport) {', expect: { code: 2, why: /^VOID {2}scripts\/drama-backfill\.mjs: classifySport does not evaluate \(classifySport is not defined\)/m } },
   { id: 'I22', what: "the FIFA rankings banner that ends the classifier's text is renamed: the end anchor occurs nowhere", file: 'bf', from: '// === FIFA rankings (in-memory cache) ===', to: '// === FIFA rankings ===', expect: { code: 2, why: /^VOID {2}scripts\/drama-backfill\.mjs: the end of classifySport \(.*\) does not follow its start/m } },
@@ -361,7 +362,7 @@ const known = new Set(caseIds)
 const ALL = caseIds
 const G = [
   // the three anchors
-  { id: 'G01', what: 'the cron-table anchor matches at any indent (the ten-space table of the same name is found too: every fixture holds it, so every run is VOID)', from: R`from: '\n  const LEAGUES = [',`, to: R`from: 'const LEAGUES = [',`, red: ALL.filter((id) => id !== 'S29') },
+  { id: 'G01', what: 'the cron-table anchor matches at any indent (the ten-space table of the same name is found too: every fixture holds it, so every run is VOID)', from: R`from: '\nconst LEAGUES = [',`, to: R`from: 'const LEAGUES = [',`, red: ALL.filter((id) => id !== 'S29') },
   { id: 'G02', what: 'a start anchor that occurs more than once is not VOID (only one that occurs nowhere is)', from: 'if (n !== 1) return { void:', to: 'if (n < 1) return { void:', red: ['S12'] },
   { id: 'G03', what: 'the start-anchor VOID line does not name the piece', from: 'the start of ${p.name} (', to: 'the start of (', red: ['S12', 'S13'] },
   { id: 'G04', what: 'the end-anchor VOID line does not name the piece', from: 'the end of ${p.name} (', to: 'the end of (', red: ['S14'] },

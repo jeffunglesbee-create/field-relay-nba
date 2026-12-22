@@ -51,3 +51,8 @@ Each is stamped on a 15-minute cron tick, 2 to 2.5 hours after kickoff. Control:
 **The page, field-tonight run 50990920651 (`--overnight`, day 2026-12-21, 06:31 UTC):** verdict NOT JUDGED, because no game was stale. 51 cards on the page, 20 matched to a relay row by id (the other 31 not checked); of the 20, 20 finalized, 19 "Final" and 1 "Final / OT", all 20 carrying a debrief. The page probe cannot show an improvement by itself on a night with nothing stale; the ARCHIVE_DB read above is the evidence.
 
 **What this does not show:** whether any of the 11 was stamped by something other than the new step (the live GameDO path can finalize a game a client is watching). The stamps all sit on cron ticks and none before a game could have ended, which is consistent with the cycle and not proof of it; the cycle's `[ARCHIVE-FINALIZE]` log line prints only when it posts or errs and was not read.
+
+
+## Part 2 (2026-12-21, after the Verified section): single source
+
+Owner: "Start single-source, yes to all, for all". Record: `docs/CC-CMD-2026-12-21-finalize-single-source.md`, section "Result". Built: `LEAGUES` hoisted to module scope; the inline yesterday sweep replaced by `finalizeYesterday` (ungated in the live hours, gated in the dead hours); eight scripts and three mutators re-pointed. One silent failure found by running the checks (two parsers would have read the debug route's five-row table instead of the cron's 26 rows). Verified locally; NOT verified on the deployed Worker (STAGED, unblock and commands in the CC-CMD). Behavior deltas in the live hours: refused POST counted as an error, the already-scored read widened only before a write, failure-path log label `[ARCHIVE-FINALIZE]`.
