@@ -8,9 +8,11 @@
 // harness, not a pass.
 //
 // SCOPE: buildGameLineParts|writeFigureWindowRecord|readFigureWindowRecords
-// SCOPE-EXCLUDES: scripts/check-figure-window-record.mjs
+// SCOPE-EXCLUDES: scripts/check-figure-window-record.mjs scripts/check-game-line-golden.mjs
 // (The population is the files that define or call the record's functions. The one omission from FILES is the check
 // this harness mutates against: it is the instrument, and mutating the instrument is not what this file is for.)
+// (check-game-line-golden.mjs, added 2026-12-22, is left out because it reads the line builder only: it pins the line's
+// text and writes or reads no record. Its own breaks are in mutate-game-line-golden.mjs.)
 //
 // NOT MUTATED, with the reason:
 //   - `if (token.length < 3) continue;` in playerFor (the guard against two-letter tokens such as "Jr"): no case in the

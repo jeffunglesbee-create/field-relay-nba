@@ -15,3 +15,12 @@
 **Seen while reading, not changed:** the `else if (noteHeadline)` branch of `buildGameLineParts` cannot be reached, because a note headline already makes the series part non-empty. The rebuild has to keep the behaviour, not the dead branch.
 
 **Push:** held for the owner.
+
+## Full gate run on the first commit, and the fix
+
+Every `node|bash|sh scripts/` line of `deploy.yml` and `guards.yml` on `7f4ca3c64`: 445 commands, 437 passed first time, 13 shell lines left out.
+
+- **Mine:** `check-scope-claims.mjs` and `mutate-scope-claims.mjs` failed on the commit and passed on `main`. `mutate-figure-window-record.mjs` declares every file that calls `buildGameLineParts`, and the new check was in neither of its lists. Fixed by naming it in `SCOPE-EXCLUDES` with the reason. After the fix these two, the two figure-window gates and the two new ones pass; the whole set was not run again.
+- **Fail the same way on `main`:** `distribute-relay-secret.sh`, `check-archive-date-keying.mjs`, `check-sport-canonicaliser.mjs --live`, `check-queue-partition.mjs --live`.
+- **Passed when run alone:** `absence-collapse-ratchet.sh`.
+- **Unverified:** `mutate-cbbd-proxy.mjs` timed out at 10 minutes.
