@@ -64,7 +64,7 @@ const wiring = (src, mod) => {
   return { ok: calls === 2 && handed === 1 && posts === 3 && imported, calls, handed, posts, imported };
 };
 const cbbWiring = src => /import \{ headlineNote \} from '\.\/competition-note\.js';/.test(src) && /note: headlineNote\(comp\),/.test(src);
-cases.push(['W the call sites: imported, 2 note computations (live board in src/index.js, yesterday sweep in src/archive-finalize.js, handed competitionNote), 3 /archive/game bodies send it', () => wiring(readFileSync(INDEX_SRC, 'utf8'), readFileSync(new URL('../src/archive-finalize.js', import.meta.url), 'utf8')).ok]);
+cases.push(['W the call sites: imported, 2 note computations (live board in src/index.js, yesterday sweep in src/archive-finalize.js, handed competitionNote), 3 /archive/game bodies send it', () => wiring(readFileSync(INDEX_SRC, 'utf8'), readFileSync(process.env.NOTE_FINALIZE_SRC ? process.env.NOTE_FINALIZE_SRC : new URL('../src/archive-finalize.js', import.meta.url), 'utf8')).ok]);
 cases.push(['X the cbb archive row takes its note from headlineNote(comp) (src/cbb-archive.js), imported from competition-note.js', () => cbbWiring(readFileSync(CBB_ARCHIVE_SRC, 'utf8'))]);
 
 const run = () => {
@@ -81,6 +81,7 @@ const run = () => {
 
 if (process.argv.includes('--mutate')) {
   const modSrc = readFileSync(MODULE, 'utf8'), idxSrc = readFileSync(INDEX_SRC, 'utf8'), cbbSrc = readFileSync(CBB_ARCHIVE_SRC, 'utf8');
+  const finSrc = readFileSync(new URL('../src/archive-finalize.js', import.meta.url), 'utf8');   // the yesterday sweep, since 2026-12-21
   const mutations = [
     ['module: any league gets a note', 'module', "if (!NOTED_LABELS.has(label)) return null;", ''],
     ['module: CFB gets no note', 'module', "new Set(['NBA', 'CFB'])", "new Set(['NBA'])"],
@@ -92,18 +93,20 @@ if (process.argv.includes('--mutate')) {
     ['module: a blank headline is an empty string', 'module', "return trimmed === '' ? null : trimmed;", 'return trimmed;'],
     ['module: a non-string headline passes through', 'module', "if (typeof headline !== 'string') return null;", ''],
     ['index: the live board stops computing the note', 'index', 'note: competitionNote(label, comp),\n              ...mlsIds', 'note: null,\n              ...mlsIds'],
-    // the three bodies are textually identical: the first one found is broken, the other two left (so the check must count, not just look)
-    ['index: ONE of the three /archive/game bodies stops sending it', 'index', 'note: gm.note || null,\n', '', 3],
-    ['index: the yesterday walk stops computing the note', 'index', 'note: competitionNote(label, comp),\n              homeScore: home?.score ?? null,', 'note: null,\n              homeScore: home?.score ?? null,'],
+    // the three bodies (two in src/index.js, one in src/archive-finalize.js) are textually identical: the first one found is broken, the others left (so the check must count, not just look)
+    ['index: ONE of the two /archive/game bodies in src/index.js stops sending it', 'index', 'note: gm.note || null,\n', '', 2],
+    ['finalize: the yesterday body stops sending it', 'finalize', 'note: gm.note || null,\n', ''],
+    ['finalize: the yesterday walk stops computing the note', 'finalize', 'note: deps.noteOf(label, comp),', 'note: null,'],
+    ['index: the yesterday walk is no longer handed competitionNote', 'index', 'noteOf: competitionNote,', 'noteOf: () => null,'],
   ];
   let notCaught = 0;
   for (const [name, which, find, replace, expected = 1] of mutations) {
-    const base = which === 'module' ? modSrc : which === 'cbb' ? cbbSrc : idxSrc;
+    const base = which === 'module' ? modSrc : which === 'cbb' ? cbbSrc : which === 'finalize' ? finSrc : idxSrc;
     const n = base.split(find).length - 1;
     if (n !== expected) { console.log(`ANCHOR  ${name}: ${n} occurrences (wanted ${expected}), not applied`); notCaught++; continue; }   // a mutation that did not apply is not a pass
-    const tmp = path.resolve(HERE, `.mut-note-${process.pid}.${which === 'module' ? 'js' : 'txt'}`);
+    const tmp = path.resolve(HERE, `.mut-note-${process.pid}.${which === 'module' ? 'js' : 'txt'}`);   // (a finalize mutant is run from the same temp path)
     writeFileSync(tmp, base.replace(find, replace));
-    const env = { ...process.env, ...(which === 'module' ? { NOTE_MODULE: tmp } : which === 'cbb' ? { NOTE_CBB_SRC: tmp } : { NOTE_INDEX_SRC: tmp }) };
+    const env = { ...process.env, ...(which === 'module' ? { NOTE_MODULE: tmp } : which === 'cbb' ? { NOTE_CBB_SRC: tmp } : which === 'finalize' ? { NOTE_FINALIZE_SRC: tmp } : { NOTE_INDEX_SRC: tmp }) };
     const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url)], { env, encoding: 'utf8' });
     unlinkSync(tmp);
     const caught = r.status !== 0;
