@@ -113,13 +113,23 @@ if (process.argv.includes('--self-test')) {
 const now = new Date();
 const date = etDate(now);
 const headers = relayHeaders(fs.readFileSync(path.join(ROOT, 'src/index.js'), 'latin1'));
+const uaOnly = { 'User-Agent': headers['User-Agent'] };
+const browserIdentity = {
+  'User-Agent': headers['User-Agent'],
+  'Referer': headers['Referer'],
+  'Origin': headers['Origin'],
+};
 const rows = [
   await read('direct, bare', CDN, {}),
+  await read('direct, UA only', CDN, uaOnly),
+  await read('direct, UA+Referer+Origin', CDN, browserIdentity),
   await read('direct, headers', CDN, headers),
   await read('relay', `${RELAY}/nba/liveData/scoreboard/todaysScoreboard_00.json`, {}),
   await read('relay board', `${RELAY}/v2/games?sport=nba&date=${date}`, {}),
   await read('espn', `https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=${date.replaceAll('-', '')}`, {}),
   await read(`PBP direct, bare ${GAME_ID}`, PBP_CDN, {}),
+  await read(`PBP direct, UA only ${GAME_ID}`, PBP_CDN, uaOnly),
+  await read(`PBP direct, UA+Referer+Origin ${GAME_ID}`, PBP_CDN, browserIdentity),
   await read(`PBP direct, headers ${GAME_ID}`, PBP_CDN, headers),
   await read(`PBP relay ${GAME_ID}`, `${RELAY}/nba/liveData/playbyplay/playbyplay_${GAME_ID}.json`, {}),
 ];
