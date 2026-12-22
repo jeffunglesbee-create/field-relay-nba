@@ -5,7 +5,7 @@
 // start WITHOUT the three columns, proving ensureTeamIdentityColumns adds them and both INSERT and
 // ON CONFLICT DO UPDATE (COALESCE) behave as contracted.
 //
-// Usage: node scripts/check-team-identity-columns.mjs [--source <index.js>]
+// Usage: node scripts/check-team-identity-columns.mjs [--source <index.js>] [--module <archive-finalize.js>]
 import { register } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -18,6 +18,9 @@ register('data:text/javascript,' + encodeURIComponent(
 const argv = process.argv.slice(2);
 const si = argv.indexOf('--source');
 const SRC = path.resolve(si >= 0 ? argv[si + 1] : 'src/index.js');
+// The yesterday sweep's collector and writer body are src/archive-finalize.js since 2026-12-21 (docs/CC-CMD-2026-12-21-finalize-single-source.md); `--module` lets the mutator hand this a broken copy.
+const mi = argv.indexOf('--module');
+const MODULE = path.resolve(mi >= 0 ? argv[mi + 1] : 'src/archive-finalize.js');
 const RELAY = 'https://field-relay-nba.jeffunglesbee.workers.dev';
 
 let n = 0, failed = 0;
@@ -135,11 +138,14 @@ const helperBody = helperIdx >= 0 ? srcText.slice(helperIdx, helperIdx + 700) : 
 eq('ensureTeamIdentityColumns logs via console.warn and has no empty catch',
   /console\.warn\(`\[TEAM-IDENTITY\]/.test(helperBody) && !/catch\s*\([^)]*\)\s*\{\s*\}/.test(helperBody), true);
 
-const cronForwardCount = (srcText.match(/home_team_id: gm\.homeTeamId \|\| null,\s*\n\s*away_team_id: gm\.awayTeamId \|\| null,\s*\n\s*phase: gm\.phase \|\| null,/g) || []).length;
-eq('all three journalism cron /archive/game writers forward home_team_id, away_team_id, phase', cronForwardCount, 3);
+const modText = readFileSync(MODULE, 'utf8');
+const forward = /home_team_id: gm\.homeTeamId \|\| null,\s*\n\s*away_team_id: gm\.awayTeamId \|\| null,\s*\n\s*phase: gm\.phase \|\| null,/g;
+eq('all three archive /archive/game writers forward home_team_id, away_team_id, phase: the catch-up and the seed in src/index.js, the yesterday sweep in src/archive-finalize.js',
+  [(srcText.match(forward) || []).length, (modText.match(forward) || []).length], [2, 1]);
 
-const extractCount = (srcText.match(/homeTeamId: home\?\.team\?\.id != null && String\(home\.team\.id\) !== '' \? String\(home\.team\.id\) : null,\s*\n\s*awayTeamId: away\?\.team\?\.id != null && String\(away\.team\.id\) !== '' \? String\(away\.team\.id\) : null,\s*\n\s*phase: ev\.season\?\.slug \|\| comp\?\.notes\?\.\[0\]\?\.headline \|\| null,/g) || []).length;
-eq('both ESPN scoreboard collectors (gameMeta and yesterdayFinals) extract homeTeamId, awayTeamId, phase', extractCount, 2);
+const extractCount = (srcText.match(/homeTeamId: home\?\.team\?\.id != null && String\(home\.team\.id\) !== '' \? String\(home\.team\.id\) : null,\s*\n\s*awayTeamId: away\?\.team\?\.id != null && String\(away\.team\.id\) !== '' \? String\(away\.team\.id\) : null,\s*\n\s*phase:/g) || []).length;
+eq('both ESPN scoreboard collectors extract homeTeamId, awayTeamId, phase: gameMeta in src/index.js, the sweep (finalsOf) in src/archive-finalize.js',
+  [extractCount, /const idOf = \(t\) => \(t && t\.team && t\.team\.id != null && String\(t\.team\.id\) !== '' \? String\(t\.team\.id\) : null\);/.test(modText), /homeTeamId: idOf\(home\),\s*\n\s*awayTeamId: idOf\(away\),\s*\n\s*phase:/.test(modText)], [1, true, true]);
 
 console.log(failed === 0 ? `ok ${n} assertions` : `${failed} of ${n} assertions FAILED`);
 process.exit(failed === 0 ? 0 : 1);

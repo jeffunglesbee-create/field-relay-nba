@@ -4,46 +4,18 @@
 // were finalized at 2026-12-19 10:00:47-51 UTC and all 10 of 2026-12-19 at 2026-12-20 10:00:40-47; the deployed page showed six finished games of 2026-12-20 as "Start time passed, no score
 // served" at 06:17 UTC (field-tonight outbox/live-card-probe-overnight-latest.json, run 50741642984).
 //
-// This is the yesterday catch-up of the journalism cycle (src/index.js "Yesterday catch-up: archive gap-fill"), ESPN scoreboard to POST /archive/game, run in the dead hours and ONLY that: no brief is
-// generated, no model is called, no slate is built, no row is seeded. The score a finished game carries is a fact ESPN publishes, stored as ESPN gave it (Rule 47: nothing is computed here).
+// This is the yesterday catch-up of the journalism cycle, ESPN scoreboard to POST /archive/game, and it is the ONE copy of it (docs/CC-CMD-2026-12-21-finalize-single-source.md): the live-hours call in
+// src/index.js ("Yesterday catch-up: archive gap-fill") and the dead-hours call in the branch above it both run this function. It generates no brief, calls no model, builds no slate and seeds no row. The
+// score a finished game carries is a fact ESPN publishes, stored as ESPN gave it (Rule 47: nothing is computed here). The league list is the cron's LEAGUES table, handed in as `deps.leagues`.
 //
-// THREE DEPARTURES FROM THE INLINE BLOCK, each on purpose:
-//   1. It asks the archive FIRST whether any row of the day is still unfinalized, and makes no ESPN call when none is (17 calls per tick saved on a night with nothing outstanding; Rule 78).
-//   2. Its "is this game already scored" read is bounded by `date` (indexed) as well as `espn_event_id` (not indexed, probed 2026-12-18): the inline read scans the table once per final.
-//   3. It checks the POST's status and counts a refusal as an error instead of counting the attempt as a fill.
-// The league list is a copy of the NON-individual rows of the cron's LEAGUES table, because that table is declared inside handleJournalismCycle after the dead-hours return and cannot be read from
-// it. scripts/check-archive-finalize.mjs reads both and fails when they differ, as the body below is compared with the inline block's body.
+// Differences from the inline block this replaced, each on purpose:
+//   1. `opts.gateOnUnfinalized` (the dead-hours call): ask the archive FIRST whether any row of the day is unfinalized, and make no ESPN call when none is (Rule 78). The live-hours call does not gate: a
+//      game with no row at all is inserted by the catch-up, and a gate on rows could not see it.
+//   2. The "already scored" read looks at the day's rows first (`date` is indexed; `espn_event_id` is not, probed 2026-12-18) and widens to every date only when a write is about to happen, so a game
+//      scored under another day's key still suppresses the write, as the inline read did, without a table scan per final per tick.
+//   3. A refused POST is counted as an error, not as a fill.
 
-/** The cron's LEAGUES rows that have two sides. Order and labels identical to src/index.js LEAGUES (the label is the archive `sport` value and the id prefix). */
-export const FINALIZE_LEAGUES = [
-    { sport: 'basketball', league: 'nba', label: 'NBA' },
-    { sport: 'football', league: 'nfl', label: 'NFL' },
-    { sport: 'hockey', league: 'nhl', label: 'NHL' },
-    { sport: 'baseball', league: 'mlb', label: 'MLB' },
-    { sport: 'basketball', league: 'wnba', label: 'WNBA' },
-    { sport: 'soccer', league: 'eng.1', label: 'EPL' },
-    { sport: 'soccer', league: 'usa.1', label: 'MLS' },
-    { sport: 'soccer', league: 'esp.1', label: 'La Liga' },
-    { sport: 'soccer', league: 'ita.1', label: 'Serie A' },
-    { sport: 'soccer', league: 'ger.1', label: 'Bundesliga' },
-    { sport: 'soccer', league: 'fra.1', label: 'Ligue 1' },
-    { sport: 'soccer', league: 'eng.league_cup', label: 'EFL Cup' },
-    { sport: 'soccer', league: 'eng.trophy', label: 'EFL Trophy' },
-    { sport: 'soccer', league: 'eng.2', label: 'EFL Championship' },
-    { sport: 'soccer', league: 'eng.3', label: 'EFL League One' },
-    { sport: 'soccer', league: 'eng.4', label: 'EFL League Two' },
-    { sport: 'soccer', league: 'eng.fa', label: 'FA Cup' },
-    { sport: 'soccer', league: 'uefa.champions', label: 'UEFA Champions League' },
-    { sport: 'soccer', league: 'uefa.europa', label: 'UEFA Europa League' },
-    { sport: 'soccer', league: 'uefa.europa.conf', label: 'UEFA Europa Conference League' },
-    { sport: 'soccer', league: 'uefa.champions_qual', label: 'UEFA Champions League Qualifying' },
-    { sport: 'soccer', league: 'uefa.europa_qual', label: 'UEFA Europa League Qualifying' },
-    { sport: 'soccer', league: 'uefa.europa.conf_qual', label: 'UEFA Europa Conference League Qualifying' },
-    { sport: 'football', league: 'college-football', label: 'CFB' },
-    { sport: 'soccer', league: 'fifa.world', label: 'FIFA World Cup' },
-];
-
-/** The key order of the object POSTed to /archive/game, identical to the inline yesterday catch-up's body. scripts/check-archive-finalize.mjs compares it with src/index.js. */
+/** The key order of the object POSTed to /archive/game (the order the inline catch-up used; scripts/check-archive-finalize.mjs holds it). */
 export const BODY_KEYS = ['sport', 'league', 'date', 'home', 'away', 'home_team_id', 'away_team_id', 'phase', 'note', 'home_score', 'away_score', 'venue', 'start_time', 'source_id', 'went_to_ot'];
 
 const TABLES = ['regular_season_games', 'postseason_games'];
@@ -66,6 +38,32 @@ export async function countUnfinalized(db, day) {
 /** The object POSTed for one finished game: the inline block's body, key for key. Pure. */
 export function bodyFor(gm, day, computeWentToOT) {
     return {
+                // CC-CMD-2026-08-06-apply-soccer-league-label-fix: was
+                //   gm.sport === 'soccer' ? 'FIFA World Cup 2026' : gm.league
+                // `gm.sport` is ESPN's TOP-LEVEL sport (the literal 'soccer'), not the
+                // competition -- so that ternary relabeled EVERY soccer league as the
+                // World Cup. Measured 2026-08-06: 52 of 60 checkable archived rows
+                // (86.7%) mislabeled, all really MLS. `gm.league` already carries the
+                // correct per-competition label from this file's own LEAGUES table, and
+                // the non-soccer branch of that same ternary was already using it.
+                //
+                // The prior comment here (CC-CMD-2026-07-15-wc-label-fragmentation)
+                // concluded "no change needed" because canonicalizeBriefSport() already
+                // normalizes the persisted `sport` COLUMN. That reasoning solved label
+                // FRAGMENTATION (12 WC26 variants -> 1 canonical) but not label
+                // CORRECTNESS: canonicalizeBriefSport maps anything starting with
+                // 'fifa world cup' TO the canonical WC label, so it cemented the MLS
+                // mislabel rather than fixing it. It also predates MLS sharing this
+                // branch.
+                //
+                // Its one still-valid point is preserved: this literal feeds
+                // /archive/game's `id` construction (id = `${sport}_${date}_...`, built
+                // BEFORE canonicalizeBriefSport is applied). For genuine WC rows the
+                // persisted `sport` column is UNCHANGED by this fix -- LEAGUES' own WC
+                // label is 'FIFA World Cup', which canonicalizeBriefSport still maps to
+                // SOCCER_LEAGUE_LABELS.wc26 exactly as before -- only the id PREFIX
+                // changes. Safe to land only when no soccer row is seeded-but-unfinal;
+                // verified zero exposed rows before this deployed.
         sport: gm.league,
         league: gm.league,
         date: day,
@@ -85,7 +83,7 @@ export function bodyFor(gm, day, computeWentToOT) {
 }
 
 /** The finished games of one scoreboard answer, as the inline block reads them. Pure given the injected helpers. */
-export function finalsOf(events, label, day, deps) {
+export function finalsOf(events, sport, label, day, deps) {
     const out = [];
     for (const ev of deps.eventsOnFieldDay(events, day, label)) {
         const comp = ev && ev.competitions && ev.competitions[0];
@@ -96,6 +94,7 @@ export function finalsOf(events, label, day, deps) {
         const nameOf = (t) => (t && t.team ? (t.team.shortDisplayName || t.team.displayName || '') : '');
         const idOf = (t) => (t && t.team && t.team.id != null && String(t.team.id) !== '' ? String(t.team.id) : null);
         out.push({
+            sport,
             league: label,
             home: nameOf(home),
             away: nameOf(away),
@@ -114,44 +113,69 @@ export function finalsOf(events, label, day, deps) {
     return out;
 }
 
+/** True when a row with this ESPN event id already holds a score: first among the day's rows (indexed), then, only when that finds none, among every date's (the inline catch-up read every date; a game scored under another day's key must still suppress the write). A failing read throws. */
+export async function alreadyScored(db, day, eventId) {
+    const onDay = await db.prepare(
+        `SELECT home_score FROM regular_season_games WHERE date = ? AND espn_event_id = ? AND home_score IS NOT NULL
+         UNION ALL
+         SELECT home_score FROM postseason_games WHERE date = ? AND espn_event_id = ? AND home_score IS NOT NULL
+         LIMIT 1`
+    ).bind(day, eventId, day, eventId).first();
+    if (onDay) return true;
+    const anywhere = await db.prepare(
+        `SELECT home_score FROM regular_season_games WHERE espn_event_id = ? AND home_score IS NOT NULL
+         UNION ALL
+         SELECT home_score FROM postseason_games WHERE espn_event_id = ? AND home_score IS NOT NULL
+         LIMIT 1`
+    ).bind(eventId, eventId).first();
+    return !!anywhere;
+}
+
 /**
- * One finalize pass. `deps`: { espnApiBase, relayBase, eventsOnFieldDay, noteOf, computeWentToOT, fetchFn }. Returns
- * { day, unfinalized, leagues, finals, posted, errors, skipped }. `skipped` is the reason no ESPN call was made, or null. Never throws: the caller is the journalism cycle (Rule 5).
+ * One pass. `deps`: { espnApiBase, relayBase, leagues, eventsOnFieldDay, noteOf, computeWentToOT, fetchFn }. `opts.gateOnUnfinalized` (default false): see the header.
+ * Returns { day, unfinalized, leagues, finals: [every finished game read, as the recap catch-up wants them], finalsRead, posted, errors, skipped }. `skipped` is the reason no ESPN call
+ * was made, or null. Never throws: the caller is the journalism cycle (Rule 5).
  */
-export async function finalizeYesterday(env, deps, now = Date.now()) {
+export async function finalizeYesterday(env, deps, now = Date.now(), opts = {}) {
     const day = yesterdayKeyOf(now);
-    const result = { day, unfinalized: 0, leagues: 0, finals: 0, posted: 0, errors: 0, skipped: null };
+    const result = { day, unfinalized: null, leagues: 0, finals: [], finalsRead: 0, posted: 0, errors: 0, skipped: null };
     if (!env || !env.ARCHIVE_DB) { result.skipped = 'no archive database'; return result; }
-    try { result.unfinalized = await countUnfinalized(env.ARCHIVE_DB, day); }
-    catch (e) { console.error('[ARCHIVE-FINALIZE] the unfinalized count failed:', e.message); result.errors++; return result; }
-    if (result.unfinalized === 0) { result.skipped = 'nothing unfinalized'; return result; }
+    if (opts.gateOnUnfinalized === true) {
+        try { result.unfinalized = await countUnfinalized(env.ARCHIVE_DB, day); }
+        catch (e) { console.error('[ARCHIVE-FINALIZE] the unfinalized count failed:', e.message); result.errors++; return result; }
+        if (result.unfinalized === 0) { result.skipped = 'nothing unfinalized'; return result; }
+    }
     const espnDate = day.replace(/-/g, '');
-    for (const { sport, league, label } of FINALIZE_LEAGUES) {
-        let finals;
+    for (const { sport, league, label, individual } of deps.leagues) {
+        // The THIRD gate, the one the 2026-08-25 golf-label fix missed
+        // (field-laboratory docs/CC-CMD-2026-08-25-golf-sport-label.md). This sweep
+        // walks LEAGUES itself, so the slate walk's gate never reached it, and every
+        // PGA event since 2026-10-08 was archived here as sport='PGA Tour' with no
+        // sides, the top two players' scores, and ESPN's midnight placeholder as its
+        // start (rows created the day after their date, finalized at creation;
+        // ARCHIVE_DB read 2026-11-18). Skipped before the ESPN call, as the slate
+        // walk does.
+        if (individual) continue;
+        let found;
         try {
             const r = await deps.fetchFn(`${deps.espnApiBase}/sports/${sport}/${league}/scoreboard?dates=${espnDate}`);
             if (!r.ok) { result.errors++; continue; }
             const d = await r.json();
             result.leagues++;
-            finals = finalsOf(d && d.events, label, day, deps);
+            found = finalsOf(d && d.events, sport, label, day, deps);
         } catch (e) { console.error('[ARCHIVE-FINALIZE] per-league ESPN fetch failed:', e.message); result.errors++; continue; }
-        for (const gm of finals) {
+        for (const gm of found) {
+            result.finals.push(gm);
             if (!gm.eventId) continue;
-            result.finals++;
-            let existing;
-            try {
-                existing = await env.ARCHIVE_DB.prepare(
-                    `SELECT home_score FROM regular_season_games WHERE date = ? AND espn_event_id = ?
-                     UNION ALL
-                     SELECT home_score FROM postseason_games WHERE date = ? AND espn_event_id = ?
-                     LIMIT 1`
-                ).bind(day, gm.eventId, day, gm.eventId).first();
-            } catch (e) {
-                console.error('[ARCHIVE-FINALIZE] the already-scored read failed, skipping this game to avoid a duplicate write:', e.message);
+            result.finalsRead++;
+            let scored;
+            try { scored = await alreadyScored(env.ARCHIVE_DB, day, gm.eventId); }
+            catch (e) {
+                console.error('[ARCHIVE-FINALIZE] the already-scored read failed, skipping this game to avoid a duplicate archive write:', e.message);
                 result.errors++;
                 continue;
             }
-            if (existing && existing.home_score !== null) continue;
+            if (scored) continue;
             try {
                 const w = await deps.fetchFn(`${deps.relayBase}/archive/game`, {
                     method: 'POST',
@@ -159,7 +183,7 @@ export async function finalizeYesterday(env, deps, now = Date.now()) {
                     body: JSON.stringify(bodyFor(gm, day, deps.computeWentToOT)),
                 });
                 if (w.ok) result.posted++; else result.errors++;
-            } catch (e) { console.error('[ARCHIVE-FINALIZE] the archive write failed, will retry next tick:', e.message); result.errors++; }
+            } catch (e) { console.error('[ARCHIVE-FINALIZE] the archive write failed, will retry next cycle:', e.message); result.errors++; }
         }
     }
     return result;

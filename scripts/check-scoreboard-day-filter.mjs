@@ -18,6 +18,9 @@ const FAIL_FAST = argv.includes('--fail-fast');
 const flag = (name, dflt) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : dflt; };
 const SOURCE = path.resolve(flag('--source', 'src/index.js'));
 const src = fs.readFileSync(SOURCE, 'utf8');
+// The yesterday sweep is src/archive-finalize.js since 2026-12-21 (docs/CC-CMD-2026-12-21-finalize-single-source.md); `--module` lets the mutator hand this a broken copy of it.
+const MODULE = path.resolve(flag('--module', 'src/archive-finalize.js'));
+const mod = fs.readFileSync(MODULE, 'utf8');
 
 let n = 0, bad = 0;
 const stable = (v) => JSON.stringify(v);
@@ -85,12 +88,14 @@ if (on) {
 // ---- 2. the walkers, read as text: every loop over LEAGUES that walks a scoreboard answer goes through the helper
 const loops = (src.match(/for \(const \{ ?sport, ?league, ?label, ?individual ?\} of LEAGUES\)/g) || []).length;
 const calls = (src.match(/eventsOnFieldDay\(/g) || []).length - (filterFn.text ? 1 : 0);   // minus the definition
-eq('three loops walk a scoreboard answer inside the journalism cycle, and each calls eventsOnFieldDay: loops and call sites are equal (a fourth walker without the filter breaks this)', [loops, calls], [3, 3]);
+eq('two loops walk a scoreboard answer inside the journalism cycle (the yesterday sweep is the third walker, in src/archive-finalize.js), and each calls eventsOnFieldDay: loops and call sites are equal (a third walker without the filter breaks this)', [loops, calls], [2, 2]);
 eq('the slate walk iterates the answer for the day being walked', (src.match(/const events = eventsOnFieldDay\(d\?\.events, dateKey, label\);/g) || []).length, 1);
-eq("the yesterday sweep iterates the answer for yesterday's key, the key it stamps on the row", (src.match(/for \(const ev of eventsOnFieldDay\(yd\?\.events, yesterdayKey, label\)\)/g) || []).length, 1);
+eq('the yesterday sweep iterates the filtered answer', (mod.match(/for \(const ev of deps\.eventsOnFieldDay\(events, day, label\)\)/g) || []).length, 1);
+eq("the sweep filters on yesterday's key, the key it stamps on the row: one `day`, from yesterdayKeyOf, handed to the filter and to the body", [(mod.match(/const day = yesterdayKeyOf\(now\);/g) || []).length, (mod.match(/finalsOf\(d && d\.events, sport, label, day, deps\)/g) || []).length, (mod.match(/date: day,/g) || []).length], [1, 1, 1]);
+eq('the sweep does not walk the three walkers of src/index.js again: no loop over deps.leagues reads a raw events array', (mod.match(/for \(const ev of events\)/g) || []).length, 0);
 eq('the per-game brief enqueue iterates the answer for the day being walked', (src.match(/for \(const ev of eventsOnFieldDay\(d\?\.events, dateKey, label\)\)/g) || []).length, 1);
 eq('no walker still iterates a raw scoreboard events array', [(src.match(/const events = d\?\.events \|\| \[\];/g) || []).length, (src.match(/for \(const ev of \(yd\?\.events \|\| \[\]\)\)/g) || []).length, (src.match(/for \(const ev of \(d\?\.events \|\| \[\]\)\)/g) || []).length], [0, 0, 0]);
 
-console.log(`\ncoverage: the real eventsOnFieldDay and fieldDayOfInstant run over the real 50-event distribution (19 Eastern days) and 10 edge cases; the three journalism-cycle walkers are read as text (3 loops, 3 call sites); /v2/games, the integrity route and the debug probe are not walkers of this fix`);
+console.log(`\ncoverage: the real eventsOnFieldDay and fieldDayOfInstant run over the real 50-event distribution (19 Eastern days) and 10 edge cases; the two journalism-cycle walkers are read as text (2 loops, 2 call sites) and the yesterday sweep in src/archive-finalize.js; /v2/games, the integrity route and the debug probe are not walkers of this fix`);
 console.log(bad === 0 ? `ok ${n} assertions` : `${bad} of ${n} FAILED`);
 process.exit(bad === 0 ? 0 : 1);

@@ -49,9 +49,9 @@ const check = (label, ok, detail = '') => {
 
 // ── the two tables, read from source ────────────────────────────────────────
 export function cronLeagues (src) {
-  const i = src.indexOf('  const LEAGUES = [')
+  const i = src.indexOf('\nconst LEAGUES = [')   // module scope since 2026-12-21; a debug route keeps an indented table of the same name, which this must not read
   if (i < 0) return []
-  const blk = src.slice(i, src.indexOf('\n  ];', i))
+  const blk = src.slice(i, src.indexOf('\n];', i))
   return [...blk.matchAll(/\{sport:'([^']+)',\s*league:'([^']+)',\s*label:'([^']+)'([^}]*)\}/g)]
     .map(m => ({ sport: m[1], league: m[2], label: m[3], individual: /\bindividual:\s*true\b/.test(m[4]) }))
 }
@@ -136,10 +136,10 @@ export function declaredTwice (excluded, undecided, elsewhere, seededKeys) {
 // ── self-test: the detector must be able to fail ────────────────────────────
 if (process.argv.includes('--self-test')) {
   const FIX = `
-  const LEAGUES = [
+const LEAGUES = [
     {sport:'baseball', league:'mlb', label:'MLB'},
     {sport:'golf',     league:'pga', label:'PGA Tour', individual:true},
-  ];
+];
 const V2_LEAGUES = {
     'mlb':   { sport: 'baseball', espnLeague: 'mlb' },
     'pga':   { sport: 'golf',     espnLeague: 'pga' },

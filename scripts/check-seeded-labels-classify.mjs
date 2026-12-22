@@ -50,20 +50,20 @@ const check = (label, ok, detail = '') => {
 }
 
 export function seededLabels (src) {
-  const i = src.indexOf('  const LEAGUES = [')
+  const i = src.indexOf('\nconst LEAGUES = [')   // module scope since 2026-12-21; a debug route keeps an indented table of the same name, which this must not read
   if (i < 0) return []
-  const blk = src.slice(i, src.indexOf('\n  ];', i))
+  const blk = src.slice(i, src.indexOf('\n];', i))
   return [...blk.matchAll(/\{sport:'([^']+)',\s*league:'([^']+)',\s*label:'([^']+)'/g)].map(m => m[3])
 }
 
 if (process.argv.includes('--self-test')) {
   const T = (l, ok) => check(l, ok)
   const FIX = `
-  const LEAGUES = [
+const LEAGUES = [
     {sport:'baseball', league:'mlb', label:'MLB'},
     {sport:'golf',     league:'pga', label:'PGA Tour', individual:true},
     {sport:'kabaddi',  league:'pkl', label:'Pro Kabaddi'},
-  ];`
+];`
   const rows = seededLabels(FIX)
   T('the parser reads labels, including a row with a trailing flag',
     rows.length === 3 && rows[1] === 'PGA Tour')

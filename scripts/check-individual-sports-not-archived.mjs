@@ -30,6 +30,7 @@
 import { readFileSync } from 'node:fs';
 
 const SRC = 'src/index.js';
+const MODULE = 'src/archive-finalize.js';   // the one copy of the yesterday sweep (docs/CC-CMD-2026-12-21-finalize-single-source.md)
 const SELF_TEST = process.argv.includes('--self-test');
 
 // ESPN top-level `sport` values whose competitors are TEAMS. Every LEAGUES
@@ -49,7 +50,7 @@ const check = (name, ok, detail) => {
 
 /** Parses the cron LEAGUES table out of a source string. */
 export function parseLeagues(src) {
-  const m = src.match(/const LEAGUES = \[(.*?)\n {2}\];/s);
+  const m = src.match(/\nconst LEAGUES = \[(.*?)\n\];/s);   // module scope since 2026-12-21; the debug route's indented table of the same name is not matched
   if (!m) return null;
   return [...m[1].matchAll(
     /\{sport:\s*'([^']+)',\s*league:\s*'([^']+)',\s*label:\s*'([^']+)'([^}]*)\}/g,
@@ -119,16 +120,17 @@ export function golfBuilderState(src) {
 // and posted every completed PGA event as sport='PGA Tour'. `gateState.gated` below
 // could not see it: it matches `if (gm.individual) continue;` ANYWHERE in the file,
 // and the final-score loop's gate satisfied it for every loop. This one is scoped to
-// the sweep's own loop and to the ESPN call it must precede.
+// the sweep's own loop and to the ESPN call it must precede. Since 2026-12-21 the sweep is src/archive-finalize.js (docs/CC-CMD-2026-12-21-finalize-single-source.md), so this is
+// handed THAT file's text, and the table it walks is `deps.leagues`.
 export function yesterdayGateState(src) {
   // THE SWEEP'S LOOP IS THE ONE NEAREST BEFORE ITS OWN FETCH, not the first loop with this head in the file. Until 2026-11-28
   // there was exactly one such head, so indexOf found the sweep's. 3c3654ad gave the journalism-queue loop the same head
   // (`for (const {sport, league, label, individual} of LEAGUES) {`), so with `individual` dropped from the SWEEP's head the
   // function found the other loop and still read "destructured": the self-test case "dropping individual from the sweep's
   // loop head is detected" went red, and the real check had become blind to exactly that deletion.
-  const f = src.indexOf('/scoreboard?dates=${yesterdayEspnDate}');
+  const f = src.indexOf('/scoreboard?dates=${espnDate}');   // `src` is src/archive-finalize.js since 2026-12-21: the one copy of the yesterday sweep
   if (f < 0) return { destructured: false, gatedBeforeFetch: false };
-  const heads = /for \(const \{[^}]*\} of LEAGUES\) \{/g;
+  const heads = /for \(const \{[^}]*\} of deps\.leagues\) \{/g;
   let head = -1, headText = '', m;
   while ((m = heads.exec(src)) !== null && m.index < f) { head = m.index; headText = m[0]; }
   if (head < 0 || f - head > 2500) return { destructured: false, gatedBeforeFetch: false };
@@ -196,15 +198,16 @@ if (SELF_TEST) {
     'a gate below the ESPN call passed the before-fetch assertion');
 
   // ── the yesterday sweep (2026-11-18) ───────────────────────────────────
-  check('the real source gates the yesterday sweep before its fetch',
-    yesterdayGateState(good).gatedBeforeFetch, JSON.stringify(yesterdayGateState(good)));
-  const ydayHead = 'for (const {sport, league, label, individual} of LEAGUES) {';
-  const ydayGate = good.indexOf('if (individual) continue;', good.indexOf(ydayHead));
+  const mod = readFileSync(MODULE, 'utf8');
+  check('the real sweep (src/archive-finalize.js) gates before its fetch',
+    yesterdayGateState(mod).gatedBeforeFetch, JSON.stringify(yesterdayGateState(mod)));
+  const ydayHead = 'for (const { sport, league, label, individual } of deps.leagues) {';
+  const ydayGate = mod.indexOf('if (individual) continue;', mod.indexOf(ydayHead));
   check('removing the yesterday gate is detected',
-    !yesterdayGateState(good.slice(0, ydayGate) + good.slice(ydayGate + 'if (individual) continue;'.length)).gatedBeforeFetch,
+    ydayGate > 0 && !yesterdayGateState(mod.slice(0, ydayGate) + mod.slice(ydayGate + 'if (individual) continue;'.length)).gatedBeforeFetch,
     'the sweep with its gate deleted still read as gated');
   check('dropping individual from the sweep\'s loop head is detected',
-    !yesterdayGateState(good.replace(ydayHead, 'for (const {sport, league, label} of LEAGUES) {')).destructured,
+    mod.includes(ydayHead) && !yesterdayGateState(mod.replace(ydayHead, 'for (const { sport, league, label } of deps.leagues) {')).destructured,
     'the sweep without the destructure still read as destructured');
 
   // ── the golf builder ────────────────────────────────────────────────────
@@ -255,8 +258,8 @@ check('the flagged entries are exactly the non-team ones',
   flagged.filter(r => TEAM_SPORTS.has(r.sport)).map(r => r.label).join('; ') +
   ' — a team sport marked individual would drop real games from the archive');
 
-const yg = yesterdayGateState(src);
-check('the yesterday sweep refuses a flagged event, before its ESPN call', yg.destructured && yg.gatedBeforeFetch,
+const yg = yesterdayGateState(readFileSync(MODULE, 'utf8'));
+check('the yesterday sweep (src/archive-finalize.js) refuses a flagged event, before its ESPN call', yg.destructured && yg.gatedBeforeFetch,
   `destructured=${yg.destructured} gatedBeforeFetch=${yg.gatedBeforeFetch} — without both, every completed PGA event is archived as sport='PGA Tour' the day after`);
 
 const sg = slateGateState(src);
