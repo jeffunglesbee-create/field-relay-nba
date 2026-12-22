@@ -1,32 +1,29 @@
 
-=== 2026-12-20 — 51 row(s) across regular+postseason
+=== 2026-12-21 — 21 row(s) across regular+postseason
   sport label            rows  opening  closing  draw   seq  untimed  outOfOrder
-  Bundesliga                3        3        3     3     3        0           0
-  EFL League Two            1        1        1     1     1        0           0
-  EPL                       4        4        4     4     4        0           0
-  La Liga                   5        5        5     5     5        0           0
-  NBA                      11       10       10     0    10        0           0
-  NFL                      12       12       12     0    12        0           0
-  NHL                      10        8        9     0     8        1           0
-  Serie A                   5        5        5     5     5        0           0
+  CFB                       2        1        1     0     1        0           0
+  EPL                       1        1        1     1     1        0           0
+  La Liga                   1        1        1     1     1        0           0
+  NBA                      10       10       10     0    10        0           0
+  NFL                       1        1        1     0     1        0           0
+  NHL                       6        5        5     0     5        0           0
 
-  of 49 closing snapshot(s): 48 a verified sequence, 1 unverifiable, 0 out of order
-
-  one real opening_odds payload: {"source":"draftkings","captured_at":"2026-12-20T10:00:50.796Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":-105,"away":245,"draw":255}}
-
-  checked 8 distinct sport label(s) on this date — every label present, not a sample
-
-=== 2026-12-21 — 20 row(s) across regular+postseason
-  sport label            rows  opening  closing  draw   seq  untimed  outOfOrder
-  CFB                       2        1        0     0     0        0           0
-  EPL                       1        1        0     1     0        0           0
-  La Liga                   1        1        0     1     0        0           0
-  NBA                      10       10        0     0     0        0           0
-  NFL                       1        1        0     0     0        0           0
-  NHL                       5        5        0     0     0        0           0
-
-  of 0 closing snapshot(s): 0 a verified sequence, 0 unverifiable, 0 out of order
+  of 19 closing snapshot(s): 19 a verified sequence, 0 unverifiable, 0 out of order
 
   one real opening_odds payload: {"source":"draftkings","captured_at":"2026-12-21T10:00:40.563Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":-535,"away":400},"spread":{"home":-13.5,"away":13.5,"homePrice"
 
   checked 6 distinct sport label(s) on this date — every label present, not a sample
+
+=== 2026-12-22 — 22 row(s) across regular+postseason
+  sport label            rows  opening  closing  draw   seq  untimed  outOfOrder
+  CFB                       3        2        0     0     0        0           0
+  EFL League One            1        1        0     1     0        0           0
+  EFL Trophy                4        0        0     0     0        0           0
+  NBA                       3        3        0     0     0        0           0
+  NHL                      11       11        0     0     0        0           0
+
+  of 0 closing snapshot(s): 0 a verified sequence, 0 unverifiable, 0 out of order
+
+  one real opening_odds payload: {"source":"draftkings","captured_at":"2026-12-22T10:00:41.991Z","_oddsProof":{"adapterId":"odds-api","sourceId":"odds-api-the-odds-api"},"moneyline":{"home":114,"away":-135},"spread":{"home":2.5,"away":-2.5,"homePrice":-
+
+  checked 5 distinct sport label(s) on this date — every label present, not a sample
