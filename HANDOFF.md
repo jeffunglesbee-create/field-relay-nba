@@ -1,5 +1,17 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-22 (the owner's "Mid game text is not a recap but should be kept ... Rule 42 to resolve all of these") — a mid-game text is kept as `game_live`, not filed as a recap by the KV capture. BUILT AND COMMITTED LOCALLY, push held
+
+**Session doc:** outbox/cc-session-2026-12-22-kv-capture-type-relay.md (covering CC-CMD, found by content: field-laboratory `docs/CC-CMD-2026-08-23-finality-dimension.md`, ask A1 follow-on and ruling R1, resolution paragraph of 2026-12-22 added there; no new CC-CMD filed).
+
+- **Found (ARCHIVE_DB, read-only, 2026-12-22):** `kv_capture` `game_recap` rows with an identical `game_live` twin: NBA 5 of 5, NHL 4 of 4; WC 41 rows with none. `kv_sweep` `game_recap` rows with an identical twin: 0 of 119. The capture typed a row by whether the game is final when it runs, so a game that ended after its last in-play text filed that text as its recap.
+- **Built (local):** the queue consumer's `brief:game:{id}` value carries `isFinal` (the state when the text was written, the same `job.isFinal` that types its own row; the consumer is the only writer of that key); the `/archive/game` KV capture types by it, and by the game's state now only for a value with no flag. Check extended (red on the parent source, green on the fix), `scripts/mutate-game-recap-classification.mjs` 9 of 9 caught, one `deploy.yml` step.
+- **Not built, on purpose:** a change to the yesterday catch-up's existence test; it is not needed once a mid-game copy is not filed under the recap id.
+- **Contract:** `CONTRACTS.md` names the stored value's keys and `isFinal` under `GET /journalism/game/{eventId}` (the route serves the stored value as written; the client reads `brief` only). The client's copy was behind the relay's, so the straight copy (client local commit, push held) also brings the relay-only `GET /nfl/live/plays` section; until that client copy is pushed the two committed copies differ (read 2026-12-22: the relay's file against the client's `origin/main` file differ by that section), which is what the contracts identity check compares.
+- **Gate sweep:** 375 plain lines of `deploy.yml` and `guards.yml` in two copies; 17 of the 28 failures pass alone, 4 are environmental, 7 other-subsystem mutators are not shown to pass (list in the session doc).
+- **Carry-forwards (need the owner's yes):** push of relay, client and laboratory (the relay push deploys the Worker); the repair of the nine stored duplicate recap rows (a D1 write).
+- **Done condition:** after the deploy and one slate night, no `kv_capture` `game_recap` row created after the deploy has the text of its game's `game_live` row (query in the session doc).
+
 ## SESSION CLOSE-OUT — 2026-12-22 — `GET /nfl/live/plays` (the compact live NFL plays an artifact reads through the connector's 12 KB probe). BUILT, DEPLOYED, VERIFIED ON A FINISHED GAME; IN-PROGRESS CHECK STAGED
 
 **Session doc:** outbox/cc-session-2026-12-22-nfl-live-plays.md (covering CC-CMD: none; owner's order "Push to relay main"; follow-up `docs/CC-CMD-2026-12-22-nfl-epa-plays-duplicate-drive.md`)
