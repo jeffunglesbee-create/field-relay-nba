@@ -4,10 +4,10 @@
 
 **Session doc:** outbox/cc-session-2026-12-22-gio-leaders-window-relay.md (laboratory half: field-laboratory/outbox/cc-session-2026-12-22-gio-leaders-window-lab.md)
 
-- **Built (local):** `GET /v2/gio` leaders carry `window`: `season` before the game, `game` once it has started, null with no state.
+- **Built and deployed** (`3b9396a64`, deploy run 51136970633): `GET /v2/gio` leaders carry `window`: `season` before the game, `game` once it has started, null with no state.
 - **Not taken:** the review branch's prompt wiring (three `deploy.yml` gates fail on it; defects listed in the session doc).
-- **Carry-forward (needs the owner's yes):** push relay (deploys the Worker), then laboratory, then client (`CONTRACTS.md` only).
-- **Done condition:** after the deploy, a `GET /v2/gio` read of a pre-game NBA game shows `window: "season"` on each leader, and of a finished one `window: "game"`.
+- **Pushed** on the owner's yes ("Yes, push all three"): relay, client (`CONTRACTS.md` only), laboratory.
+- **Done condition, met:** `GET /v2/gio` on two pre-game NBA games shows `window: "season"` on 6 of 6 leaders each, and on a finished one `window: "game"` on 6 of 6.
 
 ## SESSION CLOSE-OUT — 2026-12-22 (the owner's "Mid game text is not a recap but should be kept ... Rule 42 to resolve all of these") — a mid-game text is kept as `game_live`, not filed as a recap by the KV capture. BUILT AND COMMITTED LOCALLY, push held
 

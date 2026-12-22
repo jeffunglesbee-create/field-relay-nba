@@ -35,7 +35,21 @@ are not.
 
 ## Not verified
 
-- No deployed read. No app reads `window` yet.
+- No game in play was read. No app reads `window` yet.
+
+## Deployed
+
+Commit `3b9396a64`, deploy run 51136970633: success, 223 steps, none failed or skipped. `GET /v2/gio?sport=NBA`, read before and after the deploy:
+
+| date, ESPN event | state | leaders | before | after |
+|---|---|---|---|---|
+| 2026-12-22, 401910169 | pre | 6 | no `window` key | `season` on 6 |
+| 2026-12-22, 401910170 | pre | 6 | no `window` key | `season` on 6 |
+| 2026-12-21, 401910159 | final | 6 | no `window` key | `game` on 6 |
+
+`Repo guards` run 51136970606 failed on one step, `HANDOFF close-outs name a session doc that exists`: the close-out named the laboratory's session
+doc with a space where the check takes `repo/path`. The full gate run had happened before that entry was written, and only part of the checks were
+re-run after it. The line is fixed.
 
 ## Gate results
 
