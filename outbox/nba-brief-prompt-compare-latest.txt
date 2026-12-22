@@ -1,0 +1,42 @@
+A7 comparison: the prompt as deployed (old) against the same prompt with the about-75-word target and G2's structure (new)
+games 9 (401910145, 401910146, 401910149, 401910150, 401910151, 401910152, 401910153, 401910154, 401910155); samples per game per arm 3; first-pass texts asked for 54; model calls made 54; calls answered 54; errors 0
+answering model, by X-FIELD-Model: {"gemini-3.1-flash-lite":54}; distinct texts per cell (old / new): 27 of 27 / 27 of 27
+
+                                  OLD                       NEW
+texts scored                      27                        27
+words, mean (median, min-max)     49.3 (49, 46-52)          75.6 (75, 71-81)
+words within 65-85 (75 +/- 10)    0 of 27                   27 of 27
+words within 55-95 (75 +/- 20)    0 of 27                   27 of 27
+composite, mean +/- standard error196.5 +/- 1.9             196.4 +/- 1.9
+composite min-max                 171-214                   179-214
+finality reads "agrees"           21 of 27                  20 of 27
+a banned phrase                   1 of 27                   1 of 27
+a cross-window comparison         1 of 27                   0 of 27
+an echoed header                  0 of 27                   0 of 27
+a quarter claim that mismatches (A9)0 of 27                   0 of 27
+a record claim not in context (A9)3 of 27                   0 of 27
+marker: says "tonight"            27 of 27                  27 of 27
+marker: names a period or overtime3 of 27                   27 of 27
+marker: says "this season"        24 of 27                  27 of 27
+marker: names both teams' records 13 of 27                  26 of 27
+marker: names at least one record 20 of 27                  27 of 27
+
+Descriptive, not a test: the means carry their standard errors and nothing here is a significance claim. The markers are regular expressions, not a reading of the prose.
+First-pass texts only: the quality chain's retries and voice judge (about three proxy calls per brief in production) were not run, so this does not say what the chain would have kept.
+
+PAIRS (5; the first sample of the first 5 games, old above new, for the owner to read)
+--- game 401910145: Trail Blazers (17-11 season, 10-5 road) 119 @ Hornets (9-18 season, 7-9 home) 108
+OLD (50 words): Ja Morant scored 31 points tonight to lead the Trail Blazers past the Hornets 119-108 in overtime at Spectrum Center. Deni Avdija recorded 12 rebounds and 9 assists tonight, while Coby White tallied 30 points and 4 assists tonight for Charlotte. Portland improved to 10-5 on the road this season.
+NEW (77 words): Ja Morant led the Trail Blazers to a 119-108 overtime win tonight at Spectrum Center by scoring 31 points. The game shifted during the second period, where the Hornets outscored the Trail Blazers 36-23. Deni Avdija contributed 9 assists tonight for Portland, while Coby White paced the Hornets with 30 points. The Trail Blazers hold a 17-11 record this season, and the Hornets hold a 9-18 record this season. Portland maintains a 10-5 road record this season.
+--- game 401910146: Magic (14-13 season, 12-5 road) 91 @ Hawks (17-10 season, 7-5 home) 99
+OLD (52 words): Nickeil Alexander-Walker led the Hawks to a 99-91 home victory tonight, scoring 24 points while recording 24.0 points tonight. Desmond Bane paced the Magic with 22 points tonight, though Orlando fell to 12-5 on the road this season. Atlanta improved to 7-5 at home this season behind Dyson Daniels' seven assists tonight.
+NEW (74 words): Atlanta overcame a slow start to defeat Orlando 99-91 at State Farm Arena. Nickeil Alexander-Walker led all scorers with 24 points tonight, securing an 8-point margin. The Hawks decided the outcome during the second period, outscoring the Magic 39-28. Goga Bitadze grabbed 12 rebounds tonight to lead the Magic, while Dyson Daniels recorded 7 assists tonight for the Hawks. Orlando holds a 14-13 record this season, while Atlanta maintains a 17-10 record this season.
+--- game 401910149: Wizards (10-19 season, 5-11 road) 102 @ Nets (10-18 season, 3-10 home) 105
+OLD (49 words): Brooklyn secured a 105-102 home win against Washington at the Barclays Center, improving their home record to 3-10 this season. Trey Murphy III led the Nets with 22 points tonight, while Anthony Davis paced the Wizards with 23 points tonight. Washington falls to 5-11 on the road this season.
+NEW (81 words): Brooklyn secured a 105-102 home victory over Washington, overcoming a 3-point deficit despite the Wizards' superior 10-19 record this season compared to the Nets' 10-18 mark. Anthony Davis led all scorers with 23 points tonight, while the second-quarter scoring advantage of 23-16 proved decisive for Brooklyn. Trae Young added 9 assists tonight for Washington. Trey Murphy III paced the Nets with 22 points tonight. Washington holds a 5-11 road record this season, while Brooklyn maintains a 3-10 home record this season.
+--- game 401910150: Rockets (21-8 season, 7-6 road) 106 @ Raptors (12-16 season, 7-8 home) 108
+OLD (49 words): Toronto upset Houston 108-106 at Scotiabank Arena, snapping the Rockets' road momentum. Collin Murray-Boyles led Toronto with 20 points tonight, while Alperen Sengun recorded 26 points tonight for Houston. Sengun also contributed 10 rebounds tonight and 7 assists tonight, but the Raptors overcame the Rockets' 21-8 record this season.
+NEW (76 words): Toronto overcame a double-digit halftime deficit to edge Houston 108-106 at Scotiabank Arena. Alperen Sengun led tonight’s scoring with 26 points in the two-point loss. The third quarter proved decisive, as Toronto outscored Houston 31-20 to erase the gap. Sengun also recorded 10 rebounds tonight, while Collin Murray-Boyles paced the Raptors with 20 points tonight. Sengun averages 22.2 PPG this season. Houston holds a 21-8 record this season, while Toronto maintains a 12-16 record this season.
+--- game 401910151: Suns (14-14 season, 7-6 road) 105 @ Grizzlies (19-11 season, 8-8 home) 96
+OLD (49 words): Devin Booker carried the Suns to a 105-96 road victory at FedExForum tonight, recording 35 points, 9 rebounds, and 5 assists. Cedric Coward countered with 31 points tonight for the Grizzlies. Phoenix improved to 7-6 on the road this season, while Memphis fell to 8-8 at home this season.
+NEW (74 words): Devin Booker’s 35 points tonight carried the Suns to a 105-96 road win over the Grizzlies, securing a nine-point margin. Phoenix pulled away during the third period, outscoring Memphis 34-25 to break a halftime tie. Booker also recorded 9 rebounds tonight, while Cedric Coward led Memphis with 31 points tonight. The Suns hold a 14-14 record this season, and the Grizzlies sit at 19-11 this season. Phoenix maintains a 7-6 road record this season.
