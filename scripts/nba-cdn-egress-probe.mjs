@@ -9,7 +9,9 @@
 //   relay board       /v2/games?sport=nba for today's ET date
 //
 // plus ESPN's NBA scoreboard for the same date, the adapter TASK 1 would move
-// to if the CDN refuses the Worker.
+// to if the CDN refuses the Worker. The same run also compares direct/relay
+// play-by-play for a fixed game so scoreboard access is never used as a proxy
+// for PBP availability.
 //
 //   node scripts/nba-cdn-egress-probe.mjs              (network; CI)
 //   node scripts/nba-cdn-egress-probe.mjs --self-test  (verdict only; no network)
@@ -21,6 +23,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RELAY = 'https://field-relay-nba.jeffunglesbee.workers.dev';
 const CDN = 'https://cdn.nba.com/static/json/liveData/scoreboard/todaysScoreboard_00.json';
+const GAME_ID = '0022600355';
+const PBP_CDN = `https://cdn.nba.com/static/json/liveData/playbyplay/playbyplay_${GAME_ID}.json`;
 
 // The verdict TASK 1 branches on. Only a 200 with games counts as the CDN
 // serving: a 200 whose JSON has no scoreboard is not an answer either way.
@@ -106,10 +110,14 @@ const rows = [
   await read('relay', `${RELAY}/nba/liveData/scoreboard/todaysScoreboard_00.json`, {}),
   await read('relay board', `${RELAY}/v2/games?sport=nba&date=${date}`, {}),
   await read('espn', `https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=${date.replaceAll('-', '')}`, {}),
+  await read(`PBP direct, bare ${GAME_ID}`, PBP_CDN, {}),
+  await read(`PBP direct, headers ${GAME_ID}`, PBP_CDN, headers),
+  await read(`PBP relay ${GAME_ID}`, `${RELAY}/nba/liveData/playbyplay/playbyplay_${GAME_ID}.json`, {}),
 ];
 console.log(`=== NBA CDN egress probe  utc=${now.toISOString()}  ET date ${date} ===`);
 for (const r of rows) console.log(JSON.stringify(r));
 const v = verdict({ bare: rows[0], headed: rows[1], relay: rows[2] });
 console.log(`\nVERDICT: ${v}`);
+console.log(`PBP GAME: ${GAME_ID}; PBP action/XY/shotResult counts are reported independently above.`);
 console.log('COVERAGE: one read of each URL from one GitHub-hosted runner at one instant. A runner IP is');
 console.log('not a Cloudflare egress IP, which is the point; it is also one IP, not every runner\'s.');
