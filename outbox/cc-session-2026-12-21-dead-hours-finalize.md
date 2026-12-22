@@ -56,3 +56,5 @@ Each is stamped on a 15-minute cron tick, 2 to 2.5 hours after kickoff. Control:
 ## Part 2 (2026-12-21, after the Verified section): single source
 
 Owner: "Start single-source, yes to all, for all". Record: `docs/CC-CMD-2026-12-21-finalize-single-source.md`, section "Result". Built: `LEAGUES` hoisted to module scope; the inline yesterday sweep replaced by `finalizeYesterday` (ungated in the live hours, gated in the dead hours); eight scripts and three mutators re-pointed. One silent failure found by running the checks (two parsers would have read the debug route's five-row table instead of the cron's 26 rows). Verified locally; NOT verified on the deployed Worker (STAGED, unblock and commands in the CC-CMD). Behavior deltas in the live hours: refused POST counted as an error, the already-scored read widened only before a write, failure-path log label `[ARCHIVE-FINALIZE]`.
+
+First deploy of Part 2 (run 50997540636) failed at `check-competition-note.mjs --mutate`, a flag mode I had not run; fixed (details in the CC-CMD, "First deploy failed, and why"); 73 of 73 flagged non-network check commands then passed locally.
