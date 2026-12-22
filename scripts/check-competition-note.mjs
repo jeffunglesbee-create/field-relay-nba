@@ -55,14 +55,16 @@ function probe(league, label, fn) {
   return wrong === 0 && withNotes === expected[0] && without === expected[1];
 }
 
-const wiring = src => {
-  const calls = (src.match(/note: competitionNote\(label, comp\),/g) || []).length;
-  const posts = (src.match(/note: gm\.note \|\| null,/g) || []).length;
+// The yesterday sweep is src/archive-finalize.js since 2026-12-21 (docs/CC-CMD-2026-12-21-finalize-single-source.md): its note computation and its body are read there, and src/index.js hands it `competitionNote` as `noteOf`.
+const wiring = (src, mod) => {
+  const calls = (src.match(/note: competitionNote\(label, comp\),/g) || []).length + (mod.match(/note: deps\.noteOf\(label, comp\),/g) || []).length;
+  const handed = (src.match(/noteOf: competitionNote,/g) || []).length;
+  const posts = (src.match(/note: gm\.note \|\| null,/g) || []).length + (mod.match(/note: gm\.note \|\| null,/g) || []).length;
   const imported = /import \{ competitionNote \} from '\.\/competition-note\.js';/.test(src);
-  return { ok: calls === 2 && posts === 3 && imported, calls, posts, imported };
+  return { ok: calls === 2 && handed === 1 && posts === 3 && imported, calls, handed, posts, imported };
 };
 const cbbWiring = src => /import \{ headlineNote \} from '\.\/competition-note\.js';/.test(src) && /note: headlineNote\(comp\),/.test(src);
-cases.push(['W the call sites: imported, 2 note computations (live board, yesterday), 3 /archive/game bodies send it', () => wiring(readFileSync(INDEX_SRC, 'utf8')).ok]);
+cases.push(['W the call sites: imported, 2 note computations (live board in src/index.js, yesterday sweep in src/archive-finalize.js, handed competitionNote), 3 /archive/game bodies send it', () => wiring(readFileSync(INDEX_SRC, 'utf8'), readFileSync(new URL('../src/archive-finalize.js', import.meta.url), 'utf8')).ok]);
 cases.push(['X the cbb archive row takes its note from headlineNote(comp) (src/cbb-archive.js), imported from competition-note.js', () => cbbWiring(readFileSync(CBB_ARCHIVE_SRC, 'utf8'))]);
 
 const run = () => {

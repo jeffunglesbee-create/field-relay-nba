@@ -65,7 +65,7 @@ const labels = evalConst('SOCCER_LEAGUE_LABELS');
 const labelValues = new Set(Object.values(labels));
 
 // ── parse the cron LEAGUES table ────────────────────────────────────────────
-const lgMatch = src.match(/const LEAGUES = \[(.*?)\n {2}\];/s);
+const lgMatch = src.match(/\nconst LEAGUES = \[(.*?)\n\];/s);   // module scope since 2026-12-21; the debug route's indented table of the same name is not matched
 if (!lgMatch) { fail('cron LEAGUES table not found'); process.exit(1); }
 const rows = [...lgMatch[1].matchAll(/\{sport:'([^']+)',\s*league:'([^']+)',\s*label:'([^']+)'\}/g)]
     .map(m => ({ sport: m[1], league: m[2], label: m[3] }));

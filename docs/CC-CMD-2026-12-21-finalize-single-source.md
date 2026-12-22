@@ -1,7 +1,7 @@
 # CC-CMD 2026-12-21: one copy of the yesterday catch-up
 
 **Date:** 2026-12-21. **Repo:** field-relay-nba. **Branch:** claude/start-s4sgt1 (merged to main by the auto-merge workflow).
-**Status:** OPEN. Filed because `docs/CC-CMD-2026-07-16-dead-hours-bypass.md` (addendum 2026-12-21) ships a second copy of two things, with a check that fails when they drift, and Rule 87 asks for a second CC-CMD instead of a carry-forward.
+**Status:** BUILT 2026-12-21 (owner: "Start single-source, yes to all, for all"), deploy dispatched by hand after the merge to main; the done condition's deployed-night half is STAGED (below). Filed because `docs/CC-CMD-2026-07-16-dead-hours-bypass.md` (addendum 2026-12-21) ships a second copy of two things, with a check that fails when they drift, and Rule 87 asks for a second CC-CMD instead of a carry-forward.
 **Rulings and holds read:** the 2026-07-16 CC-CMD (the `isLiveHours` gate is deliberate; not to be edited by this task), and relay CLAUDE.md "Do NOT make structural changes to the fetch handler routing" (this touches the journalism cycle, not the fetch handler).
 
 ## Probe block (run first, at HEAD)
@@ -24,3 +24,28 @@ Owner ruling R1(a), 2026-12-21 ("All picks approved"): the yesterday catch-up no
 
 ## Done condition
 `node scripts/check-archive-finalize.mjs` and its mutator pass with the parity checks replaced by "the live path calls the module"; `grep -c "yesterdayFinals" src/index.js` is 0; every script in the probe list passes on a tree where `LEAGUES` is module-scoped; a deployed night shows the live-hours yesterday catch-up still filling a game that had no row (ARCHIVE_DB read, named in the session doc).
+
+
+## Result (2026-12-21)
+
+**Measured first (the probe, replacing the "eight scripts" figure, which was a broad-grep count and not a count of anchors):** 9 scripts named the moved `LEAGUES` declaration and 7 named the inline yesterday block; the real anchors that broke when the code moved were in these, each found by running it: `check-backfill-soccer-labels` (+ its mutator's frozen fixture), `check-seed-coverage`, `check-seeded-labels-classify`, `check-individual-sports-not-archived`, `check-leagues-label-contract`, `check-scoreboard-day-filter` (+ mutator), `check-team-identity-columns` (+ mutator), `check-competition-note`. `check-yesterday-recap` and its mutator were unchanged and pass: the variable names its anchors read (`yesterdayFinals`, `ydayRelayBase`, `_ydayFilled`) were kept.
+
+**A silent failure the move would have caused, caught by running the checks and not by reading them:** `check-seed-coverage` and `check-seeded-labels-classify` found the table with `indexOf('  const LEAGUES = [')`. A debug route (`/journalism/context-probe`) declares its own indented five-row `const LEAGUES`, and with the cron table at module scope that indented text became the FIRST match: both checks parsed the five-row table instead of the cron's 26 rows (one of them failed on "5 row(s)", the other only printed five labels). All the parsers now anchor on `\nconst LEAGUES = [` (module scope), which the debug route's table does not match.
+
+**Task 1 (one league list): done.** `LEAGUES` is at module scope above `handleJournalismCycle`, `finalizeDeps(env)` hands it to `src/archive-finalize.js` as `deps.leagues`, and the module holds no table (`FINALIZE_LEAGUES` is gone; a mutant that puts one back is caught).
+
+**Task 2 (one catch-up body): done.** The inline sweep (about 130 lines, with its two long comments, which moved into the module) is replaced by `finalizeYesterday(env, _fd, Date.now(), { gateOnUnfinalized: false })`. The dead-hours call passes `{ gateOnUnfinalized: true }`. The recap step (`enqueueYesterdayRecaps`, finality-dimension R1(a)) still receives `yesterdayFinals`: the module returns every finished game it read, scored or not, with the ESPN `sport` (a check asserts it).
+
+**What changed in the live hours (each was a decision, not an accident):**
+1. A refused POST to `/archive/game` is counted as an error. The inline code counted the attempt as a fill.
+2. The "already scored" read looks at the day's rows first (indexed) and widens to every date only when a write is about to happen. The inline read looked at every date with an unordered `LIMIT 1`, so a scored row elsewhere could be missed when an unscored one came first; the new read is stricter in that case and never looser.
+3. The log lines of the failure paths read `[ARCHIVE-FINALIZE]` instead of `[ARCHIVE-YDAY]` (the `[ARCHIVE-YDAY] n yesterday finals gap-filled` line is unchanged). No script, workflow or dashboard in the repository reads the old failure lines (grep, 2026-12-21).
+4. The live-hours call does NOT gate on an unfinalized row, because the inline code inserted a game that has no row, which a row count cannot see. A check holds both flags (`ungated: a finished game with no row is read and posted`).
+
+**Checks:** `check-archive-finalize` (real SQLite, 24 assertions groups, both calls, one table, no second sweep) and `mutate-archive-finalize` 30 of 30; the nine scripts above all pass, `mutate-backfill-soccer-labels` 75 of 75, `mutate-scoreboard-day-filter` 12 of 12, `mutate-team-identity-columns` 12 of 12, `mutate-yesterday-recap` 31 of 31, `mutate-archive-streams` 12 of 12, `mutate-seed-coverage` / `mutate-bsd-club-capture-leagues` / `mutate-run-archive-league-history-backfill` / `mutate-staged-verdicts-cfb-seeder-note` all caught. All 212 `check-*.mjs` run: the same 14 as on a clean tree stay red (network, live or already red), and no new red. Absence-collapse ratchet exit 0; empty-catches at its baseline of 112.
+**Screen of the other mutators:** of the 45 deploy-wired mutators that read `src/index.js`, a string screen (every anchor literal that existed in the old file and does not now; every anchor whose occurrence count changed) found 2 affected (both handled above); the rest were not run, and are covered by the deploy's own run of them.
+**Found and repaired while here (adjacent, named):** `mutate-team-identity-columns` had two stale anchors on the clean tree (the catch-up and seed bodies gained a `note:` line after it was written) and was wired into no workflow, so it aborted before reaching any later mutant; its two anchors are repaired because the new yesterday-sweep mutants sit in the same list and could not run behind an abort. `mutate-cbbd-proxy` did not finish in 8 minutes locally and leaked 24 `src/.mutant-tree-*` copies (not touched here; its anchors are not in the text this task changed).
+
+## Done condition (probe output)
+- DONE here: `grep -c "yesterdayFinals.push(" src/index.js` is 0; `node scripts/check-archive-finalize.mjs` prints `ok`; every script in the probe list passes on the tree where `LEAGUES` is module-scoped.
+- STAGED (Rule 74): "a deployed night shows the live-hours yesterday catch-up still filling a game that had no row". Blocked by the deploy and by a night that has such a game (a game ESPN lists that the 10:00 UTC seed never wrote, which has not been seen to happen). Unblocked: after the deploy, `[ARCHIVE-YDAY] n yesterday finals gap-filled` or `[RECAP-CATCHUP]` in the 10:00 UTC tick's log (`wrangler tail`), or `SELECT COUNT(*) FROM briefs WHERE source = 'completion-trigger' AND date = '<the day>'` greater than 0 for an NBA day. The ungated branch itself is held by `check-archive-finalize` (a game with no row is posted when ungated, skipped when gated), not by a deployed night.
