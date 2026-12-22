@@ -2,7 +2,7 @@
 
 ## SESSION CLOSE-OUT — 2026-12-22 (owner: "yes" to building the window-only version of the GIO journalism change locally, nothing pushed) — `leaders[].window`
 
-**Session doc:** outbox/cc-session-2026-12-22-gio-leaders-window-relay.md (laboratory half: field-laboratory outbox/cc-session-2026-12-22-gio-leaders-window-lab.md)
+**Session doc:** outbox/cc-session-2026-12-22-gio-leaders-window-relay.md (laboratory half: field-laboratory/outbox/cc-session-2026-12-22-gio-leaders-window-lab.md)
 
 - **Built (local):** `GET /v2/gio` leaders carry `window`: `season` before the game, `game` once it has started, null with no state.
 - **Not taken:** the review branch's prompt wiring (three `deploy.yml` gates fail on it; defects listed in the session doc).
