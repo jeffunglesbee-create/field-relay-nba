@@ -78,7 +78,7 @@ const MUTATIONS = [
   ['M45 the NHL documents are asked for only when an ESPN id is known (ESPN required again)', [['const nativePromise = nhl?.base && nhleId', 'const nativePromise = nhl?.base && nhleId && espnEventId']], ['R6', 'R7', 'R8', 'R11', 'R12']],
   ['M46 an NHL game\'s briefs are asked under the ESPN id only', [['[...new Set([espnEventId, nhleId].filter(Boolean))]', '[espnEventId].filter(Boolean)']], ['R3', 'R6']],
   ['M47 not_applicable is collapsed into unavailable', [["g.state === 'pre' ? 'not_applicable'", "g.state === 'pre' ? 'unavailable'"]], ['R10', 'R11', 'A4']],
-  ['M48 a missing value in the preferred source overwrites a present one in the next', [['for (const [source, value] of candidates) if (present(value)) return { value, source };', 'for (const [source, value] of candidates) return { value, source };']], ['R1b', 'R4', 'R7', 'R11', 'R12', 'A2', 'A4', 'A5', 'A1', 'S6', 'S6b', 'S6c', 'S7', 'S8b', 'S9', 'S10', 'S10b', 'S11', 'S12', 'A6', 'A7', 'G7', 'G8', 'G9', 'R10', 'L12', 'L13', 'A8', 'A9', 'IP3', 'IP5']],
+  ['M48 a missing value in the preferred source overwrites a present one in the next', [['for (const [source, value] of candidates) if (present(value)) return { value, source };', 'for (const [source, value] of candidates) return { value, source };']], ['R1b', 'R4', 'R7', 'R11', 'R12', 'A2', 'A4', 'A5', 'A1', 'S6', 'S6b', 'S6c', 'S7', 'S8b', 'S9', 'S10', 'S10b', 'S11', 'S12', 'A6', 'A7', 'G7', 'G8', 'G9', 'R10', 'L12', 'L13', 'A8', 'A9', 'IP3', 'IP5', 'LW4']],
   ['M49 the NHL-derived series wording is preferred over ESPN\'s', [["    ['espn_summary', Array.isArray(summaryResp?.seasonseries) ? summaryResp.seasonseries[0]?.summary : null],\n    ['nhl_native', nat?.seasonSeriesSummary],", "    ['nhl_native', nat?.seasonSeriesSummary],\n    ['espn_summary', Array.isArray(summaryResp?.seasonseries) ? summaryResp.seasonseries[0]?.summary : null],"]], ['R1b', 'A2']],
   ['M50 the bare NHL game id no longer finds the game', [[' || (g.nhleGameId != null && String(g.nhleGameId) === event)', '']], ['R2']],
   ['M51 an identity lookup failure still reads context ok', [["      espnVia = 'lookup_failed';\n      contextOk = false;", "      espnVia = 'lookup_failed';\n      contextOk = true;"]], ['R7']],
@@ -197,6 +197,11 @@ const MUTATIONS = [
   ["M155 the series is worded for the side that trails", [["return away > home ? ","return away < home ? "]], ["N6","N7c","R4","A2","IP5","IP7"], 'gio-nhl'],
   ["M156 the adapter serves the clock of a game in play", [["    seasonSeriesSummary: extractSeries(rightRail, awayAbbr, homeAbbr),\n","    seasonSeriesSummary: extractSeries(rightRail, awayAbbr, homeAbbr),\n    clock: landing?.clock ?? null,\n"]], ["IP6"], 'gio-nhl'],
   ["M157 a lost right-rail takes the venue with it", [["    venue: extractVenue(landing),\n","    venue: rightRail ? extractVenue(landing) : null,\n"]], ["IP7"], 'gio-nhl'],
+  // leaders[].window (2026-12-22).
+  ["M158 a game that has not started has its season figures labelled game", [["g.state === 'pre' ? 'season' : (g.state ? 'game' : null)", "g.state ? 'game' : null"]], ['LW1']],
+  ["M159 a game with no state is guessed to be a game figure", [["(g.state ? 'game' : null)", "'game'"]], ['LW3', 'LW4']],
+  ["M160 the NHL-native leaders are served without a window", [["? nat.leaders.map(l => ({ ...l, window: leaderWindow }))", "? nat.leaders"]], ['LW4']],
+  ["M161 the summary's leaders are served without a window", [["extractLeaders(summaryResp, leaderWindow)", "extractLeaders(summaryResp)"]], ['LW1', 'LW2', 'R1b']],
 ];
 
 // A mutation names the module it breaks (the 4th element: 'gio-v1' by default, or 'gio-identity' / 'gio-nhl'). For another module the harness writes the weakened copy beside
@@ -363,6 +368,15 @@ row('B4 a brief with no text has no type either', () => {
   assert.equal(g.context.brief, null);
   assert.equal(g.context.briefType, null);
 });
+// LW rows: which window a leader's figure belongs to. ESPN serves season figures before a game and the game's own figures once it has started (read 2026-12-22 on NBA, NHL,
+// NFL, both college leagues and EPL: pre and final; no game in play was read). The relay says 'pre', 'live' and 'final'; a game with no state gets null, not a guess.
+const LEAD = { leaders: [{ team: { abbreviation: 'AWY' }, leaders: [{ name: 'points', leaders: [{ athlete: { displayName: 'A Player' }, displayValue: '9' }] }] }] };
+const NAT_LEAD = { landingOk: true, rightRailOk: true, leaders: [{ category: 'first star', player: 'B Player', teamAbbr: 'BUF', displayValue: '2 G' }] }; // SYNTHETIC
+const windowsIn = (state, extra = { summaryResp: LEAD }) => assembleGioV1({ ...BASE, slateGame: { ...GAME, state }, ...extra }).leaders.map(l => l.window);
+row('LW1 before a game the summary\'s leader figures are labelled season', () => assert.deepEqual(windowsIn('pre'), ['season']));
+row('LW2 in play and after, the summary\'s leader figures are labelled game', () => assert.deepEqual([windowsIn('live'), windowsIn('final')], [['game'], ['game']]));
+row('LW3 a game with no state has no window: null, not a guess', () => assert.deepEqual(windowsIn(undefined), [null]));
+row('LW4 the NHL-native leaders carry the same window as the summary\'s', () => assert.deepEqual([windowsIn('final', { nativeNhl: NAT_LEAD }), windowsIn(undefined, { nativeNhl: NAT_LEAD })], [['game'], [null]]));
 const ROW = { id: 'NBA_2026-12-13_e401910098', sport: 'NBA', league: 'NBA', date: '2026-12-13', home: 'BKN', away: 'BOS', home_score: 105, away_score: 115, venue: null, note: null, start_time: null, away_team_id: '2', home_team_id: '17' };
 const archive = () => ({ prepare: () => ({ bind: () => ({ first: async () => ROW }) }) });
 async function askArchive(findBriefs) {
@@ -849,7 +863,7 @@ const ESPN_URL_535 = `${ESPN_BASE_T}/sports/hockey/nhl/summary?event=401892930`;
     assert.equal(b.market.overUnder, 6.5);
     assert.equal(b.market.impliedWinProb.draw, null);
     assert.equal(b.leaders.length, 6);
-    assert.deepEqual(b.leaders[0], { category: 'goals', player: 'Will Smith', teamAbbr: 'SJ', displayValue: '2' });
+    assert.deepEqual(b.leaders[0], { category: 'goals', player: 'Will Smith', teamAbbr: 'SJ', displayValue: '2', window: 'game' });
     assert.deepEqual(b.context.injuriesCount, { away: 5, home: 3 });
     assert.equal(b.context.seasonSeriesSummary, 'SJ leads series 2-0', 'ESPN\'s wording wins over the NHL-derived one');
     assert.deepEqual(b.venue, { name: 'SAP Center at San Jose', city: 'San Jose', state: 'CA', indoor: true });

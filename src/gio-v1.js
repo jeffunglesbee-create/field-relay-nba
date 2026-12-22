@@ -124,7 +124,7 @@ export function computeImpliedWinProb(pickcenter) {
   };
 }
 
-function extractLeaders(summaryResp) {
+function extractLeaders(summaryResp, leaderWindow = null) {
   const groups = Array.isArray(summaryResp?.leaders) ? summaryResp.leaders : [];
   const out = [];
   for (const teamGroup of groups) {
@@ -137,6 +137,7 @@ function extractLeaders(summaryResp) {
         player: top.athlete?.displayName || top.athlete?.shortName || null,
         teamAbbr,
         displayValue: top.displayValue ?? null,
+        window: leaderWindow,
       });
     }
   }
@@ -223,7 +224,11 @@ export function assembleGioV1({
   const bsdName = bsdVenue?.venue?.name;
   const bsdConflict = present(bsdName) && present(venueName.value) && venueName.source !== 'bsd' && fold(venueName.value) !== fold(bsdName)
     ? { [venueName.source]: venueName.value, bsd: bsdName } : null;
-  const leadersPick = firstPresent([['espn_summary', extractLeaders(summaryResp)], ['nhl_native', nat?.leaders]]);
+  const leaderWindow = g.state === 'pre' ? 'season' : (g.state ? 'game' : null);
+  const natLeadersWithWindow = Array.isArray(nat?.leaders)
+    ? nat.leaders.map(l => ({ ...l, window: leaderWindow }))
+    : nat?.leaders;
+  const leadersPick = firstPresent([['espn_summary', extractLeaders(summaryResp, leaderWindow)], ['nhl_native', natLeadersWithWindow]]);
   // Who is unavailable. BSD's list ranks first because it is the only source with names, reasons and suspensions, and it serves only when it holds at least one entry (an empty list cannot be told from
   // "not reported", so it is null and not 0 and 0); ESPN's count is the answer when BSD gave none, and the names and suspensions then stay null. ESPN's soccer summary has no injuries list, so for a
   // soccer game the two never both exist; if they ever do, BSD's is served and ESPN's is not compared (unobserved: 0 of 15 soccer competitions).

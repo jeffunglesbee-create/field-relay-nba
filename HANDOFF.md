@@ -1,5 +1,14 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-22 (owner: "yes" to building the window-only version of the GIO journalism change locally, nothing pushed) — `leaders[].window`
+
+**Session doc:** outbox/cc-session-2026-12-22-gio-leaders-window-relay.md (laboratory half: field-laboratory outbox/cc-session-2026-12-22-gio-leaders-window-lab.md)
+
+- **Built (local):** `GET /v2/gio` leaders carry `window`: `season` before the game, `game` once it has started, null with no state.
+- **Not taken:** the review branch's prompt wiring (three `deploy.yml` gates fail on it; defects listed in the session doc).
+- **Carry-forward (needs the owner's yes):** push relay (deploys the Worker), then laboratory, then client (`CONTRACTS.md` only).
+- **Done condition:** after the deploy, a `GET /v2/gio` read of a pre-game NBA game shows `window: "season"` on each leader, and of a finished one `window: "game"`.
+
 ## SESSION CLOSE-OUT — 2026-12-22 (the owner's "Mid game text is not a recap but should be kept ... Rule 42 to resolve all of these") — a mid-game text is kept as `game_live`, not filed as a recap by the KV capture. BUILT AND COMMITTED LOCALLY, push held
 
 **Session doc:** outbox/cc-session-2026-12-22-kv-capture-type-relay.md (covering CC-CMD, found by content: field-laboratory `docs/CC-CMD-2026-08-23-finality-dimension.md`, ask A1 follow-on and ruling R1, resolution paragraph of 2026-12-22 added there; no new CC-CMD filed).

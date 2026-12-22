@@ -2492,7 +2492,7 @@ Canonical per-game factual intelligence contract. **Served by the relay: `GET /v
     "impliedWinProb": { "away": 0.729, "home": 0.271, "draw": null }   // draw is a number only when the price block has a draw price (drawOdds.moneyLine): a three-way market; the shares sum to 1
   },
   "leaders": [
-    { "category": "points", "player": "...", "teamAbbr": "BOS", "displayValue": "..." }
+    { "category": "points", "player": "...", "teamAbbr": "BOS", "displayValue": "...", "window": "season | game | null" }
   ],
   "context": {
     "brief": null,                      // text of ONE stored brief from ARCHIVE_DB, else null
