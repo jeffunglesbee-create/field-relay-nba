@@ -25,3 +25,29 @@ Owner orders: "Check the page", "Build the finalize step", "All at once please".
 
 ## Open
 `CC-CMD-2026-12-21-finalize-single-source` (one league list, one catch-up body). European soccer kicking off 05:00-10:00 UTC still finalizes at the 10:00 UTC tick (named in the addendum).
+
+## Verified (2026-12-22 06:30 UTC)
+
+Deploy: run 50801389739 succeeded (13:16 UTC on 2026-12-21), including the new `check-archive-finalize` / `mutate-archive-finalize` step.
+
+**Done-condition probe, first night after the deploy (Eastern day 2026-12-21), ARCHIVE_DB read at 06:30 UTC:** 21 games, 0 unfinalized, 0 started over 4 hours before the read and unfinalized, 0 finalized at or after 10:00 UTC, 11 finalized inside the dead hours. Latest `finalized_at` 2026-12-22 06:00:23. The 11, with kickoff and finalization:
+
+| game id | start (UTC) | finalized_at (UTC) |
+|---|---|---|
+| NHL_2026-12-21_e401892979 | 00:00 | 03:00:25 |
+| NBA_2026-12-21_e401910162 | 00:30 | 03:15:26 |
+| NBA_2026-12-21_e401910163 | 00:30 | 03:15:28 |
+| NBA_2026-12-21_e401910165 | 01:00 | 03:30:25 |
+| NBA_2026-12-21_e401910166 | 01:00 | 03:30:26 |
+| NBA_2026-12-21_e401910164 | 01:00 | 03:45:25 |
+| NFL_2026-12-21_e401873139 | 01:15 | 04:30:23 |
+| NHL_2026-12-21_e401892981 | 02:00 | 04:45:24 |
+| NBA_2026-12-21_e401910167 | 03:00 | 05:30:24 |
+| NHL_2026-12-21_e401892982 | 03:00 | 05:45:24 |
+| NBA_2026-12-21_e401910168 | 03:30 | 06:00:23 |
+
+Each is stamped on a 15-minute cron tick, 2 to 2.5 hours after kickoff. Control: on the nights of 2026-12-18 and 2026-12-19 every late game was stamped at 10:00:4x-5x UTC.
+
+**The page, field-tonight run 50990920651 (`--overnight`, day 2026-12-21, 06:31 UTC):** verdict NOT JUDGED, because no game was stale. 51 cards on the page, 20 matched to a relay row by id (the other 31 not checked); of the 20, 20 finalized, 19 "Final" and 1 "Final / OT", all 20 carrying a debrief. The page probe cannot show an improvement by itself on a night with nothing stale; the ARCHIVE_DB read above is the evidence.
+
+**What this does not show:** whether any of the 11 was stamped by something other than the new step (the live GameDO path can finalize a game a client is watching). The stamps all sit on cron ticks and none before a game could have ended, which is consistent with the cycle and not proof of it; the cycle's `[ARCHIVE-FINALIZE]` log line prints only when it posts or errs and was not read.
