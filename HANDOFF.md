@@ -1,5 +1,13 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-23 (owner: "build the sweep classifier") — `scripts/gate-sweep.mjs` sorts a workflow's steps into local, runner-only (with the reason) and action
+
+**Session doc:** outbox/cc-session-2026-12-23-gate-sweep.md
+
+- **Built:** `deploy.yml` 239 steps (parser = independent regex): 184 local, 54 runner-only, 1 action; the 184 run serially under `bash -e` (128 of them are chains or several lines), the 54 are read from the deploy run. 26 self-test checks, 17 of 17 mutants caught. Wired into `guards.yml`.
+- **First real sweep (`--run --worktree`, 43.2 min): 184 of 184 ran, 182 passed, 2 failed.** One was the tool's own (fixed); `deploy#169` is `check-handoff-current`, red on a full clone and green on the runner (it reads the 2026-11-24 `**HEAD:**` line and the deploy job's checkout is one commit deep): `docs/CC-CMD-2026-12-23-handoff-current-reads-a-stale-head.md`, NOT STARTED.
+- **Not mine, recorded:** killing the `/cbbd` mutation harness leaves 406 copies of `src/` behind.
+
 ## SESSION — 2026-12-23 (owner: "Go with Claudes best recommendations") — the weekly Draw-tab harness is fixed in the client and admitted in the dead-cron baseline until its 12-30 run
 
 **HEAD:** see the commit that carries this entry · **Branch:** main · `docs/dead-cron-baseline.json` and records here; the one-line fix is jubilant-bassoon `0dc8214`. No `src/`, no workflow, no secrets, no credits.
