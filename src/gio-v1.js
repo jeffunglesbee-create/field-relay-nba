@@ -46,6 +46,9 @@ export const INDOOR_SURFACE_FAMILIES = ['basketball'];
 // ESPN dates its scoreboard by the Eastern date, which is the slate's `date` (the three outdoor games of 2026-01-02, 2026-02-01 and 2026-12-31 each sat on the board of that date).
 export const INDOOR_ROOF_FAMILIES = ['hockey'];
 
+// The sports whose period scores are read off ESPN's scoreboard when neither the slate nor the NHL gave them (step 3): the slate's NFL and college football boards carry none.
+export const LINESCORE_BOARD_FAMILIES = ['football'];
+
 // The event `espnEventId` on an ESPN scoreboard body, or null. Pure.
 export function findScoreboardEvent(board, espnEventId) {
   const events = Array.isArray(board?.events) ? board.events : [];
@@ -167,6 +170,12 @@ function boardSide(team, state = null) {
     probable: p ? { player: p.player, wins: orNull(p.wins), losses: orNull(p.losses), era: orNull(p.era) } : null,
     teamLeaders,
   };
+}
+
+// One side's period scores off the scoreboard, as numbers, one per period played. An entry that is not a number is null in its place, and a list with no number in it is null.
+function boardLinescores(side) {
+  const lines = (side?.linescores ?? []).map(v => (present(v) && Number.isFinite(Number(v)) ? Number(v) : null));
+  return lines.some(v => v !== null) ? lines : null;
 }
 
 // The newest of the briefs found under every id the game is keyed by. Ties keep the first, so one list in findBriefs' own order (newest first) yields its first.
@@ -324,9 +333,11 @@ export function assembleGioV1({
     ...(bsdLineups.uncounted ? { uncounted: bsdLineups.uncounted } : {}),
     ...(bsdLineups.dropped ? { dropped: bsdLineups.dropped } : {}),
   } : {};
-  const linescoresAway = g.linescores?.away || nat?.linescores?.away || null;
-  const linescoresHome = g.linescores?.home || nat?.linescores?.home || null;
   const facts = board?.facts ?? null;
+  // The scoreboard is the last source for period scores, for the families above, and never for a game the slate says has not started.
+  const boardLines = LINESCORE_BOARD_FAMILIES.includes(sportFamily) && g.state !== 'pre';
+  const linescoresAway = g.linescores?.away || nat?.linescores?.away || (boardLines ? boardLinescores(facts?.away) : null);
+  const linescoresHome = g.linescores?.home || nat?.linescores?.home || (boardLines ? boardLinescores(facts?.home) : null);
   const awayFacts = boardSide(facts?.away, facts?.state);
   const homeFacts = boardSide(facts?.home, facts?.state);
   const live = boardLive(facts, sportFamily);
@@ -347,7 +358,7 @@ export function assembleGioV1({
     broadcast: { state: streamPick.value ? 'ok' : 'unavailable', source: streamPick.source, ...(streamPick.source === 'nhl_native' ? { territory: NHL_NATIVE_TERRITORY } : {}) },
     linescores: {
       state: g.state === 'pre' ? 'not_applicable' : (linescoresAway || linescoresHome ? 'ok' : 'unavailable'),
-      source: g.state === 'pre' ? null : (g.linescores?.away || g.linescores?.home ? 'slate' : (linescoresAway || linescoresHome ? 'nhl_native' : null)),
+      source: g.state === 'pre' ? null : (g.linescores?.away || g.linescores?.home ? 'slate' : (nat?.linescores?.away || nat?.linescores?.home ? 'nhl_native' : (linescoresAway || linescoresHome ? 'espn_scoreboard' : null))),
     },
     leaders: { state: leadersPick.value ? 'ok' : (asked ? 'unavailable' : 'not_attempted'), source: leadersPick.source },
     market: { state: pc ? 'ok' : (summaryAttempted ? 'unavailable' : 'not_attempted'), source: pc ? 'espn_summary' : null },

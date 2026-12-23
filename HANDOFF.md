@@ -1,5 +1,12 @@
 # FIELD Relay — HANDOFF
 
+## SESSION — 2026-12-23 (owner: "Yes", build step 3 locally) — `/v2/gio` period scores for NFL and college football, committed locally, push needs the owner's yes
+
+**Session doc:** outbox/cc-session-2026-12-23-gio-step3-relay.md (contract: field-laboratory/docs/GIO-GAMELINE-FIELD-CONTRACT-2026-12-22.md, step 3)
+
+- The two boards carry no quarter lists, so `/v2/gio` served none; it now takes them from the scoreboard event it already reads. 201 of 201 mutations caught; laboratory parity 238 of 238.
+- **Next:** push client `CONTRACTS.md`, then relay, then lab; after the deploy read NFL `espn:401873133` and CFB `espn:401874297` (commands in the session doc).
+
 ## SESSION CLOSE-OUT — 2026-12-23 (owner: step 2b "built and pushed by 19:30z") — `/v2/gio` serves status, situation, goals and red cards, `scoreboard.*` and each side's scoreboard leaders
 
 **Session doc:** outbox/cc-session-2026-12-23-gio-step2b-relay.md (contract: field-laboratory/docs/GIO-GAMELINE-FIELD-CONTRACT-2026-12-22.md, step 2b)
