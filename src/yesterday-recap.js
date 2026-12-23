@@ -15,6 +15,11 @@
 //
 // SCOPE IS A LIST, NOT A GUESS (Rule 100): only NBA was measured. Another league is added here after its own count of finals against recaps, not before.
 //
+// DEAD HOURS (owner, 2026-12-23: "move the recap into the dead hours"): the live-hours call above ran only at the 10:00 UTC tick, so the recap of a late game no client held landed at 5 AM Eastern
+// (measured 2026-12-23: the recaps of the 03:45 and 06:15 finals were created at 10:00:52 and 10:00:56). The dead-hours branch now makes the same ask on every tick, from the ARCHIVE (the games it
+// finalized, plus any other final without a recap) through recapCandidatesFromArchive, so it does not depend on an ESPN read. The route has no hour gate; the model call is the same call the 10:00 tick
+// made for the same game, made earlier, and the KV dedup key below is shared, so the 10:00 tick does not ask again. docs/CC-CMD-2026-07-16-dead-hours-bypass.md, addendum 2026-12-23.
+//
 // Never throws (Rule 5): the caller is the journalism cycle.
 
 /** The catch-up's league labels (src/index.js LEAGUES `label`) whose recap gap was measured. */
@@ -98,4 +103,32 @@ export async function enqueueYesterdayRecaps(env, finals, deps) {
         }
     } catch (e) { console.error('[RECAP-CATCHUP] step failed:', e.message); result.errors++; }
     return result;
+}
+
+/** A final must have stood this long before the dead-hours pass asks for its recap. GameDO asks within about a minute of a final it holds (measured 2026-12-23: final 02:45:29, recap row 02:46:41), and a pass that looked sooner would find "no recap yet" and ask a second time. */
+export const RECAP_DEAD_HOURS_MIN_AGE_MIN = 10;
+
+const RECAP_TABLES = ['regular_season_games', 'postseason_games'];
+
+/**
+ * The finals of Eastern day `day` that are in a recap-listed league, carry a score and a finalized_at older than RECAP_DEAD_HOURS_MIN_AGE_MIN, and have no `game_recap_<sport>_<id>` row, as the
+ * objects enqueueYesterdayRecaps takes. Read from the archive, not ESPN: the row holds the names and the score the recap body needs. A failing read throws (the caller must not read "none" out of a
+ * broken database). Pure given a db with prepare().bind().all().
+ */
+export async function recapCandidatesFromArchive(db, day, nowMs = Date.now()) {
+    const cutoff = new Date(nowMs - RECAP_DEAD_HOURS_MIN_AGE_MIN * 60000).toISOString().slice(0, 19).replace('T', ' ');
+    const out = [];
+    for (const label of RECAP_CATCHUP_LABELS) {
+        for (const t of RECAP_TABLES) {
+            const r = await db.prepare(
+                `SELECT g.sport AS league, g.home AS home, g.away AS away, g.home_score AS homeScore, g.away_score AS awayScore, g.espn_event_id AS eventId
+                 FROM ${t} g
+                 WHERE g.date = ? AND g.sport = ? AND g.finalized_at IS NOT NULL AND g.finalized_at <= ?
+                   AND g.home_score IS NOT NULL AND g.away_score IS NOT NULL AND g.espn_event_id IS NOT NULL AND g.espn_event_id <> ''
+                   AND NOT EXISTS (SELECT 1 FROM briefs b WHERE b.id = 'game_recap_' || lower(g.sport) || '_' || g.espn_event_id)`
+            ).bind(day, label, cutoff).all();
+            for (const row of r.results) out.push({ league: row.league, home: row.home, away: row.away, homeScore: row.homeScore, awayScore: row.awayScore, eventId: String(row.eventId) });
+        }
+    }
+    return out;
 }

@@ -34,7 +34,23 @@ const MUTANTS = [
   ['the body drops the game id', M, "gameId: gm.eventId, home: gm.home,", "home: gm.home,"],
   ['the call goes to another route', M, "/journalism/game-complete`, {", "/journalism/enqueue`, {"],
   ['the call is not a POST', M, "method: 'POST',\n                    headers: { 'Content-Type': 'application/json' },\n                    body: JSON.stringify(body),", "method: 'GET',\n                    headers: { 'Content-Type': 'application/json' },\n                    body: JSON.stringify(body),"],
+  // the dead-hours candidates (2026-12-23)
+  ['the candidates ignore a stored recap', M, "AND NOT EXISTS (SELECT 1 FROM briefs b WHERE b.id = 'game_recap_' || lower(g.sport) || '_' || g.espn_event_id)`", "`"],
+  ['the candidates ask for a live brief id, not a recap id', M, "b.id = 'game_recap_' || lower(g.sport)", "b.id = 'game_live_' || lower(g.sport)"],
+  ['the candidates take a final of the last minute (the GameDO race)', M, "AND g.finalized_at IS NOT NULL AND g.finalized_at <= ?", "AND g.finalized_at IS NOT NULL AND g.finalized_at <= '9999'"],
+  ['the minimum age shortened to one minute', M, "export const RECAP_DEAD_HOURS_MIN_AGE_MIN = 10;", "export const RECAP_DEAD_HOURS_MIN_AGE_MIN = 1;"],
+  ['the candidates take a game with no score', M, "AND g.home_score IS NOT NULL AND g.away_score IS NOT NULL AND g.espn_event_id IS NOT NULL", "AND g.espn_event_id IS NOT NULL"],
+  // EQUIVALENT, not mutated: dropping `g.finalized_at IS NOT NULL` changes nothing, because `finalized_at <= ?` is NULL (not true) for a NULL finalized_at in SQL; the clause is kept for the reader.
+  ['the candidates ignore the day', M, "WHERE g.date = ? AND g.sport = ?", "WHERE g.sport = ?"],
+  ['the candidates read only the regular table', M, "const RECAP_TABLES = ['regular_season_games', 'postseason_games'];", "const RECAP_TABLES = ['regular_season_games'];"],
+  ['the candidates ignore the league list', M, "for (const label of RECAP_CATCHUP_LABELS) {\n        for (const t of RECAP_TABLES) {", "for (const label of ['NBA', 'NHL']) {\n        for (const t of RECAP_TABLES) {"],
+  ['a broken read becomes "no candidates"', M, "            ).bind(day, label, cutoff).all();", "            ).bind(day, label, cutoff).all().catch(() => { return { results: new Array() }; });"],
+  ['the dead-hours ask not made', X, "recapResult = await enqueueYesterdayRecaps(env, _cands,", "recapResult = await Promise.resolve({ enqueued: 0, errors: 0 }, _cands,"],
+  ['the dead-hours ask made before the finalize step', X, "const _cands = await recapCandidatesFromArchive(env.ARCHIVE_DB, finalizeResult.day);", "const _cands = await recapCandidatesFromArchive(env.ARCHIVE_DB, new Date(Date.now() + 86400000).toISOString().slice(0, 10));"],
+  ['the dead-hours ask runs without the finalize result', X, "if (finalizeResult && env.ARCHIVE_DB && env.FIELD_JOURNALISM) {", "if (env.ARCHIVE_DB && env.FIELD_JOURNALISM) {"],
+  ['the dead-hours early return ignores a recap', X, "\n            && !(recapResult && recapResult.enqueued > 0)) {", ") {"],
   // the wiring in src/index.js
+
   ['the import removed', X, "import { enqueueYesterdayRecaps } from './yesterday-recap.js';\n", ""],
   ['the call not made', X, "const _rc = await enqueueYesterdayRecaps(env, yesterdayFinals,", "const _rc = await Promise.resolve({ enqueued: 0, errors: 0 }, yesterdayFinals,"],
   ['the call handed an empty list', X, "enqueueYesterdayRecaps(env, yesterdayFinals, { relayBase: ydayRelayBase,", "enqueueYesterdayRecaps(env, [], { relayBase: ydayRelayBase,"],

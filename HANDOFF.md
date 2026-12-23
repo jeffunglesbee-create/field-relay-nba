@@ -1,5 +1,13 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-23 (the owner's "move the recap into the dead hours") — the recap catch-up runs in the dead hours. BUILT AND COMMITTED, deploy to be dispatched by hand
+
+**Session doc:** outbox/cc-session-2026-12-21-dead-hours-finalize.md, Part 3 (covering CC-CMD: `docs/CC-CMD-2026-07-16-dead-hours-bypass.md`, addendum 2026-12-23).
+
+- **Found (measured):** after the finalize step, the recaps of late games still landed at 10:00:52 and 10:00:56 UTC, because only the live-hours call asked for them.
+- **Built:** `recapCandidatesFromArchive` in `src/yesterday-recap.js` and one dead-hours call of `enqueueYesterdayRecaps` (archive-fed, finals at least 10 minutes old so GameDO is not raced, the 10:00 tick's KV dedup key shared, NBA only, 4 per tick). The `isLiveHours` gate is untouched.
+- **STAGED:** not run on the deployed Worker; query and unblock criteria in the addendum.
+
 ## SESSION CLOSE-OUT — 2026-12-23 (owner: "Yes, scope adding Scottish Championship through ESPN") — `scochamp` served on demand. PUSHED, DEPLOYED AND READ LIVE
 
 **Session doc:** outbox/cc-session-2026-12-23-scochamp-relay.md
