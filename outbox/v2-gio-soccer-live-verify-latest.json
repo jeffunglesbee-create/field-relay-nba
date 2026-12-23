@@ -1,38 +1,39 @@
 {
-  "checkedAt": "2026-12-16T20:16:56.295Z",
+  "checkedAt": "2026-12-23T03:54:10.426Z",
   "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
-  "today": "2026-12-16",
+  "today": "2026-12-22",
   "coverage": {
-    "coveredSlateReads": 8,
-    "controlSlateReads": 1,
+    "coveredSlateReads": 6,
+    "controlSlateReads": 6,
     "gioReads": 5,
     "storedIdReads": 3,
-    "listReads": 2,
+    "listReads": 3,
     "listSearchReads": 0,
+    "boardReads": 3,
     "controlReads": 1,
     "refusalReads": 3,
-    "text": "read 8 covered slates and 3 GIOs of final games (3 with a stored BSD id, 2 of those with a named unavailable list), 1 control slates and 1 control GIOs; the switch: 1 switched read of espn:401879205 and 3 refused requests"
+    "text": "read 6 covered slates and 3 GIOs of final games (3 with a stored BSD id, 3 of those with a named unavailable list; 3 with team facts from the scoreboard), 6 control slates and 1 control GIOs; the switch: 1 switched read of espn:401879202 and 3 refused requests"
   },
   "slates": [
     {
       "sport": "epl",
-      "date": "2026-12-15",
+      "date": "2026-12-21",
       "role": "covered",
       "status": 200,
-      "count": 0,
+      "count": 1,
       "error": null
     },
     {
       "sport": "laliga",
-      "date": "2026-12-15",
+      "date": "2026-12-21",
       "role": "covered",
       "status": 200,
-      "count": 0,
+      "count": 1,
       "error": null
     },
     {
       "sport": "seriea",
-      "date": "2026-12-15",
+      "date": "2026-12-21",
       "role": "covered",
       "status": 200,
       "count": 0,
@@ -40,7 +41,7 @@
     },
     {
       "sport": "bundesliga",
-      "date": "2026-12-15",
+      "date": "2026-12-21",
       "role": "covered",
       "status": 200,
       "count": 0,
@@ -48,7 +49,7 @@
     },
     {
       "sport": "ligue1",
-      "date": "2026-12-15",
+      "date": "2026-12-21",
       "role": "covered",
       "status": 200,
       "count": 0,
@@ -56,54 +57,79 @@
     },
     {
       "sport": "epl",
-      "date": "2026-12-14",
+      "date": "2026-12-20",
       "role": "covered",
       "status": 200,
-      "count": 1,
-      "error": null
-    },
-    {
-      "sport": "laliga",
-      "date": "2026-12-14",
-      "role": "covered",
-      "status": 200,
-      "count": 1,
-      "error": null
-    },
-    {
-      "sport": "seriea",
-      "date": "2026-12-14",
-      "role": "covered",
-      "status": 200,
-      "count": 2,
+      "count": 4,
       "error": null
     },
     {
       "sport": "eflone",
-      "date": "2026-12-15",
+      "date": "2026-12-21",
       "role": "control",
       "status": 200,
-      "count": 3,
+      "count": 0,
+      "error": null
+    },
+    {
+      "sport": "efltwo",
+      "date": "2026-12-21",
+      "role": "control",
+      "status": 200,
+      "count": 0,
+      "error": null
+    },
+    {
+      "sport": "efltrophy",
+      "date": "2026-12-21",
+      "role": "control",
+      "status": 200,
+      "count": 0,
+      "error": null
+    },
+    {
+      "sport": "facup",
+      "date": "2026-12-21",
+      "role": "control",
+      "status": 200,
+      "count": 0,
+      "error": null
+    },
+    {
+      "sport": "eflone",
+      "date": "2026-12-20",
+      "role": "control",
+      "status": 200,
+      "count": 0,
+      "error": null
+    },
+    {
+      "sport": "efltwo",
+      "date": "2026-12-20",
+      "role": "control",
+      "status": 200,
+      "count": 1,
       "error": null
     }
   ],
   "reads": [
     {
       "sport": "epl",
-      "date": "2026-12-14",
-      "asked": "espn:401879205",
+      "date": "2026-12-21",
+      "asked": "espn:401879202",
       "status": 200,
       "cacheControl": "public, max-age=300",
       "error": null,
       "storedId": true,
       "listServed": true,
+      "boardServed": true,
       "identity": {
         "espn": "slate",
         "bsd": "archive_stored",
         "providerIds": {
-          "espn": "401879205",
+          "espn": "401879202",
           "nhle": null,
-          "bsd": "642951"
+          "bsd": "209689"
         }
       },
       "sources": {
@@ -124,8 +150,8 @@
         "beta": false
       },
       "venue": {
-        "name": "The MKM Stadium",
-        "city": "Hull",
+        "name": "Stamford Bridge",
+        "city": "London",
         "state": null,
         "indoor": null
       },
@@ -142,83 +168,28 @@
         "absent_is_null_not_zero": true,
         "venue_has_a_named_source": true,
         "lineups_asked_for_a_stored_id": true,
-        "unavailable_fields_coherent": true
+        "unavailable_fields_coherent": true,
+        "scoreboard_facts_coherent": true
       },
       "ok": true
     },
     {
       "sport": "laliga",
-      "date": "2026-12-14",
-      "asked": "espn:401882772",
-      "status": 200,
-      "cacheControl": "public, max-age=300",
-      "error": null,
-      "storedId": true,
-      "listServed": false,
-      "identity": {
-        "espn": "slate",
-        "bsd": "archive_stored",
-        "providerIds": {
-          "espn": "401882772",
-          "nhle": null,
-          "bsd": "215673"
-        }
-      },
-      "sources": {
-        "slate": "ok",
-        "context": "ok",
-        "summary": "ok",
-        "bsd": "unavailable"
-      },
-      "venueGroup": {
-        "state": "ok",
-        "source": "espn_summary",
-        "citySource": "espn_summary"
-      },
-      "injuriesGroup": {
-        "state": "unavailable",
-        "source": null,
-        "bsd": "lineups_unavailable"
-      },
-      "venue": {
-        "name": "RCDE Stadium",
-        "city": "Barcelona",
-        "state": null,
-        "indoor": null
-      },
-      "checks": {
-        "status_is_200": true,
-        "schema_is_gio_v1": true,
-        "id_is_the_slate_id": true,
-        "espn_id_matches_slate": true,
-        "bsd_origin_named": true,
-        "bsd_id_agrees_with_origin": true,
-        "bsd_source_follows_need": true,
-        "bsd_not_asked_when_espn_answered": true,
-        "groups_complete": true,
-        "absent_is_null_not_zero": true,
-        "venue_has_a_named_source": true,
-        "lineups_asked_for_a_stored_id": true,
-        "unavailable_fields_coherent": true
-      },
-      "ok": true
-    },
-    {
-      "sport": "seriea",
-      "date": "2026-12-14",
-      "asked": "espn:401875032",
+      "date": "2026-12-21",
+      "asked": "espn:401882765",
       "status": 200,
       "cacheControl": "public, max-age=300",
       "error": null,
       "storedId": true,
       "listServed": true,
+      "boardServed": true,
       "identity": {
         "espn": "slate",
         "bsd": "archive_stored",
         "providerIds": {
-          "espn": "401875032",
+          "espn": "401882765",
           "nhle": null,
-          "bsd": "210197"
+          "bsd": "215680"
         }
       },
       "sources": {
@@ -239,8 +210,8 @@
         "beta": false
       },
       "venue": {
-        "name": "New Balance Arena",
-        "city": "Bergamo",
+        "name": "San Mamés",
+        "city": "Bilbao",
         "state": null,
         "indoor": null
       },
@@ -257,23 +228,84 @@
         "absent_is_null_not_zero": true,
         "venue_has_a_named_source": true,
         "lineups_asked_for_a_stored_id": true,
-        "unavailable_fields_coherent": true
+        "unavailable_fields_coherent": true,
+        "scoreboard_facts_coherent": true
+      },
+      "ok": true
+    },
+    {
+      "sport": "epl",
+      "date": "2026-12-20",
+      "asked": "espn:401878739",
+      "status": 200,
+      "cacheControl": "public, max-age=300",
+      "error": null,
+      "storedId": true,
+      "listServed": true,
+      "boardServed": true,
+      "identity": {
+        "espn": "slate",
+        "bsd": "archive_stored",
+        "providerIds": {
+          "espn": "401878739",
+          "nhle": null,
+          "bsd": "209688"
+        }
+      },
+      "sources": {
+        "slate": "ok",
+        "context": "ok",
+        "summary": "ok",
+        "bsd": "ok"
+      },
+      "venueGroup": {
+        "state": "ok",
+        "source": "espn_summary",
+        "citySource": "espn_summary"
+      },
+      "injuriesGroup": {
+        "state": "ok",
+        "source": "bsd",
+        "lineupStatus": "confirmed",
+        "beta": false
+      },
+      "venue": {
+        "name": "American Express Stadium",
+        "city": "Falmer",
+        "state": null,
+        "indoor": null
+      },
+      "checks": {
+        "status_is_200": true,
+        "schema_is_gio_v1": true,
+        "id_is_the_slate_id": true,
+        "espn_id_matches_slate": true,
+        "bsd_origin_named": true,
+        "bsd_id_agrees_with_origin": true,
+        "bsd_source_follows_need": true,
+        "bsd_not_asked_when_espn_answered": true,
+        "groups_complete": true,
+        "absent_is_null_not_zero": true,
+        "venue_has_a_named_source": true,
+        "lineups_asked_for_a_stored_id": true,
+        "unavailable_fields_coherent": true,
+        "scoreboard_facts_coherent": true
       },
       "ok": true
     }
   ],
   "controls": [
     {
-      "sport": "eflone",
-      "date": "2026-12-15",
-      "asked": "espn:401880825",
+      "sport": "efltwo",
+      "date": "2026-12-20",
+      "asked": "espn:401881215",
       "status": 200,
       "error": null,
       "identity": {
         "espn": "slate",
         "bsd": "not_applicable",
         "providerIds": {
-          "espn": "401880825",
+          "espn": "401881215",
           "nhle": null,
           "bsd": null
         }
@@ -295,10 +327,10 @@
   ],
   "switch": {
     "secretPresent": true,
-    "asked": "espn:401879205",
+    "asked": "espn:401879202",
     "read": {
       "sport": "epl",
-      "date": "2026-12-14",
+      "date": "2026-12-21",
       "status": 200,
       "cacheControl": "no-store",
       "switchHeader": "off",
@@ -307,9 +339,9 @@
         "espn": "slate",
         "bsd": "archive_stored",
         "providerIds": {
-          "espn": "401879205",
+          "espn": "401879202",
           "nhle": null,
-          "bsd": "642951"
+          "bsd": "209689"
         }
       },
       "sources": {
@@ -321,11 +353,7 @@
       "venueGroup": {
         "state": "ok",
         "source": "slate",
-        "citySource": "bsd",
-        "conflict": {
-          "slate": "The MKM Stadium",
-          "bsd": "MKM Stadium"
-        }
+        "citySource": "bsd"
       },
       "injuriesGroup": {
         "state": "ok",
@@ -334,8 +362,8 @@
         "beta": false
       },
       "venue": {
-        "name": "The MKM Stadium",
-        "city": "Hull",
+        "name": "Stamford Bridge",
+        "city": "London",
         "state": null,
         "indoor": null
       },
@@ -353,13 +381,15 @@
         "venue_has_a_named_source": true,
         "lineups_asked_for_a_stored_id": true,
         "unavailable_fields_coherent": true,
+        "scoreboard_facts_coherent": true,
         "switch_header_says_off": true,
         "not_stored": true,
         "summary_left_out": true,
         "no_group_from_espn_summary": true,
         "bsd_asked_and_answered": true,
         "city_is_bsds": true,
-        "same_game_as_the_ordinary_read": true
+        "same_game_as_the_ordinary_read": true,
+        "no_scoreboard_fact_with_espn_off": true
       },
       "ok": true
     },
@@ -428,6 +458,7 @@
     "stored_id_read_exists": true,
     "named_list_read_exists": true,
     "every_control_read_ok": true,
+    "scoreboard_read_exists": true,
     "every_read_status_is_200": true,
     "every_read_schema_is_gio_v1": true,
     "every_read_id_is_the_slate_id": true,
@@ -441,6 +472,7 @@
     "every_read_venue_has_a_named_source": true,
     "every_read_lineups_asked_for_a_stored_id": true,
     "every_read_unavailable_fields_coherent": true,
+    "every_read_scoreboard_facts_coherent": true,
     "switch_secret_present": true,
     "switched_read_exists": true,
     "switched_status_is_200": true,
@@ -456,6 +488,7 @@
     "switched_venue_has_a_named_source": true,
     "switched_lineups_asked_for_a_stored_id": true,
     "switched_unavailable_fields_coherent": true,
+    "switched_scoreboard_facts_coherent": true,
     "switched_switch_header_says_off": true,
     "switched_not_stored": true,
     "switched_summary_left_out": true,
@@ -463,6 +496,7 @@
     "switched_bsd_asked_and_answered": true,
     "switched_city_is_bsds": true,
     "switched_same_game_as_the_ordinary_read": true,
+    "switched_no_scoreboard_fact_with_espn_off": true,
     "switch_refusals_status_as_designed": true,
     "switch_refusals_is_an_error_not_a_gio": true,
     "switch_refusals_not_stored": true,
