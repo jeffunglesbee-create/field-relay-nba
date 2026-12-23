@@ -13,7 +13,7 @@
 
 - **Cause:** the route used `corsHeaders`, which nothing declares; every request answered 500 (`error code: 1101`).
 - **Fixed:** global `CORS`; lookalike hosts refused; an unparsable `url` answers 400. New check `scripts/check-rss-proxy.mjs` in both workflows: 0 of 8 before, 8 of 8 after, 4 of 4 breaks caught.
-- **VERIFIED live, with a finding:** Deploy run 51250346358. The route answers with CORS; no `url` gives 400 and `notnfl.com` 403. The four feeds: mlb.com 200 with 25 items; nfl.com 404; nba.com 404; nhl.com 200 with a web page and no items. Client smoke run 51235564126, second attempt: 36 pass, 1 fail (from 4): F03, the nfl.com 404. Not established: whether the three addresses are dead or the sites refuse the Worker.
+- **VERIFIED live, with a finding:** Deploy run 51250346358. The route answers with CORS; no `url` gives 400 and `notnfl.com` 403. The four feeds: mlb.com 200 with 25 items; nfl.com 404; nba.com 404; nhl.com 200 with a web page and no items. Client smoke run 51235564126, second attempt: 36 pass, 1 fail (from 4): F03, the nfl.com 404. Probe run 51324771461 (`rss-feed-probe.yml`, a GitHub runner, the relay's label and a browser's): nfl.com and nba.com answered 404 with either label, nhl.com redirected to `/errors/not-found`, the mlb.com control served 25 items. The three addresses no longer serve a feed; the sites are not refusing the relay in particular. Looked for a replacement: one web search per league turned up no official league-wide feed; ESPN's news list for nfl, nba and nhl answered with 25 articles each from the last 24 h (read from the sandbox, not from the Worker).
 
 ## SESSION CLOSE-OUT — 2026-12-23 (owner: "Yes, build step 2a locally") — `/v2/gio` serves the scoreboard facts. PUSHED, DEPLOYED AND READ LIVE
 
