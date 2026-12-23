@@ -1112,3 +1112,14 @@ jobs:
           node scripts/mutate-game-brief-rules.mjs
           node scripts/compare-nba-brief-prompts.mjs --self-test
           node scripts/mutate-compare-nba-brief-prompts.mjs
+
+      # 2026-12-23. scripts/gate-sweep.mjs sorts every step of deploy.yml into local, runner-only (with its reason) and action, runs the local
+      # ones serially under bash -e, and reads the runner-only ones from the deploy run. This keeps it able to read the real workflows (the
+      # step count it finds must equal an independent regex's) and shows that each of its twelve rules can fail: the second command breaks the
+      # file twelve ways and every break must turn the first command red. It reads .github/workflows/ only, so it needs no src/ path and
+      # deploy.yml does not carry a copy.
+      - name: the gate sweep reads the workflows, sorts every step and fails when a rule is broken (Rule 90)
+        if: always()
+        run: |
+          node scripts/gate-sweep.mjs --self-test
+          node scripts/gate-sweep.mjs --mutate
