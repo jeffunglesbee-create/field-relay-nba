@@ -5,7 +5,7 @@
 **Session doc:** outbox/cc-session-2026-12-23-team-side-relay.md
 
 - `/v2/gio` entries carry `side` and `teamAbbr`; the game line names the team (prompt text changes); penalty-shootout kicks are left out of goals.
-- **Next:** after the deploy, the read in the session doc.
+- Deployed (run 51449990874) and read: three matches agree with ESPN. The game line text was not read on the deployed Worker.
 
 ## SESSION — 2026-12-23 (live reads after steps 2b and 3) — `/v2/gio` read on live soccer and on NFL and CFB finals
 

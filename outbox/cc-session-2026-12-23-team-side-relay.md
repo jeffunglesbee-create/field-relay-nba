@@ -16,10 +16,16 @@ This changes prompt text: the game line is what the slate brief prompt is built 
 - `check-gio-v1.mjs` passes with a new row F18; 207 of 207 breaks caught.
 - The live soccer verifier's self-test and its 194 breaks pass.
 
-## Not yet proven
+## Read after the deploy
 
-The deployed route and line. Verify after the deploy:
+Deploy run 51449990874 succeeded (Worker deploy step 22:52:08Z); `guards.yml` run 51449990382 and both CONTRACTS identity checks succeeded.
 
-```
-curl -s 'https://field-relay-nba.jeffunglesbee.workers.dev/v2/gio?sport=efltrophy&date=2026-12-22&event=espn:401936575' | node -e 'const g=JSON.parse(require("fs").readFileSync(0,"utf8"));const G=g.scoring.goals;console.assert(G.length===4,"match goals only",G.length);console.assert(G.every(x=>x.side==="home"||x.side==="away"),"every goal has a side")'
-```
+- `efltrophy` `espn:401936575`: 4 goals, 2 home (`NCO`) and 2 away (`BLP`), on a 2-2 match. The same read before the deploy returned 9 with no team.
+- `scochamp` `espn:401878500`: goal J. Murphy 83' `home` `AYR`; red card G. Gillespie 20' `away` `MORT`. Equal to ESPN's entries.
+- `scochamp` `espn:401878501`: goal L. Stewart 84' `away` `ICT`. Equal to ESPN's entry.
+
+Not read on the deployed Worker: the game line's text.
+
+## Seen beside it
+
+The client's run 51449980279 failed four browser tests, all on one 502 from `/v2/games?sport=eflchamp&date=2026-12-23` at 22:18Z, before this Worker was deployed. The relay answers 502 there when ESPN answers it with an error, and `eflchamp` has no second source; ESPN's status code was not captured. The next run (51450349430) passed every job.
