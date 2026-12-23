@@ -1,0 +1,90 @@
+=== silently dead crons  repos=4  streak=3  utc=2026-12-23T21:56:58.766Z ===
+    jeffunglesbee-create/field-relay-nba
+    jeffunglesbee-create/jubilant-bassoon
+    jeffunglesbee-create/field-laboratory
+    jeffunglesbee-create/field-playground
+
+  ── jeffunglesbee-create/field-relay-nba ──
+    301 workflow(s), 301 active  (all pages read)
+    scheduled and healthy             : 42
+    no schedule: block, not judged     : 257
+    declared detectors, red on purpose : 1   (not failures)
+    UNREAD workflows, not judged      : 0
+    listed active, file absent        : 0   (the default branch has no such file; not judged, not red)
+      .github/workflows/brief-label-migration.yml  red at least 16.1 days
+        reports: brief rows whose sport is outside the authority label set read from the games table
+        now:     4 non-conforming labels, 75 rows: EFL League Two (24), EFL League One (23), EFL Championship (21), College Football (7)
+        tracked: docs/CC-CMD-2026-09-15-dead-cron-triage.md
+    DECLARES A CRON, NEVER FIRED       : 0
+    FAILING 3 CONSECUTIVE RUNS  : 1
+      .github/workflows/wnba-slate-to-kv.yml
+        red since at least 2026-12-15T08:03:21Z, latest 2026-12-16T14:51:17Z
+        https://github.com/jeffunglesbee-create/field-relay-nba/actions/runs/49824841504
+    NO RUN WORKED, NOT PLAIN FAILURE   : 0   (skipped, startup_failure or mixed)
+
+  ── jeffunglesbee-create/jubilant-bassoon ──
+    154 workflow(s), 154 active  (all pages read)
+    scheduled and healthy             : 30
+    no schedule: block, not judged     : 123
+    declared detectors, red on purpose : 0   (not failures)
+    UNREAD workflows, not judged      : 0
+    listed active, file absent        : 0   (the default branch has no such file; not judged, not red)
+    DECLARES A CRON, NEVER FIRED       : 0
+    FAILING 3 CONSECUTIVE RUNS  : 1
+      .github/workflows/mutation-harnesses-weekly.yml
+        red since at least 2026-12-09T21:39:05Z, latest 2026-12-23T14:16:52Z
+        https://github.com/jeffunglesbee-create/jubilant-bassoon/actions/runs/51353762965
+    NO RUN WORKED, NOT PLAIN FAILURE   : 0   (skipped, startup_failure or mixed)
+
+  ── jeffunglesbee-create/field-laboratory ──
+    101 workflow(s), 101 active  (all pages read)
+    scheduled and healthy             : 11
+    no schedule: block, not judged     : 89
+    declared detectors, red on purpose : 0   (not failures)
+    UNREAD workflows, not judged      : 0
+    listed active, file absent        : 1   (the default branch has no such file; not judged, not red)
+      .github/workflows/bsd-join-probe.yml  GitHub 404 on /repos/jeffunglesbee-create/field-laboratory/contents/.github/workflows/bsd-join-probe.yml: {"message":"Not Found","documentation_url":"https://docs.github.com/rest/repos/contents#get-repository-content","status":"404"}  (x-github-request-id 3480:19B494:2C17768:42EA656:6B2C4447)
+    DECLARES A CRON, NEVER FIRED       : 0
+    FAILING 3 CONSECUTIVE RUNS  : 0
+    NO RUN WORKED, NOT PLAIN FAILURE   : 0   (skipped, startup_failure or mixed)
+
+  ── jeffunglesbee-create/field-playground ──
+    90 workflow(s), 90 active  (all pages read)
+    scheduled and healthy             : 22
+    no schedule: block, not judged     : 64
+    declared detectors, red on purpose : 0   (not failures)
+    UNREAD workflows, not judged      : 0
+    listed active, file absent        : 4   (the default branch has no such file; not judged, not red)
+      .github/workflows/nba-high-detail-player-lab-pages.yml  GitHub 404 on /repos/jeffunglesbee-create/field-playground/contents/.github/workflows/nba-high-detail-player-lab-pages.yml: {"message":"Not Found","documentation_url":"https://docs.github.com/rest/repos/contents#get-repository-content","status":"404"}  (x-github-request-id 3480:19B494:2C1A174:42EE6C4:6B2C447A)
+      .github/workflows/review-3d-renders-pages.yml  GitHub 404 on /repos/jeffunglesbee-create/field-playground/contents/.github/workflows/review-3d-renders-pages.yml: {"message":"Not Found","documentation_url":"https://docs.github.com/rest/repos/contents#get-repository-content","status":"404"}  (x-github-request-id 3480:19B494:2C1A544:42EECB6:6B2C447F)
+      .github/workflows/soccer-high-detail-player-lab-pages.yml  GitHub 404 on /repos/jeffunglesbee-create/field-playground/contents/.github/workflows/soccer-high-detail-player-lab-pages.yml: {"message":"Not Found","documentation_url":"https://docs.github.com/rest/repos/contents#get-repository-content","status":"404"}  (x-github-request-id 3480:19B494:2C1A6BF:42EEEFD:6B2C4480)
+      dynamic/pages/pages-build-deployment  GitHub 404 on /repos/jeffunglesbee-create/field-playground/contents/dynamic/pages/pages-build-deployment: {"message":"Not Found","documentation_url":"https://docs.github.com/rest/repos/contents#get-repository-content","status":"404"}  (x-github-request-id 3480:19B494:2C1ACAE:42EF80B:6B2C4487)
+    DECLARES A CRON, NEVER FIRED       : 0
+    FAILING 3 CONSECUTIVE RUNS  : 0
+    NO RUN WORKED, NOT PLAIN FAILURE   : 0   (skipped, startup_failure or mixed)
+
+    COVERAGE: 4 repos, 646 workflows, 646 active, 108 JUDGED
+    (>= 3 completed scheduled runs each). NOT judged: 533 with no
+    schedule: block — their failures surface on the commit that caused them —
+    and 0 that declare a cron but have never produced a run,
+    named above rather than counted. A workflow is judged on its last 3
+    scheduled runs whenever they happened, so a firing delay cannot skew it.
+    DEAD means none of those 3 runs worked: each failed, was skipped, or never
+    started (startup_failure). A window holding anything else — a success, or
+    cancelled, timed_out, action_required, neutral — is counted healthy above.
+    NOT covered: any repo outside the 4 listed at the top.
+    UNREAD (could not be read after retries, NOT judged; the run is RED for it): 0 workflow(s), 0 whole repo(s)
+    listed active, file absent (NOT judged, not red): 5 workflow(s), each named above: GitHub lists it and a contents read of its path answered 404
+
+  ── ratchet (docs/dead-cron-baseline.json) ──
+    carried, already admitted : 2
+      jeffunglesbee-create/field-relay-nba:.github/workflows/wnba-slate-to-kv.yml
+        kind dead  red since 2026-12-14  admitted 8d ago  review by 2027-05-31
+        unblocked by: the first scheduled runs of the 2027 season succeed (this key then reads stale, remove it), or the source serves JSON again. docs/CC-CMD-2026-08-09-wnba-failover-via-kv.md, Addendum 2026-12-16.
+      jeffunglesbee-create/jubilant-bassoon:.github/workflows/mutation-harnesses-weekly.yml
+        kind dead  red since 2026-12-09  admitted 1d ago  review by 2027-01-06
+        unblocked by: the scheduled run of 2026-12-30 (the weekly cron, Wednesday 06:40Z) succeeds (this key then reads resolved, remove it). docs/CC-CMD-2026-11-27-dead-crons-carry-forwards.md, item 2, Regression 2026-12-23.
+    NEW, not in the baseline  : 0
+    UNREAD today, admitted keys not judged : 0
+    baseline entries resolved : 0
+    reviews overdue           : 0
