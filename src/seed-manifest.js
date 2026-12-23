@@ -77,6 +77,11 @@ export const UNDECIDED = {
             'would handle it. Seed it, or exclude it for a stated coverage reason?',
         decidedBy: 'a human',
     },
+    scochamp: {
+        question:
+            'Scottish Championship is served on demand from ESPN only (no BSD coverage). Seed it (archive rows and briefs), or leave it on demand?',
+        decidedBy: 'a human',
+    },
     // eflchamp was decided 2026-11-25 (the owner: "build both next"): SEEDED, as a row of the cron's LEAGUES table. eflone and efltwo were decided 2026-11-26 (the owner: "go with
     // Claude's best recommendations"): SEEDED the same way, because the product already wrote briefs for their games with no game row to hold them (docs/CC-CMD-2026-10-27-bsd-event-id-on-game-rows.md,
     // "Addendum 2026-11-26, part 2"). Nothing in the EFL pyramid is UNDECIDED now.

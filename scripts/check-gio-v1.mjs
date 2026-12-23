@@ -429,7 +429,7 @@ const BRIEFS = { gameBriefs: [{ brief_type: 'game_brief', brief_text: 'Newest.' 
     assert.equal(broke.body.context.brief, null);
   });
 }
-// G rows: the summary leg. G1 reads the 31 REAL V2_LEAGUES entries out of src/index.js (the source, not a copy of it) and runs the gate over them.
+// G rows: the summary leg. G1 reads the 32 REAL V2_LEAGUES entries out of src/index.js (the source, not a copy of it) and runs the gate over them.
 const INDEX_SRC = readFileSync(process.env.GIO_INDEX_SOURCE || fileURLToPath(new URL('../src/index.js', import.meta.url)), 'utf8');
 const V2 = (() => {
   const a = INDEX_SRC.indexOf('const V2_LEAGUES = {');
@@ -437,12 +437,12 @@ const V2 = (() => {
   const body = INDEX_SRC.slice(a + 'const V2_LEAGUES = '.length, b + 3).replace(/^\s*\/\/.*$/gm, '').replace(/,\s*\/\/[^\n]*$/gm, ',').replace(/([^:"'])\/\/[^\n]*$/gm, '$1');
   return new Function('return ' + body.trim().replace(/;$/, ''))();
 })();
-row('G1 the gate over the 31 real V2_LEAGUES entries: 26 have a summary path, nhl, pga, aflw, atp and wta have none, and all 19 soccer-pathed entries read soccer/<espnLeague>', () => {
-  assert.equal(Object.keys(V2).length, 31);
+row('G1 the gate over the 32 real V2_LEAGUES entries: 27 have a summary path, nhl, pga, aflw, atp and wta have none, and all 20 soccer-pathed entries read soccer/<espnLeague>', () => {
+  assert.equal(Object.keys(V2).length, 32);
   const none = Object.keys(V2).filter(k => espnSummaryPath(V2[k]) === null).sort();
   assert.deepEqual(none, ['aflw', 'atp', 'nhl', 'pga', 'wta']);
   const soccer = Object.keys(V2).filter(k => V2[k].sport === 'soccer' || k === 'wc26');
-  assert.equal(soccer.length, 19);
+  assert.equal(soccer.length, 20);
   for (const k of soccer) assert.equal(espnSummaryPath(V2[k]), `soccer/${V2[k].espnLeague}`, k);
   for (const k of Object.keys(V2).filter(k => V2[k].espnSport)) assert.equal(espnSummaryPath(V2[k]), `${V2[k].espnSport}/${V2[k].espnLeague}`, k);
   assert.equal(Object.keys(V2).filter(k => V2[k].espnSport).length, 7);
@@ -461,7 +461,7 @@ row('W1 the /v2/gio route is wired with BSD the way the relay\'s other BSD reade
   assert.ok(call.includes("bsd: env.BSD_API_TOKEN ? { base: 'https://sports.bzzoiro.com', headers: { 'Authorization': `Token ${env.BSD_API_TOKEN}`, 'User-Agent': 'FIELD/1.0', 'Accept': 'application/json' } } : null,"), call.slice(0, 400));
   assert.ok(call.includes('nhl: { base: NHL_BASE, headers: NHL_HEADERS }'));
 });
-row('W2 BSD covers 14 of the 31 real V2_LEAGUES entries (a numeric bsdLeagueId); the five other soccer-pathed ones (eflone, efltwo, efltrophy, facup, wc26) and every non-soccer sport are not_applicable', () => {
+row('W2 BSD covers 14 of the 32 real V2_LEAGUES entries (a numeric bsdLeagueId); the six other soccer-pathed ones (eflone, efltwo, efltrophy, facup, scochamp, wc26) and every non-soccer sport are not_applicable', () => {
   const covered = Object.keys(V2).filter(k => Number.isFinite(V2[k].bsdLeagueId)).sort();
   assert.deepEqual(covered, ['bundesliga', 'conference', 'conferencequal', 'eflchamp', 'eflcup', 'epl', 'europa', 'europaqual', 'laliga', 'ligue1', 'mls', 'seriea', 'ucl', 'uclqual'].sort());
   assert.equal(covered.length, 14);
@@ -553,16 +553,16 @@ async function askSummary(leagues, game, answer) {
   });
   // Y rows: the owner decision of 2026-12-16, "Keep for basketball and hockey": `indoor` is served for those two sports and is null for every other one. Amended 2026-12-17 (owner:
   // "Temporary rinks are built for outdoor games, so they can both be played on ice and be outdoors"): hockey is served from the scoreboard venue's roof flag, not the surface.
-  row('Y1 the real V2_LEAGUES entries (31, read out of src/index.js): the surface flag is served as indoor for nba, wnba and cbb (basketball) only, the roof flag for nhl (hockey) only; nfl and cfb are football, mlb baseball, afl australian-football; every soccer entry and every other one has no family', () => {
+  row('Y1 the real V2_LEAGUES entries (32, read out of src/index.js): the surface flag is served as indoor for nba, wnba and cbb (basketball) only, the roof flag for nhl (hockey) only; nfl and cfb are football, mlb baseball, afl australian-football; every soccer entry and every other one has no family', () => {
     assert.deepEqual([...INDOOR_SURFACE_FAMILIES].sort(), ['basketball']);
     assert.deepEqual([...INDOOR_ROOF_FAMILIES].sort(), ['hockey']);
-    assert.equal(Object.keys(V2).length, 31);
+    assert.equal(Object.keys(V2).length, 32);
     const served = Object.keys(V2).filter(k => INDOOR_SURFACE_FAMILIES.includes(sportFamilyOf(V2[k]))).sort();
     assert.deepEqual(served, ['cbb', 'nba', 'wnba']);
     assert.deepEqual(Object.keys(V2).filter(k => INDOOR_ROOF_FAMILIES.includes(sportFamilyOf(V2[k]))).sort(), ['nhl']);
     assert.deepEqual(['nba', 'wnba', 'cbb', 'nhl', 'nfl', 'cfb', 'mlb', 'afl'].map(k => sportFamilyOf(V2[k])), ['basketball', 'basketball', 'basketball', 'hockey', 'football', 'football', 'baseball', 'australian-football']);
     const soccer = Object.keys(V2).filter(k => V2[k].sport === 'soccer' || k === 'wc26');
-    assert.equal(soccer.length, 19);
+    assert.equal(soccer.length, 20);
     for (const k of soccer) assert.equal(sportFamilyOf(V2[k]), null, k);
     assert.equal(sportFamilyOf(undefined), null);
     assert.equal(sportFamilyOf({}), null);

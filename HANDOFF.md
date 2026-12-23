@@ -1,5 +1,12 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-23 (owner: "Yes, scope adding Scottish Championship through ESPN") — `scochamp` served on demand. COMMITTED LOCALLY, push held
+
+**Session doc:** outbox/cc-session-2026-12-23-scochamp-relay.md
+
+- **Added:** `scochamp` (ESPN `sco.2`, no BSD), and its name in the backfill classifier, the morning report and the game line. Not archived (undecided in `src/seed-manifest.js`).
+- **STAGED:** the deployed read. Blocked by: the push. Unblocked when: the owner says yes and the deploy succeeds. Kickoff to test against: 2026-12-23 19:30 UTC.
+
 ## SESSION CLOSE-OUT — 2026-12-23 (live check after the step 2a push) — `/rss-proxy` threw on every request since 2026-05-30. FIXED LOCALLY, push held
 
 **Session doc:** outbox/cc-session-2026-12-23-rss-proxy-relay.md

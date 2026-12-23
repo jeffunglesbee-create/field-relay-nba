@@ -1550,6 +1550,7 @@ const V2_LEAGUES = {
     'eflchamp':   { sport: 'soccer', espnLeague: 'eng.2',            bsdLeagueId: 12,   season: '2026-27' },
     'eflone':     { sport: 'soccer', espnLeague: 'eng.3',            bsdLeagueId: null, season: '2026-27' }, // ESPN only
     'efltwo':     { sport: 'soccer', espnLeague: 'eng.4',            bsdLeagueId: null, season: '2026-27' }, // ESPN only
+    'scochamp':   { sport: 'soccer', espnLeague: 'sco.2',            bsdLeagueId: null, season: '2026-27' }, // ESPN only
     // EFL Cup (Carabao) — CC-CMD-2026-08-08-efl-carabao-cup-coverage.
     // bsdLeagueId was null here: no BSD id for this competition was verified when this
     // was written (2026-08-08), and inventing one would be a Rule 2 violation.
@@ -2492,6 +2493,7 @@ const SOCCER_LEAGUE_LABELS = {
     eflchamp:   'EFL Championship',
     eflone:     'EFL League One',
     efltwo:     'EFL League Two',
+    scochamp:   'Scottish Championship',
     // CC-CMD-2026-08-08-efl-carabao-cup-coverage. ESPN slug eng.league_cup
     // (id 3920); eng.efl_cup and eng.carabao both return HTTP 400 -- they do
     // not exist. ESPN's own name is 'English Carabao Cup' / abbreviation

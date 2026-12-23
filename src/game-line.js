@@ -23,7 +23,7 @@ import { scoreboardFacts } from './game-facts.js';
 const SOCCER_LEAGUES = new Set([
   'EPL', 'MLS', 'La Liga', 'Serie A', 'Bundesliga', 'Ligue 1',
   'EFL Cup', 'EFL Trophy', 'EFL Championship', 'EFL League One', 'EFL League Two',
-  'FA Cup', 'FIFA World Cup',
+  'FA Cup', 'FIFA World Cup', 'Scottish Championship',
   'UEFA Champions League', 'UEFA Europa League', 'UEFA Europa Conference League',
   'UEFA Champions League Qualifying', 'UEFA Europa League Qualifying', 'UEFA Europa Conference League Qualifying',
 ]);

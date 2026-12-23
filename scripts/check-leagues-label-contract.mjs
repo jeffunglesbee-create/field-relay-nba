@@ -40,6 +40,7 @@ const src = readFileSync(SRC, 'utf8');
 // Shrink this set when coverage is added; never grow it to silence a failure
 // without saying why in the same commit.
 const UNCOVERED_BY_DESIGN = new Set([
+    'scochamp', // 2026-12-23: served on demand from ESPN for live reads; seeding is undecided (src/seed-manifest.js UNDECIDED).
     // empty since 2026-11-26: the EFL Championship (2026-11-25), League One and League Two (2026-11-26) each gained a LEAGUES row.
 ]);
 
