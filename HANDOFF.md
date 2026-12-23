@@ -1,14 +1,14 @@
 # FIELD Relay — HANDOFF
 
-## SESSION CLOSE-OUT — 2026-12-23 (owner: "Yes, build step 2a locally") — `/v2/gio` serves the scoreboard facts. BUILT AND COMMITTED LOCALLY, push held
+## SESSION CLOSE-OUT — 2026-12-23 (owner: "Yes, build step 2a locally") — `/v2/gio` serves the scoreboard facts. PUSHED, DEPLOYED AND READ LIVE
 
 **Session doc:** outbox/cc-session-2026-12-23-gio-step2a-relay.md (contract: field-laboratory/docs/GIO-GAMELINE-FIELD-CONTRACT-2026-12-22.md, step 2a)
 
 - **Added:** competitor `shortName`, `rank`, `records`, `probable`; `context.round`, `context.note`; groups `scoreboard`, `team`, `probables`. `?_espn=off` leaves the scoreboard read out too.
 - **Fixed before any run:** the soccer live verifier's same-game check would have failed on the first ESPN-off read after deploy.
 - **Proven locally:** 10,524 saved events, 0 differences from the game line's facts; 175 of 175 relay mutations; laboratory parity 223 of 223.
-- **STAGED:** the deployed read. Blocked by: the push (it deploys the Worker). Unblocked when: the owner says yes. Verify: dispatch `v2-gio-soccer-live-verify.yml` (needs its own yes).
-- **Next:** push in order relay, client, laboratory; then step 2b.
+- **VERIFIED live:** Deploy run 51235407209 (head 5169d1eaf) succeeded at 03:52 UTC, 2026-12-23. Live read right after it: an NBA game in play, an NFL final, a college football game in play (rank 22 and the bowl name in `note`) and a Premier League final carry the new fields. `v2-gio-soccer-live-verify.yml` run 51241662509: 47 of 47 checks passed (6 covered slates, 3 GIOs of final games, 1 control GIO, 1 switched read), including `every_read_scoreboard_facts_coherent`, `scoreboard_read_exists` and `switched_no_scoreboard_fact_with_espn_off`.
+- **Next:** step 2b (live reads).
 
 ## SESSION CLOSE-OUT — 2026-12-23 (both replies the owner forwarded say proceed to step 1; BUILD-ON-A) — the game line's facts are read in one place. PUSHED AND LIVE (owner: "Yes")
 

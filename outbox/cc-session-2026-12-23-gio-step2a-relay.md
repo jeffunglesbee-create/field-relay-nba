@@ -1,6 +1,6 @@
 # 2026-12-23 — step 2a: `/v2/gio` serves the scoreboard facts (relay)
 
-Contract: field-laboratory `docs/GIO-GAMELINE-FIELD-CONTRACT-2026-12-22.md`, step 2a. Owner: "Yes, build step 2a locally". Built and committed locally; the push waits for the owner.
+Contract: field-laboratory `docs/GIO-GAMELINE-FIELD-CONTRACT-2026-12-22.md`, step 2a. Owner: "Yes, build step 2a locally". Built locally; pushed, deployed and read live on 2026-12-23 (Integration state below).
 
 ## What changed
 
@@ -40,7 +40,7 @@ Added: `scoreboard_facts_coherent` (every read), `no_scoreboard_fact_with_espn_o
 
 - **Contract:** `GET /v2/gio?sport=&date=&event=`, the fields above; cache behaviour unchanged.
 - **Consumers:** jubilant-bassoon `prototype.html` reads none of the new fields; field-tonight ignores them; field-laboratory `scripts/gio-lib.mjs` mirrors them.
-- **STAGED:** the deployed read and the ESPN-off verifier. Blocked by: the push (it deploys the Worker) and the owner's yes to dispatch `v2-gio-soccer-live-verify.yml`. Unblocked when: both are given. Verify: that workflow's run is green, including `every_read_scoreboard_facts_coherent`, `scoreboard_read_exists` and `switched_no_scoreboard_fact_with_espn_off`.
+- **VERIFIED live** (owner: "Yes, push all three and run the live check"): Deploy run 51235407209 (head 5169d1eaf) succeeded at 03:52 UTC, 2026-12-23. Live read right after it: an NBA game in play, an NFL final, a college football game in play (rank 22 and the bowl name in `note`) and a Premier League final carry the new fields. `v2-gio-soccer-live-verify.yml` run 51241662509: 47 of 47 checks passed (6 covered slates, 3 GIOs of final games, 1 control GIO, 1 switched read), including `every_read_scoreboard_facts_coherent`, `scoreboard_read_exists` and `switched_no_scoreboard_fact_with_espn_off`. Not read live: a soccer game in play (none covered until 2026-12-26).
 - **Known mismatches:** none found.
 
 ## Gates
