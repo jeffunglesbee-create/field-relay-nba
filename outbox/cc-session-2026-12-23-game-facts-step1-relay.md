@@ -20,4 +20,8 @@ The comparison script is a scratch file, not committed. The committed gates are 
 
 ## Not shown
 
-- Four variants still have no real event in the golden fixture: `baseball:in`, `live:red-zone`, `live:count-and-outs`, `live:runners`.
+- Three variants still have no real event in the golden fixture: `baseball:in`, `live:count-and-outs`, `live:runners`. All three need an MLB game in progress.
+
+## Red zone closed (2026-12-23)
+
+A watcher saved Toledo at Georgia Southern (401874410) at 00:07:07Z, 3rd and 4 at the GASO 20. It is now a golden case, its line written by the pre-rebuild file; old and new code agree on it, whole and cut. 33 events cover 70 of 73 variants; 43 of 43 breaks caught.

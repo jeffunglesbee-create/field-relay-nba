@@ -4,7 +4,8 @@
   "source": "site.api.espn.com scoreboards, the paths of the LEAGUES table in src/index.js (and golf/pga once), plus one NHL and one NBA in-play event taken from fixtures already here",
   "linesWrittenBy": "src/game-line.js as of 2026-12-22, before section 8 of the GIO CC-CMD; never regenerate them to make the check pass",
   "cut": "events hold only the fields the line reads; the cut changed no line on any of 5263 of 5263 fetched events",
-  "chosen": "fewest events that together show every variant present in the fetched set"
+  "chosen": "fewest events that together show every variant present in the fetched set",
+  "added": "2026-12-23: one in-play CFB event (401874410, seen 2026-12-23T00:07:07.889Z), its line written by the same pre-rebuild file"
  },
  "covered": [
   "baseball:post",
@@ -54,6 +55,7 @@
   "live:down-and-distance",
   "live:last-play",
   "live:last-play-cut",
+  "live:red-zone",
   "note:in-place-of-round",
   "odds:over-under",
   "odds:provider",
@@ -4359,6 +4361,145 @@
     ],
     "text": "Game leaders: SF: Matt Chapman 2-3, RBI, BB BA, Willy Adames 0-4, 3 K HR, Matt Chapman 2-3, RBI, BB RBI · CHC: Nico Hoerner 1-3, BB BA, Carson Kelly 1-4, R, K HR, Moises Ballesteros 1-2, RBI, BB RBI"
    }
+  },
+  {
+   "label": "CFB",
+   "date": "20261222",
+   "event": {
+    "id": "401874410",
+    "competitions": [
+     {
+      "status": {
+       "displayClock": "11:22",
+       "period": 3,
+       "type": {
+        "state": "in",
+        "description": "In Progress"
+       }
+      },
+      "venue": {
+       "fullName": "Acrisure Bounce House",
+       "indoor": false
+      },
+      "broadcasts": [
+       {
+        "names": [
+         "ESPN"
+        ]
+       }
+      ],
+      "notes": [
+       {
+        "headline": "StaffDNA Cure Bowl"
+       }
+      ],
+      "type": {},
+      "situation": {
+       "downDistanceText": "3rd & 4 at GASO 20",
+       "isRedZone": true,
+       "down": 3,
+       "distance": 4,
+       "lastPlay": {
+        "text": "(11:47) No Huddle-Shotgun #4 A.Ison rush middle for 4 yards gain to the GS 20 (#5 D.Aviles; #4 A.Bynum)"
+       }
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "14",
+        "team": {
+         "id": "290",
+         "shortDisplayName": "GA Southern",
+         "displayName": "Georgia Southern Eagles",
+         "abbreviation": "GASO"
+        },
+        "curatedRank": {
+         "current": 99
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "9-4"
+         },
+         {
+          "type": "homerecord",
+          "summary": "5-2"
+         },
+         {
+          "type": "awayrecord",
+          "summary": "4-2"
+         },
+         {
+          "type": "vsconf",
+          "summary": "7-1"
+         }
+        ],
+        "linescores": [
+         {
+          "value": 7,
+          "displayValue": "7"
+         },
+         {
+          "value": 7,
+          "displayValue": "7"
+         },
+         {
+          "value": 0,
+          "displayValue": "0"
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "score": "3",
+        "team": {
+         "id": "2649",
+         "shortDisplayName": "Toledo",
+         "displayName": "Toledo Rockets",
+         "abbreviation": "TOL"
+        },
+        "curatedRank": {
+         "current": 99
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "11-2"
+         },
+         {
+          "type": "homerecord",
+          "summary": "6-1"
+         },
+         {
+          "type": "awayrecord",
+          "summary": "4-1"
+         },
+         {
+          "type": "vsconf",
+          "summary": "7-1"
+         }
+        ],
+        "linescores": [
+         {
+          "value": 3,
+          "displayValue": "3"
+         },
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 0,
+          "displayValue": "0"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "line": "Toledo (11-2 season, 4-1 road, 7-1 conf) 3 @ GA Southern (9-4 season, 5-2 home, 7-1 conf) 14 · In Progress · Live: 11:22 P3 — 3rd & 4 at GASO 20 [red zone] — Last play: (11:47) No Huddle-Shotgun #4 A.Ison rush middle for 4 yards gain to the GS 20 (#5 D.Aviles; #4 A.Bynum) · Q1-Q3: 3-7, 0-7, 0-0 · Acrisure Bounce House · ESPN · StaffDNA Cure Bowl",
+   "leaders": null
   }
  ]
 }
