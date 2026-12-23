@@ -75,11 +75,19 @@ function formatLinescores(first, second, league) {
   return `${unit}1-${unit}${pairs.length}: ${pairs.join(', ')}`;
 }
 
-function formatSoccerDetails(scoring) {
+// The team is named after the player by its short name. An own goal's side is the team it counts for, not the scorer's, so it is worded apart.
+function formatSoccerDetails(scoring, home, away) {
   if (!scoring) return '';
-  const piece = (e, tag = '') => ([e.player, e.clock].filter(Boolean).join(' ') + tag).trim();
-  const goals = scoring.goals.map(g => piece(g, g.penalty ? ' (pen)' : g.ownGoal ? ' (OG)' : '')).filter(Boolean);
-  const reds = scoring.redCards.map(r => piece(r)).filter(Boolean);
+  const nameOf = e => (e.side === 'home' ? home.shortName : e.side === 'away' ? away.shortName : '') || null;
+  const piece = e => {
+    const team = nameOf(e);
+    if (e.ownGoal && team) return `${[e.player, e.clock].filter(Boolean).join(' ')} (OG, for ${team})`.trim();
+    const who = team ? (e.player ? `${e.player} (${team})` : team) : e.player;
+    const tag = e.penalty ? ' (pen)' : e.ownGoal ? ' (OG)' : '';
+    return ([who, e.clock].filter(Boolean).join(' ') + tag).trim();
+  };
+  const goals = scoring.goals.map(piece).filter(Boolean);
+  const reds = scoring.redCards.map(piece).filter(Boolean);
   const out = [];
   if (goals.length) out.push(`Goals: ${goals.slice(0, 8).join(', ')}`);
   if (reds.length) out.push(`Red cards: ${reds.slice(0, 4).join(', ')}`);
@@ -210,7 +218,7 @@ export function buildGameLineParts(ev, league) {
     if (ls) parts.push(ls);
   }
   if (soccer) {
-    const details = formatSoccerDetails(facts.scoring);
+    const details = formatSoccerDetails(facts.scoring, home, away);
     if (details) parts.push(details);
   }
   const odds = formatOdds(facts.odds);

@@ -1,5 +1,12 @@
 # FIELD Relay — HANDOFF
 
+## SESSION — 2026-12-23 (owner: "Yes push all") — goals and red cards name their team; shootout kicks are no longer goals
+
+**Session doc:** outbox/cc-session-2026-12-23-team-side-relay.md
+
+- `/v2/gio` entries carry `side` and `teamAbbr`; the game line names the team (prompt text changes); penalty-shootout kicks are left out of goals.
+- **Next:** after the deploy, the read in the session doc.
+
 ## SESSION — 2026-12-23 (live reads after steps 2b and 3) — `/v2/gio` read on live soccer and on NFL and CFB finals
 
 **Session doc:** outbox/cc-session-2026-12-23-gio-live-read-relay.md

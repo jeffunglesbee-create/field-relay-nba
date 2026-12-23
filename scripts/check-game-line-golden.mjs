@@ -7,7 +7,8 @@
 // pins the other sports and the parts of the line those two never print.
 //
 // The fixture holds real ESPN events, cut down to the fields below, and the line the function wrote for each
-// BEFORE the rebuild. The expected lines are never regenerated to make this pass.
+// BEFORE the rebuild. The expected lines are never regenerated to make this pass. One deliberate change since (2026-12-23, owner-approved): the goal and red
+// card segments name the team and leave shootout kicks out; a second reader rewrote those segments only (the fixture's `about.teams`).
 //
 // GAME_LINE_SRC points at a directory holding another game-line.js (scripts/mutate-game-line-golden.mjs).
 import { readFileSync } from 'node:fs';
@@ -48,7 +49,7 @@ const FEATURES = {
   'linescores:innings-shortened': (l) => / Innings 1-\d+: /.test(l),
   'soccer:goal': (l) => / · Goals: /.test(l),
   'soccer:penalty': (l) => / \(pen\)/.test(l),
-  'soccer:own-goal': (l) => / \(OG\)/.test(l),
+  'soccer:own-goal': (l) => / \(OG[),]/.test(l),
   'soccer:red-card': (l) => / · Red cards: /.test(l),
   'odds:provider': (l) => / · Line \([^)]+\): /.test(l),
   'odds:over-under': (l) => /O\/U [\d.]+/.test(l),

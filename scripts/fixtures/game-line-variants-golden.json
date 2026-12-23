@@ -5,7 +5,8 @@
   "linesWrittenBy": "src/game-line.js as of 2026-12-22, before section 8 of the GIO CC-CMD; never regenerate them to make the check pass",
   "cut": "events hold only the fields the line reads; the cut changed no line on any of 5263 of 5263 fetched events",
   "chosen": "fewest events that together show every variant present in the fetched set",
-  "added": "2026-12-23: one in-play CFB event (401874410, seen 2026-12-23T00:07:07.889Z), its line written by the same pre-rebuild file"
+  "added": "2026-12-23: one in-play CFB event (401874410, seen 2026-12-23T00:07:07.889Z), its line written by the same pre-rebuild file",
+  "teams": "2026-12-23: the owner approved naming the team after each scorer and leaving shootout kicks out. The goal and red card segments of the pinned lines were rewritten by a second reader (not by src/game-line.js), which first reproduced each old segment; details entries gained ESPN's team id from the same events, and one shootout match (401936575) was added. Nothing else in any line changed."
  },
  "covered": [
   "baseball:post",
@@ -670,7 +671,10 @@
           "shortName": "B. Barclay",
           "displayName": "Ben Barclay"
          }
-        ]
+        ],
+        "team": {
+         "id": "18774"
+        }
        },
        {
         "scoringPlay": true,
@@ -685,7 +689,10 @@
           "shortName": "I. Heath",
           "displayName": "Isaac Heath"
          }
-        ]
+        ],
+        "team": {
+         "id": "351"
+        }
        },
        {
         "scoringPlay": true,
@@ -700,7 +707,10 @@
           "shortName": "R. Bangura-Williams",
           "displayName": "Raees Bangura-Williams"
          }
-        ]
+        ],
+        "team": {
+         "id": "351"
+        }
        },
        {
         "scoringPlay": true,
@@ -715,7 +725,10 @@
           "shortName": "D. Efobi",
           "displayName": "Daniel Efobi"
          }
-        ]
+        ],
+        "team": {
+         "id": "351"
+        }
        },
        {
         "scoringPlay": true,
@@ -730,7 +743,10 @@
           "shortName": "C. Stead",
           "displayName": "Callum Stead"
          }
-        ]
+        ],
+        "team": {
+         "id": "351"
+        }
        },
        {
         "scoringPlay": false,
@@ -745,7 +761,10 @@
           "shortName": "I. Alakiu",
           "displayName": "Isaiah Fariq Alakiu"
          }
-        ]
+        ],
+        "team": {
+         "id": "18774"
+        }
        },
        {
         "scoringPlay": true,
@@ -760,7 +779,10 @@
           "shortName": "T. Ferdinand",
           "displayName": "Tate Ferdinand"
          }
-        ]
+        ],
+        "team": {
+         "id": "351"
+        }
        },
        {
         "scoringPlay": true,
@@ -775,7 +797,10 @@
           "shortName": "C. Stead",
           "displayName": "Callum Stead"
          }
-        ]
+        ],
+        "team": {
+         "id": "351"
+        }
        }
       ],
       "competitors": [
@@ -815,7 +840,7 @@
      }
     ]
    },
-   "line": "Cambridge (3-0-0 season) 6 v Brighton U21 (1-0-2 season) 0 · Full Time · Goals: I. Heath 40' (pen), R. Bangura-Williams 43', D. Efobi 50', C. Stead 54', T. Ferdinand 65' (OG), C. Stead 68' · Red cards: B. Barclay 38' · Cledara Abbey Stadium · EFL TROPHY",
+   "line": "Cambridge (3-0-0 season) 6 v Brighton U21 (1-0-2 season) 0 · Full Time · Goals: I. Heath (Cambridge) 40' (pen), R. Bangura-Williams (Cambridge) 43', D. Efobi (Cambridge) 50', C. Stead (Cambridge) 54', T. Ferdinand 65' (OG, for Cambridge), C. Stead (Cambridge) 68' · Red cards: B. Barclay (Brighton U21) 38' · Cledara Abbey Stadium · EFL TROPHY",
    "leaders": null
   },
   {
@@ -1554,7 +1579,10 @@
           "shortName": "G. Abbott",
           "displayName": "George Abbott"
          }
-        ]
+        ],
+        "team": {
+         "id": "304"
+        }
        },
        {
         "scoringPlay": false,
@@ -1569,7 +1597,10 @@
           "shortName": "D. Oshilaja",
           "displayName": "Deji Oshilaja"
          }
-        ]
+        ],
+        "team": {
+         "id": "304"
+        }
        },
        {
         "scoringPlay": true,
@@ -1584,7 +1615,10 @@
           "shortName": "A. Dobra",
           "displayName": "Armando Dobra"
          }
-        ]
+        ],
+        "team": {
+         "id": "309"
+        }
        }
       ],
       "competitors": [
@@ -1624,7 +1658,7 @@
      }
     ]
    },
-   "line": "Mansfield (5-6-7 season) 1 v Leyton Orient (8-2-8 season) 1 · Second Half · Live: 69' P2 · Goals: G. Abbott 30', A. Dobra 63' · Line (DraftKings): MNF +105, O/U 2.5 · One Call Stadium · EFL LEAGUE ONE",
+   "line": "Mansfield (5-6-7 season) 1 v Leyton Orient (8-2-8 season) 1 · Second Half · Live: 69' P2 · Goals: G. Abbott (Mansfield) 30', A. Dobra (Leyton Orient) 63' · Line (DraftKings): MNF +105, O/U 2.5 · One Call Stadium · EFL LEAGUE ONE",
    "leaders": null
   },
   {
@@ -2117,7 +2151,10 @@
           "shortName": "R. Karimov",
           "displayName": "Ramazan Karimov"
          }
-        ]
+        ],
+        "team": {
+         "id": "12124"
+        }
        }
       ],
       "competitors": [
@@ -2145,7 +2182,7 @@
      }
     ]
    },
-   "line": "Dinamo City 0 v FC Astana 1 · Full Time · Goals: R. Karimov 69' · Elbasan Arena · UEFA EUROPA CONFERENCE LEAGUE QUALIFYING · 1st Leg",
+   "line": "Dinamo City 0 v FC Astana 1 · Full Time · Goals: R. Karimov (FC Astana) 69' · Elbasan Arena · UEFA EUROPA CONFERENCE LEAGUE QUALIFYING · 1st Leg",
    "leaders": null
   },
   {
@@ -2190,7 +2227,10 @@
           "shortName": "Talisca",
           "displayName": "Talisca"
          }
-        ]
+        ],
+        "team": {
+         "id": "436"
+        }
        }
       ],
       "competitors": [
@@ -2218,7 +2258,7 @@
      }
     ]
    },
-   "line": "Fenerbahce 1 v Gornik Zabrz 0 · Full Time · Goals: Talisca 37' · Şükrü Saracoğlu Stadium · UEFA CHAMPIONS LEAGUE QUALIFYING · 1st Leg",
+   "line": "Fenerbahce 1 v Gornik Zabrz 0 · Full Time · Goals: Talisca (Fenerbahce) 37' · Şükrü Saracoğlu Stadium · UEFA CHAMPIONS LEAGUE QUALIFYING · 1st Leg",
    "leaders": null
   },
   {
@@ -2591,7 +2631,10 @@
           "shortName": "A. Jabbari",
           "displayName": "Ayoub Jabbari"
          }
-        ]
+        ],
+        "team": {
+         "id": "18267"
+        }
        }
       ],
       "competitors": [
@@ -2631,7 +2674,7 @@
      }
     ]
    },
-   "line": "Cincinnati (12-10-11 season) 1 v Philadelphia (13-8-12 season) 0 · Full Time · Goals: A. Jabbari 70' · TQL Stadium · Apple TV",
+   "line": "Cincinnati (12-10-11 season) 1 v Philadelphia (13-8-12 season) 0 · Full Time · Goals: A. Jabbari (Cincinnati) 70' · TQL Stadium · Apple TV",
    "leaders": null
   },
   {
@@ -2859,7 +2902,10 @@
           "shortName": "C. Pulisic",
           "displayName": "Christian Pulisic"
          }
-        ]
+        ],
+        "team": {
+         "id": "103"
+        }
        },
        {
         "scoringPlay": true,
@@ -2874,7 +2920,10 @@
           "shortName": "N. Paz",
           "displayName": "Nico Paz"
          }
-        ]
+        ],
+        "team": {
+         "id": "2572"
+        }
        }
       ],
       "competitors": [
@@ -2914,7 +2963,7 @@
      }
     ]
    },
-   "line": "Milan (10-5-1 season) 1 v Como (10-3-3 season) 1 · Full Time · Goals: C. Pulisic 40', N. Paz 62' · San Siro · Paramount+",
+   "line": "Milan (10-5-1 season) 1 v Como (10-3-3 season) 1 · Full Time · Goals: C. Pulisic (Milan) 40', N. Paz (Como) 62' · San Siro · Paramount+",
    "leaders": null
   },
   {
@@ -3049,7 +3098,10 @@
           "shortName": "J. Mellish",
           "displayName": "Jon Mellish"
          }
-        ]
+        ],
+        "team": {
+         "id": "350"
+        }
        },
        {
         "scoringPlay": true,
@@ -3064,7 +3116,10 @@
           "shortName": "M. Fox",
           "displayName": "Morgan Fox"
          }
-        ]
+        ],
+        "team": {
+         "id": "350"
+        }
        },
        {
         "scoringPlay": true,
@@ -3079,7 +3134,10 @@
           "shortName": "M. Fox",
           "displayName": "Morgan Fox"
          }
-        ]
+        ],
+        "team": {
+         "id": "350"
+        }
        }
       ],
       "competitors": [
@@ -3107,7 +3165,7 @@
      }
     ]
    },
-   "line": "Boreham Wood 0 v Wigan 3 · Full Time · Goals: J. Mellish 11', M. Fox 36', M. Fox 74' · Meadow Park · FA CUP",
+   "line": "Boreham Wood 0 v Wigan 3 · Full Time · Goals: J. Mellish (Wigan) 11', M. Fox (Wigan) 36', M. Fox (Wigan) 74' · Meadow Park · FA CUP",
    "leaders": null
   },
   {
@@ -3350,7 +3408,10 @@
           "shortName": "C. Wilson",
           "displayName": "Callum Wilson"
          }
-        ]
+        ],
+        "team": {
+         "id": "337"
+        }
        },
        {
         "scoringPlay": true,
@@ -3365,7 +3426,10 @@
           "shortName": "F. Carvalho",
           "displayName": "Fábio Carvalho"
          }
-        ]
+        ],
+        "team": {
+         "id": "337"
+        }
        },
        {
         "scoringPlay": true,
@@ -3380,7 +3444,10 @@
           "shortName": "P. O'Conner",
           "displayName": "Paudie O'Conner"
          }
-        ]
+        ],
+        "team": {
+         "id": "338"
+        }
        }
       ],
       "competitors": [
@@ -3408,7 +3475,7 @@
      }
     ]
    },
-   "line": "Reading 1 v Brentford 2 · Full Time · Goals: C. Wilson 3', F. Carvalho 45'+1', P. O'Conner 72' · Madejski Stadium · EFL CUP",
+   "line": "Reading 1 v Brentford 2 · Full Time · Goals: C. Wilson (Brentford) 3', F. Carvalho (Brentford) 45'+1', P. O'Conner (Reading) 72' · Madejski Stadium · EFL CUP",
    "leaders": null
   },
   {
@@ -4499,6 +4566,268 @@
     ]
    },
    "line": "Toledo (11-2 season, 4-1 road, 7-1 conf) 3 @ GA Southern (9-4 season, 5-2 home, 7-1 conf) 14 · In Progress · Live: 11:22 P3 — 3rd & 4 at GASO 20 [red zone] — Last play: (11:47) No Huddle-Shotgun #4 A.Ison rush middle for 4 yards gain to the GS 20 (#5 D.Aviles; #4 A.Bynum) · Q1-Q3: 3-7, 0-7, 0-0 · Acrisure Bounce House · ESPN · StaffDNA Cure Bowl",
+   "leaders": null
+  },
+  {
+   "label": "EFL Trophy",
+   "date": "202612",
+   "event": {
+    "id": "401936575",
+    "competitions": [
+     {
+      "status": {
+       "displayClock": "96'",
+       "period": 5,
+       "type": {
+        "state": "post",
+        "description": "Final Score - After Penalties"
+       }
+      },
+      "venue": {
+       "fullName": "Meadow Lane"
+      },
+      "notes": [
+       {
+        "text": "Blackpool advance 3-2 on penalties",
+        "headline": "Blackpool advance 3-2 on penalties",
+        "type": "event"
+       }
+      ],
+      "broadcasts": [],
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "2",
+        "team": {
+         "id": "340",
+         "abbreviation": "NCO",
+         "displayName": "Notts County",
+         "shortDisplayName": "Notts County"
+        }
+       },
+       {
+        "homeAway": "away",
+        "score": "2",
+        "team": {
+         "id": "346",
+         "abbreviation": "BLP",
+         "displayName": "Blackpool",
+         "shortDisplayName": "Blackpool"
+        }
+       }
+      ],
+      "details": [
+       {
+        "type": {
+         "text": "Goal"
+        },
+        "clock": {
+         "displayValue": "32'"
+        },
+        "team": {
+         "id": "340"
+        },
+        "scoringPlay": true,
+        "athletesInvolved": [
+         {
+          "displayName": "Lee Ndlovu",
+          "shortName": "L. Ndlovu"
+         }
+        ]
+       },
+       {
+        "type": {
+         "text": "Goal"
+        },
+        "clock": {
+         "displayValue": "50'"
+        },
+        "team": {
+         "id": "346"
+        },
+        "scoringPlay": true,
+        "athletesInvolved": [
+         {
+          "displayName": "Ilmari Niskanen",
+          "shortName": "I. Niskanen"
+         }
+        ]
+       },
+       {
+        "type": {
+         "text": "Goal"
+        },
+        "clock": {
+         "displayValue": "79'"
+        },
+        "team": {
+         "id": "346"
+        },
+        "scoringPlay": true,
+        "athletesInvolved": [
+         {
+          "displayName": "Finley Munroe",
+          "shortName": "F. Munroe"
+         }
+        ]
+       },
+       {
+        "type": {
+         "text": "Yellow Card"
+        },
+        "clock": {
+         "displayValue": "82'"
+        },
+        "team": {
+         "id": "346"
+        },
+        "scoringPlay": false,
+        "athletesInvolved": [
+         {
+          "displayName": "Jordan Brown",
+          "shortName": "J. Brown"
+         }
+        ]
+       },
+       {
+        "type": {
+         "text": "Yellow Card"
+        },
+        "clock": {
+         "displayValue": "90'+1'"
+        },
+        "team": {
+         "id": "340"
+        },
+        "scoringPlay": false,
+        "athletesInvolved": [
+         {
+          "displayName": "Ashton Shaw",
+          "shortName": "A. Shaw"
+         }
+        ]
+       },
+       {
+        "type": {
+         "text": "Goal"
+        },
+        "clock": {
+         "displayValue": "90'+4'"
+        },
+        "team": {
+         "id": "340"
+        },
+        "scoringPlay": true,
+        "athletesInvolved": [
+         {
+          "displayName": "Daniel Kanu",
+          "shortName": "D. Kanu"
+         }
+        ]
+       },
+       {
+        "type": {
+         "text": "Penalty - Scored"
+        },
+        "clock": {
+         "displayValue": "94'"
+        },
+        "team": {
+         "id": "346"
+        },
+        "scoringPlay": true,
+        "athletesInvolved": [
+         {
+          "displayName": "Albie Morgan",
+          "shortName": "A. Morgan"
+         }
+        ],
+        "shootout": true
+       },
+       {
+        "type": {
+         "text": "Penalty - Scored"
+        },
+        "clock": {
+         "displayValue": "94'"
+        },
+        "team": {
+         "id": "340"
+        },
+        "scoringPlay": true,
+        "athletesInvolved": [
+         {
+          "displayName": "Luke Browne",
+          "shortName": "L. Browne"
+         }
+        ],
+        "shootout": true
+       },
+       {
+        "type": {
+         "text": "Penalty - Scored"
+        },
+        "clock": {
+         "displayValue": "96'"
+        },
+        "team": {
+         "id": "340"
+        },
+        "scoringPlay": true,
+        "athletesInvolved": [
+         {
+          "displayName": "Matthew Baker",
+          "shortName": "M. Baker"
+         }
+        ],
+        "shootout": true
+       },
+       {
+        "type": {
+         "text": "Penalty - Scored"
+        },
+        "clock": {
+         "displayValue": "97'"
+        },
+        "team": {
+         "id": "346"
+        },
+        "scoringPlay": true,
+        "athletesInvolved": [
+         {
+          "displayName": "Tom Bloxham",
+          "shortName": "T. Bloxham"
+         }
+        ],
+        "shootout": true
+       },
+       {
+        "type": {
+         "text": "Penalty - Scored"
+        },
+        "clock": {
+         "displayValue": "98'"
+        },
+        "team": {
+         "id": "346"
+        },
+        "scoringPlay": true,
+        "athletesInvolved": [
+         {
+          "displayName": "Josh Bowler",
+          "shortName": "J. Bowler"
+         }
+        ],
+        "shootout": true
+       }
+      ],
+      "odds": [
+       null
+      ]
+     }
+    ]
+   },
+   "line": "Notts County 2 v Blackpool 2 · Final Score - After Penalties · Goals: L. Ndlovu (Notts County) 32', I. Niskanen (Blackpool) 50', F. Munroe (Blackpool) 79', D. Kanu (Notts County) 90'+4' · Meadow Lane · EFL TROPHY · Blackpool advance 3-2 on penalties",
    "leaders": null
   }
  ]

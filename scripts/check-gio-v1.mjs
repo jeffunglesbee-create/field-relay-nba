@@ -16,6 +16,7 @@ const GIO = fileURLToPath(new URL('../src/gio-v1.js', import.meta.url));
 const IDENT = fileURLToPath(new URL('../src/gio-identity.js', import.meta.url));
 const NHL_NATIVE = fileURLToPath(new URL('../src/gio-nhl.js', import.meta.url));
 const BSD_MOD = fileURLToPath(new URL('../src/gio-bsd.js', import.meta.url));
+const FACTS = fileURLToPath(new URL('../src/game-facts.js', import.meta.url));
 
 // [name, [[from, to], ...], the rows that must go red (a prefix of each failing row, the row id)]. The red sets are declared here,
 // before any run, from the row ids T<n> below (n = 9*sport + 3*date + event + 1, each state 0 absent, 1 empty, 2 present).
@@ -238,7 +239,7 @@ const MUTATIONS = [
   ["M189 the scoreboard leaders are not served", [["    teamLeaders,\n  };", "    teamLeaders: null,\n  };"]], ['F9', 'F10']],
   ["M190 a leader's name and figure are swapped", [["player: l.player, displayValue: l.value,", "player: l.value, displayValue: l.player,"]], ['F9']],
   ["M191 the scoreboard block is not served", [["scoreboard: live.scoreboard,", "scoreboard: null,"]], ['F9', 'F10']],
-  ["M192 goals and red cards are not served", [["scoring: live.scoring,", "scoring: null,"]], ['F9', 'F10', 'F11', 'F13']],
+  ["M192 goals and red cards are not served", [["scoring: live.scoring,", "scoring: null,"]], ['F9', 'F10', 'F11', 'F13', 'F18']],
   ["M193 the situation is not served", [["situation: live.situation,", "situation: null,"]], ['F9', 'F10', 'F11', 'F13']],
   ["M194 the status group reads ok with no status", [["status: boardGroup(live.status !== null),", "status: boardGroup(true),"]], ['F11', 'F12']],
   // Step 3: period scores for NFL and college football off the scoreboard.
@@ -249,14 +250,20 @@ const MUTATIONS = [
   ["M199 the group names the NHL for the scoreboard's period scores", [["(linescoresAway || linescoresHome ? 'espn_scoreboard' : null)", "(linescoresAway || linescoresHome ? 'nhl_native' : null)"]], ['F14', 'F16', 'F17']],
   ["M200 a period entry without a number is served as 0", [["(present(v) && Number.isFinite(Number(v)) ? Number(v) : null)", "(present(v) && Number.isFinite(Number(v)) ? Number(v) : 0)"]], ['F16']],
   ["M201 a list with no number in it is served as nulls", [["return lines.some(v => v !== null) ? lines : null;", "return lines.length ? lines : null;"]], ['F16']],
+  ["M202 shootout kicks are served as goals", [["if (!d?.shootout) goals.push", "goals.push"]], ['F9', 'F10', 'F18'], 'game-facts'],
+  ["M203 the team abbreviation is not served", [["return { side, teamAbbr: team?.team?.abbreviation || null };", "return { side, teamAbbr: null };"]], ['F9', 'F18', 'F13'], 'game-facts'],
+  ["M204 a home entry is served as away", [["is(home) ? ['home', home]", "is(home) ? ['away', home]"]], ['F9', 'F10', 'F18', 'F13'], 'game-facts'],
+  ["M205 a red card names no side", [["redCards.push({ player, clock, ...sideOf(d) });", "redCards.push({ player, clock });"]], ['F9', 'F10', 'F11', 'F18'], 'game-facts'],
+  ["M206 a card given during a shootout is dropped with the kicks", [["} else if (/red card/i.test(typeText)) {", "} else if (/red card/i.test(typeText) && !d?.shootout) {"]], ['F18'], 'game-facts'],
+  ["M207 an entry naming neither team is given the away side", [[": [null, null];", ": ['away', away];"]], ['F11', 'F18'], 'game-facts'],
 ];
 
 // A mutation names the module it breaks (the 4th element: 'gio-v1' by default, or 'gio-identity' / 'gio-nhl'). For another module the harness writes the weakened copy beside
 // the source, writes a copy of gio-v1.js whose import of that module points at the weakened copy, and tells this check where both are (GIO_MODULE, GIO_IDENTITY_MODULE,
 // GIO_NHL_MODULE), so a break in a module is seen through the route and not only through a direct import.
 const INDEX = fileURLToPath(new URL('../src/index.js', import.meta.url));
-const TARGETS = { 'gio-v1': GIO, 'gio-identity': IDENT, 'gio-nhl': NHL_NATIVE, 'gio-bsd': BSD_MOD, index: INDEX };
-const MODULE_ENV = { 'gio-identity': 'GIO_IDENTITY_MODULE', 'gio-nhl': 'GIO_NHL_MODULE', 'gio-bsd': 'GIO_BSD_MODULE', index: 'GIO_INDEX_SOURCE' };
+const TARGETS = { 'gio-v1': GIO, 'gio-identity': IDENT, 'gio-nhl': NHL_NATIVE, 'gio-bsd': BSD_MOD, 'game-facts': FACTS, index: INDEX };
+const MODULE_ENV = { 'gio-identity': 'GIO_IDENTITY_MODULE', 'gio-nhl': 'GIO_NHL_MODULE', 'gio-bsd': 'GIO_BSD_MODULE', 'game-facts': 'GIO_FACTS_MODULE', index: 'GIO_INDEX_SOURCE' };
 function mutate() {
   const base = spawnSync(process.execPath, [HERE], { encoding: 'utf8' });
   if (base.status !== 0) { console.log('BASELINE RED: mutations not run.\n' + base.stdout + base.stderr); return 1; }
@@ -2115,9 +2122,11 @@ function wantLive(ev, family) {
   if (state !== 'pre' && Array.isArray(c.details)) {
     const who = d => (d.athletesInvolved || []).map(a => a.shortName || a.displayName).filter(Boolean)[0] || null;
     const isGoal = d => Boolean(d.scoringPlay) || /goal/i.test(d.type?.text || '');
+    const sides = new Map(c.competitors.map((t, i) => [String(t.team?.id ?? `none-${i}`), { side: t.homeAway || (i === 0 ? 'home' : 'away'), teamAbbr: t.team?.abbreviation || null }]));
+    const team = d => sides.get(String(d.team?.id)) ?? { side: null, teamAbbr: null };
     scoring = {
-      goals: c.details.filter(isGoal).map(d => ({ player: who(d), clock: d.clock?.displayValue || null, penalty: /penalty/i.test(d.type?.text || ''), ownGoal: /own goal/i.test(d.type?.text || '') })),
-      redCards: c.details.filter(d => !isGoal(d) && /red card/i.test(d.type?.text || '')).map(d => ({ player: who(d), clock: d.clock?.displayValue || null })),
+      goals: c.details.filter(d => isGoal(d) && !d.shootout).map(d => ({ player: who(d), clock: d.clock?.displayValue || null, penalty: /penalty/i.test(d.type?.text || ''), ownGoal: /own goal/i.test(d.type?.text || ''), ...team(d) })),
+      redCards: c.details.filter(d => !isGoal(d) && /red card/i.test(d.type?.text || '')).map(d => ({ player: who(d), clock: d.clock?.displayValue || null, ...team(d) })),
     };
   }
   const o = c.odds?.[0];
@@ -2172,7 +2181,9 @@ const pickLive = g => ({ status: g.status, situation: g.situation, scoring: g.sc
       if (g.situation?.lastPlay) assert.ok(c.line.includes(`Last play: ${g.situation.lastPlay.slice(0, 110)}`), at('the last play'));
       if (g.situation?.downDistanceText) assert.ok(c.line.includes(g.situation.downDistanceText), at('down and distance'));
       assert.equal(c.line.includes('[red zone]'), Boolean(g.situation?.isRedZone), at('red zone'));
-      const piece = e => [e.player, e.clock].filter(Boolean).join(' ');
+      const shortOf = side => { const t = c.event.competitions[0].competitors.find(x => x.homeAway === side)?.team; return t?.shortDisplayName || t?.abbreviation; };
+      // The team is named after the player; an own goal's side is the team it counts for, so the line words it apart.
+      const piece = e => e.ownGoal && e.side ? `${[e.player, e.clock].filter(Boolean).join(' ')} (OG, for ${shortOf(e.side)})` : [e.side && e.player ? `${e.player} (${shortOf(e.side)})` : e.player, e.clock].filter(Boolean).join(' ');
       const soccer = family === null;
       assert.equal(c.line.includes('Goals: '), Boolean(soccer && g.scoring?.goals.length), at('goals'));
       assert.equal(c.line.includes('Red cards: '), Boolean(soccer && g.scoring?.redCards.length), at('red cards'));
@@ -2204,7 +2215,7 @@ const pickLive = g => ({ status: g.status, situation: g.situation, scoring: g.sc
     assert.deepStrictEqual([nil.scoring, group(nil, 'scoring'), nil.situation, group(nil, 'situation'), group(nil, 'status')],
       [{ goals: [], redCards: [] }, ['empty', 'espn_scoreboard'], null, ['unavailable', null], ['ok', 'espn_scoreboard']]);
     const red = g(ev('in', { details: [{ type: { text: 'Red Card' }, clock: { displayValue: "7'" }, athletesInvolved: [{ shortName: 'A. Player' }] }] }));
-    assert.deepStrictEqual([red.scoring, group(red, 'scoring')], [{ goals: [], redCards: [{ player: 'A. Player', clock: "7'" }] }, ['ok', 'espn_scoreboard']]);
+    assert.deepStrictEqual([red.scoring, group(red, 'scoring')], [{ goals: [], redCards: [{ player: 'A. Player', clock: "7'", side: null, teamAbbr: null }] }, ['ok', 'espn_scoreboard']]);
     const bball = g(ev('in', { situation: { lastPlay: { text: '  ' } } }), 'basketball');
     assert.deepStrictEqual([bball.scoring, group(bball, 'scoring'), bball.situation, group(bball, 'situation')], [null, ['unavailable', null], null, ['unavailable', null]]);
     const post = g(ev('post', { details: [], situation: sit }), 'football');
@@ -2254,6 +2265,24 @@ async function askBoard({ key, ev, decoy, sb = 'ok', espnOff = false, noId = fal
   } finally { globalThis.fetch = realFetch; }
 }
 const goldOf = (label, has = () => true) => TEAM_GOLD.find(c => c.label === label && has(wantSide(c.event, 'home'), wantSide(c.event, 'away')))?.event;
+{
+  const goldBy = id => TEAM_GOLD.find(c => String(c.event.id) === id)?.event;
+  const shootout = goldBy('401936575'), ownGoals = goldBy('401906342');
+  const entry = (player, clock, id, extra = {}) => ({ scoringPlay: true, type: { text: 'Goal' }, clock: { displayValue: clock }, team: { id }, athletesInvolved: [{ shortName: player }], ...extra });
+  // SIMULATED: two sides that share an abbreviation (measured once: Celtic and Celta Vigo), an entry naming neither, and a card given during a shootout.
+  const sim = { id: '904', competitions: [{ status: { type: { state: 'post' } }, competitors: [{ homeAway: 'home', team: { id: '11', abbreviation: 'CEL' } }, { homeAway: 'away', team: { id: '22', abbreviation: 'CEL' } }],
+    details: [entry('A', "5'", '22'), entry('B', "6'", '11'), entry('C', "7'", '999'), entry('D', "8'", '22', { scoringPlay: false, type: { text: 'Red Card' }, shootout: true })] }] };
+  row('F18 each goal and red card names its side by the team id ESPN puts on the entry: a match decided on penalties serves only its match goals, an own goal names the team it counts for, a shared abbreviation is told apart by side, an entry naming neither team names none, and a card is not dropped for being given during a shootout', () => {
+    const so = liveOf(shootout, null).scoring.goals;
+    assert.ok(shootout.competitions[0].details.filter(d => d.shootout).length > 0, 'the premise: this match had shootout kicks');
+    assert.deepStrictEqual([so.length, so.filter(x => x.side === 'home').length, so.filter(x => x.side === 'away').length], [4, 2, 2]);
+    const og = liveOf(ownGoals, null).scoring.goals.filter(x => x.ownGoal);
+    assert.deepStrictEqual(og.map(x => [x.player, x.side, x.teamAbbr]), [['T. Ferdinand', 'home', 'CAM']]);
+    const s = liveOf(sim, null).scoring;
+    assert.deepStrictEqual(s.goals.map(x => [x.player, x.side, x.teamAbbr]), [['A', 'away', 'CEL'], ['B', 'home', 'CEL'], ['C', null, null]]);
+    assert.deepStrictEqual(s.redCards.map(x => [x.player, x.side, x.teamAbbr]), [['D', 'away', 'CEL']]);
+  });
+}
 const DECOY = goldOf('NHL');
 const NBA_EV = goldOf('NBA');
 const nulls = body => [body.competitors?.home, body.competitors?.away].every(s => s && s.shortName === null && s.rank === null && s.records === null && s.probable === null) && body.context.round === null && body.context.note === null;

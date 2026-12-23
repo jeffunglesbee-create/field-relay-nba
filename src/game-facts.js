@@ -53,9 +53,17 @@ function teamFacts(team) {
   };
 }
 
-// Goals and red cards, or null when the event carries no list at all. An empty list is a list: nothing happened.
-function scoringFacts(comp) {
+// Goals and red cards, or null when the event carries no list at all. An empty list is a list: nothing happened. Each entry names its side by ESPN's team id on the
+// entry, which is the team the goal COUNTS FOR (measured 2026-12-23: on an own goal it is the scorer's opponent, 243 of 243); null when it names neither side.
+// ESPN lists scored penalty-shootout kicks in the same array with `shootout` true: they are not goals of the match and are left out.
+function scoringFacts(comp, home, away) {
   if (!Array.isArray(comp.details)) return null;
+  const sideOf = d => {
+    const id = d?.team?.id;
+    const is = t => id != null && t.team?.id != null && String(t.team.id) === String(id);
+    const [side, team] = is(home) ? ['home', home] : is(away) ? ['away', away] : [null, null];
+    return { side, teamAbbr: team?.team?.abbreviation || null };
+  };
   const goals = [];
   const redCards = [];
   for (const d of comp.details) {
@@ -65,9 +73,9 @@ function scoringFacts(comp) {
       .map(a => a?.shortName || a?.displayName)
       .filter(Boolean)[0] || null;
     if (d?.scoringPlay || /goal/i.test(typeText)) {
-      goals.push({ player, clock, penalty: /penalty/i.test(typeText), ownGoal: /own goal/i.test(typeText) });
+      if (!d?.shootout) goals.push({ player, clock, penalty: /penalty/i.test(typeText), ownGoal: /own goal/i.test(typeText), ...sideOf(d) });
     } else if (/red card/i.test(typeText)) {
-      redCards.push({ player, clock });
+      redCards.push({ player, clock, ...sideOf(d) });
     }
   }
   return { goals, redCards };
@@ -111,7 +119,7 @@ export function scoreboardFacts(ev) {
     home: teamFacts(home),
     away: teamFacts(away),
     situation: situationFacts(comp.situation),
-    scoring: scoringFacts(comp),
+    scoring: scoringFacts(comp, home, away),
     odds: odds
       ? { details: odds.details || null, overUnder: odds.overUnder ?? null, provider: odds.provider?.name || null }
       : null,

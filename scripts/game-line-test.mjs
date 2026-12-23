@@ -78,6 +78,10 @@ assert.match(eplLine, /^Arsenal \(8-3-1 season\) 1 v Chelsea \(6-4-2 season\) 1/
 assert.match(eplLine, /Goals: B\. Saka 40', C\. Palmer 67' \(pen\)/);
 assert.match(eplLine, /Red cards: M\. Caicedo 78'/);
 assert.doesNotMatch(eplLine, /D\. Rice/);
+// An entry that names neither side keeps the plain wording: nobody's team is guessed (the events above carry no team ids).
+const eplOwn = structuredClone(eplPost);
+eplOwn.competitions[0].details.push({ scoringPlay: true, type: { text: 'Own Goal' }, clock: { displayValue: "80'" }, athletesInvolved: [{ shortName: 'W. Saliba' }] });
+assert.match(buildGameLine(eplOwn, 'EPL'), /W\. Saliba 80' \(OG\)/);
 
 // 4. MLB live with probables + bases/outs/count
 const mlbLive = {
