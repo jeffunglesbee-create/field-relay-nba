@@ -59,3 +59,11 @@ Run 50997540636 (dispatched 07:11 UTC 2026-12-22) failed at one step, "An NBA Cu
 Run 51062483432 (workflow_dispatch 12:53 UTC, main `5ba42933`) completed success at 13:37 UTC (44 minutes): the `check-archive-finalize` / `mutate-archive-finalize` step (20), "Deploy to Cloudflare Workers" (187) and the deploy gate (188) all succeeded; the verify job succeeded. The push-triggered run 51061391988 (`b5c71219`, which predates the `check-competition-note` fix) failed at step 82 as predicted and its deploy step was skipped, so nothing from it reached the Worker.
 
 The live evidence is still to come and is not claimed here: (1) the next night's late games finalized between 03:00 and 09:59 UTC (ARCHIVE_DB, the Eastern day's `finalized_at`), now through the single sweep; (2) the 10:00 UTC tick's recap catch-up still enqueueing recaps (`[RECAP-CATCHUP]` in the log, or `briefs` rows with source `completion-trigger`), which proves the live-hours call still hands the recap step its finals.
+
+## Verified on a deployed night (part 1, 2026-12-23 06:30 UTC)
+
+The first night after run 51062483432 (the refactor, with the dead-hours call going through the single sweep). ARCHIVE_DB, Eastern day 2026-12-22: 22 games, 0 unfinalized, 0 started more than 4 hours before the read and still unfinalized, 0 finalized at or after 10:00 UTC, 9 finalized inside the dead hours, latest `finalized_at` 2026-12-23 06:15:25. The 9, kickoff then finalization (UTC): NHL 00:00 to 03:15:24; NBA 01:00 to 03:45:25; NHL 01:00 to 03:45:29, 04:00:24, 04:00:24; NHL 02:30 to 05:15:24; CFB 01:40 to 05:15:25; NHL 02:40 to 05:30:29; NBA 03:30 to 06:15:25. Each is stamped on a 15-minute cron tick, 2.5 to 2.75 hours after kickoff. Control: 2026-12-21's late games the same way (11 of 11); on the nights of 2026-12-18 and 2026-12-19, at 10:00:4x.
+
+Same limit as the first verification, stated again: the stamps are consistent with the dead-hours step and do not by themselves exclude the live GameDO path for a game a client was watching.
+
+Part 2 (the 10:00 UTC recap catch-up, which proves the live-hours call still hands the recap step its finals) is read after 10:30 UTC and appended below when it has run.
