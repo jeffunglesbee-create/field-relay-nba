@@ -32,8 +32,9 @@ A local failure is printed beside the runner's answer for the same step.
 - `--mutate`: **17 of 17 mutants caught**, each for the reason it was written. Three were wrong the first time and are fixed: the timeout check passed on a mutant that spared the children (they held the
   pipes for their whole sleep, so the step took 37 s and the process list was empty by then; the check now bounds the time); a mutant that made the self-test throw was counted as a catch (now
   `CRASHED`, not a catch); and a mutant anchor that also appeared in the table of mutants (anchors are now counted above the table, and must occur exactly once).
-- **The real serial sweep, in a clean worktree of the tool's own HEAD (`--run --worktree`): 184 of 184 local steps ran, 182 passed, 2 failed, 0 timed out, 43.2 minutes** (the `/cbbd` mutation step alone: 1,398.6 s).
-  The 54 runner-only steps: **54 of 54 `success`** in run 51412434805 (at `8efb339d`, behind HEAD; nothing under `src/**`, `wrangler.toml`, `workers/**` changed between it and HEAD). **16 of those 54 are
+- **First serial sweep in a clean worktree (`--run --worktree`, tool at an earlier state): 184 of 184 ran, 182 passed, 2 failed, 0 timed out, 43.2 minutes** (the `/cbbd` mutation step alone: 1,398.6 s). The two are items 2 and 4 below.
+- **Last serial sweep, of the exact HEAD pushed (`04aa8f58`, after the fixes): 184 of 184 ran, 183 passed, 1 failed (`deploy#169`, item 4; `[runner: success in run 51449990874]`), 0 timed out, 42.3 minutes.**
+  The 54 runner-only steps: **54 of 54 `success`** in run 51449990874 (at `a6a849c4`, behind HEAD; nothing under `src/**`, `wrangler.toml`, `workers/**` changed between it and HEAD). **16 of those 54 are
   `continue-on-error`: GitHub reports them success over a failure, so their success proves nothing**; the tool says so beside the count.
 
 ## What the tool found (the sweep paid for itself three times)
