@@ -25,3 +25,12 @@ The comparison script is a scratch file, not committed. The committed gates are 
 ## Red zone closed (2026-12-23)
 
 A watcher saved Toledo at Georgia Southern (401874410) at 00:07:07Z, 3rd and 4 at the GASO 20. It is now a golden case, its line written by the pre-rebuild file; old and new code agree on it, whole and cut. 33 events cover 70 of 73 variants; 43 of 43 breaks caught.
+
+## Gates
+
+Every `node|bash|sh scripts/` line in `deploy.yml` and `guards.yml`, run on `c24898f47`: 445 commands, 439 exit 0 on the first pass. 13 other shell lines that name `scripts/` were not run.
+
+- Four need a secret or token this container does not hold (`check-sport-canonicaliser.mjs --live`, `check-queue-partition.mjs --live`, `distribute-relay-secret.sh`, `check-archive-date-keying.mjs`); they exit the same on `origin/main`.
+- `mutate-cbbd-proxy.mjs` ran past the sweep's 600 s limit. Run in four shards on `b7ac7a825`: 433 of 433 caught.
+- `absence-collapse-ratchet.sh` failed once. It read the harness's temporary copies of `src/` (`.mutant-tree-*`): the sweep's limit kills only the shell, so the harness ran on. It passes on a clean tree. `.gitignore` covers those copies, so `git clean -fd` does not remove any a killed harness leaves.
+- On `b7ac7a825`: 141 gates whose source mentions the git file list, `outbox/` or the golden fixture: 0 failed.
