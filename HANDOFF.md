@@ -5,6 +5,7 @@
 **Session doc:** outbox/cc-session-2026-12-23-gio-step2b-relay.md (contract: field-laboratory/docs/GIO-GAMELINE-FIELD-CONTRACT-2026-12-22.md, step 2b)
 
 - **Proven locally:** 10,524 saved events, 0 differences from a second reader; 194 of 194 relay mutations; laboratory parity 227 of 227.
+- **Deploys 51364360553 and 51369687709 failed** on the staged-claim gate (a claim from `0ee67956a` with no verifier). Verifier added as check 22 (`1cac5a810`); session doc, last section.
 - **Not yet at this commit:** deploy and live read (Arbroath v Inverness, `scochamp`, 19:30 UTC; the command is in the session doc).
 
 ## SESSION CLOSE-OUT — 2026-12-23 (owner: "Yes, fix it locally") — previews were filed under the next day. FIXED; push to main approved by the owner ("Yes, merge and push all three"); the deploy and first production row are read after the push

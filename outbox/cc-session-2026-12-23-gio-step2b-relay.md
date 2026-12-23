@@ -17,7 +17,7 @@ Contract: field-laboratory `docs/GIO-GAMELINE-FIELD-CONTRACT-2026-12-22.md`, ste
 - The route run locally on the deployed slates and real ESPN (college football, NBA, Scottish Championship, Premier League; each also with ESPN off): field-tonight's compiled decoder reads all eight and all 10,524 assembled objects, and refuses a broken one.
 - Live verifier: self-test passes, 194 of 194 mutations caught.
 - Laboratory mirror: parity 227 of 227 cases, 128 of 128 mutations.
-- Every plain `node|bash|sh scripts/` line in `deploy.yml` and `guards.yml` except `distribute-relay-secret.sh` (it writes to other repos): 255 of 258 exit 0 in a clean clone. The three: two need `RELAY_SHARED_SECRET`, one requires the folder to be named `field-relay-nba` and passes there. Of the break suites, the eight that name a changed file were run and pass; the others were not run for this change.
+- Gate sweep before the push, **incomplete**: every single-command `node|bash|sh scripts/` line in `deploy.yml` and `guards.yml` except `distribute-relay-secret.sh` (255 of 258 exit 0), and the eight break suites naming a changed file. It left out every step that chains commands, including the staged-claim gate that then failed the deploy (below).
 
 ## What is true of the data
 
@@ -31,3 +31,10 @@ Contract: field-laboratory `docs/GIO-GAMELINE-FIELD-CONTRACT-2026-12-22.md`, ste
 - **Consumers:** field-laboratory `scripts/gio-lib.mjs` mirrors them. field-tonight ignores them. jubilant-bassoon `prototype.html` reads none of them.
 - **Deploy and live read:** not yet, at the time of this commit. Blocked by: the deploy. To read:
   `curl -s 'https://field-relay-nba.jeffunglesbee.workers.dev/v2/gio?sport=scochamp&date=2026-12-23&event=espn:401878501' | node -e 'const g=JSON.parse(require("fs").readFileSync(0,"utf8")); console.assert(g.status&&g.status.detail,"status"); console.log(JSON.stringify({status:g.status,situation:g.situation,scoring:g.scoring,scoreboard:g.scoreboard,leaders:g.competitors.home.teamLeaders,groups:[g.provenance.groups.status,g.provenance.groups.situation,g.provenance.groups.scoring]}))'`
+
+## The deploy was blocked (added after the push)
+
+- Deploy runs 51364360553 (the preview fix, `bbc7d5331`) and 51369687709 (`cbf2a7945`) failed on step 184, "a staged claim names a verifier that exists and runs". No step after it ran, so the Worker was not updated. The same gate was the one failure of Repo guards 51369687719.
+- Cause: `0ee67956a` (the dead-hours recap) committed a live claim in `docs/CC-CMD-2026-07-16-dead-hours-bypass.md` with no verifier.
+- Fix (`1cac5a810`): check 22 of `scripts/verify-staged-items.mjs` is that claim's verifier, and the claim now carries its tag. `scripts/mutate-staged-verdicts-dead-hours-recap.mjs`: 29 of 29 caught. The seven other verdict suites caught every mutation with the check count at 22. No Worker code changed.
+- Gate sweep on `1cac5a810`, every `run` step of both workflows except the 38 that call outside this container: 236 distinct step scripts, 225 exit 0 with four running at once. Of the 11 others, 10 are in the post-deploy `verify` job and need a secret or the network (the confidence-gate one of the 10 passes under the runner's shell flags), and one long probe suite in the `deploy` job hit the 15-minute cap, then exited 0 run alone.
