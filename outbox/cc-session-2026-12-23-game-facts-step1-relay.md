@@ -34,3 +34,15 @@ Every `node|bash|sh scripts/` line in `deploy.yml` and `guards.yml`, run on `c24
 - `mutate-cbbd-proxy.mjs` ran past the sweep's 600 s limit. Run in four shards on `b7ac7a825`: 433 of 433 caught.
 - `absence-collapse-ratchet.sh` failed once. It read the harness's temporary copies of `src/` (`.mutant-tree-*`): the sweep's limit kills only the shell, so the harness ran on. It passes on a clean tree. `.gitignore` covers those copies, so `git clean -fd` does not remove any a killed harness leaves.
 - On `b7ac7a825`: 141 gates whose source mentions the git file list, `outbox/` or the golden fixture: 0 failed.
+
+## Pushed and live (2026-12-23)
+
+The owner answered "Yes" to pushing all 5 relay commits and 3 laboratory commits. Relay `main` `869c44c08` (the bots' records merged in, nothing rewritten); laboratory `7cf6375a`.
+
+- Deploy run 51212792925, Repo guards 51212792860 and Workflow YAML Gate 51212793166: success. Upload at 01:30:33 UTC, version `cd475b5e-5709-4c15-9b3e-857f80d36270`; the deploy gate's failure branch did not run.
+- `prompt_records`, rows from the 01:45 cycle (the first to start after the upload): 12, all with a game line; none contains "undefined", "[object Object]" or "NaN ". Five read by eye show records, a rank, period scores, a live situation, leaders, probables, venue and broadcast. The 4 rows at 01:31 are not counted: their cycle started before the upload.
+- This shows the reader runs in production. That its output equals the old code's rests on the offline comparison above.
+
+## Found, not fixed: the deploy gate cannot detect a failed build
+
+In `deploy.yml`, "Deploy gate": when wrangler reports failure, it looks for `/bsd/r2/read` in the deployed bundle. The previous bundle has that route too (`git show a7abf4945:src/index.js`), so an old bundle passes. No filed task about it was found in the relay's or the laboratory's `docs/`.

@@ -1,11 +1,12 @@
 # FIELD Relay — HANDOFF
 
-## SESSION CLOSE-OUT — 2026-12-23 (both replies the owner forwarded say proceed to step 1; BUILD-ON-A) — the game line's facts are read in one place. BUILT AND COMMITTED LOCALLY, push waits for the owner
+## SESSION CLOSE-OUT — 2026-12-23 (both replies the owner forwarded say proceed to step 1; BUILD-ON-A) — the game line's facts are read in one place. PUSHED AND LIVE (owner: "Yes")
 
 **Session doc:** outbox/cc-session-2026-12-23-game-facts-step1-relay.md (contract: field-laboratory/docs/GIO-GAMELINE-FIELD-CONTRACT-2026-12-22.md, step 1)
 
 - **Added:** `src/game-facts.js` (`scoreboardFacts(ev)`). `src/game-line.js` writes its line from that object and reads nothing else of the event.
 - **Output:** unchanged. No `/v2/gio` change. This is the first of these commits that touches `src/`, so pushing it deploys the Worker.
+- **Pushed:** `main` 869c44c08, deploy run 51212792925, version cd475b5e. 12 of 12 prompts from the first cycle after the upload carry a game line.
 - **Next:** step 2a (`/v2/gio` serves records, rank, short name, round, note, probables).
 
 ## SESSION CLOSE-OUT — 2026-12-22 (owner: "Yes, write the plan into the GIO CC-CMD"; BUILD-ON-A: task 0 built, being unblocked) — every variant of the game line pinned byte for byte. BUILT AND COMMITTED LOCALLY, push held
