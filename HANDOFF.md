@@ -1,5 +1,15 @@
 # FIELD Relay — HANDOFF
 
+## SESSION — 2026-12-23 (owner: "Go with Claudes best recommendations") — the weekly Draw-tab harness is fixed in the client and admitted in the dead-cron baseline until its 12-30 run
+
+**HEAD:** see the commit that carries this entry · **Branch:** main · `docs/dead-cron-baseline.json` and records here; the one-line fix is jubilant-bassoon `0dc8214`. No `src/`, no workflow, no secrets, no credits.
+**Session doc:** outbox/cc-session-2026-12-23-weekly-harness-baseline.md.
+
+- **Found (the 20:02Z daily read):** the dead-cron watch was red on one new decay, the client's `mutation-harnesses-weekly.yml`: its control run read "1 failed" from a smoke row label (`U1 failed`, added by `a8ad9a8b` on 12-09) before smoke's summary line, so the harness stopped at step 4 on each of its last three scheduled runs. Smoke itself was green.
+- **Done:** the client's control line reads the `Results:` summary (`0dc8214`); the dispatched weekly run 51445417416 caught 28 of 28. Commit `5190120` admits the key in the baseline (review_by 2027-01-06), judged red first on the watch's own functions with twelve mutants; the dispatched watch run 51447528745 reads carried 2, NEW 0, overdue 0.
+- **Open, with its unblock (Rule 74):** the entry leaves when the scheduled run of 2026-12-30 concludes `success`; the removal is scheduled for 2026-12-31 13:00Z (`trig_01CytbnEU8ZDCcfyxP4SKHpa`), procedure in the session doc.
+- **Also found:** the client's Desktop Safari audit lost legs to missing macOS runners on `0dc8214`; added to its CC-CMD (`98e61ec`), Task 3 stays the owner's.
+
 ## SESSION — 2026-12-23 (owner: "Yes push all") — goals and red cards name their team; shootout kicks are no longer goals
 
 **Session doc:** outbox/cc-session-2026-12-23-team-side-relay.md
