@@ -20,7 +20,7 @@ The route passed `headers: corsHeaders` in all five of its responses, and nothin
 
 - Contract: `GET /rss-proxy?url=<feed>` passes the upstream status and body through with CORS. `CONTRACTS.md` does not name the route.
 - Consumer: jubilant-bassoon `fetchLeagueRSS` (`src/legacy/field.js`), feeds for nba.com, nhl.com, mlb.com and nfl.com.
-- **STAGED** (verifier: the four feeds read through the deployed relay, and the client's next smoke run). Not yet known: whether each league site answers a request from the Worker. Blocked by: the push. Unblocked when: the owner says yes and the deploy succeeds. Verify: `curl -s -o /dev/null -w "%{http_code}" "https://field-relay-nba.jeffunglesbee.workers.dev/rss-proxy?url=https%3A%2F%2Fwww.nfl.com%2Ffeeds%2Frss%2Fnews.rss"` for each of the four feeds in `LEAGUE_RSS`.
+- **VERIFIED live, with a finding:** Deploy run 51250346358. The route answers with CORS; no `url` gives 400 and `notnfl.com` 403. The four feeds: mlb.com 200 with 25 items; nfl.com 404; nba.com 404; nhl.com 200 with a web page and no items. Client smoke run 51235564126, second attempt: 36 pass, 1 fail (from 4): F03, the nfl.com 404. Not established: whether the three addresses are dead or the sites refuse the Worker.
 
 ## Not explained
 

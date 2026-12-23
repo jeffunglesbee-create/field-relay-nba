@@ -1,19 +1,19 @@
 # FIELD Relay — HANDOFF
 
-## SESSION CLOSE-OUT — 2026-12-23 (owner: "Yes, scope adding Scottish Championship through ESPN") — `scochamp` served on demand. COMMITTED LOCALLY, push held
+## SESSION CLOSE-OUT — 2026-12-23 (owner: "Yes, scope adding Scottish Championship through ESPN") — `scochamp` served on demand. PUSHED, DEPLOYED AND READ LIVE
 
 **Session doc:** outbox/cc-session-2026-12-23-scochamp-relay.md
 
 - **Added:** `scochamp` (ESPN `sco.2`, no BSD), and its name in the backfill classifier, the morning report and the game line. Not archived (undecided in `src/seed-manifest.js`).
-- **STAGED:** the deployed read. Blocked by: the push. Unblocked when: the owner says yes and the deploy succeeds. Kickoff to test against: 2026-12-23 19:30 UTC.
+- **VERIFIED live:** Deploy run 51250346358 succeeded at 05:37 UTC, 2026-12-23. Read on the deployed relay: 12-23 lists Arbroath v Inverness Caledonian Thistle and Ayr United v Greenock Morton; `/v2/gio` for event 401878501 (before kickoff) carries records, venue, 6 leaders and a DraftKings line; the 12-19 final 401878506 reads too. Not yet read: a match in play (kickoff 19:30 UTC).
 
-## SESSION CLOSE-OUT — 2026-12-23 (live check after the step 2a push) — `/rss-proxy` threw on every request since 2026-05-30. FIXED LOCALLY, push held
+## SESSION CLOSE-OUT — 2026-12-23 (live check after the step 2a push) — `/rss-proxy` threw on every request since 2026-05-30. FIXED AND DEPLOYED; three league feeds still do not answer as feeds
 
 **Session doc:** outbox/cc-session-2026-12-23-rss-proxy-relay.md
 
 - **Cause:** the route used `corsHeaders`, which nothing declares; every request answered 500 (`error code: 1101`).
 - **Fixed:** global `CORS`; lookalike hosts refused; an unparsable `url` answers 400. New check `scripts/check-rss-proxy.mjs` in both workflows: 0 of 8 before, 8 of 8 after, 4 of 4 breaks caught.
-- **STAGED:** the deployed read of the four league feeds. Blocked by: the push. Unblocked when: the owner says yes and the deploy succeeds.
+- **VERIFIED live, with a finding:** Deploy run 51250346358. The route answers with CORS; no `url` gives 400 and `notnfl.com` 403. The four feeds: mlb.com 200 with 25 items; nfl.com 404; nba.com 404; nhl.com 200 with a web page and no items. Client smoke run 51235564126, second attempt: 36 pass, 1 fail (from 4): F03, the nfl.com 404. Not established: whether the three addresses are dead or the sites refuse the Worker.
 
 ## SESSION CLOSE-OUT — 2026-12-23 (owner: "Yes, build step 2a locally") — `/v2/gio` serves the scoreboard facts. PUSHED, DEPLOYED AND READ LIVE
 

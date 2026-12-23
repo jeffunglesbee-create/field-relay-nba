@@ -17,6 +17,6 @@ Before the record text was added, the same code passed the `deploy.yml` and `gua
 - Contract: `GET /v2/games?sport=scochamp&date=` and `GET /v2/gio?sport=scochamp&date=&event=`, same shapes as the other soccer leagues. `CONTRACTS.md` names no league list, so it does not change.
 - Consumer: none on a page. jubilant-bassoon `prototype.html` fetches a fixed sport list without it; field-tonight has no case for it. The consumer is the live read for GIO step 2b.
 - Run locally through the whole Worker against real ESPN: both routes served the 12-23 fixture and a 12-19 final.
-- **STAGED** (verifier: the two routes read on the deployed relay). Blocked by: the push. Unblocked when: the owner says yes and the deploy succeeds. Verify: `curl -s "https://field-relay-nba.jeffunglesbee.workers.dev/v2/games?sport=scochamp&date=2026-12-23"` lists Arbroath.
+- **VERIFIED live:** Deploy run 51250346358 succeeded at 05:37 UTC, 2026-12-23. Read on the deployed relay: 12-23 lists Arbroath v Inverness Caledonian Thistle and Ayr United v Greenock Morton; `/v2/gio` for event 401878501 (before kickoff) carries records, venue, 6 leaders and a DraftKings line; the 12-19 final 401878506 reads too. Not yet read: a match in play (kickoff 19:30 UTC).
 - Not yet known: what ESPN sends for this competition while a match is in play.
 - Not included: live push (`ambient-do.js`, `game-do.js`), as for the other lower leagues; odds polling; archive rows and briefs.
