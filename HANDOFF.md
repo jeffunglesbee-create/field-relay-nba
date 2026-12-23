@@ -1,6 +1,6 @@
 # FIELD Relay — HANDOFF
 
-## SESSION CLOSE-OUT — 2026-12-23 (owner: "Yes, fix it locally") — previews were filed under the next day. FIXED LOCALLY, NOT PUSHED, NOT DEPLOYED
+## SESSION CLOSE-OUT — 2026-12-23 (owner: "Yes, fix it locally") — previews were filed under the next day. FIXED; push to main approved by the owner ("Yes, merge and push all three"); the deploy and first production row are read after the push
 
 **Session doc:** outbox/cc-session-2026-12-23-preview-date-relay.md
 
