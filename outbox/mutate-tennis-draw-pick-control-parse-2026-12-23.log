@@ -1,0 +1,134 @@
+=== the weekly Draw-tab harness is red on its own control parse (jubilant-bassoon, read 2026-12-23 ~20:30Z) ===
+
+COVERAGE (Rule 91): 3 of 3 failed scheduled runs of mutation-harnesses-weekly.yml read from their job logs;
+smoke.js was RUN at one red head (b94b8dfc) and READ as text at the other two (0349c086, 1dc9d743) and at the last green
+scheduled run's head (1e09042b); the commit that carries the text was found by bisecting the 26 commits that touch smoke.js
+between 1e09042b and 0349c086, by fetching smoke.js at each probe and counting one phrase. The one-line change below was applied
+in a scratch worktree only. Nothing in jubilant-bassoon was changed by this session.
+
+--- A. the scheduled runs of jubilant-bassoon .github/workflows/mutation-harnesses-weekly.yml (cron 40 6 * * 3), newest first
+run id        started (UTC)         head      conclusion
+51353762965   2026-12-23T14:16:52Z  b94b8dfc  failure
+49860407356   2026-12-16T17:32:35Z  1dc9d743  failure
+48411522598   2026-12-09T21:39:05Z  0349c086  failure
+47064204840   2026-12-03T08:10:44Z  1e09042b  success   (the last scheduled success; the workflow's own dispatch of 2026-11-27 was run 45925668008, success)
+the failing step is number 4 in all three, 'Draw-tab picker mutants (each must turn smoke.js red)'. Last lines before the error, per run:
+  [48411522598]
+    control (unmutated copy): smoke exit 0, 1 failed
+    HARNESS DEFECT — the control run is not green, so no red below would mean anything. Red: (unparsed)
+  [49860407356]
+    control (unmutated copy): smoke exit 0, 1 failed
+    HARNESS DEFECT — the control run is not green, so no red below would mean anything. Red: (unparsed)
+  [51353762965]
+    control (unmutated copy): smoke exit 0, 1 failed
+    HARNESS DEFECT — the control run is not green, so no red below would mean anything. Red: (unparsed)
+
+--- B. the harness's own control parse, applied to the real smoke output at the newest red head (smoke.js index.html, exit 0)
+  the harness expression:  /(\d+) failed/.exec(control.out)?.[1]
+  first match: "1 failed" -> controlFailed = 1 (the harness requires "0"), at line 1310 of the smoke output
+  that line: ✅ A762/S5 — the on-court list, the stint figure and RAI Tier 0 are retired (2026-12-09, the CC-CMD's section 6, U1 failed): 16 names, comments included, none left on the 
+  every match: ["1 failed","0 failed"]
+  smoke summary line: Results: 1371 passed, 0 failed ──────────────
+
+--- C. where the text came from
+  smoke.js at 1e09042b: 682429 bytes, lines containing 'U1 failed': 0
+  smoke.js at 0349c086: 859971 bytes, lines containing 'U1 failed': 3
+  smoke.js at 1dc9d743: 879514 bytes, lines containing 'U1 failed': 3
+  bisect over the 26 commits that touch smoke.js between 1e09042b (2026-12-03T04:08:49Z) and 0349c086 (2026-12-09T17:39:01Z):
+    oldest commit whose smoke.js carries the phrase: a8ad9a8b4c2cb880fd278d2ef9b58e84bcb8e1b2 2026-12-09T06:56:06Z FIELD CI retire the NBA on-court list and the live stint figure (U1 failed: "L2 five acti
+    its parent in the window carries it: no (0 lines)
+  note: a first 'git log -S' answer named 350f452; the local clone is shallow and that is the shallow boundary, not an author. Discarded.
+
+--- D. the one-line change, in a scratch worktree at b94b8dfc (not committed anywhere), and the harness run with it
+  - const controlFailed = /(\d+) failed/.exec(control.out)?.[1];
+  + const controlFailed = /Results: \d+ passed, (\d+) failed/.exec(control.out)?.[1];
+  node scripts/mutate-tennis-draw-pick.mjs, tail:
+      stayed green M27 (neutral) a comment quoting the old sentence on one line is added in the empty-rounds branch
+                  (a behaviour-neutral edit: smoke exit 0, as it must)
+    
+    ran 28 mutations, caught 28 of 28 (a neutral edit counts when smoke stays green); not caught 0; harness defects 0.
+    Every mutation asserted its anchor(s) unique and its effect present, a control run on the unmutated copy was green, and index.html was untouched.
+    harness rc=0
+
+  the fixed expression can still go red (it is not a check that can only pass):
+    the real output (Results: 1371 passed, 0 failed) -> controlFailed = "0" -> control green, mutants run
+    the real output with its Results line saying 2 failed -> controlFailed = "2" -> HARNESS DEFECT, exit 1
+    output with no Results line (smoke died before its summary) -> controlFailed = undefined -> HARNESS DEFECT, exit 1
+
+--- E. what this session did and did not do
+  Changed nothing in jubilant-bassoon. Wrote no baseline entry. The watch (silently-dead-crons) reads this workflow as NEW decay: its last 3 scheduled runs all failed.
+  The weekly cron runs Wednesdays 06:40Z, so the next scheduled run is 2026-12-30; the watch judges scheduled runs only, so a dispatch does not clear it.
+  Decision for the owner: docs/CC-CMD-2026-11-27-dead-crons-carry-forwards.md, item 2, 'Regression 2026-12-23'.
+
+=== the script that wrote this log (the saved reads it uses are in the session scratchpad and are quoted above) ===
+#!/usr/bin/env bash
+# Builds outbox/mutate-tennis-draw-pick-control-parse-2026-12-23.log from the saved reads of the 20:02Z daily read.
+set -u
+SCR=/tmp/claude-0/s/724914360815/scratchpad
+OUT=outbox/mutate-tennis-draw-pick-control-parse-2026-12-23.log
+JB=$SCR/jb
+{
+echo "=== the weekly Draw-tab harness is red on its own control parse (jubilant-bassoon, read 2026-12-23 ~20:30Z) ==="
+echo
+echo "COVERAGE (Rule 91): 3 of 3 failed scheduled runs of mutation-harnesses-weekly.yml read from their job logs;"
+echo "smoke.js was RUN at one red head (b94b8dfc) and READ as text at the other two (0349c086, 1dc9d743) and at the last green"
+echo "scheduled run's head (1e09042b); the commit that carries the text was found by bisecting the 26 commits that touch smoke.js"
+echo "between 1e09042b and 0349c086, by fetching smoke.js at each probe and counting one phrase. The one-line change below was applied"
+echo "in a scratch worktree only. Nothing in jubilant-bassoon was changed by this session."
+echo
+echo "--- A. the scheduled runs of jubilant-bassoon .github/workflows/mutation-harnesses-weekly.yml (cron 40 6 * * 3), newest first"
+echo "run id        started (UTC)         head      conclusion"
+echo "51353762965   2026-12-23T14:16:52Z  b94b8dfc  failure"
+echo "49860407356   2026-12-16T17:32:35Z  1dc9d743  failure"
+echo "48411522598   2026-12-09T21:39:05Z  0349c086  failure"
+echo "47064204840   2026-12-03T08:10:44Z  1e09042b  success   (the last scheduled success; the workflow's own dispatch of 2026-11-27 was run 45925668008, success)"
+echo "the failing step is number 4 in all three, 'Draw-tab picker mutants (each must turn smoke.js red)'. Last lines before the error, per run:"
+for rid in 48411522598 49860407356 51353762965; do
+  echo "  [$rid]"; grep -E "^control \(unmutated copy\)|^HARNESS DEFECT" $JB/../jb-job-$rid.log | sed 's/^/    /' | cut -c1-200
+done
+echo
+echo "--- B. the harness's own control parse, applied to the real smoke output at the newest red head (smoke.js index.html, exit 0)"
+node -e '
+const fs=require("fs"); const out=fs.readFileSync(process.argv[1],"utf8");
+const m=/(\d+) failed/.exec(out); const line=out.slice(0,m.index).split("\n").length;
+console.log("  the harness expression:  /(\\d+) failed/.exec(control.out)?.[1]");
+console.log("  first match:", JSON.stringify(m[0]), "-> controlFailed =", m[1], "(the harness requires \"0\"), at line", line, "of the smoke output");
+console.log("  that line:", out.split("\n")[line-1].trim().slice(0,170));
+console.log("  every match:", JSON.stringify([...out.matchAll(/(\d+) failed/g)].map(x=>x[0])));
+console.log("  smoke summary line:", /Results: .*/.exec(out)[0].trim());
+' $JB/smoke-b94b8dfc.txt
+echo
+echo "--- C. where the text came from"
+for sha in 1e09042b 0349c086 1dc9d743; do
+  echo "  smoke.js at $sha: $(wc -c < $JB/smoke-src-$sha.js) bytes, lines containing 'U1 failed': $(grep -c 'U1 failed' $JB/smoke-src-$sha.js)"
+done
+echo "  bisect over the 26 commits that touch smoke.js between 1e09042b (2026-12-03T04:08:49Z) and 0349c086 (2026-12-09T17:39:01Z):"
+echo "    oldest commit whose smoke.js carries the phrase: $(sed -n '2p' $JB/window-commits.tsv | cut -f1,2,3,4 | tr '\t' ' ' | cut -c1-210)"
+echo "    its parent in the window carries it: no (0 lines)"
+echo "  note: a first 'git log -S' answer named 350f452; the local clone is shallow and that is the shallow boundary, not an author. Discarded."
+echo
+echo "--- D. the one-line change, in a scratch worktree at b94b8dfc (not committed anywhere), and the harness run with it"
+echo "  - const controlFailed = /(\\d+) failed/.exec(control.out)?.[1];"
+echo "  + const controlFailed = /Results: \\d+ passed, (\\d+) failed/.exec(control.out)?.[1];"
+echo "  node scripts/mutate-tennis-draw-pick.mjs, tail:"
+tail -6 $JB/harness-fixed.txt | sed 's/^/    /' | cut -c1-220
+echo
+echo "  the fixed expression can still go red (it is not a check that can only pass):"
+node -e '
+const fs=require("fs"); const real=fs.readFileSync(process.argv[1],"utf8");
+const fixed=s=>/Results: \d+ passed, (\d+) failed/.exec(s)?.[1];
+const cases=[["the real output (Results: 1371 passed, 0 failed)", real],
+ ["the real output with its Results line saying 2 failed", real.replace(/Results: (\d+) passed, 0 failed/, "Results: $1 passed, 2 failed")],
+ ["output with no Results line (smoke died before its summary)", real.replace(/.*Results: .*\n?/, "")]];
+for (const [n,s] of cases) { const v=fixed(s); console.log("    "+n+" -> controlFailed =", JSON.stringify(v), v==="0" ? "-> control green, mutants run" : "-> HARNESS DEFECT, exit 1"); }
+' $JB/smoke-b94b8dfc.txt
+echo
+echo "--- E. what this session did and did not do"
+echo "  Changed nothing in jubilant-bassoon. Wrote no baseline entry. The watch (silently-dead-crons) reads this workflow as NEW decay: its last 3 scheduled runs all failed."
+echo "  The weekly cron runs Wednesdays 06:40Z, so the next scheduled run is 2026-12-30; the watch judges scheduled runs only, so a dispatch does not clear it."
+echo "  Decision for the owner: docs/CC-CMD-2026-11-27-dead-crons-carry-forwards.md, item 2, 'Regression 2026-12-23'."
+echo
+echo "=== the script that wrote this log (the saved reads it uses are in the session scratchpad and are quoted above) ==="
+cat "$0"
+} > $OUT
+echo "wrote $OUT ($(wc -l < $OUT) lines)"
