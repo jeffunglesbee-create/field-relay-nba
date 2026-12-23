@@ -30,7 +30,7 @@ const M = [
   ['V14 the capture workflow gets its schedule back', CAP, 'on:\n  workflow_dispatch:\n', "on:\n  workflow_dispatch:\n  schedule:\n    - cron: '15 1,3 * * *'\n", 'a schedule that outlives its purpose spends runs for nothing'],
   ['V12 a game that is not in play counts', V, 'if (!L || !NHL_IN_PLAY.includes(L.gameState)) continue', 'if (!L) continue', 'a finished game is read as one in play'],
   // the executor
-  ['E1 the check count is not raised', X, 'const EXPECTED_CHECKS = 21;', 'const EXPECTED_CHECKS = 20;', 'all_passed can be true with check 21 unaccounted for'],
+  ['E1 the check count is not raised', X, 'const EXPECTED_CHECKS = 22;', 'const EXPECTED_CHECKS = 21;', 'all_passed can be true with check 22 unaccounted for'],
   ['E2 a failed read is PASS', X, "status: `PENDING — could not read: ${String(e.message || e).slice(0, 120)}`,\n    });\n}\n// ── end of check 21 ──", "status: `PASS — could not read: ${String(e.message || e).slice(0, 120)}`,\n    });\n}\n// ── end of check 21 ──", 'a read that failed reads as verified'],
   ['E3 the verdict is bypassed', X, 'status: nhlGioLiveShape(p),', "status: 'PASS',", 'the manifest says PASS whatever is on file'],
   ['E4 the guard is not read', X, "readFileSync('scripts/check-gio-v1.mjs', 'utf8')", "''", 'a capture is declared asserted without looking at the guard'],

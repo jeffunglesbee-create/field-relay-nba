@@ -30,6 +30,8 @@
 // Two copies free to disagree is the divergence CONTRACTS.md exists to prevent.
 
 /// Check 1 — closing_odds.captured_at must be after opening_odds.captured_at.
+import { RECAP_DEAD_HOURS_MIN_AGE_MIN } from '../src/yesterday-recap.js'
+
 export const closingAfterOpening = ({ rows, sequenced }) =>
   rows === 0 ? 'PENDING — no game has been priced since the fix'
   : sequenced === rows ? 'PASS'
@@ -688,6 +690,44 @@ export const nhlGioLiveShape = ({ artifacts, liveGames, readable, liveFile, guar
 // A capture holding games in play that the adapter reads nothing from. The verdict that called this PASS (or PENDING) would hide the one finding this item exists to surface.
 nhlGioLiveShape.mustFailOn = { artifacts: 2, liveGames: 2, readable: 0, liveFile: 'fixture-nhl-gio-native-20261216T010000Z.json', guardNamesIt: true }
 
+/// Check 22 — a late NBA final no client held has its recap written before 10:00 UTC, by the dead-hours ask (docs/CC-CMD-2026-07-16-dead-hours-bypass.md, addendum 2026-12-23).
+// WHY THIS EXISTS: the ask was built and could not be observed: it needs a deploy and a night with such a final. The claim was committed with no verifier and failed the staged-claim gate on the
+// deploy of 2026-12-23 (run 51364360553), so this is its executor.
+// WHAT IT JUDGES: NBA finals stamped finalized_at after DEAD_HOURS_RECAP_SINCE, between 03:00:00 and 09:29:59 UTC, on a day whose 10:00 UTC has passed. The dead hours end at 10:00 (src/index.js
+// isLiveHours) and the ask waits RECAP_DEAD_HOURS_MIN_AGE_MIN on a 15-minute cron, so a final stamped later than 09:30 can be asked for by the 10:00 tick alone and proves nothing.
+// SINCE is the first dead hours after the 2026-12-23 deploys; a final before it was asked for by the 10:00 tick only (the two of 2026-12-23 were written at 10:00:52 and 10:00:56).
+// EACH FINAL IS ONE OF: held (its recap came within the minimum age: GameDO or a client held the game), inWindow (the completion trigger wrote it after that age and before 10:00), late (the
+// completion trigger wrote it at or after 10:00: the miss this exists to catch), unjudged (no row, or a row another writer made later: a recap the quality chain refused is not this claim's).
+export const DEAD_HOURS_RECAP_SINCE = '2026-12-24 03:00:00'
+export const DEAD_HOURS_RECAP_BAND = ['03:00:00', '09:30:00']
+export const deadHoursRecapPayload = (rows, nowMs) => {
+  const ms = (s) => Date.parse(`${String(s).replace(' ', 'T')}Z`)
+  const [from, to] = DEAD_HOURS_RECAP_BAND
+  const out = { finals: 0, held: 0, inWindow: 0, late: 0, unjudged: 0, games: [] }
+  for (const r of rows) {
+    const stamp = String(r.finalized_at), time = stamp.slice(11)
+    const final = ms(stamp), ten = ms(`${stamp.slice(0, 10)} 10:00:00`)
+    if (!(stamp > DEAD_HOURS_RECAP_SINCE && time >= from && time < to && nowMs >= ten)) continue
+    const made = r.created_at == null ? NaN : ms(r.created_at)
+    const trigger = r.source === 'completion-trigger'
+    const kind = made < final + RECAP_DEAD_HOURS_MIN_AGE_MIN * 60000 ? 'held' : trigger && made < ten ? 'inWindow' : trigger && made >= ten ? 'late' : 'unjudged'
+    out.finals++
+    out[kind]++
+    out.games.push({ id: r.id, finalized_at: stamp, created_at: r.created_at ?? null, source: r.source ?? null, kind })
+  }
+  return out
+}
+export const deadHoursRecap = ({ finals, held, inWindow, late, unjudged }) => {
+  if (![finals, held, inWindow, late, unjudged].every((n) => Number.isSafeInteger(n) && n >= 0) || held + inWindow + late + unjudged !== finals)
+    return `FAIL — the dead-hours recap counts do not add up (finals ${finals}, held ${held}, inWindow ${inWindow}, late ${late}, unjudged ${unjudged}), so nothing is judged`
+  return late > 0 ? `FAIL — ${late} of ${finals} late NBA final(s) had the recap written by the completion trigger at or after 10:00 UTC: the dead-hours ask did not make it`
+    : inWindow > 0 ? `PASS — ${inWindow} of ${finals} late NBA final(s) had the recap written at least ${RECAP_DEAD_HOURS_MIN_AGE_MIN} minutes after the final and before 10:00 UTC`
+    : finals === 0 ? `PENDING — no NBA final has been stamped 03:00-09:29 UTC since ${DEAD_HOURS_RECAP_SINCE} on a day whose 10:00 UTC has passed`
+    : `PENDING — ${finals} late final(s) read: ${held} had the recap within ${RECAP_DEAD_HOURS_MIN_AGE_MIN} minutes (held) and ${unjudged} have no completion-trigger row to judge`
+}
+// Two late finals whose recaps both waited for the 10:00 tick: the state the claim exists to end.
+deadHoursRecap.mustFailOn = { finals: 2, held: 0, inWindow: 0, late: 2, unjudged: 0 }
+
 export const VERDICTS = {
   closing_after_opening: closingAfterOpening,
   soccer_opening_coverage: soccerOpeningCoverage,
@@ -710,4 +750,5 @@ export const VERDICTS = {
   nba_oncourt_thresholds: nbaOncourtTerminal,
   fifa_rankings_resolve: fifaRankingsAnswers,
   nhl_gio_live_shape: nhlGioLiveShape,
+  dead_hours_recap_catchup: deadHoursRecap,
 }

@@ -46,7 +46,8 @@ import { closingAfterOpening, soccerOpeningCoverage,
          threadNotesCleanup, d1WriteProvenance, aflRoundInSeason, aflFinalsTip, aflRegularTip, squiggleContactSet, squiggleContactStateOf, aflapiContactSet, aflapiContactStateOf, uefaHistoryWritten, UEFA_HISTORY_WINDOWS,
          oddsBudgetCharging, vendorWatchWindowAligned, vendorWatchPayload, vendorWatchLogFiles,
          cflAbortRepeatLosesNothing, cflAbortRepeatPayload, cflAbortArtifactFiles, deployCommitResults, cfbSeederNote, CFB_NOTE_LABELLED_DAYS, lateDeficitServed, LATE_DEFICIT_SPORTS,
-         nbaOncourtThresholds, nbaOncourtTerminal, nbaOncourtRetirable, summarizeServedPage, nbaLivePayload, nbaLiveLogFiles, NBA_LIVE_LOGS_FROM, fifaRankingsAnswers, nhlGioLiveShape, nhlGioLivePayload, nhlGioNativeFiles } from './staged-verdicts.mjs';
+         nbaOncourtThresholds, nbaOncourtTerminal, nbaOncourtRetirable, summarizeServedPage, nbaLivePayload, nbaLiveLogFiles, NBA_LIVE_LOGS_FROM, fifaRankingsAnswers, nhlGioLiveShape, nhlGioLivePayload, nhlGioNativeFiles,
+         DEAD_HOURS_RECAP_SINCE, deadHoursRecapPayload, deadHoursRecap } from './staged-verdicts.mjs';
 import { extractNhlNative } from '../src/gio-nhl.js';
 
 const RELAY = 'https://field-relay-nba.jeffunglesbee.workers.dev';
@@ -145,7 +146,7 @@ async function d1(sql, params = []) {
     return j.results || [];
 }
 
-const EXPECTED_CHECKS = 21;
+const EXPECTED_CHECKS = 22;
 const m = { probed_at: new Date().toISOString(), query_ok: false, checks: [], error: null };
 const add = (c) => m.checks.push(c);
 
@@ -1133,6 +1134,37 @@ try {
     });
 }
 // ── end of check 21 ──
+
+// ── Check 22: a late NBA final no client held has its recap before 10:00 UTC (docs/CC-CMD-2026-07-16-dead-hours-bypass.md, addendum 2026-12-23) ──
+// One SELECT over both game tables, the two the dead-hours ask reads (src/yesterday-recap.js recapCandidatesFromArchive), joined to the recap row by its id. The payload builder decides which finals
+// can testify and the verdict reads the counts; both are in scripts/staged-verdicts.mjs, where each says why.
+try {
+    const rows = await d1(
+        `SELECT g.espn_event_id AS id, g.finalized_at, b.created_at, b.source `
+        + `FROM (SELECT espn_event_id, finalized_at, sport FROM regular_season_games UNION ALL SELECT espn_event_id, finalized_at, sport FROM postseason_games) g `
+        + `LEFT JOIN briefs b ON b.id = 'game_recap_nba_' || g.espn_event_id `
+        + `WHERE g.sport = ?1 AND g.finalized_at > ?2 ORDER BY g.finalized_at DESC LIMIT 200`,
+        ['NBA', DEAD_HOURS_RECAP_SINCE],
+    );
+    const p = deadHoursRecapPayload(rows, Date.now());
+    add({
+        id: 'dead_hours_recap_catchup',
+        what: 'a late NBA final no client held has its recap written before 10:00 UTC, by the dead-hours ask',
+        qualifying_rows: p.inWindow + p.late,
+        finals: p.finals, held: p.held, inWindow: p.inWindow, late: p.late, unjudged: p.unjudged,
+        games: p.games.slice(0, 20),
+        coverage: `${rows.length} NBA row(s) with finalized_at after ${DEAD_HOURS_RECAP_SINCE} read from both game tables (newest 200); the ${p.finals} stamped 03:00-09:29 UTC on a day whose 10:00 UTC has passed are judged`,
+        status: deadHoursRecap(p),
+    });
+} catch (e) {
+    add({
+        id: 'dead_hours_recap_catchup',
+        what: 'a late NBA final no client held has its recap written before 10:00 UTC, by the dead-hours ask',
+        qualifying_rows: 0,
+        status: `PENDING — could not read: ${String(e.message || e).slice(0, 120)}`,
+    });
+}
+// ── end of check 22 ──
 
 m.summary = m.checks.map(c => `${c.id}: ${c.status}`);
 // Named, not a literal. This was `=== 3` and would have silently reported

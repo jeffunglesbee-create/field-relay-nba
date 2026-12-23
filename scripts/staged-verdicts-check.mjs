@@ -95,6 +95,7 @@ const CAN_PASS = {
   late_deficit_served_live: { led: 2, ledNoStats: 2, ledNoStatsMissing: 0, lateDeficit: 2 },
   nba_oncourt_thresholds: { logsOnFile: 2, logsUsable: 2, incomplete: [], malformed: [], readings: 14, read: 14, inPlay: 14, logsAllReadable: true, teamReadings: 28, active5: 28, replayMatch: 28 },
   fifa_rankings_resolve: { http: 200, ok: true, rank: 1 },
+  dead_hours_recap_catchup: { finals: 2, held: 0, inWindow: 2, late: 0, unjudged: 0 },
   nhl_gio_live_shape: { artifacts: 3, liveGames: 2, readable: 2, liveFile: 'fixture-nhl-gio-native-20261216T010000Z.json', guardNamesIt: true },
   d1_write_provenance: { everEntries: 9, controlEntries: 3, dashEntries: 1, windowHours: 48, gameDaysInWindow: 2, controlAttempted: true },
 }
@@ -373,7 +374,7 @@ for (const [id, countKey] of [['afl_finals_tip_in_season', 'finalsInWindow'], ['
   const src = _readFileSync('scripts/verify-staged-items.mjs', 'utf8')
   const i0 = src.indexOf('// ── Check 17'), j0 = src.indexOf('// ── Check 18')
   check('cfb_seeder_note: the executor block is found', i0 > 0 && j0 > i0, `markers ${i0} ${j0}`)
-  check('cfb_seeder_note: the executor says how many checks there are (21)', /const EXPECTED_CHECKS = 21;/.test(src), '')
+  check('cfb_seeder_note: the executor says how many checks there are (22)', /const EXPECTED_CHECKS = 22;/.test(src), '')
   const baseline = /const T_CFB_NOTE_DEPLOY\s*=\s*'([^']+)'/.exec(src)?.[1]
   check('cfb_seeder_note: the baseline is the completion time of deploy run 47180009690, the first deploy carrying commit 9c7b4d1 (2026-12-03 19:31:56)', baseline === '2026-12-03 19:31:56', String(baseline))
   const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor
@@ -431,7 +432,7 @@ for (const [id, countKey] of [['afl_finals_tip_in_season', 'finalsInWindow'], ['
   const src = _readFileSync('scripts/verify-staged-items.mjs', 'utf8')
   const i0 = src.indexOf('// ── Check 18'), j0 = src.indexOf('// ── Check 19')
   check('late_deficit_served_live: the executor block is found, after check 17 and before check 19', i0 > src.indexOf('// ── Check 17') && j0 > i0, `markers ${i0} ${j0}`)
-  check('late_deficit_served_live: the executor says how many checks there are (21)', /const EXPECTED_CHECKS = 21;/.test(src), '')
+  check('late_deficit_served_live: the executor says how many checks there are (22)', /const EXPECTED_CHECKS = 22;/.test(src), '')
   const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor
   const runBlock = async (get) => {
     const checks = []
@@ -652,7 +653,7 @@ for (const [id, countKey] of [['afl_finals_tip_in_season', 'finalsInWindow'], ['
   const src = _readFileSync('scripts/verify-staged-items.mjs', 'utf8')
   const i0 = src.indexOf('// ── Check 19'), j0 = src.indexOf('// ── Check 20')
   check('nba_oncourt_thresholds executor: the block is found, after check 18 and before the summary', i0 > src.indexOf('// ── Check 18') && j0 > i0, `markers ${i0} ${j0}`)
-  check('nba_oncourt_thresholds executor: the executor says how many checks there are (21)', /const EXPECTED_CHECKS = 21;/.test(src), '')
+  check('nba_oncourt_thresholds executor: the executor says how many checks there are (22)', /const EXPECTED_CHECKS = 22;/.test(src), '')
   check('nba_oncourt_thresholds executor: the laboratory is read from LAB_DIR, which defaults to lab (the path the workflow checks it out to)', /const LAB_DIR = process\.env\.LAB_DIR \|\| 'lab';/.test(src), '')
   check('nba_oncourt_thresholds executor: the block only reads (no write, append or remove)', i0 > 0 && !/writeFileSync|appendFileSync|rmSync|unlinkSync|renameSync/.test(src.slice(i0, j0)), '')
   // THE NAMES THE BLOCK USES MUST BE THE VERIFIER'S OWN. The block below runs with its dependencies handed in by name, so a name missing from the verifier's import line would not show in those runs: on the runner it
@@ -785,7 +786,7 @@ for (const [id, countKey] of [['afl_finals_tip_in_season', 'finalsInWindow'], ['
   const src = _readFileSync('scripts/verify-staged-items.mjs', 'utf8')
   const i0 = src.indexOf('// ── Check 20'), j0 = src.indexOf('// ── Check 21')
   check('fifa_rankings_resolve: the executor block is found, after check 19 and before check 21', i0 > src.indexOf('// ── Check 19') && j0 > i0, `markers ${i0} ${j0}`)
-  check('fifa_rankings_resolve: the executor says how many checks there are (21)', /const EXPECTED_CHECKS = 21;/.test(src), '')
+  check('fifa_rankings_resolve: the executor says how many checks there are (22)', /const EXPECTED_CHECKS = 22;/.test(src), '')
   const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor
   const RELAY_T = 'https://relay.test', UA_T = 'ua-test'
   const runBlock = async (fetchImpl) => {
@@ -862,7 +863,7 @@ for (const [id, countKey] of [['afl_finals_tip_in_season', 'finalsInWindow'], ['
   const src = _readFileSync('scripts/verify-staged-items.mjs', 'utf8')
   const i0 = src.indexOf('// ── Check 21'), j0 = src.indexOf('// ── end of check 21 ──')
   check('nhl_gio_live_shape: the executor block is found, after check 20 and before the summary', i0 > src.indexOf('// ── Check 20') && j0 > i0 && j0 < src.indexOf('m.summary = '), `markers ${i0} ${j0}`)
-  check('nhl_gio_live_shape: the executor says how many checks there are (21)', /const EXPECTED_CHECKS = 21;/.test(src), '')
+  check('nhl_gio_live_shape: the executor says how many checks there are (22)', /const EXPECTED_CHECKS = 22;/.test(src), '')
   const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor
   const runBlock = async ({ names, files, guard }) => {
     const checks = [], read = [], dirs = []
@@ -892,6 +893,81 @@ for (const [id, countKey] of [['afl_finals_tip_in_season', 'finalsInWindow'], ['
   const doc = _readFileSync('docs/CC-CMD-2026-12-14-v2-gio-route.md', 'utf8')
   check('nhl_gio_live_shape claim: the STAGED in-play shape carries the tag that resolves to this id', /\*\*STAGED\*\* \(verifier: nhl_gio_live_shape @ relay\/staged-verification\.yml\)/.test(doc), '')
   check('nhl_gio_live_shape workflow: deploy.yml runs this verdict\'s mutation script (a guard nobody runs catches nothing)', _readFileSync('.github/workflows/deploy.yml', 'utf8').includes('node scripts/mutate-staged-verdicts-nhl-live-shape.mjs'), '')
+}
+
+// ── dead_hours_recap_catchup: which finals can testify, each state the verdict can reach, and the executor block itself ──
+{
+  const ID = 'dead_hours_recap_catchup'
+  const sv = await import('./staged-verdicts.mjs')
+  const v = VERDICTS[ID] ?? (() => 'NOT REGISTERED')
+  const build = sv.deadHoursRecapPayload
+  const NOW = Date.parse('2026-12-26T12:00:00Z')
+  const row = (id, finalized_at, created_at, source = 'completion-trigger') => ({ id, finalized_at, created_at, source })
+  const one = (r, now = NOW) => { const p = build([r], now); return p.finals === 0 ? 'out' : p.games[0].kind }
+  check(`${ID}: the claim judges finals after the first dead hours that follow the deploy`, sv.DEAD_HOURS_RECAP_SINCE === '2026-12-24 03:00:00', String(sv.DEAD_HOURS_RECAP_SINCE))
+  check(`${ID}: the band is 03:00 to 09:30 UTC`, JSON.stringify(sv.DEAD_HOURS_RECAP_BAND) === JSON.stringify(['03:00:00', '09:30:00']), JSON.stringify(sv.DEAD_HOURS_RECAP_BAND))
+  const cases = [
+    ['a recap the trigger wrote 15 minutes after a late final is inWindow', row('a', '2026-12-24 05:30:00', '2026-12-24 05:45:00'), 'inWindow'],
+    ['exactly ten minutes after the final is inWindow, not held', row('b', '2026-12-24 05:30:00', '2026-12-24 05:40:00'), 'inWindow'],
+    ['a second short of ten minutes is held', row('c', '2026-12-24 05:30:00', '2026-12-24 05:39:59'), 'held'],
+    ['a capture a client made before the final was stamped is held', row('d', '2026-12-24 05:30:00', '2026-12-24 05:00:00', 'kv_capture'), 'held'],
+    ['09:59:59 is inWindow', row('e', '2026-12-24 06:00:00', '2026-12-24 09:59:59'), 'inWindow'],
+    ['10:00:00 on the dot is late', row('f', '2026-12-24 06:00:00', '2026-12-24 10:00:00'), 'late'],
+    ['the 10:00 tick is late', row('g', '2026-12-24 06:15:25', '2026-12-24 10:00:56'), 'late'],
+    ['a final with no recap row is unjudged', row('h', '2026-12-24 05:00:00', null, null), 'unjudged'],
+    ['a row a client made after ten minutes is unjudged', row('i', '2026-12-24 05:00:00', '2026-12-24 05:30:00', 'kv_capture'), 'unjudged'],
+    ['a row another writer made at 11:00 is unjudged, not late', row('j', '2026-12-24 05:00:00', '2026-12-24 11:00:00', 'cron'), 'unjudged'],
+    ['a final stamped 03:00:00 on a later day is judged', row('k', '2026-12-25 03:00:00', '2026-12-25 03:15:00'), 'inWindow'],
+    ['a final stamped 09:29:59 is judged', row('l', '2026-12-24 09:29:59', '2026-12-24 09:45:00'), 'inWindow'],
+    ['a final stamped 09:30:00 cannot testify', row('m', '2026-12-24 09:30:00', '2026-12-24 10:00:50'), 'out'],
+    ['a final stamped 02:59:59 cannot testify', row('n', '2026-12-25 02:59:59', '2026-12-25 10:00:50'), 'out'],
+    ['a final from before the deploy cannot testify', row('o', '2026-12-23 06:15:25', '2026-12-23 10:00:56'), 'out'],
+    ['the SINCE instant itself cannot testify', row('p', '2026-12-24 03:00:00', '2026-12-24 10:00:50'), 'out'],
+  ]
+  for (const [name, r, want] of cases) check(`${ID} payload: ${name}`, one(r) === want, `got ${one(r)}`)
+  const open = row('q', '2026-12-24 05:00:00', '2026-12-24 05:15:00')
+  check(`${ID} payload: a day whose 10:00 UTC has not passed is not judged yet`, one(open, Date.parse('2026-12-24T09:59:59Z')) === 'out' && one(open, Date.parse('2026-12-24T10:00:00Z')) === 'inWindow', `${one(open, Date.parse('2026-12-24T09:59:59Z'))} then ${one(open, Date.parse('2026-12-24T10:00:00Z'))}`)
+  const mixed = build(cases.map((c) => c[1]), NOW)
+  check(`${ID} payload: the counts add up to the finals judged and each game is named with its kind`,
+    mixed.finals === 12 && mixed.inWindow === 5 && mixed.held === 2 && mixed.late === 2 && mixed.unjudged === 3 && mixed.games.length === 12 && mixed.games[0].id === 'a' && mixed.games[0].kind === 'inWindow', JSON.stringify({ ...mixed, games: mixed.games.length }))
+  const c = (finals, held, inWindow, late, unjudged) => String(v({ finals, held, inWindow, late, unjudged }))
+  check(`${ID}: one late recap is FAIL even beside one that made it`, c(2, 0, 1, 1, 0).startsWith('FAIL'), c(2, 0, 1, 1, 0))
+  check(`${ID}: a recap inside the window is PASS`, c(3, 1, 1, 0, 1).startsWith('PASS'), c(3, 1, 1, 0, 1))
+  check(`${ID}: no late final yet is PENDING`, c(0, 0, 0, 0, 0).startsWith('PENDING — no NBA final'), c(0, 0, 0, 0, 0))
+  check(`${ID}: finals that were all held are PENDING, never PASS`, c(2, 2, 0, 0, 0).startsWith('PENDING'), c(2, 2, 0, 0, 0))
+  check(`${ID}: finals with no trigger row are PENDING, never PASS`, c(1, 0, 0, 0, 1).startsWith('PENDING'), c(1, 0, 0, 0, 1))
+  check(`${ID}: counts that do not add up are FAIL`, c(3, 0, 1, 0, 0).startsWith('FAIL — the dead-hours recap counts'), c(3, 0, 1, 0, 0))
+  check(`${ID}: a negative count is FAIL`, c(0, -1, 1, 0, 0).startsWith('FAIL — the dead-hours recap counts'), c(0, -1, 1, 0, 0))
+  check(`${ID}: a count that is not a number is FAIL`, c(NaN, 0, 0, 0, 0).startsWith('FAIL — the dead-hours recap counts'), c(NaN, 0, 0, 0, 0))
+  // THE EXECUTOR BLOCK, run with stand-ins for the database and the clock.
+  const src = _readFileSync('scripts/verify-staged-items.mjs', 'utf8')
+  const i0 = src.indexOf('// ── Check 22'), j0 = src.indexOf('// ── end of check 22 ──')
+  check(`${ID}: the executor block is found, after check 21 and before the summary`, i0 > src.indexOf('// ── end of check 21 ──') && j0 > i0 && j0 < src.indexOf('m.summary = '), `markers ${i0} ${j0}`)
+  const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor
+  const runBlock = async (rows) => {
+    const checks = [], asked = []
+    const d1 = async (sql, params) => { asked.push({ sql, params }); if (rows instanceof Error) throw rows; return rows }
+    await (new AsyncFunction('add', 'd1', 'Date', 'DEAD_HOURS_RECAP_SINCE', 'deadHoursRecapPayload', 'deadHoursRecap', src.slice(i0, j0)))(x => checks.push(x), d1, { now: () => NOW }, sv.DEAD_HOURS_RECAP_SINCE, build, v)
+    return { c: checks[0], n: checks.length, asked }
+  }
+  const good = await runBlock([cases[0][1], cases[2][1]])
+  check(`${ID} executor: a recap inside the window is PASS, one check, one query, one qualifying row`,
+    good.n === 1 && good.c.id === ID && String(good.c.status).startsWith('PASS') && good.c.qualifying_rows === 1 && good.c.inWindow === 1 && good.c.held === 1 && good.asked.length === 1, JSON.stringify(good.c))
+  const sql = String(good.asked[0]?.sql)
+  check(`${ID} executor: the query reads both game tables, joins the NBA recap row by id, and binds the sport and the start`,
+    /FROM regular_season_games UNION ALL SELECT [a-z_, ]+ FROM postseason_games\) g/.test(sql) && /LEFT JOIN briefs b ON b\.id = 'game_recap_nba_' \|\| g\.espn_event_id/.test(sql) && /g\.sport = \?1 AND g\.finalized_at > \?2/.test(sql)
+    && JSON.stringify(good.asked[0].params) === JSON.stringify(['NBA', '2026-12-24 03:00:00']), sql)
+  const miss = await runBlock([cases[6][1]])
+  check(`${ID} executor: a recap the 10:00 tick wrote is FAIL`, miss.n === 1 && String(miss.c.status).startsWith('FAIL') && miss.c.late === 1 && miss.c.qualifying_rows === 1 && miss.c.games[0].kind === 'late', JSON.stringify(miss.c))
+  const none = await runBlock([])
+  check(`${ID} executor: no rows is PENDING with no qualifying row`, none.n === 1 && String(none.c.status).startsWith('PENDING') && none.c.qualifying_rows === 0, JSON.stringify(none.c))
+  const down = await runBlock(new Error('D1 down'))
+  check(`${ID} executor: a database that cannot be read is PENDING "could not read", one check, never PASS`, down.n === 1 && /^PENDING — could not read: D1 down/.test(String(down.c.status)) && down.c.qualifying_rows === 0 && down.c.id === ID, JSON.stringify(down.c))
+  check(`${ID}: the executor says how many checks there are (22)`, /const EXPECTED_CHECKS = 22;/.test(src), '')
+  // THE CLAIM AND THE WORKFLOWS: the tag resolves to this id, and the deploy gate runs this verdict's mutation script.
+  const doc = _readFileSync('docs/CC-CMD-2026-07-16-dead-hours-bypass.md', 'utf8')
+  check(`${ID} claim: the STAGED dead-hours recap carries the tag that resolves to this id`, /\*\*STAGED on the deployed Worker \(Rule 74\):\*\* \(verifier: dead_hours_recap_catchup @ relay\/staged-verification\.yml\)/.test(doc), '')
+  check(`${ID} workflow: deploy.yml runs this verdict's mutation script (a guard nobody runs catches nothing)`, _readFileSync('.github/workflows/deploy.yml', 'utf8').includes('node scripts/mutate-staged-verdicts-dead-hours-recap.mjs'), '')
 }
 
 console.log(fail ? `\n${fail} failed` : `\n${pass} passed`)
