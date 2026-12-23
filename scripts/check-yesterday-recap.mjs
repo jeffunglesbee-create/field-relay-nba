@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 // Checks for src/yesterday-recap.js (finality-dimension ruling R1(a), 2026-12-21): the yesterday catch-up asks /journalism/game-complete for the recap of each NBA final that has
 // none. A REAL SQLite (node:sqlite) answers the briefs read, a fake KV the dedup key, a fake fetch records what was POSTed. Also reads src/index.js and src/game-do.js: the call
-// must sit in the live-hours yesterday catch-up and not in the dead-hours branch, the live-hours gate must be unchanged, the id form must be the consumer's, and the body keys
+// must sit in the live-hours yesterday catch-up; since 2026-12-23 (owner: "move the recap into the dead hours") the dead-hours branch makes its own call, fed from the archive and not from the live-hours
+// finals; the live-hours gate must be unchanged, the id form must be the consumer's, and the body keys
 // must be the ones GameDO sends.
 // Usage: node scripts/check-yesterday-recap.mjs
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import {
   RECAP_CATCHUP_LABELS, RECAP_CATCHUP_MAX_PER_TICK, RECAP_CATCHUP_KV_TTL_S, recapIdFor, recapCatchupKey, bodyForRecap, enqueueYesterdayRecaps,
+  RECAP_DEAD_HOURS_MIN_AGE_MIN, recapCandidatesFromArchive,
 } from '../src/yesterday-recap.js';
 
 const bad = [];
@@ -141,6 +143,44 @@ eq('no team name, no body', bodyForRecap(final('401', { home: '' })), null);
   eq('no POST on any of those', w.posts.length, 0);
 }
 
+// ---- the dead-hours candidates, from the archive (real SQLite: the filter is in the SQL) ----
+{
+  const db = new DatabaseSync(':memory:');
+  for (const t of ['regular_season_games', 'postseason_games']) db.exec(`CREATE TABLE ${t} (id TEXT PRIMARY KEY, date TEXT, sport TEXT, home TEXT, away TEXT, home_score INTEGER, away_score INTEGER, espn_event_id TEXT, finalized_at TEXT)`);
+  db.exec('CREATE TABLE briefs (id TEXT PRIMARY KEY, source TEXT)');
+  const d1 = { prepare: (sql) => ({ bind: (...p) => ({ all: async () => ({ results: db.prepare(sql).all(...p) }), first: async () => db.prepare(sql).get(...p) ?? null }) }) };
+  const NOW = Date.parse('2026-12-23T06:00:00Z'), OLD = '2026-12-23 03:45:25', DAYK = '2026-12-22';
+  db.exec(`INSERT INTO regular_season_games VALUES
+    ('a','${DAYK}','NBA','Thunder','Pistons',110,100,'701','${OLD}'),
+    ('b','${DAYK}','NBA','Hawks','Magic',99,91,'702','${OLD}'),
+    ('c','${DAYK}','NBA','Heat','Nets',80,70,'703','2026-12-23 05:55:00'),
+    ('d','${DAYK}','NBA','Kings','Suns',NULL,NULL,'704','${OLD}'),
+    ('e','${DAYK}','NBA','Bulls','Cavs',90,88,'705',NULL),
+    ('f','${DAYK}','NHL','Bruins','Devils',3,2,'706','${OLD}'),
+    ('g','2026-12-21','NBA','Lakers','Jazz',100,99,'707','${OLD}'),
+    ('h','${DAYK}','NBA','Spurs','Rockets',101,95,NULL,'${OLD}'),
+    ('i','${DAYK}','NBA','Knicks','Celtics',120,118,'709','${OLD}');
+    INSERT INTO postseason_games VALUES ('p','${DAYK}','NBA','Bucks','Raptors',104,99,'710','${OLD}');
+    INSERT INTO briefs VALUES ('game_recap_nba_702','cron'), ('game_live_nba_709','cron')`);
+  const c = await recapCandidatesFromArchive(d1, DAYK, NOW);
+  eq('the candidates: a final with a score, old enough, on the day, in a listed league, with no recap (701, the playoff 710, and 709 whose only brief is a live one)', c.map(x => x.eventId).sort(), ['701', '709', '710']);
+  eq('a recap row, by any writer, removes it (702); a final of the last 10 minutes waits (703); no score (704), no finalized_at (705), another league (706), another day (707), no event id (708) are not asked', c.some(x => ['702', '703', '704', '705', '706', '707'].includes(x.eventId)), false);
+  eq('the object is what enqueueYesterdayRecaps takes', c.find(x => x.eventId === '701'), { league: 'NBA', home: 'Thunder', away: 'Pistons', homeScore: 110, awayScore: 100, eventId: '701' });
+  eq('and bodyForRecap turns it into the body GameDO sends', bodyForRecap(c.find(x => x.eventId === '701')), { sport: 'nba', gameId: '701', home: 'Thunder', away: 'Pistons', homeScore: 110, awayScore: 100 });
+  eq('the minimum age is ten minutes', RECAP_DEAD_HOURS_MIN_AGE_MIN, 10);
+  const later = await recapCandidatesFromArchive(d1, DAYK, Date.parse('2026-12-23T06:10:00Z'));
+  eq('ten minutes after its stamp the final of 05:55 is a candidate', later.some(x => x.eventId === '703'), true);
+  // end to end with the enqueue step: three asks, then none (the dedup key), and a game GameDO already recapped is never asked
+  const kv = makeKv(); const w = world();
+  const r1 = await run({ ARCHIVE_DB: d1, FIELD_JOURNALISM: kv }, c, w);
+  eq('three recaps are asked for', [w.posts.map(p => p.body.gameId).sort(), r1.enqueued], [['701', '709', '710'], 3]);
+  const r2 = await run({ ARCHIVE_DB: d1, FIELD_JOURNALISM: kv }, c, world());
+  eq('the next tick asks for none: the dedup key holds', [r2.enqueued, r2.deduped], [0, 3]);
+  let thrown = false;
+  try { await recapCandidatesFromArchive({ prepare: () => ({ bind: () => ({ all: async () => { throw new Error('d1 down'); } }) }) }, DAYK, NOW); } catch (e) { thrown = true; }
+  eq('a failing read throws (the caller must not read "none" out of a broken database)', thrown, true);
+}
+
 // ---- the wiring, read from the source ----
 const idx = readFileSync(new URL('../src/index.js', import.meta.url), 'latin1');
 const gameDo = readFileSync(new URL('../src/game-do.js', import.meta.url), 'utf8');
@@ -154,7 +194,14 @@ const filled = once('the filled-count log', '[ARCHIVE-YDAY] ${_ydayFilled} yeste
 const call = once('the call', 'await enqueueYesterdayRecaps(env, yesterdayFinals,');
 const cfl = once('the CFL archive collection that follows the catch-up', 'CC-CMD-2026-08-08-cfl-archive-collection.');
 ok('the call is in the live-hours yesterday catch-up, after its writes and before the next block', ydayHead < filled && filled < call && call < cfl, `order ${[ydayHead, filled, call, cfl]}`);
-ok('the call is not in the dead-hours branch', !(deadBranch < call && call < ydayHead), 'it sits between the dead-hours branch and the catch-up');
+ok('the live-hours call (handed the catch-up\'s own finals) is not in the dead-hours branch', !(deadBranch < call && call < ydayHead), 'it sits between the dead-hours branch and the catch-up');
+const deadCall = idx.indexOf('await enqueueYesterdayRecaps(env, _cands,');
+const deadSrc = idx.indexOf('await recapCandidatesFromArchive(env.ARCHIVE_DB, finalizeResult.day)');
+const backfillAt = idx.indexOf('const nextDate = await pickNextBackfillDate(env);');
+ok('the dead-hours branch asks for recaps from the archive candidates, after the finalize step and before the backfill', gate < deadBranch && deadBranch < deadSrc && deadSrc < deadCall && deadCall < backfillAt, `order ${[gate, deadBranch, deadSrc, deadCall, backfillAt]}`);
+ok('the dead-hours ask is once, in its own try, and the early return and result know it', (idx.match(/enqueueYesterdayRecaps\(env, _cands,/g) || []).length === 1 && /&& !\(recapResult && recapResult\.enqueued > 0\)/.test(idx) && /recap: recapResult,/.test(idx));
+ok('it is handed the same relay base and fetch as the finalize step', /enqueueYesterdayRecaps\(env, _cands, \{ relayBase: _rd\.relayBase, fetchFn: _rd\.fetchFn \}\)/.test(idx));
+ok('it needs the finalize result (its day) and both stores', /if \(finalizeResult && env\.ARCHIVE_DB && env\.FIELD_JOURNALISM\) \{/.test(idx));
 ok('the gate is before the dead-hours branch (the gate is not edited)', gate < deadBranch);
 ok('the call hands over the catch-up\'s own finals and relay base', /enqueueYesterdayRecaps\(env, yesterdayFinals, \{ relayBase: ydayRelayBase,/.test(idx));
 ok('the step cannot break the catch-up: its call is inside its own try', /try \{\n\s+const _rc = await enqueueYesterdayRecaps/.test(idx));
