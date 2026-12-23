@@ -1,0 +1,104 @@
+name: League news feed probe (read-only)
+
+# WHY. After GET /rss-proxy was repaired (2026-12-23), the deployed relay answered
+# 404 for the nfl.com and nba.com feed addresses and a web page for nhl.com, while
+# mlb.com served a feed. The client asks for all four (LEAGUE_RSS in
+# jubilant-bassoon). From the relay alone, a dead address and a site refusing the
+# relay look the same.
+#
+# WHAT. Each address is asked twice from a GitHub runner: with the label the relay
+# sends, and with a browser's. mlb.com is the control: if neither label reads it,
+# the run fails, because then nothing here can be read as "the address is dead".
+# A runner is a data-center machine, so "no feed" is evidence and not proof.
+#
+# Reads public pages only. No secret, no write, no commit. Dispatch only.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Ask each feed address with both labels
+        run: |
+          cat > "$RUNNER_TEMP/rss-feed-probe.mjs" <<'EOF'
+          import { appendFileSync } from 'node:fs';
+          const FEEDS = [
+            ['nfl', 'https://www.nfl.com/feeds/rss/news.rss'],
+            ['nba', 'https://www.nba.com/feeds/rss/nba_articles.rss'],
+            ['nhl', 'https://www.nhl.com/news/rss.xml'],
+            ['mlb', 'https://www.mlb.com/feeds/news/rss.xml'],
+          ];
+          const CONTROL = 'mlb';
+          const LABELS = [
+            ['relay', 'FIELD/1.0'],
+            ['browser', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36'],
+          ];
+          const say = (line) => { console.log(line); if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, line + '\n'); };
+
+          // A feed is a 200 whose body is XML with at least one item. A web page or an
+          // error page served with 200 is not one.
+          const read = (status, body) => {
+            const head = body.replace(/^\uFEFF/, '').trimStart().slice(0, 200).toLowerCase();
+            const xml = head.startsWith('<?xml') || head.startsWith('<rss') || head.startsWith('<feed');
+            const items = (body.match(/<(item|entry)[\s>]/g) || []).length;
+            return { feed: status === 200 && xml && items > 0, items };
+          };
+          const CASES = [
+            [200, '<?xml version="1.0"?><rss><channel><item><title>a</title></item></channel></rss>', true],
+            [200, '<!DOCTYPE html><html><body><item>not a feed</item></body></html>', false],
+            [404, '<?xml version="1.0"?><rss><channel><item></item></channel></rss>', false],
+            [200, '<?xml version="1.0"?><rss><channel></channel></rss>', false],
+          ];
+          const wrong = CASES.filter(([status, body, want]) => read(status, body).feed !== want).length;
+          if (wrong) { say(`SELF-TEST FAILED: ${wrong} of ${CASES.length} cases misread`); process.exit(1); }
+
+          // Feed addresses the returned page itself advertises (no extra request).
+          const advertised = (body) => [...body.matchAll(/<link[^>]+type=["']application\/(?:rss|atom)\+xml["'][^>]*>/gi)]
+            .map((m) => (m[0].match(/href=["']([^"']+)["']/i) || [])[1]).filter(Boolean).slice(0, 3);
+
+          const got = {};
+          for (const [league, url] of FEEDS) {
+            for (const [label, agent] of LABELS) {
+              let line;
+              try {
+                const res = await fetch(url, { headers: { 'User-Agent': agent }, signal: AbortSignal.timeout(20000) });
+                const body = await res.text();
+                const { feed, items } = read(res.status, body);
+                got[`${league} ${label}`] = feed;
+                const moved = res.url && res.url !== url ? ` | ended at ${res.url}` : '';
+                const links = !feed && advertised(body).length ? ` | page advertises ${advertised(body).join(' , ')}` : '';
+                line = `HTTP ${res.status} | ${String(res.headers.get('content-type')).split(';')[0]} | ${body.length} chars | ${items} items | ${feed ? 'FEED' : 'not a feed'}${moved}${links}`;
+              } catch (error) {
+                got[`${league} ${label}`] = false;
+                line = `request failed: ${error.cause?.code || error.name}: ${error.message}`;
+              }
+              say(`${league} as ${label}: ${line}`);
+            }
+          }
+
+          say(`coverage: ${FEEDS.length - 1} feed addresses under test and 1 control, ${LABELS.length} labels each, ${FEEDS.length * LABELS.length} requests from one runner`);
+          if (!LABELS.some(([label]) => got[`${CONTROL} ${label}`])) {
+            say(`CONTROL FAILED: ${CONTROL} did not return a feed, so this run says nothing about the others`);
+            process.exit(1);
+          }
+          for (const [league] of FEEDS.filter(([name]) => name !== CONTROL)) {
+            const relay = got[`${league} relay`];
+            const browser = got[`${league} browser`];
+            const verdict = relay && browser ? 'feed with either label: what the relay sees is specific to where it asks from'
+              : browser ? 'feed with the browser label only: the relay label is refused'
+              : relay ? 'feed with the relay label only'
+              : 'no feed with either label from this runner';
+            say(`${league}: ${verdict}`);
+          }
+          EOF
+          node "$RUNNER_TEMP/rss-feed-probe.mjs"
