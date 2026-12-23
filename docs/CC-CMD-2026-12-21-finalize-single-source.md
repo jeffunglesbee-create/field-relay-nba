@@ -67,3 +67,19 @@ The first night after run 51062483432 (the refactor, with the dead-hours call go
 Same limit as the first verification, stated again: the stamps are consistent with the dead-hours step and do not by themselves exclude the live GameDO path for a game a client was watching.
 
 Part 2 (the 10:00 UTC recap catch-up, which proves the live-hours call still hands the recap step its finals) is read after 10:30 UTC and appended below when it has run.
+
+### Part 2 (read 2026-12-23 12:43 UTC): the 10:00 UTC recap catch-up after the refactor
+
+ARCHIVE_DB, NBA games of Eastern day 2026-12-22 (3 of 3 have a recap row; none missing):
+
+| game | finalized_at (UTC) | recap source | recap created (UTC) |
+|---|---|---|---|
+| Raptors @ Wizards | 2026-12-23 02:45:29 | completion-trigger | 02:46:41 (one minute after the final: the GameDO path) |
+| Pistons @ Thunder | 2026-12-23 03:45:25 | completion-trigger | 10:00:52 |
+| Mavericks @ Warriors | 2026-12-23 06:15:25 | completion-trigger | 10:00:56 |
+
+The two recaps created at 10:00:52 and 10:00:56 are for games the dead-hours step finalized 4 to 6 hours earlier. They appear at the 10:00 UTC tick, on the live-hours call, which means the live-hours call still hands the recap step its finals after the refactor (the step was reached with games that were ALREADY scored, so the scored-or-not read did not hide them from the recap list). Across 2026-12-21..23 the recap sources are: completion-trigger 5 (first 2026-12-22 10:01:01), cron 7, kv_capture 5. PASS for what this part asked.
+
+What this does not show: the recap rows carry the same source label whether GameDO or the catch-up asked for them, so "the catch-up asked" is read from the creation time (10:00:5x, the tick) and not from a log line.
+
+**A consequence worth the owner's decision, not built:** the scores and `finalized_at` now land overnight, but the recap of a game that no client was holding still waits for the 10:00 UTC tick (5 AM Eastern): the recap catch-up (`src/yesterday-recap.js`, finality-dimension ruling R1(a)) runs only in the live-hours call, and the dead hours make no model call by design. Moving it into the dead-hours call would spend model calls in hours the gate was written to keep quiet (docs/CC-CMD-2026-07-16-dead-hours-bypass.md calls the gate deliberate). Not changed.
