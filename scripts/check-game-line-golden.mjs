@@ -94,6 +94,14 @@ async function main() {
     ok(`${name} leaders are unchanged`, isDeepStrictEqual(parts?.leaders ?? null, c.leaders), `got ${JSON.stringify(parts?.leaders)}`);
     for (const v of variantsOf(c.label, c.event, c.line)) covered.add(v);
   });
+  // One reader: the line is written from src/game-facts.js's object and from nothing else of the event, so a fact
+  // cannot be read one way for the line and another way for whatever else serves it.
+  const code = readFileSync(path.join(srcDir, 'game-line.js'), 'utf8').replace(/^\s*\/\/.*$/gm, '');
+  const at = code.indexOf('export function computeLiveGameHash');
+  const builder = code.slice(0, at);
+  ok('the line builder reads the event only through scoreboardFacts',
+    at > 0 && builder.includes('scoreboardFacts(ev)') && !/competitions|competitors|\bcomp\b|\bev\??\.|\bev\[/.test(builder));
+
   const missing = VARIANTS.filter(v => !covered.has(v));
   ok('the fixture still covers what it covered when written', isDeepStrictEqual([...covered].sort(), [...G.covered].sort()),
     `lost: ${G.covered.filter(v => !covered.has(v)).join(', ') || 'none'}; gained: ${[...covered].filter(v => !G.covered.includes(v)).join(', ') || 'none'}`);

@@ -1,18 +1,18 @@
 #!/usr/bin/env node
 // Mutation harness for scripts/check-figure-window-record.mjs (CLAUDE.md Rule 90). A check that has only ever passed has
-// proven nothing: each mutant here is a broken copy of ONE of the three source files the check reads (src/game-line.js,
-// src/figure-window.js, src/index.js), written to a temp directory -- the tracked files are never written -- and run
+// proven nothing: each mutant here is a broken copy of ONE of the source files the check reads (src/game-line.js,
+// src/game-facts.js, src/figure-window.js, src/index.js), written to a temp directory -- the tracked files are never written -- and run
 // through the check with --src; it must turn the check red. The harness distrusts itself first: every anchor must occur
 // exactly once in its file, every mutant must differ from the file, and the unmodified copy and a comment-only copy of each
 // file must pass with at least MIN_ASSERTIONS assertions. NOT CAUGHT, or an anchor that is not unique, is a failure of the
 // harness, not a pass.
 //
 // SCOPE: buildGameLineParts|writeFigureWindowRecord|readFigureWindowRecords
-// SCOPE-EXCLUDES: scripts/check-figure-window-record.mjs scripts/check-game-line-golden.mjs
+// SCOPE-EXCLUDES: scripts/check-figure-window-record.mjs scripts/check-game-line-golden.mjs scripts/mutate-game-line-golden.mjs
 // (The population is the files that define or call the record's functions. The one omission from FILES is the check
 // this harness mutates against: it is the instrument, and mutating the instrument is not what this file is for.)
-// (check-game-line-golden.mjs, added 2026-12-22, is left out because it reads the line builder only: it pins the line's
-// text and writes or reads no record. Its own breaks are in mutate-game-line-golden.mjs.)
+// (check-game-line-golden.mjs and mutate-game-line-golden.mjs, added 2026-12-22, are left out because they read the line
+// builder only: they pin the line's text and write or read no record.)
 //
 // NOT MUTATED, with the reason:
 //   - `if (token.length < 3) continue;` in playerFor (the guard against two-letter tokens such as "Jr"): no case in the
@@ -30,26 +30,26 @@ const MIN_ASSERTIONS = 400;
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(dir, '..');
 const CHECK = path.join(dir, 'check-figure-window-record.mjs');
-const FILES = ['src/game-line.js', 'src/figure-window.js', 'src/index.js'];
+const FILES = ['src/game-line.js', 'src/game-facts.js', 'src/figure-window.js', 'src/index.js'];
 const NAMES = FILES.map(f => path.basename(f));
 const source = Object.fromEntries(FILES.map(f => [path.basename(f), fs.readFileSync(path.join(root, f), 'utf8')]));
 
 const M = (file, name, anchor, replacement) => ({ file, name, anchor, replacement });
 const A = (file, name, append) => ({ file, name, anchor: null, append });
-const GL = 'game-line.js', FW = 'figure-window.js', IX = 'index.js';
+const GL = 'game-line.js', GF = 'game-facts.js', FW = 'figure-window.js', IX = 'index.js';
 const MUTANTS = [
   // ---- the prompt line must not move (game-line.js) ----
   M(GL, 'leaders joined with another separator', "renderLeaderGroups(leaderGroups).join(' · ')", "renderLeaderGroups(leaderGroups).join(' | ')"),
   M(GL, 'an item loses its category', "${it.player} ${it.value}${it.cat ? ' ' + it.cat : ''}`.trim();", '${it.player} ${it.value}`.trim();'),
-  M(GL, 'two categories per team instead of three', '(team.leaders || []).slice(0, 3)', '(team.leaders || []).slice(0, 2)'),
+  M(GF, 'two categories per team instead of three', '(team.leaders || []).slice(0, 3)', '(team.leaders || []).slice(0, 2)'),
   M(GL, 'Season and Game swapped', "window: state === 'pre' ? 'Season' : 'Game'", "window: state === 'pre' ? 'Game' : 'Season'"),
   M(GL, 'the leaders segment is not pushed into the line', '  if (leaders) parts.push(leaders.text);\n', ''),
   M(GL, 'the segment prefix changes', '`${leaders.window} leaders: ${', '`${leaders.window} leader: ${'),
   M(GL, 'buildGameLine returns an empty string for no competition', 'return buildGameLineParts(ev, league)?.line ?? null;', "return buildGameLineParts(ev, league)?.line ?? '';"),
   M(GL, 'a game with no leaders gets an empty leaders object, not null', 'const leaders = leaderGroups.length\n    ?', 'const leaders = true\n    ?'),
-  M(GL, 'a leader with no value is rendered', 'if (top?.displayValue && top?.athlete?.displayName) {', 'if (top?.athlete?.displayName) {'),
-  M(GL, 'a leader with no name is rendered', 'if (top?.displayValue && top?.athlete?.displayName) {', 'if (top?.displayValue) {'),
-  M(GL, 'the group label is the display name', "const abbr = team.team?.abbreviation || '';", "const abbr = team.team?.shortDisplayName || '';"),
+  M(GF, 'a leader with no value is rendered', 'if (top?.displayValue && top?.athlete?.displayName) {', 'if (top?.athlete?.displayName) {'),
+  M(GF, 'a leader with no name is rendered', 'if (top?.displayValue && top?.athlete?.displayName) {', 'if (top?.displayValue) {'),
+  M(GF, 'the group label is the display name', "const abbr = team.team?.abbreviation || '';", "const abbr = team.team?.shortDisplayName || '';"),
   M(GL, 'the two teams are read in the other order', 'for (const team of [first, second]) {\n    const abbr', 'for (const team of [second, first]) {\n    const abbr'),
   // ---- the judge (figure-window.js) ----
   M(FW, "a game leader with a season window is no longer a mislabel", "return window === 'THIS_SEASON' ? 'GAME-LEADER-WITH-SEASON-WINDOW' : 'GAME-LEADER-GAME-WINDOW';", "return 'GAME-LEADER-GAME-WINDOW';"),

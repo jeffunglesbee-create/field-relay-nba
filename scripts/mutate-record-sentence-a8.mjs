@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CHECK = path.join(root, 'scripts', 'check-record-sentence-a8.mjs');
-const FILES = { l: 'src/game-line.js', q: 'src/journalism-quality.js' };
+const FILES = { l: 'src/game-line.js', f: 'src/game-facts.js', q: 'src/journalism-quality.js' };
 const src = Object.fromEntries(Object.entries(FILES).map(([k, f]) => [k, fs.readFileSync(path.join(root, f), 'utf8')]));
 const MIN_ASSERTIONS = 46;
 
@@ -31,14 +31,14 @@ const MUTANTS = [
   M('l', 'any league whose label holds NBA (the WNBA) gets both splits', `const bothSplits = league === 'NBA';`, `const bothSplits = String(league).includes('NBA');`),
   M('l', 'the away label does not ask for the other split', `recordSummary(first, soccer, bothSplits)`, `recordSummary(first, soccer)`),
   M('l', 'the home label does not ask for the other split', `recordSummary(second, !soccer, bothSplits)`, `recordSummary(second, !soccer)`),
-  M('l', 'the other split is the same split as the own one', `const other = bothSplits ? (isHome ? find('road', 'awayrecord') : find('home', 'homerecord')) : '';`, `const other = bothSplits ? split : '';`),
-  M('l', 'the home team is given its home record twice (the sides of the choice are swapped)', `const other = bothSplits ? (isHome ? find('road', 'awayrecord') : find('home', 'homerecord')) : '';`, `const other = bothSplits ? (isHome ? find('home', 'homerecord') : find('road', 'awayrecord')) : '';`),
+  M('l', 'the other split is the same split as the own one', `const other = bothSplits ? ((isHome ? recs.road : recs.home) || '') : '';`, `const other = bothSplits ? split : '';`),
+  M('l', 'the home team is given its home record twice (the sides of the choice are swapped)', `const other = bothSplits ? ((isHome ? recs.road : recs.home) || '') : '';`, `const other = bothSplits ? ((isHome ? recs.home : recs.road) || '') : '';`),
   M('l', 'the other split is labelled as the own one', "if (other) parts.push(`${other} ${isHome ? 'road' : 'home'}`);", "if (other) parts.push(`${other} ${isHome ? 'home' : 'road'}`);"),
   M('l', 'the other split is always called road', "if (other) parts.push(`${other} ${isHome ? 'road' : 'home'}`);", "if (other) parts.push(`${other} road`);"),
   M('l', 'the other split is never written', "  if (other) parts.push(`${other} ${isHome ? 'road' : 'home'}`);\n", ''),
   M('l', 'the other split comes before the own one', "  if (split) parts.push(`${split} ${isHome ? 'home' : 'road'}`);\n  if (other) parts.push(`${other} ${isHome ? 'road' : 'home'}`);\n", "  if (other) parts.push(`${other} ${isHome ? 'road' : 'home'}`);\n  if (split) parts.push(`${split} ${isHome ? 'home' : 'road'}`);\n"),
   M('l', 'the other split comes before the season record', "  if (total) parts.push(`${total} season`);\n  if (split) parts.push(`${split} ${isHome ? 'home' : 'road'}`);\n  if (other)", "  if (split) parts.push(`${split} ${isHome ? 'home' : 'road'}`);\n  if (total) parts.push(`${total} season`);\n  if (other)"),
-  M('l', 'the other split is not read under its CFB-style names', `find('road', 'awayrecord') : find('home', 'homerecord')) : '';`, `find('road') : find('home')) : '';`),
+  M('f', 'the home and road splits are not read under their CFB-style names', "home: record('home', 'homerecord'),\n      road: record('road', 'awayrecord'),", "home: record('home'),\n      road: record('road'),"),
   M('l', 'a missing other split is written as a placeholder', "  if (other) parts.push(", "  if (bothSplits) parts.push(`${other || '-'} ${isHome ? 'road' : 'home'}`); if (false) parts.push("),
   // the style rule
   M('q', 'the rule is gone', RULE_HEAD, `  // (rule removed)\n  '- STYLE: ZZZ `),
@@ -62,7 +62,9 @@ const MUTANTS = [
 const TMP = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'mutate-record-sentence-a8-')));
 process.on('exit', () => fs.rmSync(TMP, { recursive: true, force: true }));
 function runWith(files) {
-  const f = { l: path.join(TMP, 'game-line.mutant.js'), q: path.join(TMP, 'quality.mutant.js') };
+  // the line imports ./game-facts.js, so its copy sits beside the mutant under that name
+  const f = { l: path.join(TMP, 'game-line.mutant.js'), f: path.join(TMP, 'game-facts.js'), q: path.join(TMP, 'quality.mutant.js') };
+  fs.writeFileSync(path.join(TMP, 'package.json'), '{"type":"module"}\n');
   for (const k of Object.keys(f)) fs.writeFileSync(f[k], files[k]);
   const r = spawnSync(process.execPath, [CHECK, '--line', f.l, '--quality', f.q, '--fail-fast'], { cwd: root, encoding: 'utf8', timeout: 120000 });
   return { status: r.status, out: `${r.stdout}${r.stderr}`, timedOut: r.error !== undefined && r.error.code === 'ETIMEDOUT' };
@@ -71,7 +73,7 @@ let bad = 0; const problems = [];
 const clean = runWith(src);
 const m = /^ok (\d+) assertions/m.exec(clean.out);
 if (clean.status !== 0 || m === null || Number(m[1]) < MIN_ASSERTIONS) { bad++; problems.push(`CONTROL unmodified copies did not pass with at least ${MIN_ASSERTIONS} assertions: ${clean.out.slice(0, 400)}`); }
-const comment = runWith({ l: `${src.l}\n// harmless\n`, q: `${src.q}\n// harmless\n` });
+const comment = runWith({ l: `${src.l}\n// harmless\n`, f: `${src.f}\n// harmless\n`, q: `${src.q}\n// harmless\n` });
 if (comment.status !== 0) { bad++; problems.push('CONTROL a comment-only change turned the check red'); }
 
 let caught = 0;

@@ -1,10 +1,14 @@
 #!/usr/bin/env node
 // Each part of the line, broken on purpose, must turn check-game-line-golden.mjs red (Rule 90).
 //
-// A break is applied to a COPY of src/game-line.js in a temporary directory; the check reads it through
-// GAME_LINE_SRC. Every anchor must occur exactly once, or nothing was broken and the harness fails.
+// A break is applied to a COPY of src/game-line.js and src/game-facts.js in a temporary directory; the check reads
+// them through GAME_LINE_SRC. Every anchor must occur exactly once across the two, or nothing was broken and the
+// harness fails.
 // A break whose variant no real event in the fixture shows cannot be caught: it is listed as not
 // exercised, never counted as caught.
+//
+// SCOPE: function (scoreboardFacts|buildGameLineParts)\(
+// (The two files that read an event for the line and word it. Both are broken here.)
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -13,7 +17,9 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const check = path.join(here, 'check-game-line-golden.mjs');
-const source = readFileSync(path.join(here, '..', 'src', 'game-line.js'), 'utf8');
+const FILES = ['src/game-line.js', 'src/game-facts.js'];
+const source = Object.fromEntries(FILES.map(f => [path.basename(f), readFileSync(path.join(here, '..', f), 'utf8')]));
+const NAMES = Object.keys(source);
 const golden = JSON.parse(readFileSync(path.join(here, 'fixtures', 'game-line-variants-golden.json'), 'utf8'));
 const covered = new Set(golden.covered);
 
@@ -27,7 +33,7 @@ const BREAKS = [
   ['home score dropped', 'soccer:post', "const homeScore = home.score ?? '';", "const homeScore = '';"],
   ['status word', 'soccer:pre', 'const parts = [matchup, status];', 'const parts = [matchup, status.toUpperCase()];'],
   ['live prefix', 'live', '`Live: ${situation}`', '`Now: ${situation}`'],
-  ['live clock dropped', 'live', "const clock = comp?.status?.displayClock || '';", "const clock = '';"],
+  ['live clock dropped', 'live', 'clock: comp.status?.displayClock || null,', 'clock: null,'],
   ['down and distance dropped', 'live:down-and-distance', 'if (sit.downDistanceText) {', 'if (false) {'],
   ['red zone mark', 'live:red-zone', "sit.downDistanceText + (sit.isRedZone ? ' [red zone]' : '')", 'sit.downDistanceText'],
   ['outs word', 'live:count-and-outs', '`${sit.outs} out`', '`${sit.outs} outs`'],
@@ -43,19 +49,27 @@ const BREAKS = [
   ['penalty mark', 'soccer:penalty', "' (pen)'", "' (p)'"],
   ['own goal mark', 'soccer:own-goal', "' (OG)'", "' (og)'"],
   ['red cards word', 'soccer:red-card', '`Red cards: ${reds', '`Sent off: ${reds'],
-  ['odds provider dropped', 'odds:provider', '` (${o.provider.name})`', "''"],
+  ['odds provider dropped', 'odds:provider', '` (${o.provider})`', "''"],
   ['over under word', 'odds:over-under', '`O/U ${o.overUnder}`', '`OU ${o.overUnder}`'],
   ['venue dropped', 'venue', 'if (venueName) parts.push(`${venueName}${indoorFlag}`);', ''],
   ['indoor mark dropped', 'venue:indoor', 'parts.push(`${venueName}${indoorFlag}`)', 'parts.push(venueName)'],
   ['no broadcast fallback', 'broadcast:none-listed', "|| String(league || '').toUpperCase();", "|| '';"],
   ['series joiner', 'series:summary', "[roundName, seriesSummary].filter(Boolean).join(' — ')", "[roundName, seriesSummary].filter(Boolean).join(' - ')"],
-  ['note headline dropped', 'note:in-place-of-round', "comp.notes?.[0]?.headline || '';", "'';"],
+  ['note headline dropped', 'note:in-place-of-round', 'note: comp.notes?.[0]?.headline || null,', 'note: null,'],
   ['leader window always Season', 'leaders:game', "window: state === 'pre' ? 'Season' : 'Game'", "window: 'Season'"],
   ['leader item punctuation', 'leaders:season', '`${it.player} ${it.value}', '`${it.player}: ${it.value}'],
   ['two leader categories only', 'leaders:season', '.slice(0, 3)', '.slice(0, 2)'],
   ['pitcher record punctuation', 'probables:record-and-era', '`${wins}-${losses}, ${era} ERA`', '`${wins}/${losses}, ${era} ERA`'],
-  ['starter team dropped', 'probables:name-only', ': `${ath.displayName} (${teamAbbr})`', ': `${ath.displayName}`'],
+  ['starter team dropped', 'probables:name-only', ': `${player} (${teamAbbr})`', ': `${player}`'],
   ['soccer printed away first', 'label:EPL', '`${firstLabel} v ${secondLabel}`', '`${secondLabel} v ${firstLabel}`'],
+  ['reader: road record not read', 'record:road', "record('road', 'awayrecord')", "record('road-none')"],
+  ['reader: venue not read', 'venue', 'name: comp.venue?.fullName || null', 'name: null'],
+  ['reader: series not read', 'series:summary', 'series: comp.series?.summary || comp.series?.type?.text || null,', 'series: null,'],
+  ['reader: goals not recognised', 'soccer:goal', 'if (d?.scoringPlay || /goal/i.test(typeText)) {', 'if (false) {'],
+  ['reader: situation not read', 'live', 'situation: situationFacts(comp.situation),', 'situation: null,'],
+  ['reader: odds not read', 'odds:provider', 'const odds = Array.isArray(comp.odds) ? comp.odds[0] : null;', 'const odds = null;'],
+  ['the line builder reads the event itself', 'label:NBA', 'const { home, away } = facts;', 'const { home, away } = facts; const own = ev.competitions;',
+    /^FAIL the line builder reads the event only through scoreboardFacts$/m],
   ['individual sports not refused', 'refused:individual-sport', 'if (teams.length !== 2 || !teams[0]?.team || !teams[1]?.team) return null;', 'if (teams.length < 2) return null;'],
 ];
 
@@ -66,16 +80,19 @@ if (control.status !== 0) { console.log(control.stdout); console.log('FAIL: the 
 
 let caught = 0, wrong = 0;
 const skipped = [];
-for (const [name, variant, find, put] of BREAKS) {
-  if (source.split(find).length !== 2) { wrong++; console.log(`FAIL ${name}: anchor occurs ${source.split(find).length - 1} times, nothing was broken`); continue; }
+for (const [name, variant, find, put, expected = /^FAIL case \d+ .*line is byte-identical$/m] of BREAKS) {
+  const counts = NAMES.map(f => source[f].split(find).length - 1);
+  const times = counts.reduce((a, b) => a + b, 0);
+  if (times !== 1) { wrong++; console.log(`FAIL ${name}: anchor occurs ${times} times, nothing was broken`); continue; }
+  const target = NAMES[counts.indexOf(1)];
   if (!covered.has(variant)) { skipped.push(`${name} (${variant})`); continue; }
   const dir = mkdtempSync(path.join(tmpdir(), 'game-line-'));
   try {
-    writeFileSync(path.join(dir, 'game-line.js'), source.replace(find, () => put));
+    for (const f of NAMES) writeFileSync(path.join(dir, f), f === target ? source[f].replace(find, () => put) : source[f]);
     writeFileSync(path.join(dir, 'package.json'), '{"type":"module"}\n');
     const r = run(dir);
     // caught means the check reached its own verdict and it was red; a crash is not a catch
-    if (r.status !== 0 && /^FAIL case \d+ .*line is byte-identical$/m.test(r.stdout)) caught++;
+    if (r.status !== 0 && expected.test(r.stdout)) caught++;
     else { wrong++; console.log(`FAIL ${name}: not caught (exit ${r.status})\n${(r.stderr || '').slice(0, 300)}`); }
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }

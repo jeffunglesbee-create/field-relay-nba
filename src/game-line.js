@@ -1,21 +1,24 @@
 // Pure, cross-sport game fact-line builder for FIELD journalism prompts.
 //
-// Reads ONLY fields already present on the ESPN scoreboard event (`ev`), adding
-// zero external API calls while substantially increasing factual density across
-// every sport/league family:
+// Words ONLY what src/game-facts.js reads from the ESPN scoreboard event, adding zero external API calls while
+// substantially increasing factual density across every sport/league family:
 //   - Universal: honest matchup order (Home v Away for soccer, Away @ Home for
 //     North American sports), record splits (total + home/road/vsconf), AP Top-25
-//     curatedRank (1..25), period/quarter/inning linescores, pre-game/live odds,
+//     rank (1..25), period/quarter/inning linescores, pre-game/live odds,
 //     event notes, venue + indoor flag, broadcast, series, top-3 season leaders.
-//   - Soccer: `comp.details` goal scorers, minutes, penalties, own goals, red cards.
-//   - NFL/CFB: live `comp.situation` (down/distance, yardLine, isRedZone, lastPlay).
-//   - NBA/WNBA/CBB: quarter/half linescores + live `lastPlay.text`.
-//   - MLB: probable starting pitchers (W-L, ERA) + live inning/outs/count/bases/lastPlay.
-//   - NHL: period linescores (P1-P3, OT/SO) + live `lastPlay.text`.
+//   - Soccer: goal scorers, minutes, penalties, own goals, red cards.
+//   - NFL/CFB: live down/distance, red zone, last play.
+//   - NBA/WNBA/CBB: quarter/half linescores + live last play.
+//   - MLB: probable starting pitchers (W-L, ERA) + live inning/outs/count/bases/last play.
+//   - NHL: period linescores (P1-P3, OT/SO) + live last play.
 //   - Individual sports (no team / >2 competitors without homeAway): refused (returns null).
+//
+// Reading and wording are separate on purpose: a field this file needs is added to scoreboardFacts, never read here.
 //
 // Probed live against ESPN scoreboards 2026-11-28 (NBA, NHL, CFB, EPL, MLS,
 // 2026-11-29 scheduled NBA/NFL odds, 2026-11-22 NFL, 2026-09-20 MLB).
+
+import { scoreboardFacts } from './game-facts.js';
 
 const SOCCER_LEAGUES = new Set([
   'EPL', 'MLS', 'La Liga', 'Serie A', 'Bundesliga', 'Ligue 1',
@@ -30,22 +33,20 @@ export function isSoccerLeague(league) {
 }
 
 function rankPrefix(team) {
-  const r = team?.curatedRank?.current;
-  return Number.isInteger(r) && r >= 1 && r <= 25 ? `#${r} ` : '';
+  const r = team.rank;
+  return r ? `#${r} ` : '';
 }
 
 function recordSummary(team, isHome, bothSplits = false) {
-  const recs = Array.isArray(team?.records) ? team.records : [];
-  const find = (...types) => recs.find(r => types.includes(String(r?.type || '').toLowerCase()))?.summary || '';
-  const total = find('total');
-  // Probed 2026-11-28: NBA/NHL/MLB/NFL use 'home'/'road'; CFB uses 'homerecord'/'awayrecord' + 'vsconf'.
-  const split = isHome ? find('home', 'homerecord') : find('road', 'awayrecord');
+  const recs = team.records;
+  const total = recs.total || '';
+  const split = (isHome ? recs.home : recs.road) || '';
   // Ask A8 (i) of docs/CC-CMD-2026-08-23-finality-dimension.md (owner, 2026-12-21): the split this team's line did NOT carry. For the NBA the away
   // team was given only its road record and the home team only its home record, so a brief could say "despite their 6-7 home record" about a
   // team whose road record (the other half of that comparison) was nowhere in the prompt. Probed 2026-12-21 on the NBA scoreboard: 20 of 20
   // competitors carry total, home AND road. Off for every other sport (their lines are byte for byte what they were).
-  const other = bothSplits ? (isHome ? find('road', 'awayrecord') : find('home', 'homerecord')) : '';
-  const conf = find('vsconf');
+  const other = bothSplits ? ((isHome ? recs.road : recs.home) || '') : '';
+  const conf = recs.conference || '';
   const parts = [];
   if (total) parts.push(`${total} season`);
   if (split) parts.push(`${split} ${isHome ? 'home' : 'road'}`);
@@ -55,16 +56,16 @@ function recordSummary(team, isHome, bothSplits = false) {
 }
 
 function formatLinescores(first, second, league) {
-  const a = Array.isArray(first?.linescores) ? first.linescores : [];
-  const b = Array.isArray(second?.linescores) ? second.linescores : [];
+  const a = first.linescores;
+  const b = second.linescores;
   const len = Math.min(a.length, b.length);
   if (len === 0) return '';
   const unit = league === 'NHL' ? 'P' : league === 'MLB' ? 'Inn' : 'Q';
   // Keep MLB innings compact by showing total + last 3 scoring frames if >6 innings, else all frames.
   const pairs = [];
   for (let i = 0; i < len; i++) {
-    const v1 = a[i]?.displayValue ?? a[i]?.value;
-    const v2 = b[i]?.displayValue ?? b[i]?.value;
+    const v1 = a[i];
+    const v2 = b[i];
     if (v1 !== undefined && v2 !== undefined) pairs.push(`${v1}-${v2}`);
   }
   if (!pairs.length) return '';
@@ -74,39 +75,23 @@ function formatLinescores(first, second, league) {
   return `${unit}1-${unit}${pairs.length}: ${pairs.join(', ')}`;
 }
 
-function formatSoccerDetails(comp) {
-  const details = Array.isArray(comp?.details) ? comp.details : [];
-  if (!details.length) return '';
-  const goals = [];
-  const reds = [];
-  for (const d of details) {
-    const typeText = String(d?.type?.text || '');
-    const clock = d?.clock?.displayValue || '';
-    const who = (Array.isArray(d?.athletesInvolved) ? d.athletesInvolved : [])
-      .map(a => a?.shortName || a?.displayName)
-      .filter(Boolean)[0] || '';
-    if (d?.scoringPlay || /goal/i.test(typeText)) {
-      const tag = /penalty/i.test(typeText) ? ' (pen)' : /own goal/i.test(typeText) ? ' (OG)' : '';
-      const piece = [who, clock].filter(Boolean).join(' ') + tag;
-      if (piece.trim()) goals.push(piece.trim());
-    } else if (/red card/i.test(typeText)) {
-      const piece = [who, clock].filter(Boolean).join(' ');
-      if (piece.trim()) reds.push(piece.trim());
-    }
-  }
+function formatSoccerDetails(scoring) {
+  if (!scoring) return '';
+  const piece = (e, tag = '') => ([e.player, e.clock].filter(Boolean).join(' ') + tag).trim();
+  const goals = scoring.goals.map(g => piece(g, g.penalty ? ' (pen)' : g.ownGoal ? ' (OG)' : '')).filter(Boolean);
+  const reds = scoring.redCards.map(r => piece(r)).filter(Boolean);
   const out = [];
   if (goals.length) out.push(`Goals: ${goals.slice(0, 8).join(', ')}`);
   if (reds.length) out.push(`Red cards: ${reds.slice(0, 4).join(', ')}`);
   return out.join(' · ');
 }
 
-function formatSituation(comp, league) {
-  const state = comp?.status?.type?.state;
-  if (state !== 'in') return '';
-  const sit = comp?.situation;
+function formatSituation(facts, league) {
+  if (facts.state !== 'in') return '';
+  const sit = facts.situation;
   const parts = [];
-  const clock = comp?.status?.displayClock || '';
-  const period = comp?.status?.period;
+  const clock = facts.clock || '';
+  const period = facts.period;
   if (clock || period) {
     const pLabel = league === 'MLB' ? (period ? `Inn ${period}` : '') : (period ? `P${period}` : '');
     parts.push([clock, pLabel].filter(Boolean).join(' '));
@@ -124,20 +109,19 @@ function formatSituation(comp, league) {
       const mlbState = [outs, count && `${count} count`, bases.length ? `on ${bases.join('/')}` : ''].filter(Boolean).join(', ');
       if (mlbState) parts.push(mlbState);
     }
-    const lastText = String(sit.lastPlay?.text || '').trim();
+    const lastText = sit.lastPlay || '';
     if (lastText) parts.push(`Last play: ${lastText.slice(0, 110)}`);
   }
   return parts.filter(Boolean).join(' — ');
 }
 
-function formatOdds(comp) {
-  const o = Array.isArray(comp?.odds) ? comp.odds[0] : null;
+function formatOdds(o) {
   if (!o) return '';
   const bits = [];
   if (o.details) bits.push(String(o.details));
   if (o.overUnder != null) bits.push(`O/U ${o.overUnder}`);
   if (!bits.length) return '';
-  const prov = o.provider?.name ? ` (${o.provider.name})` : '';
+  const prov = o.provider ? ` (${o.provider})` : '';
   return `Line${prov}: ${bits.join(', ')}`;
 }
 
@@ -155,19 +139,12 @@ function formatOdds(comp) {
 // `state` decides the label (pre -> Season, anything else -> Game); the live scoreboard read of
 // 2026-12-18 (48 events) showed NHL pre-game values are season totals and in-play and post-game
 // values are the game's.
+// `first` and `second` are team facts (scoreboardFacts), in the order the line names them.
 export function leadersOfTeams(first, second) {
   const groups = [];
   for (const team of [first, second]) {
-    const abbr = team.team?.abbreviation || '';
-    const items = [];
-    for (const lg of (team.leaders || []).slice(0, 3)) {
-      const top = lg.leaders?.[0];
-      if (top?.displayValue && top?.athlete?.displayName) {
-        const cat = lg.shortDisplayName || lg.abbreviation || '';
-        items.push({ player: top.athlete.displayName, value: top.displayValue, cat });
-      }
-    }
-    if (items.length) groups.push({ abbr, items });
+    const abbr = team.abbr;
+    if (team.leaders.length) groups.push({ abbr, items: team.leaders });
   }
   return groups;
 }
@@ -178,30 +155,24 @@ export const renderLeaderGroups = groups => groups.map(g => `${g.abbr}: ${g.item
 // line carries none, else { window: 'Season'|'Game', groups, text } and `text` is the exact
 // segment inside `line`. buildGameLine below is this function's `line`.
 export function buildGameLineParts(ev, league) {
-  const comp = ev?.competitions?.[0];
-  if (!comp) return null;
-  const teams = Array.isArray(comp.competitors) ? comp.competitors : [];
-  // Individual sports (golf/tennis) carry >2 competitors or athlete-only competitors without team objects.
-  if (teams.length !== 2 || !teams[0]?.team || !teams[1]?.team) return null;
+  const facts = scoreboardFacts(ev);
+  if (!facts) return null;
+  const { home, away } = facts;
 
-  const home = teams.find(t => t.homeAway === 'home') || teams[0];
-  const away = teams.find(t => t.homeAway === 'away') || teams[1];
-  if (!home || !away) return null;
-
-  const homeName = `${rankPrefix(home)}${home.team?.shortDisplayName || home.team?.abbreviation || ''}`.trim();
-  const awayName = `${rankPrefix(away)}${away.team?.shortDisplayName || away.team?.abbreviation || ''}`.trim();
+  const homeName = `${rankPrefix(home)}${home.shortName}`.trim();
+  const awayName = `${rankPrefix(away)}${away.shortName}`.trim();
   const homeScore = home.score ?? '';
   const awayScore = away.score ?? '';
-  const status = comp.status?.type?.description || '';
-  const state = comp.status?.type?.state || '';
-  const broadcast = comp.broadcasts?.[0]?.names?.[0] || String(league || '').toUpperCase();
+  const status = facts.status || '';
+  const state = facts.state || '';
+  const broadcast = facts.broadcast || String(league || '').toUpperCase();
 
-  const venueName = comp.venue?.fullName || '';
-  const indoorFlag = comp.venue?.indoor ? ' [indoor]' : '';
+  const venueName = facts.venue.name || '';
+  const indoorFlag = facts.venue.indoor ? ' [indoor]' : '';
 
-  const seriesSummary = comp.series?.summary || comp.series?.type?.text || '';
-  const noteHeadline = comp.notes?.[0]?.headline || '';
-  const roundName = comp.type?.text || noteHeadline;
+  const seriesSummary = facts.series || '';
+  const noteHeadline = facts.note || '';
+  const roundName = facts.round || noteHeadline;
   const series = [roundName, seriesSummary].filter(Boolean).join(' — ') || seriesSummary;
 
   const soccer = isSoccerLeague(league);
@@ -222,32 +193,27 @@ export function buildGameLineParts(ev, league) {
   // Probable starting pitchers (MLB) / projected goalies (NHL).
   const probables = [];
   for (const team of [away, home]) {
-    const prob = team.probables?.[0];
-    const ath = prob?.athlete;
-    if (!ath?.displayName) continue;
-    const stats = prob.statistics || [];
-    const wins = stats.find(s => s.abbreviation === 'W')?.displayValue;
-    const losses = stats.find(s => s.abbreviation === 'L')?.displayValue;
-    const era = stats.find(s => s.abbreviation === 'ERA')?.displayValue;
-    const teamAbbr = team.team?.abbreviation || '';
+    if (!team.probable) continue;
+    const { player, wins, losses, era } = team.probable;
+    const teamAbbr = team.abbr;
     const recStr = (wins !== undefined && losses !== undefined && era !== undefined)
       ? `${wins}-${losses}, ${era} ERA`
       : era ? `${era} ERA` : '';
-    probables.push(recStr ? `${ath.displayName} (${teamAbbr}, ${recStr})` : `${ath.displayName} (${teamAbbr})`);
+    probables.push(recStr ? `${player} (${teamAbbr}, ${recStr})` : `${player} (${teamAbbr})`);
   }
 
   const parts = [matchup, status];
-  const situation = formatSituation(comp, league);
+  const situation = formatSituation(facts, league);
   if (situation) parts.push(`Live: ${situation}`);
   if (state === 'in' || state === 'post') {
     const ls = formatLinescores(first, second, league);
     if (ls) parts.push(ls);
   }
   if (soccer) {
-    const details = formatSoccerDetails(comp);
+    const details = formatSoccerDetails(facts.scoring);
     if (details) parts.push(details);
   }
-  const odds = formatOdds(comp);
+  const odds = formatOdds(facts.odds);
   if (odds) parts.push(odds);
   if (venueName) parts.push(`${venueName}${indoorFlag}`);
   parts.push(broadcast);

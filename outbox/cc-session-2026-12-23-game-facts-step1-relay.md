@@ -1,0 +1,23 @@
+# 2026-12-23 — step 1: the game line's facts are read in one place (relay)
+
+Contract: field-laboratory `docs/GIO-GAMELINE-FIELD-CONTRACT-2026-12-22.md`, step 1. Built and committed locally; the push waits for the owner.
+
+## What changed
+
+- `src/game-facts.js` (new): `scoreboardFacts(ev)`, the only place the line's facts are read from a scoreboard event. The contract wrote `scoreboardFacts(ev, league)`; the reader needs no league, so it takes none.
+- `src/game-line.js`: the formatters and call sites are as they were; their inputs are the facts object.
+- `check-game-line-golden.mjs` gained one assertion (the line builder reads the event only through `scoreboardFacts`). `mutate-game-line-golden.mjs` breaks both files and gained seven breaks. `mutate-figure-window-record.mjs` and `mutate-record-sentence-a8.mjs` follow the moved code. No expected line in either golden file changed.
+
+## Evidence that the output did not move
+
+Old and new `buildGameLineParts` (line and leaders record), compared for equality:
+
+- 10,524 real events (5,263 fetched 2026-12-22 for this run across all 25 team-sport labels, plus the 5,261 saved earlier): 0 differences.
+- 200,000 copies with one to three values deleted or replaced (null, empty, stray spaces, wrong types), a quarter of them pushed into play with a made-up situation: 0 differences. In 469 both old and new throw.
+- The comparison can fail: a copy that prints an absent road record as "null" gives 96,261 differences, and one that stops trimming the last play gives 22,398. The second gave none until stray-space values were added to the damage.
+
+The comparison script is a scratch file, not committed. The committed gates are the two golden files.
+
+## Not shown
+
+- Four variants still have no real event in the golden fixture: `baseball:in`, `live:red-zone`, `live:count-and-outs`, `live:runners`.

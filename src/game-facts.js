@@ -1,0 +1,124 @@
+// The facts of one ESPN scoreboard event that FIELD words, and will serve.
+//
+// This is the only place the game line's facts are read from an event. src/game-line.js writes its line from the
+// object returned here and reads nothing else of the event, so what the line says and what is later served from the
+// same object cannot differ. Step 1 of field-laboratory docs/GIO-GAMELINE-FIELD-CONTRACT-2026-12-22.md (section 8 of
+// docs/CC-CMD-2026-12-14-gio-v1-vertical-slice.md).
+//
+// An absent value is null, and nothing is defaulted to 0. Three things are passed through exactly as ESPN sent them,
+// because the line prints whatever was sent: the period scores, and a probable starter's wins, losses and ERA
+// (undefined when not sent).
+
+function leaderItems(team) {
+  const items = [];
+  for (const lg of (team.leaders || []).slice(0, 3)) {
+    const top = lg.leaders?.[0];
+    if (top?.displayValue && top?.athlete?.displayName) {
+      const cat = lg.shortDisplayName || lg.abbreviation || '';
+      items.push({ player: top.athlete.displayName, value: top.displayValue, cat });
+    }
+  }
+  return items;
+}
+
+function probableStarter(team) {
+  const prob = team.probables?.[0];
+  const ath = prob?.athlete;
+  if (!ath?.displayName) return null;
+  const stats = prob.statistics || [];
+  const stat = abbreviation => stats.find(s => s.abbreviation === abbreviation)?.displayValue;
+  return { player: ath.displayName, wins: stat('W'), losses: stat('L'), era: stat('ERA') };
+}
+
+function teamFacts(team) {
+  const recs = Array.isArray(team?.records) ? team.records : [];
+  const record = (...types) => recs.find(r => types.includes(String(r?.type || '').toLowerCase()))?.summary || null;
+  const rank = team?.curatedRank?.current;
+  const abbr = team.team?.abbreviation || '';
+  return {
+    abbr,
+    shortName: team.team?.shortDisplayName || team.team?.abbreviation || '',
+    rank: Number.isInteger(rank) && rank >= 1 && rank <= 25 ? rank : null,
+    score: team.score ?? null,
+    // Probed 2026-11-28: NBA/NHL/MLB/NFL use 'home'/'road'; CFB uses 'homerecord'/'awayrecord' + 'vsconf'.
+    records: {
+      total: record('total'),
+      home: record('home', 'homerecord'),
+      road: record('road', 'awayrecord'),
+      conference: record('vsconf'),
+    },
+    linescores: (Array.isArray(team.linescores) ? team.linescores : []).map(l => l?.displayValue ?? l?.value),
+    leaders: leaderItems(team),
+    probable: probableStarter(team),
+  };
+}
+
+// Goals and red cards, or null when the event carries no list at all. An empty list is a list: nothing happened.
+function scoringFacts(comp) {
+  if (!Array.isArray(comp.details)) return null;
+  const goals = [];
+  const redCards = [];
+  for (const d of comp.details) {
+    const typeText = String(d?.type?.text || '');
+    const clock = d?.clock?.displayValue || null;
+    const player = (Array.isArray(d?.athletesInvolved) ? d.athletesInvolved : [])
+      .map(a => a?.shortName || a?.displayName)
+      .filter(Boolean)[0] || null;
+    if (d?.scoringPlay || /goal/i.test(typeText)) {
+      goals.push({ player, clock, penalty: /penalty/i.test(typeText), ownGoal: /own goal/i.test(typeText) });
+    } else if (/red card/i.test(typeText)) {
+      redCards.push({ player, clock });
+    }
+  }
+  return { goals, redCards };
+}
+
+function situationFacts(sit) {
+  if (!sit) return null;
+  return {
+    downDistanceText: sit.downDistanceText || null,
+    down: sit.down ?? null,
+    distance: sit.distance ?? null,
+    isRedZone: sit.isRedZone ?? null,
+    onFirst: sit.onFirst ?? null,
+    onSecond: sit.onSecond ?? null,
+    onThird: sit.onThird ?? null,
+    balls: sit.balls ?? null,
+    strikes: sit.strikes ?? null,
+    outs: sit.outs ?? null,
+    lastPlay: String(sit.lastPlay?.text || '').trim() || null,
+  };
+}
+
+// null for an event with no competition, and for individual sports (golf/tennis), which carry more than two
+// competitors or competitors without team objects.
+export function scoreboardFacts(ev) {
+  const comp = ev?.competitions?.[0];
+  if (!comp) return null;
+  const teams = Array.isArray(comp.competitors) ? comp.competitors : [];
+  if (teams.length !== 2 || !teams[0]?.team || !teams[1]?.team) return null;
+
+  const home = teams.find(t => t.homeAway === 'home') || teams[0];
+  const away = teams.find(t => t.homeAway === 'away') || teams[1];
+  if (!home || !away) return null;
+
+  const odds = Array.isArray(comp.odds) ? comp.odds[0] : null;
+  return {
+    state: comp.status?.type?.state || null,
+    status: comp.status?.type?.description || null,
+    clock: comp.status?.displayClock || null,
+    period: comp.status?.period ?? null,
+    home: teamFacts(home),
+    away: teamFacts(away),
+    situation: situationFacts(comp.situation),
+    scoring: scoringFacts(comp),
+    odds: odds
+      ? { details: odds.details || null, overUnder: odds.overUnder ?? null, provider: odds.provider?.name || null }
+      : null,
+    venue: { name: comp.venue?.fullName || null, indoor: comp.venue?.indoor ?? null },
+    broadcast: comp.broadcasts?.[0]?.names?.[0] || null,
+    series: comp.series?.summary || comp.series?.type?.text || null,
+    round: comp.type?.text || null,
+    note: comp.notes?.[0]?.headline || null,
+  };
+}
