@@ -6,6 +6,7 @@
 import { fold, loadNhlDateRows, resolveNhlTwins } from './gio-identity.js';
 import { fetchNhlNative, NHL_NATIVE_TERRITORY } from './gio-nhl.js';
 import { bsdVenueNeeded, fetchBsdVenue, fetchBsdLineups } from './gio-bsd.js';
+import { scoreboardFacts } from './game-facts.js';
 
 const OTA_NETWORKS = ['NBC', 'CBS', 'ABC', 'FOX', 'CW', 'ION', 'UNIVISION', 'TELEMUNDO'];
 
@@ -45,32 +46,59 @@ export const INDOOR_SURFACE_FAMILIES = ['basketball'];
 // ESPN dates its scoreboard by the Eastern date, which is the slate's `date` (the three outdoor games of 2026-01-02, 2026-02-01 and 2026-12-31 each sat on the board of that date).
 export const INDOOR_ROOF_FAMILIES = ['hockey'];
 
-// The event `espnEventId` on an ESPN scoreboard body, and the roof flag of its venue. Pure. `found` says whether the event is on the board at all; `indoor` is the venue's own boolean
-// or null (no `indoor` key, or not a boolean: nothing is inferred from the other keys).
-export function extractScoreboardRoof(board, espnEventId) {
+// The event `espnEventId` on an ESPN scoreboard body, or null. Pure.
+export function findScoreboardEvent(board, espnEventId) {
   const events = Array.isArray(board?.events) ? board.events : [];
-  const ev = events.find(e => e?.id != null && String(e.id) === String(espnEventId));
-  if (!ev) return { found: false, indoor: null };
-  const venue = Array.isArray(ev.competitions) ? ev.competitions[0]?.venue : null;
-  return { found: true, indoor: typeof venue?.indoor === 'boolean' ? venue.indoor : null };
+  return events.find(e => e?.id != null && String(e.id) === String(espnEventId)) ?? null;
 }
 
-// One ESPN scoreboard read for the roof flag of one game: `${espnBase}/sports/${path}/scoreboard?dates=YYYYMMDD`, edge-cached like the summary beside it (cacheEverything, 300 s, 30 s for a
-// live game; the URL is per DATE, so every game of that date shares one cached body). Never throws: a refusal (http_<status>), a read that did not complete or a body that is not JSON
-// (unreadable), a board without the event (event_absent), a venue without the flag (no_flag) and a date that is not YYYY-MM-DD (bad_date) are each an `ok: false` with the reason, and the
-// GIO serves `indoor: null` for them (fail closed).
-export async function fetchEspnRoof({ espnBase, path, date, espnEventId, live = false, fetchFn = fetch }) {
+// The venue's own roof flag on one scoreboard event: a boolean or null (no `indoor` key, or not a boolean: nothing is inferred from the other keys). Pure.
+function indoorFlagOf(event) {
+  const venue = Array.isArray(event?.competitions) ? event.competitions[0]?.venue : null;
+  return typeof venue?.indoor === 'boolean' ? venue.indoor : null;
+}
+
+// `found` says whether the event is on the board at all. Pure.
+export function extractScoreboardRoof(board, espnEventId) {
+  const ev = findScoreboardEvent(board, espnEventId);
+  return { found: ev !== null, indoor: ev === null ? null : indoorFlagOf(ev) };
+}
+
+// ONE ESPN scoreboard read for one game: `${espnBase}/sports/${path}/scoreboard?dates=YYYYMMDD[&query]`, returning the game's own event. It serves two things: the facts the game line
+// holds (scoreboardFacts, src/game-facts.js) and, for hockey, the venue's roof flag. `query` is the league's V2_LEAGUES `espnQuery`, so that the URL is the one handleV2Games reads
+// (cbb's default board is a featured subset without it). `cf` is the caller's: the slate's own options where the slate reads this board, so the two share one cache key.
+// Never throws: a refusal (http_<status>), a read that did not complete or a body that is not JSON (unreadable), a board without the event (event_absent) and a date that is not
+// YYYY-MM-DD (bad_date) are each `ok: false` with the reason and no event.
+export async function fetchEspnScoreboardEvent({ espnBase, path, query = null, date, espnEventId, cf, fetchFn = fetch }) {
+  const refused = reason => ({ asked: true, ok: false, event: null, reason });
   const ymd = String(date || '').replace(/-/g, '');
-  if (!/^\d{8}$/.test(ymd)) return { asked: true, ok: false, indoor: null, reason: 'bad_date' };
+  if (!/^\d{8}$/.test(ymd)) return refused('bad_date');
+  const url = `${espnBase}/sports/${path}/scoreboard?dates=${ymd}${query ? `&${query}` : ''}`;
   try {
-    const r = await fetchFn(`${espnBase}/sports/${path}/scoreboard?dates=${ymd}`, { cf: { cacheEverything: true, cacheTtl: live ? 30 : 300 } });
-    if (!r.ok) return { asked: true, ok: false, indoor: null, reason: `http_${r.status}` };
-    const { found, indoor } = extractScoreboardRoof(await r.json(), espnEventId);
-    if (!found) return { asked: true, ok: false, indoor: null, reason: 'event_absent' };
-    if (indoor === null) return { asked: true, ok: false, indoor: null, reason: 'no_flag' };
-    return { asked: true, ok: true, indoor, reason: null };
+    const r = await fetchFn(url, { cf: typeof cf === 'function' ? cf(url) : cf });
+    if (!r.ok) return refused(`http_${r.status}`);
+    const event = findScoreboardEvent(await r.json(), espnEventId);
+    return event ? { asked: true, ok: true, event, reason: null } : refused('event_absent');
   } catch {
-    return { asked: true, ok: false, indoor: null, reason: 'unreadable' };
+    return refused('unreadable');
+  }
+}
+
+// The roof flag of one scoreboard read: { asked, ok, indoor, reason }. A venue without the flag is `no_flag`, and `indoor` is null whenever ok is false (fail closed).
+export function roofOfRead(read) {
+  if (!read.ok) return { asked: true, ok: false, indoor: null, reason: read.reason };
+  const indoor = indoorFlagOf(read.event);
+  return indoor === null ? { asked: true, ok: false, indoor: null, reason: 'no_flag' } : { asked: true, ok: true, indoor, reason: null };
+}
+
+// The facts of one scoreboard read: { asked, facts }. `facts` is null when the read failed, when the event is not a two-team event and when the reader throws on it: a
+// scoreboard shape nobody has seen must cost these fields, not the whole GIO.
+export function boardOfRead(read) {
+  if (!read.ok) return { asked: true, facts: null };
+  try {
+    return { asked: true, facts: scoreboardFacts(read.event) };
+  } catch {
+    return { asked: true, facts: null };
   }
 }
 
@@ -89,6 +117,25 @@ const present = v => v !== null && v !== undefined && v !== '' && !(Array.isArra
 function firstPresent(candidates) {
   for (const [source, value] of candidates) if (present(value)) return { value, source };
   return { value: null, source: null };
+}
+
+// The facts reader passes a probable's wins, losses and ERA through as ESPN sent them (undefined when not sent) and gives '' for a short name ESPN did not send. A GIO field that
+// is absent is null, never undefined or ''.
+const orNull = v => (v === undefined || v === '' ? null : v);
+
+// One side's facts from the scoreboard, as the GIO serves them. `records` is null when the event carries no record of any of the four kinds; `probable` is null without a named starter.
+function boardSide(team) {
+  const rec = team?.records ?? null;
+  const records = rec && Object.values(rec).some(v => present(v))
+    ? { total: orNull(rec.total), home: orNull(rec.home), road: orNull(rec.road), conference: orNull(rec.conference) }
+    : null;
+  const p = team?.probable ?? null;
+  return {
+    shortName: orNull(team?.shortName ?? null),
+    rank: team?.rank ?? null,
+    records,
+    probable: p ? { player: p.player, wins: orNull(p.wins), losses: orNull(p.losses), era: orNull(p.era) } : null,
+  };
 }
 
 // The newest of the briefs found under every id the game is keyed by. Ties keep the first, so one list in findBriefs' own order (newest first) yields its first.
@@ -185,8 +232,11 @@ export function assembleGioV1({
   // sportFamily: sportFamilyOf(the league's V2_LEAGUES entry). Only INDOOR_SURFACE_FAMILIES (from the surface) and INDOOR_ROOF_FAMILIES (from `roof`) get an `indoor`; a caller that passes
   // nothing gets null for it (fail closed).
   sportFamily = null,
-  // roof: fetchEspnRoof's answer ({ asked, ok, indoor, reason }), null when the scoreboard was not asked (only a hockey game with an ESPN id is asked).
+  // roof: roofOfRead's answer ({ asked, ok, indoor, reason }), null when the scoreboard was not asked for a roof flag (only a hockey game with an ESPN id is).
   roof = null,
+  // board: boardOfRead's answer ({ asked, facts }), null when ESPN's scoreboard was not asked (no ESPN id, or a league ESPN's summary path does not cover). `facts` is
+  // scoreboardFacts' object, the same one src/game-line.js writes its line from, so what is served here and what the line says cannot differ.
+  board = null,
 }) {
   const g = slateGame || {};
   const nat = nativeNhl;
@@ -245,6 +295,13 @@ export function assembleGioV1({
   } : {};
   const linescoresAway = g.linescores?.away || nat?.linescores?.away || null;
   const linescoresHome = g.linescores?.home || nat?.linescores?.home || null;
+  const facts = board?.facts ?? null;
+  const awayFacts = boardSide(facts?.away);
+  const homeFacts = boardSide(facts?.home);
+  const teamRead = [awayFacts, homeFacts].some(s => s.shortName !== null || s.rank !== null || s.records !== null);
+  const probablesRead = Boolean(awayFacts.probable || homeFacts.probable);
+  // A group read off the scoreboard: ok with a value, unavailable when the scoreboard was asked and did not supply one, not_attempted when it was not asked.
+  const boardGroup = has => ({ state: has ? 'ok' : (board?.asked ? 'unavailable' : 'not_attempted'), source: has ? 'espn_scoreboard' : null });
   const groups = {
     identity: ['slate', 'archive_twin'].includes(ident.espn)
       ? { state: 'ok', source: ident.espn }
@@ -260,6 +317,10 @@ export function assembleGioV1({
     injuries: { state: injuriesCount !== null ? 'ok' : (summaryAttempted || bsdLineups ? 'unavailable' : 'not_attempted'), source: injuriesPick.source, ...bsdInjuriesNote },
     series: { state: seriesPick.value ? 'ok' : (asked ? 'unavailable' : 'not_attempted'), source: seriesPick.source },
     brief: { state: brief ? 'ok' : (briefAttempted ? 'unavailable' : 'not_attempted'), source: brief ? 'archive' : null },
+    // `scoreboard` is the read itself (context.round and context.note come from it); `team` is short name, rank and records; `probables` the starting pitcher or goalie.
+    scoreboard: boardGroup(facts !== null),
+    team: boardGroup(teamRead),
+    probables: boardGroup(probablesRead),
   };
 
   const contextSource = !contextOk
@@ -284,7 +345,7 @@ export function assembleGioV1({
       state: venueInfo?.address?.state || null,
       // `grass` is the playing SURFACE (false: artificial turf, a court, a rink), not a roof: ESPN's summary venue has no roof key (keys id, guid, fullName, address, grass, images;
       // probed 2026-12-15 on 4 football events), so a turf football stadium would read true. It is served from the surface only for the sports in INDOOR_SURFACE_FAMILIES (basketball:
-      // owner decision 2026-12-16); for hockey it is the ESPN scoreboard venue's own roof flag (fetchEspnRoof), never the surface (2026-12-17); for every other sport it is null, because a
+      // owner decision 2026-12-16); for hockey it is the ESPN scoreboard venue's own roof flag (roofOfRead), never the surface (2026-12-17); for every other sport it is null, because a
       // surface flag is not a roof. A venue with no `grass` key (soccer: 0 of 15 competitions carry it) says nothing either, so it is null, not false (outdoor).
       indoor: INDOOR_ROOF_FAMILIES.includes(sportFamily)
         ? (typeof roof?.indoor === 'boolean' ? roof.indoor : null)
@@ -300,12 +361,14 @@ export function assembleGioV1({
         abbr: g.away?.abbr || null,
         score: g.away?.score ?? contextRow?.away_score ?? null,
         linescores: linescoresAway,
+        ...awayFacts,
       },
       home: {
         name: g.home?.name || contextRow?.home || null,
         abbr: g.home?.abbr || null,
         score: g.home?.score ?? contextRow?.home_score ?? null,
         linescores: linescoresHome,
+        ...homeFacts,
       },
     },
     market: pc ? {
@@ -328,6 +391,9 @@ export function assembleGioV1({
       // Every player BSD lists as unavailable, in BSD's order, with BSD's own `status` word and free-text `reason` (null when BSD sent none, never a made-up word).
       unavailablePlayers: bsdUnavail?.unavailablePlayers ?? null,
       seasonSeriesSummary,
+      // ESPN's own words for the round and the event's headline note, null when it sent none.
+      round: facts?.round ?? null,
+      note: facts?.note ?? null,
     },
     provenance: {
       assembledAt,
@@ -338,7 +404,7 @@ export function assembleGioV1({
         // Present only for a game the NHL adapter was asked about.
         ...(nat ? { nhl: nat.landingOk || nat.rightRailOk ? 'ok' : 'unavailable' } : {}),
         // Present only for a game whose roof flag was asked of ESPN's scoreboard (hockey with an ESPN id): ok when the scoreboard named the event and its venue carried the flag,
-        // unavailable otherwise (the reason is in the route's answer to fetchEspnRoof, not served: `indoor` is null).
+        // unavailable otherwise (the reason is in the route's answer to roofOfRead, not served: `indoor` is null).
         ...(roof?.asked ? { scoreboard: roof.ok && typeof roof.indoor === 'boolean' ? 'ok' : 'unavailable' } : {}),
         // Present only for a game BSD was asked about: ok when any BSD document supplied a value that was used (the venue, or at least one unavailable player), unavailable when BSD was asked and supplied none.
         ...(bsdVenue || bsdLineups ? { bsd: bsdVenue?.venue || bsdUnavail ? 'ok' : 'unavailable' } : {}),
@@ -474,12 +540,20 @@ export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, espn
   // espnBase is the relay's ESPN_API_BASE, passed in so that this route follows the one constant that moves when ESPN's host flips (index.js, flipped twice in 2026).
   const summaryPath = espnSummaryPath(v2Leagues?.[sport]) ?? (nhleId ? NHL_ESPN_SUMMARY_PATH : null);
   const summaryAttempted = Boolean(summaryPath && espnBase && espnEventId);
-  // The roof flag of a hockey game's venue (2026-12-17), asked of ESPN's SCOREBOARD for the slate's date in parallel with the summary: one cached call per date, shared by every game of it.
-  // The ESPN-off switch leaves it out as it leaves the summary out, and reads as a refusal would (asked, not ok). Asked only for a game whose ESPN id is known: no id, no read.
-  const roofAsked = INDOOR_ROOF_FAMILIES.includes(sportFamilyOf(v2Leagues?.[sport])) && summaryAttempted;
-  const roofPromise = !roofAsked ? Promise.resolve(null)
-    : espnOff ? Promise.resolve({ asked: true, ok: false, indoor: null, reason: 'not_sent' })
-    : fetchEspnRoof({ espnBase, path: summaryPath, date, espnEventId, live: slateGame.state === 'live' });
+  // ESPN's SCOREBOARD for the slate's date, read once in parallel with the summary, for the facts the game line holds and, for hockey, the venue's roof flag (the summary carries
+  // neither). Where the slate reads this board (a league with an ESPN summary path), the URL and cache options are handleV2Games' own, so the two share one cache key; the
+  // NHL's slate is NHLE's, so its read keeps the roof flag's own caching. The ESPN-off switch leaves it out as it leaves the summary out, and it reads as a refusal would (asked,
+  // nothing supplied). Asked only for a game whose ESPN id is known: no id, no read.
+  const boardAsked = summaryAttempted;
+  const slateReadsBoard = espnSummaryPath(v2Leagues?.[sport]) !== null;
+  const boardPromise = !boardAsked ? Promise.resolve(null)
+    : espnOff ? Promise.resolve({ asked: true, ok: false, event: null, reason: 'not_sent' })
+    : fetchEspnScoreboardEvent({
+      espnBase, path: summaryPath, query: v2Leagues?.[sport]?.espnQuery ?? null, date, espnEventId,
+      cf: slateReadsBoard
+        ? url => ({ cacheTtl: 15, cacheEverything: true, cacheKey: url })
+        : { cacheEverything: true, cacheTtl: slateGame.state === 'live' ? 30 : 300 },
+    });
   if (summaryAttempted && !espnOff) {
     const sumUrl = `${espnBase}/sports/${summaryPath}/summary?event=${encodeURIComponent(espnEventId)}`;
     try {
@@ -491,7 +565,9 @@ export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, espn
     }
   }
   const nativeNhl = await nativePromise;
-  const roof = await roofPromise;
+  const read = await boardPromise;
+  const roof = read && INDOOR_ROOF_FAMILIES.includes(sportFamilyOf(v2Leagues?.[sport])) ? roofOfRead(read) : null;
+  const board = read ? boardOfRead(read) : null;
 
   // BSD is the fallback for a venue ESPN left empty: asked only when a stored id exists AND the name or the city is missing from ESPN's summary, the slate and the archive row. With ESPN's
   // summary answering (18 of 18 soccer cells of the 2026-12-15 sweep carried both), this is zero BSD calls.
@@ -514,6 +590,7 @@ export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, espn
     bsdLineups,
     sportFamily: sportFamilyOf(v2Leagues?.[sport]),
     roof,
+    board,
     summaryAttempted,
     briefAttempted,
   });

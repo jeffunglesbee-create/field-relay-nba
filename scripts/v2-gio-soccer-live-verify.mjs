@@ -46,7 +46,10 @@ import http from 'node:http';
 import path from 'node:path';
 
 const RELAY = 'https://field-relay-nba.jeffunglesbee.workers.dev';
-export const GROUPS = ['identity', 'venue', 'broadcast', 'linescores', 'leaders', 'market', 'injuries', 'series', 'brief'];
+export const GROUPS = ['identity', 'venue', 'broadcast', 'linescores', 'leaders', 'market', 'injuries', 'series', 'brief', 'scoreboard', 'team', 'probables'];
+// The scoreboard facts (CONTRACTS.md, "The scoreboard facts", 2026-12-23, step 2a): the groups that say where they came from, and each side's four.
+export const BOARD_GROUPS = ['scoreboard', 'team', 'probables'];
+export const SIDE_FACTS = ['shortName', 'rank', 'records', 'probable'];
 export const STATES = ['ok', 'unavailable', 'not_applicable', 'not_attempted'];
 export const COVERED = ['epl', 'laliga', 'seriea', 'bundesliga', 'ligue1'];
 export const CONTROL = ['eflone', 'efltwo', 'efltrophy', 'facup'];
@@ -74,12 +77,14 @@ export const READ_CHECKS = [
   'venue_has_a_named_source',
   'lineups_asked_for_a_stored_id',
   'unavailable_fields_coherent',
+  'scoreboard_facts_coherent',
 ];
 export const CONTROL_CHECKS = ['status_is_200', 'schema_is_gio_v1', 'id_is_the_slate_id', 'bsd_not_applicable', 'unavailable_absent'];
-export const RUN_CHECKS = ['gio_was_read', 'stored_id_read_exists', 'named_list_read_exists', 'every_control_read_ok'];
+export const RUN_CHECKS = ['gio_was_read', 'stored_id_read_exists', 'named_list_read_exists', 'every_control_read_ok', 'scoreboard_read_exists'];
 // The switched read: every ordinary read check, and the ones only a read with ESPN's summary left out can be asked.
 export const SWITCH_ONLY_CHECKS = [
   'switch_header_says_off', 'not_stored', 'summary_left_out', 'no_group_from_espn_summary', 'bsd_asked_and_answered', 'city_is_bsds', 'same_game_as_the_ordinary_read',
+  'no_scoreboard_fact_with_espn_off',
 ];
 export const SWITCH_CHECKS = [...READ_CHECKS, ...SWITCH_ONLY_CHECKS];
 // A refused switch request: what the route must answer, and what it must never be.
@@ -131,6 +136,31 @@ const isCounts = (v) => isObj(v) && Number.isInteger(v.away) && v.away >= 0 && N
 
 // The three injury fields of one GIO as ONE fact (relay CONTRACTS.md, "Who is unavailable", 2026-12-16): per-side counts of injured and suspended players and the named list are the SAME list counted,
 // so they are recounted here, and a list from BSD is the injuries group's source, with the lineup state it was read in. Null on both sides, or all of it.
+const isTextOrNull = (v) => v === null || (typeof v === 'string' && v !== '');
+// Absent is null, never "" or 0; an `ok` group names espn_scoreboard and has its value beside it; any other group names no source and has nothing beside it.
+export function scoreboardCoherent(g) {
+  const groups = g.provenance?.groups;
+  const sides = [g.competitors?.away, g.competitors?.home];
+  if (!isObj(groups) || !isObj(g.context) || !sides.every(isObj)) return false;
+  if (!sides.every((s) => SIDE_FACTS.every((k) => k in s))) return false;
+  if (!sides.every((s) => isTextOrNull(s.shortName))) return false;
+  if (!sides.every((s) => s.rank === null || (Number.isInteger(s.rank) && s.rank >= 1 && s.rank <= 25))) return false;
+  if (!['round', 'note'].every((k) => k in g.context && isTextOrNull(g.context[k]))) return false;
+  const team = sides.some((s) => s.shortName !== null || s.rank !== null || s.records !== null);
+  const probables = sides.some((s) => s.probable !== null);
+  const beside = { scoreboard: team || probables || g.context.round !== null || g.context.note !== null, team, probables };
+  return BOARD_GROUPS.every((k) => {
+    const x = groups[k];
+    if (!isObj(x)) return false;
+    if (x.state !== 'ok') return x.source === null && !beside[k];
+    // The `scoreboard` group is the read itself: ok with no round, no note and no team fact is a read of an event that carried none.
+    return x.source === 'espn_scoreboard' && (k === 'scoreboard' || beside[k]);
+  });
+}
+
+// The competitors without the scoreboard's facts: what an ESPN-off read must still give as the ordinary read did. Its scoreboard is left out, so those four are null there and not here.
+const slateSides = (g) => JSON.stringify([g.competitors?.away, g.competitors?.home].map((s) => Object.fromEntries(Object.entries(s ?? {}).filter(([k]) => !SIDE_FACTS.includes(k)))));
+
 export function unavailableCoherent(g) {
   const c = g?.context;
   const grp = g?.provenance?.groups?.injuries;
@@ -217,6 +247,7 @@ export function checkRead(game, res) {
     ? bsdAsked && (inj.source === 'bsd' || LINEUP_REASONS.includes(inj.bsd))
     : !('bsd' in inj) && inj.source !== 'bsd');
   c.unavailable_fields_coherent = unavailableCoherent(g);
+  c.scoreboard_facts_coherent = scoreboardCoherent(g);
   return c;
 }
 
@@ -252,7 +283,12 @@ export function checkSwitch(game, ordinary, res) {
   c.bsd_asked_and_answered = sources?.bsd === 'ok';
   c.city_is_bsds = typeof g.venue?.city === 'string' && g.venue.city.length > 0 && groups?.venue?.citySource === 'bsd';
   c.same_game_as_the_ordinary_read = isObj(ordinary) && g.id === ordinary.id && g.espnEventId === ordinary.espnEventId &&
-    JSON.stringify(g.identity) === JSON.stringify(ordinary.identity) && JSON.stringify(g.competitors) === JSON.stringify(ordinary.competitors);
+    JSON.stringify(g.identity) === JSON.stringify(ordinary.identity) && slateSides(g) === slateSides(ordinary);
+  // With ESPN left out the scoreboard is not read: no fact of it, and no group that says it was.
+  c.no_scoreboard_fact_with_espn_off = groups !== null && isObj(g.context)
+    && g.context.round === null && g.context.note === null
+    && BOARD_GROUPS.every((k) => isObj(groups[k]) && groups[k].state !== 'ok')
+    && [g.competitors?.away, g.competitors?.home].every((s) => isObj(s) && SIDE_FACTS.every((k) => s[k] === null));
   return c;
 }
 
@@ -281,7 +317,7 @@ export async function verify(base, { now = new Date(), withSwitch = true, switch
     checkedAt: now.toISOString(),
     relay: base,
     today,
-    coverage: { coveredSlateReads: 0, controlSlateReads: 0, gioReads: 0, storedIdReads: 0, listReads: 0, listSearchReads: 0, controlReads: 0, refusalReads: 0, text: null },
+    coverage: { coveredSlateReads: 0, controlSlateReads: 0, gioReads: 0, storedIdReads: 0, listReads: 0, listSearchReads: 0, boardReads: 0, controlReads: 0, refusalReads: 0, text: null },
     slates: [],
     reads: [],
     controls: [],
@@ -318,8 +354,11 @@ export async function verify(base, { now = new Date(), withSwitch = true, switch
     const listServed = isObj(r.body?.context?.unavailablePlayers);
     if (stored) out.coverage.storedIdReads++;
     if (stored && listServed) out.coverage.listReads++;
+    // Team facts were read from the scoreboard: both sides have the short name it gives.
+    const boardServed = r.body?.provenance?.groups?.team?.state === 'ok' && [r.body?.competitors?.away, r.body?.competitors?.home].every((s) => typeof s?.shortName === 'string');
+    if (boardServed) out.coverage.boardReads++;
     const rec = {
-      sport, date, asked: game.id, status: r.status, cacheControl: r.cacheControl, error: r.error, storedId: stored, listServed,
+      sport, date, asked: game.id, status: r.status, cacheControl: r.cacheControl, error: r.error, storedId: stored, listServed, boardServed,
       identity: r.body?.identity ?? null, sources: r.body?.provenance?.sources ?? null, venueGroup: r.body?.provenance?.groups?.venue ?? null,
       injuriesGroup: r.body?.provenance?.groups?.injuries ?? null, venue: r.body?.venue ?? null,
       checks, ok: READ_CHECKS.every((k) => checks[k] === true),
@@ -388,6 +427,7 @@ export async function verify(base, { now = new Date(), withSwitch = true, switch
     stored_id_read_exists: out.reads.some((r) => r.storedId && r.ok),
     named_list_read_exists: out.reads.some((r) => r.listServed && r.ok),
     every_control_read_ok: out.controls.every((r) => r.ok),
+    scoreboard_read_exists: out.reads.some((r) => r.boardServed && r.ok),
     ...Object.fromEntries(READ_CHECKS.map((k) => [`every_read_${k}`, out.reads.length > 0 && out.reads.every((r) => r.checks[k] === true)])),
     ...(out.switch ? {
       switch_secret_present: out.switch.secretPresent,
@@ -396,7 +436,7 @@ export async function verify(base, { now = new Date(), withSwitch = true, switch
       ...Object.fromEntries(REFUSAL_CHECKS.map((k) => [`switch_refusals_${k}`, out.switch.refusals.length === REFUSALS.length && out.switch.refusals.every((x) => x.checks[k] === true)])),
     } : {}),
   };
-  out.coverage.text = `read ${out.coverage.coveredSlateReads} covered slates and ${out.reads.length} GIOs of final games (${out.coverage.storedIdReads} with a stored BSD id, ${out.coverage.listReads} of those with a named unavailable list${out.coverage.listSearchReads > 0 ? `; ${out.coverage.listSearchReads} of the reads were extra, looking for one` : ''}), ` +
+  out.coverage.text = `read ${out.coverage.coveredSlateReads} covered slates and ${out.reads.length} GIOs of final games (${out.coverage.storedIdReads} with a stored BSD id, ${out.coverage.listReads} of those with a named unavailable list${out.coverage.listSearchReads > 0 ? `; ${out.coverage.listSearchReads} of the reads were extra, looking for one` : ''}; ${out.coverage.boardReads} with team facts from the scoreboard), ` +
     `${out.coverage.controlSlateReads} control slates and ${out.coverage.controlReads} control GIOs${out.coverage.controlReads === 0 ? ' (NO control game on the three days: every_control_read_ok is vacuous)' : ''}` +
     (out.switch ? `; the switch: ${out.switch.read ? `1 switched read of ${out.switch.asked} and ${out.switch.refusals.length} refused requests` : `NO switched read (${out.switch.secretPresent ? 'no game with a stored BSD id was read' : 'no FIELD_MCP_SECRET in the environment'})`}` : '; the switch was not asked for');
   out.ok = Object.values(out.checks).every(Boolean);
@@ -420,7 +460,8 @@ const mkGame = (sport, n, state = 'final') => ({
 // The GIO the relay gives for a soccer game. mode: stored (ESPN answered, stored id, BSD's venue not asked, BSD's lineups asked and listing players), fill (ESPN's summary down, stored id, BSD asked and gave the
 // city, its lineups listing nobody), none (no stored id: BSD not asked at all), espnDown (ESPN's summary down, stored id, BSD asked and gave nothing: its venue reason is on the venue group and its lineups' on the
 // injuries group), control (a league BSD does not cover). `lineups` says what BSD's lineups gave: list (a named list, both counts), nothing (the reason on the injuries group, null counts), none (not asked).
-function gioFor(game, mode, lineups = mode === 'stored' ? 'list' : mode === 'none' || mode === 'control' ? 'none' : 'nothing') {
+// `board`: whether ESPN's scoreboard was read for this answer (it is left out with the switch on).
+function gioFor(game, mode, lineups = mode === 'stored' ? 'list' : mode === 'none' || mode === 'control' ? 'none' : 'nothing', board = true) {
   const down = mode === 'fill' || mode === 'espnDown';
   const sources = { slate: 'ok', context: 'ok', summary: down ? 'unavailable' : 'ok' };
   const venueGroup = down
@@ -453,17 +494,24 @@ function gioFor(game, mode, lineups = mode === 'stored' ? 'list' : mode === 'non
     injuries,
     series: { state: 'unavailable', source: null },
     brief: { state: 'unavailable', source: null },
+    scoreboard: board ? { state: 'ok', source: 'espn_scoreboard' } : { state: 'unavailable', source: null },
+    team: board ? { state: 'ok', source: 'espn_scoreboard' } : { state: 'unavailable', source: null },
+    probables: { state: 'unavailable', source: null },
   };
+  const side = (name, abbr, score) => ({
+    name, abbr, score, linescores: null,
+    shortName: board ? name : null, rank: null, records: board ? { total: '5-2-1', home: null, road: null, conference: null } : null, probable: null,
+  });
   return {
     schema: 'field.gio.v1', id: game.id, archiveId: `X_${game.espnEventId}`, espnEventId: game.espnEventId,
     identity: { espn: 'slate', bsd, providerIds: { espn: game.espnEventId, nhle: null, bsd: bsd === 'archive_stored' ? '209675' : null } },
     sport: game.sport, league: game.league, state: 'final', start: game.start,
     venue: { name: 'Emirates Stadium', city: venueGroup.citySource ? 'London' : null, state: null, indoor: down ? null : false },
     broadcast: { streams: [{ label: 'USA Net' }], hasOta: false },
-    competitors: { away: { name: 'Away', abbr: 'AWY', score: 0, linescores: null }, home: { name: 'Home', abbr: 'HOM', score: 1, linescores: null } },
+    competitors: { away: side('Away', 'AWY', 0), home: side('Home', 'HOM', 1) },
     market: down ? null : { provider: 'DraftKings', details: 'HOM -150', overUnder: 2.5, moneyline: { away: 400, home: -150 }, impliedWinProb: { away: 0.2, home: 0.5 } },
     leaders: [],
-    context,
+    context: { ...context, round: null, note: null },
     provenance: { assembledAt: '2026-12-15T15:00:00.000Z', sources, groups },
   };
 }
@@ -501,13 +549,19 @@ function serve({ games = {}, answer, status = 200, switchMode = 'good' }) {
         };
         if (switchMode !== 'open' && req.headers.authorization !== `Bearer ${SELF_SECRET}`) return refuse(401, 'espn-off switch not authorized');
         if (sw !== 'off' && switchMode !== 'noValueCheck') return refuse(400, "_espn must be 'off' or absent");
-        const body = (m) => gioFor(game, m);
+        const body = (m, board = false) => gioFor(game, m, undefined, board);
+        const with_ = (fn) => { const x = body('fill'); fn(x); return x; };
         const hdr = (cc, on) => ({ 'Content-Type': 'application/json', 'Cache-Control': cc, ...(on ? { 'X-FIELD-Espn-Switch': 'off' } : {}) });
         const [b, h] = {
-          ignored: [body('stored'), hdr('public, max-age=300', false)],
+          ignored: [body('stored', true), hdr('public, max-age=300', false)],
           cached: [body('fill'), hdr('public, max-age=300', true)],
           noheader: [body('fill'), hdr('no-store', false)],
-          espnStill: [body('stored'), hdr('no-store', true)],
+          espnStill: [body('stored', true), hdr('no-store', true)],
+          boardStill: [body('fill', true), hdr('no-store', true)],
+          boardGroupOk: [with_((x) => { x.provenance.groups.scoreboard = { state: 'ok', source: 'espn_scoreboard' }; }), hdr('no-store', true)],
+          boardRound: [with_((x) => { x.context.round = 'Round of 16'; }), hdr('no-store', true)],
+          boardNote: [with_((x) => { x.context.note = 'Cup Final'; }), hdr('no-store', true)],
+          boardRank: [with_((x) => { x.competitors.away.rank = 3; }), hdr('no-store', true)],
           bsdNotAsked: [body('espnDown'), hdr('no-store', true)],
           otherGame: [(() => { const x = body('fill'); x.competitors.home.score = 9; return x; })(), hdr('no-store', true)],
           otherIdentity: [(() => { const x = body('fill'); x.identity.providerIds.bsd = '999'; return x; })(), hdr('no-store', true)],
@@ -553,19 +607,19 @@ async function selfTest() {
     return x;
   };
   const ALL_READ = READ_CHECKS.map((k) => `every_read_${k}`);
-  const one = (k) => ['stored_id_read_exists', 'named_list_read_exists', `every_read_${k}`];
+  const one = (k) => ['stored_id_read_exists', 'named_list_read_exists', 'scoreboard_read_exists', `every_read_${k}`];
   const cases = [
     { name: 'the relay after the deploy: three covered finals with a stored id, one control game', relay: { games: slates(), answer: good }, fails: [] },
     { name: 'a mix: one stored, one with no stored id, one where BSD filled the city', relay: { games: slates(), answer: (g, s) => gioFor(g, s === 'epl' ? 'stored' : s === 'laliga' ? 'none' : s === 'seriea' ? 'fill' : 'control') }, fails: [] },
     { name: 'a game whose ESPN summary was down and BSD was asked and refused: its reason is on the venue group', relay: { games: slates(), answer: (g, s) => gioFor(g, s === 'epl' ? 'espnDown' : CONTROL.includes(s) ? 'control' : 'stored') }, fails: [] },
-    { name: 'the relay before the deploy: /v2/gio is the 403 catch-all', relay: { games: slates(), status: 403, answer: () => ({ ok: false, error: 'path-not-whitelisted' }) }, fails: ['stored_id_read_exists', 'named_list_read_exists', 'every_control_read_ok', ...ALL_READ] },
+    { name: 'the relay before the deploy: /v2/gio is the 403 catch-all', relay: { games: slates(), status: 403, answer: () => ({ ok: false, error: 'path-not-whitelisted' }) }, fails: ['stored_id_read_exists', 'named_list_read_exists', 'scoreboard_read_exists', 'every_control_read_ok', ...ALL_READ] },
     { name: 'no archive row stores a BSD id for any game read: the thing this phase built was never seen', relay: { games: slates(), answer: (g, s) => gioFor(g, CONTROL.includes(s) ? 'control' : 'none') }, fails: ['stored_id_read_exists', 'named_list_read_exists'] },
-    { name: 'no final game in any covered league on the three days: nothing was read', relay: { games: {}, answer: good }, fails: ['gio_was_read', 'stored_id_read_exists', 'named_list_read_exists', ...ALL_READ] },
-    { name: 'single: a 200 body served under a 201', relay: { games: slates(), status: 201, answer: good }, fails: ['stored_id_read_exists', 'named_list_read_exists', 'every_control_read_ok', 'every_read_status_is_200'] },
+    { name: 'no final game in any covered league on the three days: nothing was read', relay: { games: {}, answer: good }, fails: ['gio_was_read', 'stored_id_read_exists', 'named_list_read_exists', 'scoreboard_read_exists', ...ALL_READ] },
+    { name: 'single: a 200 body served under a 201', relay: { games: slates(), status: 201, answer: good }, fails: ['stored_id_read_exists', 'named_list_read_exists', 'scoreboard_read_exists', 'every_control_read_ok', 'every_read_status_is_200'] },
     { name: 'single: another schema', relay: { games: slates(), answer: edit((g) => { g.schema = 'field.gio.v2'; }) }, fails: one('schema_is_gio_v1') },
     { name: 'single: an id that is not the asked slate id', relay: { games: slates(), answer: edit((g) => { g.id = 'espn:1'; }) }, fails: one('id_is_the_slate_id') },
     { name: 'single: another ESPN event id', relay: { games: slates(), answer: edit((g) => { g.espnEventId = '999'; g.identity.providerIds.espn = '999'; }) }, fails: one('espn_id_matches_slate') },
-    { name: 'single: a BSD origin the route does not have (BSD was asked and a list served for a game that is not stored)', relay: { games: slates(), answer: edit((g) => { g.identity.bsd = 'maybe'; g.identity.providerIds.bsd = null; }) }, fails: ['stored_id_read_exists', 'named_list_read_exists', 'every_read_bsd_origin_named', 'every_read_bsd_source_follows_need', 'every_read_lineups_asked_for_a_stored_id'] },
+    { name: 'single: a BSD origin the route does not have (BSD was asked and a list served for a game that is not stored)', relay: { games: slates(), answer: edit((g) => { g.identity.bsd = 'maybe'; g.identity.providerIds.bsd = null; }) }, fails: ['stored_id_read_exists', 'named_list_read_exists', 'scoreboard_read_exists', 'every_read_bsd_origin_named', 'every_read_bsd_source_follows_need', 'every_read_lineups_asked_for_a_stored_id'] },
     { name: 'single: a stored origin with no id', relay: { games: slates(), answer: edit((g) => { g.identity.providerIds.bsd = null; }) }, fails: one('bsd_id_agrees_with_origin') },
     { name: 'single: a stored origin with the id as a number', relay: { games: slates(), answer: edit((g) => { g.identity.providerIds.bsd = 209675; }) }, fails: one('bsd_id_agrees_with_origin') },
     { name: 'single: an id with no stored origin', relay: { games: slates(), answer: (g, s) => (s === 'laliga' ? (() => { const x = gioFor(g, 'none'); x.identity.providerIds.bsd = '209675'; return x; })() : good(g, s)) }, fails: ['every_read_bsd_id_agrees_with_origin'] },
@@ -623,6 +677,30 @@ async function selfTest() {
     { name: 'single: BSD unavailable on a stored game whose list was served', relay: { games: slates(), answer: lone((x) => { x.provenance.sources.bsd = 'unavailable'; }) }, fails: ['every_read_bsd_source_follows_need'] },
     { name: 'single: a list served for a game with no stored BSD id', relay: { games: slates(), answer: (g, s) => (s === 'laliga' ? (() => { const x = gioFor(g, 'none'); const l = gioFor(g, 'stored'); x.provenance.sources.bsd = 'ok'; x.provenance.groups.injuries = l.provenance.groups.injuries; x.context = l.context; return x; })() : good(g, s)) }, fails: ['every_read_bsd_source_follows_need', 'every_read_lineups_asked_for_a_stored_id'] },
     { name: 'single: a stored game whose venue is incomplete and BSD unavailable with no reason for the venue', relay: { games: slates(), answer: lone((x) => { delete x.provenance.groups.venue.bsd; }, 'espnDown') }, fails: ['every_read_bsd_source_follows_need'] },
+    // THE SCOREBOARD FACTS (step 2a, 2026-12-23): each case makes one clause of scoreboard_facts_coherent the only thing that can name the defect.
+    ...[
+      ['a short name that is an empty text', (x) => { x.competitors.away.shortName = ''; }],
+      ['a short name that is missing (the key is absent)', (x) => { delete x.competitors.away.shortName; }],
+      ['a rank of 0', (x) => { x.competitors.away.rank = 0; }],
+      ['a rank past 25', (x) => { x.competitors.home.rank = 26; }],
+      ['a rank that is a text', (x) => { x.competitors.home.rank = '3'; }],
+      ['no records key', (x) => { delete x.competitors.away.records; }],
+      ['a scoreboard group that is not ok and only a round beside it', (x) => { for (const c of [x.competitors.away, x.competitors.home]) Object.assign(c, { shortName: null, records: null }); x.provenance.groups.scoreboard = { state: 'unavailable', source: null }; x.provenance.groups.team = { state: 'unavailable', source: null }; x.context.round = 'Round of 16'; }],
+      ['no round key', (x) => { delete x.context.round; }],
+      ['a note that is an empty text', (x) => { x.context.note = ''; }],
+      ['a team group ok with no team fact beside it', (x) => { for (const c of [x.competitors.away, x.competitors.home]) Object.assign(c, { shortName: null, records: null }); }],
+      ['a probables group ok with no probable beside it', (x) => { x.provenance.groups.probables = { state: 'ok', source: 'espn_scoreboard' }; }],
+      ['a probable beside a probables group that is not ok', (x) => { x.competitors.home.probable = { player: 'P', wins: null, losses: null, era: null }; }],
+      ['a team group that is not ok with team facts beside it', (x) => { x.provenance.groups.team = { state: 'unavailable', source: null }; }],
+      ['a scoreboard group that is not ok with a value beside it', (x) => { x.provenance.groups.scoreboard = { state: 'unavailable', source: null }; }],
+      ['a scoreboard group that is not ok and only a note beside it', (x) => { for (const c of [x.competitors.away, x.competitors.home]) Object.assign(c, { shortName: null, records: null }); x.provenance.groups.scoreboard = { state: 'unavailable', source: null }; x.provenance.groups.team = { state: 'unavailable', source: null }; x.context.note = 'Cup Final'; }],
+      ['a group that names another source', (x) => { x.provenance.groups.scoreboard.source = 'espn_summary'; }],
+      ['a group that is not ok and still names a source', (x) => { x.provenance.groups.probables = { state: 'unavailable', source: 'espn_scoreboard' }; }],
+    ].map(([name, fn]) => ({ name: `single: ${name}`, relay: { games: slates(), answer: lone(fn) }, fails: ['every_read_scoreboard_facts_coherent'] })),
+    { name: 'single: a scoreboard group missing', relay: { games: slates(), answer: lone((x) => { delete x.provenance.groups.scoreboard; }) }, fails: ['every_read_groups_complete', 'every_read_scoreboard_facts_coherent'] },
+    { name: 'one game whose scoreboard was asked and not read: three groups unavailable and every field null, which is coherent', relay: { games: slates(), answer: (g, s) => (s === 'laliga' ? gioFor(g, 'stored', undefined, false) : good(g, s)) }, fails: [] },
+    { name: 'no game\'s scoreboard was read: every answer is coherent and the thing this step built was never seen', relay: { games: slates(), answer: (g, s) => gioFor(g, CONTROL.includes(s) ? 'control' : 'stored', undefined, false) }, fails: ['scoreboard_read_exists'] },
+    { name: 'single: only one side has a short name in every read: the facts are coherent and no read counts as having them', relay: { games: slates(), answer: (g, s) => { const x = good(g, s); x.competitors.home.shortName = null; return x; } }, fails: ['scoreboard_read_exists'] },
     // CLOSING THE SURVIVORS of the first mutation run (2026-12-16): each case below makes one clause of the checks above the only thing that can name the defect.
     { name: 'single: a BSD reason outside the eight on a venue the slate gave (a venue complete from another source)', relay: { games: slates(), answer: lone((x) => { x.provenance.groups.venue.source = 'slate'; x.provenance.groups.venue.citySource = 'slate'; x.provenance.groups.venue.bsd = 'timeout'; }) }, fails: ['every_read_bsd_source_follows_need'] },
     { name: 'single: BSD unavailable beside a venue NAME taken from BSD', relay: { games: slates(), answer: lone((x) => { x.provenance.groups.venue.source = 'bsd'; x.provenance.groups.venue.citySource = null; x.venue.city = null; }, 'stored', 'nothing') }, fails: ['every_read_bsd_source_follows_need'] },
@@ -635,7 +713,7 @@ async function selfTest() {
     { name: 'single: BSD\'s venue conflict on a venue ESPN answered whole (name and city)', relay: { games: slates(), answer: lone((x) => { x.provenance.groups.venue.conflict = { espn_summary: 'Emirates Stadium', bsd: 'Other Ground' }; }) }, fails: ['every_read_bsd_not_asked_when_espn_answered'] },
     { name: 'single: neither suspension counts nor a list on a relay from before this deploy (the keys are absent)', relay: { games: slates(), answer: lone((x) => { delete x.context.suspensionsCount; delete x.context.unavailablePlayers; }) }, fails: ['every_read_unavailable_fields_coherent'] },
     { name: 'single: a list served with no suspension key at all', relay: { games: slates(), answer: lone((x) => { delete x.context.suspensionsCount; }) }, fails: ['every_read_unavailable_fields_coherent'] },
-    { name: 'single: no context object at all', relay: { games: slates(), answer: lone((x) => { delete x.context; }) }, fails: ['every_read_unavailable_fields_coherent', 'every_read_absent_is_null_not_zero'] },
+    { name: 'single: no context object at all', relay: { games: slates(), answer: lone((x) => { delete x.context; }) }, fails: ['every_read_unavailable_fields_coherent', 'every_read_absent_is_null_not_zero', 'every_read_scoreboard_facts_coherent'] },
     { name: 'single: the injuries group is missing', relay: { games: slates(), answer: lone((x) => { delete x.provenance.groups.injuries; }) }, fails: ['every_read_groups_complete', 'every_read_absent_is_null_not_zero', 'every_read_lineups_asked_for_a_stored_id', 'every_read_bsd_source_follows_need', 'every_read_unavailable_fields_coherent'] },
     { name: 'single: suspension counts served and no list (an ESPN-ranked game)', relay: { games: slates(), answer: lone((x) => { x.context.suspensionsCount = { away: 0, home: 0 }; }, 'stored', 'nothing') }, fails: ['every_read_unavailable_fields_coherent'] },
     { name: 'single: no list and the injuries group names BSD as its source', relay: { games: slates(), answer: lone((x) => { x.provenance.groups.injuries.source = 'bsd'; }, 'stored', 'nothing') }, fails: ['every_read_bsd_source_follows_need', 'every_read_unavailable_fields_coherent'] },
@@ -675,7 +753,7 @@ async function selfTest() {
     assert.equal(got.coverage.controlSlateReads, 1);
     assert.equal(got.coverage.gioReads, 4);
     assert.equal(relay.asked.length, 3 + 3 + 1 + 1, 'every request is accounted for: 3 slates, 3 GIOs, 1 control slate, 1 control GIO');
-    assert.match(got.coverage.text, /read 3 covered slates and 3 GIOs of final games \(3 with a stored BSD id, 3 of those with a named unavailable list\), 1 control slates and 1 control GIOs; the switch was not asked for$/);
+    assert.match(got.coverage.text, /read 3 covered slates and 3 GIOs of final games \(3 with a stored BSD id, 3 of those with a named unavailable list; 3 with team facts from the scoreboard\), 1 control slates and 1 control GIOs; the switch was not asked for$/);
     // Covered games but no control game anywhere: the control reads six slates and stops.
     const noControl = await serve({ games: { [`epl|${D1}`]: [mkGame('epl', 50)], [`laliga|${D1}`]: [mkGame('laliga', 51)], [`seriea|${D1}`]: [mkGame('seriea', 52)] }, answer: good });
     const gotNoControl = await verify(noControl.base, { now: SELF_NOW, withSwitch: false });
@@ -707,7 +785,7 @@ async function selfTest() {
     relay.close();
     assert.deepEqual(red(got), ['named_list_read_exists']);
     assert.equal(got.coverage.listSearchReads, 2); assert.equal(got.reads.length, 5); assert.equal(got.coverage.listReads, 0);
-    assert.match(got.coverage.text, /\(5 with a stored BSD id, 0 of those with a named unavailable list; 2 of the reads were extra, looking for one\)/);
+    assert.match(got.coverage.text, /\(5 with a stored BSD id, 0 of those with a named unavailable list; 2 of the reads were extra, looking for one; 5 with team facts from the scoreboard\)/);
     // 2. the first spare serves one: the search stops there, the run is green, and the list was checked on a read of its own
     relay = await serve({ games: spareSlates(3), answer: (g, s) => (g.id === 'espn:401811' ? gioFor(g, 'stored') : nothing(g, s)) });
     got = await verify(relay.base, { now: SELF_NOW, withSwitch: false });
@@ -758,10 +836,15 @@ async function selfTest() {
     const withSw = (switchMode, fails, name, answer = good, secret = SELF_SECRET) => ({ name, relay: { games: slates(), answer, switchMode }, fails, secret });
     const swCases = [
       withSw('good', [], 'the route after the deploy: the switch answers 200 with ESPN left out, BSD asked and answered, no-store and the header; the three refusals are refused'),
-      withSw('ignored', ['switched_read_exists', ...SW('switch_header_says_off', 'not_stored', 'summary_left_out', 'no_group_from_espn_summary', 'city_is_bsds')], 'single: the switch is ignored (an ordinary object, no header, cacheable)'),
+      withSw('ignored', ['switched_read_exists', ...SW('switch_header_says_off', 'not_stored', 'summary_left_out', 'no_group_from_espn_summary', 'city_is_bsds', 'no_scoreboard_fact_with_espn_off')], 'single: the switch is ignored (an ordinary object, no header, cacheable)'),
       withSw('cached', ['switched_read_exists', ...SW('not_stored')], 'single: a switched read that is cacheable'),
       withSw('noheader', ['switched_read_exists', ...SW('switch_header_says_off')], 'single: a switched read with no header saying the switch took'),
-      withSw('espnStill', ['switched_read_exists', ...SW('summary_left_out', 'no_group_from_espn_summary', 'city_is_bsds')], 'single: ESPN\'s summary still in the object though the header says the switch took'),
+      withSw('boardStill', ['switched_read_exists', ...SW('no_scoreboard_fact_with_espn_off')], 'single: the scoreboard is still read with the switch on'),
+      withSw('boardGroupOk', ['switched_read_exists', ...SW('no_scoreboard_fact_with_espn_off')], 'single: a scoreboard group says ok with the switch on'),
+      withSw('boardRound', ['switched_read_exists', ...SW('no_scoreboard_fact_with_espn_off', 'scoreboard_facts_coherent')], 'single: a round served with the switch on'),
+      withSw('boardNote', ['switched_read_exists', ...SW('no_scoreboard_fact_with_espn_off', 'scoreboard_facts_coherent')], 'single: a note served with the switch on'),
+      withSw('boardRank', ['switched_read_exists', ...SW('no_scoreboard_fact_with_espn_off', 'scoreboard_facts_coherent')], 'single: a rank served with the switch on'),
+      withSw('espnStill', ['switched_read_exists', ...SW('summary_left_out', 'no_group_from_espn_summary', 'city_is_bsds', 'no_scoreboard_fact_with_espn_off')], 'single: ESPN\'s summary still in the object though the header says the switch took'),
       withSw('bsdNotAsked', ['switched_read_exists', ...SW('bsd_asked_and_answered', 'city_is_bsds')], 'single: ESPN left out and BSD asked but not answered (its reason on the venue group): the fallback was not read'),
       withSw('otherGame', ['switched_read_exists', ...SW('same_game_as_the_ordinary_read')], 'single: a switched read of a game that is not the one the ordinary read gave'),
       withSw('otherIdentity', ['switched_read_exists', ...SW('same_game_as_the_ordinary_read')], 'single: a switched read whose BSD id is not the one the ordinary read gave'),

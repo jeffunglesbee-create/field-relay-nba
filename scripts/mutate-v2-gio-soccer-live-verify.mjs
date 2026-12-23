@@ -20,10 +20,10 @@ const source = fs.readFileSync(SRC, 'utf8');
 const READ_CHECKS = [
   'status_is_200', 'schema_is_gio_v1', 'id_is_the_slate_id', 'espn_id_matches_slate', 'bsd_origin_named', 'bsd_id_agrees_with_origin',
   'bsd_source_follows_need', 'bsd_not_asked_when_espn_answered', 'groups_complete', 'absent_is_null_not_zero', 'venue_has_a_named_source',
-  'lineups_asked_for_a_stored_id', 'unavailable_fields_coherent',
+  'lineups_asked_for_a_stored_id', 'unavailable_fields_coherent', 'scoreboard_facts_coherent',
 ];
 const CONTROL_CHECKS = ['status_is_200', 'schema_is_gio_v1', 'id_is_the_slate_id', 'bsd_not_applicable', 'unavailable_absent'];
-const SWITCH_ONLY_CHECKS = ['switch_header_says_off', 'not_stored', 'summary_left_out', 'no_group_from_espn_summary', 'bsd_asked_and_answered', 'city_is_bsds', 'same_game_as_the_ordinary_read'];
+const SWITCH_ONLY_CHECKS = ['switch_header_says_off', 'not_stored', 'summary_left_out', 'no_group_from_espn_summary', 'bsd_asked_and_answered', 'city_is_bsds', 'same_game_as_the_ordinary_read', 'no_scoreboard_fact_with_espn_off'];
 const REFUSAL_CHECKS = ['status_as_designed', 'is_an_error_not_a_gio', 'not_stored', 'no_switch_header'];
 
 // [name, anchor, replacement]
@@ -45,8 +45,27 @@ const mutations = [
   ['run: a switched read counts even when it failed its checks', 'switched_read_exists: out.switch.read !== null && out.switch.read.ok,', 'switched_read_exists: out.switch.read !== null,'],
   ['run: a switch check is true without a switched read', '`switched_${k}`, out.switch.read !== null && out.switch.read.checks[k] === true]', '`switched_${k}`, out.switch.read === null || out.switch.read.checks[k] === true]'],
   ['run: the refusals need not all have been read', 'out.switch.refusals.length === REFUSALS.length && out.switch.refusals.every((x) => x.checks[k] === true)', 'out.switch.refusals.every((x) => x.checks[k] === true)'],
+  // 2c. the scoreboard facts (step 2a): the run check, then one clause at a time of the two new checks
+  ['run: scoreboard_read_exists always true', 'scoreboard_read_exists: out.reads.some((r) => r.boardServed && r.ok),', 'scoreboard_read_exists: true,'],
+  ['run: a read with the facts counts even when it failed its checks', 'out.reads.some((r) => r.boardServed && r.ok)', 'out.reads.some((r) => r.boardServed)'],
+  ['run: one short name is enough to count as read', ".every((s) => typeof s?.shortName === 'string');", ".some((s) => typeof s?.shortName === 'string');"],
+  ['facts: a side without one of the four keys passes', 'if (!sides.every((s) => SIDE_FACTS.every((k) => k in s))) return false;', ''],
+  ['facts: an empty short name passes', 'if (!sides.every((s) => isTextOrNull(s.shortName))) return false;', ''],
+  ['facts: any rank passes', 'if (!sides.every((s) => s.rank === null || (Number.isInteger(s.rank) && s.rank >= 1 && s.rank <= 25))) return false;', ''],
+  ['facts: a missing or empty round or note passes', "if (!['round', 'note'].every((k) => k in g.context && isTextOrNull(g.context[k]))) return false;", ''],
+  ['facts: a round is not a value beside the scoreboard group', 'g.context.round !== null || g.context.note !== null', 'g.context.note !== null'],
+  ['facts: a note is not a value beside the scoreboard group', 'g.context.round !== null || g.context.note !== null', 'g.context.round !== null'],
+  ['facts: a group that is not ok may name a source', 'return x.source === null && !beside[k];', 'return !beside[k];'],
+  ['facts: a group that is not ok may have a value beside it', 'return x.source === null && !beside[k];', 'return x.source === null;'],
+  ['facts: an ok group may name any source', "return x.source === 'espn_scoreboard' && (k === 'scoreboard' || beside[k]);", "return k === 'scoreboard' || beside[k];"],
+  ['facts: an ok group needs no value beside it', "return x.source === 'espn_scoreboard' && (k === 'scoreboard' || beside[k]);", "return x.source === 'espn_scoreboard';"],
+  ['same game: the scoreboard facts are compared too', 'filter(([k]) => !SIDE_FACTS.includes(k))', 'filter(() => true)'],
+  ['switch: a round served with ESPN off passes', '&& g.context.round === null && g.context.note === null', '&& g.context.note === null'],
+  ['switch: a note served with ESPN off passes', '&& g.context.round === null && g.context.note === null', '&& g.context.round === null'],
+  ['switch: a scoreboard group ok with ESPN off passes', "&& BOARD_GROUPS.every((k) => isObj(groups[k]) && groups[k].state !== 'ok')", ''],
+  ['switch: side facts served with ESPN off pass', '&& [g.competitors?.away, g.competitors?.home].every((s) => isObj(s) && SIDE_FACTS.every((k) => s[k] === null));', ';'],
   // 3. clauses inside the checks
-  ['clause: a switched read of another game passes (competitors)', ' && JSON.stringify(g.competitors) === JSON.stringify(ordinary.competitors);', ';'],
+  ['clause: a switched read of another game passes (competitors)', ' && slateSides(g) === slateSides(ordinary);', ';'],
   ['clause: a switched read with another identity passes', 'JSON.stringify(g.identity) === JSON.stringify(ordinary.identity) && ', ''],
   ['clause: a city credited to ESPN passes as a group without ESPN', " && x.source !== 'espn_summary' && x.citySource !== 'espn_summary')", " && x.source !== 'espn_summary')"],
   ['clause: a city that is not BSD\'s passes', " && groups?.venue?.citySource === 'bsd';\n  c.same_game", ';\n  c.same_game'],
