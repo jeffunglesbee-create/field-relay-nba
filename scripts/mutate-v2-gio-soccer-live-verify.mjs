@@ -20,7 +20,7 @@ const source = fs.readFileSync(SRC, 'utf8');
 const READ_CHECKS = [
   'status_is_200', 'schema_is_gio_v1', 'id_is_the_slate_id', 'espn_id_matches_slate', 'bsd_origin_named', 'bsd_id_agrees_with_origin',
   'bsd_source_follows_need', 'bsd_not_asked_when_espn_answered', 'groups_complete', 'absent_is_null_not_zero', 'venue_has_a_named_source',
-  'lineups_asked_for_a_stored_id', 'unavailable_fields_coherent', 'scoreboard_facts_coherent',
+  'lineups_asked_for_a_stored_id', 'unavailable_fields_coherent', 'scoreboard_facts_coherent', 'live_facts_coherent',
 ];
 const CONTROL_CHECKS = ['status_is_200', 'schema_is_gio_v1', 'id_is_the_slate_id', 'bsd_not_applicable', 'unavailable_absent'];
 const SWITCH_ONLY_CHECKS = ['switch_header_says_off', 'not_stored', 'summary_left_out', 'no_group_from_espn_summary', 'bsd_asked_and_answered', 'city_is_bsds', 'same_game_as_the_ordinary_read', 'no_scoreboard_fact_with_espn_off'];
@@ -48,7 +48,27 @@ const mutations = [
   // 2c. the scoreboard facts (step 2a): the run check, then one clause at a time of the two new checks
   ['run: scoreboard_read_exists always true', 'scoreboard_read_exists: out.reads.some((r) => r.boardServed && r.ok),', 'scoreboard_read_exists: true,'],
   ['run: a read with the facts counts even when it failed its checks', 'out.reads.some((r) => r.boardServed && r.ok)', 'out.reads.some((r) => r.boardServed)'],
-  ['run: one short name is enough to count as read', ".every((s) => typeof s?.shortName === 'string');", ".some((s) => typeof s?.shortName === 'string');"],
+  ['run: one short name is enough to count as read', ".every((s) => typeof s?.shortName === 'string') &&", ".some((s) => typeof s?.shortName === 'string') &&"],
+  ['run: a read with no status words counts as having the facts', " && typeof r.body?.status?.detail === 'string';", ';'],
+  // 2d. the live facts (step 2b): one clause at a time of live_facts_coherent, and the switched read's two new clauses
+  ['live: a live fact beside an unread scoreboard passes', "if (groups.scoreboard?.state !== 'ok' && (LIVE_BLOCKS.some((k) => g[k] !== null) || sides.some((s) => s.teamLeaders !== null))) return false;", ''],
+  ['live: any status passes', "if (st !== null && !(isObj(st) && isTextOrNull(st.detail)", "if (false && !(isObj(st) && isTextOrNull(st.detail)"],
+  ['live: an empty status word passes', 'isObj(st) && isTextOrNull(st.detail) && ', 'isObj(st) && '],
+  ['live: a period may be a text', '(st.period === null || Number.isInteger(st.period)) && ', ''],
+  ['live: a status with nothing in it passes', ' && Object.values(st).some((v) => v !== null))) return false;', ')) return false;'],
+  ['live: any situation key passes', 'Object.keys(sit).every((k) => SITUATION_WORDS.includes(k)) && ', ''],
+  ['live: a situation with nothing in it passes', 'Object.values(sit).some((v) => v !== null) && ', ''],
+  ['live: goals may be anything', ' && Array.isArray(sc.goals) && Array.isArray(sc.redCards)', ''],
+  ['live: a block need not agree with its group', "if (!beside(groups.status, st !== null) || !beside(groups.situation, sit !== null)) return false;", ''],
+  ['live: the empty word is not held to empty lists', "if (none ? !(groups.scoring.state === 'empty' && groups.scoring.source === 'espn_scoreboard') : !beside(groups.scoring, sc !== null)) return false;", ''],
+  ['live: any scoreboard block passes', 'if (board !== null && !(isObj(board)', 'if (false && !(isObj(board)'],
+  ['live: any leader list passes', 'return sides.every((s) => s.teamLeaders === null || (', 'return true || sides.every((s) => s.teamLeaders === null || ('],
+  ['live: an empty leader list passes', 's.teamLeaders.length >= 1 && ', ''],
+  ['live: more than three leaders pass', ' && s.teamLeaders.length <= 3', ''],
+  ['live: a leader with no name passes', 'text(l.player) && ', ''],
+  ['live: any leader window passes', " && ['season', 'game', null].includes(l.window)", ''],
+  ['switch: a live block served with ESPN off passes', '&& LIVE_BLOCKS.every((k) => g[k] === null) && ', '&& '],
+  ['switch: a live group ok with ESPN off passes', " && LIVE_GROUPS.every((k) => isObj(groups[k]) && !['ok', 'empty'].includes(groups[k].state))", ''],
   ['facts: a side without one of the four keys passes', 'if (!sides.every((s) => SIDE_FACTS.every((k) => k in s))) return false;', ''],
   ['facts: an empty short name passes', 'if (!sides.every((s) => isTextOrNull(s.shortName))) return false;', ''],
   ['facts: any rank passes', 'if (!sides.every((s) => s.rank === null || (Number.isInteger(s.rank) && s.rank >= 1 && s.rank <= 25))) return false;', ''],

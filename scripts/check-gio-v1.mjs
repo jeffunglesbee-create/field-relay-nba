@@ -26,7 +26,7 @@ const MUTATIONS = [
   ['M2 the event test is gone from the guard', [[GUARD, 'if (!sportParam || !date) {']], ['T25', 'T26']],
   ['M3 the sport test is gone from the guard', [[GUARD, 'if (!date || !event) {']], ['T09', 'T18']],
   ['M4 the sport is no longer lower-cased', [['const sport = sportParam.toLowerCase();', 'const sport = sportParam;']], ['T27']],
-  ['M5 the date is read from the event param', [["const date = url.searchParams.get('date');", "const date = url.searchParams.get('event');"]], ['T21', 'T24', 'T27', 'R1', 'R1b', 'R2', 'R3', 'R4', 'R5', 'R6', 'R9', 'R10', 'H1', 'H2', 'H3', 'H4', 'H6', 'G4', 'R13a', 'X2', 'Y3', 'F4', 'F8']],
+  ['M5 the date is read from the event param', [["const date = url.searchParams.get('date');", "const date = url.searchParams.get('event');"]], ['T21', 'T24', 'T27', 'R1', 'R1b', 'R2', 'R3', 'R4', 'R5', 'R6', 'R9', 'R10', 'H1', 'H2', 'H3', 'H4', 'H6', 'G4', 'R13a', 'X2', 'Y3', 'F4', 'F8', 'F13']],
   ['M6 an empty param passes the guard (only an absent one fails it)', [[GUARD, 'if (sportParam === null || date === null || event === null) {']],
     ['T14', 'T15', 'T17', 'T18', 'T23', 'T24', 'T26']],
   // The brief and its type (2026-12-15). The red sets are declared here, from the B rows above, before any run.
@@ -37,9 +37,9 @@ const MUTATIONS = [
   ['M11 findBriefs is asked for the slate id, not the ESPN event id', [['(await findBriefs(env, id))', '(await findBriefs(env, String(slateGame.id)))']], ['B5', 'R3', 'R6']],
   ['M12 a findBriefs failure still reads context ok', [['briefRow = newestBrief(found);\n    } catch {\n      contextOk = false;', 'briefRow = newestBrief(found);\n    } catch {\n      contextOk = true;']], ['B7', 'S13']],
   // The summary gate (2026-12-15). Red sets declared here, from the G rows below, before any run.
-  ['M13 the summary is asked for only where espnSport is set (the gate as it was)', [['if (!cfg?.espnLeague || cfg.espnSource) return null;', 'if (!cfg?.espnLeague || !cfg.espnSport || cfg.espnSource) return null;']], ['G1', 'G4', 'W2', 'S6b', 'S8', 'S8b', 'X2', 'Y3', 'L10', 'L11', 'F4']],
+  ['M13 the summary is asked for only where espnSport is set (the gate as it was)', [['if (!cfg?.espnLeague || cfg.espnSource) return null;', 'if (!cfg?.espnLeague || !cfg.espnSport || cfg.espnSource) return null;']], ['G1', 'G4', 'W2', 'S6b', 'S8', 'S8b', 'X2', 'Y3', 'L10', 'L11', 'F4', 'F13']],
   ['M14 the soccer default is gone', [["return `${cfg.espnSport || 'soccer'}/${cfg.espnLeague}`;", 'return `${cfg.espnSport}/${cfg.espnLeague}`;']], ['G1', 'G4', 'F4']],
-  ['M15 tennis and golf (espnSource) are no longer left out', [['if (!cfg?.espnLeague || cfg.espnSource) return null;', 'if (!cfg?.espnLeague) return null;']], ['G1', 'F7']],
+  ['M15 tennis and golf (espnSource) are no longer left out', [['if (!cfg?.espnLeague || cfg.espnSource) return null;', 'if (!cfg?.espnLeague) return null;']], ['G1', 'F7', 'F12']],
   ['M16 the ESPN host is hardcoded again', [['${espnBase}/sports/${summaryPath}/summary', 'https://site.api.espn.com/apis/site/v2/sports/${summaryPath}/summary']], ['G4', 'R1', 'R13a']],
   ['M17 a league with no espnLeague gets a path', [['if (!cfg?.espnLeague || cfg.espnSource) return null;', 'if (!cfg || cfg.espnSource) return null;']], ['G1', 'G5', 'R1', 'R1b', 'R5', 'R9', 'R10', 'H1', 'H2', 'H3', 'H4', 'F8']],
   // The injuries list (2026-12-15). Declared from the G rows below, before any run.
@@ -124,7 +124,7 @@ const MUTATIONS = [
   ['M86 a switch value other than off is not refused', [["if (espnSwitch !== 'off') return refuse(400, \"_espn must be 'off' or absent\");", "if (false) return refuse(400, \"_espn must be 'off' or absent\");"]], ['X5']],
   ['M87 only the exact value off counts as the switch (any other value is read as no switch, and not even gated)', [["const espnOff = espnSwitch !== null;", "const espnOff = espnSwitch === 'off';"]], ['X5']],
   ['M88 ESPN\'s summary is still asked when the switch is on', [["if (summaryAttempted && !espnOff) {", "if (summaryAttempted) {"]], ['X1', 'H6', 'F6']],
-  ['M89 a switched read says ESPN was not asked at all (not_attempted) instead of asked and unanswered', [["const summaryAttempted = Boolean(summaryPath && espnBase && espnEventId);", "const summaryAttempted = Boolean(summaryPath && espnBase && espnEventId && !espnOff);"]], ['X1', 'H6', 'F6']],
+  ['M89 a switched read says ESPN was not asked at all (not_attempted) instead of asked and unanswered', [["const summaryAttempted = Boolean(summaryPath && espnBase && espnEventId);", "const summaryAttempted = Boolean(summaryPath && espnBase && espnEventId && !espnOff);"]], ['X1', 'H6', 'F6', 'F12']],
   ['M90 a switched read is cached like an ordinary one', [["'Cache-Control': espnOff ? 'no-store' : `public, max-age=${ttl}`,", "'Cache-Control': `public, max-age=${ttl}`,"]], ['X2']],
   ['M91 a switched read carries no header saying the switch took', [["...(espnOff ? { 'X-FIELD-Espn-Switch': 'off' } : {}),", ""]], ['X2']],
   ['M92 the switch\'s refusals are cacheable', [["'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });", "'Content-Type': 'application/json' } });"]], ['X3', 'X5']],
@@ -140,11 +140,11 @@ const MUTATIONS = [
   ['M102 basketball is not in the sports an indoor flag is served for', [["export const INDOOR_SURFACE_FAMILIES = ['basketball'];", "export const INDOOR_SURFACE_FAMILIES = [];"]], ['G11', 'G12', 'G13', 'Y1', 'Y3']],
   // M103 was "hockey is not in the sports an indoor flag is served for" (the surface list held hockey until 2026-12-17). Now: hockey is read from the surface again, the ruling reversed.
   ['M103 hockey indoor is read from the surface again (a rink is read as a roof)', [["? (typeof roof?.indoor === 'boolean' ? roof.indoor : null)", "? (typeof venueInfo?.grass === 'boolean' ? venueInfo.grass === false : null)"]], ['G11', 'G12', 'G13', 'H2', 'H3']],
-  ['M104 an entry with an ESPN sport is no longer classified by it', [["  if (typeof cfg?.espnSport === 'string') return cfg.espnSport;\n", '']], ['Y1', 'Y3']],
+  ['M104 an entry with an ESPN sport is no longer classified by it', [["  if (typeof cfg?.espnSport === 'string') return cfg.espnSport;\n", '']], ['Y1', 'Y3', 'F13']],
   ['M105 the NHL entry is no longer classified as hockey', [["  if (cfg?.nhleSource === true) return 'hockey';\n", '']], ['Y1', 'R1b', 'R1', 'H1', 'H2', 'H3', 'H6', 'R4', 'F8']],
   ['M106 the NHL entry is classified as basketball', [["  if (cfg?.nhleSource === true) return 'hockey';", "  if (cfg?.nhleSource === true) return 'basketball';"]], ['Y1', 'R1', 'H1', 'H2', 'H3', 'H6', 'R4']],
-  ['M107 the route does not pass the sport family to the assembler', [["    sportFamily: sportFamilyOf(v2Leagues?.[sport]),\n", '']], ['Y3', 'R1b', 'H1', 'H2', 'F8']],
-  ['M108 the route classifies the sport KEY, not the league entry', [['sportFamily: sportFamilyOf(v2Leagues?.[sport]),', 'sportFamily: sportFamilyOf(sport),']], ['Y3', 'R1b', 'H1', 'H2', 'F8']],
+  ['M107 the route does not pass the sport family to the assembler', [["    sportFamily: sportFamilyOf(v2Leagues?.[sport]),\n", '']], ['Y3', 'R1b', 'H1', 'H2', 'F8', 'F13']],
+  ['M108 the route classifies the sport KEY, not the league entry', [['sportFamily: sportFamilyOf(v2Leagues?.[sport]),', 'sportFamily: sportFamilyOf(sport),']], ['Y3', 'R1b', 'H1', 'H2', 'F8', 'F13']],
   // 2026-12-16: BSD's lineups (who is unavailable: injuries, suspensions, names, reasons). The red sets are declared here, from the L, A, S and X rows, before any run.
   ["M109 the lineups document is asked from the event URL (no /lineups/ segment)", [["`${base}/api/v2/events/${id}/lineups/`","`${base}/api/v2/events/${id}/`"]], ['L7','L8','L10','L11','L12','S6','S6b','S8','S10','S15','X1','X2'], 'gio-bsd'],
   ["M110 a confirmed lineup is stored for 120 s, not 3600", [["state === 'confirmed' ? 3600 :","state === 'confirmed' ? 120 :"]], ['L7'], 'gio-bsd'],
@@ -180,15 +180,15 @@ const MUTATIONS = [
   ["M140 a lineups answer with no entry counts as a usable one", [["const bsdUnavail = bsdLineups && bsdLineups.unavailablePlayers ? bsdLineups : null;","const bsdUnavail = bsdLineups ? bsdLineups : null;"]], ['S8','S10','S10b','S11','X2','L12','A10']],
   ["M141 sources.bsd ignores the lineups", [["bsdVenue?.venue || bsdUnavail ? 'ok' : 'unavailable'","bsdVenue?.venue ? 'ok' : 'unavailable'"]], ['L10','A10']],
   // 2026-12-17, the hockey roof flag (owner: "Temporary rinks are built for outdoor games, so they can both be played on ice and be outdoors"). Red sets declared from the rows above before the first run.
-  ["M142 the roof flag is read from the first event of the board, not the game's own", [["return events.find(e => e?.id != null && String(e.id) === String(espnEventId)) ?? null;", "return events[0] ?? null;"]], ['R1b', 'H1', 'H2', 'H3', 'H7', 'F4', 'F5', 'F8']],
-  ["M143 the scoreboard is asked with no date", [["scoreboard?dates=${ymd}${query", "scoreboard?x=${query"]], ['R1', 'R1b', 'H1', 'H2', 'H4', 'G4', 'R13a', 'X2', 'F4', 'F8']],
+  ["M142 the roof flag is read from the first event of the board, not the game's own", [["return events.find(e => e?.id != null && String(e.id) === String(espnEventId)) ?? null;", "return events[0] ?? null;"]], ['R1b', 'H1', 'H2', 'H3', 'H7', 'F4', 'F5', 'F8', 'F12', 'F13']],
+  ["M143 the scoreboard is asked with no date", [["scoreboard?dates=${ymd}${query", "scoreboard?x=${query"]], ['R1', 'R1b', 'H1', 'H2', 'H4', 'G4', 'R13a', 'X2', 'F4', 'F8', 'F13']],
   ["M144 basketball is asked for the roof flag too", [["read && INDOOR_ROOF_FAMILIES.includes(sportFamilyOf(v2Leagues?.[sport]))", "read && [...INDOOR_ROOF_FAMILIES, 'basketball'].includes(sportFamilyOf(v2Leagues?.[sport]))"]], ['F4']],
-  ["M145 the ESPN-off switch still sends the scoreboard", [["    : espnOff ? Promise.resolve({ asked: true, ok: false, event: null, reason: 'not_sent' })\n", ""]], ['H6','X1','F6']],
+  ["M145 the ESPN-off switch still sends the scoreboard", [["    : espnOff ? Promise.resolve({ asked: true, ok: false, event: null, reason: 'not_sent' })\n", ""]], ['H6','X1','F6', 'F12']],
   ["M146 a failed or missing roof read serves indoor false (fail open instead of closed)", [["? (typeof roof?.indoor === 'boolean' ? roof.indoor : null)", "? (roof?.indoor ?? false)"]], ['G13', 'H3', 'H5', 'H6', 'R12', 'G11', 'G12']],
   ["M147 sources.scoreboard says ok whatever the read gave", [["roof.ok && typeof roof.indoor === 'boolean' ? 'ok' : 'unavailable'", "'ok'"]], ['G14','H3','H6','R4']],
   ["M148 a game in play has its scoreboard cached as long as a final", [["cacheTtl: slateGame.state === 'live' ? 30 : 300 },", "cacheTtl: 300 },"]], ['H4']],
-  ["M149 a thrown scoreboard read is not caught", [["  } catch {\n    return refused('unreadable');", "  } catch (e) {\n    throw e;"]], ['H3','H8','F5']],
-  ["M150 the date is sent with its dashes", [["const ymd = String(date || '').replace(/-/g, '');", "const ymd = String(date || '');"]], ['R1', 'R1b', 'H1', 'H2', 'H4', 'H8', 'G4', 'R13a', 'X2', 'Y3', 'F4', 'F8']],
+  ["M149 a thrown scoreboard read is not caught", [["  } catch {\n    return refused('unreadable');", "  } catch (e) {\n    throw e;"]], ['H3','H8','F5', 'F12']],
+  ["M150 the date is sent with its dashes", [["const ymd = String(date || '').replace(/-/g, '');", "const ymd = String(date || '');"]], ['R1', 'R1b', 'H1', 'H2', 'H4', 'H8', 'G4', 'R13a', 'X2', 'Y3', 'F4', 'F8', 'F13']],
   // The in-play rows IP0-IP7 (2026-12-17). Until now one mutation (M35) targeted src/gio-nhl.js, so no break of the adapter's venue, period scores, series or stars had ever turned a row red. The red sets below were declared from the row ids, then corrected to the observed set where a row of the N, R or A blocks goes red under the same break.
   ["M151 the venue name is read from the city key", [["const name = text(landing?.venue?.default);","const name = text(landing?.venueLocation?.default);"]], ["N1","A3","IP1","IP7"], 'gio-nhl'],
   ["M152 a broadcast loses its market label", [["market: MARKET_LABEL[b.market] ?? null,","market: null,"]], ["N2","R1b","IP2"], 'gio-nhl'],
@@ -214,12 +214,33 @@ const MUTATIONS = [
   ["M167 an unsent probable figure is left undefined or empty instead of null", [["const orNull = v => (v === undefined || v === '' ? null : v);", "const orNull = v => v;"]], ['F1', 'F3', 'F2']],
   ["M168 the round word is not served", [["round: facts?.round ?? null,", "round: null,"]], ['F3']],
   ["M169 the headline note is not served", [["note: facts?.note ?? null,", "note: null,"]], ['F1']],
-  ["M170 the two sides are swapped", [["const awayFacts = boardSide(facts?.away);\n  const homeFacts = boardSide(facts?.home);", "const awayFacts = boardSide(facts?.home);\n  const homeFacts = boardSide(facts?.away);"]], ['F1','F3','F4','F8', 'F2']],
-  ["M171 an asked and unanswered scoreboard reads not_attempted", [["(board?.asked ? 'unavailable' : 'not_attempted')", "'not_attempted'"]], ['F3','F5','F6']],
-  ["M172 a reader that throws is not caught", [["    return { asked: true, facts: scoreboardFacts(read.event) };\n  } catch {\n    return { asked: true, facts: null };", "    return { asked: true, facts: scoreboardFacts(read.event) };\n  } catch (e) {\n    throw e;"]], ['F5']],
+  ["M170 the two sides are swapped", [["const awayFacts = boardSide(facts?.away, facts?.state);\n  const homeFacts = boardSide(facts?.home, facts?.state);", "const awayFacts = boardSide(facts?.home, facts?.state);\n  const homeFacts = boardSide(facts?.away, facts?.state);"]], ['F1','F3','F4','F8', 'F2', 'F9']],
+  ["M171 an asked and unanswered scoreboard reads not_attempted", [["(board?.asked ? 'unavailable' : 'not_attempted')", "'not_attempted'"]], ['F3','F5','F6', 'F11', 'F12']],
+  ["M172 a reader that throws is not caught", [["    return { asked: true, facts: scoreboardFacts(read.event) };\n  } catch {\n    return { asked: true, facts: null };", "    return { asked: true, facts: scoreboardFacts(read.event) };\n  } catch (e) {\n    throw e;"]], ['F5', 'F12']],
   ["M173 the league's scoreboard query is dropped", [["query: v2Leagues?.[sport]?.espnQuery ?? null,", "query: null,"]], ['F4']],
   ["M174 an ESPN-slate league is not given the slate's cache options", [["const slateReadsBoard = espnSummaryPath(v2Leagues?.[sport]) !== null;", "const slateReadsBoard = false;"]], ['F4']],
-  ["M175 the facts are never handed to the assembler", [["    roof,\n    board,\n", "    roof,\n"]], ['F4','F5','F6','F8']],
+  ["M175 the facts are never handed to the assembler", [["    roof,\n    board,\n", "    roof,\n"]], ['F4','F5','F6','F8', 'F12', 'F13']],
+  // Step 2b (2026-12-23): the live facts. Red sets declared from rows F9 to F13 before the first run; all 19 matched. Sixteen older mutations also went red on the new rows
+  // (rows that ask the route, and the per-side row) and their sets were widened.
+  ["M176 the status words are not served", [["const status = { detail: facts.status,", "const status = { detail: null,"]], ['F9', 'F11', 'F13']],
+  ["M177 the period is served as the clock", [["clock: facts.clock, period: facts.period };", "clock: facts.period, period: facts.clock };"]], ['F9', 'F10', 'F11', 'F13']],
+  ["M178 a finished game keeps the situation ESPN still carries", [["if (facts.state === 'in' && facts.situation) {", "if (facts.situation) {"]], ['F11']],
+  ["M179 every sport is served the football keys", [["(SITUATION_KEYS[sportFamily] ?? ['lastPlay'])", "SITUATION_KEYS.football"]], ['F9', 'F11']],
+  ["M180 baseball's outs, count and runners are dropped", [["baseball: ['outs', 'balls', 'strikes', 'onFirst', 'onSecond', 'onThird', 'lastPlay'],", "baseball: ['lastPlay'],"]], ['F11']],
+  ["M181 a situation with nothing in it is served as an object", [["if (!allNull(kept)) situation = kept;", "situation = kept;"]], ['F11']],
+  ["M182 goals are read before kickoff", [["const scoring = facts.state !== 'pre' ? facts.scoring : null;", "const scoring = facts.scoring;"]], ['F9', 'F11']],
+  ["M183 a match with no goal reads ok, not empty", [["? { state: 'empty', source: 'espn_scoreboard' }", "? { state: 'ok', source: 'espn_scoreboard' }"]], ['F11']],
+  ["M184 before kickoff the goals read unavailable", [["const scoringGroup = facts?.state === 'pre' ? nothingYet", "const scoringGroup = facts?.state === 'never' ? nothingYet"]], ['F11']],
+  ["M185 a finished game's situation reads unavailable", [["situation: facts?.state && facts.state !== 'in' ? nothingYet : boardGroup(live.situation !== null),", "situation: boardGroup(live.situation !== null),"]], ['F11']],
+  ["M186 an odds entry with nothing in it is served", [["odds: facts.odds && !allNull(facts.odds) ? facts.odds : null,", "odds: facts.odds,"]], ['F11']],
+  ["M187 a venue with no roof flag is served as outdoor", [["indoor: typeof facts.venue.indoor === 'boolean' ? facts.venue.indoor : null,", "indoor: Boolean(facts.venue.indoor),"]], ['F9', 'F11']],
+  ["M188 a season figure before kickoff is labelled game", [["const window = state === 'pre' ? 'season' : (state ? 'game' : null);", "const window = state ? 'game' : null;"]], ['F9', 'F10']],
+  ["M189 the scoreboard leaders are not served", [["    teamLeaders,\n  };", "    teamLeaders: null,\n  };"]], ['F9', 'F10']],
+  ["M190 a leader's name and figure are swapped", [["player: l.player, displayValue: l.value,", "player: l.value, displayValue: l.player,"]], ['F9']],
+  ["M191 the scoreboard block is not served", [["scoreboard: live.scoreboard,", "scoreboard: null,"]], ['F9', 'F10']],
+  ["M192 goals and red cards are not served", [["scoring: live.scoring,", "scoring: null,"]], ['F9', 'F10', 'F11', 'F13']],
+  ["M193 the situation is not served", [["situation: live.situation,", "situation: null,"]], ['F9', 'F10', 'F11', 'F13']],
+  ["M194 the status group reads ok with no status", [["status: boardGroup(live.status !== null),", "status: boardGroup(true),"]], ['F11', 'F12']],
 ];
 
 // A mutation names the module it breaks (the 4th element: 'gio-v1' by default, or 'gio-identity' / 'gio-nhl'). For another module the harness writes the weakened copy beside
@@ -2070,6 +2091,121 @@ function wantSide(ev, homeAway) {
     assert.equal(t.context.round, 'Semifinal');
   });
 }
+// Step 2b: the live facts (status, situation, goals and red cards, scoreboard.*, each side's scoreboard leaders). `wantLive` is a second reader of the event, not scoreboardFacts.
+function wantLive(ev, family) {
+  const c = ev.competitions[0];
+  const state = c.status?.type?.state || null;
+  const status = { detail: c.status?.type?.description || null, clock: c.status?.displayClock || null, period: c.status?.period ?? null };
+  let situation = null;
+  if (state === 'in' && c.situation) {
+    const sit = c.situation;
+    const keys = { football: ['downDistanceText', 'down', 'distance', 'isRedZone', 'lastPlay'], baseball: ['outs', 'balls', 'strikes', 'onFirst', 'onSecond', 'onThird', 'lastPlay'] }[family] ?? ['lastPlay'];
+    const o = Object.fromEntries(keys.map(k => [k, k === 'lastPlay' ? (String(sit.lastPlay?.text || '').trim() || null) : k === 'downDistanceText' ? (sit[k] || null) : (sit[k] ?? null)]));
+    if (Object.values(o).some(v => v !== null)) situation = o;
+  }
+  let scoring = null;
+  if (state !== 'pre' && Array.isArray(c.details)) {
+    const who = d => (d.athletesInvolved || []).map(a => a.shortName || a.displayName).filter(Boolean)[0] || null;
+    const isGoal = d => Boolean(d.scoringPlay) || /goal/i.test(d.type?.text || '');
+    scoring = {
+      goals: c.details.filter(isGoal).map(d => ({ player: who(d), clock: d.clock?.displayValue || null, penalty: /penalty/i.test(d.type?.text || ''), ownGoal: /own goal/i.test(d.type?.text || '') })),
+      redCards: c.details.filter(d => !isGoal(d) && /red card/i.test(d.type?.text || '')).map(d => ({ player: who(d), clock: d.clock?.displayValue || null })),
+    };
+  }
+  const o = c.odds?.[0];
+  const odds = o && (o.details || o.overUnder != null || o.provider?.name) ? { details: o.details || null, overUnder: o.overUnder ?? null, provider: o.provider?.name || null } : null;
+  const board = { series: c.series?.summary || c.series?.type?.text || null, odds, indoor: typeof c.venue?.indoor === 'boolean' ? c.venue.indoor : null, broadcast: c.broadcasts?.[0]?.names?.[0] || null };
+  const leaders = homeAway => {
+    const t = c.competitors.find(x => x.homeAway === homeAway) || c.competitors[homeAway === 'home' ? 0 : 1];
+    const items = (t.leaders || []).slice(0, 3)
+      .filter(g => g.leaders?.[0]?.displayValue && g.leaders?.[0]?.athlete?.displayName)
+      .map(g => ({ category: g.shortDisplayName || g.abbreviation || null, player: g.leaders[0].athlete.displayName, displayValue: g.leaders[0].displayValue, window: state === 'pre' ? 'season' : (state ? 'game' : null) }));
+    return items.length ? items : null;
+  };
+  return { status: Object.values(status).every(v => v === null) ? null : status, situation, scoring, scoreboard: Object.values(board).every(v => v === null) ? null : board, home: leaders('home'), away: leaders('away') };
+}
+const FAMILY_OF_LABEL = { NFL: 'football', CFB: 'football', MLB: 'baseball', NBA: 'basketball', WNBA: 'basketball', NHL: 'hockey' };
+const liveOf = (ev, family) => assembleGioV1({ slateGame: gameFor(ev), sportFamily: family, board: boardOfRead({ ok: true, event: ev }), assembledAt: AT });
+const pickLive = g => ({ status: g.status, situation: g.situation, scoring: g.scoring, scoreboard: g.scoreboard, home: g.competitors.home.teamLeaders, away: g.competitors.away.teamLeaders });
+{
+  const seen = { live: 0, situation: 0, football: 0, goals: 0, redCards: 0, series: 0, odds: 0, indoor: 0, broadcast: 0, season: 0, game: 0 };
+  const rows9 = TEAM_GOLD.map(c => ({ c, family: FAMILY_OF_LABEL[c.label] ?? null }));
+  for (const { c, family } of rows9) {
+    const g = liveOf(c.event, family);
+    if (c.event.competitions[0].status?.type?.state === 'in') seen.live++;
+    if (g.situation) seen.situation++;
+    if (g.situation && 'down' in g.situation && g.situation.down !== null) seen.football++;
+    if (g.scoring?.goals.length) seen.goals++;
+    if (g.scoring?.redCards.length) seen.redCards++;
+    for (const k of ['series', 'odds', 'broadcast']) if (g.scoreboard?.[k]) seen[k]++;
+    if (g.scoreboard?.indoor === true) seen.indoor++;
+    for (const s of [g.competitors.home, g.competitors.away]) for (const l of s.teamLeaders ?? []) if (l.window) seen[l.window]++;
+  }
+  row(`F9 ${rows9.length} real events: status, situation, scoring, scoreboard and each side's teamLeaders are what a second reader of the event finds (${Object.entries(seen).map(([k, v]) => `${k} ${v}`).join(', ')})`, () => {
+    for (const k of Object.keys(seen)) assert.ok(seen[k] > 0, `no real event exercises ${k}`);
+    for (const { c, family } of rows9) assert.deepStrictEqual(pickLive(liveOf(c.event, family)), wantLive(c.event, family), c.label);
+  });
+  row('F10 what is served is what the line used: status words, live clock and situation, goals, red cards, odds, roof mark, broadcast, series and leaders appear in the line written from the same event, and the line shows none that is not served', () => {
+    for (const { c, family } of rows9) {
+      const g = liveOf(c.event, family);
+      const at = what => `${c.label}: ${what} against "${c.line}"`;
+      const state = c.event.competitions[0].status?.type?.state;
+      const parts = c.line.split(' · ');
+      if (g.status?.detail) assert.equal(parts[1], g.status.detail, at('status words'));
+      const clock = state === 'in' ? [g.status?.clock, g.status?.period ? (c.label === 'MLB' ? `Inn ${g.status.period}` : `P${g.status.period}`) : ''].filter(Boolean).join(' ') : '';
+      if (clock) assert.ok(c.line.includes(`Live: ${clock}`), at('clock and period'));
+      assert.equal(c.line.includes('Last play: '), Boolean(g.situation?.lastPlay), at('a last play'));
+      if (g.situation?.lastPlay) assert.ok(c.line.includes(`Last play: ${g.situation.lastPlay.slice(0, 110)}`), at('the last play'));
+      if (g.situation?.downDistanceText) assert.ok(c.line.includes(g.situation.downDistanceText), at('down and distance'));
+      assert.equal(c.line.includes('[red zone]'), Boolean(g.situation?.isRedZone), at('red zone'));
+      const piece = e => [e.player, e.clock].filter(Boolean).join(' ');
+      const soccer = family === null;
+      assert.equal(c.line.includes('Goals: '), Boolean(soccer && g.scoring?.goals.length), at('goals'));
+      assert.equal(c.line.includes('Red cards: '), Boolean(soccer && g.scoring?.redCards.length), at('red cards'));
+      if (soccer) for (const e of [...(g.scoring?.goals.slice(0, 8) ?? []), ...(g.scoring?.redCards.slice(0, 4) ?? [])]) assert.ok(c.line.includes(piece(e)), at(`scorer ${piece(e)}`));
+      const odds = g.scoreboard?.odds;
+      assert.equal(/ · Line( \(|:)/.test(c.line), Boolean(odds && (odds.details || odds.overUnder != null)), at('odds'));
+      if (odds?.details) assert.ok(c.line.includes(odds.details), at('odds details'));
+      if (odds?.overUnder != null) assert.ok(c.line.includes(`O/U ${odds.overUnder}`), at('over under'));
+      assert.equal(c.line.includes(' [indoor]'), g.scoreboard?.indoor === true && Boolean(c.event.competitions[0].venue?.fullName), at('roof mark'));
+      if (g.scoreboard?.broadcast) assert.ok(parts.includes(g.scoreboard.broadcast), at('broadcast'));
+      if (g.scoreboard?.series) assert.ok(c.line.includes(g.scoreboard.series), at('series'));
+      const both = [...(g.competitors.home.teamLeaders ?? []), ...(g.competitors.away.teamLeaders ?? [])];
+      assert.equal(/(Season|Game) leaders: /.test(c.line), both.length > 0, at('a leaders part'));
+      if (both.length) assert.ok(c.line.includes(`${both[0].window === 'season' ? 'Season' : 'Game'} leaders: `), at('the leaders window'));
+      const listed = c.line.split(/(?:Season|Game) leaders: /)[1] ?? '';
+      for (const l of both) assert.ok(listed.includes(l.player) && listed.includes(l.displayValue), at(`leader ${l.player}`));
+    }
+  });
+}
+{
+  const ev = (state, extra = {}, status = {}) => ({ id: '902', competitions: [{ status: { type: { state, description: 'Words' }, displayClock: "12'", period: 1, ...status }, ...extra, competitors: [{ homeAway: 'home', team: { abbreviation: 'HOM' } }, { homeAway: 'away', team: { abbreviation: 'AWY' } }] }] });
+  const sit = { downDistanceText: '1st & 10', down: 1, distance: 10, isRedZone: false, outs: 2, balls: 1, strikes: 0, onFirst: true, onSecond: false, onThird: false, lastPlay: { text: ' A play ' } };
+  const g = (e, family = null) => liveOf(e, family);
+  const group = (x, k) => [x.provenance.groups[k].state, x.provenance.groups[k].source];
+  row('F11 the states and the absent values (SIMULATED events): before kickoff nothing can have happened, a live 0-0 is empty and not unavailable, a sport without the list is unavailable, a finished game has no situation, each sport keeps its own situation keys, and nothing is defaulted', () => {
+    const pre = g(ev('pre', { details: [], situation: sit }));
+    assert.deepStrictEqual([pre.scoring, group(pre, 'scoring'), pre.situation, group(pre, 'situation')], [null, ['not_applicable', null], null, ['not_applicable', null]]);
+    const nil = g(ev('in', { details: [] }));
+    assert.deepStrictEqual([nil.scoring, group(nil, 'scoring'), nil.situation, group(nil, 'situation'), group(nil, 'status')],
+      [{ goals: [], redCards: [] }, ['empty', 'espn_scoreboard'], null, ['unavailable', null], ['ok', 'espn_scoreboard']]);
+    const red = g(ev('in', { details: [{ type: { text: 'Red Card' }, clock: { displayValue: "7'" }, athletesInvolved: [{ shortName: 'A. Player' }] }] }));
+    assert.deepStrictEqual([red.scoring, group(red, 'scoring')], [{ goals: [], redCards: [{ player: 'A. Player', clock: "7'" }] }, ['ok', 'espn_scoreboard']]);
+    const bball = g(ev('in', { situation: { lastPlay: { text: '  ' } } }), 'basketball');
+    assert.deepStrictEqual([bball.scoring, group(bball, 'scoring'), bball.situation, group(bball, 'situation')], [null, ['unavailable', null], null, ['unavailable', null]]);
+    const post = g(ev('post', { details: [], situation: sit }), 'football');
+    assert.deepStrictEqual([post.situation, group(post, 'situation'), group(post, 'scoring')], [null, ['not_applicable', null], ['empty', 'espn_scoreboard']]);
+    assert.deepStrictEqual(g(ev('in', { situation: sit }), 'football').situation, { downDistanceText: '1st & 10', down: 1, distance: 10, isRedZone: false, lastPlay: 'A play' });
+    assert.deepStrictEqual(g(ev('in', { situation: sit }), 'baseball').situation, { outs: 2, balls: 1, strikes: 0, onFirst: true, onSecond: false, onThird: false, lastPlay: 'A play' });
+    for (const family of ['hockey', 'basketball', null]) assert.deepStrictEqual(g(ev('in', { situation: sit }), family).situation, { lastPlay: 'A play' }, String(family));
+    const bare = g({ id: '903', competitions: [{ competitors: [{ homeAway: 'home', team: {} }, { homeAway: 'away', team: {} }] }] });
+    assert.deepStrictEqual([bare.status, bare.situation, bare.scoring, bare.scoreboard, bare.competitors.home.teamLeaders], [null, null, null, null, null]);
+    assert.deepStrictEqual([group(bare, 'status'), group(bare, 'situation'), group(bare, 'scoring')], [['unavailable', null], ['unavailable', null], ['unavailable', null]]);
+    assert.deepStrictEqual(pre.status, { detail: 'Words', clock: "12'", period: 1 });
+    assert.equal(g(ev('pre', { odds: [{}] })).scoreboard, null, 'an odds entry with no line, total or book is no odds');
+  });
+}
+
 // The route: the league's own V2_LEAGUES entry, ESPN's two answers SIMULATED around a real event, a decoy event first on the board.
 async function askBoard({ key, ev, decoy, sb = 'ok', espnOff = false, noId = false, date = '2026-12-13' }) {
   const game = gameFor(ev, key);
@@ -2174,6 +2310,35 @@ const boardGroups = body => ['scoreboard', 'team', 'probables'].map(k => [body.p
     assert.deepStrictEqual([nhl.body.competitors.away.shortName, nhl.body.competitors.away.records?.total], ['Visitors', '1-9']);
     assert.equal(nhl.body.venue.indoor, true);
     assert.equal(nhl.body.provenance.groups.team.state, 'ok');
+  });
+  const liveNulls = body => [body.status, body.situation, body.scoring, body.scoreboard, body.competitors?.home?.teamLeaders, body.competitors?.away?.teamLeaders].every(v => v === null);
+  const liveGroups = body => ['status', 'situation', 'scoring'].map(k => [body.provenance?.groups?.[k]?.state, body.provenance?.groups?.[k]?.source]);
+  row('F12 a scoreboard not read (refused, thrown, not JSON, without the game, an event the reader throws on, or ESPN switched off) serves status, situation, scoring, scoreboard and teamLeaders null with the three groups unavailable; not asked (tennis, no ESPN id) reads not_attempted', () => {
+    for (const [k, r] of [...Object.entries(bad), ['off', off]]) {
+      assert.ok(liveNulls(r.body), k);
+      assert.deepStrictEqual(liveGroups(r.body), unavailable, k);
+    }
+    for (const r of [tennis, noId]) {
+      assert.ok(liveNulls(r.body));
+      assert.deepStrictEqual(liveGroups(r.body), notAsked);
+    }
+  });
+  const cfbLive = TEAM_GOLD.find(c => c.label === 'CFB' && c.event.competitions[0].situation?.downDistanceText)?.event;
+  const eflLive = TEAM_GOLD.find(c => c.label === 'EFL League One' && c.event.competitions[0].status.type.state === 'in')?.event;
+  const liveRoute = {
+    cfb: await askBoard({ key: 'cfb', ev: cfbLive, decoy: DECOY }),
+    eflone: await askBoard({ key: 'eflone', ev: eflLive, decoy: DECOY }),
+  };
+  row('F13 through the route, the league\'s sport shapes the situation: a live college football game serves down, distance and red zone and no baseball key; a live League One game serves its clock and goals', () => {
+    const f = liveRoute.cfb.body;
+    assert.deepStrictEqual(Object.keys(f.situation ?? {}), ['downDistanceText', 'down', 'distance', 'isRedZone', 'lastPlay']);
+    assert.deepStrictEqual(f.status, wantLive(cfbLive, 'football').status);
+    assert.deepStrictEqual(f.provenance.groups.situation, { state: 'ok', source: 'espn_scoreboard' });
+    const s = liveRoute.eflone.body;
+    assert.deepStrictEqual(s.scoring, wantLive(eflLive, null).scoring);
+    assert.ok(s.scoring.goals.length > 0, 'the premise: this live game has a goal');
+    assert.deepStrictEqual(s.status, wantLive(eflLive, null).status);
+    assert.ok(s.status.clock, 'a live clock');
   });
 }
 

@@ -123,18 +123,49 @@ function firstPresent(candidates) {
 // is absent is null, never undefined or ''.
 const orNull = v => (v === undefined || v === '' ? null : v);
 
+// `situation` is served in the keys its sport reads and no other sport's. Every sport not listed (soccer, basketball, hockey) serves the last play only.
+const SITUATION_KEYS = {
+  football: ['downDistanceText', 'down', 'distance', 'isRedZone', 'lastPlay'],
+  baseball: ['outs', 'balls', 'strikes', 'onFirst', 'onSecond', 'onThird', 'lastPlay'],
+};
+const allNull = o => Object.values(o).every(v => v === null);
+
+// The live facts of one scoreboard event, as the GIO serves them (step 2b). Each follows the line's own rule (src/game-line.js): a situation is read only while the game is in
+// play, and goals and red cards only once it has started. A list ESPN sent empty stays an empty list: nothing happened. An object with no value in it is null.
+function boardLive(facts, sportFamily) {
+  if (!facts) return { status: null, situation: null, scoring: null, scoreboard: null };
+  const status = { detail: facts.status, clock: facts.clock, period: facts.period };
+  let situation = null;
+  if (facts.state === 'in' && facts.situation) {
+    const kept = Object.fromEntries((SITUATION_KEYS[sportFamily] ?? ['lastPlay']).map(k => [k, facts.situation[k] ?? null]));
+    if (!allNull(kept)) situation = kept;
+  }
+  const scoring = facts.state !== 'pre' ? facts.scoring : null;
+  const scoreboard = {
+    series: facts.series,
+    odds: facts.odds && !allNull(facts.odds) ? facts.odds : null,
+    indoor: typeof facts.venue.indoor === 'boolean' ? facts.venue.indoor : null,
+    broadcast: facts.broadcast,
+  };
+  return { status: allNull(status) ? null : status, situation, scoring, scoreboard: allNull(scoreboard) ? null : scoreboard };
+}
+
 // One side's facts from the scoreboard, as the GIO serves them. `records` is null when the event carries no record of any of the four kinds; `probable` is null without a named starter.
-function boardSide(team) {
+// `teamLeaders` is the scoreboard's own list for that side (at most three), labelled by the game's state as the line labels it; it is not `leaders[]`, which comes from another feed.
+function boardSide(team, state = null) {
   const rec = team?.records ?? null;
   const records = rec && Object.values(rec).some(v => present(v))
     ? { total: orNull(rec.total), home: orNull(rec.home), road: orNull(rec.road), conference: orNull(rec.conference) }
     : null;
   const p = team?.probable ?? null;
+  const window = state === 'pre' ? 'season' : (state ? 'game' : null);
+  const teamLeaders = team?.leaders?.length ? team.leaders.map(l => ({ category: orNull(l.cat), player: l.player, displayValue: l.value, window })) : null;
   return {
     shortName: orNull(team?.shortName ?? null),
     rank: team?.rank ?? null,
     records,
     probable: p ? { player: p.player, wins: orNull(p.wins), losses: orNull(p.losses), era: orNull(p.era) } : null,
+    teamLeaders,
   };
 }
 
@@ -296,12 +327,18 @@ export function assembleGioV1({
   const linescoresAway = g.linescores?.away || nat?.linescores?.away || null;
   const linescoresHome = g.linescores?.home || nat?.linescores?.home || null;
   const facts = board?.facts ?? null;
-  const awayFacts = boardSide(facts?.away);
-  const homeFacts = boardSide(facts?.home);
+  const awayFacts = boardSide(facts?.away, facts?.state);
+  const homeFacts = boardSide(facts?.home, facts?.state);
+  const live = boardLive(facts, sportFamily);
   const teamRead = [awayFacts, homeFacts].some(s => s.shortName !== null || s.rank !== null || s.records !== null);
   const probablesRead = Boolean(awayFacts.probable || homeFacts.probable);
   // A group read off the scoreboard: ok with a value, unavailable when the scoreboard was asked and did not supply one, not_attempted when it was not asked.
   const boardGroup = has => ({ state: has ? 'ok' : (board?.asked ? 'unavailable' : 'not_attempted'), source: has ? 'espn_scoreboard' : null });
+  // Two further states, for groups only: `not_applicable` (the game's state means none can exist) and `empty` (the source was asked and answered "none": a 0-0 match).
+  const nothingYet = { state: 'not_applicable', source: null };
+  const scoringGroup = facts?.state === 'pre' ? nothingYet
+    : live.scoring && !live.scoring.goals.length && !live.scoring.redCards.length ? { state: 'empty', source: 'espn_scoreboard' }
+    : boardGroup(live.scoring !== null);
   const groups = {
     identity: ['slate', 'archive_twin'].includes(ident.espn)
       ? { state: 'ok', source: ident.espn }
@@ -321,6 +358,9 @@ export function assembleGioV1({
     scoreboard: boardGroup(facts !== null),
     team: boardGroup(teamRead),
     probables: boardGroup(probablesRead),
+    status: boardGroup(live.status !== null),
+    situation: facts?.state && facts.state !== 'in' ? nothingYet : boardGroup(live.situation !== null),
+    scoring: scoringGroup,
   };
 
   const contextSource = !contextOk
@@ -371,6 +411,12 @@ export function assembleGioV1({
         ...homeFacts,
       },
     },
+    // The live facts of ESPN's scoreboard, each null when the scoreboard was not read or carried none (`provenance.groups` says which).
+    status: live.status,
+    situation: live.situation,
+    scoring: live.scoring,
+    // `scoreboard.*` sits beside the other feeds' values (`market`, `context.seasonSeriesSummary`, `venue.indoor`, `broadcast.streams`), which it does not replace: two feeds, both named.
+    scoreboard: live.scoreboard,
     market: pc ? {
       provider: pc.provider?.name || null,
       details: pc.details || null,
