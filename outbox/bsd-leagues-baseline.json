@@ -1,5 +1,5 @@
 {
-  "ts": "2026-12-04T17:07:43.753Z",
+  "ts": "2026-12-23T03:20:27.957Z",
   "base": "https://sports.bzzoiro.com",
   "callsMade": 30,
   "callBudget": 60,
@@ -7,11 +7,11 @@
   "surfacesAnswered": 8,
   "surfacesFailed": [],
   "totals": {
-    "football": 110,
+    "football": 119,
     "basketball": 8,
     "hockey": 13,
-    "tennis": 794,
-    "darts": 210,
+    "tennis": 800,
+    "darts": 211,
     "csgo": 412,
     "padel": 655,
     "horseracing": 236
@@ -42,7 +42,7 @@
     ],
     "horseracing": []
   },
-  "total": 2438,
+  "total": 2454,
   "leagues": {
     "football": {
       "1": {
@@ -154,7 +154,7 @@
         "country": "Africa"
       },
       "30": {
-        "name": "Africa Cup of Nations 2023",
+        "name": "Africa Cup of Nations 2025",
         "country": "Africa"
       },
       "31": {
@@ -298,7 +298,7 @@
         "country": "South America"
       },
       "68": {
-        "name": "AFC Asian Cup 2023",
+        "name": "AFC Asian Cup 2027",
         "country": "Asia"
       },
       "69": {
@@ -484,6 +484,42 @@
       "120": {
         "name": "UEFA Women's Champions League",
         "country": "Europe"
+      },
+      "121": {
+        "name": "FIFA Women's World Cup",
+        "country": "International"
+      },
+      "122": {
+        "name": "Women's World Cup Qualification UEFA",
+        "country": "Europe"
+      },
+      "123": {
+        "name": "Women's World Cup Qualification Play-offs",
+        "country": "International"
+      },
+      "124": {
+        "name": "Women's World Cup Qualification OFC",
+        "country": "Oceania"
+      },
+      "125": {
+        "name": "AFC Women's Asian Cup",
+        "country": "Asia"
+      },
+      "126": {
+        "name": "Women's Africa Cup of Nations",
+        "country": "Africa"
+      },
+      "127": {
+        "name": "CONCACAF W Championship",
+        "country": "North & Central America"
+      },
+      "128": {
+        "name": "CONCACAF W Championship Qualification",
+        "country": "North & Central America"
+      },
+      "129": {
+        "name": "CONMEBOL Nations League Women",
+        "country": "South America"
       }
     },
     "basketball": {
@@ -965,12 +1001,6 @@
         "circuit": "WTA",
         "surface": "clay"
       },
-      "66": {
-        "name": "WTA 125K Vic, Spain Women Singles",
-        "category": "wta_250",
-        "circuit": "WTA",
-        "surface": "clay"
-      },
       "67": {
         "name": "ATP Rome Masters",
         "category": "masters_1000",
@@ -1109,18 +1139,6 @@
         "circuit": "WTA",
         "surface": "grass"
       },
-      "90": {
-        "name": "WTA 125K Grado, Italy Women Singles",
-        "category": "wta_250",
-        "circuit": "WTA",
-        "surface": "clay"
-      },
-      "91": {
-        "name": "WTA 125K Ilkley, Great Britain Women Singles",
-        "category": "wta_250",
-        "circuit": "WTA",
-        "surface": "grass"
-      },
       "92": {
         "name": "Valencia, Spain",
         "category": "wta_250",
@@ -1217,12 +1235,6 @@
         "circuit": "WTA",
         "surface": "clay"
       },
-      "108": {
-        "name": "WTA 125K Newport, USA Women Singles",
-        "category": "wta_250",
-        "circuit": "WTA",
-        "surface": "grass"
-      },
       "109": {
         "name": "Wimbledon, Wheelchairs",
         "category": "grand_slam",
@@ -1276,12 +1288,6 @@
         "category": "wta_250",
         "circuit": "WTA",
         "surface": "hard"
-      },
-      "118": {
-        "name": "WTA 125K Rome, Italy Women Singles",
-        "category": "wta_250",
-        "circuit": "WTA",
-        "surface": "clay"
       },
       "119": {
         "name": "Kitzbuhel",
@@ -1469,21 +1475,9 @@
         "circuit": "ATP",
         "surface": "hard"
       },
-      "150": {
-        "name": "WTA 125K San Sebastian, Spain Women Singles",
-        "category": "wta_250",
-        "circuit": "WTA",
-        "surface": "clay"
-      },
       "151": {
         "name": "Guadalajara",
         "category": "wta_500",
-        "circuit": "WTA",
-        "surface": "hard"
-      },
-      "152": {
-        "name": "WTA Sao Paulo, Brazil Women, Singles",
-        "category": "wta_250",
         "circuit": "WTA",
         "surface": "hard"
       },
@@ -1498,12 +1492,6 @@
         "category": "challenger",
         "circuit": "ATP",
         "surface": "hard"
-      },
-      "155": {
-        "name": "WTA 125K Huzhou, China Women Singles",
-        "category": "wta_250",
-        "circuit": "WTA",
-        "surface": "clay"
       },
       "156": {
         "name": "Ljubljana, Slovenia",
@@ -1607,12 +1595,6 @@
         "circuit": "ATP",
         "surface": "hard"
       },
-      "173": {
-        "name": "WTA 125K Rende, Italy Women Singles",
-        "category": "wta_250",
-        "circuit": "WTA",
-        "surface": "clay"
-      },
       "174": {
         "name": "Samsun, Turkiye",
         "category": "wta_250",
@@ -1630,12 +1612,6 @@
         "category": "challenger",
         "circuit": "ATP",
         "surface": "clay"
-      },
-      "177": {
-        "name": "Wuhan",
-        "category": "wta_1000",
-        "circuit": "WTA",
-        "surface": "hard"
       },
       "178": {
         "name": "Mallorca, Spain",
@@ -1690,18 +1666,6 @@
         "category": "wta_250",
         "circuit": "WTA",
         "surface": "hard"
-      },
-      "187": {
-        "name": "WTA 125K Jinan, China Women Singles",
-        "category": "wta_250",
-        "circuit": "WTA",
-        "surface": "hard"
-      },
-      "188": {
-        "name": "WTA 125K Rio de Janeiro, Brazil Women Singles",
-        "category": "wta_250",
-        "circuit": "WTA",
-        "surface": "clay"
       },
       "189": {
         "name": "Basel",
@@ -1793,12 +1757,6 @@
         "circuit": "ATP",
         "surface": "hard"
       },
-      "204": {
-        "name": "WTA Finals",
-        "category": "other",
-        "circuit": "WTA",
-        "surface": "hard"
-      },
       "205": {
         "name": "Helsinki, Finland",
         "category": "challenger",
@@ -1810,12 +1768,6 @@
         "category": "wta_250",
         "circuit": "WTA",
         "surface": "hard"
-      },
-      "207": {
-        "name": "WTA 125K Tucuman, Argentina Women Singles",
-        "category": "wta_250",
-        "circuit": "WTA",
-        "surface": "clay"
       },
       "208": {
         "name": "Kobe, Japan",
@@ -1861,12 +1813,6 @@
       },
       "215": {
         "name": "Buenos Aires, Argentina",
-        "category": "wta_250",
-        "circuit": "WTA",
-        "surface": "clay"
-      },
-      "216": {
-        "name": "WTA 125k Quito, Ecuador Women Singles",
         "category": "wta_250",
         "circuit": "WTA",
         "surface": "clay"
@@ -2375,12 +2321,6 @@
         "circuit": "ATP",
         "surface": "hard"
       },
-      "429": {
-        "name": "WTA 125K Manila, Philippines Women Singles",
-        "category": "wta_250",
-        "circuit": "WTA",
-        "surface": "hard"
-      },
       "430": {
         "name": "UTR Newport Beach M03",
         "category": "utr",
@@ -2547,18 +2487,6 @@
         "category": "utr",
         "circuit": "ATP",
         "surface": "carpet"
-      },
-      "458": {
-        "name": "WTA 125K Les Sables d Olonne, France Women Singles",
-        "category": "wta_250",
-        "circuit": "WTA",
-        "surface": "hard"
-      },
-      "459": {
-        "name": "WTA 125K Oeiras 2, Portugal Women Singles",
-        "category": "wta_250",
-        "circuit": "WTA",
-        "surface": "hard"
       },
       "460": {
         "name": "Midland, USA",
@@ -2745,12 +2673,6 @@
         "circuit": "ATP",
         "surface": "clay"
       },
-      "491": {
-        "name": "Yokkaichi, Japan",
-        "category": "challenger",
-        "circuit": "ATP",
-        "surface": "hard"
-      },
       "492": {
         "name": "WTA 125K Dubrovnik, Croatia Women Singles",
         "category": "wta_250",
@@ -2823,12 +2745,6 @@
         "circuit": "ATP",
         "surface": "clay"
       },
-      "504": {
-        "name": "WTA 125K Madrid, Spain Women Singles",
-        "category": "wta_250",
-        "circuit": "WTA",
-        "surface": "clay"
-      },
       "505": {
         "name": "UTR PTT Cordoba Men +H 03",
         "category": "utr",
@@ -2883,12 +2799,6 @@
         "circuit": "ATP",
         "surface": "clay"
       },
-      "514": {
-        "name": "WTA 125K Oeiras 3, Portugal Women Singles",
-        "category": "wta_250",
-        "circuit": "WTA",
-        "surface": "clay"
-      },
       "515": {
         "name": "UTR PTT Cordoba Men +H 04",
         "category": "utr",
@@ -2906,12 +2816,6 @@
         "category": "utr",
         "circuit": "ATP",
         "surface": "hard"
-      },
-      "518": {
-        "name": "WTA 125K Oeiras 4, Portugal Women Singles",
-        "category": "wta_250",
-        "circuit": "WTA",
-        "surface": "clay"
       },
       "519": {
         "name": "UTR PTT Newport Beach Men 09",
@@ -2967,12 +2871,6 @@
         "circuit": "ATP",
         "surface": "clay"
       },
-      "528": {
-        "name": "WTA 125K Jiujiang, China Women Singles",
-        "category": "wta_250",
-        "circuit": "WTA",
-        "surface": "hard"
-      },
       "529": {
         "name": "UTR PTT Melbourne Men 03",
         "category": "utr",
@@ -2983,12 +2881,6 @@
         "name": "UTR PTT Trnava Women 04",
         "category": "utr",
         "circuit": "ATP",
-        "surface": "clay"
-      },
-      "531": {
-        "name": "WTA 125K Istanbul, Turkiye Women Singles",
-        "category": "wta_250",
-        "circuit": "WTA",
         "surface": "clay"
       },
       "532": {
@@ -3183,12 +3075,6 @@
         "circuit": "ATP",
         "surface": "clay"
       },
-      "564": {
-        "name": "Zagreb, Croatia",
-        "category": "challenger",
-        "circuit": "ATP",
-        "surface": "clay"
-      },
       "565": {
         "name": "Istanbul, Türkiye",
         "category": "challenger",
@@ -3309,12 +3195,6 @@
         "circuit": "ATP",
         "surface": "hard"
       },
-      "585": {
-        "name": "WTA 125K Foggia, Italy Women Singles",
-        "category": "wta_250",
-        "circuit": "WTA",
-        "surface": "clay"
-      },
       "586": {
         "name": "UTR PTT Philadelphia Men 02",
         "category": "utr",
@@ -3355,12 +3235,6 @@
         "name": "Lyon, France",
         "category": "challenger",
         "circuit": "ATP",
-        "surface": "clay"
-      },
-      "593": {
-        "name": "WTA 125K Modena, Italy Women Singles",
-        "category": "wta_250",
-        "circuit": "WTA",
         "surface": "clay"
       },
       "594": {
@@ -3705,12 +3579,6 @@
         "circuit": "ATP",
         "surface": "hard"
       },
-      "651": {
-        "name": "WTA Athens, Greece Women Singles",
-        "category": "wta_250",
-        "circuit": "WTA",
-        "surface": "hard"
-      },
       "652": {
         "name": "UTR PTT Skopje Men 03",
         "category": "utr",
@@ -3721,18 +3589,6 @@
         "name": "UTR PTT Skopje Women +H 03",
         "category": "utr",
         "circuit": "ATP",
-        "surface": "clay"
-      },
-      "654": {
-        "name": "WTA 125K Istanbul 2, Turkiye Women Singles",
-        "category": "wta_250",
-        "circuit": "WTA",
-        "surface": "hard"
-      },
-      "655": {
-        "name": "WTA 125K Kitzbuhel, Austria Women Singles",
-        "category": "wta_250",
-        "circuit": "WTA",
         "surface": "clay"
       },
       "656": {
@@ -3809,12 +3665,6 @@
       },
       "668": {
         "name": "Tampere, Finland",
-        "category": "challenger",
-        "circuit": "ATP",
-        "surface": "clay"
-      },
-      "669": {
-        "name": "Zug, Switzerland",
         "category": "challenger",
         "circuit": "ATP",
         "surface": "clay"
@@ -4275,12 +4125,6 @@
         "circuit": "ATP",
         "surface": "hard"
       },
-      "746": {
-        "name": "Zhangjiagang, China",
-        "category": "challenger",
-        "circuit": "ATP",
-        "surface": "hard"
-      },
       "747": {
         "name": "Plovdiv 3, Bulgaria",
         "category": "challenger",
@@ -4644,12 +4488,6 @@
       "807": {
         "name": "Australian Open, Girls",
         "category": "other",
-        "circuit": "ATP",
-        "surface": "hard"
-      },
-      "808": {
-        "name": "Wuning 3, China",
-        "category": "challenger",
         "circuit": "ATP",
         "surface": "hard"
       },
@@ -5187,12 +5025,6 @@
         "circuit": "ATP",
         "surface": "hard"
       },
-      "898": {
-        "name": "Yokohama, Japan",
-        "category": "challenger",
-        "circuit": "ATP",
-        "surface": "hard"
-      },
       "899": {
         "name": "Ankara, Turkiye",
         "category": "challenger",
@@ -5336,6 +5168,246 @@
         "category": "challenger",
         "circuit": "ATP",
         "surface": "clay"
+      },
+      "923": {
+        "name": "UTR PTT Bengaluru Men 04",
+        "category": "utr",
+        "circuit": "ATP",
+        "surface": "hard"
+      },
+      "924": {
+        "name": "UTR PTT Carvoeiro Men 10",
+        "category": "utr",
+        "circuit": "ATP",
+        "surface": "hard"
+      },
+      "925": {
+        "name": "UTR PTT Krakow Men 05",
+        "category": "utr",
+        "circuit": "ATP",
+        "surface": "carpet"
+      },
+      "926": {
+        "name": "UTR PTT Olomouc Men 05",
+        "category": "utr",
+        "circuit": "ATP",
+        "surface": "carpet"
+      },
+      "927": {
+        "name": "UTR PTT Phan Thiet Men 04",
+        "category": "utr",
+        "circuit": "ATP",
+        "surface": "hard"
+      },
+      "928": {
+        "name": "UTR PTT Carvoeiro Women 10",
+        "category": "utr",
+        "circuit": "ATP",
+        "surface": "hard"
+      },
+      "929": {
+        "name": "UTR PTT Phan Thiet Women 01",
+        "category": "utr",
+        "circuit": "ATP",
+        "surface": "hard"
+      },
+      "930": {
+        "name": "Nonthaburi 3, Thailand",
+        "category": "challenger",
+        "circuit": "ATP",
+        "surface": "hard"
+      },
+      "931": {
+        "name": "Monastir 3, Tunisia",
+        "category": "challenger",
+        "circuit": "ATP",
+        "surface": "hard"
+      },
+      "932": {
+        "name": "Trnava 2, Slovakia",
+        "category": "challenger",
+        "circuit": "ATP",
+        "surface": "hard"
+      },
+      "933": {
+        "name": "Copenhagen, Denmark",
+        "category": "challenger",
+        "circuit": "ATP",
+        "surface": "hard"
+      },
+      "934": {
+        "name": "Rio de Janeiro, Brazil Men Singles",
+        "category": "challenger",
+        "circuit": "ATP",
+        "surface": "clay"
+      },
+      "935": {
+        "name": "La Paz, Bolivia",
+        "category": "challenger",
+        "circuit": "ATP",
+        "surface": "clay"
+      },
+      "936": {
+        "name": "UTR PTT Columbus Men 02",
+        "category": "utr",
+        "circuit": "ATP",
+        "surface": "hard"
+      },
+      "937": {
+        "name": "UTR PTT Fort Worth Men 01",
+        "category": "utr",
+        "circuit": "ATP",
+        "surface": "hard"
+      },
+      "938": {
+        "name": "UTR PTT Newport Beach Men 29",
+        "category": "utr",
+        "circuit": "ATP",
+        "surface": "hard"
+      },
+      "939": {
+        "name": "UTR PTT Columbus Women 02",
+        "category": "utr",
+        "circuit": "ATP",
+        "surface": "hard"
+      },
+      "940": {
+        "name": "UTR PTT Fort Worth Women 01",
+        "category": "utr",
+        "circuit": "ATP",
+        "surface": "hard"
+      },
+      "941": {
+        "name": "UTR PTT Newport Beach Women 29",
+        "category": "utr",
+        "circuit": "ATP",
+        "surface": "hard"
+      },
+      "942": {
+        "name": "UTR PTT Trnava Men 06",
+        "category": "utr",
+        "circuit": "ATP",
+        "surface": "hard"
+      },
+      "943": {
+        "name": "UTR PTT Carvoeiro Men 11",
+        "category": "utr",
+        "circuit": "ATP",
+        "surface": "hard"
+      },
+      "944": {
+        "name": "UTR PTT Melbourne Men 07",
+        "category": "utr",
+        "circuit": "ATP",
+        "surface": "hard"
+      },
+      "945": {
+        "name": "UTR PTT Phan Thiet Men 05",
+        "category": "utr",
+        "circuit": "ATP",
+        "surface": "hard"
+      },
+      "946": {
+        "name": "UTR PTT Carvoeiro Women 11",
+        "category": "utr",
+        "circuit": "ATP",
+        "surface": "hard"
+      },
+      "947": {
+        "name": "UTR PTT Melbourne Women 07",
+        "category": "utr",
+        "circuit": "ATP",
+        "surface": "hard"
+      },
+      "948": {
+        "name": "UTR Olomouc W03",
+        "category": "utr",
+        "circuit": "ATP",
+        "surface": "carpet"
+      },
+      "949": {
+        "name": "UTR PTT Phan Thiet Women 02",
+        "category": "utr",
+        "circuit": "ATP",
+        "surface": "hard"
+      },
+      "950": {
+        "name": "Nonthaburi 4, Thailand",
+        "category": "challenger",
+        "circuit": "ATP",
+        "surface": "hard"
+      },
+      "951": {
+        "name": "Guanzate, Italy",
+        "category": "challenger",
+        "circuit": "ATP",
+        "surface": "hard"
+      },
+      "952": {
+        "name": "Blumenau, Brazil Men Singles",
+        "category": "challenger",
+        "circuit": "ATP",
+        "surface": "clay"
+      },
+      "953": {
+        "name": "La Paz 2, Bolivia",
+        "category": "challenger",
+        "circuit": "ATP",
+        "surface": "clay"
+      },
+      "954": {
+        "name": "UTR PTT Boca Raton Men 08",
+        "category": "utr",
+        "circuit": "ATP",
+        "surface": "hard"
+      },
+      "955": {
+        "name": "UTR PTT Nashville Men 03",
+        "category": "utr",
+        "circuit": "ATP",
+        "surface": "hard"
+      },
+      "956": {
+        "name": "UTR PTT Newport Beach Men 30",
+        "category": "utr",
+        "circuit": "ATP",
+        "surface": "hard"
+      },
+      "957": {
+        "name": "UTR PTT Nashville Women 02",
+        "category": "utr",
+        "circuit": "ATP",
+        "surface": "hard"
+      },
+      "958": {
+        "name": "UTR PTT Newport Beach Women 30",
+        "category": "utr",
+        "circuit": "ATP",
+        "surface": "hard"
+      },
+      "959": {
+        "name": "UTR Loughborough M01",
+        "category": "utr",
+        "circuit": "ATP",
+        "surface": "hard"
+      },
+      "960": {
+        "name": "UTR Loughborough W01",
+        "category": "utr",
+        "circuit": "ATP",
+        "surface": "hard"
+      },
+      "961": {
+        "name": "UTR PTT Hyogo Men 03",
+        "category": "utr",
+        "circuit": "ATP",
+        "surface": "hard"
+      },
+      "962": {
+        "name": "UTR PTT Hyogo Women 02",
+        "category": "utr",
+        "circuit": "ATP",
+        "surface": "hard"
       }
     },
     "darts": {
@@ -6194,6 +6266,10 @@
       },
       "214": {
         "name": "Modus Super Series Rising Stars 2026",
+        "category": "other"
+      },
+      "215": {
+        "name": "Modus Super Series Seniors Showdown 2027",
         "category": "other"
       }
     },
@@ -11392,191 +11468,113 @@
     }
   },
   "baseline": {
-    "ts": "2026-11-04T16:25:21.491Z",
-    "total": 2278
+    "ts": "2026-12-04T17:07:43.753Z",
+    "total": 2438
   },
   "diff": {
     "added": {
       "football": [
-        "109: Niké liga [country=Slovakia]",
-        "110: Ziraat Turkiye Kupasi [country=Turkey]",
-        "111: Liga de Primera [country=Chile]",
-        "112: LigaPro Serie A [country=Ecuador]",
-        "113: Liga 1 [country=Peru]",
-        "114: Copa Argentina [country=Argentina]",
-        "115: Women's Super League [country=England]",
-        "116: Frauen-Bundesliga [country=Germany]",
-        "117: Premiere Ligue [country=France]",
-        "118: Liga MX Femenil [country=Mexico]",
-        "119: Northern Super League [country=Canada]",
-        "120: UEFA Women's Champions League [country=Europe]"
-      ],
-      "basketball": [
-        "8: Serie A2 [country=Italy]"
+        "121: FIFA Women's World Cup [country=International]",
+        "122: Women's World Cup Qualification UEFA [country=Europe]",
+        "123: Women's World Cup Qualification Play-offs [country=International]",
+        "124: Women's World Cup Qualification OFC [country=Oceania]",
+        "125: AFC Women's Asian Cup [country=Asia]",
+        "126: Women's Africa Cup of Nations [country=Africa]",
+        "127: CONCACAF W Championship [country=North & Central America]",
+        "128: CONCACAF W Championship Qualification [country=North & Central America]",
+        "129: CONMEBOL Nations League Women [country=South America]"
       ],
       "tennis": [
-        "862: UTR PTT Gold Coast Men 07 [category=utr circuit=ATP surface=hard]",
-        "863: UTR PTT Trnava Men 05 [category=utr circuit=ATP surface=hard]",
-        "864: UTR PTT Gold Coast Women 07 [category=utr circuit=ATP surface=hard]",
-        "865: Brisbane 3, Australia [category=challenger circuit=ATP surface=hard]",
-        "866: Matsuyama, Japan [category=challenger circuit=ATP surface=hard]",
-        "867: Hersonissos 3, Greece [category=challenger circuit=ATP surface=hard]",
-        "868: Monastir, Tunisia [category=challenger circuit=ATP surface=hard]",
-        "869: UTR PTT Boca Raton Men 07 [category=utr circuit=ATP surface=hard]",
-        "870: UTR PTT Houston Men 02 [category=utr circuit=ATP surface=hard]",
-        "871: Knoxville, USA [category=challenger circuit=ATP surface=hard]",
-        "872: Lima, Peru [category=challenger circuit=ATP surface=clay]",
-        "873: Sopo, Colombia [category=wta_250 circuit=WTA surface=clay]",
-        "874: UTR PTT Malibu Men 01 [category=utr circuit=ATP surface=hard]",
-        "875: UTR PTT Carvoeiro Men 09 [category=utr circuit=ATP surface=hard]",
-        "876: UTR PTT Carvoeiro Women 09 [category=utr circuit=ATP surface=hard]",
-        "877: Sydney, Australia [category=challenger circuit=ATP surface=hard]",
-        "878: Metz, France [category=challenger circuit=ATP surface=hard]",
-        "879: Drummondville, Canada [category=challenger circuit=ATP surface=hard]",
-        "880: UTR PTT College Station Men 02 [category=utr circuit=ATP surface=hard]",
-        "881: UTR PTT Miami Men 02 [category=utr circuit=ATP surface=hard]",
-        "882: UTR PTT Newport Beach Men 27 [category=utr circuit=ATP surface=hard]",
-        "883: UTR PTT Tuscaloosa Men 02 [category=utr circuit=ATP surface=hard]",
-        "884: UTR PTT Yokohama Men 06 [category=utr circuit=ATP surface=hard]",
-        "885: UTR PTT College Station Women 02 [category=utr circuit=ATP surface=hard]",
-        "886: UTR PTT Miami Women 02 [category=utr circuit=ATP surface=hard]",
-        "887: UTR PTT Newport Beach Women 27 [category=utr circuit=ATP surface=hard]",
-        "888: UTR PTT Yokohama Women 05 [category=utr circuit=ATP surface=hard]",
-        "889: Champaign, USA [category=challenger circuit=ATP surface=hard]",
-        "890: UTR PTT Melbourne Men 05 [category=utr circuit=ATP surface=hard]",
-        "891: UTR PTT Barcelona Men 01 [category=utr circuit=ATP surface=hard]",
-        "892: UTR PTT Buenos Aires Men 01 [category=utr circuit=ATP surface=clay]",
-        "893: UTR Gyor M03 [category=utr circuit=ATP surface=hard]",
-        "894: UTR PTT Barcelona Women 01 [category=utr circuit=ATP surface=hard]",
-        "895: UTR PTT Buenos Aires Women 01 [category=utr circuit=ATP surface=clay]",
-        "896: UTR Gyor W02 [category=utr circuit=ATP surface=hard]",
-        "897: Playford City,  Australia  [category=challenger circuit=ATP surface=hard]",
-        "898: Yokohama, Japan [category=challenger circuit=ATP surface=hard]",
-        "899: Ankara, Turkiye [category=challenger circuit=ATP surface=hard]",
-        "900: Hersonissos 4, Greece [category=challenger circuit=ATP surface=hard]",
-        "901: Monastir 2, Tunisia [category=challenger circuit=ATP surface=hard]",
-        "902: Florianopolis, Brazil [category=challenger circuit=ATP surface=clay]",
-        "903: UTR PTT Melbourne Women 05 [category=utr circuit=ATP surface=hard]",
-        "904: San Salvador, El Salvador [category=challenger circuit=ATP surface=hard]",
-        "905: UTR PTT Newport Beach Men 28 [category=utr circuit=ATP surface=hard]",
-        "906: UTR PTT Newport Beach Women 28 [category=utr circuit=ATP surface=hard]",
-        "907: UTR PTT Barcelona Men 02 [category=utr circuit=ATP surface=hard]",
-        "908: UTR PTT Gyor Men 04 [category=utr circuit=ATP surface=hard]",
-        "909: UTR PTT Melbourne Men 06 [category=utr circuit=ATP surface=hard]",
-        "910: UTR PTT Gyor Women 03 [category=utr circuit=ATP surface=hard]",
-        "911: UTR PTT Krakow Women 04 [category=utr circuit=ATP surface=carpet]",
-        "912: UTR PTT Melbourne Women 06 [category=utr circuit=ATP surface=hard]",
-        "913: Chisinau Indoors, Moldova [category=challenger circuit=ATP surface=hard]",
-        "914: Soma Bay 2, Egypt [category=challenger circuit=ATP surface=hard]",
-        "915: Hersonissos 5, Greece [category=challenger circuit=ATP surface=hard]",
-        "916: Trnava, Slovakia Men Singles [category=challenger circuit=ATP surface=hard]",
-        "917: Temuco, Chile [category=challenger circuit=ATP surface=hard]",
-        "918: UTR PTT Miami Men 03 [category=utr circuit=ATP surface=hard]",
-        "919: UTR Winston-Salem M02 [category=utr circuit=ATP surface=hard]",
-        "920: UTR PTT Miami Women 03 [category=utr circuit=ATP surface=hard]",
-        "921: UTR Winston-Salem W02 [category=utr circuit=ATP surface=hard]",
-        "922: Bogota (Los Lagartos), Colombia [category=challenger circuit=ATP surface=clay]"
+        "923: UTR PTT Bengaluru Men 04 [category=utr circuit=ATP surface=hard]",
+        "924: UTR PTT Carvoeiro Men 10 [category=utr circuit=ATP surface=hard]",
+        "925: UTR PTT Krakow Men 05 [category=utr circuit=ATP surface=carpet]",
+        "926: UTR PTT Olomouc Men 05 [category=utr circuit=ATP surface=carpet]",
+        "927: UTR PTT Phan Thiet Men 04 [category=utr circuit=ATP surface=hard]",
+        "928: UTR PTT Carvoeiro Women 10 [category=utr circuit=ATP surface=hard]",
+        "929: UTR PTT Phan Thiet Women 01 [category=utr circuit=ATP surface=hard]",
+        "930: Nonthaburi 3, Thailand [category=challenger circuit=ATP surface=hard]",
+        "931: Monastir 3, Tunisia [category=challenger circuit=ATP surface=hard]",
+        "932: Trnava 2, Slovakia [category=challenger circuit=ATP surface=hard]",
+        "933: Copenhagen, Denmark [category=challenger circuit=ATP surface=hard]",
+        "934: Rio de Janeiro, Brazil Men Singles [category=challenger circuit=ATP surface=clay]",
+        "935: La Paz, Bolivia [category=challenger circuit=ATP surface=clay]",
+        "936: UTR PTT Columbus Men 02 [category=utr circuit=ATP surface=hard]",
+        "937: UTR PTT Fort Worth Men 01 [category=utr circuit=ATP surface=hard]",
+        "938: UTR PTT Newport Beach Men 29 [category=utr circuit=ATP surface=hard]",
+        "939: UTR PTT Columbus Women 02 [category=utr circuit=ATP surface=hard]",
+        "940: UTR PTT Fort Worth Women 01 [category=utr circuit=ATP surface=hard]",
+        "941: UTR PTT Newport Beach Women 29 [category=utr circuit=ATP surface=hard]",
+        "942: UTR PTT Trnava Men 06 [category=utr circuit=ATP surface=hard]",
+        "943: UTR PTT Carvoeiro Men 11 [category=utr circuit=ATP surface=hard]",
+        "944: UTR PTT Melbourne Men 07 [category=utr circuit=ATP surface=hard]",
+        "945: UTR PTT Phan Thiet Men 05 [category=utr circuit=ATP surface=hard]",
+        "946: UTR PTT Carvoeiro Women 11 [category=utr circuit=ATP surface=hard]",
+        "947: UTR PTT Melbourne Women 07 [category=utr circuit=ATP surface=hard]",
+        "948: UTR Olomouc W03 [category=utr circuit=ATP surface=carpet]",
+        "949: UTR PTT Phan Thiet Women 02 [category=utr circuit=ATP surface=hard]",
+        "950: Nonthaburi 4, Thailand [category=challenger circuit=ATP surface=hard]",
+        "951: Guanzate, Italy [category=challenger circuit=ATP surface=hard]",
+        "952: Blumenau, Brazil Men Singles [category=challenger circuit=ATP surface=clay]",
+        "953: La Paz 2, Bolivia [category=challenger circuit=ATP surface=clay]",
+        "954: UTR PTT Boca Raton Men 08 [category=utr circuit=ATP surface=hard]",
+        "955: UTR PTT Nashville Men 03 [category=utr circuit=ATP surface=hard]",
+        "956: UTR PTT Newport Beach Men 30 [category=utr circuit=ATP surface=hard]",
+        "957: UTR PTT Nashville Women 02 [category=utr circuit=ATP surface=hard]",
+        "958: UTR PTT Newport Beach Women 30 [category=utr circuit=ATP surface=hard]",
+        "959: UTR Loughborough M01 [category=utr circuit=ATP surface=hard]",
+        "960: UTR Loughborough W01 [category=utr circuit=ATP surface=hard]",
+        "961: UTR PTT Hyogo Men 03 [category=utr circuit=ATP surface=hard]",
+        "962: UTR PTT Hyogo Women 02 [category=utr circuit=ATP surface=hard]"
       ],
       "darts": [
-        "190: Players Championship 34 2026 [category=pdc_protour]",
-        "191: Modus Super Series Double Trouble 2026 [category=other]",
-        "192: Grand Slam of Darts 2026, Group B [category=pdc_major]",
-        "193: Grand Slam of Darts 2026, Group D [category=pdc_major]",
-        "194: Grand Slam of Darts 2026, Group F [category=pdc_major]",
-        "195: Grand Slam of Darts 2026, Group C [category=pdc_major]",
-        "196: Grand Slam of Darts 2026, Group H [category=pdc_major]",
-        "197: Grand Slam of Darts 2026, Group G [category=pdc_major]",
-        "198: Grand Slam of Darts 2026, Group E [category=pdc_major]",
-        "199: Grand Slam of Darts 2026, Group A [category=pdc_major]",
-        "200: Grand Slam of Darts 2026, Group J [category=pdc_major]",
-        "201: Grand Slam of Darts 2026, Group P [category=pdc_major]",
-        "202: Grand Slam of Darts 2026, Group K [category=pdc_major]",
-        "203: Grand Slam of Darts 2026, Group O [category=pdc_major]",
-        "204: Grand Slam of Darts 2026, Group L [category=pdc_major]",
-        "205: Grand Slam of Darts 2026, Group I [category=pdc_major]",
-        "206: Grand Slam of Darts 2026, Group M [category=pdc_major]",
-        "207: Grand Slam of Darts 2026, Group N [category=pdc_major]",
-        "208: Modus Super Series Womens Week 2026 [category=other]",
-        "209: Grand Slam of Darts 2026, Knockout Stage [category=pdc_major]",
-        "210: Modus Super Series International Pairs 2026 [category=other]",
-        "211: PDC Players Championship Finals [category=pdc_protour]",
-        "212: Modus Super Series Seniors Showdown [category=other]",
-        "213: PDC World Championship 26/27 [category=pdc_major]",
-        "214: Modus Super Series Rising Stars 2026 [category=other]"
-      ],
-      "csgo": [
-        "492: CCT Europe 2026 Series #13",
-        "493: PGL Cluj-Napoca 2027: Closed Qualifier",
-        "494: European Pro League Series 10",
-        "495: NODWIN Clutch Series #14"
-      ],
-      "padel": [
-        "599: FIP Silver WOMEN’S PADEL CROSSROADS Maldives Women - Main Draw [category=Cupra FIP Tour gender=F]",
-        "600: FIP Bronze CYPRUS IV Women - Main Draw [category=Cupra FIP Tour gender=F]",
-        "601: FIP JUNIOR ASIA PADEL CUP 2026 Men - Main Draw [category=FIP Championship gender=M]",
-        "602: EMAAR Dubai Premier Padel P1 Men - Qualification [category=Premier Padel gender=M]",
-        "603: EMAAR Dubai Premier Padel P1 Women - Qualification [category=Premier Padel gender=F]",
-        "604: FIP Silver MEDIOLANUM PADEL CUP Men - Qualification [category=Cupra FIP Tour gender=M]",
-        "605: FIP JUNIOR ASIA PADEL CUP 2026 Women - Main Draw [category=FIP Championship gender=F]",
-        "606: EMAAR Dubai Premier Padel P1 Men - Main Draw [category=Premier Padel gender=M]",
-        "607: EMAAR Dubai Premier Padel P1 Women - Main Draw [category=Premier Padel gender=F]",
-        "608: FIP Bronze LEVANTE Men - Qualification [category=Cupra FIP Tour gender=M]",
-        "609: FIP Silver MEDIOLANUM PADEL CUP Women - Qualification [category=Cupra FIP Tour gender=F]",
-        "610: FIP JUNIOR AMERICA PADEL CUP 2026 Women - Main Draw [category=FIP Championship gender=F]",
-        "611: FIP JUNIOR AMERICA PADEL CUP 2026 Men - Main Draw [category=FIP Championship gender=M]",
-        "612: FIP Bronze Qatar II Men - Qualification [category=Cupra FIP Tour gender=M]",
-        "613: FIP Bronze HIGH VELOCITY Kochi - Main Draw [category=Cupra FIP Tour]",
-        "614: FIP Bronze LEVANTE Men - Main Draw [category=Cupra FIP Tour gender=M]",
-        "615: FIP Bronze LEVANTE Women - Main Draw [category=Cupra FIP Tour gender=F]",
-        "616: FIP Silver MEDIOLANUM PADEL CUP Men - Main Draw [category=Cupra FIP Tour gender=M]",
-        "617: FIP Silver MEDIOLANUM PADEL CUP Women - Main Draw [category=Cupra FIP Tour gender=F]",
-        "618: FIP Bronze Qatar II Men - Main Draw [category=Cupra FIP Tour gender=M]",
-        "619: FIP Bronze Qatar II Women - Main Draw [category=Cupra FIP Tour gender=F]",
-        "620: FIP Platinum Aguascalientes Men - Qualification [category=Cupra FIP Tour gender=M]",
-        "621: FIP Platinum Aguascalientes Women - Main Draw [category=Cupra FIP Tour gender=F]",
-        "622: FIP Platinum Aguascalientes Men - Main Draw [category=Cupra FIP Tour gender=M]",
-        "623: FIP Bronze Rochefort - Qualification [category=Cupra FIP Tour]",
-        "624: FIP Silver MCV PADELNESS Men - Qualification [category=Cupra FIP Tour gender=M]",
-        "625: FIP Silver GO PARK Hong Kong Men - Qualification [category=Cupra FIP Tour gender=M]",
-        "626: FIP Bronze Skurup Men - Qualification [category=Cupra FIP Tour gender=M]",
-        "627: FIP Bronze Skurup Men - Main Draw [category=Cupra FIP Tour gender=M]",
-        "628: FIP Bronze PADELKO Men - Qualification [category=Cupra FIP Tour gender=M]",
-        "629: FIP Bronze Skurup Women - Main Draw [category=Cupra FIP Tour gender=F]",
-        "630: FIP Silver MCV PADELNESS Men - Main Draw [category=Cupra FIP Tour gender=M]",
-        "631: FIP Silver MCV PADELNESS Women - Main Draw [category=Cupra FIP Tour gender=F]",
-        "632: FIP Bronze San Antonio - Main Draw [category=Cupra FIP Tour]",
-        "633: FIP Bronze PAYPAK Karachi II Men - Main Draw [category=Cupra FIP Tour gender=M]",
-        "634: FIP Bronze S2 Accra Men - Main Draw [category=Cupra FIP Tour gender=M]",
-        "635: FIP Bronze S2 Accra Women - Main Draw [category=Cupra FIP Tour gender=F]",
-        "636: FIP Bronze Rochefort - Main Draw [category=Cupra FIP Tour]",
-        "637: FIP Silver GO PARK Hong Kong Men - Main Draw [category=Cupra FIP Tour gender=M]",
-        "638: FIP Silver GO PARK Hong Kong Women - Main Draw [category=Cupra FIP Tour gender=F]",
-        "639: FIP Bronze PADELKO Men - Main Draw [category=Cupra FIP Tour gender=M]",
-        "640: FIP Bronze PADELKO Women - Main Draw [category=Cupra FIP Tour gender=F]",
-        "641: FIP Bronze PAYPAK Karachi II Women - Main Draw [category=Cupra FIP Tour gender=F]",
-        "642: Mexico MAJOR Men - Qualification [category=Premier Padel gender=M]",
-        "643: Mexico MAJOR Women - Qualification [category=Premier Padel gender=F]",
-        "644: Mexico MAJOR Men - Main Draw [category=Premier Padel gender=M]",
-        "645: Mexico MAJOR Women - Main Draw [category=Premier Padel gender=F]",
-        "646: FIP Silver Roeselare - Qualification [category=Cupra FIP Tour]",
-        "647: FIP Bronze HIGH VELOCITY Phuket Men - Qualification [category=Cupra FIP Tour gender=M]",
-        "648: FIP Bronze HIGH VELOCITY Phuket Men - Main Draw [category=Cupra FIP Tour gender=M]",
-        "649: FIP Silver Roeselare - Main Draw [category=Cupra FIP Tour]",
-        "650: FIP Bronze HIGH VELOCITY Phuket Women - Main Draw [category=Cupra FIP Tour gender=F]",
-        "651: FIP Bronze Roeselare Women - Main Draw [category=Cupra FIP Tour gender=F]",
-        "652: CUPRA FIP FINALS Women - Main Draw [category=Cupra FIP Tour gender=F]",
-        "653: CUPRA FIP FINALS Men - Main Draw [category=Cupra FIP Tour gender=M]",
-        "654: PREMIER PADEL FINALS Women - Main Draw [category=Premier Padel gender=F]",
-        "655: PREMIER PADEL FINALS Men - Main Draw [category=Premier Padel gender=M]"
+        "215: Modus Super Series Seniors Showdown 2027 [category=other]"
       ]
     },
-    "removed": {},
-    "renamed": {},
-    "recategorised": {
+    "removed": {
       "tennis": [
-        "375 UTR PTT Carvoeiro Women +H 08: surface clay -> hard"
+        "66: WTA 125K Vic, Spain Women Singles",
+        "90: WTA 125K Grado, Italy Women Singles",
+        "91: WTA 125K Ilkley, Great Britain Women Singles",
+        "108: WTA 125K Newport, USA Women Singles",
+        "118: WTA 125K Rome, Italy Women Singles",
+        "150: WTA 125K San Sebastian, Spain Women Singles",
+        "152: WTA Sao Paulo, Brazil Women, Singles",
+        "155: WTA 125K Huzhou, China Women Singles",
+        "173: WTA 125K Rende, Italy Women Singles",
+        "177: Wuhan",
+        "187: WTA 125K Jinan, China Women Singles",
+        "188: WTA 125K Rio de Janeiro, Brazil Women Singles",
+        "204: WTA Finals",
+        "207: WTA 125K Tucuman, Argentina Women Singles",
+        "216: WTA 125k Quito, Ecuador Women Singles",
+        "429: WTA 125K Manila, Philippines Women Singles",
+        "458: WTA 125K Les Sables d Olonne, France Women Singles",
+        "459: WTA 125K Oeiras 2, Portugal Women Singles",
+        "491: Yokkaichi, Japan",
+        "504: WTA 125K Madrid, Spain Women Singles",
+        "514: WTA 125K Oeiras 3, Portugal Women Singles",
+        "518: WTA 125K Oeiras 4, Portugal Women Singles",
+        "528: WTA 125K Jiujiang, China Women Singles",
+        "531: WTA 125K Istanbul, Turkiye Women Singles",
+        "564: Zagreb, Croatia",
+        "585: WTA 125K Foggia, Italy Women Singles",
+        "593: WTA 125K Modena, Italy Women Singles",
+        "651: WTA Athens, Greece Women Singles",
+        "654: WTA 125K Istanbul 2, Turkiye Women Singles",
+        "655: WTA 125K Kitzbuhel, Austria Women Singles",
+        "669: Zug, Switzerland",
+        "746: Zhangjiagang, China",
+        "808: Wuning 3, China",
+        "898: Yokohama, Japan"
       ]
     },
+    "renamed": {
+      "football": [
+        "30: Africa Cup of Nations 2023 -> Africa Cup of Nations 2025",
+        "68: AFC Asian Cup 2023 -> AFC Asian Cup 2027"
+      ]
+    },
+    "recategorised": {},
     "surfacesCompared": [
       "football",
       "basketball",
