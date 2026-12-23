@@ -42,7 +42,7 @@ const MUTANTS = [
   ['the live-hours call gated', X, "const _yd = await finalizeYesterday(env, _fd, Date.now(), { gateOnUnfinalized: false });", "const _yd = await finalizeYesterday(env, _fd, Date.now(), { gateOnUnfinalized: true });"],
   ['the live-hours call replaced by an inline copy again', X, "const yesterdayFinals = _yd.finals;", "const yesterdayFinals = []; yesterdayFinals.push(1);"],
   ['the recap step is handed nothing', X, "const yesterdayFinals = _yd.finals;", "const yesterdayFinals = [];"],
-  ['the early return ignores the finalize result', X, "\n            && !(finalizeResult && finalizeResult.posted > 0)) {", ") {"],
+  ['the early return ignores the finalize result', X, "\n            && !(finalizeResult && finalizeResult.posted > 0)\n", "\n"],
 ];
 let caught = 0; const problems = [];
 for (const [name, file, find, replace] of MUTANTS) {
