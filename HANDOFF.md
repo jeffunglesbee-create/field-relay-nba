@@ -1,5 +1,12 @@
 # FIELD Relay — HANDOFF
 
+## SESSION — 2026-12-23 (live reads after steps 2b and 3) — `/v2/gio` read on live soccer and on NFL and CFB finals
+
+**Session doc:** outbox/cc-session-2026-12-23-gio-live-read-relay.md
+
+- **Deployed and read:** step 2b (run 51384775585) and step 3 (run 51412434805); score, clock, a red card, a penalty goal and period scores the same as ESPN.
+- **Found, not fixed:** shootout kicks are served as goals and written into the game line; goals and cards name no team. Scoped in the laboratory contract, section 6g; building it waits on the owner.
+
 ## SESSION — 2026-12-23 (owner: "Yes", build step 3 locally) — `/v2/gio` period scores for NFL and college football, committed locally, push needs the owner's yes
 
 **Session doc:** outbox/cc-session-2026-12-23-gio-step3-relay.md (contract: field-laboratory/docs/GIO-GAMELINE-FIELD-CONTRACT-2026-12-22.md, step 3)
