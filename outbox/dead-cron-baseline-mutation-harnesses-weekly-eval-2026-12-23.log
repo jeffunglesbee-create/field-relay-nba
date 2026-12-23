@@ -1,0 +1,200 @@
+# docs/dead-cron-baseline.json admits jubilant-bassoon mutation-harnesses-weekly.yml until its next scheduled run (Rule 90; docs/CC-CMD-2026-11-27-dead-crons-carry-forwards.md, item 2, Regression 2026-12-23)
+# Run 2026-12-23 21:55Z on two blobs of the baseline: "before" is git blob dd8d40ac4cd94b6612e4a33f0d567133abface27 (HEAD 7e1cc6f, one entry: wnba-slate-to-kv.yml) and "after" is the working-tree file with the new entry (two entries).
+# Method: the harness reads the watch's own ratchetVerdict and overdueReviews out of scripts/watch-silently-dead-crons.mjs (each `export function NAME ... ^}` block, `export` stripped; the module is not imported, because importing it runs the watch against GitHub), reads the keys the watch FOUND out of the committed log of a real run (outbox/silently-dead-crons-2026-12-23T19-02-11-036Z.log: run 51412745937, which named one key under carried and one under NEW) and judges the baseline text with them. It is a scratch script, not committed to scripts/ (nothing would call it; its source is printed at the end of this file).
+# Order: RED FIRST on the baseline as it stood (exit 1), then the entry, then green with twelve mutants, each of which must turn at least one row red.
+# SHOWS: against the baseline as it was, the watch's ratchet leaves the key from the real run unexpected (the red on record: NEW 1); against the new one the same real-run keys are both carried, nothing unexpected, resolved or unread; the new entry carries kind, first_seen, red_since, unblocked_by and review_by; review_by (2027-01-06) is not overdue on 2026-12-23, on the next scheduled run (2026-12-30) or on its own day, and is overdue from 2027-01-07; the WNBA entry, the comment and the measured block are untouched.
+# NOT SHOWN (Rule 91): the watch's file loader and the GitHub reads. A dispatch of silently-dead-crons.yml after the push is the live read; its run id is recorded in the session doc.
+
+==================== 1. RED FIRST: the baseline as it stood ====================
+EVAL baseline-before.json
+  watch functions read from scripts/watch-silently-dead-crons.mjs; keys found read from outbox/silently-dead-crons-2026-12-23T19-02-11-036Z.log
+PASS  the log of a real run names the decay: it found exactly the two keys (one carried, one NEW)
+FAIL  the watch finds NO new decay against this baseline (unexpected is empty)
+        -> unexpected ["jeffunglesbee-create/jubilant-bassoon:.github/workflows/mutation-harnesses-weekly.yml"]
+FAIL  both keys are carried, as admitted entries
+        -> carried ["jeffunglesbee-create/field-relay-nba:.github/workflows/wnba-slate-to-kv.yml"]
+PASS  nothing is reported resolved or unread
+FAIL  the entry names what the watch asks for: kind dead, first_seen, red_since, unblocked_by, review_by
+        -> []
+FAIL  review_by is not overdue on 2026-12-23, 2026-12-30 or 2027-01-06 (the day itself is not past)
+        -> ["jeffunglesbee-create/jubilant-bassoon:.github/workflows/mutation-harnesses-weekly.yml"] ["jeffunglesbee-create/jubilant-bassoon:.github/workflows/mutation-harnesses-weekly.yml"] ["jeffunglesbee-create/jubilant-bassoon:.github/workflows/mutation-harnesses-weekly.yml"]
+PASS  review_by is overdue from 2027-01-07, so a weekly run that still fails fails the watch by name
+FAIL  review_by falls after the next scheduled run (2026-12-30) and within two weeks of it
+        -> review_by undefined
+PASS  the WNBA entry is exactly as it was
+FAIL  the two entries are the only ones (nothing else is admitted)
+        -> 1 entries
+PASS  the comment block and the measured block are untouched
+PASS  the baseline before the change did NOT admit it (the red on record: the log names it NEW)
+TOTAL: 6 passed, 6 failed, of 12 rows
+COVERAGE: the watch's own ratchetVerdict and overdueReviews, on the keys of ONE real run (its committed log) and on the baseline text; the watch is not run against GitHub here, and the entry is not read by the watch's file loader (a dispatch after the push is).
+exit code: 1
+
+==================== 2. AFTER: the baseline with the new entry, with mutants ====================
+EVAL docs/dead-cron-baseline.json
+  watch functions read from scripts/watch-silently-dead-crons.mjs; keys found read from outbox/silently-dead-crons-2026-12-23T19-02-11-036Z.log
+PASS  the log of a real run names the decay: it found exactly the two keys (one carried, one NEW)
+PASS  the watch finds NO new decay against this baseline (unexpected is empty)
+PASS  both keys are carried, as admitted entries
+PASS  nothing is reported resolved or unread
+PASS  the entry names what the watch asks for: kind dead, first_seen, red_since, unblocked_by, review_by
+PASS  review_by is not overdue on 2026-12-23, 2026-12-30 or 2027-01-06 (the day itself is not past)
+PASS  review_by is overdue from 2027-01-07, so a weekly run that still fails fails the watch by name
+PASS  review_by falls after the next scheduled run (2026-12-30) and within two weeks of it
+PASS  the WNBA entry is exactly as it was
+PASS  the two entries are the only ones (nothing else is admitted)
+PASS  the comment block and the measured block are untouched
+PASS  the baseline before the change did NOT admit it (the red on record: the log names it NEW)
+TOTAL: 12 passed, 0 failed, of 12 rows
+COVERAGE: the watch's own ratchetVerdict and overdueReviews, on the keys of ONE real run (its committed log) and on the baseline text; the watch is not run against GitHub here, and the entry is not read by the watch's file loader (a dispatch after the push is).
+
+MUTANTS (12), each applied to a copy of docs/dead-cron-baseline.json
+RED  M1 the repo in the new key misspelt: 6 of 12 rows failed, e.g. "the watch finds NO new decay against this baseline (unexpected is empty)"
+RED  M2 the path in the new key misspelt: 6 of 12 rows failed, e.g. "the watch finds NO new decay against this baseline (unexpected is empty)"
+RED  M3 review_by removed from the new entry: 3 of 12 rows failed, e.g. "the entry names what the watch asks for: kind dead, first_seen, red_since, unblocked_by, review_by"
+RED  M4 review_by already past (2026-12-22): 2 of 12 rows failed, e.g. "review_by is not overdue on 2026-12-23, 2026-12-30 or 2027-01-06 (the day itself is not past)"
+RED  M5 review_by before the next scheduled run (2026-12-29): 2 of 12 rows failed, e.g. "review_by is not overdue on 2026-12-23, 2026-12-30 or 2027-01-06 (the day itself is not past)"
+RED  M6 review_by months out (2027-05-31, the WNBA date): 2 of 12 rows failed, e.g. "review_by is overdue from 2027-01-07, so a weekly run that still fails fails the watch by name"
+RED  M7 unblocked_by removed from the new entry: 1 of 12 rows failed, e.g. "the entry names what the watch asks for: kind dead, first_seen, red_since, unblocked_by, review_by"
+RED  M8 first_seen malformed in the new entry: 1 of 12 rows failed, e.g. "the entry names what the watch asks for: kind dead, first_seen, red_since, unblocked_by, review_by"
+RED  M9 kind changed to stale in the new entry: 1 of 12 rows failed, e.g. "the entry names what the watch asks for: kind dead, first_seen, red_since, unblocked_by, review_by"
+RED  M10 the new entry removed (the baseline as it was): 6 of 12 rows failed, e.g. "the watch finds NO new decay against this baseline (unexpected is empty)"
+RED  M11 a third, unrelated entry added: 2 of 12 rows failed, e.g. "nothing is reported resolved or unread"
+RED  M12 the WNBA entry altered (its review_by moved): 1 of 12 rows failed, e.g. "the WNBA entry is exactly as it was"
+MUTANT TOTAL: 12 of 12 caught, 0 not caught
+exit code: 0
+
+==================== 3. the watch's own checks on this tree ====================
+node scripts/watch-silently-dead-crons.mjs --self-test: self-test: 160/160   (exit 0)
+node scripts/mutate-silently-dead-crons.mjs: 109 of 109 mutations caught.   (exit 0)
+
+==================== harness source: eval_baseline_entry2.mjs ====================
+#!/usr/bin/env node
+// eval_baseline_entry2.mjs -- does docs/dead-cron-baseline.json admit the one NEW decay the dead-cron watch reported on 2026-12-23
+// (jubilant-bassoon mutation-harnesses-weekly.yml) while leaving the WNBA entry as it was, judged by the watch's OWN
+// ratchetVerdict and overdueReviews?
+//
+//   node eval_baseline_entry2.mjs <baseline.json> --before <the baseline before the change> --log <a committed watch log>
+//                                 [--watch <path to scripts/watch-silently-dead-crons.mjs>] [--mutants]
+//
+// The two judging functions are read out of the watch's source text (each `export function NAME ... ^}` block, `export`
+// stripped) and evaluated; the module itself is not imported, because importing it runs the watch against GitHub. The keys
+// the watch found are read out of the committed log of a real run (carried + NEW under "ratchet"), so the key in the baseline
+// is compared with the key the watch itself printed, character for character. Exit 0 when every row passes. With --mutants
+// each mutant is applied to a copy of the baseline text, its anchor asserted to occur exactly once and to change the text,
+// and the rows must go red; a mutant that stays green is NOT CAUGHT and fails the run.
+import { readFileSync } from 'node:fs';
+
+const args = process.argv.slice(2);
+const flag = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] : null);
+const afterPath = args[0];
+const beforePath = flag('--before');
+const logPath = flag('--log');
+const watchPath = flag('--watch') || 'scripts/watch-silently-dead-crons.mjs';
+if (!afterPath || !beforePath || !logPath) { console.error('usage: see the header'); process.exit(2); }
+
+const watchSrc = readFileSync(watchPath, 'utf8');
+function grab(name) {
+  const m = watchSrc.match(new RegExp(`^export function ${name}\\b[\\s\\S]*?^}\\n`, 'm'));
+  if (!m) throw new Error(`could not find "export function ${name}" in ${watchPath}`);
+  return m[0].replace(/^export /, '');
+}
+const { ratchetVerdict, overdueReviews } = new Function(`${grab('ratchetVerdict')}\n${grab('overdueReviews')}\nreturn { ratchetVerdict, overdueReviews };`)();
+
+// the keys the watch found on a real run: carried and NEW, under its ratchet heading
+function foundKeys(text) {
+  const i = text.indexOf('── ratchet (');
+  if (i < 0) throw new Error('no ratchet section in the log');
+  const keys = text.slice(i).split('\n').filter((l) => /^ {6}\S+:\.github\/workflows\/\S+$/.test(l)).map((l) => l.trim());
+  return [...new Set(keys)];
+}
+const FOUND = foundKeys(readFileSync(logPath, 'utf8'));
+const WNBA = 'jeffunglesbee-create/field-relay-nba:.github/workflows/wnba-slate-to-kv.yml';
+const KEY = 'jeffunglesbee-create/jubilant-bassoon:.github/workflows/mutation-harnesses-weekly.yml';
+const sorted = (a) => [...a].sort();
+
+const rowsFor = (text, beforeText) => {
+  const rows = [];
+  const row = (name, ok, detail = '') => rows.push({ name, ok: !!ok, detail });
+  let doc;
+  try { doc = JSON.parse(text); } catch (e) { row('the baseline parses as JSON', false, e.message); return rows; }
+  const entries = doc.entries || {};
+  const before = JSON.parse(beforeText);
+  const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  row('the log of a real run names the decay: it found exactly the two keys (one carried, one NEW)', eq(sorted(FOUND), sorted([WNBA, KEY])), `found ${JSON.stringify(FOUND)}`);
+  const r = ratchetVerdict(FOUND, entries, []);
+  row('the watch finds NO new decay against this baseline (unexpected is empty)', r.unexpected.length === 0, `unexpected ${JSON.stringify(r.unexpected)}`);
+  row('both keys are carried, as admitted entries', eq(sorted(r.carried), sorted([WNBA, KEY])), `carried ${JSON.stringify(r.carried)}`);
+  row('nothing is reported resolved or unread', r.resolved.length === 0 && r.unread.length === 0, `resolved ${JSON.stringify(r.resolved)} unread ${JSON.stringify(r.unread)}`);
+  const e = entries[KEY] || {};
+  row('the entry names what the watch asks for: kind dead, first_seen, red_since, unblocked_by, review_by',
+    e.kind === 'dead' && /^\d{4}-\d{2}-\d{2}$/.test(e.first_seen || '') && /^\d{4}-\d{2}-\d{2}$/.test(e.red_since || '') && !!e.unblocked_by && /^\d{4}-\d{2}-\d{2}$/.test(e.review_by || ''), JSON.stringify(Object.keys(e)));
+  row('review_by is not overdue on 2026-12-23, 2026-12-30 or 2027-01-06 (the day itself is not past)',
+    ['2026-12-23', '2026-12-30', '2027-01-06'].every((d) => overdueReviews([KEY], entries, d).length === 0),
+    ['2026-12-23', '2026-12-30', '2027-01-06'].map((d) => JSON.stringify(overdueReviews([KEY], entries, d))).join(' '));
+  row('review_by is overdue from 2027-01-07, so a weekly run that still fails fails the watch by name',
+    eq(overdueReviews([KEY], entries, '2027-01-07'), [KEY]), `got ${JSON.stringify(overdueReviews([KEY], entries, '2027-01-07'))}`);
+  row('review_by falls after the next scheduled run (2026-12-30) and within two weeks of it',
+    (e.review_by || '') > '2026-12-30' && (e.review_by || '') <= '2027-01-13', `review_by ${e.review_by}`);
+  row('the WNBA entry is exactly as it was', eq(entries[WNBA], (before.entries || {})[WNBA]) && !!entries[WNBA], 'differs from before');
+  row('the two entries are the only ones (nothing else is admitted)', Object.keys(entries).length === 2, `${Object.keys(entries).length} entries`);
+  row('the comment block and the measured block are untouched', eq(doc._comment, before._comment) && eq(doc.measured, before.measured), 'differs from before');
+  row('the baseline before the change did NOT admit it (the red on record: the log names it NEW)',
+    eq(ratchetVerdict(FOUND, before.entries || {}, []).unexpected, [KEY]), `got ${JSON.stringify(ratchetVerdict(FOUND, before.entries || {}, []).unexpected)}`);
+  return rows;
+};
+
+const show = (rows) => { for (const r of rows) console.log((r.ok ? 'PASS  ' : 'FAIL  ') + r.name + (r.ok ? '' : `\n        -> ${r.detail}`)); };
+const afterText = readFileSync(afterPath, 'utf8');
+const beforeText = readFileSync(beforePath, 'utf8');
+const rows = rowsFor(afterText, beforeText);
+console.log(`EVAL ${afterPath}\n  watch functions read from ${watchPath}; keys found read from ${logPath}`);
+show(rows);
+const failed = rows.filter((r) => !r.ok);
+console.log(`TOTAL: ${rows.length - failed.length} passed, ${failed.length} failed, of ${rows.length} rows`);
+console.log('COVERAGE: the watch\'s own ratchetVerdict and overdueReviews, on the keys of ONE real run (its committed log) and on the baseline text; ' +
+  'the watch is not run against GitHub here, and the entry is not read by the watch\'s file loader (a dispatch after the push is).');
+let rc = failed.length ? 1 : 0;
+
+if (args.includes('--mutants')) {
+  const once = (label, anchor) => {
+    const n = afterText.split(anchor).length - 1;
+    if (n !== 1) throw new Error(`${label}: anchor matched ${n} times, expected exactly 1`);
+  };
+  const sub = (label, anchor, repl) => { once(label, anchor); return afterText.replace(anchor, repl); };
+  const MUTANTS = [
+    ['M1 the repo in the new key misspelt', () => sub('M1', 'jubilant-bassoon:.github/workflows/mutation-harnesses-weekly.yml": {', 'jubilant-bassoom:.github/workflows/mutation-harnesses-weekly.yml": {')],
+    ['M2 the path in the new key misspelt', () => sub('M2', 'mutation-harnesses-weekly.yml": {', 'mutation-harnesses-weakly.yml": {')],
+    ['M3 review_by removed from the new entry', () => sub('M3', ',\n      "review_by": "2027-01-06"', '')],
+    ['M4 review_by already past (2026-12-22)', () => sub('M4', '"review_by": "2027-01-06"', '"review_by": "2026-12-22"')],
+    ['M5 review_by before the next scheduled run (2026-12-29)', () => sub('M5', '"review_by": "2027-01-06"', '"review_by": "2026-12-29"')],
+    ['M6 review_by months out (2027-05-31, the WNBA date)', () => sub('M6', '"review_by": "2027-01-06"', '"review_by": "2027-05-31"')],
+    ['M7 unblocked_by removed from the new entry', () => {
+      const re = /,\n      "unblocked_by": "the scheduled run of 2026-12-30[^\n]*"/g;
+      const hits = afterText.match(re) || [];
+      if (hits.length !== 1) throw new Error(`M7: anchor matched ${hits.length} times, expected exactly 1`);
+      return afterText.replace(re, '');
+    }],
+    ['M8 first_seen malformed in the new entry', () => sub('M8', '"first_seen": "2026-12-23"', '"first_seen": "yesterday"')],
+    ['M9 kind changed to stale in the new entry', () => sub('M9', '"kind": "dead",\n      "first_seen": "2026-12-23"', '"kind": "stale",\n      "first_seen": "2026-12-23"')],
+    ['M10 the new entry removed (the baseline as it was)', () => beforeText],
+    ['M11 a third, unrelated entry added', () => {
+      const tail = '    }\n  }\n}\n';
+      if (!afterText.endsWith(tail)) throw new Error('M11: the file does not end as expected');
+      return afterText.slice(0, afterText.length - tail.length) + '    },\n    "o/r:.github/workflows/x.yml": {"kind": "dead", "review_by": "2027-01-06"}\n  }\n}\n';
+    }],
+    ['M12 the WNBA entry altered (its review_by moved)', () => sub('M12', '"review_by": "2027-05-31"', '"review_by": "2027-06-30"')],
+  ];
+  let missed = 0;
+  console.log(`\nMUTANTS (${MUTANTS.length}), each applied to a copy of ${afterPath}`);
+  for (const [label, build] of MUTANTS) {
+    const mut = build();
+    if (mut === afterText) throw new Error(`${label}: applied but changed nothing`);
+    const m = rowsFor(mut, beforeText).filter((r) => !r.ok);
+    if (m.length) console.log(`RED  ${label}: ${m.length} of ${rows.length} rows failed, e.g. ${JSON.stringify(m[0].name)}`);
+    else { console.log(`NOT CAUGHT  ${label}`); missed++; }
+  }
+  console.log(`MUTANT TOTAL: ${MUTANTS.length - missed} of ${MUTANTS.length} caught, ${missed} not caught`);
+  if (missed) rc = 1;
+}
+process.exit(rc);
