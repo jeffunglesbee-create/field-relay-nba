@@ -49,6 +49,14 @@
       "note": "Off season, not rot. From 2026-12-14 the source, cdn.wnba.com/static/json/liveData/scoreboard/todaysScoreboard_10.json, answers HTTP 200 with the WNBA site's HTML page and the script exits 1 on it; four scheduled runs failed in a row (2026-12-14 10:51Z run 49269329261, 12-15 08:03Z, 12-16 03:39Z and 14:51Z). The schedule is gated to May through October (commit db1c2ce2, the owner's order of 2026-12-16), so no scheduled run happens before 2027-05-01. This watch judges the last 3 completed scheduled runs with no age window, so it keeps these four until then. red_since is the first failed run; the watch's own 'since at least' prints the oldest of the last 3.",
       "unblocked_by": "the first scheduled runs of the 2027 season succeed (this key then reads stale, remove it), or the source serves JSON again. docs/CC-CMD-2026-08-09-wnba-failover-via-kv.md, Addendum 2026-12-16.",
       "review_by": "2027-05-31"
+    },
+    "jeffunglesbee-create/jubilant-bassoon:.github/workflows/mutation-harnesses-weekly.yml": {
+      "kind": "dead",
+      "first_seen": "2026-12-23",
+      "red_since": "2026-12-09",
+      "note": "A harness defect, not a rotted picker. The workflow's last three scheduled runs (jubilant-bassoon runs 48411522598 of 2026-12-09, 49860407356 of 12-16 and 51353762965 of 12-23) each stopped at step 4 on 'control (unmutated copy): smoke exit 0, 1 failed': the harness took the first 'N failed' in smoke's output, and a smoke.js row label added 2026-12-09 (commit a8ad9a8b) contains 'U1 failed'. Fixed on jubilant-bassoon main by commit 0dc8214 (the control line reads smoke's Results line) and proved by the dispatched run 51445417416 (28 of 28 caught). This watch judges the last 3 completed SCHEDULED runs with no age window and the cron is weekly (Wednesdays 06:40Z), so it keeps the three failures until the next scheduled run, 2026-12-30. red_since is the first failed run. Evidence: outbox/mutate-tennis-draw-pick-control-parse-2026-12-23.log.",
+      "unblocked_by": "the scheduled run of 2026-12-30 (the weekly cron, Wednesday 06:40Z) succeeds (this key then reads resolved, remove it). docs/CC-CMD-2026-11-27-dead-crons-carry-forwards.md, item 2, Regression 2026-12-23.",
+      "review_by": "2027-01-06"
     }
   }
 }
