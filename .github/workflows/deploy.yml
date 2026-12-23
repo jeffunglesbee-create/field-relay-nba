@@ -787,6 +787,13 @@ jobs:
         if: always()
         run: node scripts/check-gio-v1.mjs && node scripts/check-gio-v1.mjs --mutate
 
+      # scripts/check-rss-proxy.mjs: /rss-proxy threw on every request from 2026-05-30 to 2026-12-23 (a `corsHeaders` nothing
+      # declared) and no check called the route. It runs the whole Worker offline with a stubbed upstream; --mutate breaks the
+      # route four ways and each break must turn the cases red. guards.yml ignores src/**, so both workflows carry the step.
+      - name: GET /rss-proxy answers and fetches only the four league sites, and the check can fail
+        if: always()
+        run: node scripts/check-rss-proxy.mjs && node scripts/check-rss-proxy.mjs --mutate
+
       # docs/CC-CMD-2026-11-22-kali-shut-down.md. Kali's host now answers its API URLs with an
       # HTML page and HTTP 200 (runner probe 2026-11-22); relayFetchKV must not store that and
       # replay it as JSON.

@@ -20372,20 +20372,22 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
         // RSS proxy — routes first-party league RSS feeds to bypass browser CORS
   if (pathname === '/rss-proxy') {
     const feedUrl = url.searchParams.get('url');
-    if (!feedUrl) return new Response('Missing url param', {status:400, headers:corsHeaders});
+    if (!feedUrl) return new Response('Missing url param', {status:400, headers:CORS});
     const allowed = ['nba.com','nhl.com','mlb.com','nfl.com'];
-    const urlHost = new URL(feedUrl).hostname;
-    if (!allowed.some(d => urlHost.endsWith(d)))
-      return new Response('Domain not allowed', {status:403, headers:corsHeaders});
+    let urlHost;
+    try { urlHost = new URL(feedUrl).hostname; } catch { return new Response('Bad url param', {status:400, headers:CORS}); }
+    // The site itself or a subdomain of it: a bare endsWith also passed notnfl.com (scripts/check-rss-proxy.mjs).
+    if (!allowed.some(d => urlHost === d || urlHost.endsWith('.' + d)))
+      return new Response('Domain not allowed', {status:403, headers:CORS});
     try {
       const r = await fetch(feedUrl, {headers:{'User-Agent':'FIELD/1.0'}});
       const text = await r.text();
       return new Response(text, {
         status: r.status,
-        headers: {...corsHeaders, 'Content-Type': r.headers.get('Content-Type') || 'application/rss+xml'},
+        headers: {...CORS, 'Content-Type': r.headers.get('Content-Type') || 'application/rss+xml'},
       });
     } catch(e) {
-      return new Response('RSS fetch failed', {status:502, headers:corsHeaders});
+      return new Response('RSS fetch failed', {status:502, headers:CORS});
     }
   }
 

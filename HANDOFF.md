@@ -1,5 +1,13 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-23 (live check after the step 2a push) — `/rss-proxy` threw on every request since 2026-05-30. FIXED LOCALLY, push held
+
+**Session doc:** outbox/cc-session-2026-12-23-rss-proxy-relay.md
+
+- **Cause:** the route used `corsHeaders`, which nothing declares; every request answered 500 (`error code: 1101`).
+- **Fixed:** global `CORS`; lookalike hosts refused; an unparsable `url` answers 400. New check `scripts/check-rss-proxy.mjs` in both workflows: 0 of 8 before, 8 of 8 after, 4 of 4 breaks caught.
+- **STAGED:** the deployed read of the four league feeds. Blocked by: the push. Unblocked when: the owner says yes and the deploy succeeds.
+
 ## SESSION CLOSE-OUT — 2026-12-23 (owner: "Yes, build step 2a locally") — `/v2/gio` serves the scoreboard facts. PUSHED, DEPLOYED AND READ LIVE
 
 **Session doc:** outbox/cc-session-2026-12-23-gio-step2a-relay.md (contract: field-laboratory/docs/GIO-GAMELINE-FIELD-CONTRACT-2026-12-22.md, step 2a)

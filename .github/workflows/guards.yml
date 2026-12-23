@@ -1028,6 +1028,13 @@ jobs:
         if: always()
         run: node scripts/check-gio-v1.mjs && node scripts/check-gio-v1.mjs --mutate
 
+      # scripts/check-rss-proxy.mjs: /rss-proxy threw on every request from 2026-05-30 to 2026-12-23 (a `corsHeaders` nothing
+      # declared) and no check called the route. It runs the whole Worker offline with a stubbed upstream; --mutate breaks the
+      # route four ways and each break must turn the cases red. guards.yml ignores src/**, so both workflows carry the step.
+      - name: GET /rss-proxy answers and fetches only the four league sites, and the check can fail
+        if: always()
+        run: node scripts/check-rss-proxy.mjs && node scripts/check-rss-proxy.mjs --mutate
+
       # docs/CC-CMD-2026-08-23-finality-dimension.md (field-laboratory), ask A3 stage 2, owner 2026-12-18: "the most information without
       # deleting or overwriting anything". The queue consumer writes one INSERT-only row per briefs write into figure_window_records: the
       # text it judged, the leaders the prompt carried and a verdict per count figure (src/figure-window.js). This runs the code and not a
