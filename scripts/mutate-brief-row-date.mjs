@@ -39,6 +39,11 @@ const M = (file, name, anchor, replacement) => ({ file, name, anchor, replacemen
 const A = (file, name, append) => ({ file, name, anchor: null, append });
 const BD = 'brief-date.js', IX = 'index.js';
 const MUTANTS = [
+  // ---- the two preview (pre_game) writers ----
+  M(IX, 'the urgent preview writer goes back to the UTC day', 'const _pgDateStr = fieldDayOfInstant(ev.date || new Date().toISOString());', 'const _pgDateStr = (ev.date || new Date().toISOString()).slice(0, 10);'),
+  M(IX, 'the batched preview writer goes back to the UTC day', 'dateStr: fieldDayOfInstant(ev.date || new Date().toISOString()) });', 'dateStr: (ev.date || new Date().toISOString()).slice(0, 10) });'),
+  M(IX, 'a preview for an event with no date gets no day', 'const _pgDateStr = fieldDayOfInstant(ev.date || new Date().toISOString());', 'const _pgDateStr = fieldDayOfInstant(ev.date);'),
+  M(IX, 'the batched insert binds the enqueue instant instead of its day', '.bind(`pre_game_${g.rowId}`, g.dateStr,', '.bind(`pre_game_${g.rowId}`, new Date().toISOString().slice(0, 10),'),
   // ---- the module ----
   M(BD, 'a real gameDay is ignored', 'if (isGameDay(g)) return g;', 'if (isGameDay(g)) return enqueueDay;'),
   M(BD, 'an absent gameDay answers nothing', 'if (g === undefined || g === null) return enqueueDay;', 'if (g === undefined || g === null) return undefined;'),

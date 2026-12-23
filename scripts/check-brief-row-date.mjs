@@ -238,6 +238,28 @@ eq('no record is bound to the briefs row date', count(indexText, 'date: _briefRo
   ok('the upsert never rewrites date, so a later job does not move an existing row', upsert.length > 20 && !/\bdate\s*=/.test(upsert), upsert);
 }
 
+// ── 4. the preview (pre_game) writers, which do not go through the queue ─────
+// Both insert the row themselves, from the scoreboard event, and both dated it with a UTC slice of the start, so a 7pm
+// Eastern tip was stored under the next day. Measured 2026-12-23 on field-archive: the 15 NBA previews written that day
+// for that day's games were all dated 2026-12-24.
+const PREVIEW_CASES = [
+  ['7pm ET, winter', '2026-12-24T00:00Z', '2026-12-23'],
+  ['10:30pm ET, winter', '2026-12-24T03:30Z', '2026-12-23'],
+  ['1pm ET', '2026-12-23T18:00Z', '2026-12-23'],
+  ['11:30pm ET, summer time', '2027-07-02T03:30Z', '2027-07-01'],
+  ['time not set (midnight ET)', '2026-12-27T05:00Z', '2026-12-27'],
+];
+for (const [writer, expression] of [['urgent', /const _pgDateStr = (.+);\n/g], ['batched', /broadcast, gameLine, dateStr: (.+) \}\);\n/g]]) {
+  const found = [...indexText.matchAll(expression)];
+  eq(`the ${writer} preview writer's date expression is found once`, found.length, 1);
+  const dayOf = ev => { try { return new Function('ev', 'fieldDayOfInstant', `return (${found[0][1]});`)(ev, fieldDayOfInstant); } catch (e) { return `threw ${e.message}`; } };
+  for (const [label, start, want] of PREVIEW_CASES) eq(`${writer} preview, ${label}: ${start} is ${want}`, dayOf({ date: start }), want);
+  ok(`${writer} preview: an event with no date still gets a day`, /^\d{4}-\d{2}-\d{2}$/.test(String(dayOf({}))));
+}
+eq('src/index.js inserts pre_game rows in those two places only', count(indexText, "VALUES (?, ?, 'pre_game',"), 2);
+ok('the urgent insert binds its day in the date position', /`pre_game_\$\{_pgArchRow\.id\}`,\s+_pgDateStr,/.test(indexText.replace(/^\s*\/\/.*\n/gm, '')));
+ok('the batched insert binds its day in the date position', indexText.includes('.bind(`pre_game_${g.rowId}`, g.dateStr,'));
+
 console.log(failed ? `${failed} of ${total} assertions FAILED` : `ok ${total} assertions`);
 console.log(`coverage: ${NHL70.length} NHL rows (the measured population of 70; 38 further nhl: rows are not measured), 6 D1 rows (5 late-dated, 1 same-day control), ${Object.keys(sites).length} game-brief enqueue sites (4 send gameDay, 1 by design does not: golf-round), 15 archive-lookup cases run against SQLite (a late NBA game, an NHL row with no start, a reused id, both tables, an unreadable start)`);
 console.log('not covered: the live queue and consumer (nothing here runs them); that a production job carries gameDay (needs a deploy and a game final after 00:00Z); that the archive row exists when game-complete looks (GameDO fires the archive write and this route unawaited, at once); the golf site; rows already written');

@@ -10246,8 +10246,9 @@ async function handleJournalismCycle(env, opts = {}) {
                     if (!(isPlayoff || nationalBroadcast)) {
                       // Every other scheduled game: deferred to ONE batched call per sport
                       // (12 games a call) instead of one call each.
+                      // The game's Eastern day (as the urgent insert below).
                       _pgDeferred.push({ label, id: String(eventId), rowId: _pgArchRow.id, away: awayName, home: homeName,
-                        broadcast, gameLine, dateStr: (ev.date || new Date().toISOString()).slice(0, 10) });
+                        broadcast, gameLine, dateStr: fieldDayOfInstant(ev.date || new Date().toISOString()) });
                     } else {
                     const _pgPrompt = [
                       `Write a FIELD pre-game brief (2-3 sentences) for this ${label} game.`,
@@ -10264,7 +10265,8 @@ async function handleJournalismCycle(env, opts = {}) {
                     const _pgProse = await callProxy(_pgPrompt);
                     if (_pgProse && _pgProse.length >= 30 && validatePreGameBrief(jqStripEchoedHeader(_pgProse), { label, home: homeName, away: awayName, gameLine, banned: RELAY_BANNED }).ok) {
                       const _pgStripped = stripMarkdown(_pgProse);
-                      const _pgDateStr = (ev.date || new Date().toISOString()).slice(0, 10);
+                      // The game's Eastern day. A UTC slice dates a 7pm ET tip tomorrow.
+                      const _pgDateStr = fieldDayOfInstant(ev.date || new Date().toISOString());
                       await env.ARCHIVE_DB.prepare(
                         `INSERT INTO briefs (id, date, brief_type, sport, game_id, brief_text, model, quality_score, word_count, source)
                          VALUES (?, ?, 'pre_game', ?, ?, ?, ?, NULL, ?, 'cron')

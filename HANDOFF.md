@@ -1,5 +1,13 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-23 (owner: "Yes, fix it locally") — previews were filed under the next day. FIXED LOCALLY, NOT PUSHED, NOT DEPLOYED
+
+**Session doc:** outbox/cc-session-2026-12-23-preview-date-relay.md
+
+- **Cause:** both `pre_game` writers took a UTC slice of the start. **Change:** both use `fieldDayOfInstant`; `check-brief-row-date.mjs` covers them.
+- **Not done:** 813 stored preview rows are one day late (D1 write needs its own order). No production row read yet (the query is in the session doc).
+- **Filed, not built:** `docs/CC-CMD-2026-12-23-preview-exists-check.md` (the existing-preview check never matches).
+
 ## SESSION CLOSE-OUT — 2026-12-23 (owner: "Yes, scope adding Scottish Championship through ESPN") — `scochamp` served on demand. PUSHED, DEPLOYED AND READ LIVE
 
 **Session doc:** outbox/cc-session-2026-12-23-scochamp-relay.md
