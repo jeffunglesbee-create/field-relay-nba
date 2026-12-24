@@ -22,3 +22,6 @@ At half time ESPN still sends the last down and distance (401874413: down 2, dis
 
 `7d7940c26` (step 4), `0ca736c8e` (step 6), `336fb9f62` (merge of another session's four commits), `671f9d9d0` (half time). Step 5 is in the client: its record is `jubilant-bassoon` `outbox/cc-session-2026-12-24-gio-steps456-client.md`.
 
+## Pushed and deployed (2026-12-24, owner "Yes")
+
+Pushed `9dc073693`; `deploy.yml` run 51505321885 succeeded at 04:50Z and Repo guards run 51505322233 succeeded. **This answers the unblock step under "Team figures" above.** At 04:50Z, 14 games read from the deployed `/v2/gio` against ESPN's summary: figures identical in 14 of 14 (NBA, college basketball, NFL, college football, Scottish Championship, and four games not yet started, which serve none). Leader entries equal ESPN's in all 14 (football 10 of 10; the old relay served 6). Not observable from outside: the half-time line, which goes into a prompt.

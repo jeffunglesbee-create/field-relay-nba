@@ -6,7 +6,7 @@
 
 - **Built:** step 4 (no cap on `leaders[]`), step 6 (`competitors.*.statistics`, new `statistics` provenance group; baseball not served), half-time line fix.
 - **Relay contract (Rule 65):** `CONTRACTS.md` "Team figures". **Consumer:** jubilant-bassoon `prototype.html` Game Intelligence block, which deploys only after the relay serves the field.
-- **Open:** the deployed read of the new fields (session doc, unblock step); field-tonight has no screen calling `/v2/gio`.
+- **Deployed and read** (run 51505321885; 14 of 14 games match ESPN). **Open:** field-tonight has no screen calling `/v2/gio`.
 
 ## NOTE — 2026-12-24 — Teamworks / Sportlogiq coordinates probe (owner ask; no relay code touched)
 
