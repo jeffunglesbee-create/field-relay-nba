@@ -9,6 +9,12 @@ on:
       game_id:
         description: 'CFBD / ESPN game id. Default: 401874413.'
         required: false
+      agg:
+        description: 'Optional: comma-separated CFBD paths to summarize (field names and filled counts).'
+        required: false
+      schemas:
+        description: 'Optional: regex of schema names whose field names to print.'
+        required: false
       team:
         description: 'Team for the roster read. Default: Air Force.'
         required: false
@@ -29,4 +35,6 @@ jobs:
           CBBD_API_KEY: ${{ secrets.CBBD_API_KEY }}
           GAME_ID: ${{ inputs.game_id || '401874413' }}
           TEAM: ${{ inputs.team || 'Air Force' }}
+          AGG: ${{ inputs.agg }}
+          SCHEMAS: ${{ inputs.schemas }}
         run: node scripts/cfbd-lineup-probe.mjs

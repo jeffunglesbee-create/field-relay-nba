@@ -61,4 +61,15 @@ for (const path of [`/passing/plays?${q({ year: YEAR, team: TEAM, seasonType: 'p
   say(`DETAIL ${path} -> ${r.status} rows=${r.json.length} filled=${fields.map(f => `${f}:${r.json.filter(x => x[f] !== null && x[f] !== undefined && x[f] !== '').length}`).join(' ')}`)
   for (const f of fields) { const v = [...new Set(r.json.map(x => x[f]).filter(x => typeof x === 'string' && x.length <= 16))]; if (v.length >= 1 && v.length <= 8 && /depth|direction|location|gap|side|type|formation|result/i.test(f)) say(`DETAIL ${path.split('?')[0]} ${f} values=${JSON.stringify(v)}`) }
 }
+// 4. AGG=path,path: season totals. Field paths with how many rows fill each; SCHEMAS=regex prints matching schema field names.
+if (process.env.SCHEMAS) for (const [name, sc] of Object.entries(spec?.components?.schemas ?? {})) if (new RegExp(process.env.SCHEMAS).test(name)) say(`SCHEMA ${name}: ${Object.keys(sc.properties ?? sc.enum ?? {}).join(' ')}`)
+for (const path of (process.env.AGG ? process.env.AGG.split(',') : [])) {
+  const r = await get(path.trim(), true)
+  const list = Array.isArray(r.json) ? r.json : (r.json ? [r.json] : [])
+  const filled = new Map()
+  const leaves = (v, at) => { if (v && typeof v === 'object' && !Array.isArray(v)) { for (const [k, x] of Object.entries(v)) leaves(x, at ? `${at}.${k}` : k) } else if (v !== null && v !== undefined) filled.set(at, (filled.get(at) ?? 0) + 1) }
+  for (const row of list) leaves(row, '')
+  say(`AGG ${path} -> ${r.status} json=${r.json !== null} rows=${list.length} fields=${filled.size}: ${[...filled].map(([k, n]) => n === list.length ? k : `${k}(${n})`).join(' ')}`)
+  if (path.startsWith('/info') && r.json) say(`AGG /info values ${JSON.stringify(r.json)}`)
+}
 say('DONE')
