@@ -1,0 +1,48 @@
+name: CFB zone adjustment test
+
+# Dispatch-only. field-laboratory's pre-registered test (docs/CC-CMD-2026-12-24-cfb-zone-adjustment.md there), run here because the vendor key is this repo's secret.
+# Only the pull step holds the key. The laboratory's code is checked out afterwards, at the exact commit given, and runs without it.
+# The play files stay in the runner's temporary directory: no artifact, no commit, no printed row.
+
+on:
+  workflow_dispatch:
+    inputs:
+      lab_sha:
+        description: 'field-laboratory commit that carries the rule and the model (40 hex characters).'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: The laboratory commit is a full hash
+        env:
+          LAB_SHA: ${{ inputs.lab_sha }}
+        run: |
+          [[ "$LAB_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "lab_sha must be 40 hex characters"; exit 1; }
+      - name: Pull the season's plays (the only step that holds the key)
+        env:
+          CBBD_API_KEY: ${{ secrets.CBBD_API_KEY }}
+          OUT_DIR: ${{ runner.temp }}/cfb-zone
+        run: node scripts/cfbd-zone-pull.mjs
+      - uses: actions/checkout@v4
+        with:
+          repository: jeffunglesbee-create/field-laboratory
+          ref: ${{ inputs.lab_sha }}
+          path: lab
+          persist-credentials: false
+      - name: The laboratory's checks hold on that commit
+        run: node lab/scripts/check-cfb-zone.mjs
+      - name: The pre-registered run
+        env:
+          LAB_SHA: ${{ inputs.lab_sha }}
+          DATA: ${{ runner.temp }}/cfb-zone
+        run: node lab/scripts/cfb-zone-run.mjs --data "$DATA" --lab-sha "$LAB_SHA"

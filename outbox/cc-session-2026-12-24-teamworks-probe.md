@@ -127,3 +127,8 @@ Tool: `scripts/college-live-probe.mjs`, workflow `college-live-probe.yml` (dispa
 - `/games/weather`: temperature, wind speed and direction. `/venues`: no field-orientation field.
 - ESPN play text, two live games: a defender in brackets on 102 of 116 and 47 of 54 runs and non-incomplete passes.
 - Not built or tested: any opponent adjustment.
+
+## Addendum: runner half of the laboratory's zone test (2026-12-24)
+
+`scripts/cfbd-zone-pull.mjs` and `.github/workflows/cfb-zone-test.yml` (dispatch only, input: a field-laboratory commit). Only the pull step holds the key; play files stay on the runner.
+Tried against a fake server that echoes the key in rows, field names and errors: 0 occurrences in the output; a refused or non-JSON answer exits 1. Rule and result live in field-laboratory `docs/CC-CMD-2026-12-24-cfb-zone-adjustment.md`.
