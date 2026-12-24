@@ -1,0 +1,28 @@
+name: Teamworks API discovery probe
+
+# Dispatch only. The sandbox network refuses teamworks.com and sportlogiq.com, so the probe runs here.
+# UNAUTHENTICATED: no secret is read and no credential is sent. It reports which public hosts answer,
+# what they link to under developer/api/docs, and whether any page mentions tracking coordinates.
+# An authenticated probe needs a base URL and a key from Teamworks; none is on file.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Probe
+        run: node scripts/teamworks-probe.mjs | tee teamworks-probe.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: teamworks-probe
+          path: teamworks-probe.log

@@ -1,0 +1,38 @@
+// Discovery probe for a Teamworks (and Sportlogiq, which Teamworks is reported to own) tracking-coordinates API, run from a GitHub Actions runner.
+// UNAUTHENTICATED ONLY: it reads public pages and common public spec paths and reports what answered. It sends no credential and guesses no auth scheme.
+// It prints raw facts (status, final URL, title, links, keyword counts) rather than asserting a result; the verdict is read from the output.
+// Coverage is printed in the output itself: hosts tried, hosts that answered, pages fetched, spec paths tried.
+const UA = 'Mozilla/5.0 (compatible; field-probe/1.0)'
+const HOSTS = ['www.teamworks.com', 'teamworks.com', 'developer.teamworks.com', 'developers.teamworks.com', 'docs.teamworks.com', 'api.teamworks.com',
+  'www.sportlogiq.com', 'sportlogiq.com', 'docs.sportlogiq.com', 'api.sportlogiq.com']
+const SPEC_PATHS = ['/openapi.json', '/swagger.json', '/api-docs', '/docs', '/developers']
+const LINK_RE = /api|developer|docs?\b|swagger|openapi|integrat|partner|tracking|data[- ]?feed/i
+const KEY_RE = /coordinat|tracking|\bx\s?[,&/]\s?y\b|positional|optical|gps|player position/gi
+const ORIGIN = h => process.env.PROBE_ORIGIN || `https://${h}`   // PROBE_ORIGIN is only for the local self-test against a throwaway server
+const get = async url => {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 15000)
+  try {
+    const r = await fetch(url, { redirect: 'follow', signal: c.signal, headers: { 'user-agent': UA, accept: 'text/html,application/json;q=0.9,*/*;q=0.5' } })
+    const body = await r.text()
+    return { ok: true, status: r.status, url: r.url, type: r.headers.get('content-type') || '', server: r.headers.get('server') || '', auth: r.headers.get('www-authenticate') || '', body }
+  } catch (e) { return { ok: false, error: String(e.cause?.code || e.cause?.message || e.message).slice(0, 120) } } finally { clearTimeout(t) }
+}
+const title = b => (b.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1]?.replace(/\s+/g, ' ').trim().slice(0, 120) || null
+const text = b => b.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]+>/g, ' ').replace(/\s+/g, ' ')
+const links = (b, base) => { const out = new Set(); for (const m of b.matchAll(/<a\s[^>]*href=["']([^"'#]+)["'][^>]*>([\s\S]*?)<\/a>/gi)) { try { const u = new URL(m[1], base).toString(); if (LINK_RE.test(u) || LINK_RE.test(text(m[2]).slice(0, 60))) out.add(u) } catch {} } return [...out] }
+const kw = b => { const m = text(b).match(KEY_RE) || []; const c = {}; for (const w of m) c[w.toLowerCase()] = (c[w.toLowerCase()] || 0) + 1; return c }
+const rows = [], pages = [], specs = []
+const LIST = process.env.PROBE_ORIGIN ? ['local'] : HOSTS
+for (const h of LIST) {
+  const r = await get(`${ORIGIN(h)}/`)
+  if (!r.ok) { rows.push({ host: h, answered: false, error: r.error }); continue }
+  rows.push({ host: h, answered: true, status: r.status, finalUrl: r.url, type: r.type.split(';')[0], server: r.server, wwwAuthenticate: r.auth || null, title: title(r.body), bytes: r.body.length, keywords: kw(r.body), discoveredLinks: links(r.body, r.url).slice(0, 15) })
+  if (r.status < 400) for (const p of SPEC_PATHS) { const s = await get(`${ORIGIN(h)}${p}`); specs.push({ host: h, path: p, answered: s.ok, status: s.ok ? s.status : null, finalUrl: s.ok ? s.url : null, type: s.ok ? s.type.split(';')[0] : null, error: s.ok ? null : s.error }) }
+}
+const seen = new Set(rows.filter(r => r.answered).map(r => r.finalUrl))
+const follow = [...new Set(rows.filter(r => r.answered && r.status < 400).flatMap(r => r.discoveredLinks).filter(u => /developer|docs?\.|\/docs|\/api|swagger|openapi|partner/i.test(u) && !seen.has(u)))].slice(0, 12)
+for (const u of follow) { const r = await get(u); pages.push(r.ok ? { url: u, status: r.status, finalUrl: r.url, type: r.type.split(';')[0], title: title(r.body), bytes: r.body.length, keywords: kw(r.body) } : { url: u, answered: false, error: r.error }) }
+const answered = rows.filter(r => r.answered).length
+console.log('=== teamworks-probe result ===')
+console.log(JSON.stringify({ ranAt: new Date().toISOString(), coverage: `hosts tried ${LIST.length}, hosts that answered ${answered}, spec paths tried ${specs.length}, linked pages fetched ${pages.length}`, hosts: rows, specPaths: specs.filter(s => s.answered), specPathsUnanswered: specs.filter(s => !s.answered).length, linkedPages: pages }, null, 1))
+console.log('=== end ===')
