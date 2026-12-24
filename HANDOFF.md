@@ -72,7 +72,7 @@
 **Session doc:** outbox/cc-session-2026-12-23-preview-date-relay.md
 
 - **Cause:** both `pre_game` writers took a UTC slice of the start. **Change:** both use `fieldDayOfInstant`; `check-brief-row-date.mjs` covers them.
-- **Not done:** 813 stored preview rows are one day late (D1 write needs its own order). No production row read yet (the query is in the session doc).
+- **Not done:** 813 stored preview rows are one day late (D1 write needs its own order). Production rows read 2026-12-24: 3 of 3 on their game's day (session doc).
 - **Filed, not built:** `docs/CC-CMD-2026-12-23-preview-exists-check.md` (the existing-preview check never matches).
 
 ## SESSION CLOSE-OUT — 2026-12-23 (the owner's "move the recap into the dead hours") — the recap catch-up runs in the dead hours. BUILT AND COMMITTED, deploy to be dispatched by hand

@@ -65,3 +65,8 @@ before this change, so read any mismatch rather than counting it as this defect.
 
 The "do we already have a preview?" check searches `game_id` for the archive row id; rows are stored under the ESPN
 event id. `docs/CC-CMD-2026-12-23-preview-exists-check.md`.
+
+## Verified in production (2026-12-24 10:20Z)
+
+This answers "Not verified in production" above. The query there, with `created_at > '2026-12-23 17:30:00'` (after deploy run 51384775585), SELECT only: `written` 3, `on_game_day` 3. The rows are `pre_game_CFB_2026-12-24_e401874415` and `e401874416` and `pre_game_NFL_2026-12-24_e401873140`, written at 10:00Z and filed 2026-12-24. Two of the three start after 00:00Z (00:00Z and 01:15Z on 12-25), so the old UTC slice would have filed them on 12-25. Three rows is a small sample, and no NBA or NHL preview is among them.
+
