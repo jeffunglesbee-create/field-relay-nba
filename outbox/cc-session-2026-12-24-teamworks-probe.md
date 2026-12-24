@@ -100,3 +100,14 @@ Every `Repo guards` run from `ef80b480b` through `d97d6a924` failed: the new pro
 - Per play, Air Force 2026: passLocation 394 of 412 rows, rushDirection 1,075 of 1,146.
 - `/info`: Tier 3, 74,514 of 75,000 monthly calls left, resets 2027-01-01; livePlayByPlay enabled.
 - Not checked: whether the per-play files fill during a live game; how many attempts sit in the unknown zone for other teams.
+
+## Addendum: two live CFB games (2026-12-24, about 03:52 UTC)
+
+Tool: `scripts/college-live-probe.mjs`, workflow `college-live-probe.yml` (dispatch only). Runs 51503983867, 51504118578. Games: Stanford-Oregon State (401915245, Q4), Liberty-New Mexico (401874414, halftime then Q3).
+
+- ESPN summary and CFBD `/live/plays` held the same play counts (160, 90) and the same newest play.
+- Side named in play text, both sources: runs 59/59 and 27/27; passes 63/67 and 36/36.
+- CFBD `/rushing/plays` and `/plays/stats` by game: 200, 0 rows. `/passing/plays` by team and postseason: 0 rows. The parsed files were not filled during play.
+- CFBD `/games`: `completed=false`, points null during play.
+- ESPN box score: no starter flag on any stat row.
+- Not checked: how long after the final the parsed files fill; how far either feed trails the broadcast.
