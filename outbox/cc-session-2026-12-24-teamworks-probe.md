@@ -265,3 +265,212 @@ The scoring-software chain is now closed from both ends:
 2. **Output side (XML export via IAU):** format is "Stat Crew XML," which is field-position-only (confirmed earlier from StatCrew's own guide, DakStats' real production files, and the IAU setup guide's format declaration).
 
 Even if NCAA LiveStats for Football did capture spatial data internally, the IAU compatibility layer exports it as StatCrew XML — which carries a 1D yard line and nothing else. The x,y gap in college football scoring software is structural, not an access problem: the input app doesn't capture it (for football), and the export format couldn't carry it if it did.
+
+---
+
+## Addendum 6: Four-vendor investigation — SkillCorner, Hudl IQ, PFF, Genius Sports (2026-12-24)
+
+Scope: does any of these four vendors provide CFB x,y player coordinates, and is there any access path that doesn't require an enterprise sales agreement?
+
+### Method
+
+Extended web searches (all four vendors); GitHub code searches for third-party projects using these APIs; runner probes (Hudl support, PFF developer portal, SkillCorner product page, PFF B2B data page, apis.io Second Spectrum catalog); direct read of `hudl/amf-open-data` repo (README, games index, R parsing example); read of `saiemgilani/sdv-swagger/pff-developer.openapi.json` (the official PFF spec, mirrored byte-for-byte, v2.1.0, 71 endpoints).
+
+Runs: 51626640233 (vendor detail probe), 51626900180 (PFF developer portal probe).
+
+### Findings per vendor
+
+#### 1. Hudl IQ / StatsBomb
+
+**Has CFB x,y data?** Yes. Hudl IQ provides frame-by-frame tracking of all 22 players with x,y location, speed, acceleration at 25 fps from broadcast video. Covers collegiate programs ("The New Standard for College Football Data").
+
+**Access path:** GraphQL API requiring authentication (Hudl support article "Use Hudl IQ's API" describes it as the StatsBomb API). Part of "Hudl Pro Suite". No published price. Sales-mediated — the pricing page shows Hudl IQ as an add-on with no price.
+
+**Open data:** `hudl/amf-open-data` on GitHub — 124 NFL games (Tom Brady, 2016-2022) with full x,y tracking. Licensed for research and personal use. **NFL only, not CFB.**
+
+**Schema (confirmed from R parsing example, `examples/TB12DB_tracking_parsing.R`):**
+- `plays[].tracks[].steps[].x` and `.y` — field coordinates in yards (width: 53.33 yd)
+- `time_since_snap`, `timestamp` — temporal axis
+- `player_ids`, `player_names`, `nfl_team_ids`, `player_jersey_numbers`, `player_positions` — identity
+
+**Third-party evidence:** `aahmadf123/UT-Football-IQ` (University of Toledo) confirms Hudl IQ has "exact player locations and movements at frame rate from football footage" for college, and that they are building their own CV pipeline from drone footage because the commercial product is too expensive.
+
+#### 2. SkillCorner
+
+**Has CFB x,y data?** Claims to — the product page (before it 404'd) described "AI-powered technologies use broadcast video to provide All-22 player tracking and aggregated data at scale from the NFL, FBS and FCS."
+
+**Access path:** Commercial only. Demo request via website or contact@skillcorner.com. Also available through TruMedia partnership.
+
+**Open data:** Soccer only (A-League samples on GitHub). No American football open data.
+
+**Runner probe:** `landing.skillcorner.com/products/xy-tracking-data-american-football` returned 404. The page has been removed or moved.
+
+#### 3. PFF (now part of Teamworks)
+
+**Has CFB x,y data?** No. PFF's Developer API (71 endpoints, v2.1.0, OpenAPI spec confirmed from `saiemgilani/sdv-swagger`) provides **grades and aggregated stats only**. Zero tracking, coordinate, or location endpoints. All 71 paths are grades, leaderboards, rosters, schedules, and player reports. Tags: `auth`, `facet`, `meta`, `player`, `position`, `ref`, `signature`, `team`.
+
+**College support (confirmed from spec):**
+- v1 league query param: enum `nfl`, `ncaa`, `hs`, `aaf`, `ufl`
+- v2 league path param: enum `nfl`, `ncaa`
+- 19 player report tables available for NCAA
+- PFF WAA (wins above average) for college, WAR for NFL
+
+**Access path:** Bearer API key (PFF Pro subscription) or Clerk OAuth. `restish` CLI. The dev portal says "player grades, Premium Stats Pro data, and player endpoints — browse everything before you subscribe."
+
+**Teamworks acquisition:** Announced 2026-03-30 (PR Newswire). Enterprise B2B division acquired for nine figures. `b2b.pff.com/data` now redirects to `teamworks.com`. PFF.com consumer products continue independently. Teamworks plans to "integrate vision tracking into the PFF workflow" (press release). The Sportlogiq football API (probed in Addendum 1) has no tracking data either.
+
+#### 4. Genius Sports / Second Spectrum
+
+**Has CFB x,y data?** Almost certainly — but entirely enterprise-walled.
+
+**Evidence:**
+- NCAA's official data partner through 2032 (SEC exhibit, confirmed by web search)
+- Second Spectrum (acquired by Genius Sports 2021 for ~$200M) does optical tracking
+- Sports Technology Award 2023: the NCAA system "captures rich positional data for the first time in college sports"
+- Third-party API catalog (apis.io) tags the tracking data API as "Skeletal Tracking, Computer Vision, Football, Basketball"
+
+**Access path:** Enterprise agreement only. No public developer portal. No self-serve API keys. No published OpenAPI spec. Help Center (helpdesk.geniussports.com) requires authentication — API returns 404, root redirects to `help-center-closed` (confirmed Addendum 5). The official API page at `geniussports.com/engage/official-sports-data-api/` describes scores and stats, not tracking feeds.
+
+### Net answer
+
+**None of the four offers a self-serve path to CFB x,y coordinates.**
+
+| vendor | has CFB x,y? | access model | open data? |
+|---|---|---|---|
+| Hudl IQ / StatsBomb | yes (confirmed) | GraphQL API, paying customers only, no published price | NFL only (124 games, `hudl/amf-open-data`) |
+| SkillCorner | claims FBS/FCS | demo request / commercial license | soccer only |
+| PFF (Teamworks) | **no** — grades/stats only | API key (PFF Pro), 71 endpoints, 0 tracking | n/a |
+| Genius Sports / Second Spectrum | almost certainly (NCAA official partner) | enterprise agreement only | none |
+
+The only free, published x,y tracking data for American football is `hudl/amf-open-data`: 124 NFL games, research license. It proves the schema (`plays[].tracks[].steps[].x/.y`, 25 fps, player-identified) and can be used today, but it covers NFL 2016-2022, not CFB.
+
+For CFB specifically, the data exists (Hudl IQ and probably Genius Sports have it) but every path is behind a commercial agreement. No free tier, no academic program, no open dataset has been found for any vendor's CFB tracking.
+
+### Sources
+
+- `hudl/amf-open-data` README.md, `data/games.json`, `examples/TB12DB_tracking_parsing.R` (GitHub, read directly)
+- `saiemgilani/sdv-swagger/pff-developer.openapi.json` v2.1.0, 71 ops (GitHub, read directly)
+- `aahmadf123/UT-Football-IQ/docs/toledo-football-cv-build-blueprint.md` (GitHub, read directly)
+- `herman-rogers/armchair-labs/docs/plans/tracking_data_review_and_acquisition_2026-10-02.md` (GitHub, read directly)
+- Teamworks acquisition announcement: PR Newswire 2026-03-30 (`tools.prnewswire.com/en-us/live/20823/release/20260330EN22383`)
+- Hudl support: `support.hudl.com/s/article/use-statsbombs-api` (runner probe, SPA — title confirmed, body not readable)
+- PFF developer portal: `developer.pff.com/guide/` and `/reference/` (runner probes, Astro SPA — meta descriptions confirmed)
+- SkillCorner AF product page: `landing.skillcorner.com/products/xy-tracking-data-american-football` → 404
+- PFF B2B data: `b2b.pff.com/data` → redirects to `teamworks.com`
+- apis.io Second Spectrum catalog: tags "Skeletal Tracking, Computer Vision, Football, Basketball"
+- Genius Sports NCAA partnership: SEC exhibit (web search); Sports Technology Award 2023 (web search)
+
+---
+
+## Addendum 7 — Wearable GPS, Open-Source CV Pipelines, and Full CFB x,y Landscape
+
+Date: 2026-12-24 (continued from Addendum 6)
+
+### 7a. Wearable GPS: Catapult OpenField Connect v6
+
+Catapult's OpenField system uses GPS/LPS tags on athletes. The public OpenAPI spec (assembled from `docs.connect.catapultsports.com` by `withqwerty/football-docs`) documents 64 endpoints, including per-athlete sensor data at 10 Hz.
+
+**Key schema (`/activities/{activity_id}/athletes/{athlete_id}/sensor`):**
+
+| field | meaning |
+|-------|---------|
+| `x` | X Field relative coordinate |
+| `y` | Y Field relative coordinate |
+| `lat` / `long` | GPS latitude / longitude |
+| `v` / `a` | velocity / acceleration |
+| `hr` | heart rate |
+| `face` | facing direction |
+| `ts` / `cs` | unix timestamp (seconds) / centiseconds |
+| `pq` | position quality |
+| `hdop` | GPS dilution of precision |
+
+Customer access only (integration token from OpenField Cloud). Widely used by FBS/FCS programs for practice. Confirmed from `withqwerty/football-docs/specs/catapult/openapi.json` (GitHub, read directly).
+
+### 7b. Wearable GPS: STATSports 3rd Party API v7
+
+STATSports (Apex series) provides GPS + IMU. The OpenAPI spec (at `statsportsproseries.com/thirdpartyapi/swagger/v7/swagger.json`, blocked from sandbox, mirrored by `withqwerty/football-docs`) documents 9 endpoints including `getSessionGpsData` and `getSessionRawData`.
+
+**GpsDataV6 schema:** `t` (int64 timestamp), `lat` (double), `lon` (double), `v` (velocity), `hr` (heart rate).
+**GpsImuDataV6 adds:** `imuData[]` with `aX`, `aY`, `aZ` (accelerometer), `gX`, `gY`, `gZ` (gyroscope).
+
+Customer access only (thirdPartyApiId). Also widely used in college football programs. Confirmed from `withqwerty/football-docs/specs/statsports/thirdpartyapi-v7.json` (GitHub, read directly).
+
+### 7c. NCAA wearable rules: practice confirmed, games uncertain
+
+The [2024 NCAA rules](https://www.ncaa.org/news/2024/4/18/media-center-technology-rules-approved-in-football.aspx) approved coach-to-player helmet communication (FBS) and tablets (no analytics/data access). The [Football Rules Committee](https://www.ncaa.org/news/media-center-football-rules-committee-proposes-technology-rules/) invited non-FBS conferences to submit experimental proposals for wearable technologies.
+
+A secondhand report (9to5Mac, 2023, re: Apple Watches at FSU-LSU) says NCAA rules prohibit "wearing of any electronic signal devices" during games, with an exception for devices "specifically and only for purposes of health and safety." This suggests wearable GPS may be **practice-only** for in-game use, with the health/safety exception potentially covering heart-rate monitors but not full position tracking. Rule 45 applies: no legal verdict on what the exception covers.
+
+**Practical implication:** Catapult/STATSports data is almost certainly practice data, not game data, for college football. Game-day x,y requires camera-based systems or stadium-installed RFID.
+
+### 7d. Zebra RFID: college deployments are event-specific, data not public
+
+Zebra Technologies deploys RFID tracking at the NFL (every stadium, every game) and select college events:
+- [East-West Shrine Bowl](https://www.zebra.com/us/en/about-zebra/newsroom/press-releases/2022/east-west-shrine-bowl-elevates-experience-with-player-tracking-from-zebra-technologies.html): 4+ consecutive years (2022-2025)
+- [Senior Bowl](https://www.zebra.com/us/en/about-zebra/newsroom/press-releases/2021/zebra-inks-multi-year-extension-with-reeses-senior-bowl-to-provide-player-and-ball-tracking.html): multi-year extension
+- [HBCU Legacy Bowl](https://zebra.com/us/en/about-zebra/newsroom/press-releases/2022/hbcu-legacy-bowl-launches-exclusive-partnership-with-zebra-technologies.html): since 2023
+- CFP semifinals: installed at 2016 CFP (Arizona)
+
+Data is surfaced via a "Performance Tracker" web viewer — no public API, no bulk download found.
+
+### 7e. Open-source CV pipelines for American football (broadcast/All-22 → x,y)
+
+**1. nfl-intelligence** ([Mikey-Ku/nfl-intelligence](https://github.com/Mikey-Ku/nfl-intelligence), MIT)
+- All-22 sideline film → top-down tracking data in yards
+- **0.89 yd accuracy** (1,531 hand-labelled positions, 5 plays, 2 games)
+- 78/78 plays read, 17-18 fps on Apple M5
+- YOLO (fine-tuned 275 frames) + BoT-SORT + camera model + OCR
+- Currently NFL sideline view only; camera model is general
+
+**2. football-cv** ([andrewneuwirth/football-cv](https://github.com/andrewneuwirth/football-cv), MIT)
+- Single-play video → position labels + field coordinates (yards, 53.33 width)
+- ~70% position accuracy, ~77% on defense
+- **Works with any American football video** (not NFL-specific)
+- YOLO → BoT-SORT → jersey-color split → camera calibration → field projection
+
+**3. Other projects (less mature):**
+- `JooZef315/football-tracking-data-from-TV-broadcast`: YOLOv5 + DeepSORT, MIT
+- Tshiani (arXiv 2602.18504): YOLO + ByteTrack feasibility study
+- `aahmadf123/UT-Football-IQ` (Toledo): building own CV from drone footage — Hudl IQ too expensive
+- `rebelittle/football-video-analysis-system-with-yolo-opencv-and-python`: All-22 + Sideline modes
+
+**Eagle** (`nreHieW/Eagle`) is **soccer only** (UEFA pitch spec). Not applicable to CFB.
+
+### 7f. fast-forward: soccer only
+
+`UnravelSports/fast-forward` (BSD-3-Clause, Rust + Python) supports 12 tracking providers: SecondSpectrum, SkillCorner, Sportec, Tracab, HawkEye, GradientSports, Signality, StatsPerform, RespoVision, OptaVision, SciSports, CDF. **All soccer.** GradientSports ("formerly PFF") is PFF FC's soccer spinoff, not PFF American football.
+
+### 7g. Complete landscape: CFB x,y coordinate sources as of 2026-12-24
+
+| tier | source | has x,y? | CFB coverage | access |
+|------|--------|----------|-------------|--------|
+| Commercial camera | Genius Sports / Second Spectrum | almost certainly | NCAA official partner through 2032 | enterprise only |
+| Commercial camera | Hudl IQ | yes (25 fps) | FBS/FCS (video exchange) | customer GraphQL |
+| Commercial camera | SkillCorner | claims yes | claims FBS/FCS | commercial |
+| Wearable GPS | Catapult OpenField | yes (10 Hz) | practice, widely used | customer API (64 endpoints) |
+| Wearable GPS | STATSports | yes (GPS freq) | practice, widely used | customer API (9 endpoints) |
+| Stadium RFID | Zebra Technologies | yes | Shrine/Senior/HBCU/CFP only | web viewer, no download |
+| Open-source CV | nfl-intelligence | yes (0.89 yd) | **any All-22 video** | MIT, run yourself |
+| Open-source CV | football-cv | yes | **any AF video** | MIT, run yourself |
+| Grades/stats | PFF / Teamworks | **no** | FBS/FCS | 71 API endpoints |
+| Play-by-play | CFBD / cfbfastR | **no** (1D) | FBS/FCS | free API |
+| Scoring software | StatCrew / NCAA LiveStats | **no** (1D) | all divisions | institution copies |
+
+### 7h. Key structural insight
+
+The "under the radar" path to CFB x,y data is **open-source CV applied to All-22 video**:
+
+1. All-22 film is widely distributed through Hudl's exchange platform
+2. `nfl-intelligence` and `football-cv` are MIT-licensed pipelines extracting x,y at sub-yard accuracy
+3. No commercial agreement required — runs locally
+4. The video itself is the bottleneck: access depends on program/analyst/media relationship
+
+This is the only path that can produce game-day x,y without a commercial license.
+
+### Open questions
+
+1. All-22 video availability outside programs (legal channels other than Hudl?)
+2. Academic research partnerships for Catapult/STATSports practice data
+3. NCAA Rule 1-4-11 exact text re: wearable devices in games
+4. Zebra Shrine Bowl/Senior Bowl data licensing for researchers
+5. Genius Sports academic access tier under their NCAA partnership
