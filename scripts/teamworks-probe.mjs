@@ -17,6 +17,25 @@ const get = async url => {
     return { ok: true, status: r.status, url: r.url, type: r.headers.get('content-type'), server: r.headers.get('server'), auth: r.headers.get('www-authenticate'), body }
   } catch (e) { return { ok: false, error: String(e.cause?.code || e.cause?.message || e.message).slice(0, 120) } } finally { clearTimeout(t) }
 }
+// BINARY FETCH MODE: PROBE_FETCH_BINARY=url downloads the URL's raw bytes to ./fetched-binary.bin (e.g. a PDF this script cannot read as text) and prints status/type/bytes only. Unauthenticated GET, no credential.
+if (process.env.PROBE_FETCH_BINARY) {
+  const fs = await import('node:fs')
+  const u = process.env.PROBE_FETCH_BINARY
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 30000)
+  try {
+    const r = await fetch(u, { redirect: 'follow', signal: c.signal, headers: { 'user-agent': UA, accept: '*/*' } })
+    const buf = Buffer.from(await r.arrayBuffer())
+    fs.writeFileSync('fetched-binary.bin', buf)
+    console.log('=== teamworks-probe result ===')
+    console.log(JSON.stringify({ ranAt: new Date().toISOString(), coverage: 'binary fetch, 1 URL', url: u, finalUrl: r.url, status: r.status, type: r.headers.get('content-type'), bytes: buf.length }, null, 1))
+    console.log('=== end ===')
+  } catch (e) {
+    console.log('=== teamworks-probe result ===')
+    console.log(JSON.stringify({ ranAt: new Date().toISOString(), coverage: 'binary fetch, 1 URL', url: u, error: String(e.cause?.code || e.message).slice(0, 120) }, null, 1))
+    console.log('=== end ===')
+  } finally { clearTimeout(t) }
+  process.exit(0)
+}
 const title = b => (b.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1]?.replace(/\s+/g, ' ').trim().slice(0, 120) || null
 const text = b => b.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]+>/g, ' ').replace(/\s+/g, ' ')
 const links = (b, base) => { const out = new Set(); for (const m of b.matchAll(/<a\s[^>]*href=["']([^"'#]+)["'][^>]*>([\s\S]*?)<\/a>/gi)) { if (!URL.canParse(m[1], base)) continue; const u = new URL(m[1], base).toString(); if (LINK_RE.test(u) || LINK_RE.test(text(m[2]).slice(0, 60))) out.add(u) } return [...out] }
