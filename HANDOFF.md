@@ -8,6 +8,10 @@
 - **Relay contract (Rule 65):** `CONTRACTS.md` "Team figures". **Consumer:** jubilant-bassoon `prototype.html` Game Intelligence block, which deploys only after the relay serves the field.
 - **Open:** the deployed read of the new fields (session doc, unblock step); field-tonight has no screen calling `/v2/gio`.
 
+## NOTE — 2026-12-24 — Teamworks / Sportlogiq coordinates probe (owner ask; no relay code touched)
+
+**Session doc:** outbox/cc-session-2026-12-24-teamworks-probe.md
+
 ## SESSION CLOSE-OUT — 2026-12-24 (owner: "Build the handoff cc-cod") — the CC-CMD's premise was a shallow clone: retracted; `gate-sweep` now says when its checkout is shallow
 
 **Session doc:** outbox/cc-session-2026-12-24-handoff-current-retraction.md

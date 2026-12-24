@@ -1,0 +1,120 @@
+# Teamworks / Sportlogiq coordinates probe (2026-12-24)
+
+Question: does a Teamworks API serve player coordinates? Method: unauthenticated GETs from GitHub Actions runners (the sandbox network refuses these hosts).
+Tool: `scripts/teamworks-probe.mjs`, workflow `.github/workflows/teamworks-probe.yml` (dispatch only; discovery mode, and peek mode with `urls` and `grep` inputs). No credential was sent; none exists on file.
+
+Runs (all success): discovery 51489437346; peek 51489622762, 51489794290, 51489966936, 51489977907; OpenAPI summary 51490213556.
+
+## Measured (runner, 2026-12-24, public pages only)
+
+Coverage: 10 hosts tried, 5 answered, 25 spec paths tried.
+
+| host | result |
+|---|---|
+| teamworks.com / www.teamworks.com | 200, "The Operating System for Sports". No developer, docs or api host exists (developer., developers., docs., api.teamworks.com: ENOTFOUND). /openapi.json, /swagger.json, /api-docs, /docs, /developers: 404. |
+| sportlogiq.com | 200 (Sportlogiq is reported by a third-party directory to be owned by Teamworks since January 2026; not verified here). |
+| api.sportlogiq.com | 200 JSON index listing /docs/hockey, /docs/football, /docs/soccer and the three /media variants. Public Swagger UI; specs at /swagger/{hockey,football,soccer}[.media].json. |
+
+football.json (21,783 bytes) and football.media.json (20,688 bytes), both read: title "Sportlogiq API" 1.0.0, no security scheme declared, 20 and 19 paths.
+Paths: companies, competitions, games, games/{id}, games/{id}/roster, games/{id}/events/shifts (football.json only), venues, teams, references/{xrefname}/..., POST login, POST change-password.
+Schemas: 17, 110 properties in total. No property named for coordinates, x/y/z, latitude/longitude or tracking. The only frame-like property is `videos.items.frame_rate`. `position` is the roster position label.
+
+## Unauthenticated calls against the public spec (runner 51491407361, 2026-12-24)
+
+The spec declares `security: []` for every path. That is a gap in the Swagger document, not a grant: called with no token, all six parameter-free GETs
+(`/v1/football/companies`, `/competitions`, `/venues`, `/teams`, `/xrefnames`, `/games`) answered identically:
+
+    401, body: "Unauthorized, please login (missing token)"
+
+No other bypass was tried (no header or token guessing). The API requires a real credential on every route; the empty security block cannot be read as open access.
+
+Also crawled (runner 51490904996, 51490913828, 51490896528): teamworks.com's full sitemap (1,461 URLs, 153 matching api/developer/tracking terms, 25 fetched) and
+sportlogiq.com's sitemaps (145 URLs, 25 fetched) — all marketing/blog pages, no API link in either. `help.teamworks.com` and `app.sportlogiq.com` resolve (help
+center and the login app); `login.`, `portal.`, `integrations.`, `partners.`, `intelligence.teamworks.com` and `developers.`, `portal.`, `support.sportlogiq.com`
+do not resolve.
+
+## Not measured
+- hockey.json and soccer.json specs (not read).
+- Any authenticated response: POST /v1/football/login needs credentials from Sportlogiq; none held, none guessed.
+- Whether a licensed account sees fields the public spec omits.
+
+## To unblock coordinates
+A Teamworks/Sportlogiq partner agreement and login. Then: `POST /v1/football/login`, call `GET /v1/football/games/{id}/events/shifts`, and read the real response shape before writing any decoder (Rule 68).
+
+## Addendum: all six specs, more hosts, and open sources (2026-12-24)
+
+Runs (all success): other hosts 51490896528; sitemap crawls 51490904996, 51490913828; four specs 51495765431; six specs, uncapped 51496566550.
+
+The first pass capped coordinate-like properties at 80 and read shared schemas only, so its absences were not proof. The scan now reads the whole document with no cap
+(self-test: planted coordinates buried in an inline schema are found by the new scan and were missed by the old list).
+
+| spec | paths | coordinate-named fields |
+|---|---|---|
+| football.json, football.media.json | 20, 19 | none (0 mentions of coord, tracking, latitude) |
+| hockey.json | 42 | FullFeedEvent.x_coord, y_coord, x_adj_coord, y_adj_coord; CompiledEvent.x_adj_coord, y_adj_coord |
+| hockey.media.json | 29 | none |
+| soccer.json, soccer.media.json | 38, 28 | none |
+
+The hockey fields are event locations declared in the public spec. The data itself was not requested: it sits behind the API's login and no account is held.
+No 404 under the earlier list became an API: 13 more hostnames tried, 2 answered (help.teamworks.com help center; app.sportlogiq.com 404). Sitemap crawls of teamworks.com and
+sportlogiq.com fetched 25 matching pages each; the ones listed with keyword hits are blog and news posts.
+
+## Open football coordinates outside Teamworks: statsbomb/amf-open-data (cloned read-only, measured here)
+
+124 NFL games, 2016-09-11 to 2023-01-16 (StatsBomb's Tom Brady release); 16,050 plays, 16,019 with 22 tracks; 30 Hz, x/y in yards, player name, position, jersey,
+time from snap. No ball track in the full tracking (the low-frequency files flag ball locations at events). `on_camera_ratio` went as low as 0.385 in the one game checked.
+No college games. No open NCAA x/y dataset was found by web search.
+
+For human review (Rule 45, no verdict here): the repo's LICENSE.pdf says the user may not "edit, distort, distribute, reproduce, sell or in any way provide the data to any
+external or third party" nor commercially exploit it, requires the StatsBomb logo on published analysis, and asks users to register. Nothing from the dataset was copied into any FIELD repo or artifact.
+
+## Addendum: school box score pages and XML, event 401874413 (2026-12-24)
+
+Runs (all success): schedule/stats pages 51498186842; box score and XML address 51498356866; visible text 51498555132; UTSA pages 51498726769.
+
+- goairforcefalcons.com/sports/football/stats/2026/utsa/boxscore/27496 (200): starting lineups with number and position, a participation list, and play-by-play with full names.
+  The starters blocks hold 12 offense / 10 defense rows for UTSA and 10 / 12 for Air Force, not 11 each.
+- No XML found: that page holds 0 `.xml` references; `/boxscore.aspx?id=27496&xml=true` returned the site's 404 page; UTSA's stats and schedule pages matched no XML or Air Force box score link.
+- Not checked: the site's terms of use; UTSA's own box score page (no link to it was found); the StatCrew XML format itself (no sample read).
+
+## Addendum: CollegeFootballData (CFBD) and lineups, game 401874413 (2026-12-24)
+
+Tool: `scripts/cfbd-lineup-probe.mjs`, workflow `cfbd-lineup-probe.yml` (dispatch only; field names and counts, never rows or the key). Runs: 51499468343, 51499637959, 51499788169.
+
+- The public API description (`/api-docs.json`): 93 paths, 235 schemas. No lineup or starter path or field. (Its one `participants` path is the playoff bracket.)
+- `/roster` (Air Force, 2026): 128 players, 128 with a position, 124 with a jersey number.
+- `/passing/plays` (year, team, postseason): 35 rows; airYards, targetYardsToGoal, passer 35/35; passDepth, passDirection, passLocation 34/35; target 33/35; yardsAfterCatch 22/35.
+- `/rushing/plays?gameId`: 79 rows; rusher 71/79; rushDirection 73/79.
+- `/plays/stats?gameId`: 169 rows, 31 athletes, stat types include QB Hurry, Pass Breakup, Target.
+- `/games/players`: stat categories only. `/live/plays`: 200 with the relay's key.
+- Not checked: other team's roster; other games or seasons; whether the passing query returned both teams or Air Force only.
+
+## Defect this session caused, and its fix
+
+Every `Repo guards` run from `ef80b480b` through `d97d6a924` failed: the new probe added a bare empty catch and two empty-string fallbacks. Fixed in `9a7699c4e`; both gates pass locally.
+
+## Addendum: CFBD season totals by field location (2026-12-24, run 51502909074)
+
+- `/passing/teams/season?year=2026`: 138 rows; offense and defense, six zones (short/deep by left/middle/right) plus unknown.
+- `/rushing/teams/season?year=2026`: 138 rows; offense and defense, left/middle/right plus unknown.
+- Per play, Air Force 2026: passLocation 394 of 412 rows, rushDirection 1,075 of 1,146.
+- `/info`: Tier 3, 74,514 of 75,000 monthly calls left, resets 2027-01-01; livePlayByPlay enabled.
+- Not checked: whether the per-play files fill during a live game; how many attempts sit in the unknown zone for other teams.
+
+## Addendum: two live CFB games (2026-12-24, about 03:52 UTC)
+
+Tool: `scripts/college-live-probe.mjs`, workflow `college-live-probe.yml` (dispatch only). Runs 51503983867, 51504118578. Games: Stanford-Oregon State (401915245, Q4), Liberty-New Mexico (401874414, halftime then Q3).
+
+- ESPN summary and CFBD `/live/plays` held the same play counts (160, 90) and the same newest play.
+- Side named in play text, both sources: runs 59/59 and 27/27; passes 63/67 and 36/36.
+- CFBD `/rushing/plays` and `/plays/stats` by game: 200, 0 rows. `/passing/plays` by team and postseason: 0 rows. The parsed files were not filled during play.
+- CFBD `/games`: `completed=false`, points null during play.
+- ESPN box score: no starter flag on any stat row.
+- Not checked: how long after the final the parsed files fill; how far either feed trails the broadcast.
+
+## Addendum: what else CFBD holds for a zone map (2026-12-24, run 51504639391)
+
+- `/games/401915245/preview`: one call, both teams, `statistics.data.passing.{offense,defense}.locations` and `.rushing.{offense,defense}.directions`; also key players, ratings, odds, recent results. `statRankings` has no per-zone rank.
+- `/games/401915245/preview/adjusted`: opponent-adjusted team and player metrics; no zones.
+- `/passing/players/season` (Stanford: 5 rows) and `/rushing/players/season` (10 rows) carry per-zone splits per player.
+- Season attempts per team, 138 teams, median (share): short right 130 (35.4%), short left 107 (29.3%), short middle 69 (18.3%), deep right 20 (5.5%), deep left 19 (5.0%), deep middle 11 (3.0%), unknown 12 (3.5%). Carries: middle 238 (58.6%), left 85 (20.4%), right 80 (20.2%), unknown 2 (0.7%).
