@@ -45,3 +45,11 @@ takes under a second and is now the tool's first line of output.
   (HEAD `1e45286b`, 9,669 commits): `deploy#67` and `deploy#169` **passed 2 of 2**.
 - **So no gate that was green on the shallow clone is red on a full one: 184 of 184 pass on full history**, `deploy#169` included.
 - A first full-clone sweep ended at 34 of 184 (all passed) when the turn that started it ended: a background process does not outlive the turn here, so the second one was started and waited for inside the turn.
+
+## Repo guards was red on four runs because of my CC-CMD's Status line (found 2026-12-24 by the follow-up that read the gate-sweep step's result)
+
+- The step added for `gate-sweep` is `success` in all three guards runs that reached it (`26501425`, `3e591c16`, `a6308d67`).
+- But **"CC-CMD status lines are greppable and consistent" (`scripts/cc-cmd-status-check.mjs`) was red on `26501425`, `3e591c16`, `ea964eae` and `5f87a478`**, all mine or carrying mine: the Status line opened with `NOT STARTED`, then with `PREMISE REFUTED`;
+  neither word is in the check's vocabulary (it says in its own header that `NOT` is outside it). It went green at `a6308d67`, when the line became `CLOSED 2026-12-24, option A`; I did not do that to fix it, I did not know it was red.
+- Cause: I ran six of the guards before pushing and not this one, which takes under a second (`node scripts/cc-cmd-status-check.mjs`; its own header says it runs before the commit when the pre-commit hook is installed, and it is not installed in this clone). A CC-CMD I file now gets this check before the push.
+
