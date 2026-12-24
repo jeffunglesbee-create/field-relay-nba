@@ -1,0 +1,30 @@
+name: Film Room chunk names
+on:
+  workflow_dispatch:
+jobs:
+  chunks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Extract chunk names from JS bundle
+        run: |
+          set +e
+          curl -sL -o /tmp/bundle.js 'https://www.filmroom.catapult.com/assets/index-CCETPIvg.js' \
+            -H 'Accept: */*' -H 'User-Agent: Mozilla/5.0 (compatible; field-probe/1.0)'
+          echo "Bundle size: $(wc -c < /tmp/bundle.js) bytes"
+          echo ""
+          echo "=== ALL chunk filenames ==="
+          grep -oP 'assets/[a-zA-Z0-9_.-]+\.js' /tmp/bundle.js | sort -u
+          echo ""
+          echo "=== Chunk names with video/player/stream/hls/drm hints ==="
+          grep -oP 'assets/[a-zA-Z0-9_.-]+\.js' /tmp/bundle.js | grep -iE 'video|player|stream|hls|drm|media|playback|watch|game|film|clip|seek|scrub|control|overlay|fullscreen|pip|caption|subtitle|track|quality|buffer|manifest|adaptive|bitrate|resolution|codec|transcode|encode|decode|mux|shaka|bitmovin|brightcove|jwplayer|theo' | sort -u || echo "NONE"
+          echo ""
+          echo "=== CSS chunk filenames ==="
+          grep -oP 'assets/[a-zA-Z0-9_.-]+\.css' /tmp/bundle.js | sort -u
+          echo ""
+          echo "=== Import map / dep array first 2000 chars ==="
+          head -c 3000 /tmp/bundle.js
+          echo ""
+          echo "=== Grep for video-related strings deeper in bundle ==="
+          grep -oiP '\b[a-zA-Z]*[Vv]ideo[a-zA-Z]*\b|\b[a-zA-Z]*[Pp]layer[a-zA-Z]*\b|\b[a-zA-Z]*[Ss]tream[a-zA-Z]*\b' /tmp/bundle.js | sort | uniq -c | sort -rn | head -30
+          echo ""
+          echo "=== DONE ==="
