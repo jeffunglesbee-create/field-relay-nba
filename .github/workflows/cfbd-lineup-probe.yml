@@ -18,6 +18,9 @@ on:
       zones:
         description: 'Optional: any value prints how many plays each field zone holds.'
         required: false
+      weeks:
+        description: 'Optional: any value pulls the league per-play files week by week and counts them.'
+        required: false
       team:
         description: 'Team for the roster read. Default: Air Force.'
         required: false
@@ -41,4 +44,5 @@ jobs:
           AGG: ${{ inputs.agg }}
           SCHEMAS: ${{ inputs.schemas }}
           ZONES: ${{ inputs.zones }}
+          WEEKS: ${{ inputs.weeks }}
         run: node scripts/cfbd-lineup-probe.mjs

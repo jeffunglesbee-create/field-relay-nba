@@ -86,4 +86,21 @@ if (process.env.ZONES) for (const [path, key, n] of [['/passing/teams/season', '
     for (const z of zones) { const v = values(z); say(`ZONE ${side} ${z}: teams=${v.length} ${n} min/median/max=${v[0]}/${v[Math.floor(v.length / 2)]}/${v.at(-1)} share=${(100 * v.reduce((a, b) => a + b, 0) / total).toFixed(1)}%`) }
   }
 }
+// 6. WEEKS=1: can the league's per-play files be pulled week by week, and do they add up to the season files (counts only)
+if (process.env.WEEKS) for (const [kind, loc, key, n] of [['passing', 'passLocation', 'locations', 'attempts'], ['rushing', 'rushDirection', 'directions', 'carries']]) {
+  const t = await get(`/${kind}/teams/season?${q({ year: YEAR })}`, true)
+  const season = Array.isArray(t.json) ? t.json : []
+  const teams = new Set(season.map(x => x.team))
+  const total = season.reduce((s, x) => s + (x.offense && x.offense[key] ? Object.values(x.offense[key]).reduce((a, z) => a + Number(z[n]), 0) : 0), 0)
+  let rows = 0, fbs = 0, located = 0; const games = new Set(), per = []
+  for (const [st, weeks] of [['regular', 16], ['postseason', 1]]) for (let w = 1; w <= weeks; w++) {
+    const r = await get(`/${kind}/plays?${q({ year: YEAR, week: w, seasonType: st })}`, true)
+    if (!Array.isArray(r.json)) { per.push(`${st[0]}${w}:${r.status}`); continue }
+    const own = r.json.filter(x => teams.has(x.offense) && !x.isSack && !x.isKneel)
+    rows += r.json.length; fbs += own.length; located += own.filter(x => x[loc]).length; for (const x of r.json) games.add(x.gameId)
+    per.push(`${st[0]}${w}:${r.json.length}`)
+  }
+  say(`WEEKS ${kind} rows=${rows} games=${games.size} by week ${per.join(' ')}`)
+  say(`WEEKS ${kind} offense rows of the ${teams.size} season-file teams=${fbs} (with ${loc}=${located}) vs season file ${n}=${total}`)
+}
 say('DONE')
