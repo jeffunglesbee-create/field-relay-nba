@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-24T19:48:16.902Z",
+  "checkedAt": "2026-12-24T21:49:44.098Z",
   "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
   "today": "2026-12-24",
   "coverage": {
@@ -359,8 +359,7 @@
       "venueGroup": {
         "state": "ok",
         "source": "slate",
-        "citySource": null,
-        "bsd": "venue_unavailable"
+        "citySource": "bsd"
       },
       "injuriesGroup": {
         "state": "ok",
@@ -370,7 +369,7 @@
       },
       "venue": {
         "name": "Stamford Bridge",
-        "city": null,
+        "city": "London",
         "state": null,
         "indoor": null
       },
@@ -395,11 +394,11 @@
         "summary_left_out": true,
         "no_group_from_espn_summary": true,
         "bsd_asked_and_answered": true,
-        "city_is_bsds": false,
-        "same_game_as_the_ordinary_read": false,
+        "city_is_bsds": true,
+        "same_game_as_the_ordinary_read": true,
         "no_scoreboard_fact_with_espn_off": true
       },
-      "ok": false
+      "ok": true
     },
     "refusals": [
       {
@@ -483,7 +482,7 @@
     "every_read_scoreboard_facts_coherent": true,
     "every_read_live_facts_coherent": true,
     "switch_secret_present": true,
-    "switched_read_exists": false,
+    "switched_read_exists": true,
     "switched_status_is_200": true,
     "switched_schema_is_gio_v1": true,
     "switched_id_is_the_slate_id": true,
@@ -504,13 +503,13 @@
     "switched_summary_left_out": true,
     "switched_no_group_from_espn_summary": true,
     "switched_bsd_asked_and_answered": true,
-    "switched_city_is_bsds": false,
-    "switched_same_game_as_the_ordinary_read": false,
+    "switched_city_is_bsds": true,
+    "switched_same_game_as_the_ordinary_read": true,
     "switched_no_scoreboard_fact_with_espn_off": true,
     "switch_refusals_status_as_designed": true,
     "switch_refusals_is_an_error_not_a_gio": true,
     "switch_refusals_not_stored": true,
     "switch_refusals_no_switch_header": true
   },
-  "ok": false
+  "ok": true
 }
