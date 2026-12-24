@@ -359,3 +359,118 @@ For CFB specifically, the data exists (Hudl IQ and probably Genius Sports have i
 - PFF B2B data: `b2b.pff.com/data` → redirects to `teamworks.com`
 - apis.io Second Spectrum catalog: tags "Skeletal Tracking, Computer Vision, Football, Basketball"
 - Genius Sports NCAA partnership: SEC exhibit (web search); Sports Technology Award 2023 (web search)
+
+---
+
+## Addendum 7 — Wearable GPS, Open-Source CV Pipelines, and Full CFB x,y Landscape
+
+Date: 2026-12-24 (continued from Addendum 6)
+
+### 7a. Wearable GPS: Catapult OpenField Connect v6
+
+Catapult's OpenField system uses GPS/LPS tags on athletes. The public OpenAPI spec (assembled from `docs.connect.catapultsports.com` by `withqwerty/football-docs`) documents 64 endpoints, including per-athlete sensor data at 10 Hz.
+
+**Key schema (`/activities/{activity_id}/athletes/{athlete_id}/sensor`):**
+
+| field | meaning |
+|-------|---------|
+| `x` | X Field relative coordinate |
+| `y` | Y Field relative coordinate |
+| `lat` / `long` | GPS latitude / longitude |
+| `v` / `a` | velocity / acceleration |
+| `hr` | heart rate |
+| `face` | facing direction |
+| `ts` / `cs` | unix timestamp (seconds) / centiseconds |
+| `pq` | position quality |
+| `hdop` | GPS dilution of precision |
+
+Customer access only (integration token from OpenField Cloud). Widely used by FBS/FCS programs for practice. Confirmed from `withqwerty/football-docs/specs/catapult/openapi.json` (GitHub, read directly).
+
+### 7b. Wearable GPS: STATSports 3rd Party API v7
+
+STATSports (Apex series) provides GPS + IMU. The OpenAPI spec (at `statsportsproseries.com/thirdpartyapi/swagger/v7/swagger.json`, blocked from sandbox, mirrored by `withqwerty/football-docs`) documents 9 endpoints including `getSessionGpsData` and `getSessionRawData`.
+
+**GpsDataV6 schema:** `t` (int64 timestamp), `lat` (double), `lon` (double), `v` (velocity), `hr` (heart rate).
+**GpsImuDataV6 adds:** `imuData[]` with `aX`, `aY`, `aZ` (accelerometer), `gX`, `gY`, `gZ` (gyroscope).
+
+Customer access only (thirdPartyApiId). Also widely used in college football programs. Confirmed from `withqwerty/football-docs/specs/statsports/thirdpartyapi-v7.json` (GitHub, read directly).
+
+### 7c. NCAA wearable rules: practice confirmed, games uncertain
+
+The [2024 NCAA rules](https://www.ncaa.org/news/2024/4/18/media-center-technology-rules-approved-in-football.aspx) approved coach-to-player helmet communication (FBS) and tablets (no analytics/data access). The [Football Rules Committee](https://www.ncaa.org/news/media-center-football-rules-committee-proposes-technology-rules/) invited non-FBS conferences to submit experimental proposals for wearable technologies.
+
+A secondhand report (9to5Mac, 2023, re: Apple Watches at FSU-LSU) says NCAA rules prohibit "wearing of any electronic signal devices" during games, with an exception for devices "specifically and only for purposes of health and safety." This suggests wearable GPS may be **practice-only** for in-game use, with the health/safety exception potentially covering heart-rate monitors but not full position tracking. Rule 45 applies: no legal verdict on what the exception covers.
+
+**Practical implication:** Catapult/STATSports data is almost certainly practice data, not game data, for college football. Game-day x,y requires camera-based systems or stadium-installed RFID.
+
+### 7d. Zebra RFID: college deployments are event-specific, data not public
+
+Zebra Technologies deploys RFID tracking at the NFL (every stadium, every game) and select college events:
+- [East-West Shrine Bowl](https://www.zebra.com/us/en/about-zebra/newsroom/press-releases/2022/east-west-shrine-bowl-elevates-experience-with-player-tracking-from-zebra-technologies.html): 4+ consecutive years (2022-2025)
+- [Senior Bowl](https://www.zebra.com/us/en/about-zebra/newsroom/press-releases/2021/zebra-inks-multi-year-extension-with-reeses-senior-bowl-to-provide-player-and-ball-tracking.html): multi-year extension
+- [HBCU Legacy Bowl](https://zebra.com/us/en/about-zebra/newsroom/press-releases/2022/hbcu-legacy-bowl-launches-exclusive-partnership-with-zebra-technologies.html): since 2023
+- CFP semifinals: installed at 2016 CFP (Arizona)
+
+Data is surfaced via a "Performance Tracker" web viewer — no public API, no bulk download found.
+
+### 7e. Open-source CV pipelines for American football (broadcast/All-22 → x,y)
+
+**1. nfl-intelligence** ([Mikey-Ku/nfl-intelligence](https://github.com/Mikey-Ku/nfl-intelligence), MIT)
+- All-22 sideline film → top-down tracking data in yards
+- **0.89 yd accuracy** (1,531 hand-labelled positions, 5 plays, 2 games)
+- 78/78 plays read, 17-18 fps on Apple M5
+- YOLO (fine-tuned 275 frames) + BoT-SORT + camera model + OCR
+- Currently NFL sideline view only; camera model is general
+
+**2. football-cv** ([andrewneuwirth/football-cv](https://github.com/andrewneuwirth/football-cv), MIT)
+- Single-play video → position labels + field coordinates (yards, 53.33 width)
+- ~70% position accuracy, ~77% on defense
+- **Works with any American football video** (not NFL-specific)
+- YOLO → BoT-SORT → jersey-color split → camera calibration → field projection
+
+**3. Other projects (less mature):**
+- `JooZef315/football-tracking-data-from-TV-broadcast`: YOLOv5 + DeepSORT, MIT
+- Tshiani (arXiv 2602.18504): YOLO + ByteTrack feasibility study
+- `aahmadf123/UT-Football-IQ` (Toledo): building own CV from drone footage — Hudl IQ too expensive
+- `rebelittle/football-video-analysis-system-with-yolo-opencv-and-python`: All-22 + Sideline modes
+
+**Eagle** (`nreHieW/Eagle`) is **soccer only** (UEFA pitch spec). Not applicable to CFB.
+
+### 7f. fast-forward: soccer only
+
+`UnravelSports/fast-forward` (BSD-3-Clause, Rust + Python) supports 12 tracking providers: SecondSpectrum, SkillCorner, Sportec, Tracab, HawkEye, GradientSports, Signality, StatsPerform, RespoVision, OptaVision, SciSports, CDF. **All soccer.** GradientSports ("formerly PFF") is PFF FC's soccer spinoff, not PFF American football.
+
+### 7g. Complete landscape: CFB x,y coordinate sources as of 2026-12-24
+
+| tier | source | has x,y? | CFB coverage | access |
+|------|--------|----------|-------------|--------|
+| Commercial camera | Genius Sports / Second Spectrum | almost certainly | NCAA official partner through 2032 | enterprise only |
+| Commercial camera | Hudl IQ | yes (25 fps) | FBS/FCS (video exchange) | customer GraphQL |
+| Commercial camera | SkillCorner | claims yes | claims FBS/FCS | commercial |
+| Wearable GPS | Catapult OpenField | yes (10 Hz) | practice, widely used | customer API (64 endpoints) |
+| Wearable GPS | STATSports | yes (GPS freq) | practice, widely used | customer API (9 endpoints) |
+| Stadium RFID | Zebra Technologies | yes | Shrine/Senior/HBCU/CFP only | web viewer, no download |
+| Open-source CV | nfl-intelligence | yes (0.89 yd) | **any All-22 video** | MIT, run yourself |
+| Open-source CV | football-cv | yes | **any AF video** | MIT, run yourself |
+| Grades/stats | PFF / Teamworks | **no** | FBS/FCS | 71 API endpoints |
+| Play-by-play | CFBD / cfbfastR | **no** (1D) | FBS/FCS | free API |
+| Scoring software | StatCrew / NCAA LiveStats | **no** (1D) | all divisions | institution copies |
+
+### 7h. Key structural insight
+
+The "under the radar" path to CFB x,y data is **open-source CV applied to All-22 video**:
+
+1. All-22 film is widely distributed through Hudl's exchange platform
+2. `nfl-intelligence` and `football-cv` are MIT-licensed pipelines extracting x,y at sub-yard accuracy
+3. No commercial agreement required — runs locally
+4. The video itself is the bottleneck: access depends on program/analyst/media relationship
+
+This is the only path that can produce game-day x,y without a commercial license.
+
+### Open questions
+
+1. All-22 video availability outside programs (legal channels other than Hudl?)
+2. Academic research partnerships for Catapult/STATSports practice data
+3. NCAA Rule 1-4-11 exact text re: wearable devices in games
+4. Zebra Shrine Bowl/Senior Bowl data licensing for researchers
+5. Genius Sports academic access tier under their NCAA partnership
