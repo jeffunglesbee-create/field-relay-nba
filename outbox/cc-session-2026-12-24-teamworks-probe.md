@@ -40,3 +40,30 @@ do not resolve.
 
 ## To unblock coordinates
 A Teamworks/Sportlogiq partner agreement and login. Then: `POST /v1/football/login`, call `GET /v1/football/games/{id}/events/shifts`, and read the real response shape before writing any decoder (Rule 68).
+
+## Addendum: all six specs, more hosts, and open sources (2026-12-24)
+
+Runs (all success): other hosts 51490896528; sitemap crawls 51490904996, 51490913828; four specs 51495765431; six specs, uncapped 51496566550.
+
+The first pass capped coordinate-like properties at 80 and read shared schemas only, so its absences were not proof. The scan now reads the whole document with no cap
+(self-test: planted coordinates buried in an inline schema are found by the new scan and were missed by the old list).
+
+| spec | paths | coordinate-named fields |
+|---|---|---|
+| football.json, football.media.json | 20, 19 | none (0 mentions of coord, tracking, latitude) |
+| hockey.json | 42 | FullFeedEvent.x_coord, y_coord, x_adj_coord, y_adj_coord; CompiledEvent.x_adj_coord, y_adj_coord |
+| hockey.media.json | 29 | none |
+| soccer.json, soccer.media.json | 38, 28 | none |
+
+The hockey fields are event locations declared in the public spec. The data itself was not requested: it sits behind the API's login and no account is held.
+No 404 under the earlier list became an API: 13 more hostnames tried, 2 answered (help.teamworks.com help center; app.sportlogiq.com 404). Sitemap crawls of teamworks.com and
+sportlogiq.com fetched 25 matching pages each; the ones listed with keyword hits are blog and news posts.
+
+## Open football coordinates outside Teamworks: statsbomb/amf-open-data (cloned read-only, measured here)
+
+124 NFL games, 2016-09-11 to 2023-01-16 (StatsBomb's Tom Brady release); 16,050 plays, 16,019 with 22 tracks; 30 Hz, x/y in yards, player name, position, jersey,
+time from snap. No ball track in the full tracking (the low-frequency files flag ball locations at events). `on_camera_ratio` went as low as 0.385 in the one game checked.
+No college games. No open NCAA x/y dataset was found by web search.
+
+For human review (Rule 45, no verdict here): the repo's LICENSE.pdf says the user may not "edit, distort, distribute, reproduce, sell or in any way provide the data to any
+external or third party" nor commercially exploit it, requires the StatsBomb logo on published analysis, and asks users to register. Nothing from the dataset was copied into any FIELD repo or artifact.
