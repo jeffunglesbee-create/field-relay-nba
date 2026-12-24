@@ -211,6 +211,7 @@ export function computeImpliedWinProb(pickcenter) {
   };
 }
 
+// Every category the summary lists, per side, in ESPN's order. No cap (2026-12-24): a cap of six dropped categories for football and soccer.
 function extractLeaders(summaryResp, leaderWindow = null) {
   const groups = Array.isArray(summaryResp?.leaders) ? summaryResp.leaders : [];
   const out = [];
@@ -228,7 +229,7 @@ function extractLeaders(summaryResp, leaderWindow = null) {
       });
     }
   }
-  return out.slice(0, 6);
+  return out;
 }
 
 // ESPN's summary carries an `injuries` list for some sports (nba, nfl, nhl: probed 2026-12-15) and none for others (soccer: 0 of 15 competitions; two CFB games). A list that is

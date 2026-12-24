@@ -1,0 +1,311 @@
+{
+ "about": "ESPN summary `leaders` as sent, cut to the fields the GIO leader reader takes. Captured 2026-12-24.",
+ "cases": [
+  {
+   "label": "nfl final",
+   "event": "401873130",
+   "state": "post",
+   "summary": {
+    "leaders": [
+     {
+      "team": {
+       "abbreviation": "NYG"
+      },
+      "leaders": [
+       {
+        "name": "passingYards",
+        "displayName": "Passing Yards",
+        "leaders": [
+         {
+          "athlete": {
+           "displayName": "J.J. McCarthy",
+           "shortName": "J.J. McCarthy"
+          },
+          "displayValue": "11/18, 133 YDS, 1 TD"
+         }
+        ]
+       },
+       {
+        "name": "rushingYards",
+        "displayName": "Rushing Yards",
+        "leaders": [
+         {
+          "athlete": {
+           "displayName": "Cam Skattebo",
+           "shortName": "C. Skattebo"
+          },
+          "displayValue": "18 CAR, 117 YDS, 1 TD"
+         }
+        ]
+       },
+       {
+        "name": "receivingYards",
+        "displayName": "Receiving Yards",
+        "leaders": [
+         {
+          "athlete": {
+           "displayName": "Malik Nabers",
+           "shortName": "M. Nabers"
+          },
+          "displayValue": "6 REC, 94 YDS, 1 TD"
+         }
+        ]
+       },
+       {
+        "name": "sacks",
+        "displayName": "Sacks",
+        "leaders": [
+         {
+          "athlete": {
+           "displayName": "Kayvon Thibodeaux",
+           "shortName": "K. Thibodeaux"
+          },
+          "displayValue": "1"
+         }
+        ]
+       },
+       {
+        "name": "totalTackles",
+        "displayName": "Tackles",
+        "leaders": [
+         {
+          "athlete": {
+           "displayName": "Abdul Carter",
+           "shortName": "A. Carter"
+          },
+          "displayValue": "10"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "team": {
+       "abbreviation": "CLE"
+      },
+      "leaders": [
+       {
+        "name": "passingYards",
+        "displayName": "Passing Yards",
+        "leaders": [
+         {
+          "athlete": {
+           "displayName": "Shedeur Sanders",
+           "shortName": "S. Sanders"
+          },
+          "displayValue": "15/25, 208 YDS, 2 INT"
+         }
+        ]
+       },
+       {
+        "name": "rushingYards",
+        "displayName": "Rushing Yards",
+        "leaders": [
+         {
+          "athlete": {
+           "displayName": "Dylan Sampson",
+           "shortName": "D. Sampson"
+          },
+          "displayValue": "9 CAR, 48 YDS"
+         }
+        ]
+       },
+       {
+        "name": "receivingYards",
+        "displayName": "Receiving Yards",
+        "leaders": [
+         {
+          "athlete": {
+           "displayName": "Harold Fannin Jr.",
+           "shortName": "H. Fannin Jr."
+          },
+          "displayValue": "7 REC, 114 YDS"
+         }
+        ]
+       },
+       {
+        "name": "sacks",
+        "displayName": "Sacks",
+        "leaders": [
+         {
+          "athlete": {
+           "displayName": "Mason Graham",
+           "shortName": "M. Graham"
+          },
+          "displayValue": "1"
+         }
+        ]
+       },
+       {
+        "name": "totalTackles",
+        "displayName": "Tackles",
+        "leaders": [
+         {
+          "athlete": {
+           "displayName": "Quincy Williams",
+           "shortName": "Q. Williams"
+          },
+          "displayValue": "9"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "epl pre-game",
+   "event": "401878734",
+   "state": "pre",
+   "summary": {
+    "leaders": [
+     {
+      "team": {
+       "abbreviation": "FUL"
+      },
+      "leaders": [
+       {
+        "name": "goalsLeaders",
+        "displayName": "Goals",
+        "leaders": [
+         {
+          "athlete": {
+           "displayName": "Rodrigo Muniz",
+           "shortName": "R. Muniz"
+          },
+          "displayValue": "Matches: 14, Goals: 4"
+         }
+        ]
+       },
+       {
+        "name": "assistsLeaders",
+        "displayName": "Assists",
+        "leaders": [
+         {
+          "athlete": {
+           "displayName": "Sander Berge",
+           "shortName": "S. Berge"
+          },
+          "displayValue": "Matches: 16, Assists: 1"
+         }
+        ]
+       },
+       {
+        "name": "totalShots",
+        "displayName": "Total Shots",
+        "leaders": [
+         {
+          "athlete": {
+           "displayName": "Gonzalo García",
+           "shortName": "G. García"
+          },
+          "displayValue": "27"
+         }
+        ]
+       },
+       {
+        "name": "accuratePasses",
+        "displayName": "Accurate Passes",
+        "leaders": [
+         {
+          "athlete": {
+           "displayName": "Calvin Bassey",
+           "shortName": "C. Bassey"
+          },
+          "displayValue": "867"
+         }
+        ]
+       },
+       {
+        "name": "saves",
+        "displayName": "Saves",
+        "leaders": [
+         {
+          "athlete": {
+           "displayName": "Bernd Leno",
+           "shortName": "B. Leno"
+          },
+          "displayValue": "43"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "team": {
+       "abbreviation": "BHA"
+      },
+      "leaders": [
+       {
+        "name": "goalsLeaders",
+        "displayName": "Goals",
+        "leaders": [
+         {
+          "athlete": {
+           "displayName": "Pascal Gross",
+           "shortName": "P. Gross"
+          },
+          "displayValue": "Matches: 16, Goals: 6"
+         }
+        ]
+       },
+       {
+        "name": "assistsLeaders",
+        "displayName": "Assists",
+        "leaders": [
+         {
+          "athlete": {
+           "displayName": "Maxim De Cuyper",
+           "shortName": "M. De Cuyper"
+          },
+          "displayValue": "Matches: 16, Assists: 5"
+         }
+        ]
+       },
+       {
+        "name": "totalShots",
+        "displayName": "Total Shots",
+        "leaders": [
+         {
+          "athlete": {
+           "displayName": "Diego Gómez",
+           "shortName": "D. Gómez"
+          },
+          "displayValue": "47"
+         }
+        ]
+       },
+       {
+        "name": "accuratePasses",
+        "displayName": "Accurate Passes",
+        "leaders": [
+         {
+          "athlete": {
+           "displayName": "Luka Vuskovic",
+           "shortName": "L. Vuskovic"
+          },
+          "displayValue": "917"
+         }
+        ]
+       },
+       {
+        "name": "saves",
+        "displayName": "Saves",
+        "leaders": [
+         {
+          "athlete": {
+           "displayName": "Bart Verbruggen",
+           "shortName": "B. Verbruggen"
+          },
+          "displayValue": "42"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

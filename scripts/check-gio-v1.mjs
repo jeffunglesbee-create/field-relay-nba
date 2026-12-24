@@ -236,6 +236,7 @@ const MUTATIONS = [
   ["M186 an odds entry with nothing in it is served", [["odds: facts.odds && !allNull(facts.odds) ? facts.odds : null,", "odds: facts.odds,"]], ['F11']],
   ["M187 a venue with no roof flag is served as outdoor", [["indoor: typeof facts.venue.indoor === 'boolean' ? facts.venue.indoor : null,", "indoor: Boolean(facts.venue.indoor),"]], ['F9', 'F11']],
   ["M188 a season figure before kickoff is labelled game", [["const window = state === 'pre' ? 'season' : (state ? 'game' : null);", "const window = state ? 'game' : null;"]], ['F9', 'F10']],
+  ["M208 the leader list is capped at six again", [["  return out;\n}\n", "  return out.slice(0, 6);\n}\n"]], ['LC1', 'LC2']],
   ["M189 the scoreboard leaders are not served", [["    teamLeaders,\n  };", "    teamLeaders: null,\n  };"]], ['F9', 'F10']],
   ["M190 a leader's name and figure are swapped", [["player: l.player, displayValue: l.value,", "player: l.value, displayValue: l.player,"]], ['F9']],
   ["M191 the scoreboard block is not served", [["scoreboard: live.scoreboard,", "scoreboard: null,"]], ['F9', 'F10']],
@@ -432,6 +433,14 @@ row('LW1 before a game the summary\'s leader figures are labelled season', () =>
 row('LW2 in play and after, the summary\'s leader figures are labelled game', () => assert.deepEqual([windowsIn('live'), windowsIn('final')], [['game'], ['game']]));
 row('LW3 a game with no state has no window: null, not a guess', () => assert.deepEqual(windowsIn(undefined), [null]));
 row('LW4 the NHL-native leaders carry the same window as the summary\'s', () => assert.deepEqual([windowsIn('final', { nativeNhl: NAT_LEAD }), windowsIn(undefined, { nativeNhl: NAT_LEAD })], [['game'], [null]]));
+// Every category the summary lists is served (2026-12-24; the cap of six is gone). Real captures, read a second time here.
+const UNCAPPED = JSON.parse(readFileSync(new URL('./fixtures/gio-leaders-uncapped.json', import.meta.url), 'utf8')).cases;
+const listedIn = (summary) => summary.leaders.flatMap(t => t.leaders.filter(c => c.leaders?.[0]).map(c => [c.name || c.displayName, t.team.abbreviation, c.leaders[0].athlete.displayName, c.leaders[0].displayValue ?? null]));
+const servedOf = (summary) => assembleGioV1({ ...BASE, slateGame: GAME, summaryResp: summary }).leaders.map(l => [l.category, l.teamAbbr, l.player, l.displayValue]);
+for (const [i, c] of UNCAPPED.entries()) row(`LC${i + 1} every leader category the summary lists is served, in ESPN's order (${c.label}, event ${c.event})`, () => {
+  assert.ok(listedIn(c.summary).length > 6, 'the capture lists more than six, or it proves nothing');
+  assert.deepEqual(servedOf(c.summary), listedIn(c.summary));
+});
 const ROW = { id: 'NBA_2026-12-13_e401910098', sport: 'NBA', league: 'NBA', date: '2026-12-13', home: 'BKN', away: 'BOS', home_score: 105, away_score: 115, venue: null, note: null, start_time: null, away_team_id: '2', home_team_id: '17' };
 const archive = () => ({ prepare: () => ({ bind: () => ({ first: async () => ROW }) }) });
 async function askArchive(findBriefs) {
