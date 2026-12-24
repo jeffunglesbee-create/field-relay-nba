@@ -19,6 +19,20 @@ football.json (21,783 bytes) and football.media.json (20,688 bytes), both read: 
 Paths: companies, competitions, games, games/{id}, games/{id}/roster, games/{id}/events/shifts (football.json only), venues, teams, references/{xrefname}/..., POST login, POST change-password.
 Schemas: 17, 110 properties in total. No property named for coordinates, x/y/z, latitude/longitude or tracking. The only frame-like property is `videos.items.frame_rate`. `position` is the roster position label.
 
+## Unauthenticated calls against the public spec (runner 51491407361, 2026-12-24)
+
+The spec declares `security: []` for every path. That is a gap in the Swagger document, not a grant: called with no token, all six parameter-free GETs
+(`/v1/football/companies`, `/competitions`, `/venues`, `/teams`, `/xrefnames`, `/games`) answered identically:
+
+    401, body: "Unauthorized, please login (missing token)"
+
+No other bypass was tried (no header or token guessing). The API requires a real credential on every route; the empty security block cannot be read as open access.
+
+Also crawled (runner 51490904996, 51490913828, 51490896528): teamworks.com's full sitemap (1,461 URLs, 153 matching api/developer/tracking terms, 25 fetched) and
+sportlogiq.com's sitemaps (145 URLs, 25 fetched) — all marketing/blog pages, no API link in either. `help.teamworks.com` and `app.sportlogiq.com` resolve (help
+center and the login app); `login.`, `portal.`, `integrations.`, `partners.`, `intelligence.teamworks.com` and `developers.`, `portal.`, `support.sportlogiq.com`
+do not resolve.
+
 ## Not measured
 - hockey.json and soccer.json specs (not read).
 - Any authenticated response: POST /v1/football/login needs credentials from Sportlogiq; none held, none guessed.
