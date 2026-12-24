@@ -927,4 +927,87 @@ Potential access route: data-availability statements or supplementary materials 
 
 **Workflow runs used:** 51489437346, 51489622762, 51489794290, 51489966936, 51489977907, 51490213556, 51491407361, 51641147311, 51641382077, 51642013606, 51642313446. Temporary workflow `filmroom-grep.yml` committed and removed from `main` during investigation.
 
+---
+
+## Addendum 15 — SkillCorner: production CFB tracking from broadcast video (2026-12-24)
+
+### 15a. The landscape-changing finding
+
+**SkillCorner already provides college football x,y tracking data as a production commercial product, derived from broadcast/All-22 video.**
+
+Probe evidence (run 51645608505, GH Actions runner against `skillcorner.com/sports/american-football`, status 200):
+
+HTML meta description: *"Advanced XY tracking and contextual data for NFL and college teams. Analyze player speed, acceleration, separation, and positioning from All-22 video."*
+
+Product pages linked from the American football hub:
+- `/products/american-football/xy-tracking-data`
+- `/products/american-football/prediction-data`
+- `/products/american-football/contextual-data`
+
+Headline figures (from web search, combined NFL + college): **350+ teams, 125,000+ players, 10 seasons, 20,000+ games**.
+
+### 15b. NCAA scouting article confirms real CFB tracking data
+
+Run 51645874605 probed `skillcorner.com/articles/american-football-ncaa-scouting-series-jesse-legree-tracking-speed-and-consistency` (status 200, 209KB, 8,997 visible chars).
+
+Title: *"NCAA Scouting Series: Jesse Legree, Tracking Speed And Consistency"*
+Description: *"Discover how SkillCorner tracking validates freshman Jesse Legree historic start."*
+Keywords: `tracking: 15`, `coordinat: 1`.
+
+Published scouting analysis of a real NCAA freshman using SkillCorner's own tracking data. Not NFL — a college player analyzed with college tracking data.
+
+### 15c. SkillCorner data format (from open data, soccer)
+
+From `github.com/SkillCorner/opendata`:
+- **10 fps** tracking
+- **JSONL format** (`{id}_tracking_extrapolated.jsonl`)
+- **CDF-compatible coordinates** (center origin, meters)
+
+No American football open data found. Access is enterprise/quote-based.
+
+### 15d. nfl-intelligence deep analysis
+
+Source: `github.com/Mikey-Ku/nfl-intelligence` README (fetched 2026-12-24).
+
+| dimension | finding |
+|---|---|
+| Camera | Sideline only. Endzone and TV broadcasts not mapped. |
+| Accuracy | 0.89 yd mean error (1,531 positions, 5 plays, 2 games). 90% detection. |
+| Play matching | 78/78 runs and passes across 3 games (27 min film) |
+| Models | YOLO11 + BoT-SORT + digit reader + Apple Vision OCR |
+| Weights | NOT included. Trained on NFL film, not redistributable. |
+| Compute | macOS-only. 17-18 fps on Apple M5 at 4K. |
+| College | No mention. NFL-only. |
+| Known gaps | 13 identity swaps per play (target: 2); dark jerseys barely name; throw timing estimated |
+
+### 15e. AFMOT dataset clarification
+
+Source: HuggingFace `rinost081/AFMOT`, paper `arxiv.org/abs/2511.09455`.
+
+- **Origin**: Keio University (Japan), MMSports '25
+- **Sport**: Japanese university-level American football, NOT NCAA
+- **Camera**: Handheld, Wide + Tight view
+- **Access**: Gated, academic only, CC BY-NC-SA 4.0
+
+### 15f. Revised path ranking (supersedes Addendum 14)
+
+| rank | path | status | cost |
+|---|---|---|---|
+| **1** | **SkillCorner commercial API** | Production | Enterprise quote (likely $10K+/yr) |
+| **2** | **PFF/Sportlogiq NCAA IQ** | Production | Enterprise |
+| **3** | **DIY CV on public broadcast** | 3-6 mo engineering | Compute only |
+| **4** | **Film Room + CV** | Technically viable | $180/yr, **ToS-prohibited** |
+| **5** | **Academic/conference rollout** | Future | Institutional relationships |
+
+### 15g. What this means
+
+The question is no longer "does CFB x,y tracking data exist?" — SkillCorner sells it today, from broadcast video, at production scale. The question is **at what price point**.
+
+Recommended next actions:
+1. Request a SkillCorner demo/quote at `skillcorner.com/contact-us`
+2. Check PFF NCAA IQ pricing if already a subscriber
+3. If commercial is out of budget: fork nfl-intelligence's architecture (not code — weights aren't included), train on NFL Big Data Bowl data, test against college broadcast
+
+**Additional workflow runs this addendum:** 51645608505, 51645874605.
+
 **Session doc branch:** `claude/upbeat-heisenberg-s53ofr`
