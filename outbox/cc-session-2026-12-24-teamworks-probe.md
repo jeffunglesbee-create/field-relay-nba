@@ -92,3 +92,11 @@ Tool: `scripts/cfbd-lineup-probe.mjs`, workflow `cfbd-lineup-probe.yml` (dispatc
 ## Defect this session caused, and its fix
 
 Every `Repo guards` run from `ef80b480b` through `d97d6a924` failed: the new probe added a bare empty catch and two empty-string fallbacks. Fixed in `9a7699c4e`; both gates pass locally.
+
+## Addendum: CFBD season totals by field location (2026-12-24, run 51502909074)
+
+- `/passing/teams/season?year=2026`: 138 rows; offense and defense, six zones (short/deep by left/middle/right) plus unknown.
+- `/rushing/teams/season?year=2026`: 138 rows; offense and defense, left/middle/right plus unknown.
+- Per play, Air Force 2026: passLocation 394 of 412 rows, rushDirection 1,075 of 1,146.
+- `/info`: Tier 3, 74,514 of 75,000 monthly calls left, resets 2027-01-01; livePlayByPlay enabled.
+- Not checked: whether the per-play files fill during a live game; how many attempts sit in the unknown zone for other teams.
