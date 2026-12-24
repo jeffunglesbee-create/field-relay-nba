@@ -1,5 +1,13 @@
 # FIELD Relay — HANDOFF
 
+## SESSION — 2026-12-24 (owner: "Yes to all, for all") — `/v2/gio` serves every leader category and each side's box score; the game line drops down and distance at half time
+
+**Session doc:** outbox/cc-session-2026-12-24-gio-steps456-relay.md
+
+- **Built:** step 4 (no cap on `leaders[]`), step 6 (`competitors.*.statistics`, new `statistics` provenance group; baseball not served), half-time line fix.
+- **Relay contract (Rule 65):** `CONTRACTS.md` "Team figures". **Consumer:** jubilant-bassoon `prototype.html` Game Intelligence block, which deploys only after the relay serves the field.
+- **Open:** the deployed read of the new fields (session doc, unblock step); field-tonight has no screen calling `/v2/gio`.
+
 ## SESSION CLOSE-OUT — 2026-12-24 (owner: "Build the handoff cc-cod") — the CC-CMD's premise was a shallow clone: retracted; `gate-sweep` now says when its checkout is shallow
 
 **Session doc:** outbox/cc-session-2026-12-24-handoff-current-retraction.md

@@ -11,3 +11,14 @@
 `competitors.*.statistics` = `[{name, label, value}]` from the summary's box score, only for a game the summary says is in play or completed. Baseball is not served (`grouped_figures_not_served`). New provenance group `statistics`. Fixture: `scripts/fixtures/gio-team-statistics.json` (7 real captures, cut to the status and `boxscore.teams`). Checks TS1 to TS7 failed before the code; 215 of 215 breaks caught.
 
 **Integration state (Rule 65):** relay contract in `CONTRACTS.md` "Team figures"; consumer `jubilant-bassoon` `prototype.html` (`teamBoxRows`, the Game Intelligence block). STAGED, verifier: after a push, read `GET /v2/gio` for one in-play or finished game per sport and compare each list with ESPN's summary. Unblocked by: the relay deploy. **Order:** the relay deploys before the page does, or the page shows no box score.
+
+## Half-time line (its own commit, `671f9d9d0`)
+
+At half time ESPN still sends the last down and distance (401874413: down 2, distance 10, last play "End of Half."), and the game line, which goes into the slate brief prompt, printed "2 & 10" under "Halftime". It now prints neither form at half time. The end of a quarter is unchanged, because the down carries over. `game-line-test.mjs` failed on the old code, and a fix that dropped the down at every break also fails it. 70 of 70 pinned lines unchanged; 49 of 49 breaks caught, after repointing one whose text had moved.
+
+`/v2/gio` still serves ESPN's `situation` as sent, half-time leftovers included; the page hides them itself.
+
+## Commits
+
+`7d7940c26` (step 4), `0ca736c8e` (step 6), `336fb9f62` (merge of another session's four commits), `671f9d9d0` (half time). Step 5 is in the client: its record is `jubilant-bassoon` `outbox/cc-session-2026-12-24-gio-steps456-client.md`.
+
