@@ -4,7 +4,7 @@
 **Repo:** field-relay-nba
 **Branch:** main — commit directly, no feature branch, no PR
 **Type:** B (correctness) — a gate that cannot see what it guards, in one of its two copies
-**Status:** PREMISE REFUTED 2026-12-24; the residual below is NOT STARTED and waits on one owner decision (it can block a deploy). Nothing in `scripts/check-handoff-current.mjs` or `deploy.yml` was changed.
+**Status:** CLOSED 2026-12-24, option A (leave it). Premise refuted; the owner answered "No" to making the deploy job's copy blocking. Nothing in `scripts/check-handoff-current.mjs` or `deploy.yml` was changed, and none is owed.
 Session docs: `outbox/cc-session-2026-12-23-gate-sweep.md` (filed it), `outbox/cc-session-2026-12-24-handoff-current-retraction.md` (refuted it).
 
 **Rule 47:** untouched. No relay code; this is HANDOFF and CI hygiene.
@@ -40,7 +40,7 @@ Making the deploy copy real means `fetch-depth: 0` on the deploy checkout (a fre
 commit turns that step red, and since 2026-12-15 (`docs/CC-CMD-2026-12-15-deploy-gates-report-all-reds.md`) the deploy step carries no `if` and is skipped once any gate above it is red: **a stale HANDOFF would block a
 production deploy.** Whether a document may block a deploy is policy, so this is not built on the session's say-so.
 
-- **A. Leave it (recommended).** The guards copy already covers it on a full clone; the deploy copy stays a warning. Cost: none. Close this CC-CMD.
+- **A. Leave it (recommended; CHOSEN by the owner 2026-12-24, "No" to B).** The guards copy already covers it on a full clone; the deploy copy stays a warning. Cost: none. Close this CC-CMD.
 - **B. Make it real and blocking.** `fetch-depth: 0` on the `deploy` job's checkout; mutate first (Rule 90): a HANDOFF whose newest close-out is two days before a work commit must turn the deploy copy red.
   Done condition: the next deploy run's step "HANDOFF still describes this repository" is `success` with no `::warning::` annotation in `check-runs/<job id>/annotations`.
 - **C. Make it real and not blocking.** A step that cannot block is the warning that already exists; not offered.

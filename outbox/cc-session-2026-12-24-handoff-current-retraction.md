@@ -31,7 +31,7 @@ in passing was the same artifact; on the full clone **86 of 87** arrow-form `to`
 - Verified: everything in the retraction table (each has its command in the CC-CMD); the new check and mutant; the sweep against a full clone (below).
 - Full sweep of a fresh full clone: see the last section; if it is absent, it had not finished when this was written.
 - Not verified until the full-clone sweep finishes: whether any gate is green on the shallow clone and red on a full one (the sweep of 2026-12-23 ran only in the shallow clone: 183 of 184 passed). The full-clone sweep is the check; its result is the last section, or absent if it had not finished when this was written.
-- Not done, and why: no commit to `deploy.yml`. Option B changes what blocks a production deploy.
+- Not done, and why: no commit to `deploy.yml`. Option B changes what blocks a production deploy; asked, the owner answered "No" (option A, leave it). The CC-CMD is CLOSED.
 
 ## Rule 100, the corollary
 
