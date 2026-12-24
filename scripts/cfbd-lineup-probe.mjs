@@ -1,0 +1,55 @@
+#!/usr/bin/env node
+// Does CollegeFootballData (CFBD) serve starting lineups? Reads the public API description and asks for one game's data with the relay's key.
+// Prints SHAPES only (field names, types, counts), never the vendor's rows (CFBD Terms section 5), and never the key.
+// Usage: CBBD_API_KEY=... node scripts/cfbd-lineup-probe.mjs   (GAME_ID, TEAM, YEAR, CFBD_ORIGIN optional; CFBD_ORIGIN is for the local self-test only)
+const ORIGIN = process.env.CFBD_ORIGIN ?? 'https://api.collegefootballdata.com'
+const KEY = typeof process.env.CBBD_API_KEY === 'string' ? process.env.CBBD_API_KEY.trim() : null
+const GAME = process.env.GAME_ID ?? '401874413', TEAM = process.env.TEAM ?? 'Air Force', YEAR = process.env.YEAR ?? '2026'
+const WORDS = /line.?up|starter|starting|depth|participa|formation|personnel|on.?field|snap/i
+const scrub = text => { const clean = KEY && KEY.length >= 8 ? text.split(KEY).join('[key]') : text; if (KEY && KEY.length >= 8 && clean.includes(KEY.slice(0, 12))) throw new Error('refusing to print: key material in output'); return clean }
+const say = line => console.log(scrub(line))
+if (!KEY) { say('FAIL no key in CBBD_API_KEY: nothing was asked'); process.exit(1) }
+
+async function get(path, auth) {
+  try {
+    const r = await fetch(new URL(path, ORIGIN), { headers: auth ? { authorization: `Bearer ${KEY}`, accept: 'application/json' } : { accept: 'application/json' }, signal: AbortSignal.timeout(20000) })
+    const body = await r.text(); let json = null; try { json = JSON.parse(body) } catch { json = null }
+    return { status: r.status, json, bytes: body.length }
+  } catch (e) { return { status: `error ${e.name}`, json: null, bytes: 0 } }
+}
+// every key path in a value, with counts; values are never kept
+function shape(v, at, out, depth) {
+  if (depth > 6) return out
+  if (Array.isArray(v)) { for (const x of v) shape(x, `${at}[]`, out, depth + 1); return out }
+  if (v && typeof v === 'object') { for (const [k, x] of Object.entries(v)) { const p = at ? `${at}.${k}` : k; out.set(p, (out.get(p) ?? 0) + 1); shape(x, p, out, depth + 1) } }
+  return out
+}
+
+// 1. the public description (no key sent)
+let spec = null
+for (const p of ['/api-docs.json', '/swagger.json', '/openapi.json', '/api/docs/swagger.json']) {
+  const r = await get(p, false); say(`DOC ${p} -> ${r.status} ${r.bytes} bytes${r.json?.paths ? ' (API description)' : ''}`)
+  if (r.json?.paths) { spec = r.json; break }
+}
+if (spec) {
+  const paths = Object.keys(spec.paths)
+  say(`SPEC paths=${paths.length} ${paths.join(' ')}`)
+  const schemas = spec.components?.schemas ?? spec.definitions ?? {}
+  const hits = []
+  for (const [name, s] of Object.entries(schemas)) { if (WORDS.test(name)) hits.push(name); for (const k of Object.keys(s.properties ?? {})) if (WORDS.test(k)) hits.push(`${name}.${k}`) }
+  say(`SPEC schemas searched=${Object.keys(schemas).length}`)
+  say(`SPEC lineup-like: paths=${JSON.stringify(paths.filter(p => WORDS.test(p)))} schema names and fields=${JSON.stringify(hits)}`)
+}
+
+// 2. this game, with the key: status, row count, field names, lineup-like fields
+const q = o => new URLSearchParams(o).toString()
+for (const path of [`/games?${q({ id: GAME })}`, `/roster?${q({ team: TEAM, year: YEAR })}`, `/games/players?${q({ id: GAME })}`, `/plays/stats?${q({ gameId: GAME })}`, `/live/plays?${q({ gameId: GAME })}`]) {
+  const r = await get(path, true)
+  const rows = Array.isArray(r.json) ? r.json.length : (r.json ? 1 : 0)
+  const s = shape(r.json, '', new Map(), 0)
+  say(`CALL ${path} -> ${r.status} json=${r.json !== null} rows=${rows} fields=${JSON.stringify([...s.keys()])}`)
+  say(`CALL ${path} lineup-like fields=${JSON.stringify([...s.keys()].filter(k => WORDS.test(k.split('.').pop())))}`)
+  if (path.startsWith('/roster') && Array.isArray(r.json)) say(`CALL ${path} players with a position=${r.json.filter(x => x.position).length}, with a jersey=${r.json.filter(x => x.jersey !== null && x.jersey !== undefined).length}`)
+  if (path.startsWith('/plays/stats') && Array.isArray(r.json)) say(`CALL ${path} distinct athletes=${new Set(r.json.map(x => x.athleteId)).size}, stat types=${JSON.stringify([...new Set(r.json.map(x => x.statType))])}`)
+}
+say('DONE')
