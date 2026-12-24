@@ -55,15 +55,16 @@ for (const kind of ['passing', 'rushing']) {
   console.log(`LABELS ${kind} plays=${labels} season-zones=${zones} season-${count}=${countTypes} week=${types('week')} gameId=${types('gameId')} defense=${types('defense')}`)
   console.log(`PULLED ${kind} plays=${all.length} season-rows=${season.length} by week ${counts.join(' ')}`)
 }
-// which venue each game was at, for the zone-share test's stat-crew control. Only the id and the venue are kept; no score is written or printed.
+// which venue each game was at, for the zone-share test's stat-crew control, and who plays whom and when, so the zone map can be asked for one game.
+// No score is kept, written or printed.
 const games = []
 for (const seasonType of ['regular', 'postseason']) {
-  for (const g of await rows(`/games?year=${YEAR}&seasonType=${seasonType}`)) games.push({ id: g.id, venueId: g.venueId })
+  for (const g of await rows(`/games?year=${YEAR}&seasonType=${seasonType}`)) games.push({ id: g.id, venueId: g.venueId, homeTeam: g.homeTeam, awayTeam: g.awayTeam, startDate: g.startDate, completed: g.completed, notes: g.notes })
 }
 if (games.length === 0) stop('games: none returned')
 writeFileSync(path.join(OUT, 'games.json'), JSON.stringify(games))
 const venueOf = new Map(games.map(g => [g.id, g.venueId]))
 const known = [...played].filter(id => typeof venueOf.get(id) === 'number').length
 const kinds = field => [...new Set(games.map(g => (g[field] === null ? 'null' : typeof g[field])))].sort().join('/')
-console.log(`SHAPE games rows=${games.length} id=${kinds('id')} venueId=${kinds('venueId')} played-games=${played.size} with-a-venue=${known} venues=${new Set([...played].map(id => venueOf.get(id))).size}`)
+console.log(`SHAPE games rows=${games.length} id=${kinds('id')} venueId=${kinds('venueId')} played-games=${played.size} with-a-venue=${known} venues=${new Set([...played].map(id => venueOf.get(id))).size} homeTeam=${kinds('homeTeam')} startDate=${kinds('startDate')} completed=${kinds('completed')}`)
 console.log('DONE')
