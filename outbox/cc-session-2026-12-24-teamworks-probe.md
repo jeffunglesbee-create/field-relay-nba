@@ -118,3 +118,12 @@ Tool: `scripts/college-live-probe.mjs`, workflow `college-live-probe.yml` (dispa
 - `/games/401915245/preview/adjusted`: opponent-adjusted team and player metrics; no zones.
 - `/passing/players/season` (Stanford: 5 rows) and `/rushing/players/season` (10 rows) carry per-zone splits per player.
 - Season attempts per team, 138 teams, median (share): short right 130 (35.4%), short left 107 (29.3%), short middle 69 (18.3%), deep right 20 (5.5%), deep left 19 (5.0%), deep middle 11 (3.0%), unknown 12 (3.5%). Carries: middle 238 (58.6%), left 85 (20.4%), right 80 (20.2%), unknown 2 (0.7%).
+
+## Addendum: league-wide per-play pull for a zone map (2026-12-24, run 51505626190)
+
+- `/passing/plays` and `/rushing/plays` by year, week, season type: 34 requests, 918 games each.
+- Passing, offenses of the 138 season-file teams: 51,313 rows (49,407 with `passLocation`) against 51,194 season-file attempts.
+- Rushing, same teams, sacks and kneels excluded: 57,439 rows (57,006 with `rushDirection`) against 57,305 season-file carries.
+- `/games/weather`: temperature, wind speed and direction. `/venues`: no field-orientation field.
+- ESPN play text, two live games: a defender in brackets on 102 of 116 and 47 of 54 runs and non-incomplete passes.
+- Not built or tested: any opponent adjustment.
