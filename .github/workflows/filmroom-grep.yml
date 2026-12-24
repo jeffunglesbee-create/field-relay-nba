@@ -1,44 +1,30 @@
-name: Film Room JS bundle grep
+name: Film Room chunk names
 on:
   workflow_dispatch:
 jobs:
-  grep:
+  chunks:
     runs-on: ubuntu-latest
     steps:
-      - name: Download and grep JS bundle
+      - name: Extract chunk names from JS bundle
         run: |
           set +e
-          echo "=== Downloading Film Room JS bundle ==="
           curl -sL -o /tmp/bundle.js 'https://www.filmroom.catapult.com/assets/index-CCETPIvg.js' \
-            -H 'Accept: */*' \
-            -H 'User-Agent: Mozilla/5.0 (compatible; field-probe/1.0)'
-          SIZE=$(wc -c < /tmp/bundle.js)
-          echo "Downloaded: $SIZE bytes"
-          HEAD=$(head -c 200 /tmp/bundle.js | cat -v)
-          echo "First 200 bytes: $HEAD"
+            -H 'Accept: */*' -H 'User-Agent: Mozilla/5.0 (compatible; field-probe/1.0)'
+          echo "Bundle size: $(wc -c < /tmp/bundle.js) bytes"
           echo ""
-          echo "=== Video player libraries ==="
-          grep -oiP 'hls\.?js|new Hls\b|Hls\.\w+|shaka\b|videojs|video\.js|bitmovin|jwplayer|brightcove|theoplayer|dashjs|dash\.js|flv\.js|plyr\b|clappr|mediaelement|react-player' /tmp/bundle.js | sort | uniq -c | sort -rn || echo "NONE"
+          echo "=== ALL chunk filenames ==="
+          grep -oP 'assets/[a-zA-Z0-9_.-]+\.js' /tmp/bundle.js | sort -u
           echo ""
-          echo "=== Streaming protocols ==="
-          grep -oiP '\.m3u8|x-mpegURL|apple\.mpegurl|\.mpd\b|dash\+xml|\.ts["\x27\)]|fmp4|cmaf' /tmp/bundle.js | sort | uniq -c | sort -rn || echo "NONE"
+          echo "=== Chunk names with video/player/stream/hls/drm hints ==="
+          grep -oP 'assets/[a-zA-Z0-9_.-]+\.js' /tmp/bundle.js | grep -iE 'video|player|stream|hls|drm|media|playback|watch|game|film|clip|seek|scrub|control|overlay|fullscreen|pip|caption|subtitle|track|quality|buffer|manifest|adaptive|bitrate|resolution|codec|transcode|encode|decode|mux|shaka|bitmovin|brightcove|jwplayer|theo' | sort -u || echo "NONE"
           echo ""
-          echo "=== DRM/EME ==="
-          grep -oiP 'requestMediaKeySystemAccess|MediaKeyS\w+|clearkey|widevine|com\.widevine|fairplay|com\.apple\.fps|playready|com\.microsoft\.playready|onencrypted|waitingforkey' /tmp/bundle.js | sort | uniq -c | sort -rn || echo "NONE"
+          echo "=== CSS chunk filenames ==="
+          grep -oP 'assets/[a-zA-Z0-9_.-]+\.css' /tmp/bundle.js | sort -u
           echo ""
-          echo "=== Media Source Extensions ==="
-          grep -oiP 'MediaSource|SourceBuffer|addSourceBuffer|endOfStream|isTypeSupported|appendBuffer|sourceopen|updateend' /tmp/bundle.js | sort | uniq -c | sort -rn || echo "NONE"
+          echo "=== Import map / dep array first 2000 chars ==="
+          head -c 3000 /tmp/bundle.js
           echo ""
-          echo "=== WebRTC ==="
-          grep -oiP 'RTCPeerConnection|getUserMedia|getDisplayMedia|WebRTC' /tmp/bundle.js | sort | uniq -c | sort -rn || echo "NONE"
-          echo ""
-          echo "=== Video CDN URLs ==="
-          grep -oiP 'mux\.com|stream\.mux|cloudflarestream|videodelivery\.net|brightcovecdn|players\.brightcove|bitmovin\.com|cdn\.jwplayer|akamaized\.net|cloudfront\.net|vimeocdn' /tmp/bundle.js | sort | uniq -c | sort -rn || echo "NONE"
-          echo ""
-          echo "=== HTML5 video usage ==="
-          grep -oiP 'createElement\(.video.\)|\.play\(\)|\.pause\(\)|\.currentTime|\.duration|\.playbackRate|canplay|loadedmetadata|timeupdate|seeking|seeked|loadeddata|waiting|stalled' /tmp/bundle.js | sort | uniq -c | sort -rn | head -15 || echo "NONE"
-          echo ""
-          echo "=== Capacitor ==="
-          grep -oiP '@capacitor|capacitor-|Capacitor\.\w+|registerPlugin' /tmp/bundle.js | sort | uniq -c | sort -rn || echo "NONE"
+          echo "=== Grep for video-related strings deeper in bundle ==="
+          grep -oiP '\b[a-zA-Z]*[Vv]ideo[a-zA-Z]*\b|\b[a-zA-Z]*[Pp]layer[a-zA-Z]*\b|\b[a-zA-Z]*[Ss]tream[a-zA-Z]*\b' /tmp/bundle.js | sort | uniq -c | sort -rn | head -30
           echo ""
           echo "=== DONE ==="
