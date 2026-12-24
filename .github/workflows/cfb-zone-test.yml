@@ -1,6 +1,6 @@
-name: CFB zone adjustment test
+name: CFB zone tests
 
-# Dispatch-only. field-laboratory's pre-registered test (docs/CC-CMD-2026-12-24-cfb-zone-adjustment.md there), run here because the vendor key is this repo's secret.
+# Dispatch-only. field-laboratory's pre-registered zone tests (docs/CC-CMD-2026-12-24-cfb-zone-adjustment.md and -shares.md there), run here because the vendor key is this repo's secret.
 # Only the pull step holds the key. The laboratory's code is checked out afterwards, at the exact commit given, and runs without it.
 # The play files stay in the runner's temporary directory: no artifact, no commit, no printed row.
 
@@ -10,6 +10,11 @@ on:
       lab_sha:
         description: 'field-laboratory commit that carries the rule and the model (40 hex characters).'
         required: true
+      test:
+        description: 'Which test: zone (efficiency per zone) or share (where teams throw and run).'
+        type: choice
+        options: [zone, share]
+        default: zone
       pull_only:
         description: 'Optional: any value pulls the files, prints their shape, and stops before the test.'
         required: false
@@ -45,10 +50,13 @@ jobs:
           persist-credentials: false
       - name: The laboratory's checks hold on that commit
         if: ${{ inputs.pull_only == '' }}
-        run: node lab/scripts/check-cfb-zone.mjs
+        env:
+          TEST: ${{ inputs.test }}
+        run: node "lab/scripts/check-cfb-$TEST.mjs"
       - name: The pre-registered run
         if: ${{ inputs.pull_only == '' }}
         env:
           LAB_SHA: ${{ inputs.lab_sha }}
+          TEST: ${{ inputs.test }}
           DATA: ${{ runner.temp }}/cfb-zone
-        run: node lab/scripts/cfb-zone-run.mjs --data "$DATA" --lab-sha "$LAB_SHA"
+        run: node "lab/scripts/cfb-$TEST-run.mjs" --data "$DATA" --lab-sha "$LAB_SHA"

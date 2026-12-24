@@ -28,6 +28,7 @@ async function rows (route) {
 }
 
 mkdirSync(OUT, { recursive: true })
+const played = new Set()
 for (const kind of ['passing', 'rushing']) {
   const all = []
   const counts = []
@@ -35,7 +36,7 @@ for (const kind of ['passing', 'rushing']) {
     for (let week = 1; week <= weeks; week++) {
       const list = await rows(`/${kind}/plays?year=${YEAR}&week=${week}&seasonType=${seasonType}`)
       counts.push(`${seasonType[0]}${week}:${list.length}`)
-      for (const row of list) all.push(row)
+      for (const row of list) { all.push(row); played.add(row.gameId) }
     }
   }
   const season = await rows(`/${kind}/teams/season?year=${YEAR}`)
@@ -54,4 +55,15 @@ for (const kind of ['passing', 'rushing']) {
   console.log(`LABELS ${kind} plays=${labels} season-zones=${zones} season-${count}=${countTypes} week=${types('week')} gameId=${types('gameId')} defense=${types('defense')}`)
   console.log(`PULLED ${kind} plays=${all.length} season-rows=${season.length} by week ${counts.join(' ')}`)
 }
+// which venue each game was at, for the zone-share test's stat-crew control. Only the id and the venue are kept; no score is written or printed.
+const games = []
+for (const seasonType of ['regular', 'postseason']) {
+  for (const g of await rows(`/games?year=${YEAR}&seasonType=${seasonType}`)) games.push({ id: g.id, venueId: g.venueId })
+}
+if (games.length === 0) stop('games: none returned')
+writeFileSync(path.join(OUT, 'games.json'), JSON.stringify(games))
+const venueOf = new Map(games.map(g => [g.id, g.venueId]))
+const known = [...played].filter(id => typeof venueOf.get(id) === 'number').length
+const kinds = field => [...new Set(games.map(g => (g[field] === null ? 'null' : typeof g[field])))].sort().join('/')
+console.log(`SHAPE games rows=${games.length} id=${kinds('id')} venueId=${kinds('venueId')} played-games=${played.size} with-a-venue=${known} venues=${new Set([...played].map(id => venueOf.get(id))).size}`)
 console.log('DONE')

@@ -134,3 +134,6 @@ Tool: `scripts/college-live-probe.mjs`, workflow `college-live-probe.yml` (dispa
 Tried against a fake server that echoes the key in rows, field names and errors: 0 occurrences in the output; a refused or non-JSON answer exits 1. Rule and result live in field-laboratory `docs/CC-CMD-2026-12-24-cfb-zone-adjustment.md`.
 
 Run 51510167825 (laboratory commit fa7c9f26): integrity all true, verdict BUILD-SHRUNK. Result: field-laboratory `outbox/cfb-zone-result-2026-12-24.json`.
+
+## Zone-share test (2026-12-24)
+The pull also writes each game id with its venue id (stat-crew control); the workflow takes `test` = zone or share.
