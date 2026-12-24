@@ -67,3 +67,12 @@ No college games. No open NCAA x/y dataset was found by web search.
 
 For human review (Rule 45, no verdict here): the repo's LICENSE.pdf says the user may not "edit, distort, distribute, reproduce, sell or in any way provide the data to any
 external or third party" nor commercially exploit it, requires the StatsBomb logo on published analysis, and asks users to register. Nothing from the dataset was copied into any FIELD repo or artifact.
+
+## Addendum: school box score pages and XML, event 401874413 (2026-12-24)
+
+Runs (all success): schedule/stats pages 51498186842; box score and XML address 51498356866; visible text 51498555132; UTSA pages 51498726769.
+
+- goairforcefalcons.com/sports/football/stats/2026/utsa/boxscore/27496 (200): starting lineups with number and position, a participation list, and play-by-play with full names.
+  The starters blocks hold 12 offense / 10 defense rows for UTSA and 10 / 12 for Air Force, not 11 each.
+- No XML found: that page holds 0 `.xml` references; `/boxscore.aspx?id=27496&xml=true` returned the site's 404 page; UTSA's stats and schedule pages matched no XML or Air Force box score link.
+- Not checked: the site's terms of use; UTSA's own box score page (no link to it was found); the StatCrew XML format itself (no sample read).
