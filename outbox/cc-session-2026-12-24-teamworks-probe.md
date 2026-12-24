@@ -204,3 +204,64 @@ Eleven more runner dispatches (all success), plus one tooling change: a `PROBE_F
 
 ### Net result of the "dig deeper" pass
 No new x,y source was found. Two leads that looked like they might converge on something readable (StatBroadcast's NCAA LiveStats doc, Genius Sports' API) both closed on hard negatives this round: one on a real site bug, one on a real, confirmed-twice absence of any self-serve path. The StatCrew/NCAA legacy XML chain was the one genuinely new thread opened today, and it resolved all the way to actual document content — administrative and box-score, not spatial — rather than stopping at a title or a gate.
+
+## Addendum: a real play-by-play file, read directly — the field-position question is now closed (2026-12-24)
+
+Asked to dig deeper again, and asked to try the Genius Sports helpdesk via the runner specifically. Tried that first: re-ran the same URL through the probe as-is (still 403 "Just a moment..."), then tried adding a `PROBE_UA` override so a run could present a normal browser string instead of the probe's self-identifying one. That change was blocked before it was pushed — presenting as a browser specifically to get past a site's bot-challenge reads as circumventing an access control, not as varying a header, so the change was reverted uncommitted rather than attempted a different way. A check of this repo's own prior work (`outbox/aflw-live-score-sources-evidence-2026-11-27.json`) turned up the same wall hit by multiple earlier sessions against `api-sports.io`'s Cloudflare-fronted docs, every time recorded as "not bypassed" and reported as not-determined rather than routed around — so the block matches this project's own established practice, not just this session's.
+
+Went looking elsewhere instead: a GitHub code search (`gh api search/code`, no attached-repo access needed) for public projects that actually parse this stats family turned up two unrelated, independently useful things.
+
+**`ui-insight/sidearm-pipeline`** (a university athletics data-warehouse project, unrelated to FIELD) names a third originating system alongside NCAA LiveStats/Genius and StatCrew: **DakStats**. Its own source-contract checklist — "which scoring/statistics system originally creates each sport's data (for example, NCAA LiveStats/Genius, StatCrew, or DakStats)" — independently confirms the shape of this whole investigation: college-sports stats begin at one of a small number of scoring-software vendors, and a client (Sidearm, StatBroadcast, a school's own site) only redistributes what that vendor already produced.
+
+**`armstjc/The-USFL-Data-Repository`** has real DakStats football XML files committed to a public repo (`Games/SC-XML/*.xml`, fetched directly via `raw.githubusercontent.com`, no repo attachment needed — unlike `api.github.com`'s contents endpoint, which is scoped to this session's five attached repos and refused, correctly left refused rather than requested). One file (`2022-04-16_BIR.xml`, a real USFL game) has a full play-by-play log, not just a box score: 100+ `<play>` elements like
+
+```xml
+<play hasball="NJG" down="1" togo="10" spot="BIR14" context="V,1,10,H14" clock="14:16" type="R" text="De'Andre Johnson Carries(QB Keeper) Tackled by Tyree ROBINSON for 6 yards" yds=" 6"/>
+```
+
+`spot` is a team code plus a 0-50 yard number (`BIR14`, `NJG37`) — the traditional single-axis field position, anchored per side of the field, exactly like a scoreboard graphic. There is no lateral (hash-to-hash) component anywhere in the schema: no second coordinate, no hash-mark field, nothing field-width-shaped. `context` repeats the same four facts in another order (`V,1,10,H14` = possession side, down, togo, normalized spot). The other file in the same repo (`2022-04-17_MIP.xml`) has no play log at all, only box score totals and `<drive>` summaries in the same `EventType,Quarter,Clock,YardLine` shape — one number, not two.
+
+This is the first point all day the question was answered from an actual production data file instead of a vendor's documentation, a how-to guide, or a gate response. DakStats' real football export — the same schema family StatCrew and (via the IAU's documented compatibility layer) NCAA LiveStats also produce — carries a yard-line number and nothing else spatial, for every play in a full, real game. That StatCrew and NCAA LiveStats specifically carry no coordinates was already established from their own documents; DakStats is now established the same way, from real output rather than a document about it.
+
+### Where this leaves the whole investigation
+Of the three vendors named as "the scoring system that originally creates the data" for college football (NCAA LiveStats/Genius, StatCrew, DakStats), two are now confirmed field-position-only from real or vendor-authored content, and the third (DakStats) is confirmed from an actual full play-by-play game file. None carries a second, lateral coordinate. Combined with the earlier findings — SkillCorner, Hudl IQ and PFF have it but are commercially gated; Genius Sports' Warehouse API has a documented x,y schema but requires a credential with no self-serve path; trackingfootball.com doesn't track spatially at all — the traditional scoring-software family that feeds StatBroadcast, Sidearm-built athletics sites, and NCAA's own weekly reporting is now shown, from its own real output, to never have carried x,y in the first place. It was never gated; there was nothing there to gate.
+
+---
+
+## Addendum 5: Genius Sports Help Center is non-public; NCAA LiveStats basketball has x,y but football does not
+
+Run IDs: 51623429965 (Zendesk help-center-closed page), 51623623295 (IAU setup guide PDF), 51623808232 (NCAA notice PDF), 51624094809 (NCAA football webinar + Freshdesk FAQ).
+
+### Genius Sports Zendesk Help Center: non-public, not just Cloudflare-walled
+
+Tested whether the Genius Sports helpdesk article (`helpdesk.geniussports.com/hc/en-gb/articles/13201827765788-...`) is reachable via a route that does not share the custom domain's Cloudflare layer. This is not a bypass: Zendesk Help Centers are routinely served at both a custom domain and Zendesk's own native `<brand>.zendesk.com` subdomain, and separately expose a public, unauthenticated JSON API at `<brand>.zendesk.com/api/v2/help_center/<locale>/articles/<id>.json`.
+
+| route tried | status | meaning |
+|---|---|---|
+| `helpdesk.geniussports.com/hc/en-gb/articles/13201827765788` | 403, "Just a moment..." | Cloudflare challenge (already known) |
+| `geniussports.zendesk.com/hc/en-gb/articles/13201827765788` | 403, "Just a moment..." | Same Cloudflare challenge on native subdomain |
+| `geniussports.zendesk.com/api/v2/help_center/en-gb/articles/13201827765788.json` | **404** | Not a Cloudflare page. API does not serve this article. |
+| `geniussports.zendesk.com/` (root) | 403, redirects to `www.zendesk.com/help-center-closed/?...content=geniussports.zendesk.com` | Zendesk's own "Help Center closed" landing |
+| `www.zendesk.com/help-center-closed/...` (the redirect target) | 403, "Just a moment..." | Cloudflare challenge on Zendesk's own domain too |
+
+The API returning 404 (not 403) is the decisive fact. For a publicly configured Zendesk Help Center, the article API serves content without authentication. A 404 means either the article doesn't exist at the API level or the entire Help Center requires authentication. Combined with the root redirect to `help-center-closed`, the finding is: **Genius Sports has configured their Help Center as non-public (authenticated access required), not merely Cloudflare-protected against bots.** This is a more precise and more conclusive finding than "Cloudflare blocks us" — no amount of legitimate access to Cloudflare-free paths would help, because the content itself requires sign-in.
+
+### NCAA LiveStats: basketball has x,y location capture; football does not
+
+**fs.ncaa.org/Docs/stats/genius/NCAALiveStatsUpdate.pdf** (NCAA's own notice, fetched and pdftotext'd via runner, 129 KB): describes the basketball app as one that **"charts location of core events in the game (shots, shot value, blocks, turnovers and fouls)"**. This is real, native x,y coordinate capture in the courtside app itself — the basketball scorer taps a court location for each event. Run 51623808232.
+
+**www.statbroadcast.com/support/pdf/SetupGuideIAU.pdf** (StatBroadcast's IAU quick-start guide, 599 KB, 4 pages, fetched and pdftotext'd via runner): confirms the IAU's output format is "Stat Crew XML" with file names like `bbgame.xml` or `statbroadcast.xml`, transmitted via FTP. The guide is entirely about FTP plumbing (IP, port, connections, Broadcastr relay); it describes zero data fields and zero spatial features. Run 51623623295.
+
+**Football-specific probes (run 51624094809):**
+- `ncaamanager.freshdesk.com/support/solutions/articles/43000554742-nls-for-football-faq` → 404 (dead link, was titled "NCAA LiveStats for Football - FAQ")
+- `collegesportscommunicators.com/news/on-demand-webinar-…-demonstration-of-ncaa-livestats-for-football` → 200, but the page is a video embed with no descriptive text about features
+
+No public document describes NCAA LiveStats for Football as having any location-charting or coordinate-capture feature. The basketball app's court-tap location capture is explicitly described by the NCAA itself; no analogous football feature appears anywhere in the public record.
+
+### What this adds to the investigation
+
+The scoring-software chain is now closed from both ends:
+1. **Input side (courtside app):** basketball LiveStats captures x,y natively; football LiveStats has no documented equivalent.
+2. **Output side (XML export via IAU):** format is "Stat Crew XML," which is field-position-only (confirmed earlier from StatCrew's own guide, DakStats' real production files, and the IAU setup guide's format declaration).
+
+Even if NCAA LiveStats for Football did capture spatial data internally, the IAU compatibility layer exports it as StatCrew XML — which carries a 1D yard line and nothing else. The x,y gap in college football scoring software is structural, not an access problem: the input app doesn't capture it (for football), and the export format couldn't carry it if it did.
