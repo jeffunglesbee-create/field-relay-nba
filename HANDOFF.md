@@ -6,7 +6,7 @@
 
 - **Found:** field-tonight's new Dossier block sends the slate row's ESPN id; for the NHL the relay answered 404 `game not found on slate` (4 of 4 read on the deployed relay).
 - **Relay contract (Rule 65):** `CONTRACTS.md` "An NHL game asked for by its ESPN id". **Consumers:** field-tonight's Dossier and jubilant-bassoon `prototype.html`, both unchanged.
-- **Status:** built and checked here; read on the deployed relay only after the push.
+- **Status:** deployed (run 51629795277). On the deployed relay 27 of 27 NHL ids of 2026-12-20 to 12-22 answer; in the field-tonight build against it, 11 of 11 NHL Dossiers show the block.
 
 ## SESSION — 2026-12-24 (owner: "Yes to all, for all") — `/v2/gio` serves every leader category and each side's box score; the game line drops down and distance at half time
 
