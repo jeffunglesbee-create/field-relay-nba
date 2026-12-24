@@ -467,10 +467,114 @@ The "under the radar" path to CFB x,y data is **open-source CV applied to All-22
 
 This is the only path that can produce game-day x,y without a commercial license.
 
-### Open questions
+### Open questions (answered in Addendum 8)
 
-1. All-22 video availability outside programs (legal channels other than Hudl?)
-2. Academic research partnerships for Catapult/STATSports practice data
-3. NCAA Rule 1-4-11 exact text re: wearable devices in games
-4. Zebra Shrine Bowl/Senior Bowl data licensing for researchers
-5. Genius Sports academic access tier under their NCAA partnership
+1. All-22 video availability outside programs → **answered: Catapult Film Room, $15/month**
+2. Academic research partnerships for Catapult/STATSports practice data → **partially answered**
+3. NCAA Rule 1-4-11 exact text re: wearable devices in games → not found in this search
+4. Zebra Shrine Bowl/Senior Bowl data licensing for researchers → no public access found
+5. Genius Sports academic access tier under their NCAA partnership → **answered: no academic tier found, deal excludes CFB regular season**
+
+---
+
+## Addendum 8 — Catapult Film Room, Conference-Level Tracking Deals, CV Benchmarks
+
+Date: 2026-12-24 (continued from Addendum 7)
+
+### 8a. Catapult Film Room: $15/month authorized All-22 for anyone (Nov 2026)
+
+[Catapult Film Room](https://www.catapult.com/blog/catapult-awarded-video-exchange-contract-by-top-130-us-college-football-teams) launched November 10, 2026. It is described as "the only authorized video platform providing access to college football All-22 coaching film."
+
+- **Price:** $15/month or $150/year, US only at launch
+- **Content:** 100+ universities, 1,300+ games from 2025 and 2026 seasons, new footage every Sunday. Potential back to 2019 over time.
+- **Conferences at launch:** ACC, American, CUSA, MAC, Mountain West, Pac-12, SEC, Sun Belt
+- **NOT at launch:** Big Ten, Big 12, Notre Dame
+- **Target audience:** High school coaches, youth coaches, media, fans — explicitly includes media
+- **Restriction:** "Content creators won't be able to post video outside of the Catapult Film Room's walls" (Sportico). Rule 45 applies to any ToS interpretation.
+- **Connection to exchange:** Catapult won the FBS video exchange contract — "the movement of all FBS video content related to college football will be handled by Catapult." Same company that makes the GPS wearable hardware.
+- **SEC specifically:** "Transforming Gameday Video Analysis: SEC Spearheads a New Dawn with Catapult" (Catapult blog)
+
+**Why this matters for x,y tracking:** This is the authorized source of All-22 video that makes the open-source CV pipeline path practical. The CV pipelines (nfl-intelligence, football-cv, bgyss/football-tracking) need video input — Catapult Film Room is $15/month access to it. The video is streaming (no confirmed download capability), which adds a step, but the content exists and is legally purchasable.
+
+### 8b. Genius Sports NCAA deal excludes CFB regular season
+
+The [NCAA-Genius Sports partnership through 2032](https://www.businesswire.com/news/home/20250425480652/en/NCAA-and-Genius-Sports-Expand-Partnership-Through-2032) covers postseason tournaments. Regular-season football and the CFP are **not included** — the NCAA doesn't control those; conferences do.
+
+**Conference-level deals found:**
+- **[Pac-12 (March 2026)](https://pac-12.com/news/2026/3/16/general-pac-12-announces-wide-ranging-integrity-and-data-rights-partnership-with-genius-sports):** GeniusIQ deployed at "every venue across Pac-12 football and basketball." Tracks "real-time data on players' movements" for sportsbook distribution. Whether this is full x,y optical tracking or stats-level data collection: unconfirmed.
+- **[MAC (2022)](https://www.businesswire.com/news/home/20220309005542/en/):** Genius manages stats for all sports. Second Spectrum optical tracking was for men's basketball championship only, not football.
+- **Utah State:** 12 cameras installed in basketball arena for sportsbook data (Salt Lake Tribune, Oct 2026). Football venue camera installation: not confirmed.
+- **Big Ten, SEC, Big 12, ACC:** No Genius Sports football tracking deals found.
+
+No academic or research access tier was found in any Genius Sports NCAA partnership.
+
+### 8c. The 2013 conference tracking experiment that never happened
+
+In 2013, the [NCAA Football Rules Committee approved an experiment](https://bleacherreport.com/articles/1546084-conferences-new-player-tracking-devices-still-dont-address-safety-precautions) for the SEC, Pac-12, and Big 12 to use electronic player tracking chips (Sportvision) in games. It stalled: Big 12 delayed for next-gen technology, Pac-12 never deployed (spokesman said "not using Sportvision"), SEC had one volunteer (Tennessee) with no confirmed deployment. The experiment appears to have fizzled entirely.
+
+### 8d. Additional open-source CV pipelines and benchmarks
+
+The nfl-intelligence project's [PRIOR_ART.md](https://github.com/Mikey-Ku/nfl-intelligence/blob/main/docs/PRIOR_ART.md) is a comprehensive survey. Key additional projects:
+
+**Active CV pipelines:**
+1. **bgyss/football-tracking** — Active Sept 2026, RF-DETR + BoT-SORT/ByteTrack, calibration from landmark JSON, targets IDF1 ≥ 0.90 and 1.5 yd median error. No license yet.
+2. **Aust1n-moon/coverage-predictor** — YOLO11 + ByteTrack + auto homography from Hough yard lines + hash marks. MLP coverage classifier trained on Big Data Bowl 2023.
+3. **JShaikh8/formation-zero** — All-22 → tracking tables via roboflow/sports ViewTransformer → DuckDB → text-to-SQL chat.
+
+**Benchmarks and datasets:**
+- **AFMOT** (arXiv 2511.09455): First American football MOT benchmark — 20 videos, 11.4k frames, 189k boxes, 505 tracks. CC BY-NC-SA 4.0 on Hugging Face. **Key finding: fine-tuning the detector gave +30.8 MOTA; fine-tuning ReID only +0.6.**
+- **Kaggle NFL Helmet Assignment (2021):** 120 videos with per-frame helmet boxes AND league tracking at 10 Hz x/y in yards. The gold standard for training/validating CV pipelines. Non-commercial, Kaggle login.
+- **Kaggle Player Contact Detection (2023):** Sideline + endzone videos with player labels + league tracking.
+- **Roboflow "American Football Player Detection":** 171 images, 9 classes, CC BY 4.0.
+- **Roboflow "Football Players":** 755-1,950 images, position classes.
+
+**Key finding from the survey:** "Nobody has published a working, evaluated All-22 → top-down pipeline" (as of Sept 2026). nfl-intelligence is the first with real accuracy numbers. The detector is the bottleneck in every study — not the tracker, not the homography.
+
+### 8e. Broadcast CV validity (arXiv 2508.19477)
+
+[Crang et al. (2025)](https://arxiv.org/pdf/2508.19477): tested 3 commercial CV tracking providers against optical tracking on 1 FIFA World Cup match.
+
+- **Tactical (All-22) camera:** 89-96% player detection rate
+- **Broadcast/program feed:** only 36-64% detection rate
+- **Accuracy varies hugely between providers:** total distance bias from -21.8% to +24.3%
+- **Resolution (720p vs 1080p):** not practically significant
+- **Most error from undetected frames,** not from bad position estimates when detected
+
+Soccer study, but the physics (camera geometry, homography, detection challenge) transfer to American football.
+
+### 8f. Academic GPS studies: aggregate metrics only, no raw x,y datasets
+
+Multiple published papers use Catapult/GPSports data from NCAA Division I football programs:
+- 72 players, Catapult Vector, in-season practices (JSCR)
+- 31 players, Catapult MinimaxX S5, pre-season + in-season + 12 games (ResearchGate)
+- 49 players, pre-season training in the heat (2019, JSCR)
+
+All report aggregate metrics (total distance, speed zones by position, acceleration counts). **No study publishes raw x,y positional data as a downloadable dataset.** The data exists inside these programs but stays behind IRB and institutional data agreements.
+
+### 8g. Updated landscape: the practical path to CFB x,y
+
+The investigation now has a concrete, actionable pipeline:
+
+1. **Video source:** Catapult Film Room ($15/month, 100+ FBS programs, authorized)
+2. **CV pipeline:** nfl-intelligence (0.89 yd accuracy), football-cv, or bgyss/football-tracking
+3. **Training data:** AFMOT benchmark (CC BY-NC-SA), Kaggle NFL Helmet Assignment (10 Hz x/y), Roboflow datasets
+4. **Validation:** Kaggle league tracking as ground truth
+5. **Output:** Per-player x,y coordinates in yards, every frame
+
+**What's needed to make it work for CFB:**
+- Fine-tune a YOLO detector on CFB All-22 frames (the single biggest accuracy win per AFMOT: +30.8 MOTA)
+- Adapt the camera calibration to CFB broadcasting angles (may differ from NFL Pro sideline view)
+- Handle the streaming-only constraint of Catapult Film Room
+
+**What it cannot do:**
+- Match nfl-intelligence's accuracy numbers without ground truth for CFB (no league tracking to validate against)
+- Cover Big Ten, Big 12, Notre Dame (not in Catapult Film Room at launch)
+- Replace commercial tracking quality (Hudl IQ is 25 fps with player identity; CV pipelines are ~70% position accuracy)
+
+### Remaining open questions
+
+1. NCAA Rule 1-4-11 exact text on wearable devices in games — still not found
+2. Whether Pac-12 GeniusIQ football deployment is full x,y tracking or stats-level data
+3. Whether Catapult Film Room supports video download or is streaming-only
+4. Whether Big Ten, Big 12, Notre Dame will join Catapult Film Room
+5. Whether any CFB program publishes Catapult/STATSports practice data through IRB-approved research data sharing
