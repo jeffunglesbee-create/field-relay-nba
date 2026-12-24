@@ -76,3 +76,19 @@ Runs (all success): schedule/stats pages 51498186842; box score and XML address 
   The starters blocks hold 12 offense / 10 defense rows for UTSA and 10 / 12 for Air Force, not 11 each.
 - No XML found: that page holds 0 `.xml` references; `/boxscore.aspx?id=27496&xml=true` returned the site's 404 page; UTSA's stats and schedule pages matched no XML or Air Force box score link.
 - Not checked: the site's terms of use; UTSA's own box score page (no link to it was found); the StatCrew XML format itself (no sample read).
+
+## Addendum: CollegeFootballData (CFBD) and lineups, game 401874413 (2026-12-24)
+
+Tool: `scripts/cfbd-lineup-probe.mjs`, workflow `cfbd-lineup-probe.yml` (dispatch only; field names and counts, never rows or the key). Runs: 51499468343, 51499637959, 51499788169.
+
+- The public API description (`/api-docs.json`): 93 paths, 235 schemas. No lineup or starter path or field. (Its one `participants` path is the playoff bracket.)
+- `/roster` (Air Force, 2026): 128 players, 128 with a position, 124 with a jersey number.
+- `/passing/plays` (year, team, postseason): 35 rows; airYards, targetYardsToGoal, passer 35/35; passDepth, passDirection, passLocation 34/35; target 33/35; yardsAfterCatch 22/35.
+- `/rushing/plays?gameId`: 79 rows; rusher 71/79; rushDirection 73/79.
+- `/plays/stats?gameId`: 169 rows, 31 athletes, stat types include QB Hurry, Pass Breakup, Target.
+- `/games/players`: stat categories only. `/live/plays`: 200 with the relay's key.
+- Not checked: other team's roster; other games or seasons; whether the passing query returned both teams or Air Force only.
+
+## Defect this session caused, and its fix
+
+Every `Repo guards` run from `ef80b480b` through `d97d6a924` failed: the new probe added a bare empty catch and two empty-string fallbacks. Fixed in `9a7699c4e`; both gates pass locally.
