@@ -105,9 +105,11 @@ function formatSituation(facts, league) {
     parts.push([clock, pLabel].filter(Boolean).join(' '));
   }
   if (sit) {
-    if (sit.downDistanceText) {
+    // At half time ESPN still sends the last down and distance.
+    const halfTime = facts.status === 'Halftime';
+    if (!halfTime && sit.downDistanceText) {
       parts.push(sit.downDistanceText + (sit.isRedZone ? ' [red zone]' : ''));
-    } else if (Number.isInteger(sit.down) && sit.down >= 1 && Number.isInteger(sit.distance) && sit.distance >= 1) {
+    } else if (!halfTime && Number.isInteger(sit.down) && sit.down >= 1 && Number.isInteger(sit.distance) && sit.distance >= 1) {
       parts.push(`${sit.down} & ${sit.distance}` + (sit.isRedZone ? ' [red zone]' : ''));
     }
     if (league === 'MLB') {

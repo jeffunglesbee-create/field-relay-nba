@@ -133,4 +133,23 @@ assert.equal(computeLiveGameHash(mkNba(2, 42, 38), 'NBA'), computeLiveGameHash(m
 assert.notEqual(computeLiveGameHash(mkNba(2, 42, 38), 'NBA'), computeLiveGameHash(mkNba(3, 42, 38), 'NBA'), 'period transition must re-enqueue');
 assert.notEqual(computeLiveGameHash(mkNba(2, 42, 38), 'NBA'), computeLiveGameHash(mkNba(2, 42, 45), 'NBA'), 'lead change must re-enqueue');
 
+// 7. At half time ESPN still sends the last down and distance (401874413, 2026-12-24: down 2, distance 10, no text, last play "End of Half."). Neither form is printed; at any other break the down
+// carries over and is printed.
+const cfbBreak = (description, situation) => ({
+  id: '401874413',
+  competitions: [{
+    status: { period: 2, displayClock: '0:00', type: { state: 'in', description } },
+    competitors: [team('AFA', 'Air Force', 'home', 21), team('UTSA', 'UTSA', 'away', 0)],
+    situation,
+  }],
+});
+const leftover = { down: 2, distance: 10, isRedZone: false, lastPlay: { text: 'End of Half.' } };
+for (const situation of [leftover, { ...leftover, downDistanceText: '2nd & 10 at AF 31' }]) {
+  const half = buildGameLine(cfbBreak('Halftime', situation), 'CFB');
+  assert.doesNotMatch(half, /2 & 10|2nd & 10/, 'half time prints no down and distance');
+  assert.match(half, /Halftime .* Last play: End of Half\./);
+}
+assert.match(buildGameLine(cfbBreak('End of Period', { ...leftover, downDistanceText: '2nd & 10 at AF 31' }), 'CFB'), /2nd & 10 at AF 31/);
+assert.match(buildGameLine(cfbBreak('In Progress', leftover), 'CFB'), /2 & 10/);
+
 console.log('game-line-test: ALL 6 SPORT-FAMILY & HASH ASSERTIONS PASSED');

@@ -34,7 +34,7 @@ const BREAKS = [
   ['status word', 'soccer:pre', 'const parts = [matchup, status];', 'const parts = [matchup, status.toUpperCase()];'],
   ['live prefix', 'live', '`Live: ${situation}`', '`Now: ${situation}`'],
   ['live clock dropped', 'live', 'clock: comp.status?.displayClock || null,', 'clock: null,'],
-  ['down and distance dropped', 'live:down-and-distance', 'if (sit.downDistanceText) {', 'if (false) {'],
+  ['down and distance dropped', 'live:down-and-distance', 'if (!halfTime && sit.downDistanceText) {', 'if (false) {'],
   ['red zone mark', 'live:red-zone', "sit.downDistanceText + (sit.isRedZone ? ' [red zone]' : '')", 'sit.downDistanceText'],
   ['outs word', 'live:count-and-outs', '`${sit.outs} out`', '`${sit.outs} outs`'],
   ['runners word', 'live:runners', "`on ${bases.join('/')}`", "`at ${bases.join('/')}`"],
