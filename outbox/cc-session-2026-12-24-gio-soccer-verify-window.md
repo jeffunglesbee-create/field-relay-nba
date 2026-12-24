@@ -39,3 +39,9 @@
 - The mock relay now serves the statistics. With that alone the self-test failed on `switched_same_game_as_the_ordinary_read`, as the run did; it passes with the change.
 - A case serves a team figure with the switch on and must go red. Two mutations added. 196 of 196 caught.
 - The switched read itself cannot be run from the sandbox (no secret).
+
+## Third run (owner: "Yes") — passed
+- Pushed: ced0798a2. Run 51672804131: `ok: true`, 49 of 49, at 2026-12-24T21:49:44Z.
+- Coverage: 15 covered slates, 2 GIOs of final games, 5 control slates, 1 control GIO, 1 switched read (espn:401879202) and 3 refused requests.
+- With ESPN left out the venue city was `London`, `citySource: bsd`: the second run's `venue_unavailable` did not recur.
+- The open item above is closed.

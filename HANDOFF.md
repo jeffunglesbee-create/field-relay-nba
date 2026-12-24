@@ -7,7 +7,7 @@
 - **Found:** run 51651771825 read two empty days and part of a third, then stopped; the two final games of 2026-12-21 were never asked for.
 - **Fixed:** all three days are read. 194 of 194 mutations caught. Every check that needs no secret passed against the live relay (20 of 49).
 - **Second run (51655526005): 46 of 49.** The check predated team statistics (fixed here); BSD did not return the venue once.
-- **Status:** STAGED until a run passes. Verifier: `scripts/v2-gio-soccer-live-verify.mjs`.
+- **Status:** verified. Run 51672804131 passed 49 of 49. Verifier: `scripts/v2-gio-soccer-live-verify.mjs`.
 
 ## SESSION — 2026-12-24 — `/v2/gio` finds an NHL game by its ESPN id (every one asked that way answered 404)
 
