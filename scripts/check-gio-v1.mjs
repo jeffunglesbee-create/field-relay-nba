@@ -27,7 +27,7 @@ const MUTATIONS = [
   ['M2 the event test is gone from the guard', [[GUARD, 'if (!sportParam || !date) {']], ['T25', 'T26']],
   ['M3 the sport test is gone from the guard', [[GUARD, 'if (!date || !event) {']], ['T09', 'T18']],
   ['M4 the sport is no longer lower-cased', [['const sport = sportParam.toLowerCase();', 'const sport = sportParam;']], ['T27']],
-  ['M5 the date is read from the event param', [["const date = url.searchParams.get('date');", "const date = url.searchParams.get('event');"]], ['T21', 'T24', 'T27', 'R1', 'R1b', 'R2', 'R3', 'R4', 'R5', 'R6', 'R9', 'R10', 'H1', 'H2', 'H3', 'H4', 'H6', 'G4', 'R13a', 'X2', 'Y3', 'F4', 'F8', 'F13', 'F17']],
+  ['M5 the date is read from the event param', [["const date = url.searchParams.get('date');", "const date = url.searchParams.get('event');"]], ['T21', 'T24', 'T27', 'R1', 'R1b', 'R2', 'R2c', 'R3', 'R4', 'R5', 'R6', 'R9', 'R10', 'H1', 'H2', 'H3', 'H4', 'H6', 'G4', 'R13a', 'X2', 'Y3', 'F4', 'F8', 'F13', 'F17']],
   ['M6 an empty param passes the guard (only an absent one fails it)', [[GUARD, 'if (sportParam === null || date === null || event === null) {']],
     ['T14', 'T15', 'T17', 'T18', 'T23', 'T24', 'T26']],
   // The brief and its type (2026-12-15). The red sets are declared here, from the B rows above, before any run.
@@ -75,7 +75,7 @@ const MUTATIONS = [
   ['M41 a live game is cached 300 s upstream', [['const ttl = live ? 30 : 300;', 'const ttl = 300;']], ['N9'], 'gio-nhl'],
   ['M42 the relay\'s NHL headers are not sent', [['fetchFn(url, { headers, signal, cf:', 'fetchFn(url, { signal, cf:']], ['N9'], 'gio-nhl'],
   ['M43 a fetch failure is thrown, not read as unavailable', [['  } catch {\n    return null;\n  }', '  } catch (e) {\n    throw e;\n  }']], ['N8b', 'N8c'], 'gio-nhl'],
-  ['M44 the NHL identity lookup is removed', [['if (!espnEventId && nhleId && env.ARCHIVE_DB) {', 'if (false) {']], ['R1', 'R1b', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R9', 'R10', 'R11', 'H1', 'H2', 'H3', 'H4', 'H6', 'F8']],
+  ['M44 the NHL identity lookup is removed', [['if (!espnEventId && nhleId && env.ARCHIVE_DB) {', 'if (false) {']], ['R1', 'R1b', 'R2', 'R2c', 'R3', 'R4', 'R5', 'R6', 'R7', 'R9', 'R10', 'R11', 'H1', 'H2', 'H3', 'H4', 'H6', 'F8']],
   ['M45 the NHL documents are asked for only when an ESPN id is known (ESPN required again)', [['const nativePromise = nhl?.base && nhleId', 'const nativePromise = nhl?.base && nhleId && espnEventId']], ['R6', 'R7', 'R8', 'R11', 'R12']],
   ['M46 an NHL game\'s briefs are asked under the ESPN id only', [['[...new Set([espnEventId, nhleId].filter(Boolean))]', '[espnEventId].filter(Boolean)']], ['R3', 'R6']],
   ['M47 not_applicable is collapsed into unavailable', [["g.state === 'pre' ? 'not_applicable'", "g.state === 'pre' ? 'unavailable'"]], ['R10', 'R11', 'A4', 'F14', 'F16']],
@@ -264,6 +264,10 @@ const MUTATIONS = [
   ["M205 a red card names no side", [["redCards.push({ player, clock, ...sideOf(d) });", "redCards.push({ player, clock });"]], ['F9', 'F10', 'F11', 'F18'], 'game-facts'],
   ["M206 a card given during a shootout is dropped with the kicks", [["} else if (/red card/i.test(typeText)) {", "} else if (/red card/i.test(typeText) && !d?.shootout) {"]], ['F18'], 'game-facts'],
   ["M207 an entry naming neither team is given the away side", [[": [null, null];", ": ['away', away];"]], ['F11', 'F18'], 'game-facts'],
+  // An NHL game asked for by its ESPN id (2026-12-24)
+  ["M216 an ESPN id finds no NHL game again", [["    slateGame = slateJson.games.find(g => g.nhleGameId != null && resolveNhlTwins(g, date, nhlRows).espn.eventId === event);\n", ""]], ['R2c']],
+  ["M217 a failed lookup of an ESPN id reads as not found", [["      return new Response(JSON.stringify({ ok: false, error: 'archive lookup failed', sport, date, event }), {\n        status: 502,", "      return new Response(JSON.stringify({ ok: false, error: 'game not found on slate', sport, date, event }), {\n        status: 404,"]], ['R2e']],
+  ["M218 the date's NHL rows are read a second time", [["nhlRows ?? await loadNhlDateRows(env.ARCHIVE_DB, date)", "await loadNhlDateRows(env.ARCHIVE_DB, date)"]], ['R2c']]
 ];
 
 // A mutation names the module it breaks (the 4th element: 'gio-v1' by default, or 'gio-identity' / 'gio-nhl'). For another module the harness writes the weakened copy beside
@@ -1015,6 +1019,27 @@ const ESPN_URL_535 = `${ESPN_BASE_T}/sports/hockey/nhl/summary?event=401892930`;
   });
   const none = await askNhl({ event: 'nhl:9999999999' });
   row('R2b an NHL id not on the slate is 404, as before', () => assert.equal(none.status, 404));
+  // The id a page's slate row carries for an NHL game is ESPN's (`espn_event_id`), and the NHL's slate carries none, so the game is found through its archive twin (2026-12-24: every
+  // NHL game asked for that way answered 404 on the deployed relay).
+  const byEspn = await askNhl({ event: '401892930' });
+  row('R2c an NHL game asked for by its ESPN id is found through the archive twin: the same object as by slate id, one archive read for the whole request', () => {
+    assert.equal(byEspn.status, 200);
+    assert.equal(byEspn.body.id, 'nhl:2026020535');
+    assert.equal(byEspn.body.espnEventId, '401892930');
+    assert.deepEqual(byEspn.body.identity, r.body.identity);
+    assert.deepEqual(byEspn.body.competitors, r.body.competitors);
+    assert.equal(byEspn.db.calls.length, 1);
+    assert.equal(byEspn.cache, 'public, max-age=300');
+  });
+  const stranger = await askNhl({ event: '401899999' });
+  row('R2d an ESPN id that no game of the date is the twin of is 404', () => { assert.equal(stranger.status, 404); assert.equal(stranger.db.calls.length, 1); });
+  const lookupDown = await askNhl({ event: '401892930', db: archiveDb({ fail: true }) });
+  row('R2e the archive read failing while looking for an ESPN id is 502 with its reason, not "not found"', () => {
+    assert.equal(lookupDown.status, 502);
+    assert.equal(lookupDown.body.error, 'archive lookup failed');
+  });
+  const noArchive = await askNhl({ event: '401892930', noDb: true });
+  row('R2f with no archive binding an ESPN id is 404: there is nothing to look in', () => assert.equal(noArchive.status, 404));
   const briefs = await askNhl({ briefs: (id) => ({ gameBriefs: id === '401892930' ? [{ brief_type: 'game_recap', brief_text: 'Recap text (stand-in).', created_at: '2026-12-14 22:00:24' }] : [{ brief_type: 'night_owl', brief_text: 'Night owl text (stand-in).', created_at: '2026-12-15 03:17:48' }], slateBrief: null, priorBrief: null }) });
   row('R3 the briefs of an NHL game are asked under BOTH ids (the ESPN id, then the NHL id) and the newest of all is served with its type (timestamps and types are the real ones from D1 2026-12-15, the texts are stand-ins)', () => {
     assert.deepEqual(briefs.asked, ['401892930', '2026020535']);

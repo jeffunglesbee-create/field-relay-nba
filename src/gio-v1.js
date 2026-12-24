@@ -538,9 +538,23 @@ export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, espn
 
   const slateJson = await slateRes.json();
   // An NHL slate game is found by its slate id (`nhl:<NHL game id>`, which this has always matched) or by the bare NHL game id: no ESPN id is needed to ask for it.
-  const slateGame = (slateJson.games || []).find(
+  let slateGame = (slateJson.games || []).find(
     g => g.espnEventId === event || g.id === event || g.id === `espn:${event}` || (g.nhleGameId != null && String(g.nhleGameId) === event)
   );
+  // The NHL's slate carries no ESPN id, and ESPN's id is what a page's archive row holds for an NHL game, so an unmatched number on that slate is looked for among the games'
+  // archive twins, by the one rule in src/gio-identity.js. The date's rows are read once and used again below. A failed read is not "not found".
+  let nhlRows = null;
+  if (!slateGame && env.ARCHIVE_DB && /^\d+$/.test(event) && (slateJson.games || []).some(g => g.nhleGameId != null)) {
+    try {
+      nhlRows = await loadNhlDateRows(env.ARCHIVE_DB, date);
+    } catch {
+      return new Response(JSON.stringify({ ok: false, error: 'archive lookup failed', sport, date, event }), {
+        status: 502,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+    slateGame = slateJson.games.find(g => g.nhleGameId != null && resolveNhlTwins(g, date, nhlRows).espn.eventId === event);
+  }
   if (!slateGame) {
     return new Response(JSON.stringify({ ok: false, error: 'game not found on slate', sport, date, event }), {
       status: 404,
@@ -560,7 +574,7 @@ export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, espn
   let twinRow = null;
   if (!espnEventId && nhleId && env.ARCHIVE_DB) {
     try {
-      const twins = resolveNhlTwins(slateGame, date, await loadNhlDateRows(env.ARCHIVE_DB, date));
+      const twins = resolveNhlTwins(slateGame, date, nhlRows ?? await loadNhlDateRows(env.ARCHIVE_DB, date));
       espnVia = twins.espn.status === 'resolved' ? 'archive_twin' : twins.espn.status;
       espnEventId = twins.espn.eventId;
       twinRow = twins.contextRow;
