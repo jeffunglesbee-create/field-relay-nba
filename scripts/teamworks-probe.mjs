@@ -21,6 +21,15 @@ const title = b => (b.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1]?.repla
 const text = b => b.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]+>/g, ' ').replace(/\s+/g, ' ')
 const links = (b, base) => { const out = new Set(); for (const m of b.matchAll(/<a\s[^>]*href=["']([^"'#]+)["'][^>]*>([\s\S]*?)<\/a>/gi)) { try { const u = new URL(m[1], base).toString(); if (LINK_RE.test(u) || LINK_RE.test(text(m[2]).slice(0, 60))) out.add(u) } catch {} } return [...out] }
 const kw = b => { const m = text(b).match(KEY_RE) || []; const c = {}; for (const w of m) c[w.toLowerCase()] = (c[w.toLowerCase()] || 0) + 1; return c }
+// PEEK MODE: PROBE_URLS=a,b prints status, selected headers, the first 3000 characters of each body and every link found. Unauthenticated GETs of public URLs only.
+if (process.env.PROBE_URLS) {
+  const out = []
+  for (const u of process.env.PROBE_URLS.split(',').map(x => x.trim()).filter(Boolean)) { const r = await get(u); out.push(r.ok ? { url: u, status: r.status, finalUrl: r.url, type: r.type, server: r.server, wwwAuthenticate: r.auth || null, bytes: r.body.length, title: title(r.body), keywords: kw(r.body), links: [...new Set([...r.body.matchAll(/href=["']([^"'#]+)["']/gi)].map(m => { try { return new URL(m[1], r.url).toString() } catch { return null } }).filter(Boolean))].slice(0, 40), head: r.body.slice(0, 3000) } : { url: u, answered: false, error: r.error }) }
+  console.log('=== teamworks-probe result ===')
+  console.log(JSON.stringify({ ranAt: new Date().toISOString(), coverage: `peek mode, ${out.length} URLs`, peek: out }, null, 1))
+  console.log('=== end ===')
+  process.exit(0)
+}
 const rows = [], pages = [], specs = []
 const LIST = process.env.PROBE_ORIGIN ? ['local'] : HOSTS
 for (const h of LIST) {

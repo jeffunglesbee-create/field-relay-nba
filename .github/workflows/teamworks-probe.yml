@@ -7,6 +7,10 @@ name: Teamworks API discovery probe
 
 on:
   workflow_dispatch:
+    inputs:
+      urls:
+        description: 'Optional: comma-separated public URLs to peek at (status, headers, first 3000 characters, links). Empty runs the host discovery.'
+        required: false
 
 permissions:
   contents: read
@@ -21,6 +25,8 @@ jobs:
         with:
           node-version: 22
       - name: Probe
+        env:
+          PROBE_URLS: ${{ inputs.urls }}
         run: node scripts/teamworks-probe.mjs | tee teamworks-probe.log
       - uses: actions/upload-artifact@v4
         with:
