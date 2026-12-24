@@ -736,4 +736,103 @@ Three possible extraction paths, ordered by likelihood of working:
 
 3. **Capacitor/WKWebView interception:** If the iOS app uses FairPlay DRM, the encrypted stream cannot be intercepted. Screen recording on iOS is blocked by apps that set `isSecureTextEntry` or use `AVSampleBufferDisplayLayer` with HDCP. This path is likely locked.
 
-**The practical answer:** The web app (path 1 or 2) is the extraction surface. The iOS app exists but adds DRM-enforcement options the web may not use. Whether DRM is present on the web player can only be determined behind the login wall ($15/month subscription).
+**The practical answer:** The web app is the extraction surface. See Addendum 11 — DRM is confirmed ABSENT; the streams are plain HLS.
+
+## Addendum 11: Film Room JS bundle deep analysis (2026-12-24, runs 51641147311 / 51641382077 / 51642013606 / 51642313446)
+
+### 11a. Entry bundle architecture
+
+The main entry point `index-CCETPIvg.js` is 2,019,808 bytes (2MB). It is a **code-splitting router** — the entire video player stack is in lazily-loaded chunks. The bundle's opening is a `__vite__mapDeps` array listing 77 chunk filenames as a dependency map.
+
+Grep of the entry bundle for video player libraries, streaming protocols, DRM/EME, MSE, WebRTC, HTML5 video, Capacitor and video CDN patterns: **ZERO matches for all categories.** The entry point handles routing, auth, and chunk loading only.
+
+### 11b. Chunk inventory (77 chunks, 8 video-related)
+
+| chunk | size | purpose |
+|---|---|---|
+| `video-oMQQ8fUM.js` | 422 B | Lucide React icon SVG (video camera), NOT a player |
+| `watch._fixtureId-Dc5ev2_J.js` | 266,697 B | THE video player page — route `/watch/:fixtureId` |
+| `use-fullscreen-NgVFj-1w.js` | — | Fullscreen hook |
+| `use-watching-repository-JTYQ7Dm7.js` | — | Watching state management |
+| `use-live-legal-gate-Db9DV25C.js` | — | Legal gate for live content |
+| `use-session-limit-9EXf9jpk.js` | — | Concurrent stream limiting |
+| `authorized-seal-giDMdTc0.js` | — | Authorization badge |
+| `biometric-sign-in-*` (3 chunks) | — | Face ID / Touch ID via Capacitor |
+
+### 11c. Watch chunk deep analysis (267KB, the actual player page)
+
+**License headers found:** TanStack (MIT) and Lucide React v0.553.0 (ISC) only. **ZERO** video player library license headers.
+
+**`hlsSegmentFormat` context:**
+```
+await h.load(x, tf(R, {game: v, source: b, angleId: C, posterUrl: x.posterUrl}),
+  {startTime: k, playing: E, hlsSegmentFormat: S}) === "failed" && await d(h, x)
+```
+- `h` = player instance with `.load()` method
+- `angleId` = multi-camera-angle support
+- `game` / `source` = content selection
+- Returns `"failed"` on error
+
+**Player features confirmed from analytics events and DOM strings:**
+
+| evidence | feature |
+|---|---|
+| `player_frame_stepped` | Frame-by-frame stepping |
+| `player_plays_stepped` | Play-by-play navigation |
+| `player_angle_changed`, `angleId` | Multi-angle switching |
+| `player_auto_advanced` | Auto-advance through plays |
+| `filmroom:player.cast.aTv`, `player-airplay-button` | AirPlay / Chromecast |
+| `.playbackRate` (4x), `RateChange` (4x) | Variable speed playback |
+| `filmroom:player.scoreboard.final` | Scoreboard overlay |
+| `filmroom:player.watch.refused` | Access refusal state |
+| `filmroom:player.watch.resizePlays` | Resizable plays sidebar |
+| `usePlayer must be used inside PlayerContext.Provider` | React context player |
+| `.currentTime` (45x), `.duration` (25x) | Heavy time navigation |
+| `stalled` (13x), `waiting` (6x) | Buffering detection |
+| `seeking` (8x), `seeked` (13x) | Seek operations |
+
+### 11d. Streaming: HLS confirmed, DRM confirmed absent
+
+**Protocol evidence:**
+
+| match | meaning |
+|---|---|
+| `x-mpegURL` | HLS MIME type (application/x-mpegURL) |
+| `fmp4` | Fragmented MP4 segments (CMAF) |
+| `hlsSegmentFormat` | HLS segment format config |
+| `.mpd` NOT found | No DASH — HLS only |
+
+**DRM (across entry 2MB + watch 267KB + main 2.6KB): ALL ZERO.**
+`requestMediaKeySystemAccess`, `MediaKey*`, `clearkey`, `widevine`, `fairplay`, `playready`, `onencrypted`, `waitingforkey`, `setServerCertificate`, `generateRequest` — zero matches for every EME API call.
+
+Protection model: authentication + legal gate (`use-live-legal-gate`) + session limit (`use-session-limit`) + authorized seal. No technical DRM.
+
+### 11e. Conclusion: custom player, unencrypted HLS, multi-angle
+
+**The video player is Catapult-built.** Evidence:
+1. Zero third-party video player license headers in 267KB of player code
+2. HTML comment: "nothing here loads from a third party"
+3. Custom `.load()` API with sport-specific params (`game`, `source`, `angleId`)
+4. Sport-specific features (play-by-play, frame-stepping, scoreboard)
+5. Catapult job posting: "open-source media libraries such as FFmpeg" — server-side, not client
+
+**What Film Room serves to $15/month subscribers:**
+- Unencrypted HLS streams (fMP4 segments)
+- Multiple camera angles per game
+- Frame-level access (frame-stepping, variable playback rate)
+- 100+ FBS universities, 1,300+ games from 2025-2026
+- ACC, American, CUSA, MAC, Mountain West, Pac-12, SEC, Sun Belt
+
+**CV-to-tracking pipeline made viable by these findings:**
+```
+Film Room subscription ($15/month)
+  → HLS stream capture (m3u8 → ffmpeg, no DRM to defeat)
+    → CV processing (nfl-intelligence 0.89yd / football-cv / AFMOT)
+      → x,y tracking data in yards
+```
+
+**Open questions:**
+1. Film Room Terms of Service — derivative works / data extraction clause?
+2. Does `angleId` include overhead / endzone angle? (CV accuracy depends on camera position)
+3. Stream resolution and frame rate?
+4. Is the `.m3u8` playlist URL stable or tokenized per session?
