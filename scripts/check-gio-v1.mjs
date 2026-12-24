@@ -239,11 +239,18 @@ const MUTATIONS = [
   ["M208 the leader list is capped at six again", [["  return out;\n}\n", "  return out.slice(0, 6);\n}\n"]], ['LC1', 'LC2']],
   ["M209 a box score from before the start is served", [["type?.state === 'in' || (type?.state === 'post' && type?.completed === true)", "true"]], ['TS3', 'TS4']],
   ["M210 a postponed game's box score is served", [["type?.completed === true", "true"]], ['TS4']],
-  ["M211 the two sides' box scores are swapped", [["sides[t.homeAway] = out;", "sides[t.homeAway === 'home' ? 'away' : 'home'] = out;"]], ['TS1a', 'TS1b', 'TS1c', 'TS1d', 'TS7']],
+  ["M211 the two sides' box scores are swapped", [["sides[t.homeAway] = out;", "sides[t.homeAway === 'home' ? 'away' : 'home'] = out;"]], ['TS1a', 'TS1b', 'TS1c', 'TS1d', 'TS7', 'TS5', 'TS8', 'TS9', 'TS11']],
   ["M212 the figures lose ESPN's labels", [["label: s.label || null", "label: null"]], ['TS1a', 'TS1b', 'TS1c', 'TS1d', 'TS7']],
-  ["M213 a grouped box score is not said to be grouped", [["grouped = true; continue;", "continue;"]], ['TS5']],
-  ["M215 a figure with an empty value is served", [["&& s.displayValue !== ''", ""]], ['TS7']],
-  ["M214 the away side's figures are not served", [["statistics: teamStats.sides.away,", "statistics: null,"]], ['TS1a', 'TS1b', 'TS1c', 'TS1d', 'TS2', 'TS7']],
+  ["M213 a grouped box score is not said to be grouped", [["if (isGrouped) grouped = true;", ""]], ['TS10']],
+  ["M215 a figure with an empty value is served", [["&& s.displayValue !== ''", ""]], ['TS7', 'TS11']],
+  ["M214 the away side's figures are not served", [["statistics: teamStats.sides.away,", "statistics: null,"]], ['TS1a', 'TS1b', 'TS1c', 'TS1d', 'TS2', 'TS7', 'TS5', 'TS8', 'TS9', 'TS11']],
+  // Baseball's grouped box score.
+  ["M221 baseball's advanced figures are not served", [["[[BASEBALL_BASIC, false], [BASEBALL_ADVANCED, true]]", "[[BASEBALL_BASIC, false]]"]], ['TS5', 'TS8', 'TS9', 'TS11']],
+  ["M222 baseball's advanced figures are not marked so", [["group, advanced });", "group, advanced: false });"]], ['TS5', 'TS9']],
+  ["M223 baseball's figures lose their group", [["value: s.displayValue, group, advanced", "value: s.displayValue, advanced"]], ['TS5', 'TS8', 'TS9', 'TS11']],
+  ["M224 a ratio with nothing to divide by is served", [["(divisor && !(Number(figure(divisor)?.displayValue) > 0))", "false"]], ['TS8', 'TS9']],
+  ["M225 a baseball figure sent with no value is served", [["!sentValue(s) ||", "!s ||"]], ['TS11']],
+  ["M226 strikeouts per walk is checked against strikeouts, not walks", [["strikeoutToWalkRatio: 'walks'", "strikeoutToWalkRatio: 'strikeouts'"]], ['TS8']],
   ["M189 the scoreboard leaders are not served", [["    teamLeaders,\n  };", "    teamLeaders: null,\n  };"]], ['F9', 'F10']],
   ["M190 a leader's name and figure are swapped", [["player: l.player, displayValue: l.value,", "player: l.value, displayValue: l.player,"]], ['F9']],
   ["M191 the scoreboard block is not served", [["scoreboard: live.scoreboard,", "scoreboard: null,"]], ['F9', 'F10']],
@@ -481,8 +488,55 @@ row('TS4 a postponed game (SIMULATED: a capture with its status changed) serves 
   assert.deepEqual(tsBoth(o), [null, null]);
   assert.deepEqual(o.provenance.groups.statistics, { state: 'not_applicable', source: null });
 });
-row("TS5 baseball's grouped box score is not served, and the group says why", () => {
-  const o = tsRun(tsCase('mlb final').summary, 'final');
+// Baseball's list is grouped. What is served, written out here a second time: the basics in box-score order, then the advanced ones.
+const MLB_BASIC = {
+  batting: 'atBats runs hits doubles triples homeRuns RBIs walks strikeouts stolenBases runnersLeftOnBase',
+  pitching: 'innings hits runs earnedRuns walks strikeouts homeRuns pitches strikes',
+  fielding: 'errors',
+};
+const MLB_ADVANCED = {
+  batting: 'avg onBasePct slugAvg OPS isolatedPower secondaryAvg totalBases extraBaseHits plateAppearances pitchesPerPlateAppearance walkToStrikeoutRatio hitByPitch intentionalWalks sacFlies sacHits GIDPs caughtStealing',
+  pitching: 'ERA WHIP strikeoutsPerNineInnings strikeoutToWalkRatio opponentAvg opponentOnBasePct opponentSlugAvg opponentOPS battersFaced pitchesPerInning inheritedRunners inheritedRunnersScored wildPitches battersHit holds saves blownSaves',
+  fielding: 'assists putouts doublePlays passedBalls',
+};
+const mlbSent = (summary, side, group) => summary.boxscore.teams.find(t => t.homeAway === side).statistics.find(g => g.name === group).stats;
+const mlbWant = (summary, side) => [[MLB_BASIC, false], [MLB_ADVANCED, true]].flatMap(([list, advanced]) => Object.entries(list).flatMap(([group, names]) => names.split(' ').map(name => {
+  const e = mlbSent(summary, side, group).find(x => x.name === name);
+  return { name, label: e.displayName, value: e.displayValue, group, advanced };
+})));
+const setFigure = (summary, side, group, name, value) => { mlbSent(summary, side, group).find(x => x.name === name).displayValue = value; };
+const servedKeys = (o, side) => o.competitors[side].statistics.map(e => `${e.group}.${e.name}`);
+row("TS5 baseball serves its basic box score, then the advanced figures marked so, each with its group", () => {
+  const { summary } = tsCase('mlb final');
+  const o = tsRun(summary, 'final');
+  assert.equal(mlbSent(summary, 'away', 'batting').length, 59, 'the capture holds every figure, or this proves nothing');
+  assert.deepEqual(tsBoth(o), [mlbWant(summary, 'away'), mlbWant(summary, 'home')]);
+  assert.deepEqual([o.competitors.away.statistics.length, o.competitors.away.statistics.filter(e => !e.advanced).length], [59, 21]);
+  assert.deepEqual(o.provenance.groups.statistics, { state: 'ok', source: 'espn_summary' });
+});
+row('TS8 a ratio ESPN sends for nothing to divide by is left out, on that side only (a real game with a side that walked nobody)', () => {
+  const { summary } = tsCase('mlb final, a side that walked nobody');
+  const o = tsRun(summary, 'final');
+  const walkless = ['away', 'home'].filter(side => mlbSent(summary, side, 'pitching').find(x => x.name === 'walks').displayValue === '0');
+  assert.equal(walkless.length, 1, 'the premise: exactly one side walked nobody');
+  for (const side of ['away', 'home']) assert.equal(servedKeys(o, side).includes('pitching.strikeoutToWalkRatio'), !walkless.includes(side), side);
+});
+row('TS9 before a side has pitched or batted (SIMULATED), its counts are served as 0 and no rate over them is', () => {
+  const summary = structuredClone(tsCase('mlb final').summary);
+  setFigure(summary, 'away', 'pitching', 'thirdInnings', '0');
+  setFigure(summary, 'away', 'batting', 'atBats', '0');
+  setFigure(summary, 'away', 'batting', 'plateAppearances', '0');
+  setFigure(summary, 'away', 'batting', 'strikeouts', '0');
+  const o = tsRun(summary, 'live');
+  const keys = servedKeys(o, 'away');
+  for (const k of ['pitching.ERA', 'pitching.WHIP', 'pitching.strikeoutsPerNineInnings', 'pitching.pitchesPerInning', 'batting.avg', 'batting.slugAvg', 'batting.isolatedPower', 'batting.secondaryAvg', 'batting.onBasePct', 'batting.OPS', 'batting.pitchesPerPlateAppearance', 'batting.walkToStrikeoutRatio']) assert.ok(!keys.includes(k), k);
+  assert.ok(keys.includes('batting.atBats') && keys.includes('pitching.innings'), 'the counts themselves are served');
+  assert.deepEqual(o.competitors.home.statistics, mlbWant(summary, 'home'));
+});
+row('TS10 a grouped box score with none of these groups (SIMULATED: renamed) serves nothing and says why', () => {
+  const summary = structuredClone(tsCase('mlb final').summary);
+  for (const t of summary.boxscore.teams) for (const g of t.statistics) g.name = `other-${g.name}`;
+  const o = tsRun(summary, 'final');
   assert.deepEqual(tsBoth(o), [null, null]);
   assert.deepEqual(o.provenance.groups.statistics, { state: 'unavailable', source: null, reason: 'grouped_figures_not_served' });
 });
@@ -493,6 +547,14 @@ row('TS7 a figure sent with no value (SIMULATED: one emptied, one removed) is le
   delete away[1].displayValue;
   const served = tsRun(summary, 'final').competitors.away.statistics;
   assert.deepEqual(served, sentFor(tsCase('nfl final').summary, 'away').slice(2));
+});
+row('TS11 a baseball figure sent with no value (SIMULATED: one emptied, one removed) is left out', () => {
+  const summary = structuredClone(tsCase('mlb final').summary);
+  setFigure(summary, 'away', 'batting', 'runs', '');
+  delete mlbSent(summary, 'away', 'batting').find(x => x.name === 'hits').displayValue;
+  const o = tsRun(summary, 'final');
+  assert.deepEqual(servedKeys(o, 'away').slice(0, 2), ['batting.atBats', 'batting.doubles']);
+  assert.equal(o.competitors.away.statistics.length, 57);
 });
 row('TS6 no summary: not asked is not_attempted, asked and unanswered is unavailable', () => {
   assert.deepEqual(tsRun(null, 'final', false).provenance.groups.statistics, { state: 'not_attempted', source: null });

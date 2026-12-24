@@ -1,5 +1,13 @@
 # FIELD Relay — HANDOFF
 
+## SESSION — 2026-12-24 (owner: "After the live check, start the baseball statistics") — baseball team figures in /v2/gio, basics first and advanced marked
+
+**Session doc:** outbox/cc-session-2026-12-24-mlb-team-statistics.md
+
+- **Served:** 21 basic, then up to 38 advanced figures a side, each with its group; a ratio with nothing to divide by is left out.
+- **Contract:** CONTRACTS.md "Team figures" (client copy identical).
+- **Status:** local only until pushed; no baseball game in play has been read (off-season).
+
 ## SESSION — 2026-12-24 (owner: "#1, yes fix") — football team leaders are read from the game's list once play starts
 
 **Session doc:** outbox/cc-session-2026-12-24-nfl-team-leaders.md

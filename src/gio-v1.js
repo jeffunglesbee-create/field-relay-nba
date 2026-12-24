@@ -211,9 +211,45 @@ export function computeImpliedWinProb(pickcenter) {
   };
 }
 
+// Baseball's box score is grouped (batting, pitching, fielding), about 170 figures a side, much of it bookkeeping, ratings and fields ESPN never fills. Served are the ones named here (owner, 2026-12-24:
+// basics first, advanced metrics available but hidden at first): the basics in box-score order, then the advanced ones. Read over 80 team box scores that day.
+const BASEBALL_BASIC = {
+  batting: ['atBats', 'runs', 'hits', 'doubles', 'triples', 'homeRuns', 'RBIs', 'walks', 'strikeouts', 'stolenBases', 'runnersLeftOnBase'],
+  pitching: ['innings', 'hits', 'runs', 'earnedRuns', 'walks', 'strikeouts', 'homeRuns', 'pitches', 'strikes'],
+  fielding: ['errors'],
+};
+const BASEBALL_ADVANCED = {
+  batting: ['avg', 'onBasePct', 'slugAvg', 'OPS', 'isolatedPower', 'secondaryAvg', 'totalBases', 'extraBaseHits', 'plateAppearances', 'pitchesPerPlateAppearance', 'walkToStrikeoutRatio', 'hitByPitch', 'intentionalWalks', 'sacFlies', 'sacHits', 'GIDPs', 'caughtStealing'],
+  pitching: ['ERA', 'WHIP', 'strikeoutsPerNineInnings', 'strikeoutToWalkRatio', 'opponentAvg', 'opponentOnBasePct', 'opponentSlugAvg', 'opponentOPS', 'battersFaced', 'pitchesPerInning', 'inheritedRunners', 'inheritedRunnersScored', 'wildPitches', 'battersHit', 'holds', 'saves', 'blownSaves'],
+  fielding: ['assists', 'putouts', 'doublePlays', 'passedBalls'],
+};
+// ESPN sends 0 for a ratio with nothing to divide by (no walks, no innings yet), which is not a measurement. Each ratio names the figure of its group that must be above zero.
+const BASEBALL_DIVISOR = {
+  batting: { avg: 'atBats', slugAvg: 'atBats', isolatedPower: 'atBats', secondaryAvg: 'atBats', OPS: 'atBats', onBasePct: 'plateAppearances', pitchesPerPlateAppearance: 'plateAppearances', walkToStrikeoutRatio: 'strikeouts' },
+  pitching: { ERA: 'thirdInnings', WHIP: 'thirdInnings', strikeoutsPerNineInnings: 'thirdInnings', pitchesPerInning: 'thirdInnings', strikeoutToWalkRatio: 'walks', opponentAvg: 'atBats', opponentSlugAvg: 'atBats', opponentOPS: 'atBats', opponentOnBasePct: 'battersFaced' },
+};
+const sentValue = s => typeof s?.name === 'string' && typeof s?.displayValue === 'string' && s.displayValue !== '';
+
+function baseballFigures(sent) {
+  const picked = [];
+  for (const [tier, advanced] of [[BASEBALL_BASIC, false], [BASEBALL_ADVANCED, true]]) {
+    for (const [group, names] of Object.entries(tier)) {
+      const figures = sent.find(g => g?.name === group)?.stats || [];
+      const figure = name => figures.find(s => s?.name === name);
+      for (const name of names) {
+        const s = figure(name);
+        const divisor = BASEBALL_DIVISOR[group]?.[name];
+        if (!sentValue(s) || (divisor && !(Number(figure(divisor)?.displayValue) > 0))) continue;
+        picked.push({ name, label: s.displayName || null, value: s.displayValue, group, advanced });
+      }
+    }
+  }
+  return picked;
+}
+
 // Team figures from the summary's box score (step 6, 2026-12-24): per side, ESPN's names, labels, order and value strings as sent. Only for a game the summary itself says is in play or completed: before
-// the start the same list holds season figures (NBA 12, NHL 11, college football 8, soccer 4), which would read as this game's. Baseball's list is grouped (a name with a `stats` list), and which of its
-// figures to serve is not chosen, so it is null and the group says so.
+// the start the same list holds season figures (NBA 12, NHL 11, college football 8, soccer 4), which would read as this game's. Baseball's list is grouped (a name with a `stats` list): its figures also
+// carry their group and whether they are advanced. A grouped list holding none of baseball's figures serves nothing and the group says so.
 export function extractTeamStatistics(summaryResp) {
   const type = summaryResp?.header?.competitions?.[0]?.status?.type;
   const started = type?.state === 'in' || (type?.state === 'post' && type?.completed === true);
@@ -222,8 +258,9 @@ export function extractTeamStatistics(summaryResp) {
   for (const t of started ? (summaryResp?.boxscore?.teams || []) : []) {
     if (t?.homeAway !== 'away' && t?.homeAway !== 'home') continue;
     const sent = Array.isArray(t.statistics) ? t.statistics : [];
-    if (sent.some(s => Array.isArray(s?.stats))) { grouped = true; continue; }
-    const out = sent.filter(s => typeof s?.name === 'string' && typeof s?.displayValue === 'string' && s.displayValue !== '').map(s => ({ name: s.name, label: s.label || null, value: s.displayValue }));
+    const isGrouped = sent.some(s => Array.isArray(s?.stats));
+    if (isGrouped) grouped = true;
+    const out = isGrouped ? baseballFigures(sent) : sent.filter(sentValue).map(s => ({ name: s.name, label: s.label || null, value: s.displayValue }));
     if (out.length) sides[t.homeAway] = out;
   }
   return { sides, grouped, notStarted: Boolean(type) && !started };
