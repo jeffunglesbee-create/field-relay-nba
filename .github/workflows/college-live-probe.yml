@@ -1,0 +1,27 @@
+name: College live probe
+
+# Dispatch-only. What ESPN and CollegeFootballData answer for named live college football games. Vendor rows are never printed; the key is never printed.
+
+on:
+  workflow_dispatch:
+    inputs:
+      pairs:
+        description: 'Optional: "Team A:Team B,Team C:Team D" (ESPN location names).'
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Probe
+        env:
+          CBBD_API_KEY: ${{ secrets.CBBD_API_KEY }}
+          PAIRS: ${{ inputs.pairs }}
+        run: node scripts/college-live-probe.mjs
