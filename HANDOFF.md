@@ -1,5 +1,12 @@
 # FIELD Relay — HANDOFF
 
+## SESSION — 2026-12-24 (owner: "#1, yes fix") — football team leaders are read from the game's list once play starts
+
+**Session doc:** outbox/cc-session-2026-12-24-nfl-team-leaders.md
+
+- **Cause:** ESPN lists an in-play or finished football game's leaders on the game, not the team.
+- **Limit:** one player per category, so a side that leads none still has none (7 of 17 finals sampled).
+
 ## SESSION — 2026-12-24 (owner: "Yes, dispatch it") — the ESPN-off soccer check failed without reading a game; its 8-read limit is removed
 
 **Session doc:** outbox/cc-session-2026-12-24-gio-soccer-verify-window.md

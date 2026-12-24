@@ -9,10 +9,18 @@
 // because the line prints whatever was sent: the period scores, and a probable starter's wins, losses and ERA
 // (undefined when not sent).
 
-function leaderItems(team) {
+// ESPN lists a side's leaders on the competitor. Once a football game starts it leaves that list empty and lists them on the game instead, one player per category,
+// each naming their team (measured 2026-12-24: NFL and college football, 17 finished games and one in play). A side then has the categories its own player leads, and
+// none when it leads none: the other side's figure for a category is not in this feed.
+function leaderItems(team, comp) {
+  const own = team.leaders || [];
+  const teamId = team.team?.id;
+  // Only an empty list goes to the game's: a value that is not a list still throws, as before.
+  const categories = own.length === 0
+    ? (comp.leaders || []).slice(0, 3).map(lg => [lg, lg.leaders?.find(l => teamId && l.team?.id === teamId)])
+    : own.slice(0, 3).map(lg => [lg, lg.leaders?.[0]]);
   const items = [];
-  for (const lg of (team.leaders || []).slice(0, 3)) {
-    const top = lg.leaders?.[0];
+  for (const [lg, top] of categories) {
     if (top?.displayValue && top?.athlete?.displayName) {
       const cat = lg.shortDisplayName || lg.abbreviation || '';
       items.push({ player: top.athlete.displayName, value: top.displayValue, cat });
@@ -30,7 +38,7 @@ function probableStarter(team) {
   return { player: ath.displayName, wins: stat('W'), losses: stat('L'), era: stat('ERA') };
 }
 
-function teamFacts(team) {
+function teamFacts(team, comp) {
   const recs = Array.isArray(team?.records) ? team.records : [];
   const record = (...types) => recs.find(r => types.includes(String(r?.type || '').toLowerCase()))?.summary || null;
   const rank = team?.curatedRank?.current;
@@ -48,7 +56,7 @@ function teamFacts(team) {
       conference: record('vsconf'),
     },
     linescores: (Array.isArray(team.linescores) ? team.linescores : []).map(l => l?.displayValue ?? l?.value),
-    leaders: leaderItems(team),
+    leaders: leaderItems(team, comp),
     probable: probableStarter(team),
   };
 }
@@ -116,8 +124,8 @@ export function scoreboardFacts(ev) {
     status: comp.status?.type?.description || null,
     clock: comp.status?.displayClock || null,
     period: comp.status?.period ?? null,
-    home: teamFacts(home),
-    away: teamFacts(away),
+    home: teamFacts(home, comp),
+    away: teamFacts(away, comp),
     situation: situationFacts(comp.situation),
     scoring: scoringFacts(comp, home, away),
     odds: odds

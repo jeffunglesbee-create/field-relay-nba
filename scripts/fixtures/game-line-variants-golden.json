@@ -6,7 +6,8 @@
   "cut": "events hold only the fields the line reads; the cut changed no line on any of 5263 of 5263 fetched events",
   "chosen": "fewest events that together show every variant present in the fetched set",
   "added": "2026-12-23: one in-play CFB event (401874410, seen 2026-12-23T00:07:07.889Z), its line written by the same pre-rebuild file",
-  "teams": "2026-12-23: the owner approved naming the team after each scorer and leaving shootout kicks out. The goal and red card segments of the pinned lines were rewritten by a second reader (not by src/game-line.js), which first reproduced each old segment; details entries gained ESPN's team id from the same events, and one shootout match (401936575) was added. Nothing else in any line changed."
+  "teams": "2026-12-23: the owner approved naming the team after each scorer and leaving shootout kicks out. The goal and red card segments of the pinned lines were rewritten by a second reader (not by src/game-line.js), which first reproduced each old segment; details entries gained ESPN's team id from the same events, and one shootout match (401936575) was added. Nothing else in any line changed.",
+  "gameLeaders": "2026-12-24: the owner approved reading a football game's leaders where ESPN lists them, on the game and not the team. Three finished games were added (401873130, 401873133, 401874298); each expected line is the unchanged writer's line plus a leaders segment written by a second reader of the event, and keeps the game's own list and each team's id."
  },
  "covered": [
   "baseball:post",
@@ -4829,6 +4830,648 @@
    },
    "line": "Notts County 2 v Blackpool 2 · Final Score - After Penalties · Goals: L. Ndlovu (Notts County) 32', I. Niskanen (Blackpool) 50', F. Munroe (Blackpool) 79', D. Kanu (Notts County) 90'+4' · Meadow Lane · EFL TROPHY · Blackpool advance 3-2 on penalties",
    "leaders": null
+  },
+  {
+   "label": "NFL",
+   "date": "20261220",
+   "event": {
+    "id": "401873130",
+    "competitions": [
+     {
+      "type": {},
+      "venue": {
+       "fullName": "MetLife Stadium",
+       "indoor": false
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "id": "19",
+         "abbreviation": "NYG",
+         "displayName": "New York Giants",
+         "shortDisplayName": "Giants"
+        },
+        "score": "21",
+        "linescores": [
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 7,
+          "displayValue": "7"
+         },
+         {
+          "value": 14,
+          "displayValue": "14"
+         }
+        ],
+        "curatedRank": {
+         "current": 99
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "8-5-1"
+         },
+         {
+          "type": "home",
+          "summary": "5-3"
+         },
+         {
+          "type": "road",
+          "summary": "3-2-1"
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "id": "5",
+         "abbreviation": "CLE",
+         "displayName": "Cleveland Browns",
+         "shortDisplayName": "Browns"
+        },
+        "score": "13",
+        "linescores": [
+         {
+          "value": 3,
+          "displayValue": "3"
+         },
+         {
+          "value": 7,
+          "displayValue": "7"
+         },
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 3,
+          "displayValue": "3"
+         }
+        ],
+        "curatedRank": {
+         "current": 99
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "8-6"
+         },
+         {
+          "type": "home",
+          "summary": "6-1"
+         },
+         {
+          "type": "road",
+          "summary": "2-5"
+         }
+        ]
+       }
+      ],
+      "notes": [],
+      "status": {
+       "displayClock": "0:00",
+       "period": 4,
+       "type": {
+        "state": "post",
+        "description": "Final"
+       }
+      },
+      "broadcasts": [
+       {
+        "names": [
+         "CBS"
+        ]
+       }
+      ],
+      "leaders": [
+       {
+        "name": "passingYards",
+        "shortDisplayName": "PASS",
+        "abbreviation": "PYDS",
+        "leaders": [
+         {
+          "displayValue": "15/25, 208 YDS, 2 INT",
+          "athlete": {
+           "displayName": "Shedeur Sanders"
+          },
+          "team": {
+           "id": "5"
+          }
+         }
+        ]
+       },
+       {
+        "name": "rushingYards",
+        "shortDisplayName": "RUSH",
+        "abbreviation": "RYDS",
+        "leaders": [
+         {
+          "displayValue": "18 CAR, 117 YDS, 1 TD",
+          "athlete": {
+           "displayName": "Cam Skattebo"
+          },
+          "team": {
+           "id": "19"
+          }
+         }
+        ]
+       },
+       {
+        "name": "receivingYards",
+        "shortDisplayName": "REC",
+        "abbreviation": "RECYDS",
+        "leaders": [
+         {
+          "displayValue": "7 REC, 114 YDS",
+          "athlete": {
+           "displayName": "Harold Fannin Jr."
+          },
+          "team": {
+           "id": "5"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "line": "Browns (8-6 season, 2-5 road) 13 @ Giants (8-5-1 season, 5-3 home) 21 · Final · Q1-Q4: 3-0, 7-0, 0-7, 3-14 · MetLife Stadium · CBS · Game leaders: CLE: Shedeur Sanders 15/25, 208 YDS, 2 INT PASS, Harold Fannin Jr. 7 REC, 114 YDS REC · NYG: Cam Skattebo 18 CAR, 117 YDS, 1 TD RUSH",
+   "leaders": {
+    "window": "Game",
+    "groups": [
+     {
+      "abbr": "CLE",
+      "items": [
+       {
+        "player": "Shedeur Sanders",
+        "value": "15/25, 208 YDS, 2 INT",
+        "cat": "PASS"
+       },
+       {
+        "player": "Harold Fannin Jr.",
+        "value": "7 REC, 114 YDS",
+        "cat": "REC"
+       }
+      ]
+     },
+     {
+      "abbr": "NYG",
+      "items": [
+       {
+        "player": "Cam Skattebo",
+        "value": "18 CAR, 117 YDS, 1 TD",
+        "cat": "RUSH"
+       }
+      ]
+     }
+    ],
+    "text": "Game leaders: CLE: Shedeur Sanders 15/25, 208 YDS, 2 INT PASS, Harold Fannin Jr. 7 REC, 114 YDS REC · NYG: Cam Skattebo 18 CAR, 117 YDS, 1 TD RUSH"
+   }
+  },
+  {
+   "label": "NFL",
+   "date": "20261220",
+   "event": {
+    "id": "401873133",
+    "competitions": [
+     {
+      "type": {},
+      "venue": {
+       "fullName": "Lambeau Field",
+       "indoor": false
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "id": "9",
+         "abbreviation": "GB",
+         "displayName": "Green Bay Packers",
+         "shortDisplayName": "Packers"
+        },
+        "score": "28",
+        "linescores": [
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 14,
+          "displayValue": "14"
+         },
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 14,
+          "displayValue": "14"
+         }
+        ],
+        "curatedRank": {
+         "current": 99
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "8-6"
+         },
+         {
+          "type": "home",
+          "summary": "4-3"
+         },
+         {
+          "type": "road",
+          "summary": "4-3"
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "id": "15",
+         "abbreviation": "MIA",
+         "displayName": "Miami Dolphins",
+         "shortDisplayName": "Dolphins"
+        },
+        "score": "7",
+        "linescores": [
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 7,
+          "displayValue": "7"
+         },
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 0,
+          "displayValue": "0"
+         }
+        ],
+        "curatedRank": {
+         "current": 99
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "1-13"
+         },
+         {
+          "type": "home",
+          "summary": "0-6"
+         },
+         {
+          "type": "road",
+          "summary": "1-7"
+         }
+        ]
+       }
+      ],
+      "notes": [],
+      "status": {
+       "displayClock": "0:00",
+       "period": 4,
+       "type": {
+        "state": "post",
+        "description": "Final"
+       }
+      },
+      "broadcasts": [
+       {
+        "names": [
+         "Fox"
+        ]
+       }
+      ],
+      "leaders": [
+       {
+        "name": "passingYards",
+        "shortDisplayName": "PASS",
+        "abbreviation": "PYDS",
+        "leaders": [
+         {
+          "displayValue": "21/31, 215 YDS, 2 TD",
+          "athlete": {
+           "displayName": "Jordan Love"
+          },
+          "team": {
+           "id": "9"
+          }
+         }
+        ]
+       },
+       {
+        "name": "rushingYards",
+        "shortDisplayName": "RUSH",
+        "abbreviation": "RYDS",
+        "leaders": [
+         {
+          "displayValue": "22 CAR, 82 YDS, 1 TD",
+          "athlete": {
+           "displayName": "Josh Jacobs"
+          },
+          "team": {
+           "id": "9"
+          }
+         }
+        ]
+       },
+       {
+        "name": "receivingYards",
+        "shortDisplayName": "REC",
+        "abbreviation": "RECYDS",
+        "leaders": [
+         {
+          "displayValue": "5 REC, 62 YDS",
+          "athlete": {
+           "displayName": "Savion Williams"
+          },
+          "team": {
+           "id": "9"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "line": "Dolphins (1-13 season, 1-7 road) 7 @ Packers (8-6 season, 4-3 home) 28 · Final · Q1-Q4: 0-0, 7-14, 0-0, 0-14 · Lambeau Field · Fox · Game leaders: GB: Jordan Love 21/31, 215 YDS, 2 TD PASS, Josh Jacobs 22 CAR, 82 YDS, 1 TD RUSH, Savion Williams 5 REC, 62 YDS REC",
+   "leaders": {
+    "window": "Game",
+    "groups": [
+     {
+      "abbr": "GB",
+      "items": [
+       {
+        "player": "Jordan Love",
+        "value": "21/31, 215 YDS, 2 TD",
+        "cat": "PASS"
+       },
+       {
+        "player": "Josh Jacobs",
+        "value": "22 CAR, 82 YDS, 1 TD",
+        "cat": "RUSH"
+       },
+       {
+        "player": "Savion Williams",
+        "value": "5 REC, 62 YDS",
+        "cat": "REC"
+       }
+      ]
+     }
+    ],
+    "text": "Game leaders: GB: Jordan Love 21/31, 215 YDS, 2 TD PASS, Josh Jacobs 22 CAR, 82 YDS, 1 TD RUSH, Savion Williams 5 REC, 62 YDS REC"
+   }
+  },
+  {
+   "label": "CFB",
+   "date": "20261219",
+   "event": {
+    "id": "401874298",
+    "competitions": [
+     {
+      "type": {},
+      "venue": {
+       "fullName": "Hard Rock Stadium",
+       "indoor": false
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "id": "2390",
+         "abbreviation": "MIA",
+         "displayName": "Miami Hurricanes",
+         "shortDisplayName": "Miami"
+        },
+        "score": "35",
+        "linescores": [
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 14,
+          "displayValue": "14"
+         },
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 6,
+          "displayValue": "6"
+         },
+         {
+          "value": 7,
+          "displayValue": "7"
+         },
+         {
+          "value": 8,
+          "displayValue": "8"
+         }
+        ],
+        "curatedRank": {
+         "current": 7
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "12-2"
+         },
+         {
+          "type": "home",
+          "summary": "8-0"
+         },
+         {
+          "type": "road",
+          "summary": "4-1"
+         },
+         {
+          "type": "vsconf",
+          "summary": "9-0"
+         }
+        ]
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "id": "2641",
+         "abbreviation": "TTU",
+         "displayName": "Texas Tech Red Raiders",
+         "shortDisplayName": "Texas Tech"
+        },
+        "score": "33",
+        "linescores": [
+         {
+          "value": 0,
+          "displayValue": "0"
+         },
+         {
+          "value": 3,
+          "displayValue": "3"
+         },
+         {
+          "value": 14,
+          "displayValue": "14"
+         },
+         {
+          "value": 3,
+          "displayValue": "3"
+         },
+         {
+          "value": 7,
+          "displayValue": "7"
+         },
+         {
+          "value": 6,
+          "displayValue": "6"
+         }
+        ],
+        "curatedRank": {
+         "current": 10
+        },
+        "records": [
+         {
+          "type": "total",
+          "summary": "11-3"
+         },
+         {
+          "type": "home",
+          "summary": "7-0"
+         },
+         {
+          "type": "road",
+          "summary": "4-2"
+         },
+         {
+          "type": "vsconf",
+          "summary": "8-1"
+         }
+        ]
+       }
+      ],
+      "notes": [
+       {
+        "type": "event",
+        "headline": "College Football Playoff First Round Game"
+       }
+      ],
+      "status": {
+       "displayClock": "0:00",
+       "period": 6,
+       "type": {
+        "state": "post",
+        "description": "Final"
+       }
+      },
+      "broadcasts": [
+       {
+        "names": [
+         "TNT"
+        ]
+       }
+      ],
+      "leaders": [
+       {
+        "name": "passingYards",
+        "shortDisplayName": "PASS",
+        "abbreviation": "PYDS",
+        "leaders": [
+         {
+          "displayValue": "41/52, 360 YDS, 2 TD",
+          "athlete": {
+           "displayName": "Darian Mensah"
+          },
+          "team": {
+           "id": "2390"
+          }
+         }
+        ]
+       },
+       {
+        "name": "rushingYards",
+        "shortDisplayName": "RUSH",
+        "abbreviation": "RYDS",
+        "leaders": [
+         {
+          "displayValue": "19 CAR, 69 YDS, 1 TD",
+          "athlete": {
+           "displayName": "Thomas Castellanos"
+          },
+          "team": {
+           "id": "2641"
+          }
+         }
+        ]
+       },
+       {
+        "name": "receivingYards",
+        "shortDisplayName": "REC",
+        "abbreviation": "RECYDS",
+        "leaders": [
+         {
+          "displayValue": "7 REC, 105 YDS",
+          "athlete": {
+           "displayName": "Kenny Johnson"
+          },
+          "team": {
+           "id": "2641"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "line": "#10 Texas Tech (11-3 season, 4-2 road, 8-1 conf) 33 @ #7 Miami (12-2 season, 8-0 home, 9-0 conf) 35 · Final · Q1-Q6: 0-0, 3-14, 14-0, 3-6, 7-7, 6-8 · Hard Rock Stadium · TNT · College Football Playoff First Round Game · Game leaders: TTU: Thomas Castellanos 19 CAR, 69 YDS, 1 TD RUSH, Kenny Johnson 7 REC, 105 YDS REC · MIA: Darian Mensah 41/52, 360 YDS, 2 TD PASS",
+   "leaders": {
+    "window": "Game",
+    "groups": [
+     {
+      "abbr": "TTU",
+      "items": [
+       {
+        "player": "Thomas Castellanos",
+        "value": "19 CAR, 69 YDS, 1 TD",
+        "cat": "RUSH"
+       },
+       {
+        "player": "Kenny Johnson",
+        "value": "7 REC, 105 YDS",
+        "cat": "REC"
+       }
+      ]
+     },
+     {
+      "abbr": "MIA",
+      "items": [
+       {
+        "player": "Darian Mensah",
+        "value": "41/52, 360 YDS, 2 TD",
+        "cat": "PASS"
+       }
+      ]
+     }
+    ],
+    "text": "Game leaders: TTU: Thomas Castellanos 19 CAR, 69 YDS, 1 TD RUSH, Kenny Johnson 7 REC, 105 YDS REC · MIA: Darian Mensah 41/52, 360 YDS, 2 TD PASS"
+   }
   }
  ]
 }

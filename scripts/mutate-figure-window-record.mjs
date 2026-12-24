@@ -41,7 +41,7 @@ const MUTANTS = [
   // ---- the prompt line must not move (game-line.js) ----
   M(GL, 'leaders joined with another separator', "renderLeaderGroups(leaderGroups).join(' · ')", "renderLeaderGroups(leaderGroups).join(' | ')"),
   M(GL, 'an item loses its category', "${it.player} ${it.value}${it.cat ? ' ' + it.cat : ''}`.trim();", '${it.player} ${it.value}`.trim();'),
-  M(GF, 'two categories per team instead of three', '(team.leaders || []).slice(0, 3)', '(team.leaders || []).slice(0, 2)'),
+  M(GF, 'two categories per team instead of three', 'own.slice(0, 3)', 'own.slice(0, 2)'),
   M(GL, 'Season and Game swapped', "window: state === 'pre' ? 'Season' : 'Game'", "window: state === 'pre' ? 'Game' : 'Season'"),
   M(GL, 'the leaders segment is not pushed into the line', '  if (leaders) parts.push(leaders.text);\n', ''),
   M(GL, 'the segment prefix changes', '`${leaders.window} leaders: ${', '`${leaders.window} leader: ${'),

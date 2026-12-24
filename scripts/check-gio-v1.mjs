@@ -264,6 +264,8 @@ const MUTATIONS = [
   ["M205 a red card names no side", [["redCards.push({ player, clock, ...sideOf(d) });", "redCards.push({ player, clock });"]], ['F9', 'F10', 'F11', 'F18'], 'game-facts'],
   ["M206 a card given during a shootout is dropped with the kicks", [["} else if (/red card/i.test(typeText)) {", "} else if (/red card/i.test(typeText) && !d?.shootout) {"]], ['F18'], 'game-facts'],
   ["M207 an entry naming neither team is given the away side", [[": [null, null];", ": ['away', away];"]], ['F11', 'F18'], 'game-facts'],
+  ["M219 the game's leader list is not read for a side with none of its own", [["(comp.leaders || []).slice(0, 3)", "[].slice(0, 3)"]], ['F9', 'F10'], 'game-facts'],
+  ["M220 the game's leaders are given to both sides", [["lg.leaders?.find(l => teamId && l.team?.id === teamId)", "lg.leaders?.[0]"]], ['F9'], 'game-facts'],
   // An NHL game asked for by its ESPN id (2026-12-24)
   ["M216 an ESPN id finds no NHL game again", [["    slateGame = slateJson.games.find(g => g.nhleGameId != null && resolveNhlTwins(g, date, nhlRows).espn.eventId === event);\n", ""]], ['R2c']],
   ["M217 a failed lookup of an ESPN id reads as not found", [["      return new Response(JSON.stringify({ ok: false, error: 'archive lookup failed', sport, date, event }), {\n        status: 502,", "      return new Response(JSON.stringify({ ok: false, error: 'game not found on slate', sport, date, event }), {\n        status: 404,"]], ['R2e']],
@@ -2228,9 +2230,12 @@ function wantLive(ev, family) {
   const board = { series: c.series?.summary || c.series?.type?.text || null, odds, indoor: typeof c.venue?.indoor === 'boolean' ? c.venue.indoor : null, broadcast: c.broadcasts?.[0]?.names?.[0] || null };
   const leaders = homeAway => {
     const t = c.competitors.find(x => x.homeAway === homeAway) || c.competitors[homeAway === 'home' ? 0 : 1];
-    const items = (t.leaders || []).slice(0, 3)
-      .filter(g => g.leaders?.[0]?.displayValue && g.leaders?.[0]?.athlete?.displayName)
-      .map(g => ({ category: g.shortDisplayName || g.abbreviation || null, player: g.leaders[0].athlete.displayName, displayValue: g.leaders[0].displayValue, window: state === 'pre' ? 'season' : (state ? 'game' : null) }));
+    // A side with no list of its own (football once play starts) takes the categories of the game's list that one of its players leads.
+    const own = (t.leaders || []).slice(0, 3).map(g => [g, g.leaders?.[0]]);
+    const ofGame = (c.leaders || []).slice(0, 3).map(g => [g, (g.leaders || []).filter(l => String(l.team?.id) === String(t.team.id))[0]]);
+    const items = (own.length ? own : ofGame)
+      .filter(([, top]) => top?.displayValue && top?.athlete?.displayName)
+      .map(([g, top]) => ({ category: g.shortDisplayName || g.abbreviation || null, player: top.athlete.displayName, displayValue: top.displayValue, window: state === 'pre' ? 'season' : (state ? 'game' : null) }));
     return items.length ? items : null;
   };
   return { status: Object.values(status).every(v => v === null) ? null : status, situation, scoring, scoreboard: Object.values(board).every(v => v === null) ? null : board, home: leaders('home'), away: leaders('away') };
