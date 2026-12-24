@@ -54,6 +54,8 @@ const SITUATION_WORDS = ['downDistanceText', 'down', 'distance', 'isRedZone', 'l
 // The scoreboard facts (CONTRACTS.md, "The scoreboard facts", 2026-12-23, step 2a): the groups that say where they came from, and each side's four.
 export const BOARD_GROUPS = ['scoreboard', 'team', 'probables'];
 export const SIDE_FACTS = ['shortName', 'rank', 'records', 'probable', 'teamLeaders'];
+// The side field of ESPN's summary (team statistics, 2026-12-24): present on an ordinary read, null with ESPN left out, so never part of "the same game".
+export const SUMMARY_SIDE_FACTS = ['statistics'];
 export const STATES = ['ok', 'empty', 'unavailable', 'not_applicable', 'not_attempted'];
 export const COVERED = ['epl', 'laliga', 'seriea', 'bundesliga', 'ligue1'];
 export const CONTROL = ['eflone', 'efltwo', 'efltrophy', 'facup'];
@@ -188,7 +190,7 @@ export function liveCoherent(g) {
 }
 
 // The competitors without the scoreboard's facts: what an ESPN-off read must still give as the ordinary read did. Its scoreboard is left out, so those five are null there and not here.
-const slateSides = (g) => JSON.stringify([g.competitors?.away, g.competitors?.home].map((s) => Object.fromEntries(Object.entries(s ?? {}).filter(([k]) => !SIDE_FACTS.includes(k)))));
+const slateSides = (g) => JSON.stringify([g.competitors?.away, g.competitors?.home].map((s) => Object.fromEntries(Object.entries(s ?? {}).filter(([k]) => !SIDE_FACTS.includes(k) && !SUMMARY_SIDE_FACTS.includes(k)))));
 
 export function unavailableCoherent(g) {
   const c = g?.context;
@@ -309,7 +311,8 @@ export function checkSwitch(game, ordinary, res) {
   c.switch_header_says_off = res.switchHeader === 'off';
   c.not_stored = res.cacheControl === 'no-store';
   c.summary_left_out = sources?.summary === 'unavailable';
-  c.no_group_from_espn_summary = groups !== null && Object.values(groups).every((x) => isObj(x) && x.source !== 'espn_summary' && x.citySource !== 'espn_summary');
+  c.no_group_from_espn_summary = groups !== null && Object.values(groups).every((x) => isObj(x) && x.source !== 'espn_summary' && x.citySource !== 'espn_summary')
+    && [g.competitors?.away, g.competitors?.home].every((s) => isObj(s) && SUMMARY_SIDE_FACTS.every((k) => s[k] === null));
   c.bsd_asked_and_answered = sources?.bsd === 'ok';
   c.city_is_bsds = typeof g.venue?.city === 'string' && g.venue.city.length > 0 && groups?.venue?.citySource === 'bsd';
   c.same_game_as_the_ordinary_read = isObj(ordinary) && g.id === ordinary.id && g.espnEventId === ordinary.espnEventId &&
@@ -534,6 +537,7 @@ function gioFor(game, mode, lineups = mode === 'stored' ? 'list' : mode === 'non
   };
   const side = (name, abbr, score) => ({
     name, abbr, score, linescores: null,
+    statistics: down ? null : [{ name: 'possessionPct', label: 'Possession', value: '55' }],
     shortName: board ? name : null, rank: null, records: board ? { total: '5-2-1', home: null, road: null, conference: null } : null, probable: null,
     teamLeaders: board ? [{ category: 'Goals', player: `${name} Scorer`, displayValue: '4', window: 'season' }] : null,
   });
@@ -607,6 +611,7 @@ function serve({ games = {}, answer, status = 200, switchMode = 'good' }) {
           boardGroupOk: [with_((x) => { x.provenance.groups.scoreboard = { state: 'ok', source: 'espn_scoreboard' }; }), hdr('no-store', true)],
           boardRound: [with_((x) => { x.context.round = 'Round of 16'; }), hdr('no-store', true)],
           boardNote: [with_((x) => { x.context.note = 'Cup Final'; }), hdr('no-store', true)],
+          statsStill: [with_((x) => { x.competitors.home.statistics = [{ name: 'possessionPct', label: 'Possession', value: '55' }]; }), hdr('no-store', true)],
           boardRank: [with_((x) => { x.competitors.away.rank = 3; }), hdr('no-store', true)],
           liveBlock: [with_((x) => { x.status = { detail: 'Full Time', clock: null, period: null }; }), hdr('no-store', true)],
           liveGroup: [with_((x) => { x.provenance.groups.status = { state: 'ok', source: 'espn_scoreboard' }; }), hdr('no-store', true)],
@@ -920,6 +925,7 @@ async function selfTest() {
       withSw('liveBlock', ['switched_read_exists', ...SW('no_scoreboard_fact_with_espn_off', 'live_facts_coherent')], 'single: a status served with the switch on'),
       withSw('liveGroup', ['switched_read_exists', ...SW('no_scoreboard_fact_with_espn_off', 'live_facts_coherent')], 'single: a status group ok with the switch on'),
       withSw('espnStill', ['switched_read_exists', ...SW('summary_left_out', 'no_group_from_espn_summary', 'city_is_bsds', 'no_scoreboard_fact_with_espn_off')], 'single: ESPN\'s summary still in the object though the header says the switch took'),
+      withSw('statsStill', ['switched_read_exists', ...SW('no_group_from_espn_summary')], 'single: a team figure of ESPN\'s summary served with the switch on'),
       withSw('bsdNotAsked', ['switched_read_exists', ...SW('bsd_asked_and_answered', 'city_is_bsds')], 'single: ESPN left out and BSD asked but not answered (its reason on the venue group): the fallback was not read'),
       withSw('otherGame', ['switched_read_exists', ...SW('same_game_as_the_ordinary_read')], 'single: a switched read of a game that is not the one the ordinary read gave'),
       withSw('otherIdentity', ['switched_read_exists', ...SW('same_game_as_the_ordinary_read')], 'single: a switched read whose BSD id is not the one the ordinary read gave'),

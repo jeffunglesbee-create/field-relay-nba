@@ -24,3 +24,18 @@
 - UNBLOCKS WHEN the fix is on `main` and the workflow is dispatched again, before 2026-12-25T05:00Z (after that the window holds no game until the
   2026-12-26 games are in it, i.e. from 2026-12-27 ET). Verify: `jq .ok outbox/v2-gio-soccer-live-verify-latest.json` prints `true`.
 - A run whose three days hold no game of the five leagues still fails. That is the check saying it read nothing, not a fault in the relay.
+
+## Second run, with the fix on main (owner: "Yes, push it and run the check again")
+- Pushed: b549b0bae (the fix and a merge of two result files other jobs added). Run 51655526005 FAILED: 46 of 49. The three refusals answered as designed.
+- Coverage: 15 covered slates, 2 GIOs of final games, 5 control slates, 1 control GIO, 1 switched read (espn:401879202) and 3 refused requests.
+- `switched_same_game_as_the_ordinary_read`: the check compared every side field outside its scoreboard list. `competitors.*.statistics` (step 6, 2026-12-24) comes
+  from ESPN's summary, so it is a list on the ordinary read and null with ESPN left out. The check was older than the field.
+- `switched_city_is_bsds`: the venue group said `bsd: "venue_unavailable"` (the event answered, its venue document did not). The same match gave `London` from BSD in
+  run 51241662509 on 2026-12-23, and `src/gio-bsd.js` has no commit since that run's result. One failed read is the evidence; a second run is the test of it.
+- `switched_read_exists` follows from the two above.
+
+## Second change
+- `SUMMARY_SIDE_FACTS = ['statistics']`: left out of the same-game comparison, and required null with ESPN left out (`no_group_from_espn_summary`).
+- The mock relay now serves the statistics. With that alone the self-test failed on `switched_same_game_as_the_ordinary_read`, as the run did; it passes with the change.
+- A case serves a team figure with the switch on and must go red. Two mutations added. 196 of 196 caught.
+- The switched read itself cannot be run from the sandbox (no secret).
