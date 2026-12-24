@@ -20,7 +20,7 @@
 //   node scripts/gate-sweep.mjs --run  [--workflow deploy.yml] [--worktree] [--only RE] [--skip RE] [--timeout SEC (default 2400)] [--allow-dirty] [--no-runner]
 //       --worktree sweeps a clean checkout of HEAD in a temporary git worktree and removes it: nothing a step (or a killed mutation harness) leaves behind reaches your tree
 //   node scripts/gate-sweep.mjs --self-test                               the parser, the classifier and the executor, on fixtures and on the real workflows
-//   node scripts/gate-sweep.mjs --mutate                                  breaks this file seventeen ways; each must turn --self-test red (Rule 90)
+//   node scripts/gate-sweep.mjs --mutate                                  breaks this file eighteen ways; each must turn --self-test red (Rule 90)
 // Exit: 0 every local step passed; 1 a local step failed; 2 harness error (parse, dirty tree, files left behind); 3 inconclusive (a timeout).
 // --run is SERIAL on purpose: mutation scripts edit src/ in place, and two at once corrupt each other (seen 2026-12-22: 17 false reds).
 import fs from 'node:fs'
@@ -283,6 +283,13 @@ export async function runLocal(rows, { cwd, timeoutSec = 2400, only = null, skip
   return { results, stoppedBecause: null }
 }
 
+// how much history the checkout has. A gate that reads history (merge-base, git log since a sha) is red in a shallow clone and green in a full one: on 2026-12-24 this tool
+// reported check-handoff-current red in a 333-commit sandbox clone (of 9,663), and the same gate passed in a fresh full clone and on the runner. Said at the top and beside every red.
+export function checkoutDepth(cwd) {
+  return { shallow: git(cwd, 'rev-parse', '--is-shallow-repository').trim() === 'true', commits: Number(git(cwd, 'rev-list', '--count', 'HEAD').trim()) }
+}
+export const depthNote = d => (d.shallow ? `SHALLOW checkout, ${d.commits} commits of history: a gate that reads history can be red here and green on a full clone; check a red there before calling it a defect` : `full history, ${d.commits} commits`)
+
 // a pristine checkout of HEAD to sweep in: nothing a step leaves behind, or a killed mutation harness leaves, reaches the working tree, and the working tree stays free to edit
 export function makeWorktree(cwd) {
   const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'gate-sweep-wt-')), dir = path.join(parent, path.basename(cwd)), baseline = new Set()  // named as the working tree is: scripts/absence-collapse-ratchet.sh refuses a checkout not called field-relay-nba (seen in the first --worktree run)
@@ -357,10 +364,10 @@ function printList(rows, wf, status, out) {
 
 // a local failure beside what the runner said about the same step in the same run: red in both is a real failure; red here and green there is a difference between the two
 // environments, which is the thing to look at (the runner's green is not proof: see continue-on-error and shallow checkouts)
-export function failureLines(results, status) {
+export function failureLines(results, status, depth = null) {
   return results.filter(x => x.status === 'fail' || x.status === 'advisory-fail').map(x => {
     const r = x.row, there = !status ? 'not asked (--runner)' : !status.byKey ? 'no run applies' : `${runnerStatusOf(r, status)}${r.advisory ? ', continue-on-error' : ''} in run ${status.runId}`
-    return `  LOCAL RED ${r.job}#${r.index} ${r.name.slice(0, 70)}  [runner: ${there}]`
+    return `  LOCAL RED ${r.job}#${r.index} ${r.name.slice(0, 70)}  [runner: ${there}]${depth && depth.shallow ? `  [SHALLOW checkout: ${depth.commits} commits]` : ''}`
   })
 }
 
@@ -390,6 +397,8 @@ async function main(argv) {
   const wantRun = has('--run'), wantRunner = has('--runner') || (wantRun && !has('--no-runner'))
   let status = null
   if (wantRunner) { try { status = resolveRunnerStatus(wf, rows, cwd, wfFile) } catch (e) { status = { note: `the runner's result could not be read: ${e.message}`, byKey: null } } }
+  const depth = checkoutDepth(cwd)
+  console.log(`CHECKOUT ${depthNote(depth)}`)
   printList(rows, wf, status, console.log)
   if (!wantRun) { runnerSummary(rows, status, console.log); return 0 }
   const only = val('--only', null), skip = val('--skip', null)
@@ -399,7 +408,7 @@ async function main(argv) {
   const n = s => results.filter(x => x.status === s).length, ran = results.filter(x => x.status !== 'not-selected').length, local = rows.filter(r => r.kind === 'local').length
   console.log(`LOCAL ran ${ran} of ${local}: passed ${n('pass')}, FAILED ${n('fail')}, advisory-failed ${n('advisory-fail')} (continue-on-error), timed out ${n('timeout')}, not selected ${n('not-selected')}, not reached ${local - results.length}`)
   runnerSummary(rows, status, console.log)
-  for (const l of failureLines(results, status)) console.log(l)
+  for (const l of failureLines(results, status, depth)) console.log(l)
   const verdict = stoppedBecause ? 2 : n('fail') ? 1 : n('timeout') || ran < local - n('not-selected') ? 3 : 0
   console.log(`VERDICT ${['PASS (every local step passed; runner-only steps are not part of this verdict)', 'FAIL', 'HARNESS ERROR', 'INCONCLUSIVE'][verdict]}`)
   return verdict
@@ -545,6 +554,15 @@ async function selfTest() {
     fs.unlinkSync(path.join(tmp, 'dirty.txt'))
     r = await exec([mk('a', 'echo a'), mk('b', 'echo b')], { only: /^j#0 b$/ })
     check('--only selects by label and the rest are counted as not selected', st(r) === 'not-selected,pass', st(r))
+    const shallowClone = fs.mkdtempSync(path.join(os.tmpdir(), 'gate-sweep-')), dFull = checkoutDepth(tmp)
+    try {
+      execFileSync('git', ['clone', '-q', '--depth', '1', `file://${tmp}`, path.join(shallowClone, 'c')], { stdio: 'ignore' })
+      const dShallow = checkoutDepth(path.join(shallowClone, 'c'))
+      check('a shallow clone is told apart from a full one, and the note says so beside a red', dShallow.shallow === true && dShallow.commits === 1 && dFull.shallow === false &&
+        /SHALLOW checkout, 1 commits/.test(depthNote(dShallow)) && /full history/.test(depthNote(dFull)) &&
+        /\[SHALLOW checkout: 1 commits\]/.test(failureLines([{ status: 'fail', row: mk('x', 'false') }], null, dShallow)[0]) && !/SHALLOW/.test(failureLines([{ status: 'fail', row: mk('x', 'false') }], null, dFull)[0]),
+        `shallow ${dShallow.shallow}/${dShallow.commits}, full ${dFull.shallow}/${dFull.commits}`)
+    } finally { fs.rmSync(shallowClone, { recursive: true, force: true }) }
     const lw = whereLeft([...Array(30).keys()].map(i => `!! src/.mutant-tree-ab/f${i}.js`).concat(['?? x.txt']))
     check('leftovers are reported by where they are: the count under each place, and the total', /30 entries under src\/\.mutant-tree-ab/.test(lw) && /x\.txt/.test(lw) && /31 entries in all/.test(lw), lw)
     // the worktree: a step that leaves a tree behind leaves it in the worktree, which is removed; the working tree is untouched
@@ -599,7 +617,7 @@ async function selfTest() {
   return failed ? 1 : 0
 }
 
-// ───────────────────────────── mutation: this file, broken seventeen ways ─────────────────────────────
+// ───────────────────────────── mutation: this file, broken eighteen ways ─────────────────────────────
 const MUTANTS = [
   ['secrets are not noticed', "else if (secrets.length) {", "else if (false) {"],
   ['the first step after the deploy reads as local', "step.index > deployIdx)", "step.index > deployIdx + 1)"],
@@ -616,6 +634,7 @@ const MUTANTS = [
   ['the worktree is left behind', "if (wt) dropWorktree(cwd, wt)", "if (false) dropWorktree(cwd, wt)"],
   ['a run ahead of HEAD is taken as the run for HEAD', "const behind = x => { try { git(cwd, 'merge-base', '--is-ancestor', x.head_sha, head); return true } catch { return false } }", "const behind = x => true"],
   ['a local failure is printed without the answer of the runner', "`${runnerStatusOf(r, status)}${r.advisory ? ', continue-on-error' : ''} in run ${status.runId}`", "'unknown'"],
+  ['a shallow checkout is reported as full history', "=== 'true', commits:", "!== 'true', commits:"],
   ['a dirty tree is accepted', "if (dirty0.size && !allowDirty) {", "if (false) {"],
   ['an older run is claimed to apply after a deployable file changed', "if (changed.length) return { note:", "if (false) return { note:"],
 ]

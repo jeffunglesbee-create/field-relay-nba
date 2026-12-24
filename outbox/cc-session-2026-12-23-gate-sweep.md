@@ -5,6 +5,11 @@ whose local sweep stopped at "211 of 236 scripts", the rest being post-deploy ch
 because it had skipped the chained steps.
 **Commits:** two above the base, neither touching `src/`, `wrangler.toml` or `workers/`, so neither deploys: the tool and its `guards.yml` wiring; this record with the CC-CMD it files and the HANDOFF entry.
 
+
+> **Correction 2026-12-24 (items 4 and the last sweep line below were wrong).** `deploy#169` was red because the sandbox clone is **shallow** (333 commits of 9,663), not because HANDOFF is broken: on a fresh full
+> clone the check passes (`gate-sweep --run --worktree --only 'deploy#169 '`: 1 of 1) and `05f5ed0` is an ancestor of main. The CC-CMD this session filed is corrected in place. What stands is smaller: the `deploy` job's
+> copy of the check runs at depth 1 and verifies nothing (the runner's own annotation says so). The tool now says when its checkout is shallow. Record: `outbox/cc-session-2026-12-24-handoff-current-retraction.md`.
+
 ## What it is
 
 `node scripts/gate-sweep.mjs --list | --run [--worktree] | --self-test | --mutate`. It reads a workflow with a strict reader (it refuses an anchor, a folded scalar, a matrix, a reusable-workflow job and any
@@ -32,8 +37,8 @@ A local failure is printed beside the runner's answer for the same step.
 - `--mutate`: **17 of 17 mutants caught**, each for the reason it was written. Three were wrong the first time and are fixed: the timeout check passed on a mutant that spared the children (they held the
   pipes for their whole sleep, so the step took 37 s and the process list was empty by then; the check now bounds the time); a mutant that made the self-test throw was counted as a catch (now
   `CRASHED`, not a catch); and a mutant anchor that also appeared in the table of mutants (anchors are now counted above the table, and must occur exactly once).
-- **First serial sweep in a clean worktree (`--run --worktree`, tool at an earlier state): 184 of 184 ran, 182 passed, 2 failed, 0 timed out, 43.2 minutes** (the `/cbbd` mutation step alone: 1,398.6 s). The two are items 2 and 4 below.
-- **Last serial sweep, of the tree pushed as `ca5f915c` (swept one rebase earlier; `git diff --stat` between the two trees is one file, the chore log `outbox/undeployed-src-2026-12-23T2328.log`), after the fixes: 184 of 184 ran, 183 passed, 1 failed (`deploy#169`, item 4; `[runner: success in run 51449990874]`), 0 timed out, 42.3 minutes.**
+- **First serial sweep in a clean worktree (`--run --worktree`, tool at an earlier state): 184 of 184 ran, 182 passed, 2 failed, 0 timed out, 43.2 minutes** (the `/cbbd` mutation step alone: 1,398.6 s). The two are items 2 and 4 below (item 4 turned out to be the shallow clone).
+- **Last serial sweep, of the tree pushed as `ca5f915c` (swept one rebase earlier; `git diff --stat` between the two trees is one file, the chore log `outbox/undeployed-src-2026-12-23T2328.log`), after the fixes: 184 of 184 ran, 183 passed, 1 failed (`deploy#169`: the shallow-clone artifact of item 4; `[runner: success in run 51449990874]`), 0 timed out, 42.3 minutes.**
   The 54 runner-only steps: **54 of 54 `success`** in run 51449990874 (at `a6a849c4`, behind HEAD; nothing under `src/**`, `wrangler.toml`, `workers/**` changed between it and HEAD). **16 of those 54 are
   `continue-on-error`: GitHub reports them success over a failure, so their success proves nothing**; the tool says so beside the count.
 
@@ -46,9 +51,10 @@ A local failure is printed beside the runner's answer for the same step.
    the working tree's own name; a self-test check and a mutant cover it.
 3. **With that fixed, `deploy#67` went red for a real reason: the tool's own self-test line `w.results[0]?.status === 'pass' && … (w.stoppedBecause || '')` was a new absence-collapse site (57 > baseline 56).**
    It would have turned the next src push's deploy red. Fixed by not collapsing; `bash scripts/absence-collapse-ratchet.sh` prints `ratchet OK`.
-4. **`deploy#169` "HANDOFF still describes this repository" fails on a full clone and is green on the runner. Pre-existing, not mine.** The check reads the first `**HEAD:**` line, which is the 2026-11-24 entry
-   (`eee533b → 05f5ed0`, a commit not on main), and the `deploy` job's one-commit checkout takes its BEYOND DEPTH branch, which warns and exits 0 (reproduced at depth 1 and 25). Filed with its probe block, tasks and
-   done condition: `docs/CC-CMD-2026-12-23-handoff-current-reads-a-stale-head.md`. HANDOFF already said the check was red on `origin/main`.
+4. **`deploy#169` "HANDOFF still describes this repository" was red here, and that was wrong to call a defect (corrected 2026-12-24).** The sandbox clone is shallow (333 of 9,663 commits), so
+   `git merge-base --is-ancestor 05f5ed0 HEAD` answered "no" for a commit that is an ancestor of main. In a fresh full clone the check passes and the sweep passes the step. What is true: the `deploy` job's copy
+   of the check runs at depth 1 and prints "Staleness was NOT verified this run" (runner annotation, run 51449990874), so it verifies nothing; `docs/CC-CMD-2026-12-23-handoff-current-reads-a-stale-head.md` is
+   corrected to say that and to put the one decision (it could block a deploy) to the owner.
 
 ## The screenshot's second problem
 

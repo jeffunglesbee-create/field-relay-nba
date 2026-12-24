@@ -1,5 +1,13 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-24 (owner: "Build the handoff cc-cod") — the CC-CMD's premise was a shallow clone: retracted; `gate-sweep` now says when its checkout is shallow
+
+**Session doc:** outbox/cc-session-2026-12-24-handoff-current-retraction.md
+
+- **Retracted:** `check-handoff-current` is NOT red on `origin/main`. The sandbox clone is shallow (333 of 9,663 commits); in a fresh full clone `05f5ed0` is an ancestor of main, the check exits 0 and the sweep passes `deploy#169`. The 2026-12-22 line ("red on `origin/main`") and the 2026-12-23 gate-sweep entry below said otherwise from the same shallow clone; both are corrected in the session docs, left as recorded here.
+- **What stands:** the `deploy` job's copy of the check runs at depth 1 and prints "Staleness was NOT verified this run" (annotation on run 51449990874). Making it real would let a stale HANDOFF block a deploy: options A and B in `docs/CC-CMD-2026-12-23-handoff-current-reads-a-stale-head.md`; the owner chose A ("No" to blocking), so the CC-CMD is CLOSED. Nothing in `check-handoff-current.mjs` or `deploy.yml` changed.
+- **Built:** `scripts/gate-sweep.mjs` prints `CHECKOUT SHALLOW checkout, N commits` first and `[SHALLOW checkout: N commits]` beside each `LOCAL RED`. 27 self-test checks, 18 of 18 mutants.
+
 ## SESSION CLOSE-OUT — 2026-12-23 (owner: "build the sweep classifier") — `scripts/gate-sweep.mjs` sorts a workflow's steps into local, runner-only (with the reason) and action
 
 **Session doc:** outbox/cc-session-2026-12-23-gate-sweep.md

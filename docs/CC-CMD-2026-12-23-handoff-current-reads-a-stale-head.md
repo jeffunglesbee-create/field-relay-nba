@@ -1,46 +1,54 @@
-# Claude Code Command — check-handoff-current reads a 29-day-old HEAD line, and is blind on the runner
+# Claude Code Command — check-handoff-current verifies nothing in the deploy job (the first version of this document was wrong)
 
-**Date:** 2026-12-23
+**Date:** 2026-12-23, corrected 2026-12-24
 **Repo:** field-relay-nba
 **Branch:** main — commit directly, no feature branch, no PR
-**Type:** B (correctness) — a gate that cannot see the thing it guards
-**Status:** NOT STARTED — filed by the session that found it (`outbox/cc-session-2026-12-23-gate-sweep.md`), not dispatched.
+**Type:** B (correctness) — a gate that cannot see what it guards, in one of its two copies
+**Status:** CLOSED 2026-12-24, option A (leave it). Premise refuted; the owner answered "No" to making the deploy job's copy blocking. Nothing in `scripts/check-handoff-current.mjs` or `deploy.yml` was changed, and none is owed.
+Session docs: `outbox/cc-session-2026-12-23-gate-sweep.md` (filed it), `outbox/cc-session-2026-12-24-handoff-current-retraction.md` (refuted it).
 
 **Rule 47:** untouched. No relay code; this is HANDOFF and CI hygiene.
 
-## What was measured (Rule 73: 2026-12-23, `scripts/gate-sweep.mjs --run --worktree`, a full clone, HEAD `de4d7b86`)
+## Retraction (Rule 100: a premise was published before one command had tried to refute it)
 
-1. `deploy.yml` step 169, "HANDOFF still describes this repository" (`node scripts/check-handoff-current.mjs --self-test && node scripts/check-handoff-current.mjs`),
-   **fails on a full clone**: `05f5ed0 is a known commit but not in this history — it was rebased away.`
-2. The same step is `success` on the runner in run 51412434805 (at `8efb339d`) and run 51449990874 (at `a6a849c4`).
-3. Why: `newestHead()` returns the FIRST `**HEAD:** \`a\` → \`b\`` line in HANDOFF.md, and that is the 2026-11-24 close-out (HANDOFF.md line 1605, `eee533b → 05f5ed0`).
-   Every entry since writes no such line, so the check has been reading a 29-day-old pair. The `deploy` job's checkout (`deploy.yml` line 28) has no `with:`, so its depth is the default 1
-   (the `verify` job's checkout, line 2822, carries `fetch-depth: 200`, and the check's own header comment still says 25); `05f5ed0` is outside a one-commit checkout, so the check takes its
-   BEYOND DEPTH branch. Reproduced with `git clone --depth 1 file://<this repo>` (and with `--depth 25`): `node scripts/check-handoff-current.mjs` printed
-   `Staleness was NOT verified this run` and **exited 0**. The runner's checkout depth was read from the workflow file, not from a log (logs are not readable from the sandbox).
-4. `git merge-base --is-ancestor 05f5ed0 origin/main` — not an ancestor (exit 1). The commit exists nowhere on main.
+As filed on 2026-12-23 this document said `check-handoff-current` "fails on a full clone": `05f5ed0` "is a known commit but not in this history — it was rebased away", "the commit exists
+nowhere on main". **That was a reading of a shallow sandbox clone**: `git rev-parse --is-shallow-repository` is `true` there and `git rev-list --count HEAD` is 333, of 9,663 in the real history. A shallow
+clone cannot tell a rebased-away commit from one that is simply further back, and `git merge-base --is-ancestor` answers "no" for both. The same wrong reading is in the HANDOFF line of 2026-12-22
+("`check-handoff-current` is red on `origin/main`"), in the session doc named above, and in the 2026-12-23 HANDOFF entry. Measured 2026-12-24, with the command beside each:
 
-So the gate has been a warning that passes, on a line nobody has maintained for a month. HANDOFF.md itself records it (the 2026-12-22 entry: "`check-handoff-current` is red on `origin/main`").
+| claim as filed | one command | result |
+|---|---|---|
+| `05f5ed0` is not on main | fresh `git clone https://github.com/jeffunglesbee-create/field-relay-nba.git`, then `git merge-base --is-ancestor 05f5ed0 HEAD` | **ancestor** (full clone: 9,663 commits, shallow=false; 2,513 commits since it) |
+| the check is red on a full clone | `node scripts/check-handoff-current.mjs` in that clone | **exit 0**, both assertions PASS |
+| the sweep's `deploy#169` is a real red | `node scripts/gate-sweep.mjs --run --worktree --only 'deploy#169 '` in that clone | **passed 1 of 1** |
+| the guards copy (full clone, `fetch-depth: 0`) is red | step 88 of run 51449990382 | `success`; the job's annotations hold no check warning |
+| most shas HANDOFF names are orphans (432 of 495, measured in the shallow clone) | the same count on the full clone, arrow-form lines | **86 of 87 `to` shas are ancestors**, 1 unknown |
+
+## What stands (measured, 2026-12-24)
+
+1. **The `deploy` job's copy verifies nothing.** Its checkout (`deploy.yml` line 28) has no `with:`, so its depth is 1. The runner said so itself: run 51449990874's deploy job
+   (`gh api repos/jeffunglesbee-create/field-relay-nba/check-runs/158988753169/annotations`) carries `HANDOFF's HEAD 05f5ed0 is outside this checkout (1 commits) … Staleness was NOT verified this run.`
+   The step is green and tests nothing. (The `verify` job's checkout, line 2822, has `fetch-depth: 200` and no HANDOFF step; the check's header still says the deploy checkout is 25 deep.)
+2. **The guards copy is the real one**: `guards.yml` checks out with `fetch-depth: 0` and runs the check on every push that does not touch `src/**`, `wrangler.toml` or `workers/**`. Every session ends with a docs
+   or outbox push, so the staleness test still runs about as often as work lands; a day of `src/`-only pushes is the only gap.
+3. **The arrow form is dead.** The check reads the first `**HEAD:** \`a\` → \`b\`` line; the newest is the 2026-11-24 entry (87 arrow lines in 307 entries). Of the newest 12 entries, 11 carry no HEAD line and 1 carries
+   a prose one ("see the commit that carries this entry"). It does not change a verdict (staleness is measured by dates, against the newest close-out), but "HANDOFF names a HEAD" is satisfied by a line no entry maintains.
+
+## The decision (the owner's, and the reason it is not made here)
+
+Making the deploy copy real means `fetch-depth: 0` on the deploy checkout (a fresh full clone took 5.8 s here, so the cost is seconds). Then a HANDOFF whose newest close-out is more than one day older than a work
+commit turns that step red, and since 2026-12-15 (`docs/CC-CMD-2026-12-15-deploy-gates-report-all-reds.md`) the deploy step carries no `if` and is skipped once any gate above it is red: **a stale HANDOFF would block a
+production deploy.** Whether a document may block a deploy is policy, so this is not built on the session's say-so.
+
+- **A. Leave it (recommended; CHOSEN by the owner 2026-12-24, "No" to B).** The guards copy already covers it on a full clone; the deploy copy stays a warning. Cost: none. Close this CC-CMD.
+- **B. Make it real and blocking.** `fetch-depth: 0` on the `deploy` job's checkout; mutate first (Rule 90): a HANDOFF whose newest close-out is two days before a work commit must turn the deploy copy red.
+  Done condition: the next deploy run's step "HANDOFF still describes this repository" is `success` with no `::warning::` annotation in `check-runs/<job id>/annotations`.
+- **C. Make it real and not blocking.** A step that cannot block is the warning that already exists; not offered.
 
 ## Probe block (run first; the spec is whatever these print at HEAD)
 
 ```
-git log --oneline -3
-grep -n '^\*\*HEAD:\*\*' HANDOFF.md | head -3
-node scripts/check-handoff-current.mjs; echo "exit $?"
-git clone -q --depth 1 file://$PWD /tmp/shallow && (cd /tmp/shallow && node scripts/check-handoff-current.mjs; echo "exit $?")
+git rev-parse --is-shallow-repository; git rev-list --count HEAD      # a shallow answer here makes every history gate unreliable
+git clone -q https://github.com/jeffunglesbee-create/field-relay-nba.git /tmp/full && cd /tmp/full && node scripts/check-handoff-current.mjs; echo "exit $?"
+gh api repos/jeffunglesbee-create/field-relay-nba/check-runs/<deploy job id>/annotations --jq '.[].message'   # the deploy copy's own words
 ```
-
-## Tasks
-
-1. Make the check read the entry that is actually newest, not the first line that happens to match: the newest `## SESSION` entry must carry a `**HEAD:**` line, or the check fails and says which
-   entry has none. Mutate it first (Rule 90): a HANDOFF whose top entry has no HEAD line must turn it red.
-2. Decide what a BEYOND DEPTH result is: a pass with a warning is what let this sit for a month. Either raise `fetch-depth` far enough that a fresh HEAD line is always inside it, or make
-   BEYOND DEPTH fail when the named sha is older than the grace period (the check has the date).
-3. Re-point HANDOFF at a real commit (add the `**HEAD:**` line to the current top entry), in the same commit as the check.
-
-## Done condition (Rule 89: an artifact)
-
-- `node scripts/gate-sweep.mjs --run --worktree --only 'deploy#169 '` prints `passed 1` and `LOCAL RED` for nothing, and
-- the same command against a copy whose top HANDOFF entry has its HEAD line removed prints `FAILED 1`, and
-- the next `deploy.yml` run's step "HANDOFF still describes this repository" is `success` with no `::warning::` line (read the job's step conclusions with `gh api repos/{owner}/{repo}/actions/runs/{id}/jobs`).
