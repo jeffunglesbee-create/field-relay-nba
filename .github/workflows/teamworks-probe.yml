@@ -8,6 +8,12 @@ name: Teamworks API discovery probe
 on:
   workflow_dispatch:
     inputs:
+      crawl:
+        description: 'Optional: site origin to crawl via robots.txt and sitemaps for API, developer, integration and tracking pages.'
+        required: false
+      hosts:
+        description: 'Optional: comma-separated hostnames for discovery mode, replacing the default list.'
+        required: false
       grep:
         description: 'Optional regex: peek mode also prints up to 40 matches of it with context from each body.'
         required: false
@@ -31,6 +37,8 @@ jobs:
         env:
           PROBE_URLS: ${{ inputs.urls }}
           PROBE_GREP: ${{ inputs.grep }}
+          PROBE_CRAWL: ${{ inputs.crawl }}
+          PROBE_HOSTS: ${{ inputs.hosts }}
         run: node scripts/teamworks-probe.mjs | tee teamworks-probe.log
       - uses: actions/upload-artifact@v4
         with:

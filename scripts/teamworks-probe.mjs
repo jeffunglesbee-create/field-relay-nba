@@ -3,7 +3,7 @@
 // It prints raw facts (status, final URL, title, links, keyword counts) rather than asserting a result; the verdict is read from the output.
 // Coverage is printed in the output itself: hosts tried, hosts that answered, pages fetched, spec paths tried.
 const UA = 'Mozilla/5.0 (compatible; field-probe/1.0)'
-const HOSTS = ['www.teamworks.com', 'teamworks.com', 'developer.teamworks.com', 'developers.teamworks.com', 'docs.teamworks.com', 'api.teamworks.com',
+const HOSTS = process.env.PROBE_HOSTS ? process.env.PROBE_HOSTS.split(',').map(x => x.trim()).filter(Boolean) : ['www.teamworks.com', 'teamworks.com', 'developer.teamworks.com', 'developers.teamworks.com', 'docs.teamworks.com', 'api.teamworks.com',
   'www.sportlogiq.com', 'sportlogiq.com', 'docs.sportlogiq.com', 'api.sportlogiq.com']
 const SPEC_PATHS = ['/openapi.json', '/swagger.json', '/api-docs', '/docs', '/developers']
 const LINK_RE = /api|developer|docs?\b|swagger|openapi|integrat|partner|tracking|data[- ]?feed/i
@@ -21,6 +21,23 @@ const title = b => (b.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1]?.repla
 const text = b => b.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]+>/g, ' ').replace(/\s+/g, ' ')
 const links = (b, base) => { const out = new Set(); for (const m of b.matchAll(/<a\s[^>]*href=["']([^"'#]+)["'][^>]*>([\s\S]*?)<\/a>/gi)) { try { const u = new URL(m[1], base).toString(); if (LINK_RE.test(u) || LINK_RE.test(text(m[2]).slice(0, 60))) out.add(u) } catch {} } return [...out] }
 const kw = b => { const m = text(b).match(KEY_RE) || []; const c = {}; for (const w of m) c[w.toLowerCase()] = (c[w.toLowerCase()] || 0) + 1; return c }
+// CRAWL MODE: PROBE_CRAWL=https://site reads robots.txt and the sitemap(s), picks URLs that look like API, developer, integration or tracking pages, fetches up to 25 and reports title, status and keyword counts. Same site, unauthenticated GETs only.
+if (process.env.PROBE_CRAWL) {
+  const base = new URL(process.env.PROBE_CRAWL), found = new Set(), notes = []
+  const robots = await get(new URL('/robots.txt', base).toString()); const maps = new Set()
+  if (robots.ok && robots.status < 400) for (const m of robots.body.matchAll(/^sitemap:\s*(\S+)/gim)) maps.add(m[1]); notes.push({ robots: robots.ok ? robots.status : robots.error, sitemapsListed: maps.size })
+  if (!maps.size) maps.add(new URL('/sitemap.xml', base).toString())
+  const queue = [...maps]; let read = 0
+  while (queue.length && read < 12) { const u = queue.shift(); const r = await get(u); read++; notes.push({ sitemap: u, status: r.ok ? r.status : r.error, bytes: r.ok ? r.body.length : 0 }); if (!r.ok || r.status >= 400) continue
+    for (const m of r.body.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)) { const loc = m[1]; if (/\.xml(\.gz)?$/i.test(loc) || /sitemap/i.test(loc) && /\.xml/i.test(loc)) { if (queue.length + read < 40) queue.push(loc) } else found.add(loc) } }
+  const all = [...found], pick = all.filter(u => /api|developer|integrat|docs?\b|coordinat|tracking|positional|catapult|sportlogiq|intelligence|data[-/]|partner/i.test(u))
+  const pages = []
+  for (const u of pick.slice(0, 25)) { const r = await get(u); pages.push(r.ok ? { url: u, status: r.status, finalUrl: r.url === u ? undefined : r.url, title: title(r.body), keywords: kw(r.body) } : { url: u, error: r.error }) }
+  console.log('=== teamworks-probe result ===')
+  console.log(JSON.stringify({ ranAt: new Date().toISOString(), coverage: `crawl ${base.origin}: sitemap files read ${read}, URLs in sitemaps ${all.length}, URLs matching api/developer/integration/tracking terms ${pick.length}, fetched ${pages.length}`, notes, allUrlSample: all.slice(0, 15), matched: pick, pages }, null, 1))
+  console.log('=== end ===')
+  process.exit(0)
+}
 // PEEK MODE: PROBE_URLS=a,b prints status, selected headers, the first 3000 characters of each body and every link found. Unauthenticated GETs of public URLs only.
 if (process.env.PROBE_URLS) {
   const out = []
