@@ -6,6 +6,7 @@
 
 - **Cause:** ESPN lists an in-play or finished football game's leaders on the game, not the team.
 - **Limit:** one player per category, so a side that leads none still has none (7 of 17 finals sampled).
+- **Status:** verified live. Run 51682125098 deployed it; 24 of 24 NFL sides on 12-20 equal ESPN.
 
 ## SESSION — 2026-12-24 (owner: "Yes, dispatch it") — the ESPN-off soccer check failed without reading a game; its 8-read limit is removed
 

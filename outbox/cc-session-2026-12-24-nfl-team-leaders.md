@@ -7,4 +7,4 @@
 - Tests: three real finished games added to `scripts/fixtures/game-line-variants-golden.json` (their trim had dropped the game-level list), expected lines written by a second reader; both checks failed on them before the fix. Line breaks 52 of 52 caught, route breaks 220 of 220.
 - Consequence: the figure-window record now gets a `Game` window for in-play and final football briefs.
 - Seen, not changed: the cron's `matchupNote` (`src/index.js`) reads only the competitor lists, so a finished football game's note has no leader; a two-overtime college game is labelled `Q1-Q6` in the line.
-- Not yet verified on the deployed relay.
+- Deployed (run 51682125098, success). Read live the same evening: the 12 NFL finals of 12-20, 24 of 24 sides equal to ESPN's game-level list by team id (4 sides led no category and serve null); one college final (401874298) served both sides.
