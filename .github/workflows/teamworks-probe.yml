@@ -23,6 +23,9 @@ on:
       urls:
         description: 'Optional: comma-separated public URLs to peek at (status, headers, first 3000 characters, links). Empty runs the host discovery.'
         required: false
+      fetch_binary:
+        description: 'Optional: one public URL to download as raw bytes (e.g. a PDF this script cannot read as text) and upload as an artifact, unread.'
+        required: false
 
 permissions:
   contents: read
@@ -43,8 +46,15 @@ jobs:
           PROBE_TEXT: ${{ inputs.text }}
           PROBE_CRAWL: ${{ inputs.crawl }}
           PROBE_HOSTS: ${{ inputs.hosts }}
+          PROBE_FETCH_BINARY: ${{ inputs.fetch_binary }}
         run: node scripts/teamworks-probe.mjs | tee teamworks-probe.log
       - uses: actions/upload-artifact@v4
         with:
           name: teamworks-probe
           path: teamworks-probe.log
+      - uses: actions/upload-artifact@v4
+        if: inputs.fetch_binary != ''
+        with:
+          name: teamworks-probe-binary
+          path: fetched-binary.bin
+          if-no-files-found: ignore
