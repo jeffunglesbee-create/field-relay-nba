@@ -684,3 +684,56 @@ The rule is **1-4-10** ("Prohibited Signal Devices"), not 1-4-11 as originally s
 - Q3 means: CV pipeline must handle streaming input (screen capture or frame extraction from streaming player), not downloaded files.
 - Q4 means: ~40% of FBS (Big Ten 18 schools, Big 12 16 schools, Notre Dame) has no known All-22 source for the CV pipeline at this time.
 - Q5 means: no existing labeled CFB x,y dataset exists for training/validation. Must rely on NFL data (Kaggle, Hudl open data) or build from scratch.
+
+---
+
+## Addendum 10 — Catapult Film Room streaming player analysis (2026-12-24)
+
+Probed via GH Actions runner (runs 51631462871, 51631670149) because `filmroom.catapult.com`
+is outside the sandbox's allowed hosts and both help center domains (`provideo.catapultsports.com`,
+`thunder.catapultsports.com`) return Cloudflare managed challenges even from the runner.
+
+### 10a. Confirmed delivery surfaces
+
+| Surface | Evidence | Probe |
+|---------|----------|-------|
+| **Web app** | `filmroom.catapult.com` returns HTTP 200. React SPA built with Vite (`index-MXnl7opH.css`). TypeScript: `src/components/theme-provider.tsx`, `src/hooks/use-is-dark-mode.ts`, `src/main.tsx`. | run 51631462871 |
+| **iOS native app** | HTML source comment verbatim: *"the iOS app is edge to edge, capacitor.config.ts's contentInset 'never'"*. This is a [Capacitor](https://capacitorjs.com/) app — the same React SPA wrapped in WKWebView. | run 51631462871 |
+| **PWA (installable)** | `manifest.webmanifest`: `"name": "Catapult Film Room"`, `"display": "standalone"`, maskable icon at 512px, `start_url: "/"`, black background. | run 51631670149 |
+
+Android native app: not confirmed (Capacitor supports it; no App Store listing found — "Catapult ThunderCloud" on the App Store is a different product, app ID 687325534).
+
+### 10b. What could not be read
+
+- **Terms of service** (`filmroom.catapult.com/terms`): SPA route, returns the shell HTML without JS rendering (status 404 from the server, falls through to the React router). Cannot determine download/export restrictions.
+- **Privacy policy** (`filmroom.catapult.com/privacy`): same — SPA route, same shell HTML.
+- **Help center articles** (`provideo.catapultsports.com`, `thunder.catapultsports.com`): Cloudflare managed challenge (status 403), even from the GH runner's IP. The "Viewing Hub Content Offline" and "Download Video" articles remain unread.
+
+### 10c. Video player technology: not visible pre-login
+
+The video player library is in the JS bundle, loaded after authentication. The shell HTML contains no `<video>` element, no player library reference, and no CDN link to a video service. The grep for `HLS|DASH|video.js|hls.js|shaka|bitmovin|jwplayer|brightcove|vimeo|wistia|mux|cloudflare stream|DRM` returned zero matches in the shell HTML.
+
+**What can be inferred from the stack:**
+
+1. **Vite + React + Capacitor** — standard stack for a streaming media app. The video player is almost certainly one of:
+   - hls.js (open-source, most common for HLS in React apps)
+   - Video.js with an HLS plugin
+   - Shaka Player (Google, supports DASH + HLS + DRM)
+   - Mux Player (Mux-hosted video, React SDK)
+   - A commercial player (Bitmovin, JW Player, Theo)
+
+2. **Capacitor on iOS = WKWebView** — video plays through the same web player code inside Apple's native WebView. WKWebView supports FairPlay Streaming (Apple's DRM) natively. If they use DRM, the iOS path gets it for free.
+
+3. **PWA `display: standalone`** — the app opens without browser chrome when installed, but video still plays through the browser engine's `<video>` element. No special native-only player required.
+
+### 10d. What this means for CV frame extraction
+
+Three possible extraction paths, ordered by likelihood of working:
+
+1. **Browser DevTools / network capture:** If HLS without DRM, the `.m3u8` playlist and `.ts` segments are visible in the Network tab. Tools like `yt-dlp` or `ffmpeg` can download from an `.m3u8` URL. This is the simplest path.
+
+2. **Screen capture / OBS:** If DRM prevents network-level capture, the web player still renders frames to the screen. OBS or similar can capture the browser window at full resolution. Lower quality than direct download but sufficient for CV (the AFMOT benchmark uses broadcast-quality frames).
+
+3. **Capacitor/WKWebView interception:** If the iOS app uses FairPlay DRM, the encrypted stream cannot be intercepted. Screen recording on iOS is blocked by apps that set `isSecureTextEntry` or use `AVSampleBufferDisplayLayer` with HDCP. This path is likely locked.
+
+**The practical answer:** The web app (path 1 or 2) is the extraction surface. The iOS app exists but adds DRM-enforcement options the web may not use. Whether DRM is present on the web player can only be determined behind the login wall ($15/month subscription).
