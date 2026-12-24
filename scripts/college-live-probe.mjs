@@ -9,6 +9,7 @@ const PAIRS = (process.env.PAIRS ? process.env.PAIRS : 'Stanford:Oregon State,Li
 const CFBD = process.env.CFBD_ORIGIN ? process.env.CFBD_ORIGIN : 'https://api.collegefootballdata.com'
 const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/football/college-football'
 const age = t => { const ms = Date.parse(t); return Number.isFinite(ms) ? `${Math.round((Date.now() - ms) / 1000)}s ago` : 'no timestamp' }
+const sides = texts => { const rush = texts.filter(t => /\brush\b/i.test(t)); const pass = texts.filter(t => /\bpass\b/i.test(t)); const side = l => l.filter(t => /\b(left|right|middle)\b/i.test(t)).length; return `runs with a side ${side(rush)}/${rush.length}, passes with a side ${side(pass)}/${pass.length}, passes with short or deep ${pass.filter(t => /\b(short|deep)\b/i.test(t)).length}/${pass.length}` }
 async function get(url, auth) {
   try { const r = await fetch(url, { headers: auth ? { authorization: `Bearer ${KEY}`, accept: 'application/json' } : { accept: 'application/json' }, signal: AbortSignal.timeout(20000) }); const body = await r.text(); let json = null; try { json = JSON.parse(body) } catch { json = null }; return { status: r.status, json } }
   catch (e) { return { status: `error ${e.name}`, json: null } }
@@ -31,6 +32,7 @@ for (const ev of found) {
     const drives = s.json.drives ? [...(s.json.drives.previous ? s.json.drives.previous : []), ...(s.json.drives.current ? [s.json.drives.current] : [])] : []
     const plays = [...new Map(drives.flatMap(d => Array.isArray(d.plays) ? d.plays : []).map(p => [p.id, p])).values()]
     say(`ESPN ${s.status} plays=${plays.length} fields: ${filled(plays)}`)
+    say(`ESPN text: ${sides(plays.map(p => String(p.text)))}`)
     for (const p of plays.slice(-3)) say(`ESPN last: Q${p.period?.number} ${p.clock?.displayValue} (${age(p.wallclock)}) ${p.text}`)
     for (const t of (s.json.boxscore && Array.isArray(s.json.boxscore.players) ? s.json.boxscore.players : [])) {
       const athletes = t.statistics.flatMap(x => Array.isArray(x.athletes) ? x.athletes : [])
@@ -47,9 +49,14 @@ for (const ev of found) {
   if (lp) {
     const newest = [...lp].sort((a, b) => Date.parse(a.wallClock) - Date.parse(b.wallClock)).at(-1)
     say(`CFBD /live/plays ${live.status} status=${live.json.status} period=${live.json.period} clock=${live.json.clock} drives=${live.json.drives.length} plays=${lp.length} newest=Q${newest?.period} ${newest?.clock} (${age(newest?.wallClock)})`)
-    say(`CFBD live play fields: ${filled(lp)}`)
+    say(`CFBD live text: ${sides(lp.map(p => String(p.playText)))}`)
   } else say(`CFBD /live/plays ${live.status} not read: ${JSON.stringify(live.json).slice(0, 200)}`)
-  for (const path of [`/passing/plays?year=${year}&gameId=${ev.id}`, `/rushing/plays?gameId=${ev.id}`, `/plays/stats?gameId=${ev.id}`]) {
+  const row = Array.isArray(g.json) ? g.json[0] : null
+  for (const [label, team] of row ? [['home', row.homeTeam], ['away', row.awayTeam]] : []) {
+    const d = await get(`${CFBD}/passing/plays?year=${year}&seasonType=postseason&team=${encodeURIComponent(team)}`, true)
+    say(`CFBD /passing/plays ${label} ${d.status} season rows=${Array.isArray(d.json) ? `${d.json.length}, this game=${d.json.filter(x => String(x.gameId) === String(ev.id)).length}` : 'not read'}`)
+  }
+  for (const path of [`/rushing/plays?gameId=${ev.id}`, `/plays/stats?gameId=${ev.id}`]) {
     const d = await get(`${CFBD}${path}`, true)
     const list = Array.isArray(d.json) ? d.json : null
     say(`CFBD ${path.split('?')[0]} ${d.status} rows=${list ? list.length : `not read: ${JSON.stringify(d.json).slice(0, 200)}`}${list && list.length ? ` fields: ${filled(list)}` : ''}`)
