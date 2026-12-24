@@ -52,4 +52,12 @@ for (const path of [`/games?${q({ id: GAME })}`, `/roster?${q({ team: TEAM, year
   if (path.startsWith('/roster') && Array.isArray(r.json)) say(`CALL ${path} players with a position=${r.json.filter(x => x.position).length}, with a jersey=${r.json.filter(x => x.jersey !== null && x.jersey !== undefined).length}`)
   if (path.startsWith('/plays/stats') && Array.isArray(r.json)) say(`CALL ${path} distinct athletes=${new Set(r.json.map(x => x.athleteId)).size}, stat types=${JSON.stringify([...new Set(r.json.map(x => x.statType))])}`)
 }
+// 3. per-play detail: how many of this game's rows fill each field, and the value set of short label fields
+for (const path of [`/passing/plays?${q({ gameId: GAME })}`, `/rushing/plays?${q({ gameId: GAME })}`]) {
+  const r = await get(path, true)
+  if (!Array.isArray(r.json)) { say(`DETAIL ${path} -> ${r.status} json=${r.json !== null} rows=not-a-list`); continue }
+  const fields = [...new Set(r.json.flatMap(x => Object.keys(x)))]
+  say(`DETAIL ${path} -> ${r.status} rows=${r.json.length} filled=${fields.map(f => `${f}:${r.json.filter(x => x[f] !== null && x[f] !== undefined && x[f] !== '').length}`).join(' ')}`)
+  for (const f of fields) { const v = [...new Set(r.json.map(x => x[f]).filter(x => typeof x === 'string' && x.length <= 16))]; if (v.length >= 1 && v.length <= 8 && /depth|direction|location|gap|side|type|formation|result/i.test(f)) say(`DETAIL ${path.split('?')[0]} ${f} values=${JSON.stringify(v)}`) }
+}
 say('DONE')
