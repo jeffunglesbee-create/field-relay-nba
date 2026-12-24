@@ -831,8 +831,100 @@ Film Room subscription ($15/month)
       → x,y tracking data in yards
 ```
 
-**Open questions:**
-1. Film Room Terms of Service — derivative works / data extraction clause?
-2. Does `angleId` include overhead / endzone angle? (CV accuracy depends on camera position)
-3. Stream resolution and frame rate?
-4. Is the `.m3u8` playlist URL stable or tokenized per session?
+**Open questions (resolved in Addendum 12):**
+1. ~~Film Room Terms of Service~~ — answered below
+2. Does `angleId` include overhead / endzone angle? — UNRESOLVED (requires subscription)
+3. Stream resolution and frame rate? — UNRESOLVED (requires subscription)
+4. Is the `.m3u8` playlist URL stable or tokenized per session? — UNRESOLVED (requires subscription)
+
+## Addendum 12: Film Room Terms of Service (secondhand, 2026-12-24)
+
+Source: Alex Dunlap's close reading of the Film Room terms ([X post](https://x.com/AlexDunlapNFL/status/2120271618215739668)). Not the terms themselves; not legal advice. The ToS page is an SPA route behind authentication; the actual text was not independently verified.
+
+Reported restrictions:
+- **Personal, noncommercial use only.** "Any commercial or business related use" is banned, whether or not the user profits.
+- **Derivative works assigned to Catapult.** Anything "based on, derived from, or incorporates the Content" is assigned to Catapult.
+- **No capturing.** The terms bar capturing material.
+- **Watermarking.** The terms mention watermarking (unclear if currently enforced or reserved).
+
+**Impact on the CV-to-tracking pipeline:** The pipeline described in Addendum 11g (Film Room → HLS capture → CV → x,y data) would violate at least three clauses: (1) capturing, (2) derivative works, (3) possibly commercial use depending on how the tracking data is used. The lack of technical DRM does not equate to permission.
+
+## Addendum 13: Available CFB x,y tracking data — complete landscape (2026-12-24)
+
+### 13a. Public / free datasets with American football x,y coordinates
+
+| dataset | scope | format | license | x,y data? |
+|---|---|---|---|---|
+| StatsBomb/Hudl `amf-open-data` ([GitHub](https://github.com/statsbomb/amf-open-data)) | NFL only (Tom Brady, 7 seasons 2016-2022) | Compressed JSON, Parquet | StatsBomb Public Data User Agreement | YES — high-frequency tracking |
+| Kaggle NFL Helmet Assignment (2021) | NFL (120 videos) | Per-frame helmet boxes + 10Hz x,y in yards | Non-commercial | YES |
+| NFL Big Data Bowl (annual Kaggle) | NFL (varies by year) | CSV | Competition-specific | YES |
+| AFMOT benchmark (arXiv 2511.09455) | American football (generic) | Video + bounding boxes | CC BY-NC-SA 4.0 | NO (boxes only, homography needed) |
+
+**College football: ZERO public datasets with x,y coordinates exist.**
+
+### 13b. Commercial / enterprise CFB tracking data
+
+| provider | method | coverage | access |
+|---|---|---|---|
+| PFF / Sportlogiq | Camera-based optical tracking | "NCAA IQ clients" (team subscriptions) | Enterprise only |
+| Genius Sports (GeniusIQ / SAOT) | 30-camera optical tracking | Pac-12 announced March 2026, deployment status unknown | Conference deal |
+| Catapult OpenField Connect v6 API | GPS wearable (10Hz) | 100+ FBS programs own the hardware | Team customers only |
+| STATSports 3rd Party API v7 | GPS wearable | Teams that buy devices | Team customers only |
+| Hudl IQ | Broadcast camera CV | 120+ competitions globally | Hudl Pro Suite (enterprise) |
+| Sportradar NCAA Football API | None (play-by-play / stats only) | All D-I FBS | Commercial license |
+| CollegeFootballData.com / cfbfastR | None (play-by-play / stats only) | All D-I | Free API |
+
+### 13c. Academic GPS data
+
+Multiple peer-reviewed studies used wearable GPS on CFB players — the data exists but is not published:
+- **2026 study (Journal of Sports Sciences):** 232 players, 10 competitive seasons, 4,084 player-game observations, Catapult Vector units. Data exported as CSV.
+- **2026 study (Frontiers in Physiology):** 48 players, 12 weeks, GPS + heart rate + questionnaires.
+- **Older studies (Wellman et al.):** 33 D-I FBS players, 12 regular season games, GPSports units.
+
+Potential access route: data-availability statements or supplementary materials from published papers, or direct author contact. No university has published a standing open dataset.
+
+### 13d. The "under the radar" paths — ranked by feasibility
+
+1. **CV on public broadcast footage (legal, low cost, medium quality)**
+   - Source: YouTube highlights, ESPN broadcasts (non-paywalled clips)
+   - Tools: nfl-intelligence (0.89 yd accuracy NFL sideline), football-cv, AFMOT-tuned models
+   - Limitations: single broadcast angle (not All-22), intermittent coverage, lower accuracy than multi-camera
+   - Legal: fair use analysis applies; derivative data from factual content has stronger standing than from licensed content
+   - Cost: compute only
+
+2. **Film Room subscription + CV (technically feasible, legally risky)**
+   - Source: Catapult Film Room ($15/month), 100+ FBS schools, multi-angle, unencrypted HLS
+   - Tools: same CV pipeline
+   - Advantages: multi-angle (including endzone?), frame-stepping, 1,300+ games
+   - Legal: ToS prohibits derivative works, capturing, commercial use. Derivative data assigned to Catapult. No technical DRM, but contractual restriction.
+
+3. **Academic collaboration with S&C departments (legal, slow)**
+   - Source: University athletic departments running Catapult/STATSports GPS
+   - Format: CSV exports from OpenField / Sonra
+   - Limitations: requires institutional relationships, IRB approval for human subjects data, NDA likely
+   - Advantage: ground-truth GPS data at 10Hz, the gold standard
+
+4. **Wait for conference tracking deployments (passive, uncertain timeline)**
+   - Genius Sports / Pac-12 GeniusIQ: announced March 2026, deployment unknown
+   - If cameras go live, data may become available through Genius's commercial products
+   - Big Ten, Big 12, Notre Dame not yet announced
+
+5. **NFL tracking as a training proxy (available now)**
+   - StatsBomb amf-open-data: 7 seasons of real NFL tracking
+   - Kaggle competitions: annual datasets
+   - Use case: train and validate CV models on NFL data, then apply to CFB footage
+   - Limitation: NFL formations, routes, and player speeds differ from college
+
+## Addendum 14: Investigation summary and answer
+
+**Question asked:** "Under the radar" ways to get real x,y spatial coordinates for college football plays/players.
+
+**Answer:** There is no public, free, or low-cost source of CFB x,y tracking data today. The data physically exists (in S&C departments running GPS wearables, in PFF/Sportlogiq's commercial tracking, and potentially in Genius Sports' upcoming deployments), but none of it is accessible outside enterprise or institutional channels.
+
+**The closest "under the radar" path is #1 above: CV on public broadcast footage, using NFL tracking data as the training/validation set.** It is legal, the tools exist (nfl-intelligence demonstrates 0.89 yd accuracy from sideline video), and the compute cost is the only barrier. The accuracy will be lower than multi-camera or GPS systems, but it produces real x,y coordinates from footage anyone can access.
+
+**The Film Room finding (Addendum 11) is the most significant technical discovery in this investigation.** Catapult serves unencrypted HLS streams with multi-angle support and frame-stepping to $15/month subscribers, and their custom player uses zero DRM. This makes the video extraction technically trivial. However, the ToS explicitly prohibits the pipeline that would use it.
+
+**Workflow runs used:** 51489437346, 51489622762, 51489794290, 51489966936, 51489977907, 51490213556, 51491407361, 51641147311, 51641382077, 51642013606, 51642313446. Temporary workflow `filmroom-grep.yml` committed and removed from `main` during investigation.
+
+**Session doc branch:** `claude/upbeat-heisenberg-s53ofr`
