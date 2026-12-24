@@ -265,3 +265,97 @@ The scoring-software chain is now closed from both ends:
 2. **Output side (XML export via IAU):** format is "Stat Crew XML," which is field-position-only (confirmed earlier from StatCrew's own guide, DakStats' real production files, and the IAU setup guide's format declaration).
 
 Even if NCAA LiveStats for Football did capture spatial data internally, the IAU compatibility layer exports it as StatCrew XML — which carries a 1D yard line and nothing else. The x,y gap in college football scoring software is structural, not an access problem: the input app doesn't capture it (for football), and the export format couldn't carry it if it did.
+
+---
+
+## Addendum 6: Four-vendor investigation — SkillCorner, Hudl IQ, PFF, Genius Sports (2026-12-24)
+
+Scope: does any of these four vendors provide CFB x,y player coordinates, and is there any access path that doesn't require an enterprise sales agreement?
+
+### Method
+
+Extended web searches (all four vendors); GitHub code searches for third-party projects using these APIs; runner probes (Hudl support, PFF developer portal, SkillCorner product page, PFF B2B data page, apis.io Second Spectrum catalog); direct read of `hudl/amf-open-data` repo (README, games index, R parsing example); read of `saiemgilani/sdv-swagger/pff-developer.openapi.json` (the official PFF spec, mirrored byte-for-byte, v2.1.0, 71 endpoints).
+
+Runs: 51626640233 (vendor detail probe), 51626900180 (PFF developer portal probe).
+
+### Findings per vendor
+
+#### 1. Hudl IQ / StatsBomb
+
+**Has CFB x,y data?** Yes. Hudl IQ provides frame-by-frame tracking of all 22 players with x,y location, speed, acceleration at 25 fps from broadcast video. Covers collegiate programs ("The New Standard for College Football Data").
+
+**Access path:** GraphQL API requiring authentication (Hudl support article "Use Hudl IQ's API" describes it as the StatsBomb API). Part of "Hudl Pro Suite". No published price. Sales-mediated — the pricing page shows Hudl IQ as an add-on with no price.
+
+**Open data:** `hudl/amf-open-data` on GitHub — 124 NFL games (Tom Brady, 2016-2022) with full x,y tracking. Licensed for research and personal use. **NFL only, not CFB.**
+
+**Schema (confirmed from R parsing example, `examples/TB12DB_tracking_parsing.R`):**
+- `plays[].tracks[].steps[].x` and `.y` — field coordinates in yards (width: 53.33 yd)
+- `time_since_snap`, `timestamp` — temporal axis
+- `player_ids`, `player_names`, `nfl_team_ids`, `player_jersey_numbers`, `player_positions` — identity
+
+**Third-party evidence:** `aahmadf123/UT-Football-IQ` (University of Toledo) confirms Hudl IQ has "exact player locations and movements at frame rate from football footage" for college, and that they are building their own CV pipeline from drone footage because the commercial product is too expensive.
+
+#### 2. SkillCorner
+
+**Has CFB x,y data?** Claims to — the product page (before it 404'd) described "AI-powered technologies use broadcast video to provide All-22 player tracking and aggregated data at scale from the NFL, FBS and FCS."
+
+**Access path:** Commercial only. Demo request via website or contact@skillcorner.com. Also available through TruMedia partnership.
+
+**Open data:** Soccer only (A-League samples on GitHub). No American football open data.
+
+**Runner probe:** `landing.skillcorner.com/products/xy-tracking-data-american-football` returned 404. The page has been removed or moved.
+
+#### 3. PFF (now part of Teamworks)
+
+**Has CFB x,y data?** No. PFF's Developer API (71 endpoints, v2.1.0, OpenAPI spec confirmed from `saiemgilani/sdv-swagger`) provides **grades and aggregated stats only**. Zero tracking, coordinate, or location endpoints. All 71 paths are grades, leaderboards, rosters, schedules, and player reports. Tags: `auth`, `facet`, `meta`, `player`, `position`, `ref`, `signature`, `team`.
+
+**College support (confirmed from spec):**
+- v1 league query param: enum `nfl`, `ncaa`, `hs`, `aaf`, `ufl`
+- v2 league path param: enum `nfl`, `ncaa`
+- 19 player report tables available for NCAA
+- PFF WAA (wins above average) for college, WAR for NFL
+
+**Access path:** Bearer API key (PFF Pro subscription) or Clerk OAuth. `restish` CLI. The dev portal says "player grades, Premium Stats Pro data, and player endpoints — browse everything before you subscribe."
+
+**Teamworks acquisition:** Announced 2026-03-30 (PR Newswire). Enterprise B2B division acquired for nine figures. `b2b.pff.com/data` now redirects to `teamworks.com`. PFF.com consumer products continue independently. Teamworks plans to "integrate vision tracking into the PFF workflow" (press release). The Sportlogiq football API (probed in Addendum 1) has no tracking data either.
+
+#### 4. Genius Sports / Second Spectrum
+
+**Has CFB x,y data?** Almost certainly — but entirely enterprise-walled.
+
+**Evidence:**
+- NCAA's official data partner through 2032 (SEC exhibit, confirmed by web search)
+- Second Spectrum (acquired by Genius Sports 2021 for ~$200M) does optical tracking
+- Sports Technology Award 2023: the NCAA system "captures rich positional data for the first time in college sports"
+- Third-party API catalog (apis.io) tags the tracking data API as "Skeletal Tracking, Computer Vision, Football, Basketball"
+
+**Access path:** Enterprise agreement only. No public developer portal. No self-serve API keys. No published OpenAPI spec. Help Center (helpdesk.geniussports.com) requires authentication — API returns 404, root redirects to `help-center-closed` (confirmed Addendum 5). The official API page at `geniussports.com/engage/official-sports-data-api/` describes scores and stats, not tracking feeds.
+
+### Net answer
+
+**None of the four offers a self-serve path to CFB x,y coordinates.**
+
+| vendor | has CFB x,y? | access model | open data? |
+|---|---|---|---|
+| Hudl IQ / StatsBomb | yes (confirmed) | GraphQL API, paying customers only, no published price | NFL only (124 games, `hudl/amf-open-data`) |
+| SkillCorner | claims FBS/FCS | demo request / commercial license | soccer only |
+| PFF (Teamworks) | **no** — grades/stats only | API key (PFF Pro), 71 endpoints, 0 tracking | n/a |
+| Genius Sports / Second Spectrum | almost certainly (NCAA official partner) | enterprise agreement only | none |
+
+The only free, published x,y tracking data for American football is `hudl/amf-open-data`: 124 NFL games, research license. It proves the schema (`plays[].tracks[].steps[].x/.y`, 25 fps, player-identified) and can be used today, but it covers NFL 2016-2022, not CFB.
+
+For CFB specifically, the data exists (Hudl IQ and probably Genius Sports have it) but every path is behind a commercial agreement. No free tier, no academic program, no open dataset has been found for any vendor's CFB tracking.
+
+### Sources
+
+- `hudl/amf-open-data` README.md, `data/games.json`, `examples/TB12DB_tracking_parsing.R` (GitHub, read directly)
+- `saiemgilani/sdv-swagger/pff-developer.openapi.json` v2.1.0, 71 ops (GitHub, read directly)
+- `aahmadf123/UT-Football-IQ/docs/toledo-football-cv-build-blueprint.md` (GitHub, read directly)
+- `herman-rogers/armchair-labs/docs/plans/tracking_data_review_and_acquisition_2026-10-02.md` (GitHub, read directly)
+- Teamworks acquisition announcement: PR Newswire 2026-03-30 (`tools.prnewswire.com/en-us/live/20823/release/20260330EN22383`)
+- Hudl support: `support.hudl.com/s/article/use-statsbombs-api` (runner probe, SPA — title confirmed, body not readable)
+- PFF developer portal: `developer.pff.com/guide/` and `/reference/` (runner probes, Astro SPA — meta descriptions confirmed)
+- SkillCorner AF product page: `landing.skillcorner.com/products/xy-tracking-data-american-football` → 404
+- PFF B2B data: `b2b.pff.com/data` → redirects to `teamworks.com`
+- apis.io Second Spectrum catalog: tags "Skeletal Tracking, Computer Vision, Football, Basketball"
+- Genius Sports NCAA partnership: SEC exhibit (web search); Sports Technology Award 2023 (web search)
