@@ -8,6 +8,9 @@ name: Teamworks API discovery probe
 on:
   workflow_dispatch:
     inputs:
+      grep:
+        description: 'Optional regex: peek mode also prints up to 40 matches of it with context from each body.'
+        required: false
       urls:
         description: 'Optional: comma-separated public URLs to peek at (status, headers, first 3000 characters, links). Empty runs the host discovery.'
         required: false
@@ -27,6 +30,7 @@ jobs:
       - name: Probe
         env:
           PROBE_URLS: ${{ inputs.urls }}
+          PROBE_GREP: ${{ inputs.grep }}
         run: node scripts/teamworks-probe.mjs | tee teamworks-probe.log
       - uses: actions/upload-artifact@v4
         with:
