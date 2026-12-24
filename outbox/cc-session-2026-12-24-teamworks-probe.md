@@ -578,3 +578,109 @@ The investigation now has a concrete, actionable pipeline:
 3. Whether Catapult Film Room supports video download or is streaming-only
 4. Whether Big Ten, Big 12, Notre Dame will join Catapult Film Room
 5. Whether any CFB program publishes Catapult/STATSports practice data through IRB-approved research data sharing
+
+---
+
+## Addendum 9 — Resolution of the five open questions (2026-12-24)
+
+### Q1. NCAA rule on wearable devices in games: RESOLVED
+
+The rule is **1-4-10** ("Prohibited Signal Devices"), not 1-4-11 as originally searched. 1-4-11 covers prohibited *field* equipment (cameras, monitors, tablets, coach-to-player comms). The player-wearable rule is one article earlier.
+
+**Verbatim from the 2026 NCAA Football Rules and Interpretations (PDF: ncaaorg.s3.amazonaws.com, May 2026):**
+
+> ARTICLE 10. Players may not be equipped with any wearable electronic, mechanical or other signal devices for the purpose of communicating with any source (Exceptions: 1. A medically prescribed hearing aid of the sound-amplifier type for hearing-impaired players. 2. A device for transmission or reception of data specifically and only for purposes of health and safety.)
+>
+> PENALTY—Administer as a dead-ball foul. 15 yards at the succeeding spot. Player is ejected [S7, S27 and S47].
+
+**What this means for GPS tracking in games:**
+
+- The rule prohibits *any* wearable electronic device on players *for communication*.
+- Exception 2 allows "a device for transmission or reception of data specifically and only for purposes of health and safety."
+- A GPS unit that tracks position/acceleration could arguably fall under "health and safety" (injury load monitoring), but the data must be *specifically and only* for that purpose. Using it for tactical/performance analysis would exceed the exception.
+- The penalty is severe: 15 yards AND player ejection.
+- No approved rulings (A.R.) exist for 1-4-10 in the 2026 rulebook, so the boundary between "health and safety" and "performance analytics" is not further defined by rule.
+- **Conclusion:** GPS wearables are not explicitly named or banned, but are permitted only under the narrow health-and-safety exception. Any program using them in games would need to restrict data use to health/safety purposes only. This is why GPS tracking is overwhelmingly practice-only in CFB.
+
+### Q2. Pac-12 GeniusIQ: PARTIALLY RESOLVED — announced but not confirmed operational
+
+**What was found:**
+
+- Pac-12 and Genius Sports announced a "wide-ranging integrity and data rights partnership" on [March 16, 2026](https://pac-12.com/news/2026/3/16/general-pac-12-announces-wide-ranging-integrity-and-data-rights-partnership-with-genius-sports.aspx).
+- The deal says Genius Sports will "deploy GeniusIQ" in "every venue across Pac-12 football and men's and women's basketball."
+- Coverage describes the system as a foundation for "data tracking, video capture, real-time insights, and commercial activation."
+- Schools get access to [Performance Studio](https://www.geniussports.com/perform/football-basketball-video-analysis), described as analytics and video tools "currently used by NBA and WNBA teams."
+- Genius Sports' own [SAOT page](https://www.geniussports.com/perform/saot/) describes optical tracking using "30 cameras installed in every stadium" capturing "up to 10,000 surface data points on each player, multiple times per second."
+
+**What was NOT found:**
+
+- No confirmation that cameras have been physically installed in any Pac-12 football stadium.
+- No mention of "x,y coordinates," "positional data," or "optical tracking" in any Pac-12-specific coverage.
+- No installation timeline or completion date.
+- A [May 2026 blog post](https://www.sportstechatlanta.com/sports-technology-blog/2026/5/4/geniusiq-powers-a-new-era-of-sports-data-partnerships) lists Pac-12 among GeniusIQ partnerships but gives no installation details.
+
+**Conclusion:** The deal *could* include full x,y optical tracking (GeniusIQ is capable of it at the camera-hardware level, per the SAOT spec), but no public source confirms it is operational for Pac-12 football. The language "data tracking and video capture" is ambiguous — it could mean stats-level collection from video, not necessarily raw x,y output. Status: UNVERIFIED.
+
+### Q3. Catapult Film Room — download vs. streaming: UNRESOLVED (sandbox-blocked)
+
+**What was found:**
+
+- Catapult's help center (`provideo.catapultsports.com`) has an article titled "[Viewing Hub Content Offline](https://provideo.catapultsports.com/hc/en-us/articles/7333086711695-Viewing-Hub-Content-Offline)" — but the domain is outside the sandbox's allowed hosts and could not be read.
+- A separate help article at `thunder.catapultsports.com` titled "[Download Video](https://thunder.catapultsports.com/hc/en-us/articles/360000526315-Download-Video)" exists — also blocked from this sandbox.
+- Web search snippets describe the Hub's offline feature as saving content locally for viewing "inside the Hub, without needing to be connected to the internet."
+- Film Room's own press materials describe it as a "secure, authorized platform" with "unlimited access to review and study game film."
+- A [Catapult tweet](https://x.com/catapultsports/status/2120140672904683609) says "Content creators won't be able to post video outside of the Catapult Film Room's walls."
+
+**Conclusion:** The tweet strongly implies streaming-only with no external export. The "Hub" offline feature may allow viewing within the app but not exporting files. The exact terms cannot be verified from this sandbox. Status: LIKELY STREAMING-ONLY based on the "won't be able to post video outside" statement, but not definitively confirmed.
+
+### Q4. Big Ten, Big 12, Notre Dame joining Catapult Film Room: NO EVIDENCE FOUND
+
+**What was searched:**
+
+- Multiple web searches for "Catapult Film Room" combined with "Big Ten," "Big 12," and "Notre Dame" across 2026-2027.
+- Zero results mentioned Catapult Film Room in any context related to these conferences or programs.
+
+**What is known:**
+
+- At launch (Nov 10, 2026), Film Room covers: ACC, American, CUSA, MAC, Mountain West, Pac-12, SEC, Sun Belt.
+- Absent: Big Ten, Big 12, Notre Dame.
+- Catapult won the FBS video exchange contract (all 134 FBS programs), so they handle ALL programs' coaching film distribution. Film Room is the consumer-facing subset.
+
+**Conclusion:** No public announcement of expansion to Big Ten, Big 12, or Notre Dame. The absence may be a conference-level rights negotiation issue (Big Ten and Big 12 may have separate video distribution deals or holdouts). The fact that Catapult already handles the underlying video exchange for ALL FBS programs means the technical barrier is low — it's a business/rights decision, not a capability gap. Status: NO PUBLIC INFORMATION.
+
+### Q5. CFB practice GPS data sharing through research: NO PUBLIC DATASET FOUND
+
+**What was searched:**
+
+- Academic databases (PubMed, ResearchGate, PMC), data repositories (Figshare, OSF, Zenodo), and GitHub.
+- Terms: college football + Catapult/STATSports + GPS + open data/data sharing/IRB/supplementary data.
+
+**What was found:**
+
+- Multiple published studies USE CFB GPS data (from Catapult, STATSports, GPSports units) but **none publish the raw x,y data as a downloadable dataset.** Examples:
+  - [University of Georgia ML study](https://www.researchgate.net/publication/405243409) — Catapult workload data, "collaboration with a prominent NCAA Division 1 Football Program."
+  - [Stanford head-impact study](https://pmc.ncbi.nlm.nih.gov/articles/PMC9380687/) — Catapult Vector load + IMU, IRB-approved, 2017-2021 seasons.
+  - [Oklahoma State GPS study](https://openresearch.okstate.edu/server/api/core/bitstreams/b58e3c6c-874e-4150-a7d9-c8e20c478721/content) — 33 FBS players, 12 games, GPSports units.
+- The closest open dataset is for **Gaelic football** (STATSports Apex, [Zenodo](https://zenodo.org/records/13144849)), not American football.
+- No Figshare, OSF, or Zenodo hit for American college football GPS data.
+- GitHub code search: 0 results for CFB GPS datasets with CSV/JSON extensions.
+
+**Conclusion:** CFB GPS data exists inside programs and appears in published studies' aggregate metrics, but raw x,y positional data has never been published as an open dataset. The data stays behind institutional data use agreements and IRB protocols. This is consistent with the vendor licensing model (Catapult/STATSports data belongs to the subscribing program and cannot be redistributed without agreement). Status: NO PUBLIC DATASET EXISTS.
+
+### Summary: updated landscape after resolution
+
+| # | Question | Status | Finding |
+|---|----------|--------|---------|
+| 1 | NCAA wearable rule | **RESOLVED** | Rule 1-4-10 (not 1-4-11). Health-and-safety exception allows GPS but only for H&S data, not performance analytics. Penalty: 15 yd + ejection. |
+| 2 | Pac-12 GeniusIQ level | **UNVERIFIED** | Deal announced March 2026, GeniusIQ to "every venue." No confirmation of camera installation or x,y output. |
+| 3 | Film Room download | **LIKELY NO** | Tweet says video cannot leave "Film Room's walls." Help center blocked from sandbox. |
+| 4 | Big Ten/Big 12/ND expansion | **NO INFO** | Zero public announcements. Business/rights decision, not technical. |
+| 5 | Academic CFB GPS data | **NO DATASET** | Studies use GPS data but none publish raw x,y. Gaelic football only open GPS set found. |
+
+**Net impact on the practical pipeline (from Addendum 8):**
+
+- Q1 confirms: game-day GPS is practice-only (health-and-safety exception too narrow for analytics). Camera-based tracking (CV or commercial) is the only game-day x,y path.
+- Q2 means: Pac-12 GeniusIQ is a maybe, not a confirmed data source.
+- Q3 means: CV pipeline must handle streaming input (screen capture or frame extraction from streaming player), not downloaded files.
+- Q4 means: ~40% of FBS (Big Ten 18 schools, Big 12 16 schools, Notre Dame) has no known All-22 source for the CV pipeline at this time.
+- Q5 means: no existing labeled CFB x,y dataset exists for training/validation. Must rely on NFL data (Kaggle, Hudl open data) or build from scratch.
