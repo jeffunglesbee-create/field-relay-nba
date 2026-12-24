@@ -67,9 +67,23 @@ for (const path of (process.env.AGG ? process.env.AGG.split(',') : [])) {
   const r = await get(path.trim(), true)
   const list = Array.isArray(r.json) ? r.json : (r.json ? [r.json] : [])
   const filled = new Map()
-  const leaves = (v, at) => { if (v && typeof v === 'object' && !Array.isArray(v)) { for (const [k, x] of Object.entries(v)) leaves(x, at ? `${at}.${k}` : k) } else if (v !== null && v !== undefined) filled.set(at, (filled.get(at) ?? 0) + 1) }
+  const leaves = (v, at) => { if (Array.isArray(v)) { for (const x of v) leaves(x, `${at}[]`) } else if (v && typeof v === 'object') { for (const [k, x] of Object.entries(v)) leaves(x, at ? `${at}.${k}` : k) } else if (v !== null && v !== undefined) filled.set(at, (filled.get(at) ?? 0) + 1) }
   for (const row of list) leaves(row, '')
-  say(`AGG ${path} -> ${r.status} json=${r.json !== null} rows=${list.length} fields=${filled.size}: ${[...filled].map(([k, n]) => n === list.length ? k : `${k}(${n})`).join(' ')}`)
+  const names = [...filled].map(([k, n]) => n === list.length ? k : `${k}(${n})`)
+  say(`AGG ${path} -> ${r.status} json=${r.json !== null} rows=${list.length} fields=${filled.size}`)
+  for (let i = 0; i < names.length; i += 14) say(`AGG+ ${names.slice(i, i + 14).join(' ')}`)
   if (path.startsWith('/info') && r.json) say(`AGG /info values ${JSON.stringify(r.json)}`)
+}
+// 5. ZONES=1: how many plays each field zone holds across all teams (counts only)
+if (process.env.ZONES) for (const [path, key, n] of [['/passing/teams/season', 'locations', 'attempts'], ['/rushing/teams/season', 'directions', 'carries']]) {
+  const r = await get(`${path}?${q({ year: YEAR })}`, true)
+  const rows = Array.isArray(r.json) ? r.json : []
+  for (const side of ['offense', 'defense']) {
+    const at = x => x[side] && x[side][key] ? x[side][key] : null
+    const zones = [...new Set(rows.flatMap(x => at(x) ? Object.keys(at(x)) : []))]
+    const values = z => rows.map(x => at(x) && at(x)[z] ? at(x)[z][n] : null).filter(Number.isFinite).sort((a, b) => a - b)
+    const total = zones.reduce((t, z) => t + values(z).reduce((a, b) => a + b, 0), 0)
+    for (const z of zones) { const v = values(z); say(`ZONE ${side} ${z}: teams=${v.length} ${n} min/median/max=${v[0]}/${v[Math.floor(v.length / 2)]}/${v.at(-1)} share=${(100 * v.reduce((a, b) => a + b, 0) / total).toFixed(1)}%`) }
+  }
 }
 say('DONE')
