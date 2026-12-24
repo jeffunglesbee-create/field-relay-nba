@@ -42,6 +42,9 @@ for (const kind of ['passing', 'rushing']) {
   if (all.length === 0 || season.length === 0) stop(`${kind}: ${all.length} plays and ${season.length} season rows`)
   writeFileSync(path.join(OUT, `${kind}.json`), JSON.stringify(all))
   writeFileSync(path.join(OUT, `${kind}-season.json`), JSON.stringify(season))
+  // shape only, never a value of an outcome: what the laboratory's integrity checks will meet
+  const types = field => [...new Set(all.map(r => (r[field] === null ? 'null' : typeof r[field])))].sort().join('/')
+  console.log(`SHAPE ${kind} repeated=${all.length - new Set(all.map(r => `${r.gameId}|${r.playId}`)).size} ppa=${types('ppa')} success=${types('success')} playId=${types('playId')} offense=${types('offense')} seasonTypes=${[...new Set(all.map(r => r.seasonType))].sort().join('/')}`)
   console.log(`PULLED ${kind} plays=${all.length} season-rows=${season.length} by week ${counts.join(' ')}`)
 }
 console.log('DONE')

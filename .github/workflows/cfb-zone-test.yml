@@ -10,6 +10,9 @@ on:
       lab_sha:
         description: 'field-laboratory commit that carries the rule and the model (40 hex characters).'
         required: true
+      pull_only:
+        description: 'Optional: any value pulls the files, prints their shape, and stops before the test.'
+        required: false
 
 permissions:
   contents: read
@@ -34,14 +37,17 @@ jobs:
           OUT_DIR: ${{ runner.temp }}/cfb-zone
         run: node scripts/cfbd-zone-pull.mjs
       - uses: actions/checkout@v4
+        if: ${{ inputs.pull_only == '' }}
         with:
           repository: jeffunglesbee-create/field-laboratory
           ref: ${{ inputs.lab_sha }}
           path: lab
           persist-credentials: false
       - name: The laboratory's checks hold on that commit
+        if: ${{ inputs.pull_only == '' }}
         run: node lab/scripts/check-cfb-zone.mjs
       - name: The pre-registered run
+        if: ${{ inputs.pull_only == '' }}
         env:
           LAB_SHA: ${{ inputs.lab_sha }}
           DATA: ${{ runner.temp }}/cfb-zone
