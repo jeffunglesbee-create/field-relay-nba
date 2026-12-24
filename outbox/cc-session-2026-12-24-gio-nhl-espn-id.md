@@ -31,6 +31,13 @@ The fix needs an archive row for each game the page shows. Read 2026-12-24 (`res
 `/v2/games` slate): 2026-12-20 to 12-22, 27 of 27 ids find their game (25 by twin, 2 whose row holds the NHL id). The rows were written at 10:00, before their start, in
 25 of 27. Dates 12-27 and 12-28 have 7 slate games each and no archive row yet, so the page lists none of them. Playoff rows (`postseason_games`, 15 NHL) hold no ESPN id.
 
+## Deployed and read (2026-12-24)
+
+- Pushed to `main` (owner: "Yes"), head `529390a6b`. Deploy run 51629795277, guards run 51629795268, contracts identity 51629795207: success.
+- Deployed relay, `/v2/gio` by ESPN id for every NHL row of 2026-12-20 to 12-22: **27 of 27** answer 200 with the right home team and injury counts. An unknown id is 404; the
+  NHL-id and NBA reads answer as before.
+- field-tonight's build (same source as deployed), served on this machine with the deployed relay's live answers, 390 px wide: the block shows in **11 of 11** NHL Dossiers of 2026-12-22.
+
 ## Not verified
 
-Nothing was pushed, so the deployed relay still answers 404. After the deploy, ask it for 2026-12-22 by ESPN ids 401892983 to 401892986.
+The deployed page's own address was not loaded (not reachable from here). No NHL game was in play.

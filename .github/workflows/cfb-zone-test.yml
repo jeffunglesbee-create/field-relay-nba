@@ -1,6 +1,6 @@
 name: CFB zone tests
 
-# Dispatch-only. field-laboratory's pre-registered zone tests (docs/CC-CMD-2026-12-24-cfb-zone-adjustment.md and -shares.md there) and its zone map for one game, run here because the vendor key is this repo's secret.
+# Dispatch-only. field-laboratory's pre-registered zone tests (docs/CC-CMD-2026-12-24-cfb-zone-adjustment.md and -shares.md there) its zone map for one game and the comparison of a played game with that map, run here because the vendor key is this repo's secret.
 # Only the pull step holds the key. The laboratory's code is checked out afterwards, at the exact commit given, and runs without it.
 # The play files stay in the runner's temporary directory: no artifact, no commit, no printed row.
 
@@ -11,9 +11,9 @@ on:
         description: 'field-laboratory commit that carries the rule and the model (40 hex characters).'
         required: true
       test:
-        description: 'What to run: zone (efficiency per zone), share (where teams throw and run) or map (the two offenses of one game).'
+        description: 'What to run: zone (efficiency per zone), share (where teams throw and run), map (the two offenses of one game) or actual (played games against their maps).'
         type: choice
-        options: [zone, share, map]
+        options: [zone, share, map, actual]
         default: zone
       teams:
         description: 'For map only: the two teams, comma separated, as CollegeFootballData names them.'
