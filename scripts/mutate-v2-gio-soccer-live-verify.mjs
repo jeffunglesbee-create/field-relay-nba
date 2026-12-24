@@ -120,8 +120,8 @@ const mutations = [
   // 4. the loops and the run
   ['loop: a game that is not final is a candidate', "x.state === 'final'", 'true'],
   ['loop: a game with no ESPN event id is a candidate', "typeof x.espnEventId === 'string' && ", ''],
-  ['loop: the scan does not stop at three games', 'if (candidates.length >= MAX_GIO || out.coverage.coveredSlateReads >= MAX_COVERED_SLATES) break scan;', 'if (out.coverage.coveredSlateReads >= MAX_COVERED_SLATES) break scan;'],
-  ['loop: the scan does not stop at eight slate reads', 'if (candidates.length >= MAX_GIO || out.coverage.coveredSlateReads >= MAX_COVERED_SLATES) break scan;', 'if (candidates.length >= MAX_GIO) break scan;'],
+  ['loop: the scan does not stop at three games', 'if (candidates.length >= MAX_GIO) break scan;', ''],
+  ['loop: a limit of eight slate reads leaves the third day unreached', 'if (candidates.length >= MAX_GIO) break scan;', 'if (candidates.length >= MAX_GIO || out.coverage.coveredSlateReads >= 8) break scan;'],
   ['loop: the control reads every control sport', '        break control;\n      }\n    }\n  }', '      }\n    }\n  }'],
   ['loop: the control slate reads are not capped', 'if (out.coverage.controlSlateReads >= MAX_CONTROL_SLATES) break control;', ''],
   ['loop: the days read include today', 'const DAYS_BACK = [1, 2, 3];', 'const DAYS_BACK = [0, 1, 2];'],

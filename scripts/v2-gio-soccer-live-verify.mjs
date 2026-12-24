@@ -5,7 +5,7 @@
  *
  * What it reads, and how much (Rule 91: the coverage is printed beside the verdict, not left to the reader to infer):
  *   - GET /v2/games?sport=S&date=D for S in the five BSD-covered leagues (epl, laliga, seriea, bundesliga, ligue1) and D in the three ET days
- *     before today, newest first, until it holds three FINAL games that carry an ESPN event id (at most 8 slate reads).
+ *     before today, newest first, until it holds three FINAL games that carry an ESPN event id (at most 15 slate reads: every league on every one of the three days).
  *   - GET /v2/gio?sport=S&date=D&event=<slate id> for those games (at most 3).
  *   - THE SWITCHED READ and its three refusals (above), when a stored-id game was read: 1 GIO read and 3 refused requests.
  *   - A CONTROL, read when a game is found: the first final game of eflone, efltwo, efltrophy or facup (V2_LEAGUES entries with a ball and no
@@ -63,7 +63,6 @@ export const LINEUP_STATUS = /^(predicted|confirmed|status-absent|status-unrecog
 export const BSD_REASONS = ['event_unavailable', 'event_mismatch', 'kickoff_mismatch', 'no_venue_id', 'venue_unavailable', 'venue_mismatch', 'venue_empty', 'unavailable'];
 const DAYS_BACK = [1, 2, 3];
 const MAX_GIO = 3;
-const MAX_COVERED_SLATES = 8;
 const MAX_CONTROL_SLATES = 6;
 const MAX_LIST_SEARCH = 6;
 
@@ -368,7 +367,7 @@ export async function verify(base, { now = new Date(), withSwitch = true, switch
   const spares = [];
   scan: for (const date of dates) {
     for (const sport of COVERED) {
-      if (candidates.length >= MAX_GIO || out.coverage.coveredSlateReads >= MAX_COVERED_SLATES) break scan;
+      if (candidates.length >= MAX_GIO) break scan;
       const games = await readSlate(sport, date, 'covered');
       if (games.length > 0) {
         candidates.push({ sport, date, game: games[0] });
@@ -814,7 +813,7 @@ async function selfTest() {
     assert.deepEqual(failed, [...c.fails].sort(), `${c.name}: failed ${JSON.stringify(failed)}, wanted ${JSON.stringify([...c.fails].sort())}`);
     assert.equal(got.ok, c.fails.length === 0, `${c.name}: ok was ${got.ok}`);
   }
-  // The read budget. Games in every covered league on every day: three GIOs and no more, eight slate reads at most; the control is one slate read when its first sport has a game.
+  // The read budget. Games in every covered league on every day: three GIOs and no more, one slate read per league and day at most; the control is one slate read when its first sport has a game.
   {
     const many = {};
     for (const d of [D1, D2, '2026-12-12']) for (const s of COVERED) many[`${s}|${d}`] = [mkGame(s, 10)];
@@ -834,13 +833,13 @@ async function selfTest() {
     noControl.close();
     assert.equal(gotNoControl.coverage.controlSlateReads, 6, 'the control reads six slates and stops');
     assert.equal(gotNoControl.coverage.controlReads, 0);
-    // Games only late in the window: the slate budget stops the scan at eight.
-    const few = { [`ligue1|${D2}`]: [mkGame('ligue1', 30)] };
+    // Games only on the third day, in the last league: the fifteenth and last slate read. Every day of the window is reachable (2026-12-24: two empty days left the only games unread).
+    const few = { [`ligue1|2026-12-12`]: [mkGame('ligue1', 30)] };
     const relay2 = await serve({ games: few, answer: good });
     const got2 = await verify(relay2.base, { now: SELF_NOW, withSwitch: false });
     relay2.close();
-    assert.equal(got2.coverage.coveredSlateReads, 8, 'the covered slate reads are capped at eight');
-    assert.equal(got2.reads.length, 0, 'the eighth read ended the scan before it reached the ninth slate where this game was');
+    assert.equal(got2.coverage.coveredSlateReads, 15, 'three days of five leagues are read when the games are at the end of the window');
+    assert.equal(got2.reads.length, 1, 'the game of the third day is read');
     // A game still in play or not started is not a candidate.
     const live = await serve({ games: { [`epl|${D1}`]: [mkGame('epl', 40, 'live'), mkGame('epl', 41, 'pre'), { ...mkGame('epl', 42), espnEventId: undefined }] }, answer: good });
     const got3 = await verify(live.base, { now: SELF_NOW, withSwitch: false });

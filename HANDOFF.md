@@ -1,5 +1,13 @@
 # FIELD Relay — HANDOFF
 
+## SESSION — 2026-12-24 (owner: "Yes, dispatch it") — the ESPN-off soccer check failed without reading a game; its 8-read limit is removed
+
+**Session doc:** outbox/cc-session-2026-12-24-gio-soccer-verify-window.md
+
+- **Found:** run 51651771825 read two empty days and part of a third, then stopped; the two final games of 2026-12-21 were never asked for.
+- **Fixed:** all three days are read. 194 of 194 mutations caught. Every check that needs no secret passed against the live relay (20 of 49).
+- **Status:** STAGED until the workflow is dispatched again. Verifier: `scripts/v2-gio-soccer-live-verify.mjs`.
+
 ## SESSION — 2026-12-24 — `/v2/gio` finds an NHL game by its ESPN id (every one asked that way answered 404)
 
 **Session doc:** outbox/cc-session-2026-12-24-gio-nhl-espn-id.md
