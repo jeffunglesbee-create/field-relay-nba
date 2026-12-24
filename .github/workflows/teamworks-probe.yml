@@ -14,6 +14,9 @@ on:
       hosts:
         description: 'Optional: comma-separated hostnames for discovery mode, replacing the default list.'
         required: false
+      text:
+        description: 'Optional: regex; print each page as visible text from the first match on.'
+        required: false
       grep:
         description: 'Optional regex: peek mode also prints up to 40 matches of it with context from each body.'
         required: false
@@ -37,6 +40,7 @@ jobs:
         env:
           PROBE_URLS: ${{ inputs.urls }}
           PROBE_GREP: ${{ inputs.grep }}
+          PROBE_TEXT: ${{ inputs.text }}
           PROBE_CRAWL: ${{ inputs.crawl }}
           PROBE_HOSTS: ${{ inputs.hosts }}
         run: node scripts/teamworks-probe.mjs | tee teamworks-probe.log
