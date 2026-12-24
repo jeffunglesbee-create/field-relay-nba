@@ -111,3 +111,10 @@ Tool: `scripts/college-live-probe.mjs`, workflow `college-live-probe.yml` (dispa
 - CFBD `/games`: `completed=false`, points null during play.
 - ESPN box score: no starter flag on any stat row.
 - Not checked: how long after the final the parsed files fill; how far either feed trails the broadcast.
+
+## Addendum: what else CFBD holds for a zone map (2026-12-24, run 51504639391)
+
+- `/games/401915245/preview`: one call, both teams, `statistics.data.passing.{offense,defense}.locations` and `.rushing.{offense,defense}.directions`; also key players, ratings, odds, recent results. `statRankings` has no per-zone rank.
+- `/games/401915245/preview/adjusted`: opponent-adjusted team and player metrics; no zones.
+- `/passing/players/season` (Stanford: 5 rows) and `/rushing/players/season` (10 rows) carry per-zone splits per player.
+- Season attempts per team, 138 teams, median (share): short right 130 (35.4%), short left 107 (29.3%), short middle 69 (18.3%), deep right 20 (5.5%), deep left 19 (5.0%), deep middle 11 (3.0%), unknown 12 (3.5%). Carries: middle 238 (58.6%), left 85 (20.4%), right 80 (20.2%), unknown 2 (0.7%).
