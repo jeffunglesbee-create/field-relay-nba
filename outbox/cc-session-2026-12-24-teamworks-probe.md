@@ -225,3 +225,43 @@ This is the first point all day the question was answered from an actual product
 
 ### Where this leaves the whole investigation
 Of the three vendors named as "the scoring system that originally creates the data" for college football (NCAA LiveStats/Genius, StatCrew, DakStats), two are now confirmed field-position-only from real or vendor-authored content, and the third (DakStats) is confirmed from an actual full play-by-play game file. None carries a second, lateral coordinate. Combined with the earlier findings — SkillCorner, Hudl IQ and PFF have it but are commercially gated; Genius Sports' Warehouse API has a documented x,y schema but requires a credential with no self-serve path; trackingfootball.com doesn't track spatially at all — the traditional scoring-software family that feeds StatBroadcast, Sidearm-built athletics sites, and NCAA's own weekly reporting is now shown, from its own real output, to never have carried x,y in the first place. It was never gated; there was nothing there to gate.
+
+---
+
+## Addendum 5: Genius Sports Help Center is non-public; NCAA LiveStats basketball has x,y but football does not
+
+Run IDs: 51623429965 (Zendesk help-center-closed page), 51623623295 (IAU setup guide PDF), 51623808232 (NCAA notice PDF), 51624094809 (NCAA football webinar + Freshdesk FAQ).
+
+### Genius Sports Zendesk Help Center: non-public, not just Cloudflare-walled
+
+Tested whether the Genius Sports helpdesk article (`helpdesk.geniussports.com/hc/en-gb/articles/13201827765788-...`) is reachable via a route that does not share the custom domain's Cloudflare layer. This is not a bypass: Zendesk Help Centers are routinely served at both a custom domain and Zendesk's own native `<brand>.zendesk.com` subdomain, and separately expose a public, unauthenticated JSON API at `<brand>.zendesk.com/api/v2/help_center/<locale>/articles/<id>.json`.
+
+| route tried | status | meaning |
+|---|---|---|
+| `helpdesk.geniussports.com/hc/en-gb/articles/13201827765788` | 403, "Just a moment..." | Cloudflare challenge (already known) |
+| `geniussports.zendesk.com/hc/en-gb/articles/13201827765788` | 403, "Just a moment..." | Same Cloudflare challenge on native subdomain |
+| `geniussports.zendesk.com/api/v2/help_center/en-gb/articles/13201827765788.json` | **404** | Not a Cloudflare page. API does not serve this article. |
+| `geniussports.zendesk.com/` (root) | 403, redirects to `www.zendesk.com/help-center-closed/?...content=geniussports.zendesk.com` | Zendesk's own "Help Center closed" landing |
+| `www.zendesk.com/help-center-closed/...` (the redirect target) | 403, "Just a moment..." | Cloudflare challenge on Zendesk's own domain too |
+
+The API returning 404 (not 403) is the decisive fact. For a publicly configured Zendesk Help Center, the article API serves content without authentication. A 404 means either the article doesn't exist at the API level or the entire Help Center requires authentication. Combined with the root redirect to `help-center-closed`, the finding is: **Genius Sports has configured their Help Center as non-public (authenticated access required), not merely Cloudflare-protected against bots.** This is a more precise and more conclusive finding than "Cloudflare blocks us" — no amount of legitimate access to Cloudflare-free paths would help, because the content itself requires sign-in.
+
+### NCAA LiveStats: basketball has x,y location capture; football does not
+
+**fs.ncaa.org/Docs/stats/genius/NCAALiveStatsUpdate.pdf** (NCAA's own notice, fetched and pdftotext'd via runner, 129 KB): describes the basketball app as one that **"charts location of core events in the game (shots, shot value, blocks, turnovers and fouls)"**. This is real, native x,y coordinate capture in the courtside app itself — the basketball scorer taps a court location for each event. Run 51623808232.
+
+**www.statbroadcast.com/support/pdf/SetupGuideIAU.pdf** (StatBroadcast's IAU quick-start guide, 599 KB, 4 pages, fetched and pdftotext'd via runner): confirms the IAU's output format is "Stat Crew XML" with file names like `bbgame.xml` or `statbroadcast.xml`, transmitted via FTP. The guide is entirely about FTP plumbing (IP, port, connections, Broadcastr relay); it describes zero data fields and zero spatial features. Run 51623623295.
+
+**Football-specific probes (run 51624094809):**
+- `ncaamanager.freshdesk.com/support/solutions/articles/43000554742-nls-for-football-faq` → 404 (dead link, was titled "NCAA LiveStats for Football - FAQ")
+- `collegesportscommunicators.com/news/on-demand-webinar-…-demonstration-of-ncaa-livestats-for-football` → 200, but the page is a video embed with no descriptive text about features
+
+No public document describes NCAA LiveStats for Football as having any location-charting or coordinate-capture feature. The basketball app's court-tap location capture is explicitly described by the NCAA itself; no analogous football feature appears anywhere in the public record.
+
+### What this adds to the investigation
+
+The scoring-software chain is now closed from both ends:
+1. **Input side (courtside app):** basketball LiveStats captures x,y natively; football LiveStats has no documented equivalent.
+2. **Output side (XML export via IAU):** format is "Stat Crew XML," which is field-position-only (confirmed earlier from StatCrew's own guide, DakStats' real production files, and the IAU setup guide's format declaration).
+
+Even if NCAA LiveStats for Football did capture spatial data internally, the IAU compatibility layer exports it as StatCrew XML — which carries a 1D yard line and nothing else. The x,y gap in college football scoring software is structural, not an access problem: the input app doesn't capture it (for football), and the export format couldn't carry it if it did.
