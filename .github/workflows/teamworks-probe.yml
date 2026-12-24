@@ -48,6 +48,17 @@ jobs:
           PROBE_HOSTS: ${{ inputs.hosts }}
           PROBE_FETCH_BINARY: ${{ inputs.fetch_binary }}
         run: node scripts/teamworks-probe.mjs | tee teamworks-probe.log
+      - name: Extract text if the binary is a PDF
+        if: inputs.fetch_binary != ''
+        run: |
+          if [ -f fetched-binary.bin ] && head -c 5 fetched-binary.bin | grep -q '%PDF-'; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+            echo "=== fetched-binary.bin: pdftotext output ==="
+            pdftotext -layout fetched-binary.bin - || echo "pdftotext failed, exit $?"
+            echo "=== end pdftotext output ==="
+          else
+            echo "fetched-binary.bin is not a PDF (or missing); not extracted."
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: teamworks-probe
