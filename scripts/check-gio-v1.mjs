@@ -237,6 +237,13 @@ const MUTATIONS = [
   ["M187 a venue with no roof flag is served as outdoor", [["indoor: typeof facts.venue.indoor === 'boolean' ? facts.venue.indoor : null,", "indoor: Boolean(facts.venue.indoor),"]], ['F9', 'F11']],
   ["M188 a season figure before kickoff is labelled game", [["const window = state === 'pre' ? 'season' : (state ? 'game' : null);", "const window = state ? 'game' : null;"]], ['F9', 'F10']],
   ["M208 the leader list is capped at six again", [["  return out;\n}\n", "  return out.slice(0, 6);\n}\n"]], ['LC1', 'LC2']],
+  ["M209 a box score from before the start is served", [["type?.state === 'in' || (type?.state === 'post' && type?.completed === true)", "true"]], ['TS3', 'TS4']],
+  ["M210 a postponed game's box score is served", [["type?.completed === true", "true"]], ['TS4']],
+  ["M211 the two sides' box scores are swapped", [["sides[t.homeAway] = out;", "sides[t.homeAway === 'home' ? 'away' : 'home'] = out;"]], ['TS1a', 'TS1b', 'TS1c', 'TS1d', 'TS7']],
+  ["M212 the figures lose ESPN's labels", [["label: s.label || null", "label: null"]], ['TS1a', 'TS1b', 'TS1c', 'TS1d', 'TS7']],
+  ["M213 a grouped box score is not said to be grouped", [["grouped = true; continue;", "continue;"]], ['TS5']],
+  ["M215 a figure with an empty value is served", [["&& s.displayValue !== ''", ""]], ['TS7']],
+  ["M214 the away side's figures are not served", [["statistics: teamStats.sides.away,", "statistics: null,"]], ['TS1a', 'TS1b', 'TS1c', 'TS1d', 'TS2', 'TS7']],
   ["M189 the scoreboard leaders are not served", [["    teamLeaders,\n  };", "    teamLeaders: null,\n  };"]], ['F9', 'F10']],
   ["M190 a leader's name and figure are swapped", [["player: l.player, displayValue: l.value,", "player: l.value, displayValue: l.player,"]], ['F9']],
   ["M191 the scoreboard block is not served", [["scoreboard: live.scoreboard,", "scoreboard: null,"]], ['F9', 'F10']],
@@ -433,6 +440,59 @@ row('LW1 before a game the summary\'s leader figures are labelled season', () =>
 row('LW2 in play and after, the summary\'s leader figures are labelled game', () => assert.deepEqual([windowsIn('live'), windowsIn('final')], [['game'], ['game']]));
 row('LW3 a game with no state has no window: null, not a guess', () => assert.deepEqual(windowsIn(undefined), [null]));
 row('LW4 the NHL-native leaders carry the same window as the summary\'s', () => assert.deepEqual([windowsIn('final', { nativeNhl: NAT_LEAD }), windowsIn(undefined, { nativeNhl: NAT_LEAD })], [['game'], [null]]));
+// Team figures (step 6, 2026-12-24): the summary's box score per side, only once the game is in play or completed. Real captures, read a second time here.
+const TEAMSTATS = JSON.parse(readFileSync(new URL('./fixtures/gio-team-statistics.json', import.meta.url), 'utf8')).cases;
+const tsCase = (label) => TEAMSTATS.find(c => c.label === label);
+const tsRun = (summary, state, attempted = true) => assembleGioV1({ ...BASE, slateGame: { ...GAME, state }, summaryResp: summary, summaryAttempted: attempted });
+const tsBoth = (o) => [o.competitors.away.statistics, o.competitors.home.statistics];
+const sentFor = (summary, side) => summary.boxscore.teams.find(t => t.homeAway === side).statistics.map(e => ({ name: e.name, label: e.label, value: e.displayValue }));
+for (const [id, label, state] of [['TS1a', 'nba in play', 'in'], ['TS1b', 'nfl final', 'final'], ['TS1c', 'college football at halftime', 'in'], ['TS1d', 'epl final', 'final']]) {
+  row(`${id} both sides serve the box score ESPN sent, in its order and words (${label})`, () => {
+    const { summary } = tsCase(label);
+    const o = tsRun(summary, state);
+    assert.ok(sentFor(summary, 'away').length >= 15, 'the capture holds a box score, or this proves nothing');
+    assert.deepEqual(tsBoth(o), [sentFor(summary, 'away'), sentFor(summary, 'home')]);
+    assert.deepEqual(o.provenance.groups.statistics, { state: 'ok', source: 'espn_summary' });
+  });
+}
+row('TS2 a name ESPN sends twice is served twice', () => {
+  const o = tsRun(tsCase('nfl final').summary, 'final');
+  assert.deepEqual(tsBoth(o).map(s => s.filter(e => e.name === 'interceptions').length), [2, 2]);
+});
+row('TS3 before the start the same list holds season figures, and none is served', () => {
+  for (const label of ['nba pre-game', 'epl pre-game']) {
+    const { summary } = tsCase(label);
+    assert.ok(summary.boxscore.teams[0].statistics.length > 0, 'the capture holds figures, or this proves nothing');
+    const o = tsRun(summary, 'pre');
+    assert.deepEqual(tsBoth(o), [null, null]);
+    assert.deepEqual(o.provenance.groups.statistics, { state: 'not_applicable', source: null });
+  }
+});
+row('TS4 a postponed game (SIMULATED: a capture with its status changed) serves none', () => {
+  const summary = structuredClone(tsCase('nba in play').summary);
+  summary.header.competitions[0].status.type = { name: 'STATUS_POSTPONED', state: 'post', completed: false };
+  const o = tsRun(summary, 'final');
+  assert.deepEqual(tsBoth(o), [null, null]);
+  assert.deepEqual(o.provenance.groups.statistics, { state: 'not_applicable', source: null });
+});
+row("TS5 baseball's grouped box score is not served, and the group says why", () => {
+  const o = tsRun(tsCase('mlb final').summary, 'final');
+  assert.deepEqual(tsBoth(o), [null, null]);
+  assert.deepEqual(o.provenance.groups.statistics, { state: 'unavailable', source: null, reason: 'grouped_figures_not_served' });
+});
+row('TS7 a figure sent with no value (SIMULATED: one emptied, one removed) is left out, never served as ""', () => {
+  const summary = structuredClone(tsCase('nfl final').summary);
+  const away = summary.boxscore.teams.find(t => t.homeAway === 'away').statistics;
+  away[0].displayValue = '';
+  delete away[1].displayValue;
+  const served = tsRun(summary, 'final').competitors.away.statistics;
+  assert.deepEqual(served, sentFor(tsCase('nfl final').summary, 'away').slice(2));
+});
+row('TS6 no summary: not asked is not_attempted, asked and unanswered is unavailable', () => {
+  assert.deepEqual(tsRun(null, 'final', false).provenance.groups.statistics, { state: 'not_attempted', source: null });
+  assert.deepEqual(tsRun(null, 'final', true).provenance.groups.statistics, { state: 'unavailable', source: null });
+  assert.deepEqual(tsBoth(tsRun(null, 'final', true)), [null, null]);
+});
 // Every category the summary lists is served (2026-12-24; the cap of six is gone). Real captures, read a second time here.
 const UNCAPPED = JSON.parse(readFileSync(new URL('./fixtures/gio-leaders-uncapped.json', import.meta.url), 'utf8')).cases;
 const listedIn = (summary) => summary.leaders.flatMap(t => t.leaders.filter(c => c.leaders?.[0]).map(c => [c.name || c.displayName, t.team.abbreviation, c.leaders[0].athlete.displayName, c.leaders[0].displayValue ?? null]));

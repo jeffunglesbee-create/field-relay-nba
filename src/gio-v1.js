@@ -211,6 +211,24 @@ export function computeImpliedWinProb(pickcenter) {
   };
 }
 
+// Team figures from the summary's box score (step 6, 2026-12-24): per side, ESPN's names, labels, order and value strings as sent. Only for a game the summary itself says is in play or completed: before
+// the start the same list holds season figures (NBA 12, NHL 11, college football 8, soccer 4), which would read as this game's. Baseball's list is grouped (a name with a `stats` list), and which of its
+// figures to serve is not chosen, so it is null and the group says so.
+export function extractTeamStatistics(summaryResp) {
+  const type = summaryResp?.header?.competitions?.[0]?.status?.type;
+  const started = type?.state === 'in' || (type?.state === 'post' && type?.completed === true);
+  const sides = { away: null, home: null };
+  let grouped = false;
+  for (const t of started ? (summaryResp?.boxscore?.teams || []) : []) {
+    if (t?.homeAway !== 'away' && t?.homeAway !== 'home') continue;
+    const sent = Array.isArray(t.statistics) ? t.statistics : [];
+    if (sent.some(s => Array.isArray(s?.stats))) { grouped = true; continue; }
+    const out = sent.filter(s => typeof s?.name === 'string' && typeof s?.displayValue === 'string' && s.displayValue !== '').map(s => ({ name: s.name, label: s.label || null, value: s.displayValue }));
+    if (out.length) sides[t.homeAway] = out;
+  }
+  return { sides, grouped, notStarted: Boolean(type) && !started };
+}
+
 // Every category the summary lists, per side, in ESPN's order. No cap (2026-12-24): a cap of six dropped categories for football and soccer.
 function extractLeaders(summaryResp, leaderWindow = null) {
   const groups = Array.isArray(summaryResp?.leaders) ? summaryResp.leaders : [];
@@ -334,6 +352,7 @@ export function assembleGioV1({
     ...(bsdLineups.uncounted ? { uncounted: bsdLineups.uncounted } : {}),
     ...(bsdLineups.dropped ? { dropped: bsdLineups.dropped } : {}),
   } : {};
+  const teamStats = extractTeamStatistics(summaryResp);
   const facts = board?.facts ?? null;
   // The scoreboard is the last source for period scores, for the families above, and never for a game the slate says has not started.
   const boardLines = LINESCORE_BOARD_FAMILIES.includes(sportFamily) && g.state !== 'pre';
@@ -362,6 +381,11 @@ export function assembleGioV1({
       source: g.state === 'pre' ? null : (g.linescores?.away || g.linescores?.home ? 'slate' : (nat?.linescores?.away || nat?.linescores?.home ? 'nhl_native' : (linescoresAway || linescoresHome ? 'espn_scoreboard' : null))),
     },
     leaders: { state: leadersPick.value ? 'ok' : (asked ? 'unavailable' : 'not_attempted'), source: leadersPick.source },
+    statistics: teamStats.sides.away || teamStats.sides.home
+      ? { state: 'ok', source: 'espn_summary' }
+      : teamStats.notStarted || g.state === 'pre'
+        ? { state: 'not_applicable', source: null }
+        : { state: summaryAttempted ? 'unavailable' : 'not_attempted', source: null, ...(teamStats.grouped ? { reason: 'grouped_figures_not_served' } : {}) },
     market: { state: pc ? 'ok' : (summaryAttempted ? 'unavailable' : 'not_attempted'), source: pc ? 'espn_summary' : null },
     injuries: { state: injuriesCount !== null ? 'ok' : (summaryAttempted || bsdLineups ? 'unavailable' : 'not_attempted'), source: injuriesPick.source, ...bsdInjuriesNote },
     series: { state: seriesPick.value ? 'ok' : (asked ? 'unavailable' : 'not_attempted'), source: seriesPick.source },
@@ -413,6 +437,7 @@ export function assembleGioV1({
         abbr: g.away?.abbr || null,
         score: g.away?.score ?? contextRow?.away_score ?? null,
         linescores: linescoresAway,
+        statistics: teamStats.sides.away,
         ...awayFacts,
       },
       home: {
@@ -420,6 +445,7 @@ export function assembleGioV1({
         abbr: g.home?.abbr || null,
         score: g.home?.score ?? contextRow?.home_score ?? null,
         linescores: linescoresHome,
+        statistics: teamStats.sides.home,
         ...homeFacts,
       },
     },
