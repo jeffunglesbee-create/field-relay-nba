@@ -45,6 +45,13 @@ for (const kind of ['passing', 'rushing']) {
   // shape only, never a value of an outcome: what the laboratory's integrity checks will meet
   const types = field => [...new Set(all.map(r => (r[field] === null ? 'null' : typeof r[field])))].sort().join('/')
   console.log(`SHAPE ${kind} repeated=${all.length - new Set(all.map(r => `${r.gameId}|${r.playId}`)).size} ppa=${types('ppa')} success=${types('success')} playId=${types('playId')} offense=${types('offense')} seasonTypes=${[...new Set(all.map(r => r.seasonType))].sort().join('/')}`)
+  // the zone labels and the season file's zone keys: names, not outcomes
+  const labels = [...new Set(all.map(r => JSON.stringify(kind === 'passing' ? r.passLocation : r.rushDirection)))].sort().join(',')
+  const zoneKey = kind === 'passing' ? 'locations' : 'directions'
+  const count = kind === 'passing' ? 'attempts' : 'carries'
+  const zones = [...new Set(season.flatMap(x => Object.keys(x.offense[zoneKey])))].sort().join(',')
+  const countTypes = [...new Set(season.flatMap(x => Object.values(x.offense[zoneKey]).map(z => typeof z[count])))].join('/')
+  console.log(`LABELS ${kind} plays=${labels} season-zones=${zones} season-${count}=${countTypes} week=${types('week')} gameId=${types('gameId')} defense=${types('defense')}`)
   console.log(`PULLED ${kind} plays=${all.length} season-rows=${season.length} by week ${counts.join(' ')}`)
 }
 console.log('DONE')
