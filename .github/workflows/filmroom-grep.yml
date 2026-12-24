@@ -5,49 +5,42 @@ jobs:
   video:
     runs-on: ubuntu-latest
     steps:
-      - name: Grep video chunk for player library
+      - name: Deep grep watch chunk for player library ID
         run: |
           set +e
-          echo "=== Fetching video chunk ==="
-          curl -sL -o /tmp/video.js 'https://www.filmroom.catapult.com/assets/video-oMQQ8fUM.js' \
-            -H 'Accept: */*' -H 'User-Agent: Mozilla/5.0 (compatible; field-probe/1.0)'
-          SIZE=$(wc -c < /tmp/video.js)
-          echo "Size: $SIZE bytes"
-          HEAD=$(head -c 300 /tmp/video.js | cat -v)
-          echo "First 300 bytes: $HEAD"
-          echo ""
-          echo "=== Also fetch watch chunk ==="
+          echo "=== Fetching watch chunk ==="
           curl -sL -o /tmp/watch.js 'https://www.filmroom.catapult.com/assets/watch._fixtureId-Dc5ev2_J.js' \
             -H 'Accept: */*' -H 'User-Agent: Mozilla/5.0 (compatible; field-probe/1.0)'
-          echo "Watch chunk size: $(wc -c < /tmp/watch.js) bytes"
+          echo "Size: $(wc -c < /tmp/watch.js) bytes"
           echo ""
-          echo "=== Also fetch main chunk ==="
-          curl -sL -o /tmp/main.js 'https://www.filmroom.catapult.com/assets/main-xUnH9y5c.js' \
-            -H 'Accept: */*' -H 'User-Agent: Mozilla/5.0 (compatible; field-probe/1.0)'
-          echo "Main chunk size: $(wc -c < /tmp/main.js) bytes"
+          echo "=== License/copyright strings ==="
+          grep -oP '@license[^"]*|Copyright[^"]*|@author[^"]*|@version[^"]*|Released under[^"]*' /tmp/watch.js | head -20
           echo ""
-          echo "=== Video player libraries (all 3 chunks) ==="
-          cat /tmp/video.js /tmp/watch.js /tmp/main.js | grep -oiP 'hls\.?js|new Hls\b|Hls\.\w+|Hls[A-Z]\w*|shaka|videojs|video\.js|bitmovin|jwplayer|brightcove|theoplayer|dashjs|dash\.js|flv\.js|plyr\b|clappr|mediaelement|react-player|vidstack|MediaPlayer|@vidstack' | sort | uniq -c | sort -rn || echo "NONE"
+          echo "=== hlsSegmentFormat context (200 chars around it) ==="
+          grep -oP '.{100}hlsSegmentFormat.{100}' /tmp/watch.js | head -5
           echo ""
-          echo "=== Streaming protocols (all 3) ==="
-          cat /tmp/video.js /tmp/watch.js /tmp/main.js | grep -oiP '\.m3u8|x-mpegURL|apple\.mpegurl|\.mpd\b|dash\+xml|fmp4|cmaf|CMAF|application/octet-stream' | sort | uniq -c | sort -rn || echo "NONE"
+          echo "=== Error strings with library hints ==="
+          grep -oP '"[^"]{20,80}"' /tmp/watch.js | grep -iE 'hls|stream|video|player|media|buffer|source|codec|segment|manifest|rendition|bitrate|drm|encrypt|decrypt|key|license|track|audio|subtitle' | sort | uniq -c | sort -rn | head -40
           echo ""
-          echo "=== DRM/EME (all 3) ==="
-          cat /tmp/video.js /tmp/watch.js /tmp/main.js | grep -oiP 'requestMediaKeySystemAccess|MediaKeyS\w+|clearkey|widevine|com\.widevine|fairplay|com\.apple\.fps|playready|com\.microsoft\.playready|onencrypted|waitingforkey|ContentDecryptionModule|setServerCertificate|generateRequest|keystatuseschange' | sort | uniq -c | sort -rn || echo "NONE"
+          echo "=== URL patterns ==="
+          grep -oP 'https?://[a-zA-Z0-9._/-]+' /tmp/watch.js | sort -u | head -30
           echo ""
-          echo "=== MSE (all 3) ==="
-          cat /tmp/video.js /tmp/watch.js /tmp/main.js | grep -oiP 'MediaSource|SourceBuffer|addSourceBuffer|endOfStream|isTypeSupported|appendBuffer|sourceopen|updateend|changeType|removeSourceBuffer|readyState' | sort | uniq -c | sort -rn || echo "NONE"
+          echo "=== Import/export from named packages ==="
+          grep -oP 'from"[^"]+"|from '\''[^'\'']+'\''' /tmp/watch.js | sort -u | head -30
           echo ""
-          echo "=== Video CDN / service URLs (all 3) ==="
-          cat /tmp/video.js /tmp/watch.js /tmp/main.js | grep -oiP 'mux\.com|stream\.mux|api\.mux\.com|customer-[a-z0-9]+\.cloudflarestream\.com|videodelivery\.net|brightcovecdn|players\.brightcove|bitmovin\.com|cdn\.jwplayer|akamaized\.net|cloudfront\.net|vimeocdn|imgix|thumb\.catapult|media\.catapult|cdn\.catapult|video\.catapult|stream\.catapult|api\.catapult|hub\.catapult' | sort | uniq -c | sort -rn || echo "NONE"
+          echo "=== Specific HLS/DASH API patterns ==="
+          grep -oiP 'loadSource|attachMedia|detachMedia|levelLoaded|manifestLoaded|fragLoaded|hlsEvents|isSupported|BUFFER_APPENDING|FRAG_LOADED|MANIFEST_PARSED|LEVEL_LOADED|BUFFER_FLUSHING|FRAG_PARSING|ERROR|startLoad|stopLoad|recoverMediaError|swapAudioCodec|abortRequestHandler|qualityLevels|selectAudioTrack|levelController|streamController|fragmentTracker|audioTracker' /tmp/watch.js | sort | uniq -c | sort -rn | head -20
           echo ""
-          echo "=== HTML5 video events (all 3) ==="
-          cat /tmp/video.js /tmp/watch.js /tmp/main.js | grep -oiP 'createElement\(.video.\)|\.play\(\)|\.pause\(\)|\.currentTime|\.duration|\.playbackRate|canplay|loadedmetadata|timeupdate|seeking|seeked|loadeddata|waiting|stalled|canplaythrough|ratechange|volumechange|progress' | sort | uniq -c | sort -rn | head -20 || echo "NONE"
+          echo "=== Native HLS check: does it check for native HLS support? ==="
+          grep -oP '.{50}canPlayType.{50}' /tmp/watch.js | head -5
           echo ""
-          echo "=== Video/stream strings from video.js chunk ==="
-          grep -oiP '\b[a-zA-Z]*[Vv]ideo[a-zA-Z]*\b|\b[a-zA-Z]*[Pp]layer[a-zA-Z]*\b|\b[a-zA-Z]*[Hh][Ll][Ss][a-zA-Z]*\b|\b[a-zA-Z]*[Ss]tream[a-zA-Z]*\b|\b[a-zA-Z]*[Bb]uffer[a-zA-Z]*\b|\b[a-zA-Z]*[Cc]odec[a-zA-Z]*\b|\b[a-zA-Z]*[Rr]endition[a-zA-Z]*\b|\b[a-zA-Z]*[Bb]itrate[a-zA-Z]*\b|\b[a-zA-Z]*[Rr]esolution[a-zA-Z]*\b|\b[a-zA-Z]*[Aa]daptive[a-zA-Z]*\b' /tmp/video.js | sort | uniq -c | sort -rn | head -40 || echo "NONE"
+          echo "=== MediaSource check ==="
+          grep -oP '.{50}MediaSource.{50}' /tmp/watch.js | head -5
           echo ""
-          echo "=== Capacitor (all 3) ==="
-          cat /tmp/video.js /tmp/watch.js /tmp/main.js | grep -oiP '@capacitor|capacitor-|Capacitor\.\w+|registerPlugin|CapacitorConfig|StatusBar|NavigationBar|SafeArea|ScreenOrientation|ScreenReader|Keyboard|@capgo|@capawesome' | sort | uniq -c | sort -rn || echo "NONE"
+          echo "=== Constructor patterns (new Something) ==="
+          grep -oP 'new [A-Z][a-zA-Z]+\(' /tmp/watch.js | sort | uniq -c | sort -rn | head -20
+          echo ""
+          echo "=== fetch/XHR for stream URLs ==="
+          grep -oP '.{30}\.m3u8.{30}|.{30}streamUrl.{30}|.{30}playbackUrl.{30}|.{30}videoUrl.{30}|.{30}sourceUrl.{30}|.{30}manifestUrl.{30}' /tmp/watch.js | head -10
           echo ""
           echo "=== DONE ==="
