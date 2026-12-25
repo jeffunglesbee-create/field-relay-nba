@@ -11,3 +11,15 @@
 - Not verified: no baseball game in play (off-season until spring), and nothing yet on the deployed relay.
 - Every `deploy.yml` and `guards.yml` step that can run off GitHub: 227 distinct step scripts, 226 exit 0 in the four-way run; the 227th (the college basketball step) passed alone, in 1,500 s, over the run's 900 s limit. 49 steps that call Cloudflare, the live relay or a push were not run.
 - Consumers, built locally in the same pass: `prototype.html` (jubilant-bassoon `266f4761`), the field-tonight Dossier, and the laboratory's second copy of the assembler with its parity check. Each has its own outbox record.
+
+## Deployed and read, 2026-12-25 (owner: "Yes to all, for all")
+
+Order: both pages first, then the relay (deploy run 51709847841, success). World Series Game 4, ESPN 401908045, a final of 2026-10-27:
+
+| where | read | result |
+|---|---|---|
+| relay `/v2/gio` against ESPN's summary | 59 figures a side, 21 basic then 38 advanced | 118 of 118 equal in label and value |
+| the app page, public site | the Team Box Score table | 21 basic and 38 advanced equal the relay; advanced closed until tapped |
+| field-tonight, public site | the Dossier block | 21 basic and 38 advanced equal the relay; advanced closed until tapped; probe run 51716053557 PASS |
+
+Before the relay deploy the same game served `statistics: null`. Not verified: a game in play, and any second game.
