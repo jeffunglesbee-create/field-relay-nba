@@ -1,0 +1,101 @@
+{
+  "generated_at": "2026-12-25T15:27:15.824Z",
+  "upstream": "ESPN soccer eng.1 scoreboard",
+  "series": {
+    "ttl300First": {
+      "colo": "ORD",
+      "ttl": 300,
+      "reads": [
+        {
+          "at": "2026-12-25T15:27:26.140Z",
+          "status": 200,
+          "date": "Fri, 25 Dec 2026 15:27:26 GMT",
+          "age": null,
+          "cache": "EXPIRED",
+          "cacheControl": "max-age=22",
+          "bytes": 2783
+        }
+      ]
+    },
+    "ttl300After20s": {
+      "colo": "ORD",
+      "ttl": 300,
+      "reads": [
+        {
+          "at": "2026-12-25T15:27:46.247Z",
+          "status": 200,
+          "date": "Fri, 25 Dec 2026 15:27:46 GMT",
+          "age": "20",
+          "cache": "HIT",
+          "cacheControl": "max-age=22",
+          "bytes": 2783
+        }
+      ]
+    },
+    "ttl15TwiceInOneRequest": {
+      "colo": "ORD",
+      "ttl": 15,
+      "reads": [
+        {
+          "at": "2026-12-25T15:27:46.290Z",
+          "status": 200,
+          "date": "Fri, 25 Dec 2026 15:27:46 GMT",
+          "age": null,
+          "cache": "EXPIRED",
+          "cacheControl": "max-age=2",
+          "bytes": 2783
+        },
+        {
+          "at": "2026-12-25T15:27:46.318Z",
+          "status": 200,
+          "date": "Fri, 25 Dec 2026 15:27:46 GMT",
+          "age": "0",
+          "cache": "HIT",
+          "cacheControl": "max-age=2",
+          "bytes": 2783
+        }
+      ]
+    },
+    "ttl15After25s": {
+      "colo": "ORD",
+      "ttl": 15,
+      "reads": [
+        {
+          "at": "2026-12-25T15:28:11.370Z",
+          "status": 200,
+          "date": "Fri, 25 Dec 2026 15:28:11 GMT",
+          "age": null,
+          "cache": "EXPIRED",
+          "cacheControl": "max-age=327",
+          "bytes": 2783
+        }
+      ]
+    }
+  },
+  "result": {
+    "laterRequest": {
+      "readable": true,
+      "fromCache": true,
+      "dateKept": false,
+      "age": 20
+    },
+    "sameRequest": {
+      "readable": true,
+      "fromCache": true,
+      "dateKept": true,
+      "age": 0
+    },
+    "afterExpiry": {
+      "readable": true,
+      "fromCache": false,
+      "dateKept": false,
+      "age": null
+    },
+    "colos": [
+      "ORD",
+      "ORD",
+      "ORD",
+      "ORD"
+    ]
+  }
+}
