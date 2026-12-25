@@ -1,0 +1,96 @@
+name: Gate sweep (runner)
+
+# WHY THIS EXISTS. deploy.yml has 239 steps, 184 of them local gates, and a red one stops the deploy AFTER about 38 minutes. On 2026-12-23 a docs line of
+# mine (a STAGED claim naming no verifier) turned the gate "a staged claim names a verifier that exists and runs" red and failed two pushes' deploys,
+# the second of them the /v2/gio push, because I had picked which gates to run locally by file name and had not run that one. scripts/gate-sweep.mjs
+# (outbox/cc-session-2026-12-23-gate-sweep.md) reads deploy.yml and runs every step that can run without a secret, serially, under bash -e. In a cloud
+# sandbox that takes over an hour (one mutation step alone took 24 minutes there), so this runs it on a runner, where the same sweep is what a push
+# deploy would run, WITHOUT the deploy step, with no secret, and with no write access.
+#
+# HOW TO USE IT BEFORE A PUSH THAT A DEPLOY WOULD RUN: push the commit to a branch named sweep/<topic> (this workflow runs on it; the Auto-Merge workflow
+# only takes claude/**, so nothing is merged and nothing deploys), read the result, then push the same commit where it is going. Or dispatch this
+# workflow with `commit` set to a SHA that is already on the remote. `only` and `skip` are gate-sweep's own regexes on a step's name or id.
+#
+# WHAT A PASS MEANS, in the run's summary and not in anyone's head (Rule 91): "LOCAL ran X of Y", and the RUNNER-ONLY steps (secrets, the deploy, everything
+# after it, the verify job) are listed as NOT RUN with their reasons. Exit 0 every local step passed; 1 a local step failed; 2 the tool could not run
+# (parse, files left behind); 3 inconclusive (a timeout).
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: 'a commit SHA to sweep (default: the ref this run was started on)'
+        required: false
+      only:
+        description: 'gate-sweep --only: a regex on a step name or id (default: every local step)'
+        required: false
+      skip:
+        description: 'gate-sweep --skip: a regex on a step name or id'
+        required: false
+  push:
+    branches:
+      - 'sweep/**'
+
+permissions:
+  contents: read
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      # The subject: the commit being swept, with its full history (a gate that reads history is red on a shallow clone and green on a full one).
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit || github.sha }}
+          fetch-depth: 0
+          path: subject
+
+      # The tool: from the ref this workflow runs on, so a commit that predates it (or a push that edits it) can still be swept by it.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: tool
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Sweep the local gates of deploy.yml
+        id: sweep
+        working-directory: subject
+        env:
+          IN_ONLY: ${{ inputs.only }}
+          IN_SKIP: ${{ inputs.skip }}
+        run: |
+          set -o pipefail
+          if [ ! -f scripts/gate-sweep.mjs ]; then
+            mkdir -p scripts
+            cp ../tool/scripts/gate-sweep.mjs scripts/gate-sweep.mjs
+            echo "gate-sweep.mjs copied in from the workflow ref: the swept commit predates it"
+          fi
+          ARGS=(--run --no-runner --allow-dirty)
+          if [ -n "$IN_ONLY" ]; then ARGS+=(--only "$IN_ONLY"); fi
+          if [ -n "$IN_SKIP" ]; then ARGS+=(--skip "$IN_SKIP"); fi
+          echo "swept commit: $(git rev-parse HEAD)"
+          node scripts/gate-sweep.mjs "${ARGS[@]}" 2>&1 | tee ../sweep.log
+          exit "${PIPESTATUS[0]}"
+
+      - name: Say what ran and what did not
+        if: always()
+        run: |
+          {
+            echo "### Gate sweep of $(git -C subject rev-parse --short HEAD 2>/dev/null)"
+            echo
+            echo '```'
+            grep -aE '^(swept commit|CHECKOUT|SWEEPING|LOCAL|RUNNER-ONLY|VERDICT)|^  (FAIL|TIMEOUT)|LOCAL RED' sweep.log | head -80
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the whole log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate-sweep-log
+          path: sweep.log
+          if-no-files-found: ignore
