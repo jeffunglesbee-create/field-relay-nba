@@ -6,7 +6,7 @@
 
 - **Served:** 21 basic, then up to 38 advanced figures a side, each with its group; a ratio with nothing to divide by is left out.
 - **Contract:** CONTRACTS.md "Team figures" (client copy identical).
-- **Status:** local only until pushed; no baseball game in play has been read (off-season).
+- **Status:** a read on the deployed relay is not yet recorded here; no baseball game in play has been read (off-season).
 
 ## SESSION — 2026-12-24 (owner: "#1, yes fix") — football team leaders are read from the game's list once play starts
 
