@@ -554,7 +554,7 @@ function nhlCacheTtl(path) {
 // env.LALIGA_APIM_KEY overrides; fallback is the real, currently-working
 // key (same pattern as ODDS_API_KEY_FALLBACK above).
 const LALIGA_APIM_BASE = 'https://apim.laliga.com';
-const LALIGA_APIM_KEY_FALLBACK = 'c13c3a8e2f6b46da9c5c425cf61fab3e';
+const LALIGA_APIM_KEY_FALLBACK = 'a6781bdf919c4264acafff29b78a8c37'; // replaced 2026-12-25: LaLiga refused the previous key from 2026-12-22 (CC-CMD-2026-12-25-laliga-apim-key-refused)
 function _laligaApimKey(env) { return (env && env.LALIGA_APIM_KEY) || LALIGA_APIM_KEY_FALLBACK; }
 function _laligaApimHeaders(env) {
     return {
