@@ -20,7 +20,7 @@ const WRANGLER = 'wrangler@3.109.0';
 const WORKER = `export default {
   async fetch(request) {
     const u = new URL(request.url);
-    const dates = u.searchParams.get('dates') || '';
+    const dates = u.searchParams.get('dates'); // absent reads as null, which the test below refuses
     const ttl = Number(u.searchParams.get('ttl'));
     const times = u.searchParams.get('times') === '2' ? 2 : 1;
     // fixed upstream, checked inputs: not an open proxy

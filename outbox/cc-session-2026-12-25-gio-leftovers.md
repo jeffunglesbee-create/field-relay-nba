@@ -43,3 +43,9 @@ Unmeasured: whether a response served from the edge cache keeps ESPN's `date` or
 
 - The brief writer's new wording is unread in production: `/quality/prompt-records?site=cron-game` held 441 prompts (12-23 to 12-25), 11 with a `Goals:` or `Red cards:` line, all written before the team-naming change (`88f14ee2b`) went out.
 - Whether the GIO's extra scoreboard read is served from the cache the slate fills: not measured; the probe above covers it.
+
+## The first deploy run refused the probe (run 51802225912)
+
+`scripts/absence-collapse-ratchet.sh` failed: the probe's Worker had `searchParams.get('dates') || ''`, a new site of the kind the ratchet counts. The probe was added after the local sweep of `deploy.yml` steps and that sweep was not run again. The fallback is removed (an absent value reads as null, which the input test refuses); the ratchet passes. `scripts/` is not a deploy trigger path, so the deploy is dispatched by hand on the fixed commit.
+
+`CONTRACTS.md identity check` run 51802225815 failed on the same push: the app repository's copy was not pushed yet. It matched the relay's before this push, and the unpushed app commit matches it now.
