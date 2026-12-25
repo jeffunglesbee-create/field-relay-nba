@@ -26,6 +26,7 @@
  */
 
 import { BSD_KICKOFF_REFUSE_MINUTES } from './bsd-game-join.js';
+import { fetchedAtOf } from './game-facts.js';
 
 export const BSD_BASE = 'https://sports.bzzoiro.com';
 export const BSD_TTL_SECONDS = 300;
@@ -74,12 +75,14 @@ export function extractBsdVenue({ detail = null, venue = null, bsdEventId, expec
 
 // One document through the edge cache. A hit costs no upstream call. A failure of any kind is null, and nothing here throws: BSD never fails a GIO.
 // `ttl` is the seconds the answer may be stored for (a number, or a function of the parsed body), 0 for not at all.
-async function getJson({ fetchFn, cache, url, headers, cost, ttl = BSD_TTL_SECONDS }) {
+// `seen`, when given, receives the time BSD's answer left BSD (fetchedAtOf). The stored copy carries it in X-Fetched-At, because the Cache API's own headers on a hit were not measured.
+async function getJson({ fetchFn, cache, url, headers, cost, ttl = BSD_TTL_SECONDS, seen = null }) {
   const key = new Request(url);
   try {
     const hit = cache ? await cache.match(key) : null;
     if (hit) {
       cost.cacheHits++;
+      if (seen) seen.fetchedAt = hit.headers.get('X-Fetched-At');
       return await hit.json();
     }
   } catch { /* a cache read that fails is a miss */ }
@@ -89,9 +92,11 @@ async function getJson({ fetchFn, cache, url, headers, cost, ttl = BSD_TTL_SECON
     if (!r.ok) return null;
     const body = await r.text();
     const json = JSON.parse(body);
+    const fetchedAt = fetchedAtOf(r);
+    if (seen) seen.fetchedAt = fetchedAt;
     const seconds = typeof ttl === 'function' ? ttl(json) : ttl;
     try {
-      if (cache && seconds > 0) await cache.put(key, new Response(body, { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${seconds}` } }));
+      if (cache && seconds > 0) await cache.put(key, new Response(body, { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${seconds}`, ...(fetchedAt ? { 'X-Fetched-At': fetchedAt } : {}) } }));
     } catch { /* a cache write that fails costs only the next call */ }
     return json;
   } catch {
@@ -194,8 +199,9 @@ export async function fetchBsdIncidents({ base = BSD_BASE, headers, bsdEventId, 
   const id = String(bsdEventId);
   if (!/^\d+$/.test(id)) return { bsdEventId: id, scoring: null, shootout: null, cost };
   const ttl = (json) => (isObj(json) && String(json.event_id) === id ? (live ? 60 : BSD_TTL_SECONDS) : 0);
-  const body = await getJson({ fetchFn, cache, url: `${base}/api/v2/events/${id}/incidents/`, headers, cost, ttl });
-  return { bsdEventId: id, ...extractBsdScoring({ body, bsdEventId: id, awayAbbr, homeAbbr }), cost };
+  const seen = { fetchedAt: null };
+  const body = await getJson({ fetchFn, cache, url: `${base}/api/v2/events/${id}/incidents/`, headers, cost, ttl, seen });
+  return { bsdEventId: id, ...extractBsdScoring({ body, bsdEventId: id, awayAbbr, homeAbbr }), cost, fetchedAt: seen.fetchedAt };
 }
 
 /**

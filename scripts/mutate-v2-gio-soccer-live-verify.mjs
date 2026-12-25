@@ -35,6 +35,13 @@ const mutations = [
   ...SWITCH_ONLY_CHECKS.map((k) => [`checkSwitch: ${k} always true`, "  return c;\n}\n\n// A refused switch request", `  c.${k} = true;\n  return c;\n}\n\n// A refused switch request`]),
   ...REFUSAL_CHECKS.map((k) => [`checkRefusal: ${k} always true`, "  return c;\n}\n\n// The admin bearer, from the environment", `  c.${k} = true;\n  return c;\n}\n\n// The admin bearer, from the environment`]),
   // 2. the three run checks
+  // Fetch times (2026-12-25).
+  ['fetch_times never fails', 'c.fetch_times = fetchTimesCoherent(g);', 'c.fetch_times = true;'],
+  ['fetch_times does not look at the live groups', 'export const TIMED_GROUPS = [...BOARD_GROUPS, ...LIVE_GROUPS];', 'export const TIMED_GROUPS = [...BOARD_GROUPS];'],
+  ['fetch_times: a group with no source may carry a time', 'if (x.source === null) return x.fetchedAt === null;', 'if (x.source === null) return true;'],
+  ['fetch_times: any text is a time', 'if (!ISO_TIME.test(x.fetchedAt)) return false;', ''],
+  ['fetch_times: a time after assembly is accepted', 'if (age < -FETCH_SKEW_MS) return false;', ''],
+  ['fetch_times: any age is accepted', 'return age <= FETCH_HORIZON_MS;', 'return true;'],
   ['run: gio_was_read always true', 'gio_was_read: out.coverage.gioReads > 0,', 'gio_was_read: true,'],
   ['run: stored_id_read_exists always true', 'stored_id_read_exists: out.reads.some((r) => r.storedId && r.ok),', 'stored_id_read_exists: true,'],
   ['run: a stored-id read counts even when it failed its checks', 'out.reads.some((r) => r.storedId && r.ok)', 'out.reads.some((r) => r.storedId)'],

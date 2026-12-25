@@ -112,6 +112,16 @@ function situationFacts(sit) {
   };
 }
 
+// When a source's answer left its origin: HTTP's Date minus Age. Cloudflare rewrites Date on a cached answer and keeps Age (measured 2026-12-25,
+// outbox/probe-fetch-time-20261225T152715Z.json: fetched at 15:27:26, read again from the edge as Date 15:27:46, Age 20). Null when either header is unreadable.
+export function fetchedAtOf(response) {
+  const sent = Date.parse(response?.headers?.get('date'));
+  const age = response?.headers?.get('age');
+  if (!Number.isFinite(sent) || (age != null && !/^\d+$/.test(age))) return null;
+  const seconds = age == null ? 0 : Number(age);
+  return new Date(sent - seconds * 1000).toISOString();
+}
+
 // null for an event with no competition, and for individual sports (golf/tennis), which carry more than two
 // competitors or competitors without team objects.
 export function scoreboardFacts(ev) {

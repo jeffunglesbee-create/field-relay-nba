@@ -6,7 +6,7 @@
 import { fold, loadNhlDateRows, resolveNhlTwins } from './gio-identity.js';
 import { fetchNhlNative, NHL_NATIVE_TERRITORY } from './gio-nhl.js';
 import { bsdVenueNeeded, fetchBsdVenue, fetchBsdLineups, fetchBsdIncidents } from './gio-bsd.js';
-import { scoreboardFacts } from './game-facts.js';
+import { scoreboardFacts, fetchedAtOf } from './game-facts.js';
 
 const OTA_NETWORKS = ['NBC', 'CBS', 'ABC', 'FOX', 'CW', 'ION', 'UNIVISION', 'TELEMUNDO'];
 
@@ -81,7 +81,7 @@ export async function fetchEspnScoreboardEvent({ espnBase, path, query = null, d
     const r = await fetchFn(url, { cf: typeof cf === 'function' ? cf(url) : cf });
     if (!r.ok) return refused(`http_${r.status}`);
     const event = findScoreboardEvent(await r.json(), espnEventId);
-    return event ? { asked: true, ok: true, event, reason: null } : refused('event_absent');
+    return event ? { asked: true, ok: true, event, reason: null, fetchedAt: fetchedAtOf(r) } : refused('event_absent');
   } catch {
     return refused('unreadable');
   }
@@ -99,7 +99,7 @@ export function roofOfRead(read) {
 export function boardOfRead(read) {
   if (!read.ok) return { asked: true, facts: null };
   try {
-    return { asked: true, facts: scoreboardFacts(read.event) };
+    return { asked: true, facts: scoreboardFacts(read.event), fetchedAt: read.fetchedAt ?? null };
   } catch {
     return { asked: true, facts: null };
   }
@@ -410,14 +410,16 @@ export function assembleGioV1({
   const scoring = live.scoring ?? bsdScored?.scoring ?? null;
   const shootoutOf = (facts_, side) => facts_.shootoutScore ?? bsdScored?.shootout?.[side] ?? null;
   // A group read off the scoreboard: ok with a value, unavailable when the scoreboard was asked and did not supply one, not_attempted when it was not asked.
-  const boardGroup = has => ({ state: has ? 'ok' : (board?.asked ? 'unavailable' : 'not_attempted'), source: has ? 'espn_scoreboard' : null });
+  // These groups also say when their source's answer left its origin (fetchedAtOf): null where a group names no source, or where the time could not be read.
+  const boardFetchedAt = board?.fetchedAt ?? null;
+  const boardGroup = has => ({ state: has ? 'ok' : (board?.asked ? 'unavailable' : 'not_attempted'), source: has ? 'espn_scoreboard' : null, fetchedAt: has ? boardFetchedAt : null });
   // Two further states, for groups only: `not_applicable` (the game's state means none can exist) and `empty` (the source was asked and answered "none": a 0-0 match).
-  const nothingYet = { state: 'not_applicable', source: null };
+  const nothingYet = { state: 'not_applicable', source: null, fetchedAt: null };
   const noEvents = x => !x.goals.length && !x.redCards.length && !x.yellowCards.length;
-  const scoringGroup = bsdScored ? { state: noEvents(bsdScored.scoring) ? 'empty' : 'ok', source: 'bsd' }
+  const scoringGroup = bsdScored ? { state: noEvents(bsdScored.scoring) ? 'empty' : 'ok', source: 'bsd', fetchedAt: bsdScored.fetchedAt ?? null }
     : facts?.state === 'pre' ? nothingYet
-    : live.scoring && noEvents(live.scoring) ? { state: 'empty', source: 'espn_scoreboard' }
-    : live.scoring === null && bsdIncidents ? { state: 'unavailable', source: null }
+    : live.scoring && noEvents(live.scoring) ? { state: 'empty', source: 'espn_scoreboard', fetchedAt: boardFetchedAt }
+    : live.scoring === null && bsdIncidents ? { state: 'unavailable', source: null, fetchedAt: null }
     : boardGroup(live.scoring !== null);
   const groups = {
     identity: ['slate', 'archive_twin'].includes(ident.espn)

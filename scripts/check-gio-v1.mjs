@@ -27,7 +27,7 @@ const MUTATIONS = [
   ['M2 the event test is gone from the guard', [[GUARD, 'if (!sportParam || !date) {']], ['T25', 'T26']],
   ['M3 the sport test is gone from the guard', [[GUARD, 'if (!date || !event) {']], ['T09', 'T18']],
   ['M4 the sport is no longer lower-cased', [['const sport = sportParam.toLowerCase();', 'const sport = sportParam;']], ['T27']],
-  ['M5 the date is read from the event param', [["const date = url.searchParams.get('date');", "const date = url.searchParams.get('event');"]], ['T21', 'T24', 'T27', 'R1', 'R1b', 'R2', 'R2c', 'R3', 'R4', 'R5', 'R6', 'R9', 'R10', 'H1', 'H2', 'H3', 'H4', 'H6', 'G4', 'R13a', 'X2', 'Y3', 'F4', 'F8', 'F13', 'F17','BI5','S8','L10','L11']],
+  ['M5 the date is read from the event param', [["const date = url.searchParams.get('date');", "const date = url.searchParams.get('event');"]], ['T21','T24','T27','R1','R1b','R2','R2c','R3','R4','R5','R6','R9','R10','H1','H2','H3','H4','H6','G4','R13a','X2','Y3','F4','F8','F13','F17','BI5','S8','L10','L11','FT2']],
   ['M6 an empty param passes the guard (only an absent one fails it)', [[GUARD, 'if (sportParam === null || date === null || event === null) {']],
     ['T14', 'T15', 'T17', 'T18', 'T23', 'T24', 'T26']],
   // The brief and its type (2026-12-15). The red sets are declared here, from the B rows above, before any run.
@@ -38,7 +38,7 @@ const MUTATIONS = [
   ['M11 findBriefs is asked for the slate id, not the ESPN event id', [['(await findBriefs(env, id))', '(await findBriefs(env, String(slateGame.id)))']], ['B5', 'R3', 'R6']],
   ['M12 a findBriefs failure still reads context ok', [['briefRow = newestBrief(found);\n    } catch {\n      contextOk = false;', 'briefRow = newestBrief(found);\n    } catch {\n      contextOk = true;']], ['B7', 'S13']],
   // The summary gate (2026-12-15). Red sets declared here, from the G rows below, before any run.
-  ['M13 the summary is asked for only where espnSport is set (the gate as it was)', [['if (!cfg?.espnLeague || cfg.espnSource) return null;', 'if (!cfg?.espnLeague || !cfg.espnSport || cfg.espnSource) return null;']], ['G1', 'G4', 'W2', 'S6b', 'S8', 'S8b', 'X2', 'Y3', 'L10', 'L11', 'F4', 'F13','BI5','BI10']],
+  ['M13 the summary is asked for only where espnSport is set (the gate as it was)', [['if (!cfg?.espnLeague || cfg.espnSource) return null;', 'if (!cfg?.espnLeague || !cfg.espnSport || cfg.espnSource) return null;']], ['G1','G4','W2','S6b','S8','S8b','X2','Y3','L10','L11','F4','F13','BI5','BI10','FT2']],
   ['M14 the soccer default is gone', [["return `${cfg.espnSport || 'soccer'}/${cfg.espnLeague}`;", 'return `${cfg.espnSport}/${cfg.espnLeague}`;']], ['G1', 'G4', 'F4']],
   ['M15 tennis and golf (espnSource) are no longer left out', [['if (!cfg?.espnLeague || cfg.espnSource) return null;', 'if (!cfg?.espnLeague) return null;']], ['G1', 'F7', 'F12']],
   ['M16 the ESPN host is hardcoded again', [['${espnBase}/sports/${summaryPath}/summary', 'https://site.api.espn.com/apis/site/v2/sports/${summaryPath}/summary']], ['G4', 'R1', 'R13a']],
@@ -101,14 +101,14 @@ const MUTATIONS = [
   ['M62 sources.bsd is served for every game', [["...(bsdVenue || bsdLineups || bsdIncidents ? { bsd: bsdVenue?.venue || bsdUnavail || bsdScored ? 'ok' : 'unavailable' } : {}),", "bsd: bsdVenue || bsdLineups || bsdIncidents ? (bsdVenue?.venue || bsdUnavail || bsdScored ? 'ok' : 'unavailable') : 'not_attempted',"]], ['R1', 'R4', 'S9', 'S12', 'A7', 'L13', 'A8', 'A10']],
   ['M63 the BSD fallback is removed (the handoff\'s own mutation)', [["const bsdVenue = bsdVia === 'archive_stored' &&", "const bsdVenue = false && bsdVia === 'archive_stored' &&"]], ['S6', 'S6c', 'S7', 'S8b', 'S10', 'S10b', 'S11', 'S15', 'X1']],
   ['M64 the game\'s start is not given to the kickoff check', [['expectedStart: slateGame.start || contextRow?.start_time || null }', 'expectedStart: null }']], ['S11']],
-  ['M65 the archive read does not select bsd_event_id', [['home_team_id, bsd_event_id FROM regular_season_games WHERE espn_event_id = ? LIMIT 1', 'home_team_id FROM regular_season_games WHERE espn_event_id = ? LIMIT 1']], ['S6', 'S6c', 'S7', 'S8', 'S8b', 'S10', 'S10b', 'S11', 'S12', 'S15', 'X1', 'S6b', 'L10', 'L11', 'L12', 'X2','BI4','BI8','BI10']],
+  ['M65 the archive read does not select bsd_event_id', [['home_team_id, bsd_event_id FROM regular_season_games WHERE espn_event_id = ? LIMIT 1', 'home_team_id FROM regular_season_games WHERE espn_event_id = ? LIMIT 1']], ['S6','S6c','S7','S8','S8b','S10','S10b','S11','S12','S15','X1','S6b','L10','L11','L12','X2','BI4','BI8','BI10','FT3']],
   ['M66 the need test ignores the city', [['const haveCity = present(espnVenue?.address?.city);', 'const haveCity = true;']], ['S4', 'S6', 'S7', 'S8b', 'S10', 'S10b', 'S11', 'S15', 'X1'], 'gio-bsd'],
   ['M67 the archive and the slate no longer supply a name', [['const haveName = present(espnVenue?.fullName) || present(slateVenue) || present(archiveVenue);', 'const haveName = present(espnVenue?.fullName);']], ['S4'], 'gio-bsd'],
   ['M68 the kickoff check is gone', [['if (gap !== null && gap > BSD_KICKOFF_REFUSE_MINUTES) return', 'if (false) return']], ['S3', 'S3b', 'S11'], 'gio-bsd'],
   ['M69 a kickoff exactly on the refuse window is refused', [['gap > BSD_KICKOFF_REFUSE_MINUTES', 'gap >= BSD_KICKOFF_REFUSE_MINUTES']], ['S3b'], 'gio-bsd'],
   ['M70 the id the event answered is not compared with the id asked', [['if (String(detail.id) !== String(bsdEventId)) return', 'if (false) return']], ['S3'], 'gio-bsd'],
   ['M71 the id the venue answered is not compared with the one the event named', [['if (String(venue.id) !== String(venueId)) return', 'if (false) return']], ['S3'], 'gio-bsd'],
-  ['M72 the edge cache is not read', [['const hit = cache ? await cache.match(key) : null;', 'const hit = null;']], ['S5', 'S15', 'L7'], 'gio-bsd'],
+  ['M72 the edge cache is not read', [['const hit = cache ? await cache.match(key) : null;', 'const hit = null;']], ['S5','S15','L7','FT3'], 'gio-bsd'],
   ['M73 the cache entry lives ten times as long as the constant says', [["'Cache-Control': `public, max-age=${seconds}`", "'Cache-Control': 'public, max-age=3000'"]], ['S5', 'L7','BI8'], 'gio-bsd'],
   ['M74 a failure is thrown, not read as unavailable', [['    return json;\n  } catch {\n    return null;\n  }', '    return json;\n  } catch (e) {\n    throw e;\n  }']], ['S5b', 'S10b', 'L9'], 'gio-bsd'],
   ['M75 an id that is not a number is asked upstream', [['if (!/^\\d+$/.test(id)) return { bsdEventId: id, ...extractBsdVenue', 'if (false) return { bsdEventId: id, ...extractBsdVenue']], ['S5b'], 'gio-bsd'],
@@ -182,14 +182,14 @@ const MUTATIONS = [
   ["M141 sources.bsd ignores the lineups", [["bsdVenue?.venue || bsdUnavail || bsdScored ? 'ok' : 'unavailable'","bsdVenue?.venue || bsdScored ? 'ok' : 'unavailable'"]], ['L10','A10']],
   // 2026-12-17, the hockey roof flag (owner: "Temporary rinks are built for outdoor games, so they can both be played on ice and be outdoors"). Red sets declared from the rows above before the first run.
   ["M142 the roof flag is read from the first event of the board, not the game's own", [["return events.find(e => e?.id != null && String(e.id) === String(espnEventId)) ?? null;", "return events[0] ?? null;"]], ['R1b', 'H1', 'H2', 'H3', 'H7', 'F4', 'F5', 'F8', 'F12', 'F13', 'F17']],
-  ["M143 the scoreboard is asked with no date", [["scoreboard?dates=${ymd}${query", "scoreboard?x=${query"]], ['R1', 'R1b', 'H1', 'H2', 'H4', 'G4', 'R13a', 'X2', 'F4', 'F8', 'F13', 'F17','BI5','S8','L10','L11']],
+  ["M143 the scoreboard is asked with no date", [["scoreboard?dates=${ymd}${query", "scoreboard?x=${query"]], ['R1','R1b','H1','H2','H4','G4','R13a','X2','F4','F8','F13','F17','BI5','S8','L10','L11','FT2']],
   ["M144 basketball is asked for the roof flag too", [["read && INDOOR_ROOF_FAMILIES.includes(sportFamilyOf(v2Leagues?.[sport]))", "read && [...INDOOR_ROOF_FAMILIES, 'basketball'].includes(sportFamilyOf(v2Leagues?.[sport]))"]], ['F4']],
   ["M145 the ESPN-off switch still sends the scoreboard", [["    : espnOff ? Promise.resolve({ asked: true, ok: false, event: null, reason: 'not_sent' })\n", ""]], ['H6','X1','F6', 'F12', 'F17']],
   ["M146 a failed or missing roof read serves indoor false (fail open instead of closed)", [["? (typeof roof?.indoor === 'boolean' ? roof.indoor : null)", "? (roof?.indoor ?? false)"]], ['G13', 'H3', 'H5', 'H6', 'R12', 'G11', 'G12']],
   ["M147 sources.scoreboard says ok whatever the read gave", [["roof.ok && typeof roof.indoor === 'boolean' ? 'ok' : 'unavailable'", "'ok'"]], ['G14','H3','H6','R4']],
   ["M148 a game in play has its scoreboard cached as long as a final", [["cacheTtl: slateGame.state === 'live' ? 30 : 300 },", "cacheTtl: 300 },"]], ['H4']],
   ["M149 a thrown scoreboard read is not caught", [["  } catch {\n    return refused('unreadable');", "  } catch (e) {\n    throw e;"]], ['H3','H8','F5', 'F12']],
-  ["M150 the date is sent with its dashes", [["const ymd = String(date || '').replace(/-/g, '');", "const ymd = String(date || '');"]], ['R1', 'R1b', 'H1', 'H2', 'H4', 'H8', 'G4', 'R13a', 'X2', 'Y3', 'F4', 'F8', 'F13', 'F17','BI5','S8','L10','L11']],
+  ["M150 the date is sent with its dashes", [["const ymd = String(date || '').replace(/-/g, '');", "const ymd = String(date || '');"]], ['R1','R1b','H1','H2','H4','H8','G4','R13a','X2','Y3','F4','F8','F13','F17','BI5','S8','L10','L11','FT2']],
   // The in-play rows IP0-IP7 (2026-12-17). Until now one mutation (M35) targeted src/gio-nhl.js, so no break of the adapter's venue, period scores, series or stars had ever turned a row red. The red sets below were declared from the row ids, then corrected to the observed set where a row of the N, R or A blocks goes red under the same break.
   ["M151 the venue name is read from the city key", [["const name = text(landing?.venue?.default);","const name = text(landing?.venueLocation?.default);"]], ["N1","A3","IP1","IP7"], 'gio-nhl'],
   ["M152 a broadcast loses its market label", [["market: MARKET_LABEL[b.market] ?? null,","market: null,"]], ["N2","R1b","IP2"], 'gio-nhl'],
@@ -206,15 +206,25 @@ const MUTATIONS = [
   // leaders[].label (2026-12-25): the words a reader sees.
   ["M161b the ESPN leader's label is its key, not its words", [["label: cat.shortDisplayName || cat.displayName || null,", "label: cat.name || null,"]], ['R1b']],
   ["M161c a three-star is served with no label", [["out.push({ category, label: category, player,", "out.push({ category, player,"]], ['N3'], 'gio-nhl'],
+  // Fetch times (2026-12-25).
+  ["M206a a cached answer's Age is ignored", [["const seconds = age == null ? 0 : Number(age);", "const seconds = 0;"]], ['FT1','FT2'], 'game-facts'],
+  ["M206b an unreadable Age is read as none", [["|| (age != null && !/^\\d+$/.test(age))", ""]], ['FT1'], 'game-facts'],
+  ["M206c the scoreboard read keeps no time", [["event, reason: null, fetchedAt: fetchedAtOf(r) }", "event, reason: null }"]], ['FT2']],
+  ["M206d the time is dropped on the way to the groups", [["facts: scoreboardFacts(read.event), fetchedAt: read.fetchedAt ?? null };", "facts: scoreboardFacts(read.event) };"]], ['FT2']],
+  ["M206e a group with no source carries a time", [["fetchedAt: has ? boardFetchedAt : null });", "fetchedAt: boardFetchedAt });"]], ['FT2']],
+  ["M206f a goalless match's scoring group has no time", [["{ state: 'empty', source: 'espn_scoreboard', fetchedAt: boardFetchedAt }", "{ state: 'empty', source: 'espn_scoreboard', fetchedAt: null }"]], ['FT2']],
+  ["M206g BSD's stored copy keeps no time", [["...(fetchedAt ? { 'X-Fetched-At': fetchedAt } : {})", ""]], ['FT3'], 'gio-bsd'],
+  ["M206h an edge-cache hit is stamped with the time of reading", [["if (seen) seen.fetchedAt = hit.headers.get('X-Fetched-At');", "if (seen) seen.fetchedAt = new Date().toISOString();"]], ['FT3'], 'gio-bsd'],
+  ["M206i BSD's scoring group has no time", [["source: 'bsd', fetchedAt: bsdScored.fetchedAt ?? null }", "source: 'bsd', fetchedAt: null }"]], ['FT3']],
   // Yellow cards, the shootout and BSD's incidents (2026-12-25).
   ["M205b yellow cards are not served", [["      yellowCards.push({ player, clock, ...sideOf(d) });\n", ""]], ['F9', 'F11', 'BI5','F13'], 'game-facts'],
   ["M205c ESPN's shootout score is not served", [["shootoutScore: Number.isInteger(team.shootoutScore) ? team.shootoutScore : null,", "shootoutScore: null,"]], ['BI5'], 'game-facts'],
-  ["M205n the route does not pass BSD's incidents to the assembler", [["    bsdLineups,\n    bsdIncidents,\n", "    bsdLineups,\n"]], ['BI4','BI10']],
+  ["M205n the route does not pass BSD's incidents to the assembler", [["    bsdLineups,\n    bsdIncidents,\n", "    bsdLineups,\n"]], ['BI4','BI10','FT3']],
   ["M205o sources.bsd ignores the incidents", [["bsdVenue?.venue || bsdUnavail || bsdScored ? 'ok' : 'unavailable'", "bsdVenue?.venue || bsdUnavail ? 'ok' : 'unavailable'"]], ['BI10']],
   ["M205d BSD's incidents are asked even when ESPN supplied scoring", [["slateGame.state !== 'pre' && !board?.facts?.scoring", "slateGame.state !== 'pre'"]], ['BI5','S8','L10','L11','X2']],
   ["M205e BSD's incidents are asked for a match not started", [["slateGame.state !== 'pre' && !board?.facts?.scoring", "!board?.facts?.scoring"]], ['BI6']],
   ["M205f BSD's scoring is never used", [["const scoring = live.scoring ?? bsdScored?.scoring ?? null;", "const scoring = live.scoring;"]], ['BI4']],
-  ["M205g the group does not name BSD", [["source: 'bsd' }\n    : facts?.state", "source: 'espn_scoreboard' }\n    : facts?.state"]], ['BI4','BI10']],
+  ["M205g the group does not name BSD", [["source: 'bsd', fetchedAt: bsdScored.fetchedAt ?? null }\n    : facts?.state", "source: 'espn_scoreboard', fetchedAt: bsdScored.fetchedAt ?? null }\n    : facts?.state"]], ['BI4','BI10','FT3']],
   ["M205h BSD's incidents are read newest first as sent", [["body.incidents.filter(isObj).reverse().sort(", "body.incidents.filter(isObj).sort("]], ['BI9'], 'gio-bsd'],
   ["M205i a manager's card is a player's", [["i.is_manager !== true && types", "types"]], ['BI1'], 'gio-bsd'],
   ["M205j a second yellow is lost", [["cards('red', 'yellowRed')", "cards('red')"]], ['BI1'], 'gio-bsd'],
@@ -235,10 +245,10 @@ const MUTATIONS = [
   ["M169 the headline note is not served", [["note: facts?.note ?? null,", "note: null,"]], ['F1']],
   ["M170 the two sides are swapped", [["const awayFacts = boardSide(facts?.away, facts?.state);\n  const homeFacts = boardSide(facts?.home, facts?.state);", "const awayFacts = boardSide(facts?.home, facts?.state);\n  const homeFacts = boardSide(facts?.away, facts?.state);"]], ['F1','F3','F4','F8', 'F2', 'F9','BI5']],
   ["M171 an asked and unanswered scoreboard reads not_attempted", [["(board?.asked ? 'unavailable' : 'not_attempted')", "'not_attempted'"]], ['F3','F5','F6', 'F11', 'F12']],
-  ["M172 a reader that throws is not caught", [["    return { asked: true, facts: scoreboardFacts(read.event) };\n  } catch {\n    return { asked: true, facts: null };", "    return { asked: true, facts: scoreboardFacts(read.event) };\n  } catch (e) {\n    throw e;"]], ['F5', 'F12']],
+  ["M172 a reader that throws is not caught", [["    return { asked: true, facts: scoreboardFacts(read.event), fetchedAt: read.fetchedAt ?? null };\n  } catch {\n    return { asked: true, facts: null };", "    return { asked: true, facts: scoreboardFacts(read.event), fetchedAt: read.fetchedAt ?? null };\n  } catch (e) {\n    throw e;"]], ['F5', 'F12']],
   ["M173 the league's scoreboard query is dropped", [["query: v2Leagues?.[sport]?.espnQuery ?? null,", "query: null,"]], ['F4']],
   ["M174 an ESPN-slate league is not given the slate's cache options", [["const slateReadsBoard = espnSummaryPath(v2Leagues?.[sport]) !== null;", "const slateReadsBoard = false;"]], ['F4']],
-  ["M175 the facts are never handed to the assembler", [["    roof,\n    board,\n", "    roof,\n"]], ['F4','F5','F6','F8', 'F12', 'F13', 'F17','BI5']],
+  ["M175 the facts are never handed to the assembler", [["    roof,\n    board,\n", "    roof,\n"]], ['F4','F5','F6','F8','F12','F13','F17','BI5','FT2']],
   // Step 2b (2026-12-23): the live facts. Red sets declared from rows F9 to F13 before the first run; all 19 matched. Sixteen older mutations also went red on the new rows
   // (rows that ask the route, and the per-side row) and their sets were widened.
   ["M176 the status words are not served", [["const status = { detail: facts.status,", "const status = { detail: null,"]], ['F9', 'F11', 'F13']],
@@ -248,7 +258,7 @@ const MUTATIONS = [
   ["M180 baseball's outs, count and runners are dropped", [["baseball: ['outs', 'balls', 'strikes', 'onFirst', 'onSecond', 'onThird', 'lastPlay'],", "baseball: ['lastPlay'],"]], ['F11']],
   ["M181 a situation with nothing in it is served as an object", [["if (!allNull(kept)) situation = kept;", "situation = kept;"]], ['F11']],
   ["M182 goals are read before kickoff", [["const scoring = facts.state !== 'pre' ? facts.scoring : null;", "const scoring = facts.scoring;"]], ['F9', 'F11']],
-  ["M183 a match with no goal reads ok, not empty", [["? { state: 'empty', source: 'espn_scoreboard' }", "? { state: 'ok', source: 'espn_scoreboard' }"]], ['F11']],
+  ["M183 a match with no goal reads ok, not empty", [["? { state: 'empty', source: 'espn_scoreboard', fetchedAt: boardFetchedAt }", "? { state: 'ok', source: 'espn_scoreboard', fetchedAt: boardFetchedAt }"]], ['F11','FT2']],
   ["M184 before kickoff the goals read unavailable", [[": facts?.state === 'pre' ? nothingYet\n    : live.scoring", ": facts?.state === 'never' ? nothingYet\n    : live.scoring"]], ['F11']],
   ["M185 a finished game's situation reads unavailable", [["situation: facts?.state && facts.state !== 'in' ? nothingYet : boardGroup(live.situation !== null),", "situation: boardGroup(live.situation !== null),"]], ['F11']],
   ["M186 an odds entry with nothing in it is served", [["odds: facts.odds && !allNull(facts.odds) ? facts.odds : null,", "odds: facts.odds,"]], ['F11']],
@@ -274,7 +284,7 @@ const MUTATIONS = [
   ["M191 the scoreboard block is not served", [["scoreboard: live.scoreboard,", "scoreboard: null,"]], ['F9', 'F10']],
   ["M192 goals and red cards are not served", [["\n    scoring,\n", "\n    scoring: null,\n"]], ['F9', 'F10', 'F11', 'F13', 'F18','BI4','BI5']],
   ["M193 the situation is not served", [["situation: live.situation,", "situation: null,"]], ['F9', 'F10', 'F11', 'F13']],
-  ["M194 the status group reads ok with no status", [["status: boardGroup(live.status !== null),", "status: boardGroup(true),"]], ['F11', 'F12']],
+  ["M194 the status group reads ok with no status", [["status: boardGroup(live.status !== null),", "status: boardGroup(true),"]], ['F11','F12','FT4']],
   // Step 3: period scores for NFL and college football off the scoreboard.
   ["M195 period scores are not read off the scoreboard", [["const boardLines = LINESCORE_BOARD_FAMILIES.includes(sportFamily) && g.state !== 'pre';", "const boardLines = false;"]], ['F14', 'F16', 'F17']],
   ["M196 period scores are read off the scoreboard for every sport", [["const boardLines = LINESCORE_BOARD_FAMILIES.includes(sportFamily) && g.state !== 'pre';", "const boardLines = g.state !== 'pre';"]], ['F15']],
@@ -358,6 +368,8 @@ if (process.argv.includes('--mutate')) process.exit(mutate());
 
 const { assembleGioV1, handleV2GioRoute, espnSummaryPath, sportFamilyOf, INDOOR_SURFACE_FAMILIES, INDOOR_ROOF_FAMILIES, extractScoreboardRoof, fetchEspnScoreboardEvent, roofOfRead, boardOfRead } = await import(pathToFileURL(process.env.GIO_MODULE || GIO).href);
 const { scoreboardFacts } = await import('../src/game-facts.js');
+// fetchedAtOf follows the harness's copy, so a break in it turns its own row red (the line above stays on the real module: its rows' declared breaks predate this one).
+const { fetchedAtOf } = await import(pathToFileURL(process.env.GIO_FACTS_MODULE || FACTS).href);
 const { resolveNhlTwins } = await import(pathToFileURL(process.env.GIO_IDENTITY_MODULE || IDENT).href);
 const { extractNhlNative, fetchNhlNative } = await import(pathToFileURL(process.env.GIO_NHL_MODULE || NHL_NATIVE).href);
 const BSDM = await import(pathToFileURL(process.env.GIO_BSD_MODULE || BSD_MOD).href);
@@ -1403,13 +1415,13 @@ row('S4 bsdVenueNeeded: BSD is asked only when a name or a city is missing from 
 // A fake of the Worker's edge cache, keyed by URL, keeping the Cache-Control it was given.
 function fakeCache(store = new Map()) {
   return { store, default: {
-    match: async (req) => (store.has(req.url) ? new Response(store.get(req.url).body, { status: 200 }) : undefined),
-    put: async (req, res) => { store.set(req.url, { body: await res.text(), cc: res.headers.get('Cache-Control') }); },
+    match: async (req) => (store.has(req.url) ? new Response(store.get(req.url).body, { status: 200, headers: store.get(req.url).headers }) : undefined),
+    put: async (req, res) => { store.set(req.url, { body: await res.text(), cc: res.headers.get('Cache-Control'), headers: [...res.headers] }); },
   } };
 }
 // The BSD stand-in server: answers from the real captures by id, and counts what it was asked.
 // `lineups` maps a BSD event id to what its lineups document answers: a body (200), or { status, text } for a refusal. An id with no entry answers 404, as a game BSD has no lineups for does.
-function bsdServer({ fail = null, lineups = {}, incidents = {} } = {}) {
+function bsdServer({ fail = null, lineups = {}, incidents = {}, stamp = {} } = {}) {
   const asked = [];
   const answer = async (u, init) => {
     const url = String(u);
@@ -1423,7 +1435,7 @@ function bsdServer({ fail = null, lineups = {}, incidents = {} } = {}) {
       return typeof l.status === 'number' && typeof l.text === 'string' ? new Response(l.text, { status: l.status }) : jsonRes(l);
     }
     const inc = url.match(/\/api\/v2\/events\/(\d+)\/incidents\/$/);
-    if (inc) return incidents[inc[1]] === undefined ? new Response('{}', { status: 404 }) : jsonRes(incidents[inc[1]]);
+    if (inc) return incidents[inc[1]] === undefined ? new Response('{}', { status: 404 }) : new Response(JSON.stringify(incidents[inc[1]]), { status: 200, headers: stamp });
     const ev = url.match(/\/api\/v2\/events\/(\d+)\/$/);
     if (ev) {
       const g = BSD_FX.games.find(x => x.bsdEventId === ev[1]);
@@ -1659,12 +1671,12 @@ row('L9 a failure of any kind is lineups_unavailable and never an exception or a
 });
 
 // The route for a soccer game. The archive row is a real one, the BSD answers are the real captures, ESPN's summary is a STAND-IN or a SIMULATED refusal.
-async function askSoccer({ rowId = ARS, espn = 'down', slateVenue, archive = {}, bsd = 'on', bsdFail = null, cache = null, dbFail = false, league = { sport: 'soccer', espnLeague: 'eng.1', bsdLeagueId: 1 }, sport = 'epl', espnSwitch = null, gate = 'unset', lineups = {}, incidents = {}, board = null, state = 'final' } = {}) {
+async function askSoccer({ rowId = ARS, espn = 'down', slateVenue, archive = {}, bsd = 'on', bsdFail = null, cache = null, dbFail = false, league = { sport: 'soccer', espnLeague: 'eng.1', bsdLeagueId: 1 }, sport = 'epl', espnSwitch = null, gate = 'unset', lineups = {}, incidents = {}, board = null, state = 'final', stamp = {} } = {}) {
   const r = { ...socRow(rowId), ...archive };
   const game = { id: `espn:${r.espn_event_id}`, espnEventId: r.espn_event_id, sport: 'soccer', league: r.league, state, start: r.start_time,
     home: { name: r.home, abbr: null, score: r.home_score }, away: { name: r.away, abbr: null, score: r.away_score }, ...(slateVenue !== undefined ? { venue: slateVenue } : {}) };
   const db = { calls: [], prepare(sql) { return { bind: (...a) => ({ first: async () => { db.calls.push(sql); if (dbFail) throw new Error('d1 down'); const cols = (sql.match(/^SELECT (.+?) FROM /s)?.[1] || '').split(',').map(c => c.trim()); return Object.fromEntries(Object.entries(r).filter(([k]) => cols.includes(k))); }, all: async () => ({ results: [] }) }) }; } };
-  const srv = bsdServer({ fail: bsdFail, lineups, incidents });
+  const srv = bsdServer({ fail: bsdFail, lineups, incidents, stamp: stamp.bsd });
   const espnUrls = [];
   const slateAsked = [];
   const realFetch = globalThis.fetch;
@@ -1674,7 +1686,7 @@ async function askSoccer({ rowId = ARS, espn = 'down', slateVenue, archive = {},
     if (url.startsWith(BSD_BASE_T)) return srv.answer(u, init);
     espnUrls.push(url);
     if (espn === 'down') return new Response('Access Denied', { status: 403 });
-    if (board && /\/scoreboard\?dates=/.test(url)) return jsonRes({ events: [{ ...board, id: String(r.espn_event_id) }] });
+    if (board && /\/scoreboard\?dates=/.test(url)) return new Response(JSON.stringify({ events: [{ ...board, id: String(r.espn_event_id) }] }), { status: 200, headers: stamp.board });
     const venue = espn === 'nocity' ? { fullName: 'Emirates Stadium (ESPN stand-in)' } : { fullName: 'Emirates Stadium (ESPN stand-in)', address: { city: 'London (ESPN stand-in)' } };
     return jsonRes({ gameInfo: { venue } });
   };
@@ -1945,7 +1957,7 @@ async function askSoccer({ rowId = ARS, espn = 'down', slateVenue, archive = {},
     const b = lost.body;
     assert.equal(b.scoring.goals.length, 2);
     assert.ok(b.scoring.redCards.length && b.scoring.yellowCards.length);
-    assert.deepEqual(b.provenance.groups.scoring, { state: 'ok', source: 'bsd' });
+    assert.deepEqual(b.provenance.groups.scoring, { state: 'ok', source: 'bsd', fetchedAt: null });
     assert.equal(b.provenance.sources.bsd, 'ok');
     assert.deepEqual([b.competitors.away.shootoutScore, b.competitors.home.shootoutScore], [5, 4]);
   });
@@ -1974,7 +1986,7 @@ async function askSoccer({ rowId = ARS, espn = 'down', slateVenue, archive = {},
   const both = await askSoccer();
   row('BI7 ESPN and BSD both giving nothing: scoring is null, the group unavailable, no shootout', () => {
     assert.equal(both.body.scoring, null);
-    assert.deepEqual(both.body.provenance.groups.scoring, { state: 'unavailable', source: null });
+    assert.deepEqual(both.body.provenance.groups.scoring, { state: 'unavailable', source: null, fetchedAt: null });
     assert.equal(both.body.competitors.away.shootoutScore, null);
   });
   const playing = fakeCache(), over = fakeCache();
@@ -1983,6 +1995,39 @@ async function askSoccer({ rowId = ARS, espn = 'down', slateVenue, archive = {},
   row('BI8 the incidents are stored 60 s for a match in play and 300 s once it is over', () => {
     assert.equal(playing.store.get(INC(209675)).cc, 'public, max-age=60');
     assert.equal(over.store.get(INC(209675)).cc, 'public, max-age=300');
+  });
+  // Fetch times (2026-12-25): each scoreboard and scoring group says when its source's answer left the source (outbox/probe-fetch-time-20261225T152715Z.json).
+  const SIX = ['scoreboard', 'team', 'status', 'situation', 'scoring', 'probables'];
+  const res = (headers) => new Response('{}', { headers });
+  row('FT1 a fetch time is Date minus Age; with no Age it is Date; with either unreadable or missing it is null, never the time of reading', () => {
+    assert.equal(fetchedAtOf(res({ date: 'Fri, 25 Dec 2026 15:27:46 GMT', age: '20' })), '2026-12-25T15:27:26.000Z');
+    assert.equal(fetchedAtOf(res({ date: 'Fri, 25 Dec 2026 15:27:46 GMT' })), '2026-12-25T15:27:46.000Z');
+    assert.equal(fetchedAtOf(res({ age: '20' })), null);
+    for (const headers of [{ date: 'yesterday' }, { date: 'Fri, 25 Dec 2026 15:27:46 GMT', age: 'soon' }, { date: 'Fri, 25 Dec 2026 15:27:46 GMT', age: '-1' }]) assert.equal(fetchedAtOf(res(headers)), null, JSON.stringify(headers));
+    for (const x of [undefined, {}]) assert.equal(fetchedAtOf(x), null);
+  });
+  const BOARD_AT = { date: 'Fri, 25 Dec 2026 15:27:46 GMT', age: '20' };
+  const timed = await askSoccer({ espn: 'ok', board: SOFX.event, stamp: { board: BOARD_AT } });
+  const goalless = await askSoccer({ espn: 'ok', board: { ...SOFX.event, competitions: [{ ...SOFX.event.competitions[0], details: [] }] }, stamp: { board: BOARD_AT } });
+  row('FT2 every one of the six groups has a fetchedAt: the scoreboard answer\'s own time where the group names the scoreboard (a 0-0 `empty` too), null where it names no source', () => {
+    for (const b of [timed.body, goalless.body]) {
+      const groups = SIX.map(k => b.provenance.groups[k]);
+      for (const g of groups) assert.ok('fetchedAt' in g, JSON.stringify(g));
+      for (const g of groups) assert.equal(g.fetchedAt, g.source === null ? null : '2026-12-25T15:27:26.000Z', JSON.stringify(g));
+      assert.ok(groups.some(g => g.source === null) && b.provenance.groups.scoreboard.source === 'espn_scoreboard');
+    }
+    assert.equal(goalless.body.provenance.groups.scoring.state, 'empty');
+  });
+  const kept = fakeCache();
+  const asked1 = await askSoccer({ incidents: inc209, cache: kept, stamp: { bsd: { date: 'Fri, 25 Dec 2026 14:00:10 GMT', age: '10' } } });
+  const asked2 = await askSoccer({ incidents: inc209, cache: kept, stamp: { bsd: { date: 'Fri, 25 Dec 2026 14:00:40 GMT' } } });
+  row('FT3 goals and cards from BSD carry BSD\'s own time, and a read served from the edge cache keeps the time of the fetch that filled it', () => {
+    assert.equal(asked1.body.provenance.groups.scoring.fetchedAt, '2026-12-25T14:00:00.000Z');
+    assert.ok(!asked2.bsdAsked.includes(INC(209675)));
+    assert.deepEqual(asked2.body.provenance.groups.scoring, { state: 'ok', source: 'bsd', fetchedAt: '2026-12-25T14:00:00.000Z' });
+  });
+  row('FT4 a scoreboard that was refused gives no time: the five scoreboard groups name no source and their fetchedAt is null', () => {
+    for (const k of SIX.filter(k => k !== 'scoring')) assert.deepEqual([lost.body.provenance.groups[k].source, lost.body.provenance.groups[k].fetchedAt], [null, null], k);
   });
   const odd = [];
   for (const v of ['on', '1', 'true', '', 'OFF', 'off ']) odd.push([v, await askSoccer({ espn: 'up', espnSwitch: encodeURIComponent(v), gate: 'allow' })]);
@@ -2361,7 +2406,7 @@ function wantSide(ev, homeAway) {
     const b = served(bare);
     assert.deepStrictEqual([pickSide(b.competitors.home), pickSide(b.competitors.away), b.context.round, b.context.note], [none, none, null, null]);
     assert.deepStrictEqual([b.provenance.groups.scoreboard, b.provenance.groups.team, b.provenance.groups.probables],
-      [{ state: 'ok', source: 'espn_scoreboard' }, { state: 'unavailable', source: null }, { state: 'unavailable', source: null }]);
+      [{ state: 'ok', source: 'espn_scoreboard', fetchedAt: null }, { state: 'unavailable', source: null, fetchedAt: null }, { state: 'unavailable', source: null, fetchedAt: null }]);
     const t = served(thin);
     assert.deepStrictEqual(pickSide(t.competitors.home), { shortName: 'HOM', rank: null, records: { total: '3-1', home: null, road: null, conference: null }, probable: { player: 'A Starter', wins: null, losses: null, era: null } });
     assert.deepStrictEqual(pickSide(t.competitors.away), { shortName: 'Away', rank: 4, records: null, probable: { player: 'B Starter', wins: null, losses: null, era: null } });
@@ -2644,7 +2689,7 @@ const boardGroups = body => ['scoreboard', 'team', 'probables'].map(k => [body.p
     const f = liveRoute.cfb.body;
     assert.deepStrictEqual(Object.keys(f.situation ?? {}), ['downDistanceText', 'down', 'distance', 'isRedZone', 'lastPlay']);
     assert.deepStrictEqual(f.status, wantLive(cfbLive, 'football').status);
-    assert.deepStrictEqual(f.provenance.groups.situation, { state: 'ok', source: 'espn_scoreboard' });
+    assert.deepStrictEqual(f.provenance.groups.situation, { state: 'ok', source: 'espn_scoreboard', fetchedAt: null });
     const s = liveRoute.eflone.body;
     assert.deepStrictEqual(s.scoring, wantLive(eflLive, null).scoring);
     assert.ok(s.scoring.goals.length > 0, 'the premise: this live game has a goal');

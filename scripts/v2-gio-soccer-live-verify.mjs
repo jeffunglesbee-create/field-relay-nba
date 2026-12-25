@@ -86,6 +86,7 @@ export const READ_CHECKS = [
   'unavailable_fields_coherent',
   'scoreboard_facts_coherent',
   'live_facts_coherent',
+  'fetch_times',
 ];
 export const CONTROL_CHECKS = ['status_is_200', 'schema_is_gio_v1', 'id_is_the_slate_id', 'bsd_not_applicable', 'unavailable_absent'];
 export const RUN_CHECKS = ['gio_was_read', 'stored_id_read_exists', 'named_list_read_exists', 'every_control_read_ok', 'scoreboard_read_exists'];
@@ -140,6 +141,8 @@ async function getJson(url, extraHeaders = {}) {
 }
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+// The self-test's fetch time, ten seconds before its answers' assembledAt.
+const FETCHED = '2026-12-15T14:59:50.000Z';
 const isCounts = (v) => isObj(v) && Number.isInteger(v.away) && v.away >= 0 && Number.isInteger(v.home) && v.home >= 0;
 
 // The three injury fields of one GIO as ONE fact (relay CONTRACTS.md, "Who is unavailable", 2026-12-16): per-side counts of injured and suspended players and the named list are the SAME list counted,
@@ -200,6 +203,27 @@ export function liveCoherent(g) {
 
 // The competitors without the scoreboard's facts: what an ESPN-off read must still give as the ordinary read did. Its scoreboard is left out, so those five are null there and not here.
 const slateSides = (g) => JSON.stringify([g.competitors?.away, g.competitors?.home].map((s) => Object.fromEntries(Object.entries(s ?? {}).filter(([k]) => !SIDE_FACTS.includes(k) && !SUMMARY_SIDE_FACTS.includes(k) && k !== 'shootoutScore'))));
+
+// Fetch times (CONTRACTS.md, "Fetch times", 2026-12-25): each of these groups has a time exactly where it names a source: ISO, not after the read was assembled (a minute of clock
+// difference allowed: BSD's time is BSD's own clock), and not older than ten minutes (the longest cache this route asks for on these two sources is five).
+export const TIMED_GROUPS = [...BOARD_GROUPS, ...LIVE_GROUPS];
+const ISO_TIME = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/;
+const FETCH_SKEW_MS = 60000;
+const FETCH_HORIZON_MS = 600000;
+export function fetchTimesCoherent(g) {
+  const groups = g.provenance?.groups;
+  const at = Date.parse(g.provenance?.assembledAt);
+  if (!isObj(groups) || !Number.isFinite(at)) return false;
+  return TIMED_GROUPS.every((k) => {
+    const x = groups[k];
+    if (!isObj(x)) return false;
+    if (x.source === null) return x.fetchedAt === null;
+    if (!ISO_TIME.test(x.fetchedAt)) return false;
+    const age = at - Date.parse(x.fetchedAt);
+    if (age < -FETCH_SKEW_MS) return false;
+    return age <= FETCH_HORIZON_MS;
+  });
+}
 
 export function unavailableCoherent(g) {
   const c = g?.context;
@@ -291,6 +315,7 @@ export function checkRead(game, res) {
   c.unavailable_fields_coherent = unavailableCoherent(g);
   c.scoreboard_facts_coherent = scoreboardCoherent(g);
   c.live_facts_coherent = liveCoherent(g);
+  c.fetch_times = fetchTimesCoherent(g);
   return c;
 }
 
@@ -549,6 +574,7 @@ function gioFor(game, mode, lineups = mode === 'stored' ? 'list' : mode === 'non
     situation: board ? { state: 'not_applicable', source: null } : { state: 'unavailable', source: null },
     scoring: board ? { state: 'ok', source: 'espn_scoreboard' } : { state: 'unavailable', source: null },
   };
+  for (const k of [...BOARD_GROUPS, ...LIVE_GROUPS]) groups[k] = { ...groups[k], fetchedAt: groups[k].source === null ? null : FETCHED };
   const side = (name, abbr, score) => ({
     name, abbr, score, linescores: null,
     statistics: down ? null : [{ name: 'possessionPct', label: 'Possession', value: '55' }],
@@ -578,14 +604,14 @@ const GOAL = { player: 'H One', clock: "12'", penalty: false, ownGoal: false };
 function fromBsd(x, scoring = { goals: [GOAL], redCards: [], yellowCards: [] }) {
   const entries = scoring.goals.length + scoring.redCards.length + scoring.yellowCards.length;
   x.scoring = scoring;
-  x.provenance.groups.scoring = { state: entries ? 'ok' : 'empty', source: 'bsd' };
+  x.provenance.groups.scoring = { state: entries ? 'ok' : 'empty', source: 'bsd', fetchedAt: FETCHED };
   x.provenance.sources.bsd = 'ok';
 }
 // Takes the live facts (step 2b) off a fixture answer, as an unread scoreboard leaves them.
 function noLive(x) {
   for (const k of LIVE_BLOCKS) x[k] = null;
   for (const side of [x.competitors.away, x.competitors.home]) side.teamLeaders = null;
-  for (const k of LIVE_GROUPS) x.provenance.groups[k] = { state: 'unavailable', source: null };
+  for (const k of LIVE_GROUPS) x.provenance.groups[k] = { state: 'unavailable', source: null, fetchedAt: null };
 }
 
 // A relay whose slate has `games[sport|date]` and whose GIO answer comes from `answer(game, sport, date)`.
@@ -630,19 +656,19 @@ function serve({ games = {}, answer, status = 200, switchMode = 'good' }) {
           noheader: [body('fill'), hdr('no-store', false)],
           espnStill: [body('stored', true), hdr('no-store', true)],
           boardStill: [body('fill', true), hdr('no-store', true)],
-          boardGroupOk: [with_((x) => { x.provenance.groups.scoreboard = { state: 'ok', source: 'espn_scoreboard' }; }), hdr('no-store', true)],
+          boardGroupOk: [with_((x) => { x.provenance.groups.scoreboard = { state: 'ok', source: 'espn_scoreboard', fetchedAt: FETCHED }; }), hdr('no-store', true)],
           boardRound: [with_((x) => { x.context.round = 'Round of 16'; }), hdr('no-store', true)],
           boardNote: [with_((x) => { x.context.note = 'Cup Final'; }), hdr('no-store', true)],
           statsStill: [with_((x) => { x.competitors.home.statistics = [{ name: 'possessionPct', label: 'Possession', value: '55' }]; }), hdr('no-store', true)],
           boardRank: [with_((x) => { x.competitors.away.rank = 3; }), hdr('no-store', true)],
           liveBlock: [with_((x) => { x.status = { detail: 'Full Time', clock: null, period: null }; }), hdr('no-store', true)],
-          liveGroup: [with_((x) => { x.provenance.groups.status = { state: 'ok', source: 'espn_scoreboard' }; }), hdr('no-store', true)],
+          liveGroup: [with_((x) => { x.provenance.groups.status = { state: 'ok', source: 'espn_scoreboard', fetchedAt: FETCHED }; }), hdr('no-store', true)],
           bsdNotAsked: [body('espnDown'), hdr('no-store', true)],
           bsdGoals: [with_((x) => fromBsd(x)), hdr('no-store', true)],
           bsdShootout: [with_((x) => { fromBsd(x); x.competitors.away.shootoutScore = 4; x.competitors.home.shootoutScore = 5; }), hdr('no-store', true)],
           shootoutStill: [with_((x) => { x.competitors.home.shootoutScore = 5; }), hdr('no-store', true)],
           bsdGoalsAndStatus: [with_((x) => { fromBsd(x); x.status = { detail: 'Full Time', clock: null, period: null }; }), hdr('no-store', true)],
-          boardGoals: [with_((x) => { x.scoring = { goals: [GOAL], redCards: [], yellowCards: [] }; x.provenance.groups.scoring = { state: 'ok', source: 'espn_scoreboard' }; }), hdr('no-store', true)],
+          boardGoals: [with_((x) => { x.scoring = { goals: [GOAL], redCards: [], yellowCards: [] }; x.provenance.groups.scoring = { state: 'ok', source: 'espn_scoreboard', fetchedAt: FETCHED }; }), hdr('no-store', true)],
           otherGame: [(() => { const x = body('fill'); x.competitors.home.score = 9; return x; })(), hdr('no-store', true)],
           otherIdentity: [(() => { const x = body('fill'); x.identity.providerIds.bsd = '999'; return x; })(), hdr('no-store', true)],
           espnCity: [(() => { const x = body('fill'); x.provenance.groups.venue.citySource = 'espn_summary'; return x; })(), hdr('no-store', true)],
@@ -766,33 +792,33 @@ async function selfTest() {
       ['a rank past 25', (x) => { x.competitors.home.rank = 26; }],
       ['a rank that is a text', (x) => { x.competitors.home.rank = '3'; }],
       ['no records key', (x) => { delete x.competitors.away.records; }],
-      ['a scoreboard group that is not ok and only a round beside it', (x) => { noLive(x); for (const c of [x.competitors.away, x.competitors.home]) Object.assign(c, { shortName: null, records: null }); x.provenance.groups.scoreboard = { state: 'unavailable', source: null }; x.provenance.groups.team = { state: 'unavailable', source: null }; x.context.round = 'Round of 16'; }],
+      ['a scoreboard group that is not ok and only a round beside it', (x) => { noLive(x); for (const c of [x.competitors.away, x.competitors.home]) Object.assign(c, { shortName: null, records: null }); x.provenance.groups.scoreboard = { state: 'unavailable', source: null, fetchedAt: null }; x.provenance.groups.team = { state: 'unavailable', source: null, fetchedAt: null }; x.context.round = 'Round of 16'; }],
       ['no round key', (x) => { delete x.context.round; }],
       ['a note that is an empty text', (x) => { x.context.note = ''; }],
       ['a team group ok with no team fact beside it', (x) => { for (const c of [x.competitors.away, x.competitors.home]) Object.assign(c, { shortName: null, records: null }); }],
-      ['a probables group ok with no probable beside it', (x) => { x.provenance.groups.probables = { state: 'ok', source: 'espn_scoreboard' }; }],
+      ['a probables group ok with no probable beside it', (x) => { x.provenance.groups.probables = { state: 'ok', source: 'espn_scoreboard', fetchedAt: FETCHED }; }],
       ['a probable beside a probables group that is not ok', (x) => { x.competitors.home.probable = { player: 'P', wins: null, losses: null, era: null }; }],
-      ['a team group that is not ok with team facts beside it', (x) => { x.provenance.groups.team = { state: 'unavailable', source: null }; }],
-      ['a scoreboard group that is not ok with a value beside it', (x) => { noLive(x); x.provenance.groups.scoreboard = { state: 'unavailable', source: null }; }],
-      ['a scoreboard group that is not ok and only a note beside it', (x) => { noLive(x); for (const c of [x.competitors.away, x.competitors.home]) Object.assign(c, { shortName: null, records: null }); x.provenance.groups.scoreboard = { state: 'unavailable', source: null }; x.provenance.groups.team = { state: 'unavailable', source: null }; x.context.note = 'Cup Final'; }],
+      ['a team group that is not ok with team facts beside it', (x) => { x.provenance.groups.team = { state: 'unavailable', source: null, fetchedAt: null }; }],
+      ['a scoreboard group that is not ok with a value beside it', (x) => { noLive(x); x.provenance.groups.scoreboard = { state: 'unavailable', source: null, fetchedAt: null }; }],
+      ['a scoreboard group that is not ok and only a note beside it', (x) => { noLive(x); for (const c of [x.competitors.away, x.competitors.home]) Object.assign(c, { shortName: null, records: null }); x.provenance.groups.scoreboard = { state: 'unavailable', source: null, fetchedAt: null }; x.provenance.groups.team = { state: 'unavailable', source: null, fetchedAt: null }; x.context.note = 'Cup Final'; }],
       ['a group that names another source', (x) => { x.provenance.groups.scoreboard.source = 'espn_summary'; }],
-      ['a group that is not ok and still names a source', (x) => { x.provenance.groups.probables = { state: 'unavailable', source: 'espn_scoreboard' }; }],
+      ['a group that is not ok and still names a source', (x) => { x.provenance.groups.probables = { state: 'unavailable', source: 'espn_scoreboard', fetchedAt: FETCHED }; }],
     ].map(([name, fn]) => ({ name: `single: ${name}`, relay: { games: slates(), answer: lone(fn) }, fails: ['every_read_scoreboard_facts_coherent'] })),
     // THE LIVE FACTS (step 2b, 2026-12-23): each case makes one clause of live_facts_coherent the only thing that can name the defect.
     ...[
-      ['no status key', (x) => { delete x.status; x.provenance.groups.status = { state: 'unavailable', source: null }; }],
-      ['a live fact beside a scoreboard that was not read', (x) => { for (const c of [x.competitors.away, x.competitors.home]) Object.assign(c, { shortName: null, records: null }); x.provenance.groups.scoreboard = { state: 'unavailable', source: null }; x.provenance.groups.team = { state: 'unavailable', source: null }; }],
+      ['no status key', (x) => { delete x.status; x.provenance.groups.status = { state: 'unavailable', source: null, fetchedAt: null }; }],
+      ['a live fact beside a scoreboard that was not read', (x) => { for (const c of [x.competitors.away, x.competitors.home]) Object.assign(c, { shortName: null, records: null }); x.provenance.groups.scoreboard = { state: 'unavailable', source: null, fetchedAt: null }; x.provenance.groups.team = { state: 'unavailable', source: null, fetchedAt: null }; }],
       ['a status group ok with no status', (x) => { x.status = null; }],
       ['a status with an empty word', (x) => { x.status.detail = ''; }],
       ['a period that is a text', (x) => { x.status.period = '2'; }],
       ['a status with nothing in it', (x) => { x.status = { detail: null, clock: null, period: null }; }],
-      ['a situation with a key no sport has', (x) => { x.situation = { possession: 'HOM' }; x.provenance.groups.situation = { state: 'ok', source: 'espn_scoreboard' }; }],
-      ['a situation with nothing in it', (x) => { x.situation = { lastPlay: null }; x.provenance.groups.situation = { state: 'ok', source: 'espn_scoreboard' }; }],
+      ['a situation with a key no sport has', (x) => { x.situation = { possession: 'HOM' }; x.provenance.groups.situation = { state: 'ok', source: 'espn_scoreboard', fetchedAt: FETCHED }; }],
+      ['a situation with nothing in it', (x) => { x.situation = { lastPlay: null }; x.provenance.groups.situation = { state: 'ok', source: 'espn_scoreboard', fetchedAt: FETCHED }; }],
       ['a situation beside a group that is not ok', (x) => { x.situation = { lastPlay: 'A play' }; }],
       ['goals that are not a list', (x) => { x.scoring.goals = { length: 1 }; }],
       ['no goal and no card read as ok', (x) => { x.scoring = { goals: [], redCards: [] }; }],
-      ['a goal read as empty', (x) => { x.provenance.groups.scoring = { state: 'empty', source: 'espn_scoreboard' }; }],
-      ['goals beside a group that is not ok', (x) => { x.provenance.groups.scoring = { state: 'unavailable', source: null }; }],
+      ['a goal read as empty', (x) => { x.provenance.groups.scoring = { state: 'empty', source: 'espn_scoreboard', fetchedAt: FETCHED }; }],
+      ['goals beside a group that is not ok', (x) => { x.provenance.groups.scoring = { state: 'unavailable', source: null, fetchedAt: null }; }],
       ['a scoreboard block with nothing in it', (x) => { x.scoreboard = { series: null, odds: null, indoor: null, broadcast: null }; }],
       ['a roof mark that is a text', (x) => { x.scoreboard.indoor = 'no'; }],
       ['a broadcast that is an empty text', (x) => { x.scoreboard.broadcast = ''; }],
@@ -806,7 +832,7 @@ async function selfTest() {
       ['BSD gave the goals and nothing else it was asked for', 'stored', 'nothing', false, (x) => fromBsd(x), []],
       ['BSD shows neither a goal nor a card: empty', 'stored', undefined, false, (x) => fromBsd(x, { goals: [], redCards: [], yellowCards: [] }), []],
       ['a yellow card and nothing else, read as ok', 'stored', undefined, true, (x) => { x.scoring = { goals: [], redCards: [], yellowCards: [{ player: 'P' }] }; }, []],
-      ['single: a yellow card read as empty', 'stored', undefined, true, (x) => { x.scoring = { goals: [], redCards: [], yellowCards: [{ player: 'P' }] }; x.provenance.groups.scoring = { state: 'empty', source: 'espn_scoreboard' }; }, ['every_read_live_facts_coherent']],
+      ['single: a yellow card read as empty', 'stored', undefined, true, (x) => { x.scoring = { goals: [], redCards: [], yellowCards: [{ player: 'P' }] }; x.provenance.groups.scoring = { state: 'empty', source: 'espn_scoreboard', fetchedAt: FETCHED }; }, ['every_read_live_facts_coherent']],
       ['single: no list of yellow cards', 'stored', undefined, true, (x) => { delete x.scoring.yellowCards; }, ['every_read_live_facts_coherent']],
       ['single: no shootout key on a side', 'stored', undefined, true, (x) => { delete x.competitors.away.shootoutScore; }, ['every_read_live_facts_coherent']],
       ['single: a shootout total that is a text', 'stored', undefined, true, (x) => { x.competitors.home.shootoutScore = '5'; }, ['every_read_live_facts_coherent']],
@@ -814,11 +840,20 @@ async function selfTest() {
       ['single: goals said to be BSD\'s while sources.bsd says it did not answer', 'stored', 'nothing', false, (x) => { fromBsd(x); x.provenance.sources.bsd = 'unavailable'; }, ['every_read_bsd_source_follows_need', 'every_read_live_facts_coherent']],
       ['single: goals said to be BSD\'s on a game BSD was not asked about', 'none', undefined, false, (x) => { fromBsd(x); delete x.provenance.sources.bsd; }, ['every_read_bsd_source_follows_need', 'every_read_live_facts_coherent']],
     ].map(([name, mode, lineups, board, fn, fails]) => ({ name, relay: { games: slates(), answer: (g, s) => { if (s !== 'laliga') return good(g, s); const x = gioFor(g, mode, lineups, board); fn(x); return x; } }, fails })),
-    { name: 'single: a scoreboard group missing', relay: { games: slates(), answer: lone((x) => { noLive(x); delete x.provenance.groups.scoreboard; }) }, fails: ['every_read_groups_complete', 'every_read_scoreboard_facts_coherent'] },
+    // Fetch times (2026-12-25): each case makes one clause of fetch_times the only thing that can name the defect.
+    ...[
+      ['a group naming a source with no time', (x) => { x.provenance.groups.scoreboard.fetchedAt = null; }],
+      ['a group naming no source with a time', (x) => { x.provenance.groups.probables.fetchedAt = FETCHED; }],
+      ['no fetchedAt key', (x) => { delete x.provenance.groups.scoring.fetchedAt; }],
+      ['a time that is not ISO', (x) => { x.provenance.groups.status.fetchedAt = 'Tue, 15 Dec 2026 14:59:50 GMT'; }],
+      ['a time well after the read was assembled', (x) => { x.provenance.groups.team.fetchedAt = '2026-12-15T15:05:00.000Z'; }],
+      ['a time older than any cache this route asks for', (x) => { x.provenance.groups.team.fetchedAt = '2026-12-15T14:00:00.000Z'; }],
+    ].map(([name, fn]) => ({ name: `single: ${name}`, relay: { games: slates(), answer: lone(fn) }, fails: ['every_read_fetch_times'] })),
+    { name: 'single: a scoreboard group missing', relay: { games: slates(), answer: lone((x) => { noLive(x); delete x.provenance.groups.scoreboard; }) }, fails: ['every_read_groups_complete', 'every_read_scoreboard_facts_coherent', 'every_read_fetch_times'] },
     { name: 'one game whose scoreboard was asked and not read: three groups unavailable and every field null, which is coherent', relay: { games: slates(), answer: (g, s) => (s === 'laliga' ? gioFor(g, 'stored', undefined, false) : good(g, s)) }, fails: [] },
     { name: 'no game\'s scoreboard was read: every answer is coherent and the thing this step built was never seen', relay: { games: slates(), answer: (g, s) => gioFor(g, CONTROL.includes(s) ? 'control' : 'stored', undefined, false) }, fails: ['scoreboard_read_exists'] },
     { name: 'single: only one side has a short name in every read: the facts are coherent and no read counts as having them', relay: { games: slates(), answer: (g, s) => { const x = good(g, s); x.competitors.home.shortName = null; return x; } }, fails: ['scoreboard_read_exists'] },
-    { name: 'single: every read has the team facts and none has status words: coherent, and no read counts as having the facts', relay: { games: slates(), answer: (g, s) => { const x = good(g, s); x.status = null; x.provenance.groups.status = { state: 'unavailable', source: null }; return x; } }, fails: ['scoreboard_read_exists'] },
+    { name: 'single: every read has the team facts and none has status words: coherent, and no read counts as having the facts', relay: { games: slates(), answer: (g, s) => { const x = good(g, s); x.status = null; x.provenance.groups.status = { state: 'unavailable', source: null, fetchedAt: null }; return x; } }, fails: ['scoreboard_read_exists'] },
     // CLOSING THE SURVIVORS of the first mutation run (2026-12-16): each case below makes one clause of the checks above the only thing that can name the defect.
     { name: 'single: a BSD reason outside the eight on a venue the slate gave (a venue complete from another source)', relay: { games: slates(), answer: lone((x) => { x.provenance.groups.venue.source = 'slate'; x.provenance.groups.venue.citySource = 'slate'; x.provenance.groups.venue.bsd = 'timeout'; }) }, fails: ['every_read_bsd_source_follows_need'] },
     { name: 'single: BSD unavailable beside a venue NAME taken from BSD', relay: { games: slates(), answer: lone((x) => { x.provenance.groups.venue.source = 'bsd'; x.provenance.groups.venue.citySource = null; x.venue.city = null; }, 'stored', 'nothing') }, fails: ['every_read_bsd_source_follows_need'] },
