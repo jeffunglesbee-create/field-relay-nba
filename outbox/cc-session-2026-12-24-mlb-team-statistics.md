@@ -9,3 +9,5 @@
 - Tests: the trimmed `mlb final` sample re-captured in full, a second real game added (401816943, one side walked nobody). `TS5`, `TS8` to `TS11` failed before the change. `check-gio-v1` passes; 226 of 226 deliberate breaks caught.
 - Size: about 11 KB more per baseball response.
 - Not verified: no baseball game in play (off-season until spring), and nothing yet on the deployed relay.
+- Every `deploy.yml` and `guards.yml` step that can run off GitHub: 227 distinct step scripts, 226 exit 0 in the four-way run; the 227th (the college basketball step) passed alone, in 1,500 s, over the run's 900 s limit. 49 steps that call Cloudflare, the live relay or a push were not run.
+- Consumers, built locally in the same pass: `prototype.html` (jubilant-bassoon `266f4761`), the field-tonight Dossier, and the laboratory's second copy of the assembler with its parity check. Each has its own outbox record.
