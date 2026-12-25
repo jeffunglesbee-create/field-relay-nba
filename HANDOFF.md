@@ -1,5 +1,14 @@
 # FIELD Relay — HANDOFF
 
+## SESSION — 2026-12-25 (owner: "1-4 please") — leader labels, yellow cards, shootout totals and BSD goals in /v2/gio; a fetch-time probe
+
+**Session doc:** outbox/cc-session-2026-12-25-gio-leftovers.md
+
+- **Built:** `leaders[].label`, `scoring.yellowCards`, `competitors.*.shootoutScore`; goals and cards from BSD when ESPN's scoreboard gives none.
+- **Contract:** CONTRACTS.md (client copy identical).
+- **Status:** STAGED. Committed locally, not pushed or deployed, not read live. The session doc has the unblock steps.
+- **Open:** fetch times on provenance groups wait on `probe-fetch-time.yml` (one dispatch after the push).
+
 ## SESSION — 2026-12-24 (owner: "After the live check, start the baseball statistics") — baseball team figures in /v2/gio, basics first and advanced marked
 
 **Session doc:** outbox/cc-session-2026-12-24-mlb-team-statistics.md
