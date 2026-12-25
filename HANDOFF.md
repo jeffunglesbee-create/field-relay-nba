@@ -6,7 +6,7 @@
 
 - **Built:** `.github/workflows/gate-sweep.yml` runs `scripts/gate-sweep.mjs --run` (the existing tool of 2026-12-23; not rebuilt) on a runner with full history, no deploy step, no secret, read-only token. Triggers: a push to `sweep/**` (the Auto-Merge workflow takes only `claude/**`), or a dispatch with `commit`, `only`, `skip`.
 - **Why:** my docs line failed two deploys on 2026-12-23 at a gate I had not run (names of the runs in the session doc); a sandbox sweep is over an hour.
-- **Proof it can fail:** recorded in Part 4 of the session doc once the runs have finished.
+- **Proof it can fail:** control run 51817814274 PASS at main, known-red run 51817824301 FAIL at `bbc7d533`; push path shown by run 51818079765 on `sweep/trigger-check` (Auto-Merge did not react). Owner authorized `sweep/<topic>` scratch branches on 2026-12-25. The branch `sweep/trigger-check` could not be deleted from the sandbox (the proxy refuses it); delete it in the GitHub branch list.
 
 ## SESSION — 2026-12-25 (owner: "1-4 please") — leader labels, yellow cards, shootout totals and BSD goals in /v2/gio; a fetch-time probe
 
