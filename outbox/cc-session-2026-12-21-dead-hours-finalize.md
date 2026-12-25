@@ -62,3 +62,16 @@ First deploy of Part 2 (run 50997540636) failed at `check-competition-note.mjs -
 ## Part 3 (2026-12-23): the recap in the dead hours
 
 Owner: "move the recap into the dead hours". Record: `docs/CC-CMD-2026-07-16-dead-hours-bypass.md`, addendum 2026-12-23. Built `recapCandidatesFromArchive` (archive-fed, 10-minute age so GameDO is never raced) and one dead-hours call of `enqueueYesterdayRecaps` with the shared KV dedup key. Verified locally (check-yesterday-recap with real SQLite, 44 of 44 mutants, full check sweep, 73 flagged commands, ratchet); STAGED on the deployed Worker with the exact query in the addendum.
+
+
+## Part 4 (2026-12-25): the gate sweep on a runner
+
+Owner: "build the runner", then "Yes" to a runner job. BUILD-ON-A: the runner (`scripts/gate-sweep.mjs`, outbox/cc-session-2026-12-23-gate-sweep.md) already existed; what was missing was somewhere it can run in full. A full local sweep in the cloud sandbox is over an hour (one mutation step, `mutate-cbbd-proxy`, took 1,448.7 s; the sweep reached 39 of 184 steps before a worker restart killed it, nothing red). So `.github/workflows/gate-sweep.yml` runs it on a runner: no deploy step, no secret, `contents: read`.
+
+**Why:** the miss it answers is recorded in `docs/CC-CMD-2026-07-16-dead-hours-bypass.md` and Part 3 above: my STAGED claim without a verifier turned the "a staged claim names a verifier that exists and runs" gate red in deploy runs 51364360553 and 51369687709 (the second the /v2/gio push). The tool reproduces it: red at `bbc7d533`, green at current HEAD (run locally with `--only`).
+
+**How it is used:** push the commit to `sweep/<topic>` (the workflow runs on it; the Auto-Merge workflow takes only `claude/**`, so nothing merges and nothing deploys), read the verdict, then push the same commit where it is going. Or dispatch with `commit` set to a SHA already on the remote, and `only` / `skip` as gate-sweep's own regexes. The run's summary prints "LOCAL ran X of Y" and lists the RUNNER-ONLY steps as not run, with reasons (Rule 91).
+
+**Checks (local):** the file parses (workflow-yaml-check 307 files, 0 failing), gate-sweep's own `--self-test` reads it without error (27 of 27), check-push-lands, check-workflow-timeouts, check-no-literal-secret-writes, check-exposed-secrets, check-doc-checks-always-run all pass.
+
+**Rule 90 on the workflow itself (it must fail on purpose):** see the runs recorded below.

@@ -1,5 +1,13 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-25 (the owner's "build the runner", then "Yes") — a gate sweep that runs on a runner. BUILT AND COMMITTED; touches no `src/`, so no deploy
+
+**Session doc:** outbox/cc-session-2026-12-21-dead-hours-finalize.md, Part 4.
+
+- **Built:** `.github/workflows/gate-sweep.yml` runs `scripts/gate-sweep.mjs --run` (the existing tool of 2026-12-23; not rebuilt) on a runner with full history, no deploy step, no secret, read-only token. Triggers: a push to `sweep/**` (the Auto-Merge workflow takes only `claude/**`), or a dispatch with `commit`, `only`, `skip`.
+- **Why:** my docs line failed two deploys on 2026-12-23 at a gate I had not run (names of the runs in the session doc); a sandbox sweep is over an hour.
+- **Proof it can fail:** recorded in Part 4 of the session doc once the runs have finished.
+
 ## SESSION — 2026-12-25 (owner: "1-4 please") — leader labels, yellow cards, shootout totals and BSD goals in /v2/gio; a fetch-time probe
 
 **Session doc:** outbox/cc-session-2026-12-25-gio-leftovers.md
