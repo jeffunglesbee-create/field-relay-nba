@@ -79,3 +79,9 @@ live-game-critical) that:
 `outbox/cc-session-2026-08-02-undocumented-api-health-check.md`: the
 real workflow shipped, and confirmation it ran cleanly against current
 healthy state for both endpoints.
+
+---
+
+## Addendum 2026-12-25 — the first real incident
+
+The check did what it was built for. On 2026-12-22 `apim.laliga.com` began answering 401 to the relay's key (last OK reading 2026-12-21 21:33Z, first red reading 2026-12-22 19:51Z), and the check has been red on every scheduled run since. The cause, the fix and its gates are in `docs/CC-CMD-2026-12-25-laliga-apim-key-refused.md`. The ruling above stands: the check detects and records, it does not remediate.

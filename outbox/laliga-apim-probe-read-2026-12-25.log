@@ -1,0 +1,284 @@
+LaLiga apim key: the probe read of 2026-12-25 (client run 51853052371, job 160310182257)
+Built by running the commands below on 2026-12-25 after the owner's "Yes" to dispatching the client's LaLiga Apim Verify Probe once.
+No key literal is printed anywhere in this file; a key is its sha256 prefix (8 hex). Re-run the reader against the job log to reproduce section 3.
+COVERAGE (Rule 91): ONE probe run, ONE load of https://www.laliga.com/en-GB/laliga-easports/standing at 2026-12-25T21:50:53Z, ONE 200 response from the site's own call.
+
+== 1. the health check's committed readings (outbox/undocumented-api-health-check-latest.json at relay HEAD dcf14e1)
+command: for c in $(git log --format=%h -9 -- outbox/undocumented-api-health-check-latest.json); do git show $c:outbox/undocumented-api-health-check-latest.json | node -e <print name, healthy, upstreamStatus>; done
+0b8c5c7 12-25 19:14Z laliga-apim=UNHEALTHY upstream 401 | bundesliga-bapi=ok
+ce0af98 12-24 19:27Z laliga-apim=UNHEALTHY upstream 401 | bundesliga-bapi=ok
+027082e 12-23 19:30Z laliga-apim=UNHEALTHY upstream 401 | bundesliga-bapi=ok
+b109282 12-22 19:51Z laliga-apim=UNHEALTHY upstream 401 | bundesliga-bapi=ok
+34f14ae 12-21 21:33Z laliga-apim=ok | bundesliga-bapi=ok
+494bf32 12-21 00:20Z laliga-apim=ok | bundesliga-bapi=ok
+scheduled runs of Undocumented API Health Check, newest first:
+  51834809907 schedule failure 12-25T19:14Z head c929b79b
+  51652701633 schedule failure 12-24T19:26Z head 5f6525f9
+  51419290807 schedule failure 12-23T19:29Z head 658dcb07
+  51153930739 schedule failure 12-22T19:50Z head d39f0c54
+  50904252348 schedule success 12-21T21:33Z head 97739da2
+  50657897701 schedule success 12-20T17:38Z head 93346896
+  50517486785 schedule success 12-19T17:29Z head 51557eef
+  50355498309 schedule success 12-18T17:59Z head 2e946355
+
+== 2. is the 401 the relay's? (src/cache-helpers.js relayFetch, and what changed between the last OK and the first 401 reading)
+command: sed -n '69,103p' src/cache-helpers.js | grep -nE 'new Response|status' (the helper's only synthesized statuses)
+11:        return new Response(`${source} network error: ${err.message}`, { status: 502, headers: { 'X-RELAY-Error': `${source}-network`, ...CORS } });
+14:        return new Response(`${source} returned ${upstream.status}`, { status: upstream.status, headers: { 'X-RELAY-Error': `${source}-${upstream.status}`, ...CORS } }
+16:    response = new Response(upstream.body, {
+17:        status: 200,
+command: git log --format=%h 97739da2..d39f0c54 -- src/cache-helpers.js | wc -l   (97739da2 = head of the last OK reading, d39f0c54 = head of the first 401 reading)
+0
+command: git diff 97739da2..d39f0c54 -- src/index.js | grep -cE '^[+-].*(LALIGA|laliga|apim)'
+0
+command: git diff 97739da2..d39f0c54 -- src/index.js | grep -nE '^[+-].*relayFetch' | cut -c1-140   (the matches are not LaLiga)
+539:+        // /nfl/epa/plays already borrow, through relayFetch at the same TTL (Rule 78). `yardsToEndzone` is ESPN's own and is passed th
+551:+            const summaryRes = await relayFetch(
+callers of the key helpers (Rule 13):
+src/index.js:558:function _laligaApimKey(env) { return (env && env.LALIGA_APIM_KEY) || LALIGA_APIM_KEY_FALLBACK; }
+src/index.js:559:function _laligaApimHeaders(env) {
+src/index.js:561:        'ocp-apim-subscription-key': _laligaApimKey(env),
+src/index.js:18433:                    _laligaApimHeaders(env), LALIGA_APIM_TTL, 'laliga-apim', ctx
+relay fallback constant fingerprint:
+  LALIGA_APIM_KEY_FALLBACK = sha256 prefix 299dd36b (length 32)
+
+== 3. the probe's result, read by fingerprint (reader and mutation harness are embedded in section 6)
+probe timestamp                 : 2026-12-25T21:50:53.284Z
+error field                     : null
+relay fallback key fingerprint  : 299dd36b (given)
+old key, tested in the page     : status 401  confirmedKeyStillWorks = false
+first 32-hex in __NEXT_DATA__   : 8d142746  (nextDataKeyFound = true)
+captured request header key     : 299dd36b  (realClasificacionRequestHeaders holds the LAST clasificacion response seen)
+apim response                   : 200 /public-service/api/v1/digitalassets/clasificacion countryCode=GB key-in-url fp=b154026d
+apim response                   : 401 /public-service/api/v1/digitalassets/clasificacion countryCode=US key-in-url fp=-
+site working key fingerprint(s) : b154026d
+PASS  the old key (the relay fallback) is refused by LaLiga from inside the real page
+PASS  the site made a clasificacion call that LaLiga answered 200, with its own key in the URL
+PASS  that working key is NOT the relay fallback key
+PASS  the first 32-hex in __NEXT_DATA__ is NOT that working key (the probe field is not the key)
+PASS  the captured header key is the old key (the probe's own call, not the site's)
+reader exit 0
+
+mutation harness (each assertion must fail on purpose):
+control (unmutated)           : exit 0, 5 PASS, 0 FAIL
+control (re-spliced, unmutated): exit 0, 5 PASS
+RED    mutant old key answered 200                       applied=true exit=1 assertion 1 FAIL=true
+RED    mutant no 200 row from the site                   applied=true exit=1 assertion 2 FAIL=true
+RED    mutant site key equals the relay key              applied=true exit=1 assertion 3 FAIL=true
+RED    mutant __NEXT_DATA__ key equals the working key   applied=true exit=1 assertion 4 FAIL=true
+RED    mutant captured header key is a different key     applied=true exit=1 assertion 5 FAIL=true
+RED    mutant result block missing from the log          exit=1
+6 mutants, 6 red, 0 missed
+harness exit 0
+NOTE: the first run of this harness printed MISSED for five of six mutants, exit 1 each. The cause was the harness, not the reader: its splice kept the
+closing brace twice, so every mutated log failed to parse. The 'assertion N FAIL=false' column is what exposed it, because exit 1 alone looked like success.
+It was fixed (one anchor each, both unique and applied) and a re-spliced unmutated control was added; the run above is the second.
+
+== 4. why the probe's Push result step failed (the job log, key-like strings masked)
+command: gh api repos/jeffunglesbee-create/jubilant-bassoon/actions/jobs/160310182257/logs | grep -E 'pre-push|Push attempt|FAIL: push'
+      3 pre-push: a check that could not run is not a pass. Put a field-relay-nba checkout there, or bypass on purpose: git push --no-verify
+      3 pre-push: REFUSED. The Rule 99 ratchet reads the relay checkout, and /home/runner/work/jubilant-bassoon/jubilant-bassoon/../field-relay-nba is not one.
+      1 [main 8f2df57] laliga-apim-verify result [skip ci]
+      1 Push attempt 3 failed, retrying in 15s...
+      1 Push attempt 2 failed, retrying in 10s...
+      1 Push attempt 1 failed, retrying in 5s...
+      1 FAIL: push did not land after retries
+hooks reach CI through package.json: 7:    "prepare": "git config core.hooksPath scripts",
+pre-push history on GitHub (the hook that refuses without a sibling field-relay-nba checkout):
+  7c11c7bf 2026-12-10T00:45Z ci: a guard refuses any tracked file that uses the provider the owner banned (NO-BDL-A)
+  43c03d89 2026-12-09T11:17Z ci: the Rule 99 ratchet reads the files git tracks (--tracked): the script option, scripts/pre-push,
+  ae8e71fd 2026-12-09T09:09Z ci: the citation check runs in scripts/pre-push, the CI step's own two commands (Task 6 of the ratch
+  bb7540ca 2026-12-08T14:56Z feat: scripts/pre-push runs the Rule 99 ratchet before the push and refuses when the relay checkout 
+this probe workflow's runs (every success listed is from 2026-08-02, before the hook):
+  51853052371 workflow_dispatch failure 2026-12-25T21:49Z
+  30733897175 workflow_dispatch success 2026-08-02T05:18Z
+  30733716900 workflow_dispatch success 2026-08-02T05:12Z
+  30732546131 workflow_dispatch success 2026-08-02T04:32Z
+  30732439019 workflow_dispatch success 2026-08-02T04:28Z
+
+== 5. how far the refusal reaches: client workflows that install dependencies and push
+COVERAGE: 55 workflows in jubilant-bassoon .github/workflows at head 061a55c match (npm ci|npm install) AND git push; one newest run read per workflow (55 API calls).
+columns: file, bypass-mentions (no-verify|ignore-scripts|hooksPath), newest run id, date, event, conclusion
+ambient-skeleton-probe.yml	0	29876685790	2026-07-21T23:18	push	success
+badge-token-sweep-probe.yml	0	31318100762	2026-08-09T14:18	workflow_dispatch	success
+badge-visual-probe.yml	0	31310625121	2026-08-09T11:22	workflow_dispatch	success
+bracketdo-visibilitychange-probe.yml	0	30768858282	2026-08-02T21:52	workflow_dispatch	success
+bsd-pitch-probe.yml	0	40907485456	2026-10-29T16:01	workflow_dispatch	success
+bundesliga-bapi-verify-probe.yml	0	30746799484	2026-08-02T11:57	workflow_dispatch	success
+bundesliga-matchday-url-decisive.yml	0	30746793015	2026-08-02T11:57	workflow_dispatch	success
+card-data-timing-probe.yml	0	47964631214	2026-12-08T01:41	workflow_dispatch	success
+cfl-wire-verify-probe.yml	0	28720056739	2026-07-04T21:22	workflow_dispatch	success
+chart-renderer-probe.yml	0	51821794914	2026-12-25T17:27	schedule	success
+chip-overflow-probe.yml	0	30030834080	2026-07-23T17:46	workflow_dispatch	success
+cls-probe.yml	0	27080583702	2026-06-07T02:39	workflow_dispatch	success
+comeback-liveness-probe.yml	0	31630089017	2026-08-12T18:55	workflow_dispatch	success
+confidence-resolution-probe.yml	0	31921887956	2026-08-16T02:26	workflow_dispatch	success
+debrief-cache-revalidate-probe.yml	0	39468966102	2026-10-20T17:46	push	success
+deploy-gate.yml	1	51813894272	2026-12-25T16:22	workflow_dispatch	success
+drama-arc-amnesty-probe.yml	0	51825177380	2026-12-25T17:54	schedule	success
+engine-probes.yml	2	48137799579	2026-12-08T19:04	workflow_dispatch	success
+eu-season-gate-live-probe.yml	0	51711693968	2026-12-25T02:45	schedule	success
+f16-dialog-proof.yml	0	48617447879	2026-12-10T18:32	workflow_dispatch	success
+fa-cup-live-probe.yml	0	42390487517	2026-11-07T16:16	workflow_dispatch	success
+featured-line-probe.yml	0	51749848804	2026-12-25T07:46	schedule	success
+forward-window-probe.yml	0	51824637294	2026-12-25T17:50	schedule	success
+laliga-apim-verify-probe.yml	0	51853052371	2026-12-25T21:49	workflow_dispatch	failure
+layer-suites-probe.yml	0	50213702155	2026-12-18T03:00	workflow_dispatch	success
+layer3-arb-race-probe.yml	0	48648182317	2026-12-10T21:09	workflow_dispatch	success
+layer3-mutation.yml	0	48640514657	2026-12-10T20:29	workflow_dispatch	failure
+layout-diag-probe.yml	0	29176570673	2026-07-12T02:18	workflow_dispatch	success
+live-score-probe.yml	0	42513327159	2026-11-08T19:06	workflow_dispatch	success
+m5-ticker-probe.yml	0	27237684888	2026-06-09T21:41	push	success
+mlbn-schedule.yml	0	51811931358	2026-12-25T16:07	schedule	success
+nav-mode-consolidate-verify-probe.yml	0	28753514471	2026-07-05T20:14	workflow_dispatch	success
+nfl-bdb-scout-probe.yml	0	51745752205	2026-12-25T07:14	schedule	failure
+nfl-epa-probe.yml	0	31858523146	2026-08-15T02:11	workflow_dispatch	success
+nfl-standings-probe.yml	0	51827488969	2026-12-25T18:13	schedule	success
+odds-line-probe.yml	0	51849257207	2026-12-25T21:16	schedule	success
+otw-diag-probe.yml	0	27223535953	2026-06-09T17:21	workflow_dispatch	success
+past-date-cups-probe.yml	0	42953985795	2026-11-11T03:37	workflow_dispatch	success
+pickem-coverage-check.yml	0	28754654935	2026-07-05T20:57	workflow_dispatch	success
+pickem-surface-verify-probe.yml	0	28753084033	2026-07-05T19:59	workflow_dispatch	success
+pl-client-verify.yml	0	51814171415	2026-12-25T16:25	workflow_run	success
+prototype-gio-check.yml	2	51813879138	2026-12-25T16:22	push	success
+retry-telemetry-probe.yml	0	30780215275	2026-08-03T02:49	workflow_dispatch	success
+screenshot-probe.yml	0	47000125573	2026-12-03T00:03	workflow_dispatch	success
+skim-probe.yml	0	27829012555	2026-06-19T13:36	push	success
+smoke-and-verify.yml	0	51841185429	2026-12-25T20:08	push	success
+sort-order-verify-probe.yml	0	28713900827	2026-07-04T17:22	workflow_dispatch	success
+sport-section-timeline-probe.yml	0	39139357307	2026-10-18T15:11	workflow_dispatch	success
+stats-scouting-probes.yml	0	31648624328	2026-08-12T22:51	workflow_dispatch	success
+surface-render-probe.yml	0	31318865129	2026-08-09T14:35	workflow_dispatch	success
+tennis-draw-probe.yml	0	51844300991	2026-12-25T20:34	schedule	success
+tennis-live-probe.yml	0	51838034333	2026-12-25T19:41	schedule	success
+token-resolution-probe.yml	0	48187740522	2026-12-08T23:32	workflow_dispatch	failure
+viewport-all-probe.yml	2	47309068468	2026-12-04T09:42	workflow_dispatch	success
+wc-score-probe.yml	0	27478365818	2026-06-13T20:35	workflow_dispatch	success
+summary:
+  newest run on/after the hook (2026-12-08T14:56Z): 22 of 55 (success 18, failure 4)
+  newest run before the hook, or never run: 33 of 55 (not measured by this table)
+  failing steps of the 4 post-hook failures: laliga-apim-verify-probe = Push result (this refusal); layer3-mutation = its mutation step; nfl-bdb-scout-probe = its probe step; token-resolution-probe = its token check
+
+== 6. the sandbox cannot reach the API (why verification runs on a runner)
+command: curl -s -o /dev/null -w '%{http_code}' -H 'Ocp-Apim-Subscription-Key: <key from the 200 call>' https://apim.laliga.com/public-service/api/v1/digitalassets/clasificacion?contentLanguage=en&countryCode=US
+result : http 000; the agent proxy answered: apim.laliga.com:443 connect_rejected, HTTP 403 (this session's network settings don't allow this host)
+
+== 7. embedded sources
+--- read-laliga-probe.mjs
+// read-laliga-probe.mjs <job-log-file> <relay-fallback-fingerprint>
+// Reads the printed result of the client's "LaLiga Apim Verify Probe" out of its GitHub job log and prints it
+// by FINGERPRINT (first 8 hex of sha256). It never prints a key. Exit 1 if the result block cannot be parsed
+// or if an assertion below does not hold, so a pass means the numbers on screen were read, not assumed.
+import { readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+
+const [file, relayFp] = process.argv.slice(2)
+const fp = s => (s ? createHash('sha256').update(s).digest('hex').slice(0, 8) : '-')
+const raw = readFileSync(file, 'utf8').split('\n').map(l => l.replace(/^\d{4}-\d\d-\d\dT[\d:.]+Z /, '')).join('\n')
+const a = raw.indexOf('Running 1 test')
+const j0 = raw.indexOf('{', a)
+const j1 = raw.indexOf('\n}\n', j0) + 2
+if (a < 0 || j0 < 0 || j1 < j0) { console.log('FAIL  the result block was not found in the log'); process.exit(1) }
+const r = JSON.parse(raw.slice(j0, j1))
+
+const hex32 = /^[a-f0-9]{32}$/i
+const rows = r.allApimRequestsSeen.map(x => {
+  const u = new URL(x.url)
+  const key = u.searchParams.get('subscription-key')
+  return { status: x.status, path: u.pathname, country: u.searchParams.get('countryCode'), keyInUrl: key && hex32.test(key) ? key : null }
+})
+const siteWorking = rows.filter(x => x.status === 200 && x.keyInUrl)
+const headerKey = r.realClasificacionRequestHeaders['ocp-apim-subscription-key']
+
+console.log('probe timestamp                 :', r.timestamp)
+console.log('error field                     :', r.error)
+console.log('relay fallback key fingerprint  :', relayFp, '(given)')
+console.log('old key, tested in the page     : status', r.confirmedShapeStatus, ' confirmedKeyStillWorks =', r.confirmedKeyStillWorks)
+console.log('first 32-hex in __NEXT_DATA__   :', fp(r.subscriptionKeyInNextData), ' (nextDataKeyFound =', r.nextDataKeyFound + ')')
+console.log('captured request header key     :', fp(headerKey), ' (realClasificacionRequestHeaders holds the LAST clasificacion response seen)')
+for (const x of rows) console.log('apim response                   :', x.status, x.path, 'countryCode=' + x.country, 'key-in-url fp=' + fp(x.keyInUrl))
+console.log('site working key fingerprint(s) :', siteWorking.map(x => fp(x.keyInUrl)).join(',') || '-')
+
+let bad = 0
+const assert = (name, ok) => { console.log((ok ? 'PASS' : 'FAIL') + '  ' + name); if (!ok) bad++ }
+assert('the old key (the relay fallback) is refused by LaLiga from inside the real page', r.confirmedKeyStillWorks === false && r.confirmedShapeStatus === 401)
+assert('the site made a clasificacion call that LaLiga answered 200, with its own key in the URL', siteWorking.length === 1)
+assert('that working key is NOT the relay fallback key', siteWorking.length === 1 && fp(siteWorking[0].keyInUrl) !== relayFp)
+assert('the first 32-hex in __NEXT_DATA__ is NOT that working key (the probe field is not the key)', siteWorking.length === 1 && r.subscriptionKeyInNextData !== siteWorking[0].keyInUrl)
+assert('the captured header key is the old key (the probe\'s own call, not the site\'s)', fp(headerKey) === relayFp)
+process.exit(bad ? 1 : 0)
+--- mutate-laliga-read.mjs
+// mutate-laliga-read.mjs <job-log-file> <relay-fallback-fingerprint> <reader.mjs>
+// Rule 90: the reader's assertions are not trusted until each has failed on purpose. Each mutant edits the parsed
+// result block, writes a temp log, runs the reader and requires exit 1 with the NAMED assertion reading FAIL.
+// A mutant whose edit did not change the block is reported NOT APPLIED and fails the run (no silent no-op).
+import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { spawnSync } from 'node:child_process'
+
+const [file, relayFp, reader] = process.argv.slice(2)
+const text = readFileSync(file, 'utf8')
+const stripTs = l => l.replace(/^\d{4}-\d\d-\d\dT[\d:.]+Z /, '')
+const lines = text.split('\n')
+const clean = lines.map(stripTs).join('\n')
+const a = clean.indexOf('Running 1 test')
+const j0 = clean.indexOf('{', a)
+const j1 = clean.indexOf('\n}\n', j0) + 2
+const orig = clean.slice(j0, j1)
+const base = JSON.parse(orig)
+const dir = mkdtempSync(join(tmpdir(), 'laliga-mut-'))
+
+const A = {
+  1: 'the old key (the relay fallback) is refused by LaLiga from inside the real page',
+  2: 'the site made a clasificacion call that LaLiga answered 200, with its own key in the URL',
+  3: 'that working key is NOT the relay fallback key',
+  4: 'the first 32-hex in __NEXT_DATA__ is NOT that working key',
+  5: 'the captured header key is the old key'
+}
+const hex = c => c.repeat(32)
+const withKey = (u, k) => u.replace(/subscription-key=[a-f0-9]{32}/i, 'subscription-key=' + k)
+const mutants = [
+  { name: 'old key answered 200', expect: 1, edit: r => { r.confirmedKeyStillWorks = true; r.confirmedShapeStatus = 200 } },
+  { name: 'no 200 row from the site', expect: 2, edit: r => { r.allApimRequestsSeen.forEach(x => { if (x.status === 200) x.status = 401 }) } },
+  { name: 'site key equals the relay key', expect: 3, edit: r => { const k = r.realClasificacionRequestHeaders['ocp-apim-subscription-key']; r.allApimRequestsSeen.forEach(x => { if (x.status === 200) x.url = withKey(x.url, k) }) } },
+  { name: '__NEXT_DATA__ key equals the working key', expect: 4, edit: r => { const w = r.allApimRequestsSeen.find(x => x.status === 200); r.subscriptionKeyInNextData = new URL(w.url).searchParams.get('subscription-key') } },
+  { name: 'captured header key is a different key', expect: 5, edit: r => { r.realClasificacionRequestHeaders['ocp-apim-subscription-key'] = hex('a') } }
+]
+
+function run(logText) {
+  const f = join(dir, 'log-' + Math.random().toString(36).slice(2) + '.log')
+  writeFileSync(f, logText)
+  const p = spawnSync(process.execPath, [reader, f, relayFp], { encoding: 'utf8' })
+  return { code: p.status, out: p.stdout }
+}
+
+let bad = 0
+const ctl = run(clean)
+const ctlPass = (ctl.out.match(/^PASS /gm) || []).length
+console.log(`control (unmutated)           : exit ${ctl.code}, ${ctlPass} PASS, ${(ctl.out.match(/^FAIL /gm) || []).length} FAIL`)
+if (ctl.code !== 0 || ctlPass !== 5) { console.log('HARNESS DEFECT: the control must exit 0 with 5 PASS'); process.exit(2) }
+
+const rt = run(clean.slice(0, j0) + JSON.stringify(base, null, 2) + clean.slice(j1))
+const rtPass = (rt.out.match(/^PASS /gm) || []).length
+console.log(`control (re-spliced, unmutated): exit ${rt.code}, ${rtPass} PASS`)
+if (rt.code !== 0 || rtPass !== 5) { console.log('HARNESS DEFECT: the splice must round-trip to 5 PASS before any mutant means anything'); process.exit(2) }
+
+for (const m of mutants) {
+  const r = JSON.parse(orig)
+  m.edit(r)
+  const next = JSON.stringify(r, null, 2)
+  const applied = next !== JSON.stringify(base, null, 2)
+  const res = applied ? run(clean.slice(0, j0) + next + clean.slice(j1)) : { code: null, out: '' }
+  const failed = [...res.out.matchAll(/^FAIL  (.*)$/gm)].map(x => x[1])
+  const named = failed.some(n => n.startsWith(A[m.expect]))
+  const ok = applied && res.code === 1 && named
+  if (!ok) bad++
+  console.log(`${ok ? 'RED   ' : 'MISSED'} mutant ${m.name.padEnd(42)} applied=${applied} exit=${res.code} assertion ${m.expect} FAIL=${named}`)
+}
+const trunc = run(clean.replace('Running 1 test', 'Running 0 test'))
+const tok = trunc.code === 1 && /result block was not found/.test(trunc.out)
+if (!tok) bad++
+console.log(`${tok ? 'RED   ' : 'MISSED'} mutant ${'result block missing from the log'.padEnd(42)} exit=${trunc.code}`)
+console.log(`${mutants.length + 1} mutants, ${mutants.length + 1 - bad} red, ${bad} missed`)
+process.exit(bad ? 1 : 0)

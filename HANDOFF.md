@@ -1,5 +1,14 @@
 # FIELD Relay — HANDOFF
 
+## SESSION — 2026-12-25 (the daily read, then the owner's "Yes") — LaLiga refuses the relay's apim key and `/laliga-apim/clasificacion` answers 401. FILED, the fix waits on the owner's word
+
+**Session doc:** outbox/cc-session-2026-12-25-laliga-apim-key-refused.md
+
+- **Found:** `silently-dead-crons` is red (run 51830745521) on `undocumented-api-health-check.yml`, red on every scheduled run since 2026-12-22. The check works: LaLiga answers the relay's key with 401. Client run 51853052371 (the owner's "Yes"): the old key gets 401 inside the real laliga.com page and the site's own call with another key gets 200 (fingerprints `299dd36b` refused, `b154026d` accepted).
+- **Changed:** nothing in `src/`, no secret, no deploy. `docs/CC-CMD-2026-12-25-laliga-apim-key-refused.md` is OPEN: Task 1 (put the working key in the constant) and Task 2 (prove it with the health check) wait on the owner's word.
+- **Also found:** the client probe's own push step is refused by the client's pre-push hook, so its result is only in the job log (Task 4 of the CC-CMD, the owner's call).
+- **Until it is fixed:** the dead-crons watch stays red at every daily run; that is this item, not a new one.
+
 ## SESSION CLOSE-OUT — 2026-12-25 (the owner's "build the runner", then "Yes") — a gate sweep that runs on a runner. BUILT AND COMMITTED; touches no `src/`, so no deploy
 
 **Session doc:** outbox/cc-session-2026-12-21-dead-hours-finalize.md, Part 4.
