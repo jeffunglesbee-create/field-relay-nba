@@ -39,12 +39,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
-      # The subject: the commit being swept, with its full history (a gate that reads history is red on a shallow clone and green on a full one).
+      # The subject: the commit being swept, with its full history (a gate that reads history is red on a shallow clone and green on a full one). Its directory MUST be
+      # named field-relay-nba: scripts/absence-collapse-ratchet.sh refuses any other name (the first full sweep, run 51817980764, went red on that alone, 183 of 184 passed).
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.commit || github.sha }}
           fetch-depth: 0
-          path: subject
+          path: field-relay-nba
 
       # The tool: from the ref this workflow runs on, so a commit that predates it (or a push that edits it) can still be swept by it.
       - uses: actions/checkout@v4
@@ -58,7 +59,7 @@ jobs:
 
       - name: Sweep the local gates of deploy.yml
         id: sweep
-        working-directory: subject
+        working-directory: field-relay-nba
         env:
           IN_ONLY: ${{ inputs.only }}
           IN_SKIP: ${{ inputs.skip }}
@@ -80,7 +81,7 @@ jobs:
         if: always()
         run: |
           {
-            echo "### Gate sweep of $(git -C subject rev-parse --short HEAD 2>/dev/null)"
+            echo "### Gate sweep of $(git -C field-relay-nba rev-parse --short HEAD 2>/dev/null)"
             echo
             echo '```'
             grep -aE '^(swept commit|CHECKOUT|SWEEPING|LOCAL|RUNNER-ONLY|VERDICT)|^  (FAIL|TIMEOUT)|LOCAL RED' sweep.log | head -80
