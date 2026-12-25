@@ -2,7 +2,7 @@
 
 Owner: "1-4 please": (1) a fetch time on the provenance groups; (2) the app page's "Stat Leaders" read from the relay; (3) shootout scores, yellow cards, and goals with ESPN off; (4) two unchecked items.
 
-## Commits (local; nothing pushed or deployed)
+## Commits (pushed and deployed)
 
 | commit | what |
 |---|---|
@@ -25,24 +25,42 @@ Contract: `CONTRACTS.md`, copied to jubilant-bassoon (identical).
 
 The cut-off break script left `scripts/watch-odds-daily-vs-vendor.mjs` with one line broken. Restored before anything was staged.
 
-## STAGED: the new fields have not been read from the deployed relay
+## Deployed, and what was read back (12-25)
 
-- **Staged:** `leaders[].label`, `scoring.yellowCards`, `competitors.*.shootoutScore`, BSD goals and cards.
-- **Blocked by:** not pushed.
-- **Unblocked when:** the owner approves the push and `deploy.yml` passes.
-- **Verify:** dispatch `v2-gio-soccer-live-verify.yml`; it reads finished matches with ESPN switched off, where goals and cards must name `bsd`. For the label: `curl "https://field-relay-nba.jeffunglesbee.workers.dev/v2/gio?sport=<sport>&date=<date>&event=<ESPN id>"` and read `leaders[].label`.
-- **No shootout can be promised a live read:** the captured one is Coppa Italia (ESPN event 401912251), and the relay's source holds no key for that competition.
+| what | result |
+|---|---|
+| `deploy.yml` run 51807000530 on `9ec5ae0c4` | success: 226 of 226 steps, `verify` 19 of 19 |
+| `Repo guards` run 51807002573 | success, 102 of 102 |
+| direct reads of `/v2/gio` after the deploy (EPL, La Liga, Serie A 12-20; NBA 12-23; NHL 12-22; NFL 12-20) | every leader has a `label`; `scoring.yellowCards` carries player, clock, side, team; `shootoutScore` null |
+| app page (jubilant-bassoon `23106cea`), deploy gate run 51813894272 | success; `prototype-gio-check`, smoke and live verify, contract identity all success; served page length equals the new file |
 
-The app page's half (jubilant-bassoon `f27ba4bf`, `64466ca1`) goes out after the relay.
+`v2-gio-soccer-live-verify.yml` run 51813103500 **failed and verified nothing**: it reads finished matches of five leagues on the three days before today, and there were none (all 15 slates empty; ESPN's scoreboard shows 0 events on 12-22, 12-23 and 12-24 for all five).
 
-## Fetch times (leftover 1)
+## STAGED: still unread on the deployed relay
 
-Unmeasured: whether a response served from the edge cache keeps ESPN's `date` or `age`, and whether a second identical read is served from the cache. The probe answers both. It has not run: it needs a push and one dispatch. It deploys `field-probe-fetch-time` (no existing Worker has that name), reads, deletes it, and commits `outbox/probe-fetch-time-<stamp>.json`. Nothing is built on the answer yet.
+- **Staged:** BSD goals and cards with ESPN's scoreboard off; `competitors.*.shootoutScore`.
+- **Blocked by:** no finished match in the check's window; no shootout in a competition the relay covers.
+- **Unblocked when:** matches of 12-26 are finished.
+- **Verify:** dispatch `v2-gio-soccer-live-verify.yml` on 12-27 or later.
+
+## Fetch times (leftover 1): measured, built, held
+
+Probe run 51807002989 (`outbox/probe-fetch-time-20261225T152715Z.json`): Cloudflare rewrites `date` on a cached answer and keeps `age`, so the fetch time is `date` less `age` (fetched 15:27:26; a later cache hit read date 15:27:46 with age 20). The temporary Worker was deleted.
+
+`c91510b58` (local, not pushed): `provenance.groups.<group>.fetchedAt` on scoreboard, team, status, situation, scoring and probables; null when the group names no source. CONTRACTS.md, rows FT1 to FT4 and a `fetch_times` check in the live verifier.
+
+| what | result |
+|---|---|
+| `check-gio-v1` | PASS, 251 of 251 breaks |
+| live verifier `--self-test`, and its breaks | PASS; 216 of 216 |
+| `deploy.yml` and `guards.yml` check scripts, in clones at `c91510b58` | 228 of 237 exit 0; 9 stopped for secrets this sandbox lacks (`RELAY_SHARED_SECRET`, `RELAY_GH_PAT`); 38 outward steps not run |
+
+Laboratory mirror `61e9386d` and the app's contract copy `8a591ed7` are local too. The relay goes first.
 
 ## Leftover 4
 
-- The brief writer's new wording is unread in production: `/quality/prompt-records?site=cron-game` held 441 prompts (12-23 to 12-25), 11 with a `Goals:` or `Red cards:` line, all written before the team-naming change (`88f14ee2b`) went out.
-- Whether the GIO's extra scoreboard read is served from the cache the slate fills: not measured; the probe above covers it.
+- The extra scoreboard read: the probe's second identical read in one request was a cache HIT. Measured from a temporary Worker with the same cache options, not from inside the relay.
+- The brief writer's new wording is still unread in production: `/quality/prompt-records?site=cron-game` held 441 prompts (12-23 to 12-25), 11 with a `Goals:` or `Red cards:` line, all written before the team-naming change (`88f14ee2b`) went out. A read-only check is scheduled for 12-26 23:40Z.
 
 ## The first deploy run refused the probe (run 51802225912)
 
