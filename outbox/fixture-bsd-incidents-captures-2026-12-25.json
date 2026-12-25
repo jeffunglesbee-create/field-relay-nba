@@ -1,0 +1,1861 @@
+{
+ "source": {
+  "route": "GET /bsd/events/{id}/incidents on the deployed relay (BSD /api/v2/events/{id}/incidents/ passed through)",
+  "read": "2026-12-25",
+  "sha256": {
+   "inc-210208.json": "98dd7a4fd398d73a2a86017c63635b3dc959b803ea3a462cc204873214a03fbb",
+   "inc-210212.json": "bf73f1347636853fb076ee6079cd5dc9f3649d94a09fb71855c4a87788f3e6e5",
+   "inc-210934.json": "5be09217b2ae33a6e1ad15966fa08c0b9f5df2f312f1d28d33e4bba62c04596f",
+   "inc-212836.json": "fbda3deba3348f24136959d7c98b81fee0305d81c0ba9b3b6a76052b9795f9b9",
+   "inc-604421.json": "8579e6bd76b6f0d188540ca5ceaf0bd955ef564ea5d351f094003b0e406fcc26"
+  }
+ },
+ "picked": {
+  "penalty": 210208,
+  "manager": 210212,
+  "yellowRed": 210934,
+  "ownGoal": 212836,
+  "shootout": 604421
+ },
+ "bodies": {
+  "210208": {
+   "event_id": 210208,
+   "incidents": [
+    {
+     "text": "FT",
+     "type": "period",
+     "minute": 90,
+     "is_live": false,
+     "away_score": 3,
+     "home_score": 0
+    },
+    {
+     "type": "injuryTime",
+     "length": 3,
+     "minute": 90
+    },
+    {
+     "type": "substitution",
+     "minute": 88,
+     "is_home": false,
+     "player_in": "K. Alajbegović",
+     "added_time": null,
+     "player_out": "R. Kolo Muani",
+     "player_in_id": 3046,
+     "player_out_id": 728
+    },
+    {
+     "type": "substitution",
+     "minute": 88,
+     "is_home": false,
+     "player_in": "L. Kelly",
+     "added_time": null,
+     "player_out": "J. Lucumí",
+     "player_in_id": 2177,
+     "player_out_id": 949
+    },
+    {
+     "type": "substitution",
+     "minute": 80,
+     "is_home": false,
+     "player_in": "F. Gatti",
+     "added_time": null,
+     "player_out": "A. Cambiaso",
+     "player_in_id": 2193,
+     "player_out_id": 2187
+    },
+    {
+     "type": "substitution",
+     "minute": 80,
+     "is_home": false,
+     "player_in": "P. Sarr",
+     "added_time": null,
+     "player_out": "W. McKennie",
+     "player_in_id": 724,
+     "player_out_id": 2179
+    },
+    {
+     "type": "substitution",
+     "minute": 80,
+     "is_home": true,
+     "player_in": "S. Castro",
+     "added_time": null,
+     "player_out": "D. Malen",
+     "player_in_id": 956,
+     "player_out_id": 515
+    },
+    {
+     "type": "goal",
+     "minute": 79,
+     "player": "F. Conceição",
+     "is_home": false,
+     "sequence": [
+      {
+       "end": {
+        "x": 22.8,
+        "y": 5.8
+       },
+       "pid": 4634,
+       "pos": {
+        "x": 72.4,
+        "y": 34.3
+       },
+       "event": "pass",
+       "player": "G. Bremer"
+      },
+      {
+       "end": {
+        "x": 10.3,
+        "y": 54.4
+       },
+       "pid": 707,
+       "pos": {
+        "x": 22.8,
+        "y": 5.8
+       },
+       "event": "ball-movement",
+       "player": "N. Woltemade"
+      },
+      {
+       "end": {
+        "x": 10.3,
+        "y": 54.4
+       },
+       "pid": 707,
+       "pos": {
+        "x": 7,
+        "y": 32.5
+       },
+       "event": "pass",
+       "player": "N. Woltemade"
+      },
+      {
+       "gm": {
+        "x": 65.05,
+        "y": 83.17
+       },
+       "pid": 2183,
+       "pos": {
+        "x": 8.9,
+        "y": 57.2
+       },
+       "event": "save",
+       "player": "F. Conceição"
+      },
+      {
+       "gk": {
+        "x": 0.9,
+        "y": 54.9
+       },
+       "gm": {
+        "x": 69.35,
+        "y": 67.33
+       },
+       "pid": 2183,
+       "pos": {
+        "x": 3.1,
+        "y": 60.1
+       },
+       "body": "right-foot",
+       "event": "goal",
+       "player": "F. Conceição"
+      }
+     ],
+     "goal_type": "regular",
+     "player_id": 2183,
+     "added_time": null,
+     "away_score": 3,
+     "home_score": 0
+    },
+    {
+     "type": "substitution",
+     "minute": 76,
+     "is_home": true,
+     "player_in": "R. Mora",
+     "added_time": null,
+     "player_out": "P. Dybala",
+     "player_in_id": 1003,
+     "player_out_id": 1071
+    },
+    {
+     "type": "substitution",
+     "minute": 67,
+     "is_home": true,
+     "player_in": "D. Ghilardi",
+     "added_time": null,
+     "player_out": "E. Lulli",
+     "player_in_id": 1076,
+     "player_out_id": 8450
+    },
+    {
+     "type": "card",
+     "minute": 67,
+     "player": "T. Koopmeiners",
+     "reason": "Foul",
+     "is_home": false,
+     "card_type": "yellow",
+     "player_id": 2178,
+     "added_time": null
+    },
+    {
+     "type": "substitution",
+     "minute": 66,
+     "is_home": false,
+     "player_in": "F. Conceição",
+     "added_time": null,
+     "player_out": "N. González",
+     "player_in_id": 2183,
+     "player_out_id": 768
+    },
+    {
+     "type": "card",
+     "minute": 63,
+     "player": "E. Ndicka",
+     "reason": "Foul",
+     "is_home": true,
+     "card_type": "yellow",
+     "player_id": 1060,
+     "added_time": null
+    },
+    {
+     "type": "substitution",
+     "minute": 46,
+     "is_home": true,
+     "player_in": "M. Koné",
+     "added_time": null,
+     "player_out": "M. de Roon",
+     "player_in_id": 1064,
+     "player_out_id": 1303
+    },
+    {
+     "type": "substitution",
+     "minute": 46,
+     "is_home": true,
+     "player_in": "N. Pisilli",
+     "added_time": null,
+     "player_out": "D. Rensch",
+     "player_in_id": 1081,
+     "player_out_id": 1080
+    },
+    {
+     "text": "HT",
+     "type": "period",
+     "minute": 45,
+     "is_live": false,
+     "away_score": 2,
+     "home_score": 0
+    },
+    {
+     "type": "injuryTime",
+     "length": 3,
+     "minute": 45
+    },
+    {
+     "type": "card",
+     "minute": 44,
+     "player": "M. de Roon",
+     "reason": "Foul",
+     "is_home": true,
+     "card_type": "yellow",
+     "player_id": 1303,
+     "added_time": null
+    },
+    {
+     "type": "goal",
+     "minute": 42,
+     "player": "N. Woltemade",
+     "is_home": false,
+     "sequence": [
+      {
+       "gk": {
+        "x": 0.5,
+        "y": 49.8
+       },
+       "gm": {
+        "x": 67.2,
+        "y": 97.83
+       },
+       "pid": 707,
+       "pos": {
+        "x": 11.5,
+        "y": 50
+       },
+       "body": "right-foot",
+       "event": "goal",
+       "player": "N. Woltemade"
+      }
+     ],
+     "goal_type": "penalty",
+     "player_id": 707,
+     "added_time": null,
+     "away_score": 2,
+     "home_score": 0
+    },
+    {
+     "type": "card",
+     "minute": 39,
+     "player": "M. Soulé",
+     "reason": "Argument",
+     "is_home": true,
+     "card_type": "yellow",
+     "player_id": 1066,
+     "added_time": null
+    },
+    {
+     "type": "goal",
+     "assist": "J. Lucumí",
+     "minute": 18,
+     "player": "R. Kolo Muani",
+     "is_home": false,
+     "sequence": [
+      {
+       "end": {
+        "x": 15.5,
+        "y": 25.2
+       },
+       "pid": 949,
+       "pos": {
+        "x": 58.1,
+        "y": 18
+       },
+       "event": "pass",
+       "assist": true,
+       "player": "J. Lucumí"
+      },
+      {
+       "gk": {
+        "x": 2.2,
+        "y": 48
+       },
+       "gm": {
+        "x": 60.22,
+        "y": 95.83
+       },
+       "pid": 728,
+       "pos": {
+        "x": 10.7,
+        "y": 42.9
+       },
+       "body": "right-foot",
+       "event": "goal",
+       "player": "R. Kolo Muani"
+      }
+     ],
+     "goal_type": "regular",
+     "player_id": 728,
+     "added_time": null,
+     "away_score": 1,
+     "home_score": 0
+    }
+   ]
+  },
+  "210212": {
+   "event_id": 210212,
+   "incidents": [
+    {
+     "text": "FT",
+     "type": "period",
+     "minute": 90,
+     "is_live": false,
+     "away_score": 2,
+     "home_score": 0
+    },
+    {
+     "type": "card",
+     "minute": 90,
+     "player": "E. Ebosse",
+     "reason": "Argument",
+     "is_home": false,
+     "card_type": "yellow",
+     "player_id": 2632,
+     "added_time": 4
+    },
+    {
+     "type": "card",
+     "minute": 90,
+     "player": "Vitinha",
+     "reason": "Argument",
+     "is_home": true,
+     "card_type": "yellow",
+     "player_id": 2598,
+     "added_time": 4
+    },
+    {
+     "type": "injuryTime",
+     "length": 4,
+     "minute": 90
+    },
+    {
+     "type": "substitution",
+     "minute": 85,
+     "is_home": false,
+     "player_in": "E. Ebosse",
+     "added_time": null,
+     "player_out": "N. Zaniolo",
+     "player_in_id": 2632,
+     "player_out_id": 2571
+    },
+    {
+     "type": "substitution",
+     "minute": 85,
+     "is_home": false,
+     "player_in": "D. Alaba",
+     "added_time": null,
+     "player_out": "H. Kamara",
+     "player_in_id": 4020,
+     "player_out_id": 3919
+    },
+    {
+     "type": "card",
+     "minute": 83,
+     "player": "O. Zarraga",
+     "reason": "Foul",
+     "is_home": false,
+     "card_type": "yellow",
+     "player_id": 2577,
+     "added_time": null
+    },
+    {
+     "type": "substitution",
+     "minute": 81,
+     "is_home": true,
+     "player_in": "S. Wiafe",
+     "added_time": null,
+     "player_out": "M. Frendrup",
+     "player_in_id": 48826,
+     "player_out_id": 2594
+    },
+    {
+     "type": "substitution",
+     "minute": 81,
+     "is_home": true,
+     "player_in": "Vitinha",
+     "added_time": null,
+     "player_out": "H. Traoré",
+     "player_in_id": 2598,
+     "player_out_id": 4749
+    },
+    {
+     "type": "goal",
+     "assist": "H. Kamara",
+     "minute": 77,
+     "player": "I. Gueye",
+     "is_home": false,
+     "sequence": [
+      {
+       "end": {
+        "x": 70.7,
+        "y": 22.8
+       },
+       "pid": 2565,
+       "pos": {
+        "x": 79.5,
+        "y": 18.2
+       },
+       "event": "pass",
+       "player": "O. Solet"
+      },
+      {
+       "end": {
+        "x": 67.1,
+        "y": 13.5
+       },
+       "pid": 2586,
+       "pos": {
+        "x": 66.2,
+        "y": 23.1
+       },
+       "event": "pass",
+       "player": "I. Gueye"
+      },
+      {
+       "end": {
+        "x": 45.4,
+        "y": 11.4
+       },
+       "pid": 2573,
+       "pos": {
+        "x": 67.1,
+        "y": 12.2
+       },
+       "event": "pass",
+       "player": "J. Ekkelenkamp"
+      },
+      {
+       "end": {
+        "x": 41.7,
+        "y": 2
+       },
+       "pid": 2571,
+       "pos": {
+        "x": 43.4,
+        "y": 10.3
+       },
+       "event": "pass",
+       "player": "N. Zaniolo"
+      },
+      {
+       "end": {
+        "x": 18.4,
+        "y": 52.2
+       },
+       "pid": 3919,
+       "pos": {
+        "x": 41.6,
+        "y": 1.9
+       },
+       "event": "pass",
+       "assist": true,
+       "player": "H. Kamara"
+      },
+      {
+       "gk": {
+        "x": 1.5,
+        "y": 51.6
+       },
+       "gm": {
+        "x": 30.11,
+        "y": 50.33
+       },
+       "pid": 2586,
+       "pos": {
+        "x": 13.6,
+        "y": 52.8
+       },
+       "body": "left-foot",
+       "event": "goal",
+       "player": "I. Gueye"
+      }
+     ],
+     "goal_type": "regular",
+     "player_id": 2586,
+     "added_time": null,
+     "away_score": 2,
+     "home_score": 0
+    },
+    {
+     "type": "substitution",
+     "minute": 76,
+     "is_home": false,
+     "player_in": "I. Gueye",
+     "added_time": null,
+     "player_out": "V. Bayo",
+     "player_in_id": 2586,
+     "player_out_id": 2587
+    },
+    {
+     "type": "substitution",
+     "minute": 73,
+     "is_home": true,
+     "player_in": "L. Venturino",
+     "added_time": null,
+     "player_out": "D. Sow",
+     "player_in_id": 2607,
+     "player_out_id": 1550
+    },
+    {
+     "type": "substitution",
+     "minute": 73,
+     "is_home": true,
+     "player_in": "S. El Shaarawy",
+     "added_time": null,
+     "player_out": "M. Ellertsson",
+     "player_in_id": 1073,
+     "player_out_id": 2592
+    },
+    {
+     "type": "goal",
+     "assist": "J. Ekkelenkamp",
+     "minute": 68,
+     "player": "O. Zarraga",
+     "is_home": false,
+     "sequence": [
+      {
+       "end": {
+        "x": 23.3,
+        "y": 92
+       },
+       "pid": 3919,
+       "pos": {
+        "x": 16.5,
+        "y": 100
+       },
+       "event": "throw-in",
+       "player": "H. Kamara"
+      },
+      {
+       "end": {
+        "x": 9,
+        "y": 60.8
+       },
+       "pid": 2571,
+       "pos": {
+        "x": 23.3,
+        "y": 92
+       },
+       "event": "ball-movement",
+       "player": "N. Zaniolo"
+      },
+      {
+       "end": {
+        "x": 9,
+        "y": 60.8
+       },
+       "pid": 2571,
+       "pos": {
+        "x": 22.9,
+        "y": 70
+       },
+       "event": "pass",
+       "player": "N. Zaniolo"
+      },
+      {
+       "end": {
+        "x": 7.6,
+        "y": 66
+       },
+       "pid": 2573,
+       "pos": {
+        "x": 9,
+        "y": 60.8
+       },
+       "event": "pass",
+       "assist": true,
+       "player": "J. Ekkelenkamp"
+      },
+      {
+       "gk": {
+        "x": 0.7,
+        "y": 52.9
+       },
+       "gm": {
+        "x": 70.97,
+        "y": 55.67
+       },
+       "pid": 2577,
+       "pos": {
+        "x": 7.6,
+        "y": 66
+       },
+       "body": "right-foot",
+       "event": "goal",
+       "player": "O. Zarraga"
+      }
+     ],
+     "goal_type": "regular",
+     "player_id": 2577,
+     "added_time": null,
+     "away_score": 1,
+     "home_score": 0
+    },
+    {
+     "type": "substitution",
+     "minute": 61,
+     "is_home": false,
+     "player_in": "O. Zarraga",
+     "added_time": null,
+     "player_out": "S. Lovrić",
+     "player_in_id": 2577,
+     "player_out_id": 2584
+    },
+    {
+     "type": "substitution",
+     "minute": 59,
+     "is_home": true,
+     "player_in": "T. Baldanzi",
+     "added_time": null,
+     "player_out": "J. Messias",
+     "player_in_id": 1069,
+     "player_out_id": 4031
+    },
+    {
+     "text": "HT",
+     "type": "period",
+     "minute": 45,
+     "is_live": false,
+     "away_score": 0,
+     "home_score": 0
+    },
+    {
+     "type": "card",
+     "minute": 24,
+     "player": "D. De Rossi",
+     "reason": "Argument",
+     "is_home": true,
+     "card_type": "yellow",
+     "player_id": null,
+     "added_time": null,
+     "is_manager": true
+    }
+   ]
+  },
+  "210934": {
+   "event_id": 210934,
+   "incidents": [
+    {
+     "text": "FT",
+     "type": "period",
+     "minute": 90,
+     "is_live": false,
+     "away_score": 1,
+     "home_score": 2
+    },
+    {
+     "type": "card",
+     "minute": 90,
+     "player": "M. Paes",
+     "reason": "Time wasting",
+     "is_home": true,
+     "card_type": "yellow",
+     "player_id": 9339,
+     "added_time": 3
+    },
+    {
+     "type": "injuryTime",
+     "length": 4,
+     "minute": 90
+    },
+    {
+     "type": "substitution",
+     "minute": 88,
+     "is_home": true,
+     "player_in": "M. Abdalla",
+     "added_time": null,
+     "player_out": "D. Klaassen",
+     "player_in_id": 13586,
+     "player_out_id": 3772
+    },
+    {
+     "type": "card",
+     "minute": 87,
+     "player": "W. Kooistra",
+     "reason": "Foul",
+     "is_home": false,
+     "card_type": "yellow",
+     "player_id": 29286,
+     "added_time": null
+    },
+    {
+     "type": "card",
+     "minute": 84,
+     "player": "I. Baouf",
+     "reason": "Foul",
+     "is_home": false,
+     "card_type": "yellowRed",
+     "player_id": 16886,
+     "added_time": null
+    },
+    {
+     "type": "substitution",
+     "minute": 84,
+     "is_home": false,
+     "player_in": "W. Kooistra",
+     "added_time": null,
+     "player_out": "D. E. Bouah",
+     "player_in_id": 29286,
+     "player_out_id": 39221
+    },
+    {
+     "type": "card",
+     "minute": 83,
+     "player": "I. Baouf",
+     "reason": "Foul",
+     "is_home": false,
+     "card_type": "yellow",
+     "player_id": 16886,
+     "added_time": null
+    },
+    {
+     "type": "substitution",
+     "minute": 80,
+     "is_home": false,
+     "player_in": "S. Bouhoudane",
+     "added_time": null,
+     "player_out": "N. Binder",
+     "player_in_id": 67431,
+     "player_out_id": 29287
+    },
+    {
+     "type": "goal",
+     "minute": 79,
+     "player": "O. Edvardsen",
+     "is_home": true,
+     "sequence": [
+      {
+       "end": {
+        "x": 44.8,
+        "y": 54.9
+       },
+       "pid": 2985,
+       "pos": {
+        "x": 47.4,
+        "y": 43.2
+       },
+       "event": "pass",
+       "player": "S. Amrabat"
+      },
+      {
+       "end": {
+        "x": 45.3,
+        "y": 67.5
+       },
+       "pid": 8590,
+       "pos": {
+        "x": 46.4,
+        "y": 45.6
+       },
+       "event": "pass",
+       "player": "Y. Bissouma"
+      },
+      {
+       "end": {
+        "x": 58.6,
+        "y": 87.3
+       },
+       "pid": 3768,
+       "pos": {
+        "x": 48.1,
+        "y": 70.2
+       },
+       "event": "pass",
+       "player": "Y. Baas"
+      },
+      {
+       "end": {
+        "x": 95.9,
+        "y": 54.4
+       },
+       "pid": 8576,
+       "pos": {
+        "x": 58.6,
+        "y": 87.3
+       },
+       "event": "ball-movement",
+       "player": "A. Ouazane"
+      },
+      {
+       "end": {
+        "x": 95.9,
+        "y": 54.4
+       },
+       "pid": 8576,
+       "pos": {
+        "x": 90.9,
+        "y": 68.7
+       },
+       "event": "pass",
+       "player": "A. Ouazane"
+      },
+      {
+       "gm": {
+        "x": 43.01,
+        "y": 93.67
+       },
+       "pid": 535,
+       "pos": {
+        "x": 95.9,
+        "y": 54.4
+       },
+       "event": "save",
+       "player": "T. Arokodare"
+      },
+      {
+       "gk": {
+        "x": 98.2,
+        "y": 51.4
+       },
+       "gm": {
+        "x": 43.01,
+        "y": 96.83
+       },
+       "pid": 3787,
+       "pos": {
+        "x": 95.9,
+        "y": 54.4
+       },
+       "body": "right-foot",
+       "event": "goal",
+       "player": "O. Edvardsen"
+      }
+     ],
+     "goal_type": "regular",
+     "player_id": 3787,
+     "added_time": null,
+     "away_score": 1,
+     "home_score": 2
+    },
+    {
+     "type": "card",
+     "minute": 73,
+     "player": "Y. Bissouma",
+     "reason": "Foul",
+     "is_home": true,
+     "card_type": "yellow",
+     "player_id": 8590,
+     "added_time": null
+    },
+    {
+     "type": "substitution",
+     "minute": 65,
+     "is_home": false,
+     "player_in": "E. Apkakou",
+     "added_time": null,
+     "player_out": "D. Visser",
+     "player_in_id": 29299,
+     "player_out_id": 29300
+    },
+    {
+     "type": "substitution",
+     "minute": 65,
+     "is_home": true,
+     "player_in": "Y. Bissouma",
+     "added_time": null,
+     "player_out": "R. Bounida",
+     "player_in_id": 8590,
+     "player_out_id": 3771
+    },
+    {
+     "type": "substitution",
+     "minute": 64,
+     "is_home": true,
+     "player_in": "A. Ouazane",
+     "added_time": null,
+     "player_out": "O. Gloukh",
+     "player_in_id": 8576,
+     "player_out_id": 3777
+    },
+    {
+     "type": "substitution",
+     "minute": 56,
+     "is_home": true,
+     "player_in": "O. Edvardsen",
+     "added_time": null,
+     "player_out": "J. Brandt",
+     "player_in_id": 3787,
+     "player_out_id": 2164
+    },
+    {
+     "type": "goal",
+     "minute": 47,
+     "player": "M. Costarelli",
+     "is_home": false,
+     "sequence": [
+      {
+       "end": {
+        "x": 9.5,
+        "y": 49.7
+       },
+       "pid": 41487,
+       "pos": {
+        "x": 22.1,
+        "y": 91.7
+       },
+       "event": "cross",
+       "player": "J. Ceka"
+      },
+      {
+       "gm": {
+        "x": 50,
+        "y": 70.5
+       },
+       "pid": 16886,
+       "pos": {
+        "x": 9.5,
+        "y": 49.7
+       },
+       "event": "save",
+       "player": "I. Baouf"
+      },
+      {
+       "gk": {
+        "x": 7.1,
+        "y": 48.4
+       },
+       "gm": {
+        "x": 66.13,
+        "y": 60
+       },
+       "pid": 4659,
+       "pos": {
+        "x": 20.4,
+        "y": 45.3
+       },
+       "body": "left-foot",
+       "event": "goal",
+       "player": "M. Costarelli"
+      }
+     ],
+     "goal_type": "regular",
+     "player_id": 4659,
+     "added_time": null,
+     "away_score": 1,
+     "home_score": 1
+    },
+    {
+     "type": "substitution",
+     "minute": 46,
+     "is_home": false,
+     "player_in": "F. Kvam",
+     "added_time": null,
+     "player_out": "I. Henstra",
+     "player_in_id": 29295,
+     "player_out_id": 29296
+    },
+    {
+     "text": "HT",
+     "type": "period",
+     "minute": 45,
+     "is_live": false,
+     "away_score": 0,
+     "home_score": 1
+    },
+    {
+     "type": "card",
+     "minute": 42,
+     "player": "Y. Baas",
+     "reason": "Foul",
+     "is_home": true,
+     "card_type": "yellow",
+     "player_id": 3768,
+     "added_time": null
+    },
+    {
+     "type": "goal",
+     "assist": "O. Gloukh",
+     "minute": 14,
+     "player": "J. Brandt",
+     "is_home": true,
+     "sequence": [
+      {
+       "end": {
+        "x": 63.5,
+        "y": 96.4
+       },
+       "pid": 3771,
+       "pos": {
+        "x": 50,
+        "y": 76.7
+       },
+       "event": "pass",
+       "player": "R. Bounida"
+      },
+      {
+       "end": {
+        "x": 80.1,
+        "y": 94.5
+       },
+       "pid": 2164,
+       "pos": {
+        "x": 65.8,
+        "y": 96.1
+       },
+       "event": "pass",
+       "player": "J. Brandt"
+      },
+      {
+       "end": {
+        "x": 82.1,
+        "y": 73.6
+       },
+       "pid": 3777,
+       "pos": {
+        "x": 81.7,
+        "y": 87.4
+       },
+       "event": "pass",
+       "player": "O. Gloukh"
+      },
+      {
+       "end": {
+        "x": 94.7,
+        "y": 76.2
+       },
+       "pid": 2164,
+       "pos": {
+        "x": 82.1,
+        "y": 73.6
+       },
+       "event": "pass",
+       "player": "J. Brandt"
+      },
+      {
+       "end": {
+        "x": 90.2,
+        "y": 53.2
+       },
+       "pid": 3777,
+       "pos": {
+        "x": 92,
+        "y": 64
+       },
+       "event": "pass",
+       "assist": true,
+       "player": "O. Gloukh"
+      },
+      {
+       "gk": {
+        "x": 98.5,
+        "y": 51.6
+       },
+       "gm": {
+        "x": 54.84,
+        "y": 81
+       },
+       "pid": 2164,
+       "pos": {
+        "x": 90.2,
+        "y": 53.2
+       },
+       "body": "right-foot",
+       "event": "goal",
+       "player": "J. Brandt"
+      }
+     ],
+     "goal_type": "regular",
+     "player_id": 2164,
+     "added_time": null,
+     "away_score": 0,
+     "home_score": 1
+    }
+   ]
+  },
+  "212836": {
+   "event_id": 212836,
+   "incidents": [
+    {
+     "text": "FT",
+     "type": "period",
+     "minute": 90,
+     "is_live": false,
+     "away_score": 2,
+     "home_score": 2
+    },
+    {
+     "type": "card",
+     "minute": 90,
+     "player": "S. Baždar",
+     "reason": "Argument",
+     "is_home": false,
+     "card_type": "yellow",
+     "player_id": 13780,
+     "added_time": 4
+    },
+    {
+     "type": "card",
+     "minute": 90,
+     "player": "T. Araújo",
+     "reason": "Argument",
+     "is_home": true,
+     "card_type": "yellow",
+     "player_id": 7476,
+     "added_time": 3
+    },
+    {
+     "type": "card",
+     "minute": 90,
+     "player": "L. Kokubo",
+     "reason": "Argument",
+     "is_home": false,
+     "card_type": "yellow",
+     "player_id": 7366,
+     "added_time": 2
+    },
+    {
+     "type": "card",
+     "minute": 90,
+     "player": "V. Musliu",
+     "reason": "Argument",
+     "is_home": false,
+     "card_type": "yellowRed",
+     "player_id": 7371,
+     "added_time": 1
+    },
+    {
+     "type": "card",
+     "minute": 90,
+     "player": "V. Musliu",
+     "reason": "Argument",
+     "is_home": false,
+     "card_type": "yellow",
+     "player_id": 7371,
+     "added_time": 1
+    },
+    {
+     "type": "injuryTime",
+     "length": 4,
+     "minute": 90
+    },
+    {
+     "type": "substitution",
+     "minute": 86,
+     "is_home": true,
+     "player_in": "E. H. Seck",
+     "added_time": null,
+     "player_out": "M. Sonko",
+     "player_in_id": 52328,
+     "player_out_id": 7487
+    },
+    {
+     "type": "substitution",
+     "minute": 84,
+     "is_home": false,
+     "player_in": "T. Hata",
+     "added_time": null,
+     "player_out": "J. Pupe",
+     "player_in_id": 7414,
+     "player_out_id": 7786
+    },
+    {
+     "type": "substitution",
+     "minute": 82,
+     "is_home": true,
+     "player_in": "A. Ayinde",
+     "added_time": null,
+     "player_out": "S. Van Der Heyden",
+     "player_in_id": 8850,
+     "player_out_id": 7470
+    },
+    {
+     "type": "substitution",
+     "minute": 76,
+     "is_home": false,
+     "player_in": "K. Takai",
+     "added_time": null,
+     "player_out": "S. Taniguchi",
+     "player_in_id": 8386,
+     "player_out_id": 7374
+    },
+    {
+     "type": "goal",
+     "assist": "R. Vanwesemael",
+     "minute": 73,
+     "player": "S. Baždar",
+     "is_home": false,
+     "sequence": [
+      {
+       "end": {
+        "x": 17.9,
+        "y": 83
+       },
+       "pid": 7397,
+       "pos": {
+        "x": 29.1,
+        "y": 39.4
+       },
+       "event": "pass",
+       "player": "R. Merlen"
+      },
+      {
+       "end": {
+        "x": 9.1,
+        "y": 39.1
+       },
+       "pid": 7376,
+       "pos": {
+        "x": 22.9,
+        "y": 77.5
+       },
+       "event": "cross",
+       "assist": true,
+       "player": "R. Vanwesemael"
+      },
+      {
+       "gk": {
+        "x": 1,
+        "y": 48.9
+       },
+       "gm": {
+        "x": 30.65,
+        "y": 75.67
+       },
+       "pid": 13780,
+       "pos": {
+        "x": 8.2,
+        "y": 42.3
+       },
+       "body": "head",
+       "event": "goal",
+       "player": "S. Baždar"
+      }
+     ],
+     "goal_type": "regular",
+     "player_id": 13780,
+     "added_time": null,
+     "away_score": 2,
+     "home_score": 2
+    },
+    {
+     "type": "card",
+     "minute": 70,
+     "player": "M. Volckaert",
+     "reason": "Foul",
+     "is_home": true,
+     "card_type": "yellow",
+     "player_id": 7468,
+     "added_time": null
+    },
+    {
+     "type": "substitution",
+     "minute": 68,
+     "is_home": true,
+     "player_in": "M. Volckaert",
+     "added_time": null,
+     "player_out": "M. Samoise",
+     "player_in_id": 7468,
+     "player_out_id": 7466
+    },
+    {
+     "type": "substitution",
+     "minute": 68,
+     "is_home": true,
+     "player_in": "I. Cisse",
+     "added_time": null,
+     "player_out": "J. Vergara",
+     "player_in_id": 10606,
+     "player_out_id": 64106
+    },
+    {
+     "type": "card",
+     "minute": 68,
+     "player": "S. Van Der Heyden",
+     "reason": "Argument",
+     "is_home": true,
+     "card_type": "yellow",
+     "player_id": 7470,
+     "added_time": null
+    },
+    {
+     "type": "card",
+     "minute": 68,
+     "player": "J. Pupe",
+     "reason": "Argument",
+     "is_home": false,
+     "card_type": "yellow",
+     "player_id": 7786,
+     "added_time": null
+    },
+    {
+     "type": "card",
+     "minute": 63,
+     "player": "L. Lopes",
+     "reason": "Foul",
+     "is_home": true,
+     "card_type": "yellow",
+     "player_id": 7479,
+     "added_time": null
+    },
+    {
+     "type": "substitution",
+     "minute": 60,
+     "is_home": false,
+     "player_in": "K. Matsuzawa",
+     "added_time": null,
+     "player_out": "N. Mbuku",
+     "player_in_id": 7411,
+     "player_out_id": 15420
+    },
+    {
+     "type": "substitution",
+     "minute": 60,
+     "is_home": false,
+     "player_in": "A. Muja",
+     "added_time": null,
+     "player_out": "S. Shinkawa",
+     "player_in_id": 7136,
+     "player_out_id": 12062
+    },
+    {
+     "type": "goal",
+     "assist": "T. Araújo",
+     "minute": 59,
+     "player": "A. Omgba",
+     "is_home": true,
+     "sequence": [
+      {
+       "end": {
+        "x": 82.8,
+        "y": 43.3
+       },
+       "pid": 7476,
+       "pos": {
+        "x": 74.1,
+        "y": 78.1
+       },
+       "event": "pass",
+       "assist": true,
+       "player": "T. Araújo"
+      },
+      {
+       "gk": {
+        "x": 95.8,
+        "y": 49.6
+       },
+       "gm": {
+        "x": 70.97,
+        "y": 99
+       },
+       "pid": 7486,
+       "pos": {
+        "x": 82.3,
+        "y": 48.4
+       },
+       "body": "left-foot",
+       "event": "goal",
+       "player": "A. Omgba"
+      }
+     ],
+     "goal_type": "regular",
+     "player_id": 7486,
+     "added_time": null,
+     "away_score": 1,
+     "home_score": 2
+    },
+    {
+     "type": "goal",
+     "minute": 53,
+     "player": "A. Omgba",
+     "is_home": true,
+     "sequence": [
+      {
+       "gk": {
+        "x": 94.9,
+        "y": 49.6
+       },
+       "gm": {
+        "x": 31.72,
+        "y": 94.67
+       },
+       "pid": 7486,
+       "pos": {
+        "x": 85.8,
+        "y": 49.9
+       },
+       "body": "right-foot",
+       "event": "goal",
+       "player": "A. Omgba"
+      }
+     ],
+     "goal_type": "regular",
+     "player_id": 7486,
+     "added_time": null,
+     "away_score": 1,
+     "home_score": 1
+    },
+    {
+     "type": "substitution",
+     "minute": 46,
+     "is_home": true,
+     "player_in": "A. Omgba",
+     "added_time": null,
+     "player_out": "A. Kadri",
+     "player_in_id": 7486,
+     "player_out_id": 7681
+    },
+    {
+     "text": "HT",
+     "type": "period",
+     "minute": 45,
+     "is_live": false,
+     "away_score": 1,
+     "home_score": 0
+    },
+    {
+     "type": "injuryTime",
+     "length": 1,
+     "minute": 45
+    },
+    {
+     "type": "goal",
+     "minute": 28,
+     "player": "M. Delorge",
+     "is_home": false,
+     "sequence": [
+      {
+       "end": {
+        "x": 38.8,
+        "y": 43.6
+       },
+       "pid": 7374,
+       "pos": {
+        "x": 44.5,
+        "y": 57
+       },
+       "event": "pass",
+       "player": "S. Taniguchi"
+      },
+      {
+       "end": {
+        "x": 34.6,
+        "y": 19.8
+       },
+       "pid": 7383,
+       "pos": {
+        "x": 38.8,
+        "y": 43.6
+       },
+       "event": "pass",
+       "player": "A. Sissako"
+      },
+      {
+       "end": {
+        "x": 27.2,
+        "y": 5.8
+       },
+       "pid": 7390,
+       "pos": {
+        "x": 34.6,
+        "y": 19.8
+       },
+       "event": "pass",
+       "player": "I. Sebaoui"
+      },
+      {
+       "end": {
+        "x": 9.8,
+        "y": 27.7
+       },
+       "pid": 13780,
+       "pos": {
+        "x": 25.4,
+        "y": 12.6
+       },
+       "event": "pass",
+       "player": "S. Baždar"
+      },
+      {
+       "end": {
+        "x": 9,
+        "y": 44.6
+       },
+       "pid": 7390,
+       "pos": {
+        "x": 9.8,
+        "y": 27.7
+       },
+       "event": "pass",
+       "player": "I. Sebaoui"
+      },
+      {
+       "gk": {
+        "x": 98.5,
+        "y": 49.8
+       },
+       "gm": {
+        "x": 31.18,
+        "y": 56.67
+       },
+       "pid": 7683,
+       "pos": {
+        "x": 9.4,
+        "y": 46.2
+       },
+       "body": "left-foot",
+       "event": "goal",
+       "player": "M. Delorge"
+      }
+     ],
+     "goal_type": "ownGoal",
+     "player_id": 7683,
+     "added_time": null,
+     "away_score": 1,
+     "home_score": 0
+    },
+    {
+     "type": "card",
+     "minute": 90,
+     "player": "J. D. Roeck",
+     "reason": "Argument",
+     "is_home": false,
+     "card_type": "red",
+     "player_id": null,
+     "added_time": null,
+     "is_manager": true
+    }
+   ]
+  },
+  "604421": {
+   "event_id": 604421,
+   "incidents": [
+    {
+     "text": "PEN",
+     "type": "period",
+     "minute": 999,
+     "is_live": false,
+     "away_score": 5,
+     "home_score": 4
+    },
+    {
+     "text": "FT",
+     "type": "period",
+     "minute": 90,
+     "is_live": false,
+     "away_score": 1,
+     "home_score": 1
+    },
+    {
+     "type": "card",
+     "minute": 90,
+     "player": "Viery",
+     "reason": "Violent conduct",
+     "is_home": false,
+     "card_type": "red",
+     "player_id": 625,
+     "added_time": 6
+    },
+    {
+     "type": "card",
+     "minute": 90,
+     "player": "S. McTominay",
+     "reason": "Violent conduct",
+     "is_home": true,
+     "card_type": "red",
+     "player_id": 1088,
+     "added_time": 6
+    },
+    {
+     "type": "substitution",
+     "minute": 90,
+     "is_home": false,
+     "player_in": "P. Gonçalves",
+     "added_time": 3,
+     "player_out": "Á. Jiménez",
+     "player_in_id": 1224,
+     "player_out_id": 784
+    },
+    {
+     "type": "injuryTime",
+     "length": 4,
+     "minute": 90
+    },
+    {
+     "type": "substitution",
+     "minute": 81,
+     "is_home": true,
+     "player_in": "B. Gilmour",
+     "added_time": null,
+     "player_out": "F. Anguissa",
+     "player_in_id": 4298,
+     "player_out_id": 4034
+    },
+    {
+     "type": "substitution",
+     "minute": 76,
+     "is_home": false,
+     "player_in": "M. Pellegrino",
+     "added_time": null,
+     "player_out": "Beto",
+     "player_in_id": 2546,
+     "player_out_id": 815
+    },
+    {
+     "type": "substitution",
+     "minute": 76,
+     "is_home": false,
+     "player_in": "C. Oulaï",
+     "added_time": null,
+     "player_out": "N. Fagioli",
+     "player_in_id": 6614,
+     "player_out_id": 1325
+    },
+    {
+     "type": "goal",
+     "minute": 72,
+     "player": "C. Favasuli",
+     "is_home": true,
+     "sequence": [
+      {
+       "gk": {
+        "x": 99.4,
+        "y": 50.2
+       },
+       "gm": {
+        "x": 20.97,
+        "y": 95.83
+       },
+       "pid": 1091,
+       "pos": {
+        "x": 87,
+        "y": 35.6
+       },
+       "event": "post",
+       "player": "R. Højlund"
+      },
+      {
+       "gk": {
+        "x": 97.1,
+        "y": 47.8
+       },
+       "gm": {
+        "x": 47.31,
+        "y": 95.83
+       },
+       "pid": 39434,
+       "pos": {
+        "x": 93.7,
+        "y": 54.9
+       },
+       "body": "right-foot",
+       "event": "goal",
+       "player": "C. Favasuli"
+      }
+     ],
+     "goal_type": "regular",
+     "player_id": 39434,
+     "added_time": null,
+     "away_score": 1,
+     "home_score": 1
+    },
+    {
+     "type": "substitution",
+     "minute": 64,
+     "is_home": false,
+     "player_in": "C. Ndour",
+     "added_time": null,
+     "player_out": "A. Atta",
+     "player_in_id": 1335,
+     "player_out_id": 2569
+    },
+    {
+     "type": "substitution",
+     "minute": 58,
+     "is_home": true,
+     "player_in": "C. Favasuli",
+     "added_time": null,
+     "player_out": "L. Spinazzola",
+     "player_in_id": 39434,
+     "player_out_id": 1099
+    },
+    {
+     "type": "substitution",
+     "minute": 46,
+     "is_home": false,
+     "player_in": "J. Mário",
+     "added_time": null,
+     "player_out": "A. Njie",
+     "player_in_id": 2195,
+     "player_out_id": 3809
+    },
+    {
+     "type": "substitution",
+     "minute": 46,
+     "is_home": true,
+     "player_in": "R. Højlund",
+     "added_time": null,
+     "player_out": "L. Lucca",
+     "player_in_id": 1091,
+     "player_out_id": 1095
+    },
+    {
+     "type": "substitution",
+     "minute": 46,
+     "is_home": true,
+     "player_in": "S. McTominay",
+     "added_time": null,
+     "player_out": "L. Marianucci",
+     "player_in_id": 1088,
+     "player_out_id": 1098
+    },
+    {
+     "text": "HT",
+     "type": "period",
+     "minute": 45,
+     "is_live": false,
+     "away_score": 1,
+     "home_score": 0
+    },
+    {
+     "type": "injuryTime",
+     "length": 5,
+     "minute": 45
+    },
+    {
+     "type": "substitution",
+     "minute": 44,
+     "is_home": true,
+     "player_in": "M. Politano",
+     "added_time": null,
+     "player_out": "Giovane",
+     "player_in_id": 1093,
+     "player_out_id": 2621
+    },
+    {
+     "type": "card",
+     "minute": 38,
+     "player": "Beto",
+     "reason": "Time wasting",
+     "is_home": false,
+     "card_type": "yellow",
+     "player_id": 815,
+     "added_time": null
+    },
+    {
+     "type": "varDecision",
+     "minute": 34,
+     "player": "W. Gnonto",
+     "is_home": false,
+     "decision": "penaltyAwarded",
+     "confirmed": false,
+     "player_id": 381,
+     "added_time": null
+    },
+    {
+     "type": "goal",
+     "assist": "Beto",
+     "minute": 24,
+     "player": "A. Njie",
+     "is_home": false,
+     "sequence": [
+      {
+       "end": {
+        "x": 12.2,
+        "y": 49.7
+       },
+       "pid": 815,
+       "pos": {
+        "x": 14.2,
+        "y": 64.4
+       },
+       "event": "pass",
+       "assist": true,
+       "player": "Beto"
+      },
+      {
+       "gk": {
+        "x": 4.2,
+        "y": 51.3
+       },
+       "gm": {
+        "x": 32.26,
+        "y": 94.67
+       },
+       "pid": 3809,
+       "pos": {
+        "x": 11.3,
+        "y": 53.2
+       },
+       "body": "right-foot",
+       "event": "goal",
+       "player": "A. Njie"
+      }
+     ],
+     "goal_type": "regular",
+     "player_id": 3809,
+     "added_time": null,
+     "away_score": 1,
+     "home_score": 0
+    },
+    {
+     "type": "card",
+     "minute": 39,
+     "player": "P. Vanoli",
+     "reason": "Argument",
+     "is_home": false,
+     "card_type": "yellow",
+     "player_id": null,
+     "added_time": null,
+     "is_manager": true
+    }
+   ]
+  }
+ }
+}

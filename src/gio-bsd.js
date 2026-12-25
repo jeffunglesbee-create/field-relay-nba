@@ -167,6 +167,38 @@ export function extractBsdUnavailable({ body = null, bsdEventId } = {}) {
 }
 
 /**
+ * The goals, cards and shootout score of one match from BSD's incidents document, in the shape ESPN's scoreboard facts have, for a match ESPN supplied none for. Pure. Read on 101 finished
+ * matches (2026-12-25): a goal is {minute, added_time, player, is_home, goal_type regular|penalty|ownGoal}, `is_home` naming the side the goal counts for (4 of 4 own goals by the running
+ * score); a card is card_type yellow|red|yellowRed, a second yellow being yellowRed, and `is_manager` marks a card shown to a manager. Shootout kicks are not listed as goals; the
+ * shootout's score is the `period` entry whose text is PEN (4 of 4 shootouts). The list came newest first on 87 of the 101, so it is reversed before it is sorted by minute.
+ */
+export function extractBsdScoring({ body = null, bsdEventId, awayAbbr = null, homeAbbr = null } = {}) {
+  if (!isObj(body) || String(body.event_id) !== String(bsdEventId) || !Array.isArray(body.incidents)) return { scoring: null, shootout: null };
+  const whole = v => (Number.isInteger(v) && v >= 0 ? v : null);
+  const side = i => (i.is_home === true ? { side: 'home', teamAbbr: homeAbbr } : i.is_home === false ? { side: 'away', teamAbbr: awayAbbr } : { side: null, teamAbbr: null });
+  const clock = i => (whole(i.minute) === null ? null : `${i.minute}'${whole(i.added_time) ? `+${i.added_time}'` : ''}`);
+  const minute = i => whole(i.minute) ?? Number.MAX_SAFE_INTEGER;
+  const list = body.incidents.filter(isObj).reverse().sort((a, b) => minute(a) - minute(b) || (whole(a.added_time) ?? 0) - (whole(b.added_time) ?? 0));
+  const goals = list.filter(i => i.type === 'goal')
+    .map(i => ({ player: text(i.player), clock: clock(i), penalty: i.goal_type === 'penalty', ownGoal: i.goal_type === 'ownGoal', ...side(i) }));
+  const cards = (...types) => list.filter(i => i.type === 'card' && i.is_manager !== true && types.includes(i.card_type))
+    .map(i => ({ player: text(i.player), clock: clock(i), ...side(i) }));
+  const pens = list.find(i => i.type === 'period' && i.text === 'PEN');
+  const shootout = pens && whole(pens.away_score) !== null && whole(pens.home_score) !== null ? { away: pens.away_score, home: pens.home_score } : null;
+  return { scoring: { goals, redCards: cards('red', 'yellowRed'), yellowCards: cards('yellow') }, shootout };
+}
+
+/** One read of the match's incidents, through the edge cache for 60 s while it is in play and BSD_TTL_SECONDS after. Never throws: a failure of any kind is no scoring. */
+export async function fetchBsdIncidents({ base = BSD_BASE, headers, bsdEventId, live = false, awayAbbr = null, homeAbbr = null, fetchFn = fetch, cache = globalThis.caches?.default ?? null }) {
+  const cost = { cacheHits: 0, upstream: 0 };
+  const id = String(bsdEventId);
+  if (!/^\d+$/.test(id)) return { bsdEventId: id, scoring: null, shootout: null, cost };
+  const ttl = (json) => (isObj(json) && String(json.event_id) === id ? (live ? 60 : BSD_TTL_SECONDS) : 0);
+  const body = await getJson({ fetchFn, cache, url: `${base}/api/v2/events/${id}/incidents/`, headers, cost, ttl });
+  return { bsdEventId: id, ...extractBsdScoring({ body, bsdEventId: id, awayAbbr, homeAbbr }), cost };
+}
+
+/**
  * One read of the game's lineups document, through the edge cache for the lineup state's horizon. Returns the extraction plus what it cost. Never throws: a failure of any kind is
  * `lineups_unavailable`. `cache` defaults to the Worker's edge cache and is injected by the checks.
  */

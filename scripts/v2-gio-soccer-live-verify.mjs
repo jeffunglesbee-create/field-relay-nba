@@ -56,6 +56,8 @@ export const BOARD_GROUPS = ['scoreboard', 'team', 'probables'];
 export const SIDE_FACTS = ['shortName', 'rank', 'records', 'probable', 'teamLeaders'];
 // The side field of ESPN's summary (team statistics, 2026-12-24): present on an ordinary read, null with ESPN left out, so never part of "the same game".
 export const SUMMARY_SIDE_FACTS = ['statistics'];
+// Where goals and cards can come from: ESPN's scoreboard, or BSD's incidents where the scoreboard gave none.
+const SCORING_SOURCES = ['espn_scoreboard', 'bsd'];
 export const STATES = ['ok', 'empty', 'unavailable', 'not_applicable', 'not_attempted'];
 export const COVERED = ['epl', 'laliga', 'seriea', 'bundesliga', 'ligue1'];
 export const CONTROL = ['eflone', 'efltwo', 'efltrophy', 'facup'];
@@ -164,23 +166,30 @@ export function scoreboardCoherent(g) {
   });
 }
 
-// The live facts: nothing beside a scoreboard that was not read; a block and its group agree (ok with a value from espn_scoreboard, `empty` for goals and red cards that are two
-// empty lists, any other word with null beside it); absent is null, never ""; a side's leaders are one to three whole entries or null.
+// The live facts: nothing beside a scoreboard that was not read; a block and its group agree (ok with a value from espn_scoreboard, `empty` for goals and cards that are three
+// empty lists, any other word with null beside it); absent is null, never ""; a side's leaders are one to three whole entries or null. Goals, cards and a shootout's totals have a
+// second source: BSD's incidents, where the scoreboard gave none, and then the scoring group says `bsd` and BSD's source says it answered.
 export function liveCoherent(g) {
   const groups = g.provenance?.groups;
   const sides = [g.competitors?.away, g.competitors?.home];
   if (!isObj(groups) || !sides.every(isObj) || !LIVE_GROUPS.every((k) => isObj(groups[k]))) return false;
-  if (groups.scoreboard?.state !== 'ok' && (LIVE_BLOCKS.some((k) => g[k] !== null) || sides.some((s) => s.teamLeaders !== null))) return false;
+  const fromBsd = groups.scoring.source === 'bsd';
+  if (fromBsd && g.provenance.sources?.bsd !== 'ok') return false;
+  if (!sides.every((s) => s.shootoutScore === null || Number.isInteger(s.shootoutScore))) return false;
+  if (groups.scoreboard?.state !== 'ok') {
+    if (LIVE_BLOCKS.some((k) => g[k] !== null && !(k === 'scoring' && fromBsd)) || sides.some((s) => s.teamLeaders !== null)) return false;
+    if (!fromBsd && sides.some((s) => s.shootoutScore !== null)) return false;
+  }
   const st = g.status;
   if (st !== null && !(isObj(st) && isTextOrNull(st.detail) && isTextOrNull(st.clock) && (st.period === null || Number.isInteger(st.period)) && Object.values(st).some((v) => v !== null))) return false;
   const sit = g.situation;
   if (sit !== null && !(isObj(sit) && Object.keys(sit).every((k) => SITUATION_WORDS.includes(k)) && Object.values(sit).some((v) => v !== null) && Object.values(sit).every((v) => v !== ''))) return false;
   const sc = g.scoring;
-  if (sc !== null && !(isObj(sc) && Array.isArray(sc.goals) && Array.isArray(sc.redCards))) return false;
-  const beside = (x, has) => (has ? x.state === 'ok' && x.source === 'espn_scoreboard' : x.state !== 'ok' && x.state !== 'empty' && x.source === null);
+  if (sc !== null && !(isObj(sc) && Array.isArray(sc.goals) && Array.isArray(sc.redCards) && Array.isArray(sc.yellowCards))) return false;
+  const beside = (x, has, from = ['espn_scoreboard']) => (has ? x.state === 'ok' && from.includes(x.source) : x.state !== 'ok' && x.state !== 'empty' && x.source === null);
   if (!beside(groups.status, st !== null) || !beside(groups.situation, sit !== null)) return false;
-  const none = sc !== null && sc.goals.length + sc.redCards.length === 0;
-  if (none ? !(groups.scoring.state === 'empty' && groups.scoring.source === 'espn_scoreboard') : !beside(groups.scoring, sc !== null)) return false;
+  const none = sc !== null && sc.goals.length + sc.redCards.length + sc.yellowCards.length === 0;
+  if (none ? !(groups.scoring.state === 'empty' && SCORING_SOURCES.includes(groups.scoring.source)) : !beside(groups.scoring, sc !== null, SCORING_SOURCES)) return false;
   const board = g.scoreboard;
   if (board !== null && !(isObj(board) && isTextOrNull(board.series) && isTextOrNull(board.broadcast) && (board.indoor === null || typeof board.indoor === 'boolean')
     && (board.odds === null || isObj(board.odds)) && Object.values(board).some((v) => v !== null))) return false;
@@ -190,7 +199,7 @@ export function liveCoherent(g) {
 }
 
 // The competitors without the scoreboard's facts: what an ESPN-off read must still give as the ordinary read did. Its scoreboard is left out, so those five are null there and not here.
-const slateSides = (g) => JSON.stringify([g.competitors?.away, g.competitors?.home].map((s) => Object.fromEntries(Object.entries(s ?? {}).filter(([k]) => !SIDE_FACTS.includes(k) && !SUMMARY_SIDE_FACTS.includes(k)))));
+const slateSides = (g) => JSON.stringify([g.competitors?.away, g.competitors?.home].map((s) => Object.fromEntries(Object.entries(s ?? {}).filter(([k]) => !SIDE_FACTS.includes(k) && !SUMMARY_SIDE_FACTS.includes(k) && k !== 'shootoutScore'))));
 
 export function unavailableCoherent(g) {
   const c = g?.context;
@@ -253,11 +262,13 @@ export function checkRead(game, res) {
   // (a value of its own on the venue group) or why it gave none (a reason).
   const venueComplete = typeof g.venue?.name === 'string' && g.venue.name !== '' && typeof g.venue?.city === 'string' && g.venue.city !== '';
   const venueAccounted = venueComplete || venueFromBsd || BSD_REASONS.includes(venue.bsd);
+  // Its incidents are a third use: the scoring group says `bsd` when its goals and cards were served.
+  const scoringFromBsd = groups?.scoring?.source === 'bsd';
   c.bsd_source_follows_need = bsdAsked
     ? idn?.bsd === 'archive_stored' && venueReasonOk && venueAccounted && (
-      (sources.bsd === 'ok' && (inj.source === 'bsd' || venueFromBsd)) ||
-      (sources.bsd === 'unavailable' && LINEUP_REASONS.includes(inj.bsd) && !venueFromBsd && inj.source !== 'bsd'))
-    : groups !== null && !('bsd' in venue) && !venueFromBsd && !('bsd' in inj) && inj.source !== 'bsd';
+      (sources.bsd === 'ok' && (inj.source === 'bsd' || venueFromBsd || scoringFromBsd)) ||
+      (sources.bsd === 'unavailable' && LINEUP_REASONS.includes(inj.bsd) && !venueFromBsd && inj.source !== 'bsd' && !scoringFromBsd))
+    : groups !== null && !('bsd' in venue) && !venueFromBsd && !('bsd' in inj) && inj.source !== 'bsd' && !scoringFromBsd;
   // ESPN's summary answered with the venue's name and its city: nothing was left for BSD's venue documents, so they were not asked (a reason or a recorded conflict of BSD's on the venue group would say they were).
   c.bsd_not_asked_when_espn_answered = sources !== null && groups !== null && !(summaryOk && venue.source === 'espn_summary' && venue.citySource === 'espn_summary' && ('bsd' in venue || (isObj(venue.conflict) && 'bsd' in venue.conflict)));
   c.groups_complete = groups !== null && GROUPS.every((k) => STATES.includes(groups[k]?.state));
@@ -318,11 +329,14 @@ export function checkSwitch(game, ordinary, res) {
   c.same_game_as_the_ordinary_read = isObj(ordinary) && g.id === ordinary.id && g.espnEventId === ordinary.espnEventId &&
     JSON.stringify(g.identity) === JSON.stringify(ordinary.identity) && slateSides(g) === slateSides(ordinary);
   // With ESPN left out the scoreboard is not read: no fact of it, and no group that says it was.
+  // Goals, cards and a shootout's totals may still be there, from BSD's incidents, and only when the scoring group says so.
+  const scoredByBsd = groups?.scoring?.source === 'bsd';
+  const byBsd = (k) => k === 'scoring' && scoredByBsd;
   c.no_scoreboard_fact_with_espn_off = groups !== null && isObj(g.context)
     && g.context.round === null && g.context.note === null
     && BOARD_GROUPS.every((k) => isObj(groups[k]) && groups[k].state !== 'ok')
-    && LIVE_BLOCKS.every((k) => g[k] === null) && LIVE_GROUPS.every((k) => isObj(groups[k]) && !['ok', 'empty'].includes(groups[k].state))
-    && [g.competitors?.away, g.competitors?.home].every((s) => isObj(s) && SIDE_FACTS.every((k) => s[k] === null));
+    && LIVE_BLOCKS.every((k) => g[k] === null || byBsd(k)) && LIVE_GROUPS.every((k) => isObj(groups[k]) && (!['ok', 'empty'].includes(groups[k].state) || byBsd(k)))
+    && [g.competitors?.away, g.competitors?.home].every((s) => isObj(s) && SIDE_FACTS.every((k) => s[k] === null) && (scoredByBsd || s.shootoutScore === null));
   return c;
 }
 
@@ -538,7 +552,7 @@ function gioFor(game, mode, lineups = mode === 'stored' ? 'list' : mode === 'non
   const side = (name, abbr, score) => ({
     name, abbr, score, linescores: null,
     statistics: down ? null : [{ name: 'possessionPct', label: 'Possession', value: '55' }],
-    shortName: board ? name : null, rank: null, records: board ? { total: '5-2-1', home: null, road: null, conference: null } : null, probable: null,
+    shortName: board ? name : null, rank: null, records: board ? { total: '5-2-1', home: null, road: null, conference: null } : null, probable: null, shootoutScore: null,
     teamLeaders: board ? [{ category: 'Goals', player: `${name} Scorer`, displayValue: '4', window: 'season' }] : null,
   });
   return {
@@ -550,7 +564,7 @@ function gioFor(game, mode, lineups = mode === 'stored' ? 'list' : mode === 'non
     competitors: { away: side('Away', 'AWY', 0), home: side('Home', 'HOM', 1) },
     status: board ? { detail: 'Full Time', clock: "90'", period: 2 } : null,
     situation: null,
-    scoring: board ? { goals: [{ player: 'H One', clock: "12'", penalty: false, ownGoal: false }], redCards: [] } : null,
+    scoring: board ? { goals: [{ player: 'H One', clock: "12'", penalty: false, ownGoal: false }], redCards: [], yellowCards: [] } : null,
     scoreboard: board ? { series: null, odds: null, indoor: null, broadcast: 'USA Net' } : null,
     market: down ? null : { provider: 'DraftKings', details: 'HOM -150', overUnder: 2.5, moneyline: { away: 400, home: -150 }, impliedWinProb: { away: 0.2, home: 0.5 } },
     leaders: [],
@@ -559,6 +573,14 @@ function gioFor(game, mode, lineups = mode === 'stored' ? 'list' : mode === 'non
   };
 }
 
+// Goals and cards from BSD's incidents, as the relay serves them when the scoreboard gave none: the scoring group names bsd, and BSD answered.
+const GOAL = { player: 'H One', clock: "12'", penalty: false, ownGoal: false };
+function fromBsd(x, scoring = { goals: [GOAL], redCards: [], yellowCards: [] }) {
+  const entries = scoring.goals.length + scoring.redCards.length + scoring.yellowCards.length;
+  x.scoring = scoring;
+  x.provenance.groups.scoring = { state: entries ? 'ok' : 'empty', source: 'bsd' };
+  x.provenance.sources.bsd = 'ok';
+}
 // Takes the live facts (step 2b) off a fixture answer, as an unread scoreboard leaves them.
 function noLive(x) {
   for (const k of LIVE_BLOCKS) x[k] = null;
@@ -616,6 +638,11 @@ function serve({ games = {}, answer, status = 200, switchMode = 'good' }) {
           liveBlock: [with_((x) => { x.status = { detail: 'Full Time', clock: null, period: null }; }), hdr('no-store', true)],
           liveGroup: [with_((x) => { x.provenance.groups.status = { state: 'ok', source: 'espn_scoreboard' }; }), hdr('no-store', true)],
           bsdNotAsked: [body('espnDown'), hdr('no-store', true)],
+          bsdGoals: [with_((x) => fromBsd(x)), hdr('no-store', true)],
+          bsdShootout: [with_((x) => { fromBsd(x); x.competitors.away.shootoutScore = 4; x.competitors.home.shootoutScore = 5; }), hdr('no-store', true)],
+          shootoutStill: [with_((x) => { x.competitors.home.shootoutScore = 5; }), hdr('no-store', true)],
+          bsdGoalsAndStatus: [with_((x) => { fromBsd(x); x.status = { detail: 'Full Time', clock: null, period: null }; }), hdr('no-store', true)],
+          boardGoals: [with_((x) => { x.scoring = { goals: [GOAL], redCards: [], yellowCards: [] }; x.provenance.groups.scoring = { state: 'ok', source: 'espn_scoreboard' }; }), hdr('no-store', true)],
           otherGame: [(() => { const x = body('fill'); x.competitors.home.score = 9; return x; })(), hdr('no-store', true)],
           otherIdentity: [(() => { const x = body('fill'); x.identity.providerIds.bsd = '999'; return x; })(), hdr('no-store', true)],
           espnCity: [(() => { const x = body('fill'); x.provenance.groups.venue.citySource = 'espn_summary'; return x; })(), hdr('no-store', true)],
@@ -774,6 +801,19 @@ async function selfTest() {
       ['a leader with no name', (x) => { x.competitors.away.teamLeaders[0].player = null; }],
       ['a leader with a window nobody uses', (x) => { x.competitors.away.teamLeaders[0].window = 'career'; }],
     ].map(([name, fn]) => ({ name: `single: ${name}`, relay: { games: slates(), answer: lone(fn) }, fails: ['every_read_live_facts_coherent'] })),
+    ...[
+      ['goals and a shootout from BSD beside a scoreboard that was not read', 'stored', undefined, false, (x) => { fromBsd(x); x.competitors.away.shootoutScore = 4; x.competitors.home.shootoutScore = 5; }, []],
+      ['BSD gave the goals and nothing else it was asked for', 'stored', 'nothing', false, (x) => fromBsd(x), []],
+      ['BSD shows neither a goal nor a card: empty', 'stored', undefined, false, (x) => fromBsd(x, { goals: [], redCards: [], yellowCards: [] }), []],
+      ['a yellow card and nothing else, read as ok', 'stored', undefined, true, (x) => { x.scoring = { goals: [], redCards: [], yellowCards: [{ player: 'P' }] }; }, []],
+      ['single: a yellow card read as empty', 'stored', undefined, true, (x) => { x.scoring = { goals: [], redCards: [], yellowCards: [{ player: 'P' }] }; x.provenance.groups.scoring = { state: 'empty', source: 'espn_scoreboard' }; }, ['every_read_live_facts_coherent']],
+      ['single: no list of yellow cards', 'stored', undefined, true, (x) => { delete x.scoring.yellowCards; }, ['every_read_live_facts_coherent']],
+      ['single: no shootout key on a side', 'stored', undefined, true, (x) => { delete x.competitors.away.shootoutScore; }, ['every_read_live_facts_coherent']],
+      ['single: a shootout total that is a text', 'stored', undefined, true, (x) => { x.competitors.home.shootoutScore = '5'; }, ['every_read_live_facts_coherent']],
+      ['single: a shootout total beside a scoreboard that was not read', 'stored', undefined, false, (x) => { x.competitors.home.shootoutScore = 5; }, ['every_read_live_facts_coherent']],
+      ['single: goals said to be BSD\'s while sources.bsd says it did not answer', 'stored', 'nothing', false, (x) => { fromBsd(x); x.provenance.sources.bsd = 'unavailable'; }, ['every_read_bsd_source_follows_need', 'every_read_live_facts_coherent']],
+      ['single: goals said to be BSD\'s on a game BSD was not asked about', 'none', undefined, false, (x) => { fromBsd(x); delete x.provenance.sources.bsd; }, ['every_read_bsd_source_follows_need', 'every_read_live_facts_coherent']],
+    ].map(([name, mode, lineups, board, fn, fails]) => ({ name, relay: { games: slates(), answer: (g, s) => { if (s !== 'laliga') return good(g, s); const x = gioFor(g, mode, lineups, board); fn(x); return x; } }, fails })),
     { name: 'single: a scoreboard group missing', relay: { games: slates(), answer: lone((x) => { noLive(x); delete x.provenance.groups.scoreboard; }) }, fails: ['every_read_groups_complete', 'every_read_scoreboard_facts_coherent'] },
     { name: 'one game whose scoreboard was asked and not read: three groups unavailable and every field null, which is coherent', relay: { games: slates(), answer: (g, s) => (s === 'laliga' ? gioFor(g, 'stored', undefined, false) : good(g, s)) }, fails: [] },
     { name: 'no game\'s scoreboard was read: every answer is coherent and the thing this step built was never seen', relay: { games: slates(), answer: (g, s) => gioFor(g, CONTROL.includes(s) ? 'control' : 'stored', undefined, false) }, fails: ['scoreboard_read_exists'] },
@@ -927,6 +967,11 @@ async function selfTest() {
       withSw('espnStill', ['switched_read_exists', ...SW('summary_left_out', 'no_group_from_espn_summary', 'city_is_bsds', 'no_scoreboard_fact_with_espn_off')], 'single: ESPN\'s summary still in the object though the header says the switch took'),
       withSw('statsStill', ['switched_read_exists', ...SW('no_group_from_espn_summary')], 'single: a team figure of ESPN\'s summary served with the switch on'),
       withSw('bsdNotAsked', ['switched_read_exists', ...SW('bsd_asked_and_answered', 'city_is_bsds')], 'single: ESPN left out and BSD asked but not answered (its reason on the venue group): the fallback was not read'),
+      withSw('bsdGoals', [], 'ESPN left out and the goals are BSD\'s, the scoring group naming it: the fallback for goals and cards'),
+      withSw('bsdShootout', [], 'ESPN left out, a shootout\'s totals from BSD beside its goals: not a difference from the ordinary read'),
+      withSw('shootoutStill', ['switched_read_exists', ...SW('no_scoreboard_fact_with_espn_off', 'live_facts_coherent')], 'single: a shootout total served with the switch on and no BSD goals'),
+      withSw('bsdGoalsAndStatus', ['switched_read_exists', ...SW('no_scoreboard_fact_with_espn_off', 'live_facts_coherent')], 'single: a status served beside BSD\'s goals with the switch on'),
+      withSw('boardGoals', ['switched_read_exists', ...SW('no_scoreboard_fact_with_espn_off', 'live_facts_coherent')], 'single: goals credited to the scoreboard with the switch on'),
       withSw('otherGame', ['switched_read_exists', ...SW('same_game_as_the_ordinary_read')], 'single: a switched read of a game that is not the one the ordinary read gave'),
       withSw('otherIdentity', ['switched_read_exists', ...SW('same_game_as_the_ordinary_read')], 'single: a switched read whose BSD id is not the one the ordinary read gave'),
       withSw('espnCity', ['switched_read_exists', ...SW('no_group_from_espn_summary', 'city_is_bsds', 'bsd_source_follows_need')], 'single: the venue city credited to ESPN\'s summary in a read that left it out'),

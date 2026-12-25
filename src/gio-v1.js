@@ -5,7 +5,7 @@
 
 import { fold, loadNhlDateRows, resolveNhlTwins } from './gio-identity.js';
 import { fetchNhlNative, NHL_NATIVE_TERRITORY } from './gio-nhl.js';
-import { bsdVenueNeeded, fetchBsdVenue, fetchBsdLineups } from './gio-bsd.js';
+import { bsdVenueNeeded, fetchBsdVenue, fetchBsdLineups, fetchBsdIncidents } from './gio-bsd.js';
 import { scoreboardFacts } from './game-facts.js';
 
 const OTA_NETWORKS = ['NBC', 'CBS', 'ABC', 'FOX', 'CW', 'ION', 'UNIVISION', 'TELEMUNDO'];
@@ -165,6 +165,7 @@ function boardSide(team, state = null) {
   const teamLeaders = team?.leaders?.length ? team.leaders.map(l => ({ category: orNull(l.cat), player: l.player, displayValue: l.value, window })) : null;
   return {
     shortName: orNull(team?.shortName ?? null),
+    shootoutScore: team?.shootoutScore ?? null,
     rank: team?.rank ?? null,
     records,
     probable: p ? { player: p.player, wins: orNull(p.wins), losses: orNull(p.losses), era: orNull(p.era) } : null,
@@ -327,6 +328,8 @@ export function assembleGioV1({
   // bsdLineups: the BSD adapter's answer about who is unavailable (src/gio-bsd.js, fetchBsdLineups), null when it was not asked (it is asked for every soccer game whose archive row stores a BSD
   // id). Its names, reasons and per-side injury and suspension counts are the only ones the GIO has for soccer: ESPN's soccer summary carries no injuries list (0 of 15 competitions, 2026-12-15).
   bsdLineups = null,
+  // bsdIncidents: the BSD adapter's goals, cards and shootout (src/gio-bsd.js, fetchBsdIncidents), null when it was not asked: it is asked only when ESPN's scoreboard supplied no scoring.
+  bsdIncidents = null,
   // sportFamily: sportFamilyOf(the league's V2_LEAGUES entry). Only INDOOR_SURFACE_FAMILIES (from the surface) and INDOOR_ROOF_FAMILIES (from `roof`) get an `indoor`; a caller that passes
   // nothing gets null for it (fail closed).
   sportFamily = null,
@@ -402,12 +405,19 @@ export function assembleGioV1({
   const live = boardLive(facts, sportFamily);
   const teamRead = [awayFacts, homeFacts].some(s => s.shortName !== null || s.rank !== null || s.records !== null);
   const probablesRead = Boolean(awayFacts.probable || homeFacts.probable);
+  // Goals and cards: ESPN's scoreboard, and BSD's incidents where ESPN supplied none, for a match under way or over. A shootout's score follows the same order.
+  const bsdScored = !live.scoring && g.state !== 'pre' && bsdIncidents?.scoring ? bsdIncidents : null;
+  const scoring = live.scoring ?? bsdScored?.scoring ?? null;
+  const shootoutOf = (facts_, side) => facts_.shootoutScore ?? bsdScored?.shootout?.[side] ?? null;
   // A group read off the scoreboard: ok with a value, unavailable when the scoreboard was asked and did not supply one, not_attempted when it was not asked.
   const boardGroup = has => ({ state: has ? 'ok' : (board?.asked ? 'unavailable' : 'not_attempted'), source: has ? 'espn_scoreboard' : null });
   // Two further states, for groups only: `not_applicable` (the game's state means none can exist) and `empty` (the source was asked and answered "none": a 0-0 match).
   const nothingYet = { state: 'not_applicable', source: null };
-  const scoringGroup = facts?.state === 'pre' ? nothingYet
-    : live.scoring && !live.scoring.goals.length && !live.scoring.redCards.length ? { state: 'empty', source: 'espn_scoreboard' }
+  const noEvents = x => !x.goals.length && !x.redCards.length && !x.yellowCards.length;
+  const scoringGroup = bsdScored ? { state: noEvents(bsdScored.scoring) ? 'empty' : 'ok', source: 'bsd' }
+    : facts?.state === 'pre' ? nothingYet
+    : live.scoring && noEvents(live.scoring) ? { state: 'empty', source: 'espn_scoreboard' }
+    : live.scoring === null && bsdIncidents ? { state: 'unavailable', source: null }
     : boardGroup(live.scoring !== null);
   const groups = {
     identity: ['slate', 'archive_twin'].includes(ident.espn)
@@ -478,6 +488,7 @@ export function assembleGioV1({
         linescores: linescoresAway,
         statistics: teamStats.sides.away,
         ...awayFacts,
+        shootoutScore: shootoutOf(awayFacts, 'away'),
       },
       home: {
         name: g.home?.name || contextRow?.home || null,
@@ -486,12 +497,13 @@ export function assembleGioV1({
         linescores: linescoresHome,
         statistics: teamStats.sides.home,
         ...homeFacts,
+        shootoutScore: shootoutOf(homeFacts, 'home'),
       },
     },
     // The live facts of ESPN's scoreboard, each null when the scoreboard was not read or carried none (`provenance.groups` says which).
     status: live.status,
     situation: live.situation,
-    scoring: live.scoring,
+    scoring,
     // `scoreboard.*` sits beside the other feeds' values (`market`, `context.seasonSeriesSummary`, `venue.indoor`, `broadcast.streams`), which it does not replace: two feeds, both named.
     scoreboard: live.scoreboard,
     market: pc ? {
@@ -530,7 +542,7 @@ export function assembleGioV1({
         // unavailable otherwise (the reason is in the route's answer to roofOfRead, not served: `indoor` is null).
         ...(roof?.asked ? { scoreboard: roof.ok && typeof roof.indoor === 'boolean' ? 'ok' : 'unavailable' } : {}),
         // Present only for a game BSD was asked about: ok when any BSD document supplied a value that was used (the venue, or at least one unavailable player), unavailable when BSD was asked and supplied none.
-        ...(bsdVenue || bsdLineups ? { bsd: bsdVenue?.venue || bsdUnavail ? 'ok' : 'unavailable' } : {}),
+        ...(bsdVenue || bsdLineups || bsdIncidents ? { bsd: bsdVenue?.venue || bsdUnavail || bsdScored ? 'ok' : 'unavailable' } : {}),
       },
       groups,
     },
@@ -712,6 +724,11 @@ export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, espn
     ? await fetchBsdVenue({ base: bsd.base, headers: bsd.headers, bsdEventId, expectedStart: slateGame.start || contextRow?.start_time || null })
     : null;
   const bsdLineups = await bsdLineupsPromise;
+  // BSD's incidents are the fallback for goals and cards: asked only for a match under way or over, with a stored id, when ESPN's scoreboard supplied no scoring (not asked, refused, switched
+  // off, or an event with no list). With ESPN answering this is zero BSD calls.
+  const bsdIncidents = bsdVia === 'archive_stored' && bsd?.base && bsd?.headers && slateGame.state !== 'pre' && !board?.facts?.scoring
+    ? await fetchBsdIncidents({ base: bsd.base, headers: bsd.headers, bsdEventId, live: slateGame.state === 'live', awayAbbr: slateGame.away?.abbr ?? null, homeAbbr: slateGame.home?.abbr ?? null })
+    : null;
 
   const gio = assembleGioV1({
     slateGame,
@@ -725,6 +742,7 @@ export async function handleV2GioRoute({ url, env, ctx, request, v2Leagues, espn
     identity: { espn: espnVia, espnEventId, nhleGameId: nhleId, bsd: bsdVia, bsdEventId },
     bsdVenue,
     bsdLineups,
+    bsdIncidents,
     sportFamily: sportFamilyOf(v2Leagues?.[sport]),
     roof,
     board,

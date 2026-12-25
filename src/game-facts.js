@@ -48,6 +48,8 @@ function teamFacts(team, comp) {
     shortName: team.team?.shortDisplayName || team.team?.abbreviation || '',
     rank: Number.isInteger(rank) && rank >= 1 && rank <= 25 ? rank : null,
     score: team.score ?? null,
+    // ESPN sends this only on a match settled on penalties (2 of 2 shootout finishes, none of 123 others, 2026-12-25).
+    shootoutScore: Number.isInteger(team.shootoutScore) ? team.shootoutScore : null,
     // Probed 2026-11-28: NBA/NHL/MLB/NFL use 'home'/'road'; CFB uses 'homerecord'/'awayrecord' + 'vsconf'.
     records: {
       total: record('total'),
@@ -74,6 +76,8 @@ function scoringFacts(comp, home, away) {
   };
   const goals = [];
   const redCards = [];
+  // A second yellow is a 'Yellow Card' entry and then a 'Red Card' entry (read 2026-12-25 on 121 matches), so it is one of each here.
+  const yellowCards = [];
   for (const d of comp.details) {
     const typeText = String(d?.type?.text || '');
     const clock = d?.clock?.displayValue || null;
@@ -84,9 +88,11 @@ function scoringFacts(comp, home, away) {
       if (!d?.shootout) goals.push({ player, clock, penalty: /penalty/i.test(typeText), ownGoal: /own goal/i.test(typeText), ...sideOf(d) });
     } else if (/red card/i.test(typeText)) {
       redCards.push({ player, clock, ...sideOf(d) });
+    } else if (/yellow card/i.test(typeText)) {
+      yellowCards.push({ player, clock, ...sideOf(d) });
     }
   }
-  return { goals, redCards };
+  return { goals, redCards, yellowCards };
 }
 
 function situationFacts(sit) {
