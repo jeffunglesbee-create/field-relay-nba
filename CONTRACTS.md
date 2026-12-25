@@ -2501,6 +2501,7 @@ Canonical per-game factual intelligence contract. **Served by the relay: `GET /v
     "impliedWinProb": { "away": 0.729, "home": 0.271, "draw": null }   // draw is a number only when the price block has a draw price (drawOdds.moneyLine): a three-way market; the shares sum to 1
   },
   "leaders": [   // every category ESPN's summary lists, per side, in ESPN's order; no cap (2026-12-24). Read that day: basketball and hockey 6 in all, NFL and college football 8 to 10, soccer 4 to 10
+                 // `category` is the source's key ("passingYards"); `label` is the words to show ("Passing Yards"): ESPN's short or full display name, null when it sent neither; an NHL three-star's label is its category (2026-12-25)
     { "category": "points", "player": "...", "teamAbbr": "BOS", "displayValue": "...", "window": "season | game | null" }
   ],
   "context": {

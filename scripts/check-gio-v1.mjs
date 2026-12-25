@@ -203,6 +203,9 @@ const MUTATIONS = [
   ["M159 a game with no state is guessed to be a game figure", [["(g.state ? 'game' : null)", "'game'"]], ['LW3', 'LW4']],
   ["M160 the NHL-native leaders are served without a window", [["? nat.leaders.map(l => ({ ...l, window: leaderWindow }))", "? nat.leaders"]], ['LW4']],
   ["M161 the summary's leaders are served without a window", [["extractLeaders(summaryResp, leaderWindow)", "extractLeaders(summaryResp)"]], ['LW1', 'LW2', 'R1b']],
+  // leaders[].label (2026-12-25): the words a reader sees.
+  ["M161b the ESPN leader's label is its key, not its words", [["label: cat.shortDisplayName || cat.displayName || null,", "label: cat.name || null,"]], ['R1b']],
+  ["M161c a three-star is served with no label", [["out.push({ category, label: category, player,", "out.push({ category, player,"]], ['N3'], 'gio-nhl'],
   // Step 2a (2026-12-23): the scoreboard's facts. Red sets declared from the F rows before the first run.
   // The first run also showed older mutations going red on the new F rows and on the URL-count rows that now include the scoreboard; their sets were widened then (M5, M13 to M15, M17,
   // M44, M88, M89, M105, M107, M108, M142, M150), H4 left M105 and M106 (it now checks only the cache time, which does not depend on the sport family) and F5 left M143. Two new
@@ -879,7 +882,7 @@ row('N2 broadcasts are the US entries only, in the NHL\'s order, market spelled 
 });
 row('N3 the three stars are the leaders of a final: a skater is goals and assists, a goalie is save percentage and goals-against average, each as the NHL sent it', () => {
   const l = natOf(2026020531).leaders;
-  assert.deepEqual(l[0], { category: 'first star', player: 'R. Dahlin', teamAbbr: 'BUF', displayValue: '1 G, 1 A' });
+  assert.deepEqual(l[0], { category: 'first star', label: 'first star', player: 'R. Dahlin', teamAbbr: 'BUF', displayValue: '1 G, 1 A' });
   assert.equal(natOf(2026020533).leaders[1].displayValue, '0.952 SV%, 1.00 GAA');
   assert.equal(natOf(2026020533).leaders[1].category, 'second star');
   assert.equal(natOf(2026020532).leaders[0].displayValue, '0 G, 0 A', 'a skater star the NHL sent as 0 goals and 0 assists is 0 G, 0 A');
@@ -1060,7 +1063,7 @@ const ESPN_URL_535 = `${ESPN_BASE_T}/sports/hockey/nhl/summary?event=401892930`;
     assert.equal(b.market.overUnder, 6.5);
     assert.equal(b.market.impliedWinProb.draw, null);
     assert.equal(b.leaders.length, 6);
-    assert.deepEqual(b.leaders[0], { category: 'goals', player: 'Will Smith', teamAbbr: 'SJ', displayValue: '2', window: 'game' });
+    assert.deepEqual(b.leaders[0], { category: 'goals', label: 'Goals', player: 'Will Smith', teamAbbr: 'SJ', displayValue: '2', window: 'game' });
     assert.deepEqual(b.context.injuriesCount, { away: 5, home: 3 });
     assert.equal(b.context.seasonSeriesSummary, 'SJ leads series 2-0', 'ESPN\'s wording wins over the NHL-derived one');
     assert.deepEqual(b.venue, { name: 'SAP Center at San Jose', city: 'San Jose', state: 'CA', indoor: true });

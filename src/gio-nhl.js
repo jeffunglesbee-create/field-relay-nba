@@ -66,7 +66,9 @@ function extractStars(landing) {
   for (const s of stars) {
     const player = text(s?.name?.default);
     if (!player) continue;
-    out.push({ category: STAR_LABEL[s.star] ?? (finite(s.star) !== null ? `star ${s.star}` : 'star'), player, teamAbbr: text(s.teamAbbrev), displayValue: starLine(s) });
+    // A star's category is already the words a reader sees, so it is its own label.
+    const category = STAR_LABEL[s.star] ?? (finite(s.star) !== null ? `star ${s.star}` : 'star');
+    out.push({ category, label: category, player, teamAbbr: text(s.teamAbbrev), displayValue: starLine(s) });
   }
   return out.slice(0, 6);
 }

@@ -277,6 +277,8 @@ function extractLeaders(summaryResp, leaderWindow = null) {
       if (!top) continue;
       out.push({
         category: cat.name || cat.displayName || 'stat',
+        // The words a reader sees ("Passing Yards"), ESPN's own; `category` is its key. null when ESPN sent neither.
+        label: cat.shortDisplayName || cat.displayName || null,
         player: top.athlete?.displayName || top.athlete?.shortName || null,
         teamAbbr,
         displayValue: top.displayValue ?? null,
