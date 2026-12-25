@@ -1,13 +1,5 @@
 [
   {
-    "at": "2026-09-26T04:50:15.848Z",
-    "day": "2026-09-25",
-    "day_used": 2266,
-    "ceiling": 3800,
-    "vendor_month_used": 89720,
-    "ledger_month_used": 69796
-  },
-  {
     "at": "2026-09-27T05:12:44.379Z",
     "day": "2026-09-26",
     "day_used": 2294,
@@ -770,6 +762,15 @@
     "ceiling": 3800,
     "vendor_month_used": 15117,
     "ledger_month_used": 6895,
+    "ledger_source": "d1"
+  },
+  {
+    "at": "2026-12-25T05:50:06.123Z",
+    "day": "2026-12-24",
+    "day_used": 81,
+    "ceiling": 3800,
+    "vendor_month_used": 15253,
+    "ledger_month_used": 6991,
     "ledger_source": "d1"
   }
 ]
