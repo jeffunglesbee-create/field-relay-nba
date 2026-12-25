@@ -1,0 +1,47 @@
+name: Fetch time probe (temporary Worker, deleted after the read)
+
+# Answers two questions /v2/gio needs before it can put a fetch time on its provenance groups (field-laboratory
+# docs/GIO-GAMELINE-FIELD-CONTRACT-2026-12-22.md, section 3c): does a response served from Cloudflare's edge cache keep the upstream `date` / `age`,
+# and is a second identical read served from that cache. It deploys `field-probe-fetch-time`, reads it, deletes it, and commits the readings.
+#
+# DISPATCH ONLY. It answers a question; the relay Worker is not touched.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: the probe can fail
+        run: node scripts/probe-fetch-time.mjs --self-test
+
+      - name: Deploy, read, delete
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -o pipefail
+          node scripts/probe-fetch-time.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit the readings
+        run: |
+          git config user.email "claude@field.dev"
+          git config user.name "FIELD CI"
+          git add outbox/probe-fetch-time-*.json
+          git commit -m "chore: fetch time probe readings"
+          for i in 1 2 3; do
+            git fetch -q origin "${GITHUB_REF_NAME}" && git rebase "origin/${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep 5
+          done
+          echo "the readings did not land" && exit 1
