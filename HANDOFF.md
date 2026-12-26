@@ -1,5 +1,13 @@
 # FIELD Relay — HANDOFF
 
+## SESSION — 2026-12-26 (owner: "cover nhl, nfl, and college football too") — drama runner reads all three; NOT PUSHED when written
+
+**Session doc:** outbox/cc-session-2026-12-26-drama-nhl-nfl-cfb.md
+
+- **Built:** NHL and football readers in `scripts/drama-backfill.mjs`.
+- **Dry run:** 1,878 of 1,879 games built; nothing written.
+- **Status:** STAGED. Push, then reset 1,865 zeros, write 13 playoff values and run the job, each on the owner's word.
+
 ## SESSION — 2026-12-26 (live "ARC MALFORMED" on 3 soccer cards) — one stored shape for drama_arc; NOT PUSHED when written
 
 **Session doc:** outbox/cc-session-2026-12-26-drama-arc-shape.md

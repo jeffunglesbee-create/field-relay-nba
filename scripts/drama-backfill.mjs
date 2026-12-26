@@ -115,6 +115,26 @@ function dramaScoreLive(st, sport, homeRank, awayRank) {
     else if (period>=3 && mins<2) timeBonus=18;
     else if (period===4) timeBonus=10;
     else if (period===3) timeBonus=5;
+  } else if (sport === 'nhl' || sport === 'football') {
+    // The app's table for hockey and both kinds of American football.
+    base = diff===0 ? 1.0 : diff<=3 ? 0.82 : diff<=7 ? 0.52 : diff<=14 ? 0.22 : 0.05;
+    // Whole minutes LEFT in the period; "0:34" is 0, and a play with no readable clock earns no late bonus.
+    const mins = clock.includes(':') ? parseInt(clock) : NaN;
+    if (sport === 'nhl') {
+      if (period>3) timeBonus=25;
+      else if (period===3 && mins<5) timeBonus=18;
+      else if (period===3) timeBonus=8;
+      // Goalie pulled and delayed penalty are not in ESPN's play data, so those two bonuses are not scored.
+      if (st.powerPlay && diff===0) sitBonus += 18;
+      else if (st.powerPlay && diff<=1) sitBonus += 15;
+    } else {
+      if (period>4) timeBonus=20;
+      else if (period===4 && mins<2) timeBonus=18;
+      else if (period===4) timeBonus=8;
+      else if (period===2 && mins<2) timeBonus=5;
+      if (st.down===4) sitBonus += period>=4 ? 8 : 5;
+      if (st.down>0 && st.yardsToEndzone<=20) sitBonus += 5;
+    }
   } else if (sport === 'afl') {
     base = diff===0 ? 1.0 : diff<6 ? 0.82 : diff<=18 ? 0.60 : diff<=36 ? 0.28 : 0.05;
     const q = period;
@@ -203,6 +223,71 @@ async function fetchBasketballHistoricalStates(espnEventId, league) {
     }
     return { homeScore, awayScore, period: p.period?.number ?? 1, clock: p.clock?.displayValue || '' };
   });
+}
+
+// Hockey's running score holds the shootout tally after a shootout, so the score at each play is the goals so far, as in
+// basketball. A shootout is one goal to its winner in the final, and ESPN lists every scored attempt in some games and
+// only the deciding one in others, so attempts (period "SO") are counted apart and the winner gets one goal at the end;
+// a second overtime ("2OT") is ordinary play. Its play clock counts UP (time elapsed in the period) and the scoring rules read time left, as the live
+// clock shows it. A power-play goal ends the power play; a short-handed goal does not.
+async function fetchHockeyHistoricalStates(espnEventId) {
+  const res = await fetch(`${RELAY}/espn-summary/sports/hockey/nhl/summary?event=${espnEventId}`);
+  if (!res.ok) throw new EspnStatusError(`ESPN NHL ${res.status} for event ${espnEventId} [${servedBy(res)}]`, res.status);
+  const data = await res.json();
+  const plays = data.plays || [];
+  if (plays.length === 0) return [];
+  const homeId = data.header?.competitions?.[0]?.competitors?.find(c => c.homeAway === 'home')?.team?.id;
+  if (!homeId) throw new Error(`ESPN NHL event ${espnEventId}: the summary names no home team`);
+  let homeScore = 0, awayScore = 0, homeShootout = 0, awayShootout = 0;
+  const states = plays.map(p => {
+    if (p.scoringPlay) {
+      if (p.period?.displayValue === 'SO') {
+        if (p.team?.id === homeId) homeShootout++;
+        else awayShootout++;
+      } else if (p.team?.id === homeId) homeScore += Number(p.scoreValue) || 0;
+      else awayScore += Number(p.scoreValue) || 0;
+    }
+    const [m, sec] = String(p.clock?.displayValue || '').split(':').map(Number);
+    const left = 20 * 60 - (m * 60 + sec);
+    const strength = p.strength?.text;
+    return {
+      homeScore, awayScore, period: p.period?.number ?? 1,
+      clock: Number.isFinite(left) ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '',
+      powerPlay: strength === 'Shorthanded' || (strength === 'Power Play' && !p.scoringPlay),
+    };
+  });
+  if (homeShootout > awayShootout) states[states.length - 1].homeScore++;
+  else if (awayShootout > homeShootout) states[states.length - 1].awayScore++;
+  return states;
+}
+
+// NFL and college football keep their plays inside drives, each carrying the down it began on. The running score printed on a
+// play can be wrong (a point-after shown as a penalty with 6, a score printed early in mid-drive, one point too many on the last
+// play), and the scoring plays are listed apart with the score after each, so a play's score is the latest scoring play at
+// or before it, matched by play id.
+async function fetchFootballHistoricalStates(espnEventId, league) {
+  const res = await fetch(`${RELAY}/espn-summary/sports/football/${league}/summary?event=${espnEventId}`);
+  if (!res.ok) throw new EspnStatusError(`ESPN ${league} ${res.status} for event ${espnEventId} [${servedBy(res)}]`, res.status);
+  const data = await res.json();
+  const plays = (data.drives?.previous || []).flatMap(d => d.plays || []);
+  const scored = new Map((data.scoringPlays || []).map(s => [s.id, s]));
+  let homeScore = 0, awayScore = 0, found = 0;
+  const states = plays.map(p => {
+    const score = scored.get(p.id);
+    if (score) { ({ homeScore, awayScore } = score); found++; }
+    return {
+      homeScore,
+      awayScore,
+      period:    p.period?.number ?? 1,
+      clock:     p.clock?.displayValue || '',
+      down:      p.start?.down ?? 0,
+      yardsToEndzone: p.start?.yardsToEndzone ?? null,
+    };
+  });
+  if (plays.length && found !== scored.size) {
+    throw new TallyMismatchError(`${scored.size - found} of ${scored.size} scoring plays are not in the drives`);
+  }
+  return states;
 }
 
 // === AFL scoreboard — fetched ONCE per run, matched by team+date (not espn_event_id) ===
@@ -316,6 +401,8 @@ function classifySport(sport) {
   if (s === 'mlb') return 'mlb';
   if (s === 'wnba') return 'wnba';
   if (s === 'nba') return 'nba';
+  if (s === 'nhl') return 'nhl';
+  if (s === 'nfl' || s === 'cfb') return 'football';
   if (s === 'afl') return 'afl';
   // Five competitions whose names hold none of the substrings below were stored 0 "cannot be scored" by the
   // fall-through to 'other' (628 finals, 2026-08-07 to 2026-12-09). Exact names, as 's === epl' is, so a
@@ -451,6 +538,21 @@ async function main() {
           states = await fetchBasketballHistoricalStates(game.espn_event_id, sport);
           // A value is written once, so the plays have to rebuild the game's own final first.
           if (states.length > 0) assertTallyMatches(states, game);
+        } else if (sport === 'nhl') {
+          // Some NHL games are also held in a second row under the league's own 10-digit id, which ESPN has no event
+          // for; the value goes on the ESPN row.
+          if (/^\d{10}$/.test(game.espn_event_id)) {
+            await writeGameDrama(game.id, 0, null);
+            console.log(`  [league-id] ${label} → 0`);
+            totalProcessed++;
+            await sleep(DELAY_MS);
+            continue;
+          }
+          states = await fetchHockeyHistoricalStates(game.espn_event_id);
+          if (states.length > 0) assertTallyMatches(states, game);
+        } else if (sport === 'football') {
+          states = await fetchFootballHistoricalStates(game.espn_event_id, game.sport === 'NFL' ? 'nfl' : 'college-football');
+          if (states.length > 0) assertTallyMatches(states, game);
         } else if (sport === 'afl') {
           const index = await getAFLScoreboardIndex();
           const key1 = `${resolveAFLTeamKey(game.home)}|${resolveAFLTeamKey(game.away)}|${game.date}`;
@@ -484,9 +586,9 @@ async function main() {
         }
         totalProcessed++;
       } catch (err) {
-        // A basketball game whose plays still do not rebuild its final a week on is not going to. It stays NULL
+        // A game whose plays still do not rebuild its final a week on is not going to. It stays NULL
         // and is read again, but it no longer turns every scheduled run red.
-        if (err instanceof TallyMismatchError && (sport === 'nba' || sport === 'wnba') && game.date < retryCutoff) {
+        if (err instanceof TallyMismatchError && ['nba', 'wnba', 'nhl', 'football'].includes(sport) && game.date < retryCutoff) {
           deferred.add(game.id);
           console.log(`  [unbuildable] ${label}: ${err.message}; more than ${SOCCER_RETRY_DAYS} days old, nothing written, stays NULL`);
           await sleep(DELAY_MS);
