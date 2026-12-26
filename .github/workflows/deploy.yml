@@ -776,6 +776,14 @@ jobs:
           node scripts/check-v2-games-final-word.mjs
           node scripts/check-v2-games-final-word.mjs --mutate
 
+      # scripts/check-archive-event-row.mjs: POST /archive/game writes one row per event. GameDO sends `nba` where the seed sends
+      # `NBA`, and the route built the id from the string as sent, so one game got two rows (docs/CC-CMD-2026-09-13-archive-duplicate-rows.md,
+      # 2026-12-26). NHL rows are found by date and both clubs, because GameDO posts league ids. It runs the whole Worker offline
+      # on a node:sqlite table; --mutate breaks the lookup or the route twelve ways.
+      - name: POST /archive/game writes one row per event, and the check can fail
+        if: always()
+        run: node scripts/check-archive-event-row.mjs && node scripts/check-archive-event-row.mjs --mutate
+
       # docs/CC-CMD-2026-12-14-v2-gio-route.md, section 5, and docs/CC-CMD-2026-10-19-guards-only-src-readers.md, TASK 1: the copy of
       # the guards.yml step of 8d98e568, added on the owner's "yes" of 2026-12-15. guards.yml ignores src/**, so a push that touches only
       # src/ started a deploy without this check (c2d119e2: Deploy RELAY Worker ran, Repo guards did not). scripts/check-gio-v1.mjs asks

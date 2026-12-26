@@ -15,6 +15,7 @@ import { writePromptRecord, readPromptRecords } from './prompt-record.js';
 import { writeLiveCheckRecord, readLiveCheckRecords } from './live-refusal.js';
 import { writeFinalRecapCheckRecord } from './final-recap-check.js';
 import { briefRowDate, archiveGameDay } from './brief-date.js';
+import { heldRow, keepsEventId } from './archive-event-row.js';
 import { soccerTableFact, tableReader } from './soccer-table.js';
 import { chunk as pgChunk, buildPreGameBatchPrompt, parsePreGameBatch, validatePreGameBrief } from './pre-game-batch.js';
 // A closing line captured after kickoff is an in-play price. Prose must not
@@ -14357,7 +14358,7 @@ export default {
                 // structural, not a claim about team names: the name tail is
                 // `${homeShort}_${awayShort}` and therefore always contains an
                 // underscore, while `e401857186` contains none.
-                const id = series_key
+                let id = series_key
                     ? `${sport}_${series_key}_${shortify(round) || 'r'}_${date}`
                     : isEspnEventId(source_id)
                         ? `${sport}_${date}_e${source_id}`
@@ -14381,6 +14382,13 @@ export default {
                 const phaseVal = typeof phase === 'string' && phase.trim() !== '' ? phase.trim() : null;
 
                 try {
+                    // One event, one row (src/archive-event-row.js): a second caller that spells the sport another way
+                    // writes to the row the event already has, and that row keeps its own team names.
+                    const held = !series_key && isEspnEventId(source_id)
+                        ? await heldRow(env.ARCHIVE_DB, { eventId: source_id, sport, date, home, away })
+                        : null;
+                    const moved = held != null && held.id !== id;
+                    if (moved) id = held.id;
                     if (series_key) {
                         await env.ARCHIVE_DB.prepare(
                             `INSERT INTO postseason_games
@@ -14451,11 +14459,12 @@ export default {
                                phase         = COALESCE(excluded.phase, phase)`
                         ).bind(
                             id, sport, league || null, date,
-                            home || null, away || null,
+                            moved && held.home != null ? null : home || null,
+                            moved && held.away != null ? null : away || null,
                             home_score ?? null, away_score ?? null,
                             venue || null, streams || null,
                             note || null, crew || null,
-                            source_id ? String(source_id) : null,
+                            moved && keepsEventId(held, source_id) ? null : source_id ? String(source_id) : null,
                             went_to_ot ?? null,
                             start_time || null,
                             home_score ?? null,

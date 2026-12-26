@@ -1,5 +1,15 @@
 # FIELD Relay — HANDOFF
 
+## SESSION — 2026-12-26 (the owner's "Resolve duplicate row") — one duplicate archive row removed; the writer fixed in two local commits. STAGED: not deployed
+
+**Session doc:** outbox/cc-session-2026-12-26-archive-one-row.md
+
+- **Removed (live D1):** `nba_2026-12-25_e401909097`, logged to `change_log`, copy in `outbox/`.
+- **Cause:** GameDO posts `nba`/`wnba`/`nhl` to `/archive/game`; the route built the row id from the string as sent, and for NHL GameDO also posts league ids and full names.
+- **Fix:** `src/archive-event-row.js`, `05b9b00f9` + `253000dd9`, check in `deploy.yml` and `guards.yml`.
+- **Still to do:** push (deploys), then the done condition in `docs/CC-CMD-2026-09-13-archive-duplicate-rows.md`.
+- **Owner's call, open:** delete the other 76 stored duplicates (9 NBA, 23 WNBA, 44 NHL).
+
 ## SESSION — 2026-12-25 (the daily read, then the owner's "Yes" and "Yes, do both") — LaLiga refused the relay's apim key; the key is replaced and deployed and `/laliga-apim/clasificacion` reads healthy. PARTIAL: two scheduled readings to come
 
 **Session doc:** outbox/cc-session-2026-12-25-laliga-apim-key-refused.md
