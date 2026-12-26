@@ -96,11 +96,13 @@ slug's id, and runs a live Conference match through the real capture function (1
 
 This CC-CMD's own status and rulings are unchanged. The captures it describes run while a match is in play and skip a finished one, so the copy
 left in the store is the last one taken during play. Measured 2026-12-26 (`outbox/bsd-stored-copy-2026-12-26.md`): 153 of 160 sampled matches
-have no full-time marker, and 22 of 29 compared hold fewer shots than BSD serves now.
+have no full-time marker, and 22 of 29 compared hold fewer shots than BSD serves now. The laboratory measured the same on 2026-10-16 (734 of 784
+captures stop in play, field-laboratory `docs/CC-CMD-2026-10-15-empowerment-metrics.md`); that ticket gates what may be drawn from a capture and
+neither orders nor holds a re-capture.
 
 **Fix (built, not deployed):** `src/bsd-finalize.js` re-reads a finished match once and stores the full-time copy, keeping the in-play one beside
-it. `scripts/check-bsd-finalize.mjs` (13 cases, 11 breaks) is in `deploy.yml` and `guards.yml`.
+it. `scripts/check-bsd-finalize.mjs` (14 cases, 12 breaks) is in `deploy.yml` and `guards.yml`.
 
 **Done when:** `GET /bsd/r2/read?key=bsd/epl/209689/incidents.json` holds a period `FT`, `.../stats.json` holds 28 shots, and
-`.../stats.inplay.json` holds the 25 stored on 2026-12-21.
+`.../stats.first.json` holds the 25 stored on 2026-12-21.
 

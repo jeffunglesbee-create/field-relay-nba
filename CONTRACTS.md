@@ -1032,9 +1032,9 @@ to independently reverse-engineer or guess the relay's real key shape.
 Producer: the endgame captures (in play), then `finalizeBsdCaptures` (`src/bsd-finalize.js`, on the half-hour cron). Read through
 `GET /bsd/r2/read?key=`. Shapes are unchanged: they are BSD's own `incidents` and `stats` bodies.
 
-- A copy is **final** when its `incidents.json` holds `{"type":"period","text":"FT"}`. Until then it stops at about the 90th minute:
+- A copy is **final** when its `incidents.json` holds `{"type":"period","text":"FT"}`. BSD writes FT at 90' before extra time too. A copy not yet finalised can stop at about the 90th minute:
   shots, goals and totals can be missing. A reader showing a finished match must not present such a copy as the whole match.
-- The capture made during play is kept at `incidents.inplay.json` and `stats.inplay.json`.
+- Where the full-time answer differs, the capture made during play is kept at `incidents.first.json` and `stats.first.json`.
 - Up to 10 matches an hour; copies stored before this pass are taken newest first.
 
 ## FieldGame home/away curatedRank (NFL/CFB, ESPN adapter)

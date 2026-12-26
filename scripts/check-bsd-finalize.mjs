@@ -104,16 +104,21 @@ async function cases() {
   await row('the first capture is kept beside it, once', async () => {
     const b = bucket(); match(b, '1');
     await run(b, bsd({ 1: done }));
-    expect('kept shots', b.body('bsd/epl/1/stats.inplay.json').shotmap.length, 2);
-    expect('kept incidents', b.body('bsd/epl/1/incidents.inplay.json'), inPlay);
+    expect('kept shots', b.body('bsd/epl/1/stats.first.json').shotmap.length, 2);
+    expect('kept incidents', b.body('bsd/epl/1/incidents.first.json'), inPlay);
     b.seed('bsd/epl/1/incidents.json', inPlay, 3); b.seed('bsd/epl/1/stats.json', stats(4), 3);
     await run(b, bsd({ 1: done }));
-    expect('still the first', b.body('bsd/epl/1/stats.inplay.json').shotmap.length, 2);
+    expect('still the first', b.body('bsd/epl/1/stats.first.json').shotmap.length, 2);
   });
-  await row('a copy that was already full time gets no in-play twin', async () => {
+  await row('a copy that already says FT is still kept when the answer differs', async () => {
     const b = bucket(); match(b, '1', 3, {}, fullTime);
     await run(b, bsd({ 1: done }));
-    expect('twins', [b.held.has('bsd/epl/1/stats.inplay.json'), b.held.has('bsd/epl/1/incidents.inplay.json')], [false, false]);
+    expect('kept shots', b.body('bsd/epl/1/stats.first.json').shotmap.length, 2);
+  });
+  await row('an unchanged file gets no twin', async () => {
+    const b = bucket(); match(b, '1', 3, {}, fullTime);
+    await run(b, bsd({ 1: { incidents: fullTime, stats: stats(2) } }));
+    expect('twins', [b.held.has('bsd/epl/1/stats.first.json'), b.held.has('bsd/epl/1/incidents.first.json')], [false, false]);
   });
   await row('a match captured minutes ago is left alone', async () => {
     const b = bucket(); match(b, '1', 0.5); const p = bsd({ 1: done });
@@ -188,7 +193,8 @@ const BREAKS = [
   ['the half-time marker counts as full time', F, "i.text === 'FT'", "(i.text === 'FT' || i.text === 'HT')"],
   ['a copy is taken up while the match may still be on', F, '(tries ? RETRY_MS : SETTLE_MS)', '(tries ? RETRY_MS : 0)'],
   ['a final copy is asked again', F, "meta.final === 'true' || ", ''],
-  ['the first capture is not kept', F, 'if (wasInPlay && heldStatsText !== null) await keepFirst', 'if (false) await keepFirst'],
+  ['the first capture is not kept', F, 'if (changes(heldStatsText, stats)) await keepFirst', 'if (false) await keepFirst'],
+  ['a twin is written for an unchanged file', F, "held !== null && held !== new TextDecoder().decode(answer.buf)", 'held !== null'],
   ['the kept capture is overwritten later', F, 'if (!(await bucket.head(kept))) ', ''],
   ['an empty answer replaces a full one', F, '(heldShots > 0 && shots(stats.body) === 0)', 'false'],
   ['a rate limit does not stop the pass', F, '[401, 402, 403, 429].includes(r.status)', '[401].includes(r.status)'],

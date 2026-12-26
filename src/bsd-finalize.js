@@ -1,9 +1,12 @@
 // A stored BSD match is written by the endgame capture while the match is still in play, and a finished match is never
 // captured again, so the copy a viewer opens afterwards stops at about the 90th minute. This pass goes back once full
-// time has passed and replaces it. The first capture is kept beside it as <name>.inplay.json.
+// time has passed and replaces it. The first capture is kept beside it as <name>.first.json.
 //
 // Measured 2026-12-26 on a sample of 160 of 1,762 stored matches: 153 had no full-time marker. Of 29 of those compared
 // with what BSD served the same day, 22 held fewer shots (outbox/bsd-stored-copy-2026-12-26.md).
+//
+// BSD writes FT at 90' before extra time too, so FT in a stored copy does not show that copy is complete. That is why the
+// pass goes by when the last capture was taken, asks BSD again, and keeps the earlier copy whenever the content changes.
 
 const BASE = 'https://sports.bzzoiro.com';
 
@@ -40,9 +43,9 @@ async function pendingMatches(bucket, now) {
     return pending.sort((a, b) => a.tries - b.tries || b.uploaded - a.uploaded);
 }
 
-/** Keep the first capture under <name>.inplay.json, once. */
+/** Keep the first capture under <name>.first.json, once. */
 async function keepFirst(bucket, key, text) {
-    const kept = key.replace(/\.json$/, '.inplay.json');
+    const kept = key.replace(/\.json$/, '.first.json');
     if (!(await bucket.head(kept))) await bucket.put(kept, text, { httpMetadata: json });
 }
 
@@ -106,9 +109,9 @@ export async function finalizeBsdCaptures({ bucket, token, fetchImpl = fetch, no
             const heldIncidentsText = heldIncidents ? await heldIncidents.text() : null;
             const meta = { ...(heldIncidents?.customMetadata || {}), captured: new Date(now).toISOString(), final: 'true' };
             delete meta.tries;
-            const wasInPlay = heldIncidentsText !== null && !isFullTime(parse(new TextEncoder().encode(heldIncidentsText)));
+            const changes = (held, answer) => held !== null && held !== new TextDecoder().decode(answer.buf);
 
-            if (wasInPlay && heldStatsText !== null) await keepFirst(bucket, `${base}/stats.json`, heldStatsText);
+            if (changes(heldStatsText, stats)) await keepFirst(bucket, `${base}/stats.json`, heldStatsText);
             await bucket.put(`${base}/stats.json`, stats.buf, { httpMetadata: json, customMetadata: { ...meta, type: 'stats' } });
 
             const positions = stats.body.average_positions;
@@ -119,7 +122,7 @@ export async function finalizeBsdCaptures({ bucket, token, fetchImpl = fetch, no
                 });
             }
 
-            if (wasInPlay) await keepFirst(bucket, `${base}/incidents.json`, heldIncidentsText);
+            if (changes(heldIncidentsText, incidents)) await keepFirst(bucket, `${base}/incidents.json`, heldIncidentsText);
             await bucket.put(`${base}/incidents.json`, incidents.buf, {
                 httpMetadata: json,
                 customMetadata: { ...meta, type: 'incidents' },

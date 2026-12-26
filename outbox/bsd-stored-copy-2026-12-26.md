@@ -3,6 +3,9 @@
 **Cause, read in `src/index.js`:** `runBSDClubLeagueEndgameCapture` takes matches in the 80th minute or later and skips `finished`; nothing reads a
 match again afterwards.
 
+**Known before:** the laboratory counted 734 of 784 captures stopping in play on 2026-10-16 (`docs/CC-CMD-2026-10-15-empowerment-metrics.md`
+there). Nothing had re-captured them.
+
 **Measured through the deployed relay (`/bsd/r2/list`, `/bsd/r2/read`, `/bsd/events/{id}/shotmap` and `/incidents`):**
 
 | what | result | coverage |
@@ -18,9 +21,9 @@ One case: Chelsea v Aston Villa (event 209689, 2026-12-21) is stored with 25 sho
 **Who reads the stored copy:** field-tonight (`src/SoccerMatch.fs`), jubilant-bassoon (`src/legacy/field.js`, the pitch view), lab census scripts.
 
 **Fix:** `src/bsd-finalize.js`, run at :30 each hour. One hour after the last capture it asks BSD for incidents; only an answer holding `FT` is
-stored. The in-play files are kept as `*.inplay.json`. Cost: at most 2 BSD requests a match, 10 matches an hour, stops on 401/402/403/429.
+stored. A file whose content changes keeps its first version as `*.first.json`. Cost: at most 2 BSD requests a match, 10 matches an hour, stops on 401/402/403/429.
 At that rate the roughly 1,700 copies already stored take about 7 days.
 
-**Verified here:** `check-bsd-finalize` 13 of 13, `--mutate` 11 of 11.
+**Verified here:** `check-bsd-finalize` 14 of 14, `--mutate` 12 of 12.
 
 **Not verified:** not deployed; no stored object has been changed.
