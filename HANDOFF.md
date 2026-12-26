@@ -1,5 +1,14 @@
 # FIELD Relay — HANDOFF
 
+## SESSION — 2026-12-26 (the GIO development plan) — drama row fix, GIO phase one record, full-time BSD copies; NOT PUSHED when written
+
+**Session doc:** outbox/cc-session-2026-12-26-gio-phase1-and-stored-copies.md
+
+- **Built:** `POST /archive/drama` writes only the row it names (`ee461fa67`); stored BSD matches are re-read after full time, first copy kept (`d88c6cf04`, `8ebf1de51`, cron `30 * * * *`).
+- **Contract:** CONTRACTS.md sections `POST /archive/drama` and `Stored BSD match copies`; the client copy is synced.
+- **Status:** STAGED. Unblocked by the deploy; verify commands are in the session doc.
+- **Open:** seven postseason `drama_peak` values written to the wrong row (D1 write, owner's word).
+
 ## SESSION — 2026-12-26 (the owner's "Resolve duplicate row") — one duplicate archive row removed; the writer fixed, deployed and tested on the live route
 
 **Session doc:** outbox/cc-session-2026-12-26-archive-one-row.md
