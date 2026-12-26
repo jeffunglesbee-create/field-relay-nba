@@ -1,12 +1,12 @@
 # FIELD Relay — HANDOFF
 
-## SESSION — 2026-12-26 (owner: "The backfill should've covered nba") — NBA read by the drama runner; NOT PUSHED when written
+## SESSION — 2026-12-26 (owner: "The backfill should've covered nba") — NBA read by the drama runner; pushed, 534 zeros emptied, playoffs written
 
 **Session doc:** outbox/cc-session-2026-12-26-nba-drama-backfill.md
 
 - **Cause:** the runner filed NBA under `other` and stored 0 unread (534 of 534 finals).
 - **Built:** `scripts/drama-backfill.mjs` reads NBA and WNBA from the scoring plays; dry run 541 of 545, nothing written.
-- **Status:** STAGED. Unblocked by the push, then two D1 writes on the owner's word (534 zeros to empty; 12 playoff rows).
+- **Status:** pushed `8ef39e430`; 534 zeros emptied and 11 playoff values written on the owner's yes. Refill STAGED on the job's next run.
 - **Open:** NHL, NFL and CFB finals are still stored 0 by the same path.
 - **Verified since the entry below:** the drama row fix answers `no_row`; the 14:30Z finaliser pass stored 9 matches.
 

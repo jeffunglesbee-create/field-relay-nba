@@ -1,0 +1,41 @@
+{
+ "table": "postseason_games",
+ "read": "2026-12-26, before the values were replaced",
+ "rows": [
+  {
+   "id": "nba-ecf-2026-g1",
+   "drama_peak": 44,
+   "drama_arc": "{\"peak\":44,\"peakPeriod\":0,\"peakMinute\":null,\"sustainedMinutes\":0,\"trend\":\"steady\",\"classification\":\"sleeper\",\"samples\":[{\"s\":44,\"p\":0}]}"
+  },
+  {
+   "id": "nba-ecf-2026-g3",
+   "drama_peak": 52,
+   "drama_arc": "{\"peak\":52,\"peakPeriod\":1,\"peakMinute\":null,\"sustainedMinutes\":0,\"trend\":\"steady\",\"classification\":\"sleeper\",\"samples\":[{\"s\":52,\"p\":1},{\"s\":52,\"p\":1},{\"s\":52,\"p\":1},{\"s\":52,\"p\":1},{\"s\":52,\"p\":0}]}"
+  },
+  {
+   "id": "nba-ecf-2026-g4",
+   "drama_peak": 44,
+   "drama_arc": "{\"peak\":44,\"peakPeriod\":0,\"peakMinute\":null,\"sustainedMinutes\":0,\"trend\":\"steady\",\"classification\":\"sleeper\",\"samples\":[{\"s\":44,\"p\":0}]}"
+  },
+  {
+   "id": "nba-wcf-2026-g5",
+   "drama_peak": 52,
+   "drama_arc": "{\"peak\":52,\"peakPeriod\":1,\"peakMinute\":null,\"sustainedMinutes\":0,\"trend\":\"steady\",\"classification\":\"sleeper\",\"samples\":[{\"s\":52,\"p\":1},{\"s\":52,\"p\":1}]}"
+  },
+  {
+   "id": "nba-wcf-2026-g6",
+   "drama_peak": 52,
+   "drama_arc": "{\"peak\":52,\"peakPeriod\":1,\"peakMinute\":null,\"sustainedMinutes\":0,\"trend\":\"escalating\",\"classification\":\"sleeper\",\"samples\":[{\"s\":52,\"p\":1},{\"s\":52,\"p\":1},{\"s\":29,\"p\":0},{\"s\":29,\"p\":0},{\"s\":29,\"p\":0},{\"s\":29,\"p\":0},{\"s\":29,\"p\":0},{\"s\":29,\"p\":0},{\"s\":52,\"p\":1},{\"s\":52,\"p\":1}]}"
+  },
+  {
+   "id": "nba-wcf-2026-g7",
+   "drama_peak": 52,
+   "drama_arc": "{\"peak\":52,\"peakPeriod\":1,\"peakMinute\":null,\"sustainedMinutes\":0,\"trend\":\"declining\",\"classification\":\"sleeper\",\"samples\":[{\"s\":52,\"p\":1},{\"s\":52,\"p\":1},{\"s\":52,\"p\":1},{\"s\":44,\"p\":4},{\"s\":52,\"p\":1},{\"s\":52,\"p\":1},{\"s\":52,\"p\":1},{\"s\":52,\"p\":1},{\"s\":52,\"p\":1},{\"s\":52,\"p\":1},{\"s\":52,\"p\":1},{\"s\":44,\"p\":0},{\"s\":44,\"p\":0}]}"
+  },
+  {
+   "id": "nba_finals_2026_g2",
+   "drama_peak": 52,
+   "drama_arc": "{\"peak\":52,\"peakPeriod\":1,\"peakMinute\":null,\"sustainedMinutes\":0,\"trend\":\"steady\",\"classification\":\"sleeper\",\"samples\":[{\"s\":52,\"p\":1},{\"s\":52,\"p\":1},{\"s\":52,\"p\":0},{\"s\":52,\"p\":0},{\"s\":52,\"p\":0}]}"
+  }
+ ]
+}

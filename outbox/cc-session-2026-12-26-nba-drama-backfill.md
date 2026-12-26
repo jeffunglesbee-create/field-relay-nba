@@ -60,16 +60,20 @@ Arcs and ids: `outbox/nba-playoff-drama-2026-12-26.json`.
 The values stored now came from other games held at the same schedule position (session doc
 `outbox/cc-session-2026-12-26-gio-phase1-and-stored-copies.md`).
 
+## Done on the owner's yes (2026-12-26, about 17:11Z)
+- Pushed: relay `8ef39e430`, laboratory `4a1ea9f7`.
+- `UPDATE regular_season_games SET drama_peak=NULL, drama_arc=NULL WHERE sport='NBA' AND drama_peak=0 AND (drama_arc IS
+  NULL OR drama_arc='null')`: 534 rows changed. After it, all 542 NBA rows are empty and 534 are listed for the job.
+- 7 playoff rows emptied, then the 11 values above written through `POST /archive/drama-by-id` (each `changes: 1`) and
+  read back. `nba-wcf-2026-g7` left empty. What the 7 rows held: `outbox/nba-playoff-drama-before-2026-12-26.json`.
+- Not recomputed: the `night_stars` entries for the May and June playoff dates, written 2026-08 from the old values.
+
 ## Staged, not verified
 | staged | blocked by | unblocked by | verify |
 |---|---|---|---|
-| NBA reader | not pushed | the push; the next two-hourly run | that run's log holds `[ok] NBA` lines and no NBA game stored as 0 unread |
-| refill of the 534 zeros | a D1 write, after the push | the owner's word | `SELECT SUM(drama_peak=0), SUM(drama_peak>0) FROM regular_season_games WHERE sport='NBA'` reads 0 and above 500 after two runs |
-| playoff values | D1 write and relay writes | the owner's word | `SELECT id, drama_peak FROM postseason_games WHERE sport='NBA'` matches the table above |
+| NBA reader and refill | the job's next run | a scheduled run (set for every two hours; runs on 2026-12-26 were 4 to 7 hours apart) or a manual one | the run's log holds `[ok] NBA` lines; `SELECT COUNT(drama_peak), COUNT(CASE WHEN drama_peak=0 THEN 1 END) FROM regular_season_games WHERE sport='NBA'` reads above 500 and 0 |
 
-The reset: `UPDATE regular_season_games SET drama_peak=NULL, drama_arc=NULL WHERE sport='NBA' AND drama_peak=0`. One run
-takes at most 600 rows and the four empty rows stay listed, so the refill needs two runs. Each run also recomputes night
-stars and jinx for the dates it touched.
+One run takes at most 600 rows; the four unbuildable rows stay listed.
 
 ## Also seen
 - `POST /archive/drama-by-id` takes no secret; it writes only an empty row.
