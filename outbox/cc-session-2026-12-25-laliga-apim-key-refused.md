@@ -82,3 +82,14 @@ Everything open is in `docs/CC-CMD-2026-12-25-laliga-apim-key-refused.md`: done-
 
 ### Coverage (Rule 91)
 Gate sweep: 184 of the 238 steps of deploy.yml (the rest need a secret or run after the deploy, and the deploy run ran them). Health check: one dispatched reading of two dependencies, not a scheduled run. Client probe: one dispatched run, one page load.
+
+## Part 3 — the `prepare` guard, and a correction (2026-12-26 01:17Z to about 02:30Z)
+
+The owner's second "Yes" (01:17Z) answered the question that ended Part 2: change the client's `prepare` script so it installs the hooks only when `CI` is unset, as one line on the client's `main`.
+
+- **Built:** client commit `b6d5ca8`, `package.json`, one line. Client records `f48cd3a`: the session doc `outbox/cc-session-2026-12-25-prepare-ci-guard.md` (in the client), the evidence log `outbox/prepare-ci-guard-2026-12-25.log`, a Finding appended to the client's `docs/CC-CMD-2026-12-07-ratchet-before-push.md`.
+- **VERIFIED:** 7 of 7 local arms on a copy of the client's lockfile (the old script under `CI=true` keeps the hook path set; the new one leaves it unset with exit 0; `CI` unset or empty still installs it; three mutants are each caught). One runner dispatch, client run 51881884952 of `bundesliga-matchday-url-decisive.yml`: a plain `npm ci`, the result push landed as `0474d66`, 0 hook banners and 0 refusals in its log. That dispatch was mine and was not asked for: read-only, no secret, no credit, no deploy.
+- **Correction (the corollary of Rule 100):** Part 1, Part 2 and the CC-CMD said 33 client workflows would each stop at their own push. It was a per-file text match, published before the one command that refutes it: `npm install <package>` does not run `prepare`. Counted per job over 154 workflow files, 2 jobs run `prepare` before a push, 47 install a named package and 4 already used `--ignore-scripts`. The 2 are among the 33 untested ones. The sentences above stay as written; the CC-CMD's Result and the HANDOFF entry carry the corrected figure.
+- **Not proven (Rule 91):** the other plain job (`bundesliga-bapi-verify-probe.yml`) was not dispatched; Windows `cmd`; the runner's npm version. The scan reads the `run:` blocks of workflow files only.
+- **Slips:** my first mutant arm had a wrong expectation (the `&&` mutant installs the hook only under CI, it does not fail the install); a `git log` date for the hook came from a shallow clone and was wrong (2026-12-21, the API says 2026-12-08); the commit message of `b6d5ca8` says three workflows carry the flag where the scan finds four. All are in the client session doc.
+- **Nothing new deferred (Rule 87.4):** done-condition items 2 and 3 of the CC-CMD stay time-gated, read by the check-ins already set.
