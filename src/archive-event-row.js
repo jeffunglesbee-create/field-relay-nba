@@ -15,13 +15,13 @@
 //
 // Of several rows the one holding odds, then a start time, then the oldest, is written.
 
-const ORDER = '(opening_odds IS NOT NULL OR closing_odds IS NOT NULL) DESC, (start_time IS NOT NULL) DESC, created_at, id';
+export const ROW_ORDER = '(opening_odds IS NOT NULL OR closing_odds IS NOT NULL) DESC, (start_time IS NOT NULL) DESC, created_at, id';
 const BY_EVENT = `SELECT id, home, away, espn_event_id FROM regular_season_games
    WHERE espn_event_id = ? AND upper(sport) = upper(?) AND date = ?
-   ORDER BY ${ORDER} LIMIT 1`;
+   ORDER BY ${ROW_ORDER} LIMIT 1`;
 const NHL_DAY = `SELECT id, home, away, espn_event_id FROM regular_season_games
    WHERE date = ? AND upper(sport) = 'NHL'
-   ORDER BY ${ORDER}`;
+   ORDER BY ${ROW_ORDER}`;
 
 const LEAGUE_ID = /^\d{10}$/;
 const words = (s) => String(s || '').toLowerCase().trim();

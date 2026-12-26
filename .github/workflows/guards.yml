@@ -1027,6 +1027,13 @@ jobs:
         if: always()
         run: node scripts/check-archive-event-row.mjs && node scripts/check-archive-event-row.mjs --mutate
 
+      # scripts/check-drama-identity.mjs: POST /archive/drama writes only the row it names (its id or its ESPN event id, exactly).
+      # The route matched part of an id, so the app's schedule position `g3` named `nba-ecf-2026-g3`
+      # (docs/CC-CMD-2026-07-06-drama-peak-immutability-guard.md, 2026-12-26). Offline, on a node:sqlite table.
+      - name: POST /archive/drama writes only the row it names, and the check can fail
+        if: always()
+        run: node scripts/check-drama-identity.mjs && node scripts/check-drama-identity.mjs --mutate
+
       # docs/CC-CMD-2026-12-14-v2-gio-route.md, section 5 (Rule 74): until this step nothing ran the route's unit test. scripts/check-gio-v1.mjs asks the /v2/gio guard every
       # sport, date and event combination (27 of 27: each absent, empty or present; 26 must answer 400 and ask the slate for nothing) and gives the one that passes the guard three
       # upstream answers (a game, no game, upstream down). --mutate breaks src/gio-v1.js six ways, and each break must turn the check red on the rows it declares. Wired on the owner's

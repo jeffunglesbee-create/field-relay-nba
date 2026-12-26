@@ -784,6 +784,13 @@ jobs:
         if: always()
         run: node scripts/check-archive-event-row.mjs && node scripts/check-archive-event-row.mjs --mutate
 
+      # scripts/check-drama-identity.mjs: POST /archive/drama writes only the row it names (its id or its ESPN event id, exactly).
+      # The route matched part of an id, so the app's schedule position `g3` named `nba-ecf-2026-g3`
+      # (docs/CC-CMD-2026-07-06-drama-peak-immutability-guard.md, 2026-12-26). Offline, on a node:sqlite table.
+      - name: POST /archive/drama writes only the row it names, and the check can fail
+        if: always()
+        run: node scripts/check-drama-identity.mjs && node scripts/check-drama-identity.mjs --mutate
+
       # docs/CC-CMD-2026-12-14-v2-gio-route.md, section 5, and docs/CC-CMD-2026-10-19-guards-only-src-readers.md, TASK 1: the copy of
       # the guards.yml step of 8d98e568, added on the owner's "yes" of 2026-12-15. guards.yml ignores src/**, so a push that touches only
       # src/ started a deploy without this check (c2d119e2: Deploy RELAY Worker ran, Repo guards did not). scripts/check-gio-v1.mjs asks

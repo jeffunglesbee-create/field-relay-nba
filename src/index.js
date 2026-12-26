@@ -16,6 +16,7 @@ import { writeLiveCheckRecord, readLiveCheckRecords } from './live-refusal.js';
 import { writeFinalRecapCheckRecord } from './final-recap-check.js';
 import { briefRowDate, archiveGameDay } from './brief-date.js';
 import { heldRow, keepsEventId } from './archive-event-row.js';
+import { dramaRow } from './drama-row.js';
 import { soccerTableFact, tableReader } from './soccer-table.js';
 import { chunk as pgChunk, buildPreGameBatchPrompt, parsePreGameBatch, validatePreGameBrief } from './pre-game-batch.js';
 // A closing line captured after kickoff is an in-play price. Prose must not
@@ -13755,33 +13756,23 @@ export default {
                     catch (_) { drama_arc = null; }
                 }
 
-                const shortified = String(source_id).toLowerCase().replace(/[^a-z0-9]/g, '');
-                if (!shortified) {
-                    return new Response(JSON.stringify({ ok: false, error: 'source_id has no usable chars' }),
-                        { status: 400, headers: { ...CORS, 'Content-Type': 'application/json' } });
+                // src/drama-row.js: the row is named exactly, by its id or its ESPN event id.
+                let row;
+                try { row = await dramaRow(env.ARCHIVE_DB, source_id); }
+                catch (e) {
+                    console.error("[ARCHIVE-DRAMA] lookup failed:", e.message);
+                    return new Response(JSON.stringify({ ok: false, error: e.message, source_id }),
+                        { status: 500, headers: { ...CORS, 'Content-Type': 'application/json' } });
                 }
-                const fuzzy = `%${shortified}%`;
-
-                // Postseason first (richer rows + matches series_key cases).
-                let row = null, table = null;
-                try {
-                    row = await env.ARCHIVE_DB.prepare(
-                        `SELECT id FROM postseason_games WHERE id LIKE ? LIMIT 1`
-                    ).bind(fuzzy).first();
-                    if (row) table = 'postseason_games';
-                } catch (e) { console.error("[ARCHIVE-DRAMA] postseason lookup failed:", e.message); /* fall through to regular */ }
                 if (!row) {
-                    try {
-                        row = await env.ARCHIVE_DB.prepare(
-                            `SELECT id FROM regular_season_games WHERE id LIKE ? LIMIT 1`
-                        ).bind(fuzzy).first();
-                        if (row) table = 'regular_season_games';
-                    } catch (e) { console.error("[ARCHIVE-DRAMA] regular_season lookup failed:", e.message); /* both queries failed — surface no_row */ }
-                }
-                if (!row || !table) {
                     return new Response(JSON.stringify({ ok: false, error: 'no_row', source_id }),
                         { status: 200, headers: { ...CORS, 'Content-Type': 'application/json' } });
                 }
+                if (row.ambiguous) {
+                    return new Response(JSON.stringify({ ok: false, error: 'ambiguous', source_id, rows: row.ambiguous }),
+                        { status: 200, headers: { ...CORS, 'Content-Type': 'application/json' } });
+                }
+                const { table } = row;
 
                 try {
                     const result = await env.ARCHIVE_DB.prepare(

@@ -74,3 +74,17 @@ drama_peak, and make the changes===0 case return an honest
 script still behaves identically, and verify a real attempted overwrite
 against an already-scored game is now blocked. Do not commit unless
 confidence >= 95. If score < 95, report verbatim and stop.
+
+---
+
+## Addendum 2026-12-26: the write named the wrong row
+
+Found while auditing identity links for the GIO development plan (field-laboratory `docs/GIO-DEVELOPMENT-PLAN-2026-12-26.md`, phase two).
+
+`POST /archive/drama` removed every punctuation mark from `source_id` and wrote the first row whose id contained what was left (`LIKE '%…%' LIMIT 1`). The app's live path sends `game._id`, which for a schedule-built game is its position that day (`g1`, `g2`, …). Read from D1 on 2026-12-26: the route's own statement for `g1` to `g7` picks `nba-ecf-2026-g1`, `nba_finals_2026_g2`, `nba-ecf-2026-g3`, `nba-ecf-2026-g4`, `nba-wcf-2026-g5`, `nba-wcf-2026-g6` and `nba-wcf-2026-g7`, and those seven are the only postseason rows holding a `drama_peak`. `nba-wcf-2026-g7` holds one and has no score. So each of the seven values came from whatever game held that position. The guard above then keeps the right value out. A real row id, holding `_`, could not be matched at all, so the app's backfill post (`source_id: g.id`) never landed (from the code).
+
+**Fix.** `src/drama-row.js`: the row's own id, or its ESPN event id, both exactly; two games under one event id are refused. `scripts/check-drama-identity.mjs` (9 cases, 9 breaks; the old route fails 8 of them), in `deploy.yml` and `guards.yml`.
+
+**Not done here.** Clearing the seven values is a D1 write and needs the owner's yes; it must follow the deploy. The app should send the ESPN event id instead of `game._id`, but not before its local drama history is keyed by game: it keys that history by the same position number, so sending the right id first would put another game's samples on the right row, where the guard keeps them.
+
+**Done when.** On the deployed relay, `POST /archive/drama {"source_id":"g1","drama_peak":1}` answers `no_row` (before the fix: `already_scored`, `nba-ecf-2026-g1`), and `SELECT COUNT(*) FROM postseason_games WHERE drama_peak IS NOT NULL` reads 0 after the approved clear.
