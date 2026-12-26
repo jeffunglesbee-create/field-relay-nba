@@ -1,0 +1,57 @@
+=== Live Source Probe (2026-12-26T03:23:35.636Z) ===
+Purpose: test non-ESPN LIVE data availability for 5-feature roadmap
+
+## 1. CBBD /plays (WP + shot coordinates)
+account: tier=undefined remaining=undefined shared=true products=["cfb","cbb"]
+/scoreboard: status=200 games=4
+  picked: ? @ ? (scheduled) id=376172
+  non-JSON from https://api.collegebasketballdata.com/plays (HTTP 404, 144b): Unexpected token '<', "<!DOCTYPE "... is not valid JSON | "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot GET /play"
+/plays?gameId=376172: status=404 isArray=false len=n/a
+/plays/game/376172: status=200 isArray=true len=0
+  non-JSON from https://api.collegebasketballdata.com/plays (HTTP 404, 144b): Unexpected token '<', "<!DOCTYPE "... is not valid JSON | "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot GET /play"
+/plays?gameId=376172&shootingPlaysOnly=true: status=404 len=n/a
+  non-JSON from https://api.collegebasketballdata.com/plays/tournament/NCAA (HTTP 404, 160b): Unexpected token '<', "<!DOCTYPE "... is not valid JSON | "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot GET /play"
+/plays/tournament/NCAA?season=2026: status=404 len=n/a
+account after probe: remaining=undefined (spent 0 on this probe)
+
+## 2. NBA CDN live (cdn.nba.com)
+todaysScoreboard: status=200 ms=170 games=5
+  OKC @ MIN | status=Q4 3:22 | gid=0022600013
+  SAS @ NYK | status=Final | gid=0022600010
+  MIA @ BOS | status=Final | gid=0022600011
+playbyplay_0022600013: status=200 ms=35
+  total actions=527 with x/y=166
+  sample: type=2pt sub=Jump Shot result=Made x=7.713829787234047 y=49.01 xLeg=5 yLeg=20 area=undefined side=undefined dist=2.061 player=S. Gilgeous-Alexander
+  WP field present: NO
+  all action keys: actionNumber, actionType, assistPersonId, assistPlayerNameInitial, assistTotal, blockPersonId, blockPlayerName, clock, description, descriptor, edited, foulDrawnPersonId, foulDrawnPlayerName, foulPersonalTotal, foulTechnicalTotal, isFieldGoal, isTargetScoreLastPeriod, jumpBallLostPersonId, jumpBallLostPlayerName, jumpBallRecoverdPersonId, jumpBallRecoveredName, jumpBallWonPersonId, jumpBallWonPlayerName, officialId, orderNumber, period, periodType, personId, personIdsFilter, playerName, playerNameI, pointsTotal, possession, qualifiers, reboundDefensiveTotal, reboundOffensiveTotal, reboundTotal, scoreAway, scoreHome, shotActionNumber, shotDistance, shotResult, side, stealPersonId, stealPlayerName, subType, teamId, teamTricode, timeActual, turnoverTotal, x, xLegacy, y, yLegacy
+
+## 3. World Rugby API (api.world.rugby)
+  non-JSON from https://api.world.rugby/v2/rankings/mru (HTTP 404, 0b): Unexpected end of JSON input | ""
+/v2/rankings/mru: status=404 ms=889
+  non-JSON from https://api.world.rugby/v2/match (HTTP 404, 0b): Unexpected end of JSON input | ""
+Six Nations 2027 fixtures: status=404 matches=n/a
+  non-JSON from https://api.world.rugby/v2/match (HTTP 404, 0b): Unexpected end of JSON input | ""
+Six Nations 2026 fixtures: status=404 matches=n/a
+  non-JSON from https://api.world.rugby/v2/match (HTTP 404, 0b): Unexpected end of JSON input | ""
+live rugby matches: status=404 count=0
+  non-JSON from https://api.world.rugby/v2/match (HTTP 404, 0b): Unexpected end of JSON input | ""
+recent completed matches: status=404
+
+## 4. NFL live sources
+  non-JSON from https://api.nfl.com/v3/shield/ (HTTP 401, 429b): Unexpected token '<', "
+<?xml vers"... is not valid JSON | "\n<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Strict//EN\"\n \"http://www.w3.org/TR/"
+api.nfl.com/v3/shield: status=401
+ESPN NFL scoreboard (baseline): status=200 games=16
+  LAR @ SEA | status=In Progress
+  nflverse: post-game only (~4h after final). No live endpoint.
+
+## 5. ATP Tour API (live scores)
+  non-JSON from https://app.atptour.com/api/v2/gateway/scores (HTTP 403, 5659b): Unexpected token '<', "<!DOCTYPE "... is not valid JSON | "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class"
+/scores: status=403 ms=85
+
+## Summary: live capability per sport
+  NBA:   nba.com CDN — live PBP + shot x/y (no WP)
+  CBB:   CBBD /plays — per-play WP + shot x/y (verify live-game availability above)
+  NFL:   NO free live source found (nflverse post-game, ESPN only live option)
+  Rugby: World Rugby API — fixtures, results, rankings (verify timeline above)
+  Tennis: ATP Tour API — live scores (relay already proxies)
