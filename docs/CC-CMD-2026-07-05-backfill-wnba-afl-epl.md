@@ -198,6 +198,6 @@ unless confidence ≥ 95. If score < 95 report verbatim and stop.
 Added here and not filed as a new CC-CMD (BUILD-ON-A): the same defect this command names, for the NBA. Owner: "The
 backfill should've covered nba". 534 of 534 NBA finals held 0. The runner now reads NBA and WNBA from the scoring plays;
 evidence, dry run and the two D1 writes still to do are in `outbox/cc-session-2026-12-26-nba-drama-backfill.md`.
-**Status of this addendum: OPEN** until the runner is pushed and the zeros are refilled. NHL, NFL and CFB still take the
+**Status of this addendum: DONE 2026-12-26** (run 51981577484 filled 530 NBA games). NHL, NFL and CFB still take the
 same path to 0.
 

@@ -6,7 +6,7 @@
 
 - **Cause:** the runner filed NBA under `other` and stored 0 unread (534 of 534 finals).
 - **Built:** `scripts/drama-backfill.mjs` reads NBA and WNBA from the scoring plays; dry run 541 of 545, nothing written.
-- **Status:** pushed `8ef39e430`; 534 zeros emptied and 11 playoff values written on the owner's yes. Refill STAGED on the job's next run.
+- **Status:** pushed `8ef39e430`; 534 zeros emptied and 11 playoff values written on the owner's yes. Refill VERIFIED: run 51981577484 filled 530; 4 games cannot be rebuilt; runs show failed until 2026-12-31 (one game).
 - **Open:** NHL, NFL and CFB finals are still stored 0 by the same path.
 - **Verified since the entry below:** the drama row fix answers `no_row`; the 14:30Z finaliser pass stored 9 matches.
 

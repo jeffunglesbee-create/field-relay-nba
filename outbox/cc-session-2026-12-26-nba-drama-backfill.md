@@ -68,12 +68,17 @@ The values stored now came from other games held at the same schedule position (
   read back. `nba-wcf-2026-g7` left empty. What the 7 rows held: `outbox/nba-playoff-drama-before-2026-12-26.json`.
 - Not recomputed: the `night_stars` entries for the May and June playoff dates, written 2026-08 from the old values.
 
-## Staged, not verified
-| staged | blocked by | unblocked by | verify |
-|---|---|---|---|
-| NBA reader and refill | the job's next run | a scheduled run (set for every two hours; runs on 2026-12-26 were 4 to 7 hours apart) or a manual one | the run's log holds `[ok] NBA` lines; `SELECT COUNT(drama_peak), COUNT(CASE WHEN drama_peak=0 THEN 1 END) FROM regular_season_games WHERE sport='NBA'` reads above 500 and 0 |
+## Refill verified (2026-12-26)
+Run 51981577484, dispatched on the owner's yes at 17:19Z. `=== Done: 531 processed, 1 errors, 4 deferred ===` (the error
+is counted as processed: 530 `[ok] NBA`). `night_stars` and `jinx` recomputed for 77 dates each, every call 200.
 
-One run takes at most 600 rows; the four unbuildable rows stay listed.
+- D1 after it: 530 NBA regular-season rows filled (lowest 52, highest 74), 0 zeros. 12 empty: 4 listed for the job and
+  8 with no score yet.
+- The run is marked failed by one game, `Knicks` v `Jazz` 2026-12-23 (401910178: plays rebuild 114-123, stored 114-127).
+  It is inside the 7-day window until 2026-12-31. The other three unbuildable events logged `[unbuildable]`.
+- `/archive/drama/percentile?sport=NBA&score=60` answers 51.2 of 541 games.
+
+No second run: it would read the same four games and write nothing.
 
 ## Also seen
 - `POST /archive/drama-by-id` takes no secret; it writes only an empty row.
