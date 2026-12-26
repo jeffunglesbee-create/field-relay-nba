@@ -1,0 +1,76 @@
+# Session 2026-12-26: the drama backfill did not cover the NBA
+
+Owner: "The backfill should've covered nba".
+
+## What was wrong
+Read from D1 `field-archive` and the runner's log, 2026-12-26.
+
+- `scripts/drama-backfill.mjs` filed `NBA` under `other` and stored `drama_peak` 0 without reading the game. The mark
+  is written once. NBA: 534 of 534 regular-season finals held 0 (2026-10-03 to 2026-12-25, all with an ESPN event id).
+  Run 51936430146 (10:44Z) stored one of them.
+- The zeros were served: `GET /archive/drama/percentile?sport=NBA&score=5` answered percentile 98.7 of 541 games. No
+  caller was found in the app, field-tonight or laboratory sources.
+- Playoff games are never offered: `/archive/drama-missing` reads `regular_season_games` only, and the NBA postseason
+  rows hold no `espn_event_id`.
+- The app's own backfill lists MLB and soccer only. Left as it is: the runner writes by real row id every two hours,
+  and a second NBA reader in the app would duplicate it.
+- The same `other` path holds NHL 709 of 709, NFL 276 of 276 and CFB 925 of 925 finals at 0. Not changed here.
+
+## Built
+`scripts/drama-backfill.mjs`, one reader for NBA and WNBA:
+
+- NBA is read and scored on the basketball scale the WNBA already used.
+- The score at each play is the sum of the scoring plays. ESPN's running score column ends off by 1 to 3 points in
+  some games. Against the stored final: NBA 530 of 545 by the column, 541 by the sum; WNBA 241 of 247 by both.
+- A clock of bare seconds ("34.8") is under a minute. It was read as 34 minutes.
+- The plays must rebuild the stored final before anything is written. A game more than 7 days old whose plays do not is
+  left empty without failing the run. A newer one counts as an error, as soccer does.
+
+The basketball branch is otherwise the WNBA port: it adds no situation, upset or win-probability bonus. A tied score at
+the opening is 52 on this scale, so 52 is the lowest value a game can take.
+
+## Verified
+Laboratory `check-drama-backfill.py` 171 of 171 in 13 scenarios; `mutate-drama-backfill.py` 66 of 66 caught. The NBA
+scenario failed on the unchanged script first (NBA stored 0 unread). `probe-client-soccer-reader.mjs` used NBA as its
+example of an unread sport and now uses NHL; its rehearsal is 22 of 22 against this script and the one on main.
+
+Dry run over the real games, play-by-play read through the relay, writes recorded locally and sent nowhere: 534
+regular-season rows and 11 playoff rows with a stored final. 541 of 545 get a value (regular season: min 52, median 57,
+max 74). Left empty: events 401898716, 401901823, 401910021, 401910178. In the dry run every regular row was dated old;
+on real dates 401910178 (2026-12-23) fails the run until 2026-12-31.
+
+## Playoff values (not written)
+Arcs and ids: `outbox/nba-playoff-drama-2026-12-26.json`.
+
+| row | stored now | computed |
+|---|---|---|
+| `nba-ecf-2026-g1` | 44 | 74 |
+| `nba-wcf-2026-g3` | empty | 52 |
+| `nba-ecf-2026-g3` | 52 | 52 |
+| `nba-wcf-2026-g4` | empty | 52 |
+| `nba-ecf-2026-g4` | 44 | 52 |
+| `nba-wcf-2026-g5` | 52 | 52 |
+| `nba-wcf-2026-g6` | 52 | 52 |
+| `nba-wcf-2026-g7` | 52 | empty (the row has no final score) |
+| `nba_finals_2026_g1` | empty | 70 |
+| `nba_finals_2026_g2` | 52 | 70 |
+| `nba_finals_2026_g3` | empty | 70 |
+| `nba_finals_2026_g4` | empty | 70 |
+
+The values stored now came from other games held at the same schedule position (session doc
+`outbox/cc-session-2026-12-26-gio-phase1-and-stored-copies.md`).
+
+## Staged, not verified
+| staged | blocked by | unblocked by | verify |
+|---|---|---|---|
+| NBA reader | not pushed | the push; the next two-hourly run | that run's log holds `[ok] NBA` lines and no NBA game stored as 0 unread |
+| refill of the 534 zeros | a D1 write, after the push | the owner's word | `SELECT SUM(drama_peak=0), SUM(drama_peak>0) FROM regular_season_games WHERE sport='NBA'` reads 0 and above 500 after two runs |
+| playoff values | D1 write and relay writes | the owner's word | `SELECT id, drama_peak FROM postseason_games WHERE sport='NBA'` matches the table above |
+
+The reset: `UPDATE regular_season_games SET drama_peak=NULL, drama_arc=NULL WHERE sport='NBA' AND drama_peak=0`. One run
+takes at most 600 rows and the four empty rows stay listed, so the refill needs two runs. Each run also recomputes night
+stars and jinx for the dates it touched.
+
+## Also seen
+- `POST /archive/drama-by-id` takes no secret; it writes only an empty row.
+- `Grizzlies` v `Hornets` 2026-10-16 (event 401901822): the stored final is 117-98, ESPN's official final 116-98.

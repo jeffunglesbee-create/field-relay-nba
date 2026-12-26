@@ -39,5 +39,10 @@ The record of the stored-copy measurement is `outbox/bsd-stored-copy-2026-12-26.
 The pass takes never-asked matches newest first, 10 an hour, over about 1,760 stored copies, so the match above can be
 several days away.
 
+## Verified after the push (2026-12-26)
+- Drama row fix: `POST /archive/drama {"source_id":"g1","drama_peak":1}` answers `no_row`.
+- Full-time finaliser: the 14:30Z pass stored 9 matches with `FT`, each keeping `incidents.first.json` and
+  `stats.first.json`. `bsd/epl/209689` holds `FT`; its stored shot count went from 25 to 28.
+
 ## Carry-forwards, each needing the owner's word
 - Seven postseason rows hold a `drama_peak` written to the wrong row. Clearing them is a D1 write, after the deploy.

@@ -107,9 +107,10 @@ function dramaScoreLive(st, sport, homeRank, awayRank) {
     else if (risp && outs===2)            sitBonus += isFinalPeriod ? 10 : 6;
     if (balls===3 && strikes===2 && risp) sitBonus += 8;
     if (outs===2 && period>=7)            sitBonus += 5;
-  } else if (sport === 'wnba') {
+  } else if (sport === 'wnba' || sport === 'nba') {
     base = diff===0 ? 1.0 : diff<=3 ? 0.82 : diff<=7 ? 0.52 : diff<=14 ? 0.22 : 0.05;
-    const mins = parseInt(clock) || 0;
+    // ESPN writes a basketball clock as m:ss, and as bare seconds ("34.8") inside the last minute.
+    const mins = clock.includes(':') ? (parseInt(clock) || 0) : 0;
     if (period>4) timeBonus=22;
     else if (period>=3 && mins<2) timeBonus=18;
     else if (period===4) timeBonus=10;
@@ -182,19 +183,26 @@ async function fetchMLBHistoricalStates(espnEventId) {
   }));
 }
 
-async function fetchWNBAHistoricalStates(espnEventId) {
-  const url = `${RELAY}/espn-summary/sports/basketball/wnba/summary?event=${espnEventId}`;
+// The running score ESPN prints on each play is off by a few points in some games, while the points of the scoring
+// plays add up to the official final: NBA 541 of 545 against 530 for the running column, WNBA 241 of 247 for both
+// (measured 2026-12-26). The score at each play is therefore the sum so far.
+async function fetchBasketballHistoricalStates(espnEventId, league) {
+  const url = `${RELAY}/espn-summary/sports/basketball/${league}/summary?event=${espnEventId}`;
   const res = await fetch(url);
-  if (!res.ok) throw new EspnStatusError(`ESPN WNBA ${res.status} for event ${espnEventId} [${servedBy(res)}]`, res.status);
+  if (!res.ok) throw new EspnStatusError(`ESPN ${league.toUpperCase()} ${res.status} for event ${espnEventId} [${servedBy(res)}]`, res.status);
   const data = await res.json();
   const plays = data.plays || [];
   if (plays.length === 0) return [];
-  return plays.map(p => ({
-    homeScore: p.homeScore ?? 0,
-    awayScore: p.awayScore ?? 0,
-    period:    p.period?.number ?? 1,
-    clock:     p.clock?.displayValue || '',
-  }));
+  const homeId = data.header?.competitions?.[0]?.competitors?.find(c => c.homeAway === 'home')?.team?.id;
+  if (!homeId) throw new Error(`ESPN ${league.toUpperCase()} event ${espnEventId}: the summary names no home team`);
+  let homeScore = 0, awayScore = 0;
+  return plays.map(p => {
+    if (p.scoringPlay) {
+      if (p.team?.id === homeId) homeScore += Number(p.scoreValue) || 0;
+      else awayScore += Number(p.scoreValue) || 0;
+    }
+    return { homeScore, awayScore, period: p.period?.number ?? 1, clock: p.clock?.displayValue || '' };
+  });
 }
 
 // === AFL scoreboard — fetched ONCE per run, matched by team+date (not espn_event_id) ===
@@ -307,6 +315,7 @@ function classifySport(sport) {
   const s = sport.toLowerCase();
   if (s === 'mlb') return 'mlb';
   if (s === 'wnba') return 'wnba';
+  if (s === 'nba') return 'nba';
   if (s === 'afl') return 'afl';
   // Five competitions whose names hold none of the substrings below were stored 0 "cannot be scored" by the
   // fall-through to 'other' (628 finals, 2026-08-07 to 2026-12-09). Exact names, as 's === epl' is, so a
@@ -369,7 +378,7 @@ function assertTallyMatches(states, game) {
     throw new TallyMismatchError(`the game's stored final is not readable (home_score=${sh}, away_score=${sa})`);
   }
   if (last.homeScore !== sh || last.awayScore !== sa) {
-    throw new TallyMismatchError(`the key events rebuild ${last.homeScore}-${last.awayScore}, the game's stored final is ${sh}-${sa}`);
+    throw new TallyMismatchError(`the play-by-play events rebuild ${last.homeScore}-${last.awayScore}, the game's stored final is ${sh}-${sa}`);
   }
 }
 
@@ -438,8 +447,10 @@ async function main() {
 
         if (sport === 'mlb') {
           states = await fetchMLBHistoricalStates(game.espn_event_id);
-        } else if (sport === 'wnba') {
-          states = await fetchWNBAHistoricalStates(game.espn_event_id);
+        } else if (sport === 'wnba' || sport === 'nba') {
+          states = await fetchBasketballHistoricalStates(game.espn_event_id, sport);
+          // A value is written once, so the plays have to rebuild the game's own final first.
+          if (states.length > 0) assertTallyMatches(states, game);
         } else if (sport === 'afl') {
           const index = await getAFLScoreboardIndex();
           const key1 = `${resolveAFLTeamKey(game.home)}|${resolveAFLTeamKey(game.away)}|${game.date}`;
@@ -473,6 +484,14 @@ async function main() {
         }
         totalProcessed++;
       } catch (err) {
+        // A basketball game whose plays still do not rebuild its final a week on is not going to. It stays NULL
+        // and is read again, but it no longer turns every scheduled run red.
+        if (err instanceof TallyMismatchError && (sport === 'nba' || sport === 'wnba') && game.date < retryCutoff) {
+          deferred.add(game.id);
+          console.log(`  [unbuildable] ${label}: ${err.message}; more than ${SOCCER_RETRY_DAYS} days old, nothing written, stays NULL`);
+          await sleep(DELAY_MS);
+          continue;
+        }
         console.error(`  [${err instanceof TallyMismatchError ? 'disagree' : 'error'}] ${label}: ${err.message}`);
         if (err instanceof EspnStatusError && ESPN_EVENT_ABSENT.has(err.status)) {
           // ESPN says the event does not exist: the game cannot be scored, which is what 0 means.
