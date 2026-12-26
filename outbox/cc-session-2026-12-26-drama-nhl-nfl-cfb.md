@@ -41,3 +41,12 @@ Lab `scripts/check-drama-backfill.py` 200 of 200; `scripts/mutate-drama-backfill
 4. Run `drama-backfill.yml` four times, or let its schedule do it.
 Verify: `SELECT sport, COUNT(*) FROM regular_season_games WHERE drama_peak IS NULL AND home_score IS NOT NULL GROUP BY sport` returns no NHL, NFL or CFB row.
 (Read 2026-12-26 before any of this: the only empty rows with a score were 4 NBA rows, so the 20-game window is not blocked.)
+
+## Done on the owner's "Yes to all, for all" (2026-12-26); supersedes "nothing has been pushed or written" above
+1. Pushed: relay `e7a214ff0` (deploy run 51998186442, success), app `8c268487`, lab `dd04b1f2`.
+2. `drama_arc` objects converted to the list of scores: 6 rows, not 3 (the app wrote 3 more finals that day before the deploy).
+   6 of 6 read back equal to their samples. Old values: `outbox/drama-arc-objects-before-2026-12-26-second-read.json`.
+3. Zeros emptied: 1,865 (`changes: 1865`), after counts and event-id sums matched the listed ids (college 925, NFL 276, NHL 664).
+   To undo: set `drama_peak = 0` on the ids in `outbox/drama-reset-ids-2026-12-26.json` (their arcs were empty).
+4. Playoff values: 13 of 13 written through `POST /archive/drama-by-id` (each `changes: 1`).
+5. `drama-backfill.yml`: started by hand; result recorded below when the passes finish.
