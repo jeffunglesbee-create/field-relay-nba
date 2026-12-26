@@ -17,6 +17,7 @@ import { writeFinalRecapCheckRecord } from './final-recap-check.js';
 import { briefRowDate, archiveGameDay } from './brief-date.js';
 import { heldRow, keepsEventId } from './archive-event-row.js';
 import { dramaRow } from './drama-row.js';
+import { storedArc } from './drama-arc.js';
 import { soccerTableFact, tableReader } from './soccer-table.js';
 import { chunk as pgChunk, buildPreGameBatchPrompt, parsePreGameBatch, validatePreGameBrief } from './pre-game-batch.js';
 // A closing line captured after kickoff is an in-play price. Prose must not
@@ -13756,12 +13757,13 @@ export default {
                     return new Response(JSON.stringify({ ok: false, error: 'drama_peak must be a number' }),
                         { status: 400, headers: { ...CORS, 'Content-Type': 'application/json' } });
                 }
-                // Accept drama_arc as either a JSON object (most callers) or a
-                // pre-stringified JSON string. Stored as TEXT either way.
-                if (typeof drama_arc !== 'string') {
-                    try { drama_arc = JSON.stringify(drama_arc); }
-                    catch (_) { drama_arc = null; }
+                // src/drama-arc.js: stored as the list of scores, whichever shape the caller sends.
+                const appArc = storedArc(drama_arc);
+                if (appArc.refused) {
+                    return new Response(JSON.stringify({ ok: false, error: appArc.refused, source_id }),
+                        { status: 400, headers: { ...CORS, 'Content-Type': 'application/json' } });
                 }
+                drama_arc = appArc.text;
 
                 // src/drama-row.js: the row is named exactly, by its id or its ESPN event id.
                 let row;
@@ -13892,9 +13894,12 @@ export default {
                     return new Response(JSON.stringify({ ok: false, error: 'drama_peak must be a number' }),
                         { status: 400, headers: { ...CORS, 'Content-Type': 'application/json' } });
                 }
-                if (typeof drama_arc !== 'string') {
-                    try { drama_arc = JSON.stringify(drama_arc); } catch (_) { drama_arc = null; }
+                const runnerArc = storedArc(drama_arc);
+                if (runnerArc.refused) {
+                    return new Response(JSON.stringify({ ok: false, error: runnerArc.refused, id }),
+                        { status: 400, headers: { ...CORS, 'Content-Type': 'application/json' } });
                 }
+                drama_arc = runnerArc.text;
                 try {
                     let result = await env.ARCHIVE_DB.prepare(
                         'UPDATE regular_season_games SET drama_peak = ?, drama_arc = ? WHERE id = ? AND drama_peak IS NULL'

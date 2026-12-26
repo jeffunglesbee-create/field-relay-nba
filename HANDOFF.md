@@ -1,5 +1,13 @@
 # FIELD Relay — HANDOFF
 
+## SESSION — 2026-12-26 (live "ARC MALFORMED" on 3 soccer cards) — one stored shape for drama_arc; NOT PUSHED when written
+
+**Session doc:** outbox/cc-session-2026-12-26-drama-arc-shape.md
+
+- **Cause:** the app wrote an object, the pages read the runner's list.
+- **Built:** `src/drama-arc.js` on both write routes; CONTRACTS.md synced.
+- **Status:** STAGED. Unblocked by the push and deploy, then a 3-row D1 conversion on the owner's word.
+
 ## SESSION — 2026-12-26 (owner: "The backfill should've covered nba") — NBA read by the drama runner; pushed, 534 zeros emptied, playoffs written
 
 **Session doc:** outbox/cc-session-2026-12-26-nba-drama-backfill.md

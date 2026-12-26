@@ -479,3 +479,19 @@ curl -s "https://field-relay-nba.jeffunglesbee.workers.dev/archive/drama-missing
 - *The `limit` expression.* Adjacent, found under "Built 2026-12-17 (2b and 3b)", not changed (Rule 69): `?limit=-3` removes the cap of 20 in SQL. It is a different concern from 2b: its own commit, its own check and a Worker deploy. The consumer census under "Probed before building" found no caller that sends a negative `limit`.
 
 **Still open after this section.** D4 (the owner and counsel); the first listed-sport NULL final through the client's path, with the command above; the `limit` expression; Task 4 (held), read daily by the task of 3b.
+
+---
+
+## Read 2026-12-26: the app and the runner do race (added here, BUILD-ON-A)
+
+D1 `field-archive`, about 17:40Z: **3** client-shaped arcs, the first this CC-CMD has counted. All are soccer finals of
+2026-12-26 that the app wrote before the runner: `EPL` Aston Villa v Leeds (52), `EFL Championship` Bolton v Burnley (73)
+and Sheffield Utd v Boro (70). So the condition it set for the client's role ("if the 45 rows show the two writers
+racing") has now been seen. **The choice stays the owner's and is not made here:** the client stops scoring soccer, or
+it stays a writer.
+
+Found because the object shape is not read by the pages that draw the arc ("ARC MALFORMED" on three field-tonight
+cards, and the laboratory's live-slate render check, run 51980674035). The relay now stores one shape
+(`src/drama-arc.js`, session doc `outbox/cc-session-2026-12-26-drama-arc-shape.md`). **From its deploy, a `drama_arc`
+beginning `{` no longer marks a client write**; the daily read of 3b must not read 0 there as "the app never writes".
+

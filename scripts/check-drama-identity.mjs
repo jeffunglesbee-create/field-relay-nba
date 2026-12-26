@@ -49,7 +49,7 @@ async function cases() {
       .prepare('INSERT INTO regular_season_games (id, sport, date, espn_event_id, created_at, opening_odds) VALUES (?, ?, ?, ?, ?, ?)')
       .run(id, sport, date, event, created, odds);
     const post = async (source_id, drama_peak = 61, over = env) => {
-      const r = await worker.fetch(new Request('https://relay.test/archive/drama', { method: 'POST', body: JSON.stringify({ source_id, drama_peak, drama_arc: '{}' }) }), over, { waitUntil() {} });
+      const r = await worker.fetch(new Request('https://relay.test/archive/drama', { method: 'POST', body: JSON.stringify({ source_id, drama_peak, drama_arc: '[44,61]' }) }), over, { waitUntil() {} });
       return { status: r.status, ...(await r.json()) };
     };
     const written = () => db.prepare('SELECT id, drama_peak FROM postseason_games WHERE drama_peak IS NOT NULL UNION ALL SELECT id, drama_peak FROM regular_season_games WHERE drama_peak IS NOT NULL ORDER BY id').all().map((r) => [r.id, r.drama_peak]);
@@ -108,6 +108,33 @@ async function cases() {
     expect('reason', (await post('nba-ecf-2026-g1', 90)).reason, 'already_scored');
     expect('written', written(), [['nba-ecf-2026-g1', 44]]);
   });
+  // One stored shape (src/drama-arc.js). The app posts an object with `samples`; the runner posts the list.
+  const APP_ARC = { peak: 61, trend: 'steady', samples: [{ s: 44, p: 1 }, { s: 61, p: 2 }] };
+  const send = async (env, path, body) => {
+    const r = await worker.fetch(new Request(`https://relay.test${path}`, { method: 'POST', body: JSON.stringify(body) }), env, { waitUntil() {} });
+    return { status: r.status, ...(await r.json()) };
+  };
+  const arcOf = (db, id) => db.prepare('SELECT drama_arc AS a FROM postseason_games WHERE id = ? UNION ALL SELECT drama_arc FROM regular_season_games WHERE id = ?').get(id, id).a;
+  for (const [route, key] of [['/archive/drama', 'source_id'], ['/archive/drama-by-id', 'id']]) {
+    for (const [what, arc, stored] of [
+      ["the app's object", APP_ARC, '[44,61]'],
+      ["the app's object as a string", JSON.stringify(APP_ARC), '[44,61]'],
+      ["the runner's list", [44, 61], '[44,61]'],
+      ['no arc', null, 'null'],
+    ]) {
+      await row(`${route}: ${what} is stored as ${stored}`, async ({ db, env }) => {
+        expect('ok', (await send(env, route, { [key]: 'nba-ecf-2026-g1', drama_peak: 61, drama_arc: arc })).ok, true);
+        expect('stored', arcOf(db, 'nba-ecf-2026-g1'), stored);
+      });
+    }
+    for (const [what, arc] of [['no samples', { peak: 61 }], ['samples without a score', { samples: [{ p: 1 }] }], ['a broken string', '{"samples":']]) {
+      await row(`${route}: an object with ${what} is refused and the row stays empty`, async ({ env, written }) => {
+        expect('status', (await send(env, route, { [key]: 'nba-ecf-2026-g1', drama_peak: 61, drama_arc: arc })).status, 400);
+        expect('written', written(), []);
+      });
+    }
+  }
+
   await row('a lookup that fails is an error, not a miss', async ({ post }) => {
     const broken = { ARCHIVE_DB: { prepare: () => ({ bind: () => ({ first: async () => { throw new Error('D1 overloaded'); } }) }) } };
     const answer = await post('401999001', 61, broken);
@@ -118,6 +145,11 @@ async function cases() {
 
 // Each break is one change to the route or the lookup; the anchor must be found exactly once or the mutation proves nothing.
 const BREAKS = [
+  ["the app's object is stored as it came", 'src/drama-arc.js', 'return { text: JSON.stringify(scores) };', 'return { text: JSON.stringify(value) };'],
+  ['a string object passes through', 'src/drama-arc.js', "if (!value.trimStart().startsWith('{')) return { text: value };", 'return { text: value };'],
+  ['an object with no scores is stored', 'src/drama-arc.js', 'if (!scores.length || !scores.every(Number.isInteger))', 'if (false)'],
+  ['the app route skips the shape', 'src/index.js', 'const appArc = storedArc(drama_arc);', 'const appArc = { text: typeof drama_arc === "string" ? drama_arc : JSON.stringify(drama_arc) };'],
+  ['the runner route skips the shape', 'src/index.js', 'const runnerArc = storedArc(drama_arc);', 'const runnerArc = { text: typeof drama_arc === "string" ? drama_arc : JSON.stringify(drama_arc) };'],
   ['a row id matches in part', 'src/drama-row.js', 'WHERE id = ?`', "WHERE id LIKE '%' || ? || '%'`"],
   ['an event id matches in part', 'src/drama-row.js', 'WHERE espn_event_id = ? ORDER', "WHERE espn_event_id LIKE '%' || ? || '%' ORDER"],
   ['`espn:` is not read', 'src/drama-row.js', "named.replace(/^espn:/, '')", 'named'],

@@ -1,0 +1,21 @@
+{
+ "table": "regular_season_games",
+ "read": "2026-12-26, before conversion",
+ "rows": [
+  {
+   "id": "EFL Championship_2026-12-26_e401879681",
+   "drama_peak": 70,
+   "drama_arc": "{\"peak\":70,\"peakPeriod\":2,\"peakMinute\":null,\"sustainedMinutes\":0.5,\"trend\":\"escalating\",\"classification\":\"nail-biter\",\"samples\":[{\"s\":52,\"p\":1},{\"s\":52,\"p\":1},{\"s\":44,\"p\":1},{\"s\":44,\"p\":1},{\"s\":44,\"p\":1},{\"s\":52,\"p\":1},{\"s\":44,\"p\":1},{\"s\":44,\"p\":2},{\"s\":44,\"p\":2},{\"s\":44,\"p\":2},{\"s\":54,\"p\":2},{\"s\":54,\"p\":2},{\"s\":70,\"p\":2}]}"
+  },
+  {
+   "id": "EFL Championship_2026-12-26_e401880075",
+   "drama_peak": 73,
+   "drama_arc": "{\"peak\":73,\"peakPeriod\":2,\"peakMinute\":null,\"sustainedMinutes\":1,\"trend\":\"escalating\",\"classification\":\"nail-biter\",\"samples\":[{\"s\":52,\"p\":1},{\"s\":52,\"p\":1},{\"s\":52,\"p\":1},{\"s\":60,\"p\":1},{\"s\":52,\"p\":2},{\"s\":44,\"p\":2},{\"s\":44,\"p\":2},{\"s\":52,\"p\":2},{\"s\":57,\"p\":2},{\"s\":52,\"p\":2},{\"s\":65,\"p\":2},{\"s\":73,\"p\":2}]}"
+  },
+  {
+   "id": "EPL_2026-12-26_e401878737",
+   "drama_peak": 52,
+   "drama_arc": "{\"peak\":52,\"peakPeriod\":1,\"peakMinute\":null,\"sustainedMinutes\":0,\"trend\":\"escalating\",\"classification\":\"sleeper\",\"samples\":[{\"s\":52,\"p\":1},{\"s\":52,\"p\":1},{\"s\":44,\"p\":1},{\"s\":23,\"p\":1},{\"s\":23,\"p\":1},{\"s\":23,\"p\":1},{\"s\":23,\"p\":2},{\"s\":23,\"p\":2},{\"s\":23,\"p\":2},{\"s\":23,\"p\":2},{\"s\":28,\"p\":2},{\"s\":28,\"p\":2},{\"s\":49,\"p\":2},{\"s\":49,\"p\":2}]}"
+  }
+ ]
+}

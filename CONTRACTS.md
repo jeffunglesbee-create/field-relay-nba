@@ -566,26 +566,23 @@ Client rules:
 
 ## drama_arc (D1 column + POST /archive/drama-arc)
 
-Producer: jubilant-bassoon (client computes via buildDramaArc / live drama tracker)
-Consumer: relay POST /archive/drama-arc → stores in regular_season_games.drama_arc (TEXT/JSON)
-Read back via: GET /archive/game → game.drama_arc_parsed (parsed object)
+Producers: jubilant-bassoon (client computes via buildDramaArc / live drama tracker) and the relay's runner
+(`scripts/drama-backfill.mjs`)
+Consumer: relay POST /archive/drama and /archive/drama-by-id → stores in the games tables' drama_arc (TEXT)
+Read back via: GET /archive/game → game.drama_arc_parsed; GET /context/date → games[].drama_arc
+
+Stored and served as ONE shape (2026-12-26): the list of scores, oldest first.
 
 ```
-{
-  peak:             number        // 0-100 peak drama score
-  peakPeriod:       number        // period number when peak occurred
-  peakMinute:       number | null // minutes into game (future use)
-  sustainedMinutes: number        // minutes spent above drama threshold
-  trend:            "escalating" | "declining" | "steady"
-  classification:   string        // from _dramaArcClassify() — e.g. "blowout", "nailbiter"
-  samples:          [{s: number, p: number}]  // up to 10 downsampled (score, period) pairs
-}
+[44, 61, 70]          // whole numbers, 0-100
 ```
 
-POST body: `{ source_id: string, drama_peak: number, drama_arc: object | string }`
-- drama_arc accepted as JSON object or JSON string
-- Relay normalizes to string before D1 write
-- Relay reads back and parses to drama_arc_parsed in /archive/game response
+POST body: `{ source_id: string, drama_peak: number, drama_arc: array | object | string }`
+- a list is stored as it is (the runner)
+- an object is stored as the list of its `samples[].s` (the client posts `{peak, peakPeriod, ..., samples: [{s, p}]}`);
+  its other fields are not stored
+- an object with no whole-number samples is refused with 400 and nothing is written, peak included
+- the same holds for a JSON string of any of these
 
 ---
 
