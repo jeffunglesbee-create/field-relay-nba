@@ -77,8 +77,8 @@ if (!CBBD_KEY) {
   }
 
   if (gameId) {
-    // Try every play-data endpoint shape we know of
-    for (const path of [`/plays?gameId=${gameId}`, `/plays/game/${gameId}`]) {
+    // The correct endpoint is /plays/game/{id} (confirmed 2026-12-15 probe: 464 plays, 200 OK)
+    for (const path of [`/plays/game/${gameId}`, `/plays?gameId=${gameId}`]) {
       const r = await getJson(`https://api.collegebasketballdata.com${path}`, h);
       log(`${path}: status=${r.status} isArray=${Array.isArray(r.json)} len=${Array.isArray(r.json) ? r.json.length : 'n/a'}`);
       if (r.ok && Array.isArray(r.json) && r.json.length > 0) {
@@ -114,15 +114,15 @@ if (!CBBD_KEY) {
       }
     }
 
-    // Also try shooting plays only
-    const shoots = await getJson(`https://api.collegebasketballdata.com/plays?gameId=${gameId}&shootingPlaysOnly=true`, h);
-    log(`/plays?gameId=${gameId}&shootingPlaysOnly=true: status=${shoots.status} len=${Array.isArray(shoots.json) ? shoots.json.length : 'n/a'}`);
+    // Also try shooting plays only (correct endpoint: /plays/game/{id})
+    const shoots = await getJson(`https://api.collegebasketballdata.com/plays/game/${gameId}?shootingPlaysOnly=true`, h);
+    log(`/plays/game/${gameId}?shootingPlaysOnly=true: status=${shoots.status} len=${Array.isArray(shoots.json) ? shoots.json.length : 'n/a'}`);
     if (Array.isArray(shoots.json) && shoots.json.length > 0) {
       const withCoords = shoots.json.filter(p => p.shotInfo?.location);
       log(`  ${withCoords.length} of ${shoots.json.length} shooting plays have coordinates`);
     }
 
-    // Try tournament-specific endpoint
+    // Try tournament-specific endpoint (correct path: /plays/tournament/{name})
     const tourney = await getJson('https://api.collegebasketballdata.com/plays/tournament/NCAA?season=2026&shootingPlaysOnly=true', h);
     log(`/plays/tournament/NCAA?season=2026: status=${tourney.status} len=${Array.isArray(tourney.json) ? tourney.json.length : 'n/a'}`);
   }
