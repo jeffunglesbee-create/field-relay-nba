@@ -316,7 +316,7 @@ The same shape as item 2 of 2026-11-18, on Christmas Day. ESPN event 401909097 i
 
 `/context/date/2026-12-25` serves both. Effect read the same day: field-laboratory `live-check` run 51844659316 failed its brief step, because no card on the page carries the second row's id. The card the page does draw (the first row's) shows the recap. Which writer inserted the second row was not read.
 
-## Built 2026-12-26 (the owner's "Resolve duplicate row"): one row removed, the writer fixed, not yet deployed
+## Built 2026-12-26 (the owner's "Resolve duplicate row"): one row removed, the writer fixed and deployed
 
 **Row removed.** `nba_2026-12-25_e401909097` was deleted from `regular_season_games` (1 change), logged first to `change_log` (source `collision_cleanup`, field `row_deleted`). The full row is in `outbox/duplicate-row-removed-2026-12-26-e401909097.json`. Before the delete `briefs`, `odds_history`, `game_thread_notes` and `change_log` named it 0 times. After: one row for event 401909097, and `/context/date/2026-12-25` serves one. The census afterwards read `rows_total` 8324 and 292 same-slate pair collisions.
 
@@ -338,4 +338,6 @@ References counted are `briefs`, `odds_history` and `game_thread_notes`. Under t
 
 **Not covered, not examined.** A playoff game whose seeded row is in `postseason_games` (GameDO sends no `series_key`). The golf, PGA Tour, EFL Trophy and MLB pairs that share an event id: none has this cause, none was examined.
 
-**Done condition after the deploy (not run: not deployed when this was written).** (1) Two writes to the live route for a disposable event on a date with no real games, `NBA` then `nba`, leave one row, and an NHL pair (ESPN id and nicknames, then a 10-digit id and full names) leaves one row; the test rows are then deleted. This writes to the archive, so it needs the owner's word. (2) Later, a D1 read finds no `nba_` or `nhl_` row created since the deploy. (2) alone would not prove anything: GameDO writes only for games a client is watching, so no new row can also mean no write.
+**Done condition after the deploy.** (1) Two writes to the live route for a disposable event on a date with no real games, `NBA` then `nba`, leave one row, and an NHL pair (ESPN id and nicknames, then a 10-digit id and full names) leaves one row; the test rows are then deleted. This writes to the archive, so it needs the owner's word. (2) Later, a D1 read finds no `nba_` or `nhl_` row created since the deploy. (2) alone would not prove anything: GameDO writes only for games a client is watching, so no new row can also mean no write.
+
+**Result of (1), 2026-12-26 03:55Z** (deploy run 51888684085, date 1999-01-01): met. `NBA` then `nba` left one row (`NBA_1999-01-01_e999000001`); the NHL pair left one row (`NHL_1999-01-01_e999000002`), its ESPN id kept over the 10-digit id. Both test rows deleted. (2) is not read yet.
