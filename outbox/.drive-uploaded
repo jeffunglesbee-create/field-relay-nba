@@ -37,6 +37,7 @@ brief-game-kv-followup-2026-07-15.md
 brief-game-kv-id-convention-2026-07-15.md
 broadcast-chip-durable-fix-2026-07-16.md
 bsd-endgame-capture-generalize-2026-07-14.md
+bsd-stored-copy-2026-12-26.md
 bsd-surface-diff-2026-09-06.md
 bsd-wc26-avgpos-fix-2026-07-15.md
 calibration-trend-recheck-2026-07-16.md
@@ -555,6 +556,7 @@ cc-session-2026-12-24-teamworks-probe.md
 cc-session-2026-12-25-gio-leftovers.md
 cc-session-2026-12-25-laliga-apim-key-refused.md
 cc-session-2026-12-26-archive-one-row.md
+cc-session-2026-12-26-gio-phase1-and-stored-copies.md
 cc-session-analytics-cron-p1.md
 cc-session-analytics-cron-p2.md
 cc-session-analytics-cron-p3.md
@@ -616,6 +618,7 @@ european-qualifying-2026-07-15.md
 fpl-analytics-context-2026-07-15.md
 game-identity-resolver-discovery-2026-07-15.md
 gemini-model-comparison-2026-07-16.md
+gio-phase1-close-2026-12-26.md
 handoff-2026-12-01-efl-odds-keys.md
 hook-cc-cmd-status-live-check-20261207.md
 hook-probe-live-20261207.md
