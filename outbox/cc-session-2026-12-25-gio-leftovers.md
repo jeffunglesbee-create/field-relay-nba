@@ -38,8 +38,9 @@ The cut-off break script left `scripts/watch-odds-daily-vs-vendor.mjs` with one 
 
 ## STAGED: still unread on the deployed relay
 
-- **Staged:** BSD goals and cards with ESPN's scoreboard off; `competitors.*.shootoutScore`.
-- **Blocked by:** no finished match in the check's window; no shootout in a competition the relay covers.
+- **Staged:** BSD goals and cards with ESPN's scoreboard off.
+- **Read 2026-12-26, no longer staged:** `competitors.*.shootoutScore`, on two past MLS playoff matches through the deployed `/v2/gio`: event 401933721 (2026-11-28) 3 and 5, event 401933555 (2026-11-19) 2 and 4, each equal to ESPN's scoreboard; goals served 4 for a 2-2 match and 2 for a 1-1 match, so no shootout kick is among them.
+- **Blocked by:** no finished match in the check's window.
 - **Unblocked when:** matches of 12-26 are finished.
 - **Verify:** dispatch `v2-gio-soccer-live-verify.yml` on 12-27 or later.
 

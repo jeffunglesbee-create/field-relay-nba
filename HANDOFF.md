@@ -36,7 +36,7 @@
 
 - **Built:** `leaders[].label`, `scoring.yellowCards`, `competitors.*.shootoutScore`; goals and cards from BSD when ESPN's scoreboard gives none.
 - **Contract:** CONTRACTS.md (client copy identical).
-- **Status:** deployed (run 51807000530). Labels and yellow cards read live; BSD goals with ESPN off and shootout totals still unread (no finished match in the live check's window; re-dispatch on 12-27).
+- **Status:** deployed (run 51807000530). Labels and yellow cards read live; BSD goals with ESPN off still unread (no finished match in the live check's window; re-dispatch on 12-27). Shootout totals read 2026-12-26 on two past MLS playoff matches, equal to ESPN.
 - **Fetch times:** `provenance.groups.<group>.fetchedAt` on six groups, deployed (run 51817273704) and read live. The extra scoreboard read reuses the slate's cache (read in the relay).
 
 ## SESSION — 2026-12-24 (owner: "After the live check, start the baseball statistics") — baseball team figures in /v2/gio, basics first and advanced marked
