@@ -91,3 +91,16 @@ Conference match ("untracked league"), and anything keyed by the `conference` sl
 slug's id, and runs a live Conference match through the real capture function (14 assertions; 3 of them red on the old source); the mutation harness gained three mutants
 (20 of 20 caught); `.github/workflows/bsd-uefa-probe.yml` printed the old map as a fact and now prints the new one; the hard-coded copy in
 `scripts/soccer-player-crosscheck.js` is corrected. Session doc: `outbox/cc-session-2026-12-05-bsd-conference-league-id.md`.
+
+## Addendum 2026-12-26 — the stored copy stops before full time (BUILD-ON-A)
+
+This CC-CMD's own status and rulings are unchanged. The captures it describes run while a match is in play and skip a finished one, so the copy
+left in the store is the last one taken during play. Measured 2026-12-26 (`outbox/bsd-stored-copy-2026-12-26.md`): 153 of 160 sampled matches
+have no full-time marker, and 22 of 29 compared hold fewer shots than BSD serves now.
+
+**Fix (built, not deployed):** `src/bsd-finalize.js` re-reads a finished match once and stores the full-time copy, keeping the in-play one beside
+it. `scripts/check-bsd-finalize.mjs` (13 cases, 11 breaks) is in `deploy.yml` and `guards.yml`.
+
+**Done when:** `GET /bsd/r2/read?key=bsd/epl/209689/incidents.json` holds a period `FT`, `.../stats.json` holds 28 shots, and
+`.../stats.inplay.json` holds the 25 stored on 2026-12-21.
+

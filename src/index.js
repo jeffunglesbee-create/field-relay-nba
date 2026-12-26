@@ -227,6 +227,7 @@ import { enqueueYesterdayRecaps } from './yesterday-recap.js';
 import { recapCandidatesFromArchive } from './yesterday-recap.js';
 import { nbaGameBriefRules } from './game-brief-rules.js';
 import { livePlaysFrom } from './nfl-live-plays.js';
+import { finalizeBsdCaptures } from './bsd-finalize.js';
 
 // ── relayOperation() — field-relay-nba's analog of jubilant-bassoon's
 // fieldOperation() (CC-CMD-2026-07-12-relay-operation-primitive) ───────────
@@ -10501,6 +10502,12 @@ export default {
         // Game thread note cleanup — runs at :30 every hour, isolated from
         // journalism/KV/handleCron. Deletes rows past their expires_at.
         if (event.cron === '30 * * * *') {
+            // Stored BSD matches are captured while still in play; this stores the full-time copy (src/bsd-finalize.js).
+            if (env.FIELD_DATA && env.BSD_API_TOKEN) {
+                ctx.waitUntil(finalizeBsdCaptures({ bucket: env.FIELD_DATA, token: env.BSD_API_TOKEN })
+                    .then(r => console.log('[BSD-FINALIZE]', JSON.stringify(r)))
+                    .catch(e => console.error('[BSD-FINALIZE]', e.message)));
+            }
             ctx.waitUntil((async () => {
                 try {
                     const result = await env.ARCHIVE_DB.prepare(

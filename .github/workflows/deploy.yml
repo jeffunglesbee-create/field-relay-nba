@@ -791,6 +791,12 @@ jobs:
         if: always()
         run: node scripts/check-drama-identity.mjs && node scripts/check-drama-identity.mjs --mutate
 
+      # scripts/check-bsd-finalize.mjs: a stored BSD match captured in play is replaced by the full-time copy once the match is
+      # over, the first capture kept beside it (outbox/bsd-stored-copy-2026-12-26.md). Offline: in-memory R2, stand-in BSD.
+      - name: Stored BSD matches are finalised after full time, and the check can fail
+        if: always()
+        run: node scripts/check-bsd-finalize.mjs && node scripts/check-bsd-finalize.mjs --mutate
+
       # docs/CC-CMD-2026-12-14-v2-gio-route.md, section 5, and docs/CC-CMD-2026-10-19-guards-only-src-readers.md, TASK 1: the copy of
       # the guards.yml step of 8d98e568, added on the owner's "yes" of 2026-12-15. guards.yml ignores src/**, so a push that touches only
       # src/ started a deploy without this check (c2d119e2: Deploy RELAY Worker ran, Repo guards did not). scripts/check-gio-v1.mjs asks
