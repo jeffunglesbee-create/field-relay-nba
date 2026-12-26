@@ -15,7 +15,7 @@ import { writePromptRecord, readPromptRecords } from './prompt-record.js';
 import { writeLiveCheckRecord, readLiveCheckRecords } from './live-refusal.js';
 import { writeFinalRecapCheckRecord } from './final-recap-check.js';
 import { briefRowDate, archiveGameDay } from './brief-date.js';
-import { heldRow } from './archive-event-row.js';
+import { heldRow, keepsEventId } from './archive-event-row.js';
 import { soccerTableFact, tableReader } from './soccer-table.js';
 import { chunk as pgChunk, buildPreGameBatchPrompt, parsePreGameBatch, validatePreGameBrief } from './pre-game-batch.js';
 // A closing line captured after kickoff is an in-play price. Prose must not
@@ -14385,7 +14385,7 @@ export default {
                     // One event, one row (src/archive-event-row.js): a second caller that spells the sport another way
                     // writes to the row the event already has, and that row keeps its own team names.
                     const held = !series_key && isEspnEventId(source_id)
-                        ? await heldRow(env.ARCHIVE_DB, { eventId: source_id, sport, date })
+                        ? await heldRow(env.ARCHIVE_DB, { eventId: source_id, sport, date, home, away })
                         : null;
                     const moved = held != null && held.id !== id;
                     if (moved) id = held.id;
@@ -14464,7 +14464,7 @@ export default {
                             home_score ?? null, away_score ?? null,
                             venue || null, streams || null,
                             note || null, crew || null,
-                            source_id ? String(source_id) : null,
+                            moved && keepsEventId(held, source_id) ? null : source_id ? String(source_id) : null,
                             went_to_ot ?? null,
                             start_time || null,
                             home_score ?? null,

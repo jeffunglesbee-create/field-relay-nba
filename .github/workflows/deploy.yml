@@ -778,7 +778,8 @@ jobs:
 
       # scripts/check-archive-event-row.mjs: POST /archive/game writes one row per event. GameDO sends `nba` where the seed sends
       # `NBA`, and the route built the id from the string as sent, so one game got two rows (docs/CC-CMD-2026-09-13-archive-duplicate-rows.md,
-      # 2026-12-26). It runs the whole Worker offline on a node:sqlite table; --mutate breaks the lookup or the route eight ways.
+      # 2026-12-26). NHL rows are found by date and both clubs, because GameDO posts league ids. It runs the whole Worker offline
+      # on a node:sqlite table; --mutate breaks the lookup or the route twelve ways.
       - name: POST /archive/game writes one row per event, and the check can fail
         if: always()
         run: node scripts/check-archive-event-row.mjs && node scripts/check-archive-event-row.mjs --mutate

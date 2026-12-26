@@ -111,6 +111,34 @@ async function cases() {
     await post({ ...done, sport: 'nhl', league: 'NHL' });
     expect('rows', rows().length, 2);
   });
+  // NHL: GameDO knows a game by the league's 10-digit id and the full team names; the seed by the ESPN id and nicknames.
+  const nhlSeed = { sport: 'NHL', league: 'NHL', date: '2026-11-21', home: 'Hurricanes', away: 'Oilers', start_time: '2026-11-21T18:00Z', source_id: '401892754' };
+  const nhlDone = { sport: 'nhl', league: 'NHL', date: '2026-11-21', home: 'Carolina Hurricanes', away: 'Edmonton Oilers', home_score: 7, away_score: 4, source_id: '2026020359' };
+  await row('NHL, GameDO after the seed: one row, the ESPN id and the seeded names kept', async ({ post, rows }) => {
+    await post(nhlSeed);
+    await post(nhlDone);
+    expect('rows', rows().map((r) => [r.id, r.espn_event_id, r.home, r.home_score]), [['NHL_2026-11-21_e401892754', '401892754', 'Hurricanes', 7]]);
+  });
+  await row('NHL, GameDO first then the seed: one row, and it takes the ESPN id', async ({ post, rows }) => {
+    await post(nhlDone);
+    await post(nhlSeed);
+    expect('rows', rows().map((r) => [r.espn_event_id, r.home_score, r.start_time]), [['401892754', 7, '2026-11-21T18:00Z']]);
+  });
+  await row('NHL, one club in common is not the same game', async ({ post, rows }) => {
+    await post({ ...nhlSeed, home: 'Islanders', away: 'Devils' });
+    await post({ ...nhlDone, home: 'New York Rangers', away: 'New Jersey Devils' });
+    expect('rows', rows().length, 2);
+  });
+  await row('NHL, the same clubs on the next day keep their own row', async ({ post, rows }) => {
+    await post(nhlSeed);
+    await post({ ...nhlDone, date: '2026-11-22' });
+    expect('rows', rows().length, 2);
+  });
+  await row('another sport with the same team names on the same day is not written to the NHL row', async ({ post, rows }) => {
+    await post({ ...nhlSeed, home: 'Rangers', away: 'Kings' });
+    await post({ ...nhlDone, sport: 'MLB', league: 'MLB', home: 'Texas Rangers', away: 'Los Angeles Kings', source_id: '401000009' });
+    expect('rows', rows().map((r) => r.home_score).sort(), [7, null]);
+  });
   await row('two events, same teams, same day (a doubleheader) stay two rows', async ({ post, rows }) => {
     const game = { sport: 'MLB', date: '2026-09-04', home: 'Guardians', away: 'Tigers' };
     await post({ ...game, source_id: '401000001' });
@@ -144,6 +172,10 @@ const BREAKS = [
   ['any date matches', 'src/archive-event-row.js', 'AND date = ?', 'AND (date = ? OR 1)'],
   ['any sport matches', 'src/archive-event-row.js', 'AND upper(sport) = upper(?)', 'AND (upper(sport) = upper(?) OR 1)'],
   ['odds no longer decide between two rows', 'src/archive-event-row.js', '(opening_odds IS NOT NULL OR closing_odds IS NOT NULL) DESC,', ''],
+  ['NHL is not matched by its teams', 'src/archive-event-row.js', "String(sport).toUpperCase() !== 'NHL'", 'true'],
+  ['another sport is matched against NHL rows', 'src/archive-event-row.js', "if (byEvent || String(sport).toUpperCase() !== 'NHL') return byEvent;", 'if (byEvent) return byEvent;'],
+  ['the league id overwrites the ESPN id', 'src/index.js', 'moved && keepsEventId(held, source_id) ? null :', ''],
+  ['one club in common is enough', 'src/archive-event-row.js', 'sameClub(r.home, home) && sameClub(r.away, away)', 'sameClub(r.home, home) || sameClub(r.away, away)'],
   ['the found row takes the caller\'s names', 'src/index.js', 'moved && held.home != null ? null : home || null', 'home || null'],
   ['a caller can no longer refresh its own names', 'src/index.js', 'const moved = held != null && held.id !== id;', 'const moved = held != null;'],
   ['a series write is redirected too', 'src/index.js', 'const held = !series_key && isEspnEventId(source_id)', 'const held = isEspnEventId(source_id)'],
