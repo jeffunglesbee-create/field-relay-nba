@@ -84,4 +84,4 @@ healthy state for both endpoints.
 
 ## Addendum 2026-12-25 — the first real incident
 
-The check did what it was built for. On 2026-12-22 `apim.laliga.com` began answering 401 to the relay's key (last OK reading 2026-12-21 21:33Z, first red reading 2026-12-22 19:51Z), and the check has been red on every scheduled run since. The cause, the fix and its gates are in `docs/CC-CMD-2026-12-25-laliga-apim-key-refused.md`. The ruling above stands: the check detects and records, it does not remediate.
+The check did what it was built for. On 2026-12-22 `apim.laliga.com` began answering 401 to the relay's key (last OK reading 2026-12-21 21:33Z, first red reading 2026-12-22 19:51Z), and the check has been red on every scheduled run since. The cause, the fix and its gates are in `docs/CC-CMD-2026-12-25-laliga-apim-key-refused.md`. The ruling above stands: the check detects and records, it does not remediate. The remedy was a separate act on the owner's word on 2026-12-26 (the key was replaced and deployed); the check then read both dependencies healthy (run 51875548291), and its scheduled readings are the proof still to come.

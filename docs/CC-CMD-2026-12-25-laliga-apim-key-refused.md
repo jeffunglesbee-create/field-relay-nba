@@ -4,8 +4,8 @@
 **Repo:** field-relay-nba (Task 4 is in jubilant-bassoon and is the owner's call)
 **Branch:** main — commit directly, no feature branch, no PR
 **Type:** B (correctness) — an upstream refuses our credential; detection worked, the remedy is a production change
-**Status:** OPEN — the cause is measured (client run 51853052371, dispatched on the owner's "Yes" of 2026-12-25). Task 1 waits on the owner's word because it changes a production credential and deploys. Nothing in `src/`, no secret and no deploy has been touched.
-Session doc: `outbox/cc-session-2026-12-25-laliga-apim-key-refused.md`. Evidence: `outbox/laliga-apim-probe-read-2026-12-25.log`.
+**Status:** PARTIAL — Tasks 1, 2 and 4 are done and read live on the owner's "Yes, do both" (2026-12-25): the key is swapped (commit `5f669fb`), the deploy ran (run 51871149799), the health check read `laliga-apim` healthy (run 51875548291) and the client probe's push landed (run 51867398293). Task 3 was not needed. What remains is time-gated, not deferred: done-condition items 2 and 3 wait for the next scheduled run of the health check and the dead-crons watch after it (the Readings paragraph says when and with what command).
+Session doc: `outbox/cc-session-2026-12-25-laliga-apim-key-refused.md`. Evidence: `outbox/laliga-apim-probe-read-2026-12-25.log` (the cause) and `outbox/laliga-apim-fix-read-2026-12-26.log` (the fix).
 
 **Rule 47:** untouched. The route is a pass-through of LaLiga's own standings; the change is one credential constant.
 
@@ -39,7 +39,7 @@ Session doc: `outbox/cc-session-2026-12-25-laliga-apim-key-refused.md`. Evidence
 
 ## Tasks
 
-**Task 1 — put the working key in the constant (waits on the owner's word).**
+**Task 1 — put the working key in the constant (DONE 2026-12-26 on the owner's "Yes, do both"; see Result).**
 - Source of the value: the `subscription-key=` parameter of the 200 `clasificacion` response in the job log of client run 51853052371 (job 160310182257). Extract it into a shell variable, check that its sha256 starts with `b154026d`, and never print it. If the log has expired (GitHub keeps 90 days), the probe is dispatched once more, with the owner's word.
 - Change: the value of `LALIGA_APIM_KEY_FALLBACK` in `src/index.js` (the constant above `_laligaApimKey`) and a one-line dated comment. Nothing else.
 - Callers (Rule 13, read 2026-12-25): `_laligaApimKey` is called only by `_laligaApimHeaders`, which is called only by the `/laliga-apim/clasificacion` handler. The health check and the client's route verifier read the route, not the constant.
@@ -51,19 +51,40 @@ Session doc: `outbox/cc-session-2026-12-25-laliga-apim-key-refused.md`. Evidence
   `node -e 'const d=JSON.parse(require("fs").readFileSync("outbox/undocumented-api-health-check-latest.json","utf8")); const r=d.results.find(x=>x.name==="laliga-apim"); console.assert(r.healthy===true&&r.available===true&&r.hasExpectedShape===true, JSON.stringify({healthy:r.healthy,available:r.available,upstreamStatus:r.upstreamStatus,hasExpectedShape:r.hasExpectedShape})); console.log("laliga-apim healthy:", r.healthy)'`
 - Pass is `laliga-apim healthy: true` with no assertion message. `hasExpectedShape` false with `available` true means LaLiga changed the response shape too; stop there and write it up, do not adapt the client in this document.
 
-**Task 3 — only if Task 2 still shows `upstreamStatus: 401` (the owner's word first).** That reading means a `LALIGA_APIM_KEY` secret shadows the constant. Replace or delete the secret from a runner that holds the deploy token, then repeat Task 2. A secret is a production credential; it is not touched without the owner's word.
+**Task 3 — only if Task 2 still shows `upstreamStatus: 401` (the owner's word first). NOT NEEDED: Task 2 read healthy; see Result.** That reading means a `LALIGA_APIM_KEY` secret shadows the constant. Replace or delete the secret from a runner that holds the deploy token, then repeat Task 2. A secret is a production credential; it is not touched without the owner's word.
 
-**Task 4 — the client probe's own defects (jubilant-bassoon, the owner's call; nothing changed).**
+**Task 4 — the client probe's own defects (jubilant-bassoon). The install flag is DONE 2026-12-26 on the owner's "Yes, do both"; the extraction defects and the 33 other workflows stay the owner's call, see Result.**
 - *Its Push result step cannot land its artifact.* `npm ci` runs the client's `prepare` script (`git config core.hooksPath scripts`), which installs `scripts/pre-push` in CI, and that hook (added 2026-12-08, `bb7540ca`) refuses any push with no sibling `field-relay-nba` checkout. The workflow last ran on 2026-08-02, before the hook, so this is the first run that met it. Result: the run's commit `8f2df57` never reached `main`; the result file there still reads 2026-08-02.
 - *How far it reaches (measured, 55 of 55 client workflows that match `npm ci|npm install` and `git push`):* 22 have a newest run since the hook, 18 of them succeeded and 4 failed; only this workflow failed at its push step (the other three failed at their own probe or check steps). 33 have not run since the hook and are untested, so nothing is claimed about them.
 - *Options:* `npm ci --ignore-scripts` in this workflow (the hooks are then never installed in CI; Playwright's browser install is its own step), or a stated bypass on the push. The least disruptive is the first, one workflow, one flag.
 - *Its extraction is unreliable:* the first 32-hex string in `__NEXT_DATA__` is not the key, and the captured headers are the last response's. The site's key is the `subscription-key` parameter of its own 200 call.
+
+## Result (2026-12-26 UTC, on the owner's "Yes, do both")
+
+| task | what was done | artifact |
+|---|---|---|
+| 1 | `LALIGA_APIM_KEY_FALLBACK` holds the key the site's own call used. The value was read from the job log of client run 51853052371, asserted to be one distinct value with sha256 prefix `b154026d` before the write, and never printed. One line of `src/index.js` changed (the line count is unchanged), with a trailing dated comment | commit `5f669fb`. Gate sweep run 51866893843 on the scratch branch `sweep/laliga-key`: 184 of 184 local steps passed, 0 failed; 54 of deploy.yml's 238 steps need a secret or run after the deploy. Deploy run 51871149799 on `main`: success, deploy job 226 steps and verify job 19 steps, 0 failed in either; version `188672a0-4b51-4a86-8e6e-2f0fb13858fe` |
+| 2 | the health check dispatched once on `main` at 01:10:04Z, after the deploy | run 51875548291, success; its result commit is `41e3779`; the reading stamped 2026-12-26T01:10:24Z has `laliga-apim` at httpStatus 200, available true, upstreamStatus null, hasExpectedShape true, healthy true, and the assertion printed `laliga-apim healthy: true` with no assertion message (exit 0) |
+| 3 | not needed | the same reading: a Worker secret holding the refused key would have kept the answer at 401 |
+| 4 | the install flag only: `npm ci --ignore-scripts` in `laliga-apim-verify-probe.yml` | client commit `b3d2836`; run 51867398293 (a second, read-only dispatch of the probe, made to show the push lands): every step success, `b3d2836..13c37da main -> main`; client records `5490a5f` |
+
+`outbox/laliga-apim-fix-read-2026-12-26.log` holds the commands and their output, with every key masked.
+
+What the readings do not decide:
+- Whether LaLiga rotated its key or revoked one of two: only today's state was measured.
+- The probe's result file holds the keys it saw, as it was written to do (three key-shaped strings, in `subscriptionKeyInNextData`, in `realClasificacionRequestHeaders` and in a URL of `allApimRequestsSeen`; the first is not a key). The extraction is unchanged here.
+- 33 other client workflows match both `npm ci|npm install` and `git push` and have no run since the hook was added; with the root `prepare` script unguarded, each would stop at its own push when next run. One guard in `prepare` for CI would cover them. It is the owner's call: asked in chat on 2026-12-26, not done.
 
 ## Done condition (a probe output, not "deployed")
 
 1. Task 2's assertion prints `laliga-apim healthy: true` with no assertion message, and the same reading is committed in `outbox/undocumented-api-health-check-latest.json`.
 2. The newest scheduled run of `Undocumented API Health Check` concludes `success` (it runs daily, `0 13 * * *`, and has started 4 to 9 hours late; late is not dead).
 3. The `silently-dead-crons` run after that prints `NEW, not in the baseline  : 0`, with `undocumented-api-health-check.yml` absent from `FAILING 3 CONSECUTIVE RUNS`.
+
+Readings so far (2026-12-26): item 1 is met (section 4 of `outbox/laliga-apim-fix-read-2026-12-26.log`). Items 2 and 3 wait for events, not for work. The health check's scheduled run for 2026-12-26 is set for 13:00Z and has started 4 to 9 hours late; the dead-crons watch runs at 18:40Z each day, so the watch of 2026-12-26 may still read red and the watch of 2026-12-27 should read clean. Verify, read-only:
+- `gh api "repos/jeffunglesbee-create/field-relay-nba/actions/workflows/undocumented-api-health-check.yml/runs?event=schedule&per_page=1" --jq '.workflow_runs[0] | [.conclusion, .created_at] | @tsv'` prints `success` and a `created_at` on or after 2026-12-26T13:00:00Z.
+- The newest `silently-dead-crons` run created after that prints `NEW, not in the baseline  : 0` and does not list `undocumented-api-health-check.yml` under `FAILING 3 CONSECUTIVE RUNS`.
+Two check-ins of this session read them (2026-12-26 23:30Z and 2026-12-27 19:30Z); when both hold, this document's status becomes CLOSED.
 
 ## Explicitly not in scope
 
@@ -73,4 +94,4 @@ Session doc: `outbox/cc-session-2026-12-25-laliga-apim-key-refused.md`. Evidence
 
 ## Outbox
 
-`outbox/cc-session-2026-12-25-laliga-apim-key-refused.md` (filed). At close: the commit hash of Task 1, the deploy run id, the Task 2 output, the three done-condition readings.
+`outbox/cc-session-2026-12-25-laliga-apim-key-refused.md` (Part 2 records the fix) and `outbox/laliga-apim-fix-read-2026-12-26.log`. Manifest of the fix: commit `5f669fb`, gate sweep run 51866893843, deploy run 51871149799, health-check run 51875548291 with the Task 2 output `laliga-apim healthy: true`, client commits `b3d2836` and `5490a5f`. Still to read at close: done-condition items 2 and 3.

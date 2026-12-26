@@ -1,13 +1,15 @@
 # FIELD Relay — HANDOFF
 
-## SESSION — 2026-12-25 (the daily read, then the owner's "Yes") — LaLiga refuses the relay's apim key and `/laliga-apim/clasificacion` answers 401. FILED, the fix waits on the owner's word
+## SESSION — 2026-12-25 (the daily read, then the owner's "Yes" and "Yes, do both") — LaLiga refused the relay's apim key; the key is replaced and deployed and `/laliga-apim/clasificacion` reads healthy. PARTIAL: two scheduled readings to come
 
 **Session doc:** outbox/cc-session-2026-12-25-laliga-apim-key-refused.md
 
-- **Found:** `silently-dead-crons` is red (run 51830745521) on `undocumented-api-health-check.yml`, red on every scheduled run since 2026-12-22. The check works: LaLiga answers the relay's key with 401. Client run 51853052371 (the owner's "Yes"): the old key gets 401 inside the real laliga.com page and the site's own call with another key gets 200 (fingerprints `299dd36b` refused, `b154026d` accepted).
-- **Changed:** nothing in `src/`, no secret, no deploy. `docs/CC-CMD-2026-12-25-laliga-apim-key-refused.md` is OPEN: Task 1 (put the working key in the constant) and Task 2 (prove it with the health check) wait on the owner's word.
-- **Also found:** the client probe's own push step is refused by the client's pre-push hook, so its result is only in the job log (Task 4 of the CC-CMD, the owner's call).
-- **Until it is fixed:** the dead-crons watch stays red at every daily run; that is this item, not a new one.
+- **Found:** `silently-dead-crons` was red (run 51830745521) on `undocumented-api-health-check.yml`, red on every scheduled run since 2026-12-22. LaLiga answered the relay's key with 401. Client run 51853052371 (the owner's "Yes"): the old key got 401 inside the real laliga.com page and the site's own call with another key got 200 (fingerprints `299dd36b` refused, `b154026d` accepted).
+- **Changed (the owner's "Yes, do both"):** `5f669fb` replaces `LALIGA_APIM_KEY_FALLBACK`, one line of `src/index.js`. Gate sweep run 51866893843: 184 of 184 local steps. Deploy run 51871149799: success, version `188672a0`. No secret was touched, and none shadows the constant. **VERIFIED live:** the health check dispatched once (run 51875548291) read `laliga-apim` healthy, and the assertion of Task 2 printed `laliga-apim healthy: true` (evidence `outbox/laliga-apim-fix-read-2026-12-26.log`).
+- **Client:** `b3d2836` makes the probe workflow install with `--ignore-scripts`; run 51867398293 landed its result commit `13c37da` (client records `5490a5f`, `outbox/cc-session-2026-12-25-laliga-probe-install-step.md`).
+- **Still to read, time-gated:** done-condition items 2 and 3 of `docs/CC-CMD-2026-12-25-laliga-apim-key-refused.md`: the next scheduled health-check run succeeds, then a dead-crons watch run prints NEW 0 (commands in the CC-CMD). The 2026-12-26 18:40Z watch may still read red; the 2026-12-27 one should be clean. Check-ins are set for 2026-12-26 23:30Z and 2026-12-27 19:30Z.
+- **Owner's call, open:** 33 other client workflows run `npm ci` and push with the `prepare` script unguarded; one guard in `prepare` for CI would cover them (Task 4 of the CC-CMD).
+- **Left behind:** the scratch branch `sweep/laliga-key` (a delete from the sandbox is refused; delete it in the GitHub branch list, with `sweep/trigger-check`).
 
 ## SESSION CLOSE-OUT — 2026-12-25 (the owner's "build the runner", then "Yes") — a gate sweep that runs on a runner. BUILT AND COMMITTED; touches no `src/`, so no deploy
 

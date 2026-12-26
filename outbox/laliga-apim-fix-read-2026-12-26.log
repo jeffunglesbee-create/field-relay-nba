@@ -1,0 +1,92 @@
+# LaLiga apim key swap: what was read, 2026-12-26 (UTC)
+# Every 32-hex string is masked as <hex32>; keys are shown only as the first 8 hex of their sha256.
+# Written by the session of docs/CC-CMD-2026-12-25-laliga-apim-key-refused.md on the owner's "Yes, do both".
+
+## 1. The change (commit 5f669fb, one line of src/index.js)
+$ git show --stat --format="%h %an %s" 5f669fb
+5f669fb FIELD CI <claude@field.dev> fix: the relay sends the LaLiga apim key the site's own call uses today
+
+ src/index.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git show -U0 5f669fb -- src/index.js   (the key masked)
+-const LALIGA_APIM_KEY_FALLBACK = '<hex32>';
++const LALIGA_APIM_KEY_FALLBACK = '<hex32>'; // replaced 2026-12-25: LaLiga refused the previous key from 2026-12-22 (CC-CMD-2026-12-25-laliga-apim-key-refused)
+$ fingerprints of the key literals in src/index.js now (sha256 prefix, count)
+old key 299dd36b: 0 | new key b154026d: 1
+
+## 2. Gate sweep on a runner (scratch branch sweep/laliga-key, so main was untouched)
+$ gh api repos/jeffunglesbee-create/field-relay-nba/actions/runs/51866893843
+run 51866893843 Gate sweep (runner) head 5f669fb5 branch sweep/laliga-key completed/success started 2026-12-25T23:52:01Z updated 2026-12-26T00:30:09Z
+$ the sweep step's own summary lines (from the job log)
+swept commit: 5f669fb5 (the full SHA is shortened to its first 8 hex)
+CHECKOUT full history, 9883 commits
+LOCAL ran 184 of 184: passed 184, FAILED 0, advisory-failed 0 (continue-on-error), timed out 0, not selected 0, not reached 0
+RUNNER-ONLY 54 step(s): not run here, and the runner's result was not asked for (--runner)
+VERDICT PASS (every local step passed; runner-only steps are not part of this verdict)
+
+## 3. Deploy run on main (the push of 5f669fb)
+$ gh api repos/jeffunglesbee-create/field-relay-nba/actions/runs/51871149799
+run 51871149799 Deploy RELAY Worker head 5f669fb5 branch main event push completed/success started 2026-12-26T00:30:41Z updated 2026-12-26T01:09:30Z
+$ jobs
+deploy: success, 226 steps, 0 failed, 0 skipped
+verify: success, 19 steps, 0 failed, 0 skipped
+$ the steps that deploy and confirm
+190 success Deploy to Cloudflare Workers
+191 success Deploy gate — confirm relay is live + catch silent build failures
+224 success the routes this deploy touched still answer
+$ the deploy step log: version line
+Deployed field-relay-nba triggers (1.18 sec)
+Current Version ID: 188672a0-4b51-4a86-8e6e-2f0fb13858fe
+
+## 4. The health check, once, after the deploy, and the Task 2 assertion
+$ gh api repos/jeffunglesbee-create/field-relay-nba/actions/runs/51875548291
+run 51875548291 Undocumented API Health Check event workflow_dispatch head 8bb63831 completed/success started 2026-12-26T01:10:05Z updated 2026-12-26T01:10:30Z
+1 success Set up job
+2 success Run actions/checkout@v4
+3 success Run actions/setup-node@v4
+4 success Run health check
+5 success Commit result
+6 success Print result
+7 success Fail job if any dependency unhealthy
+$ git log -1 --format="%h %an %ad %s" -- outbox/undocumented-api-health-check-latest.json
+41e3779 Undocumented-API-Health-Check 2026-12-26T01:10:24+00:00 undocumented-api health check result <skip directive>
+$ node -e (the assertion of Task 2, verbatim); silence from console.assert is a pass
+laliga-apim healthy: true
+assertion exit code: 0
+$ the reading itself (the fields of both dependencies)
+timestamp 2026-12-26T01:10:24.265Z
+{"name":"laliga-apim","httpStatus":200,"available":true,"upstreamStatus":null,"hasExpectedShape":true,"healthy":true}
+{"name":"bundesliga-bapi","healthy":true}
+incidentWritten false
+
+## 5. Client: the install flag, and the run that landed its own push
+$ gh api repos/jeffunglesbee-create/jubilant-bassoon/actions/runs/51867398293
+run 51867398293 LaLiga Apim Verify Probe event workflow_dispatch head b3d28365 completed/success started 2026-12-25T23:56:39Z updated 2026-12-25T23:58:21Z
+1 success Set up job
+2 success Run actions/checkout@v4
+3 success Run actions/setup-node@v4
+4 success Install dependencies
+5 success Install Playwright browsers
+6 success Run LaLiga apim verification
+7 success Push result
+8 success Print result
+$ the Push result log lines of that run
+[36;1m  || { echo "FAIL: push did not land after retries"; exit 1; }[0m
+   b3d2836..13c37da  main -> main
+$ the result commit and the fields of the result file that hold a 32-hex string (path -> sha256 prefix; values not printed)
+13c37da LaLiga-Apim-Verify-Probe 2026-12-25T23:58:15+00:00 laliga-apim-verify result <skip directive>
+subscriptionKeyInNextData -> 8d142746
+realClasificacionRequestHeaders.ocp-apim-subscription-key -> 299dd36b
+allApimRequestsSeen[0].url -> b154026d
+timestamp 2026-12-25T23:58:08.382Z, confirmedKeyStillWorks false, confirmedShapeStatus 401
+
+## 6. Premises, each refuted or confirmed by one command (Rule 100)
+- "a Worker secret LALIGA_APIM_KEY holding the refused key shadows the constant": REFUTED by section 4, httpStatus 200 and available true after the deploy.
+- "the working key can be read from the job log without printing it": CONFIRMED, the script asserted one distinct subscription-key value with fingerprint b154026d before it wrote anything.
+- "npm ci --ignore-scripts keeps the pre-push hook out of CI": CONFIRMED in a throwaway repository and by section 5 (the Push result step landed 13c37da).
+- "the Safari viewport audit failure on the client push is this change's": REFUTED, job D3 was cancelled with 0 steps (no runner picked it up) and the same workflow failed on the 7 pushes before it.
+
+## 7. Coverage (Rule 91)
+- Gate sweep: 184 of the 238 steps of deploy.yml ran; the other 54 need a secret or run after the deploy, and the deploy run itself (section 3) ran all of them: 0 failed in both jobs.
+- Health check: one dispatched reading, 2026-12-26T01:10Z, of two dependencies. It is not a scheduled run: done-condition items 2 and 3 of the CC-CMD are still to be read.
+- Client probe: one dispatched run, one page load.
