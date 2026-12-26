@@ -49,4 +49,21 @@ Verify: `SELECT sport, COUNT(*) FROM regular_season_games WHERE drama_peak IS NU
 3. Zeros emptied: 1,865 (`changes: 1865`), after counts and event-id sums matched the listed ids (college 925, NFL 276, NHL 664).
    To undo: set `drama_peak = 0` on the ids in `outbox/drama-reset-ids-2026-12-26.json` (their arcs were empty).
 4. Playoff values: 13 of 13 written through `POST /archive/drama-by-id` (each `changes: 1`).
-5. `drama-backfill.yml`: started by hand; result recorded below when the passes finish.
+5. `drama-backfill.yml`, four passes by hand, one at a time (runs 52003051924, 52003973157, 52004623418, 52005107150):
+   567, 541, 496 and 267 processed; 266 recompute calls, all HTTP 200. Each run is marked failed by one error, the NBA row below.
+
+## Result, read from D1 afterwards
+| sport | scored | lowest | highest | still 0 | empty with a score |
+|---|---|---|---|---|---|
+| college football | 926 | 32 | 85 | 0 | 0 |
+| NFL | 276 | 52 | 85 | 0 | 0 |
+| NHL (regular) | 664 | 52 | 95 | 45 | 0 |
+| NHL playoffs | 13 | 61 | 95 | 0 | 0 |
+| NBA | 531 | 52 | 74 | 0 | 4 |
+- NFL, NHL and the playoffs equal the dry run in row count, sum of values and number of arc points; for the regular rows also in
+  the sum of event id times value. College has one row more: event 401874417, a final of the same day.
+- The 45 NHL zeros: 44 league-id duplicates and event 401879450 (stored score wrong).
+- The 4 empty NBA rows: Knicks v Jazz 12-23 (retried, and fails the run, until it is 7 days old) and three older unbuildable ones.
+- No `drama_arc` object is left. Lab `verify` run 51998340495 passed on re-run; relay guards 51998186432 passed.
+- Relay `CONTRACTS.md identity check` 51998186414 failed once: it ran before the app's copy was pushed; re-run passed.
+- Not recomputed: `night_stars` for the May and June playoff dates (as for the NBA playoffs).
