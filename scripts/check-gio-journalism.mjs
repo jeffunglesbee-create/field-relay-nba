@@ -263,6 +263,43 @@ check('J12', 'beat-thread wording on real short team names: a margin that climbe
   assert.ok(!/s's/.test(up.summary), 'no "s\'s"');
 });
 
+check('J13', 'a callback excerpt is the first SENTENCE: a decimal point or a name suffix does not end it', () => {
+  // Real archive text (briefs rows read 2026-12-27): the pre-game note for Nets-Pelicans, and a live line naming a "Jr.".
+  const decimals = 'Julius Randle averages 22.0 PPG and 4.6 APG this season for the Nets as they host the Pelicans at Barclays Center. The Pelicans enter the matchup with a 3-7 road record.';
+  const suffix = 'Zion Williamson scored 31 and Michael Porter Jr. added 24 as New Orleans beat Brooklyn. Brooklyn missed 14 threes.';
+  const mk = (text) => computeRematchMemory(
+    makeGame('g_now', '2026-12-26', 'Nets', 'Pelicans', 113, 110),
+    [makeGame('401937110', '2026-12-10', 'Nets', 'Pelicans', 100, 102, { espn: '401937110' })],
+    [{ game_id: '401937110', date: '2026-12-10', brief_type: 'game_recap', brief_text: text, created_at: '2026-12-10 10:01:58' }],
+    ASSEMBLED
+  ).callback.excerpt;
+  assert.equal(mk(decimals), 'Julius Randle averages 22.0 PPG and 4.6 APG this season for the Nets as they host the Pelicans at Barclays Center.');
+  assert.equal(mk(suffix), 'Zion Williamson scored 31 and Michael Porter Jr. added 24 as New Orleans beat Brooklyn.');
+  assert.equal(mk('One short note without an ending'), 'One short note without an ending');
+});
+
+check('J14', 'the callback names the meeting by the archived game\'s date, the same date the lead names, not by the date the brief was filed under', () => {
+  // Real rows: the Nets-Pelicans game of 2026-12-10 has a pre_game brief filed under date 2026-12-11 (briefs.date), and a recap.
+  const prior = makeGame('NBA_2026-12-10_e401937110', '2026-12-10', 'Nets', 'Pelicans', 100, 102, { espn: '401937110' });
+  const r = computeRematchMemory(
+    makeGame('g_now', '2026-12-26', 'Nets', 'Pelicans', 113, 110), [prior],
+    [{ game_id: '401937110', date: '2026-12-11', brief_type: 'game_recap', brief_text: 'New Orleans closed on a 12-2 run.', created_at: '2026-12-11 02:00:00' }],
+    ASSEMBLED
+  );
+  assert.equal(r.callback.date, '2026-12-10');
+  assert.ok(r.analysis.statement.includes('2026-12-10'), 'the lead and the callback must name the same day');
+});
+
+check('J15', 'a line written while the game was on, and a preview, are never quoted as the note on a meeting', () => {
+  const prior = makeGame('NBA_2026-12-10_e401937110', '2026-12-10', 'Nets', 'Pelicans', 100, 102, { espn: '401937110' });
+  const now = makeGame('g_now', '2026-12-26', 'Nets', 'Pelicans', 113, 110);
+  const live = { game_id: '401937110', date: '2026-12-10', brief_type: 'game_live', brief_text: 'New Orleans trails the Nets 102-100 with 2:15 remaining.', created_at: '2026-12-11 02:46:36' };
+  const pre = { game_id: '401937110', date: '2026-12-11', brief_type: 'pre_game', brief_text: 'Julius Randle averages 22.0 PPG.', created_at: '2026-12-10 10:01:58' };
+  const recap = { game_id: '401937110', date: '2026-12-10', brief_type: 'game_recap', brief_text: 'New Orleans won it late.', created_at: '2026-12-10 04:00:00' };
+  assert.equal(computeRematchMemory(now, [prior], [live, pre], ASSEMBLED).callback, null, 'only a live line and a preview exist: no callback');
+  assert.equal(computeRematchMemory(now, [prior], [live, pre, recap], ASSEMBLED).callback.excerpt, 'New Orleans won it late.', 'an older recap beats a newer live line');
+});
+
 // Await async checks if any (all checks above that are async must be awaited cleanly)
 for (const r of rows) {
   if (!r.ok) {
@@ -370,6 +407,10 @@ const MUTATIONS = [
   ['M5 finality guard removed', 'if (!game.finalized_at) {', 'if (false) {'],
   ['M6 D1 stamps left without a zone', "return m ? `${m[1]}T${m[2]}Z` : v;", 'return v;'],
   ['M7 a climb that stalled is written as pulling away again', "summary = `A climb in ${possessive(teamName)} scoring margin stalled tonight`;", "summary = `A stretch where ${teamName} had been pulling away from opponents stalled tonight`;"],
+  ['M9 a decimal point ends the sentence again', "const end = /[.!?](?=\\s|$)/g;", "const end = /[.!?]/g;"],
+  ['M10 the callback date is the day the brief was filed under again', "date: String(meeting.date).slice(0, 10),", "date: String(matchingBrief.date || latestDate).slice(0, 10),"],
+  ['M11 a live line may be quoted again', "&& !CALLBACK_SKIPPED_BRIEF_TYPES.includes(String(b.brief_type ?? '')))", ")"],
+  ['M12 a name suffix ends the sentence again', "if (m[0] === '.' && NOT_A_SENTENCE_END.test(head)) continue;", ""],
   ['M8 a name ending in s takes s-apostrophe-s again', "const possessive = (name) => (/s$/i.test(String(name)) ? `${name}'` : `${name}'s`);", "const possessive = (name) => `${name}'s`;"],
 ];
 

@@ -46,10 +46,20 @@ function sentence(s) {
   return /[.!?]$/.test(t) ? t : `${t}.`;
 }
 
+// A sentence ends at ".", "!" or "?" followed by a space or the end of the text. A "." inside a number ("22.0 PPG") or after a name suffix
+// ("Michael Porter Jr.") does not end it: the live archive's briefs carry decimals in about one in five (2026-12-27, measured on D1), and
+// the first version cut "averages 22.0 PPG" to "averages 22." in a served sentence.
+const NOT_A_SENTENCE_END = /\b(?:Jr|Sr|St|Dr|Mr|Mrs|Ms|vs|No)\.$/;
 function firstSentence(text) {
   const t = String(text ?? '').trim();
-  const m = t.match(/^[^.!?]+[.!?]/);
-  return m ? m[0].trim() : t;
+  const end = /[.!?](?=\s|$)/g;
+  let m;
+  while ((m = end.exec(t)) !== null) {
+    const head = t.slice(0, m.index + 1);
+    if (m[0] === '.' && NOT_A_SENTENCE_END.test(head)) continue;
+    return head.trim();
+  }
+  return t;
 }
 
 function sameMatchup(a, b) {
@@ -201,6 +211,11 @@ export function computeArchiveOutlier(game, peers, assembledAt) {
   };
 }
 
+// Brief types that are not coverage of how a meeting went: a line written while the game was on (a score at 2:15 of the fourth) and a
+// preview written before it. The callback says "when FIELD covered their meeting ... the note was", so it quotes neither. Found on the
+// live archive 2026-12-27: Grizzlies at Clippers quoted "Grizzlies lead the Clippers 81-67", a mid-game line, as the note of the meeting.
+export const CALLBACK_SKIPPED_BRIEF_TYPES = ['game_live', 'pre_game', 'pre_game_overwritten'];
+
 export function computeRematchMemory(game, peers, priorBriefs, assembledAt) {
   const gameDate = String(game.date ?? '').slice(0, 10);
   const priors = peers
@@ -231,13 +246,18 @@ export function computeRematchMemory(game, peers, priorBriefs, assembledAt) {
     priors.flatMap((p) => [String(p.id ?? ''), String(p.espn_event_id ?? '')]).filter(Boolean)
   );
   const matchingBrief = (priorBriefs || [])
-    .filter((b) => b && b.brief_text && String(b.brief_text).trim() && priorIds.has(String(b.game_id ?? '')))
+    .filter((b) => b && b.brief_text && String(b.brief_text).trim() && priorIds.has(String(b.game_id ?? '')) && !CALLBACK_SKIPPED_BRIEF_TYPES.includes(String(b.brief_type ?? '')))
     .sort((a, b) => String(b.created_at ?? b.date ?? '').localeCompare(String(a.created_at ?? a.date ?? '')))[0] || null;
 
+  // The meeting's date is the archived game's, the same one the lead names. The briefs table's own `date` is the day the brief was filed
+  // (a pre-game note for the 2026-12-10 game is dated 2026-12-11 there), so using it put two dates for one meeting in one brief.
+  const meeting = matchingBrief
+    ? priors.find((p) => [String(p.id ?? ''), String(p.espn_event_id ?? '')].includes(String(matchingBrief.game_id)))
+    : null;
   const callback = matchingBrief
     ? {
         gameId: String(matchingBrief.game_id),
-        date: String(matchingBrief.date || latestDate).slice(0, 10),
+        date: String(meeting.date).slice(0, 10),
         briefType: matchingBrief.brief_type || 'game_recap',
         excerpt: firstSentence(matchingBrief.brief_text),
         fetchedAt: matchingBrief.updated_at || matchingBrief.created_at || assembledAt,
@@ -793,10 +813,11 @@ export async function handleV2GioJournalismRoute({ url, env, corsHeaders = {} })
         `SELECT game_id, date, brief_type, brief_text, created_at, updated_at
          FROM briefs
          WHERE game_id IN (${placeholders}) AND brief_text IS NOT NULL
+           AND brief_type NOT IN (${CALLBACK_SKIPPED_BRIEF_TYPES.map(() => '?').join(',')})
          ORDER BY created_at DESC
          LIMIT 8`
       )
-        .bind(...uniqueIds)
+        .bind(...uniqueIds, ...CALLBACK_SKIPPED_BRIEF_TYPES)
         .all();
       priorBriefs = Array.isArray(briefRes?.results) ? briefRes.results : [];
     }
