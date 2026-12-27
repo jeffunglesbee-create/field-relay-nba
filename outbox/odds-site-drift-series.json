@@ -1,113 +1,5 @@
 [
   {
-    "at": "2026-12-05T22:03:07.243Z",
-    "date": "2026-12-05",
-    "used": 609,
-    "by_site": {
-      "ambientCaptureClosingOdds": 69,
-      "archiveGameClosing": 300,
-      "fetchSportOddsLive": 240,
-      "handleCFLOddsProbs": 0,
-      "handleWCOddsProbs": 0,
-      "getWCPregameLambdas": 0,
-      "fetchSportOddsHistorical": 0,
-      "wpResolver": 0,
-      "ambientFetchLiveOdds": 0,
-      "oddsProxyRoute": 0,
-      "identityMismatches": 0,
-      "archiveOddsBackfill": 0,
-      "unattributed": 0
-    },
-    "by_site_sum": 609,
-    "unreadable_sites": null,
-    "degraded_open": {
-      "events": 0,
-      "credits": 0,
-      "last": null
-    },
-    "source": "d1",
-    "ceiling_reached_at": null,
-    "reconcile": [
-      {
-        "site": "archiveGameClosing",
-        "state": "reconciled",
-        "cache": "MISS",
-        "n": 10,
-        "credits_kept": 300
-      },
-      {
-        "site": "fetchSportOddsLive",
-        "state": "reconciled",
-        "cache": "EXPIRED",
-        "n": 66,
-        "credits_kept": 198
-      },
-      {
-        "site": "ambientCaptureClosingOdds",
-        "state": "reconciled",
-        "cache": "EXPIRED",
-        "n": 23,
-        "credits_kept": 69
-      },
-      {
-        "site": "fetchSportOddsLive",
-        "state": "reconciled",
-        "cache": "MISS",
-        "n": 14,
-        "credits_kept": 42
-      },
-      {
-        "site": "handleCFLOddsProbs",
-        "state": "cache-hit",
-        "cache": "HIT",
-        "n": 27,
-        "credits_kept": 0
-      },
-      {
-        "site": "fetchSportOddsLive",
-        "state": "cache-hit",
-        "cache": "HIT",
-        "n": 17,
-        "credits_kept": 0
-      },
-      {
-        "site": "archiveGameClosing",
-        "state": "cache-hit",
-        "cache": "HIT",
-        "n": 13,
-        "credits_kept": 0
-      },
-      {
-        "site": "handleCFLOddsProbs",
-        "state": "reconciled",
-        "cache": "EXPIRED",
-        "n": 8,
-        "credits_kept": 0
-      },
-      {
-        "site": "handleWCOddsProbs",
-        "state": "reconciled",
-        "cache": "EXPIRED",
-        "n": 3,
-        "credits_kept": 0
-      },
-      {
-        "site": "handleWCOddsProbs",
-        "state": "reconciled",
-        "cache": "MISS",
-        "n": 2,
-        "credits_kept": 0
-      },
-      {
-        "site": "handleCFLOddsProbs",
-        "state": "reconciled",
-        "cache": "MISS",
-        "n": 1,
-        "credits_kept": 0
-      }
-    ]
-  },
-  {
     "at": "2026-12-06T04:28:35.524Z",
     "date": "2026-12-06",
     "used": 90,
@@ -5415,6 +5307,95 @@
       },
       {
         "site": "handleCFLOddsProbs",
+        "state": "reconciled",
+        "cache": "EXPIRED",
+        "n": 2,
+        "credits_kept": 0
+      }
+    ]
+  },
+  {
+    "at": "2026-12-27T09:51:36.600Z",
+    "date": "2026-12-27",
+    "used": 141,
+    "by_site": {
+      "ambientCaptureClosingOdds": 12,
+      "archiveGameClosing": 120,
+      "handleCFLOddsProbs": 0,
+      "handleWCOddsProbs": 0,
+      "identityMismatches": 9,
+      "getWCPregameLambdas": 0,
+      "fetchSportOddsLive": 0,
+      "fetchSportOddsHistorical": 0,
+      "wpResolver": 0,
+      "ambientFetchLiveOdds": 0,
+      "oddsProxyRoute": 0,
+      "archiveOddsBackfill": 0,
+      "unattributed": 0
+    },
+    "by_site_sum": 141,
+    "unreadable_sites": null,
+    "degraded_open": {
+      "events": 1,
+      "credits": 6,
+      "reasons": {
+        "charge: D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.": 1
+      },
+      "by_hour": {
+        "07": {
+          "events": 1,
+          "overload": 1
+        }
+      },
+      "last": "2026-12-27T07:13:15.351Z"
+    },
+    "source": "d1",
+    "ceiling_reached_at": null,
+    "reconcile": [
+      {
+        "site": "archiveGameClosing",
+        "state": "reconciled",
+        "cache": "MISS",
+        "n": 4,
+        "credits_kept": 120
+      },
+      {
+        "site": "ambientCaptureClosingOdds",
+        "state": "reconciled",
+        "cache": "EXPIRED",
+        "n": 4,
+        "credits_kept": 12
+      },
+      {
+        "site": "identityMismatches",
+        "state": "reconciled",
+        "cache": "MISS",
+        "n": 4,
+        "credits_kept": 9
+      },
+      {
+        "site": "handleCFLOddsProbs",
+        "state": "cache-hit",
+        "cache": "HIT",
+        "n": 36,
+        "credits_kept": 0
+      },
+      {
+        "site": "handleCFLOddsProbs",
+        "state": "reconciled",
+        "cache": "EXPIRED",
+        "n": 5,
+        "credits_kept": 0
+      },
+      {
+        "site": "handleWCOddsProbs",
+        "state": "cache-hit",
+        "cache": "HIT",
+        "n": 2,
+        "credits_kept": 0
+      },
+      {
+        "site": "handleWCOddsProbs",
         "state": "reconciled",
         "cache": "EXPIRED",
         "n": 2,
