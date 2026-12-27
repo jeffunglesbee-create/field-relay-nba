@@ -12,7 +12,10 @@ Owner ask (2026-12-26): "Write the code for all three, the click for claim, the 
 3. **Wired the check into CI.** `scripts/check-gio-journalism.mjs` runs in `deploy.yml` and `guards.yml` beside `check-gio-v1` (it ran nowhere before; Rule 66).
 4. **Wrote the contract** (Rule 65): `CONTRACTS.md`, section "GET /v2/gio/journalism". The `jubilant-bassoon` copy follows, byte-identical (`contracts-identity-check.yml`).
 5. **Resolved the NHL question differently from the handoff.** The handoff proposed an NHL twin lookup inside this route. Measured 2026-12-27: the NHL slate (`GET /v2/games?sport=nhl&date=2026-12-26`) carries `espnEventId` on 0 of 11 games (NBA the same day: 8 of 8), and tonight's client asks `/v2/gio` and `/v2/gio/journalism` only when the game has an `espnEventId`, so an NHL game is never asked and a relay-side lookup would change nothing on the page. The fix is the slate carrying the id; that is `docs/CC-CMD-2026-11-22-nhl-feed-espn-event-id.md` (FILED 2026-11-22, nothing built), which now carries the measurement and the ruling as an addendum (BUILD-ON-A). The route does not get its own NHL lookup ("No fallbacks, only fixes", Rule 60).
-6. **Merged field-tonight onto current `main`** (`7e7464c`): one conflict file, `src/DossierView.fs`, resolved by keeping main's `section` helper and putting the click-for-claim clauses inside it. Gate on the merged tree in the same container: build 0 warnings and 0 errors, `VerifyMain` 1528/1528, `check-scaffold` 6/6, `proof-fs0025` REFUSED. Landing of tonight is recorded in its own session document.
+6. **Merged field-tonight onto current `main`** (`7e7464c`, then `adddabc` by another session): one conflict file, `src/DossierView.fs`. The author's upgrade of the red-card block ("What changed") was NOT kept: in a browser it dropped the two shot-count sentences that `main` deliberately shows and wrote "That reading still leaves room for Chelsea were two goals behind..." (448 of 450 render checks). The block is as on `main`; click-for-claim lives on the new Archive brief block. Details: tonight's session document and `field-laboratory` `docs/CC-CMD-2026-12-26-gio-archive-journalism-landing.md` item 4.
+
+7. **Landed, deployed, and probed the route live** (details in "Landing and live probe" below). The first live read of the served prose, on the 8 real games of 2026-12-26, found three defects in the callback that no earlier check could see because the earlier real-row run stubbed the `briefs` table empty: a decimal cut a quoted sentence ("Julius Randle averages 22." for "22.0 PPG"), the callback named the brief's filing date where the lead named the game's date (2026-12-11 against 2026-12-10), and a mid-game line ("Grizzlies lead the Clippers 81-67") was quoted as "the note" on a meeting. Fixed in `94fbfdaf`, redeployed, re-probed.
+8. **Corrected my own earlier claim.** I said the route's lead priority hid a +186 upset. That came from 22 real rows; on the live archive (250 games in the window) the same game's brief LEADS with the upset ("Wizards flipped a game the market had leaned cleanly toward Trail Blazers"). The priority question below stays an owner's call in the abstract; that example does not support it.
 
 ## Per-commit (relay, direct to `main`)
 
@@ -21,30 +24,46 @@ Owner ask (2026-12-26): "Write the code for all three, the click for claim, the 
 | `dad2351f` | `src/gio-journalism.js`, the route line in `src/index.js`, `scripts/check-gio-journalism.mjs`, the CI steps; with the finality guard and the stamp normalization |
 | `38c26533` | `CONTRACTS.md` |
 | `be150553` | the beat-thread wording fix, row J12, mutants M7 and M8 |
+| `2bcb6606`, `43a72e64` | the NHL addendum and corrected CONTRACTS note; this document, the HANDOFF entry, the real-row run |
+| `daeaac6b` | the route provenance manifest regenerated for the new route (the first runner sweep, run 52056899897, was red on exactly this and on the HANDOFF check) |
+| `f8991512` | HANDOFF entry made a close-out `check-handoff-current` can read |
+| `94fbfdaf` | the callback fixes above: rows J13 to J15, mutants M9 to M12, CONTRACTS callback sentence |
 
-(Hashes before the final rebase onto the remote; the landing commit hashes are in the section below.)
+(Hashes as they are on `main`: no rebase was needed; the session branch was merged, `1decd8c6` by the repository's stray-branch safety net and `935ec05a` by this session.)
 
 ## Rule 90: each new assertion failed on purpose
 
-`node scripts/check-gio-journalism.mjs --mutate` breaks the module eight ways (the author's four, plus M5 finality guard removed, M6 stamps left without a zone, M7 the old "pulling away" wording back, M8 `'s` after a name ending in s) and each must turn the check red; the harness asserts each anchor occurs exactly once. 12 rows, 8 of 8 caught.
+`node scripts/check-gio-journalism.mjs --mutate` breaks the module twelve ways (M9 to M12 were added with the callback fixes, 2026-12-27: a decimal point ends the sentence, a name suffix ends it, the callback date is the brief's filing date, a live line may be quoted; each was run alone and failed its own row, J13, J13, J14, J15, and not on a syntax error). The first eight (the author's four, plus M5 finality guard removed, M6 stamps left without a zone, M7 the old "pulling away" wording back, M8 `'s` after a name ending in s) and each must turn the check red; the harness asserts each anchor occurs exactly once. 12 rows, 8 of 8 caught.
 
 ## Verified vs not
 
 **Verified (here, 2026-12-27):** everything in "What this session did"; the relay gate sweep on the final tree (below).
 
-**Not verified:** the `rematch` callback leg on real data (`briefs` was stubbed empty in the real-row run; `callback: null`); the route on the deployed Worker before the deploy (it did not exist there); Chromium `render-check` on the click-for-claim DOM (tonight's record); a real brief row through the callback excerpt path.
+**Not verified:** the NHL (never asked: no `espnEventId` on the slate); the 54 deploy.yml steps a runner cannot run outside the deploy job (the deploy job itself ran them); a game whose callback quotes a recap with a decimal or a name suffix on LIVE data (rows J13 and J14 use real strings; no game of 2026-12-26 had such a recap).
 
 ## Observations left to the owner (not changed)
 
-- **Which angle leads.** The lead is chosen broken beat-thread, else market upset, else rematch, else outlier (`assembleGioJournalism`). On the real game Wizards 123, Trail Blazers 113 (Trail Blazers 66% pre-game by the market, `delivery: found, upset: true`) the lead is the Trail Blazers drift thread and the upset is not in the brief. An editorial priority, not a defect; say if the upset should outrank a thread.
+- **Which angle leads.** The lead is chosen broken beat-thread, else market upset, else rematch, else outlier (`assembleGioJournalism`). On the real game Wizards 123, Trail Blazers 113 (Trail Blazers 66% pre-game by the market, `delivery: found, upset: true`) the 22-row run led with the Trail Blazers drift thread; the LIVE route (250-game window) leads with the upset. So this game does not show the problem. The priority itself (thread, else upset, else rematch, else outlier) is an editorial choice; say if the upset should outrank a thread.
 - **Drama figures are archive values, not relay-computed.** The route ranks archived `drama_peak` against the archive's other games of the sport and prints the archived number after the game is final. ADR-002 Rule F and Rule A (pull-only) are met on their face; whether a percentile of a proprietary value is itself inside Rule F is the owner's reading, not a legal verdict (Rule 45).
 - **`formatEditorialPromptPacket` is exported and tested but not wired into the live brief writer.** Not built; it changes what the journalism prompt receives (Rule "do not change the journalism prompt structure without reading `src/journalism-quality.js`"). Own session.
+
+## Landing and live probe (2026-12-27)
+
+- **Where it is:** relay `main` `935ec05a` (contains `dad2351f` to `94fbfdaf`); client mirror `jubilant-bassoon` `5e619f59` (`CONTRACTS.md` byte-identical; `contracts-identity-check.yml` run 52067202313 green after the mirror landed, the push-triggered run 52066595726 was red only because it read the client before the mirror was pushed); laboratory `04dac77b` (verify green on its merge `3f4c36ac`, run 52063750870); tonight `fedac34`, `3a8fda4` (verify 52066674782 and deploy 52067494912 green).
+- **Gates before landing:** full runner sweep of `43a72e64` (run 52056899897, 188 local steps): 185 passed, 3 failed: deploy.yml steps 91 and 92 (stale provenance manifest) and 173 (HANDOFF currency). Fixed in `daeaac6b` and `f8991512`; the targeted re-run on `f8991512` (run 52061483853, 7 of 188 steps selected by name, coverage said in its own output) passed all 7.
+- **Deploys:** run 52061726981 (dispatched on `1decd8c6`, the first landing; green) carried the route. The callback fixes went out on push `935ec05a`: run 52066595932 attempt 1 failed at step 42 (`mutate-check-retired-model-ids`, mutant "a prefix match counts" ended `ERROR` at exactly 120.0 s, the harness's timeout; nothing deployed, the deploy step was skipped); attempt 2 of the same run, same commit, passed all 230 steps and deployed. **Cause of the 120 s stall: not found.** Reproduced three times on a clean checkout of `935ec05a` locally (1 to 2 s, 10 of 10 caught), the mutant alone takes 149 ms, the same step took 2 s in run 52061726981 and 1.2 s in the sweep, and no file this session changed is read by that script. Unexplained; if it recurs, the first thing to read is that step's log around the one mutant.
+- **Live probe, done condition** (`outbox/gio-journalism-live-probe-2026-12-27.mjs`, output `.out`): after the second deploy, `RESULT: PASS`: all 8 final NBA games of 2026-12-26 answered 200 with the contract (schema, `espnEventId` echo, `Cache-Control: public, max-age=300`, `x-field-source: d1:ARCHIVE_DB`, numerals within the budget of 3, every receipt `measured` or `inferred` with an ISO-Z `asOf`, a method, a window and limits), 15 clauses checked; a control (a spoiled `claimKind` and a zoneless `asOf`) is reported; missing params answer 400; an unknown event answers 404. Coverage: NBA, one day, 8 of 8 final games with an `espnEventId`; no NHL, no other day, no other sport.
+- **The callback fixes, live:** Grizzlies at Clippers and Pelicans at Nets no longer carry a callback clause (their only briefs were a live line and a pre-game note); Hornets at Hawks keeps its recap callback. 18 clauses before, 15 after.
+- **Tonight, on the deployed page** (Chromium, `version.txt` `fedac346`): 4 of the 8 finals driven (the Wizards game committed with manifest and screenshot; three more with the same script, output not committed): the Archive brief drawn, a click opens the receipt, no page error.
+- **Side effect worth knowing:** pushing the session branch `claude/gracious-mendel-u4y5f4` to `origin` made `auto-merge-stray-branches.yml` merge it into `main` (`1decd8c6`) with `GITHUB_TOKEN`, which starts no workflows, so that merge deployed nothing until deploy.yml was dispatched by hand.
 
 ## Carry-forwards, each with where it lives
 
 1. NHL ids on the slate: `docs/CC-CMD-2026-11-22-nhl-feed-espn-event-id.md` (addendum 2026-12-27). Unblocked; not built here.
 2. Laboratory: mutation entries for `ArchiveBrief.fs` in `scripts/mutation-check.mjs`; a captured `regular_season_games` + `briefs` fixture; `docs/GIO-INTELLIGENCE-CONTRACTS-2026-12-26.md`. Laboratory session document.
-3. Tonight: click-for-claim Playwright checks and mutation entries. Tonight session document.
+3. Tonight: mutation entries for `GioJournalism.fs` and the click-for-claim blocks, then a `mutation-run.yml` run. Tonight session document, carry-forward 1.
+4. Laboratory: `docs/CC-CMD-2026-12-26-gio-archive-journalism-landing.md` (item 4 includes the owner's call on the red-card block).
+5. The unexplained 120 s stall above: no CC-CMD filed (nothing to build until it recurs); named here so a recurrence is read against it.
 
 ---
 

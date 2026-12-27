@@ -1,0 +1,13 @@
+PASS  401910187  Portland Trail Blazers @ Washington Wizards  shape=routine_hold  clauses=3  numerals=0/3
+PASS  401910188  Charlotte Hornets @ Atlanta Hawks  shape=rematch_flip  clauses=3  numerals=3/3
+PASS  401910189  Indiana Pacers @ Utah Jazz  shape=quiet_crack  clauses=1  numerals=1/3
+PASS  401910190  New Orleans Pelicans @ Brooklyn Nets  shape=routine_hold  clauses=2  numerals=1/3
+PASS  401910191  Toronto Raptors @ Orlando Magic  shape=routine_hold  clauses=2  numerals=0/3
+PASS  401910192  Detroit Pistons @ Chicago Bulls  shape=routine_hold  clauses=1  numerals=0/3
+PASS  401910193  Phoenix Suns @ Dallas Mavericks  shape=routine_hold  clauses=1  numerals=1/3
+PASS  401910194  Memphis Grizzlies @ LA Clippers  shape=wire_to_wire  clauses=2  numerals=1/3
+control: a spoiled claimKind and a zoneless asOf are reported: yes
+PASS  missing params answer 400 (got 400)
+PASS  an unknown event answers 404 (got 404)
+COVERAGE: nba 2026-12-26: slate 8 games, 8 final, 8 final with an espnEventId asked (15 clauses checked); every game outside that set was NOT asked.
+RESULT: PASS
