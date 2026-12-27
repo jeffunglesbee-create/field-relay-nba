@@ -116,7 +116,10 @@ async function selfTest() {
     } finally { Object.assign(console, real); }
     let body = null;
     try { body = await r.json(); } catch (_) { /* not JSON */ }
-    return { status: r.status, body, games: body?.games ?? [], lookup: body?.espnIdLookup, seen, reads: calls.length, cache: r.headers.get('Cache-Control'), cors: r.headers.get('Access-Control-Allow-Origin') };
+    // A response with no games list is a FAIL of its own, printed here, and is never read as an empty slate: the list below is only what the cases below index into after that FAIL.
+    const hasList = Array.isArray(body?.games);
+    eq(`GET ${date} answered 200 with a games list (answered ${r.status})`, [r.status, hasList], [200, true]);
+    return { status: r.status, body, games: hasList ? body.games : [], lookup: body?.espnIdLookup, seen, reads: calls.length, cache: r.headers.get('Cache-Control'), cors: r.headers.get('Access-Control-Allow-Origin') };
   };
   const idsOf = r => r.games.map(g => g.espnEventId ?? null);
   const hasKey = g => Object.prototype.hasOwnProperty.call(g, 'espnEventId');
