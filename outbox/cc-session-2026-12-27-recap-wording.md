@@ -37,11 +37,12 @@ The three records stay stored as written.
 - `check-final-recap-record.mjs`: 99 rows; its mutations 78 of 78. `mutate-claim-arithmetic-a9.mjs`: 84 of 84.
 - With no new option, style and voice blocks are identical to `origin/main` for 13 of 13 sport labels; the scoring
   era is unchanged.
-- Full local run of the `deploy.yml` and `guards.yml` commands: 256 distinct commands (13 more are not run here), on commit
-  `2f9e88baf`. At this writing 182 have finished and 5 were red. Three came from this change and are fixed in `81ae860ba`
-  and `012693418`, each rerun alone and passing. Two were red before it: another session's status line in
-  `CC-CMD-2026-12-27-bsd-lineups-capture.md`, and the archived-game date check, which needs `RELAY_SHARED_SECRET`. The
-  remaining 74 were still running.
+- Full local run of the `deploy.yml` and `guards.yml` commands, on commit `2f9e88baf`: 256 distinct commands (13 more
+  are not run here), 251 passed, 5 red.
+  - Three came from this change, fixed in `81ae860ba` and `012693418`. Those three steps, rerun as the workflows
+    write them on `75fcd63fa`, exit 0.
+  - Two were red before it: another session's status line in `CC-CMD-2026-12-27-bsd-lineups-capture.md`, and the
+    archived-game date check, which needs `RELAY_SHARED_SECRET`.
 
 ## Not verified
 
