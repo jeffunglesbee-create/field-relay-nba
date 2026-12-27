@@ -9,6 +9,7 @@
 - **Check:** `scripts/check-gio-r2-depth.mjs` (16 sync + 3 async rows on real captures, 18 mutants) runs in `deploy.yml` and `guards.yml`. `CONTRACTS.md` is mirrored in jubilant-bassoon (`6930015c`).
 - **Proposed, owner's call:** `docs/CC-CMD-2026-12-27-bsd-lineups-capture.md` stores BSD's confirmed lineup beside each match's stats from the hourly finalize pass, at about 3 calls a match forward and 40 an hour for a 1,783-match backlog (about 45 hours).
 - **Not measured:** the cost per game of `gio_archive_editorial` in the 15-minute journalism cycle; the post-deploy probe records it.
+- **HELD, owner's order ("Relay as well. All three", after "Don't change shots right now"):** the deploy of `49972f25` was force-cancelled before its deploy step ran (run 52161317915, 39 of 233 steps), so none of the above is live; the Worker is the version from before this session's pushes. The laboratory and field-tonight halves of pass 2 are not landed. **Any later push touching `src/**`, `wrangler.toml` or `workers/**` deploys `main`, pass 2 included.** To release the hold: dispatch `deploy.yml` on `main`, then run the post-deploy probe named in the session doc.
 
 ## SESSION — 2026-12-27 (owner: "Yes, build then push") — the recap writers are given the shot figures, named by sport
 

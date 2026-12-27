@@ -33,6 +33,7 @@ Pass 2's checks used synthetic fixtures; every defect below was found by running
 
 ## Not verified, and the unblock
 
+- **Deploy held by the owner.** After the push the owner said "Don't change shots right now", then "Relay as well. All three". Deploy run 52161317915 was force-cancelled at step 39 of 233, before `Deploy to Cloudflare Workers` started; `main` carries pass 2 and the live Worker does not. The unconditional checks of the other run on that commit (Repo guards) were left running. Release: dispatch `deploy.yml` on `main`.
 - **Deploy and live read.** Nothing was deployed when this was written. The post-deploy probe (live `/v2/gio/journalism` for one final game per label; `analyses.process` reached for the 13 mapped labels; `actorMemory` is `[]`; `/v2/gio/player` no longer answers 200; time per game) runs after `deploy.yml` finishes and is committed as `outbox/gio-journalism-post-deploy-probe-2026-12-27.mjs` and `.out`.
 - **STAGED: the player route and actor memory.** Blocked by: no `lineups.json` is written. Unblocked when `docs/CC-CMD-2026-12-27-bsd-lineups-capture.md` is built and its done condition passes. Verify: the done-condition item 3 in that document.
 - **`computeR2FaultLines`** and **`teamCallbacks`** were not run on real captures here (fault lines read `incidents.json`, which exists; they are exercised by the check's synthetic rows only).
