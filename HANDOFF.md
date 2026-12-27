@@ -1,5 +1,14 @@
 # FIELD Relay — HANDOFF
 
+## SESSION — 2026-12-27 (owner: "Yes") — a hung guard mutant now says where it hung
+
+**Session doc:** outbox/cc-session-2026-12-27-guard-hang-report.md
+
+- **Seen:** `mutate-check-retired-model-ids.mjs` timed out on the runner twice today (13:48 and 19:16 UTC); cause not known, not reproduced in 600 runs.
+- **Built:** the harness now reports threads, children and output before killing a hung child. No deploy path touched.
+- **STAGED:** the cause, until the step hangs again.
+- **Unchanged:** the owner's deploy hold on `49972f25` (entry below). The live Worker is `56dd5b371`, deployed 19:34 UTC with the recap shot figures.
+
 ## SESSION — 2026-12-27 (owner: "Land with fixes, let's reconcile everything and propose how to write lineups.json") — GIO journalism pass 2 lands with six fixes found on real captures; the player route is held; `lineups.json` is proposed
 
 **Session doc:** outbox/cc-session-2026-12-27-gio-journalism-pass2-landing.md
