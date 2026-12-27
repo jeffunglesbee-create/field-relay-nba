@@ -63,6 +63,21 @@ export function bsdR2PrefixForSport(sport) {
     europa: 'europa',
     conference: 'conference',
     wc26: 'wc26',
+    // The archive's `sport` column holds a competition's DISPLAY LABEL, not a key: D1 regular_season_games on 2026-12-27 has 14 labels with a BSD id, and
+    // only 'EPL', 'MLS' and 'Bundesliga' lowercase to a key above. Each entry below was measured: the prefix is the one whose bucket holds that label's
+    // newest finalized matches (6 per label, 84 matches; outbox/gio-r2-prefix-by-label-probe-2026-12-27.out). The two qualifying rounds that share a
+    // prefix with their main competition were measured there too ('ucl' and 'europa' hold them). 'uefa europa conference league qualifying' is NOT
+    // listed: 0 of its 6 newest matches are in the bucket under any prefix, so it answers null (not_applicable) rather than a guess.
+    'la liga': 'laliga',
+    'serie a': 'seriea',
+    'ligue 1': 'ligue1',
+    'efl championship': 'eflchamp',
+    'efl cup': 'eflcup',
+    'uefa champions league': 'ucl',
+    'uefa champions league qualifying': 'ucl',
+    'uefa europa league': 'europa',
+    'uefa europa league qualifying': 'europa',
+    'uefa europa conference league': 'conference',
   };
   return MAP[s] || null;
 }

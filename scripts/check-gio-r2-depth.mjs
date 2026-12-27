@@ -84,6 +84,19 @@ check('P1', 'bsdR2PrefixForSport maps supported BSD soccer keys and refuses NBA'
   assert.equal(bsdR2PrefixForSport('nba'), null);
 });
 
+check('P1b', 'every competition label the archive stores resolves to the prefix that holds its matches (measured, outbox/gio-r2-prefix-by-label-probe-2026-12-27.out)', () => {
+  // The archive's `sport` column is a display label. 14 labels carry a BSD id (D1, 2026-12-27); the second column is the prefix the probe found their matches under.
+  const measured = {
+    'Bundesliga': 'bundesliga', 'EFL Championship': 'eflchamp', 'EFL Cup': 'eflcup', 'EPL': 'epl', 'La Liga': 'laliga', 'Ligue 1': 'ligue1', 'MLS': 'mls', 'Serie A': 'seriea',
+    'UEFA Champions League': 'ucl', 'UEFA Champions League Qualifying': 'ucl', 'UEFA Europa Conference League': 'conference',
+    'UEFA Europa League': 'europa', 'UEFA Europa League Qualifying': 'europa',
+    // 0 of its 6 newest matches are in the bucket under any prefix, so it is not mapped to a guess.
+    'UEFA Europa Conference League Qualifying': null,
+  };
+  assert.equal(Object.keys(measured).length, 14);
+  for (const [label, prefix] of Object.entries(measured)) assert.equal(bsdR2PrefixForSport(label), prefix, label);
+});
+
 check('P2', 'parsePlayerMatchLine refuses unconfirmed sheets and records without full time', () => {
   const unconf = parsePlayerMatchLine({
     day: '2026-12-01',
@@ -421,6 +434,8 @@ const MUTATIONS = [
   ['M6 shot side read from the retired is_home name', 'const isHome = s.home === true;', 'const isHome = s.is_home === true;'],
   ['M7 own goals filtered by a field the shot does not carry', "norm(s.gtype) !== 'own'", "norm(s.goal_type) !== 'owngoal'"],
   ['M8 shots with no boolean side counted instead of named', 'if (unsided > 0) {', 'if (false) {'],
+  ['M9 the La Liga label is not mapped', "    'la liga': 'laliga',\n", ''],
+  ['M10 the unmeasured conference qualifying label is mapped to a guess', "    'uefa europa conference league': 'conference',\n", "    'uefa europa conference league': 'conference',\n    'uefa europa conference league qualifying': 'conference',\n"],
 ];
 
 const src = readFileSync(R2_SRC, 'utf8');

@@ -1,0 +1,15 @@
+checked 14 labels x 6 matches = 84 matches against 15 prefixes (1783 incidents.json objects listed)
+Bundesliga                                 {"bundesliga":6} | in no prefix: 0 of 6
+EFL Championship                           {"eflchamp":6} | in no prefix: 0 of 6
+EFL Cup                                    {"eflcup":4} | in no prefix: 2 of 6
+EPL                                        {"epl":6} | in no prefix: 0 of 6
+La Liga                                    {"laliga":6} | in no prefix: 0 of 6
+Ligue 1                                    {"ligue1":6} | in no prefix: 0 of 6
+MLS                                        {"mls":6} | in no prefix: 0 of 6
+Serie A                                    {"seriea":6} | in no prefix: 0 of 6
+UEFA Champions League                      {"ucl":6} | in no prefix: 0 of 6
+UEFA Champions League Qualifying           {"ucl":6} | in no prefix: 0 of 6
+UEFA Europa Conference League              {"conference":6} | in no prefix: 0 of 6
+UEFA Europa Conference League Qualifying   {} | in no prefix: 6 of 6
+UEFA Europa League                         {"europa":6} | in no prefix: 0 of 6
+UEFA Europa League Qualifying              {"europa":6} | in no prefix: 0 of 6
