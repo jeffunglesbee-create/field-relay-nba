@@ -89,6 +89,7 @@ import {
 import {
   FIELD_PROSE_STYLE as JQ_STYLE,
   proseStyleFor,
+  nhlPlayoffById,
   voiceRegisterFor,
   FIELD_VOICE_REGISTER,
   runQualityChain,
@@ -5582,11 +5583,12 @@ async function handleV2Games(url, env, ctx, request = null) {
                                 }
                             } catch (e) { console.error(`[V2GAMES] NHL three-stars fetch failed (${g.id}):`, e.message); }
 
+                            const _playoff = nhlPlayoffById(g.nhleGameId) === true;   // a series is a playoff game's (owner, 2026-12-27)
                             const prompt = [
-                                voiceRegisterFor('NHL'),  // sport-gated exemplars
+                                voiceRegisterFor('NHL', { playoff: _playoff }),  // sport-gated exemplars
                                 `Write a 2-3 sentence post-game brief for this NHL result.`,
                                 `Factual, warm. FIELD voice: the truth in sports is fun — let that energy through.`,
-                                `Include: three-star performers, key moment or turning point, what this means for the series or standings.`,
+                                `Include: three-star performers, key moment or turning point, what this means for the ${_playoff ? 'series or standings' : 'standings'}.`,
                                 `Do NOT use banned phrases: "stunned", "shocked", "thriller", "instant classic", "for the ages".`,
                                 ``,
                                 `RESULT: ${away} ${awayScore} at ${home} ${homeScore}`,
@@ -6234,10 +6236,11 @@ function computeGameHash(promptText) {
 // ESPN carrying 3-4 scoring plays for each of those three games. Rule 61: a
 // feature is not done until the full path works, and the builder, the selection
 // rule, the budget and the contract were all verified while the path was not.
-function buildGameCompletePrompt({ sport, home, away, homeScore, awayScore, debriefCtx, sportContext }) {
+function buildGameCompletePrompt({ sport, gameId, home, away, homeScore, awayScore, debriefCtx, sportContext }) {
   const scoreStr = (homeScore != null && awayScore != null)
       ? `RESULT: ${away} ${awayScore} at ${home} ${homeScore}.` : '';
   const sportLabel = sport.toUpperCase();
+  const playoff = nhlPlayoffById(gameId) === true;   // hockey only: a regular-season game gets no series wording
 
   let debriefBlock = null;
   if (debriefCtx) {
@@ -6271,7 +6274,7 @@ function buildGameCompletePrompt({ sport, home, away, homeScore, awayScore, debr
   }
 
   return [
-      voiceRegisterFor(sportLabel),  // sport-gated exemplars
+      voiceRegisterFor(sportLabel, { playoff }),  // sport-gated exemplars
       `Write a 2-3 sentence post-game brief for this ${sportLabel} result.`,
       `Factual, warm. FIELD voice: the truth in sports is fun — let that energy through. No manufactured drama.`,
       `Do NOT use banned phrases: "stunned", "shocked", "thriller", "instant classic", "for the ages".`,
@@ -6284,7 +6287,7 @@ function buildGameCompletePrompt({ sport, home, away, homeScore, awayScore, debr
       sportContext || null,
       `SPORT BOUNDARY: This is a ${sportLabel} game. Write ONLY ${sportLabel} content.`,
       `Write the brief as a single paragraph. No headers, no bullet points.`,
-      proseStyleFor(sportLabel),  // sport-gated: no NBA rules in a soccer brief
+      proseStyleFor(sportLabel, { started: true, playoff }),  // sport-gated: no NBA rules in a soccer brief
   ].filter(Boolean).join('\n');
 }
 
@@ -7944,7 +7947,7 @@ async function executeGameBriefBackfill(env, date) {
     }
 
     const gamePrompt = [
-      voiceRegisterFor(sport),  // sport-gated exemplars
+      voiceRegisterFor(sport, { playoff: isPostseason }),  // sport-gated exemplars
       `Write a 50-70 word game brief for this ${sport}${isPostseason ? ' playoff' : ''} game.`,
       `${away} ${game.away_score} at ${home} ${game.home_score}`,
       game.venue ? `Venue: ${game.venue}` : '',
@@ -10378,7 +10381,8 @@ async function handleJournalismCycle(env, opts = {}) {
                 ? 'Rules: 50-70 words. Lead with the series stakes. Tactical focus — what decides this game.'
                 : _nbaBrief ? _nbaBrief.rules : `Rules: 40-60 words. Lead with the most interesting fact about ${label === 'MLB' ? 'the pitching matchup or park conditions' : label === 'WNBA' ? 'the standings context' : 'the matchup'}. One complete thought.`,
               _nbaBrief ? _nbaBrief.structure : null,
-              proseStyleFor(label),  // sport-gated: no NBA rules in a soccer brief
+              // a game under way or over takes "in this game", not "this season" (owner, 2026-12-27); one not started is unchanged
+              proseStyleFor(label, { started: comp.status?.type?.state === 'in' || comp.status?.type?.state === 'post', playoff: isPlayoff }),  // sport-gated: no NBA rules in a soccer brief
               'Write only from data above. No invented stats.',
             ].filter(Boolean).join('\n');
 
@@ -10888,12 +10892,12 @@ export default {
         // production config touched.
         if (pathname === '/debug/gemini-model-test' && request.method === 'POST') {
             const body = await request.json().catch(() => null);
-            const { sport, home, away, homeScore, awayScore } = body || {};
+            const { sport, gameId, home, away, homeScore, awayScore } = body || {};
             if (!sport || !home || !away) {
                 return new Response(JSON.stringify({ ok: false, error: 'sport, home, away required' }),
                     { status: 400, headers: { ...CORS, 'Content-Type': 'application/json' } });
             }
-            const prompt = buildGameCompletePrompt({ sport, home, away, homeScore, awayScore });
+            const prompt = buildGameCompletePrompt({ sport, gameId, home, away, homeScore, awayScore });
             const PROXY_URL = env.CLAUDE_PROXY_URL || 'https://field-claude-proxy.jeffunglesbee.workers.dev';
 
             const callModel = async (testModel) => {
@@ -15723,7 +15727,7 @@ export default {
                         } catch (e) { console.error("[BACKFILL-GAME-BRIEFS] sport context assembly failed:", e.message); }
 
                         const gamePrompt = [
-                            voiceRegisterFor(sportLabel),  // sport-gated exemplars
+                            voiceRegisterFor(sportLabel, { playoff: !!game.series_key }),  // sport-gated exemplars
                             `Write a 50-70 word game brief for this ${sportLabel}${isPostseason ? ' playoff' : ''} game.`,
                             `${game.away} ${game.away_score} at ${game.home} ${game.home_score}`,
                             game.venue ? `Venue: ${game.venue}` : '',
@@ -15732,7 +15736,7 @@ export default {
                             sportContext || '',
                             `SPORT BOUNDARY: This is a ${sportLabel} game. Write ONLY ${sportLabel} content. Do not reference players, stats, or terminology from any other sport. If context is empty, write from the score and date only.`,
                             `Rules: Lead with the decisive moment or stat. No clichés. One paragraph, no headers.`,
-                            proseStyleFor(sportLabel),  // sport-gated: no NBA rules in a soccer brief
+                            proseStyleFor(sportLabel, { started: true, playoff: !!game.series_key }),  // sport-gated: no NBA rules in a soccer brief
                         ].filter(Boolean).join('\n');
 
                         const initial = await callProxy(gamePrompt);
@@ -20393,7 +20397,7 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
                         }
                     }
 
-                    const prompt = buildGameCompletePrompt({ sport, home, away, homeScore, awayScore, debriefCtx, sportContext });
+                    const prompt = buildGameCompletePrompt({ sport, gameId, home, away, homeScore, awayScore, debriefCtx, sportContext });
                     await env.JOURNALISM_QUEUE.send({
                         type:        'game-brief',
                         promptSite:  'game-complete',

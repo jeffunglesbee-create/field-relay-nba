@@ -101,6 +101,11 @@ export function staticCandidates() {
   for (const label of STATIC_LABELS) {
     const v = voiceRegisterFor(label); if (v) byText.set(v, 'voice');
     const p = proseStyleFor(label);    if (p) byText.set(p, 'style');
+    // A started game's style block, and the NHL regular-season forms of both (src/journalism-quality.js).
+    for (const playoff of [true, false]) {
+      const sv = voiceRegisterFor(label, { playoff }); if (sv) byText.set(sv, 'voice');
+      const sp = proseStyleFor(label, { started: true, playoff }); if (sp) byText.set(sp, 'style');
+    }
   }
   _candidates = [...byText.entries()].map(([text, kind]) => ({ text, kind })).sort((a, b) => b.text.length - a.text.length);
   return _candidates;

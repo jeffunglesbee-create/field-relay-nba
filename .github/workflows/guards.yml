@@ -1153,6 +1153,13 @@ jobs:
         run: |
           node scripts/check-shot-figures.mjs
           node scripts/mutate-shot-figures.mjs
+      # Owner 2026-12-27: a series is mentioned only for an NHL playoff game, and "this season" is for before a game, not for numbers
+      # from one under way or over. The first command runs the real worker against stubbed feeds; the second breaks it 26 ways.
+      - name: recap writers say series only for playoff games, and "in this game" once a game has started
+        if: always()
+        run: |
+          node scripts/check-recap-wording.mjs
+          node scripts/mutate-recap-wording.mjs
       # R1(a), 2026-12-21: the check reads src/ and this workflow ignores src/**, so a push that touches only src/ does not run it here; deploy.yml carries the copy that does.
       - name: the yesterday catch-up asks for the recap of an NBA final that has none, once, and the gate is untouched (Rule 90)
         if: always()

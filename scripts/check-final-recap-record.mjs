@@ -63,7 +63,7 @@ console.log('final recap record (ask A9, option 1): stored recaps and controls t
 // ── 1. the pure functions ────────────────────────────────────────────────────
 console.log('\n[1] recordClaimHits on 20 verbatim stored final recaps (counts: claims / match the context / do not)');
 const WANT = {
-  '401910146': [2, 0, 2], '401910149': [1, 0, 1], '401910150': [2, 2, 0], '401910145': [0, 0, 0], '401910151': [0, 0, 0],
+  '401910146': [2, 0, 2], '401910149': [2, 0, 1], '401910150': [2, 2, 0], '401910145': [0, 0, 0], '401910151': [0, 0, 0],
   '401892962': [2, 2, 0], '401892961': [2, 2, 0], '401892970': [1, 1, 0],
   '401873125': [1, 0, 1], '401873133': [1, 1, 0], '401873131': [2, 2, 0], '401873130': [1, 1, 0], '401873127': [1, 1, 0],
   '401873129': [2, 0, 2], '401873134': [2, 2, 0], '401873132': [1, 0, 1], '401873135': [1, 1, 0], '401873128': [1, 1, 0],
@@ -80,6 +80,21 @@ check('five recaps are hits: 146, 149, 125, 129 and 132', eq(hitRows.map(r => r.
 check('the hit set is exactly the rows the fixture marks `hit` or `hit-unchecked`', eq(hitRows.map(r => r.id).sort(), fx.rows.filter(r => r.role.startsWith('hit')).map(r => r.id).sort()));
 check('17 of the 20 carry a record claim and 5 of those 17 are hits', fx.rows.filter(r => readOf(r).counts.claims > 0).length === 17 && hitRows.length === 5);
 check('a hit names RECORD_HIT and a clean reading names nothing', hitRows.every(r => eq(readOf(r).hits, [q.RECORD_HIT])) && fx.rows.filter(r => !hitRows.includes(r)).every(r => eq(readOf(r).hits, [])));
+
+console.log('\n[1c] the plain verbs: "to move to N-N" is the same claim as "moved to N-N"');
+{
+  const nfl = parsePromptContext('Status: Final. Broadcast: Fox.\nGame data: Chargers (3-12 season, 3-5 road) 22 @ Dolphins (1-14 season, 0-7 home) 20 · Final');
+  const read = (t) => recordClaimHits(t, nfl).claims.map((c) => `${c.record} ${c.status}`);
+  const stored = 'Los Angeles defeated Miami 22-20 at Hard Rock Stadium to move to 4-12 this season.';   // game_recap_nfl_401873150, served 2026-12-27
+  check('move: the stored recap that counted the win twice', eq(read(stored), ['4-12 not-in-context']), show(read(stored)));
+  check('improve', eq(read('A late stop let the Chargers improve to 4-12.'), ['4-12 not-in-context']), show(read('A late stop let the Chargers improve to 4-12.')));
+  check('fall', eq(read('Miami will fall to 2-13.'), ['2-13 not-in-context']), show(read('Miami will fall to 2-13.')));
+  check('drop', eq(read('The loss saw Miami drop to 2-13.'), ['2-13 not-in-context']), show(read('The loss saw Miami drop to 2-13.')));
+  check('slip', eq(read('The Dolphins slip to 2-13.'), ['2-13 not-in-context']), show(read('The Dolphins slip to 2-13.')));
+  check('the right record in the plain form is ok', eq(read('A win that let Los Angeles move to 3-12.'), ['3-12 ok']), show(read('A win that let Los Angeles move to 3-12.')));
+  check('a series record is still another window', eq(read('A chance to move to 2-0 in the series.'), ['2-0 other-window']), show(read('A chance to move to 2-0 in the series.')));
+  check('a plain verb with no record is not a claim', eq(read('The Chargers move to Los Angeles on Sunday.'), []));
+}
 
 console.log('\n[1b] the retry prompt (recordRetryPrompt)');
 const SEA = ROW('401873125');

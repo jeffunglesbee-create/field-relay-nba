@@ -1685,6 +1685,13 @@ jobs:
         run: |
           node scripts/check-shot-figures.mjs
           node scripts/mutate-shot-figures.mjs
+      # Owner 2026-12-27: a series is mentioned only for an NHL playoff game, and "this season" is for before a game, not for numbers
+      # from one under way or over. The first command runs the real worker against stubbed feeds; the second breaks it 26 ways.
+      - name: recap writers say series only for playoff games, and "in this game" once a game has started
+        if: always()
+        run: |
+          node scripts/check-recap-wording.mjs
+          node scripts/mutate-recap-wording.mjs
 
       # Dim 10 after era 6. It used to count how many matchupNote words came
       # back out of the prose -- an echo test the prompt itself supplied the

@@ -16,7 +16,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const MIN_ASSERTIONS = 91;
+const MIN_ASSERTIONS = 99;
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(dir, '..');
 const CHECK = path.join(dir, 'check-final-recap-record.mjs');
@@ -27,6 +27,12 @@ const GATE = `if (opts.checkFinalRecord === true && game && game.finalizedAt ===
 const REPAIR = `        else final_check.kept_draft = true;\n      } else {`;
 const M = (file, name, anchor, replacement) => ({ file, name, anchor, replacement });
 const MUTANTS = [
+  // ── the plain verbs (2026-12-27): "to move to 4-12" was not read ──
+  M('q', 'the record check does not read "improve to"', 'improv(?:e|ed|es|ing)|', 'improv(?:ed|es|ing)|'),
+  M('q', 'the record check does not read "fall to"', 'fell|fall|falls|', 'fell|falls|'),
+  M('q', 'the record check does not read "drop to"', '|drop|drops|', '|drops|'),
+  M('q', 'the record check does not read "move to"', '|moved|move|moves|', '|moved|moves|'),
+  M('q', 'the record check does not read "slip to"', '|slip|slips)', '|slips)'),
   // ── where the check runs ──
   M('q', 'the check runs without opts.checkFinalRecord (every caller)', GATE, `if (game && game.finalizedAt === true) {`),
   M('q', 'opts.checkFinalRecord may be any truthy value', GATE, `if (opts.checkFinalRecord && game && game.finalizedAt === true) {`),

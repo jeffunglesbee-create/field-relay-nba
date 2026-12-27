@@ -1516,9 +1516,9 @@ export function judgeQuarterClaims(text, ctx) {
 
 // ── 2. the record claim (WIRED) ─────────────────────────────────────────────────────────────────────────────
 
-// "improved to 12-15", "fell to 14-13", "improved its home record to 13-1", "dropped to 4-6". A series record, a
+// "improved to 12-15", "fell to 14-13", "improved its home record to 13-1", "dropped to 4-6", "to move to 4-12". A series record, a
 // last-N record and a streak are other windows and are not read.
-const RECORD_CLAIM = /\b(?:improv(?:ed|es|ing)|fell|falls|falling|dropp(?:ed|ing)|drops|moved|moves|moving|slipp(?:ed|ing)|slips)\s+(?:its\s+|their\s+)?(?:(?:home|road|overall|season)\s+)?(?:record\s+)?to\s+(\d{1,2}-\d{1,2}(?:-\d{1,2})?)\b/gi;
+const RECORD_CLAIM = /\b(?:improv(?:e|ed|es|ing)|fell|fall|falls|falling|dropp(?:ed|ing)|drop|drops|moved|move|moves|moving|slipp(?:ed|ing)|slip|slips)\s+(?:its\s+|their\s+)?(?:(?:home|road|overall|season)\s+)?(?:record\s+)?to\s+(\d{1,2}-\d{1,2}(?:-\d{1,2})?)\b/gi;
 const OTHER_WINDOW = /\b(?:series|(?:last|past|previous|prior)\s+(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty)|straight|in a row|streak|head-to-head|meetings?)\b/i;
 
 /**
@@ -1858,6 +1858,22 @@ const SPORT_SCOPED_EXAMPLES = [
   }
 }
 
+// A GAME THAT HAS STARTED (owner, 2026-12-27: "This season good for pregame but not for in game briefs"). The rule offers
+// "in this game" where it offered "this season", and says which is which. A regular-season NHL writer is not offered "this
+// series" either. A game that has not started keeps the rule as it was, byte for byte.
+const TIME_RULE_PREFIX = '- TIME-PERIOD ANCHORING';
+const SEASON_OFFER = '"this season", ';
+const SERIES_OFFER = '"this series", ';
+function startedTimeRule(rule, noun, noSeries) {
+  const offered = rule.replace(SEASON_OFFER, `"in this ${noun}", `);
+  return `${noSeries ? offered.replace(SERIES_OFFER, '') : offered} This ${noun} has started: a number from it takes "in this ${noun}" and never "this season". Keep "this season" for a team's record or a figure the data itself calls a season figure.`;
+}
+{
+  const rule = PROSE_STYLE_RULES.find((r) => r.startsWith(TIME_RULE_PREFIX));
+  if (!rule || !rule.includes(SEASON_OFFER) || !rule.includes(SERIES_OFFER))
+    throw new Error('startedTimeRule: the TIME-PERIOD rule no longer offers "this season" and "this series" verbatim');
+}
+
 /// Every string proseStyleFor can emit for a rule: the full text, and the text
 /// with any combination of its scoped example clauses removed. Small by
 /// construction -- no rule carries more than two scoped examples, so at most
@@ -1867,15 +1883,17 @@ const SPORT_SCOPED_EXAMPLES = [
 export function styleRuleVariants() {
   const out = [];
   for (const rule of PROSE_STYLE_RULES) {
-    out.push(rule);
+    const forms = [rule];
     const e = SPORT_SCOPED_EXAMPLES.find((x) => rule.startsWith(x.prefix));
-    if (!e) continue;
-    const n = e.examples.length;
+    const n = e ? e.examples.length : 0;
     for (let mask = 1; mask < (1 << n); mask++) {
       let v = rule;
       for (let i = 0; i < n; i++) if (mask & (1 << i)) v = v.replace(e.examples[i].text, '');
-      out.push(v);
+      forms.push(v);
     }
+    out.push(...forms);
+    if (rule.startsWith(TIME_RULE_PREFIX))
+      for (const v of forms) for (const noun of ['game', 'match']) for (const noSeries of [false, true]) out.push(startedTimeRule(v, noun, noSeries));
   }
   // Longest first: a shortened variant is a prefix of the full one, and
   // subtracting the short form first would leave the example clause orphaned.
@@ -1900,10 +1918,13 @@ export function styleRuleVariants() {
 // has spent the day replacing with guards. A sport the classifier does not know
 // is now SAFE by default: it gets the universal lesson and none of anyone else's
 // figures.
-export function proseStyleFor(sport) {
+export function proseStyleFor(sport, { started = false, playoff } = {}) {
   const cls = detectSportClass(sport);
+  const windowed = rule => (started && rule.startsWith(TIME_RULE_PREFIX)
+    ? startedTimeRule(rule, cls === 'soccer' ? 'match' : 'game', cls === 'hockey' && playoff === false)
+    : rule);
   // Genuinely absent: the slate brief.
-  if (!sport) return PROSE_STYLE_RULES.join('\n');
+  if (!sport) return PROSE_STYLE_RULES.map(windowed).join('\n');
   return PROSE_STYLE_RULES.filter(rule => {
     const tag = Object.keys(SPORT_SCOPED_RULES).find(t => rule.startsWith(t));
     return !tag || SPORT_SCOPED_RULES[tag] === cls;
@@ -1913,7 +1934,7 @@ export function proseStyleFor(sport) {
     // one; a baseball prompt does the reverse; soccer keeps neither.
     const e = SPORT_SCOPED_EXAMPLES.find(x => rule.startsWith(x.prefix));
     if (!e) return rule;
-    return e.examples.reduce((r, x) => x.cls === cls ? r : r.replace(x.text, ''), rule);
+    return windowed(e.examples.reduce((r, x) => x.cls === cls ? r : r.replace(x.text, ''), rule));
   }).join('\n');
 }
 
@@ -2065,7 +2086,7 @@ export const VOICE_REGISTER_SEGMENTS = [
     '— Exemplar B (WNBA Commissioner\'s Cup matchup, ~110 words):',
     'Commissioner\'s Cup money is real money, which makes rotation choices interesting in a way regular-season rotations usually aren\'t. Phoenix is healthier than they were two weeks ago, which matters more for a team built around continuity than one built around a single matchup advantage. Atlanta\'s bench has been outscoring opposing benches at a rate that\'s either a sustainable structural edge or a small-sample mirage; the next four games settle that question. The over has hit in seven of eight when these teams play in Phoenix. The under has hit in five of six the other direction. Make of that what you will.',
   ] },
-  { sport: 'hockey', lines: [
+  { sport: 'hockey', playoff: true, lines: [
     '',
     '— Exemplar C (NHL playoff matchup, ~100 words):',
     'Vegas at home in May is a different team than Vegas anywhere else. Carolina knows this and will spend the first period trying to slow the rink — dump-and-chase, kill the building. If it works, this is a 2-1 hockey game and the Hurricanes are inside Vegas\'s heads. If it doesn\'t, Vegas runs the next period at 5-on-5 and the building does the rest. Stone is questionable, which is the kind of update that lands either as "cleared, will play" an hour before puck drop or "precautionary, out" five minutes after warmups. The warmups are the tell.',
@@ -2085,7 +2106,7 @@ export const VOICE_REGISTER_SEGMENTS = [
     'in the club form that earned each player their place in the squad, which is what a knowledgeable',
     'fan wants to know. Do not list clubs parenthetically at the end; embed them naturally in the prose.',
   ] },
-  { sport: null, lines: [
+  { sport: null, exemplarHeader: true, lines: [
     '',
     '— POST-MATCH EXEMPLARS (game already played — these show the output shape for completed-game briefs):',
   ] },
@@ -2128,7 +2149,7 @@ export const VOICE_REGISTER_SEGMENTS = [
   { sport: 'golf', lines: ['',
     '— Exemplar J (PGA Tour round in progress, ~115 words):',
     "Clark is -## through ## and the number that matters is the one he made on the ninth, where a drive into the trees turned into a par that played like a birdie. The leaderboard is bunched inside ## shots, which at this course means the wind decides it — Saturday afternoon at ## miles an hour rewrites every read on these greens. Two players sit at E, which here is not a poor round; it is a round that survived. Nobody has finished. A score with 'thru' beside it is a round still being played, not a result, and the afternoon wave has the harder half of the draw."] },
-  { sport: 'hockey', lines: [
+  { sport: 'hockey', playoff: true, lines: [
     '',
     '— Exemplar G (NHL playoff game result, ~110 words):',
     'Aho found the top corner 4:12 into overtime and Carolina came home from Sunrise with a 3-2 series lead that nobody in the building expected after the second intermission. Vegas had two separate third-period leads; Carolina answered both, which says something about a team that had been 0-2 in overtime this postseason. Svechnikov at plus-4 in five games is the quieter number in a series everyone is following for Aho. Game 6 is Saturday in Raleigh and the Hurricanes have been a different team at home in May — the PNC crowd is the variable Vegas can\'t account for in the analytics.',
@@ -2246,13 +2267,28 @@ export const VOICE_REGISTER_SEGMENTS = [
 // "fixed" into a worse state. Resolving it properly means an exemplar for each
 // uncovered sport, which is content authoring and its own decision -- not a
 // predicate change. Recorded in the outbox with the per-sport measurement.
-export function voiceRegisterFor(sport) {
+/**
+ * NHL game ids are season(4) + type(2) + number(4): 01 pre-season, 02 regular season, 03 playoffs (read 2026-12-27 beside the
+ * score feed's own `gameType`, all three). true for a playoff game, false for another NHL game, null when the id is not one.
+ */
+export function nhlPlayoffById(id) {
+  const m = /^(?:nhl:)?\d{4}(0[1-9])\d{4}$/.exec(String(id ?? ''));
+  return m ? m[1] === '03' : null;
+}
+
+// `playoff: false` (owner, 2026-12-27: a series is mentioned only for an NHL playoff game): both hockey exemplars are playoff
+// games, so a regular-season NHL writer gets neither, and then no heading for them. That writer has no exemplar at all, the
+// state the note above calls worse; a regular-season exemplar is content to write and is not written here. Absent: unchanged.
+export function voiceRegisterFor(sport, { playoff } = {}) {
   const cls = detectSportClass(sport);
   const scoped = VOICE_REGISTER_SEGMENTS.filter(s => s.sport !== null);
   const keep = cls && scoped.some(s => s.sport === cls)
     ? seg => seg.sport === null || seg.sport === cls
     : () => true;
-  return VOICE_REGISTER_SEGMENTS.filter(keep).flatMap(s => s.lines).join('\n');
+  const regularHockey = cls === 'hockey' && playoff === false;
+  return VOICE_REGISTER_SEGMENTS.filter(keep)
+    .filter(s => !(regularHockey && (s.playoff || s.exemplarHeader)))
+    .flatMap(s => s.lines).join('\n');
 }
 
 // Ungated: every segment. Byte-identical to the pre-segmentation constant, and

@@ -34,7 +34,7 @@
       "line": "Wizards (10-19 season, 5-11 road) 102 @ Nets (10-18 season, 3-10 home) 105 · Final · Q1-Q4: 33-28, 16-23, 26-28, 27-26 · Barclays Center [indoor]",
       "text": "Brooklyn edged Washington 105-102 at Barclays Center, snapping a home losing streak to move to 4-10 at home this season. Trey Murphy III paced the Nets with 22 points tonight, while Anthony Davis led the Wizards with 23 points tonight. Washington falls to 5-12 on the road this season.",
       "role": "hit",
-      "note": "BKN after the game 10-18, home 3-10 (ESPN team schedule, counted); WSH road 5-11 in the context, claimed 5-12. The sentence \"to move to 4-10 at home\" is not read: `move` is not in the rule's verb list and the sentence says streak."
+      "note": "BKN after the game 10-18, home 3-10 (ESPN team schedule, counted); WSH road 5-11 in the context, claimed 5-12. The sentence \"to move to 4-10 at home\" is read since 2026-12-27 and set aside as another window: the same sentence says streak."
     },
     {
       "id": "401910150",
