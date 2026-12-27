@@ -41,6 +41,10 @@ grep -n "validatePreGameBrief" -B2 -A8 src/index.js | grep -n "label"   # the la
 
 Rule 13, callers: both call sites read `.ok`; the batch path also logs `.reason` as `[PRE-GAME-BATCH] <id> not written: <reason>`. Keep every new reason a stable, distinct prefix, because that log line is the only place a rejection is visible.
 
+### Evidence on the second premise, 2026-12-27 (added; nothing above changed)
+
+`proseStyleFor` carried the example `"Wembanyama blocked 3 shots"` until 2026-12-27. Stored recaps outside soccer that say exactly "3 shots": NHL 57, college football 20, NFL 12, NBA 5, WNBA 1 (read from `briefs` that day, not judged match by match). Consistent with the leak having come from the example; recaps written after its removal are the test. The recap writers are now given the match's shot figures (`src/shot-figures.js`); the pre-game writers are not, and this CC-CMD's gate is unchanged.
+
 ## Tasks
 
 1. **Census, before any code ($0).** Read every `pre_game` row (and the `game_recap` rows for comparison) from D1 `field-archive` (Cloudflare D1 tool if present, SELECT only; else a runner step that reads it). For each candidate term, count matches by `briefs.sport`: `shots? on goal`, `shots? on target`, `equivalents?`, and the pattern "over/under | total | spread | line" within six words of "this season | this year | on the year". Read every hit in the sports where it is rare. The allowed-sport set for each term is what the reading finds legitimate (hockey and soccer for "shots on goal", per the owner). **Artifact:** `outbox/pre-game-gate-census-2026-11-29.json`, with the printed line `read N of M rows`.

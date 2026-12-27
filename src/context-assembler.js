@@ -14,6 +14,7 @@
 // Same pattern as the existing buildFinalsContextBlock + buildWCTeamContextBlock.
 
 import { computeOddsStory } from './odds-story.js';
+import { shotFiguresLine, summarySides } from './shot-figures.js';
 // A closing line captured after kickoff is an in-play price; a movement that
 // ends at one is not line movement. MEASURED 2026-09-14: 130 of 1323
 // opening+closing pairs in the archive are that shape.
@@ -612,8 +613,12 @@ async function buildESPNSummaryContext(env, game) {
         const d = await resp.json().catch(() => null);
         if (!d) return '';
 
+        // Shot figures under the sport's own names (src/shot-figures.js), for a match that has started. Not tied to the leaders below.
+        const shotLine = shotFiguresLine(slug.split('/')[1], summarySides(d));
+        const shotBlock = shotLine ? `\n${shotLine}\n` : '';
+
         const leaders = d.leaders || [];
-        if (!leaders.length) return '';
+        if (!leaders.length) return shotBlock;
 
         const lines = ['', '[ESPN GAME LEADERS]'];
         for (const cat of leaders.slice(0, 5)) {
@@ -626,7 +631,7 @@ async function buildESPNSummaryContext(env, game) {
             const val  = top.displayValue;
             if (name && val) lines.push(`${cat.displayName}: ${name} ${val}`);
         }
-        return lines.length > 2 ? lines.join('\n') + '\n' : '';
+        return shotBlock + (lines.length > 2 ? lines.join('\n') + '\n' : '');
     } catch (_) { return ''; }
 }
 

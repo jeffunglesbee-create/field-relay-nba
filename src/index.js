@@ -12,6 +12,7 @@ import { stampKickoff, kickoffMark } from './odds-kickoff.js';
 import { supersededScheduledRows } from './tennis-draw-twins.js';
 import { forwardBsdFields } from './bsd-fields.js';
 import { buildGameLine, buildGameLineParts, computeLiveGameHash } from './game-line.js';
+import { shotFiguresLine, scoreboardSides, summarySides } from './shot-figures.js';
 import { restoreStoredRecap } from './stored-recap.js';
 import { writeFigureWindowRecord, readFigureWindowRecords } from './figure-window.js';
 import { writePromptRecord, readPromptRecords } from './prompt-record.js';
@@ -5555,6 +5556,7 @@ async function handleV2Games(url, env, ctx, request = null) {
 
                             // Fetch three stars from NHLE landing endpoint
                             let starsContext = '';
+                            let shotLine = '';   // shots on goal, from the same landing feed (src/shot-figures.js)
                             try {
                                 const landingRes = await fetch(
                                     `${NHL_BASE}/v1/gamecenter/${g.nhleGameId}/landing`,
@@ -5562,6 +5564,10 @@ async function handleV2Games(url, env, ctx, request = null) {
                                 );
                                 if (landingRes.ok) {
                                     const ld = await landingRes.json();
+                                    shotLine = shotFiguresLine('hockey', {
+                                        home: { name: home, stats: [{ name: 'shotsTotal', value: ld.homeTeam?.sog }] },
+                                        away: { name: away, stats: [{ name: 'shotsTotal', value: ld.awayTeam?.sog }] },
+                                    });
                                     const stars = ld.summary?.threeStars || [];
                                     const lines = stars.map(s => {
                                         const name = s.name?.default || '?';
@@ -5587,6 +5593,7 @@ async function handleV2Games(url, env, ctx, request = null) {
                                 ``,
                                 `RESULT: ${away} ${awayScore} at ${home} ${homeScore}`,
                                 g.venue ? `Venue: ${g.venue}` : '',
+                                shotLine,
                                 starsContext,
                                 ``,
                                 `SPORT BOUNDARY: This is an NHL hockey game. Write ONLY NHL hockey content.`,
@@ -10342,12 +10349,28 @@ async function handleJournalismCycle(env, opts = {}) {
             // finality-dimension ask A7 (ruled R3, 2026-12-21): an NBA game in play or over takes an about-75-word target and G2's structure in place of the
             // "40-60 words" line. null for every other league, for a playoff game and for a game that has not started: those keep their line byte for byte.
             const _nbaBrief = nbaGameBriefRules({ label, isPlayoff, state: comp.status?.type?.state });
+            // The shot figures of a finished match, under the sport's own names (src/shot-figures.js). The ESPN scoreboard already
+            // carries them for soccer and basketball. Its hockey entry has saves only, so an NHL final reads the summary, here
+            // where a recap is about to be written.
+            let _shotLine = '';
+            if (comp.status?.type?.completed) {
+              try {
+                let _sides = scoreboardSides(comp);
+                if (sport === 'hockey') {
+                  const _sr = await fetch(`${ESPN_API_BASE}/sports/${sport}/${league}/summary?event=${eventId}`,
+                    { cf: { cacheTtl: 300, cacheEverything: true }, signal: AbortSignal.timeout(4000) });
+                  _sides = _sr.ok ? summarySides(await _sr.json()) : {};
+                }
+                _shotLine = shotFiguresLine(sport, _sides);
+              } catch (e) { console.error('[GAME-BRIEF-ENQUEUE] shot figures failed (non-fatal):', e.message); }
+            }
             const gamePrompt = [
               `Write a FIELD Game Brief for this ${label} game.`,
               `${awayName} @ ${homeName}.`,
               series ? `Series: ${series}.` : '',
               `Status: ${comp.status?.type?.description || 'Scheduled'}. Broadcast: ${broadcast}.`,
               `Game data: ${gameLine}`,
+              _shotLine,
               _cronDebriefBlock,
               '',
               isPlayoff

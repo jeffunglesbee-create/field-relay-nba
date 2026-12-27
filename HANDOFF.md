@@ -1,5 +1,15 @@
 # FIELD Relay — HANDOFF
 
+## SESSION — 2026-12-27 (owner: "Yes, build then push") — the recap writers are given the shot figures, named by sport
+
+**Session doc:** outbox/cc-session-2026-12-27-shot-figures.md
+
+- **Cause:** no writer was given a shot figure, and recaps wrote the number in their instructions' example.
+- **Built:** `src/shot-figures.js`, used by the cron writer, the NHL finals writer and the game-complete writer. Soccer shots and shots on target, hockey shots on goal, basketball field goals and three-pointers, football none. 24 assertions, 17 of 17 breaks caught.
+- **STAGED:** what the model writes with them, until recaps are written after the deploy (check in the session doc).
+- **Open, owner's call:** the stored recaps keep their false figures (274 soccer recaps listed; 95 outside soccer say "3 shots", unchecked).
+- **Seen, not fixed:** `buildESPNSummaryContext` reads ESPN's `leaders` in the wrong shape, so `[ESPN GAME LEADERS]` is in 0 of 38 game-complete prompts.
+
 ## SESSION — 2026-12-27 (owner: "fix the excess recap writing") — a finished game's recap is written once
 
 **Session doc:** outbox/cc-session-2026-12-27-recap-written-once.md

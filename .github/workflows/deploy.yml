@@ -1678,6 +1678,13 @@ jobs:
         run: |
           node scripts/check-stored-recap.mjs
           node scripts/mutate-stored-recap.mjs
+      # Owner 2026-12-27: shots are not one thing. The three recap writers are given the match's figures under the sport's own names
+      # (src/shot-figures.js). The first command runs the real worker against stubbed feeds; the second breaks it 17 ways on purpose.
+      - name: a recap writer is given the shot figures of the match, named by sport
+        if: always()
+        run: |
+          node scripts/check-shot-figures.mjs
+          node scripts/mutate-shot-figures.mjs
 
       # Dim 10 after era 6. It used to count how many matchupNote words came
       # back out of the prose -- an echo test the prompt itself supplied the
