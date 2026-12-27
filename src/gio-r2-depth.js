@@ -395,12 +395,19 @@ export function analyzePlayerRun({ playerId, playerName, teamName, sport, league
  * Returns `found` (`inferred`, with finishing/goalkeeping variance as an open alternative), `nothing_notable`,
  * `insufficient`, or `not_applicable`.
  */
-export function analyzeSoccerProcessFromR2({ game, statsBody, fetchedAt }) {
+export function analyzeSoccerProcessFromR2({ game, statsBody, fetchedAt, copyFinal }) {
   const hs = finite(game?.home_score ?? game?.homeScore);
   const as = finite(game?.away_score ?? game?.awayScore);
   if (hs === null || as === null) return { status: 'unavailable', reason: 'game has no final score' };
   if (!statsBody || !Array.isArray(statsBody.shotmap)) {
     return { status: 'not_applicable', why: 'no archived R2 shotmap for this match' };
+  }
+
+  // A stored copy is the capture from about the 90th minute until the hourly finalize pass (src/bsd-finalize.js) replaces it with the full-time one. On a
+  // 30-match comparison 22 stored copies held fewer shots than BSD served (outbox/bsd-stored-copy-2026-12-26.md; Chelsea v Aston Villa: 25 stored, 28 served,
+  // with different xG totals), so an inference from one is not made: the finding is unavailable until the copy is final.
+  if (copyFinal !== true) {
+    return { status: 'unavailable', reason: 'the stored copy is the in-play capture from about the 90th minute; the hourly finalize pass has not replaced it yet' };
   }
 
   // The shot's fields, read from 2,305 real shots of 80 finished matches (2026-12-27, outbox/gio-shot-side-orientation-probe-2026-12-27.out):
@@ -569,7 +576,8 @@ async function readR2Json(bucket, key) {
     const obj = await bucket.get(key);
     if (!obj) return null;
     const text = await obj.text();
-    return { body: JSON.parse(text), uploadedAt: obj.uploaded ? obj.uploaded.toISOString() : null };
+    // `final: 'true'` is what src/bsd-finalize.js writes when it replaces the in-play capture (about the 90th minute) with the full-time copy.
+    return { body: JSON.parse(text), uploadedAt: obj.uploaded ? obj.uploaded.toISOString() : null, final: obj.customMetadata?.final === 'true' };
   } catch {
     return null;
   }
@@ -646,6 +654,7 @@ export async function loadSoccerR2Enrichment({ db, bucket, game, peers, assemble
     game,
     statsBody: statsObj?.body ?? null,
     fetchedAt: statsObj?.uploadedAt || game.finalized_at || assembledAt,
+    copyFinal: statsObj?.final === true,
   });
 
   // Actor memory is STAGED (held back 2026-12-27): it needs each player's earlier archived matches read WITH their lineups, and no

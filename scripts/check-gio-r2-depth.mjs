@@ -213,13 +213,13 @@ check('P5', 'analyzeSoccerProcessFromR2 flags win against xG/shot balance as inf
     ...Array.from({ length: 10 }, () => ({ home: true, xg: 0.22, type: 'miss' })),
     ...Array.from({ length: 4 }, () => ({ home: false, xg: 0.15, type: 'miss' })),
   ];
-  const proc = analyzeSoccerProcessFromR2({ game, statsBody: { shotmap }, fetchedAt: ASSEMBLED });
+  const proc = analyzeSoccerProcessFromR2({ game, statsBody: { shotmap }, fetchedAt: ASSEMBLED, copyFinal: true });
   assert.equal(proc.status, 'found');
   assert.equal(proc.claimKind, 'inferred');
   assert.ok(proc.alternatives.length >= 1);
   assert.match(proc.statement, /Aston Villa took the points even though Chelsea/);
 
-  const tooFew = analyzeSoccerProcessFromR2({ game, statsBody: { shotmap: shotmap.slice(0, 6) }, fetchedAt: ASSEMBLED });
+  const tooFew = analyzeSoccerProcessFromR2({ game, statsBody: { shotmap: shotmap.slice(0, 6) }, fetchedAt: ASSEMBLED, copyFinal: true });
   assert.equal(tooFew.status, 'insufficient');
 });
 
@@ -230,21 +230,21 @@ const gameOf = (c, over = {}) => ({ id: c.d1_id, date: c.date, home: c.home, awa
 check('P5a', 'the process finding puts each real shot on the side its `home` flag names (real stats.json, exact figures)', () => {
   // Schalke 2-1 Gladbach: Gladbach 22 shots / 2.25 xG, Schalke 12 / 1.28 (summed from the capture by an independent script).
   const c = PROCESS_CASES.xg_gap;
-  const p = analyzeSoccerProcessFromR2({ game: gameOf(c), statsBody: c.stats, fetchedAt: ASSEMBLED });
+  const p = analyzeSoccerProcessFromR2({ game: gameOf(c), statsBody: c.stats, fetchedAt: ASSEMBLED, copyFinal: true });
   assert.equal(p.status, 'found');
   assert.equal(p.facts[0].statement, 'Gladbach out-created Schalke by 2.25 to 1.28 xG (22 shots to 12)');
   // The same capture with the score reversed (Gladbach win): their 2.25 xG and 22 shots are the winner's, so nothing is against the run of play.
-  const reversed = analyzeSoccerProcessFromR2({ game: gameOf(c, { home_score: 1, away_score: 2 }), statsBody: c.stats, fetchedAt: ASSEMBLED });
+  const reversed = analyzeSoccerProcessFromR2({ game: gameOf(c, { home_score: 1, away_score: 2 }), statsBody: c.stats, fetchedAt: ASSEMBLED, copyFinal: true });
   assert.equal(reversed.status, 'nothing_notable');
   // A real match the result agrees with.
   const a = PROCESS_CASES.aligned;
-  assert.equal(analyzeSoccerProcessFromR2({ game: gameOf(a), statsBody: a.stats, fetchedAt: ASSEMBLED }).status, 'nothing_notable');
+  assert.equal(analyzeSoccerProcessFromR2({ game: gameOf(a), statsBody: a.stats, fetchedAt: ASSEMBLED, copyFinal: true }).status, 'nothing_notable');
 });
 
 check('P5d', 'the sentence says what fired: shot share alone never claims "the better of the chances", and the xG line keeps its direction', () => {
   // Stoke 1-2 Wrexham, a real capture: Wrexham took 10 of 31 shots (32%) and still created MORE xG, 3.06 to 2.14.
   const c = PROCESS_CASES.share_only_winner_ahead_on_xg;
-  const p = analyzeSoccerProcessFromR2({ game: gameOf(c), statsBody: c.stats, fetchedAt: ASSEMBLED });
+  const p = analyzeSoccerProcessFromR2({ game: gameOf(c), statsBody: c.stats, fetchedAt: ASSEMBLED, copyFinal: true });
   assert.equal(p.status, 'found');
   assert.equal(p.statement, 'Wrexham took the points on the smaller share of the shots');
   assert.deepEqual(p.facts.map((f) => f.statement).slice(0, 2), [
@@ -254,22 +254,31 @@ check('P5d', 'the sentence says what fired: shot share alone never claims "the b
   assert.ok(p.facts.every((f) => !/out-created/.test(f.statement)), 'no fact says the loser out-created a winner who had more xG');
   // The xG trigger keeps the stronger sentence, and its fact is still the first one.
   const g = PROCESS_CASES.xg_gap;
-  const q = analyzeSoccerProcessFromR2({ game: gameOf(g), statsBody: g.stats, fetchedAt: ASSEMBLED });
+  const q = analyzeSoccerProcessFromR2({ game: gameOf(g), statsBody: g.stats, fetchedAt: ASSEMBLED, copyFinal: true });
   assert.equal(q.statement, 'Schalke took the points even though Gladbach carried the better of the chances');
   // xG that BSD marks as estimated is disclosed.
   const est = { shotmap: g.stats.shotmap.map((s, i) => (i < 2 ? { ...s, xg_estimated: true } : s)) };
-  assert.match(analyzeSoccerProcessFromR2({ game: gameOf(g), statsBody: est, fetchedAt: ASSEMBLED }).limits[1], /^2 of those shots carry an xG that BSD marks as estimated/);
+  assert.match(analyzeSoccerProcessFromR2({ game: gameOf(g), statsBody: est, fetchedAt: ASSEMBLED, copyFinal: true }).limits[1], /^2 of those shots carry an xG that BSD marks as estimated/);
+});
+
+check('P5e', 'a stored copy the finalize pass has not replaced is never turned into a finding', () => {
+  const c = PROCESS_CASES.xg_gap;
+  for (const copyFinal of [false, undefined, 'true']) {
+    const p = analyzeSoccerProcessFromR2({ game: gameOf(c), statsBody: c.stats, fetchedAt: ASSEMBLED, copyFinal });
+    assert.equal(p.status, 'unavailable', String(copyFinal));
+    assert.match(p.reason, /in-play capture from about the 90th minute/);
+  }
 });
 
 check('P5b', 'a shot with no boolean side is named, never counted for the away team', () => {
   const c = PROCESS_CASES.xg_gap;
   const noSide = { shotmap: c.stats.shotmap.map((s, i) => (i === 0 ? { ...s, home: undefined } : s)) };
-  const p = analyzeSoccerProcessFromR2({ game: gameOf(c), statsBody: noSide, fetchedAt: ASSEMBLED });
+  const p = analyzeSoccerProcessFromR2({ game: gameOf(c), statsBody: noSide, fetchedAt: ASSEMBLED, copyFinal: true });
   assert.equal(p.status, 'unavailable');
   assert.match(p.reason, /1 of 34 shots carry no side/);
   // The old field name does not make a side: a shotmap carrying only `is_home` is refused, not read as all-away.
   const oldName = { shotmap: c.stats.shotmap.map(({ home, ...rest }) => ({ ...rest, is_home: home })) };
-  assert.equal(analyzeSoccerProcessFromR2({ game: gameOf(c), statsBody: oldName, fetchedAt: ASSEMBLED }).status, 'unavailable');
+  assert.equal(analyzeSoccerProcessFromR2({ game: gameOf(c), statsBody: oldName, fetchedAt: ASSEMBLED, copyFinal: true }).status, 'unavailable');
 });
 
 check('P5c', 'own goals (gtype "own") are left out of the shot volume', () => {
@@ -277,7 +286,7 @@ check('P5c', 'own goals (gtype "own") are left out of the shot volume', () => {
     ...Array.from({ length: 9 }, () => ({ home: true, xg: 0.1, type: 'miss' })),
     ...Array.from({ length: 3 }, () => ({ home: false, xg: 0.9, type: 'goal', gtype: 'own' })),
   ];
-  const p = analyzeSoccerProcessFromR2({ game: { id: 'x', date: '2026-12-27', home: 'A', away: 'B', home_score: 0, away_score: 1 }, statsBody: { shotmap: shots }, fetchedAt: ASSEMBLED });
+  const p = analyzeSoccerProcessFromR2({ game: { id: 'x', date: '2026-12-27', home: 'A', away: 'B', home_score: 0, away_score: 1 }, statsBody: { shotmap: shots }, fetchedAt: ASSEMBLED, copyFinal: true });
   assert.equal(p.status, 'insufficient');
   assert.equal(p.have, 9);
 });
@@ -453,6 +462,26 @@ async function runAsync() {
       { sport: 'nba', date: '2026-12-26', espnEventId: '999', state: 'final' }
     );
     assert.ok(finalBlock.includes('[GIO ARCHIVE EDITORIAL BRIEF'));
+
+    // P12: the enrichment end to end on a real capture: R2 is reached by the archive's competition LABEL, a copy without the finalize marker is refused,
+    // and actor memory is the staged empty array.
+    const { loadSoccerR2Enrichment } = r2Mod;
+    const xgCase = PROCESS_CASES.xg_gap;
+    const bucketOf = (final) => ({
+      async get(key) {
+        if (key !== 'bsd/bundesliga/213790/stats.json') return null;
+        return { uploaded: new Date(ASSEMBLED), customMetadata: final ? { final: 'true', type: 'stats' } : { type: 'stats' }, async text() { return JSON.stringify(xgCase.stats); } };
+      },
+    });
+    const bundesligaGame = { ...gameOf(xgCase), sport: 'Bundesliga', league: 'Bundesliga', bsd_event_id: '213790' };
+    const enrFinal = await loadSoccerR2Enrichment({ db: null, bucket: bucketOf(true), game: bundesligaGame, peers: [], assembledAt: ASSEMBLED });
+    assert.equal(enrFinal.process.status, 'found');
+    assert.equal(enrFinal.process.facts[0].statement, 'Gladbach out-created Schalke by 2.25 to 1.28 xG (22 shots to 12)');
+    assert.deepEqual(enrFinal.actorMemory, []);
+    const enrOpen = await loadSoccerR2Enrichment({ db: null, bucket: bucketOf(false), game: bundesligaGame, peers: [], assembledAt: ASSEMBLED });
+    assert.equal(enrOpen.process.status, 'unavailable');
+    const enrNoLeague = await loadSoccerR2Enrichment({ db: null, bucket: bucketOf(true), game: { ...bundesligaGame, sport: 'UEFA Europa Conference League Qualifying' }, peers: [], assembledAt: ASSEMBLED });
+    assert.equal(enrNoLeague.process.status, 'not_applicable');
   } catch (err) {
     asyncFailures.push(err?.message || String(err));
   }
@@ -465,7 +494,7 @@ for (const e of asyncFailures) console.error('ASYNC FAIL:', e);
 if (failed.length || asyncFailures.length) process.exit(1);
 
 if (!process.argv.includes('--mutate')) {
-  console.log(`check-gio-r2-depth: ${rows.length} sync + 2 async passed`);
+  console.log(`check-gio-r2-depth: ${rows.length} sync + 3 async passed`);
   process.exit(0);
 }
 
@@ -484,6 +513,9 @@ const MUTATIONS = [
   ['M13 estimated xG is not disclosed', '...(estimated > 0 ?', '...(false ?'],
   ['M14 a substitute is never found coming on', 'finite(e?.player_in_id) === pid);', 'finite(e?.player_id) === pid);'],
   ['M15 key actors named by the retired player_name field', "add(e.player_id, e.player, e.is_home, 'goal');", "add(e.player_id, e.player_name, e.is_home, 'goal');"],
+  ['M16 an unfinalized stored copy is analysed', 'if (copyFinal !== true) {', 'if (false) {'],
+  ['M17 every stored copy is read as finalized', "final: obj.customMetadata?.final === 'true' }", 'final: true }'],
+  ['M18 the route passes finalized whatever the object says', 'copyFinal: statsObj?.final === true,', 'copyFinal: true,'],
   ['M9 the La Liga label is not mapped', "    'la liga': 'laliga',\n", ''],
   ['M10 the unmeasured conference qualifying label is mapped to a guess', "    'uefa europa conference league': 'conference',\n", "    'uefa europa conference league': 'conference',\n    'uefa europa conference league qualifying': 'conference',\n"],
 ];
