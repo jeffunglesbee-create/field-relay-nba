@@ -34,6 +34,7 @@
 //
 // --self-test replays the real pre-fix sentence and requires it to go red.
 
+import { readFileSync } from 'node:fs'
 import { proseStyleFor, voiceRegisterFor, PROMPT_EXAMPLE_LITERALS as LITERALS }
   from '../src/journalism-quality.js'
 
@@ -65,6 +66,12 @@ export const instantiable = (s) => /\d/.test(String(s).replace(/#+/g, ''))
 
 const SPORTS = ['EPL', 'NBA', 'NHL', 'MLB', 'WNBA', 'NFL']
 
+// A WRITE-LIKE-THIS example can be copied too. 2026-12-27: a count of the stored soccer recaps found "3 shots"
+// written where ESPN recorded 11, 21 or 35, and the stored prompts for the latest of them held no shot data at
+// all -- only the active-voice example "Wembanyama blocked 3 shots". The extractor above reads negative
+// examples only, so it passed. A shot count in any instruction is now red; `## shots` is not.
+export const shotFigures = (block) => String(block).match(/\b\d+(?:\.\d+)? shots\b/g) || []
+
 if (process.argv.includes('--self-test')) {
   console.log('self-test: the sentence that actually leaked goes red')
 
@@ -95,6 +102,13 @@ if (process.argv.includes('--self-test')) {
   // while proving nothing.
   check('a bare real figure IS instantiable', instantiable('37 goals'))
 
+  // VERBATIM, from src/journalism-quality.js before 2026-12-27.
+  const PRE_FIX_3 = '- STYLE: active voice. "Wembanyama blocked 3 shots" not "## shots were blocked."'
+  check('the positive shot-count example that leaked is found',
+    shotFigures(PRE_FIX_3).join() === '3 shots', JSON.stringify(shotFigures(PRE_FIX_3)))
+  check('...and its placeholder form is not',
+    shotFigures('"Wembanyama blocked ## shots" not "## shots were blocked."').length === 0)
+
   // And the extractor must not fire on a POSITIVE exemplar, which legitimately
   // carries a real figure and is caught by promptExampleLeaks instead.
   check('a positive exemplar is not extracted as a negative one',
@@ -110,6 +124,16 @@ if (process.argv.includes('--self-test')) {
       bad.map((b) => `  "${b}"`).join('\n       ')
         + '\n       a model that copies this produces plausible prose, not visible breakage')
   }
+  // No instruction carries a shot count, in any sport's block or in the mixed-sport (no sport) block.
+  for (const sport of [...SPORTS, undefined]) {
+    const found = shotFigures(proseStyleFor(sport) + '\n' + voiceRegisterFor(sport))
+    check(`${sport || 'mixed-sport'}: no shot count in any instruction`, found.length === 0, found.join(', '))
+  }
+  // src/index.js holds a second copy of the style lines that no export reaches, so it is read as text.
+  const copy = readFileSync(new URL('../src/index.js', import.meta.url), 'latin1')
+    .split('\n').filter((l) => /^\s*'- STYLE:/.test(l))
+  check(`src/index.js style lines read (${copy.length}), none with a shot count`,
+    copy.length > 0 && shotFigures(copy.join('\n')).length === 0, shotFigures(copy.join('\n')).join(', '))
   // The extractor must be finding something, or every line above is vacuous.
   const total = SPORTS.reduce((n, s) => n + negativeExamples(proseStyleFor(s) + '\n' + voiceRegisterFor(s)).length, 0)
   check(`the extractor found forbidden examples to check (${total})`,

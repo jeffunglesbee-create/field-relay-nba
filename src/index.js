@@ -6171,7 +6171,7 @@ function relayScoreProse(text) {
 const RELAY_STYLE_RULES = [
   '- STYLE: specificity over metaphor. "48 minutes from their first Finals since 1999" not "looking to punch their ticket."',
   '- STYLE: numbers over adjectives. "Brunson\'s 29.0 PPG this series" not "Brunson has been dominant."',
-  '- STYLE: active voice. "Wembanyama blocked 3 shots" not "3 shots were blocked."',
+  '- STYLE: active voice. "Wembanyama blocked ## shots" not "## shots were blocked."',
   '- STYLE: concrete over abstract. "Game 4 starts at 8pm on ESPN" not "the stage is set for a pivotal matchup."',
   '- STYLE: one metaphor max per brief — if you use one, make it original.',
   '- STYLE: write like a well-prepared friend who watched every game, not like a press release. Short sentences. One thought per sentence.',
