@@ -1,0 +1,20 @@
+=== undeployed src  repo=jeffunglesbee-create/field-relay-nba  utc=2026-12-27T19:05:11.693Z ===
+
+  deploy triggers on : src/**, wrangler.toml, workers/**   (read from deploy.yml)
+  last GREEN deploy  : 9b76d25  2026-12-27T15:35:33Z
+  a deploy running   : true
+
+  verdict            : in_flight
+  commits unbuilt    : 4   oldest 2.3h ago
+      c4dd579  2026-12-27T17:49:04Z  fix: the shot figures line follows the debrief block, so the game data line keeps its pinned neighbour
+      820adf5  2026-12-27T17:39:15Z  fix: the shot figures are read above the NBA length rule, which stays directly over the per-game prompt
+      6bca433  2026-12-27T17:38:27Z  feat: the recap writers are given the match's shot figures, named by sport
+      067ec28  2026-12-27T16:45:59Z  fix: a finished game recap is written once, and put back on the card when its copy expires
+
+COVERAGE: compares HEAD against the last SUCCESSFUL deploy run's head_sha
+over 3 declared path(s), reading those paths from deploy.yml rather
+than restating them. It does NOT verify the running worker matches that SHA —
+no build stamp exists to check — only that every deploy-triggering commit has
+been through a successful run.
+
+OK: 4 commit(s) pending, and a deploy is running now.
