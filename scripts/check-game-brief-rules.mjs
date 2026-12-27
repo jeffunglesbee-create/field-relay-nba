@@ -77,10 +77,10 @@ if (cronHead > 0 && cronEnd > cronHead) {
   ok('the call comes before the per-game prompt is built', declAt > 0 && declAt < cronHead);
   ok('the call is in the same block, directly above the prompt (no other statement between)', declAt > 0 && src.slice(declAt + DECL.length, cronHead).trim() === '');
   ok('the rules ternary prefers the lines, then the old line', /: _nbaBrief \? _nbaBrief\.rules : `Rules: 40-60 words\. Lead with the most interesting fact about \$\{label === 'MLB'/.test(block));
-  ok('the structure entry follows the rules entry and is null when absent', /One complete thought\.`,\n\s+_nbaBrief \? _nbaBrief\.structure : null,\n\s+proseStyleFor\(label\),/.test(block));
+  ok('the structure entry follows the rules entry and is null when absent', /One complete thought\.`,\n\s+_nbaBrief \? _nbaBrief\.structure : null,\n(\s+\/\/[^\n]*\n)*\s+proseStyleFor\(label, \{ started: [^\n]*\}\),/.test(block));
   ok('the playoff rule is unchanged', /isPlayoff\n\s+\? 'Rules: 50-70 words\. Lead with the series stakes\./.test(block));
   ok('the old rules line for every other league is unchanged, byte for byte', block.includes("`Rules: 40-60 words. Lead with the most interesting fact about ${label === 'MLB' ? 'the pitching matchup or park conditions' : label === 'WNBA' ? 'the standings context' : 'the matchup'}. One complete thought.`"));
-  ok('the prompt still ends with the style block and the no-invention line', /proseStyleFor\(label\),  \/\/ sport-gated: no NBA rules in a soccer brief\n\s+'Write only from data above\. No invented stats\.',\n\s+\]\.filter\(Boolean\)\.join\('\\n'\);/.test(block));
+  ok('the prompt still ends with the style block and the no-invention line', /proseStyleFor\(label, \{ started: [^\n]*, playoff: isPlayoff \}\),  \/\/ sport-gated: no NBA rules in a soccer brief\n\s+'Write only from data above\. No invented stats\.',\n\s+\]\.filter\(Boolean\)\.join\('\\n'\);/.test(block));
 } else bad.push('the per-game prompt block (from `Write a FIELD Game Brief` to the job id) was not found');
 // every use of _nbaBrief is inside that block or is its declaration: it is not in a pre-game, recap or backfill prompt
 {

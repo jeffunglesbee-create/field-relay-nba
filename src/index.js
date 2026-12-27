@@ -10892,7 +10892,7 @@ export default {
         // production config touched.
         if (pathname === '/debug/gemini-model-test' && request.method === 'POST') {
             const body = await request.json().catch(() => null);
-            const { sport, gameId, home, away, homeScore, awayScore } = body || {};
+            const { sport, home, away, homeScore, awayScore, gameId } = body || {};
             if (!sport || !home || !away) {
                 return new Response(JSON.stringify({ ok: false, error: 'sport, home, away required' }),
                     { status: 400, headers: { ...CORS, 'Content-Type': 'application/json' } });
