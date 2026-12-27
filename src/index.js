@@ -10346,9 +10346,6 @@ async function handleJournalismCycle(env, opts = {}) {
 
             if (_unchangedGame) continue;  // pre_game write above has run; nothing to enqueue
 
-            // finality-dimension ask A7 (ruled R3, 2026-12-21): an NBA game in play or over takes an about-75-word target and G2's structure in place of the
-            // "40-60 words" line. null for every other league, for a playoff game and for a game that has not started: those keep their line byte for byte.
-            const _nbaBrief = nbaGameBriefRules({ label, isPlayoff, state: comp.status?.type?.state });
             // The shot figures of a finished match, under the sport's own names (src/shot-figures.js). The ESPN scoreboard already
             // carries them for soccer and basketball. Its hockey entry has saves only, so an NHL final reads the summary, here
             // where a recap is about to be written.
@@ -10364,6 +10361,9 @@ async function handleJournalismCycle(env, opts = {}) {
                 _shotLine = shotFiguresLine(sport, _sides);
               } catch (e) { console.error('[GAME-BRIEF-ENQUEUE] shot figures failed (non-fatal):', e.message); }
             }
+            // finality-dimension ask A7 (ruled R3, 2026-12-21): an NBA game in play or over takes an about-75-word target and G2's structure in place of the
+            // "40-60 words" line. null for every other league, for a playoff game and for a game that has not started: those keep their line byte for byte.
+            const _nbaBrief = nbaGameBriefRules({ label, isPlayoff, state: comp.status?.type?.state });
             const gamePrompt = [
               `Write a FIELD Game Brief for this ${label} game.`,
               `${awayName} @ ${homeName}.`,
