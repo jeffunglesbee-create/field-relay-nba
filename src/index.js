@@ -3,6 +3,7 @@
 // See src/game-do.js for full ADR-002/RUWT compliance documentation.
 import { GameDO } from './game-do.js';
 import { handleV2GioRoute } from './gio-v1.js';
+import { handleV2GioJournalismRoute } from './gio-journalism.js';
 import { ARCHIVE_SPORT_TO_ODDS_KEY, archiveSportToOddsKey, cronSportLeagueToOddsKey } from './odds-sport-keys.js';
 import { readQuotaHeader } from './budget-helpers.js';
 import { oddsDigest, reachableCollisions as reachableOf } from './collision-reach.js';
@@ -15137,6 +15138,7 @@ export default {
         // /v2/* — FieldGame normalized routes (Phase 0, ESPN parallel — additive only)
         if (pathname.startsWith('/v2/')) {
             if (pathname === '/v2/games')     return handleV2Games(url, env, ctx, request);
+            if (pathname === '/v2/gio/journalism') return handleV2GioJournalismRoute({ url, env, corsHeaders: CORS });
             if (pathname === '/v2/gio')       return handleV2GioRoute({ url, env, ctx, request, v2Leagues: V2_LEAGUES, espnBase: ESPN_API_BASE, nhl: { base: NHL_BASE, headers: NHL_HEADERS }, bsd: env.BSD_API_TOKEN ? { base: 'https://sports.bzzoiro.com', headers: { 'Authorization': `Token ${env.BSD_API_TOKEN}`, 'User-Agent': 'FIELD/1.0', 'Accept': 'application/json' } } : null, handleV2Games, findBriefs, corsHeaders: CORS, espnOffAllowed: (req) => mcpBearerMatches(req?.headers.get('Authorization'), env) });
             if (pathname === '/v2/golf/player-stats') {
                 const athleteId = url.searchParams.get('athleteId') || '';
