@@ -2,7 +2,7 @@
 
 **Filed from:** field-relay-nba, the pass-2 landing session (`outbox/cc-session-2026-12-27-gio-journalism-pass2-landing.md`). Owner: "propose how to write lineups.json".
 **Ask to:** field-relay-nba (`src/bsd-finalize.js`, `src/index.js`, `scripts/check-bsd-finalize.mjs`).
-**Status:** PROPOSED 2026-12-27. **Not built. Waits on the owner's go**, because the writer adds BSD requests (Rule 78) and a decision between the design in "The ask" and the runner backfill in "Alternatives". Everything the design rests on was probed on 2026-12-27 and is below with its method and coverage.
+**Status:** FILED 2026-12-27, proposed. **Not built. Waits on the owner's go**, because the writer adds BSD requests (Rule 78) and a decision between the design in "The ask" and the runner backfill in "Alternatives". Everything the design rests on was probed on 2026-12-27 and is below with its method and coverage.
 
 BUILD-ON-A: searched `docs/` of the relay, the laboratory and field-tonight for `lineups.json` and for a lineups capture; the relay has none, the laboratory's `CC-CMD-2026-10-27-lineups-on-game-cards.md`, `CC-CMD-2026-11-03-lineup-card-live-path.md` and `CC-CMD-2026-11-11-soccer-live-scores.md` are about showing a lineup on a live card (a pull of `GET /bsd/events/:id/lineups`), not about storing one. Nothing here undoes a ruling or a hold in them.
 
