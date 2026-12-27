@@ -25,6 +25,9 @@ const SHAPE_LABELS = {
 
 const norm = (s) => String(s ?? '').trim().toLowerCase();
 
+// A team name's possessive: "Wizards'" and "Heat's". Most short NBA/NHL/MLB names end in s ("Wizards's" is wrong).
+const possessive = (name) => (/s$/i.test(String(name)) ? `${name}'` : `${name}'s`);
+
 const finite = (v) => {
   const n = Number(v);
   return v !== null && v !== undefined && v !== '' && Number.isFinite(n) ? n : null;
@@ -417,10 +420,10 @@ export function computeBeatNotebook(teamName, game, peers, assembledAt) {
       else if ((rising && tonightMargin < 0) || (!rising && tonightMargin > 0)) verdict = 'broken';
 
       let summary;
-      if (rising && verdict === 'confirmed') summary = `${teamName}'s recent climb in scoring margin held up again tonight`;
-      else if (rising && verdict === 'broken') summary = `A stretch where ${teamName} had been pulling away from opponents stalled tonight`;
+      if (rising && verdict === 'confirmed') summary = `${possessive(teamName)} recent climb in scoring margin held up again tonight`;
+      else if (rising && verdict === 'broken') summary = `A climb in ${possessive(teamName)} scoring margin stalled tonight`;
       else if (!rising && verdict === 'broken') summary = `${teamName} snapped a recent slide in scoring margin that had followed them through the archive`;
-      else summary = `${teamName}'s recent fade in scoring margin carried straight into tonight`;
+      else summary = `${possessive(teamName)} recent fade in scoring margin carried straight into tonight`;
 
       threads.push({ team: teamName, topic: 'Recent form drift', summary, verdict, sample: priors.length, window: bounds.label, asOf });
     }

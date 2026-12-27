@@ -245,6 +245,24 @@ check('J11', 'a row stamped the way D1 stamps it ("YYYY-MM-DD HH:MM:SS", UTC, no
   assert.ok(seen.includes('2026-12-26T20:33:17Z'), 'the game\'s own finalized_at must appear, marked UTC');
 });
 
+check('J12', 'beat-thread wording on real short team names: a margin that climbed is never "pulling away", and a name ending in s takes a bare apostrophe', () => {
+  // Shape of the live archive (2026-12-27): short names ("Wizards", "Trail Blazers"), and a side whose margin climbed while still losing.
+  const mk = (i, home, away, hs, as) => makeGame(`b${i}`, `2026-12-${String(i + 1).padStart(2, '0')}`, home, away, hs, as, { drama: 50 });
+  const blazers = [-11, -34, -14, -9, -9, -7, -9, -3, 11, 8].map((m, i) => (m >= 0 ? mk(i, 'Trail Blazers', 'Hawks', 100 + m, 100) : mk(i, 'Trail Blazers', 'Hawks', 100, 100 - m)));
+  const tonight = makeGame('b_tonight', '2026-12-26', 'Wizards', 'Trail Blazers', 123, 113, { drama: 52 });
+  const threads = computeBeatNotebook('Trail Blazers', tonight, [...blazers, tonight], ASSEMBLED);
+  const drift = threads.find((t) => t.topic === 'Recent form drift');
+  assert.ok(drift, 'the margin climbed by well over 4.5 points, so there is a drift thread');
+  assert.equal(drift.verdict, 'broken');
+  assert.ok(!/pulling away/i.test(drift.summary), `a side still losing was written as pulling away: ${drift.summary}`);
+  assert.equal(drift.summary, "A climb in Trail Blazers' scoring margin stalled tonight");
+  const wizards = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => mk(i, 'Wizards', 'Hawks', 100 + (i > 4 ? 12 : 2), 100));
+  const up = computeBeatNotebook('Wizards', tonight, [...wizards, tonight], ASSEMBLED).find((t) => t.topic === 'Recent form drift');
+  assert.ok(up, 'the Wizards climb from +2 to +12 is a drift thread');
+  assert.equal(up.summary, "Wizards' recent climb in scoring margin held up again tonight");
+  assert.ok(!/s's/.test(up.summary), 'no "s\'s"');
+});
+
 // Await async checks if any (all checks above that are async must be awaited cleanly)
 for (const r of rows) {
   if (!r.ok) {
@@ -351,6 +369,8 @@ const MUTATIONS = [
   ['M4 route missing event param check', 'if (!sportParam || !date || !event)', 'if (!sportParam || !date)'],
   ['M5 finality guard removed', 'if (!game.finalized_at) {', 'if (false) {'],
   ['M6 D1 stamps left without a zone', "return m ? `${m[1]}T${m[2]}Z` : v;", 'return v;'],
+  ['M7 a climb that stalled is written as pulling away again', "summary = `A climb in ${possessive(teamName)} scoring margin stalled tonight`;", "summary = `A stretch where ${teamName} had been pulling away from opponents stalled tonight`;"],
+  ['M8 a name ending in s takes s-apostrophe-s again', "const possessive = (name) => (/s$/i.test(String(name)) ? `${name}'` : `${name}'s`);", "const possessive = (name) => `${name}'s`;"],
 ];
 
 const src = readFileSync(SRC_PATH, 'utf8');
