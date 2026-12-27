@@ -20,6 +20,7 @@ import { shotFiguresLine, summarySides } from './shot-figures.js';
 // opening+closing pairs in the archive are that shape.
 import { knownPostKickoff, parseOddsJSON } from './odds-consumer-rules.js';
 import { resolveTeamKey, resolveEntity } from './identity-resolver.js';
+import { handleV2GioJournalismRoute, formatEditorialPromptPacket } from './gio-journalism.js';
 
 // ── R2 helpers ───────────────────────────────────────────────────────────
 // Reads a JSON file from the FIELD_DATA R2 bucket. Returns null on any
@@ -1774,7 +1775,44 @@ const CONTEXT_SOURCES = [
           } catch (_) { return ''; }
       },
     },
+    {
+      id: 'gio_archive_editorial',
+      priority: 35,
+      budget: 240,
+      builder: buildGioArchiveEditorialContext,
+    },
 ];
+
+/**
+ * GIO Pass 2: Archive-backed, nimble editorial prompt packet for finalized games.
+ * Pulls read-only D1 (`regular_season_games` + `briefs`) and optional R2 soccer depth via
+ * `handleV2GioJournalismRoute`, then strips any raw `drama_peak` lines through `formatEditorialPromptPacket`
+ * (ADR-002 PROHIBITED #3). Returns '' for pre-game/live games or when unfinalized in D1.
+ */
+async function buildGioArchiveEditorialContext(env, game) {
+    if (!env?.ARCHIVE_DB || !game) return '';
+    const isFinal =
+        String(game.state || '').toLowerCase() === 'final'
+        || game.isFinal === true
+        || Boolean(game.finalized_at);
+    if (!isFinal) return '';
+
+    const sport = String(game.sport || '').trim().toLowerCase();
+    const date = String(game.date || game.gameDate || '').slice(0, 10);
+    const eventId = String(game.espnEventId || game.espn_event_id || game.id || '').trim();
+    if (!sport || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !eventId) return '';
+
+    try {
+        const url = new URL(`https://relay.internal/v2/gio/journalism?sport=${encodeURIComponent(sport)}&date=${encodeURIComponent(date)}&event=${encodeURIComponent(eventId)}`);
+        const resp = await handleV2GioJournalismRoute({ url, env });
+        if (!resp || resp.status !== 200) return '';
+        const doc = await resp.json();
+        return formatEditorialPromptPacket(doc);
+    } catch (err) {
+        console.error('[context-assembler] gio_archive_editorial failed:', err?.message || err);
+        return '';
+    }
+}
 
 // Per-source token budget allowance — the spec sets soft per-source caps,
 // but the assembler is a simple sum against totalBudget. We honour the
@@ -1852,6 +1890,7 @@ export {
     buildTeamFormContext,
     buildFPLPlayerContext,
     buildFPLMatchEventsContext,
+    buildGioArchiveEditorialContext,
     normalizeSportKey,
     buildMatchEventsContext,
     // selectScoringPlays is exported inline at its declaration.

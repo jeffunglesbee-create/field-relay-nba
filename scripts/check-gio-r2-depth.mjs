@@ -1,0 +1,404 @@
+#!/usr/bin/env node
+/**
+ * check-gio-r2-depth.mjs — Tests and mutation checks for Pass 2 GIO journalism:
+ *   - src/gio-r2-depth.js (R2 BSD player run, GET /v2/gio/player, R2 process vs. scoreboard, R2 fault lines)
+ *   - Pass 2 team-level (non-rematch) prior brief callbacks & ADR-002-safe formatEditorialPromptPacket
+ *   - src/context-assembler.js buildGioArchiveEditorialContext (finalized-only, zero drama_peak leakage)
+ *
+ * Usage:
+ *   node scripts/check-gio-r2-depth.mjs
+ *   node scripts/check-gio-r2-depth.mjs --mutate
+ */
+import assert from 'node:assert/strict';
+import { readFileSync, writeFileSync, unlinkSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import path from 'node:path';
+
+const HERE = fileURLToPath(import.meta.url);
+const R2_SRC = fileURLToPath(new URL('../src/gio-r2-depth.js', import.meta.url));
+const R2_MOD_PATH = process.env.GIO_R2_MODULE || R2_SRC;
+
+const r2Mod = await import(pathToFileURL(R2_MOD_PATH).href);
+const {
+  bsdR2PrefixForSport,
+  parsePlayerMatchLine,
+  analyzePlayerRun,
+  analyzeSoccerProcessFromR2,
+  computeR2FaultLines,
+  selectKeyActorIdsFromIncidents,
+  handleV2GioPlayerRoute,
+} = r2Mod;
+
+const journMod = await import(pathToFileURL(fileURLToPath(new URL('../src/gio-journalism.js', import.meta.url))).href);
+const {
+  computeTeamBriefCallbacks,
+  assembleGioJournalism,
+  formatEditorialPromptPacket,
+} = journMod;
+
+const caMod = await import(pathToFileURL(fileURLToPath(new URL('../src/context-assembler.js', import.meta.url))).href);
+const { buildGioArchiveEditorialContext } = caMod;
+
+const ASSEMBLED = '2026-12-27T06:00:00Z';
+
+function mkLineups(playerId, status = 'confirmed', asStarter = true, unavailableReason = null) {
+  const player = { id: playerId, name: 'J. Gomes', short_name: 'J. Gomes' };
+  return {
+    lineup_status: status,
+    home: {
+      players: asStarter ? [player] : [],
+      substitutes: !asStarter && !unavailableReason ? [player] : [],
+    },
+    away: { players: [], substitutes: [] },
+    unavailable_players: {
+      home: unavailableReason ? [{ id: playerId, name: 'J. Gomes', reason: unavailableReason }] : [],
+      away: [],
+    },
+  };
+}
+
+function mkIncidents({ ft = true, events = [] } = {}) {
+  return {
+    incidents: [
+      ...events,
+      ...(ft ? [{ type: 'period', minute: 90, text: 'FT', is_live: false }] : []),
+    ],
+  };
+}
+
+const rows = [];
+function check(id, desc, fn) {
+  try {
+    fn();
+    rows.push({ id, desc, ok: true });
+  } catch (err) {
+    rows.push({ id, desc, ok: false, error: err?.message || String(err) });
+  }
+}
+
+check('P1', 'bsdR2PrefixForSport maps supported BSD soccer keys and refuses NBA', () => {
+  assert.equal(bsdR2PrefixForSport('epl'), 'epl');
+  assert.equal(bsdR2PrefixForSport('eng.1'), 'epl');
+  assert.equal(bsdR2PrefixForSport('wc26'), 'wc26');
+  assert.equal(bsdR2PrefixForSport('nba'), null);
+});
+
+check('P2', 'parsePlayerMatchLine refuses unconfirmed sheets and records without full time', () => {
+  const unconf = parsePlayerMatchLine({
+    day: '2026-12-01',
+    playerId: 528,
+    lineups: mkLineups(528, 'predicted', true),
+    incidents: mkIncidents({ ft: true }),
+    fetchedAt: ASSEMBLED,
+  });
+  assert.equal(unconf.ok, false);
+  assert.match(unconf.reason, /not confirmed/);
+
+  const noFt = parsePlayerMatchLine({
+    day: '2026-12-01',
+    playerId: 528,
+    lineups: mkLineups(528, 'confirmed', true),
+    incidents: mkIncidents({ ft: false }),
+    fetchedAt: ASSEMBLED,
+  });
+  assert.equal(noFt.ok, false);
+  assert.match(noFt.reason, /full time/);
+});
+
+check('P3', 'parsePlayerMatchLine excludes own goals and caps minutes on red card', () => {
+  const res = parsePlayerMatchLine({
+    day: '2026-12-21',
+    playerId: 528,
+    lineups: mkLineups(528, 'confirmed', true),
+    incidents: mkIncidents({
+      ft: true,
+      events: [
+        { type: 'goal', minute: 20, player_id: 528, goal_type: 'owngoal' },
+        { type: 'card', minute: 55, player_id: 528, card_type: 'yellowred' },
+      ],
+    }),
+    fetchedAt: ASSEMBLED,
+  });
+  assert.equal(res.ok, true);
+  assert.equal(res.line.goals, 0);
+  assert.equal(res.line.sentOff, true);
+  assert.equal(res.line.minutes, 55);
+});
+
+check('P4', 'analyzePlayerRun refuses fewer than 5 appearances and produces nimble click-for-claim brief from 10+ appearances', () => {
+  const shortRecs = Array.from({ length: 3 }, (_, i) => ({
+    day: `2026-10-0${i + 1}`,
+    lineups: mkLineups(528, 'confirmed', true),
+    incidents: mkIncidents({ ft: true }),
+    fetchedAt: ASSEMBLED,
+  }));
+  const ins = analyzePlayerRun({ playerId: 528, playerName: 'J. Gomes', teamName: 'Aston Villa', sport: 'epl', league: 'EPL', matchRecords: shortRecs, assembledAt: ASSEMBLED });
+  assert.equal(ins.status, 'insufficient');
+  assert.equal(ins.have, 3);
+  assert.equal(ins.need, 5);
+
+  const fullRecs = [
+    ...Array.from({ length: 10 }, (_, i) => ({
+      day: `2026-10-${String(i + 1).padStart(2, '0')}`,
+      lineups: mkLineups(528, 'confirmed', true),
+      incidents: mkIncidents({
+        ft: true,
+        events: i === 2 || i === 7
+          ? [{ type: 'card', minute: 60, player_id: 528, card_type: 'red' }]
+          : (i < 5 ? [] : [{ type: 'substitution', minute: 50, player_out_id: 528 }]),
+      }),
+      fetchedAt: ASSEMBLED,
+    })),
+    {
+      day: '2026-11-01',
+      lineups: mkLineups(528, 'confirmed', false, 'Suspended'),
+      incidents: mkIncidents({ ft: true }),
+      fetchedAt: ASSEMBLED,
+    },
+    // Unreadable match must be named in limits, not counted as missed
+    {
+      day: '2026-11-05',
+      lineups: mkLineups(528, 'predicted', true),
+      incidents: mkIncidents({ ft: true }),
+      fetchedAt: ASSEMBLED,
+    },
+  ];
+  const found = analyzePlayerRun({ playerId: 528, playerName: 'J. Gomes', teamName: 'Aston Villa', sport: 'epl', league: 'EPL', matchRecords: fullRecs, assembledAt: ASSEMBLED });
+  assert.equal(found.schema, 'field.gio.player.v1');
+  assert.equal(found.status, 'found');
+  assert.equal(found.counts.appearances, 10);
+  assert.equal(found.counts.dismissals, 2);
+  assert.equal(found.counts.suspended, 1);
+  assert.equal(found.recentChange.minutes.status, 'found');
+  assert.equal(found.recentChange.minutes.direction, 'down');
+  assert.equal(found.brief.clauses.length, 2);
+  assert.ok(found.brief.clauses[0].receipt.limits.some((l) => l.includes('1 archived match could not be read')));
+});
+
+check('P5', 'analyzeSoccerProcessFromR2 flags win against xG/shot balance as inferred with open alternatives', () => {
+  const game = { id: 'epl_1', date: '2026-12-21', home: 'Chelsea', away: 'Aston Villa', home_score: 0, away_score: 2, finalized_at: '2026-12-21 17:00:00' };
+  const shotmap = [
+    ...Array.from({ length: 10 }, () => ({ is_home: true, xg: 0.22, situation: 'open_play', goal_type: null })),
+    ...Array.from({ length: 4 }, () => ({ is_home: false, xg: 0.15, situation: 'open_play', goal_type: null })),
+  ];
+  const proc = analyzeSoccerProcessFromR2({ game, statsBody: { shotmap }, fetchedAt: ASSEMBLED });
+  assert.equal(proc.status, 'found');
+  assert.equal(proc.claimKind, 'inferred');
+  assert.ok(proc.alternatives.length >= 1);
+  assert.match(proc.statement, /Aston Villa took the points even though Chelsea/);
+
+  const tooFew = analyzeSoccerProcessFromR2({ game, statsBody: { shotmap: shotmap.slice(0, 6) }, fetchedAt: ASSEMBLED });
+  assert.equal(tooFew.status, 'insufficient');
+});
+
+check('P6', 'computeR2FaultLines flags recurring early concessions and tests tonight against the pattern', () => {
+  const earlyGoalAway = mkIncidents({ ft: true, events: [{ type: 'goal', minute: 10, is_home: false }] });
+  const cleanGame = mkIncidents({ ft: true, events: [{ type: 'goal', minute: 70, is_home: true }] });
+  const priors = [
+    { day: '2026-10-01', isHome: true, incidents: earlyGoalAway, fetchedAt: ASSEMBLED },
+    { day: '2026-10-08', isHome: true, incidents: earlyGoalAway, fetchedAt: ASSEMBLED },
+    { day: '2026-10-15', isHome: true, incidents: earlyGoalAway, fetchedAt: ASSEMBLED },
+    { day: '2026-10-22', isHome: true, incidents: cleanGame, fetchedAt: ASSEMBLED },
+    { day: '2026-10-29', isHome: true, incidents: cleanGame, fetchedAt: ASSEMBLED },
+  ];
+  const threads = computeR2FaultLines({
+    teamName: 'Chelsea',
+    tonightIncidents: cleanGame,
+    tonightIsHome: true,
+    priorIncidentsList: priors,
+    assembledAt: ASSEMBLED,
+  });
+  assert.equal(threads.length, 1);
+  assert.equal(threads[0].topic, 'Opening-quarter vulnerability');
+  assert.equal(threads[0].verdict, 'broken');
+});
+
+check('P7', 'selectKeyActorIdsFromIncidents prioritizes dismissals then non-own-goal scorers', () => {
+  const inc = mkIncidents({
+    ft: true,
+    events: [
+      { type: 'goal', minute: 12, player_id: 10, player_name: 'O. Watkins', is_home: false, goal_type: 'regular' },
+      { type: 'goal', minute: 30, player_id: 99, player_name: 'Own', is_home: false, goal_type: 'owngoal' },
+      { type: 'card', minute: 58, player_id: 528, player_name: 'J. Gomes', is_home: false, card_type: 'yellowred' },
+    ],
+  });
+  const actors = selectKeyActorIdsFromIncidents(inc, 2);
+  assert.equal(actors.length, 2);
+  assert.equal(actors[0].playerId, 528);
+  assert.equal(actors[0].reason, 'dismissal');
+  assert.equal(actors[1].playerId, 10);
+});
+
+check('P8', 'computeTeamBriefCallbacks pulls non-rematch prior team briefs dated by that game and skips live briefs', () => {
+  const game = { id: 'nba_t', sport: 'nba', league: 'NBA', date: '2026-12-26', home: 'Boston Celtics', away: 'Brooklyn Nets', home_score: 115, away_score: 105, finalized_at: '2026-12-26 23:00:00' };
+  const peers = [
+    { id: 'nba_bos_prev', espn_event_id: '501', sport: 'nba', league: 'NBA', date: '2026-12-22', home: 'Boston Celtics', away: 'Miami Heat', home_score: 110, away_score: 102, finalized_at: '2026-12-22 23:00:00' },
+  ];
+  const briefs = [
+    { game_id: '501', date: '2026-12-23', brief_type: 'game_live', brief_text: 'Live halftime lead.', created_at: '2026-12-22 22:00:00' },
+    { game_id: '501', date: '2026-12-23', brief_type: 'game_recap', brief_text: 'Boston leaned on Jayson Tatum down the stretch. Miami shot poorly.', created_at: '2026-12-23 01:00:00' },
+  ];
+  const cbs = computeTeamBriefCallbacks(game, peers, briefs, ASSEMBLED);
+  assert.equal(cbs.length, 1);
+  assert.equal(cbs[0].team, 'Boston Celtics');
+  assert.equal(cbs[0].date, '2026-12-22');
+  assert.equal(cbs[0].opponent, 'Miami Heat');
+  assert.equal(cbs[0].excerpt, 'Boston leaned on Jayson Tatum down the stretch.');
+
+  const doc = assembleGioJournalism({ game, peers, priorBriefs: briefs, assembledAt: ASSEMBLED });
+  assert.equal(doc.teamCallbacks.length, 1);
+  assert.ok(doc.brief.clauses.some((c) => c.role === 'callback' && c.text.includes('Miami Heat')));
+});
+
+check('P9', 'formatEditorialPromptPacket enforces ADR-002 PROHIBITED #3 by stripping drama-peak clauses', () => {
+  const peers = Array.from({ length: 12 }, (_, idx) => ({
+    id: `nba_${idx}`,
+    sport: 'nba',
+    league: 'NBA',
+    date: `2026-11-${String(idx + 1).padStart(2, '0')}`,
+    home: 'Boston Celtics',
+    away: 'Miami Heat',
+    home_score: 110,
+    away_score: 102,
+    drama_peak: 25 + idx * 2,
+    finalized_at: `2026-11-${String(idx + 1).padStart(2, '0')} 23:00:00`,
+  }));
+  const game = {
+    id: 'nba_drama_only',
+    sport: 'nba',
+    league: 'NBA',
+    date: '2026-12-26',
+    home: 'Orlando Magic',
+    away: 'Atlanta Hawks',
+    home_score: 105,
+    away_score: 103,
+    drama_peak: 95,
+    finalized_at: '2026-12-26 23:00:00',
+  };
+  const doc = assembleGioJournalism({ game, peers, priorBriefs: [], assembledAt: ASSEMBLED });
+  assert.equal(doc.analyses.outlier.status, 'found');
+  const packet = formatEditorialPromptPacket(doc);
+  assert.ok(packet.includes('Story shape:'));
+  assert.ok(!/drama\s+peak/i.test(packet));
+  assert.ok(!/cleared \d+ percent of stored games/i.test(packet), 'drama percentile clause must not enter LLM prompt');
+});
+
+const asyncFailures = [];
+async function runAsync() {
+  try {
+    // P10: GET /v2/gio/player guards & 200 response
+    const r400 = await handleV2GioPlayerRoute({ url: new URL('https://relay.test/v2/gio/player?sport=epl&team=Aston+Villa'), env: {} });
+    assert.equal(r400.status, 400);
+    const r503 = await handleV2GioPlayerRoute({ url: new URL('https://relay.test/v2/gio/player?sport=epl&team=Aston+Villa&playerId=528'), env: {} });
+    assert.equal(r503.status, 503);
+
+    const fakeRows = Array.from({ length: 6 }, (_, i) => ({
+      id: `epl_${i}`,
+      date: `2026-10-0${i + 1}`,
+      home: 'Aston Villa',
+      away: 'Chelsea',
+      bsd_event_id: String(1000 + i),
+      finalized_at: `2026-10-0${i + 1} 17:00:00`,
+    }));
+    const fakeDb = {
+      prepare() {
+        return {
+          bind() {
+            return {
+              async all() { return { results: fakeRows }; },
+            };
+          },
+        };
+      },
+    };
+    const fakeBucket = {
+      async get(key) {
+        const body = key.endsWith('/lineups.json')
+          ? mkLineups(528, 'confirmed', true)
+          : mkIncidents({ ft: true, events: [{ type: 'card', minute: 40, player_id: 528, card_type: 'yellow' }] });
+        return {
+          uploaded: new Date(ASSEMBLED),
+          async text() { return JSON.stringify(body); },
+        };
+      },
+    };
+    const r200 = await handleV2GioPlayerRoute({
+      url: new URL('https://relay.test/v2/gio/player?sport=epl&team=Aston+Villa&playerId=528&name=J.+Gomes'),
+      env: { ARCHIVE_DB: fakeDb, FIELD_DATA: fakeBucket },
+    });
+    assert.equal(r200.status, 200);
+    const body = await r200.json();
+    assert.equal(body.schema, 'field.gio.player.v1');
+    assert.equal(body.status, 'found');
+    assert.equal(body.counts.appearances, 6);
+
+    // P11: context-assembler buildGioArchiveEditorialContext skips live games and returns packet for final games
+    const liveBlock = await buildGioArchiveEditorialContext({ ARCHIVE_DB: fakeDb }, { sport: 'nba', date: '2026-12-26', id: '1', state: 'live' });
+    assert.equal(liveBlock, '');
+
+    const finalGame = { id: 'nba_f', espn_event_id: '999', sport: 'nba', league: 'NBA', date: '2026-12-26', home: 'Boston Celtics', away: 'Brooklyn Nets', home_score: 115, away_score: 105, finalized_at: '2026-12-26 23:00:00' };
+    const finalDb = {
+      prepare(sql) {
+        return {
+          bind() {
+            return {
+              async first() { return sql.includes('WHERE (espn_event_id = ? OR id = ?)') ? finalGame : null; },
+              async all() { return { results: [] }; },
+            };
+          },
+        };
+      },
+    };
+    const finalBlock = await buildGioArchiveEditorialContext(
+      { ARCHIVE_DB: finalDb },
+      { sport: 'nba', date: '2026-12-26', espnEventId: '999', state: 'final' }
+    );
+    assert.ok(finalBlock.includes('[GIO ARCHIVE EDITORIAL BRIEF'));
+  } catch (err) {
+    asyncFailures.push(err?.message || String(err));
+  }
+}
+await runAsync();
+
+const failed = rows.filter((r) => !r.ok);
+for (const r of failed) console.error(`FAIL ${r.id}: ${r.desc} — ${r.error}`);
+for (const e of asyncFailures) console.error('ASYNC FAIL:', e);
+if (failed.length || asyncFailures.length) process.exit(1);
+
+if (!process.argv.includes('--mutate')) {
+  console.log(`check-gio-r2-depth: ${rows.length} sync + 2 async passed`);
+  process.exit(0);
+}
+
+// ── Mutation checks (Rule 90) ────────────────────────────────────────────────
+const MUTATIONS = [
+  ['M1 player min appearances lowered to 1', 'const PLAYER_MIN_APPEARANCES = 5;', 'const PLAYER_MIN_APPEARANCES = 1;'],
+  ['M2 unconfirmed lineup sheet accepted', "if (!isConfirmedLineups(lineups)) {", 'if (false) {'],
+  ['M3 own goal counted as player goal', "finite(e?.player_id) === pid && norm(e?.goal_type) !== 'owngoal'", 'finite(e?.player_id) === pid'],
+  ['M4 process check marked measured instead of inferred', "claimKind: 'inferred',\n    statement: `${winner} took the points", "claimKind: 'measured',\n    statement: `${winner} took the points"],
+  ['M5 process min shots lowered to 1', 'const PROCESS_MIN_SHOTS = 10;', 'const PROCESS_MIN_SHOTS = 1;'],
+];
+
+const src = readFileSync(R2_SRC, 'utf8');
+let caught = 0;
+for (const [name, from, to] of MUTATIONS) {
+  const occurrences = src.split(from).length - 1;
+  assert.equal(occurrences, 1, `mutation anchor must appear once: ${name}`);
+  const tmp = path.join(path.dirname(R2_SRC), `.gio-r2-mutant-${Date.now()}.mjs`);
+  writeFileSync(tmp, src.replace(from, to), 'utf8');
+  try {
+    const res = spawnSync(process.execPath, [HERE], {
+      env: { ...process.env, GIO_R2_MODULE: tmp },
+      encoding: 'utf8',
+    });
+    if (res.status === 0) {
+      console.error(`MUTANT SURVIVED: ${name}`);
+      process.exit(1);
+    }
+    caught++;
+  } finally {
+    unlinkSync(tmp);
+  }
+}
+console.log(`check-gio-r2-depth --mutate: ${caught} of ${MUTATIONS.length} mutants caught`);
