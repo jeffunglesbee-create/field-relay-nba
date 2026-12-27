@@ -224,6 +224,26 @@ check('P5a', 'the process finding puts each real shot on the side its `home` fla
   assert.equal(analyzeSoccerProcessFromR2({ game: gameOf(a), statsBody: a.stats, fetchedAt: ASSEMBLED }).status, 'nothing_notable');
 });
 
+check('P5d', 'the sentence says what fired: shot share alone never claims "the better of the chances", and the xG line keeps its direction', () => {
+  // Stoke 1-2 Wrexham, a real capture: Wrexham took 10 of 31 shots (32%) and still created MORE xG, 3.06 to 2.14.
+  const c = PROCESS_CASES.share_only_winner_ahead_on_xg;
+  const p = analyzeSoccerProcessFromR2({ game: gameOf(c), statsBody: c.stats, fetchedAt: ASSEMBLED });
+  assert.equal(p.status, 'found');
+  assert.equal(p.statement, 'Wrexham took the points on the smaller share of the shots');
+  assert.deepEqual(p.facts.map((f) => f.statement).slice(0, 2), [
+    'Wrexham created 3.06 xG to 2.14 (10 shots to 21)',
+    "Stoke took 21 of the match's 31 shots while Wrexham took 10",
+  ]);
+  assert.ok(p.facts.every((f) => !/out-created/.test(f.statement)), 'no fact says the loser out-created a winner who had more xG');
+  // The xG trigger keeps the stronger sentence, and its fact is still the first one.
+  const g = PROCESS_CASES.xg_gap;
+  const q = analyzeSoccerProcessFromR2({ game: gameOf(g), statsBody: g.stats, fetchedAt: ASSEMBLED });
+  assert.equal(q.statement, 'Schalke took the points even though Gladbach carried the better of the chances');
+  // xG that BSD marks as estimated is disclosed.
+  const est = { shotmap: g.stats.shotmap.map((s, i) => (i < 2 ? { ...s, xg_estimated: true } : s)) };
+  assert.match(analyzeSoccerProcessFromR2({ game: gameOf(g), statsBody: est, fetchedAt: ASSEMBLED }).limits[1], /^2 of those shots carry an xG that BSD marks as estimated/);
+});
+
 check('P5b', 'a shot with no boolean side is named, never counted for the away team', () => {
   const c = PROCESS_CASES.xg_gap;
   const noSide = { shotmap: c.stats.shotmap.map((s, i) => (i === 0 ? { ...s, home: undefined } : s)) };
@@ -429,11 +449,14 @@ const MUTATIONS = [
   ['M1 player min appearances lowered to 1', 'const PLAYER_MIN_APPEARANCES = 5;', 'const PLAYER_MIN_APPEARANCES = 1;'],
   ['M2 unconfirmed lineup sheet accepted', "if (!isConfirmedLineups(lineups)) {", 'if (false) {'],
   ['M3 own goal counted as player goal', "finite(e?.player_id) === pid && norm(e?.goal_type) !== 'owngoal'", 'finite(e?.player_id) === pid'],
-  ['M4 process check marked measured instead of inferred', "claimKind: 'inferred',\n    statement: `${winner} took the points", "claimKind: 'measured',\n    statement: `${winner} took the points"],
+  ['M4 process check marked measured instead of inferred', "claimKind: 'inferred',\n    statement: xgTrigger", "claimKind: 'measured',\n    statement: xgTrigger"],
   ['M5 process min shots lowered to 1', 'const PROCESS_MIN_SHOTS = 10;', 'const PROCESS_MIN_SHOTS = 1;'],
   ['M6 shot side read from the retired is_home name', 'const isHome = s.home === true;', 'const isHome = s.is_home === true;'],
   ['M7 own goals filtered by a field the shot does not carry', "norm(s.gtype) !== 'own'", "norm(s.goal_type) !== 'owngoal'"],
   ['M8 shots with no boolean side counted instead of named', 'if (unsided > 0) {', 'if (false) {'],
+  ['M11 every finding claims the better of the chances', 'statement: xgTrigger\n', 'statement: true\n'],
+  ['M12 the xG line always says the loser out-created the winner', 'statement: xgGap > 0\n', 'statement: true\n'],
+  ['M13 estimated xG is not disclosed', '...(estimated > 0 ?', '...(false ?'],
   ['M9 the La Liga label is not mapped', "    'la liga': 'laliga',\n", ''],
   ['M10 the unmeasured conference qualifying label is mapped to a guess', "    'uefa europa conference league': 'conference',\n", "    'uefa europa conference league': 'conference',\n    'uefa europa conference league qualifying': 'conference',\n"],
 ];

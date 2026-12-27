@@ -428,35 +428,53 @@ export function analyzeSoccerProcessFromR2({ game, statsBody, fetchedAt }) {
   const xgGap = loseXg - winXg; // positive means loser created more xG than winner
 
   const hasReliableXg = xgCount >= Math.floor(shots.length * 0.8);
-  const againstRunOfPlay = (hasReliableXg && xgGap >= PROCESS_XG_GAP_BAR) || winShare < PROCESS_SHOT_SHARE_BAR;
+  // Two triggers, and the sentence says which one fired. On 63 real decided matches the finding fired 11 times, and in 3 of the 8 that fired on shot
+  // share alone the winner had the HIGHER xG (e.g. 3.06 to 2.14 on 10 of 31 shots): "carried the better of the chances" is false there.
+  const xgTrigger = hasReliableXg && xgGap >= PROCESS_XG_GAP_BAR;
+  const shareTrigger = winShare < PROCESS_SHOT_SHARE_BAR;
+  const againstRunOfPlay = xgTrigger || shareTrigger;
 
   if (!againstRunOfPlay) {
     return { status: 'nothing_notable', why: 'final result broadly aligned with archived shot balance' };
   }
 
   const asOf = toIsoUtc(fetchedAt || game.finalized_at);
-  const shotFact = hasReliableXg
-    ? `${loser} out-created ${winner} by ${loseXg.toFixed(2)} to ${winXg.toFixed(2)} xG (${loseShots} shots to ${winShots})`
-    : `${loser} took ${loseShots} of the match's ${shots.length} shots while ${winner} took ${winShots}`;
+  const shotSource = [sourceRef('bsd', 'R2 bsd/*/stats.json', 'shotmap', asOf)];
+  const facts = [];
+  if (hasReliableXg) {
+    facts.push({
+      statement: xgGap > 0
+        ? `${loser} out-created ${winner} by ${loseXg.toFixed(2)} to ${winXg.toFixed(2)} xG (${loseShots} shots to ${winShots})`
+        : `${winner} created ${winXg.toFixed(2)} xG to ${loseXg.toFixed(2)} (${winShots} shots to ${loseShots})`,
+      sources: shotSource,
+    });
+  }
+  if (shareTrigger) {
+    facts.push({ statement: `${loser} took ${loseShots} of the match's ${shots.length} shots while ${winner} took ${winShots}`, sources: shotSource });
+  }
+  facts.push({ statement: `Final score: ${game.home} ${hs}, ${game.away} ${as}`, sources: [sourceRef('field_archive', 'D1 regular_season_games', 'home_score,away_score', asOf)] });
+  const estimated = shots.filter((s) => s.xg_estimated === true).length;
 
   return {
     status: 'found',
     claimKind: 'inferred',
-    statement: `${winner} took the points even though ${loser} carried the better of the chances`,
+    statement: xgTrigger
+      ? `${winner} took the points even though ${loser} carried the better of the chances`
+      : `${winner} took the points on the smaller share of the shots`,
     standing: 'Inferred from the record; 2 alternatives remain open.',
     method: { name: 'r2 shot quality against final score', version: 1, needs: PROCESS_MIN_SHOTS },
     sample: shots.length,
     window: String(game.date ?? '').slice(0, 10),
-    facts: [
-      { statement: shotFact, sources: [sourceRef('bsd', 'R2 bsd/*/stats.json', 'shotmap', asOf)] },
-      { statement: `Final score: ${game.home} ${hs}, ${game.away} ${as}`, sources: [sourceRef('field_archive', 'D1 regular_season_games', 'home_score,away_score', asOf)] },
-    ],
+    facts,
     alternatives: [
       { explanation: 'single-match finishing or goalkeeping variance', status: 'untested', evidence: null },
       { explanation: 'game-state effects after taking an early lead', status: 'untested', evidence: null },
     ],
     asOf,
-    limits: [`Measured across ${shots.length} non-own-goal shots in the archived R2 shotmap. A penalty shootout, if a shotmap carries one, is not told apart (none was seen in the 80 matches read).`],
+    limits: [
+      `Measured across ${shots.length} non-own-goal shots in the archived R2 shotmap. A penalty shootout, if a shotmap carries one, is not told apart (none was seen in the 80 matches read).`,
+      ...(estimated > 0 ? [`${estimated} of those shots carry an xG that BSD marks as estimated.`] : []),
+    ],
   };
 }
 
