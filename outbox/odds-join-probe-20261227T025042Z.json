@@ -1,0 +1,190 @@
+{
+  "probed_at": "2026-12-27T02:50:42.546Z",
+  "probe_date": "2026-12-26",
+  "sports_requested": [
+    "CFB",
+    "NFL",
+    "Bundesliga",
+    "MLS"
+  ],
+  "http": 200,
+  "report": {
+    "date": "2026-12-26",
+    "probed": 4,
+    "matched": 0,
+    "unmatched": 0,
+    "key_resolved": 0,
+    "key_substituted": 0,
+    "key_unchecked": 0,
+    "key_substituted_cross_sport": 0,
+    "sports": {
+      "CFB": {
+        "sport_key": "americanfootball_ncaaf",
+        "odds_events": 28,
+        "d1_rows": 5,
+        "d1_priced": 5,
+        "d1_priced_late": 0,
+        "d1_missing": 0,
+        "odds_events_in_window": 1,
+        "matched": 0,
+        "priceable": 0,
+        "slate_matched": 0,
+        "key_substituted": [],
+        "unmatched": [],
+        "odds_sample": [
+          {
+            "odds_home": "UCF Knights",
+            "odds_away": "Minnesota Golden Gophers",
+            "key": "ucfknights|minnesotagoldengophers"
+          },
+          {
+            "odds_home": "Virginia Tech Hokies",
+            "odds_away": "Army Black Knights",
+            "key": "virginiatechhokies|armyblackknights"
+          },
+          {
+            "odds_home": "Arizona Wildcats",
+            "odds_away": "Duke Blue Devils",
+            "key": "arizonawildcats|dukebluedevils"
+          },
+          {
+            "odds_home": "South Carolina Gamecocks",
+            "odds_away": "East Carolina Pirates",
+            "key": "southcarolinagamecocks|eastcarolinapirates"
+          },
+          {
+            "odds_home": "Clemson Tigers",
+            "odds_away": "Oklahoma State Cowboys",
+            "key": "clemsontigers|oklahomastatecowboys"
+          },
+          {
+            "odds_home": "Oregon Ducks",
+            "odds_away": "Houston Cougars",
+            "key": "oregonducks|houstoncougars"
+          }
+        ]
+      },
+      "NFL": {
+        "sport_key": "americanfootball_nfl",
+        "odds_events": 25,
+        "d1_rows": 2,
+        "d1_priced": 2,
+        "d1_priced_late": 0,
+        "d1_missing": 0,
+        "odds_events_in_window": 9,
+        "matched": 0,
+        "priceable": 0,
+        "slate_matched": 0,
+        "key_substituted": [],
+        "unmatched": [],
+        "odds_sample": [
+          {
+            "odds_home": "Minnesota Vikings",
+            "odds_away": "Washington Commanders",
+            "key": "minnesotavikings|washingtoncommanders"
+          },
+          {
+            "odds_home": "New Orleans Saints",
+            "odds_away": "Arizona Cardinals",
+            "key": "neworleanssaints|arizonacardinals"
+          },
+          {
+            "odds_home": "Atlanta Falcons",
+            "odds_away": "Tampa Bay Buccaneers",
+            "key": "atlantafalcons|tampabaybuccaneers"
+          },
+          {
+            "odds_home": "Baltimore Ravens",
+            "odds_away": "Cleveland Browns",
+            "key": "baltimoreravens|clevelandbrowns"
+          },
+          {
+            "odds_home": "Pittsburgh Steelers",
+            "odds_away": "Carolina Panthers",
+            "key": "pittsburghsteelers|carolinapanthers"
+          },
+          {
+            "odds_home": "Miami Dolphins",
+            "odds_away": "Los Angeles Chargers",
+            "key": "miamidolphins|losangeleschargers"
+          }
+        ]
+      },
+      "Bundesliga": {
+        "sport_key": "soccer_germany_bundesliga",
+        "odds_events": 18,
+        "d1_rows": 0,
+        "d1_priced": 0,
+        "d1_priced_late": 0,
+        "d1_missing": 0,
+        "odds_events_in_window": 0,
+        "matched": 0,
+        "priceable": 0,
+        "slate_matched": 0,
+        "key_substituted": [],
+        "unmatched": [],
+        "odds_sample": [
+          {
+            "odds_home": "Borussia Dortmund",
+            "odds_away": "FSV Mainz 05",
+            "key": "dortmund|fsvmainz05"
+          },
+          {
+            "odds_home": "1. FC Köln",
+            "odds_away": "SC Freiburg",
+            "key": "cologne|freiburg"
+          },
+          {
+            "odds_home": "VfB Stuttgart",
+            "odds_away": "Augsburg",
+            "key": "stuttgart|augsburg"
+          },
+          {
+            "odds_home": "Eintracht Frankfurt",
+            "odds_away": "FC Schalke 04",
+            "key": "frankfurt|schalke"
+          },
+          {
+            "odds_home": "TSG Hoffenheim",
+            "odds_away": "Elversberg",
+            "key": "hoffenheim|elversberg"
+          },
+          {
+            "odds_home": "SC Paderborn",
+            "odds_away": "RB Leipzig",
+            "key": "scpaderborn|rbleipzig"
+          }
+        ]
+      },
+      "MLS": {
+        "sport_key": "soccer_usa_mls",
+        "odds_events": 0,
+        "d1_rows": 0,
+        "d1_priced": 0,
+        "d1_priced_late": 0,
+        "d1_missing": 0,
+        "odds_events_in_window": 0,
+        "matched": 0,
+        "priceable": 0,
+        "slate_matched": 0,
+        "key_substituted": [],
+        "unmatched": [],
+        "odds_sample": []
+      }
+    },
+    "sports_compared": [
+      "CFB",
+      "NFL",
+      "Bundesliga",
+      "MLS"
+    ]
+  },
+  "verdict": {
+    "CFB": "ALL_PRICED: 5 of 5 rows carry an opening line (vendor had 28 events)",
+    "NFL": "ALL_PRICED: 2 of 2 rows carry an opening line (vendor had 25 events)",
+    "Bundesliga": "NO_SLATE: no soccer_germany_bundesliga rows on 2026-12-26 and the feed lists none for it (vendor had 18 events in all)",
+    "MLS": "NO_SLATE: no soccer_usa_mls rows on 2026-12-26 and the feed lists none for it (vendor had 0 events in all)"
+  },
+  "failed": [],
+  "error": null
+}
