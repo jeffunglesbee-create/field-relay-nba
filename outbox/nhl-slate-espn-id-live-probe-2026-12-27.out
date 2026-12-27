@@ -1,0 +1,82 @@
+relay https://field-relay-nba.jeffunglesbee.workers.dev
+
+2026-12-20: slate 9 games (source nhle), archive NHL rows 10 (9 ESPN-keyed, 1 GameDO), ESPN board 9 events, espnIdLookup {"source":"archive_twin","status":"ok","matched":9,"of":9,"byStatus":{"resolved":9}}
+  nhl:2026020577  nhleGameId 2026020577  Ottawa Senators at Chicago Blackhawks  state final  espnEventId 401891811  matched row NHL_2026-12-20_e401891811  ESPN's own 401891811
+  nhl:2026020576  nhleGameId 2026020576  Philadelphia Flyers at Boston Bruins  state final  espnEventId 401892970  matched row NHL_2026-12-20_e401892970  ESPN's own 401892970
+  nhl:2026020578  nhleGameId 2026020578  Tampa Bay Lightning at Detroit Red Wings  state final  espnEventId 401892971  matched row NHL_2026-12-20_e401892971  ESPN's own 401892971
+  nhl:2026020580  nhleGameId 2026020580  Dallas Stars at Winnipeg Jets  state final  espnEventId 401892973  matched row NHL_2026-12-20_e401892973  ESPN's own 401892973
+  nhl:2026020579  nhleGameId 2026020579  Los Angeles Kings at Buffalo Sabres  state final  espnEventId 401892972  matched row NHL_2026-12-20_e401892972  ESPN's own 401892972
+  nhl:2026020581  nhleGameId 2026020581  Nashville Predators at New Jersey Devils  state final  espnEventId 401892974  matched row NHL_2026-12-20_e401892974  ESPN's own 401892974
+  nhl:2026020582  nhleGameId 2026020582  New York Rangers at New York Islanders  state final  espnEventId 401892975  matched row NHL_2026-12-20_e401892975  ESPN's own 401892975
+  nhl:2026020583  nhleGameId 2026020583  Anaheim Ducks at Edmonton Oilers  state final  espnEventId 401892976  matched row NHL_2026-12-20_e401892976  ESPN's own 401892976
+  nhl:2026020584  nhleGameId 2026020584  Seattle Kraken at Colorado Avalanche  state final  espnEventId 401892977  matched row NHL_2026-12-20_e401892977  ESPN's own 401892977
+  matched 9 of 9 games on 2026-12-20
+
+2026-12-21: slate 5 games (source nhle), archive NHL rows 6 (5 ESPN-keyed, 1 GameDO), ESPN board 5 events, espnIdLookup {"source":"archive_twin","status":"ok","matched":5,"of":5,"byStatus":{"resolved":5}}
+  nhl:2026020585  nhleGameId 2026020585  Washington Capitals at Toronto Maple Leafs  state final  espnEventId 401892978  matched row NHL_2026-12-21_e401892978  ESPN's own 401892978
+  nhl:2026020586  nhleGameId 2026020586  St. Louis Blues at Florida Panthers  state final  espnEventId 401892979  matched row NHL_2026-12-21_e401892979  ESPN's own 401892979
+  nhl:2026020587  nhleGameId 2026020587  Columbus Blue Jackets at Philadelphia Flyers  state final  espnEventId 401892980  matched row NHL_2026-12-21_e401892980  ESPN's own 401892980
+  nhl:2026020588  nhleGameId 2026020588  Utah Mammoth at Vancouver Canucks  state final  espnEventId 401892981  matched row NHL_2026-12-21_e401892981  ESPN's own 401892981
+  nhl:2026020589  nhleGameId 2026020589  Carolina Hurricanes at Vegas Golden Knights  state final  espnEventId 401892982  matched row NHL_2026-12-21_e401892982  ESPN's own 401892982
+  matched 5 of 5 games on 2026-12-21
+
+2026-12-22: slate 11 games (source nhle), archive NHL rows 11 (11 ESPN-keyed, 0 GameDO), ESPN board 11 events, espnIdLookup {"source":"archive_twin","status":"ok","matched":11,"of":11,"byStatus":{"resolved":11}}
+  nhl:2026020590  nhleGameId 2026020590  St. Louis Blues at Tampa Bay Lightning  state final  espnEventId 401892983  matched row NHL_2026-12-22_e401892983  ESPN's own 401892983
+  nhl:2026020591  nhleGameId 2026020591  Boston Bruins at New York Islanders  state final  espnEventId 401892984  matched row NHL_2026-12-22_e401892984  ESPN's own 401892984
+  nhl:2026020592  nhleGameId 2026020592  New Jersey Devils at New York Rangers  state final  espnEventId 401892985  matched row NHL_2026-12-22_e401892985  ESPN's own 401892985
+  nhl:2026020593  nhleGameId 2026020593  Buffalo Sabres at Pittsburgh Penguins  state final  espnEventId 401892986  matched row NHL_2026-12-22_e401892986  ESPN's own 401892986
+  nhl:2026020594  nhleGameId 2026020594  Montréal Canadiens at Columbus Blue Jackets  state final  espnEventId 401892987  matched row NHL_2026-12-22_e401892987  ESPN's own 401892987
+  nhl:2026020595  nhleGameId 2026020595  Toronto Maple Leafs at Detroit Red Wings  state final  espnEventId 401892988  matched row NHL_2026-12-22_e401892988  ESPN's own 401892988
+  nhl:2026020596  nhleGameId 2026020596  Winnipeg Jets at Nashville Predators  state final  espnEventId 401892989  matched row NHL_2026-12-22_e401892989  ESPN's own 401892989
+  nhl:2026020597  nhleGameId 2026020597  Calgary Flames at Dallas Stars  state final  espnEventId 401892990  matched row NHL_2026-12-22_e401892990  ESPN's own 401892990
+  nhl:2026020598  nhleGameId 2026020598  Los Angeles Kings at Minnesota Wild  state final  espnEventId 401892991  matched row NHL_2026-12-22_e401892991  ESPN's own 401892991
+  nhl:2026020600  nhleGameId 2026020600  Vegas Golden Knights at Anaheim Ducks  state final  espnEventId 401892993  matched row NHL_2026-12-22_e401892993  ESPN's own 401892993
+  nhl:2026020599  nhleGameId 2026020599  San Jose Sharks at Seattle Kraken  state final  espnEventId 401892992  matched row NHL_2026-12-22_e401892992  ESPN's own 401892992
+  matched 11 of 11 games on 2026-12-22
+
+2026-12-26: slate 11 games (source nhle), archive NHL rows 11 (11 ESPN-keyed, 0 GameDO), ESPN board 11 events, espnIdLookup {"source":"archive_twin","status":"ok","matched":11,"of":11,"byStatus":{"resolved":11}}
+  nhl:2026020601  nhleGameId 2026020601  Tampa Bay Lightning at Florida Panthers  state final  espnEventId 401892994  matched row NHL_2026-12-26_e401892994  ESPN's own 401892994
+  nhl:2026020602  nhleGameId 2026020602  New York Islanders at Boston Bruins  state final  espnEventId 401892995  matched row NHL_2026-12-26_e401892995  ESPN's own 401892995
+  nhl:2026020603  nhleGameId 2026020603  New Jersey Devils at Buffalo Sabres  state final  espnEventId 401892996  matched row NHL_2026-12-26_e401892996  ESPN's own 401892996
+  nhl:2026020604  nhleGameId 2026020604  Toronto Maple Leafs at Montréal Canadiens  state final  espnEventId 401892997  matched row NHL_2026-12-26_e401892997  ESPN's own 401892997
+  nhl:2026020606  nhleGameId 2026020606  Pittsburgh Penguins at Carolina Hurricanes  state final  espnEventId 401892999  matched row NHL_2026-12-26_e401892999  ESPN's own 401892999
+  nhl:2026020607  nhleGameId 2026020607  Detroit Red Wings at Nashville Predators  state final  espnEventId 401893000  matched row NHL_2026-12-26_e401893000  ESPN's own 401893000
+  nhl:2026020608  nhleGameId 2026020608  Winnipeg Jets at Minnesota Wild  state final  espnEventId 401893001  matched row NHL_2026-12-26_e401893001  ESPN's own 401893001
+  nhl:2026020605  nhleGameId 2026020605  Columbus Blue Jackets at Washington Capitals  state final  espnEventId 401892998  matched row NHL_2026-12-26_e401892998  ESPN's own 401892998
+  nhl:2026020609  nhleGameId 2026020609  Vancouver Canucks at Calgary Flames  state final  espnEventId 401893002  matched row NHL_2026-12-26_e401893002  ESPN's own 401893002
+  nhl:2026020610  nhleGameId 2026020610  Utah Mammoth at Los Angeles Kings  state final  espnEventId 401893003  matched row NHL_2026-12-26_e401893003  ESPN's own 401893003
+  nhl:2026020611  nhleGameId 2026020611  Vegas Golden Knights at San Jose Sharks  state final  espnEventId 401893004  matched row NHL_2026-12-26_e401893004  ESPN's own 401893004
+  matched 11 of 11 games on 2026-12-26
+
+2026-12-27: slate 7 games (source nhle), archive NHL rows 7 (7 ESPN-keyed, 0 GameDO), ESPN board 7 events, espnIdLookup {"source":"archive_twin","status":"ok","matched":7,"of":7,"byStatus":{"resolved":7}}
+  nhl:2026020612  nhleGameId 2026020612  Philadelphia Flyers at Chicago Blackhawks  state pre  espnEventId 401893005  matched row NHL_2026-12-27_e401893005  ESPN's own 401893005
+  nhl:2026020614  nhleGameId 2026020614  New York Rangers at St. Louis Blues  state pre  espnEventId 401893007  matched row NHL_2026-12-27_e401893007  ESPN's own 401893007
+  nhl:2026020613  nhleGameId 2026020613  Edmonton Oilers at Columbus Blue Jackets  state pre  espnEventId 401893006  matched row NHL_2026-12-27_e401893006  ESPN's own 401893006
+  nhl:2026020615  nhleGameId 2026020615  Dallas Stars at Montréal Canadiens  state pre  espnEventId 401893008  matched row NHL_2026-12-27_e401893008  ESPN's own 401893008
+  nhl:2026020616  nhleGameId 2026020616  Boston Bruins at New Jersey Devils  state pre  espnEventId 401893009  matched row NHL_2026-12-27_e401893009  ESPN's own 401893009
+  nhl:2026020617  nhleGameId 2026020617  Ottawa Senators at New York Islanders  state pre  espnEventId 401893010  matched row NHL_2026-12-27_e401893010  ESPN's own 401893010
+  nhl:2026020618  nhleGameId 2026020618  Colorado Avalanche at Anaheim Ducks  state pre  espnEventId 401893011  matched row NHL_2026-12-27_e401893011  ESPN's own 401893011
+  matched 7 of 7 games on 2026-12-27
+
+2026-12-28: slate 7 games (source nhle), archive NHL rows 0 (0 ESPN-keyed, 0 GameDO), ESPN board 7 events, espnIdLookup {"source":"archive_twin","status":"ok","matched":0,"of":7,"byStatus":{"none":7}}
+  nhl:2026020619  nhleGameId 2026020619  Vegas Golden Knights at Minnesota Wild  state pre  espnEventId (absent)  matched row -  ESPN's own 401893012
+  nhl:2026020620  nhleGameId 2026020620  Detroit Red Wings at Buffalo Sabres  state pre  espnEventId (absent)  matched row -  ESPN's own 401893013
+  nhl:2026020621  nhleGameId 2026020621  Nashville Predators at Florida Panthers  state pre  espnEventId (absent)  matched row -  ESPN's own 401893014
+  nhl:2026020622  nhleGameId 2026020622  Edmonton Oilers at Washington Capitals  state pre  espnEventId (absent)  matched row -  ESPN's own 401893015
+  nhl:2026020623  nhleGameId 2026020623  Tampa Bay Lightning at Carolina Hurricanes  state pre  espnEventId (absent)  matched row -  ESPN's own 401893016
+  nhl:2026020624  nhleGameId 2026020624  San Jose Sharks at Winnipeg Jets  state pre  espnEventId (absent)  matched row -  ESPN's own 401893017
+  nhl:2026020625  nhleGameId 2026020625  Los Angeles Kings at Vancouver Canucks  state pre  espnEventId (absent)  matched row -  ESPN's own 401893018
+  matched 0 of 7 games on 2026-12-28
+
+coverage: 50 NHL slate games on 6 dates (2026-12-20 2026-12-21 2026-12-22 2026-12-26 2026-12-27 2026-12-28); 43 carry an espnEventId; 43 are games where ESPN's board and the archive agree on an event; 1 of the dates had no ESPN-keyed archive row; the deployed Worker was read, the rule was not re-applied
+matched 43 of 50 games (expected 43: every game ESPN's board and the archive agree on)
+ok   1 each served id is the espn_event_id of exactly one ESPN-keyed archive row
+ok   2 each served id equals ESPN's own event id for the two clubs
+ok   3 no game serves its own NHL game id
+ok   4 every id is a 9-digit string and an unmatched game has no key
+ok   5 no game ESPN and the archive agree on is left without an id
+ok   6 the envelope says what happened
+ok   7.1 control: no archive row has espn_event_id 999999999 (the unknown id matches nothing)
+ok   7.2 control: a date with no NHL game (2020-01-02) serves no game and no id (0 games)
+ok   8 coverage: at least one game was read
+RESULT: PASS

@@ -149,7 +149,7 @@ async function selfTest() {
   eq('E2 five dates with archive rows: every game has an id and every id is ESPN\'s own (games, with an id, equal to ESPN)', [total, withRows, agree], [43, 43, 43]);
   eq('E2 the per-date counts', perDate, [['2026-12-20', 9, 9], ['2026-12-21', 5, 5], ['2026-12-22', 11, 11], ['2026-12-26', 11, 11], ['2026-12-27', 7, 7]]);
 
-  // E3: a day with games and no archive row yet (the cron writes the rows at 10:00): no key on any game, and the slate says why.
+  // E3: a day with games and no archive row yet: no key on any game, and the slate says why.
   const d28 = await get('2026-12-28');
   eq('E3 2026-12-28 has 7 games, 7 events on ESPN\'s board, and no archive row', [d28.games.length, (ESPN['20261228'] ?? []).length, ROWS.filter(r => r.date === '2026-12-28').length], [7, 7, 0]);
   eq('E3 no game carries an espnEventId key at all (absent, not null, not an empty string)', d28.games.map(hasKey), Array(7).fill(false));
