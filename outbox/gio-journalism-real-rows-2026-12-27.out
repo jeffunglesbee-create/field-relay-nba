@@ -1,0 +1,76 @@
+status 200 cache public, max-age=300
+keys schema,gameId,espnEventId,sport,league,date,home,away,score,storyShape,archiveWindow,brief,beatNotebook,callback,analyses,provenance
+shape {"key":"routine_hold","label":"Routine hold"}
+clauses 1 | numerals total 0
+ - [lead/measured] A climb in Trail Blazers' scoring margin stalled tonight. | asOf 2026-12-02T10:00:37Z | sample 10
+analyses {"outlier":"nothing_notable","rematch":"not_applicable","delivery":"found"}
+threads 3
+DELIVERY {
+ "status": "found",
+ "upset": true,
+ "claimKind": "inferred",
+ "statement": "Wizards flipped a game the market had leaned cleanly toward Trail Blazers",
+ "standing": "Inferred from the record; 2 alternatives remain open.",
+ "method": {
+  "name": "pre-game market expectation against archived outcome",
+  "version": 1,
+  "needs": 1
+ },
+ "sample": 1,
+ "window": "2026-12-26",
+ "facts": [
+  {
+   "statement": "Pre-game market implied Trail Blazers at 66% to win",
+   "sources": [
+    {
+     "provider": "field_archive",
+     "from": "D1 regular_season_games",
+     "field": "opening_odds",
+     "fetchedAt": "2026-12-26T20:33:17Z"
+    }
+   ]
+  },
+  {
+   "statement": "Final score: Wizards 123, Trail Blazers 113",
+   "sources": [
+    {
+     "provider": "field_archive",
+     "from": "D1 regular_season_games",
+     "field": "home_score,away_score",
+     "fetchedAt": "2026-12-26T20:33:17Z"
+    }
+   ]
+
+THREAD summaries [["Wizards","Home and road split","confirmed",11],["Wizards","Recent form drift","confirmed",11],["Trail Blazers","Recent form drift","broken",10]]
+SKELETON {"schema":"string","gameId":"string","espnEventId":"string","sport":"string","league":"string","date":"string","home":"string","away":"string","score":{"home":"number","away":"number"},"storyShape":{"key":"string","label":"string"},"archiveWindow":{"games":"number","from":"string","to":"string","label":"string"},"brief":{"text":"string","numeralCount":"number","numeralBudget":"number","clauses":[{"id":"string","text":"string","role":"string","receipt":{"claimKind":"string","standing":"string","method":{"name":"string","version":"number","needs":"number"},"sample":"number","window":"string","facts":[{"statement":"string","sources":"object"}],"alternatives":[],"asOf":"string","limits":["string"]}}]},"beatNotebook":[{"team":"string","topic":"string","summary":"string","verdict":"string","sample":"number","window":"string","asOf":"string"}],"callback":"null","provenance":{"assembledAt":"string","sources":{"archive":"string","briefs":"string"}}}
+ANALYSES {"outlier":["status","why"],"rematch":["status","why"],"delivery":["status","upset","claimKind","statement","standing","method","sample","window","facts","alternatives","asOf","limits"]}
+SCORE/WINDOW/CALLBACK [{"home":123,"away":113},{"games":22,"from":"2026-11-30","to":"2026-12-26","label":"22 archived NBA games (2026-11-30 to 2026-12-26)"},null,{"assembledAt":"2026-12-27T04:17:36.251Z","sources":{"archive":"ok","briefs":"empty"}}]
+THREADS (full) [
+ {
+  "team": "Wizards",
+  "topic": "Home and road split",
+  "summary": "Wizards continues to play with a clear home-venue edge across the archived run",
+  "verdict": "confirmed",
+  "sample": 11,
+  "window": "2026-11-30 to 2026-12-23",
+  "asOf": "2026-12-01T02:30:25Z"
+ },
+ {
+  "team": "Wizards",
+  "topic": "Recent form drift",
+  "summary": "Wizards' recent climb in scoring margin held up again tonight",
+  "verdict": "confirmed",
+  "sample": 11,
+  "window": "2026-11-30 to 2026-12-23",
+  "asOf": "2026-12-01T02:30:25Z"
+ },
+ {
+  "team": "Trail Blazers",
+  "topic": "Recent form drift",
+  "summary": "A climb in Trail Blazers' scoring margin stalled tonight",
+  "verdict": "broken",
+  "sample": 10,
+  "window": "2026-12-01 to 2026-12-23",
+  "asOf": "2026-12-02T10:00:37Z"
+ }
+]

@@ -1,0 +1,397 @@
+#!/usr/bin/env node
+/**
+ * check-gio-journalism.mjs — Tests and mutation checks for src/gio-journalism.js
+ * (`field.gio.journalism.v1`: archive-backed analyses, nimble editorial shaping, click-for-claim receipts).
+ *
+ * Usage:
+ *   node scripts/check-gio-journalism.mjs
+ *   node scripts/check-gio-journalism.mjs --mutate
+ */
+import assert from 'node:assert/strict';
+import { readFileSync, writeFileSync, unlinkSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import path from 'node:path';
+
+const HERE = fileURLToPath(import.meta.url);
+const SRC_PATH = fileURLToPath(new URL('../src/gio-journalism.js', import.meta.url));
+const MOD_PATH = process.env.GIO_JOURNALISM_MODULE || SRC_PATH;
+
+const mod = await import(pathToFileURL(MOD_PATH).href);
+const {
+  countNumerals,
+  parseImpliedHomeWinProb,
+  computeArchiveOutlier,
+  computeRematchMemory,
+  computeExpectationDelivery,
+  computeBeatNotebook,
+  classifyStoryShape,
+  enforceNumeralBudget,
+  assembleGioJournalism,
+  formatEditorialPromptPacket,
+  handleV2GioJournalismRoute,
+} = mod;
+
+const ASSEMBLED = '2026-12-26T20:00:00Z';
+
+function makeGame(id, date, home, away, hs, as, extras = {}) {
+  return {
+    id,
+    sport: 'nba',
+    league: 'NBA',
+    date,
+    home,
+    away,
+    home_score: hs,
+    away_score: as,
+    drama_peak: extras.drama ?? null,
+    opening_odds: extras.odds ?? null,
+    espn_event_id: extras.espn ?? id,
+    finalized_at: `${date}T05:00:00Z`,
+    ...extras,
+  };
+}
+
+const peers = Array.from({ length: 12 }, (_, idx) => {
+  const day = `2026-11-${String(idx + 1).padStart(2, '0')}`;
+  return makeGame(`nba_${idx + 1}`, day, 'Boston Celtics', 'Miami Heat', idx % 2 === 0 ? 112 : 104, idx % 2 === 0 ? 103 : 110, {
+    drama: 25 + idx * 3,
+  });
+});
+
+const priorMeeting = makeGame('nba_prev', '2026-11-18', 'Boston Celtics', 'Brooklyn Nets', 115, 103, {
+  drama: 34,
+  espn: '401800001',
+});
+
+const priorBriefs = [
+  {
+    game_id: '401800001',
+    date: '2026-11-18',
+    brief_type: 'game_recap',
+    brief_text: 'Boston controlled the glass early and never let Brooklyn close within six. Tatum finished with 31.',
+    created_at: '2026-11-19T05:10:00Z',
+    updated_at: '2026-11-19T05:10:00Z',
+  },
+];
+
+const tonightUpset = makeGame('nba_tonight', '2026-12-26', 'Brooklyn Nets', 'Boston Celtics', 109, 107, {
+  drama: 88,
+  odds: JSON.stringify({ moneyline: { home: 240, away: -290 } }),
+  espn: '401910999',
+});
+
+const homeRoadPeers = [
+  makeGame('hr1', '2026-11-01', 'Brooklyn Nets', 'Orlando Magic', 114, 102, { drama: 30 }),
+  makeGame('hr2', '2026-11-05', 'Brooklyn Nets', 'Atlanta Hawks', 118, 106, { drama: 32 }),
+  makeGame('hr3', '2026-11-09', 'Brooklyn Nets', 'Chicago Bulls', 112, 101, { drama: 28 }),
+  makeGame('hr4', '2026-11-12', 'Miami Heat', 'Brooklyn Nets', 116, 102, { drama: 35 }),
+  makeGame('hr5', '2026-11-15', 'New York Knicks', 'Brooklyn Nets', 119, 104, { drama: 31 }),
+  makeGame('hr6', '2026-11-19', 'Philadelphia 76ers', 'Brooklyn Nets', 115, 100, { drama: 29 }),
+];
+
+const roadBreak = makeGame('hr_tonight', '2026-12-26', 'Boston Celtics', 'Brooklyn Nets', 105, 111, {
+  drama: 78,
+  odds: JSON.stringify({ impliedWinProb: { home: 0.71, away: 0.29 } }),
+});
+
+const rows = [];
+function check(id, desc, fn) {
+  try {
+    fn();
+    rows.push({ id, desc, ok: true });
+  } catch (err) {
+    rows.push({ id, desc, ok: false, error: err?.message || String(err) });
+  }
+}
+
+check('J1', 'outlier refuses fewer than 10 archived peer games', () => {
+  const res = computeArchiveOutlier(tonightUpset, peers.slice(0, 5), ASSEMBLED);
+  assert.equal(res.status, 'insufficient');
+  assert.equal(res.have, 5);
+  assert.equal(res.need, 10);
+});
+
+check('J2', 'outlier finds top-15% drama game against 12 archived peers', () => {
+  const res = computeArchiveOutlier(tonightUpset, peers, ASSEMBLED);
+  assert.equal(res.status, 'found');
+  assert.equal(res.claimKind, 'measured');
+  assert.equal(res.sample, 12);
+  assert.ok(res.facts.length >= 2);
+});
+
+check('J3', 'rematch memory reverses home/away and extracts FIELD prior brief callback', () => {
+  const { analysis, callback, flipped } = computeRematchMemory(tonightUpset, [priorMeeting, ...peers], priorBriefs, ASSEMBLED);
+  assert.equal(analysis.status, 'found');
+  assert.equal(flipped, true);
+  assert.ok(callback);
+  assert.equal(callback.date, '2026-11-18');
+  assert.equal(callback.excerpt, 'Boston controlled the glass early and never let Brooklyn close within six.');
+});
+
+check('J4', 'expectation delivery parses opening_odds moneyline and marks upset as inferred with alternatives', () => {
+  const prob = parseImpliedHomeWinProb(tonightUpset);
+  assert.ok(prob !== null && prob < 0.35);
+  const res = computeExpectationDelivery(tonightUpset, peers, ASSEMBLED);
+  assert.equal(res.status, 'found');
+  assert.equal(res.upset, true);
+  assert.equal(res.claimKind, 'inferred');
+  assert.ok(res.alternatives.length >= 1);
+});
+
+check('J5', 'beat notebook detects a broken home/road split when a road-weak team wins away', () => {
+  const threads = computeBeatNotebook('Brooklyn Nets', roadBreak, homeRoadPeers, ASSEMBLED);
+  const hr = threads.find((t) => t.topic === 'Home and road split');
+  assert.ok(hr);
+  assert.equal(hr.verdict, 'broken');
+  assert.equal(hr.sample, 6);
+});
+
+check('J6', 'story shape classifies high-drama upset as late_heist', () => {
+  const s = classifyStoryShape(tonightUpset, { rematchFlipped: true, marketUpset: true, threads: [] });
+  assert.equal(s.key, 'late_heist');
+  assert.equal(s.label, 'Late heist');
+});
+
+check('J7', 'assembled field.gio.journalism.v1 obeys numeral budget and equips every clause with a click-for-claim receipt', () => {
+  const doc = assembleGioJournalism({ game: tonightUpset, peers: [priorMeeting, ...peers], priorBriefs, assembledAt: ASSEMBLED });
+  assert.equal(doc.schema, 'field.gio.journalism.v1');
+  assert.ok(doc.brief.clauses.length >= 2);
+  assert.ok(doc.brief.numeralCount <= doc.brief.numeralBudget);
+  assert.equal(doc.brief.numeralCount, countNumerals(doc.brief.text));
+  for (const c of doc.brief.clauses) {
+    assert.ok(c.id && c.text && c.role);
+    assert.ok(c.receipt && c.receipt.claimKind && c.receipt.method && c.receipt.asOf);
+    assert.ok(Array.isArray(c.receipt.facts) && c.receipt.facts.length > 0);
+  }
+  const packet = formatEditorialPromptPacket(doc);
+  assert.ok(packet.includes('[GIO ARCHIVE EDITORIAL BRIEF'));
+  assert.ok(packet.includes('Story shape: Late heist'));
+  assert.ok(packet.includes('Prior FIELD brief callback'));
+});
+
+check('J8', 'enforceNumeralBudget trims excess numeric clauses while keeping the lead', () => {
+  const r = enforceNumeralBudget([
+    { id: 'c1', text: 'Lead with 1 number.' },
+    { id: 'c2', text: 'Second with 2 and 3.' },
+    { id: 'c3', text: 'Third with 4 and 5.' },
+  ], 3);
+  assert.equal(r.clauses.length, 2);
+  assert.equal(r.numeralCount, 3);
+});
+
+check('J9', 'HTTP route returns 400 on missing params and 503 when ARCHIVE_DB is absent', async () => {
+  const r400 = await handleV2GioJournalismRoute({
+    url: new URL('https://relay.test/v2/gio/journalism?sport=nba&date=2026-12-26'),
+    env: {},
+  });
+  assert.equal(r400.status, 400);
+  const r503 = await handleV2GioJournalismRoute({
+    url: new URL('https://relay.test/v2/gio/journalism?sport=nba&date=2026-12-26&event=401910999'),
+    env: {},
+  });
+  assert.equal(r503.status, 503);
+});
+
+check('J10', 'HTTP route queries ARCHIVE_DB and returns 200 field.gio.journalism.v1', async () => {
+  const fakeDb = {
+    prepare(sql) {
+      return {
+        bind() {
+          return {
+            async first() {
+              if (sql.includes('WHERE (espn_event_id = ? OR id = ?)')) return tonightUpset;
+              return null;
+            },
+            async all() {
+              if (sql.includes('FROM regular_season_games')) return { results: [priorMeeting, ...peers] };
+              if (sql.includes('FROM briefs')) return { results: priorBriefs };
+              return { results: [] };
+            },
+          };
+        },
+      };
+    },
+  };
+  const r200 = await handleV2GioJournalismRoute({
+    url: new URL('https://relay.test/v2/gio/journalism?sport=nba&date=2026-12-26&event=401910999'),
+    env: { ARCHIVE_DB: fakeDb },
+  });
+  assert.equal(r200.status, 200);
+  const body = await r200.json();
+  assert.equal(body.schema, 'field.gio.journalism.v1');
+  assert.equal(body.callback.date, '2026-11-18');
+});
+
+check('J11', 'a row stamped the way D1 stamps it ("YYYY-MM-DD HH:MM:SS", UTC, no zone) is served as an ISO-8601 instant in every asOf and fetchedAt', () => {
+  // Shape copied from the live archive row NBA_2026-12-26_e401910187 (read 2026-12-27): finalized_at has a space and no zone.
+  const realStamp = '2026-12-26 20:33:17';
+  const game = { ...tonightUpset, finalized_at: realStamp };
+  const stampedPeers = peers.map((p) => ({ ...p, finalized_at: `${p.date} 05:00:00` }));
+  const doc = assembleGioJournalism({ game, peers: stampedPeers, priorBriefs, assembledAt: ASSEMBLED });
+  const seen = [];
+  (function walk(v) {
+    if (Array.isArray(v)) return v.forEach(walk);
+    if (v && typeof v === 'object') {
+      for (const [k, x] of Object.entries(v)) {
+        if ((k === 'asOf' || k === 'fetchedAt') && typeof x === 'string') seen.push(x);
+        else walk(x);
+      }
+    }
+  })(doc);
+  assert.ok(seen.length >= 4, `expected the document to carry several stamps, found ${seen.length}`);
+  const bad = seen.filter((x) => !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(x));
+  assert.deepEqual(bad, [], 'every stamp must be an ISO-8601 UTC instant');
+  assert.ok(seen.includes('2026-12-26T20:33:17Z'), 'the game\'s own finalized_at must appear, marked UTC');
+});
+
+check('J12', 'beat-thread wording on real short team names: a margin that climbed is never "pulling away", and a name ending in s takes a bare apostrophe', () => {
+  // Shape of the live archive (2026-12-27): short names ("Wizards", "Trail Blazers"), and a side whose margin climbed while still losing.
+  const mk = (i, home, away, hs, as) => makeGame(`b${i}`, `2026-12-${String(i + 1).padStart(2, '0')}`, home, away, hs, as, { drama: 50 });
+  const blazers = [-11, -34, -14, -9, -9, -7, -9, -3, 11, 8].map((m, i) => (m >= 0 ? mk(i, 'Trail Blazers', 'Hawks', 100 + m, 100) : mk(i, 'Trail Blazers', 'Hawks', 100, 100 - m)));
+  const tonight = makeGame('b_tonight', '2026-12-26', 'Wizards', 'Trail Blazers', 123, 113, { drama: 52 });
+  const threads = computeBeatNotebook('Trail Blazers', tonight, [...blazers, tonight], ASSEMBLED);
+  const drift = threads.find((t) => t.topic === 'Recent form drift');
+  assert.ok(drift, 'the margin climbed by well over 4.5 points, so there is a drift thread');
+  assert.equal(drift.verdict, 'broken');
+  assert.ok(!/pulling away/i.test(drift.summary), `a side still losing was written as pulling away: ${drift.summary}`);
+  assert.equal(drift.summary, "A climb in Trail Blazers' scoring margin stalled tonight");
+  const wizards = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => mk(i, 'Wizards', 'Hawks', 100 + (i > 4 ? 12 : 2), 100));
+  const up = computeBeatNotebook('Wizards', tonight, [...wizards, tonight], ASSEMBLED).find((t) => t.topic === 'Recent form drift');
+  assert.ok(up, 'the Wizards climb from +2 to +12 is a drift thread');
+  assert.equal(up.summary, "Wizards' recent climb in scoring margin held up again tonight");
+  assert.ok(!/s's/.test(up.summary), 'no "s\'s"');
+});
+
+// Await async checks if any (all checks above that are async must be awaited cleanly)
+for (const r of rows) {
+  if (!r.ok) {
+    console.error(`FAIL ${r.id}: ${r.desc} — ${r.error}`);
+  }
+}
+
+// Re-run async route tests properly awaited:
+const asyncFailures = [];
+async function runAsyncChecks() {
+  try {
+    const r400 = await handleV2GioJournalismRoute({
+      url: new URL('https://relay.test/v2/gio/journalism?sport=nba&date=2026-12-26'),
+      env: {},
+    });
+    assert.equal(r400.status, 400);
+    const r503 = await handleV2GioJournalismRoute({
+      url: new URL('https://relay.test/v2/gio/journalism?sport=nba&date=2026-12-26&event=401910999'),
+      env: {},
+    });
+    assert.equal(r503.status, 503);
+
+    const fakeDb = {
+      prepare(sql) {
+        return {
+          bind() {
+            return {
+              async first() {
+                if (sql.includes('WHERE (espn_event_id = ? OR id = ?)')) return tonightUpset;
+                return null;
+              },
+              async all() {
+                if (sql.includes('FROM regular_season_games')) return { results: [priorMeeting, ...peers] };
+                if (sql.includes('FROM briefs')) return { results: priorBriefs };
+                return { results: [] };
+              },
+            };
+          },
+        };
+      },
+    };
+    const r200 = await handleV2GioJournalismRoute({
+      url: new URL('https://relay.test/v2/gio/journalism?sport=nba&date=2026-12-26&event=401910999'),
+      env: { ARCHIVE_DB: fakeDb },
+    });
+    assert.equal(r200.status, 200);
+    const body = await r200.json();
+    assert.equal(body.schema, 'field.gio.journalism.v1');
+    assert.equal(body.callback.date, '2026-11-18');
+
+    // ADR-002 amnesty zone: the same row with its scores and drama but no finalized_at is refused, not served.
+    for (const unfinalized of [null, '']) {
+      const unfinalizedDb = {
+        prepare(sql) {
+          return {
+            bind() {
+              return {
+                async first() {
+                  if (sql.includes('WHERE (espn_event_id = ? OR id = ?)')) return { ...tonightUpset, finalized_at: unfinalized };
+                  return null;
+                },
+                async all() {
+                  if (sql.includes('FROM regular_season_games')) return { results: [priorMeeting, ...peers] };
+                  if (sql.includes('FROM briefs')) return { results: priorBriefs };
+                  return { results: [] };
+                },
+              };
+            },
+          };
+        },
+      };
+      const rGuard = await handleV2GioJournalismRoute({
+        url: new URL('https://relay.test/v2/gio/journalism?sport=nba&date=2026-12-26&event=401910999'),
+        env: { ARCHIVE_DB: unfinalizedDb },
+      });
+      assert.equal(rGuard.status, 404, `finalized_at ${JSON.stringify(unfinalized)} must not be served`);
+      const guardBody = await rGuard.json();
+      assert.equal(guardBody.error, 'game not finalized in the archive');
+      assert.equal(guardBody.schema, undefined, 'no journalism object may ride along with the refusal');
+    }
+  } catch (err) {
+    asyncFailures.push(err?.message || String(err));
+  }
+}
+
+await runAsyncChecks();
+
+const failed = rows.filter((r) => !r.ok);
+if (failed.length || asyncFailures.length) {
+  for (const e of asyncFailures) console.error('ASYNC FAIL:', e);
+  process.exit(1);
+}
+
+if (!process.argv.includes('--mutate')) {
+  console.log(`check-gio-journalism: ${rows.length} of ${rows.length} passed`);
+  process.exit(0);
+}
+
+// ── Mutation checks (Rule 90) ────────────────────────────────────────────────
+const MUTATIONS = [
+  ['M1 outlier min sample lowered to 1', 'const OUTLIER_MIN_SAMPLE = 10;', 'const OUTLIER_MIN_SAMPLE = 1;'],
+  ['M2 numeral budget disabled', 'if (kept.length === 0 || used + n <= maxTotal)', 'if (true)'],
+  ['M3 upset marked measured instead of inferred', "claimKind: 'inferred',\n      statement: `${dogTeam} flipped", "claimKind: 'measured',\n      statement: `${dogTeam} flipped"],
+  ['M4 route missing event param check', 'if (!sportParam || !date || !event)', 'if (!sportParam || !date)'],
+  ['M5 finality guard removed', 'if (!game.finalized_at) {', 'if (false) {'],
+  ['M6 D1 stamps left without a zone', "return m ? `${m[1]}T${m[2]}Z` : v;", 'return v;'],
+  ['M7 a climb that stalled is written as pulling away again', "summary = `A climb in ${possessive(teamName)} scoring margin stalled tonight`;", "summary = `A stretch where ${teamName} had been pulling away from opponents stalled tonight`;"],
+  ['M8 a name ending in s takes s-apostrophe-s again', "const possessive = (name) => (/s$/i.test(String(name)) ? `${name}'` : `${name}'s`);", "const possessive = (name) => `${name}'s`;"],
+];
+
+const src = readFileSync(SRC_PATH, 'utf8');
+let caught = 0;
+for (const [name, from, to] of MUTATIONS) {
+  const occurrences = src.split(from).length - 1;
+  assert.equal(occurrences, 1, `mutation anchor must appear once: ${name}`);
+  const tmp = path.join(path.dirname(SRC_PATH), `.gio-journalism-mutant-${Date.now()}.mjs`);
+  writeFileSync(tmp, src.replace(from, to), 'utf8');
+  try {
+    const res = spawnSync(process.execPath, [HERE], {
+      env: { ...process.env, GIO_JOURNALISM_MODULE: tmp },
+      encoding: 'utf8',
+    });
+    if (res.status === 0) {
+      console.error(`MUTANT SURVIVED: ${name}`);
+      process.exit(1);
+    }
+    caught++;
+  } finally {
+    unlinkSync(tmp);
+  }
+}
+console.log(`check-gio-journalism --mutate: ${caught} of ${MUTATIONS.length} mutants caught`);

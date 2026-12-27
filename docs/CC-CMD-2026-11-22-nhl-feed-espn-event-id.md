@@ -35,3 +35,20 @@ Serve `espnEventId` (a string) on each NHL game of `/v2/games?sport=nhl` when th
 For a date with NHL games, `GET /v2/games?sport=nhl&date=D` returns games whose `espnEventId`, where present, is the `espn_event_id` of exactly one row of `/context/date/D` with `sport` `NHL`.
 **Artifact:** a committed probe output listing, per game, `nhleGameId`, `espnEventId` and the archive row id it matched, with `matched N of M games` stated; and the laboratory's
 name join reading `0 of N` games joined by name on that day (its `data-why` is the evidence), after which the stand-in in `src/LiveFeed.fs` is deleted in a field-laboratory commit.
+
+## Addendum 2026-12-27 (BUILD-ON-A): two more things wait on this gap, and a fallback in the new route is not the fix
+
+Found while landing `GET /v2/gio/journalism` (`outbox/cc-session-2026-12-26-gio-archive-journalism-click-for-claim.md`). Probe, run 2026-12-27:
+
+```bash
+for sport in nhl nba; do
+  curl -s "https://field-relay-nba.jeffunglesbee.workers.dev/v2/games?sport=$sport&date=2026-12-26" \
+   | node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8")); const a=d.games||d; console.log(process.argv[1], "games", a.length, "espnEventId", a.filter(g=>g.espnEventId).length, "nhleGameId", a.filter(g=>g.nhleGameId!=null).length)' $sport
+done
+```
+
+Output: `nhl games 11 espnEventId 0 nhleGameId 11` and, as the control, `nba games 8 espnEventId 8 nhleGameId 0` (the NBA slate carries the id on every game; the NHL slate on none). The gap this CC-CMD describes is still open, and it now also keeps NHL out of two relay routes whose client reads need `espn_event_id` to ask: field-tonight's `wantGio` (`/v2/gio`) and `wantGioJournalism` (`/v2/gio/journalism`) both match on `g.EspnEventId` being `Some`, so an NHL game is never asked for either.
+
+What the archive has: 676 NHL rows named `NHL_<date>_e<ESPN id>` (9-digit ids) and 44 named `nhl_<date>_e<NHL game id>` (10-digit ids), all with a non-empty `espn_event_id`. `resolveNhlTwins` (`src/gio-identity.js`) joins a slate game to the ESPN twin by one rule, proven 33 of 33 on 2026-12-15.
+
+**Ruling for whoever builds this:** the fix is in the slate. `/v2/games?sport=nhl` carries `espnEventId` from the twin, resolved by `resolveNhlTwins`, and every route that already reads `espnEventId` then works for NHL unchanged. The owner's order is "No fallbacks, only fixes", and Rule 60 makes the relay own the contract, so the journalism route does not get its own NHL id lookup, and the client does not learn to send `nhleGameId`. Done condition: the probe above prints `espnEventId` equal to `games` for `nhl`, and `GET /v2/gio/journalism?sport=nhl&date=<D>&event=<that id>` answers 200 for a finished game. Status unchanged: FILED, nothing here is built.

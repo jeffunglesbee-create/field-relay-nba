@@ -1,5 +1,17 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-27 (owner: "go with claude's best recommendations", on antigravity's 2026-12-26 build) — `GET /v2/gio/journalism` (`field.gio.journalism.v1`) read, corrected on real archive rows and landed; deploy and live probe recorded in the session doc
+
+**HEAD:** `7a9f5796` → `daeaac6b` · **Branch:** main (local until the sweep is green; nothing pushed to main yet)
+
+**Session doc:** outbox/cc-session-2026-12-26-gio-archive-journalism-click-for-claim.md
+
+- **Built (author, 2026-12-26):** `src/gio-journalism.js` (archive outlier, rematch memory, expectation against delivery, team beat notebook, one lead angle, three-numeral budget, a receipt on every clause), the route in `src/index.js`, `scripts/check-gio-journalism.mjs`.
+- **Changed here, from the live archive (2026-12-27):** a finality guard (a row without `finalized_at` is a 404; 290 of 7,468 scored rows have none), archive stamps marked UTC before they reach `asOf`, two sentences that were wrong on real rows ("pulling away" for a side still losing; "Wizards's"). The check is now 12 rows and 8 mutants, and runs in `deploy.yml` and `guards.yml`.
+- **Contract:** `CONTRACTS.md` "GET /v2/gio/journalism" (Rule 65); the `jubilant-bassoon` copy follows byte-identical.
+- **NHL:** the NHL slate carries no `espnEventId` (0 of 11, NBA 8 of 8), so tonight never asks for an NHL game. The fix is the slate, filed as an addendum to `docs/CC-CMD-2026-11-22-nhl-feed-espn-event-id.md`, not a lookup in this route.
+- **Open, owner's call:** which angle leads when a thread and a market upset both exist; whether `formatEditorialPromptPacket` is wired into the live brief writer (not built). Both in the session doc.
+
 ## SESSION — 2026-12-26 (owner: "cover nhl, nfl, and college football too") — drama runner reads all three; NOT PUSHED when written
 
 **Session doc:** outbox/cc-session-2026-12-26-drama-nhl-nfl-cfb.md

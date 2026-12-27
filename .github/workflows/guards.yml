@@ -1049,6 +1049,15 @@ jobs:
         if: always()
         run: node scripts/check-gio-v1.mjs && node scripts/check-gio-v1.mjs --mutate
 
+      # field-relay-nba docs/outbox cc-session-2026-12-26-gio-archive-journalism-click-for-claim.md: the copy of the check-gio-v1 step above for
+      # src/gio-journalism.js (GET /v2/gio/journalism). scripts/check-gio-journalism.mjs runs the module's analyses and the route handler offline
+      # on fixtures (11 rows, including the finality guard and the D1 stamp shape); --mutate breaks the module six ways and each break must
+      # turn the check red. It runs in about a second. if: always() is required here (rule D1 of scripts/check-doc-checks-always-run.py).
+      - name: GET /v2/gio/journalism is archive-backed, final games only, and the check can fail
+        if: always()
+        run: node scripts/check-gio-journalism.mjs && node scripts/check-gio-journalism.mjs --mutate
+
+
       # scripts/check-rss-proxy.mjs: /rss-proxy threw on every request from 2026-05-30 to 2026-12-23 (a `corsHeaders` nothing
       # declared) and no check called the route. It runs the whole Worker offline with a stubbed upstream; --mutate breaks the
       # route four ways and each break must turn the cases red. guards.yml ignores src/**, so both workflows carry the step.
