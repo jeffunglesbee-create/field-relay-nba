@@ -1,0 +1,27 @@
+=== undeployed src  repo=jeffunglesbee-create/field-relay-nba  utc=2026-12-27T23:12:47.567Z ===
+
+  deploy triggers on : src/**, wrangler.toml, workers/**   (read from deploy.yml)
+  last GREEN deploy  : 56dd5b3  2026-12-27T18:46:16Z
+  a deploy running   : false
+
+  verdict            : undeployed
+  commits unbuilt    : 7   oldest 16.8h ago
+      dc6ddb2  2026-12-27T19:36:40Z  fix: the process finding waits for the finalized stored copy
+      8196f89  2026-12-27T19:34:19Z  fix: hold back the player route and actor memory until lineups.json exists
+      f422cc9  2026-12-27T19:30:26Z  fix: the process finding says what fired, and keeps the xG line's direction
+      7b187a8  2026-12-27T19:29:31Z  fix: the R2 prefix map takes the archive's competition labels
+      ea00a88  2026-12-27T19:28:55Z  fix: the process finding reads a shot's real side and goal kind
+      e569e54  2026-12-27T19:24:34Z  Merge antigravity/gio-journalism-pass2 (r2 depth, team callbacks, writer context)
+      87c3310  2026-12-27T06:23:35Z  feat: gio archive journalism pass 2 (r2 depth, team callbacks, writer context)
+
+COVERAGE: compares HEAD against the last SUCCESSFUL deploy run's head_sha
+over 3 declared path(s), reading those paths from deploy.yml rather
+than restating them. It does NOT verify the running worker matches that SHA —
+no build stamp exists to check — only that every deploy-triggering commit has
+been through a successful run.
+
+FAIL: 7 commit(s) touch a deploy path and no successful deploy has built them.
+      Oldest is 16.8h old. A red deploy followed by a docs-only fix leaves
+      exactly this state and nothing else reports it: the failed run scrolls
+      away, the fix commit runs no workflows, and git log looks finished.
+      Re-run deploy.yml at HEAD (it accepts workflow_dispatch).
