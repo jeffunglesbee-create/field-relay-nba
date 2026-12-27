@@ -26,7 +26,7 @@ const src = Object.fromEntries(Object.entries(FILES).map(([k, f]) => [k, fs.read
 
 const PHRASE = `const QUARTER_PHRASE = /\\b(?:through|after)\\s+(?:the\\s+)?(?:first\\s+)?(one|two|three|four|five|six|[1-6])\\s+quarters\\b/gi;`;
 const CLAUSE = `const CLAUSE_BREAK = /[;—–]|(?:,|\\s)\\s*(?:as|while|but|though|although|despite|whereas|before|which|who|with|and)\\b/i;`;
-const RCLAIM = `const RECORD_CLAIM = /\\b(?:improv(?:ed|es|ing)|fell|falls|falling|dropp(?:ed|ing)|drops|moved|moves|moving|slipp(?:ed|ing)|slips)\\s+(?:its\\s+|their\\s+)?(?:(?:home|road|overall|season)\\s+)?(?:record\\s+)?to\\s+(\\d{1,2}-\\d{1,2}(?:-\\d{1,2})?)\\b/gi;`;
+const RCLAIM = `const RECORD_CLAIM = /\\b(?:improv(?:e|ed|es|ing)|fell|fall|falls|falling|dropp(?:ed|ing)|drop|drops|moved|move|moves|moving|slipp(?:ed|ing)|slip|slips)\\s+(?:its\\s+|their\\s+)?(?:(?:home|road|overall|season)\\s+)?(?:record\\s+)?to\\s+(\\d{1,2}-\\d{1,2}(?:-\\d{1,2})?)\\b/gi;`;
 const OTHERW = `const OTHER_WINDOW = /\\b(?:series|(?:last|past|previous|prior)\\s+(?:\\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty)|straight|in a row|streak|head-to-head|meetings?)\\b/i;`;
 const SKIP = `if (RECORD_AFTER.test(after) || RECORD_BEFORE.test(before)) continue;`;
 const OK = `return (x === away && y === home) || (x === home && y === away);`;
@@ -109,8 +109,8 @@ const MUTANTS = [
   M('q', 'the record rule leaks into the live (A1) path (it reads final recaps only)', `const claimCtx = parsePromptContext(prompt);`, `const claimCtx = parsePromptContext(prompt); recordClaimHits(text, claimCtx);`),
   M('q', 'the scoring reads the quarter claim (the scoring era is unchanged)', `export async function scoreProse(text, opts = {}) {`, `export async function scoreProse(text, opts = {}) { judgeQuarterClaims(text, null);`),
   // ── the record rule (staged) ──
-  M('q', '"fell to" is no longer a record claim', RCLAIM, RCLAIM.replace('|fell|falls|falling|', '|')),
-  M('q', '"improved to" is no longer a record claim', RCLAIM, RCLAIM.replace('improv(?:ed|es|ing)|', '')),
+  M('q', '"fell to" is no longer a record claim', RCLAIM, RCLAIM.replace('|fell|fall|falls|falling|', '|')),
+  M('q', '"improved to" is no longer a record claim', RCLAIM, RCLAIM.replace('improv(?:e|ed|es|ing)|', '')),
   M('q', '"improved its home record to" loses its qualifier', RCLAIM, RCLAIM.replace('(?:(?:home|road|overall|season)\\s+)?', '')),
   M('q', 'a series, last-N or streak record is read', OTHERW, `const OTHER_WINDOW = /\\b(?:zzz-never)\\b/i;`),
   M('q', 'a last-N record written in number words is read', OTHERW, OTHERW.replace('\\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty', '\\d+')),
