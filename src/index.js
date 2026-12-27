@@ -10370,8 +10370,8 @@ async function handleJournalismCycle(env, opts = {}) {
               series ? `Series: ${series}.` : '',
               `Status: ${comp.status?.type?.description || 'Scheduled'}. Broadcast: ${broadcast}.`,
               `Game data: ${gameLine}`,
-              _shotLine,
               _cronDebriefBlock,
+              _shotLine,
               '',
               isPlayoff
                 ? 'Rules: 50-70 words. Lead with the series stakes. Tactical focus — what decides this game.'
