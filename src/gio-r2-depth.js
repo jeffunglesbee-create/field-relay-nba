@@ -373,16 +373,23 @@ export function analyzeSoccerProcessFromR2({ game, statsBody, fetchedAt }) {
     return { status: 'not_applicable', why: 'no archived R2 shotmap for this match' };
   }
 
-  const shots = statsBody.shotmap.filter(
-    (s) => s && norm(s.goal_type) !== 'owngoal' && norm(s.situation) !== 'shootout'
-  );
+  // The shot's fields, read from 2,305 real shots of 80 finished matches (2026-12-27, outbox/gio-shot-side-orientation-probe-2026-12-27.out):
+  // `home` is the side (a boolean on every shot) and `gtype` is the goal kind (`regular`, `penalty`, `own`; present on goals only).
+  // An own goal is credited to the beneficiary's side, so it is not a chance that side created and is left out of the volume.
+  const shots = statsBody.shotmap.filter((s) => s && norm(s.gtype) !== 'own');
   if (shots.length < PROCESS_MIN_SHOTS) {
     return { status: 'insufficient', have: shots.length, need: PROCESS_MIN_SHOTS };
+  }
+  // A shot with no boolean side is not counted for either team. Counting it for the away side is how an earlier reading of the
+  // wrong field name (`is_home`) put all 23 shots of a real match on one team.
+  const unsided = shots.filter((s) => typeof s.home !== 'boolean').length;
+  if (unsided > 0) {
+    return { status: 'unavailable', reason: `${unsided} of ${shots.length} shots carry no side (home is not true or false)` };
   }
 
   let homeShots = 0, awayShots = 0, homeXg = 0, awayXg = 0, xgCount = 0;
   for (const s of shots) {
-    const isHome = s.is_home === true;
+    const isHome = s.home === true;
     if (isHome) homeShots++; else awayShots++;
     const xg = finite(s.xg);
     if (xg !== null) {
@@ -434,7 +441,7 @@ export function analyzeSoccerProcessFromR2({ game, statsBody, fetchedAt }) {
       { explanation: 'game-state effects after taking an early lead', status: 'untested', evidence: null },
     ],
     asOf,
-    limits: [`Measured across ${shots.length} non-own-goal, non-shootout shots in the archived R2 shotmap.`],
+    limits: [`Measured across ${shots.length} non-own-goal shots in the archived R2 shotmap. A penalty shootout, if a shotmap carries one, is not told apart (none was seen in the 80 matches read).`],
   };
 }
 

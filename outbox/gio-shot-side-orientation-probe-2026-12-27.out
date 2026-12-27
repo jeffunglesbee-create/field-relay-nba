@@ -1,0 +1,8 @@
+checked 80 of 80 sampled matches (10 newest finalized per league, 8 leagues); 2305 shots
+shot side: `home` on 2305 of 2305 shots, `is_home` on 0
+goal-type shots grouped by `home` equal the final score in 80 of 80 matches (swapped 0, other 0)
+shot keys: {"gm":2305,"xg":2305,"gml":2305,"min":2305,"pos":2305,"sit":2305,"body":2305,"home":2305,"type":2305,"xgot":2305,"added":193,"gtype":243,"player_id":2305,"xg_estimated":2305,"block":1398}
+gtype values (goals only): {"regular":217,"penalty":19,"own":7} | sit values: {"assisted":1187,"corner":391,"fast-break":180,"set-piece":115,"throw-in-set-piece":59,"regular":304,"free-kick":47,"penalty":22} | shots with an estimated xG: 7
+incidents: period texts {"FT|live=false":79,"HT|live=false":80,"Second half|live=true":1}; 79 of 80 carry FT with is_live false
+pass 2 trigger on these 63 decided matches: flagged 11 (xG gap 3, shot share only 8; of the share-only ones the winner was AHEAD on xG in 3)
+RESULT PASS: the shot side is `home`, and it agrees with the final score in every sampled match

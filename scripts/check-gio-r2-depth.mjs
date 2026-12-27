@@ -178,9 +178,10 @@ check('P4', 'analyzePlayerRun refuses fewer than 5 appearances and produces nimb
 
 check('P5', 'analyzeSoccerProcessFromR2 flags win against xG/shot balance as inferred with open alternatives', () => {
   const game = { id: 'epl_1', date: '2026-12-21', home: 'Chelsea', away: 'Aston Villa', home_score: 0, away_score: 2, finalized_at: '2026-12-21 17:00:00' };
+  // The shot's real keys (2,305 shots of 80 finished matches, 2026-12-27): `home` (boolean), `xg`, `type`, and `gtype` on goals only.
   const shotmap = [
-    ...Array.from({ length: 10 }, () => ({ is_home: true, xg: 0.22, situation: 'open_play', goal_type: null })),
-    ...Array.from({ length: 4 }, () => ({ is_home: false, xg: 0.15, situation: 'open_play', goal_type: null })),
+    ...Array.from({ length: 10 }, () => ({ home: true, xg: 0.22, type: 'miss' })),
+    ...Array.from({ length: 4 }, () => ({ home: false, xg: 0.15, type: 'miss' })),
   ];
   const proc = analyzeSoccerProcessFromR2({ game, statsBody: { shotmap }, fetchedAt: ASSEMBLED });
   assert.equal(proc.status, 'found');
@@ -190,6 +191,45 @@ check('P5', 'analyzeSoccerProcessFromR2 flags win against xG/shot balance as inf
 
   const tooFew = analyzeSoccerProcessFromR2({ game, statsBody: { shotmap: shotmap.slice(0, 6) }, fetchedAt: ASSEMBLED });
   assert.equal(tooFew.status, 'insufficient');
+});
+
+// The real captures: three finished matches' stats.json exactly as the bucket serves them, scores from the archive row.
+const PROCESS_CASES = JSON.parse(readFileSync(fileURLToPath(new URL('../outbox/fixture-bsd-process-cases-2026-12-27.json', import.meta.url)), 'utf8')).cases;
+const gameOf = (c, over = {}) => ({ id: c.d1_id, date: c.date, home: c.home, away: c.away, home_score: c.home_score, away_score: c.away_score, finalized_at: `${c.date} 20:00:00`, ...over });
+
+check('P5a', 'the process finding puts each real shot on the side its `home` flag names (real stats.json, exact figures)', () => {
+  // Schalke 2-1 Gladbach: Gladbach 22 shots / 2.25 xG, Schalke 12 / 1.28 (summed from the capture by an independent script).
+  const c = PROCESS_CASES.xg_gap;
+  const p = analyzeSoccerProcessFromR2({ game: gameOf(c), statsBody: c.stats, fetchedAt: ASSEMBLED });
+  assert.equal(p.status, 'found');
+  assert.equal(p.facts[0].statement, 'Gladbach out-created Schalke by 2.25 to 1.28 xG (22 shots to 12)');
+  // The same capture with the score reversed (Gladbach win): their 2.25 xG and 22 shots are the winner's, so nothing is against the run of play.
+  const reversed = analyzeSoccerProcessFromR2({ game: gameOf(c, { home_score: 1, away_score: 2 }), statsBody: c.stats, fetchedAt: ASSEMBLED });
+  assert.equal(reversed.status, 'nothing_notable');
+  // A real match the result agrees with.
+  const a = PROCESS_CASES.aligned;
+  assert.equal(analyzeSoccerProcessFromR2({ game: gameOf(a), statsBody: a.stats, fetchedAt: ASSEMBLED }).status, 'nothing_notable');
+});
+
+check('P5b', 'a shot with no boolean side is named, never counted for the away team', () => {
+  const c = PROCESS_CASES.xg_gap;
+  const noSide = { shotmap: c.stats.shotmap.map((s, i) => (i === 0 ? { ...s, home: undefined } : s)) };
+  const p = analyzeSoccerProcessFromR2({ game: gameOf(c), statsBody: noSide, fetchedAt: ASSEMBLED });
+  assert.equal(p.status, 'unavailable');
+  assert.match(p.reason, /1 of 34 shots carry no side/);
+  // The old field name does not make a side: a shotmap carrying only `is_home` is refused, not read as all-away.
+  const oldName = { shotmap: c.stats.shotmap.map(({ home, ...rest }) => ({ ...rest, is_home: home })) };
+  assert.equal(analyzeSoccerProcessFromR2({ game: gameOf(c), statsBody: oldName, fetchedAt: ASSEMBLED }).status, 'unavailable');
+});
+
+check('P5c', 'own goals (gtype "own") are left out of the shot volume', () => {
+  const shots = [
+    ...Array.from({ length: 9 }, () => ({ home: true, xg: 0.1, type: 'miss' })),
+    ...Array.from({ length: 3 }, () => ({ home: false, xg: 0.9, type: 'goal', gtype: 'own' })),
+  ];
+  const p = analyzeSoccerProcessFromR2({ game: { id: 'x', date: '2026-12-27', home: 'A', away: 'B', home_score: 0, away_score: 1 }, statsBody: { shotmap: shots }, fetchedAt: ASSEMBLED });
+  assert.equal(p.status, 'insufficient');
+  assert.equal(p.have, 9);
 });
 
 check('P6', 'computeR2FaultLines flags recurring early concessions and tests tonight against the pattern', () => {
@@ -378,6 +418,9 @@ const MUTATIONS = [
   ['M3 own goal counted as player goal', "finite(e?.player_id) === pid && norm(e?.goal_type) !== 'owngoal'", 'finite(e?.player_id) === pid'],
   ['M4 process check marked measured instead of inferred', "claimKind: 'inferred',\n    statement: `${winner} took the points", "claimKind: 'measured',\n    statement: `${winner} took the points"],
   ['M5 process min shots lowered to 1', 'const PROCESS_MIN_SHOTS = 10;', 'const PROCESS_MIN_SHOTS = 1;'],
+  ['M6 shot side read from the retired is_home name', 'const isHome = s.home === true;', 'const isHome = s.is_home === true;'],
+  ['M7 own goals filtered by a field the shot does not carry', "norm(s.gtype) !== 'own'", "norm(s.goal_type) !== 'owngoal'"],
+  ['M8 shots with no boolean side counted instead of named', 'if (unsided > 0) {', 'if (false) {'],
 ];
 
 const src = readFileSync(R2_SRC, 'utf8');
