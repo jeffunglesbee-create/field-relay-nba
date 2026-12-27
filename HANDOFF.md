@@ -1,5 +1,17 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-27 (owner: "Build slate fix") — the NHL slate (`GET /v2/games?sport=nhl`) carries ESPN's event id; deployed, probed live; the laboratory half is open
+
+**HEAD:** `ae47baed` → `67e1b557` · **Branch:** main (feat `62488445`, fix `b120cfe0`; deploy run 52124114208 green, 231 of 231 steps; `jubilant-bassoon` `fd9982f2` carries the CONTRACTS.md mirror; the first deploy, run 52117990888, failed at one gate step and deployed nothing)
+
+**Session doc:** outbox/cc-session-2026-12-27-nhl-slate-espn-event-id.md
+
+- **Built:** each NHL slate game with a verified archive twin carries `espnEventId` (a 9-digit string); a game without one has NO key; the NHL's own id is never served as ESPN's; the envelope gains `espnIdLookup`; an archive failure serves the slate without ids and says so. `scripts/check-nhl-slate-espn-id.mjs` (real worker, ESPN's own scoreboard as the independent reading, 17 red on the old source, 13 of 13 mutants) in `deploy.yml` and `guards.yml`.
+- **Done-condition probe, live, 2026-12-27 15:28Z:** `matched 43 of 50 games`, each equal to ESPN's own event id and to exactly one ESPN-keyed archive row, the 7 of 2026-12-28 without a key (no archive row yet), controls firing, PASS (`outbox/nhl-slate-espn-id-live-probe-2026-12-27.out`). Not observed: an NHL game in play; a playoff game (not read by the lookup).
+- **Two behaviour changes in the relay, read from source and not observed:** Phase 9 `field_pick` now gives NHL archive candidates a start time and live period and scores; the closing-odds capture matches an NHL game by id where it has one. Watch NHL's pick.
+- **Consumers:** field-tonight's page, driven live against the relay's own body, reads the same and joins by id (a swap of two ids moves the scores); no `field-tonight` source, probe or mutation entry assumes an id-less NHL slate; `jubilant-bassoon` ignores the key. No code in field-laboratory, field-tonight or jubilant-bassoon was changed.
+- **Open, owner's call:** the laboratory half of `docs/CC-CMD-2026-11-22-nhl-feed-espn-event-id.md`: the name join cannot be deleted, it is AFLW's only join; retiring its NHL role touches lab and tonight `LiveFeed.fs`, about ten suite rows and a mutation entry. A second unexplained 120 s CI stall (the retired-model-id mutation harness) is recorded in the session doc.
+
 ## SESSION CLOSE-OUT — 2026-12-27 (owner: "go with claude's best recommendations", on antigravity's 2026-12-26 build) — `GET /v2/gio/journalism` (`field.gio.journalism.v1`) read, corrected on real archive rows and landed; deploy and live probe recorded in the session doc
 
 **HEAD:** `7a9f5796` → `94fbfdaf` · **Branch:** main (landed: `935ec05a`; deploy run 52066595932 attempt 2 green; live probe PASS 8 of 8 final NBA games of 2026-12-26)
@@ -9,7 +21,7 @@
 - **Built (author, 2026-12-26):** `src/gio-journalism.js` (archive outlier, rematch memory, expectation against delivery, team beat notebook, one lead angle, three-numeral budget, a receipt on every clause), the route in `src/index.js`, `scripts/check-gio-journalism.mjs`.
 - **Changed here, from the live archive (2026-12-27):** a finality guard (a row without `finalized_at` is a 404; 290 of 7,468 scored rows have none), archive stamps marked UTC before they reach `asOf`, two sentences that were wrong on real rows ("pulling away" for a side still losing; "Wizards's"). The check is now 12 rows and 8 mutants, and runs in `deploy.yml` and `guards.yml`.
 - **Contract:** `CONTRACTS.md` "GET /v2/gio/journalism" (Rule 65); the `jubilant-bassoon` copy follows byte-identical.
-- **NHL:** the NHL slate carries no `espnEventId` (0 of 11, NBA 8 of 8), but tonight takes its id from the archive row (`/context/date`, `espn_event_id`), which every NHL row has, so it does ask for NHL games and the route answers (38 of 38 NHL finals of 2026-12-20 to 12-26, `outbox/gio-journalism-nhl-coverage-2026-12-27.out`; the deployed page driven for 2 NHL finals and drew the brief). An earlier version of this line said tonight never asks for an NHL game; that was wrong. The slate gap stays open for slate consumers, in `docs/CC-CMD-2026-11-22-nhl-feed-espn-event-id.md`.
+- **NHL (superseded the same day: the slate now carries the id, see the entry above):** the NHL slate carried no `espnEventId` (0 of 11, NBA 8 of 8), but tonight takes its id from the archive row (`/context/date`, `espn_event_id`), which every NHL row has, so it does ask for NHL games and the route answers (38 of 38 NHL finals of 2026-12-20 to 12-26, `outbox/gio-journalism-nhl-coverage-2026-12-27.out`; the deployed page driven for 2 NHL finals and drew the brief). An earlier version of this line said tonight never asks for an NHL game; that was wrong. The slate gap stays open for slate consumers, in `docs/CC-CMD-2026-11-22-nhl-feed-espn-event-id.md`.
 - **Open, owner's call:** which angle leads when a thread and a market upset both exist (the example I first cited does not show it on live data); whether `formatEditorialPromptPacket` is wired into the live brief writer (not built). Both in the session doc.
 
 ## SESSION — 2026-12-26 (owner: "cover nhl, nfl, and college football too") — drama runner reads all three; NOT PUSHED when written
