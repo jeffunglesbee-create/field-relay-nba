@@ -1,0 +1,8 @@
+checked 40 of 40 sampled matches (5 newest finalized per league, 8 leagues)
+lineup_status confirmed on 40, x-lineup-fill served on 40; updated_at by day: {"2026-12-26":30,"2026-12-27":10}
+player lines unreadable: 2; matches where every conservation check holds exactly: 37 of 40; matches with a named BSD id gap: 3; unexplained: 0
+BSD id gaps:
+  eflchamp/214241: N. Boot is on the sheet with id null [cameOn 9/9, goals 3/3]
+  laliga/215680: substitution at 87': incoming  (id null) is not on the sheet by id [cameOn 10/11, goals 3/3]
+  laliga/215687: A. L. Molina is on the sheet with id null; substitution at 90': incoming A. L. Molina (id 244974) is not on the sheet by id [cameOn 9/10, goals 4/4]
+RESULT PASS: 40 of 40 sampled BSD lineups agree with their match's incidents (3 of them with a named id gap on BSD's side)

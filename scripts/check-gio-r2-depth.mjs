@@ -97,6 +97,23 @@ check('P1b', 'every competition label the archive stores resolves to the prefix 
   for (const [label, prefix] of Object.entries(measured)) assert.equal(bsdR2PrefixForSport(label), prefix, label);
 });
 
+// One finished match exactly as served on 2026-12-27: Coventry 1-3 Chelsea, BSD 209696: R2 stats.json + incidents.json, and BSD's lineups document.
+const REAL_MATCH = JSON.parse(readFileSync(fileURLToPath(new URL('../outbox/fixture-bsd-epl-209696-2026-12-27.json', import.meta.url)), 'utf8'));
+
+check('P2b', 'parsePlayerMatchLine on a REAL lineups document and its real incidents conserves players, substitutions, goals and minutes', () => {
+  const { lineups, incidents } = REAL_MATCH;
+  const sheet = ['home', 'away'].flatMap((s) => [...lineups.lineups[s].players, ...lineups.lineups[s].substitutes]);
+  assert.equal(sheet.length, 40);
+  const lines = sheet.map((p) => parsePlayerMatchLine({ day: '2026-12-27', playerId: p.id, lineups, incidents, fetchedAt: ASSEMBLED }));
+  assert.ok(lines.every((r) => r.ok), 'every one of the 40 listed players parses');
+  const parts = {};
+  for (const { line } of lines) parts[line.part] = (parts[line.part] || 0) + 1;
+  assert.deepEqual(parts, { started: 22, came_on: 9, unused: 9 });
+  assert.equal(incidents.incidents.filter((e) => e.type === 'substitution').length, 9, 'as many substitutions as came-on players');
+  assert.equal(lines.reduce((a, { line }) => a + line.goals, 0), incidents.incidents.filter((e) => e.type === 'goal' && String(e.goal_type).toLowerCase() !== 'owngoal').length);
+  assert.equal(lines.reduce((a, { line }) => a + line.minutes, 0), 1980, 'minutes sum to 22 x 90 when no one is sent off');
+});
+
 check('P2', 'parsePlayerMatchLine refuses unconfirmed sheets and records without full time', () => {
   const unconf = parsePlayerMatchLine({
     day: '2026-12-01',
@@ -291,9 +308,9 @@ check('P7', 'selectKeyActorIdsFromIncidents prioritizes dismissals then non-own-
   const inc = mkIncidents({
     ft: true,
     events: [
-      { type: 'goal', minute: 12, player_id: 10, player_name: 'O. Watkins', is_home: false, goal_type: 'regular' },
-      { type: 'goal', minute: 30, player_id: 99, player_name: 'Own', is_home: false, goal_type: 'owngoal' },
-      { type: 'card', minute: 58, player_id: 528, player_name: 'J. Gomes', is_home: false, card_type: 'yellowred' },
+      { type: 'goal', minute: 12, player_id: 10, player: 'O. Watkins', is_home: false, goal_type: 'regular' },
+      { type: 'goal', minute: 30, player_id: 99, player: 'Own', is_home: false, goal_type: 'ownGoal' },
+      { type: 'card', minute: 58, player_id: 528, player: 'J. Gomes', is_home: false, card_type: 'yellowred' },
     ],
   });
   const actors = selectKeyActorIdsFromIncidents(inc, 2);
@@ -301,6 +318,14 @@ check('P7', 'selectKeyActorIdsFromIncidents prioritizes dismissals then non-own-
   assert.equal(actors[0].playerId, 528);
   assert.equal(actors[0].reason, 'dismissal');
   assert.equal(actors[1].playerId, 10);
+  // The real incident names a player by `player` (not `player_name`), and an own goal is spelled `ownGoal` there.
+  assert.equal(actors[0].playerName, 'J. Gomes');
+  assert.equal(actors[1].playerName, 'O. Watkins');
+  const real = REAL_MATCH.incidents;
+  const realActors = selectKeyActorIdsFromIncidents(real, 2);
+  const firstGoal = real.incidents.find((e) => e.type === 'goal');
+  assert.equal(realActors[0].playerId, firstGoal.player_id);
+  assert.equal(realActors[0].playerName, firstGoal.player);
 });
 
 check('P8', 'computeTeamBriefCallbacks pulls non-rematch prior team briefs dated by that game and skips live briefs', () => {
@@ -457,6 +482,8 @@ const MUTATIONS = [
   ['M11 every finding claims the better of the chances', 'statement: xgTrigger\n', 'statement: true\n'],
   ['M12 the xG line always says the loser out-created the winner', 'statement: xgGap > 0\n', 'statement: true\n'],
   ['M13 estimated xG is not disclosed', '...(estimated > 0 ?', '...(false ?'],
+  ['M14 a substitute is never found coming on', 'finite(e?.player_in_id) === pid);', 'finite(e?.player_id) === pid);'],
+  ['M15 key actors named by the retired player_name field', "add(e.player_id, e.player, e.is_home, 'goal');", "add(e.player_id, e.player_name, e.is_home, 'goal');"],
   ['M9 the La Liga label is not mapped', "    'la liga': 'laliga',\n", ''],
   ['M10 the unmeasured conference qualifying label is mapped to a guess', "    'uefa europa conference league': 'conference',\n", "    'uefa europa conference league': 'conference',\n    'uefa europa conference league qualifying': 'conference',\n"],
 ];

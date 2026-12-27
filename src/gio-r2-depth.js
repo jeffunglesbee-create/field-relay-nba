@@ -10,6 +10,21 @@
  *   - Recent change detection compares the last 5 appearances against earlier ones (minutes >= 20, bookings >= 30 pts).
  *   - Process vs. scoreboard flags sharp xG / shot-share divergence from the final result as `inferred` with finishing/goalkeeping
  *     variance named as an open `alternative`.
+ *
+ * SERVED (read from the bucket, verified on real captures 2026-12-27): `bsdR2PrefixForSport`, `analyzeSoccerProcessFromR2` (stats.json),
+ * `computeR2FaultLines` (incidents.json), `loadSoccerR2Enrichment`, called by `GET /v2/gio/journalism`.
+ *
+ * STAGED (Rule 63/74, held back 2026-12-27, no caller in the Worker): `parsePlayerMatchLine`, `analyzePlayerRun`, `loadPlayerRunFromArchive`,
+ *   `selectKeyActorIdsFromIncidents`, `handleV2GioPlayerRoute` (`GET /v2/gio/player`, unrouted) and the `actorMemory` field (served as `[]`).
+ *   What blocks them: they read `bsd/<prefix>/<bsd_event_id>/lineups.json`, and the bucket holds none (0 of 1,783 matches listed on 2026-12-27; no code in
+ *     the Worker writes one: `git grep lineups.json` finds only this module and its check).
+ *   What unblocks them: a writer for that object, specified in docs/CC-CMD-2026-12-27-bsd-lineups-capture.md, and its backfill.
+ *   What was verified without it: on a real lineup document from BSD plus the match's real incidents, `parsePlayerMatchLine` parsed 40 of 40 players, found 9
+ *     came-on players for 9 substitution incidents and 4 goals for 4 goal incidents, and its minutes summed to 1980 = 22 x 90
+ *     (scripts/check-gio-r2-depth.mjs row P2b); across 40 finished matches 37 conserve exactly and 3 have a named null id on BSD's side
+ *     (outbox/gio-lineups-vs-incidents-probe-2026-12-27.out).
+ *   Verify when unblocked: GET /v2/gio/player?sport=EPL&team=Chelsea&playerId=<id> answers `found` with `counts.appearances` >= 5, and a final game's
+ *     `actorMemory` on /v2/gio/journalism is non-empty.
  */
 
 const PLAYER_MIN_APPEARANCES = 5;
@@ -535,12 +550,12 @@ export function selectKeyActorIdsFromIncidents(incidentsBody, maxActors = 2) {
   };
   for (const e of list) {
     if (norm(e?.type) === 'card' && ['red', 'yellowred'].includes(norm(e?.card_type))) {
-      add(e.player_id, e.player_name, e.is_home, 'dismissal');
+      add(e.player_id, e.player, e.is_home, 'dismissal');
     }
   }
   for (const e of list) {
     if (norm(e?.type) === 'goal' && norm(e?.goal_type) !== 'owngoal') {
-      add(e.player_id, e.player_name, e.is_home, 'goal');
+      add(e.player_id, e.player, e.is_home, 'goal');
     }
   }
   return picked;
@@ -633,35 +648,11 @@ export async function loadSoccerR2Enrichment({ db, bucket, game, peers, assemble
     fetchedAt: statsObj?.uploadedAt || game.finalized_at || assembledAt,
   });
 
-  // Actor memory for up to 2 key players (red card / goals) from tonight's incidents
-  const keyActors = selectKeyActorIdsFromIncidents(incObj?.body ?? null, 2);
+  // Actor memory is STAGED (held back 2026-12-27): it needs each player's earlier archived matches read WITH their lineups, and no
+  // `bsd/<prefix>/<bsd_event_id>/lineups.json` exists in the bucket (0 of 1,783 matches listed; nothing in the Worker writes one). The code that would
+  // fill it is kept below (`selectKeyActorIdsFromIncidents`, `loadPlayerRunFromArchive`) and was verified on a real lineup document: see the STAGED
+  // block at the top of this file for what unblocks it. Until then the field is an empty array, which `field.gio.journalism.v1` documents.
   const actorMemory = [];
-  if (db && keyActors.length > 0) {
-    for (const actor of keyActors) {
-      const teamName = actor.isHome ? game.home : game.away;
-      const run = await loadPlayerRunFromArchive({
-        db,
-        bucket,
-        sport: game.sport,
-        league: game.league,
-        teamName,
-        playerId: actor.playerId,
-        playerName: actor.playerName,
-        assembledAt,
-      });
-      if (run.status === 'found') {
-        actorMemory.push({
-          playerId: run.playerId,
-          playerName: run.playerName,
-          team: run.team,
-          trigger: actor.reason,
-          window: run.window.label,
-          text: run.brief.text,
-          clauses: run.brief.clauses,
-        });
-      }
-    }
-  }
 
   // R2 discipline / early-concession fault lines for home & away (up to 8 prior archived BSD matches each)
   const r2Threads = [];
