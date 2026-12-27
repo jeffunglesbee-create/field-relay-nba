@@ -1,5 +1,14 @@
 # FIELD Relay — HANDOFF
 
+## SESSION — 2026-12-26 (owner: "Write the code for all three, the click for claim, the archived backed items and the nimble and well spoken Items, please") — `GET /v2/gio/journalism` (`field.gio.journalism.v1`) built across relay, lab and tonight; LOCAL ONLY, NOT COMMITTED OR PUSHED
+
+**Session doc:** outbox/cc-session-2026-12-26-gio-archive-journalism-click-for-claim.md
+
+- **Built:** `src/gio-journalism.js` (archive outliers, rematch memory + prior `briefs` callback, expectation vs. delivery, team beat notebooks, story shapes, numeral budget, click-for-claim clause receipts, `formatEditorialPromptPacket`), wired at `GET /v2/gio/journalism` in `src/index.js`; `scripts/check-gio-journalism.mjs`. Companion F# modules + click-for-claim Dossier UI built locally in `field-laboratory` and `field-tonight`.
+- **Verified locally:** `check-gio-journalism` 10/10, `--mutate` 4/4 caught, `check-gio-v1` 230/230 PASS; `field-laboratory` 674/674 + `check:unused` + `check:prose`; `field-tonight` 1513/1513 + `check-scaffold` + `proof-fs0025`.
+- **Status:** LOCAL ONLY (unstaged on `main` across all three repos).
+- **Open before deploy:** document `field.gio.journalism.v1` in `CONTRACTS.md` (Rule 65), add NHL twin fallback via `gio-identity.js`, run relay gate sweep, deploy relay before enabling live `field-tonight` reads, and optionally wire `formatEditorialPromptPacket` into the live recap prompt builder.
+
 ## SESSION — 2026-12-26 (owner: "cover nhl, nfl, and college football too") — drama runner reads all three; NOT PUSHED when written
 
 **Session doc:** outbox/cc-session-2026-12-26-drama-nhl-nfl-cfb.md
