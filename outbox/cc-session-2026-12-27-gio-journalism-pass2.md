@@ -1,6 +1,8 @@
 # Session handoff 2026-12-27: GIO Journalism Pass 2 — R2 depth, team callbacks, and ADR-002-safe writer wiring
 
 Owner ask: "write pass 2 if not done already."
+
+**Landed 2026-12-27 with fixes: see `outbox/cc-session-2026-12-27-gio-journalism-pass2-landing.md`.** That document records six defects found by running this branch on real captures, what was held back (the player route and actor memory), and closes the first two items of "Not verified" below (the CONTRACTS.md sync and the CI wiring). Figures below are this branch's own, before those fixes.
 Branch: `antigravity/gio-journalism-pass2` on top of `origin/main` (`935ec05`).
 
 ## Built

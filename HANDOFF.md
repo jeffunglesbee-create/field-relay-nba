@@ -1,5 +1,15 @@
 # FIELD Relay — HANDOFF
 
+## SESSION — 2026-12-27 (owner: "Land with fixes, let's reconcile everything and propose how to write lineups.json") — GIO journalism pass 2 lands with six fixes found on real captures; the player route is held; `lineups.json` is proposed
+
+**Session doc:** outbox/cc-session-2026-12-27-gio-journalism-pass2-landing.md
+
+- **Built:** pass 2 merged (`analyses.process`, `teamCallbacks`, `actorMemory`, the `gio_archive_editorial` context block), then fixed against stored matches: the shot's side is `home` (it read `is_home`, so all 23 shots of a real EPL match fell to the away side), own goals are `gtype`, the R2 prefix map takes the archive's competition labels (it reached 3 of 14), the finding says what fired and keeps the xG direction, and it waits for the finalized stored copy.
+- **Held back, STAGED:** `GET /v2/gio/player` is unrouted and `actorMemory` is `[]`, because the bucket holds no `lineups.json` (0 of 1,783 stored matches).
+- **Check:** `scripts/check-gio-r2-depth.mjs` (16 sync + 3 async rows on real captures, 18 mutants) runs in `deploy.yml` and `guards.yml`. `CONTRACTS.md` is mirrored in jubilant-bassoon (`6930015c`).
+- **Proposed, owner's call:** `docs/CC-CMD-2026-12-27-bsd-lineups-capture.md` stores BSD's confirmed lineup beside each match's stats from the hourly finalize pass, at about 3 calls a match forward and 40 an hour for a 1,783-match backlog (about 45 hours).
+- **Not measured:** the cost per game of `gio_archive_editorial` in the 15-minute journalism cycle; the post-deploy probe records it.
+
 ## SESSION — 2026-12-27 (owner: "Yes, build then push") — the recap writers are given the shot figures, named by sport
 
 **Session doc:** outbox/cc-session-2026-12-27-shot-figures.md
