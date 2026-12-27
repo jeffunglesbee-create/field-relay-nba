@@ -12,6 +12,7 @@ import { stampKickoff, kickoffMark } from './odds-kickoff.js';
 import { supersededScheduledRows } from './tennis-draw-twins.js';
 import { forwardBsdFields } from './bsd-fields.js';
 import { buildGameLine, buildGameLineParts, computeLiveGameHash } from './game-line.js';
+import { restoreStoredRecap } from './stored-recap.js';
 import { writeFigureWindowRecord, readFigureWindowRecords } from './figure-window.js';
 import { writePromptRecord, readPromptRecords } from './prompt-record.js';
 import { writeLiveCheckRecord, readLiveCheckRecords } from './live-refusal.js';
@@ -5596,6 +5597,8 @@ async function handleV2Games(url, env, ctx, request = null) {
                             // game's day, which the consumer binds to the briefs row in place of the UTC day of the enqueue.
                             const _nhlGameDay = fieldDayOfInstant(g.start);
                             if (_nhlGameDay === null) console.warn(`[GAME-DAY] NHL final ${g.id}: no readable start, the brief row will carry the UTC day of the enqueue`);
+                            // The card copy has expired, but the recap row was written from this same prompt: put it back, ask for nothing.
+                            if (await restoreStoredRecap(env, { briefId: `game_recap_nhl_${g.id}`, kvKey, gameHash: computeGameHash(prompt), sport: 'nhl', home, away })) continue;
                             try {
                                 await env.JOURNALISM_QUEUE.send({
                                     type:        'game-brief',
@@ -10203,6 +10206,16 @@ async function handleJournalismCycle(env, opts = {}) {
               }
             }
             const matchupNote = matchupNoteParts.length ? matchupNoteParts.join(', ') : null;
+
+            // A finished game whose card copy has expired: if its recap row was written from this same input, put the row
+            // back on the card and ask the writer for nothing (src/stored-recap.js).
+            if (!_unchangedGame && comp.status?.type?.completed) {
+              _unchangedGame = await restoreStoredRecap(env, {
+                briefId: `game_recap_${String(label).toLowerCase()}_${eventId}`,
+                kvKey: `brief:game:${eventId}`,
+                gameHash, sport: label, home: homeName, away: awayName,
+              });
+            }
 
             // Debrief context for final games — same proven pattern as completion-trigger
             // path (L13473). Archive failure must NEVER break journalism (Rule 5).
@@ -20484,7 +20497,7 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
             if (!raw) return new Response(JSON.stringify({brief:null}),{status:200,headers:{...CORS,'Content-Type':'application/json','Cache-Control':'public,max-age=60'}});
             const data = JSON.parse(raw);
             const age = Math.round((Date.now() - (data.generatedAt||0)) / 1000);
-            return new Response(raw, {status:200, headers:{...CORS,'Content-Type':'application/json','Cache-Control':`public,max-age=${Math.max(0,3600-age)}`,'X-Journalism-Age':`${age}s`,'X-Journalism-Sport':data.sport||''}});
+            return new Response(raw, {status:200, headers:{...CORS,'Content-Type':'application/json','Cache-Control':`public,max-age=${data.isFinal === true ? 3600 : Math.max(0,3600-age)}`,'X-Journalism-Age':`${age}s`,'X-Journalism-Sport':data.sport||''}});
         }
 
 // GET /journalism/game-lines

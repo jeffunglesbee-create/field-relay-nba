@@ -1,5 +1,13 @@
 # FIELD Relay — HANDOFF
 
+## SESSION — 2026-12-27 (owner: "fix the excess recap writing") — a finished game's recap is written once
+
+**Session doc:** outbox/cc-session-2026-12-27-recap-written-once.md
+
+- **Cause:** the card's copy lives one hour, and two writers asked for a new recap each time it expired (366 and 63 same-input rewrites since 2026-12-26).
+- **Built:** the stored row is put back on the card when its input hash matches (`src/stored-recap.js`); 27 assertions on the real worker, 13 of 13 breaks caught.
+- **STAGED:** production effect, until a full day after the deploy (measure in the session doc).
+
 ## SESSION — 2026-12-27 (owner "Yes") — the recap writer copied "3 shots" from its own instructions
 
 **Session doc:** outbox/cc-session-2026-12-27-shot-count-example.md

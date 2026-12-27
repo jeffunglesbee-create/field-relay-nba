@@ -1,0 +1,66 @@
+#!/usr/bin/env node
+// Mutation harness for scripts/check-stored-recap.mjs (CLAUDE.md Rule 90). Each mutant is a broken copy of src/ written to a
+// temp directory (the tracked files are never written) and run through the check with --src; it must turn the check red.
+// Every anchor must occur exactly once in its file and every mutant must differ from it; the unmodified copy must pass.
+//
+// SCOPE: restoreStoredRecap|RECAP_COPY_TTL_SECS
+// SCOPE-EXCLUDES: scripts/check-stored-recap.mjs
+//
+// NOT MUTATED, with the reason (equivalent mutants, not coverage):
+//   - `comp.status?.type?.completed` taken out of the cron's condition: a game still in play has no `game_recap_` row, so
+//     the lookup finds nothing and the answer is the same.
+//   - the `!env?.ARCHIVE_DB` / `!env?.FIELD_JOURNALISM` guards: without them the use throws inside the try and answers false.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const dir = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(dir, '..');
+const CHECK = path.join(dir, 'check-stored-recap.mjs');
+const SR = 'stored-recap.js', IX = 'index.js';
+const M = (file, name, anchor, replacement) => ({ file, name, anchor, replacement });
+
+const MUTANTS = [
+  M(SR, 'a different input is treated as the same (the hash is not compared)', 'row.context_hash !== gameHash || ', ''),
+  M(SR, 'a job with no hash matches a row with no hash', ' || !gameHash) return false;', ') return false;'),
+  M(SR, 'a row that is not a recap is copied', " AND brief_type = 'game_recap'", ''),
+  M(SR, 'an empty text is copied', ' || !row.brief_text) return false;', ') return false;'),
+  M(SR, 'the rewrite is skipped and nothing is put back on the card', 'await env.FIELD_JOURNALISM.put(kvKey, ', 'void (kvKey, '),
+  M(SR, 'the copy never expires', '{ expirationTtl: RECAP_COPY_TTL_SECS }', '{}'),
+  M(SR, 'the copy says the game is not over', 'isFinal: true,', 'isFinal: false,'),
+  M(SR, 'the copy claims the text was written now', 'generatedAt: Number.isFinite(written) ? written : null,', 'generatedAt: Date.now(),'),
+  M(SR, 'a failure is reported as a copy made, so nothing is asked for', "briefId, e.message);\n    return false;", "briefId, e.message);\n    return true;"),
+  M(IX, 'the cron loop never asks the stored row', 'if (!_unchangedGame && comp.status?.type?.completed) {\n              _unchangedGame = await restoreStoredRecap', 'if (false) {\n              _unchangedGame = await restoreStoredRecap'),
+  M(IX, 'the cron loop looks under an id nothing is stored under', 'briefId: `game_recap_${String(label).toLowerCase()}_${eventId}`,\n                kvKey', 'briefId: `game_recap_${label}_${eventId}`,\n                kvKey'),
+  M(IX, 'the NHL finals path never asks the stored row', 'if (await restoreStoredRecap(env, { briefId: `game_recap_nhl_', 'if (false && await restoreStoredRecap(env, { briefId: `game_recap_nhl_'),
+  M(IX, 'the card route lets an old finished recap be cached for nothing', 'data.isFinal === true ? 3600 : Math.max(0,3600-age)', 'Math.max(0,3600-age)'),
+];
+
+const TMP = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'mutate-stored-recap-')));
+process.on('exit', () => fs.rmSync(TMP, { recursive: true, force: true }));
+fs.writeFileSync(path.join(TMP, 'package.json'), '{"type":"module"}\n');
+const SRC = path.join(TMP, 'src');
+fs.cpSync(path.join(root, 'src'), SRC, { recursive: true });
+const run = () => spawnSync(process.execPath, ['--no-warnings', CHECK, '--src', SRC], { cwd: root, encoding: 'utf8', timeout: 120000 });
+
+let bad = 0, caught = 0;
+const clean = run();
+if (clean.status !== 0) { console.log(`positive control: the unmutated copy FAILED\n${clean.stdout}${clean.stderr}`.slice(0, 600)); process.exit(1); }
+console.log(`positive control: the unmutated copy passes (${clean.stdout.trim().split('\n').pop()})`);
+for (const mu of MUTANTS) {
+  const file = path.join(SRC, mu.file);
+  const original = fs.readFileSync(file, 'latin1');
+  const anchor = Buffer.from(mu.anchor, 'utf8').toString('latin1');
+  const n = original.split(anchor).length - 1;
+  if (n !== 1) { bad++; console.log(`ANCHOR ${mu.name}: occurs ${n} times`); continue; }
+  fs.writeFileSync(file, original.replace(anchor, () => Buffer.from(mu.replacement, 'utf8').toString('latin1')), 'latin1');
+  const r = run();
+  fs.writeFileSync(file, original, 'latin1');
+  if (r.status === 0) { bad++; console.log(`NOT CAUGHT ${mu.name}`); }
+  else if (r.error?.code === 'ETIMEDOUT') { bad++; console.log(`TIMED OUT ${mu.name}`); }
+  else caught++;
+}
+console.log(`${caught} of ${MUTANTS.length} mutants caught${bad ? `; ${bad} problem(s)` : ''}`);
+process.exit(bad ? 1 : 0);
