@@ -11,7 +11,7 @@
 // returns an acknowledgement, or a pure computation. That is a real answer, not
 // a gap, and the gate checks it stays true.
 
-export const ROUTE_PROVENANCE_GENERATED_AT = "2026-12-27T05:12:56.765Z";
+export const ROUTE_PROVENANCE_GENERATED_AT = "2026-12-27T13:40:49.942Z";
 export const ROUTE_PROVENANCE = {
   "/admin/archive/backfill-went-to-ot": { k: "trigger", s: "d1:ARCHIVE_DB" },
   "/admin/bsd-game-join": { k: "trigger", s: "d1:ARCHIVE_DB" },
@@ -171,7 +171,7 @@ export const ROUTE_PROVENANCE = {
   "/squiggle": { k: "proxy", s: "api.squiggle.com.au", p: 1 },
   "/stat/": { k: "upstream", s: "stat-job-watcher.jeffunglesbee.workers.dev", p: 1 },
   "/test/combined-generate-judge": { k: "upstream", s: "field-claude-proxy.jeffunglesbee.workers.dev" },
-  "/test/drama-score-cost": { k: "upstream", s: "aflapi.afl.com.au + api-web.nhle.com + d1:WC2026_DB + do:BRACKET_DO + do:GAME_DO + espn-primary-forced-failure.invalid + kv:FIELD_JOURNALISM + kv:JOURNALISM_QUEUE + r2:FIELD_DATA + site.api.espn.com + sports.bzzoiro.com" },
+  "/test/drama-score-cost": { k: "upstream", s: "aflapi.afl.com.au + api-web.nhle.com + d1:ARCHIVE_DB + d1:WC2026_DB + do:BRACKET_DO + do:GAME_DO + espn-primary-forced-failure.invalid + kv:FIELD_JOURNALISM + kv:JOURNALISM_QUEUE + r2:FIELD_DATA + site.api.espn.com + sports.bzzoiro.com" },
   "/test/gemini-judge": { k: "upstream", s: "field-claude-proxy.jeffunglesbee.workers.dev" },
   "/test/prefilter": { k: "computed", s: null },
   "/test/workers-ai-judge": { k: "computed", s: null },

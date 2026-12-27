@@ -1057,6 +1057,14 @@ jobs:
         if: always()
         run: node scripts/check-gio-journalism.mjs && node scripts/check-gio-journalism.mjs --mutate
 
+      # field-relay-nba docs/CC-CMD-2026-11-22-nhl-feed-espn-event-id.md: the NHL slate (GET /v2/games?sport=nhl) carries ESPN's event id, from the game's archive twin,
+      # and none on a game with no verified twin. scripts/check-nhl-slate-espn-id.mjs runs the real worker on 6 real dates (50 games, 45 real archive rows) and compares every
+      # id with ESPN's own scoreboard, an independent reading; --mutate breaks src/ 13 ways and each break must turn the check red. It runs in about 3 seconds.
+      # if: always() is required here (rule D1 of scripts/check-doc-checks-always-run.py).
+      - name: The NHL slate carries ESPN's event id from the archive twin, and the check can fail
+        if: always()
+        run: node scripts/check-nhl-slate-espn-id.mjs && node scripts/check-nhl-slate-espn-id.mjs --mutate
+
 
       # scripts/check-rss-proxy.mjs: /rss-proxy threw on every request from 2026-05-30 to 2026-12-23 (a `corsHeaders` nothing
       # declared) and no check called the route. It runs the whole Worker offline with a stubbed upstream; --mutate breaks the

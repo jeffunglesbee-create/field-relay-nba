@@ -972,9 +972,11 @@ export class AmbientDO {
     // that game is not bought.
     //
     // ESPN boards carry the event id, and (sport, date, espn_event_id) is
-    // unique. Other boards (NHLE, the NBA CDN, the MLB and WNBA secondaries)
-    // do not; there the archive's short names are matched to the board's full
-    // ones, the convention every other odds writer uses. Never by id substring:
+    // unique. The NHLE board carries it too since 2026-12-27 (the archive twin's,
+    // attached by handleV2Games), and has none on a game with no verified twin.
+    // Other boards (the NBA CDN, the MLB and WNBA secondaries) do not; there the
+    // archive's short names are matched to the board's full ones, the convention
+    // every other odds writer uses. Never by id substring:
     // that is how a Ligue 1 line reached an MLB row ('rangers' contains
     // 'angers') and the only October capture reached an MLS skeleton row.
     async _closingRowsFor(starts) {

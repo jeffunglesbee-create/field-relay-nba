@@ -4,6 +4,7 @@
 import { GameDO } from './game-do.js';
 import { handleV2GioRoute } from './gio-v1.js';
 import { handleV2GioJournalismRoute } from './gio-journalism.js';
+import { lookupNhlEspnIds } from './gio-identity.js';
 import { ARCHIVE_SPORT_TO_ODDS_KEY, archiveSportToOddsKey, cronSportLeagueToOddsKey } from './odds-sport-keys.js';
 import { readQuotaHeader } from './budget-helpers.js';
 import { oddsDigest, reachableCollisions as reachableOf } from './collision-reach.js';
@@ -5447,6 +5448,9 @@ async function handleV2Games(url, env, ctx, request = null) {
             const nhleData   = await nhleResp.json();
             const todayEntry = (nhleData.gamesByDate || []).find(e => e.date === date);
             const games      = (todayEntry?.games || []).map(adaptNhle);
+            // The NHL's board carries the NHL's own game id and no ESPN id, which every other sport's slate carries and the archive holds for the same game. It is attached here from the
+            // archive twin, one read for the date (src/gio-identity.js), and left off a game with no verified twin. A failed read serves the slate without ids and says so in `espnIdLookup`.
+            const _espnIdLookup = await lookupNhlEspnIds(env.ARCHIVE_DB, games, date);
 
             // ── NHL live win probability (Task 5) ─────────────────────────────
             // Fills the SAME g.winProb field the soccer path fills and the same
@@ -5620,7 +5624,7 @@ async function handleV2Games(url, env, ctx, request = null) {
             // ── end NHL brief pipeline NHLE ────────────────────────────────────
 
             return new Response(
-                JSON.stringify({ sport, date, games, count: games.length, source: 'nhle', ts: Date.now() }),
+                JSON.stringify({ sport, date, games, count: games.length, source: 'nhle', espnIdLookup: _espnIdLookup, ts: Date.now() }),
                 { headers: { ...CORS, 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=15' } }
             );
         } catch (e) {

@@ -65,3 +65,51 @@ export function resolveNhlTwins(game, date, rows) {
   const nhle = byId.length === 1 ? { status: 'resolved', row: byId[0] } : { status: byId.length === 0 ? 'none' : 'ambiguous', row: null };
   return { espn, nhle, contextRow: espn.row ?? nhle.row ?? null };
 }
+
+/**
+ * attachNhlEspnIds: give each NHL slate game the ESPN event id of its archive twin, so the slate carries what every other sport's slate carries.
+ *
+ * `games` are the objects adaptNhle built for THIS request, so they are changed in place. A game gets `espnEventId` (a string of digits, as every other sport's slate serves it) only when
+ * resolveNhlTwins says `resolved`: the same date, the slate's full name ending with the archive row's nickname for both clubs, and the start minute agreeing. Every other outcome (`none`,
+ * `ambiguous`, `start_mismatch`) leaves the key ABSENT, not null and not '' (docs/CC-CMD-2026-11-22-nhl-feed-espn-event-id.md: a game that cannot be matched carries no `espnEventId`). The NHL's own
+ * game id is never served as an ESPN id: the GameDO row holds it in `espn_event_id`, and resolveNhlTwins never lets that row be an ESPN twin.
+ *
+ * Returns { matched, byStatus } where byStatus counts each outcome, so a caller can say why a game has no id.
+ */
+export function attachNhlEspnIds(games, date, rows) {
+  const byStatus = {};
+  let matched = 0;
+  for (const g of games) {
+    const twins = resolveNhlTwins(g, date, rows);
+    byStatus[twins.espn.status] = (byStatus[twins.espn.status] ?? 0) + 1;
+    if (twins.espn.status === 'resolved') {
+      g.espnEventId = twins.espn.eventId;
+      matched++;
+    }
+  }
+  return { matched, byStatus };
+}
+
+/**
+ * lookupNhlEspnIds: attachNhlEspnIds with the one archive read it needs, and an account of what happened, which the slate serves as `espnIdLookup`.
+ *   status: 'ok' (the date's rows were read; `matched` of `of` games got an id, `byStatus` says why the others did not)
+ *           'no_games' (nothing to look up; no read was made)
+ *           'no_archive_binding' (this Worker has no ARCHIVE_DB; no game has an id)
+ *           'archive_unavailable' (the read threw; no game has an id, and the slate is served all the same: an archive failure never breaks the primary function)
+ * It never throws and makes at most one read.
+ */
+export async function lookupNhlEspnIds(db, games, date) {
+  const of = games.length;
+  const out = status => ({ source: 'archive_twin', status, matched: 0, of });
+  if (of === 0) return out('no_games');
+  if (!db) return out('no_archive_binding');
+  let rows;
+  try {
+    rows = await loadNhlDateRows(db, date);
+  } catch (e) {
+    console.error(`[NHL-ESPN-ID] archive read failed for ${date}: ${e?.message ?? e}`);
+    return out('archive_unavailable');
+  }
+  const { matched, byStatus } = attachNhlEspnIds(games, date, rows);
+  return { source: 'archive_twin', status: 'ok', matched, of, byStatus };
+}

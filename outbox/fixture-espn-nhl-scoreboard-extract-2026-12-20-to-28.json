@@ -1,0 +1,318 @@
+{
+ "what": "ESPN's own NHL scoreboard (site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=<YYYYMMDD>), read 2026-12-27, reduced to each event's id, start date and the two clubs' displayName, home and away. This is the INDEPENDENT reading the slate's ESPN ids are checked against (Rule 100: a check that re-derives its subject with the same rule verifies the copy). A date with an empty list had no ESPN event.",
+ "read": "2026-12-27",
+ "events": {
+  "20261220": [
+   {
+    "id": "401891811",
+    "date": "2026-12-20T13:00Z",
+    "home": "Chicago Blackhawks",
+    "away": "Ottawa Senators"
+   },
+   {
+    "id": "401892970",
+    "date": "2026-12-20T18:00Z",
+    "home": "Boston Bruins",
+    "away": "Philadelphia Flyers"
+   },
+   {
+    "id": "401892971",
+    "date": "2026-12-20T22:00Z",
+    "home": "Detroit Red Wings",
+    "away": "Tampa Bay Lightning"
+   },
+   {
+    "id": "401892973",
+    "date": "2026-12-20T22:00Z",
+    "home": "Winnipeg Jets",
+    "away": "Dallas Stars"
+   },
+   {
+    "id": "401892972",
+    "date": "2026-12-20T23:00Z",
+    "home": "Buffalo Sabres",
+    "away": "Los Angeles Kings"
+   },
+   {
+    "id": "401892974",
+    "date": "2026-12-21T00:00Z",
+    "home": "New Jersey Devils",
+    "away": "Nashville Predators"
+   },
+   {
+    "id": "401892975",
+    "date": "2026-12-21T00:00Z",
+    "home": "New York Islanders",
+    "away": "New York Rangers"
+   },
+   {
+    "id": "401892976",
+    "date": "2026-12-21T00:00Z",
+    "home": "Edmonton Oilers",
+    "away": "Anaheim Ducks"
+   },
+   {
+    "id": "401892977",
+    "date": "2026-12-21T01:00Z",
+    "home": "Colorado Avalanche",
+    "away": "Seattle Kraken"
+   }
+  ],
+  "20261221": [
+   {
+    "id": "401892978",
+    "date": "2026-12-21T19:00Z",
+    "home": "Toronto Maple Leafs",
+    "away": "Washington Capitals"
+   },
+   {
+    "id": "401892979",
+    "date": "2026-12-22T00:00Z",
+    "home": "Florida Panthers",
+    "away": "St. Louis Blues"
+   },
+   {
+    "id": "401892980",
+    "date": "2026-12-22T00:00Z",
+    "home": "Philadelphia Flyers",
+    "away": "Columbus Blue Jackets"
+   },
+   {
+    "id": "401892981",
+    "date": "2026-12-22T02:00Z",
+    "home": "Vancouver Canucks",
+    "away": "Utah Mammoth"
+   },
+   {
+    "id": "401892982",
+    "date": "2026-12-22T03:00Z",
+    "home": "Vegas Golden Knights",
+    "away": "Carolina Hurricanes"
+   }
+  ],
+  "20261222": [
+   {
+    "id": "401892983",
+    "date": "2026-12-23T00:00Z",
+    "home": "Tampa Bay Lightning",
+    "away": "St. Louis Blues"
+   },
+   {
+    "id": "401892984",
+    "date": "2026-12-23T00:00Z",
+    "home": "New York Islanders",
+    "away": "Boston Bruins"
+   },
+   {
+    "id": "401892985",
+    "date": "2026-12-23T00:00Z",
+    "home": "New York Rangers",
+    "away": "New Jersey Devils"
+   },
+   {
+    "id": "401892986",
+    "date": "2026-12-23T00:00Z",
+    "home": "Pittsburgh Penguins",
+    "away": "Buffalo Sabres"
+   },
+   {
+    "id": "401892987",
+    "date": "2026-12-23T00:00Z",
+    "home": "Columbus Blue Jackets",
+    "away": "Montreal Canadiens"
+   },
+   {
+    "id": "401892988",
+    "date": "2026-12-23T00:00Z",
+    "home": "Detroit Red Wings",
+    "away": "Toronto Maple Leafs"
+   },
+   {
+    "id": "401892989",
+    "date": "2026-12-23T01:00Z",
+    "home": "Nashville Predators",
+    "away": "Winnipeg Jets"
+   },
+   {
+    "id": "401892990",
+    "date": "2026-12-23T01:00Z",
+    "home": "Dallas Stars",
+    "away": "Calgary Flames"
+   },
+   {
+    "id": "401892991",
+    "date": "2026-12-23T01:00Z",
+    "home": "Minnesota Wild",
+    "away": "Los Angeles Kings"
+   },
+   {
+    "id": "401892993",
+    "date": "2026-12-23T02:30Z",
+    "home": "Anaheim Ducks",
+    "away": "Vegas Golden Knights"
+   },
+   {
+    "id": "401892992",
+    "date": "2026-12-23T02:40Z",
+    "home": "Seattle Kraken",
+    "away": "San Jose Sharks"
+   }
+  ],
+  "20261226": [
+   {
+    "id": "401892994",
+    "date": "2026-12-26T23:00Z",
+    "home": "Florida Panthers",
+    "away": "Tampa Bay Lightning"
+   },
+   {
+    "id": "401892995",
+    "date": "2026-12-27T00:00Z",
+    "home": "Boston Bruins",
+    "away": "New York Islanders"
+   },
+   {
+    "id": "401892996",
+    "date": "2026-12-27T00:00Z",
+    "home": "Buffalo Sabres",
+    "away": "New Jersey Devils"
+   },
+   {
+    "id": "401892997",
+    "date": "2026-12-27T00:00Z",
+    "home": "Montreal Canadiens",
+    "away": "Toronto Maple Leafs"
+   },
+   {
+    "id": "401892999",
+    "date": "2026-12-27T00:00Z",
+    "home": "Carolina Hurricanes",
+    "away": "Pittsburgh Penguins"
+   },
+   {
+    "id": "401893000",
+    "date": "2026-12-27T00:00Z",
+    "home": "Nashville Predators",
+    "away": "Detroit Red Wings"
+   },
+   {
+    "id": "401893001",
+    "date": "2026-12-27T00:00Z",
+    "home": "Minnesota Wild",
+    "away": "Winnipeg Jets"
+   },
+   {
+    "id": "401892998",
+    "date": "2026-12-27T01:00Z",
+    "home": "Washington Capitals",
+    "away": "Columbus Blue Jackets"
+   },
+   {
+    "id": "401893002",
+    "date": "2026-12-27T03:00Z",
+    "home": "Calgary Flames",
+    "away": "Vancouver Canucks"
+   },
+   {
+    "id": "401893003",
+    "date": "2026-12-27T03:00Z",
+    "home": "Los Angeles Kings",
+    "away": "Utah Mammoth"
+   },
+   {
+    "id": "401893004",
+    "date": "2026-12-27T03:00Z",
+    "home": "San Jose Sharks",
+    "away": "Vegas Golden Knights"
+   }
+  ],
+  "20261227": [
+   {
+    "id": "401893005",
+    "date": "2026-12-27T20:00Z",
+    "home": "Chicago Blackhawks",
+    "away": "Philadelphia Flyers"
+   },
+   {
+    "id": "401893007",
+    "date": "2026-12-27T22:00Z",
+    "home": "St. Louis Blues",
+    "away": "New York Rangers"
+   },
+   {
+    "id": "401893006",
+    "date": "2026-12-27T23:00Z",
+    "home": "Columbus Blue Jackets",
+    "away": "Edmonton Oilers"
+   },
+   {
+    "id": "401893008",
+    "date": "2026-12-28T00:00Z",
+    "home": "Montreal Canadiens",
+    "away": "Dallas Stars"
+   },
+   {
+    "id": "401893009",
+    "date": "2026-12-28T00:00Z",
+    "home": "New Jersey Devils",
+    "away": "Boston Bruins"
+   },
+   {
+    "id": "401893010",
+    "date": "2026-12-28T00:00Z",
+    "home": "New York Islanders",
+    "away": "Ottawa Senators"
+   },
+   {
+    "id": "401893011",
+    "date": "2026-12-28T01:00Z",
+    "home": "Anaheim Ducks",
+    "away": "Colorado Avalanche"
+   }
+  ],
+  "20261228": [
+   {
+    "id": "401893012",
+    "date": "2026-12-28T19:00Z",
+    "home": "Minnesota Wild",
+    "away": "Vegas Golden Knights"
+   },
+   {
+    "id": "401893013",
+    "date": "2026-12-29T00:00Z",
+    "home": "Buffalo Sabres",
+    "away": "Detroit Red Wings"
+   },
+   {
+    "id": "401893014",
+    "date": "2026-12-29T00:00Z",
+    "home": "Florida Panthers",
+    "away": "Nashville Predators"
+   },
+   {
+    "id": "401893015",
+    "date": "2026-12-29T00:00Z",
+    "home": "Washington Capitals",
+    "away": "Edmonton Oilers"
+   },
+   {
+    "id": "401893016",
+    "date": "2026-12-29T00:00Z",
+    "home": "Carolina Hurricanes",
+    "away": "Tampa Bay Lightning"
+   },
+   {
+    "id": "401893017",
+    "date": "2026-12-29T01:00Z",
+    "home": "Winnipeg Jets",
+    "away": "San Jose Sharks"
+   },
+   {
+    "id": "401893018",
+    "date": "2026-12-29T02:30Z",
+    "home": "Vancouver Canucks",
+    "away": "Los Angeles Kings"
+   }
+  ]
+ }
+}
