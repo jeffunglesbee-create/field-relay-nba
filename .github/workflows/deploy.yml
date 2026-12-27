@@ -824,14 +824,6 @@ jobs:
         if: always()
         run: node scripts/check-nhl-slate-espn-id.mjs && node scripts/check-nhl-slate-espn-id.mjs --mutate
 
-      # field-relay-nba docs/CC-CMD-2026-12-27-bsd-lineups-capture.md and CONTRACTS.md (GET /v2/gio/journalism, analyses.process): the process finding reads the R2
-      # shotmap by the shot's real side (`home`) and the archive's competition label. scripts/check-gio-r2-depth.mjs runs it on real captures of three finished
-      # matches, asserted to exact figures, and on a real lineups document and incidents pair; --mutate breaks src/gio-r2-depth.js 15 ways and each break must turn
-      # the check red. It runs in about a second. if: always() is required here (rule D1 of scripts/check-doc-checks-always-run.py).
-      - name: The R2 process finding reads a shot's real side and the archive's labels, and the check can fail
-        if: always()
-        run: node scripts/check-gio-r2-depth.mjs && node scripts/check-gio-r2-depth.mjs --mutate
-
       # scripts/check-rss-proxy.mjs: /rss-proxy threw on every request from 2026-05-30 to 2026-12-23 (a `corsHeaders` nothing
       # declared) and no check called the route. It runs the whole Worker offline with a stubbed upstream; --mutate breaks the
       # route four ways and each break must turn the cases red. guards.yml ignores src/**, so both workflows carry the step.

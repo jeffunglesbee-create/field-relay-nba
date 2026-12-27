@@ -10,8 +10,6 @@
  *      sample, archive window, source-attributed facts, alternatives, freshness, and limits).
  */
 
-import { loadSoccerR2Enrichment } from './gio-r2-depth.js';
-
 const OUTLIER_MIN_SAMPLE = 10;
 const NOTEBOOK_MIN_SAMPLE = 5;
 const NUMERAL_BUDGET_DEFAULT = 3;
@@ -299,53 +297,6 @@ export function computeRematchMemory(game, peers, priorBriefs, assembledAt) {
   };
 }
 
-/**
- * Team-level (non-rematch) prior brief callbacks: pulls each side's most recent finalized prior game against
- * another opponent that holds a post-game brief in D1 `briefs`, dated strictly by that game's own date.
- */
-export function computeTeamBriefCallbacks(game, peers, priorBriefs, assembledAt) {
-  const gameDate = String(game.date ?? '').slice(0, 10);
-  const out = [];
-  for (const teamName of [game.home, game.away]) {
-    const tNorm = norm(teamName);
-    if (!tNorm) continue;
-    const teamPriors = peers
-      .filter((p) =>
-        String(p.id) !== String(game.id)
-        && String(p.date ?? '').slice(0, 10) < gameDate
-        && norm(p.sport) === norm(game.sport)
-        && !sameMatchup(game, p)
-        && (norm(p.home) === tNorm || norm(p.away) === tNorm)
-      )
-      .sort((a, b) => String(b.date).localeCompare(String(a.date)));
-
-    for (const priorGame of teamPriors.slice(0, 3)) {
-      const ids = [String(priorGame.id ?? ''), String(priorGame.espn_event_id ?? '')].filter(Boolean);
-      const brief = (priorBriefs || [])
-        .filter((b) =>
-          b && b.brief_text && String(b.brief_text).trim()
-          && ids.includes(String(b.game_id ?? ''))
-          && !CALLBACK_SKIPPED_BRIEF_TYPES.includes(String(b.brief_type ?? ''))
-        )
-        .sort((a, b) => String(b.created_at ?? b.date ?? '').localeCompare(String(a.created_at ?? a.date ?? '')))[0] || null;
-      if (brief) {
-        const opponent = norm(priorGame.home) === tNorm ? priorGame.away : priorGame.home;
-        out.push({
-          team: teamName,
-          gameId: String(brief.game_id),
-          date: String(priorGame.date).slice(0, 10),
-          opponent,
-          briefType: brief.brief_type || 'game_recap',
-          excerpt: firstSentence(brief.brief_text),
-          fetchedAt: isoStamp(brief.updated_at || brief.created_at || assembledAt),
-        });
-        break;
-      }
-    }
-  }
-  return out;
-}
-
 export function computeExpectationDelivery(game, peers, assembledAt) {
   const hs = finite(game.home_score ?? game.homeScore);
   const as = finite(game.away_score ?? game.awayScore);
@@ -596,11 +547,7 @@ const withIsoStamps = (row) => (row && typeof row === 'object'
   ? { ...row, finalized_at: isoStamp(row.finalized_at), updated_at: isoStamp(row.updated_at), created_at: isoStamp(row.created_at) }
   : row);
 
-export function perClauseNumeralOk(clauses) {
-  return (clauses || []).every((c) => countNumerals(c?.text) <= 1);
-}
-
-export function assembleGioJournalism({ game: gameRow, peers: peerRows = [], priorBriefs: briefRows = [], r2Enrichment = null, assembledAt = new Date().toISOString() }) {
+export function assembleGioJournalism({ game: gameRow, peers: peerRows = [], priorBriefs: briefRows = [], assembledAt = new Date().toISOString() }) {
   const game = withIsoStamps(gameRow);
   const peers = peerRows.map(withIsoStamps);
   const priorBriefs = briefRows.map(withIsoStamps);
@@ -611,15 +558,11 @@ export function assembleGioJournalism({ game: gameRow, peers: peerRows = [], pri
 
   const outlier = computeArchiveOutlier(game, sameSportPeers, assembledAt);
   const { analysis: rematch, callback, flipped: rematchFlipped } = computeRematchMemory(game, sameSportPeers, priorBriefs, assembledAt);
-  const teamCallbacks = computeTeamBriefCallbacks(game, sameSportPeers, priorBriefs, assembledAt);
   const delivery = computeExpectationDelivery(game, sameSportPeers, assembledAt);
-  const process = r2Enrichment?.process || { status: 'not_applicable', why: 'no R2 process record supplied' };
-  const actorMemory = Array.isArray(r2Enrichment?.actorMemory) ? r2Enrichment.actorMemory : [];
-  const r2Threads = Array.isArray(r2Enrichment?.r2Threads) ? r2Enrichment.r2Threads : [];
 
   const homeThreads = computeBeatNotebook(game.home, game, sameSportPeers, assembledAt);
   const awayThreads = computeBeatNotebook(game.away, game, sameSportPeers, assembledAt);
-  const threads = [...homeThreads, ...awayThreads, ...r2Threads];
+  const threads = [...homeThreads, ...awayThreads];
 
   const storyShape = classifyStoryShape(game, {
     rematchFlipped,
@@ -668,8 +611,6 @@ export function assembleGioJournalism({ game: gameRow, peers: peerRows = [], pri
     pushThread(brokenThread, 'lead');
   } else if (delivery.status === 'found') {
     pushAnalysis(delivery, 'lead');
-  } else if (process.status === 'found') {
-    pushAnalysis(process, 'lead');
   } else if (rematch.status === 'found') {
     pushAnalysis(rematch, 'lead');
   } else if (outlier.status === 'found') {
@@ -697,7 +638,7 @@ export function assembleGioJournalism({ game: gameRow, peers: peerRows = [], pri
     });
   }
 
-  // Beat writer callback to FIELD's own prior brief (head-to-head rematch first, else most recent team brief)
+  // Beat writer callback to FIELD's own prior brief
   if (callback && callback.excerpt) {
     rawClauses.push({
       id: nextId(),
@@ -715,31 +656,11 @@ export function assembleGioJournalism({ game: gameRow, peers: peerRows = [], pri
         limits: ["Reflects FIELD's stored brief from that earlier meeting."],
       },
     });
-  } else if (teamCallbacks.length > 0 && teamCallbacks[0].excerpt) {
-    const tcb = teamCallbacks[0];
-    rawClauses.push({
-      id: nextId(),
-      text: `In ${possessive(tcb.team)} previous outing against ${tcb.opponent} on ${tcb.date}, FIELD noted: "${tcb.excerpt}"`,
-      role: 'callback',
-      receipt: {
-        claimKind: 'measured',
-        standing: "Quoted directly from FIELD's own archived brief on that team's prior game.",
-        method: { name: 'team prior brief callback', version: 1, needs: 1 },
-        sample: 1,
-        window: tcb.date,
-        facts: [{ statement: `Archived ${tcb.briefType} for ${tcb.team} v ${tcb.opponent} (${tcb.date}): "${tcb.excerpt}"`, sources: [sourceRef('D1 briefs', 'brief_text', tcb.fetchedAt)] }],
-        alternatives: [],
-        asOf: tcb.fetchedAt,
-        limits: ["Reflects FIELD's stored brief from that team's previous archived match."],
-      },
-    });
   }
 
   // At most ONE secondary beat (never a stat ledger)
   if (rawClauses.length < 3) {
-    if (process.status === 'found' && (brokenThread || delivery.status === 'found')) {
-      pushAnalysis(process, 'evidence');
-    } else if (rematch.status === 'found' && (brokenThread || delivery.upset)) {
+    if (rematch.status === 'found' && (brokenThread || delivery.upset)) {
       pushAnalysis(rematch, 'evidence');
     } else if (outlier.status === 'found' && (brokenThread || delivery.upset || rematchFlipped)) {
       pushAnalysis(outlier, 'evidence');
@@ -775,20 +696,16 @@ export function assembleGioJournalism({ game: gameRow, peers: peerRows = [], pri
       text: briefText,
       numeralCount: budgeted.numeralCount,
       numeralBudget: budgeted.numeralBudget,
-      perClauseNumeralOk: perClauseNumeralOk(budgeted.clauses),
       clauses: budgeted.clauses,
     },
     beatNotebook: threads,
     callback,
-    teamCallbacks,
-    actorMemory,
-    analyses: { outlier, rematch, delivery, process },
+    analyses: { outlier, rematch, delivery },
     provenance: {
       assembledAt,
       sources: {
         archive: sameSportPeers.length > 0 ? 'ok' : 'empty',
-        briefs: (callback || teamCallbacks.length > 0) ? 'ok' : 'empty',
-        r2: (process.status === 'found' || actorMemory.length > 0 || r2Threads.length > 0) ? 'ok' : 'empty',
+        briefs: callback ? 'ok' : 'empty',
       },
     },
   };
@@ -796,45 +713,26 @@ export function assembleGioJournalism({ game: gameRow, peers: peerRows = [], pri
 
 /**
  * Format a `field.gio.journalism.v1` record as a tight, anti-stat-soup prompt block for FIELD's journalism writer.
- * ADR-002 PROHIBITED #3 guard: strips any clause derived from archived `drama_peak` so raw drama numbers/percentiles
- * never enter an LLM prompt or leak into user-facing prose.
  */
 export function formatEditorialPromptPacket(doc) {
   if (!doc || doc.schema !== 'field.gio.journalism.v1') return '';
-  const isDramaClause = (c) => {
-    const facts = Array.isArray(c?.receipt?.facts) ? c.receipt.facts : [];
-    return facts.some((f) => /drama\s+peak|drama\s+traces|drama\s+median/i.test(String(f?.statement ?? '')));
-  };
-  const safeClauses = (doc.brief?.clauses || []).filter((c) => !isDramaClause(c));
-
   const lines = [
     `[GIO ARCHIVE EDITORIAL BRIEF — ${doc.home} vs ${doc.away} (${doc.date})]`,
     `Story shape: ${doc.storyShape.label}`,
     `Archive window: ${doc.archiveWindow.label}`,
     `Numeral budget: at most ${doc.brief.numeralBudget} numerals across the paragraph (<= 1 per sentence).`,
+    'Approved claims (use only these angles; do not recite a stat ledger):',
   ];
-  if (safeClauses.length) {
-    lines.push('Approved claims (use only these angles; do not recite a stat ledger):');
-    for (const c of safeClauses) {
-      lines.push(`- [${c.role} | ${c.receipt.claimKind}] ${c.text}`);
-    }
+  for (const c of doc.brief.clauses) {
+    lines.push(`- [${c.role} | ${c.receipt.claimKind}] ${c.text}`);
   }
   if (doc.callback) {
     lines.push(`Prior FIELD brief callback (${doc.callback.date}): "${doc.callback.excerpt}"`);
-  } else if (Array.isArray(doc.teamCallbacks) && doc.teamCallbacks.length) {
-    const tcb = doc.teamCallbacks[0];
-    lines.push(`Prior FIELD brief callback (${tcb.team} v ${tcb.opponent}, ${tcb.date}): "${tcb.excerpt}"`);
   }
   if (doc.beatNotebook.length) {
     lines.push('Active team beat threads:');
     for (const t of doc.beatNotebook) {
       lines.push(`- ${t.team} (${t.topic}, ${t.verdict}, n=${t.sample}): ${t.summary}`);
-    }
-  }
-  if (Array.isArray(doc.actorMemory) && doc.actorMemory.length) {
-    lines.push('Archived player notes:');
-    for (const a of doc.actorMemory) {
-      lines.push(`- ${a.playerName} (${a.team}, ${a.window}): ${a.text}`);
     }
   }
   return lines.join('\n');
@@ -865,7 +763,7 @@ export async function handleV2GioJournalismRoute({ url, env, corsHeaders = {} })
 
   try {
     const game = await env.ARCHIVE_DB.prepare(
-      `SELECT id, sport, league, date, home, away, home_score, away_score, drama_peak, opening_odds, espn_event_id, bsd_event_id, finalized_at
+      `SELECT id, sport, league, date, home, away, home_score, away_score, drama_peak, opening_odds, espn_event_id, finalized_at
        FROM regular_season_games
        WHERE (espn_event_id = ? OR id = ?) AND date = ?
        LIMIT 1`
@@ -891,7 +789,7 @@ export async function handleV2GioJournalismRoute({ url, env, corsHeaders = {} })
     }
 
     const peerRes = await env.ARCHIVE_DB.prepare(
-      `SELECT id, sport, league, date, home, away, home_score, away_score, drama_peak, opening_odds, espn_event_id, bsd_event_id, finalized_at
+      `SELECT id, sport, league, date, home, away, home_score, away_score, drama_peak, opening_odds, espn_event_id, finalized_at
        FROM regular_season_games
        WHERE lower(sport) = ? AND home_score IS NOT NULL AND away_score IS NOT NULL
        ORDER BY date DESC
@@ -902,47 +800,29 @@ export async function handleV2GioJournalismRoute({ url, env, corsHeaders = {} })
 
     const peers = Array.isArray(peerRes?.results) ? peerRes.results : [];
 
-    // Fetch prior FIELD briefs for earlier meetings between these two sides AND each team's most recent prior game.
+    // Fetch prior FIELD briefs for earlier meetings between these two sides.
     const priorMeetingIds = peers
       .filter((p) => String(p.id) !== String(game.id) && String(p.date ?? '') < String(game.date ?? '') && sameMatchup(game, p))
       .flatMap((p) => [p.id, p.espn_event_id].filter(Boolean).map(String));
 
-    const recentTeamPriorIds = [game.home, game.away].flatMap((teamName) => {
-      const tNorm = norm(teamName);
-      const latestTeamGame = peers
-        .filter((p) =>
-          String(p.id) !== String(game.id)
-          && String(p.date ?? '') < String(game.date ?? '')
-          && !sameMatchup(game, p)
-          && (norm(p.home) === tNorm || norm(p.away) === tNorm)
-        )
-        .sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
-      return latestTeamGame ? [latestTeamGame.id, latestTeamGame.espn_event_id].filter(Boolean).map(String) : [];
-    });
-
-    const briefLookupIds = [...new Set([...priorMeetingIds, ...recentTeamPriorIds])].slice(0, 12);
-
     let priorBriefs = [];
-    if (briefLookupIds.length > 0) {
-      const placeholders = briefLookupIds.map(() => '?').join(',');
+    if (priorMeetingIds.length > 0) {
+      const uniqueIds = [...new Set(priorMeetingIds)].slice(0, 8);
+      const placeholders = uniqueIds.map(() => '?').join(',');
       const briefRes = await env.ARCHIVE_DB.prepare(
         `SELECT game_id, date, brief_type, brief_text, created_at, updated_at
          FROM briefs
          WHERE game_id IN (${placeholders}) AND brief_text IS NOT NULL
            AND brief_type NOT IN (${CALLBACK_SKIPPED_BRIEF_TYPES.map(() => '?').join(',')})
          ORDER BY created_at DESC
-         LIMIT 12`
+         LIMIT 8`
       )
-        .bind(...briefLookupIds, ...CALLBACK_SKIPPED_BRIEF_TYPES)
+        .bind(...uniqueIds, ...CALLBACK_SKIPPED_BRIEF_TYPES)
         .all();
       priorBriefs = Array.isArray(briefRes?.results) ? briefRes.results : [];
     }
 
-    const r2Enrichment = env.FIELD_DATA && game.bsd_event_id
-      ? await loadSoccerR2Enrichment({ db: env.ARCHIVE_DB, bucket: env.FIELD_DATA, game, peers, assembledAt })
-      : null;
-
-    const payload = assembleGioJournalism({ game, peers, priorBriefs, r2Enrichment, assembledAt });
+    const payload = assembleGioJournalism({ game, peers, priorBriefs, assembledAt });
     return new Response(JSON.stringify(payload), {
       status: 200,
       headers: {
