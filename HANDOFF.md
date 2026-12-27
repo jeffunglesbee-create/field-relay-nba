@@ -1,6 +1,8 @@
 # FIELD Relay — HANDOFF
 
-## SESSION — 2026-12-27 (owner: "go with claude's best recommendations", on antigravity's 2026-12-26 build) — `GET /v2/gio/journalism` (`field.gio.journalism.v1`) read, corrected on real archive rows and landed; deploy and live probe recorded in the session doc
+## SESSION CLOSE-OUT — 2026-12-27 (owner: "go with claude's best recommendations", on antigravity's 2026-12-26 build) — `GET /v2/gio/journalism` (`field.gio.journalism.v1`) read, corrected on real archive rows and landed; deploy and live probe recorded in the session doc
+
+**HEAD:** `7a9f5796` → `daeaac6b` · **Branch:** main (local until the sweep is green; nothing pushed to main yet)
 
 **Session doc:** outbox/cc-session-2026-12-26-gio-archive-journalism-click-for-claim.md
 
