@@ -1,5 +1,15 @@
 # FIELD Relay — HANDOFF
 
+## SESSION — 2026-12-27 (owner "Yes") — the recap writer copied "3 shots" from its own instructions
+
+**Session doc:** outbox/cc-session-2026-12-27-shot-count-example.md
+
+- **Cause:** the active-voice style example `"Wembanyama blocked 3 shots"` reached every sport's prompt. 254 of 280 judged soccer recaps with a shot count carry one that matches neither team.
+- **Built:** the example reads `## shots`; the copyable-example check now fails on a shot count in any instruction.
+- **STAGED:** effect on new recaps, until a soccer recap is written after the deploy (check in the session doc).
+- **Open, owner's call:** the stored recaps keep their false counts.
+- **Seen, not looked into:** 502 recap writes for 79 finished matches since 2026-12-26.
+
 ## SESSION CLOSE-OUT — 2026-12-27 (owner: "go with claude's best recommendations", on antigravity's 2026-12-26 build) — `GET /v2/gio/journalism` (`field.gio.journalism.v1`) read, corrected on real archive rows and landed; deploy and live probe recorded in the session doc
 
 **HEAD:** `7a9f5796` → `94fbfdaf` · **Branch:** main (landed: `935ec05a`; deploy run 52066595932 attempt 2 green; live probe PASS 8 of 8 final NBA games of 2026-12-26)
