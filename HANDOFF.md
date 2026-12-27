@@ -10,7 +10,7 @@
 - **Open, owner's call:** the stored recaps keep their false counts.
 - **Seen, not looked into:** 502 recap writes for 79 finished matches since 2026-12-26.
 
-## SESSION CLOSE-OUT — 2026-12-27 (owner: "Build slate fix") — the NHL slate (`GET /v2/games?sport=nhl`) carries ESPN's event id; deployed, probed live; the laboratory half is open
+## SESSION CLOSE-OUT — 2026-12-27 (owner: "Build slate fix") — the NHL slate (`GET /v2/games?sport=nhl`) carries ESPN's event id; deployed, probed live; the laboratory half is closed with the name join kept
 
 **HEAD:** `ae47baed` → `67e1b557` · **Branch:** main (feat `62488445`, fix `b120cfe0`; deploy run 52124114208 green, 231 of 231 steps; `jubilant-bassoon` `fd9982f2` carries the CONTRACTS.md mirror; the first deploy, run 52117990888, failed at one gate step and deployed nothing)
 
@@ -20,7 +20,7 @@
 - **Done-condition probe, live, 2026-12-27 15:28Z:** `matched 43 of 50 games`, each equal to ESPN's own event id and to exactly one ESPN-keyed archive row, the 7 of 2026-12-28 without a key (no archive row yet), controls firing, PASS (`outbox/nhl-slate-espn-id-live-probe-2026-12-27.out`). Not observed: an NHL game in play; a playoff game (not read by the lookup).
 - **Two behaviour changes in the relay, read from source and not observed:** Phase 9 `field_pick` now gives NHL archive candidates a start time and live period and scores; the closing-odds capture matches an NHL game by id where it has one. Watch NHL's pick.
 - **Consumers:** field-tonight's page, driven live against the relay's own body, reads the same and joins by id (a swap of two ids moves the scores); no `field-tonight` source, probe or mutation entry assumes an id-less NHL slate; `jubilant-bassoon` ignores the key. No code in field-laboratory, field-tonight or jubilant-bassoon was changed.
-- **Open, owner's call:** the laboratory half of `docs/CC-CMD-2026-11-22-nhl-feed-espn-event-id.md`: the name join cannot be deleted, it is AFLW's only join; retiring its NHL role touches lab and tonight `LiveFeed.fs`, about ten suite rows and a mutation entry. A second unexplained 120 s CI stall (the retired-model-id mutation harness) is recorded in the session doc.
+- **Laboratory half, closed the same day (owner: "Keep join, fix docs"):** the name join stays: all 15 NHL `postseason_games` rows carry a null `espn_event_id`, so an NHL playoff card has only the name join, and AFLW has no id either; deleting it would have turned those cards from a live reading into unavailable. Comment-only commits: field-laboratory `3596cf5c`, field-tonight `9679a4d`. Check the first playoff slate in April 2027. A second unexplained 120 s CI stall (the retired-model-id mutation harness) is recorded in the session doc.
 
 ## SESSION CLOSE-OUT — 2026-12-27 (owner: "go with claude's best recommendations", on antigravity's 2026-12-26 build) — `GET /v2/gio/journalism` (`field.gio.journalism.v1`) read, corrected on real archive rows and landed; deploy and live probe recorded in the session doc
 

@@ -50,8 +50,8 @@ Not verified: an NHL game in play (none was); a playoff game (not read by the lo
 
 ## Carry-forwards, each with where it lives
 
-1. **The laboratory half, an owner decision** (`docs/CC-CMD-2026-11-22-nhl-feed-espn-event-id.md`, "OPEN, the laboratory half"): retiring the name join's NHL role, and what it touches (lab and tonight `LiveFeed.fs`, about ten `Suite.fs` rows needing real captures with ids, a mutation entry). The name join cannot be deleted outright: it is AFLW's only join.
+1. **The laboratory half, CLOSED later the same day without deleting the join** (owner: "Keep join, fix docs"): all 15 NHL `postseason_games` rows carry a null `espn_event_id`, so an NHL playoff card has only the name join; deleting it would have degraded those cards. Comment-only commits: field-laboratory `3596cf5c`, field-tonight `9679a4d`. The CC-CMD records the measurement and the withdrawn Done clause.
 2. **Watch NHL `field_pick`** after the next Phase 9 cycles (behaviour change 1).
 3. **The 120 s stall** of the retired-model-id mutation harness: needs a CI run that records which child is blocked and on what (a candidate: its `execFile` default `maxBuffer` against the prefix mutant's large output; not tested). A CC-CMD should be filed if it recurs.
-4. A playoff NHL game gets no id (`postseason_games` is not read). Check on the first playoff slate in April.
+4. A playoff NHL game gets no id, and the archive's playoff rows have none to attach (15 of 15 null, 2026): the laboratory and tonight read them by the name join. Check on the first playoff slate in April 2027 that their cards read live.
 5. Carried from the earlier part of this session, unchanged: lab `docs/CC-CMD-2026-12-26-gio-archive-journalism-landing.md` items 2-5, tonight mutation entries for `GioJournalism.fs` and the click-for-claim blocks, and the owner's open calls in the 2026-12-26 session doc.
