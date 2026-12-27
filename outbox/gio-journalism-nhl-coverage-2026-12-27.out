@@ -1,0 +1,6 @@
+dates: 2026-12-20 2026-12-21 2026-12-22 2026-12-23 2026-12-24 2026-12-25 2026-12-26
+coverage: 38 NHL finals asked (0 rows not final, not asked) over 7 dates
+answered 200: 38 of 38
+by row kind: {"ESPN-keyed row (NHL_<date>_e<9-digit ESPN id>)":{"asked":36,"answered200":36},"GameDO row (nhl_<date>_e<10-digit NHL id>)":{"asked":2,"answered200":2}}
+control (unknown event 999999999) -> 404 (must be 404)
+RESULT: PASS
