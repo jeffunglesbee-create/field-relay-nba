@@ -1,7 +1,7 @@
 {
-  "checkedAt": "2026-12-25T16:18:55.808Z",
+  "checkedAt": "2026-12-27T00:43:12.266Z",
   "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
-  "today": "2026-12-25",
+  "today": "2026-12-26",
   "coverage": {
     "coveredSlateReads": 15,
     "controlSlateReads": 0,
@@ -17,6 +17,46 @@
   "slates": [
     {
       "sport": "epl",
+      "date": "2026-12-25",
+      "role": "covered",
+      "status": 200,
+      "count": 0,
+      "error": null
+    },
+    {
+      "sport": "laliga",
+      "date": "2026-12-25",
+      "role": "covered",
+      "status": 200,
+      "count": 0,
+      "error": null
+    },
+    {
+      "sport": "seriea",
+      "date": "2026-12-25",
+      "role": "covered",
+      "status": 200,
+      "count": 0,
+      "error": null
+    },
+    {
+      "sport": "bundesliga",
+      "date": "2026-12-25",
+      "role": "covered",
+      "status": 200,
+      "count": 0,
+      "error": null
+    },
+    {
+      "sport": "ligue1",
+      "date": "2026-12-25",
+      "role": "covered",
+      "status": 200,
+      "count": 0,
+      "error": null
+    },
+    {
+      "sport": "epl",
       "date": "2026-12-24",
       "role": "covered",
       "status": 200,
@@ -90,46 +130,6 @@
     {
       "sport": "ligue1",
       "date": "2026-12-23",
-      "role": "covered",
-      "status": 200,
-      "count": 0,
-      "error": null
-    },
-    {
-      "sport": "epl",
-      "date": "2026-12-22",
-      "role": "covered",
-      "status": 200,
-      "count": 0,
-      "error": null
-    },
-    {
-      "sport": "laliga",
-      "date": "2026-12-22",
-      "role": "covered",
-      "status": 200,
-      "count": 0,
-      "error": null
-    },
-    {
-      "sport": "seriea",
-      "date": "2026-12-22",
-      "role": "covered",
-      "status": 200,
-      "count": 0,
-      "error": null
-    },
-    {
-      "sport": "bundesliga",
-      "date": "2026-12-22",
-      "role": "covered",
-      "status": 200,
-      "count": 0,
-      "error": null
-    },
-    {
-      "sport": "ligue1",
-      "date": "2026-12-22",
       "role": "covered",
       "status": 200,
       "count": 0,
@@ -165,6 +165,7 @@
     "every_read_unavailable_fields_coherent": false,
     "every_read_scoreboard_facts_coherent": false,
     "every_read_live_facts_coherent": false,
+    "every_read_fetch_times": false,
     "switch_secret_present": true,
     "switched_read_exists": false,
     "switched_status_is_200": false,
@@ -182,6 +183,7 @@
     "switched_unavailable_fields_coherent": false,
     "switched_scoreboard_facts_coherent": false,
     "switched_live_facts_coherent": false,
+    "switched_fetch_times": false,
     "switched_switch_header_says_off": false,
     "switched_not_stored": false,
     "switched_summary_left_out": false,
