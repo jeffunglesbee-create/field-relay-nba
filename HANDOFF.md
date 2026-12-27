@@ -1,5 +1,14 @@
 # FIELD Relay — HANDOFF
 
+## SESSION — 2026-12-27 (owner: "work on a singular touch point/definition for reading and defining shots") — shots are read and defined in one file
+
+**Session doc:** outbox/cc-session-2026-12-27-shot-definition.md
+
+- **Built:** `src/shot-figures.js` holds the definition, every reader and the only wording; `check-shot-figures.mjs` fails on a second reader.
+- **Rule:** a soccer or hockey count reaches a writer only when it disagrees with the score (thresholds 2x, 10, 20 are the session's choice).
+- **Ships alone (owner: "only the shot change first please"):** GIO pass 2 is reverted on `main`. To restore it: revert the revert, `git apply outbox/gio-r2-depth-shot-edits-2026-12-27.patch`, restore the `gio-r2-depth.js` census line in `check-shot-figures.mjs`.
+- **Open, owner's call:** the old stored recaps; field-tonight's on-target rule; the app's "3 shots" style example.
+
 ## SESSION — 2026-12-27 (owner: "Yes") — a hung guard mutant now says where it hung
 
 **Session doc:** outbox/cc-session-2026-12-27-guard-hang-report.md
@@ -19,6 +28,7 @@
 - **Proposed, owner's call:** `docs/CC-CMD-2026-12-27-bsd-lineups-capture.md` stores BSD's confirmed lineup beside each match's stats from the hourly finalize pass, at about 3 calls a match forward and 40 an hour for a 1,783-match backlog (about 45 hours).
 - **Not measured:** the cost per game of `gio_archive_editorial` in the 15-minute journalism cycle; the post-deploy probe records it.
 - **HELD, owner's order ("Relay as well. All three", after "Don't change shots right now"):** the deploy of `49972f25` was force-cancelled before its deploy step ran (run 52161317915, 39 of 233 steps), so none of the above is live; the Worker is the version from before this session's pushes. The laboratory and field-tonight halves of pass 2 are not landed. **Any later push touching `src/**`, `wrangler.toml` or `workers/**` deploys `main`, pass 2 included.** To release the hold: dispatch `deploy.yml` on `main`, then run the post-deploy probe named in the session doc.
+- **Update 2026-12-27 (owner: "only the shot change first please"):** pass 2 is reverted on `main`, so the release step above no longer applies; see the shot entry.
 
 ## SESSION — 2026-12-27 (owner: "Yes, build then push") — the recap writers are given the shot figures, named by sport
 

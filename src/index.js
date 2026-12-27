@@ -12,7 +12,7 @@ import { stampKickoff, kickoffMark } from './odds-kickoff.js';
 import { supersededScheduledRows } from './tennis-draw-twins.js';
 import { forwardBsdFields } from './bsd-fields.js';
 import { buildGameLine, buildGameLineParts, computeLiveGameHash } from './game-line.js';
-import { shotFiguresLine, scoreboardSides, summarySides } from './shot-figures.js';
+import { shotFiguresLine, scoreboardSides, summarySides, nhlSides, ESPN_SOCCER_SHOT_FIELDS } from './shot-figures.js';
 import { restoreStoredRecap } from './stored-recap.js';
 import { writeFigureWindowRecord, readFigureWindowRecords } from './figure-window.js';
 import { writePromptRecord, readPromptRecords } from './prompt-record.js';
@@ -5556,7 +5556,8 @@ async function handleV2Games(url, env, ctx, request = null) {
 
                             // Fetch three stars from NHLE landing endpoint
                             let starsContext = '';
-                            let shotLine = '';   // shots on goal, from the same landing feed (src/shot-figures.js)
+                            const _sides = feed => nhlSides(feed, { name: home, score: homeScore }, { name: away, score: awayScore });
+                            let shotLine = shotFiguresLine('hockey', _sides(null));   // from the same landing feed (src/shot-figures.js)
                             try {
                                 const landingRes = await fetch(
                                     `${NHL_BASE}/v1/gamecenter/${g.nhleGameId}/landing`,
@@ -5564,10 +5565,7 @@ async function handleV2Games(url, env, ctx, request = null) {
                                 );
                                 if (landingRes.ok) {
                                     const ld = await landingRes.json();
-                                    shotLine = shotFiguresLine('hockey', {
-                                        home: { name: home, stats: [{ name: 'shotsTotal', value: ld.homeTeam?.sog }] },
-                                        away: { name: away, stats: [{ name: 'shotsTotal', value: ld.awayTeam?.sog }] },
-                                    });
+                                    shotLine = shotFiguresLine('hockey', _sides(ld));
                                     const stars = ld.summary?.threeStars || [];
                                     const lines = stars.map(s => {
                                         const name = s.name?.default || '?';
@@ -10346,17 +10344,20 @@ async function handleJournalismCycle(env, opts = {}) {
 
             if (_unchangedGame) continue;  // pre_game write above has run; nothing to enqueue
 
-            // The shot figures of a finished match, under the sport's own names (src/shot-figures.js). The ESPN scoreboard already
-            // carries them for soccer and basketball. Its hockey entry has saves only, so an NHL final reads the summary, here
-            // where a recap is about to be written.
+            // What the writer may say about shooting (src/shot-figures.js owns the rule), for a finished match and for soccer and hockey in
+            // play. The ESPN scoreboard carries the figures for soccer and basketball. Its hockey entry has saves only, so hockey reads the
+            // summary, here where a brief is about to be written.
             let _shotLine = '';
-            if (comp.status?.type?.completed) {
+            const _inPlay = comp.status?.type?.state === 'in' && (sport === 'soccer' || sport === 'hockey');
+            if (comp.status?.type?.completed || _inPlay) {
               try {
                 let _sides = scoreboardSides(comp);
                 if (sport === 'hockey') {
-                  const _sr = await fetch(`${ESPN_API_BASE}/sports/${sport}/${league}/summary?event=${eventId}`,
-                    { cf: { cacheTtl: 300, cacheEverything: true }, signal: AbortSignal.timeout(4000) });
-                  _sides = _sr.ok ? summarySides(await _sr.json()) : {};
+                  try {
+                    const _sr = await fetch(`${ESPN_API_BASE}/sports/${sport}/${league}/summary?event=${eventId}`,
+                      { cf: { cacheTtl: 300, cacheEverything: true }, signal: AbortSignal.timeout(4000) });
+                    if (_sr.ok) _sides = summarySides(await _sr.json());
+                  } catch (e) { console.error('[GAME-BRIEF-ENQUEUE] shot summary read failed (non-fatal):', e.message); }
                 }
                 _shotLine = shotFiguresLine(sport, _sides);
               } catch (e) { console.error('[GAME-BRIEF-ENQUEUE] shot figures failed (non-fatal):', e.message); }
@@ -21089,6 +21090,7 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
             const compPath = `soccer/leagues/${league}/events/${eventId}/competitions/${eventId}`;
 
             let homeId, awayId, homeName, awayName, homeAbbr, awayAbbr;
+            let homeScore = null, awayScore = null, final = false;
             let seriesPayload = null;
             try {
                 // site.api.espn.com/summary returns inline displayName + abbreviation
@@ -21106,12 +21108,15 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
                         homeId   = comp.id;
                         homeName = comp.team?.displayName || comp.id;
                         homeAbbr = comp.team?.abbreviation;
+                        homeScore = comp.score ?? null;
                     } else {
                         awayId   = comp.id;
                         awayName = comp.team?.displayName || comp.id;
                         awayAbbr = comp.team?.abbreviation;
+                        awayScore = comp.score ?? null;
                     }
                 }
+                final = Boolean(summaryData?.header?.competitions?.[0]?.status?.type?.completed);
                 if (!homeId || !awayId) throw new Error('could not resolve competitors');
                 const seriesData = summaryData?.header?.competitions?.[0]?.series?.[0] || null;
                 if (seriesData) {
@@ -21157,8 +21162,8 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
             // (event 761644 live-checked) but DOES have these — so MLS previously
             // got NO soccer context at all via buildSoccerXGContext's _hasXG gate.
             const MATCH_FIELDS = new Set([
-                'possessionPct', 'totalPasses', 'passPct', 'totalShots',
-                'shotsOnTarget', 'totalTackles', 'interceptions', 'foulsCommitted',
+                'possessionPct', 'totalPasses', 'passPct', ...ESPN_SOCCER_SHOT_FIELDS,
+                'totalTackles', 'interceptions', 'foulsCommitted',
                 'yellowCards', 'redCards', 'accurateCrosses', 'totalCrosses', 'wonCorners',
             ]);
             function extractStats(statsObj) {
@@ -21192,13 +21197,14 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
                 _hasXG: hasXG,
                 _hasMatchStats: hasMatchStats,
                 _source: 'espn-core',
+                _final: final,
                 _series: seriesPayload,
                 _mirror: {
                     home: homeMirror.fetchedAt, away: awayMirror.fetchedAt,
                     error: homeMirror.error || awayMirror.error || null,
                 },
-                home: { id: homeId, name: homeName, abbr: homeAbbr, ...homeXG },
-                away: { id: awayId, name: awayName, abbr: awayAbbr, ...awayXG },
+                home: { id: homeId, name: homeName, abbr: homeAbbr, score: homeScore, ...homeXG },
+                away: { id: awayId, name: awayName, abbr: awayAbbr, score: awayScore, ...awayXG },
             };
             // Pre-game 5min; live 60s; post-game 24h. xG > 0 ⇒ play has started.
             const ttl = !hasXG ? 300 : ((homeXG.expectedGoals > 0 || awayXG.expectedGoals > 0) ? 86400 : 60);

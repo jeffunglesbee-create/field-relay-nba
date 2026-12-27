@@ -24,6 +24,8 @@
 // Verified: api-web.nhle.com returns 200 from Workers Plus IPs (June 10 2026)
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { shotsOnGoal } from './shot-figures.js';
+
 const NHL_BASE = 'https://api-web.nhle.com';
 const NHL_HEADERS = {
   'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
@@ -127,9 +129,9 @@ export async function runNHLSeriesUpdate(env) {
       stats[abbr].games           += 1;
       // Goals + SOG for PDO computation (top-level team fields, all situations)
       const teamScore = isHome ? (bs.homeTeam?.score ?? 0) : (bs.awayTeam?.score ?? 0);
-      const teamSOG   = isHome ? (bs.homeTeam?.sog   ?? 0) : (bs.awayTeam?.sog   ?? 0);
+      const teamSOG   = shotsOnGoal(isHome ? bs.homeTeam : bs.awayTeam) ?? 0;
       const oppScore  = isHome ? (bs.awayTeam?.score ?? 0) : (bs.homeTeam?.score ?? 0);
-      const oppSOG    = isHome ? (bs.awayTeam?.sog   ?? 0) : (bs.homeTeam?.sog   ?? 0);
+      const oppSOG    = shotsOnGoal(isHome ? bs.awayTeam : bs.homeTeam) ?? 0;
       stats[abbr].goalsFor     += teamScore;
       stats[abbr].shotsFor     += teamSOG;
       stats[abbr].goalsAgainst += oppScore;

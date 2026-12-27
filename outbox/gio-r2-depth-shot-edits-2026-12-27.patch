@@ -1,0 +1,69 @@
+diff --git a/scripts/check-gio-r2-depth.mjs b/scripts/check-gio-r2-depth.mjs
+index 5317c7315..4ce5e1bed 100644
+--- a/scripts/check-gio-r2-depth.mjs
++++ b/scripts/check-gio-r2-depth.mjs
+@@ -281,10 +281,11 @@ check('P5b', 'a shot with no boolean side is named, never counted for the away t
+   assert.equal(analyzeSoccerProcessFromR2({ game: gameOf(c), statsBody: oldName, fetchedAt: ASSEMBLED, copyFinal: true }).status, 'unavailable');
+ });
+ 
+-check('P5c', 'own goals (gtype "own") are left out of the shot volume', () => {
++check('P5c', 'own goals (gtype "own") and shootout kicks are left out of the shot volume', () => {
+   const shots = [
+     ...Array.from({ length: 9 }, () => ({ home: true, xg: 0.1, type: 'miss' })),
+     ...Array.from({ length: 3 }, () => ({ home: false, xg: 0.9, type: 'goal', gtype: 'own' })),
++    ...Array.from({ length: 4 }, () => ({ home: false, xg: 0.76, type: 'goal', gtype: 'penalty', sit: 'shootout' })),
+   ];
+   const p = analyzeSoccerProcessFromR2({ game: { id: 'x', date: '2026-12-27', home: 'A', away: 'B', home_score: 0, away_score: 1 }, statsBody: { shotmap: shots }, fetchedAt: ASSEMBLED, copyFinal: true });
+   assert.equal(p.status, 'insufficient');
+@@ -506,7 +507,7 @@ const MUTATIONS = [
+   ['M4 process check marked measured instead of inferred', "claimKind: 'inferred',\n    statement: xgTrigger", "claimKind: 'measured',\n    statement: xgTrigger"],
+   ['M5 process min shots lowered to 1', 'const PROCESS_MIN_SHOTS = 10;', 'const PROCESS_MIN_SHOTS = 1;'],
+   ['M6 shot side read from the retired is_home name', 'const isHome = s.home === true;', 'const isHome = s.is_home === true;'],
+-  ['M7 own goals filtered by a field the shot does not carry', "norm(s.gtype) !== 'own'", "norm(s.goal_type) !== 'owngoal'"],
++  ['M7 own goals and shootout kicks are counted as shots', 'statsBody.shotmap.filter(countsAsShot)', 'statsBody.shotmap.filter(Boolean)'],
+   ['M8 shots with no boolean side counted instead of named', 'if (unsided > 0) {', 'if (false) {'],
+   ['M11 every finding claims the better of the chances', 'statement: xgTrigger\n', 'statement: true\n'],
+   ['M12 the xG line always says the loser out-created the winner', 'statement: xgGap > 0\n', 'statement: true\n'],
+diff --git a/src/gio-r2-depth.js b/src/gio-r2-depth.js
+index 007b28e34..716ad9e4c 100644
+--- a/src/gio-r2-depth.js
++++ b/src/gio-r2-depth.js
+@@ -6,7 +6,7 @@
+  *
+  * Mirrors `field-laboratory/src/PlayerRun.fs` + `Change.fs` + `ArchiveBrief.fs`:
+  *   - Confirmed lineups + full-time (`FT`) period marker required; unreadable matches are left out and named in `limits`.
+- *   - Own goals excluded from goals and shot counts; minutes capped at 90.
++ *   - Own goals excluded from goals; own goals and shootout kicks excluded from shot counts (src/shot-figures.js); minutes capped at 90.
+  *   - Recent change detection compares the last 5 appearances against earlier ones (minutes >= 20, bookings >= 30 pts).
+  *   - Process vs. scoreboard flags sharp xG / shot-share divergence from the final result as `inferred` with finishing/goalkeeping
+  *     variance named as an open `alternative`.
+@@ -36,6 +36,8 @@ const PROCESS_XG_GAP_BAR = 0.75;
+ const PROCESS_SHOT_SHARE_BAR = 0.40;
+ const DISCIPLINE_MIN_MATCHES = 5;
+ 
++import { countsAsShot } from './shot-figures.js';
++
+ const norm = (s) => String(s ?? '').trim().toLowerCase();
+ 
+ const possessive = (name) => (/s$/i.test(String(name)) ? `${name}'` : `${name}'s`);
+@@ -412,8 +414,9 @@ export function analyzeSoccerProcessFromR2({ game, statsBody, fetchedAt, copyFin
+ 
+   // The shot's fields, read from 2,305 real shots of 80 finished matches (2026-12-27, outbox/gio-shot-side-orientation-probe-2026-12-27.out):
+   // `home` is the side (a boolean on every shot) and `gtype` is the goal kind (`regular`, `penalty`, `own`; present on goals only).
+-  // An own goal is credited to the beneficiary's side, so it is not a chance that side created and is left out of the volume.
+-  const shots = statsBody.shotmap.filter((s) => s && norm(s.gtype) !== 'own');
++  // What counts as a shot is defined in src/shot-figures.js: not an own goal (credited to the beneficiary's side, so not a chance that side
++  // created) and not a shootout kick.
++  const shots = statsBody.shotmap.filter(countsAsShot);
+   if (shots.length < PROCESS_MIN_SHOTS) {
+     return { status: 'insufficient', have: shots.length, need: PROCESS_MIN_SHOTS };
+   }
+@@ -494,7 +497,7 @@ export function analyzeSoccerProcessFromR2({ game, statsBody, fetchedAt, copyFin
+     ],
+     asOf,
+     limits: [
+-      `Measured across ${shots.length} non-own-goal shots in the archived R2 shotmap. A penalty shootout, if a shotmap carries one, is not told apart (none was seen in the 80 matches read).`,
++      `Measured across ${shots.length} shots in the archived R2 shotmap, own goals and shootout kicks left out.`,
+       ...(estimated > 0 ? [`${estimated} of those shots carry an xG that BSD marks as estimated.`] : []),
+     ],
+   };

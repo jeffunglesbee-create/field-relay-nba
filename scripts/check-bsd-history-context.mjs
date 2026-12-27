@@ -37,8 +37,10 @@ function grab(startMarker, endMarker) {
 }
 // the function's closing brace is the first line that starts with '}' after its head (every inner brace is indented)
 const code = grab('async function buildBSDHistoryContext(env, game) {', '\n}\n');
-const build = new Function(`${code}\nreturn buildBSDHistoryContext;`);
-const run = build();
+// the two readers the function takes from src/shot-figures.js, the real ones
+const { countShotmap, pastMatchShots } = await import(new URL('../src/shot-figures.js', import.meta.url).href);
+const build = new Function('countShotmap', 'pastMatchShots', `${code}\nreturn buildBSDHistoryContext;`);
+const run = build(countShotmap, pastMatchShots);
 
 // ---- a stub environment: D1 answers with the scripted prior rows, R2 answers from a store and records every key asked for
 function stub(rows, store) {
@@ -69,9 +71,18 @@ const orphan = { shots: [{ xg: 0.6, on_target: true }, { xg: 0.2, on_target: fal
 {
   const s = stub([row(7001, 'Brazil', 'Germany', 2, 1, '2026-06-20')], { 'bsd/wc26/7001/stats.json': full });
   const out = await run(s.env, game);
-  eq("a prior match with a full stats.json: shots, on-target, xG by side, momentum peak, possession and fouls all come from stats.json", out,
-    `${HEAD}  2026-06-20: Brazil vs Germany (2-1) | 3 shots, 2 OT, xG h0.75 a0.25 | peak -35 at 50' | poss 75-25 | 16 fouls, 8 clears`);
+  eq("a prior match with a full stats.json: xG by side, momentum peak, possession and fouls all come from stats.json, and 3 shots are no news", out,
+    `${HEAD}  2026-06-20: Brazil vs Germany (2-1) | xG h0.75 a0.25 | peak -35 at 50' | poss 75-25 | 16 fouls, 8 clears`);
   eq('it reads stats.json and incidents.json and nothing else (no shotmap.json, no momentum.json)', s.keys, K(7001));
+}
+// ---- 1b. the side with the shots lost that match: the counts are given, home-away, own goals and shootout kicks left out
+{
+  const kick = (home, type, extra = {}) => ({ home, type, xg: 0.1, ...extra });
+  const lopsided = { shotmap: [...Array.from({ length: 12 }, (_, i) => kick(true, i < 3 ? 'save' : 'miss')), kick(false, 'goal'), kick(false, 'miss'),
+    kick(false, 'goal', { gtype: 'own' }), kick(false, 'goal', { sit: 'shootout' })] };
+  const s = stub([row(7005, 'Brazil', 'Peru', 0, 1, '2026-06-19')], { 'bsd/wc26/7005/stats.json': lopsided });
+  const out = await run(s.env, game);
+  eq('a prior match whose shots disagreed with its score carries them', out, `${HEAD}  2026-06-19: Brazil vs Peru (0-1) | shots 12-2, on target 3-1, xG h1.20 a0.20`);
 }
 // ---- 2. a match whose stats.json has an empty shotmap: no shot summary, and NO read of shotmap.json (the removed club fallback)
 {

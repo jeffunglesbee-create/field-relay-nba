@@ -820,7 +820,9 @@ GET /soccer/xg?league={espnLeagueSlug}&event={espnEventId}
     home: string|null, away: string|null, error: string|null
   },
   _source:         "espn-core"
-  home: { id, name, abbr, expectedGoals?, possessionPct?, totalShots?,
+  _final:          boolean   // added 2026-12-27 — ESPN's status.type.completed for the match
+  home: { id, name, abbr, score,   // score added 2026-12-27: ESPN's score string, or null
+          expectedGoals?, possessionPct?, totalShots?,
           shotsOnTarget?, totalPasses?, passPct?, totalTackles?,
           interceptions?, foulsCommitted?, yellowCards?, redCards?,
           totalCrosses?, wonCorners? }
@@ -2881,3 +2883,21 @@ connector's `probe_relay_route`, which cuts any reply at 12 KB; the route is in 
 
 **Not served:** scores per team beyond the two in `away`/`home`, odds, win probability, anything from `pickcenter`, boxscore or leaders.
 The jubilant-bassoon copy of this contract must be synced if a client reads the route.
+
+---
+
+## Shots: one definition (field-relay-nba `src/shot-figures.js`, 2026-12-27)
+
+Producer and only reader of provider shot figures in the relay: `src/shot-figures.js`. `scripts/check-shot-figures.mjs` fails when another
+file in `src/` starts reading one.
+
+- **Names.** Soccer: "shots" and "shots on target". Hockey: "shots on goal" (ESPN `shotsTotal`, NHL `sog`). Basketball: "field goals" and
+  "three-pointers", never "shots". Football and baseball: no shot figure.
+- **Counting a shot-by-shot list (BSD `shotmap`).** `gtype: "own"` and `sit: "shootout"` are not shots. On target: `type` of `goal`, `save` or
+  `blocked-off-line`.
+- **When a writer is given a soccer or hockey count.** Only when it disagrees with the score: the side with more shots is not ahead, has at least
+  twice the other's, and has at least 10 (soccer) or 20 (hockey). Otherwise the writer's prompt says `State no shot count for this match.`
+- **Live.** The same rule on the score at that moment; the line gives the Eastern time the figures were read.
+- **Not covered.** Routes that pass a provider's statistics through (`/soccer/xg`, `/v2/gio` team statistics, the BSD routes) keep the provider's
+  names and values. The client's own shot displays are not governed by this.
+

@@ -14,7 +14,7 @@
 // Same pattern as the existing buildFinalsContextBlock + buildWCTeamContextBlock.
 
 import { computeOddsStory } from './odds-story.js';
-import { shotFiguresLine, summarySides } from './shot-figures.js';
+import { shotFiguresLine, summarySides, xgRouteSides, countShotmap, pastMatchShots, statesShooting, withoutShootingStatement } from './shot-figures.js';
 // A closing line captured after kickoff is an in-play price; a movement that
 // ends at one is not line movement. MEASURED 2026-09-14: 130 of 1323
 // opening+closing pairs in the archive are that shape.
@@ -379,12 +379,6 @@ async function buildSoccerXGContext(env, game) {
             lines.push(
                 `Possession: ${h.name} ${h.possessionPct}% — ${a.name} ${a.possessionPct}%`
             );
-            if (h.totalShots != null && a.totalShots != null) {
-                lines.push(
-                    `Shots: ${h.name} ${h.totalShots}${h.shotsOnTarget != null ? ` (${h.shotsOnTarget} on target)` : ''} ` +
-                    `— ${a.name} ${a.totalShots}${a.shotsOnTarget != null ? ` (${a.shotsOnTarget} on target)` : ''}`
-                );
-            }
             if (h.totalPasses != null && a.totalPasses != null) {
                 const hpct = h.passPct != null ? ` (${(h.passPct * 100).toFixed(0)}%)` : '';
                 const apct = a.passPct != null ? ` (${(a.passPct * 100).toFixed(0)}%)` : '';
@@ -397,7 +391,11 @@ async function buildSoccerXGContext(env, game) {
                 );
             }
         }
-        return lines.length > 2 ? lines.join('\n') : '';
+        if (lines.length <= 2) return '';
+        // What may be said about shooting, under the one rule in src/shot-figures.js.
+        const shotLine = shotFiguresLine('soccer', xgRouteSides(d));
+        if (shotLine) lines.push(shotLine);
+        return lines.join('\n');
     } catch (_) {
         return '';
     }
@@ -786,11 +784,12 @@ async function buildBSDHistoryContext(env, game) {
                 if (_wcShots?.length) {
                     const _xgpm  = _bsdStats?.xg_per_minute || [];
                     const _last  = _xgpm[_xgpm.length - 1];
-                    const _xgH   = _last?.cum_home ?? _wcShots.filter(s => s.home).reduce((a,s)=>a+(s.xg||0),0);
-                    const _xgA   = _last?.cum_away ?? _wcShots.filter(s => !s.home).reduce((a,s)=>a+(s.xg||0),0);
-                    // on-target: goals + shots with xgot recorded (saved attempts)
-                    const _ot    = _wcShots.filter(s => s.type==='goal' || (s.xgot||0)>0).length;
-                    shotSummary  = `${_wcShots.length} shots, ${_ot} OT, xG h${_xgH.toFixed(2)} a${_xgA.toFixed(2)}`;
+                    const _bySide = countShotmap(_wcShots);
+                    const _xgH   = _last?.cum_home ?? _bySide.home.xg;
+                    const _xgA   = _last?.cum_away ?? _bySide.away.xg;
+                    // Shot counts only when they disagreed with that match's score (src/shot-figures.js).
+                    const _counts = pastMatchShots(_wcShots, match.home_score, match.away_score);
+                    shotSummary  = `${_counts ? `${_counts}, ` : ''}xG h${_xgH.toFixed(2)} a${_xgA.toFixed(2)}`;
                 }
                 // No shotmap.json fallback: nothing in the code or its history writes that key, and the
                 // bsd/wc26/ prefix holds only stats.json and incidents.json (plus a few 2-byte
@@ -1817,7 +1816,9 @@ async function assembleContext(env, game, totalBudget = 1500) {
     for (const source of applicable) {
         if (remaining <= 0) break;
         try {
-            const block = await source.builder(env, game);
+            let block = await source.builder(env, game);
+            // One statement about shooting per match: the first source that carries it wins (src/shot-figures.js).
+            if (block && blocks.some(statesShooting)) block = withoutShootingStatement(block).trimEnd();
             if (!block) continue;
             const tokens = estimateTokens(block);
             // Per-source ceiling: if a builder over-produces, skip rather
