@@ -1,52 +1,56 @@
 {
-  "at": "2026-12-28T20:33:44.878Z",
+  "at": "2026-12-28T21:02:07.331Z",
   "mode": "run",
   "partial": false,
-  "maxCalls": 100,
+  "maxCalls": 900,
   "listing": {
-    "keys": 5304,
+    "keys": 5404,
     "pages": 7
   },
   "counts": {
     "incidents": 1784,
-    "haveLineups": 0,
+    "haveLineups": 100,
     "refused": 0,
     "tooFresh": 10,
-    "todo": 1774,
+    "todo": 1674,
     "after": {
       "incidents": 1784,
-      "haveLineups": 100,
+      "haveLineups": 999,
       "refused": 0,
       "tooFresh": 10,
-      "todo": 1674
+      "todo": 775
     }
   },
-  "asked": 100,
-  "written": 100,
-  "bytesWritten": 665019,
+  "asked": 900,
+  "written": 899,
+  "bytesWritten": 5777445,
   "refused": {},
-  "transient": 0,
-  "transientReasons": {},
+  "transient": 1,
+  "transientReasons": {
+    "http_502": 1
+  },
   "controlAsked": null,
   "stoppedBecause": null,
   "capReached": true,
   "bsdLatencyMs": {
-    "median": 276,
-    "max": 1020
+    "median": 196,
+    "max": 2782
   },
   "putLatencyMs": {
-    "median": 558,
-    "max": 1295
+    "median": 613,
+    "max": 1669
   },
-  "rateLimitHeaders": {},
+  "rateLimitHeaders": {
+    "retry-after": "60"
+  },
   "startersNot22": 0,
   "verified": {
-    "checked": 100,
+    "checked": 899,
     "missing": [],
     "sizeDiffers": [],
     "unverified": false
   },
-  "remainingToAsk": 1674,
+  "remainingToAsk": 775,
   "givenUp": {},
-  "coverageLine": "RUN: asked 100 of 1774 to ask (cap 100); wrote 100; refused 0; transient 0; verified 100 of 100 written keys present at the size sent; 1674 still to ask; given up 0"
+  "coverageLine": "RUN: asked 900 of 1674 to ask (cap 900); wrote 899; refused 0; transient 1; verified 899 of 899 written keys present at the size sent; 775 still to ask; given up 0"
 }
