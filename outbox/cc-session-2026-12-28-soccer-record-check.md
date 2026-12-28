@@ -53,7 +53,8 @@ do not call these readers; `check-scoring-era-recorded` passes), so no `SCORING_
 - `absence-collapse-ratchet.sh`: ok.
 
 ## Not shown, and how to see it (STAGED)
-- **Blocked by:** the deploy. **Unblocked by:** a successful run of `deploy.yml` on `main`.
+- **Deployed:** run 52306880815 (head `89112f8d8`) succeeded 2026-12-28T14:06Z. **Blocked by:** no soccer match has finished
+  since. **Unblocked by:** the next one that does (12-29).
 - **Verify after a soccer match that finishes after the deploy** (D1 `field-archive`, read only):
   `SELECT date, sport, outcome, judged, claims_json FROM final_recap_check_records WHERE judged > 0 AND sport NOT IN
   ('NBA','NFL','NHL','CFB','MLB','WNBA') ORDER BY date DESC LIMIT 5;` Done when a soccer row has `judged` above 0.
