@@ -1,0 +1,12 @@
+checked 60 of 60 soccer finals through the live route (non-200: 0)
+packets whose lines match the module's statement prefixes: 0
+packets with the process clause ("took the points"): 5
+estimated tokens (chars/4) min/median/max: 93/173/260  (block budget 240, skip over 360)
+lines naming shots/xG/chances: 7
+  401880074: - [lead | inferred] Millwall took the points even though Cardiff carried the better of the chances.
+  401882765: Benilson Nsongo's 19th-minute goal gave Deportivo the lead at Riazor, but Diego Villares deflected an 85th-minute shot into his own net to erase it."
+  401884693: - [lead | inferred] Schalke took the points even though Gladbach carried the better of the chances.
+  401879204: - [lead | inferred] Arsenal took the points even though Man Utd carried the better of the chances.
+  401882759: - [evidence | inferred] Rayo took the points even though Málaga carried the better of the chances.
+  401882763: Benilson Nsongo's 19th-minute goal gave Deportivo the lead at Riazor, but Diego Villares deflected an 85th-minute shot into his own net to erase it."
+  401880082: - [lead | inferred] Norwich City took the points even though Wolves carried the better of the chances.
