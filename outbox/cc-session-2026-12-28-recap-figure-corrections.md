@@ -1,6 +1,7 @@
-# 2026-12-28 - soccer recap figure corrections and the NHL 9-21 score: PREPARED, NOT APPLIED
+# 2026-12-28 - soccer recap figure corrections and the NHL 9-21 score: APPLIED
 
-Owner: "Prepare the NHL score fix, then the soccer recap fixes". Nothing was written to D1 and nothing was pushed.
+Owner: "Prepare the NHL score fix, then the soccer recap fixes", then "Yes, push it and apply both fixes". Both are written.
+The sections below up to "Applied" describe the preparation as it stood before the yes.
 
 ## What is prepared
 - `outbox/recap-figure-corrections-2026-12-28.json`: 270 stored recaps, each with its old text, new text, both hashes and the new word count.
@@ -41,3 +42,25 @@ The other 89 are shown by neither and are left as they are.
 2. Dispatch the workflow with `mode=check`, `plan_file=outbox/recap-figure-corrections-2026-12-28.json`: expect 270 pending.
 3. Dispatch with `mode=apply`: expect 270 done. Undo: `mode=restore` with the same plan file.
 4. NHL: run the two APPLY statements in the SQL file; each changes one row.
+
+## Applied (2026-12-28)
+- Workflow `check` (run 52328163062): 270 of 270 pending, so every stored text matched its saved original byte for byte.
+- Workflow `apply` (run 52330714961): 270 updates sent, 270 done, no write errors.
+- NHL: `home_score` 0 to 1, one row; `/context/game/espn:401879450` serves 1-0.
+- NHL change_log row 33870: written with `datetime('now')` (space format), which `/changelog/<same day>` skips because it
+  compares strings against `...T00:00:00Z`. Converted that one row to `...T16:03:58.000Z`; the route now lists it.
+  Several older writers use the space format too (6,327 rows); not touched.
+
+## Served check after applying
+- App game view (`/context/game`), 270 recaps: 0 lead with an old text.
+- field-tonight's selection rule, run here over the live day views (simulated, not rendered): 0 cards show an old text.
+- 148 of the corrected recaps have an exact copy of the old text stored under another type (live briefs, overwritten
+  pre-game rows, and one July narrative row). Left alone: neither screen leads with one.
+
+## Found after applying: the audit's list is incomplete for the World Cup
+- The audit flagged World Cup points only above 9. Totals of 9 or less were never compared with the group table.
+- 268 World Cup recaps were audited, 30 corrected today. Of the 238 others, 177 can be checked against a table and 92
+  state a points or games figure matching neither team (some will be true statements about a third team; not all read).
+- A second batch of rows (`game_recap_<id>_<date>`) is what the app shows first for 24 matches not on the list. All 24
+  were read: at least 15 give a points total or record the table contradicts.
+- Nothing further was written.

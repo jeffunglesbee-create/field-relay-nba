@@ -1,10 +1,12 @@
 # FIELD Relay — HANDOFF
 
-## SESSION - 2026-12-28 (owner: "Prepare the NHL score fix, then the soccer recap fixes") - prepared, NOT applied
+## SESSION - 2026-12-28 (owner: "Yes, push it and apply both fixes") - 270 recaps and the NHL 9-21 score APPLIED
 
 **Session doc:** outbox/cc-session-2026-12-28-recap-figure-corrections.md
 
-- 270 soccer recap corrections and the NHL 9-21 score are ready. Nothing written to D1, nothing pushed. Both wait for the owner's yes.
+- 270 of 270 recap corrections written (runs 52328163062 check, 52330714961 apply). NHL 9-21 now serves 1-0.
+- **Open:** World Cup recaps are not fully covered. The audit checked points only above 9; the app leads with 24 uncorrected
+  World Cup recaps and at least 15 are wrong. Waiting on the owner.
 
 ## SESSION - 2026-12-28 (owner: "Release", then "Adapt to the parallel session, not the other way round") - GIO pass 2 back on `main` on top of the shot module; deployed (run 52316018179) and probed live
 
