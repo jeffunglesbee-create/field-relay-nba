@@ -25,13 +25,17 @@ dead-hours sweep) enqueued a `game-brief` job on every call. The queue's only du
   469, 477). Read 2026-12-28 from `wc_results` and `briefs`. A request that reaches the recap step for one of them still asks
   for a new write-up, which would then be listed first. 8 of the 15 have a corrected row under
   `game_recap_FIFA World Cup_<id>`, which this writer does not look up. (Corrected 2026-12-28: this line first said such a
-  request writes one; when the match is the second of its group in the request it stops at the standings step first.)
+  request writes one; when the match is the second of its group in the request it stops at the standings step first.
+  Corrected again the same day: only 4 of those rows are recaps, 760439, 760448, 760453 and 760463; the others are
+  pre-match or in-play texts. Five more of the 15 have a recap under `game_recap_wc26_football:<apiSportsId>`: 760454,
+  760455, 760459, 760465, 760466. See `outbox/cc-session-2026-12-28-wc-recap-gaps.md`.)
 - The second finished match of one group in one request is not reached: the standings step fails before the restore.
   Older than this change.
 - If putting the card fails, `restoreStoredRecap` returns false and the writer asks for a new recap, which overwrites the
   stored one. Read in `src/stored-recap.js`; reproduced by a reviewer with a put that throws.
 - The KV sweep can copy a restored card over another row of the same match (it prefers `game_live`, else the newest).
-  Older than this change. No row had changed at 19:36Z.
+  Older than this change. No row had changed at 19:36Z. (20:29Z: two had, at 19:50:36Z, the rows of 760416 and 760417.
+  See `outbox/cc-session-2026-12-28-wc-recap-gaps.md`.)
   All four are in `docs/CC-CMD-2026-12-28-wc-same-group-finals.md`.
 - A wrong recap is no longer replaced by asking for its date again.
 - `CONTRACTS.md` describes the kept-recap rule for the cron and NHL writers only. The sentence for this writer is not added:

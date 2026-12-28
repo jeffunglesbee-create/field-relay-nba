@@ -1,5 +1,14 @@
 # FIELD Relay — HANDOFF
 
+## SESSION - 2026-12-28 (owner: "Yes to both") - the four World Cup recap gaps
+
+**Session doc:** outbox/cc-session-2026-12-28-wc-recap-gaps.md
+
+- Built: standings in one batch; nine matches keep the recap stored under an older id; a failed card put asks for nothing;
+  the sweep leaves restored cards alone.
+- **Open:** live check after the deploy; two rows (760416, 760417 sweep rows) were written over at 19:50:36Z and need the
+  owner's yes to restore; `CONTRACTS.md` wording. `docs/CC-CMD-2026-12-28-wc-same-group-finals.md`.
+
 ## SESSION - 2026-12-28 (owner: "Ideally, the runner first and the hourly finalize cron as an ongoing item. Calculate that before building") - lineups.json runner built and reviewed; the cron lane waits for its marker
 
 **Session doc:** outbox/cc-session-2026-12-28-bsd-lineups-runner.md
@@ -18,7 +27,6 @@
 - `writeWCResult` puts a stored recap back instead of asking for a new one.
 - **Open:** 15 group matches have no `game_recap_wc26_` row and would get a first one on request; `CONTRACTS.md` (both
   copies) does not yet name this writer.
-Open (held): `docs/CC-CMD-2026-12-28-wc-same-group-finals.md` - four ways a finished match still gets a new recap or no card.
 
 ## SESSION - 2026-12-28 (owner: "Yes, push it and apply the corrections") - 231 World Cup recap corrections
 
