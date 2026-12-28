@@ -12,8 +12,12 @@
 // in-memory KV and node:sqlite behind a D1 shape. "The copy expired" is the test deleting the KV entry. Nothing here is read
 // off the source text. The second half runs src/stored-recap.js alone against its refusal cases.
 //
-// NOT covered (Rule 91): the live deploy, real ESPN/NHL payloads, KV's own expiry clock, the wc-result, golf-round and
-// game-complete writers (no repeat was measured there), and live or pre-game briefs, which are rewritten as before.
+// Also the World Cup result path of GET /v2/games, added 2026-12-28: a request for a finished group-stage date asked for the
+// recap again and the queue wrote the stored row over.
+//
+// NOT covered (Rule 91): the live deploy, real ESPN/NHL payloads, KV's own expiry clock, the golf-round and
+// game-complete writers (no repeat was measured there), the World Cup standings tables (stubbed empty), and live or
+// pre-game briefs, which are rewritten as before.
 //
 // Flags (scripts/mutate-stored-recap.mjs runs this against broken copies): --src <dir>
 import { register } from 'node:module';
@@ -94,11 +98,12 @@ const espnEvent = (id, home, away, hs, as, state) => ({
     ] }],
 });
 const LANDING = { summary: { threeStars: [{ name: { default: 'A. Skater' }, teamAbbrev: 'BOS', goals: 2, assists: 1 }] } };
-const board = { espn: [], nhl: [], landing: null };
+const board = { espn: [], nhl: [], landing: null, wc: [] };
 function stubFetch() {
   globalThis.fetch = async input => {
     const url = String(input?.url ?? input);
     if (url.includes('/sports/soccer/eng.1/scoreboard')) return Response.json({ events: board.espn });
+    if (url.includes('/soccer/fifa.world/scoreboard?dates=')) return Response.json({ events: board.wc });
     if (url.includes('api-web.nhle.com/v1/scoreboard/now')) return Response.json({ gamesByDate: [{ date: DAY, games: board.nhl }] });
     if (url.includes('api-web.nhle.com/v1/gamecenter/') && url.includes('/landing')) return board.landing === 'down' ? new Response('', { status: 503 }) : Response.json(board.landing ?? LANDING);
     if (url.includes('field-claude-proxy')) {
@@ -231,6 +236,68 @@ const ids = jobs => jobs.map(j => String(j.eventId)).sort();
   board.landing = null;
 }
 
+// ── 2c. the World Cup result path (owner, 2026-12-28: "Yes to both") ─────────
+// Every request for a finished group-stage date asked for the recap again, months after the match, and the queue wrote the
+// stored row over. The WC tables are a stub that answers nothing: the recap path is what is under test here.
+{
+  const wcDb = () => { const s = { bind: () => s, run: async () => ({ success: true, meta: { changes: 1 } }), all: async () => ({ results: [] }), first: async () => null }; return { prepare: () => s, batch: async () => [] }; };
+  const match = (hs, as, state = 'post') => {
+    const e = espnEvent('760999', 'Japan', 'Sweden', hs, as, state);
+    e.competitions[0].altGameNote = 'FIFA World Cup, Group F';
+    return e;
+  };
+  const ROW = 'game_recap_wc26_espn:760999';
+  const make = () => {
+    const w = world(); w.env.WC2026_DB = wcDb(); board.espn = []; board.nhl = [];
+    w.pull = () => inWorld(async () => {
+      const waits = []; const ctx = { waitUntil: p => waits.push(p), passThroughOnException() {} };
+      const sent = []; const q = w.env.JOURNALISM_QUEUE; w.env.JOURNALISM_QUEUE = { send: async b => { sent.push(JSON.parse(JSON.stringify(b))); } };
+      const r = await worker.fetch(new Request(`https://relay.test/v2/games?sport=wc26&date=${DAY}`), w.env, ctx); await r.text();
+      while (waits.length) await Promise.allSettled(waits.splice(0));
+      w.env.JOURNALISM_QUEUE = q;
+      return sent.filter(j => j.type === 'game-brief');
+    });
+    return w;
+  };
+
+  const w = make(); board.wc = [match(2, 1)];
+  const first = await w.pull();
+  eq('wc, no stored recap: the finished match is asked for', ids(first), ['espn:760999']);
+  eq('wc: the hash is marked as one of the facts', /^f1:/.test(first[0]?.gameHash), true);
+  await w.consume(first);
+  const stored = w.row(ROW);
+  eq('wc: the consumer stored the recap row under this id, with the job\'s hash', stored && stored.context_hash === first[0]?.gameHash, true);
+
+  w.expire();
+  eq('wc, copy expired, same facts: the match is not asked for again', ids(await w.pull()), []);
+  eq('wc: the card copy is back with the stored text', w.copy('760999')?.brief, stored && stored.brief_text);
+  eq('wc: the stored row was not touched', w.row(ROW), stored);
+
+  // Every row written before this change holds a hash of a whole prompt, or none.
+  w.env.ARCHIVE_DB.db.prepare("UPDATE briefs SET context_hash = '1a2b3c' WHERE id = ?").run(ROW);
+  w.expire();
+  eq('wc old row: a recap stored before facts hashes is not written again', ids(await w.pull()), []);
+  w.env.ARCHIVE_DB.db.prepare('UPDATE briefs SET context_hash = NULL WHERE id = ?').run(ROW);
+  w.expire();
+  eq('wc old row: nor is one stored with no hash', ids(await w.pull()), []);
+  eq('wc old row: its text is on the card', w.copy('760999')?.brief, stored && stored.brief_text);
+
+  // A live write-up still on the card must not stand in for the recap once the match is over.
+  w.env.FIELD_JOURNALISM.m.set('brief:game:760999', JSON.stringify({ brief: 'In play.', isFinal: false, contextHash: 'zz' }));
+  eq('wc: with a live write-up on the card, the stored recap is not asked for', ids(await w.pull()), []);
+  eq('wc: and replaces it on the card', w.copy('760999')?.brief, stored && stored.brief_text);
+
+  w.env.ARCHIVE_DB.db.prepare('UPDATE briefs SET context_hash = ? WHERE id = ?').run(first[0]?.gameHash, ROW);
+  w.expire(); board.wc = [match(3, 1)];
+  eq('wc: a corrected final score is asked for again', ids(await w.pull()), ['espn:760999']);
+
+  w.expire(); board.wc = [match(2, 1)];
+  w.env.ARCHIVE_DB.broken = true;
+  eq('wc: when the stored row cannot be read, it is asked for as before', ids(await w.pull()), ['espn:760999']);
+  w.env.ARCHIVE_DB.broken = false;
+  board.wc = [];
+}
+
 // ── 3. the module's refusals ────────────────────────────────────────────────
 {
   const mod = await import(pathToFileURL(path.join(SRC, 'stored-recap.js')).href).catch(e => ({ missing: e.code || e.message }));
@@ -265,5 +332,5 @@ const ids = jobs => jobs.map(j => String(j.eventId)).sort();
   console.error = quiet;
 }
 
-console.log(failed ? `STORED-RECAP FAILED: ${failed} of ${total}` : `STORED-RECAP OK: ${total} of ${total}. Covers the cron per-game loop and the NHL finals path through the real worker with stubbed feeds; not the live deploy.`);
+console.log(failed ? `STORED-RECAP FAILED: ${failed} of ${total}` : `STORED-RECAP OK: ${total} of ${total}. Covers the cron per-game loop, the NHL finals path and the World Cup result path through the real worker with stubbed feeds; not the live deploy.`);
 process.exit(failed ? 1 : 0);

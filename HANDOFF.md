@@ -10,13 +10,24 @@
 - **Pilot:** see the session doc's run record (dispatched after this commit).
 - **Task 2, not built, with its unblock criterion:** the cron lane in `src/bsd-finalize.js` starts when `outbox/bsd-lineups-backfill-complete.json` is on main (`docs/CC-CMD-2026-12-27-bsd-lineups-capture.md`, "Tasks, in order": the task now lists what the file's `pendingMatches`, per-match `try`/`catch` and `countTry` mean for it). A wake of the building session is scheduled for 2026-12-30 12:00 UTC.
 
+## SESSION - 2026-12-28 (owner: "Yes to both") - 11 more World Cup corrections applied; the World Cup writer keeps a stored recap
+
+**Session doc:** outbox/cc-session-2026-12-28-wc-writer-keeps-recap.md
+
+- 11 rows applied (runs 52358065847 check, 52358159576 apply); all 242 read back with the new text.
+- `writeWCResult` puts a stored recap back instead of asking for a new one.
+- **Open:** 15 group matches have no `game_recap_wc26_` row and would get a first one on request; `CONTRACTS.md` (both
+  copies) does not yet name this writer.
+Open (held): `docs/CC-CMD-2026-12-28-wc-same-group-finals.md` - four ways a finished match still gets a new recap or no card.
+
 ## SESSION - 2026-12-28 (owner: "Yes, push it and apply the corrections") - 231 World Cup recap corrections
 
 **Session doc:** outbox/cc-session-2026-12-28-wc-recap-corrections.md
 
 - Plan `outbox/wc-recap-corrections-2026-12-28.json`; outcome in its `-check-result.json` and `-apply-result.json`.
   Undo: workflow `apply-recap-shot-corrections.yml`, `mode=restore`, same plan file.
-- **Open:** 32 World Cup match screens lead with another write-up type (mostly night_owl), not covered.
+- 11 more rows filed as `game_live` (5 exact copies of old recaps): `outbox/wc-live-filed-corrections-2026-12-28.json`.
+- **Open:** World Cup night_owl and other write-up types are not covered.
 
 ## SESSION - 2026-12-28 (owner: "Yes, push it and apply both fixes") - 270 recaps and the NHL 9-21 score APPLIED
 

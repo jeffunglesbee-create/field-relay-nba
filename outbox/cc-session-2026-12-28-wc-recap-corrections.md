@@ -39,3 +39,19 @@ ESPN's data for all 104 matches. 231 change, 41 do not. 60 of the changed rows a
 
 The workflow commits its outcome as `outbox/wc-recap-corrections-2026-12-28-<mode>-result.json`. This document was written
 before either run.
+
+## Applied (231 rows)
+- Workflow `check` (run 52347972265): 231 of 231 pending. Workflow `apply` (run 52348100715): 231 sent, 231 done, no write errors.
+- Read back through `/context/date`: 231 of 231 serve the new text; the 76 other World Cup `game_recap` rows are unchanged.
+
+## Missed by the first plan: 15 rows filed as `game_live` under `game_recap` ids
+The first read took `brief_type = 'game_recap'` only. Owner, after being told: "Yes to both" (these rows, and the writer
+change below).
+
+- `outbox/wc-live-filed-corrections-2026-12-28.json`: 11 rows. 5 are exact copies of an old recap and take the same
+  corrected text; 3 lose a "tonight" for a daytime kickoff; 2 say "0 goals" where they said "0 points"; 1 loses a false
+  sentence. The other 4 rows are correct as written.
+- Public before this write: field-tonight's pages for 06-23, 06-26, 06-27 and 07-05 showed some of these texts (rendered).
+- The apply script on a stand-in SQLite table: check 11 pending, apply 11 done, restore 11 back to the old text.
+- Left alone: the `pre_game_overwritten` archive copy of the final's old recap. field-tonight's 07-19 page does not show it.
+- Apply and undo: same workflow, `plan_file=outbox/wc-live-filed-corrections-2026-12-28.json`.
