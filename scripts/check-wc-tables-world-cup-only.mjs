@@ -83,6 +83,7 @@ function stubUpstreams(events, slug) {
 
 /** One /v2/games request against the real worker. Returns what the WC2026_DB stub saw. */
 // Four teams for the group the live World Cup control reads, so computeAdvancementProb has standings to work from.
+const writerErrors = [];   // every rejected writer call, over every request
 const GROUP_F = ['Netherlands', 'Japan', 'Sweden', 'Tunisia'].map((team, i) => ({ group_id: 'F', team, played: 2, won: 1 - (i > 1 ? 1 : 0), drawn: 0, lost: 1, gf: 3 - i, ga: 2, gd: 1 - i, points: 3 - i }));
 async function request(worker, sport, events, slug) {
   stubUpstreams(events, slug);
@@ -94,11 +95,14 @@ async function request(worker, sport, events, slug) {
     const s = { run: async () => ({ meta: { changes: 1 } }), first: async () => null, all: async () => ({ results: rows }), bind: (...a) => { rec.binds = a; return s; } };
     return s;
   };
-  const env = { WC2026_DB: { prepare: mk } };
+  // batch runs statements this stub prepared (each already recorded), in order.
+  const batch = async (list) => { const out = []; for (const s of list) out.push(await s.run()); return out; };
+  const env = { WC2026_DB: { prepare: mk, batch } };
   const waits = [];
   const ctx = { waitUntil: p => waits.push(p), passThroughOnException() {} };
   const r = await worker.fetch(new Request(`http://relay.test/v2/games?sport=${sport}&date=${DATE}`), env, ctx);
-  await Promise.allSettled(waits);
+  // The route waits on its writers with allSettled, which never rejects: a throw inside writeWCResult shows only in what it resolves to.
+  writerErrors.push(...(await Promise.allSettled(waits)).flatMap(s => (Array.isArray(s.value) ? s.value : [s])).filter(v => v.status === 'rejected').map(v => String(v.reason?.message || v.reason)));
   let body = null;
   try { body = await r.json(); } catch (_) { /* not JSON: body stays null and is read below as "no games array", never as an empty slate */ }
   // A body with no games array is `null`, not an empty list: absence is its own value, and the callers below read it as "not final".
@@ -171,6 +175,7 @@ async function selfTest() {
   eq('control: a live World Cup game writes no result (only a final does)', wcLive.inserts, 0);
   const wcGroup = await request(worker, 'wc26', [ev('Group A', 'Mexico', 'South Africa')], 'fifa.world');
   eq('control: a World Cup group final still rewrites its group standings', wcGroup.groupRewrites > 0, true);
+  eq('no call of the World Cup writer was rejected, in any case above', [...new Set(writerErrors)], []);
 
   console.log(`\nCOVERAGE: ${clubCases} club final cases (${keys.length} soccer keys read from V2_LEAGUES x ${CLUB_ROUNDS.length} rounds, plus ${REAL_CLUB.length} real strings), ${liveCases} live club cases, ${WC_ROUNDS.length + 3} World Cup control requests (six rounds as finals, a live game, a group final). D1 statements only: the BracketDO and brief-queue effects of the group path, and the rows already in production, are not checked.`);
   console.log(failed ? `SELF-TEST FAILED: ${failed}` : 'self-test passed');

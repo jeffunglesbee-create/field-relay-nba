@@ -2887,8 +2887,12 @@ function extractWCPhase(round) {
 
 // Recompute wc_group standings for one group from wc_results (idempotent)
 async function recomputeGroupStandings(db, groupId) {
-    await db.prepare('DELETE FROM wc_group WHERE group_id = ?').bind(groupId).run();
-    await db.prepare(`
+    // One batch is one transaction. As two separate statements, two finals of one group in one request interleaved (both
+    // DELETEs, then both INSERTs), the second INSERT failed on (group_id, team), and that match stopped here: no bracket
+    // notify, no recap. 2026-12-28.
+    await db.batch([
+    db.prepare('DELETE FROM wc_group WHERE group_id = ?').bind(groupId),
+    db.prepare(`
       INSERT INTO wc_group (group_id, team, played, won, drawn, lost, gf, ga, gd, points)
       SELECT group_id, team,
              SUM(played) AS played,
@@ -2915,7 +2919,8 @@ async function recomputeGroupStandings(db, groupId) {
         FROM wc_results WHERE group_id = ?
       ) r
       GROUP BY group_id, team
-    `).bind(groupId, groupId).run();
+    `).bind(groupId, groupId),
+    ]);
 }
 
 // ── WC team name normalization (June 18 2026) ─────────────────────────────

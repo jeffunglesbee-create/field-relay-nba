@@ -95,15 +95,19 @@ function stubUpstreams(events, bsd) {
 // Four teams for the group a live control reads, so computeAdvancementProb has standings to work from.
 const GROUP_ROWS = ['Netherlands', 'Japan', 'Sweden', 'Tunisia'].map((team, i) => ({ group_id: 'F', team, played: 2, won: 1 - (i > 1 ? 1 : 0), drawn: 0, lost: 1, gf: 3 - i, ga: 2, gd: 1 - i, points: 3 - i }));
 
-/** A stub WC2026_DB: records every prepared statement and every OTHER member the worker reaches for (exec, batch, ...). */
+/** A stub WC2026_DB: records every prepared statement and every OTHER member the worker reaches for (exec, ...). */
 function stubDb(stmts, other, rowsFor = () => []) {
+  const mine = new Set();
   const mk = (sql) => {
     const rec = { sql, binds: null };
     stmts.push(rec);
     const s = { run: async () => ({ meta: { changes: 1 } }), first: async () => null, all: async () => ({ results: rowsFor(sql) }), bind: (...a) => { rec.binds = a; return s; } };
+    mine.add(s);
     return s;
   };
-  return new Proxy({ prepare: mk }, { get(t, k) { if (k in t) return t[k]; other.push(String(k)); return undefined; } });
+  // batch runs, in order, statements THIS stub prepared (each already recorded); anything else handed to it is recorded.
+  const batch = async (list) => { const out = []; for (const s of list) { if (!mine.has(s)) other.push('batch: a statement this stub did not prepare'); out.push(await s.run()); } return out; };
+  return new Proxy({ prepare: mk, batch }, { get(t, k) { if (k in t) return t[k]; other.push(String(k)); return undefined; } });
 }
 
 /** What the stub saw, in the words the cases assert on. */
@@ -125,7 +129,7 @@ function classify(stmts, other) {
 }
 const groupLetters = (c) => c.groupInserts.map(b => b?.[1] ?? null);
 
-// Every case's anomalies: a D1 member other than prepare, or a writer promise that REJECTED. The worker wraps its writers in
+// Every case's anomalies: a D1 member other than prepare and batch, or a writer promise that REJECTED. The worker wraps its writers in
 // Promise.allSettled, which never rejects, so a throw inside writeWCResult is invisible unless allSettled is watched: it is patched
 // for the length of a request and the rejection reasons are kept.
 const anomalies = [];
@@ -285,10 +289,10 @@ async function selfTest() {
   const live = await request(worker, [ev('Group F', 'Netherlands', 'Japan', 'live')]);
   eq('control: a live group game still reads its group and is stamped with an advancement probability', [live.groupReads > 0, live.advancementStamped], [true, 1]);
 
-  eq('no case reached for a D1 member other than prepare, and no writer promise was rejected (every request and sweep above)', anomalies, []);
+  eq('no case reached for a D1 member other than prepare or batch, and no writer promise was rejected (every request and sweep above)', anomalies, []);
 
   console.log(`\nCOVERAGE: ${caseNo} requests against the real worker (${path.relative(HERE, INDEX_MODULE) || INDEX_MODULE}): ${KNOCKOUT.length} real knockout strings as finals and ${KNOCKOUT.length} live, ${UNMARKED.length} unmarked rounds, 3 extractor edges, ${KNOCKOUT.length} precedence cases, 4 BSD cases, 3 sweep runs (the real scheduled handler; one with a tried marker), ${LETTERS.length} group letters + the bare form + 1 live as controls. ` +
-    'Every request also asserts no D1 member beyond prepare and no rejected writer. NOT checked: production rows, BracketDO and the brief queue, the real D1 schema (the stub never runs SQL), the adapter\'s other round sources, and what BSD served during the tournament.');
+    'Every request also asserts no D1 member beyond prepare and batch, and no rejected writer. NOT checked: production rows, BracketDO and the brief queue, the real D1 schema (the stub never runs SQL), the adapter\'s other round sources, and what BSD served during the tournament.');
   console.log(failed ? `SELF-TEST FAILED: ${failed}` : 'self-test passed');
   return failed;
 }

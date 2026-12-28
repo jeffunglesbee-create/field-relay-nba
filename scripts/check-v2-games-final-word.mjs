@@ -134,16 +134,17 @@ async function selfTest() {
       WC2026_DB: { prepare: (sql) => {
         if (/INSERT[\s\S]*wc_results/.test(sql)) wcInserts++;
         return { ...stmt, bind: () => stmt };
-      } },
+      }, batch: async (list) => { const out = []; for (const s of list) out.push(await s.run()); return out; } },
       JOURNALISM_QUEUE: { send: async (m) => { briefs.push(m?.type ?? 'message'); } },
       FIELD_JOURNALISM: { get: async (k) => (kvSlate && k === `wnba:slate:${DATE}` ? kvSlate : null), put: async () => {}, list: async () => ({ keys: [] }) },
     };
     const ctx = { waitUntil: p => waits.push(p), passThroughOnException() {} };
     const r = await worker.fetch(new Request(`http://relay.test/v2/games?sport=${sport}&date=${DATE}`), env, ctx);
-    await Promise.allSettled(waits);
+    // The route waits on its writers with allSettled, which never rejects: a throw inside writeWCResult shows only in what it resolves to.
+    const writerErrors = (await Promise.allSettled(waits)).flatMap(s => (Array.isArray(s.value) ? s.value : [s])).filter(v => v.status === 'rejected').map(v => String(v.reason?.message || v.reason));
     let body = null;
     try { body = await r.json(); } catch (_) { /* not JSON */ }
-    return { status: r.status, body, urls: [...seen], waits: waits.length, wcInserts, briefs: briefs.length };
+    return { status: r.status, body, urls: [...seen], waits: waits.length, wcInserts, briefs: briefs.length, writerErrors };
   };
   // What a board says for its scheduled, its live and its finished game, by the ESPN event id.
   const words = (res, ids) => {
@@ -196,7 +197,7 @@ async function selfTest() {
   eq('G1 a finished game on nba, wnba, cbb, afl, nfl, cfb or mlb is handed to no writer and enqueues no brief: [waitUntil calls, wc_results inserts, briefs]',
     noWriter, Object.fromEntries(Object.keys(BOARDS).map(s => [s, [0, 0, 0]])));
   const wc = await get('wc26', 'ok');
-  eq('G1 control: a World Cup group final is handed to the writer and writes its result', [wc.waits, wc.wcInserts > 0], [1, true]);
+  eq('G1 control: a World Cup group final is handed to the writer, which writes its result and finishes', [wc.waits, wc.wcInserts > 0, wc.writerErrors], [1, true, []]);
 
   console.log(`\nchecked 8 ESPN boards (nba, wnba, cbb, afl, nfl, cfb, mlb, epl) and 2 secondaries (mlb statsapi, wnba KV) on the real worker, the exported WNBA adapter directly, and the no-writer, no-brief guard on 7 boards with wc26 as the control for the writer counters (the brief counter has no control that moves it on these boards: the one JOURNALISM_QUEUE send in /v2/games sits in the NHL branch, which check-v2-games-ambient-no-briefs.mjs holds). Not checked here: nhl (check-v2-games-ambient-no-briefs.mjs reads its 'final'), aflw (check-v2-games-aflw.mjs), the other soccer leagues (the epl adapter), breaks and postponements (check-v2-games-nba-board.mjs), and the page's reading of the word (field-laboratory)`);
   console.log(failed ? `SELF-TEST FAILED: ${failed}` : 'self-test passed');

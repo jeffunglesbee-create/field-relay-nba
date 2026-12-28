@@ -44,15 +44,18 @@ const BODY = { game_id: 'manual:wc26_check_2026-06-20', group_id: 'e', home: 'Ge
 
 /** One POST /wc/admin/seed. `bearer` null sends none; `secret` false leaves FIELD_MCP_SECRET unbound; `raw` sends the body as given. */
 async function seed(worker, body, { bearer = SECRET, secret = true, raw = null } = {}) {
-  const stmts = [], other = [];
+  const stmts = [], other = [], mine = new Set();
   const mk = (sql) => {
     const rec = { sql, binds: null };
     stmts.push(rec);
     const s = { run: async () => ({ meta: { changes: 1 } }), first: async () => null, all: async () => ({ results: [{ group_id: 'E', team: 'Germany', played: 1, points: 3 }] }), bind: (...a) => { rec.binds = a; return s; } };
+    mine.add(s);
     return s;
   };
-  // Any member other than prepare (exec, batch, ...) is recorded: a write the stub could not see would otherwise pass as "nothing written".
-  const db = new Proxy({ prepare: mk }, { get(t, k) { if (k in t) return t[k]; other.push(String(k)); return undefined; } });
+  // Any member other than prepare and batch (exec, ...) is recorded: a write the stub could not see would otherwise pass as "nothing written".
+  // batch runs, in order, statements THIS stub prepared (each already recorded); anything else handed to it is recorded.
+  const batch = async (list) => { const out = []; for (const s of list) { if (!mine.has(s)) other.push('batch: a statement this stub did not prepare'); out.push(await s.run()); } return out; };
+  const db = new Proxy({ prepare: mk, batch }, { get(t, k) { if (k in t) return t[k]; other.push(String(k)); return undefined; } });
   const env = { WC2026_DB: db, ...(secret ? { FIELD_MCP_SECRET: SECRET } : {}) };
   const headers = { 'Content-Type': 'application/json', ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}) };
   const waits = [];

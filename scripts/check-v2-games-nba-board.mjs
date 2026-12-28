@@ -137,13 +137,14 @@ async function selfTest() {
     const env = { WC2026_DB: { prepare: (sql) => {
       if (/INSERT[\s\S]*wc_results/.test(sql)) wcInserts++;
       return { ...stmt, bind: () => stmt };
-    } } };
+    }, batch: async (list) => { const out = []; for (const s of list) out.push(await s.run()); return out; } } };
     const ctx = { waitUntil: p => waits.push(p), passThroughOnException() {} };
     const r = await worker.fetch(new Request(`http://relay.test/v2/games?sport=${sport}&date=${DATE}`), env, ctx);
-    await Promise.allSettled(waits);
+    // The route waits on its writers with allSettled, which never rejects: a throw inside writeWCResult shows only in what it resolves to.
+    const writerErrors = (await Promise.allSettled(waits)).flatMap(s => (Array.isArray(s.value) ? s.value : [s])).filter(v => v.status === 'rejected').map(v => String(v.reason?.message || v.reason));
     let body = null;
     try { body = await r.json(); } catch (_) { /* not JSON */ }
-    return { status: r.status, body, urls: [...seen], waits: waits.length, wcInserts };
+    return { status: r.status, body, urls: [...seen], waits: waits.length, wcInserts, writerErrors };
   };
 
   // N1-N3: the board serves the day's games from ESPN, in the shape AmbientDO's
@@ -196,7 +197,7 @@ async function selfTest() {
   eq('N8 an EPL final is not handed to the WC writer either', [(epl.body?.games ?? []).map(x => x.state), epl.waits, epl.wcInserts], [['final'], 0, 0]);
   const wc = await get('wc26', 'ok');
   eq('N8 control: a World Cup group final is, and writes its result',
-    [(wc.body?.games ?? []).map(x => x.state), wc.waits, wc.wcInserts > 0], [['final'], 1, true]);
+    [(wc.body?.games ?? []).map(x => x.state), wc.waits, wc.wcInserts > 0, wc.writerErrors], [['final'], 1, true, []]);
 
   // F1-F5: the football board. A break is live and says so; the state words and the situation keys the
   // laboratory reads (state, periodNum/periodLabel, clock, scores, situation.isHalftime).
