@@ -8,6 +8,7 @@
 - `writeWCResult` puts a stored recap back instead of asking for a new one.
 - **Open:** 15 group matches have no `game_recap_wc26_` row and would get a first one on request; `CONTRACTS.md` (both
   copies) does not yet name this writer.
+Open (held): `docs/CC-CMD-2026-12-28-wc-same-group-finals.md` - four ways a finished match still gets a new recap or no card.
 
 ## SESSION - 2026-12-28 (owner: "Yes, push it and apply the corrections") - 231 World Cup recap corrections
 
