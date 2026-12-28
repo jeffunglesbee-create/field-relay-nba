@@ -80,3 +80,12 @@ postseason rows left out. (2) The five fixtures were asked by D1 id and the answ
 id parsed from the D1 id. Neither is a defect of the deploy.
 
 **Not read live:** a `found` process answer on a game that was not captured; the route on a game whose stored copy is not yet final (named `unavailable`, seen for the two August rows).
+
+**The laboratory and field-tonight halves, landed (2026-12-28).** Both keep `src/ArchiveBrief.fs` byte-identical (`cmp` says identical at the time of each commit) and follow the relay's shot rule.
+
+| repo | on `main` | evidence |
+|---|---|---|
+| field-tonight | `0f3dee1` (merge of `antigravity/gio-journalism-pass2` on top of the parallel session's `cd50a26`), docs `a5195f5` | Local confidence gate 15 of 15 (100%). `verify` run 52326611098 success; deploy success; the live `version.txt` equals the commit. Suite 1546 of 1546; 5 new mutations 5 of 5 caught on the merged tree. |
+| field-laboratory | `248fe9a1` (code `0e563d27`) | Suite 708 of 708; 11 new mutations 11 of 11 caught. Full gate `verify-full.yml` run 52330564355 on `0e563d27`: 19 of 19 jobs success, including "Confidence gate (>= 95)". Push runs on `248fe9a1`: `verify` 52339406949 and `guards` 52339406798 success. |
+
+Not done, and where it is recorded: field-tonight's record says the page draws `actorMemory` only (`teamCallbacks` is decoded and drawn nowhere) and gives the unblock criteria for reading a dossier on the live page. Tonight's mutation record carries 1377 earlier verdicts that were not re-run here. The editorial wiring and the lineups writer wait for the owner.
