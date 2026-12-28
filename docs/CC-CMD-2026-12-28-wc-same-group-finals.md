@@ -1,7 +1,7 @@
 # Claude Code Command — a finished World Cup match can still get a new recap, or no card
 
 **Repo:** field-relay-nba · **Branch:** main, direct commits
-**Status:** IN PROGRESS — owner 2026-12-28 "Yes to both": all four built; the live check follows the deploy. Task 5 is open and needs the owner's yes.
+**Status:** IN PROGRESS — owner 2026-12-28 "Yes to both": all four deployed and checked live at 21:27Z (session doc); a second read after the cards expire is due. Task 5 is open and needs the owner's yes.
 
 Searched by content first (BUILD-ON-A): no CC-CMD covers the standings step. Related:
 `docs/CC-CMD-2026-12-19-journalism-cost-levers.md` task 4 (a finished recap is written once).
@@ -22,6 +22,7 @@ Searched by content first (BUILD-ON-A): no CC-CMD covers the standings step. Rel
    - **5** have one under `game_recap_wc26_football:<apiSportsId>` (written 06-24 and 06-25): 760454 (1489401), 760455
      (1489400), 760459 (1539008), 760465 (1489406), 760466 (1489407). The goals in each agree with ESPN's match summary.
    - **6** showed none: 760441, 443, 445, 452, 469, 477. Their `game_recap` row under the cron's id is pre-match or in-play.
+     (760441, 443, 445 and 452 have `night_owl` post-match write-ups, which the writer does not read.)
    This line first said all 15 had their recap under the cron's id, then that only 4 had one. Both were wrong: the second
    search did not look under the api-sports id. An adversarial review found it before the push.
 3. `restoreStoredRecap` returns false when the card put fails, and the writer then overwrites the stored recap.
