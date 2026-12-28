@@ -143,7 +143,8 @@ await scenario('429', { matches: mk(101, 6), answer: (id) => (id === '103' ? { s
   is('429: the reason names the status, the match and the retry-after', /BSD answered 429 for epl\/103 \(retry-after 30\)/.test(r.latest().stoppedBecause));
   eq('429: no ledger entry (a stop is not a try)', r.ledger().tries, {});
   eq('429: no marker', r.complete(), null);
-  eq('429: the rate-limit header BSD sent is in the report', r.latest().rateLimitHeaders, { 'retry-after': '30' });
+  eq('429: the rate-limit header BSD sent is in the report, under the 429 that carried it', r.latest().rateLimitHeaders, { '429': { 'retry-after': { count: 1, first: '30', last: '30' } } });
+  eq('429: every BSD answer is counted by status', r.latest().statusCounts, { '200': 2, '429': 1 });
   eq('429: the files are final, not partial', r.latest().partial, false);
 });
 for (const code of [401, 402, 403]) {
@@ -230,10 +231,31 @@ await scenario('isolated-transient', { matches: mk(101, 6), answer: (id) => (id 
   eq('isolated: one failure among good answers is one try on that match, exit 0, five written', [r.code, f.st.puts.length, Object.keys(r.ledger().tries), r.ledger().tries['epl/103'].tries], [0, 5, ['epl/103'], 1]);
   eq('isolated: no control needed', r.latest().controlAsked, null);
 });
+// the 2026-12-28 run (52383926860) saw one retry-after: 60 among 900 answers and the merged report could not say which answer carried it
+await scenario('rate-attribution', {
+  matches: mk(101, 6),
+  answer: (id) => ({ 103: { status: 502, body: '', headers: { 'retry-after': '60' } }, 105: { status: 200, body: sheet('105'), headers: { 'X-RateLimit-Remaining': '5' } }, 106: { status: 200, body: sheet('106'), headers: { 'x-ratelimit-remaining': '4' } } })[id] || null,
+}, async (f, d) => {
+  const r = await runner(f, d);
+  const l = r.latest();
+  eq('rate: the retry-after is under the 502 that carried it and under no other status', l.rateLimitHeaders['502'], { 'retry-after': { count: 1, first: '60', last: '60' } });
+  eq('rate: the 200s carry no retry-after, and their own header is under 200 with first and last', l.rateLimitHeaders['200'], { 'x-ratelimit-remaining': { count: 2, first: '5', last: '4' } });
+  eq('rate: no other status appears', Object.keys(l.rateLimitHeaders).sort(), ['200', '502']);
+  eq('rate: every answer is counted by status, the denominator', l.statusCounts, { '200': 5, '502': 1 });
+  eq('rate: three of six answers carried a header', l.rateLimitAnswers, 3);
+  is('rate: the coverage line states the denominator', /3 of 6 BSD answers carried a rate-limit-class header/.test(l.coverageLine));
+  is('rate: the console says it too', /BSD answers by status \{"200":5,"502":1\}; rate-limit headers by status/.test(r.out));
+});
+await scenario('rate-none', { matches: mk(101, 4) }, async (f, d) => {
+  const r = await runner(f, d);
+  eq('rate-none: no header seen is an empty record, not an invented one', [r.latest().rateLimitHeaders, r.latest().rateLimitAnswers, r.latest().statusCounts], [{}, 0, { '200': 4 }]);
+  is('rate-none: the coverage line says 0 of 4', /0 of 4 BSD answers carried a rate-limit-class header/.test(r.latest().coverageLine));
+});
 await scenario('timeout', { matches: mk(101, 2), answer: (id) => (id === '101' ? { hang: true } : null) }, async (f, d) => {
   const r = await runner(f, d, { BSD_TIMEOUT_MS: '300' });
   is('timeout: a hung answer is a transient failure named timeout (the test shortens the runner\'s 10 s wait to 0.3 s)', r.latest().transientReasons.timeout === 1);
   eq('timeout: the other match is kept', f.st.puts.length, 1);
+  is('timeout: a call that got no answer is asked and is not an answer in the denominator (1 of 2 asks answered)', /of 1 BSD answers carried a rate-limit-class header/.test(r.latest().coverageLine) && r.latest().asked === 2);
 });
 
 await scenario('refusals-then-sheet-then-429', { matches: mk(101, 6), answer: (id) => ({ 101: { status: 404, body: '{}' }, 102: { status: 404, body: '{}' }, 104: { status: 429, body: '{}' } }[id] || null) }, async (f, d) => {

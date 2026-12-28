@@ -1189,7 +1189,7 @@ jobs:
 
       # 2026-12-28. The BSD lineups runner (docs/CC-CMD-2026-12-27-bsd-lineups-capture.md, the owner's order "the runner first"). Three checks, each broken on purpose in
       # its own harness: the pure rules, the runner's control flow against fake servers on this machine (stops, tries, the marker, bytes, partial writes), and the
-      # workflow's wiring (secrets, dry-run, the cap, the artifact names). The 113-mutant harness over the first two (scripts/mutate-backfill-bsd-lineups.mjs, about four
+      # workflow's wiring (secrets, dry-run, the cap, the artifact names). The 135-mutant harness over the first two (scripts/mutate-backfill-bsd-lineups.mjs, about four
       # minutes) runs in bsd-lineups-backfill.yml on a dispatch, not here.
       - name: the BSD lineups runner's rules, its control flow and its workflow's wiring can fail
         if: always()

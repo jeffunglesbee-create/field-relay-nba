@@ -110,6 +110,33 @@ export function rateHeaders(headers) {
   return out;
 }
 
+/**
+ * BSD's answers counted by HTTP status: {"200": 899, "502": 1}. It is the denominator of tallyRate, so a header seen on 1 answer reads as 1 of N. Pure: a new object.
+ */
+export function tallyStatus(counts, status) {
+  const k = String(status);
+  const had = Object.hasOwn(counts, k) && Number.isInteger(counts[k]) ? counts[k] : 0;
+  return { ...counts, [k]: had + 1 };
+}
+
+/**
+ * The rate-limit-class headers by the status that carried them: {"502": {"retry-after": {count: 1, first: "60", last: "60"}}}. A merge of names alone (run 52383926860,
+ * 2026-12-28) said that retry-after was seen once and not on which answer. `first` and `last` are the first and last value, so a counting-down header shows its trend in two
+ * values and the report stays small. Pure: with no such header on the answer it returns `tally` itself (same object), otherwise a new one.
+ */
+export function tallyRate(tally, status, headers) {
+  const rl = rateHeaders(headers);
+  const names = Object.keys(rl);
+  if (names.length === 0) return tally;
+  const s = String(status);
+  const inner = { ...(Object.hasOwn(tally, s) ? tally[s] : {}) };
+  for (const n of names) {
+    const v = String(rl[n]).slice(0, 120);
+    inner[n] = Object.hasOwn(inner, n) ? { count: inner[n].count + 1, first: inner[n].first, last: v } : { count: 1, first: v, last: v };
+  }
+  return { ...tally, [s]: inner };
+}
+
 export function median(a) {
   if (!a.length) return null;
   const s = [...a].sort((x, y) => x - y);

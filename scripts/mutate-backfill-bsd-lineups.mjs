@@ -13,8 +13,8 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const MIN_ASSERTIONS = 94;        // the lib check
-const MIN_RUN_ASSERTIONS = 105;   // the control-flow harness
+const MIN_ASSERTIONS = 110;       // the lib check
+const MIN_RUN_ASSERTIONS = 116;   // the control-flow harness
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const LIB = 'bsd-lineups-backfill-lib.mjs', RUNNER = 'backfill-bsd-lineups.mjs', CHECK = 'check-backfill-bsd-lineups.mjs', RUNCHECK = 'check-backfill-bsd-lineups-run.mjs';
 const lib = fs.readFileSync(path.join(dir, LIB), 'utf8');
@@ -86,6 +86,19 @@ const MUTANTS = [
   M('rateHeaders: retry-after not read', '|retry-after', ''),
   M('rateHeaders: x-rate not read', '|x-rate', ''),
   M('rateHeaders: names kept as sent', 'out[k.toLowerCase()] = v', 'out[k] = v'),
+  M('tallyStatus: the count does not go up', 'return { ...counts, [k]: had + 1 };', 'return { ...counts, [k]: 1 };'),
+  M('tallyStatus: the other statuses are dropped', 'return { ...counts, [k]: had + 1 };', 'return { [k]: had + 1 };'),
+  M('tallyStatus: the input is changed', 'return { ...counts, [k]: had + 1 };', 'counts[k] = had + 1; return counts;'),
+  M('tallyStatus: a count that is not a number is kept', 'Object.hasOwn(counts, k) && Number.isInteger(counts[k]) ? counts[k] : 0', 'Object.hasOwn(counts, k) ? counts[k] : 0'),
+  M('tallyRate: an answer with no header gets a new object', 'if (names.length === 0) return tally;', 'if (names.length === 0) return { ...tally };'),
+  M('tallyRate: a header is never recorded', 'if (names.length === 0) return tally;', 'if (names.length >= 0) return tally;'),
+  M('tallyRate: the status is ignored', 'const s = String(status);\n  const inner', "const s = '0';\n  const inner"),
+  M('tallyRate: the count does not go up', '{ count: inner[n].count + 1, first: inner[n].first, last: v }', '{ count: 1, first: inner[n].first, last: v }'),
+  M('tallyRate: the first value is overwritten', 'first: inner[n].first, last: v }', 'first: v, last: v }'),
+  M('tallyRate: the last value is not taken', 'first: inner[n].first, last: v }', 'first: inner[n].first, last: inner[n].last }'),
+  M('tallyRate: a long value is kept whole', 'String(rl[n]).slice(0, 120)', 'String(rl[n])'),
+  M('tallyRate: the other statuses are dropped', 'return { ...tally, [s]: inner };', 'return { [s]: inner };'),
+  M('tallyRate: the earlier tally is changed', 'const inner = { ...(Object.hasOwn(tally, s) ? tally[s] : {}) };', 'const inner = (Object.hasOwn(tally, s) ? tally[s] : {});'),
   M('median: nothing is not null', 'if (!a.length) return null;', ''),
   M('median: the lower middle', 'Math.floor(s.length / 2)', 'Math.floor((s.length - 1) / 2)'),
   M('median: sorted as text', '.sort((x, y) => x - y)', '.sort()'),
@@ -118,7 +131,16 @@ const RUNNER_MUTANTS = [
   M('runner: no held control', 'if (!control && heldLineups) {', 'if (false) {'),
   M('runner: fifty refusals do not end the run', "if (pending.filter((p) => p.kind === 'refused').length >= REFUSED_STREAK) {", 'if (false) {'),
   M('runner: fifty-one refusals end the run', "p.kind === 'refused').length >= REFUSED_STREAK", "p.kind === 'refused').length > REFUSED_STREAK"),
-  M('runner: no rate-limit header kept', 'if (Object.keys(rl).length) report.rateLimitHeaders', 'if (false) report.rateLimitHeaders'),
+  M('runner: BSD answers are not counted by status', 'report.statusCounts = tallyStatus(report.statusCounts, r.status);', ''),
+  M('runner: every answer is counted as a 200', 'tallyStatus(report.statusCounts, r.status)', 'tallyStatus(report.statusCounts, 200)'),
+  M('runner: the rate-limit header is credited to a 200', 'tallyRate(report.rateLimitHeaders, r.status, r.headers)', 'tallyRate(report.rateLimitHeaders, 200, r.headers)'),
+  M('runner: the rate-limit header is not tallied', 'const tallied = tallyRate(report.rateLimitHeaders, r.status, r.headers);', 'const tallied = report.rateLimitHeaders;'),
+  M('runner: the tally is not kept', 'report.rateLimitHeaders = tallied;', ''),
+  M('runner: answers with a header are not counted', 'if (tallied !== report.rateLimitHeaders) report.rateLimitAnswers++;', ''),
+  M('runner: every answer counts as one with a header', 'if (tallied !== report.rateLimitHeaders) report.rateLimitAnswers++;', 'report.rateLimitAnswers++;'),
+  M('runner: the denominator is left out of the coverage line', '; ${report.rateLimitAnswers} of ${answered} BSD answers carried a rate-limit-class header', ''),
+  M('runner: the denominator counts asks, not answers', 'of ${answered} BSD answers', 'of ${report.asked} BSD answers'),
+  M('runner: the console shows no status split', 'BSD answers by status ${JSON.stringify(report.statusCounts)}; rate-limit headers by status', 'rate-limit headers by status'),
   M('runner: the final report says partial', 'writeFiles(false);\nif (!dryRun && left', 'writeFiles(true);\nif (!dryRun && left'),
   M('runner: no periodic flush', 'if (report.asked % FLUSH_EVERY === 0) writeFiles(true);', ''),
   M('runner: a killed run is not handled', "process.on('SIGTERM', stopHandler('SIGTERM')); process.on('SIGINT', stopHandler('SIGINT'));", ''),

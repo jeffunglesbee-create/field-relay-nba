@@ -31,7 +31,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  todoFrom, acceptLineups, classifyStatus, verifyWritten, rateHeaders, median, lineupsKey, addTry, isComplete, givenUpByReason,
+  todoFrom, acceptLineups, classifyStatus, verifyWritten, rateHeaders, tallyStatus, tallyRate, median, lineupsKey, addTry, isComplete, givenUpByReason,
   MAX_TRIES, TRANSIENT_STREAK, REFUSED_STREAK,
 } from './bsd-lineups-backfill-lib.mjs';
 
@@ -106,7 +106,7 @@ console.log(`THIS RUN ${dryRun ? 'plan only: BSD is not asked and R2 is not writ
 const report = {
   at: started.toISOString(), mode: dryRun ? 'plan' : 'run', partial: false, maxCalls, listing: { keys: before.keys.length, pages: before.pages }, counts: plan.counts,
   asked: 0, written: 0, bytesWritten: 0, refused: {}, transient: 0, transientReasons: {}, controlAsked: null, stoppedBecause: null, capReached: false,
-  bsdLatencyMs: { median: null, max: null }, putLatencyMs: { median: null, max: null }, rateLimitHeaders: {}, startersNot22: 0,
+  bsdLatencyMs: { median: null, max: null }, putLatencyMs: { median: null, max: null }, statusCounts: {}, rateLimitHeaders: {}, rateLimitAnswers: 0, startersNot22: 0,
   verified: { checked: 0, missing: [], sizeDiffers: [], unverified: false }, remainingToAsk: plan.counts.todo, givenUp: givenUpByReason(ledger), coverageLine: '',
 };
 const latestPath = out(dryRun ? 'bsd-lineups-backfill-plan.json' : 'bsd-lineups-backfill-latest.json');
@@ -145,7 +145,10 @@ async function ask(m) {
   }
   bsdMs.push(performance.now() - t0); report.asked++;
   const rl = rateHeaders(r.headers);
-  if (Object.keys(rl).length) report.rateLimitHeaders = { ...report.rateLimitHeaders, ...rl };
+  report.statusCounts = tallyStatus(report.statusCounts, r.status);
+  const tallied = tallyRate(report.rateLimitHeaders, r.status, r.headers);
+  if (tallied !== report.rateLimitHeaders) report.rateLimitAnswers++;
+  report.rateLimitHeaders = tallied;
   const kind = classifyStatus(r.status);
   if (kind === 'stop') return { kind: 'stop', reason: `BSD answered ${r.status} for ${m.prefix}/${m.id}${rl['retry-after'] ? ` (retry-after ${rl['retry-after']})` : ''}` };
   if (kind === 'transient') {
@@ -270,12 +273,13 @@ if (!dryRun) { try { left = await run(); } catch (e) { fatal = e; report.stopped
 
 const v = report.verified;
 const refusedN = Object.values(report.refused).reduce((a, b) => a + b, 0);
+const answered = Object.values(report.statusCounts).reduce((a, b) => a + b, 0);
 report.coverageLine = dryRun
   ? `PLAN: ${plan.counts.incidents} incidents.json keys read from ${before.pages} listing page(s); ${plan.counts.todo} to ask; BSD was asked 0 times`
-  : `RUN: asked ${report.asked} of ${plan.todo.length} to ask (cap ${maxCalls}); wrote ${report.written}; refused ${refusedN}; transient ${report.transient}; ${v.unverified ? `NOT VERIFIED (the second listing failed) for ${v.checked} written key(s)` : `verified ${v.checked - v.missing.length - v.sizeDiffers.length} of ${v.checked} written keys present at the size sent`}; ${report.remainingToAsk} still to ask; given up ${Object.values(report.givenUp).reduce((a, b) => a + b, 0)}`;
+  : `RUN: asked ${report.asked} of ${plan.todo.length} to ask (cap ${maxCalls}); wrote ${report.written}; refused ${refusedN}; transient ${report.transient}; ${v.unverified ? `NOT VERIFIED (the second listing failed) for ${v.checked} written key(s)` : `verified ${v.checked - v.missing.length - v.sizeDiffers.length} of ${v.checked} written keys present at the size sent`}; ${report.remainingToAsk} still to ask; given up ${Object.values(report.givenUp).reduce((a, b) => a + b, 0)}; ${report.rateLimitAnswers} of ${answered} BSD answers carried a rate-limit-class header`;
 console.log(report.coverageLine);
 if (!dryRun) {
-  console.log(`BSD latency ms: median ${report.bsdLatencyMs.median}, max ${report.bsdLatencyMs.max}; R2 PUT ms: median ${report.putLatencyMs.median}, max ${report.putLatencyMs.max}; rate-limit headers seen: ${JSON.stringify(report.rateLimitHeaders)}; sheets without 11+11 starters: ${report.startersNot22}`);
+  console.log(`BSD latency ms: median ${report.bsdLatencyMs.median}, max ${report.bsdLatencyMs.max}; R2 PUT ms: median ${report.putLatencyMs.median}, max ${report.putLatencyMs.max}; BSD answers by status ${JSON.stringify(report.statusCounts)}; rate-limit headers by status ${JSON.stringify(report.rateLimitHeaders)}; sheets without 11+11 starters: ${report.startersNot22}`);
   console.log(`REFUSED  ${JSON.stringify(report.refused)}; TRANSIENT ${JSON.stringify(report.transientReasons)}; GIVEN UP ${JSON.stringify(report.givenUp)}`);
 }
 

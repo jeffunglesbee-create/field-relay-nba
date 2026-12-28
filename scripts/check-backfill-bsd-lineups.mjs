@@ -184,6 +184,31 @@ eq('verifyWritten: nothing written, nothing checked', L.verifyWritten([], after)
 eq('rateHeaders: the ones that could say what is left, lower-cased', L.rateHeaders(new Map([['RateLimit', '"day";r=7000;t=3600'], ['Retry-After', '30'], ['X-RateLimit-Remaining', '5'], ['Content-Type', 'application/json']])), { ratelimit: '"day";r=7000;t=3600', 'retry-after': '30', 'x-ratelimit-remaining': '5' });
 eq('rateHeaders: the hyphenated spelling, which "ratelimit" alone would miss', L.rateHeaders(new Map([['X-Rate-Limit-Remaining', '5']])), { 'x-rate-limit-remaining': '5' });
 eq('rateHeaders: none', L.rateHeaders(new Map([['content-type', 'application/json'], ['cf-ray', 'x']])), {});
+// ---- the tallies: which answer carried a header (the report once merged names and could not say; run 52383926860, 2026-12-28)
+{
+  const none = {};
+  const retry = new Map([['Retry-After', '60'], ['Content-Type', 'application/json']]);
+  const one = L.tallyRate(none, 502, retry);
+  eq('tallyRate: a header lands under the status that carried it, with a count and its first and last value', one, { '502': { 'retry-after': { count: 1, first: '60', last: '60' } } });
+  is('tallyRate: an answer with no such header returns the tally itself', L.tallyRate(one, 200, new Map([['content-type', 'application/json'], ['cf-ray', 'x']])) === one);
+  is('tallyRate: an answer with one returns a different object', L.tallyRate(one, 200, retry) !== one);
+  eq('tallyRate: the input is not changed', one, { '502': { 'retry-after': { count: 1, first: '60', last: '60' } } });
+  const two = L.tallyRate(one, 502, new Map([['retry-after', '30']]));
+  eq('tallyRate: the tally a later one was built from is still as it was', one, { '502': { 'retry-after': { count: 1, first: '60', last: '60' } } });
+  eq('tallyRate: the same header on the same status again counts, keeps the first value and takes the last', two, { '502': { 'retry-after': { count: 2, first: '60', last: '30' } } });
+  const three = L.tallyRate(two, 200, new Map([['X-RateLimit-Remaining', '5'], ['X-RateLimit-Limit', '7500']]));
+  eq('tallyRate: another status is its own key, and two headers on one answer are both kept, lower-cased', three, { '502': { 'retry-after': { count: 2, first: '60', last: '30' } }, '200': { 'x-ratelimit-remaining': { count: 1, first: '5', last: '5' }, 'x-ratelimit-limit': { count: 1, first: '7500', last: '7500' } } });
+  eq('tallyRate: a header seen on a 502 is not credited to a 200', Object.keys(three['200']).includes('retry-after'), false);
+  eq('tallyRate: a status given as a string is the same key as the number', L.tallyRate(L.tallyRate(none, '429', retry), 429, retry), { '429': { 'retry-after': { count: 2, first: '60', last: '60' } } });
+  eq('tallyRate: a long value is cut at 120 characters', L.tallyRate(none, 200, new Map([['retry-after', 'x'.repeat(500)]]))['200']['retry-after'].last.length, 120);
+  eq('tallyRate: the hyphenated spelling is read here too', L.tallyRate(none, 200, new Map([['X-Rate-Limit-Remaining', '5']])), { '200': { 'x-rate-limit-remaining': { count: 1, first: '5', last: '5' } } });
+  eq('tallyStatus: the first answer of a status is 1', L.tallyStatus({}, 200), { '200': 1 });
+  eq('tallyStatus: it counts up and keeps the others', L.tallyStatus({ '200': 3, '502': 1 }, 200), { '200': 4, '502': 1 });
+  eq('tallyStatus: a number and a string are one key', L.tallyStatus(L.tallyStatus({}, '502'), 502), { '502': 2 });
+  const c0 = { '200': 3 }; L.tallyStatus(c0, 200);
+  eq('tallyStatus: the input is not changed', c0, { '200': 3 });
+  eq('tallyStatus: a count that is not a whole number starts again at 1', L.tallyStatus({ '200': 'x' }, 200), { '200': 1 });
+}
 is('median: of nothing is null', L.median([]) === null);
 eq('median: of three, unsorted', L.median([3, 1, 2]), 2);
 eq('median: of four takes the upper middle', L.median([1, 2, 3, 4]), 3);
