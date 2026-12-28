@@ -125,7 +125,7 @@ import {
 import { buildFinalsContextBlock } from './finals-context.js';
 import { buildWCTeamContextBlock, slateHasWorldCup, loadWCPatches, applyWCPatch,
          WC_NAME_TO_CODE, WC_TEAM_CONTEXT } from './wc-team-context.js';
-import { assembleContext, findBracketImpact } from './context-assembler.js';
+import { assembleContext, findBracketImpact, archiveGameFields } from './context-assembler.js';
 import { ensureChangeLogTable, reconcile, getRecentChanges, cleanupChangelog } from './sync-reconciler.js';
 import { recordD1Write } from './d1-provenance.js';
 import { checkBriefFreshness } from './brief-freshness.js';
@@ -7955,6 +7955,7 @@ async function executeGameBriefBackfill(env, date) {
         sourceId: game.espn_event_id || null,  // feeds buildESPNSummaryContext
         league: game.league || null,           // enables WNBA/WTA/soccer sport promotion
         espnLeague: game.espn_league || null,
+        ...archiveGameFields(game),            // feeds gio_archive_editorial: a row is final only by its own finalized_at
       }, 600);
     } catch (e) { console.error("[GAME-BRIEF-BACKFILL] sport context assembly failed:", e.message); /* non-fatal */ }
 
@@ -15670,7 +15671,7 @@ export default {
                 const regMissing = await env.ARCHIVE_DB.prepare(`
                     SELECT g.id, g.date, g.sport, g.home, g.away,
                            g.home_score, g.away_score, g.closing_odds,
-                           g.venue, g.espn_event_id,
+                           g.venue, g.espn_event_id, g.finalized_at AS archive_finalized_at,
                            NULL as series_key, NULL as importance
                     FROM regular_season_games g
                     WHERE g.home_score IS NOT NULL ${dateClause}
@@ -15682,7 +15683,7 @@ export default {
                 const postMissing = await env.ARCHIVE_DB.prepare(`
                     SELECT g.id, g.date, g.sport, g.home, g.away,
                            g.home_score, g.away_score, g.closing_odds,
-                           g.venue, g.espn_event_id,
+                           g.venue, g.espn_event_id, g.finalized_at AS archive_finalized_at,
                            g.series_key, g.importance
                     FROM postseason_games g
                     WHERE g.home_score IS NOT NULL ${dateClause}
@@ -15762,6 +15763,7 @@ export default {
                                 sourceId: game.espn_event_id || null,  // feeds buildESPNSummaryContext
                                 league: game.league || null,           // enables WNBA/WTA sport promotion
                                 espnLeague: game.espn_league || null,
+                                ...archiveGameFields(game, game.archive_finalized_at),  // feeds gio_archive_editorial (the column is selected below under its own name)
                             }, 600);
                         } catch (e) { console.error("[BACKFILL-GAME-BRIEFS] sport context assembly failed:", e.message); }
 
@@ -18941,7 +18943,58 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
         // Returns the raw sport context blocks that would be injected into the
         // journalism prompt, without calling the LLM. Use for adapter verification.
         if (pathname === '/journalism/context-probe' && request.method === 'GET') {
-          const { assembleContext } = await import('./context-assembler.js');
+          const { assembleContext, buildGioArchiveEditorialContext } = await import('./context-assembler.js');
+          // ?archive=YYYY-MM-DD:ESPN_EVENT_ID[,...] (at most 10), CC-CMD-2026-12-28-gio-editorial-wiring task 4: the call the two backfills make, for
+          // archive rows, instead of the scoreboard games below (which carry no finalized_at, so the editorial block is '' for every one of them). It
+          // answers, per row, how big the editorial block is on its own, whether assembleContext kept it inside the 600-token budget, and how many rows
+          // were checked of how many asked. Read-only; no LLM call.
+          const _archiveParam = url.searchParams.get('archive');
+          if (_archiveParam) {
+            if (!env.ARCHIVE_DB) {
+              return new Response(JSON.stringify({ ok: false, error: 'ARCHIVE_DB not bound' }),
+                { status: 503, headers: { ...CORS, 'Content-Type': 'application/json' } });
+            }
+            const asked = _archiveParam.split(',').map(x => x.trim()).filter(Boolean);
+            const checkedRows = [];
+            for (const pair of asked.slice(0, 10)) {
+              try {
+                if (!/^\d{4}-\d{2}-\d{2}:\d+$/.test(pair)) { checkedRows.push({ archive: pair, error: 'expected YYYY-MM-DD:ESPN_EVENT_ID' }); continue; }
+                const [d, ev] = pair.split(':');
+                const row = await env.ARCHIVE_DB.prepare(
+                  `SELECT * FROM regular_season_games WHERE espn_event_id = ? AND date = ? LIMIT 1`
+                ).bind(String(ev), String(d)).first();
+                if (!row) { checkedRows.push({ archive: pair, found: false }); continue; }
+                // The same object executeGameBriefBackfill builds for a row (GAME-BRIEF-BACKFILL), so what is measured is what that path assembles.
+                const g = {
+                  sport: row.sport || 'sport', home: row.home || 'Home', away: row.away || 'Away',
+                  homeAbbr: '', awayAbbr: '',
+                  sourceId: row.espn_event_id || null,
+                  league: row.league || null,
+                  espnLeague: row.espn_league || null,
+                  ...archiveGameFields(row),
+                };
+                const assembled = await assembleContext(env, g, 600);
+                const own = await buildGioArchiveEditorialContext(env, g);
+                // An empty block is a refusal (not final, no event id) or a failed read; the route's own status says which.
+                let routeStatus = null;
+                if (!own) {
+                  const direct = await handleV2GioJournalismRoute({ url: new URL(`https://relay.internal/v2/gio/journalism?sport=${encodeURIComponent(String(row.sport).toLowerCase())}&date=${encodeURIComponent(String(row.date).slice(0, 10))}&event=${encodeURIComponent(String(row.espn_event_id))}`), env });
+                  routeStatus = direct.status;
+                }
+                checkedRows.push({
+                  archive: pair, found: true, sport: row.sport, finalized: Boolean(row.finalized_at),
+                  routeStatus,
+                  editorialBuilt: own.length > 0,
+                  editorialTokensEst: Math.ceil(own.length / 4),
+                  editorialKept: assembled.includes('[GIO ARCHIVE EDITORIAL BRIEF'),
+                  assembledTokensEst: Math.ceil(assembled.length / 4),
+                  tokenBudget: 600,
+                });
+              } catch (e) { checkedRows.push({ archive: pair, error: e.message }); }
+            }
+            return new Response(JSON.stringify({ ok: true, mode: 'archive', checked: checkedRows.length, of: asked.length, results: checkedRows }, null, 2),
+              { headers: { ...CORS, 'Content-Type': 'application/json' } });
+          }
           // Optional ?date=YYYY-MM-DD override — added 2026-06-30 so this debug
           // tool can verify context builders against a known past date when a
           // sport has no live game today (e.g. MLS during its World Cup pause,

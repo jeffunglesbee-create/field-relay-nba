@@ -1,5 +1,14 @@
 # FIELD Relay — HANDOFF
 
+## SESSION - 2026-12-28 (owner: "backfills only, last in priority") - the GIO editorial block wired at the two backfills
+
+**Session doc:** outbox/cc-session-2026-12-28-gio-editorial-wiring.md
+
+- **Built, not yet deployed when this was written:** `archiveGameFields` (`src/context-assembler.js`) handed to `executeGameBriefBackfill` and `GET /backfill/game-briefs`; the second backfill selects `finalized_at AS archive_finalized_at` so its scoring does not move; `?archive=DATE:ESPN_EVENT_ID` on `/journalism/context-probe`; `scripts/check-gio-editorial-wiring.mjs` (7 rows, 27 of 27 mutants caught). Priority stays 35. The whistle, the 15-minute cycle and the slate are untouched.
+- **Not built, on a measurement:** CC-CMD task 3 (the shooting rule seeing the packet). 60 of 60 packets, then 2,219 of 2,352 by an independent reviewer: the clauses state no figure about this match; 6 packets (0.27%) quote a stored recap with one about an EARLIER match.
+- **Filed, waiting on the finality-dimension work:** `docs/CC-CMD-2026-12-28-backfill-route-dim11-fact.md` (the second backfill still gives Dim 11 no fact; handing it one is a scoring era).
+- **Still to run in the session:** the post-deploy probe (`?archive=` on five real finals, `checked N of M`), recorded in the session doc and the CC-CMD.
+
 ## SESSION - 2026-12-28 (owner: "Yes to both") - the four World Cup recap gaps
 
 **Session doc:** outbox/cc-session-2026-12-28-wc-recap-gaps.md

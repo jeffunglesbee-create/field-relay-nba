@@ -1783,6 +1783,19 @@ const CONTEXT_SOURCES = [
 ];
 
 /**
+ * The three archive columns the editorial block's guard reads, taken from a regular_season_games / postseason_games row
+ * (CC-CMD-2026-12-28-gio-editorial-wiring, owner decision: the two backfills only). Spread into the game object an
+ * assembleContext call receives; nothing else is handed over. No other source reads `date`, `finalized_at` or
+ * `espn_event_id` from that object (git grep over this file, 2026-12-28), and `id` is deliberately not passed: bracket_impact
+ * reads `game.id` as a World Cup trigger. A row without a finalized_at, or without an espn_event_id (all 260 finalized
+ * postseason MLS rows), still returns '' from the guard, so the block fails closed.
+ * `finalizedAt` is for a caller whose row carries the column under another name (the second backfill: see its SELECT).
+ */
+function archiveGameFields(row, finalizedAt = row.finalized_at) {
+    return { date: row.date, finalized_at: finalizedAt, espn_event_id: row.espn_event_id };
+}
+
+/**
  * GIO Pass 2: Archive-backed, nimble editorial prompt packet for finalized games.
  * Pulls read-only D1 (`regular_season_games` + `briefs`) and optional R2 soccer depth via
  * `handleV2GioJournalismRoute`, then strips any raw `drama_peak` lines through `formatEditorialPromptPacket`
@@ -1892,6 +1905,7 @@ export {
     buildFPLPlayerContext,
     buildFPLMatchEventsContext,
     buildGioArchiveEditorialContext,
+    archiveGameFields,
     normalizeSportKey,
     buildMatchEventsContext,
     // selectScoringPlays is exported inline at its declaration.

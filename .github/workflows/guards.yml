@@ -1077,6 +1077,14 @@ jobs:
         if: always()
         run: node scripts/check-gio-r2-depth.mjs && node scripts/check-gio-r2-depth.mjs --mutate
 
+      # field-relay-nba docs/CC-CMD-2026-12-28-gio-editorial-wiring.md (owner, 2026-12-28: the editorial block reads at the two backfills only, and stays last in priority):
+      # scripts/check-gio-editorial-wiring.mjs holds the hand-over of date, finalized_at and espn_event_id, the two refusals (no finalized_at, no espn_event_id: the
+      # route is never reached), the order, the call-site list and the one-statement-about-shooting rule on a capture whose facts carry shot counts; --mutate breaks it
+      # 15 ways and each break must turn the row it targets red. It runs in a few seconds. if: always() is required here (rule D1 of scripts/check-doc-checks-always-run.py).
+      - name: The editorial block is handed a finalized row at the two backfills only, and the check can fail
+        if: always()
+        run: node scripts/check-gio-editorial-wiring.mjs && node scripts/check-gio-editorial-wiring.mjs --mutate
+
 
       # scripts/check-rss-proxy.mjs: /rss-proxy threw on every request from 2026-05-30 to 2026-12-23 (a `corsHeaders` nothing
       # declared) and no check called the route. It runs the whole Worker offline with a stubbed upstream; --mutate breaks the
