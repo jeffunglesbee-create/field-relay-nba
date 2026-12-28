@@ -1,0 +1,76 @@
+{
+  "probed_at": "2026-12-28T19:38:06.773Z",
+  "ok": false,
+  "error": null,
+  "stage1_dictionary": {
+    "season_clubs": 20,
+    "dictionary_entries": 23,
+    "unmapped_this_season": [],
+    "entries_for_clubs_not_in_this_season": [
+      "BUR",
+      "WHU",
+      "WOL"
+    ],
+    "espn_abbreviations_observed": [
+      "ARS (Arsenal)",
+      "AVL (Aston Villa)",
+      "BHA (Brighton & Hove Albion)",
+      "BOU (AFC Bournemouth)",
+      "BRE (Brentford)",
+      "CHE (Chelsea)",
+      "COV (Coventry City)",
+      "CRY (Crystal Palace)",
+      "EVE (Everton)",
+      "FUL (Fulham)",
+      "HUL (Hull City)",
+      "IPS (Ipswich Town)",
+      "LEE (Leeds United)",
+      "LIV (Liverpool)",
+      "MAN (Manchester United)",
+      "MNC (Manchester City)",
+      "NEW (Newcastle United)",
+      "NFO (Nottingham Forest)",
+      "SUN (Sunderland)",
+      "TOT (Tottenham Hotspur)"
+    ]
+  },
+  "stage2_builder": {
+    "gameweek": 17,
+    "fixtures_built": 4,
+    "non_empty": 4,
+    "with_table_line": 4,
+    "with_wdl_triple": [],
+    "sample": "\n[FPL MATCH EVENTS]\nGoals: N.Jackson (AVL)\nAssists: Manzambi (AVL)\nOwn goals: Gruev (LEE)\nYellow cards: Cash (AVL), Barkley (AVL), Kamara (AVL), Okafor (LEE), Bard (LEE)\nSaves: Trafford (LEE) 5, Suzuki (AVL) 4\nFPL bonus: N.Jackson (AVL) +3, Manzambi (AVL) +2, Suzuki (AVL) +1\nTop BPS: N.Jackson (AVL) 38, Manzambi (AVL) 35, Suzuki (AVL) 33\nLeague table: Aston Villa 5th on 0 points from 0 | Leeds 6th on 0 points from 0\n(FPL carries no goal timings — do not state minutes from this block.)"
+  },
+  "stage3_archive": {
+    "baseline": "2026-08-23T05:33:53Z",
+    "briefs_total": 20,
+    "briefs_governed": 20,
+    "briefs_predating_the_fix": 0,
+    "historical_findings": {
+      "cite_wdl": 0,
+      "banned_phrases": []
+    },
+    "cite_wdl": [
+      "game_recap_epl_401878736",
+      "game_recap_epl_401879196",
+      "game_recap_epl_401878734",
+      "game_recap_epl_401879197"
+    ],
+    "claim_minute": [
+      "game_recap_epl_401878735",
+      "game_recap_epl_401879195",
+      "game_recap_epl_401878736",
+      "game_recap_epl_401878732",
+      "game_recap_epl_401878731",
+      "game_recap_epl_401879197",
+      "game_recap_epl_401878737",
+      "game_recap_epl_401878740",
+      "game_recap_epl_401879199"
+    ],
+    "say_stalemate": [],
+    "banned_phrases": [],
+    "note": null
+  },
+  "verdict": "FAIL — archived briefs cite a W-D-L record: game_recap_epl_401878736, game_recap_epl_401879196, game_recap_epl_401878734 | archived briefs claim a minute: game_recap_epl_401878735, game_recap_epl_401879195, game_recap_epl_401878736"
+}
