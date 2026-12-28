@@ -1,7 +1,7 @@
 # Claude Code Command — a finished World Cup match can still get a new recap, or no card
 
 **Repo:** field-relay-nba · **Branch:** main, direct commits
-**Status:** IN PROGRESS — owner 2026-12-28 "Yes to both": all four deployed and checked live at 21:27Z (session doc); a second read after the cards expire is due. Task 5 done 21:35Z (owner: "Yes to all"): both rows equal their corrected text.
+**Status:** DONE — 2026-12-28. All four fixes deployed (`82c9b720d`), checked live at 21:27Z and again at 22:24Z after the cards expired; the two overwritten rows put back at 21:35Z (owner: "Yes to all"). The live check added four `bracket_delta` rows and changed no existing row.
 
 Searched by content first (BUILD-ON-A): no CC-CMD covers the standings step. Related:
 `docs/CC-CMD-2026-12-19-journalism-cost-levers.md` task 4 (a finished recap is written once).

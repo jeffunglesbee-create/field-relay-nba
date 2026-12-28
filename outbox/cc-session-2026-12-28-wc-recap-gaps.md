@@ -63,3 +63,8 @@ An independent re-check of the 15 matches (read-only) confirmed the nine stored 
 `game_recap`. Four of the six without one (760441, 443, 445, 452) have `night_owl` post-match write-ups, which this writer
 does not read. Several `night_owl` rows carry factual errors (shot totals; 760463: they say Canada was eliminated, and Canada
 went on to win a round of 32 match).
+
+## Second read, after the cards expired (22:24Z)
+322 World Cup recap and live rows. The only rows changed since 21:00Z are the two put back (760416 at 21:35:06, 760417 at
+21:35:07). No `kv_sweep` row created since 21:17:46. The two older rows for 760465 and 760466 are unchanged, and the cards
+for 760448, 760465 and 760466 are empty. So nothing was written over during the cards' whole hour.
