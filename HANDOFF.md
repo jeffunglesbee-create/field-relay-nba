@@ -1,5 +1,13 @@
 # FIELD Relay — HANDOFF
 
+## SESSION - 2026-12-28 (owner: "Yes, push it and apply the corrections") - 231 World Cup recap corrections
+
+**Session doc:** outbox/cc-session-2026-12-28-wc-recap-corrections.md
+
+- Plan `outbox/wc-recap-corrections-2026-12-28.json`; outcome in its `-check-result.json` and `-apply-result.json`.
+  Undo: workflow `apply-recap-shot-corrections.yml`, `mode=restore`, same plan file.
+- **Open:** 32 World Cup match screens lead with another write-up type (mostly night_owl), not covered.
+
 ## SESSION - 2026-12-28 (owner: "Yes, push it and apply both fixes") - 270 recaps and the NHL 9-21 score APPLIED
 
 **Session doc:** outbox/cc-session-2026-12-28-recap-figure-corrections.md
