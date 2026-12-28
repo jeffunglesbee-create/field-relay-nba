@@ -46,3 +46,10 @@ The gates are 30 to 38 minutes of steps, so the owner can cancel a blocked deplo
 - **What it means for `deploy.yml` (read from those two runs, with their limits):** (a) a cancel does not stop the gates at once: an `always()` gate in flight finishes and the next ones run, and GitHub ends the job 301 s after the request (seen once), so it takes effect when the remaining gates finish or five minutes after the request, whichever comes first (in run 49453016399 the 26 gates before the 22.6-minute one took 3.3 minutes together and the 130 after it 12.3); (b) a cancel cannot reach the deploy step: a step with no `if` was `skipped` after a cancel even though no step before it had failed or been cancelled; (c) for a job ended that way the API reports the step in flight as `in_progress` and the rest as `pending`, never `cancelled` or `skipped`.
 - **Not shown:** the 301 s was seen once and not varied; a cancel from the web page was not tried; `deploy.yml` itself was not cancelled.
 - **A choice for the owner, not made here:** `if: ${{ !cancelled() }}` in place of `always()` on the gates would report every red gate just the same (a failed step does not set `cancelled()`) and would stop at once on a cancel (K3 was `skipped`). It would need rule D1 of `scripts/check-doc-checks-always-run.py` changed to accept it. The owner ordered `always()` and `guards.yml` carries it on every step, so nothing here changes without a word.
+
+## Data point 2026-12-28 (BUILD-ON-A; owner: "Yes" to looking at it) - one gate step is half the deploy
+
+Measured (Rule 73): step "College basketball ..." took 24 min of run 52188873440 (about 49 min in all) and 1,421 s in a local run. It runs six
+harnesses one after another; `scripts/mutate-cbbd-proxy.mjs` is 990 s of it (433 mutations, about 2.3 s each, 0.4 s of that CPU). Its own
+`MUTANT_SHARD=k/8` run as 8 processes side by side took 137 s with the same 433 verdicts as the single run (0 lines differ; container with 4
+cores, 2026-12-28). `guards.yml` runs the same step. No change made yet.

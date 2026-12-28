@@ -2,7 +2,7 @@
 
 Owner: "use novel thinking and rule 42 to find a way to push without rewriting. the user will not be backed into a corner on this".
 
-**State:** built and tested locally. Not pushed.
+**State:** on `main` (`5c88553ac`), deployed (run 52201129880, `success`) and read live 2026-12-28 02:03Z.
 
 ## The problem
 
@@ -22,7 +22,9 @@ Measured on field-archive (`SELECT` only, 2026-12-28 00:44-01:18Z). Corrected 20
 
 - Stored recaps (677 rows `game_recap_nhl_nhl:*`): 11 were rewritten between 19:35Z and 00:24:58Z, after the first shot figures changed the prompt.
 - Since 00:24:58Z: 1 rewritten (by 01:16Z).
-- Under the deployed code of 00:24:58Z, any stored row is rewritten once when its date is next requested.
+- Under the deployed code of 00:24:58Z, a stored row was rewritten once if its date was requested while the writer could still reach it: the
+  writer reads the NHL's `scoreboard/now` window (about a week; 12-21 onward on 12-28: 29 stored rows in 12-21 to 12-27). An earlier statement
+  that all 677 rows were open to it was wrong.
 
 The other recap writers were not at risk: the cron's per-game loop hashes status and score (`computeLiveGameHash`);
 `/journalism/game-complete` is posted once by the live-game object; the game-brief backfill skips a game that has a row.
@@ -46,5 +48,6 @@ The other recap writers were not at risk: the cron's per-game loop hashes status
 - `scripts/check-stored-recap.mjs`: 8 of 42 failed before the change (among them "a recap stored before facts hashes is not
   written again"), 42 of 42 after.
 - `scripts/mutate-stored-recap.mjs`: 22 of 22 caught.
-- NOT verified: the live Worker (not deployed). After a deploy: request a past NHL date and read that its rows' `updated_at`
-  did not move.
+- Live, after the deploy: `GET /v2/games?sport=nhl&date=2026-12-21` (02:03Z) returned 5 finals. All 5 card copies (`/journalism/game/<id>`) were
+  empty before and held the stored text and stored `context_hash` 60 s after, so the writer ran and restored. The 5 rows' `updated_at` and hashes
+  did not move and `prompt_records` shows 0 `nhl-final` writes since 02:01Z. (A first try on 12-20 proved nothing: that date had left the window.)

@@ -6,14 +6,14 @@
 
 - **Built:** the NHL finals writer's reuse hash is of the game's facts (`f1:` teams, score, three stars), not the whole prompt. Stored rows from before are kept as they are; no migration.
 - **Cost:** the stored "series" recaps are not corrected; the wording fixes apply to recaps written from now on.
-- **After a deploy:** request a past NHL date and read that `updated_at` on its `game_recap_nhl_nhl:*` rows did not move.
+- **Deployed and read live 2026-12-28 02:03Z:** opening NHL 12-21 restored all 5 card copies and wrote nothing.
 
 ## SESSION — 2026-12-27 (owner: "Yes") — recaps: series only for NHL playoffs, "move to" records read, "in this game"
 
 **Session doc:** outbox/cc-session-2026-12-27-recap-wording.md
 
 - **Built:** an NHL result writer says series only for a playoff game id; the record check reads "move to" and the other base verbs; a started game's style rule offers "in this game", not "this season".
-- **NOT pushed:** same hold as the shot rule below. A deploy rewrites each finished recap still listed once.
+- **Pushed and deployed 2026-12-28** (`5c88553ac`), with the entry above, which keeps stored recaps from being rewritten.
 - **Open, owner's call:** the app's night-owl writer asks for "Series implication" outside soccer (89 of 151 NHL texts since 12-01 say "series"); regular-season NHL writers now have no voice example; the three wrong records stay stored.
 
 ## SESSION — 2026-12-27 (owner: "work on a singular touch point/definition for reading and defining shots") — shots are read and defined in one file
