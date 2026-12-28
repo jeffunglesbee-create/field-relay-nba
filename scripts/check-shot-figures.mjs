@@ -307,6 +307,7 @@ const mod = await import(pathToFileURL(path.join(SRC, 'shot-figures.js')).href).
     'context-assembler.js': [1, 'the World Cup shot list, handed to countShotmap and pastMatchShots'],
     'bsd-finalize.js': [2, 'how long a stored shot list is, to judge whether the copy is fresh'],
     'ambient-do.js': [5, 'the live shot list forwarded to the client as BSD sends it'],
+    'gio-r2-depth.js': [3, 'the process finding: the shot list is present, it is read through countsAsShot, and the provenance label names the field'],
   };
   const found = {};
   for (const name of fs.readdirSync(SRC).filter(n => n.endsWith('.js') && n !== 'shot-figures.js').sort()) {

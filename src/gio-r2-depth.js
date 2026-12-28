@@ -6,7 +6,7 @@
  *
  * Mirrors `field-laboratory/src/PlayerRun.fs` + `Change.fs` + `ArchiveBrief.fs`:
  *   - Confirmed lineups + full-time (`FT`) period marker required; unreadable matches are left out and named in `limits`.
- *   - Own goals excluded from goals and shot counts; minutes capped at 90.
+ *   - Own goals excluded from goals; own goals and shootout kicks excluded from shot counts (src/shot-figures.js); minutes capped at 90.
  *   - Recent change detection compares the last 5 appearances against earlier ones (minutes >= 20, bookings >= 30 pts).
  *   - Process vs. scoreboard flags sharp xG / shot-share divergence from the final result as `inferred` with finishing/goalkeeping
  *     variance named as an open `alternative`.
@@ -35,6 +35,8 @@ const PROCESS_MIN_SHOTS = 10;
 const PROCESS_XG_GAP_BAR = 0.75;
 const PROCESS_SHOT_SHARE_BAR = 0.40;
 const DISCIPLINE_MIN_MATCHES = 5;
+
+import { countsAsShot } from './shot-figures.js';
 
 const norm = (s) => String(s ?? '').trim().toLowerCase();
 
@@ -412,8 +414,9 @@ export function analyzeSoccerProcessFromR2({ game, statsBody, fetchedAt, copyFin
 
   // The shot's fields, read from 2,305 real shots of 80 finished matches (2026-12-27, outbox/gio-shot-side-orientation-probe-2026-12-27.out):
   // `home` is the side (a boolean on every shot) and `gtype` is the goal kind (`regular`, `penalty`, `own`; present on goals only).
-  // An own goal is credited to the beneficiary's side, so it is not a chance that side created and is left out of the volume.
-  const shots = statsBody.shotmap.filter((s) => s && norm(s.gtype) !== 'own');
+  // What counts as a shot is defined in src/shot-figures.js: not an own goal (credited to the beneficiary's side, so not a chance that side
+  // created) and not a shootout kick.
+  const shots = statsBody.shotmap.filter(countsAsShot);
   if (shots.length < PROCESS_MIN_SHOTS) {
     return { status: 'insufficient', have: shots.length, need: PROCESS_MIN_SHOTS };
   }
@@ -494,7 +497,7 @@ export function analyzeSoccerProcessFromR2({ game, statsBody, fetchedAt, copyFin
     ],
     asOf,
     limits: [
-      `Measured across ${shots.length} non-own-goal shots in the archived R2 shotmap. A penalty shootout, if a shotmap carries one, is not told apart (none was seen in the 80 matches read).`,
+      `Measured across ${shots.length} shots in the archived R2 shotmap, own goals and shootout kicks left out.`,
       ...(estimated > 0 ? [`${estimated} of those shots carry an xG that BSD marks as estimated.`] : []),
     ],
   };

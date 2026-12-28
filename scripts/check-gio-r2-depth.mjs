@@ -281,10 +281,11 @@ check('P5b', 'a shot with no boolean side is named, never counted for the away t
   assert.equal(analyzeSoccerProcessFromR2({ game: gameOf(c), statsBody: oldName, fetchedAt: ASSEMBLED, copyFinal: true }).status, 'unavailable');
 });
 
-check('P5c', 'own goals (gtype "own") are left out of the shot volume', () => {
+check('P5c', 'own goals (gtype "own") and shootout kicks are left out of the shot volume', () => {
   const shots = [
     ...Array.from({ length: 9 }, () => ({ home: true, xg: 0.1, type: 'miss' })),
     ...Array.from({ length: 3 }, () => ({ home: false, xg: 0.9, type: 'goal', gtype: 'own' })),
+    ...Array.from({ length: 4 }, () => ({ home: false, xg: 0.76, type: 'goal', gtype: 'penalty', sit: 'shootout' })),
   ];
   const p = analyzeSoccerProcessFromR2({ game: { id: 'x', date: '2026-12-27', home: 'A', away: 'B', home_score: 0, away_score: 1 }, statsBody: { shotmap: shots }, fetchedAt: ASSEMBLED, copyFinal: true });
   assert.equal(p.status, 'insufficient');
@@ -506,7 +507,7 @@ const MUTATIONS = [
   ['M4 process check marked measured instead of inferred', "claimKind: 'inferred',\n    statement: xgTrigger", "claimKind: 'measured',\n    statement: xgTrigger"],
   ['M5 process min shots lowered to 1', 'const PROCESS_MIN_SHOTS = 10;', 'const PROCESS_MIN_SHOTS = 1;'],
   ['M6 shot side read from the retired is_home name', 'const isHome = s.home === true;', 'const isHome = s.is_home === true;'],
-  ['M7 own goals filtered by a field the shot does not carry', "norm(s.gtype) !== 'own'", "norm(s.goal_type) !== 'owngoal'"],
+  ['M7 own goals and shootout kicks are counted as shots', 'statsBody.shotmap.filter(countsAsShot)', 'statsBody.shotmap.filter(Boolean)'],
   ['M8 shots with no boolean side counted instead of named', 'if (unsided > 0) {', 'if (false) {'],
   ['M11 every finding claims the better of the chances', 'statement: xgTrigger\n', 'statement: true\n'],
   ['M12 the xG line always says the loser out-created the winner', 'statement: xgGap > 0\n', 'statement: true\n'],
