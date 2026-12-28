@@ -35,11 +35,14 @@ match's `game_recap_wc26_espn:` row over its own corrected text. That text is it
 nothing false; their own wording is what was lost. The cause is the one this work's item 4 removes, and the
 cards were from the live check of the earlier change. A check at 19:43Z had found both unchanged. No other World Cup row
 changed in that window (`briefs.updated_at` since 17:35Z, read 20:30Z). The corrected texts are in
-`outbox/wc-recap-corrections-2026-12-28.json`. Putting them back is a D1 write and has not been approved.
+`outbox/wc-recap-corrections-2026-12-28.json`.
+
+**Put back 2026-12-28 21:35Z** (owner: "Yes to all"), each only while it still held the copy. Read back: both equal their own
+corrected text (a character-by-character fingerprint computed in D1 matches the one computed from the correction file), 497 and
+521 characters, word counts 84 and 86; no other World Cup row changed since 21:30Z.
 
 ## Not done here
-- `CONTRACTS.md` says the World Cup writer looks under no other row id. That is now wrong. The file must stay
-  byte-identical with jubilant-bassoon, and no push there was approved.
+- Done since (owner: "Yes to all"): `CONTRACTS.md` now names the nine older-id rows, in both repos.
 
 ## Live check (2026-12-28, after the deploy)
 - Deploy run 52382153467 (`82c9b720d`) published 21:11:47Z, success. Repo guards run 52382153526, success.

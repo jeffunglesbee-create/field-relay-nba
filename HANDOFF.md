@@ -6,8 +6,8 @@
 
 - Built: standings in one batch; nine matches keep the recap stored under an older id; a failed card put asks for nothing;
   the sweep leaves restored cards alone.
-- **Open:** live check after the deploy; two rows (760416, 760417 sweep rows) were written over at 19:50:36Z and need the
-  owner's yes to restore; `CONTRACTS.md` wording. `docs/CC-CMD-2026-12-28-wc-same-group-finals.md`.
+- Deployed and checked live (nine of nine cards). The two rows written over at 19:50:36Z (760416, 760417) are put back.
+  **Open:** a second read after the cards expire. `docs/CC-CMD-2026-12-28-wc-same-group-finals.md`.
 
 ## SESSION - 2026-12-28 (owner: "Ideally, the runner first and the hourly finalize cron as an ongoing item. Calculate that before building") - lineups.json runner built and reviewed; the cron lane waits for its marker
 
