@@ -1618,7 +1618,9 @@ value put back carries the row's own `context_hash` as `contextHash`.
 
 **The World Cup writer (2026-12-28, owner: "Yes to both").** The path of `GET /v2/games?sport=wc26` for a finished group match
 puts a stored `game_recap_wc26_{eventId}` row back on the card instead of asking for a new one. Its hash is `f1:` and a hash of
-the two teams and the score; a row without that mark is kept whatever it holds. It looks under no other row id.
+the two teams and the score; a row without that mark is kept whatever it holds. Nine matches have no such row and hold
+their finished recap under an older row id (`WC_RECAP_UNDER_OLDER_ID` in `src/index.js`); the writer puts that row back too.
+It looks under no other row id.
 
 
 ---
