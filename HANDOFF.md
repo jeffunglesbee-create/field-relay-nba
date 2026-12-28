@@ -1,5 +1,13 @@
 # FIELD Relay — HANDOFF
 
+## SESSION - 2026-12-28 (owner: "Yes") - the recap record check reads soccer (LOCAL, not pushed)
+
+**Session doc:** outbox/cc-session-2026-12-28-soccer-record-check.md
+
+- **Built:** `v` game lines and `Full Time` are read for soccer; `to a 6-0-1 record` is read for every sport.
+- **Not live:** the push deploys the Worker and waits for the owner's yes.
+- **Verify after deploy:** a soccer row in `final_recap_check_records` with `judged` above 0.
+
 ## SESSION - 2026-12-28 (owner: "Yes, save the old text, push it, then write the corrections") - soccer recap shot claims
 
 **Session doc:** outbox/cc-session-2026-12-28-recap-shot-corrections.md
