@@ -23,7 +23,16 @@ const SR = 'stored-recap.js', IX = 'index.js';
 const M = (file, name, anchor, replacement) => ({ file, name, anchor, replacement });
 
 const MUTANTS = [
-  M(SR, 'a different input is treated as the same (the hash is not compared)', 'row.context_hash !== gameHash || ', ''),
+  M(SR, 'a different input is treated as the same (the hash is not compared)', 'comparable && row.context_hash !== gameHash) return false;', 'false) return false;'),
+  M(SR, 'a row written before facts hashes is judged by one, and written again', "const comparable = !String(gameHash).startsWith('f1:') || ", 'const comparable = true || '),
+  M(SR, 'two facts hashes are never compared', " || String(row.context_hash || '').startsWith('f1:');", ';'),
+  M(SR, 'a request that knows nothing new is judged like any other', '!keepAny && comparable', 'comparable'),
+  M(SR, 'the copy carries this request\'s hash instead of the row\'s', 'contextHash: row.context_hash,', 'contextHash: gameHash,'),
+  M(IX, 'the NHL hash is taken from the whole prompt again', "`f1:${computeGameHash([away, awayScore, home, homeScore, starsContext].join('|'))}`", '`f1:${computeGameHash(prompt)}`'),
+  M(IX, 'the NHL hash leaves the three stars out', '[away, awayScore, home, homeScore, starsContext]', '[away, awayScore, home, homeScore]'),
+  M(IX, 'the NHL hash is not marked as one of the facts', "`f1:${computeGameHash([away, awayScore, home, homeScore, starsContext].join('|'))}`", "computeGameHash([away, awayScore, home, homeScore, starsContext].join('|'))"),
+  M(IX, 'the NHL path keeps whatever is stored, new facts or not', 'keepAny: !starsContext,', 'keepAny: true,'),
+  M(IX, 'the NHL path rewrites when the three stars cannot be read', 'keepAny: !starsContext,', 'keepAny: false,'),
   M(SR, 'a job with no hash matches a row with no hash', ' || !gameHash) return false;', ') return false;'),
   M(SR, 'a row that is not a recap is copied', " AND brief_type = 'game_recap'", ''),
   M(SR, 'an empty text is copied', ' || !row.brief_text) return false;', ') return false;'),

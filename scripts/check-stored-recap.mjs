@@ -93,13 +93,14 @@ const espnEvent = (id, home, away, hs, as, state) => ({
       { homeAway: 'away', score: String(as), team: { id: `a${id}`, displayName: away, shortDisplayName: away } },
     ] }],
 });
-const board = { espn: [], nhl: [] };
+const LANDING = { summary: { threeStars: [{ name: { default: 'A. Skater' }, teamAbbrev: 'BOS', goals: 2, assists: 1 }] } };
+const board = { espn: [], nhl: [], landing: null };
 function stubFetch() {
   globalThis.fetch = async input => {
     const url = String(input?.url ?? input);
     if (url.includes('/sports/soccer/eng.1/scoreboard')) return Response.json({ events: board.espn });
     if (url.includes('api-web.nhle.com/v1/scoreboard/now')) return Response.json({ gamesByDate: [{ date: DAY, games: board.nhl }] });
-    if (url.includes('api-web.nhle.com/v1/gamecenter/') && url.includes('/landing')) return Response.json({ summary: { threeStars: [{ name: { default: 'A. Skater' }, teamAbbrev: 'BOS', goals: 2, assists: 1 }] } });
+    if (url.includes('api-web.nhle.com/v1/gamecenter/') && url.includes('/landing')) return board.landing === 'down' ? new Response('', { status: 503 }) : Response.json(board.landing ?? LANDING);
     if (url.includes('field-claude-proxy')) {
       return Response.json({ content: [{ type: 'text', text: 'The home side took the points on Saturday, scoring twice and holding the visitors to a single goal across ninety minutes of play.' }] });
     }
@@ -194,6 +195,42 @@ const ids = jobs => jobs.map(j => String(j.eventId)).sort();
   eq('nhl: a corrected final score is asked for again', ids(await w.nhlPull()), ['nhl:2026020999']);
 }
 
+// ── 2b. the NHL hash is of the game's facts, not of the writer's instructions (owner, 2026-12-28: "push without rewriting") ──
+{
+  const side = (abbrev, name, score) => ({ abbrev, name: { default: name }, score });
+  const final = () => [{ id: 2026020999, gameState: 'FINAL', startTimeUTC: `${DAY}T17:00:00Z`, homeTeam: side('BOS', 'Boston Bruins', 4), awayTeam: side('NYR', 'New York Rangers', 2) }];
+  const ROW = 'game_recap_nhl_nhl:2026020999';
+  const pullOnce = async landing => { const w = world(); board.espn = []; board.nhl = final(); board.landing = landing; const jobs = await w.nhlPull(); return { w, jobs }; };
+
+  const plain = await pullOnce(null);
+  const counted = await pullOnce({ ...LANDING, homeTeam: { sog: 12 }, awayTeam: { sog: 40 } });
+  eq('nhl facts: the hash is marked as one of the facts', /^f1:/.test(plain.jobs[0].gameHash), true);
+  eq('nhl facts: shot totals that add a count line change the writer\'s prompt', counted.jobs[0].prompt !== plain.jobs[0].prompt, true);
+  eq('nhl facts: and leave the hash alone', counted.jobs[0].gameHash, plain.jobs[0].gameHash);
+
+  // A row written before this change holds a hash of the whole prompt.
+  const w = plain.w; board.landing = null; board.nhl = final();
+  await w.consume(plain.jobs);
+  w.env.ARCHIVE_DB.db.prepare("UPDATE briefs SET context_hash = '1a2b3c' WHERE id = ?").run(ROW);
+  const old = w.row(ROW);
+  w.expire();
+  eq('nhl old row: a recap stored before facts hashes is not written again', ids(await w.nhlPull()), []);
+  eq('nhl old row: its text is back on the card', w.copy('2026020999')?.brief, old?.brief_text);
+  eq('nhl old row: the copy carries the row\'s own hash', w.copy('2026020999')?.contextHash, '1a2b3c');
+  eq('nhl old row: the row is untouched', w.row(ROW), old);
+
+  const early = await pullOnce({ summary: { threeStars: [] } });
+  await early.w.consume(early.jobs); early.w.expire();
+  eq('nhl stars: with none posted yet, a second pull does not ask again', ids(await early.w.nhlPull()), []);
+  early.w.expire(); board.landing = null;
+  eq('nhl stars: three stars posted later are a new fact, so it is asked for again', ids(await early.w.nhlPull()), ['nhl:2026020999']);
+
+  const full = await pullOnce(null);
+  await full.w.consume(full.jobs); full.w.expire(); board.landing = 'down';
+  eq('nhl stars: a pull that cannot read them keeps the stored recap', ids(await full.w.nhlPull()), []);
+  board.landing = null;
+}
+
 // ── 3. the module's refusals ────────────────────────────────────────────────
 {
   const mod = await import(pathToFileURL(path.join(SRC, 'stored-recap.js')).href).catch(e => ({ missing: e.code || e.message }));
@@ -219,6 +256,12 @@ const ids = jobs => jobs.map(j => String(j.eventId)).sort();
   eq('module: none of those refusals wrote a copy', kv.m.size, 0);
   eq('module: the matching row is copied back', await ask({}), true);
   eq('module: with created_at as its time when the row was never rewritten', JSON.parse(kv.m.get('k') || '{}').generatedAt, RealDate.parse('2026-11-07T19:00:00Z'));
+  put('game_recap_epl_5', 'game_recap', 'Facts-hashed text.', 'f1:aa', '2026-11-07 19:00:00', null);
+  eq('module: a facts hash does not judge a row written before facts hashes', await ask({ kvKey: 'k2', gameHash: 'f1:zz' }), true);
+  eq('module: two different facts hashes are refused', await ask({ briefId: 'game_recap_epl_5', kvKey: 'k3', gameHash: 'f1:bb' }), false);
+  eq('module: equal facts hashes are copied', await ask({ briefId: 'game_recap_epl_5', kvKey: 'k4', gameHash: 'f1:aa' }), true);
+  eq('module: a request that knows nothing new keeps the stored recap', await ask({ briefId: 'game_recap_epl_5', kvKey: 'k5', gameHash: 'f1:bb', keepAny: true }), true);
+  eq('module: and still needs a row', await ask({ briefId: 'game_recap_epl_9', kvKey: 'k6', gameHash: 'f1:bb', keepAny: true }), false);
   console.error = quiet;
 }
 

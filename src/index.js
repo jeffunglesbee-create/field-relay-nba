@@ -5604,15 +5604,18 @@ async function handleV2Games(url, env, ctx, request = null) {
                             // game's day, which the consumer binds to the briefs row in place of the UTC day of the enqueue.
                             const _nhlGameDay = fieldDayOfInstant(g.start);
                             if (_nhlGameDay === null) console.warn(`[GAME-DAY] NHL final ${g.id}: no readable start, the brief row will carry the UTC day of the enqueue`);
-                            // The card copy has expired, but the recap row was written from this same prompt: put it back, ask for nothing.
-                            if (await restoreStoredRecap(env, { briefId: `game_recap_nhl_${g.id}`, kvKey, gameHash: computeGameHash(prompt), sport: 'nhl', home, away })) continue;
+                            // What the recap is written from: the two teams, the score and the three stars. The writer's instructions are not part
+                            // of it, so changing them does not write a finished recap again (owner, 2026-12-28: "push without rewriting").
+                            const gameHash = `f1:${computeGameHash([away, awayScore, home, homeScore, starsContext].join('|'))}`;
+                            // The card copy has expired and the stored recap still stands for these facts: put it back, ask for nothing.
+                            if (await restoreStoredRecap(env, { briefId: `game_recap_nhl_${g.id}`, kvKey, gameHash, keepAny: !starsContext, sport: 'nhl', home, away })) continue;
                             try {
                                 await env.JOURNALISM_QUEUE.send({
                                     type:        'game-brief',
                                     promptSite:  'nhl-final',
                                     prompt,
                                     eventId:     g.id,
-                                    gameHash:    computeGameHash(prompt),
+                                    gameHash,                    // the facts hash above, stored as the row's context_hash
                                     max_tokens:  300,
                                     sport:       'nhl',
                                     // ask A0b: nhlFinals above is games.filter(g => g.state === 'final'),

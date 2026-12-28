@@ -11,22 +11,28 @@
 // The copy back is what keeps a finished recap on screen: the hourly rewrite used to do that. So skipping is never a bare
 // "do not ask"; it is "put the stored text back", and if that fails the caller asks for the brief as it did before.
 //
-// false means "do what you did before": no row, another hash, no binding, or any failure (Rule 5).
+// false means "do what you did before": no row, other facts, no binding, or any failure (Rule 5).
 export const RECAP_COPY_TTL_SECS = 3600;
 
-export async function restoreStoredRecap(env, { briefId, kvKey, gameHash, sport, home, away }) {
+export async function restoreStoredRecap(env, { briefId, kvKey, gameHash, sport, home, away, keepAny = false }) {
   if (!env?.ARCHIVE_DB || !env?.FIELD_JOURNALISM || !gameHash) return false;
   try {
     const row = await env.ARCHIVE_DB.prepare(
       `SELECT brief_text, context_hash, created_at, updated_at FROM briefs WHERE id = ? AND brief_type = 'game_recap'`
     ).bind(briefId).first();
-    if (!row || row.context_hash !== gameHash || !row.brief_text) return false;
+    if (!row || !row.brief_text) return false;
+    // Two hashes are compared only when they were made the same way. The NHL finals writer's ('f1:…') is of the game's
+    // facts: teams, score, three stars. A row without that mark holds a hash of a whole prompt, so nothing says its facts
+    // changed: it is kept, and new instructions to the writer never write a finished recap again (owner, 2026-12-28).
+    // keepAny: this request knows nothing the stored text could not have (no three stars to read).
+    const comparable = !String(gameHash).startsWith('f1:') || String(row.context_hash || '').startsWith('f1:');
+    if (!keepAny && comparable && row.context_hash !== gameHash) return false;
     // When the TEXT was written (SQLite UTC, no zone marker), not when it was copied: the card route reports this age.
     const written = Date.parse(`${String(row.updated_at || row.created_at).replace(' ', 'T')}Z`);
     await env.FIELD_JOURNALISM.put(kvKey, JSON.stringify({
       brief: row.brief_text,
       generatedAt: Number.isFinite(written) ? written : null,
-      contextHash: gameHash,
+      contextHash: row.context_hash,
       sport, home, away,
       cycleId: null,
       isFinal: true,
