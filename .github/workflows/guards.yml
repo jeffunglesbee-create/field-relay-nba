@@ -1187,6 +1187,18 @@ jobs:
           node scripts/compare-nba-brief-prompts.mjs --self-test
           node scripts/mutate-compare-nba-brief-prompts.mjs
 
+      # 2026-12-28. The BSD lineups runner (docs/CC-CMD-2026-12-27-bsd-lineups-capture.md, the owner's order "the runner first"). Three checks, each broken on purpose in
+      # its own harness: the pure rules, the runner's control flow against fake servers on this machine (stops, tries, the marker, bytes, partial writes), and the
+      # workflow's wiring (secrets, dry-run, the cap, the artifact names). The 113-mutant harness over the first two (scripts/mutate-backfill-bsd-lineups.mjs, about four
+      # minutes) runs in bsd-lineups-backfill.yml on a dispatch, not here.
+      - name: the BSD lineups runner's rules, its control flow and its workflow's wiring can fail
+        if: always()
+        run: |
+          node scripts/check-backfill-bsd-lineups.mjs
+          node scripts/check-backfill-bsd-lineups-run.mjs
+          node scripts/check-bsd-lineups-backfill-workflow.mjs
+          node scripts/check-bsd-lineups-backfill-workflow.mjs --mutate
+
       # 2026-12-23. scripts/gate-sweep.mjs sorts every step of deploy.yml into local, runner-only (with its reason) and action, runs the local
       # ones serially under bash -e, and reads the runner-only ones from the deploy run. This keeps it able to read the real workflows (the
       # step count it finds must equal an independent regex's) and shows that each of its twelve rules can fail: the second command breaks the

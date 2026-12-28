@@ -1,0 +1,205 @@
+name: BSD lineups backfill
+
+# lineups.json for every stored BSD match, written from a runner into the relay's R2 bucket: docs/CC-CMD-2026-12-27-bsd-lineups-capture.md "Alternatives" B, chosen by
+# the owner on 2026-12-28 ("the runner first and the hourly finalize cron as an ongoing item"). The pure rules are scripts/bsd-lineups-backfill-lib.mjs, checked by
+# scripts/check-backfill-bsd-lineups.mjs; the runner's control flow (stops, tries, marker, bytes, partial writes) is scripts/backfill-bsd-lineups.mjs, driven against fake
+# servers by scripts/check-backfill-bsd-lineups-run.mjs; scripts/mutate-backfill-bsd-lineups.mjs breaks lines of both on purpose. The first version of this workflow had
+# no test of the runner at all; the adversarial review of 2026-12-28 (workflow wf_a6fef775-08b, 18 findings of medium or higher, none refuted) found why that mattered.
+#
+# PACE. 1,774 matches to ask on 2026-12-28 (outbox/bsd-lineups-runner-plan-calc-2026-12-28.out), 150 ms apart (2.2 a second against BSD's documented 10), oldest first by
+# the time their incidents.json was last written. THE ALLOWANCE IS NOT KNOWN: 7,500 a day is one of three vendor statements, BSD sends no rate-limit header, and the relay's
+# own use has no ceiling in its code (uncached live fetches per request, a 5-minute capture), so no share of a day is claimed. The run's own guard is the only one it has: the
+# first 401, 402, 403 or 429 ends it. So the SCHEDULED run asks 100 until a run on main has written at least one lineup and stopped for no reason (the pilot), then 900.
+# A run that stopped sends the next scheduled run back to 100. A dispatch with no max_calls takes the same number.
+#
+# SCHEDULE. 20 0 * * * UTC, and NO HOUR IS PROMISED: this repository's daily crons start hours late (the 00:10 slot started more than 30 minutes late in 99 of 99 runs, median
+# 344 minutes, max 1,276), and 126 of 1,858 archived matches since July kicked off in the 2.5 hours before 00:20 UTC. What keeps a run off a match in play is the settle rule
+# (a match whose incidents.json was written under an hour ago is not asked), not the clock. A scheduled run keeps running after the backlog is drained: it asks for the
+# matches that have settled since, so there is no gap before the cron lane exists; when nothing is left it asks nothing and commits nothing.
+#
+# A dispatch defaults to a PLAN: it reads the relay's listing and says what a run would ask; BSD is not asked and R2 is not written. dry_run=false writes.
+#
+#   gate      main only; the number of asks this run may make (the pilot rule above).
+#   verify    NO secret. The check and the control-flow harness (always); the mutation harness (on a dispatch: a scheduled run does not re-prove unchanged code).
+#   backfill  HAS the BSD token and the Cloudflare token (it must read one and write the other), contents: read; nothing but this repository's own scripts runs.
+#   commit    HAS the write credential, NO secret. Takes ONLY this run's artifact, accepts only files named like the script's, parsed as JSON, and never reads a file from an
+#             earlier run for its verdict; fails the run if the script stopped early or a write did not verify.
+
+on:
+  schedule:
+    - cron: '20 0 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'true (default): list and plan only, BSD is not asked, nothing is written. false: ask BSD and write lineups.json.'
+        required: false
+        default: 'true'
+        type: choice
+        options:
+          - 'true'
+          - 'false'
+      max_calls:
+        description: 'Ask BSD at most this many times, 1 to 2000 (default: the pilot rule, 100 until a clean run has written, then 900)'
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bsd-lineups-backfill
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      max_calls: ${{ steps.pilot.outputs.max_calls }}
+    steps:
+      - name: Only on main
+        run: '[ "$GITHUB_REF" = "refs/heads/main" ] || { echo "run this workflow on main only (the commit job pushes to main); got $GITHUB_REF"; exit 1; }'
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - id: pilot
+        run: |
+          MAX=100
+          if [ -f outbox/bsd-lineups-backfill-latest.json ]; then
+            MAX=$(node -e 'const d=JSON.parse(require("fs").readFileSync("outbox/bsd-lineups-backfill-latest.json","utf8")); console.log(d.mode==="run" && !d.partial && !d.stoppedBecause && d.written>0 ? 900 : 100)')
+          fi
+          echo "max_calls=$MAX" >> "$GITHUB_OUTPUT"
+          echo "a run without max_calls asks at most $MAX (900 once a run on main has written a lineup and stopped for no reason; 100 until then)"
+
+  verify:
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate the inputs
+        env:
+          MAX_CALLS: ${{ inputs.max_calls }}
+        run: |
+          if [ -n "$MAX_CALLS" ]; then [[ "$MAX_CALLS" =~ ^[1-9][0-9]{0,3}$ ]] && [ "$MAX_CALLS" -le 2000 ] || { echo "max_calls must be a whole number from 1 to 2000"; exit 1; }; fi
+      # No secret in this job. If a check is blind, nothing below runs.
+      - name: The rules check can still fail
+        run: node scripts/check-backfill-bsd-lineups.mjs
+      - name: The runner's control flow, against fake servers on this machine
+        run: node scripts/check-backfill-bsd-lineups-run.mjs
+      - name: This workflow's own wiring (secrets, dry-run, the cap, the artifact names)
+        run: node scripts/check-bsd-lineups-backfill-workflow.mjs
+      - name: The mutation harnesses still catch every break (dispatch only)
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          node scripts/check-bsd-lineups-backfill-workflow.mjs --mutate
+          node scripts/mutate-backfill-bsd-lineups.mjs
+
+  backfill:
+    needs: [gate, verify]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # The secrets are in the environment of this ONE step, which has its own limit so that a hang cannot use the job's. DRY_RUN is 'false' only for a schedule or for a
+      # dispatch that chose false: the script refuses anything but 'true' or 'false'.
+      - name: List, ask, write and verify
+        timeout-minutes: 45
+        env:
+          BSD_API_TOKEN: ${{ secrets.BSD_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
+          MAX_CALLS: ${{ inputs.max_calls || needs.gate.outputs.max_calls }}
+        run: node scripts/backfill-bsd-lineups.mjs
+      - name: Hand the artifacts to the commit job
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bsd-lineups-backfill
+          path: |
+            outbox/bsd-lineups-backfill-*.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  commit:
+    needs: backfill
+    if: ${{ always() && needs.backfill.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      # Into a directory of its own, so that nothing an earlier run committed is read as this run's. No continue-on-error: a missing artifact is a red job.
+      - name: Take this run's artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: bsd-lineups-backfill
+          path: artifact
+      # Only files named like the script's own are kept, and each must be JSON. Nothing else that came back is kept.
+      - name: Accept only the script's own files
+        id: accept
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          N=0
+          for f in artifact/bsd-lineups-backfill-*.json; do
+            b=$(basename "$f")
+            [[ "$b" =~ ^bsd-lineups-backfill-(latest|ledger|complete|plan)\.json$ ]] || { echo "unexpected file name: $b"; exit 1; }
+            [ "$(stat -c %s "$f")" -lt 1000000 ] || { echo "$b is larger than 1 MB"; exit 1; }
+            node -e 'JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"))' "$f" || { echo "$b is not JSON"; exit 1; }
+            N=$((N+1))
+          done
+          echo "accepted $N file(s)"
+          [ "$N" -ge 1 ] || { echo "the backfill left no artifact"; exit 1; }
+          # A plan, or a run that asked nothing, commits nothing: the last run's report stays, and the pilot rule reads it.
+          node -e '
+            const fs=require("fs");
+            const f=(n)=>{try{return JSON.parse(fs.readFileSync("artifact/bsd-lineups-backfill-"+n+".json","utf8"));}catch{return null;}};
+            const latest=f("latest"), plan=f("plan"), d=latest||plan;
+            if(!d){console.error("no report in the artifact");process.exit(1);}
+            console.log(d.coverageLine);
+            const skip=!latest||(latest.mode==="run"&&latest.asked===0&&!latest.stoppedBecause&&!latest.partial);
+            fs.appendFileSync(process.env.GITHUB_OUTPUT,"skip="+skip+"\n");
+          '
+      - name: Put this run's files in outbox
+        if: ${{ steps.accept.outputs.skip != 'true' }}
+        run: |
+          set -euo pipefail
+          for n in latest ledger complete; do
+            if [ -f "artifact/bsd-lineups-backfill-$n.json" ]; then cp "artifact/bsd-lineups-backfill-$n.json" "outbox/bsd-lineups-backfill-$n.json"; fi
+          done
+      # The evidence, and the ledger that keeps tomorrow's run from asking a match it has already given up on, is committed whatever the verdict.
+      - name: Commit the artifacts
+        if: ${{ steps.accept.outputs.skip != 'true' }}
+        run: |
+          PROBE_AUTHOR_NAME="FIELD CI" \
+          PROBE_AUTHOR_EMAIL="claude@field.dev" \
+          PROBE_PATHS='outbox/bsd-lineups-backfill-*.json' \
+          bash scripts/probe-commit-retry.sh "chore: BSD lineups backfill"
+      - name: A run that stopped early is not a clean run
+        run: |
+          set -euo pipefail
+          node -e '
+            const fs=require("fs");
+            const f=(n)=>{try{return JSON.parse(fs.readFileSync("artifact/bsd-lineups-backfill-"+n+".json","utf8"));}catch{return null;}};
+            const d=f("latest")||f("plan");
+            console.log(d.coverageLine);
+            if(d.stoppedBecause){console.error("STOPPED: "+d.stoppedBecause);process.exit(1);}
+            if(d.verified && (d.verified.missing.length||d.verified.sizeDiffers.length||d.verified.unverified)){console.error("VERIFY FAILED");process.exit(1);}
+          '
