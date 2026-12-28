@@ -1,5 +1,13 @@
 # FIELD Relay — HANDOFF
 
+## SESSION - 2026-12-28 (owner: "Yes, save the old text, push it, then write the corrections") - soccer recap shot claims
+
+**Session doc:** outbox/cc-session-2026-12-28-recap-shot-corrections.md
+
+- **Changed:** 268 stored soccer recaps get true shot figures (or no figure where ESPN's are broken); old and new text are saved in `outbox/recap-shot-corrections-2026-12-28.json`.
+- **Write path:** manual workflow "Apply soccer recap shot corrections" (`check`, `apply`, `restore`); its result files are in `outbox/`.
+- **Not fixed:** errors that are not about shots; nobody searched all recaps for them.
+
 ## SESSION - 2026-12-28 (owner: "Yes") - the slowest deploy gate step runs its mutations side by side
 
 **Session doc:** outbox/cc-session-2026-12-28-deploy-time.md

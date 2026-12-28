@@ -1,0 +1,45 @@
+name: Apply soccer recap shot corrections
+
+# Live D1 writes, approved by the owner 2026-12-28: "Yes, save the old text, push it, then write the corrections".
+# Manual dispatch only. The script writes a row only where its stored text is exactly the saved copy, then re-reads every row.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check | apply | restore"
+        required: true
+        default: "check"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apply-recap-shot-corrections
+  cancel-in-progress: false
+
+jobs:
+  correct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      RELAY_SHARED_SECRET: ${{ secrets.RELAY_SHARED_SECRET }}
+      MODE: ${{ github.event.inputs.mode || 'check' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run (${{ github.event.inputs.mode }})
+        run: node scripts/apply-recap-shot-corrections.mjs
+      - name: Commit the result
+        if: always()
+        run: |
+          git config user.name "FIELD CI"
+          git config user.email "claude@field.dev"
+          git add outbox/recap-shot-corrections-$MODE-result.json || { echo "no result file"; exit 0; }
+          git diff --cached --quiet || git commit -m "chore: soccer recap shot corrections, $MODE result"
+          for i in 1 2 3; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep $((i * 5)); done
+          git fetch -q origin main
+          git merge-base --is-ancestor HEAD origin/main \
+            || { echo "FAIL: push did not land after retries"; exit 1; }
