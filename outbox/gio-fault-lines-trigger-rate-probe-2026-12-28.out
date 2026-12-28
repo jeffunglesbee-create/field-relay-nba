@@ -1,0 +1,14 @@
+checked 6 of 14 labels, 61 games as "tonight", 121 teams; 620 R2 reads (2 not found)
+  Bundesliga         teams 18  with 5+ prior BSD matches 18  fault line fired 1
+  EFL Championship   teams 24  with 5+ prior BSD matches 24  fault line fired 3
+  EPL                teams 21  with 5+ prior BSD matches 21  fault line fired 0
+  La Liga            teams 20  with 5+ prior BSD matches 20  fault line fired 1
+  Ligue 1            teams 18  with 5+ prior BSD matches 18  fault line fired 0
+  Serie A            teams 20  with 5+ prior BSD matches 20  fault line fired 0
+teams with 5+ prior matches: 121 of 121; fault line fired for 5 of them (4%); verdicts {"broken":5}
+  Bundesliga: Mainz finally got through the opening quarter-hour cleanly after a stretch of early concessions (sample 6, 2026-10-17 to 2026-12-13)
+  EFL Championship: Sheffield Utd finally got through the opening quarter-hour cleanly after a stretch of early concessions (sample 6, 2026-11-24 to 2026-12-18)
+  EFL Championship: Lincoln City finally got through the opening quarter-hour cleanly after a stretch of early concessions (sample 6, 2026-11-24 to 2026-12-19)
+  EFL Championship: Bristol City finally got through the opening quarter-hour cleanly after a stretch of early concessions (sample 6, 2026-11-24 to 2026-12-19)
+  La Liga: Málaga finally got through the opening quarter-hour cleanly after a stretch of early concessions (sample 5, 2026-10-18 to 2026-12-12)
+RESULT PASS: ran the production function on real rows; fired never exceeds the teams that had enough priors
