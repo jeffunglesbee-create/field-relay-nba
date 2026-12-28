@@ -34,7 +34,7 @@ Pass 2's checks used synthetic fixtures; every defect below was found by running
 ## Not verified, and the unblock
 
 - **Deploy held by the owner.** After the push the owner said "Don't change shots right now", then "Relay as well. All three". Deploy run 52161317915 was force-cancelled at step 39 of 233, before `Deploy to Cloudflare Workers` started; `main` carries pass 2 and the live Worker does not. The unconditional checks of the other run on that commit (Repo guards) were left running. Release: dispatch `deploy.yml` on `main`.
-- **Deploy and live read.** Nothing was deployed when this was written. The post-deploy probe (live `/v2/gio/journalism` for one final game per label; `analyses.process` reached for the 13 mapped labels; `actorMemory` is `[]`; `/v2/gio/player` no longer answers 200; time per game) runs after `deploy.yml` finishes and is committed as `outbox/gio-journalism-post-deploy-probe-2026-12-27.mjs` and `.out`.
+- **Deploy and live read.** Nothing was deployed when this was written. The post-deploy probe (live `/v2/gio/journalism` for one final game per label; `analyses.process` reached for the 13 mapped labels; `actorMemory` is `[]`; `/v2/gio/player` no longer answers 200; time per game) runs after `deploy.yml` finishes and is committed as `outbox/gio-journalism-post-deploy-probe-2026-12-28.mjs` and `.out`.
 - **STAGED: the player route and actor memory.** Blocked by: no `lineups.json` is written. Unblocked when `docs/CC-CMD-2026-12-27-bsd-lineups-capture.md` is built and its done condition passes. Verify: the done-condition item 3 in that document.
 - **`computeR2FaultLines`** and **`teamCallbacks`** were not run on real captures here (fault lines read `incidents.json`, which exists; they are exercised by the check's synthetic rows only).
 - Full `gate-sweep.mjs` was not run.
@@ -61,3 +61,22 @@ Pass 2's checks used synthetic fixtures; every defect below was found by running
 
 **Carried, with a home.** `gio_archive_editorial` stays dormant (it returns an empty string at all five `assembleContext` sites, probed 12-27); wiring it, and where its text sits against the shot module's one-statement-per-prompt rule (`statesShooting` matches three line prefixes and the editorial packet's `Approved claims` lines are none of them), is `docs/CC-CMD-2026-12-28-gio-editorial-wiring.md`. The null-id parser rules and the backlog timing are in the lineups CC-CMD.
 
+**Deployed and read live (2026-12-28).** `deploy.yml` run 52316018179 on `4ad09188`: the `verify` and `deploy` jobs both succeeded. The post-deploy probe is
+`outbox/gio-journalism-post-deploy-probe-2026-12-28.mjs` (output `.out`, `RESULT: PASS`). Its own coverage line reads: 14 games of 14 labels (the newest finalized
+regular-season row of each, one game per label), 5 of 5 captured fixtures compared, 28 finalized postseason rows with a BSD id left out. What it showed:
+
+| claim | evidence in the `.out` |
+|---|---|
+| The deployed relay holds the new shot rule. | The 5 captured matches (Schalke 2-1 Gladbach, Stoke 1-2 Wrexham, Coventry 1-3 Chelsea, Lyon 1-2 Marseille, Chelsea 0-2 Aston Villa): the live `analyses.process` equals the production function run on the same capture, statement, facts and limits (5 of 5 identical). Lyon-Marseille reads "(27 shots to 6)" and Schalke-Gladbach words no count. |
+| `analyses.process` is reached for the mapped labels. | 14 of 14 answered 200 with an object: `nothing_notable` 11, `unavailable` 2 (the two August qualifying rounds), `not_applicable` 1 (the unmapped qualifying round). A `found` answer is read only on the 5 fixtures; the newest game of a label is mostly aligned. |
+| `actorMemory` is `[]` and `/v2/gio/player` is not served. | `actorMemory` is checked on every answer. `GET /v2/gio/player` answered 404. |
+| Time per game. | 19 calls, median 378 ms, max 571 ms. |
+| The checker can fail. | Section D of the probe: six spoiled bodies are each reported, and the unspoiled one is not. |
+
+**Two defects in the probe itself, found by its first run (the run printed FAIL (6), and the cause was read before anything was explained).** (1) MLS answered
+404: the newest MLS row is a postseason row (`series_key` set); D1 holds it in `postseason_games` (0 rows in `regular_season_games`, measured) and the route reads
+`regular_season_games` only, the same limit the April to June playoff-rows answer found. The probe now asks the newest regular-season row and prints the count of
+postseason rows left out. (2) The five fixtures were asked by D1 id and the answer echoes the ESPN id, so the probe's echo assertion failed; it now compares to the
+id parsed from the D1 id. Neither is a defect of the deploy.
+
+**Not read live:** a `found` process answer on a game that was not captured; the route on a game whose stored copy is not yet final (named `unavailable`, seen for the two August rows).

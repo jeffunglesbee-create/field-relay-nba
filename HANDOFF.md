@@ -1,6 +1,6 @@
 # FIELD Relay — HANDOFF
 
-## SESSION - 2026-12-28 (owner: "Release", then "Adapt to the parallel session, not the other way round") - GIO pass 2 back on `main` on top of the shot module; not deployed when written
+## SESSION - 2026-12-28 (owner: "Release", then "Adapt to the parallel session, not the other way round") - GIO pass 2 back on `main` on top of the shot module; deployed (run 52316018179) and probed live
 
 **Session doc:** outbox/cc-session-2026-12-27-gio-journalism-pass2-landing.md (section "Continuation, 2026-12-28")
 
@@ -9,7 +9,7 @@
 - **A premise refuted:** estimated xG is not all-or-nothing per match; 7 of 80 matches carry one estimated shot and every one is an own goal, which the shot module does not count.
 - **Filed:** `docs/CC-CMD-2026-12-28-gio-editorial-wiring.md` (two owner decisions: where the block may read, and its priority). The null-id parser rules and the backlog timing (13 to 24 hours for recent history, not a few) went into `docs/CC-CMD-2026-12-27-bsd-lineups-capture.md`.
 - **Still waiting on the owner:** the lineups writer's go, and the two editorial-wiring decisions.
-- **Not live:** any push touching `src/**` deploys `main`. Verify after deploy: `/v2/gio/journalism` for one final game per label, `analyses.process` reached for the 13 mapped labels, `actorMemory` is `[]`, `/v2/gio/player` answers as an unknown route.
+- **Live:** deploy run 52316018179 on `4ad09188` succeeded. `outbox/gio-journalism-post-deploy-probe-2026-12-28.mjs` (`.out`, RESULT: PASS): 14 of 14 labels answered with `analyses.process` reached, 5 of 5 captured matches equal to the production function, `actorMemory` `[]`, `/v2/gio/player` 404, median 378 ms. Postseason rows are not served by the route (`regular_season_games` only).
 
 ## SESSION - 2026-12-28 (owner: "Yes") - the recap record check reads soccer (pushed; first deploy run 52301181047 failed at step 166, fix in the session doc)
 
