@@ -3,7 +3,17 @@
 Owner: "Describe that proposal. Full time/final score acceptable for soccer. Final score/game over for other sports. Other sport
 specific suggestions?", then "Yes" to building the two changes and suggestion 1 and testing them without pushing.
 
-**Status: built and checked locally. NOT pushed, NOT deployed, no production effect yet.**
+**Status: pushed to `main` 2026-12-28 13:06Z (the owner's "Yes"). The first deploy did not happen; see "Deploy" below.**
+
+## Deploy
+
+- Deploy run 52301181047 (head `9ef4f7851`) failed at step 166, `no aggregate launders an unknown into a number`; the upload
+  step was skipped, so nothing changed in production.
+- Cause: `scripts/apply-recap-shot-corrections.mjs` (pushed earlier in commits that touched no deploy path) wrote its counter as
+  `(t[stateOf(r, stored)] || 0) + 1`. The check allows a counter, but cannot see the accumulator when the key holds a `)`.
+- Fix: the key is named first. Output of check, apply and restore is identical before and after against a stubbed relay.
+- Why it was not caught before the push: the check runs only in `deploy.yml`, and the local run covered only the steps
+  touched by that change.
 
 ## Why soccer was never judged
 The check is `parsePromptContext` + `recordClaimHits` (`src/journalism-quality.js`). A soccer game line reads `Home (…) v Away (…)`
@@ -43,7 +53,7 @@ do not call these readers; `check-scoring-era-recorded` passes), so no `SCORING_
 - `absence-collapse-ratchet.sh`: ok.
 
 ## Not shown, and how to see it (STAGED)
-- **Blocked by:** not pushed. **Unblocked by:** the owner's yes to push `main` (the push deploys the Worker).
+- **Blocked by:** the deploy. **Unblocked by:** a successful run of `deploy.yml` on `main`.
 - **Verify after a soccer match that finishes after the deploy** (D1 `field-archive`, read only):
   `SELECT date, sport, outcome, judged, claims_json FROM final_recap_check_records WHERE judged > 0 AND sport NOT IN
   ('NBA','NFL','NHL','CFB','MLB','WNBA') ORDER BY date DESC LIMIT 5;` Done when a soccer row has `judged` above 0.

@@ -1,6 +1,6 @@
 # FIELD Relay — HANDOFF
 
-## SESSION - 2026-12-28 (owner: "Yes") - the recap record check reads soccer (LOCAL, not pushed)
+## SESSION - 2026-12-28 (owner: "Yes") - the recap record check reads soccer (pushed; first deploy run 52301181047 failed at step 166, fix in the session doc)
 
 **Session doc:** outbox/cc-session-2026-12-28-soccer-record-check.md
 

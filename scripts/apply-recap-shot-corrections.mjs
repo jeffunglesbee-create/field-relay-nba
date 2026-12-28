@@ -53,7 +53,11 @@ async function read() {
 
 const [from, to] = MODE === 'restore' ? ['new_text', 'old_text'] : ['old_text', 'new_text'];
 const stateOf = (r, stored) => (!stored.has(r.id) ? 'missing' : stored.get(r.id) === r[to] ? 'done' : stored.get(r.id) === r[from] ? 'pending' : 'other');
-const tally = stored => plan.reduce((t, r) => ({ ...t, [stateOf(r, stored)]: (t[stateOf(r, stored)] || 0) + 1 }), {});
+const tally = stored => plan.reduce((t, r) => {
+    const state = stateOf(r, stored);
+    t[state] = (t[state] || 0) + 1;
+    return t;
+}, {});
 
 const before = await read();
 let sent = 0;
