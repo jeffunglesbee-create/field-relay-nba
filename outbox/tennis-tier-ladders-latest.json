@@ -1,5 +1,5 @@
 {
-  "ts": "2026-12-21T12:52:06.477Z",
+  "ts": "2026-12-28T14:04:50.056Z",
   "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
   "perTier": 5,
   "tiers": {
@@ -860,7 +860,7 @@
   "clientSplit": {
     "deployed": {
       "where": "DEPLOYED https://jubilant-bassoon.jeffunglesbee.workers.dev/",
-      "bytes": 2105230,
+      "bytes": 2105944,
       "anchorsPresent": [
         "TENNIS_TIERS",
         "TENNIS_NAMED",
@@ -877,7 +877,7 @@
     },
     "source": {
       "where": "SOURCE jeffunglesbee-create/jubilant-bassoon:src/legacy/field.js@main",
-      "bytes": 2373571,
+      "bytes": 2374620,
       "anchorsPresent": [
         "TENNIS_TIERS",
         "TENNIS_NAMED",
@@ -919,8 +919,8 @@
   },
   "replay": {
     "window": {
-      "from": "2026-12-15",
-      "to": "2026-12-21",
+      "from": "2026-12-22",
+      "to": "2026-12-28",
       "trailing": 7
     },
     "pins": [
@@ -1047,118 +1047,94 @@
         "i2": "ok"
       },
       {
-        "date": "2026-12-15",
+        "date": "2026-12-22",
         "window": "trailing",
         "pin": null,
-        "rows": 185,
+        "rows": 46,
         "truncated": false,
         "rowsOffDay": 0,
-        "candidates": [
-          "3 Limoges, France (wta_250) x6"
-        ],
-        "pick": "3 Limoges, France",
-        "drawable": [
-          3
-        ],
+        "candidates": [],
+        "pick": null,
+        "drawable": [],
         "unread": [],
-        "i1": "ok",
-        "i2": "ok"
+        "i1": "n/a",
+        "i2": "n/a"
       },
       {
-        "date": "2026-12-16",
+        "date": "2026-12-23",
         "window": "trailing",
         "pin": null,
-        "rows": 149,
+        "rows": 28,
         "truncated": false,
         "rowsOffDay": 0,
-        "candidates": [
-          "3 Limoges, France (wta_250) x6"
-        ],
-        "pick": "3 Limoges, France",
-        "drawable": [
-          3
-        ],
+        "candidates": [],
+        "pick": null,
+        "drawable": [],
         "unread": [],
-        "i1": "ok",
-        "i2": "ok"
+        "i1": "n/a",
+        "i2": "n/a"
       },
       {
-        "date": "2026-12-17",
+        "date": "2026-12-24",
         "window": "trailing",
         "pin": null,
-        "rows": 132,
+        "rows": 16,
         "truncated": false,
         "rowsOffDay": 0,
-        "candidates": [
-          "3 Limoges, France (wta_250) x6"
-        ],
-        "pick": "3 Limoges, France",
-        "drawable": [
-          3
-        ],
+        "candidates": [],
+        "pick": null,
+        "drawable": [],
         "unread": [],
-        "i1": "ok",
-        "i2": "ok"
+        "i1": "n/a",
+        "i2": "n/a"
       },
       {
-        "date": "2026-12-18",
+        "date": "2026-12-25",
         "window": "trailing",
         "pin": null,
-        "rows": 103,
+        "rows": 12,
         "truncated": false,
         "rowsOffDay": 0,
-        "candidates": [
-          "3 Limoges, France (wta_250) x4"
-        ],
-        "pick": "3 Limoges, France",
-        "drawable": [
-          3
-        ],
+        "candidates": [],
+        "pick": null,
+        "drawable": [],
         "unread": [],
-        "i1": "ok",
-        "i2": "ok"
+        "i1": "n/a",
+        "i2": "n/a"
       },
       {
-        "date": "2026-12-19",
+        "date": "2026-12-26",
         "window": "trailing",
         "pin": null,
-        "rows": 140,
+        "rows": 6,
         "truncated": false,
         "rowsOffDay": 0,
-        "candidates": [
-          "3 Limoges, France (wta_250) x2"
-        ],
-        "pick": "3 Limoges, France",
-        "drawable": [
-          3
-        ],
+        "candidates": [],
+        "pick": null,
+        "drawable": [],
         "unread": [],
-        "i1": "ok",
-        "i2": "ok"
+        "i1": "n/a",
+        "i2": "n/a"
       },
       {
-        "date": "2026-12-20",
+        "date": "2026-12-27",
         "window": "trailing",
         "pin": null,
-        "rows": 109,
+        "rows": 45,
         "truncated": false,
         "rowsOffDay": 0,
-        "candidates": [
-          "3 Limoges, France (wta_250) x1"
-        ],
-        "pick": "3 Limoges, France",
-        "drawable": [
-          3
-        ],
+        "candidates": [],
+        "pick": null,
+        "drawable": [],
         "unread": [],
-        "i1": "ok",
-        "i2": "ok"
+        "i1": "n/a",
+        "i2": "n/a"
       },
       {
-        "date": "2026-12-21",
+        "date": "2026-12-28",
         "window": "trailing",
         "pin": null,
-        "rows": 60,
+        "rows": 75,
         "truncated": false,
         "rowsOffDay": 0,
         "candidates": [],
@@ -1208,10 +1184,10 @@
     "coverage": {
       "daysExamined": 11,
       "daysRequested": 11,
-      "daysWithCandidates": 9,
-      "daysWithDrawable": 9,
-      "i1Checks": 9,
-      "i2Checks": 9,
+      "daysWithCandidates": 3,
+      "daysWithDrawable": 3,
+      "i1Checks": 3,
+      "i2Checks": 3,
       "i1Skipped": 0,
       "i2Skipped": 0,
       "pinsReproduced": 4,
@@ -1226,7 +1202,7 @@
       "rowsOffDay": 0,
       "cannotSee": "by-date rows only, so the nav link, _tennisRevealDrawNav and the live feed are not replayed; which event is chosen when several are drawable is not checked; events the client's own tier filter drops are seen only where a pin or a payload shows them"
     },
-    "coverageLine": "checked 11 days, 9 with a drawable event, 9 I1 checks, 9 I2 checks; 9 had a candidate; pins reproduced 4 of 4; trailing window: 7 of 7 read; vocabulary: 7 main-draw name(s) offered, 4 outside name(s) refused; 0 day(s) and 1 draw read(s) unread; 0 card(s) truncated; skipped checks: I1 0, I2 0. NOT SEEN: by-date rows only, so the nav link, _tennisRevealDrawNav and the live feed are not replayed; which event is chosen when several are drawable is not checked; events the client's own tier filter drops are seen only where a pin or a payload shows them"
+    "coverageLine": "checked 11 days, 3 with a drawable event, 3 I1 checks, 3 I2 checks; 3 had a candidate; pins reproduced 4 of 4; trailing window: 7 of 7 read; vocabulary: 7 main-draw name(s) offered, 4 outside name(s) refused; 0 day(s) and 1 draw read(s) unread; 0 card(s) truncated; skipped checks: I1 0, I2 0. NOT SEEN: by-date rows only, so the nav link, _tennisRevealDrawNav and the live feed are not replayed; which event is chosen when several are drawable is not checked; events the client's own tier filter drops are seen only where a pin or a payload shows them"
   },
   "summary": {
     "tiersDeclared": 8,
@@ -1244,14 +1220,14 @@
     "clientDecisionReplay": {
       "status": "ok",
       "ran": true,
-      "coverageLine": "checked 11 days, 9 with a drawable event, 9 I1 checks, 9 I2 checks; 9 had a candidate; pins reproduced 4 of 4; trailing window: 7 of 7 read; vocabulary: 7 main-draw name(s) offered, 4 outside name(s) refused; 0 day(s) and 1 draw read(s) unread; 0 card(s) truncated; skipped checks: I1 0, I2 0. NOT SEEN: by-date rows only, so the nav link, _tennisRevealDrawNav and the live feed are not replayed; which event is chosen when several are drawable is not checked; events the client's own tier filter drops are seen only where a pin or a payload shows them",
+      "coverageLine": "checked 11 days, 3 with a drawable event, 3 I1 checks, 3 I2 checks; 3 had a candidate; pins reproduced 4 of 4; trailing window: 7 of 7 read; vocabulary: 7 main-draw name(s) offered, 4 outside name(s) refused; 0 day(s) and 1 draw read(s) unread; 0 card(s) truncated; skipped checks: I1 0, I2 0. NOT SEEN: by-date rows only, so the nav link, _tennisRevealDrawNav and the live feed are not replayed; which event is chosen when several are drawable is not checked; events the client's own tier filter drops are seen only where a pin or a payload shows them",
       "coverage": {
         "daysExamined": 11,
         "daysRequested": 11,
-        "daysWithCandidates": 9,
-        "daysWithDrawable": 9,
-        "i1Checks": 9,
-        "i2Checks": 9,
+        "daysWithCandidates": 3,
+        "daysWithDrawable": 3,
+        "i1Checks": 3,
+        "i2Checks": 3,
         "i1Skipped": 0,
         "i2Skipped": 0,
         "pinsReproduced": 4,
@@ -1267,8 +1243,8 @@
         "cannotSee": "by-date rows only, so the nav link, _tennisRevealDrawNav and the live feed are not replayed; which event is chosen when several are drawable is not checked; events the client's own tier filter drops are seen only where a pin or a payload shows them"
       },
       "window": {
-        "from": "2026-12-15",
-        "to": "2026-12-21",
+        "from": "2026-12-22",
+        "to": "2026-12-28",
         "trailing": 7
       },
       "vocabulary": {
