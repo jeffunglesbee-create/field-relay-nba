@@ -1,5 +1,12 @@
 # FIELD Relay — HANDOFF
 
+## SESSION - 2026-12-28 (owner: "Yes") - the slowest deploy gate step runs its mutations side by side
+
+**Session doc:** outbox/cc-session-2026-12-28-deploy-time.md
+
+- **Changed:** `deploy.yml` and `guards.yml` run the cbbd proxy mutations as 8 processes (`scripts/run-mutant-shards.mjs`), red unless the parts add up.
+- **Not measured yet:** the step time on GitHub. Read it from the Repo guards run of this push; the next deploy shows the deploy saving.
+
 ## SESSION — 2026-12-28 (owner: "find a way to push without rewriting") — new writer instructions no longer rewrite stored recaps
 
 **Session doc:** outbox/cc-session-2026-12-28-recap-no-rewrite.md

@@ -52,4 +52,11 @@ The gates are 30 to 38 minutes of steps, so the owner can cancel a blocked deplo
 Measured (Rule 73): step "College basketball ..." took 24 min of run 52188873440 (about 49 min in all) and 1,421 s in a local run. It runs six
 harnesses one after another; `scripts/mutate-cbbd-proxy.mjs` is 990 s of it (433 mutations, about 2.3 s each, 0.4 s of that CPU). Its own
 `MUTANT_SHARD=k/8` run as 8 processes side by side took 137 s with the same 433 verdicts as the single run (0 lines differ; container with 4
-cores, 2026-12-28). `guards.yml` runs the same step. No change made yet.
+cores, 2026-12-28). `guards.yml` runs the same step.
+
+**Changed 2026-12-28** (owner: "Yes" to splitting it): `14ed39e5c` runs that harness as 8 processes through `scripts/run-mutant-shards.mjs` in
+both `deploy.yml` and `guards.yml`. The runner is red unless every part exits 0 and says which part it is, the parts agree on the total, their
+sizes add up to it, and each prints one verdict per mutation (self-test 8 of 8; 8 of 8 breaks of the runner caught). Full local run: 254 of 255,
+the red one being the check that needs RELAY_SHARED_SECRET; the step took 574 s with two other check sets running beside it (1,421 s before).
+The time on GitHub is UNMEASURED. Read it from the Repo guards run of this push: `gh api repos/jeffunglesbee-create/field-relay-nba/actions/runs/<id>/jobs`,
+the started_at and completed_at of the "College basketball" step.
