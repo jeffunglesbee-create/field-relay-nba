@@ -1,0 +1,34 @@
+run date 2026-12-28
+label                                which   match date age(d) status/state/fill, players, bsd updated_at
+EPL                                  oldest  2026-08-21    129 200 confirmed / confirmed / served, starters 22, 2026-12-28
+EPL                                  middle  2026-10-31     58 200 confirmed / confirmed / served, starters 22, 2026-12-28
+MLS                                  oldest  2026-07-16    165 200 confirmed / confirmed / served, starters 22, 2026-12-28
+MLS                                  middle  2026-09-26     93 200 confirmed / confirmed / served, starters 22, 2026-12-28
+Bundesliga                           oldest  2026-08-28    122 200 confirmed / confirmed / served, starters 22, 2026-12-28
+Bundesliga                           middle  2026-10-30     59 200 confirmed / confirmed / served, starters 22, 2026-12-28
+La Liga                              oldest  2026-08-15    135 200 confirmed / confirmed / served, starters 22, 2026-12-28
+La Liga                              middle  2026-10-18     71 200 confirmed / confirmed / served, starters 22, 2026-12-28
+Serie A                              oldest  2026-08-22    128 200 confirmed / confirmed / served, starters 22, 2026-12-28
+Serie A                              middle  2026-10-27     62 200 confirmed / confirmed / served, starters 22, 2026-12-28
+Ligue 1                              oldest  2026-08-21    129 200 confirmed / confirmed / served, starters 22, 2026-12-28
+Ligue 1                              middle  2026-10-23     66 200 confirmed / confirmed / served, starters 22, 2026-12-28
+EFL Championship                     oldest  2026-08-14    136 200 confirmed / confirmed / served, starters 22, 2026-12-28
+EFL Championship                     middle  2026-10-24     65 200 confirmed / confirmed / served, starters 22, 2026-12-28
+EFL Cup                              oldest  2026-08-07    143 200 confirmed / confirmed / served, starters 22, 2026-12-28
+EFL Cup                              middle  2026-08-25    125 200 confirmed / confirmed / served, starters 22, 2026-12-28
+UEFA Champions League                oldest  2026-05-05    237 200 confirmed / confirmed / served, starters 22, 2026-10-25
+UEFA Champions League                middle  2026-10-21     68 200 confirmed / confirmed / served, starters 22, 2026-12-28
+UEFA Champions League Qualifying     oldest  2026-08-19    131 200 confirmed / confirmed / served, starters 22, 2026-12-28
+UEFA Champions League Qualifying     middle  2026-08-25    125 200 confirmed / confirmed / served, starters 22, 2026-12-28
+UEFA Europa League                   oldest  2026-05-07    235 200 confirmed / confirmed / served, starters 22, 2026-08-22
+UEFA Europa League                   middle  2026-10-22     67 200 confirmed / confirmed / served, starters 22, 2026-12-28
+UEFA Europa League Qualifying        oldest  2026-08-20    130 200 confirmed / confirmed / served, starters 22, 2026-12-28
+UEFA Europa League Qualifying        middle  2026-08-27    123 200 confirmed / confirmed / served, starters 22, 2026-12-28
+UEFA Europa Conference League        oldest  2026-10-15     74 200 confirmed / confirmed / served, starters 22, 2026-12-28
+UEFA Europa Conference League        middle  2026-11-05     53 200 confirmed / confirmed / served, starters 22, 2026-12-28
+UEFA Europa Conference League Qualifying oldest  2026-08-20    130 200 confirmed / confirmed / served, starters 22, 2026-12-28
+UEFA Europa Conference League Qualifying middle  2026-08-26    124 200 confirmed / confirmed / served, starters 22, 2026-12-28
+
+OLDEST SERVED: UEFA Champions League 2026-05-05 (237 days before 2026-12-28); OLDEST ASKED: UEFA Champions League 2026-05-05 (237 days), served=true
+COVERAGE: 28 BSD calls over 14 of 14 labels (oldest and middle finalized match of each); served as confirmed with 22 starters 28, not 0. Every other match was NOT asked.
+RESULT: PASS (every asked match, down to the oldest of its label, is still served)

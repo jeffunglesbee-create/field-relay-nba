@@ -1,0 +1,4 @@
+209696: held confirmed 2026-12-27T15:55:12Z | now confirmed 2026-12-28T03:04:14Z | starters in common (home+away, of 11+11) 11+11 | bench identical true | whole document identical apart from updated_at true
+5327: held confirmed 2026-10-11T01:42:09Z | now confirmed 2026-12-28T02:04:40Z | starters in common (home+away, of 11+11) 11+11 | bench identical true | whole document identical apart from updated_at true
+220230: held predicted 2026-10-11T14:34:03Z | now confirmed 2026-12-28T03:46:12Z | starters in common (home+away, of 11+11) 11+8 | bench identical false | whole document identical apart from updated_at false
+COVERAGE: 3 of 3 pairs read; every other match was NOT compared.
