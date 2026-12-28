@@ -1,0 +1,11 @@
+checked 80 of 80 sampled matches (the 10 newest finalized per league, 8 leagues); 63 decided, 17 level
+matches with an estimated xG on some shot: 7
+finding fired on 6 of 63 decided: by xG 3, by shots only 3 (of which xG not used 0); nothing notable 57; other {}
+findings that state a shot count: 3 of 6
+  bundesliga/213790 2-1: xG | A out-created H by 2.25 to 1.28 xG | Final score: H 2, A 1
+  eflchamp/214240 0-1: xG | H out-created A by 1.50 to 0.69 xG | Final score: H 0, A 1
+  epl/209689 0-2: shots only | H out-created A by 1.44 to 1.42 xG (19 shots to 9) | H took 19 of the match's 28 shots while A took 9
+  laliga/215687 3-2: xG | A out-created H by 2.18 to 1.42 xG | Final score: H 3, A 2
+  ligue1/210559 1-2: shots only | H out-created A by 1.39 to 0.96 xG (27 shots to 6) | H took 27 of the match's 33 shots while A took 6
+  ligue1/210554 1-0: shots only | A out-created H by 0.62 to 0.45 xG (15 shots to 2) | A took 15 of the match's 17 shots while H took 2
+RESULT PASS: every decided match got exactly one status

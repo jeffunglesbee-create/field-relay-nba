@@ -6,6 +6,17 @@
 
 - 270 soccer recap corrections and the NHL 9-21 score are ready. Nothing written to D1, nothing pushed. Both wait for the owner's yes.
 
+## SESSION - 2026-12-28 (owner: "Release", then "Adapt to the parallel session, not the other way round") - GIO pass 2 back on `main` on top of the shot module; deployed (run 52316018179) and probed live
+
+**Session doc:** outbox/cc-session-2026-12-27-gio-journalism-pass2-landing.md (section "Continuation, 2026-12-28")
+
+- **The hold is lifted** (owner: "Release"). The parallel session's revert of pass 2 (`b593ad73`) was reverted (`9d98256e`) and its patch applied (`ac933bab`), following its own recipe.
+- **Built:** the process finding asks `disagreesWithScore` in `src/shot-figures.js` for when a shot count may be worded; shots fire alone only on usable xG or when the side with more shots also had at least as much xG (real Stoke 1-2 Wrexham is no finding). On 80 sampled matches it fires 6 of 63 (the old rule: 11). Rows P5d, P5g, P5h; mutants M19-M23, 23 of 23.
+- **A premise refuted:** estimated xG is not all-or-nothing per match; 7 of 80 matches carry one estimated shot and every one is an own goal, which the shot module does not count.
+- **Filed:** `docs/CC-CMD-2026-12-28-gio-editorial-wiring.md` (two owner decisions: where the block may read, and its priority). The null-id parser rules and the backlog timing (13 to 24 hours for recent history, not a few) went into `docs/CC-CMD-2026-12-27-bsd-lineups-capture.md`.
+- **Still waiting on the owner:** the lineups writer's go, and the two editorial-wiring decisions.
+- **Live:** deploy run 52316018179 on `4ad09188` succeeded. `outbox/gio-journalism-post-deploy-probe-2026-12-28.mjs` (`.out`, RESULT: PASS): 14 of 14 labels answered with `analyses.process` reached, 5 of 5 captured matches equal to the production function, `actorMemory` `[]`, `/v2/gio/player` 404, median 378 ms. Postseason rows are not served by the route (`regular_season_games` only).
+
 ## SESSION - 2026-12-28 (owner: "Yes") - the recap record check reads soccer (pushed; first deploy run 52301181047 failed at step 166, fix in the session doc)
 
 **Session doc:** outbox/cc-session-2026-12-28-soccer-record-check.md

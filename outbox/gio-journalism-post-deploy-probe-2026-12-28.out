@@ -1,0 +1,42 @@
+A. one newest finalized game per label
+PASS  EPL                                Coventry v Chelsea 2026-12-27  process=nothing_notable  clauses=2  teamCallbacks=2  571 ms
+PASS  MLS                                Vancouver v New England 2026-12-18  process=nothing_notable  clauses=2  teamCallbacks=1  526 ms
+PASS  Bundesliga                         Freiburg v Stuttgart 2026-12-20  process=nothing_notable  clauses=1  teamCallbacks=2  421 ms
+PASS  La Liga                            Athletic v Betis 2026-12-21  process=nothing_notable  clauses=1  teamCallbacks=2  406 ms
+PASS  Serie A                            Fiorentina v Bologna 2026-12-20  process=nothing_notable  clauses=2  teamCallbacks=2  469 ms
+PASS  Ligue 1                            Lorient v Lille 2026-12-13  process=nothing_notable  clauses=1  teamCallbacks=2  382 ms
+PASS  EFL Championship                   Bolton v Burnley 2026-12-26  process=nothing_notable  clauses=2  teamCallbacks=2  439 ms
+PASS  EFL Cup                            Fleetwood Town v Everton 2026-12-17  process=nothing_notable  clauses=1  teamCallbacks=2  150 ms
+PASS  UEFA Champions League              Betis v Como 2026-12-09  process=nothing_notable  clauses=2  teamCallbacks=2  358 ms
+PASS  UEFA Champions League Qualifying   AEK Athens v Levski Sofia 2026-08-26  process=unavailable  clauses=1  teamCallbacks=0  174 ms
+PASS  UEFA Europa League                 Anderlecht v Hoffenheim 2026-12-10  process=nothing_notable  clauses=1  teamCallbacks=2  294 ms
+PASS  UEFA Europa League Qualifying      Ararat v CSU Craiova 2026-08-27  process=unavailable  clauses=1  teamCallbacks=0  156 ms
+PASS  UEFA Europa Conference League      Ajax v Getafe 2026-12-17  process=nothing_notable  clauses=2  teamCallbacks=2  285 ms
+PASS  UEFA Europa Conference League Qualifying KuPS Kuopio v Shamrock 2026-08-27  process=not_applicable  clauses=2  teamCallbacks=0  97 ms
+
+B. five real matches (capture 2026-12-27): live analyses.process against the production function on the capture
+PASS  xg_gap                           Schalke 2-1 Gladbach: live process=found, production function on the capture=found
+        Schalke took the points even though Gladbach carried the better of the chances | Gladbach out-created Schalke by 2.25 to 1.28 xG | Final score: Schalke 2, Gladbach 1
+PASS  share_only_winner_ahead_on_xg    Stoke 1-2 Wrexham: live process=nothing_notable, production function on the capture=nothing_notable
+PASS  aligned                          Coventry 1-3 Chelsea: live process=nothing_notable, production function on the capture=nothing_notable
+PASS  shots_only_loser_ahead_on_xg     Lyon 1-2 Marseille: live process=found, production function on the capture=found
+        Marseille took the points on the smaller share of the shots | Lyon out-created Marseille by 1.39 to 0.96 xG (27 shots to 6) | Lyon took 27 of the match's 33 shots while Marseille took 6 | Final score: Lyon 1, Marseille 2
+PASS  shots_only_xg_level              Chelsea 0-2 Aston Villa: live process=found, production function on the capture=found
+        Aston Villa took the points on the smaller share of the shots | Chelsea out-created Aston Villa by 1.44 to 1.42 xG (19 shots to 9) | Chelsea took 19 of the match's 28 shots while Aston Villa took 9 | Final score: Chelsea 0, Aston Villa 2
+
+C. the player route
+PASS  GET /v2/gio/player does not answer 200 (got 404)
+
+D. the assertions, run on spoiled bodies, must report the spoiling
+PASS  control: the unspoiled body is not reported
+PASS  control: a count under twice the other is reported
+PASS  control: a count under the floor of 10 is reported
+PASS  control: xG quoted while xG is not used is reported
+PASS  control: the better-chances claim on a 0.30 xG gap is reported
+PASS  control: an unknown status is reported
+PASS  control: a non-empty actorMemory is reported (and nothing else is)
+
+TIMING: 19 journalism calls, median 378 ms, max 571 ms
+PROCESS STATUS BY LABEL (A): {"nothing_notable":11,"unavailable":2,"not_applicable":1}
+COVERAGE: A asked 14 games of 14 labels (14 labels had a finalized BSD row), one game per label, the newest; B compared 5 of 5 fixtures, 5 identical to the production function; 28 finalized postseason rows with a BSD id were left out of A (the route does not serve them); every other game was NOT asked.
+RESULT: PASS
