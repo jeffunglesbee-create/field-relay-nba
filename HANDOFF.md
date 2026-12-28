@@ -6,7 +6,8 @@
 
 - Plan `outbox/wc-recap-corrections-2026-12-28.json`; outcome in its `-check-result.json` and `-apply-result.json`.
   Undo: workflow `apply-recap-shot-corrections.yml`, `mode=restore`, same plan file.
-- **Open:** 32 World Cup match screens lead with another write-up type (mostly night_owl), not covered.
+- 11 more rows filed as `game_live` (5 exact copies of old recaps): `outbox/wc-live-filed-corrections-2026-12-28.json`.
+- **Open:** World Cup night_owl and other write-up types are not covered.
 
 ## SESSION - 2026-12-28 (owner: "Yes, push it and apply both fixes") - 270 recaps and the NHL 9-21 score APPLIED
 
