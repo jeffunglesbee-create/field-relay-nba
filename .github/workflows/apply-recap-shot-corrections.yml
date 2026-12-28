@@ -10,6 +10,10 @@ on:
         description: "check | apply | restore"
         required: true
         default: "check"
+      plan_file:
+        description: "outbox plan file; empty = the 2026-12-28 shot corrections"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -30,6 +34,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Choose the plan
+        env:
+          PLAN_INPUT: ${{ github.event.inputs.plan_file }}
+        run: |
+          plan="${PLAN_INPUT:-outbox/recap-shot-corrections-2026-12-28.json}"
+          case "$plan" in *..*|*[!A-Za-z0-9._/-]*) echo "bad plan file name"; exit 1 ;; outbox/*.json) ;; *) echo "plan must be a json file in outbox/"; exit 1 ;; esac
+          test -f "$plan" || { echo "no such plan file: $plan"; exit 1; }
+          if [ -n "$PLAN_INPUT" ]; then out="${plan%.json}-$MODE-result.json"; else out="outbox/recap-shot-corrections-$MODE-result.json"; fi
+          { echo "PLAN_FILE=$plan"; echo "OUT_FILE=$out"; } >> "$GITHUB_ENV"
       - name: Run (${{ github.event.inputs.mode }})
         run: node scripts/apply-recap-shot-corrections.mjs
       - name: Commit the result
@@ -37,8 +50,8 @@ jobs:
         run: |
           git config user.name "FIELD CI"
           git config user.email "claude@field.dev"
-          git add outbox/recap-shot-corrections-$MODE-result.json || { echo "no result file"; exit 0; }
-          git diff --cached --quiet || git commit -m "chore: soccer recap shot corrections, $MODE result"
+          git add "$OUT_FILE" || { echo "no result file"; exit 0; }
+          git diff --cached --quiet || git commit -m "chore: soccer recap corrections, $MODE result"
           for i in 1 2 3; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep $((i * 5)); done
           git fetch -q origin main
           git merge-base --is-ancestor HEAD origin/main \
