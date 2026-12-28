@@ -41,3 +41,11 @@ only the checks that read workflows were.
 
 ## To undo
 Dispatch "Apply soccer recap shot corrections" with mode `restore`.
+
+## Result (written after the push)
+- Check run 52220932578: 268 rows held the saved old text; nothing written.
+- Apply run 52221036719: 268 updates sent, 268 rows hold the new text (`outbox/recap-shot-corrections-apply-result.json`).
+- Read back through the public archive route: 268 of 268 hold the new text with a matching word count; the other 1,891 soccer recaps are
+  unchanged and no row appeared or disappeared.
+- Another non-shot error, seen in this read and not changed: `game_recap_760428_2026-07-15` (Spain 0-0 Cape Verde) gives Spain 14 points
+  and a +12 goal difference; a three-match group allows at most 9 points.
