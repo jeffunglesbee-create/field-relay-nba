@@ -51,7 +51,8 @@ export const matchesSince = (slug, keys, sinceMs) => {
     if (!by.has(p[2])) by.set(p[2], { slug, id: p[2], files: {}, newest: 0 })
     const m = by.get(p[2])
     m.files[p[3]] = { size: k.size, uploaded: k.uploaded }
-    if (t > m.newest) m.newest = t
+    // lineups.json is written by the lineups runner and the finalize lane long after a match was captured (docs/CC-CMD-2026-12-27-bsd-lineups-capture.md), so its upload says nothing about capture
+    if (p[3] !== 'lineups.json' && t > m.newest) m.newest = t
   }
   const matches = [...by.values()].filter(m => m.newest >= sinceMs)
   return { matches, unreadable }
@@ -164,6 +165,8 @@ const selfTest = () => {
   eq('only matches with a key at or after since, in this slug', r.matches.map(m => m.id), ['2', '3', '4'])
   eq('keys that cannot be read are counted, not dropped silently (laliga, the short key, the bad time)', r.unreadable, 3)
   eq('a key exactly at since counts', matchesSince('epl', [key('bsd/epl/7/stats.json', '2026-12-12T01:40:37.000Z')], T0).matches.map(m => m.id), ['7'])
+  eq('a lineups.json uploaded since does not make an old match a capture since', matchesSince('epl', [key('bsd/epl/8/stats.json', OLD), key('bsd/epl/8/incidents.json', OLD), key('bsd/epl/8/lineups.json', NEW)], T0).matches.length, 0)
+  eq('a lineups.json beside a match that WAS captured since does not hide it', matchesSince('epl', [key('bsd/epl/8/stats.json', NEW), key('bsd/epl/8/lineups.json', OLD)], T0).matches.map(m => m.id), ['8'])
   eq('a key one millisecond before since does not', matchesSince('epl', [key('bsd/epl/7/stats.json', '2026-12-12T01:40:36.999Z')], T0).matches.length, 0)
 
   const m2 = r.matches.find(m => m.id === '2'), m3 = r.matches.find(m => m.id === '3')
@@ -198,6 +201,7 @@ const mutate = () => {
   const M = (name, anchor, replacement) => ({ name, anchor, replacement })
   const MUTANTS = [
     M('a match uploaded before since is counted', 'm.newest >= sinceMs', 'm.newest >= 0'),
+    M('a lineups.json upload counts as a capture', "p[3] !== 'lineups.json' && ", ''),
     M('a match exactly at since is dropped', 'm.newest >= sinceMs', 'm.newest > sinceMs'),
     M('another slug is read as this one', "p[1] !== slug ||", ''),
     M('an unreadable key is not counted', '{ unreadable++; continue }', '{ continue }'),

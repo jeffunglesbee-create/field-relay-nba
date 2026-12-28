@@ -1,5 +1,15 @@
 # FIELD Relay — HANDOFF
 
+## SESSION - 2026-12-28 (owner: "Ideally, the runner first and the hourly finalize cron as an ongoing item. Calculate that before building") - lineups.json runner built and reviewed; the cron lane waits for its marker
+
+**Session doc:** outbox/cc-session-2026-12-28-bsd-lineups-runner.md
+
+- **Calculated first** (`outbox/bsd-lineups-runner-plan-calc-2026-12-28.out`, RESULT PASS, six checks): 1,784 stored matches, 0 with `lineups.json`, 1,774 old enough to ask. The BSD day's allowance is NOT known: the code caps three consumers (a floor of 1,980 calls with a 900-call chunk) and leaves others uncapped, so no share of the 7,500 is claimed; the run's guard is its own first 401, 402, 403 or 429.
+- **Measured this session:** BSD still serves a confirmed 22-starter sheet for the oldest finalized match of all 14 labels and for 3 of 3 wc26 matches (237 days at the oldest; the limit is not known). A held confirmed sheet is unchanged today (2 pairs); a held predicted one is not. This repository's daily scheduled workflows start hours late (57 of 57 runs of one, median 509 minutes), so no hour is promised.
+- **Built, then reviewed** (an adversarial workflow, 18 findings of medium or higher, none refuted, all resolved: session doc section 3): `scripts/backfill-bsd-lineups.mjs` and its rules (`scripts/bsd-lineups-backfill-lib.mjs`, 94 assertions), a control-flow harness against fake servers (105 assertions, 45 scenarios), 113 of 113 mutants caught, a workflow wiring check (40 of 40 caught), `.github/workflows/bsd-lineups-backfill.yml` (schedule `20 0 * * *`; 100 asks until a clean run has written, then 900; a dispatch defaults to a plan). Refusals are tries (cap 3), a stopped run counts nothing it had not proved, the marker needs a lineup held and does not end the runner.
+- **Pilot:** see the session doc's run record (dispatched after this commit).
+- **Task 2, not built, with its unblock criterion:** the cron lane in `src/bsd-finalize.js` starts when `outbox/bsd-lineups-backfill-complete.json` is on main (`docs/CC-CMD-2026-12-27-bsd-lineups-capture.md`, "Tasks, in order": the task now lists what the file's `pendingMatches`, per-match `try`/`catch` and `countTry` mean for it). A wake of the building session is scheduled for 2026-12-30 12:00 UTC.
+
 ## SESSION - 2026-12-28 (owner: "Yes to both") - 11 more World Cup corrections applied; the World Cup writer keeps a stored recap
 
 **Session doc:** outbox/cc-session-2026-12-28-wc-writer-keeps-recap.md
@@ -36,7 +46,7 @@ Open (held): `docs/CC-CMD-2026-12-28-wc-same-group-finals.md` - four ways a fini
 - **A premise refuted:** estimated xG is not all-or-nothing per match; 7 of 80 matches carry one estimated shot and every one is an own goal, which the shot module does not count.
 - **Filed:** `docs/CC-CMD-2026-12-28-gio-editorial-wiring.md` (two owner decisions: where the block may read, and its priority). The null-id parser rules and the backlog timing (13 to 24 hours for recent history, not a few) went into `docs/CC-CMD-2026-12-27-bsd-lineups-capture.md`.
 - **Lab and tonight landed:** field-tonight `0f3dee1` (gate 15 of 15, deployed), field-laboratory `248fe9a1` (full gate run 52330564355, 19 of 19 jobs). Detail in the landing doc, section "The laboratory and field-tonight halves, landed".
-- **Still waiting on the owner:** the lineups writer's go, and the two editorial-wiring decisions.
+- **Still waiting on the owner:** the two editorial-wiring decisions. (The lineups writer's go came on 2026-12-28: the runner first, the hourly finalize cron as the ongoing lane; see the next entry up.)
 - **Live:** deploy run 52316018179 on `4ad09188` succeeded. `outbox/gio-journalism-post-deploy-probe-2026-12-28.mjs` (`.out`, RESULT: PASS): 14 of 14 labels answered with `analyses.process` reached, 5 of 5 captured matches equal to the production function, `actorMemory` `[]`, `/v2/gio/player` 404, median 378 ms. Postseason rows are not served by the route (`regular_season_games` only).
 
 ## SESSION - 2026-12-28 (owner: "Yes") - the recap record check reads soccer (pushed; first deploy run 52301181047 failed at step 166, fix in the session doc)

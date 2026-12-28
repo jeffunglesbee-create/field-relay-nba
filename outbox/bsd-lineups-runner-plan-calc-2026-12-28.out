@@ -1,0 +1,58 @@
+
+1. BACKLOG  (7 list pages, last page truncated=false; 5275 keys, 45.6 MB held under bsd/ today)
+   mls          incidents.json  316   lineups.json   0   other  490
+   eflchamp     incidents.json  276   lineups.json   0   other  565
+   europa       incidents.json  180   lineups.json   0   other  324
+   laliga       incidents.json  172   lineups.json   0   other  345
+   ucl          incidents.json  171   lineups.json   0   other  328
+   epl          incidents.json  169   lineups.json   0   other  389
+   seriea       incidents.json  160   lineups.json   0   other  324
+   ligue1       incidents.json  126   lineups.json   0   other  251
+   bundesliga   incidents.json  125   lineups.json   0   other  264
+   wc26         incidents.json   49   lineups.json   0   other   52
+   conference   incidents.json   36   lineups.json   0   other  143
+   eflcup       incidents.json    4   lineups.json   0   other   16
+   TOTAL        incidents.json 1784   lineups.json 0   -> matches with no lineups.json: 1784
+
+2. ARRIVALS  (finalized archive rows with a BSD id, 14 labels, the 14 whole UTC days before 2026-12-28)
+   per day: 3 19 0 0 0 0 2 17 29 5 18 2 1 4   median 3, mean 7.1, max 29
+
+3. LATENCY  (12 timed GET /bsd/events/<id>/lineups through the relay, 150 ms apart; 12 of 12 answered confirmed)
+   ms: 545 277 456 191 385 386 225 282 231 213 454 244   median 282, max 545
+
+4. WORLD CUP  (prefix wc26 holds 49 matches; 3 asked: first, middle, last id in the listing)
+   wc26/8341: HTTP 200 confirmed starters 22 updated_at 2026-12-28
+   wc26/8365: HTTP 200 confirmed starters 22 updated_at 2026-12-28
+   wc26/8390: HTTP 200 confirmed starters 22 updated_at 2026-12-28
+
+5. THE RUNNER  (modelled; the runner's own latency to BSD and its R2 PUT time are NOT measured here, the run prints them)
+   calls: 1784 (one per match, no retries; the first 401/402/403/429 stops the run and a rerun takes up the set difference)
+   time per call = latency 282 ms + spacing 150 ms = 432 ms; plus one R2 PUT each (unmeasured)
+   as measured          1784 calls = 12.8 min before the PUTs; 900-call chunk = 6.5 min
+   3x slower (stress)   1784 calls = 38.5 min before the PUTs; 900-call chunk = 19.4 min
+   chunks at 900 a UTC day: 2 runs (900 + 884 = 1784)
+   BSD burst: one call every 432 ms is 2.3 a second against the documented 10 a second per IP
+
+6. WHAT IS KNOWN OF THE DAY'S BSD USE: A FLOOR, NOT A SHARE  (7500 a day is one of three vendor statements, resets 00:00 UTC; BSD sends no rate-limit header, so what the relay spends today cannot be read)
+   capped consumers whose cap is in the code: ambient poll 600 (BSD_POLL_DAILY_CAP) + finalize at most 480 (24 runs x 10 matches x 2 calls)
+   runner chunk 900 -> 1980 calls for those three, which is 26.4% of 7500 AS A FLOOR. What the day really holds is more, by an amount nothing here reads: handleV2Games makes an uncached BSD fetch per request, the ambient poll calls /v2/games every 15-60 s per sport, the endgame capture runs every 5 min, and others have no ceiling in the code. Whether cf.cacheTtl collapses the Worker's own calls is unverified. So no share of the day is claimed and none is asserted; the run's guard is its first 401, 402, 403 or 429.
+   the whole backlog in ONE day would be 1784 + 600 + 480 = 2864 = 38.2% of 7500 as a floor, which is why the run is chunked
+
+7. THE HOURLY FINALIZE CRON AS THE ONGOING LANE
+   arrivals: median 3 a day, max 29; lane capacity 10 a run x 24 = 240 a day = 8.3x the busiest day of the last 14
+   extra BSD calls from the lane: at most 240 a day (3.2%), in practice about 3 (one per arrival)
+   if the runner never ran, the lane alone would drain 1784 in 8.5 days (capacity less the busiest day's arrivals)
+   a cron invocation makes at most 30 BSD fetches and about 6 list pages + two R2 reads/writes a match; Workers Paid allows 10,000 subrequests an invocation (docs, 2026-02-11 changelog)
+
+8. R2  (Cloudflare docs, fetched 2026-12-28: free 1,000,000 Class A, 10,000,000 Class B, 10 GB-month; this account's usage was NOT read)
+   writes: 1784 PUT + 7 list pages = 1791 Class A = 0.2% of one month's free Class A; storage +10.1 MB on 45.6 MB held (0.1% of the free 10 GB)
+
+PASS  the backlog is a set difference and not already drained (lineups.json 0 of incidents.json 1784)
+PASS  every timed call answered confirmed (12 of 12)
+PASS  every wc26 sheet asked is still served as confirmed with 22 starters (3 of 3)
+PASS  the call rate is under the per-IP ceiling (2.3 a second < 10)
+PASS  a 900-call chunk at 3x the measured latency (19.4 min) uses under half of a 60-minute timeout
+PASS  the cron lane's capacity (240 a day) is at least 4x the busiest day's arrivals (29)
+
+COVERAGE: 7 list pages (every key under bsd/), 14 archive labels, 12 latency calls, 3 wc26 sheets. NOT measured: the relay's total daily BSD calls, the runner's latency to BSD, R2 PUT time, this account's R2 usage.
+RESULT: PASS
