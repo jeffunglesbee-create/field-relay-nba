@@ -33,10 +33,9 @@ const MINUTES_MOVE_BAR = 20;
 const BOOKING_SHARE_MOVE_BAR = 0.30;
 const PROCESS_MIN_SHOTS = 10;
 const PROCESS_XG_GAP_BAR = 0.75;
-const PROCESS_SHOT_SHARE_BAR = 0.40;
 const DISCIPLINE_MIN_MATCHES = 5;
 
-import { countsAsShot } from './shot-figures.js';
+import { countsAsShot, disagreesWithScore } from './shot-figures.js';
 
 const norm = (s) => String(s ?? '').trim().toLowerCase();
 
@@ -427,13 +426,12 @@ export function analyzeSoccerProcessFromR2({ game, statsBody, fetchedAt, copyFin
     return { status: 'unavailable', reason: `${unsided} of ${shots.length} shots carry no side (home is not true or false)` };
   }
 
-  let homeShots = 0, awayShots = 0, homeXg = 0, awayXg = 0, xgCount = 0;
+  let homeShots = 0, awayShots = 0, homeXg = 0, awayXg = 0;
   for (const s of shots) {
     const isHome = s.home === true;
     if (isHome) homeShots++; else awayShots++;
     const xg = finite(s.xg);
     if (xg !== null) {
-      xgCount++;
       if (isHome) homeXg += xg; else awayXg += xg;
     }
   }
@@ -447,16 +445,23 @@ export function analyzeSoccerProcessFromR2({ game, statsBody, fetchedAt, copyFin
   const loser = homeWon ? game.away : game.home;
   const winShots = homeWon ? homeShots : awayShots;
   const loseShots = homeWon ? awayShots : homeShots;
-  const winShare = winShots / shots.length;
   const winXg = homeWon ? homeXg : awayXg;
   const loseXg = homeWon ? awayXg : homeXg;
   const xgGap = loseXg - winXg; // positive means loser created more xG than winner
 
-  const hasReliableXg = xgCount >= Math.floor(shots.length * 0.8);
-  // Two triggers, and the sentence says which one fired. On 63 real decided matches the finding fired 11 times, and in 3 of the 8 that fired on shot
-  // share alone the winner had the HIGHER xG (e.g. 3.06 to 2.14 on 10 of 31 shots): "carried the better of the chances" is false there.
+  // xG is used only when every counted shot carries a number BSD measured. BSD estimates an own goal's xG (7 of 80 sampled matches had exactly one estimated
+  // shot, and in all 7 it was an own goal: outbox/gio-process-trigger-rate-probe-2026-12-28.out), and an own goal is not counted here, so that does not make a
+  // match unreliable. An estimated or missing xG on a counted shot does (18 of 1,786 stored matches, 2026-12-27, were estimated on every shot).
+  const unreliableXg = shots.filter((s) => finite(s.xg) === null || s.xg_estimated === true).length;
+  const hasReliableXg = unreliableXg === 0;
+  // A shot count is worded only where src/shot-figures.js says it is worth stating: the side with more shots is not ahead, has at least twice the
+  // other's and at least 10. That rule, not a bar of this file's, decides both whether shots are a trigger and whether a count appears in a fact.
+  const countsStated = disagreesWithScore('soccer', { shots: winShots, score: homeWon ? hs : as }, { shots: loseShots, score: homeWon ? as : hs });
+  // Two triggers, and the sentence says which one fired. On 63 real decided matches the old share bar (winner under 40% of the shots) fired 8 times
+  // without the xG trigger, and in 3 of those the winner had the HIGHER xG (3.06 to 2.14 on 10 of 31 shots, Stoke 1-2 Wrexham). Shots alone fire only
+  // when xG is not reliable or the side with more shots also had at least as much xG.
   const xgTrigger = hasReliableXg && xgGap >= PROCESS_XG_GAP_BAR;
-  const shareTrigger = winShare < PROCESS_SHOT_SHARE_BAR;
+  const shareTrigger = countsStated && (!hasReliableXg || xgGap >= 0);
   const againstRunOfPlay = xgTrigger || shareTrigger;
 
   if (!againstRunOfPlay) {
@@ -469,8 +474,8 @@ export function analyzeSoccerProcessFromR2({ game, statsBody, fetchedAt, copyFin
   if (hasReliableXg) {
     facts.push({
       statement: xgGap > 0
-        ? `${loser} out-created ${winner} by ${loseXg.toFixed(2)} to ${winXg.toFixed(2)} xG (${loseShots} shots to ${winShots})`
-        : `${winner} created ${winXg.toFixed(2)} xG to ${loseXg.toFixed(2)} (${winShots} shots to ${loseShots})`,
+        ? `${loser} out-created ${winner} by ${loseXg.toFixed(2)} to ${winXg.toFixed(2)} xG${countsStated ? ` (${loseShots} shots to ${winShots})` : ''}`
+        : `xG was level at ${loseXg.toFixed(2)} each${countsStated ? ` (${loseShots} shots to ${winShots})` : ''}`,
       sources: shotSource,
     });
   }
@@ -478,7 +483,6 @@ export function analyzeSoccerProcessFromR2({ game, statsBody, fetchedAt, copyFin
     facts.push({ statement: `${loser} took ${loseShots} of the match's ${shots.length} shots while ${winner} took ${winShots}`, sources: shotSource });
   }
   facts.push({ statement: `Final score: ${game.home} ${hs}, ${game.away} ${as}`, sources: [sourceRef('field_archive', 'D1 regular_season_games', 'home_score,away_score', asOf)] });
-  const estimated = shots.filter((s) => s.xg_estimated === true).length;
 
   return {
     status: 'found',
@@ -498,7 +502,7 @@ export function analyzeSoccerProcessFromR2({ game, statsBody, fetchedAt, copyFin
     asOf,
     limits: [
       `Measured across ${shots.length} shots in the archived R2 shotmap, own goals and shootout kicks left out.`,
-      ...(estimated > 0 ? [`${estimated} of those shots carry an xG that BSD marks as estimated.`] : []),
+      ...(unreliableXg > 0 ? [`xG is not used: ${unreliableXg} of those shots carry an xG that BSD marks as estimated or does not give.`] : []),
     ],
   };
 }

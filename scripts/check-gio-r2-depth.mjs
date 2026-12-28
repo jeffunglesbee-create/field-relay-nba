@@ -232,7 +232,9 @@ check('P5a', 'the process finding puts each real shot on the side its `home` fla
   const c = PROCESS_CASES.xg_gap;
   const p = analyzeSoccerProcessFromR2({ game: gameOf(c), statsBody: c.stats, fetchedAt: ASSEMBLED, copyFinal: true });
   assert.equal(p.status, 'found');
-  assert.equal(p.facts[0].statement, 'Gladbach out-created Schalke by 2.25 to 1.28 xG (22 shots to 12)');
+  // 22 shots to 12 is under twice the other side's, so src/shot-figures.js does not call it worth stating and the fact carries no shot count.
+  assert.equal(p.facts[0].statement, 'Gladbach out-created Schalke by 2.25 to 1.28 xG');
+  assert.ok(p.facts.every((f) => !/shots/.test(f.statement)), 'no fact states a shot count the shot module would not state');
   // The same capture with the score reversed (Gladbach win): their 2.25 xG and 22 shots are the winner's, so nothing is against the run of play.
   const reversed = analyzeSoccerProcessFromR2({ game: gameOf(c, { home_score: 1, away_score: 2 }), statsBody: c.stats, fetchedAt: ASSEMBLED, copyFinal: true });
   assert.equal(reversed.status, 'nothing_notable');
@@ -241,24 +243,80 @@ check('P5a', 'the process finding puts each real shot on the side its `home` fla
   assert.equal(analyzeSoccerProcessFromR2({ game: gameOf(a), statsBody: a.stats, fetchedAt: ASSEMBLED, copyFinal: true }).status, 'nothing_notable');
 });
 
-check('P5d', 'the sentence says what fired: shot share alone never claims "the better of the chances", and the xG line keeps its direction', () => {
-  // Stoke 1-2 Wrexham, a real capture: Wrexham took 10 of 31 shots (32%) and still created MORE xG, 3.06 to 2.14.
+check('P5d', 'shots alone never claim "the better of the chances": a winner with more xG is no finding, and the xG line keeps its direction when shots do fire', () => {
+  // Stoke 1-2 Wrexham, a real capture: Wrexham took 10 of 31 shots and still created MORE xG, 3.06 to 2.14. Stoke's 21 shots are over twice Wrexham's and
+  // Stoke were not ahead, so the shot module would state the count; the finding still does not fire, because the side with more shots did not have more xG.
   const c = PROCESS_CASES.share_only_winner_ahead_on_xg;
   const p = analyzeSoccerProcessFromR2({ game: gameOf(c), statsBody: c.stats, fetchedAt: ASSEMBLED, copyFinal: true });
-  assert.equal(p.status, 'found');
-  assert.equal(p.statement, 'Wrexham took the points on the smaller share of the shots');
-  assert.deepEqual(p.facts.map((f) => f.statement).slice(0, 2), [
-    'Wrexham created 3.06 xG to 2.14 (10 shots to 21)',
-    "Stoke took 21 of the match's 31 shots while Wrexham took 10",
-  ]);
-  assert.ok(p.facts.every((f) => !/out-created/.test(f.statement)), 'no fact says the loser out-created a winner who had more xG');
+  assert.equal(p.status, 'nothing_notable');
   // The xG trigger keeps the stronger sentence, and its fact is still the first one.
   const g = PROCESS_CASES.xg_gap;
   const q = analyzeSoccerProcessFromR2({ game: gameOf(g), statsBody: g.stats, fetchedAt: ASSEMBLED, copyFinal: true });
   assert.equal(q.statement, 'Schalke took the points even though Gladbach carried the better of the chances');
-  // xG that BSD marks as estimated is disclosed.
+  // Shots fire alone when the side with more shots also had more xG: Lyon 1-2 Marseille, 27 shots to 6 on 1.39 xG to 0.96 (real capture).
+  const l = PROCESS_CASES.shots_only_loser_ahead_on_xg;
+  const r = analyzeSoccerProcessFromR2({ game: gameOf(l), statsBody: l.stats, fetchedAt: ASSEMBLED, copyFinal: true });
+  assert.equal(r.status, 'found');
+  assert.equal(r.statement, 'Marseille took the points on the smaller share of the shots');
+  assert.deepEqual(r.facts.map((f) => f.statement).slice(0, 2), [
+    'Lyon out-created Marseille by 1.39 to 0.96 xG (27 shots to 6)',
+    "Lyon took 27 of the match's 33 shots while Marseille took 6",
+  ]);
+  // Chelsea 0-2 Aston Villa, 19 shots to 9 on 1.44 xG to 1.42: the xG gap is far under the bar, the shot count carries the finding.
+  const h = PROCESS_CASES.shots_only_xg_level;
+  const s2 = analyzeSoccerProcessFromR2({ game: gameOf(h), statsBody: h.stats, fetchedAt: ASSEMBLED, copyFinal: true });
+  assert.equal(s2.status, 'found');
+  assert.match(s2.statement, /took the points on the smaller share of the shots$/);
+});
+
+check('P5g', 'xG that BSD marks as estimated on a counted shot is not used: the xG line goes, the limit says so, and shots fire only where the module would state them', () => {
+  const g = PROCESS_CASES.xg_gap;   // 22 shots to 12: not worth stating, so with xG unusable nothing fires
   const est = { shotmap: g.stats.shotmap.map((s, i) => (i < 2 ? { ...s, xg_estimated: true } : s)) };
-  assert.match(analyzeSoccerProcessFromR2({ game: gameOf(g), statsBody: est, fetchedAt: ASSEMBLED, copyFinal: true }).limits[1], /^2 of those shots carry an xG that BSD marks as estimated/);
+  const a = analyzeSoccerProcessFromR2({ game: gameOf(g), statsBody: est, fetchedAt: ASSEMBLED, copyFinal: true });
+  assert.equal(a.status, 'nothing_notable');
+  // The same Lyon capture with every xG marked estimated: shots alone fire (27 to 6), no fact quotes an xG, and the limit says xG is not used.
+  const l = PROCESS_CASES.shots_only_loser_ahead_on_xg;
+  const allEst = { shotmap: l.stats.shotmap.map((s) => ({ ...s, xg_estimated: true })) };
+  const b = analyzeSoccerProcessFromR2({ game: gameOf(l), statsBody: allEst, fetchedAt: ASSEMBLED, copyFinal: true });
+  assert.equal(b.status, 'found');
+  assert.ok(b.facts.every((f) => !/xG/.test(f.statement)), 'no fact quotes an estimated xG');
+  assert.match(b.limits[1], /^xG is not used: \d+ of those shots carry an xG that BSD marks as estimated or does not give\.$/);
+  // Estimated xG on an OWN GOAL (7 of 80 real matches) does not make a match unreliable: own goals are not counted shots.
+  const own = { shotmap: [...g.stats.shotmap, { home: true, xg: 0.4, xg_estimated: true, type: 'goal', gtype: 'own' }] };
+  const c = analyzeSoccerProcessFromR2({ game: gameOf(g), statsBody: own, fetchedAt: ASSEMBLED, copyFinal: true });
+  assert.equal(c.statement, 'Schalke took the points even though Gladbach carried the better of the chances');
+  assert.ok(c.limits.every((l2) => !/xG is not used/.test(l2)));
+  // A missing xG on a counted shot is the same: the match is not read on xG.
+  const missing = { shotmap: l.stats.shotmap.map((s, i) => (i === 0 ? { ...s, xg: null } : s)) };
+  const d = analyzeSoccerProcessFromR2({ game: gameOf(l), statsBody: missing, fetchedAt: ASSEMBLED, copyFinal: true });
+  assert.ok(d.facts.every((f) => !/xG/.test(f.statement)));
+});
+
+check('P5h', 'a shot count is worded only where the shot module says it is worth stating (twice the other side, at least 10, not ahead)', () => {
+  const game = { id: 'x', date: '2026-12-27', home: 'A', away: 'B', home_score: 0, away_score: 1, finalized_at: '2026-12-27 20:00:00' };
+  const mk = (homeShots, awayShots, homeXg, awayXg) => ({ shotmap: [
+    ...Array.from({ length: homeShots }, () => ({ home: true, xg: homeXg, type: 'miss' })),
+    ...Array.from({ length: awayShots }, () => ({ home: false, xg: awayXg, type: 'miss' })),
+  ] });
+  // 20 shots to 10: exactly twice, home not ahead (0-1): counted. xG 0.1 each: 2.0 to 1.0 in the loser's favour, a gap over the bar.
+  const twice = analyzeSoccerProcessFromR2({ game, statsBody: mk(20, 10, 0.1, 0.1), fetchedAt: ASSEMBLED, copyFinal: true });
+  assert.equal(twice.status, 'found');
+  assert.match(twice.facts[0].statement, /\(20 shots to 10\)$/);
+  // 19 shots to 10 is under twice: the xG gap (1.9 to 1.0) still fires, and no fact says a shot count.
+  const under = analyzeSoccerProcessFromR2({ game, statsBody: mk(19, 10, 0.1, 0.1), fetchedAt: ASSEMBLED, copyFinal: true });
+  assert.equal(under.status, 'found');
+  assert.ok(under.facts.every((f) => !/shots/.test(f.statement)));
+  // 18 shots to 8 on 0.05 xG each: twice and over 10, but the xG gap (0.9 to 0.4) is under the bar and the loser's xG is at least the winner's, so shots fire.
+  const small = analyzeSoccerProcessFromR2({ game, statsBody: mk(18, 8, 0.05, 0.05), fetchedAt: ASSEMBLED, copyFinal: true });
+  assert.equal(small.status, 'found');
+  assert.equal(small.statement, 'B took the points on the smaller share of the shots');
+  // xG exactly level (12 x 0.25 = 6 x 0.5, both exact in binary) with 12 shots to 6: shots fire, and the xG line says level, never "out-created".
+  const level = analyzeSoccerProcessFromR2({ game, statsBody: mk(12, 6, 0.25, 0.5), fetchedAt: ASSEMBLED, copyFinal: true });
+  assert.equal(level.status, 'found');
+  assert.equal(level.facts[0].statement, 'xG was level at 3.00 each (12 shots to 6)');
+  // 9 shots to 1 is under the floor of 10 shots for the side with more: no count is worded, so shots do not fire (the xG gap, 0.9 to 0.4, is under the bar).
+  const floor = analyzeSoccerProcessFromR2({ game, statsBody: mk(9, 1, 0.1, 0.4), fetchedAt: ASSEMBLED, copyFinal: true });
+  assert.equal(floor.status, 'nothing_notable');
 });
 
 check('P5e', 'a stored copy the finalize pass has not replaced is never turned into a finding', () => {
@@ -477,7 +535,7 @@ async function runAsync() {
     const bundesligaGame = { ...gameOf(xgCase), sport: 'Bundesliga', league: 'Bundesliga', bsd_event_id: '213790' };
     const enrFinal = await loadSoccerR2Enrichment({ db: null, bucket: bucketOf(true), game: bundesligaGame, peers: [], assembledAt: ASSEMBLED });
     assert.equal(enrFinal.process.status, 'found');
-    assert.equal(enrFinal.process.facts[0].statement, 'Gladbach out-created Schalke by 2.25 to 1.28 xG (22 shots to 12)');
+    assert.equal(enrFinal.process.facts[0].statement, 'Gladbach out-created Schalke by 2.25 to 1.28 xG');
     assert.deepEqual(enrFinal.actorMemory, []);
     const enrOpen = await loadSoccerR2Enrichment({ db: null, bucket: bucketOf(false), game: bundesligaGame, peers: [], assembledAt: ASSEMBLED });
     assert.equal(enrOpen.process.status, 'unavailable');
@@ -511,12 +569,17 @@ const MUTATIONS = [
   ['M8 shots with no boolean side counted instead of named', 'if (unsided > 0) {', 'if (false) {'],
   ['M11 every finding claims the better of the chances', 'statement: xgTrigger\n', 'statement: true\n'],
   ['M12 the xG line always says the loser out-created the winner', 'statement: xgGap > 0\n', 'statement: true\n'],
-  ['M13 estimated xG is not disclosed', '...(estimated > 0 ?', '...(false ?'],
+  ['M13 an unusable xG is not disclosed', '...(unreliableXg > 0 ?', '...(false ?'],
   ['M14 a substitute is never found coming on', 'finite(e?.player_in_id) === pid);', 'finite(e?.player_id) === pid);'],
   ['M15 key actors named by the retired player_name field', "add(e.player_id, e.player, e.is_home, 'goal');", "add(e.player_id, e.player_name, e.is_home, 'goal');"],
   ['M16 an unfinalized stored copy is analysed', 'if (copyFinal !== true) {', 'if (false) {'],
   ['M17 every stored copy is read as finalized', "final: obj.customMetadata?.final === 'true' }", 'final: true }'],
   ['M18 the route passes finalized whatever the object says', 'copyFinal: statsObj?.final === true,', 'copyFinal: true,'],
+  ['M19 xG reliability is judged on own goals too', 'const unreliableXg = shots.filter(', 'const unreliableXg = statsBody.shotmap.filter('],
+  ['M20 estimated xG is trusted', 'finite(s.xg) === null || s.xg_estimated === true', 'finite(s.xg) === null'],
+  ['M21 shots fire even when the side with more shots had less xG', 'const shareTrigger = countsStated && (!hasReliableXg || xgGap >= 0);', 'const shareTrigger = countsStated;'],
+  ['M22 a shot count is worded whatever the shot module says', 'const countsStated = disagreesWithScore(', 'const countsStated = true || disagreesWithScore('],
+  ['M23 shots fire without the shot module saying the count is worth stating', 'const shareTrigger = countsStated && (', 'const shareTrigger = (!hasReliableXg || xgGap >= 0) || ('],
   ['M9 the La Liga label is not mapped', "    'la liga': 'laliga',\n", ''],
   ['M10 the unmeasured conference qualifying label is mapped to a guess', "    'uefa europa conference league': 'conference',\n", "    'uefa europa conference league': 'conference',\n    'uefa europa conference league qualifying': 'conference',\n"],
 ];
