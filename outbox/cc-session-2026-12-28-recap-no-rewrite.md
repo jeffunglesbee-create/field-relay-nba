@@ -10,17 +10,19 @@ The NHL finals writer (`GET /v2/games?sport=nhl`) skipped a finished game only w
 hash of the **whole prompt**. Any change to the writer's instructions therefore rewrote every stored NHL recap whose date was
 requested again, and the stored text was replaced.
 
-Measured on field-archive (`SELECT` only, 2026-12-28 00:44Z), rows `game_recap_nhl_nhl:*`:
+Measured on field-archive (`SELECT` only, 2026-12-28 00:44-01:18Z). Corrected 2026-12-28: an earlier version of this table gave
+25 rows rewritten at 15:28Z as an effect of the hash. They were not: the skip did not exist until the 19:35:17Z deploy
+(`56dd5b371`, which also added the first shot figures), so before it every request after the card copy expired wrote again.
 
-| | rows |
-|---|---|
-| stored NHL finals recaps | 677 |
-| rewritten 15:28-15:31Z on 12-27, after the 15:27:44Z deploy (older rows) | 25 |
-| rewritten 20:39-20:41Z on 12-27 | 11 |
-| rewritten since the 00:24:58Z shot deploy | 0 |
+| NHL finals writer (`site = 'nhl-final'`, `prompt_records`) | writes | same-input repeats |
+|---|---|---|
+| 12-27 00:00Z to 19:35Z, no skip | 111 | 74 |
+| 19:35Z to 00:24:58Z, skip and first shot figures | 14 | 1 |
+| 00:24:58Z to 01:18Z, one shot definition | 1 | 0 |
 
-The shot deploy added a line to every NHL prompt, so under the deployed code any of the 677 is rewritten once when its date is
-next requested.
+- Stored recaps (677 rows `game_recap_nhl_nhl:*`): 11 were rewritten between 19:35Z and 00:24:58Z, after the first shot figures changed the prompt.
+- Since 00:24:58Z: 1 rewritten (by 01:16Z).
+- Under the deployed code of 00:24:58Z, any stored row is rewritten once when its date is next requested.
 
 The other recap writers were not at risk: the cron's per-game loop hashes status and score (`computeLiveGameHash`);
 `/journalism/game-complete` is posted once by the live-game object; the game-brief backfill skips a game that has a row.
