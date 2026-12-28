@@ -598,6 +598,7 @@ for (const [name, from, to] of MUTATIONS) {
     });
     if (res.status === 0) {
       console.error(`MUTANT SURVIVED: ${name}`);
+      unlinkSync(tmp); // process.exit skips the finally below, and a mutant copy left in src/ is a file nobody asked for
       process.exit(1);
     }
     caught++;
