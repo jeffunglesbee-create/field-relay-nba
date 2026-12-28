@@ -1,5 +1,14 @@
 # FIELD Relay — HANDOFF
 
+## SESSION - 2026-12-28 (owner: "Yes to both") - 11 more World Cup corrections applied; the World Cup writer keeps a stored recap
+
+**Session doc:** outbox/cc-session-2026-12-28-wc-writer-keeps-recap.md
+
+- 11 rows applied (runs 52358065847 check, 52358159576 apply); all 242 read back with the new text.
+- `writeWCResult` puts a stored recap back instead of asking for a new one.
+- **Open:** 15 group matches have no `game_recap_wc26_` row and would get a first one on request; `CONTRACTS.md` (both
+  copies) does not yet name this writer.
+
 ## SESSION - 2026-12-28 (owner: "Yes, push it and apply the corrections") - 231 World Cup recap corrections
 
 **Session doc:** outbox/cc-session-2026-12-28-wc-recap-corrections.md

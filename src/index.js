@@ -3505,6 +3505,14 @@ async function writeWCResult(db, game, env, ctx) {
 
     // Enqueue per-game brief (Night Owl style) for WC games
     if (env?.JOURNALISM_QUEUE) {
+        // A finished match's recap is written once (src/stored-recap.js). This writer is asked again each time a finished
+        // group-stage date is requested, months later too, and the queue wrote the stored row over. What it is written from
+        // that can change is the score: while the two teams and the score stand, the stored row is the recap and no model is
+        // asked. A row without the `f1:` mark holds a hash of a whole prompt, or none, and is kept. Owner, 2026-12-28.
+        const _wcHash = `f1:${computeGameHash([homeName, homeScore, awayName, awayScore].join('|'))}`;
+        const _wcCardKey = `brief:game:${stripKVIdPrefix(game.id)}`;
+        if (await restoreStoredRecap(env, { briefId: `game_recap_wc26_${game.id}`, kvKey: _wcCardKey, gameHash: _wcHash, sport: 'wc26', home: homeName, away: awayName })) return;
+
         // Fetch pre-game matchup context cached by client via
         // POST /wc/matchup/cache. Keys: wc:matchup:{home}_{away} and reverse.
         // Non-blocking — empty string on miss or FIELD_JOURNALISM unavailable.
@@ -3679,7 +3687,7 @@ async function writeWCResult(db, game, env, ctx) {
                 promptSite: 'wc-result',   // src/prompt-record.js PROMPT_SITES: which prompt builder made this job
                 prompt,
                 eventId: game.id,
-                gameHash: computeGameHash(prompt),
+                gameHash: _wcHash,   // the facts hash above, stored as the row's context_hash
                 max_tokens: 300,
                 sport: 'wc26',
                 // ask A0b: a finished game, by construction. writeWCResult is reached only for

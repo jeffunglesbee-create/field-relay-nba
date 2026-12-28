@@ -44,6 +44,12 @@ const MUTANTS = [
   M(IX, 'the cron loop never asks the stored row', 'if (!_unchangedGame && comp.status?.type?.completed) {\n              _unchangedGame = await restoreStoredRecap', 'if (false) {\n              _unchangedGame = await restoreStoredRecap'),
   M(IX, 'the cron loop looks under an id nothing is stored under', 'briefId: `game_recap_${String(label).toLowerCase()}_${eventId}`,\n                kvKey', 'briefId: `game_recap_${label}_${eventId}`,\n                kvKey'),
   M(IX, 'the NHL finals path never asks the stored row', 'if (await restoreStoredRecap(env, { briefId: `game_recap_nhl_', 'if (false && await restoreStoredRecap(env, { briefId: `game_recap_nhl_'),
+  M(IX, 'the World Cup writer never asks the stored row', 'if (await restoreStoredRecap(env, { briefId: `game_recap_wc26_', 'if (false && await restoreStoredRecap(env, { briefId: `game_recap_wc26_'),
+  M(IX, 'the World Cup writer looks under an id nothing is stored under', 'briefId: `game_recap_wc26_${game.id}`', 'briefId: `game_recap_wc26_${stripKVIdPrefix(game.id)}`'),
+  M(IX, 'the World Cup hash leaves the score out', '[homeName, homeScore, awayName, awayScore]', '[homeName, awayName]'),
+  M(IX, 'the World Cup hash is not marked as one of the facts', "`f1:${computeGameHash([homeName, homeScore, awayName, awayScore].join('|'))}`", "computeGameHash([homeName, homeScore, awayName, awayScore].join('|'))"),
+  M(IX, 'the World Cup job carries the prompt hash, so a later score change is not seen', 'gameHash: _wcHash,   //', 'gameHash: computeGameHash(prompt),   //'),
+  M(IX, 'the World Cup card copy goes under another key', 'const _wcCardKey = `brief:game:${stripKVIdPrefix(game.id)}`;', 'const _wcCardKey = `brief:game:${game.id}`;'),
   M(IX, 'the card route lets an old finished recap be cached for nothing', 'data.isFinal === true ? 3600 : Math.max(0,3600-age)', 'Math.max(0,3600-age)'),
 ];
 
