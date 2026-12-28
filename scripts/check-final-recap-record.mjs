@@ -12,7 +12,7 @@
 //   2. The REAL runQualityChain with a scripted proxy that records every call: a clean recap, a hit one retry fixes, a
 //      hit the retry repeats, a retry that returns nothing or too little, a retry that clears the claim and adds a
 //      banned phrase, and the controls that must NOT change (opt-out, a live game, a game with no finality fact, no
-//      game, a prompt with no game data, a soccer prompt).
+//      game, a prompt with no game data, a soccer prompt with and without its sport).
 //   3. The recorder (src/final-recap-check.js) against a recording D1 mock: the three outcomes, the impossible shapes,
 //      texts kept only on a hit, the judged count, and no UPDATE / DELETE / REPLACE / upsert anywhere in the file.
 //   4. The shipped consumer block in src/index.js, EXECUTED: the text between `const _fc = ...` and the prompt record
@@ -22,9 +22,9 @@
 //
 // WHAT THIS DOES NOT SHOW (printed as the coverage line, Rule 91): 20 stored recaps over three days and three sports,
 // not a rate; how the model answers the retry prompt (the proxy is scripted: that is read from the new table after
-// the deploy); any recap whose prompt carries no `Game data:` line (nhl-final, game-complete and the soccer sites read
-// as no-context, which the table records as judged 0 so the denominator prints); the claims the rule's verb list does
-// not read ("to move to 4-10").
+// the deploy); any recap whose prompt carries no `Game data:` line (nhl-final and game-complete read as no-context,
+// which the table records as judged 0 so the denominator prints); the claims the rule's verb list does not read ("holds
+// a 3-0-3 record", "entered with a 2-1-0 record").
 //
 // Flags (used by scripts/mutate-final-recap-record.mjs, which runs this against broken copies):
 //   --quality <journalism-quality.js>  --index <index.js>  --record <final-recap-check.js>  --fail-fast
@@ -94,6 +94,55 @@ console.log('\n[1c] the plain verbs: "to move to N-N" is the same claim as "move
   check('the right record in the plain form is ok', eq(read('A win that let Los Angeles move to 3-12.'), ['3-12 ok']), show(read('A win that let Los Angeles move to 3-12.')));
   check('a series record is still another window', eq(read('A chance to move to 2-0 in the series.'), ['2-0 other-window']), show(read('A chance to move to 2-0 in the series.')));
   check('a plain verb with no record is not a claim', eq(read('The Chargers move to Los Angeles on Sunday.'), []));
+}
+
+console.log('\n[1d] soccer: the "v" line, the finished words by sport, and "a/an/the" before a record (2026-12-28)');
+// VERBATIM: the Game data lines of two cron-game prompts (prompt records of 2026-12-27, /quality/prompt-records) and the recaps
+// stored for them (D1 briefs). In a "v" line the HOME team comes first (src/game-line.js). Owner, 2026-12-28: "Full time/final
+// score acceptable for soccer. Final score/game over for other sports"; plain "Final" is what the other sports' prompts say.
+const MIL = { sport: 'EFL Championship', line: "Cardiff (7-7-9 season) 0 v Millwall (7-6-10 season) 1 · Full Time · Goals: M. Servais (Millwall) 18' · Cardiff City Stadium · EFL CHAMPIONSHIP · Table (Championship): Cardiff 16th, 28 pts from 23 games, GD -2 | Millwall 18th, 27 pts from 23 games, GD -5",
+  text: "M. Servais scored the lone goal in the 18th minute to secure Millwall’s 1-0 win at Cardiff City Stadium. Millwall moves to an 8-6-10 record this season, while Cardiff falls to 7-7-10 this season. Millwall now holds 27 points through 23 games, trailing Cardiff’s 28 points through 23 games." };
+const BOL = { sport: 'EFL Championship', line: "Bolton (10-3-10 season) 2 v Burnley (2-11-10 season) 1 · Full Time · Goals: S. Iling-Junior (Bolton) 47', J. Banel (Burnley) 67', R. Hardie (Bolton) 79' · Toughsheet Community Stadium · Paramount+",
+  text: "Bolton defeated Burnley 2-1 at Toughsheet Community Stadium, moving to a 11-3-10 record this season. Samuel Iling-Junior scored in the 47th minute and Ryan Hardie netted the 79th-minute winner. Burnley, now 2-11-10 this season, managed only a 67th-minute goal from Jayden Banel as they remain 23rd in the Championship." };
+const milCtx = parsePromptContext(promptOf(MIL, 'Full Time'), MIL.sport);
+const claimsOf = (t, ctx) => recordClaimHits(t, ctx).claims.map((c) => `${c.record} ${c.status}`);
+check('a real soccer line is read: final, home first', milCtx?.state === 'final' && eq(milCtx?.teams, { away: { name: 'Millwall', records: ['7-6-10'] }, home: { name: 'Cardiff', records: ['7-7-9'] } }), show(milCtx));
+check('the stored Millwall recap that counted the match twice is a hit on both records', eq(claimsOf(MIL.text, milCtx), ['8-6-10 not-in-context', '7-7-10 not-in-context']), show(claimsOf(MIL.text, milCtx)));
+const MIL_FIXED = MIL.text.replace('an 8-6-10', 'a 7-6-10').replace('7-7-10', '7-7-9');
+check('the same recap with the records the line holds is clean', eq(claimsOf(MIL_FIXED, milCtx), ['7-6-10 ok', '7-7-9 ok']), show(claimsOf(MIL_FIXED, milCtx)));
+check('the stored Bolton recap that added the win to the record again is a hit', eq(claimsOf(BOL.text, parsePromptContext(promptOf(BOL, 'Full Time'), BOL.sport)), ['11-3-10 not-in-context']), show(claimsOf(BOL.text, parsePromptContext(promptOf(BOL, 'Full Time'), BOL.sport))));
+{
+  const stateOf = (sport, status) => parsePromptContext(`Status: ${status}. Broadcast: x.\nGame data: A (1-0 season) 1 @ B (0-1 season) 0 · x`, sport)?.state;
+  const bad = [];
+  const want = (sport, status, state) => { const got = stateOf(sport, status); if (got !== state) bad.push(`${sport}: "${status}" read as ${got}, want ${state}`); };
+  for (const sport of ['EPL', 'La Liga', 'MLS', 'UEFA Champions League']) {
+    want(sport, 'Full Time', 'final'); want(sport, 'Final Score - After Penalties', 'final'); want(sport, 'Final Score - After Extra Time', 'final');
+    want(sport, 'Final', 'live'); want(sport, 'Game Over', 'live'); want(sport, 'Halftime', 'halftime'); want(sport, 'Scheduled', 'pre');
+  }
+  for (const sport of ['NBA', 'NFL', 'NHL', 'MLB', 'CFB', null, undefined]) {
+    want(sport, 'Final', 'final'); want(sport, 'Final/OT', 'final'); want(sport, 'Final Score', 'final'); want(sport, 'Game Over', 'final');
+    want(sport, 'Full Time', 'live'); want(sport, 'Halftime', 'halftime');
+  }
+  check('finished words by sport: soccer counts Full Time and Final Score; every other sport Final, Final Score and Game Over', bad.length === 0, bad.join(' | '));
+  const vLine = promptOf(MIL, 'Final');
+  check('a "v" line is read for soccer only', ['NBA', 'NHL', null, undefined].every((sport) => parsePromptContext(vLine, sport)?.teams === null) && !!parsePromptContext(vLine, 'MLS')?.teams);
+  const at = parsePromptContext('Status: Full Time. Broadcast: x.\nGame data: A (1-0-0 season) 1 @ B (0-0-1 season) 0 · x', 'EPL');
+  check('an "@" line for soccer keeps the away team first', at?.teams?.away.name === 'A' && at?.teams?.home.name === 'B', show(at));
+}
+{
+  const read = (t) => recordClaimHits(t, milCtx).claims.map((c) => c.record);
+  const rows = [
+    ['three-part after "a"', 'Benfica improved to a 6-0-1 record this season by routing OFI Crete 6-1 tonight at Estádio da Luz.', ['6-0-1']],
+    ['three-part with no "record"', 'Paramount+ broadcast the contest as Celje improved their standing while Sturm Graz dropped to a 1-1-3 mark through five matches this season.', ['1-1-3']],
+    ['"an"', 'Millwall moves to an 8-6-10 record this season.', ['8-6-10']],
+    ['"the"', 'Benfica moved to the 6-0-1 mark.', ['6-0-1']],
+    ['two-part followed by "record"', 'The Pistons dropped to an 8-2 record.', ['8-2']],
+    ['two-part followed by "home record"', 'Boston improved to a 13-1 home record.', ['13-1']],
+    ['two-part followed by "league record"', 'Lyon moved to a 5-1 league record.', ['5-1']],
+    ['a score after "a" is not a record (stored recap)', 'Ipswich fell to a 2-0 defeat at Tottenham Hotspur Stadium, marking their sixth loss through 11 matches this season.', []],
+    ['a lead after "a" is not a record', 'Arsenal moved to a 2-1 lead before the break.', []],
+  ];
+  for (const [name, t, want] of rows) check(`after an article: ${name}`, eq(read(t), want), show(read(t)));
 }
 
 console.log('\n[1b] the retry prompt (recordRetryPrompt)');
@@ -214,11 +263,16 @@ const outcome = (fc) => rf ? rf.finalRecapOutcome(fc) : null;
   const px = scripted({ rec: [FIXED] }); const r = await run(SEA.text, px, {}, bare);
   check('R9 a final game whose prompt has no game data: recorded as clean with judged 0 (the denominator), no retry, draft returned', px.of('rec').length === 0 && r.text === PLAIN && outcome(r.final_check) === 'clean' && r.final_check?.counts['no-context'] === 1 && r.final_check?.counts.ok + r.final_check?.counts['not-in-context'] === 0, show(r.final_check));
 }
-{ // R10 soccer
-  const soc = { sport: 'La Liga', line: 'Girona (12-4-5 season) 2 @ Getafe (9-6-6 season) 1 · Full Time · Estadio' };
-  const socPrompt = promptOf(soc, 'Full Time');
-  const px = scripted({ rec: [FIXED] }); const r = await run('Getafe improved to 10-6-6 this season.', px, {}, socPrompt);
-  check('R10 a soccer prompt (Status Full Time): the rule abstains, no retry, nothing judged', px.of('rec').length === 0 && r.final_check?.counts.ok + r.final_check?.counts['not-in-context'] === 0 && outcome(r.final_check) === 'clean', show(r.final_check));
+{ // R10 soccer: judged when the chain is told the sport (the consumer passes the job's league label)
+  const prompt = promptOf(MIL, 'Full Time'); const game = { home: 'Cardiff', away: 'Millwall', finalizedAt: true };
+  const px = scripted({ rec: [MIL_FIXED], echo: MIL.text });
+  const r = await run(MIL.text, px, { sport: MIL.sport, game }, prompt);
+  const sent = px.of('rec')[0]?.p || '';
+  check('R10 a soccer recap with a wrong record takes one retry and the corrected text is served', px.of('rec').length === 1 && r.text === MIL_FIXED && outcome(r.final_check) === 'retried-accepted', show({ calls: px.calls.map(c => c.kind), fc: r.final_check }));
+  check('R10 the retry prompt names both claims and the records each team holds', sent.includes('moves to an 8-6-10') && sent.includes('falls to 7-7-10') && sent.includes('Millwall 7-6-10') && sent.includes('Cardiff 7-7-9'), sent.slice(prompt.length));
+  const px2 = scripted({ rec: [MIL_FIXED], echo: MIL.text });
+  const r2 = await run(MIL.text, px2, { sport: null, game }, prompt);
+  check('R10 with no sport passed the soccer prompt is not judged (no retry)', px2.of('rec').length === 0 && r2.final_check?.counts.ok + r2.final_check?.counts['not-in-context'] === 0 && outcome(r2.final_check) === 'clean', show(r2.final_check));
 }
 { // R11 clean is applied
   const px = scripted({ rec: [FIXED] });
@@ -312,7 +366,7 @@ if (B0 > 0 && B1 > B0) {
 }
 
 console.log(`\ncoverage: ${fx.rows.length} verbatim stored final recaps (NBA 5, NHL 3, NFL 12; 17 carry a record claim, 5 are hits) of the cron-game finals written 2026-12-19..21; ` +
-  `11 chain scenarios with a scripted proxy; the recorder against a recording D1 mock; the consumer's record block executed with stubs. ` +
+  `2 verbatim soccer recaps with their prompt lines (2026-12-27); 11 chain scenarios with a scripted proxy; the recorder against a recording D1 mock; the consumer's record block executed with stubs. ` +
   `NOT shown: the model's reply to the retry prompt, any recap without a Game data line (judged 0 in the table), claims the verb list does not read.`);
 if (fail) { console.log(`\n${fail} failed, ${passed} passed`); process.exit(1); }
 console.log(`ok ${passed} assertions`);

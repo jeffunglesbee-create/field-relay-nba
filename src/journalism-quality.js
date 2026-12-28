@@ -1386,18 +1386,29 @@ export const RECORD_HIT = 'record-claim-not-in-context';
 
 const NUMBER_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
 
+// The words a `Status:` line uses for a finished game, by sport class (owner, 2026-12-28: "Full time/final score acceptable for
+// soccer. Final score/game over for other sports"; plain "Final" is what those sports' prompts say). A sport with no row of its
+// own takes the default. Rows: lab docs/CC-CMD-2026-12-19-sport-vocabulary-ledger.md.
+const FINISHED_STATUS = {
+  soccer: /\b(?:full time|final score)\b/i,
+  default: /\b(?:final|game over)\b/i,
+};
+
 // ── the prompt's game-data line ──────────────────────────────────────────────────────────────────────────────
 
 /**
  * What the prompt's `Game data:` line and `Status:` line carry that A9 reads.
  *   periods: `Q1-Qn: a-b, a-b, ...` (basketball quarters), away first, null when absent or malformed
- *   state:   'final' | 'halftime' | 'live' | 'pre' | null, from the `Status:` line
- *   teams:   { away, home } each { name, records: ['14-12', '4-10', ...] } from `Name (W-L season, W-L road) score @ ...`
+ *   state:   'final' | 'halftime' | 'live' | 'pre' | null, from the `Status:` line; the words for final are FINISHED_STATUS's
+ *   teams:   { away, home } each { name, records: ['14-12', '4-10', ...] } from `Name (W-L season, W-L road) score @ ...`,
+ *            or for soccer from `Home (W-D-L season) score v Away (...)`, home first (src/game-line.js)
  * @param {string} prompt
+ * @param {string} [sport] the job's sport label; without one the prompt is read as a sport with no row of its own
  * @returns {{periods: ({unit:'Q', away:number[], home:number[]}|null), state: (string|null), teams: ({away:object, home:object}|null)}|null}
  *          null when the prompt carries no `Game data:` line
  */
-export function parsePromptContext(prompt) {
+export function parsePromptContext(prompt, sport) {
+  const cls = detectSportClass(sport);
   const p = String(prompt || '');
   const gd = /^Game data: (.*)$/m.exec(p);
   if (!gd) return null;
@@ -1413,17 +1424,18 @@ export function parsePromptContext(prompt) {
   let state = null;
   const st = /^Status: ([^.\n]*)/m.exec(p);
   if (st) {
-    if (/\bfinal\b/i.test(st[1])) state = 'final';
+    if ((FINISHED_STATUS[cls] || FINISHED_STATUS.default).test(st[1])) state = 'final';
     else if (/\bhalftime\b/i.test(st[1])) state = 'halftime';
     else if (/\bscheduled\b/i.test(st[1])) state = 'pre';
     else state = 'live';
   }
 
   let teams = null;
-  const t = /^(.+?) \(([^)]*)\)(?: \d+)? @ (.+?) \(([^)]*)\)(?: \d+)?(?= ·|$)/.exec(line);
-  if (t) {
+  const t = /^(.+?) \(([^)]*)\)(?: \d+)? (@|v) (.+?) \(([^)]*)\)(?: \d+)?(?= ·|$)/.exec(line);
+  if (t && (t[3] === '@' || cls === 'soccer')) {
     const recs = (s) => [...s.matchAll(/(\d+-\d+(?:-\d+)?) (?:season|home|road|conf)\b/g)].map((m) => m[1]);
-    teams = { away: { name: t[1], records: recs(t[2]) }, home: { name: t[3], records: recs(t[4]) } };
+    const first = { name: t[1], records: recs(t[2]) }, second = { name: t[4], records: recs(t[5]) };
+    teams = t[3] === 'v' ? { away: second, home: first } : { away: first, home: second };
   }
   return { periods, state, teams };
 }
@@ -1516,9 +1528,10 @@ export function judgeQuarterClaims(text, ctx) {
 
 // ── 2. the record claim (WIRED) ─────────────────────────────────────────────────────────────────────────────
 
-// "improved to 12-15", "fell to 14-13", "improved its home record to 13-1", "dropped to 4-6", "to move to 4-12". A series record, a
-// last-N record and a streak are other windows and are not read.
-const RECORD_CLAIM = /\b(?:improv(?:e|ed|es|ing)|fell|fall|falls|falling|dropp(?:ed|ing)|drop|drops|moved|move|moves|moving|slipp(?:ed|ing)|slip|slips)\s+(?:its\s+|their\s+)?(?:(?:home|road|overall|season)\s+)?(?:record\s+)?to\s+(\d{1,2}-\d{1,2}(?:-\d{1,2})?)\b/gi;
+// "improved to 12-15", "fell to 14-13", "improved its home record to 13-1", "dropped to 4-6", "to move to 4-12", "improved to a
+// 6-0-1 record". After "a", "an" or "the" only a three-part record, or a two-part one followed by "record", is read: "fell to a
+// 2-0 defeat" is a score. A series record, a last-N record and a streak are other windows and are not read.
+const RECORD_CLAIM = /\b(?:improv(?:e|ed|es|ing)|fell|fall|falls|falling|dropp(?:ed|ing)|drop|drops|moved|move|moves|moving|slipp(?:ed|ing)|slip|slips)\s+(?:its\s+|their\s+)?(?:(?:home|road|overall|season)\s+)?(?:record\s+)?to\s+(?:(?:a|an|the)\s+(?=\d{1,2}-\d{1,2}-\d|\d{1,2}-\d{1,2}\s+(?:(?:home|road|overall|season|league)\s+)?record\b))?(\d{1,2}-\d{1,2}(?:-\d{1,2})?)\b/gi;
 const OTHER_WINDOW = /\b(?:series|(?:last|past|previous|prior)\s+(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty)|straight|in a row|streak|head-to-head|meetings?)\b/i;
 
 /**
@@ -2622,7 +2635,7 @@ export async function runQualityChain(prompt, initialText, callProxy, opts = {})
   let final_check = null;
   if (opts.checkFinalRecord === true && game && game.finalizedAt === true) {
     const clean = typeof opts.liveClean === 'function' ? opts.liveClean : (s) => s;
-    const recCtx = parsePromptContext(prompt);
+    const recCtx = parsePromptContext(prompt, sport);   // the sport says which words mean finished and whether the line reads "v"
     const first = recordClaimHits(clean(text), recCtx);
     final_check = { first: first.hits, final: first.hits, counts: first.counts,
                     claims: first.claims.map(({ phrase, record, status }) => ({ phrase, record, status })),

@@ -16,7 +16,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const MIN_ASSERTIONS = 99;
+const MIN_ASSERTIONS = 117;
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(dir, '..');
 const CHECK = path.join(dir, 'check-final-recap-record.mjs');
@@ -41,8 +41,26 @@ const MUTANTS = [
   M('q', 'the check runs for a live game only (the A1 case)', GATE, `if (opts.checkFinalRecord === true && game && game.finalizedAt === null) {`),
   M('q', 'the check runs with no game', GATE, `if (opts.checkFinalRecord === true && (!game || game.finalizedAt === true)) {`),
   M('q', 'the check never runs', `  let final_check = null;\n  if (opts.checkFinalRecord === true`, `  let final_check = null;\n  if (false && opts.checkFinalRecord === true`),
-  M('q', 'the context is read from nothing (no game data)', `const recCtx = parsePromptContext(prompt);`, `const recCtx = parsePromptContext('');`),
+  M('q', 'the context is read from nothing (no game data)', `const recCtx = parsePromptContext(prompt, sport);`, `const recCtx = parsePromptContext('', sport);`),
   M('q', 'clean is not applied before judging', `const first = recordClaimHits(clean(text), recCtx);`, `const first = recordClaimHits(text, recCtx);`),
+  // ── soccer: the finished words by sport, the "v" line, "a/an/the" before a record (2026-12-28) ──
+  M('q', 'soccer does not count "Full Time"', String.raw`soccer: /\b(?:full time|final score)\b/i,`, String.raw`soccer: /\b(?:final score)\b/i,`),
+  M('q', 'soccer does not count "Final Score"', String.raw`soccer: /\b(?:full time|final score)\b/i,`, String.raw`soccer: /\b(?:full time)\b/i,`),
+  M('q', 'soccer counts a plain "Final"', String.raw`soccer: /\b(?:full time|final score)\b/i,`, String.raw`soccer: /\b(?:full time|final)\b/i,`),
+  M('q', 'another sport does not count "Game Over"', String.raw`default: /\b(?:final|game over)\b/i,`, String.raw`default: /\b(?:final)\b/i,`),
+  M('q', 'another sport does not count "Final"', String.raw`default: /\b(?:final|game over)\b/i,`, String.raw`default: /\b(?:game over)\b/i,`),
+  M('q', 'the finished words ignore the sport', `(FINISHED_STATUS[cls] || FINISHED_STATUS.default)`, `FINISHED_STATUS.default`),
+  M('q', 'a "v" line is read for every sport', `if (t && (t[3] === '@' || cls === 'soccer')) {`, `if (t) {`),
+  M('q', 'a "v" line is not read', `if (t && (t[3] === '@' || cls === 'soccer')) {`, `if (t && t[3] === '@') {`),
+  M('q', 'the home team of a "v" line is taken for the away team', `teams = t[3] === 'v' ? { away: second, home: first } : { away: first, home: second };`, `teams = { away: first, home: second };`),
+  M('q', 'the chain does not say which sport the prompt is', `const recCtx = parsePromptContext(prompt, sport);`, `const recCtx = parsePromptContext(prompt);`),
+  M('q', 'no record is read after an article', String.raw`(?:(?:a|an|the)\s+(?=`, String.raw`(?:(?:zzz)\s+(?=`),
+  M('q', '"an" is not an article', String.raw`(?:(?:a|an|the)\s+(?=`, String.raw`(?:(?:a|the)\s+(?=`),
+  M('q', '"the" is not an article', String.raw`(?:(?:a|an|the)\s+(?=`, String.raw`(?:(?:a|an)\s+(?=`),
+  M('q', 'a score after an article is read as a record', String.raw`(?:(?:a|an|the)\s+(?=\d{1,2}-\d{1,2}-\d|\d{1,2}-\d{1,2}\s+(?:(?:home|road|overall|season|league)\s+)?record\b))?`, String.raw`(?:(?:a|an|the)\s+)?`),
+  M('q', 'a three-part record after an article needs the word "record"', String.raw`(?=\d{1,2}-\d{1,2}-\d|`, `(?=`),
+  M('q', 'a two-part record followed by "record" is not read after an article', String.raw`|\d{1,2}-\d{1,2}\s+(?:(?:home|road|overall|season|league)\s+)?record\b))?`, `))?`),
+  M('q', '"home record" after the number is not read after an article', String.raw`(?:(?:home|road|overall|season|league)\s+)?record\b))?`, String.raw`record\b))?`),
   // ── the retry ──
   M('q', 'a clean draft takes a retry too', `    if (first.hits.length) {\n      const retried = await callProxy(recordRetryPrompt(`, `    if (true) {\n      const retried = await callProxy(recordRetryPrompt(`),
   M('q', 'a hit is not retried', `    if (first.hits.length) {\n      const retried = await callProxy(recordRetryPrompt(`, `    if (false) {\n      const retried = await callProxy(recordRetryPrompt(`),

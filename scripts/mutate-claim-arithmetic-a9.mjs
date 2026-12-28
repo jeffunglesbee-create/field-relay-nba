@@ -26,7 +26,7 @@ const src = Object.fromEntries(Object.entries(FILES).map(([k, f]) => [k, fs.read
 
 const PHRASE = `const QUARTER_PHRASE = /\\b(?:through|after)\\s+(?:the\\s+)?(?:first\\s+)?(one|two|three|four|five|six|[1-6])\\s+quarters\\b/gi;`;
 const CLAUSE = `const CLAUSE_BREAK = /[;—–]|(?:,|\\s)\\s*(?:as|while|but|though|although|despite|whereas|before|which|who|with|and)\\b/i;`;
-const RCLAIM = `const RECORD_CLAIM = /\\b(?:improv(?:e|ed|es|ing)|fell|fall|falls|falling|dropp(?:ed|ing)|drop|drops|moved|move|moves|moving|slipp(?:ed|ing)|slip|slips)\\s+(?:its\\s+|their\\s+)?(?:(?:home|road|overall|season)\\s+)?(?:record\\s+)?to\\s+(\\d{1,2}-\\d{1,2}(?:-\\d{1,2})?)\\b/gi;`;
+const RCLAIM = `const RECORD_CLAIM = /\\b(?:improv(?:e|ed|es|ing)|fell|fall|falls|falling|dropp(?:ed|ing)|drop|drops|moved|move|moves|moving|slipp(?:ed|ing)|slip|slips)\\s+(?:its\\s+|their\\s+)?(?:(?:home|road|overall|season)\\s+)?(?:record\\s+)?to\\s+(?:(?:a|an|the)\\s+(?=\\d{1,2}-\\d{1,2}-\\d|\\d{1,2}-\\d{1,2}\\s+(?:(?:home|road|overall|season|league)\\s+)?record\\b))?(\\d{1,2}-\\d{1,2}(?:-\\d{1,2})?)\\b/gi;`;
 const OTHERW = `const OTHER_WINDOW = /\\b(?:series|(?:last|past|previous|prior)\\s+(?:\\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty)|straight|in a row|streak|head-to-head|meetings?)\\b/i;`;
 const SKIP = `if (RECORD_AFTER.test(after) || RECORD_BEFORE.test(before)) continue;`;
 const OK = `return (x === away && y === home) || (x === home && y === away);`;
@@ -84,11 +84,11 @@ const MUTANTS = [
   // ── the prompt's context ──
   M('q', 'a malformed quarter line (pairs != declared count) is trusted', `if (pairs.length === Number(q[1])) periods`, `if (true) periods`),
   M('q', 'the home half of a pair is read as the away half', `periods = { unit: 'Q', away: pairs.map((x) => x[0]), home: pairs.map((x) => x[1]) }`, `periods = { unit: 'Q', away: pairs.map((x) => x[1]), home: pairs.map((x) => x[0]) }`),
-  M('q', 'a final status is read as a game in progress', `if (/\\bfinal\\b/i.test(st[1])) state = 'final';`, `if (false) state = 'final';`),
+  M('q', 'a final status is read as a game in progress', `if ((FINISHED_STATUS[cls] || FINISHED_STATUS.default).test(st[1])) state = 'final';`, `if (false) state = 'final';`),
   M('q', 'a halftime status is read as a game in progress', `else if (/\\bhalftime\\b/i.test(st[1])) state = 'halftime';`, ``),
   M('q', 'a scheduled status is read as a game in progress', `else if (/\\bscheduled\\b/i.test(st[1])) state = 'pre';`, ``),
   M('q', 'the home and road records are not read from the team line', RECS, RECS.replace('season|home|road|conf', 'season')),
-  M('q', 'the team names are read the wrong way round', `teams = { away: { name: t[1], records: recs(t[2]) }, home: { name: t[3], records: recs(t[4]) } };`, `teams = { away: { name: t[3], records: recs(t[2]) }, home: { name: t[1], records: recs(t[4]) } };`),
+  M('q', 'the team names are read the wrong way round', `const first = { name: t[1], records: recs(t[2]) }, second = { name: t[4], records: recs(t[5]) };`, `const first = { name: t[4], records: recs(t[2]) }, second = { name: t[1], records: recs(t[5]) };`),
   M('q', 'a prompt with no Game data line still has a context', `if (!gd) return null;`, `if (!gd) return { periods: null, state: null, teams: null };`),
   // ── liveBriefHits and the retry prompt ──
   M('q', 'liveBriefHits never reads the claims', `const claims = ctx ? judgeQuarterClaims(t, ctx) : null;`, `const claims = null;`),
