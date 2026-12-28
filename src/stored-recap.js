@@ -9,26 +9,36 @@
 // and no model is called.
 //
 // The copy back is what keeps a finished recap on screen: the hourly rewrite used to do that. So skipping is never a bare
-// "do not ask"; it is "put the stored text back", and if that fails the caller asks for the brief as it did before.
+// "do not ask"; it is "put the stored text back". When the card cannot be written the stored recap is still the recap: it
+// is not asked for again, because the answer would be written over the row (2026-12-28). The next request puts it back.
 //
-// false means "do what you did before": no row, other facts, no binding, or any failure (Rule 5).
+// The copy carries KV metadata `restored`, so the KV to D1 sweep leaves it alone: it is already in the store, and copying it
+// could only put one row's text over another row of the same match.
+//
+// false means "do what you did before": no row, other facts, no binding, or the row could not be read (Rule 5).
 export const RECAP_COPY_TTL_SECS = 3600;
 
 export async function restoreStoredRecap(env, { briefId, kvKey, gameHash, sport, home, away, keepAny = false }) {
   if (!env?.ARCHIVE_DB || !env?.FIELD_JOURNALISM || !gameHash) return false;
+  let row;
   try {
-    const row = await env.ARCHIVE_DB.prepare(
+    row = await env.ARCHIVE_DB.prepare(
       `SELECT brief_text, context_hash, created_at, updated_at FROM briefs WHERE id = ? AND brief_type = 'game_recap'`
     ).bind(briefId).first();
-    if (!row || !row.brief_text) return false;
-    // Two hashes are compared only when they were made the same way. The NHL finals writer's ('f1:…') is of the game's
-    // facts: teams, score, three stars. A row without that mark holds a hash of a whole prompt, so nothing says its facts
-    // changed: it is kept, and new instructions to the writer never write a finished recap again (owner, 2026-12-28).
-    // keepAny: this request knows nothing the stored text could not have (no three stars to read).
-    const comparable = !String(gameHash).startsWith('f1:') || String(row.context_hash || '').startsWith('f1:');
-    if (!keepAny && comparable && row.context_hash !== gameHash) return false;
-    // When the TEXT was written (SQLite UTC, no zone marker), not when it was copied: the card route reports this age.
-    const written = Date.parse(`${String(row.updated_at || row.created_at).replace(' ', 'T')}Z`);
+  } catch (e) {
+    console.error('[RECAP-RESTORE] stored row not read, the brief is asked for again:', briefId, e.message);
+    return false;
+  }
+  if (!row || !row.brief_text) return false;
+  // Two hashes are compared only when they were made the same way. The NHL finals writer's ('f1:…') is of the game's
+  // facts: teams, score, three stars. A row without that mark holds a hash of a whole prompt, so nothing says its facts
+  // changed: it is kept, and new instructions to the writer never write a finished recap again (owner, 2026-12-28).
+  // keepAny: this request knows nothing the stored text could not have (no three stars to read).
+  const comparable = !String(gameHash).startsWith('f1:') || String(row.context_hash || '').startsWith('f1:');
+  if (!keepAny && comparable && row.context_hash !== gameHash) return false;
+  // When the TEXT was written (SQLite UTC, no zone marker), not when it was copied: the card route reports this age.
+  const written = Date.parse(`${String(row.updated_at || row.created_at).replace(' ', 'T')}Z`);
+  try {
     await env.FIELD_JOURNALISM.put(kvKey, JSON.stringify({
       brief: row.brief_text,
       generatedAt: Number.isFinite(written) ? written : null,
@@ -36,10 +46,9 @@ export async function restoreStoredRecap(env, { briefId, kvKey, gameHash, sport,
       sport, home, away,
       cycleId: null,
       isFinal: true,
-    }), { expirationTtl: RECAP_COPY_TTL_SECS });
-    return true;
+    }), { expirationTtl: RECAP_COPY_TTL_SECS, metadata: { restored: true } });
   } catch (e) {
-    console.error('[RECAP-RESTORE] failed, the brief is asked for again:', briefId, e.message);
-    return false;
+    console.error('[RECAP-RESTORE] card not written, the stored recap is kept:', briefId, e.message);
   }
+  return true;
 }

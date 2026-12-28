@@ -15,9 +15,12 @@
 // Also the World Cup result path of GET /v2/games, added 2026-12-28: a request for a finished group-stage date asked for the
 // recap again and the queue wrote the stored row over.
 //
+// And what that first World Cup change left open (2026-12-28): two finals of one group in one request, the nine matches whose
+// recap is stored under an older row id, a card that cannot be written, and the KV to D1 sweep over a restored card.
+// The standings tables there are wc2026's own (node:sqlite, a batch run as one transaction, as D1 does).
+//
 // NOT covered (Rule 91): the live deploy, real ESPN/NHL payloads, KV's own expiry clock, the golf-round and
-// game-complete writers (no repeat was measured there), the World Cup standings tables (stubbed empty), and live or
-// pre-game briefs, which are rewritten as before.
+// game-complete writers (no repeat was measured there), and live or pre-game briefs, which are rewritten as before.
 //
 // Flags (scripts/mutate-stored-recap.mjs runs this against broken copies): --src <dir>
 import { register } from 'node:module';
@@ -50,35 +53,42 @@ const SCHEMA = [
   `CREATE TABLE briefs (id TEXT PRIMARY KEY, date TEXT NOT NULL, brief_type TEXT NOT NULL, sport TEXT, game_id TEXT, brief_text TEXT NOT NULL, model TEXT, quality_score REAL, context_hash TEXT, word_count INTEGER, created_at TEXT DEFAULT (datetime('now')), source TEXT DEFAULT 'live', scoring_version INTEGER DEFAULT NULL, updated_at TEXT DEFAULT NULL)`,
   `CREATE TRIGGER briefs_set_updated_at AFTER UPDATE ON briefs FOR EACH ROW WHEN NEW.brief_text IS NOT OLD.brief_text BEGIN UPDATE briefs SET updated_at = datetime('now') WHERE id = NEW.id; END`,
 ];
-function d1() {
+const WC_SCHEMA = [
+  `CREATE TABLE wc_group (group_id TEXT NOT NULL, team TEXT NOT NULL, played INTEGER NOT NULL DEFAULT 0, won INTEGER NOT NULL DEFAULT 0, drawn INTEGER NOT NULL DEFAULT 0, lost INTEGER NOT NULL DEFAULT 0, gf INTEGER NOT NULL DEFAULT 0, ga INTEGER NOT NULL DEFAULT 0, gd INTEGER NOT NULL DEFAULT 0, points INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (group_id, team))`,
+  `CREATE TABLE wc_results (game_id TEXT NOT NULL PRIMARY KEY, group_id TEXT NOT NULL, home TEXT NOT NULL, away TEXT NOT NULL, home_score INTEGER NOT NULL, away_score INTEGER NOT NULL, phase TEXT NOT NULL DEFAULT 'group', match_date TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')), bsd_event_id TEXT)`,
+];
+function d1(schema = SCHEMA) {
   const db = new DatabaseSync(':memory:');
   const val = v => (v === undefined ? null : typeof v === 'boolean' ? Number(v) : v);
   const h = { db, broken: false };
   const stmt = (sql, args) => {
     const go = fn => { if (h.broken && /FROM briefs WHERE id = \?/.test(sql)) throw new Error('stub: D1 read failed'); return fn(db.prepare(sql)); };
+    const runNow = () => go(s => { const r = s.run(...args); return { success: true, meta: { changes: Number(r.changes) } }; });
     return {
       bind: (...a) => stmt(sql, a.map(val)),
-      run: async () => go(s => { const r = s.run(...args); return { success: true, meta: { changes: Number(r.changes) } }; }),
+      runNow,
+      run: async () => runNow(),
       all: async () => go(s => ({ results: s.all(...args).map(r => ({ ...r })) })),
       first: async () => go(s => { const r = s.get(...args); return r ? { ...r } : null; }),
     };
   };
   h.prepare = sql => stmt(sql, []);
-  h.batch = async stmts => { const res = []; for (const s of stmts) res.push(await s.run()); return res; };
+  // One transaction, as D1 runs a batch: nothing else gets between the statements, and a failure undoes them all.
+  h.batch = async stmts => { db.exec('BEGIN'); try { const res = stmts.map(s => s.runNow()); db.exec('COMMIT'); return res; } catch (e) { db.exec('ROLLBACK'); throw e; } };
   h.exec = async sql => { db.exec(sql); };
-  for (const sql of SCHEMA) db.exec(sql);
+  for (const sql of schema) db.exec(sql);
   return h;
 }
 
 function kvStore() {
-  const m = new Map(), ttl = new Map();
+  const m = new Map(), ttl = new Map(), meta = new Map();
   return {
-    m, ttl,
+    m, ttl, meta,
     get: async (k, type) => (m.has(k) ? (type === 'json' || type?.type === 'json' ? JSON.parse(m.get(k)) : m.get(k)) : null),
-    getWithMetadata: async k => ({ value: m.has(k) ? m.get(k) : null, metadata: null }),
-    put: async (k, v, o) => { m.set(k, v); ttl.set(k, o?.expirationTtl ?? null); },
-    delete: async k => { m.delete(k); },
-    list: async ({ prefix = '' } = {}) => ({ keys: [...m.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name })), list_complete: true }),
+    getWithMetadata: async k => ({ value: m.has(k) ? m.get(k) : null, metadata: meta.get(k) ?? null }),
+    put: async (k, v, o) => { m.set(k, v); ttl.set(k, o?.expirationTtl ?? null); meta.set(k, o?.metadata ?? null); },
+    delete: async k => { m.delete(k); meta.delete(k); },
+    list: async ({ prefix = '' } = {}) => ({ keys: [...m.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name, ...(meta.get(name) ? { metadata: meta.get(name) } : {}) })), list_complete: true }),
   };
 }
 
@@ -298,6 +308,114 @@ const ids = jobs => jobs.map(j => String(j.eventId)).sort();
   board.wc = [];
 }
 
+// ── 2d. what the first World Cup change left open (owner, 2026-12-28: "Yes to both") ──
+{
+  const event = (id, home, away, hs, as, group) => {
+    const e = espnEvent(id, home, away, hs, as, 'post');
+    e.competitions[0].altGameNote = `FIFA World Cup, Group ${group}`;
+    return e;
+  };
+  const make = () => {
+    const w = world(); w.env.WC2026_DB = d1(WC_SCHEMA); board.espn = []; board.nhl = [];
+    w.sent = [];
+    w.env.JOURNALISM_QUEUE = { send: async b => { w.sent.push(JSON.parse(JSON.stringify(b))); }, sendBatch: async () => {} };
+    const call = fn => inWorld(async () => {
+      const waits = []; const ctx = { waitUntil: p => waits.push(p), passThroughOnException() {} };
+      await fn(ctx);
+      while (waits.length) await Promise.allSettled(waits.splice(0));
+    });
+    w.pull = async () => {
+      w.sent.length = 0;
+      await call(async ctx => { const r = await worker.fetch(new Request(`https://relay.test/v2/games?sport=wc26&date=${DAY}`), w.env, ctx); await r.text(); });
+      return w.sent.filter(j => j.type === 'game-brief').map(j => String(j.eventId)).sort();
+    };
+    w.sweep = () => call(async ctx => { await worker.scheduled({ cron: '*/5 * * * *', scheduledTime: NOW }, w.env, ctx); });
+    w.put = (id, gameId, text, type = 'game_recap', created = '2026-11-07 19:00:00', sport = 'FIFA World Cup', hash = null) =>
+      w.env.ARCHIVE_DB.db.prepare('INSERT INTO briefs (id, date, brief_type, sport, game_id, brief_text, context_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(id, DAY, type, sport, gameId, text, hash, created);
+    return w;
+  };
+  const text = n => `The stored recap of match ${n}: the home side scored twice and held the visitors to one goal across the ninety minutes.`;
+  const table = w => w.env.WC2026_DB.db.prepare('SELECT team, played, points FROM wc_group ORDER BY team').all().map(r => ({ ...r }));
+
+  // Two finished matches of one group, in one request. As two statements the standings step collided and the second
+  // match stopped there: no card, no recap request.
+  {
+    const w = make(); board.wc = [event('760901', 'Japan', 'Sweden', 2, 1, 'F'), event('760902', 'Ghana', 'Panama', 0, 0, 'F')];
+    eq('wc pair, nothing stored: both matches of the group are asked for', await w.pull(), ['espn:760901', 'espn:760902']);
+    eq('wc pair: the group table holds all four teams once', table(w), [{ team: 'Ghana', played: 1, points: 1 }, { team: 'Japan', played: 1, points: 3 }, { team: 'Panama', played: 1, points: 1 }, { team: 'Sweden', played: 1, points: 0 }]);
+  }
+  {
+    const w = make(); board.wc = [event('760901', 'Japan', 'Sweden', 2, 1, 'F'), event('760902', 'Ghana', 'Panama', 0, 0, 'F')];
+    w.put('game_recap_wc26_espn:760901', 'espn:760901', text(1)); w.put('game_recap_wc26_espn:760902', 'espn:760902', text(2));
+    eq('wc pair, both stored: neither is asked for', await w.pull(), []);
+    eq('wc pair: both cards hold the stored text', [w.copy('760901')?.brief, w.copy('760902')?.brief], [text(1), text(2)]);
+  }
+
+  // Nine matches have their finished recap under an older row id only: the cron's, or the api-sports id the card carried
+  // on 06-24 and 06-25. It is kept like any other. The ids below are the ones field-archive holds.
+  for (const [n, rowId, gameId] of [
+    ['760439', 'game_recap_FIFA World Cup_760439', '760439'],
+    ['760448', 'game_recap_FIFA World Cup_760448', '760448'],
+    ['760453', 'game_recap_FIFA World Cup_760453', '760453'],
+    ['760463', 'game_recap_FIFA World Cup_760463', '760463'],
+    ['760454', 'game_recap_wc26_football:1489401', 'football:1489401'],
+    ['760455', 'game_recap_wc26_football:1489400', 'football:1489400'],
+    ['760459', 'game_recap_wc26_football:1539008', 'football:1539008'],
+    ['760465', 'game_recap_wc26_football:1489406', 'football:1489406'],
+    ['760466', 'game_recap_wc26_football:1489407', 'football:1489407'],
+  ]) {
+    const w = make(); board.wc = [event(n, 'Switzerland', 'Canada', 2, 1, 'B')];
+    w.put(rowId, gameId, text(n));
+    eq(`wc older id ${n}: the match is not asked for`, await w.pull(), []);
+    eq(`wc older id ${n}: its recap is on the card`, w.copy(n)?.brief, text(n));
+  }
+  {
+    // Any other match with only such a row: what the cron stored there was written before or during play.
+    const w = make(); board.wc = [event('760443', 'Turkey', 'Paraguay', 0, 1, 'D')];
+    w.put('game_recap_FIFA World Cup_760443', '760443', 'Paraguay and Turkey enter this match seeking their first points of the tournament.');
+    eq('wc older id, not a recap: the match is asked for', await w.pull(), ['espn:760443']);
+    eq('wc older id, not a recap: it is not put on the card', w.copy('760443'), null);
+  }
+
+  // A card that cannot be written is no reason to write the recap again.
+  {
+    const w = make(); board.wc = [event('760901', 'Japan', 'Sweden', 2, 1, 'F')];
+    w.put('game_recap_wc26_espn:760901', 'espn:760901', text(1));
+    const real = w.env.FIELD_JOURNALISM.put;
+    w.env.FIELD_JOURNALISM.put = async (k, v, o) => { if (k.startsWith('brief:game:')) throw new Error('KV PUT failed: 429 Too Many Requests'); return real(k, v, o); };
+    eq('wc card refused: the stored match is not asked for', await w.pull(), []);
+    eq('wc card refused: no card', w.copy('760901'), null);
+  }
+
+  // The sweep copies a card into another row of the same match. A restored card is already in the store.
+  {
+    const w = make(); board.wc = [event('760901', 'Japan', 'Sweden', 2, 1, 'F')];
+    w.put('game_recap_wc26_espn:760901', 'espn:760901', text(1));
+    w.put('game_recap_760901_2026-11-08', '760901', 'A different corrected write-up of the same match, kept beside the recap in the store.', 'game_recap', '2026-11-08 19:00:00');
+    const before = w.env.ARCHIVE_DB.db.prepare('SELECT id, brief_text FROM briefs ORDER BY id').all().map(r => ({ ...r }));
+    await w.pull(); await w.sweep();
+    eq('wc sweep: after a restore, no stored row changes and none is added', w.env.ARCHIVE_DB.db.prepare('SELECT id, brief_text FROM briefs ORDER BY id').all().map(r => ({ ...r })), before);
+
+    // The sweep still repairs: a card the writer put there, whose text the store does not have, reaches the row.
+    await w.env.FIELD_JOURNALISM.put('brief:game:760901', JSON.stringify({ brief: 'A newly written recap of the match, long enough for the sweep to take it.', sport: 'wc26', isFinal: true }), { expirationTtl: 3600 });
+    await w.sweep();
+    eq('wc sweep: a card that was not restored is still copied into the store', w.env.ARCHIVE_DB.db.prepare("SELECT brief_text FROM briefs WHERE id = 'game_recap_760901_2026-11-08'").get()?.brief_text, 'A newly written recap of the match, long enough for the sweep to take it.');
+  }
+  board.wc = [];
+}
+
+// ── the cron, when the card cannot be written ──
+{
+  const w = world();
+  board.espn = [espnEvent('900001', 'Arsenal', 'Leeds', 2, 1, 'post')];
+  await w.consume(await w.cycle());
+  w.expire();
+  const real = w.env.FIELD_JOURNALISM.put;
+  w.env.FIELD_JOURNALISM.put = async (k, v, o) => { if (k === 'brief:game:900001') throw new Error('KV PUT failed: 429 Too Many Requests'); return real(k, v, o); };
+  eq('cron, card refused: the stored match is not asked for', ids(await w.cycle()), []);
+  board.espn = [];
+}
+
 // ── 3. the module's refusals ────────────────────────────────────────────────
 {
   const mod = await import(pathToFileURL(path.join(SRC, 'stored-recap.js')).href).catch(e => ({ missing: e.code || e.message }));
@@ -319,9 +437,10 @@ const ids = jobs => jobs.map(j => String(j.eventId)).sort();
   eq('module: a row that is not a recap is refused', await ask({ briefId: 'game_recap_epl_2' }), false);
   eq('module: an empty text is refused', await ask({ briefId: 'game_recap_epl_3' }), false);
   eq('module: no archive binding is refused', await ask({}, { FIELD_JOURNALISM: kv }), false);
-  eq('module: a copy that cannot be written is refused', await ask({}, { ARCHIVE_DB: db, FIELD_JOURNALISM: { put: async () => { throw new Error('kv down'); } } }), false);
   eq('module: none of those refusals wrote a copy', kv.m.size, 0);
+  eq('module: a stored recap is kept when its card cannot be written', await ask({}, { ARCHIVE_DB: db, FIELD_JOURNALISM: { put: async () => { throw new Error('kv down'); } } }), true);
   eq('module: the matching row is copied back', await ask({}), true);
+  eq('module: the copy is marked as one taken from the store', kv.meta.get('k'), { restored: true });
   eq('module: with created_at as its time when the row was never rewritten', JSON.parse(kv.m.get('k') || '{}').generatedAt, RealDate.parse('2026-11-07T19:00:00Z'));
   put('game_recap_epl_5', 'game_recap', 'Facts-hashed text.', 'f1:aa', '2026-11-07 19:00:00', null);
   eq('module: a facts hash does not judge a row written before facts hashes', await ask({ kvKey: 'k2', gameHash: 'f1:zz' }), true);
@@ -332,5 +451,5 @@ const ids = jobs => jobs.map(j => String(j.eventId)).sort();
   console.error = quiet;
 }
 
-console.log(failed ? `STORED-RECAP FAILED: ${failed} of ${total}` : `STORED-RECAP OK: ${total} of ${total}. Covers the cron per-game loop, the NHL finals path and the World Cup result path through the real worker with stubbed feeds; not the live deploy.`);
+console.log(failed ? `STORED-RECAP FAILED: ${failed} of ${total}` : `STORED-RECAP OK: ${total} of ${total}. Covers the cron per-game loop, the NHL finals path, the World Cup result path and the KV to D1 sweep over a restored card, through the real worker with stubbed feeds; not the live deploy.`);
 process.exit(failed ? 1 : 0);

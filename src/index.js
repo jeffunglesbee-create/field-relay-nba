@@ -3372,6 +3372,24 @@ async function runBSDClubLeagueEndgameCapture(env) {
     }));
 }
 
+// The World Cup writer's own row is `game_recap_wc26_espn:<id>`. Nine 2026 group matches have none and have their finished
+// recap under an older id: four under the cron's `game_recap_FIFA World Cup_<id>`, five under the api-sports id the card
+// carried on 06-24 and 06-25. A list and not a rule: other rows of the cron's form hold text written before or during
+// play. Six matches (760441, 443, 445, 452, 469, 477) showed no finished recap under any id when field-archive was
+// searched by match id and team names, so theirs is asked for. Read 2026-12-28; the goals in the five api-sports rows were
+// compared with ESPN's match summaries.
+const WC_RECAP_UNDER_OLDER_ID = new Map([
+    ['760439', 'game_recap_FIFA World Cup_760439'],
+    ['760448', 'game_recap_FIFA World Cup_760448'],
+    ['760453', 'game_recap_FIFA World Cup_760453'],
+    ['760463', 'game_recap_FIFA World Cup_760463'],
+    ['760454', 'game_recap_wc26_football:1489401'],
+    ['760455', 'game_recap_wc26_football:1489400'],
+    ['760459', 'game_recap_wc26_football:1539008'],
+    ['760465', 'game_recap_wc26_football:1489406'],
+    ['760466', 'game_recap_wc26_football:1489407'],
+]);
+
 async function writeWCResult(db, game, env, ctx) {
     const homeName  = resolveTeamName(game.home?.name || '');
     const awayName  = resolveTeamName(game.away?.name || '');
@@ -3517,6 +3535,8 @@ async function writeWCResult(db, game, env, ctx) {
         const _wcHash = `f1:${computeGameHash([homeName, homeScore, awayName, awayScore].join('|'))}`;
         const _wcCardKey = `brief:game:${stripKVIdPrefix(game.id)}`;
         if (await restoreStoredRecap(env, { briefId: `game_recap_wc26_${game.id}`, kvKey: _wcCardKey, gameHash: _wcHash, sport: 'wc26', home: homeName, away: awayName })) return;
+        const _wcOlderId = WC_RECAP_UNDER_OLDER_ID.get(stripKVIdPrefix(game.id));
+        if (_wcOlderId && await restoreStoredRecap(env, { briefId: _wcOlderId, kvKey: _wcCardKey, gameHash: _wcHash, sport: 'wc26', home: homeName, away: awayName })) return;
 
         // Fetch pre-game matchup context cached by client via
         // POST /wc/matchup/cache. Keys: wc:matchup:{home}_{away} and reverse.
@@ -7028,6 +7048,9 @@ async function sweepKVBriefs(env) {
   try {
     const listed = await env.FIELD_JOURNALISM.list({ prefix: 'brief:game:', limit: 50 });
     for (const key of (listed.keys || [])) {
+      // A card put back from the store (src/stored-recap.js) is already stored. Below, the row is picked by game, not by
+      // where the text came from, so copying such a card could write one row's recap over another. 2026-12-28.
+      if (key.metadata?.restored) continue;
       const kvVal = await env.FIELD_JOURNALISM.get(key.name).catch(e => { console.error("[KV-SWEEP] key read failed:", e.message); return null; });
       if (!kvVal) continue; // retry-safe -- key isn't deleted, next sweep (every 15min cron or dead-hour backfill) re-attempts it
       let briefText = kvVal;
