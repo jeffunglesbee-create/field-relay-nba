@@ -22,7 +22,7 @@ Pass 2's checks used synthetic fixtures; every defect below was found by running
 
 ## Verified here (commands in the commits)
 
-- `node scripts/check-gio-r2-depth.mjs`: 16 sync + 3 async rows on three real finished matches (exact figures asserted, e.g. `Gladbach out-created Schalke by 2.25 to 1.28 xG (22 shots to 12)`) and one real lineups+incidents pair. `--mutate`: 18 of 18 caught. Each new row was run on the old source first and failed there.
+- `node scripts/check-gio-r2-depth.mjs`: 18 sync + 3 async rows on five real finished matches (exact figures asserted, e.g. `Gladbach out-created Schalke by 2.25 to 1.28 xG`, with no shot count, since 22 shots to 12 is under twice) and one real lineups+incidents pair. `--mutate`: 23 of 23 caught (updated 2026-12-28; the first landing had 16 + 3 and 18). Each new row was run on the old source first and failed there.
 - `check-gio-journalism` 15 of 15, `--mutate` 12 of 12; `check-route-provenance` PASS; `check-gio-v1` PASS; `check-recap-assembles-context` passed; `check-empty-catches --baseline=0`; `absence-collapse-ratchet.sh`; `check-no-bdl`: PASS; `check-doc-checks-always-run.py` OK with the new step (106 run steps in `guards.yml`, 195 pre-deploy in `deploy.yml`).
 - Probes, each printing its coverage (Rule 91): shot orientation `checked 80 of 80`; prefix by label `14 labels x 6`; lineups against incidents `checked 40 of 40` (37 conserve exactly, 3 named null ids on BSD's side, 0 unexplained).
 - The wiring: `scripts/check-gio-r2-depth.mjs` and `--mutate` run in `deploy.yml` and `guards.yml` (the closed item 2 of the pass-2 doc). `CONTRACTS.md` is byte-identical in jubilant-bassoon (`6930015c`; the closed item 1).
@@ -39,3 +39,25 @@ Pass 2's checks used synthetic fixtures; every defect below was found by running
 - **`computeR2FaultLines`** and **`teamCallbacks`** were not run on real captures here (fault lines read `incidents.json`, which exists; they are exercised by the check's synthetic rows only).
 - Full `gate-sweep.mjs` was not run.
 - The laboratory and field-tonight halves of pass 2 are a separate landing (their own session docs).
+
+## Continuation, 2026-12-28 (owner: "Release", then "Adapt to the parallel session, not the other way round")
+
+**What changed under this session.** A parallel session reverted pass 2 off `main` at 23:03Z on 12-27 (`b593ad73`) so its shot-definition change (`221384b2`, `src/shot-figures.js`, `outbox/cc-session-2026-12-27-shot-definition.md`) could deploy alone, left pass 2's shot edits in `outbox/gio-r2-depth-shot-edits-2026-12-27.patch`, and deployed (run 52188873440 and 52201129880 green). Its later push `9ef4f785` failed the gate "no aggregate launders an unknown into a number" (its own `scripts/apply-recap-shot-corrections.mjs:56`); it fixed that in `89112f8d`, which this session merged and re-ran green.
+
+**Adapted to it, not the other way round.** Following that session's own restore recipe: revert of the revert (`9d98256e`), the patch applied (`ac933bab`), and the census line it said was required (`gio-r2-depth.js`: 3 reads, `scripts/check-shot-figures.mjs`). Then the process finding's own shot rule was replaced by the module's (`8d982897`): the old 0.40 share bar and the finding's own count wording are gone; a count appears only where `disagreesWithScore('soccer', ...)` says so.
+
+| change | evidence |
+|---|---|
+| Shots fire alone only if xG is unusable or the side with more shots also had at least as much xG (the agreed share-only rule). | Real Stoke 1-2 Wrexham (21 shots to 10, xG 2.14 to 3.06) is now `nothing_notable`; row P5d. |
+| xG is usable only when every COUNTED shot has a number BSD measured. | A premise tried and corrected: I had written "estimated xG is all-or-nothing". One command over the 80 sampled matches: 7 have exactly one estimated shot, and in all 7 it is an own goal (`type=goal gtype=own`), which the shot module does not count. So estimated own goals do not make a match unusable (row P5g, mutant M19), and an estimated or missing xG on a counted shot does (M20). The census figure "18 of 1,786 estimated on every shot" stands for counted shots. |
+| Rate on real matches. | `node outbox/gio-process-trigger-rate-probe-2026-12-28.mjs`: `checked 80 of 80 sampled matches`, 63 decided, the finding fires on 6 (3 on xG, 3 on shots alone), 3 of the 6 state a shot count. The old rule fired on 11 of the same 63. Coverage is 80 of about 1,900 archived soccer rows. |
+| Two new real captures. | Lyon 1-2 Marseille (27 shots to 6, xG 1.39 to 0.96) and Chelsea 0-2 Aston Villa (19 to 9, xG 1.44 to 1.42), added to `outbox/fixture-bsd-process-cases-2026-12-27.json` from the bucket. |
+| The unreachable "winner created" xG wording is now "xG was level at A each". | With the new trigger the winner can never have more xG when the finding fires; the old branch could not be reached, so its mutant (M12) survived until a row for the tie was written (12 x 0.25 = 6 x 0.5, exact in binary). |
+| The mutation harness left `src/.gio-r2-mutant-<ms>.mjs` behind when a mutant survived. | `process.exit` inside a `try` skips its `finally`. Shown on the old code (1 leftover file) and the new (0); `3dde8762`. |
+
+**My own defect, found by a guards run.** The lineups CC-CMD opened its Status with `PROPOSED`, outside the vocabulary, and turned Repo guards red on `49972f25` and `f62fe83d`. `72568076` made it `FILED`; guards run 52186820338 is green.
+
+**CONTRACTS.md** carries the new rule; the client copy was pushed first (jubilant-bassoon `7547c4e4`) and is byte-identical.
+
+**Carried, with a home.** `gio_archive_editorial` stays dormant (it returns an empty string at all five `assembleContext` sites, probed 12-27); wiring it, and where its text sits against the shot module's one-statement-per-prompt rule (`statesShooting` matches three line prefixes and the editorial packet's `Approved claims` lines are none of them), is `docs/CC-CMD-2026-12-28-gio-editorial-wiring.md`. The null-id parser rules and the backlog timing are in the lineups CC-CMD.
+
