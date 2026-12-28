@@ -442,7 +442,11 @@ jobs:
           node scripts/cfbd-source-probe.mjs --self-test
           node scripts/mutate-cfbd-source-probe.mjs
           node scripts/check-cbbd-proxy.mjs
-          node scripts/mutate-cbbd-proxy.mjs
+          # 433 mutations of about 2.3 s each, mostly the check's own timers: 8 processes side by side by the harness's own MUTANT_SHARD, red
+          # unless every part is green and the parts add up to the whole table (2026-12-28: 990 s one at a time, 137 s so, same verdicts).
+          node scripts/run-mutant-shards.mjs --self-test
+          node scripts/mutate-run-mutant-shards.mjs
+          node scripts/run-mutant-shards.mjs scripts/mutate-cbbd-proxy.mjs 8
           node scripts/cbb-live-verify.mjs --self-test
           node scripts/mutate-cbb-live-verify.mjs
           node scripts/check-cfbd-board.mjs
