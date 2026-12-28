@@ -37,7 +37,9 @@ async function d1(sql, params) {
     if (!r.ok) throw new Error(`HTTP ${r.status}: ${t.slice(0, 300)}`);
     const j = JSON.parse(t);
     if (j.ok === false || j.success === false) throw new Error(`relay error: ${j.error}`);
-    return j.results || [];
+    // A reply with no results array is a broken read, never an empty table.
+    if (!Array.isArray(j.results)) throw new Error(`no results array in the reply: ${t.slice(0, 300)}`);
+    return j.results;
 }
 
 async function read() {

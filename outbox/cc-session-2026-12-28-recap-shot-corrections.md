@@ -27,6 +27,11 @@ and one fetch that failed on a duplicate id format. Mid-match recaps use as-of-m
 - Workflow checks: git-state-swallow, no-literal-secret-writes, sync-secret-wiring, workflow-timeouts, ancestor-guard-census, push-lands,
   workflow-if-eval, no-bdl: all pass.
 
+## Guard failure after the push, and the fix
+Guards run 52220886201 failed one step, "No absence-collapse site appears beyond the baseline": the new script returned
+`j.results || []`, so a reply without results read as no rows. The script now throws instead. That check was not run before the push;
+only the checks that read workflows were.
+
 ## Not done, and limits
 - A second reader checked the first pass of the wording; the fixes made after it were checked by the author and a number check only.
 - Errors that are not about shots were seen and not changed: Club Brugge v Aston Villa (says Brugge won 3-2; lost 2-3), AGF v Egnatia (says
