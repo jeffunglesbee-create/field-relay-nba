@@ -1,0 +1,5 @@
+{
+  "about": "tries per match: BSD was asked for the lineup and did not give an accepted sheet; a match is given up at MAX_TRIES (scripts/bsd-lineups-backfill-lib.mjs)",
+  "maxTries": 3,
+  "tries": {}
+}

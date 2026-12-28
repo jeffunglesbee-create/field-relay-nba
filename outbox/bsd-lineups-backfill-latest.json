@@ -1,0 +1,52 @@
+{
+  "at": "2026-12-28T20:33:44.878Z",
+  "mode": "run",
+  "partial": false,
+  "maxCalls": 100,
+  "listing": {
+    "keys": 5304,
+    "pages": 7
+  },
+  "counts": {
+    "incidents": 1784,
+    "haveLineups": 0,
+    "refused": 0,
+    "tooFresh": 10,
+    "todo": 1774,
+    "after": {
+      "incidents": 1784,
+      "haveLineups": 100,
+      "refused": 0,
+      "tooFresh": 10,
+      "todo": 1674
+    }
+  },
+  "asked": 100,
+  "written": 100,
+  "bytesWritten": 665019,
+  "refused": {},
+  "transient": 0,
+  "transientReasons": {},
+  "controlAsked": null,
+  "stoppedBecause": null,
+  "capReached": true,
+  "bsdLatencyMs": {
+    "median": 276,
+    "max": 1020
+  },
+  "putLatencyMs": {
+    "median": 558,
+    "max": 1295
+  },
+  "rateLimitHeaders": {},
+  "startersNot22": 0,
+  "verified": {
+    "checked": 100,
+    "missing": [],
+    "sizeDiffers": [],
+    "unverified": false
+  },
+  "remainingToAsk": 1674,
+  "givenUp": {},
+  "coverageLine": "RUN: asked 100 of 1774 to ask (cap 100); wrote 100; refused 0; transient 0; verified 100 of 100 written keys present at the size sent; 1674 still to ask; given up 0"
+}

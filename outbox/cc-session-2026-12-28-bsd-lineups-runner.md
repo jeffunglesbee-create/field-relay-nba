@@ -66,7 +66,6 @@ A claim I made from the review's numbers, not re-run: 126 of 1,858 archived matc
 
 ## 5. Not done, with the unblock criterion
 
-- **Task 1a, the pilot**: dispatched after this commit (section 6 records it).
 - **Task 2, the cron lane** (`src/bsd-finalize.js`): waits for `outbox/bsd-lineups-backfill-complete.json` on `main`. Check: `git ls-tree origin/main outbox/bsd-lineups-backfill-complete.json`. A wake is scheduled for 2026-12-30 12:00 UTC.
 - **Task 3, the reader** (`/v2/gio/player`, actor memory): after task 2 is deployed.
 - **Task 4, retire the schedule**: after the lane has run 48 hours.
@@ -75,4 +74,24 @@ A claim I made from the review's numbers, not re-run: 126 of 1,858 archived matc
 
 ## 6. Run record
 
-(Filled in below after each run.)
+### Pilot, 2026-12-28, run 52378941353 (workflow_dispatch, `dry_run=false`, `max_calls=100`), conclusion success
+
+All four jobs green (gate, verify including the mutation harness, backfill, commit), 9 minutes 33 seconds end to end. The report is committed as `outbox/bsd-lineups-backfill-latest.json`; its `coverageLine`:
+
+`RUN: asked 100 of 1774 to ask (cap 100); wrote 100; refused 0; transient 0; verified 100 of 100 written keys present at the size sent; 1674 still to ask; given up 0`
+
+| Measure | Value |
+|---|---|
+| `stoppedBecause`, `partial`, `controlAsked`, `givenUp` | null, false, null, {} |
+| BSD latency from the runner (direct, no relay hop) | median 276 ms, max 1,020 ms |
+| R2 PUT through the Cloudflare REST API | median 558 ms, max 1,295 ms |
+| BSD rate-limit headers | none (`rateLimitHeaders` is `{}`): BSD sends none to this token |
+| sheets with a starter count other than 22 | 0 of 100 |
+| bytes written | 665,019 |
+| per match, all in | about 0.98 s (276 + 558 + 150 spacing): 900 asks about 15 min, the 1,674 left about 27 min |
+
+Read back through the relay after the run (`GET /bsd/r2/list?prefix=bsd/`, 5,404 keys in 7 pages): 100 `lineups.json` keys (wc26 49, mls 21, europa 15, ucl 15) and 1,784 `incidents.json`; three keys read through `/bsd/r2/read` (`bsd/europa/210785`, `bsd/ucl/216515`, `bsd/wc26/8390`) were each `confirmed`, 11 + 11 starters, accepted by `acceptLineups`, listed size equal to the bytes read. Checked 3 of 100 by content; all 100 by presence and size (the runner's own verification).
+
+What this answers, and what it does not: the Cloudflare token can write the bucket, the secrets reach the job, BSD served 100 of 100 as `confirmed` (the question of how many finished matches BSD refuses is not yet answered beyond these 100), and no stop fired. It does not tell the day's total BSD use: the pilot spent 100 calls and BSD sent no header.
+
+The gate now reads `mode run, not partial, no stop, written 100` and gives the scheduled runs 900. At 900 a day the 1,674 left are two scheduled runs; the scheduled runs start hours after 00:20 UTC, so the marker should land on 2026-12-30 and the wake is 12:00 UTC that day.
