@@ -95,3 +95,25 @@ Read back through the relay after the run (`GET /bsd/r2/list?prefix=bsd/`, 5,404
 What this answers, and what it does not: the Cloudflare token can write the bucket, the secrets reach the job, BSD served 100 of 100 as `confirmed` (the question of how many finished matches BSD refuses is not yet answered beyond these 100), and no stop fired. It does not tell the day's total BSD use: the pilot spent 100 calls and BSD sent no header.
 
 The gate now reads `mode run, not partial, no stop, written 100` and gives the scheduled runs 900. At 900 a day the 1,674 left are two scheduled runs; the scheduled runs start hours after 00:20 UTC, so the marker should land on 2026-12-30 and the wake is 12:00 UTC that day.
+
+### Second run, 2026-12-28, run 52383926860 (workflow_dispatch, `dry_run=false`, `max_calls=900`, on the owner's "Dispatch 900 now"), conclusion success
+
+Jobs: gate 7 s, verify 4 min 53 s (including the mutation harness), backfill 16 min 19 s, commit 14 s. The report is committed as `outbox/bsd-lineups-backfill-latest.json` (run start 21:02:07Z); its `coverageLine`:
+
+`RUN: asked 900 of 1674 to ask (cap 900); wrote 899; refused 0; transient 1; verified 899 of 899 written keys present at the size sent; 775 still to ask; given up 0`
+
+| Measure | Value |
+|---|---|
+| `stoppedBecause`, `partial`, `controlAsked`, `givenUp` | null, false, null, {} |
+| BSD latency from the runner | median 196 ms, max 2,782 ms |
+| R2 PUT | median 558 ms in the pilot; 613 ms here, max 1,669 ms |
+| sheets with a starter count other than 22 | 0 of 899 |
+| bytes written | 5,777,445 |
+| transient | 1: `http_502` for `mls/5185` at 21:04:03Z; it holds one try in `outbox/bsd-lineups-backfill-ledger.json` (`{reason: http_502, tries: 1}`), is still in the 775, and is asked again next run |
+| `rateLimitHeaders` | `{"retry-after": "60"}`: the first rate-limit-class header seen from BSD |
+
+**The `retry-after: 60` header, unattributed.** The report merges headers across responses, so it does not say which answer carried it. The pilot's 100 responses, all 200, carried none, and the 2026-10-29 probe (`outbox/bsd-request-budget-latest.json`) found none, so the likely carrier is the one 502; that is an inference, not a read. What is known: the run did not stop (no 401, 402, 403 or 429), the 898 asks after the 502 were answered normally, and the runner does not wait on `retry-after` (a 429 would end the run). What settles it: a run whose report shows the header again with a different mix of statuses, or a runner change that records the header per status. Neither was built; the runner was not changed in the middle of the drain. If the header appears on a 200 the reading above is wrong and the pace needs its own look.
+
+Read back after the run (`GET /bsd/r2/list?prefix=bsd/`, 6,303 keys): **999** `lineups.json` keys, which is 100 + 899, beside 1,784 `incidents.json`; by prefix bundesliga 55, eflchamp 132, epl 70, europa 126, laliga 89, ligue1 63, mls 228, seriea 70, ucl 117, wc26 49. The runner's own second listing found all 899 written keys at the size sent. Three keys read through `/bsd/r2/read` (`bsd/bundesliga/213668`, `bsd/ligue1/210465`, `bsd/wc26/8390`) were `confirmed`, 11 + 11 starters, accepted by the rules, listed size equal to the bytes read. Checked 999 of 999 by presence, 899 of 899 by size, 3 of 999 by content.
+
+**Where the backlog stands:** 775 left to ask plus the matches that settle meanwhile (mean 7.1 a day). The next scheduled run asks up to 900, so it can drain the backlog if nothing stops it; that run starts hours after 00:20 UTC on 2026-12-29 (median 509 minutes on a neighbouring workflow). The marker is written only when nothing is left to ask, so a match that fails again (the 502) keeps it away until it succeeds or is given up at three tries. The wake of 2026-12-30 12:00 UTC stays.
