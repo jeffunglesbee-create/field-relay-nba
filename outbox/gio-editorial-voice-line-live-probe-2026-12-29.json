@@ -1,0 +1,92 @@
+{
+  "ok": true,
+  "mode": "archive",
+  "checked": 7,
+  "of": 7,
+  "results": [
+    {
+      "archive": "2026-12-27:401878735",
+      "found": true,
+      "sport": "EPL",
+      "finalized": true,
+      "routeStatus": null,
+      "editorialBuilt": true,
+      "editorialTokensEst": 153,
+      "editorialKept": true,
+      "assembledTokensEst": 468,
+      "tokenBudget": 600
+    },
+    {
+      "archive": "2026-12-21:401882765",
+      "found": true,
+      "sport": "La Liga",
+      "finalized": true,
+      "routeStatus": null,
+      "editorialBuilt": true,
+      "editorialTokensEst": 222,
+      "editorialKept": true,
+      "assembledTokensEst": 222,
+      "tokenBudget": 600
+    },
+    {
+      "archive": "2026-12-20:401884693",
+      "found": true,
+      "sport": "Bundesliga",
+      "finalized": true,
+      "routeStatus": null,
+      "editorialBuilt": true,
+      "editorialTokensEst": 227,
+      "editorialKept": true,
+      "assembledTokensEst": 309,
+      "tokenBudget": 600
+    },
+    {
+      "archive": "2026-12-20:401874777",
+      "found": true,
+      "sport": "Serie A",
+      "finalized": true,
+      "routeStatus": null,
+      "editorialBuilt": true,
+      "editorialTokensEst": 146,
+      "editorialKept": true,
+      "assembledTokensEst": 146,
+      "tokenBudget": 600
+    },
+    {
+      "archive": "2026-12-18:401938809",
+      "found": true,
+      "sport": "MLS",
+      "finalized": true,
+      "routeStatus": null,
+      "editorialBuilt": true,
+      "editorialTokensEst": 270,
+      "editorialKept": true,
+      "assembledTokensEst": 359,
+      "tokenBudget": 600
+    },
+    {
+      "archive": "2026-12-27:401910195",
+      "found": true,
+      "sport": "NBA",
+      "finalized": true,
+      "routeStatus": null,
+      "editorialBuilt": true,
+      "editorialTokensEst": 263,
+      "editorialKept": true,
+      "assembledTokensEst": 472,
+      "tokenBudget": 600
+    },
+    {
+      "archive": "2026-12-27:401910198",
+      "found": true,
+      "sport": "NBA",
+      "finalized": true,
+      "routeStatus": null,
+      "editorialBuilt": true,
+      "editorialTokensEst": 308,
+      "editorialKept": true,
+      "assembledTokensEst": 529,
+      "tokenBudget": 600
+    }
+  ]
+}
