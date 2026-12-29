@@ -18,13 +18,18 @@ The app's copy of `CONTRACTS.md` is `0d146750` in jubilant-bassoon.
 
 Detail on the hockey cards: `outbox/cc-session-2026-12-29-nhl-final-recap.md`.
 
-## To verify after the deploy
+## Deploy and checks
 
-1. `/deploy/verify` answers with the pushed commit.
-2. The `curl` in CONTRACTS.md, section on the finished NHL card, prints `[ '401892997' ]`.
-3. `POST /archive/score-by-id` without the secret answers 401.
-4. `briefs.context_hash` of pre-game rows written after the deploy holds `|f:`.
-5. The next score-filler run ends green with its writes.
+The first deploy of the second push (run 52593920580, `ffc8d3924`) failed at step 40: the cbbd mutations assumed `CBBD_API_KEY` was the
+last secret line, which stopped being true when `FOOTBALL_DATA_TOKEN` was added after it. Fixed in `30c130860`; run 52601961328 was live at
+20:43:17Z and Repo guards run 52601963915 passed.
+
+Read after it (20:44Z): `/deploy/verify` shows `30c1308`; finished hockey cards of 12-28 show a final recap, 7 of 7 (was 4 of 7); an
+unsigned score write answers 401, and so does an unsigned brief of a kind the app does not write; the CONTRACTS.md `curl` prints
+`["401892997"]`; `/fd/competitions/PL` answers 200; `/archive/score-missing` lists 417 rows, 0 of them dated 2026-08-04.
+
+5 pre-game rows written after the deploy hold `|f:` in `context_hash` (the first at 20:46:21Z). The score filler had already run green
+on the new code (below). Not yet seen: an app-sent brief since the deploy (13 between 18:00Z and 20:38Z, none in the first 4 minutes).
 
 ## Stored data (written through the apply workflows, each read back)
 
@@ -42,10 +47,37 @@ Detail on the hockey cards: `outbox/cc-session-2026-12-29-nhl-final-recap.md`.
 16 scores written, all dated 2026-08-04, run green, 417 rows left: 392 logged as "sport not in v2/games" (381 MLS, 6 La Liga,
 2 IPL, 2 EFL Trophy, 1 PGA Tour), 14 with no ESPN id and no name match, 11 not final.
 
-That label is wrong for MLS: `GET /v2/games?sport=mls` serves those days. The filler's sport list holds only MLB, WNBA and the
-World Cup. Read-only trial over the 381 MLS rows (55 dates): 102 would match a finished game; 43 are second rows of matches that
-already have a score (same date and home or away team), 35 of which would match, so filling them would score a match twice; the
-other 236 do not match because team names are spelled differently. Nothing changed; adding MLS is the owner's call.
+That label is wrong for MLS: `GET /v2/games?sport=mls` serves those days, and the filler's sport list holds only MLB, WNBA and the World
+Cup. A first trial matched team names as text and read 236 rows as "spelled differently"; the relay's resolver (`src/identity-resolver.js`)
+knows all 30 clubs, and the cause was the date (next section). MLS was not added to the filler: its only rows without a score are now the
+5 playoff rows below.
+
+## MLS copies removed (owner: "Yes, fix the seed and remove the copies")
+
+**Cause.** The app repo's weekly seed (`scripts/seed-mls-return-2026.py`) dated a match by its UTC day, so an evening match got a second row
+a day late. The 12-19 cleanup deleted 181 such rows and the seed's 12-21 run put 138 of them back.
+
+**Seed.** It now takes the America/New_York day, adds only matches still to be played, and has no weekly schedule (jubilant-bassoon
+`da916899`; its new test failed on the old code and passes on the new).
+
+**Removal.** Order: copy and push (`outbox/mls-seed-copies-removed-2026-12-29.json`, `59afafb2f`), then write. Every statement was first run
+on a local SQLite loaded from the copy, and counted on the live archive before it wrote.
+
+| Step | Rows | Rule |
+|---|---|---|
+| Opening odds copied onto the scored match | 9 | only the copy held one; taken before kickoff, within 48 h |
+| `odds_history` rows moved to the scored match | 27 | the earlier repoint tool's rules: the match has none, has an ESPN id and both odds; before kickoff; vendor start within 3 h |
+| `change_log` rows | 376 | `collision_cleanup`, `row_deleted`, `new_value` = the scored match |
+| Rows deleted from `regular_season_games` | 376 | MLS, no score, dated before 12-29, not one of the 5 playoff rows; no brief or note names one |
+
+Read back through the public routes: 0 of the 376 left; 280 of 280 scored matches present, 9 of them changed in `opening_odds` only and the
+rest unchanged; 220 of 220 `odds_history` rows where expected.
+
+**Kept or not carried over.** 83 `odds_history` rows stay under removed ids (66: the match has its own; 16: taken after kickoff; 1: a second
+row for the same match). Odds that differed between a copy and its match stay as the match has them; the copy file holds both. The 5 rows
+`MLS_2026-12-02_e401933716`, `717`, `718`, `720`, `736` are not copies: ESPN answers 404 for those ids (a control id answered 200).
+
+**Gap, not fixed.** `scripts/check-archive-date-keying.mjs` reads only rows with a `start_time`; the seed writes none, so it cannot see them.
 
 ## Score-checker count (read only)
 
@@ -67,5 +99,5 @@ None of today's changes undoes an earlier ruling.
 
 - `game_recap_nhl_401892431`: date not moved. Its text has a false team record and its card already shows a clean brief.
 - 9 hockey recaps (none shown on a page today) keep false power-play or series lines.
-- The two `odds_history` rows that name a removed game id were left.
+- The two `odds_history` rows that name a removed game id (hockey, from the 76) were left.
 - `GET /context/game/...` and `GET /journalism/game/{eventId}` do not yet find a recap filed under the NHL's game number.
