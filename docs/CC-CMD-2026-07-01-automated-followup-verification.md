@@ -53,7 +53,7 @@ jobs:
         id: savant
         run: |
           RESULT=$(curl -s -X POST https://field-relay-nba.jeffunglesbee.workers.dev/d1/execute \
-            -H "X-FIELD-Relay: field-relay-cron-2026" \
+            -H "X-FIELD-Relay: <RELAY_SHARED_SECRET redacted 2026-12-29 — see docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md>" \
             -H "Content-Type: application/json" \
             -d '{"sql": "SELECT COUNT(*) as n FROM change_log WHERE source = ?", "params": ["savant"]}')
           echo "result=$RESULT" >> "$GITHUB_OUTPUT"
@@ -63,7 +63,7 @@ jobs:
         id: journalism
         run: |
           RESULT=$(curl -s -X POST https://field-relay-nba.jeffunglesbee.workers.dev/d1/execute \
-            -H "X-FIELD-Relay: field-relay-cron-2026" \
+            -H "X-FIELD-Relay: <RELAY_SHARED_SECRET redacted 2026-12-29 — see docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md>" \
             -H "Content-Type: application/json" \
             -d '{"sql": "SELECT COUNT(*) as n FROM briefs WHERE source = ?", "params": ["completion-trigger"]}')
           echo "result=$RESULT" >> "$GITHUB_OUTPUT"
@@ -104,7 +104,7 @@ if savant_n > 0 or journalism_n > 0:
     req = urllib.request.Request(
         'https://field-relay-nba.jeffunglesbee.workers.dev/d1/execute',
         data=payload, method='POST',
-        headers={'Content-Type': 'application/json', 'X-FIELD-Relay': 'field-relay-cron-2026'},
+        headers={'Content-Type': 'application/json', 'X-FIELD-Relay': '<RELAY_SHARED_SECRET redacted 2026-12-29 — see docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md>'},
     )
     urllib.request.urlopen(req)
     print('Logged to codex — condition newly confirmed.')

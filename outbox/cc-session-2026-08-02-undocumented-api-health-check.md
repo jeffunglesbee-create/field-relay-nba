@@ -18,7 +18,7 @@ anything:
   proxies `wapp.bapi.bundesliga.com/broadcasts/{comId}/{dayId}`, same
   graceful-failure pattern as LaLiga.
 - `/d1/execute` (src/index.js:12422) — authenticated (`X-FIELD-Relay:
-  field-relay-cron-2026`) D1 query proxy, `codex` table on the allowlist.
+  <RELAY_SHARED_SECRET redacted 2026-12-29 — see docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md>`) D1 query proxy, `codex` table on the allowlist.
 - `codex` table real schema (confirmed via existing `INSERT INTO codex`
   callers at lines 5051, 5175, 12217, 12247, 16721, not assumed):
   `(key, category, title, content, status, updated_at)`.

@@ -63,7 +63,7 @@ values through `reconcile()` instead of inline UPDATEs.
 
 ### `/d1/execute` auth + allowlist
 
-- Auth header: `X-FIELD-Relay: field-relay-cron-2026` (the spec's
+- Auth header: `X-FIELD-Relay: <RELAY_SHARED_SECRET redacted 2026-12-29 — see docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md>` (the spec's
   `X-FIELD-Admin: 1` is wrong).
 - Current `ALLOWED_TABLES` (src/index.js:7132): `['odds_history',
   'odds_backfill_progress', 'regular_season_games',

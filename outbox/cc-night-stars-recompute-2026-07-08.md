@@ -28,7 +28,7 @@ writeAnalyticsOutput (line 172) — id = `${feature}_${date}`, writes via
 fetchContextGraph (line 112) — signature (env, date), no extra params.
 /analytics/run (index.js:10512) has NO X-FIELD-Relay check — not the
   pattern to mirror. /soccer/fbref/fetch and /d1/execute DO implement
-  `authHeader !== 'field-relay-cron-2026' -> 401` — mirrored this one.
+  `authHeader !== '<RELAY_SHARED_SECRET redacted 2026-12-29 — see docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md>' -> 401` — mirrored this one.
 Method gate (index.js:8983) explicitly allowlists POST routes by exact
   pathname -- the new route needed adding there too, or it would 405
   before ever reaching its own auth check (found by reading the gate,
@@ -47,7 +47,7 @@ phase are untouched — confirmed via diff, this is a pure addition.
 ## TASK 2 — Endpoint exposed narrowly
 
 `POST /analytics/night-stars/recompute?date=YYYY-MM-DD` in
-`src/index.js`, gated by the same `X-FIELD-Relay: field-relay-cron-2026`
+`src/index.js`, gated by the same `X-FIELD-Relay: <RELAY_SHARED_SECRET redacted 2026-12-29 — see docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md>`
 header check as `/d1/execute`/`/soccer/fbref/fetch`. Added to the method
 gate's POST allowlist (line 8983 area) alongside those two, or it would
 have 405'd before reaching its own auth check.

@@ -98,7 +98,7 @@ if (pathname === '/backfill/brief-scores' && request.method === 'GET') {
   const callProxy = async (promptText) => {
     const resp = await fetch(JOURNALISM_CLAUDE_PROXY, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-FIELD-Relay': 'field-relay-cron-2026' },
+      headers: { 'Content-Type': 'application/json', 'X-FIELD-Relay': '<RELAY_SHARED_SECRET redacted 2026-12-29 — see docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md>' },
       body: JSON.stringify({
         model: 'claude-haiku-4-5-20251001',
         max_tokens: 1000,

@@ -86,7 +86,7 @@ blocks others.
 
 callProxy helper is a verbatim copy of the existing pattern at
 src/index.js:4375 (handleJournalismCycle): POST to JOURNALISM_CLAUDE_PROXY
-with `X-FIELD-Relay: field-relay-cron-2026` header, Anthropic-shaped
+with `X-FIELD-Relay: <RELAY_SHARED_SECRET redacted 2026-12-29 — see docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md>` header, Anthropic-shaped
 request body. No cf caching (POST is non-cacheable).
 
 ### 4ac490b — phase11 in phases_completed

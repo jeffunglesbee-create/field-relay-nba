@@ -15,9 +15,9 @@ No drift on any of the cited counts/lines — proceeded as specified.
 **Real gap found and corrected, not silently copied**: the doc's own TASK 2
 sample `fetch()` call omits an auth header. Read the actual endpoint body
 (`src/index.js:11110-11123`) and found it requires
-`X-FIELD-Relay: field-relay-cron-2026` — without it, every recompute call
+`X-FIELD-Relay: <RELAY_SHARED_SECRET redacted 2026-12-29 — see docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md>` — without it, every recompute call
 would 401. Confirmed this exact static header value is the established,
-widely-used convention across this repo (`grep -rn "field-relay-cron-2026"`
+widely-used convention across this repo (`grep -rn "<RELAY_SHARED_SECRET redacted 2026-12-29 — see docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md>"`
 — a dozen+ hits across `src/index.js`, `src/analytics-engine.js`, and other
 GitHub Actions scripts like `.github/scripts/odds-backfill.js`), so it is
 not a genuinely sensitive credential needing new secret plumbing — just a

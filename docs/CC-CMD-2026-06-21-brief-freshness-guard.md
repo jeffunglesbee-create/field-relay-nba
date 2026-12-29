@@ -32,7 +32,7 @@ rain_risk_appeared). No composite interest level. RUWT compliant.
 # 1. Verify change_log table exists and has entries
 curl -s https://field-relay-nba.jeffunglesbee.workers.dev/d1/execute \
   -X POST -H "Content-Type: application/json" \
-  -H "X-FIELD-Relay: field-relay-cron-2026" \
+  -H "X-FIELD-Relay: <RELAY_SHARED_SECRET redacted 2026-12-29 — see docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md>" \
   -d '{"sql":"SELECT COUNT(*) as n FROM change_log"}' 2>/dev/null
 
 # 2. Check current sync-reconciler.js exports
@@ -51,7 +51,7 @@ grep "getRecentChanges" src/index.js | head -5
 # (must match brief game_id format for cross-reference)
 curl -s https://field-relay-nba.jeffunglesbee.workers.dev/d1/execute \
   -X POST -H "Content-Type: application/json" \
-  -H "X-FIELD-Relay: field-relay-cron-2026" \
+  -H "X-FIELD-Relay: <RELAY_SHARED_SECRET redacted 2026-12-29 — see docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md>" \
   -d '{"sql":"SELECT game_id, source, field FROM change_log ORDER BY ts DESC LIMIT 5"}' 2>/dev/null
 ```
 
@@ -211,7 +211,7 @@ curl -s https://field-relay-nba.jeffunglesbee.workers.dev/health | grep "RELAY O
 
 # Test the freshness endpoint (use today's date)
 curl -s "https://field-relay-nba.jeffunglesbee.workers.dev/freshness/$(date -u +%Y-%m-%d)" \
-  -H "X-FIELD-Relay: field-relay-cron-2026" 2>/dev/null | head -c 500
+  -H "X-FIELD-Relay: <RELAY_SHARED_SECRET redacted 2026-12-29 — see docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md>" 2>/dev/null | head -c 500
 ```
 
 ## SCOPE BOUNDARY (Rule 69 — TOUCH-ONLY-A)

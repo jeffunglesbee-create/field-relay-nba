@@ -4,7 +4,7 @@
 **Repo:** field-relay-nba (callers in jubilant-bassoon and field-laboratory)
 **Branch:** main — commit directly, do not create a feature branch or PR
 **Type:** B (security / data integrity) — an unauthenticated write route
-**Status:** **RULED 2026-10-18 — option 1, gate it. BLOCKED on rotation.** Not built; the ruling and its forced ordering are below.
+**Status:** **RULED 2026-10-18 — option 1, gate it. Unblocked 2026-12-29: rotated, and the prose is redacted.** Not built; the ruling and its forced ordering are below.
 
 ## What was measured
 

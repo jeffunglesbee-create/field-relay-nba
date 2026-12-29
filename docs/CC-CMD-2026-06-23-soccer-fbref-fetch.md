@@ -31,7 +31,7 @@ Same for epl.json, laliga.json, seriea.json, bundesliga.json, ligue1.json.
 Add `POST /soccer/fbref/fetch` to the relay Worker. CF edge IPs are not
 blocked by FBref. The Worker fetches FBref HTML server-side, parses squad
 stats, and writes to R2. Replace GitHub Actions scraping with a relay cron
-trigger using the same `X-FIELD-Relay: field-relay-cron-2026` auth pattern
+trigger using the same `X-FIELD-Relay: <RELAY_SHARED_SECRET redacted 2026-12-29 — see docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md>` auth pattern
 as `/fixtures/fetch`.
 
 ---
@@ -39,7 +39,7 @@ as `/fixtures/fetch`.
 ## Task 1: Add `POST /soccer/fbref/fetch` to `src/index.js`
 
 ### Auth and binding requirements
-- Auth: `X-FIELD-Relay: field-relay-cron-2026` header (same as `/fixtures/fetch`)
+- Auth: `X-FIELD-Relay: <RELAY_SHARED_SECRET redacted 2026-12-29 — see docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md>` header (same as `/fixtures/fetch`)
 - Bindings needed: `env.FIELD_DATA` (R2 bucket for writing)
 - No new bindings required — `FIELD_DATA` is already bound
 
@@ -171,7 +171,7 @@ Same auth boilerplate:
 ```js
 if (pathname === '/soccer/fbref/fetch' && request.method === 'POST') {
     const authHeader = request.headers.get('X-FIELD-Relay');
-    if (authHeader !== 'field-relay-cron-2026')
+    if (authHeader !== '<RELAY_SHARED_SECRET redacted 2026-12-29 — see docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md>')
         return new Response('unauthorized', { status: 401, headers: CORS });
     if (!env.FIELD_DATA)
         return new Response(JSON.stringify({ ok: false, error: 'FIELD_DATA R2 not bound' }),
@@ -207,7 +207,7 @@ jobs:
       - name: Trigger relay FBref fetch
         run: |
           RESULT=$(curl -s -f -X POST \
-            -H "X-FIELD-Relay: field-relay-cron-2026" \
+            -H "X-FIELD-Relay: <RELAY_SHARED_SECRET redacted 2026-12-29 — see docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md>" \
             -H "Content-Type: application/json" \
             -d '{"leagues":["wc2026","epl","mls","laliga","seriea","bundesliga","ligue1"]}' \
             https://field-relay-nba.jeffunglesbee.workers.dev/soccer/fbref/fetch)
@@ -244,7 +244,7 @@ jobs:
       - name: Trigger relay FBref fetch (MLS)
         run: |
           curl -s -f -X POST \
-            -H "X-FIELD-Relay: field-relay-cron-2026" \
+            -H "X-FIELD-Relay: <RELAY_SHARED_SECRET redacted 2026-12-29 — see docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md>" \
             -H "Content-Type: application/json" \
             -d '{"leagues":["mls"]}' \
             https://field-relay-nba.jeffunglesbee.workers.dev/soccer/fbref/fetch
@@ -257,7 +257,7 @@ jobs:
 ```bash
 # 1. Test the endpoint (run after relay deploys)
 curl -s -X POST \
-  -H "X-FIELD-Relay: field-relay-cron-2026" \
+  -H "X-FIELD-Relay: <RELAY_SHARED_SECRET redacted 2026-12-29 — see docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md>" \
   -H "Content-Type: application/json" \
   -d '{"leagues":["wc2026"]}' \
   https://field-relay-nba.jeffunglesbee.workers.dev/soccer/fbref/fetch
