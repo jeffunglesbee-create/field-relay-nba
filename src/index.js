@@ -15,6 +15,7 @@ import { buildGameLine, buildGameLineParts, computeLiveGameHash } from './game-l
 import { shotFiguresLine, scoreboardSides, summarySides, nhlSides, ESPN_SOCCER_SHOT_FIELDS } from './shot-figures.js';
 import { restoreStoredRecap } from './stored-recap.js';
 import { appPostRefusal, APP_SOURCE } from './app-brief.js';
+import { preGameHash, restoreStoredPreGame, stateHashOf } from './stored-pre-game.js';
 import { writeFigureWindowRecord, readFigureWindowRecords } from './figure-window.js';
 import { writePromptRecord, readPromptRecords } from './prompt-record.js';
 import { writeLiveCheckRecord, readLiveCheckRecords } from './live-refusal.js';
@@ -10232,7 +10233,8 @@ async function handleJournalismCycle(env, opts = {}) {
             if (existingGame) {
               try {
                 const eg = JSON.parse(existingGame);
-                if (eg.contextHash === gameHash) _unchangedGame = true;
+                // A pre-game copy's hash also holds its facts (src/stored-pre-game.js); while the copy is on the card only the state part is compared.
+                if (stateHashOf(eg.contextHash) === gameHash) _unchangedGame = true;
               } catch (e) { console.error("[GAME-BRIEF-ENQUEUE] cached game-hash parse failed:", e.message); }
             }
 
@@ -10458,13 +10460,26 @@ async function handleJournalismCycle(env, opts = {}) {
               'Write only from data above. No invented stats.',
             ].filter(Boolean).join('\n');
 
+            // Owner, 2026-12-29: a game that has not started is written again only when the writer would be given other facts than the
+            // stored text was written from; with the same facts that text goes back on the card (src/stored-pre-game.js). A game in
+            // play or over keeps the state hash, as it was.
+            let jobHash = gameHash;
+            if (comp.status?.type?.state === 'pre') {
+              jobHash = await preGameHash(gameHash, gamePrompt, comp.odds?.[0]?.provider?.name);
+              if (await restoreStoredPreGame(env, {
+                briefId: `game_live_${String(label).toLowerCase()}_${eventId}`,
+                kvKey: `brief:game:${eventId}`,
+                gameHash: jobHash, sport: label, home: homeName, away: awayName,
+              })) continue;
+            }
+
             const jobId = crypto.randomUUID();
             await env.JOURNALISM_QUEUE.send({
               type:       'game-brief',
               promptSite: 'cron-game',
               jobId,
               eventId,
-              gameHash,
+              gameHash:   jobHash,
               sport:      label,
               home:       homeName,
               away:       awayName,

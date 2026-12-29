@@ -1648,6 +1648,15 @@ the two teams and the score; a row without that mark is kept whatever it holds. 
 their finished recap under an older row id (`WC_RECAP_UNDER_OLDER_ID` in `src/index.js`); the writer puts that row back too.
 It looks under no other row id.
 
+**A game that has not started is written again only when the writer would be given other facts (2026-12-29, approved by the
+owner; `src/stored-pre-game.js`).** For a game whose ESPN state is `pre`, the cron's per-game `contextHash` is the state hash,
+then `|f:`, then 16 hex digits of a SHA-256 of the whole prompt, with the odds provider's name reduced to lower-case letters and
+digits first ("Draft Kings" is "DraftKings"). Where the cron would ask for the brief again (the stored value has expired, or the
+state hash has changed) and the `briefs` row `game_live_{sport}_{eventId}` holds that same `contextHash`, the row's text is put
+back with `cycleId: null`, `isFinal: false` and `generatedAt` = when the row's text was written, which can be more than an hour
+ago (`Cache-Control` is then `max-age=0`). A different hash, no row, or a failed read asks for the brief as before. A game in play or over keeps the state
+hash alone. The state part of a `contextHash` is what stands before `|f:`.
+
 
 ---
 
