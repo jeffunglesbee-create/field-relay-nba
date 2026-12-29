@@ -2,7 +2,7 @@
 
 ## SESSION CLOSE-OUT — 2026-12-29 (owner, 2026-12-28: "backfills only, last in priority") — the GIO editorial block is wired at the two backfills, deployed, and probed live on 6 of 6 real finals
 
-**HEAD:** `5586a1af` → `a63ffc95` · **Branch:** main (wiring `604b331b`, manifest `a063a80f`; `deploy.yml` run 52414244168 green, `verify` green; the first sweep of the wiring found two stale-manifest failures and they are fixed)
+**HEAD:** `5586a1af` → `f5464754` · **Branch:** main (wiring `604b331b`, manifest `a063a80f`, Voice line `1940fc2b`, pragma fix `aa633f00`; `deploy.yml` run 52414244168 green for the wiring and run 52453416040 green for the Voice line, `verify` green in both; the first sweep of the wiring found two stale-manifest failures and they are fixed)
 
 **Session doc:** outbox/cc-session-2026-12-28-gio-editorial-wiring.md
 
