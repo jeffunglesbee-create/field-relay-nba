@@ -2370,6 +2370,254 @@ export function crossWindowComparisons(text) {
   return out;
 }
 
+// ── 2d-score: which hyphenated pairs are claims about THIS game's final score ─
+// CC-CMD-2026-06-24-layer-2d-score.md, "DESIGN CHANGE 2026-12-29".
+//
+// The layer used to treat every `N-N` in a draft as a contradiction unless it
+// equalled the final, so a W-L record ("improved to 8-6"), a quarter score, a
+// series lead, a penalty shootout, an aggregate, a stat line or a prior game's
+// score all fired a retry, and a three-digit final ("113-92") could not be
+// seen at all (`\d{1,2}`). Re-run over the 5,602 stored post-game briefs that
+// join to a final score, the old rule fires on 46.1% and this one on 0.25%
+// (outbox/score-claims-replay-2026-12-29.out: stored text, not production
+// firing, which nothing records).
+//
+// A pair is a final-score claim when (1) it is not one of the NAMED non-final
+// shapes below and (2) a result word sits within SCORE_WINDOW words of it in
+// the same sentence. Both halves were derived from those briefs, not guessed:
+// the result vocabulary from the words that sit beside a brief's own final
+// score, each exemption from a class of non-final pair the same data showed
+// (the replay prints how many pairs each one keeps out, and how many of the
+// game's own scores it costs). The rule reads the SHAPE of a sentence, not its
+// meaning; what it still gets wrong is listed in the CC-CMD. A pair it flags is
+// a sentence that is CUT when the retry has not removed it (cutScoreContradictions,
+// the last step of runQualityChain; owner, 2026-12-29: "We want correct scores;
+// however it gets done"), so a pair it misreads costs one true sentence: 14 of
+// 16,765 stored sentences in the replay.
+export const SCORE_WINDOW = 4;
+
+// word -> the word that must follow it, or null when the word stands alone.
+// "closed" alone is "closed as a -156 favorite"; "closed out" is a result.
+export const SCORE_RESULT_WORDS = (() => {
+  const m = new Map();
+  for (const w of (
+    'victory victories win wins won winning beat beats beating defeat defeated defeating defeats ' +
+    'loss losses lost lose loses losing draw drew drawn drawing upset rout routs routed routing blowout shutout ' +
+    'edged edging dominated dismantled dismantling overwhelmed overwhelming outlasted result scoreline thriller ' +
+    'statement drubbing demolition demolished slugfest affair runaway clinic display laugher thumping massacre ' +
+    'finish triumph comeback past fell topped downed nipped handled blanked escaped survived cruised rolled ' +
+    'toppled toppling hammered thrashed eliminated blanking blanks dispatching dispatched dispatches masterclass romp exit ' +
+    'outlasting stunned throttled thrashing shocker dominating handed settled'   // the last eight: each read pairs of its own game and flagged none of 6,359 others
+  ).split(' ')) m.set(w, null);
+  m.set('closed', 'out'); m.set('closing', 'out'); m.set('held', 'off'); m.set('holding', 'off');
+  m.set('shut', 'out'); m.set('shuts', 'out'); m.set('shutting', 'out'); m.set('full', 'time');   // "shut out", "Liverpool 0-0 Leeds | Full Time"
+  return m;
+})();
+// A result noun right after the pair ("a 4-1 Brewers victory") makes it a score
+// even when the same words could also read as a record.
+export const SCORE_RESULT_NOUNS = new Set(
+  ('victory win loss defeat draw tie triumph thriller statement drubbing demolition slugfest affair ' +
+   'runaway clinic display laugher thumping massacre finish result comeback rout blowout shutout').split(' '));
+
+const SCORE_ABBREV = new Set(['st', 'mt', 'ft', 'jr', 'sr', 'dr', 'no', 'vs', 'v', 'u.s', 'u.k', 'a.m', 'p.m', 'd.c', 'l.a', 'n.y', 'n.j', 'inc', 'co']);
+export function scoreSentenceSpans(text) {
+  const spans = [];
+  let start = 0, m;
+  // a stop (closing quotes, brackets and markdown stars may follow it: `loss.)` `105-95.**`) then a capital, a digit, an opening quote or a markdown
+  // star; or a line break, which ends a sentence whatever came before it, so a header line ("Rockets @ Bulls · Final · 107-115") is a sentence of
+  // its own and a cut of it takes nothing else
+  const re = /(?:([.!?])(["”’)\]*_]*)\s+(?=[A-Z0-9“"'‘*])|\n\s*)/g;
+  while ((m = re.exec(text))) {
+    // the letters and dots just before the boundary, at most 12 of them (the longest abbreviation is 4): a bounded walk, not a regex that rescans the whole prefix
+    let k = m.index; while (k > 0 && m.index - k < 12 && /[A-Za-z.]/.test(text[k - 1])) k--;
+    const prev = text.slice(k, m.index);
+    if (m[1] === '.' && prev && (SCORE_ABBREV.has(prev.toLowerCase()) || /^[A-Z](?:\.[A-Z])*$/.test(prev))) continue;   // an abbreviation, or capital letters each followed by a dot (an initial: "Aaron J. Smith", "C.J. McCollum")
+    spans.push({ s: start, e: m[1] ? m.index + 1 + m[2].length : m.index });
+    start = m.index + m[0].length;
+  }
+  spans.push({ s: start, e: text.length });
+  return spans;
+}
+const scoreWords = (s) => [...s.matchAll(/[A-Za-z][A-Za-z'’]*/g)].map(m => ({ w: m[0].toLowerCase(), i: m.index }));
+
+// Each entry says what a pair is INSTEAD of this game's final score, tested in
+// this order. c = { before, after, nb, na, noun, l, r }: the text up to SCORE_LOOK
+// characters either side of the pair, nb(n)/na(n) = the n words before/after it
+// (nearest last/first), noun = a result noun follows ("a 4-1 victory"), l/r = the
+// pair's two numbers. `ex` is the name a check reports.
+// "lead", "trailing", "up", "down" in the two words before a pair make it a running score; "took down Orlando 105-95" and "shut down Orlando 105-95" do not.
+const SCORE_RUN_CUE = /^(?:lead|leads|led|leading|trail|trails|trailing|ahead|behind|up|down|deficit)$/;
+const SCORE_PHRASAL = /^(?:took|take|takes|shut|knocked|brought|gunned|ran|put|got|cut|wore|wrapped|tied)$/;
+const scoreRunningCue = (c) => { const w = c.nb(3); for (let i = Math.max(0, w.length - 2); i < w.length; i++) if (SCORE_RUN_CUE.test(w[i]) && !(/^(?:up|down)$/.test(w[i]) && SCORE_PHRASAL.test(w[i - 1] || ''))) return true; return false; };
+// a pair beside any of these in its sentence is a score of a part of the game, not of the game ("outscored X 31-19 in the fourth quarter")
+const SCORE_PART_CUE = /\b(?:quarters?|halves|half|periods?|frames?|innings?|minutes|series|legs?|overtime|Q[1-4]|[12]H)\b/i;
+const SCORE_ROUND = /^(?:finals|semifinals?|quarterfinals?|round|nlds|alds|nlcs|alcs)$/;
+const SCORE_Q_CUE = /\b(?:Q[1-4]|[12]Q|[12]H|[1-4]H)\b(?!\s+Stadium)/i;   // "Q2 Stadium" is Austin's ground
+
+// a quarter or half marker within 16 characters after the pair (the venue's name is read past that, so "Q2 Stadium" is not one)
+const scoreQAfter = (after) => { const m = SCORE_Q_CUE.exec(after.slice(0, 60)); return !!m && m.index <= 16; };
+
+const SCORE_WHOLE_GAME = /^\s+(?:in|after|through|over|across)\s+(?:(?:the\s+)?(?:extra|all|both|four|entire|full)\s|(?:\d+|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\s+(?:\w+\s+)?(?:innings?|periods?|frames?|quarters?|halves)\b)/i;
+const SCORE_NON_FINAL = [
+  ['three-part',      c => /^[-–]\d/.test(c.after) || /\d[-–]$/.test(c.before)],                    // 4-1-0 records, 2026-12-27, 1-800-
+  ['parenthesised',   c => /\(\s*$/.test(c.before)],                                          // Wheeler (14-5, 3.00 ERA), Seattle (48-49)
+  ['season-after',    c => /^\s+(?:season|campaign)(?![\w-])/i.test(c.after)],                       // a 12-20 season loss
+  ['record-after',    c => !c.noun && /^\s+(?:record|overall|mark|slate|start|starts|(?:home|road|away)\s+(?:record|mark|slate)|in the (?:league|conference|division|standings)|teams?|squad|side)(?![\w-])/i.test(c.after)],
+  ['record-after-weak', c => !c.noun && /^\s+(?:this season|on the road|at home|on the year|on the season|away)\b/i.test(c.after) && !c.nb(3).some(w => SCORE_RESULT_WORDS.has(w))],
+  ['team-record',     c => !c.noun && /\b(?:the|their|its|over|against|vs\.?|versus|and|with|by|from|past|beat|beating|defeat|defeating|downed|topping)\s+$/i.test(c.before) && /^\s+(?:[A-Z][A-Za-z]|\d{2}ers\b)/.test(c.after) && !/^\s+(?:In|On|At|To|And|But|As|By|For|With|From|Over|After|Before|While|Against|Tonight|Today|Saturday|Sunday|Monday|Tuesday|Wednesday|Thursday|Friday)\b/.test(c.after)],   // the 7-9 Jets, over 10-25 Tempo, the 1-3 76ers
+  ['record-before',   c => !c.noun && (/\b(?:improv(?:ed|ing)|mov(?:ed|ing)|fell|falling|dropp?(?:ed|ing)|slipp?(?:ed|ing)|rose|climb(?:ed|ing)|reach(?:ed|es)|even(?:ed|s)|sits?|sitting|stands?|advanc(?:ed|ing))\s+(?:their\s+record\s+)?to\s+(?:an?\s+)?$/i.test(c.before) || /\brecord\s+(?:of|at|to)\s+(?:an?\s+)?$/i.test(c.before) || /\b(?:season|campaign)\s+(?:at\s+)?$/i.test(c.before) || /\b(?:now|started|starting)\s+$/i.test(c.before) || /\bto\s+(?:finish|end)\s+(?:the\s+(?:year|season)\s+)?(?:at\s+|with\s+(?:an?\s+)?)?$/i.test(c.before))],
+  ['record-to',       c => !c.noun && /\bto\s+$/i.test(c.before) && !SCORE_RESULT_WORDS.has(c.nb(2)[0])],                            // moving Seattle to 48-49
+  ['penalties/aggregate', c => c.na(4).some(w => /^(?:aggregate|agg)$/.test(w)) || c.nb(3).some(w => /^(?:aggregate|agg)$/.test(w)) || /\bover\s+(?:the\s+)?(?:two|both)\s+legs?\b/i.test(c.after)
+    || (!/^\s+(?:draw|tie|stalemate|deadlock)\b/i.test(c.after) && (/^\s+(?:(?:in|on|after|via|by)\s+)?(?:the\s+|a\s+|this\s+|[A-Za-z]+[’']s\s+)?penalt(?:y|ies)\b/i.test(c.after) || /\b(?:penalt(?:y|ies)\s+(?:shoot-?out\s+)?|shoot-?out\s+)(?:score\s+)?(?:of\s+|was\s+|:\s*)?$/i.test(c.before)))],   // 5-3 on penalties, a 4-2 penalty shootout victory; not "3-2 in a shootout", "12 penalties", "a 3-3 draw"
+  ['series',          c => c.nb(2).includes('series') || (c.na(3).includes('series') && !scoreResultWordNear(c.nb(3))) || /^\s+Game\s+\d/i.test(c.after) || (/Game\s+\d\s*\w*\s*$/i.test(c.before.slice(-14)) && !c.noun && !scoreResultWordNear(c.nb(3))) || (!c.noun && c.nb(3).some(w => SCORE_ROUND.test(w)))],
+  // not a part of the game: the whole of it ("across the four quarters"), a long one ("in 11 innings", "in extra innings", an extra-inning 7-6 victory) or a streak ("its third straight 105-99 win")
+  ['period',          c => !SCORE_WHOLE_GAME.test(c.after) && !/\bextra[-\s]innings?\s+$/i.test(c.before) && !/\b(?:straight|consecutive)\s+$/i.test(c.before) && (/^\s+(?:in|during|over|across|through)\s+(?:the\s+)?(?:\w+\s+){0,2}(?:quarters?|halves|half|periods?|innings?|frames?)\b/i.test(c.after) || SCORE_Q_CUE.test(c.before.slice(-10)) || scoreQAfter(c.after) || c.nb(2).some(w => /^(?:first|second|third|fourth|1st|2nd|3rd|4th|quarter|half|period|inning|innings|halftime)$/.test(w)) || c.na(2).some(w => /^(?:quarter|half|period|inning|innings|halftime)$/.test(w)) || (c.nb(3).some(w => /^(?:quarter|half|period)$/.test(w)) && !scoreResultWordNear(c.nb(2))))],
+  // a noun ("a 7-6 lead"), not the verb ("and lead the Premier League")
+  ['lead/run-after',  c => { const w = c.na(2).find(w => /^(?:lead|leads|deficit|run|runs|burst|spurt|stretch|surge|streak|advantage)$/.test(w)); return !!w && !(/^leads?$/.test(w) && /\bleads?\s+(?:the|their|his|its|a|an|them|us|him|her)\b/i.test(c.after.slice(0, 50))); }],
+  ['running',         c => !c.noun && (scoreRunningCue(c) || /^[^.]{0,70}\bwith\s+\d+(?::\d\d)?\s+(?:minutes?\s+)?(?:remaining|left)/i.test(c.after) || /^\s+(?:tie|tied)\b[^.]{0,30}\b(?:final minutes|late|fourth)/i.test(c.after) || /\b(?:breaking|broke|break|snapping|snapped|erasing|erased)\s+(?:an?\s+)?$/i.test(c.before))],
+  ['deficit',         c => /\b(?:overcom(?:e|es|ing)|overcame|erasing|erased|erases|(?:rall(?:y|ies|ied|ying)|recover(?:s|ed|ing)?|came\s+back|comes\s+back|coming\s+back|fought\s+back|fighting\s+back)\s+from)\s+(?:an?\s+|the\s+)?$/i.test(c.before)],   // overcoming a 0-1 scoreline, rallied from a 3-0 hole
+  ['comparison',      c => c.nb(2).some(w => /^(?:outrebound\w*|outshot|outshoot\w*|outhit\w*|outpac\w+|outgain\w*)$/.test(w)) || (c.nb(2).some(w => /^outscor\w+$/.test(w)) && SCORE_PART_CUE.test(c.before + ' ' + c.after))],   // outrebounded X 56-42; outscored X 31-19 in the fourth quarter ("outscored X 105-95" with no part named is a result)
+  ['date',            c => /\b(?:on|since|until|through|dated|from|by)\s+$/i.test(c.before) && c.l <= 12 && c.r <= 31],      // victory on 12-27
+  ['statline',        c => (/(?:\b(?:finish(?:ed|ing)?|went|going|goes|recorded|hit|hitting|batting|batted|added|contributed|with|a|an)|[A-Za-z][’']s)\s+$/i.test(c.before) && /^\s+(?:night|performance|effort|outing|day|era|hr|rbi|rbis|ba|from)\b/i.test(c.after)) || (/^\s/.test(c.after) && /^(?:(?:tonight|today)\s*)?[.,]?$/.test(c.after.trim()) && /\b(?:finished|went)\s+$/i.test(c.before) && !c.nb(4).some(w => SCORE_RESULT_WORDS.has(w)))
+    || (/\b(?:finish(?:ed|ing)?|went|going)\s+$/i.test(c.before) && /^\s+with\s+(?:an?|\d+|two|three)\s+(?:(?:solo|two-run|three-run|grand\s+slam)\s+)?(?:home\s*runs?|homers?|RBIs?|hits?|doubles?|triples?|singles?|walks?|strikeouts?|steals?)\b/i.test(c.after))],   // finishing 2-3 with a solo home run
+];
+
+export const SCORE_NON_FINAL_NAMES = SCORE_NON_FINAL.map(([ex]) => ex);
+
+const SCORE_OBJECT_PRONOUNS = new Set(['them', 'him', 'her', 'it', 'us', 'me', 'you']);   // "shut them out", "held it off"
+function scoreResultWordNear(side) {
+  for (let k = 0; k < side.length; k++) {
+    if (!SCORE_RESULT_WORDS.has(side[k])) continue;
+    const need = SCORE_RESULT_WORDS.get(side[k]);
+    if (need === null || side[k + 1] === need || (SCORE_OBJECT_PRONOUNS.has(side[k + 1]) && side[k + 2] === need)) return side[k];
+  }
+  return null;
+}
+
+// A score line that opens its own line: "Colchester 2–1 Port Vale | EFL League Two", "Liverpool 0–0 Leeds | Full Time". Up to four capitalised words, the pair,
+// up to four more, then a bar, a middle dot or the end of the line. It is a headline, and says no result word.
+const SCORE_TEAM_WORD = String.raw`(?:(?:\p{Lu}|\d)[\p{L}\d.'’&/:-]*|&|de|la|le|del|der|van|von|di|da|of|the|and)`;
+const SCORE_TEAM_HEAD = new RegExp(String.raw`^(?:(?:\p{Lu}|\d)[\p{L}\d.'’&/:-]*\s+)(?:${SCORE_TEAM_WORD}\s+){0,4}$`, 'u');
+const SCORE_TEAM_TAIL = new RegExp(String.raw`^\s+(?:${SCORE_TEAM_WORD}\s*){1,5}(?:[|·]|$)`, 'u');
+function scoreboardLine(text, lo, hi, at, len) {
+  if (at - lo > 60) return false;
+  return SCORE_TEAM_HEAD.test(text.slice(lo, at)) && SCORE_TEAM_TAIL.test(text.slice(at + len, Math.min(hi, at + len + 60)))
+    && (hi - (at + len) <= 60 || /[|·]/.test(text.slice(at + len, Math.min(hi, at + len + 60))));
+}
+
+// "beat the Los Angeles Lakers 105-99": a result word before a run of up to four capitalised words (a team's name) that ends at the pair is
+// beside the pair however long the name is. Only a plain result word counts here, not one that needs a second word ("closed out").
+function scoreTeamRunHit(before) {
+  const m = /([A-Za-z’']+)\s+(?:the\s+)?(?:[A-Z][A-Za-z.’'&-]*\s+){1,4}$/.exec(before.slice(-90));
+  if (!m) return null;
+  const w = m[1].toLowerCase();
+  return SCORE_RESULT_WORDS.has(w) && SCORE_RESULT_WORDS.get(w) === null ? w : null;
+}
+
+// One pair, in its sentence. Returns { ex } when the pair is a named non-final
+// shape, otherwise { claim, hit } where hit is the result word that made it one.
+export function classifyScorePair(sentence, at, len, nums = {}) {
+  return classifyScoreAt(sentence, 0, sentence.length, at, len, nums);
+}
+// The pair at [at, at+len) of `text`, in the sentence text[lo, hi). Only SCORE_LOOK characters either side are read, so the cost of one pair does not grow
+// with the length of its sentence (a pair-dense 200 KB text took 39 s when every pair re-read its whole sentence).
+const SCORE_LOOK = 160;
+function classifyScoreAt(text, lo, hi, at, len, nums = {}) {
+  const before = text.slice(Math.max(lo, at - SCORE_LOOK), at);
+  const after = text.slice(at + len, Math.min(hi, at + len + SCORE_LOOK));
+  const bw = scoreWords(before).map(x => x.w);
+  const aw = scoreWords(after).map(x => x.w);
+  const c = {
+    before, after,
+    nb: n => bw.slice(-n), na: n => aw.slice(0, n),
+    l: nums.l, r: nums.r,
+    // a result noun right after the pair ("a 4-1 victory") or one word later ("a 4-1 Brewers victory"); "the 7-9 Jets defeat the 8-8 Patriots" is a verb, so a determiner after it cancels
+    noun: SCORE_RESULT_NOUNS.has(aw[0]) || (aw.length > 1 && SCORE_RESULT_NOUNS.has(aw[1]) && /^\s+[A-Za-z’']+\s/.test(after)
+      && !/^\s+[A-Za-z’']+\s+[A-Za-z’']+\s+(?:the|a|an|their|its|his|her)\b/i.test(after)),
+  };
+  for (const [ex, test] of SCORE_NON_FINAL) if (test(c)) return { ex };
+  const hit = scoreResultWordNear(bw.slice(-SCORE_WINDOW)) || scoreResultWordNear(aw.slice(0, SCORE_WINDOW)) || scoreTeamRunHit(before)
+    // "final" only counts beside the pair itself ("Final · 7-3", "a 3-2 final"), not "the final minutes"
+    || (bw[bw.length - 1] === 'final' || aw[0] === 'final' ? 'final' : null)
+    || (scoreboardLine(text, lo, hi, at, len) ? 'scoreboard' : null);
+  return { claim: !!hit, hit };
+}
+
+// A side of a pair is a score when it is a bare "0" or does not start with "0".
+// "06" and "05" are the halves of a date ("06-24", "12-05"); "0" is a side that
+// scored nothing ("2-0", "0-0"). The layer's original filter dropped every token
+// starting with "0", so a wrong shutout score was never flagged; the owner's
+// order of 2026-12-29 ("We want correct scores however it gets done") ended that.
+export const scoreTokenOk = (t) => t === '0' || !t.startsWith('0');
+
+// The game's final score as two digit strings, or null when the game does not carry a usable one. A side counts when it is a whole number of
+// at most three digits, given as a number or as a numeric string; null, undefined, NaN, "" and "n/a" do not ("Bucks null-null Magic" went into a
+// retry prompt when the gate was only `!== undefined`).
+const scoreSide = (v) => {
+  if (typeof v === 'number') return Number.isInteger(v) && v >= 0 && v <= 999 ? String(v) : null;
+  if (typeof v === 'string' && /^\s*\d{1,3}\s*$/.test(v)) return String(Number(v));
+  return null;
+};
+export function scoreOfGame(game) {
+  const hs = scoreSide(game?.homeScore), as_ = scoreSide(game?.awayScore);
+  return hs !== null && as_ !== null ? { hs, as: as_ } : null;
+}
+
+// The pairs in `text` that claim a final score different from game's, each with the sentence that carries it: { pair: "a-b" (en-dashes
+// normalised), at, i, s, e } where i is the sentence's index in scoreSentenceSpans(text) and [s, e) its span. In text order.
+export function scoreContradictionSpans(text, game) {
+  const own = scoreOfGame(game);
+  if (!own) return [];
+  const { hs, as: as_ } = own;
+  const spans = scoreSentenceSpans(text);
+  const out = [];
+  let si = 0;   // pairs come in text order and the spans are in text order: one pointer, not a search per pair
+  for (const m of text.matchAll(/\b(\d{1,3})[–-](\d{1,3})\b/g)) {
+    const l = m[1], r = m[2];
+    if (!scoreTokenOk(l) || !scoreTokenOk(r)) continue;
+    if ((l === hs && r === as_) || (l === as_ && r === hs)) continue;
+    while (si < spans.length - 1 && m.index >= spans[si].e) si++;
+    const sp = spans[si];
+    const v = classifyScoreAt(text, sp.s, sp.e, m.index, m[0].length, { l: +l, r: +r });
+    if (v.claim) out.push({ pair: `${l}-${r}`, at: m.index, i: si, s: sp.s, e: sp.e });
+  }
+  return out;
+}
+
+// The pairs alone, as "a-b" strings, in text order.
+export function scoreContradictions(text, game) {
+  return scoreContradictionSpans(text, game).map(x => x.pair);
+}
+
+// `text` with every sentence that still claims a wrong final score cut out (owner, 2026-12-29: "We want correct scores; however it gets done").
+// A cut sentence is missing, never false: replacing its digits with the real score would turn a sentence that names the wrong winner, or a
+// pair the rule misread, into a false statement. Returns { text, cut: [{ pair, sentence }], refused }; `refused` is true, and `text` is
+// the input unchanged, when what is left would be shorter than SCORE_CUT_FLOOR (the floor a retry must clear to be used at all).
+export const SCORE_CUT_FLOOR = 30;
+export function cutScoreContradictions(full, game) {
+  if (typeof full !== 'string') return { text: full, cut: [], refused: false };
+  // an echoed header ("FIELD GAME BRIEF ...", the model copying the prompt) is kept as it is and does not count towards the floor
+  const body = stripEchoedHeader(full), head = full.slice(0, full.length - body.length);
+  const text = body;
+  const hits = scoreContradictionSpans(text, game);
+  if (!hits.length) return { text: full, cut: [], refused: false };
+  const spans = scoreSentenceSpans(text);
+  const drop = new Set(hits.map(h => h.i));
+  // Between two kept sentences with cut ones between them, the gap that stays is the one with the most line breaks (a paragraph break survives a cut
+  // inside the paragraph), the earliest on a tie.
+  const lines = (g) => (g.match(/\n/g) || []).length;
+  let out = '', gap = null;
+  for (let i = 0; i < spans.length; i++) {
+    if (i > 0) { const g = text.slice(spans[i - 1].e, spans[i].s); if (gap === null || lines(g) > lines(gap)) gap = g; }
+    if (drop.has(i)) continue;
+    out += (out ? gap : '') + text.slice(spans[i].s, spans[i].e);
+    gap = null;
+  }
+  const cut = hits.map(h => ({ pair: h.pair, sentence: text.slice(h.s, h.e) }));
+  if (out.trim().length < SCORE_CUT_FLOOR) return { text: full, cut, refused: true };
+  return { text: head + out, cut, refused: false };
+}
+
 // ── Orchestrator: runs all 7 quality layers with up to 7 retry calls ────────
 // Returns { text, score, retries, layers_fired, ms }
 //
@@ -2484,24 +2732,19 @@ export async function runQualityChain(prompt, initialText, callProxy, opts = {})
   // 2d-score: score contradiction — verifies no score in the text contradicts
   // opts.game's known result. Distinct from 2d (which catches omissions):
   // 2d fires when a stat from the prompt is absent; 2d-score fires when a
-  // DIFFERENT score appears in the text. Both orientations (home-away and
-  // away-home) are valid. Requires opts.game with homeScore + awayScore.
+  // DIFFERENT final score is CLAIMED in the text (scoreContradictions: a pair
+  // beside a result word, never a record, quarter, series, shootout, aggregate,
+  // lead or stat line; one to three digits). Both orientations (home-away and
+  // away-home) are valid. Requires opts.game with both scores whole numbers of at
+  // most three digits (scoreOfGame: null, NaN, "" and "n/a" leave the layer off).
   // Active for any relay-scored brief where the game object is known
   // (WC queue consumer, MLB brief, Night Owl, Stakes Brief, J2 Series).
-  if (game?.homeScore !== undefined && game?.awayScore !== undefined
-      && retries < maxRetries) {
-    const hs = game.homeScore, as_ = game.awayScore;
-    const valid = new Set([
-      `${hs}-${as_}`, `${as_}-${hs}`,             // hyphen
-      `${hs}–${as_}`, `${as_}–${hs}`,   // en-dash
-    ]);
-    const scoreMatches = [...text.matchAll(/\b(\d{1,2})[–-](\d{1,2})\b/g)];
-    const contradictions = scoreMatches
-      .map(m => `${m[1]}-${m[2]}`)
-      // Exclude date-like patterns: real scores never have leading zeros (06-24
-      // is a date; 1-0 is a score). Filter before checking valid set.
-      .filter(s => !s.split('-')[0].startsWith('0') && !s.split('-')[1].startsWith('0'))
-      .filter(s => !valid.has(s) && !valid.has(s.split('-').reverse().join('-')));
+  // This is ONE rewrite and its text is not read again; the last step of the chain
+  // (2d-score-cut, below) cuts any sentence that still claims a wrong final.
+  const ownScore = scoreOfGame(game);
+  if (ownScore && retries < maxRetries) {
+    const hs = ownScore.hs, as_ = ownScore.as;
+    const contradictions = scoreContradictions(text, game);
     if (contradictions.length) {
       const correct = `${hs}-${as_}`;
       const retryPrompt = prompt +
@@ -2515,11 +2758,13 @@ export async function runQualityChain(prompt, initialText, callProxy, opts = {})
       }
     }
   }
-  // PROOF (Colombia 1-0 Congo DR brief, Jun 24 2026):
-  // Text contained "2-3 result". valid = {"1-0","0-1","1–0","0–1"}.
-  // "2-3" ∉ valid → contradiction fired → retry with SCORE CONTRADICTION.
-  // Without this layer: 2d passed (text had "1-0" in opening line),
-  // 258/300 score shipped with fabricated score mid-brief.
+  // PROOF (Colombia 1-0 Congo DR brief, Jun 24 2026): the text said "2-3 result"
+  // against a 1-0 final. 2d passed (the text held "1-0" in its opening line), so a
+  // 258/300 score shipped with a fabricated score mid-brief; this layer retries it
+  // (scripts/check-score-claims.mjs S1). 2026-12-29 (owner: "Build option 2. Design
+  // change approved"): a three-digit final can be seen (S2), and the records,
+  // quarter scores and series leads that fired the old rule on 46.1% of stored
+  // post-game briefs no longer do (S4, S5; the replay prints the rest).
 
   // 2e: cross-sport hallucination
   const cross = hasCrossSportHallucination(text);
@@ -2661,6 +2906,21 @@ export async function runQualityChain(prompt, initialText, callProxy, opts = {})
     }
   }
 
+  // 2d-score-cut (owner, 2026-12-29: "We want correct scores; however it gets done"): the retry above is one rewrite and its text is not
+  // read again, and the layers after it rewrite too, so a wrong final score can still be in `text` here (a stub proxy that answers the
+  // retry with the same "105-95" against a 113-92 final shipped it, layers_fired ["2d-score"]). This is the last change made to the text:
+  // every sentence that still claims a final score the game does not have is cut. It costs no proxy call, so it needs no retry slot.
+  // A sentence that is the whole brief is not cut (SCORE_CUT_FLOOR); `score_cut.refused` says so and the draft stays.
+  let score_cut = null;
+  if (scoreOfGame(game)) {
+    const cut = cutScoreContradictions(text, game);
+    if (cut.cut.length) {
+      score_cut = { cut: cut.cut, refused: cut.refused };
+      if (!cut.refused) { text = cut.text; layers_fired.push('2d-score-cut'); }
+      else layers_fired.push('2d-score-cut-refused');   // the brief is the one wrong sentence: it ships, and this says so
+    }
+  }
+
   const finalScore = await scoreProse(text, { sport, game, matchupNote });
   return {
     text,
@@ -2670,6 +2930,7 @@ export async function runQualityChain(prompt, initialText, callProxy, opts = {})
     ms: Date.now() - t0,
     ...(live_check ? { live_check } : {}),
     ...(final_check ? { final_check } : {}),
+    ...(score_cut ? { score_cut } : {}),
   };
 }
 

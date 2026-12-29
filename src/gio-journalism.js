@@ -798,8 +798,9 @@ export function assembleGioJournalism({ game: gameRow, peers: peerRows = [], pri
 // a stored brief (outbox/gio-editorial-real-backfill-2026-12-29.md): "left, yet, mixed in more gracefully". The clause wording is the pass-2 author's and is NOT
 // changed; this asks the writer to weave the angles in rather than quote them, and to keep FIELD's own vocabulary (the archive, the beat threads, the callbacks)
 // out of what a reader sees. It says "line", not "clause": a beat-thread sentence was copied too. It tells the writer to PARAPHRASE a prior brief and not to repeat
-// its score, because the quality chain's 2d-score layer (src/journalism-quality.js) retries any N-N that is not the current game's score, and a quoted prior brief
-// carries one. Held by scripts/check-gio-editorial-wiring.mjs row W8, size included: the editorial block's budget is 240 tokens and the assembler skips a block
+// its score, because the quality chain's 2d-score layer (src/journalism-quality.js) retries a pair that reads as a claim about the current game's final score and is
+// not that score (since 2026-12-29: a pair beside a result word, up to three digits a side; before that, any one- or two-digit N-N), and a quoted prior brief carries
+// one. The instruction stays: the narrower rule still flags a prior final written as "beat X 93-91". Held by scripts/check-gio-editorial-wiring.mjs row W8, size included: the editorial block's budget is 240 tokens and the assembler skips a block
 // over 360, and the largest of 2,219 real packets was 350 with this line in.
 const EDITORIAL_VOICE_LINE = 'Voice: weave these angles in your own words, keeping each claim\'s meaning. Never copy a line word for word or say "the archive", "beat thread" or "callback"; paraphrase a prior brief and never repeat its score.';
 
