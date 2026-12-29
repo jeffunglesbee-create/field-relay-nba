@@ -1044,6 +1044,12 @@ jobs:
         if: always()
         run: node scripts/check-request-log-redaction.mjs && node scripts/check-request-log-redaction.mjs --mutate
 
+      # Also in deploy.yml. It reads scripts/, so a push that touches only scripts/ has to run it here: on 2026-12-28 a new
+      # script tripped it at the next deploy, which stopped that deploy. It takes under a second.
+      - name: no aggregate launders an unknown into a number
+        if: always()
+        run: node scripts/check-aggregate-launders-unknowns.mjs --self-test && node scripts/check-aggregate-launders-unknowns.mjs
+
       # scripts/check-drama-identity.mjs: POST /archive/drama writes only the row it names (its id or its ESPN event id, exactly).
       # The route matched part of an id, so the app's schedule position `g3` named `nba-ecf-2026-g3`
       # (docs/CC-CMD-2026-07-06-drama-peak-immutability-guard.md, 2026-12-26). Offline, on a node:sqlite table.
