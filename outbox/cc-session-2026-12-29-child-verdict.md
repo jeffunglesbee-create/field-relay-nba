@@ -69,3 +69,15 @@ Running this check four times at once (a load test I ran because a timing margin
 ## 7. Carry-forwards
 
 None deferred without a record. The two things that remain open are not work I can do now and each has its unblock criterion: **(1) the cause of the hang**, unblocked by the next `HUNG` block on a runner (command: read the log of the next red `Layer 2d-score` or retired-model-id step, or `gh run view <id> --log | grep -n "HUNG\|NOTE"`); **(2) whether the score check's children print before they hang**, unblocked by the same block (the new hang report names whether a verdict had been printed).
+
+## 8. After the push: the runner's reading (Rule 87, done condition)
+
+Pushed to `main` at 16:12Z as `474696f9` (code `cf25bde1`, close-out `9ecff211`, two merges of the parallel session's `main`; the merges brought only `outbox/` files, no `src/`, `workers/` or workflow change). The push started no deploy (runs: Workflow YAML Gate, Auto-Merge Stray Branches, FIELD Outbox to Drive, Repo guards).
+
+**Repo guards run `52560942711`: completed, success, all 120 steps** (the run's own log, downloaded as `actions/jobs/162627701205/logs`):
+
+- retired-model-id mutants: `10 mutations: 10 caught`, `NOTE: 0 of 12 self-test runs were read by their verdict` (16:29Z)
+- score claims: `check-score-claims --mutate: 165 of 165 mutants caught`, `0 of 165 children were read by their verdict` (16:47Z)
+- this check: `9 of 9 rows passed` (1 m 16 s) and `60 of 60 mutants caught` (3 m 33 s), `0 of 60 children were read by their verdict`, step 105, 4 m 49 s in all (the workflow comment says about five minutes)
+
+**What this run does not show:** no child hung in it, so the verdict path has still not run on a real hang (every reading above is `0 of N`). A local full-sweep of the same workflow's 115 local steps (111 on `cf25bde1`, 4 on the merged tree) also passed; its first run was stopped by my own 50-minute limit at step 113 and the last four ran separately. Two steps need a secret and were not run locally (they ran in the run above).
