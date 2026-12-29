@@ -26,11 +26,11 @@ fails=0; n=0
 relay() {  # $1 header value or "" for none -> prints "status body"
   local hdr=()
   [ -n "$1" ] && hdr=(-H "X-FIELD-Relay: $1")
-  curl -sS -o /tmp/rsg.body -w '%{http_code}' -X POST "$RELAY/d1/execute" \
+  curl -sS --max-time 30 -o /tmp/rsg.body -w '%{http_code}' -X POST "$RELAY/d1/execute" \
     -H 'Content-Type: application/json' "${hdr[@]}" -d '{"sql":"SELECT 1 AS ok"}'
 }
 proxy() {  # $1 header value
-  curl -sS -o /tmp/rsg.body -w '%{http_code}' -X POST "$PROXY" -H "X-FIELD-Relay: $1" --data-binary ''
+  curl -sS --max-time 30 -o /tmp/rsg.body -w '%{http_code}' -X POST "$PROXY" -H "X-FIELD-Relay: $1" --data-binary ''
 }
 expect() {  # label, got, want, extra-ok(0/1)
   n=$((n + 1))
