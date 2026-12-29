@@ -1,0 +1,434 @@
+[
+  {
+    "id": "game_recap_nhl_401886427",
+    "old_sha256": "49bbf23a572c890e3c239604ecf325849e753e72d1049606b5e6f5c6bd69e9a6",
+    "new_sha256": "cebfe11b1c5b140b995685c4b683f4bd9bdc1dc63817587f704b3a01b14703bd",
+    "word_count": 53,
+    "old_text": "Dallas edged St. Louis 2-1 tonight at Enterprise Center as Jack Becker and Aleksanteri Kaskimaki each recorded 1 goal and 1 point tonight. Goaltenders Remi Poirier and Jordan Binnington faced 3 shots tonight, keeping the score 0-0 through the first period. Both teams entered tonight with 0 goals through 0 games.",
+    "new_text": "Dallas edged St. Louis 2-1 tonight at Enterprise Center as Jack Becker and Aleksanteri Kaskimaki each recorded 1 goal and 1 point tonight. Goaltenders Remi Poirier and Jordan Binnington faced 12 and 18 shots tonight, with Dallas leading 1-0 after the first period. Both teams entered tonight with 0 goals through 0 games."
+  },
+  {
+    "id": "game_recap_nhl_401879358",
+    "old_sha256": "a13885a5e20773b8ccb1e22ce2f2ab92690a77b6a8eacc4ccaf3a33510275cec",
+    "new_sha256": "8dba037321525f7f4d3d5f3d99e3d821c07ae13a2893d503e304d8efd7383b5a",
+    "word_count": 51,
+    "old_text": "Charlie McAvoy secured a 3-2 victory for Boston tonight by netting 1 goal and recording 1 point. Ivan Miroshnichenko paced Washington with 1 goal and 1 assist for 2 points tonight. Fraser Minten contributed 1 assist tonight, while Michael DiPietro and Logan Thompson faced 3 shots each through the first period.",
+    "new_text": "Charlie McAvoy secured a 3-2 victory for Boston tonight by netting 1 goal and recording 1 point. Ivan Miroshnichenko paced Washington with 1 goal and 1 assist for 2 points tonight. Fraser Minten contributed 1 assist tonight, while Michael DiPietro and Logan Thompson faced 7 shots each through the first period."
+  },
+  {
+    "id": "game_recap_nhl_401879368",
+    "old_sha256": "7f5bd5fc2dd5b7992544b392ddd46fbbfff600d182b480e7b530588d1e8833c2",
+    "new_sha256": "27c9ae8a307fb4274628f94c67d18fe8f8f0f4f4226a7a6f5eb1dc11b8f70f49",
+    "word_count": 55,
+    "old_text": "Beckett Sennecke recorded 3 goals and 3 points tonight to lead the Ducks to a 6-2 victory over the Sharks at Honda Center. Eric Pohlkamp scored 1 goal and Jimmy Huntington added 1 point tonight for San Jose. Tristan Luneau contributed 2 assists while Laurent Brossoit and Eric Comrie faced 3 shots tonight.",
+    "new_text": "Beckett Sennecke recorded 3 goals and 3 points tonight to lead the Ducks to a 6-2 victory over the Sharks at Honda Center. Eric Pohlkamp scored 1 goal and Jimmy Huntington added 1 point tonight for San Jose. Tristan Luneau contributed 2 assists while Laurent Brossoit and Eric Comrie faced 23 and 16 shots tonight."
+  },
+  {
+    "id": "game_recap_nhl_401879644",
+    "old_sha256": "26af01c20a1628da041688b45212052f3b61b5f69dc0065e03e961ef04c48dab",
+    "new_sha256": "1788c518fdb6387e3f6898b16054335e96c8d8785e4b37317f852367cbe691f3",
+    "word_count": 52,
+    "old_text": "Connor Brown secured a 2-1 victory for the Devils tonight at Prudential Center by scoring 1 goal and recording 1 point. Cole Eiserman matched that output with 1 goal and 1 point for the Islanders. Vitek Vanecek and David Rittich faced 3 shots each during their respective time on ice tonight.",
+    "new_text": "Connor Brown secured a 2-1 victory for the Devils tonight at Prudential Center by scoring 1 goal and recording 1 point. Cole Eiserman matched that output with 1 goal and 1 point for the Islanders. Vitek Vanecek and David Rittich faced 22 and 24 shots during their respective time on ice tonight."
+  },
+  {
+    "id": "game_recap_nhl_401879450",
+    "old_sha256": "300edde59a14ac78b7cb3a68442825f2038f8b83b2eb4f446ed78b7c1312075a",
+    "new_sha256": "941bb1b2cb4597d053b7170111a9299cc98a3e25a98e655562ceed1fce58fd52",
+    "word_count": 51,
+    "old_text": "Columbus blanked Detroit 1-0 at Nationwide Arena as Jet Greaves stopped all 40 shots faced tonight. Daniil Tarasov allowed 1 goal on 3 shots tonight in the loss. This shutout victory marks a defensive highlight for the Blue Jackets, who held the Red Wings scoreless throughout the duration of tonight's game.",
+    "new_text": "Columbus blanked Detroit 1-0 at Nationwide Arena as Jet Greaves stopped all 16 shots faced tonight. Daniil Tarasov allowed 0 goals on 15 shots tonight in the loss. This shutout victory marks a defensive highlight for the Blue Jackets, who held the Red Wings scoreless throughout the duration of tonight's game."
+  },
+  {
+    "id": "game_recap_nhl_401879933",
+    "old_sha256": "f0fb258f3a91acdd354d03ddf4495a1cdd3feefc0219dd555092ea76a6f8edc2",
+    "new_sha256": "aef4437700965b131e562d70d58f777dd6cf81d67313368fd3ad3af310c82dcf",
+    "word_count": 49,
+    "old_text": "Carolina edged Florida 3-2 at Lenovo Center tonight as Bradly Nadeau recorded 1 goal during the game. Aleksander Barkov tallied 1 goal and 1 assist for 2 points tonight. Mike Reilly added 1 assist tonight, while Justin Robidas contributed 1 point tonight. Both teams combined for 3 shots tonight.",
+    "new_text": "Carolina edged Florida 3-2 at Lenovo Center tonight as Bradly Nadeau recorded 1 goal during the game. Aleksander Barkov tallied 1 goal and 1 assist for 2 points tonight. Mike Reilly added 1 assist tonight, while Justin Robidas contributed 1 point tonight. Both teams combined for 59 shots tonight."
+  },
+  {
+    "id": "game_recap_nhl_401879650",
+    "old_sha256": "4f2a96d1243db24debf13e906686654c9a95055f4b704a5b9cb977ae17929423",
+    "new_sha256": "d31580ed7c698fcb224e7c11753ccfbd41afb600a4c7a8982adb4da9d9793d24",
+    "word_count": 50,
+    "old_text": "Toronto defeated Ottawa 4-2 tonight at the Canadian Tire Centre. Teddy Blueger recorded 1 goal and 1 point tonight, while Hoyt Stanley contributed 1 goal tonight. Claude Giroux added 1 assist tonight and Brandon Duhaime registered 1 assist tonight. Linus Ullmark and Sergei Bobrovsky faced 3 shots each tonight.",
+    "new_text": "Toronto defeated Ottawa 4-2 tonight at the Canadian Tire Centre. Teddy Blueger recorded 1 goal and 1 point tonight, while Hoyt Stanley contributed 1 goal tonight. Claude Giroux added 1 assist tonight and Brandon Duhaime registered 1 assist tonight. Linus Ullmark and Anthony Stolarz faced 23 and 21 shots tonight."
+  },
+  {
+    "id": "game_recap_nhl_401886429",
+    "old_sha256": "f7a62eb4d2207f79c2e5567ae076d7ab84551953c7b59514916d78b4600a47bc",
+    "new_sha256": "71f765fc17e49afa0157cc7ed1ed3cc90852390594c02eab0a54bf2920fbfa19",
+    "word_count": 49,
+    "old_text": "Esa Lindell recorded 1 goal tonight to lead Dallas to a 2-0 shutout over Minnesota at American Airlines Center. Kyle Capobianco contributed 2 points tonight, while Bobby Brink enters this season with 2 goals and Jack Becker holds 1 goal this season. Jesper Wallstedt faced 3 shots this game.",
+    "new_text": "Esa Lindell recorded 1 goal tonight to lead Dallas to a 2-0 shutout over Minnesota at American Airlines Center. Kyle Capobianco contributed 2 points tonight, while Bobby Brink enters this season with 2 goals and Jack Becker holds 1 goal this season. Jesper Wallstedt faced 24 shots this game."
+  },
+  {
+    "id": "game_recap_nhl_401879363",
+    "old_sha256": "7cf74d9044d0d0307817b7e0e3ad010fcf786473f342f850998ac1e168acc241",
+    "new_sha256": "3c2f9af7247b379c3bec5fc7e305ace96bd77ec95ae7da39629abea2ceca2a87",
+    "word_count": 51,
+    "old_text": "Philadelphia shut out Boston 2-0 at Xfinity Mobile Arena tonight. Matvei Michkov recorded 1 goal and 1 point tonight, while Helge Grans added 1 assist tonight. Goaltenders Joseph Woll and Michael DiPietro faced 3 shots tonight during this ESPN+ broadcast. The Flyers held the Bruins scoreless throughout the contest tonight.",
+    "new_text": "Philadelphia shut out Boston 2-0 at Xfinity Mobile Arena tonight. Matvei Michkov recorded 1 goal and 1 point tonight, while Helge Grans added 1 assist tonight. Goaltenders Joseph Woll and Michael DiPietro faced 28 shots each tonight during this ESPN+ broadcast. The Flyers held the Bruins scoreless throughout the contest tonight."
+  },
+  {
+    "id": "game_recap_nhl_401891774",
+    "old_sha256": "a2cec978ee1ace77d146be71347eefbd2d2d04242b5c7adefc6bd87e03576d61",
+    "new_sha256": "0b0085bbe9c41c8e0f2b791aebffcafd3926ca2854c6fe29bb1dde8b7814d44c",
+    "word_count": 38,
+    "old_text": "Fraser Minten scored 1 goal and 2 points tonight at TD Garden as Boston blanked New York 3-0, with Jeremy Swayman stopping all 0 shots on net through regulation while Igor Shesterkin faced 3 shots in the loss.",
+    "new_text": "Fraser Minten scored 1 goal and 2 points tonight at TD Garden as Boston blanked New York 3-0, with Jeremy Swayman stopping all 24 shots on net through regulation while Igor Shesterkin faced 22 shots in the loss."
+  },
+  {
+    "id": "game_recap_nhl_401891822",
+    "old_sha256": "7077fde861b3bfa7ec9cf4622378838b4332c50a3da9da6e09e0e2d46ccf59b2",
+    "new_sha256": "fac02a95668977d4f97b6f73d2fa206493624493f6a67271b820835d2359f253",
+    "word_count": 52,
+    "old_text": "Tommy Novak scored 2 goals tonight and recorded 3 points tonight to lead the Penguins to a 6-5 win over the Canadiens at PPG Paints Arena. Nick Suzuki tallied 4 points tonight for Montreal. Pittsburgh moved to 1-0-0 this season, while the teams combined for 3 shots tonight in the final period.",
+    "new_text": "Tommy Novak scored 2 goals tonight and recorded 3 points tonight to lead the Penguins to a 6-5 win over the Canadiens at PPG Paints Arena. Nick Suzuki tallied 4 points tonight for Montreal. Pittsburgh moved to 1-0-0 this season, while the teams combined for 15 shots tonight in the third period."
+  },
+  {
+    "id": "game_recap_nhl_401892437",
+    "old_sha256": "f3c0e2025dea4543ea45d50c8a2996f738b027002fecc866ff45c0ee42088803",
+    "new_sha256": "c1ca9f3fcefec3a58c1677a7851641c9ceb4436ebb75d9e6dd92aeef2205a75c",
+    "word_count": 50,
+    "old_text": "Connor McDavid recorded 1 goals and 2 points tonight to lead the Oilers to a 3-1 victory over the Kraken at Rogers Place. Bobby McMann scored 1 goals and recorded 1 points tonight for Seattle. Edmonton goaltender Devon Levi faced 3 shots tonight, while Philipp Grubauer defended the Seattle net.",
+    "new_text": "Connor McDavid recorded 1 goals and 2 points tonight to lead the Oilers to a 3-1 victory over the Kraken at Rogers Place. Bobby McMann scored 1 goals and recorded 1 points tonight for Seattle. Edmonton goaltender Devon Levi faced 20 shots tonight, while Philipp Grubauer defended the Seattle net."
+  },
+  {
+    "id": "game_recap_nhl_401892442",
+    "old_sha256": "e0ad54fff07fcf4552b88356dbbca1db4fb919e591375442f73f5167cb4a2014",
+    "new_sha256": "85fa47076e3a40b0c9dc93d219632af858d0c30826d06bc5b277ea2db41a2342",
+    "word_count": 48,
+    "old_text": "Kyle Connor tallied 2 goals and 3 points tonight to lead the Jets past the Red Wings 3-2 at Little Caesars Arena. Emmitt Finnie recorded 1 goal tonight, while Viktor Arvidsson added 1 point tonight. Cole Perfetti contributed 2 assists tonight, matching the 3 shots recorded by the Jets tonight.",
+    "new_text": "Kyle Connor tallied 2 goals and 3 points tonight to lead the Jets past the Red Wings 3-2 at Little Caesars Arena. Emmitt Finnie recorded 1 goal tonight, while Viktor Arvidsson added 1 point tonight. Cole Perfetti contributed 2 assists tonight, while the Jets recorded 27 shots tonight."
+  },
+  {
+    "id": "game_recap_nhl_401892443",
+    "old_sha256": "35957315d5ce87ccd897ba0265f391a0bb701aa5d8fa7b413b3c294b3a37e227",
+    "new_sha256": "733afdd8870aa35ac9578097a4121d61b642beb3b2de05a26956564ca0eb0238",
+    "word_count": 52,
+    "old_text": "Vladislav Gavrikov fueled the Rangers’ 4-2 victory tonight at Madison Square Garden by recording 1 goal tonight and 2 points tonight. Andrew Peeke contributed 1 goal tonight for Mammoth, while Nick Schmaltz added 1 points tonight. Goaltenders Igor Shesterkin and Karel Vejmelka faced 3 shots tonight during this ESPN+ broadcast.",
+    "new_text": "Vladislav Gavrikov fueled the Rangers’ 4-2 victory tonight at Madison Square Garden by recording 1 goal tonight and 2 points tonight. Andrew Peeke contributed 1 goal tonight for Mammoth, while Nick Schmaltz added 1 points tonight. Goaltenders Igor Shesterkin and Karel Vejmelka faced 30 and 21 shots tonight during this ESPN+ broadcast."
+  },
+  {
+    "id": "game_recap_nhl_401892447",
+    "old_sha256": "069959982aa1b554fb450f7f7e9da490beef6505db6be916e5b4483e52042c72",
+    "new_sha256": "26e88760ea469f3e680a64aacefc5257a86ff0a5fbf6dc5433c8d6983f3dcb33",
+    "word_count": 50,
+    "old_text": "Winnipeg defeated Pittsburgh 3-2 tonight at PPG Paints Arena behind Alex Iafallo, who recorded 1 goals and 2 points tonight. Declan Carlile matched that effort with 1 goals and 2 points tonight for the Penguins. Both teams combined for 3 shots on goal during the final 10:01 of the game.",
+    "new_text": "Winnipeg defeated Pittsburgh 3-2 tonight at PPG Paints Arena behind Alex Iafallo, who recorded 1 goals and 2 points tonight. Declan Carlile matched that effort with 1 goals and 2 points tonight for the Penguins. Both teams combined for 8 shots on goal during the final 10:01 of the game."
+  },
+  {
+    "id": "game_recap_nhl_401892458",
+    "old_sha256": "813279bd15baafa0b7621705e92be7cc31daac8887b30a82e88fa0ad6ab7381b",
+    "new_sha256": "fc9938fd4bd832b10b35bab0251b847fa5349c91cf545be1f38f018b5c147d56",
+    "word_count": 50,
+    "old_text": "Mikko Rantanen recorded 1 goal and 4 points tonight to lead the Stars to a 4-0 shutout against the Sabres at KeyBank Center. Jake Oettinger earned the win tonight, while Ukko-Pekka Luukkonen allowed 4 goals tonight. The Stars outshot the Sabres by a 3 shots margin tonight in this ESPN+ broadcast.",
+    "new_text": "Mikko Rantanen recorded 1 goal and 4 points tonight to lead the Stars to a 4-0 shutout against the Sabres at KeyBank Center. Jake Oettinger earned the win tonight, while Ukko-Pekka Luukkonen allowed 4 goals tonight. The Sabres outshot the Stars by an 8-shot margin tonight in this ESPN+ broadcast."
+  },
+  {
+    "id": "game_recap_nhl_401892465",
+    "old_sha256": "67d74153db3fc498bf3db4b33a4457653732d794fbe90b52ad49f731c2db49e6",
+    "new_sha256": "9f1833406dba8edce9fd7d9848da8146b6d13a003aa05287122403aa796b5016",
+    "word_count": 51,
+    "old_text": "Frederick Gaudreau scored 2 goals tonight to propel the Kraken to a 6-3 victory over the Red Wings at Little Caesars Arena. Ben Meyers recorded 3 points tonight, while Michael Brandsegg-Nygard tallied 1 goals and 1 assists tonight. Philipp Grubauer and John Gibson faced 3 shots tonight in net.",
+    "new_text": "Frederick Gaudreau scored 2 goals tonight to propel the Kraken to a 6-3 victory over the Red Wings at Little Caesars Arena. Ben Meyers recorded 3 points tonight, while Michael Brandsegg-Nygard tallied 1 goals and 1 assists tonight. Philipp Grubauer and John Gibson faced 40 and 15 shots tonight in net."
+  },
+  {
+    "id": "game_recap_nhl_401892466",
+    "old_sha256": "1c8c9148f7e9eaa946cda78377d8e920176942d83c8dd7c49eb0d5f448e54ab2",
+    "new_sha256": "5df721d66291ed8045c439a72ff8d46cd6b69ff0147a81f79111d04468c12d81",
+    "word_count": 51,
+    "old_text": "Boone Jenner recorded 1 goal and 1 point tonight at Capital One Arena to lead the Capitals to a 3-1 victory over the Rangers. Alexis Lafreniere scored 1 goal and 1 point tonight for New York. Logan Thompson and Igor Shesterkin faced 3 shots each tonight during this indoor matchup.",
+    "new_text": "Boone Jenner recorded 1 goal and 1 point tonight at Capital One Arena to lead the Capitals to a 3-1 victory over the Rangers. Alexis Lafreniere scored 1 goal and 1 point tonight for New York. Logan Thompson and Igor Shesterkin faced 22 and 14 shots tonight during this indoor matchup."
+  },
+  {
+    "id": "game_recap_nhl_401892471",
+    "old_sha256": "638d2dcaaf36f8b90d980547e770240ac37b96951c2b3099554a398f00a9acf0",
+    "new_sha256": "249fa5d48867d1bae7ea0e09949fd5dd72bd4396da70230fe08dbdd8ca7970b2",
+    "word_count": 51,
+    "old_text": "Edmonton defeated San Jose 3-1 tonight at SAP Center behind a goal from Mattias Ekholm. Macklin Celebrini recorded 1 goal and 1 point tonight for the Sharks, while Evan Bouchard added 1 assist tonight. Both teams registered 3 shots tonight in the first period as Edmonton held a 1-0 lead tonight.",
+    "new_text": "Edmonton defeated San Jose 3-1 tonight at SAP Center behind a goal from Mattias Ekholm. Macklin Celebrini recorded 1 goal and 1 point tonight for the Sharks, while Evan Bouchard added 1 assist tonight. Both teams registered 5 shots tonight in the first period as Edmonton held a 1-0 lead tonight."
+  },
+  {
+    "id": "game_recap_nhl_401892475",
+    "old_sha256": "6c42180d3499360bfda35f60d0fbbafe0bd8acf0abfb8b7db10148866b10ec48",
+    "new_sha256": "01cea8ed128e5673e9783f02943edd476e58caacdcb9bf20fb00584ab8a55722",
+    "word_count": 49,
+    "old_text": "Connor Dewar scored 1 goal tonight to lead the Penguins to a 2-1 victory over the Stars at PPG Paints Arena. Tyler Seguin recorded 1 goal tonight, while Evgeni Malkin holds 5 points this season and Mikko Rantanen maintains 6 points this season. Arturs Silovs faced 3 shots tonight.",
+    "new_text": "Connor Dewar scored 1 goal tonight to lead the Penguins to a 2-1 victory over the Stars at PPG Paints Arena. Tyler Seguin recorded 1 goal tonight, while Evgeni Malkin holds 5 points this season and Mikko Rantanen maintains 6 points this season. Arturs Silovs faced 25 shots tonight."
+  },
+  {
+    "id": "game_recap_nhl_401892476",
+    "old_sha256": "11d38a70005795224c0f9df2b425130f9992ff89889cf3530e4cd4550cef31e4",
+    "new_sha256": "55314f01c07ba518c3c7a42abd7c79eb629e92b5c5a91e809c2ff92f9a1090b5",
+    "word_count": 53,
+    "old_text": "Jordan Martinook recorded 2 points tonight to lead the Hurricanes to a 5-2 victory over the Blackhawks at the United Center. Oliver Moore tallied 1 goals and 1 points tonight for Chicago. Sebastian Aho holds 8 points this season, while Anton Frondell maintains 4 points this season. Spencer Knight blocked 3 shots tonight.",
+    "new_text": "Jordan Martinook recorded 2 points tonight to lead the Hurricanes to a 5-2 victory over the Blackhawks at the United Center. Oliver Moore tallied 1 goals and 1 points tonight for Chicago. Sebastian Aho holds 8 points this season, while Anton Frondell maintains 4 points this season. Spencer Knight stopped 34 shots tonight."
+  },
+  {
+    "id": "game_recap_nhl_401892484",
+    "old_sha256": "489ab93d552f682d2a63f0a3039c5ffb4b940549292fdcc7b8ad08726e541556",
+    "new_sha256": "3770144694d51cc68cec7e1d6b9f2b6b3d92095f80c2f791c78dcf85ac79b603",
+    "word_count": 53,
+    "old_text": "Sebastian Aho recorded 2 points tonight to lead the Hurricanes to a 4-1 victory over the Flyers at Xfinity Mobile Arena. Andrei Svechnikov scored 1 goal tonight, while Christian Dvorak tallied 1 goal and 1 point tonight for Philadelphia. Pyotr Kochetkov and Joseph Woll faced 3 shots tonight in this matchup.",
+    "new_text": "Sebastian Aho recorded 2 points tonight to lead the Hurricanes to a 4-1 victory over the Flyers at Xfinity Mobile Arena. Andrei Svechnikov scored 1 goal tonight, while Christian Dvorak tallied 1 goal and 1 point tonight for Philadelphia. Pyotr Kochetkov and Joseph Woll faced 19 and 30 shots tonight in this matchup."
+  },
+  {
+    "id": "game_recap_nhl_401892485",
+    "old_sha256": "1bf5c47bd1c5649ca497c82063e49e64c0e4bf83de4fa8dadf65c6cb6515d40e",
+    "new_sha256": "5edd05030752a5b70e93f3129fe35d7a5432a14f64d0203aef742c7d6529fb98",
+    "word_count": 49,
+    "old_text": "Buffalo defeated Florida 5-3 tonight at KeyBank Center as Tage Thompson recorded 1 goal and 2 points tonight. Sam Reinhart tallied 2 goals and 2 points tonight in the loss. Owen Power and Seth Jones each provided 2 assists tonight. Florida generated 3 shots tonight during this ESPN+ broadcast.",
+    "new_text": "Buffalo defeated Florida 5-3 tonight at KeyBank Center as Tage Thompson recorded 1 goal and 2 points tonight. Sam Reinhart tallied 2 goals and 2 points tonight in the loss. Owen Power and Seth Jones each provided 2 assists tonight. Florida generated 23 shots tonight during this ESPN+ broadcast."
+  },
+  {
+    "id": "game_recap_nhl_401892519",
+    "old_sha256": "187427a1b6948e9d5cf550c75ef15c1d5f95b8f81aca1eb077de3b224a1f24f3",
+    "new_sha256": "a4da8dbf33c7923e9d148c41baff92f9bf7017f0ad75db6c3ad743f5bf27e953",
+    "word_count": 52,
+    "old_text": "Washington defeated New Jersey 4-2 tonight at Capital One Arena. Dylan Strome recorded 1 goal tonight, while Vincent Desharnais contributed 2 points tonight. Arseny Gritsyuk tallied 1 goal tonight and 2 points tonight for the Devils. Logan Thompson and Jake Allen faced 3 shots tonight in their respective crease duties.",
+    "new_text": "Washington defeated New Jersey 4-2 tonight at Capital One Arena. Dylan Strome recorded 1 goal tonight, while Vincent Desharnais contributed 2 points tonight. Arseny Gritsyuk tallied 1 goal tonight and 2 points tonight for the Devils. Logan Thompson and Jake Allen faced 31 and 25 shots tonight in their respective crease duties."
+  },
+  {
+    "id": "game_recap_nhl_401892520",
+    "old_sha256": "d0c4c202db88f9d88b1be9f7b555d27a451ce540c2a1a09e8ea9ad6eb2ccf0ad",
+    "new_sha256": "b5e7796c770fe1d6114de418463c00588c5bbd49f18bbbfec60657c282fe0efd",
+    "word_count": 50,
+    "old_text": "Carolina edged Winnipeg 3-2 at Canada Life Centre as Jesperi Kotkaniemi scored 1 goal tonight. Shayne Gostisbehere recorded 2 points tonight, while Mark Scheifele contributed 1 goal tonight and 1 point tonight. Pyotr Kochetkov and Clay Stevenson faced 3 shots tonight in this defensive battle broadcast on ESPN+.",
+    "new_text": "Carolina edged Winnipeg 3-2 at Canada Life Centre as Jesperi Kotkaniemi scored 1 goal tonight. Shayne Gostisbehere recorded 2 points tonight, while Mark Scheifele contributed 1 goal tonight and 1 point tonight. Pyotr Kochetkov and Clay Stevenson faced 23 and 37 shots tonight in this defensive battle broadcast on ESPN+."
+  },
+  {
+    "id": "game_recap_nhl_401892522",
+    "old_sha256": "8e6238e5ed1b6675ea350ba00d62889d84d8851c31823b0e2b8d101ee55f0cef",
+    "new_sha256": "eaa716a2a798bbd18b188372db52263466f11a99f14ba17ec6b84e7cdf83eec7",
+    "word_count": 50,
+    "old_text": "Sam Bennett netted 3 goals tonight and Matthew Tkachuk provided 3 assists tonight to lead the Panthers to an 8-3 win over the Kraken at Amerant Bank Arena. Shane Wright scored 1 goal tonight, while Kaapo Kakko added 2 points tonight. Florida dominated as Seattle managed only 3 shots tonight.",
+    "new_text": "Sam Bennett netted 3 goals tonight and Matthew Tkachuk provided 3 assists tonight to lead the Panthers to an 8-3 win over the Kraken at Amerant Bank Arena. Shane Wright scored 1 goal tonight, while Kaapo Kakko added 2 points tonight. Florida dominated as Seattle managed only 23 shots tonight."
+  },
+  {
+    "id": "game_recap_nhl_401892524",
+    "old_sha256": "f1bad09694eb6efa8f98843881cbd7c208083b23eb3a6d50595383015556c053",
+    "new_sha256": "5ef7e0175c75af1d6ef33ed3baeb8d82b23ef08f865a36fa70b5acc3c78aa219",
+    "word_count": 50,
+    "old_text": "Cole Caufield netted 2 goals tonight to lead the Canadiens past the Sabres 4-3 at the Bell Centre. Alexandre Carrier recorded 2 assists tonight, while Jack Quinn scored 1 goal tonight. Tage Thompson contributed 1 point tonight, matching Caufield’s 2 points tonight. Both teams registered 3 shots tonight.",
+    "new_text": "Cole Caufield netted 2 goals tonight to lead the Canadiens past the Sabres 4-3 at the Bell Centre. Alexandre Carrier recorded 2 assists tonight, while Jack Quinn scored 1 goal tonight. Tage Thompson contributed 1 point tonight, matching Caufield’s 2 points tonight. Buffalo registered 26 shots and Montreal 34 tonight."
+  },
+  {
+    "id": "game_recap_nhl_401892533",
+    "old_sha256": "467f123f71d9ae5e2105ba2e950b1b1c54de7c07c7a525f2874b3a0192b93227",
+    "new_sha256": "78f991fa53bc4081ffd44e5f7d641392500fd5117d5a6e4c30acd16d8cf3d9ad",
+    "word_count": 57,
+    "old_text": "Minnesota defeated Columbus 2-1 tonight at Grand Casino Arena. Danila Yurov recorded 1 goal tonight, while Adam Fantilli provided 1 goal tonight for the Blue Jackets. Kirill Kaprizov finished with 1 points tonight, matching the 1 points tonight produced by Adam Fantilli. Both goaltenders faced 3 shots tonight during the broadcast.",
+    "new_text": "Minnesota defeated Columbus 2-1 tonight at Grand Casino Arena. Danila Yurov recorded 1 goal tonight, while Adam Fantilli provided 1 goal tonight for the Blue Jackets. Kirill Kaprizov finished with 1 points tonight, matching the 1 points tonight produced by Adam Fantilli. Goaltenders Cam Talbot and Jesper Wallstedt faced 35 and 15 shots tonight during the broadcast."
+  },
+  {
+    "id": "game_recap_nhl_401892541",
+    "old_sha256": "fd51c61f9fbb910987914b82baedd375d1612a8f8c530da0e1828ad21e4ab6d1",
+    "new_sha256": "db71161b2e8cf4f40dbd6453b84fafd5a3dca3f8c5ad4b13fdbca79199a34440",
+    "word_count": 51,
+    "old_text": "Ondrej Palat secured a 3-2 win for the Islanders tonight at UBS Arena by recording 1 goal and 1 point tonight. Frank Vatrano tallied 1 goal tonight for the Ducks, while Leo Carlsson recorded 2 assists and 2 points tonight. Ilya Sorokin and Lukas Dostal faced 3 shots tonight.",
+    "new_text": "Ondrej Palat secured a 3-2 win for the Islanders tonight at UBS Arena by recording 1 goal and 1 point tonight. Frank Vatrano tallied 1 goal tonight for the Ducks, while Leo Carlsson recorded 2 assists and 2 points tonight. Ilya Sorokin and Lukas Dostal faced 17 and 25 shots tonight."
+  },
+  {
+    "id": "game_recap_nhl_401892550",
+    "old_sha256": "66e8aff5be4d462e39635746454fe09d4ed9e4451da4df4445a85cf3423f258c",
+    "new_sha256": "5fee8c333434e96354af392b0dc3aaca18f6b9ea265e0860914309db41cfad0d",
+    "word_count": 53,
+    "old_text": "Cole Knuble tallied 2 goals tonight at KeyBank Center to lead the Flyers to a 3-1 win over the Sabres. Oliver Bonk recorded 2 assists tonight, while Jason Zucker provided 1 goal and 1 point tonight for Buffalo. Jack Quinn added 1 assist tonight, and Philadelphia outshot Buffalo 3 shots tonight.",
+    "new_text": "Cole Knuble tallied 2 goals tonight at KeyBank Center to lead the Flyers to a 3-1 win over the Sabres. Oliver Bonk recorded 2 assists tonight, while Jason Zucker provided 1 goal and 1 point tonight for Buffalo. Jack Quinn added 1 assist tonight, and Buffalo outshot Philadelphia 28 shots to 27 tonight."
+  },
+  {
+    "id": "game_recap_nhl_401892557",
+    "old_sha256": "e87d4fa381938e930cea2ef181d71689b789f84bb3e800f5776418358049bf07",
+    "new_sha256": "c7ade056b133879430af79b6337a6679c4e11b4aa1c729d011f3b9221b02b651",
+    "word_count": 51,
+    "old_text": "Artemi Panarin scored 2 goals and recorded 2 points tonight to lead the Kings to a 3-2 win over the Islanders at UBS Arena. Victor Eklund tallied 1 goal tonight, while Matthew Schaefer added 1 point tonight for New York. Darcy Kuemper and Semyon Varlamov faced 3 shots tonight.",
+    "new_text": "Artemi Panarin scored 2 goals and recorded 2 points tonight to lead the Kings to a 3-2 win over the Islanders at UBS Arena. Victor Eklund tallied 1 goal tonight, while Matthew Schaefer added 1 point tonight for New York. Darcy Kuemper and Semyon Varlamov faced 43 and 27 shots tonight."
+  },
+  {
+    "id": "game_recap_nhl_401892566",
+    "old_sha256": "8d2b745b2c18c598a96e0c8b84a42008ac3f3e179dfc314fc31065c5967ef8d7",
+    "new_sha256": "5f81723f15e166ad560a36dc3a9a187f80ac4a200f7954153e668274d803c2b0",
+    "word_count": 54,
+    "old_text": "Tristan Luneau fueled the Ducks' 5-4 win tonight by recording 1 goal and 2 assists for 3 points tonight. Matvei Michkov countered for the Flyers with 2 goals and 2 points tonight. Lukas Dostal and Joseph Woll faced 3 shots tonight during their respective appearances in the crease at Xfinity Mobile Arena.",
+    "new_text": "Tristan Luneau fueled the Ducks' 5-4 win tonight by recording 1 goal and 2 assists for 3 points tonight. Matvei Michkov countered for the Flyers with 2 goals and 2 points tonight. Lukas Dostal and Joseph Woll faced 32 and 26 shots tonight during their respective appearances in the crease at Xfinity Mobile Arena."
+  },
+  {
+    "id": "game_recap_nhl_401892567",
+    "old_sha256": "79d6d832d5f15bea21dc7b58aae8a84ca347fa543b3d0a9306b5bdb27663e5ac",
+    "new_sha256": "fb713de4764239bb6d37e1d678ea23e9981035cc49c5bfb22a0e7a57e6aa7428",
+    "word_count": 51,
+    "old_text": "Arseny Gritsyuk fueled the 3-1 victory tonight at Prudential Center by recording 1 goal and 1 assist for 2 points tonight. Scott Laughton notched 1 goal for 1 point tonight, while Andre Lee added 1 assist for 1 point tonight. Jake Allen and Anton Forsberg faced 3 shots tonight.",
+    "new_text": "Arseny Gritsyuk fueled the 3-1 victory tonight at Prudential Center by recording 1 goal and 1 assist for 2 points tonight. Scott Laughton notched 1 goal for 1 point tonight, while Andre Lee added 1 assist for 1 point tonight. Jake Allen and Anton Forsberg faced 13 and 25 shots tonight."
+  },
+  {
+    "id": "game_recap_nhl_401892572",
+    "old_sha256": "8ab0d681a4d10584b71668674d41003f1a6e65251fd831731c1c654ec4b3153b",
+    "new_sha256": "74b83ef6a5353890e2b122a24097db17a703c47640d612376832a52b16ca7652",
+    "word_count": 53,
+    "old_text": "Blue Jackets center Kent Johnson recorded 2 assists and 2 points tonight to lead Columbus past the Golden Knights 2-1 at Nationwide Arena. Denton Mateychuk tallied 1 goal tonight for the Blue Jackets, while Tomas Hertl scored 1 goal tonight for Vegas. Cam Talbot and Carter Hart faced 3 shots tonight.",
+    "new_text": "Blue Jackets center Kent Johnson recorded 2 assists and 2 points tonight to lead Columbus past the Golden Knights 2-1 at Nationwide Arena. Denton Mateychuk tallied 1 goal tonight for the Blue Jackets, while Tomas Hertl scored 1 goal tonight for Vegas. Cam Talbot and Carter Hart faced 27 and 20 shots tonight."
+  },
+  {
+    "id": "game_recap_nhl_401892579",
+    "old_sha256": "9038ab83f923e29f178ed3bdef8e98246383b7c011c4dfa4647e0613f224db24",
+    "new_sha256": "c18a8015dfed0fb57f7b3b6d58f52014311d3b8f01925722f3ab4bc52b1fbc51",
+    "word_count": 49,
+    "old_text": "Jason Robertson scored 2 goals tonight to lead the Stars to a 6-3 victory over the Islanders at American Airlines Center. Matthew Schaefer netted 1 goal tonight, but New York struggled against Jake Oettinger, managing only 3 shots tonight. Bo Horvat and Roope Hintz each recorded 2 points tonight.",
+    "new_text": "Jason Robertson scored 2 goals tonight to lead the Stars to a 6-3 victory over the Islanders at American Airlines Center. Matthew Schaefer netted 1 goal tonight, but New York struggled against Jake Oettinger, managing only 19 shots tonight. Bo Horvat and Roope Hintz each recorded 2 points tonight."
+  },
+  {
+    "id": "game_recap_nhl_401892587",
+    "old_sha256": "2c59b94bac2044c8911211371d38ba2ca0ec19a8198727ef57ea7058ddd2a16e",
+    "new_sha256": "4bbf8dc4b7785dc25a009b94e82a187a0c5b5d0fdae2db9b709e6f532b931885",
+    "word_count": 47,
+    "old_text": "Wyatt Kaiser scored 1 goal and recorded 1 point tonight to lead the Blackhawks to a 2-1 victory over the Kings at the United Center. Samuel Helenius matched that output with 1 goal and 1 point tonight for Los Angeles. Both teams combined for only 3 shots tonight.",
+    "new_text": "Wyatt Kaiser scored 1 goal and recorded 1 point tonight to lead the Blackhawks to a 2-1 victory over the Kings at the United Center. Samuel Helenius matched that output with 1 goal and 1 point tonight for Los Angeles. Both teams combined for 53 shots tonight."
+  },
+  {
+    "id": "game_recap_nhl_401892588",
+    "old_sha256": "9b10a508d47bf32e290413f499c4edf743742e5c1dfcfd0794007c4cd2cfb256",
+    "new_sha256": "84d4b47a235318917c36e7a964a98b454714917f5b3f9f95110155f73c5172c4",
+    "word_count": 51,
+    "old_text": "Montreal blanked St. Louis 2-0 tonight at Enterprise Center as Mike Matheson recorded 2 points tonight and 2 assists tonight. Zack Bolduc tallied 1 goals tonight for the Blues. Jacob Fowler and Jordan Binnington faced 3 shots tonight during the game, which closed with the Canadiens as -115 favorites.",
+    "new_text": "Montreal blanked St. Louis 2-0 tonight at Enterprise Center as Mike Matheson recorded 2 points tonight and 2 assists tonight. Zack Bolduc tallied 1 goals tonight for the Blues. Jacob Fowler and Jordan Binnington faced 46 and 21 shots tonight during the game, which closed with the Canadiens as -115 favorites."
+  },
+  {
+    "id": "game_recap_nhl_401892622",
+    "old_sha256": "ad25e12ff8cca7fbc2f58e34c13ab4b07e7bd1deb480eeae6653a74601e9d52c",
+    "new_sha256": "659fa55cabf6b409503a437b88b84ea514c203f7c67fa3483223c41968587091",
+    "word_count": 52,
+    "old_text": "Arttu Hyry recorded 1 goal and 2 points tonight to lead the Stars past the Blue Jackets 3-1 at American Airlines Center. Damon Severson scored 1 goal tonight for Columbus, while Mikko Rantanen holds 16 points this season and Kent Johnson maintains 11 points this season. Jet Greaves faced 3 shots tonight.",
+    "new_text": "Arttu Hyry recorded 1 goal and 2 points tonight to lead the Stars past the Blue Jackets 3-1 at American Airlines Center. Damon Severson scored 1 goal tonight for Columbus, while Mikko Rantanen holds 16 points this season and Kent Johnson maintains 11 points this season. Jet Greaves faced 16 shots tonight."
+  },
+  {
+    "id": "game_recap_nhl_401892627",
+    "old_sha256": "7433a7124725c43de8d3f0adbc51f01719e5d4b7c79d1312b13169c4d39872f4",
+    "new_sha256": "cfb0ae57c34b00ea8b07b699b4271f579a81b628f9230a02dea1e8c894f30666",
+    "word_count": 52,
+    "old_text": "Colton Dach powered Edmonton to a 4-1 victory tonight at Madison Square Garden by scoring 2 goals tonight. Evan Bouchard added 3 points tonight, while Pavel Dorofeyev recorded 1 goals tonight and 1 points tonight for New York. Matt Tomkins and Dylan Garand faced 3 shots tonight during the game.",
+    "new_text": "Colton Dach powered Edmonton to a 4-1 victory tonight at Madison Square Garden by scoring 2 goals tonight. Evan Bouchard added 3 points tonight, while Pavel Dorofeyev recorded 1 goals tonight and 1 points tonight for New York. Matt Tomkins and Dylan Garand faced 28 and 23 shots tonight during the game."
+  },
+  {
+    "id": "game_recap_nhl_401892696",
+    "old_sha256": "b24af481b4015e64da409f18a145f3ee81196b48d321db44f65c9423a333ee6e",
+    "new_sha256": "4d9166bc6886a2a72615fe9c5679a938bf87b85b761dc3c7941056a15a386528",
+    "word_count": 51,
+    "old_text": "Montreal defeated Boston 5-2 at TD Garden tonight, fueled by Josh Anderson’s 1 goal and 1 assist tonight for 2 points tonight. Casey Mittelstadt recorded 2 goals tonight for 2 points tonight, while Elias Lindholm added 2 assists tonight. Montreal controlled play despite Boston’s 3 shots tonight during the final period.",
+    "new_text": "Montreal defeated Boston 5-2 at TD Garden tonight, fueled by Josh Anderson’s 1 goal and 1 assist tonight for 2 points tonight. Casey Mittelstadt recorded 2 goals tonight for 2 points tonight, while Elias Lindholm added 2 assists tonight. Montreal controlled play despite Boston’s 10 shots tonight during the final period."
+  },
+  {
+    "id": "game_recap_nhl_401891809",
+    "old_sha256": "2dd5c778c63c8685276d6f00a7bd70545a09b13c1995245d723b960730e24f24",
+    "new_sha256": "c8276dccd03fd17147bebcde26ac7f405f4c93f43db52182013a36ee558a9798",
+    "word_count": 54,
+    "old_text": "Nikolaj Ehlers fueled the Hurricanes' 5-1 victory tonight by recording 3 assists and 3 points. Mark Jankowski added 2 goals tonight, while Matty Beniers scored 1 goal and 1 point tonight for the Kraken. Pyotr Kochetkov and Joey Daccord faced 3 shots tonight in this NHL Global Series matchup at Veikkaus Arena.",
+    "new_text": "Nikolaj Ehlers fueled the Hurricanes' 5-1 victory tonight by recording 3 assists and 3 points. Mark Jankowski added 2 goals tonight, while Matty Beniers scored 1 goal and 1 point tonight for the Kraken. Pyotr Kochetkov and Joey Daccord faced 13 and 14 shots tonight in this NHL Global Series matchup at Veikkaus Arena."
+  },
+  {
+    "id": "game_recap_nhl_401892710",
+    "old_sha256": "865a6659ef97e9a26b21bb668b766abe64e67719cc3f2b9bc72943fe262e7ce4",
+    "new_sha256": "01b4713201f517451fe9098498266070ca74af9555ad2ee7c0a0638cb4283c3a",
+    "word_count": 51,
+    "old_text": "Evan Bouchard scored 1 goal tonight, providing the only offense in a 1-0 Oilers win over the Maple Leafs at Scotiabank Arena. Bouchard recorded 1 point tonight, while Leon Draisaitl added 1 assist tonight. Anthony Stolarz and Devon Levi finished the game with 3 shots allowed in this matchup.",
+    "new_text": "Evan Bouchard scored 1 goal tonight, providing the only offense in a 1-0 Oilers win over the Maple Leafs at Scotiabank Arena. Bouchard recorded 1 point tonight, while Leon Draisaitl added 1 assist tonight. Anthony Stolarz and Devon Levi finished the game with 23 and 19 shots allowed in this matchup."
+  },
+  {
+    "id": "game_recap_nhl_401892715",
+    "old_sha256": "4673dbc90a664e1aecabd2b2c923ff40d1ad7fc87691ffd54ac08d21b8fed506",
+    "new_sha256": "82229a6b57841664ee9a4c6722b42d80d04eebd01e08bacdc927e336516ad600",
+    "word_count": 52,
+    "old_text": "Denver Barkey propelled the Flyers to a 4-3 victory tonight at Nationwide Arena by recording 2 goals tonight and 2 points tonight. Matthew Knies contributed 1 goal tonight and 1 point tonight for the Blue Jackets. Joseph Woll and Jet Greaves finished the contest with 3 shots against them tonight.",
+    "new_text": "Denver Barkey propelled the Flyers to a 4-3 victory tonight at Nationwide Arena by recording 2 goals tonight and 2 points tonight. Matthew Knies contributed 1 goal tonight and 1 point tonight for the Blue Jackets. Joseph Woll and Jet Greaves finished the contest with 32 and 21 shots against them tonight."
+  },
+  {
+    "id": "game_recap_nhl_401892712",
+    "old_sha256": "18e285b8ab2ae03602813ca8563ef2e6f9dbae2f52882ebf3824030531c12625",
+    "new_sha256": "4292a1fb21aac6e6dc3aade6c5591d3f04665fe8f67a994b627268a176360d08",
+    "word_count": 46,
+    "old_text": "Lucas Raymond recorded 1 goal and 1 assist for 2 points tonight, pacing the Red Wings to a 2-0 shutout over the Lightning at Benchmark International Arena. Daniil Tarasov anchored the Detroit defense throughout the game, while Andrei Vasilevskiy faced 3 shots during the second period.",
+    "new_text": "Lucas Raymond recorded 1 goal and 1 assist for 2 points tonight, pacing the Red Wings to a 2-0 shutout over the Lightning at Benchmark International Arena. Daniil Tarasov anchored the Detroit defense throughout the game, while Andrei Vasilevskiy faced 11 shots during the second period."
+  },
+  {
+    "id": "game_recap_nhl_401892728",
+    "old_sha256": "a719d6dcf34116d14843cdb338707776e6e73a6c16ee34d9ff3b618df1430830",
+    "new_sha256": "8fc197182e69582ac7279cf16fc022da3fdd6eaf05c9a58239637b765a5eca64",
+    "word_count": 49,
+    "old_text": "Erik Gustafsson recorded 1 goals and 2 points tonight to lead the Kings to a 3-0 shutout victory against the Bruins at TD Garden. Darcy Kuemper anchored the defense through 3 shots tonight, while Mats Zuccarello added 1 goal tonight. Los Angeles closed as +140 underdogs in this matchup.",
+    "new_text": "Erik Gustafsson recorded 1 goals and 2 points tonight to lead the Kings to a 3-0 shutout victory against the Bruins at TD Garden. Darcy Kuemper anchored the defense through 29 shots tonight, while Mats Zuccarello added 1 goal tonight. Los Angeles closed as +140 underdogs in this matchup."
+  },
+  {
+    "id": "game_recap_nhl_401892773",
+    "old_sha256": "abd163e595d7913e037968106fa7311ffbac5dca005631749c3aa4544a1ee882",
+    "new_sha256": "d1c57ee5060ce5e165f06db8febf8d442b914333eace7165a961955d542d5313",
+    "word_count": 50,
+    "old_text": "Connor Brown propelled the Devils to a 3-2 victory tonight at Prudential Center, recording 1 goals and 1 assists for 2 points tonight. Charlie Coyle tallied 1 goals and 1 points tonight for the Blue Jackets, while Damon Severson added 1 assists tonight. The teams combined for 3 shots tonight.",
+    "new_text": "Connor Brown propelled the Devils to a 3-2 victory tonight at Prudential Center, recording 1 goals and 1 assists for 2 points tonight. Charlie Coyle tallied 1 goals and 1 points tonight for the Blue Jackets, while Damon Severson added 1 assists tonight. The teams combined for 51 shots tonight."
+  },
+  {
+    "id": "game_recap_nhl_2026020407",
+    "old_sha256": "afd39b5f4411a6201c74ac433fb0e97983a5b3f660c15bcb6f8eee561826fe29",
+    "new_sha256": "a0044d9629faf65d3f7b17edd77fb6debc2659ac0b49ce5b20cb1e156b968cfa",
+    "word_count": 64,
+    "old_text": "Detroit’s 2-0 shutout in Columbus relied on a clean sheet, as the Red Wings limited the Blue Jackets to just 3 shots tonight. Alex Lyon turned away every puck he faced, while the offense provided just enough cushion to secure the win. Detroit now looks to carry this defensive discipline into their next matchup, having successfully stifled the Columbus attack for sixty minutes tonight.",
+    "new_text": "Detroit’s 2-0 shutout in Columbus relied on a clean sheet, as the Red Wings limited the Blue Jackets to just 18 shots tonight. Alex Lyon turned away every puck he faced, while the offense provided just enough cushion to secure the win. Detroit now looks to carry this defensive discipline into their next matchup, having successfully stifled the Columbus attack for sixty minutes tonight."
+  },
+  {
+    "id": "game_recap_nhl_401892801",
+    "old_sha256": "21372fe30cd2ee1978748b508c4c463311113efa3a71346882ea592a02492e63",
+    "new_sha256": "3140b7edcd8458e8b187e2e523edea68d955a7185dc5a013065efd029984444e",
+    "word_count": 53,
+    "old_text": "Florida defeated Washington 3-2 tonight at Capital One Arena despite the Capitals closing as +100 underdogs. Cole Hutson scored 2 goals tonight for Washington, while Aaron Ekblad recorded 1 goal tonight. Matthew Tkachuk tallied 2 points tonight, and Pierre-Luc Dubois added 1 assist tonight in a game where Jacob Markstrom faced 3 shots.",
+    "new_text": "Florida defeated Washington 3-2 tonight at Capital One Arena despite the Capitals closing as +100 underdogs. Cole Hutson scored 2 goals tonight for Washington, while Aaron Ekblad recorded 1 goal tonight. Matthew Tkachuk tallied 2 points tonight, and Pierre-Luc Dubois added 1 assist tonight in a game where Jacob Markstrom faced 26 shots."
+  },
+  {
+    "id": "game_recap_nhl_401892802",
+    "old_sha256": "5863bc77eef1495ba195b01f84fa8e19823281fd6ac1a830903e5797bb7d8dff",
+    "new_sha256": "f43e9251c7e93a1ba4d525c75ae968feae496ed987e60c5b378ed464c1acf290",
+    "word_count": 50,
+    "old_text": "Detroit shut out Columbus 2-0 tonight at Nationwide Arena on ESPN+. J.T. Compher recorded 1 goals and 1 points tonight, while Alex DeBrincat tallied 1 goals and 2 points tonight. Lucas Raymond added 2 assists tonight, and Ben Chiarot contributed 1 assists tonight. Detroit led 3-0 through 3 shots tonight.",
+    "new_text": "Detroit shut out Columbus 2-0 tonight at Nationwide Arena on ESPN+. J.T. Compher recorded 1 goals and 1 points tonight, while Alex DeBrincat tallied 1 goals and 2 points tonight. Lucas Raymond added 2 assists tonight, and Ben Chiarot contributed 1 assists tonight. Detroit won 2-0 with 21 shots tonight."
+  },
+  {
+    "id": "game_recap_nhl_401892803",
+    "old_sha256": "7f3ae005e8970d6110c1855315f004efe3d71a916da275261972502121173a2a",
+    "new_sha256": "bc4e5f20ded896d4d5f96c00af15d574a404a764e72a033c61c83de9d2999bd0",
+    "word_count": 50,
+    "old_text": "Colorado edged Minnesota 4-3 tonight at Grand Casino Arena after forcing overtime. Artturi Lehkonen recorded 1 goal and 1 assist for 2 points tonight, while Joel Eriksson Ek tallied 2 goals and 2 points tonight. Blake Coleman added 1 assist tonight as the Avalanche finished the contest with 3 shots.",
+    "new_text": "Colorado edged Minnesota 4-3 tonight at Grand Casino Arena after forcing overtime. Artturi Lehkonen recorded 1 goal and 1 assist for 2 points tonight, while Joel Eriksson Ek tallied 2 goals and 2 points tonight. Blake Coleman added 1 assist tonight as the Avalanche finished the contest with 31 shots."
+  },
+  {
+    "id": "game_recap_nhl_401892804",
+    "old_sha256": "55d7c047a0686eb27b0bad47fe945d150e3d571eb3afe007a96188a62ad4b308",
+    "new_sha256": "e81b72040f3f9170748fc53cbee8d9a9d36e449e3fe3d4fac7bec03879d95e7f",
+    "word_count": 53,
+    "old_text": "Mats Zuccarello and Stian Solberg each netted 2 goals tonight at Honda Center to power the Kings to a 5-3 win over the Ducks. Zuccarello and Solberg each recorded 2 points tonight, while Drew Doughty and Mikael Granlund provided 2 assists tonight. Darcy Kuemper and Laurent Brossoit each faced 3 shots tonight.",
+    "new_text": "Mats Zuccarello and Stian Solberg each netted 2 goals tonight at Honda Center to power the Kings to a 5-3 win over the Ducks. Zuccarello and Solberg each recorded 2 points tonight, while Drew Doughty and Mikael Granlund provided 2 assists tonight. Darcy Kuemper and Laurent Brossoit faced 28 and 20 shots tonight."
+  },
+  {
+    "id": "game_recap_nhl_2026020466",
+    "old_sha256": "86148cc40a3f5e7468c59431df56a21b8daff9ece9ac656cf060e5c8c7990694",
+    "new_sha256": "e46fc1df0a86fbeb7e5c7754f2421419fe5bcdd887c1e52148ffbd2172e2ad39",
+    "word_count": 41,
+    "old_text": "Columbus escaped Nashville with a 2-1 win tonight, holding the Predators to just 3 shots during the final period. The Blue Jackets leaned on a resilient defensive structure to secure the points, effectively neutralizing the Nashville attack after the second intermission.",
+    "new_text": "Columbus escaped Nashville with a 2-1 win tonight, holding the Predators to just 8 shots during the final period. The Blue Jackets leaned on a resilient defensive structure to secure the points, effectively neutralizing the Nashville attack after the second intermission."
+  },
+  {
+    "id": "game_recap_nhl_401892861",
+    "old_sha256": "85e1b47d4c1091ef8d24079a809f49a0b5031dc258ba1e4670b59f23ab115676",
+    "new_sha256": "04126f10189b418586dabfe90fceb19d9a2dcde975aae6dde6da35cbff045a51",
+    "word_count": 49,
+    "old_text": "Valeri Nichushkin scored 2 goals tonight to lead the Blue Jackets to a 2-1 road victory over the Predators at Bridgestone Arena. Filip Forsberg tallied 1 goal tonight for Nashville. Cam Talbot and Juuse Saros each recorded 3 shots against their respective teams tonight in this ESPN+ broadcast.",
+    "new_text": "Valeri Nichushkin scored 2 goals tonight to lead the Blue Jackets to a 2-1 road victory over the Predators at Bridgestone Arena. Filip Forsberg tallied 1 goal tonight for Nashville. Cam Talbot and Juuse Saros recorded 22 and 25 shots against their respective teams tonight in this ESPN+ broadcast."
+  },
+  {
+    "id": "game_recap_nhl_2026020516",
+    "old_sha256": "438e752915365527dfe66e16e6ce5234f710c859d6347e0a0ff20091d796d175",
+    "new_sha256": "0c2db72d5704ec32a2ac37a2ffb49c5a53e9426bdd28e55f4fc419433d8d787d",
+    "word_count": 62,
+    "old_text": "Pittsburgh’s 2-1 win in Tampa Bay came down to a narrow margin that felt earned rather than gifted. The Penguins managed the puck well enough to hold the Lightning to just 3 shots during the final frame tonight. While Tampa Bay struggled to find rhythm, Pittsburgh’s ability to protect the lead proved the difference in a game where every shift carried weight.",
+    "new_text": "Pittsburgh’s 2-1 win in Tampa Bay came down to a narrow margin that felt earned rather than gifted. The Penguins managed the puck well enough to hold the Lightning to just 7 shots during the third period tonight. While Tampa Bay struggled to find rhythm, Pittsburgh’s ability to protect the lead proved the difference in a game where every shift carried weight."
+  }
+]

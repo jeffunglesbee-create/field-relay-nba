@@ -1,0 +1,146 @@
+[
+  {
+    "id": "night_owl_2026-06-30_espn:760489",
+    "old_sha256": "ea318e2b03d902b7d51ca1d5d84aa7314758f6be01c6f0015041afab103bd099",
+    "new_sha256": "a26d874ac795f3b126330317bfd83fd81a141f808ee7b5d6cfb0d386c48e541f",
+    "word_count": 59,
+    "old_text": "Germany secured a 1-1 draw against Paraguay in this FIFA World Cup group stage fixture, a result that ultimately favors the Germans by a 0-goal margin given their standing in the knockout bracket. Paraguay managed only 3 shots throughout the match, failing to capitalize on their limited opportunities against a disciplined German backline. This outcome leaves the group stage standings in flux, forcing both sides to rely on goal differential to determine their path forward. Delivered — the analytical edge correctly identified this as a tight, low-scoring affair despite the high stakes.",
+    "new_text": "Germany secured a 1-1 draw against Paraguay in this FIFA World Cup Round of 32 fixture, but Paraguay advanced 4-3 on penalties. Paraguay managed only 3 shots throughout the match, failing to capitalize on their limited opportunities against a disciplined German backline. Delivered — the analytical edge correctly identified this as a tight, low-scoring affair despite the high stakes."
+  },
+  {
+    "id": "night_owl_2026-07-02_espn:760495",
+    "old_sha256": "a51d8621e1108b9374549efcd60b579de7e6e40099da10e01fa8ccfaa31e7225",
+    "new_sha256": "5a836b343bea55fb69e3dfb495c1e96ced56d8cb7afb9d0a20c4d0ae3435e855",
+    "word_count": 81,
+    "old_text": "England secured a 2-1 victory over Congo DR in this FIFA World Cup group stage clash, a result that hinges on a 1-point margin. England controlled the tempo through superior possession, forcing Congo DR to defend deep for long stretches of the match. The tactical shift arrived when England moved the ball into the final third with greater urgency, creating 3 shots that ultimately broke the deadlock. This win reshapes the group stage standings, pushing England toward a favorable spot in the knockout bracket. Congo DR now faces a difficult path to qualify for the next round.",
+    "new_text": "England secured a 2-1 victory over Congo DR in this FIFA World Cup Round of 32 clash, a result that hinges on a 1-point margin. England controlled the tempo through superior possession, forcing Congo DR to defend deep for long stretches of the match. The tactical shift arrived when England moved the ball into the final third with greater urgency, creating 3 shots that ultimately broke the deadlock. This win sends England to the Round of 16. Congo DR is eliminated."
+  },
+  {
+    "id": "night_owl_2026-07-02_espn:760493",
+    "old_sha256": "05a5291205616f5a6b4862a080b6b7c94d6d4d2a76a5e73a11ad85917635d540",
+    "new_sha256": "94ededc4b26073285daffb21ff7019891270fade02d099906e3e154914f24e0c",
+    "word_count": 76,
+    "old_text": "Belgium secured a 3-2 victory over Senegal, a 1-goal margin that reshapes the group stage standings. This result forces Senegal into a difficult path for the knockout bracket, as they now rely on goal differential to survive. Belgium controlled the tempo by winning the midfield battle, effectively limiting Senegal to only 3 shots on target throughout the match. With this win, Belgium moves into a favorable position to advance, while Senegal faces the reality of a narrow defeat. The tactical discipline shown by Belgium in the final minutes proved decisive in protecting their lead.",
+    "new_text": "Belgium secured a 3-2 victory over Senegal, a 1-goal margin in this Round of 32 match. This result eliminates Senegal. Belgium controlled the tempo by winning the midfield battle, effectively limiting Senegal to only 3 shots on target throughout the match. With this win, Belgium advances to the Round of 16, while Senegal faces the reality of a narrow defeat. The tactical discipline shown by Belgium in the final minutes proved decisive in protecting their lead."
+  },
+  {
+    "id": "night_owl_2026-07-03_espn:760496",
+    "old_sha256": "fdc2022e104a958527f7297deeb159ce8fcc885ee3220d434595c3151e3a1298",
+    "new_sha256": "f53953659ddff215528cb8c86c2b380bdc07bf9e18ee2d281bd6020bd9a8a364",
+    "word_count": 73,
+    "old_text": "Portugal secured a 1-goal margin victory over Croatia in this FIFA World Cup group stage clash, a result that forces a recalculation of the knockout bracket. The match reached a 52/100 drama peak as tactical adjustments in the final third proved decisive. With the final score sitting at 2-1, Portugal now holds the advantage in the group standings. Croatia failed to convert on 3 shots that carried high xG value, leaving the team to rely on goal differential for advancement. This result leaves the group wide open heading into the final round of matches.",
+    "new_text": "Portugal secured a 1-goal margin victory over Croatia in this FIFA World Cup Round of 32 clash, a result that forces a recalculation of the knockout bracket. The match reached a 52/100 drama peak as tactical adjustments in the final third proved decisive. With the final score sitting at 2-1, Portugal advances to the Round of 16. Croatia failed to convert on 3 shots that carried high xG value, leaving the team eliminated."
+  },
+  {
+    "id": "night_owl_2026-07-04_espn:760499",
+    "old_sha256": "d8bf0d7945a35068b70261c5a4efdaa1807dec52cadd3882db7f90b6b02f31f2",
+    "new_sha256": "d95d26638598e07da0f372a8cfb1fc8c0e1e5392979628496c36ee4138efc3df",
+    "word_count": 38,
+    "old_text": "Australia secured a 1-1 draw against Egypt in this FIFA World Cup group stage fixture, ultimately claiming the win by a 0-point margin. Tactical discipline defined the match, as Australia neutralized Egypt's transition attempts through a structured defensive shape. This result forces both squads to recalibrate their math on goal differential before the final group stage standings are settled. With the knockout bracket looming, Australia must now prepare for a tougher test in the middle third. Every goal matters in this format, and the 1-1 scoreline leaves little room for error in the next match.",
+    "new_text": "Australia secured a 1-1 draw against Egypt in this FIFA World Cup Round of 32 fixture, but Egypt advanced 4-2 on penalties. Tactical discipline defined the match, as Australia neutralized Egypt's transition attempts through a structured defensive shape."
+  },
+  {
+    "id": "night_owl_2026-07-04_espn:760501",
+    "old_sha256": "200063dcd0aa2abf6b073b3fb0f0b92a640b61a76858e8e0a1e16fc0a38c518f",
+    "new_sha256": "bad46663de1918e7108f04784917300f4c1cb195bbcf863f48f17f8877decfd0",
+    "word_count": 69,
+    "old_text": "Colombia secured a 1-0 victory against Ghana, establishing a 1-point margin that reshapes the group stage standings. This result forces Ghana into a difficult mathematical position regarding goal differential as the knockout bracket begins to take shape. Colombia maintained control through a tactical focus on limiting transitions, preventing Ghana from generating high-quality shots. With this 1-goal outcome, Colombia moves into a favorable position to dictate their own path through the remainder of the group stage. The defensive discipline displayed by Colombia effectively neutralized the opposition, ensuring a clean sheet in this FIFA World Cup 2026 fixture.",
+    "new_text": "Colombia secured a 1-0 victory against Ghana, establishing a 1-point margin in this Round of 32 match. This result eliminates Ghana. Colombia maintained control through a tactical focus on limiting transitions, preventing Ghana from generating high-quality shots. With this 1-goal outcome, Colombia advances to the Round of 16. The defensive discipline displayed by Colombia effectively neutralized the opposition, ensuring a clean sheet in this FIFA World Cup 2026 fixture."
+  },
+  {
+    "id": "night_owl_2026-07-05_espn:760502",
+    "old_sha256": "39c4c3528eb4011dc0fb7605e18e997035627e32cb871827a73b4a55c7528d96",
+    "new_sha256": "ee24503462ff09c7d3e7285ed4025b8b3ab3b0a2eb00496fbf0f382e0d4e6501",
+    "word_count": 87,
+    "old_text": "Morocco secured a 3-0 victory over Canada in this FIFA World Cup 2026 group stage match, establishing a 3-goal margin that significantly alters the standings. The game reached a drama peak of 52/100, characterized by a steady decline in intensity as the match progressed, with a 15-point drop in drama trend during the final minutes. Morocco maintained control throughout the 90 minutes, effectively neutralizing Canada's attempts to narrow the gap. This result forces Canada to re-evaluate their strategy for the remaining group stage fixtures. Delivered — the pre-game analytical signal correctly identified Morocco's tactical edge.",
+    "new_text": "Morocco secured a 3-0 victory over Canada in this FIFA World Cup 2026 Round of 16 match, establishing a 3-goal margin that sends Morocco to the quarterfinals. The game reached a drama peak of 52/100, characterized by a steady decline in intensity as the match progressed, with a 15-point drop in drama trend during the final minutes. Morocco maintained control throughout the 90 minutes, effectively neutralizing Canada's attempts to narrow the gap. This result eliminates Canada. Delivered — the pre-game analytical signal correctly identified Morocco's tactical edge."
+  },
+  {
+    "id": "night_owl_2026-07-05_espn:760503",
+    "old_sha256": "dfd330d8434a832f76e70fecd823348097ffabf1fd5f7e93fd7276822cd5fa1c",
+    "new_sha256": "5a6d3d6aacfbb5eb8f11dafb2077670c4fa9a82dd795b12b3ef6bd15e93ada1d",
+    "word_count": 87,
+    "old_text": "France secured a 1-goal victory over Paraguay in this FIFA World Cup group stage match, a result that forces a rethink of the knockout bracket. The game reached a 52/100 drama peak as the French side struggled to break down a disciplined defensive block. With this 1-0 win, France now shifts the math on goal differential for the remaining group stage fixtures. The tactical edge proved decisive as France maintained control through 3 shots on target while limiting Paraguay's transition opportunities. Delivered — the analytical signal correctly identified the narrow margin of this low-scoring contest.",
+    "new_text": "France secured a 1-goal victory over Paraguay in this FIFA World Cup Round of 16 match, a result that forces a rethink of the knockout bracket. The game reached a 52/100 drama peak as the French side struggled to break down a disciplined defensive block. With this 1-0 win, France advances to the quarterfinals. The tactical edge proved decisive as France maintained control through 3 shots on target while limiting Paraguay's transition opportunities. Delivered — the analytical signal correctly identified the narrow margin of this low-scoring contest."
+  },
+  {
+    "id": "night_owl_2026-07-06_espn:760504",
+    "old_sha256": "baa78e4184860f470d57f32b9692bf6ddb2bbd899b88d9ba6802f04be4fcdad2",
+    "new_sha256": "ab864cfc2d84b09bd91c07a1202c9b840c94d49fb2c378005abac8696672f171",
+    "word_count": 74,
+    "old_text": "Norway's 2-1 victory over Brazil in this FIFA World Cup group stage match hinges on a 1-goal margin that reshapes the entire bracket. Brazil controlled the flow of play, but Norway’s tactical discipline forced a breakdown in the final third that proved costly. This result leaves Brazil scrambling to calculate their path through the group stage standings while Norway moves into a favorable position for the knockout bracket. With the final score settled at 2-1, the tournament favorites now face an unexpected reality check regarding their defensive transition.",
+    "new_text": "Norway's 2-1 victory over Brazil in this FIFA World Cup Round of 16 match hinges on a 1-goal margin that reshapes the entire bracket. Brazil controlled the flow of play, but Norway’s tactical discipline forced a breakdown in the final third that proved costly. This result eliminates Brazil while Norway moves into the quarterfinals. With the final score settled at 2-1, the tournament favorites now face an unexpected reality check regarding their defensive transition."
+  },
+  {
+    "id": "night_owl_2026-07-07_espn:760506",
+    "old_sha256": "61d6f3f63b3cd9759cd81c315ac309029d1236dea3c9ea4e738720693193fa5c",
+    "new_sha256": "d44220cbe2ad123cafc90dfe031b15efd5019290ad05476262988f3e53e0f191",
+    "word_count": 80,
+    "old_text": "Spain secured a 1-0 victory over Portugal in this FIFA World Cup 2026 group stage match, maintaining a 1-goal margin throughout the 90 minutes of regulation. Spain controlled 58% of possession, limiting Portugal to 4 shots on target during the 90 minutes of play. This result moves Spain to 3 points in the group stage standings, while Portugal remains at 0 points after 1 match. Spain maintained a clean sheet over 90 minutes, effectively neutralizing the 1.2 xG generated by Portugal. Delivered — high-stakes tactical control defined the outcome.",
+    "new_text": "Spain secured a 1-0 victory over Portugal in this FIFA World Cup 2026 Round of 16 match, maintaining a 1-goal margin throughout the 90 minutes of regulation. Spain controlled 58% of possession, limiting Portugal to 4 shots on target during the 90 minutes of play. This result moves Spain to the quarterfinals, while Portugal is eliminated. Spain maintained a clean sheet over 90 minutes, effectively neutralizing the 1.2 xG generated by Portugal. Delivered — high-stakes tactical control defined the outcome."
+  },
+  {
+    "id": "night_owl_2026-07-08_espn:760509",
+    "old_sha256": "6f363357afeec487ccccd7695f4c4520176d835111fd0a95e49030f5a880dd6a",
+    "new_sha256": "0a87d69c1e27dbf28c54f3b049ec8edf7aa25bc18116292d90b55970e307b535",
+    "word_count": 82,
+    "old_text": "Argentina secured a 3-2 victory in this FIFA World Cup group stage match, a 1-goal margin that keeps their knockout bracket aspirations firmly in their own hands. Egypt struggled to contain the transition game, as Argentina exploited space behind the high line to create high-quality chances throughout the 90 minutes. With this result, Argentina moves to a 1-0 record in group play, while Egypt must now navigate the math of goal differential to survive. The tactical battle in the middle third proved decisive, as Argentina controlled the tempo to prevent a late equalizer.",
+    "new_text": "Argentina secured a 3-2 victory in this FIFA World Cup Round of 16 match, a 1-goal margin that keeps their knockout bracket aspirations firmly in their own hands. Egypt struggled to contain the transition game, as Argentina exploited space behind the high line to create high-quality chances throughout the 90 minutes. With this result, Argentina advances to the quarterfinals, while Egypt is eliminated. The tactical battle in the middle third proved decisive, as Argentina controlled the tempo to prevent a late equalizer."
+  },
+  {
+    "id": "night_owl_2026-07-08_espn:760508",
+    "old_sha256": "416bd38f3d7161caf66667e42056d37421a709218bbac1feba73c2138b8dc073",
+    "new_sha256": "d1b6a7f0f1472cc9580b9ae1efe331bc13ae2ce5b6282c55350a840f879ad1db",
+    "word_count": 86,
+    "old_text": "Switzerland secured a 0-0 draw against Colombia in this FIFA World Cup 2026 match, resulting in a 0-points margin that favored the Swiss side. The 84/100 drama peak reflects a sustained thriller that persisted through 120 minutes of extra time. Switzerland maintained 52% possession while limiting Colombia to 4 shots on target throughout the fixture. The tactical discipline of Switzerland resulted in a clean sheet, keeping the group stage standings tight. Delivered — the pre-game analytical signal correctly identified the high-drama potential of this specific matchup.",
+    "new_text": "Switzerland secured a 0-0 draw against Colombia in this FIFA World Cup 2026 match, resulting in a 0-points margin that favored the Swiss side. The 84/100 drama peak reflects a sustained thriller that persisted through 120 minutes of extra time. Switzerland maintained 52% possession while limiting Colombia to 4 shots on target throughout the fixture. The tactical discipline of Switzerland resulted in a clean sheet, and Switzerland advanced 4-3 on penalties. Delivered — the pre-game analytical signal correctly identified the high-drama potential of this specific matchup."
+  },
+  {
+    "id": "night_owl_2026-07-11_espn:760511",
+    "old_sha256": "1102f84ef3021f00a3be8165023059906252db6867e3e6190c458f75fdaf7336",
+    "new_sha256": "e8663d9dbf8d6172e44de1b96f639e00abcc07261f028a52bfbc8582704064e8",
+    "word_count": 58,
+    "old_text": "Spain secured a 2-1 victory over Belgium in this World Cup group stage clash, a one-goal margin that reshapes the standings for both sides. Tactical discipline defined the result, as Spain managed the transitions effectively while Belgium struggled to convert their share of possession into high-quality looks. With this result, Spain moves into a favorable position within the group, while Belgium faces the math of goal differential to survive the knockout bracket. Every match at this stage carries weight, and this result ensures the final group fixtures will be intense.",
+    "new_text": "Spain secured a 2-1 victory over Belgium in this World Cup quarterfinal clash, a one-goal margin that sends Spain to the semifinals. Tactical discipline defined the result, as Spain managed the transitions effectively while Belgium struggled to convert their share of possession into high-quality looks. With this result, Belgium is eliminated. Every match at this stage carries weight."
+  },
+  {
+    "id": "night_owl_2026-07-12_espn:760512",
+    "old_sha256": "e35e5708069300fbba534da5def56d8dd7675dcfce083ac890faf4f383cf174d",
+    "new_sha256": "33a76372446058e6aea6cf6e79d0ddcdd84a9b3c30be3d4bc3ebed333a26a438",
+    "word_count": 70,
+    "old_text": "England secured a 2-1 victory over Norway in this FIFA World Cup group stage match, moving them closer to the knockout bracket. The 1-goal margin reflects a contest defined by tactical discipline rather than chaotic transitions. England controlled the tempo through 3 shots on target, forcing Norway to defend deep for long stretches. This result reshapes the group standings, leaving Norway to calculate their path forward through goal differential. Delivered — the analytical signal correctly identified the tactical edge England held in the final third.",
+    "new_text": "England secured a 2-1 victory over Norway in this FIFA World Cup quarterfinal match, moving them into the semifinals. The 1-goal margin reflects a contest defined by tactical discipline rather than chaotic transitions. England controlled the tempo through 3 shots on target, forcing Norway to defend deep for long stretches. This result eliminates Norway. Delivered — the analytical signal correctly identified the tactical edge England held in the final third."
+  },
+  {
+    "id": "night_owl_2026-07-15_espn:760514",
+    "old_sha256": "0ba356f349c64f616e30582fc6c166882b163eb90dfe4cbe6aeca7126e6ebe78",
+    "new_sha256": "5100e3fa6573e34c3325f4c2909b3538b93cea3b22607a2b975c1f0174fb0e97",
+    "word_count": 61,
+    "old_text": "Spain secured a 2-0 victory over France, effectively shifting the group stage standings with a decisive 2-goal margin. This result forces France into a difficult position as they navigate the knockout bracket math. Spain controlled the pitch with a tactical discipline that kept France from finding any rhythm throughout the 90 minutes. A 2-0 scoreline reflects a defensive performance that earned Spain a clean sheet in this FIFA World Cup match. Spain now holds the advantage in the group, leaving France to chase points in their remaining fixtures.",
+    "new_text": "Spain secured a 2-0 victory over France, reaching the final with a decisive 2-goal margin. This result sends France to the third-place match. Spain controlled the pitch with a tactical discipline that kept France from finding any rhythm throughout the 90 minutes. A 2-0 scoreline reflects a defensive performance that earned Spain a clean sheet in this FIFA World Cup match."
+  },
+  {
+    "id": "night_owl_2026-07-16_espn:760515",
+    "old_sha256": "3895e59b61cf3af494e90b1c81f429d1526604747cbea133c125195114f959c2",
+    "new_sha256": "6c0ec28f8720c34839ddd88a4b638d0dc00809e9ed3d026f0f8f2fe2fb112ec8",
+    "word_count": 77,
+    "old_text": "Argentina secured a 2-1 victory over England in this FIFA World Cup 2026 group stage match, establishing a 1-goal margin. Lionel Messi converted 1 penalty kick in the 42nd minute, while Julian Alvarez added 1 goal in the 78th minute to overcome England's 1 goal from Harry Kane. Argentina maintained 54% possession throughout the 90 minutes, limiting England to 8 total shots. This 1-goal result shifts the group stage standings significantly as Argentina moves to 3 points. Delivered — high-drama knockout round intensity as billed.",
+    "new_text": "Argentina secured a 2-1 victory over England in this FIFA World Cup 2026 semifinal match, establishing a 1-goal margin. Lionel Messi converted 1 penalty kick in the 42nd minute, while Julian Alvarez added 1 goal in the 78th minute to overcome England's 1 goal from Harry Kane. Argentina maintained 54% possession throughout the 90 minutes, limiting England to 8 total shots. This 1-goal result sends Argentina to the final. Delivered — high-drama knockout round intensity as billed."
+  },
+  {
+    "id": "night_owl_2026-07-19_espn:760516",
+    "old_sha256": "0132f84eba83d4a78d51ce7dde64d396b8adf6af625325060b1b087fa82fbc01",
+    "new_sha256": "388843c478b90458ddc91fadd3bfa06f07b1ac7893bbb6836d9a85e2f33fd4b5",
+    "word_count": 70,
+    "old_text": "England converted 6 goals to overcome France in this FIFA World Cup 2026 match, securing a 2-goal margin of victory. This result shifts the group stage standings as England moves to 1 win in 1 match played. France ends this fixture with 4 goals, failing to secure points despite 10 total shots recorded during the 90 minutes. England maintained 52 percent possession to control the pace throughout the match. With an xG of 2.8, England prioritized high-percentage chances to break the 6-4 deadlock. France remains at 0 wins through 1 match in the current group stage.",
+    "new_text": "England converted 6 goals to overcome France in this FIFA World Cup 2026 match, securing a 2-goal margin of victory. This result gives England third place. France ends this fixture with 4 goals, finishing fourth despite 10 total shots recorded during the 90 minutes. England maintained 52 percent possession to control the pace throughout the match. With an xG of 2.8, England prioritized high-percentage chances to break the 6-4 deadlock."
+  },
+  {
+    "id": "night_owl_2026-07-20_espn:760517",
+    "old_sha256": "a8de7379371c9436f1e341aca5055952514a3e7a334ba16d1e0a5101a15ca113",
+    "new_sha256": "add663d4971c1d272567f02fa9b42e272964a644895a2574e5d726696a25ba5f",
+    "word_count": 69,
+    "old_text": "Spain secured a 1-0 victory over Argentina in this FIFA World Cup 2026 group stage match, establishing a 1-goal margin between the two sides. The game reached a 52/100 drama peak, reflecting a moderate tactical struggle that never escalated into a high-intensity thriller. Spain maintained control through disciplined defensive positioning to secure a clean sheet, while Argentina struggled to convert their shots into goals. This 1-goal result shifts the group stage standings, placing Spain in a favorable position as they advance toward the knockout bracket with 3 points from this opening fixture.",
+    "new_text": "Spain secured a 1-0 victory over Argentina in this FIFA World Cup 2026 final, establishing a 1-goal margin between the two sides. The game reached a 52/100 drama peak, reflecting a moderate tactical struggle that never escalated into a high-intensity thriller. Spain maintained control through disciplined defensive positioning to secure a clean sheet, while Argentina struggled to convert their shots into goals. This 1-goal result makes Spain world champions."
+  }
+]
