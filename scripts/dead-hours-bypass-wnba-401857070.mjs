@@ -48,7 +48,7 @@ async function main() {
 
     const resp = await fetch(`${RELAY_BASE}/journalism/game-complete`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-FIELD-Relay': process.env.RELAY_SHARED_SECRET },
         body: JSON.stringify(job),
     });
     const text = await resp.text();

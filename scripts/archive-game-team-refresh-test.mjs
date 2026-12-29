@@ -12,7 +12,7 @@ const DATE = '2099-01-02';
 async function post(body) {
     const r = await fetch(`${RELAY_BASE}/archive/game`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-FIELD-Relay': process.env.RELAY_SHARED_SECRET },
         body: JSON.stringify(body),
     });
     return { status: r.status, body: await r.text() };

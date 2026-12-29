@@ -19,6 +19,8 @@ BSD is asked only when ESPN's scoreboard supplies no scoring block (`src/gio-v1.
 The pin is `scripts/fixtures/game-line-variants-golden.json` as of `7f4ca3c64` (32 cases). Today (`gio-phase1-gameline-diff-2026-12-26.py`): 32 of 32 found, 24 produce the same line and leaders record, 8 differ, all soccer, all only by the team named after a scorer or red-carded player (`88f14ee2b`, owner approved 2026-12-23). 5 cases were added (football leaders from the game's list, `ee05834e3`; a red-zone line, `b7ac7a825`; an EFL Trophy case). `game-line-leaders-golden.json`: unchanged. `check-game-line-golden.mjs`: 76 of 76, 70 of 73 variants covered; never pinned: baseball in play, count and outs, runners. The half-time change (`671f9d9d0`, no down and distance) is held by `game-line-test.mjs`, not by the golden file.
 
 Pending: reading team names in a prompt written in production (`/quality/prompt-records?site=cron-game`), scheduled 2026-12-26 23:40Z.
+Read 2026-12-29: 533 `cron-game` prompts with a goal or red-card line since the change, 1,383 entries, none without a team; 45 stored recaps
+credit no goal to the wrong team (field-laboratory CC-CMD-2026-12-14-gio-v1-vertical-slice section 10 item 4).
 
 ## 6. MLB
 55 finished games of 2026 (12 dates, April to October), 110 team sides, read from the deployed `/v2/gio` and from ESPN's summary (`gio-phase1-mlb-check-2026-12-26.py`, `.json`).

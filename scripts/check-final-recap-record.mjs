@@ -23,8 +23,8 @@
 // WHAT THIS DOES NOT SHOW (printed as the coverage line, Rule 91): 20 stored recaps over three days and three sports,
 // not a rate; how the model answers the retry prompt (the proxy is scripted: that is read from the new table after
 // the deploy); any recap whose prompt carries no `Game data:` line (nhl-final and game-complete read as no-context,
-// which the table records as judged 0 so the denominator prints); the claims the rule's verb list does not read ("holds
-// a 3-0-3 record", "entered with a 2-1-0 record").
+// which the table records as judged 0 so the denominator prints); the claims the rule's verb list does not read ("entered
+// with a 2-1-0 record").
 //
 // Flags (used by scripts/mutate-final-recap-record.mjs, which runs this against broken copies):
 //   --quality <journalism-quality.js>  --index <index.js>  --record <final-recap-check.js>  --fail-fast
@@ -41,7 +41,7 @@ const rf = fs.existsSync(RECORD_PATH) ? await import(pathToFileURL(RECORD_PATH).
 const recordSrc = rf ? fs.readFileSync(RECORD_PATH, 'utf8') : '';
 const indexSrc = fs.readFileSync(path.resolve(flag('--index') || 'src/index.js'), 'utf8');
 const fx = JSON.parse(fs.readFileSync(path.resolve('scripts/fixtures/final-recap-record-rows.json'), 'utf8'));
-const { parsePromptContext, recordClaimHits, runQualityChain, hasCliche } = q;
+const { parsePromptContext, proseStyleFor, recordClaimHits, runQualityChain, hasCliche } = q;
 const retryPromptOf = (...a) => (typeof q.recordRetryPrompt === 'function' ? q.recordRetryPrompt(...a) : '');
 
 let passed = 0, fail = 0;
@@ -143,6 +143,24 @@ check('the stored Bolton recap that added the win to the record again is a hit',
     ['a lead after "a" is not a record', 'Arsenal moved to a 2-1 lead before the break.', []],
   ];
   for (const [name, t, want] of rows) check(`after an article: ${name}`, eq(read(t), want), show(read(t)));
+}
+
+console.log('\n[1c] a record a soccer side is said to hold');
+{
+  const read = (t, ctx = milCtx) => claimsOf(t, ctx);
+  const rows = [
+    ['a three-part record the line does not hold', 'Millwall holds a 8-6-10 record this season.', ['8-6-10 not-in-context']],
+    ['one the line holds', 'Cardiff, who carry a 7-7-9 record, are at home.', ['7-7-9 ok']],
+    ['"a ... mark"', 'Millwall now owns an 8-6-10 mark.', ['8-6-10 not-in-context']],
+    ['two parts are not read', 'Millwall holds a 2-1 record in cup ties.', []],
+    ['how a side came in is the earlier record', 'Millwall, who entered holding a 6-6-10 record, won late.', []],
+    ['a score is not a record', 'Millwall holds a 1-0-0 advantage.', []],
+  ];
+  for (const [name, t, want] of rows) check(`held record: ${name}`, eq(read(t), want), show(read(t)));
+  const goalie = 'Status: Final. Broadcast: x.\nGame data: A (20-10-3 season) 1 @ B (9-20-4 season) 2 · Final';
+  check('held record: not read outside soccer (a goalie holds one too)', recordClaimHits('Shesterkin holds a 12-5-2 record.', parsePromptContext(goalie, 'NHL')).claims.length === 0);
+  const soccerRule = (sport) => proseStyleFor(sport).includes('- SOCCER RECORDS:');
+  check('the writer is told the order, for soccer only', soccerRule('MLS') && soccerRule('EPL') && !soccerRule('NHL') && !soccerRule('NBA') && !soccerRule('MLB'));
 }
 
 console.log('\n[1b] the retry prompt (recordRetryPrompt)');

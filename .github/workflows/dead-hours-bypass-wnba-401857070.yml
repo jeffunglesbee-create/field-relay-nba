@@ -24,4 +24,6 @@ jobs:
           node-version: '22'
 
       - name: Trigger real completion for espn:401857070
+        env:
+          RELAY_SHARED_SECRET: ${{ secrets.RELAY_SHARED_SECRET }}
         run: node scripts/dead-hours-bypass-wnba-401857070.mjs

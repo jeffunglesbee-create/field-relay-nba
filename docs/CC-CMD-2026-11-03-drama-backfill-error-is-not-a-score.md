@@ -64,3 +64,9 @@ Held by `scripts/check-drama-backfill.py` in field-laboratory (the script run un
 **Not observed:** done condition 4. No scheduled run has met a refusal since the fix. The check proves the script against a stand-in, not the real relay and ESPN, and the AFL reader (it fetches ESPN directly) is held by no scenario.
 
 **Untouched:** the 35 other `drama_peak = 0` rows (MLB 30, WNBA 3, AFL 2) and Serie A (the classifier skips it), listed above. Nothing proves them wrong.
+
+## Added 2026-12-29: golf rows (read from code, not from the database)
+
+The app still posts `/archive/drama` for a golf round with `source_id` `golf_<eventId>`, and `dramaRow` (src/drama-row.js) matches an
+exact row id or a numeric ESPN id, so that post names no row. The 2-hourly drama backfill writes its own value onto golf rows. Neither
+was changed with the 2026-12-29 write gate; whether golf rows should carry a drama value at all is not decided.

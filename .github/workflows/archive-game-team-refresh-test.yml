@@ -18,4 +18,6 @@ jobs:
           node-version: '22'
 
       - name: Run team-refresh test
+        env:
+          RELAY_SHARED_SECRET: ${{ secrets.RELAY_SHARED_SECRET }}
         run: node scripts/archive-game-team-refresh-test.mjs

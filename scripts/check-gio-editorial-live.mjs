@@ -1,0 +1,251 @@
+#!/usr/bin/env node
+/**
+ * check-gio-editorial-live.mjs — the editorial block `gio_archive_editorial` reaches the three live recap writers, for finished games
+ * only (owner, 2026-12-29: connect it, ADR-002 not loosened; this replaces the 2026-12-28 "backfills only").
+ *
+ *   L1  buildFinishedGameEditorialBlock: a finished row gets the packet, with no drama figure in it; no finished mark, another day,
+ *       another event, a failed read or a hung read gets '' (and without a finished row the archive route is not asked)
+ *   L2  POST /journalism/game-complete (the final whistle): the queued prompt carries the packet, and does not for an unfinished row
+ *   L3  the 15-minute cycle, run for real against a stand-in scoreboard: the same
+ *   L4  the NHL final writer, run for real through /v2/games: the same, found by the archive twin's ESPN id, and none without a twin
+ *   L5  GameDO asks for the recap only after its /archive/game write has answered, and still asks when that write is refused or throws
+ *
+ * The backfills and the shooting rule are check-gio-editorial-wiring.mjs.
+ *   node scripts/check-gio-editorial-live.mjs [--mutate]
+ */
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { register } from 'node:module';
+import { resolve, join, dirname } from 'node:path';
+import { mkdtempSync, cpSync, readFileSync, writeFileSync, rmSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { spawnSync } from 'node:child_process';
+
+register('data:text/javascript,' + encodeURIComponent(
+  "export async function resolve(s, c, next) { if (s === '@cloudflare/puppeteer') return { url: 'data:text/javascript,export default {}', shortCircuit: true }; return next(s, c); }"));
+
+const ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
+const SRC = process.env.LIVE_EDITORIAL_SRC || join(ROOT, 'src');
+const SECRET = 'check-secret-not-real';
+const PACKET = '[GIO ARCHIVE EDITORIAL BRIEF';
+const DAY = '2099-12-13';
+
+const SCHEMA = [
+  `CREATE TABLE regular_season_games (id TEXT PRIMARY KEY, sport TEXT NOT NULL, league TEXT, date TEXT, home TEXT, away TEXT, home_score INTEGER, away_score INTEGER, venue TEXT, streams TEXT, note TEXT, local_note TEXT, tags TEXT, crew TEXT, created_at TEXT DEFAULT (datetime('now')), opening_odds TEXT, closing_odds TEXT, drama_peak REAL, drama_arc TEXT, espn_event_id TEXT, bsd_event_id TEXT, finalized_at TEXT, start_time TEXT, went_to_ot INTEGER, home_team_id TEXT, away_team_id TEXT, phase TEXT)`,
+  `CREATE TABLE postseason_games (id TEXT PRIMARY KEY, sport TEXT NOT NULL, league TEXT, series_key TEXT, round TEXT, game_number INTEGER, date TEXT, home TEXT, away TEXT, home_score INTEGER, away_score INTEGER, venue TEXT, espn_event_id TEXT, finalized_at TEXT, start_time TEXT, opening_odds TEXT, closing_odds TEXT, drama_peak REAL, drama_arc TEXT, went_to_ot INTEGER, importance TEXT, series_record TEXT, note TEXT, streams TEXT, crew TEXT)`,
+  `CREATE TABLE briefs (id TEXT PRIMARY KEY, date TEXT, brief_type TEXT, sport TEXT, game_id TEXT, brief_text TEXT, model TEXT, quality_score REAL, word_count INTEGER, context_hash TEXT, source TEXT, scoring_version INTEGER, created_at TEXT DEFAULT (datetime('now')), updated_at TEXT, finality TEXT, served_at TEXT)`,
+];
+
+const ROWS = [
+  // id, sport, league, date, home, away, hs, as, espn_event_id, start_time
+  ['NBA_f', 'NBA', 'NBA', DAY, 'New York Knicks', 'San Antonio Spurs', 101, 99, '401000001', `${DAY}T18:00Z`],
+  ['NHL_f', 'NHL', 'NHL', DAY, 'Rangers', 'Bruins', 3, 2, '401999999', '2099-12-14T00:00Z'],
+];
+
+async function cases() {
+  const { DatabaseSync } = await import('node:sqlite');
+  const load = (p) => import(pathToFileURL(join(SRC, p)).href);
+  const worker = (await load('index.js')).default;
+  const ca = await load('context-assembler.js');
+  const { GameDO } = await load('game-do.js');
+  const realFetch = globalThis.fetch, RealDate = Date;
+  globalThis.fetch = async () => { throw new Error('no network in this check'); };
+  const real = { log: console.log, error: console.error, warn: console.warn };
+  console.log = console.error = console.warn = () => {};
+
+  const fresh = ({ finished = true, rows = ROWS, lookups = { n: 0 } } = {}) => {
+    const db = new DatabaseSync(':memory:');
+    for (const s of SCHEMA) db.exec(s);
+    for (const [id, sport, league, date, home, away, hs, as, eid, start] of rows) {
+      db.prepare('INSERT INTO regular_season_games (id, sport, league, date, home, away, home_score, away_score, espn_event_id, start_time, finalized_at, drama_peak) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)')
+        .run(id, sport, league, date, home, away, hs, as, eid, start, finished ? `${date} 23:00:00` : null, 88.5);
+    }
+    const stmt = (sql, args) => ({
+      bind: (...a) => stmt(sql, a),
+      first: async () => db.prepare(sql).get(...args) ?? null,
+      all: async () => ({ results: db.prepare(sql).all(...args) }),
+      run: async () => ({ success: true, meta: { changes: Number(db.prepare(sql).run(...args).changes) } }),
+    });
+    const prepare = (sql) => { if (sql.includes('WHERE (espn_event_id = ? OR id = ?)')) lookups.n++; return stmt(sql, []); };
+    const sent = [], kv = new Map();
+    const env = {
+      ARCHIVE_DB: { prepare, batch: async (s) => Promise.all(s.map((x) => x.run())) },
+      RELAY_SHARED_SECRET: SECRET,
+      JOURNALISM_QUEUE: { send: async (m) => sent.push(m), sendBatch: async (ms) => sent.push(...ms.map((m) => m.body)) },
+      FIELD_JOURNALISM: { get: async (k) => kv.get(k) ?? null, put: async (k, v) => { kv.set(k, v); }, delete: async (k) => { kv.delete(k); } },
+    };
+    return { db, env, sent, lookups };
+  };
+
+  const results = [];
+  const expect = (name, got, want) => {
+    if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(`${name} is ${JSON.stringify(got)}, expected ${JSON.stringify(want)}`);
+  };
+  const row = async (id, desc, fn) => {
+    try { await fn(); results.push([true, id, desc]); } catch (e) { results.push([false, id, `${desc} :: ${String(e?.message ?? e).slice(0, 220)}`]); }
+  };
+  const atNow = async (iso, fn) => {
+    const NOW = RealDate.parse(iso);
+    globalThis.Date = class extends RealDate { constructor(...a) { if (a.length) super(...a); else super(NOW); } static now() { return NOW; } };
+    try { return await fn(); } finally { globalThis.Date = RealDate; }
+  };
+  const settle = async (promises) => { for (let i = 0; i < promises.length; i++) await promises[i]; };
+
+  await row('L1', 'a finished row gets the packet with no drama figure; anything else gets nothing', async () => {
+    const ok = fresh();
+    const packet = await ca.buildFinishedGameEditorialBlock(ok.env, '401000001', DAY);
+    expect('finished', packet.includes(PACKET), true);
+    expect('drama', /drama|88/i.test(packet), false);
+    for (const [label, world, args] of [
+      ['unfinished', fresh({ finished: false }), ['401000001', DAY]],
+      ['another day', fresh(), ['401000001', '2099-12-14']],
+      ['another event', fresh(), ['401000002', DAY]],
+      ['no day', fresh(), ['401000001', null]],
+      ['no event', fresh(), ['', DAY]],
+    ]) {
+      expect(label, await ca.buildFinishedGameEditorialBlock(world.env, ...args), '');
+      expect(`${label}: route lookups`, world.lookups.n, 0);
+    }
+    const broken = { ARCHIVE_DB: { prepare: () => { throw new Error('D1 down'); } } };
+    expect('a failed read', await ca.buildFinishedGameEditorialBlock(broken, '401000001', DAY), '');
+    const hung = { ARCHIVE_DB: { prepare: () => ({ bind: () => ({ first: () => new Promise(() => {}) }) }) } };
+    const waited = await Promise.race([ca.buildFinishedGameEditorialBlock(hung, '401000001', DAY, 30), new Promise((r) => setTimeout(() => r('still waiting'), 2000))]);
+    expect('a hung read', waited, '');
+  });
+
+  await row('L2', 'the final-whistle prompt carries the packet for a finished row only', async () => {
+    for (const finished of [true, false]) {
+      const w = fresh({ finished });
+      const body = { sport: 'nba', gameId: '401000001', home: 'New York Knicks', away: 'San Antonio Spurs', homeScore: 101, awayScore: 99, date: DAY };
+      const r = await worker.fetch(new Request('https://relay.test/journalism/game-complete', { method: 'POST', headers: { 'X-FIELD-Relay': SECRET }, body: JSON.stringify(body) }), w.env, { waitUntil() {} });
+      expect('status', r.status, 202);
+      expect('queued', w.sent.map((m) => m.promptSite), ['game-complete']);
+      expect(`finished=${finished}: packet`, w.sent[0].prompt.includes(PACKET), finished);
+    }
+  });
+
+  await row('L3', 'the 15-minute cycle puts the packet in the finished game\'s prompt only', async () => {
+    const team = (id, name, short, abbr) => ({ id, displayName: name, shortDisplayName: short, abbreviation: abbr });
+    const board = { events: [{ id: '401000001', date: `${DAY}T18:00Z`, season: { type: 2 }, competitions: [{ date: `${DAY}T18:00Z`,
+      competitors: [
+        { homeAway: 'home', score: '101', team: team('18', 'New York Knicks', 'Knicks', 'NY'), records: [{ summary: '20-5' }] },
+        { homeAway: 'away', score: '99', team: team('24', 'San Antonio Spurs', 'Spurs', 'SA'), records: [{ summary: '18-7' }] },
+      ],
+      status: { type: { state: 'post', completed: true, description: 'Final' } }, broadcasts: [], notes: [] }] }] };
+    for (const finished of [true, false]) {
+      const w = fresh({ finished });
+      // The cycle writes its slate paragraph before it queues any game, so the writing service answers too.
+      globalThis.fetch = async (url) => {
+        const u = String(url?.url ?? url);
+        if (u.includes('/basketball/nba/scoreboard')) return new Response(JSON.stringify(board));
+        if (u.includes('field-claude-proxy')) return new Response(JSON.stringify({ content: [{ type: 'text', text: 'The New York Knicks edged the San Antonio Spurs 101-99 on Sunday at home, a result that leaves both clubs near the top of their conference tables this month.' }] }));
+        return new Response('', { status: 404 });
+      };
+      await atNow(`${DAY}T23:30:00Z`, () => worker.fetch(new Request('https://relay.test/journalism/run?force=true', { method: 'POST' }), w.env, { waitUntil() {} }));
+      const mine = w.sent.filter((m) => m.promptSite === 'cron-game' && m.eventId === '401000001');
+      expect(`finished=${finished}: queued`, mine.length, 1);
+      expect(`finished=${finished}: packet`, mine[0].prompt.includes(PACKET), finished);
+    }
+  });
+
+  await row('L4', 'the NHL final writer finds the row by the twin\'s ESPN id; no twin or no finished mark, no packet', async () => {
+    const side = (place, name, abbrev, score) => ({ name: { default: `${place} ${name}` }, commonName: { default: name }, abbrev, score });
+    const board = { gamesByDate: [{ date: DAY, games: [{ id: 2099020001, gameState: 'FINAL', startTimeUTC: '2099-12-14T00:00:00Z',
+      homeTeam: side('New York', 'Rangers', 'NYR', 3), awayTeam: side('Boston', 'Bruins', 'BOS', 2), periodDescriptor: { number: 3, periodType: 'REG' } }] }] };
+    for (const [label, world, want] of [
+      ['finished', fresh(), true],
+      ['unfinished', fresh({ finished: false }), false],
+      ['no twin', fresh({ rows: [ROWS[0]] }), false],
+    ]) {
+      globalThis.fetch = async (url) => (/api-web\.nhle\.com\/v1\/scoreboard/.test(String(url?.url ?? url))
+        ? new Response(JSON.stringify(board)) : new Response('', { status: 404 }));
+      const waits = [];
+      await atNow('2099-12-14T03:00:00Z', async () => {
+        await worker.fetch(new Request(`https://relay.test/v2/games?sport=nhl&date=${DAY}`), world.env, { waitUntil: (p) => waits.push(p) });
+        await settle(waits);
+      });
+      const mine = world.sent.filter((m) => m.promptSite === 'nhl-final');
+      expect(`${label}: queued`, mine.length, 1);
+      expect(`${label}: packet`, mine[0].prompt.includes(PACKET), want);
+    }
+  });
+
+  await row('L5', 'GameDO asks for the recap after the archive write has answered, whatever it answered', async () => {
+    for (const [label, answer] of [['accepted', () => new Response('{"ok":true}')], ['refused', () => new Response('no', { status: 401 })], ['thrown', () => { throw new Error('reset'); }]]) {
+      const log = [];
+      globalThis.fetch = async (url) => {
+        const path = new URL(String(url?.url ?? url)).pathname;
+        if (path === '/archive/game') {
+          log.push('archive asked');
+          await new Promise((r) => setTimeout(r, 40));
+          log.push('archive answered');
+          return answer();
+        }
+        if (path === '/journalism/game-complete') log.push('recap asked');
+        return new Response('{}');
+      };
+      const store = new Map();
+      const ctx = { storage: { get: async (k) => store.get(k), put: async (k, v) => { if (typeof k === 'string') store.set(k, v); }, setAlarm: async () => {} },
+        getWebSockets: () => [], blockConcurrencyWhile: (fn) => fn() };
+      const game = new GameDO(ctx, { RELAY_SHARED_SECRET: SECRET });
+      game.gameId = '401000001'; game.sport = 'nba'; game.lastFacts = { state: 'live' };
+      game._fetchFacts = async () => ({ gameId: '401000001', sport: 'nba', state: 'final', homeScore: 101, awayScore: 99, homeName: 'New York Knicks', awayName: 'San Antonio Spurs', period: 4 });
+      await game._poll();
+      await new Promise((r) => setTimeout(r, 120));
+      expect(label, log, ['archive asked', 'archive answered', 'recap asked']);
+    }
+  });
+
+  Object.assign(console, real);
+  globalThis.fetch = realFetch;
+  return results;
+}
+
+// ── Rule 90: every break is applied to a copy of src/, its anchor asserted unique, and the named row must go red ──
+const MUTANTS = [
+  ['the 15-minute writer leaves the block out', 'index.js', '              _cronEditorialBlock,\n', '', 'L3'],
+  ['the NHL writer leaves the block out', 'index.js', '                                editorial,\n', '', 'L4'],
+  ['the NHL writer looks up the NHL\'s own game id', 'index.js', 'buildFinishedGameEditorialBlock(env, g.espnEventId, fieldDayOfInstant(g.start))', 'buildFinishedGameEditorialBlock(env, g.nhleGameId, fieldDayOfInstant(g.start))', 'L4'],
+  ['the final whistle leaves the block out', 'index.js', "sportContext: [sportContext, editorial].filter(Boolean).join('\\n') });", 'sportContext });', 'L2'],
+  ['the helper reads a row without the finished mark', 'context-assembler.js', " AND date = ? AND finalized_at IS NOT NULL LIMIT 1'", " AND date = ? LIMIT 1'", 'L1',
+    ['context-assembler.js', "            if (!row?.finalized_at) return '';\n            const block", '            if (!row) return \'\';\n            row.finalized_at = row.finalized_at || \'unmarked\';\n            const block']],
+  ['the helper ignores the day', 'context-assembler.js', 'WHERE espn_event_id = ? AND date = ? AND finalized_at IS NOT NULL', 'WHERE espn_event_id = ? AND ? IS NOT NULL AND finalized_at IS NOT NULL', 'L1'],
+  ['the helper waits for a hung read', 'context-assembler.js', "return await Promise.race([build(), new Promise(r => { timer = setTimeout(() => r(''), waitMs); })]);", 'return await build();', 'L1'],
+  ['the helper lets a failed read out', 'context-assembler.js', "console.error('[context-assembler] editorial block for a finished game failed (non-fatal):', err?.message || err);\n        return '';", 'throw err;', 'L1'],
+  ['GameDO stops waiting for the archive write', 'game-do.js', "await fetch(relayBase + '/archive/game', {", "fetch(relayBase + '/archive/game', {", 'L5'],
+];
+
+const results = await cases();
+const failed = results.filter((r) => !r[0]);
+if (process.env.LIVE_EDITORIAL_CHILD) {
+  for (const [, id] of failed) console.log(`RED ${id}`);
+  process.exit(failed.length ? 1 : 0);
+}
+for (const [ok, id, desc] of results) console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${id}  ${desc}`);
+console.log(`check-gio-editorial-live: ${results.length - failed.length} of ${results.length} rows PASS`);
+if (failed.length) process.exit(1);
+if (!process.argv.includes('--mutate')) process.exit(0);
+
+let caught = 0;
+for (const [name, file, find, replace, target, extra] of MUTANTS) {
+  const dir = mkdtempSync(join(tmpdir(), 'live-editorial-'));
+  try {
+    cpSync(join(ROOT, 'src'), join(dir, 'src'), { recursive: true });
+    cpSync(join(ROOT, 'package.json'), join(dir, 'package.json'));
+    try { symlinkSync(join(ROOT, 'node_modules'), join(dir, 'node_modules')); } catch { /* no node_modules: the loader stub covers the one package */ }
+    for (const [f, from, to] of [[file, find, replace], ...(extra ? [extra] : [])]) {
+      const p = join(dir, 'src', f);
+      const text = readFileSync(p, 'utf8');
+      const n = text.split(from).length - 1;
+      if (n !== 1) throw new Error(`anchor occurs ${n} times in ${f}: ${from.slice(0, 70)}`);
+      writeFileSync(p, text.replace(from, () => to));
+    }
+    const res = spawnSync(process.execPath, [fileURLToPath(import.meta.url)], { env: { ...process.env, LIVE_EDITORIAL_SRC: join(dir, 'src'), LIVE_EDITORIAL_CHILD: '1' }, encoding: 'utf8', timeout: 120000 });
+    const red = [...String(res.stdout).matchAll(/^RED (L\d)/gm)].map((m) => m[1]);
+    if (res.status === 1 && red.includes(target)) { caught++; console.log(`  CAUGHT  ${name}: red in ${red.join(', ')}`); }
+    else console.log(`  NOT CAUGHT  ${name}: exit ${res.status}, red ${red.join(',') || 'none'} ${String(res.stderr).slice(0, 200)}`);
+  } catch (e) {
+    console.log(`  NOT APPLIED  ${name}: ${e.message}`);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+console.log(`check-gio-editorial-live --mutate: ${caught} of ${MUTANTS.length} mutants caught`);
+process.exit(caught === MUTANTS.length ? 0 : 1);

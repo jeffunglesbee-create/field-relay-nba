@@ -33,7 +33,7 @@ const MUTANTS = [
   ['the sport not lower-cased', M, "sport: String(gm.league).toLowerCase(), gameId: gm.eventId,", "sport: String(gm.league), gameId: gm.eventId,"],
   ['the body drops the game id', M, "gameId: gm.eventId, home: gm.home,", "home: gm.home,"],
   ['the call goes to another route', M, "/journalism/game-complete`, {", "/journalism/enqueue`, {"],
-  ['the call is not a POST', M, "method: 'POST',\n                    headers: { 'Content-Type': 'application/json' },\n                    body: JSON.stringify(body),", "method: 'GET',\n                    headers: { 'Content-Type': 'application/json' },\n                    body: JSON.stringify(body),"],
+  ['the call is not a POST', M, "method: 'POST',\n                    headers: { 'Content-Type': 'application/json', 'X-FIELD-Relay': env.RELAY_SHARED_SECRET },\n                    body: JSON.stringify(body),", "method: 'GET',\n                    headers: { 'Content-Type': 'application/json', 'X-FIELD-Relay': env.RELAY_SHARED_SECRET },\n                    body: JSON.stringify(body),"],
   // the dead-hours candidates (2026-12-23)
   ['the candidates ignore a stored recap', M, "AND NOT EXISTS (SELECT 1 FROM briefs b WHERE b.id = 'game_recap_' || lower(g.sport) || '_' || g.espn_event_id)`", "`"],
   ['the candidates ask for a live brief id, not a recap id', M, "b.id = 'game_recap_' || lower(g.sport)", "b.id = 'game_live_' || lower(g.sport)"],

@@ -65,7 +65,7 @@ export function checkSources(index, proxy, others = {}) {
   const hits = index.match(literalGate) || [];
   ok('no gate compares X-FIELD-Relay to a literal or the old constant', hits.length === 0, `${hits.length} literal comparison(s) left`);
   const viaHelper = (index.match(/relaySecretMatches\(/g) || []).length - 1;   // minus the definition
-  ok('the gates go through the helper', viaHelper >= 12, `${viaHelper} call(s); 12 gates were converted on 2026-10-13`);
+  ok('the gates go through the helper', viaHelper >= 15, `${viaHelper} call(s); 12 gates were converted on 2026-10-13, 15 are expected since the two write routes took one on 2026-12-29`);
 
   // 3. no literal fallback after the binding, anywhere it was.
   for (const [file, text] of Object.entries({ [INDEX]: index, [PROXY]: proxy, ...others })) {

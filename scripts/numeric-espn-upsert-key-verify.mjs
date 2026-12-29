@@ -21,8 +21,8 @@
 // success.
 //
 // SYNTHETIC FUTURE DATES so no real slate is written to, and both are deleted at
-// the end. /archive/game needs no auth; the read-back and cleanup use
-// /d1/execute the way the other 52 scripts in this repo do.
+// the end. /archive/game, the read-back and the cleanup all take
+// the relay secret, as the other scripts in this repo send it to /d1/execute.
 //
 // Usage:  node scripts/numeric-espn-upsert-key-verify.mjs
 
@@ -58,7 +58,7 @@ const SPELLINGS = [
 async function post(body) {
     const r = await fetch(`${RELAY}/archive/game`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'User-Agent': UA },
+        headers: { 'X-FIELD-Relay': RELAY_GATE, 'Content-Type': 'application/json', 'User-Agent': UA },
         body: JSON.stringify(body),
     });
     return { status: r.status, body: (await r.text()).slice(0, 200) };

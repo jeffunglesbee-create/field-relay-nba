@@ -65,9 +65,13 @@ const CHECKS = [
     // it -- and the self-test caught that: cutting the argument at the call
     // site left the check green. The other two call sites (the declaration at
     // ~5332, /debug/gemini-model-test at ~9253) both sit above this slice.
-    holds: (src) => /buildGameCompletePrompt\(\{[^}]*\bsportContext\b[^}]*\}\)/
-      .test(src.slice(src.indexOf('[GAME-COMPLETE]'))),
-    breakIt: (src) => src.replace('debriefCtx, sportContext });', 'debriefCtx });'),
+    // Since 2026-12-29 the argument is `sportContext: [sportContext, editorial]...`, so the key alone proves nothing: the
+    // value has to name the assembled sportContext (or be the shorthand).
+    holds: (src) => {
+      const call = src.slice(src.indexOf('[GAME-COMPLETE]')).match(/buildGameCompletePrompt\(\{[^}]*\}\)/)?.[0] || '';
+      return /[{,]\s*sportContext\s*[,}]/.test(call) || /\bsportContext:[^}]*\bsportContext\b/.test(call);
+    },
+    breakIt: (src) => src.replace('sportContext: [sportContext, editorial]', 'sportContext: [editorial]'),
   },
   {
     // Rule 5: a context source can never break a primary function, and the

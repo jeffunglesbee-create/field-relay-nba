@@ -481,16 +481,19 @@ export class GameDO {
                         round:      facts.round,
                         went_to_ot: wentToOT,
                     };
-                    fetch(relayBase + '/archive/game', {
+                    // Waited for, up to 10s: this write stamps the row's finished mark, and the recap asked for below carries the
+                    // game's editorial block only for a row that has it. A failed or refused write still asks for the recap.
+                    await fetch(relayBase + '/archive/game', {
+                        signal: AbortSignal.timeout(10000),
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                        headers: { 'Content-Type': 'application/json', 'X-FIELD-Relay': this.env.RELAY_SHARED_SECRET },
                         body: JSON.stringify(payload),
-                    }).catch(() => { /* archive failure cannot affect DO */ });
+                    }).then(r => { if (!r.ok) console.error(`[GAME-DO] /archive/game answered ${r.status}`); }).catch(() => { /* archive failure cannot affect DO */ });
                     // Trigger journalism immediately — don't wait for the next cron tick.
                     // Relay-side handler builds the prompt and enqueues type:game-brief.
                     fetch(relayBase + '/journalism/game-complete', {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                        headers: { 'Content-Type': 'application/json', 'X-FIELD-Relay': this.env.RELAY_SHARED_SECRET },
                         body: JSON.stringify({
                             sport:      this.sport,
                             gameId:     this.gameId,
@@ -500,7 +503,7 @@ export class GameDO {
                             awayScore:  facts.awayScore,
                             date,
                         }),
-                    }).catch(() => { /* journalism dispatch failure cannot affect DO */ });
+                    }).then(r => { if (!r.ok) console.error(`[GAME-DO] /journalism/game-complete answered ${r.status}`); }).catch(() => { /* journalism dispatch failure cannot affect DO */ });
                     // Gap 6: game-final push — debrief deep-link notification.
                     // Trigger: game-final state (objective event). NOT gated on drama score.
                     fetch(relayBase + '/push/game-final', {

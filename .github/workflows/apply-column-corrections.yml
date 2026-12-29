@@ -1,0 +1,58 @@
+name: Apply column corrections
+
+# Live D1 writes (brief dates and types, match ids), approved by the owner 2026-12-29: "Yes to all".
+# Manual dispatch only. Writes only where the column still holds the saved old value, then re-reads every row.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check | apply | restore"
+        required: true
+        default: "check"
+      plan_file:
+        description: "outbox plan file; empty = outbox/column-corrections-2026-12-29.json"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apply-column-corrections
+  cancel-in-progress: false
+
+jobs:
+  correct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      RELAY_SHARED_SECRET: ${{ secrets.RELAY_SHARED_SECRET }}
+      MODE: ${{ github.event.inputs.mode || 'check' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Choose the plan
+        env:
+          PLAN_INPUT: ${{ github.event.inputs.plan_file }}
+        run: |
+          plan="${PLAN_INPUT:-outbox/column-corrections-2026-12-29.json}"
+          case "$plan" in *..*|*[!A-Za-z0-9._/-]*) echo "bad plan file name"; exit 1 ;; outbox/*.json) ;; *) echo "plan must be a json file in outbox/"; exit 1 ;; esac
+          test -f "$plan" || { echo "no such plan file: $plan"; exit 1; }
+          out="${plan%.json}-$MODE-result.json"
+          { echo "PLAN_FILE=$plan"; echo "OUT_FILE=$out"; } >> "$GITHUB_ENV"
+      - name: Run (${{ github.event.inputs.mode }})
+        run: node scripts/apply-column-corrections.mjs
+      - name: Commit the result
+        if: always()
+        run: |
+          git config user.name "FIELD CI"
+          git config user.email "claude@field.dev"
+          git add "$OUT_FILE" || { echo "no result file"; exit 0; }
+          git diff --cached --quiet || git commit -m "chore: column corrections, $MODE result"
+          for i in 1 2 3; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep $((i * 5)); done
+          git fetch -q origin main
+          git merge-base --is-ancestor HEAD origin/main \
+            || { echo "FAIL: push did not land after retries"; exit 1; }

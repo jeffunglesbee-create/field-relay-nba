@@ -23,7 +23,7 @@ async function main() {
     for (const job of jobs) {
         const resp = await fetch(`${RELAY_BASE}/journalism/game-complete`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'X-FIELD-Relay': process.env.RELAY_SHARED_SECRET },
             body: JSON.stringify(job),
         });
         console.log(`${job.gameId}: status ${resp.status}`);

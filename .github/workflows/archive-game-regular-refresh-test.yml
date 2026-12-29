@@ -18,4 +18,6 @@ jobs:
           node-version: '22'
 
       - name: Run regular-season refresh test
+        env:
+          RELAY_SHARED_SECRET: ${{ secrets.RELAY_SHARED_SECRET }}
         run: node scripts/archive-game-regular-refresh-test.mjs

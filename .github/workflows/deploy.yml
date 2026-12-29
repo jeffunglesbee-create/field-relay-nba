@@ -783,10 +783,23 @@ jobs:
       # scripts/check-archive-event-row.mjs: POST /archive/game writes one row per event. GameDO sends `nba` where the seed sends
       # `NBA`, and the route built the id from the string as sent, so one game got two rows (docs/CC-CMD-2026-09-13-archive-duplicate-rows.md,
       # 2026-12-26). NHL rows are found by date and both clubs, because GameDO posts league ids. It runs the whole Worker offline
-      # on a node:sqlite table; --mutate breaks the lookup or the route twelve ways.
+      # on a node:sqlite table; --mutate breaks the lookup or the route sixteen ways (the day list's one copy per game included).
       - name: POST /archive/game writes one row per event, and the check can fail
         if: always()
         run: node scripts/check-archive-event-row.mjs && node scripts/check-archive-event-row.mjs --mutate
+
+      # scripts/check-archive-write-gate.mjs (CC-CMD-2026-10-14-archive-game-unauthenticated-write): POST /archive/game and
+      # POST /journalism/game-complete take the relay secret, the Worker's nine write calls send it, and the golf rows the app used
+      # to post are written by the journalism cycle. Offline, on a node:sqlite table; --mutate breaks it eighteen ways.
+      - name: The two write routes take the relay secret, and the check can fail
+        if: always()
+        run: node scripts/check-archive-write-gate.mjs && node scripts/check-archive-write-gate.mjs --mutate
+
+      # scripts/check-request-log-redaction.mjs: the request log for /mcp, /oauth/*, /.well-known/* and /debug/recent-requests
+      # keeps no secret header and no token query value. Offline; --mutate breaks it five ways.
+      - name: The request log keeps no secret, and the check can fail
+        if: always()
+        run: node scripts/check-request-log-redaction.mjs && node scripts/check-request-log-redaction.mjs --mutate
 
       # scripts/check-drama-identity.mjs: POST /archive/drama writes only the row it names (its id or its ESPN event id, exactly).
       # The route matched part of an id, so the app's schedule position `g3` named `nba-ecf-2026-g3`
@@ -836,11 +849,16 @@ jobs:
         if: always()
         run: node scripts/check-gio-r2-depth.mjs && node scripts/check-gio-r2-depth.mjs --mutate
 
+      - name: The three live recap writers carry the editorial block for a finished game only, and the check can fail
+        if: always()
+        run: |
+          node scripts/check-gio-editorial-live.mjs --mutate
+
       # field-relay-nba docs/CC-CMD-2026-12-28-gio-editorial-wiring.md (owner, 2026-12-28: the editorial block reads at the two backfills only, and stays last in priority):
       # scripts/check-gio-editorial-wiring.mjs holds the hand-over of date, finalized_at and espn_event_id, the two refusals (no finalized_at, no espn_event_id: the
       # route is never reached), the order, the call-site list and the one-statement-about-shooting rule on a capture whose facts carry shot counts; --mutate breaks it
       # 15 ways and each break must turn the row it targets red. It runs in a few seconds. if: always() is required here (rule D1 of scripts/check-doc-checks-always-run.py).
-      - name: The editorial block is handed a finalized row at the two backfills only, and the check can fail
+      - name: Through assembleContext the editorial block gets a finalized row at the two backfills only, and the check can fail
         if: always()
         run: node scripts/check-gio-editorial-wiring.mjs && node scripts/check-gio-editorial-wiring.mjs --mutate
 

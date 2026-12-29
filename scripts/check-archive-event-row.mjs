@@ -44,15 +44,24 @@ async function cases() {
       all: async () => ({ results: db.prepare(sql).all(...args) }),
       run: async () => ({ success: true, meta: { changes: Number(db.prepare(sql).run(...args).changes) } }),
     });
-    const env = { ARCHIVE_DB: { prepare: (sql) => stmt(sql, []) } };
+    const env = { ARCHIVE_DB: { prepare: (sql) => stmt(sql, []) }, RELAY_SHARED_SECRET: 'stub' };
     const post = async (body) => {
-      const r = await worker.fetch(new Request('https://relay.test/archive/game', { method: 'POST', body: JSON.stringify(body) }), env, { waitUntil() {} });
+      const r = await worker.fetch(new Request('https://relay.test/archive/game', { method: 'POST', headers: { 'X-FIELD-Relay': 'stub' }, body: JSON.stringify(body) }), env, { waitUntil() {} });
       const j = await r.json();
       if (r.status !== 200) throw new Error(`the route answered ${r.status}: ${JSON.stringify(j).slice(0, 100)}`);
       return j;
     };
     const rows = (table = 'regular_season_games') => db.prepare(`SELECT * FROM ${table} ORDER BY created_at, id`).all();
-    return { db, post, rows };
+    const day = async (date) => {
+      const r = await worker.fetch(new Request(`https://relay.test/context/date/${date}`), env, { waitUntil() {} });
+      const j = await r.json();
+      if (r.status !== 200) throw new Error(`the day list answered ${r.status}`);
+      return j.games.regular.map((g) => g.id);
+    };
+    const put = (id, sport, date, home, away, eventId, extra = {}) => db.prepare(
+      'INSERT INTO regular_season_games (id, sport, date, home, away, espn_event_id, created_at, opening_odds, start_time) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .run(id, sport, date, home, away, eventId, extra.created ?? '2026-12-25 10:00:00', extra.odds ?? null, extra.start ?? null);
+    return { db, post, rows, day, put };
   };
 
   const expect = (name, got, want) => {
@@ -162,6 +171,35 @@ async function cases() {
     expect('postseason row ids', rows('postseason_games').map((r) => r.id), ['nba_nba-finals-2027_f_2026-12-25']);
     expect('regular rows', rows().map((r) => r.home_score), [null]);
   });
+  // The day list: second copies stored before the writer was fixed are kept and not served.
+  await row('day list: two stored copies of an NBA and a WNBA game are served once, the seeded row, and nothing is deleted', async ({ day, put, rows }) => {
+    put(`nba_2026-12-25_e${EVENT}`, 'nba', '2026-12-25', 'New York Knicks', 'San Antonio Spurs', EVENT, { created: '2026-12-25 09:00:00' });
+    put(`NBA_2026-12-25_e${EVENT}`, 'NBA', '2026-12-25', 'Knicks', 'Spurs', EVENT, { start: '2026-12-25T17:00Z' });
+    put('wnba_2026-12-25_e401700001', 'wnba', '2026-12-25', 'Atlanta Dream', 'Minnesota Lynx', '401700001', { odds: '{"a":1}' });
+    put('WNBA_2026-12-25_e401700001', 'WNBA', '2026-12-25', 'Dream', 'Lynx', '401700001', { odds: '{"a":2}', start: '2026-12-25T19:00Z' });
+    expect('served', (await day('2026-12-25')).sort(), [`NBA_2026-12-25_e${EVENT}`, 'WNBA_2026-12-25_e401700001']);
+    expect('stored', rows().length, 4);
+  });
+  await row('day list: two stored copies of an NHL game, under two ids, are served once', async ({ day, put }) => {
+    put('nhl_2026-11-21_e2026020359', 'nhl', '2026-11-21', 'Carolina Hurricanes', 'Edmonton Oilers', '2026020359', { created: '2026-11-21 20:00:00' });
+    put('NHL_2026-11-21_e401892754', 'NHL', '2026-11-21', 'Hurricanes', 'Oilers', '401892754', { start: '2026-11-21T18:00Z' });
+    put('NHL_2026-11-21_e401892755', 'NHL', '2026-11-21', 'Devils', 'Rangers', '401892755');
+    expect('served', (await day('2026-11-21')).sort(), ['NHL_2026-11-21_e401892754', 'NHL_2026-11-21_e401892755']);
+  });
+  await row('day list: a baseball doubleheader and two golf rows under one event id are all served', async ({ day, put }) => {
+    put('MLB_2026-09-04_e401000001', 'MLB', '2026-09-04', 'Guardians', 'Tigers', '401000001');
+    put('MLB_2026-09-04_e401000002', 'MLB', '2026-09-04', 'Guardians', 'Tigers', '401000002');
+    put('golf_R4', 'golf', '2026-09-04', 'Hero World Challenge', 'R4', 'golf_401850982');
+    put('golf_PO', 'golf', '2026-09-04', 'Hero World Challenge', 'PO', 'golf_401850982');
+    expect('served', (await day('2026-09-04')).length, 4);
+  });
+  await row('day list: rows with no event id, and rows of one event on different dates, are all served', async ({ day, put }) => {
+    put('NBA_a', 'NBA', '2026-12-26', 'Knicks', 'Spurs', null);
+    put('NBA_b', 'NBA', '2026-12-26', 'Knicks', 'Spurs', null);
+    put('NBA_c', 'NBA', '2026-12-26', 'Lakers', 'Suns', '401000010');
+    put('NBA_d', 'NBA', '2026-12-27', 'Lakers', 'Suns', '401000010');
+    expect('served', [(await day('2026-12-26')).length, (await day('2026-12-27')).length], [3, 1]);
+  });
   return results;
 }
 
@@ -178,6 +216,10 @@ const BREAKS = [
   ['one club in common is enough', 'src/archive-event-row.js', 'sameClub(r.home, home) && sameClub(r.away, away)', 'sameClub(r.home, home) || sameClub(r.away, away)'],
   ['the found row takes the caller\'s names', 'src/index.js', 'moved && held.home != null ? null : home || null', 'home || null'],
   ['a caller can no longer refresh its own names', 'src/index.js', 'const moved = held != null && held.id !== id;', 'const moved = held != null;'],
+  ['the day list serves every stored copy', 'src/index.js', 'regular:    reg.status === \'fulfilled\' ? oneRowPerEvent(reg.value.results', 'regular:    reg.status === \'fulfilled\' ? (reg.value.results'],
+  ['the day list folds every sport', 'src/archive-event-row.js', "if (!ONE_ROW_SPORTS.has(sport)) return false;", ''],
+  ['the day list keeps the newer copy', 'src/archive-event-row.js', 'const ordered = [...rows].sort(byRowOrder);', 'const ordered = [...rows].sort(byRowOrder).reverse();'],
+  ['the day list folds NHL games with one club in common', 'src/archive-event-row.js', 'sameClub(k.home, r.home) && sameClub(k.away, r.away)', 'sameClub(k.home, r.home) || sameClub(k.away, r.away)'],
   ['a series write is redirected too', 'src/index.js', 'const held = !series_key && isEspnEventId(source_id)', 'const held = isEspnEventId(source_id)'],
 ];
 

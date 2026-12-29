@@ -79,7 +79,7 @@ const ROUTES = [
     call: () => new Request('https://x.test/archive/odds-backfill?date=2026-10-01', { headers: { Authorization: `Bearer ${MCP_SECRET}` } }),
     seed: { games: true } },
   { label: 'archiveGameClosing',  cron: 'fetchSportOddsHistorical',
-    call: () => new Request('https://x.test/archive/game', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    call: () => new Request('https://x.test/archive/game', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-FIELD-Relay': 's' },
       body: JSON.stringify({ sport: 'MLB', league: 'MLB', date: '2026-10-01', home: 'Rays', away: 'Guardians',
         home_score: 3, away_score: 2, start_time: '2026-10-01T23:00:00Z' }) }),
     seed: { games: true, final: true } },

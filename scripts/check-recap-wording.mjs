@@ -164,7 +164,7 @@ function world() {
   return {
     cycle: () => run('https://relay.test/journalism/run?force=true', { method: 'POST' }),
     nhlPull: () => run(`https://relay.test/v2/games?sport=nhl&date=${DAY}`),
-    complete: body => run('https://relay.test/journalism/game-complete', { method: 'POST', body: JSON.stringify(body) }),
+    complete: body => run('https://relay.test/journalism/game-complete', { method: 'POST', headers: { 'X-FIELD-Relay': 'stub' }, body: JSON.stringify(body) }),
   };
 }
 

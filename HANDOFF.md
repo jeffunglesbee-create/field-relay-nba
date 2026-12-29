@@ -1,5 +1,24 @@
 # FIELD Relay — HANDOFF
 
+## 2026-12-29 — stored recap corrections: planned and approved, saved copies made, NOT YET APPLIED
+
+114 texts and 423 dates, types and match ids. The apply runs after the relay deploy. 500 non-NHL previews filed a day late are listed
+and are not part of it.
+
+**Session doc:** outbox/cc-session-2026-12-29-stored-text.md
+
+## 2026-12-29 — the three live recap writers carry the GIO editorial block for a finished game
+
+Replaces the 2026-12-28 "backfills only". Finished rows only, no drama figure. First production read scheduled for 2026-12-30 07:00 UTC.
+
+**Session doc:** outbox/cc-session-2026-12-29-gio-live-writers.md
+
+## 2026-12-29 — the two open write routes take the relay secret; the relay writes golf rows
+
+Built and committed; deploy and the done condition (401 without, 200 with, a scheduled write after the deploy) are recorded in the session doc.
+
+**Session doc:** outbox/cc-session-2026-12-29-write-gate.md
+
 ## 2026-12-29 — the shared secret is rotated and the old value is out of the files on main
 
 Run 52474078796: new value accepted, old value refused. 33 prose copies redacted here, 5 in the app; both allowances are 0.

@@ -20,4 +20,6 @@ jobs:
           node-version: '22'
 
       - name: Force batch completion
+        env:
+          RELAY_SHARED_SECRET: ${{ secrets.RELAY_SHARED_SECRET }}
         run: node scripts/force-batch-completion-test.mjs

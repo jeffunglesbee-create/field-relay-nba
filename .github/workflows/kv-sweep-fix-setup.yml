@@ -18,4 +18,6 @@ jobs:
           node-version: '22'
 
       - name: Run setup
+        env:
+          RELAY_SHARED_SECRET: ${{ secrets.RELAY_SHARED_SECRET }}
         run: node scripts/kv-sweep-fix-setup.mjs

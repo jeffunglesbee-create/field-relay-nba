@@ -21,4 +21,6 @@ jobs:
           node-version: '22'
 
       - name: Force fresh completion
+        env:
+          RELAY_SHARED_SECRET: ${{ secrets.RELAY_SHARED_SECRET }}
         run: node scripts/force-fresh-completion-test.mjs

@@ -76,6 +76,7 @@ function stubFetch(log, aflapiMode = 'ok', archiveMode = 'ok', reads = []) {
 // d1: an array that counts every prepare() (a switched-off feed must make none).
 const envStub = (rows = new Map(), mode = 'ok', extra = {}, d1 = []) => ({
   ARCHIVE_DB: { prepare: () => { d1.push(1); return { bind: id => ({ first: async () => { if (mode === 'dbfail') throw new Error('D1 down'); return rows.has(id) ? rows.get(id) : null; } }) }; } },
+  RELAY_SHARED_SECRET: 'stub',
   ...extra,
 });
 
@@ -111,7 +112,7 @@ async function selfTest() {
     sport: 'AFLW', league: 'AFLW', date: '2026-11-27', home: 'North Melbourne', away: 'Melbourne', home_score: null, away_score: null,
     venue: 'IKON Park', start_time: '2026-11-27T08:45Z', source_id: 'aflapi:9081', went_to_ot: null });
   eq('S1 the summary counts what it did', s1.result, { dates: 1, games: 2, seeded: 2, finalised: 0, settled: 0, errors: 0 });
-  eq('S1 the POST says it is JSON', s1.posts[0]?.headers, { 'Content-Type': 'application/json' });
+  eq('S1 the POST says it is JSON and carries the relay secret', s1.posts[0]?.headers, { 'Content-Type': 'application/json', 'X-FIELD-Relay': 'stub' });
 
   // S2: both rows exist (skeletons): nothing is written.
   const s2 = await run(['2026-11-27'], { rows: new Map([['aflapi:9081', { home_score: null }], ['aflapi:9082', { home_score: null }]]) });
@@ -160,10 +161,10 @@ async function selfTest() {
   {
     const binds = [];
     const dbStmt = { run: async () => ({}), first: async () => null, all: async () => ({ results: [] }) };
-    const env = { ARCHIVE_DB: { prepare: sql => ({ ...dbStmt, bind: (...a) => { binds.push({ sql, a }); return dbStmt; } }) } };
+    const env = { ARCHIVE_DB: { prepare: sql => ({ ...dbStmt, bind: (...a) => { binds.push({ sql, a }); return dbStmt; } }) }, RELAY_SHARED_SECRET: 'stub' };
     const waits = []; const ctx = { waitUntil: p => waits.push(p), passThroughOnException() {} };
     const worker = mod.default;
-    const resp = await silenced(() => worker.fetch(new Request(`${RELAY}/archive/game`, { method: 'POST', body: JSON.stringify(body(s1, 9081)) }), env, ctx));
+    const resp = await silenced(() => worker.fetch(new Request(`${RELAY}/archive/game`, { method: 'POST', headers: { 'X-FIELD-Relay': 'stub' }, body: JSON.stringify(body(s1, 9081)) }), env, ctx));
     await Promise.allSettled(waits);
     const ins = binds.find(b => /INSERT INTO regular_season_games/.test(b.sql));
     eq('R the real route accepts the body and writes one regular_season_games row', [resp.status, !!ins], [200, true]);

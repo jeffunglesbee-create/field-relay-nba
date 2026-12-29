@@ -36,13 +36,15 @@ function makeD1() {
     CREATE TABLE regular_season_games (
       id TEXT PRIMARY KEY, sport TEXT, league TEXT, date TEXT, home TEXT, away TEXT,
       home_score INTEGER, away_score INTEGER, venue TEXT, streams TEXT, note TEXT, crew TEXT,
-      espn_event_id TEXT, went_to_ot INTEGER, start_time TEXT, finalized_at TEXT
+      espn_event_id TEXT, went_to_ot INTEGER, start_time TEXT, finalized_at TEXT,
+      opening_odds TEXT, closing_odds TEXT, drama_peak REAL, drama_arc TEXT, created_at TEXT DEFAULT (datetime('now'))
     );
     CREATE TABLE postseason_games (
       id TEXT PRIMARY KEY, sport TEXT, series_key TEXT, round TEXT, game_number INTEGER, date TEXT,
       home TEXT, away TEXT, home_score INTEGER, away_score INTEGER, venue TEXT, streams TEXT,
       note TEXT, series_record TEXT, importance TEXT, league TEXT, crew TEXT,
-      espn_event_id TEXT, went_to_ot INTEGER, start_time TEXT, finalized_at TEXT
+      espn_event_id TEXT, went_to_ot INTEGER, start_time TEXT, finalized_at TEXT,
+      opening_odds TEXT, closing_odds TEXT, drama_peak REAL, drama_arc TEXT, created_at TEXT DEFAULT (datetime('now'))
     );
   `);
   const wrap = (sql, params = []) => ({
@@ -64,12 +66,12 @@ async function silenced(fn) {
 const mod = await import(pathToFileURL(SRC).href);
 const worker = mod.default;
 const { db, d1 } = makeD1();
-const env = { ARCHIVE_DB: d1 };
+const env = { ARCHIVE_DB: d1, RELAY_SHARED_SECRET: 'stub' };
 const post = async (body) => {
   const waits = [];
   const ctx = { waitUntil: (p) => waits.push(p), passThroughOnException() {} };
   const resp = await silenced(() => worker.fetch(new Request(`${RELAY}/archive/game`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-FIELD-Relay': 'stub' }, body: JSON.stringify(body),
   }), env, ctx));
   await Promise.allSettled(waits);
   return { status: resp.status, json: await resp.json() };

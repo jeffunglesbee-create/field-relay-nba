@@ -88,7 +88,7 @@ export async function enqueueYesterdayRecaps(env, finals, deps) {
             try {
                 const w = await deps.fetchFn(`${deps.relayBase}/journalism/game-complete`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', 'X-FIELD-Relay': env.RELAY_SHARED_SECRET },
                     body: JSON.stringify(body),
                 });
                 if (!w.ok) { result.errors++; continue; }

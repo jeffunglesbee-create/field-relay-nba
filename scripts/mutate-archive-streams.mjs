@@ -17,7 +17,7 @@ const MUTANTS = [
   ['changes not counted', 'src/archive-streams.js', "Number(r?.meta?.changes) || 0", "1"],
   ['a failing batch thrown', 'src/archive-streams.js', "result.errors++;\n        }\n    }\n    return result;", "throw e;\n        }\n    }\n    return result;"],
   ['the join separator changed', 'src/archive-streams.js', "names.join(', ')", "names.join(',')"],
-  ['the catch-up body without streams', 'src/index.js', "            streams: streamsFromBroadcasts(gm.broadcasts),\n          }),\n        }).catch((e) => { console.error(\"[ARCHIVE-CATCHUP]", "          }),\n        }).catch((e) => { console.error(\"[ARCHIVE-CATCHUP]"],
+  ['the catch-up body without streams', 'src/index.js', "            streams: streamsFromBroadcasts(gm.broadcasts),\n          }),\n        }).then(r => { if (!r.ok)", "          }),\n        }).then(r => { if (!r.ok)"],
   ['the fill step not called', 'src/index.js', "await fillBlankStreams(env, gameMeta, dateKey)", "await Promise.resolve({ filled: 0, errors: 0 })"],
 ];
 let caught = 0; const problems = [];

@@ -1826,6 +1826,34 @@ async function buildGioArchiveEditorialContext(env, game) {
     }
 }
 
+/**
+ * The editorial block for a live recap writer, which has ESPN's event id and the game's day but no archive row in hand
+ * (owner, 2026-12-29: connect the block, ADR-002 not loosened). The row is read for the game's own finished mark: no row,
+ * or a row without finalized_at, is no block. Built by the builder above (same guard, same formatter), and capped and
+ * time-limited as assembleContext treats a source. Any failure is no block: a recap never depends on it.
+ */
+async function buildFinishedGameEditorialBlock(env, espnEventId, date, waitMs = 8000) {
+    if (!env?.ARCHIVE_DB || !espnEventId || !date) return '';
+    let timer;
+    try {
+        const build = async () => {
+            const row = await env.ARCHIVE_DB.prepare(
+                'SELECT sport, date, finalized_at, espn_event_id FROM regular_season_games WHERE espn_event_id = ? AND date = ? AND finalized_at IS NOT NULL LIMIT 1'
+            ).bind(String(espnEventId), String(date)).first();
+            if (!row?.finalized_at) return '';
+            const block = await buildGioArchiveEditorialContext(env, { sport: row.sport, ...archiveGameFields(row) });
+            const { budget } = CONTEXT_SOURCES.find(s => s.id === 'gio_archive_editorial');
+            return estimateTokens(block) > budget * 1.5 ? '' : block;
+        };
+        return await Promise.race([build(), new Promise(r => { timer = setTimeout(() => r(''), waitMs); })]);
+    } catch (err) {
+        console.error('[context-assembler] editorial block for a finished game failed (non-fatal):', err?.message || err);
+        return '';
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
 // Per-source token budget allowance — the spec sets soft per-source caps,
 // but the assembler is a simple sum against totalBudget. We honour the
 // per-source cap by skipping a block if it alone exceeds source.budget.
@@ -1905,6 +1933,7 @@ export {
     buildFPLPlayerContext,
     buildFPLMatchEventsContext,
     buildGioArchiveEditorialContext,
+    buildFinishedGameEditorialBlock,
     archiveGameFields,
     normalizeSportKey,
     buildMatchEventsContext,

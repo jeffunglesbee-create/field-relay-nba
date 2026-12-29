@@ -106,3 +106,16 @@ Nothing else in the packet changed, the clause templates are untouched, and the 
 A soccer final handed through a chosen call site returns a non-empty `[GIO ARCHIVE EDITORIAL BRIEF` block in `assembleContext`'s output (row in task 2, run in the deploy gates), and the live probe in task 4 shows it kept inside the budget on at least one real game, with the number of games checked printed.
 
 **Done condition status 2026-12-29:** met. Row W2 passes in `deploy.yml` (run 52414244168) and the live probe shows the block kept on 6 of 6 real games, `checked 6 of 6` printed. The backfill route itself was then exercised once for real (see the status line); n = 1.
+
+## Addendum 2026-12-29: the live writers get the block (decision 1 superseded)
+
+Owner: "the GIO Editorial block must connect without adr-002 being loosened", then "Yes to all" to the plan that named this as
+replacing the 2026-12-28 "backfills only". Priority stays last.
+
+- `buildFinishedGameEditorialBlock` (src/context-assembler.js): reads the archive row by ESPN id and day, requires `finalized_at`,
+  builds through the same builder and formatter. Used by the 15-minute cycle, the NHL final writer (by the archive twin's ESPN id)
+  and `/journalism/game-complete`. `GameDO` now waits for its `/archive/game` write before asking for the recap.
+- Check: `scripts/check-gio-editorial-live.mjs` (5 rows, 9 deliberate breaks), in deploy.yml and guards.yml.
+- Not covered: games held only in `postseason_games` (the archive route reads `regular_season_games`), the World Cup writer
+  (tournament over) and golf.
+

@@ -4,7 +4,7 @@
 **Repo:** field-relay-nba (callers in jubilant-bassoon and field-laboratory)
 **Branch:** main — commit directly, do not create a feature branch or PR
 **Type:** B (security / data integrity) — an unauthenticated write route
-**Status:** **RULED 2026-10-18 — option 1, gate it. Unblocked 2026-12-29: rotated, and the prose is redacted.** Not built; the ruling and its forced ordering are below.
+**Status:** PARTIAL 2026-12-29: built, not yet deployed; the done condition below is measured after the deploy. Ruled 2026-10-18, option 1.
 
 ## What was measured
 
@@ -100,3 +100,12 @@ gating item for this decision and not merely adjacent to it.
 answers 401, and the same POST with the secret answers 200; one scheduled
 archive write after the deploy lands (a `regular_season_games` row whose
 `created_at` is after the deploy).
+
+## Built 2026-12-29 (record: outbox/cc-session-2026-12-29-write-gate.md)
+
+- `POST /archive/game` and `POST /journalism/game-complete` answer 401 without `X-FIELD-Relay`.
+- A writer this document did not list: the served app posted golf round and playoff rows from the browser. The relay now writes
+  them (`src/golf-archive.js`, journalism cycle) and the app no longer does.
+- A browser holding the previous app version still posts golf rows and gets 401; it does not check the status. The relay's rows
+  replace them.
+- Check: `scripts/check-archive-write-gate.mjs` (deploy.yml and guards.yml).
