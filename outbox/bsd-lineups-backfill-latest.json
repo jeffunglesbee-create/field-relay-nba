@@ -1,56 +1,56 @@
 {
-  "at": "2026-12-28T21:02:07.331Z",
+  "at": "2026-12-29T07:14:47.988Z",
   "mode": "run",
   "partial": false,
   "maxCalls": 900,
   "listing": {
-    "keys": 5404,
-    "pages": 7
+    "keys": 6599,
+    "pages": 9
   },
   "counts": {
     "incidents": 1784,
-    "haveLineups": 100,
+    "haveLineups": 999,
     "refused": 0,
     "tooFresh": 10,
-    "todo": 1674,
+    "todo": 775,
     "after": {
       "incidents": 1784,
-      "haveLineups": 999,
+      "haveLineups": 1774,
       "refused": 0,
       "tooFresh": 10,
-      "todo": 775
+      "todo": 0
     }
   },
-  "asked": 900,
-  "written": 899,
-  "bytesWritten": 5777445,
+  "asked": 775,
+  "written": 775,
+  "bytesWritten": 5053293,
   "refused": {},
-  "transient": 1,
-  "transientReasons": {
-    "http_502": 1
-  },
+  "transient": 0,
+  "transientReasons": {},
   "controlAsked": null,
   "stoppedBecause": null,
-  "capReached": true,
+  "capReached": false,
   "bsdLatencyMs": {
-    "median": 196,
-    "max": 2782
+    "median": 195,
+    "max": 4966
   },
   "putLatencyMs": {
-    "median": 613,
-    "max": 1669
+    "median": 578,
+    "max": 1641
   },
-  "rateLimitHeaders": {
-    "retry-after": "60"
+  "statusCounts": {
+    "200": 775
   },
+  "rateLimitHeaders": {},
+  "rateLimitAnswers": 0,
   "startersNot22": 0,
   "verified": {
-    "checked": 899,
+    "checked": 775,
     "missing": [],
     "sizeDiffers": [],
     "unverified": false
   },
-  "remainingToAsk": 775,
+  "remainingToAsk": 0,
   "givenUp": {},
-  "coverageLine": "RUN: asked 900 of 1674 to ask (cap 900); wrote 899; refused 0; transient 1; verified 899 of 899 written keys present at the size sent; 775 still to ask; given up 0"
+  "coverageLine": "RUN: asked 775 of 775 to ask (cap 900); wrote 775; refused 0; transient 0; verified 775 of 775 written keys present at the size sent; 0 still to ask; given up 0; 0 of 775 BSD answers carried a rate-limit-class header"
 }

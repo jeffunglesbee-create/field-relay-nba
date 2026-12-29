@@ -42,10 +42,14 @@ const MUTANTS = [
   ['the separator gate does not open for a colon-only token (token:V is missed for a padded value)', 'const SEP = /[=:@]/;', 'const SEP = /[=@]/;'],
   ['pass (b) is removed (a value in a path or a pipeline is missed)', "    if (NON_TOKEN.test(tok)) for (const p of tok.split(/[^A-Za-z0-9_-]+/)) add(p);\n", '\n'],
   ['pass (b) also splits on - and _ (a hyphenated value is broken apart)', "tok.split(/[^A-Za-z0-9_-]+/)", "tok.split(/[^A-Za-z0-9]+/)"],
-  ['the scan loop gives binary files the new passes (the scan of 1.3 GB of PNG more than doubles)', 'const extra = !isBinary(text);', 'const extra = true;'],
+  ['the scan loop gives binary files the new passes (the scan of 1.3 GB of PNG more than doubles)', 'const extra = TEXT_NAME.test(f) || !isBinary(text);', 'const extra = true;'],
+  ['a source file holding a NUL byte is treated as binary again', 'const extra = TEXT_NAME.test(f) || !isBinary(text);', 'const extra = !isBinary(text);'],
   ['digestsIn ignores its extra argument (binary gets the new passes)', '    if (!extra) continue;\n', '\n'],
   ['isBinary looks for the wrong byte', "text.includes('\\0')", "text.includes('\\u0001')"],
   ['the scan loop stops reading binary files (coverage lost)', 'const perLine = lines.map(l => digestsIn(l, 0, extra));', 'const perLine = lines.map(l => (extra ? digestsIn(l, 0, extra) : new Map()));'],
+  ['--list is not honoured (it runs as the gate and exits 1 over budget)', "if (process.argv.includes('--list')) {", "if (process.argv.includes('--listing')) {"],
+  ['--list drops the file names', 'for (const w of where.get(e.sha)) console.log(`  ${w}`);', ''],
+  ['--list prints the text of the files it names', 'for (const w of where.get(e.sha)) console.log(`  ${w}`);', "for (const w of where.get(e.sha)) { console.log(`  ${w}`); console.log(readFileSync(w.split(' (')[0], 'utf8')); }"],
 ];
 
 function selfTestOn(file) {

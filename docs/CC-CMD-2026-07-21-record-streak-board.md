@@ -234,7 +234,7 @@ shape), placed alongside the existing per-feature recompute routes:
         // auth pattern as /analytics/jinx/recompute.
         if (pathname === '/analytics/record-streak/recompute' && request.method === 'POST') {
             const authHeader = request.headers.get('X-FIELD-Relay');
-            if (authHeader !== 'field-relay-cron-2026') {
+            if (authHeader !== '<RELAY_SHARED_SECRET redacted 2026-12-29 — see docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md>') {
                 return new Response('unauthorized', { status: 401, headers: CORS });
             }
             const date = url.searchParams.get('date');
@@ -267,7 +267,7 @@ add:
 ```bash
 # 1. Trigger the new phase for today's date (auth header required):
 curl -s -X POST "https://field-relay-nba.jeffunglesbee.workers.dev/analytics/record-streak/recompute?date=2026-07-21" \
-  -H "X-FIELD-Relay: field-relay-cron-2026" | python3 -m json.tool
+  -H "X-FIELD-Relay: <RELAY_SHARED_SECRET redacted 2026-12-29 — see docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md>" | python3 -m json.tool
 
 # 2. Confirm the newspaper bundle now carries it:
 curl -s "https://field-relay-nba.jeffunglesbee.workers.dev/analytics/newspaper/2026-07-21" \

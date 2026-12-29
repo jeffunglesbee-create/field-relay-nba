@@ -491,7 +491,7 @@ Consumer: field-relay-nba relay worker
 
 ```
 POST /d1/execute
-Headers: X-FIELD-Relay: field-relay-cron-2026
+Headers: X-FIELD-Relay: <RELAY_SHARED_SECRET redacted 2026-12-29 — see field-relay-nba docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md>
 Body: { sql: string, params?: any[] }
 
 Response: { success: boolean, results: any[], meta: object }

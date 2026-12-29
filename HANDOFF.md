@@ -1,5 +1,14 @@
 # FIELD Relay — HANDOFF
 
+## 2026-12-29 — the shared secret is rotated and the old value is out of the files on main
+
+Run 52474078796: new value accepted, old value refused. 33 prose copies redacted here, 5 in the app; both allowances are 0.
+The 2026-10-14 `/archive/game` work order was waiting on this and is now unblocked, not built.
+
+Session commits are now `Claude <noreply@anthropic.com>` (owner, 2026-12-29), replacing `claude@field.dev`.
+
+**Session doc:** outbox/cc-session-2026-12-29-rotation-done-redaction.md
+
 ## 2026-12-29 — the secret rotation's first press failed before writing anything; fixed, waiting on the owner's next press
 
 Run 52442546525 failed at the self-test. The script would also have committed the new value to this public repo. Fixed
@@ -6881,7 +6890,7 @@ took three separate days to find by hand.
 
 ### Security items still awaiting a decision
 
-- Rotate `field-relay-cron-2026` and drop the relay's compiled-in literals
+- Rotate `<RELAY_SHARED_SECRET redacted 2026-12-29 — see docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md>` and drop the relay's compiled-in literals
   (27 in `src/index.js`, 1 in `analytics-engine.js`, 5 workflows, 8 docs).
 - Rotate/redact the `GITHUB_PAT` found in plaintext in a Drive doc — repo+workflow
   scope, can write secrets into all four repos. The value has never been

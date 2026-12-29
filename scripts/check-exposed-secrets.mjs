@@ -63,6 +63,9 @@ const NON_TOKEN = /[^A-Za-z0-9_-]/;
 /** A file whose text holds a NUL byte is binary (a PNG decoded as UTF-8 has them; source, JSON, markdown and logs do not). */
 export const isBinary = text => text.includes('\0');
 
+/** A name that says source, config or document is read as text whatever bytes it holds: one stray NUL byte in src/index.js had it skipped. */
+export const TEXT_NAME = /\.(?:m?js|cjs|ts|tsx|json|jsonc|md|ya?ml|sh|py|toml|html|css|sql|txt|log)$/i;
+
 /**
  * Every candidate literal in a file, hashed.
  *
@@ -251,13 +254,13 @@ if (SELF_TEST) {
   // The whole scan, end to end, in a scratch directory with its own registry: the main loop, not just digestsIn. Text gets every pass; a file with
   // a NUL byte (binary) gets the original passes only, because the new ones more than doubled a scan of 1.3 GB of PNG (measured 2026-12-12).
   check('isBinary: a NUL byte makes a file binary, plain text is not', isBinary('a\0b') && !isBinary('KEY=value'), 'isBinary is wrong');
-  const scan = (name, content) => {
+  const scan = (name, content, args = []) => {
     const dir = mkdtempSync(join(tmpdir(), 'exposed-secrets-e2e-'));
     try {
       mkdirSync(join(dir, 'docs'));
       writeFileSync(join(dir, MANIFEST), `${h}  0  stand-in value\n`);
       writeFileSync(join(dir, name), content);
-      return spawnSync(process.execPath, [process.argv[1]], { cwd: dir, encoding: 'utf8', timeout: 60000 });
+      return spawnSync(process.execPath, [process.argv[1], ...args], { cwd: dir, encoding: 'utf8', timeout: 60000 });
     } finally { rmSync(dir, { recursive: true, force: true }); }
   };
   check('end to end: a text file with KEY=V fails the scan (exit 1)', scan('a.txt', `KEY=${probe}\n`).status === 1, 'the new passes did not reach the scan loop');
@@ -265,6 +268,17 @@ if (SELF_TEST) {
   check('end to end: a binary file with a bare V still fails the scan (exit 1): no coverage lost on binary', scan('c.bin', `\0\0 ${probe} \0\0`).status === 1, 'binary content is no longer scanned');
   check('end to end: a binary file with KEY=V is read by the original passes only (exit 0): the contract that keeps the scan fast', scan('d.bin', `\0KEY=${probe}\0`).status === 0, 'binary content now gets the new passes (the scan of a tree with 1.3 GB of PNG more than doubles)');
   check('end to end: a clean text file passes the scan (exit 0)', scan('e.txt', 'const K = process.env.X;\n').status === 0, 'a false positive');
+  // src/index.js holds two NUL bytes, so it was read as binary and lost every pass above for KEY=V and URL forms (found 2026-12-29).
+  check('end to end: a source file holding a NUL byte still gets every pass (KEY=V fails, exit 1)',
+    scan('f.js', `const sep = '\0';\nKEY=${probe}\n`).status === 1, 'one NUL byte hides a source file from the extra passes');
+
+  // --list (docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md, task 0): the same enumeration, read without lowering a budget to force a
+  // failure. It is a report, so it exits 0 whatever it finds, and it prints names, files and counts, never a line's text.
+  const listed = scan('f.txt', `a line with ${probe} in it\nclean\nagain ${probe}\n`, ['--list']);
+  check('--list reports and exits 0 even over budget', listed.status === 0, `exit ${listed.status}`);
+  check('--list names the file and counts both lines',
+    /^\s+f\.txt \(2\)$/m.test(listed.stdout) && /stand-in value: 2 occurrence/.test(listed.stdout), 'the enumeration is missing');
+  check('--list never prints the value', !(listed.stdout + listed.stderr).includes(probe), 'the value was printed');
 
   // The defect that made this scanner miss a real hit, 2026-08-25.
   //
@@ -314,7 +328,7 @@ for (const f of files('.')) {
   // A guard that can silently fail to guard is worse than no guard. Bounding
   // every regex to one line makes consumption unable to cross a line boundary.
   const lines = text.split(/\r?\n/);
-  const extra = !isBinary(text);
+  const extra = TEXT_NAME.test(f) || !isBinary(text);
   const perLine = lines.map(l => digestsIn(l, 0, extra));
   for (const e of entries) {
     const n = perLine.filter(d => d.has(e.sha)).length;
@@ -324,6 +338,15 @@ for (const f of files('.')) {
     counts.set(e.sha, counts.get(e.sha) + n);
     where.get(e.sha).push(`${f} (${n})`);
   }
+}
+
+// --list: read the enumeration without failing on it. Names, files and counts only.
+if (process.argv.includes('--list')) {
+  for (const e of entries) {
+    console.log(`${e.name}: ${counts.get(e.sha)} occurrence(s), declared maximum ${e.max}`);
+    for (const w of where.get(e.sha)) console.log(`  ${w}`);
+  }
+  process.exit(0);
 }
 
 for (const e of entries) {

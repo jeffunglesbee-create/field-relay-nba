@@ -5,7 +5,7 @@
 **Branch:** main — commit directly, do not create a feature branch or PR
 **Type:** B (credential exposure)
 **Confidence gate:** >= 95 before any commit
-**Status:** FILED, not dispatched.
+**Status:** DONE 2026-12-29 — 33 copies redacted in 19 files; the allowance went from 33 to 0.
 **Unblocks:** `docs/CC-CMD-2026-10-14-archive-game-unauthenticated-write.md`, whose 2026-10-18 ruling is sequenced behind this.
 
 ---
@@ -171,3 +171,20 @@ Rotation is one dispatch the owner makes. Redaction is 33 edits across 19 files
 with a citation-guard hazard attached, and it is work a session can do now
 without waiting. Bundling them would make the part nobody can do block the part
 anybody can.
+
+## 2026-12-29 — done, after the rotation
+
+The rotation this document names as outstanding happened first: run 52474078796, and its probe read the old value refused (relay 401,
+proxy 403). So redaction here removes a dead value from the files. Git history still holds it.
+
+| task | result |
+|---|---|
+| 0 | `check-exposed-secrets.mjs --list` added. Its three self-test rows: two were red before the code existed; three mutants cover them, 23 of 23 caught |
+| 1 | 33 copies on 33 lines in 19 files replaced. On every changed line, putting the value back gives the old line exactly |
+| 2 | the old value's allowance 33 to 0; the new value's fingerprint added at 0 |
+
+`check-doc-citations.mjs` bare count: 9 before, 9 after. The placeholder carries 2026-12-29, the day it was written, where task 1 wrote
+2026-10-18.
+
+Other repos, read by the same fingerprint: jubilant-bassoon had 5 copies in 3 files (its `docs/CC-CMD-2026-12-29-redact-relay-secret-prose.md`,
+done the same day; `CONTRACTS.md` is identical in both). field-laboratory, field-tonight and field-playground: 0.

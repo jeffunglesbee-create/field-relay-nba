@@ -87,7 +87,7 @@ compute/write logic. This is additive only.
 
 Add `POST /analytics/night-stars/recompute?date=YYYY-MM-DD` in
 `src/index.js`, following the existing `X-FIELD-Relay:
-field-relay-cron-2026` auth header convention used by other admin/cron
+<RELAY_SHARED_SECRET redacted 2026-12-29 — see docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md>` auth header convention used by other admin/cron
 routes (confirm via probe which existing route to mirror). Returns the
 `{ before, after }` shape from Task 1. Deliberately scoped to
 `night_stars` only, not a generic `?feature=` parameter — if another

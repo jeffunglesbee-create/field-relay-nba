@@ -31,7 +31,7 @@ paired, separate client CC-CMD to consume correctly.
 `GET /schedule/ai-fallback?date=YYYY-MM-DD` (`src/index.js`, commit
 `53c1d45`). Checks `schedule:ai:v1:{date}` in `FIELD_JOURNALISM` KV
 first; on miss, calls the AI proxy server-to-server via the exact
-existing `X-FIELD-Relay: field-relay-cron-2026` auth pattern already
+existing `X-FIELD-Relay: <RELAY_SHARED_SECRET redacted 2026-12-29 — see docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md>` auth pattern already
 used by every other cron-side proxy call in this file (not a new auth
 path). TTL: 7 days for dates within 48h (real-world unlikely to still
 be provisional), 24h beyond that — modeled on

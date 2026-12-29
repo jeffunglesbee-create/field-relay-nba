@@ -53,7 +53,7 @@ Trigger any one of:
 2. Manual curl from any host that has worker.dev access:
    ```bash
    curl -s -X POST \
-     -H "X-FIELD-Relay: field-relay-cron-2026" \
+     -H "X-FIELD-Relay: <RELAY_SHARED_SECRET redacted 2026-12-29 — see docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md>" \
      -H "Content-Type: application/json" \
      -d '{"leagues":["wc2026"]}' \
      https://field-relay-nba.jeffunglesbee.workers.dev/soccer/fbref/fetch
@@ -87,7 +87,7 @@ jobs:
       - name: Trigger relay FBref fetch
         run: |
           RESULT=$(curl -s -f -X POST \
-            -H "X-FIELD-Relay: field-relay-cron-2026" \
+            -H "X-FIELD-Relay: <RELAY_SHARED_SECRET redacted 2026-12-29 — see docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md>" \
             -H "Content-Type: application/json" \
             -d '{"leagues":["wc2026","epl","mls","laliga","seriea","bundesliga","ligue1"]}' \
             https://field-relay-nba.jeffunglesbee.workers.dev/soccer/fbref/fetch)
@@ -118,7 +118,7 @@ jobs:
       - name: Trigger relay FBref fetch (MLS)
         run: |
           curl -s -f -X POST \
-            -H "X-FIELD-Relay: field-relay-cron-2026" \
+            -H "X-FIELD-Relay: <RELAY_SHARED_SECRET redacted 2026-12-29 — see docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md>" \
             -H "Content-Type: application/json" \
             -d '{"leagues":["mls"]}' \
             https://field-relay-nba.jeffunglesbee.workers.dev/soccer/fbref/fetch

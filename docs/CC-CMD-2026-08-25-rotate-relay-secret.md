@@ -1,13 +1,9 @@
 # CC-CMD-2026-08-25-rotate-relay-secret
 
 **Filed:** 2026-08-25.
-**Status:** OPEN — **steps 1 and 2 DONE 2026-10-13; step 3 is one dispatch.**
-Run `.github/workflows/rotate-relay-secret.yml` with `confirm=ROTATE`. It needs
-no credentials from a person: the runner generates the value, writes it
-everywhere, proves it live and rolls back on any failure. A session's dispatch
-of it was refused by the session's permission policy (secret-store write), so
-the owner presses the button. Steps 4 and 5 follow its log. See
-"2026-10-13 — what was done" at the end.
+**Status:** DONE — **rotated 2026-12-29 (run 52474078796); the prose is redacted and the old value's allowance is 0.** Before that: **steps 1 and 2 DONE 2026-10-13.**
+Step 3 was one press of `.github/workflows/rotate-relay-secret.yml` with `confirm=ROTATE`: a session's dispatch of it was refused by the
+session's permission policy (secret-store write), so the owner pressed it. See "2026-12-29 — rotated" at the end.
 
 Corrected 2026-08-25 after checking HEAD: an earlier version of this document
 claimed the Actions secret still had to be created and named one auth gate.
@@ -272,3 +268,26 @@ blocks it now.
 Run 52442546525 stopped before any write. The script would also have written the new value into the log this repo
 commits. Fixed, with a guard against a running deploy copying the old value back. Step 3 is still one press, when no
 deploy is running; do not cancel it once started. Record: `outbox/cc-session-2026-12-29-rotation-first-press.md`.
+
+## 2026-12-29 — rotated, and steps 4 and 5 done
+
+The owner pressed it: run 52474078796, 07:35Z. From `outbox/relay-secret-rotation-2026-12-29T0735.log`:
+
+```
+  PASS  relay, the secret -> 200
+  PASS  relay, a wrong value -> 401
+  PASS  relay, no header -> 401
+  PASS  proxy, the secret (empty body, no AI call) -> 400
+  PASS  proxy, a wrong value -> 403
+  PASS  relay, the OLD value -> 401
+  PASS  proxy, the OLD value -> 403
+ROTATED: the new value is live in 5 places and the old one is refused
+COVERAGE: 7 request(s): /d1/execute on the relay and the proxy's relay check.
+Other gated routes share relaySecretMatches; scripts/check-relay-secret-gates.mjs proves that statically.
+```
+
+Steps 4 and 5 are recorded in `docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md`. This document's done condition, the first output:
+
+```
+PASS  RELAY_SHARED_SECRET (cron/self-call shared secret): at most 0 occurrence(s)
+```

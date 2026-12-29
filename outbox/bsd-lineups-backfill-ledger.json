@@ -1,12 +1,5 @@
 {
   "about": "tries per match: BSD was asked for the lineup and did not give an accepted sheet; a match is given up at MAX_TRIES (scripts/bsd-lineups-backfill-lib.mjs)",
   "maxTries": 3,
-  "tries": {
-    "mls/5185": {
-      "reason": "http_502",
-      "tries": 1,
-      "first": "2026-12-28T21:04:03.332Z",
-      "last": "2026-12-28T21:04:03.332Z"
-    }
-  }
+  "tries": {}
 }

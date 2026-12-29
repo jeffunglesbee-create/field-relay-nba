@@ -16,7 +16,7 @@ violations`) does **not** query D1 at all — it operates entirely on
 `git log`/outbox-file grep. This CC-CMD's own description is
 inaccurate on this point. The real, working D1-query-from-CI precedent
 in this repo is `verify-pending-checks.yml`'s `/d1/execute` +
-`X-FIELD-Relay: field-relay-cron-2026` pattern — the same one this
+`X-FIELD-Relay: <RELAY_SHARED_SECRET redacted 2026-12-29 — see docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md>` pattern — the same one this
 session's own immediately-prior CC-CMD (Rule 89 collision resolution,
 TASK 5) already used and proved out (including fixing a real
 Cloudflare-edge 403 caused by a missing `User-Agent` header on a bare

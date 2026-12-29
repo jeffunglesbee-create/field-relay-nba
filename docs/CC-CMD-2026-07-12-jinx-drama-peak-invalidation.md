@@ -72,7 +72,7 @@ fix is live and unmodified.
 ## TASK 1 — Add `POST /analytics/jinx/recompute?date=YYYY-MM-DD`
 
 Mirror `/analytics/night-stars/recompute` (`src/index.js:11104-11123`)
-exactly: same `X-FIELD-Relay: field-relay-cron-2026` auth header check,
+exactly: same `X-FIELD-Relay: <RELAY_SHARED_SECRET redacted 2026-12-29 — see docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md>` auth header check,
 same `date` query param validation, same response shape
 (`{ok:true, date, ...result}`). Only difference: call
 `recomputePhase(env, 'jinx', date)` instead of `recomputeNightStars(env,

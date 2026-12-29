@@ -12,7 +12,7 @@
 | Probe | Finding |
 |-------|---------|
 | `/d1/execute` location | `src/index.js:9628` |
-| Auth header | `X-FIELD-Relay: field-relay-cron-2026` ✓ |
+| Auth header | `X-FIELD-Relay: <RELAY_SHARED_SECRET redacted 2026-12-29 — see docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md>` ✓ |
 | Request shape | `{ sql, params }` — `params` spread-bound via `stmt.bind(...params)` ✓ |
 | Response shape | `{ success: true, results: [...], meta: {...} }` — Python uses `savant.get('results', ...)` ✓ |
 | `ALLOWED_TABLES` | `['odds_history', 'odds_backfill_progress', 'regular_season_games', 'postseason_games', 'change_log', 'analytics_output', 'briefs']` — **`codex` was missing** |
