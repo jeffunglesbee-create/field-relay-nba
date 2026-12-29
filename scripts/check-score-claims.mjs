@@ -525,11 +525,20 @@ await check('S14', 'one pair costs the same however long its sentence is; the in
     for (let k = 0; k < 3; k++) { const t0 = Date.now(); out = M.scoreContradictions(text, g); ms = Math.min(ms, Date.now() - t0); if (ms > budget * 10) break; }   // ten times over is a regression, not a busy runner
     t(() => assert.ok(ms < budget, `S14 cost: ${what} took ${ms} ms (budget ${budget})`));
     if (want !== undefined) t(() => assert.equal(out.length, want, `S14 cost: ${what} flagged ${out.length}, want ${want}`));
+    return ms;
   };
   timed('a pair then 2000 spaces', 'The Bucks finished 105-95' + ' '.repeat(2000) + 'again', 0);
   timed('a pair then 100000 spaces', 'The Bucks won 105-95' + ' '.repeat(100000) + 'again', 1);
-  timed('80 KB of pairs in one sentence', '1-2 '.repeat(20000), 0);   // clean ~150 ms; a pair that reads ten times its context ~1.5 s
-  timed('540 KB of "Won 3-1." sentences, 60000 of them', 'Won 3-1. '.repeat(60000), 60000, 1500);   // clean ~400 ms; a span search per pair ~3.7 s
+  const oneSentence = timed('80 KB of pairs in one sentence', '1-2 '.repeat(20000), 0);
+  const ownSentences = timed('100 KB of the same pairs, each in a sentence of its own', '1-2. '.repeat(20000), 0);
+  const sentences60k = timed('540 KB of "Won 3-1." sentences, 60000 of them', 'Won 3-1. '.repeat(60000), 60000, 1500);
+  const sentences30k = timed('270 KB of "Won 3-1." sentences, 30000 of them', 'Won 3-1. '.repeat(30000), 30000, 1500);
+  // How the cost GROWS, measured in this process on this machine, so a fast runner and a slow one agree. The absolute budgets above are one machine's speed: on 2026-12-29
+  // the mutant that lets a pair read ten times its context ran 300 ms on a quiet machine (under the 400 ms budget) and was caught here only because the machine was busy;
+  // a runner left it standing (deploy run 52505817854, "MUTANT SURVIVED: M-P1b"). Measured on a quiet machine: the same pairs in one sentence over each in its own,
+  // clean 1.6 to 1.7, ten times the context 5.0, the whole sentence 90; double the sentences, clean 1.9 to 2.0, a span search restarted per pair 3.7 to 3.8.
+  t(() => assert.ok(oneSentence <= 3 * ownSentences + 5, `S14 cost: 20000 pairs in ONE sentence took ${oneSentence} ms, the same pairs in sentences of their own ${ownSentences} ms: a pair reads more of its sentence than a fixed window`));
+  t(() => assert.ok(sentences60k <= 2.8 * sentences30k + 8, `S14 cost: 60000 sentences took ${sentences60k} ms, 30000 took ${sentences30k} ms: doubling the sentences more than doubles the cost`));
   timed('99 KB of "A. " (single capitals)', 'A. '.repeat(33000), 0);
   timed('100 KB of "Ab. "', 'Ab. '.repeat(25000), 0);
   timed('a long unbroken run then two boundaries', 'a'.repeat(100000) + ' 1-2. A 1-2. A', 0);

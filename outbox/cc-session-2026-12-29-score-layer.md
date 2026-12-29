@@ -27,7 +27,7 @@ Ten agents (workflow wf_ee3747e0-e7b), told to work offline on copies: blind lab
 | a non-string text threw | returned as it was; S12 and a mutant |
 | eight safe result words | measured with `cand.mjs`, one process per word: +9 own pairs read, 0 of 6,359 others flagged; added; S6 and a mutant |
 | an own-score sentence guard | built and **reverted**: it broke S1's original contract and saved 1 brief in 5,602 |
-| 582 of 767 single-edit mutants survived the check | the check went from 14 rows and 105 mutants to 15 rows and 165: S15 pins every result word, noun, abbreviation, quote character and closer; the retry prompt and guards, the floor, the gap rule and the cut's place in the chain are pinned in S8 and S12; S13 pins the string forms of a score; S11 reads the workflow step as a step; S14 takes the best of three runs; the harness removes its copies when an anchor fails |
+| 582 of 767 single-edit mutants survived the check | the check went from 14 rows and 105 mutants to 15 rows and 165: S15 pins every result word, noun, abbreviation, quote character and closer; the retry prompt and guards, the floor, the gap rule and the cut's place in the chain are pinned in S8 and S12; S13 pins the string forms of a score; S11 reads the workflow step as a step; S14 takes the best of three runs and, after the first deploy run (section 5), compares how the cost GROWS on the same machine instead of leaning on an absolute time; the harness removes its copies when an anchor fails |
 
 Two things the review's own checks showed that the rule could not fix: the capital-letter initials rule makes the table entries `u.s`, `d.c`, `l.a`, `n.y`, `n.j`, `u.k` redundant in capitals (the first run of the new mutants caught `D.C.` and `V.` surviving for that reason); S15 and S6 pin them in lowercase, where only the table reads them.
 
@@ -50,7 +50,7 @@ Blind labels (729 bare-zero-side pairs, labelled without seeing the rule): of 5 
 | every row can fail | `node scripts/check-score-claims.mjs --mutate`: 165 of 165 caught (the first run caught 161 and named four faults, each fixed: two equivalent mutants made redundant by the initials rule, one mutant whose anchor produced a syntax error, one that outran its timeout under the best-of-three timing) | 2026-12-29 |
 | the cut leaves no wrong final | the replay's must-be-zero line: 0 | 2026-12-29 |
 | pathological inputs stay cheap | `perf.mjs`: 14 pathological inputs, the slowest 332 ms (200 KB of "1-2"), and S14 | 2026-12-29 |
-| the deploy and guard workflows run it | S11 reads the step; the full `deploy.yml` sweep on the final tree is recorded in the commit that lands this | see section 5 |
+| the deploy and guard workflows run it | S11 reads the step; the local `deploy.yml` sweep of the tree that was pushed: LOCAL ran 195 of 195, passed 195, FAILED 0 | 2026-12-29 10:57Z |
 
 **Not verified:** anything on the live relay. `layers_fired` is not stored, so neither the retry rate nor the cut rate can be read after the deploy; the first live brief that carries `2d-score-cut` leaves no stored trace. The deploy itself is confirmed by `/deploy/verify` (section 5). Recall on real wrong claims is measured only by the proxy above and by the review's constructed forms (about 96%, its own measure, not re-run).
 
@@ -61,4 +61,13 @@ Blind labels (729 bare-zero-side pairs, labelled without seeing the rule): of 5 
 
 ## 5. Landing
 
-(filled in at the commit: the sweep's step count, the push, the deploy run, the `/deploy/verify` output.)
+**First push, `b3338e51` (10:57Z), deploy run `52505817854`: FAILED, nothing deployed.** The local sweep of the same tree had passed 195 of 195, and the runner failed two gates (the job's later steps, including the deploy, were skipped as designed, so production kept the lane's `e44e59c3`):
+
+1. **`Layer 2d-score ... can fail` (mine): `check-score-claims --mutate: 164 of 165 mutants caught`, `MUTANT SURVIVED: M-P1b one pair reads ten times its context`.** A real defect in my check, found by the runner and not by anything local. S14 judged cost by an absolute time (400 ms budget); the 10-times-context mutant measures 300 ms on a quiet machine (clean 98 ms), under the budget. It was caught in my local runs only because the machine was busy (a gate sweep was running beside it), which I had read as proof it was caught. Measured afterwards on a quiet machine, same process, best of three: the same 20,000 pairs in one sentence over each in its own sentence: clean 1.6 to 1.7, ten times the context 5.0, the whole sentence 88 to 95; doubling 15,000 to 30,000 sentences: clean 1.9 to 2.0, the span pointer restarted per pair 3.7 to 3.8. S14 now asserts `oneSentence <= 3 * ownSentences + 5` and `sentences60k <= 2.8 * sentences30k + 8`, which no machine speed moves. Mutation harness on a quiet machine, run after the change: **165 of 165 caught**, M-P1 and M-P1b red in S14 (11:39Z).
+2. **`No file under src or workers names a retired model id` (not mine): the mutant `a hit is never recorded` hung 120 s** (`HUNG m3.mjs`: the process had printed its FAIL lines, wrote 0 bytes to stdout and 582 to stderr, had not exited, all three threads waiting, no answer to a signal). The same step passed in the lane's run `52501234776` and in both local sweeps of this tree. It is the hang recorded on 2026-12-27 (`outbox/cc-session-2026-12-27-guard-hang-report.md`: two failures then, a different mutant each time, cause unknown, "the next occurrence on a runner is the read"); the occurrence is appended there. Nothing in this change touches that script or what it scans.
+
+Rule 77 applied: both reds were read from the log before anything was changed; the second is not rationalised, it is a recorded open defect with a new data point, and the score layer's deploy is the run that has to pass it.
+
+**Redeploy.** The fix touches only `scripts/` and docs, so a push does not trigger `deploy.yml` (its paths are `src/**`, `wrangler.toml`, `workers/**`). The workflow has a `workflow_dispatch` trigger; it is dispatched once on the fix commit. This is one dispatch of the existing deploy path for work the owner ordered, not a second run of the BSD backfill, which is what the owner's "do not dispatch more than the schedule asks" concerns.
+
+(the dispatched run, its gates and the `/deploy/verify` output follow below once it ends.)

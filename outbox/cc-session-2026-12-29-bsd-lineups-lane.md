@@ -48,4 +48,19 @@ What still runs on the schedule: the runner keeps its daily trigger and takes wh
 
 ## 6. Live probe
 
-(filled after the deploy, below)
+**Deploy.** Commit `e44e59c3` (the lane `2cd5cf9b` merged with origin/main), pushed to `main` at 10:29Z after a local gate sweep of the same tree (`node scripts/gate-sweep.mjs --run --workflow deploy.yml --no-runner`: LOCAL ran 194 of 194, passed 194, FAILED 0; 54 runner-only steps not run there). Deploy run `52501234776` completed success at 11:04:57Z; Repo guards run `52501234785` completed success. `GET /deploy/verify` at 11:06:27Z answered `"deployed":"e44e59c"`, `"runId":52501234776` (its `match:false` is only that `main`'s head, `c14685e`, is a workflow-written outbox commit ahead of the deployed one).
+
+**Before.** `node outbox/bsd-lineups-lane-live-probe-2026-12-29.mjs 2026-12-29T09:00:00Z` at 10:07Z (pre-deploy, a baseline for the check itself): 12 of 12 prefixes at or above 97.6%, **10 of 1,784 matches held `incidents.json` and no `lineups.json`**, all 10 older than 2 hours (their `incidents.json` was written 06:30Z, inside the runner's settle hour), 0 written since 09:00Z, `RESULT FAIL`. The ten, from the listing at 11:07Z: bundesliga/213731, bundesliga/213734, epl/209621, laliga/213622, laliga/213628, ligue1/210513, ligue1/210515, ligue1/210516, seriea/210153, seriea/210154.
+
+**After, the first `30 * * * *` pass on the new code (11:30Z).** `node outbox/bsd-lineups-lane-live-probe-2026-12-29.mjs 2026-12-29T11:04:57Z` at 11:31:31Z, committed with its output as `outbox/bsd-lineups-lane-live-probe-2026-12-29.out`:
+
+```
+checked 12 of 12 prefixes holding incidents.json; 0 below 95%
+matches with incidents.json and no lineups.json: 0 of 1784 (0 older than 2 hours)
+lineups.json written after 2026-12-29T11:04:57Z: 10 of 1784  e.g. bundesliga/213731@11:30:12 bundesliga/213734@11:30:10 epl/209621@11:30:11 laliga/213622@11:30:09 laliga/213628@11:30:12
+RESULT PASS: coverage held on 12 prefixes; written-since-deploy 10; missing-and-old 0
+```
+
+The ten keys written between 11:30:09 and 11:30:12 are exactly the ten that were missing, and the lane's per-run cap is 10 (`LANE_PER_RUN`). Read back through `GET /bsd/r2/read` (`outbox/bsd-lineups-lane-readback-2026-12-29.out`): **10 of 10 answered HTTP 200 with a 5,827 to 7,490 byte body holding `event_id, lineup_status, beta, lineups`**. The fleet now holds a `lineups.json` for 1,784 of 1,784 matches that hold an `incidents.json`.
+
+**What this proves, and what it does not.** The lane ran on the hourly cron without a dispatch, found the matches the runner had left inside the settle hour, fetched their lineups from BSD and stored them. It does not prove the 48-hour condition (done condition 1 is the same listing at 2026-12-31 ~11:30Z; the check script and its output are the artifact), the ledger's retry path for a match BSD never serves (covered by `check-bsd-finalize.mjs` rows and mutants, no live case yet) or the `[BSD-LINEUPS]` log lines (a Worker log is not readable from here). The listing shows no `customMetadata`, so `source: 'finalize'` on these ten objects is inferred from the write window, not read.
