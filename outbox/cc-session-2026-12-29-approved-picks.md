@@ -35,7 +35,17 @@ Detail on the hockey cards: `outbox/cc-session-2026-12-29-nhl-final-recap.md`.
 | Hockey dates | 9 of 9 recaps moved to the game day (apply run 52578925102); 401879309 serves on 09-20, not 09-21 |
 | Second game rows | 76 deleted after a saved copy (`outbox/duplicate-rows-removed-2026-12-29.json`); 0 left, 76 twins |
 | Old third-party token | redacted from a saved log, its hash kept at zero (`6f2aabc0b`) |
-| World Cup night write-ups | 10 corrections approved ("World cup: Yes to all"), planned in `outbox/recap-corrections-2026-12-29-wc-facts.json`; applied after this push |
+| World Cup night write-ups | 10 of 10 corrected and read back (owner: "World cup: Yes to all"; plan `outbox/recap-corrections-2026-12-29-wc-facts.json`; check run 52593974515, apply run 52594144900) |
+
+## Score filler, first run on the new code (19:14Z, run 52594095728)
+
+16 scores written, all dated 2026-08-04, run green, 417 rows left: 392 logged as "sport not in v2/games" (381 MLS, 6 La Liga,
+2 IPL, 2 EFL Trophy, 1 PGA Tour), 14 with no ESPN id and no name match, 11 not final.
+
+That label is wrong for MLS: `GET /v2/games?sport=mls` serves those days. The filler's sport list holds only MLB, WNBA and the
+World Cup. Read-only trial over the 381 MLS rows (55 dates): 102 would match a finished game; 43 are second rows of matches that
+already have a score (same date and home or away team), 35 of which would match, so filling them would score a match twice; the
+other 236 do not match because team names are spelled differently. Nothing changed; adding MLS is the owner's call.
 
 ## Score-checker count (read only)
 
