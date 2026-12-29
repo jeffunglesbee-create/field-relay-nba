@@ -23,6 +23,13 @@ Owner, 2026-12-29, to the six-hour plan: "Yes to all".
 - A recap written in production with the block in its prompt. The first read is scheduled for 2026-12-30 07:00 UTC.
 - What the writer does with the block in a short live recap.
 
+## Found by the full local run before the push (2026-12-29)
+
+Three checks were red at the commit that was about to be pushed, and would have stopped the deploy. Two still pointed at the post-game
+writer's old call (`check-recap-assembles-context.mjs`, `mutate-recap-wording.mjs`); the third, the scope list in
+`mutate-prompt-record.mjs`, did not name the new `check-gio-editorial-live.mjs`. The first of these now requires the assembled context
+inside the joined value, not only the key.
+
 ## How to read it in production
 
 `GET /quality/prompt-records?site=<cron-game|game-complete|nhl-final>&brief_type=game_recap&date=<day>&full=1` on the relay. Each row

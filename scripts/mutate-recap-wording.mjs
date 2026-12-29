@@ -38,7 +38,7 @@ const MUTANTS = [
   M(IX, 'the NHL result writer does not pass it to the voice', "voiceRegisterFor('NHL', { playoff: _playoff }),", "voiceRegisterFor('NHL'),"),
   M(IX, 'the game-complete writer does not pass it to the voice', "voiceRegisterFor(sportLabel, { playoff }),  // sport-gated exemplars", 'voiceRegisterFor(sportLabel),  // sport-gated exemplars'),
   M(IX, 'the game-complete writer does not say its game has started', 'proseStyleFor(sportLabel, { started: true, playoff }),', 'proseStyleFor(sportLabel),'),
-  M(IX, 'the game-complete writer is not given the game id', 'buildGameCompletePrompt({ sport, gameId, home, away, homeScore, awayScore, debriefCtx, sportContext });', 'buildGameCompletePrompt({ sport, home, away, homeScore, awayScore, debriefCtx, sportContext });'),
+  M(IX, 'the game-complete writer is not given the game id', 'const prompt = buildGameCompletePrompt({ sport, gameId, home, away, homeScore, awayScore, debriefCtx,', 'const prompt = buildGameCompletePrompt({ sport, home, away, homeScore, awayScore, debriefCtx,'),
   M(IX, 'the cron writer treats every game as not started', "started: comp.status?.type?.state === 'in' || comp.status?.type?.state === 'post',", 'started: false,'),
   M(IX, 'the cron writer treats a game in play as not started', "started: comp.status?.type?.state === 'in' || comp.status?.type?.state === 'post',", "started: comp.status?.type?.state === 'post',"),
   M(IX, 'the cron writer treats every game as started', "started: comp.status?.type?.state === 'in' || comp.status?.type?.state === 'post',", 'started: true,'),
