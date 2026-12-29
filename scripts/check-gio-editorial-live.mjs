@@ -227,6 +227,19 @@ async function cases() {
     }
   });
 
+  await row('L7', 'the figure check demands nothing from the block, and still demands the game\'s own figures around it', async () => {
+    const { extractStatsFromContext } = await load('journalism-quality.js');
+    const meeting = ['NBA_m', 'NBA', 'NBA', '2099-12-01', 'San Antonio Spurs', 'New York Knicks', 120, 90, '401000100', '2099-12-01T18:00Z'];
+    const w = fresh({ rows: [...ROWS, meeting] });
+    w.db.prepare("INSERT INTO briefs (id, date, brief_type, sport, game_id, brief_text, source, created_at) VALUES ('b', '2099-12-01', 'game_recap', 'NBA', '401000100', ?, 'cron', '2099-12-02 01:00:00')")
+      .run('The Spurs beat the Knicks 120-90 behind 41 points.');
+    const block = await ca.buildFinishedGameEditorialBlock(w.env, '401000001', DAY);
+    // The control first: the block really does carry figures of the kinds the check reads, or the row below proves nothing.
+    expect('the block alone carries figures', extractStatsFromContext(block.split('[END GIO ARCHIVE EDITORIAL BRIEF]').join('')).length > 0, true);
+    expect('the block alone', extractStatsFromContext(block), []);
+    expect('data around it', extractStatsFromContext(`Leaders: Brunson 28 points\n${block}\nSeason series 3-2`).sort(), ['28 points', '3-2']);
+  });
+
   Object.assign(console, real);
   globalThis.fetch = realFetch;
   return results;
@@ -249,6 +262,9 @@ const MUTANTS = [
   ['the team callback is not read', 'gio-journalism.js', '.find((t) => safeWords(t.excerpt))', '.find(Boolean)', 'L6'],
   ['the beat threads are not read', 'gio-journalism.js', '.filter((t) => safeWords(t.summary))', '.filter(Boolean)', 'L6'],
   ['the player notes are not read', 'gio-journalism.js', '.filter((a) => safeWords(a.text))', '.filter(Boolean)', 'L6'],
+  ['the figure check reads the block', 'journalism-quality.js', 'const matches = data.match(p) || [];', 'const matches = prompt.match(p) || [];', 'L7'],
+  ['the block has no closing line', 'gio-journalism.js', "lines.push('[END GIO ARCHIVE EDITORIAL BRIEF]');", '', 'L7'],
+  ['the figure check drops everything after the block opens', 'journalism-quality.js', '[\\s\\S]*?\\[END GIO ARCHIVE EDITORIAL BRIEF\\]/g', '[\\s\\S]*/g', 'L7'],
   ['GameDO stops waiting for the archive write', 'game-do.js', "await fetch(relayBase + '/archive/game', {", "fetch(relayBase + '/archive/game', {", 'L5'],
 ];
 

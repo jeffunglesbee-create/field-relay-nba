@@ -859,6 +859,8 @@ export function formatEditorialPromptPacket(doc) {
       lines.push(`- ${a.playerName} (${a.team}, ${a.window}): ${a.text}`);
     }
   }
+  // The closing line marks where the block ends: the figure check (journalism-quality.js, 2d) leaves everything between the two out.
+  lines.push('[END GIO ARCHIVE EDITORIAL BRIEF]');
   return lines.join('\n');
 }
 
