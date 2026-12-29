@@ -183,3 +183,12 @@ Commit `[skip ci]` and push.
 - [ ] PROOF comment present after the block
 - [ ] Deploy green
 - [ ] Outbox manifest committed [skip ci]
+
+---
+
+## FINDING 2026-12-29: the score pattern cannot see a three-digit score
+
+Found while measuring a real backfill brief (`outbox/gio-editorial-real-backfill-2-2026-12-29.md`). The pattern in this layer, `/\b(\d{1,2})[\u2013-](\d{1,2})\b/g`, allows one or two digits on each side. Run on four strings: it matches "94-84" and "28-13", and returns nothing for "113-92" and "115-106". An NBA final is three digits on at least one side in most games, so for basketball this layer neither confirms the game's own score nor flags a wrong one, and a prior brief quoted with a three-digit score is invisible to it. Soccer, hockey and baseball scores are unaffected.
+
+Not fixed here, and not filed as a new CC-CMD: widening the pattern changes what 2d-score retries on across every sport that calls the chain, and the retry spends a proxy call. It needs its own commit with a before-and-after count over stored briefs (how many briefs a three-digit pattern would have flagged), a mutation that fails the check on purpose, and the owner's go. Until then the claim in `docs/CC-CMD-2026-12-28-gio-editorial-wiring.md` that a quoted prior score is retried holds for scores of one or two digits only.
+

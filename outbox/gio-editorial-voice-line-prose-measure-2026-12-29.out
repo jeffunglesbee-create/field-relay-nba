@@ -1,0 +1,59 @@
+[
+  {
+    "label": "first write, BEFORE the Voice line",
+    "id": "game_brief_NBA_NBA_2026-12-27_e401910198_2026-12-27",
+    "proseWords": 69,
+    "packetWordsCompared": 169,
+    "longestSharedRun": {
+      "words": 15,
+      "text": "knicks snapped a recent slide in scoring margin that had followed them through the archive"
+    },
+    "wordsInRunsOf4OrMore": 19,
+    "runsOf4OrMore": [
+      "15: knicks snapped a recent slide in scoring margin that had followed them through the archive",
+      "15: knicks snapped a recent slide in scoring margin that had followed them through the archive",
+      "4: scoring margin stalled tonight"
+    ],
+    "fieldVocabularyInProse": [
+      "archive"
+    ],
+    "numeralsPerSentence": [
+      0,
+      3,
+      0
+    ],
+    "numeralsTotal": 3,
+    "scoresInProse": [
+      "115-106"
+    ],
+    "scoresThatAreNotThisGames": [],
+    "packetHasVoiceLine": true,
+    "packetEstimatedTokens": 308
+  },
+  {
+    "label": "second write, AFTER the Voice line",
+    "id": "game_brief_NBA_NBA_2026-12-27_e401910199_2026-12-27",
+    "proseWords": 75,
+    "packetWordsCompared": 172,
+    "longestSharedRun": {
+      "words": 2,
+      "text": "to a"
+    },
+    "wordsInRunsOf4OrMore": 0,
+    "runsOf4OrMore": [],
+    "fieldVocabularyInProse": [],
+    "numeralsPerSentence": [
+      2,
+      4,
+      1
+    ],
+    "numeralsTotal": 7,
+    "scoresInProse": [
+      "113-92"
+    ],
+    "scoresThatAreNotThisGames": [],
+    "packetHasVoiceLine": true,
+    "packetEstimatedTokens": 309
+  }
+]
+measured 2 of 2 briefs (two different games, one write each: a description of these rows, not an A/B)
