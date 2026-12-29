@@ -1,5 +1,16 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-29 (owner: "All picks approved. have this done by 21:00z please") — the approved picks
+
+**HEAD:** `7414f2f8e` → `4a419d2b6` · **Branch:** main
+
+**Session doc:** outbox/cc-session-2026-12-29-approved-picks.md
+
+- Built: editorial block cap 540 with drops logged; `POST /archive/brief` and `/archive/score-by-id` take what CONTRACTS.md now says; a game not yet started is rewritten only when the writer's facts change; a finished NHL card serves its final recap; the score filler matches on the stored ESPN id and fails when it cannot. Recap figure check deployed earlier (`8dfcee7d5`).
+- Stored data: 18 write-ups and 20 hockey recaps corrected, 9 recaps re-dated, 76 second game rows deleted after a saved copy; all read back.
+- Open, waiting on the owner: 10 World Cup write-ups (before and after shown), the football-data key secret.
+- After the deploy: the five checks listed in the session doc.
+
 ## SESSION CLOSE-OUT — 2026-12-29 (owner: "Yes" to "Should a hung check child count by the verdict it printed?") — a check child that printed its verdict and does not end is read by that verdict
 
 **HEAD:** `fcfcd70c` → `cf25bde1` · **Branch:** main
