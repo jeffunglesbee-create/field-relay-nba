@@ -19,4 +19,5 @@ jobs:
       - name: Run score fill
         env:
           RELAY_BASE: https://field-relay-nba.jeffunglesbee.workers.dev
+          RELAY_SHARED_SECRET: ${{ secrets.RELAY_SHARED_SECRET }}
         run: node scripts/score-fill.mjs

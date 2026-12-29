@@ -137,7 +137,7 @@ export async function main({ dryRun = process.env.DRY_RUN === '1' } = {}) {
             try {
                 const writeRes = await fetch(`${RELAY}/archive/score-by-id`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', 'X-FIELD-Relay': process.env.RELAY_SHARED_SECRET },
                     body: JSON.stringify({ id: game.id, home_score: homeScore, away_score: awayScore, espn_event_id: newEspnId }),
                 });
                 if (!writeRes.ok) {
