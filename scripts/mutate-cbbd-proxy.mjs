@@ -504,10 +504,10 @@ const M = [
   [INDEX, "an absent colour is undefined, not null", "? v.toLowerCase() : null;", "? v.toLowerCase() : undefined;"],
   [INDEX, "the colours are on every basketball sport", "...(isCbb ? { color: validHex(home.team?.color), alternateColor: validHex(home.team?.alternateColor) } : {}),", "...({ color: validHex(home.team?.color), alternateColor: validHex(home.team?.alternateColor) }),"],
   // ── .github/workflows/deploy.yml ───────────────────────────────────────────────────────────────────────────────────
-  ['deploy.yml', 'CBBD_API_KEY missing from the secrets list', "            DATAIMPULSE_PASS\n            CBBD_API_KEY\n        env:", "            DATAIMPULSE_PASS\n        env:"],
+  ['deploy.yml', 'CBBD_API_KEY missing from the secrets list', "            DATAIMPULSE_PASS\n            CBBD_API_KEY\n", "            DATAIMPULSE_PASS\n"],
   ['deploy.yml', 'CBBD_API_KEY has no env mapping', "          CBBD_API_KEY: ${{ secrets.CBBD_API_KEY }}\n", ""],
   ['deploy.yml', 'CBBD_API_KEY mapped from a secret of another name', "CBBD_API_KEY: ${{ secrets.CBBD_API_KEY }}", "CBBD_API_KEY: ${{ secrets.CBBD_KEY }}"],
-  ['deploy.yml', 'CBBD_API_KEY listed twice', "            CBBD_API_KEY\n        env:", "            CBBD_API_KEY\n            CBBD_API_KEY\n        env:"],
+  ['deploy.yml', 'CBBD_API_KEY listed twice', "            CBBD_API_KEY\n", "            CBBD_API_KEY\n            CBBD_API_KEY\n"],
   ['deploy.yml', 'the list is gone (the check would read nothing)', "          secrets: |\n            KALI_AFL_TOKEN", "          secrets_x: |\n            KALI_AFL_TOKEN"],
 ];
 
