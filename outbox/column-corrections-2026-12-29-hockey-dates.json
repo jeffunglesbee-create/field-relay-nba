@@ -1,0 +1,65 @@
+[
+ {
+  "table": "briefs",
+  "id": "game_recap_nhl_401879309",
+  "column": "date",
+  "old_value": "2026-09-21",
+  "new_value": "2026-09-20"
+ },
+ {
+  "table": "briefs",
+  "id": "game_recap_nhl_401881921",
+  "column": "date",
+  "old_value": "2026-09-22",
+  "new_value": "2026-09-21"
+ },
+ {
+  "table": "briefs",
+  "id": "game_recap_nhl_401881724",
+  "column": "date",
+  "old_value": "2026-09-27",
+  "new_value": "2026-09-26"
+ },
+ {
+  "table": "briefs",
+  "id": "game_recap_nhl_401892435",
+  "column": "date",
+  "old_value": "2026-10-04",
+  "new_value": "2026-10-03"
+ },
+ {
+  "table": "briefs",
+  "id": "game_recap_nhl_401891807",
+  "column": "date",
+  "old_value": "2026-10-26",
+  "new_value": "2026-10-25"
+ },
+ {
+  "table": "briefs",
+  "id": "game_recap_nhl_401892651",
+  "column": "date",
+  "old_value": "2026-11-06",
+  "new_value": "2026-11-05"
+ },
+ {
+  "table": "briefs",
+  "id": "game_recap_nhl_401892712",
+  "column": "date",
+  "old_value": "2026-11-15",
+  "new_value": "2026-11-14"
+ },
+ {
+  "table": "briefs",
+  "id": "game_recap_nhl_401892905",
+  "column": "date",
+  "old_value": "2026-12-12",
+  "new_value": "2026-12-11"
+ },
+ {
+  "table": "briefs",
+  "id": "game_recap_nhl_401892957",
+  "column": "date",
+  "old_value": "2026-12-19",
+  "new_value": "2026-12-18"
+ }
+]
