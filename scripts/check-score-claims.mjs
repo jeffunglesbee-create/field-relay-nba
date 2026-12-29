@@ -36,7 +36,7 @@
  */
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, unlinkSync, mkdtempSync, rmSync } from 'node:fs';
-import { spawn } from 'node:child_process';
+import { runChild, scoreClaimsVerdict, dumpProcess } from './child-verdict.mjs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -768,7 +768,8 @@ const MUTATIONS = [
 ];
 
 // Each mutant runs the whole check against a copy in its own process. The processes run four at a time (each has its own temp file, so they cannot touch each other),
-// a mutant that hangs is killed at the timeout and counts as a failure, and the temp files are removed whatever happens, a signal included.
+// a mutant whose child printed NO verdict and does not end is killed at the timeout and counts as a failure (a child that printed its verdict and does not end is read by that
+// verdict, with a NOTE: scripts/child-verdict.mjs), and the temp files are removed whatever happens, a signal included.
 const CONCURRENCY = 4, TIMEOUT_MS = Number(process.env.SCORE_CLAIMS_MUTATE_TIMEOUT_MS) || 180000;   // the override exists so the report of a hung child can be seen without waiting for one
 const scratch = mkdtempSync(path.join(tmpdir(), 'score-claims-mutants-'));
 const tmpFiles = [];
@@ -790,22 +791,13 @@ for (const [idx, [name, target, from, to, expectRow, opts = {}]] of MUTATIONS.en
   tmpFiles.push(tmp);
   jobs.push({ name, expectRow, opts, envName, tmp });
 }
-const runJob = (job) => new Promise((resolve) => {
-  const child = spawn(process.execPath, [HERE], { env: { ...process.env, [job.envName]: job.tmp } });
-  let stdout = '', stderr = '', timedOut = false, hung = null;
-  child.stdout.on('data', (d) => { stdout += d; });
-  child.stderr.on('data', (d) => { stderr += d; });
-  // What a child that does not end had written when it was killed, so the occurrence can be read (as scripts/mutate-check-retired-model-ids.mjs does since 2026-12-27):
-  // on 2026-12-29 two mutants of this harness were killed at the limit in one runner run while the same step passed 165 of 165 in another. Whether the child had
-  // already printed its verdict decides whether it was slow or merely did not exit; the harness cannot tell without this. A timeout stays a failure.
-  const tail = (s) => String(s).trim().split('\n').pop().slice(0, 160);
-  const timer = setTimeout(() => {
-    timedOut = true;
-    hung = { exited: child.exitCode !== null || child.signalCode !== null, stdout: stdout.length, stderr: stderr.length, fail: /^FAIL S\d+:/m.test(stderr), verdict: /^check-score-claims: \d+ of \d+ rows passed/m.test(stdout), lastOut: tail(stdout), lastErr: tail(stderr) };
-    child.kill('SIGKILL');
-  }, TIMEOUT_MS);
-  child.on('close', (status) => { clearTimeout(timer); resolve({ job, status, stdout, stderr, timedOut, hung }); });
-});
+// A child that has printed its verdict and does not end is read by that verdict, with a NOTE (owner, 2026-12-29: "Yes" to "Should a hung check child count by the verdict it
+// printed?"; scripts/child-verdict.mjs). A child that printed none is still a HUNG failure, never a catch. A clean verdict that does not end is SURVIVED, as it would have been.
+// Before a child that does not end is killed, whatever its threads were doing is printed (the cause of such a child is not known: outbox/cc-session-2026-12-27-guard-hang-report.md).
+const hangDump = (job) => ({ child, exited, afterVerdict, waitedMs }) => {
+  console.error([`  HUNG  ${job.name} after ${waitedMs} ms, ${afterVerdict ? 'its verdict printed' : 'no verdict printed'}: ${exited ? 'the process had exited and a stream was still open' : 'the process had not exited'}`, ...dumpProcess(child).lines].join('\n'));
+};
+const runJob = (job) => runChild(process.execPath, [HERE], { env: { ...process.env, [job.envName]: job.tmp }, timeoutMs: TIMEOUT_MS, verdictOf: scoreClaimsVerdict, onTimeout: hangDump(job) }).then((r) => ({ job, ...r }));
 const results = [];
 try {
   let next = 0;
@@ -814,12 +806,20 @@ try {
 } finally { cleanup(); }
 
 let caught = 0;
-for (const { job, status, stderr, timedOut, hung } of results) {
-  if (timedOut) {
-    console.error(`MUTANT HUNG (killed at ${TIMEOUT_MS} ms): ${job.name}`);
-    console.error(`    the process ${hung.exited ? 'had exited and a stream was still open' : 'had not exited'}; it had written ${hung.stdout} bytes to stdout and ${hung.stderr} to stderr; a red row (FAIL line): ${hung.fail ? 'yes' : 'no'}; the clean run's verdict line: ${hung.verdict ? 'yes' : 'no'}`);
-    console.error(`    last stdout line: ${JSON.stringify(hung.lastOut)}; last stderr line: ${JSON.stringify(hung.lastErr)}`);
+const readByVerdict = [];
+const tail = (x) => String(x).trim().split('\n').pop().slice(0, 160);
+for (const r of results) {
+  const { job, status, stdout, stderr } = r;
+  if (r.how === 'timeout') {
+    console.error(`MUTANT HUNG (killed at ${TIMEOUT_MS} ms, no verdict printed): ${job.name}`);
+    console.error(`    the process ${r.exited ? 'had exited and a stream was still open' : 'had not exited'}; it had written ${stdout.length} bytes to stdout and ${stderr.length} to stderr`);
+    console.error(`    last stdout line: ${JSON.stringify(tail(stdout))}; last stderr line: ${JSON.stringify(tail(stderr))}`);
     process.exitCode = 1; continue;
+  }
+  if (r.how === 'error') { console.error(`MUTANT COULD NOT BE RUN: ${job.name} (${r.error && r.error.message})`); process.exitCode = 1; continue; }
+  if (r.how === 'verdict') {
+    readByVerdict.push(job.name);
+    console.log(`  NOTE  ${job.name}: the child printed its verdict (${status === 0 ? 'clean' : 'red'}) and did not end; it was killed after ${r.ms} ms and read by that verdict (it had written ${stdout.length} bytes to stdout and ${stderr.length} to stderr)`);
   }
   if (status === 0) { console.error(`MUTANT SURVIVED: ${job.name}`); process.exitCode = 1; continue; }
   const redRows = [...String(stderr).matchAll(/^FAIL (S\d+):/gm)].map((m) => m[1]);
@@ -828,5 +828,7 @@ for (const { job, status, stderr, timedOut, hung } of results) {
   console.log(`  ${job.name}: red in ${redRows.join(', ')}`);
   caught++;
 }
+console.log(`  NOTE  ${readByVerdict.length} of ${MUTATIONS.length} children were read by their verdict and not by their exit${readByVerdict.length ? ` (${readByVerdict.slice(0, 8).join('; ')}${readByVerdict.length > 8 ? `; and ${readByVerdict.length - 8} more` : ''})` : ''}`);
+if (readByVerdict.length) console.log(`::warning::check-score-claims --mutate: ${readByVerdict.length} of ${MUTATIONS.length} children printed their verdict and did not end; each was read by its verdict (scripts/child-verdict.mjs, owner 2026-12-29)`);
 console.log(`check-score-claims --mutate: ${caught} of ${MUTATIONS.length} mutants caught`);
 if (caught !== MUTATIONS.length) process.exit(1);

@@ -871,6 +871,15 @@ jobs:
         if: always()
         run: node scripts/check-score-claims.mjs && node scripts/check-score-claims.mjs --mutate
 
+      # scripts/child-verdict.mjs: a check run as a child that has printed its verdict and does not end is killed and read by that verdict, with a NOTE (owner,
+      # 2026-12-29: "Yes" to "Should a hung check child count by the verdict it printed?"). Used by scripts/mutate-check-retired-model-ids.mjs and the --mutate
+      # harness of scripts/check-score-claims.mjs, the two that lost a child on the runner on 2026-12-29. A child with no verdict is still a failure, never a catch.
+      # Its check has 9 rows (K8 and K9 run the two harnesses on children made not to end) and 60 mutants and runs in about five minutes on a quiet machine
+      # (1 m 18 s and 3 m 40 s, measured 2026-12-29). if: always() is required here (rule D1).
+      - name: A child that printed its verdict and does not end is read by that verdict, and the check can fail
+        if: always()
+        run: node scripts/check-child-verdict.mjs && node scripts/check-child-verdict.mjs --mutate
+
       # scripts/check-rss-proxy.mjs: /rss-proxy threw on every request from 2026-05-30 to 2026-12-23 (a `corsHeaders` nothing
       # declared) and no check called the route. It runs the whole Worker offline with a stubbed upstream; --mutate breaks the
       # route four ways and each break must turn the cases red. guards.yml ignores src/**, so both workflows carry the step.

@@ -1,0 +1,71 @@
+# Session 2026-12-29: a check child that printed its verdict and does not end is read by that verdict
+
+**Owner order:** "Yes", 2026-12-29, to my closing question "Should a hung check child count by the verdict it printed?" (`outbox/cc-session-2026-12-27-guard-hang-report.md`, which had left this open as "the owner's, because it changes what a catch is"). Nothing else was approved: a child with no verdict that does not end stays a failure, and a hung child that printed a clean verdict never becomes a catch.
+
+**HEAD progression:** `fcfcd70c` → code commit (`ci:`) → this record (`docs:`). The shas are in HANDOFF.md's close-out. Nothing under `src/`, `workers/` or `wrangler.toml` changed, so the push starts no deploy (the guards workflow runs).
+
+## 1. What was built
+
+| file | what |
+|---|---|
+| `scripts/child-verdict.mjs` (new) | `runChild(command, args, { env, cwd, timeoutMs, graceMs, verdictOf, onTimeout })`. Four outcomes: `exit` (the process ended: its real exit status wins over anything it printed; `null` when a signal ended it), `verdict` (a verdict was printed and the process was still running when the 10 s grace ran out: killed, read by that verdict), `timeout` (no verdict by the limit: status `null`, never a catch), `error` (could not start, or the reader threw or returned anything but 0, 1 or null). The report hook `onTimeout` is awaited, with the child still alive, on **both** kill paths (no verdict at the limit, and verdict plus no exit at the grace). After the limit a verdict or an exit that arrives during the hook is too late. The readers `scoreClaimsVerdict` and `retiredIdsVerdict` read what the two children really print. `dumpProcess` lists threads and descendants. |
+| `scripts/mutate-check-retired-model-ids.mjs` | uses the helper; prints `NOTE` for each run read by its verdict and a count line `NOTE: X of N self-test runs were read by their verdict and not by their exit`, plus a `::warning::` annotation when X is above 0; the hang report runs on the verdict path too. Labels name the baselines. |
+| `scripts/check-score-claims.mjs` | `--mutate` uses the helper the same way (`NOTE  K of 165 children were read by their verdict…`, names capped at 8, `::warning::`). On a child with no verdict at the limit it still prints `MUTANT HUNG (killed at N ms, no verdict printed)` and fails. |
+| `scripts/check-child-verdict.mjs` (new) | the check: 9 rows (K1 to K9) and 60 mutants, run in `deploy.yml` and `guards.yml` right after the score-claims step (`if: always()`, rule D1). |
+| `scripts/child-verdict-doubles.mjs` (new) | six test doubles of the two harnesses, children made not to end (section 3). Small size runs inside the check (K8, K9); `--full` runs the harnesses' own 10 and 165 mutations. |
+| `outbox/child-verdict-doubles-2026-12-29.out` | the committed output of `node scripts/child-verdict-doubles.mjs --full` on the final code. |
+| `.github/workflows/deploy.yml`, `guards.yml` | one step each. |
+
+Incidental, said here so no one finds them later: the score harness's children are now spawned with stdin `ignore` (they used the default pipe; `grep -n stdin` over the score check, the retired-id harness and the retired-id check prints nothing, so nothing reads it); a spawn `error` event is now handled; the hang report's fields changed (it now says whether a verdict had been printed).
+
+## 2. The review, and what it changed
+
+An offline adversarial review of the first version (5 reviewers, 5 verifiers, all findings confirmed by a verifier; one claim, about a stale runtime figure, refuted) found the first version wrong in ways that none of its own rows could see. The helper was rewritten from the findings:
+
+1. **A clean verdict, then exit 1 with a stream open, was read as a catch.** Now a process that has exited is read by its real exit status (`how: 'exit'`).
+2. **The diagnostics never ran on the verdict path**, the only shape actually seen. The hook now runs, awaited, before the kill on both paths.
+3. A no-verdict child that exited or printed during the awaited hook was read as an exit or a verdict. Fixed with an `expired` flag; check rows K3 pin it.
+4. A reader that throws, or returns something other than 0, 1 or null, is now an `error`, and a call without a limit is refused.
+5. A process ended by a signal with a grandchild holding its pipes is read by its real status (`null`).
+6. The check's own real-child run (K5) and its `--mutate` jobs used a plain spawn with a 240 s kill, so a runner hang in a real mutant would have turned the new gate red. Both now go through `runChild` with a reader, and a hang after a verdict is counted and named.
+7. No row ran the harnesses on a hang; K6 was a text pin. K8 and K9 now run them on doubles.
+8. The workflow pin was weaker than the score check's S11. It is now the same block reader (own keys exactly `if` and `run`, parent `steps:`, job without `if` or `continue-on-error`), with 11 workflow mutants.
+
+## 3. What was run, with the denominators (Rule 91)
+
+- **The check** `node scripts/check-child-verdict.mjs`: 9 of 9 rows, 1 m 18 s; `--mutate`: **60 of 60 mutants caught**, each red in its own row by its own pinned assertion, 3 m 40 s (32 on the helper, 5 on the readers, 12 on the two harnesses, 11 on the workflow steps). Before that count, one mutant (H14, a report that throws takes the promise with it) was counted as caught only because the check crashed on an unsettled await with no FAIL line; the row now gives up on a run that never settles and fails K3 by its own assertion.
+- **The doubles, full size** (`outbox/child-verdict-doubles-2026-12-29.out`): A (retired-id self-test prints FAIL lines and does not end): 10 of 10 mutations caught, each with a NOTE and a thread dump, `10 of 12 … read by their verdict`, exit 0. B (prints `ok` and does not end; one mutation changes only a comment): the baselines pass with NOTEs, the comment mutation stays NOT CAUGHT, `10 caught, 1 not caught`, exit 1. C (prints nothing and does not end): 10 HUNG reports saying `no verdict printed`, 0 caught, exit 1. D (score harness, red children that do not end): 165 of 165 caught, each with a NOTE, exit 0. E (score harness, module-mutant children print nothing): 154 HUNG with no verdict, 11 caught, `0 of 165` read by verdict, exit 1. F (a comment-only mutation whose child prints the CLEAN summary and does not end): small size only, `MUTANT SURVIVED`, exit 1. Every scenario also asserts that no child of the double is still running when the harness ends. **6 of 6 scenarios; F ran at small size only.**
+- **The real harnesses, quiet machine:** score check 15 of 15 rows; `--mutate` 165 of 165 (3 m 37 s), `0 of 165 children were read by their verdict`; retired-id harness 10 of 10, `0 of 12`, five runs in a row.
+- Gates run on the staged tree: see section 5.
+
+## 4. Premises (Rule 100), each with the one command that tried to refute it
+
+| premise | command | result |
+|---|---|---|
+| a hung child that printed a clean verdict never counts as a catch | double B and double F | held: the no-op mutation stayed NOT CAUGHT in B and SURVIVED in F, with the NOTE saying the verdict was ok / clean |
+| a hung child that printed nothing stays a failure | doubles C and E | held: 0 caught in C; E's 154 children are HUNG failures, exit 1 |
+| a process that exited is read by its exit status, not by what it printed | check rows K1, K4 and mutants H2, H11, H15, H28 | held |
+| the hang report names only the hung child's own processes | `node scripts/child-verdict-doubles.mjs --only=A,B,C` four at once, and K4's process tree with a bystander that runs the same command | **refuted, then fixed** (section 6) |
+| the shape seen on the runner is "verdict printed, then no exit" for both harnesses | the 2026-12-29 runner report for the retired-id mutant (a FAIL line among 582 bytes of stderr, all threads waiting) | **true for one harness, unknown for the other.** The two score-check children that hit the 180 s limit printed only their names at the time. The doubles make children hang; none was found hanging |
+| nothing reads the score children's stdin | `grep -n stdin scripts/check-score-claims.mjs scripts/mutate-check-retired-model-ids.mjs scripts/check-retired-model-ids.mjs` | prints nothing |
+
+## 5. Verified here, and what is not
+
+**Verified (outputs above):** the helper's four outcomes on fake children; both harnesses on six doubles, at full size; 60 of 60 mutants; the real harnesses clean.
+
+**NOT verified, stated where the check prints it:**
+- A real runner hang. The owner's "Yes" covers a hang that printed its verdict. If the score check's children hang before printing, this change does nothing for them: they stay `MUTANT HUNG … no verdict printed` failures, and the hang report printed before the kill (threads, wait points, descendants) is the evidence for finding the cause. The next `HUNG` or `NOTE` block on a runner tells which.
+- The cause of the hang (unknown; not reproduced locally in about 600 runs on 2026-12-27, 12 of 12 on 2026-12-29, and the runs here).
+- K8 and K9 on a busy machine (section 6).
+- The other scripts that kill a child at a limit. The review's read of `scripts/` found 135 besides these two, 88 of them wired into `deploy.yml` or `guards.yml` (a verifier did not reproduce the counts exactly, so read them as directional). **Two of the 88 changed.** About 81 have the same shape (a hang is a gate failure). Seven count a hang as caught: `mutate-bsd-fanout-live-verify`, `mutate-bsd-paging`, `mutate-bsd-stats-poll`, `mutate-bsd-uefa-join`, `mutate-bsd-ws-capture`, `mutate-bsd-ws-fanout`, `mutate-ambient-alarm-failure`. None has a recorded verdict-then-hang. The owner approved two, so no other was touched.
+
+## 6. A defect found by running the check four times at once, and fixed
+
+Running this check four times at once (a load test I ran because a timing margin of an earlier version had failed that way) turned **3 of 4 runs red in K8 and K9**. Read from the output, not guessed:
+
+1. **Double B's baseline child died with `signal SIGKILL`.** The hang report killed every process whose command line contained the child's script name. That was in the harness since 2026-12-27 and had never mattered, because a hang never happened twice at the same moment. With four harnesses running at once, one's report killed another's child. It is a real defect: a gate step must never kill a process that is not its own. **Fixed:** `dumpProcess` names descendants by parent id only (children, their children, and so on). K4 now builds a three-level process tree beside a bystander that runs the same command line, and requires the list to be exactly the two descendants and the bystander alive; three mutants (a list of every node process, a list of children only, a list matched by command line) each turn it red. After the fix the retired-id doubles passed 4 of 4 runs at once.
+2. **K9 (the score doubles) went red twice, by the score check's own row S14**, which compares timings and went red on `S14 cost: 20000 pairs in ONE sentence took 212 ms … 66 ms` when four copies shared 4 cores. That is the timing row of a gate I deployed earlier today, and it is correct to compare ratios; it is not made load-proof here. K8 and K9 mutants of this check now run one at a time (`--mutate` runs the rest two at a time), the header and the printed NOT COVERED line say K8 and K9 are load-sensitive, and in the workflows this step runs alone.
+
+## 7. Carry-forwards
+
+None deferred without a record. The two things that remain open are not work I can do now and each has its unblock criterion: **(1) the cause of the hang**, unblocked by the next `HUNG` block on a runner (command: read the log of the next red `Layer 2d-score` or retired-model-id step, or `gh run view <id> --log | grep -n "HUNG\|NOTE"`); **(2) whether the score check's children print before they hang**, unblocked by the same block (the new hang report names whether a verdict had been printed).
