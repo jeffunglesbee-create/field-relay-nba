@@ -11,7 +11,7 @@
 // returns an acknowledgement, or a pure computation. That is a real answer, not
 // a gap, and the gate checks it stays true.
 
-export const ROUTE_PROVENANCE_GENERATED_AT = "2026-12-27T19:33:36.144Z";
+export const ROUTE_PROVENANCE_GENERATED_AT = "2026-12-29T00:06:19.214Z";
 export const ROUTE_PROVENANCE = {
   "/admin/archive/backfill-went-to-ot": { k: "trigger", s: "d1:ARCHIVE_DB" },
   "/admin/bsd-game-join": { k: "trigger", s: "d1:ARCHIVE_DB" },
@@ -110,7 +110,7 @@ export const ROUTE_PROVENANCE = {
   "/integrity/games": { k: "upstream", s: "d1:ARCHIVE_DB + site.api.espn.com" },
   "/journalism/brief": { k: "store", s: "kv:FIELD_JOURNALISM" },
   "/journalism/brief/history": { k: "store", s: "d1:ARCHIVE_DB" },
-  "/journalism/context-probe": { k: "upstream", s: "site.api.espn.com" },
+  "/journalism/context-probe": { k: "upstream", s: "d1:ARCHIVE_DB + r2:FIELD_DATA + site.api.espn.com" },
   "/journalism/enqueue": { k: "store", s: "kv:FIELD_JOURNALISM + kv:JOURNALISM_QUEUE" },
   "/journalism/game-complete": { k: "upstream", s: "d1:ARCHIVE_DB + kv:FIELD_JOURNALISM + kv:JOURNALISM_QUEUE + site.api.espn.com" },
   "/journalism/game-lines": { k: "store", s: "kv:FIELD_JOURNALISM" },
