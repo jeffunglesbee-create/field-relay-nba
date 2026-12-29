@@ -177,6 +177,7 @@ import { readAllPages } from './bsd-paging.js';
 import { drawPriceFrom, spreadFrom } from './odds-shape.js';
 import { summariseGolfTeeTimes, teeTimeRound } from './golf-tee-times.js';
 import { golfRoundLine, regularToPar, golfPlayoffFrom } from './golf-round-line.js';
+import { archiveGolfRound } from './golf-archive.js';
 import { readCoreMirror, CORE_MIRROR_TABLE } from './espn-core-mirror.js';
 import { playEpa, epTableFrom } from './nfl-epa.js';
 import {
@@ -1841,7 +1842,7 @@ export async function seedAflwArchive(env, dates) {
             try {
                 const r = await fetch(relayBase + '/archive/game', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', 'X-FIELD-Relay': env.RELAY_SHARED_SECRET },
                     signal: AbortSignal.timeout(8000),
                     body: JSON.stringify({
                         sport: 'AFLW', league: 'AFLW', date,
@@ -4630,7 +4631,8 @@ async function getGolfLeaderboardFacts(url, eventId) {
     }
 }
 
-async function handleGolfEnriched(date, env, ctx) {
+// playerStats: false skips the per-player reads (the archive step needs none) and leaves the served cache alone.
+async function handleGolfEnriched(date, env, ctx, { playerStats = true } = {}) {
     // Accept both YYYY-MM-DD and YYYYMMDD; ESPN expects YYYYMMDD.
     // Both forms collapse to the same cache key.
     const date_clean = String(date || '').replace(/-/g, '');
@@ -4679,7 +4681,7 @@ async function handleGolfEnriched(date, env, ctx) {
     const courseState = course?.address?.state || null;
 
     const statsByAthlete = {};
-    await Promise.all(top20.map(async entry => {
+    await Promise.all((playerStats ? top20 : []).map(async entry => {
         if (!entry.athleteId) return;
         try {
             const stats = await handleGolfCompetitorStats(eventId, entry.athleteId, env);
@@ -4829,7 +4831,7 @@ async function handleGolfEnriched(date, env, ctx) {
         broadcasts: scoreboard.broadcasts || null,
         leaderboard: enriched,
     };
-    if (env.FIELD_JOURNALISM) {
+    if (playerStats && env.FIELD_JOURNALISM) {
         try { await env.FIELD_JOURNALISM.put(cacheKey, JSON.stringify(result), { expirationTtl: 180 }); }
         catch (e) { console.error("[GOLF] enriched KV write (active) failed:", e.message); }
     }
@@ -8739,6 +8741,7 @@ function finalizeDeps(env) {
     leagues: LEAGUES,
     eventsOnFieldDay, noteOf: competitionNote, computeWentToOT,
     fetchFn: (url, init) => fetch(url, init),
+    relaySecret: env.RELAY_SHARED_SECRET,
   };
 }
 
@@ -9365,7 +9368,7 @@ async function handleJournalismCycle(env, opts = {}) {
         if (existing && existing.home_score !== null) continue;
         await fetch(relayBase + '/archive/game', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'X-FIELD-Relay': env.RELAY_SHARED_SECRET },
           body: JSON.stringify({
             // CC-CMD-2026-08-06-apply-soccer-league-label-fix: was
             //   gm.sport === 'soccer' ? 'FIFA World Cup 2026' : gm.league
@@ -9417,7 +9420,7 @@ async function handleJournalismCycle(env, opts = {}) {
             // kept `streams` null for good. /archive/game's COALESCE(excluded.streams, streams) means a null here cannot erase a value, and a listed one fills a blank.
             streams: streamsFromBroadcasts(gm.broadcasts),
           }),
-        }).catch((e) => { console.error("[ARCHIVE-CATCHUP] archive write failed, will retry next cycle:", e.message); });
+        }).then(r => { if (!r.ok) console.error(`[ARCHIVE-CATCHUP] /archive/game answered ${r.status}`); }).catch((e) => { console.error("[ARCHIVE-CATCHUP] archive write failed, will retry next cycle:", e.message); });
         _catchupFilled++;
       }
     } catch (e) {
@@ -9456,6 +9459,18 @@ async function handleJournalismCycle(env, opts = {}) {
     const cbb = await seedCbbArchive(env, cbbDays);
     if (cbb.seeded > 0 || cbb.finalised > 0 || cbb.updated > 0 || cbb.removed > 0 || cbb.errors > 0 || cbb.deferredDays > 0) console.log(`[CBB-ARCHIVE] ${JSON.stringify(cbb)}`);
   } catch (e) { console.error("[CBB-ARCHIVE] step failed:", e.message); /* a cbb archive failure must never block the journalism cycle */ }
+
+  // ── golf rows (CC-CMD-2026-10-14-archive-game-unauthenticated-write; src/golf-archive.js) ─────────
+  // The served app used to post these; the route takes the relay secret now, so the cycle writes them.
+  try {
+    const golfRows = await archiveGolfRound(env, {
+      relayBase: `https://field-relay-nba.${env.WORKER_DOMAIN || 'jeffunglesbee.workers.dev'}`,
+      fetchFn: (url, init) => fetch(url, init),
+      scoreboard: () => handleESPNGolfScoreboard(espnDate, env, {}),
+      enriched: () => handleGolfEnriched(dateKey, env, {}, { playerStats: false }),
+    });
+    if (golfRows.posted > 0 || golfRows.errors > 0) console.log(`[GOLF-ARCHIVE] ${JSON.stringify(golfRows)}`);
+  } catch (e) { console.error("[GOLF-ARCHIVE] step failed:", e.message); /* a golf archive failure must never block the journalism cycle */ }
 
   // ── Morning WC Catch-Up Brief (UTC 11-13 / 7-9am ET) ─────────────────────
   // Logic lives in runWCMorningBrief() (module scope, above) so its result
@@ -9503,7 +9518,7 @@ async function handleJournalismCycle(env, opts = {}) {
         if (existing) continue;
         await fetch(seedRelayBase + '/archive/game', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'X-FIELD-Relay': env.RELAY_SHARED_SECRET },
           body: JSON.stringify({
             // CC-CMD-2026-08-06-apply-soccer-league-label-fix: was
             //   gm.sport === 'soccer' ? 'FIFA World Cup 2026' : gm.league
@@ -9545,7 +9560,7 @@ async function handleJournalismCycle(env, opts = {}) {
             streams: (gm.broadcasts && gm.broadcasts.length) ? gm.broadcasts.join(', ') : null,
             source_id: gm.eventId,
           }),
-        }).catch((e) => { console.error("[ARCHIVE-SEED] seed write failed, will retry next cycle:", e.message); });
+        }).then(r => { if (!r.ok) console.error(`[ARCHIVE-SEED] /archive/game answered ${r.status}`); }).catch((e) => { console.error("[ARCHIVE-SEED] seed write failed, will retry next cycle:", e.message); });
         _seededCount++;
       }
     } catch (e) { console.error("[ARCHIVE-SEED] pre-game slate seed failed:", e.message); /* seeding failure never breaks journalism */ }
@@ -9642,7 +9657,7 @@ async function handleJournalismCycle(env, opts = {}) {
 
           await fetch(cflRelayBase + '/archive/game', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'X-FIELD-Relay': env.RELAY_SHARED_SECRET },
             body: JSON.stringify({
               // 'CFL' matches this project's sponsor-neutral, stable label
               // convention (the same reasoning that chose 'EFL Cup' over
@@ -9662,7 +9677,7 @@ async function handleJournalismCycle(env, opts = {}) {
               start_time: t.date || null,
               source_id: t.id ? String(t.id) : null,
             }),
-          }).catch((e) => { console.error('[ARCHIVE-CFL] write failed, will retry next cycle:', e.message); });
+          }).then(r => { if (!r.ok) console.error(`[ARCHIVE-CFL] /archive/game answered ${r.status}`); }).catch((e) => { console.error('[ARCHIVE-CFL] write failed, will retry next cycle:', e.message); });
           _cflWritten++;
         }
       }
@@ -14335,6 +14350,9 @@ export default {
             // must be set by this route's INSERT statements below, same as
             // /archive/score-by-id's UPDATE statements -- CC-CMD-2026-07-12-completion-field-parity.
             if (pathname === '/archive/game' && request.method === 'POST') {
+                // Takes the relay secret since 2026-12-29 (CC-CMD-2026-10-14-archive-game-unauthenticated-write, ruled 10-18).
+                if (!relaySecretMatches(request.headers.get('X-FIELD-Relay'), env))
+                    return new Response('unauthorized', { status: 401, headers: CORS }); // archive/game
                 let body;
                 try { body = await request.json(); }
                 catch (_) {
@@ -20426,6 +20444,9 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
         // Dedup: checks brief:game:{gameId} in FIELD_JOURNALISM — skips if already present.
         // Always returns 202; all errors are swallowed (DO fan-out must not be affected).
         if (pathname === '/journalism/game-complete' && request.method === 'POST') {
+            // Takes the relay secret since 2026-12-29: it can replace a stored recap. Callers: GameDO and src/yesterday-recap.js.
+            if (!relaySecretMatches(request.headers.get('X-FIELD-Relay'), env))
+                return new Response('unauthorized', { status: 401, headers: CORS }); // game-complete
             try {
                 const body = await request.json().catch(e => { console.error("[GAME-COMPLETE] request body parse failed:", e.message); return null; });
                 const { sport, gameId, home, away, homeScore, awayScore } = body || {};

@@ -17,11 +17,8 @@
 //   route          src/index.js:11055 POST /archive/game
 //   id             src/index.js:11141 `${sport}_${date}_${shortify(home)}_${shortify(away)}`
 //
-// AUTH: none. The collector POSTs with Content-Type only, and /archive/game is
-// handled at line 11055, well before the method allow-list at line 11798 that
-// would otherwise 405 a POST -- so that list's omission of /archive/game is
-// not a block. Independently confirmed empirically: this session's CFL POSTs
-// from a GitHub runner returned 200 and created rows.
+// AUTH: X-FIELD-Relay from RELAY_SHARED_SECRET. POST /archive/game takes it since 2026-12-29
+// (docs/CC-CMD-2026-10-14-archive-game-unauthenticated-write.md).
 //
 // FIELD MAPPING is copied from [ARCHIVE-YDAY] verbatim, per Rule 62. The one
 // that looks wrong and is not: `sport` is sent as the LEAGUES **label**, not
@@ -174,7 +171,7 @@ async function d1(sql) {
         };
         const r = await fetch(`${RELAY}/archive/game`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'X-FIELD-Relay': process.env.RELAY_SHARED_SECRET },
           body: JSON.stringify(body),
           signal: AbortSignal.timeout(30000),
         });

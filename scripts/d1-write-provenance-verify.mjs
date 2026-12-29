@@ -135,7 +135,8 @@ const CONTROL_HEADERS = {
 async function post(path, body, extraHeaders = {}) {
     const r = await fetch(`${RELAY}${path}`, {
         method: 'POST',
-        headers: { ...CONTROL_HEADERS, ...extraHeaders },
+        // POST /archive/game takes the relay secret (CC-CMD-2026-10-14-archive-game-unauthenticated-write).
+        headers: { ...CONTROL_HEADERS, ...(path === '/archive/game' ? { 'X-FIELD-Relay': need(RELAY_GATE, 'RELAY_SHARED_SECRET') } : {}), ...extraHeaders },
         body: JSON.stringify(body),
     });
     return { status: r.status, body: (await r.text()).slice(0, 220) };

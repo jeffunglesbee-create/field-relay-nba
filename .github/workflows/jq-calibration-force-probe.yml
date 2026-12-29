@@ -24,4 +24,6 @@ jobs:
           node-version: '22'
 
       - name: Force synthetic completion
+        env:
+          RELAY_SHARED_SECRET: ${{ secrets.RELAY_SHARED_SECRET }}
         run: node scripts/jq-calibration-force-probe.mjs

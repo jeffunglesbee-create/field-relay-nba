@@ -1031,6 +1031,13 @@ jobs:
         if: always()
         run: node scripts/check-archive-event-row.mjs && node scripts/check-archive-event-row.mjs --mutate
 
+      # scripts/check-archive-write-gate.mjs (CC-CMD-2026-10-14-archive-game-unauthenticated-write): POST /archive/game and
+      # POST /journalism/game-complete take the relay secret, the Worker's nine write calls send it, and the golf rows the app used
+      # to post are written by the journalism cycle. Offline, on a node:sqlite table; --mutate breaks it thirteen ways.
+      - name: The two write routes take the relay secret, and the check can fail
+        if: always()
+        run: node scripts/check-archive-write-gate.mjs && node scripts/check-archive-write-gate.mjs --mutate
+
       # scripts/check-drama-identity.mjs: POST /archive/drama writes only the row it names (its id or its ESPN event id, exactly).
       # The route matched part of an id, so the app's schedule position `g3` named `nba-ecf-2026-g3`
       # (docs/CC-CMD-2026-07-06-drama-peak-immutability-guard.md, 2026-12-26). Offline, on a node:sqlite table.

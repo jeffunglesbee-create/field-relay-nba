@@ -179,7 +179,7 @@ export async function finalizeYesterday(env, deps, now = Date.now(), opts = {}) 
             try {
                 const w = await deps.fetchFn(`${deps.relayBase}/archive/game`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', 'X-FIELD-Relay': deps.relaySecret },
                     body: JSON.stringify(bodyFor(gm, day, deps.computeWentToOT)),
                 });
                 if (w.ok) result.posted++; else result.errors++;

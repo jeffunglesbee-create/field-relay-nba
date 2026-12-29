@@ -66,12 +66,12 @@ async function silenced(fn) {
 const mod = await import(pathToFileURL(SRC).href);
 const worker = mod.default;
 const { db, d1 } = makeD1();
-const env = { ARCHIVE_DB: d1 };
+const env = { ARCHIVE_DB: d1, RELAY_SHARED_SECRET: 'stub' };
 const post = async (body) => {
   const waits = [];
   const ctx = { waitUntil: (p) => waits.push(p), passThroughOnException() {} };
   const resp = await silenced(() => worker.fetch(new Request(`${RELAY}/archive/game`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-FIELD-Relay': 'stub' }, body: JSON.stringify(body),
   }), env, ctx));
   await Promise.allSettled(waits);
   return { status: resp.status, json: await resp.json() };

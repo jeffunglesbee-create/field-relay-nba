@@ -9,8 +9,7 @@
 //   * a game already archived by its ESPN event id with a score is SKIPPED (the collector's own dedup), so a re-run writes nothing twice;
 //   * the id the route builds is `${sport}_${date}_${shortify(home)}_${shortify(away)}` from the LABEL, as the collector sends it, so these rows and the cron's are one namespace;
 //   * ESPN answering 403 or 429 STOPS the run (it is not retried and not read as an empty day); a day that fails to read stops the run, it is never skipped;
-//   * the route is not authenticated today and is ruled to be gated (docs/CC-CMD-2026-10-14-archive-game-unauthenticated-write.md); this sends X-FIELD-Relay anyway, so the
-//     day it is gated this script keeps working, and it is listed there as a caller;
+//   * the route takes the relay secret since 2026-12-29 (docs/CC-CMD-2026-10-14-archive-game-unauthenticated-write.md); this sends it;
 //   * nothing is written by --dry-run.
 //
 //   RELAY_SHARED_SECRET=... node scripts/run-archive-league-history-backfill.mjs --league eng.2 --label "EFL Championship" --from 2026-08-01 --to 2026-11-24 [--dry-run]

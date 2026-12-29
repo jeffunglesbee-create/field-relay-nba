@@ -44,9 +44,9 @@ async function cases() {
       all: async () => ({ results: db.prepare(sql).all(...args) }),
       run: async () => ({ success: true, meta: { changes: Number(db.prepare(sql).run(...args).changes) } }),
     });
-    const env = { ARCHIVE_DB: { prepare: (sql) => stmt(sql, []) } };
+    const env = { ARCHIVE_DB: { prepare: (sql) => stmt(sql, []) }, RELAY_SHARED_SECRET: 'stub' };
     const post = async (body) => {
-      const r = await worker.fetch(new Request('https://relay.test/archive/game', { method: 'POST', body: JSON.stringify(body) }), env, { waitUntil() {} });
+      const r = await worker.fetch(new Request('https://relay.test/archive/game', { method: 'POST', headers: { 'X-FIELD-Relay': 'stub' }, body: JSON.stringify(body) }), env, { waitUntil() {} });
       const j = await r.json();
       if (r.status !== 200) throw new Error(`the route answered ${r.status}: ${JSON.stringify(j).slice(0, 100)}`);
       return j;
