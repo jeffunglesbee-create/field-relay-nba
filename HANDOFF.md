@@ -1,5 +1,11 @@
 # FIELD Relay — HANDOFF
 
+## 2026-12-29 — records for three small fixes, and the stored-text leftovers
+
+Duplicate copies, soccer record wording and the request log had no record. The list of what the corrections left alone is in one place.
+
+**Session doc:** outbox/cc-session-2026-12-29-small-fixes-and-leftovers.md
+
 ## 2026-12-29 — the GIO block's drama guard now reads every free-text line
 
 A quoted older brief could carry a drama figure into the block. None seen in production. Check row L6 and six mutants hold it.
