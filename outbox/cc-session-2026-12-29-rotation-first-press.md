@@ -38,10 +38,15 @@ half an hour later.
 - The workflow's own rotate step text, run with stand-in services, success and rollback: the value appears once, in the
   mask command, and in no log or summary.
 - Three independent reviewers were asked to refute the first two commits. Each said it holds, with gaps; the third
-  commit closes the gaps listed above.
+  commit closes the gaps listed above. Two more read the later commits: safe to press, with wording notes, fixed.
+- The self-test takes no Python library. One reviewer ran it with the tool versions of the runner image the first
+  press used (Ubuntu 26.04): 30 of 30.
+- All 109 everyday check steps that run locally, on the second commit: 108 passed. "No new bare empty catch" read 113
+  against 112, the same as published main then. Commit `aa633f00a`, from another session, fixed it; after merging, 112.
 
-Not checked: nothing here has run on a runner. The Courier writes, the Cloudflare writes and the live probe run for the
-first time at the next press.
+Not checked: nothing here has run on a runner. `guards.yml` runs both self-tests on the push. The Courier writes, the
+Cloudflare writes and the live probe run for the first time at the next press. If the deploy's copy step cannot check the
+secret it fails as a step and leaves the deploy job green, as that step did before.
 
 ## Known limit
 
