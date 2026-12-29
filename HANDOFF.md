@@ -1,9 +1,13 @@
 # FIELD Relay — HANDOFF
 
-## 2026-12-29 — stored recap corrections: planned and approved, saved copies made, NOT YET APPLIED
+## 2026-12-29 — read after the push: lock and day list live; the score filler fills nothing; one guard mutant hung
 
-114 texts and 423 dates, types and match ids. The apply runs after the relay deploy. 500 non-NHL previews filed a day late are listed
-and are not part of it.
+**Session doc:** outbox/cc-session-2026-12-29-after-the-push.md
+
+## 2026-12-29 — stored recap corrections applied: 114 texts, 423 dates, types and match ids
+
+Saved copies are the plan files (`MODE=restore` puts the old values back). 500 non-NHL previews filed a day late are listed and
+are not part of it.
 
 **Session doc:** outbox/cc-session-2026-12-29-stored-text.md
 
@@ -15,7 +19,7 @@ Replaces the 2026-12-28 "backfills only". Finished rows only, no drama figure. F
 
 ## 2026-12-29 — the two open write routes take the relay secret; the relay writes golf rows
 
-Built and committed; deploy and the done condition (401 without, 200 with, a scheduled write after the deploy) are recorded in the session doc.
+Deployed (run 52518908959). Both routes answer 401 without the secret and with a wrong one. The scheduled write after the deploy is read 2026-12-30 10:20 UTC.
 
 **Session doc:** outbox/cc-session-2026-12-29-write-gate.md
 
