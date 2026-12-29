@@ -22,3 +22,11 @@ Owner, 2026-12-29, to the six-hour plan: "Yes to all".
 
 - A recap written in production with the block in its prompt. The first read is scheduled for 2026-12-30 07:00 UTC.
 - What the writer does with the block in a short live recap.
+
+## How to read it in production
+
+`GET /quality/prompt-records?site=<cron-game|game-complete|nhl-final>&brief_type=game_recap&date=<day>&full=1` on the relay. Each row
+carries the first-pass prompt. A recap had the block when its prompt contains `[GIO ARCHIVE EDITORIAL BRIEF`. The record is of the
+prompt sent, so it does not show what the writer did with the block; read the stored recap for that. A live brief the finality gate
+refused has no row.
+
