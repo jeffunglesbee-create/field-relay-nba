@@ -24,9 +24,11 @@
  * and `--mutate`: one break per rule above, each of which must turn the row it targets red by its own assertion (Rule 90). Each mutant runs only its own row.
  *
  * NOT COVERED (Rule 91), and printed with the result:
- *  - a real runner hang. None of the three observed on 2026-12-29 was seen again outside the runner; the doubles' children are made to hang, they are not found hanging. The retired-id
- *    child had printed its verdict (its report says a FAIL line was among 582 bytes of stderr); the score-check children did not report it (that harness printed only their names).
- *    If those hang BEFORE printing, this change does nothing for them: they stay HUNG failures, and the report printed before the kill (threads, wait points) is how the cause is found.
+ *  - a real runner hang, in THIS check. One real hang has been read by the helper since it landed (Repo guards run 52604977589, 2026-12-29 20:54Z: the score check's child for mutant
+ *    M17 printed its red verdict and did not end; all three threads waiting, no descendants; it was read by that verdict after 13 s, where the old harness would have failed at 180 s;
+ *    outbox/cc-session-2026-12-29-child-verdict.md section 10). This check runs none: the doubles' children are made to hang. The retired-id child of 2026-12-29 had also printed its
+ *    verdict (a FAIL line among 582 bytes of stderr). If a child hangs BEFORE printing, this change does nothing for it: it stays a HUNG failure, and the report printed before the kill
+ *    (threads, wait points) is how the cause is found.
  *  - the cause of a child that does not end (unknown).
  *  - the full-size runs of the doubles (the harnesses' own 10 and 165 mutations): outbox/child-verdict-doubles-2026-12-29.out, run once, not here.
  *  - children with descendants (neither harness's has any), and the other scripts that kill a child at a limit (listed in the session doc; not changed).
@@ -362,7 +364,7 @@ if (!process.argv.includes('--mutate')) {
   console.log(`check-child-verdict: ${rows.length} of ${EXPECTED_ROWS.length} rows passed (${rows.map((r) => r.id).join(' ')})`);
   if (!ONLY) {
     console.log(`  covers: the helper on fake children (K1-K4); both readers on 4 real children (K5; ${K5_READ_BY_VERDICT.length} of 4 read by their verdict${K5_READ_BY_VERDICT.length ? `: ${K5_READ_BY_VERDICT.join('; ')}` : ''}); both harnesses' text (K6) and on ${DOUBLES_RUN.length} doubles (${DOUBLES_RUN.join(' ')}; small size); both workflow steps (K7)`);
-    console.log('  NOT COVERED: a real runner hang (the doubles make children hang, none was found hanging); the cause of one; the full-size doubles (outbox/child-verdict-doubles-2026-12-29.out); children with descendants in the harnesses; K8 and K9 on a busy machine (K9 runs the real S14 timing row); the other scripts that kill a child at a limit');
+    console.log('  NOT COVERED: a real runner hang in this check (the doubles make children hang; the one real hang read so far is in the session doc, section 10); the cause of one; the full-size doubles (outbox/child-verdict-doubles-2026-12-29.out); children with descendants in the harnesses; K8 and K9 on a busy machine (K9 runs the real S14 timing row); the other scripts that kill a child at a limit');
   }
   process.exit(0);
 }
