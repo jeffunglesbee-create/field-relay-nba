@@ -37,5 +37,33 @@ export async function heldRow(db, { eventId, sport, date, home, away }) {
     return results.find((r) => sameClub(r.home, home) && sameClub(r.away, away)) ?? null;
 }
 
+// The day list serves one row per game. Second copies written before 2026-12-26 are stored for NBA and WNBA (same event
+// id, same date) and NHL (same date, both clubs), and are kept: this only decides which copy is served. Every other sport
+// is served as stored, because golf keeps a row per round under one event id and MLB plays doubleheaders.
+const ONE_ROW_SPORTS = new Set(['NBA', 'WNBA', 'NHL']);
+const hasOdds = (r) => (r.opening_odds != null || r.closing_odds != null ? 1 : 0);
+const hasStart = (r) => (r.start_time != null ? 1 : 0);
+const compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+// ROW_ORDER above, over rows already read.
+const byRowOrder = (a, b) => hasOdds(b) - hasOdds(a) || hasStart(b) - hasStart(a)
+    || compare(String(a.created_at ?? ''), String(b.created_at ?? '')) || compare(String(a.id), String(b.id));
+
+export function oneRowPerEvent(rows) {
+    const ordered = [...rows].sort(byRowOrder);
+    const kept = [];
+    const hidden = new Set();
+    for (const r of ordered) {
+        const sport = String(r.sport).toUpperCase();
+        const copy = kept.some((k) => {
+            if (!ONE_ROW_SPORTS.has(sport)) return false;
+            if (String(k.sport).toUpperCase() !== sport || k.date !== r.date) return false;
+            if (r.espn_event_id != null && String(k.espn_event_id) === String(r.espn_event_id)) return true;
+            return sport === 'NHL' && sameClub(k.home, r.home) && sameClub(k.away, r.away);
+        });
+        if (copy) hidden.add(r); else kept.push(r);
+    }
+    return rows.filter((r) => !hidden.has(r));
+}
+
 // An NHL league id never replaces the id a row already holds; an ESPN id does replace a league id.
 export const keepsEventId = (held, incoming) => held.espn_event_id != null && LEAGUE_ID.test(String(incoming));

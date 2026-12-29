@@ -341,3 +341,12 @@ References counted are `briefs`, `odds_history` and `game_thread_notes`. Under t
 **Done condition after the deploy.** (1) Two writes to the live route for a disposable event on a date with no real games, `NBA` then `nba`, leave one row, and an NHL pair (ESPN id and nicknames, then a 10-digit id and full names) leaves one row; the test rows are then deleted. This writes to the archive, so it needs the owner's word. (2) Later, a D1 read finds no `nba_` or `nhl_` row created since the deploy. (2) alone would not prove anything: GameDO writes only for games a client is watching, so no new row can also mean no write.
 
 **Result of (1), 2026-12-26 03:55Z** (deploy run 51888684085, date 1999-01-01): met. `NBA` then `nba` left one row (`NBA_1999-01-01_e999000001`); the NHL pair left one row (`NHL_1999-01-01_e999000002`), its ESPN id kept over the 10-digit id. Both test rows deleted. (2) is not read yet.
+
+## Built 2026-12-29: the day list serves one copy of the 76 (the owner's "Yes to all" to the six-hour plan; no row deleted)
+
+`oneRowPerEvent` (`src/archive-event-row.js`), applied to `games.regular` on `GET /context/date/:date`, keeps the copy the writer itself
+writes to (odds, then start time, then oldest) for NBA, WNBA and NHL. Every other sport is served as stored: golf keeps a row per round
+under one event id and MLB plays doubleheaders. Run over the 51 dates holding a lower-case `nba_`, `wnba` or `nhl_` row (2,712 rows read
+from the live route, before this build deployed): 76 hidden (9, 23, 44), each with a shown twin of the same date and score.
+The rows stay in D1, so reads that do not go through this route still see both. Deleting them still needs the owner's word (Task 3).
+

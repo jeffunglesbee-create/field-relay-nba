@@ -19,7 +19,7 @@ import { writePromptRecord, readPromptRecords } from './prompt-record.js';
 import { writeLiveCheckRecord, readLiveCheckRecords } from './live-refusal.js';
 import { writeFinalRecapCheckRecord } from './final-recap-check.js';
 import { briefRowDate, archiveGameDay } from './brief-date.js';
-import { heldRow, keepsEventId } from './archive-event-row.js';
+import { heldRow, keepsEventId, oneRowPerEvent } from './archive-event-row.js';
 import { dramaRow } from './drama-row.js';
 import { storedArc } from './drama-arc.js';
 import { soccerTableFact, tableReader } from './soccer-table.js';
@@ -13428,7 +13428,7 @@ export default {
                     ok: true,
                     date,
                     games: {
-                        regular:    reg.status === 'fulfilled' ? (reg.value.results || []) : [],
+                        regular:    reg.status === 'fulfilled' ? oneRowPerEvent(reg.value.results || []) : [],
                         postseason: ps.status  === 'fulfilled' ? (ps.value.results  || []) : [],
                     },
                     briefs:    br.status  === 'fulfilled' ? (br.value.results  || []) : [],
