@@ -804,10 +804,15 @@ export function assembleGioJournalism({ game: gameRow, peers: peerRows = [], pri
 // over 360, and the largest of 2,219 real packets was 350 with this line in.
 const EDITORIAL_VOICE_LINE = 'Voice: weave these angles in your own words, keeping each claim\'s meaning. Never copy a line word for word or say "the archive", "beat thread" or "callback"; paraphrase a prior brief and never repeat its score.';
 
+// Words that carry a drama figure or a watch recommendation. Dropping the drama-derived claims is not enough: a quoted older brief
+// is free text and can say "drama at 89/100" itself, so every free-text line of the block is read before it is sent.
+const UNSAFE_FOR_WRITER = /drama|\/\s?100\b|\bout of 100\b|watch[- ](?:value|score)|must[- ]watch|can['’]?t[- ]miss/i;
+const safeWords = (t) => !UNSAFE_FOR_WRITER.test(String(t ?? ''));
+
 /**
  * Format a `field.gio.journalism.v1` record as a tight, anti-stat-soup prompt block for FIELD's journalism writer.
- * ADR-002 PROHIBITED #3 guard: strips any clause derived from archived `drama_peak` so raw drama numbers/percentiles
- * never enter an LLM prompt or leak into user-facing prose.
+ * ADR-002 PROHIBITED #3 guard: strips any clause derived from archived `drama_peak`, and any claim, quoted brief, beat
+ * thread or player note whose words carry a drama figure, so none enters an LLM prompt or leaks into user-facing prose.
  */
 export function formatEditorialPromptPacket(doc) {
   if (!doc || doc.schema !== 'field.gio.journalism.v1') return '';
@@ -815,7 +820,11 @@ export function formatEditorialPromptPacket(doc) {
     const facts = Array.isArray(c?.receipt?.facts) ? c.receipt.facts : [];
     return facts.some((f) => /drama\s+peak|drama\s+traces|drama\s+median/i.test(String(f?.statement ?? '')));
   };
-  const safeClauses = (doc.brief?.clauses || []).filter((c) => !isDramaClause(c));
+  const safeClauses = (doc.brief?.clauses || []).filter((c) => !isDramaClause(c) && safeWords(c.text));
+  const callback = doc.callback && safeWords(doc.callback.excerpt) ? doc.callback : null;
+  const teamCallback = (doc.teamCallbacks || []).find((t) => safeWords(t.excerpt));
+  const threads = (doc.beatNotebook || []).filter((t) => safeWords(t.summary));
+  const notes = (doc.actorMemory || []).filter((a) => safeWords(a.text));
 
   const lines = [
     `[GIO ARCHIVE EDITORIAL BRIEF — ${doc.home} vs ${doc.away} (${doc.date})]`,
@@ -825,11 +834,7 @@ export function formatEditorialPromptPacket(doc) {
   ];
   // "Weave these angles" means nothing when there are none (16% of 2,219 real packets are the four header lines and nothing else), so the line is only there
   // when a clause, a callback, a beat thread or a player note is.
-  const hasAngles = safeClauses.length > 0
-    || Boolean(doc.callback)
-    || (Array.isArray(doc.teamCallbacks) && doc.teamCallbacks.length > 0)
-    || (Array.isArray(doc.beatNotebook) && doc.beatNotebook.length > 0)
-    || (Array.isArray(doc.actorMemory) && doc.actorMemory.length > 0);
+  const hasAngles = safeClauses.length > 0 || Boolean(callback || teamCallback) || threads.length > 0 || notes.length > 0;
   if (hasAngles) lines.push(EDITORIAL_VOICE_LINE);
   if (safeClauses.length) {
     lines.push('Approved claims (use only these angles; do not recite a stat ledger):');
@@ -837,21 +842,20 @@ export function formatEditorialPromptPacket(doc) {
       lines.push(`- [${c.role} | ${c.receipt.claimKind}] ${c.text}`);
     }
   }
-  if (doc.callback) {
-    lines.push(`Prior FIELD brief callback (${doc.callback.date}): "${doc.callback.excerpt}"`);
-  } else if (Array.isArray(doc.teamCallbacks) && doc.teamCallbacks.length) {
-    const tcb = doc.teamCallbacks[0];
-    lines.push(`Prior FIELD brief callback (${tcb.team} v ${tcb.opponent}, ${tcb.date}): "${tcb.excerpt}"`);
+  if (callback) {
+    lines.push(`Prior FIELD brief callback (${callback.date}): "${callback.excerpt}"`);
+  } else if (teamCallback) {
+    lines.push(`Prior FIELD brief callback (${teamCallback.team} v ${teamCallback.opponent}, ${teamCallback.date}): "${teamCallback.excerpt}"`);
   }
-  if (doc.beatNotebook.length) {
+  if (threads.length) {
     lines.push('Active team beat threads:');
-    for (const t of doc.beatNotebook) {
+    for (const t of threads) {
       lines.push(`- ${t.team} (${t.topic}, ${t.verdict}, n=${t.sample}): ${t.summary}`);
     }
   }
-  if (Array.isArray(doc.actorMemory) && doc.actorMemory.length) {
+  if (notes.length) {
     lines.push('Archived player notes:');
-    for (const a of doc.actorMemory) {
+    for (const a of notes) {
       lines.push(`- ${a.playerName} (${a.team}, ${a.window}): ${a.text}`);
     }
   }

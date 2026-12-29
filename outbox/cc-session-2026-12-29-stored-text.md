@@ -31,4 +31,17 @@ Effects: 27 NHL games will show two recap rows on one day (two writers, both alr
 ## Not changed
 
 Copies of the same NFL recaps held under other brief types, and night-time columns found to have the same faults.
-Not applied yet: the apply runs after the relay deploy, and its result files (`-apply-result.json`) will land beside each plan.
+
+## Applied 2026-12-29, after relay deploy run 52518908959
+
+Each plan was run in `check` first (every row still held its old value), then `apply`, one at a time.
+
+| plan | run | result (`-apply-result.json` beside the plan) |
+|---|---|---|
+| hockey shots | 52525257645 | 54 of 54 done, 0 write errors |
+| draw and NFL | 52525335029 | 42 of 42 done, 0 write errors |
+| World Cup group stage | 52525413477 | 18 of 18 done, 0 write errors |
+| dates, types, match ids | 52525516445 | 423 of 423 done, 0 blocked, 0 id collisions |
+
+The run reads every row back after writing and compares the whole text. Read again from D1 directly: six texts (two per
+text plan) have the planned length.

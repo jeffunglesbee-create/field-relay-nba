@@ -37,3 +37,19 @@ carries the first-pass prompt. A recap had the block when its prompt contains `[
 prompt sent, so it does not show what the writer did with the block; read the stored recap for that. A live brief the finality gate
 refused has no row.
 
+## The drama guard read only the drama-derived claims (found the same day, fixed)
+
+A check after the push found that the block could still carry a drama figure: a quoted older brief is free text, and one that opens
+"... with drama at 89/100" was emitted twice, as an approved claim and as the callback line. Reproduced offline with
+`formatEditorialPromptPacket`. No block seen in production had one (78 finished games, 2026-12-26 to 28, read through the deployed
+route: none carries drama or watch wording), and no recap prompt recorded since the deploy included the block.
+
+Fix: every free-text line of the block (claims, both callback forms, beat threads, player notes) is dropped when it carries a drama
+figure or watch wording. Check row L6 holds it with six mutants, one per line. The old row L1 could not fail for this: its fixture
+had no drama wording to leak.
+
+Run here: check-gio-editorial-live 6/6 and 15/15 mutants; check-gio-editorial-wiring 43/43 mutants (five re-anchored on the rewritten
+line); check-gio-journalism 12/12; check-gio-r2-depth 23/23. On the 78 games the old and new block are identical.
+
+Not changed: the story shape label "Late heist" is still chosen partly from the drama peak. It is a category word, not a figure.
+

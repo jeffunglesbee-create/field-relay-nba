@@ -9,6 +9,7 @@
  *   L3  the 15-minute cycle, run for real against a stand-in scoreboard: the same
  *   L4  the NHL final writer, run for real through /v2/games: the same, found by the archive twin's ESPN id, and none without a twin
  *   L5  GameDO asks for the recap only after its /archive/game write has answered, and still asks when that write is refused or throws
+ *   L6  no drama figure or watch wording reaches a writer by any line of the block, a quoted older brief included
  *
  * The backfills and the shooting rule are check-gio-editorial-wiring.mjs.
  *   node scripts/check-gio-editorial-live.mjs [--mutate]
@@ -169,6 +170,37 @@ async function cases() {
     }
   });
 
+  await row('L6', 'no drama figure or watch wording reaches a writer by any line of the block', async () => {
+    const { formatEditorialPromptPacket } = await load('gio-journalism.js');
+    const doc = (words) => ({
+      schema: 'field.gio.journalism.v1', home: 'Home', away: 'Away', date: DAY, storyShape: { label: 'x' }, archiveWindow: { label: 'y' },
+      brief: { numeralBudget: 3, clauses: [{ role: 'lead', text: `CLAUSE ${words}`, receipt: { claimKind: 'measured', facts: [] } }] },
+      callback: { date: DAY, excerpt: `MEETING ${words}` },
+      beatNotebook: [{ team: 't', topic: 'p', verdict: 'v', sample: 5, summary: `THREAD ${words}` }],
+      actorMemory: [{ playerName: 'n', team: 't', window: 'w', text: `PLAYER ${words}` }],
+    });
+    const teamDoc = (words) => ({ ...doc(words), callback: null, teamCallbacks: [{ team: 't', opponent: 'o', date: DAY, excerpt: `TEAMGAME ${words}` }] });
+    const said = (packet) => ['CLAUSE', 'MEETING', 'THREAD', 'PLAYER', 'TEAMGAME', 'Voice:', 'Approved claims', 'beat threads', 'player notes'].filter((k) => packet.includes(k));
+    // The control first: clean words come through every line, or the refusals below prove nothing.
+    expect('clean', said(formatEditorialPromptPacket(doc('the Spurs ran away late'))), ['CLAUSE', 'MEETING', 'THREAD', 'PLAYER', 'Voice:', 'Approved claims', 'beat threads', 'player notes']);
+    expect('clean team game', said(formatEditorialPromptPacket(teamDoc('the Spurs ran away late'))).includes('TEAMGAME'), true);
+    for (const words of ['with drama at 89/100', 'reached a drama peak of 88', 'peaked at 51 drama units', 'was a 91/100 night', 'had a watch value of 91', 'was a must-watch night', 'was a can\u2019t-miss night']) {
+      expect(`${words}: lines`, said(formatEditorialPromptPacket(doc(words))), []);
+      expect(`${words}: team game`, said(formatEditorialPromptPacket(teamDoc(words))), []);
+    }
+    // Through the real archive route: an older meeting with a stored brief.
+    const meeting = ['NBA_m', 'NBA', 'NBA', '2099-12-01', 'San Antonio Spurs', 'New York Knicks', 120, 90, '401000100', '2099-12-01T18:00Z'];
+    const quoted = async (text) => {
+      const w = fresh({ rows: [...ROWS, meeting] });
+      w.db.prepare("INSERT INTO briefs (id, date, brief_type, sport, game_id, brief_text, source, created_at) VALUES ('b', '2099-12-01', 'game_recap', 'NBA', '401000100', ?, 'cron', '2099-12-02 01:00:00')").run(text);
+      const packet = await ca.buildFinishedGameEditorialBlock(w.env, '401000001', DAY);
+      expect('packet', packet.includes(PACKET), true);
+      return packet.includes(text.slice(0, -1));
+    };
+    expect('a stored brief is quoted', await quoted('The Spurs ran away from the Knicks late.'), true);
+    expect('one that says a drama figure is not', await quoted('The Spurs ran away from the Knicks with drama at 89/100.'), false);
+  });
+
   await row('L5', 'GameDO asks for the recap after the archive write has answered, whatever it answered', async () => {
     for (const [label, answer] of [['accepted', () => new Response('{"ok":true}')], ['refused', () => new Response('no', { status: 401 })], ['thrown', () => { throw new Error('reset'); }]]) {
       const log = [];
@@ -211,6 +243,12 @@ const MUTANTS = [
   ['the helper ignores the day', 'context-assembler.js', 'WHERE espn_event_id = ? AND date = ? AND finalized_at IS NOT NULL', 'WHERE espn_event_id = ? AND ? IS NOT NULL AND finalized_at IS NOT NULL', 'L1'],
   ['the helper waits for a hung read', 'context-assembler.js', "return await Promise.race([build(), new Promise(r => { timer = setTimeout(() => r(''), waitMs); })]);", 'return await build();', 'L1'],
   ['the helper lets a failed read out', 'context-assembler.js', "console.error('[context-assembler] editorial block for a finished game failed (non-fatal):', err?.message || err);\n        return '';", 'throw err;', 'L1'],
+  ['a quoted line is not read for figures', 'gio-journalism.js', 'const safeWords = (t) => !UNSAFE_FOR_WRITER.test(String(t ?? \'\'));', 'const safeWords = () => true;', 'L6'],
+  ['a claim\'s words are not read', 'gio-journalism.js', '!isDramaClause(c) && safeWords(c.text)', '!isDramaClause(c)', 'L6'],
+  ['the meeting callback is not read', 'gio-journalism.js', 'doc.callback && safeWords(doc.callback.excerpt) ? doc.callback : null', 'doc.callback', 'L6'],
+  ['the team callback is not read', 'gio-journalism.js', '.find((t) => safeWords(t.excerpt))', '.find(Boolean)', 'L6'],
+  ['the beat threads are not read', 'gio-journalism.js', '.filter((t) => safeWords(t.summary))', '.filter(Boolean)', 'L6'],
+  ['the player notes are not read', 'gio-journalism.js', '.filter((a) => safeWords(a.text))', '.filter(Boolean)', 'L6'],
   ['GameDO stops waiting for the archive write', 'game-do.js', "await fetch(relayBase + '/archive/game', {", "fetch(relayBase + '/archive/game', {", 'L5'],
 ];
 

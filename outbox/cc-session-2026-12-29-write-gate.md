@@ -25,7 +25,11 @@ Owner, 2026-12-29, to the six-hour plan: "Yes to all".
 
 ## After the deploy
 
-(filled in from the runner)
+Deploy run 52518908959 (commit b25142265), 240 steps, passed. Probed on the live relay at 12:55 UTC with an empty body:
+`/archive/game` and `/journalism/game-complete` each answered 401 with no header and 401 with a wrong one.
+
+Not yet measured: a scheduled write getting through. Game rows are written around 10:00 UTC (the last was 10:01:56, before
+the deploy), so it is read 2026-12-30 10:20 UTC. A POST with the right secret was not sent by hand.
 
 ## The check reads all of src/
 

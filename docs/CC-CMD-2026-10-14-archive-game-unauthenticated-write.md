@@ -4,7 +4,7 @@
 **Repo:** field-relay-nba (callers in jubilant-bassoon and field-laboratory)
 **Branch:** main — commit directly, do not create a feature branch or PR
 **Type:** B (security / data integrity) — an unauthenticated write route
-**Status:** PARTIAL 2026-12-29: built, not yet deployed; the done condition below is measured after the deploy. Ruled 2026-10-18, option 1.
+**Status:** PARTIAL 2026-12-29: deployed, 401 measured live; the scheduled write after the deploy is read 2026-12-30. Ruled 2026-10-18, option 1.
 
 ## What was measured
 
