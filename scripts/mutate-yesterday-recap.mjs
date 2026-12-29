@@ -35,7 +35,7 @@ const MUTANTS = [
   ['the call goes to another route', M, "/journalism/game-complete`, {", "/journalism/enqueue`, {"],
   ['the call is not a POST', M, "method: 'POST',\n                    headers: { 'Content-Type': 'application/json', 'X-FIELD-Relay': env.RELAY_SHARED_SECRET },\n                    body: JSON.stringify(body),", "method: 'GET',\n                    headers: { 'Content-Type': 'application/json', 'X-FIELD-Relay': env.RELAY_SHARED_SECRET },\n                    body: JSON.stringify(body),"],
   // the dead-hours candidates (2026-12-23)
-  ['the candidates ignore a stored recap', M, "AND NOT EXISTS (SELECT 1 FROM briefs b WHERE b.id = 'game_recap_' || lower(g.sport) || '_' || g.espn_event_id)`", "`"],
+  ['the candidates ignore a stored recap', M, "AND NOT EXISTS (SELECT 1 FROM briefs b WHERE b.id = 'game_recap_' || lower(g.sport) || '_' || g.espn_event_id AND COALESCE(b.source, '') <> 'client')`", "`"],
   ['the candidates ask for a live brief id, not a recap id', M, "b.id = 'game_recap_' || lower(g.sport)", "b.id = 'game_live_' || lower(g.sport)"],
   ['the candidates take a final of the last minute (the GameDO race)', M, "AND g.finalized_at IS NOT NULL AND g.finalized_at <= ?", "AND g.finalized_at IS NOT NULL AND g.finalized_at <= '9999'"],
   ['the minimum age shortened to one minute', M, "export const RECAP_DEAD_HOURS_MIN_AGE_MIN = 10;", "export const RECAP_DEAD_HOURS_MIN_AGE_MIN = 1;"],

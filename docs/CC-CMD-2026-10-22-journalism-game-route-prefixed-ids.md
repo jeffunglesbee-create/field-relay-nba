@@ -65,3 +65,8 @@ predates that fix, which does not change it.
 1. TASK 0's three outputs committed here.
 2. After deploy, `/journalism/game/nhl%3A<a recent NHL id>` returns a brief
    whose `sport` is `nhl` (relay self-probe output committed).
+
+## Note, 2026-12-29 (not this fix)
+
+`GET /context/date` now attaches a finished hockey card's final recap when it was filed under the NHL's game number
+(`da684375b`). The routes this document names, `/journalism/game/{eventId}` and `/context/game/...`, are unchanged: it stays open.

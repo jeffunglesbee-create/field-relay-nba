@@ -119,3 +119,12 @@ replacing the 2026-12-28 "backfills only". Priority stays last.
 - Not covered: games held only in `postseason_games` (the archive route reads `regular_season_games`), the World Cup writer
   (tournament over) and golf.
 
+
+## Addendum 2026-12-29 (later): two changes after the live writers got the block
+
+- **The figure check no longer reads the block** (`8dfcee7d5`). Layer 2d read the whole prompt, so it asked the writer for the block's
+  archive dates and an earlier game's score. The packet now ends with `[END GIO ARCHIVE EDITORIAL BRIEF]` and the check reads nothing
+  between the two lines. Row L7 of `scripts/check-gio-editorial-live.mjs`, three breaks. No recap had been written with the block in its
+  prompt before the fix went out (no row in `briefs` created since 12:55 UTC that day, read about 17:00 UTC).
+- **Budget 240 to 360, so the cap is 540** (owner: "All picks approved"). Measured on 969 finished games: 24 over 360 (20 NBA, 4 NFL),
+  largest 443. A block over the cap is still left out, and now logs `editorial block left out`. Row L8, three breaks.

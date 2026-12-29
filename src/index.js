@@ -5,6 +5,7 @@ import { GameDO } from './game-do.js';
 import { handleV2GioRoute } from './gio-v1.js';
 import { handleV2GioJournalismRoute } from './gio-journalism.js';
 import { lookupNhlEspnIds } from './gio-identity.js';
+import { attachNhlFinalRecaps } from './nhl-final-recap.js';
 import { ARCHIVE_SPORT_TO_ODDS_KEY, archiveSportToOddsKey, cronSportLeagueToOddsKey } from './odds-sport-keys.js';
 import { readQuotaHeader } from './budget-helpers.js';
 import { oddsDigest, reachableCollisions as reachableOf } from './collision-reach.js';
@@ -14,6 +15,8 @@ import { forwardBsdFields } from './bsd-fields.js';
 import { buildGameLine, buildGameLineParts, computeLiveGameHash } from './game-line.js';
 import { shotFiguresLine, scoreboardSides, summarySides, nhlSides, ESPN_SOCCER_SHOT_FIELDS } from './shot-figures.js';
 import { restoreStoredRecap } from './stored-recap.js';
+import { appPostRefusal, APP_SOURCE } from './app-brief.js';
+import { preGameHash, restoreStoredPreGame, stateHashOf } from './stored-pre-game.js';
 import { writeFigureWindowRecord, readFigureWindowRecords } from './figure-window.js';
 import { writePromptRecord, readPromptRecords } from './prompt-record.js';
 import { writeLiveCheckRecord, readLiveCheckRecords } from './live-refusal.js';
@@ -489,6 +492,15 @@ const NHL_HEADERS = {
     'Origin':     'https://www.nhl.com',
     'Accept':     'application/json',
 };
+// The NHL's own record of one date: each game's NHL number, the two clubs, the state and the score. GET /context/date reads it to find a finished card's recap under that number
+// (src/nhl-final-recap.js). Cached like the schedule reads (Rule 78), and given four seconds: the day route answers without it.
+async function readNhlScoreBoard(date) {
+    const url = `${NHL_BASE}/v1/score/${date}`;
+    const r = await fetch(url, { headers: NHL_HEADERS, signal: AbortSignal.timeout(4000), cf: { cacheTtl: NHL_CACHE_TTL_SCHEDULE, cacheEverything: true, cacheKey: url } });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return r.json();
+}
+
 const NHL_ALLOWED_EXACT = [
     '/v1/scoreboard/now',
     '/v1/standings/now',
@@ -698,11 +710,11 @@ function atpAllowed(path) {
 }
 
 const FD_BASE       = 'https://api.football-data.org/v4';
-const FD_AUTH_TOKEN = '21559ed667044b94a8b7cb0bbe303112';
-const FD_HEADERS = {
-    'X-Auth-Token': FD_AUTH_TOKEN,
+// The key is the Worker secret FOOTBALL_DATA_TOKEN (deploy.yml sets it). Without it /fd answers 503.
+const fdHeaders = env => ({
+    'X-Auth-Token': env.FOOTBALL_DATA_TOKEN,
     'Accept':       'application/json',
-};
+});
 const FD_ALLOWED_EXACT    = ['/matches', '/competitions'];
 const FD_ALLOWED_PREFIXES_FD = ['/matches?', '/competitions/', '/matches/'];
 function fdAllowed(path) {
@@ -7853,7 +7865,7 @@ async function executeSeriesPreviewBackfill(env) {
   for (const series of allSeries.slice(0, 2)) {
     const seriesKey = series.series_key;
     const existing = await env.ARCHIVE_DB.prepare(
-      `SELECT id FROM briefs WHERE game_id = ? AND brief_type = 'series_preview' LIMIT 1`
+      `SELECT id FROM briefs WHERE game_id = ? AND brief_type = 'series_preview' AND COALESCE(source, '') <> 'client' LIMIT 1`
     ).bind(seriesKey).first();
     if (existing) { series_skipped++; continue; }
 
@@ -8209,7 +8221,7 @@ async function pickWC26BriefGaps(env, limit) {
        FROM wc_results WHERE phase = 'group' AND game_id LIKE 'espn:%'`
   ).all();
   const br = await env.ARCHIVE_DB.prepare(
-    `SELECT DISTINCT game_id FROM briefs WHERE brief_type = 'game_recap'`
+    `SELECT DISTINCT game_id FROM briefs WHERE brief_type = 'game_recap' AND COALESCE(source, '') <> 'client'`
   ).all();
   const covered = new Set((br.results || []).map(r => String(r.game_id).replace(/^espn:/, '')));
   const gaps = (wr.results || []).filter(r => !covered.has(String(r.game_id).replace(/^espn:/, '')));
@@ -8401,11 +8413,11 @@ async function findBriefs(env, id) {
 // already had a live or recap row that was the previous recap or live text, and for a game with a night_owl row from a
 // later day it was that. Read 2026-12-17: 5 of 617 December games match six rows under findBriefs' predicate, so
 // LIMIT 5 can also cut the pre_game row itself (401879222). Same predicate as findBriefs, plus the type, newest first.
-// No pre_game row gives null, and both sites print the line only when this is non-empty.
+// No pre_game row gives null, and both sites print the line only when this is non-empty. Not an app row (src/app-brief.js).
 async function findPreGameBrief(env, id) {
     const row = await env.ARCHIVE_DB.prepare(
         `SELECT brief_text FROM briefs
-         WHERE (game_id = ? OR id LIKE ?) AND brief_type = 'pre_game'
+         WHERE (game_id = ? OR id LIKE ?) AND COALESCE(source, '') <> 'client' AND brief_type = 'pre_game'
          ORDER BY created_at DESC
          LIMIT 1`
     ).bind(id, `%${id}%`).first();
@@ -10231,7 +10243,8 @@ async function handleJournalismCycle(env, opts = {}) {
             if (existingGame) {
               try {
                 const eg = JSON.parse(existingGame);
-                if (eg.contextHash === gameHash) _unchangedGame = true;
+                // A pre-game copy's hash also holds its facts (src/stored-pre-game.js); while the copy is on the card only the state part is compared.
+                if (stateHashOf(eg.contextHash) === gameHash) _unchangedGame = true;
               } catch (e) { console.error("[GAME-BRIEF-ENQUEUE] cached game-hash parse failed:", e.message); }
             }
 
@@ -10457,13 +10470,26 @@ async function handleJournalismCycle(env, opts = {}) {
               'Write only from data above. No invented stats.',
             ].filter(Boolean).join('\n');
 
+            // Owner, 2026-12-29: a game that has not started is written again only when the writer would be given other facts than the
+            // stored text was written from; with the same facts that text goes back on the card (src/stored-pre-game.js). A game in
+            // play or over keeps the state hash, as it was.
+            let jobHash = gameHash;
+            if (comp.status?.type?.state === 'pre') {
+              jobHash = await preGameHash(gameHash, gamePrompt, comp.odds?.[0]?.provider?.name);
+              if (await restoreStoredPreGame(env, {
+                briefId: `game_live_${String(label).toLowerCase()}_${eventId}`,
+                kvKey: `brief:game:${eventId}`,
+                gameHash: jobHash, sport: label, home: homeName, away: awayName,
+              })) continue;
+            }
+
             const jobId = crypto.randomUUID();
             await env.JOURNALISM_QUEUE.send({
               type:       'game-brief',
               promptSite: 'cron-game',
               jobId,
               eventId,
-              gameHash,
+              gameHash:   jobHash,
               sport:      label,
               home:       homeName,
               away:       awayName,
@@ -13440,6 +13466,13 @@ export default {
                     standings: st.status  === 'fulfilled' ? (st.value.results  || []) : [],
                     _errors:   _errors.length ? _errors : undefined,
                 };
+                // A finished NHL card is served its own final recap, also when the recap is filed under the NHL's game number or on the day after (src/nhl-final-recap.js; CONTRACTS.md).
+                if (br.status === 'fulfilled') {
+                    const recaps = await attachNhlFinalRecaps({ db: env.ARCHIVE_DB, date, rows: [...payload.games.regular, ...payload.games.postseason],
+                        briefs: payload.briefs, readScoreBoard: readNhlScoreBoard });
+                    payload.briefs = recaps.briefs;
+                    if (recaps.error) payload._errors = [..._errors, { source: 'nhl_recaps', reason: recaps.error }];
+                }
                 // The cbb rows go AFTER the others, and only when there are some: the payload above is built exactly as it was before include=cbb existed.
                 if (cbbRows.length > 0) payload.games.regular = payload.games.regular.concat(cbbRows);
                 return new Response(JSON.stringify(payload), {
@@ -13803,7 +13836,8 @@ export default {
                                 lineMovement:    game.lineMovement         || null,
                             },
                             series:              series || null,
-                            brief:               briefs?.gameBriefs?.[0]  || null,
+                            // Not an app row: this blob is stored under the relay's own source, and stored text can be quoted to a writer.
+                            brief:               briefs?.gameBriefs?.find(b => b.source !== 'client') || null,
                             drama_peak:          game.drama_peak           ?? null,
                             drama_arc:           game.drama_arc_parsed     ?? null,
                             drama_peak_tracked:  game.drama_peak !== null && game.drama_peak !== undefined,
@@ -13831,7 +13865,7 @@ export default {
                             drama_peak_tracked:  debrief.drama_peak_tracked,
                             has_odds:            !!(game.opening_odds_parsed || game.closing_odds_parsed),
                             has_series:          !!series,
-                            has_brief:           !!(briefs?.gameBriefs?.length),
+                            has_brief:           !!briefs?.gameBriefs?.some(b => b.source !== 'client'),
                         });
                     }
                     return new Response(JSON.stringify({ ok: true, date, gameCount: gameIds.length, results }),
@@ -14126,6 +14160,9 @@ export default {
             // must be set by this route's UPDATE statements below, same as
             // /archive/game's INSERT statements -- CC-CMD-2026-07-12-completion-field-parity.
             if (pathname === '/archive/score-by-id' && request.method === 'POST') {
+                // Takes the relay secret since 2026-12-29: it sets a stored final score. Callers: scripts/score-fill.mjs and scripts/d1-write-provenance-verify.mjs.
+                if (!relaySecretMatches(request.headers.get('X-FIELD-Relay'), env))
+                    return new Response('unauthorized', { status: 401, headers: CORS }); // score-by-id
                 await ensureFinalizedAtColumn(env);
                 let body;
                 try { body = await request.json(); }
@@ -14916,10 +14953,12 @@ export default {
             // POST /archive/brief — persist AI-generated brief text to briefs D1.
             // Client-side archiveBrief() in jubilant-bassoon fires fire-and-forget;
             // relay returns "ok" on success / JSON error on validation failure.
-            // INSERT OR UPDATE on id collision so re-archives (e.g. quality-chain
-            // re-runs) overwrite text/word_count/source without disturbing the
-            // primary key or created_at.
+            // With the relay secret (X-FIELD-Relay, since 2026-12-29): INSERT OR UPDATE on id
+            // collision, so re-archives (e.g. quality-chain re-runs) overwrite
+            // text/word_count/source without disturbing the primary key or created_at.
+            // Without it: the app's briefs only, added and never changed (src/app-brief.js).
             if (pathname === '/archive/brief' && request.method === 'POST') {
+                const signed = relaySecretMatches(request.headers.get('X-FIELD-Relay'), env);
                 await ensureBriefsTable(env);
                 let body;
                 try { body = await request.json(); }
@@ -14964,6 +15003,23 @@ export default {
                         got: String(game_id),
                         fix: 'send a real event id (espnId/sourceId/eventId) or null -- never game._id',
                     }), { status: 400, headers: { ...CORS, 'Content-Type': 'application/json' } });
+                }
+
+                // Without the secret: one of the app's briefs, recorded as the app's, under an id nothing holds yet. The id is asked
+                // for here, before the scorer below, which spends a model call. A score the caller sent is not taken.
+                if (!signed) {
+                    const refusal = appPostRefusal(body);
+                    if (refusal) {
+                        return new Response(JSON.stringify({ ok: false, error: `${refusal} (without X-FIELD-Relay this route adds the app's briefs and nothing else)` }),
+                            { status: 401, headers: { ...CORS, 'Content-Type': 'application/json' } });
+                    }
+                    const held = await env.ARCHIVE_DB.prepare('SELECT 1 AS held FROM briefs WHERE id = ?').bind(id).first();
+                    if (held) {
+                        return new Response(JSON.stringify({ ok: true, stored: false, scored: false }),
+                            { status: 200, headers: { ...CORS, 'Content-Type': 'application/json' } });
+                    }
+                    source = APP_SOURCE;
+                    quality_score = undefined;
                 }
 
                 // ── Quality scoring for client-archived briefs ───────────────
@@ -15041,8 +15097,9 @@ export default {
                     } catch (e) { console.error("[ARCHIVE-BRIEF] quality scoring failed:", e.message); /* scoring failure must not break archival */ }
                 }
 
-                await env.ARCHIVE_DB.prepare(
-                    `INSERT INTO briefs
+                // DO NOTHING without the secret, so a row added between the read above and this write is kept as it is.
+                await env.ARCHIVE_DB.prepare(signed
+                    ? `INSERT INTO briefs
                        (id, date, brief_type, sport, game_id, brief_text, model, quality_score, context_hash, word_count, source, scoring_version)
                      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                      ON CONFLICT(id) DO UPDATE SET
@@ -15051,6 +15108,10 @@ export default {
                        quality_score = COALESCE(excluded.quality_score, briefs.quality_score),
                        scoring_version = CASE WHEN excluded.quality_score IS NOT NULL THEN excluded.scoring_version ELSE briefs.scoring_version END,
                        source = excluded.source`
+                    : `INSERT INTO briefs
+                       (id, date, brief_type, sport, game_id, brief_text, model, quality_score, context_hash, word_count, source, scoring_version)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                     ON CONFLICT(id) DO NOTHING`
                 ).bind(
                     id, date, brief_type,
                     sport || null,
@@ -18504,7 +18565,8 @@ export default {
             const cleanPath = pathname.replace(/^\/fd/, '') || '/';
             const fdPath    = cleanPath + (url.search || '');
             if (!fdAllowed(cleanPath)) return new Response('FD path not allowed', { status: 403, headers: { 'X-RELAY-Error': 'fd-path-not-whitelisted', ...CORS } });
-            return relayFetch(`${FD_BASE}${fdPath}`, FD_HEADERS, fdCacheTtl(cleanPath), 'fd', ctx);
+            if (!env.FOOTBALL_DATA_TOKEN) return new Response('FD token not bound', { status: 503, headers: { 'X-RELAY-Error': 'fd-token-not-bound', ...CORS } });
+            return relayFetch(`${FD_BASE}${fdPath}`, fdHeaders(env), fdCacheTtl(cleanPath), 'fd', ctx);
         }
 
         // GET /schedule/ai-fallback?date=YYYY-MM-DD — globally-shared cache

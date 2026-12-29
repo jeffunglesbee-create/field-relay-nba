@@ -23,7 +23,7 @@ export async function restoreStoredRecap(env, { briefId, kvKey, gameHash, sport,
   let row;
   try {
     row = await env.ARCHIVE_DB.prepare(
-      `SELECT brief_text, context_hash, created_at, updated_at FROM briefs WHERE id = ? AND brief_type = 'game_recap'`
+      `SELECT brief_text, context_hash, created_at, updated_at FROM briefs WHERE id = ? AND brief_type = 'game_recap' AND COALESCE(source, '') <> 'client'`
     ).bind(briefId).first();
   } catch (e) {
     console.error('[RECAP-RESTORE] stored row not read, the brief is asked for again:', briefId, e.message);

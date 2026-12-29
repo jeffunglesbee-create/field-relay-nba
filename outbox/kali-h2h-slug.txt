@@ -45,13 +45,13 @@
 * [HTTP/2] [1] [:path: /api/afl/v1/head-to-head?teamA=carlton&teamB=collingwood&limit=5]
 * [HTTP/2] [1] [user-agent: curl/8.5.0]
 * [HTTP/2] [1] [accept: */*]
-* [HTTP/2] [1] [authorization: Bearer 558272cbc214fdd1f98fcd1041bced70ddb103f0bbb5bb32e9d3ac16cc59bc27]
+* [HTTP/2] [1] [authorization: Bearer <redacted>]
 } [5 bytes data]
 > GET /api/afl/v1/head-to-head?teamA=carlton&teamB=collingwood&limit=5 HTTP/2
 > Host: kaliaflstats.com
 > User-Agent: curl/8.5.0
 > Accept: */*
-> Authorization: Bearer 558272cbc214fdd1f98fcd1041bced70ddb103f0bbb5bb32e9d3ac16cc59bc27
+> Authorization: Bearer <redacted>
 > 
 { [5 bytes data]
 * TLSv1.3 (IN), TLS handshake, Newsession Ticket (4):

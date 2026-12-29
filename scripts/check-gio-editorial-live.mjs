@@ -227,6 +227,43 @@ async function cases() {
     }
   });
 
+  await row('L7', 'the figure check demands nothing from the block, and still demands the game\'s own figures around it', async () => {
+    const { extractStatsFromContext } = await load('journalism-quality.js');
+    const meeting = ['NBA_m', 'NBA', 'NBA', '2099-12-01', 'San Antonio Spurs', 'New York Knicks', 120, 90, '401000100', '2099-12-01T18:00Z'];
+    const w = fresh({ rows: [...ROWS, meeting] });
+    w.db.prepare("INSERT INTO briefs (id, date, brief_type, sport, game_id, brief_text, source, created_at) VALUES ('b', '2099-12-01', 'game_recap', 'NBA', '401000100', ?, 'cron', '2099-12-02 01:00:00')")
+      .run('The Spurs beat the Knicks 120-90 behind 41 points.');
+    const block = await ca.buildFinishedGameEditorialBlock(w.env, '401000001', DAY);
+    // The control first: the block really does carry figures of the kinds the check reads, or the row below proves nothing.
+    expect('the block alone carries figures', extractStatsFromContext(block.split('[END GIO ARCHIVE EDITORIAL BRIEF]').join('')).length > 0, true);
+    expect('the block alone', extractStatsFromContext(block), []);
+    expect('data around it', extractStatsFromContext(`Leaders: Brunson 28 points\n${block}\nSeason series 3-2`).sort(), ['28 points', '3-2']);
+  });
+
+  await row('L8', 'a finished game\'s block of more than 360 and up to 540 estimated tokens is kept; a larger one is left out and says so', async () => {
+    // The block's size is driven here by the home team's name, which its header prints.
+    const sized = async (atLeast, atMost) => {
+      for (let n = 100; n <= 6000; n += 40) {
+        const w = fresh({ rows: [['NBA_f', 'NBA', 'NBA', DAY, 'N'.repeat(n), 'San Antonio Spurs', 101, 99, '401000001', `${DAY}T18:00Z`]] });
+        const raw = await ca.buildGioArchiveEditorialContext(w.env, { sport: 'NBA', date: DAY, finalized_at: `${DAY} 23:00:00`, espn_event_id: '401000001' });
+        const tokens = Math.ceil(raw.length / 4);
+        if (tokens >= atLeast && tokens <= atMost) return { w, raw, tokens };
+      }
+      throw new Error(`no name length gives a block of ${atLeast} to ${atMost} tokens`);
+    };
+    const warned = [];
+    const quiet = console.warn;
+    console.warn = (m) => warned.push(String(m));
+    try {
+      const middle = await sized(370, 540);
+      expect('middle block', await ca.buildFinishedGameEditorialBlock(middle.w.env, '401000001', DAY), middle.raw);
+      expect('nothing said', warned.length, 0);
+      const large = await sized(541, 4000);
+      expect('large block', await ca.buildFinishedGameEditorialBlock(large.w.env, '401000001', DAY), '');
+      expect('said', warned.filter((m) => m.includes('editorial block left out')).length, 1);
+    } finally { console.warn = quiet; }
+  });
+
   Object.assign(console, real);
   globalThis.fetch = realFetch;
   return results;
@@ -249,6 +286,12 @@ const MUTANTS = [
   ['the team callback is not read', 'gio-journalism.js', '.find((t) => safeWords(t.excerpt))', '.find(Boolean)', 'L6'],
   ['the beat threads are not read', 'gio-journalism.js', '.filter((t) => safeWords(t.summary))', '.filter(Boolean)', 'L6'],
   ['the player notes are not read', 'gio-journalism.js', '.filter((a) => safeWords(a.text))', '.filter(Boolean)', 'L6'],
+  ['the figure check reads the block', 'journalism-quality.js', 'const matches = data.match(p) || [];', 'const matches = prompt.match(p) || [];', 'L7'],
+  ['the block has no closing line', 'gio-journalism.js', "lines.push('[END GIO ARCHIVE EDITORIAL BRIEF]');", '', 'L7'],
+  ['the figure check drops everything after the block opens', 'journalism-quality.js', '[\\s\\S]*?\\[END GIO ARCHIVE EDITORIAL BRIEF\\]/g', '[\\s\\S]*/g', 'L7'],
+  ['the block budget is back to 240', 'context-assembler.js', '      budget: 360,\n      builder: buildGioArchiveEditorialContext,', '      budget: 240,\n      builder: buildGioArchiveEditorialContext,', 'L8'],
+  ['the finished-game writer has no cap', 'context-assembler.js', "return editorialBlockWithinCap(block, 'finished game');", 'return block;', 'L8'],
+  ['a block left out says nothing', 'context-assembler.js', 'console.warn(`[context-assembler] editorial block left out: ${tokens} estimated tokens, over', 'void (`[context-assembler] editorial block left out: ${tokens} estimated tokens, over', 'L8'],
   ['GameDO stops waiting for the archive write', 'game-do.js', "await fetch(relayBase + '/archive/game', {", "fetch(relayBase + '/archive/game', {", 'L5'],
 ];
 

@@ -795,6 +795,13 @@ jobs:
         if: always()
         run: node scripts/check-archive-write-gate.mjs && node scripts/check-archive-write-gate.mjs --mutate
 
+      # scripts/check-brief-write-gate.mjs: without the relay secret POST /archive/brief adds one of the app's briefs and changes
+      # nothing, POST /archive/score-by-id takes the secret, the writers' prompts carry no app row, and the callers send the secret.
+      # Offline, the whole Worker on node:sqlite with a stand-in model; --mutate breaks it thirty-five ways.
+      - name: Stored briefs and scores take the relay secret, app rows stay out of prompts, and the check can fail
+        if: always()
+        run: node scripts/check-brief-write-gate.mjs && node scripts/check-brief-write-gate.mjs --mutate
+
       # scripts/check-request-log-redaction.mjs: the request log for /mcp, /oauth/*, /.well-known/* and /debug/recent-requests
       # keeps no secret header and no token query value. Offline; --mutate breaks it five ways.
       - name: The request log keeps no secret, and the check can fail
@@ -841,6 +848,14 @@ jobs:
         if: always()
         run: node scripts/check-nhl-slate-espn-id.mjs && node scripts/check-nhl-slate-espn-id.mjs --mutate
 
+      # field-relay-nba CONTRACTS.md ("a finished NHL card's final recap"): GET /context/date/<day> serves a finished hockey card its own recap, also when the recap is filed under
+      # the NHL's game number or on the day after. scripts/check-nhl-final-recap.mjs runs the real worker on 8 real days (the same two clubs on consecutive days among them) and
+      # the NHL's real score boards; --mutate breaks src/ 23 ways and each break must turn the check red. It runs in about 20 seconds.
+      # if: always() is required here (rule D1 of scripts/check-doc-checks-always-run.py).
+      - name: A finished hockey card serves its own final recap, never another game's, and the check can fail
+        if: always()
+        run: node scripts/check-nhl-final-recap.mjs && node scripts/check-nhl-final-recap.mjs --mutate
+
       # field-relay-nba docs/CC-CMD-2026-12-27-bsd-lineups-capture.md and CONTRACTS.md (GET /v2/gio/journalism, analyses.process): the process finding reads the R2
       # shotmap by the shot's real side (`home`) and the archive's competition label. scripts/check-gio-r2-depth.mjs runs it on real captures of three finished
       # matches, asserted to exact figures, and on a real lineups document and incidents pair; --mutate breaks src/gio-r2-depth.js 15 ways and each break must turn
@@ -853,6 +868,12 @@ jobs:
         if: always()
         run: |
           node scripts/check-gio-editorial-live.mjs --mutate
+
+      # scripts/score-fill.mjs: the stored ESPN id decides the match; a board not read, an id not on it or a refused write fails the job.
+      - name: The score filler matches by the stored id and fails when it cannot, and the check can fail
+        if: always()
+        run: |
+          node scripts/check-score-fill.mjs --mutate
 
       # field-relay-nba docs/CC-CMD-2026-12-28-gio-editorial-wiring.md (owner, 2026-12-28: the editorial block reads at the two backfills only, and stays last in priority):
       # scripts/check-gio-editorial-wiring.mjs holds the hand-over of date, finalized_at and espn_event_id, the two refusals (no finalized_at, no espn_event_id: the
@@ -1734,6 +1755,14 @@ jobs:
         run: |
           node scripts/check-stored-recap.mjs
           node scripts/mutate-stored-recap.mjs
+      # docs/CC-CMD-2026-12-19-journalism-cost-levers.md, owner 2026-12-29: a game that had not started was asked for again each
+      # time its one-hour card copy expired, mostly with the same facts. Runs the real worker (cron cycle, queue consumer, card
+      # route) against stubs; the second command breaks a copy of src/ 23 ways on purpose.
+      - name: a game not yet started is written again only when its facts change, and its stored text is put back otherwise
+        if: always()
+        run: |
+          node scripts/check-pre-game-once.mjs
+          node scripts/check-pre-game-once.mjs --mutate
       # Owner 2026-12-27: shots are not one thing. The three recap writers are given the match's figures under the sport's own names
       # (src/shot-figures.js). The first command runs the real worker against stubbed feeds; the second breaks it 17 ways on purpose.
       - name: a recap writer is given the shot figures of the match, named by sport
@@ -2118,8 +2147,10 @@ jobs:
             DATAIMPULSE_USER
             DATAIMPULSE_PASS
             CBBD_API_KEY
+            FOOTBALL_DATA_TOKEN
         env:
           KALI_AFL_TOKEN: ${{ secrets.KALI_AFL_TOKEN }}
+          FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
           SPORTRADAR_UFL_KEY: ${{ secrets.SPORTRADAR_UFL_KEY }}
           REALTIMESPORTS_KEY: ${{ secrets.REALTIMESPORTS_KEY }}
           VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}

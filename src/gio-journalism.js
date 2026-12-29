@@ -859,12 +859,14 @@ export function formatEditorialPromptPacket(doc) {
       lines.push(`- ${a.playerName} (${a.team}, ${a.window}): ${a.text}`);
     }
   }
+  // The closing line marks where the block ends: the figure check (journalism-quality.js, 2d) leaves everything between the two out.
+  lines.push('[END GIO ARCHIVE EDITORIAL BRIEF]');
   return lines.join('\n');
 }
 
 // ── 3. HTTP route handler: GET /v2/gio/journalism ────────────────────────────
 
-export async function handleV2GioJournalismRoute({ url, env, corsHeaders = {} }) {
+export async function handleV2GioJournalismRoute({ url, env, corsHeaders = {}, forWriter = false }) {
   const sportParam = url.searchParams.get('sport');
   const date = url.searchParams.get('date');
   const event = url.searchParams.get('event');
@@ -952,6 +954,7 @@ export async function handleV2GioJournalismRoute({ url, env, corsHeaders = {} })
          FROM briefs
          WHERE game_id IN (${placeholders}) AND brief_text IS NOT NULL
            AND brief_type NOT IN (${CALLBACK_SKIPPED_BRIEF_TYPES.map(() => '?').join(',')})
+           ${forWriter ? "AND COALESCE(source, '') <> 'client'" : ''}
          ORDER BY created_at DESC
          LIMIT 12`
       )

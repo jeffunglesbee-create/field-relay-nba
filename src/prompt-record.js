@@ -282,7 +282,7 @@ export async function verifyPreGameLines(env, date) {
   const r = await env.ARCHIVE_DB.prepare(
     `SELECT r.id, r.brief_id, r.game_id, r.body, r.has_pre_game_line,
             (SELECT p.brief_text FROM briefs p
-              WHERE (p.game_id = r.game_id OR p.id LIKE '%' || r.game_id || '%') AND p.brief_type = 'pre_game'
+              WHERE (p.game_id = r.game_id OR p.id LIKE '%' || r.game_id || '%') AND COALESCE(p.source, '') <> 'client' AND p.brief_type = 'pre_game'
               ORDER BY p.created_at DESC LIMIT 1) AS pre_game_text
      FROM prompt_records r WHERE r.date = ? AND r.has_debrief_block = 1 ORDER BY r.id`).bind(date).all();
   const counts = { 'line-matches-row': 0, 'no-row-no-line': 0, 'line-differs-from-row': 0, 'row-but-no-line': 0, 'line-without-current-row': 0 };

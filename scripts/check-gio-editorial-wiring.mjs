@@ -249,7 +249,7 @@ await checkAsync('W7', 'the packet\'s own clauses print no shooting figure about
 const VOICE_GOLDEN = process.env.GIO_EDITORIAL_VOICE_GOLDEN
   || 'Voice: weave these angles in your own words, keeping each claim\'s meaning. Never copy a line word for word or say "the archive", "beat thread" or "callback"; paraphrase a prior brief and never repeat its score.';
 const SECTION_START = /^(Approved claims|Prior FIELD brief callback|Active team beat threads|Archived player notes)/;
-const VOICE_TOKEN_CAP = 56; // estimated tokens (chars / 4) the line may add to a packet; the editorial block's budget is 240 and the assembler skips a block over 360
+const VOICE_TOKEN_CAP = 56; // estimated tokens (chars / 4) the line may add to a packet; the editorial block's budget is 360 and the assembler skips a block over 540
 // The document fields formatEditorialPromptPacket reads, classified: a new one the row has not classified fails it, so the denominator comes from the source.
 const HEADER_FIELDS = ['schema', 'home', 'away', 'date', 'storyShape', 'archiveWindow', 'brief'];
 check('W8', 'the packet carries the pinned Voice line once, on one line, right after the numeral budget, exactly when there is an angle to weave, and it stays small', () => {

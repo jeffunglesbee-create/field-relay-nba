@@ -1777,7 +1777,9 @@ const CONTEXT_SOURCES = [
     {
       id: 'gio_archive_editorial',
       priority: 35,
-      budget: 240,
+      // 360, so a block is left out above 540 estimated tokens (owner, 2026-12-29: raised from 240/360, under which large
+      // NBA blocks, up to 443 tokens measured, were left out with nothing said).
+      budget: 360,
       builder: buildGioArchiveEditorialContext,
     },
 ];
@@ -1816,7 +1818,8 @@ async function buildGioArchiveEditorialContext(env, game) {
 
     try {
         const url = new URL(`https://relay.internal/v2/gio/journalism?sport=${encodeURIComponent(sport)}&date=${encodeURIComponent(date)}&event=${encodeURIComponent(eventId)}`);
-        const resp = await handleV2GioJournalismRoute({ url, env });
+        // forWriter: what this returns goes into a writer's prompt, so no app row is read (src/app-brief.js).
+        const resp = await handleV2GioJournalismRoute({ url, env, forWriter: true });
         if (!resp || resp.status !== 200) return '';
         const doc = await resp.json();
         return formatEditorialPromptPacket(doc);
@@ -1824,6 +1827,15 @@ async function buildGioArchiveEditorialContext(env, game) {
         console.error('[context-assembler] gio_archive_editorial failed:', err?.message || err);
         return '';
     }
+}
+
+// The editorial block's ceiling is its budget and a half, as for every source. A block over it is left out, and says so.
+function editorialBlockWithinCap(block, where) {
+    const { budget } = CONTEXT_SOURCES.find(s => s.id === 'gio_archive_editorial');
+    const tokens = estimateTokens(block);
+    if (tokens <= budget * 1.5) return block;
+    console.warn(`[context-assembler] editorial block left out: ${tokens} estimated tokens, over the ${budget * 1.5} cap (${where}) ${block.split('\n')[0]}`);
+    return '';
 }
 
 /**
@@ -1842,8 +1854,7 @@ async function buildFinishedGameEditorialBlock(env, espnEventId, date, waitMs = 
             ).bind(String(espnEventId), String(date)).first();
             if (!row?.finalized_at) return '';
             const block = await buildGioArchiveEditorialContext(env, { sport: row.sport, ...archiveGameFields(row) });
-            const { budget } = CONTEXT_SOURCES.find(s => s.id === 'gio_archive_editorial');
-            return estimateTokens(block) > budget * 1.5 ? '' : block;
+            return editorialBlockWithinCap(block, 'finished game');
         };
         return await Promise.race([build(), new Promise(r => { timer = setTimeout(() => r(''), waitMs); })]);
     } catch (err) {
@@ -1902,8 +1913,14 @@ async function assembleContext(env, game, totalBudget = 1500) {
             const tokens = estimateTokens(block);
             // Per-source ceiling: if a builder over-produces, skip rather
             // than starve subsequent sources of the overall budget.
-            if (source.budget && tokens > source.budget * 1.5) continue;
-            if (tokens > remaining + 50) continue;
+            if (source.budget && tokens > source.budget * 1.5) {
+                if (source.id === 'gio_archive_editorial') editorialBlockWithinCap(block, 'backfill');
+                continue;
+            }
+            if (tokens > remaining + 50) {
+                if (source.id === 'gio_archive_editorial') console.warn(`[context-assembler] editorial block left out: ${tokens} estimated tokens, ${remaining} left of ${totalBudget}`);
+                continue;
+            }
             blocks.push(block);
             remaining -= tokens;
         } catch (e) {
@@ -1934,6 +1951,7 @@ export {
     buildFPLMatchEventsContext,
     buildGioArchiveEditorialContext,
     buildFinishedGameEditorialBlock,
+    editorialBlockWithinCap,
     archiveGameFields,
     normalizeSportKey,
     buildMatchEventsContext,

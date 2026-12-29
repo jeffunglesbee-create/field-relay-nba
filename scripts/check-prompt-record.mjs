@@ -256,7 +256,7 @@ eq('a read changes no row', JSON.stringify(env.ARCHIVE_DB.db.prepare('SELECT * F
 
 // ── 3. the verification ───────────────────────────────────────────────────────────────────────────────────────────
 const venv = { ARCHIVE_DB: d1() };
-venv.ARCHIVE_DB.db.exec(`CREATE TABLE briefs (id TEXT PRIMARY KEY, game_id TEXT, brief_type TEXT, brief_text TEXT, created_at TEXT)`);
+venv.ARCHIVE_DB.db.exec(`CREATE TABLE briefs (id TEXT PRIMARY KEY, game_id TEXT, brief_type TEXT, brief_text TEXT, created_at TEXT, source TEXT DEFAULT 'live')`);
 const ins = venv.ARCHIVE_DB.db.prepare('INSERT INTO briefs (id, game_id, brief_type, brief_text, created_at) VALUES (?, ?, ?, ?, ?)');
 ins.run('pre_game_NHL_2026-12-19_e100', 'NHL_2026-12-19_e100', 'pre_game', 'Home host Away tonight.', '2026-12-19 10:00:00');          // matches by id LIKE
 ins.run('pre_game_NHL_2026-12-19_e300', '300', 'pre_game', 'The real pre-game text.', '2026-12-19 10:00:00');                              // differs from the prompt's line
@@ -276,17 +276,22 @@ const v = (await PR.readPromptRecords(venv, { date: '2026-12-19', verify: 'pre-g
 eq('verify: one of each verdict, the cron prompt and the other day are not checked', [v.checked, v['line-matches-row'], v['no-row-no-line'], v['line-differs-from-row'], v['row-but-no-line'], v['line-without-current-row']], [5, 1, 1, 1, 1, 1]);
 eq('verify: the examples name the games that are not clean, not the clean ones', v.examples.map(e => [e.game_id, e.verdict]).sort(), [['300', 'line-differs-from-row'], ['400', 'row-but-no-line'], ['500', 'line-without-current-row']]);
 eq('verify: ok is false while a line differs or is missing', v.ok, false);
-const vclean = new Set(); { const e5 = { ARCHIVE_DB: d1() }; e5.ARCHIVE_DB.db.exec(`CREATE TABLE briefs (id TEXT PRIMARY KEY, game_id TEXT, brief_type TEXT, brief_text TEXT, created_at TEXT)`);
-  e5.ARCHIVE_DB.db.prepare('INSERT INTO briefs VALUES (?, ?, ?, ?, ?)').run('pre_game_a_e100', '100', 'pre_game', 'Home host Away tonight.', '2026-12-19 10:00:00');
+const vclean = new Set(); { const e5 = { ARCHIVE_DB: d1() }; e5.ARCHIVE_DB.db.exec(`CREATE TABLE briefs (id TEXT PRIMARY KEY, game_id TEXT, brief_type TEXT, brief_text TEXT, created_at TEXT, source TEXT DEFAULT 'live')`);
+  e5.ARCHIVE_DB.db.prepare('INSERT INTO briefs (id, game_id, brief_type, brief_text, created_at) VALUES (?, ?, ?, ?, ?)').run('pre_game_a_e100', '100', 'pre_game', 'Home host Away tonight.', '2026-12-19 10:00:00');
   await W(e5, recOf({ briefId: 'game_recap_x_100', gameId: '100', prompt: dp('Home host Away tonight.') }));
   await W(e5, recOf({ briefId: 'game_recap_x_200', gameId: '200', prompt: dp(null) }));
   const c = (await PR.readPromptRecords(e5, { date: '2026-12-19', verify: 'pre-game-line' })).body.pre_game_line_check;
   eq('verify: a clean day is ok', [c.ok, c.checked, c.examples], [true, 2, []]); }
-{ const e6 = { ARCHIVE_DB: d1() }; e6.ARCHIVE_DB.db.exec(`CREATE TABLE briefs (id TEXT PRIMARY KEY, game_id TEXT, brief_type TEXT, brief_text TEXT, created_at TEXT)`);
-  const i6 = e6.ARCHIVE_DB.db.prepare('INSERT INTO briefs VALUES (?, ?, ?, ?, ?)');
+{ const e6 = { ARCHIVE_DB: d1() }; e6.ARCHIVE_DB.db.exec(`CREATE TABLE briefs (id TEXT PRIMARY KEY, game_id TEXT, brief_type TEXT, brief_text TEXT, created_at TEXT, source TEXT DEFAULT 'live')`);
+  const i6 = e6.ARCHIVE_DB.db.prepare('INSERT INTO briefs (id, game_id, brief_type, brief_text, created_at) VALUES (?, ?, ?, ?, ?)');
   i6.run('pre_game_a_e100', '100', 'pre_game', 'The OLD text.', '2026-12-19 09:00:00'); i6.run('pre_game_b_e100', '100', 'pre_game', 'The NEWER text.', '2026-12-19 10:00:00');
   await W(e6, recOf({ briefId: 'game_recap_x_100', gameId: '100', prompt: dp('The NEWER text.') }));
   eq('verify: the newest pre_game row is the one compared, as findPreGameBrief does', (await PR.readPromptRecords(e6, { date: '2026-12-19', verify: 'pre-game-line' })).body.pre_game_line_check['line-matches-row'], 1); }
+{ const e7 = { ARCHIVE_DB: d1() }; e7.ARCHIVE_DB.db.exec(`CREATE TABLE briefs (id TEXT PRIMARY KEY, game_id TEXT, brief_type TEXT, brief_text TEXT, created_at TEXT, source TEXT DEFAULT 'live')`);
+  const i7 = e7.ARCHIVE_DB.db.prepare('INSERT INTO briefs (id, game_id, brief_type, brief_text, created_at, source) VALUES (?, ?, ?, ?, ?, ?)');
+  i7.run('pre_game_a_e100', '100', 'pre_game', 'The relay text.', '2026-12-19 09:00:00', 'cron'); i7.run('pre_game_b_e100', '100', 'pre_game', 'An app row, newer.', '2026-12-19 10:00:00', 'client');
+  await W(e7, recOf({ briefId: 'game_recap_x_100', gameId: '100', prompt: dp('The relay text.') }));
+  eq('verify: an app row is not compared, as findPreGameBrief does not read one', (await PR.readPromptRecords(e7, { date: '2026-12-19', verify: 'pre-game-line' })).body.pre_game_line_check['line-matches-row'], 1); }
 const reads = env.ARCHIVE_DB.db.prepare('SELECT COUNT(*) AS n FROM prompt_records').get().n;
 eq('a verify read writes nothing', [(await PR.readPromptRecords(venv, { date: '2026-12-19', verify: 'pre-game-line' })).status, venv.ARCHIVE_DB.db.prepare('SELECT COUNT(*) AS n FROM prompt_records').get().n], [200, 7]);
 void vclean; void reads;

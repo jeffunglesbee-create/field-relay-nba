@@ -47,11 +47,12 @@ const FAIL_FAST = argv.includes('--fail-fast');
 const SRC = flag('--source') || 'src/index.js';
 
 // Raising one of these is the act of reading the new writer. EXPECTED_STAMPING_UPSERTS: kv_sweep, kv_repair, the queue
-// consumer, the slate cron, /archive/brief. EXPECTED_SCORE_INSERTS adds kv_capture and the four backfill inserts.
+// consumer, the slate cron, /archive/brief. EXPECTED_SCORE_INSERTS adds kv_capture, the four backfill inserts and the
+// insert /archive/brief uses for a post without the relay secret (2026-12-29, DO NOTHING).
 // EXPECTED_EXEMPT: the mlb_series_result insert (no score column), two pre_game inserts and the slate repair (a literal
 // NULL), the debrief insert (a literal 0).
 const EXPECTED_STAMPING_UPSERTS = 5;
-const EXPECTED_SCORE_INSERTS = 10;
+const EXPECTED_SCORE_INSERTS = 11;
 const EXPECTED_EXEMPT = 5;
 const EXPECTED_SCORE_UPDATES = 3;
 const ERA_FIRST = 6;
@@ -197,7 +198,7 @@ for (const p of stamping) {
   }
 }
 
-// ── Each score INSERT that does not upsert (the kv_capture and the four backfill inserts), run ──
+// ── Each score INSERT that does not upsert (the kv_capture, the four backfill inserts and the unsigned post), run ──
 for (const p of scoreInserts.filter((q) => !q.upsert && q.stamps)) {
   const label = where(p);
   let row = null, error = null;

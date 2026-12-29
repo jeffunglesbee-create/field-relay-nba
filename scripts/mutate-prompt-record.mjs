@@ -107,6 +107,7 @@ const MUTANTS = [
   // ---- the verification ----
   M(PRF, 'verify compares the oldest pre_game row', 'ORDER BY p.created_at DESC LIMIT 1) AS pre_game_text', 'ORDER BY p.created_at ASC LIMIT 1) AS pre_game_text'),
   M(PRF, 'verify takes a relabelled row for a pre_game row', "AND p.brief_type = 'pre_game'\n", '\n'),
+  M(PRF, 'verify compares an app row', "AND COALESCE(p.source, '') <> 'client' ", ''),
   M(PRF, "verify looks for the game by game_id only, not findPreGameBrief's id LIKE", "(p.game_id = r.game_id OR p.id LIKE '%' || r.game_id || '%')", '(p.game_id = r.game_id)'),
   M(PRF, 'verify counts a differing line as a match', 'String(x.body).includes(`${PRE_GAME_MARK}${x.pre_game_text}`) ?', '!String(x.body).includes(`${PRE_GAME_MARK}${x.pre_game_text}`) ?'),
   M(PRF, 'verify never reports a row with no line', "else if (!x.has_pre_game_line) verdict = 'row-but-no-line';", "else if (false) verdict = 'row-but-no-line';"),

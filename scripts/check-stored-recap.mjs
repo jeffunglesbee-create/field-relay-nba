@@ -20,7 +20,8 @@
 // The standings tables there are wc2026's own (node:sqlite, a batch run as one transaction, as D1 does).
 //
 // NOT covered (Rule 91): the live deploy, real ESPN/NHL payloads, KV's own expiry clock, the golf-round and
-// game-complete writers (no repeat was measured there), and live or pre-game briefs, which are rewritten as before.
+// game-complete writers (no repeat was measured there), live briefs, which are rewritten as before, and games not yet
+// started (scripts/check-pre-game-once.mjs).
 //
 // Flags (scripts/mutate-stored-recap.mjs runs this against broken copies): --src <dir>
 import { register } from 'node:module';

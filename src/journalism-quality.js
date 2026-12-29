@@ -566,8 +566,11 @@ export function extractStatsFromContext(prompt) {
     /\b\d{1,3}-\d{1,3}\b/g, // series records like 3-2
     /\b\d{1,3}\s+(?:points|goals|runs|hits|shots)\b/gi,
   ];
+  // The GIO editorial block is background, not this game's data: it carries archive dates and earlier games' scores, and tells
+  // the writer never to repeat a prior score. Demanding them here put them in the recap (2026-12-29).
+  const data = String(prompt).replace(/\[GIO ARCHIVE EDITORIAL BRIEF[\s\S]*?\[END GIO ARCHIVE EDITORIAL BRIEF\]/g, ' ');
   for (const p of patterns) {
-    const matches = prompt.match(p) || [];
+    const matches = data.match(p) || [];
     matches.forEach(m => stats.add(m.trim()));
   }
   return [...stats];

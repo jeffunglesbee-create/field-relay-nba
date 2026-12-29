@@ -1,0 +1,162 @@
+[
+ {
+  "id": "game_recap_nhl_nhl:2026010006",
+  "old_sha256": "77d7d064aafb9026c792b5d167db09c198c0b2215b2d4d571678e8e3f75ef360",
+  "new_sha256": "c90745e14ae15cc05bb490c7ef7685cc2519a05a69ed6cd0b01c7f6df78be183",
+  "word_count": 87,
+  "old_text": "Montréal walked into Scotiabank Arena and effectively silenced the building, securing a 4-1 win that reminded everyone just how unpredictable these rivalry nights can be. Sam Montembeault was the undeniable anchor, stopping 36 shots to keep the Maple Leafs at bay while the Canadiens' depth scoring provided the cushion they needed to coast through the final frame. With this victory, the Habs prove that even when the projections favor the home side, the ice remains a level playing field for anyone willing to put in the work.",
+  "new_text": "Montréal walked into Scotiabank Arena and effectively silenced the building, securing a 4-1 win that reminded everyone just how unpredictable these rivalry nights can be. Sam Montembeault was the undeniable anchor, stopping 13 shots to keep the Maple Leafs at bay while the Canadiens' depth scoring provided the cushion they needed to coast through the final frame. With this victory, the Habs prove that even when the projections favor the home side, the ice remains a level playing field for anyone willing to put in the work."
+ },
+ {
+  "id": "game_recap_nhl_nhl:2026010015",
+  "old_sha256": "b0e6279c961234cb3d6616437abdfc8585f2b057a72a7c35a5f57989562d13c6",
+  "new_sha256": "dcb2635c2ca58cc61ce083cdd5bd8e0bc674c577d2c3131f8e901e6a9c1ca6b7",
+  "word_count": 58,
+  "old_text": "Winnipeg turned the Canada Life Centre into a fortress, leaning on a stifling defensive structure that left Colorado chasing shadows all night. Connor Hellebuyck was the difference-maker, turning aside 30 shots to remind everyone why he remains the league's gold standard between the pipes. This 3-1 victory gives the Jets a crucial foothold, proving that their brand of disciplined, heavy hockey is more than just a regular-season curiosity.",
+  "new_text": "Winnipeg turned the Canada Life Centre into a fortress, leaning on a stifling defensive structure that left Colorado chasing shadows all night. Stuart Skinner was the difference-maker, turning aside 31 shots between the pipes. This 3-1 victory gives the Jets a crucial foothold, proving that their brand of disciplined, heavy hockey is more than just a regular-season curiosity."
+ },
+ {
+  "id": "game_recap_nhl_401892455",
+  "old_sha256": "116f899fb97c5f16d8cb68444a4f85bee839c2f917a975ff711149fafcd58433",
+  "new_sha256": "7afa8cbe7f6cac77cee0b3a8f114c7b3288881490d11dc4825d9a971515c6200",
+  "word_count": 52,
+  "old_text": "Kyle Connor scored 2 goals tonight to lead the Jets to a 3-2 victory over the Avalanche. Jaden Schwartz recorded 1 goal and 1 assist for 2 points tonight. Mackenzie Blackwood stopped 12 shots in the first period, while Stuart Skinner recorded 10 saves in the first period, totaling 22 shots combined.",
+  "new_text": "Kyle Connor scored 2 goals tonight to lead the Jets to a 3-2 victory over the Avalanche. Jaden Schwartz recorded 1 goal and 1 assist for 2 points tonight. Mackenzie Blackwood stopped 6 shots in the first period, while Stuart Skinner recorded 17 saves in the first period, totaling 23 shots combined."
+ },
+ {
+  "id": "game_recap_nhl_2026020180",
+  "old_sha256": "dd38d4f7d6939a129cc68e82c478d689906b732cf0d212a9f1dfb7762aec796f",
+  "new_sha256": "db5bff7399bab1fe3a87ddc70757822aba925461cbfd09fb62150d5cf5be7a86",
+  "word_count": 60,
+  "old_text": "Florida’s 3-2 win in Chicago tonight hinged on a third period where they finally solved the Blackhawks' structure. Sergei Bobrovsky stopped 28 of 30 shots tonight, keeping the Panthers within reach until their offense found the necessary rhythm. Chicago’s power play finished 0-for-3 tonight, a missed opportunity that ultimately left the door open for Florida to escape with the points.",
+  "new_text": "Florida’s 3-2 win in Chicago tonight hinged on a third period where they finally solved the Blackhawks' structure. Akira Schmid stopped 19 of 21 shots tonight, keeping the Panthers within reach until their offense found the necessary rhythm. Chicago’s power play finished 0-for-3 tonight, a missed opportunity that ultimately left the door open for Florida to escape with the points."
+ },
+ {
+  "id": "game_recap_nhl_2026020218",
+  "old_sha256": "96a82fac8e46a13fff81a9b172cabeb3924cde44aa9f00784186c23be8d3835e",
+  "new_sha256": "5b4589648741aa31bb0451a72a113e2c6b5a0443602210232413fbc98ebb0cca",
+  "word_count": 75,
+  "old_text": "St. Louis found a way to survive a chaotic night in Detroit, escaping with a 5-4 win that hinged on the Blues’ ability to convert on 25% of their power-play opportunities tonight. The Red Wings pushed back with relentless pressure, but they ultimately fell short despite generating 38 shots on goal tonight. St. Louis now heads home with two points, leaving Detroit to wonder how a four-goal effort wasn't enough to secure the win tonight.",
+  "new_text": "St. Louis found a way to survive a chaotic night in Detroit, escaping with a 5-4 win that hinged on the Blues’ ability to convert on 25% of their power-play opportunities tonight. The Red Wings pushed back with relentless pressure, but they ultimately fell short despite generating 27 shots on goal tonight. St. Louis now heads home with two points, leaving Detroit to wonder how a four-goal effort wasn't enough to secure the win tonight."
+ },
+ {
+  "id": "game_recap_nhl_2026020220",
+  "old_sha256": "a23f00cb63586f7ebd72ad0593e70c487e77039e4cd983b288050d0625e76e78",
+  "new_sha256": "6e3fcb618b8e2b794441c5f1103976db71243e8105f2ef7a91adbf2caf1375dc",
+  "word_count": 54,
+  "old_text": "Edmonton’s 4-0 shutout tonight in New York relied on a perfect penalty kill that went 3-for-3 this game. Skinner stopped all 27 shots this game to keep the Islanders off the board entirely. The Oilers managed to find the net four times this game, proving that their transition game is finally clicking into gear.",
+  "new_text": "Edmonton’s 4-0 shutout tonight in New York relied on a perfect penalty kill that went 3-for-3 this game. Jarry stopped all 18 shots this game to keep the Islanders off the board entirely. The Oilers managed to find the net four times this game, proving that their transition game is finally clicking into gear."
+ },
+ {
+  "id": "game_recap_nhl_401892624",
+  "old_sha256": "e744e0740c86bae34d18f3f6f87b8afb851b0399d01f2904f576c1a0cc80238e",
+  "new_sha256": "eb8956ffec4fc305a7332943396d305f8ef6090069aa55f2a0f8aa60bdaadc5a",
+  "word_count": 50,
+  "old_text": "Sean Walker scored 2 goals tonight and Logan Stankoven recorded 3 points tonight to lead the Hurricanes to a 7-0 victory over the Jets at Lenovo Center. Stankoven added 2 assists tonight. Pyotr Kochetkov stopped 40 shots tonight, while Stuart Skinner allowed 7 goals tonight during this NHL Net broadcast.",
+  "new_text": "Sean Walker scored 2 goals tonight and Logan Stankoven recorded 3 points tonight to lead the Hurricanes to a 7-0 victory over the Jets at Lenovo Center. Stankoven added 2 assists tonight. Pyotr Kochetkov stopped 26 shots tonight, while Stuart Skinner allowed 5 goals tonight during this NHL Net broadcast."
+ },
+ {
+  "id": "game_recap_nhl_2026020266",
+  "old_sha256": "64bb7c2b1e9a31868358fb8f0ed218c22adbee116a76318080f7d76697cc8eb5",
+  "new_sha256": "055a72b37329ea66eee5be03b9c20140bdf419a3497ec2edcda37e8dc8d780ce",
+  "word_count": 51,
+  "old_text": "Nashville’s 3-1 win over St. Louis tonight relied on a disciplined penalty kill that successfully navigated all 3 of the Blues' power-play opportunities this game. Juuse Saros anchored the effort by stopping 30 of the 31 shots he faced this game, effectively stifling any hope of a late St. Louis comeback.",
+  "new_text": "Nashville’s 3-1 win over St. Louis tonight relied on a disciplined penalty kill that successfully navigated all 3 of the Blues' power-play opportunities this game. Juuse Saros anchored the effort by stopping 24 of the 25 shots he faced this game, effectively stifling any hope of a late St. Louis comeback."
+ },
+ {
+  "id": "game_recap_nhl_2026020277",
+  "old_sha256": "be6fca6672cfdb4deb026af4854b3d4744763ad466f9e6aa4e617552712592a6",
+  "new_sha256": "80c7e3592433a840dd2bdff45bce0d2b06f31f887ec480585ba122f13744b864",
+  "word_count": 55,
+  "old_text": "Boston’s four goals tonight turned the tide, proving that a disciplined approach can dismantle Florida’s aggressive forecheck. Jeremy Swayman stopped 38 of 39 shots tonight, a performance that kept the Bruins comfortably in front despite the Panthers' heavy pressure. This result levels the series, shifting the focus back to Florida for a pivotal Game 5.",
+  "new_text": "Boston’s four goals tonight turned the tide, proving that a disciplined approach can dismantle Florida’s aggressive forecheck. Jeremy Swayman stopped 41 of 42 shots tonight, a performance that kept the Bruins comfortably in front despite the Panthers' heavy pressure. This result levels the series, shifting the focus back to Florida for a pivotal Game 5."
+ },
+ {
+  "id": "game_recap_nhl_2026020400",
+  "old_sha256": "c27651ae05c482b047123f3467aee466e0287325f9c7318000b1e188c36188d9",
+  "new_sha256": "e61b1b4a1e3d3ca81292a22d26698dd5661ead3c2d76170b639c0cafa2ca8f47",
+  "word_count": 48,
+  "old_text": "Toronto’s 3-1 win in Boston tonight turned on a disciplined penalty kill that successfully navigated all 3 of the Bruins' power-play opportunities this game. The Maple Leafs leaned on a transition game that kept the Bruins chasing, while the visitors limited Boston to just 26 shots on goal tonight.",
+  "new_text": "Toronto’s 3-1 win in Boston tonight turned on a disciplined penalty kill that successfully navigated all 3 of the Bruins' power-play opportunities this game. The Maple Leafs leaned on a transition game that kept the Bruins chasing, while the visitors limited Boston to 29 shots on goal tonight."
+ },
+ {
+  "id": "game_recap_nhl_2026020403",
+  "old_sha256": "ce5dce28386ad586869f7aee2e80bab2c26f17d6f5c00f7afe89f8ddc1a7573d",
+  "new_sha256": "5d38977fcaf583357505cde8733f5783a96a7c5a155a039fb6ecaf75b71e5b80",
+  "word_count": 75,
+  "old_text": "St. Louis found a rhythm in the third period, scoring three times to turn a tight contest into a 5-3 win over Dallas tonight. The Blues’ power play converted on 2 of their 4 opportunities this evening, providing the necessary breathing room against a Stars squad that struggled to contain the rush. Dallas managed to keep the pressure high with 34 shots this evening, but the St. Louis netminder held firm when it mattered most.",
+  "new_text": "St. Louis found a rhythm in the third period, scoring three times to turn a tight contest into a 5-3 win over Dallas tonight. The Blues’ power play converted on 2 of their 4 opportunities this evening, providing the necessary breathing room against a Stars squad that struggled to contain the rush. Dallas managed to keep the pressure high with 28 shots this evening, but the St. Louis netminder held firm when it mattered most."
+ },
+ {
+  "id": "game_recap_nhl_2026020404",
+  "old_sha256": "8243b3e479174a6d406b61740501f9c1bd846511c8e8d26b6c9342202227c2bf",
+  "new_sha256": "e923ed0988f1d994bd9727b0768b62b92b88117a018763a9f93e8469daf324a9",
+  "word_count": 53,
+  "old_text": "Ottawa scored six goals on 32 shots tonight, turning a road trip into a clinic against a Tampa Bay defense that looked a step slow. The Lightning managed only two goals on 28 shots tonight, failing to find an answer for an Ottawa attack that controlled the pace from the opening puck drop.",
+  "new_text": "Ottawa scored six goals on 21 shots tonight, turning a road trip into a clinic against a Tampa Bay defense that looked a step slow. The Lightning managed only two goals on 21 shots tonight, failing to find an answer for an Ottawa attack that controlled the pace from the opening puck drop."
+ },
+ {
+  "id": "game_recap_nhl_nhl:2026020558",
+  "old_sha256": "134dd322265e24aad3c367259de37cf4b846284efe0edb1fd54338a1ba801e9e",
+  "new_sha256": "9f34944be7aef46408e6f1ab9c81c1d43e5134129b1eea03fce3ba7ad882dcee",
+  "word_count": 76,
+  "old_text": "Karel Vejmelka was a brick wall at the Delta Center, stopping every one of the 32 shots Carolina launched his way to secure a shutout victory for Utah. Logan Cooley’s lone goal proved to be the difference, turning a tight defensive struggle into a statement win for the home side. With this result, Utah has successfully defended its ice in a series that is quickly becoming a test of who can blink first under immense pressure.",
+  "new_text": "Karel Vejmelka was a brick wall at the Delta Center, stopping every one of the 29 shots Carolina launched his way to secure a shutout victory for Utah. Logan Cooley’s lone goal proved to be the difference, turning a tight defensive struggle into a statement win for the home side. With this result, Utah has successfully defended its ice in a series that is quickly becoming a test of who can blink first under immense pressure."
+ },
+ {
+  "id": "game_recap_nhl_nhl:2026020602",
+  "old_sha256": "7bfa2cbace06cb6e30513c3a03c9ee98fac2769e779d1dc12ed781f37891ea68",
+  "new_sha256": "0355b2829c01a4d7db498b7fa494a0482edf3a54565c809a767294696d863034",
+  "word_count": 88,
+  "old_text": "Pavel Zacha’s pair of goals provided the heartbeat for a Boston victory that felt far more controlled than the narrow 25-26 shot-on-goal margin suggests. With a .923 save percentage, DiPietro was the steady hand the Bruins needed to keep the Islanders at arm's length throughout the evening at TD Garden. This win keeps Boston firmly in the driver's seat, proving that even when the ice is tilted in the opponent's favor, a disciplined performance from the supporting cast like Kastelic is often enough to secure the two points.",
+  "new_text": "Pavel Zacha’s pair of goals provided the heartbeat for a Boston victory that felt far more controlled than the narrow 25-27 shot-on-goal margin suggests. With a .926 save percentage, DiPietro was the steady hand the Bruins needed to keep the Islanders at arm's length throughout the evening at TD Garden. This win keeps Boston firmly in the driver's seat, proving that even when the ice is tilted in the opponent's favor, a disciplined performance from the supporting cast like Kastelic is often enough to secure the two points."
+ },
+ {
+  "id": "game_recap_nhl_nhl:2026020604",
+  "old_sha256": "0de0f316d004049a475fd0fb362f26e5b235780ef4c4b0a501b451ee407e581d",
+  "new_sha256": "39593669605a828d73c0a1ff70fd8c2a30edc1997a63c5059669541188d78210",
+  "word_count": 97,
+  "old_text": "Montréal’s 3-2 victory at the Bell Centre was a masterclass in opportunistic hockey, anchored by Jakub Dobes and his .938 save percentage against a relentless Toronto attack. Lane Hutson’s pair of assists provided the necessary vision to unlock the Leafs, while Zachary Bolduc’s goal proved the difference in a game where Montréal made their 27 shots count far more than Toronto’s 32. It is the kind of gritty result that forces the rest of the division to take notice, proving that even when the ice tilts against them, the Canadiens have the composure to turn the tide.",
+  "new_text": "Montréal’s 3-2 victory at the Bell Centre was a masterclass in opportunistic hockey, anchored by Jakub Dobes and his .938 save percentage against a relentless Toronto attack. Lane Hutson’s pair of assists provided the necessary vision to unlock the Leafs, while Zachary Bolduc’s goal proved the difference in a game where Montréal made their 28 shots count far more than Toronto’s 32. It is the kind of gritty result that forces the rest of the division to take notice, proving that even when the ice tilts against them, the Canadiens have the composure to turn the tide."
+ },
+ {
+  "id": "game_recap_nhl_nhl:2026020611",
+  "old_sha256": "e52f166ba12f3188851b17be880fde0b0d0d51cee3955180160941232ccdebc8",
+  "new_sha256": "b0aae79c5a7e74aaa8779676623cec94175dcb3cb0ca607a5f3a90f6ba4c18aa",
+  "word_count": 96,
+  "old_text": "San Jose found a way to turn the SAP Center into a fortress, clawing out a 4-3 win that felt like a long-overdue exhale for the home crowd. Alexander Wennberg, the night’s premier playmaker with two assists, expertly orchestrated the transition game while Tyler Toffoli and Jacob Trouba provided the necessary muscle to keep the Golden Knights at bay. Vegas managed 27 shots on goal to San Jose's 23, but the Sharks were the ones who actually cashed in when the pressure peaked, proving that sometimes the scoreboard cares less about volume and more about timing.",
+  "new_text": "San Jose found a way to turn the SAP Center into a fortress, clawing out a 4-3 win that felt like a long-overdue exhale for the home crowd. Alexander Wennberg, the night’s premier playmaker with two assists, expertly orchestrated the transition game while Tyler Toffoli and Jacob Trouba provided the necessary muscle to keep the Golden Knights at bay. Vegas managed 28 shots on goal to San Jose's 23, but the Sharks were the ones who actually cashed in when the pressure peaked, proving that sometimes the scoreboard cares less about volume and more about timing."
+ },
+ {
+  "id": "game_recap_nhl_401893009",
+  "old_sha256": "00fa8ae6c12bd05d368a1eac0ef7134a92d212e98dba6a1f0812da3d982211a7",
+  "new_sha256": "b32943c831dd803536f11ef6b743cbb5dc96f4a6d976de6cc4447f987fc708fb",
+  "word_count": 48,
+  "old_text": "Boston defeated New Jersey 4-1 at Prudential Center, moving to an 8-7-1 road record this season. Marat Khusnutdinov tallied 1 goal and 1 assist in this game. The Bruins recorded 16 shots on goal in this game, while the Devils registered 33 shots on goal in this game.",
+  "new_text": "Boston defeated New Jersey 4-1 at Prudential Center, moving to an 8-7-1 road record this season. Marat Khusnutdinov tallied 1 goal and 1 assist in this game. The Bruins recorded 16 shots on goal in this game, while the Devils registered 34 shots on goal in this game."
+ },
+ {
+  "id": "game_recap_nhl_401881724",
+  "old_sha256": "56540af2a9d761bc683e336fd92e432b3386ca9356076af3b67247bef283beae",
+  "new_sha256": "e2cf2e484e639d2b0aa798595d524b06e06779cd8df0660d41f3f7f81072cbf7",
+  "word_count": 24,
+  "old_text": "Juraj Slafkovsky registered 3 points this season to power Montreal past Ottawa 4-2 at Bell Centre, extending the Canadiens' undefeated start to 4-0-0 while the winless Senators absorbed another loss. Slafkovsky tallied 1 goal and 2 assists this season in the victory.",
+  "new_text": "Juraj Slafkovsky registered 3 points to power Montreal past Ottawa 4-2 at Bell Centre. Slafkovsky tallied 1 goal and 2 assists in the victory."
+ },
+ {
+  "id": "game_recap_nhl_401881921",
+  "old_sha256": "fbb2942e7ba33b3c76103d9810b08c650a61329c123908b58f6c01721ed2e949",
+  "new_sha256": "eb6a7b663e3896c4925c6c5909b364d837dc701d87b3835fd6887a808eee0f0e",
+  "word_count": 46,
+  "old_text": "Montreal improved to 3-0-0 this season by edging Ottawa 3-2 at Colisee Videotron during the Kraft Hockeyville exhibition. Sam Montembeault anchored the Canadiens' win tonight, while Samuel Ersson faced the Senators' attack. Ottawa dropped to 0-1-0 this season following the narrow loss broadcast on NHL Net.",
+  "new_text": "Montreal improved to 3-0-0 this season by edging Ottawa 3-2 at Colisee Videotron during the Kraft Hockeyville exhibition. Sam Montembeault anchored the Canadiens' win tonight, while Samuel Ersson faced the Canadiens' attack. Ottawa dropped to 0-0-1 this season following the narrow loss broadcast on NHL Net."
+ },
+ {
+  "id": "game_recap_nhl_401892957",
+  "old_sha256": "9641d46a18e6c89575fcb5d8f27c4595b68dce982b814772074456b50ae92a08",
+  "new_sha256": "e87b12d6a1f55e2a9c04e837fe03a4d258ff425e63a1b719ab2a6724be114e83",
+  "word_count": 53,
+  "old_text": "Erik Karlsson recorded 2 goals and 3 points tonight to lead Pittsburgh to a 5-4 victory over Seattle at PPG Paints Arena. Jordan Eberle matched that production with 2 goals and 3 points tonight for the Kraken. Pittsburgh improved to 9-8-2 at home this season while Seattle fell to 6-7-3 on the road.",
+  "new_text": "Erik Karlsson recorded 2 goals and 3 points tonight to lead Pittsburgh to a 5-4 victory over Seattle at PPG Paints Arena. Jordan Eberle matched that production with 2 goals and 3 points tonight for the Kraken. Pittsburgh improved to 9-8-2 at home this season while Seattle fell to 6-6-4 on the road."
+ }
+]

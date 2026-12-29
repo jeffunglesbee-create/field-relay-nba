@@ -1276,6 +1276,7 @@ async function runPhase6BCompositeBrief(env, date) {
         FROM briefs
         WHERE date >= ? AND date <= ? AND brief_text IS NOT NULL
           AND quality_score IS NOT NULL AND sport IS NOT NULL
+          AND COALESCE(source, '') <> 'client'
         ORDER BY quality_score DESC
     `).bind(since, date).all();
 
@@ -1342,12 +1343,14 @@ async function runPhase6CContradiction(env, date) {
             SELECT b.date, b.brief_text, g.home, g.away
             FROM briefs b JOIN regular_season_games g ON b.game_id = g.id
             WHERE b.date >= ? AND b.date <= ? AND b.brief_text IS NOT NULL
+              AND COALESCE(b.source, '') <> 'client'
             ORDER BY b.date ASC
         `).bind(since, date).all(),
         env.ARCHIVE_DB.prepare(`
             SELECT b.date, b.brief_text, g.home, g.away
             FROM briefs b JOIN postseason_games g ON b.game_id = g.id
             WHERE b.date >= ? AND b.date <= ? AND b.brief_text IS NOT NULL
+              AND COALESCE(b.source, '') <> 'client'
             ORDER BY b.date ASC
         `).bind(since, date).all(),
     ]);
