@@ -2,7 +2,7 @@
 
 ## SESSION CLOSE-OUT — 2026-12-29 (owner: "All picks approved. have this done by 21:00z please") — the approved picks
 
-**HEAD:** `7414f2f8e` → `4a419d2b6` · **Branch:** main
+**HEAD:** `7414f2f8e` → `6f9f87c7f` · **Branch:** main
 
 **Session doc:** outbox/cc-session-2026-12-29-approved-picks.md
 
