@@ -9,7 +9,7 @@ and tested locally, not yet run on a runner. Press it when no deploy is running 
 
 ## SESSION CLOSE-OUT — 2026-12-29 (owner: "When does the next batch of 900 run? Please get this done within the next 3 hours.") — the lineups runner is finished and the hourly lane that keeps it current is built
 
-**HEAD:** `fb86b8f4` → `LANE_SHA` · **Branch:** main
+**HEAD:** `fb86b8f4` → `2cd5cf9b` · **Branch:** main
 
 **Session doc:** outbox/cc-session-2026-12-29-bsd-lineups-lane.md
 
