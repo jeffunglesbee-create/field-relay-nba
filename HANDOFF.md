@@ -1,5 +1,11 @@
 # FIELD Relay — HANDOFF
 
+## 2026-12-29 — the two open write routes take the relay secret; the relay writes golf rows
+
+Built and committed; deploy and the done condition (401 without, 200 with, a scheduled write after the deploy) are recorded in the session doc.
+
+**Session doc:** outbox/cc-session-2026-12-29-write-gate.md
+
 ## 2026-12-29 — the shared secret is rotated and the old value is out of the files on main
 
 Run 52474078796: new value accepted, old value refused. 33 prose copies redacted here, 5 in the app; both allowances are 0.
