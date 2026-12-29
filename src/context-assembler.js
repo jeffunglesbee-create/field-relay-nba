@@ -1818,7 +1818,8 @@ async function buildGioArchiveEditorialContext(env, game) {
 
     try {
         const url = new URL(`https://relay.internal/v2/gio/journalism?sport=${encodeURIComponent(sport)}&date=${encodeURIComponent(date)}&event=${encodeURIComponent(eventId)}`);
-        const resp = await handleV2GioJournalismRoute({ url, env });
+        // forWriter: what this returns goes into a writer's prompt, so no app row is read (src/app-brief.js).
+        const resp = await handleV2GioJournalismRoute({ url, env, forWriter: true });
         if (!resp || resp.status !== 200) return '';
         const doc = await resp.json();
         return formatEditorialPromptPacket(doc);

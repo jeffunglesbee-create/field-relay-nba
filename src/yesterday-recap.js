@@ -69,7 +69,7 @@ export async function enqueueYesterdayRecaps(env, finals, deps) {
             result.candidates++;
             let row;
             try {
-                row = await env.ARCHIVE_DB.prepare('SELECT 1 AS x FROM briefs WHERE id = ?').bind(recapIdFor(gm.league, gm.eventId)).first();
+                row = await env.ARCHIVE_DB.prepare("SELECT 1 AS x FROM briefs WHERE id = ? AND COALESCE(source, '') <> 'client'").bind(recapIdFor(gm.league, gm.eventId)).first();
             } catch (e) {
                 console.error('[RECAP-CATCHUP] the briefs read failed, skipping this game rather than enqueue blind:', e.message);
                 result.errors++;
@@ -125,7 +125,7 @@ export async function recapCandidatesFromArchive(db, day, nowMs = Date.now()) {
                  FROM ${t} g
                  WHERE g.date = ? AND g.sport = ? AND g.finalized_at IS NOT NULL AND g.finalized_at <= ?
                    AND g.home_score IS NOT NULL AND g.away_score IS NOT NULL AND g.espn_event_id IS NOT NULL AND g.espn_event_id <> ''
-                   AND NOT EXISTS (SELECT 1 FROM briefs b WHERE b.id = 'game_recap_' || lower(g.sport) || '_' || g.espn_event_id)`
+                   AND NOT EXISTS (SELECT 1 FROM briefs b WHERE b.id = 'game_recap_' || lower(g.sport) || '_' || g.espn_event_id AND COALESCE(b.source, '') <> 'client')`
             ).bind(day, label, cutoff).all();
             for (const row of r.results) out.push({ league: row.league, home: row.home, away: row.away, homeScore: row.homeScore, awayScore: row.awayScore, eventId: String(row.eventId) });
         }

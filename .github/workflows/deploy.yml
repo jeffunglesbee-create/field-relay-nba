@@ -795,6 +795,13 @@ jobs:
         if: always()
         run: node scripts/check-archive-write-gate.mjs && node scripts/check-archive-write-gate.mjs --mutate
 
+      # scripts/check-brief-write-gate.mjs: without the relay secret POST /archive/brief adds one of the app's briefs and changes
+      # nothing, POST /archive/score-by-id takes the secret, the writers' prompts carry no app row, and the callers send the secret.
+      # Offline, the whole Worker on node:sqlite with a stand-in model; --mutate breaks it thirty-five ways.
+      - name: Stored briefs and scores take the relay secret, app rows stay out of prompts, and the check can fail
+        if: always()
+        run: node scripts/check-brief-write-gate.mjs && node scripts/check-brief-write-gate.mjs --mutate
+
       # scripts/check-request-log-redaction.mjs: the request log for /mcp, /oauth/*, /.well-known/* and /debug/recent-requests
       # keeps no secret header and no token query value. Offline; --mutate breaks it five ways.
       - name: The request log keeps no secret, and the check can fail

@@ -401,7 +401,8 @@ export class BracketDO {
             this.ctx.waitUntil(
                 fetch(`${RELAY_BASE}/archive/brief`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    // The relay secret: without it /archive/brief takes the app's briefs only (src/app-brief.js).
+                    headers: { 'Content-Type': 'application/json', 'X-FIELD-Relay': this.env.RELAY_SHARED_SECRET },
                     body: JSON.stringify({
                         id:            _bdId,
                         brief_type:    'bracket_delta',
