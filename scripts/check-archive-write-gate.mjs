@@ -12,7 +12,7 @@
 import { register } from 'node:module';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { resolve, join, dirname } from 'node:path';
-import { mkdtempSync, cpSync, readFileSync, writeFileSync, rmSync, symlinkSync } from 'node:fs';
+import { mkdtempSync, cpSync, readFileSync, writeFileSync, rmSync, symlinkSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 
@@ -107,7 +107,7 @@ async function cases() {
   // ── every caller in the Worker sends the header ─────────────────────────────
   await row('every POST to the two routes in src/ carries X-FIELD-Relay (9 call sites)', async () => {
     const sites = [];
-    for (const f of ['index.js', 'game-do.js', 'archive-finalize.js', 'yesterday-recap.js', 'golf-archive.js']) {
+    for (const f of readdirSync(SRC).filter(n => n.endsWith('.js')).sort()) {
       const lines = readFileSync(join(SRC, f), 'utf8').split('\n');
       lines.forEach((line, i) => {
         if (!/(fetch|fetchFn|post)\w*\(.*(\/archive\/game|\/journalism\/game-complete)[`'"]/.test(line)) return;

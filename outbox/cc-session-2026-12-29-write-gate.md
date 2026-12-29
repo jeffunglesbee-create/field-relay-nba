@@ -26,3 +26,9 @@ Owner, 2026-12-29, to the six-hour plan: "Yes to all".
 ## After the deploy
 
 (filled in from the runner)
+
+## The check reads all of src/
+
+The caller row read five named files, so a new unguarded write in any other file passed. It now reads every `src/*.js`. Shown first:
+with an unprotected `POST /archive/game` added to a scratch copy's `src/drama-row.js`, the old row passed 24 of 24 and the new one
+fails ("call sites is 10, expected 9"). On the real tree 24 of 24 hold and `--mutate` catches 18 of 18.
