@@ -1,0 +1,12 @@
+{
+  "at": "2026-12-29T07:28:34.661Z",
+  "counts": {
+    "incidents": 1784,
+    "haveLineups": 1774,
+    "refused": 0,
+    "tooFresh": 10,
+    "todo": 0
+  },
+  "givenUp": {},
+  "note": "no SETTLED match was left to ask when this was written; matches inside their settle hour (counts.tooFresh) were not counted, and the schedule keeps running, so a run takes them when they settle"
+}
