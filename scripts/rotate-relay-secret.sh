@@ -90,10 +90,11 @@ rollback() {
   done
   if [ "$bad" = 0 ]; then echo "ROLLBACK complete: every place holds the old value again"
   else
-    echo "ROLLBACK INCOMPLETE: the places above that failed to restore differ from the rest."
+    echo "ROLLBACK INCOMPLETE: the places above that failed to restore may differ from the rest."
     echo "To make them all match this repo's RELAY_SHARED_SECRET, run 'Sync secret to Worker' with secret_name"
     echo "RELAY_SHARED_SECRET for field-relay-nba and for field-claude-proxy, then run"
     echo "'Distribute RELAY_SHARED_SECRET to the sibling repos'."
+    echo "'Distribute' writes through the Courier, so if a repo write is what failed, fix the Courier first."
   fi
   exit 1
 }
