@@ -1,0 +1,35 @@
+{
+  "mode": "apply",
+  "at": "2026-12-29T12:58:25.716Z",
+  "plan_file": "outbox/column-corrections-2026-12-29.json",
+  "planned": 423,
+  "before": {
+    "briefs.date": {
+      "pending": 408
+    },
+    "briefs.brief_type": {
+      "pending": 9
+    },
+    "regular_season_games.bsd_event_id": {
+      "pending": 6
+    }
+  },
+  "refused_before_writing": false,
+  "blocked_rows": [],
+  "id_collisions": [],
+  "updates_sent": 423,
+  "rows_changed": 423,
+  "after": {
+    "briefs.date": {
+      "done": 408
+    },
+    "briefs.brief_type": {
+      "done": 9
+    },
+    "regular_season_games.bsd_event_id": {
+      "done": 6
+    }
+  },
+  "write_errors": [],
+  "not_as_planned": []
+}
