@@ -31,4 +31,4 @@ Effects: 27 NHL games will show two recap rows on one day (two writers, both alr
 ## Not changed
 
 Copies of the same NFL recaps held under other brief types, and night-time columns found to have the same faults.
-Result of the apply run: see the `-apply-result.json` files beside each plan.
+Not applied yet: the apply runs after the relay deploy, and its result files (`-apply-result.json`) will land beside each plan.

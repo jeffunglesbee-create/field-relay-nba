@@ -1,8 +1,9 @@
 # FIELD Relay — HANDOFF
 
-## 2026-12-29 — stored recap corrections: 114 texts and 423 dates, types and match ids, each with a saved copy
+## 2026-12-29 — stored recap corrections: planned and approved, saved copies made, NOT YET APPLIED
 
-Result files beside each plan record the apply run. 500 non-NHL previews filed a day late are listed and not changed.
+114 texts and 423 dates, types and match ids. The apply runs after the relay deploy. 500 non-NHL previews filed a day late are listed
+and are not part of it.
 
 **Session doc:** outbox/cc-session-2026-12-29-stored-text.md
 
