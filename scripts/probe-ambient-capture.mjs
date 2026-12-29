@@ -19,6 +19,7 @@
 import { spawn } from 'node:child_process';
 import { createWriteStream, writeFileSync, mkdirSync } from 'node:fs';
 import readline from 'node:readline';
+import { scrubTailEvent } from './tail-scrub.mjs';
 
 const RELAY = process.env.RELAY_BASE || 'https://field-relay-nba.jeffunglesbee.workers.dev';
 const arg = (k, d) => process.argv.find(a => a.startsWith(`--${k}=`))?.split('=')[1] ?? d;
@@ -70,7 +71,7 @@ if (process.env.CLOUDFLARE_API_TOKEN) {
     tally.kept++;
     const o = ev.outcome ?? 'none';
     inc(tally.outcomes, o);
-    tailOut.write(flat + '\n');
+    tailOut.write(JSON.stringify(scrubTailEvent(ev)) + '\n');
   });
   tail.stderr.on('data', d => { const s = String(d); if (/error|fail/i.test(s)) say(`  tail stderr: ${s.trim().slice(0, 300)}`); });
 } else {
