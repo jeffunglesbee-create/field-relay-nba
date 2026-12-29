@@ -362,3 +362,16 @@ The pick was "delete after saving a copy". Order followed: copy, push, log, dele
   twin to exist with the same date and score.
 - Deleted 76 from `regular_season_games`. Read back: 0 of the 76 left, 76 of 76 twins present; `/archive/date/2026-12-21` lists no extra row.
 - Left as they are: the two `odds_history` rows that name a removed id (re-pointing them was not asked for).
+
+## Done 2026-12-29: the MLS copies are deleted, and the seed that re-added them is fixed (owner: "Yes, fix the seed and remove the copies")
+
+- **Why they came back:** the app repo's weekly MLS seed dated matches by the UTC day. Its 12-21 run re-inserted 138 of the 181 rows
+  deleted on 12-19. Fixed in jubilant-bassoon `da916899` (Eastern day, upcoming matches only, no schedule).
+- **Removed:** 376 MLS rows without a score, each a copy of a scored row (280 matches). Copy first:
+  `outbox/mls-seed-copies-removed-2026-12-29.json` (`59afafb2f`). 9 scored rows got the opening odds only their copy held; 27
+  `odds_history` rows moved; 376 `change_log` rows (`new_value` = the scored row); 376 deleted; read back through the public routes.
+- **Holds this closes:** the 21 `odds_history` holds (all 21 removed; 15 of their history rows moved, 6 left where they are) and the 4
+  rows held as untestable (all matched to a scored row).
+- **Not touched:** the 29 `postseason_games` holds; 5 playoff rows with no score that ESPN has no page for
+  (`MLS_2026-12-02_e401933716`, `717`, `718`, `720`, `736`).
+- Record: `outbox/cc-session-2026-12-29-approved-picks.md`, "MLS copies removed".
