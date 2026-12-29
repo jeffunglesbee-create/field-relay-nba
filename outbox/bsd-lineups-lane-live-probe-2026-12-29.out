@@ -1,0 +1,17 @@
+listed 7527 keys in 10 pages (every page followed to truncated=false)
+  bundesliga   incidents  125  lineups  125  100.0%
+  conference   incidents   36  lineups   36  100.0%
+  eflchamp     incidents  276  lineups  276  100.0%
+  eflcup       incidents    4  lineups    4  100.0%
+  epl          incidents  169  lineups  169  100.0%
+  europa       incidents  180  lineups  180  100.0%
+  laliga       incidents  172  lineups  172  100.0%
+  ligue1       incidents  126  lineups  126  100.0%
+  mls          incidents  316  lineups  316  100.0%
+  seriea       incidents  160  lineups  160  100.0%
+  ucl          incidents  171  lineups  171  100.0%
+  wc26         incidents   49  lineups   49  100.0%
+checked 12 of 12 prefixes holding incidents.json; 0 below 95%
+matches with incidents.json and no lineups.json: 0 of 1784 (0 older than 2 hours)
+lineups.json written after 2026-12-29T11:04:57Z: 10 of 1784  e.g. bundesliga/213731@11:30:12 bundesliga/213734@11:30:10 epl/209621@11:30:11 laliga/213622@11:30:09 laliga/213628@11:30:12
+RESULT PASS: coverage held on 12 prefixes; written-since-deploy 10; missing-and-old 0
