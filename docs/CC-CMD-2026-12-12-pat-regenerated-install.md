@@ -73,3 +73,11 @@ gh api -X POST repos/jeffunglesbee-create/field-relay-nba/actions/workflows/pat-
 ## Blocked by / unblocked when
 
 Blocked by task 1. Unblocked when the owner says the secret is installed; tasks 2 and 3 are runner actions and run at once. Task 4 is built and dispatched (option (ii)); its write proof waits on the owner's go for one sibling same-value Courier sync.
+
+## 2026-12-29 — a source file was being read as binary (found by review, fixed)
+
+`src/index.js` holds two NUL bytes, so `isBinary` was true for it and it lost the passes of task 6b (KEY=V, URL credential, trailing
+punctuation). Quoted literals and bare tokens were still found. A name that says source, config or document now gets every pass whatever
+bytes it holds (`TEXT_NAME`). One self-test row, red before the change; one more mutant; 24 of 24 caught. No new hit in the tree.
+jubilant-bassoon's copy of the checker was not changed: none of its source files holds a NUL byte.
+

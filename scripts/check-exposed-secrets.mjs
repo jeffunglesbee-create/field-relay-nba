@@ -63,6 +63,9 @@ const NON_TOKEN = /[^A-Za-z0-9_-]/;
 /** A file whose text holds a NUL byte is binary (a PNG decoded as UTF-8 has them; source, JSON, markdown and logs do not). */
 export const isBinary = text => text.includes('\0');
 
+/** A name that says source, config or document is read as text whatever bytes it holds: one stray NUL byte in src/index.js had it skipped. */
+export const TEXT_NAME = /\.(?:m?js|cjs|ts|tsx|json|jsonc|md|ya?ml|sh|py|toml|html|css|sql|txt|log)$/i;
+
 /**
  * Every candidate literal in a file, hashed.
  *
@@ -265,6 +268,9 @@ if (SELF_TEST) {
   check('end to end: a binary file with a bare V still fails the scan (exit 1): no coverage lost on binary', scan('c.bin', `\0\0 ${probe} \0\0`).status === 1, 'binary content is no longer scanned');
   check('end to end: a binary file with KEY=V is read by the original passes only (exit 0): the contract that keeps the scan fast', scan('d.bin', `\0KEY=${probe}\0`).status === 0, 'binary content now gets the new passes (the scan of a tree with 1.3 GB of PNG more than doubles)');
   check('end to end: a clean text file passes the scan (exit 0)', scan('e.txt', 'const K = process.env.X;\n').status === 0, 'a false positive');
+  // src/index.js holds two NUL bytes, so it was read as binary and lost every pass above for KEY=V and URL forms (found 2026-12-29).
+  check('end to end: a source file holding a NUL byte still gets every pass (KEY=V fails, exit 1)',
+    scan('f.js', `const sep = '\0';\nKEY=${probe}\n`).status === 1, 'one NUL byte hides a source file from the extra passes');
 
   // --list (docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md, task 0): the same enumeration, read without lowering a budget to force a
   // failure. It is a report, so it exits 0 whatever it finds, and it prints names, files and counts, never a line's text.
@@ -322,7 +328,7 @@ for (const f of files('.')) {
   // A guard that can silently fail to guard is worse than no guard. Bounding
   // every regex to one line makes consumption unable to cross a line boundary.
   const lines = text.split(/\r?\n/);
-  const extra = !isBinary(text);
+  const extra = TEXT_NAME.test(f) || !isBinary(text);
   const perLine = lines.map(l => digestsIn(l, 0, extra));
   for (const e of entries) {
     const n = perLine.filter(d => d.has(e.sha)).length;
