@@ -1109,6 +1109,15 @@ jobs:
         if: always()
         run: node scripts/check-gio-editorial-wiring.mjs && node scripts/check-gio-editorial-wiring.mjs --mutate
 
+      # field-relay-nba docs/CC-CMD-2026-06-24-layer-2d-score.md, "DESIGN CHANGE 2026-12-29" (owner, 2026-12-29: "Build option 2. Design change approved"):
+      # scripts/check-score-claims.mjs holds layer 2d-score's reading of a hyphenated pair as a claim about THIS game's final score only: three digits, the original
+      # "2-3 result" case, the game's own score in both orders, one example for every named non-final shape (records, quarter scores, series, shootouts, aggregates,
+      # leads, stat lines, dates), the lookalikes that stay claims, real stored sentences, the chain driven by a stub proxy (the retry, then the cut of a sentence that still claims a wrong final), and every table entry pinned; --mutate breaks it once for every rule it holds and each
+      # break must turn the row it targets red by its own assertion. It runs in about four minutes (165 mutants, four at a time). if: always() is required here (rule D1 of scripts/check-doc-checks-always-run.py).
+      - name: Layer 2d-score flags a pair only when it claims this game's final score, and the check can fail
+        if: always()
+        run: node scripts/check-score-claims.mjs && node scripts/check-score-claims.mjs --mutate
+
 
       # scripts/check-rss-proxy.mjs: /rss-proxy threw on every request from 2026-05-30 to 2026-12-23 (a `corsHeaders` nothing
       # declared) and no check called the route. It runs the whole Worker offline with a stubbed upstream; --mutate breaks the

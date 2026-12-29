@@ -1,0 +1,21 @@
+checked 5602 of 6689 post-game briefs; 1087 not joined to a final score were NOT measured (game_live excluded; corpus.jsonl)
+BEFORE (old rule re-run on stored text): 2583 briefs (46.1%)   AFTER (final-score claims only): 11 briefs (0.20%)
+own pairs read as a final-score claim: 4710 of 5108 (92.2%)   [recall proxy, see header]
+  own pairs not read as a claim, by reason: {"lead/run-after":33,"no result word":131,"penalties/aggregate":10,"record-to":2,"record-after":8,"three-part":156,"running":25,"series":4,"record-after-weak":1,"period":10,"statline":16,"comparison":1,"record-before":1}
+non-own pairs flagged: 11 of 6359
+the cut would act on 11 of 5602 briefs (0.20%), removing 11 of 16931 sentences (0.065%); refused (nothing would be left): 0; briefs still holding a wrong final after the cut: 0 (must be 0)
+  non-own pairs kept out, by shape:         {"lead/run-after":82,"record-before":536,"no result word":443,"record-after":537,"series":41,"record-after-weak":980,"comparison":11,"team-record":307,"parenthesised":142,"three-part":2621,"season-after":21,"period":168,"record-to":58,"penalties/aggregate":73,"running":39,"deficit":4,"statline":285}
+by sport (briefs the rule fires on, before -> after, of all briefs):
+  MLB 512->1 of 1262   CFB 479->1 of 619   NHL 75->5 of 493   NBA 123->3 of 453   MLS 212->0 of 312   NFL 167->0 of 226   FIFA WORLD CUP 47->1 of 222   WNBA 161->0 of 203   EPL 108->0 of 180   LA LIGA 114->0 of 171   UEFA CHAMPIONS LEAGUE 34->0 of 162   SERIE A 106->0 of 160   UEFA EUROPA LEAGUE 37->0 of 138   LIGUE 1 89->0 of 128   BUNDESLIGA 80->0 of 127   UEFA EUROPA CONFERENCE LEAGUE 30->0 of 112   EFL TROPHY 33->0 of 105   EFL CUP 12->0 of 82   AFL 0->0 of 81   EFL CHAMPIONSHIP 49->0 of 76   EFL LEAGUE ONE 36->0 of 65   EFL LEAGUE TWO 38->0 of 62   FA CUP 4->0 of 60
+every non-own pair still flagged (11); the reading beside each is mine, from the sentence:
+  [NHL brief final 4-2] 3-0 <shutout> :: Carolina’s 3-0 shutout tonight ends a two-decade wait for the Stanley
+  [NHL brief final 3-5] 3-0 <shutout> :: Carolina’s 16-3 playoff record culminated in a 3-0 shutout win on June 10, 2026, securing the franchise’s
+  [NHL brief final 5-4] 3-0 <shutout> :: Carolina’s 3-0 road shutout in Game 6 on 2026-06-07 finally brings th
+  [NBA brief final 104-105] 107-106 <comeback> :: New York’s 107-106 comeback in Game 4—the largest in Finals history after
+  [NHL brief final 4-3] 3-0 <shutout> :: Carolina’s 16-3 record this postseason culminated in a 3-0 shutout tonight to secure their first Stanley Cup sinc
+  [NBA brief final 95-105] 107-106 <win> ::  comeback, where they erased a 29-point deficit to win 107-106.
+  [NHL brief final 4-5] 3-0 <shutout> :: A 3-0 road shutout tonight ended the postseason with a 16-3 
+  [CFB recap final 34-17] 17-17 <defeating> :: roved to 3-5 this season by defeating Sacramento State 17-17 at Scheumann Stadium.
+  [NBA recap final 121-113] 116-110 <finish> :: Ausar Thompson grabbed 11 rebounds tonight during this 116-110 finish, which featured 3 shots blocked tonight.
+  [MLB recap final 6-7] 15-1 <loss> :: edged the Braves 7-6 at Truist Park, rebounding from a 15-1 loss Tuesday where Chris Sale limited them to one run.
+  [FIFA World Cup recap final 3-2] 1-1 <draw> :: Cape Verde holds Argentina to a 1-1 draw at Hard Rock Stadium with 5 minutes remaining in 

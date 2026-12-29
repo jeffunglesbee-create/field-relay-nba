@@ -1,0 +1,17 @@
+P3 listed 7433 keys in 10 pages (every page followed to truncated=false)
+P2 per prefix (incidents.json, lineups.json held, share):
+   bundesliga     125   123 98.4%
+   conference      36    36 100.0%
+   eflchamp       276   276 100.0%
+   eflcup           4     4 100.0%
+   epl            169   168 99.4%
+   europa         180   180 100.0%
+   laliga         172   170 98.8%
+   ligue1         126   123 97.6%
+   mls            316   316 100.0%
+   seriea         160   158 98.8%
+   ucl            171   171 100.0%
+   wc26            49    49 100.0%
+P2 checked 12 of 12 prefixes holding incidents.json; 0 below 95%
+P1 window 2026-12-29T07:13:00.000Z .. 2026-12-29T07:29:59.000Z: 775 of 1774 lineups.json keys written in it; non-lineups keys with an uploaded time in it: 0 of 5659
+RESULT PASS: P1 held, P2 held, P3 held

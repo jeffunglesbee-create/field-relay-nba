@@ -74,3 +74,9 @@ After the Voice-line sweep passed 194 of 194, `git merge origin/main` brought in
 - Scoring input for the second backfill: `docs/CC-CMD-2026-12-28-backfill-route-dim11-fact.md` (needs an era; the owner's or the finality-dimension session's).
 - The registry `sports` keys against the archive's labels (La Liga, Serie A, Ligue 1, the European cups, the EFL and the FA Cup get no `soccer_xg`, no ESPN summary at the backfills): added to the editorial CC-CMD as finding 2.
 - A packet "smaller share of the shots" beside a module line "State no shot count" (2 of 12 packets): the same finding, latent until that mapping changes.
+
+## 2026-12-29, layer 2d-score reads three digits and only final-score claims (owner: "Build option 2. Design change approved")
+
+The finding filed after the real backfill (three-digit scores invisible to layer 2d-score) was put to the owner as three options; option 2 was chosen, and the owner then ordered the bare-zero side read ("We want correct scores however it gets done") and a sentence that still has a wrong final after the retry dealt with ("Re: re-write sentence with wrong score. We want correct scores; however it gets done"). The design, its premises with the command that tested each, the measurements, both offline reviews and what was not fixed are in `docs/CC-CMD-2026-06-24-layer-2d-score.md`, section "DESIGN CHANGE 2026-12-29, as built", and this work's own session doc is `outbox/cc-session-2026-12-29-score-layer.md`. Not repeated here.
+
+Of what this record said on 2026-12-29 before the second review: the bare-zero filter is no longer an open decision (the owner ordered it read), the rule has 17 named shapes (it said 16), and the check has 15 rows and 165 mutants (it said 11 and 45).

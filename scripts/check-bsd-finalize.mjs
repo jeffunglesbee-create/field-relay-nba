@@ -70,8 +70,30 @@ function bsd(events) {
   return { asked, fetchImpl };
 }
 
+/** BSD's lineups route: `events[id]` is { raw } (a 200 with that text), { status } (an answer with that status) or 'throw' (a network error). */
+function bsdLineups(events) {
+  const asked = [];
+  const fetchImpl = async (url) => {
+    asked.push(String(url));
+    const m = /\/events\/(\d+)\/lineups\/$/.exec(String(url));
+    const ev = m && events[m[1]];
+    if (ev === 'throw') throw new Error('network');
+    if (!ev) return new Response('{}', { status: 404 });
+    if (ev.status) return new Response('{}', { status: ev.status });
+    return new Response(ev.raw, { status: 200 });
+  };
+  return { asked, fetchImpl };
+}
+// a real confirmed sheet (EPL 209696, 2026-12-27) and a real predicted one (outbox/fixture-bsd-lineups-captures-2026-10-11.json)
+const REAL = JSON.parse(readFileSync(new URL('../outbox/fixture-bsd-epl-209696-2026-12-27.json', import.meta.url), 'utf8')).lineups;
+const PREDICTED = JSON.parse(readFileSync(new URL('../outbox/fixture-bsd-lineups-captures-2026-10-11.json', import.meta.url), 'utf8')).predicted;
+const sheet = (id, patch = {}) => ({ ...REAL, event_id: Number(id), ...patch });
+/** BSD's text as it arrives: indented, CRLF, one non-ASCII name. A store that re-serialises it would not hold these bytes. */
+const asText = (obj) => `${JSON.stringify(obj, null, 1).replace(/\n/g, '\r\n')}\r\nAlavés`.replace(/\r\nAlavés$/, '\r\n');
+const withName = (obj) => ({ ...obj, lineups: { ...obj.lineups, home: { ...obj.lineups.home, team_name: 'Alavés' } } });
+
 async function cases() {
-  const { finalizeBsdCaptures, isFullTime } = await import(pathToFileURL(join(SRC, 'bsd-finalize.js')).href);
+  const { finalizeBsdCaptures, isFullTime, captureLineups, LANE_LEDGER_KEY } = await import(pathToFileURL(join(SRC, 'bsd-finalize.js')).href);
   console.error = () => {}; console.warn = () => {};
   const log = console.log;
   const results = [];
@@ -184,11 +206,152 @@ async function cases() {
     expect('half-hour', await fire('30 * * * *'), 'true');
     expect('five-minute', await fire('*/5 * * * *'), 'not final');
   });
+
+  // ── the lineups lane ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  const final = (b, id, hoursAgo = 3, prefix = 'epl') => b.seed(`bsd/${prefix}/${id}/incidents.json`, fullTime, hoursAgo, { final: 'true' });
+  const lane = (b, p, more = {}) => captureLineups({ bucket: b, token: 't', fetchImpl: p.fetchImpl, now: NOW, ...more });
+  const idsAsked = (p) => p.asked.map((u) => /events\/(\d+)\//.exec(u)[1]);
+  const ledgerOf = (b) => b.body(LANE_LEDGER_KEY);
+
+  await row('the lane stores BSD\'s sheet byte for byte, with the capture facts beside it, and touches nothing else', async () => {
+    const b = bucket(); final(b, '1'); const text = asText(withName(sheet('1'))); const p = bsdLineups({ 1: { raw: text } });
+    const answer = await lane(b, p);
+    expect('answer', [answer.asked, answer.written, answer.refused, answer.error], [1, 1, 0, null]);
+    expect('bytes', b.held.get('bsd/epl/1/lineups.json').text, text);
+    expect('meta', b.meta('bsd/epl/1/lineups.json'), { type: 'lineups', captured: new Date(NOW).toISOString(), lineup_status: 'confirmed', bsd_updated_at: '2026-12-27T15:55:12Z', source: 'finalize' });
+    expect('writes', b.puts, ['bsd/epl/1/lineups.json']);
+    expect('asked', p.asked, ['https://sports.bzzoiro.com/api/v2/events/1/lineups/']);
+  });
+  await row('the lane\'s tries are kept outside bsd/, so no match\'s keys change when one is recorded', async () => {
+    expect('key', LANE_LEDGER_KEY.startsWith('bsd/'), false);
+  });
+  await row('a match not yet final, one that has its lineup, and one inside its settle hour are not asked', async () => {
+    const b = bucket(); match(b, '1', 3); final(b, '2'); b.seed('bsd/epl/2/lineups.json', sheet('2'), 3); final(b, '3', 0.5); const p = bsdLineups({ 1: { raw: asText(sheet('1')) }, 2: { raw: asText(sheet('2')) }, 3: { raw: asText(sheet('3')) } });
+    const answer = await lane(b, p);
+    expect('asked', p.asked, []);
+    expect('partition', [answer.finalMatches, answer.haveLineups, answer.tooFresh, answer.todo], [2, 1, 1, 0]);
+  });
+  await row('oldest first, and perRun matches and no more', async () => {
+    const b = bucket(); final(b, '1', 30); final(b, '2', 3); final(b, '3', 10); final(b, '4', 50);
+    const p = bsdLineups({ 1: { raw: asText(sheet('1')) }, 2: { raw: asText(sheet('2')) }, 3: { raw: asText(sheet('3')) }, 4: { raw: asText(sheet('4')) } });
+    const answer = await lane(b, p, { perRun: 2 });
+    expect('order', idsAsked(p), ['4', '1']);
+    expect('answer', [answer.todo, answer.asked, answer.written], [4, 2, 2]);
+  });
+  await row('a predicted sheet is refused and counted, and nothing is stored', async () => {
+    const b = bucket(); final(b, '1'); const p = bsdLineups({ 1: { raw: JSON.stringify({ ...PREDICTED, event_id: 1 }) } });
+    const answer = await lane(b, p);
+    expect('answer', [answer.written, answer.refused], [0, 1]);
+    expect('stored', b.held.has('bsd/epl/1/lineups.json'), false);
+    expect('ledger', [ledgerOf(b)['epl/1'].tries, ledgerOf(b)['epl/1'].reason.startsWith('not_confirmed')], [1, true]);
+    expect('incidents untouched', b.puts.includes('bsd/epl/1/incidents.json'), false);
+  });
+  await row('a sheet about another event, and one with a thin side, are refused', async () => {
+    const thin = sheet('2'); thin.lineups = { ...thin.lineups, home: { ...thin.lineups.home, players: thin.lineups.home.players.slice(0, 10) } };
+    const b = bucket(); final(b, '1'); final(b, '2'); const p = bsdLineups({ 1: { raw: JSON.stringify(sheet('999')) }, 2: { raw: JSON.stringify(thin) } });
+    await lane(b, p);
+    expect('reasons', [ledgerOf(b)['epl/1'].reason, ledgerOf(b)['epl/2'].reason], ['event_mismatch', 'thin:home:10']);
+    expect('stored', [b.held.has('bsd/epl/1/lineups.json'), b.held.has('bsd/epl/2/lineups.json')], [false, false]);
+  });
+  await row('a 404 is a refusal with its status as the reason', async () => {
+    const b = bucket(); final(b, '1'); await lane(b, bsdLineups({ 1: { status: 404 } }));
+    expect('entry', [ledgerOf(b)['epl/1'].tries, ledgerOf(b)['epl/1'].reason], [1, 'http_404']);
+  });
+  await row('a match refused six hours ago waits, and is asked again after', async () => {
+    const b = bucket(); final(b, '1', 100); const p = bsdLineups({ 1: { raw: JSON.stringify(PREDICTED) } });
+    await lane(b, p);
+    const soon = await lane(b, p, { now: NOW + 5 * HOUR });
+    expect('waiting', [soon.waiting, soon.asked, p.asked.length], [1, 0, 1]);
+    const later = await lane(b, p, { now: NOW + 7 * HOUR });
+    expect('asked again', [later.asked, p.asked.length, ledgerOf(b)['epl/1'].tries], [1, 2, 2]);
+  });
+  await row('three refusals and the match is left alone', async () => {
+    const b = bucket(); final(b, '1', 100); const p = bsdLineups({ 1: { raw: JSON.stringify(PREDICTED) } });
+    for (const h of [0, 7, 14]) await lane(b, p, { now: NOW + h * HOUR });
+    expect('tries', ledgerOf(b)['epl/1'].tries, 3);
+    const after = await lane(b, p, { now: NOW + 30 * HOUR });
+    expect('left alone', [after.givenUp, after.asked, p.asked.length], [1, 0, 3]);
+  });
+  await row('an accepted sheet clears the match\'s earlier refusals', async () => {
+    const b = bucket(); final(b, '1', 100); const events = { 1: { raw: JSON.stringify(PREDICTED) } }; const p = bsdLineups(events);
+    await lane(b, p);
+    events[1] = { raw: asText(sheet('1')) };
+    const answer = await lane(b, p, { now: NOW + 7 * HOUR });
+    expect('answer', [answer.written, answer.refused], [1, 0]);
+    expect('ledger', ledgerOf(b)['epl/1'], undefined);
+  });
+  await row('a 401, 402, 403 or 429 ends the pass after one ask, and nothing is recorded', async () => {
+    for (const status of [401, 402, 403, 429]) {
+      const b = bucket(); final(b, '1', 30); final(b, '2', 3); const p = bsdLineups({ 1: { status }, 2: { raw: asText(sheet('2')) } });
+      const answer = await lane(b, p);
+      expect(`${status}`, [answer.stopped, answer.asked, answer.written, b.held.has(LANE_LEDGER_KEY)], [status, 1, 0, false]);
+    }
+  });
+  await row('a server error is not a try: the match is held back six hours and keeps its count', async () => {
+    const b = bucket(); final(b, '1', 100); const events = { 1: { status: 502 } }; const p = bsdLineups(events);
+    const answer = await lane(b, p);
+    expect('answer', [answer.transient, answer.refused], [1, 0]);
+    expect('entry', [ledgerOf(b)['epl/1'].tries, ledgerOf(b)['epl/1'].reason], [0, 'transient']);
+    const soon = await lane(b, p, { now: NOW + 3 * HOUR });
+    expect('held back', [soon.waiting, soon.asked], [1, 0]);
+  });
+  await row('a thrown request is BSD not answering, not a refusal', async () => {
+    const b = bucket(); final(b, '1'); const answer = await lane(b, bsdLineups({ 1: 'throw' }));
+    expect('answer', [answer.transient, answer.refused, answer.error], [1, 0, null]);
+  });
+  await row('three unanswered asks in a row end the pass and record nothing about them', async () => {
+    const b = bucket(); for (const id of ['1', '2', '3', '4', '5']) final(b, id, 30 - Number(id));
+    const p = bsdLineups({ 1: { status: 503 }, 2: { status: 503 }, 3: { status: 503 }, 4: { raw: asText(sheet('4')) }, 5: { raw: asText(sheet('5')) } });
+    const answer = await lane(b, p);
+    expect('answer', [answer.asked, answer.transient, answer.written, b.held.has(LANE_LEDGER_KEY)], [3, 3, 0, false]);
+  });
+  await row('an answer in between ends the streak: the unanswered ones before it are held back', async () => {
+    const b = bucket(); for (const id of ['1', '2', '3', '4']) final(b, id, 30 - Number(id));
+    const p = bsdLineups({ 1: { status: 503 }, 2: { status: 503 }, 3: { raw: asText(sheet('3')) }, 4: { status: 503 } });
+    const answer = await lane(b, p);
+    expect('answer', [answer.asked, answer.written, answer.transient], [4, 1, 3]);
+    expect('held back', Object.keys(ledgerOf(b)).sort(), ['epl/1', 'epl/2', 'epl/4']);
+  });
+  await row('a ledger that does not parse stops the pass and is left as it was', async () => {
+    const b = bucket(); final(b, '1'); b.held.set(LANE_LEDGER_KEY, { text: '{not json', uploaded: new Date(NOW), customMetadata: {} });
+    const p = bsdLineups({ 1: { raw: asText(sheet('1')) } });
+    const answer = await lane(b, p);
+    expect('answer', [answer.ledger, answer.asked, b.puts.length, b.held.get(LANE_LEDGER_KEY).text, answer.error], ['corrupt', 0, 0, '{not json', null]);
+  });
+  await row('the store is read to its last page (three keys a page here)', async () => {
+    const b = bucket(); for (let i = 1; i <= 7; i++) final(b, String(i), 3 + i); b.seed('bsd/epl/9/lineups.json', sheet('9'), 3);
+    const p = bsdLineups(Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((i) => [i, { raw: asText(sheet(String(i))) }])));
+    const answer = await lane(b, p, { perRun: 20 });
+    expect('answer', [answer.finalMatches, answer.todo, answer.written, answer.haveLineups], [7, 7, 7, 0]);
+  });
+  await row('a failed write is named in the answer and the pass does not throw', async () => {
+    const b = bucket(); final(b, '1'); const real = b.put; b.put = async (k, ...r) => { if (k.endsWith('/lineups.json')) throw new Error('R2 down'); return real(k, ...r); };
+    const answer = await lane(b, bsdLineups({ 1: { raw: asText(sheet('1')) } }));
+    expect('answer', [answer.written, answer.error], [0, 'R2 down']);
+  });
+  await row('the Worker runs the lane on the half-hour cron and not on the five-minute one', async () => {
+    const worker = (await import(pathToFileURL(join(SRC, 'index.js')).href)).default;
+    const fire = async (cron) => {
+      const b = bucket(Date.now()); final(b, '1', 0);
+      for (const o of b.held.values()) o.uploaded = new Date(Date.now() - 3 * HOUR);
+      const p = bsdLineups({ 1: { raw: asText(sheet('1')) } });
+      globalThis.fetch = p.fetchImpl;
+      console.log = () => {};
+      const waiting = [];
+      await worker.scheduled({ cron, scheduledTime: Date.now() }, { FIELD_DATA: b, BSD_API_TOKEN: 't' }, { waitUntil: (w) => waiting.push(w) });
+      await Promise.allSettled(waiting);
+      console.log = log;
+      return b.held.has('bsd/epl/1/lineups.json');
+    };
+    expect('half-hour', await fire('30 * * * *'), true);
+    expect('five-minute', await fire('*/5 * * * *'), false);
+  });
   return results;
 }
 
 // Each break is one change; the anchor must be found exactly once or the mutation proves nothing.
 const F = 'bsd-finalize.js';
+const L = 'bsd-lineups.js';
 const BREAKS = [
   ['the half-time marker counts as full time', F, "i.text === 'FT'", "(i.text === 'FT' || i.text === 'HT')"],
   ['a copy is taken up while the match may still be on', F, '(tries ? RETRY_MS : SETTLE_MS)', '(tries ? RETRY_MS : 0)'],
@@ -200,8 +363,33 @@ const BREAKS = [
   ['a rate limit does not stop the pass', F, '[401, 402, 403, 429].includes(r.status)', '[401].includes(r.status)'],
   ['oldest first', F, '|| b.uploaded - a.uploaded', '|| a.uploaded - b.uploaded'],
   ['the cap on asks is gone', F, ' || tries >= MAX_TRIES', ''],
-  ['only the first page of the store is read', F, 'cursor = page.truncated ? page.cursor : undefined;', 'cursor = undefined;'],
+  ['only the first page of the store is read', F, 'cursor = page.truncated ? page.cursor : undefined;\n    } while (cursor);\n    // never asked first', 'cursor = undefined;\n    } while (cursor);\n    // never asked first'],
   ['the cron never calls it', 'index.js', 'ctx.waitUntil(finalizeBsdCaptures({', 'if (false) ctx.waitUntil(finalizeBsdCaptures({'],
+  // the lineups lane (the rules it shares with the runner are broken one by one by scripts/mutate-backfill-bsd-lineups.mjs; these break the lane's own wiring and the shared rules as the Worker uses them)
+  ['the cron never calls the lane', 'index.js', 'ctx.waitUntil(captureLineups({', 'if (false) ctx.waitUntil(captureLineups({'],
+  ['the lane stores a predicted sheet', L, "body.lineup_status !== 'confirmed'", 'false'],
+  ['the lane stores a sheet about another event', L, 'if (String(body.event_id) !== String(id)) return', 'if (false) return'],
+  ['the lane stores a thin side', L, 'players.length < MIN_STARTERS', 'false'],
+  ['the lane asks a match that has its lineup', L, 'if (held.has(lineupsKey(k.prefix, k.id))) { counts.haveLineups++; continue; }', ''],
+  ['the lane asks a match inside its settle hour', L, 'now - at < settleMs', 'false'],
+  ['the lane asks newest first', L, 'a.uploaded - b.uploaded || (a.key', 'b.uploaded - a.uploaded || (a.key'],
+  ['the lane never gives a match up', L, 'if (e && e.tries >= maxTries) { counts.refused++; continue; }', ''],
+  ['the lane asks a match that is not final', F, "(o.customMetadata || {}).final === 'true'", 'true'],
+  ['the lane has no cap on asks', F, 'eligible.slice(0, perRun)', 'eligible'],
+  ['the lane has no retry gate', F, 'return !e || !(now - Date.parse(e.last) < LANE_RETRY_MS);', 'return true;'],
+  ['a refusal is not counted', F, 'next[key] = addTry(next[key], verdict.reason, at);', ''],
+  ['a server error is counted as a try', F, "tries: prev && Number.isInteger(prev.tries) ? prev.tries : 0, first:", "tries: (prev && Number.isInteger(prev.tries) ? prev.tries : 0) + 1, first:"],
+  ['a run of unanswered asks does not end the pass', F, 'if (streak >= LANE_TRANSIENT_STREAK) break;', ''],
+  ['a run of unanswered asks is recorded', F, 'streak >= LANE_TRANSIENT_STREAK ? heldBack.slice(0, heldBack.length - streak) : heldBack', 'heldBack'],
+  ['a rate limit does not end the lane', F, "if (kind === 'stop') { done.stopped = r.status; break; }", ''],
+  ['a thrown request is read as a refusal', F, "const kind = r ? classifyStatus(r.status) : 'transient';", "const kind = r ? classifyStatus(r.status) : 'terminal';"],
+  ['a 4xx is named by something else', F, 'reason: `http_${r.status}`', "reason: 'refused'"],
+  ['the stored sheet is BSD\'s text read and written again', F, 'await bucket.put(lineupsKey(m.prefix, m.id), buf,', 'await bucket.put(lineupsKey(m.prefix, m.id), JSON.stringify(verdict.sheet),'],
+  ['the capture facts are dropped', F, "type: 'lineups', captured: at,", "type: 'lineups',"],
+  ['an accepted sheet leaves its refusals behind', F, 'if (key in next) { delete next[key]; changed = true; }', ''],
+  ['a corrupt ledger is replaced', F, "if (held === null) { done.ledger = 'corrupt'; return done; }", "if (held === null) { done.ledger = 'corrupt'; }"],
+  ['the lane keeps its tries inside bsd/', F, "'ledgers/bsd-lineups-lane.json'", "'bsd/lineups-lane.json'"],
+  ['only the first page of the store is read by the lane', F, 'cursor = page.truncated ? page.cursor : undefined;\n    } while (cursor);\n    return listing;', 'cursor = undefined;\n    } while (cursor);\n    return listing;'],
 ];
 
 function mutate() {

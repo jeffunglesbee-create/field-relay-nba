@@ -34,6 +34,28 @@ and tested locally, not yet run on a runner. Press it when no deploy is running 
 
 **Session doc:** outbox/cc-session-2026-12-29-rotation-first-press.md
 
+## SESSION CLOSE-OUT — 2026-12-29 (owner: "Re: re-write sentence with wrong score. We want correct scores; however it gets done") — layer 2d-score reads final-score claims only, and cuts a sentence that still claims a wrong one
+
+**HEAD:** `2cd5cf9b` → `3203dfd1` · **Branch:** main
+
+**Session doc:** outbox/cc-session-2026-12-29-score-layer.md
+
+- **Built** (`src/journalism-quality.js`, design in `docs/CC-CMD-2026-06-24-layer-2d-score.md` "DESIGN CHANGE 2026-12-29, as built"): a pair is a claim about this game's final only beside a result word (96), "final", or a headline score line, and not in one of 17 named shapes; three digits; a bare-zero side is a score. After the one retry, `2d-score-cut` cuts any sentence that still claims a wrong final (a cut sentence is missing, never false; a digit rewrite could name the wrong winner). A refusal (the brief is one wrong sentence) shows as `2d-score-cut-refused` in `layers_fired`.
+- **Measured** over 5,602 stored post-game briefs (1,087 not joined, live excluded): the old rule fires on 46.1%, the new on 0.20% (11 briefs); own pairs read 4,710 of 5,108 (92.2%); 11 of 6,359 other pairs flagged (8 contradictions with the stored final, 3 earlier games' scores); after the cut 0 briefs hold a wrong final. Blind labels (729 pairs): 0 of 5 wrong finals kept out, 162 of 178 correct finals read.
+- **Second offline review** (10 agents): fixes for digit-led team names, "to finish 12-10", a batting line, the period and lead exemptions, sentence ends behind `)` and `**`, initials, the headline rule, the echoed header under the cut floor, a visible refusal, 8 measured result words. The check went from 14 rows and 105 mutants to **15 rows and 165 of 165 caught** (a review attacker had found 582 of 767 single-edit mutants surviving). An own-score sentence guard was built and reverted (it broke S1's original contract).
+- **Not changed, with numbers** (record section "Not fixed"): comma-form scorelines (56 of 5,636 briefs), a wrong winner with the right digits, a refused cut ships the wrong score (0 of 5,602 stored). **Not verified:** the live relay; `layers_fired` is not stored, so the cut rate cannot be read after the deploy.
+
+## SESSION CLOSE-OUT — 2026-12-29 (owner: "When does the next batch of 900 run? Please get this done within the next 3 hours.") — the lineups runner is finished and the hourly lane that keeps it current is built
+
+**HEAD:** `fb86b8f4` → `2cd5cf9b` · **Branch:** main
+
+**Session doc:** outbox/cc-session-2026-12-29-bsd-lineups-lane.md
+
+- **There is no next 900.** The scheduled run `52470950014` asked 775 of 775, wrote 775 and verified 775 of 775; `outbox/bsd-lineups-backfill-complete.json` is on main (07:28Z): 1,774 of 1,784 matches hold `lineups.json`, 10 are inside their settle hour, 0 given up. The runner keeps its daily trigger and takes what settles after it.
+- **Lane built** (`captureLineups` in `src/bsd-finalize.js`, called from the `30 * * * *` handler beside the full-time pass; rules in the new `src/bsd-lineups.js`, which the runner's lib re-exports): at most 10 a pass, oldest first, only matches whose `incidents.json` is final and an hour old with no `lineups.json`, BSD's body stored byte for byte, tries (3) in one object `ledgers/bsd-lineups-lane.json` outside `bsd/`, a 5xx is not a try, three in a row end the pass. `scripts/check-bsd-finalize.mjs`: 33 of 33 cases, 36 of 36 breaks caught; the runner's harnesses after the move: 110, 116, 135 of 135.
+- **Rule 100:** `outbox/bsd-lineups-lane-premises-2026-12-29.mjs` (RESULT PASS): nothing but `lineups.json` moved in the runner's write window (0 of 5,659), 12 of 12 prefixes at 97.6% or more, 7,433 keys in 10 pages. One premise refuted as stated: a listing with `include` may return short pages, so the code follows `truncated`.
+- **Not yet verified:** the lane against the real BSD and R2. Session doc section 6 is filled from the first `:30` pass after the deploy. Task 3 (the reader) follows; task 4 (retire the runner's schedule) waits 48 hours after the deploy.
+
 ## SESSION CLOSE-OUT — 2026-12-29 (owner, 2026-12-28: "backfills only, last in priority") — the GIO editorial block is wired at the two backfills, deployed, and probed live on 6 of 6 real finals
 
 **HEAD:** `5586a1af` → `f5464754` · **Branch:** main (wiring `604b331b`, manifest `a063a80f`, Voice line `1940fc2b`, pragma fix `aa633f00`; `deploy.yml` run 52414244168 green for the wiring and run 52453416040 green for the Voice line, `verify` green in both; the first sweep of the wiring found two stale-manifest failures and they are fixed)

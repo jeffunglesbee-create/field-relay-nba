@@ -8,6 +8,8 @@
 // BSD writes FT at 90' before extra time too, so FT in a stored copy does not show that copy is complete. That is why the
 // pass goes by when the last capture was taken, asks BSD again, and keeps the earlier copy whenever the content changes.
 
+import { todoFrom, acceptLineups, classifyStatus, addTry, lineupsKey } from './bsd-lineups.js';
+
 const BASE = 'https://sports.bzzoiro.com';
 
 /** The provider's full-time period marker. Extra-time and shootout matches carry it too. */
@@ -132,6 +134,131 @@ export async function finalizeBsdCaptures({ bucket, token, fetchImpl = fetch, no
             done.failed++;
             console.error('[BSD-FINALIZE]', base, e.message);
         }
+    }
+    return done;
+}
+
+// ── The lineups lane ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+// A finished match has its lineup stored beside its incidents and stats: bsd/<prefix>/<id>/lineups.json, BSD's body byte for byte. The runner
+// (scripts/backfill-bsd-lineups.mjs) drained the backlog of 1,774 matches on 2026-12-29; this lane keeps up with the matches that finish after it
+// (3 a day, at most 29 on the busiest of 14 days). docs/CC-CMD-2026-12-27-bsd-lineups-capture.md, task 2. The rules (which matches, what is accepted, what a
+// status means, what a try is) are src/bsd-lineups.js, the same module the runner uses.
+//
+// A separate pass from finalizeBsdCaptures, with its own listing and its own try/catch: a failure here never reaches the full-time pass, and the other way
+// round. It does not rewrite incidents.json (that would reset the `uploaded` time the settle rule reads), so its tries are kept in ONE small object,
+// LANE_LEDGER_KEY, which is outside bsd/ and so is no part of any match's keys.
+
+export const LANE_PER_RUN = 10;                 // 240 a day against a busiest day of 29 arrivals
+const LANE_RETRY_MS = 6 * 60 * 60 * 1000;       // a match BSD did not answer for is not asked again for six hours, or three tries would be spent in three hourly passes
+const LANE_TRANSIENT_STREAK = 3;                // BSD is not answering: stop, and record nothing about these matches
+export const LANE_LEDGER_KEY = 'ledgers/bsd-lineups-lane.json';
+
+/** incidents.json of matches whose full-time copy is stored, and every lineups.json key: the two sets todoFrom needs. */
+async function listForLineups(bucket) {
+    const listing = [];
+    let cursor;
+    do {
+        const page = await bucket.list({ prefix: 'bsd/', cursor, include: ['customMetadata'] });
+        for (const o of page.objects) {
+            if (o.key.endsWith('/lineups.json')) listing.push({ key: o.key, uploaded: o.uploaded });
+            else if (o.key.endsWith('/incidents.json') && (o.customMetadata || {}).final === 'true') listing.push({ key: o.key, uploaded: o.uploaded });
+        }
+        cursor = page.truncated ? page.cursor : undefined;
+    } while (cursor);
+    return listing;
+}
+
+/** The lane's tries, or null when the object exists and is not a JSON object: it is never replaced by an empty one. */
+async function readLaneLedger(bucket) {
+    const held = await bucket.get(LANE_LEDGER_KEY);
+    if (!held) return {};
+    try {
+        const parsed = JSON.parse(await held.text());
+        return parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
+    } catch {
+        return null;
+    }
+}
+
+/**
+ * Ask BSD for the lineup of up to `perRun` finished matches that have none, oldest first, and store each accepted sheet verbatim.
+ * A refusal (not confirmed, thin, wrong event, a 4xx about the match) is a try; three tries and the match is left alone. An answer that is not an answer
+ * (a 5xx, a timeout) is not a try: it only holds the match back for six hours, and three of them in a row end the pass without recording anything.
+ * A 401, 402, 403 or 429 ends the pass.
+ */
+export async function captureLineups({ bucket, token, fetchImpl = fetch, now = Date.now(), perRun = LANE_PER_RUN }) {
+    const done = { lane: 'lineups', finalMatches: 0, haveLineups: 0, givenUp: 0, tooFresh: 0, todo: 0, waiting: 0, asked: 0, written: 0, refused: 0, transient: 0, stopped: null, ledger: 'ok', error: null };
+    try {
+        const held = await readLaneLedger(bucket);
+        if (held === null) { done.ledger = 'corrupt'; return done; }
+        const { todo, counts } = todoFrom(await listForLineups(bucket), { now, ledger: held });
+        Object.assign(done, { finalMatches: counts.incidents, haveLineups: counts.haveLineups, givenUp: counts.refused, tooFresh: counts.tooFresh, todo: counts.todo });
+        const at = new Date(now).toISOString();
+        const eligible = todo.filter((m) => {
+            const e = held[`${m.prefix}/${m.id}`];
+            return !e || !(now - Date.parse(e.last) < LANE_RETRY_MS);
+        });
+        done.waiting = todo.length - eligible.length;
+
+        const next = { ...held };
+        const heldBack = [];        // keys BSD did not answer for, in the order asked
+        let streak = 0, changed = false;
+        for (const m of eligible.slice(0, perRun)) {
+            const key = `${m.prefix}/${m.id}`;
+            done.asked++;
+            let r = null;
+            try {
+                r = await fetchImpl(`${BASE}/api/v2/events/${m.id}/lineups/`, {
+                    headers: { Authorization: `Token ${token}`, 'User-Agent': 'FIELD/1.0', Accept: 'application/json' },
+                    signal: AbortSignal.timeout(6000),
+                });
+            } catch {
+                r = null;           // a network error or a timeout is BSD not answering
+            }
+            const kind = r ? classifyStatus(r.status) : 'transient';
+            if (kind === 'stop') { done.stopped = r.status; break; }
+            if (kind === 'transient') {
+                done.transient++; streak++; heldBack.push(key);
+                if (streak >= LANE_TRANSIENT_STREAK) break;
+                continue;
+            }
+            streak = 0;
+            let verdict;
+            let buf = null;
+            if (kind === 'terminal') {
+                verdict = { ok: false, reason: `http_${r.status}` };
+            } else {
+                buf = await r.arrayBuffer();
+                let body;
+                try { body = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(buf)); } catch { body = undefined; }
+                verdict = acceptLineups(body, m.id);
+                if (verdict.ok) verdict.sheet = body;
+            }
+            if (verdict.ok) {
+                await bucket.put(lineupsKey(m.prefix, m.id), buf, {
+                    httpMetadata: json,
+                    customMetadata: {
+                        type: 'lineups', captured: at, lineup_status: String(verdict.sheet.lineup_status),
+                        bsd_updated_at: typeof verdict.sheet.updated_at === 'string' ? verdict.sheet.updated_at : '', source: 'finalize',
+                    },
+                });
+                done.written++;
+                if (key in next) { delete next[key]; changed = true; }
+            } else {
+                next[key] = addTry(next[key], verdict.reason, at);
+                done.refused++; changed = true;
+            }
+        }
+        // matches BSD did not answer for are held back six hours, unless the pass ended because BSD stopped answering: then nothing is recorded about the last run of them
+        for (const key of streak >= LANE_TRANSIENT_STREAK ? heldBack.slice(0, heldBack.length - streak) : heldBack) {
+            const prev = next[key];
+            next[key] = { reason: 'transient', tries: prev && Number.isInteger(prev.tries) ? prev.tries : 0, first: prev && prev.first ? prev.first : at, last: at };
+            changed = true;
+        }
+        if (changed) await bucket.put(LANE_LEDGER_KEY, JSON.stringify(next), { httpMetadata: json });
+    } catch (e) {
+        done.error = e.message;
+        console.error('[BSD-LINEUPS]', e.message);
     }
     return done;
 }

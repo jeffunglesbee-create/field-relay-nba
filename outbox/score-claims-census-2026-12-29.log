@@ -1,0 +1,40 @@
+paged 847 of 847 briefs for game_brief/backfill
+paged 5548 of 5548 briefs for game_recap/cron
+paged 125 of 125 briefs for game_recap/completion-trigger
+paged 119 of 119 briefs for game_recap/kv_sweep
+paged 50 of 50 briefs for game_recap/kv_capture
+paged 4885 of 4885 briefs for game_live/cron
+games for AFL: 138
+games for AFLW: 1
+games for Bundesliga: 126
+games for CFB: 932
+games for EFL Championship: 276
+games for EFL Cup: 85
+games for EFL League One: 244
+games for EFL League Two: 250
+games for EFL Trophy: 113
+games for EPL: 196
+games for FA Cup: 60
+games for FIFA World Cup: 103
+games for La Liga: 184
+games for Ligue 1: 128
+games for MLB: 1358
+games for MLS: 1024
+games for NBA: 573
+games for NFL: 288
+games for NHL: 749
+games for PGA Tour: 27
+games for Serie A: 160
+games for UEFA Champions League: 297
+games for UEFA Champions League Qualifying: 11
+games for UEFA Europa Conference League: 261
+games for UEFA Europa Conference League Qualifying: 48
+games for UEFA Europa League: 297
+games for UEFA Europa League Qualifying: 24
+games for WNBA: 263
+games for golf: 142
+games for mlb: 0
+games for nhl: 0
+games for wnba: 23
+joined 10448 of 11574 briefs to a final score; wrote /tmp/claude-0/s/202331821672/scratchpad/score/corpus.jsonl
+CENSUS_EXIT=0
