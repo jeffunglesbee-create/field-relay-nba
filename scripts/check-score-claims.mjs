@@ -769,7 +769,7 @@ const MUTATIONS = [
 
 // Each mutant runs the whole check against a copy in its own process. The processes run four at a time (each has its own temp file, so they cannot touch each other),
 // a mutant that hangs is killed at the timeout and counts as a failure, and the temp files are removed whatever happens, a signal included.
-const CONCURRENCY = 4, TIMEOUT_MS = 180000;
+const CONCURRENCY = 4, TIMEOUT_MS = Number(process.env.SCORE_CLAIMS_MUTATE_TIMEOUT_MS) || 180000;   // the override exists so the report of a hung child can be seen without waiting for one
 const scratch = mkdtempSync(path.join(tmpdir(), 'score-claims-mutants-'));
 const tmpFiles = [];
 const cleanup = () => { for (const f of tmpFiles) { try { unlinkSync(f); } catch { /* already gone */ } } try { rmSync(scratch, { recursive: true, force: true }); } catch { /* already gone */ } };
@@ -792,11 +792,19 @@ for (const [idx, [name, target, from, to, expectRow, opts = {}]] of MUTATIONS.en
 }
 const runJob = (job) => new Promise((resolve) => {
   const child = spawn(process.execPath, [HERE], { env: { ...process.env, [job.envName]: job.tmp } });
-  let stdout = '', stderr = '', timedOut = false;
+  let stdout = '', stderr = '', timedOut = false, hung = null;
   child.stdout.on('data', (d) => { stdout += d; });
   child.stderr.on('data', (d) => { stderr += d; });
-  const timer = setTimeout(() => { timedOut = true; child.kill('SIGKILL'); }, TIMEOUT_MS);
-  child.on('close', (status) => { clearTimeout(timer); resolve({ job, status, stdout, stderr, timedOut }); });
+  // What a child that does not end had written when it was killed, so the occurrence can be read (as scripts/mutate-check-retired-model-ids.mjs does since 2026-12-27):
+  // on 2026-12-29 two mutants of this harness were killed at the limit in one runner run while the same step passed 165 of 165 in another. Whether the child had
+  // already printed its verdict decides whether it was slow or merely did not exit; the harness cannot tell without this. A timeout stays a failure.
+  const tail = (s) => String(s).trim().split('\n').pop().slice(0, 160);
+  const timer = setTimeout(() => {
+    timedOut = true;
+    hung = { exited: child.exitCode !== null || child.signalCode !== null, stdout: stdout.length, stderr: stderr.length, fail: /^FAIL S\d+:/m.test(stderr), verdict: /^check-score-claims: \d+ of \d+ rows passed/m.test(stdout), lastOut: tail(stdout), lastErr: tail(stderr) };
+    child.kill('SIGKILL');
+  }, TIMEOUT_MS);
+  child.on('close', (status) => { clearTimeout(timer); resolve({ job, status, stdout, stderr, timedOut, hung }); });
 });
 const results = [];
 try {
@@ -806,8 +814,13 @@ try {
 } finally { cleanup(); }
 
 let caught = 0;
-for (const { job, status, stderr, timedOut } of results) {
-  if (timedOut) { console.error(`MUTANT HUNG (killed at ${TIMEOUT_MS} ms): ${job.name}`); process.exitCode = 1; continue; }
+for (const { job, status, stderr, timedOut, hung } of results) {
+  if (timedOut) {
+    console.error(`MUTANT HUNG (killed at ${TIMEOUT_MS} ms): ${job.name}`);
+    console.error(`    the process ${hung.exited ? 'had exited and a stream was still open' : 'had not exited'}; it had written ${hung.stdout} bytes to stdout and ${hung.stderr} to stderr; a red row (FAIL line): ${hung.fail ? 'yes' : 'no'}; the clean run's verdict line: ${hung.verdict ? 'yes' : 'no'}`);
+    console.error(`    last stdout line: ${JSON.stringify(hung.lastOut)}; last stderr line: ${JSON.stringify(hung.lastErr)}`);
+    process.exitCode = 1; continue;
+  }
   if (status === 0) { console.error(`MUTANT SURVIVED: ${job.name}`); process.exitCode = 1; continue; }
   const redRows = [...String(stderr).matchAll(/^FAIL (S\d+):/gm)].map((m) => m[1]);
   if (!redRows.includes(job.expectRow)) { console.error(`MUTANT CAUGHT FOR THE WRONG REASON: ${job.name} (expected ${job.expectRow}, red rows: ${redRows.join(',') || 'none'}; stderr: ${String(stderr).slice(0, 300)})`); process.exitCode = 1; continue; }
