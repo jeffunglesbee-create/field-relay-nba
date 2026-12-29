@@ -7,6 +7,17 @@ and tested locally, not yet run on a runner. Press it when no deploy is running 
 
 **Session doc:** outbox/cc-session-2026-12-29-rotation-first-press.md
 
+## SESSION CLOSE-OUT — 2026-12-29 (owner: "When does the next batch of 900 run? Please get this done within the next 3 hours.") — the lineups runner is finished and the hourly lane that keeps it current is built
+
+**HEAD:** `fb86b8f4` → `LANE_SHA` · **Branch:** main
+
+**Session doc:** outbox/cc-session-2026-12-29-bsd-lineups-lane.md
+
+- **There is no next 900.** The scheduled run `52470950014` asked 775 of 775, wrote 775 and verified 775 of 775; `outbox/bsd-lineups-backfill-complete.json` is on main (07:28Z): 1,774 of 1,784 matches hold `lineups.json`, 10 are inside their settle hour, 0 given up. The runner keeps its daily trigger and takes what settles after it.
+- **Lane built** (`captureLineups` in `src/bsd-finalize.js`, called from the `30 * * * *` handler beside the full-time pass; rules in the new `src/bsd-lineups.js`, which the runner's lib re-exports): at most 10 a pass, oldest first, only matches whose `incidents.json` is final and an hour old with no `lineups.json`, BSD's body stored byte for byte, tries (3) in one object `ledgers/bsd-lineups-lane.json` outside `bsd/`, a 5xx is not a try, three in a row end the pass. `scripts/check-bsd-finalize.mjs`: 33 of 33 cases, 36 of 36 breaks caught; the runner's harnesses after the move: 110, 116, 135 of 135.
+- **Rule 100:** `outbox/bsd-lineups-lane-premises-2026-12-29.mjs` (RESULT PASS): nothing but `lineups.json` moved in the runner's write window (0 of 5,659), 12 of 12 prefixes at 97.6% or more, 7,433 keys in 10 pages. One premise refuted as stated: a listing with `include` may return short pages, so the code follows `truncated`.
+- **Not yet verified:** the lane against the real BSD and R2. Session doc section 6 is filled from the first `:30` pass after the deploy. Task 3 (the reader) follows; task 4 (retire the runner's schedule) waits 48 hours after the deploy.
+
 ## SESSION CLOSE-OUT — 2026-12-29 (owner, 2026-12-28: "backfills only, last in priority") — the GIO editorial block is wired at the two backfills, deployed, and probed live on 6 of 6 real finals
 
 **HEAD:** `5586a1af` → `f5464754` · **Branch:** main (wiring `604b331b`, manifest `a063a80f`, Voice line `1940fc2b`, pragma fix `aa633f00`; `deploy.yml` run 52414244168 green for the wiring and run 52453416040 green for the Voice line, `verify` green in both; the first sweep of the wiring found two stale-manifest failures and they are fixed)

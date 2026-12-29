@@ -17,7 +17,9 @@ const MIN_ASSERTIONS = 110;       // the lib check
 const MIN_RUN_ASSERTIONS = 116;   // the control-flow harness
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const LIB = 'bsd-lineups-backfill-lib.mjs', RUNNER = 'backfill-bsd-lineups.mjs', CHECK = 'check-backfill-bsd-lineups.mjs', RUNCHECK = 'check-backfill-bsd-lineups-run.mjs';
+const MOD = 'bsd-lineups.js';   // src/bsd-lineups.js: the rules the Worker's lane and the runner share; the lib re-exports them
 const lib = fs.readFileSync(path.join(dir, LIB), 'utf8');
+const mod = fs.readFileSync(path.join(dir, '..', 'src', MOD), 'utf8');
 const runner = fs.readFileSync(path.join(dir, RUNNER), 'utf8');
 const M = (name, anchor, replacement) => ({ name, anchor, replacement });
 const MUTANTS = [
@@ -163,18 +165,21 @@ const RUNNER_MUTANTS = [
 ];
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bsd-lineups-backfill-mutate-'));
-for (const f of [CHECK, RUNCHECK]) fs.copyFileSync(path.join(dir, f), path.join(tmp, f));
+const sdir = path.join(tmp, 'scripts'), srcdir = path.join(tmp, 'src');   // the lib imports ../src/bsd-lineups.js, so the copies keep that layout
+fs.mkdirSync(sdir); fs.mkdirSync(srcdir);
+for (const f of [CHECK, RUNCHECK]) fs.copyFileSync(path.join(dir, f), path.join(sdir, f));
 const fixtureDir = path.join(dir, '..', 'outbox');
 const exec = (script, timeout) => {
-  const r = spawnSync(process.execPath, [path.join(tmp, script)], { encoding: 'utf8', timeout, env: { ...process.env, FIXTURE_DIR: fixtureDir, RUNNER: path.join(tmp, RUNNER) } });
+  const r = spawnSync(process.execPath, [path.join(sdir, script)], { encoding: 'utf8', timeout, env: { ...process.env, FIXTURE_DIR: fixtureDir, RUNNER: path.join(sdir, RUNNER) } });
   return { status: r.status, out: `${r.stdout}${r.stderr}`, timedOut: r.error !== undefined && r.error.code === 'ETIMEDOUT' };
 };
 /** Writes the copies, requires both to parse, runs the lib check, and (when asked, or when the lib check passed) the control-flow harness. */
-function runWith(libText, runnerText, { runToo }) {
-  fs.writeFileSync(path.join(tmp, LIB), libText);
-  fs.writeFileSync(path.join(tmp, RUNNER), runnerText);
-  for (const f of [LIB, RUNNER]) {
-    const parse = spawnSync(process.execPath, ['--check', path.join(tmp, f)], { encoding: 'utf8' });
+function runWith(libText, runnerText, { runToo }, modText = mod) {
+  fs.writeFileSync(path.join(sdir, LIB), libText);
+  fs.writeFileSync(path.join(sdir, RUNNER), runnerText);
+  fs.writeFileSync(path.join(srcdir, MOD), modText);
+  for (const f of [path.join(sdir, LIB), path.join(sdir, RUNNER), path.join(srcdir, MOD)]) {
+    const parse = spawnSync(process.execPath, ['--check', f], { encoding: 'utf8' });
     if (parse.status !== 0) return { invalid: true, detail: (parse.stderr || '').split('\n').slice(0, 3).join(' | ') };
   }
   const a = runToo === 'only' ? null : exec(CHECK, 30000);
@@ -191,17 +196,22 @@ if (clean.invalid || clean.status !== 0 || !clean.libCheck || clean.libCheck.sta
 }
 const commentLib = runWith(`${lib}\n// harmless\n`, runner, { runToo: 'both' });
 if (commentLib.invalid || commentLib.status !== 0 || (commentLib.libCheck && commentLib.libCheck.status !== 0)) { bad++; problems.push('CONTROL a comment-only change to the lib turned a check red'); }
+const commentMod = runWith(lib, runner, { runToo: 'both' }, `${mod}\n// harmless\n`);
+if (commentMod.invalid || commentMod.status !== 0 || (commentMod.libCheck && commentMod.libCheck.status !== 0)) { bad++; problems.push('CONTROL a comment-only change to src/bsd-lineups.js turned a check red'); }
 const commentRunner = runWith(lib, `${runner}\n// harmless\n`, { runToo: 'only' });
 if (commentRunner.invalid || commentRunner.status !== 0) { bad++; problems.push('CONTROL a comment-only change to the runner turned the control-flow harness red'); }
 let caught = 0;
 const each = (list, target) => {
   for (const mu of list) {
-    const text = target === 'lib' ? lib : runner;
-    const count = text.split(mu.anchor).length - 1;
+    // a rule that moved to src/bsd-lineups.js is found there; every anchor must occur exactly once across the lib and the module together
+    const inLib = target === 'lib' ? lib.split(mu.anchor).length - 1 : 0, inMod = target === 'lib' ? mod.split(mu.anchor).length - 1 : 0;
+    const where = target === 'runner' ? 'runner' : inMod === 1 && inLib === 0 ? 'mod' : 'lib';
+    const text = where === 'runner' ? runner : where === 'mod' ? mod : lib;
+    const count = target === 'runner' ? text.split(mu.anchor).length - 1 : inLib + inMod;
     if (count !== 1) { console.error(`ANCHOR for "${mu.name}" occurs ${count} times, not once`); process.exit(2); }
     const mutated = text.replace(mu.anchor, () => mu.replacement);
     if (mutated === text) { console.error(`mutant "${mu.name}" did not change the text`); process.exit(2); }
-    const r = target === 'lib' ? runWith(mutated, runner, { runToo: 'both' }) : runWith(lib, mutated, { runToo: 'only' });
+    const r = where === 'mod' ? runWith(lib, runner, { runToo: 'both' }, mutated) : where === 'lib' ? runWith(mutated, runner, { runToo: 'both' }) : runWith(lib, mutated, { runToo: 'only' });
     if (r.invalid) { console.error(`mutant "${mu.name}" does not parse: ${r.detail}`); process.exit(2); }
     if (r.status !== 0 && !r.timedOut) { caught++; console.log(`CAUGHT   ${mu.name}  [${r.by}]`); }
     else { bad++; problems.push(`NOT CAUGHT ${mu.name}`); console.log(`NOT CAUGHT ${mu.name}`); }

@@ -233,7 +233,7 @@ import { enqueueYesterdayRecaps } from './yesterday-recap.js';
 import { recapCandidatesFromArchive } from './yesterday-recap.js';
 import { nbaGameBriefRules } from './game-brief-rules.js';
 import { livePlaysFrom } from './nfl-live-plays.js';
-import { finalizeBsdCaptures } from './bsd-finalize.js';
+import { finalizeBsdCaptures, captureLineups } from './bsd-finalize.js';
 
 // ── relayOperation() — field-relay-nba's analog of jubilant-bassoon's
 // fieldOperation() (CC-CMD-2026-07-12-relay-operation-primitive) ───────────
@@ -10602,6 +10602,10 @@ export default {
                 ctx.waitUntil(finalizeBsdCaptures({ bucket: env.FIELD_DATA, token: env.BSD_API_TOKEN })
                     .then(r => console.log('[BSD-FINALIZE]', JSON.stringify(r)))
                     .catch(e => console.error('[BSD-FINALIZE]', e.message)));
+                // The lineup of a finished match (bsd/<prefix>/<id>/lineups.json), up to 10 a pass; its own pass, its own failures (src/bsd-finalize.js captureLineups).
+                ctx.waitUntil(captureLineups({ bucket: env.FIELD_DATA, token: env.BSD_API_TOKEN })
+                    .then(r => console.log('[BSD-LINEUPS]', JSON.stringify(r)))
+                    .catch(e => console.error('[BSD-LINEUPS]', e.message)));
             }
             ctx.waitUntil((async () => {
                 try {
