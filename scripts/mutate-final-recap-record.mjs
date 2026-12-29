@@ -16,7 +16,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const MIN_ASSERTIONS = 117;
+const MIN_ASSERTIONS = 125;
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(dir, '..');
 const CHECK = path.join(dir, 'check-final-recap-record.mjs');
@@ -49,6 +49,11 @@ const MUTANTS = [
   M('q', 'soccer counts a plain "Final"', String.raw`soccer: /\b(?:full time|final score)\b/i,`, String.raw`soccer: /\b(?:full time|final)\b/i,`),
   M('q', 'another sport does not count "Game Over"', String.raw`default: /\b(?:final|game over)\b/i,`, String.raw`default: /\b(?:final)\b/i,`),
   M('q', 'another sport does not count "Final"', String.raw`default: /\b(?:final|game over)\b/i,`, String.raw`default: /\b(?:game over)\b/i,`),
+  M('q', 'a held record is not read', `if (ctx && ctx.soccer && !EARLIER_RECORD.test(sentence)) found.push(...sentence.matchAll(HELD_RECORD));`, ''),
+  M('q', 'a held record is read for every sport', `if (ctx && ctx.soccer && !EARLIER_RECORD.test(sentence))`, `if (ctx && !EARLIER_RECORD.test(sentence))`),
+  M('q', 'the earlier record is judged as the current one', `!EARLIER_RECORD.test(sentence)) found`, `true) found`),
+  M('q', 'the soccer context is not marked', `...(cls === 'soccer' ? { soccer: true } : {})`, ``),
+  M('q', 'the order rule reaches every sport', `'- SOCCER RECORDS:':          'soccer',`, ''),
   M('q', 'the finished words ignore the sport', `(FINISHED_STATUS[cls] || FINISHED_STATUS.default)`, `FINISHED_STATUS.default`),
   M('q', 'a "v" line is read for every sport', `if (t && (t[3] === '@' || cls === 'soccer')) {`, `if (t) {`),
   M('q', 'a "v" line is not read', `if (t && (t[3] === '@' || cls === 'soccer')) {`, `if (t && t[3] === '@') {`),

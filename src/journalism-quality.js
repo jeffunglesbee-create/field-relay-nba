@@ -1437,7 +1437,7 @@ export function parsePromptContext(prompt, sport) {
     const first = { name: t[1], records: recs(t[2]) }, second = { name: t[4], records: recs(t[5]) };
     teams = t[3] === 'v' ? { away: second, home: first } : { away: first, home: second };
   }
-  return { periods, state, teams };
+  return { periods, state, teams, ...(cls === 'soccer' ? { soccer: true } : {}) };
 }
 
 // ── 1. the quarter claim ─────────────────────────────────────────────────────────────────────────────────────
@@ -1532,6 +1532,10 @@ export function judgeQuarterClaims(text, ctx) {
 // 6-0-1 record". After "a", "an" or "the" only a three-part record, or a two-part one followed by "record", is read: "fell to a
 // 2-0 defeat" is a score. A series record, a last-N record and a streak are other windows and are not read.
 const RECORD_CLAIM = /\b(?:improv(?:e|ed|es|ing)|fell|fall|falls|falling|dropp(?:ed|ing)|drop|drops|moved|move|moves|moving|slipp(?:ed|ing)|slip|slips)\s+(?:its\s+|their\s+)?(?:(?:home|road|overall|season)\s+)?(?:record\s+)?to\s+(?:(?:a|an|the)\s+(?=\d{1,2}-\d{1,2}-\d|\d{1,2}-\d{1,2}\s+(?:(?:home|road|overall|season|league)\s+)?record\b))?(\d{1,2}-\d{1,2}(?:-\d{1,2})?)\b/gi;
+// "holds a 3-0-3 record", "carry a 7-7-9 mark". Read for soccer only and only in three parts: a pitcher's or a goalie's record is
+// written the same way. A sentence about how a side came in states the earlier record, so it is not read.
+const HELD_RECORD = /\b(?:holds?|holding|has|have|owns?|carr(?:y|ies|ying)|boasts?)\s+(?:a|an)\s+(\d{1,2}-\d{1,2}-\d{1,2})\s+(?:(?:home|road|overall|season|league|conference)\s+)?(?:record|mark)\b/gi;
+const EARLIER_RECORD = /\b(?:enter(?:ed|ing|s)?|before|came in|coming in|going into|prior to)\b/i;
 const OTHER_WINDOW = /\b(?:series|(?:last|past|previous|prior)\s+(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty)|straight|in a row|streak|head-to-head|meetings?)\b/i;
 
 /**
@@ -1553,7 +1557,9 @@ export function recordClaimHits(text, ctx) {
   const claims = [];
   for (const [s, e] of sentenceSpans(t)) {
     const sentence = t.slice(s, e);
-    for (const m of sentence.matchAll(RECORD_CLAIM)) {
+    const found = [...sentence.matchAll(RECORD_CLAIM)];
+    if (ctx && ctx.soccer && !EARLIER_RECORD.test(sentence)) found.push(...sentence.matchAll(HELD_RECORD));
+    for (const m of found) {
       let status;
       if (OTHER_WINDOW.test(sentence)) status = 'other-window';
       else if (!known || known.size === 0) status = 'no-context';
@@ -1772,6 +1778,7 @@ export const PROSE_STYLE_RULES = [
   // comment below SPORT_SCOPED_RULES flagged this as needing a split before it
   // could be scoped; this is that split. Each half keeps its own tags and its
   // own example, and only reaches the sport it belongs to.
+  '- SOCCER RECORDS: a record with three parts in the Game data line is wins, then draws, then losses. State it in that order, as the line gives it.',
   '- CITE HOCKEY ANALYTICS: if [PP/PK] or [GOALIE] context appears in the game data, cite the specific figure verbatim — not a paraphrase. "93.5% penalty kill" not "elite penalty killing".',
   '- CITE BASEBALL ANALYTICS: if [PARK] or [UMPIRE] context appears in the game data, cite the specific figure verbatim rather than calling a park "hitter-friendly" or an umpire "tight".',
   '- CITE SOCCER ANALYTICS: if [POSSESSION] context appears in the game data, cite the specific figure verbatim — not a paraphrase such as "dominated the ball".',
@@ -1823,6 +1830,7 @@ const SPORT_SCOPED_RULES = {
   '- CITE HOCKEY ANALYTICS:':   'hockey',
   '- CITE BASEBALL ANALYTICS:': 'baseball',
   '- CITE SOCCER ANALYTICS:':   'soccer',
+  '- SOCCER RECORDS:':          'soccer',
   '- CITE GOLF ANALYTICS:':     'golf',
 };
 
