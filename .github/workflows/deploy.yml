@@ -795,6 +795,12 @@ jobs:
         if: always()
         run: node scripts/check-archive-write-gate.mjs && node scripts/check-archive-write-gate.mjs --mutate
 
+      # scripts/check-request-log-redaction.mjs: the request log for /mcp, /oauth/*, /.well-known/* and /debug/recent-requests
+      # keeps no secret header and no token query value. Offline; --mutate breaks it five ways.
+      - name: The request log keeps no secret, and the check can fail
+        if: always()
+        run: node scripts/check-request-log-redaction.mjs && node scripts/check-request-log-redaction.mjs --mutate
+
       # scripts/check-drama-identity.mjs: POST /archive/drama writes only the row it names (its id or its ESPN event id, exactly).
       # The route matched part of an id, so the app's schedule position `g3` named `nba-ecf-2026-g3`
       # (docs/CC-CMD-2026-07-06-drama-peak-immutability-guard.md, 2026-12-26). Offline, on a node:sqlite table.

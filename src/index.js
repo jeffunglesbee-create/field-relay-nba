@@ -10889,7 +10889,7 @@ export default {
             const _redactedHeaders = Object.fromEntries(
                 [...request.headers.entries()]
                     .filter(([k]) => !/^(cookie|x-real-ip|cf-)/i.test(k))
-                    .map(([k, v]) => [k, /^(authorization|x-field-mcp-secret)$/i.test(k) ? '[REDACTED]' : v])
+                    .map(([k, v]) => [k, /^(authorization|x-field-mcp-secret|x-field-relay)$/i.test(k) ? '[REDACTED]' : v])
             );
             const _logEntry = {
                 ts: _logTs, label: 'route',
