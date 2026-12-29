@@ -81,3 +81,7 @@ Pushed to `main` at 16:12Z as `474696f9` (code `cf25bde1`, close-out `9ecff211`,
 - this check: `9 of 9 rows passed` (1 m 16 s) and `60 of 60 mutants caught` (3 m 33 s), `0 of 60 children were read by their verdict`, step 105, 4 m 49 s in all (the workflow comment says about five minutes)
 
 **What this run does not show:** no child hung in it, so the verdict path has still not run on a real hang (every reading above is `0 of N`). A local full-sweep of the same workflow's 115 local steps (111 on `cf25bde1`, 4 on the merged tree) also passed; its first run was stopped by my own 50-minute limit at step 113 and the last four ran separately. Two steps need a secret and were not run locally (they ran in the run above).
+
+## 9. Owner's decision on the other scripts (2026-12-29): "Wait for a hang"
+
+Asked whether to extend this reading to the other gate-wired scripts that kill a child at a limit, or to leave them until one records a hang, the owner answered "Wait for a hang". So those scripts stay as they are, including the seven that count a hang as caught (`mutate-bsd-fanout-live-verify`, `mutate-bsd-paging`, `mutate-bsd-stats-poll`, `mutate-bsd-uefa-join`, `mutate-bsd-ws-capture`, `mutate-bsd-ws-fanout`, `mutate-ambient-alarm-failure`). **Trigger to revisit:** a runner log of one of them that shows a child which printed its verdict and did not end. Nothing is to be built before that; a session that finds such a log adds it to this record and asks again (BUILD-ON-A).
