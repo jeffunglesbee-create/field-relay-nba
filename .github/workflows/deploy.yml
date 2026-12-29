@@ -2876,10 +2876,15 @@ jobs:
         # was rotated while it ran, that is the old one, and copying it would undo
         # the rotation in both repos. Only a value the relay accepts is copied.
         run: |
-          if RELAY_SHARED_SECRET="$RELAY_SECRET" bash scripts/rotate-relay-secret.sh --is-current; then
+          rc=0
+          RELAY_SHARED_SECRET="$RELAY_SECRET" bash scripts/rotate-relay-secret.sh --is-current || rc=$?
+          if [ "$rc" = 0 ]; then
             bash scripts/distribute-relay-secret.sh field-laboratory jubilant-bassoon
+          elif [ "$rc" = 1 ]; then
+            echo "::warning::the relay refuses the secret this run holds (it was rotated), so it was not copied to the sibling repos"
           else
-            echo "::warning::the relay does not accept the secret this run holds, so it was not copied to the sibling repos"
+            echo "::error::could not check the secret this run holds, so it was not copied to the sibling repos"
+            exit 1
           fi
 
       # A 500 ON A ROUTE THIS DEPLOY TOUCHED, CAUGHT IN MINUTES NOT HOURS.

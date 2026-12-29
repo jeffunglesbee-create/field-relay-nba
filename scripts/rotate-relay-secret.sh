@@ -53,8 +53,17 @@ put_worker() {  # worker value -> 0 on HTTP 200/201
     -d "$(jq -cn --arg v "$2" '{name:"RELAY_SHARED_SECRET",text:$v,type:"secret_text"}')")
   [ "$code" = 200 ] || [ "$code" = 201 ]
 }
+fresh_token() {  # the Courier's token lasts minutes, and a rollback can come later
+  local t
+  [ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ] || return 0
+  # Never echoed: stdout of --rotate is the committed log.
+  t=$($CURL -s --max-time 30 -H "Authorization: Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+    "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=field-deploy" | jq -r '.value // empty')
+  [ -z "$t" ] || OIDC_TOKEN=$t
+}
 put_repo() {  # repo value -> 0 when the Courier says ok
   local out
+  fresh_token
   out=$($CURL -s --max-time 30 -X POST https://field-deploy.jeffunglesbee.workers.dev/secret \
     -H "Authorization: Bearer ${OIDC_TOKEN}" -H 'Content-Type: application/json' \
     -d "$(jq -cn --arg r "$1" --arg v "$2" '{repo:$r,name:"RELAY_SHARED_SECRET",value:$v}')")
@@ -62,17 +71,30 @@ put_repo() {  # repo value -> 0 when the Courier says ok
 }
 
 CHANGED=()   # every place already holding the NEW value, in write order
+restore() {  # worker|repo name -> 0 once the OLD value is back, in up to 3 tries
+  local i
+  for i in 1 2 3; do
+    "put_$1" "$2" "$OLD" && return 0
+    [ "$i" = 3 ] || sleep "$SETTLE"
+  done
+  return 1
+}
 rollback() {
   echo "ROLLBACK: writing the OLD value back to ${#CHANGED[@]} place(s)"
   local bad=0
   for place in "${CHANGED[@]}"; do
     case "$place" in
-      worker:*) put_worker "${place#worker:}" "$OLD" && echo "  restored ${place}" || { echo "  FAILED to restore ${place}"; bad=1; } ;;
-      repo:*)   put_repo   "${place#repo:}"   "$OLD" && echo "  restored ${place}" || { echo "  FAILED to restore ${place}"; bad=1; } ;;
+      worker:*) restore worker "${place#worker:}" && echo "  restored ${place}" || { echo "  FAILED to restore ${place}"; bad=1; } ;;
+      repo:*)   restore repo   "${place#repo:}"   && echo "  restored ${place}" || { echo "  FAILED to restore ${place}"; bad=1; } ;;
     esac
   done
-  [ "$bad" = 0 ] && echo "ROLLBACK complete: every place holds the old value again" \
-                 || echo "ROLLBACK INCOMPLETE — the places above that failed to restore need a human"
+  if [ "$bad" = 0 ]; then echo "ROLLBACK complete: every place holds the old value again"
+  else
+    echo "ROLLBACK INCOMPLETE: the places above that failed to restore differ from the rest."
+    echo "To make them all match this repo's RELAY_SHARED_SECRET, run 'Sync secret to Worker' with secret_name"
+    echo "RELAY_SHARED_SECRET for field-relay-nba and for field-claude-proxy, then run"
+    echo "'Distribute RELAY_SHARED_SECRET to the sibling repos'."
+  fi
   exit 1
 }
 
@@ -83,6 +105,9 @@ rotate() {
   NEW=${NEW_SECRET:?the new value is required: run --rotate-logged, which makes and masks it}
   [ ${#NEW} -ge 32 ] || { echo "the new value is too short; nothing changed"; exit 1; }
   [ "$NEW" != "$OLD" ] || { echo "the new value equals the old; nothing changed"; exit 1; }
+
+  # Writing OLD over itself proves the Courier and the token before a Worker moves.
+  put_repo field-relay-nba "$OLD" || { echo "the Courier would not write this repo's secret; nothing changed"; exit 1; }
 
   for w in "${WORKERS[@]}"; do
     if put_worker "$w" "$NEW"; then CHANGED+=("worker:$w"); echo "  worker $w: new value written"
@@ -122,18 +147,23 @@ logged() {  # the path of the log the workflow commits
   exit "$rc"
 }
 
-is_current() {  # 0 only when the relay accepts RELAY_SHARED_SECRET now
+is_current() {  # 0 the relay accepts RELAY_SHARED_SECRET, 1 it refuses it, 2 cannot tell
   local code
+  [ -n "${RELAY_SHARED_SECRET:-}" ] || { echo "there is no secret to check"; return 2; }
   code=$($CURL -sS --max-time 30 -o /dev/null -w '%{http_code}' -X POST "$RELAY/d1/execute" \
-    -H "X-FIELD-Relay: ${RELAY_SHARED_SECRET:?}" -H 'Content-Type: application/json' -d '{"sql":"SELECT 1 AS ok"}')
-  [ "$code" = 200 ]
+    -H "X-FIELD-Relay: ${RELAY_SHARED_SECRET}" -H 'Content-Type: application/json' -d '{"sql":"SELECT 1 AS ok"}')
+  case "$code" in 200) return 0 ;; 401) return 1 ;; esac
+  echo "the relay answered $code, which says nothing about the secret"; return 2
 }
 
 refuse_while_deploying() {  # 0 only when every run of deploy.yml has finished
-  local left
-  left=$($GH api "repos/${GITHUB_REPOSITORY:?}/actions/workflows/deploy.yml/runs?per_page=30" \
-    --jq '[.workflow_runs[] | select(.status != "completed")] | length') \
-    || { echo "could not list the relay's deploy runs; nothing changed"; return 1; }
+  local left=0 s runs
+  # By status, so that an old run started again is counted too.
+  for s in queued in_progress waiting requested pending; do
+    runs=$($GH api "repos/${GITHUB_REPOSITORY:?}/actions/workflows/deploy.yml/runs?status=$s&per_page=1" --jq .total_count) \
+      || { echo "could not list the relay's deploy runs; nothing changed"; return 1; }
+    left=$((left + runs))
+  done
   [ "$left" = 0 ] && return 0
   echo "relay deploy runs not finished: $left. Each would copy the current secret back over the new one."
   echo "Nothing changed. Run this again when the deploy has finished."
@@ -150,11 +180,24 @@ args="$*"; kind=""; target=""
 case "$args" in */d1/execute*)
   [ -n "${FAKE_DOWN:-}" ] && exit 7
   case "$args" in *"X-FIELD-Relay: ${FAKE_CURRENT} "*) printf 200 ;; *) printf 401 ;; esac; exit 0 ;; esac
+# The runner's token service. Not recorded: it writes nothing.
+case "$args" in *oidc.invalid*) printf '{"value":"fresh-token"}'; exit 0 ;; esac
+# The Courier refuses a token that was not just issued (they expire in minutes).
+case "$args" in *field-deploy*)
+  case "$args" in *"Authorization: Bearer fresh-token "*) ;; *) printf '{"ok":false}'; exit 0 ;; esac
+  [ -n "${COURIER_DOWN:-}" ] && { printf '{"ok":false}'; exit 0; } ;; esac
 case "$args" in
   *workers/scripts/*) kind=worker; target=$(printf '%s' "$args" | sed -E 's#.*workers/scripts/([^/]+)/secrets.*#\1#') ;;
   *field-deploy*)     kind=repo;   target=$(printf '%s' "$args" | sed -E 's#.*"repo":"([^"]+)".*#\1#') ;;
 esac
 value=$(printf '%s' "$args" | sed -E 's#.*"(text|value)":"([^"]+)".*#\2#')
+# Restoring RESTORE_FAILS fails its first RESTORE_TIMES attempts, and writes nothing then.
+if [ "${RESTORE_FAILS:-}" = "$kind:$target" ] && [ "$value" = "$OLD" ]; then
+  tries=$(( $(cat "$CALLS.tries" 2>/dev/null || echo 0) + 1 )); echo "$tries" > "$CALLS.tries"
+  if [ "$tries" -le "${RESTORE_TIMES:-1}" ]; then
+    [ "$kind" = worker ] && printf 500 || printf '{"ok":false}'; exit 0
+  fi
+fi
 n=$(( $(wc -l < "$CALLS" 2>/dev/null || echo 0) + 1 ))
 echo "$kind $target $value" >> "$CALLS"
 if [ "${FAIL_AT:-}" = "$kind:$target" ] && [ "$value" != "$OLD" ]; then
@@ -168,6 +211,7 @@ FAKE
   # made there (52442546525) failed 0/6 on a line no local run had ever printed.
   printf '#!/usr/bin/env bash\necho "probe saw $RELAY_SHARED_SECRET"; exit 0\n' > "$T/leaky-probe"; chmod +x "$T/leaky-probe"
   fails=0; n=0
+  export ACTIONS_ID_TOKEN_REQUEST_URL='https://oidc.invalid/token?x=1' ACTIONS_ID_TOKEN_REQUEST_TOKEN=r
   run() {  # label, FAIL_AT, PROBE_FAIL, want_exit, want_final_values_all
     n=$((n + 1)); : > "$T/calls"
     out=$(GITHUB_ACTIONS=true CURL="$T/fake-curl" PROBE="$T/fake-probe" SETTLE=0 CALLS="$T/calls" FAIL_AT="$2" PROBE_FAIL="$3" \
@@ -193,6 +237,26 @@ FAKE
   run 'this repo secret write fails'                     'repo:field-relay-nba'      0 1 'old-value-0123456789abcdef0123'
   run 'a sibling write fails'                            'repo:jubilant-bassoon'     0 1 'old-value-0123456789abcdef0123'
   run 'the live probe fails after every write'           ''                    1 1 'old-value-0123456789abcdef0123'
+  scenario() {  # label, want_exit, held values, places, text the output must hold, then VAR=value settings
+    local label=$1 want=$2 held_want=$3 places_want=$4 text=$5; shift 5
+    n=$((n + 1)); : > "$T/calls"; rm -f "$T/calls.tries"
+    out=$(env GITHUB_ACTIONS=true CURL="$T/fake-curl" PROBE="$T/fake-probe" SETTLE=0 CALLS="$T/calls" FAIL_AT="" PROBE_FAIL=0 \
+      OLD=old-value-0123456789abcdef0123 NEW_SECRET=new-value-fedcba9876543210fedcba98 \
+      CLOUDFLARE_API_TOKEN=t CLOUDFLARE_ACCOUNT_ID=a OIDC_TOKEN=stale "$@" bash "$0" --rotate 2>&1); rc=$?
+    final=$(awk '{last[$1" "$2]=$3} END {for (k in last) print k, last[k]}' "$T/calls" | sort)
+    held=$(printf '%s\n' "$final" | awk '{print $3}' | sort -u | tr '\n' ' ')
+    places=$(printf '%s\n' "$final" | grep -c .)
+    if [ "$rc" = "$want" ] && [ "$held" = "$held_want " ] && [ "$places" = "$places_want" ] && printf '%s' "$out" | grep -qF -- "$text" \
+       && ! printf '%s' "$out" | grep -q 'new-value-fedcba\|fresh-token'; then
+      echo "  ok   $label"
+    else echo "  FAIL $label: exit $rc want $want; $places place(s) holding [$held]"; fails=$((fails + 1)); fi
+  }
+  # With the Courier dead, no Worker may be touched: the only call recorded is none at all.
+  scenario 'a dead Courier is found before any Worker is written' 1 '' 0 'nothing changed' COURIER_DOWN=1
+  scenario 'a restore that fails once is retried' 1 'old-value-0123456789abcdef0123' 5 'ROLLBACK complete' \
+    PROBE_FAIL=1 RESTORE_FAILS=repo:jubilant-bassoon RESTORE_TIMES=1
+  scenario 'a restore that never works says how to recover' 1 'new-value-fedcba9876543210fedcba98 old-value-0123456789abcdef0123' 5 \
+    "run 'Sync secret to Worker'" PROBE_FAIL=1 RESTORE_FAILS=worker:field-claude-proxy RESTORE_TIMES=99
   # --rotate-logged is what the workflow runs, and its log is committed to this
   # public repo. The value may appear on stdout in the mask command and nowhere
   # in the log.
@@ -218,9 +282,11 @@ FAKE
   logged_case 'a log that holds the value is deleted, and fails'  "$T/leaky-probe" '' 1 ''
   # The script can only keep the log clean if the workflow lets it write the log.
   n=$((n + 1)); wf="$(dirname "$0")/../.github/workflows/rotate-relay-secret.yml"
-  if grep -q 'rotate-relay-secret\.sh --rotate-logged ' "$wf" && ! grep -Eq 'rotate-relay-secret\.sh --rotate($|[^-])' "$wf"; then
-    echo "  ok   the workflow runs --rotate-logged and never --rotate"
-  else echo "  FAIL the workflow must run --rotate-logged and never --rotate"; fails=$((fails + 1)); fi
+  # Exact line: a pipe or a redirect would put the mask command, which holds the value, into a file.
+  if [ "$(grep -cxF '          bash scripts/rotate-relay-secret.sh --rotate-logged "$LOG" || rc=$?' "$wf")" = 1 ] \
+     && [ "$(grep -c 'rotate-relay-secret\.sh --rotate' "$wf")" = 1 ]; then
+    echo "  ok   the workflow runs --rotate-logged once, with its output going nowhere but the runner"
+  else echo "  FAIL the workflow must run exactly: bash scripts/rotate-relay-secret.sh --rotate-logged \"\$LOG\" || rc=\$?"; fails=$((fails + 1)); fi
   # A relay deploy keeps the value it was queued with and copies it to the two
   # sibling repos about half an hour later.
   row() {  # label, got exit, want exit
@@ -232,18 +298,37 @@ FAKE
   }
   row 'a value the relay accepts is current'            "$(current held-value held-value)"      0
   row 'a value rotated away is not current'             "$(current held-value newer-value)"     1
-  row 'no answer from the relay is not current'         "$(current held-value held-value down)" 1
-  printf '#!/usr/bin/env bash\n[ -n "${FAKE_GH_FAILS:-}" ] && exit 1; echo "$FAKE_UNFINISHED"\n' > "$T/fake-gh"; chmod +x "$T/fake-gh"
+  row 'no answer from the relay is not "rotated away"'  "$(current held-value held-value down)" 2
+  row 'an empty secret is not "rotated away"'           "$(current '' held-value)"              2
+  printf '#!/usr/bin/env bash\n[ -n "${FAKE_GH_FAILS:-}" ] && exit 1; case "$*" in *"status=${FAKE_STATUS:-queued}&"*) echo "$FAKE_UNFINISHED" ;; *) echo 0 ;; esac\n' > "$T/fake-gh"; chmod +x "$T/fake-gh"
   deploying() {  # unfinished deploy runs, [gh fails] -> exit code of --refuse-while-deploying
     GH="$T/fake-gh" GITHUB_REPOSITORY=o/r FAKE_UNFINISHED="$1" FAKE_GH_FAILS="${2:-}" bash "$0" --refuse-while-deploying >/dev/null 2>&1; echo $?
   }
   row 'with no deploy unfinished the rotation may start' "$(deploying 0)"     0
   row 'an unfinished deploy refuses the rotation'        "$(deploying 1)"     1
   row 'a list that cannot be read refuses the rotation'  "$(deploying 0 yes)" 1
+  for s in queued in_progress waiting requested pending; do
+    row "a $s deploy run refuses the rotation" "$(FAKE_STATUS=$s deploying 1)" 1
+  done
   # The two places those are used.
   root="$(dirname "$0")/.."
   row 'the rotation workflow refuses before it rotates' "$(awk '/--refuse-while-deploying/{g=NR} /--rotate-logged "/{r=NR} END{print (g && r && g<r) ? 0 : 1}' "$root/.github/workflows/rotate-relay-secret.yml")" 0
-  row 'deploy.yml copies the secret only when it is current' "$(awk '/--is-current; then/{g=NR} /^ *bash scripts\/distribute-relay-secret\.sh/{d=NR; c++} /run: bash scripts\/distribute-relay-secret\.sh/{u=1} END{print (c==1 && !u && g && d==g+1) ? 0 : 1}' "$root/.github/workflows/deploy.yml")" 0
+  # The step's own text, run with stand-ins: what it does for each answer.
+  step=$(python3 -I -c 'import sys,yaml
+for j in yaml.safe_load(open(sys.argv[1]))["jobs"].values():
+    for s in j["steps"]:
+        if "Sync RELAY_SHARED_SECRET to field-laboratory" in s.get("name",""): print(s["run"])' "$root/.github/workflows/deploy.yml")
+  mkdir -p "$T/stub/scripts"; echo 'echo "COPIED $*"' > "$T/stub/scripts/distribute-relay-secret.sh"
+  cp "$0" "$T/stub/scripts/rotate-relay-secret.sh"
+  deploy_step() {  # value the run holds, value the relay accepts, [down] -> "<exit code> <copied or not>"
+    local o rc
+    o=$(cd "$T/stub" && CURL="$T/fake-curl" CALLS="$T/calls" RELAY_SECRET="$1" FAKE_CURRENT="$2" FAKE_DOWN="${3:-}" bash -e -c "$step" 2>&1); rc=$?
+    printf '%s %s' "$rc" "$(printf '%s' "$o" | grep -q '^COPIED field-laboratory jubilant-bassoon$' && echo copied || echo not-copied)"
+  }
+  row 'deploy.yml copies a current secret'                "$(deploy_step held-value held-value)"      '0 copied'
+  row 'deploy.yml skips a rotated-away secret, and passes' "$(deploy_step held-value newer-value)"    '0 not-copied'
+  row 'deploy.yml fails when the relay does not answer'   "$(deploy_step held-value held-value down)" '1 not-copied'
+  row 'deploy.yml fails on an empty secret'               "$(deploy_step '' held-value)"              '1 not-copied' 
   rm -rf "$T"
   echo "self-test: $((n - fails))/$n"
   [ "$fails" = 0 ]; exit $?
