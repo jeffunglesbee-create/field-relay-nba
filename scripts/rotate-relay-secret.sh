@@ -314,10 +314,12 @@ FAKE
   root="$(dirname "$0")/.."
   row 'the rotation workflow refuses before it rotates' "$(awk '/--refuse-while-deploying/{g=NR} /--rotate-logged "/{r=NR} END{print (g && r && g<r) ? 0 : 1}' "$root/.github/workflows/rotate-relay-secret.yml")" 0
   # The step's own text, run with stand-ins: what it does for each answer.
-  step=$(python3 -I -c 'import sys,yaml
-for j in yaml.safe_load(open(sys.argv[1]))["jobs"].values():
-    for s in j["steps"]:
-        if "Sync RELAY_SHARED_SECRET to field-laboratory" in s.get("name",""): print(s["run"])' "$root/.github/workflows/deploy.yml")
+  step=$(awk '/^      - name: .*Sync RELAY_SHARED_SECRET to field-laboratory/{f=1; next}
+    f && /^      - /{exit}
+    f && r && /^          /{print substr($0, 11); next}
+    f && r && /^ *$/{print ""; next}
+    f && r{exit}
+    f && /^        run: \|$/{r=1}' "$root/.github/workflows/deploy.yml")
   mkdir -p "$T/stub/scripts"; echo 'echo "COPIED $*"' > "$T/stub/scripts/distribute-relay-secret.sh"
   cp "$0" "$T/stub/scripts/rotate-relay-secret.sh"
   deploy_step() {  # value the run holds, value the relay accepts, [down] -> "<exit code> <copied or not>"
