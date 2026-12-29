@@ -216,7 +216,7 @@ const BREAKS = [
   ['one club in common is enough', 'src/archive-event-row.js', 'sameClub(r.home, home) && sameClub(r.away, away)', 'sameClub(r.home, home) || sameClub(r.away, away)'],
   ['the found row takes the caller\'s names', 'src/index.js', 'moved && held.home != null ? null : home || null', 'home || null'],
   ['a caller can no longer refresh its own names', 'src/index.js', 'const moved = held != null && held.id !== id;', 'const moved = held != null;'],
-  ['the day list serves every stored copy', 'src/index.js', 'regular:    reg.status === \'fulfilled\' ? oneRowPerEvent(reg.value.results || []) : [],', 'regular:    reg.status === \'fulfilled\' ? (reg.value.results || []) : [],'],
+  ['the day list serves every stored copy', 'src/index.js', 'regular:    reg.status === \'fulfilled\' ? oneRowPerEvent(reg.value.results', 'regular:    reg.status === \'fulfilled\' ? (reg.value.results'],
   ['the day list folds every sport', 'src/archive-event-row.js', "if (!ONE_ROW_SPORTS.has(sport)) return false;", ''],
   ['the day list keeps the newer copy', 'src/archive-event-row.js', 'const ordered = [...rows].sort(byRowOrder);', 'const ordered = [...rows].sort(byRowOrder).reverse();'],
   ['the day list folds NHL games with one club in common', 'src/archive-event-row.js', 'sameClub(k.home, r.home) && sameClub(k.away, r.away)', 'sameClub(k.home, r.home) || sameClub(k.away, r.away)'],
