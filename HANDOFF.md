@@ -1,5 +1,11 @@
 # FIELD Relay — HANDOFF
 
+## 2026-12-29 — the three live recap writers carry the GIO editorial block for a finished game
+
+Replaces the 2026-12-28 "backfills only". Finished rows only, no drama figure. First production read scheduled for 2026-12-30 07:00 UTC.
+
+**Session doc:** outbox/cc-session-2026-12-29-gio-live-writers.md
+
 ## 2026-12-29 — the two open write routes take the relay secret; the relay writes golf rows
 
 Built and committed; deploy and the done condition (401 without, 200 with, a scheduled write after the deploy) are recorded in the session doc.

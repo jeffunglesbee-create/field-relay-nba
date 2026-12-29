@@ -2,6 +2,8 @@
 /**
  * check-gio-editorial-wiring.mjs — what CC-CMD-2026-12-28-gio-editorial-wiring built, and what the owner ruled (2026-12-28):
  *   decision 1: the editorial block `gio_archive_editorial` may read at the two backfills ONLY (executeGameBriefBackfill, GET /backfill/game-briefs);
+ *     SUPERSEDED 2026-12-29 (owner: connect the block, ADR-002 not loosened): the live writers get it too, through
+ *     buildFinishedGameEditorialBlock, held by check-gio-editorial-live.mjs. Through assembleContext it stays the backfills' and the probe's.
  *   decision 2: its priority stays last (35).
  * Before this, the block returned '' at all five assembleContext sites. This check holds the hand-over, the two refusals, the order, and the shooting rule.
  *
@@ -195,14 +197,14 @@ check('W5', 'gio_archive_editorial is registered once, last, for every sport; ev
   console.log(`  W5 coverage: parsed ${pairs.length} of ${tokens.length} registry priorities; editorial ${mine[0][1]}, highest other ${Math.max(...others.map(([, p]) => p))}`);
 });
 
-check('W6', 'the call sites: only the two backfills hand over; the second selects finalized_at under an alias; the probe uses the helper; every call is classified', () => {
+check('W6', 'the assembleContext call sites: only the two backfills hand over; the second selects finalized_at under an alias; the probe uses the helper; every call is classified', () => {
   const names = calls.map((c) => c.name).sort();
   assert.deepEqual(names, ['backfill/game-briefs', 'executeGameBriefBackfill', 'game-complete', 'probe-archive', 'probe-scoreboard', 'slate-cycle'], `call sites: ${names}`);
   const total = (indexCode.match(/\bassembleContext\(/g) || []).length;
   assert.equal(calls.length, total, `${calls.length} classified of ${total} assembleContext( calls`);
   for (const n of ['slate-cycle', 'probe-scoreboard', 'game-complete']) {
     const hit = callNamed(n).text.match(/\b(finalized_at|isFinal|archiveGameFields|espn_event_id|espnEventId|gameDate)\b|\bstate\s*:/);
-    assert.equal(hit, null, `${n} carries ${hit && hit[0]} (owner: backfills only)`);
+    assert.equal(hit, null, `${n} carries ${hit && hit[0]} (through assembleContext only the backfills hand over)`);
   }
   for (const n of ['executeGameBriefBackfill', 'backfill/game-briefs']) assert.ok(/\.\.\.archiveGameFields\(/.test(callNamed(n).text), `${n} spreads the helper at the top level`);
   const g = indexCode.slice(indexCode.indexOf("const g = {\n                  sport: row.sport || 'sport'"), indexCode.indexOf('const assembled = await assembleContext(env, g, 600)'));

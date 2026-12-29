@@ -125,7 +125,7 @@ import {
 import { buildFinalsContextBlock } from './finals-context.js';
 import { buildWCTeamContextBlock, slateHasWorldCup, loadWCPatches, applyWCPatch,
          WC_NAME_TO_CODE, WC_TEAM_CONTEXT } from './wc-team-context.js';
-import { assembleContext, findBracketImpact, archiveGameFields } from './context-assembler.js';
+import { assembleContext, findBracketImpact, archiveGameFields, buildFinishedGameEditorialBlock } from './context-assembler.js';
 import { ensureChangeLogTable, reconcile, getRecentChanges, cleanupChangelog } from './sync-reconciler.js';
 import { recordD1Write } from './d1-provenance.js';
 import { checkBriefFreshness } from './brief-freshness.js';
@@ -5627,6 +5627,8 @@ async function handleV2Games(url, env, ctx, request = null) {
                             } catch (e) { console.error(`[V2GAMES] NHL three-stars fetch failed (${g.id}):`, e.message); }
 
                             const _playoff = nhlPlayoffById(g.nhleGameId) === true;   // a series is a playoff game's (owner, 2026-12-27)
+                            // g.espnEventId is the archive twin's (lookupNhlEspnIds above); a game with no verified twin gets no block.
+                            const editorial = await buildFinishedGameEditorialBlock(env, g.espnEventId, fieldDayOfInstant(g.start));
                             const prompt = [
                                 voiceRegisterFor('NHL', { playoff: _playoff }),  // sport-gated exemplars
                                 `Write a 2-3 sentence post-game brief for this NHL result.`,
@@ -5638,6 +5640,7 @@ async function handleV2Games(url, env, ctx, request = null) {
                                 g.venue ? `Venue: ${g.venue}` : '',
                                 shotLine,
                                 starsContext,
+                                editorial,
                                 ``,
                                 `SPORT BOUNDARY: This is an NHL hockey game. Write ONLY NHL hockey content.`,
                                 `Write the brief as a single paragraph. No headers, no bullet points.`,
@@ -10335,6 +10338,10 @@ async function handleJournalismCycle(env, opts = {}) {
               } catch (e) { console.error('[GAME-BRIEF-ENQUEUE] debrief context fetch failed (non-fatal):', e.message); }
             }
 
+            // The editorial block of this finished game's archive row, or nothing (buildFinishedGameEditorialBlock).
+            const _cronEditorialBlock = !_unchangedGame && comp.status?.type?.completed
+              ? await buildFinishedGameEditorialBlock(env, eventId, dateKey) : '';
+
             // Pre-game brief for significant upcoming games — playoff or national TV only.
             // Writes to D1 briefs (brief_type='pre_game') with game_id=internalId so
             // findPreGameBrief can surface it as pre_game_brief in the debrief context later.
@@ -10439,6 +10446,7 @@ async function handleJournalismCycle(env, opts = {}) {
               `Game data: ${gameLine}`,
               _cronDebriefBlock,
               _shotLine,
+              _cronEditorialBlock,
               '',
               isPlayoff
                 ? 'Rules: 50-70 words. Lead with the series stakes. Tactical focus — what decides this game.'
@@ -20582,7 +20590,10 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
                         }
                     }
 
-                    const prompt = buildGameCompletePrompt({ sport, gameId, home, away, homeScore, awayScore, debriefCtx, sportContext });
+                    // GameDO waits for its /archive/game write before this call, so the row it wrote carries its finished mark.
+                    const editorial = await buildFinishedGameEditorialBlock(env, gameId, _gcGameDay);
+                    const prompt = buildGameCompletePrompt({ sport, gameId, home, away, homeScore, awayScore, debriefCtx,
+                        sportContext: [sportContext, editorial].filter(Boolean).join('\n') });
                     await env.JOURNALISM_QUEUE.send({
                         type:        'game-brief',
                         promptSite:  'game-complete',

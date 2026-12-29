@@ -481,7 +481,10 @@ export class GameDO {
                         round:      facts.round,
                         went_to_ot: wentToOT,
                     };
-                    fetch(relayBase + '/archive/game', {
+                    // Waited for, up to 10s: this write stamps the row's finished mark, and the recap asked for below carries the
+                    // game's editorial block only for a row that has it. A failed or refused write still asks for the recap.
+                    await fetch(relayBase + '/archive/game', {
+                        signal: AbortSignal.timeout(10000),
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json', 'X-FIELD-Relay': this.env.RELAY_SHARED_SECRET },
                         body: JSON.stringify(payload),
