@@ -6,15 +6,23 @@
 // differences, both on purpose: the row is dated by the round's first tee in Eastern time (the browser used the viewer's
 // day, which gave one round two rows), and a row the app already wrote is updated in place.
 
-/** The browser's rule, _isGolfRoundComplete: the status words, else the top 60 all through 18. */
+/** The latest round any player in the field has begun, or 0 when no player states one. */
+const latestRound = (lb) => Math.max(0, ...(Array.isArray(lb) ? lb : []).map(p => Number(p?.round) || 0));
+
+/**
+ * The browser's rule, _isGolfRoundComplete: the status words, else the top 60 all through 18. One difference: all through 18
+ * must be all through the SAME round, the latest anyone has begun. Between waves a player not yet started still shows the
+ * last round's 18, and the browser's rule read that as complete.
+ */
 export function isGolfRoundComplete(golf) {
     if (!golf) return false;
     if (/(complete|official|final)/.test(String(golf.status || '').toLowerCase())) return true;
     const lb = golf.leaderboard;
     if (!Array.isArray(lb) || lb.length < 60) return false;
+    const latest = latestRound(lb);
     return lb.slice(0, 60).every(p => {
         const thru = Number(p && p.thru);
-        return Number.isFinite(thru) && thru >= 18;
+        return Number.isFinite(thru) && thru >= 18 && (latest === 0 || Number(p.round) === latest);
     });
 }
 
@@ -40,13 +48,15 @@ export function golfArchiveBodies(enriched) {
 
     let playoff = null;
     const po = enriched.playoff;
-    if (po && po.complete === true && po.winner?.name && easternDay(po.start)) {
+    // A playoff is played the day of the last round, so without its own tee time it takes that day.
+    const playoffDay = po ? easternDay(po.start) ?? easternDay(enriched.roundStart) : null;
+    if (po && po.complete === true && po.winner?.name && playoffDay) {
         const others = (Array.isArray(po.players) ? po.players : []).filter(p => p && p.athleteId !== po.winner.athleteId && p.name).map(p => p.name);
         // The winner's score to par when it is one number; a playoff of several holes is joined ("E -1") and is not one.
         const result = typeof po.winner.result === 'string' && /^[+-]?\d+$|^E$/.test(po.winner.result)
             ? (po.winner.result === 'E' ? 0 : Number(po.winner.result)) : null;
         playoff = {
-            ...base, date: easternDay(po.start), home: enriched.name, away: 'PO', home_score: result, start_time: po.start, ...tail,
+            ...base, date: playoffDay, home: enriched.name, away: 'PO', home_score: result, start_time: po.start, ...tail,
             note: others.length ? `${po.winner.name} won the playoff over ${others.join(', ')}` : `${po.winner.name} won the playoff`,
         };
     }
@@ -57,8 +67,8 @@ const asStored = v => (v === null || v === undefined || v === '' ? '' : Number.i
 const sameRow = (row, body) => asStored(row.home_score) === asStored(body.home_score) && String(row.note ?? '') === String(body.note ?? '');
 
 /** A round can still be followed by a playoff while the top two are level. */
-function nothingLeftToWrite(enriched, regularRounds) {
-    if (enriched.playoff) return enriched.playoff.complete === true;
+function nothingLeftToWrite(enriched, regularRounds, playoff) {
+    if (enriched.playoff) return enriched.playoff.complete === true && playoff !== null;
     if (Number(enriched.round) < Number(regularRounds)) return true; // a tie before the last round is just a tie
     const [a, b] = enriched.leaderboard || [];
     return !!a && (!b || a.toPar !== b.toPar);
@@ -83,6 +93,8 @@ export async function archiveGolfRound(env, deps) {
 
     const enriched = await deps.enriched();
     if (!isGolfRoundComplete(enriched)) { result.skipped = 'round in play'; return result; }
+    // Never write a round that someone has already played past: the row would be replaced by the standings of a later day.
+    if (latestRound(enriched.leaderboard) > Number(enriched.round)) { result.skipped = 'a later round has begun'; return result; }
     const { round, playoff } = golfArchiveBodies(enriched);
     for (const body of [playoff, round]) {
         if (!body) continue;
@@ -101,7 +113,10 @@ export async function archiveGolfRound(env, deps) {
         } catch (e) { console.error('[GOLF-ARCHIVE] the archive write failed, will retry next cycle:', e.message); result.errors++; continue; }
         result.posted++;
     }
-    if (result.errors === 0 && round && nothingLeftToWrite(enriched, board.regularRounds)) {
+    // The mark is the scoreboard's. The object may be an older cached copy, so it counts only when both name the same leader.
+    const agrees = enriched.leaderboard?.[0]?.name === board.leaderboard?.[0]?.name
+        && String(enriched.leaderboard?.[0]?.toPar) === String(board.leaderboard?.[0]?.toPar);
+    if (result.errors === 0 && round && agrees && nothingLeftToWrite(enriched, board.regularRounds, playoff)) {
         try { await env.FIELD_JOURNALISM?.put(markKey, mark, { expirationTtl: 604800 }); }
         catch (e) { console.error('[GOLF-ARCHIVE] the mark write failed:', e.message); }
     }

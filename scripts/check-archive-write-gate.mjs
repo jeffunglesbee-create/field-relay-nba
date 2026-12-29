@@ -210,12 +210,42 @@ async function cases() {
   await row('a tie before the last round is written once; a tie after it is read again for a playoff', async () => {
     const tied = [{ name: 'P0', toPar: '-9', thru: 18 }, { name: 'P1', toPar: '-9', thru: 18 }];
     for (const [round, again] of [[2, 0], [4, 1]]) {
-      const { env, d, full } = deps({ scoreboard: async () => sb({ round, regularRounds: 4 }) });
+      const { env, d, full } = deps({ scoreboard: async () => sb({ round, regularRounds: 4, leaderboard: tied }) });
       d.enriched = (() => { let n = 0; const f = async () => { n++; return enriched({ round, leaderboard: tied }); }; f.reads = () => n; return f; })();
       await golf.archiveGolfRound(env, d);
       await golf.archiveGolfRound(env, d);
       expect(`round ${round}: extra full reads on the second tick`, d.enriched.reads() - 1, again);
     }
+  });
+  await row('between two waves nothing is complete, and a round someone has played past is not rewritten', async () => {
+    const field = (ahead) => Array.from({ length: 70 }, (_, i) => ({ name: `P${i}`, toPar: '-9', thru: 18, round: i < ahead ? 2 : 1 }));
+    expect('one wave in, one not started', golf.isGolfRoundComplete({ status: 'Play Suspended', leaderboard: field(30) }), false);
+    expect('the other 60 behind a later starter', golf.isGolfRoundComplete({ status: 'In Progress', leaderboard: [...field(0), { thru: 3, round: 2 }] }), false);
+    expect('all on one round', golf.isGolfRoundComplete({ status: 'In Progress', leaderboard: field(70) }), true);
+    const behind = [{ name: 'P0', toPar: '-9', thru: 18, round: 1 }, { name: 'P1', toPar: '-8', thru: 18, round: 2 }];
+    const { env, d, posts } = deps({ enriched: async () => enriched({ round: 1, leaderboard: behind }) });
+    const r = await golf.archiveGolfRound(env, d);
+    expect('posts', posts.length, 0);
+    expect('why', r.skipped, 'a later round has begun');
+  });
+  await row('a playoff with no tee time is dated by the last round; an unwritable one is asked again', async () => {
+    const po = { complete: true, players: [{ athleteId: '1', name: 'Marco' }, { athleteId: '2', name: 'Max' }], winner: { athleteId: '1', name: 'Marco', result: '-1' } };
+    const { playoff } = golf.golfArchiveBodies(enriched({ playoff: po }));
+    expect('date', playoff?.date, '2099-12-13');
+    expect('start time', 'start_time' in JSON.parse(JSON.stringify(playoff)), false);
+    const nameless = { complete: true, players: [], winner: {} };
+    const { env, d, full } = deps({ enriched: (() => { let n = 0; const f = async () => { n++; return enriched({ playoff: nameless }); }; f.reads = () => n; return f; })() });
+    await golf.archiveGolfRound(env, d);
+    await golf.archiveGolfRound(env, d);
+    expect('reads', d.enriched.reads(), 2);
+  });
+  await row('an older cached object is written but not marked done', async () => {
+    const stale = [{ name: 'Alpha', toPar: '-8', thru: 18 }];
+    let n = 0;
+    const { env, d } = deps({ enriched: async () => { n++; return enriched({ leaderboard: stale }); } });
+    await golf.archiveGolfRound(env, d);
+    await golf.archiveGolfRound(env, d);
+    expect('reads', n, 2);
   });
   await row('the cycle asks for the golf object without player stats, and that call leaves the served cache alone', async () => {
     const src = readFileSync(INDEX, 'utf8');
@@ -258,7 +288,12 @@ const BREAKS = [
   ['the recap route takes anyone', 'src/index.js', "if (!relaySecretMatches(request.headers.get('X-FIELD-Relay'), env))\n                return new Response('unauthorized', { status: 401, headers: CORS }); // game-complete", "if (false)\n                return new Response('unauthorized', { status: 401, headers: CORS }); // game-complete"],
   ['the catch-up write drops the header', 'src/archive-finalize.js', "'X-FIELD-Relay': deps.relaySecret", "'X-Other': deps.relaySecret"],
   ['the recap catch-up drops the header', 'src/yesterday-recap.js', "'X-FIELD-Relay': env.RELAY_SHARED_SECRET", "'X-Other': env.RELAY_SHARED_SECRET"],
-  ['golf: the thru fallback is gone', 'src/golf-archive.js', 'return Number.isFinite(thru) && thru >= 18;', 'return false;'],
+  ['golf: the thru fallback is gone', 'src/golf-archive.js', 'return Number.isFinite(thru) && thru >= 18 && (latest === 0 || Number(p.round) === latest);', 'return false;'],
+  ['golf: two waves read as one complete round', 'src/golf-archive.js', ' && (latest === 0 || Number(p.round) === latest);', ';'],
+  ['golf: a played-past round is rewritten', 'src/golf-archive.js', "if (latestRound(enriched.leaderboard) > Number(enriched.round)) {", 'if (false) {'],
+  ['golf: a playoff without a tee time is dropped', 'src/golf-archive.js', 'easternDay(po.start) ?? easternDay(enriched.roundStart) : null;', 'easternDay(po.start) : null;'],
+  ['golf: an unwritten playoff counts as done', 'src/golf-archive.js', ' && playoff !== null;', ';'],
+  ['golf: a stale object marks the round done', 'src/golf-archive.js', 'result.errors === 0 && round && agrees &&', 'result.errors === 0 && round &&'],
   ['golf: dated by the tick, not the first tee', 'src/golf-archive.js', 'const date = easternDay(enriched.roundStart);', "const date = easternDay(new Date().toISOString());"],
   ['golf: every tick posts again', 'src/golf-archive.js', 'if (row && sameRow(row, body)) continue;', ''],
   ['golf: the app row keeps a second copy', 'src/golf-archive.js', 'const send = row ? { ...body, date: row.date } : body;', 'const send = body;'],

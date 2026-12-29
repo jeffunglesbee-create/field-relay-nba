@@ -790,7 +790,7 @@ jobs:
 
       # scripts/check-archive-write-gate.mjs (CC-CMD-2026-10-14-archive-game-unauthenticated-write): POST /archive/game and
       # POST /journalism/game-complete take the relay secret, the Worker's nine write calls send it, and the golf rows the app used
-      # to post are written by the journalism cycle. Offline, on a node:sqlite table; --mutate breaks it thirteen ways.
+      # to post are written by the journalism cycle. Offline, on a node:sqlite table; --mutate breaks it eighteen ways.
       - name: The two write routes take the relay secret, and the check can fail
         if: always()
         run: node scripts/check-archive-write-gate.mjs && node scripts/check-archive-write-gate.mjs --mutate
