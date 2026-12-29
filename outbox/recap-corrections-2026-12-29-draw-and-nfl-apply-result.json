@@ -1,0 +1,14 @@
+{
+  "mode": "apply",
+  "at": "2026-12-29T12:56:59.417Z",
+  "planned": 42,
+  "before": {
+    "pending": 42
+  },
+  "updates_sent": 42,
+  "after": {
+    "done": 42
+  },
+  "write_errors": [],
+  "not_as_planned": []
+}
