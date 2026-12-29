@@ -18,7 +18,7 @@ and tested locally, not yet run on a runner. Press it when no deploy is running 
 
 ## SESSION CLOSE-OUT — 2026-12-29 (owner: "Re: re-write sentence with wrong score. We want correct scores; however it gets done") — layer 2d-score reads final-score claims only, and cuts a sentence that still claims a wrong one
 
-**HEAD:** `2cd5cf9b` → `SCORE_SHA` · **Branch:** main
+**HEAD:** `2cd5cf9b` → `3203dfd1` · **Branch:** main
 
 **Session doc:** outbox/cc-session-2026-12-29-score-layer.md
 
