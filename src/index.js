@@ -5,6 +5,7 @@ import { GameDO } from './game-do.js';
 import { handleV2GioRoute } from './gio-v1.js';
 import { handleV2GioJournalismRoute } from './gio-journalism.js';
 import { lookupNhlEspnIds } from './gio-identity.js';
+import { attachNhlFinalRecaps } from './nhl-final-recap.js';
 import { ARCHIVE_SPORT_TO_ODDS_KEY, archiveSportToOddsKey, cronSportLeagueToOddsKey } from './odds-sport-keys.js';
 import { readQuotaHeader } from './budget-helpers.js';
 import { oddsDigest, reachableCollisions as reachableOf } from './collision-reach.js';
@@ -491,6 +492,15 @@ const NHL_HEADERS = {
     'Origin':     'https://www.nhl.com',
     'Accept':     'application/json',
 };
+// The NHL's own record of one date: each game's NHL number, the two clubs, the state and the score. GET /context/date reads it to find a finished card's recap under that number
+// (src/nhl-final-recap.js). Cached like the schedule reads (Rule 78), and given four seconds: the day route answers without it.
+async function readNhlScoreBoard(date) {
+    const url = `${NHL_BASE}/v1/score/${date}`;
+    const r = await fetch(url, { headers: NHL_HEADERS, signal: AbortSignal.timeout(4000), cf: { cacheTtl: NHL_CACHE_TTL_SCHEDULE, cacheEverything: true, cacheKey: url } });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return r.json();
+}
+
 const NHL_ALLOWED_EXACT = [
     '/v1/scoreboard/now',
     '/v1/standings/now',
@@ -13456,6 +13466,13 @@ export default {
                     standings: st.status  === 'fulfilled' ? (st.value.results  || []) : [],
                     _errors:   _errors.length ? _errors : undefined,
                 };
+                // A finished NHL card is served its own final recap, also when the recap is filed under the NHL's game number or on the day after (src/nhl-final-recap.js; CONTRACTS.md).
+                if (br.status === 'fulfilled') {
+                    const recaps = await attachNhlFinalRecaps({ db: env.ARCHIVE_DB, date, rows: [...payload.games.regular, ...payload.games.postseason],
+                        briefs: payload.briefs, readScoreBoard: readNhlScoreBoard });
+                    payload.briefs = recaps.briefs;
+                    if (recaps.error) payload._errors = [..._errors, { source: 'nhl_recaps', reason: recaps.error }];
+                }
                 // The cbb rows go AFTER the others, and only when there are some: the payload above is built exactly as it was before include=cbb existed.
                 if (cbbRows.length > 0) payload.games.regular = payload.games.regular.concat(cbbRows);
                 return new Response(JSON.stringify(payload), {

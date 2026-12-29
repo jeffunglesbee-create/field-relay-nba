@@ -2901,6 +2901,27 @@ briefs.date  (the row the consumer inserts)
 - **Preview rows (`brief_type: 'pre_game'`) do not go through the queue** (written 2026-12-23). Both writers in `handleJournalismCycle` (urgent and batched) insert the row themselves and date it `fieldDayOfInstant(ev.date)`, the Eastern day of the start. Before that they took a UTC slice of the start, so a late-evening Eastern start (7 pm or later in winter) was filed under the next day, and `GET /context/date/<day>`, which returns every brief of a day, served it there. Rows already written are unchanged, and `ON CONFLICT(id) DO NOTHING` keeps the first date.
 - jubilant-bassoon's copy of this file must be synced with this change.
 
+## `GET /context/date/<day>` — a finished NHL card's final recap (relay-owned, written 2026-12-29)
+
+An NHL game has two numbers. The archive row, which is the card, holds ESPN's (`espn_event_id`); the recap written from the NHL slate is filed under the NHL's (`briefs.game_id` = `nhl:{nhlGameId}`; GameDO's completion write stores the bare `{nhlGameId}`), and many such rows are dated the day after the game. A consumer joins a brief to a card by the card's `id` or ESPN number (field-tonight `briefKeyMatches`), so a finished card kept the `game_live` text written during the game: 337 of 690 finished NHL cards on the served days 2026-09-19 to 12-28 (measured 2026-12-29).
+
+The route now serves such a card its own recap. It acts only on an NHL card of the day with `finalized_at` and both scores that no `game_recap` in the payload joins:
+
+```
+briefs[]  (a row the route re-numbered)
+   game_id         = the card's espn_event_id (its id when it has none)
+   stored_game_id  = the game_id the row is stored under ('nhl:2026020604'); present ONLY on a re-numbered row
+   date            = as stored. A recap dated the day after is appended to briefs[], so briefs[] can hold a game_recap whose date is not <day>
+```
+
+- **Which recap.** A `game_recap` of `<day>` or the next day filed under the card's own number; else one filed under the NHL number that the NHL's own record of `<day>` (`api-web.nhle.com/v1/score/<day>`) gives the card: both clubs, one archive row, state `FINAL` or `OFF`, the same final score. `nhl:{id}` is preferred to the bare number. Anything less attaches nothing. The start time is not compared (on 6 of the 337 the two sources list different starts).
+- **Nothing is written** to `ARCHIVE_DB`; the stored row keeps its `game_id` and `date`.
+- **Cost.** Nothing when every finished NHL card already joins a recap. Else one `ARCHIVE_DB` read (the next day's NHL recaps) and, only if a recap under an NHL number is in hand, one score-board read (cached 300 s, 4 s limit).
+- **Failure.** Either read failing leaves that part undone, answers 200 and adds `_errors: [{ source: 'nhl_recaps', reason }]`.
+- **Not changed:** `GET /context/game/...` (matches `briefs.game_id`, or a brief id that holds the asked id) and `GET /journalism/game/{eventId}` (reads KV `brief:game:{eventId}`); neither looks up the NHL number for an ESPN id.
+- **Verification:** `scripts/check-nhl-final-recap.mjs` (+ `--mutate`, 23 breaks), run by `deploy.yml` and `guards.yml`. **STAGED until deployed:** `curl -s 'https://field-relay-nba.jeffunglesbee.workers.dev/context/date/2026-12-26' | node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8"));console.log(d.briefs.filter(b=>b.stored_game_id==="nhl:2026020604").map(b=>b.game_id))'` must print `[ '401892997' ]`.
+- jubilant-bassoon's copy of this file must be synced with this change.
+
 ## GET /nfl/live/plays?event={espnGameId}&last={1..20, default 12} (relay route)
 
 The newest plays of one NFL game, compact, for a consumer that cannot read ESPN's whole summary (~600 KB, the plays after the first 12 KB).

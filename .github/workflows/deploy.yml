@@ -848,6 +848,14 @@ jobs:
         if: always()
         run: node scripts/check-nhl-slate-espn-id.mjs && node scripts/check-nhl-slate-espn-id.mjs --mutate
 
+      # field-relay-nba CONTRACTS.md ("a finished NHL card's final recap"): GET /context/date/<day> serves a finished hockey card its own recap, also when the recap is filed under
+      # the NHL's game number or on the day after. scripts/check-nhl-final-recap.mjs runs the real worker on 8 real days (the same two clubs on consecutive days among them) and
+      # the NHL's real score boards; --mutate breaks src/ 23 ways and each break must turn the check red. It runs in about 20 seconds.
+      # if: always() is required here (rule D1 of scripts/check-doc-checks-always-run.py).
+      - name: A finished hockey card serves its own final recap, never another game's, and the check can fail
+        if: always()
+        run: node scripts/check-nhl-final-recap.mjs && node scripts/check-nhl-final-recap.mjs --mutate
+
       # field-relay-nba docs/CC-CMD-2026-12-27-bsd-lineups-capture.md and CONTRACTS.md (GET /v2/gio/journalism, analyses.process): the process finding reads the R2
       # shotmap by the shot's real side (`home`) and the archive's competition label. scripts/check-gio-r2-depth.mjs runs it on real captures of three finished
       # matches, asserted to exact figures, and on a real lineups document and incidents pair; --mutate breaks src/gio-r2-depth.js 15 ways and each break must turn
