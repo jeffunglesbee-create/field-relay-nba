@@ -14,6 +14,15 @@ Each plan file holds every row's old and new text; `MODE=restore` writes the old
 
 One NFL row the check rejected is left unchanged (`game_recap_nfl_401872953`: its figure is true read as overall record).
 
+## Dates, types and match ids (`outbox/column-corrections-2026-12-29.json`, 423 values)
+
+95 NHL recaps and 313 NHL previews filed a day late; 9 in-game texts held as recaps become `game_live`; 6 World Cup match ids.
+Applied by `scripts/apply-column-corrections.mjs` (`apply-column-corrections.yml`), which writes nothing if any row holds a third value.
+
+500 more previews filed a day late are from other sports (`...-held-previews.json`). The approved line named the NHL, so they are not changed.
+
+Effects: 27 NHL games will show two recap rows on one day (two writers, both already stored); the 9 retyped rows keep their recap ids.
+
 ## How the text was checked
 
 - A second reader compared every row with the stored text byte for byte and every changed fact with ESPN.

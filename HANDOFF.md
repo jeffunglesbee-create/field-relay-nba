@@ -1,5 +1,11 @@
 # FIELD Relay — HANDOFF
 
+## 2026-12-29 — stored recap corrections: 114 texts and 423 dates, types and match ids, each with a saved copy
+
+Result files beside each plan record the apply run. 500 non-NHL previews filed a day late are listed and not changed.
+
+**Session doc:** outbox/cc-session-2026-12-29-stored-text.md
+
 ## 2026-12-29 — the three live recap writers carry the GIO editorial block for a finished game
 
 Replaces the 2026-12-28 "backfills only". Finished rows only, no drama figure. First production read scheduled for 2026-12-30 07:00 UTC.
