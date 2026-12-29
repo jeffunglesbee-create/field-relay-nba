@@ -266,3 +266,9 @@ decode base64; it had 0 base64 carriers on 2026-10-14.
 
 Step 3 (the dispatch) is unchanged and still the owner's. Nothing above
 blocks it now.
+
+## 2026-12-29 — the first press failed at the self-test; fixed
+
+Run 52442546525 stopped before any write. The script would also have written the new value into the log this repo
+commits. Fixed, with a guard against a running deploy copying the old value back. Step 3 is still one press, when no
+deploy is running; do not cancel it once started. Record: `outbox/cc-session-2026-12-29-rotation-first-press.md`.

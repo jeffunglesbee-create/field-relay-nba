@@ -1217,3 +1217,15 @@ jobs:
         run: |
           node scripts/gate-sweep.mjs --self-test
           node scripts/gate-sweep.mjs --mutate
+
+      # 2026-12-29. The rotation's self-test ran only inside rotate-relay-secret.yml, so the first time it ran on a runner was the owner's
+      # first press (run 52442546525), where it failed 0/6: the script printed the new value in its mask command, into the log the workflow
+      # commits to this public repo. Fake transport, no credential, a few seconds. docs/CC-CMD-2026-08-25-rotate-relay-secret.md.
+      - name: the secret rotation keeps the new value out of the log it commits, and rolls back on any failure (Rule 90)
+        if: always()
+        run: bash scripts/rotate-relay-secret.sh --self-test
+
+      # 2026-12-29. The ambient capture probe committed tail events whole, and a tail event carries the request headers, X-FIELD-Relay among them.
+      - name: a kept tail event is written without request header values or query strings (Rule 90)
+        if: always()
+        run: node scripts/tail-scrub.mjs --self-test
