@@ -794,6 +794,15 @@ export function assembleGioJournalism({ game: gameRow, peers: peerRows = [], pri
   };
 }
 
+// The one instruction line between the numeral budget and the claims. Owner, 2026-12-29, after "through the archive" was copied word for word from a clause into
+// a stored brief (outbox/gio-editorial-real-backfill-2026-12-29.md): "left, yet, mixed in more gracefully". The clause wording is the pass-2 author's and is NOT
+// changed; this asks the writer to weave the angles in rather than quote them, and to keep FIELD's own vocabulary (the archive, the beat threads, the callbacks)
+// out of what a reader sees. It says "line", not "clause": a beat-thread sentence was copied too. It tells the writer to PARAPHRASE a prior brief and not to repeat
+// its score, because the quality chain's 2d-score layer (src/journalism-quality.js) retries any N-N that is not the current game's score, and a quoted prior brief
+// carries one. Held by scripts/check-gio-editorial-wiring.mjs row W8, size included: the editorial block's budget is 240 tokens and the assembler skips a block
+// over 360, and the largest of 2,219 real packets was 350 with this line in.
+const EDITORIAL_VOICE_LINE = 'Voice: weave these angles in your own words, keeping each claim\'s meaning. Never copy a line word for word or say "the archive", "beat thread" or "callback"; paraphrase a prior brief and never repeat its score.';
+
 /**
  * Format a `field.gio.journalism.v1` record as a tight, anti-stat-soup prompt block for FIELD's journalism writer.
  * ADR-002 PROHIBITED #3 guard: strips any clause derived from archived `drama_peak` so raw drama numbers/percentiles
@@ -813,6 +822,14 @@ export function formatEditorialPromptPacket(doc) {
     `Archive window: ${doc.archiveWindow.label}`,
     `Numeral budget: at most ${doc.brief.numeralBudget} numerals across the paragraph (<= 1 per sentence).`,
   ];
+  // "Weave these angles" means nothing when there are none (16% of 2,219 real packets are the four header lines and nothing else), so the line is only there
+  // when a clause, a callback, a beat thread or a player note is.
+  const hasAngles = safeClauses.length > 0
+    || Boolean(doc.callback)
+    || (Array.isArray(doc.teamCallbacks) && doc.teamCallbacks.length > 0)
+    || (Array.isArray(doc.beatNotebook) && doc.beatNotebook.length > 0)
+    || (Array.isArray(doc.actorMemory) && doc.actorMemory.length > 0);
+  if (hasAngles) lines.push(EDITORIAL_VOICE_LINE);
   if (safeClauses.length) {
     lines.push('Approved claims (use only these angles; do not recite a stat ledger):');
     for (const c of safeClauses) {

@@ -15,6 +15,10 @@
  *       backfill selects finalized_at from both tables UNDER AN ALIAS (so runQualityChain's `game.finalized_at` still reads nothing there: handing Dim 11 its
  *       fact is a scoring-era change, src/journalism-quality.js eras 7 and 8, and not this CC-CMD's); the probe's archive mode uses the same helper; every
  *       assembleContext( in the file is classified
+ *   W8  the packet carries ONE pinned Voice line (weave the angles in your own words; never copy a line word for word or say "the archive", "beat thread" or "callback";
+ *       paraphrase a prior brief and never repeat its score), on one physical line right after the numeral budget, exactly when there is an angle to weave, and
+ *       small enough not to squeeze the block's budget. Owner, 2026-12-29, on seeing "through the archive" copied into a stored brief: "left, yet, mixed in more
+ *       gracefully": the clause wording is NOT changed. The text is pinned here so a polarity flip ("Always copy") or an appended contradiction turns the row red.
  *   W7  the packet's own clauses print no shooting figure about THIS match: on a real capture whose facts DO carry shot counts, no packet line states one and
  *       the shot module's one-statement rule has nothing to see. NOT claimed: a stored recap quoted as a callback can carry a figure about an EARLIER match
  *       (6 of 2,219 live packets, 0.27%, measured 2026-12-28 by the review of this change); that path is not a second statement about this match's shooting.
@@ -34,7 +38,7 @@ const SRC_DIR = fileURLToPath(new URL('../src/', import.meta.url));
 const CA_PATH = process.env.GIO_EDITORIAL_CA_MODULE || path.join(SRC_DIR, 'context-assembler.js');
 const JOURN_PATH = process.env.GIO_EDITORIAL_JOURN_MODULE || path.join(SRC_DIR, 'gio-journalism.js');
 const INDEX_PATH = process.env.GIO_EDITORIAL_INDEX_SRC || path.join(SRC_DIR, 'index.js');
-const EXPECTED_ROWS = ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7'];
+const EXPECTED_ROWS = ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8'];
 
 const ca = await import(pathToFileURL(CA_PATH).href);
 const journ = await import(pathToFileURL(JOURN_PATH).href);
@@ -47,6 +51,7 @@ const { assembleContext, archiveGameFields } = ca;
 const stripComments = (s) => s.replace(/(^|\n)[ \t]*\/\*[\s\S]*?\*\//g, '$1').replace(/(^|[ \t])\/\/.*$/gm, '$1');
 const caCode = stripComments(readFileSync(CA_PATH, 'utf8'));
 const indexCode = stripComments(readFileSync(INDEX_PATH, 'utf8'));
+const journCode = stripComments(readFileSync(JOURN_PATH, 'utf8'));
 
 const rows = [];
 const check = (id, desc, fn) => {
@@ -212,13 +217,18 @@ check('W6', 'the call sites: only the two backfills hand over; the second select
   console.log(`  W6 coverage: ${calls.length} of ${total} assembleContext calls classified`);
 });
 
-await checkAsync('W7', 'the packet\'s own clauses print no shooting figure about this match, on a capture whose facts carry shot counts', async () => {
+// The real Lyon 1-2 Marseille capture (27 shots to 6), formatted through the repo's own assembler: shared by W7 and W8.
+function lyonDoc() {
   const PROCESS_CASES = JSON.parse(readFileSync(fileURLToPath(new URL('../outbox/fixture-bsd-process-cases-2026-12-27.json', import.meta.url)), 'utf8')).cases;
-  const c = PROCESS_CASES.shots_only_loser_ahead_on_xg; // Lyon 1-2 Marseille, 27 shots to 6: the shot module says the count is worth stating
+  const c = PROCESS_CASES.shots_only_loser_ahead_on_xg;
   const game = { id: c.d1_id, sport: 'Ligue 1', league: 'Ligue 1', date: c.date, home: c.home, away: c.away, home_score: c.home_score, away_score: c.away_score, finalized_at: `${c.date} 20:00:00`, espn_event_id: '1', bsd_event_id: '1' };
   const process = r2.analyzeSoccerProcessFromR2({ game, statsBody: c.stats, fetchedAt: '2026-12-27T06:00:00Z', copyFinal: true });
   assert.equal(process.status, 'found');
-  const doc = journ.assembleGioJournalism({ game, peers: [], priorBriefs: [], r2Enrichment: { process, actorMemory: [] }, assembledAt: '2026-12-27T06:00:00Z' });
+  return journ.assembleGioJournalism({ game, peers: [], priorBriefs: [], r2Enrichment: { process, actorMemory: [] }, assembledAt: '2026-12-27T06:00:00Z' });
+}
+
+await checkAsync('W7', 'the packet\'s own clauses print no shooting figure about this match, on a capture whose facts carry shot counts', async () => {
+  const doc = lyonDoc();
   // The precondition, so the row cannot pass for want of a count to find: the receipt facts DO state shot counts.
   const factTexts = (doc.brief?.clauses || []).flatMap((cl) => (cl.receipt?.facts || []).map((f) => String(f.statement)));
   assert.ok(factTexts.some((t) => /\b\d+ shots\b/.test(t)), `no fact states a shot count: ${JSON.stringify(factTexts)}`);
@@ -229,6 +239,62 @@ await checkAsync('W7', 'the packet\'s own clauses print no shooting figure about
   const FIGURE = /\b\d+\s+(shots?|on target)\b|\bshots?\s+\d+\s*[-–]\s*\d+|\bon target\s+\d|\bshots on goal\b|\bxG\b/i;
   assert.equal(FIGURE.test(packet), false, `a shooting figure reached the packet: ${packet}`);
   assert.equal(statesShooting(packet), false);
+});
+
+// The owner-approved Voice line, pinned. Editing it is a deliberate act that edits this string too, and the property assertions below are what still guard it
+// then. GIO_EDITORIAL_VOICE_GOLDEN lets the mutation harness replace the pin so each property assertion can be failed ON ITS OWN (Rule 90): a mutant that
+// changes the line and hands the harness the matching pin can only go red through a property, never through the pin.
+const VOICE_GOLDEN = process.env.GIO_EDITORIAL_VOICE_GOLDEN
+  || 'Voice: weave these angles in your own words, keeping each claim\'s meaning. Never copy a line word for word or say "the archive", "beat thread" or "callback"; paraphrase a prior brief and never repeat its score.';
+const SECTION_START = /^(Approved claims|Prior FIELD brief callback|Active team beat threads|Archived player notes)/;
+const VOICE_TOKEN_CAP = 56; // estimated tokens (chars / 4) the line may add to a packet; the editorial block's budget is 240 and the assembler skips a block over 360
+// The document fields formatEditorialPromptPacket reads, classified: a new one the row has not classified fails it, so the denominator comes from the source.
+const HEADER_FIELDS = ['schema', 'home', 'away', 'date', 'storyShape', 'archiveWindow', 'brief'];
+check('W8', 'the packet carries the pinned Voice line once, on one line, right after the numeral budget, exactly when there is an angle to weave, and it stays small', () => {
+  const fnStart = journCode.indexOf('export function formatEditorialPromptPacket');
+  assert.ok(fnStart > 0, 'formatEditorialPromptPacket found');
+  const fnSrc = journCode.slice(fnStart, journCode.indexOf('// ── 3. HTTP route handler', fnStart));
+  const readFields = [...new Set([...fnSrc.matchAll(/\bdoc\.(\w+)/g)].map((m) => m[1]))];
+  const angleSources = ['clauses', ...readFields.filter((f) => !HEADER_FIELDS.includes(f))].sort();
+  const base = {
+    schema: 'field.gio.journalism.v1', home: 'Home', away: 'Away', date: '2026-12-27',
+    storyShape: { label: 'Routine hold' }, archiveWindow: { label: '250 archived games' }, brief: { numeralBudget: 3, clauses: [] }, beatNotebook: [],
+  };
+  const clause = (statement) => ({ role: 'lead', text: 'Home held on.', receipt: { claimKind: 'measured', facts: [{ statement }] } });
+  const SHAPES = [
+    // [label, document, a Voice line is expected, the angle source it exercises]
+    ['no angle at all', base, false, null],
+    ['a clause that is only a drama clause (stripped, so no angle)', { ...base, brief: { ...base.brief, clauses: [clause('The drama peak was high.')] } }, false, null],
+    ['clauses only', { ...base, brief: { ...base.brief, clauses: [clause('Home won 3-2.')] } }, true, 'clauses'],
+    ['a callback only', { ...base, callback: { date: '2026-12-20', excerpt: 'Home won big.' } }, true, 'callback'],
+    ['a team callback only', { ...base, teamCallbacks: [{ team: 'Home', opponent: 'Away', date: '2026-12-20', excerpt: 'Home won big.' }] }, true, 'teamCallbacks'],
+    ['a beat thread only', { ...base, beatNotebook: [{ team: 'Home', topic: 'Recent form drift', verdict: 'broken', sample: 16, summary: 'Home slid.' }] }, true, 'beatNotebook'],
+    ['a player note only', { ...base, actorMemory: [{ playerName: 'A B', team: 'Home', window: 'last 5', text: 'A B scored.' }] }, true, 'actorMemory'],
+    ['the Lyon capture (real clauses and a process clause)', lyonDoc(), true, 'clauses'],
+  ];
+  const covered = [...new Set(SHAPES.map((x) => x[3]).filter(Boolean))].sort();
+  assert.deepEqual(covered, angleSources, `the shapes cover ${JSON.stringify(covered)}; the formatter reads angle sources ${JSON.stringify(angleSources)}`);
+  const unclassified = readFields.filter((f) => !HEADER_FIELDS.includes(f) && !['callback', 'teamCallbacks', 'beatNotebook', 'actorMemory'].includes(f));
+  assert.deepEqual(unclassified, [], `the formatter reads a document field this row has not classified: ${unclassified}`);
+  for (const [label, doc, expected] of SHAPES) {
+    const packet = journ.formatEditorialPromptPacket(doc);
+    const lines = packet.split('\n');
+    const at = lines.findIndex((l) => /^Voice:/.test(l));
+    if (!expected) { assert.equal(at, -1, `${label}: a Voice line where there is no angle to weave`); continue; }
+    assert.ok(at >= 0, `${label}: no Voice line, and there is an angle to weave`);
+    assert.equal(lines.filter((l) => /^Voice:/.test(l)).length, 1, `${label}: more than one Voice line`);
+    const next = lines.findIndex((l, i) => i > at && SECTION_START.test(l));
+    const block = lines.slice(at, next === -1 ? lines.length : next);
+    assert.equal(block.length, 1, `${label}: the Voice section is ${block.length} physical lines, not one: ${JSON.stringify(block)}`);
+    const numeral = lines.findIndex((l) => /^Numeral budget:/.test(l));
+    assert.ok(numeral >= 0 && at === numeral + 1, `${label}: the Voice line must follow the numeral budget (it is line ${at}, the budget is line ${numeral})`);
+    assert.equal(block.join('\n'), VOICE_GOLDEN, `${label}: the Voice line is not the pinned text: ${JSON.stringify(block.join('\n'))}`);
+    assert.equal(/\d/.test(block.join('\n')), false, `${label}: the Voice line carries a digit, which the numeral budget would have to count`);
+    assert.equal(/\bshots?\b|\bxG\b|\bon target\b|\bdrama\b/i.test(block.join('\n')), false, `${label}: the Voice line names shooting or drama`);
+    const grew = Math.ceil((packet.length - lines.filter((_, i) => i !== at).join('\n').length) / 4);
+    assert.ok(grew <= VOICE_TOKEN_CAP, `${label}: the Voice line grows the packet by ${grew} estimated tokens (cap ${VOICE_TOKEN_CAP})`);
+  }
+  console.log(`  W8 coverage: ${SHAPES.length} document shapes; angle sources covered ${covered.length} of ${angleSources.length} (${angleSources.join(', ')}); the Voice line adds ${Math.ceil((VOICE_GOLDEN.length + 1) / 4)} estimated tokens`);
 });
 
 globalThis.fetch = realFetch;
@@ -277,24 +343,59 @@ const MUTATIONS = [
   ['M25 BACKFILL-GAME-BRIEFS stops selecting the column from postseason_games', 'index', POST_ALIAS, 'g.venue, g.espn_event_id,\n                           g.series_key', 'W6'],
   ['M26 BACKFILL-GAME-BRIEFS selects the column without the alias (scores move)', 'index', REG_ALIAS, 'g.venue, g.espn_event_id, g.finalized_at,\n                           NULL as series_key', 'W6'],
   ['M27 the probe archive mode stops using the helper', 'index', '                  ...archiveGameFields(row),\n', '', 'W6'],
+  // M28 to M43 hold row W8. Each carries {exact: true}: the row it names must be the ONLY row that goes red, so a mutant that broke the import or the syntax cannot pass.
+  // Those with {golden} change the line AND hand the harness the matching pin, so only a property assertion (digit, shot word, size, one line) can turn the row red.
+  ['M28 the Voice line is not in the packet', 'journ', '  if (hasAngles) lines.push(EDITORIAL_VOICE_LINE);\n', '', 'W8', { exact: true, message: 'no Voice line, and there is an angle' }],
+  ['M29 the Voice line stops naming the archive', 'journ', 'or say "the archive", "beat thread"', 'or say "beat thread"', 'W8', { exact: true, message: 'is not the pinned text' }],
+  ['M30 the Voice line moves to the end of the packet, after the claims', 'journ',
+    ['  if (hasAngles) lines.push(EDITORIAL_VOICE_LINE);\n', "  return lines.join('\\n');\n}\n\n// ── 3. HTTP route handler"],
+    ['', "  if (hasAngles) lines.push(EDITORIAL_VOICE_LINE);\n  return lines.join('\\n');\n}\n\n// ── 3. HTTP route handler"], 'W8', { exact: true, message: 'must follow the numeral budget' }],
+  ['M31 the Voice line asks about the shots (pin matched, so only the shot-word assertion can fire)', 'journ', "never repeat its score.';", "never repeat its score. Mention the shots.';", 'W8',
+    { exact: true, message: 'names shooting or drama', golden: 'Voice: weave these angles in your own words, keeping each claim\'s meaning. Never copy a line word for word or say "the archive", "beat thread" or "callback"; paraphrase a prior brief and never repeat its score. Mention the shots.' }],
+  ['M32 the Voice line carries a digit (pin matched)', 'journ', 'in your own words,', 'in your own 2 words,', 'W8',
+    { exact: true, message: 'carries a digit', golden: 'Voice: weave these angles in your own 2 words, keeping each claim\'s meaning. Never copy a line word for word or say "the archive", "beat thread" or "callback"; paraphrase a prior brief and never repeat its score.' }],
+  ['M33 the Voice line grows past its size cap (pin matched)', 'journ', "never repeat its score.';", "never repeat its score. Keep the paragraph fluent, natural, varied, measured, calm, plain, clear, direct, honest, balanced, kind and brief.';", 'W8',
+    { exact: true, message: 'grows the packet by', golden: 'Voice: weave these angles in your own words, keeping each claim\'s meaning. Never copy a line word for word or say "the archive", "beat thread" or "callback"; paraphrase a prior brief and never repeat its score. Keep the paragraph fluent, natural, varied, measured, calm, plain, clear, direct, honest, balanced, kind and brief.' }],
+  ['M34 the Voice line is pushed twice', 'journ', '  if (hasAngles) lines.push(EDITORIAL_VOICE_LINE);\n', '  if (hasAngles) lines.push(EDITORIAL_VOICE_LINE);\n  if (hasAngles) lines.push(EDITORIAL_VOICE_LINE);\n', 'W8', { exact: true, message: 'more than one Voice line' }],
+  ['M35 the Voice line says Always where it said Never', 'journ', 'Never copy a line word for word', 'Always copy a line word for word', 'W8', { exact: true, message: 'is not the pinned text' }],
+  ['M36 a contradicting sentence is appended to the Voice line', 'journ', "never repeat its score.';", "never repeat its score. Use as many figures as you like.';", 'W8', { exact: true, message: 'is not the pinned text' }],
+  ['M37 the Voice line spills onto a second physical line (pin matched)', 'journ', "never repeat its score.';", "never repeat its score.\\nKeep it plain.';", 'W8',
+    { exact: true, message: 'physical lines, not one', golden: 'Voice: weave these angles in your own words, keeping each claim\'s meaning. Never copy a line word for word or say "the archive", "beat thread" or "callback"; paraphrase a prior brief and never repeat its score.\nKeep it plain.' }],
+  ['M38 no Voice line when a clause is the only angle', 'journ', 'const hasAngles = safeClauses.length > 0\n    || Boolean(doc.callback)', 'const hasAngles = Boolean(doc.callback)', 'W8', { exact: true, message: 'no Voice line, and there is an angle' }],
+  ['M39 no Voice line when a callback is the only angle', 'journ', '    || Boolean(doc.callback)\n', '', 'W8', { exact: true, message: 'no Voice line, and there is an angle' }],
+  ['M40 no Voice line when a team callback is the only angle', 'journ', '    || (Array.isArray(doc.teamCallbacks) && doc.teamCallbacks.length > 0)\n', '', 'W8', { exact: true, message: 'no Voice line, and there is an angle' }],
+  ['M41 no Voice line when a beat thread is the only angle', 'journ', '    || (Array.isArray(doc.beatNotebook) && doc.beatNotebook.length > 0)\n', '', 'W8', { exact: true, message: 'no Voice line, and there is an angle' }],
+  ['M42 no Voice line when a player note is the only angle', 'journ', '    || (Array.isArray(doc.actorMemory) && doc.actorMemory.length > 0);', ';', 'W8', { exact: true, message: 'no Voice line, and there is an angle' }],
+  ['M43 the Voice line is there even when there is no angle', 'journ', 'const hasAngles = safeClauses.length > 0', 'const hasAngles = true || safeClauses.length > 0', 'W8', { exact: true, message: 'a Voice line where there is no angle' }],
 ];
 
 const FILES = { ca: [CA_PATH, 'GIO_EDITORIAL_CA_MODULE'], journ: [JOURN_PATH, 'GIO_EDITORIAL_JOURN_MODULE'], index: [INDEX_PATH, 'GIO_EDITORIAL_INDEX_SRC'] };
 let caught = 0;
-for (const [name, key, from, to, expectRow] of MUTATIONS) {
+for (const [name, key, from, to, expectRow, opts = {}] of MUTATIONS) {
   const [file, envName] = FILES[key];
   const text = readFileSync(file, 'utf8');
-  const occurrences = text.split(from).length - 1;
-  assert.equal(occurrences, 1, `mutation anchor must appear once (found ${occurrences}): ${name}`);
-  const tmp = path.join(path.dirname(file), `.gio-editorial-mutant-${key}-${Date.now()}${path.extname(file)}`);
-  const mutated = text.replace(from, () => to);
-  assert.notEqual(mutated, text, `mutation was not applied: ${name}`);
+  // One edit, or several applied in order: each anchor must appear exactly once in the text as it stands when that edit is applied.
+  const edits = Array.isArray(from) ? from.map((f, i) => [f, to[i]]) : [[from, to]];
+  let mutated = text;
+  for (const [f, t] of edits) {
+    const occurrences = mutated.split(f).length - 1;
+    assert.equal(occurrences, 1, `mutation anchor must appear once (found ${occurrences}): ${name}`);
+    const next = mutated.replace(f, () => t);
+    assert.notEqual(next, mutated, `mutation was not applied: ${name}`);
+    mutated = next;
+  }
+  const tmp = path.join(path.dirname(file), `.mutant-gio-editorial-${key}-${Date.now()}${path.extname(file)}`);
   writeFileSync(tmp, mutated, 'utf8');
   try {
-    const res = spawnSync(process.execPath, [HERE], { env: { ...process.env, [envName]: tmp }, encoding: 'utf8' });
+    const env = { ...process.env, [envName]: tmp };
+    if (opts.golden) env.GIO_EDITORIAL_VOICE_GOLDEN = opts.golden;
+    const res = spawnSync(process.execPath, [HERE], { env, encoding: 'utf8' });
     if (res.status === 0) { console.error(`MUTANT SURVIVED: ${name}`); process.exitCode = 1; break; }
     // Red for the right reason: a mutant that broke the import or the syntax would turn every row red and prove nothing about the row it targets.
     const redRows = [...String(res.stderr).matchAll(/^FAIL (W\d+):/gm)].map((m) => m[1]);
+    if (opts.exact && redRows.join(',') !== expectRow) { console.error(`MUTANT CAUGHT BY MORE THAN THE ROW IT TARGETS: ${name} (expected only ${expectRow}, red rows: ${redRows.join(',') || 'none'}; stderr: ${String(res.stderr).slice(0, 300)})`); process.exitCode = 1; break; }
+    // Right row, right assertion: W8 holds several, and a mutant that trips a different one than it was written for has not proven that one can fail.
+    if (opts.message && !String(res.stderr).includes(opts.message)) { console.error(`MUTANT RED IN THE RIGHT ROW BUT NOT BY ITS ASSERTION: ${name} (wanted "${opts.message}"; stderr: ${String(res.stderr).slice(0, 400)})`); process.exitCode = 1; break; }
     if (!redRows.includes(expectRow)) { console.error(`MUTANT CAUGHT FOR THE WRONG REASON: ${name} (expected ${expectRow}, red rows: ${redRows.join(',') || 'none'}; stderr: ${String(res.stderr).slice(0, 300)})`); process.exitCode = 1; break; }
     console.log(`  ${name}: red in ${redRows.join(', ')}`);
     caught++;
