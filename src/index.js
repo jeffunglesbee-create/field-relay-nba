@@ -18436,7 +18436,7 @@ export default {
                     } });
                 }
                 let frames = null;
-                try { const b = JSON.parse(text); frames = Array.isArray(b) ? b.length : null; } catch (_) {}
+                try { const b = JSON.parse(text); frames = Array.isArray(b) ? b.length : null; } catch (_) {} // catch-ok: the frame count only feeds the X-NhlSprites-Frames header; an unparseable body leaves frames null, the header is left off and the body is served unchanged
                 return new Response(text, { status: 200, headers: {
                     'Content-Type': 'application/json',
                     'Cache-Control': `public, max-age=${NHL_SPRITES_TTL_OK}, immutable`,
