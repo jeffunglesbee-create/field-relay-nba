@@ -350,3 +350,15 @@ under one event id and MLB plays doubleheaders. Run over the 51 dates holding a 
 from the live route, before this build deployed): 76 hidden (9, 23, 44), each with a shown twin of the same date and score.
 The rows stay in D1, so reads that do not go through this route still see both. Deleting them still needs the owner's word (Task 3).
 
+
+## Done 2026-12-29: the 76 extra rows are deleted (owner: "All picks approved")
+
+The pick was "delete after saving a copy". Order followed: copy, push, log, delete, read back.
+
+- Copy: `outbox/duplicate-rows-removed-2026-12-29.json` (commit `e94c527b3`): all 76 rows with every column, each kept twin, and the two
+  `odds_history` rows that name a removed NHL id.
+- Before the delete the 76 were re-read and matched the copy (count, score sums, odds and drama counts, latest `finalized_at`).
+- Logged first: 76 `change_log` rows (source `collision_cleanup`, field `row_deleted`, `new_value` = the kept twin). The insert required the
+  twin to exist with the same date and score.
+- Deleted 76 from `regular_season_games`. Read back: 0 of the 76 left, 76 of 76 twins present; `/archive/date/2026-12-21` lists no extra row.
+- Left as they are: the two `odds_history` rows that name a removed id (re-pointing them was not asked for).
