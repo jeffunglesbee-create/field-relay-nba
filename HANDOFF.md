@@ -1,6 +1,6 @@
 # FIELD Relay — HANDOFF
 
-## 2026-12-29 — the shared secret is rotated and the old value is out of the files
+## 2026-12-29 — the shared secret is rotated and the old value is out of the files on main
 
 Run 52474078796: new value accepted, old value refused. 33 prose copies redacted here, 5 in the app; both allowances are 0.
 The 2026-10-14 `/archive/game` work order was waiting on this and is now unblocked, not built.

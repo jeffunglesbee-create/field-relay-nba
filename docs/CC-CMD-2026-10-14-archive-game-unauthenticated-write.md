@@ -78,6 +78,7 @@ being none.
 **Forced order, and nothing in it may be reordered:**
 
 1. `rotate-relay-secret.yml` with `confirm=ROTATE` — owner-only, still 0 runs.
+   *(2026-12-29: steps 1 and 2 are done, run 52474078796 and the redaction. Step 3 is not built.)*
 2. Redaction of the 19 files and the ratchet budget lowered 33 → 0 —
    `docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md`.
 3. Then this CC-CMD's option 1, which is mechanical once the value is fresh

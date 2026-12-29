@@ -2,12 +2,8 @@
 
 **Filed:** 2026-08-25.
 **Status:** DONE — **rotated 2026-12-29 (run 52474078796); the prose is redacted and the old value's allowance is 0.** Before that: **steps 1 and 2 DONE 2026-10-13.**
-Run `.github/workflows/rotate-relay-secret.yml` with `confirm=ROTATE`. It needs
-no credentials from a person: the runner generates the value, writes it
-everywhere, proves it live and rolls back on any failure. A session's dispatch
-of it was refused by the session's permission policy (secret-store write), so
-the owner presses the button. Steps 4 and 5 follow its log. See
-"2026-10-13 — what was done" at the end.
+Step 3 was one press of `.github/workflows/rotate-relay-secret.yml` with `confirm=ROTATE`: a session's dispatch of it was refused by the
+session's permission policy (secret-store write), so the owner pressed it. See "2026-12-29 — rotated" at the end.
 
 Corrected 2026-08-25 after checking HEAD: an earlier version of this document
 claimed the Actions secret still had to be created and named one auth gate.
@@ -286,9 +282,11 @@ The owner pressed it: run 52474078796, 07:35Z. From `outbox/relay-secret-rotatio
   PASS  relay, the OLD value -> 401
   PASS  proxy, the OLD value -> 403
 ROTATED: the new value is live in 5 places and the old one is refused
+COVERAGE: 7 request(s): /d1/execute on the relay and the proxy's relay check.
+Other gated routes share relaySecretMatches; scripts/check-relay-secret-gates.mjs proves that statically.
 ```
 
-Steps 4 and 5 are recorded in `docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md`. This document's done condition, the third output:
+Steps 4 and 5 are recorded in `docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md`. This document's done condition, the first output:
 
 ```
 PASS  RELAY_SHARED_SECRET (cron/self-call shared secret): at most 0 occurrence(s)
