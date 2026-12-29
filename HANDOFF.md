@@ -1,13 +1,16 @@
 # FIELD Relay — HANDOFF
 
-## SESSION - 2026-12-28 (owner: "backfills only, last in priority") - the GIO editorial block wired at the two backfills
+## SESSION CLOSE-OUT — 2026-12-29 (owner, 2026-12-28: "backfills only, last in priority") — the GIO editorial block is wired at the two backfills, deployed, and probed live on 6 of 6 real finals
+
+**HEAD:** `5586a1af` → `a63ffc95` · **Branch:** main (wiring `604b331b`, manifest `a063a80f`; `deploy.yml` run 52414244168 green, `verify` green; the first sweep of the wiring found two stale-manifest failures and they are fixed)
 
 **Session doc:** outbox/cc-session-2026-12-28-gio-editorial-wiring.md
 
-- **Built, not yet deployed when this was written:** `archiveGameFields` (`src/context-assembler.js`) handed to `executeGameBriefBackfill` and `GET /backfill/game-briefs`; the second backfill selects `finalized_at AS archive_finalized_at` so its scoring does not move; `?archive=DATE:ESPN_EVENT_ID` on `/journalism/context-probe`; `scripts/check-gio-editorial-wiring.mjs` (7 rows, 27 of 27 mutants caught). Priority stays 35. The whistle, the 15-minute cycle and the slate are untouched.
+- **Built and DEPLOYED 2026-12-29** (`a63ffc95`, `deploy.yml` run 52414244168 success, `verify` success): `archiveGameFields` (`src/context-assembler.js`) handed to `executeGameBriefBackfill` and `GET /backfill/game-briefs`; the second backfill selects `finalized_at AS archive_finalized_at` so its scoring does not move; `?archive=DATE:ESPN_EVENT_ID` on `/journalism/context-probe`; `scripts/check-gio-editorial-wiring.mjs` (7 rows, 27 of 27 mutants caught). Priority stays 35. The whistle, the 15-minute cycle and the slate are untouched.
 - **Not built, on a measurement:** CC-CMD task 3 (the shooting rule seeing the packet). 60 of 60 packets, then 2,219 of 2,352 by an independent reviewer: the clauses state no figure about this match; 6 packets (0.27%) quote a stored recap with one about an EARLIER match.
 - **Filed, waiting on the finality-dimension work:** `docs/CC-CMD-2026-12-28-backfill-route-dim11-fact.md` (the second backfill still gives Dim 11 no fact; handing it one is a scoring era).
-- **Still to run in the session:** the post-deploy probe (`?archive=` on five real finals, `checked N of M`), recorded in the session doc and the CC-CMD.
+- **Live probe done:** `?archive=` on six real finals, `checked 6 of 6`, the block built and kept on all six (`outbox/gio-editorial-live-probe-2026-12-29.json`). Not run: a real backfill write; the first scheduled `executeGameBriefBackfill` tick is the first live use of the call sites.
+- **Push order:** push `main` first, then the work branch. A branch pushed first is merged into `main` by `auto-merge-stray-branches.yml` with `GITHUB_TOKEN`, which starts no deploy and left `main` ahead of its manifest for 20 minutes on 2026-12-28.
 
 ## SESSION - 2026-12-28 (owner: "Yes to both") - the four World Cup recap gaps
 

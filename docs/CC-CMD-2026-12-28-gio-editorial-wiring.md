@@ -1,6 +1,6 @@
 # CC-CMD 2026-12-28: the GIO editorial block reaches no writer. Wiring it is the owner's call.
 
-**Status:** IN PROGRESS 2026-12-28. **Owner decisions, 2026-12-28 (task 1 done):** decision 1 and decision 2 answered together, quoted: "backfills only, last in priority". That is option (A) (sites `executeGameBriefBackfill` and `GET /backfill/game-briefs`; the whistle and the 15-minute cycle stay as they are) and priority 35 unchanged. **Built, not yet deployed:** task 2 (the hand-over, `archiveGameFields` in `src/context-assembler.js`, and its rows W1 to W7 in `scripts/check-gio-editorial-wiring.mjs`, 27 of 27 mutants caught, each by the row it targets), and the probe mode task 4 needs. **Task 3 not built, on a measurement:** its premise (a shot count in the packet) did not hold; see the task. **Open:** task 4's live probe, which can only run after the deploy.
+**Status:** DONE 2026-12-29. **Owner decisions, 2026-12-28 (task 1 done):** decision 1 and decision 2 answered together, quoted: "backfills only, last in priority". That is option (A) (sites `executeGameBriefBackfill` and `GET /backfill/game-briefs`; the whistle and the 15-minute cycle stay as they are) and priority 35 unchanged. **Built and deployed** (commit `a63ffc95`, `deploy.yml` run 52414244168: `deploy` success, 236 of 236 steps, and the post-deploy `verify` job success): task 2 (the hand-over, `archiveGameFields` in `src/context-assembler.js`, and rows W1 to W7 of `scripts/check-gio-editorial-wiring.mjs`, 27 of 27 mutants caught, each by the row it targets) and the probe mode task 4 needed. **Task 3 not built, on a measurement:** its premise (a shot count in the packet) did not hold; see the task 3 outcome. **Task 4 done 2026-12-29:** `GET /journalism/context-probe?archive=` on the deployed relay, `checked 6 of 6` real finals, the block built and kept on all six (table below; raw output `outbox/gio-editorial-live-probe-2026-12-29.json`). **Not done, and not claimed:** no real backfill write was run. `GET /backfill/game-briefs` writes briefs and spends proxy calls, its `?dry=true` returns before `assembleContext`, and the owner asked for the wiring, not a run; the two call sites are proven by rows W2 and W3, which evaluate their real object literals, and the first scheduled dead-hour `executeGameBriefBackfill` tick is the first live use.
 
 Found while landing GIO pass 2 (`outbox/cc-session-2026-12-27-gio-journalism-pass2-landing.md`, continuation of 2026-12-28). Searched first (BUILD-ON-A): `grep -ln "gio_archive_editorial\|buildGioArchiveEditorialContext" docs outbox` finds only the two pass-2 session docs, so no open CC-CMD covers it.
 
@@ -59,6 +59,23 @@ So **task 3 is replaced by a guard, not a change**: row W7 of `scripts/check-gio
 
 **What "last in priority" will probably do, said now so it is not a surprise:** the assembler runs every source's builder and only then compares tokens against the 600-token budget, and the other soccer sources are budgeted 200 + 200 + 100 + 200 + 150 + 100 + 200. The block may be starved on most games. That is the ruling, not a defect; the post-deploy probe measures it, and if it is starved on every sampled game the done condition below is reported as not met, verbatim, for the owner.
 
+## Live probe (task 4), 2026-12-29 00:3x UTC, against the deployed relay
+
+`curl -s "https://field-relay-nba.jeffunglesbee.workers.dev/journalism/context-probe?archive=2026-12-27:401878735,2026-12-21:401882765,2026-12-20:401884693,2026-12-20:401874777,2026-12-18:401938809,2026-12-27:401910195"`: HTTP 200, `mode: archive`, **`checked 6 of 6`**. The six were chosen by a D1 query for the latest finalized row with an `espn_event_id` per label (the labels are title case: `EPL`, `La Liga`, `Bundesliga`, `Serie A`, `MLS`, `NBA`; the first query used lower-case labels and returned nothing, which is why it was run before the pairs were chosen). Raw response: `outbox/gio-editorial-live-probe-2026-12-29.json`.
+
+| game | sport | block built | block tokens (est.) | kept | everything assembled (est., budget 600) |
+|---|---|---|---|---|---|
+| C Palace 1-1 Arsenal, 2026-12-27 | EPL | yes | 100 | yes | 415 |
+| Athletic 2-1 Betis, 2026-12-21 | La Liga | yes | 170 | yes | 170 |
+| Schalke 2-1 Gladbach, 2026-12-20 | Bundesliga | yes | 174 | yes | 256 |
+| Atalanta 2-2 Napoli, 2026-12-20 | Serie A | yes | 93 | yes | 93 |
+| Vancouver 1-0 New England, 2026-12-18 | MLS | yes | 217 | yes | 306 |
+| Rockets 102-119 Thunder, 2026-12-27 | NBA | yes | 210 | yes | 420 |
+
+6 of 6 built (`routeStatus: null`, `finalized: true`) and 6 of 6 kept. **Reading it:** "last in priority" did not starve the block on any of these six: the most any game assembled was 420 of 600. For La Liga and Serie A the assembled total EQUALS the block's own size, so no other source contributed; that is the live confirmation of finding 2 above (the registry's soccer sources are keyed `laliga`/`seriea`, and the archive's labels are `La Liga`/`Serie A`). **Bounds, stated where the number is read (Rule 91):** six games out of 7,337 finalized regular rows; five soccer labels and one NBA; the probe builds the same game object the backfill builds, with `archiveGameFields` from the same helper, and runs the real `assembleContext` and builder, so it shows the block builds from live D1 and R2 and fits; it does not run a backfill. A busier game (the EPL row's other sources already take 315 tokens) can leave less than 240; the assembler drops a block when `tokens > remaining + 50`, and that is the owner's ruling meeting the budget, not a defect.
+
 ## Done condition
 
 A soccer final handed through a chosen call site returns a non-empty `[GIO ARCHIVE EDITORIAL BRIEF` block in `assembleContext`'s output (row in task 2, run in the deploy gates), and the live probe in task 4 shows it kept inside the budget on at least one real game, with the number of games checked printed.
+
+**Done condition status 2026-12-29:** met. Row W2 passes in `deploy.yml` (run 52414244168) and the live probe shows the block kept on 6 of 6 real games, `checked 6 of 6` printed.

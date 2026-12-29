@@ -1,0 +1,80 @@
+{
+  "ok": true,
+  "mode": "archive",
+  "checked": 6,
+  "of": 6,
+  "results": [
+    {
+      "archive": "2026-12-27:401878735",
+      "found": true,
+      "sport": "EPL",
+      "finalized": true,
+      "routeStatus": null,
+      "editorialBuilt": true,
+      "editorialTokensEst": 100,
+      "editorialKept": true,
+      "assembledTokensEst": 415,
+      "tokenBudget": 600
+    },
+    {
+      "archive": "2026-12-21:401882765",
+      "found": true,
+      "sport": "La Liga",
+      "finalized": true,
+      "routeStatus": null,
+      "editorialBuilt": true,
+      "editorialTokensEst": 170,
+      "editorialKept": true,
+      "assembledTokensEst": 170,
+      "tokenBudget": 600
+    },
+    {
+      "archive": "2026-12-20:401884693",
+      "found": true,
+      "sport": "Bundesliga",
+      "finalized": true,
+      "routeStatus": null,
+      "editorialBuilt": true,
+      "editorialTokensEst": 174,
+      "editorialKept": true,
+      "assembledTokensEst": 256,
+      "tokenBudget": 600
+    },
+    {
+      "archive": "2026-12-20:401874777",
+      "found": true,
+      "sport": "Serie A",
+      "finalized": true,
+      "routeStatus": null,
+      "editorialBuilt": true,
+      "editorialTokensEst": 93,
+      "editorialKept": true,
+      "assembledTokensEst": 93,
+      "tokenBudget": 600
+    },
+    {
+      "archive": "2026-12-18:401938809",
+      "found": true,
+      "sport": "MLS",
+      "finalized": true,
+      "routeStatus": null,
+      "editorialBuilt": true,
+      "editorialTokensEst": 217,
+      "editorialKept": true,
+      "assembledTokensEst": 306,
+      "tokenBudget": 600
+    },
+    {
+      "archive": "2026-12-27:401910195",
+      "found": true,
+      "sport": "NBA",
+      "finalized": true,
+      "routeStatus": null,
+      "editorialBuilt": true,
+      "editorialTokensEst": 210,
+      "editorialKept": true,
+      "assembledTokensEst": 420,
+      "tokenBudget": 600
+    }
+  ]
+}
