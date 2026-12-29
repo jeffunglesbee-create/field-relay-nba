@@ -57,7 +57,13 @@ PASS  RELAY_SHARED_SECRET (current value, set 2026-12-29 by rotation run 5247407
 jubilant-bassoon's guard reads the same two lines at 0, the two `CONTRACTS.md` files compare equal, and its commit hook passed smoke,
 units and lint.
 
-Commits: here `e263c2923` (`--list`) and `ad957338a` (redaction); jubilant-bassoon `409fee2f`.
+Commits: here `a1fdff858` (`--list`) and `740075bba` (redaction); jubilant-bassoon `409f0fe4`.
+
+## Commit identity
+
+Session commits are now `Claude <noreply@anthropic.com>`, replacing the 2026-10-23 instruction to keep `claude@field.dev` (owner,
+2026-12-29: "'Unverified' will bite later on. Change the author if necessary."). These commits were re-signed before any push. Commits
+already on `main` were not rewritten.
 
 ## Found by review, fixed
 

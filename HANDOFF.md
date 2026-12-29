@@ -5,6 +5,8 @@
 Run 52474078796: new value accepted, old value refused. 33 prose copies redacted here, 5 in the app; both allowances are 0.
 The 2026-10-14 `/archive/game` work order was waiting on this and is now unblocked, not built.
 
+Session commits are now `Claude <noreply@anthropic.com>` (owner, 2026-12-29), replacing `claude@field.dev`.
+
 **Session doc:** outbox/cc-session-2026-12-29-rotation-done-redaction.md
 
 ## 2026-12-29 — the secret rotation's first press failed before writing anything; fixed, waiting on the owner's next press

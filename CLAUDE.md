@@ -132,7 +132,8 @@ Claude's governance obligations are independent of user pace. If the user asks f
 - Cron: `*/5 * * * *` (push heartbeat) + `*/15 * * * *` (journalism cycle)
 
 ## Git
-- `git config user.email "claude@field.dev"` / `git config user.name "FIELD CI"`
+- `git config user.email "noreply@anthropic.com"` / `git config user.name "Claude"`
+  Owner, 2026-12-29: GitHub showed commits signed as claude@field.dev as Unverified (no GitHub user has that address). This is for session commits; the commit steps inside workflows are unchanged.
 - Commit prefixes: `feat:`, `fix:`, `ci:`, `docs:`
 - **Do NOT put `[skip ci]` on an outbox/docs commit.** It buys nothing and breaks
   Rule 67. `deploy.yml` already filters on `src/**`, `wrangler.toml` and
