@@ -36,13 +36,15 @@ function makeD1() {
     CREATE TABLE regular_season_games (
       id TEXT PRIMARY KEY, sport TEXT, league TEXT, date TEXT, home TEXT, away TEXT,
       home_score INTEGER, away_score INTEGER, venue TEXT, streams TEXT, note TEXT, crew TEXT,
-      espn_event_id TEXT, went_to_ot INTEGER, start_time TEXT, finalized_at TEXT
+      espn_event_id TEXT, went_to_ot INTEGER, start_time TEXT, finalized_at TEXT,
+      opening_odds TEXT, closing_odds TEXT, drama_peak REAL, drama_arc TEXT, created_at TEXT DEFAULT (datetime('now'))
     );
     CREATE TABLE postseason_games (
       id TEXT PRIMARY KEY, sport TEXT, series_key TEXT, round TEXT, game_number INTEGER, date TEXT,
       home TEXT, away TEXT, home_score INTEGER, away_score INTEGER, venue TEXT, streams TEXT,
       note TEXT, series_record TEXT, importance TEXT, league TEXT, crew TEXT,
-      espn_event_id TEXT, went_to_ot INTEGER, start_time TEXT, finalized_at TEXT
+      espn_event_id TEXT, went_to_ot INTEGER, start_time TEXT, finalized_at TEXT,
+      opening_odds TEXT, closing_odds TEXT, drama_peak REAL, drama_arc TEXT, created_at TEXT DEFAULT (datetime('now'))
     );
   `);
   const wrap = (sql, params = []) => ({
