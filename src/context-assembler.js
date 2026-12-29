@@ -1777,7 +1777,9 @@ const CONTEXT_SOURCES = [
     {
       id: 'gio_archive_editorial',
       priority: 35,
-      budget: 240,
+      // 360, so a block is left out above 540 estimated tokens (owner, 2026-12-29: raised from 240/360, under which large
+      // NBA blocks, up to 443 tokens measured, were left out with nothing said).
+      budget: 360,
       builder: buildGioArchiveEditorialContext,
     },
 ];
@@ -1826,6 +1828,15 @@ async function buildGioArchiveEditorialContext(env, game) {
     }
 }
 
+// The editorial block's ceiling is its budget and a half, as for every source. A block over it is left out, and says so.
+function editorialBlockWithinCap(block, where) {
+    const { budget } = CONTEXT_SOURCES.find(s => s.id === 'gio_archive_editorial');
+    const tokens = estimateTokens(block);
+    if (tokens <= budget * 1.5) return block;
+    console.warn(`[context-assembler] editorial block left out: ${tokens} estimated tokens, over the ${budget * 1.5} cap (${where}) ${block.split('\n')[0]}`);
+    return '';
+}
+
 /**
  * The editorial block for a live recap writer, which has ESPN's event id and the game's day but no archive row in hand
  * (owner, 2026-12-29: connect the block, ADR-002 not loosened). The row is read for the game's own finished mark: no row,
@@ -1842,8 +1853,7 @@ async function buildFinishedGameEditorialBlock(env, espnEventId, date, waitMs = 
             ).bind(String(espnEventId), String(date)).first();
             if (!row?.finalized_at) return '';
             const block = await buildGioArchiveEditorialContext(env, { sport: row.sport, ...archiveGameFields(row) });
-            const { budget } = CONTEXT_SOURCES.find(s => s.id === 'gio_archive_editorial');
-            return estimateTokens(block) > budget * 1.5 ? '' : block;
+            return editorialBlockWithinCap(block, 'finished game');
         };
         return await Promise.race([build(), new Promise(r => { timer = setTimeout(() => r(''), waitMs); })]);
     } catch (err) {
@@ -1902,8 +1912,14 @@ async function assembleContext(env, game, totalBudget = 1500) {
             const tokens = estimateTokens(block);
             // Per-source ceiling: if a builder over-produces, skip rather
             // than starve subsequent sources of the overall budget.
-            if (source.budget && tokens > source.budget * 1.5) continue;
-            if (tokens > remaining + 50) continue;
+            if (source.budget && tokens > source.budget * 1.5) {
+                if (source.id === 'gio_archive_editorial') editorialBlockWithinCap(block, 'backfill');
+                continue;
+            }
+            if (tokens > remaining + 50) {
+                if (source.id === 'gio_archive_editorial') console.warn(`[context-assembler] editorial block left out: ${tokens} estimated tokens, ${remaining} left of ${totalBudget}`);
+                continue;
+            }
             blocks.push(block);
             remaining -= tokens;
         } catch (e) {
@@ -1934,6 +1950,7 @@ export {
     buildFPLMatchEventsContext,
     buildGioArchiveEditorialContext,
     buildFinishedGameEditorialBlock,
+    editorialBlockWithinCap,
     archiveGameFields,
     normalizeSportKey,
     buildMatchEventsContext,
