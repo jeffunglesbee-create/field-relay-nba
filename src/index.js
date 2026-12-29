@@ -472,6 +472,13 @@ function mlsStatsTtl(path) {
 // Migrated from old statsapi.web.nhl.com in 2023/2024
 const NHL_BASE = 'https://api-web.nhle.com';
 const NHL_CACHE_TTL_LIVE     = 30;    // scoreboard + gamecenter — live match data
+const NHL_CACHE_TTL_PBP_LIVE = 12;    // live play-by-play/landing (under NHLe's 19s CDN max-age)
+const NHL_SPRITES_BASE       = 'https://wsr.nhle.com';
+const NHL_SPRITES_TTL_OK     = 86400; // published 10 Hz pptReplay clip is immutable
+const NHL_SPRITES_TTL_MISS   = 15;    // short negative cache while NHL generates clip
+function nhlSpritesAllowed(path) {
+    return /^\/sprites\/\d{8}\/\d{10}\/ev\d+\.json$/.test(path);
+}
 const NHL_CACHE_TTL_SCHEDULE = 300;   // schedule — changes infrequently
 const NHL_CACHE_TTL_STANDINGS= 3600;  // standings — once per day at most
 const NHL_CACHE_TTL_LEADERS  = 900;   // skater/goalie leaders — 15 min (matches client cache)
@@ -550,7 +557,8 @@ function nhlCacheTtl(path) {
     if (path.startsWith('/v1/standings')) return NHL_CACHE_TTL_STANDINGS;
     if (path.startsWith('/v1/schedule')) return NHL_CACHE_TTL_SCHEDULE;
     if (path.startsWith('/v1/skater-stats-leaders/') || path.startsWith('/v1/goalie-stats-leaders/')) return NHL_CACHE_TTL_LEADERS;
-    return NHL_CACHE_TTL_LIVE; // scoreboard/now, gamecenter, score
+    if (path.startsWith('/v1/gamecenter/') && (path.endsWith('/play-by-play') || path.endsWith('/landing'))) return NHL_CACHE_TTL_PBP_LIVE;
+    return NHL_CACHE_TTL_LIVE; // scoreboard/now, score, boxscore, right-rail
 }
 
 // ── LaLiga (apim.laliga.com) ──────────────────────────────────────────────
@@ -18380,6 +18388,70 @@ export default {
                     note: 'This is NOT "no shift data for this game".',
                 }), { status: 502, headers: { 'Content-Type': 'application/json',
                          'X-NhlStats-State': 'upstream-failed', ...CORS } });
+            }
+        }
+
+        // /nhl-sprites/* → wsr.nhle.com/sprites/{season}/{gameId}/ev{eventId}.json
+        // Live 10 Hz puck + all-skater tracking clips referenced by pptReplayUrl.
+        // Direct browser requests return HTTP 403 because wsr.nhle.com requires
+        // Referer/Origin: https://www.nhl.com. Strictly allow-listed to single
+        // sprite JSON files; immutable 24h cache on 200, short 15s cache on 404.
+        const nhlSpritesM = pathname.match(/^\/nhl-sprites(\/.*)$/);
+        if (nhlSpritesM) {
+            const spritesPath = nhlSpritesM[1];
+            if (!nhlSpritesAllowed(spritesPath)) {
+                return new Response(JSON.stringify({
+                    error: 'path not allowed', path: spritesPath,
+                    pattern: '/sprites/{season8}/{gameId10}/ev{eventId}.json',
+                }), { status: 403, headers: { 'Content-Type': 'application/json', ...CORS } });
+            }
+            const upstream = `${NHL_SPRITES_BASE}${spritesPath}`;
+            try {
+                const r = await fetch(upstream, {
+                    headers: NHL_HEADERS,
+                    cf: {
+                        cacheEverything: true,
+                        cacheKey: upstream,
+                        cacheTtlByStatus: { '200-299': NHL_SPRITES_TTL_OK, '404': NHL_SPRITES_TTL_MISS, '500-599': 0 },
+                    },
+                });
+                if (r.status === 404) {
+                    return new Response(JSON.stringify({
+                        error: 'sprite not yet published', path: spritesPath,
+                    }), { status: 404, headers: {
+                        'Content-Type': 'application/json',
+                        'Cache-Control': `public, max-age=${NHL_SPRITES_TTL_MISS}`,
+                        'X-NhlSprites-State': 'not-ready',
+                        ...CORS,
+                    } });
+                }
+                const text = await r.text();
+                if (!r.ok) {
+                    return new Response(JSON.stringify({
+                        error: 'nhl sprites upstream failed', upstreamStatus: r.status,
+                    }), { status: 502, headers: {
+                        'Content-Type': 'application/json',
+                        'X-NhlSprites-State': 'upstream-failed',
+                        ...CORS,
+                    } });
+                }
+                let frames = null;
+                try { const b = JSON.parse(text); frames = Array.isArray(b) ? b.length : null; } catch (_) {}
+                return new Response(text, { status: 200, headers: {
+                    'Content-Type': 'application/json',
+                    'Cache-Control': `public, max-age=${NHL_SPRITES_TTL_OK}, immutable`,
+                    'X-NhlSprites-State': 'vendor',
+                    ...(frames === null ? {} : { 'X-NhlSprites-Frames': String(frames) }),
+                    ...CORS,
+                } });
+            } catch (e) {
+                return new Response(JSON.stringify({
+                    error: 'nhl sprites fetch threw', detail: e.message,
+                }), { status: 502, headers: {
+                    'Content-Type': 'application/json',
+                    'X-NhlSprites-State': 'upstream-failed',
+                    ...CORS,
+                } });
             }
         }
 
