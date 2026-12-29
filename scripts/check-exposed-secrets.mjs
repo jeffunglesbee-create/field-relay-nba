@@ -251,13 +251,13 @@ if (SELF_TEST) {
   // The whole scan, end to end, in a scratch directory with its own registry: the main loop, not just digestsIn. Text gets every pass; a file with
   // a NUL byte (binary) gets the original passes only, because the new ones more than doubled a scan of 1.3 GB of PNG (measured 2026-12-12).
   check('isBinary: a NUL byte makes a file binary, plain text is not', isBinary('a\0b') && !isBinary('KEY=value'), 'isBinary is wrong');
-  const scan = (name, content) => {
+  const scan = (name, content, args = []) => {
     const dir = mkdtempSync(join(tmpdir(), 'exposed-secrets-e2e-'));
     try {
       mkdirSync(join(dir, 'docs'));
       writeFileSync(join(dir, MANIFEST), `${h}  0  stand-in value\n`);
       writeFileSync(join(dir, name), content);
-      return spawnSync(process.execPath, [process.argv[1]], { cwd: dir, encoding: 'utf8', timeout: 60000 });
+      return spawnSync(process.execPath, [process.argv[1], ...args], { cwd: dir, encoding: 'utf8', timeout: 60000 });
     } finally { rmSync(dir, { recursive: true, force: true }); }
   };
   check('end to end: a text file with KEY=V fails the scan (exit 1)', scan('a.txt', `KEY=${probe}\n`).status === 1, 'the new passes did not reach the scan loop');
@@ -265,6 +265,14 @@ if (SELF_TEST) {
   check('end to end: a binary file with a bare V still fails the scan (exit 1): no coverage lost on binary', scan('c.bin', `\0\0 ${probe} \0\0`).status === 1, 'binary content is no longer scanned');
   check('end to end: a binary file with KEY=V is read by the original passes only (exit 0): the contract that keeps the scan fast', scan('d.bin', `\0KEY=${probe}\0`).status === 0, 'binary content now gets the new passes (the scan of a tree with 1.3 GB of PNG more than doubles)');
   check('end to end: a clean text file passes the scan (exit 0)', scan('e.txt', 'const K = process.env.X;\n').status === 0, 'a false positive');
+
+  // --list (docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md, task 0): the same enumeration, read without lowering a budget to force a
+  // failure. It is a report, so it exits 0 whatever it finds, and it prints names, files and counts, never a line's text.
+  const listed = scan('f.txt', `a line with ${probe} in it\nclean\nagain ${probe}\n`, ['--list']);
+  check('--list reports and exits 0 even over budget', listed.status === 0, `exit ${listed.status}`);
+  check('--list names the file and counts both lines',
+    /^\s+f\.txt \(2\)$/m.test(listed.stdout) && /stand-in value: 2 occurrence/.test(listed.stdout), 'the enumeration is missing');
+  check('--list never prints the value', !(listed.stdout + listed.stderr).includes(probe), 'the value was printed');
 
   // The defect that made this scanner miss a real hit, 2026-08-25.
   //
@@ -324,6 +332,15 @@ for (const f of files('.')) {
     counts.set(e.sha, counts.get(e.sha) + n);
     where.get(e.sha).push(`${f} (${n})`);
   }
+}
+
+// --list: read the enumeration without failing on it. Names, files and counts only.
+if (process.argv.includes('--list')) {
+  for (const e of entries) {
+    console.log(`${e.name}: ${counts.get(e.sha)} occurrence(s), declared maximum ${e.max}`);
+    for (const w of where.get(e.sha)) console.log(`  ${w}`);
+  }
+  process.exit(0);
 }
 
 for (const e of entries) {

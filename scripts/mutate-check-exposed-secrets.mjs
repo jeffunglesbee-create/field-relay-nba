@@ -46,6 +46,9 @@ const MUTANTS = [
   ['digestsIn ignores its extra argument (binary gets the new passes)', '    if (!extra) continue;\n', '\n'],
   ['isBinary looks for the wrong byte', "text.includes('\\0')", "text.includes('\\u0001')"],
   ['the scan loop stops reading binary files (coverage lost)', 'const perLine = lines.map(l => digestsIn(l, 0, extra));', 'const perLine = lines.map(l => (extra ? digestsIn(l, 0, extra) : new Map()));'],
+  ['--list is not honoured (it runs as the gate and exits 1 over budget)', "if (process.argv.includes('--list')) {", "if (process.argv.includes('--listing')) {"],
+  ['--list drops the file names', 'for (const w of where.get(e.sha)) console.log(`  ${w}`);', ''],
+  ['--list prints the text of the files it names', 'for (const w of where.get(e.sha)) console.log(`  ${w}`);', "for (const w of where.get(e.sha)) { console.log(`  ${w}`); console.log(readFileSync(w.split(' (')[0], 'utf8')); }"],
 ];
 
 function selfTestOn(file) {
