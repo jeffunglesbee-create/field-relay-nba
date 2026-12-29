@@ -1,5 +1,11 @@
 # FIELD Relay — HANDOFF
 
+## 2026-12-29 — the GIO block's drama guard now reads every free-text line
+
+A quoted older brief could carry a drama figure into the block. None seen in production. Check row L6 and six mutants hold it.
+
+**Session doc:** outbox/cc-session-2026-12-29-gio-live-writers.md
+
 ## 2026-12-29 — read after the push: lock and day list live; the score filler fills nothing; one guard mutant hung
 
 **Session doc:** outbox/cc-session-2026-12-29-after-the-push.md

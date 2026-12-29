@@ -363,11 +363,11 @@ const MUTATIONS = [
   ['M36 a contradicting sentence is appended to the Voice line', 'journ', "never repeat its score.';", "never repeat its score. Use as many figures as you like.';", 'W8', { exact: true, message: 'is not the pinned text' }],
   ['M37 the Voice line spills onto a second physical line (pin matched)', 'journ', "never repeat its score.';", "never repeat its score.\\nKeep it plain.';", 'W8',
     { exact: true, message: 'physical lines, not one', golden: 'Voice: weave these angles in your own words, keeping each claim\'s meaning. Never copy a line word for word or say "the archive", "beat thread" or "callback"; paraphrase a prior brief and never repeat its score.\nKeep it plain.' }],
-  ['M38 no Voice line when a clause is the only angle', 'journ', 'const hasAngles = safeClauses.length > 0\n    || Boolean(doc.callback)', 'const hasAngles = Boolean(doc.callback)', 'W8', { exact: true, message: 'no Voice line, and there is an angle' }],
-  ['M39 no Voice line when a callback is the only angle', 'journ', '    || Boolean(doc.callback)\n', '', 'W8', { exact: true, message: 'no Voice line, and there is an angle' }],
-  ['M40 no Voice line when a team callback is the only angle', 'journ', '    || (Array.isArray(doc.teamCallbacks) && doc.teamCallbacks.length > 0)\n', '', 'W8', { exact: true, message: 'no Voice line, and there is an angle' }],
-  ['M41 no Voice line when a beat thread is the only angle', 'journ', '    || (Array.isArray(doc.beatNotebook) && doc.beatNotebook.length > 0)\n', '', 'W8', { exact: true, message: 'no Voice line, and there is an angle' }],
-  ['M42 no Voice line when a player note is the only angle', 'journ', '    || (Array.isArray(doc.actorMemory) && doc.actorMemory.length > 0);', ';', 'W8', { exact: true, message: 'no Voice line, and there is an angle' }],
+  ['M38 no Voice line when a clause is the only angle', 'journ', 'const hasAngles = safeClauses.length > 0 || Boolean(callback || teamCallback)', 'const hasAngles = Boolean(callback || teamCallback)', 'W8', { exact: true, message: 'no Voice line, and there is an angle' }],
+  ['M39 no Voice line when a callback is the only angle', 'journ', ' || Boolean(callback || teamCallback)', ' || Boolean(teamCallback)', 'W8', { exact: true, message: 'no Voice line, and there is an angle' }],
+  ['M40 no Voice line when a team callback is the only angle', 'journ', ' || Boolean(callback || teamCallback)', ' || Boolean(callback)', 'W8', { exact: true, message: 'no Voice line, and there is an angle' }],
+  ['M41 no Voice line when a beat thread is the only angle', 'journ', ' || threads.length > 0', '', 'W8', { exact: true, message: 'no Voice line, and there is an angle' }],
+  ['M42 no Voice line when a player note is the only angle', 'journ', ' || notes.length > 0;', ';', 'W8', { exact: true, message: 'no Voice line, and there is an angle' }],
   ['M43 the Voice line is there even when there is no angle', 'journ', 'const hasAngles = safeClauses.length > 0', 'const hasAngles = true || safeClauses.length > 0', 'W8', { exact: true, message: 'a Voice line where there is no angle' }],
 ];
 
