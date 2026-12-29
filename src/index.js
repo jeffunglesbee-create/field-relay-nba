@@ -710,11 +710,11 @@ function atpAllowed(path) {
 }
 
 const FD_BASE       = 'https://api.football-data.org/v4';
-const FD_AUTH_TOKEN = '21559ed667044b94a8b7cb0bbe303112';
-const FD_HEADERS = {
-    'X-Auth-Token': FD_AUTH_TOKEN,
+// The key is the Worker secret FOOTBALL_DATA_TOKEN (deploy.yml sets it). Without it /fd answers 503.
+const fdHeaders = env => ({
+    'X-Auth-Token': env.FOOTBALL_DATA_TOKEN,
     'Accept':       'application/json',
-};
+});
 const FD_ALLOWED_EXACT    = ['/matches', '/competitions'];
 const FD_ALLOWED_PREFIXES_FD = ['/matches?', '/competitions/', '/matches/'];
 function fdAllowed(path) {
@@ -18565,7 +18565,8 @@ export default {
             const cleanPath = pathname.replace(/^\/fd/, '') || '/';
             const fdPath    = cleanPath + (url.search || '');
             if (!fdAllowed(cleanPath)) return new Response('FD path not allowed', { status: 403, headers: { 'X-RELAY-Error': 'fd-path-not-whitelisted', ...CORS } });
-            return relayFetch(`${FD_BASE}${fdPath}`, FD_HEADERS, fdCacheTtl(cleanPath), 'fd', ctx);
+            if (!env.FOOTBALL_DATA_TOKEN) return new Response('FD token not bound', { status: 503, headers: { 'X-RELAY-Error': 'fd-token-not-bound', ...CORS } });
+            return relayFetch(`${FD_BASE}${fdPath}`, fdHeaders(env), fdCacheTtl(cleanPath), 'fd', ctx);
         }
 
         // GET /schedule/ai-fallback?date=YYYY-MM-DD — globally-shared cache

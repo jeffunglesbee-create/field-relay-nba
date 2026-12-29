@@ -2147,8 +2147,10 @@ jobs:
             DATAIMPULSE_USER
             DATAIMPULSE_PASS
             CBBD_API_KEY
+            FOOTBALL_DATA_TOKEN
         env:
           KALI_AFL_TOKEN: ${{ secrets.KALI_AFL_TOKEN }}
+          FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
           SPORTRADAR_UFL_KEY: ${{ secrets.SPORTRADAR_UFL_KEY }}
           REALTIMESPORTS_KEY: ${{ secrets.REALTIMESPORTS_KEY }}
           VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
