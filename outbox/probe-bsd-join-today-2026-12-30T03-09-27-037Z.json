@@ -1,0 +1,78 @@
+{
+  "at": "2026-12-30T03:09:27.037Z",
+  "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
+  "dates": {
+    "2026-12-29": {
+      "verdict": "JOINED 24 of 24 pending",
+      "firstRun": {
+        "status": 200,
+        "ok": true,
+        "pending": 24,
+        "written": 24,
+        "joined": 24,
+        "ambiguous": 0,
+        "refusedKickoff": 0,
+        "unjudgedKickoff": 0,
+        "eventsRead": 84,
+        "upstreamPages": 3,
+        "cacheHits": 0,
+        "unmatched": []
+      },
+      "secondRun": {
+        "status": 200,
+        "ok": true,
+        "pending": 0,
+        "written": 0
+      },
+      "before": {
+        "read": true,
+        "contextRows": 62,
+        "soccerRows": 39,
+        "joined": 15,
+        "bySport": {
+          "EPL": {
+            "rows": 3,
+            "joined": 3
+          },
+          "EFL Championship": {
+            "rows": 12,
+            "joined": 12
+          },
+          "EFL League One": {
+            "rows": 12,
+            "joined": 0
+          },
+          "EFL League Two": {
+            "rows": 12,
+            "joined": 0
+          }
+        }
+      },
+      "after": {
+        "read": true,
+        "contextRows": 62,
+        "soccerRows": 39,
+        "joined": 39,
+        "bySport": {
+          "EPL": {
+            "rows": 3,
+            "joined": 3
+          },
+          "EFL Championship": {
+            "rows": 12,
+            "joined": 12
+          },
+          "EFL League One": {
+            "rows": 12,
+            "joined": 12
+          },
+          "EFL League Two": {
+            "rows": 12,
+            "joined": 12
+          }
+        }
+      }
+    }
+  },
+  "coverage": "1 date(s): 2026-12-29; each read from /context/date before and after one admin-route pass, plus a second pass to prove the IS NULL scope"
+}
