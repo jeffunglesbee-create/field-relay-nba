@@ -1822,11 +1822,26 @@ async function buildGioArchiveEditorialContext(env, game) {
         const resp = await handleV2GioJournalismRoute({ url, env, forWriter: true });
         if (!resp || resp.status !== 200) return '';
         const doc = await resp.json();
-        return formatEditorialPromptPacket(doc);
+        return fitEditorialPacket(doc);
     } catch (err) {
         console.error('[context-assembler] gio_archive_editorial failed:', err?.message || err);
         return '';
     }
+}
+
+// Player notes are the first thing to go when the block would be too big to send: what is left is the block writers already had.
+function fitEditorialPacket(doc) {
+    const { budget } = CONTEXT_SOURCES.find(s => s.id === 'gio_archive_editorial');
+    let notes = Array.isArray(doc?.actorMemory) ? doc.actorMemory : [];
+    let block = formatEditorialPromptPacket(doc);
+    let left = 0;
+    while (notes.length && estimateTokens(block) > budget * 1.5) {
+        notes = notes.slice(0, -1);
+        left++;
+        block = formatEditorialPromptPacket({ ...doc, actorMemory: notes });
+    }
+    if (left) console.warn(`[context-assembler] gio_archive_editorial: ${left} player note(s) left out to keep the block within ${budget * 1.5} tokens`);
+    return block;
 }
 
 // The editorial block's ceiling is its budget and a half, as for every source. A block over it is left out, and says so.

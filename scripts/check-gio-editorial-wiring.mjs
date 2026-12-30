@@ -40,7 +40,7 @@ const SRC_DIR = fileURLToPath(new URL('../src/', import.meta.url));
 const CA_PATH = process.env.GIO_EDITORIAL_CA_MODULE || path.join(SRC_DIR, 'context-assembler.js');
 const JOURN_PATH = process.env.GIO_EDITORIAL_JOURN_MODULE || path.join(SRC_DIR, 'gio-journalism.js');
 const INDEX_PATH = process.env.GIO_EDITORIAL_INDEX_SRC || path.join(SRC_DIR, 'index.js');
-const EXPECTED_ROWS = ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8'];
+const EXPECTED_ROWS = ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8', 'W9'];
 
 const ca = await import(pathToFileURL(CA_PATH).href);
 const journ = await import(pathToFileURL(JOURN_PATH).href);
@@ -299,6 +299,47 @@ check('W8', 'the packet carries the pinned Voice line once, on one line, right a
   console.log(`  W8 coverage: ${SHAPES.length} document shapes; angle sources covered ${covered.length} of ${angleSources.length} (${angleSources.join(', ')}); the Voice line adds ${Math.ceil((VOICE_GOLDEN.length + 1) / 4)} estimated tokens`);
 });
 
+// A finished EPL match as the player read sees it: six matches of one club, the sending-off and the goal in the sixth (tonight).
+const playerEnv = (sentOffName, scorerName) => {
+  const matches = Array.from({ length: 6 }, (_, i) => ({ id: `epl_p${i + 1}`, sport: 'EPL', league: 'EPL', date: `2026-10-0${i + 1}`, home: 'Aston Villa', away: 'Chelsea', home_score: 1, away_score: 0, espn_event_id: `70${i + 1}`, bsd_event_id: String(3001 + i), finalized_at: `2026-10-0${i + 1} 17:00:00`, drama_peak: null, opening_odds: null }));
+  const lineups = { lineup_status: 'confirmed', home: { players: [{ id: 11, short_name: 'A' }, { id: 12, short_name: 'B' }], substitutes: [] }, away: { players: [], substitutes: [] } };
+  const events = (tonight) => [...(tonight ? [
+    { type: 'card', minute: 40, player_id: 11, player: sentOffName, card_type: 'red', is_home: true },
+    { type: 'goal', minute: 70, player_id: 12, player: scorerName, goal_type: 'regular', is_home: true },
+  ] : []), { type: 'period', text: 'FT', is_live: false }];
+  return {
+    ARCHIVE_DB: { prepare: (sql) => ({ bind: () => ({
+      async first() { return sql.includes('WHERE (espn_event_id = ? OR id = ?)') ? matches[5] : null; },
+      async all() { return { results: sql.includes('bsd_event_id IS NOT NULL') ? [...matches].reverse() : [] }; },
+    }) }) },
+    FIELD_DATA: { async get(key) {
+      if (key.endsWith('/stats.json')) return null;
+      const body = key.endsWith('/lineups.json') ? lineups : { incidents: events(key.includes('/3006/')) };
+      return { uploaded: new Date('2026-10-07T00:00:00Z'), customMetadata: { final: 'true' }, async text() { return JSON.stringify(body); } };
+    } },
+  };
+};
+const tonight = { sport: 'EPL', date: '2026-10-06', espnEventId: '706', finalized_at: '2026-10-06 17:00:00' };
+const tokens = (s) => Math.ceil(s.length / 4);
+
+await checkAsync('W9', 'player notes reach the writer block, and are left out one at a time (scorer first) rather than pushing it past the size at which the whole block is dropped', async () => {
+  const cap = 1.5 * 360;
+  const both = await ca.buildGioArchiveEditorialContext(playerEnv('J. Gomes', 'O. Watkins'), tonight);
+  assert.match(both, /J\. Gomes has been sent off once/);
+  assert.match(both, /- O\. Watkins/);
+  const long = `O. Watkins ${'x'.repeat(900)}`;
+  const warned = [];
+  const realWarn = console.warn;
+  console.warn = (m) => warned.push(String(m));
+  let trimmed;
+  try { trimmed = await ca.buildGioArchiveEditorialContext(playerEnv('J. Gomes', long), tonight); } finally { console.warn = realWarn; }
+  assert.match(trimmed, /J\. Gomes has been sent off once/, 'the first note stays');
+  assert.ok(!trimmed.includes('xxxxxxxx'), 'the note that does not fit is left out');
+  assert.ok(tokens(trimmed) <= cap, `${tokens(trimmed)} tokens`);
+  assert.equal(ca.editorialBlockWithinCap(trimmed, 'check'), trimmed);
+  assert.ok(warned.some((m) => /player note/.test(m)), 'and it says so');
+});
+
 globalThis.fetch = realFetch;
 
 assert.deepEqual(rows.map((r) => r.id), EXPECTED_ROWS, `rows run: ${rows.map((r) => r.id)} (expected ${EXPECTED_ROWS})`);
@@ -328,7 +369,7 @@ const MUTATIONS = [
   ['M8 another source starts reading date from the game object', 'ca', 'const triggeredBy = game.triggeredBy || game.gameId || game.id;', 'const triggeredBy = game.triggeredBy || game.gameId || game.id || game.date;', 'W4'],
   ['M9 another source reads finalized_at through bracket access', 'ca', 'const triggeredBy = game.triggeredBy || game.gameId || game.id;', "const triggeredBy = game.triggeredBy || game.gameId || game.id || game['finalized_at'];", 'W4'],
   ['M10 another source copies the whole game object', 'ca', 'const triggeredBy = game.triggeredBy || game.gameId || game.id;', 'const triggeredBy = game.triggeredBy || game.gameId || game.id; const _copy = { ...game };', 'W4'],
-  ['M11 the builder returns nothing', 'ca', 'return formatEditorialPromptPacket(doc);', "return '';", 'W2'],
+  ['M11 the builder returns nothing', 'ca', 'return fitEditorialPacket(doc);', "return '';", 'W2'],
   ['M12 the block gets a sports filter', 'ca', '      builder: buildGioArchiveEditorialContext,\n    },', "      builder: buildGioArchiveEditorialContext,\n      sports: ['mlb'],\n    },", 'W5'],
   ['M13 another source gets a computed priority above the block', 'ca', "{ id: 'team_form', priority: 9, budget: 200,", "{ id: 'team_form', priority: 9 + 40, budget: 200,", 'W5'],
   ['M14 the block is registered a second time', 'ca', '      builder: buildGioArchiveEditorialContext,\n    },\n];', "      builder: buildGioArchiveEditorialContext,\n    },\n    { id: 'gio_archive_editorial', priority: 1, budget: 240, builder: buildGioArchiveEditorialContext },\n];", 'W5'],
@@ -369,6 +410,8 @@ const MUTATIONS = [
   ['M41 no Voice line when a beat thread is the only angle', 'journ', ' || threads.length > 0', '', 'W8', { exact: true, message: 'no Voice line, and there is an angle' }],
   ['M42 no Voice line when a player note is the only angle', 'journ', ' || notes.length > 0;', ';', 'W8', { exact: true, message: 'no Voice line, and there is an angle' }],
   ['M43 the Voice line is there even when there is no angle', 'journ', 'const hasAngles = safeClauses.length > 0', 'const hasAngles = true || safeClauses.length > 0', 'W8', { exact: true, message: 'a Voice line where there is no angle' }],
+  ['M44 the block is sent without fitting the player notes', 'ca', 'return fitEditorialPacket(doc);', 'return formatEditorialPromptPacket(doc);', 'W9'],
+  ['M45 the first note is left out instead of the last', 'ca', 'notes = notes.slice(0, -1);', 'notes = notes.slice(1);', 'W9'],
 ];
 
 const FILES = { ca: [CA_PATH, 'GIO_EDITORIAL_CA_MODULE'], journ: [JOURN_PATH, 'GIO_EDITORIAL_JOURN_MODULE'], index: [INDEX_PATH, 'GIO_EDITORIAL_INDEX_SRC'] };

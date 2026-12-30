@@ -1,5 +1,16 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-30 (owner: "Build the player reader") — `/v2/gio/player` routed, player notes filled, built and NOT pushed
+
+**HEAD:** `29bceea4c` → the commit carrying this entry (local) · **Branch:** main · **Not pushed, not deployed**
+
+**Session doc:** outbox/cc-session-2026-12-30-player-reader.md
+
+- **Built:** `GET /v2/gio/player` and `actorMemory` on `/v2/gio/journalism`, up to two players of a finished soccer match, counted only from full-time copies and confirmed team sheets. The writer's block leaves notes out before it would pass 540 tokens.
+- **Integration:** field-tonight draws the notes (its four new page rows, local commit). No client calls `/v2/gio/player` itself. STAGED until pushed.
+- **Before a push:** done condition 1 of `docs/CC-CMD-2026-12-27-bsd-lineups-capture.md` (read from 2026-12-31 11:05 UTC); condition 2 passed 2026-12-30.
+- **After a push:** condition 3 (the two reads in the session doc).
+
 ## SESSION CLOSE-OUT — 2026-12-30 (owner, 2026-12-23: "Go with Claudes best recommendations") — the weekly Draw-tab harness leaves the dead-cron baseline
 
 **HEAD:** `9d955d9` → `8de45d6` (and the commit carrying this entry) · **Branch:** main
