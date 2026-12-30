@@ -40,4 +40,23 @@ finishes. Not included: the published Vegas recap, the duplicate hockey recaps, 
 
 - Local, this container: the three checks above, `check-gio-editorial-wiring` 8 of 8, `check-gio-r2-depth` 18 + 3,
   `check-brief-write-gate` 24 of 24.
-- After the push: deploy run and the live note names are recorded below.
+- After the push: section 4.
+
+## 4. After the push
+
+- **The first deploy failed.** Run `52762598280` stopped at step 69, "No absence-collapse site appears beyond the baseline":
+  the new `scripts/check-called-off.mjs` read a prompt part as `c.text ?? ''` (`?? ''` 3 against a baseline of 2). That run
+  deployed nothing. Repo guards `52762598232` failed the same check and no other. The ratchet had not been run before the push.
+- **Fix `bc07b4db7`:** the script stops on a part with no text instead of reading it as empty. 5 of 5, 6 of 6, ratchet OK.
+- **Before the second push**, every `run:` step of `deploy.yml` and `guards.yml`, once per distinct script, in three scratch
+  clones: 281 run, 10 red. Seven read live data and need the relay secret, which this container does not have. Two need a
+  GitHub token and passed with a placeholder one. One was red only because the local runner added `pipefail`, and passed
+  without it. 16 steps (secrets, deploy, courier) were not run here.
+- The fix touches only `scripts/`, so the push (`70a12a463`) started no deploy; `deploy.yml` was dispatched.
+- **Deploy `52777793919`: success,** 246 of 246 steps and 19 of 19 in its verify job, finished 15:56Z.
+  Its live read: `outbox/live-verify-52777793919.md`.
+- **Live notes:** the close-game notes on the 2026-12-28 and 12-29 NBA and NHL games, read before and after: 15 of 15 renamed,
+  same games, teams and verdicts (8 "Close wins": 1 confirmed, 7 open; 7 "Close losses": 3 confirmed, 4 open). No "late"
+  wording left. The new confirmed-loss sentence is among them; no note was "broken", so that sentence is not seen live.
+- **Called off, still not seen live:** 2026-12-30 and 12-31, 52 of 52 boards read, 43 events, none canceled or postponed.
+- Repo guards `52777760091`, started by the push: still running when this was written (15:59Z), 107 of 125 steps done, 0 failed.

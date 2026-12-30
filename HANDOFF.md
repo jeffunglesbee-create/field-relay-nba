@@ -2,13 +2,14 @@
 
 ## SESSION CLOSE-OUT — 2026-12-30 (owner: "Go with Claudes best recommendations…") — called-off matches, close-game notes, the flaky check
 
-**HEAD:** `aa94bdf92` → `058136126` (before the records commit) · **Branch:** main
+**HEAD:** `aa94bdf92` → `70a12a463` · **Branch:** main · **Deployed:** run `52777793919`, 2026-12-30 15:56Z
 
 **Session doc:** outbox/cc-session-2026-12-30-called-off-close-notes-grace.md
 
 - **Called off:** a canceled or postponed match is no longer written about, and an older text leaves its card. Not yet seen live.
 - **Notes:** "Late-game leaks" is now "Close losses", "Close-game nerve" is "Close wins"; a draw is "not won". Same change in field-tonight and field-laboratory.
 - **Check:** the child-verdict doubles use the real 10 s grace; deploy and guards each take about 4 minutes longer.
+- **After the push:** the first deploy (`52762598280`) failed on a new `?? ''` in the called-off check; fixed in `bc07b4db7`. The 15 notes read from the live relay carry the new names.
 
 ## SESSION CLOSE-OUT — 2026-12-30 (owner: "All please") — League One and Two shot data, five unplayed MLS rows, two identity work orders
 
