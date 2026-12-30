@@ -98,3 +98,15 @@ The run of the commit that recorded section 9 passed (every step green), and its
 - **Owner's section 9 decision:** this is not the trigger it names (a log of one of the *other* scripts). Nothing else is built.
 
 The check's own header and printed `NOT COVERED` line said no real hang had been found; both now point here (`scripts/check-child-verdict.mjs`; the check was re-run, 9 of 9 rows and 60 of 60 mutants).
+
+### 10b. The second, in the retired-id harness (Repo guards run 52615245413, commit `436dd274`, 2026-12-29 21:31Z)
+
+The run of the commit that recorded section 10 passed every step and read a second real hang, in the harness whose mutant failed this step four times in seven runs on 2026-12-29 before the change:
+
+- **Which:** `a hit is never recorded (m3.mjs)`, the same mutant as the 11:08Z report. The self-test child printed its FAIL lines and did not end.
+- **Its report, before the kill:** `HUNG … after 10114 ms, its verdict printed: the process had not exited`; `wrote 0 bytes to stdout and 582 to stderr` (the same 582 bytes as at 11:08Z); `MainThread`, `V8Worker` and `SignalInspector` each `state S waiting in futex_do_wait` (the same three threads and state as at 11:08Z and as the score check's `M17` child in section 10); no descendant process; **`no report on signal: the main thread was busy or blocked`** (SIGUSR2 sent, 3 s waited, no Node report written, as at 11:08Z).
+- **Read by:** `NOTE  a hit is never recorded (m3.mjs): the self-test printed its verdict (a FAIL line) and did not end; it was killed after 13125 ms and read by that verdict`; `CAUGHT       a hit is never recorded`; `10 mutations: 10 caught`; `NOTE: 1 of 12 self-test runs were read by their verdict` and a workflow annotation. Before the change this was a 120 s `HUNG` error and a red step; it cost 13 s.
+- **What it adds:** the fields both harnesses print are the same in both: the child had printed its verdict, all three threads wait in a futex, no descendant. Only the retired-id harness sends the signal, so only it shows that a signal that Node answers from the event loop gets no answer (the same at 11:08Z): its main thread is not running its event loop. That does not say where the process is stuck or why. The cause is still not known and is still STAGED. A hang before printing has still not been seen, so the part of the change that would not help (a child with no verdict) has not been exercised.
+- **Rate, same mutant:** it hung in 4 of 7 runs before the change; in the three guards runs since (`52560942711`, `52604977589`, `52615245413`) it hung in the last and not in the other two (`0 of 12` each). Three runs, not a rate.
+
+Nothing is changed by this. This is the last record commit made for this change unless a report differs from these two (a hang with no verdict, a hang in a different place, a report on signal that was written): each record commit starts a guards run of about 45 minutes, and two of the three runs since the change have read a hang, so every record would otherwise produce the next one.
