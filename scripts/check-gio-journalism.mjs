@@ -387,21 +387,28 @@ async function runAsyncChecks() {
 
 await runAsyncChecks();
 
-check('J16', 'the two close-game notes are about close games decided by the final margin, never about how a game finished', () => {
+check('J16', 'the two close-game notes are about close games decided by the final margin, never how a game finished, and stay true after a draw', () => {
   // The margins are all the notebook reads: nothing here says who led late, so no sentence may.
-  const mk = (i, hs, as) => makeGame(`c${i}`, `2026-12-0${i}`, 'Brooklyn Nets', 'Atlanta Hawks', hs, as);
-  const wins = [1, 2, 3, 4, 5].map((i) => mk(i, 103, 100));
-  const losses = [1, 2, 3, 4, 5].map((i) => mk(i, 100, 103));
-  const note = (priors, hs, as) => {
-    const t = computeBeatNotebook('Brooklyn Nets', makeGame('t', '2026-12-26', 'Brooklyn Nets', 'Atlanta Hawks', hs, as), priors, ASSEMBLED).find((x) => x.sample === 5 && x.topic !== 'Home and road split');
-    return t && [t.topic, t.verdict, t.summary];
-  };
-  assert.deepEqual(note(wins, 100, 102), ['Close wins', 'broken', 'Brooklyn Nets had been winning close games across the archive before dropping this one']);
-  assert.deepEqual(note(wins, 102, 100), ['Close wins', 'confirmed', 'Brooklyn Nets won another close game']);
-  assert.deepEqual(note(wins, 130, 100), ['Close wins', 'open', 'Brooklyn Nets has built a habit of winning close games across the archive']);
-  assert.deepEqual(note(losses, 102, 100), ['Close losses', 'broken', 'Brooklyn Nets had been losing close games across the archive before winning this one']);
-  assert.deepEqual(note(losses, 100, 102), ['Close losses', 'confirmed', 'Another close game went against Brooklyn Nets, extending an archived pattern']);
-  assert.deepEqual(note(losses, 100, 130), ['Close losses', 'open', 'Close games have repeatedly gone against Brooklyn Nets in the archive']);
+  const mk = (id, day, hs, as) => makeGame(id, day, 'Arsenal', 'Chelsea', hs, as, { sport: 'soccer', league: 'EPL' });
+  const wins = [1, 2, 3, 4, 5].map((i) => mk(`c${i}`, `2026-12-0${i}`, 2, 1));
+  const losses = [1, 2, 3, 4, 5].map((i) => mk(`c${i}`, `2026-12-0${i}`, 1, 2));
+  // What is said after a close loss, a close win, a one-sided win and a draw.
+  const notes = (priors) => [[0, 1], [1, 0], [4, 0], [1, 1]].map(([hs, as]) =>
+    computeBeatNotebook('Arsenal', mk('t', '2026-12-26', hs, as), priors, ASSEMBLED).map((t) => [t.topic, t.verdict, t.summary]));
+  const broke = 'Arsenal had been winning close games across the archive but did not win this one';
+  const again = 'Arsenal again failed to win a close game, extending an archived pattern';
+  assert.deepEqual(notes(wins), [
+    [['Close wins', 'broken', broke]],
+    [['Close wins', 'confirmed', 'Arsenal won another close game']],
+    [['Close wins', 'open', 'Arsenal has built a habit of winning close games across the archive']],
+    [['Close wins', 'broken', broke]],
+  ]);
+  assert.deepEqual(notes(losses), [
+    [['Close losses', 'confirmed', again]],
+    [['Close losses', 'broken', 'Arsenal had been losing close games across the archive before winning this one']],
+    [['Close losses', 'open', 'Close games have repeatedly gone against Arsenal in the archive']],
+    [['Close losses', 'confirmed', again]],
+  ]);
 });
 
 const failed = rows.filter((r) => !r.ok);
