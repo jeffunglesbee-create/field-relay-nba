@@ -1142,8 +1142,9 @@ jobs:
       # scripts/child-verdict.mjs: a check run as a child that has printed its verdict and does not end is killed and read by that verdict, with a NOTE (owner,
       # 2026-12-29: "Yes" to "Should a hung check child count by the verdict it printed?"). Used by scripts/mutate-check-retired-model-ids.mjs and the --mutate
       # harness of scripts/check-score-claims.mjs, the two that lost a child on the runner on 2026-12-29. A child with no verdict is still a failure, never a catch.
-      # Its check has 9 rows (K8 and K9 run the two harnesses on children made not to end) and 60 mutants and runs in about five minutes on a quiet machine
-      # (1 m 18 s and 3 m 40 s, measured 2026-12-29). if: always() is required here (rule D1).
+      # Its check has 9 rows (K8 and K9 run the two harnesses on children made not to end) and 60 mutants and runs in about nine minutes on a quiet machine
+      # (2 m 28 s and 6 m 29 s, measured 2026-12-30; it was 1 m 16 s and 3 m 40 s while the doubles cut the helper's 10 s grace to 1 s). if: always() is required
+      # here (rule D1).
       - name: A child that printed its verdict and does not end is read by that verdict, and the check can fail
         if: always()
         run: node scripts/check-child-verdict.mjs && node scripts/check-child-verdict.mjs --mutate
@@ -1238,6 +1239,13 @@ jobs:
         run: |
           node scripts/check-pre-game-once.mjs
           node scripts/check-pre-game-once.mjs --mutate
+      # Owner 2026-12-30: a canceled or postponed match is not written about (calledOff, src/game-facts.js). On 2026-12-02 five MLS third games ESPN
+      # listed as Canceled were each written up with a 0-0 score. Runs the real cycle against a stubbed MLS scoreboard; the second command breaks a
+      # copy of src/ 6 ways on purpose.
+      # It reads src/ and this workflow ignores src/**, so a push that touches only src/ does not run it here; deploy.yml carries the copy that does.
+      - name: a canceled or postponed match is not written about, and the check can fail
+        if: always()
+        run: node scripts/check-called-off.mjs && node scripts/check-called-off.mjs --mutate
       # Owner 2026-12-27: shots are not one thing. The three recap writers are given the match's figures under the sport's own names
       # (src/shot-figures.js). The first command runs the real worker against stubbed feeds; the second breaks it 17 ways on purpose.
       - name: a recap writer is given the shot figures of the match, named by sport

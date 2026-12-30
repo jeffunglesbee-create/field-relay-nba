@@ -29,7 +29,12 @@ unsigned score write answers 401, and so does an unsigned brief of a kind the ap
 `["401892997"]`; `/fd/competitions/PL` answers 200; `/archive/score-missing` lists 417 rows, 0 of them dated 2026-08-04.
 
 5 pre-game rows written after the deploy hold `|f:` in `context_hash` (the first at 20:46:21Z). The score filler had already run green
-on the new code (below). Not yet seen: an app-sent brief since the deploy (13 between 18:00Z and 20:38Z, none in the first 4 minutes).
+on the new code (below). Not yet seen: an app-sent brief since the deploy (none by 21:34Z).
+
+Correction (21:35Z): an earlier version of this line said the app sent 13 briefs between 18:00Z and 20:38Z. Of the 13 `source='client'` rows,
+10 were this session's World Cup edits. The app wrote 3, all at 20:38Z. The route still takes the app's posts: every kind the app sends is on
+the list in `src/app-brief.js`, and an app-shaped post to an existing id answered 200 `stored:false` at 21:34:54Z and changed nothing. A repeat
+of an existing id is now dropped (add-only, as approved).
 
 ## Stored data (written through the apply workflows, each read back)
 

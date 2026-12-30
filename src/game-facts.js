@@ -122,6 +122,14 @@ export function fetchedAtOf(response) {
   return new Date(sent - seconds * 1000).toISOString();
 }
 
+// ESPN files a canceled or postponed match under state 'post', the state of a finished game, and marks it completed: false (measured 2026-12-02 on a real
+// board; scripts/espn-core-mirror.mjs holds the same test). Nothing was played, so nothing is written about it: on 2026-12-02 five MLS third games listed
+// as Canceled were each written up with a 0-0 score. An event that says nothing about `completed` is read as before.
+export function calledOff(ev) {
+  const t = ev?.status?.type?.state ? ev.status.type : ev?.competitions?.[0]?.status?.type;
+  return t?.state === 'post' && t.completed === false;
+}
+
 // null for an event with no competition, and for individual sports (golf/tennis), which carry more than two
 // competitors or competitors without team objects.
 export function scoreboardFacts(ev) {

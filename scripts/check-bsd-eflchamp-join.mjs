@@ -58,7 +58,7 @@ check('control: a row against an event of two clubs it does not name is unmatche
 check('control: the same clubs with home and away swapped are unmatched (the orientation rule)', j(row(LABEL, 'Boro', 'QPR'), [ev(1, 'Queens Park Rangers', 'Middlesbrough')]) === 'unmatched');
 check('control: a club with no alias and a spelling BSD does not share is unmatched, not guessed', j(row(LABEL, 'Zzyzx', 'QPR'), [ev(1, 'Zzyzx Rovers FC', 'Queens Park Rangers')]) === 'unmatched');
 check('control: two events that fit one row are ambiguous, never the first', j(row(LABEL, 'Boro', 'QPR'), [ev(1, 'Middlesbrough', 'Queens Park Rangers'), ev(2, 'Middlesbrough', 'Queens Park Rangers')]) === 'ambiguous');
-check('control: a row of a label not on the list is not soccer to the join', j(row('EFL League One', 'Boro', 'QPR'), [ev(1, 'Middlesbrough', 'Queens Park Rangers')]) === 'not-soccer');
+check('control: a row of a label not on the list is not soccer to the join', j(row('EFL Trophy', 'Boro', 'QPR'), [ev(1, 'Middlesbrough', 'Queens Park Rangers')]) === 'not-soccer');
 console.log(`\ncoverage: ${fx.dates.length} dates, ${rows} ${LABEL} rows, ${events} BSD events; ${joined} joined`);
 console.log(bad === 0 ? `ok ${n} checks` : `${bad} of ${n} FAILED`);
 process.exit(bad === 0 ? 0 : 1);

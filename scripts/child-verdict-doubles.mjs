@@ -14,8 +14,9 @@
  *   E  score harness (--mutate); the child of every module mutant prints nothing and does not exit         -> those mutants HUNG with "no verdict printed" (never caught); the workflow mutant is caught
  *   F  score harness (--mutate); a mutation that changes only a comment, whose child prints the CLEAN summary and then does not exit
  *                                                                                                            -> SURVIVED, with a NOTE: a clean verdict that does not end is not a catch
- * Each double shortens the helper's grace from 10 s to 1 s in its own copy, and its hung children end by themselves after 40 s, so a harness that stops killing them leaves
- * nothing behind for long (and the scenario says so: it fails if a child of the double is still running when the harness has ended).
+ * The doubles run the helper with its real grace (10 s). They shortened it to 1 s until 2026-12-30: on a busy runner a child that was still on its way out was then read by its
+ * verdict, and rows F ("1 of 6") and E ("0 of 5") each failed one guards run on 2026-12-29. Their hung children end by themselves after 40 s, so a harness that stops killing
+ * them leaves nothing behind for long (and the scenario says so: it fails if a child of the double is still running when the harness has ended).
  *
  * Small mode (what scripts/check-child-verdict.mjs runs, rows K8 and K9): the harnesses run on 2 to 5 mutations. Full mode (`--full`, outbox/child-verdict-doubles-2026-12-29.out):
  * the retired-id harness on its 10 mutations and the score harness on its 165, about 12 minutes. `--only A,B` runs some of the scenarios.
@@ -41,7 +42,6 @@ const SOURCES = {
 const FAIL_EXIT = "if (bad.length) { for (const b of bad) console.error('FAIL ' + b); process.exit(1) }";
 const OK_LINE = "console.log('check-retired-model-ids self-test: ok (the scan names the retired id in src/ and workers/ and stays quiet elsewhere)')";
 const HANG = 'setTimeout(() => process.exit(99), 40000)';
-const GRACE = ['scripts/child-verdict.mjs', 'export const GRACE_MS = 10000;', 'export const GRACE_MS = 1000;'];
 const RETIRED_TRUNCATE = (n) => ['scripts/mutate-check-retired-model-ids.mjs', 'let caught = 0, bad = 0\n', `M.length = ${n}\nlet caught = 0, bad = 0\n`];
 const SCORE_KEEP = ['scripts/check-score-claims.mjs', 'const jobs = [];', "{ const keep = ['M1 ', 'M2 ', 'M3 ', 'M4 ', 'M-Y1 ']; MUTATIONS.splice(0, MUTATIONS.length, ...MUTATIONS.filter((m) => keep.some((k) => m[0].startsWith(k)))); }\nconst jobs = [];"];
 const SCORE_NOOP = ['scripts/check-score-claims.mjs', 'const jobs = [];', "MUTATIONS.push(['M-noop the module changes only a comment', 'module', 'export const SCORE_WINDOW = 4;', 'export const SCORE_WINDOW = 4; // unchanged', 'S1', {}]);\nconst jobs = [];"];
@@ -55,7 +55,7 @@ const count = (text, re) => (text.match(re) || []).length;
 export const SCENARIOS = [
   {
     id: 'A', what: 'retired-id self-test prints FAIL, then does not exit',
-    edits: (full) => [GRACE, ['scripts/check-retired-model-ids.mjs', FAIL_EXIT, `if (bad.length) { for (const b of bad) console.error('FAIL ' + b); ${HANG}; return }`], ...(full ? [] : [RETIRED_TRUNCATE(3)])],
+    edits: (full) => [['scripts/check-retired-model-ids.mjs', FAIL_EXIT, `if (bad.length) { for (const b of bad) console.error('FAIL ' + b); ${HANG}; return }`], ...(full ? [] : [RETIRED_TRUNCATE(3)])],
     command: () => ({ script: 'scripts/mutate-check-retired-model-ids.mjs', args: [], env: {} }),
     expect: (r, full) => {
       const n = full ? 10 : 3;
@@ -74,7 +74,7 @@ export const SCENARIOS = [
   },
   {
     id: 'B', what: 'retired-id self-test prints ok, then does not exit; one mutation changes only a comment',
-    edits: (full) => [GRACE, ['scripts/check-retired-model-ids.mjs', OK_LINE, `${OK_LINE}\n  ${HANG}`],
+    edits: (full) => [['scripts/check-retired-model-ids.mjs', OK_LINE, `${OK_LINE}\n  ${HANG}`],
       ['scripts/mutate-check-retired-model-ids.mjs', 'const M = [\n', "const M = [\n  ['a comment changes (no-op, must stay NOT CAUGHT)', '// A literal, NOT RETIRED[0].id', '// A literal, NOT RETIRED[0].id!'],\n"],
       ...(full ? [] : [RETIRED_TRUNCATE(3)])],
     command: () => ({ script: 'scripts/mutate-check-retired-model-ids.mjs', args: [], env: {} }),
@@ -92,7 +92,7 @@ export const SCENARIOS = [
   },
   {
     id: 'C', what: 'retired-id self-test prints nothing, then does not exit',
-    edits: (full) => [GRACE, ['scripts/check-retired-model-ids.mjs', FAIL_EXIT, `if (bad.length) { ${HANG}; return }`],
+    edits: (full) => [['scripts/check-retired-model-ids.mjs', FAIL_EXIT, `if (bad.length) { ${HANG}; return }`],
       ['scripts/mutate-check-retired-model-ids.mjs', 'const LIMIT_MS = 120000', `const LIMIT_MS = ${full ? 4000 : 6000}`], ...(full ? [] : [RETIRED_TRUNCATE(2)])],
     command: () => ({ script: 'scripts/mutate-check-retired-model-ids.mjs', args: [], env: {} }),
     expect: (r, full) => {
@@ -109,7 +109,7 @@ export const SCENARIOS = [
   },
   {
     id: 'D', what: 'score harness: every red child prints its FAIL rows, then does not exit',
-    edits: (full) => [GRACE, SCORE_RED_HANG, ...(full ? [] : [SCORE_KEEP])],
+    edits: (full) => [SCORE_RED_HANG, ...(full ? [] : [SCORE_KEEP])],
     command: () => ({ script: 'scripts/check-score-claims.mjs', args: ['--mutate'], env: {} }),
     expect: (r, full) => {
       const n = full ? 165 : 5;
@@ -126,7 +126,7 @@ export const SCENARIOS = [
   },
   {
     id: 'E', what: 'score harness: the child of every module mutant prints nothing, then does not exit',
-    edits: (full) => [GRACE, SCORE_SILENT_HANG, ...(full ? [] : [SCORE_KEEP])],
+    edits: (full) => [SCORE_SILENT_HANG, ...(full ? [] : [SCORE_KEEP])],
     command: (full) => ({ script: 'scripts/check-score-claims.mjs', args: ['--mutate'], env: { SCORE_CLAIMS_MUTATE_TIMEOUT_MS: full ? '5000' : '8000' } }),
     expect: (r, full) => {
       const hung = count(r.err, /^MUTANT HUNG \(killed at \d+ ms, no verdict printed\)/gm);
@@ -145,7 +145,7 @@ export const SCENARIOS = [
   },
   {
     id: 'F', what: 'score harness: a no-op mutation whose child prints the CLEAN summary, then does not exit', smallOnly: true,
-    edits: () => [GRACE, SCORE_CLEAN_HANG, SCORE_KEEP, SCORE_NOOP],
+    edits: () => [SCORE_CLEAN_HANG, SCORE_KEEP, SCORE_NOOP],
     command: () => ({ script: 'scripts/check-score-claims.mjs', args: ['--mutate'], env: {} }),
     expect: (r) => [
       [r.status === 1, `exit 1 (got ${r.status})`],

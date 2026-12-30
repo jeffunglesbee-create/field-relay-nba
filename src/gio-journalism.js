@@ -498,7 +498,8 @@ export function computeBeatNotebook(teamName, game, peers, assembledAt) {
     }
   }
 
-  // 3. Close-game pattern
+  // 3. Close-game pattern. Only the final margin is read, so a sentence here never says how a game finished or who led late.
+  // A draw counts as close and as not won: the two sentences for it say "not won", never "lost".
   const sNorm = norm(game.sport);
   const closeBar = ['nba', 'wnba', 'cbb'].includes(sNorm) ? 6 : ['nfl', 'cfb'].includes(sNorm) ? 7 : 1;
   const closePriors = priors.filter((p) => Math.abs(marginOf(p)) <= closeBar);
@@ -510,17 +511,17 @@ export function computeBeatNotebook(teamName, game, peers, assembledAt) {
     if (closeWins >= closePriors.length - 1) {
       const verdict = !tonightClose ? 'open' : tonightMargin > 0 ? 'confirmed' : 'broken';
       const summary =
-        verdict === 'broken' ? `${teamName} had been closing out tight finishes all archive run before dropping this one`
-        : verdict === 'confirmed' ? `${teamName} once again held its nerve in a tight finish`
+        verdict === 'broken' ? `${teamName} had been winning close games across the archive but did not win this one`
+        : verdict === 'confirmed' ? `${teamName} won another close game`
         : `${teamName} has built a habit of winning close games across the archive`;
-      threads.push({ team: teamName, topic: 'Close-game nerve', summary, verdict, sample: closePriors.length, window: bounds.label, asOf });
+      threads.push({ team: teamName, topic: 'Close wins', summary, verdict, sample: closePriors.length, window: bounds.label, asOf });
     } else if (closeLosses >= closePriors.length - 1) {
       const verdict = !tonightClose ? 'open' : tonightMargin > 0 ? 'broken' : 'confirmed';
       const summary =
-        verdict === 'broken' ? `After letting close finishes slip away all stretch, ${teamName} finally closed one out`
-        : verdict === 'confirmed' ? `Another tight finish slipped away from ${teamName}, extending an archived pattern`
-        : `Close finishes have repeatedly gone against ${teamName} in the archive`;
-      threads.push({ team: teamName, topic: 'Late-game leaks', summary, verdict, sample: closePriors.length, window: bounds.label, asOf });
+        verdict === 'broken' ? `${teamName} had been losing close games across the archive before winning this one`
+        : verdict === 'confirmed' ? `${teamName} again failed to win a close game, extending an archived pattern`
+        : `Close games have repeatedly gone against ${teamName} in the archive`;
+      threads.push({ team: teamName, topic: 'Close losses', summary, verdict, sample: closePriors.length, window: bounds.label, asOf });
     }
   }
 

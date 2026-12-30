@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Mutation harness for scripts/check-bsd-uefa-join.mjs, scripts/check-bsd-eflchamp-join.mjs and scripts/check-bsd-eflcup-join.mjs (CLAUDE.md Rule 90). Each check, the join module, the resolver and its
+// Mutation harness for scripts/check-bsd-uefa-join.mjs, scripts/check-bsd-eflchamp-join.mjs, scripts/check-bsd-eflcup-join.mjs and scripts/check-bsd-efllower-join.mjs (CLAUDE.md Rule 90). Each check, the join module, the resolver and its
 // fixture are copied into a temp directory (the tracked src/ is only read); each mutant breaks the COPY of the resolver or the join and must turn that check red:
 //   - each club alias of the check's block, deleted in turn (every one of them was derived from a row the join left unmatched, so every one is needed by a row),
 //   - each of the check's labels, taken off the join list,
@@ -34,9 +34,14 @@ const CASES = [
   {
     check: 'check-bsd-eflcup-join.mjs', fixture: 'fixture-bsd-game-join-eflcups.json', minChecks: 15,
     startMark: "        // ── EFL Cup club names (2026-11-26",
-    labelLines: [{ anchor: ", 'EFL Cup'];", replacement: '];' }],
+    labelLines: [{ anchor: " 'EFL Cup',", replacement: '' }],
     // the label that must stay OFF: putting EFL Trophy on the list is a break the check has to see
-    extra: [{ name: 'EFL Trophy put on the list', anchor: ", 'EFL Cup'];", replacement: ", 'EFL Cup', 'EFL Trophy'];" }],
+    extra: [{ name: 'EFL Trophy put on the list', anchor: " 'EFL Cup',", replacement: " 'EFL Cup', 'EFL Trophy'," }],
+  },
+  {
+    check: 'check-bsd-efllower-join.mjs', fixture: 'fixture-bsd-game-join-eflonetwo.json', minChecks: 12,
+    startMark: "        // ── EFL League One and League Two club names (2026-12-30",
+    labelLines: [{ anchor: " 'EFL League One',", replacement: '' }, { anchor: ", 'EFL League Two'];", replacement: '];' }],
   },
 ];
 const BLOCK_START = '\n        // ── ';   // the next block's comment line, or the end of the table, ends a block

@@ -1,0 +1,2588 @@
+{
+ "_what": "GET /identity/substitution-census, committed for CC-CMD-2026-09-13-team-key-sport-blind Tasks 0 and 1 (by_sport covers all 19 sports in ARCHIVE_SPORT_TO_ODDS_KEY).",
+ "_source": "https://field-relay-nba.jeffunglesbee.workers.dev/identity/substitution-census, read 2026-12-30",
+ "_excerpt": "Fields dropped for size: cross_sport_rows, odds_gaps and the same_slate_pair_* detail. Counts and lists below are as served.",
+ "checkedAt": "2026-12-30T02:45:39.267Z",
+ "complete": true,
+ "coverage": "scanned 8043 of 8043 rows across 2 tables",
+ "sports_compared": [
+  "EPL",
+  "IPL",
+  "Ligue 1",
+  "WNBA",
+  "UEFA Europa League",
+  "MLS",
+  "La Liga",
+  "MLB",
+  "UEFA Europa Conference League",
+  "UEFA Champions League",
+  "AFLW",
+  "AFL",
+  "Bundesliga",
+  "CFB",
+  "CFL",
+  "EFL Championship",
+  "EFL Cup",
+  "EFL League One",
+  "EFL League Two",
+  "EFL Trophy",
+  "FA Cup",
+  "FIFA World Cup",
+  "NBA",
+  "NFL",
+  "NHL",
+  "PGA Tour",
+  "Serie A",
+  "UEFA Champions League Qualifying",
+  "UEFA Europa Conference League Qualifying",
+  "UEFA Europa League Qualifying",
+  "golf",
+  "UFL"
+ ],
+ "tables": {
+  "regular_season_games": {
+   "rows_total": 7699,
+   "rows_scanned": 7699,
+   "complete": true
+  },
+  "postseason_games": {
+   "rows_total": 344,
+   "rows_scanned": 344,
+   "complete": true
+  }
+ },
+ "totals": {
+  "rows_total": 8043,
+  "rows_scanned": 8043,
+  "rows_unnamed": 28,
+  "substituted_rows": 2528,
+  "substituted_sides": 4191,
+  "substituted_with_opening_odds": 2159,
+  "substituted_with_closing_odds": 1992,
+  "ambiguous_key_count": 19,
+  "ambiguous_rows": 1001,
+  "ambiguous_rows_with_odds": 821
+ },
+ "by_sport": {
+  "EPL": {
+   "rows": 199,
+   "rows_unnamed": 0,
+   "substituted_rows": 153,
+   "substituted_sides": 214,
+   "substituted_with_opening_odds": 153,
+   "substituted_with_closing_odds": 133,
+   "ambiguous_rows": 19,
+   "keys": {
+    "Crystal Palace -> cpalace": 4,
+    "Sunderland -> sunderlandafc": 18,
+    "Coventry -> coventrycity": 17,
+    "Spurs -> tottenhamhotspur": 18,
+    "Hull -> hullcity": 18,
+    "Man United -> manchesterunited": 8,
+    "Ipswich -> ipswichtown": 17,
+    "Nottm Forest -> nottinghamforest": 17,
+    "Leeds -> leedsunited": 18,
+    "Brighton -> brightonhovealbion": 18,
+    "Man City -> manchestercity": 18,
+    "Bournemouth -> afcbournemouth": 17,
+    "Newcastle -> newcastleunited": 17,
+    "Man Utd -> manchesterunited": 9
+   }
+  },
+  "IPL": {
+   "rows": 2,
+   "rows_unnamed": 0,
+   "substituted_rows": 0,
+   "substituted_sides": 0,
+   "substituted_with_opening_odds": 0,
+   "substituted_with_closing_odds": 0,
+   "ambiguous_rows": 0,
+   "keys": {}
+  },
+  "Ligue 1": {
+   "rows": 128,
+   "rows_unnamed": 0,
+   "substituted_rows": 14,
+   "substituted_sides": 14,
+   "substituted_with_opening_odds": 14,
+   "substituted_with_closing_odds": 11,
+   "ambiguous_rows": 0,
+   "keys": {
+    "PSG -> parissaintgermain": 14
+   }
+  },
+  "WNBA": {
+   "rows": 263,
+   "rows_unnamed": 0,
+   "substituted_rows": 218,
+   "substituted_sides": 436,
+   "substituted_with_opening_odds": 206,
+   "substituted_with_closing_odds": 203,
+   "ambiguous_rows": 41,
+   "keys": {
+    "Dream -> atlantadream": 38,
+    "Fever -> indianafever": 29,
+    "Mercury -> phoenixmercury": 26,
+    "Storm -> seattlestorm": 25,
+    "Aces -> lasvegasaces": 34,
+    "Valkyries -> goldenstatevalkyries": 38,
+    "Tempo -> torontotempo": 26,
+    "Mystics -> washingtonmystics": 29,
+    "Fire -> portlandfire": 25,
+    "Sky -> chicagosky": 26,
+    "Wings -> dallaswings": 30,
+    "Lynx -> minnesotalynx": 28,
+    "Liberty -> newyorkliberty": 31,
+    "Sun -> connecticutsun": 25,
+    "Sparks -> losangelessparks": 26
+   }
+  },
+  "UEFA Europa League": {
+   "rows": 297,
+   "rows_unnamed": 0,
+   "substituted_rows": 49,
+   "substituted_sides": 50,
+   "substituted_with_opening_odds": 0,
+   "substituted_with_closing_odds": 0,
+   "ambiguous_rows": 8,
+   "keys": {
+    "SC Freiburg -> freiburg": 1,
+    "Betis -> realbetis": 12,
+    "Nottm Forest -> nottinghamforest": 16,
+    "Rangers -> texasrangers": 8,
+    "Sunderland -> sunderlandafc": 6,
+    "Ararat -> araratarmenia": 1,
+    "Bournemouth -> afcbournemouth": 6
+   }
+  },
+  "MLS": {
+   "rows": 643,
+   "rows_unnamed": 0,
+   "substituted_rows": 358,
+   "substituted_sides": 624,
+   "substituted_with_opening_odds": 307,
+   "substituted_with_closing_odds": 271,
+   "ambiguous_rows": 197,
+   "keys": {
+    "Orlando City SC -> orlandocity": 1,
+    "Vancouver Whitecaps -> vancouverwhitecapsfc": 1,
+    "Red Bull New York -> newyorkredbulls": 5,
+    "Toronto -> torontofc": 20,
+    "Seattle -> seattlesoundersfc": 22,
+    "Portland -> portlandtimbers": 22,
+    "St. Louis -> stlouiscitysc": 25,
+    "Kansas City -> sportingkansascity": 20,
+    "LAFC -> losangelesfc": 22,
+    "Nashville -> nashvillesc": 22,
+    "Atlanta -> atlantaunited": 20,
+    "Austin -> austinfc": 19,
+    "Charlotte -> charlottefc": 23,
+    "Cincinnati -> fccincinnati": 23,
+    "Vancouver -> vancouverwhitecapsfc": 25,
+    "Colorado -> coloradorapids": 19,
+    "San Diego -> sandiegofc": 19,
+    "Columbus -> columbuscrew": 22,
+    "NYCFC -> newyorkcityfc": 19,
+    "Houston -> houstondynamofc": 23,
+    "Minnesota -> minnesotaunitedfc": 19,
+    "Salt Lake -> realsaltlake": 23,
+    "Miami -> intermiamicf": 21,
+    "Chicago -> chicagofirefc": 22,
+    "New England -> newenglandrevolution": 26,
+    "Philadelphia -> philadelphiaunion": 22,
+    "Red Bull NY -> newyorkredbulls": 19,
+    "Dallas -> fcdallas": 22,
+    "San Jose -> sanjoseearthquakes": 23,
+    "Orlando -> orlandocity": 20,
+    "Los Angeles Football Club -> losangelesfc": 26,
+    "New York City Football Club -> newyorkcityfc": 9
+   }
+  },
+  "La Liga": {
+   "rows": 184,
+   "rows_unnamed": 0,
+   "substituted_rows": 67,
+   "substituted_sides": 73,
+   "substituted_with_opening_odds": 65,
+   "substituted_with_closing_odds": 61,
+   "ambiguous_rows": 0,
+   "keys": {
+    "Espa\u00f1ol -> espanyol": 1,
+    "Rayo -> rayovallecano": 18,
+    "Atl\u00e9tico -> atleticomadrid": 18,
+    "Betis -> realbetis": 17,
+    "Athletic -> athleticclub": 19
+   }
+  },
+  "MLB": {
+   "rows": 1358,
+   "rows_unnamed": 0,
+   "substituted_rows": 1242,
+   "substituted_sides": 2335,
+   "substituted_with_opening_odds": 1166,
+   "substituted_with_closing_odds": 1066,
+   "ambiguous_rows": 256,
+   "keys": {
+    "Braves -> atlantabraves": 90,
+    "Brewers -> milwaukeebrewers": 95,
+    "Cubs -> chicagocubs": 82,
+    "Blue Jays -> torontobluejays": 82,
+    "Marlins -> miamimarlins": 81,
+    "Giants -> sanfranciscogiants": 81,
+    "Rangers -> texasrangers": 82,
+    "Padres -> sandiegopadres": 88,
+    "Rays -> tampabayrays": 99,
+    "Nationals -> washingtonnationals": 79,
+    "White Sox -> chicagowhitesox": 90,
+    "Yankees -> newyorkyankees": 85,
+    "Reds -> cincinnatireds": 82,
+    "Astros -> houstonastros": 81,
+    "Guardians -> clevelandguardians": 91,
+    "Angels -> losangelesangels": 79,
+    "Diamondbacks -> arizonadiamondbacks": 79,
+    "Twins -> minnesotatwins": 78,
+    "Dodgers -> losangelesdodgers": 87,
+    "Orioles -> baltimoreorioles": 80,
+    "Mariners -> seattlemariners": 79,
+    "Red Sox -> bostonredsox": 82,
+    "Rockies -> coloradorockies": 80,
+    "Pirates -> pittsburghpirates": 81,
+    "Royals -> kansascityroyals": 81,
+    "Cardinals -> stlouiscardinals": 81,
+    "Mets -> newyorkmets": 79,
+    "Phillies -> philadelphiaphillies": 81
+   }
+  },
+  "UEFA Europa Conference League": {
+   "rows": 261,
+   "rows_unnamed": 0,
+   "substituted_rows": 25,
+   "substituted_sides": 25,
+   "substituted_with_opening_odds": 0,
+   "substituted_with_closing_odds": 0,
+   "ambiguous_rows": 0,
+   "keys": {
+    "Crystal Palace -> cpalace": 1,
+    "Rayo -> rayovallecano": 12,
+    "Brighton -> brightonhovealbion": 6,
+    "Borac -> banjaluka": 6
+   }
+  },
+  "UEFA Champions League": {
+   "rows": 297,
+   "rows_unnamed": 0,
+   "substituted_rows": 94,
+   "substituted_sides": 102,
+   "substituted_with_opening_odds": 23,
+   "substituted_with_closing_odds": 23,
+   "ambiguous_rows": 10,
+   "keys": {
+    "Athletic -> athleticclub": 8,
+    "Spurs -> tottenhamhotspur": 10,
+    "PSG -> parissaintgermain": 22,
+    "Atl\u00e9tico -> atleticomadrid": 22,
+    "Man City -> manchestercity": 16,
+    "Newcastle -> newcastleunited": 12,
+    "Betis -> realbetis": 6,
+    "Man United -> manchesterunited": 3,
+    "Man Utd -> manchesterunited": 3
+   }
+  },
+  "AFLW": {
+   "rows": 1,
+   "rows_unnamed": 0,
+   "substituted_rows": 0,
+   "substituted_sides": 0,
+   "substituted_with_opening_odds": 0,
+   "substituted_with_closing_odds": 0,
+   "ambiguous_rows": 1,
+   "keys": {}
+  },
+  "AFL": {
+   "rows": 138,
+   "rows_unnamed": 0,
+   "substituted_rows": 0,
+   "substituted_sides": 0,
+   "substituted_with_opening_odds": 0,
+   "substituted_with_closing_odds": 0,
+   "ambiguous_rows": 44,
+   "keys": {}
+  },
+  "Bundesliga": {
+   "rows": 126,
+   "rows_unnamed": 0,
+   "substituted_rows": 0,
+   "substituted_sides": 0,
+   "substituted_with_opening_odds": 0,
+   "substituted_with_closing_odds": 0,
+   "ambiguous_rows": 0,
+   "keys": {}
+  },
+  "CFB": {
+   "rows": 935,
+   "rows_unnamed": 0,
+   "substituted_rows": 88,
+   "substituted_sides": 91,
+   "substituted_with_opening_odds": 82,
+   "substituted_with_closing_odds": 81,
+   "ambiguous_rows": 89,
+   "keys": {
+    "Colorado -> coloradorapids": 12,
+    "Minnesota -> minnesotaunitedfc": 13,
+    "Miami -> intermiamicf": 14,
+    "Cincinnati -> fccincinnati": 13,
+    "Houston -> houstondynamofc": 13,
+    "Charlotte -> charlottefc": 12,
+    "Liberty -> newyorkliberty": 14
+   }
+  },
+  "CFL": {
+   "rows": 53,
+   "rows_unnamed": 0,
+   "substituted_rows": 0,
+   "substituted_sides": 0,
+   "substituted_with_opening_odds": 0,
+   "substituted_with_closing_odds": 0,
+   "ambiguous_rows": 0,
+   "keys": {}
+  },
+  "EFL Championship": {
+   "rows": 288,
+   "rows_unnamed": 0,
+   "substituted_rows": 47,
+   "substituted_sides": 48,
+   "substituted_with_opening_odds": 12,
+   "substituted_with_closing_odds": 12,
+   "ambiguous_rows": 0,
+   "keys": {
+    "Wolves -> wolverhamptonwanderers": 24,
+    "West Ham -> westhamunited": 24
+   }
+  },
+  "EFL Cup": {
+   "rows": 85,
+   "rows_unnamed": 0,
+   "substituted_rows": 28,
+   "substituted_sides": 32,
+   "substituted_with_opening_odds": 25,
+   "substituted_with_closing_odds": 25,
+   "ambiguous_rows": 2,
+   "keys": {
+    "Wolves -> wolverhamptonwanderers": 3,
+    "West Ham -> westhamunited": 3,
+    "Ipswich -> ipswichtown": 2,
+    "Nottm Forest -> nottinghamforest": 1,
+    "Leeds -> leedsunited": 2,
+    "Coventry -> coventrycity": 2,
+    "Hull -> hullcity": 2,
+    "Newcastle -> newcastleunited": 3,
+    "Spurs -> tottenhamhotspur": 2,
+    "Sunderland -> sunderlandafc": 3,
+    "Bournemouth -> afcbournemouth": 3,
+    "Man United -> manchesterunited": 1,
+    "Brighton -> brightonhovealbion": 2,
+    "Man City -> manchestercity": 3
+   }
+  },
+  "EFL League One": {
+   "rows": 256,
+   "rows_unnamed": 0,
+   "substituted_rows": 0,
+   "substituted_sides": 0,
+   "substituted_with_opening_odds": 0,
+   "substituted_with_closing_odds": 0,
+   "ambiguous_rows": 0,
+   "keys": {}
+  },
+  "EFL League Two": {
+   "rows": 262,
+   "rows_unnamed": 0,
+   "substituted_rows": 0,
+   "substituted_sides": 0,
+   "substituted_with_opening_odds": 0,
+   "substituted_with_closing_odds": 0,
+   "ambiguous_rows": 0,
+   "keys": {}
+  },
+  "EFL Trophy": {
+   "rows": 113,
+   "rows_unnamed": 0,
+   "substituted_rows": 3,
+   "substituted_sides": 3,
+   "substituted_with_opening_odds": 0,
+   "substituted_with_closing_odds": 0,
+   "ambiguous_rows": 0,
+   "keys": {
+    "Sunderland -> sunderlandafc": 3
+   }
+  },
+  "FA Cup": {
+   "rows": 60,
+   "rows_unnamed": 0,
+   "substituted_rows": 0,
+   "substituted_sides": 0,
+   "substituted_with_opening_odds": 0,
+   "substituted_with_closing_odds": 0,
+   "ambiguous_rows": 0,
+   "keys": {}
+  },
+  "FIFA World Cup": {
+   "rows": 103,
+   "rows_unnamed": 0,
+   "substituted_rows": 13,
+   "substituted_sides": 14,
+   "substituted_with_opening_odds": 1,
+   "substituted_with_closing_odds": 1,
+   "ambiguous_rows": 5,
+   "keys": {
+    "Bosnia-Herzegovina -> bosniaandherzegovina": 2,
+    "Ivory Coast -> cotedivoire": 4,
+    "Congo DR -> drcongo": 4,
+    "Bosnia-Herz -> bosniaandherzegovina": 2,
+    "USA -> unitedstates": 2
+   }
+  },
+  "NBA": {
+   "rows": 573,
+   "rows_unnamed": 0,
+   "substituted_rows": 41,
+   "substituted_sides": 41,
+   "substituted_with_opening_odds": 36,
+   "substituted_with_closing_odds": 36,
+   "ambiguous_rows": 74,
+   "keys": {
+    "Spurs -> tottenhamhotspur": 41
+   }
+  },
+  "NFL": {
+   "rows": 288,
+   "rows_unnamed": 0,
+   "substituted_rows": 35,
+   "substituted_sides": 36,
+   "substituted_with_opening_odds": 29,
+   "substituted_with_closing_odds": 29,
+   "ambiguous_rows": 83,
+   "keys": {
+    "Cardinals -> stlouiscardinals": 18,
+    "Giants -> sanfranciscogiants": 18
+   }
+  },
+  "NHL": {
+   "rows": 716,
+   "rows_unnamed": 0,
+   "substituted_rows": 44,
+   "substituted_sides": 44,
+   "substituted_with_opening_odds": 40,
+   "substituted_with_closing_odds": 40,
+   "ambiguous_rows": 169,
+   "keys": {
+    "Rangers -> texasrangers": 44
+   }
+  },
+  "PGA Tour": {
+   "rows": 27,
+   "rows_unnamed": 26,
+   "substituted_rows": 1,
+   "substituted_sides": 1,
+   "substituted_with_opening_odds": 0,
+   "substituted_with_closing_odds": 0,
+   "ambiguous_rows": 1,
+   "keys": {
+    "USA -> unitedstates": 1
+   }
+  },
+  "Serie A": {
+   "rows": 160,
+   "rows_unnamed": 0,
+   "substituted_rows": 0,
+   "substituted_sides": 0,
+   "substituted_with_opening_odds": 0,
+   "substituted_with_closing_odds": 0,
+   "ambiguous_rows": 0,
+   "keys": {}
+  },
+  "UEFA Champions League Qualifying": {
+   "rows": 11,
+   "rows_unnamed": 0,
+   "substituted_rows": 0,
+   "substituted_sides": 0,
+   "substituted_with_opening_odds": 0,
+   "substituted_with_closing_odds": 0,
+   "ambiguous_rows": 0,
+   "keys": {}
+  },
+  "UEFA Europa Conference League Qualifying": {
+   "rows": 48,
+   "rows_unnamed": 0,
+   "substituted_rows": 6,
+   "substituted_sides": 6,
+   "substituted_with_opening_odds": 0,
+   "substituted_with_closing_odds": 0,
+   "ambiguous_rows": 2,
+   "keys": {
+    "FC Hradec Kr\u00e1lov\u00e9 -> hradeckralove": 1,
+    "Rangers -> texasrangers": 2,
+    "Brighton -> brightonhovealbion": 2,
+    "Borac -> banjaluka": 1
+   }
+  },
+  "UEFA Europa League Qualifying": {
+   "rows": 24,
+   "rows_unnamed": 0,
+   "substituted_rows": 2,
+   "substituted_sides": 2,
+   "substituted_with_opening_odds": 0,
+   "substituted_with_closing_odds": 0,
+   "ambiguous_rows": 0,
+   "keys": {
+    "Ararat -> araratarmenia": 2
+   }
+  },
+  "golf": {
+   "rows": 142,
+   "rows_unnamed": 0,
+   "substituted_rows": 0,
+   "substituted_sides": 0,
+   "substituted_with_opening_odds": 0,
+   "substituted_with_closing_odds": 0,
+   "ambiguous_rows": 0,
+   "keys": {}
+  },
+  "UFL": {
+   "rows": 2,
+   "rows_unnamed": 2,
+   "substituted_rows": 0,
+   "substituted_sides": 0,
+   "substituted_with_opening_odds": 0,
+   "substituted_with_closing_odds": 0,
+   "ambiguous_rows": 0,
+   "keys": {}
+  }
+ },
+ "ambiguous_keys": [
+  {
+   "key": "charlottefc",
+   "families": {
+    "soccer": {
+     "rows": 41,
+     "names": [
+      "Charlotte",
+      "Charlotte FC"
+     ],
+     "sports": [
+      "MLS"
+     ]
+    },
+    "CFB": {
+     "rows": 12,
+     "names": [
+      "Charlotte"
+     ],
+     "sports": [
+      "CFB"
+     ]
+    }
+   }
+  },
+  {
+   "key": "coloradorapids",
+   "families": {
+    "CFB": {
+     "rows": 12,
+     "names": [
+      "Colorado"
+     ],
+     "sports": [
+      "CFB"
+     ]
+    },
+    "soccer": {
+     "rows": 26,
+     "names": [
+      "Colorado",
+      "Colorado Rapids"
+     ],
+     "sports": [
+      "MLS"
+     ]
+    }
+   }
+  },
+  {
+   "key": "fccincinnati",
+   "families": {
+    "soccer": {
+     "rows": 40,
+     "names": [
+      "Cincinnati",
+      "FC Cincinnati"
+     ],
+     "sports": [
+      "MLS"
+     ]
+    },
+    "CFB": {
+     "rows": 13,
+     "names": [
+      "Cincinnati"
+     ],
+     "sports": [
+      "CFB"
+     ]
+    }
+   }
+  },
+  {
+   "key": "houstondynamofc",
+   "families": {
+    "soccer": {
+     "rows": 36,
+     "names": [
+      "Houston",
+      "Houston Dynamo FC"
+     ],
+     "sports": [
+      "MLS"
+     ]
+    },
+    "CFB": {
+     "rows": 13,
+     "names": [
+      "Houston"
+     ],
+     "sports": [
+      "CFB"
+     ]
+    }
+   }
+  },
+  {
+   "key": "intermiamicf",
+   "families": {
+    "CFB": {
+     "rows": 14,
+     "names": [
+      "Miami"
+     ],
+     "sports": [
+      "CFB"
+     ]
+    },
+    "soccer": {
+     "rows": 37,
+     "names": [
+      "Inter Miami CF",
+      "Miami"
+     ],
+     "sports": [
+      "MLS"
+     ]
+    }
+   }
+  },
+  {
+   "key": "jets",
+   "families": {
+    "NFL": {
+     "rows": 18,
+     "names": [
+      "Jets"
+     ],
+     "sports": [
+      "NFL"
+     ]
+    },
+    "NHL": {
+     "rows": 45,
+     "names": [
+      "Jets"
+     ],
+     "sports": [
+      "NHL"
+     ]
+    }
+   }
+  },
+  {
+   "key": "kings",
+   "families": {
+    "NBA": {
+     "rows": 36,
+     "names": [
+      "Kings"
+     ],
+     "sports": [
+      "NBA"
+     ]
+    },
+    "NHL": {
+     "rows": 41,
+     "names": [
+      "Kings"
+     ],
+     "sports": [
+      "NHL"
+     ]
+    }
+   }
+  },
+  {
+   "key": "lions",
+   "families": {
+    "NBA": {
+     "rows": 1,
+     "names": [
+      "Lions"
+     ],
+     "sports": [
+      "NBA"
+     ]
+    },
+    "NFL": {
+     "rows": 18,
+     "names": [
+      "Lions"
+     ],
+     "sports": [
+      "NFL"
+     ]
+    }
+   }
+  },
+  {
+   "key": "melbourne",
+   "families": {
+    "AFLW": {
+     "rows": 1,
+     "names": [
+      "Melbourne"
+     ],
+     "sports": [
+      "AFLW"
+     ]
+    },
+    "AFL": {
+     "rows": 16,
+     "names": [
+      "Melbourne"
+     ],
+     "sports": [
+      "AFL"
+     ]
+    }
+   }
+  },
+  {
+   "key": "minnesotaunitedfc",
+   "families": {
+    "soccer": {
+     "rows": 27,
+     "names": [
+      "Minnesota",
+      "Minnesota United FC"
+     ],
+     "sports": [
+      "MLS"
+     ]
+    },
+    "CFB": {
+     "rows": 13,
+     "names": [
+      "Minnesota"
+     ],
+     "sports": [
+      "CFB"
+     ]
+    }
+   }
+  },
+  {
+   "key": "newyorkliberty",
+   "families": {
+    "WNBA": {
+     "rows": 41,
+     "names": [
+      "Liberty",
+      "New York Liberty"
+     ],
+     "sports": [
+      "WNBA"
+     ]
+    },
+    "CFB": {
+     "rows": 14,
+     "names": [
+      "Liberty"
+     ],
+     "sports": [
+      "CFB"
+     ]
+    }
+   }
+  },
+  {
+   "key": "northmelbourne",
+   "families": {
+    "AFLW": {
+     "rows": 1,
+     "names": [
+      "North Melbourne"
+     ],
+     "sports": [
+      "AFLW"
+     ]
+    },
+    "AFL": {
+     "rows": 15,
+     "names": [
+      "North Melbourne"
+     ],
+     "sports": [
+      "AFL"
+     ]
+    }
+   }
+  },
+  {
+   "key": "panthers",
+   "families": {
+    "NFL": {
+     "rows": 18,
+     "names": [
+      "Panthers"
+     ],
+     "sports": [
+      "NFL"
+     ]
+    },
+    "NHL": {
+     "rows": 43,
+     "names": [
+      "Panthers"
+     ],
+     "sports": [
+      "NHL"
+     ]
+    }
+   }
+  },
+  {
+   "key": "richmond",
+   "families": {
+    "AFL": {
+     "rows": 16,
+     "names": [
+      "Richmond"
+     ],
+     "sports": [
+      "AFL"
+     ]
+    },
+    "CFB": {
+     "rows": 1,
+     "names": [
+      "Richmond"
+     ],
+     "sports": [
+      "CFB"
+     ]
+    }
+   }
+  },
+  {
+   "key": "sanfranciscogiants",
+   "families": {
+    "MLB": {
+     "rows": 88,
+     "names": [
+      "Giants",
+      "San Francisco Giants"
+     ],
+     "sports": [
+      "MLB"
+     ]
+    },
+    "NFL": {
+     "rows": 18,
+     "names": [
+      "Giants"
+     ],
+     "sports": [
+      "NFL"
+     ]
+    }
+   }
+  },
+  {
+   "key": "stlouiscardinals",
+   "families": {
+    "MLB": {
+     "rows": 88,
+     "names": [
+      "Cardinals",
+      "St. Louis Cardinals"
+     ],
+     "sports": [
+      "MLB"
+     ]
+    },
+    "NFL": {
+     "rows": 18,
+     "names": [
+      "Cardinals"
+     ],
+     "sports": [
+      "NFL"
+     ]
+    }
+   }
+  },
+  {
+   "key": "texasrangers",
+   "families": {
+    "MLB": {
+     "rows": 90,
+     "names": [
+      "Rangers",
+      "Texas Rangers"
+     ],
+     "sports": [
+      "MLB"
+     ]
+    },
+    "NHL": {
+     "rows": 44,
+     "names": [
+      "Rangers"
+     ],
+     "sports": [
+      "NHL"
+     ]
+    },
+    "soccer": {
+     "rows": 10,
+     "names": [
+      "Rangers"
+     ],
+     "sports": [
+      "UEFA Europa Conference League Qualifying",
+      "UEFA Europa League"
+     ]
+    }
+   }
+  },
+  {
+   "key": "tottenhamhotspur",
+   "families": {
+    "soccer": {
+     "rows": 31,
+     "names": [
+      "Spurs",
+      "Tottenham Hotspur"
+     ],
+     "sports": [
+      "EFL Cup",
+      "EPL",
+      "UEFA Champions League"
+     ]
+    },
+    "NBA": {
+     "rows": 41,
+     "names": [
+      "Spurs"
+     ],
+     "sports": [
+      "NBA"
+     ]
+    }
+   }
+  },
+  {
+   "key": "unitedstates",
+   "families": {
+    "soccer": {
+     "rows": 5,
+     "names": [
+      "USA",
+      "United States"
+     ],
+     "sports": [
+      "FIFA World Cup"
+     ]
+    },
+    "PGA TOUR": {
+     "rows": 1,
+     "names": [
+      "USA"
+     ],
+     "sports": [
+      "PGA Tour"
+     ]
+    }
+   }
+  }
+ ],
+ "cross_sport_reach_coverage": "probed 154 of 154 distinct (sport, name) pairs classified substituted by this scan",
+ "cross_sport_reach_probed": 154,
+ "cross_sport_reach_shown": 50,
+ "cross_sport_reach_omitted": 104,
+ "cross_sport_reach_failures": 0,
+ "cross_sport_reach_failing": [],
+ "cross_sport_reach": [
+  {
+   "sport": "EPL",
+   "name": "Crystal Palace",
+   "club_key": "cpalace",
+   "club_name": "C Palace",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "UEFA Europa League",
+   "name": "SC Freiburg",
+   "club_key": "freiburg",
+   "club_name": "Freiburg",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "MLS",
+   "name": "Orlando City SC",
+   "club_key": "orlandocity",
+   "club_name": "Orlando City",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "EPL",
+   "name": "Sunderland",
+   "club_key": "sunderlandafc",
+   "club_name": "Sunderland AFC",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "La Liga",
+   "name": "Espa\u00f1ol",
+   "club_key": "espanyol",
+   "club_name": "Espanyol",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "MLS",
+   "name": "Vancouver Whitecaps",
+   "club_key": "vancouverwhitecapsfc",
+   "club_name": "Vancouver Whitecaps FC",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "MLS",
+   "name": "Red Bull New York",
+   "club_key": "newyorkredbulls",
+   "club_name": "New York Red Bulls",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "UEFA Europa Conference League",
+   "name": "Crystal Palace",
+   "club_key": "cpalace",
+   "club_name": "C Palace",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "CFB",
+   "name": "Colorado",
+   "club_key": "coloradorapids",
+   "club_name": "Colorado Rapids",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "CFB",
+   "name": "Minnesota",
+   "club_key": "minnesotaunitedfc",
+   "club_name": "Minnesota United FC",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "CFB",
+   "name": "Miami",
+   "club_key": "intermiamicf",
+   "club_name": "Inter Miami CF",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "CFB",
+   "name": "Cincinnati",
+   "club_key": "fccincinnati",
+   "club_name": "FC Cincinnati",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "CFB",
+   "name": "Houston",
+   "club_key": "houstondynamofc",
+   "club_name": "Houston Dynamo FC",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "CFB",
+   "name": "Charlotte",
+   "club_key": "charlottefc",
+   "club_name": "Charlotte FC",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "CFB",
+   "name": "Liberty",
+   "club_key": "newyorkliberty",
+   "club_name": "New York Liberty",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "EFL Championship",
+   "name": "Wolves",
+   "club_key": "wolverhamptonwanderers",
+   "club_name": "Wolverhampton Wanderers",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "EFL Championship",
+   "name": "West Ham",
+   "club_key": "westhamunited",
+   "club_name": "West Ham United",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "EFL Cup",
+   "name": "Wolves",
+   "club_key": "wolverhamptonwanderers",
+   "club_name": "Wolverhampton Wanderers",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "EFL Cup",
+   "name": "West Ham",
+   "club_key": "westhamunited",
+   "club_name": "West Ham United",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "EFL Cup",
+   "name": "Ipswich",
+   "club_key": "ipswichtown",
+   "club_name": "Ipswich Town",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "EFL Cup",
+   "name": "Nottm Forest",
+   "club_key": "nottinghamforest",
+   "club_name": "Nottingham Forest",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "EFL Cup",
+   "name": "Leeds",
+   "club_key": "leedsunited",
+   "club_name": "Leeds United",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "EFL Cup",
+   "name": "Coventry",
+   "club_key": "coventrycity",
+   "club_name": "Coventry City",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "EFL Cup",
+   "name": "Hull",
+   "club_key": "hullcity",
+   "club_name": "Hull City",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "EFL Cup",
+   "name": "Newcastle",
+   "club_key": "newcastleunited",
+   "club_name": "Newcastle United",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "EFL Cup",
+   "name": "Spurs",
+   "club_key": "tottenhamhotspur",
+   "club_name": "Tottenham Hotspur",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "EFL Cup",
+   "name": "Sunderland",
+   "club_key": "sunderlandafc",
+   "club_name": "Sunderland AFC",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "EFL Cup",
+   "name": "Bournemouth",
+   "club_key": "afcbournemouth",
+   "club_name": "AFC Bournemouth",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "EFL Cup",
+   "name": "Man United",
+   "club_key": "manchesterunited",
+   "club_name": "Manchester United",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "EFL Cup",
+   "name": "Brighton",
+   "club_key": "brightonhovealbion",
+   "club_name": "Brighton & Hove Albion",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "EFL Cup",
+   "name": "Man City",
+   "club_key": "manchestercity",
+   "club_name": "Manchester City",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "EFL Trophy",
+   "name": "Sunderland",
+   "club_key": "sunderlandafc",
+   "club_name": "Sunderland AFC",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "EPL",
+   "name": "Coventry",
+   "club_key": "coventrycity",
+   "club_name": "Coventry City",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "EPL",
+   "name": "Spurs",
+   "club_key": "tottenhamhotspur",
+   "club_name": "Tottenham Hotspur",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "EPL",
+   "name": "Hull",
+   "club_key": "hullcity",
+   "club_name": "Hull City",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "EPL",
+   "name": "Man United",
+   "club_key": "manchesterunited",
+   "club_name": "Manchester United",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "EPL",
+   "name": "Ipswich",
+   "club_key": "ipswichtown",
+   "club_name": "Ipswich Town",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "EPL",
+   "name": "Nottm Forest",
+   "club_key": "nottinghamforest",
+   "club_name": "Nottingham Forest",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "EPL",
+   "name": "Leeds",
+   "club_key": "leedsunited",
+   "club_name": "Leeds United",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "EPL",
+   "name": "Brighton",
+   "club_key": "brightonhovealbion",
+   "club_name": "Brighton & Hove Albion",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "EPL",
+   "name": "Man City",
+   "club_key": "manchestercity",
+   "club_name": "Manchester City",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "EPL",
+   "name": "Bournemouth",
+   "club_key": "afcbournemouth",
+   "club_name": "AFC Bournemouth",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "EPL",
+   "name": "Newcastle",
+   "club_key": "newcastleunited",
+   "club_name": "Newcastle United",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "EPL",
+   "name": "Man Utd",
+   "club_key": "manchesterunited",
+   "club_name": "Manchester United",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "FIFA World Cup",
+   "name": "Bosnia-Herzegovina",
+   "club_key": "bosniaandherzegovina",
+   "club_name": "Bosnia and Herzegovina",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "FIFA World Cup",
+   "name": "Ivory Coast",
+   "club_key": "cotedivoire",
+   "club_name": "C\u00f4te d'Ivoire",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "FIFA World Cup",
+   "name": "Congo DR",
+   "club_key": "drcongo",
+   "club_name": "DR Congo",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "FIFA World Cup",
+   "name": "Bosnia-Herz",
+   "club_key": "bosniaandherzegovina",
+   "club_name": "Bosnia and Herzegovina",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "FIFA World Cup",
+   "name": "USA",
+   "club_key": "unitedstates",
+   "club_name": "United States",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  },
+  {
+   "sport": "MLS",
+   "name": "Toronto",
+   "club_key": "torontofc",
+   "club_name": "Toronto FC",
+   "escapes_into_a_payload_without_it": false,
+   "own_club_payload_still_joins": true,
+   "ok": true
+  }
+ ],
+ "rows_with_odds_under_a_substituted_key_found": 2227,
+ "rows_with_odds_under_a_substituted_key_shown": 100,
+ "rows_with_odds_under_a_substituted_key_omitted": 2127,
+ "rows_with_odds_under_a_substituted_key": [
+  {
+   "table": "regular_season_games",
+   "id": "2026-05-10-epl-crysta-everto",
+   "sport": "EPL",
+   "home": "Crystal Palace",
+   "away": "Everton",
+   "home_key": "cpalace",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": false
+  },
+  {
+   "table": "regular_season_games",
+   "id": "2026-05-13-epl-manche-crysta",
+   "sport": "EPL",
+   "home": "Manchester City",
+   "away": "Crystal Palace",
+   "home_key": null,
+   "away_key": "cpalace",
+   "has_opening_odds": true,
+   "has_closing_odds": false
+  },
+  {
+   "table": "regular_season_games",
+   "id": "2026-05-17-epl-brentf-crysta",
+   "sport": "EPL",
+   "home": "Brentford",
+   "away": "Crystal Palace",
+   "home_key": null,
+   "away_key": "cpalace",
+   "has_opening_odds": true,
+   "has_closing_odds": false
+  },
+  {
+   "table": "regular_season_games",
+   "id": "2026-05-23-mls-fccin-orland",
+   "sport": "MLS",
+   "home": "FC Cincinnati",
+   "away": "Orlando City SC",
+   "home_key": null,
+   "away_key": "orlandocity",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "2026-05-24-epl-crysta-arsena",
+   "sport": "EPL",
+   "home": "Crystal Palace",
+   "away": "Arsenal",
+   "home_key": "cpalace",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": false
+  },
+  {
+   "table": "regular_season_games",
+   "id": "2026-05-24-epl-sunder-chelse",
+   "sport": "EPL",
+   "home": "Sunderland",
+   "away": "Chelsea",
+   "home_key": "sunderlandafc",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": false
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-09-03_e401856776",
+   "sport": "CFB",
+   "home": "Georgia Tech",
+   "away": "Colorado",
+   "home_key": null,
+   "away_key": "coloradorapids",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-09-04_e401858206",
+   "sport": "CFB",
+   "home": "Stanford",
+   "away": "Miami",
+   "home_key": null,
+   "away_key": "intermiamicf",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-09-05_e401856777",
+   "sport": "CFB",
+   "home": "Cincinnati",
+   "away": "Boston College",
+   "home_key": "fccincinnati",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-09-05_e401856778",
+   "sport": "CFB",
+   "home": "Houston",
+   "away": "Oregon St",
+   "home_key": "houstondynamofc",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-09-05_e401862694",
+   "sport": "CFB",
+   "home": "Charlotte",
+   "away": "The Citadel",
+   "home_key": "charlottefc",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-09-05_e401869960",
+   "sport": "CFB",
+   "home": "James Madison",
+   "away": "Liberty",
+   "home_key": null,
+   "away_key": "newyorkliberty",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-09-12_e401856677",
+   "sport": "CFB",
+   "home": "Minnesota",
+   "away": "Mississippi St",
+   "home_key": "minnesotaunitedfc",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-09-12_e401856785",
+   "sport": "CFB",
+   "home": "Colorado",
+   "away": "Weber St",
+   "home_key": "coloradorapids",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-09-12_e401856786",
+   "sport": "CFB",
+   "home": "Cincinnati",
+   "away": "W Carolina",
+   "home_key": "fccincinnati",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-09-12_e401868187",
+   "sport": "CFB",
+   "home": "Liberty",
+   "away": "Gardner-Webb",
+   "home_key": "newyorkliberty",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-09-18_e401856811",
+   "sport": "CFB",
+   "home": "Texas Tech",
+   "away": "Houston",
+   "home_key": null,
+   "away_key": "houstondynamofc",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-09-18_e401858226",
+   "sport": "CFB",
+   "home": "Wake Forest",
+   "away": "Miami",
+   "home_key": null,
+   "away_key": "intermiamicf",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-09-19_e401856796",
+   "sport": "CFB",
+   "home": "Northwestern",
+   "away": "Colorado",
+   "home_key": null,
+   "away_key": "coloradorapids",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-09-19_e401856797",
+   "sport": "CFB",
+   "home": "Cincinnati",
+   "away": "Miami OH",
+   "home_key": "fccincinnati",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-09-19_e401858451",
+   "sport": "CFB",
+   "home": "Minnesota",
+   "away": "Akron",
+   "home_key": "minnesotaunitedfc",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-09-19_e401864574",
+   "sport": "CFB",
+   "home": "App State",
+   "away": "Charlotte",
+   "home_key": null,
+   "away_key": "charlottefc",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-09-19_e401866422",
+   "sport": "CFB",
+   "home": "Liberty",
+   "away": "Ball State",
+   "home_key": "newyorkliberty",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-09-24_e401869941",
+   "sport": "CFB",
+   "home": "Coastal",
+   "away": "Liberty",
+   "home_key": null,
+   "away_key": "newyorkliberty",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-09-26_e401856813",
+   "sport": "CFB",
+   "home": "Baylor",
+   "away": "Colorado",
+   "home_key": null,
+   "away_key": "coloradorapids",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-09-26_e401856814",
+   "sport": "CFB",
+   "home": "Cincinnati",
+   "away": "Kansas St",
+   "home_key": "fccincinnati",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-09-26_e401858470",
+   "sport": "CFB",
+   "home": "Washington",
+   "away": "Minnesota",
+   "home_key": null,
+   "away_key": "minnesotaunitedfc",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-09-26_e401862780",
+   "sport": "CFB",
+   "home": "Charlotte",
+   "away": "Louisiana",
+   "home_key": "charlottefc",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-10-02_e401871050",
+   "sport": "CFB",
+   "home": "Delaware",
+   "away": "Liberty",
+   "home_key": null,
+   "away_key": "newyorkliberty",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-10-03_e401856819",
+   "sport": "CFB",
+   "home": "Houston",
+   "away": "UCF",
+   "home_key": "houstondynamofc",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-10-03_e401856820",
+   "sport": "CFB",
+   "home": "Arizona",
+   "away": "Cincinnati",
+   "home_key": null,
+   "away_key": "fccincinnati",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-10-03_e401856821",
+   "sport": "CFB",
+   "home": "Colorado",
+   "away": "Texas Tech",
+   "home_key": "coloradorapids",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-10-03_e401858249",
+   "sport": "CFB",
+   "home": "Clemson",
+   "away": "Miami",
+   "home_key": null,
+   "away_key": "intermiamicf",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-10-03_e401858474",
+   "sport": "CFB",
+   "home": "Minnesota",
+   "away": "Michigan",
+   "home_key": "minnesotaunitedfc",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-10-03_e401862787",
+   "sport": "CFB",
+   "home": "Charlotte",
+   "away": "Memphis",
+   "home_key": "charlottefc",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-10-08_e401870766",
+   "sport": "CFB",
+   "home": "Liberty",
+   "away": "Sam Houston",
+   "home_key": "newyorkliberty",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-10-10_e401856825",
+   "sport": "CFB",
+   "home": "Kansas St",
+   "away": "Houston",
+   "home_key": null,
+   "away_key": "houstondynamofc",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-10-10_e401858486",
+   "sport": "CFB",
+   "home": "Purdue",
+   "away": "Minnesota",
+   "home_key": null,
+   "away_key": "minnesotaunitedfc",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-10-10_e401862796",
+   "sport": "CFB",
+   "home": "North Texas",
+   "away": "Charlotte",
+   "home_key": null,
+   "away_key": "charlottefc",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-10-17_e401856829",
+   "sport": "CFB",
+   "home": "West Virginia",
+   "away": "Cincinnati",
+   "home_key": null,
+   "away_key": "fccincinnati",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-10-17_e401856831",
+   "sport": "CFB",
+   "home": "Houston",
+   "away": "Oklahoma St",
+   "home_key": "houstondynamofc",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-10-17_e401856833",
+   "sport": "CFB",
+   "home": "Colorado",
+   "away": "Utah",
+   "home_key": "coloradorapids",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-10-17_e401858263",
+   "sport": "CFB",
+   "home": "Miami",
+   "away": "Florida St",
+   "home_key": "intermiamicf",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-10-17_e401862803",
+   "sport": "CFB",
+   "home": "Temple",
+   "away": "Charlotte",
+   "home_key": null,
+   "away_key": "charlottefc",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-10-22_e401871056",
+   "sport": "CFB",
+   "home": "Kennesaw St",
+   "away": "Liberty",
+   "home_key": null,
+   "away_key": "newyorkliberty",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-10-24_e401856836",
+   "sport": "CFB",
+   "home": "Oklahoma St",
+   "away": "Colorado",
+   "home_key": null,
+   "away_key": "coloradorapids",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-10-24_e401856837",
+   "sport": "CFB",
+   "home": "Utah",
+   "away": "Houston",
+   "home_key": null,
+   "away_key": "houstondynamofc",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-10-24_e401856840",
+   "sport": "CFB",
+   "home": "Cincinnati",
+   "away": "Texas Tech",
+   "home_key": "fccincinnati",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-10-24_e401858274",
+   "sport": "CFB",
+   "home": "Miami",
+   "away": "Pitt",
+   "home_key": "intermiamicf",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-10-24_e401858497",
+   "sport": "CFB",
+   "home": "Minnesota",
+   "away": "Iowa",
+   "home_key": "minnesotaunitedfc",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-10-30_e401862813",
+   "sport": "CFB",
+   "home": "Charlotte",
+   "away": "Tulane",
+   "home_key": "charlottefc",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-10-31_e401856846",
+   "sport": "CFB",
+   "home": "Colorado",
+   "away": "Kansas St",
+   "home_key": "coloradorapids",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-10-31_e401856848",
+   "sport": "CFB",
+   "home": "Cincinnati",
+   "away": "Utah",
+   "home_key": "fccincinnati",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-10-31_e401858282",
+   "sport": "CFB",
+   "home": "North Carolina",
+   "away": "Miami",
+   "home_key": null,
+   "away_key": "intermiamicf",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-10-31_e401858501",
+   "sport": "CFB",
+   "home": "Indiana",
+   "away": "Minnesota",
+   "home_key": null,
+   "away_key": "minnesotaunitedfc",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-10-31_e401871059",
+   "sport": "CFB",
+   "home": "Liberty",
+   "away": "FIU",
+   "home_key": "newyorkliberty",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-11-07_e401856851",
+   "sport": "CFB",
+   "home": "Houston",
+   "away": "Cincinnati",
+   "home_key": "houstondynamofc",
+   "away_key": "fccincinnati",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-11-07_e401856852",
+   "sport": "CFB",
+   "home": "Arizona St",
+   "away": "Colorado",
+   "home_key": null,
+   "away_key": "coloradorapids",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-11-07_e401858291",
+   "sport": "CFB",
+   "home": "Notre Dame",
+   "away": "Miami",
+   "home_key": null,
+   "away_key": "intermiamicf",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-11-07_e401858512",
+   "sport": "CFB",
+   "home": "Minnesota",
+   "away": "UCLA",
+   "home_key": "minnesotaunitedfc",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-11-07_e401862819",
+   "sport": "CFB",
+   "home": "UAB",
+   "away": "Charlotte",
+   "home_key": null,
+   "away_key": "charlottefc",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-11-07_e401870795",
+   "sport": "CFB",
+   "home": "New Mexico St",
+   "away": "Liberty",
+   "home_key": null,
+   "away_key": "newyorkliberty",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-11-13_e401856860",
+   "sport": "CFB",
+   "home": "Colorado",
+   "away": "Houston",
+   "home_key": "coloradorapids",
+   "away_key": "houstondynamofc",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-11-14_e401856859",
+   "sport": "CFB",
+   "home": "Iowa State",
+   "away": "Cincinnati",
+   "home_key": null,
+   "away_key": "fccincinnati",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-11-14_e401858296",
+   "sport": "CFB",
+   "home": "Miami",
+   "away": "Duke",
+   "home_key": "intermiamicf",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-11-14_e401858524",
+   "sport": "CFB",
+   "home": "Penn State",
+   "away": "Minnesota",
+   "home_key": null,
+   "away_key": "minnesotaunitedfc",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-11-14_e401862825",
+   "sport": "CFB",
+   "home": "Charlotte",
+   "away": "East Carolina",
+   "home_key": "charlottefc",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-11-14_e401871061",
+   "sport": "CFB",
+   "home": "Liberty",
+   "away": "MTSU",
+   "home_key": "newyorkliberty",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-11-21_e401856867",
+   "sport": "CFB",
+   "home": "Cincinnati",
+   "away": "Colorado",
+   "home_key": "fccincinnati",
+   "away_key": "coloradorapids",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-11-21_e401856868",
+   "sport": "CFB",
+   "home": "West Virginia",
+   "away": "Houston",
+   "home_key": null,
+   "away_key": "houstondynamofc",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-11-21_e401858302",
+   "sport": "CFB",
+   "home": "Miami",
+   "away": "Virginia Tech",
+   "home_key": "intermiamicf",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-11-21_e401858530",
+   "sport": "CFB",
+   "home": "Minnesota",
+   "away": "Northwestern",
+   "home_key": "minnesotaunitedfc",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-11-21_e401862832",
+   "sport": "CFB",
+   "home": "Tulsa",
+   "away": "Charlotte",
+   "home_key": null,
+   "away_key": "charlottefc",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-11-21_e401871080",
+   "sport": "CFB",
+   "home": "Liberty",
+   "away": "Western KY",
+   "home_key": "newyorkliberty",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-11-27_e401858544",
+   "sport": "CFB",
+   "home": "Wisconsin",
+   "away": "Minnesota",
+   "home_key": null,
+   "away_key": "minnesotaunitedfc",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-11-28_e401856874",
+   "sport": "CFB",
+   "home": "Houston",
+   "away": "Baylor",
+   "home_key": "houstondynamofc",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-11-28_e401856875",
+   "sport": "CFB",
+   "home": "Colorado",
+   "away": "UCF",
+   "home_key": "coloradorapids",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-11-28_e401856876",
+   "sport": "CFB",
+   "home": "BYU",
+   "away": "Cincinnati",
+   "home_key": null,
+   "away_key": "fccincinnati",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-11-28_e401858311",
+   "sport": "CFB",
+   "home": "Miami",
+   "away": "Boston College",
+   "home_key": "intermiamicf",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-11-28_e401862842",
+   "sport": "CFB",
+   "home": "Charlotte",
+   "away": "Navy",
+   "home_key": "charlottefc",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-11-28_e401871063",
+   "sport": "CFB",
+   "home": "Missouri St",
+   "away": "Liberty",
+   "home_key": null,
+   "away_key": "newyorkliberty",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-12-04_e401869535",
+   "sport": "CFB",
+   "home": "Liberty",
+   "away": "Jax State",
+   "home_key": "newyorkliberty",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-12-05_e401858318",
+   "sport": "CFB",
+   "home": "Miami",
+   "away": "Wake Forest",
+   "home_key": "intermiamicf",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-12-18_e401874406",
+   "sport": "CFB",
+   "home": "Alabama",
+   "away": "Cincinnati",
+   "home_key": null,
+   "away_key": "fccincinnati",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-12-19_e401874298",
+   "sport": "CFB",
+   "home": "Miami",
+   "away": "Texas Tech",
+   "home_key": "intermiamicf",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-12-23_e401874414",
+   "sport": "CFB",
+   "home": "New Mexico",
+   "away": "Liberty",
+   "home_key": null,
+   "away_key": "newyorkliberty",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-12-26_e401874422",
+   "sport": "CFB",
+   "home": "UCF",
+   "away": "Minnesota",
+   "home_key": null,
+   "away_key": "minnesotaunitedfc",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "CFB_2026-12-29_e401874426",
+   "sport": "CFB",
+   "home": "Oregon",
+   "away": "Houston",
+   "home_key": null,
+   "away_key": "houstondynamofc",
+   "has_opening_odds": true,
+   "has_closing_odds": false
+  },
+  {
+   "table": "regular_season_games",
+   "id": "EFL Championship_2026-12-04_e401880116",
+   "sport": "EFL Championship",
+   "home": "Sheffield Utd",
+   "away": "West Ham",
+   "home_key": null,
+   "away_key": "westhamunited",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "EFL Championship_2026-12-05_e401880113",
+   "sport": "EFL Championship",
+   "home": "Wolves",
+   "away": "Southampton",
+   "home_key": "wolverhamptonwanderers",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "EFL Championship_2026-12-08_e401880106",
+   "sport": "EFL Championship",
+   "home": "West Ham",
+   "away": "Boro",
+   "home_key": "westhamunited",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "EFL Championship_2026-12-08_e401880109",
+   "sport": "EFL Championship",
+   "home": "QPR",
+   "away": "Wolves",
+   "home_key": null,
+   "away_key": "wolverhamptonwanderers",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "EFL Championship_2026-12-12_e401880089",
+   "sport": "EFL Championship",
+   "home": "Wolves",
+   "away": "Millwall",
+   "home_key": "wolverhamptonwanderers",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "EFL Championship_2026-12-12_e401880090",
+   "sport": "EFL Championship",
+   "home": "West Ham",
+   "away": "Bristol City",
+   "home_key": "westhamunited",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "EFL Championship_2026-12-19_e401880082",
+   "sport": "EFL Championship",
+   "home": "Norwich City",
+   "away": "Wolves",
+   "home_key": null,
+   "away_key": "wolverhamptonwanderers",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "EFL Championship_2026-12-19_e401880088",
+   "sport": "EFL Championship",
+   "home": "Birmingham",
+   "away": "West Ham",
+   "home_key": null,
+   "away_key": "westhamunited",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "EFL Championship_2026-12-26_e401879678",
+   "sport": "EFL Championship",
+   "home": "Wolves",
+   "away": "Swansea",
+   "home_key": "wolverhamptonwanderers",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "EFL Championship_2026-12-26_e401879679",
+   "sport": "EFL Championship",
+   "home": "West Ham",
+   "away": "Norwich City",
+   "home_key": "westhamunited",
+   "away_key": null,
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "EFL Championship_2026-12-29_e401879668",
+   "sport": "EFL Championship",
+   "home": "Watford",
+   "away": "Wolves",
+   "home_key": null,
+   "away_key": "wolverhamptonwanderers",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  },
+  {
+   "table": "regular_season_games",
+   "id": "EFL Championship_2026-12-29_e401879670",
+   "sport": "EFL Championship",
+   "home": "Southampton",
+   "away": "West Ham",
+   "home_key": null,
+   "away_key": "westhamunited",
+   "has_opening_odds": true,
+   "has_closing_odds": true
+  }
+ ]
+}

@@ -1,5 +1,7 @@
 # CC-CMD-2026-09-13 — one alias table, two entries, last write wins
 
+**Status:** CLOSED 2026-12-30. All tasks met: resolved 2026-09-13 (table below), and its gates and census condition re-checked 2026-12-30.
+
 Filed per Rule 87.4 from `CC-CMD-2026-09-13-team-key-sport-blind`. Found while
 answering that CC-CMD's Task 1, and it is a DIFFERENT defect with a different
 fix — filing it separately rather than widening that one.
@@ -193,3 +195,11 @@ approach this CC-CMD's own Task 3 rejected.
 None for this CC-CMD. The one-shot `tigers-forensics.yml` is deleted as its own
 header instructed; `?name=` on the census is the durable instrument and the
 committed artifact is the durable answer.
+
+## CLOSED 2026-12-30
+
+Owner, 2026-12-30: "All please", answering a list that included closing this and its parent identity work order if their task lists are met.
+
+- Task 0's one collision, as the gate prints it today: `"tigers": detroittigers vs hullcity (recorded as ambiguous)`; 482 pairs across 5 tables, 0 silent.
+- `check-identity-table-collisions.mjs` passes and its 3 mutations are caught; `check-ambiguous-team-identity.mjs` passes 43 of 43 and its 7 mutations are caught (run 2026-12-30).
+- Done condition: `outbox/identity-ambiguity-watch-20261229T225716Z.json` reads "hullcity claimed by one family: met".

@@ -1,0 +1,26 @@
+=== odds site drift  utc=2026-12-30T03:53:00.385Z ===
+
+  this reading   : 2026-12-30  used 57  by_site_sum 57  gap 0
+  ceiling        : no veto recorded today
+  unreadable     : none
+  degrade-open   : 1 event(s), 6 credit(s) charged to nothing, last 2026-12-30T02:50:38.013Z
+  reconcile      : 115 call(s) over 5 cell(s), credits_kept 51 of used 57
+    site                        state         cache        n   kept
+    archiveGameClosing          reconciled    MISS           1     30
+    ambientCaptureClosingOdds   reconciled    EXPIRED        7     21
+    handleCFLOddsProbs          cache-hit     HIT           95      0
+    handleCFLOddsProbs          reconciled    EXPIRED       10      0
+    handleWCOddsProbs           reconciled    EXPIRED        2      0
+  samples on file: 60  (keeping the last 60)
+
+  only 1 sample(s) for 2026-12-30 — an interval needs two.
+
+  verdict: no-data  over 0 interval(s) of 1 same-day sample(s)
+
+  store    : d1
+  a green here means: batch() is one transaction — the counters cannot disagree unless it is not
+
+COVERAGE: 1 sample(s) of the 2026-12-30 UTC day, 0 interval(s).
+Cross-midnight pairs are REFUSED, not merged, so a day's first reading yields no
+interval. A refund that lands and is undone between two samples is invisible —
+the sampling interval is the floor on what this can see.
