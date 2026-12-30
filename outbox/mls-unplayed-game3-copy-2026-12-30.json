@@ -159,7 +159,6 @@
       "bsd_event_id": null
     }
   ],
-  "writeups_not_deleted": "briefs rows whose game_id is the bare event id. They describe matches that were never played. Kept: the owner's approval covered the five game rows only.",
   "briefs": [
     {
       "id": "game_live_mls_401933716",
@@ -172,7 +171,10 @@
       "created_at": "2026-12-02 10:02:04",
       "updated_at": "2026-12-02 17:32:24",
       "word_count": 49,
-      "brief_text": "Dallas clinched the series 2-0 after this match at Toyota Stadium was canceled with the score at 0-0. Portland exits the postseason following this result. Dallas advances in the MLS bracket after maintaining a 2-0 series lead throughout this postseason. Broadcast coverage of the event remains available on MLS."
+      "brief_text": "Dallas clinched the series 2-0 after this match at Toyota Stadium was canceled with the score at 0-0. Portland exits the postseason following this result. Dallas advances in the MLS bracket after maintaining a 2-0 series lead throughout this postseason. Broadcast coverage of the event remains available on MLS.",
+      "quality_score": 187,
+      "context_hash": "-638a47fb",
+      "scoring_version": 6
     },
     {
       "id": "game_live_mls_401933736",
@@ -185,7 +187,10 @@
       "created_at": "2026-12-02 10:02:09",
       "updated_at": "2026-12-02 17:32:04",
       "word_count": 43,
-      "brief_text": "Cincinnati eliminated Nashville from the postseason after winning this series 2-0. Officials canceled this final match at GEODIS Park, leaving the score at 0-0 for this game. Cincinnati advanced through this series with two wins, while Nashville recorded zero wins during this series."
+      "brief_text": "Cincinnati eliminated Nashville from the postseason after winning this series 2-0. Officials canceled this final match at GEODIS Park, leaving the score at 0-0 for this game. Cincinnati advanced through this series with two wins, while Nashville recorded zero wins during this series.",
+      "quality_score": 190,
+      "context_hash": "502c8c87",
+      "scoring_version": 6
     },
     {
       "id": "game_live_mls_401933720",
@@ -198,7 +203,10 @@
       "created_at": "2026-12-02 10:02:13",
       "updated_at": "2026-12-02 17:32:09",
       "word_count": 47,
-      "brief_text": "Columbus eliminated Miami from the postseason after winning this series 2-0. Officials canceled this final matchup at Nu Stadium, leaving the score at 0-0 for this game. Columbus advanced through this series with two victories, while Miami finished this series with zero wins. MLS broadcast this series."
+      "brief_text": "Columbus eliminated Miami from the postseason after winning this series 2-0. Officials canceled this final matchup at Nu Stadium, leaving the score at 0-0 for this game. Columbus advanced through this series with two victories, while Miami finished this series with zero wins. MLS broadcast this series.",
+      "quality_score": 181,
+      "context_hash": "-54e19774",
+      "scoring_version": 6
     },
     {
       "id": "game_live_mls_401933718",
@@ -211,7 +219,10 @@
       "created_at": "2026-12-02 10:02:17",
       "updated_at": "2026-12-02 17:32:17",
       "word_count": 48,
-      "brief_text": "Charlotte eliminated Chicago from the postseason after winning the series 2-0. Officials canceled this scheduled match at SeatGeek Stadium, leaving the final score as a 0-0 draw. Charlotte advances to the next round of the MLS playoffs, while Chicago concludes its campaign without a victory in this series."
+      "brief_text": "Charlotte eliminated Chicago from the postseason after winning the series 2-0. Officials canceled this scheduled match at SeatGeek Stadium, leaving the final score as a 0-0 draw. Charlotte advances to the next round of the MLS playoffs, while Chicago concludes its campaign without a victory in this series.",
+      "quality_score": 184,
+      "context_hash": "60314b43",
+      "scoring_version": 6
     },
     {
       "id": "game_live_mls_401933717",
@@ -224,7 +235,11 @@
       "created_at": "2026-12-02 10:02:18",
       "updated_at": "2026-12-02 17:32:17",
       "word_count": 48,
-      "brief_text": "Vancouver eliminated Salt Lake from the postseason by winning this series 2-0 after the final match at BC Place ended in a 0-0 draw. Officials canceled the remainder of the contest, finalizing the series result. Vancouver advances in the MLS bracket while Salt Lake concludes its 2024 campaign."
+      "brief_text": "Vancouver eliminated Salt Lake from the postseason by winning this series 2-0 after the final match at BC Place ended in a 0-0 draw. Officials canceled the remainder of the contest, finalizing the series result. Vancouver advances in the MLS bracket while Salt Lake concludes its 2024 campaign.",
+      "quality_score": 173,
+      "context_hash": "7e5381a4",
+      "scoring_version": 6
     }
-  ]
+  ],
+  "writeups": "The briefs rows (all 14 columns) are under \"briefs\". They describe matches that were never played. Kept at first, because the owner's approval covered the five game rows only; deletion approved 2026-12-30: \"Yes, delete the five write-ups\"."
 }
