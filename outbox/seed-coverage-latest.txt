@@ -22,26 +22,22 @@
 
   PASS  LEAGUES_LOCAL contains nothing the cron does not seed
 
-  Live half, 2026-12-26 (4 day(s) ago)
+  Live half, 2026-12-27 (4 day(s) ago)
 
   PASS  the archive answers for that date
   PASS  the payload carries games.regular / games.postseason, not a bare array
   competition            ESPN  archive
-  NBA                       8        8
-  NFL                       2        2
-  NHL                      11       11
-  EPL                       7        7
-  EFL Championship         12       12
-  EFL League One           12       12
-  EFL League Two           12       12
-  CFB                       5        5
+  NBA                      12       12
+  NFL                       9        9
+  NHL                       7        7
+  EPL                       3        3
 
   PASS  the date carried fixtures somewhere — otherwise a clean run is vacuous
   PASS  the archive returned rows for that date
   PASS  every seeded competition with fixtures reached the archive
 
   seeded by a function of their own       ESPN played  archive rows  missing  strays  duplicate  unscored
-  CBB                                              0             0        0       0          0         0
+  CBB                                              4             4        0       0          0         0
   PASS  every competition seeded by a function of its own holds exactly the games ESPN played that day, each once, every finished one scored
 
 PASS  17/17 checks passed
