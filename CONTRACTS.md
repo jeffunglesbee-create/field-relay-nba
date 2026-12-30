@@ -2347,8 +2347,10 @@ game-to-BSD join was live-only (`g.bsdEventId` in `handleV2Games`) and a pre-mat
 |---|---|---|
 | `games.regular[].bsd_event_id`, `games.postseason[].bsd_event_id` | string (a BSD event id) or `null` | joined to exactly one BSD event; **`null` or absent means "not joined", never a guess** |
 
-- Only the six soccer `sport` labels (`MLS`, `EPL`, `La Liga`, `Serie A`, `Bundesliga`, `Ligue 1`) are ever joined.
-  Any other sport's row carries `null`.
+- Only the soccer `sport` labels in `BSD_SOCCER_SPORTS` (`src/bsd-game-join.js`) are ever joined. As of 2026-12-30: `MLS`,
+  `EPL`, `La Liga`, `Serie A`, `Bundesliga`, `Ligue 1`, `UEFA Champions League`, `UEFA Europa League`,
+  `UEFA Europa Conference League`, the `Qualifying` label of each of those three, `EFL Championship`, `EFL Cup`,
+  `EFL League One` and `EFL League Two` (16). Any other sport's row carries `null`.
 - The join is `resolveTeamKey` on both sides, same orientation, one candidate; the kickoff instant may refuse a pair
   more than 180 minutes apart and never chooses one (owner ruling 2026-10-19). A row with no `start_time` is joined on
   names alone and counted as unjudged. Two candidates is `null`, not the first. Source: `src/bsd-game-join.js`.
