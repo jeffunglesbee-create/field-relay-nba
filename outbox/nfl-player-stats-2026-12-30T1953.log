@@ -1,0 +1,7 @@
+=== nfl player stats  utc=2026-12-30T19:53:20Z ===
+source: https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_week_2026.csv (7397558 bytes, 16606 rows, weeks 1-16)
+built: 623 players, 43 QBs with 100+ attempts (the client's threshold)
+R2 nfl/2026/player-stats.json before: updated 2026-12-23T19:17:04.295Z, season 2026, players 611, source "nflverse stats_player_week_2026.csv via GitHub Actions"
+R2 nfl/2026/player-stats.json after: updated 2026-12-30T19:53:20.446Z, season 2026, players 623, source "nflverse stats_player_week_2026.csv via GitHub Actions" (read back, sha256 9a29174e24f53ec4 matches)
+route: https://field-relay-nba.jeffunglesbee.workers.dev/nflverse/player-stats.json serves the written bytes (HTTP 200, X-Source r2, sha256 9a29174e24f53ec4)
+WRITTEN AND SERVED: nfl/2026/player-stats.json
