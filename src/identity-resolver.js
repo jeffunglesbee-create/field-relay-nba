@@ -589,6 +589,11 @@ const { CANONICAL_TEAM, CANONICAL_TEAM_DISPLAY, AMBIGUOUS_TEAM } = (() => {
         ['Wigan Athletic',      'Wigan'],
         ['AFC Wimbledon',       'Wimbledon'],
         ['Wycombe Wanderers',   'Wycombe'],
+
+        // ── EFL League One and League Two club names (2026-12-30, the owner's "All please": join the two leagues; BSD leagues 86 and 87) ──
+        // Read from outbox/fixture-bsd-game-join-eflonetwo.json (2 dates, 48 rows, 194 BSD events) by scripts/measure-bsd-game-join.mjs: 46 joined, and both misses
+        // were this one club (kickoff gap 0 on both, never what chose).
+        ['Tranmere Rovers',     'Tranmere'],
     ];
     const strip = {};
     const display = {};

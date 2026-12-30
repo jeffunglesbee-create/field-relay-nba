@@ -629,6 +629,7 @@ jobs:
           node scripts/check-bsd-uefa-join.mjs
           node scripts/check-bsd-eflchamp-join.mjs
           node scripts/check-bsd-eflcup-join.mjs
+          node scripts/check-bsd-efllower-join.mjs
           node scripts/mutate-bsd-uefa-join.mjs
           # 2026-11-06: how long a day's games wait for their join. The real marker logic against simulated days: rows
           # created at 10:00Z (and off the hour) must be joined by the first cycle after one marker hour, not at the next
