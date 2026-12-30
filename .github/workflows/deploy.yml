@@ -1764,6 +1764,12 @@ jobs:
         run: |
           node scripts/check-pre-game-once.mjs
           node scripts/check-pre-game-once.mjs --mutate
+      # Owner 2026-12-30: a canceled or postponed match is not written about (calledOff, src/game-facts.js). On 2026-12-02 five MLS third games ESPN
+      # listed as Canceled were each written up with a 0-0 score. Runs the real cycle against a stubbed MLS scoreboard; the second command breaks a
+      # copy of src/ 6 ways on purpose.
+      - name: a canceled or postponed match is not written about, and the check can fail
+        if: always()
+        run: node scripts/check-called-off.mjs && node scripts/check-called-off.mjs --mutate
       # Owner 2026-12-27: shots are not one thing. The three recap writers are given the match's figures under the sport's own names
       # (src/shot-figures.js). The first command runs the real worker against stubbed feeds; the second breaks it 17 ways on purpose.
       - name: a recap writer is given the shot figures of the match, named by sport

@@ -13,6 +13,7 @@ import { stampKickoff, kickoffMark } from './odds-kickoff.js';
 import { supersededScheduledRows } from './tennis-draw-twins.js';
 import { forwardBsdFields } from './bsd-fields.js';
 import { buildGameLine, buildGameLineParts, computeLiveGameHash } from './game-line.js';
+import { calledOff } from './game-facts.js';
 import { shotFiguresLine, scoreboardSides, summarySides, nhlSides, ESPN_SOCCER_SHOT_FIELDS } from './shot-figures.js';
 import { restoreStoredRecap } from './stored-recap.js';
 import { appPostRefusal, APP_SOURCE } from './app-brief.js';
@@ -9290,6 +9291,7 @@ async function handleJournalismCycle(env, opts = {}) {
         // ESPN does not always honour dates= (CFB, 2026-12-13): keep the events that kick off on the day walked (eventsOnFieldDay).
         const events = eventsOnFieldDay(d?.events, dateKey, label);
         for (const ev of events) {
+          if (calledOff(ev)) continue;   // canceled or postponed: not one of tonight's games (src/game-facts.js)
           const line = buildGameLine(ev, label);
           if (line) {
             const _gi = gameLines.push(line) - 1;   // gameLines and gameMeta stay parallel: the odds step below indexes one by the other
@@ -10210,6 +10212,15 @@ async function handleJournalismCycle(env, opts = {}) {
             if (!comp) continue;
             const eventId = ev.id;
             if (!eventId) continue;
+
+            // A canceled or postponed match (calledOff, src/game-facts.js) is not written about, and an older text does not stay on its card.
+            if (calledOff(ev)) {
+              const _offKey = `brief:game:${eventId}`;
+              try { if (await env.FIELD_JOURNALISM.get(_offKey)) await env.FIELD_JOURNALISM.delete(_offKey); }
+              catch (e) { console.error('[GAME-BRIEF-ENQUEUE] called-off card not cleared:', eventId, e.message); }
+              console.log(`[GAME-BRIEF-ENQUEUE] ${label} ${eventId}: called off, nothing written`);
+              continue;
+            }
 
             // Table context for soccer (src/soccer-table.js). Read before the hash because, BEFORE KICKOFF, a changed table is a
             // changed brief: an earlier game finishing moves both sides' position, and the brief should say so. After kickoff the
