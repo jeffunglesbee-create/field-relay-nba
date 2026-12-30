@@ -144,7 +144,7 @@ function stubFetch() {
     const url = String(input?.url ?? input);
     if (url.includes('/sports/soccer/usa.1/scoreboard?dates=')) return Response.json({ events: BOARD });
     if (url.includes('field-claude-proxy')) {
-      prompts.push(String(init?.body ?? ''));
+      prompts.push(String(init.body));
       return Response.json({ content: [{ type: 'text', text: 'The evening brings a full card with both sides looking to build on a steady start to the campaign.' }] });
     }
     return new Response('{}', { status: 404 });
@@ -183,9 +183,16 @@ eq('the write-up loop asks for the finished, live, upcoming and unmarked matches
 const slate = prompts.filter(p => p.includes("TONIGHT'S GAMES"));
 eq('a slate brief prompt was built', slate.length > 0, true);
 // The list only: the voice examples further up the prompt name clubs of their own.
+// A prompt part with no text, or a slate prompt with no list, stops the run: neither is read as empty.
+const textOf = part => {
+  if (typeof part.text !== 'string') throw new Error('a prompt part has no text');
+  return part.text;
+};
 const listed = slate.map(p => {
-  const text = JSON.parse(p).messages.map(m => (typeof m.content === 'string' ? m.content : m.content.map(c => c.text ?? '').join('\n'))).join('\n');
-  const lines = (text.split("TONIGHT'S GAMES:\n")[1] ?? '').split('\n');
+  const text = JSON.parse(p).messages.map(m => (typeof m.content === 'string' ? m.content : m.content.map(textOf).join('\n'))).join('\n');
+  const after = text.split("TONIGHT'S GAMES:\n")[1];
+  if (after === undefined) throw new Error('a slate prompt has no games list');
+  const lines = after.split('\n');
   return lines.slice(0, lines.findIndex(l => !l.startsWith('- '))).join('\n');
 }).join('\n');
 const named = ['Dallas', 'Portland', 'Miami', 'Columbus', 'Seattle', 'San Jose'].filter(n => listed.includes(n));
