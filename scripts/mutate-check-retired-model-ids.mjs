@@ -6,7 +6,8 @@
  * Every mutation below is declared CAUGHT before the first run.
  * NOT COVERED (Rule 91): the node_modules/.git skip (no fixture has one), and the latin1 read (no fixture holds a byte above 0x7f). A baseline run that prints "ok" and does not end is read as a
  * pass, with a NOTE: a broken baseline prints FAIL lines, which are read as red, so it cannot hide behind a hang. The reading of a hung child is proved on test doubles by
- * scripts/check-child-verdict.mjs (K8) and outbox/child-verdict-doubles-2026-12-29.out, not by a real hang: none has been seen outside the runner.
+ * scripts/check-child-verdict.mjs (K8) and outbox/child-verdict-doubles-2026-12-30.out. One real hang of this harness's child has been read since, on the runner (Repo guards run 52615245413,
+ * 2026-12-29 21:31Z, outbox/cc-session-2026-12-29-child-verdict.md section 10b): it printed its FAIL lines, did not end, and was read by them.
  * The copies live outside scripts/ and run from the repository root: their self-test reads src/index.js and runs the copy itself (argv[1]) as the command.
  */
 import { readFileSync, writeFileSync, rmSync, mkdtempSync } from 'node:fs'

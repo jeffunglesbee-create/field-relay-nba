@@ -896,7 +896,7 @@ jobs:
       # scripts/child-verdict.mjs: a check run as a child that has printed its verdict and does not end is killed and read by that verdict, with a NOTE (owner,
       # 2026-12-29: "Yes" to "Should a hung check child count by the verdict it printed?"). Used by scripts/mutate-check-retired-model-ids.mjs and the --mutate
       # harness of scripts/check-score-claims.mjs, the two that lost a child on the runner on 2026-12-29. A child with no verdict is still a failure, never a catch.
-      # Its check has 9 rows (K8 and K9 run the two harnesses on children made not to end) and 60 mutants and runs in about nine minutes on a quiet machine
+      # Its check has 9 rows (K8 and K9 run the two harnesses on children made not to end) and 61 mutants and runs in about nine minutes on a quiet machine
       # (2 m 28 s and 6 m 29 s, measured 2026-12-30; it was 1 m 16 s and 3 m 40 s while the doubles cut the helper's 10 s grace to 1 s). if: always() is required
       # here (rule D1).
       - name: A child that printed its verdict and does not end is read by that verdict, and the check can fail

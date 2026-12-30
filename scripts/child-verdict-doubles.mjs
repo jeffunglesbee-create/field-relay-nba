@@ -18,7 +18,7 @@
  * verdict, and rows F ("1 of 6") and E ("0 of 5") each failed one guards run on 2026-12-29. Their hung children end by themselves after 40 s, so a harness that stops killing
  * them leaves nothing behind for long (and the scenario says so: it fails if a child of the double is still running when the harness has ended).
  *
- * Small mode (what scripts/check-child-verdict.mjs runs, rows K8 and K9): the harnesses run on 2 to 5 mutations. Full mode (`--full`, outbox/child-verdict-doubles-2026-12-29.out):
+ * Small mode (what scripts/check-child-verdict.mjs runs, rows K8 and K9): the harnesses run on 2 to 5 mutations. Full mode (`--full`, outbox/child-verdict-doubles-2026-12-30.out):
  * the retired-id harness on its 10 mutations and the score harness on its 165, about 12 minutes. `--only A,B` runs some of the scenarios.
  * Prints "checked N of N scenarios" and RESULT PASS or RESULT FAIL; exit 0 only on PASS.
  */
@@ -44,6 +44,12 @@ const OK_LINE = "console.log('check-retired-model-ids self-test: ok (the scan na
 const HANG = 'setTimeout(() => process.exit(99), 40000)';
 const RETIRED_TRUNCATE = (n) => ['scripts/mutate-check-retired-model-ids.mjs', 'let caught = 0, bad = 0\n', `M.length = ${n}\nlet caught = 0, bad = 0\n`];
 const SCORE_KEEP = ['scripts/check-score-claims.mjs', 'const jobs = [];', "{ const keep = ['M1 ', 'M2 ', 'M3 ', 'M4 ', 'M-Y1 ']; MUTATIONS.splice(0, MUTATIONS.length, ...MUTATIONS.filter((m) => keep.some((k) => m[0].startsWith(k)))); }\nconst jobs = [];"];
+// The score check's own row S14 compares timings, and on a busy machine it goes red on a child that is otherwise clean. Scenario F needs a clean child (its no-op mutant must print the
+// CLEAN summary), so F alone runs the check with S14's body switched off (measured 2026-12-30: 1 of 13 runs of D, E and F in turn on an idle 4-core machine, 3 of 5 runs of F beside
+// six busy processes; with the change, 0 of 5 and 3 of 3 runs of all six). D and E keep S14 live: at full size M-P1, M-P1b, M-P2 and M-P3 are caught by S14 and by nothing else, and
+// with S14 off they survive (measured 2026-12-30, full-size D: 4 survivors). S14 itself is broken on purpose by the real check (M-P1 to M-P3 of scripts/check-score-claims.mjs --mutate).
+const SCORE_NO_TIMING = ['scripts/check-score-claims.mjs', "await check('S14', 'one pair costs the same however long its sentence is; the inputs that took seconds finish inside a budget', () => {",
+  "await check('S14', 'one pair costs the same however long its sentence is; the inputs that took seconds finish inside a budget', () => {\n  return; // the double does not time the check"];
 const SCORE_NOOP = ['scripts/check-score-claims.mjs', 'const jobs = [];', "MUTATIONS.push(['M-noop the module changes only a comment', 'module', 'export const SCORE_WINDOW = 4;', 'export const SCORE_WINDOW = 4; // unchanged', 'S1', {}]);\nconst jobs = [];"];
 const SCORE_RED_HANG = ['scripts/check-score-claims.mjs', 'if (failed.length) process.exit(1);', `if (failed.length) { ${HANG}; await new Promise(() => {}); }`];
 const SCORE_SILENT_HANG = ['scripts/check-score-claims.mjs', 'const M = await import(pathToFileURL(MODULE_PATH).href);',
@@ -145,7 +151,7 @@ export const SCENARIOS = [
   },
   {
     id: 'F', what: 'score harness: a no-op mutation whose child prints the CLEAN summary, then does not exit', smallOnly: true,
-    edits: () => [SCORE_CLEAN_HANG, SCORE_KEEP, SCORE_NOOP],
+    edits: () => [SCORE_NO_TIMING, SCORE_CLEAN_HANG, SCORE_KEEP, SCORE_NOOP],
     command: () => ({ script: 'scripts/check-score-claims.mjs', args: ['--mutate'], env: {} }),
     expect: (r) => [
       [r.status === 1, `exit 1 (got ${r.status})`],

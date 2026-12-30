@@ -30,10 +30,12 @@
  *    verdict (a FAIL line among 582 bytes of stderr). If a child hangs BEFORE printing, this change does nothing for it: it stays a HUNG failure, and the report printed before the kill
  *    (threads, wait points) is how the cause is found.
  *  - the cause of a child that does not end (unknown).
- *  - the full-size runs of the doubles (the harnesses' own 10 and 165 mutations): outbox/child-verdict-doubles-2026-12-29.out, run once, not here.
+ *  - the full-size runs of the doubles (the harnesses' own 10 and 165 mutations): outbox/child-verdict-doubles-2026-12-30.out, run once, not here.
  *  - children with descendants (neither harness's has any), and the other scripts that kill a child at a limit (listed in the session doc; not changed).
- *  - K5 is 4 real runs. K1 to K4 depend on timers (the margins are stated beside each) and on this machine starting a node child within seconds. K9's children run the real score check,
- *    whose row S14 compares timings: K8 and K9 go red when the machine is busy (measured 2026-12-29: 2 of 4 whole runs of this check at once), and in the workflows this step runs alone.
+ *  - K5 is 4 real runs. K1 to K4 depend on timers (the margins are stated beside each) and on this machine starting a node child within seconds. K8 and K9 were red when the machine was busy
+ *    (2026-12-29: 3 of 4 whole runs of this check at once: the hang report killed another run's child, since fixed; and the score check's own timing row S14 went red on a clean child). In
+ *    scenario F, which needs a clean child, the doubles' copy of the score check no longer runs S14's body (scripts/child-verdict-doubles.mjs); K8 and K9 then held under six busy
+ *    processes (3 of 3 runs of all six doubles at small size; before the change 3 of 5 runs of F failed that way). S14 is still run, and broken on purpose, by the real check.
  */
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, mkdtempSync, rmSync, existsSync, unlinkSync, realpathSync } from 'node:fs';
@@ -299,6 +301,7 @@ await check('K6', 'both harnesses use the helper, pass their own reader and say 
   t(() => assert.ok(/^import \{[^}]*\brunChild\b[^}]*\bscoreClaimsVerdict\b[^}]*\} from '\.\/child-verdict\.mjs';/m.test(score), 'K6 check-score-claims.mjs imports runChild and scoreClaimsVerdict'));
   t(() => assert.ok(/runChild\(process\.execPath, \[HERE\][^\n]*verdictOf: scoreClaimsVerdict/.test(score), 'K6 check-score-claims.mjs reads a child with scoreClaimsVerdict'));
   t(() => assert.ok(/\.how === 'verdict'/.test(score) && /NOTE/.test(score), 'K6 check-score-claims.mjs says when it read a child by its verdict'));
+  t(() => assert.ok(/^if \(caught !== MUTATIONS\.length\) process\.exitCode = 1;$/m.test(score), 'K6 check-score-claims.mjs ends a red --mutate run by setting the exit code, not by process.exit (which drops queued stderr)'));
   t(() => assert.ok(/^import \{[^}]*\brunChild\b[^}]*\bretiredIdsVerdict\b[^}]*\} from '\.\/child-verdict\.mjs'/m.test(retired), 'K6 mutate-check-retired-model-ids.mjs imports runChild and retiredIdsVerdict'));
   t(() => assert.ok(/runChild\(process\.execPath[^\n]*verdictOf: retiredIdsVerdict/.test(retired), 'K6 mutate-check-retired-model-ids.mjs reads a child with retiredIdsVerdict'));
   t(() => assert.ok(/\.how === 'verdict'/.test(retired) && /NOTE/.test(retired), 'K6 mutate-check-retired-model-ids.mjs says when it read a child by its verdict'));
@@ -364,7 +367,7 @@ if (!process.argv.includes('--mutate')) {
   console.log(`check-child-verdict: ${rows.length} of ${EXPECTED_ROWS.length} rows passed (${rows.map((r) => r.id).join(' ')})`);
   if (!ONLY) {
     console.log(`  covers: the helper on fake children (K1-K4); both readers on 4 real children (K5; ${K5_READ_BY_VERDICT.length} of 4 read by their verdict${K5_READ_BY_VERDICT.length ? `: ${K5_READ_BY_VERDICT.join('; ')}` : ''}); both harnesses' text (K6) and on ${DOUBLES_RUN.length} doubles (${DOUBLES_RUN.join(' ')}; small size); both workflow steps (K7)`);
-    console.log('  NOT COVERED: a real runner hang in this check (the doubles make children hang; the one real hang read so far is in the session doc, section 10); the cause of one; the full-size doubles (outbox/child-verdict-doubles-2026-12-29.out); children with descendants in the harnesses; K8 and K9 on a busy machine (K9 runs the real S14 timing row); the other scripts that kill a child at a limit');
+    console.log('  NOT COVERED: a real runner hang in this check (the doubles make children hang; the one real hang read so far is in the session doc, section 10); the cause of one; the full-size doubles (outbox/child-verdict-doubles-2026-12-30.out); children with descendants in the harnesses; K8 and K9 on a machine busier than six spinning processes on 4 cores; the other scripts that kill a child at a limit');
   }
   process.exit(0);
 }
@@ -414,6 +417,7 @@ const M = [
   ['W2 the retired-id harness passes no reader', 'retired', 'verdictOf: retiredIdsVerdict', 'verdictOf: () => null', 'K6', 'K6 mutate-check-retired-model-ids.mjs reads a child with retiredIdsVerdict'],
   ['W3 the score harness does not say it read a child by its verdict', 'score', ".how === 'verdict'", ".how === 'never'", 'K6', 'K6 check-score-claims.mjs says when it read a child by its verdict'],
   ['W4 the retired-id harness does not say it read a child by its verdict', 'retired', ".how === 'verdict'", ".how === 'never'", 'K6', 'K6 mutate-check-retired-model-ids.mjs says when it read a child by its verdict'],
+  ['W13 the score harness ends a red run with process.exit, which drops queued stderr', 'score', 'if (caught !== MUTATIONS.length) process.exitCode = 1;', 'if (caught !== MUTATIONS.length) process.exit(1);', 'K6', 'K6 check-score-claims.mjs ends a red --mutate run by setting the exit code'],
   ['W5 the retired-id harness reads a hung ok as red', 'retired', "return r.status === 0 ? 'pass' : 'red'", "return 'red'", 'K8', 'K8 scenario B', ['B']],
   ['W6 the retired-id harness does not count what it read by verdict', 'retired', '    byVerdict.push(label)\n', '', 'K8', 'K8 scenario A', ['A']],
   ['W7 the retired-id harness passes no report hook', 'retired', 'onTimeout: diagnose(folder, file, label)', 'onTimeout: undefined', 'K8', 'K8 scenario A', ['A']],
@@ -454,8 +458,8 @@ const runJob = (job) => runChild(process.execPath, [HERE], {
   timeoutMs: JOB_TIMEOUT_MS, verdictOf: mutantVerdict,
 }).then((r) => ({ job, ...r }));
 const results = [];
-// The rows that run the two harnesses on doubles (K8, K9) go one at a time, after the rest: their children run the real score check, whose row S14 compares timings and goes red
-// when the machine is busy (measured 2026-12-29: 2 of 4 whole runs of this check at once). Everything else runs two at a time.
+// The rows that run the two harnesses on doubles (K8, K9) go one at a time, after the rest: each starts several processes and waits on timers of its own, so two beside each other
+// only make the machine busier (scenario F's copy of the score check does not time itself, see scripts/child-verdict-doubles.mjs). Everything else runs two at a time.
 const pool = async (indexes, width) => {
   let next = 0;
   const worker = async () => { for (;;) { const n = next++; if (n >= indexes.length) return; const i = indexes[n]; results[i] = await runJob(jobs[i]); } };

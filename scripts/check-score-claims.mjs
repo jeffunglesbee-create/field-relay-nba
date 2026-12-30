@@ -831,4 +831,7 @@ for (const r of results) {
 console.log(`  NOTE  ${readByVerdict.length} of ${MUTATIONS.length} children were read by their verdict and not by their exit${readByVerdict.length ? ` (${readByVerdict.slice(0, 8).join('; ')}${readByVerdict.length > 8 ? `; and ${readByVerdict.length - 8} more` : ''})` : ''}`);
 if (readByVerdict.length) console.log(`::warning::check-score-claims --mutate: ${readByVerdict.length} of ${MUTATIONS.length} children printed their verdict and did not end; each was read by its verdict (scripts/child-verdict.mjs, owner 2026-12-29)`);
 console.log(`check-score-claims --mutate: ${caught} of ${MUTATIONS.length} mutants caught`);
-if (caught !== MUTATIONS.length) process.exit(1);
+// Not process.exit(1): everything above went to a pipe, a pipe's writes are queued, and process.exit drops what is still queued. Measured 2026-12-30 (node v22.24.0): 20,000 lines
+// to stderr and a slow reader, process.exit(1) delivered 621 and 802 of them in two runs and process.exitCode delivered all 20,000 in both. The full-size double E of
+// scripts/child-verdict-doubles.mjs lost the last 'MUTANT HUNG' lines of 154 that way (150 in one run, 100 in another; 154 when run alone).
+if (caught !== MUTATIONS.length) process.exitCode = 1;

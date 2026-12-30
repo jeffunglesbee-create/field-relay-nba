@@ -1,0 +1,59 @@
+SCENARIO A: PASS (132 s, full) retired-id self-test prints FAIL, then does not exit
+    ok   exit 0 (got 0)
+    ok   all 10 mutations CAUGHT
+    ok   10 CAUGHT lines
+    ok   a NOTE for each of the 10
+    ok   a hang report for each of the 10, before the kill, saying the verdict was printed
+    ok   the thread dump is in the report
+    ok   the denominator line says 10 of 12
+    ok   a workflow annotation is printed
+    ok   no report says that a verdict was missing
+    ok   no child of the double is left running (0)
+SCENARIO B: PASS (28 s, full) retired-id self-test prints ok, then does not exit; one mutation changes only a comment
+    ok   exit 1 (got 1)
+    ok   the baseline passes although its "ok" runs did not end
+    ok   the no-op mutation is NOT CAUGHT, not a catch
+    ok   10 caught, 1 not caught
+    ok   the denominator line says 3 of 13 (two baselines and the no-op)
+    ok   three NOTEs say the verdict was ok
+    ok   no child of the double is left running (0)
+SCENARIO C: PASS (70 s, full) retired-id self-test prints nothing, then does not exit
+    ok   exit 1 (got 1)
+    ok   10 HUNG reports that say no verdict was printed
+    ok   0 caught: a hang with no verdict is never a catch
+    ok   the denominator line says 0 of 12
+    ok   the thread dump is in the report
+    ok   no workflow annotation when nothing was read by its verdict
+    ok   no child of the double is left running (0)
+SCENARIO D: PASS (609 s, full) score harness: every red child prints its FAIL rows, then does not exit
+    ok   exit 0 (got 0)
+    ok   165 of 165 mutants caught
+    ok   a NOTE for each of the 165
+    ok   the denominator line says 165 of 165
+    ok   a workflow annotation is printed
+    ok   a hang report for each of the 165, before the kill
+    ok   no failure line on stderr
+    ok   no child of the double is left running (0)
+SCENARIO E: PASS (200 s, full) score harness: the child of every module mutant prints nothing, then does not exit
+    ok   exit 1 (got 1)
+    ok   some module mutants HUNG with no verdict printed (154)
+    ok   HUNG 154 + caught 11 = 165: nothing is counted twice or dropped
+    ok   the mutants whose child does not hang are still caught (11)
+    ok   the denominator line says 0 of 165
+    ok   no mutant survived
+    ok   a hang report for each, before the kill
+    ok   no child of the double is left running (0)
+SCENARIO F: PASS (10 s, small) score harness: a no-op mutation whose child prints the CLEAN summary, then does not exit
+    ok   exit 1 (got 1)
+    ok   the no-op mutant SURVIVED: a clean verdict that does not end is not a catch
+    ok   5 of 6 caught (the five that really break something)
+    ok   the denominator line says 1 of 6
+    ok   its NOTE says the verdict was clean
+    ok   no child of the double is left running (0)
+checked 6 of 6 scenarios (full size); 6 passed
+RESULT PASS
+
+real	17m29.120s
+user	8m2.583s
+sys	0m20.807s
+exit 0
