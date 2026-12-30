@@ -387,8 +387,26 @@ async function runAsyncChecks() {
 
 await runAsyncChecks();
 
+check('J16', 'the two close-game notes are about close games decided by the final margin, never about how a game finished', () => {
+  // The margins are all the notebook reads: nothing here says who led late, so no sentence may.
+  const mk = (i, hs, as) => makeGame(`c${i}`, `2026-12-0${i}`, 'Brooklyn Nets', 'Atlanta Hawks', hs, as);
+  const wins = [1, 2, 3, 4, 5].map((i) => mk(i, 103, 100));
+  const losses = [1, 2, 3, 4, 5].map((i) => mk(i, 100, 103));
+  const note = (priors, hs, as) => {
+    const t = computeBeatNotebook('Brooklyn Nets', makeGame('t', '2026-12-26', 'Brooklyn Nets', 'Atlanta Hawks', hs, as), priors, ASSEMBLED).find((x) => x.sample === 5 && x.topic !== 'Home and road split');
+    return t && [t.topic, t.verdict, t.summary];
+  };
+  assert.deepEqual(note(wins, 100, 102), ['Close wins', 'broken', 'Brooklyn Nets had been winning close games across the archive before dropping this one']);
+  assert.deepEqual(note(wins, 102, 100), ['Close wins', 'confirmed', 'Brooklyn Nets won another close game']);
+  assert.deepEqual(note(wins, 130, 100), ['Close wins', 'open', 'Brooklyn Nets has built a habit of winning close games across the archive']);
+  assert.deepEqual(note(losses, 102, 100), ['Close losses', 'broken', 'Brooklyn Nets had been losing close games across the archive before winning this one']);
+  assert.deepEqual(note(losses, 100, 102), ['Close losses', 'confirmed', 'Another close game went against Brooklyn Nets, extending an archived pattern']);
+  assert.deepEqual(note(losses, 100, 130), ['Close losses', 'open', 'Close games have repeatedly gone against Brooklyn Nets in the archive']);
+});
+
 const failed = rows.filter((r) => !r.ok);
 if (failed.length || asyncFailures.length) {
+  for (const r of failed) console.error(`FAIL ${r.id} ${r.desc}: ${r.error}`);
   for (const e of asyncFailures) console.error('ASYNC FAIL:', e);
   process.exit(1);
 }
@@ -411,6 +429,8 @@ const MUTATIONS = [
   ['M10 the callback date is the day the brief was filed under again', "date: String(meeting.date).slice(0, 10),", "date: String(matchingBrief.date || latestDate).slice(0, 10),"],
   ['M11 a live line may be quoted again', "&& !CALLBACK_SKIPPED_BRIEF_TYPES.includes(String(b.brief_type ?? '')))", ")"],
   ['M12 a name suffix ends the sentence again', "if (m[0] === '.' && NOT_A_SENTENCE_END.test(head)) continue;", ""],
+  ['M13 a record of close losses is called late-game leaks again', "topic: 'Close losses'", "topic: 'Late-game leaks'"],
+  ['M14 a close win is written as a nerve held in a tight finish again', ': verdict === \'confirmed\' ? `${teamName} won another close game`', ': verdict === \'confirmed\' ? `${teamName} once again held its nerve in a tight finish`'],
   ['M8 a name ending in s takes s-apostrophe-s again', "const possessive = (name) => (/s$/i.test(String(name)) ? `${name}'` : `${name}'s`);", "const possessive = (name) => `${name}'s`;"],
 ];
 
