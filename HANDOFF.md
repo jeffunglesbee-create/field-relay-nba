@@ -1,5 +1,16 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-30 (owner: "All please") — League One and Two shot data, five unplayed MLS rows, two identity work orders
+
+**HEAD:** `bfc75f2ad` → `aa94bdf92` · **Branch:** main
+
+**Session doc:** outbox/cc-session-2026-12-30-efl-lower-mls-identity.md
+
+- **League One and Two** games now carry `bsd_event_id` (16 labels). Deployed, joined 24 of 24 for 12-29, section read on the public page on 9 of 9 sending-off matches.
+- **Stored data:** five never-played MLS playoff rows deleted after a saved copy; read back.
+- **Work orders closed:** the two 2026-09-13 identity ones.
+- **Open, waiting on the owner:** five write-ups that give those unplayed MLS games a 0-0 score are still served for 2026-12-02.
+
 ## SESSION CLOSE-OUT — 2026-12-29 (owner: "All picks approved. have this done by 21:00z please") — the approved picks
 
 **HEAD:** `7414f2f8e` → `6f9f87c7f` · **Branch:** main
