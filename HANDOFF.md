@@ -1,5 +1,16 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-30 (owner, 2026-12-23: "Go with Claudes best recommendations") — the weekly Draw-tab harness leaves the dead-cron baseline
+
+**HEAD:** `9d955d9` → `8de45d6` (and the commit carrying this entry) · **Branch:** main
+
+**Session doc:** outbox/cc-session-2026-12-30-weekly-harness-baseline-removal.md
+
+- **Removed:** the baseline entry for jubilant-bassoon `mutation-harnesses-weekly.yml`. Its scheduled run of 2026-12-30 (`52772266983`) succeeded, 28 of 28 caught. Judged red first with the watch's own functions, 13 of 13 after, 12 of 12 mutants caught.
+- **Read live:** the dispatched `silently-dead-crons.yml` run `52832157809` printed carried 1 (the WNBA key), resolved 0, and the removed key neither carried nor NEW.
+- **Still red, not this change:** the watch reads NEW `drama-backfill.yml` (another session's workflow, the 2026-12-23 Knicks vs Jazz game). By the code its first run that can pass is dated 2026-12-31.
+- **Closed:** `docs/CC-CMD-2026-11-27-dead-crons-carry-forwards.md` item 2. The 2026-12-31T13:00Z check-in is retired.
+
 ## SESSION CLOSE-OUT — 2026-12-30 (owner: "Go with Claudes best recommendations…") — called-off matches, close-game notes, the flaky check
 
 **HEAD:** `aa94bdf92` → `70a12a463` · **Branch:** main · **Deployed:** run `52777793919`, 2026-12-30 15:56Z
