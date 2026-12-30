@@ -9,7 +9,8 @@
 - **League One and Two** games now carry `bsd_event_id` (16 labels). Deployed, joined 24 of 24 for 12-29, section read on the public page on 9 of 9 sending-off matches.
 - **Stored data:** five never-played MLS playoff rows deleted after a saved copy; read back.
 - **Work orders closed:** the two 2026-09-13 identity ones.
-- **Open, waiting on the owner:** five write-ups that give those unplayed MLS games a 0-0 score are still served for 2026-12-02.
+- **Write-ups:** the five that gave those unplayed MLS games a 0-0 score are deleted (owner: "Yes, delete the five write-ups").
+- **Open:** the slate write-up loop would still write such a text for a called-off game (session doc §2).
 
 ## SESSION CLOSE-OUT — 2026-12-29 (owner: "All picks approved. have this done by 21:00z please") — the approved picks
 

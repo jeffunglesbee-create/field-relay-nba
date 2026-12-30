@@ -25,8 +25,11 @@ Owner: "All please", to four offers. The fourth, the app's drawn-match write-ups
 - Copy: `outbox/mls-unplayed-game3-copy-2026-12-30.json`, pushed before the delete.
 - Deleted from `regular_season_games`: 7,704 → 7,699 rows (MLS 336 → 331); five `change_log` rows, source `unplayed_fixture_cleanup`.
 - `/context/date/2026-12-02` no longer serves the games.
-- Left in place, owner's decision: five `briefs` rows (`game_live_mls_401933716`, `…717`, `…718`, `…720`, `…736`), still served for that date. Each gives a 0-0 score to a game
-  that was never played; two call it a draw; one says the season was 2024.
+- The five `briefs` rows (`game_live_mls_401933716`, `…717`, `…718`, `…720`, `…736`) each gave a 0-0 score to a game that was never played. Deleted on the owner's yes
+  ("Yes, delete the five write-ups"): all 14 columns were first added to the copy and compared with D1 (commit `6c782fa4a`); `briefs` 20,276 → 20,271; five `change_log`
+  rows (`brief_deleted`); `/context/date/2026-12-02` no longer serves them, and the two played matches of that date keep their six write-ups.
+- Open: the slate write-up loop (`handleJournalismCycle`, log tag `GAME-BRIEF-ENQUEUE`) has no check for a called-off event. For a synthetic ESPN `STATUS_CANCELED` event,
+  `buildGameLine` returns `Dallas 0 v Portland 0 · Canceled · MLS` and the event has a queueable hash, so the same kind of text can be written again. No code changed.
 
 ## 3. Identity work orders
 - `CC-CMD-2026-09-13-alias-table-silent-overwrite` and `-team-key-sport-blind`: closed; each has a "CLOSED 2026-12-30" section.
