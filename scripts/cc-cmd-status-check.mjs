@@ -41,7 +41,7 @@ export const NONTERMINAL = ['FILED', 'OPEN', 'IN PROGRESS', 'BLOCKED', 'STAGED',
 
 // Measured 2026-10-22 at 3adb159 (402 CC-CMDs). Lower it when the count falls;
 // never raise it to absorb a new document without a status.
-export const MISSING_BUDGET = 331
+export const MISSING_BUDGET = 329
 
 // A closing SECTION, not a passing mention.
 const CLOSING_SECTION = /^#{2,4} *(CLOSED|RESOLVED|LANDED|COMPLETE)\b/im

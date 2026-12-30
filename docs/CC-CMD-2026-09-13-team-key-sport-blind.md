@@ -1,5 +1,7 @@
 # CC-CMD-2026-09-13 — `resolveTeamKey` resolves a college to a pro club
 
+**Status:** CLOSED 2026-12-30. All tasks met; the restated done condition reads 0 failing of 154 (census of 2026-12-30).
+
 Second CC-CMD from `CC-CMD-2026-09-11-odds-identity-join-cfb`, filed per Rule
 87.4. That one's Task 0 was to probe a real Saturday slate before writing the
 matcher. It found this instead, and this must be fixed **first**: matching a key
@@ -175,3 +177,19 @@ exact failure the parent CC-CMD's own gate section warns about.
 
 That six is the total. It is six in one sport on one day, found by a check that
 did not exist this morning. Task 0 exists because the number is a lower bound.
+
+## CLOSED 2026-12-30
+
+Owner, 2026-12-30: "All please", answering a list that included closing this work order if its task list is met.
+
+| task | evidence |
+|---|---|
+| 0 - blast radius per sport | `outbox/identity-key-substitution-probe-20260913.json` covered CFB, MLS, EPL and NFL. `by_sport` in `outbox/identity-substitution-census-20261230.json`, committed 2026-12-30, covers all 19 sports in `ARCHIVE_SPORT_TO_ODDS_KEY` |
+| 1 - rows carrying odds under a substituted key | answered forward-only on 2026-09-13 (no substituted CFB or NFL row carried odds). The census of 2026-12-30 is the committed response; the odds-carrying rows it lists are mostly in-sport aliases, and college rows got their odds after the fix |
+| 2 - resolver | `resolveTeamKeyIn`, shipped in `9366af9` |
+| 3 - callers read | `outbox/cc-session-2026-09-13-team-key-sport-blind.md` |
+| 4 - mutation | `check-sport-blind-resolution.mjs` passes 27 of 27, 5 mutations caught (run 2026-12-30) |
+| 5 - done condition (restated) | `cross_sport_reach_failures` 0, probed 154 of 154 |
+| 6 - outbox manifest | `outbox/cc-session-2026-09-13-team-key-sport-blind.md` |
+
+Backfilling archive rows stays out of scope, as written above.
