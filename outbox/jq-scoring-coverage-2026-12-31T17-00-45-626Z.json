@@ -1,0 +1,404 @@
+{
+  "ts": "2026-12-31T17:00:45.626Z",
+  "days": 7,
+  "since": "2026-12-24",
+  "byDay": [
+    {
+      "date": "2026-12-24",
+      "total": 37,
+      "scored": 37,
+      "unscored": 0,
+      "era3": 0
+    },
+    {
+      "date": "2026-12-25",
+      "total": 33,
+      "scored": 33,
+      "unscored": 0,
+      "era3": 0
+    },
+    {
+      "date": "2026-12-26",
+      "total": 250,
+      "scored": 250,
+      "unscored": 0,
+      "era3": 0
+    },
+    {
+      "date": "2026-12-27",
+      "total": 167,
+      "scored": 167,
+      "unscored": 0,
+      "era3": 0
+    },
+    {
+      "date": "2026-12-28",
+      "total": 79,
+      "scored": 79,
+      "unscored": 0,
+      "era3": 0
+    },
+    {
+      "date": "2026-12-29",
+      "total": 236,
+      "scored": 236,
+      "unscored": 0,
+      "era3": 0
+    },
+    {
+      "date": "2026-12-30",
+      "total": 120,
+      "scored": 120,
+      "unscored": 0,
+      "era3": 0
+    },
+    {
+      "date": "2026-12-31",
+      "total": 59,
+      "scored": 37,
+      "unscored": 22,
+      "era3": 0
+    },
+    {
+      "date": "2027-01-01",
+      "total": 3,
+      "scored": 3,
+      "unscored": 0,
+      "era3": 0
+    },
+    {
+      "date": "2027-01-02",
+      "total": 4,
+      "scored": 4,
+      "unscored": 0,
+      "era3": 0
+    },
+    {
+      "date": "2027-01-03",
+      "total": 1,
+      "scored": 1,
+      "unscored": 0,
+      "era3": 0
+    },
+    {
+      "date": "2027-01-15",
+      "total": 1,
+      "scored": 1,
+      "unscored": 0,
+      "era3": 0
+    },
+    {
+      "date": "2027-01-16",
+      "total": 1,
+      "scored": 1,
+      "unscored": 0,
+      "era3": 0
+    },
+    {
+      "date": "2027-01-26",
+      "total": 1,
+      "scored": 1,
+      "unscored": 0,
+      "era3": 0
+    }
+  ],
+  "byType": [
+    {
+      "brief_type": "pre_game",
+      "sport": "NBA",
+      "total": 68,
+      "scored": 59,
+      "unscored": 9
+    },
+    {
+      "brief_type": "pre_game",
+      "sport": "NHL",
+      "total": 49,
+      "scored": 41,
+      "unscored": 8
+    },
+    {
+      "brief_type": "pre_game",
+      "sport": "CFB",
+      "total": 52,
+      "scored": 48,
+      "unscored": 4
+    },
+    {
+      "brief_type": "pre_game",
+      "sport": "NFL",
+      "total": 17,
+      "scored": 16,
+      "unscored": 1
+    },
+    {
+      "brief_type": "game_recap",
+      "sport": "NHL",
+      "total": 62,
+      "scored": 62,
+      "unscored": 0
+    },
+    {
+      "brief_type": "game_live",
+      "sport": "NBA",
+      "total": 53,
+      "scored": 53,
+      "unscored": 0
+    },
+    {
+      "brief_type": "game_live",
+      "sport": "NHL",
+      "total": 49,
+      "scored": 49,
+      "unscored": 0
+    },
+    {
+      "brief_type": "night_owl",
+      "sport": "EFL League One",
+      "total": 48,
+      "scored": 48,
+      "unscored": 0
+    },
+    {
+      "brief_type": "night_owl",
+      "sport": "EFL Championship",
+      "total": 48,
+      "scored": 48,
+      "unscored": 0
+    },
+    {
+      "brief_type": "game_recap",
+      "sport": "NBA",
+      "total": 44,
+      "scored": 44,
+      "unscored": 0
+    },
+    {
+      "brief_type": "night_owl",
+      "sport": "NHL",
+      "total": 42,
+      "scored": 42,
+      "unscored": 0
+    },
+    {
+      "brief_type": "night_owl",
+      "sport": "NBA",
+      "total": 28,
+      "scored": 28,
+      "unscored": 0
+    },
+    {
+      "brief_type": "pre_game",
+      "sport": "EFL League Two",
+      "total": 24,
+      "scored": 24,
+      "unscored": 0
+    },
+    {
+      "brief_type": "pre_game",
+      "sport": "EFL League One",
+      "total": 24,
+      "scored": 24,
+      "unscored": 0
+    },
+    {
+      "brief_type": "pre_game",
+      "sport": "EFL Championship",
+      "total": 24,
+      "scored": 24,
+      "unscored": 0
+    },
+    {
+      "brief_type": "game_recap",
+      "sport": "EFL League Two",
+      "total": 24,
+      "scored": 24,
+      "unscored": 0
+    },
+    {
+      "brief_type": "game_recap",
+      "sport": "EFL League One",
+      "total": 24,
+      "scored": 24,
+      "unscored": 0
+    },
+    {
+      "brief_type": "game_recap",
+      "sport": "EFL Championship",
+      "total": 24,
+      "scored": 24,
+      "unscored": 0
+    },
+    {
+      "brief_type": "game_live",
+      "sport": "EFL League Two",
+      "total": 24,
+      "scored": 24,
+      "unscored": 0
+    },
+    {
+      "brief_type": "game_live",
+      "sport": "EFL League One",
+      "total": 24,
+      "scored": 24,
+      "unscored": 0
+    },
+    {
+      "brief_type": "game_live",
+      "sport": "EFL Championship",
+      "total": 24,
+      "scored": 24,
+      "unscored": 0
+    },
+    {
+      "brief_type": "slate",
+      "sport": null,
+      "total": 23,
+      "scored": 23,
+      "unscored": 0
+    },
+    {
+      "brief_type": "night_owl",
+      "sport": "EPL",
+      "total": 23,
+      "scored": 23,
+      "unscored": 0
+    },
+    {
+      "brief_type": "game_recap",
+      "sport": "EPL",
+      "total": 20,
+      "scored": 20,
+      "unscored": 0
+    },
+    {
+      "brief_type": "game_live",
+      "sport": "EPL",
+      "total": 20,
+      "scored": 20,
+      "unscored": 0
+    },
+    {
+      "brief_type": "pre_game",
+      "sport": "EPL",
+      "total": 19,
+      "scored": 19,
+      "unscored": 0
+    },
+    {
+      "brief_type": "game_live",
+      "sport": "NFL",
+      "total": 17,
+      "scored": 17,
+      "unscored": 0
+    },
+    {
+      "brief_type": "game_brief",
+      "sport": "NBA",
+      "total": 15,
+      "scored": 15,
+      "unscored": 0
+    },
+    {
+      "brief_type": "night_owl",
+      "sport": "NFL",
+      "total": 14,
+      "scored": 14,
+      "unscored": 0
+    },
+    {
+      "brief_type": "night_owl",
+      "sport": "CFB",
+      "total": 14,
+      "scored": 14,
+      "unscored": 0
+    },
+    {
+      "brief_type": "night_owl",
+      "sport": "EFL League Two",
+      "total": 12,
+      "scored": 12,
+      "unscored": 0
+    },
+    {
+      "brief_type": "game_recap",
+      "sport": "NFL",
+      "total": 11,
+      "scored": 11,
+      "unscored": 0
+    },
+    {
+      "brief_type": "game_recap",
+      "sport": "CFB",
+      "total": 11,
+      "scored": 11,
+      "unscored": 0
+    },
+    {
+      "brief_type": "bracket_delta",
+      "sport": "FIFA World Cup",
+      "total": 5,
+      "scored": 5,
+      "unscored": 0
+    },
+    {
+      "brief_type": "game_brief",
+      "sport": "NHL",
+      "total": 4,
+      "scored": 4,
+      "unscored": 0
+    },
+    {
+      "brief_type": "epl_match",
+      "sport": "EPL",
+      "total": 3,
+      "scored": 3,
+      "unscored": 0
+    },
+    {
+      "brief_type": "epl_match",
+      "sport": "EFL Championship",
+      "total": 3,
+      "scored": 3,
+      "unscored": 0
+    },
+    {
+      "brief_type": "game_brief",
+      "sport": "EPL",
+      "total": 1,
+      "scored": 1,
+      "unscored": 0
+    },
+    {
+      "brief_type": "game_brief",
+      "sport": "CFB",
+      "total": 1,
+      "scored": 1,
+      "unscored": 0
+    }
+  ],
+  "era3ByType": [
+    {
+      "brief_type": "game_live",
+      "n": 118
+    },
+    {
+      "brief_type": "game_recap",
+      "n": 62
+    },
+    {
+      "brief_type": "pre_game_overwritten",
+      "n": 1
+    }
+  ],
+  "era3Total": 181,
+  "reportUnscoredTypes": [],
+  "reportUnscoredCount": 0,
+  "totals": {
+    "total": 992,
+    "scored": 970,
+    "unscored": 22
+  },
+  "scoredPct": 97.8,
+  "scoringHealthy": true
+}
