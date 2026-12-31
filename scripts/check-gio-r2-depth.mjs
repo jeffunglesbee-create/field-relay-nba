@@ -14,10 +14,17 @@ import { readFileSync, writeFileSync, unlinkSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
+import { register } from 'node:module';
+
+// The worker imports @cloudflare/puppeteer, which only the Workers build resolves (as in scripts/check-shot-figures.mjs).
+register('data:text/javascript,' + encodeURIComponent(
+  "export async function resolve(s, c, next) { if (s === '@cloudflare/puppeteer') return { url: 'data:text/javascript,export default {}', shortCircuit: true }; return next(s, c); }"));
 
 const HERE = fileURLToPath(import.meta.url);
 const R2_SRC = fileURLToPath(new URL('../src/gio-r2-depth.js', import.meta.url));
 const R2_MOD_PATH = process.env.GIO_R2_MODULE || R2_SRC;
+const INDEX_SRC = fileURLToPath(new URL('../src/index.js', import.meta.url));
+const INDEX_MOD_PATH = process.env.GIO_INDEX_MODULE || INDEX_SRC;
 
 const r2Mod = await import(pathToFileURL(R2_MOD_PATH).href);
 const {
@@ -450,6 +457,106 @@ check('P9', 'formatEditorialPromptPacket enforces ADR-002 PROHIBITED #3 by strip
   assert.ok(!/cleared \d+ percent of stored games/i.test(packet), 'drama percentile clause must not enter LLM prompt');
 });
 
+// Three real matches whose BSD documents carry a null id (CC-CMD-2026-12-27-bsd-lineups-capture rule 6a), as served on 2026-12-30.
+const NULL_IDS = JSON.parse(readFileSync(fileURLToPath(new URL('../outbox/fixture-bsd-null-id-cases-2026-12-30.json', import.meta.url)), 'utf8')).cases;
+const lineFor = (c, playerId, side) => parsePlayerMatchLine({ day: '2026-12-12', playerId, side, lineups: c.lineups, incidents: c.incidents, fetchedAt: ASSEMBLED });
+const sheetOf = (c, side) => (c.lineups.lineups || c.lineups)[side];
+
+check('N1', 'a player the match events name who is not on the team sheet is not counted (laliga/215687, player 244974, listed as "A. L. Molina" with no id)', () => {
+  const c = NULL_IDS.laliga_215687;
+  assert.ok(c.incidents.incidents.some((e) => e.type === 'substitution' && e.player_in_id === 244974), 'the fixture still names him');
+  assert.equal(lineFor(c, 244974).ok, false);
+  assert.equal(lineFor(c, 244974, 'away').ok, false);
+  // The same rule with no unnamed player in sight: a home player the events name, asked for on the away side of a full real sheet (EPL 209696).
+  const { lineups, incidents } = REAL_MATCH;
+  const scorer = incidents.incidents.find((e) => e.type === 'goal' && e.is_home === true);
+  assert.equal(parsePlayerMatchLine({ day: '2026-12-27', playerId: scorer.player_id, side: 'away', lineups, incidents, fetchedAt: ASSEMBLED }).ok, false);
+});
+
+check('N2', 'a sheet with an unnamed player cannot confirm that a player was absent, on that side only', () => {
+  const c = NULL_IDS.laliga_215687;
+  assert.equal(lineFor(c, 999999, 'away').ok, false, 'away has the unnamed player');
+  const home = lineFor(c, 999999, 'home');
+  assert.equal(home.ok, true);
+  assert.equal(home.line.part, 'absent');
+  assert.equal(lineFor(NULL_IDS.eflchamp_214241, 999999, 'away').ok, false, 'eflchamp/214241: "N. Boot" has no id');
+});
+
+check('N3', 'a substitution with no incoming id means that side\'s unused substitutes cannot be confirmed (laliga/215680)', () => {
+  const c = NULL_IDS.laliga_215680;
+  assert.equal(lineFor(c, 578, 'home').ok, false, 'a home substitute with no came-on event');
+  const away = lineFor(c, 1584, 'away');
+  assert.equal(away.ok, true);
+  assert.equal(away.line.part, 'unused');
+  const starter = sheetOf(c, 'home').players.find((p) => !c.incidents.incidents.some((e) => e.player_out_id === p.id));
+  const full = lineFor(c, starter.id, 'home');
+  assert.equal(full.ok, true, 'a home starter is not doubted by a missing incoming id');
+  assert.equal(full.line.minutes, 90);
+});
+
+check('N4', 'a substitution with no outgoing id means that side\'s unsubstituted players cannot be confirmed to have played to the end', () => {
+  const { lineups, incidents } = REAL_MATCH;
+  const sub = incidents.incidents.find((e) => e.type === 'substitution' && e.is_home === true);
+  const patched = { incidents: incidents.incidents.map((e) => (e === sub ? { ...e, player_out_id: null } : e)) };
+  const outIds = new Set(patched.incidents.filter((e) => e.type === 'substitution').map((e) => e.player_out_id));
+  const starter = lineups.lineups.home.players.find((p) => !outIds.has(p.id) && p.id !== sub.player_out_id);
+  assert.equal(parsePlayerMatchLine({ day: '2026-12-27', playerId: starter.id, side: 'home', lineups, incidents: patched, fetchedAt: ASSEMBLED }).ok, false);
+  const other = lineups.lineups.away.players.find((p) => !outIds.has(p.id));
+  assert.equal(parsePlayerMatchLine({ day: '2026-12-27', playerId: other.id, side: 'away', lineups, incidents: patched, fetchedAt: ASSEMBLED }).ok, true);
+});
+
+check('S1', 'only the team\'s own side counts: the same player is not counted for the other club', () => {
+  const { lineups, incidents } = REAL_MATCH;
+  const named = new Set(incidents.incidents.flatMap((e) => [e.player_id, e.player_in_id, e.player_out_id]));
+  const quiet = lineups.lineups.home.players.find((p) => !named.has(p.id));
+  const own = parsePlayerMatchLine({ day: '2026-12-27', playerId: quiet.id, side: 'home', lineups, incidents, fetchedAt: ASSEMBLED });
+  assert.equal(own.line.part, 'started');
+  assert.equal(own.line.listed, true);
+  const other = parsePlayerMatchLine({ day: '2026-12-27', playerId: quiet.id, side: 'away', lineups, incidents, fetchedAt: ASSEMBLED });
+  assert.equal(other.line.part, 'absent');
+  assert.equal(other.line.listed, false);
+});
+
+const card = (type) => ({ type: 'card', minute: 60, player_id: 528, card_type: type });
+const recsOf = (specs) => specs.map((sp, i) => ({
+  day: `2026-10-${String(i + 1).padStart(2, '0')}`,
+  side: 'home',
+  lineups: sp.listed === false ? mkLineups(1, 'confirmed', true) : mkLineups(528, 'confirmed', sp.start !== false, sp.reason || null),
+  incidents: mkIncidents({ ft: true, events: sp.events || [] }),
+  fetchedAt: ASSEMBLED,
+}));
+const runOf = (specs) => analyzePlayerRun({ playerId: 528, playerName: 'J. Gomes', teamName: 'Aston Villa', sport: 'epl', league: 'EPL', matchRecords: recsOf(specs), assembledAt: ASSEMBLED });
+
+check('W1', 'matches before the player is first on the club\'s sheet are not counted, and never as matches missed', () => {
+  const run = runOf([{ listed: false }, { listed: false }, {}, {}, {}, {}, {}, {}]);
+  assert.equal(run.status, 'found');
+  assert.equal(run.counts.matchesRead, 6);
+  assert.equal(run.counts.missed, 0);
+  assert.equal(run.window.from, '2026-10-03');
+  assert.equal(runOf([{ listed: false }, { listed: false }, { listed: false }, { listed: false }, { listed: false }]).status, 'unavailable');
+});
+
+check('C1', 'every sentence says only what was counted: one dismissal is said, a yellow-card ban is not blamed on it, and no sentence speaks of the archive', () => {
+  const run = runOf([
+    { events: [card('yellow')] }, { events: [card('yellow')] }, { events: [card('red')] }, { events: [card('yellow')] },
+    { reason: 'yellow_card_accumulation_suspension', start: false }, { events: [card('yellow')] }, {}, {},
+  ]);
+  assert.equal(run.status, 'found');
+  assert.equal(run.counts.dismissals, 1);
+  assert.equal(run.counts.suspended, 1);
+  const text = run.brief.text;
+  assert.match(text, /sent off once/);
+  assert.ok(!/without a discipline|cost them|roughly half|archive|stretch/i.test(text), text);
+  for (const c of run.brief.clauses) assert.ok(c.text.split(/\s+/).filter((w) => /\d/.test(w)).length <= 1, c.text);
+  assert.match(run.brief.clauses[0].receipt.facts[0].statement, /did not play in 1 of 8 matches \(1 suspended\)/);
+  const booked = runOf(Array.from({ length: 8 }, (_, i) => ({ events: i < 7 ? [card('yellow')] : [] })));
+  assert.match(booked.brief.text, /booked in at least half/);
+  const goals = analyzePlayerRun({ playerId: 528, playerName: 'J. Gomes', teamName: 'Iberia 1999', sport: 'ligue 1', league: 'Ligue 1', assembledAt: ASSEMBLED,
+    matchRecords: recsOf(Array.from({ length: 6 }, (_, i) => ({ events: i < 4 ? [{ type: 'goal', minute: 10, player_id: 528, goal_type: 'regular' }] : [] }))) });
+  assert.match(goals.brief.text, /has scored 4 goals in recorded league appearances for the club since October/);
+  for (const c of goals.brief.clauses) assert.ok(c.text.split(/\s+/).filter((w) => /\d/.test(w)).length <= 1, c.text);
+});
+
 const asyncFailures = [];
 async function runAsync() {
   try {
@@ -461,6 +568,7 @@ async function runAsync() {
 
     const fakeRows = Array.from({ length: 6 }, (_, i) => ({
       id: `epl_${i}`,
+      league: 'EPL',
       date: `2026-10-0${i + 1}`,
       home: 'Aston Villa',
       away: 'Chelsea',
@@ -484,6 +592,7 @@ async function runAsync() {
           ? mkLineups(528, 'confirmed', true)
           : mkIncidents({ ft: true, events: [{ type: 'card', minute: 40, player_id: 528, card_type: 'yellow' }] });
         return {
+          customMetadata: { final: 'true' },
           uploaded: new Date(ASSEMBLED),
           async text() { return JSON.stringify(body); },
         };
@@ -498,6 +607,18 @@ async function runAsync() {
     assert.equal(body.schema, 'field.gio.player.v1');
     assert.equal(body.status, 'found');
     assert.equal(body.counts.appearances, 6);
+
+    // P10b: the deployed worker routes it (src/index.js), with the source stamp the route map gives it.
+    const worker = (await import(pathToFileURL(INDEX_MOD_PATH).href)).default;
+    const routed = await worker.fetch(new Request('https://relay.test/v2/gio/player?sport=epl&team=Aston+Villa&playerId=528'),
+      { ARCHIVE_DB: fakeDb, FIELD_DATA: fakeBucket }, { waitUntil() {}, passThroughOnException() {} });
+    assert.equal(routed.status, 200);
+    assert.equal((await routed.json()).schema, 'field.gio.player.v1');
+    assert.equal(routed.headers.get('X-FIELD-Source'), 'd1:ARCHIVE_DB + r2:FIELD_DATA');
+    const lower = await (await handleV2GioPlayerRoute({ url: new URL('https://relay.test/v2/gio/player?sport=epl&team=aston+villa&playerId=528'), env: { ARCHIVE_DB: fakeDb, FIELD_DATA: fakeBucket } })).json();
+    assert.match(lower.brief.text, /Aston Villa/, 'the club as the archive spells it');
+    assert.match(lower.brief.text, /\bEPL\b/, 'the competition as the archive spells it');
+    assert.equal(lower.team, 'Aston Villa');
 
     // P11: context-assembler buildGioArchiveEditorialContext skips live games and returns packet for final games
     const liveBlock = await buildGioArchiveEditorialContext({ ARCHIVE_DB: fakeDb }, { sport: 'nba', date: '2026-12-26', id: '1', state: 'live' });
@@ -541,6 +662,50 @@ async function runAsync() {
     assert.equal(enrOpen.process.status, 'unavailable');
     const enrNoLeague = await loadSoccerR2Enrichment({ db: null, bucket: bucketOf(true), game: { ...bundesligaGame, sport: 'UEFA Europa Conference League Qualifying' }, peers: [], assembledAt: ASSEMBLED });
     assert.equal(enrNoLeague.process.status, 'not_applicable');
+
+    // P13: the loader and the journalism route's actor memory. Six finished matches of Aston Villa, player 528 sent off in the sixth (tonight), and one
+    // later match that an earlier game's note must not read. Every stored copy is final unless the case says otherwise.
+    const { loadPlayerRunFromArchive } = r2Mod;
+    const villa = Array.from({ length: 7 }, (_, i) => ({ id: `epl_m${i + 1}`, date: `2026-10-0${i + 1}`, home: 'Aston Villa', away: 'Chelsea', bsd_event_id: String(2001 + i), finalized_at: `2026-10-0${i + 1} 17:00:00` }));
+    const dbOf = (matches) => ({
+      prepare(sql) {
+        return { bind: (...args) => ({ async all() {
+          const through = sql.includes('date <= ?') ? args[3] : null;
+          return { results: matches.filter((m) => !through || m.date <= through).sort((a, b) => b.date.localeCompare(a.date)) };
+        } }) };
+      },
+    });
+    const bucketFor = ({ notFinal = [] } = {}) => ({
+      async get(key) {
+        const n = Number(key.split('/')[2]) - 2000;
+        if (!(n >= 1 && n <= 7)) return null;
+        const body = key.endsWith('/lineups.json')
+          ? mkLineups(528, 'confirmed', true)
+          : mkIncidents({ ft: true, events: n === 6 ? [{ type: 'card', minute: 40, player_id: 528, card_type: 'red', is_home: true, player: 'J. Gomes' }] : [] });
+        return { uploaded: new Date(ASSEMBLED), customMetadata: notFinal.includes(n) ? {} : { final: 'true' }, async text() { return JSON.stringify(body); } };
+      },
+    });
+    const runArgs = { db: dbOf(villa), sport: 'epl', league: 'EPL', teamName: 'Aston Villa', playerId: 528, assembledAt: ASSEMBLED };
+    const toSix = await loadPlayerRunFromArchive({ ...runArgs, bucket: bucketFor(), through: '2026-10-06' });
+    assert.equal(toSix.window.to, '2026-10-06', 'the later match is not read');
+    assert.equal(toSix.counts.appearances, 6);
+    const oneOpen = await loadPlayerRunFromArchive({ ...runArgs, bucket: bucketFor({ notFinal: [2] }), through: '2026-10-06' });
+    assert.equal(oneOpen.counts.appearances, 5, 'a match whose full-time copy is not stored yet is left out');
+    assert.ok(oneOpen.brief.clauses[0].receipt.limits.some((l) => l.includes('1 archived match could not be read')));
+    const tonight = { id: 'epl_m6', sport: 'EPL', league: 'EPL', date: '2026-10-06', home: 'Aston Villa', away: 'Chelsea', home_score: 0, away_score: 1, bsd_event_id: '2006', finalized_at: '2026-10-06 17:00:00' };
+    const enr = await loadSoccerR2Enrichment({ db: dbOf(villa), bucket: bucketFor(), game: tonight, peers: [], assembledAt: ASSEMBLED });
+    assert.equal(enr.actorMemory.length, 1);
+    assert.equal(enr.actorMemory[0].trigger, 'dismissal');
+    assert.equal(enr.actorMemory[0].window, '2026-10-01 to 2026-10-06');
+    assert.match(enr.actorMemory[0].text, /sent off once/);
+    const seen = [];
+    const openBucket = bucketFor({ notFinal: [6] });
+    const enrTonightOpen = await loadSoccerR2Enrichment({ db: dbOf(villa), bucket: { get: (key) => { seen.push(key); return openBucket.get(key); } }, game: tonight, peers: [], assembledAt: ASSEMBLED });
+    assert.deepEqual(enrTonightOpen.actorMemory, [], 'no note before tonight\'s full-time copy is stored');
+    assert.equal(seen.filter((k) => k.endsWith('/lineups.json')).length, 0, 'and no season is read for one');
+    const notTonight = { ...tonight, date: '2026-10-08' };
+    const enrStale = await loadSoccerR2Enrichment({ db: dbOf(villa), bucket: bucketFor(), game: notTonight, peers: [], assembledAt: ASSEMBLED });
+    assert.deepEqual(enrStale.actorMemory, [], 'a run that does not reach the game is not attached to it');
   } catch (err) {
     asyncFailures.push(err?.message || String(err));
   }
@@ -553,7 +718,7 @@ for (const e of asyncFailures) console.error('ASYNC FAIL:', e);
 if (failed.length || asyncFailures.length) process.exit(1);
 
 if (!process.argv.includes('--mutate')) {
-  console.log(`check-gio-r2-depth: ${rows.length} sync + 3 async passed`);
+  console.log(`check-gio-r2-depth: ${rows.length} sync + 4 async passed`);
   process.exit(0);
 }
 
@@ -580,20 +745,38 @@ const MUTATIONS = [
   ['M21 shots fire even when the side with more shots had less xG', 'const shareTrigger = countsStated && (!hasReliableXg || xgGap >= 0);', 'const shareTrigger = countsStated;'],
   ['M22 a shot count is worded whatever the shot module says', 'const countsStated = disagreesWithScore(', 'const countsStated = true || disagreesWithScore('],
   ['M23 shots fire without the shot module saying the count is worth stating', 'const shareTrigger = countsStated && (', 'const shareTrigger = (!hasReliableXg || xgGap >= 0) || ('],
+  ['M24 an unnamed player on the sheet no longer stops an absence being claimed', 'if (sides.some((s) => [...sheets[s].starters, ...sheets[s].subs].some((p) => playerIdOf(p) === null))) {', 'if (false) {'],
+  ['M25 a player the events name but the sheet does not is counted', "if (named) return { ok: false, reason: 'the match events name them but the team sheet does not' };", ''],
+  ['M26 an incoming substitute with no id is ignored', "if (benchSide && !cameOnEv && blindSub('player_in_id')) {", 'if (false) {'],
+  ['M27 an outgoing substitute with no id is ignored', "if ((starterSide || (benchSide && cameOnEv)) && !subOffEv && !dismissal && blindSub('player_out_id')) {", 'if (false) {'],
+  ['M28 the other side of the match counts too', "const sides = side === 'home' || side === 'away' ? [side] : ['home', 'away'];", "const sides = ['home', 'away'];"],
+  ['M29 matches before the club\'s first sheet are counted', 'const readable = first === -1 ? [] : lines.slice(first);', 'const readable = lines;'],
+  ['M30 a suspension is matched by the old word', '/suspen/i', '/suspend/i'],
+  ['M31 the in-play copy of the events is counted', "skip: inc && inc.final !== true ? 'its stored match events are not yet the full-time copy' : null,", 'skip: null,'],
+  ['M32 the run reads past the game', "${through ? ' AND date <= ?' : ''}", ''],
+  ['M33 a note is written before tonight\'s full-time copy', 'if (db && incObj?.final === true) {', 'if (db && incObj) {'],
+  ['M34 a run that does not reach the game is attached', "if (run.status !== 'found' || run.window.to !== gameDay) return;", "if (run.status !== 'found') return;"],
+  ['M35 one dismissal is not said', 'if (dismissals >= 1) {', 'if (dismissals >= 2) {'],
+  ['M36 the player route is not wired', "if (pathname === '/v2/gio/player') return handleV2GioPlayerRoute({ url, env, corsHeaders: CORS });", '', 'index'],
+  ['M37 the sentence takes the caller\'s spelling of the competition', 'league: league || rows[0]?.league, matchRecords', 'league: league || sport, matchRecords'],
+  ['M38 the sentence takes the caller\'s spelling of the club', 'teamName: named, sport', 'teamName, sport'],
+  ['M39 a name with a digit goes into the sentence', "const plain = (name, instead) => (/\\d/.test(String(name)) ? instead : name);", 'const plain = (name) => name;'],
   ['M9 the La Liga label is not mapped', "    'la liga': 'laliga',\n", ''],
   ['M10 the unmeasured conference qualifying label is mapped to a guess', "    'uefa europa conference league': 'conference',\n", "    'uefa europa conference league': 'conference',\n    'uefa europa conference league qualifying': 'conference',\n"],
 ];
 
 const src = readFileSync(R2_SRC, 'utf8');
+const indexSrc = readFileSync(INDEX_SRC, 'utf8');
 let caught = 0;
-for (const [name, from, to] of MUTATIONS) {
-  const occurrences = src.split(from).length - 1;
+for (const [name, from, to, target] of MUTATIONS) {
+  const [source, file, envName] = target === 'index' ? [indexSrc, INDEX_SRC, 'GIO_INDEX_MODULE'] : [src, R2_SRC, 'GIO_R2_MODULE'];
+  const occurrences = source.split(from).length - 1;
   assert.equal(occurrences, 1, `mutation anchor must appear once: ${name}`);
-  const tmp = path.join(path.dirname(R2_SRC), `.gio-r2-mutant-${Date.now()}.mjs`);
-  writeFileSync(tmp, src.replace(from, to), 'utf8');
+  const tmp = path.join(path.dirname(file), `.gio-r2-mutant-${Date.now()}.mjs`);
+  writeFileSync(tmp, source.replace(from, to), 'utf8');
   try {
     const res = spawnSync(process.execPath, [HERE], {
-      env: { ...process.env, GIO_R2_MODULE: tmp },
+      env: { ...process.env, [envName]: tmp },
       encoding: 'utf8',
     });
     if (res.status === 0) {

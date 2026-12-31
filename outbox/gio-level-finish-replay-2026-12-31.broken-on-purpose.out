@@ -1,0 +1,9 @@
+requested 2026-12-31T13:34:30.941Z; dates 2026-12-30; MODULE OVERRIDDEN (a deliberately broken copy)
+checked 21 of 21 rows on the slate, every sport (0 not final, 0 with no ESPN id, 0 not answered 200)
+by sport: {"NBA":6,"NHL":5,"EPL":7,"CFB":3}
+level finishes: 1; served now {"Routine hold":1}; this checkout {"Routine hold":1}
+decided games: 20; served now {"Routine hold":15,"Rematch flip":2,"Quiet crack":3}; given the level label by this checkout: 0
+  2026-12-30 EPL               Newcastle v Nottm Forest 2-2: served "Routine hold", this checkout "Routine hold"
+RESULT: FAIL
+  Newcastle v Nottm Forest: this checkout says routine_hold, the rule says level_finish
+  Newcastle v Nottm Forest: a level finish is still called a routine hold by this checkout

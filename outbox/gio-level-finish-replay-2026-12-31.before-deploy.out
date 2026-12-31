@@ -1,0 +1,8 @@
+requested 2026-12-31T13:34:34.149Z; dates 2026-12-30
+checked 21 of 21 rows on the slate, every sport (0 not final, 0 with no ESPN id, 0 not answered 200)
+by sport: {"NBA":6,"NHL":5,"EPL":7,"CFB":3}
+level finishes: 1; served now {"Routine hold":1}; this checkout {"Level finish":1}
+decided games: 20; served now {"Routine hold":15,"Rematch flip":2,"Quiet crack":3}; given the level label by this checkout: 0
+  2026-12-30 EPL               Newcastle v Nottm Forest 2-2: served "Routine hold", this checkout "Level finish"
+RESULT: FAIL
+  Newcastle v Nottm Forest: the deployed relay serves routine_hold, this checkout says level_finish

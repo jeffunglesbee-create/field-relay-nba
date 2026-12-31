@@ -1,0 +1,26 @@
+requested 2026-12-31T12:01:11.468Z
+A. GET /v2/gio/player?sport=EPL&team=Chelsea&playerId=<id>: the 11 starters of the away side ("Chelsea") in outbox/fixture-bsd-epl-209696-2026-12-27.json
+    1629 E. Martínez     HTTP 404 -            V2 endpoint not found (0.32 s)
+     393 M. Gusto        HTTP 404 -            V2 endpoint not found (0.10 s)
+     399 J. Acheampong   HTTP 404 -            V2 endpoint not found (0.05 s)
+     424 M. Lacroix      HTTP 404 -            V2 endpoint not found (0.06 s)
+     907 P. Chavarría    HTTP 404 -            V2 endpoint not found (0.05 s)
+     474 J. Henderson    HTTP 404 -            V2 endpoint not found (0.06 s)
+    1345 M. Caicedo      HTTP 404 -            V2 endpoint not found (0.07 s)
+     395 C. Palmer       HTTP 404 -            V2 endpoint not found (0.03 s)
+     511 M. Rogers       HTTP 404 -            V2 endpoint not found (0.06 s)
+     394 P. Neto         HTTP 404 -            V2 endpoint not found (0.04 s)
+     390 J. Pedro        HTTP 404 -            V2 endpoint not found (0.03 s)
+   starters that answered with a status: 0 of 11; "found" with appearances >= 5: 0 of 11
+B. GET /v2/gio/journalism?sport=EPL&date=2026-12-12&event=EPL_2026-12-12_e401878742
+   HTTP 200; actorMemory: a list of 0
+C. time from this machine, 5 requests of route B one after another, then 5 of GET /health
+   route B: 0.47, 0.48, 0.49, 0.44, 0.46 s (in order; lowest 0.44, middle 0.47, highest 0.49)
+   /health: 0.14, 0.04, 0.03, 0.03, 0.03 s (middle 0.03)
+   a recap writer waits at most 8 s for this block; highest seen here 0.49 s
+D. answer B through this checkout's formatEditorialPromptPacket and editorialBlockWithinCap (what a recap writer's block goes through)
+   not run: answer B carries no note to look for
+checked 11 of 11 starters of one club and 1 journalism event
+RESULT FAIL:
+  starter 395: HTTP 404, status null, appearances null (wanted 200, "found", >= 5)
+  journalism: HTTP 200, actorMemory a list of 0 (wanted 200 and a non-empty list)

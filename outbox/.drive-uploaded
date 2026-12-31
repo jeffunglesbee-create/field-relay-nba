@@ -595,9 +595,12 @@ cc-session-2026-12-29-stored-text.md
 cc-session-2026-12-29-write-gate.md
 cc-session-2026-12-30-called-off-close-notes-grace.md
 cc-session-2026-12-30-efl-lower-mls-identity.md
+cc-session-2026-12-30-player-reader.md
 cc-session-2026-12-30-weekly-harness-baseline-removal.md
+cc-session-2026-12-31-level-finish.md
 cc-session-2026-12-31-live-source-probe.md
 cc-session-2026-12-31-nba-live-shots.md
+cc-session-2026-12-31-quote-initial.md
 cc-session-analytics-cron-p1.md
 cc-session-analytics-cron-p2.md
 cc-session-analytics-cron-p3.md
@@ -1235,6 +1238,9 @@ live-verify-52535780049.md
 live-verify-52575883506.md
 live-verify-52601961328.md
 live-verify-52663622669.md
+live-verify-52777793919.md
+live-verify-52904752155.md
+live-verify-52958621887.md
 mlb-stats-r2-merge-2026-07-13.md
 mls-identity-resolver-2026-07-14.md
 morning-report-cross-sport-contamination-2026-07-15.md

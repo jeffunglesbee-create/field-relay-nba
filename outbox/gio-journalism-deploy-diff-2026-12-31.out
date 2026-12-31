@@ -1,0 +1,59 @@
+requested 2026-12-31T17:16:06.852Z; BEFORE read 2026-12-31T15:01:35.539Z; AFTER read 2026-12-31T17:16:06.852Z
+checked 512 of 512 briefs of the BEFORE file (0 not answered 200)
+story labels changed: "Routine hold" to "Level finish" 52
+quoted lines served (rematch and team callbacks): 532; changed 35; of those, not beginning with the old one 0
+briefs printing a quote that ends at a lone capital and a full stop: before 12, after 0
+briefs served with at least one quoted line: before 279, after 279; of those, briefs whose text prints one: before 205, after 198
+brief texts changed: 12 (7: the quoted line is no longer printed; the other clauses are the same; 5: the quoted line is printed whole (it was cut))
+changed texts that are exactly what the module's numeral budget makes of the BEFORE clauses with the new quote: 12 of 12
+  [the quoted line is no longer printed; the other clauses are the same] efl championship_2026-12-12_e401880091 (Stoke v West Brom)
+      numerals ahead of the quoted line 0; in the quoted line 2 before (total 2) and 4 after (total 4); limit 3
+      before: Stoke took the points on the smaller share of the shots. Still worth weighing: single-match finishing or goalkeeping variance. In Stoke's previous outing against Lincoln City on 2026-12-09, FIELD noted: "Lincoln City upset Stoke 2 ...
+      after:  Stoke took the points on the smaller share of the shots. Still worth weighing: single-match finishing or goalkeeping variance.
+  [the quoted line is no longer printed; the other clauses are the same] efl championship_2026-12-12_e401880094 (Preston v Boro)
+      numerals ahead of the quoted line 1; in the quoted line 1 before (total 2) and 3 after (total 4); limit 3
+      before: Few nights on the EFL Championship archive matched this finish — it cleared 88 percent of stored games. In Preston's previous outing against Portsmouth on 2026-12-09, FIELD noted: "R."
+      after:  Few nights on the EFL Championship archive matched this finish — it cleared 88 percent of stored games.
+  [the quoted line is no longer printed; the other clauses are the same] efl championship_2026-12-12_e401880095 (Portsmouth v Birmingham)
+      numerals ahead of the quoted line 1; in the quoted line 1 before (total 2) and 3 after (total 4); limit 3
+      before: Few nights on the EFL Championship archive matched this finish — it cleared 94 percent of stored games. In Portsmouth's previous outing against Preston on 2026-12-09, FIELD noted: "R."
+      after:  Few nights on the EFL Championship archive matched this finish — it cleared 94 percent of stored games.
+  [the quoted line is no longer printed; the other clauses are the same] efl league one_2026-12-12_e401880065 (Notts County v Plymouth)
+      numerals ahead of the quoted line 0; in the quoted line 1 before (total 1) and 4 after (total 4); limit 3
+      before: Notts County took care of Plymouth without breaking from the season's ordinary pattern. In Notts County's previous outing against Wimbledon on 2026-12-01, FIELD noted: "C."
+      after:  Notts County took care of Plymouth without breaking from the season's ordinary pattern.
+  [the quoted line is no longer printed; the other clauses are the same] efl league one_2026-12-12_e401880705 (Burton Albion v Reading)
+      numerals ahead of the quoted line 0; in the quoted line 1 before (total 1) and 4 after (total 4); limit 3
+      before: Reading took care of Burton Albion without breaking from the season's ordinary pattern. In Burton Albion's previous outing against Wigan on 2026-12-01, FIELD noted: "J."
+      after:  Reading took care of Burton Albion without breaking from the season's ordinary pattern.
+  [the quoted line is printed whole (it was cut)] ligue 1_2026-12-06_e401876380 (Rennes v Brest)
+      numerals ahead of the quoted line 0; in the quoted line 2 before (total 2) and 2 after (total 2); limit 3
+      before: Rennes finally got through the opening quarter-hour cleanly after a stretch of early concessions. In Rennes' previous outing against Toulouse on 2026-11-29, FIELD noted: "Toulouse secured a 3-2 victory over Rennes at Stadium Munic ...
+      after:  Rennes finally got through the opening quarter-hour cleanly after a stretch of early concessions. In Rennes' previous outing against Toulouse on 2026-11-29, FIELD noted: "Toulouse secured a 3-2 victory over Rennes at Stadium Munic ...
+  [the quoted line is no longer printed; the other clauses are the same] ligue 1_2026-12-12_e401876370 (PSG v Paris FC)
+      numerals ahead of the quoted line 0; in the quoted line 2 before (total 2) and 4 after (total 4); limit 3
+      before: PSG took care of Paris FC without breaking from the season's ordinary pattern. In PSG's previous outing against Toulouse on 2026-12-04, FIELD noted: "PSG secured a 2-0 win over Toulouse at Stadium Municipal de Toulouse as an M."
+      after:  PSG took care of Paris FC without breaking from the season's ordinary pattern.
+  [the quoted line is printed whole (it was cut)] ligue 1_2026-12-12_e401876373 (Le Havre AC v Le Mans)
+      numerals ahead of the quoted line 0; in the quoted line 2 before (total 2) and 3 after (total 3); limit 3
+      before: Le Havre AC took care of Le Mans without breaking from the season's ordinary pattern. In Le Havre AC's previous outing against Lens on 2026-12-05, FIELD noted: "Le Havre AC defeated Lens 1-0 at Stade Bollaert-Delelis as V."
+      after:  Le Havre AC took care of Le Mans without breaking from the season's ordinary pattern. In Le Havre AC's previous outing against Lens on 2026-12-05, FIELD noted: "Le Havre AC defeated Lens 1-0 at Stade Bollaert-Delelis as V. Sasso s ...
+  [the quoted line is printed whole (it was cut)] mls_2026-09-19_e761819 (D.C. United v Charlotte)
+      numerals ahead of the quoted line 0; in the quoted line 2 before (total 2) and 3 after (total 3); limit 3
+      before: Charlotte took the points even though D.C. United carried the better of the chances. Still worth weighing: single-match finishing or goalkeeping variance. When FIELD covered their meeting on 2026-08-22, the note was simple: "Charl ...
+      after:  Charlotte took the points even though D.C. United carried the better of the chances. Still worth weighing: single-match finishing or goalkeeping variance. When FIELD covered their meeting on 2026-08-22, the note was simple: "Charl ...
+  [the quoted line is printed whole (it was cut)] nfl_2026-12-06_e401873098 (Falcons v Lions)
+      numerals ahead of the quoted line 0; in the quoted line 3 before (total 3) and 3 after (total 3); limit 3
+      before: Lions took care of Falcons without breaking from the season's ordinary pattern. In Falcons' previous outing against Vikings on 2026-11-29, FIELD noted: "Minnesota improved to 8-3 this season by defeating Atlanta 28-14 at U.S." Fal ...
+      after:  Lions took care of Falcons without breaking from the season's ordinary pattern. In Falcons' previous outing against Vikings on 2026-11-29, FIELD noted: "Minnesota improved to 8-3 this season by defeating Atlanta 28-14 at U.S. Bank ...
+  [the quoted line is printed whole (it was cut)] nfl_2026-12-06_e401873106 (Vikings v Panthers)
+      numerals ahead of the quoted line 0; in the quoted line 3 before (total 3) and 3 after (total 3); limit 3
+      before: A climb in Panthers' scoring margin stalled tonight. In Vikings' previous outing against Falcons on 2026-11-29, FIELD noted: "Minnesota improved to 8-3 this season by defeating Atlanta 28-14 at U.S."
+      after:  A climb in Panthers' scoring margin stalled tonight. In Vikings' previous outing against Falcons on 2026-11-29, FIELD noted: "Minnesota improved to 8-3 this season by defeating Atlanta 28-14 at U.S. Bank Stadium."
+  [the quoted line is no longer printed; the other clauses are the same] serie a_2026-12-12_e401874982 (Lecce v Sassuolo)
+      numerals ahead of the quoted line 1; in the quoted line 2 before (total 3) and 3 after (total 4); limit 3
+      before: Few nights on the Serie A archive matched this finish — it cleared 94 percent of stored games. In Lecce's previous outing against Napoli on 2026-12-05, FIELD noted: "Lecce upset Napoli 1-0 at Stadio Diego Armando Maradona after W. ...
+      after:  Few nights on the Serie A archive matched this finish — it cleared 94 percent of stored games.
+recap writers' packet (estimated tokens, cap 540): largest before 451, after 451; changed in 18 briefs; over the cap after: 0
+coverage: the 512 briefs the replay's saved reads hold (11 slates, read before the deploy). Not covered: every other finished game, and the text a recap writer produces from a packet.
+RESULT: PASS

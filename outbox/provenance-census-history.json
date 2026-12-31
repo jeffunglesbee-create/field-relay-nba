@@ -1724,5 +1724,20 @@
     "age-only": 23,
     "eff_named": 195,
     "eff_stamped": 198
+  },
+  {
+    "date": "2026-12-31",
+    "dispatch_lines": 238,
+    "distinct_paths": 208,
+    "data_surfaces": 200,
+    "self_describing": 7,
+    "protocol": 8,
+    "none": 138,
+    "passthrough": 25,
+    "source-only": 6,
+    "both": 7,
+    "age-only": 24,
+    "eff_named": 197,
+    "eff_stamped": 200
   }
 ]

@@ -1,0 +1,29 @@
+[unchanged AFTER file] exit 0: PASS, as it must
+[1. a decided game takes another label] exit 1: CAUGHT (needs exit 1 and the line: a story label changed that is not the level finish: "Routine hold" to "Late heist")
+    RESULT: FAIL
+      a story label changed that is not the level finish: "Routine hold" to "Late heist"
+[2. a level finish is served under another label] exit 1: CAUGHT (needs exit 1 and the line: a story label changed that is not the level finish: "Routine hold" to "Quiet crack")
+    RESULT: FAIL
+      a story label changed that is not the level finish: "Routine hold" to "Quiet crack"
+[3. a changed quote does not begin with the old one] exit 1: CAUGHT (needs exit 1 and the line: efl championship_2026-12-12_e401880094: a quoted line changed and does not begin with the old one)
+    RESULT: FAIL
+      efl championship_2026-12-12_e401880094: a quoted line changed and does not begin with the old one: "R." to "Kavuma-Mcqueen secured a 1-0 win."
+      efl championship_2026-12-12_e401880094: the served text is not what the numeral budget makes of the BEFORE clauses with the new quote
+[4. a brief text changes in a way the script does not name] exit 1: CAUGHT (needs exit 1 and the line: the brief text changed in a way this script does not name)
+    RESULT: FAIL
+      cfb_2026-09-19_e401856685: the brief text changed in a way this script does not name
+      cfb_2026-09-19_e401856685: the text changed and the BEFORE text printed no quoted line
+[5. one brief is not answered] exit 1: CAUGHT (needs exit 1 and the line: 1 brief(s) were not read)
+    RESULT: FAIL
+      1 brief(s) were not read
+[6. a recap writers' packet is over the cap] exit 1: CAUGHT (needs exit 1 and the line: estimated tokens, over the cap of 540)
+    RESULT: FAIL
+      bundesliga_2026-09-19_e401884784: the recap writers' packet is 541 estimated tokens, over the cap of 540
+[7. a cut quote is still printed (the change not deployed for one brief)] exit 1: CAUGHT (needs exit 1 and the line: efl championship_2026-12-12_e401880094: the brief prints a quote that ends at a lone capital: "R.")
+    RESULT: FAIL
+      efl championship_2026-12-12_e401880094: the brief prints a quote that ends at a lone capital: "R."
+[8. the whole quote is printed past the numeral limit (the budget not applied)] exit 1: CAUGHT (needs exit 1 and the line: efl championship_2026-12-12_e401880094: the served text is not what the numeral budget makes of the BEFORE clauses with the new quote)
+    RESULT: FAIL
+      efl championship_2026-12-12_e401880094: the served text is not what the numeral budget makes of the BEFORE clauses with the new quote
+8 of 8 changes caught; the unchanged file passes
+RESULT: PASS (every change is caught by the line that names it)
