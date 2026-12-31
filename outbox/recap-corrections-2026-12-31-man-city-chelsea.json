@@ -1,0 +1,18 @@
+[
+  {
+    "id": "game_recap_epl_401878742",
+    "old_sha256": "a6fd778a991ca573ffa99056619f49974140a07ea46c0a45da86c090aaa461d9",
+    "new_sha256": "0122b9f41a6ac14d7fef6f77137ec981afaffe15eed908f805919267c6bfb008",
+    "word_count": 62,
+    "old_text": "FIELD GAME BRIEF\nChelsea @ Man City | Full Time | NBC\n\nLevi Colwill's own goal in the 84th minute erased Chelsea's path to victory, forcing a 3-3 draw at Etihad Stadium. Cole Palmer, Colwill, and Iliman Ndiaye scored for Chelsea this season; Erling Haaland, Ndiaye, and Morgan Rogers netted for City this season. The result leaves Manchester City at 8-4-3 and Chelsea at 7-2-6 this season.",
+    "new_text": "FIELD GAME BRIEF\nChelsea @ Man City | Full Time | NBC\n\nLevi Colwill's own goal in the 84th minute erased Chelsea's path to victory, forcing a 3-3 draw at Etihad Stadium. Cole Palmer, Colwill, and Morgan Rogers scored for Chelsea; Erling Haaland and Iliman Ndiaye netted for City. The result leaves Manchester City at 8-4-3 and Chelsea at 7-2-6 this season."
+  },
+  {
+    "id": "pre_game_EPL_2026-12-12_e401878742",
+    "old_sha256": "a6fd778a991ca573ffa99056619f49974140a07ea46c0a45da86c090aaa461d9",
+    "new_sha256": "0122b9f41a6ac14d7fef6f77137ec981afaffe15eed908f805919267c6bfb008",
+    "word_count": 62,
+    "old_text": "FIELD GAME BRIEF\nChelsea @ Man City | Full Time | NBC\n\nLevi Colwill's own goal in the 84th minute erased Chelsea's path to victory, forcing a 3-3 draw at Etihad Stadium. Cole Palmer, Colwill, and Iliman Ndiaye scored for Chelsea this season; Erling Haaland, Ndiaye, and Morgan Rogers netted for City this season. The result leaves Manchester City at 8-4-3 and Chelsea at 7-2-6 this season.",
+    "new_text": "FIELD GAME BRIEF\nChelsea @ Man City | Full Time | NBC\n\nLevi Colwill's own goal in the 84th minute erased Chelsea's path to victory, forcing a 3-3 draw at Etihad Stadium. Cole Palmer, Colwill, and Morgan Rogers scored for Chelsea; Erling Haaland and Iliman Ndiaye netted for City. The result leaves Manchester City at 8-4-3 and Chelsea at 7-2-6 this season."
+  }
+]
