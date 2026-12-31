@@ -1,0 +1,105 @@
+PASS  1. a real clean run parses: NOTE 0 of 12, 10 of 10 mutations, no child line, no HUNG line, nothing unparsed
+PASS  2. a real hung run parses: NOTE 1 of 12 with its label, the child line (m4.mjs, a FAIL line, killed after 13158 ms) and the HUNG line (after 10146 ms, its verdict printed)
+PASS  3. a real clean run is "ended" with no reason, n 12, k 0
+PASS  4. a real hung run is "hung" with no reason, k 1, its label and the 13158 ms it was killed after
+PASS  5. hungText is the harness's own account of the hung child, from its HUNG line to its child NOTE line, thread dump included; a clean run has none; it is capped at 3000 characters
+PASS  6. a NOTE line without its newline is not read (the label may still be on its way): the clean text cut before its last newline, and the hung text cut inside the NOTE line, have no final
+PASS  7. several labels in one NOTE line are read in order
+PASS  8. k disagreeing with the child lines and the HUNG lines (2 against 1) is unexpected, by both names
+PASS  9. a NOTE line counting 11 runs when 10 mutations and 2 baselines were run is unexpected
+PASS  10. a label in the NOTE line that is not the child line's label is unexpected
+PASS  11. no "N mutations" line is unexpected
+PASS  12. 9 of 10 mutations caught is unexpected and says so
+PASS  13. a HUNG line that says no verdict was printed is unexpected: that child is not one read by its verdict
+PASS  14. a child line in a wording this probe does not read is unexpected and counted as unparsed, never skipped
+PASS  15. an ERROR line is unexpected
+PASS  16. a mutation line that is NOT CAUGHT is unexpected
+PASS  17. a HUNG line for a child that had EXITED and kept a stream open (k=0, no child NOTE line) is read as exitedOpen and is unexpected by its own reason, not by a k mismatch; the live-child HUNG line of the real fixture is not exitedOpen
+PASS  18. a HUNG line in a wording this probe does not read is unexpected and counted as unparsed
+PASS  19. a mutation line that is NOT APPLIED, or one that is an ERROR, is unexpected, each by its own count
+PASS  20. a "FAIL:" line (a red baseline) is unexpected
+PASS  21. no NOTE line at all is unexpected, with k and n unknown (null, not 0)
+PASS  22. an exit code of 1 on an otherwise clean run is unexpected and says the code
+PASS  23. a signal is unexpected and names it; a harness that did not end is unexpected and does not also claim an exit code
+PASS  24. a child line in a run whose NOTE says k=0 is unexpected (the lines disagree), and a hung run with an unexpected exit keeps its k and labels for the record
+PASS  25. the power claim in this file's header: 8 hung runs of 100 against 0 of 100 is p < 0.01 (0.0068) and 7 is not (0.0140)
+PASS  26. 8 hung of 100 against 0 of 100 REMOVES; 7 of 100 against 0 is UNDERPOWERED; p is stored for both
+PASS  27. a default arm with no hung run is NOT-REPRODUCED and nothing is compared; with some harness runs not clean it is INCONCLUSIVE
+PASS  28. with --concurrent-sparkplug OFF by default the flag arm is a CONTROL, whatever the counts
+PASS  29. a removal (20 against 0 of 90 clean runs, p=1e-6) that does not survive counting the 10 harness runs that were not clean as hangs (20 against 10 of 100, p=0.07) is INCONCLUSIVE
+PASS  30. an arm of 10 records: 3 ended, 3 hung, 2 unexpected, 1 stuck, 1 error; 6 clean; n adds up
+PASS  31. children are counted over the clean runs only: 6 x 12 = 72 children run, 4 read by their verdict (1 + 1 + 2), by label 3 and 1; the unexpected run that had k=1 adds nothing
+PASS  32. exit codes are counted as exit 0 / exit 1 / none, and the harness that did not end is counted on its own
+PASS  33. a signal is its own exit-code key; the kill times are counted over hung runs (4 children), the durations over every record
+PASS  34. the first probe's per-child fields are gone, the samples are bounded (3 hung, 3 of the 4 not-clean) and carry the reasons
+PASS  35. the hung samples are bounded at 3 whatever the number of hung runs (5 hung runs give 3 samples)
+PASS  36. the children per run come from the first CLEAN record, not from the first record (an unexpected first run has no n); the account of an unexpected run is kept in its sample
+PASS  37. the per-run record has one string per run, in order: "round position how k ms", with the round and position the probe gave and an index and "none" where it did not
+PASS  38. an arm with no records has no per-run children count, and an arm with only unclean records reads no verdict
+PASS  39. a double that prints a clean run and ends is "ended": code 0, n 12, k 0, no threads, a note time and a small exit time
+PASS  40. a double that prints the real hung run is "hung" with its label, its kill time and the harness's account of it
+PASS  41. the time from the NOTE line to the exit is measured: a double that ends 300 ms after printing it reads at least 250
+PASS  42. the times are measured from the right moment: a NOTE line printed 500 ms after the start by a run that ends 100 ms later has exitAfterNoteMs about 100 (under 300) and noteMs about 500, and a clean double's noteMs is a duration, not a clock
+PASS  43. a NOTE line that arrives in two pieces is read whole: the label is not lost to a line cut at the chunk boundary
+PASS  44. a NOTE line printed before the limit by a run that ends after it is read as a run, not as stuck: the limit stops counting when the NOTE line is seen
+PASS  45. a harness that printed its NOTE line and did not end is "unexpected" with exitHung set, after about the hang time (300 ms), with the reason, and it and its descendant are killed
+PASS  46. a double that prints the exit-open run is "unexpected" with the harness's own account of the child kept (its HUNG line), so the reason can be read in the artifact
+PASS  47. a harness with no NOTE line at the limit is "stuck-before-verdict" after about the limit (800 ms), its threads and descendants recorded, its head kept, and it and its descendant killed
+PASS  48. a harness that exits 7 with no NOTE line is unexpected, with both reasons, its output head kept, and k unknown
+PASS  49. a harness that prints a clean run and exits 1 is unexpected, not ended; one ended by SIGTERM names the signal
+PASS  50. a command that cannot be started is "error" with its message, not a run; so is one the spawn call refuses at once (a cwd that is not a string)
+PASS  51. runHarness leaves no timer behind: a run that ended (its 30 s hang timer), one that ended with no NOTE line (its 60 s limit timer), one that did not end, one that was stuck
+PASS  52. 8 rounds on doubles: the default arm hung in 2 (every 4th run, the preflight not counted), the flag arm in none; 8 runs each; exit code 0
+PASS  53. the preflight run of each arm is recorded and kept out of the counts; both arms start first 4 times
+PASS  54. the artifact says 2 of 8 against 0 of 8 is UNDERPOWERED, with p stored, the children counted (2 of 96) and labelled, and the cleanup ran
+PASS  55. the artifact stores what was measured: the settings as given (100 s budget not given: 1800; hang 300, limit 3000), the harness's own grace read from scripts/child-verdict.mjs (10000), the subject the arms came from, and one per-run string per run
+PASS  56. --check passes on the artifact the probe wrote, and with this run's id, and fails with another
+PASS  57. --check fails on each stored count the per-run record gives, forged alone: n, ended, hung, stuck, unexpected, errors, verdictRead (each +1)
+PASS  58. --check fails when byLabel no longer adds up to byVerdict, when the children run count is changed, when the exit codes stop adding up, each forged alone
+PASS  59. --check fails when the stored analysis is not what the counts give (REMOVES written over UNDERPOWERED) and when the stored interval is not the Wilson interval, each forged alone
+PASS  60. --check fails when the coverage line or the reading is edited, and when the schema is another
+PASS  61. --check fails on each of these taken on its own: an open stream, n against the rounds completed (9 written over 8), a harness that did not end more often than runs were unexpected
+PASS  62. --check fails when hung runs hold fewer children than runs (a hung entry with k 0: 1 child for 2 hung runs, the entries, byVerdict and byLabel agreeing), and when they hold more than a hung run can (a k of 30: 31 against 2 x 12)
+PASS  63. --check fails on each part of the per-run record taken on its own: an ended entry turned into unexpected (the counts), a k of 5 on a hung entry (the sum of k), the entries reversed (the rounds), a first position of 5 (firstPosition), both arms first in round 5 only (the positions of one round; the first positions agree with the entries)
+PASS  64. --check passes an honest artifact that holds 2 stuck runs, 1 error run and 3 unexpected runs (every count and the analysis re-derived from them): the three kinds are told apart by their different counts
+PASS  65. --check fails on an entry of a kind that is no count when it is the only thing wrong (both arms get one, the first positions agree): the length of the record is n
+PASS  66. --check fails when the per-run record is gone, whatever the counts say
+PASS  67. a run the time budget stops (1800 s, 700 s per clock reading) is between rounds with every arm equal, says STOPPED EARLY, and exits 3
+PASS  68. an arm whose preflight run is itself a clean run with a child read by its verdict is not failed: the arm runs (3 of 3 hung, the preflight kept out), and the run exits 0
+PASS  69. an arm whose preflight is not clean is PREFLIGHT-FAILED with its reasons, runs no round, and the run exits 3
+PASS  70. --check accepts the honest exit-3 artifact of a PREFLIGHT-FAILED arm (its count checks are for arms that ran), and re-derives its analysis, coverage and reading
+PASS  71. --check accepts the honest exit-3 artifact of a NOT-RUN arm
+PASS  72. a V8 that does not list the flag makes the flag arm NOT-RUN, never a run without the flag, and the run exits 3
+PASS  73. a run that fails leaves no artifact (an earlier file is deleted first), and the arms' cleanup still runs
+PASS  74. --rounds 0, --rounds abc, and a hang time not below the limit are refused by name before anything runs
+PASS  75. --budget-s 3300s, --budget-s abc, --budget-s 0 and --budget-s -5 are refused by name before anything runs (a budget the probe cannot read is no budget: a stop only by the job timeout, and no artifact)
+PASS  76. the defaults are the ones this header states: 100 rounds, a 10 s hang time (the harness's GRACE_MS), a limit above it, and a local default budget of 1800 s (the workflow passes its own) that also leaves room inside the workflow's 75 minute job for a last round of two runs at their limit and hang time
+PASS  77. no reading, in any of 12 combinations of flag default and hang count, states a cause or a mechanism
+PASS  78. the reading says k of N for each arm, the children and their labels, and the flag default as it is (ON, OFF as a control, not listed, not recorded)
+PASS  79. a default arm with no hung run prints its upper bound and does not claim a comparison; one that has some does not print it
+PASS  80. harness runs that were not clean are counted by kind in the reading for the arm that had them
+PASS  81. the flag arm's line carries its label and its p: "(UNDERPOWERED, Fisher p=1.40e-2 against default)"; a removal that does not survive the runs that were not clean also carries the adversarial p
+PASS  82. an arm with no child read by its verdict says "by label: none"; a default arm with no hung run and 10 harness runs that were not clean says that nothing is concluded about hanging
+PASS  83. the default arm is printed beside the logged counts, 8 of 92 and 8 of 46 since 2026-12-29 11:08Z, with the two p values, two-sided and not one rate: 8 of 100 against 8 of 92 is p=1.00, against 8 of 46 p=0.15
+PASS  84. the rounds in which a hung run fell are listed, with how many runs the arm had: "default: hung in rounds 2, 4 of 4"
+PASS  85. the list of hung rounds is capped at 20 with the rest counted: 25 hung runs of 25 give "rounds 1, 2, ... 20 and 5 more of 25"
+PASS  86. the key defines every label that appears in the analysis and no other, with alpha: REPRODUCED and UNDERPOWERED for 7 of 100 against 0; NOT-REPRODUCED and NO-COMPARISON for 0 against 0
+PASS  87. a default arm with no hung run against a flag arm that did hang is said to be compared the other way round, and does not say that no comparison is possible
+PASS  88. a run stopped early says so in the coverage line with its own numbers (2 of 10 rounds each) and in the reading
+PASS  89. the labels in the reading are ordered by count, then by name: b label 3, a label 1
+PASS  90. the coverage line says the child's grace is the harness's own: with a probe wait of 3000 ms and a grace of 10000 ms it prints 10000
+PASS  91. the coverage line says what ran and what did not: 2 of 2 arms, 100 of 100 rounds, 200 runs, 12 children, the flag on the child only, and NOT covered
+PASS  92. the real harness has the anchor exactly once, and does not name the flag anywhere
+PASS  93. the flag copy is the harness with one insertion: take the inserted text out and the original comes back, byte for byte
+PASS  94. an anchor that is missing, or occurs twice, is an error by name and builds no copy
+PASS  95. prepareArms writes the copy, names the two arms (default on the real file, the flag on the copy), hashes what was measured, and its cleanup removes the copy
+PASS  96. the real harness, as it is: one clean run (ended, or hung with its children counted), 12 children, 10 of 10 caught, and no process in it carried the flag
+PASS  97. the real harness with the flag copy: one clean run, and a process started with the flag AND --self-test was seen: the flag reached the children
+PASS  98. after the run the flag copy is gone from scripts/ and the real harness still does not name the flag
+PASS  99. the workflow places and commits the artifact only when its own check passed: the Place and Commit steps carry "if: steps.check.outcome == 'success'" and no other if, and the check step is the one with id check
+PASS  100. the workflow takes 3 to 1000 rounds, whole numbers of at most 4 digits, 100 by default (the default of this file), says so in the dispatch description, and refuses the rest before the probe runs
+PASS  101. the workflow runs the self-test first, the probe into the runner's temp directory (not into outbox/), then the check with this run's id, and commits the file this probe writes by default
+PASS  102. the workflow gives the probe, on its node command line, a budget in whole seconds that covers 1000 rounds at the measured 2.52 s a round (run 52891542294: 252 s for 100) with a quarter to spare, that fits the job's timeout with a last round of two harness runs at their limit and hang time (620 s) and 300 s for the steps around the probe (16 s measured), and changes neither the harness's limit nor its hang time nor the step's own timeout
+PASS  103. the workflow may write contents, is cut off after 75 minutes (the budget it gives the probe leaves room for that), and its Result step fails unless the probe exit code was 0 or 3
+
+OK: 103 of 103 rows passed

@@ -597,6 +597,7 @@ cc-session-2026-12-30-called-off-close-notes-grace.md
 cc-session-2026-12-30-efl-lower-mls-identity.md
 cc-session-2026-12-30-weekly-harness-baseline-removal.md
 cc-session-2026-12-31-live-source-probe.md
+cc-session-2026-12-31-nba-live-shots.md
 cc-session-analytics-cron-p1.md
 cc-session-analytics-cron-p2.md
 cc-session-analytics-cron-p3.md
@@ -1278,6 +1279,7 @@ relay-empty-catches-cluster4-2026-07-13.md
 relay-empty-catches-cluster5-2026-07-13.md
 rule89-scoped-tools-2026-07-13.md
 runner-hang-patterns-2026-12-30.md
+runner-harness-probe-1000-review-2026-12-31.md
 runner-harness-probe-review-2026-12-31.md
 security-incident-field-mcp-secret-2026-07-14.md
 seed-coverage-golf-count-20261029.md
