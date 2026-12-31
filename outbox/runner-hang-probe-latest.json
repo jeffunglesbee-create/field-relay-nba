@@ -1,0 +1,200 @@
+{
+ "schema": "field.runner-hang-probe.v1",
+ "started": "2026-12-31T00:02:41.671Z",
+ "finished": "2026-12-31T00:04:39.279Z",
+ "settings": {
+  "roundsRequested": 300,
+  "roundsCompleted": 300,
+  "firstPosition": {
+   "default": 100,
+   "no-concurrent-sparkplug": 100,
+   "exitCode": 100
+  },
+  "hangMs": 10000,
+  "limitMs": 60000,
+  "budgetS": 2000,
+  "source": "scripts/check-retired-model-ids.mjs",
+  "anchors": {
+   "hit": [
+    "if (line.includes(r.id)) hits.push(",
+    "if (false) hits.push("
+   ],
+   "exit": [
+    "process.exit(1) }",
+    "process.exitCode = 1; return }"
+   ]
+  },
+  "reportFlags": "the harness flags, one shared report directory"
+ },
+ "facts": {
+  "node": {
+   "version": "v24.24.0",
+   "v8": "13.6.233.17-node.66",
+   "execPath": "/usr/local/bin/node",
+   "onPath": "/usr/local/bin/node",
+   "glibc": "2.43",
+   "nodeOptions": null
+  },
+  "flags": {
+   "concurrent-sparkplug": {
+    "known": true,
+    "default": "on"
+   },
+   "sparkplug": {
+    "known": true,
+    "default": "on"
+   },
+   "jitless": {
+    "known": true,
+    "default": "off"
+   }
+  },
+  "cpu": {
+   "cpusSeen": 4,
+   "availableParallelism": 4,
+   "nproc": "4",
+   "model": "AMD EPYC 9V74 80-Core Processor",
+   "cgroupCpuMax": "unreadable: ENOENT",
+   "pressure": "some avg10=0.71 avg60=1.99 avg300=0.69 total=2388159\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+  },
+  "os": {
+   "platform": "linux",
+   "arch": "x64",
+   "release": "7.0.0-1024-azure",
+   "uname": "Linux runnervmee2he 7.0.0-1024-azure #25-Ubuntu SMP PREEMPT Wed Dec  2 14:21:04 UTC 2026 x86_64 GNU/Linux",
+   "osRelease": "Ubuntu 26.04.1 LTS",
+   "totalMemMB": 15983,
+   "loadavg": [
+    1.37,
+    0.44,
+    0.16
+   ]
+  },
+  "runner": {
+   "imageOS": "ubuntu26",
+   "imageVersion": "20261214.36.1",
+   "runnerName": "GitHub Actions 1000067085",
+   "runnerOS": "Linux",
+   "runnerArch": "X64",
+   "sha": "79f2d5754631f244ba1bfe21e1b0ae4920ad6b16",
+   "runId": "52866938944"
+  }
+ },
+ "arms": [
+  {
+   "name": "default",
+   "flags": [],
+   "status": "RAN",
+   "n": 300,
+   "verdictRead": 300,
+   "ended": 300,
+   "hung": 0,
+   "streamOpen": 0,
+   "stuck": 0,
+   "unexpected": 0,
+   "errors": 0,
+   "hungWilson95": [
+    0,
+    0.012643429997735661
+   ],
+   "exitAfterVerdictMs": {
+    "n": 300,
+    "p50": 5,
+    "p90": 6,
+    "p99": 6,
+    "max": 7
+   },
+   "hungThreads": [],
+   "unexpectedSamples": [],
+   "preflight": {
+    "how": "ended",
+    "verdictMs": 123,
+    "exitAfterVerdictMs": 7,
+    "stderrBytes": 582
+   }
+  },
+  {
+   "name": "no-concurrent-sparkplug",
+   "flags": [
+    "--no-concurrent-sparkplug"
+   ],
+   "status": "RAN",
+   "n": 300,
+   "verdictRead": 300,
+   "ended": 300,
+   "hung": 0,
+   "streamOpen": 0,
+   "stuck": 0,
+   "unexpected": 0,
+   "errors": 0,
+   "hungWilson95": [
+    0,
+    0.012643429997735661
+   ],
+   "exitAfterVerdictMs": {
+    "n": 300,
+    "p50": 5,
+    "p90": 6,
+    "p99": 6,
+    "max": 6
+   },
+   "hungThreads": [],
+   "unexpectedSamples": [],
+   "preflight": {
+    "how": "ended",
+    "verdictMs": 122,
+    "exitAfterVerdictMs": 6,
+    "stderrBytes": 582
+   }
+  },
+  {
+   "name": "exitCode",
+   "flags": [],
+   "status": "RAN",
+   "n": 300,
+   "verdictRead": 300,
+   "ended": 300,
+   "hung": 0,
+   "streamOpen": 0,
+   "stuck": 0,
+   "unexpected": 0,
+   "errors": 0,
+   "hungWilson95": [
+    0,
+    0.012643429997735661
+   ],
+   "exitAfterVerdictMs": {
+    "n": 300,
+    "p50": 6,
+    "p90": 7,
+    "p99": 8,
+    "max": 8
+   },
+   "hungThreads": [],
+   "unexpectedSamples": [],
+   "preflight": {
+    "how": "ended",
+    "verdictMs": 128,
+    "exitAfterVerdictMs": 6,
+    "stderrBytes": 582
+   }
+  }
+ ],
+ "analysis": {
+  "default": "NOT-REPRODUCED",
+  "arms": {
+   "no-concurrent-sparkplug": "NO-COMPARISON",
+   "exitCode": "NO-COMPARISON"
+  },
+  "fisherP": {},
+  "fisherPAdversarial": {}
+ },
+ "coverage": "COVERAGE: 3 of 3 arms ran, 300 of 300 rounds each (900 runs, 900 verdicts read, serial, order rotated every round) on ONE runner VM at ONE time; the child is ONE of the 12 retired-id harness children (a hit is never recorded), run alone, its two spawnSync grandchildren on default V8 flags in every arm; hung = FAIL lines printed and no exit 10000 ms later; NOT covered: the other 11 children, the score harness's 165, concurrency, other VMs, other hours, any cause.",
+ "reading": [
+  "default arm: hung 0 of 300 verdicts read (NOT-REPRODUCED)",
+  "no-concurrent-sparkplug: hung 0 of 300 (NO-COMPARISON)",
+  "exitCode: hung 0 of 300 (NO-COMPARISON)",
+  "--concurrent-sparkplug is ON by default on this node",
+  "the default arm did not hang in 300 runs on this VM: no comparison is possible; the 95% upper bound on its rate is 1.3%"
+ ]
+}
