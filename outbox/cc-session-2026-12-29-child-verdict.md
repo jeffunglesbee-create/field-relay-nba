@@ -226,3 +226,32 @@ The owner asked for patterns across the hangs sections 8 to 11 record, and after
 **Corrections to my own earlier statements.** (1) A draft header said the chance of 0 hung runs in 100 at 8.7 percent was 1.4e-4; it is 1.1e-4 (0.913^100), found by the review, never landed. (2) Section 13's decision sentence, "no hang would put it in the VM or the hour", is narrower than 0 of 100 can show: earlier steps of a job, a Node parent, one VM and one hour are all still unexcluded, and the probe's coverage line says so. (3) A draft header said "65 real runs" left no process behind; the review measured 51 and the headers say 51. (4) A draft log header said the earlier local run ran while other commands ran; the timestamps do not show it (it ended 00:37Z, the review started 01:02Z), so the header says the load was not recorded. (5) The review's driver verifier killed other processes by matching command-line text (including a mutant self-test of mine) and said so itself; that is the explanation for the one unverifiable finding (a baseline ending `signal SIGKILL`).
 
 **What it does not show.** A dispatch is one VM and one window of several minutes, with the harness run 200 times as a child of Node and not once as a child of bash after the earlier steps of a long job (`guards.yml`); the flag arm is the child's argv, not `NODE_OPTIONS`; a run the probe reads as hung says the harness printed the verdict of a child and the child did not end, and nothing about why. The result is section 15, written after the dispatch.
+
+## 15. The dispatch (Repo run `52891542294`, 2026-12-31 03:08Z, commit `6fc47871`, probe landed in `ea5fd5b1`): the real harness hung 1 of 100 on the runner, the flag arm 0 of 100
+
+**Done condition (Rule 87), met:** `node scripts/runner-harness-probe.mjs --check outbox/runner-harness-probe-latest.json --run-id 52891542294` prints `counts add up and the analysis re-derives (2 arms)` and exits 0; with `--run-id 1` it prints `1 defect(s)`. The artifact was committed by the workflow (`fe77e550`).
+
+**The run.** `workflow_dispatch`, `rounds` 100, created 03:08:19Z, completed 03:12:56Z (4 m 37 s; the probe step 4 m 12 s); every step green. The runner printed `OK: 101 of 101 rows passed` for the self-test and the probe exited 0 (every run of every round was clean: 200 of 200).
+
+**What the runner has** (the artifact's `facts`; one VM, one time): Node `v24.24.0` at `/usr/local/bin/node`, V8 `13.6.233.17-node.66`, glibc 2.43, `NODE_OPTIONS` unset; `--concurrent-sparkplug` ON by default; 4 cores; **INTEL(R) XEON(R) PLATINUM 8573C** (the first dispatch, section 13, ran on an AMD EPYC 9V74); kernel `7.0.0-1024-azure`, Ubuntu 26.04.1 LTS, 15,982 MB; load average at the start 0.98, 0.30, 0.10.
+
+**The counts, with denominators.**
+
+| arm | runs | clean | ended | hung | children read by their verdict | Wilson 95% of hung | run time p50 / max |
+|---|---|---|---|---|---|---|---|
+| default (the harness as it is) | 100 | 100 | 99 | **1** (round 92) | 1 of 1,200: `a hit is never recorded` (m3) | 0.2 to 5.4 percent | 1,180 ms / 14,230 ms |
+| `--no-concurrent-sparkplug` on the children's argv | 100 | 100 | 100 | 0 | 0 of 1,200 | 0.0 to 3.7 percent | 1,186 ms / 1,280 ms |
+
+0 unexpected, 0 stuck, 0 errors, 0 stream-open in both arms; every run exited 0; the arm that went first was 50 and 50 times. The one hung run is the one the artifact lists as `92 1 hung 1 14230`: second in its round, 1 child, 14,230 ms; the harness killed that child 13,108 ms after it started. Classification: default **REPRODUCED**; the flag arm **UNDERPOWERED** (Fisher p = 1.00 against default, and even 0 hung in the default arm would not have reached alpha 0.01). Against the harness's logged counts the probe prints this VM's default arm beside them: 1 of 100 against 8 of 92, Fisher p = 1.50e-2 (not below alpha 0.01), and against 8 of 46 since 2026-12-29 11:08Z, p = 4.21e-4.
+
+**What it shows**
+- **The hang happens on a runner in the real harness, at the same child.** One run in 100 had its m3 child (`a hit is never recorded`) print its verdict and not end, on Node 24.24.0 with `--concurrent-sparkplug` on: the same child, version and flag as the local reproductions (section 12) and the harness's logged 8 of 92.
+- **It happened at a lower rate than the logged one on this VM**: 1 of 100 (0.2 to 5.4 percent). Against the later logged count (8 of 46) the difference is significant (p = 4.2e-4); against 8 of 92 it is not at alpha 0.01 (p = 0.015). The logged record is not one rate, so this is the rate of one VM and one window of about 4 minutes.
+- **Section 13's isolated m3 and this harness differ in two things at once.** The isolated child did not hang in 900 runs on an AMD VM; the harness hung 1 of 100 on an Intel VM. If the per-child rate were 1 percent in both, 0 of 900 would have probability 1.2e-4, but the CPU model changed between the two dispatches, so the harness's own conditions and the VM class are not separated by these two runs.
+- **Nothing about the flag.** 0 of 100 against 1 of 100 is no evidence either way.
+
+**What it does not show.** Any cause. That `--no-concurrent-sparkplug` removes the hang on a runner (and `NODE_OPTIONS` was never tried, because Node refuses it). The rate of the hang inside `guards.yml` (earlier steps of a long job, a bash parent, 165 more children in the score harness: not covered). Other VMs and hours. The source of the difference between 1 percent here and 17 percent (8 of 46) in the logged steps.
+
+**Power of a follow-up, stated before anyone asks for one** (exact binomial, Fisher 8 of N against 0 of N is the smallest count that reaches p < 0.01): at 1 percent per run, 300 rounds reach it with probability 0.011, 600 rounds 0.255, 1,000 rounds 0.781; at 2 percent, 0.255, 0.913, 0.999. The workflow accepts at most 300 rounds and has a 45-minute timeout; 100 rounds took 4 m 12 s, so 1,000 rounds is about 42 minutes and needs both limits raised (a change to `.github/workflows/runner-harness-probe.yml` and to the probe's `--rounds` bound, with their rows and mutants).
+
+**Decision for the owner (nothing is built before an answer):** raise the probe's round limit and the workflow's timeout and dispatch 1,000 rounds per arm (about 42 minutes of runner time, 78 percent to show a removal if the rate is 1 percent), or leave the hang as it is: a hung child that printed its verdict is already read by it (section 9's decision stands), and the other kill-at-limit scripts stay as they are until one of them hangs.

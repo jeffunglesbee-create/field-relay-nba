@@ -2,7 +2,7 @@
 
 ## SESSION CLOSE-OUT — 2026-12-31 (owner: "Yes" to the real retired-id harness run about 100 times on a runner, in two arms) — the harness probe, built
 
-**HEAD:** `174ee4df` → the commit carrying this entry · **Branch:** main
+**HEAD:** `174ee4df` → `ea5fd5b1` (the probe), `9e6d8e90` (merge), `fe77e550` (artifact) and the commit carrying this result · **Branch:** main
 
 **Session doc:** outbox/cc-session-2026-12-29-child-verdict.md
 
@@ -10,7 +10,9 @@
 - **Deviation from the owner's wording:** `NODE_OPTIONS=--no-concurrent-sparkplug` is refused by Node 22.24.0 and 24.24.0 (exit 9), so the flag arm carries the flag on the harness's child argv (a git-ignored one-anchor copy of the harness).
 - **Checked here:** self-test 101 of 101 (Node 22 and 24); 167 of 167 mutants caught (13 of them mutate the workflow's text); workflow gates and doc guards pass; local 100-round Node 24 run: default 1 of 100 hung, flag arm 0 of 100, `UNDERPOWERED` (an earlier build: 7 of 100 against 0 of 100). Adversarial review `wf_54a726ed-115`: 27 findings, 20 confirmed, 6 partly, 0 refuted, 1 unverifiable; folded in or reasoned in `outbox/runner-harness-probe-review-2026-12-31.md`.
 - **Power:** 100 rounds read a removal only if the default arm hangs at least 8 times (0.65 chance at 8.7 percent per run, 0.997 at the logged 17 percent since 2026-12-29 11:08Z).
-- **Open:** the dispatch result (session doc section 15). The other kill-at-limit scripts stay as they are ("Wait for a hang"); the self-tests and harnesses are not wired into `guards.yml`.
+- **Dispatched** (run `52891542294`, 2026-12-31 03:08Z, 4 m 37 s, probe landed in `ea5fd5b1`, artifact `fe77e550`): Node v24.24.0, `--concurrent-sparkplug` ON, 4 cores, Intel Xeon Platinum 8573C (the first dispatch ran on an AMD EPYC 9V74). Default arm hung **1 of 100** (round 92, the m3 child `a hit is never recorded`), `--no-concurrent-sparkplug` arm 0 of 100: default REPRODUCED, flag arm UNDERPOWERED (Fisher p = 1.00). Against the logged counts: 8 of 92 p = 0.015, 8 of 46 p = 4.2e-4. It shows the hang happens on a runner in the real harness at a lower rate than the logged later one; it does not show a cause or that the flag removes it.
+- **Waiting on the owner:** a 1,000-round dispatch (needs the 300-round limit and the 45-minute timeout raised; about 42 minutes of runner, 78 percent to show a removal at 1 percent per run), or leave it (session doc section 15, last paragraph).
+- **Open:** the other kill-at-limit scripts stay as they are ("Wait for a hang"); the self-tests and harnesses are not wired into `guards.yml`.
 
 ## SESSION CLOSE-OUT — 2026-12-31 (owner: "Prioritize non-espn sources but prioritize live above everything if possible. Use gh runner if/when needed.") — what the non-ESPN sources serve during live play
 
