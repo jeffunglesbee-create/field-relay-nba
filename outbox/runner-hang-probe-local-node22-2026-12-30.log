@@ -1,0 +1,81 @@
+FACTS {
+ "node": {
+  "version": "v22.24.0",
+  "v8": "12.4.254.21-node.57",
+  "execPath": "/opt/node22/bin/node",
+  "onPath": "/opt/node22/bin/node",
+  "glibc": "2.39",
+  "nodeOptions": "--use-openssl-ca --max-old-space-size=8192"
+ },
+ "flags": {
+  "concurrent-sparkplug": {
+   "known": true,
+   "default": "off"
+  },
+  "sparkplug": {
+   "known": true,
+   "default": "on"
+  },
+  "jitless": {
+   "known": true,
+   "default": "off"
+  }
+ },
+ "cpu": {
+  "cpusSeen": 4,
+  "availableParallelism": 4,
+  "nproc": "4",
+  "model": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cgroupCpuMax": "unreadable: ENOENT",
+  "pressure": "some avg10=0.00 avg60=0.00 avg300=0.05 total=1097791105\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+ },
+ "os": {
+  "platform": "linux",
+  "arch": "x64",
+  "release": "6.18.44-fc-v5796",
+  "uname": "Linux vm 6.18.44-fc-v5796 #1 SMP PREEMPT_DYNAMIC @0 x86_64 x86_64 x86_64 GNU/Linux",
+  "osRelease": "Ubuntu 24.04.5 LTS",
+  "totalMemMB": 16087,
+  "loadavg": [
+   0.3,
+   0.44,
+   0.67
+  ]
+ },
+ "runner": {
+  "imageOS": null,
+  "imageVersion": null,
+  "runnerName": null,
+  "runnerOS": null,
+  "runnerArch": null,
+  "sha": null,
+  "runId": null
+ }
+}
+preflight default: ended with its FAIL lines 4 ms after printing them (not counted)
+preflight no-concurrent-sparkplug: ended with its FAIL lines 3 ms after printing them (not counted)
+preflight exitCode: ended with its FAIL lines 5 ms after printing them (not counted)
+round 25: default hung 0, no-concurrent-sparkplug hung 0, exitCode hung 0
+round 50: default hung 0, no-concurrent-sparkplug hung 0, exitCode hung 0
+round 75: default hung 0, no-concurrent-sparkplug hung 0, exitCode hung 0
+round 100: default hung 0, no-concurrent-sparkplug hung 0, exitCode hung 0
+round 125: default hung 0, no-concurrent-sparkplug hung 0, exitCode hung 0
+round 150: default hung 0, no-concurrent-sparkplug hung 0, exitCode hung 0
+round 175: default hung 0, no-concurrent-sparkplug hung 0, exitCode hung 0
+round 200: default hung 0, no-concurrent-sparkplug hung 0, exitCode hung 0
+
+arm                           n  verdict  ended  hung  stream  other  hung of verdicts read (Wilson 95%)                  reading
+default                     200      200    200     0       0      0  0 of 200 = 0.0% (0.0 to 1.9)            NOT-REPRODUCED
+no-concurrent-sparkplug     200      200    200     0       0      0  0 of 200 = 0.0% (0.0 to 1.9)            NO-COMPARISON
+exitCode                    200      200    200     0       0      0  0 of 200 = 0.0% (0.0 to 1.9)            NO-COMPARISON
+READING default arm: hung 0 of 200 verdicts read (NOT-REPRODUCED)
+READING no-concurrent-sparkplug: hung 0 of 200 (NO-COMPARISON)
+READING exitCode: hung 0 of 200 (NO-COMPARISON)
+READING --concurrent-sparkplug is OFF by default on this node: the no-concurrent-sparkplug arm is the same command as default (a control, two samples of one command)
+READING the default arm did not hang in 200 runs on this VM: no comparison is possible; the 95% upper bound on its rate is 1.9%
+COVERAGE: 3 of 3 arms ran, 200 of 200 rounds each (600 runs, 600 verdicts read, serial, order rotated every round) on ONE runner VM at ONE time; the child is ONE of the 12 retired-id harness children (a hit is never recorded), run alone, its two spawnSync grandchildren on default V8 flags in every arm; hung = FAIL lines printed and no exit 10000 ms later; NOT covered: the other 11 children, the score harness's 165, concurrency, other VMs, other hours, any cause.
+wrote ../e2e/probe22.json
+
+real	1m10.081s
+user	0m55.260s
+sys	0m20.008s

@@ -1,0 +1,112 @@
+PASS  1. Fisher: 0 of 300 against 11 of 300 is 8.896e-4
+PASS  2. Fisher: 0 of 300 against 20 of 300 is 1.375e-6
+PASS  3. Fisher: 0 of 300 against 6 of 300 is 0.03047, and the order of the arms does not matter
+PASS  4. Fisher: equal arms give 1, and 3 of 300 against none is 0.2487 (not significant)
+PASS  5. Wilson: 0 of 300 is [0, 0.01264] and 11 of 300 is [0.0206, 0.0645]
+PASS  6. the arm order rotates: ABC, BCA, CAB, then ABC again
+PASS  7. over 300 rounds every arm is first 100 times and last 100 times
+PASS  8. the flag default is read from --v8-options text: on, off, and not listed
+PASS  9. ...and the longer flag --concurrent-sparkplug-max-threads is not read as the flag
+PASS  10. 25 of 300 against 0 and 0: REPRODUCED, both REMOVE
+PASS  11. 25 against 24: NO-DETECTED-DIFFERENCE; 25 against 3: LOWERS, not REMOVES
+PASS  12. 25 against 60: HIGHER
+PASS  13. a default arm that never hung is NOT-REPRODUCED and nothing is compared
+PASS  14. a default arm that hung 7 times cannot reach p<0.01 even against none (p=0.0151): UNDERPOWERED; 8 times can (p=0.0075): REMOVES
+PASS  15. an arm that hung MORE than a default that hung 7 times is HIGHER with its p stored (1.2e-4), not UNDERPOWERED
+PASS  16. an arm that hangs where the default never did is HIGHER with its p (1.4e-6), not NO-COMPARISON; one hang against none is NO-DETECTED-DIFFERENCE; none against none is NO-COMPARISON
+PASS  17. p is stored for every arm that was compared, UNDERPOWERED and NO-DETECTED-DIFFERENCE included
+PASS  18. a default arm that did not hang but lost 30 of 300 runs is INCONCLUSIVE, never NOT-REPRODUCED
+PASS  19. a removal that does not survive counting the 30 runs that never printed a verdict as hangs is INCONCLUSIVE, with the p that does (0.18)
+PASS  20. ...and one that survives it stays REMOVES, with the adversarial p stored (40 against 5 of 300)
+PASS  21. a HIGHER that does not survive counting the default arm's 20 lost runs as hangs is INCONCLUSIVE (35 against 30 of 300)
+PASS  22. a REMOVES that flips direction when the 30 lost runs of the arm are counted as hangs (10 against 30 of 300, p=0.0012) is INCONCLUSIVE even though that p is below alpha
+PASS  23. with --concurrent-sparkplug OFF by default the flag arm is a CONTROL (the same command as default) with its p stored, the exitCode arm is still compared, and with it ON the flag arm REMOVES
+PASS  24. the reading says how many runs never printed a verdict, by kind, for the arm that lost them
+PASS  25. a rate is printed as k of N, and an arm that read no verdict prints "no verdict read", not 0.0%
+PASS  26. an arm that did not run is INVALID, never "no hang"
+PASS  27. an arm that read only 200 of 300 verdicts is INVALID, 280 is DEGRADED, 300 is OK
+PASS  28. the exit code is 0 only when every arm read every verdict
+PASS  29. ...and only when every round that was asked for ran: a run the time budget stopped early is 3, with every arm complete
+PASS  30. the denominator of a rate is the verdicts read, not the rounds
+PASS  31. the test compares the verdicts read, not the rounds: 28 of 280 against 0 of 300 uses 280
+PASS  32. no reading, in any of 12 combinations of flag default and hang count, states a cause, a mechanism or "the local reproduction"
+PASS  33. the reading states the flag default as it is: not recorded, not listed, ON, or OFF with the flag arm a control once the default arm hung (and says ON only when it is)
+PASS  34. a default arm that did not hang prints its upper bound, and one that hung does not claim a comparison it cannot make
+PASS  35. the two anchors occur exactly once in scripts/check-retired-model-ids.mjs
+PASS  36. m3 carries the one change and m3x carries that and the exit change
+PASS  37. an anchor that is missing, or repeated, is an error by name (no variant is built from it)
+PASS  38. a child that prints FAIL and exits 1 is ended, with the time it took
+PASS  39. a child that prints FAIL and does not exit is HUNG, killed, with its threads recorded
+PASS  40. ...and it was killed: its pid is gone
+PASS  41. a child that prints nothing and does not exit is stuck-before-verdict, never hung, and is killed
+PASS  42. a child that exits 0 with "ok" is unexpected: a green verdict is not a red child
+PASS  43. a child that prints FAIL and exits with another code (2) is unexpected, not ended
+PASS  44. a V8 flag the node refuses (exit 9) is unexpected, with its message kept, not "did not hang"
+PASS  45. a process that exited while a descendant held its stream open is stream-open, not hung and not ended
+PASS  46. a command that cannot be started is error
+PASS  47. a child stuck inside a grandchild of a grandchild is stuck-before-verdict; both levels are listed with their names and states, and are killed with it
+PASS  48. ...and the arm's record keeps the grandchild and the threads, and a hung child lists its (no) descendants
+PASS  49. an unexpected child keeps the end of its stderr as well as the start: the fatal message that comes after the FAIL lines is in the record
+PASS  50. a verdict printed before the limit by a child that is still alive after it is HUNG, not stuck-before-verdict: the limit stops counting when the verdict is seen
+PASS  51. the doubles add up in an arm: 8 records, every one counted once
+PASS  52. the real default arm prints its FAIL lines (582 bytes, nothing on stdout) and ends with code 1 (or hangs, which is what the probe counts)
+PASS  53. the real exitCode arm prints the same 582 bytes of FAIL lines, nothing on stdout (it did not run on to the "ok" line), and ends with code 1 (or hangs, which is what the probe counts)
+PASS  54. the mutant is the harness's own: its list holds the same anchor and replacement under the name "a hit is never recorded"
+PASS  55. the argv is the harness's own: the same three report flags in the same order, then the file and --self-test
+PASS  56. probe(): three arms, three rounds, 9 runs, each arm first once, exit 0, and the artifact is its own proof
+PASS  57. probe(): a V8 that does not list the flag leaves that arm NOT-RUN (INVALID in the analysis, exit 3), and the other two arms still run
+PASS  58. probe(): a flag the node refuses fails its preflight, with the exit code and message kept, and is not read as "did not hang" (exit 3)
+PASS  59. probe(): a spent time budget stops between rounds and says so (0 of 3 rounds, every arm 0, exit 3)
+PASS  60. probe(): a default arm that hangs in its preflight is still measured: RAN, 2 of 2 hung (the preflight not counted, and recorded), REPRODUCED, exit 0
+PASS  61. probe(): the artifact is classified with its own facts (the flag arm is a CONTROL when the node has the flag OFF by default), and --check re-derives it
+PASS  62. probe(): an arm that prints nothing in its preflight fails it (stuck-before-verdict), so silence is not read as "no hang" (exit 3)
+PASS  63. probe(): a run the time budget stops early (2 of 5 rounds, every arm complete) exits 3 and says STOPPED EARLY
+PASS  64. probe(): --hang-ms at or above --limit-ms, and --rounds below 1, are refused by name before anything runs
+PASS  65. probe(): an artifact left by an earlier run is deleted before anything can fail, so a run that crashes leaves none
+PASS  66. the facts record NODE_OPTIONS (null when unset)
+PASS  67. the coverage line names the denominators (runs and verdicts read), the grandchildren, and what is not covered
+PASS  68. the reading says what was counted: default hung 25 of 300, and the flag default on this node
+PASS  69. --check passes an artifact whose counts add up, and fails one whose hung count was changed after the analysis
+PASS  70. --check fails a count that no longer adds up (ended changed, the analysis untouched)
+PASS  71. --check fails an analysis that its own counts do not give (the counts untouched)
+PASS  72. --check fails a coverage line that its own counts do not give
+PASS  73. --check fails a reading that its own counts do not give, and an interval that is not the Wilson interval of its counts
+PASS  74. --check with --run-id passes the run that wrote the artifact and fails any other run
+PASS  75. armDefs: default, no-concurrent-sparkplug, exitCode in that order; default runs F3 with no flag; the flag arm adds only the flag; exitCode runs F3X with no flag
+PASS  76. writeArms: the default arm file holds m3, the exitCode arm file holds m3x, and they differ
+PASS  77. probe(): the artifact names the arms in order with their flags, and the rounds requested
+PASS  78. probe(): over 4 rounds the first-position counts are A 2, B 1, C 1 and every arm ran 4 times
+PASS  79. probe(): an arm that failed its preflight is not in the rotation
+PASS  80. probe(): every arm failing its preflight writes an artifact (0 rounds, default INVALID) and exits 3, it does not throw
+PASS  81. probe(): children that print FAIL and do not exit are HUNG after hangMs (not stuck after limitMs), killed, with threads: 2 of 2, in under 4 s
+PASS  82. exitAfterVerdictMs runs from the FAIL line to the exit (about 150 ms here), verdictMs from the start to the FAIL line (250 ms or more)
+PASS  83. ...and a descendant that holds the stream open for 1 s after the exit does not lengthen it: ended, exit within 300 ms, ms 900 or more
+PASS  84. a child killed by a signal after its FAIL lines is unexpected with code null and signal SIGKILL
+PASS  85. stderrHead is all of a short stderr (301 characters here, kept whole), and the code (3) is kept
+PASS  86. a child that printed no FAIL line and did not end keeps what it printed: stuck-before-verdict, stderrHead "warning: x"
+PASS  87. summarise keeps how, code, signal and stderr head of the first 3 unexpected, stuck and error records
+PASS  88. a FAIL line after other stderr lines counts; "xFAIL x" and "FAILED: y" are not FAIL lines
+PASS  89. runOne leaves no timer behind: a child that ended (its 30 s hang timer), one that ended with no verdict (its 60 s limit timer), one that hung
+PASS  90. the thread snapshot is taken before the kill: a thread is asleep (S), none is Z, and wchan is not comm
+PASS  91. summarise: latency quantiles are read from the sorted ended records only (n 7, p50 40, p90 70, p99 70, max 70; a stream-open record adds none)
+PASS  92. summarise: hungThreads keeps the threads and the verdict time of at most the first 5 hung records
+PASS  93. summarise: the interval is over the hung count (1 of 4), not the ended count
+PASS  94. validity: 270 of 300 is DEGRADED (the 90 percent boundary), 269 of 300 is INVALID
+PASS  95. a default arm that did not run is INVALID and nothing is compared (never NOT-REPRODUCED)
+PASS  96. one hang in the default arm is REPRODUCED (and UNDERPOWERED against none); an arm with 1 hang LOWERS, it does not REMOVE
+PASS  97. ALPHA is 0.01: 16 against 4 (p=0.0105) is NO-DETECTED-DIFFERENCE, 18 against 5 (p=0.0092) is LOWERS
+PASS  98. Wilson to 4 digits: 0 of 300 is [0, 0.012643], 11 of 300 is [0.020595, 0.064454] (z = 1.96 exactly)
+PASS  99. the coverage line: 2 of 3 arms ran, 250 of 300 rounds each (500 runs), no exit 10000 ms later
+PASS  100. the reading of a default arm that never hung gives the 95 percent UPPER bound (1.3%) and no sentence saying that it hung
+PASS  101. closure: a table listed child-last (30 under 20 under 10 under 1) still gives all three descendants of 1, and none of a process outside the tree
+PASS  102. the reading says how many runs never printed a verdict for the DEFAULT arm too (30 of 300, stuck 30)
+PASS  103. --check fails n != roundsCompleted (coverage and reading re-derived, so only that check sees it)
+PASS  104. ...even when the coverage and the reading were rewritten to agree with the forged analysis: only the analysis re-derive sees it
+PASS  105. --check fails n != verdictRead + stuck + unexpected + errors (stuck raised by one, verdictRead untouched)
+PASS  106. --check fails a schema that is not this probe's
+PASS  107. --check passes the honest partial artifacts of this run (a NOT-RUN arm, a PREFLIGHT-FAILED arm)
+PASS  108. gather(): node version, V8 version and core counts are the process's own, and the cgroup file is read
+PASS  109. main: --check exits 0 on an artifact that re-derives and 1 on one that does not; the probe exits 3 when the budget is spent before round 1
+PASS  110. defaults: --hang-ms is the harness's GRACE_MS, --rounds 300 (as the workflow's input), --limit-ms 60000, --budget-s 2000 (inside three quarters of the job's timeout), --out the file the workflow places
+
+OK: 110 of 110 rows passed

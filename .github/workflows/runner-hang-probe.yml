@@ -1,0 +1,117 @@
+name: Runner hang probe
+
+# outbox/cc-session-2026-12-29-child-verdict.md sections 12 and 13. Owner, 2026-12-30: "Yes", to "Should I add one dispatch-only workflow that prints the runner's Node, V8,
+# core count and kernel, then runs m3 300 times in each of three arms (default, `--no-concurrent-sparkplug`, `process.exitCode`)?"
+#
+# Does the retired-id harness's hanging child (the mutant 'a hit is never recorded') hang on a runner, and which of two changes removes the hang? Locally it hangs on
+# Node 24.24.0 (46 of 3,200 runs) and not on 22.24.0 (0 of about 2,300), inside process.exit(1), with a concurrent Sparkplug compile in flight, and it is gone with
+# --no-concurrent-sparkplug and with process.exitCode. No log of the 92 guards and deploy runs read on 2026-12-30 prints the runner's Node, V8, core count or kernel,
+# and neither guards.yml nor deploy.yml pins Node.
+#
+# This job pins nothing either: it has the same runs-on label as guards.yml and deploy.yml and no step here changes which `node` is called, so facts.runner.imageVersion
+# in the artifact can be compared with the 'Set up job' image version of a guards run. It prints the facts, runs the probe's own self-test on this runner's node, runs
+# three arms in rotated order (default, --no-concurrent-sparkplug, process.exitCode) ROUNDS times each, and commits outbox/runner-hang-probe-latest.json.
+#
+# THE ARTIFACT IS THIS RUN'S OR NONE. The probe writes to the runner's temp directory, a fresh VM holds no earlier file, --check must pass with this run's id, and only
+# then is the file copied into outbox/ and committed. A run that fails (a red self-test, a crash, a failed check) commits nothing and never shows an earlier run's numbers.
+# Exit 0 and 3 of the probe are both honest answers (3: an arm did not read every verdict, or the 2000 s time budget stopped the run early); anything else fails.
+#
+# One VM, one moment, one of the twelve children, run alone: the artifact's own COVERAGE line says so. A zero in the default arm says only that this child did not hang
+# here in this many runs. POWER: at 300 rounds a removal can reach p < 0.01 only if the default arm hangs at least 8 times (a rate of about 2.7 percent); at a lower
+# rate the answer is UNDERPOWERED or NOT-REPRODUCED and the next step is rounds=1000. Dispatch it again for another VM; the file is overwritten and each run is its own commit.
+
+on:
+  workflow_dispatch:
+    inputs:
+      rounds:
+        description: 'Rounds per arm, 3 to 3000 (3 arms, serial, order rotated each round; about 0.2 to 0.5 s per run plus 10 s per hung child)'
+        required: false
+        default: '300'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: runner-hang-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      # The `node` the guards steps call. Printed before anything can fail, so the facts survive a crash of the probe.
+      - name: What the runner has
+        run: |
+          set +e
+          echo "node on PATH: $(command -v node)"
+          which -a node
+          node -p "process.version + ' v8 ' + process.versions.v8 + ' ' + process.execPath"
+          node --v8-options | grep -A1 -- '--concurrent-sparkplug ('
+          echo "nproc: $(nproc)"
+          uname -a
+          cat /sys/fs/cgroup/cpu.max
+          lscpu | grep -E '^(Model name|CPU\(s\)|Thread|Core|Socket)'
+          cat /proc/pressure/cpu
+          echo "ImageOS=$ImageOS ImageVersion=$ImageVersion NODE_OPTIONS=$NODE_OPTIONS"
+          exit 0
+
+      # The instrument first: its doubles, its statistics, its classification and the two real arms once each, on this runner's node. A child that hangs there is counted, not failed.
+      - name: The probe can still fail
+        run: node scripts/runner-hang-probe.mjs --self-test
+
+      - name: Probe
+        id: run
+        env:
+          ROUNDS: ${{ inputs.rounds }}
+        run: |
+          case "$ROUNDS" in ''|*[!0-9]*) echo "rounds must be a whole number, got '$ROUNDS'"; exit 1;; esac
+          if [ "$ROUNDS" -lt 3 ] || [ "$ROUNDS" -gt 3000 ]; then echo "rounds must be 3 to 3000, got $ROUNDS"; exit 1; fi
+          set +e
+          node scripts/runner-hang-probe.mjs --rounds "$ROUNDS" --out "$RUNNER_TEMP/runner-hang-probe.json"
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      # Fails when the probe wrote no file (a crash), when the counts do not add up, when the analysis, interval, coverage line or reading are not what the counts give,
+      # and when the file was written by another run.
+      - name: The stored counts re-derive the stored analysis
+        id: check
+        run: node scripts/runner-hang-probe.mjs --check "$RUNNER_TEMP/runner-hang-probe.json" --run-id "$GITHUB_RUN_ID"
+
+      - name: Summary
+        if: always()
+        run: |
+          node -e "
+            const f = process.env.RUNNER_TEMP + '/runner-hang-probe.json';
+            const fs = require('fs');
+            let out;
+            if (!fs.existsSync(f)) out = ['## Runner hang probe', '', 'no artifact: the probe did not finish on this run'];
+            else {
+              const a = JSON.parse(fs.readFileSync(f, 'utf8'));
+              out = ['## Runner hang probe', '', 'run ' + a.facts.runner.runId + ', started ' + a.started, '', a.facts.node.version + ' (v8 ' + a.facts.node.v8 + ') ' + a.facts.node.execPath + ', ' + a.facts.cpu.nproc + ' cpus', '', ...a.reading.map((l) => '- ' + l), '', a.coverage];
+            }
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, out.join('\n') + '\n');
+            console.log(out.join('\n'));
+          "
+
+      # Only an artifact that passed its own check is placed in outbox/ and committed. A run whose check failed commits nothing: the log holds its counts.
+      - name: Place the artifact
+        if: steps.check.outcome == 'success'
+        run: cp "$RUNNER_TEMP/runner-hang-probe.json" outbox/runner-hang-probe-latest.json
+
+      - name: Commit the artifact
+        if: steps.check.outcome == 'success'
+        run: |
+          PROBE_AUTHOR_NAME="FIELD CI" \
+          PROBE_AUTHOR_EMAIL="claude@field.dev" \
+          PROBE_PATHS='outbox/runner-hang-probe-latest.json' \
+          bash scripts/probe-commit-retry.sh "chore: runner hang probe artifact"
+
+      - name: Result
+        if: always()
+        run: |
+          code="${{ steps.run.outputs.code }}"
+          echo "probe exit code: '$code'  (0 every arm read every verdict of every round, 3 an honest partial answer, empty: the probe step did not finish)"
+          [ "$code" = "0" ] || [ "$code" = "3" ]
