@@ -2,14 +2,15 @@
 
 ## SESSION CLOSE-OUT — 2026-12-31 (owner: "Start step 1 of the player plan if step 0 is done") — the read-only probe that asks the provider what player numbers it holds
 
-**HEAD:** `81d51880` → the commit carrying this entry · **Branch:** main
+**HEAD:** `2ab9dfe4` → the commit carrying this entry · **Branch:** main
 
 **Session doc:** outbox/cc-session-2026-12-31-player-plan-step-1.md
 
 - **Built:** `scripts/bsd-player-numbers-probe.mjs` and `.github/workflows/bsd-player-numbers-probe.yml` (dispatch only, reads only). Step 1 of field-laboratory `docs/GIO-PLAYER-INTELLIGENCE-PLAN-2026-12-31.md`: for each of the 11 competitions the relay has a provider id for, one settled match of this season and one of a year before, their player numbers added up against the team totals, the same club's player ids across the two seasons and the names those ids carry, both team sheets, the league list, the coverage list and every response header name. About 104 requests, 116 at most, 250 ms apart; a refusal stops the run.
 - **Committed by a run:** counts, per-side sums, key names, event ids and club names. No player row, no player id and no player's number (the provider's terms on storing and showing them are the owner's to read before step 3 of the plan).
-- **Checked:** self-test 85 of 85 rows; 65 of 65 on-purpose breaks turned it red (0 not caught, 0 harness errors); the workflow gate's four checks and six more guards exit 0 locally. Eight defects were found and fixed before any provider request; the session doc lists them.
-- **Not shown at this commit:** anything about the provider. The first real request is the runner's. The run and its reading are the next task of the same session and are recorded in the same session doc.
+- **Checked:** self-test 86 of 86 rows; 67 of 67 on-purpose breaks turned it red (0 not caught, 0 harness errors); the workflow gate's four checks and six more guards exit 0 locally. Eight defects were found and fixed before any provider request, and a ninth (a label, no number) by the run; the session doc lists them.
+- **Run `53050997328` (22:49Z, success), evidence `outbox/bsd-player-numbers-20261231T224927Z.json` and `.txt`:** 104 calls of 116, 103 answered 200 and the negative control 404; 11 of 11 competitions read in both seasons, one match a season. Last season has player numbers in all 11 (39 to 46 rows, every row with an id). Shots, shots on target and fouls add up to the team totals in 22 of 22 matches. A 0 that means "not recorded" was found three times by that comparison: offsides last season in 10 competitions, MLS yellow cards last season, one EPL red card last season. EFL Cup xG is not usable (`has_xg` false on every listed match). The same club's matches a year apart share 8 to 13 player ids in each competition; 90 shared ids have a name in both seasons, 0 of them a different one. No rate-limit header on any answer. Last season's team sheets have no player ids in 9 of 11. `/api/v2/players/<id>/` exists. Friendlies are leagues of their own (31 and 79); `stage` gave two matches ESPN files under `mls-cup` the league's ordinary label.
+- **Not shown:** anything about a whole season (22 matches read); that the key has no limit (none announced, none met); preseason (not in the windows read); the provider's terms on storing and showing its player numbers, which are the owner's to read before step 3.
 - **Unchanged:** every route, binding, cron and stored row. Steps 2 to 9 of the plan stay held.
 
 ## SESSION CLOSE-OUT — 2026-12-31 (owner: "Yes, add the flag to the score harness") — the flag on the score harness's children, the counter's second reading, and the review that found a defect in it
