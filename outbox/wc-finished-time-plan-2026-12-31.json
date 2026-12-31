@@ -1,0 +1,1982 @@
+[
+ {
+  "id": "FIFA World Cup 2026_2026-06-11_mexico_southafrica",
+  "espn_event_id": "760415",
+  "date": "2026-06-11",
+  "home": "Mexico",
+  "away": "South Africa",
+  "home_score": 2,
+  "away_score": 0,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Mexico",
+   "away": "South Africa",
+   "home_score": 2,
+   "away_score": 0,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-11T19:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-11_southkorea_czechia",
+  "espn_event_id": "760414",
+  "date": "2026-06-11",
+  "home": "South Korea",
+  "away": "Czechia",
+  "home_score": 2,
+  "away_score": 1,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "South Korea",
+   "away": "Czechia",
+   "home_score": 2,
+   "away_score": 1,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-12T02:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-12_canada_bosniaherzegovina",
+  "espn_event_id": "760416",
+  "date": "2026-06-12",
+  "home": "Canada",
+  "away": "Bosnia-Herzegovina",
+  "home_score": 1,
+  "away_score": 1,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Canada",
+   "away": "Bosnia-Herzegovina",
+   "home_score": 1,
+   "away_score": 1,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-12T19:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-12_unitedstates_paraguay",
+  "espn_event_id": "760417",
+  "date": "2026-06-12",
+  "home": "United States",
+  "away": "Paraguay",
+  "home_score": 4,
+  "away_score": 1,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "United States",
+   "away": "Paraguay",
+   "home_score": 4,
+   "away_score": 1,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-13T01:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-13_brazil_morocco",
+  "espn_event_id": "760419",
+  "date": "2026-06-13",
+  "home": "Brazil",
+  "away": "Morocco",
+  "home_score": 1,
+  "away_score": 1,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Brazil",
+   "away": "Morocco",
+   "home_score": 1,
+   "away_score": 1,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-13T22:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-13_haiti_scotland",
+  "espn_event_id": "760418",
+  "date": "2026-06-13",
+  "home": "Haiti",
+  "away": "Scotland",
+  "home_score": 0,
+  "away_score": 1,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Haiti",
+   "away": "Scotland",
+   "home_score": 0,
+   "away_score": 1,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-14T01:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-13_qatar_switzerland",
+  "espn_event_id": "760420",
+  "date": "2026-06-13",
+  "home": "Qatar",
+  "away": "Switzerland",
+  "home_score": 1,
+  "away_score": 1,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Qatar",
+   "away": "Switzerland",
+   "home_score": 1,
+   "away_score": 1,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-13T19:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-14_australia_trkiye",
+  "espn_event_id": "760421",
+  "date": "2026-06-14",
+  "home": "Australia",
+  "away": "Türkiye",
+  "home_score": 2,
+  "away_score": 0,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Australia",
+   "away": "Türkiye",
+   "home_score": 2,
+   "away_score": 0,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-14T04:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-14_germany_curao",
+  "espn_event_id": "760422",
+  "date": "2026-06-14",
+  "home": "Germany",
+  "away": "Curaçao",
+  "home_score": 7,
+  "away_score": 1,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Germany",
+   "away": "Curaçao",
+   "home_score": 7,
+   "away_score": 1,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-14T17:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-14_ivorycoast_ecuador",
+  "espn_event_id": "760423",
+  "date": "2026-06-14",
+  "home": "Ivory Coast",
+  "away": "Ecuador",
+  "home_score": 1,
+  "away_score": 0,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Ivory Coast",
+   "away": "Ecuador",
+   "home_score": 1,
+   "away_score": 0,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-14T23:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-14_netherlands_japan",
+  "espn_event_id": "760425",
+  "date": "2026-06-14",
+  "home": "Netherlands",
+  "away": "Japan",
+  "home_score": 2,
+  "away_score": 2,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Netherlands",
+   "away": "Japan",
+   "home_score": 2,
+   "away_score": 2,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-14T20:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-14_sweden_tunisia",
+  "espn_event_id": "760424",
+  "date": "2026-06-14",
+  "home": "Sweden",
+  "away": "Tunisia",
+  "home_score": 5,
+  "away_score": 1,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Sweden",
+   "away": "Tunisia",
+   "home_score": 5,
+   "away_score": 1,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-15T02:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-15_belgium_egypt",
+  "espn_event_id": "760426",
+  "date": "2026-06-15",
+  "home": "Belgium",
+  "away": "Egypt",
+  "home_score": 1,
+  "away_score": 1,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Belgium",
+   "away": "Egypt",
+   "home_score": 1,
+   "away_score": 1,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-15T19:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-15_iran_newzealand",
+  "espn_event_id": "760427",
+  "date": "2026-06-15",
+  "home": "Iran",
+  "away": "New Zealand",
+  "home_score": 2,
+  "away_score": 2,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Iran",
+   "away": "New Zealand",
+   "home_score": 2,
+   "away_score": 2,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-16T01:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-15_saudiarabia_uruguay",
+  "espn_event_id": "760429",
+  "date": "2026-06-15",
+  "home": "Saudi Arabia",
+  "away": "Uruguay",
+  "home_score": 1,
+  "away_score": 1,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Saudi Arabia",
+   "away": "Uruguay",
+   "home_score": 1,
+   "away_score": 1,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-15T22:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-15_spain_capeverde",
+  "espn_event_id": "760428",
+  "date": "2026-06-15",
+  "home": "Spain",
+  "away": "Cape Verde",
+  "home_score": 0,
+  "away_score": 0,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Spain",
+   "away": "Cape Verde",
+   "home_score": 0,
+   "away_score": 0,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-15T16:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-16_argentina_algeria",
+  "espn_event_id": "760433",
+  "date": "2026-06-16",
+  "home": "Argentina",
+  "away": "Algeria",
+  "home_score": 3,
+  "away_score": 0,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Argentina",
+   "away": "Algeria",
+   "home_score": 3,
+   "away_score": 0,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-17T01:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-16_france_senegal",
+  "espn_event_id": "760432",
+  "date": "2026-06-16",
+  "home": "France",
+  "away": "Senegal",
+  "home_score": 3,
+  "away_score": 1,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "France",
+   "away": "Senegal",
+   "home_score": 3,
+   "away_score": 1,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-16T19:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-16_iraq_norway",
+  "espn_event_id": "760430",
+  "date": "2026-06-16",
+  "home": "Iraq",
+  "away": "Norway",
+  "home_score": 1,
+  "away_score": 4,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Iraq",
+   "away": "Norway",
+   "home_score": 1,
+   "away_score": 4,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-16T22:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-17_austria_jordan",
+  "espn_event_id": "760431",
+  "date": "2026-06-17",
+  "home": "Austria",
+  "away": "Jordan",
+  "home_score": 3,
+  "away_score": 1,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Austria",
+   "away": "Jordan",
+   "home_score": 3,
+   "away_score": 1,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-17T04:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-17_england_croatia",
+  "espn_event_id": "760437",
+  "date": "2026-06-17",
+  "home": "England",
+  "away": "Croatia",
+  "home_score": 4,
+  "away_score": 2,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "England",
+   "away": "Croatia",
+   "home_score": 4,
+   "away_score": 2,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-17T20:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-17_ghana_panama",
+  "espn_event_id": "760434",
+  "date": "2026-06-17",
+  "home": "Ghana",
+  "away": "Panama",
+  "home_score": 1,
+  "away_score": 0,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Ghana",
+   "away": "Panama",
+   "home_score": 1,
+   "away_score": 0,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-17T23:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-17_portugal_congodr",
+  "espn_event_id": "760435",
+  "date": "2026-06-17",
+  "home": "Portugal",
+  "away": "Congo DR",
+  "home_score": 1,
+  "away_score": 1,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Portugal",
+   "away": "Congo DR",
+   "home_score": 1,
+   "away_score": 1,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-17T17:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-17_uzbekistan_colombia",
+  "espn_event_id": "760436",
+  "date": "2026-06-17",
+  "home": "Uzbekistan",
+  "away": "Colombia",
+  "home_score": 1,
+  "away_score": 3,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Uzbekistan",
+   "away": "Colombia",
+   "home_score": 1,
+   "away_score": 3,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-18T02:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-18_canada_qatar",
+  "espn_event_id": "760440",
+  "date": "2026-06-18",
+  "home": "Canada",
+  "away": "Qatar",
+  "home_score": 6,
+  "away_score": 0,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Canada",
+   "away": "Qatar",
+   "home_score": 6,
+   "away_score": 0,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-18T22:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-18_czechia_southafrica",
+  "espn_event_id": "760438",
+  "date": "2026-06-18",
+  "home": "Czechia",
+  "away": "South Africa",
+  "home_score": 1,
+  "away_score": 1,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Czechia",
+   "away": "South Africa",
+   "home_score": 1,
+   "away_score": 1,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-18T16:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-18_mexico_southkorea",
+  "espn_event_id": "760441",
+  "date": "2026-06-18",
+  "home": "Mexico",
+  "away": "South Korea",
+  "home_score": 1,
+  "away_score": 0,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Mexico",
+   "away": "South Korea",
+   "home_score": 1,
+   "away_score": 0,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-19T01:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-18_switzerland_bosniaherzegovina",
+  "espn_event_id": "760439",
+  "date": "2026-06-18",
+  "home": "Switzerland",
+  "away": "Bosnia-Herzegovina",
+  "home_score": 4,
+  "away_score": 1,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Switzerland",
+   "away": "Bosnia-Herzegovina",
+   "home_score": 4,
+   "away_score": 1,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-18T19:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-19_brazil_haiti",
+  "espn_event_id": "760444",
+  "date": "2026-06-19",
+  "home": "Brazil",
+  "away": "Haiti",
+  "home_score": 3,
+  "away_score": 0,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Brazil",
+   "away": "Haiti",
+   "home_score": 3,
+   "away_score": 0,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-20T00:30Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-19_scotland_morocco",
+  "espn_event_id": "760445",
+  "date": "2026-06-19",
+  "home": "Scotland",
+  "away": "Morocco",
+  "home_score": 0,
+  "away_score": 1,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Scotland",
+   "away": "Morocco",
+   "home_score": 0,
+   "away_score": 1,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-19T22:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-19_trkiye_paraguay",
+  "espn_event_id": "760443",
+  "date": "2026-06-19",
+  "home": "Türkiye",
+  "away": "Paraguay",
+  "home_score": 0,
+  "away_score": 1,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Türkiye",
+   "away": "Paraguay",
+   "home_score": 0,
+   "away_score": 1,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-20T03:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-19_unitedstates_australia",
+  "espn_event_id": "760442",
+  "date": "2026-06-19",
+  "home": "United States",
+  "away": "Australia",
+  "home_score": 2,
+  "away_score": 0,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "United States",
+   "away": "Australia",
+   "home_score": 2,
+   "away_score": 0,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-19T19:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-20_ecuador_curao",
+  "espn_event_id": "760446",
+  "date": "2026-06-20",
+  "home": "Ecuador",
+  "away": "Curaçao",
+  "home_score": 0,
+  "away_score": 0,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Ecuador",
+   "away": "Curaçao",
+   "home_score": 0,
+   "away_score": 0,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-21T00:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-20_germany_ivorycoast",
+  "espn_event_id": "760448",
+  "date": "2026-06-20",
+  "home": "Germany",
+  "away": "Ivory Coast",
+  "home_score": 2,
+  "away_score": 1,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Germany",
+   "away": "Ivory Coast",
+   "home_score": 2,
+   "away_score": 1,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-20T20:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-20_netherlands_sweden",
+  "espn_event_id": "760447",
+  "date": "2026-06-20",
+  "home": "Netherlands",
+  "away": "Sweden",
+  "home_score": 5,
+  "away_score": 1,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Netherlands",
+   "away": "Sweden",
+   "home_score": 5,
+   "away_score": 1,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-20T17:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-21_belgium_iran",
+  "espn_event_id": "760451",
+  "date": "2026-06-21",
+  "home": "Belgium",
+  "away": "Iran",
+  "home_score": 0,
+  "away_score": 0,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Belgium",
+   "away": "Iran",
+   "home_score": 0,
+   "away_score": 0,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-21T19:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-21_newzealand_egypt",
+  "espn_event_id": "760452",
+  "date": "2026-06-21",
+  "home": "New Zealand",
+  "away": "Egypt",
+  "home_score": 1,
+  "away_score": 3,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "New Zealand",
+   "away": "Egypt",
+   "home_score": 1,
+   "away_score": 3,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-22T01:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-21_spain_saudiarabia",
+  "espn_event_id": "760453",
+  "date": "2026-06-21",
+  "home": "Spain",
+  "away": "Saudi Arabia",
+  "home_score": 4,
+  "away_score": 0,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Spain",
+   "away": "Saudi Arabia",
+   "home_score": 4,
+   "away_score": 0,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-21T16:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-21_tunisia_japan",
+  "espn_event_id": "760449",
+  "date": "2026-06-21",
+  "home": "Tunisia",
+  "away": "Japan",
+  "home_score": 0,
+  "away_score": 4,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Tunisia",
+   "away": "Japan",
+   "home_score": 0,
+   "away_score": 4,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-21T04:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-21_uruguay_capeverde",
+  "espn_event_id": "760450",
+  "date": "2026-06-21",
+  "home": "Uruguay",
+  "away": "Cape Verde",
+  "home_score": 2,
+  "away_score": 2,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Uruguay",
+   "away": "Cape Verde",
+   "home_score": 2,
+   "away_score": 2,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-21T22:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-22_argentina_austria",
+  "espn_event_id": "760456",
+  "date": "2026-06-22",
+  "home": "Argentina",
+  "away": "Austria",
+  "home_score": 2,
+  "away_score": 0,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Argentina",
+   "away": "Austria",
+   "home_score": 2,
+   "away_score": 0,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-22T17:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-22_france_iraq",
+  "espn_event_id": "760457",
+  "date": "2026-06-22",
+  "home": "France",
+  "away": "Iraq",
+  "home_score": 3,
+  "away_score": 0,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "France",
+   "away": "Iraq",
+   "home_score": 3,
+   "away_score": 0,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-22T21:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-22_jordan_algeria",
+  "espn_event_id": "760455",
+  "date": "2026-06-22",
+  "home": "Jordan",
+  "away": "Algeria",
+  "home_score": 1,
+  "away_score": 2,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Jordan",
+   "away": "Algeria",
+   "home_score": 1,
+   "away_score": 2,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-23T03:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-22_norway_senegal",
+  "espn_event_id": "760454",
+  "date": "2026-06-22",
+  "home": "Norway",
+  "away": "Senegal",
+  "home_score": 3,
+  "away_score": 2,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Norway",
+   "away": "Senegal",
+   "home_score": 3,
+   "away_score": 2,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-23T00:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-23_colombia_congodr",
+  "espn_event_id": "760459",
+  "date": "2026-06-23",
+  "home": "Colombia",
+  "away": "Congo DR",
+  "home_score": 1,
+  "away_score": 0,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Colombia",
+   "away": "Congo DR",
+   "home_score": 1,
+   "away_score": 0,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-24T02:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-23_england_ghana",
+  "espn_event_id": "760458",
+  "date": "2026-06-23",
+  "home": "England",
+  "away": "Ghana",
+  "home_score": 0,
+  "away_score": 0,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "England",
+   "away": "Ghana",
+   "home_score": 0,
+   "away_score": 0,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-23T20:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-23_panama_croatia",
+  "espn_event_id": "760460",
+  "date": "2026-06-23",
+  "home": "Panama",
+  "away": "Croatia",
+  "home_score": 0,
+  "away_score": 1,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Panama",
+   "away": "Croatia",
+   "home_score": 0,
+   "away_score": 1,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-23T23:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-23_portugal_uzbekistan",
+  "espn_event_id": "760461",
+  "date": "2026-06-23",
+  "home": "Portugal",
+  "away": "Uzbekistan",
+  "home_score": 5,
+  "away_score": 0,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Portugal",
+   "away": "Uzbekistan",
+   "home_score": 5,
+   "away_score": 0,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-23T17:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-24_bosniaherz_qatar",
+  "espn_event_id": "760462",
+  "date": "2026-06-24",
+  "home": "Bosnia-Herz",
+  "away": "Qatar",
+  "home_score": 3,
+  "away_score": 1,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Bosnia-Herzegovina",
+   "away": "Qatar",
+   "home_score": 3,
+   "away_score": 1,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-24T19:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-24_czechia_mexico",
+  "espn_event_id": "760467",
+  "date": "2026-06-24",
+  "home": "Czechia",
+  "away": "Mexico",
+  "home_score": 0,
+  "away_score": 3,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Czechia",
+   "away": "Mexico",
+   "home_score": 0,
+   "away_score": 3,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-25T01:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-24_morocco_haiti",
+  "espn_event_id": "760464",
+  "date": "2026-06-24",
+  "home": "Morocco",
+  "away": "Haiti",
+  "home_score": 4,
+  "away_score": 2,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Morocco",
+   "away": "Haiti",
+   "home_score": 4,
+   "away_score": 2,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-24T22:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-24_scotland_brazil",
+  "espn_event_id": "760465",
+  "date": "2026-06-24",
+  "home": "Scotland",
+  "away": "Brazil",
+  "home_score": 0,
+  "away_score": 3,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Scotland",
+   "away": "Brazil",
+   "home_score": 0,
+   "away_score": 3,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-24T22:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-24_southafrica_southkorea",
+  "espn_event_id": "760466",
+  "date": "2026-06-24",
+  "home": "South Africa",
+  "away": "South Korea",
+  "home_score": 1,
+  "away_score": 0,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "South Africa",
+   "away": "South Korea",
+   "home_score": 1,
+   "away_score": 0,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-25T01:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-24_switzerland_canada",
+  "espn_event_id": "760463",
+  "date": "2026-06-24",
+  "home": "Switzerland",
+  "away": "Canada",
+  "home_score": 2,
+  "away_score": 1,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Switzerland",
+   "away": "Canada",
+   "home_score": 2,
+   "away_score": 1,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-24T19:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-25_curaao_ivorycoast",
+  "espn_event_id": "760473",
+  "date": "2026-06-25",
+  "home": "Curaçao",
+  "away": "Ivory Coast",
+  "home_score": 0,
+  "away_score": 2,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Curaçao",
+   "away": "Ivory Coast",
+   "home_score": 0,
+   "away_score": 2,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-25T20:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-25_ecuador_germany",
+  "espn_event_id": "760468",
+  "date": "2026-06-25",
+  "home": "Ecuador",
+  "away": "Germany",
+  "home_score": 2,
+  "away_score": 1,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Ecuador",
+   "away": "Germany",
+   "home_score": 2,
+   "away_score": 1,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-25T20:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-25_japan_sweden",
+  "espn_event_id": "760471",
+  "date": "2026-06-25",
+  "home": "Japan",
+  "away": "Sweden",
+  "home_score": 1,
+  "away_score": 1,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Japan",
+   "away": "Sweden",
+   "home_score": 1,
+   "away_score": 1,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-25T23:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-25_paraguay_australia",
+  "espn_event_id": "760469",
+  "date": "2026-06-25",
+  "home": "Paraguay",
+  "away": "Australia",
+  "home_score": 0,
+  "away_score": 0,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Paraguay",
+   "away": "Australia",
+   "home_score": 0,
+   "away_score": 0,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-26T02:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-25_trkiye_unitedstates",
+  "espn_event_id": "760470",
+  "date": "2026-06-25",
+  "home": "Türkiye",
+  "away": "United States",
+  "home_score": 3,
+  "away_score": 2,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Türkiye",
+   "away": "United States",
+   "home_score": 3,
+   "away_score": 2,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-26T02:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-25_tunisia_netherlands",
+  "espn_event_id": "760472",
+  "date": "2026-06-25",
+  "home": "Tunisia",
+  "away": "Netherlands",
+  "home_score": 1,
+  "away_score": 3,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Tunisia",
+   "away": "Netherlands",
+   "home_score": 1,
+   "away_score": 3,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-25T23:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-26_capeverde_saudiarabia",
+  "espn_event_id": "760478",
+  "date": "2026-06-26",
+  "home": "Cape Verde",
+  "away": "Saudi Arabia",
+  "home_score": 0,
+  "away_score": 0,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Cape Verde",
+   "away": "Saudi Arabia",
+   "home_score": 0,
+   "away_score": 0,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-27T00:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-26_egypt_iran",
+  "espn_event_id": "760476",
+  "date": "2026-06-26",
+  "home": "Egypt",
+  "away": "Iran",
+  "home_score": 1,
+  "away_score": 1,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Egypt",
+   "away": "Iran",
+   "home_score": 1,
+   "away_score": 1,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-27T03:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-26_newzealand_belgium",
+  "espn_event_id": "760477",
+  "date": "2026-06-26",
+  "home": "New Zealand",
+  "away": "Belgium",
+  "home_score": 1,
+  "away_score": 5,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "New Zealand",
+   "away": "Belgium",
+   "home_score": 1,
+   "away_score": 5,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-27T03:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-26_norway_france",
+  "espn_event_id": "760475",
+  "date": "2026-06-26",
+  "home": "Norway",
+  "away": "France",
+  "home_score": 1,
+  "away_score": 4,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Norway",
+   "away": "France",
+   "home_score": 1,
+   "away_score": 4,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-26T19:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-26_senegal_iraq",
+  "espn_event_id": "760474",
+  "date": "2026-06-26",
+  "home": "Senegal",
+  "away": "Iraq",
+  "home_score": 5,
+  "away_score": 0,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Senegal",
+   "away": "Iraq",
+   "home_score": 5,
+   "away_score": 0,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-26T19:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-26_uruguay_spain",
+  "espn_event_id": "760479",
+  "date": "2026-06-26",
+  "home": "Uruguay",
+  "away": "Spain",
+  "home_score": 0,
+  "away_score": 1,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Uruguay",
+   "away": "Spain",
+   "home_score": 0,
+   "away_score": 1,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-27T00:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-27_algeria_austria",
+  "espn_event_id": "760484",
+  "date": "2026-06-27",
+  "home": "Algeria",
+  "away": "Austria",
+  "home_score": 3,
+  "away_score": 3,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Algeria",
+   "away": "Austria",
+   "home_score": 3,
+   "away_score": 3,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-28T02:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-27_colombia_portugal",
+  "espn_event_id": "760481",
+  "date": "2026-06-27",
+  "home": "Colombia",
+  "away": "Portugal",
+  "home_score": 0,
+  "away_score": 0,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Colombia",
+   "away": "Portugal",
+   "home_score": 0,
+   "away_score": 0,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-27T23:30Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-27_congodr_uzbekistan",
+  "espn_event_id": "760482",
+  "date": "2026-06-27",
+  "home": "Congo DR",
+  "away": "Uzbekistan",
+  "home_score": 3,
+  "away_score": 1,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Congo DR",
+   "away": "Uzbekistan",
+   "home_score": 3,
+   "away_score": 1,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-27T23:30Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-27_croatia_ghana",
+  "espn_event_id": "760480",
+  "date": "2026-06-27",
+  "home": "Croatia",
+  "away": "Ghana",
+  "home_score": 2,
+  "away_score": 1,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Croatia",
+   "away": "Ghana",
+   "home_score": 2,
+   "away_score": 1,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-27T21:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-27_jordan_argentina",
+  "espn_event_id": "760483",
+  "date": "2026-06-27",
+  "home": "Jordan",
+  "away": "Argentina",
+  "home_score": 1,
+  "away_score": 3,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Jordan",
+   "away": "Argentina",
+   "home_score": 1,
+   "away_score": 3,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-28T02:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-27_panama_england",
+  "espn_event_id": "760485",
+  "date": "2026-06-27",
+  "home": "Panama",
+  "away": "England",
+  "home_score": 0,
+  "away_score": 2,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Panama",
+   "away": "England",
+   "home_score": 0,
+   "away_score": 2,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-27T21:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-28_southafrica_canada",
+  "espn_event_id": "760486",
+  "date": "2026-06-28",
+  "home": "South Africa",
+  "away": "Canada",
+  "home_score": 0,
+  "away_score": 1,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "South Africa",
+   "away": "Canada",
+   "home_score": 0,
+   "away_score": 1,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-28T19:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-29_brazil_japan",
+  "espn_event_id": "760487",
+  "date": "2026-06-29",
+  "home": "Brazil",
+  "away": "Japan",
+  "home_score": 2,
+  "away_score": 1,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Brazil",
+   "away": "Japan",
+   "home_score": 2,
+   "away_score": 1,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-29T17:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-29_germany_paraguay",
+  "espn_event_id": "760489",
+  "date": "2026-06-29",
+  "home": "Germany",
+  "away": "Paraguay",
+  "home_score": 1,
+  "away_score": 1,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Germany",
+   "away": "Paraguay",
+   "home_score": 1,
+   "away_score": 1,
+   "status": "STATUS_FINAL_PEN",
+   "completed": true,
+   "kickoff": "2026-06-29T20:30Z",
+   "shootout": "3-4"
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-30_france_sweden",
+  "espn_event_id": "760492",
+  "date": "2026-06-30",
+  "home": "France",
+  "away": "Sweden",
+  "home_score": 3,
+  "away_score": 0,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "France",
+   "away": "Sweden",
+   "home_score": 3,
+   "away_score": 0,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-30T21:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-30_ivorycoast_norway",
+  "espn_event_id": "760490",
+  "date": "2026-06-30",
+  "home": "Ivory Coast",
+  "away": "Norway",
+  "home_score": 1,
+  "away_score": 2,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Ivory Coast",
+   "away": "Norway",
+   "home_score": 1,
+   "away_score": 2,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-06-30T17:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-06-30_mexico_ecuador",
+  "espn_event_id": "760491",
+  "date": "2026-06-30",
+  "home": "Mexico",
+  "away": "Ecuador",
+  "home_score": 2,
+  "away_score": 0,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Mexico",
+   "away": "Ecuador",
+   "home_score": 2,
+   "away_score": 0,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-07-01T02:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-07-01_belgium_senegal",
+  "espn_event_id": "760493",
+  "date": "2026-07-01",
+  "home": "Belgium",
+  "away": "Senegal",
+  "home_score": 3,
+  "away_score": 2,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Belgium",
+   "away": "Senegal",
+   "home_score": 3,
+   "away_score": 2,
+   "status": "STATUS_FINAL_AET",
+   "completed": true,
+   "kickoff": "2026-07-01T20:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-07-01_england_congodr",
+  "espn_event_id": "760495",
+  "date": "2026-07-01",
+  "home": "England",
+  "away": "Congo DR",
+  "home_score": 2,
+  "away_score": 1,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "England",
+   "away": "Congo DR",
+   "home_score": 2,
+   "away_score": 1,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-07-01T16:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-07-01_usa_bosniaherz",
+  "espn_event_id": "760494",
+  "date": "2026-07-01",
+  "home": "USA",
+  "away": "Bosnia-Herz",
+  "home_score": 2,
+  "away_score": 0,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "United States",
+   "away": "Bosnia-Herzegovina",
+   "home_score": 2,
+   "away_score": 0,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-07-02T00:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-07-02_portugal_croatia",
+  "espn_event_id": "760496",
+  "date": "2026-07-02",
+  "home": "Portugal",
+  "away": "Croatia",
+  "home_score": 2,
+  "away_score": 1,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Portugal",
+   "away": "Croatia",
+   "home_score": 2,
+   "away_score": 1,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-07-02T23:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-07-02_spain_austria",
+  "espn_event_id": "760497",
+  "date": "2026-07-02",
+  "home": "Spain",
+  "away": "Austria",
+  "home_score": 3,
+  "away_score": 0,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Spain",
+   "away": "Austria",
+   "home_score": 3,
+   "away_score": 0,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-07-02T19:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-07-02_switzerland_algeria",
+  "espn_event_id": "760498",
+  "date": "2026-07-02",
+  "home": "Switzerland",
+  "away": "Algeria",
+  "home_score": 2,
+  "away_score": 0,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Switzerland",
+   "away": "Algeria",
+   "home_score": 2,
+   "away_score": 0,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-07-03T03:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-07-03_argentina_capeverde",
+  "espn_event_id": "760500",
+  "date": "2026-07-03",
+  "home": "Argentina",
+  "away": "Cape Verde",
+  "home_score": 3,
+  "away_score": 2,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Argentina",
+   "away": "Cape Verde",
+   "home_score": 3,
+   "away_score": 2,
+   "status": "STATUS_FINAL_AET",
+   "completed": true,
+   "kickoff": "2026-07-03T22:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-07-03_australia_egypt",
+  "espn_event_id": "760499",
+  "date": "2026-07-03",
+  "home": "Australia",
+  "away": "Egypt",
+  "home_score": 1,
+  "away_score": 1,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Australia",
+   "away": "Egypt",
+   "home_score": 1,
+   "away_score": 1,
+   "status": "STATUS_FINAL_PEN",
+   "completed": true,
+   "kickoff": "2026-07-03T18:00Z",
+   "shootout": "2-4"
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-07-03_colombia_ghana",
+  "espn_event_id": "760501",
+  "date": "2026-07-03",
+  "home": "Colombia",
+  "away": "Ghana",
+  "home_score": 1,
+  "away_score": 0,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Colombia",
+   "away": "Ghana",
+   "home_score": 1,
+   "away_score": 0,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-07-04T01:30Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-07-04_canada_morocco",
+  "espn_event_id": "760502",
+  "date": "2026-07-04",
+  "home": "Canada",
+  "away": "Morocco",
+  "home_score": 0,
+  "away_score": 3,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Canada",
+   "away": "Morocco",
+   "home_score": 0,
+   "away_score": 3,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-07-04T17:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-07-04_paraguay_france",
+  "espn_event_id": "760503",
+  "date": "2026-07-04",
+  "home": "Paraguay",
+  "away": "France",
+  "home_score": 0,
+  "away_score": 1,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Paraguay",
+   "away": "France",
+   "home_score": 0,
+   "away_score": 1,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-07-04T21:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-07-05_brazil_norway",
+  "espn_event_id": "760504",
+  "date": "2026-07-05",
+  "home": "Brazil",
+  "away": "Norway",
+  "home_score": 1,
+  "away_score": 2,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Brazil",
+   "away": "Norway",
+   "home_score": 1,
+   "away_score": 2,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-07-05T20:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-07-05_mexico_england",
+  "espn_event_id": "760505",
+  "date": "2026-07-05",
+  "home": "Mexico",
+  "away": "England",
+  "home_score": 2,
+  "away_score": 3,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Mexico",
+   "away": "England",
+   "home_score": 2,
+   "away_score": 3,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-07-06T01:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-07-06_portugal_spain",
+  "espn_event_id": "760506",
+  "date": "2026-07-06",
+  "home": "Portugal",
+  "away": "Spain",
+  "home_score": 0,
+  "away_score": 1,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Portugal",
+   "away": "Spain",
+   "home_score": 0,
+   "away_score": 1,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-07-06T19:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-07-06_usa_belgium",
+  "espn_event_id": "760507",
+  "date": "2026-07-06",
+  "home": "USA",
+  "away": "Belgium",
+  "home_score": 1,
+  "away_score": 4,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "United States",
+   "away": "Belgium",
+   "home_score": 1,
+   "away_score": 4,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-07-07T00:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-07-07_argentina_egypt",
+  "espn_event_id": "760509",
+  "date": "2026-07-07",
+  "home": "Argentina",
+  "away": "Egypt",
+  "home_score": 3,
+  "away_score": 2,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Argentina",
+   "away": "Egypt",
+   "home_score": 3,
+   "away_score": 2,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-07-07T16:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-07-07_switzerland_colombia",
+  "espn_event_id": "760508",
+  "date": "2026-07-07",
+  "home": "Switzerland",
+  "away": "Colombia",
+  "home_score": 0,
+  "away_score": 0,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Switzerland",
+   "away": "Colombia",
+   "home_score": 0,
+   "away_score": 0,
+   "status": "STATUS_FINAL_PEN",
+   "completed": true,
+   "kickoff": "2026-07-07T20:00Z",
+   "shootout": "4-3"
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-07-09_france_morocco",
+  "espn_event_id": "760510",
+  "date": "2026-07-09",
+  "home": "France",
+  "away": "Morocco",
+  "home_score": 2,
+  "away_score": 0,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "France",
+   "away": "Morocco",
+   "home_score": 2,
+   "away_score": 0,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-07-09T20:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-07-10_spain_belgium",
+  "espn_event_id": "760511",
+  "date": "2026-07-10",
+  "home": "Spain",
+  "away": "Belgium",
+  "home_score": 2,
+  "away_score": 1,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Spain",
+   "away": "Belgium",
+   "home_score": 2,
+   "away_score": 1,
+   "status": "STATUS_FULL_TIME",
+   "completed": true,
+   "kickoff": "2026-07-10T19:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-07-11_argentina_switzerland",
+  "espn_event_id": "760513",
+  "date": "2026-07-11",
+  "home": "Argentina",
+  "away": "Switzerland",
+  "home_score": 3,
+  "away_score": 1,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Argentina",
+   "away": "Switzerland",
+   "home_score": 3,
+   "away_score": 1,
+   "status": "STATUS_FINAL_AET",
+   "completed": true,
+   "kickoff": "2026-07-12T01:00Z",
+   "shootout": null
+  }
+ },
+ {
+  "id": "FIFA World Cup 2026_2026-07-11_norway_england",
+  "espn_event_id": "760512",
+  "date": "2026-07-11",
+  "home": "Norway",
+  "away": "England",
+  "home_score": 1,
+  "away_score": 2,
+  "finalized_at_now": null,
+  "espn": {
+   "home": "Norway",
+   "away": "England",
+   "home_score": 1,
+   "away_score": 2,
+   "status": "STATUS_FINAL_AET",
+   "completed": true,
+   "kickoff": "2026-07-11T21:00Z",
+   "shootout": null
+  }
+ }
+]

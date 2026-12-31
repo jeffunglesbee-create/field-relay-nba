@@ -32,6 +32,8 @@
 **Session docs:**
 - outbox/cc-session-2026-12-31-level-finish.md
 - outbox/cc-session-2026-12-31-quote-initial.md
+- outbox/cc-session-2026-12-31-wc-finished-time.md (World Cup rows: the measurement, the plan, and the two approved archive writes of 21:30 UTC on 2026-12-31: 37 texts moved out of the recap type, 99 matches marked finished; 103 of 103 briefs then read as expected)
+- outbox/cc-session-2026-12-31-man-city-chelsea-recap.md (one sentence of the stored Man City v Chelsea recap: the approved wording, the ESPN check, the plan file, and the write of 21:34 UTC on 2026-12-31 to both rows)
 
 - **Built, asked for (`91f043bf2`):** `classifyStoryShape` (`src/gio-journalism.js`) gives a level final score the key `level_finish`, label "Level finish", in the default's place only; the five other labels are tested after it and still win. Before, a draw was served as "Routine hold" (read on the deployed relay: Man City 3, Chelsea 3 of 2026-12-12). Contract: `CONTRACTS.md` key list; jubilant-bassoon `7d41d0ab` carries the same bytes, also local.
 - **Built, NOT asked for (`d187608d8`, its own commit so the owner can decline it):** `firstSentence` in the same file no longer ends a quoted sentence at the full stop after a capital standing alone, except after "Group " or "Serie ". The deployed route serves `FIELD noted: "R."` for Preston 1, Boro 3 of 2026-12-12; the stored recap opens "R. Kavuma-Mcqueen secured a 1-0 win ...". Found while checking the page change that puts these lines on the public page for soccer. No contract change: `excerpt` is still the brief's first sentence.
