@@ -229,6 +229,10 @@ export function avgPositionFacts(statsBody, rows) {
   }
 }
 
+/** Does a row key say who the player is, where he plays or whether he started? Read word by word: `total_opposition_half_passes` holds the letters of "position"
+ *  and is a pass count (the first run listed it, and its sister key, as position keys). */
+export const isIdentityKey = k => String(k).toLowerCase().split('_').some(w => ['name', 'position', 'positions', 'pos', 'captain'].includes(w) || w.startsWith('substitut') || w.startsWith('start'))
+
 /** Every measure of one match: the played rows summarised, compared with the team totals, and classified. */
 export function readMatch(ev, psBody, statsBody) {
   const all = Array.isArray(psBody?.player_stats) ? psBody.player_stats : []
@@ -254,7 +258,7 @@ export function readMatch(ev, psBody, statsBody) {
     idsNull: all.filter(r => !notNull(r.player_id)).length,
     bySide: { home: all.filter(r => r.team_id === ev.home_team_id).length, away: all.filter(r => r.team_id === ev.away_team_id).length, other: all.filter(r => r.team_id !== ev.home_team_id && r.team_id !== ev.away_team_id).length },
     keyCount: keys.size, nonNullKeys: [...keys].filter(k => all.some(r => notNull(r[k]))).sort(), nestedKeys: [...nested].sort(),
-    nameOrPositionKeys: [...keys].filter(k => /name|position|^pos$|substitut|start/i.test(k)).sort(),
+    nameOrPositionKeys: [...keys].filter(isIdentityKey).sort(),
     measures, duels, avgPositions: statsBody ? avgPositionFacts(statsBody, all) : null,
   }
 }
@@ -632,6 +636,7 @@ export function selfTest() {
   const bare = readMatch(cu, { player_stats: rows }, null)
   t('R3 with no team statistics the measures are still read and none claims to match the team', Object.values(bare.measures).every(m => m.verdict !== 'recorded_matches_team') && bare.avgPositions === null && bare.duels === null)
   t('R4 a row of another team is counted as other, not as a side', readMatch(cu, { player_stats: [...rows, row(77, 9)] }, stats).bySide.other === 1)
+  t('R9 a key is read word by word: an opposition-half pass count is not a position key, and short_name, position, pos, is_starter and substituted_in are', ['accurate_opposition_half_passes', 'total_opposition_half_passes', 'total_pass', 'team_id', 'player_id'].every(k => !isIdentityKey(k)) && ['short_name', 'position', 'pos', 'is_starter', 'substituted_in', 'Name', 'positions_detailed'].every(isIdentityKey), ['accurate_opposition_half_passes', 'short_name', 'is_starter'].map(k => `${k}=${isIdentityKey(k)}`))
   t('R5 a nested key is listed with its parent, and a name or position key on a row is reported', rm.nestedKeys.includes('bsd_rating_breakdown.passing') && rm.nameOrPositionKeys.length === 0 && readMatch(cu, { player_stats: [row(10, 1, { position: 'M' })] }, null).nameOrPositionKeys.join() === 'position', rm.nestedKeys)
   t('R6 average positions: entries, ids, names, positions, and which ids are player rows', rm.avgPositions.n === 4 && rm.avgPositions.withId === 3 && rm.avgPositions.withName === 4 && rm.avgPositions.withPos === 4 && rm.avgPositions.idsAmongRows === 2 && rm.avgPositions.positions.join() === 'D,F,M', rm.avgPositions)
   const pt = planTally(rm)
