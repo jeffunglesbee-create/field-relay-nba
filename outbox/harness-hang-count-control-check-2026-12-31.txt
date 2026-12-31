@@ -1,0 +1,3 @@
+# node v22.24.0; node scripts/harness-hang-count.mjs --check outbox/harness-hang-count-control-2026-12-31.json
+outbox/harness-hang-count-control-2026-12-31.json: the stored rows re-derive the summary, the reading and the coverage (it reads no log and no run: the rows are taken as stored)
+exit 0

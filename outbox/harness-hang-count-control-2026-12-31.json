@@ -1080,6 +1080,16 @@
      "hungRuns": 0
     }
    },
+   "hours": {
+    "night": {
+     "read": 28,
+     "hungRuns": 5
+    },
+    "other": {
+     "read": 25,
+     "hungRuns": 0
+    }
+   },
    "otherHungRuns": 23,
    "otherHungLines": 29,
    "hungList": [
@@ -1135,6 +1145,16 @@
    "labels": {},
    "images": {},
    "byWorkflow": {},
+   "hours": {
+    "night": {
+     "read": 0,
+     "hungRuns": 0
+    },
+    "other": {
+     "read": 0,
+     "hungRuns": 0
+    }
+   },
    "otherHungRuns": 0,
    "otherHungLines": 0,
    "hungList": [],
@@ -1156,6 +1176,7 @@
   "PRE (the control, no flag): 5 of 53 runs had a child that did not end (5 of 636 children read by their verdict, 0 with no verdict; Wilson 95% 4.10 to 20.25 percent), by label: a hit is never recorded x5",
   "POST (the flag on the children): 0 of 0 runs had a child that did not end (0 of 0 children read by their verdict, 0 with no verdict; Wilson 95% n/a to n/a percent)",
   "by workflow (a guards run and a deploy run of one commit are two runs), PRE: Deploy RELAY Worker 0 of 9, Repo guards 5 of 44; POST: none read",
+  "by the hour the run was created (descriptive: the windows are not matched on it), 20:00Z to 06:00Z: PRE 5 of 28, POST 0 of 0; other hours: PRE 0 of 25, POST 0 of 0",
   "runner images, PRE: ubuntu-26.04 20261214.36.1 x51, ubuntu-26.04 20261220.41.1 x2; POST: none read",
   "the OTHER harnesses of the same jobs (the flag is not on them), runs with a HUNG line: PRE 23 of 53, POST 0 of 0; lines: PRE 29, POST 0"
  ],
