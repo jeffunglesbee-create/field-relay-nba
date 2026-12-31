@@ -60,11 +60,12 @@ Any other script that is killed at a limit (the score harness is read in its own
 ```bash
 git fetch --unshallow 2>/dev/null; git fetch origin main
 FLAG_SHA=$(git log --format=%H -S"'--no-concurrent-sparkplug', '--report-on-signal'" -- scripts/mutate-check-retired-model-ids.mjs | tail -1)
-node scripts/harness-hang-count.mjs --flag-sha "$FLAG_SHA" --control outbox/harness-hang-count-control-2026-12-31.json --cache "$TMPDIR/hc" --out outbox/harness-hang-count-$(date -u +%F).json
+SCORE_FLAG_SHA=$(git log --format=%H -S"['--no-concurrent-sparkplug', HERE]" -- scripts/check-score-claims.mjs | tail -1)
+node scripts/harness-hang-count.mjs --flag-sha "$FLAG_SHA" --score-flag-sha "$SCORE_FLAG_SHA" --control outbox/harness-hang-count-control-2026-12-31.json --cache "$TMPDIR/hc" --out outbox/harness-hang-count-$(date -u +%F).json
 node scripts/harness-hang-count.mjs --check outbox/harness-hang-count-$(date -u +%F).json
 ```
 
-   (That is the retired-id harness's count. The score harness's own count, `--score-flag-sha`, is task 8 below and fires first.) Artifact: that file, committed, with its first line (the label) quoted in the session doc and in this Status. Checked with `send_later` at about 24 hours and about 60 hours after the filing commit (set in the session that files this; a session that ends first leaves this section as the instruction). A check that finds the stopping rule not yet met says so with the post count and schedules the next, and reports a hung post run at the check that sees it; it does not read a partial count as an answer.
+   (The one counter run reads both harnesses: the retired-id harness's count is its `LOWER-AFTER-FLAG` / `HUNG-WITH-FLAG` label and the score harness's is the `SCORE HARNESS` line, task 8 below; the score one fires first.) Artifact: that file, committed, with its first line (the label) quoted in the session doc and in this Status. Checked with `send_later` at about 24 hours and about 60 hours after the filing commit (set in the session that files this; a session that ends first leaves this section as the instruction). A check that finds the stopping rule not yet met says so with the post count and schedules the next, and reports a hung post run at the check that sees it; it does not read a partial count as an answer.
 
 ## Done condition
 
