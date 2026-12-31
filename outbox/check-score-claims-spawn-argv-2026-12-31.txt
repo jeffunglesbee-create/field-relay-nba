@@ -1,0 +1,50 @@
+# v22.24.0: SCORE_SPAWN_LOG=<log> node --require ./outbox/score-spawn-argv-probe-2026-12-31.cjs scripts/check-score-claims.mjs --mutate  (output: check-score-claims --mutate: 165 of 165 mutants caught)
+calls to child_process logged: 165; of them, starting scripts/check-score-claims.mjs: 165 (expected 165)
+with --no-concurrent-sparkplug BEFORE the script path: 165 of 165; AFTER the script path (an argument of the script, it does nothing): 0; without it: 0
+  x165  ["spawn","--no-concurrent-sparkplug","<check-score-claims.mjs>"]
+RESULT: 165 of 165 children carry the flag first
+exit 0
+
+# v24.24.0: SCORE_SPAWN_LOG=<log> node --require ./outbox/score-spawn-argv-probe-2026-12-31.cjs scripts/check-score-claims.mjs --mutate  (output: check-score-claims --mutate: 165 of 165 mutants caught)
+calls to child_process logged: 165; of them, starting scripts/check-score-claims.mjs: 165 (expected 165)
+with --no-concurrent-sparkplug BEFORE the script path: 165 of 165; AFTER the script path (an argument of the script, it does nothing): 0; without it: 0
+  x165  ["spawn","--no-concurrent-sparkplug","<check-score-claims.mjs>"]
+RESULT: 165 of 165 children carry the flag first
+exit 0
+
+# the summary can fail (Rule 90): four logs written to be wrong
+## bad-noflag (expected children: 2)
+calls to child_process logged: 2; of them, starting scripts/check-score-claims.mjs: 2 (expected 2)
+with --no-concurrent-sparkplug BEFORE the script path: 1 of 2; AFTER the script path (an argument of the script, it does nothing): 0; without it: 1
+  x1  ["spawn","<check-score-claims.mjs>"]
+  x1  ["spawn","--no-concurrent-sparkplug","<check-score-claims.mjs>"]
+RESULT: NOT every child carries the flag first (1 of 2; expected 2 children)
+exit 1
+## bad-after (expected children: 2)
+calls to child_process logged: 2; of them, starting scripts/check-score-claims.mjs: 2 (expected 2)
+with --no-concurrent-sparkplug BEFORE the script path: 1 of 2; AFTER the script path (an argument of the script, it does nothing): 1; without it: 0
+  x1  ["spawn","<check-score-claims.mjs>","--no-concurrent-sparkplug"]
+  x1  ["spawn","--no-concurrent-sparkplug","<check-score-claims.mjs>"]
+RESULT: NOT every child carries the flag first (1 of 2; expected 2 children)
+exit 1
+## bad-few (expected children: 2)
+calls to child_process logged: 1; of them, starting scripts/check-score-claims.mjs: 1 (expected 2)
+with --no-concurrent-sparkplug BEFORE the script path: 1 of 1; AFTER the script path (an argument of the script, it does nothing): 0; without it: 0
+  x1  ["spawn","--no-concurrent-sparkplug","<check-score-claims.mjs>"]
+RESULT: NOT every child carries the flag first (1 of 1; expected 2 children)
+exit 1
+## bad-empty (expected children: 2)
+calls to child_process logged: 0; of them, starting scripts/check-score-claims.mjs: 0 (expected 2)
+with --no-concurrent-sparkplug BEFORE the script path: 0 of 0; AFTER the script path (an argument of the script, it does nothing): 0; without it: 0
+RESULT: NOT every child carries the flag first (0 of 0; expected 2 children)
+exit 1
+
+# the harness's own lines in the two recorded runs (grep of NOTE, HUNG, mutants caught, exit)
+## node 22
+  NOTE  0 of 165 children were read by their verdict and not by their exit
+check-score-claims --mutate: 165 of 165 mutants caught
+exit 0
+## node 24
+  NOTE  0 of 165 children were read by their verdict and not by their exit
+check-score-claims --mutate: 165 of 165 mutants caught
+exit 0

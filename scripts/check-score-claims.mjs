@@ -797,7 +797,11 @@ for (const [idx, [name, target, from, to, expectRow, opts = {}]] of MUTATIONS.en
 const hangDump = (job) => ({ child, exited, afterVerdict, waitedMs }) => {
   console.error([`  HUNG  ${job.name} after ${waitedMs} ms, ${afterVerdict ? 'its verdict printed' : 'no verdict printed'}: ${exited ? 'the process had exited and a stream was still open' : 'the process had not exited'}`, ...dumpProcess(child).lines].join('\n'));
 };
-const runJob = (job) => runChild(process.execPath, [HERE], { env: { ...process.env, [job.envName]: job.tmp }, timeoutMs: TIMEOUT_MS, verdictOf: scoreClaimsVerdict, onTimeout: hangDump(job) }).then((r) => ({ job, ...r }));
+// The flag is FIRST on the child's argv: a flag after HERE is an argument of the script and not of node, and would do nothing. Owner, 2026-12-31: "Yes, add the flag to the score harness"
+// (after "Yes to no concurrent sparkplug" for the retired-id harness, scripts/mutate-check-retired-model-ids.mjs). This harness lost children the same way on the runner: 36 HUNG lines in
+// 27 of 58 guards and deploy logs read on 2026-12-31, every one printed by this step, each after its verdict (docs/CC-CMD-2026-12-31-retired-harness-child-flag.md, the score harness's section).
+// The cause of those hangs is NOT established; a test of whether the flag removes them is scripts/harness-hang-count.mjs.
+const runJob = (job) => runChild(process.execPath, ['--no-concurrent-sparkplug', HERE], { env: { ...process.env, [job.envName]: job.tmp }, timeoutMs: TIMEOUT_MS, verdictOf: scoreClaimsVerdict, onTimeout: hangDump(job) }).then((r) => ({ job, ...r }));
 const results = [];
 try {
   let next = 0;
