@@ -132,7 +132,7 @@ Refiling (`brief_type` only, text untouched):
 
 The replay and census tools are in the session scratchpad and were not committed.
 
-## Approved, and what was checked before the write (21:10 to 21:40 UTC)
+## Approved, and what was checked before the write (21:10 to 21:30 UTC)
 
 My question to the owner, among three: whether to "(2) move the 37 World Cup texts out of the recap type and then mark the 99
 World Cup matches finished in the archive". The owner answered "Yes to all, for all".
@@ -165,3 +165,44 @@ The statements are in `outbox/wc-archive-writes-2026-12-31.json`. What differs f
 - **Saved first:** `outbox/wc-recap-refile-saved-texts-2026-12-31.json` holds the 37 rows whole, as the read route served them.
 - **Revert** statements are in the same file. The change-log rows would stay as the record.
 - **How it is written:** through the D1 connector this session has, as its earlier approved archive writes were.
+
+## The writes (21:30 UTC) and what was read afterwards
+
+Four statements, in this order, each run once. D1's own count of rows changed:
+
+| statement | changed | expected |
+|---|---|---|
+| 14 in-play texts to `game_live` | 14 | 14 |
+| 23 previews to `pre_game` | 23 | 23 |
+| finished time on the World Cup rows | 99 | 99 |
+| change-log rows, source `finalized_at_backfill` | 99 | 99 |
+
+The time written is `2026-12-31 21:30:35` on all 99.
+
+Read afterwards:
+
+- **From D1:** 103 World Cup rows, 103 with a finished time; 1 distinct new time; 0 rows of any other sport marked since the
+  floor; 99 change-log rows for 99 games, each with `old_value` NULL and `new_value` and `ts` equal to its game's finished time.
+- **A second download** through the read routes at 21:32:01 UTC, diffed by script against the first (21:26:04): 637 stored texts
+  before and after, 0 new; 37 differ, in `brief_type` only, each to its planned type (`updated_at` unchanged, as the trigger
+  predicts); 103 rows before and after; 99 differ, in `finalized_at` only, all the plan's ids.
+  The diff was broken on purpose five ways (a text outside the plan retyped, a planned text shortened, a planned text sent to
+  the other type, a row outside the plan changed, a planned row left unmarked): exit 1 each time, with the cause named.
+- **All 103 briefs from the live route,** one request at a time, 21:32:33 to 21:33:27 UTC: 103 of 103 answer 200 with the
+  expected label and every expected sentence (`outbox/wc-archive-brief-expected-2026-12-31.json`). Labels: Routine hold 79,
+  Level finish 23, Quiet crack 1. 49 briefs carry a quoted line. Before the write, 4 of 103 answered.
+  The comparison was broken on purpose twice (one sentence altered, one game's answer replaced by a 404): exit 1 both times.
+
+Checked 103 of 103 games and 637 of 637 stored World Cup texts.
+
+Not verified, and not changed by this write:
+
+- What the coverage sweep does next. 17 games now have no row typed `game_recap` (11 group games, 6 knockout). The sweep can ask
+  for a recap for up to 11 of them, 3 a tick. None had been written at the second download (0 new stored texts). Each one it
+  writes needs a read against ESPN; the check-in of 2027-01-01 22:45 UTC is where that is read.
+- What the app shows for a World Cup game with no recap row.
+- That a brief's sentences are right. The comparison is against the replay's prediction, which reads the same stored rows.
+- The three previews typed `narrative_context` that a brief still quotes (see "What the briefs would read").
+
+One time in the commit message of `499b03685`'s neighbour is wrong: `cb2bd2f1a` says ESPN was read again at 21:34 UTC. The file
+was written at 21:28:04 UTC. I wrote the time without reading the clock. The Man City v Chelsea record carries the right time.
