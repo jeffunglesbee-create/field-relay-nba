@@ -2,14 +2,15 @@
 
 ## SESSION CLOSE-OUT — 2026-12-30 (owner: "Yes, can we establish any patterns?", then "Yes") — what the 36 runner hangs have in common, and a probe that asks the runner
 
-**HEAD:** `afbe78af` → (the commit carrying this entry) · **Branch:** main
+**HEAD:** `afbe78af` → `bc2b852a` (the probe) and the commit carrying this entry's result · **Branch:** main
 
 **Session doc:** outbox/cc-session-2026-12-29-child-verdict.md
 
 - **Patterns:** every hung child printed its whole verdict and then did not end (27 of 27 dumps). Locally the retired-id mutant m3 hangs on Node 24.24.0 (46 of 3,200) and not on Node 22.24.0 (0 of about 2,300); `--no-concurrent-sparkplug`, `process.exitCode` and one core each remove it. The runner's Node is in no log, so none of this is known to be the runner's hang. Record: `outbox/runner-hang-patterns-2026-12-30.md`.
 - **Built:** `.github/workflows/runner-hang-probe.yml` (dispatch only, `rounds` default 300) runs `scripts/runner-hang-probe.mjs`: prints the runner's Node, V8, cores and kernel, then three arms of m3 (default, `--no-concurrent-sparkplug`, `process.exitCode`), compares them, commits `outbox/runner-hang-probe-latest.json` only if `--check` re-derives it.
 - **Checked here:** self-test 110 of 110 (Node 22 and 24); 119 of 119 mutants caught; local run on Node 24 default 13 of 200 hung, both other arms 0 of 200; Node 22 0 of 200 in all arms. Adversarial review: 39 findings, 32 confirmed, all folded in.
-- **Not run on a runner yet at the time of this entry.** The result is section 13 of the session doc.
+- **Dispatched** (run `52866938944`, 2026-12-31 00:02Z, 2 m 36 s): the runner is Node v24.24.0, V8 13.6.233.17-node.66, `--concurrent-sparkplug` ON, 4 cores, image `ubuntu26` 20261214.36.1. Default arm hung 0 of 300, both other arms 0 of 300: NOT-REPRODUCED, 95 percent upper bound 1.3 percent; the harness's own rate is 8 of 92 (Fisher p = 7.2e-6). The m3 child on its own did not hang on this VM; why the harness's does is not known. `--check` with the run id passes; artifact `outbox/runner-hang-probe-latest.json`. Section 13 of the session doc.
+- **Waiting on the owner:** a second dispatch that runs the real retired-id harness about 100 times in two arms (section 13, last paragraph).
 - **Open:** the self-test and harness are not wired into `guards.yml`; the other kill-at-limit scripts stay as they are ("Wait for a hang").
 
 ## SESSION CLOSE-OUT — 2026-12-30 (owner, 2026-12-23: "Go with Claudes best recommendations") — the weekly Draw-tab harness leaves the dead-cron baseline

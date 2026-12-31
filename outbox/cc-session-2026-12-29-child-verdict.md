@@ -169,3 +169,32 @@ The owner asked for patterns across the hangs sections 8 to 11 record, and after
 - Arms are compared with the default only, never with each other; alpha is not adjusted for the two comparisons.
 - Grandchildren (the two `spawnSync` children of the check) run on the default V8 flags in every arm.
 - No cause is claimed by the probe. A difference between arms is a count and a p-value.
+
+## 13. The dispatch (Repo run `52866938944`, 2026-12-31 00:02Z, commit `79f2d575`): the runner is Node 24.24.0, and m3 on its own did not hang in 900 runs
+
+**Done condition (Rule 87), met:** `node scripts/runner-hang-probe.mjs --check outbox/runner-hang-probe-latest.json --run-id 52866938944` prints `counts add up and the analysis re-derives (3 arms)` and exits 0; the artifact is committed by the workflow (`896607de`).
+
+**The run.** `workflow_dispatch` of `runner-hang-probe.yml` with `rounds` 300; 2 m 36 s from creation to completion; every step green. On the runner the self-test printed `OK: 110 of 110 rows passed`, the three preflights ended 7, 6 and 6 ms after printing their FAIL lines (not counted), the probe exited 0 (every arm read every verdict of every round), and the three rotation positions were 100 each.
+
+**What the runner has** (the artifact's `facts`; one VM, one time):
+- Node `v24.24.0` at `/usr/local/bin/node`, V8 `13.6.233.17-node.66`, glibc 2.43, `NODE_OPTIONS` unset.
+- `--concurrent-sparkplug` ON by default (`--sparkplug` on, `--jitless` off).
+- 4 cores seen, `nproc` 4, AMD EPYC 9V74 80-Core; no cgroup `cpu.max` file; 15,983 MB; load average at the start 1.37, 0.44, 0.16.
+- Kernel `7.0.0-1024-azure`, Ubuntu 26.04.1 LTS, image `ubuntu26` version `20261214.36.1`.
+
+**The counts, with denominators.** Each arm: 300 runs, 300 verdicts read, 300 ended, 0 hung, 0 stream-open, 0 stuck, 0 unexpected, 0 errors; Wilson 95 percent interval 0.0 to 1.3 percent. Time from the FAIL lines to the exit: p50 5 to 6 ms, maximum 6 to 8 ms in all three arms. Classification: the default arm NOT-REPRODUCED; the other two NO-COMPARISON (neither arm hung, so there is nothing for a flag to remove).
+
+**What it shows**
+- **The runner's Node is v24.24.0**: the same version string as the local binary that hangs. Section 12 listed this as unknown. It holds for this image and this run only.
+- **The condition the local deadlock needs is present there**: `--concurrent-sparkplug` is ON by default and four cores are available.
+- **The m3 child, run alone and serially, did not hang in 900 runs on this VM** (300 per arm, none in any). The harness's own record is 8 of 92 m3 children hung (Wilson 4.5 to 16.2 percent). If the isolated child had hung at 8.7 percent, 0 of 300 would have a probability of 1.4e-12; at the interval's lower end, 1.1e-6; Fisher exact, 8 of 92 against 0 of 300, p = 7.2e-6. The local Node 24 here, same child, same probe code: 13 of 200 against 0 of 300, p = 5.3e-6.
+
+**What it does not show**
+- **Any cause.** It does not say why the harness's child hangs and this one did not.
+- **That the harness's conditions are the difference.** The probe runs the child with the harness's own argv (the self-test reads it back), but not through the harness's `runChild` helper, not after the nine other mutants, not with the harness's two concurrent baselines, and not on a VM that has already run the earlier steps of a long job. Which of these, if any, matters is not tested.
+- **Other VMs, hours or images.** The analysis found the harness's hangs leaning to fast runner tiers and in bursts (3 of the first 4 late jobs); this VM's tier is not known and one dispatch is one window of about two minutes.
+- **Anything about the two fixes on the runner.** With no default hang, `--no-concurrent-sparkplug` and `process.exitCode` could not be shown to remove one there. The local result (13 of 200 against 0 of 200 each) stays a local result.
+
+**Premises (Rule 100), after the command that tried to refute each.** (1) "The runner is Node 24": the dispatch could have refuted it and did not; it holds for this image. (2) "The isolated m3 child hangs on the runner at a rate a 300-run arm can read": refuted for this VM, 0 of 300.
+
+**Decision for the owner (nothing is built before an answer):** a second dispatch that runs the real `scripts/mutate-check-retired-model-ids.mjs` end to end, about 100 times, in two arms (as it is; and with `NODE_OPTIONS=--no-concurrent-sparkplug`), would say whether the hang needs the harness's own conditions. A hang there at about the harness's 8 of 92 would put the difference in the harness; no hang would put it in the VM or the hour. One such run costs about 3 to 4 minutes (the harness took 1.4 s here, once, with 0 of 12 children read by their verdict). The alternative is to re-dispatch this workflow at other hours, which costs 2.5 minutes each and tests only the VM. The section 9 decision ("Wait for a hang") is unchanged: no harness or script was edited.
