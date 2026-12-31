@@ -77,8 +77,10 @@ if (!CBBD_KEY) {
   for (const g of lateFinals) {
     const r = await get(`${base}/plays/game/${g.id}`, h, 30000);
     const plays = Array.isArray(r.json) ? r.json : [];
-    const lastW = plays.length ? plays.reduce((m, p) => Math.max(m, Date.parse(p.wallclock) || 0), 0) : 0;
-    log(`  [FINAL] id=${g.id} started ${g.startDate} (${lagS(g.startDate)}s ago): ${line(r)} plays=${plays.length}${lastW ? ` latest wallclock ${new Date(lastW).toISOString()} (${Math.round((Date.now() - lastW) / 1000)}s ago)` : ''}`);
+    // A play whose wallclock does not parse is counted as unread, never as time zero.
+    const stamps = plays.map((p) => Date.parse(p.wallclock)).filter(Number.isFinite);
+    const lastW = stamps.length ? Math.max(...stamps) : null;
+    log(`  [FINAL] id=${g.id} started ${g.startDate} (${lagS(g.startDate)}s ago): ${line(r)} plays=${plays.length}${lastW !== null ? ` latest wallclock ${new Date(lastW).toISOString()} (${Math.round((Date.now() - lastW) / 1000)}s ago; ${stamps.length} of ${plays.length} plays carry a readable wallclock)` : ''}`);
   }
   picks.push(...lateFinals.map((g) => ['FINAL', g]));
   const info1 = await get(`${base}/info`, h);
