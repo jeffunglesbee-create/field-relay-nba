@@ -1,0 +1,10 @@
+# node scripts/check-gio-journalism.mjs with GIO_JOURNALISM_MODULE set to a copy of src/gio-journalism.js carrying one mutant, 2026-12-31T15:07:53.337Z
+# the mutants are entries M20 to M25 of the check's own table (25 entries in all); each anchor is found exactly once before it is applied
+M20 an initial ends the sentence again: exit 1; rows red: J18
+M21 a lettered group or division is read as an initial: exit 1; rows red: J19
+M22 only an unaccented capital counts as an initial: exit 1; rows red: J18
+M23 a word in capitals counts as an initial: exit 1; rows red: J19
+M24 Serie A is read as an initial: exit 1; rows red: J19
+M25 Group C is read as an initial: exit 1; rows red: J19
+ran 6 of the 6 mutants M20 to M25; 6 turned a row red
+exit 0

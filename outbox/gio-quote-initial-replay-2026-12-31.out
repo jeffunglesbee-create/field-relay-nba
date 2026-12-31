@@ -1,0 +1,237 @@
+# node outbox/gio-quote-initial-replay-2026-12-31.mjs --load <saved reads>. The reads are the ones this script's own live run of
+# 2026-12-31 14:59:46Z to 15:01:36Z saved (751 requests to the deployed relay, two at a time, run alone; that run printed RESULT: PASS).
+# After that run one counter of the script was corrected (it counted calls, not quotes) and side counts were added (the "tonight" and
+# banned-phrase line, the two N-N lines), so this output was made again from the same reads, with no further request to production.
+before: src/gio-journalism.js at origin/main (eb75bd3f9); after: src/gio-journalism.js
+PART 1  days asked 236 (2026-05-09 to 2026-12-30), read 236, not read 0
+        briefs rows served 53891; distinct ids 20051; with text 20051; of a type the route may quote 12020
+        the quote differs for 283 of 12020 (2.35%); the old quote was under 10 characters in 88
+        new quote length: min 56, median 117, max 323
+        a figure of the form N-N (a score or a record) stands in the old quote in 112 of the 283 and in the new quote in 230
+        changed, by sport and type: CFB / game_recap 54; NHL / game_recap 45; MLS / game_recap 19; EFL League Two / game_recap 17; UEFA Europa Conference League / game_recap 14; EFL Championship / game_recap 13; EFL League One / game_recap 12; null / slate 11; MLB / game_recap 8; EPL / epl_match 8; MLS / night_owl 8; NFL / game_recap 8; UEFA Europa League / game_recap 6; FIFA World Cup / game_recap 5; NHL / night_owl 5; FA Cup / game_recap 5; EPL / game_recap 5; golf / game_brief 4; Ligue 1 / game_recap 4; La Liga / game_recap 4; Bundesliga / game_recap 4; Serie A / game_recap 4; AFL / game_brief 2; MLB / mlb_game 2; MLB / game_brief 2; UEFA Europa Conference League / night_owl 2; PGA Tour / game_recap 1; MLB / narrative_context 1; null / epl_match 1; MLS / epl_match 1; UEFA Europa League Qualifying / game_recap 1; UEFA Europa Conference League Qualifying / game_recap 1; La Liga / epl_match 1; Ligue 1 / epl_match 1; EFL Trophy / game_recap 1; UEFA Champions League / game_recap 1; CFB / night_owl 1; NFL / night_owl 1
+        lone capitals the new module still ends a quote at (more text follows): "Group C." 4, "Group F." 3, "Group J." 3, "Group H." 3, "Group E." 3, "Group A." 2, "Serie A." 2, "Group B." 1, "Group G." 1, "Group K." 1, "Group L." 1
+        not this change: quotes that stop where the text goes on in lower case (a cut inside a sentence): before 12, after 6 (ending in "pres." 4, "Bosnia-Herz." 1, "season." 1)
+        every full stop the new quotes run past, as "token next-word" (with the capitalised word before it, if any), 200 distinct:
+            40  D.C. United
+            12  U.S. Open
+             7  J.T. Ginn
+             6  U.S. Bank
+             5  Allen E. Paulson
+             5  Doyt L. Perry
+             5  Gerald J. Ford
+             5  Joan C. Edwards
+             5  M. M.
+             5  M. Roberts
+             5  S.B. Ballard
+             4  Amon G. Carter
+             4  Donald W. Reynolds
+             4  Elliott T. Bowers
+             4  Houchens Industries-L.T. Smith
+             4  J. Fowler’s
+             4  Robert W. Plaster
+             4  St. Louis
+             3  E. Finnie’s
+             3  F.C. København
+             3  J. Faulk
+             3  S. Darius
+             3  S. Gireno
+             2  A. Chapman
+             2  A. Thibaut
+             2  C. Hutson’s
+             2  D. Cooley’s
+             2  D.C. United.
+             2  E. Ji-Sung
+             2  H. A.
+             2  J. Greaves
+             2  J.J. McCarthy
+             2  M. Brandsegg-Nygård,
+             2  M. Schaefer
+             2  M. Schaefer’s
+             2  M. Tomkins,
+             2  M.C.G. into
+             2  O. Lynch
+             2  O. Moore’s
+             2  U.S. Open.
+             1  Á. Berenguer
+             1  A. Cornelius
+             1  A. Gouiri,
+             1  A. Jashari
+             1  A. Silva
+             1  A. Svechnikov.
+             1  A. Ueda
+             1  A.J. Ewing’s
+             1  B. Bowman
+             1  B. Burrowes
+             1  B. Gerenabarrena,
+             1  B. Kindel
+             1  B. Kovács
+             1  B. Nadeau,
+             1  B. Nelson,
+             1  B. Perry
+             1  B. Sarpong-Wiredu's
+             1  B. Touré
+             1  Barnsley's B. Touré
+             1  Bradshaw, J. Austerfield,
+             1  Brief H. Mustapha's
+             1  C. Hutson
+             1  C. Reinhardt,
+             1  C. Roberts
+             1  C.J. Stroud
+             1  Cologne's M. Moore
+             1  County's C. Grant
+             1  Crawley's K. Cameron
+             1  D. Brown
+             1  D. Levi’s
+             1  D. Moncada
+             1  D. Ouattara
+             1  D. Tarasov’s
+             1  D.C. as
+             1  D.C. by
+             1  D.C. United,
+             1  D.C. with
+             1  Dana J. Dykhouse
+             1  E. Diop
+             1  E. Lepaul
+             1  F. Correia
+             1  F. Dele-Bashiru
+             1  F. Draper
+             1  F. Emmery
+             1  F. López's
+             1  F. Torres
+             1  G. Kuol
+             1  G. McKenna’s
+             1  Galarreta, A. Laporte,
+             1  Gerenabarrena, O. Sancet,
+             1  Gridin, M. Coronato,
+             1  H. Álvarez
+             1  H. Hedges
+             1  I. Alemayehu
+             1  I. Mbaye
+             1  J. Barron.
+             1  J. Blake
+             1  J. Castagna
+             1  J. Crole
+             1  J. Daley
+             1  J. Davidson
+             1  J. Egan
+             1  J. Evans
+             1  J. Fowler,
+             1  J. Gbode.
+             1  J. Gibson’s
+             1  J. Hallum’s
+             1  J. Headley
+             1  J. Jinjolava
+             1  J. Manzambi
+             1  J. McPake
+             1  J. Mellish
+             1  J. Opoku
+             1  J. Payne
+             1  J. Sanders
+             1  J. Silva
+             1  J. Stokes
+             1  J. Tabiner
+             1  J.T. Ginn,
+             1  J.T. Ginn.
+             1  J.T. Ginn’s
+             1  J.T. Realmuto’s
+             1  K. Alajbegovic’s
+             1  K. Dempsey
+             1  K. Dimitrov’s
+             1  K. Figueroa
+             1  K. Grant
+             1  K. Lofthouse
+             1  K. Miller,
+             1  K. Spence
+             1  L. Ayinde
+             1  L. Bonis
+             1  L. Dobbs
+             1  L. Kastrati’s
+             1  L. Morrison.
+             1  L. Salvesen
+             1  L. Sousa
+             1  L.T. Smith
+             1  Lille's N. Mukau
+             1  M. Abu
+             1  M. Ayhan
+             1  M. Dia’s
+             1  M. Friedl
+             1  M. Godden
+             1  M. Gridin,
+             1  M. Helm.
+             1  M. Hippolyte’s
+             1  M. Jankowski
+             1  M. McKenzie
+             1  M. O’Mahony
+             1  M. Postava
+             1  M. Reilly
+             1  M. Schaefer,
+             1  M. Servais
+             1  Miller, L. Stankoven,
+             1  minutes—K. Connolly
+             1  N. Angulo
+             1  N. Benbouali
+             1  N. Capaldo
+             1  N. Elphege's
+             1  N. Sadiki
+             1  N. Veratschnig
+             1  N. Williams
+             1  Nadeau, J. Robidas,
+             1  Newport's O. Aderoju
+             1  O. Dale
+             1  O. Palmer
+             1  O. Urhoghide
+             1  Oppong, C. Tengstedt,
+             1  R. Brownlie
+             1  R. Hackett-Fairchild
+             1  R. Hackett-Fairchild’s
+             1  R. Kavuma-Mcqueen
+             1  R. Leonard
+             1  R. Poirier
+             1  R. Terrats
+             1  R. Vargas
+             1  S. Bazdar
+             1  S. Godoy
+             1  S. Greenwood
+             1  S. Knight
+             1  S. Lavery
+             1  S. Nemec
+             1  S. Oppong,
+             1  S. Yalala’s
+             1  S.C.G. on
+             1  Sancet, I. Ruiz
+             1  Stephen F. Austin
+             1  T. Bradshaw,
+             1  T. Connelly
+             1  T. Conway
+             1  T. Goodrham
+             1  T. Jarry’s
+             1  T. Jørgensen
+             1  T. Kartye.
+             1  T. Martínez
+             1  U. Mathisen
+             1  V. Sasso
+             1  W. Geubbels
+             1  Z. Swanson
+PART 2  slates 11 (2026-06-20, 2026-07-04, 2026-09-19, 2026-10-21, 2026-11-04, 2026-11-25, 2026-11-26, 2026-12-02, 2026-12-06, 2026-12-12, 2026-12-30); final games with an ESPN id asked for 515; answered 200 515
+        briefs with a quoted line 279; the shown quote changes in 12; some quote in the body changes in 34; served quotes whose stored write-up was not among those read, so their new form is not known and they count as unchanged: 2
+        by competition, shown quote changes / briefs with a quote / briefs: CFB 0/4/81; NBA 0/22/66; NHL 0/18/54; MLB 0/15/37; EPL 0/27/27; EFL Championship 3/11/27; UEFA Champions League 0/25/27; EFL League One 2/11/25; EFL League Two 0/12/24; MLS 1/20/22; UEFA Europa League 0/19/19; UEFA Europa Conference League 0/18/18; NFL 2/16/16; La Liga 0/15/15; Ligue 1 3/13/13; Bundesliga 0/12/12; Serie A 1/11/11; WNBA 0/5/8; golf 0/0/6; FA Cup 0/4/4; CFL 0/0/2; EFL Trophy 0/1/1
+          MLS_2026-09-19_e761819: "Charlotte improved to 9-5-7 this season by defeating D.C." -> "Charlotte improved to 9-5-7 this season by defeating D.C. United 3-1 at Bank of America Stadium."
+          Ligue 1_2026-12-06_e401876380: "Toulouse secured a 3-2 victory over Rennes at Stadium Municipal de Toulouse as S." -> "Toulouse secured a 3-2 victory over Rennes at Stadium Municipal de Toulouse as S. Oppong, C. Tengstedt, and T. Jørgensen scored tonight."
+          NFL_2026-12-06_e401873098: "Minnesota improved to 8-3 this season by defeating Atlanta 28-14 at U.S." -> "Minnesota improved to 8-3 this season by defeating Atlanta 28-14 at U.S. Bank Stadium."
+          NFL_2026-12-06_e401873106: "Minnesota improved to 8-3 this season by defeating Atlanta 28-14 at U.S." -> "Minnesota improved to 8-3 this season by defeating Atlanta 28-14 at U.S. Bank Stadium."
+          Serie A_2026-12-12_e401874982: "Lecce upset Napoli 1-0 at Stadio Diego Armando Maradona after W." -> "Lecce upset Napoli 1-0 at Stadio Diego Armando Maradona after W. Geubbels scored the decisive goal in the 10th minute this match."
+          Ligue 1_2026-12-12_e401876370: "PSG secured a 2-0 win over Toulouse at Stadium Municipal de Toulouse as an M." -> "PSG secured a 2-0 win over Toulouse at Stadium Municipal de Toulouse as an M. McKenzie own goal at 15' this season and an F. Torres strike at 30' this season decided the match."
+          Ligue 1_2026-12-12_e401876373: "Le Havre AC defeated Lens 1-0 at Stade Bollaert-Delelis as V." -> "Le Havre AC defeated Lens 1-0 at Stade Bollaert-Delelis as V. Sasso scored the lone goal 10 minutes into this match."
+          EFL Championship_2026-12-12_e401880094: "R." -> "R. Kavuma-Mcqueen secured a 1-0 win for Portsmouth at Deepdale tonight by scoring in the 84th minute."
+          EFL Championship_2026-12-12_e401880091: "Lincoln City upset Stoke 2-0 at LNER Stadium as R." -> "Lincoln City upset Stoke 2-0 at LNER Stadium as R. Hackett-Fairchild and F. Draper scored in the 24th and 44th minutes this match."
+          EFL Championship_2026-12-12_e401880095: "R." -> "R. Kavuma-Mcqueen secured a 1-0 win for Portsmouth at Deepdale tonight by scoring in the 84th minute."
+          EFL League One_2026-12-12_e401880705: "J." -> "J. Mellish broke the deadlock for Wigan in the 71st minute, but M. O’Mahony leveled for Burton Albion in the 88th minute to force a 1-1 draw at Pirelli Stadium."
+          EFL League One_2026-12-12_e401880065: "C." -> "C. Roberts opened the scoring for Notts County in the 6th minute this season, but H. Hedges equalized for Wimbledon in the 77th minute this season to force a 1-1 draw at Meadow Lane."
+        not this change: of 373 distinct quotes served (rematch and team callbacks), 150 say "tonight" under a lead that names an earlier date; quotes carrying a phrase the app bans from generated text: "thriller" 3
+PART 3  the recap writers' packet over 512 served briefs (one per game): its text changes in 12, by 3 to 45 estimated tokens (median 20)
+        largest packet as served 451, with the new quotes 451; over the cap of 540 (the block is left out above it): as served 0, with the new quotes 0
+        the 12 quoted lines that change in those packets: a figure of the form N-N stands in the quote as served in 7, with the new quotes in 12 (the packet's Voice line tells the writer to paraphrase a prior brief and never repeat its score)
+inputs: re-used from the reads a run saved at 2026-12-31T15:01:35.539Z (748 answers); this run made 0 requests
+coverage: 12020 stored write-ups of 20051 distinct briefs rows on 236 of 236 days; 515 served briefs on 11 slates. Not covered: write-ups filed outside 2026-05-09 to 2026-12-30, and any text stored after this run.
+RESULT: PASS
+exit 0

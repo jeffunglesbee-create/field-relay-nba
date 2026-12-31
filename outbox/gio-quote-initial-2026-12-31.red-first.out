@@ -1,0 +1,10 @@
+# node scripts/check-gio-journalism.mjs, rows J18 and J19 added, src/gio-journalism.js at 91f043bf2 (the local label commit), 2026-12-31T14:36:58Z
+# The sentence cutter at 91f043bf2 is the one on origin/main (eb75bd3f9): the two texts, from "const NOT_A_SENTENCE_END" to the end of firstSentence, compare equal.
+# This header was corrected by the records commit. It read "as deployed (91f043bf2)", and 91f043bf2 is not deployed. The lines below are as printed.
+FAIL J18 a quoted sentence does not stop at an initial: a player's (plain or accented), a club's ("D.C. United") or a venue's ("U.S. Bank Stadium", "Allen E. Paulson Stadium"): Expected values to be strictly equal:
++ actual - expected
+
++ 'R.'
+- 'R. Kavuma-Mcqueen secured a 1-0 win for Portsmouth at Deepdale tonight by scoring in the 84th minute.'
+
+exit 1

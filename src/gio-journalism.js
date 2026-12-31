@@ -53,6 +53,12 @@ function sentence(s) {
 // ("Michael Porter Jr.") does not end it: the live archive's briefs carry decimals in about one in five (2026-12-27, measured on D1), and
 // the first version cut "averages 22.0 PPG" to "averages 22." in a served sentence.
 const NOT_A_SENTENCE_END = /\b(?:Jr|Sr|St|Dr|Mr|Mrs|Ms|vs|No)\.$/;
+// A capital letter standing alone before the "." is an initial ("R. Kavuma-Mcqueen", "Á. Berenguer", "D.C. United", "U.S. Bank Stadium",
+// "Allen E. Paulson Stadium"), so it does not end the sentence either: on 2026-12-31 the route served `FIELD noted: "R."` and
+// "... defeating Atlanta 28-14 at U.S." as whole quotes. The lone capital that does end a sentence in the stored write-ups names a group
+// or a division ("the top spot in Group C.", "standing in Serie A."): 24 of the 12,020 quotable write-ups read that day, and those stay ends.
+const AN_INITIAL = /(?:^|[^\p{L}\p{N}_])\p{Lu}\.$/u;
+const A_LETTERED_NAME = /(?:^|[^\p{L}\p{N}_])(?:Group|Serie)\s\p{Lu}\.$/u;
 function firstSentence(text) {
   const t = String(text ?? '').trim();
   const end = /[.!?](?=\s|$)/g;
@@ -60,6 +66,7 @@ function firstSentence(text) {
   while ((m = end.exec(t)) !== null) {
     const head = t.slice(0, m.index + 1);
     if (m[0] === '.' && NOT_A_SENTENCE_END.test(head)) continue;
+    if (m[0] === '.' && AN_INITIAL.test(head) && !A_LETTERED_NAME.test(head)) continue;
     return head.trim();
   }
   return t;

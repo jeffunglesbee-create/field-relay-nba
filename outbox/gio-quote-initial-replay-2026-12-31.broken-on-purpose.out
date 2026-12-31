@@ -1,0 +1,110 @@
+# Each run below uses a deliberately broken COPY (src/gio-journalism.js and src/context-assembler.js themselves are untouched) and the saved reads of the live run, so it makes no request.
+# The indented list of every "token next-word" pattern is left out of this file; the record output holds the real one.
+
+# broken on purpose 1: the lettered-name exception removed (the line reads: if (m[0] === '.' && AN_INITIAL.test(head)) continue;)
+before: src/gio-journalism.js at origin/main (eb75bd3f9); after: src/.gio-journalism-broken-no-lettered-names.mjs
+PART 1  days asked 236 (2026-05-09 to 2026-12-30), read 236, not read 0
+        briefs rows served 53891; distinct ids 20051; with text 20051; of a type the route may quote 12020
+        the quote differs for 307 of 12020 (2.55%); the old quote was under 10 characters in 88
+        new quote length: min 56, median 123, max 460
+        a figure of the form N-N (a score or a record) stands in the old quote in 127 of the 307 and in the new quote in 247
+        changed, by sport and type: CFB / game_recap 54; NHL / game_recap 45; FIFA World Cup / game_recap 21; MLS / game_recap 19; EFL League Two / game_recap 17; UEFA Europa Conference League / game_recap 14; EFL Championship / game_recap 13; EFL League One / game_recap 12; null / slate 11; EPL / epl_match 9; MLB / game_recap 8; MLS / night_owl 8; NFL / game_recap 8; UEFA Europa League / game_recap 6; FIFA World Cup / night_owl 5; NHL / night_owl 5; FA Cup / game_recap 5; EPL / game_recap 5; golf / game_brief 4; Ligue 1 / game_recap 4; La Liga / game_recap 4; Bundesliga / game_recap 4; Serie A / game_recap 4; AFL / game_brief 2; MLB / mlb_game 2; MLB / game_brief 2; La Liga / epl_match 2; UEFA Europa Conference League / night_owl 2; PGA Tour / game_recap 1; FIFA World Cup / wc_matchup 1; MLB / narrative_context 1; null / epl_match 1; MLS / epl_match 1; UEFA Europa League Qualifying / game_recap 1; UEFA Europa Conference League Qualifying / game_recap 1; Ligue 1 / epl_match 1; EFL Trophy / game_recap 1; UEFA Champions League / game_recap 1; CFB / night_owl 1; NFL / night_owl 1
+        lone capitals the new module still ends a quote at (more text follows): none
+        not this change: quotes that stop where the text goes on in lower case (a cut inside a sentence): before 12, after 6 (ending in "pres." 4, "Bosnia-Herz." 1, "season." 1)
+        every full stop the new quotes run past, as "token next-word" (with the capitalised word before it, if any), 216 distinct:
+PART 2  slates 11 (2026-06-20, 2026-07-04, 2026-09-19, 2026-10-21, 2026-11-04, 2026-11-25, 2026-11-26, 2026-12-02, 2026-12-06, 2026-12-12, 2026-12-30); final games with an ESPN id asked for 515; answered 200 515
+        briefs with a quoted line 279; the shown quote changes in 12; some quote in the body changes in 34; served quotes whose stored write-up was not among those read, so their new form is not known and they count as unchanged: 2
+        by competition, shown quote changes / briefs with a quote / briefs: CFB 0/4/81; NBA 0/22/66; NHL 0/18/54; MLB 0/15/37; EPL 0/27/27; EFL Championship 3/11/27; UEFA Champions League 0/25/27; EFL League One 2/11/25; EFL League Two 0/12/24; MLS 1/20/22; UEFA Europa League 0/19/19; UEFA Europa Conference League 0/18/18; NFL 2/16/16; La Liga 0/15/15; Ligue 1 3/13/13; Bundesliga 0/12/12; Serie A 1/11/11; WNBA 0/5/8; golf 0/0/6; FA Cup 0/4/4; CFL 0/0/2; EFL Trophy 0/1/1
+        not this change: of 373 distinct quotes served (rematch and team callbacks), 150 say "tonight" under a lead that names an earlier date; quotes carrying a phrase the app bans from generated text: "thriller" 3
+PART 3  the recap writers' packet over 512 served briefs (one per game): its text changes in 12, by 3 to 45 estimated tokens (median 20)
+        largest packet as served 451, with the new quotes 451; over the cap of 540 (the block is left out above it): as served 0, with the new quotes 0
+        the 12 quoted lines that change in those packets: a figure of the form N-N stands in the quote as served in 7, with the new quotes in 12 (the packet's Voice line tells the writer to paraphrase a prior brief and never repeat its score)
+inputs: re-used from the reads a run saved at 2026-12-31T15:01:35.539Z (748 answers); this run made 0 requests
+coverage: 12020 stored write-ups of 20051 distinct briefs rows on 236 of 236 days; 515 served briefs on 11 slates. Not covered: write-ups filed outside 2026-05-09 to 2026-12-30, and any text stored after this run.
+PROBLEM runs on past a sentence end: "Group B. This" in night_owl_2026-06-19_football:1489387
+PROBLEM runs on past a sentence end: "Group C. The" in night_owl_2026-06-20_football:1489390
+PROBLEM runs on past a sentence end: "Group F. The" in wc_matchup_wc26_g20_tun_jpn
+PROBLEM runs on past a sentence end: "Group F. This" in night_owl_2026-06-22_football:1489394
+PROBLEM runs on past a sentence end: "Group F. This" in night_owl_2026-06-22_wc26_g20_tun_jpn
+PROBLEM runs on past a sentence end: "Group G. This" in night_owl_2026-06-22_football:1489396
+PROBLEM runs on past a sentence end: "Group K. While" in game_recap_wc26_football:1539008
+PROBLEM runs on past a sentence end: "Group C. While" in game_recap_1489406_2026-06-25
+PROBLEM runs on past a sentence end: "Group A. While" in game_recap_wc26_espn:760438
+PROBLEM runs on past a sentence end: "Group H. While" in game_recap_760428_2026-07-05
+PROBLEM runs on past a sentence end: "Group L. While" in game_recap_760437_2026-07-05
+PROBLEM runs on past a sentence end: "Group A. While" in game_recap_760438_2026-07-05
+PROBLEM runs on past a sentence end: "Group E. This" in game_recap_wc26_espn:760446
+PROBLEM runs on past a sentence end: "Group H. While" in game_recap_wc26_espn:760450
+PROBLEM runs on past a sentence end: "Group H. While" in game_recap_760450_2026-07-05
+PROBLEM runs on past a sentence end: "Group C. While" in game_recap_wc26_espn:760464
+PROBLEM runs on past a sentence end: "Group C. While" in game_recap_760464_2026-07-05
+RESULT: FAIL (17 problems)
+exit 1
+
+# broken on purpose 2: any capital before a full stop read as an initial (const AN_INITIAL = /\p{Lu}\.$/u;)
+before: src/gio-journalism.js at origin/main (eb75bd3f9); after: src/.gio-journalism-broken-any-capital.mjs
+PART 1  days asked 236 (2026-05-09 to 2026-12-30), read 236, not read 0
+        briefs rows served 53891; distinct ids 20051; with text 20051; of a type the route may quote 12020
+        the quote differs for 479 of 12020 (3.99%); the old quote was under 10 characters in 88
+        new quote length: min 56, median 160, max 1052
+        a figure of the form N-N (a score or a record) stands in the old quote in 283 of the 479 and in the new quote in 407
+        changed, by sport and type: CFB / game_recap 71; MLS / game_recap 65; NHL / game_recap 47; FIFA World Cup / game_recap 35; MLB / game_recap 22; null / slate 19; EFL League Two / game_recap 17; UEFA Europa Conference League / game_recap 16; EFL Championship / game_recap 14; WNBA / game_recap 13; NFL / game_recap 13; EFL League One / game_recap 13; EPL / epl_match 11; UEFA Europa League / game_recap 10; MLB / mlb_game 8; MLS / night_owl 8; Serie A / game_recap 7; Ligue 1 / game_recap 7; Bundesliga / game_recap 7; MLB / narrative_context 6; NHL / night_owl 6; FA Cup / game_recap 6; MLB / night_owl 5; La Liga / game_recap 5; EPL / game_recap 5; golf / game_brief 4; UEFA Champions League / game_recap 3; EFL Trophy / game_recap 3; NBA / night_owl 3; AFL / game_brief 2; FIFA World Cup / narrative_context 2; FIFA World Cup / wc_matchup 2; WNBA / wnba_game 2; MLB / game_brief 2; UEFA Europa Conference League Qualifying / game_recap 2; null / compound 2; UEFA Europa Conference League / night_owl 2; NBA / debrief 1; PGA Tour / game_recap 1; FIFA World Cup / night_owl 1; wnba / narrative_context 1; null / epl_match 1; MLS / epl_match 1; UEFA Europa League Qualifying / game_recap 1; La Liga / epl_match 1; Ligue 1 / epl_match 1; La Liga / night_owl 1; UEFA Champions League / night_owl 1; CFB / night_owl 1; NFL / night_owl 1; NBA / game_recap 1
+        lone capitals the new module still ends a quote at (more text follows): "Group C." 4, "Group F." 3, "Group J." 3, "Group H." 3, "Group E." 3, "Group A." 2, "Serie A." 2, "Group B." 1, "Group G." 1, "Group K." 1, "Group L." 1
+        not this change: quotes that stop where the text goes on in lower case (a cut inside a sentence): before 12, after 6 (ending in "pres." 4, "Bosnia-Herz." 1, "season." 1)
+        every full stop the new quotes run past, as "token next-word" (with the capitalised word before it, if any), 354 distinct:
+PART 2  slates 11 (2026-06-20, 2026-07-04, 2026-09-19, 2026-10-21, 2026-11-04, 2026-11-25, 2026-11-26, 2026-12-02, 2026-12-06, 2026-12-12, 2026-12-30); final games with an ESPN id asked for 515; answered 200 515
+        briefs with a quoted line 279; the shown quote changes in 21; some quote in the body changes in 46; served quotes whose stored write-up was not among those read, so their new form is not known and they count as unchanged: 2
+        by competition, shown quote changes / briefs with a quote / briefs: CFB 0/4/81; NBA 0/22/66; NHL 0/18/54; MLB 0/15/37; EPL 0/27/27; EFL Championship 3/11/27; UEFA Champions League 0/25/27; EFL League One 2/11/25; EFL League Two 0/12/24; MLS 6/20/22; UEFA Europa League 3/19/19; UEFA Europa Conference League 1/18/18; NFL 2/16/16; La Liga 0/15/15; Ligue 1 3/13/13; Bundesliga 0/12/12; Serie A 1/11/11; WNBA 0/5/8; golf 0/0/6; FA Cup 0/4/4; CFL 0/0/2; EFL Trophy 0/1/1
+        not this change: of 373 distinct quotes served (rematch and team callbacks), 150 say "tonight" under a lead that names an earlier date; quotes carrying a phrase the app bans from generated text: "thriller" 3
+PART 3  the recap writers' packet over 512 served briefs (one per game): its text changes in 21, by 3 to 45 estimated tokens (median 21)
+        largest packet as served 451, with the new quotes 451; over the cap of 540 (the block is left out above it): as served 0, with the new quotes 0
+        the 21 quoted lines that change in those packets: a figure of the form N-N stands in the quote as served in 16, with the new quotes in 21 (the packet's Voice line tells the writer to paraphrase a prior brief and never repeat its score)
+inputs: re-used from the reads a run saved at 2026-12-31T15:01:35.539Z (748 answers); this run made 0 requests
+coverage: 12020 stored write-ups of 20051 distinct briefs rows on 236 of 236 days; 515 served briefs on 11 slates. Not covered: write-ups filed outside 2026-05-09 to 2026-12-30, and any text stored after this run.
+PROBLEM runs on past a sentence end: "a WC. Despite" in narrative_wc_team_alg
+PROBLEM runs on past a sentence end: "-1% HR. Both" in mlb_game_2026-06-21_g4
+PROBLEM runs on past a sentence end: "on ESPN. This" in wnba_game_2026-06-21_g1
+PROBLEM runs on past a sentence end: "the WNBA. This" in wnba_game_2026-06-22_g16
+PROBLEM runs on past a sentence end: "1.0 GB. The" in night_owl_2026-06-30_824420
+PROBLEM runs on past a sentence end: "on ESPN. The" in narrative_context_mlb_401815986
+PROBLEM runs on past a sentence end: "4.77 ERA. The" in game_recap_mlb_401816114
+PROBLEM runs on past a sentence end: "Apple TV. This" in game_recap_fifa world cup_761685
+PROBLEM runs on past a sentence end: "Apple TV. This" in game_recap_mls_401864004
+PROBLEM runs on past a sentence end: "and MLS. The" in slate_2026-07-29_backfill
+PROBLEM runs on past a sentence end: "Apple TV. This" in game_recap_mls_761701
+PROBLEM runs on past a sentence end: "on WIVB. The" in game_recap_nfl_401873282
+PROBLEM runs on past a sentence end: "Apple TV. This" in game_recap_mls_761728
+PROBLEM runs on past a sentence end: "and MLB. In" in slate_2026-09-01_backfill
+PROBLEM runs on past a sentence end: "the NFL. In" in slate_2026-09-09_backfill
+PROBLEM runs on past a sentence end: "on CBS. The" in game_recap_nfl_401872924
+PROBLEM runs on past a sentence end: "on BTN. The" in game_recap_cfb_401858450
+PROBLEM runs on past a sentence end: "on CBS. The" in game_recap_cfb_401858457
+PROBLEM runs on past a sentence end: "Apple TV. The" in game_recap_mls_761821
+PROBLEM runs on past a sentence end: "on NBC. The" in game_recap_cfb_401858453
+... and 21 more
+RESULT: FAIL (41 problems)
+exit 1
+
+# broken on purpose 3: a copy of src/context-assembler.js with a line put between the comment and "budget: 360," (GIO_ASSEMBLER_SOURCE), so the script cannot read the cap
+before: src/gio-journalism.js at origin/main (eb75bd3f9); after: src/gio-journalism.js
+PART 1  days asked 236 (2026-05-09 to 2026-12-30), read 236, not read 0
+        briefs rows served 53891; distinct ids 20051; with text 20051; of a type the route may quote 12020
+        the quote differs for 283 of 12020 (2.35%); the old quote was under 10 characters in 88
+        new quote length: min 56, median 117, max 323
+        a figure of the form N-N (a score or a record) stands in the old quote in 112 of the 283 and in the new quote in 230
+        changed, by sport and type: CFB / game_recap 54; NHL / game_recap 45; MLS / game_recap 19; EFL League Two / game_recap 17; UEFA Europa Conference League / game_recap 14; EFL Championship / game_recap 13; EFL League One / game_recap 12; null / slate 11; MLB / game_recap 8; EPL / epl_match 8; MLS / night_owl 8; NFL / game_recap 8; UEFA Europa League / game_recap 6; FIFA World Cup / game_recap 5; NHL / night_owl 5; FA Cup / game_recap 5; EPL / game_recap 5; golf / game_brief 4; Ligue 1 / game_recap 4; La Liga / game_recap 4; Bundesliga / game_recap 4; Serie A / game_recap 4; AFL / game_brief 2; MLB / mlb_game 2; MLB / game_brief 2; UEFA Europa Conference League / night_owl 2; PGA Tour / game_recap 1; MLB / narrative_context 1; null / epl_match 1; MLS / epl_match 1; UEFA Europa League Qualifying / game_recap 1; UEFA Europa Conference League Qualifying / game_recap 1; La Liga / epl_match 1; Ligue 1 / epl_match 1; EFL Trophy / game_recap 1; UEFA Champions League / game_recap 1; CFB / night_owl 1; NFL / night_owl 1
+        lone capitals the new module still ends a quote at (more text follows): "Group C." 4, "Group F." 3, "Group J." 3, "Group H." 3, "Group E." 3, "Group A." 2, "Serie A." 2, "Group B." 1, "Group G." 1, "Group K." 1, "Group L." 1
+        not this change: quotes that stop where the text goes on in lower case (a cut inside a sentence): before 12, after 6 (ending in "pres." 4, "Bosnia-Herz." 1, "season." 1)
+        every full stop the new quotes run past, as "token next-word" (with the capitalised word before it, if any), 200 distinct:
+PART 2  slates 11 (2026-06-20, 2026-07-04, 2026-09-19, 2026-10-21, 2026-11-04, 2026-11-25, 2026-11-26, 2026-12-02, 2026-12-06, 2026-12-12, 2026-12-30); final games with an ESPN id asked for 515; answered 200 515
+        briefs with a quoted line 279; the shown quote changes in 12; some quote in the body changes in 34; served quotes whose stored write-up was not among those read, so their new form is not known and they count as unchanged: 2
+        by competition, shown quote changes / briefs with a quote / briefs: CFB 0/4/81; NBA 0/22/66; NHL 0/18/54; MLB 0/15/37; EPL 0/27/27; EFL Championship 3/11/27; UEFA Champions League 0/25/27; EFL League One 2/11/25; EFL League Two 0/12/24; MLS 1/20/22; UEFA Europa League 0/19/19; UEFA Europa Conference League 0/18/18; NFL 2/16/16; La Liga 0/15/15; Ligue 1 3/13/13; Bundesliga 0/12/12; Serie A 1/11/11; WNBA 0/5/8; golf 0/0/6; FA Cup 0/4/4; CFL 0/0/2; EFL Trophy 0/1/1
+        not this change: of 373 distinct quotes served (rematch and team callbacks), 150 say "tonight" under a lead that names an earlier date; quotes carrying a phrase the app bans from generated text: "thriller" 3
+PART 3  the recap writers' packet over 512 served briefs (one per game): its text changes in 12, by 3 to 45 estimated tokens (median 20)
+        largest packet as served 451, with the new quotes 451; over the cap of NaN (the block is left out above it): as served 0, with the new quotes 0
+        the 12 quoted lines that change in those packets: a figure of the form N-N stands in the quote as served in 7, with the new quotes in 12 (the packet's Voice line tells the writer to paraphrase a prior brief and never repeat its score)
+inputs: re-used from the reads a run saved at 2026-12-31T15:01:35.539Z (748 answers); this run made 0 requests
+coverage: 12020 stored write-ups of 20051 distinct briefs rows on 236 of 236 days; 515 served briefs on 11 slates. Not covered: write-ups filed outside 2026-05-09 to 2026-12-30, and any text stored after this run.
+PROBLEM src/context-assembler.js no longer holds the token estimate or the budget line this script reads: Part 3 is not measured
+RESULT: FAIL (1 problems)
+exit 1
