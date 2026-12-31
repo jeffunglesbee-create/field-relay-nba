@@ -55,3 +55,7 @@ Artifacts: `outbox/probe-live-sources-20261231T022401Z.txt`, `outbox/probe-live-
 ## Open decision (the owner's)
 
 How NBA shots reach a page during play: `/espn-summary` as it is, or a runner that reads cdn.nba.com in a loop and writes R2 for the relay to serve. Recorded as an addendum to `docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md` (BUILD-ON-A: no new CC-CMD). Rule 45: whether nba.com's files may be copied to R2 and served is for human review.
+
+## CORRECTION 2026-12-31 02:40Z: "196 of 196" counted free throws
+
+The ESPN line above, "`coordinate` on 196 of 196 shooting plays", counted every play that has a `coordinate` object. On the same saved answer (game 401910220, read 02:22:19Z): 139 of 139 field goals carry a real coordinate, and the 57 free throws carry a placeholder (`x` -214748340, `y` -214748365). A page that plots shots must drop the placeholder. The college line ("185 of 185") was counted with the placeholder excluded and stands. Also measured after this document was written: the summary answer was 424,913 bytes, the relay serves it with `access-control-allow-origin: *` and `cache-control: public, max-age=25`.
