@@ -1,5 +1,18 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-31 (owner: "Yes" to "a new relay route `/nba/live/shots` and its allow-list entry") — the compact NBA shots route, pushed, deploy running
+
+**HEAD:** `dc03c86` → `3f5a855` (the route), `2ba37aa` (probe fix), `7a4de8a` (merge) and the commit carrying this entry · **Branch:** main
+
+**Session doc:** outbox/cc-session-2026-12-31-nba-live-shots.md
+
+- **Built:** `GET /nba/live/shots?event=<espn id>&from=<0..9999>` (`src/nba-live-shots.js`, route and `/mcp` allow-list entry in `src/index.js`): every field goal attempt of one NBA game from the 25 s cached ESPN summary, under 11,000 bytes a reply, paged by `more`/`from`. Contract: `CONTRACTS.md`, synced to jubilant-bassoon `1d33b039`.
+- **Reader:** the claude.ai artifact "NBA live shots" (slug `1f3f717c-e6a3-43af-b8cf-a567f5c44da8`, source field-playground `prototypes/nba-live-shots/` on branch `claude/keen-einstein-bfpeu9`), through the FIELD Handoff connector's `probe_relay_route`.
+- **Checked before the push:** 14 + 9 checks, 29 of 29 mutants caught; deploy.yml's 205 pre-deploy steps run here (203 passed; the 2 others are explained in the session doc).
+- **Fixed, mine:** `guards` was red on `main` from `fe8ce9d` (02:25Z) to this push, one step of 126, from my probe rewrite; `2ba37aa`.
+- **Measured 2026-12-31, three games:** the rows equal ESPN's box score for 56 of 59 shooters; the other 3 each carry one missed end-of-period heave the box score leaves out.
+- **STAGED when written (05:00Z):** the deployed route and the page showing shots. Deploy run `52904752155` started 04:55Z. Unblock and verify commands are in the session doc; its last section records the result.
+
 ## SESSION CLOSE-OUT — 2026-12-31 (owner: "Yes" to the real retired-id harness run about 100 times on a runner, in two arms) — the harness probe, built
 
 **HEAD:** `174ee4df` → `ea5fd5b1` (the probe), `9e6d8e90` (merge), `fe77e550` (artifact) and the commit carrying this result · **Branch:** main
