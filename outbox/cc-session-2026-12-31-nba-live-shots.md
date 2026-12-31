@@ -133,3 +133,11 @@ missed `Heave Jump Shot` is removed (NO, DET, PHX, HOU). No line differs otherwi
 game in play. Next game: SA at CHA, 2026-12-31 18:00Z, event 401910226. The owner reloading the page is what shows shots inside claude.ai.
 The page's heave note was updated to the six-game figure (artifact version `1798695471-3e80`).
 
+## Owner's report (added 15:35Z)
+
+The owner reloaded the page after the deploy and reported: "Dots appear on the court". That closes "the page showing shots inside claude.ai"
+for a finished game: connector, relay route and drawing work end to end in the real app. It is the owner's words, not a capture; which game
+and how many dots were not stated. `guards` on `380b933`, the first commit after the fix `2ba37aa`, completed success.
+
+**Still STAGED, unchanged:** a game in play (first: SA at CHA, 18:00Z, event 401910226), and the 30 s refresh over many minutes.
+
