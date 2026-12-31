@@ -1,5 +1,17 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-31 (owner: "Yes" to the real retired-id harness run about 100 times on a runner, in two arms) — the harness probe, built
+
+**HEAD:** `174ee4df` → the commit carrying this entry · **Branch:** main
+
+**Session doc:** outbox/cc-session-2026-12-29-child-verdict.md
+
+- **Built:** `.github/workflows/runner-harness-probe.yml` (dispatch only, `rounds` 3 to 300, default 100) runs `scripts/runner-harness-probe.mjs`: the real `scripts/mutate-check-retired-model-ids.mjs` once per arm per round, arm order rotated, default against `--no-concurrent-sparkplug`; one stored string per run; `--check` re-derives every count and the analysis. Reuses `scripts/runner-hang-probe.mjs` unchanged.
+- **Deviation from the owner's wording:** `NODE_OPTIONS=--no-concurrent-sparkplug` is refused by Node 22.24.0 and 24.24.0 (exit 9), so the flag arm carries the flag on the harness's child argv (a git-ignored one-anchor copy of the harness).
+- **Checked here:** self-test 101 of 101 (Node 22 and 24); 167 of 167 mutants caught (13 of them mutate the workflow's text); workflow gates and doc guards pass; local 100-round Node 24 run: default 1 of 100 hung, flag arm 0 of 100, `UNDERPOWERED` (an earlier build: 7 of 100 against 0 of 100). Adversarial review `wf_54a726ed-115`: 27 findings, 20 confirmed, 6 partly, 0 refuted, 1 unverifiable; folded in or reasoned in `outbox/runner-harness-probe-review-2026-12-31.md`.
+- **Power:** 100 rounds read a removal only if the default arm hangs at least 8 times (0.65 chance at 8.7 percent per run, 0.997 at the logged 17 percent since 2026-12-29 11:08Z).
+- **Open:** the dispatch result (session doc section 15). The other kill-at-limit scripts stay as they are ("Wait for a hang"); the self-tests and harnesses are not wired into `guards.yml`.
+
 ## SESSION CLOSE-OUT — 2026-12-30 (owner: "Yes, can we establish any patterns?", then "Yes") — what the 36 runner hangs have in common, and a probe that asks the runner
 
 **HEAD:** `afbe78af` → `bc2b852a` (the probe) and the commit carrying this entry's result · **Branch:** main
