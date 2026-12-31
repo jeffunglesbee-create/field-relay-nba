@@ -22,6 +22,7 @@ const SHAPE_LABELS = {
   second_half_separation: 'Second-half separation',
   rematch_flip: 'Rematch flip',
   quiet_crack: 'Quiet crack',
+  level_finish: 'Level finish',
   routine_hold: 'Routine hold',
 };
 
@@ -532,9 +533,14 @@ export function computeBeatNotebook(teamName, game, peers, assembledAt) {
 
 export function classifyStoryShape(game, { rematchFlipped = false, marketUpset = false, threads = [] } = {}) {
   const drama = finite(game.drama_peak ?? game.dramaPeak) ?? 0;
-  const hs = finite(game.home_score ?? game.homeScore) ?? 0;
-  const as = finite(game.away_score ?? game.awayScore) ?? 0;
+  const hsRead = finite(game.home_score ?? game.homeScore);
+  const asRead = finite(game.away_score ?? game.awayScore);
+  const hs = hsRead ?? 0;
+  const as = asRead ?? 0;
   const margin = Math.abs(hs - as);
+  // A level final score is nobody's hold (owner, 2026-12-31: a label for drawn matches). Only a score that was read counts: the margin
+  // above reads a missing score as 0, and a row with no score is not a draw.
+  const level = hsRead !== null && asRead !== null && hsRead === asRead;
   const broken = threads.some((t) => t.verdict === 'broken');
 
   const hls = Array.isArray(game.homeLinescores) ? game.homeLinescores : [];
@@ -548,7 +554,8 @@ export function classifyStoryShape(game, { rematchFlipped = false, marketUpset =
     secondHalfSurge = Math.abs((h2 - a2) - (h1 - a1)) >= 14;
   }
 
-  let key = 'routine_hold';
+  // The level label takes only the default's place: any other label still wins, so a draw that ends a habit of close wins stays a quiet crack.
+  let key = level ? 'level_finish' : 'routine_hold';
   if (marketUpset && drama >= 65) key = 'late_heist';
   else if (rematchFlipped) key = 'rematch_flip';
   else if (secondHalfSurge) key = 'second_half_separation';

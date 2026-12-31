@@ -411,6 +411,41 @@ check('J16', 'the two close-game notes are about close games decided by the fina
   ]);
 });
 
+check('J17', 'a level final score is labelled "Level finish" and never a hold: only a score that was read counts, the other labels keep their order, and the served object and the writer\'s packet both say it', () => {
+  const mk = (hs, as, extras = {}) => makeGame('t', '2026-12-26', 'Arsenal', 'Chelsea', hs, as, { sport: 'soccer', league: 'EPL', ...extras });
+  assert.deepEqual(classifyStoryShape(mk(3, 3)), { key: 'level_finish', label: 'Level finish' });
+  assert.deepEqual(classifyStoryShape(mk(0, 0)), { key: 'level_finish', label: 'Level finish' });
+  // D1 can hand a score over as text, and the classifier also accepts the camelCase spelling.
+  assert.equal(classifyStoryShape(mk('2', '2')).key, 'level_finish');
+  assert.equal(classifyStoryShape({ homeScore: 1, awayScore: 1 }).key, 'level_finish');
+  // A decided match with nothing else to say keeps the default, by either side.
+  assert.deepEqual(classifyStoryShape(mk(2, 1)), { key: 'routine_hold', label: 'Routine hold' });
+  assert.equal(classifyStoryShape(mk(1, 2)).key, 'routine_hold');
+  // A score that was never read is not a draw: the margin reads a missing score as 0, the label must not.
+  assert.equal(classifyStoryShape(mk(null, null)).key, 'routine_hold');
+  assert.equal(classifyStoryShape(mk(0, null)).key, 'routine_hold');
+  assert.equal(classifyStoryShape(mk(null, 0)).key, 'routine_hold');
+  assert.equal(classifyStoryShape({}).key, 'routine_hold');
+  // The label takes only the default's place: a draw that ends a habit of close wins is still a quiet crack.
+  assert.equal(classifyStoryShape(mk(1, 1), { threads: [{ verdict: 'broken' }] }).key, 'quiet_crack');
+  assert.equal(classifyStoryShape(mk(1, 1), { threads: [{ verdict: 'confirmed' }, { verdict: 'open' }] }).key, 'level_finish');
+
+  // The real row, whole, as the deployed relay served it on 2026-12-31: Man City 3, Chelsea 3 on 2026-12-12. The deployed route labelled it
+  // "Routine hold" that day, above the lead "Man City and Chelsea finished level without an archived outlier to separate them."
+  const real = JSON.parse(readFileSync(fileURLToPath(new URL('../outbox/fixture-archive-row-epl-man-city-chelsea-2026-12-12.json', import.meta.url)), 'utf8')).row;
+  assert.deepEqual([real.id, real.home_score, real.away_score, Boolean(real.finalized_at)], ['EPL_2026-12-12_e401878742', 3, 3, true]);
+  const doc = assembleGioJournalism({ game: real, peers: [], priorBriefs: [], assembledAt: ASSEMBLED });
+  assert.deepEqual(doc.storyShape, { key: 'level_finish', label: 'Level finish' });
+  assert.equal(doc.brief.clauses[0].text, 'Man City and Chelsea finished level without an archived outlier to separate them.');
+  const packet = formatEditorialPromptPacket(doc);
+  assert.ok(packet.includes('Story shape: Level finish'), packet);
+  assert.ok(!packet.includes('Routine hold'), packet);
+  // The same row with a winner is what the default still describes.
+  const decided = assembleGioJournalism({ game: { ...real, home_score: 3, away_score: 2 }, peers: [], priorBriefs: [], assembledAt: ASSEMBLED });
+  assert.deepEqual(decided.storyShape, { key: 'routine_hold', label: 'Routine hold' });
+  assert.ok(formatEditorialPromptPacket(decided).includes('Story shape: Routine hold'));
+});
+
 const failed = rows.filter((r) => !r.ok);
 if (failed.length || asyncFailures.length) {
   for (const r of failed) console.error(`FAIL ${r.id} ${r.desc}: ${r.error}`);
@@ -439,6 +474,11 @@ const MUTATIONS = [
   ['M13 a record of close losses is called late-game leaks again', "topic: 'Close losses'", "topic: 'Late-game leaks'"],
   ['M14 a close win is written as a nerve held in a tight finish again', ': verdict === \'confirmed\' ? `${teamName} won another close game`', ': verdict === \'confirmed\' ? `${teamName} once again held its nerve in a tight finish`'],
   ['M8 a name ending in s takes s-apostrophe-s again', "const possessive = (name) => (/s$/i.test(String(name)) ? `${name}'` : `${name}'s`);", "const possessive = (name) => `${name}'s`;"],
+  ['M15 a level finish is a routine hold again', "let key = level ? 'level_finish' : 'routine_hold';", "let key = 'routine_hold';"],
+  ['M16 a row with no score counts as a draw', 'const level = hsRead !== null && asRead !== null && hsRead === asRead;', 'const level = hs === as;'],
+  ['M17 the level label outranks a broken close-win habit', "else if (broken && margin <= 6) key = 'quiet_crack';", "else if (broken && margin <= 6 && !level) key = 'quiet_crack';"],
+  ['M18 the level key is served under the default label', "level_finish: 'Level finish',", "level_finish: 'Routine hold',"],
+  ['M19 a decided game takes the level label', "let key = level ? 'level_finish' : 'routine_hold';", "let key = level ? 'routine_hold' : 'level_finish';"],
 ];
 
 const src = readFileSync(SRC_PATH, 'utf8');
