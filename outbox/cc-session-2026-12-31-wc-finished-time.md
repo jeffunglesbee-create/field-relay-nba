@@ -131,3 +131,37 @@ Refiling (`brief_type` only, text untouched):
 - `outbox/wc-archive-brief-expected-2026-12-31.json`: 103 expected answers.
 
 The replay and census tools are in the session scratchpad and were not committed.
+
+## Approved, and what was checked before the write (21:10 to 21:40 UTC)
+
+My question to the owner, among three: whether to "(2) move the 37 World Cup texts out of the recap type and then mark the 99
+World Cup matches finished in the archive". The owner answered "Yes to all, for all".
+
+Read before writing, all read-only:
+
+- **Every reader of the finished time in `src/`.** None sorts or filters by how recent it is. They ask whether it is set
+  (the brief route, the per-team archive reader for BSD-covered leagues, the record board inside its dates) or whether it is
+  unset on one date (the day's finalizer, the cron odds snapshot). Yesterday's recap reads one date.
+- **The tables, from D1.** `briefs` has no unique index on game and type, so a type change cannot collide. A trigger sets
+  `updated_at` only when the text changes, so a type-only change leaves it. `change_log.new_value` is NOT NULL. The four World
+  Cup rows already marked carry times of the form `2026-07-14 21:00:20`.
+- **The coverage sweep cannot land on a refiled row.** The World Cup writer's own recap row is `game_recap_wc26_espn:<id>`.
+  Of the 37 ids, 0 have that form and 0 are in the writer's list of older ids (counted by script).
+- **The brief route** sets `Cache-Control: public, max-age=300` on an answer. Whether anything caches a refusal was not read.
+- **A fresh download** at 21:26:04 UTC through the two read routes (637 stored texts, 103 rows), compared by script with the two
+  plan files: each of the 37 is still typed `game_recap` and its text hash equals the plan's; each of the 99 has no finished
+  time and the plan's score; the rows with a score and no finished time are exactly the plan's 99.
+  The comparison was broken on purpose five ways (a text changed, a row already refiled, a score changed, a row already marked,
+  a page of the download missing): exit 1 each time, with the cause named and no file written.
+
+The statements are in `outbox/wc-archive-writes-2026-12-31.json`. What differs from "Proposed writes" above, and why:
+
+- **One statement per type, not one per row.** Each carries its id list and a fingerprint of the rows it expects (count, sum of
+  the event numbers, characters of text, words). If the list or any row differs, the statement changes nothing.
+- **The finished-time statement** uses `datetime('now')` as proposed. It carries all 99 rows with their scores and changes
+  nothing unless all 99 match.
+- **The change-log rows** are written from the rows that statement marked (World Cup rows with a finished time at or after
+  2026-12-31 21:26:10): `old_value` NULL, `new_value` and `ts` the time written.
+- **Saved first:** `outbox/wc-recap-refile-saved-texts-2026-12-31.json` holds the 37 rows whole, as the read route served them.
+- **Revert** statements are in the same file. The change-log rows would stay as the record.
+- **How it is written:** through the D1 connector this session has, as its earlier approved archive writes were.
