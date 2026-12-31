@@ -1,0 +1,19 @@
+requested 2026-12-31T17:08:41.682Z; dates 2026-12-12, 2026-12-30
+checked 102 of 103 rows on the slate, every sport (0 not final, 1 with no ESPN id, 0 not answered 200)
+by sport: {"NBA":14,"NHL":18,"EPL":11,"MLS":2,"La Liga":4,"Serie A":3,"Bundesliga":5,"Ligue 1":5,"EFL Championship":10,"EFL League One":11,"EFL League Two":12,"CFB":5,"golf":2}
+level finishes: 13; served now {"Level finish":13}; this checkout {"Level finish":13}
+decided games: 89; served now {"Routine hold":78,"Quiet crack":7,"Rematch flip":3,"Late heist":1}; given the level label by this checkout: 0
+  2026-12-12 EPL               Liverpool v Leeds 0-0: served "Level finish", this checkout "Level finish"
+  2026-12-12 EPL               Man City v Chelsea 3-3: served "Level finish", this checkout "Level finish"
+  2026-12-12 La Liga           Levante v Alavés 3-3: served "Level finish", this checkout "Level finish"
+  2026-12-12 Serie A           Cagliari v Venezia 0-0: served "Level finish", this checkout "Level finish"
+  2026-12-12 La Liga           Betis v Racing 1-1: served "Level finish", this checkout "Level finish"
+  2026-12-12 Bundesliga        Gladbach v Frankfurt 2-2: served "Level finish", this checkout "Level finish"
+  2026-12-12 EFL Championship  Charlton v Swansea 1-1: served "Level finish", this checkout "Level finish"
+  2026-12-12 EFL League One    Stevenage v Stockport 1-1: served "Level finish", this checkout "Level finish"
+  2026-12-12 EFL League One    Doncaster v Bromley 1-1: served "Level finish", this checkout "Level finish"
+  2026-12-12 EFL League One    Peterborough v Barnsley 0-0: served "Level finish", this checkout "Level finish"
+  2026-12-12 EFL Championship  Wolves v Millwall 1-1: served "Level finish", this checkout "Level finish"
+  2026-12-12 EFL League Two    Crawley v Newport 2-2: served "Level finish", this checkout "Level finish"
+  2026-12-30 EPL               Newcastle v Nottm Forest 2-2: served "Level finish", this checkout "Level finish"
+RESULT: PASS (the deployed relay serves this checkout's label for every level finish)

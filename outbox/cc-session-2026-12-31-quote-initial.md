@@ -1,8 +1,14 @@
-# A quoted earlier write-up no longer stops at an initial (2026-12-31, built locally, not pushed)
+# A quoted earlier write-up no longer stops at an initial (2026-12-31)
+
+**Pushed 16:24 UTC and deployed 17:05 UTC the same day, and this record is corrected by its last section.** "After the
+push" says what the deploy changed on the served briefs. In short: no brief prints a quote cut at an initial any more (12 did);
+5 of those 12 print the whole sentence; **7 print no quoted line at all**, because the whole sentence takes the brief past its
+limit of 3 numerals. The sections between here and "After the push" were written before the push and are left as written,
+except the lines that said nothing was pushed.
 
 **Not asked for.** The owner did not ask for this change. It is its own commit so that it can be declined without touching
 anything else: the level-finish label (`91f043bf2`) and the page's soccer ask (field-tonight `586e635`) do not depend on it.
-Nothing here is pushed. A push needs the owner's yes, and a push of `src/` deploys the Worker.
+When this was written nothing was pushed. The owner's yes to the push came later the same day ("After the push").
 
 **Why it was built.** Found on 2026-12-31 while checking the approved page change (field-tonight asks for a finished soccer
 match's archive brief). The brief the deployed route serves for Preston v Boro of 2026-12-12 ends:
@@ -108,10 +114,14 @@ Times are UTC, 2026-12-31. Each line names its command and where the output is.
     continuations ("D.C. by", "M.C.G. into"). None joins two sentences.
   - **Part 2, what the route serves.** The final games with an ESPN id on 11 slates (2026-06-20 to 2026-12-30): 515 asked, 515
     answered 200. 279 briefs carry a quoted line. **The shown quote changes in 12:** EFL Championship 3, Ligue 1 3, EFL League
-    One 2, NFL 2, MLS 1, Serie A 1. Some quote in the body changes in 34. For 2 served quotes the stored write-up was not among
+    One 2, NFL 2, MLS 1, Serie A 1. (Corrected under "After the push": this counted briefs whose text held the old quote. It
+    did not build the brief with the new one. On the deployed route 5 of the 12 print the whole sentence and 7 print no quoted
+    line.) Some quote in the body changes in 34. For 2 served quotes the stored write-up was not among
     those read, so their new form is not known and they count as unchanged.
   - **Part 3, the writers' prompt.** Each of 512 served briefs (one per game) formatted into the writers' packet as served and
-    with the new quotes: the packet changes in 12, growing by 3 to 45 estimated tokens (median 20). The largest packet is 451
+    with the new quotes: the packet changes in 12, growing by 3 to 45 estimated tokens (median 20). (Corrected under "After
+    the push": this put the new quote into the packet as served and did not build the brief again. On the deployed route the
+    packet's size changed in 18 briefs; of these 12, seven are larger, by 7 to 28, and five smaller, by 19 to 27.) The largest packet is 451
     before and after; the cap above which the assembler leaves the block out is 540; none is over it either way. In the 12
     quoted lines that change, an N-N figure stood in 7 as served and stands in all 12 with the new quotes. Part 3 is a
     measurement and no part of PASS (see "Broken on purpose").
@@ -131,9 +141,9 @@ Times are UTC, 2026-12-31. Each line names its command and where the output is.
 
 ## Not verified
 
-- **The deployed route.** Nothing is pushed.
+- **The deployed route** was not verified when this was written. It has been read since: "After the push".
 - **What a writer does with the longer line.** No model call was made. What is measured is the input: 12 of 512 packets
-  change, and 5 more of their quoted lines hold an N-N figure than before (7 as served, 12 after). A whole sentence with a
+  change (18 by size on the deployed route, "After the push"), and 5 more of their quoted lines hold an N-N figure than before (7 as served, 12 after). A whole sentence with a
   score in it is what most packets carry already (the 58% above), and the Voice line and the score check of
   `docs/CC-CMD-2026-06-24-layer-2d-score.md` exist for it; neither is changed.
 - **Write-ups outside 2026-05-09 to 2026-12-30,** and any text stored after the run.
@@ -147,12 +157,14 @@ Times are UTC, 2026-12-31. Each line names its command and where the output is.
 - **A different cut, untouched.** 6 quotes still stop inside a sentence where the text goes on in lower case ("pres." 4,
   "Bosnia-Herz." 1, "season." 1). There were 12 before this change.
 
-## STAGED (Rule 74)
+## STAGED (Rule 74): unblocked and read, 2026-12-31
 
-- **What:** the served quote.
-- **Blocked by:** not pushed. A push needs the owner's yes.
-- **Unblocked when:** this commit is on `main` and `deploy.yml` has published it.
-- **Verify then** (the value must not be the known-bad `R.`):
+- **What was staged:** the served quote.
+- **What blocked it:** the commit was not pushed. **What unblocked it:** the push of 16:24 UTC and the deploy that ended 17:05 UTC.
+- **The command, run 17:13:14 UTC: passes.** The value is "R. Kavuma-Mcqueen secured a 1-0 win for Portsmouth at Deepdale
+  tonight by scoring in the 84th minute." (`outbox/gio-quote-initial-after-deploy-2026-12-31.out`). It reads the data field.
+  It does not read the brief's printed text, which for this match no longer carries the line ("After the push").
+- **The command** (the value must not be the known-bad `R.`):
 
   ```
   curl -s 'https://field-relay-nba.jeffunglesbee.workers.dev/v2/gio/journalism?sport=EFL%20Championship&date=2026-12-12&event=401880094' \
@@ -190,3 +202,69 @@ Times are UTC, 2026-12-31. Each line names its command and where the output is.
   and on 45 of the other probe's 100. Each probe passed when run alone. Requests from readers in that window may have been
   refused as well; that was not measured. Since then: one probe of this route at a time, the replay asks two at a time and
   fails when a day or an ask is not answered, and its broken-on-purpose runs re-use saved reads and make no request.
+
+## After the push (2026-12-31): what the deploy changed, and a correction
+
+Times are UTC.
+
+- **The yes.** A status note at 15:52 told the owner how many local commits were waiting ("relay 4, laboratory 2,
+  field-tonight 2, app 1"; this commit is one of the relay's four, and the note gave counts, not names). The owner answered
+  "Yes, push all four once the run passes". Before that answer no message to the owner said in plain words that this commit
+  was outside what had been asked for: progress notes between 14:26 and 15:37 mentioned "the relay fix" for cut quotes as its
+  own local commit, and nothing more. The report after the deploy says it plainly. The commit can still be declined: reverting
+  it restores the earlier cutter and, with it, the cut quotes. Pushed 16:24:32 with the label commit; deployed by run `52999080863`
+  (success, 16:24:34 to 17:05:20). The push account and every run id are in `outbox/cc-session-2026-12-31-level-finish.md`,
+  "After the push".
+- **Measured: the same 512 briefs, before and after.** `node outbox/gio-journalism-deploy-diff-2026-12-31.mjs` compares what
+  the route served at 15:01 (the replay's saved reads: 512 distinct games of 11 slates;
+  `outbox/gio-journalism-before-deploy-2026-12-31.json`) with what it served at 17:16
+  (`outbox/gio-journalism-after-deploy-2026-12-31.json`), two requests at a time, run alone. Output
+  `outbox/gio-journalism-deploy-diff-2026-12-31.out`, `RESULT: PASS`.
+  - Briefs whose text prints a quote ending at a lone capital and a full stop: **12 before, 0 after.**
+  - Of those 12: **5 print the whole sentence** (Ligue 1 2, NFL 2, MLS 1) and **7 print no quoted line** (EFL Championship 3,
+    EFL League One 2, Ligue 1 1, Serie A 1). Preston v Boro is one of the 7: its text is now its first sentence alone.
+  - 35 of 532 served quoted lines changed in the data, each beginning with the old one. No other brief text changed.
+- **Cause of the 7: the brief's numeral limit.** `enforceNumeralBudget` (`src/gio-journalism.js`) keeps the first clause and
+  then each clause only while the paragraph holds 3 numerals or fewer; a numeral is a word with a digit in it, and the date in
+  the quoted line's lead is one. For Preston v Boro the lead holds one ("88 percent") and the quoted line held one (its
+  date) with the quote cut to "R."; whole, the sentence adds "1-0" and "84th", the paragraph would hold 4, and the line is left
+  out. The comparison tests this for every changed text: it puts the BEFORE clauses, with the new quote in the quoted line,
+  through the module's own budget and requires the result to be the text now served. **12 of 12.** The output prints the
+  counts for each.
+- **How common a left-out line is.** Of the 279 briefs served with a quoted line, 205 printed one before the deploy and 198
+  print one now. The limit was leaving the line out of 74 already.
+- **What is still served.** The whole sentence is in `callback.excerpt` and `teamCallbacks[].excerpt`, and the recap writers'
+  packet carries it on its own line whatever the brief's text keeps. Read for the 12 at 17:42, one request at a time
+  (`node outbox/gio-journalism-packet-twelve-2026-12-31.mjs`, a reading with no pass line; output
+  `outbox/gio-journalism-packet-twelve-2026-12-31.out`, which prints each line): 12 of 12 packets have a callback line and each
+  ends with a whole served excerpt, the 7 whose brief prints no quoted line among them. field-tonight prints the brief's
+  clauses and not those fields, so a reader of the 7 sees no earlier-outing line.
+- **What was wrong in this record, and why.** "The shown quote changes in 12" was read, by me first, as 12 briefs that would
+  print the whole sentence. The replay's Part 2 counted a brief when the old quote stood in its served text and the new quote
+  differed. It never built the brief with the new quote. That was a premise nobody tested (Rule 100), and it was published
+  here, in `HANDOFF.md` and in the laboratory's work order before the push. The comparison script is the test it lacked. Each
+  of the 7 briefs printed a broken line before (four of them a bare initial: "R.", "R.", "C.", "J.") and prints none now.
+- **The writers' packet.** Its size changed in 18 briefs (the comparison's packet line counts a brief when its estimated size
+  differs, so a packet whose text changed at the same size, such as the 52 label swaps, twelve characters for twelve, is not in
+  that 18). 12 are the briefs above. In the 5 the packet grew, by 7 to 28 estimated tokens. In the 7 the quoted clause left
+  the packet's list of approved claims while its callback line grew: five of those packets are smaller (by 19 to 27) and two
+  larger (by 13 and 17). The other 6 have no quote change: their player notes differ (the notes' window opens 2026-09-13 where
+  it opened between 09-16 and 09-20, one goal count is one higher, a sentence on recent minutes and bookings is added). The
+  same kind of note change shows inside two of the 12 (Lecce v Sassuolo, Le Havre AC v Le Mans). How many of the 512 briefs'
+  notes changed was not counted. No player-note code is in this deploy. A scheduled "BSD game join backfill" run started at
+  16:31, between the two reads; whether it is what added the earlier matches was not traced. Largest packet 451 before and
+  after; none over the cap of 540. The six were read one at a time at 17:20.
+- **Broken on purpose** (Rule 90). `--self`, the BEFORE file against itself, fails on the 12 cut quotes
+  (`outbox/gio-journalism-deploy-diff-2026-12-31.self.out`). `node outbox/gio-journalism-deploy-diff-2026-12-31.break.mjs`
+  makes eight changed copies of the AFTER file, with no request, and each fails on the line that names its change: a cut
+  quote still printed, the whole quote printed past the numeral limit, a changed quote that does not begin with the old one, a
+  text changed in a way the script does not name, a brief not answered, a packet over the cap, and two label changes. 8 of 8
+  caught; the unchanged file passes (`outbox/gio-journalism-deploy-diff-2026-12-31.broken-on-purpose.out`). A first harness
+  for these runs, a shell loop, reported `exit 1` for every run including the unchanged one: its file names held spaces and
+  the redirect failed. It was replaced by the script above before any result was used.
+- **Coverage.** 512 briefs of 11 slates. The 283 changed quotes of Part 1 are stored write-ups; which briefs outside those
+  slates quote one of them, and whether the limit keeps or leaves out the line there, is not known. None of the 12 briefs
+  was opened on the public page; one other match was (field-tonight's record).
+- **Not changed, and not proposed here.** Whether a quoted line should count against the numeral limit, or be shortened to
+  fit, is a rule of the brief. Nothing in this commit or after it touches that rule.
+

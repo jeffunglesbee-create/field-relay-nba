@@ -1,0 +1,23 @@
+requested 2026-12-31T17:16:06.795Z; BEFORE read 2026-12-31T15:01:35.539Z; AFTER read 2026-12-31T15:01:35.539Z (--self: BEFORE compared with itself, no request made)
+checked 512 of 512 briefs of the BEFORE file (0 not answered 200)
+story labels changed: none
+quoted lines served (rematch and team callbacks): 532; changed 0; of those, not beginning with the old one 0
+briefs printing a quote that ends at a lone capital and a full stop: before 12, after 12
+briefs served with at least one quoted line: before 279, after 279; of those, briefs whose text prints one: before 205, after 205
+brief texts changed: 0
+changed texts that are exactly what the module's numeral budget makes of the BEFORE clauses with the new quote: 0 of 0
+recap writers' packet (estimated tokens, cap 540): largest before 451, after 451; changed in 0 briefs; over the cap after: 0
+coverage: the 512 briefs the replay's saved reads hold (11 slates, read before the deploy). Not covered: every other finished game, and the text a recap writer produces from a packet.
+RESULT: FAIL
+  efl championship_2026-12-12_e401880091: the brief prints a quote that ends at a lone capital: "Lincoln City upset Stoke 2-0 at LNER Stadium as R."
+  efl championship_2026-12-12_e401880094: the brief prints a quote that ends at a lone capital: "R."
+  efl championship_2026-12-12_e401880095: the brief prints a quote that ends at a lone capital: "R."
+  efl league one_2026-12-12_e401880065: the brief prints a quote that ends at a lone capital: "C."
+  efl league one_2026-12-12_e401880705: the brief prints a quote that ends at a lone capital: "J."
+  ligue 1_2026-12-06_e401876380: the brief prints a quote that ends at a lone capital: "Toulouse secured a 3-2 victory over Rennes at Stadium Municipal de Toulouse as S."
+  ligue 1_2026-12-12_e401876370: the brief prints a quote that ends at a lone capital: "PSG secured a 2-0 win over Toulouse at Stadium Municipal de Toulouse as an M."
+  ligue 1_2026-12-12_e401876373: the brief prints a quote that ends at a lone capital: "Le Havre AC defeated Lens 1-0 at Stade Bollaert-Delelis as V."
+  mls_2026-09-19_e761819: the brief prints a quote that ends at a lone capital: "Charlotte improved to 9-5-7 this season by defeating D.C."
+  nfl_2026-12-06_e401873098: the brief prints a quote that ends at a lone capital: "Minnesota improved to 8-3 this season by defeating Atlanta 28-14 at U.S."
+  nfl_2026-12-06_e401873106: the brief prints a quote that ends at a lone capital: "Minnesota improved to 8-3 this season by defeating Atlanta 28-14 at U.S."
+  serie a_2026-12-12_e401874982: the brief prints a quote that ends at a lone capital: "Lecce upset Napoli 1-0 at Stadio Diego Armando Maradona after W."

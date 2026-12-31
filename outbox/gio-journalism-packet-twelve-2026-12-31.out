@@ -1,0 +1,113 @@
+requested 2026-12-31T17:42:01.930Z; 12 briefs, one request at a time; compared with answers saved before the deploy
+
+efl championship 2026-12-12 Stoke v West Brom: packet 12 lines, 291 estimated tokens
+   brief prints a quoted line: false; packet has a callback line: true; it ends with a whole served excerpt: true
+   Prior FIELD brief callback (Stoke v Lincoln City, 2026-12-09): "Lincoln City upset Stoke 2-0 at LNER Stadium as R. Hackett-Fairchild and F. Draper scored in the 24th and 44th minutes this match."
+   before the deploy: 13 lines, 310 estimated tokens
+   - - [callback | measured] In Stoke's previous outing against Lincoln City on 2026-12-09, FIELD noted: "Lincoln City upset Stoke 2-0 at LNER Stadium as R."
+   - Prior FIELD brief callback (Stoke v Lincoln City, 2026-12-09): "Lincoln City upset Stoke 2-0 at LNER Stadium as R."
+   + Prior FIELD brief callback (Stoke v Lincoln City, 2026-12-09): "Lincoln City upset Stoke 2-0 at LNER Stadium as R. Hackett-Fairchild and F. Draper scored in the 24th and 44th minutes this match."
+
+efl championship 2026-12-12 Preston v Boro: packet 10 lines, 282 estimated tokens
+   brief prints a quoted line: false; packet has a callback line: true; it ends with a whole served excerpt: true
+   Prior FIELD brief callback (Preston v Portsmouth, 2026-12-09): "R. Kavuma-Mcqueen secured a 1-0 win for Portsmouth at Deepdale tonight by scoring in the 84th minute."
+   before the deploy: 12 lines, 301 estimated tokens
+   - Approved claims (use only these angles; do not recite a stat ledger):
+   - - [callback | measured] In Preston's previous outing against Portsmouth on 2026-12-09, FIELD noted: "R."
+   - Prior FIELD brief callback (Preston v Portsmouth, 2026-12-09): "R."
+   + Prior FIELD brief callback (Preston v Portsmouth, 2026-12-09): "R. Kavuma-Mcqueen secured a 1-0 win for Portsmouth at Deepdale tonight by scoring in the 84th minute."
+
+efl championship 2026-12-12 Portsmouth v Birmingham: packet 7 lines, 166 estimated tokens
+   brief prints a quoted line: false; packet has a callback line: true; it ends with a whole served excerpt: true
+   Prior FIELD brief callback (Portsmouth v Preston, 2026-12-09): "R. Kavuma-Mcqueen secured a 1-0 win for Portsmouth at Deepdale tonight by scoring in the 84th minute."
+   before the deploy: 9 lines, 185 estimated tokens
+   - Approved claims (use only these angles; do not recite a stat ledger):
+   - - [callback | measured] In Portsmouth's previous outing against Preston on 2026-12-09, FIELD noted: "R."
+   - Prior FIELD brief callback (Portsmouth v Preston, 2026-12-09): "R."
+   + Prior FIELD brief callback (Portsmouth v Preston, 2026-12-09): "R. Kavuma-Mcqueen secured a 1-0 win for Portsmouth at Deepdale tonight by scoring in the 84th minute."
+
+efl league one 2026-12-12 Notts County v Plymouth: packet 9 lines, 231 estimated tokens
+   brief prints a quoted line: false; packet has a callback line: true; it ends with a whole served excerpt: true
+   Prior FIELD brief callback (Notts County v Wimbledon, 2026-12-01): "C. Roberts opened the scoring for Notts County in the 6th minute this season, but H. Hedges equalized for Wimbledon in the 77th minute this season to force a 1-1 draw at Meadow Lane."
+   before the deploy: 10 lines, 214 estimated tokens
+   - - [callback | measured] In Notts County's previous outing against Wimbledon on 2026-12-01, FIELD noted: "C."
+   - Prior FIELD brief callback (Notts County v Wimbledon, 2026-12-01): "C."
+   + Prior FIELD brief callback (Notts County v Wimbledon, 2026-12-01): "C. Roberts opened the scoring for Notts County in the 6th minute this season, but H. Hedges equalized for Wimbledon in the 77th minute this season to force a 1-1 draw at Meadow Lane."
+
+efl league one 2026-12-12 Burton Albion v Reading: packet 9 lines, 225 estimated tokens
+   brief prints a quoted line: false; packet has a callback line: true; it ends with a whole served excerpt: true
+   Prior FIELD brief callback (Burton Albion v Wigan, 2026-12-01): "J. Mellish broke the deadlock for Wigan in the 71st minute, but M. O’Mahony leveled for Burton Albion in the 88th minute to force a 1-1 draw at Pirelli Stadium."
+   before the deploy: 10 lines, 212 estimated tokens
+   - - [callback | measured] In Burton Albion's previous outing against Wigan on 2026-12-01, FIELD noted: "J."
+   - Prior FIELD brief callback (Burton Albion v Wigan, 2026-12-01): "J."
+   + Prior FIELD brief callback (Burton Albion v Wigan, 2026-12-01): "J. Mellish broke the deadlock for Wigan in the 71st minute, but M. O’Mahony leveled for Burton Albion in the 88th minute to force a 1-1 draw at Pirelli Stadium."
+
+ligue 1 2026-12-06 Rennes v Brest: packet 14 lines, 383 estimated tokens
+   brief prints a quoted line: true; packet has a callback line: true; it ends with a whole served excerpt: true
+   Prior FIELD brief callback (Rennes v Toulouse, 2026-11-29): "Toulouse secured a 3-2 victory over Rennes at Stadium Municipal de Toulouse as S. Oppong, C. Tengstedt, and T. Jørgensen scored tonight."
+   before the deploy: 14 lines, 355 estimated tokens
+   - - [callback | measured] In Rennes' previous outing against Toulouse on 2026-11-29, FIELD noted: "Toulouse secured a 3-2 victory over Rennes at Stadium Municipal de Toulouse as S."
+   - Prior FIELD brief callback (Rennes v Toulouse, 2026-11-29): "Toulouse secured a 3-2 victory over Rennes at Stadium Municipal de Toulouse as S."
+   + - [callback | measured] In Rennes' previous outing against Toulouse on 2026-11-29, FIELD noted: "Toulouse secured a 3-2 victory over Rennes at Stadium Municipal de Toulouse as S. Oppong, C. Tengstedt, and T. Jørgensen scored tonight."
+   + Prior FIELD brief callback (Rennes v Toulouse, 2026-11-29): "Toulouse secured a 3-2 victory over Rennes at Stadium Municipal de Toulouse as S. Oppong, C. Tengstedt, and T. Jørgensen scored tonight."
+
+ligue 1 2026-12-12 PSG v Paris FC: packet 12 lines, 297 estimated tokens
+   brief prints a quoted line: false; packet has a callback line: true; it ends with a whole served excerpt: true
+   Prior FIELD brief callback (PSG v Toulouse, 2026-12-04): "PSG secured a 2-0 win over Toulouse at Stadium Municipal de Toulouse as an M. McKenzie own goal at 15' this season and an F. Torres strike at 30' this season decided the match."
+   before the deploy: 13 lines, 316 estimated tokens
+   - - [callback | measured] In PSG's previous outing against Toulouse on 2026-12-04, FIELD noted: "PSG secured a 2-0 win over Toulouse at Stadium Municipal de Toulouse as an M."
+   - Prior FIELD brief callback (PSG v Toulouse, 2026-12-04): "PSG secured a 2-0 win over Toulouse at Stadium Municipal de Toulouse as an M."
+   + Prior FIELD brief callback (PSG v Toulouse, 2026-12-04): "PSG secured a 2-0 win over Toulouse at Stadium Municipal de Toulouse as an M. McKenzie own goal at 15' this season and an F. Torres strike at 30' this season decided the match."
+
+ligue 1 2026-12-12 Le Havre AC v Le Mans: packet 13 lines, 370 estimated tokens
+   brief prints a quoted line: true; packet has a callback line: true; it ends with a whole served excerpt: true
+   Prior FIELD brief callback (Le Havre AC v Lens, 2026-12-05): "Le Havre AC defeated Lens 1-0 at Stade Bollaert-Delelis as V. Sasso scored the lone goal 10 minutes into this match."
+   before the deploy: 13 lines, 342 estimated tokens
+   - - [callback | measured] In Le Havre AC's previous outing against Lens on 2026-12-05, FIELD noted: "Le Havre AC defeated Lens 1-0 at Stade Bollaert-Delelis as V."
+   - Prior FIELD brief callback (Le Havre AC v Lens, 2026-12-05): "Le Havre AC defeated Lens 1-0 at Stade Bollaert-Delelis as V."
+   - - I. Bouneb (Le Havre AC, 2026-09-19 to 2026-12-12): I. Bouneb has come off the bench in most of their recorded league appearances for Le Havre AC since September.
+   - - J. Maja (Le Havre AC, 2026-09-19 to 2026-12-12): J. Maja has scored 6 goals in recorded league appearances for Le Havre AC since September. Neither their minutes nor their bookings have shifted much in their last five appearances.
+   + - [callback | measured] In Le Havre AC's previous outing against Lens on 2026-12-05, FIELD noted: "Le Havre AC defeated Lens 1-0 at Stade Bollaert-Delelis as V. Sasso scored the lone goal 10 minutes into this match."
+   + Prior FIELD brief callback (Le Havre AC v Lens, 2026-12-05): "Le Havre AC defeated Lens 1-0 at Stade Bollaert-Delelis as V. Sasso scored the lone goal 10 minutes into this match."
+   + - I. Bouneb (Le Havre AC, 2026-09-12 to 2026-12-12): I. Bouneb has come off the bench in most of their recorded league appearances for Le Havre AC since September.
+   + - J. Maja (Le Havre AC, 2026-09-12 to 2026-12-12): J. Maja has scored 6 goals in recorded league appearances for Le Havre AC since September. Neither their minutes nor their bookings have shifted much in their last five appearances.
+
+mls 2026-09-19 D.C. United v Charlotte: packet 11 lines, 271 estimated tokens
+   brief prints a quoted line: true; packet has a callback line: true; it ends with a whole served excerpt: true
+   Prior FIELD brief callback (2026-08-22): "Charlotte improved to 9-5-7 this season by defeating D.C. United 3-1 at Bank of America Stadium."
+   before the deploy: 11 lines, 251 estimated tokens
+   - - [callback | measured] When FIELD covered their meeting on 2026-08-22, the note was simple: "Charlotte improved to 9-5-7 this season by defeating D.C."
+   - Prior FIELD brief callback (2026-08-22): "Charlotte improved to 9-5-7 this season by defeating D.C."
+   + - [callback | measured] When FIELD covered their meeting on 2026-08-22, the note was simple: "Charlotte improved to 9-5-7 this season by defeating D.C. United 3-1 at Bank of America Stadium."
+   + Prior FIELD brief callback (2026-08-22): "Charlotte improved to 9-5-7 this season by defeating D.C. United 3-1 at Bank of America Stadium."
+
+nfl 2026-12-06 Falcons v Lions: packet 14 lines, 332 estimated tokens
+   brief prints a quoted line: true; packet has a callback line: true; it ends with a whole served excerpt: true
+   Prior FIELD brief callback (Falcons v Vikings, 2026-11-29): "Minnesota improved to 8-3 this season by defeating Atlanta 28-14 at U.S. Bank Stadium."
+   before the deploy: 14 lines, 325 estimated tokens
+   - - [callback | measured] In Falcons' previous outing against Vikings on 2026-11-29, FIELD noted: "Minnesota improved to 8-3 this season by defeating Atlanta 28-14 at U.S."
+   - Prior FIELD brief callback (Falcons v Vikings, 2026-11-29): "Minnesota improved to 8-3 this season by defeating Atlanta 28-14 at U.S."
+   + - [callback | measured] In Falcons' previous outing against Vikings on 2026-11-29, FIELD noted: "Minnesota improved to 8-3 this season by defeating Atlanta 28-14 at U.S. Bank Stadium."
+   + Prior FIELD brief callback (Falcons v Vikings, 2026-11-29): "Minnesota improved to 8-3 this season by defeating Atlanta 28-14 at U.S. Bank Stadium."
+
+nfl 2026-12-06 Vikings v Panthers: packet 14 lines, 328 estimated tokens
+   brief prints a quoted line: true; packet has a callback line: true; it ends with a whole served excerpt: true
+   Prior FIELD brief callback (Vikings v Falcons, 2026-11-29): "Minnesota improved to 8-3 this season by defeating Atlanta 28-14 at U.S. Bank Stadium."
+   before the deploy: 14 lines, 321 estimated tokens
+   - - [callback | measured] In Vikings' previous outing against Falcons on 2026-11-29, FIELD noted: "Minnesota improved to 8-3 this season by defeating Atlanta 28-14 at U.S."
+   - Prior FIELD brief callback (Vikings v Falcons, 2026-11-29): "Minnesota improved to 8-3 this season by defeating Atlanta 28-14 at U.S."
+   + - [callback | measured] In Vikings' previous outing against Falcons on 2026-11-29, FIELD noted: "Minnesota improved to 8-3 this season by defeating Atlanta 28-14 at U.S. Bank Stadium."
+   + Prior FIELD brief callback (Vikings v Falcons, 2026-11-29): "Minnesota improved to 8-3 this season by defeating Atlanta 28-14 at U.S. Bank Stadium."
+
+serie a 2026-12-12 Lecce v Sassuolo: packet 9 lines, 226 estimated tokens
+   brief prints a quoted line: false; packet has a callback line: true; it ends with a whole served excerpt: true
+   Prior FIELD brief callback (Lecce v Napoli, 2026-12-05): "Lecce upset Napoli 1-0 at Stadio Diego Armando Maradona after W. Geubbels scored the decisive goal in the 10th minute this match."
+   before the deploy: 11 lines, 253 estimated tokens
+   - Approved claims (use only these angles; do not recite a stat ledger):
+   - - [callback | measured] In Lecce's previous outing against Napoli on 2026-12-05, FIELD noted: "Lecce upset Napoli 1-0 at Stadio Diego Armando Maradona after W."
+   - Prior FIELD brief callback (Lecce v Napoli, 2026-12-05): "Lecce upset Napoli 1-0 at Stadio Diego Armando Maradona after W."
+   - - K. Thorstvedt (Sassuolo, 2026-09-18 to 2026-12-12): K. Thorstvedt has been sent off once in recorded Serie A appearances for Sassuolo since September.
+   + Prior FIELD brief callback (Lecce v Napoli, 2026-12-05): "Lecce upset Napoli 1-0 at Stadio Diego Armando Maradona after W. Geubbels scored the decisive goal in the 10th minute this match."
+   + - K. Thorstvedt (Sassuolo, 2026-09-13 to 2026-12-12): K. Thorstvedt has been sent off once in recorded Serie A appearances for Sassuolo since September. Their minutes have risen over their last five appearances.
+
+read 12 of 12 briefs: 5 print a quoted line in their own text; 12 packets have a callback line; 12 of those lines end with a whole served excerpt
