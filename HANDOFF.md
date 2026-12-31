@@ -1,5 +1,17 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-31 (owner: "Start step 1 of the player plan if step 0 is done") — the read-only probe that asks the provider what player numbers it holds
+
+**HEAD:** `81d51880` → the commit carrying this entry · **Branch:** main
+
+**Session doc:** outbox/cc-session-2026-12-31-player-plan-step-1.md
+
+- **Built:** `scripts/bsd-player-numbers-probe.mjs` and `.github/workflows/bsd-player-numbers-probe.yml` (dispatch only, reads only). Step 1 of field-laboratory `docs/GIO-PLAYER-INTELLIGENCE-PLAN-2026-12-31.md`: for each of the 11 competitions the relay has a provider id for, one settled match of this season and one of a year before, their player numbers added up against the team totals, the same club's player ids across the two seasons and the names those ids carry, both team sheets, the league list, the coverage list and every response header name. About 104 requests, 116 at most, 250 ms apart; a refusal stops the run.
+- **Committed by a run:** counts, per-side sums, key names, event ids and club names. No player row, no player id and no player's number (the provider's terms on storing and showing them are the owner's to read before step 3 of the plan).
+- **Checked:** self-test 85 of 85 rows; 65 of 65 on-purpose breaks turned it red (0 not caught, 0 harness errors); the workflow gate's four checks and six more guards exit 0 locally. Eight defects were found and fixed before any provider request; the session doc lists them.
+- **Not shown at this commit:** anything about the provider. The first real request is the runner's. The run and its reading are the next task of the same session and are recorded in the same session doc.
+- **Unchanged:** every route, binding, cron and stored row. Steps 2 to 9 of the plan stay held.
+
 ## SESSION CLOSE-OUT — 2026-12-31 (owner: "Yes, add the flag to the score harness") — the flag on the score harness's children, the counter's second reading, and the review that found a defect in it
 
 **HEAD:** `979b0183` → the commit carrying this entry · **Branch:** main

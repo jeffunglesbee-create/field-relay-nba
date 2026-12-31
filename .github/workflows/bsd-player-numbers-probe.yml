@@ -1,0 +1,53 @@
+name: BSD player numbers probe
+
+# What does BSD hold of the player numbers the player plan needs, per competition, this season and last? Step 1 of field-laboratory
+# docs/GIO-PLAYER-INTELLIGENCE-PLAN-2026-12-31.md ("Ask the provider what it holds"; owner, 2026-12-31: "Start step 1 of the player plan if step 0 is done").
+# PROBE ONLY, reads only: nothing ships from this workflow. CI because the sandbox cannot reach sports.bzzoiro.com and BSD_API_TOKEN lives here as a secret (same
+# reason as bsd-gio-fields-probe.yml). 116 calls declared (scripts/bsd-player-numbers-probe.mjs CALL_BUDGET, the worst case for the relay's 11 competitions), the
+# 117th throws; a run that widens no list makes 104. The run's controls (the league table read from src/index.js holds epl = 1; league 1 yields a finished match with
+# at least 20 player rows; a nonexistent event yields none) fail the step when broken, and a refusal (401, 402, 403, 429) stops the run where it happens. The
+# committed files hold counts, per-side sums of one match and key names, and no player's row. DISPATCH ONLY, no schedule.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+
+      - name: The probe can still fail (self-test)
+        run: node scripts/bsd-player-numbers-probe.mjs --self-test
+
+      - name: Read BSD player numbers, team totals and team sheets for one match a season in each competition
+        id: probe
+        continue-on-error: true
+        env:
+          BSD_API_TOKEN: ${{ secrets.BSD_API_TOKEN }}
+        run: |
+          stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+          node scripts/bsd-player-numbers-probe.mjs --live --out "outbox/bsd-player-numbers-${stamp}"
+          cat "outbox/bsd-player-numbers-${stamp}.txt" >> "$GITHUB_STEP_SUMMARY"
+
+      # The repo's one commit-with-retry loop (scripts/probe-commit-retry.sh, tested by scripts/check-probe-commit-retry.sh); success is the push itself.
+      - name: Commit the evidence
+        if: always()
+        env:
+          PROBE_AUTHOR_NAME: bsd-player-numbers-probe
+          PROBE_AUTHOR_EMAIL: actions@github.com
+          PROBE_PATHS: outbox/bsd-player-numbers-*T*Z.json outbox/bsd-player-numbers-*T*Z.txt
+        run: |
+          bash scripts/probe-commit-retry.sh "probe: BSD player numbers per competition, this season and last"
+
+      - name: Fail when the probe's step failed
+        if: steps.probe.outcome != 'success'
+        run: |
+          echo "bsd-player-numbers-probe: the probe step's outcome was ${{ steps.probe.outcome }}. The committed .txt, if any, says why."
+          exit 1
