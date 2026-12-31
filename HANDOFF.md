@@ -1,6 +1,6 @@
 # FIELD Relay — HANDOFF
 
-## SESSION CLOSE-OUT — 2026-12-31 (owner: "Yes" to "a new relay route `/nba/live/shots` and its allow-list entry") — the compact NBA shots route, pushed, deploy running
+## SESSION CLOSE-OUT — 2026-12-31 (owner: "Yes" to "a new relay route `/nba/live/shots` and its allow-list entry") — the compact NBA shots route, deployed
 
 **HEAD:** `dc03c86` → `3f5a855` (the route), `2ba37aa` (probe fix), `7a4de8a` (merge) and the commit carrying this entry · **Branch:** main
 
@@ -11,7 +11,8 @@
 - **Checked before the push:** 14 + 9 checks, 29 of 29 mutants caught; deploy.yml's 205 pre-deploy steps run here (203 passed; the 2 others are explained in the session doc).
 - **Fixed, mine:** `guards` was red on `main` from `fe8ce9d` (02:25Z) to this push, one step of 126, from my probe rewrite; `2ba37aa`.
 - **Measured 2026-12-31, three games:** the rows equal ESPN's box score for 56 of 59 shooters; the other 3 each carry one missed end-of-period heave the box score leaves out.
-- **STAGED when written (05:00Z):** the deployed route and the page showing shots. Deploy run `52904752155` started 04:55Z. Unblock and verify commands are in the session doc; its last section records the result.
+- **Deployed:** run `52904752155` success, 04:55Z to 05:36Z. Probed 05:37Z: 200 with `x-field-proxy: relay-nba-live-shots`, 400 on a bad `event` or `from`, the connector serves it whole; on the 6 finished games of 2026-12-30 the rows equal the box score on 8 of 12 team lines and on the other 4 after one missed heave is removed.
+- **STAGED:** a game in play (none after the deploy; next is SA at CHA, 2026-12-31 18:00Z, event 401910226) and the page showing shots inside claude.ai (the owner reloads it). Session doc, last section.
 
 ## SESSION CLOSE-OUT — 2026-12-31 (owner: "Yes" to the real retired-id harness run about 100 times on a runner, in two arms) — the harness probe, built
 

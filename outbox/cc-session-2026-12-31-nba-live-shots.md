@@ -107,3 +107,29 @@ Status when this was written (05:00Z): the route is pushed and its deploy (run 5
 - The owner's open decision from the earlier session doc stands: a non-ESPN live NBA reader (nba.com's CDN refuses the Worker).
 - field-playground's work is on branch `claude/keen-einstein-bfpeu9`, not its `main`: that repo has no CLAUDE.md and the session was
   assigned that branch.
+
+## After the deploy (added 05:40Z)
+
+**Deploy run 52904752155:** success, 04:55:29Z to 05:36:44Z, on `7a4de8a`. Job `deploy` 247 steps, none failed, none skipped; job `verify` 19 steps, none failed.
+
+**Done-condition probes, from this session's container against the deployed Worker, 05:37Z:**
+
+| request | answer |
+|---|---|
+| `GET /nba/live/shots?event=401910224` | 200, 6,953 bytes, `x-field-proxy: relay-nba-live-shots`, `cache-control: public, max-age=25`, CORS `*` |
+| `GET /nba/live/shots?event=401910226` (not started) | 200, 505 bytes, `state: "pre"`, `shots: []`, `latest: null` |
+| `GET /nba/live/shots?event=abc` | 400 `{"error":"event must be a numeric ESPN game id"}` |
+| `GET /nba/live/shots?event=401910224&from=abc` | 400 `{"error":"from must be a whole number from 0 to 9999"}` |
+| `GET /nba/live/shots?event=401910224&from=100` | 200, 3,863 bytes |
+| `POST /nba/live/shots?event=401910224` | 405 |
+| `probe_relay_route` `/nba/live/shots?event=401910226` (the FIELD Handoff connector) | status 200, `bodyBytes` 505, the whole body |
+
+**The deployed rows against ESPN's box score, all 6 games of 2026-12-30 (all final by then), read through `/espn-summary` in the same minute:**
+rows 155 to 185 a game, every reply one page (`more: false`), 6,710 to 7,561 bytes, no row without a position or a shooter. Field goals and
+three-pointers made and attempted, counted from the rows per team: 8 of 12 team lines equal the box score; the other 4 equal it once one
+missed `Heave Jump Shot` is removed (NO, DET, PHX, HOU). No line differs otherwise. Coverage: 6 games, finished only.
+
+**Still STAGED:** no game was in play after the deploy (the last final came before 05:37Z), so the route and the page are not yet seen on a
+game in play. Next game: SA at CHA, 2026-12-31 18:00Z, event 401910226. The owner reloading the page is what shows shots inside claude.ai.
+The page's heave note was updated to the six-game figure (artifact version `1798695471-3e80`).
+
