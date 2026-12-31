@@ -27,6 +27,6 @@ jobs:
         env:
           PROBE_AUTHOR_NAME: probe-live-sources
           PROBE_AUTHOR_EMAIL: actions@github.com
-          PROBE_PATHS: outbox/probe-live-sources-latest.txt
+          PROBE_PATHS: outbox/probe-live-sources-*.txt
         run: |
           bash scripts/probe-commit-retry.sh "probe: live data sources (non-ESPN)"

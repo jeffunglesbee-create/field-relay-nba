@@ -12,6 +12,17 @@
 - **Power:** 100 rounds read a removal only if the default arm hangs at least 8 times (0.65 chance at 8.7 percent per run, 0.997 at the logged 17 percent since 2026-12-29 11:08Z).
 - **Open:** the dispatch result (session doc section 15). The other kill-at-limit scripts stay as they are ("Wait for a hang"); the self-tests and harnesses are not wired into `guards.yml`.
 
+## SESSION CLOSE-OUT — 2026-12-31 (owner: "Prioritize non-espn sources but prioritize live above everything if possible. Use gh runner if/when needed.") — what the non-ESPN sources serve during live play
+
+**HEAD:** `f569136` → `fe8ce9d` (the probe) and the commit carrying this entry · **Branch:** main
+
+**Session doc:** outbox/cc-session-2026-12-31-live-source-probe.md
+
+- **Built:** `scripts/probe-live-sources.mjs` and `probe-live-sources.yml` (dispatch only, read-only). No `src/` change, no deploy.
+- **Measured 2026-12-31 02:23Z to 02:26Z, 5 NBA and 15 college games in play** (runs 52885930323, 52886147571): CBBD `/plays/game/{id}` answered `[]` on 6 of 6 reads of games in play and holds plays after the final (one reading: 303 s after the last play); it is metered. cdn.nba.com from a runner: `x` and `y` on every field goal read, latest action 19 s and 37 s old; the relay's `/nba/liveData/*` still 403. World Rugby answers keyless on `api.wr-rims-prod.pulselive.com/rugby/v3` (territory and possession in `/stats`; a position on 0 of 306 timeline events).
+- **Withdrawn:** my 2026-12-26 statement that the relay's CDN route needed two headers. It already sends them and the CDN refuses the Worker (`docs/CC-CMD-2026-10-22-nba-cdn-403-in-season.md`).
+- **Open, the owner's:** how NBA shots reach a page during play (addendum of 2026-12-31 in `docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md`).
+
 ## SESSION CLOSE-OUT — 2026-12-30 (owner: "Yes, can we establish any patterns?", then "Yes") — what the 36 runner hangs have in common, and a probe that asks the runner
 
 **HEAD:** `afbe78af` → `bc2b852a` (the probe) and the commit carrying this entry's result · **Branch:** main
