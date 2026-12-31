@@ -24,7 +24,7 @@
 - **Fixed, mine:** `guards` was red on `main` from `fe8ce9d` (02:25Z) to this push, one step of 126, from my probe rewrite; `2ba37aa`.
 - **Measured 2026-12-31, three games:** the rows equal ESPN's box score for 56 of 59 shooters; the other 3 each carry one missed end-of-period heave the box score leaves out.
 - **Deployed:** run `52904752155` success, 04:55Z to 05:36Z. Probed 05:37Z: 200 with `x-field-proxy: relay-nba-live-shots`, 400 on a bad `event` or `from`, the connector serves it whole; on the 6 finished games of 2026-12-30 the rows equal the box score on 8 of 12 team lines and on the other 4 after one missed heave is removed.
-- **STAGED:** a game in play (none after the deploy; next is SA at CHA, 2026-12-31 18:00Z, event 401910226) and the page showing shots inside claude.ai (the owner reloads it). Session doc, last section.
+- **STAGED:** a game in play (none after the deploy; next is SA at CHA, 2026-12-31 18:00Z, event 401910226) and the 30 s refresh over many minutes. The page showing shots inside claude.ai is closed for a finished game by the owner's report at about 15:30Z ("Dots appear on the court"). `guards` is green again from `380b933`. Session doc, last two sections.
 
 ## SESSION CLOSE-OUT — 2026-12-31 (owner: "Yes" to the real retired-id harness run about 100 times on a runner, in two arms) — the harness probe, built
 
