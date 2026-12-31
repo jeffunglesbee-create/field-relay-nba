@@ -1,0 +1,6 @@
+# node v22.24.0; node scripts/harness-hang-count.mjs --self-test
+OK: 60 of 60 rows passed
+exit 0
+# node v24.24.0; node scripts/harness-hang-count.mjs --self-test
+OK: 60 of 60 rows passed
+exit 0

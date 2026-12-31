@@ -1,0 +1,39 @@
+2026-12-29T21:14:42.0530572Z ##[group]Runner Image
+2026-12-29T21:14:42.0531146Z Image: ubuntu-26.04
+2026-12-29T21:14:42.0531902Z Version: 20261214.36.1
+2026-12-29T21:14:42.0532930Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-29T21:14:42.0534144Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+2026-12-29T21:14:42.0535035Z ##[endgroup]
+2026-12-29T21:31:12.5279541Z ##[group]Run node scripts/check-retired-model-ids.mjs --self-test
+2026-12-29T21:31:12.5279921Z [36;1mnode scripts/check-retired-model-ids.mjs --self-test[0m
+2026-12-29T21:31:12.5280246Z [36;1mnode scripts/mutate-check-retired-model-ids.mjs[0m
+2026-12-29T21:31:12.5280529Z [36;1mnode scripts/check-retired-model-ids.mjs[0m
+2026-12-29T21:31:12.5313187Z shell: /usr/bin/bash -e {0}
+2026-12-29T21:31:12.5313410Z ##[endgroup]
+2026-12-29T21:31:12.6527614Z check-retired-model-ids self-test: ok (the scan names the retired id in src/ and workers/ and stays quiet elsewhere)
+2026-12-29T21:31:12.8086832Z baseline: the self-test passes on the source and on an unmutated copy
+2026-12-29T21:31:12.8087232Z 
+2026-12-29T21:31:12.9369502Z CAUGHT       workers/ is not scanned
+2026-12-29T21:31:13.0295472Z CAUGHT       src/ is not scanned
+2026-12-29T21:31:13.1477906Z CAUGHT       a different id is looked for
+2026-12-29T21:31:23.2617737Z   HUNG  a hit is never recorded (m3.mjs) after 10114 ms, its verdict printed: the process had not exited
+2026-12-29T21:31:23.2618220Z     wrote 0 bytes to stdout and 582 to stderr
+2026-12-29T21:31:23.2619107Z     stderr starts: "FAIL the retired id in src/ is named with its file and line: got [] want [\"src/a.js:2  claude-sonnet-4-20250514 (retired 2026-06-15)\"]\nFAIL the retired id in workers/ is named: got [] want [\"workers/field-deploy/src/index.js:1  claude-sonnet-4-20250514 (retired 2026-06-15)\"]\nFAIL two sites are two h"
+2026-12-29T21:31:23.2700209Z     thread 90598 MainThread state S waiting in futex_do_wait
+2026-12-29T21:31:23.2700715Z     thread 90601 V8Worker state S waiting in futex_do_wait
+2026-12-29T21:31:23.2701209Z     thread 90604 SignalInspector state S waiting in futex_do_wait
+2026-12-29T21:31:26.2728665Z     no report on signal: the main thread was busy or blocked
+2026-12-29T21:31:26.2732357Z   NOTE  a hit is never recorded (m3.mjs): the self-test printed its verdict (a FAIL line) and did not end; it was killed after 13125 ms and read by that verdict
+2026-12-29T21:31:26.2733178Z CAUGHT       a hit is never recorded
+2026-12-29T21:31:26.3967849Z CAUGHT       a prefix match counts
+2026-12-29T21:31:26.5146544Z CAUGHT       the line number is zero-based
+2026-12-29T21:31:26.6395292Z CAUGHT       the path is not made relative
+2026-12-29T21:31:26.7612057Z CAUGHT       the command always exits 0
+2026-12-29T21:31:26.8905216Z CAUGHT       the command always exits 1
+2026-12-29T21:31:27.0207157Z CAUGHT       the command does not print the sites
+2026-12-29T21:31:27.0207487Z 
+2026-12-29T21:31:27.0207721Z 10 mutations: 10 caught, 0 not caught, not applied or errored
+2026-12-29T21:31:27.0208369Z NOTE: 1 of 12 self-test runs were read by their verdict and not by their exit (a hit is never recorded)
+2026-12-29T21:31:27.0233009Z ##[warning]mutate-check-retired-model-ids: 1 of 12 self-test runs printed their verdict and did not end; each was read by its verdict (scripts/child-verdict.mjs, owner 2026-12-29)
+2026-12-29T21:31:27.0613987Z scanned src and workers for 1 retired id(s): 0 hit(s)
+2026-12-29T21:31:27.0693247Z ##[group]Run node scripts/movers-brief-proxy-probe.mjs --self-test

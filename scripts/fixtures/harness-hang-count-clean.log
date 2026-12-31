@@ -1,0 +1,31 @@
+2026-12-31T06:46:37.4734978Z ##[group]Runner Image
+2026-12-31T06:46:37.4735433Z Image: ubuntu-26.04
+2026-12-31T06:46:37.4735862Z Version: 20261214.36.1
+2026-12-31T06:46:37.4736887Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-31T06:46:37.4738114Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+2026-12-31T06:46:37.4738912Z ##[endgroup]
+2026-12-31T07:00:57.8876863Z ##[group]Run node scripts/check-retired-model-ids.mjs --self-test
+2026-12-31T07:00:57.8877231Z [36;1mnode scripts/check-retired-model-ids.mjs --self-test[0m
+2026-12-31T07:00:57.8877551Z [36;1mnode scripts/mutate-check-retired-model-ids.mjs[0m
+2026-12-31T07:00:57.8877834Z [36;1mnode scripts/check-retired-model-ids.mjs[0m
+2026-12-31T07:00:57.8905863Z shell: /usr/bin/bash -e {0}
+2026-12-31T07:00:57.8906085Z ##[endgroup]
+2026-12-31T07:00:57.9963271Z check-retired-model-ids self-test: ok (the scan names the retired id in src/ and workers/ and stays quiet elsewhere)
+2026-12-31T07:00:58.1338689Z baseline: the self-test passes on the source and on an unmutated copy
+2026-12-31T07:00:58.1339005Z 
+2026-12-31T07:00:58.2358803Z CAUGHT       workers/ is not scanned
+2026-12-31T07:00:58.3151092Z CAUGHT       src/ is not scanned
+2026-12-31T07:00:58.4145416Z CAUGHT       a different id is looked for
+2026-12-31T07:00:58.5150149Z CAUGHT       a hit is never recorded
+2026-12-31T07:00:58.6243573Z CAUGHT       a prefix match counts
+2026-12-31T07:00:58.7357181Z CAUGHT       the line number is zero-based
+2026-12-31T07:00:58.8386459Z CAUGHT       the path is not made relative
+2026-12-31T07:00:58.9418252Z CAUGHT       the command always exits 0
+2026-12-31T07:00:59.0439573Z CAUGHT       the command always exits 1
+2026-12-31T07:00:59.1472597Z CAUGHT       the command does not print the sites
+2026-12-31T07:00:59.1472956Z 
+2026-12-31T07:00:59.1473127Z 10 mutations: 10 caught, 0 not caught, not applied or errored
+2026-12-31T07:00:59.1473969Z NOTE: 0 of 12 self-test runs were read by their verdict and not by their exit
+2026-12-31T07:00:59.1810919Z scanned src and workers for 1 retired id(s): 0 hit(s)
+2026-12-31T07:00:59.1852156Z ##[group]Run node scripts/movers-brief-proxy-probe.mjs --self-test
+2026-12-31T07:15:55.1702235Z   HUNG  M-C6 only the first wrong sentence is cut after 11921 ms, its verdict printed: the process had not exited
