@@ -1,5 +1,5 @@
 {
- "schema": "field.harness-hang-count.v1",
+ "schema": "field.harness-hang-count.v2",
  "settings": {
   "repo": "jeffunglesbee-create/field-relay-nba",
   "since": "2026-12-29T15:00:00Z",
@@ -11,7 +11,8 @@
   ],
   "step": "No file under src or workers names a retired model id",
   "alpha": 0.01,
-  "control": null
+  "control": null,
+  "scoreFlagSha": null
  },
  "rows": [
   {
@@ -53,7 +54,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 0,
+   "scoreWindow": "pre"
   },
   {
    "run": 52568828729,
@@ -72,7 +75,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 1,
+   "scoreWindow": "pre"
   },
   {
    "run": 52575883383,
@@ -91,7 +96,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 1,
+   "scoreWindow": "pre"
   },
   {
    "run": 52575883506,
@@ -110,7 +117,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 0,
+   "scoreWindow": "pre"
   },
   {
    "run": 52578497310,
@@ -129,7 +138,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 0,
+   "scoreWindow": "pre"
   },
   {
    "run": 52579332282,
@@ -148,7 +159,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 0,
+   "scoreWindow": "pre"
   },
   {
    "run": 52590228344,
@@ -167,7 +180,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 0,
+   "scoreWindow": "pre"
   },
   {
    "run": 52593920580,
@@ -186,7 +201,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 0,
+   "scoreWindow": "pre"
   },
   {
    "run": 52593922129,
@@ -205,7 +222,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 0,
+   "scoreWindow": "pre"
   },
   {
    "run": 52595134151,
@@ -224,7 +243,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 0,
+   "scoreWindow": "pre"
   },
   {
    "run": 52601961328,
@@ -243,7 +264,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 0,
+   "scoreWindow": "pre"
   },
   {
    "run": 52601963915,
@@ -262,7 +285,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 0,
+   "scoreWindow": "pre"
   },
   {
    "run": 52604977589,
@@ -281,7 +306,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 1,
+   "scoreWindow": "pre"
   },
   {
    "run": 52609003540,
@@ -300,7 +327,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 0,
+   "scoreWindow": "pre"
   },
   {
    "run": 52610484195,
@@ -321,7 +350,9 @@
     "a hit is never recorded"
    ],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 0,
+   "scoreWindow": "pre"
   },
   {
    "run": 52615245413,
@@ -342,7 +373,9 @@
     "a hit is never recorded"
    ],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 0,
+   "scoreWindow": "pre"
   },
   {
    "run": 52619100592,
@@ -361,7 +394,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 3,
+   "scoreWindow": "pre"
   },
   {
    "run": 52663622669,
@@ -380,7 +415,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 1,
+   "scoreWindow": "pre"
   },
   {
    "run": 52663622906,
@@ -399,7 +436,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 0,
+   "scoreWindow": "pre"
   },
   {
    "run": 52665303188,
@@ -418,7 +457,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 1,
+   "scoreWindow": "pre"
   },
   {
    "run": 52665702914,
@@ -437,7 +478,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 0,
+   "scoreWindow": "pre"
   },
   {
    "run": 52665753471,
@@ -458,7 +501,9 @@
     "a hit is never recorded"
    ],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 1,
+   "scoreWindow": "pre"
   },
   {
    "run": 52669014521,
@@ -477,7 +522,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 1,
+   "scoreWindow": "pre"
   },
   {
    "run": 52670495677,
@@ -496,7 +543,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 2,
+   "scoreWindow": "pre"
   },
   {
    "run": 52670739337,
@@ -515,7 +564,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 1,
+   "scoreWindow": "pre"
   },
   {
    "run": 52762598232,
@@ -534,7 +585,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 1,
+   "scoreWindow": "pre"
   },
   {
    "run": 52762598280,
@@ -553,7 +606,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 0,
+   "scoreWindow": "pre"
   },
   {
    "run": 52770978348,
@@ -572,7 +627,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 1,
+   "scoreWindow": "pre"
   },
   {
    "run": 52777760091,
@@ -591,7 +648,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 1,
+   "scoreWindow": "pre"
   },
   {
    "run": 52777793919,
@@ -610,7 +669,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 2,
+   "scoreWindow": "pre"
   },
   {
    "run": 52786508358,
@@ -629,7 +690,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 0,
+   "scoreWindow": "pre"
   },
   {
    "run": 52797687955,
@@ -648,7 +711,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 1,
+   "scoreWindow": "pre"
   },
   {
    "run": 52832115005,
@@ -667,7 +732,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 0,
+   "scoreWindow": "pre"
   },
   {
    "run": 52834160659,
@@ -686,7 +753,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 0,
+   "scoreWindow": "pre"
   },
   {
    "run": 52866914016,
@@ -705,7 +774,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 0,
+   "scoreWindow": "pre"
   },
   {
    "run": 52867734640,
@@ -724,7 +795,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 1,
+   "scoreWindow": "pre"
   },
   {
    "run": 52885907819,
@@ -743,7 +816,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 1,
+   "scoreWindow": "pre"
   },
   {
    "run": 52886149507,
@@ -762,7 +837,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 0,
+   "scoreWindow": "pre"
   },
   {
    "run": 52886420503,
@@ -781,7 +858,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 0,
+   "scoreWindow": "pre"
   },
   {
    "run": 52887865184,
@@ -800,7 +879,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 1,
+   "scoreWindow": "pre"
   },
   {
    "run": 52891474960,
@@ -819,7 +900,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 0,
+   "scoreWindow": "pre"
   },
   {
    "run": 52892969108,
@@ -838,7 +921,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 1,
+   "scoreWindow": "pre"
   },
   {
    "run": 52904752155,
@@ -857,7 +942,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 0,
+   "scoreWindow": "pre"
   },
   {
    "run": 52904752181,
@@ -878,7 +965,9 @@
     "a hit is never recorded"
    ],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 0,
+   "scoreWindow": "pre"
   },
   {
    "run": 52905333035,
@@ -899,7 +988,9 @@
     "a hit is never recorded"
    ],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 3,
+   "scoreWindow": "pre"
   },
   {
    "run": 52907565474,
@@ -918,7 +1009,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 0,
+   "scoreWindow": "pre"
   },
   {
    "run": 52909908017,
@@ -937,7 +1030,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 0,
+   "scoreWindow": "pre"
   },
   {
    "run": 52918267453,
@@ -956,7 +1051,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 1,
+   "scoreWindow": "pre"
   },
   {
    "run": 52958621850,
@@ -975,7 +1072,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 0,
+   "scoreWindow": "pre"
   },
   {
    "run": 52958621887,
@@ -994,7 +1093,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 0,
+   "scoreWindow": "pre"
   },
   {
    "run": 52971410499,
@@ -1013,7 +1114,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 1,
+   "scoreWindow": "pre"
   },
   {
    "run": 52991630211,
@@ -1032,7 +1135,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 0,
+   "scoreWindow": "pre"
   },
   {
    "run": 52999080863,
@@ -1051,7 +1156,9 @@
    "n": 12,
    "labels": [],
    "noVerdict": 0,
-   "noVerdictLabels": []
+   "noVerdictLabels": [],
+   "scoreHung": 1,
+   "scoreWindow": "pre"
   }
  ],
  "summary": {
@@ -1090,8 +1197,6 @@
      "hungRuns": 0
     }
    },
-   "otherHungRuns": 23,
-   "otherHungLines": 29,
    "hungList": [
     {
      "run": 52610484195,
@@ -1155,8 +1260,6 @@
      "hungRuns": 0
     }
    },
-   "otherHungRuns": 0,
-   "otherHungLines": 0,
    "hungList": [],
    "wilson": [
     null,
@@ -1169,7 +1272,199 @@
   "latePre": 0,
   "reattempted": 0,
   "notReadReasons": {},
-  "runsNeeded": 78
+  "runsNeeded": 78,
+  "score": {
+   "flagGiven": false,
+   "pre": {
+    "read": 53,
+    "retiredPost": 0,
+    "hungRuns": 23,
+    "lines": 29,
+    "elsewhereLines": 0,
+    "hungList": [
+     {
+      "run": 52568828729,
+      "job": 162655191019,
+      "workflow": "Repo guards",
+      "sha": "965eef84",
+      "image": "ubuntu-26.04 20261214.36.1"
+     },
+     {
+      "run": 52575883383,
+      "job": 162679803189,
+      "workflow": "Repo guards",
+      "sha": "8dfcee7d",
+      "image": "ubuntu-26.04 20261214.36.1"
+     },
+     {
+      "run": 52604977589,
+      "job": 162780250818,
+      "workflow": "Repo guards",
+      "sha": "e0446f16",
+      "image": "ubuntu-26.04 20261214.36.1"
+     },
+     {
+      "run": 52619100592,
+      "job": 162828717291,
+      "workflow": "Repo guards",
+      "sha": "7595954c",
+      "image": "ubuntu-26.04 20261214.36.1"
+     },
+     {
+      "run": 52663622669,
+      "job": 162977761237,
+      "workflow": "Deploy RELAY Worker",
+      "sha": "a1e691dd",
+      "image": "ubuntu-26.04 20261214.36.1"
+     },
+     {
+      "run": 52665303188,
+      "job": 162983328673,
+      "workflow": "Repo guards",
+      "sha": "a53d07c3",
+      "image": "ubuntu-26.04 20261214.36.1"
+     },
+     {
+      "run": 52665753471,
+      "job": 162984806496,
+      "workflow": "Repo guards",
+      "sha": "aa94bdf9",
+      "image": "ubuntu-26.04 20261214.36.1"
+     },
+     {
+      "run": 52669014521,
+      "job": 162995452304,
+      "workflow": "Repo guards",
+      "sha": "f91417c4",
+      "image": "ubuntu-26.04 20261214.36.1"
+     },
+     {
+      "run": 52670495677,
+      "job": 163000344817,
+      "workflow": "Repo guards",
+      "sha": "6c782fa4",
+      "image": "ubuntu-26.04 20261214.36.1"
+     },
+     {
+      "run": 52670739337,
+      "job": 163001168947,
+      "workflow": "Repo guards",
+      "sha": "100cfe5f",
+      "image": "ubuntu-26.04 20261214.36.1"
+     },
+     {
+      "run": 52762598232,
+      "job": 163306886297,
+      "workflow": "Repo guards",
+      "sha": "0bbe0209",
+      "image": "ubuntu-26.04 20261214.36.1"
+     },
+     {
+      "run": 52770978348,
+      "job": 163335373911,
+      "workflow": "Repo guards",
+      "sha": "dc3cfdd4",
+      "image": "ubuntu-26.04 20261214.36.1"
+     },
+     {
+      "run": 52777760091,
+      "job": 163358523445,
+      "workflow": "Repo guards",
+      "sha": "70a12a46",
+      "image": "ubuntu-26.04 20261214.36.1"
+     },
+     {
+      "run": 52777793919,
+      "job": 163358649126,
+      "workflow": "Deploy RELAY Worker",
+      "sha": "70a12a46",
+      "image": "ubuntu-26.04 20261214.36.1"
+     },
+     {
+      "run": 52797687955,
+      "job": 163426880372,
+      "workflow": "Repo guards",
+      "sha": "a8cebf08",
+      "image": "ubuntu-26.04 20261214.36.1"
+     },
+     {
+      "run": 52867734640,
+      "job": 163665114691,
+      "workflow": "Repo guards",
+      "sha": "174ee4df",
+      "image": "ubuntu-26.04 20261214.36.1"
+     },
+     {
+      "run": 52885907819,
+      "job": 163725865821,
+      "workflow": "Repo guards",
+      "sha": "54c09429",
+      "image": "ubuntu-26.04 20261214.36.1"
+     },
+     {
+      "run": 52887865184,
+      "job": 163732391186,
+      "workflow": "Repo guards",
+      "sha": "80a9e811",
+      "image": "ubuntu-26.04 20261214.36.1"
+     },
+     {
+      "run": 52892969108,
+      "job": 163749221551,
+      "workflow": "Repo guards",
+      "sha": "dc03c867",
+      "image": "ubuntu-26.04 20261214.36.1"
+     },
+     {
+      "run": 52905333035,
+      "job": 163789675118,
+      "workflow": "Repo guards",
+      "sha": "380b9338",
+      "image": "ubuntu-26.04 20261214.36.1"
+     },
+     {
+      "run": 52918267453,
+      "job": 163831951477,
+      "workflow": "Repo guards",
+      "sha": "01092743",
+      "image": "ubuntu-26.04 20261214.36.1"
+     },
+     {
+      "run": 52971410499,
+      "job": 164008042600,
+      "workflow": "Repo guards",
+      "sha": "eb75bd3f",
+      "image": "ubuntu-26.04 20261220.41.1"
+     },
+     {
+      "run": 52999080863,
+      "job": 164100450526,
+      "workflow": "Deploy RELAY Worker",
+      "sha": "8f7921f1",
+      "image": "ubuntu-26.04 20261214.36.1"
+     }
+    ],
+    "wilson": [
+     0.3095039647138256,
+     0.5673464867389011
+    ]
+   },
+   "post": {
+    "read": 0,
+    "retiredPost": 0,
+    "hungRuns": 0,
+    "lines": 0,
+    "elsewhereLines": 0,
+    "hungList": [],
+    "wilson": [
+     null,
+     null
+    ]
+   },
+   "fisherP": null,
+   "runsNeeded": 10,
+   "noBlock": 0
+  }
  },
  "reading": [
   "NO-POST-RUNS",
@@ -1178,7 +1473,10 @@
   "by workflow (a guards run and a deploy run of one commit are two runs), PRE: Deploy RELAY Worker 0 of 9, Repo guards 5 of 44; POST: none read",
   "by the hour the run was created (descriptive: the windows are not matched on it), 20:00Z to 06:00Z: PRE 5 of 28, POST 0 of 0; other hours: PRE 0 of 25, POST 0 of 0",
   "runner images, PRE: ubuntu-26.04 20261214.36.1 x51, ubuntu-26.04 20261220.41.1 x2; POST: none read",
-  "the OTHER harnesses of the same jobs (the flag is not on them), runs with a HUNG line: PRE 23 of 53, POST 0 of 0; lines: PRE 29, POST 0"
+  "SCORE HARNESS, the same jobs (check-score-claims --mutate, its own step block of the log): SCORE-NO-POST-RUNS",
+  "  PRE (no score flag commit given: every run is PRE, flagged or not): 23 of 53 runs had a HUNG line in the score step (29 lines; Wilson 95% 30.95 to 56.73 percent)",
+  "  POST (its children carry the flag): 0 of 0 runs had a HUNG line in the score step (0 lines; Wilson 95% n/a to n/a percent)",
+  "  HUNG lines printed outside both harnesses' steps (in the read runs): PRE 0, POST 0"
  ],
- "coverage": "COVERAGE: 53 harness runs in the windows (53 PRE, 0 POST) of the Repo guards and Deploy RELAY Worker runs listed since 2026-12-29T15:00:00Z; 53 read, 0 not read (none); 2 before the NOTE line, 0 on unknown commits and 0 that finished after the control was frozen left out; PRE read fresh from the listing, not frozen; 0 re-attempted runs read at their last attempt only; NOT covered: runs before the NOTE line existed, the score harness's children, logs GitHub no longer holds, cancelled runs and runs whose step did not run, earlier attempts of a re-run, VM class and hour (the windows are not matched on them), the runner's Node beyond its image line, any cause."
+ "coverage": "COVERAGE: 53 harness runs in the windows (53 PRE, 0 POST) of the Repo guards and Deploy RELAY Worker runs listed since 2026-12-29T15:00:00Z; 53 read, 0 not read (none); 2 before the NOTE line, 0 on unknown commits and 0 that finished after the control was frozen left out; PRE read fresh from the listing, not frozen; 0 re-attempted runs read at their last attempt only; score harness: 53 read runs carry its step block once and through its final line or a HUNG line (53 PRE, 0 POST), 0 do not and are left out of its reading, and the 0 not-read runs are left out of it whatever their score block held; its flag commit is not given (every run is PRE); NOT covered: runs before the NOTE line existed, the score harness's runs whose retired-id step was not read, logs GitHub no longer holds, cancelled runs and runs whose step did not run, earlier attempts of a re-run, VM class and hour (the windows are not matched on them), the runner's Node beyond its image line, any cause."
 }

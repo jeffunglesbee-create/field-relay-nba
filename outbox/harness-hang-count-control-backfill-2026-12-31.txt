@@ -1,0 +1,5 @@
+# node outbox/harness-hang-count-control-backfill-2026-12-31.mjs <the 58 job logs cached by the counter's first read> --write   (run on the v1 control as committed at 0cb546d6; re-run 2026-12-31 after the score block's final-line rule was added)
+control rows: 55; read 53; score block found once in 53 of 53 logs; 23 of 53 runs hold a HUNG line there (29 lines); every HUNG line outside the retired-id step is inside the score block in 53 of 53 rows; defects: 0
+schema field.harness-hang-count.v1 -> field.harness-hang-count.v2; checkArtifact: nothing wrong
+rows byte-identical to the v1 control apart from scoreHung and scoreWindow: true; settings identical apart from scoreFlagSha: true
+wrote outbox/harness-hang-count-control-2026-12-31.json

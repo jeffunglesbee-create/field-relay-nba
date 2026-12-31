@@ -1,0 +1,61 @@
+2026-12-31T19:27:03.2746556Z ##[group]Runner Image
+2026-12-31T19:27:03.2747504Z Image: ubuntu-26.04
+2026-12-31T19:27:03.2748189Z Version: 20261214.36.1
+2026-12-31T19:27:03.2749569Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-31T19:27:03.2751091Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+2026-12-31T19:27:03.2752165Z ##[endgroup]
+2026-12-31T19:27:03.2753359Z ##[group]GITHUB_TOKEN Permissions
+2026-12-31T19:27:03.2755636Z Contents: read
+2026-12-31T19:27:03.2756266Z Metadata: read
+[an excerpt of Repo guards run 53025220932, job 164187935793, at 829de011: the Runner Image group, the retired-id harness's step block, and the score harness's step block cut to its header, its two HUNG lines with their thread lines and its last lines]
+2026-12-31T19:46:11.1156691Z ##[group]Run node scripts/check-retired-model-ids.mjs --self-test
+2026-12-31T19:46:11.1157544Z [36;1mnode scripts/check-retired-model-ids.mjs --self-test[0m
+2026-12-31T19:46:11.1158251Z [36;1mnode scripts/mutate-check-retired-model-ids.mjs[0m
+2026-12-31T19:46:11.1158832Z [36;1mnode scripts/check-retired-model-ids.mjs[0m
+2026-12-31T19:46:11.1194080Z shell: /usr/bin/bash -e {0}
+2026-12-31T19:46:11.1194340Z ##[endgroup]
+2026-12-31T19:46:11.2590499Z check-retired-model-ids self-test: ok (the scan names the retired id in src/ and workers/ and stays quiet elsewhere)
+2026-12-31T19:46:11.4491157Z baseline: the self-test passes on the source and on an unmutated copy
+2026-12-31T19:46:11.4491528Z 
+2026-12-31T19:46:11.5926565Z CAUGHT       workers/ is not scanned
+2026-12-31T19:46:11.7015422Z CAUGHT       src/ is not scanned
+2026-12-31T19:46:11.8413739Z CAUGHT       a different id is looked for
+2026-12-31T19:46:11.9783242Z CAUGHT       a hit is never recorded
+2026-12-31T19:46:12.1229232Z CAUGHT       a prefix match counts
+2026-12-31T19:46:12.2648449Z CAUGHT       the line number is zero-based
+2026-12-31T19:46:12.4078576Z CAUGHT       the path is not made relative
+2026-12-31T19:46:12.5466456Z CAUGHT       the command always exits 0
+2026-12-31T19:46:12.6861839Z CAUGHT       the command always exits 1
+2026-12-31T19:46:12.8315145Z CAUGHT       the command does not print the sites
+2026-12-31T19:46:12.8315621Z 
+2026-12-31T19:46:12.8315903Z 10 mutations: 10 caught, 0 not caught, not applied or errored
+2026-12-31T19:46:12.8316566Z NOTE: 0 of 12 self-test runs were read by their verdict and not by their exit
+2026-12-31T19:46:12.8792496Z scanned src and workers for 1 retired id(s): 0 hit(s)
+2026-12-31T19:46:12.8871971Z ##[group]Run node scripts/movers-brief-proxy-probe.mjs --self-test
+2026-12-31T19:46:12.8872484Z [36;1mnode scripts/movers-brief-proxy-probe.mjs --self-test[0m
+2026-12-31T20:04:54.8908516Z ##[group]Run node scripts/check-score-claims.mjs && node scripts/check-score-claims.mjs --mutate
+2026-12-31T20:04:54.8909228Z [36;1mnode scripts/check-score-claims.mjs && node scripts/check-score-claims.mjs --mutate[0m
+2026-12-31T20:04:54.8944618Z shell: /usr/bin/bash -e {0}
+2026-12-31T20:04:54.8944869Z ##[endgroup]
+2026-12-31T20:06:02.5012542Z   HUNG  M-record-to: the "record-to" shape is no longer kept out after 13727 ms, its verdict printed: the process had not exited
+2026-12-31T20:06:02.5052512Z     thread 159721 MainThread state S waiting in futex_do_wait
+2026-12-31T20:06:02.5077882Z     thread 159725 V8Worker state S waiting in futex_do_wait
+2026-12-31T20:06:02.5107838Z     thread 159726 V8Worker state S waiting in futex_do_wait
+2026-12-31T20:06:02.5137642Z     thread 159728 SignalInspector state S waiting in futex_do_wait
+2026-12-31T20:07:57.7365488Z   HUNG  M-Y4 deploy.yml keeps the command only in a comment after 13380 ms, its verdict printed: the process had not exited
+2026-12-31T20:07:57.7366134Z     thread 160509 MainThread state S waiting in futex_do_wait
+2026-12-31T20:07:57.7366563Z     thread 160513 V8Worker state S waiting in futex_do_wait
+2026-12-31T20:07:57.7367629Z     thread 160515 SignalInspector state S waiting in futex_do_wait
+2026-12-31T20:09:35.1695008Z   M1 the pair pattern is two digits again: red in S2, S5, S6, S8, S9, S10, S12, S14, S15
+2026-12-31T20:09:35.1695967Z   M2 the en-dash is no longer a pair separator: red in S2, S6, S7, S9
+2026-12-31T20:09:35.1697199Z   M3 the game's own score is treated as a contradiction: red in S1, S2, S3, S6, S7, S8, S9, S12
+2026-12-31T20:09:35.1698429Z   M4 only the home-away order is the game's own score: red in S2, S3, S7, S9
+2026-12-31T20:09:35.1699192Z   M5 a date half like 06 is read as a score: red in S7
+2026-12-31T20:09:35.1700082Z   M5b a bare 0 side is not a score again (the filter as it was before 2026-12-29): red in S5, S6, S7, S9
+2026-12-31T20:09:35.1782403Z   NOTE  M-Y4 deploy.yml keeps the command only in a comment: the child printed its verdict (red) and did not end; it was killed after 13389 ms and read by that verdict (it had written 562 bytes to stdout and 473 to stderr)
+2026-12-31T20:09:35.1783292Z   M-Y4 deploy.yml keeps the command only in a comment: red in S11
+2026-12-31T20:09:35.1783662Z   M-Y5 guards.yml renames the step: red in S11
+2026-12-31T20:09:35.1784393Z   NOTE  2 of 165 children were read by their verdict and not by their exit (M-record-to: the "record-to" shape is no longer kept out; M-Y4 deploy.yml keeps the command only in a comment)
+2026-12-31T20:09:35.1806003Z ##[warning]check-score-claims --mutate: 2 of 165 children printed their verdict and did not end; each was read by its verdict (scripts/child-verdict.mjs, owner 2026-12-29)
+2026-12-31T20:09:35.1812901Z check-score-claims --mutate: 165 of 165 mutants caught
+2026-12-31T20:09:35.1858602Z ##[group]Run node scripts/check-child-verdict.mjs && node scripts/check-child-verdict.mjs --mutate

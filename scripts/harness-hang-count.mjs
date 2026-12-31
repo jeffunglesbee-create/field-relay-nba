@@ -12,7 +12,15 @@
  * every child that did not end. A RUN is one execution of that step. It is READ only when the block holds the NOTE line once with N = 12, the mutations line once with 10 mutations, no `FAIL:` line (the
  * baseline was green) and no failed mutation other than a child that hung before printing any verdict; every other run is NOT READ with its reason, never clean. A run is HUNG when K >= 1 or a
  * child hung before printing a verdict (a `HUNG ... no verdict printed` line: the harness counts that one as an error, not in K). Each read run also carries the runner image and version from the job's
- * `Runner Image` group, the step's conclusion, the run attempt, and how many `HUNG` lines the OTHER harnesses of the same job printed (a same-job comparison: every run has them, and the flag is not on them).
+ * `Runner Image` group, the step's conclusion, the run attempt, how many `HUNG` lines the rest of the job printed (`otherHung`) and how many of them sit in the SCORE HARNESS's step block (`scoreHung`).
+ *
+ * THE SCORE HARNESS (added 2026-12-31, owner: "Yes, add the flag to the score harness"). Its step runs `node scripts/check-score-claims.mjs && node scripts/check-score-claims.mjs --mutate`; the block of the log
+ * between `##[group]Run node scripts/check-score-claims.mjs && ...` and the next `##[group]` holds one `HUNG` line for each child of that harness that did not end. Of the 41 HUNG lines in the 58 job logs read on
+ * 2026-12-31, 5 were the retired-id harness's and 36 were in this block, none anywhere else: so before its flag commit the "other harnesses" were this one. A run of the retired-id reading is also a run of this one
+ * when its log holds the block once (a run without it is left out of this reading and counted); it is HUNG here when the block holds a HUNG line, with or without a verdict. Its windows are its own, by ancestry of
+ * `--score-flag-sha`: POST when the run's commit holds the commit that put the flag on that harness's children, PRE otherwise, so the retired-id harness's POST runs that came before that commit are PRE here.
+ * THE SCORE TEST, STATED BEFORE ANY RUN ON THE SCORE FLAG COMMIT WAS READ (the CC-CMD, the score harness's section): alpha 0.01, Fisher exact two-sided on runs with a HUNG line, POST against PRE, the labels below with
+ * a SCORE- prefix (SCORE-NO-POST-RUNS, SCORE-HUNG-WITH-FLAG, SCORE-NO-CONTROL-HANG, SCORE-LOWER-AFTER-FLAG, SCORE-UNDERPOWERED), the same CAVEAT (the windows are not concurrent) and the same "nothing here shows a cause".
  *
  * THE WINDOWS (by ancestry of the run's commit, read from git, not from dates). PRE: the commit that began printing the NOTE line is an ancestor of the run's commit and the flag commit is not. POST: the
  * flag commit is an ancestor. before-note, unknown (a commit this clone does not hold) and late-pre are left out and counted. A `git merge-base --is-ancestor` that exits with anything but 0 or 1 is
@@ -25,12 +33,11 @@
  * none hung in POST and p < alpha: the hung-run rate is lower after the flag commit than before it, and nothing here shows a cause. UNDERPOWERED: none hung and p >= alpha; the smallest POST count that would
  * reach alpha at the control's rate is printed. Nothing else is a verdict. Every label but NO-POST-RUNS ends with a CAVEAT line that says the windows are not concurrent and prints POST's Wilson upper bound.
  *
- * NOT COVERED (Rule 91): runs before the NOTE line existed (a hang there was an ERROR at the 120 s limit); the score harness's children (check-score-claims --mutate, its own NOTE line, not read here, and the flag
- * is not on them); a log that GitHub no longer holds; cancelled runs and runs whose step did not run; VM class, hour, load (the windows are not matched on them); the Node on the runner beyond the image line;
+ * NOT COVERED (Rule 91): runs before the NOTE line existed (a hang there was an ERROR at the 120 s limit); the score harness's runs whose retired-id step was not read (they have no row to carry its count); a log that GitHub no longer holds; cancelled runs and runs whose step did not run; VM class, hour, load (the windows are not matched on them); the Node on the runner beyond the image line;
  * earlier attempts of a re-run (the jobs call answers for the last one; the number of such runs is printed); any cause. `--check` re-derives the summary, the reading and the coverage from the STORED ROWS: it
  * re-reads no log and no run, so a row edited by hand passes it. A listing that GitHub cut (it lists at most 1,000 runs of a filtered query) stops the count with the two numbers.
  *
- * Usage: node scripts/harness-hang-count.mjs --flag-sha <sha> [--control <artifact>] [--note-sha <sha>] [--since <ISO>] [--repo owner/name] [--cache <dir>] [--out <file>]
+ * Usage: node scripts/harness-hang-count.mjs --flag-sha <sha> [--score-flag-sha <sha>] [--control <artifact>] [--note-sha <sha>] [--since <ISO>] [--repo owner/name] [--cache <dir>] [--out <file>]
  *        node scripts/harness-hang-count.mjs --check <artifact>      (re-derives every count and the reading from the stored per-run rows; reads no log)
  *        node scripts/harness-hang-count.mjs --self-test
  */
@@ -39,19 +46,23 @@ import { tmpdir } from 'node:os'
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
 
-export const SCHEMA = 'field.harness-hang-count.v1'
+export const SCHEMA = 'field.harness-hang-count.v2'
 export const REPO = 'jeffunglesbee-create/field-relay-nba'
 export const WORKFLOWS = [{ file: 'guards.yml', name: 'Repo guards' }, { file: 'deploy.yml', name: 'Deploy RELAY Worker' }]
 /** The step both workflows run the harness in. */
 export const STEP = 'No file under src or workers names a retired model id'
 /** The first line of that step's block in a job log (GitHub prints `##[group]Run ` and the first line of the script). */
 export const STEP_GROUP = '##[group]Run node scripts/check-retired-model-ids.mjs --self-test'
+/** The first line of the score harness's step block (both workflows run `node scripts/check-score-claims.mjs && node scripts/check-score-claims.mjs --mutate` in it; GitHub prints `##[group]Run ` and the first line of the script). */
+export const SCORE_STEP_GROUP = '##[group]Run node scripts/check-score-claims.mjs && node scripts/check-score-claims.mjs --mutate'
 /** The commit that began printing the NOTE line (ci: a check child that printed its verdict and does not end is read by that verdict, 2026-12-29 15:19Z). */
 export const NOTE_SHA = 'cf25bde1'
 export const ALPHA = 0.01
 export const WANT_CHILDREN = 12
 export const WANT_MUTATIONS = 10
 export const WINDOWS = ['pre', 'post', 'unknown', 'before-note', 'late-pre']
+/** The two windows of the score harness's own reading: by whether the run's commit holds the commit that put the flag on that harness's children. */
+export const SCORE_WINDOWS = ['pre', 'post']
 
 // ------------------------------------------------------------------ reading a log
 
@@ -59,6 +70,8 @@ export const stripTs = (line) => line.replace(/\r$/, '').replace(/^\d{4}-\d\d-\d
 const NOTE_RE = /^NOTE: (\d+) of (\d+) self-test runs were read by their verdict and not by their exit(?: \((.*)\))?$/
 const MUT_RE = /^(\d+) mutations: (\d+) caught, (\d+) not caught, not applied or errored$/
 const HUNG_RE = /^ {2}HUNG {2}(.+?)(?: \((\S+)\))? after (\d+) ms, (its verdict printed|no verdict printed)/
+/** The last line the score harness prints (scripts/check-score-claims.mjs, after every child was read, whatever the count): a block without it was cut short, or its --mutate arm never ran. */
+const SCORE_FINAL_RE = /^check-score-claims --mutate: \d+ of \d+ mutants caught$/
 
 /** The runner image of a job log: `Image` and `Version` from the `Runner Image` group (the `Runner Image Provisioner` group above it has a Version of its own), or null. */
 const imageOf = (lines) => {
@@ -73,7 +86,7 @@ const imageOf = (lines) => {
 }
 
 /**
- * One harness block from a job log. Returns { ok: true, k, n, labels, noVerdict, noVerdictLabels, mutations, image, otherHung } or { ok: false, reason, image, otherHung }.
+ * One harness block from a job log. Returns { ok: true, k, n, labels, noVerdict, noVerdictLabels, mutations, image, otherHung, scoreHung } or { ok: false, reason, image, otherHung } (scoreHung: the HUNG lines in the score step's block; null when that block is not in the log exactly once, or does not reach its final line and holds no HUNG line).
  * Read the doc comment at the top for what makes a run read.
  */
 export const parseLog = (text) => {
@@ -88,6 +101,19 @@ export const parseLog = (text) => {
   if (end < 0) end = lines.length
   const block = lines.slice(start + 1, end)
   const otherHung = [...lines.slice(0, start), ...lines.slice(end)].filter((l) => HUNG_RE.test(l)).length
+  // the score harness's own block: its HUNG lines are its children that did not end (null when the block is not in the log exactly once: then nothing is said about it, and no zero is made up)
+  const scoreStarts = []
+  lines.forEach((l, i) => { if (l === SCORE_STEP_GROUP) scoreStarts.push(i) })
+  let scoreHung = null
+  if (scoreStarts.length === 1) {
+    const s0 = scoreStarts[0]
+    let s1 = lines.findIndex((l, i) => i > s0 && l.startsWith('##[group]'))
+    if (s1 < 0) s1 = lines.length
+    const sb = lines.slice(s0 + 1, s1)
+    const hungLines = sb.filter((l) => HUNG_RE.test(l)).length
+    // a block that did not reach its final line (cut short, cancelled, or the first arm failed so --mutate never ran) cannot say the run was clean (null); a HUNG line it does hold is a hang whatever came after
+    scoreHung = sb.filter((l) => SCORE_FINAL_RE.test(l)).length === 1 || hungLines >= 1 ? hungLines : null
+  }
   const notes = [], muts = [], hungs = []
   let baselineFail = false
   for (const line of block) {
@@ -110,13 +136,13 @@ export const parseLog = (text) => {
   if (baselineFail) {
     // A baseline that did not end and printed no verdict makes the harness stop with FAIL: before any mutation. That is a hang, and it is read as one.
     if (noVerdictLabels.length === 0) return unread('the harness printed FAIL: (its baseline was not green)')
-    return { ok: true, k, n, labels, noVerdict: noVerdictLabels.length, noVerdictLabels, mutations: null, image, otherHung }
+    return { ok: true, k, n, labels, noVerdict: noVerdictLabels.length, noVerdictLabels, mutations: null, image, otherHung, scoreHung }
   }
   if (muts.length !== 1) return unread(muts.length === 0 ? 'no mutations line in the step block (the harness did not finish)' : `${muts.length} mutations lines in the step block (want 1)`)
   const mut = muts[0]
   if (mut.total !== WANT_MUTATIONS) return unread(`the mutations line counts ${mut.total} mutations (want ${WANT_MUTATIONS})`)
   if (mut.bad !== noVerdictLabels.length) return unread(`the mutations line reads ${mut.bad} not caught, not applied or errored, with ${noVerdictLabels.length} child(ren) that hung before any verdict: another cause than a hang`)
-  return { ok: true, k, n, labels, noVerdict: noVerdictLabels.length, noVerdictLabels, mutations: mut, image, otherHung }
+  return { ok: true, k, n, labels, noVerdict: noVerdictLabels.length, noVerdictLabels, mutations: mut, image, otherHung, scoreHung }
 }
 
 // ------------------------------------------------------------------ statistics
@@ -155,6 +181,14 @@ export const windowOf = (sha, { flagSha, noteSha = NOTE_SHA }, git) => {
   return 'before-note'
 }
 
+/** The window of the score harness's own reading: post when the run's commit holds the score flag commit, else pre (also when no score flag commit is given). */
+export const scoreWindowOf = (sha, scoreFlagSha, git) => {
+  if (!scoreFlagSha) return 'pre'
+  const s = git(['merge-base', '--is-ancestor', scoreFlagSha, sha])
+  if (s !== 0 && s !== 1) throw new Error(`git merge-base --is-ancestor ${scoreFlagSha} ${sha} exited ${s}: that is not an answer (a shallow clone, or a commit this clone does not hold)`)
+  return s === 0 ? 'post' : 'pre'
+}
+
 export const isHung = (r) => r.k + r.noVerdict >= 1
 
 export const summariseWindow = (rows) => {
@@ -172,20 +206,38 @@ export const summariseWindow = (rows) => {
   return {
     listed: rows.length, read: read.length, notRead: rows.length - read.length, hungRuns: hung.length,
     children: read.reduce((s, r) => s + r.n, 0), childrenRead: read.reduce((s, r) => s + r.k, 0), noVerdictChildren: read.reduce((s, r) => s + r.noVerdict, 0),
-    labels, images, byWorkflow, hours, otherHungRuns: read.filter((r) => r.otherHung >= 1).length, otherHungLines: read.reduce((s, r) => s + r.otherHung, 0),
+    labels, images, byWorkflow, hours,
     hungList: hung.map((r) => ({ run: r.run, job: r.job, workflow: r.workflow, sha: r.sha, image: r.image ?? '(no image line)' })),
     wilson: wilson(hung.length, read.length),
   }
 }
 
-export const summarise = (rows) => {
+/** The score harness's reading of one of its windows: runs whose retired-id step was read AND whose score step block was in the log once and reached its final line (or holds a HUNG line); a run is hung when that block holds a HUNG line. */
+export const summariseScoreWindow = (rows) => {
+  const hungRows = rows.filter((r) => r.scoreHung >= 1)
+  return {
+    read: rows.length, retiredPost: rows.filter((r) => r.window === 'post').length, hungRuns: hungRows.length, lines: rows.reduce((s, r) => s + r.scoreHung, 0), elsewhereLines: rows.reduce((s, r) => s + (r.otherHung - r.scoreHung), 0),
+    hungList: hungRows.map((r) => ({ run: r.run, job: r.job, workflow: r.workflow, sha: r.sha, image: r.image ?? '(no image line)' })),
+    wilson: wilson(hungRows.length, rows.length),
+  }
+}
+
+export const summariseScore = (rows, scoreFlagSha = null) => {
+  const have = rows.filter((r) => r.status === 'read' && (r.window === 'pre' || r.window === 'post') && Number.isInteger(r.scoreHung))
+  const pre = summariseScoreWindow(have.filter((r) => r.scoreWindow === 'pre')), post = summariseScoreWindow(have.filter((r) => r.scoreWindow === 'post'))
+  const fisherP = pre.read && post.read ? fisher(pre.hungRuns, pre.read, post.hungRuns, post.read) : null
+  const noBlock = rows.filter((r) => r.status === 'read' && (r.window === 'pre' || r.window === 'post') && !Number.isInteger(r.scoreHung)).length
+  return { flagGiven: Boolean(scoreFlagSha), pre, post, fisherP, runsNeeded: runsNeeded(pre.hungRuns, pre.read), noBlock }
+}
+
+export const summarise = (rows, scoreFlagSha = null) => {
   const by = (w) => rows.filter((r) => r.window === w)
   const pre = summariseWindow(by('pre')), post = summariseWindow(by('post'))
   const p = pre.read && post.read ? fisher(pre.hungRuns, pre.read, post.hungRuns, post.read) : null
   const notReadReasons = {}
   for (const r of rows.filter((x) => x.status !== 'read' && (x.window === 'pre' || x.window === 'post'))) notReadReasons[r.reason] = (notReadReasons[r.reason] ?? 0) + 1
   const reattempted = rows.filter((r) => (r.window === 'pre' || r.window === 'post') && r.attempt > 1).length
-  return { pre, post, fisherP: p, unknown: by('unknown').length, beforeNote: by('before-note').length, latePre: by('late-pre').length, reattempted, notReadReasons, runsNeeded: runsNeeded(pre.hungRuns, pre.read) }
+  return { pre, post, fisherP: p, unknown: by('unknown').length, beforeNote: by('before-note').length, latePre: by('late-pre').length, reattempted, notReadReasons, runsNeeded: runsNeeded(pre.hungRuns, pre.read), score: summariseScore(rows, scoreFlagSha) }
 }
 
 export const labelOf = (s, alpha = ALPHA) => {
@@ -197,6 +249,28 @@ export const labelOf = (s, alpha = ALPHA) => {
 
 const pct = (x) => (x === null ? 'n/a' : `${(x * 100).toFixed(2)}`)
 const countsOf = (o) => Object.entries(o).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([l, c]) => `${l} x${c}`).join(', ')
+/**
+ * The score harness's own reading (scripts/check-score-claims.mjs --mutate; its children carry the flag from the score flag commit on). A run is hung when its score step block holds a HUNG line.
+ * Stated before the first run on that commit was read (the CC-CMD, the score harness's section): alpha 0.01, Fisher exact two-sided on runs with a HUNG line, POST against PRE, the labels of labelOf with
+ * a SCORE- prefix. PRE is every read run whose commit does not hold the score flag commit: the frozen control, and the retired-id harness's POST runs that came before it (those are read fresh, not frozen, so PRE
+ * can still grow by a run that finishes late; the reading says how many of its runs are on commits that carry the retired-id flag).
+ */
+export const scoreLabelOf = (sc, alpha = ALPHA) => `SCORE-${labelOf({ pre: sc.pre, post: sc.post, fisherP: sc.fisherP }, alpha)}`
+const scoreLines = (sc, alpha = ALPHA) => {
+  const lab = scoreLabelOf(sc, alpha)
+  const w = (name, x) => `${name}: ${x.hungRuns} of ${x.read} runs had a HUNG line in the score step (${x.lines} lines; Wilson 95% ${pct(x.wilson[0])} to ${pct(x.wilson[1])} percent)`
+  const preName = sc.flagGiven ? `  PRE (its children carry no flag; ${sc.pre.retiredPost} of its ${sc.pre.read} runs are on commits that carry the retired-id flag)` : '  PRE (no score flag commit given: every run is PRE, flagged or not)'
+  const out = [`SCORE HARNESS, the same jobs (check-score-claims --mutate, its own step block of the log): ${lab}`, w(preName, sc.pre), w('  POST (its children carry the flag)', sc.post)]
+  if (sc.fisherP !== null) out.push(`  Fisher exact two-sided, POST against PRE: p = ${sc.fisherP.toExponential(2)} (alpha ${alpha})`)
+  if (lab === 'SCORE-UNDERPOWERED') out.push(`  none hung with the flag so far; at the control's rate ${sc.pre.hungRuns} of ${sc.pre.read}, ${sc.runsNeeded ?? 'more than 5000'} POST runs with none hung reach alpha; ${sc.post.read} read`)
+  if (lab === 'SCORE-LOWER-AFTER-FLAG') out.push(`  none hung with the flag in ${sc.post.read} runs, against ${sc.pre.hungRuns} of ${sc.pre.read} before it`)
+  if (lab === 'SCORE-HUNG-WITH-FLAG') out.push(sc.pre.hungRuns ? '  a child did not end WITH the flag: the flag does not remove the score harness\'s hang; the rates and p are above and nothing here says why a run hung' : '  a child did not end WITH the flag, and the PRE window had no hung run: nothing was there to remove, and the flag is not shown to prevent this one')
+  if (lab === 'SCORE-NO-CONTROL-HANG') out.push('  the PRE window had no hung run, so there is nothing for the flag to remove in these runs')
+  if (sc.post.hungList.length) out.push(`  hung POST runs: ${sc.post.hungList.slice(0, 5).map((h) => `run ${h.run} job ${h.job} (${h.workflow}, ${h.sha}, ${h.image})`).join('; ')}${sc.post.hungList.length > 5 ? `; and ${sc.post.hungList.length - 5} more` : ''}`)
+  out.push(`  HUNG lines printed outside both harnesses' steps (in the read runs): PRE ${sc.pre.elsewhereLines}, POST ${sc.post.elsewhereLines}`)
+  if (lab !== 'SCORE-NO-POST-RUNS') out.push(`  CAVEAT: the windows are not concurrent (PRE ran before the score flag commit, POST after it) and nothing here shows a cause; POST's 95% upper bound is ${pct(sc.post.wilson[1])} percent`)
+  return out
+}
 export const readingLines = (s, alpha = ALPHA) => {
   const lab = labelOf(s, alpha)
   const w = (name, x) => `${name}: ${x.hungRuns} of ${x.read} runs had a child that did not end (${x.childrenRead} of ${x.children} children read by their verdict, ${x.noVerdictChildren} with no verdict; Wilson 95% ${pct(x.wilson[0])} to ${pct(x.wilson[1])} percent)${Object.keys(x.labels).length ? `, by label: ${countsOf(x.labels)}` : ''}`
@@ -211,7 +285,7 @@ export const readingLines = (s, alpha = ALPHA) => {
   out.push(`by workflow (a guards run and a deploy run of one commit are two runs), PRE: ${wf(s.pre)}; POST: ${wf(s.post)}`)
   out.push(`by the hour the run was created (descriptive: the windows are not matched on it), 20:00Z to 06:00Z: PRE ${s.pre.hours.night.hungRuns} of ${s.pre.hours.night.read}, POST ${s.post.hours.night.hungRuns} of ${s.post.hours.night.read}; other hours: PRE ${s.pre.hours.other.hungRuns} of ${s.pre.hours.other.read}, POST ${s.post.hours.other.hungRuns} of ${s.post.hours.other.read}`)
   out.push(`runner images, PRE: ${countsOf(s.pre.images) || 'none read'}; POST: ${countsOf(s.post.images) || 'none read'}`)
-  out.push(`the OTHER harnesses of the same jobs (the flag is not on them), runs with a HUNG line: PRE ${s.pre.otherHungRuns} of ${s.pre.read}, POST ${s.post.otherHungRuns} of ${s.post.read}; lines: PRE ${s.pre.otherHungLines}, POST ${s.post.otherHungLines}`)
+  out.push(...scoreLines(s.score))
   if (s.unknown) out.push(`${s.unknown} run(s) on a commit this clone does not hold were left out`)
   if (lab !== 'NO-POST-RUNS') out.push(`CAVEAT: the windows are not concurrent (PRE ran before the flag commit, POST after it) and nothing here shows a cause; POST's 95% upper bound is ${pct(s.post.wilson[1])} percent`)
   return out
@@ -223,7 +297,8 @@ export const coverageLine = (art) => {
   const listed = s.pre.listed + s.post.listed
   const control = art.settings.control ? `frozen from ${art.settings.control.file} (${art.settings.control.runs} runs)` : 'read fresh from the listing, not frozen'
   return `COVERAGE: ${listed} harness runs in the windows (${s.pre.listed} PRE, ${s.post.listed} POST) of the ${art.settings.workflows.join(' and ')} runs listed since ${art.settings.since}; ${s.pre.read + s.post.read} read, ${s.pre.notRead + s.post.notRead} not read (${reasons}); ${s.beforeNote} before the NOTE line, ${s.unknown} on unknown commits and ${s.latePre} that finished after the control was frozen left out; PRE ${control}; ${s.reattempted} re-attempted runs read at their last attempt only; ` +
-    'NOT covered: runs before the NOTE line existed, the score harness\'s children, logs GitHub no longer holds, cancelled runs and runs whose step did not run, earlier attempts of a re-run, VM class and hour (the windows are not matched on them), the runner\'s Node beyond its image line, any cause.'
+    `score harness: ${s.score.pre.read + s.score.post.read} read runs carry its step block once and through its final line or a HUNG line (${s.score.pre.read} PRE, ${s.score.post.read} POST), ${s.score.noBlock} do not and are left out of its reading, and the ${s.pre.notRead + s.post.notRead} not-read runs are left out of it whatever their score block held; its flag commit ${art.settings.scoreFlagSha ?? 'is not given (every run is PRE)'}; ` +
+    'NOT covered: runs before the NOTE line existed, the score harness\'s runs whose retired-id step was not read, logs GitHub no longer holds, cancelled runs and runs whose step did not run, earlier attempts of a re-run, VM class and hour (the windows are not matched on them), the runner\'s Node beyond its image line, any cause.'
 }
 
 // ------------------------------------------------------------------ collecting (deps: gh(args) -> stdout text, git(args) -> exit status)
@@ -248,7 +323,7 @@ const listRuns = (deps, repo, file, since) => {
 
 const sortRows = (rows) => rows.sort((a, b) => (a.created < b.created ? -1 : a.created > b.created ? 1 : a.run - b.run))
 
-export const collect = (deps, { repo = REPO, since, flagSha, noteSha = NOTE_SHA, cache = null, log = () => {} }) => {
+export const collect = (deps, { repo = REPO, since, flagSha, scoreFlagSha = null, noteSha = NOTE_SHA, cache = null, log = () => {} }) => {
   const rows = []
   for (const wf of WORKFLOWS) {
     for (const run of listRuns(deps, repo, wf.file, since)) {
@@ -267,7 +342,7 @@ export const collect = (deps, { repo = REPO, since, flagSha, noteSha = NOTE_SHA,
       }
       const p = parseLog(text)
       rows.push(p.ok
-        ? { ...row, job: job.id, stepConclusion: found.step.conclusion, image: p.image, otherHung: p.otherHung, status: 'read', k: p.k, n: p.n, labels: p.labels, noVerdict: p.noVerdict, noVerdictLabels: p.noVerdictLabels }
+        ? { ...row, job: job.id, stepConclusion: found.step.conclusion, image: p.image, otherHung: p.otherHung, scoreHung: p.scoreHung, scoreWindow: scoreWindowOf(run.head_sha, scoreFlagSha, deps.git), status: 'read', k: p.k, n: p.n, labels: p.labels, noVerdict: p.noVerdict, noVerdictLabels: p.noVerdictLabels }
         : { ...row, job: job.id, stepConclusion: found.step.conclusion, image: p.image, otherHung: p.otherHung, status: 'not-read', reason: p.reason })
       log(`${wf.name} ${run.id} ${row.sha} ${row.window}: ${p.ok ? `${p.k} of ${p.n}${p.noVerdict ? `, ${p.noVerdict} with no verdict` : ''}` : p.reason}`)
     }
@@ -287,7 +362,7 @@ export const freezeControl = (fresh, controlRows) => {
 }
 
 export const buildArtifact = (rows, settings) => {
-  const art = { schema: SCHEMA, settings, rows, summary: summarise(rows) }
+  const art = { schema: SCHEMA, settings, rows, summary: summarise(rows, settings.scoreFlagSha ?? null) }
   art.reading = readingLines(art.summary)
   art.coverage = coverageLine(art)
   return art
@@ -304,12 +379,15 @@ export const checkArtifact = (art) => {
       if (!(Number.isInteger(r.k) && Number.isInteger(r.n) && r.k >= 0 && r.k <= r.n && r.n >= 1)) bad.push(`run ${r.run}: k ${r.k} of n ${r.n}`)
       if (!(Number.isInteger(r.noVerdict) && r.noVerdict >= 0 && Array.isArray(r.noVerdictLabels) && r.noVerdictLabels.length === r.noVerdict)) bad.push(`run ${r.run}: noVerdict ${r.noVerdict} with ${r.noVerdictLabels?.length} labels`)
       if (!(Number.isInteger(r.otherHung) && r.otherHung >= 0)) bad.push(`run ${r.run}: otherHung ${r.otherHung}`)
+      if (!(r.scoreHung === null || (Number.isInteger(r.scoreHung) && r.scoreHung >= 0 && r.scoreHung <= r.otherHung))) bad.push(`run ${r.run}: scoreHung ${r.scoreHung} of otherHung ${r.otherHung}`)
+      if (!SCORE_WINDOWS.includes(r.scoreWindow)) bad.push(`run ${r.run}: scoreWindow ${r.scoreWindow}`)
+      else if (r.scoreWindow === 'post' && !art.settings?.scoreFlagSha) bad.push(`run ${r.run}: scoreWindow post with no score flag commit in the settings (every run is PRE without one)`)
       if (r.labels.length !== 0 && r.labels.length !== r.k) bad.push(`run ${r.run}: ${r.labels.length} labels for k ${r.k}`)
     }
     if (r.status !== 'read' && !r.reason) bad.push(`run ${r.run}: not read and no reason`)
   }
   if (bad.length) return bad
-  const s = summarise(art.rows)
+  const s = summarise(art.rows, art.settings?.scoreFlagSha ?? null)
   if (JSON.stringify(s) !== JSON.stringify(art.summary)) bad.push('the stored summary is not the one the rows give')
   if (JSON.stringify(readingLines(s)) !== JSON.stringify(art.reading)) bad.push('the stored reading is not the one the summary gives')
   if (coverageLine({ ...art, summary: s }) !== art.coverage) bad.push('the stored coverage line is not the one the rows give')
@@ -356,7 +434,7 @@ const selfTest = () => {
   check('Wilson: 0 of 1000 is 0 to 0.383 percent and 6 of 1000 is 0.275 to 1.303 percent; no runs give no interval', w[0] < 1e-12 && Math.abs(w[1] - 0.0038267585) < 1e-8 && Math.abs(w2[0] - 0.0027526691) < 1e-8 && Math.abs(w2[1] - 0.0130281683) < 1e-8 && wilson(0, 0)[0] === null && wilson(0, 1100)[0] === 0 && Object.is(wilson(0, 1100)[0], 0))
   const V = runsNeeded(8, 46)
   check('the runs needed is the smallest count that reaches alpha: one less does not, and against a control with no hung run it is null', Number.isInteger(V) && V > 1 && fisher(8, 46, 0, V) < ALPHA && fisher(8, 46, 0, V - 1) >= ALPHA && runsNeeded(0, 46) === null && runsNeeded(100, 100) === 1 && fisher(100, 100, 0, 1) < 0.01)
-  check('the committed control artifact re-derives with this code (rows, settings, summary, reading and coverage) and is the 53 runs (and the 2 left out as before the NOTE line), 5 of them hung, the CC-CMD states: a change to what the counter derives needs the control re-derived from its stored rows', (() => { const c = JSON.parse(readFileSync('outbox/harness-hang-count-control-2026-12-31.json', 'utf8')); return checkArtifact(c).length === 0 && c.settings.flagSha === null && c.summary.pre.read === 53 && c.summary.pre.hungRuns === 5 && c.summary.post.read === 0 && c.rows.filter((r) => r.window === 'pre').length === 53 && c.rows.length === 55 })())
+  check('the committed control artifact re-derives with this code (rows, settings, summary, reading and coverage) and is the 53 runs (and the 2 left out as before the NOTE line), 5 of them hung, and 23 of them with a HUNG line in the score harness\'s step (29 lines, none outside the two steps), the CC-CMD states: a change to what the counter derives needs the control re-derived from its stored rows', (() => { const c = JSON.parse(readFileSync('outbox/harness-hang-count-control-2026-12-31.json', 'utf8')); return checkArtifact(c).length === 0 && c.settings.flagSha === null && c.summary.pre.read === 53 && c.summary.pre.hungRuns === 5 && c.summary.post.read === 0 && c.rows.filter((r) => r.window === 'pre').length === 53 && c.rows.length === 55 && c.schema === SCHEMA && c.settings.scoreFlagSha === null && c.summary.score.pre.read === 53 && c.summary.score.pre.hungRuns === 23 && c.summary.score.pre.lines === 29 && c.summary.score.pre.elsewhereLines === 0 && c.summary.score.noBlock === 0 })())
   check('the runs needed MOVE with the control: 5 of 51 needs 75, 5 of 52 needs 76 and 5 of 54 needs 79, which is why PRE is frozen; the frozen control, 5 of 53, needs 78 (p 0.00964 at 78, 0.01003 at 77)', runsNeeded(5, 51) === 75 && runsNeeded(5, 52) === 76 && runsNeeded(5, 53) === 78 && runsNeeded(5, 54) === 79 && fisher(5, 53, 0, 78) < 0.01 && fisher(5, 53, 0, 77) >= 0.01)
 
   // the windows, by ancestry (a double for git: a line of commits a1 < b2 < c3 < d4; the note commit is b2, the flag commit is c3)
@@ -375,7 +453,7 @@ const selfTest = () => {
 
   // summarising and the labels
   let rid = 0
-  const R = (window, k, extra = {}) => ({ run: ++rid, job: 9000 + rid, workflow: 'Repo guards', sha: 'x', created: '2026-12-31T00:00:00Z', window, status: 'read', k, n: 12, labels: k ? Array(k).fill('a hit is never recorded') : [], noVerdict: 0, noVerdictLabels: [], otherHung: 0, image: 'ubuntu-26.04 20261214.36.1', attempt: 1, ...extra })
+  const R = (window, k, extra = {}) => ({ run: ++rid, job: 9000 + rid, workflow: 'Repo guards', sha: 'x', created: '2026-12-31T00:00:00Z', window, status: 'read', k, n: 12, labels: k ? Array(k).fill('a hit is never recorded') : [], noVerdict: 0, noVerdictLabels: [], otherHung: 0, scoreHung: 0, scoreWindow: 'pre', image: 'ubuntu-26.04 20261214.36.1', attempt: 1, ...extra })
   const mk = (pre, post) => [...pre.map((k) => R('pre', k)), ...post.map((k) => R('post', k))]
   const S = (pre, post) => summarise(mk(pre, post))
   const hungPre = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0] // 2 of 10
@@ -390,9 +468,35 @@ const selfTest = () => {
   check('children and hung runs are counted apart: a run with 2 children read counts as 1 hung run, 2 children and a label counted twice', (() => { const x = summarise([R('pre', 2), R('pre', 0)]); return x.pre.hungRuns === 1 && x.pre.childrenRead === 2 && x.pre.children === 24 && x.pre.labels['a hit is never recorded'] === 2 })())
   check('a run left out because its commit is unknown, or before the note commit, or late-pre, is in no window and is counted by name; re-attempted runs are counted', (() => { const rr = [...mk([1, 0], [0]), { ...R('unknown', 0), status: 'left-out', reason: 'unknown' }, { ...R('before-note', 0), status: 'left-out', reason: 'before-note', attempt: 2 }, { ...R('before-note', 0), status: 'left-out', reason: 'before-note' }, ...[1, 2, 3].map(() => ({ ...R('late-pre', 0), status: 'left-out', reason: 'late-pre' })), R('post', 0, { attempt: 2 })]; const x = summarise(rr); return x.unknown === 1 && x.beforeNote === 2 && x.latePre === 3 && x.pre.listed === 2 && x.post.listed === 2 && x.reattempted === 1 && readingLines(x).some((l) => /^1 run\(s\) on a commit this clone does not hold were left out$/.test(l)) })())
   const lines = readingLines(S(bigPre, Array(10).fill(0)))
-  check('the reading names the label first, both windows with their denominators and Wilson, p, the runs needed when UNDERPOWERED, the images, the other harnesses and the caveat with POST\'s upper bound', lines[0] === 'UNDERPOWERED' && /^PRE .*: 8 of 46 runs had a child that did not end \(8 of 552 children read by their verdict, 0 with no verdict/.test(lines[1]) && /^POST .*: 0 of 10 runs/.test(lines[2]) && /p = /.test(lines[3]) && new RegExp(`${V} POST runs with none hung reach alpha; 10 read`).test(lines[4]) && lines.some((l) => /^runner images, PRE: ubuntu-26.04 20261214.36.1 x46; POST: ubuntu-26.04 20261214.36.1 x10$/.test(l)) && lines.some((l) => /^the OTHER harnesses of the same jobs .*PRE 0 of 46, POST 0 of 10/.test(l)) && /^CAVEAT: the windows are not concurrent .* POST's 95% upper bound is 27\.75 percent$/.test(lines[lines.length - 1]))
+  check('the reading names the label first, both windows with their denominators and Wilson, p, the runs needed when UNDERPOWERED, the images, the score harness\'s own label and the caveat with POST\'s upper bound', lines[0] === 'UNDERPOWERED' && /^PRE .*: 8 of 46 runs had a child that did not end \(8 of 552 children read by their verdict, 0 with no verdict/.test(lines[1]) && /^POST .*: 0 of 10 runs/.test(lines[2]) && /p = /.test(lines[3]) && new RegExp(`${V} POST runs with none hung reach alpha; 10 read`).test(lines[4]) && lines.some((l) => /^runner images, PRE: ubuntu-26.04 20261214.36.1 x46; POST: ubuntu-26.04 20261214.36.1 x10$/.test(l)) && lines.some((l) => /^SCORE HARNESS, the same jobs .*: SCORE-NO-POST-RUNS$/.test(l)) && !lines.some((l) => /the flag is not on them/.test(l)) && /^CAVEAT: the windows are not concurrent .* POST's 95% upper bound is 27\.75 percent$/.test(lines[lines.length - 1]))
   check('LOWER-AFTER-FLAG says what it is and is not: a lower rate after the commit, with the caveat as its last line, and no word of cause', (() => { const l = readingLines(S(bigPre, Array(V).fill(0))); return l[0] === 'LOWER-AFTER-FLAG' && l.some((x) => /^none hung with the flag in \d+ runs, against 8 of 46 before it$/.test(x)) && /^CAVEAT: the windows are not concurrent/.test(l[l.length - 1]) && !l.some((x) => /removes|because|caused/.test(x)) })())
-  check('the other harnesses\' HUNG lines are counted per window, runs and lines, from the rows', (() => { const x = summarise([R('pre', 0, { otherHung: 2 }), R('pre', 0), R('post', 0, { otherHung: 1 }), R('post', 0, { otherHung: 2 }), R('post', 0)]); return x.pre.otherHungRuns === 1 && x.pre.otherHungLines === 2 && x.post.otherHungRuns === 2 && x.post.otherHungLines === 3 && readingLines(x).some((l) => /runs with a HUNG line: PRE 1 of 2, POST 2 of 3; lines: PRE 2, POST 3$/.test(l)) })())
+  check('the score harness\'s runs are counted per ITS window (scoreWindow, not the retired-id window): runs with a HUNG line in its block, lines, the lines printed outside both steps, and the runs without the block, which are left out and counted', (() => { const x = summarise([R('pre', 0, { otherHung: 3, scoreHung: 2 }), R('pre', 0), R('pre', 0, { scoreHung: null }), R('post', 0, { otherHung: 1, scoreHung: 1, scoreWindow: 'post' }), R('post', 0, { scoreWindow: 'post' }), R('post', 0, { otherHung: 2, scoreHung: 2 })]).score; return x.pre.read === 3 && x.pre.hungRuns === 2 && x.pre.lines === 4 && x.pre.elsewhereLines === 1 && x.post.read === 2 && x.post.hungRuns === 1 && x.post.lines === 1 && x.post.elsewhereLines === 0 && x.noBlock === 1 && x.fisherP !== null })())
+  // the score harness
+  const score = parseLog(fx('score'))
+  const twice = [fx('score'), SCORE_STEP_GROUP, '  HUNG  M-x after 1 ms, its verdict printed: x'].join('\n')
+  const outside = [blk(NOTE(0), MUTS()), '  HUNG  M-out after 1 ms, no verdict printed: x', SCORE_STEP_GROUP, '  HUNG  M-in after 1 ms, its verdict printed: x', '##[group]Run the last step', '  HUNG  M-after after 1 ms, its verdict printed: x'].join('\n')
+  check('the score step block is read from a real log excerpt: 2 HUNG lines in it, both outside the retired-id step (otherHung 2), the retired-id reading unchanged (0 of 12), and the image of the job', score.ok && score.scoreHung === 2 && score.otherHung === 2 && score.k === 0 && score.n === 12 && score.image === 'ubuntu-26.04 20261214.36.1')
+  check('a log without the score block says nothing about it (null, never 0); a block that is there twice is null too; a HUNG line before the block or after its end is not the score harness\'s', parseLog(fx('clean')).scoreHung === null && parseLog(twice).scoreHung === null && (() => { const p = parseLog(outside); return p.ok && p.scoreHung === 1 && p.otherHung === 3 })())
+  check('the score window is by ancestry of the score flag commit: the flag commit and after are post, before it is pre, with no score flag commit every run is pre and git is not asked, and a git that answers neither 0 nor 1 is an error that names it', (() => { let asked = 0; const g = (a) => { asked++; return git(a) }; const w = (sha, f) => scoreWindowOf(sha, f, g); const r = w('c3', 'c3') === 'post' && w('d4', 'c3') === 'post' && w('b2', 'c3') === 'pre' && (asked = 0, w('d4', null)) === 'pre' && asked === 0; let msg = ''; try { scoreWindowOf('d4', 'c3', () => 128) } catch (e) { msg = e.message } return r && /exited 128.*not an answer/.test(msg) })())
+  const SFINAL = 'check-score-claims --mutate: 165 of 165 mutants caught'
+  const sblock = (...body) => [blk(NOTE(0), MUTS()), SCORE_STEP_GROUP, ...body].join('\n')
+  const HL = '  HUNG  M-x after 1 ms, its verdict printed: x'
+  check('a score block that reached its final line and holds no HUNG line is a clean run (0); one that did not reach it, or never ran its --mutate arm, is null and not 0; one that holds a HUNG line counts it whether or not the final line followed; two final lines are null', parseLog(sblock('  ok', SFINAL)).scoreHung === 0 && parseLog(sblock('  ok')).scoreHung === null && parseLog(sblock('FAIL S1: the first arm failed')).scoreHung === null && parseLog(sblock(HL)).scoreHung === 1 && parseLog(sblock(HL, SFINAL)).scoreHung === 1 && parseLog(sblock(SFINAL, SFINAL)).scoreHung === null && parseLog(sblock(SFINAL, SFINAL, HL)).scoreHung === 1 && parseLog(sblock('check-score-claims --mutate: crashed')).scoreHung === null)
+  check('a HUNG line that is the last line of a log with no newline after it is read as the score harness\'s (the block runs to the end of the log)', parseLog(sblock(HL)).scoreHung === 1 && parseLog(sblock('  ok', HL)).scoreHung === 1 && parseLog(sblock(SFINAL, HL)).scoreHung === 1)
+  const SR = (w, sh, extra = {}) => R('pre', 0, { scoreWindow: w, scoreHung: sh, otherHung: sh, ...extra })
+  const sc = (pre, post) => summarise([...pre.map((h) => SR('pre', h)), ...post.map((h) => SR('post', h))]).score
+  const pre23 = [...Array(23).fill(1), ...Array(30).fill(0)]
+  check('the score labels: no POST run, a hung POST run, no hung PRE run, p below alpha, and none hung but p at or above it, each with the SCORE- prefix and the labels of the retired-id reading', scoreLabelOf(sc(pre23, [])) === 'SCORE-NO-POST-RUNS' && scoreLabelOf(sc(pre23, [0, 0, 1])) === 'SCORE-HUNG-WITH-FLAG' && scoreLabelOf(sc(Array(53).fill(0), [0, 0])) === 'SCORE-NO-CONTROL-HANG' && scoreLabelOf(sc(pre23, Array(10).fill(0))) === 'SCORE-LOWER-AFTER-FLAG' && scoreLabelOf(sc(pre23, Array(9).fill(0))) === 'SCORE-UNDERPOWERED')
+  check('the score test is stated before the first run: at the control\'s 23 of 53 it needs 10 POST runs with none hung (p 0.00989 at 10, above 0.01 at 9), and the number moves with the control, which is why PRE grows only until the score flag commit is pushed', runsNeeded(23, 53) === 10 && fisher(23, 53, 0, 10) < 0.01 && fisher(23, 53, 0, 9) >= 0.01 && runsNeeded(26, 56) === 9 && sc(pre23, []).runsNeeded === 10)
+  check('the score reading says its label, both windows with their denominators, p, the runs needed when UNDERPOWERED, the lines outside both steps and the caveat, and never that the flag is not on the children', (() => { const l = readingLines(summarise([...pre23.map((h) => SR('pre', h)), ...Array(4).fill(0).map((h) => SR('post', h))], 'f1')); const j = l.join('\n'); return /SCORE-UNDERPOWERED/.test(j) && /PRE \(its children carry no flag; 0 of its 53 runs are on commits that carry the retired-id flag\): 23 of 53 runs had a HUNG line in the score step \(23 lines; Wilson 95% 30\.95 to 56\.73 percent\)/.test(j) && /POST \(its children carry the flag\): 0 of 4 runs/.test(j) && /Fisher exact two-sided, POST against PRE: p = /.test(j) && /10 POST runs with none hung reach alpha; 4 read/.test(j) && /HUNG lines printed outside both harnesses' steps \(in the read runs\): PRE 0, POST 0/.test(j) && /PRE ran before the score flag commit, POST after it/.test(j) && !/flag is not on them/.test(j) })())
+  check('a hung score POST run is listed with its run, job, workflow, commit and image, and says that the flag did not remove the hang', (() => { const j = readingLines(summarise([...pre23.map((h) => SR('pre', h)), SR('post', 2, { run: 77, job: 88, workflow: 'Deploy RELAY Worker', sha: 'abcd1234', otherHung: 3 })], 'f1')).join('\n'); return /SCORE-HUNG-WITH-FLAG/.test(j) && /outside both harnesses' steps \(in the read runs\): PRE 0, POST 1/.test(j) && /POST \(its children carry the flag\): 1 of 1 runs had a HUNG line in the score step \(2 lines/.test(j) && /hung POST runs: run 77 job 88 \(Deploy RELAY Worker, abcd1234, ubuntu-26.04 20261214.36.1\)/.test(j) && /the flag does not remove the score harness's hang/.test(j) })())
+  check('checkArtifact finds a score count above the lines outside the retired-id step, a score window the counter does not have, and a missing score field, each by name, and accepts a null count (the block was not in the log)', (() => { const mkA = (x) => { const a = buildArtifact([R('pre', 0, x)], { repo: REPO, since: 's', flagSha: null, scoreFlagSha: null, noteSha: 'n', workflows: [], control: null }); return a }; const ok = (x) => checkArtifact(mkA(x)); const bad2 = (x, re) => { const a = mkA({}); Object.assign(a.rows[0], x); return checkArtifact(a).some((m) => re.test(m)) }; return ok({}).length === 0 && ok({ scoreHung: null }).length === 0 && bad2({ scoreHung: 3, otherHung: 1 }, /scoreHung 3 of otherHung 1/) && bad2({ scoreWindow: 'later' }, /scoreWindow later/) && bad2({ scoreWindow: undefined }, /scoreWindow undefined/) && bad2({ scoreHung: -1 }, /scoreHung -1/) })())
+  check('a v1 artifact is refused by name before anything else is read, the schema before this one', (() => { const a = buildArtifact([R('pre', 0)], { repo: REPO, since: 's', flagSha: null, scoreFlagSha: null, noteSha: 'n', workflows: [], control: null }); a.schema = 'field.harness-hang-count.v1'; const m = checkArtifact(a); return m.length === 1 && /field\.harness-hang-count\.v1 is not field\.harness-hang-count\.v2/.test(m[0]) })())
+  check('a row in score window post is refused when the settings give no score flag commit (every run is PRE without one), and accepted when they give one', (() => { const mk2 = (flag) => buildArtifact([R('pre', 0, { scoreWindow: 'post' })], { repo: REPO, since: 's', flagSha: null, scoreFlagSha: flag, noteSha: 'n', workflows: [], control: null }); return checkArtifact(mk2(null)).some((m) => /scoreWindow post with no score flag commit/.test(m)) && checkArtifact(mk2('d4')).length === 0 })())
+  check('the score reading with no score flag commit says that every run is PRE, flagged or not, and with one says how many PRE runs are on commits that carry the retired-id flag (the retired-id POST runs read before the score flag commit)', (() => { const rr = [...Array(3).fill(0).map(() => SR('pre', 0)), SR('pre', 1, { window: 'post' }), SR('pre', 0, { window: 'post' }), SR('post', 0)]; const a = readingLines(summarise(rr, null)).join('\n'); const b = readingLines(summarise(rr, 'f1')).join('\n'); return /PRE \(no score flag commit given: every run is PRE, flagged or not\)/.test(a) && !/carry the retired-id flag/.test(a) && /PRE \(its children carry no flag; 2 of its 5 runs are on commits that carry the retired-id flag\): 1 of 5 runs/.test(b) && summarise(rr, 'f1').score.pre.retiredPost === 2 && summarise(rr, 'f1').score.flagGiven === true && summarise(rr, null).score.flagGiven === false })())
+  check('a hung score POST run when the PRE window had no hung run says that nothing was there to remove and the flag is not shown to prevent it, and not that the flag does not remove the hang', (() => { const j = readingLines(summarise([SR('pre', 0), SR('pre', 0), SR('post', 1)], 'f1')).join('\n'); return /SCORE-HUNG-WITH-FLAG/.test(j) && /the PRE window had no hung run: nothing was there to remove, and the flag is not shown to prevent this one/.test(j) && !/the flag does not remove the score harness/.test(j) })())
+  check('the score harness\'s other labels print their own line: LOWER-AFTER-FLAG says none hung in N runs against K of M before, NO-CONTROL-HANG says there was nothing to remove, and neither carries a word of cause', (() => { const lo = readingLines(summarise([...pre23.map((h) => SR('pre', h)), ...Array(10).fill(0).map(() => SR('post', 0))], 'f1')).join('\n'); const nc = readingLines(summarise([SR('pre', 0), SR('post', 0)], 'f1')).join('\n'); return /: SCORE-LOWER-AFTER-FLAG/.test(lo) && /none hung with the flag in 10 runs, against 23 of 53 before it/.test(lo) && /: SCORE-NO-CONTROL-HANG/.test(nc) && /the PRE window had no hung run, so there is nothing for the flag to remove in these runs/.test(nc) && !/removes|because|caused/.test(lo) })())
+  check('the score caveat gives POST\'s 95% upper bound (0 of 10: 27.75 percent), is printed with POST runs and not without them, and more than five hung score POST runs are listed five and the rest counted', (() => { const a = readingLines(summarise([SR('pre', 1), SR('pre', 0), ...Array(10).fill(0).map(() => SR('post', 0))], 'f1')); const none = readingLines(summarise([SR('pre', 1), SR('pre', 0)], 'f1')); const seven = readingLines(summarise([SR('pre', 1), SR('pre', 0), ...Array.from({ length: 7 }, () => SR('post', 1))], 'f1')); const hl = seven.find((x) => /^  hung POST runs: /.test(x)); return a.some((x) => /^  CAVEAT: the windows are not concurrent .* POST's 95% upper bound is 27\.75 percent$/.test(x)) && !none.some((x) => /^  CAVEAT:/.test(x)) && hl.split('; ').length === 6 && hl.endsWith('; and 2 more') })())
   check('the images are counted per window from the rows, a row without one as "(no image line)", and a hung POST run is listed with its run, job, workflow, commit and image', (() => { const x = summarise([R('pre', 0), R('pre', 0, { image: 'ubuntu-26.04 20261220.41.1' }), R('pre', 0, { image: null }), R('post', 1, { run: 77, job: 88, workflow: 'Deploy RELAY Worker', sha: 'abcd1234', image: 'ubuntu-26.04 20261220.41.1' })]); return x.pre.images['ubuntu-26.04 20261214.36.1'] === 1 && x.pre.images['ubuntu-26.04 20261220.41.1'] === 1 && x.pre.images['(no image line)'] === 1 && readingLines(x).some((l) => l === 'hung POST runs: run 77 job 88 (Deploy RELAY Worker, abcd1234, ubuntu-26.04 20261220.41.1)') })())
   check('more than five hung POST runs are listed five and the rest counted: seven hung give five listed and "and 2 more"', (() => { const l = readingLines(summarise([R('pre', 1), R('pre', 0), ...Array.from({ length: 7 }, () => R('post', 1))])).find((x) => /^hung POST runs: /.test(x)); return l.split('; ').length === 6 && l.endsWith('; and 2 more') })())
   check('the runs are split by workflow in each window, from the rows, and the reading says so, sorted by workflow name', (() => { const x = summarise([R('pre', 1), R('pre', 0, { workflow: 'Deploy RELAY Worker' }), R('pre', 0), R('post', 0, { workflow: 'Deploy RELAY Worker' }), R('post', 1, { workflow: 'Deploy RELAY Worker' })]); return x.pre.byWorkflow['Repo guards'].read === 2 && x.pre.byWorkflow['Repo guards'].hungRuns === 1 && x.pre.byWorkflow['Deploy RELAY Worker'].read === 1 && x.pre.byWorkflow['Deploy RELAY Worker'].hungRuns === 0 && x.post.byWorkflow['Deploy RELAY Worker'].hungRuns === 1 && readingLines(x).some((l) => /^by workflow .*, PRE: Deploy RELAY Worker 0 of 1, Repo guards 1 of 2; POST: Deploy RELAY Worker 1 of 2$/.test(l)) })())
@@ -429,7 +533,7 @@ const selfTest = () => {
   check('a changed count, a changed window, a changed reading and a changed coverage are each found by name', tamper((a) => { a.summary.post.hungRuns = 0 }).some((m) => /summary/.test(m)) && tamper((a) => { a.rows.find((r) => r.status === 'read' && r.k === 1).window = 'pre' }).some((m) => /summary|reading|coverage/.test(m)) && tamper((a) => { a.reading[0] = 'LOWER-AFTER-FLAG' }).some((m) => /reading/.test(m)) && tamper((a) => { a.coverage += ' ' }).some((m) => /coverage/.test(m)))
   check('another schema, and a window the counter does not have, are each found by name', tamper((a) => { a.schema = 'field.harness-hang-count.v0' }).some((m) => /schema/.test(m)) && tamper((a) => { a.rows[0].window = 'later' }).some((m) => /window later/.test(m)))
   check('a row that is not read and has no reason, one that reads K above N, one with a label count that is not K, one with no noVerdict count, one whose noVerdict labels are not that many and one with no otherHung count are found', tamper((a) => { delete a.rows.find((r) => r.status === 'not-read').reason }).some((m) => /no reason/.test(m)) && tamper((a) => { a.rows.find((x) => x.status === 'read').k = 13 }).some((m) => /k 13 of n 12/.test(m)) && tamper((a) => { a.rows.find((x) => x.status === 'read' && x.k === 1).labels = ['a', 'b'] }).some((m) => /2 labels for k 1/.test(m)) && tamper((a) => { delete a.rows.find((x) => x.status === 'read').noVerdict }).some((m) => /noVerdict/.test(m)) && tamper((a) => { a.rows.find((x) => x.status === 'read').noVerdict = 1 }).some((m) => /noVerdict 1 with 0 labels/.test(m)) && tamper((a) => { delete a.rows.find((x) => x.status === 'read').otherHung }).some((m) => /otherHung/.test(m)))
-  check('the coverage line says how many of how many were read, why the rest were not, what was left out, how PRE was taken, the re-attempts, and what is NOT covered', art.coverage.startsWith('COVERAGE: 6 harness runs in the windows (2 PRE, 4 POST) of the Repo guards and Deploy RELAY Worker runs listed since 2026-12-31T00:00:00Z; 3 read, 3 not read (1 the log could not be fetched; 1 the step block is not in the log; 1 the step did not run); 2 before the NOTE line, 1 on unknown commits and 0 that finished after the control was frozen left out; PRE read fresh from the listing, not frozen; 1 re-attempted runs read at their last attempt only; NOT covered: runs before the NOTE line existed') && /the score harness's children/.test(art.coverage) && /earlier attempts of a re-run/.test(art.coverage))
+  check('the coverage line says how many of how many were read, why the rest were not, what was left out, how PRE was taken, the re-attempts, and what is NOT covered', art.coverage.startsWith('COVERAGE: 6 harness runs in the windows (2 PRE, 4 POST) of the Repo guards and Deploy RELAY Worker runs listed since 2026-12-31T00:00:00Z; 3 read, 3 not read (1 the log could not be fetched; 1 the step block is not in the log; 1 the step did not run); 2 before the NOTE line, 1 on unknown commits and 0 that finished after the control was frozen left out; PRE read fresh from the listing, not frozen; 1 re-attempted runs read at their last attempt only; score harness: ') && /NOT covered: runs before the NOTE line existed/.test(art.coverage) && /the score harness's runs whose retired-id step was not read/.test(art.coverage) && /score harness: 0 read runs carry its step block once and through its final line or a HUNG line \(0 PRE, 0 POST\), 3 do not and are left out of its reading, and the 3 not-read runs are left out of it whatever their score block held; its flag commit is not given \(every run is PRE\)/.test(art.coverage) && /earlier attempts of a re-run/.test(art.coverage))
 
   // a frozen control
   check('a frozen control keeps its own pre rows, leaves a fresh pre run that is not among them out as late-pre (with the control\'s version for one that is), and passes post and the rest through', (() => {
@@ -440,6 +544,14 @@ const selfTest = () => {
     return f.length === 5 && f.find((r) => r.run === 1002).k === 0 && f.find((r) => r.run === 1003).window === 'late-pre' && f.find((r) => r.run === 1004).window === 'post' && x.pre.read === 2 && x.pre.hungRuns === 1 && x.latePre === 1
   })())
   check('the coverage line says PRE is frozen, from which artifact and how many runs, when it is', buildArtifact(got, { ...art.settings, control: { file: 'outbox/x.json', runs: 51 } }).coverage.includes('PRE frozen from outbox/x.json (51 runs); 1 re-attempted'))
+
+  const sbook = { 'guards.yml': [run(21, 'b2', { created_at: '2026-12-31T21:00:00Z' }), run(22, 'd4', { created_at: '2026-12-31T22:00:00Z' })], 'deploy.yml': [] }
+  const sgh = (args) => { const wf = /workflows\/(\w+\.yml)\/runs/.exec(args.join(' ')); if (wf) return JSON.stringify({ workflow_runs: args.includes('page=1') ? sbook[wf[1]] : [], total_count: sbook[wf[1]].length }); const j = /actions\/runs\/(\d+)\/jobs/.exec(args[0] ?? ''); if (j) return jobsOf('success', Number(j[1])); if (/\/jobs\/\d+\/logs/.test(args[0] ?? '')) return fx('score'); throw new Error(`unexpected call ${args.join(' ')}`) }
+  const sgot = collect({ gh: sgh, git }, { since: '2026-12-31T00:00:00Z', flagSha: 'c3', scoreFlagSha: 'd4', noteSha: 'b2' })
+  check('collect gives each read run the score block\'s count and ITS window: with the score flag commit at d4 the run on b2 is pre and the run on d4 is post, each with 2 HUNG lines in the score step, and a retired-id window of its own (pre and post)', sgot.length === 2 && sgot[0].run === 21 && sgot[0].window === 'pre' && sgot[0].scoreWindow === 'pre' && sgot[0].scoreHung === 2 && sgot[0].otherHung === 2 && sgot[1].run === 22 && sgot[1].window === 'post' && sgot[1].scoreWindow === 'post' && sgot[1].scoreHung === 2)
+  check('collect with the score flag commit at c3 puts the run on c3 and the one on d4 in the score POST window, and with none given every run is score PRE', collect({ gh: sgh, git }, { since: '2026-12-31T00:00:00Z', flagSha: 'c3', scoreFlagSha: 'c3', noteSha: 'b2' }).map((r) => r.scoreWindow).join() === 'pre,post' && collect({ gh: sgh, git }, { since: '2026-12-31T00:00:00Z', flagSha: 'c3', noteSha: 'b2' }).map((r) => r.scoreWindow).join() === 'pre,pre')
+  check('the coverage line says how many read runs carry the score block, in which window, and the score flag commit, when it is given; the reading of those two runs is SCORE-HUNG-WITH-FLAG (the control here is one run)', (() => { const a = buildArtifact(sgot, { repo: REPO, since: 's', flagSha: 'c3', scoreFlagSha: 'd4', noteSha: 'b2', workflows: WORKFLOWS.map((x) => x.name), control: null }); return /score harness: 2 read runs carry its step block once and through its final line or a HUNG line \(1 PRE, 1 POST\), 0 do not and are left out of its reading, and the 0 not-read runs are left out of it whatever their score block held; its flag commit d4;/.test(a.coverage) && a.reading.some((l) => /: SCORE-HUNG-WITH-FLAG$/.test(l)) && checkArtifact(a).length === 0 })())
+  check('main refuses --score-flag-sha with no value, and a score flag commit this clone does not hold, as it refuses the flag commit', (() => { const r = (a) => { try { return main(a, { gh, git }, () => {}) } catch (e) { return `threw: ${e.message}` } }; return r(['--score-flag-sha']) === 64 && r(['--score-flag-sha', 'zz']) === 64 })())
 
   const page = { 'guards.yml': (n) => (n === 1 ? Array.from({ length: 100 }, (_, i) => run(100 + i, 'a1')) : n === 2 ? [run(200, 'a1'), run(201, 'a1')] : null), 'deploy.yml': () => [] }
   const asked = []
@@ -459,6 +571,10 @@ const selfTest = () => {
     check('main --check passes the artifact it wrote, says that it reads no log, and exits 1 on one with a count changed', (() => { const o = []; return main(['--check', outFile], { gh, git }, (l) => o.push(l)) === 0 && /reads no log/.test(o.join('\n')) })() && (() => { const a = JSON.parse(readFileSync(outFile, 'utf8')); a.summary.pre.hungRuns = 9; writeFileSync(join(cdir, 'bad.json'), JSON.stringify(a)); return main(['--check', join(cdir, 'bad.json')], { gh, git }, () => {}) === 1 })())
     check('the cache holds the logs that were read, one file per job, and a second run reads them from it and asks gh for no log', readdirSync(cacheDir).sort().join() === 'job-9001.log,job-9002.log,job-9006.log,job-9009.log' && (() => { const before = calls.length; main(['--since', '2026-12-31T00:00:00Z', '--flag-sha', 'c3', '--note-sha', 'b2', '--cache', cacheDir], { gh, git }, () => {}); return calls.slice(before).filter((c) => /\/logs/.test(c)).length === 1 /* only run 5 (its log was never cached: it could not be fetched) */ })())
     check('main refuses a command line that names an option and gives it nothing (--flag-sha, --control, --check), and a flag commit this clone does not hold', (() => { const r = (a) => { try { return main(a, { gh, git }, () => {}) } catch (e) { return `threw: ${e.message}` } }; return r(['--flag-sha']) === 64 && r(['--flag-sha', 'c3', '--control']) === 64 && r(['--check']) === 64 && r(['--since', '2026-12-31T00:00:00Z', '--flag-sha', 'nosuchcommit']) === 64 })())
+    const sOut = join(cdir, 'score.json')
+    main(['--since', '2026-12-31T00:00:00Z', '--flag-sha', 'c3', '--score-flag-sha', 'd4', '--note-sha', 'b2', '--cache', cacheDir, '--out', sOut], { gh, git }, () => {})
+    const sArt = existsSync(sOut) ? JSON.parse(readFileSync(sOut, 'utf8')) : null
+    check('main --score-flag-sha gives the score flag commit to the windows and stores it in the artifact: with it at d4 the read run on d4 is score POST, the read run on c3 is score PRE, and the artifact names d4 and re-derives', sArt?.settings.scoreFlagSha === 'd4' && sArt.rows.find((r) => r.run === 9)?.scoreWindow === 'post' && sArt.rows.find((r) => r.run === 2)?.scoreWindow === 'pre' && checkArtifact(sArt).length === 0)
     const ctlFile = join(cdir, 'control.json'), frozenOut = join(cdir, 'frozen.json')
     writeFileSync(ctlFile, JSON.stringify(buildArtifact(got.filter((r) => r.run !== 7), art.settings)))
     const fz = []
@@ -488,10 +604,11 @@ export const main = (argv, deps = realDeps(), out = (l) => console.log(l)) => {
     out(bad.length ? `${f}: ${bad.length} defect(s)\n  ${bad.join('\n  ')}` : `${f}: the stored rows re-derive the summary, the reading and the coverage (it reads no log and no run: the rows are taken as stored)`)
     return bad.length ? 1 : 0
   }
-  for (const o of ['--flag-sha', '--control']) if (argv.includes(o) && !arg(argv, o)) { out(`${o} needs a value`); return 64 }
-  const flagSha = arg(argv, '--flag-sha'), noteSha = arg(argv, '--note-sha', NOTE_SHA), controlFile = arg(argv, '--control')
+  for (const o of ['--flag-sha', '--score-flag-sha', '--control']) if (argv.includes(o) && !arg(argv, o)) { out(`${o} needs a value`); return 64 }
+  const flagSha = arg(argv, '--flag-sha'), scoreFlagSha = arg(argv, '--score-flag-sha'), noteSha = arg(argv, '--note-sha', NOTE_SHA), controlFile = arg(argv, '--control')
   const since = arg(argv, '--since', '2026-12-29T15:00:00Z'), repo = arg(argv, '--repo', REPO), cache = arg(argv, '--cache'), file = arg(argv, '--out')
   if (flagSha && deps.git(['cat-file', '-e', `${flagSha}^{commit}`]) !== 0) { out(`the flag commit ${flagSha} is not in this clone (fetch it, and the history behind it, first)`); return 64 }
+  if (scoreFlagSha && deps.git(['cat-file', '-e', `${scoreFlagSha}^{commit}`]) !== 0) { out(`the score flag commit ${scoreFlagSha} is not in this clone (fetch it, and the history behind it, first)`); return 64 }
   let control = null
   if (controlFile) {
     const ctl = JSON.parse(readFileSync(controlFile, 'utf8'))
@@ -500,9 +617,9 @@ export const main = (argv, deps = realDeps(), out = (l) => console.log(l)) => {
     control = ctl
   }
   if (cache) mkdirSync(cache, { recursive: true })
-  let rows = collect(deps, { repo, since, flagSha, noteSha, cache, log: (m) => console.error(m) })
+  let rows = collect(deps, { repo, since, flagSha, scoreFlagSha, noteSha, cache, log: (m) => console.error(m) })
   if (control) rows = freezeControl(rows, control.rows)
-  const art = buildArtifact(rows, { repo, since, flagSha: flagSha ?? null, noteSha, workflows: WORKFLOWS.map((x) => x.name), step: STEP, alpha: ALPHA, control: control ? { file: controlFile, runs: control.rows.filter((r) => r.window === 'pre').length } : null })
+  const art = buildArtifact(rows, { repo, since, flagSha: flagSha ?? null, scoreFlagSha: scoreFlagSha ?? null, noteSha, workflows: WORKFLOWS.map((x) => x.name), step: STEP, alpha: ALPHA, control: control ? { file: controlFile, runs: control.rows.filter((r) => r.window === 'pre').length } : null })
   const bad = checkArtifact(art)
   if (bad.length) { out(`DEFECT in what was just built:\n  ${bad.join('\n  ')}`); return 2 }
   for (const l of art.reading) out(l)
