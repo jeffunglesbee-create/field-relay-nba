@@ -1,0 +1,1185 @@
+[
+ {
+  "event": "760517",
+  "home": "Spain",
+  "away": "Argentina",
+  "date": "2026-07-19",
+  "already_answered_today": true,
+  "label": "Routine hold",
+  "clauses": [
+   "Few nights on the FIFA World Cup archive matched this finish — it cleared 90 percent of stored games.",
+   "In Spain's previous outing against France on 2026-07-14, FIELD noted: \"Spain’s 2-0 victory at AT&T Stadium was a masterclass in suffocating the opposition.\"",
+   "Spain won another close game."
+  ]
+ },
+ {
+  "event": "760516",
+  "home": "France",
+  "away": "England",
+  "date": "2026-07-18",
+  "already_answered_today": true,
+  "label": "Routine hold",
+  "clauses": [
+   "Few nights on the FIFA World Cup archive matched this finish — it cleared 99 percent of stored games.",
+   "In France's previous outing against Spain on 2026-07-14, FIELD noted: \"Spain’s 2-0 victory at AT&T Stadium was a masterclass in suffocating the opposition.\""
+  ]
+ },
+ {
+  "event": "760515",
+  "home": "England",
+  "away": "Argentina",
+  "date": "2026-07-15",
+  "already_answered_today": true,
+  "label": "Quiet crack",
+  "clauses": [
+   "England had been winning close games across the archive but did not win this one.",
+   "In England's previous outing against Norway on 2026-07-11, FIELD noted: \"England secured a 2-1 victory over Norway tonight at Hard Rock Stadium after extra time.\""
+  ]
+ },
+ {
+  "event": "760514",
+  "home": "France",
+  "away": "Spain",
+  "date": "2026-07-14",
+  "already_answered_today": true,
+  "label": "Routine hold",
+  "clauses": [
+   "Spain took care of France without breaking from the season's ordinary pattern.",
+   "In France's previous outing against Morocco on 2026-07-09, FIELD noted: \"France advanced to the FIFA World Cup Semifinals after defeating Morocco 2-0 at Gillette Stadium on FOX.\""
+  ]
+ },
+ {
+  "event": "760512",
+  "home": "Norway",
+  "away": "England",
+  "date": "2026-07-11",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Few nights on the FIFA World Cup archive matched this finish — it cleared 90 percent of stored games.",
+   "In Norway's previous outing against Brazil on 2026-07-05, FIELD noted: \"Norway faces Brazil at MetLife Stadium in a match broadcast on FOX.\""
+  ]
+ },
+ {
+  "event": "760513",
+  "home": "Argentina",
+  "away": "Switzerland",
+  "date": "2026-07-11",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Few nights on the FIFA World Cup archive matched this finish — it cleared 90 percent of stored games.",
+   "In Argentina's previous outing against Egypt on 2026-07-07, FIELD noted: \"Argentina defeated Egypt 3-2 at Mercedes-Benz Stadium in a FIFA World Cup match broadcast on FOX.\""
+  ]
+ },
+ {
+  "event": "760511",
+  "home": "Spain",
+  "away": "Belgium",
+  "date": "2026-07-10",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Spain took care of Belgium without breaking from the season's ordinary pattern.",
+   "In Spain's previous outing against Portugal on 2026-07-06, FIELD noted: \"Spain defeated Portugal 1-0 at AT&T Stadium in this FIFA World Cup match broadcast on FOX.\""
+  ]
+ },
+ {
+  "event": "760510",
+  "home": "France",
+  "away": "Morocco",
+  "date": "2026-07-09",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "France took care of Morocco without breaking from the season's ordinary pattern.",
+   "In France's previous outing against Paraguay on 2026-07-04, FIELD noted: \"Kylian Mbappé enters Lincoln Financial Field with 6 goals this season, while Julio Enciso carries 1 goal this season into the matchup.\""
+  ]
+ },
+ {
+  "event": "760509",
+  "home": "Argentina",
+  "away": "Egypt",
+  "date": "2026-07-07",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Argentina took care of Egypt without breaking from the season's ordinary pattern.",
+   "In Argentina's previous outing against Cape Verde on 2026-07-03, FIELD noted: \"Argentina hosts Cape Verde at Hard Rock Stadium with Lionel Messi recording 6 goals this season and Kevin Pina tallying 1 goal this season.\""
+  ]
+ },
+ {
+  "event": "760508",
+  "home": "Switzerland",
+  "away": "Colombia",
+  "date": "2026-07-07",
+  "already_answered_today": false,
+  "label": "Level finish",
+  "clauses": [
+   "Few nights on the FIFA World Cup archive matched this finish — it cleared 90 percent of stored games."
+  ]
+ },
+ {
+  "event": "760506",
+  "home": "Portugal",
+  "away": "Spain",
+  "date": "2026-07-06",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Spain took care of Portugal without breaking from the season's ordinary pattern."
+  ]
+ },
+ {
+  "event": "760507",
+  "home": "USA",
+  "away": "Belgium",
+  "date": "2026-07-06",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Belgium took care of USA without breaking from the season's ordinary pattern.",
+   "In USA's previous outing against Bosnia-Herz on 2026-07-01, FIELD noted: \"The United States cruised to a 2-0 victory over Bosnia-Herzegovina tonight.\""
+  ]
+ },
+ {
+  "event": "760504",
+  "home": "Brazil",
+  "away": "Norway",
+  "date": "2026-07-05",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Norway took care of Brazil without breaking from the season's ordinary pattern.",
+   "In Brazil's previous outing against Japan on 2026-06-29, FIELD noted: \"Brazil’s 2-1 victory at NRG Stadium was a masterclass in patience, as Vinícius Júnior (Real Madrid) finally broke the deadlock in the 78th minute.\""
+  ]
+ },
+ {
+  "event": "760505",
+  "home": "Mexico",
+  "away": "England",
+  "date": "2026-07-05",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "England took care of Mexico without breaking from the season's ordinary pattern."
+  ]
+ },
+ {
+  "event": "760502",
+  "home": "Canada",
+  "away": "Morocco",
+  "date": "2026-07-04",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Morocco took care of Canada without breaking from the season's ordinary pattern.",
+   "In Canada's previous outing against South Africa on 2026-06-28, FIELD noted: \"Canada’s narrow victory in this Round of 32 opener proves that tournament survival is rarely about style points and everything about finding a single moment of clarity.\""
+  ]
+ },
+ {
+  "event": "760503",
+  "home": "Paraguay",
+  "away": "France",
+  "date": "2026-07-04",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Few nights on the FIFA World Cup archive matched this finish — it cleared 91 percent of stored games."
+  ]
+ },
+ {
+  "event": "760499",
+  "home": "Australia",
+  "away": "Egypt",
+  "date": "2026-07-03",
+  "already_answered_today": false,
+  "label": "Level finish",
+  "clauses": [
+   "Few nights on the FIFA World Cup archive matched this finish — it cleared 90 percent of stored games."
+  ]
+ },
+ {
+  "event": "760500",
+  "home": "Argentina",
+  "away": "Cape Verde",
+  "date": "2026-07-03",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Few nights on the FIFA World Cup archive matched this finish — it cleared 100 percent of stored games."
+  ]
+ },
+ {
+  "event": "760501",
+  "home": "Colombia",
+  "away": "Ghana",
+  "date": "2026-07-03",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Colombia took care of Ghana without breaking from the season's ordinary pattern."
+  ]
+ },
+ {
+  "event": "760497",
+  "home": "Spain",
+  "away": "Austria",
+  "date": "2026-07-02",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Spain took care of Austria without breaking from the season's ordinary pattern."
+  ]
+ },
+ {
+  "event": "760496",
+  "home": "Portugal",
+  "away": "Croatia",
+  "date": "2026-07-02",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Few nights on the FIFA World Cup archive matched this finish — it cleared 99 percent of stored games."
+  ]
+ },
+ {
+  "event": "760498",
+  "home": "Switzerland",
+  "away": "Algeria",
+  "date": "2026-07-02",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Switzerland took care of Algeria without breaking from the season's ordinary pattern."
+  ]
+ },
+ {
+  "event": "760495",
+  "home": "England",
+  "away": "Congo DR",
+  "date": "2026-07-01",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "England took care of Congo DR without breaking from the season's ordinary pattern.",
+   "In England's previous outing against Panama on 2026-06-27, FIELD noted: \"England’s clinical five-minute flurry, sparked by Jude Bellingham in the 62nd minute and sealed by Harry Kane shortly after, effectively put the finishing touches on a dominant group stage campaign.\""
+  ]
+ },
+ {
+  "event": "760493",
+  "home": "Belgium",
+  "away": "Senegal",
+  "date": "2026-07-01",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Belgium took care of Senegal without breaking from the season's ordinary pattern."
+  ]
+ },
+ {
+  "event": "760494",
+  "home": "USA",
+  "away": "Bosnia-Herz",
+  "date": "2026-07-01",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "USA took care of Bosnia-Herz without breaking from the season's ordinary pattern.",
+   "In Bosnia-Herz's previous outing against Qatar on 2026-06-24, FIELD noted: \"Bosnia-Herzegovina turned Lumen Field into their own personal stage, dismantling Qatar 3-1 in a match that felt settled long before the final whistle.\""
+  ]
+ },
+ {
+  "event": "760490",
+  "home": "Ivory Coast",
+  "away": "Norway",
+  "date": "2026-06-30",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Norway took care of Ivory Coast without breaking from the season's ordinary pattern.",
+   "In Ivory Coast's previous outing against Curaçao on 2026-06-25, FIELD noted: \"Ivory Coast handled their business at Lincoln Financial Field, dispatching Curaçao 2-0 to keep their World Cup ambitions firmly on track.\""
+  ]
+ },
+ {
+  "event": "760492",
+  "home": "France",
+  "away": "Sweden",
+  "date": "2026-06-30",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "France took care of Sweden without breaking from the season's ordinary pattern.",
+   "In France's previous outing against Norway on 2026-06-26, FIELD noted: \"France turned Gillette Stadium into their personal playground, dismantling Norway 4-1 with a clinical display of attacking football.\""
+  ]
+ },
+ {
+  "event": "760491",
+  "home": "Mexico",
+  "away": "Ecuador",
+  "date": "2026-06-30",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Mexico took care of Ecuador without breaking from the season's ordinary pattern."
+  ]
+ },
+ {
+  "event": "760487",
+  "home": "Brazil",
+  "away": "Japan",
+  "date": "2026-06-29",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Brazil took care of Japan without breaking from the season's ordinary pattern."
+  ]
+ },
+ {
+  "event": "760489",
+  "home": "Germany",
+  "away": "Paraguay",
+  "date": "2026-06-29",
+  "already_answered_today": false,
+  "label": "Level finish",
+  "clauses": [
+   "Germany and Paraguay finished level without an archived outlier to separate them.",
+   "In Germany's previous outing against Ecuador on 2026-06-25, FIELD noted: \"Ecuador’s 2-1 win at MetLife on 06-25 proves they are no longer just a plucky underdog, but a side that can stare down a giant and find a way through.\""
+  ]
+ },
+ {
+  "event": "760486",
+  "home": "South Africa",
+  "away": "Canada",
+  "date": "2026-06-28",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Canada took care of South Africa without breaking from the season's ordinary pattern."
+  ]
+ },
+ {
+  "event": "760480",
+  "home": "Croatia",
+  "away": "Ghana",
+  "date": "2026-06-27",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Croatia took care of Ghana without breaking from the season's ordinary pattern.",
+   "In Croatia's previous outing against Panama on 2026-06-23, FIELD noted: \"Ante Budimir’s 54th-minute strike was the difference in a match where the wind played as much defense as Panama’s back line.\""
+  ]
+ },
+ {
+  "event": "760485",
+  "home": "Panama",
+  "away": "England",
+  "date": "2026-06-27",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "England took care of Panama without breaking from the season's ordinary pattern.",
+   "In Panama's previous outing against Croatia on 2026-06-23, FIELD noted: \"Ante Budimir’s 54th-minute strike was the difference in a match where the wind played as much defense as Panama’s back line.\""
+  ]
+ },
+ {
+  "event": "760481",
+  "home": "Colombia",
+  "away": "Portugal",
+  "date": "2026-06-27",
+  "already_answered_today": false,
+  "label": "Level finish",
+  "clauses": [
+   "Few nights on the FIFA World Cup archive matched this finish — it cleared 90 percent of stored games."
+  ]
+ },
+ {
+  "event": "760482",
+  "home": "Congo DR",
+  "away": "Uzbekistan",
+  "date": "2026-06-27",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Congo DR took care of Uzbekistan without breaking from the season's ordinary pattern."
+  ]
+ },
+ {
+  "event": "760484",
+  "home": "Algeria",
+  "away": "Austria",
+  "date": "2026-06-27",
+  "already_answered_today": false,
+  "label": "Level finish",
+  "clauses": [
+   "Few nights on the FIFA World Cup archive matched this finish — it cleared 99 percent of stored games."
+  ]
+ },
+ {
+  "event": "760483",
+  "home": "Jordan",
+  "away": "Argentina",
+  "date": "2026-06-27",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Argentina took care of Jordan without breaking from the season's ordinary pattern.",
+   "In Argentina's previous outing against Austria on 2026-06-22, FIELD noted: \"Lionel Messi’s 38th-minute opener set the tone for an Argentina side that looks every bit the group favorite, eventually sealing a 2-0 victory with his second goal deep into stoppage time.\""
+  ]
+ },
+ {
+  "event": "760475",
+  "home": "Norway",
+  "away": "France",
+  "date": "2026-06-26",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "France took care of Norway without breaking from the season's ordinary pattern.",
+   "In France's previous outing against Iraq on 2026-06-22, FIELD noted: \"France cruised through the rain-soaked pitch to maintain their perfect record, with Kylian Mbappé’s brace in the 14th and 54th minutes effectively putting the result beyond doubt.\""
+  ]
+ },
+ {
+  "event": "760474",
+  "home": "Senegal",
+  "away": "Iraq",
+  "date": "2026-06-26",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Senegal took care of Iraq without breaking from the season's ordinary pattern.",
+   "In Iraq's previous outing against France on 2026-06-22, FIELD noted: \"France cruised through the rain-soaked pitch to maintain their perfect record, with Kylian Mbappé’s brace in the 14th and 54th minutes effectively putting the result beyond doubt.\""
+  ]
+ },
+ {
+  "event": "760478",
+  "home": "Cape Verde",
+  "away": "Saudi Arabia",
+  "date": "2026-06-26",
+  "already_answered_today": false,
+  "label": "Level finish",
+  "clauses": [
+   "Few nights on the FIFA World Cup archive matched this finish — it cleared 90 percent of stored games.",
+   "In Cape Verde's previous outing against Uruguay on 2026-06-21, FIELD noted: \"Cape Verde’s relentless persistence proved that two draws in two matches isn't just a statistical quirk, it’s a stubborn identity that keeps them level with Uruguay in Group H.\""
+  ]
+ },
+ {
+  "event": "760479",
+  "home": "Uruguay",
+  "away": "Spain",
+  "date": "2026-06-26",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Spain took care of Uruguay without breaking from the season's ordinary pattern.",
+   "In Uruguay's previous outing against Cape Verde on 2026-06-21, FIELD noted: \"Cape Verde’s relentless persistence proved that two draws in two matches isn't just a statistical quirk, it’s a stubborn identity that keeps them level with Uruguay in Group H.\""
+  ]
+ },
+ {
+  "event": "760476",
+  "home": "Egypt",
+  "away": "Iran",
+  "date": "2026-06-26",
+  "already_answered_today": false,
+  "label": "Level finish",
+  "clauses": [
+   "Egypt and Iran finished level without an archived outlier to separate them.",
+   "In Iran's previous outing against Belgium on 2026-06-21, FIELD noted: \"Belgium and Iran played to a 0–0 stalemate, a result that leaves Belgium clinging to second place in Group G with 2 points.\""
+  ]
+ },
+ {
+  "event": "760477",
+  "home": "New Zealand",
+  "away": "Belgium",
+  "date": "2026-06-26",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Belgium took care of New Zealand without breaking from the season's ordinary pattern.",
+   "In Belgium's previous outing against Iran on 2026-06-21, FIELD noted: \"Belgium and Iran played to a 0–0 stalemate, a result that leaves Belgium clinging to second place in Group G with 2 points.\""
+  ]
+ },
+ {
+  "event": "760473",
+  "home": "Curaçao",
+  "away": "Ivory Coast",
+  "date": "2026-06-25",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Ivory Coast took care of Curaçao without breaking from the season's ordinary pattern."
+  ]
+ },
+ {
+  "event": "760468",
+  "home": "Ecuador",
+  "away": "Germany",
+  "date": "2026-06-25",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Ecuador took care of Germany without breaking from the season's ordinary pattern."
+  ]
+ },
+ {
+  "event": "760471",
+  "home": "Japan",
+  "away": "Sweden",
+  "date": "2026-06-25",
+  "already_answered_today": false,
+  "label": "Level finish",
+  "clauses": [
+   "Japan and Sweden finished level without an archived outlier to separate them.",
+   "In Japan's previous outing against Tunisia on 2026-06-21, FIELD noted: \"Japan’s 4-0 dismantling of Tunisia was a masterclass in clinical efficiency, anchored by Ayase Ueda’s brace and a 4th-minute opener from Daichi Kamada that set the tone for the entire match.\""
+  ]
+ },
+ {
+  "event": "760472",
+  "home": "Tunisia",
+  "away": "Netherlands",
+  "date": "2026-06-25",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Netherlands took care of Tunisia without breaking from the season's ordinary pattern.",
+   "In Tunisia's previous outing against Japan on 2026-06-21, FIELD noted: \"Japan’s 4-0 dismantling of Tunisia was a masterclass in clinical efficiency, anchored by Ayase Ueda’s brace and a 4th-minute opener from Daichi Kamada that set the tone for the entire match.\""
+  ]
+ },
+ {
+  "event": "760469",
+  "home": "Paraguay",
+  "away": "Australia",
+  "date": "2026-06-25",
+  "already_answered_today": false,
+  "label": "Level finish",
+  "clauses": [
+   "Few nights on the FIFA World Cup archive matched this finish — it cleared 90 percent of stored games."
+  ]
+ },
+ {
+  "event": "760470",
+  "home": "Türkiye",
+  "away": "United States",
+  "date": "2026-06-25",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Türkiye took care of United States without breaking from the season's ordinary pattern."
+  ]
+ },
+ {
+  "event": "760462",
+  "home": "Bosnia-Herz",
+  "away": "Qatar",
+  "date": "2026-06-24",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Bosnia-Herz took care of Qatar without breaking from the season's ordinary pattern.",
+   "In Qatar's previous outing against Canada on 2026-06-18, FIELD noted: \"Canada’s 6-0 demolition of Qatar was a masterclass in opportunistic finishing, anchored by Jonathan David’s clinical hat-trick that included a decisive strike in the 90'+2' minute.\""
+  ]
+ },
+ {
+  "event": "760463",
+  "home": "Switzerland",
+  "away": "Canada",
+  "date": "2026-06-24",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Switzerland took care of Canada without breaking from the season's ordinary pattern.",
+   "In Switzerland's previous outing against Bosnia-Herzegovina on 2026-06-18, FIELD noted: \"Switzerland defeated Bosnia-Herz 4-1 at SoFi Stadium, moving their record to 1-1-0 this tournament.\""
+  ]
+ },
+ {
+  "event": "760464",
+  "home": "Morocco",
+  "away": "Haiti",
+  "date": "2026-06-24",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Morocco took care of Haiti without breaking from the season's ordinary pattern.",
+   "In Haiti's previous outing against Brazil on 2026-06-19, FIELD noted: \"Matheus Cunha’s brace—a clinical pair of finishes in the 23rd and 36th minutes—effectively settled the business before the halftime whistle even blew.\""
+  ]
+ },
+ {
+  "event": "760465",
+  "home": "Scotland",
+  "away": "Brazil",
+  "date": "2026-06-24",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Brazil took care of Scotland without breaking from the season's ordinary pattern.",
+   "In Brazil's previous outing against Haiti on 2026-06-19, FIELD noted: \"Matheus Cunha’s brace—a clinical pair of finishes in the 23rd and 36th minutes—effectively settled the business before the halftime whistle even blew.\""
+  ]
+ },
+ {
+  "event": "760467",
+  "home": "Czechia",
+  "away": "Mexico",
+  "date": "2026-06-24",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Mexico took care of Czechia without breaking from the season's ordinary pattern.",
+   "In Czechia's previous outing against South Africa on 2026-06-18, FIELD noted: \"Michal Sadílek’s 6th-minute strike put Czechia in the driver’s seat, but Teboho Mokoena’s 83rd-minute equalizer ultimately forced a draw that leaves both sides fighting for scraps in Group A.\""
+  ]
+ },
+ {
+  "event": "760466",
+  "home": "South Africa",
+  "away": "South Korea",
+  "date": "2026-06-24",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "South Africa took care of South Korea without breaking from the season's ordinary pattern.",
+   "In South Africa's previous outing against Czechia on 2026-06-18, FIELD noted: \"Michal Sadílek’s 6th-minute strike put Czechia in the driver’s seat, but Teboho Mokoena’s 83rd-minute equalizer ultimately forced a draw that leaves both sides fighting for scraps in Group A.\""
+  ]
+ },
+ {
+  "event": "760461",
+  "home": "Portugal",
+  "away": "Uzbekistan",
+  "date": "2026-06-23",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Portugal took care of Uzbekistan without breaking from the season's ordinary pattern.",
+   "In Portugal's previous outing against Congo DR on 2026-06-17, FIELD noted: \"Portugal’s 1–1 draw with DR Congo on a sweltering 37-degree afternoon in Group K keeps their unbeaten run alive, though it leaves the door slightly ajar for Colombia to take the top spot.\""
+  ]
+ },
+ {
+  "event": "760458",
+  "home": "England",
+  "away": "Ghana",
+  "date": "2026-06-23",
+  "already_answered_today": false,
+  "label": "Level finish",
+  "clauses": [
+   "Few nights on the FIFA World Cup archive matched this finish — it cleared 96 percent of stored games."
+  ]
+ },
+ {
+  "event": "760460",
+  "home": "Panama",
+  "away": "Croatia",
+  "date": "2026-06-23",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Croatia took care of Panama without breaking from the season's ordinary pattern.",
+   "In Panama's previous outing against Ghana on 2026-06-17, FIELD noted: \"Ghana’s 1–0 victory over Panama keeps their knockout-round hopes alive in Group L, turning a tense contest into a vital three-point haul.\""
+  ]
+ },
+ {
+  "event": "760459",
+  "home": "Colombia",
+  "away": "Congo DR",
+  "date": "2026-06-23",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Colombia took care of Congo DR without breaking from the season's ordinary pattern.",
+   "In Colombia's previous outing against Uzbekistan on 2026-06-17, FIELD noted: \"Colombia’s 3-1 victory over Uzbekistan confirms their place at the top of Group K, with Daniel Muñoz’s 40th-minute opener setting a tone that Luis Díaz and Jáminton Campaz ultimately cemented in the second half.\""
+  ]
+ },
+ {
+  "event": "760456",
+  "home": "Argentina",
+  "away": "Austria",
+  "date": "2026-06-22",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Argentina took care of Austria without breaking from the season's ordinary pattern.",
+   "In Argentina's previous outing against Algeria on 2026-06-16, FIELD noted: \"Argentina turned GEHA Field into a coronation, dismantling Algeria 3-0 in a display of pure, clinical intent.\""
+  ]
+ },
+ {
+  "event": "760457",
+  "home": "France",
+  "away": "Iraq",
+  "date": "2026-06-22",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "France took care of Iraq without breaking from the season's ordinary pattern.",
+   "In France's previous outing against Senegal on 2026-06-16, FIELD noted: \"France flexed their muscle at MetLife Stadium, dispatching Senegal 3-1 in a display of pure tournament pedigree.\""
+  ]
+ },
+ {
+  "event": "760454",
+  "home": "Norway",
+  "away": "Senegal",
+  "date": "2026-06-22",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Norway took care of Senegal without breaking from the season's ordinary pattern.",
+   "In Norway's previous outing against Iraq on 2026-06-16, FIELD noted: \"Norway turned Gillette Stadium into their own personal training ground, dismantling Iraq 4-1 in a display of clinical efficiency.\""
+  ]
+ },
+ {
+  "event": "760455",
+  "home": "Jordan",
+  "away": "Algeria",
+  "date": "2026-06-22",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Algeria took care of Jordan without breaking from the season's ordinary pattern."
+  ]
+ },
+ {
+  "event": "760449",
+  "home": "Tunisia",
+  "away": "Japan",
+  "date": "2026-06-21",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Japan took care of Tunisia without breaking from the season's ordinary pattern."
+  ]
+ },
+ {
+  "event": "760453",
+  "home": "Spain",
+  "away": "Saudi Arabia",
+  "date": "2026-06-21",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Spain took care of Saudi Arabia without breaking from the season's ordinary pattern.",
+   "In Spain's previous outing against Cape Verde on 2026-06-15, FIELD noted: \"Spain’s 0–0 draw against Cape Verde leaves the group favorites with 1 point, while the island nation’s first stalemate keeps them firmly in the hunt for a knockout spot.\""
+  ]
+ },
+ {
+  "event": "760451",
+  "home": "Belgium",
+  "away": "Iran",
+  "date": "2026-06-21",
+  "already_answered_today": false,
+  "label": "Level finish",
+  "clauses": [
+   "Few nights on the FIFA World Cup archive matched this finish — it cleared 90 percent of stored games."
+  ]
+ },
+ {
+  "event": "760450",
+  "home": "Uruguay",
+  "away": "Cape Verde",
+  "date": "2026-06-21",
+  "already_answered_today": false,
+  "label": "Level finish",
+  "clauses": [
+   "Uruguay and Cape Verde finished level without an archived outlier to separate them.",
+   "In Uruguay's previous outing against Saudi Arabia on 2026-06-15, FIELD noted: \"Saudi Arabia and Uruguay played to a 1–1 draw, a result that leaves both sides scrambling for traction in a Group H table.\""
+  ]
+ },
+ {
+  "event": "760452",
+  "home": "New Zealand",
+  "away": "Egypt",
+  "date": "2026-06-21",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Egypt took care of New Zealand without breaking from the season's ordinary pattern.",
+   "In New Zealand's previous outing against Iran on 2026-06-15, FIELD noted: \"Elijah Just’s brace, including a clinical opener in the 7th minute, nearly carried New Zealand to a result before Mohammad Mohebbi’s 64th-minute equalizer secured a point for Iran.\""
+  ]
+ },
+ {
+  "event": "760447",
+  "home": "Netherlands",
+  "away": "Sweden",
+  "date": "2026-06-20",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Netherlands took care of Sweden without breaking from the season's ordinary pattern.",
+   "In Netherlands' previous outing against Japan on 2026-06-14, FIELD noted: \"Virgil van Dijk’s 51st-minute header set the tone, but Japan’s refusal to fold—capped by Daichi Kamada’s late equalizer—ensures the Group F race remains a tactical chess match rather than a coronation.\""
+  ]
+ },
+ {
+  "event": "760448",
+  "home": "Germany",
+  "away": "Ivory Coast",
+  "date": "2026-06-20",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Germany took care of Ivory Coast without breaking from the season's ordinary pattern.",
+   "In Germany's previous outing against Curaçao on 2026-06-14, FIELD noted: \"Germany’s 7-1 demolition of Curaçao was a clinic in clinical finishing, highlighted by a brace from Kai Havertz that put them at the top of Group E.\""
+  ]
+ },
+ {
+  "event": "760446",
+  "home": "Ecuador",
+  "away": "Curaçao",
+  "date": "2026-06-20",
+  "already_answered_today": false,
+  "label": "Level finish",
+  "clauses": [
+   "Few nights on the FIFA World Cup archive matched this finish — it cleared 94 percent of stored games."
+  ]
+ },
+ {
+  "event": "760442",
+  "home": "United States",
+  "away": "Australia",
+  "date": "2026-06-19",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "United States took care of Australia without breaking from the season's ordinary pattern."
+  ]
+ },
+ {
+  "event": "760445",
+  "home": "Scotland",
+  "away": "Morocco",
+  "date": "2026-06-19",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Morocco took care of Scotland without breaking from the season's ordinary pattern.",
+   "In Scotland's previous outing against Haiti on 2026-06-13, FIELD noted: \"Scotland’s 1–0 victory over Haiti finally puts points on the board for the Scots.\""
+  ]
+ },
+ {
+  "event": "760444",
+  "home": "Brazil",
+  "away": "Haiti",
+  "date": "2026-06-19",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Brazil took care of Haiti without breaking from the season's ordinary pattern.",
+   "In Brazil's previous outing against Morocco on 2026-06-13, FIELD noted: \"Morocco’s early strike from Ismael Saibari in the 21st minute forced Brazil to chase the game, but Vinícius Júnior’s clinical response just eleven minutes later ensured the points were shared in a 1–1 draw.\""
+  ]
+ },
+ {
+  "event": "760443",
+  "home": "Türkiye",
+  "away": "Paraguay",
+  "date": "2026-06-19",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Paraguay took care of Türkiye without breaking from the season's ordinary pattern."
+  ]
+ },
+ {
+  "event": "760438",
+  "home": "Czechia",
+  "away": "South Africa",
+  "date": "2026-06-18",
+  "already_answered_today": false,
+  "label": "Level finish",
+  "clauses": [
+   "Czechia and South Africa finished level without an archived outlier to separate them.",
+   "In Czechia's previous outing against South Korea on 2026-06-11, FIELD noted: \"South Korea’s 2-1 victory over Czechia keeps their tournament pulse beating.\""
+  ]
+ },
+ {
+  "event": "760439",
+  "home": "Switzerland",
+  "away": "Bosnia-Herzegovina",
+  "date": "2026-06-18",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Switzerland took care of Bosnia-Herzegovina without breaking from the season's ordinary pattern.",
+   "In Switzerland's previous outing against Qatar on 2026-06-13, FIELD noted: \"Breel Embolo’s 17th-minute strike looked like it would be enough to give Switzerland a perfect start, but Qatar’s persistence finally paid off with Miro Muheim’s own-goal equalizer deep into stoppage time.\""
+  ]
+ },
+ {
+  "event": "760440",
+  "home": "Canada",
+  "away": "Qatar",
+  "date": "2026-06-18",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Canada took care of Qatar without breaking from the season's ordinary pattern."
+  ]
+ },
+ {
+  "event": "760441",
+  "home": "Mexico",
+  "away": "South Korea",
+  "date": "2026-06-18",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Mexico took care of South Korea without breaking from the season's ordinary pattern."
+  ]
+ },
+ {
+  "event": "760431",
+  "home": "Austria",
+  "away": "Jordan",
+  "date": "2026-06-17",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Austria took care of Jordan without breaking from the season's ordinary pattern."
+  ]
+ },
+ {
+  "event": "760435",
+  "home": "Portugal",
+  "away": "Congo DR",
+  "date": "2026-06-17",
+  "already_answered_today": false,
+  "label": "Level finish",
+  "clauses": [
+   "Few nights on the FIFA World Cup archive matched this finish — it cleared 93 percent of stored games."
+  ]
+ },
+ {
+  "event": "760437",
+  "home": "England",
+  "away": "Croatia",
+  "date": "2026-06-17",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "England took care of Croatia without breaking from the season's ordinary pattern."
+  ]
+ },
+ {
+  "event": "760434",
+  "home": "Ghana",
+  "away": "Panama",
+  "date": "2026-06-17",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Ghana took care of Panama without breaking from the season's ordinary pattern."
+  ]
+ },
+ {
+  "event": "760436",
+  "home": "Uzbekistan",
+  "away": "Colombia",
+  "date": "2026-06-17",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Colombia took care of Uzbekistan without breaking from the season's ordinary pattern."
+  ]
+ },
+ {
+  "event": "760432",
+  "home": "France",
+  "away": "Senegal",
+  "date": "2026-06-16",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "France took care of Senegal without breaking from the season's ordinary pattern."
+  ]
+ },
+ {
+  "event": "760430",
+  "home": "Iraq",
+  "away": "Norway",
+  "date": "2026-06-16",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Norway took care of Iraq without breaking from the season's ordinary pattern."
+  ]
+ },
+ {
+  "event": "760433",
+  "home": "Argentina",
+  "away": "Algeria",
+  "date": "2026-06-16",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Argentina took care of Algeria without breaking from the season's ordinary pattern."
+  ]
+ },
+ {
+  "event": "760428",
+  "home": "Spain",
+  "away": "Cape Verde",
+  "date": "2026-06-15",
+  "already_answered_today": false,
+  "label": "Level finish",
+  "clauses": [
+   "Few nights on the FIFA World Cup archive matched this finish — it cleared 96 percent of stored games."
+  ]
+ },
+ {
+  "event": "760426",
+  "home": "Belgium",
+  "away": "Egypt",
+  "date": "2026-06-15",
+  "already_answered_today": false,
+  "label": "Level finish",
+  "clauses": [
+   "Belgium and Egypt finished level without an archived outlier to separate them."
+  ]
+ },
+ {
+  "event": "760429",
+  "home": "Saudi Arabia",
+  "away": "Uruguay",
+  "date": "2026-06-15",
+  "already_answered_today": false,
+  "label": "Level finish",
+  "clauses": [
+   "Few nights on the FIFA World Cup archive matched this finish — it cleared 93 percent of stored games."
+  ]
+ },
+ {
+  "event": "760427",
+  "home": "Iran",
+  "away": "New Zealand",
+  "date": "2026-06-15",
+  "already_answered_today": false,
+  "label": "Level finish",
+  "clauses": [
+   "Iran and New Zealand finished level without an archived outlier to separate them."
+  ]
+ },
+ {
+  "event": "760421",
+  "home": "Australia",
+  "away": "Türkiye",
+  "date": "2026-06-14",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Australia took care of Türkiye without breaking from the season's ordinary pattern."
+  ]
+ },
+ {
+  "event": "760422",
+  "home": "Germany",
+  "away": "Curaçao",
+  "date": "2026-06-14",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Germany took care of Curaçao without breaking from the season's ordinary pattern."
+  ]
+ },
+ {
+  "event": "760425",
+  "home": "Netherlands",
+  "away": "Japan",
+  "date": "2026-06-14",
+  "already_answered_today": false,
+  "label": "Level finish",
+  "clauses": [
+   "Netherlands and Japan finished level without an archived outlier to separate them."
+  ]
+ },
+ {
+  "event": "760423",
+  "home": "Ivory Coast",
+  "away": "Ecuador",
+  "date": "2026-06-14",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Ivory Coast took care of Ecuador without breaking from the season's ordinary pattern."
+  ]
+ },
+ {
+  "event": "760424",
+  "home": "Sweden",
+  "away": "Tunisia",
+  "date": "2026-06-14",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Sweden took care of Tunisia without breaking from the season's ordinary pattern."
+  ]
+ },
+ {
+  "event": "760420",
+  "home": "Qatar",
+  "away": "Switzerland",
+  "date": "2026-06-13",
+  "already_answered_today": false,
+  "label": "Level finish",
+  "clauses": [
+   "Qatar and Switzerland finished level without an archived outlier to separate them."
+  ]
+ },
+ {
+  "event": "760419",
+  "home": "Brazil",
+  "away": "Morocco",
+  "date": "2026-06-13",
+  "already_answered_today": false,
+  "label": "Level finish",
+  "clauses": [
+   "Brazil and Morocco finished level without an archived outlier to separate them."
+  ]
+ },
+ {
+  "event": "760418",
+  "home": "Haiti",
+  "away": "Scotland",
+  "date": "2026-06-13",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Scotland took care of Haiti without breaking from the season's ordinary pattern."
+  ]
+ },
+ {
+  "event": "760416",
+  "home": "Canada",
+  "away": "Bosnia-Herzegovina",
+  "date": "2026-06-12",
+  "already_answered_today": false,
+  "label": "Level finish",
+  "clauses": [
+   "Canada and Bosnia-Herzegovina finished level without an archived outlier to separate them."
+  ]
+ },
+ {
+  "event": "760417",
+  "home": "United States",
+  "away": "Paraguay",
+  "date": "2026-06-12",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "United States took care of Paraguay without breaking from the season's ordinary pattern."
+  ]
+ },
+ {
+  "event": "760415",
+  "home": "Mexico",
+  "away": "South Africa",
+  "date": "2026-06-11",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "Mexico took care of South Africa without breaking from the season's ordinary pattern."
+  ]
+ },
+ {
+  "event": "760414",
+  "home": "South Korea",
+  "away": "Czechia",
+  "date": "2026-06-11",
+  "already_answered_today": false,
+  "label": "Routine hold",
+  "clauses": [
+   "South Korea took care of Czechia without breaking from the season's ordinary pattern."
+  ]
+ }
+]
