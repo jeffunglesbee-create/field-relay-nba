@@ -1,44 +1,53 @@
-=== Live source probe (2026-12-31T02:23:57.291Z) ===
+=== Live source probe (2026-12-31T02:25:44.981Z) ===
 
 ## 1. CBBD /plays/game/{id} during live play
-/info before: status=200 ms=255 bytes=178 keys=patronLevel,resetAt,sharedPool,products,tierName,monthlyLimit,remainingCalls,usedCalls numbers={"patronLevel":3,"monthlyLimit":75000,"remainingCalls":73805,"usedCalls":1195}
-/scoreboard: status=200 ms=128 bytes=105481 games=163 by status={"final":87,"in_progress":15,"scheduled":61}
+/info before: status=200 ms=359 bytes=178 keys=patronLevel,resetAt,sharedPool,products,tierName,monthlyLimit,remainingCalls,usedCalls numbers={"patronLevel":3,"monthlyLimit":75000,"remainingCalls":73801,"usedCalls":1199}
+/scoreboard: status=200 ms=65 bytes=105487 games=163 by status={"final":87,"in_progress":15,"scheduled":61}
 picked 4 games: 3 of 15 the scoreboard holds as being played, 1 of 87 finished
 
-[LIVE] id=378313 Billikens @ Rams | scoreboard: status=in_progress period=2 clock=0:47 score=78-87
-  cbbd /plays/game/378313: status=200 ms=136 bytes=2 plays=0
+[LIVE] id=378313 Billikens @ Rams | scoreboard: status=in_progress period=2 clock=0:41 score=80-89
+  cbbd /plays/game/378313: status=200 ms=62 bytes=2 plays=0
 
-[LIVE] id=376258 Blue Devils @ Yellow Jackets | scoreboard: status=in_progress period=2 clock=4:50 score=69-52
-  cbbd /plays/game/376258: status=200 ms=160 bytes=2 plays=0
+[LIVE] id=376258 Blue Devils @ Yellow Jackets | scoreboard: status=in_progress period=2 clock=4:32 score=69-52
+  cbbd /plays/game/376258: status=200 ms=90 bytes=2 plays=0
 
-[LIVE] id=378311 Green Wave @ Blazers | scoreboard: status=in_progress period=2 clock=0:34 score=79-80
-  cbbd /plays/game/378311: status=200 ms=450 bytes=2 plays=0
+[LIVE] id=378311 Green Wave @ Blazers | scoreboard: status=in_progress period=2 clock=0:09 score=81-80
+  cbbd /plays/game/378311: status=200 ms=76 bytes=2 plays=0
 
 [FINAL] id=376233 Saints @ Stags | scoreboard: status=final period=null clock=null score=79-72
-  cbbd /plays/game/376233: status=200 ms=211 bytes=623714 plays=466
+  cbbd /plays/game/376233: status=200 ms=203 bytes=623714 plays=466
   cbbd: homeWinProbability on 466 of 466 plays; location on 131 of 185 shooting plays
-  cbbd latest play (by wallclock): period=2 clock=0:00 score=79-72 wallclock=2026-12-30T02:06:24.000Z age=87455s homeWP=0.003 type=End Game
+  cbbd latest play (by wallclock): period=2 clock=0:00 score=79-72 wallclock=2026-12-30T02:06:24.000Z age=87562s homeWP=0.003 type=End Game
   cbbd location range: x 50..890, y 10..480; sample {"shooter":{"id":199160,"name":"Declan Wucherpfennig"},"made":false,"range":"rim","assisted":false,"assistedBy":{"id":null,"name":null},"location":{"x":880,"y":220}}
-  espn summary 401924767: status=200 ms=84 bytes=403397 plays=466; coordinate on 185 of 185 shooting plays; winprobability entries=465
-  espn latest play: period=2 clock=0:00 score=79-72 wallclock=2026-12-30T02:06:24Z age=87455s
+  espn summary 401924767: status=200 ms=140 bytes=402759 plays=466; coordinate on 185 of 185 shooting plays; winprobability entries=465
+  espn latest play: period=2 clock=0:00 score=79-72 wallclock=2026-12-30T02:06:24Z age=87562s
 
-/info after: numbers={"patronLevel":3,"monthlyLimit":75000,"remainingCalls":73801,"usedCalls":1199}; change per field={"patronLevel":0,"monthlyLimit":0,"remainingCalls":-4,"usedCalls":4} (this run made 4 /plays reads, 1 /scoreboard read and 2 /info reads; other callers of the same pool are not excluded)
+latest-started finals: reading 3 of 87
+  [FINAL] id=376262 started 2026-12-31T00:30:00.000Z (6946s ago): status=200 ms=144 bytes=717296 plays=545 latest wallclock 2026-12-31T02:20:43.000Z (303s ago)
+  [FINAL] id=376250 started 2026-12-31T00:00:00.000Z (8746s ago): status=200 ms=226 bytes=553645 plays=415 latest wallclock 2026-12-31T01:41:31.000Z (2655s ago)
+  [FINAL] id=376265 started 2026-12-31T00:00:00.000Z (8746s ago): status=200 ms=117 bytes=634227 plays=457 latest wallclock 2026-12-31T01:58:27.000Z (1639s ago)
+
+/info after: numbers={"patronLevel":3,"monthlyLimit":75000,"remainingCalls":73794,"usedCalls":1206}; change per field={"patronLevel":0,"monthlyLimit":0,"remainingCalls":-7,"usedCalls":7} (this run made 7 /plays reads, 1 /scoreboard read and 2 /info reads; other callers of the same pool are not excluded)
 
 ## 2. cdn.nba.com during live play (from this runner; the relay Worker is refused, docs/CC-CMD-2026-10-22-nba-cdn-403-in-season.md)
-todaysScoreboard_00.json: status=200 ms=119 bytes=19201 games=6 by gameStatus={"1":1,"2":5} (1 not started, 2 in play, 3 final)
-[LIVE] WAS @ TOR Q3 5:53 gid=0022600472: status=200 ms=35 bytes=278810 actions=397; x and y on 102 of 102 field goals
-  latest action: period=3 clock=PT05M53.00S timeActual=2026-12-31T02:20:52.154Z age=187s type=timeout
-[LIVE] BOS @ CHI Q3 11:26 gid=0022600473: status=200 ms=48 bytes=212723 actions=302; x and y on 92 of 92 field goals
-  latest action: period=3 clock=PT11M26.00S timeActual=2026-12-31T02:22:15.149Z age=104s type=3pt
+todaysScoreboard_00.json: status=200 ms=83 bytes=19199 games=6 by gameStatus={"1":1,"2":5} (1 not started, 2 in play, 3 final)
+[LIVE] WAS @ TOR Q3 5:01 gid=0022600472: status=200 ms=35 bytes=282893 actions=402; x and y on 104 of 104 field goals
+  latest action: period=3 clock=PT05M01.00S timeActual=2026-12-31T02:25:09.620Z age=37s type=foul
+[LIVE] BOS @ CHI Q3 10:34 gid=0022600473: status=200 ms=30 bytes=218848 actions=310; x and y on 96 of 96 field goals
+  latest action: period=3 clock=PT10M39.00S timeActual=2026-12-31T02:25:27.324Z age=19s type=2pt
 checked 2 of 5 games in play
 
 ## 3. World Rugby (paths recalled from memory; the 2026-12-26 run tried api.world.rugby/v2/* and got 404 on every one)
-https://api.wr-rims-prod.pulselive.com/rugby/v3/rankings/mru: status=200 ms=251 bytes=27799 entries=114 first={"pos":1,"team":"France","pts":90.57989255289209} effective=2026-12-28
-/match?startDate=2026-02-01&endDate=2026-03-31&sort=asc&pageSize=100&sports=mru: status=200 ms=753 bytes=142621 rows=100 pageInfo={"page":0,"numPages":7,"pageSize":100,"numEntries":659} rows naming Six Nations=6
+https://api.wr-rims-prod.pulselive.com/rugby/v3/rankings/mru: status=200 ms=417 bytes=27799 entries=114 first={"pos":1,"team":"France","pts":90.57989255289209} effective=2026-12-28
+/match?startDate=2026-02-01&endDate=2026-03-31&sort=asc&pageSize=100&sports=mru: status=200 ms=763 bytes=142621 rows=100 pageInfo={"page":0,"numPages":7,"pageSize":100,"numEntries":659} rows naming Six Nations=6
   row keys: matchId,matchAltId,description,eventPhase,eventPhaseId,venue,time,attendance,teams,scores,kc,status,clock,outcome,events,sport,competition,weather,rankingsWeight; competitions seen: {"Women's Sevens Series 2026":28,"Men's Sevens Series 2026":28,"Celtic Challenge 2026":1,"Premiership Womens Rugby 2026":7,"Elite 1 Feminine 2026":5,"Premiership Rugby Cup 2026":4,"Top 14 2026":1,"Six Nations 2026":3,"Men's Internationals 2026":2,"U20 Six Nations 2026":3,"English Championship 2026":7,"Japan League One 2026":5,"Japan Rugby League One D2 2026":2,"Rugby Europe Championship Men's 2026
 sample Six Nations row: {"matchId":"92b73b38-dc79-4dc7-8c27-e1476d84ed72","teams":["France","Ireland"],"scores":[36,14],"status":"C","venue":"Stade de France","time":"2026-02-05"}
-/match/92b73b38-dc79-4dc7-8c27-e1476d84ed72/summary: status=200 ms=514 bytes=10018 top keys=match,teams,officials,motm,mascots
-/match/92b73b38-dc79-4dc7-8c27-e1476d84ed72/timeline: status=200 ms=502 bytes=18950 top keys=match,timeline
+/match/92b73b38-dc79-4dc7-8c27-e1476d84ed72/summary: status=200 ms=482 bytes=9949 top keys=match,teams,officials,motm,mascots
+/match/92b73b38-dc79-4dc7-8c27-e1476d84ed72/timeline: status=200 ms=437 bytes=18982 top keys=match,timeline
   timeline sample: {"phase":"L1","time":{"secs":752,"label":"12:32"},"type":"T5","typeLabel":"Try","group":"Try","points":5,"playerId":"74043","playerAltId":"d0dee3da-7e53-473c-9a06-384bc19b74cb","teamIndex":0,"position":{"x":null,"y":null,"ex":null,"ey":null,"m":null},"link":null,"info":[],"timestamp":{"millis":1770322952000,"gmtOffset":0,"label":"2026-02-05"}}
-/match/92b73b38-dc79-4dc7-8c27-e1476d84ed72/stats: status=200 ms=810 bytes=7514 top keys=match,teamStats
+/match/92b73b38-dc79-4dc7-8c27-e1476d84ed72/stats: status=200 ms=452 bytes=7514 top keys=match,teamStats
   stats sample: {"stats":{"AttackingEventsZoneA":42,"AttackingEventsZoneB":92,"AttackingEventsZoneC":226,"AttackingEventsZoneD":103,"BallPossessionLast10Mins":0.67,"BallWonZoneA":10,"BallWonZoneB":26,"BallWonZoneC":51,"BallWonZoneD":29,"Carries":139,"CarriesCrossedGainLine":76,"CarriesKickReturn":16,"CarriesKickReturnMetres":91,"CarriesMetres":588,"CarriesNotMadeGainLine":49,"CarriesOneOutDrive":37,"CarriesOneOutDriveMetres":54,"CarriesPickAndGo":14,"CarriesPickAndGoMetres":40,"CarriesSupport":23,"CarriesSuppor
+timeline events with a position: 0 of 306, over 6 Six Nations matches on the first page of 7 (the page count the first read reported); event types: {"Try":40,"Conversion":28,"Penalty":9,"Change Match Status":12,"Replacement On":102,"Replacement Off":103,"Yellow Card":10,"Red Card":1,"Penalty Try":1}
+stats keys (France): AttackingEventsZoneA,AttackingEventsZoneB,AttackingEventsZoneC,AttackingEventsZoneD,BallPossessionLast10Mins,BallWonZoneA,BallWonZoneB,BallWonZoneC,BallWonZoneD,Carries,CarriesCrossedGainLine,CarriesKickReturn,CarriesKickReturnMetres,CarriesMetres,CarriesNotMadeGainLine,CarriesOneOutDrive,CarriesOneOutDriveMetres,CarriesPickAndGo,CarriesPickAndGoMetres,CarriesSupport,CarriesSupportMetres,CarryDominant,CarryIneffective,CarryNeutral,CleanBreaks,CollectionFailed,CollectionFromKick,CollectionInterception,CollectionLooseBall,CollectionSuccess,Conversions,DefendersBeaten,DominantTackles,Goals,KickChargedDown,KickFromHandMetres,KickInTouch,KickOppnCollection,KickOutOfPlay,KickPenaltyGood,KickPercentSuccess,KickPossessionLost,KickPossessionRetained,KickSuccess,KickTryScored,KicksFromHand,Lineout4Man,Lineout5Man,LineoutFull,LineoutSuccess,LineoutThrowWonClean,LineoutWonOwnThrow,LineoutWonSteal,LineoutsToOwnPlayer,LineoutsWon,MaulingMetres,MaulsLost,MaulsTotal,MaulsWon,MaulsWonOutright,Metres,MissedConversions,MissedTackles,Offload,Opposition22EntryOutcomeTurnover,Passes,PcKickPercent,PcPossessionFirst,PcPossessionSecond,PcTerritoryFirst,PcTerritorySecond,Penalties,PenaltiesConceded,PenaltyConcededDelibKnockOn,PenaltyConcededKillingRuck,PenaltyConcededOffside,PenaltyConcededOppHalf,PenaltyConcededOwnHalf,PenaltyConcededScrumOffence,PenaltyKickForTouchMetres,Points,Possession,RestartHalfway,RestartOppPlayer,RestartsLost,RetainedKicks,RuckBehindGainline,RuckOnGainline,RuckOverGainline,RuckOverGainlinePercent,RuckSpeed03,RuckSpeed36,RuckSpeed6Plus,RuckSuccess,RucksLost,RucksTotal,RucksWon,Runs,ScrumsReset,ScrumsSuccess,ScrumsTotal,ScrumsWon,ScrumsWonFreeKick,ScrumsWonOutright,ScrumsWonPenalty,SetPieceWon,TackleOffloadAllowed,TackleSuccess,TackleTurnover,Tackles,Territory,TerritoryLast10Mins,TotalKicks,TotalKicksSucceeded,TotalLineouts,Tries,TrueRetainedKicks,TryAssists,TryKicks,TurnoverBadPass,TurnoverCarriedInTouch,TurnoverForwardPass,TurnoverKickError,TurnoverKnockOn,TurnoverLostInRuckOrMaul,TurnoverOppHalf,TurnoverOwnHalf,TurnoverWon,TurnoversWon
+matches 2026-12-30..2027-01-01: status=200 ms=262 bytes=5662 rows=4 of 4 by status={"U":4}
+no row with a status starting with L in that window: live behaviour not measured
