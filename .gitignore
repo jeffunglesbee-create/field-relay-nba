@@ -11,3 +11,7 @@ __pycache__/
 # a mutant beside its source, named per run, and delete it in a finally. One
 # killed mid-run leaves it behind; it must never be committed.
 .mutant-*
+
+# The probe of the runner hang (scripts/runner-harness-probe.mjs) writes its flag copy of the harness here
+# for the length of a run and deletes it in a finally; one killed mid-run leaves it behind.
+scripts/.runner-harness-probe-flag-arm-*.mjs

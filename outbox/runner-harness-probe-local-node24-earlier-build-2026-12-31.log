@@ -1,0 +1,79 @@
+# EARLIER BUILD of scripts/runner-harness-probe.mjs (before the per-run record, the key line and the logged-count line); its JSON is not kept because the final --check cannot read it.
+# Node v24.24.0, 100 rounds, the sandbox, 2026-12-31 00:30:25Z to 00:37:02Z. What else ran on the box in that window was not recorded. See outbox/cc-session-2026-12-29-child-verdict.md section 14.
+FACTS {
+ "node": {
+  "version": "v24.24.0",
+  "v8": "13.6.233.17-node.66",
+  "execPath": "/opt/node24/bin/node",
+  "onPath": "/opt/node22/bin/node",
+  "glibc": "2.39",
+  "nodeOptions": "--use-openssl-ca --max-old-space-size=8192"
+ },
+ "flags": {
+  "concurrent-sparkplug": {
+   "known": true,
+   "default": "on"
+  },
+  "sparkplug": {
+   "known": true,
+   "default": "on"
+  },
+  "jitless": {
+   "known": true,
+   "default": "off"
+  }
+ },
+ "cpu": {
+  "cpusSeen": 4,
+  "availableParallelism": 4,
+  "nproc": "4",
+  "model": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cgroupCpuMax": "unreadable: ENOENT",
+  "pressure": "some avg10=0.47 avg60=0.16 avg300=0.08 total=1836177\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+ },
+ "os": {
+  "platform": "linux",
+  "arch": "x64",
+  "release": "6.18.44-fc-v5796",
+  "uname": "Linux vm 6.18.44-fc-v5796 #1 SMP PREEMPT_DYNAMIC @0 x86_64 x86_64 x86_64 GNU/Linux",
+  "osRelease": "Ubuntu 24.04.5 LTS",
+  "totalMemMB": 16087,
+  "loadavg": [
+   0.35,
+   0.2,
+   0.11
+  ]
+ },
+ "runner": {
+  "imageOS": null,
+  "imageVersion": null,
+  "runnerName": null,
+  "runnerOS": null,
+  "runnerArch": null,
+  "sha": null,
+  "runId": null
+ }
+}
+preflight default: clean, no child read by its verdict, 1349 ms (not counted)
+preflight no-concurrent-sparkplug: clean, no child read by its verdict, 1383 ms (not counted)
+round 10: default hung 2, no-concurrent-sparkplug hung 0
+round 20: default hung 3, no-concurrent-sparkplug hung 0
+round 30: default hung 5, no-concurrent-sparkplug hung 0
+round 40: default hung 5, no-concurrent-sparkplug hung 0
+round 50: default hung 5, no-concurrent-sparkplug hung 0
+round 60: default hung 6, no-concurrent-sparkplug hung 0
+round 70: default hung 6, no-concurrent-sparkplug hung 0
+round 80: default hung 6, no-concurrent-sparkplug hung 0
+round 90: default hung 6, no-concurrent-sparkplug hung 0
+round 100: default hung 7, no-concurrent-sparkplug hung 0
+
+arm                           n  clean  ended  hung  other  children  hung of clean runs (Wilson 95%)                  reading
+default                     100    100     93     7      0         7  7 of 100 = 7.0% (3.4 to 13.7)                 REPRODUCED
+no-concurrent-sparkplug     100    100    100     0      0         0  0 of 100 = 0.0% (0.0 to 3.7)                  UNDERPOWERED
+READING default arm (the harness as it is): 7 of 100 clean harness runs had a child read by its verdict (REPRODUCED)
+READING no-concurrent-sparkplug: 0 of 100 clean harness runs had a child read by its verdict (UNDERPOWERED, Fisher p=1.40e-2 against default)
+READING default: children read by their verdict 7 of 1200, by label: a hit is never recorded 5, a prefix match counts 2
+READING no-concurrent-sparkplug: children read by their verdict 0 of 1200, by label: none
+READING --concurrent-sparkplug is ON by default on this node
+COVERAGE: 2 of 2 arms ran, 100 of 100 rounds each (200 harness runs, 200 of them clean, serial, order rotated every round) on ONE runner VM at ONE time; one run is the WHOLE real harness (12 children: 2 baselines in parallel, then the mutants one after the other); hung = a run that was otherwise clean and had at least one child read by its verdict (it printed its verdict and was alive 10000 ms later); the flag arm is a copy of the harness with the flag on its child's argv, the harness itself and the grandchildren on default V8 flags in both arms; NOT covered: earlier steps of a job (their load and leftovers), the score harness's 165 children, other VMs, other hours, any cause.
+wrote /tmp/claude-0/s/202331821672/scratchpad/h2/e2e24.json

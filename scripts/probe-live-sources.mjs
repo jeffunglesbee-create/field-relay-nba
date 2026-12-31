@@ -1,272 +1,155 @@
+// probe-live-sources.mjs -- what the non-ESPN sources serve WHILE A GAME IS BEING PLAYED, measured on a runner (the cloud sandbox reaches none of these hosts).
+// Read-only. It prints what it measured and draws no conclusion of its own: an earlier version ended with a summary block of fixed sentences that were
+// printed whatever the reads returned, and reported "spent 0" from two undefined fields. Both are removed. Every count carries its denominator.
 import { writeFileSync } from 'node:fs';
 
 const CBBD_KEY = process.env.CBBD_API_KEY?.trim();
-const redact = (s) => {
-  let out = String(s);
-  if (CBBD_KEY) out = out.split(CBBD_KEY).join('[REDACTED_CBBD]');
-  return out;
-};
-
+const redact = (s) => (CBBD_KEY ? String(s).split(CBBD_KEY).join('[REDACTED_CBBD]') : String(s));
 const lines = [];
-const log = (s = '') => { const clean = redact(s); console.log(clean); lines.push(clean); };
+const log = (s = '') => { const c = redact(s); console.log(c); lines.push(c); };
+const NBA_H = { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36', Referer: 'https://www.nba.com/', Origin: 'https://www.nba.com' };
 
-async function getJson(url, headers = {}, timeoutMs = 15000) {
+async function get(url, headers = {}, timeoutMs = 20000) {
   const t0 = Date.now();
   try {
     const r = await fetch(url, { headers, signal: AbortSignal.timeout(timeoutMs) });
     const text = await r.text();
     let json = null;
-    try { json = JSON.parse(text); } catch (e) {
-      log(`  non-JSON from ${url.split('?')[0]} (HTTP ${r.status}, ${text.length}b): ${e.message} | ${JSON.stringify(text.slice(0, 120))}`);
-    }
-    return { ok: r.ok, status: r.status, ms: Date.now() - t0, bytes: text.length, json, headers: Object.fromEntries(r.headers) };
+    try { json = JSON.parse(text); } catch { /* reported by the caller through `json: null` and `head` */ }
+    return { status: r.status, ms: Date.now() - t0, bytes: text.length, json, head: json ? '' : text.slice(0, 100).replace(/\s+/g, ' ') };
   } catch (e) {
-    return { ok: false, status: 0, ms: Date.now() - t0, error: e.name + ': ' + e.message };
+    return { status: 0, ms: Date.now() - t0, bytes: 0, json: null, head: `${e.name}: ${e.message}` };
   }
 }
+const line = (r) => `status=${r.status} ms=${r.ms} bytes=${r.bytes}${r.json ? '' : ` not-json head=${JSON.stringify(r.head)}`}`;
+const lagS = (iso) => { const t = Date.parse(iso); return Number.isFinite(t) ? Math.round((Date.now() - t) / 1000) : null; };
+const count = (arr, f) => { const m = {}; for (const x of arr) { const k = String(f(x)); m[k] = (m[k] || 0) + 1; } return JSON.stringify(m); };
+// Numbers only: the account answer may hold the owner's contact details, and this file is committed to a public repository.
+const numbersOf = (o) => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => typeof v === 'number'));
 
-log(`=== Live Source Probe (${new Date().toISOString()}) ===`);
-log('Purpose: test non-ESPN LIVE data availability for 5-feature roadmap');
+log(`=== Live source probe (${new Date().toISOString()}) ===`);
 
-// ===== 1. CBBD: plays endpoint, WP, shot coords (live or recent) =====
-log('\n## 1. CBBD /plays (WP + shot coordinates)');
+// ---------- 1. CBBD: does /plays/game/{id} answer while the game is being played? ----------
+log('\n## 1. CBBD /plays/game/{id} during live play');
 if (!CBBD_KEY) {
-  log('CBBD_API_KEY not set — skipping');
+  log('CBBD_API_KEY not set: section not run');
 } else {
   const h = { Authorization: `Bearer ${CBBD_KEY}`, Accept: 'application/json' };
-
-  // Check account budget
-  const info = await getJson('https://api.collegebasketballdata.com/info', h);
-  if (info.ok && info.json) {
-    log(`account: tier=${info.json.tier} remaining=${info.json.callsRemaining} shared=${info.json.sharedPool} products=${JSON.stringify(info.json.products)}`);
-  }
-
-  // Scoreboard: get a game ID
-  const sb = await getJson('https://api.collegebasketballdata.com/scoreboard', h);
-  log(`/scoreboard: status=${sb.status} games=${Array.isArray(sb.json) ? sb.json.length : 'n/a'}`);
-
-  let gameId = null;
-  let gameLabel = '';
-  if (Array.isArray(sb.json)) {
-    // Prefer live, then final, then any
-    const live = sb.json.find(g => g.status === 'in_progress');
-    const fin = sb.json.find(g => g.status === 'final' || g.status === 'complete');
-    const pick = live || fin || sb.json[0];
-    if (pick) {
-      gameId = pick.id;
-      gameLabel = `${pick.awayTeam?.team || '?'} @ ${pick.homeTeam?.team || '?'} (${pick.status})`;
-      log(`  picked: ${gameLabel} id=${gameId}`);
+  const base = 'https://api.collegebasketballdata.com';
+  const info0 = await get(`${base}/info`, h);
+  log(`/info before: ${line(info0)} keys=${info0.json ? Object.keys(info0.json).join(',') : 'n/a'} numbers=${JSON.stringify(numbersOf(info0.json))}`);
+  const sb = await get(`${base}/scoreboard`, h);
+  const games = Array.isArray(sb.json) ? sb.json : [];
+  log(`/scoreboard: ${line(sb)} games=${games.length} by status=${count(games, (g) => g.status)}`);
+  const notLive = /final|complete|sched|post|cancel|pre/i;
+  const live = games.filter((g) => !notLive.test(String(g.status)) && Number(g.period) >= 1);
+  const finals = games.filter((g) => /final|complete/i.test(String(g.status)));
+  const picks = [...live.slice(0, 3).map((g) => ['LIVE', g]), ...finals.slice(0, 1).map((g) => ['FINAL', g])];
+  log(`picked ${picks.length} games: ${Math.min(3, live.length)} of ${live.length} the scoreboard holds as being played, ${Math.min(1, finals.length)} of ${finals.length} finished`);
+  for (const [kind, g] of picks) {
+    log(`\n[${kind}] id=${g.id} ${g.awayTeam?.name ?? g.awayTeam?.team ?? '?'} @ ${g.homeTeam?.name ?? g.homeTeam?.team ?? '?'} | scoreboard: status=${g.status} period=${g.period} clock=${g.clock} score=${g.awayTeam?.points ?? '?'}-${g.homeTeam?.points ?? '?'}`);
+    const r = await get(`${base}/plays/game/${g.id}`, h, 30000);
+    const plays = Array.isArray(r.json) ? r.json : [];
+    log(`  cbbd /plays/game/${g.id}: ${line(r)} plays=${plays.length}`);
+    if (!plays.length) continue;
+    const shooting = plays.filter((p) => p.shootingPlay);
+    const xy = shooting.filter((p) => p.shotInfo?.location && p.shotInfo.location.x != null && p.shotInfo.location.y != null);
+    const wp = plays.filter((p) => typeof p.homeWinProbability === 'number');
+    const last = plays.reduce((a, b) => (Date.parse(b.wallclock) > Date.parse(a.wallclock) ? b : a), plays[0]);
+    log(`  cbbd: homeWinProbability on ${wp.length} of ${plays.length} plays; location on ${xy.length} of ${shooting.length} shooting plays`);
+    log(`  cbbd latest play (by wallclock): period=${last.period} clock=${last.clock} score=${last.awayScore}-${last.homeScore} wallclock=${last.wallclock} age=${lagS(last.wallclock)}s homeWP=${last.homeWinProbability} type=${last.playType}`);
+    if (xy[0]) { const xs = xy.map((p) => p.shotInfo.location.x), ys = xy.map((p) => p.shotInfo.location.y); log(`  cbbd location range: x ${Math.min(...xs)}..${Math.max(...xs)}, y ${Math.min(...ys)}..${Math.max(...ys)}; sample ${JSON.stringify(xy[xy.length - 1].shotInfo).slice(0, 260)}`); }
+    // The same game at ESPN, read in the same minute, so the two can be compared play for play. gameSourceId is the vendor's own field.
+    const src = plays[0].gameSourceId;
+    if (src) {
+      const e = await get(`https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=${src}`);
+      const ep = Array.isArray(e.json?.plays) ? e.json.plays : [];
+      const es = ep.filter((p) => p.shootingPlay);
+      const exy = es.filter((p) => p.coordinate && p.coordinate.x != null && Math.abs(p.coordinate.x) < 1e6);
+      const el = ep[ep.length - 1];
+      log(`  espn summary ${src}: ${line(e)} plays=${ep.length}; coordinate on ${exy.length} of ${es.length} shooting plays; winprobability entries=${e.json?.winprobability?.length ?? 0}`);
+      if (el) log(`  espn latest play: period=${el.period?.number} clock=${el.clock?.displayValue} score=${el.awayScore}-${el.homeScore} wallclock=${el.wallclock} age=${lagS(el.wallclock)}s`);
     }
   }
-
-  // If no scoreboard games, find a recent completed game
-  if (!gameId) {
-    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-    const twoDaysAgo = new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10);
-    for (const d of [yesterday, twoDaysAgo]) {
-      const gm = await getJson(`https://api.collegebasketballdata.com/games?startDateRange=${d}T00:00:00Z&endDateRange=${d}T23:59:59Z`, h);
-      log(`/games (${d}): status=${gm.status} len=${Array.isArray(gm.json) ? gm.json.length : 'n/a'}`);
-      if (Array.isArray(gm.json) && gm.json.length > 0) {
-        const fin = gm.json.find(g => g.status === 'final' || g.homePoints != null) || gm.json[0];
-        gameId = fin.id;
-        gameLabel = `${fin.awayTeam || '?'} @ ${fin.homeTeam || '?'} (${fin.status || d})`;
-        log(`  picked: id=${gameId} ${gameLabel}`);
-        break;
-      }
-    }
+  // How soon after a final does the vendor hold the plays? The scoreboard carries no end time, so this reads the finished games that STARTED latest.
+  const lateFinals = finals.filter((g) => g.startDate).sort((x, y) => Date.parse(y.startDate) - Date.parse(x.startDate)).slice(0, 3);
+  log(`\nlatest-started finals: reading ${lateFinals.length} of ${finals.length}`);
+  for (const g of lateFinals) {
+    const r = await get(`${base}/plays/game/${g.id}`, h, 30000);
+    const plays = Array.isArray(r.json) ? r.json : [];
+    // A play whose wallclock does not parse is counted as unread, never as time zero.
+    const stamps = plays.map((p) => Date.parse(p.wallclock)).filter(Number.isFinite);
+    const lastW = stamps.length ? Math.max(...stamps) : null;
+    log(`  [FINAL] id=${g.id} started ${g.startDate} (${lagS(g.startDate)}s ago): ${line(r)} plays=${plays.length}${lastW !== null ? ` latest wallclock ${new Date(lastW).toISOString()} (${Math.round((Date.now() - lastW) / 1000)}s ago; ${stamps.length} of ${plays.length} plays carry a readable wallclock)` : ''}`);
   }
+  picks.push(...lateFinals.map((g) => ['FINAL', g]));
+  const info1 = await get(`${base}/info`, h);
+  const a = numbersOf(info0.json), b = numbersOf(info1.json);
+  log(`\n/info after: numbers=${JSON.stringify(b)}; change per field=${JSON.stringify(Object.fromEntries(Object.keys(b).map((k) => [k, b[k] - (a[k] ?? NaN)])))} (this run made ${picks.length} /plays reads, 1 /scoreboard read and 2 /info reads; other callers of the same pool are not excluded)`);
+}
 
-  if (gameId) {
-    // The correct endpoint is /plays/game/{id} (confirmed 2026-12-15 probe: 464 plays, 200 OK)
-    for (const path of [`/plays/game/${gameId}`, `/plays?gameId=${gameId}`]) {
-      const r = await getJson(`https://api.collegebasketballdata.com${path}`, h);
-      log(`${path}: status=${r.status} isArray=${Array.isArray(r.json)} len=${Array.isArray(r.json) ? r.json.length : 'n/a'}`);
-      if (r.ok && Array.isArray(r.json) && r.json.length > 0) {
-        // Key question 1: does it have homeWinProbability?
-        const withWP = r.json.filter(p => p.homeWinProbability != null);
-        log(`  plays with homeWinProbability: ${withWP.length} of ${r.json.length}`);
+// ---------- 2. NBA CDN: play by play while the game is being played ----------
+log('\n## 2. cdn.nba.com during live play (from this runner; the relay Worker is refused, docs/CC-CMD-2026-10-22-nba-cdn-403-in-season.md)');
+const nsb = await get('https://cdn.nba.com/static/json/liveData/scoreboard/todaysScoreboard_00.json', NBA_H);
+const ng = nsb.json?.scoreboard?.games || [];
+log(`todaysScoreboard_00.json: ${line(nsb)} games=${ng.length} by gameStatus=${count(ng, (g) => g.gameStatus)} (1 not started, 2 in play, 3 final)`);
+const nlive = ng.filter((g) => g.gameStatus === 2);
+for (const g of nlive.slice(0, 2)) {
+  const r = await get(`https://cdn.nba.com/static/json/liveData/playbyplay/playbyplay_${g.gameId}.json`, NBA_H);
+  const acts = r.json?.game?.actions || [];
+  const fg = acts.filter((x) => x.isFieldGoal === 1);
+  const xy = fg.filter((x) => typeof x.x === 'number' && typeof x.y === 'number');
+  const last = acts[acts.length - 1];
+  log(`[LIVE] ${g.awayTeam?.teamTricode} @ ${g.homeTeam?.teamTricode} ${g.gameStatusText} gid=${g.gameId}: ${line(r)} actions=${acts.length}; x and y on ${xy.length} of ${fg.length} field goals`);
+  if (last) log(`  latest action: period=${last.period} clock=${last.clock} timeActual=${last.timeActual} age=${lagS(last.timeActual)}s type=${last.actionType}`);
+}
+log(`checked ${Math.min(2, nlive.length)} of ${nlive.length} games in play`);
 
-        // Key question 2: does it have shot coordinates?
-        const withShot = r.json.filter(p => p.shotInfo?.location);
-        const shotsMade = r.json.filter(p => p.shotInfo?.made === true);
-        const shotsMissed = r.json.filter(p => p.shotInfo?.made === false);
-        log(`  shooting plays: ${withShot.length} with coords, ${shotsMade.length} made, ${shotsMissed.length} missed`);
-
-        // Key question 3: tournament and seed fields?
-        const withTournament = r.json.filter(p => p.tournament);
-        const withSeed = r.json.filter(p => p.teamSeed != null);
-        log(`  tournament field: ${withTournament.length > 0 ? withTournament[0].tournament : 'none'}`);
-        log(`  seed fields present: ${withSeed.length > 0}`);
-
-        // Sample a shot with coords
-        if (withShot.length > 0) {
-          const s = withShot[0];
-          log(`  sample shot: x=${s.shotInfo.location.x} y=${s.shotInfo.location.y} made=${s.shotInfo.made} range=${s.shotInfo.range} shooter=${s.shotInfo.shooter?.name} WP=${s.homeWinProbability} period=${s.period} clock=${s.clock}`);
-        }
-        // Sample a WP play
-        if (withWP.length > 0) {
-          const p = withWP[Math.floor(withWP.length / 2)]; // mid-game
-          log(`  mid-game WP: homeWP=${p.homeWinProbability} score=${p.homeScore}-${p.awayScore} period=${p.period} clock=${p.clock} type=${p.playType}`);
-        }
-        // First play keys
-        log(`  play keys: ${Object.keys(r.json[0]).join(', ')}`);
-        break;
-      }
-    }
-
-    // Also try shooting plays only (correct endpoint: /plays/game/{id})
-    const shoots = await getJson(`https://api.collegebasketballdata.com/plays/game/${gameId}?shootingPlaysOnly=true`, h);
-    log(`/plays/game/${gameId}?shootingPlaysOnly=true: status=${shoots.status} len=${Array.isArray(shoots.json) ? shoots.json.length : 'n/a'}`);
-    if (Array.isArray(shoots.json) && shoots.json.length > 0) {
-      const withCoords = shoots.json.filter(p => p.shotInfo?.location);
-      log(`  ${withCoords.length} of ${shoots.json.length} shooting plays have coordinates`);
-    }
-
-    // Try tournament-specific endpoint (correct path: /plays/tournament/{name})
-    const tourney = await getJson('https://api.collegebasketballdata.com/plays/tournament/NCAA?season=2026&shootingPlaysOnly=true', h);
-    log(`/plays/tournament/NCAA?season=2026: status=${tourney.status} len=${Array.isArray(tourney.json) ? tourney.json.length : 'n/a'}`);
-  }
-
-  // Check metered-call cost
-  const info2 = await getJson('https://api.collegebasketballdata.com/info', h);
-  if (info2.ok && info2.json) {
-    log(`account after probe: remaining=${info2.json.callsRemaining} (spent ${(info.json?.callsRemaining || 0) - (info2.json.callsRemaining || 0)} on this probe)`);
+// ---------- 3. World Rugby: the paths below are RECALLED, not documented; a 200 with rows is the only thing that confirms one ----------
+log('\n## 3. World Rugby (paths recalled from memory; the 2026-12-26 run tried api.world.rugby/v2/* and got 404 on every one)');
+const WR = 'https://api.wr-rims-prod.pulselive.com/rugby/v3';
+const rk = await get(`${WR}/rankings/mru?language=en`);
+log(`${WR}/rankings/mru: ${line(rk)} entries=${rk.json?.entries?.length ?? 'n/a'}${rk.json?.entries?.[0] ? ` first=${JSON.stringify({ pos: rk.json.entries[0].pos, team: rk.json.entries[0].team?.name, pts: rk.json.entries[0].pts })} effective=${rk.json.effective?.label}` : ''}`);
+let six = [];
+for (const q of ['startDate=2026-02-01&endDate=2026-03-31&sort=asc&pageSize=100&sports=mru', 'startDate=2026-02-01&endDate=2026-03-31&sort=asc&pageSize=100&sport=mru', 'startDate=2026-02-01&endDate=2026-03-31&sort=asc&pageSize=100']) {
+  const m = await get(`${WR}/match?${q}`);
+  const rows = m.json?.content || [];
+  six = rows.filter((x) => /six nations/i.test(JSON.stringify(x.competition ?? x.events ?? '')));
+  log(`/match?${q}: ${line(m)} rows=${rows.length} pageInfo=${JSON.stringify(m.json?.pageInfo ?? null)} rows naming Six Nations=${six.length}`);
+  if (rows[0]) log(`  row keys: ${Object.keys(rows[0]).join(',')}; competitions seen: ${count(rows, (x) => x.competition ?? x.events?.[0]?.label ?? '?').slice(0, 400)}`);
+  if (rows.length) break;
+}
+const m0 = six.find((x) => x.status === 'C') || six[0];
+if (m0) {
+  log(`sample Six Nations row: ${JSON.stringify({ matchId: m0.matchId, teams: m0.teams?.map((t) => t.name), scores: m0.scores, status: m0.status, venue: m0.venue?.name, time: m0.time?.label }).slice(0, 400)}`);
+  for (const sub of ['summary', 'timeline', 'stats']) {
+    const d = await get(`${WR}/match/${m0.matchId}/${sub}?language=en`);
+    log(`/match/${m0.matchId}/${sub}: ${line(d)} top keys=${d.json ? Object.keys(d.json).join(',').slice(0, 300) : 'n/a'}`);
+    if (d.json && sub === 'timeline') log(`  timeline sample: ${JSON.stringify(d.json.timeline?.[0] ?? d.json).slice(0, 400)}`);
+    if (d.json && sub === 'stats') log(`  stats sample: ${JSON.stringify(d.json.teamStats?.[0] ?? d.json).slice(0, 500)}`);
   }
 }
 
-// ===== 2. NBA CDN: live PBP with shot coordinates =====
-log('\n## 2. NBA CDN live (cdn.nba.com)');
-const nbaSb = await getJson('https://cdn.nba.com/static/json/liveData/scoreboard/todaysScoreboard_00.json', {
-  'User-Agent': 'Mozilla/5.0', Referer: 'https://www.nba.com/',
-});
-log(`todaysScoreboard: status=${nbaSb.status} ms=${nbaSb.ms} games=${nbaSb.json?.scoreboard?.games?.length ?? 'n/a'}`);
-const nbaGames = nbaSb.json?.scoreboard?.games || [];
-if (nbaGames.length > 0) {
-  for (const g of nbaGames.slice(0, 3)) {
-    log(`  ${g.awayTeam?.teamTricode} @ ${g.homeTeam?.teamTricode} | status=${g.gameStatusText} | gid=${g.gameId}`);
-  }
-  // Pick a live game or the first one
-  const pick = nbaGames.find(g => g.gameStatus === 2) || nbaGames[0];
-  const pbp = await getJson(`https://cdn.nba.com/static/json/liveData/playbyplay/playbyplay_${pick.gameId}.json`, {
-    'User-Agent': 'Mozilla/5.0', Referer: 'https://www.nba.com/',
-  });
-  log(`playbyplay_${pick.gameId}: status=${pbp.status} ms=${pbp.ms}`);
-  const actions = pbp.json?.game?.actions || [];
-  const withXY = actions.filter(a => typeof a.x === 'number' && typeof a.y === 'number');
-  log(`  total actions=${actions.length} with x/y=${withXY.length}`);
-  if (withXY.length > 0) {
-    const s = withXY[0];
-    log(`  sample: type=${s.actionType} sub=${s.subType} result=${s.shotResult} x=${s.x} y=${s.y} xLeg=${s.xLegacy} yLeg=${s.yLegacy} area=${s.area} side=${s.sideOfCourt} dist=${s.shotDistance} player=${s.playerNameI}`);
-  }
-  // Check for WP field
-  const wpCheck = actions.find(a => a.winProbability !== undefined || a.wp !== undefined || a.homeWinProbability !== undefined);
-  log(`  WP field present: ${wpCheck ? 'YES — ' + JSON.stringify(Object.keys(wpCheck).filter(k => /win|wp|prob/i.test(k))) : 'NO'}`);
-  // Show all unique action keys
-  if (actions.length > 0) {
-    const allKeys = new Set();
-    for (const a of actions) for (const k of Object.keys(a)) allKeys.add(k);
-    log(`  all action keys: ${[...allKeys].sort().join(', ')}`);
-  }
+// Position coverage across every Six Nations row found on that page, and the whole stats key list for one match.
+let tlAll = 0, tlPos = 0; const tlTypes = {};
+for (const m of six) {
+  const d = await get(`${WR}/match/${m.matchId}/timeline?language=en`);
+  for (const ev of d.json?.timeline || []) { tlAll++; tlTypes[ev.typeLabel ?? ev.type] = (tlTypes[ev.typeLabel ?? ev.type] || 0) + 1; if (ev.position && ev.position.x != null && ev.position.y != null) tlPos++; }
 }
+log(`timeline events with a position: ${tlPos} of ${tlAll}, over ${six.length} Six Nations matches on the first page of ${'7'} (the page count the first read reported); event types: ${JSON.stringify(tlTypes).slice(0, 600)}`);
+if (m0) { const st = await get(`${WR}/match/${m0.matchId}/stats?language=en`); log(`stats keys (${m0.teams?.[0]?.name}): ${Object.keys(st.json?.teamStats?.[0]?.stats || {}).join(',')}`); }
+// Is anything being played now, and how old is its latest timeline event?
+const day = (d) => new Date(Date.now() + d * 86400000).toISOString().slice(0, 10);
+const now = await get(`${WR}/match?startDate=${day(-1)}&endDate=${day(1)}&sort=asc&pageSize=100&sports=mru`);
+const nrows = now.json?.content || [];
+log(`matches ${day(-1)}..${day(1)}: ${line(now)} rows=${nrows.length} of ${now.json?.pageInfo?.numEntries ?? '?'} by status=${count(nrows, (x) => x.status)}`);
+const wl = nrows.find((x) => /^L/.test(String(x.status)));
+if (wl) {
+  const d = await get(`${WR}/match/${wl.matchId}/timeline?language=en`);
+  const tl = d.json?.timeline || []; const le = tl[tl.length - 1];
+  log(`[LIVE] ${wl.teams?.map((t) => t.name).join(' v ')} (${wl.competition}) status=${wl.status} clock=${JSON.stringify(wl.clock)} scores=${JSON.stringify(wl.scores)}: timeline events=${tl.length}${le ? ` latest ${le.typeLabel} at ${le.time?.label}, timestamp age=${le.timestamp?.millis ? Math.round((Date.now() - le.timestamp.millis) / 1000) : '?'}s` : ''}`);
+} else log('no row with a status starting with L in that window: live behaviour not measured');
 
-// ===== 3. World Rugby API (keyless) =====
-log('\n## 3. World Rugby API (api.world.rugby)');
-const wrRank = await getJson('https://api.world.rugby/v2/rankings/mru');
-log(`/v2/rankings/mru: status=${wrRank.status} ms=${wrRank.ms}`);
-if (wrRank.ok && wrRank.json?.entries) {
-  log(`  teams ranked: ${wrRank.json.entries.length}`);
-  const top5 = wrRank.json.entries.slice(0, 5).map(e => `${e.pos}. ${e.team?.name} (${e.pts})`);
-  log(`  top 5: ${top5.join(', ')}`);
-}
-
-// Six Nations fixtures (Feb-Mar 2027 for next edition, or 2026 for recent)
-for (const year of [2027, 2026]) {
-  const sixN = await getJson(`https://api.world.rugby/v2/match?sport=mru&pageSize=20&sort=asc&startDate=${year}-02-01&endDate=${year}-04-01`);
-  log(`Six Nations ${year} fixtures: status=${sixN.status} matches=${sixN.json?.content?.length ?? sixN.json?.length ?? 'n/a'}`);
-  if (sixN.ok && (sixN.json?.content?.length > 0 || (Array.isArray(sixN.json) && sixN.json.length > 0))) {
-    const matches = sixN.json?.content || sixN.json;
-    for (const m of matches.slice(0, 3)) {
-      const home = m.teams?.[0]?.name || m.homeTeam?.name || '?';
-      const away = m.teams?.[1]?.name || m.awayTeam?.name || '?';
-      const score = m.scores ? `${m.scores[0]?.points || 0}-${m.scores[1]?.points || 0}` : '?';
-      log(`  ${home} v ${away} | ${m.status || '?'} ${score} | venue=${m.venue?.name || '?'} | ${m.time?.label || m.date || '?'}`);
-    }
-    // Show keys from a match
-    if (matches[0]) {
-      log(`  match keys: ${Object.keys(matches[0]).join(', ')}`);
-    }
-    break;
-  }
-}
-
-// Live matches right now
-const wrLive = await getJson('https://api.world.rugby/v2/match?sport=mru&status=L');
-log(`live rugby matches: status=${wrLive.status} count=${wrLive.json?.content?.length ?? wrLive.json?.length ?? 0}`);
-
-// Try a known match detail (scoring timeline)
-const wrRecent = await getJson('https://api.world.rugby/v2/match?sport=mru&pageSize=5&sort=desc&status=C');
-log(`recent completed matches: status=${wrRecent.status}`);
-if (wrRecent.ok) {
-  const matches = wrRecent.json?.content || wrRecent.json || [];
-  if (matches.length > 0 && matches[0].matchId) {
-    const mid = matches[0].matchId;
-    const detail = await getJson(`https://api.world.rugby/v2/match/${mid}/timeline`);
-    log(`/match/${mid}/timeline: status=${detail.status} events=${Array.isArray(detail.json) ? detail.json.length : detail.json?.events?.length ?? 'n/a'}`);
-    if (detail.ok) {
-      const events = detail.json?.events || (Array.isArray(detail.json) ? detail.json : []);
-      if (events.length > 0) {
-        log(`  sample event: ${JSON.stringify(events[0]).slice(0, 300)}`);
-      }
-    }
-    // Also try stats
-    const stats = await getJson(`https://api.world.rugby/v2/match/${mid}/stats`);
-    log(`/match/${mid}/stats: status=${stats.status}`);
-    if (stats.ok && stats.json) {
-      log(`  stats keys: ${Object.keys(stats.json).join(', ')}`);
-    }
-  }
-}
-
-// ===== 4. NFL: any free live source? =====
-log('\n## 4. NFL live sources');
-// NFL shield (auth-gated)
-const shield = await getJson('https://api.nfl.com/v3/shield/', { Accept: 'application/json' }, 10000);
-log(`api.nfl.com/v3/shield: status=${shield.status}`);
-
-// NFL data API (site.api)
-const nflSite = await getJson('https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard');
-log(`ESPN NFL scoreboard (baseline): status=${nflSite.status} games=${nflSite.json?.events?.length ?? 'n/a'}`);
-if (nflSite.ok && nflSite.json?.events?.length > 0) {
-  const e = nflSite.json.events[0];
-  const comp = e.competitions?.[0];
-  log(`  ${comp?.competitors?.[1]?.team?.abbreviation || '?'} @ ${comp?.competitors?.[0]?.team?.abbreviation || '?'} | status=${e.status?.type?.description}`);
-}
-
-// nflverse: check if today's data is available (it won't be during live games)
-// Just note the latency constraint
-log('  nflverse: post-game only (~4h after final). No live endpoint.');
-
-// ===== 5. ATP Tour API =====
-log('\n## 5. ATP Tour API (live scores)');
-const atpScores = await getJson('https://app.atptour.com/api/v2/gateway/scores');
-log(`/scores: status=${atpScores.status} ms=${atpScores.ms}`);
-if (atpScores.ok && atpScores.json) {
-  const matches = atpScores.json?.matches || atpScores.json?.data || [];
-  log(`  live matches: ${Array.isArray(matches) ? matches.length : 'check shape'}`);
-  if (Array.isArray(matches) && matches.length > 0) {
-    log(`  sample: ${JSON.stringify(matches[0]).slice(0, 300)}`);
-  } else {
-    log(`  response keys: ${Object.keys(atpScores.json).join(', ')}`);
-  }
-}
-
-// ===== Summary =====
-log('\n## Summary: live capability per sport');
-log('  NBA:   nba.com CDN — live PBP + shot x/y (no WP)');
-log('  CBB:   CBBD /plays — per-play WP + shot x/y (verify live-game availability above)');
-log('  NFL:   NO free live source found (nflverse post-game, ESPN only live option)');
-log('  Rugby: World Rugby API — fixtures, results, rankings (verify timeline above)');
-log('  Tennis: ATP Tour API — live scores (relay already proxies)');
-
+const ts = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+writeFileSync(`outbox/probe-live-sources-${ts}.txt`, lines.join('\n') + '\n');
 writeFileSync('outbox/probe-live-sources-latest.txt', lines.join('\n') + '\n');
-log('\nArtifact: outbox/probe-live-sources-latest.txt');

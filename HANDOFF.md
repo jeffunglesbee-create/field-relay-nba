@@ -1,15 +1,69 @@
 # FIELD Relay — HANDOFF
 
-## SESSION CLOSE-OUT — 2026-12-30 (owner: "Build the player reader") — `/v2/gio/player` routed, player notes filled, built and NOT pushed
+## SESSION CLOSE-OUT — 2026-12-31 (owner: "Build the player reader" on 2026-12-30, then "Yes to all, for all" to the pushes if the coverage reading passes) — `/v2/gio/player` routed, player notes filled, pushed after the coverage reading passed
 
-**HEAD:** `29bceea4c` → the commit carrying this entry (local) · **Branch:** main · **Not pushed, not deployed**
+**HEAD:** `6d7d1ce12` → `5cdd1e16c` (the reader, built 2026-12-30 on `29bceea4c`) and the merge commit carrying this entry · **Branch:** main
 
 **Session doc:** outbox/cc-session-2026-12-30-player-reader.md
 
 - **Built:** `GET /v2/gio/player` and `actorMemory` on `/v2/gio/journalism`, up to two players of a finished soccer match, counted only from full-time copies and confirmed team sheets. The writer's block leaves notes out before it would pass 540 tokens.
-- **Integration:** field-tonight draws the notes (its four new page rows, local commit). No client calls `/v2/gio/player` itself. STAGED until pushed.
-- **Before a push:** done condition 1 of `docs/CC-CMD-2026-12-27-bsd-lineups-capture.md` (read from 2026-12-31 11:05 UTC); condition 2 passed 2026-12-30.
-- **After a push:** condition 3 (the two reads in the session doc).
+- **Integration:** field-tonight draws the notes (its four new page rows, local commit). No client calls `/v2/gio/player` itself. STAGED until the deploy of this push is read (condition 3 below).
+- **Read before the push, 2026-12-31 11:06 UTC:** done condition 1 of `docs/CC-CMD-2026-12-27-bsd-lineups-capture.md` held 48 hours after the lane's deploy (12 of 12 prefixes at 100.0%; 0 of 1,806 matches with `incidents.json` and no `lineups.json`); condition 2 passed again (40 of 40 sampled sheets: 37 exact, the 3 named id gaps). Both outputs are in the session doc.
+- **After the push:** condition 3 (the two reads in the session doc), read once `deploy.yml` has finished.
+
+## SESSION CLOSE-OUT — 2026-12-31 (owner: "Yes" to "a new relay route `/nba/live/shots` and its allow-list entry") — the compact NBA shots route, deployed
+
+**HEAD:** `dc03c86` → `3f5a855` (the route), `2ba37aa` (probe fix), `7a4de8a` (merge) and the commit carrying this entry · **Branch:** main
+
+**Session doc:** outbox/cc-session-2026-12-31-nba-live-shots.md
+
+- **Built:** `GET /nba/live/shots?event=<espn id>&from=<0..9999>` (`src/nba-live-shots.js`, route and `/mcp` allow-list entry in `src/index.js`): every field goal attempt of one NBA game from the 25 s cached ESPN summary, under 11,000 bytes a reply, paged by `more`/`from`. Contract: `CONTRACTS.md`, synced to jubilant-bassoon `1d33b039`.
+- **Reader:** the claude.ai artifact "NBA live shots" (slug `1f3f717c-e6a3-43af-b8cf-a567f5c44da8`, source field-playground `prototypes/nba-live-shots/` on branch `claude/keen-einstein-bfpeu9`), through the FIELD Handoff connector's `probe_relay_route`.
+- **Checked before the push:** 14 + 9 checks, 29 of 29 mutants caught; deploy.yml's 205 pre-deploy steps run here (203 passed; the 2 others are explained in the session doc).
+- **Fixed, mine:** `guards` was red on `main` from `fe8ce9d` (02:25Z) to this push, one step of 126, from my probe rewrite; `2ba37aa`.
+- **Measured 2026-12-31, three games:** the rows equal ESPN's box score for 56 of 59 shooters; the other 3 each carry one missed end-of-period heave the box score leaves out.
+- **Deployed:** run `52904752155` success, 04:55Z to 05:36Z. Probed 05:37Z: 200 with `x-field-proxy: relay-nba-live-shots`, 400 on a bad `event` or `from`, the connector serves it whole; on the 6 finished games of 2026-12-30 the rows equal the box score on 8 of 12 team lines and on the other 4 after one missed heave is removed.
+- **STAGED:** a game in play (none after the deploy; next is SA at CHA, 2026-12-31 18:00Z, event 401910226) and the page showing shots inside claude.ai (the owner reloads it). Session doc, last section.
+
+## SESSION CLOSE-OUT — 2026-12-31 (owner: "Yes" to the real retired-id harness run about 100 times on a runner, in two arms) — the harness probe, built
+
+**HEAD:** `174ee4df` → `ea5fd5b1` (the probe), `9e6d8e90` (merge), `fe77e550` (artifact) and the commit carrying this result · **Branch:** main
+
+**Session doc:** outbox/cc-session-2026-12-29-child-verdict.md
+
+- **Built:** `.github/workflows/runner-harness-probe.yml` (dispatch only, `rounds` 3 to 1000, default 100) runs `scripts/runner-harness-probe.mjs`: the real `scripts/mutate-check-retired-model-ids.mjs` once per arm per round, arm order rotated, default against `--no-concurrent-sparkplug`; one stored string per run; `--check` re-derives every count and the analysis. Reuses `scripts/runner-hang-probe.mjs` unchanged.
+- **Deviation from the owner's wording:** `NODE_OPTIONS=--no-concurrent-sparkplug` is refused by Node 22.24.0 and 24.24.0 (exit 9), so the flag arm carries the flag on the harness's child argv (a git-ignored one-anchor copy of the harness).
+- **Checked here:** self-test 101 of 101 (Node 22 and 24); 167 of 167 mutants caught (13 of them mutate the workflow's text); workflow gates and doc guards pass; local 100-round Node 24 run: default 1 of 100 hung, flag arm 0 of 100, `UNDERPOWERED` (an earlier build: 7 of 100 against 0 of 100). Adversarial review `wf_54a726ed-115`: 27 findings, 20 confirmed, 6 partly, 0 refuted, 1 unverifiable; folded in or reasoned in `outbox/runner-harness-probe-review-2026-12-31.md`.
+- **Power:** 100 rounds read a removal only if the default arm hangs at least 8 times (0.65 chance at 8.7 percent per run, 0.997 at the logged 17 percent since 2026-12-29 11:08Z).
+- **Dispatched** (run `52891542294`, 2026-12-31 03:08Z, 4 m 37 s, probe landed in `ea5fd5b1`, artifact `fe77e550`): Node v24.24.0, `--concurrent-sparkplug` ON, 4 cores, Intel Xeon Platinum 8573C (the first dispatch ran on an AMD EPYC 9V74). Default arm hung **1 of 100** (round 92, the m3 child `a hit is never recorded`), `--no-concurrent-sparkplug` arm 0 of 100: default REPRODUCED, flag arm UNDERPOWERED (Fisher p = 1.00). Against the logged counts: 8 of 92 p = 0.015, 8 of 46 p = 4.2e-4. It shows the hang happens on a runner in the real harness at a lower rate than the logged later one; it does not show a cause or that the flag removes it.
+- **1,000 rounds (owner: "Yes to all, for all", 2026-12-31):** the workflow now takes `rounds` 3 to 1000 with a 3300 s probe budget and a 75-minute job; the probe refuses an unreadable `--budget-s`; self-test 103 of 103 (Node 22 and 24), 183 of 183 mutants caught, review `wf_a37d4895-9e4` folded in; dispatch and result: session doc sections 16 and 17.
+- **Dispatched** (run `52907576009`, 2026-12-31 05:18Z, probe step 52 m 45 s of the 3,300 s budget, artifact `a765d8e7`, `--check` passes): 1000 of 1000 rounds per arm on an AMD EPYC 7763 VM, Node 24.24.0. Default arm hung **6 of 1,000** (all m3, `a hit is never recorded`; Wilson 0.28 to 1.30 percent), `--no-concurrent-sparkplug` arm **0 of 1,000** (0.00 to 0.38 percent): Fisher p = 0.031 against alpha 0.01, so the flag arm is `UNDERPOWERED` (8 hung runs were needed) and the default is `REPRODUCED`. The fresh-runner rate (0.6 percent) is far below the logged guards rate (8 of 92, 8 of 46; p = 3.7e-6 and 1.9e-8), so this probe does not reproduce the guards rate. "Repo guards" run `52907565474` on `9f833ea4` is green, step 96 included. The budget's margin on this VM was 135 s (1.54 s a harness run against 1.18 s on the first VM); the workflow header now states both.
+- **Waiting on the owner:** whether to put `--no-concurrent-sparkplug` on the real harness's children in `guards.yml` and count hangs over the following runs (0 in 46 against the logged 8 in 46 would give p = 0.0056), or another 1,000 rounds of this probe under a test stated first (session doc section 17, last paragraph). The failing "Repo guards" step 96 (`scripts/probe-live-sources.mjs`) was fixed by the parallel session in `2ba37aaa` before my own fix of it was committed; mine was dropped.
+- **Open:** the other kill-at-limit scripts stay as they are ("Wait for a hang"); the self-tests and harnesses are not wired into `guards.yml`.
+
+## SESSION CLOSE-OUT — 2026-12-31 (owner: "Prioritize non-espn sources but prioritize live above everything if possible. Use gh runner if/when needed.") — what the non-ESPN sources serve during live play
+
+**HEAD:** `f569136` → `fe8ce9d` (the probe) and the commit carrying this entry · **Branch:** main
+
+**Session doc:** outbox/cc-session-2026-12-31-live-source-probe.md
+
+- **Built:** `scripts/probe-live-sources.mjs` and `probe-live-sources.yml` (dispatch only, read-only). No `src/` change, no deploy.
+- **Measured 2026-12-31 02:23Z to 02:26Z, 5 NBA and 15 college games in play** (runs 52885930323, 52886147571): CBBD `/plays/game/{id}` answered `[]` on 6 of 6 reads of games in play and holds plays after the final (one reading: 303 s after the last play); it is metered. cdn.nba.com from a runner: `x` and `y` on every field goal read, latest action 19 s and 37 s old; the relay's `/nba/liveData/*` still 403. World Rugby answers keyless on `api.wr-rims-prod.pulselive.com/rugby/v3` (territory and possession in `/stats`; a position on 0 of 306 timeline events).
+- **Withdrawn:** my 2026-12-26 statement that the relay's CDN route needed two headers. It already sends them and the CDN refuses the Worker (`docs/CC-CMD-2026-10-22-nba-cdn-403-in-season.md`).
+- **Open, the owner's:** how NBA shots reach a page during play (addendum of 2026-12-31 in `docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md`).
+
+## SESSION CLOSE-OUT — 2026-12-30 (owner: "Yes, can we establish any patterns?", then "Yes") — what the 36 runner hangs have in common, and a probe that asks the runner
+
+**HEAD:** `afbe78af` → `bc2b852a` (the probe) and the commit carrying this entry's result · **Branch:** main
+
+**Session doc:** outbox/cc-session-2026-12-29-child-verdict.md
+
+- **Patterns:** every hung child printed its whole verdict and then did not end (27 of 27 dumps). Locally the retired-id mutant m3 hangs on Node 24.24.0 (46 of 3,200) and not on Node 22.24.0 (0 of about 2,300); `--no-concurrent-sparkplug`, `process.exitCode` and one core each remove it. The runner's Node is in no log, so none of this is known to be the runner's hang. Record: `outbox/runner-hang-patterns-2026-12-30.md`.
+- **Built:** `.github/workflows/runner-hang-probe.yml` (dispatch only, `rounds` default 300) runs `scripts/runner-hang-probe.mjs`: prints the runner's Node, V8, cores and kernel, then three arms of m3 (default, `--no-concurrent-sparkplug`, `process.exitCode`), compares them, commits `outbox/runner-hang-probe-latest.json` only if `--check` re-derives it.
+- **Checked here:** self-test 110 of 110 (Node 22 and 24); 119 of 119 mutants caught; local run on Node 24 default 13 of 200 hung, both other arms 0 of 200; Node 22 0 of 200 in all arms. Adversarial review: 39 findings, 32 confirmed, all folded in.
+- **Dispatched** (run `52866938944`, 2026-12-31 00:02Z, 2 m 36 s): the runner is Node v24.24.0, V8 13.6.233.17-node.66, `--concurrent-sparkplug` ON, 4 cores, image `ubuntu26` 20261214.36.1. Default arm hung 0 of 300, both other arms 0 of 300: NOT-REPRODUCED, 95 percent upper bound 1.3 percent; the harness's own rate is 8 of 92 (Fisher p = 7.2e-6). The m3 child on its own did not hang on this VM; why the harness's does is not known. `--check` with the run id passes; artifact `outbox/runner-hang-probe-latest.json`. Section 13 of the session doc.
+- **Waiting on the owner:** a second dispatch that runs the real retired-id harness about 100 times in two arms (section 13, last paragraph).
+- **Open:** the self-test and harness are not wired into `guards.yml`; the other kill-at-limit scripts stay as they are ("Wait for a hang").
 
 ## SESSION CLOSE-OUT — 2026-12-30 (owner, 2026-12-23: "Go with Claudes best recommendations") — the weekly Draw-tab harness leaves the dead-cron baseline
 

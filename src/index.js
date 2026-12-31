@@ -239,6 +239,7 @@ import { enqueueYesterdayRecaps } from './yesterday-recap.js';
 import { recapCandidatesFromArchive } from './yesterday-recap.js';
 import { nbaGameBriefRules } from './game-brief-rules.js';
 import { livePlaysFrom } from './nfl-live-plays.js';
+import { liveShotsFrom } from './nba-live-shots.js';
 import { finalizeBsdCaptures, captureLineups } from './bsd-finalize.js';
 
 // ── relayOperation() — field-relay-nba's analog of jubilant-bassoon's
@@ -20975,6 +20976,34 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
                 'Cache-Control': `public, max-age=${ESPN_SUMMARY_TTL}`, 'X-FIELD-Proxy': 'relay-nfl-live-plays', ...CORS } });
         }
 
+        // GET /nba/live/shots?event={espnGameId}&from={0..9999, default 0} -- every field goal attempt of one NBA game, compact.
+        // WHY: the same door as /nfl/live/plays above. A claude.ai artifact reads the relay through probe_relay_route, which cuts every reply at
+        // 12 KB, and ESPN's NBA summary is 297 to 474 KB (measured 2026-12-31, halftime to final). A shot chart needs every shot, not the newest
+        // few, so each shot is one row of ten values under `fields`, with the shot types and shooters in two small tables: a finished game of
+        // 159 attempts is 6,895 bytes. A feed too long for LIVE_SHOTS_MAX_BYTES is cut from the newest end and says `more`; `from` reads on.
+        // It is play-by-play FACTS (where, when, who, made or missed, for two or three), served on pull only (Rule 47, Rule A): no value
+        // judgement, no field a viewer could read as "watch this". The upstream is the summary /espn-summary already borrows, through relayFetch
+        // at the same TTL (Rule 78). ESPN's x and y are passed through unchanged. Owner's authorization, 2026-12-31: "Yes" to "a new relay
+        // route /nba/live/shots and its allow-list entry". It sits above the /nba/* CDN passthrough at the end of this handler on purpose.
+        // Consumer: the claude.ai artifact "NBA live shot chart" (probe_relay_route on this route).
+        if (pathname === '/nba/live/shots' && request.method === 'GET') {
+            const event = url.searchParams.get('event');
+            if (!event || !/^[0-9]+$/.test(event))
+                return new Response(JSON.stringify({ error: 'event must be a numeric ESPN game id' }),
+                    { status: 400, headers: { 'Content-Type': 'application/json', ...CORS } });
+            const fromRaw = url.searchParams.get('from');
+            if (fromRaw !== null && !/^[0-9]{1,4}$/.test(fromRaw))
+                return new Response(JSON.stringify({ error: 'from must be a whole number from 0 to 9999' }),
+                    { status: 400, headers: { 'Content-Type': 'application/json', ...CORS } });
+            const summaryRes = await relayFetch(
+                `${ESPN_SUMMARY_BASE}/sports/basketball/nba/summary?event=${event}`,
+                ESPN_SUMMARY_HEADERS, ESPN_SUMMARY_TTL, 'espn-summary', ctx);
+            if (!summaryRes.ok) return summaryRes;
+            const body = liveShotsFrom(await summaryRes.json(), event, fromRaw === null ? 0 : Number(fromRaw), Date.now());
+            return new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json',
+                'Cache-Control': `public, max-age=${ESPN_SUMMARY_TTL}`, 'X-FIELD-Proxy': 'relay-nba-live-shots', ...CORS } });
+        }
+
         // ── GET /nfl/projections & GET /nfl/scenarios (pull-only Monte Carlo) ─
         if ((pathname === '/nfl/projections' || pathname === '/nfl/scenarios') && request.method === 'GET') {
             const now = new Date();
@@ -23318,6 +23347,8 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
                         '/v2/games',
                         // 2026-12-22, owner's order ("Push to relay main"): the compact live NFL plays an artifact reads through this tool (12 KB body cut).
                         '/nfl/live/plays',
+                        // 2026-12-31, owner's authorization ("Yes" to the route and its allow-list entry): every shot of one NBA game, compact, for an artifact (12 KB body cut).
+                        '/nba/live/shots',
                         // P0 carry-forward (2026-06-05): first step to diagnose
                         // fetchNBAScoreboard()/_nbaGameIdMap path. NYK@SAS Finals
                         // G2 is the first live exposure tonight.

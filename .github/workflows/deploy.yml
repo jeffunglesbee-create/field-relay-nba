@@ -113,6 +113,14 @@ jobs:
           node scripts/check-nfl-live-plays.mjs
           node scripts/check-nfl-live-plays.mjs --mutate
 
+      - name: The compact live NBA shots reply, its shape and its route
+        if: always()
+        run: |
+          node scripts/check-nba-live-shots.mjs
+          node scripts/check-nba-live-shots.mjs --mutate
+          node scripts/check-nba-live-shots-route.mjs
+          node scripts/check-nba-live-shots-route.mjs --mutate
+
       # Static, pre-deploy, and deliberately BLOCKING (no continue-on-error).
       # The "Soccer league label contract check" further down is a live check
       # against /v2/games -- it verified V2_LEAGUES <-> SOCCER_LEAGUE_LABELS and

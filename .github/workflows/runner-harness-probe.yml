@@ -1,0 +1,133 @@
+name: Runner harness probe
+
+# outbox/cc-session-2026-12-29-child-verdict.md sections 13 and 14. Owner, 2026-12-31: "Yes", to "Should I add a dispatch that runs the real retired-id harness about 100
+# times on a runner, as it is and with `--no-concurrent-sparkplug`?"
+#
+# The first probe (runner-hang-probe.yml, run 52866938944) ran the mutant child 'a hit is never recorded' ALONE, 900 times, on a runner (Node v24.24.0, --concurrent-sparkplug
+# ON, 4 cores): 0 hangs. In the 92 Repo guards and Deploy RELAY Worker runs of 2026-12-28 to 12-30 the same child hung in 8 of 92 runs of
+# scripts/mutate-check-retired-model-ids.mjs. So this job runs that harness, WHOLE (two baselines in parallel, ten mutants, twelve children, its own runChild helper), ROUNDS
+# times in each of two arms, serially, in rotated order:
+#   default                   node scripts/mutate-check-retired-model-ids.mjs, untouched
+#   no-concurrent-sparkplug   the same file with the flag on the argv of the child it starts (ONE inserted string; a copy written next to it for the run and removed)
+# The owner's wording was NODE_OPTIONS=--no-concurrent-sparkplug. Node refuses that ("--no-concurrent-sparkplug is not allowed in NODE_OPTIONS", exit 9, on 24.24.0 and 22.24.0,
+# probed 2026-12-31), so the flag goes where the first probe put it: on the child's own argv.
+#
+# This job pins nothing: same runs-on label as guards.yml and deploy.yml, no step here changes which `node` is called, so the artifact's facts.runner.imageVersion can be compared
+# with the 'Set up job' image of a guards run (all 107 readable jobs of 2026-12-28 to 12-30 ran on ubuntu-26.04 image 20261214.36.1).
+#
+# THE ARTIFACT IS THIS RUN'S OR NONE. The probe writes to the runner's temp directory, a fresh VM holds no earlier file, --check must pass with this run's id, and only then is the file
+# copied into outbox/ and committed. A run that fails (a red self-test, a crash, a failed check) commits nothing and never shows an earlier run's numbers. Exit 0 and 3 of the probe
+# are both honest answers (3: a harness run in an arm was not clean, or the time budget, 3300 s here, stopped the run early); anything else fails.
+#
+# One VM, one moment, the harness alone on the VM and not after the earlier steps of a guards job: the artifact's own COVERAGE line says so. POWER: at 100 rounds a removal can reach
+# p < 0.01 only if the default arm has at least 8 hung runs (p = 0.0068 against 0 of 100; 7 give 0.0140); at a per-run rate of 8.7 percent that happens 65 percent of the time, at 17 percent
+# (8 of 46, the logged rate since 2026-12-29 11:08Z) 99.7 percent. A default arm with NO hung run in 100 has probability 1.1e-4 at 8.7 percent and 8e-9 at 17 percent IF the rate were constant;
+# the logged record (outbox/runner-hang-patterns-2026-12-30.md) does not show it to be: 8 of 92 pools different VMs and two ways of detecting a hang, and all 8 fall in the later 46 steps. The
+# artifact prints this VM's default arm beside both logged counts and lists the rounds in which a hung run fell. Dispatch it again for another VM; the file is overwritten and each run is its own commit.
+#
+# 1000 ROUNDS (owner, 2026-12-31: "Yes to all, for all", to the question of raising the 300-round limit). The probe step of run 52891542294 took 252 s for 100 rounds (one hung run) and its default arm hung 1 of 100
+# (0.2 to 5.4 percent). At 1000 rounds the same threshold (8 hung runs in the default arm, p = 0.0077 against 0 of 1000) is reached with probability 0.78 at 1 percent per run and 0.999 at 2 percent (0.011 and
+# 0.25 at 300 rounds), if the rate is constant, the runs are independent and the flag arm hangs none. A 1000-round run takes 2000 harness runs plus about 13 s per hung run, so the probe gets a 3300 s budget, counted from
+# its start with the preflights included; it stops before a round once the budget is used, with every arm equal, says STOPPED EARLY and exits 3, and the artifact is still checked and committed. How far the budget reaches
+# depends on the VM: run 52891542294 took 1.18 s a harness run (2400 s for 1000 rounds, room for a default-arm rate of about 6 to 7 percent per run); run 52907576009, on another CPU model, took 1.54 s a run and finished
+# 1000 of 1000 rounds in 3165 s with 135 s to spare (room for about 16 hung runs in 1000, about 1.6 percent). A run that uses the budget up stops with the rounds it has, which at the logged 8.7 and 17 percent is the
+# case on either VM, and the removal test is decided long before (8 hung runs are expected within about 100 rounds). The job gets 75 minutes: the budget plus one last round of two harness runs, each up to its 300 s limit plus the 10 s hang time (620 s), is 3920 s, which leaves 580 s
+# of the 4500 s for steps that took 16 s in run 52891542294. The rounds input is refused above 4 digits and outside 3 to 1000.
+
+on:
+  workflow_dispatch:
+    inputs:
+      rounds:
+        description: 'Rounds per arm, 3 to 1000 (2 arms, serial, order rotated each round; about 2.4 s a round plus about 13 s per hung run; the probe step took 252 s for 100 rounds, one of them hung, in run 52891542294; the probe stops early, exit 3, when its 3300 s budget is used)'
+        required: false
+        default: '100'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: runner-harness-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      # The `node` the guards steps call. Printed before anything can fail, so the facts survive a crash of the probe.
+      - name: What the runner has
+        run: |
+          set +e
+          echo "node on PATH: $(command -v node)"
+          which -a node
+          node -p "process.version + ' v8 ' + process.versions.v8 + ' ' + process.execPath"
+          node --v8-options | grep -A1 -- '--concurrent-sparkplug ('
+          NODE_OPTIONS=--no-concurrent-sparkplug node -e 0; echo "NODE_OPTIONS=--no-concurrent-sparkplug: node exit code $? (9 means node refuses the flag there)"
+          echo "nproc: $(nproc)"
+          uname -a
+          cat /sys/fs/cgroup/cpu.max
+          lscpu | grep -E '^(Model name|CPU\(s\)|Thread|Core|Socket)'
+          cat /proc/pressure/cpu
+          echo "ImageOS=$ImageOS ImageVersion=$ImageVersion NODE_OPTIONS=$NODE_OPTIONS"
+          exit 0
+
+      # The instrument first: its parser on the harness's two real outputs, its judge, its driver on doubles, its statistics wiring, and the real harness once in each arm with a
+      # watch on /proc for the flag, on this runner's node. A child that hangs there is reported in this log (a NOTE line) and not failed; it is not in the artifact.
+      - name: The probe can still fail
+        run: node scripts/runner-harness-probe.mjs --self-test
+
+      - name: Probe
+        id: run
+        env:
+          ROUNDS: ${{ inputs.rounds }}
+        run: |
+          case "$ROUNDS" in ''|*[!0-9]*) echo "rounds must be a whole number, got '$ROUNDS'"; exit 1;; esac
+          if [ "${#ROUNDS}" -gt 4 ] || [ "$ROUNDS" -lt 3 ] || [ "$ROUNDS" -gt 1000 ]; then echo "rounds must be 3 to 1000, got $ROUNDS"; exit 1; fi
+          set +e
+          node scripts/runner-harness-probe.mjs --rounds "$ROUNDS" --out "$RUNNER_TEMP/runner-harness-probe.json" --budget-s 3300
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      # Fails when the probe wrote no file (a crash), when the counts do not add up, when the analysis, interval, coverage line or reading are not what the counts give,
+      # and when the file was written by another run.
+      - name: The stored counts re-derive the stored analysis
+        id: check
+        run: node scripts/runner-harness-probe.mjs --check "$RUNNER_TEMP/runner-harness-probe.json" --run-id "$GITHUB_RUN_ID"
+
+      - name: Summary
+        if: always()
+        run: |
+          node -e "
+            const f = process.env.RUNNER_TEMP + '/runner-harness-probe.json';
+            const fs = require('fs');
+            let out;
+            if (!fs.existsSync(f)) out = ['## Runner harness probe', '', 'no artifact: the probe did not run or did not finish on this run (an earlier step failed, see it)'];
+            else {
+              const a = JSON.parse(fs.readFileSync(f, 'utf8'));
+              out = ['## Runner harness probe', '', 'run ' + a.facts.runner.runId + ', started ' + a.started, '', a.facts.node.version + ' (v8 ' + a.facts.node.v8 + ') ' + a.facts.node.execPath + ', ' + a.facts.cpu.nproc + ' cpus', '', ...a.reading.map((l) => '- ' + l), '', a.coverage];
+            }
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, out.join('\n') + '\n');
+            console.log(out.join('\n'));
+          "
+
+      # Only an artifact that passed its own check is placed in outbox/ and committed. A run whose check failed commits nothing: the log holds its counts.
+      - name: Place the artifact
+        if: steps.check.outcome == 'success'
+        run: cp "$RUNNER_TEMP/runner-harness-probe.json" outbox/runner-harness-probe-latest.json
+
+      - name: Commit the artifact
+        if: steps.check.outcome == 'success'
+        run: |
+          PROBE_AUTHOR_NAME="FIELD CI" \
+          PROBE_AUTHOR_EMAIL="claude@field.dev" \
+          PROBE_PATHS='outbox/runner-harness-probe-latest.json' \
+          bash scripts/probe-commit-retry.sh "chore: runner harness probe artifact"
+
+      - name: Result
+        if: always()
+        run: |
+          code="${{ steps.run.outputs.code }}"
+          echo "probe exit code: '$code'  (0 every harness run of every round was clean, 3 an honest partial answer, empty: the probe step did not run or did not finish; an earlier step failed or the probe crashed)"
+          [ "$code" = "0" ] || [ "$code" = "3" ]
