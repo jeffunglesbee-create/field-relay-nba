@@ -71,6 +71,16 @@ if (!CBBD_KEY) {
       if (el) log(`  espn latest play: period=${el.period?.number} clock=${el.clock?.displayValue} score=${el.awayScore}-${el.homeScore} wallclock=${el.wallclock} age=${lagS(el.wallclock)}s`);
     }
   }
+  // How soon after a final does the vendor hold the plays? The scoreboard carries no end time, so this reads the finished games that STARTED latest.
+  const lateFinals = finals.filter((g) => g.startDate).sort((x, y) => Date.parse(y.startDate) - Date.parse(x.startDate)).slice(0, 3);
+  log(`\nlatest-started finals: reading ${lateFinals.length} of ${finals.length}`);
+  for (const g of lateFinals) {
+    const r = await get(`${base}/plays/game/${g.id}`, h, 30000);
+    const plays = Array.isArray(r.json) ? r.json : [];
+    const lastW = plays.length ? plays.reduce((m, p) => Math.max(m, Date.parse(p.wallclock) || 0), 0) : 0;
+    log(`  [FINAL] id=${g.id} started ${g.startDate} (${lagS(g.startDate)}s ago): ${line(r)} plays=${plays.length}${lastW ? ` latest wallclock ${new Date(lastW).toISOString()} (${Math.round((Date.now() - lastW) / 1000)}s ago)` : ''}`);
+  }
+  picks.push(...lateFinals.map((g) => ['FINAL', g]));
   const info1 = await get(`${base}/info`, h);
   const a = numbersOf(info0.json), b = numbersOf(info1.json);
   log(`\n/info after: numbers=${JSON.stringify(b)}; change per field=${JSON.stringify(Object.fromEntries(Object.keys(b).map((k) => [k, b[k] - (a[k] ?? NaN)])))} (this run made ${picks.length} /plays reads, 1 /scoreboard read and 2 /info reads; other callers of the same pool are not excluded)`);
@@ -117,6 +127,26 @@ if (m0) {
     if (d.json && sub === 'stats') log(`  stats sample: ${JSON.stringify(d.json.teamStats?.[0] ?? d.json).slice(0, 500)}`);
   }
 }
+
+// Position coverage across every Six Nations row found on that page, and the whole stats key list for one match.
+let tlAll = 0, tlPos = 0; const tlTypes = {};
+for (const m of six) {
+  const d = await get(`${WR}/match/${m.matchId}/timeline?language=en`);
+  for (const ev of d.json?.timeline || []) { tlAll++; tlTypes[ev.typeLabel ?? ev.type] = (tlTypes[ev.typeLabel ?? ev.type] || 0) + 1; if (ev.position && ev.position.x != null && ev.position.y != null) tlPos++; }
+}
+log(`timeline events with a position: ${tlPos} of ${tlAll}, over ${six.length} Six Nations matches on the first page of ${'7'} (the page count the first read reported); event types: ${JSON.stringify(tlTypes).slice(0, 600)}`);
+if (m0) { const st = await get(`${WR}/match/${m0.matchId}/stats?language=en`); log(`stats keys (${m0.teams?.[0]?.name}): ${Object.keys(st.json?.teamStats?.[0]?.stats || {}).join(',')}`); }
+// Is anything being played now, and how old is its latest timeline event?
+const day = (d) => new Date(Date.now() + d * 86400000).toISOString().slice(0, 10);
+const now = await get(`${WR}/match?startDate=${day(-1)}&endDate=${day(1)}&sort=asc&pageSize=100&sports=mru`);
+const nrows = now.json?.content || [];
+log(`matches ${day(-1)}..${day(1)}: ${line(now)} rows=${nrows.length} of ${now.json?.pageInfo?.numEntries ?? '?'} by status=${count(nrows, (x) => x.status)}`);
+const wl = nrows.find((x) => /^L/.test(String(x.status)));
+if (wl) {
+  const d = await get(`${WR}/match/${wl.matchId}/timeline?language=en`);
+  const tl = d.json?.timeline || []; const le = tl[tl.length - 1];
+  log(`[LIVE] ${wl.teams?.map((t) => t.name).join(' v ')} (${wl.competition}) status=${wl.status} clock=${JSON.stringify(wl.clock)} scores=${JSON.stringify(wl.scores)}: timeline events=${tl.length}${le ? ` latest ${le.typeLabel} at ${le.time?.label}, timestamp age=${le.timestamp?.millis ? Math.round((Date.now() - le.timestamp.millis) / 1000) : '?'}s` : ''}`);
+} else log('no row with a status starting with L in that window: live behaviour not measured');
 
 const ts = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
 writeFileSync(`outbox/probe-live-sources-${ts}.txt`, lines.join('\n') + '\n');
