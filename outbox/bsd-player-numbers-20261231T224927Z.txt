@@ -1,0 +1,309 @@
+bsd-player-numbers 2026-12-31T22:49:27.639Z
+calls made 104 of the declared budget 116; competitions read in both seasons 11 of 11 parsed; names compared by id in 11 of 11; one match a season in each
+HTTP statuses: {"200":103,"404":1}; negative control: HTTP 404, 0 rows
+rate-limit headers: none on any answer
+header names seen (answers carrying each): access-control-allow-headers 104, access-control-allow-methods 104, allow 104, alt-svc 104, cache-control 1, cf-cache-status 104, cf-ray 104, connection 104, content-encoding 104, content-type 104, cross-origin-opener-policy 104, date 104, expires 1, nel 104, referrer-policy 104, report-to 104, server 104, transfer-encoding 104, vary 104, x-cache-status 102, x-content-type-options 104, x-frame-options 104
+
+SUMMARY (one match a season; the plan's number fields with numbers / zero in this match / not recorded)
+  epl         this season 40 rows, 12/1/0 | last season 40 rows, 12/0/1 (380 events held) | ids in both 8 of 20, same name 7 of 7
+  mls         this season 40 rows, 12/1/0 | last season 40 rows, 11/1/1 (540 events held) | ids in both 13 of 20, same name 10 of 10
+  ucl         this season 44 rows, 12/1/0 | last season 41 rows, 12/1/0 (281 events held) | ids in both 12 of 18, same name 12 of 12
+  europa      this season 43 rows, 12/1/0 | last season 46 rows, 12/1/0 (271 events held) | ids in both 8 of 23, same name 5 of 5
+  conference  this season 42 rows, 12/1/0 | last season 42 rows, 13/0/0 (409 events held) | ids in both 13 of 23, same name 13 of 13
+  eflchamp    this season 40 rows, 12/1/0 | last season 40 rows, 12/1/0 (561 events held) | ids in both 8 of 20, same name 8 of 8
+  eflcup      this season 40 rows, 11/1/1 | last season 40 rows, 12/1/0 (93 events held) | ids in both 8 of 20, same name 8 of 8
+  laliga      this season 45 rows, 13/0/0 | last season 39 rows, 12/1/0 (380 events held) | ids in both 8 of 19, same name 7 of 7
+  seriea      this season 43 rows, 12/1/0 | last season 46 rows, 11/2/0 (382 events held) | ids in both 11 of 22, same name 8 of 8
+  bundesliga  this season 40 rows, 12/1/0 | last season 40 rows, 10/3/0 (308 events held) | ids in both 9 of 20, same name 7 of 7
+  ligue1      this season 40 rows, 12/1/0 | last season 40 rows, 12/1/0 (311 events held) | ids in both 8 of 20, same name 5 of 5
+
+epl (league 1)
+  list: 81 finished of 81 rows (count 81), xG {"true":80,"false":1}, stages {"regular-season":81}, seasons {"1058":81}
+  this season: event 209711 2026-12-30 Ipswich Town v Chelsea, season 1058, stage regular-season
+    player rows 40 (home 20, away 20, other 0; played 32), no id 0, keys 83 (83 ever non-null), team stats HTTP 200
+    the plan's 13 number fields: 12 with numbers, 1 zero in this match (red_card), 0 not recorded
+    recorded 7: minutes_played, goals, goal_assist, duel_won, duel_lost, key_pass, expected_assists | recorded_matches_team 6: total_shots, shots_on_target, yellow_card, fouls, total_offside, total_clearance | recorded_differs_from_team 5: expected_goals, total_pass, total_tackle, interception, accurate_pass | all_zero_undetermined 1: red_card
+    home/away where the players do not add up to the team: expected_goals players 0.15/1.51 expected_goals 0.15/2.05; total_pass players 326/619 passes 334/622; total_tackle players 18/12 total_tackles 19/12; interception players 9/8 interceptions 9/9; accurate_pass players 263/564 accurate_passes 266/566
+    duels, team beside players (won; won+lost): home 49 / 39; 84, away 51 / 45; 86
+    name, position or start keys on a player row: accurate_opposition_half_passes, total_opposition_half_passes
+    average positions: 32 entries, 32 with an id (32 of them player rows), 32 with a name, 32 with a position [D,F,G,M]
+    team sheet: confirmed, 40 players (22 starters), 0 with no id, 40 with a position [D,F,G,M]; ids of those who played that are on the sheet: 32 of 32
+  list a year before (2025-11-25 to 2026-02-03): 97 finished of 100 rows (count 123), xG {"true":97}, stages {"regular-season":100}, seasons {"337":100}
+  last season: event 237 2026-01-31 Chelsea v West Ham United, season 337, stage regular-season; events of that season on the provider: 380
+    player rows 40 (home 20, away 20, other 0; played 31), no id 0, keys 83 (72 ever non-null), team stats HTTP 200
+    the plan's 13 number fields: 12 with numbers, 0 zero in this match, 1 not recorded (red_card)
+    recorded 7: minutes_played, goals, goal_assist, duel_won, duel_lost, key_pass, expected_assists | recorded_matches_team 6: total_shots, shots_on_target, expected_goals, interception, yellow_card, fouls | recorded_differs_from_team 4: total_pass, total_tackle, accurate_pass, total_clearance | unknown_zero_but_team_nonzero 2: red_card, total_offside
+    home/away where the players do not add up to the team: total_pass players 700/296 passes 721/300; total_tackle players 14/13 total_tackles 14/15; red_card players 0/0 red_cards 0/1; accurate_pass players 625/202 accurate_passes 644/205; total_offside players 0/0 offsides 0/2; total_clearance players 24/46 clearances 23/47
+    duels, team beside players (won; won+lost): home 47 / 45; 91, away 53 / 46; 91
+    name, position or start keys on a player row: accurate_opposition_half_passes, total_opposition_half_passes
+    average positions: 31 entries, 31 with an id (31 of them player rows), 31 with a name, 31 with a position [D,F,G,M]
+    team sheet: confirmed, 40 players (22 starters), 40 with no id, 40 with a position [D,F,G,M]
+    non-null this season and never last season: best_ball_carry_progression, defensive_value_normalized, dribble_value_normalized, expected_goals_on_target, goalkeeper_value_normalized, goals_prevented, keeper_save_value, pass_value_normalized, shot_value_normalized, total_ball_carries_distance, total_progressive_ball_carries_distance
+  same club (team 13): ids this season 20, last season 20, in both 8; rows with no id 0 and 0
+    names by id: 7 shared ids have a name in both seasons: same 7, same surname 0, different 0
+    names on last season's sheet: 8 of 8 shared ids are on it under this season's name
+
+mls (league 18)
+  list: 28 finished of 28 rows (count 28), xG {"true":28}, stages {"league-phase":20,"western-conference-finals":1,"eastern-conference-finals":1,"western-conference-semifinals":2,"eastern-conference-semifinals":2,"wild-card-round":2}, seasons {"158":28}
+  this season: event 657222 2026-12-19 Vancouver Whitecaps v New England Revolution, season 158, stage league-phase
+    player rows 40 (home 20, away 20, other 0; played 29), no id 0, keys 83 (83 ever non-null), team stats HTTP 200
+    the plan's 13 number fields: 12 with numbers, 1 zero in this match (red_card), 0 not recorded
+    recorded 7: minutes_played, goals, goal_assist, duel_won, duel_lost, key_pass, expected_assists | recorded_matches_team 6: total_shots, shots_on_target, expected_goals, yellow_card, fouls, total_clearance | recorded_differs_from_team 4: total_pass, total_tackle, interception, accurate_pass | all_zero_undetermined 2: red_card, total_offside
+    home/away where the players do not add up to the team: total_pass players 434/537 passes 437/541; total_tackle players 22/14 total_tackles 21/14; interception players 11/12 interceptions 10/12; accurate_pass players 370/464 accurate_passes 372/465
+    duels, team beside players (won; won+lost): home 46 / 36; 79, away 54 / 43; 79
+    name, position or start keys on a player row: accurate_opposition_half_passes, total_opposition_half_passes
+    average positions: 29 entries, 29 with an id (29 of them player rows), 29 with a name, 29 with a position [D,F,G,M]
+    team sheet: confirmed, 40 players (22 starters), 0 with no id, 40 with a position [D,F,G,M]; ids of those who played that are on the sheet: 29 of 29
+  list a year before (2025-11-14 to 2026-01-23): 7 finished of 7 rows (count 7), xG {"true":7}, stages {"regular-season":7}, seasons {"159":7}
+  last season: event 5452 2025-12-06 Inter Miami CF v Vancouver Whitecaps, season 159, stage regular-season; events of that season on the provider: 540
+    player rows 40 (home 20, away 20, other 0; played 29), no id 0, keys 83 (72 ever non-null), team stats HTTP 200
+    the plan's 13 number fields: 11 with numbers, 1 zero in this match (red_card), 1 not recorded (yellow_card)
+    recorded 7: minutes_played, goals, goal_assist, duel_won, duel_lost, key_pass, expected_assists | recorded_matches_team 9: total_shots, shots_on_target, expected_goals, total_pass, total_tackle, interception, accurate_pass, fouls, total_clearance | unknown_zero_but_team_nonzero 2: yellow_card, total_offside | all_zero_undetermined 1: red_card
+    home/away where the players do not add up to the team: yellow_card players 0/0 yellow_cards 4/6; total_offside players 0/0 offsides 3/0
+    duels, team beside players (won; won+lost): home 41 / 43; 104, away 59 / 61; 104
+    name, position or start keys on a player row: accurate_opposition_half_passes, total_opposition_half_passes
+    average positions: 29 entries, 29 with an id (29 of them player rows), 29 with a name, 29 with a position [D,F,G,M]
+    team sheet: confirmed, 40 players (22 starters), 40 with no id, 40 with a position [D,F,G,M]
+    non-null this season and never last season: best_ball_carry_progression, defensive_value_normalized, dribble_value_normalized, expected_goals_on_target, goalkeeper_value_normalized, goals_prevented, keeper_save_value, pass_value_normalized, shot_value_normalized, total_ball_carries_distance, total_progressive_ball_carries_distance
+  same club (team 278): ids this season 20, last season 20, in both 13; rows with no id 0 and 0
+    names by id: 10 shared ids have a name in both seasons: same 10, same surname 0, different 0
+    names on last season's sheet: 13 of 13 shared ids are on it under this season's name
+
+ucl (league 7)
+  list: 36 finished of 36 rows (count 36), xG {"true":36}, stages {"league-phase":36}, seasons {"1112":36}
+  this season: event 601118 2026-12-09 RC Lens v Bodø/Glimt, season 1112, stage league-phase
+    player rows 44 (home 23, away 21, other 0; played 32), no id 0, keys 83 (83 ever non-null), team stats HTTP 200
+    the plan's 13 number fields: 12 with numbers, 1 zero in this match (red_card), 0 not recorded
+    recorded 7: minutes_played, goals, goal_assist, duel_won, duel_lost, key_pass, expected_assists | recorded_matches_team 6: total_shots, shots_on_target, total_tackle, yellow_card, fouls, total_offside | recorded_differs_from_team 5: expected_goals, total_pass, interception, accurate_pass, total_clearance | all_zero_undetermined 1: red_card
+    home/away where the players do not add up to the team: expected_goals players 1.78/0.9 expected_goals 1.95/0.84; total_pass players 475/475 passes 476/476; interception players 12/11 interceptions 11/12; accurate_pass players 393/390 accurate_passes 394/392; total_clearance players 24/23 clearances 24/24
+    duels, team beside players (won; won+lost): home 50 / 55; 106, away 50 / 51; 106
+    name, position or start keys on a player row: accurate_opposition_half_passes, total_opposition_half_passes
+    average positions: 32 entries, 32 with an id (32 of them player rows), 32 with a name, 32 with a position [D,F,G,M]
+    team sheet: confirmed, 44 players (22 starters), 0 with no id, 44 with a position [D,F,G,M]; ids of those who played that are on the sheet: 32 of 32
+  list a year before (2025-11-04 to 2026-01-13): 54 finished of 54 rows (count 54), xG {"true":54}, stages {"league-phase":54}, seasons {"268":54}
+  last season: event 2174 2025-12-10 Borussia Dortmund v Bodø/Glimt, season 268, stage league-phase; events of that season on the provider: 281
+    player rows 41 (home 23, away 18, other 0; played 32), no id 0, keys 83 (72 ever non-null), team stats HTTP 200
+    the plan's 13 number fields: 12 with numbers, 1 zero in this match (red_card), 0 not recorded
+    recorded 7: minutes_played, goals, goal_assist, duel_won, duel_lost, key_pass, expected_assists | recorded_matches_team 7: total_shots, shots_on_target, expected_goals, total_tackle, yellow_card, accurate_pass, fouls | recorded_differs_from_team 3: total_pass, interception, total_clearance | all_zero_undetermined 1: red_card | unknown_zero_but_team_nonzero 1: total_offside
+    home/away where the players do not add up to the team: total_pass players 549/325 passes 546/323; interception players 12/8 interceptions 9/8; total_offside players 0/0 offsides 0/1; total_clearance players 18/38 clearances 22/38
+    duels, team beside players (won; won+lost): home 51 / 48; 97, away 49 / 49; 97
+    name, position or start keys on a player row: accurate_opposition_half_passes, total_opposition_half_passes
+    average positions: 32 entries, 32 with an id (32 of them player rows), 32 with a name, 32 with a position [D,F,G,M]
+    team sheet: confirmed, 41 players (22 starters), 41 with no id, 41 with a position [D,F,G,M]
+    non-null this season and never last season: best_ball_carry_progression, defensive_value_normalized, dribble_value_normalized, expected_goals_on_target, goalkeeper_value_normalized, goals_prevented, keeper_save_value, pass_value_normalized, shot_value_normalized, total_ball_carries_distance, total_progressive_ball_carries_distance
+  same club (team 121): ids this season 21, last season 18, in both 12; rows with no id 0 and 0
+    names by id: 12 shared ids have a name in both seasons: same 10, same surname 2, different 0
+    names on last season's sheet: 8 of 12 shared ids are on it under this season's name (not found: Odin Lurås Bjørtuft, Ole Didrik Blomberg, Jens Petter Hauge, Isak Dybvik Määttä)
+
+europa (league 8)
+  list: 36 finished of 36 rows (count 36), xG {"true":36}, stages {"league-phase":36}, seasons {"1269":36}
+  this season: event 601290 2026-12-10 Red Bull Salzburg v AC Sparta Praha, season 1269, stage league-phase
+    player rows 43 (home 20, away 23, other 0; played 31), no id 0, keys 83 (83 ever non-null), team stats HTTP 200
+    the plan's 13 number fields: 12 with numbers, 1 zero in this match (red_card), 0 not recorded
+    recorded 7: minutes_played, goals, goal_assist, duel_won, duel_lost, key_pass, expected_assists | recorded_matches_team 6: total_shots, shots_on_target, expected_goals, yellow_card, fouls, total_offside | recorded_differs_from_team 5: total_pass, total_tackle, interception, accurate_pass, total_clearance | all_zero_undetermined 1: red_card
+    home/away where the players do not add up to the team: total_pass players 432/503 passes 434/501; total_tackle players 20/16 total_tackles 19/15; interception players 4/14 interceptions 5/11; accurate_pass players 347/426 accurate_passes 349/423; total_clearance players 21/15 clearances 20/18
+    duels, team beside players (won; won+lost): home 48 / 48; 99, away 52 / 51; 99
+    name, position or start keys on a player row: accurate_opposition_half_passes, total_opposition_half_passes
+    average positions: 31 entries, 31 with an id (31 of them player rows), 31 with a name, 31 with a position [D,F,G,M]
+    team sheet: confirmed, 43 players (22 starters), 0 with no id, 43 with a position [D,F,G,M]; ids of those who played that are on the sheet: 31 of 31
+  list a year before (2025-11-05 to 2026-01-14): 54 finished of 54 rows (count 54), xG {"true":54}, stages {"league-phase":54}, seasons {"280":54}
+  last season: event 2320 2025-12-11 SC Freiburg v Red Bull Salzburg, season 280, stage league-phase; events of that season on the provider: 271
+    player rows 46 (home 23, away 23, other 0; played 32), no id 0, keys 83 (72 ever non-null), team stats HTTP 200
+    the plan's 13 number fields: 12 with numbers, 1 zero in this match (goal_assist), 0 not recorded
+    recorded 6: minutes_played, goals, duel_won, duel_lost, key_pass, expected_assists | all_zero_undetermined 1: goal_assist | recorded_matches_team 11: total_shots, shots_on_target, expected_goals, total_pass, total_tackle, interception, yellow_card, red_card, accurate_pass, fouls, total_clearance | unknown_zero_but_team_nonzero 1: total_offside
+    home/away where the players do not add up to the team: total_offside players 0/0 offsides 0/2
+    duels, team beside players (won; won+lost): home 51 / 52; 102, away 49 / 50; 102
+    name, position or start keys on a player row: accurate_opposition_half_passes, total_opposition_half_passes
+    average positions: 32 entries, 32 with an id (32 of them player rows), 32 with a name, 32 with a position [D,F,G,M]
+    team sheet: confirmed, 46 players (22 starters), 46 with no id, 46 with a position [D,F,G,M]
+    non-null this season and never last season: best_ball_carry_progression, defensive_value_normalized, dribble_value_normalized, expected_goals_on_target, goalkeeper_value_normalized, goals_prevented, keeper_save_value, pass_value_normalized, shot_value_normalized, total_ball_carries_distance, total_progressive_ball_carries_distance
+  same club (team 147): ids this season 20, last season 23, in both 8; rows with no id 0 and 0
+    names by id: 5 shared ids have a name in both seasons: same 5, same surname 0, different 0
+    names on last season's sheet: 8 of 8 shared ids are on it under this season's name
+
+conference (league 83)
+  list: 54 finished of 54 rows (count 54), xG {"true":54}, stages {"league-phase":54}, seasons {"1606":54}
+  this season: event 601419 2026-12-17 Universitatea Craiova v FC København, season 1606, stage league-phase
+    player rows 42 (home 21, away 21, other 0; played 31), no id 0, keys 83 (83 ever non-null), team stats HTTP 200
+    the plan's 13 number fields: 12 with numbers, 1 zero in this match (red_card), 0 not recorded
+    recorded 7: minutes_played, goals, goal_assist, duel_won, duel_lost, key_pass, expected_assists | recorded_matches_team 11: total_shots, shots_on_target, expected_goals, total_pass, total_tackle, interception, yellow_card, accurate_pass, fouls, total_offside, total_clearance | all_zero_undetermined 1: red_card
+    duels, team beside players (won; won+lost): home 46 / 45; 97, away 54 / 52; 97
+    name, position or start keys on a player row: accurate_opposition_half_passes, total_opposition_half_passes
+    average positions: 31 entries, 31 with an id (31 of them player rows), 31 with a name, 31 with a position [D,F,G,M]
+    team sheet: confirmed, 42 players (22 starters), 0 with no id, 42 with a position [D,F,G,M]; ids of those who played that are on the sheet: 31 of 31
+  list a year before (2025-11-12 to 2026-01-21): 54 finished of 54 rows (count 54), xG {"true":54}, stages {"league-phase":54}, seasons {"1607":54}
+  last season: event 225618 2025-12-18 AEK Athens v Universitatea Craiova, season 1607, stage league-phase; events of that season on the provider: 409
+    player rows 42 (home 19, away 23, other 0; played 31), no id 0, keys 83 (83 ever non-null), team stats HTTP 200
+    the plan's 13 number fields: 13 with numbers, 0 zero in this match, 0 not recorded
+    recorded 7: minutes_played, goals, goal_assist, duel_won, duel_lost, key_pass, expected_assists | recorded_matches_team 12: total_shots, shots_on_target, expected_goals, total_pass, total_tackle, interception, yellow_card, red_card, accurate_pass, fouls, total_offside, total_clearance
+    duels, team beside players (won; won+lost): home 57 / 55; 96, away 43 / 41; 96
+    name, position or start keys on a player row: accurate_opposition_half_passes, total_opposition_half_passes
+    average positions: 31 entries, 31 with an id (31 of them player rows), 31 with a name, 31 with a position [D,F,G,M]
+    team sheet: confirmed, 42 players (22 starters), 0 with no id, 42 with a position [D,F,G,M]
+    non-null this season and never last season: none
+  same club (team 359): ids this season 21, last season 23, in both 13; rows with no id 0 and 0
+    names by id: 13 shared ids have a name in both seasons: same 13, same surname 0, different 0
+    names on last season's sheet: 13 of 13 shared ids are on it under this season's name
+
+eflchamp (league 12)
+  list: 100 finished of 100 rows (count 108), xG {"true":100}, stages {"regular-season":100}, seasons {"1111":100}
+  this season: event 214257 2026-12-29 Southampton v West Ham United, season 1111, stage regular-season
+    player rows 40 (home 20, away 20, other 0; played 29), no id 0, keys 83 (83 ever non-null), team stats HTTP 200
+    the plan's 13 number fields: 12 with numbers, 1 zero in this match (red_card), 0 not recorded
+    recorded 7: minutes_played, goals, goal_assist, duel_won, duel_lost, key_pass, expected_assists | recorded_matches_team 7: total_shots, shots_on_target, expected_goals, total_tackle, yellow_card, fouls, total_offside | recorded_differs_from_team 4: total_pass, interception, accurate_pass, total_clearance | all_zero_undetermined 1: red_card
+    home/away where the players do not add up to the team: total_pass players 484/524 passes 482/530; interception players 12/12 interceptions 13/11; accurate_pass players 424/455 accurate_passes 423/455; total_clearance players 18/22 clearances 18/21
+    duels, team beside players (won; won+lost): home 49 / 35; 77, away 51 / 42; 77
+    name, position or start keys on a player row: accurate_opposition_half_passes, total_opposition_half_passes
+    average positions: 29 entries, 29 with an id (29 of them player rows), 29 with a name, 29 with a position [D,F,G,M]
+    team sheet: confirmed, 40 players (22 starters), 0 with no id, 40 with a position [D,F,G,M]; ids of those who played that are on the sheet: 29 of 29
+  list a year before (2025-11-24 to 2026-02-02): 97 finished of 100 rows (count 171), xG {"true":97}, stages {"league-phase":100}, seasons {"243":100}
+  last season: event 3727 2026-01-31 Stoke City v Southampton, season 243, stage league-phase; events of that season on the provider: 561
+    player rows 40 (home 20, away 20, other 0; played 30), no id 0, keys 83 (72 ever non-null), team stats HTTP 200
+    the plan's 13 number fields: 12 with numbers, 1 zero in this match (red_card), 0 not recorded
+    recorded 7: minutes_played, goals, goal_assist, duel_won, duel_lost, key_pass, expected_assists | recorded_matches_team 4: total_shots, shots_on_target, yellow_card, fouls | recorded_differs_from_team 6: expected_goals, total_pass, total_tackle, interception, accurate_pass, total_clearance | all_zero_undetermined 1: red_card | unknown_zero_but_team_nonzero 1: total_offside
+    home/away where the players do not add up to the team: expected_goals players 0.89/1.59 expected_goals 0.87/1.9; total_pass players 490/445 passes 489/449; total_tackle players 21/19 total_tackles 22/19; interception players 7/6 interceptions 8/6; accurate_pass players 405/352 accurate_passes 405/353; total_offside players 0/0 offsides 1/3; total_clearance players 18/27 clearances 18/29
+    duels, team beside players (won; won+lost): home 55 / 65; 120, away 45 / 55; 120
+    name, position or start keys on a player row: accurate_opposition_half_passes, total_opposition_half_passes
+    average positions: 30 entries, 30 with an id (30 of them player rows), 30 with a name, 30 with a position [D,F,G,M]
+    team sheet: confirmed, 40 players (22 starters), 40 with no id, 40 with a position [D,F,G,M]
+    non-null this season and never last season: best_ball_carry_progression, defensive_value_normalized, dribble_value_normalized, expected_goals_on_target, goalkeeper_value_normalized, goals_prevented, keeper_save_value, pass_value_normalized, shot_value_normalized, total_ball_carries_distance, total_progressive_ball_carries_distance
+  same club (team 205): ids this season 20, last season 20, in both 8; rows with no id 0 and 0
+    names by id: 8 shared ids have a name in both seasons: same 8, same surname 0, different 0
+    names on last season's sheet: 8 of 8 shared ids are on it under this season's name
+
+eflcup (league 40)
+  list: 4 finished of 4 rows (count 4), xG {"false":4}, stages {"quarterfinals":4}, seasons {"1092":4}
+  this season: event 649360 2026-12-16 Crystal Palace v Sunderland, season 1092, stage quarterfinals
+    player rows 40 (home 20, away 20, other 0; played 32), no id 0, keys 83 (79 ever non-null), team stats HTTP 200
+    the plan's 13 number fields: 11 with numbers, 1 zero in this match (red_card), 1 not recorded (expected_goals)
+    recorded 6: minutes_played, goals, goal_assist, duel_won, duel_lost, key_pass | recorded_matches_team 10: total_shots, shots_on_target, total_pass, total_tackle, interception, yellow_card, accurate_pass, fouls, total_offside, total_clearance | unknown_all_null 2: expected_goals, expected_assists | all_zero_undetermined 1: red_card
+    duels, team beside players (won; won+lost): home 49 / 42; 86, away 51 / 44; 86
+    name, position or start keys on a player row: accurate_opposition_half_passes, total_opposition_half_passes
+    average positions: 32 entries, 32 with an id (32 of them player rows), 32 with a name, 32 with a position [D,F,G,M]
+    team sheet: confirmed, 40 players (22 starters), 0 with no id, 40 with a position [D,F,G,M]; ids of those who played that are on the sheet: 32 of 32
+  list a year before (2025-11-12 to 2026-01-21): 6 finished of 6 rows (count 6), xG {"false":6}, stages {"semifinals":2,"quarterfinals":4}, seasons {"1093":6}
+  last season: event 203247 2025-12-23 Arsenal v Crystal Palace, season 1093, stage quarterfinals; events of that season on the provider: 93
+    player rows 40 (home 20, away 20, other 0; played 31), no id 0, keys 83 (71 ever non-null), team stats HTTP 200
+    the plan's 13 number fields: 12 with numbers, 1 zero in this match (red_card), 0 not recorded
+    recorded 6: minutes_played, goals, goal_assist, duel_won, duel_lost, key_pass | recorded_matches_team 9: total_shots, shots_on_target, total_pass, total_tackle, interception, yellow_card, accurate_pass, fouls, total_clearance | recorded_differs_from_team 1: expected_goals | all_zero_undetermined 1: red_card | unknown_all_null 1: expected_assists | unknown_zero_but_team_nonzero 1: total_offside
+    home/away where the players do not add up to the team: expected_goals players 9.96/7.38 expected_goals 3.82/0.92; total_offside players 0/0 offsides 1/1
+    duels, team beside players (won; won+lost): home 49 / 52; 107, away 51 / 55; 107
+    name, position or start keys on a player row: accurate_opposition_half_passes, total_opposition_half_passes
+    average positions: 31 entries, 31 with an id (31 of them player rows), 31 with a name, 31 with a position [D,F,G,M]
+    team sheet: confirmed, 40 players (22 starters), 0 with no id, 40 with a position [D,F,G,M]
+    non-null this season and never last season: best_ball_carry_progression, defensive_value_normalized, dribble_value_normalized, goalkeeper_value_normalized, keeper_save_value, pass_value_normalized, shot_value_normalized, total_ball_carries_distance, total_progressive_ball_carries_distance
+  same club (team 14): ids this season 20, last season 20, in both 8; rows with no id 0 and 0
+    names by id: 8 shared ids have a name in both seasons: same 8, same surname 0, different 0
+    names on last season's sheet: 8 of 8 shared ids are on it under this season's name
+
+laliga (league 3)
+  list: 53 finished of 53 rows (count 53), xG {"true":53}, stages {"regular-season":53}, seasons {"1307":53}
+  this season: event 215680 2026-12-21 Athletic Club v Real Betis, season 1307, stage regular-season
+    player rows 45 (home 23, away 22, other 0; played 32), no id 0, keys 83 (83 ever non-null), team stats HTTP 200
+    the plan's 13 number fields: 13 with numbers, 0 zero in this match, 0 not recorded
+    recorded 7: minutes_played, goals, goal_assist, duel_won, duel_lost, key_pass, expected_assists | recorded_matches_team 12: total_shots, shots_on_target, expected_goals, total_pass, total_tackle, interception, yellow_card, red_card, accurate_pass, fouls, total_offside, total_clearance
+    duels, team beside players (won; won+lost): home 52 / 57; 109, away 48 / 52; 109
+    name, position or start keys on a player row: accurate_opposition_half_passes, total_opposition_half_passes
+    average positions: 32 entries, 32 with an id (32 of them player rows), 32 with a name, 32 with a position [D,F,G,M]
+    team sheet: confirmed, 45 players (22 starters), 0 with no id, 45 with a position [D,F,G,M]; ids of those who played that are on the sheet: 32 of 32
+  list a year before (2025-11-16 to 2026-01-25): 88 finished of 89 rows (count 89), xG {"true":88}, stages {"regular-season":89}, seasons {"294":89}
+  last season: event 893 2026-01-25 Deportivo Alavés v Real Betis, season 294, stage regular-season; events of that season on the provider: 380
+    player rows 39 (home 20, away 19, other 0; played 31), no id 0, keys 83 (72 ever non-null), team stats HTTP 200
+    the plan's 13 number fields: 12 with numbers, 1 zero in this match (red_card), 0 not recorded
+    recorded 7: minutes_played, goals, goal_assist, duel_won, duel_lost, key_pass, expected_assists | recorded_matches_team 6: total_shots, shots_on_target, expected_goals, yellow_card, accurate_pass, fouls | recorded_differs_from_team 4: total_pass, total_tackle, interception, total_clearance | all_zero_undetermined 1: red_card | unknown_zero_but_team_nonzero 1: total_offside
+    home/away where the players do not add up to the team: total_pass players 364/453 passes 363/452; total_tackle players 30/23 total_tackles 29/25; interception players 2/13 interceptions 3/15; total_offside players 0/0 offsides 5/3; total_clearance players 18/40 clearances 18/39
+    duels, team beside players (won; won+lost): home 49 / 69; 133, away 51 / 64; 133
+    name, position or start keys on a player row: accurate_opposition_half_passes, total_opposition_half_passes
+    average positions: 31 entries, 31 with an id (31 of them player rows), 31 with a name, 31 with a position [D,F,G,M]
+    team sheet: confirmed, 39 players (22 starters), 39 with no id, 39 with a position [D,F,G,M]
+    non-null this season and never last season: best_ball_carry_progression, defensive_value_normalized, dribble_value_normalized, expected_goals_on_target, goalkeeper_value_normalized, goals_prevented, keeper_save_value, pass_value_normalized, shot_value_normalized, total_ball_carries_distance, total_progressive_ball_carries_distance
+  same club (team 56): ids this season 22, last season 19, in both 8; rows with no id 0 and 0
+    names by id: 7 shared ids have a name in both seasons: same 7, same surname 0, different 0
+    names on last season's sheet: 8 of 8 shared ids are on it under this season's name
+
+seriea (league 4)
+  list: 50 finished of 50 rows (count 50), xG {"true":50}, stages {"regular-season":50}, seasons {"1375":50}
+  this season: event 210209 2026-12-20 Atalanta v SSC Napoli, season 1375, stage regular-season
+    player rows 43 (home 23, away 20, other 0; played 32), no id 0, keys 83 (83 ever non-null), team stats HTTP 200
+    the plan's 13 number fields: 12 with numbers, 1 zero in this match (red_card), 0 not recorded
+    recorded 7: minutes_played, goals, goal_assist, duel_won, duel_lost, key_pass, expected_assists | recorded_matches_team 7: total_shots, shots_on_target, expected_goals, interception, yellow_card, fouls, total_offside | recorded_differs_from_team 4: total_pass, total_tackle, accurate_pass, total_clearance | all_zero_undetermined 1: red_card
+    home/away where the players do not add up to the team: total_pass players 574/475 passes 575/480; total_tackle players 16/13 total_tackles 17/13; accurate_pass players 501/396 accurate_passes 502/399; total_clearance players 20/23 clearances 19/23
+    duels, team beside players (won; won+lost): home 55 / 47; 87, away 45 / 40; 87
+    name, position or start keys on a player row: accurate_opposition_half_passes, total_opposition_half_passes
+    average positions: 32 entries, 32 with an id (32 of them player rows), 32 with a name, 32 with a position [D,F,G,M]
+    team sheet: confirmed, 43 players (22 starters), 0 with no id, 43 with a position [D,F,G,M]; ids of those who played that are on the sheet: 32 of 32
+  list a year before (2025-11-15 to 2026-01-24): 94 finished of 100 rows (count 110), xG {"true":94}, stages {"regular-season":100}, seasons {"358":100}
+  last season: event 1279 2026-01-17 SSC Napoli v Sassuolo, season 358, stage regular-season; events of that season on the provider: 382
+    player rows 46 (home 22, away 24, other 0; played 31), no id 0, keys 83 (72 ever non-null), team stats HTTP 200
+    the plan's 13 number fields: 11 with numbers, 2 zero in this match (goal_assist, red_card), 0 not recorded
+    recorded 6: minutes_played, goals, duel_won, duel_lost, key_pass, expected_assists | all_zero_undetermined 2: goal_assist, red_card | recorded_matches_team 7: total_shots, shots_on_target, expected_goals, total_tackle, interception, yellow_card, fouls | recorded_differs_from_team 3: total_pass, accurate_pass, total_clearance | unknown_zero_but_team_nonzero 1: total_offside
+    home/away where the players do not add up to the team: total_pass players 497/435 passes 498/439; accurate_pass players 414/369 accurate_passes 416/369; total_offside players 0/0 offsides 0/2; total_clearance players 23/20 clearances 23/16
+    duels, team beside players (won; won+lost): home 45 / 33; 75, away 55 / 42; 75
+    name, position or start keys on a player row: accurate_opposition_half_passes, total_opposition_half_passes
+    average positions: 31 entries, 31 with an id (31 of them player rows), 31 with a name, 31 with a position [D,F,G,M]
+    team sheet: confirmed, 46 players (22 starters), 46 with no id, 46 with a position [D,F,G,M]
+    non-null this season and never last season: best_ball_carry_progression, defensive_value_normalized, dribble_value_normalized, expected_goals_on_target, goalkeeper_value_normalized, goals_prevented, keeper_save_value, pass_value_normalized, shot_value_normalized, total_ball_carries_distance, total_progressive_ball_carries_distance
+  same club (team 62): ids this season 20, last season 22, in both 11; rows with no id 0 and 0
+    names by id: 8 shared ids have a name in both seasons: same 8, same surname 0, different 0
+    names on last season's sheet: 11 of 11 shared ids are on it under this season's name
+
+bundesliga (league 5)
+  list: 45 finished of 45 rows (count 45), xG {"true":45}, stages {"regular-season":45}, seasons {"1091":45}
+  this season: event 213790 2026-12-20 FC Schalke 04 v Borussia M'gladbach, season 1091, stage regular-season
+    player rows 40 (home 20, away 20, other 0; played 32), no id 0, keys 83 (83 ever non-null), team stats HTTP 200
+    the plan's 13 number fields: 12 with numbers, 1 zero in this match (red_card), 0 not recorded
+    recorded 7: minutes_played, goals, goal_assist, duel_won, duel_lost, key_pass, expected_assists | recorded_matches_team 7: total_shots, shots_on_target, expected_goals, yellow_card, accurate_pass, fouls, total_offside | recorded_differs_from_team 4: total_pass, total_tackle, interception, total_clearance | all_zero_undetermined 1: red_card
+    home/away where the players do not add up to the team: total_pass players 375/482 passes 373/482; total_tackle players 23/16 total_tackles 21/16; interception players 12/15 interceptions 15/15; total_clearance players 32/36 clearances 32/37
+    duels, team beside players (won; won+lost): home 54 / 68; 124, away 46 / 57; 125
+    name, position or start keys on a player row: accurate_opposition_half_passes, total_opposition_half_passes
+    average positions: 31 entries, 31 with an id (31 of them player rows), 31 with a name, 31 with a position [D,F,G,M]
+    team sheet: confirmed, 40 players (22 starters), 0 with no id, 40 with a position [D,F,G,M]; ids of those who played that are on the sheet: 32 of 32
+  list a year before (2025-11-15 to 2026-01-24): 76 finished of 79 rows (count 79), xG {"true":76}, stages {"league-phase":79}, seasons {"228":79}
+  last season: event 1613 2026-01-17 Hamburger SV v Borussia M'gladbach, season 228, stage league-phase; events of that season on the provider: 308
+    player rows 40 (home 20, away 20, other 0; played 31), no id 0, keys 83 (72 ever non-null), team stats HTTP 200
+    the plan's 13 number fields: 10 with numbers, 3 zero in this match (goals, goal_assist, red_card), 0 not recorded
+    recorded 5: minutes_played, duel_won, duel_lost, key_pass, expected_assists | all_zero_undetermined 3: goals, goal_assist, red_card | recorded_matches_team 4: total_shots, shots_on_target, yellow_card, fouls | recorded_differs_from_team 6: expected_goals, total_pass, total_tackle, interception, accurate_pass, total_clearance | unknown_zero_but_team_nonzero 1: total_offside
+    home/away where the players do not add up to the team: expected_goals players 1.03/0.47 expected_goals 1.19/0.47; total_pass players 541/409 passes 538/409; total_tackle players 8/14 total_tackles 7/12; interception players 9/7 interceptions 10/8; accurate_pass players 463/315 accurate_passes 462/316; total_offside players 0/0 offsides 2/0; total_clearance players 22/24 clearances 22/26
+    duels, team beside players (won; won+lost): home 51 / 47; 93, away 49 / 46; 93
+    name, position or start keys on a player row: accurate_opposition_half_passes, total_opposition_half_passes
+    average positions: 31 entries, 31 with an id (31 of them player rows), 31 with a name, 31 with a position [D,F,G,M]
+    team sheet: confirmed, 40 players (22 starters), 40 with no id, 40 with a position [D,F,G,M]
+    non-null this season and never last season: best_ball_carry_progression, defensive_value_normalized, dribble_value_normalized, expected_goals_on_target, goalkeeper_value_normalized, goals_prevented, keeper_save_value, pass_value_normalized, shot_value_normalized, total_ball_carries_distance, total_progressive_ball_carries_distance
+  same club (team 95): ids this season 20, last season 20, in both 9; rows with no id 0 and 0
+    names by id: 7 shared ids have a name in both seasons: same 7, same surname 0, different 0
+    names on last season's sheet: 9 of 9 shared ids are on it under this season's name
+
+ligue1 (league 6)
+  list: 36 finished of 36 rows (count 36), xG {"true":36}, stages {"regular-season":36}, seasons {"1311":36}
+  this season: event 210559 2026-12-13 Olympique Lyonnais v Olympique de Marseille, season 1311, stage regular-season
+    player rows 40 (home 20, away 20, other 0; played 28), no id 0, keys 83 (83 ever non-null), team stats HTTP 200
+    the plan's 13 number fields: 12 with numbers, 1 zero in this match (red_card), 0 not recorded
+    recorded 7: minutes_played, goals, goal_assist, duel_won, duel_lost, key_pass, expected_assists | recorded_matches_team 6: total_shots, shots_on_target, expected_goals, yellow_card, fouls, total_offside | recorded_differs_from_team 5: total_pass, total_tackle, interception, accurate_pass, total_clearance | all_zero_undetermined 1: red_card
+    home/away where the players do not add up to the team: total_pass players 535/365 passes 551/363; total_tackle players 20/14 total_tackles 19/13; interception players 7/10 interceptions 7/12; accurate_pass players 466/299 accurate_passes 479/299; total_clearance players 11/50 clearances 10/51
+    duels, team beside players (won; won+lost): home 56 / 47; 86, away 44 / 39; 86
+    name, position or start keys on a player row: accurate_opposition_half_passes, total_opposition_half_passes
+    average positions: 28 entries, 28 with an id (28 of them player rows), 28 with a name, 28 with a position [D,F,G,M]
+    team sheet: confirmed, 40 players (22 starters), 0 with no id, 40 with a position [D,F,G,M]; ids of those who played that are on the sheet: 28 of 28
+  list a year before (2025-11-08 to 2026-01-17): 58 finished of 58 rows (count 58), xG {"true":58}, stages {"league-phase":58}, seasons {"317":58}
+  last season: event 1920 2026-01-17 Angers v Olympique de Marseille, season 317, stage league-phase; events of that season on the provider: 311
+    player rows 40 (home 20, away 20, other 0; played 32), no id 0, keys 83 (72 ever non-null), team stats HTTP 200
+    the plan's 13 number fields: 12 with numbers, 1 zero in this match (red_card), 0 not recorded
+    recorded 7: minutes_played, goals, goal_assist, duel_won, duel_lost, key_pass, expected_assists | recorded_matches_team 5: total_shots, shots_on_target, yellow_card, fouls, total_clearance | recorded_differs_from_team 5: expected_goals, total_pass, total_tackle, interception, accurate_pass | all_zero_undetermined 1: red_card | unknown_zero_but_team_nonzero 1: total_offside
+    home/away where the players do not add up to the team: expected_goals players 0.94/3.3 expected_goals 0.94/2.84; total_pass players 356/725 passes 356/726; total_tackle players 22/22 total_tackles 20/21; interception players 2/5 interceptions 3/6; accurate_pass players 301/673 accurate_passes 302/672; total_offside players 0/0 offsides 1/1
+    duels, team beside players (won; won+lost): home 47 / 38; 78, away 53 / 40; 78
+    name, position or start keys on a player row: accurate_opposition_half_passes, total_opposition_half_passes
+    average positions: 32 entries, 32 with an id (32 of them player rows), 32 with a name, 32 with a position [D,F,G,M]
+    team sheet: confirmed, 40 players (22 starters), 40 with no id, 40 with a position [D,F,G,M]
+    non-null this season and never last season: best_ball_carry_progression, defensive_value_normalized, dribble_value_normalized, expected_goals_on_target, goalkeeper_value_normalized, goals_prevented, keeper_save_value, pass_value_normalized, shot_value_normalized, total_ball_carries_distance, total_progressive_ball_carries_distance
+  same club (team 98): ids this season 20, last season 20, in both 8; rows with no id 0 and 0
+    names by id: 5 shared ids have a name in both seasons: same 5, same surname 0, different 0
+    names on last season's sheet: 8 of 8 shared ids are on it under this season's name
+
+event row keys (44): attendance,away_coach,away_coach_id,away_score,away_score_ht,away_team,away_team_id,current_minute,event_date,extra_time_score,group_name,has_xg,head_to_head,highlights,home_coach,home_coach_id,home_score,home_score_ht,home_team,home_team_id,id,is_local_derby,is_neutral_ground,league_id,live_websocket,penalty_shootout,period,period_started_at,pitch_condition,previous_leg_event_id,realtime_odds,referee_id,replaced_by,round_label,round_name,round_number,season_id,stage,stage_name,status,travel_distance_km,venue_id,weather,websocket_plus
+league list: 120 rows of 120 in 2 page(s); row keys country,current_season,id,is_active,is_women,name
+  ours on it: 11 of 11: epl=Premier League (England); mls=MLS (USA); ucl=Champions League (Europe); europa=Europa League (Europe); conference=Conference League (Europe); eflchamp=Championship (England); eflcup=Carabao Cup (England); laliga=La Liga (Spain); seriea=Serie A (Italy); bundesliga=Bundesliga (Germany); ligue1=Ligue 1 (France)
+  named friendlies or preseason: 31: International Friendly Games | 79: Club Friendlies
+coverage list: HTTP 200, 7 sports, generated 2026-12-31T22:50:22.657304+00:00; football in_season, events next 7 days 232, next 30 days 1774, last 7 days 235; row keys docs_url,events_last_7d,events_next_30d,events_next_7d,last_event_at,live_now,name,next_event_at,priced_next_7d,sport,status
+player directory: /api/v2/players/<an id of a league-one match>/ answered HTTP 200; keys attributes,attributes_history,availability,contract_until,current_team,current_team_id,date_of_birth,gender,height_cm,id,injury_expected_return,injury_risk,injury_type,jersey_number,market_value_eur,name,national_team,national_team_id,nationality,position,positions_detailed,potential,preferred_foot,rating,short_name,specific_position,strengths,wage_eur_annual,weaknesses,weight_kg; a name key yes, a position key yes
+
+controls held
