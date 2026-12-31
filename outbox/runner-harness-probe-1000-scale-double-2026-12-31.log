@@ -1,0 +1,141 @@
+# Scale test of scripts/runner-harness-probe.mjs, 1000 rounds on a stand-in harness (default arm 'mixed': every 4th run hung; flag arm 'clean'), 2026-12-31, Node v24.24.0. Not a measurement of the real harness: it shows that 1000 rounds finish, the artifact is small and --check re-derives it.
+FACTS {
+ "flags": {
+  "concurrent-sparkplug": {
+   "known": true,
+   "default": "on"
+  }
+ },
+ "node": {
+  "version": "v0"
+ },
+ "runner": {
+  "runId": "4242"
+ }
+}
+preflight default: clean, no child read by its verdict, 33 ms (not counted)
+preflight no-concurrent-sparkplug: clean, no child read by its verdict, 28 ms (not counted)
+round 10: default hung 2, no-concurrent-sparkplug hung 0
+round 20: default hung 5, no-concurrent-sparkplug hung 0
+round 30: default hung 7, no-concurrent-sparkplug hung 0
+round 40: default hung 10, no-concurrent-sparkplug hung 0
+round 50: default hung 12, no-concurrent-sparkplug hung 0
+round 60: default hung 15, no-concurrent-sparkplug hung 0
+round 70: default hung 17, no-concurrent-sparkplug hung 0
+round 80: default hung 20, no-concurrent-sparkplug hung 0
+round 90: default hung 22, no-concurrent-sparkplug hung 0
+round 100: default hung 25, no-concurrent-sparkplug hung 0
+round 110: default hung 27, no-concurrent-sparkplug hung 0
+round 120: default hung 30, no-concurrent-sparkplug hung 0
+round 130: default hung 32, no-concurrent-sparkplug hung 0
+round 140: default hung 35, no-concurrent-sparkplug hung 0
+round 150: default hung 37, no-concurrent-sparkplug hung 0
+round 160: default hung 40, no-concurrent-sparkplug hung 0
+round 170: default hung 42, no-concurrent-sparkplug hung 0
+round 180: default hung 45, no-concurrent-sparkplug hung 0
+round 190: default hung 47, no-concurrent-sparkplug hung 0
+round 200: default hung 50, no-concurrent-sparkplug hung 0
+round 210: default hung 52, no-concurrent-sparkplug hung 0
+round 220: default hung 55, no-concurrent-sparkplug hung 0
+round 230: default hung 57, no-concurrent-sparkplug hung 0
+round 240: default hung 60, no-concurrent-sparkplug hung 0
+round 250: default hung 62, no-concurrent-sparkplug hung 0
+round 260: default hung 65, no-concurrent-sparkplug hung 0
+round 270: default hung 67, no-concurrent-sparkplug hung 0
+round 280: default hung 70, no-concurrent-sparkplug hung 0
+round 290: default hung 72, no-concurrent-sparkplug hung 0
+round 300: default hung 75, no-concurrent-sparkplug hung 0
+round 310: default hung 77, no-concurrent-sparkplug hung 0
+round 320: default hung 80, no-concurrent-sparkplug hung 0
+round 330: default hung 82, no-concurrent-sparkplug hung 0
+round 340: default hung 85, no-concurrent-sparkplug hung 0
+round 350: default hung 87, no-concurrent-sparkplug hung 0
+round 360: default hung 90, no-concurrent-sparkplug hung 0
+round 370: default hung 92, no-concurrent-sparkplug hung 0
+round 380: default hung 95, no-concurrent-sparkplug hung 0
+round 390: default hung 97, no-concurrent-sparkplug hung 0
+round 400: default hung 100, no-concurrent-sparkplug hung 0
+round 410: default hung 102, no-concurrent-sparkplug hung 0
+round 420: default hung 105, no-concurrent-sparkplug hung 0
+round 430: default hung 107, no-concurrent-sparkplug hung 0
+round 440: default hung 110, no-concurrent-sparkplug hung 0
+round 450: default hung 112, no-concurrent-sparkplug hung 0
+round 460: default hung 115, no-concurrent-sparkplug hung 0
+round 470: default hung 117, no-concurrent-sparkplug hung 0
+round 480: default hung 120, no-concurrent-sparkplug hung 0
+round 490: default hung 122, no-concurrent-sparkplug hung 0
+round 500: default hung 125, no-concurrent-sparkplug hung 0
+round 510: default hung 127, no-concurrent-sparkplug hung 0
+round 520: default hung 130, no-concurrent-sparkplug hung 0
+round 530: default hung 132, no-concurrent-sparkplug hung 0
+round 540: default hung 135, no-concurrent-sparkplug hung 0
+round 550: default hung 137, no-concurrent-sparkplug hung 0
+round 560: default hung 140, no-concurrent-sparkplug hung 0
+round 570: default hung 142, no-concurrent-sparkplug hung 0
+round 580: default hung 145, no-concurrent-sparkplug hung 0
+round 590: default hung 147, no-concurrent-sparkplug hung 0
+round 600: default hung 150, no-concurrent-sparkplug hung 0
+round 610: default hung 152, no-concurrent-sparkplug hung 0
+round 620: default hung 155, no-concurrent-sparkplug hung 0
+round 630: default hung 157, no-concurrent-sparkplug hung 0
+round 640: default hung 160, no-concurrent-sparkplug hung 0
+round 650: default hung 162, no-concurrent-sparkplug hung 0
+round 660: default hung 165, no-concurrent-sparkplug hung 0
+round 670: default hung 167, no-concurrent-sparkplug hung 0
+round 680: default hung 170, no-concurrent-sparkplug hung 0
+round 690: default hung 172, no-concurrent-sparkplug hung 0
+round 700: default hung 175, no-concurrent-sparkplug hung 0
+round 710: default hung 177, no-concurrent-sparkplug hung 0
+round 720: default hung 180, no-concurrent-sparkplug hung 0
+round 730: default hung 182, no-concurrent-sparkplug hung 0
+round 740: default hung 185, no-concurrent-sparkplug hung 0
+round 750: default hung 187, no-concurrent-sparkplug hung 0
+round 760: default hung 190, no-concurrent-sparkplug hung 0
+round 770: default hung 192, no-concurrent-sparkplug hung 0
+round 780: default hung 195, no-concurrent-sparkplug hung 0
+round 790: default hung 197, no-concurrent-sparkplug hung 0
+round 800: default hung 200, no-concurrent-sparkplug hung 0
+round 810: default hung 202, no-concurrent-sparkplug hung 0
+round 820: default hung 205, no-concurrent-sparkplug hung 0
+round 830: default hung 207, no-concurrent-sparkplug hung 0
+round 840: default hung 210, no-concurrent-sparkplug hung 0
+round 850: default hung 212, no-concurrent-sparkplug hung 0
+round 860: default hung 215, no-concurrent-sparkplug hung 0
+round 870: default hung 217, no-concurrent-sparkplug hung 0
+round 880: default hung 220, no-concurrent-sparkplug hung 0
+round 890: default hung 222, no-concurrent-sparkplug hung 0
+round 900: default hung 225, no-concurrent-sparkplug hung 0
+round 910: default hung 227, no-concurrent-sparkplug hung 0
+round 920: default hung 230, no-concurrent-sparkplug hung 0
+round 930: default hung 232, no-concurrent-sparkplug hung 0
+round 940: default hung 235, no-concurrent-sparkplug hung 0
+round 950: default hung 237, no-concurrent-sparkplug hung 0
+round 960: default hung 240, no-concurrent-sparkplug hung 0
+round 970: default hung 242, no-concurrent-sparkplug hung 0
+round 980: default hung 245, no-concurrent-sparkplug hung 0
+round 990: default hung 247, no-concurrent-sparkplug hung 0
+round 1000: default hung 250, no-concurrent-sparkplug hung 0
+
+arm                           n  clean  ended  hung  other  children  hung of clean runs (Wilson 95%)                  reading
+default                    1000   1000    750   250      0       250  250 of 1000 = 25.0% (22.4 to 27.8)            REPRODUCED
+no-concurrent-sparkplug    1000   1000   1000     0      0         0  0 of 1000 = 0.0% (0.0 to 0.4)                 REMOVES
+READING default arm (the harness as it is): 250 of 1000 clean harness runs had a child read by its verdict (REPRODUCED)
+READING no-concurrent-sparkplug: 0 of 1000 clean harness runs had a child read by its verdict (REMOVES, Fisher p=1.97e-83 against default)
+READING default: children read by their verdict 250 of 12000, by label: a prefix match counts 250
+READING no-concurrent-sparkplug: children read by their verdict 0 of 12000, by label: none
+READING --concurrent-sparkplug is ON by default on this node
+READING this VM's default arm, 250 of 1000 = 25.0% (22.4 to 27.8), against the logged counts of the harness (other VMs, not one rate, see the header of scripts/runner-harness-probe.mjs): 8 of 92 (Fisher p=1.73e-4) and 8 of 46 since 2026-12-29 11:08Z (Fisher p=2.95e-1), two-sided
+READING default: hung in rounds 3, 7, 11, 15, 19, 23, 27, 31, 35, 39, 43, 47, 51, 55, 59, 63, 67, 71, 75, 79 and 230 more of 1000
+READING key: alpha 0.01, Fisher exact two-sided; REPRODUCED: the default arm had at least one clean harness run with a child read by its verdict; REMOVES: none where default had some, p below alpha
+COVERAGE: 2 of 2 arms ran, 1000 of 1000 rounds each (2000 harness runs, 2000 of them clean, serial, order rotated every round) on ONE runner VM at ONE time; one run is the WHOLE real harness (12 children: 2 baselines in parallel, then the mutants one after the other); hung = a run that was otherwise clean and had at least one child read by its verdict (it printed its verdict and was alive 10000 ms later, the harness's own GRACE_MS); the flag arm is a copy of the harness with the flag on its child's argv, the harness itself and the grandchildren on default V8 flags in both arms; NOT covered: earlier steps of a job (their load and leftovers), the score harness's 165 children, other VMs, other hours, any cause.
+wrote /tmp/claude-0/s/202331821672/scratchpad/h2/scale/scale.json
+probe exit 0 seconds 56 bytes 54901
+rounds 1000 of 1000 | arms default n=1000 hung=250 perRun=1000 ; no-concurrent-sparkplug n=1000 hung=0 perRun=1000
+check exit 0 | COVERAGE: 2 of 2 arms ran, 1000 of 1000 rounds each (2000 harness runs, 2000 of them clean, serial, order rotated every round) on ONE runner VM at ONE time; one run is the WHOLE real harness (12 children: 2 baselines in parallel, then the mutants one after the other); hung = a run that was otherwise clean and had at least one child read by its verdict (it printed its verdict and was alive 10000 ms later, the harness's own GRACE_MS); the flag arm is a copy of the harness with the flag on its child's argv, the harness itself and the grandchildren on default V8 flags in both arms; NOT covered: earlier steps of a job (their load and leftovers), the score harness's 165 children, other VMs, other hours, any cause. | /tmp/claude-0/s/202331821672/scratchpad/h2/scale/scale.json: counts add up and the analysis re-derives (2 arms)
+this VM's default arm, 250 of 1000 = 25.0% (22.4 to 27.8), against the logged counts of the harness (other VMs, not one rate, see the header of scripts/runner-harness-probe.mjs): 8 of 92 (Fisher p=1.7
+default: hung in rounds 3, 7, 11, 15, 19, 23, 27, 31, 35, 39, 43, 47, 51, 55, 59, 63, 67, 71, 75, 79 and 230 more of 1000
+key: alpha 0.01, Fisher exact two-sided; REPRODUCED: the default arm had at least one clean harness run with a child read by its verdict; REMOVES: none where default had some, p below alpha
+
+real	0m55.772s
+user	0m44.210s
+sys	0m13.005s

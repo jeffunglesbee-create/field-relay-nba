@@ -17,19 +17,27 @@ name: Runner harness probe
 #
 # THE ARTIFACT IS THIS RUN'S OR NONE. The probe writes to the runner's temp directory, a fresh VM holds no earlier file, --check must pass with this run's id, and only then is the file
 # copied into outbox/ and committed. A run that fails (a red self-test, a crash, a failed check) commits nothing and never shows an earlier run's numbers. Exit 0 and 3 of the probe
-# are both honest answers (3: a harness run in an arm was not clean, or the 1800 s time budget stopped the run early); anything else fails.
+# are both honest answers (3: a harness run in an arm was not clean, or the time budget, 3300 s here, stopped the run early); anything else fails.
 #
 # One VM, one moment, the harness alone on the VM and not after the earlier steps of a guards job: the artifact's own COVERAGE line says so. POWER: at 100 rounds a removal can reach
 # p < 0.01 only if the default arm has at least 8 hung runs (p = 0.0068 against 0 of 100; 7 give 0.0140); at a per-run rate of 8.7 percent that happens 65 percent of the time, at 17 percent
 # (8 of 46, the logged rate since 2026-12-29 11:08Z) 99.7 percent. A default arm with NO hung run in 100 has probability 1.1e-4 at 8.7 percent and 8e-9 at 17 percent IF the rate were constant;
 # the logged record (outbox/runner-hang-patterns-2026-12-30.md) does not show it to be: 8 of 92 pools different VMs and two ways of detecting a hang, and all 8 fall in the later 46 steps. The
 # artifact prints this VM's default arm beside both logged counts and lists the rounds in which a hung run fell. Dispatch it again for another VM; the file is overwritten and each run is its own commit.
+#
+# 1000 ROUNDS (owner, 2026-12-31: "Yes to all, for all", to the question of raising the 300-round limit). The probe step of run 52891542294 took 252 s for 100 rounds (one hung run) and its default arm hung 1 of 100
+# (0.2 to 5.4 percent). At 1000 rounds the same threshold (8 hung runs in the default arm, p = 0.0077 against 0 of 1000) is reached with probability 0.78 at 1 percent per run and 0.999 at 2 percent (0.011 and
+# 0.25 at 300 rounds), if the rate is constant, the runs are independent and the flag arm hangs none. A 1000-round run takes about 2400 s plus about 13 s per hung run (about 2520 s at 1 percent), so the probe gets
+# a 3300 s budget, counted from its start with the preflights included; it stops before a round once the budget is used, with every arm equal, says STOPPED EARLY and exits 3, and the artifact is still checked and
+# committed. The budget covers 1000 rounds up to a default-arm rate of about 6 to 7 percent per run; at the logged 8.7 percent a run stops at about 910 to 940 rounds and at 17 percent at about 700 to 720 (two estimates of the
+# time per round), where the removal test is decided long before. The job gets 75 minutes: the budget plus one last round of two harness runs, each up to its 300 s limit plus the 10 s hang time (620 s), is 3920 s, which leaves 580 s
+# of the 4500 s for steps that took 16 s in run 52891542294. The rounds input is refused above 4 digits and outside 3 to 1000.
 
 on:
   workflow_dispatch:
     inputs:
       rounds:
-        description: 'Rounds per arm, 3 to 300 (2 arms, serial, order rotated each round; about 1.5 s per harness run plus about 13 s per child read by its verdict)'
+        description: 'Rounds per arm, 3 to 1000 (2 arms, serial, order rotated each round; about 2.4 s a round plus about 13 s per hung run; the probe step took 252 s for 100 rounds, one of them hung, in run 52891542294; the probe stops early, exit 3, when its 3300 s budget is used)'
         required: false
         default: '100'
 
@@ -43,7 +51,7 @@ concurrency:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
 
@@ -75,9 +83,9 @@ jobs:
           ROUNDS: ${{ inputs.rounds }}
         run: |
           case "$ROUNDS" in ''|*[!0-9]*) echo "rounds must be a whole number, got '$ROUNDS'"; exit 1;; esac
-          if [ "$ROUNDS" -lt 3 ] || [ "$ROUNDS" -gt 300 ]; then echo "rounds must be 3 to 300, got $ROUNDS"; exit 1; fi
+          if [ "${#ROUNDS}" -gt 4 ] || [ "$ROUNDS" -lt 3 ] || [ "$ROUNDS" -gt 1000 ]; then echo "rounds must be 3 to 1000, got $ROUNDS"; exit 1; fi
           set +e
-          node scripts/runner-harness-probe.mjs --rounds "$ROUNDS" --out "$RUNNER_TEMP/runner-harness-probe.json"
+          node scripts/runner-harness-probe.mjs --rounds "$ROUNDS" --out "$RUNNER_TEMP/runner-harness-probe.json" --budget-s 3300
           echo "code=$?" >> "$GITHUB_OUTPUT"
           exit 0
 
