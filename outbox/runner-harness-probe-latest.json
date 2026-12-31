@@ -1,0 +1,418 @@
+{
+ "schema": "field.runner-harness-probe.v1",
+ "started": "2026-12-31T03:08:39.799Z",
+ "finished": "2026-12-31T03:12:51.672Z",
+ "settings": {
+  "roundsRequested": 100,
+  "roundsCompleted": 100,
+  "firstPosition": {
+   "default": 50,
+   "no-concurrent-sparkplug": 50
+  },
+  "hangMs": 10000,
+  "limitMs": 300000,
+  "budgetS": 1800,
+  "childGraceMs": 10000
+ },
+ "subject": {
+  "harness": "scripts/mutate-check-retired-model-ids.mjs",
+  "flagArmCopy": "scripts/.runner-harness-probe-flag-arm-3098.mjs",
+  "inserted": "--no-concurrent-sparkplug",
+  "anchor": "runChild(process.execPath, ['--report-on-signal',",
+  "sha256": {
+   "harness": "f7407725c9490b8c1765aa8c2c42aa2edbb241899202cb3af20dd68f36e52500",
+   "flagArmCopy": "b5423c65b0a4b4f90c13a3b2a6694f9316ad75ffd329fb5ef1db7d22e80e2eae",
+   "checkScript": "cee622f6a9e7fe97322e170f195fcba87438f2496b2c51927d9b3200caa02035",
+   "childVerdict": "90eb02d62ecd0492f8e0e5c7155a8bb0c73055e06fae14e63a46a44aeee387a8"
+  }
+ },
+ "facts": {
+  "node": {
+   "version": "v24.24.0",
+   "v8": "13.6.233.17-node.66",
+   "execPath": "/usr/local/bin/node",
+   "onPath": "/usr/local/bin/node",
+   "glibc": "2.43",
+   "nodeOptions": null
+  },
+  "flags": {
+   "concurrent-sparkplug": {
+    "known": true,
+    "default": "on"
+   },
+   "sparkplug": {
+    "known": true,
+    "default": "on"
+   },
+   "jitless": {
+    "known": true,
+    "default": "off"
+   }
+  },
+  "cpu": {
+   "cpusSeen": 4,
+   "availableParallelism": 4,
+   "nproc": "4",
+   "model": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "cgroupCpuMax": "unreadable: ENOENT",
+   "pressure": "some avg10=0.81 avg60=1.33 avg300=0.43 total=1555740\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+  },
+  "os": {
+   "platform": "linux",
+   "arch": "x64",
+   "release": "7.0.0-1024-azure",
+   "uname": "Linux runnervmee2he 7.0.0-1024-azure #25-Ubuntu SMP PREEMPT Wed Dec  2 14:21:04 UTC 2026 x86_64 GNU/Linux",
+   "osRelease": "Ubuntu 26.04.1 LTS",
+   "totalMemMB": 15982,
+   "loadavg": [
+    0.98,
+    0.3,
+    0.1
+   ]
+  },
+  "runner": {
+   "imageOS": "ubuntu26",
+   "imageVersion": "20261214.36.1",
+   "runnerName": "GitHub Actions 1000067129",
+   "runnerOS": "Linux",
+   "runnerArch": "X64",
+   "sha": "6fc478715f3fb084d62565d67d07c35d60bca3a1",
+   "runId": "52891542294"
+  }
+ },
+ "arms": [
+  {
+   "name": "default",
+   "flags": [],
+   "status": "RAN",
+   "n": 100,
+   "verdictRead": 100,
+   "ended": 99,
+   "hung": 1,
+   "streamOpen": 0,
+   "stuck": 0,
+   "unexpected": 0,
+   "errors": 0,
+   "hungWilson95": [
+    0.0017673865655472645,
+    0.0544875247609346
+   ],
+   "children": {
+    "run": 1200,
+    "perRun": 12,
+    "byVerdict": 1,
+    "byLabel": {
+     "a hit is never recorded": 1
+    },
+    "killedAfterMs": {
+     "n": 1,
+     "p50": 13108,
+     "p90": 13108,
+     "max": 13108
+    }
+   },
+   "durationMs": {
+    "n": 100,
+    "p50": 1180,
+    "p90": 1202,
+    "max": 14230
+   },
+   "exitCodes": {
+    "exit 0": 100
+   },
+   "perRun": [
+    "1 0 ended 0 1183",
+    "2 1 ended 0 1135",
+    "3 0 ended 0 1175",
+    "4 1 ended 0 1166",
+    "5 0 ended 0 1162",
+    "6 1 ended 0 1155",
+    "7 0 ended 0 1140",
+    "8 1 ended 0 1214",
+    "9 0 ended 0 1170",
+    "10 1 ended 0 1157",
+    "11 0 ended 0 1164",
+    "12 1 ended 0 1141",
+    "13 0 ended 0 1157",
+    "14 1 ended 0 1179",
+    "15 0 ended 0 1187",
+    "16 1 ended 0 1185",
+    "17 0 ended 0 1183",
+    "18 1 ended 0 1180",
+    "19 0 ended 0 1207",
+    "20 1 ended 0 1167",
+    "21 0 ended 0 1188",
+    "22 1 ended 0 1165",
+    "23 0 ended 0 1191",
+    "24 1 ended 0 1183",
+    "25 0 ended 0 1170",
+    "26 1 ended 0 1201",
+    "27 0 ended 0 1166",
+    "28 1 ended 0 1196",
+    "29 0 ended 0 1202",
+    "30 1 ended 0 1171",
+    "31 0 ended 0 1203",
+    "32 1 ended 0 1172",
+    "33 0 ended 0 1170",
+    "34 1 ended 0 1180",
+    "35 0 ended 0 1163",
+    "36 1 ended 0 1174",
+    "37 0 ended 0 1185",
+    "38 1 ended 0 1194",
+    "39 0 ended 0 1171",
+    "40 1 ended 0 1190",
+    "41 0 ended 0 1185",
+    "42 1 ended 0 1186",
+    "43 0 ended 0 1175",
+    "44 1 ended 0 1168",
+    "45 0 ended 0 1175",
+    "46 1 ended 0 1169",
+    "47 0 ended 0 1190",
+    "48 1 ended 0 1202",
+    "49 0 ended 0 1182",
+    "50 1 ended 0 1177",
+    "51 0 ended 0 1184",
+    "52 1 ended 0 1189",
+    "53 0 ended 0 1195",
+    "54 1 ended 0 1182",
+    "55 0 ended 0 1183",
+    "56 1 ended 0 1177",
+    "57 0 ended 0 1172",
+    "58 1 ended 0 1158",
+    "59 0 ended 0 1172",
+    "60 1 ended 0 1177",
+    "61 0 ended 0 1167",
+    "62 1 ended 0 1185",
+    "63 0 ended 0 1178",
+    "64 1 ended 0 1178",
+    "65 0 ended 0 1175",
+    "66 1 ended 0 1197",
+    "67 0 ended 0 1167",
+    "68 1 ended 0 1191",
+    "69 0 ended 0 1213",
+    "70 1 ended 0 1192",
+    "71 0 ended 0 1174",
+    "72 1 ended 0 1247",
+    "73 0 ended 0 1184",
+    "74 1 ended 0 1186",
+    "75 0 ended 0 1195",
+    "76 1 ended 0 1208",
+    "77 0 ended 0 1187",
+    "78 1 ended 0 1168",
+    "79 0 ended 0 1171",
+    "80 1 ended 0 1181",
+    "81 0 ended 0 1154",
+    "82 1 ended 0 1178",
+    "83 0 ended 0 1176",
+    "84 1 ended 0 1187",
+    "85 0 ended 0 1163",
+    "86 1 ended 0 1184",
+    "87 0 ended 0 1232",
+    "88 1 ended 0 1192",
+    "89 0 ended 0 1169",
+    "90 1 ended 0 1173",
+    "91 0 ended 0 1164",
+    "92 1 hung 1 14230",
+    "93 0 ended 0 1164",
+    "94 1 ended 0 1159",
+    "95 0 ended 0 1192",
+    "96 1 ended 0 1191",
+    "97 0 ended 0 1184",
+    "98 1 ended 0 1207",
+    "99 0 ended 0 1200",
+    "100 1 ended 0 1165"
+   ],
+   "harnessExitHung": 0,
+   "hungSamples": [
+    {
+     "labels": [
+      "a hit is never recorded"
+     ],
+     "killedMs": [
+      13108
+     ],
+     "text": "  HUNG  a hit is never recorded (m3.mjs) after 10098 ms, its verdict printed: the process had not exited\n    wrote 0 bytes to stdout and 582 to stderr\n    stderr starts: \"FAIL the retired id in src/ is named with its file and line: got [] want [\\\"src/a.js:2  claude-sonnet-4-20250514 (retired 2026-06-15)\\\"]\\nFAIL the retired id in workers/ is named: got [] want [\\\"workers/field-deploy/src/index.js:1  claude-sonnet-4-20250514 (retired 2026-06-15)\\\"]\\nFAIL two sites are two h\"\n    thread 51273 MainThread state S waiting in futex_do_wait\n    thread 51276 V8Worker state S waiting in futex_do_wait\n    thread 51279 SignalInspector state S waiting in futex_do_wait\n    no report on signal: the main thread was busy or blocked\n  NOTE  a hit is never recorded (m3.mjs): the self-test printed its verdict (a FAIL line) and did not end; it was killed after 13108 ms and read by that verdict"
+    }
+   ],
+   "unexpectedSamples": [],
+   "preflight": {
+    "how": "ended",
+    "ms": 1209,
+    "k": 0,
+    "labels": []
+   }
+  },
+  {
+   "name": "no-concurrent-sparkplug",
+   "flags": [
+    "--no-concurrent-sparkplug"
+   ],
+   "status": "RAN",
+   "n": 100,
+   "verdictRead": 100,
+   "ended": 100,
+   "hung": 0,
+   "streamOpen": 0,
+   "stuck": 0,
+   "unexpected": 0,
+   "errors": 0,
+   "hungWilson95": [
+    0,
+    0.03699480747600191
+   ],
+   "children": {
+    "run": 1200,
+    "perRun": 12,
+    "byVerdict": 0,
+    "byLabel": {},
+    "killedAfterMs": {
+     "n": 0,
+     "p50": null,
+     "p90": null,
+     "max": null
+    }
+   },
+   "durationMs": {
+    "n": 100,
+    "p50": 1186,
+    "p90": 1202,
+    "max": 1280
+   },
+   "exitCodes": {
+    "exit 0": 100
+   },
+   "perRun": [
+    "1 1 ended 0 1175",
+    "2 0 ended 0 1150",
+    "3 1 ended 0 1152",
+    "4 0 ended 0 1180",
+    "5 1 ended 0 1160",
+    "6 0 ended 0 1163",
+    "7 1 ended 0 1163",
+    "8 0 ended 0 1163",
+    "9 1 ended 0 1195",
+    "10 0 ended 0 1189",
+    "11 1 ended 0 1151",
+    "12 0 ended 0 1155",
+    "13 1 ended 0 1147",
+    "14 0 ended 0 1158",
+    "15 1 ended 0 1210",
+    "16 0 ended 0 1182",
+    "17 1 ended 0 1204",
+    "18 0 ended 0 1212",
+    "19 1 ended 0 1190",
+    "20 0 ended 0 1198",
+    "21 1 ended 0 1192",
+    "22 0 ended 0 1223",
+    "23 1 ended 0 1165",
+    "24 0 ended 0 1197",
+    "25 1 ended 0 1161",
+    "26 0 ended 0 1194",
+    "27 1 ended 0 1188",
+    "28 0 ended 0 1179",
+    "29 1 ended 0 1173",
+    "30 0 ended 0 1186",
+    "31 1 ended 0 1181",
+    "32 0 ended 0 1187",
+    "33 1 ended 0 1168",
+    "34 0 ended 0 1166",
+    "35 1 ended 0 1177",
+    "36 0 ended 0 1200",
+    "37 1 ended 0 1176",
+    "38 0 ended 0 1177",
+    "39 1 ended 0 1189",
+    "40 0 ended 0 1175",
+    "41 1 ended 0 1188",
+    "42 0 ended 0 1189",
+    "43 1 ended 0 1187",
+    "44 0 ended 0 1171",
+    "45 1 ended 0 1189",
+    "46 0 ended 0 1191",
+    "47 1 ended 0 1280",
+    "48 0 ended 0 1188",
+    "49 1 ended 0 1190",
+    "50 0 ended 0 1190",
+    "51 1 ended 0 1191",
+    "52 0 ended 0 1188",
+    "53 1 ended 0 1192",
+    "54 0 ended 0 1190",
+    "55 1 ended 0 1170",
+    "56 0 ended 0 1187",
+    "57 1 ended 0 1175",
+    "58 0 ended 0 1183",
+    "59 1 ended 0 1205",
+    "60 0 ended 0 1184",
+    "61 1 ended 0 1168",
+    "62 0 ended 0 1174",
+    "63 1 ended 0 1187",
+    "64 0 ended 0 1199",
+    "65 1 ended 0 1186",
+    "66 0 ended 0 1187",
+    "67 1 ended 0 1186",
+    "68 0 ended 0 1171",
+    "69 1 ended 0 1217",
+    "70 0 ended 0 1193",
+    "71 1 ended 0 1184",
+    "72 0 ended 0 1182",
+    "73 1 ended 0 1202",
+    "74 0 ended 0 1177",
+    "75 1 ended 0 1198",
+    "76 0 ended 0 1194",
+    "77 1 ended 0 1172",
+    "78 0 ended 0 1160",
+    "79 1 ended 0 1179",
+    "80 0 ended 0 1181",
+    "81 1 ended 0 1178",
+    "82 0 ended 0 1191",
+    "83 1 ended 0 1175",
+    "84 0 ended 0 1155",
+    "85 1 ended 0 1178",
+    "86 0 ended 0 1189",
+    "87 1 ended 0 1174",
+    "88 0 ended 0 1186",
+    "89 1 ended 0 1193",
+    "90 0 ended 0 1181",
+    "91 1 ended 0 1162",
+    "92 0 ended 0 1191",
+    "93 1 ended 0 1159",
+    "94 0 ended 0 1170",
+    "95 1 ended 0 1210",
+    "96 0 ended 0 1163",
+    "97 1 ended 0 1190",
+    "98 0 ended 0 1267",
+    "99 1 ended 0 1168",
+    "100 0 ended 0 1189"
+   ],
+   "harnessExitHung": 0,
+   "hungSamples": [],
+   "unexpectedSamples": [],
+   "preflight": {
+    "how": "ended",
+    "ms": 1197,
+    "k": 0,
+    "labels": []
+   }
+  }
+ ],
+ "analysis": {
+  "default": "REPRODUCED",
+  "arms": {
+   "no-concurrent-sparkplug": "UNDERPOWERED"
+  },
+  "fisherP": {
+   "no-concurrent-sparkplug": 0.9999999999999413
+  },
+  "fisherPAdversarial": {}
+ },
+ "coverage": "COVERAGE: 2 of 2 arms ran, 100 of 100 rounds each (200 harness runs, 200 of them clean, serial, order rotated every round) on ONE runner VM at ONE time; one run is the WHOLE real harness (12 children: 2 baselines in parallel, then the mutants one after the other); hung = a run that was otherwise clean and had at least one child read by its verdict (it printed its verdict and was alive 10000 ms later, the harness's own GRACE_MS); the flag arm is a copy of the harness with the flag on its child's argv, the harness itself and the grandchildren on default V8 flags in both arms; NOT covered: earlier steps of a job (their load and leftovers), the score harness's 165 children, other VMs, other hours, any cause.",
+ "reading": [
+  "default arm (the harness as it is): 1 of 100 clean harness runs had a child read by its verdict (REPRODUCED)",
+  "no-concurrent-sparkplug: 0 of 100 clean harness runs had a child read by its verdict (UNDERPOWERED, Fisher p=1.00e+0 against default)",
+  "default: children read by their verdict 1 of 1200, by label: a hit is never recorded 1",
+  "no-concurrent-sparkplug: children read by their verdict 0 of 1200, by label: none",
+  "--concurrent-sparkplug is ON by default on this node",
+  "this VM's default arm, 1 of 100 = 1.0% (0.2 to 5.4), against the logged counts of the harness (other VMs, not one rate, see the header of scripts/runner-harness-probe.mjs): 8 of 92 (Fisher p=1.50e-2) and 8 of 46 since 2026-12-29 11:08Z (Fisher p=4.21e-4), two-sided",
+  "default: hung in round 92 of 100",
+  "key: alpha 0.01, Fisher exact two-sided; REPRODUCED: the default arm had at least one clean harness run with a child read by its verdict; UNDERPOWERED: p at or above alpha, and even 0 hung runs in the arm would not have reached alpha against the default arm's count"
+ ]
+}
