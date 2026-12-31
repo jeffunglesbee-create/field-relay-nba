@@ -1,0 +1,32 @@
+requested 2026-12-31T12:28:40.834Z
+A. GET /v2/gio/player?sport=EPL&team=Chelsea&playerId=<id>: the 11 starters of the away side ("Chelsea") in outbox/fixture-bsd-epl-209696-2026-12-27.json
+    1629 E. Martínez     HTTP 200 found        matchesRead 14, appearances 11, starts 11, subApps 0, goals 0, bookings 1, dismissals 0; window 2026-09-18 to 2026-12-30 (0.91 s)
+     393 M. Gusto        HTTP 200 found        matchesRead 14, appearances 10, starts 4, subApps 6, goals 0, bookings 1, dismissals 0; window 2026-09-18 to 2026-12-30 (0.60 s)
+     399 J. Acheampong   HTTP 200 found        matchesRead 14, appearances 13, starts 10, subApps 3, goals 0, bookings 1, dismissals 0; window 2026-09-18 to 2026-12-30 (0.50 s)
+     424 M. Lacroix      HTTP 200 found        matchesRead 14, appearances 6, starts 6, subApps 0, goals 0, bookings 1, dismissals 0; window 2026-09-18 to 2026-12-30 (0.37 s)
+     907 P. Chavarría    HTTP 200 found        matchesRead 14, appearances 12, starts 11, subApps 1, goals 0, bookings 2, dismissals 0; window 2026-09-18 to 2026-12-30 (0.40 s)
+     474 J. Henderson    HTTP 200 found        matchesRead 14, appearances 11, starts 8, subApps 3, goals 2, bookings 2, dismissals 0; window 2026-09-18 to 2026-12-30 (0.82 s)
+    1345 M. Caicedo      HTTP 200 found        matchesRead 13, appearances 13, starts 13, subApps 0, goals 3, bookings 4, dismissals 0; window 2026-10-10 to 2026-12-30 (0.38 s)
+     395 C. Palmer       HTTP 200 found        matchesRead 14, appearances 14, starts 13, subApps 1, goals 2, bookings 3, dismissals 1; window 2026-09-18 to 2026-12-30 (0.38 s)
+     511 M. Rogers       HTTP 200 found        matchesRead 14, appearances 14, starts 14, subApps 0, goals 4, bookings 2, dismissals 0; window 2026-09-18 to 2026-12-30 (0.39 s)
+     394 P. Neto         HTTP 200 found        matchesRead 14, appearances 14, starts 13, subApps 1, goals 2, bookings 4, dismissals 0; window 2026-09-18 to 2026-12-30 (0.41 s)
+     390 J. Pedro        HTTP 200 found        matchesRead 14, appearances 5, starts 3, subApps 2, goals 6, bookings 0, dismissals 0; window 2026-09-18 to 2026-12-30 (0.40 s)
+   starters that answered with a status: 11 of 11; "found" with appearances >= 5: 11 of 11
+   asserted starter 395: status "found", schema field.gio.player.v1, appearances 14 >= 5
+   its sentence: C. Palmer has been sent off once in recorded EPL appearances for Chelsea since September. Neither their minutes nor their bookings have shifted much in their last five appearances.
+B. GET /v2/gio/journalism?sport=EPL&date=2026-12-12&event=EPL_2026-12-12_e401878742
+   HTTP 200; game Man City v Chelsea (EPL_2026-12-12_e401878742); actorMemory: 2 note(s); provenance {"archive":"ok","briefs":"ok","r2":"ok"}
+   - C. Palmer (Chelsea; goal; 2026-09-18 to 2026-12-12): C. Palmer has been sent off once in recorded EPL appearances for Chelsea since September. Neither their minutes nor their bookings have shifted much in their last five appearances.
+   - M. Rogers (Chelsea; goal; 2026-09-18 to 2026-12-12): M. Rogers has started most of their recorded EPL appearances for Chelsea since September. Bookings have come less often in their last five appearances.
+C. time from this machine, 5 requests of route B one after another, then 5 of GET /health
+   route B: 0.96, 0.76, 0.71, 0.93, 0.76 s (in order; lowest 0.71, middle 0.76, highest 0.96)
+   /health: 0.14, 0.03, 0.03, 0.05, 0.05 s (middle 0.05)
+   a recap writer waits at most 8 s for this block; highest seen here 0.96 s
+D. answer B through this checkout's formatEditorialPromptPacket and editorialBlockWithinCap (what a recap writer's block goes through)
+   block: 13 lines, 1557 characters; under the cap: yes; heading "Archived player notes:" on line 10
+   in the block : C. Palmer
+   in the block : M. Rogers
+   | - C. Palmer (Chelsea, 2026-09-18 to 2026-12-12): C. Palmer has been sent off once in recorded EPL appearances for Chelsea since September. Neither their minutes nor their bookings have shifted much in their last five appearances.
+   | - M. Rogers (Chelsea, 2026-09-18 to 2026-12-12): M. Rogers has started most of their recorded EPL appearances for Chelsea since September. Bookings have come less often in their last five appearances.
+checked 11 of 11 starters of one club and 1 journalism event
+RESULT PASS: starter 395 is found with 14 appearances; 2 player note(s) on EPL_2026-12-12_e401878742, 2 of 2 in the writer's block under its cap; route B at most 0.96 s

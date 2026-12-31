@@ -7,9 +7,10 @@
 **Session doc:** outbox/cc-session-2026-12-30-player-reader.md
 
 - **Built:** `GET /v2/gio/player` and `actorMemory` on `/v2/gio/journalism`, up to two players of a finished soccer match, counted only from full-time copies and confirmed team sheets. The writer's block leaves notes out before it would pass 540 tokens.
-- **Integration:** field-tonight draws the notes (its four new page rows, local commit). No client calls `/v2/gio/player` itself. STAGED until the deploy of this push is read (condition 3 below).
+- **Integration:** VERIFIED live for the route and for the notes on `/v2/gio/journalism` (condition 3 below). field-tonight can draw the notes (four page rows, its `699799c`, pushed 2026-12-31) and shows none: its page asks the journalism route for seven sports and none is soccer, so that block is STAGED (what blocks it and the probe that verifies it are in the session doc, "Integration"; an owner decision, asked 2026-12-31, not built). No client calls `/v2/gio/player` itself.
 - **Read before the push, 2026-12-31 11:06 UTC:** done condition 1 of `docs/CC-CMD-2026-12-27-bsd-lineups-capture.md` held 48 hours after the lane's deploy (12 of 12 prefixes at 100.0%; 0 of 1,806 matches with `incidents.json` and no `lineups.json`); condition 2 passed again (40 of 40 sampled sheets: 37 exact, the 3 named id gaps). Both outputs are in the session doc.
-- **After the push:** condition 3 (the two reads in the session doc), read once `deploy.yml` has finished.
+- **Deployed:** run `52958621887` success, 11:44Z to 12:30Z (deploy 247 of 247 steps, post-deploy 19 of 19); the contract identity check passed in both repositories.
+- **Condition 3, read 12:28Z after the deploy: PASS.** 11 of 11 Chelsea starters answer `found` with at least 5 appearances (C. Palmer 14); `EPL_2026-12-12_e401878742` carries 2 player notes, both inside the writer's block under its cap; the journalism route took 0.71 to 0.96 s over five requests (`outbox/gio-player-reader-live-probe-2026-12-31.out`; the same script failed before the deploy). The work order's done conditions 1, 2, 3 and 5 are read and met (4 is the cron lane's mutation run, 36 of 36 caught, run again today); its task 4 (retire the runner's schedule) is not started.
 
 ## SESSION CLOSE-OUT — 2026-12-31 (owner: "Yes" to "a new relay route `/nba/live/shots` and its allow-list entry") — the compact NBA shots route, deployed
 
