@@ -13,12 +13,12 @@
  * WHAT IT DOES.
  *   1. Prints the facts (the first probe's gather()): node, V8, the default of --concurrent-sparkplug, cores, kernel, image; and the sha256 of the files it measures.
  *   2. Runs two arms, ROUNDS times each, serially, in rotated order, so that both arms see the same load and each position equally often:
- *        default                   node scripts/mutate-check-retired-model-ids.mjs, untouched
- *        no-concurrent-sparkplug   the same file with ONE insertion: the flag on the argv of the child the harness starts (scripts/.runner-harness-probe-flag-arm-<pid>.mjs, removed when the run ends)
+ *        default                   the harness as guards ran it until 2026-12-31: node scripts/mutate-check-retired-model-ids.mjs with ONE removal, the flag taken out of the argv of the child it starts (a copy, scripts/.runner-harness-probe-default-arm-<pid>.mjs, removed when the run ends)
+ *        no-concurrent-sparkplug   node scripts/mutate-check-retired-model-ids.mjs as committed: the flag is first in the child's argv (owner, 2026-12-31: "Yes to no concurrent sparkplug"; before that commit this arm was the copy and the default arm the file)
  *      THE OWNER'S WORDING WAS `NODE_OPTIONS=--no-concurrent-sparkplug`, AND NODE REFUSES IT: `NODE_OPTIONS=--no-concurrent-sparkplug node -e 0` prints "--no-concurrent-sparkplug is not allowed in NODE_OPTIONS"
  *      and exits 9 on Node 24.24.0 and on 22.24.0 (probed 2026-12-31). The flag therefore goes where the first probe put it, on the child's own argv; the harness process and the two grandchildren the child starts run on
- *      default V8 flags in both arms. The arm is proved to differ only by the flag: the copy is the harness with one anchor replaced (asserted unique and applied), and a self-test row watches /proc for a child started
- *      with the flag in this arm and in no other.
+ *      default V8 flags in both arms. The arm is proved to differ only by the flag: the default copy is the committed harness with one anchor replaced (asserted unique and applied; a harness that lost its flag is an error by name), and a self-test row watches /proc for a child started
+ *      with the flag in the flag arm and in no other.
  *   3. READS each run by what the harness printed, not by the exit alone. The harness reads a child that printed its verdict and did not end by that verdict after 10 s and says so: a line "NOTE: k of n self-test runs
  *      were read by their verdict and not by their exit (labels)", k child lines and k HUNG lines. A harness run is 'hung' when k >= 1 and the run is otherwise clean (exit 0, 10 of 10 mutations caught, 12 of 12 children
  *      counted, every line in a format this probe reads). A run that is not clean for any other reason is 'unexpected', is kept out of both 'ended' and 'hung', and counts against any claim (lost runs, as in the
@@ -30,7 +30,7 @@
  *     self-test. Refuted by: the fixture rows, and any run whose lines disagree (it is 'unexpected' by name). A HUNG line for a child that had EXITED and kept a stream open is not a child read by its verdict:
  *     it is 'unexpected' with its own reason and its account kept (the harness prints it with k not counting it; probed on a copy of the harness, review of 2026-12-31).
  *   - 'a run that is not clean may be read as no hang': it may not. Every reason a run is not clean is recorded on the run and the first three are kept in the artifact.
- *   - 'the flag arm is the same harness': one anchor, applied once; the self-test row removes the inserted text from the copy and requires the original back, byte for byte.
+ *   - 'the arms are the same harness': one anchor, applied once; the self-test row puts the removed text back into the default copy and requires the committed harness back, byte for byte.
  *   - 'the rate on the runner is the rate here': NOT assumed. Locally (outbox/runner-harness-probe-local-node24-2026-12-31.json, this probe, Node 24.24.0, 4 cores) the labels of the children read by their verdict
  *     differ from the runner's 8 of 92, which were all 'a hit is never recorded'. The artifact counts labels and claims no label, and lists the rounds in which a hung run fell, so that a burst can be seen.
  *
@@ -42,7 +42,7 @@
  * of the time; a default arm with NO hung run in 100 has probability 1.1e-4 at 8.7 percent and 8e-9 at 17 percent, IF the rate were constant, which the logged record does not show it to be.
  * At 1000 rounds (the workflow's limit since 2026-12-31) the same threshold, 8 hung runs (p = 0.0077 against 0 of 1000), is reached with probability 0.78 at 1 percent per run and 0.999 at 2 percent (0.011 and 0.25 at 300 rounds), if the rate is constant, the runs are independent and the flag arm hangs none.
  * A process the harness leaves alive after it ends, and one a killed harness starts while it is being listed, are neither killed nor recorded: 51 real harness runs and 14 of 14 real limit kills left none (the review of 2026-12-31), and the
- * race is shown only on a double that starts a process every 3 ms. The flag copy of an interrupted run stays in scripts/ (git-ignored) until the VM is gone.
+ * race is shown only on a double that starts a process every 3 ms. The default copy of an interrupted run stays in scripts/ (git-ignored) until the VM is gone.
  *
  *   node scripts/runner-harness-probe.mjs               the probe (a runner; deletes the old --out, writes it again; exit 0 every run of every round was clean, 3 an honest partial answer)
  *   node scripts/runner-harness-probe.mjs --rounds 100 --hang-ms 10000 --limit-ms 300000 --budget-s 1800 --out FILE
@@ -57,11 +57,13 @@ import { createHash } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
 import { applyOnce, wilson, fisher, armOrder, snapshot, descendants, SPAWNED, headTail, summarise, validity, lost, classifyArms, exitCodeFor, rateText, gather, ALPHA } from './runner-hang-probe.mjs'
 
-export const SCHEMA = 'field.runner-harness-probe.v1'
+/** v1 (until 2026-12-31): the default arm was the harness untouched and the flag arm a copy with the flag inserted. v2: the committed harness carries the flag, so the default arm is a copy with it taken out. --check reads both. */
+export const SCHEMA_V1 = 'field.runner-harness-probe.v1'
+export const SCHEMA = 'field.runner-harness-probe.v2'
 export const HARNESS = 'scripts/mutate-check-retired-model-ids.mjs'
 export const FLAG = '--no-concurrent-sparkplug'
-export const FLAG_COPY = `scripts/.runner-harness-probe-flag-arm-${process.pid}.mjs`
-/** The one place the flag goes: the argv of the child the harness starts (runChild(process.execPath, [...report flags, file, '--self-test'])). */
+export const DEFAULT_COPY = `scripts/.runner-harness-probe-default-arm-${process.pid}.mjs`
+/** The one place the flag goes: the argv of the child the harness starts (runChild(process.execPath, [...report flags, file, '--self-test'])). [without the flag, with it]: the committed harness has the second since 2026-12-31 (owner: "Yes to no concurrent sparkplug"), the default arm's copy is the committed harness with the second turned back into the first. */
 export const ANCHOR_ARGV = ["runChild(process.execPath, ['--report-on-signal',", `runChild(process.execPath, ['${FLAG}', '--report-on-signal',`]
 /** Two baselines run before the mutants. */
 export const BASELINES = 2
@@ -226,29 +228,29 @@ export const summariseHarness = (name, flags, records, extra = {}) => {
 // ------------------------------------------------------------------ the arms' files
 
 export const armDefs = ({ real, copy }) => [
-  { name: 'default', flags: [], argv: [real] },
-  { name: 'no-concurrent-sparkplug', flags: [FLAG], argv: [copy], needs: 'concurrent-sparkplug' },
+  { name: 'default', flags: [], argv: [copy] },
+  { name: 'no-concurrent-sparkplug', flags: [FLAG], argv: [real], needs: 'concurrent-sparkplug' },
 ]
 
 const sha = (t) => createHash('sha256').update(t).digest('hex')
 
-/** The flag copy of the harness: the source with ANCHOR_ARGV applied once. Throws when the anchor is not unique, or the copy equals the source. */
-export const flagCopyOf = (src) => {
-  const copy = applyOnce(src, ANCHOR_ARGV, 'the harness child argv')
-  if (copy === src) throw new Error('the flag copy equals the harness: nothing was applied')
+/** The default arm's copy of the harness: the committed source with the flag taken out of the child's argv (ANCHOR_ARGV applied once, backwards). Throws when the committed harness does not have the flagged argv exactly once, so a harness that lost its flag is an error by name and never two arms without it. */
+export const defaultCopyOf = (src) => {
+  const copy = applyOnce(src, [ANCHOR_ARGV[1], ANCHOR_ARGV[0]], 'the harness child argv, flagged')
+  if (copy === src) throw new Error('the default copy equals the harness: nothing was applied')
   return copy
 }
 
-/** Write the flag copy next to the harness (its imports are relative to scripts/) and return the arms, what to clean up, and what was measured. */
-export const prepareArms = (harness = HARNESS, copyPath = FLAG_COPY) => {
+/** Write the default arm's copy next to the harness (its imports are relative to scripts/) and return the arms, what to clean up, and what was measured. */
+export const prepareArms = (harness = HARNESS, copyPath = DEFAULT_COPY) => {
   const src = readFileSync(harness, 'utf8')
-  const copy = flagCopyOf(src)
+  const copy = defaultCopyOf(src)
   writeFileSync(copyPath, copy)
   const read = (p) => (existsSync(p) ? sha(readFileSync(p, 'utf8')) : null)
   return {
     defs: armDefs({ real: harness, copy: copyPath }),
     cleanup: () => rmSync(copyPath, { force: true }),
-    subject: { harness, flagArmCopy: copyPath, inserted: FLAG, anchor: ANCHOR_ARGV[0], sha256: { harness: sha(src), flagArmCopy: sha(copy), checkScript: read('scripts/check-retired-model-ids.mjs'), childVerdict: read('scripts/child-verdict.mjs') } },
+    subject: { harness, defaultArmCopy: copyPath, removed: FLAG, anchor: ANCHOR_ARGV[1], sha256: { harness: sha(src), defaultArmCopy: sha(copy), checkScript: read('scripts/check-retired-model-ids.mjs'), childVerdict: read('scripts/child-verdict.mjs') } },
   }
 }
 
@@ -259,7 +261,7 @@ export const coverageLine = (art) => {
   const per = ran[0]?.children?.perRun
   return `COVERAGE: ${ran.length} of ${art.arms.length} arms ran, ${art.settings.roundsCompleted} of ${art.settings.roundsRequested} rounds each (${ran.reduce((s, a) => s + a.n, 0)} harness runs, ${ran.reduce((s, a) => s + a.verdictRead, 0)} of them clean, serial, order rotated every round) on ONE runner VM at ONE time; ` +
     `one run is the WHOLE real harness${per ? ` (${per} children: ${BASELINES} baselines in parallel, then the mutants one after the other)` : ''}; hung = a run that was otherwise clean and had at least one child read by its verdict (it printed its verdict and was alive ${art.settings.childGraceMs} ms later, the harness's own GRACE_MS); ` +
-    `the flag arm is a copy of the harness with the flag on its child's argv, the harness itself and the grandchildren on default V8 flags in both arms; NOT covered: earlier steps of a job (their load and leftovers), the score harness's 165 children, other VMs, other hours, any cause.`
+    `${art.schema === SCHEMA_V1 ? "the flag arm is a copy of the harness with the flag on its child's argv" : "the default arm is a copy of the harness with the flag taken out of its child's argv and the flag arm is the harness as committed (the flag first in its child's argv)"}, the harness itself and the grandchildren on default V8 flags in both arms; NOT covered: earlier steps of a job (their load and leftovers), the score harness's 165 children, other VMs, other hours, any cause.`
 }
 
 const labelsText = (a) => {
@@ -287,7 +289,7 @@ export const readingLines = (art) => {
   const a = art.arms, an = art.analysis, lines = [], d = a[0]
   const f = art.facts.flags?.['concurrent-sparkplug']
   const lostText = (x) => (lost(x) > 0 ? `; ${lost(x)} of ${x.n} harness runs were not clean (stuck ${x.stuck}, unexpected ${x.unexpected}, error ${x.errors}, harness did not end ${x.harnessExitHung})` : '')
-  lines.push(`default arm (the harness as it is): ${d.status === 'RAN' ? `${d.hung} of ${d.verdictRead} clean harness runs had a child read by its verdict${lostText(d)}` : d.status} (${an.default})`)
+  lines.push(`default arm (${art.schema === SCHEMA_V1 ? 'the harness as it is' : "the harness with the flag taken out of its child's argv"}): ${d.status === 'RAN' ? `${d.hung} of ${d.verdictRead} clean harness runs had a child read by its verdict${lostText(d)}` : d.status} (${an.default})`)
   for (const x of a.slice(1)) {
     const p = an.fisherP[x.name], pa = an.fisherPAdversarial?.[x.name]
     lines.push(`${x.name}: ${x.status === 'RAN' ? `${x.hung} of ${x.verdictRead} clean harness runs had a child read by its verdict${lostText(x)}` : x.status} (${an.arms[x.name]}${p !== undefined ? `, Fisher p=${p.toExponential(2)} against default` : ''}${pa !== undefined ? `; p=${pa.toExponential(2)} with the runs that were not clean counted against the claim` : ''})`)
@@ -331,7 +333,7 @@ export const probe = async (argv, deps = {}) => {
     const defs = prepared.defs
     const live = [], notRun = [], preflights = {}
     for (const d of defs) {
-      if (d.needs && !facts.flags[d.needs].known) { notRun.push({ name: d.name, flags: d.flags, status: 'NOT-RUN', reason: `--${d.needs} is not listed by node --v8-options on this runner`, n: 0, verdictRead: 0 }); continue }
+      if (d.needs && !facts.flags[d.needs].known) { notRun.push({ name: d.name, flags: d.flags, status: 'NOT-RUN', reason: `--${d.needs} is not listed by node --v8-options on this runner; the committed harness carries it on its children's argv, and Node refuses an option it does not know (exit 9, probed 2026-12-31 with a made-up flag), so that harness cannot start its children on this node`, n: 0, verdictRead: 0 }); continue }
       // The preflight asks that the arm is the harness as described: clean. A run in which a child is read by its verdict is the thing measured, so it passes; the run is kept out of the counts either way.
       const r = await runHarness(d.argv, { hangMs, limitMs })
       const pre = { how: r.how, ms: r.ms, k: r.k, labels: r.labels }
@@ -377,7 +379,14 @@ export const probe = async (argv, deps = {}) => {
 export const checkArtifact = (path, runId) => {
   const art = JSON.parse(readFileSync(path, 'utf8'))
   const bad = []
-  if (art.schema !== SCHEMA) bad.push(`schema is ${art.schema}`)
+  if (art.schema !== SCHEMA && art.schema !== SCHEMA_V1) bad.push(`schema is ${art.schema}`)
+  // a v2 artifact says which flag was taken out of the default arm's copy, where, and what was hashed; a v1 artifact has the arms the other way round and is not asked
+  if (art.schema === SCHEMA) {
+    const s = art.subject ?? {}
+    if (s.removed !== FLAG) bad.push(`subject.removed is ${s.removed}, not ${FLAG}`)
+    if (s.anchor !== ANCHOR_ARGV[1]) bad.push('subject.anchor is not the flagged argv of the harness child')
+    if (!/^[0-9a-f]{64}$/.test(s.sha256?.harness ?? '') || !/^[0-9a-f]{64}$/.test(s.sha256?.defaultArmCopy ?? '') || s.sha256.harness === s.sha256.defaultArmCopy) bad.push('subject.sha256 does not hold two different hashes, the harness and its default copy')
+  }
   for (const a of art.arms) {
     if (a.status !== 'RAN') continue
     // the per-run record is the evidence; every count the analysis uses is compared with what the record gives
@@ -617,7 +626,7 @@ const rows = async (dir) => {
   let cleaned = 0
   const prep = (modes = ['mixed', 'clean']) => () => ({
     defs: [{ name: 'default', flags: [], argv: [fake, modes[0], aux('p-d')] }, { name: 'no-concurrent-sparkplug', flags: [FLAG], argv: [fake, modes[1], aux('p-f')], needs: 'concurrent-sparkplug' }],
-    cleanup: () => { cleaned++ }, subject: { harness: 'double' },
+    cleanup: () => { cleaned++ }, subject: { harness: 'double', defaultArmCopy: 'double-copy', removed: FLAG, anchor: ANCHOR_ARGV[1], sha256: { harness: 'a'.repeat(64), defaultArmCopy: 'b'.repeat(64) } },
   })
   const quiet = async (f) => { const log = console.log; console.log = () => {}; try { return await f() } finally { console.log = log } }
   const args = (n, more = []) => ['--rounds', String(n), '--hang-ms', '300', '--limit-ms', '3000', '--out', out, ...more]
@@ -635,6 +644,7 @@ const rows = async (dir) => {
   check('--check fails when byLabel no longer adds up to byVerdict, when the children run count is changed, when the exit codes stop adding up, each forged alone', (await mutateArt((a) => { a.arms[0].children.byLabel['a prefix match counts']++ })) === 1 && (await mutateArt((a) => { a.arms[0].children.run++ })) === 1 && (await mutateArt((a) => { a.arms[0].exitCodes['exit 0']++ })) === 1)
   check('--check fails when the stored analysis is not what the counts give (REMOVES written over UNDERPOWERED) and when the stored interval is not the Wilson interval, each forged alone', (await mutateArt((a) => { a.analysis.arms['no-concurrent-sparkplug'] = 'REMOVES' })) === 1 && (await mutateArt((a) => { a.arms[0].hungWilson95 = [0, 1] })) === 1)
   check('--check fails when the coverage line or the reading is edited, and when the schema is another', (await mutateArt((a) => { a.coverage += ' ok' }, false)) === 1 && (await mutateArt((a) => { a.reading[0] += ' ok' }, false)) === 1 && (await mutateArt((a) => { a.schema = 'x' }, false)) === 1)
+  check('--check fails when the subject of a v2 artifact is wrong, each forged alone: the flag removed, the anchor, the harness hash gone, the two hashes equal', (await mutateArt((a) => { a.subject.removed = '--other-flag' }, false)) === 1 && (await mutateArt((a) => { a.subject.anchor = 'x' }, false)) === 1 && (await mutateArt((a) => { delete a.subject.sha256.harness }, false)) === 1 && (await mutateArt((a) => { a.subject.sha256.defaultArmCopy = a.subject.sha256.harness }, false)) === 1 && (await mutateArt((a) => { a.subject = undefined }, false)) === 1)
   check('--check fails on each of these taken on its own: an open stream, n against the rounds completed (9 written over 8), a harness that did not end more often than runs were unexpected', (await mutateArt((a) => { a.arms[0].streamOpen = 1 })) === 1 && (await mutateArt((a) => { a.settings.roundsCompleted = 9 })) === 1 && (await mutateArt((a) => { a.arms[0].harnessExitHung = 5 })) === 1)
   check('--check fails when hung runs hold fewer children than runs (a hung entry with k 0: 1 child for 2 hung runs, the entries, byVerdict and byLabel agreeing), and when they hold more than a hung run can (a k of 30: 31 against 2 x 12)', (await mutateArt((a) => { const h = a.arms[0].perRun.map((s, i) => [s.split(' '), i]).filter(([x]) => x[2] === 'hung'); h[0][0][3] = '0'; a.arms[0].perRun[h[0][1]] = h[0][0].join(' '); a.arms[0].children.byVerdict = 1; a.arms[0].children.byLabel = { x: 1 } })) === 1 && (await mutateArt((a) => { const h = a.arms[0].perRun.map((s, i) => [s.split(' '), i]).filter(([x]) => x[2] === 'hung'); h[0][0][3] = '30'; a.arms[0].perRun[h[0][1]] = h[0][0].join(' '); a.arms[0].children.byVerdict = 31; a.arms[0].children.byLabel = { x: 31 } })) === 1)
   const entry = (a, arm, f) => { const i = a.arms[arm].perRun.findIndex(f); const x = a.arms[arm].perRun[i].split(' '); return { i, x, put: () => { a.arms[arm].perRun[i] = x.join(' ') } } }
@@ -660,7 +670,7 @@ const rows = async (dir) => {
   check('--check accepts the honest exit-3 artifact of a PREFLIGHT-FAILED arm (its count checks are for arms that ran), and re-derives its analysis, coverage and reading', pfCheck === 0)
   const nr = await quiet(() => probe(args(4), { gather: () => FACTS_NONE, prepare: prep() })), anr = JSON.parse(readFileSync(out, 'utf8')), nrCheck = await quiet(() => checkArtifact(out))
   check('--check accepts the honest exit-3 artifact of a NOT-RUN arm', nrCheck === 0)
-  check('a V8 that does not list the flag makes the flag arm NOT-RUN, never a run without the flag, and the run exits 3', nr === 3 && anr.arms[1].status === 'NOT-RUN' && /not listed/.test(anr.arms[1].reason) && anr.arms[1].n === 0)
+  check('a V8 that does not list the flag makes the flag arm NOT-RUN, never a run without the flag, and the run exits 3', nr === 3 && anr.arms[1].status === 'NOT-RUN' && /not listed/.test(anr.arms[1].reason) && /the committed harness carries it on its children's argv/.test(anr.arms[1].reason) && /cannot start its children on this node/.test(anr.arms[1].reason) && anr.arms[1].n === 0)
   writeFileSync(out, 'stale')
   let threw = null, cleaned2 = cleaned
   try { await quiet(() => probe(args(4), { gather: () => ({ flags: {} }), prepare: prep() })) } catch (e) { threw = e }
@@ -675,7 +685,7 @@ const rows = async (dir) => {
   const arts = []
   for (const fx of [FACTS_ON, FACTS_OFF, FACTS_NONE, { flags: {} }]) for (const h of [0, 1, 8]) { const a = mk(fx, dflt(h), flag(0)); a.coverage = coverageLine(a); a.reading = readingLines(a); arts.push(a) }
   check('no reading, in any of 12 combinations of flag default and hang count, states a cause or a mechanism', arts.length === 12 && arts.every((a) => !a.reading.some((l) => /mechanism|because|caused|deadlock|is not what hangs/i.test(l))))
-  check('the reading says k of N for each arm, the children and their labels, and the flag default as it is (ON, OFF as a control, not listed, not recorded)', /^default arm \(the harness as it is\): 8 of 100 clean harness runs had a child read by its verdict/.test(arts[2].reading[0]) && arts[2].reading.some((l) => /^default: children read by their verdict 8 of 1200, by label: a hit is never recorded 8$/.test(l)) && arts[2].reading.some((l) => l === '--concurrent-sparkplug is ON by default on this node') && arts[5].reading.some((l) => /is OFF by default on this node: the no-concurrent-sparkplug arm is the same command as default/.test(l)) && arts[8].reading.some((l) => /not listed by this node/.test(l)) && arts[11].reading.some((l) => /was not recorded/.test(l)))
+  check('the reading says k of N for each arm, the children and their labels, and the flag default as it is (ON, OFF as a control, not listed, not recorded)', /^default arm \(the harness with the flag taken out of its child's argv\): 8 of 100 clean harness runs had a child read by its verdict/.test(arts[2].reading[0]) && /^default arm \(the harness as it is\): 8 of 100/.test(readingLines({ ...arts[2], schema: SCHEMA_V1 })[0]) && arts[2].reading.some((l) => /^default: children read by their verdict 8 of 1200, by label: a hit is never recorded 8$/.test(l)) && arts[2].reading.some((l) => l === '--concurrent-sparkplug is ON by default on this node') && arts[5].reading.some((l) => /is OFF by default on this node: the no-concurrent-sparkplug arm is the same command as default/.test(l)) && arts[8].reading.some((l) => /not listed by this node/.test(l)) && arts[11].reading.some((l) => /was not recorded/.test(l)))
   check('a default arm with no hung run prints its upper bound and does not claim a comparison; one that has some does not print it', /lost no child to a hang in 100 clean harness runs on this VM: there is no hang in it for a flag to remove; the 95% upper bound on its per-run rate is 3\.7%/.test(arts[0].reading.join('\n')) && !arts[2].reading.some((l) => /upper bound/.test(l)))
   const ln = mk(FACTS_ON, dflt(5, 10), flag(0))
   check('harness runs that were not clean are counted by kind in the reading for the arm that had them', readingLines({ ...ln, coverage: '' }).some((l) => /10 of 100 harness runs were not clean \(stuck 0, unexpected 10, error 0, harness did not end 0\)/.test(l)))
@@ -696,18 +706,19 @@ const rows = async (dir) => {
   const two = mk(FACTS_ON, summariseHarness('default', [], [...recs(10, 0), rec('hung', { labels: ['b label'] }), rec('hung', { k: 3, labels: ['a label', 'b label', 'b label'] })]), flag(0))
   check('the labels in the reading are ordered by count, then by name: b label 3, a label 1', readingLines(two).some((l) => /by label: b label 3, a label 1$/.test(l)))
   check('the coverage line says the child\'s grace is the harness\'s own: with a probe wait of 3000 ms and a grace of 10000 ms it prints 10000', /was alive 10000 ms later, the harness's own GRACE_MS/.test(coverageLine({ ...mk(FACTS_ON, dflt(1), flag(0)), settings: { ...mk(FACTS_ON, dflt(1), flag(0)).settings, hangMs: 3000, childGraceMs: 10000 } })))
-  check('the coverage line says what ran and what did not: 2 of 2 arms, 100 of 100 rounds, 200 runs, 12 children, the flag on the child only, and NOT covered', /^COVERAGE: 2 of 2 arms ran, 100 of 100 rounds each \(200 harness runs, 200 of them clean/.test(cov) && /\(12 children: 2 baselines in parallel/.test(cov) && /the flag arm is a copy of the harness with the flag on its child's argv/.test(cov) && /NOT covered: earlier steps of a job/.test(cov) && /the score harness's 165 children/.test(cov))
+  check('the coverage line says what ran and what did not: 2 of 2 arms, 100 of 100 rounds, 200 runs, 12 children, the flag on the child only, and NOT covered', /^COVERAGE: 2 of 2 arms ran, 100 of 100 rounds each \(200 harness runs, 200 of them clean/.test(cov) && /\(12 children: 2 baselines in parallel/.test(cov) && /the default arm is a copy of the harness with the flag taken out of its child's argv and the flag arm is the harness as committed/.test(cov) && /the flag arm is a copy of the harness with the flag on its child's argv/.test(coverageLine({ ...arts[2], schema: SCHEMA_V1 })) && /NOT covered: earlier steps of a job/.test(cov) && /the score harness's 165 children/.test(cov))
 
   // the arms' files, on the real harness
   const real = readFileSync(HARNESS, 'utf8')
-  const inserted = `'${FLAG}', `
-  const copy = flagCopyOf(real)
-  check('the real harness has the anchor exactly once, and does not name the flag anywhere', real.split(ANCHOR_ARGV[0]).length === 2 && !real.includes(FLAG))
-  check('the flag copy is the harness with one insertion: take the inserted text out and the original comes back, byte for byte', copy !== real && copy.split(inserted).length === 2 && copy.replace(inserted, '') === real)
-  check('an anchor that is missing, or occurs twice, is an error by name and builds no copy', (() => { let a = '', b = ''; try { flagCopyOf('nothing') } catch (e) { a = e.message } try { flagCopyOf(real + real) } catch (e) { b = e.message } return /found 0 times/.test(a) && /found 2 times/.test(b) })())
+  const flagged = `'${FLAG}', `
+  const copy = defaultCopyOf(real)
+  check('the committed harness has the flagged argv exactly once and the unflagged argv nowhere', real.split(ANCHOR_ARGV[1]).length === 2 && !real.includes(ANCHOR_ARGV[0]) && real.split(flagged).length === 2)
+  check('the default copy is the harness with one removal: put the removed text back and the committed harness comes back, byte for byte, and the copy has the unflagged argv once and the flag in no argv', copy !== real && copy.split(ANCHOR_ARGV[0]).length === 2 && !copy.includes(flagged) && copy.replace(ANCHOR_ARGV[0], () => ANCHOR_ARGV[1]) === real && real.length - copy.length === flagged.length)
+  check('an anchor that is missing, or occurs twice, is an error by name and builds no copy: also a harness that has lost its flag (the copy of a copy)', (() => { let a = '', b = '', c = ''; try { defaultCopyOf('nothing') } catch (e) { a = e.message } try { defaultCopyOf(real + real) } catch (e) { b = e.message } try { defaultCopyOf(copy) } catch (e) { c = e.message } return /found 0 times/.test(a) && /found 2 times/.test(b) && /found 0 times/.test(c) })())
   const cp = join(dir, 'copy-test.mjs')
   const prepared = prepareArms(HARNESS, cp)
-  check('prepareArms writes the copy, names the two arms (default on the real file, the flag on the copy), hashes what was measured, and its cleanup removes the copy', existsSync(cp) && readFileSync(cp, 'utf8') === copy && prepared.defs.length === 2 && prepared.defs[0].name === 'default' && prepared.defs[0].argv[0] === HARNESS && prepared.defs[0].flags.length === 0 && prepared.defs[1].name === 'no-concurrent-sparkplug' && prepared.defs[1].argv[0] === cp && prepared.defs[1].flags[0] === FLAG && prepared.defs[1].needs === 'concurrent-sparkplug' && /^[0-9a-f]{64}$/.test(prepared.subject.sha256.harness) && prepared.subject.sha256.flagArmCopy !== prepared.subject.sha256.harness && /^[0-9a-f]{64}$/.test(prepared.subject.sha256.checkScript) && (prepared.cleanup(), !existsSync(cp)))
+  check('prepareArms writes the copy, names the two arms (default on the copy, the flag on the committed file), hashes what was measured, and its cleanup removes the copy', existsSync(cp) && readFileSync(cp, 'utf8') === copy && prepared.defs.length === 2 && prepared.defs[0].name === 'default' && prepared.defs[0].argv[0] === cp && prepared.defs[0].flags.length === 0 && prepared.defs[1].name === 'no-concurrent-sparkplug' && prepared.defs[1].argv[0] === HARNESS && prepared.defs[1].flags[0] === FLAG && prepared.defs[1].needs === 'concurrent-sparkplug' && /^[0-9a-f]{64}$/.test(prepared.subject.sha256.harness) && prepared.subject.sha256.defaultArmCopy !== prepared.subject.sha256.harness && prepared.subject.sha256.harness === createHash('sha256').update(real).digest('hex') && prepared.subject.sha256.defaultArmCopy === createHash('sha256').update(copy).digest('hex') && prepared.subject.removed === FLAG && /^[0-9a-f]{64}$/.test(prepared.subject.sha256.checkScript) && (prepared.cleanup(), !existsSync(cp)))
+  check('--check still reads a v1 artifact: the committed 1000-round artifact of run 52907576009 passes, with its own run id and with its v1 coverage text', await quiet(() => checkArtifact('outbox/runner-harness-probe-1000-run-52907576009-2026-12-31.json', '52907576009')) === 0)
 
   // the real harness, once in each arm, and which children carried the flag
   // which processes of THIS run (the descendants of the harness this call started) carried the flag and --self-test on their argv: the children, started by the harness from the argv it was given
@@ -725,14 +736,14 @@ const rows = async (dir) => {
     }, 5)
     try { const r = await runHarness(argv, { hangMs: 10000, limitMs: 120000 }); return { r, saw } } finally { clearInterval(t) }
   }
-  const prep2 = prepareArms(HARNESS, FLAG_COPY)
+  const prep2 = prepareArms(HARNESS, DEFAULT_COPY)
   try {
     const wd = await watch(prep2.defs[0].argv), wf = await watch(prep2.defs[1].argv)
     for (const [n, w] of [['default', wd], ['no-concurrent-sparkplug', wf]]) if (w.r.how === 'hung') console.log(`NOTE  the self-test's real harness run in the ${n} arm had ${w.r.k} child(ren) read by their verdict (${w.r.labels.join('; ')}): reported here, not in the artifact`)
-    check('the real harness, as it is: one clean run (ended, or hung with its children counted), 12 children, 10 of 10 caught, and no process in it carried the flag', (wd.r.how === 'ended' || wd.r.how === 'hung') && wd.r.n === 12 && wd.r.code === 0 && wd.saw === false)
-    check('the real harness with the flag copy: one clean run, and a process started with the flag AND --self-test was seen: the flag reached the children', (wf.r.how === 'ended' || wf.r.how === 'hung') && wf.r.n === 12 && wf.r.code === 0 && wf.saw === true)
+    check('the default arm, the harness with the flag taken out: one clean run (ended, or hung with its children counted), 12 children, 10 of 10 caught, and no process in it carried the flag', (wd.r.how === 'ended' || wd.r.how === 'hung') && wd.r.n === 12 && wd.r.code === 0 && wd.saw === false)
+    check('the flag arm, the harness as committed: one clean run, and a process started with the flag AND --self-test was seen: the flag reached the children', (wf.r.how === 'ended' || wf.r.how === 'hung') && wf.r.n === 12 && wf.r.code === 0 && wf.saw === true)
   } finally { prep2.cleanup() }
-  check('after the run the flag copy is gone from scripts/ and the real harness still does not name the flag', !existsSync(FLAG_COPY) && !readFileSync(HARNESS, 'utf8').includes(FLAG))
+  check('after the run the default copy is gone from scripts/ and the committed harness is the file it was: it still has the flagged argv once', !existsSync(DEFAULT_COPY) && readFileSync(HARNESS, 'utf8') === real)
 
   // the workflow, as text: nothing here runs it (the dispatch does), but what the workflow says about when an artifact is committed, how many rounds it takes and what it runs first is read from the file,
   // so that a line removed or loosened is a red row (scripts/mutate-runner-harness-probe.mjs mutates a copy of the workflow and points RUNNER_HARNESS_PROBE_WORKFLOW at it)
@@ -756,7 +767,7 @@ export const selfTest = async () => {
   try { return await rows(dir) } catch (e) { console.log(`FAIL  the self-test threw: ${String(e?.stack ?? e).split('\n').slice(0, 3).join(' | ')}`); return 1 } finally {
     for (const pid of SPAWNED) { for (const k of descendants(pid) ?? []) { try { process.kill(k.pid, 'SIGKILL') } catch (_) {} } try { process.kill(pid, 'SIGKILL') } catch (_) {} } // catch-ok: already gone
     rmSync(dir, { recursive: true, force: true })
-    rmSync(FLAG_COPY, { force: true })
+    rmSync(DEFAULT_COPY, { force: true })
   }
 }
 

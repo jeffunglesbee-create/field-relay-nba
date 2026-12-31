@@ -1,0 +1,202 @@
+# node v22.24.0; node scripts/mutate-runner-harness-probe.mjs --anchors
+anchors only: no self-test is run
+
+APPLIED      the NOTE line is read without waiting for its newline
+APPLIED      k and n of the NOTE line are swapped
+APPLIED      the labels of the NOTE line are not split
+APPLIED      a NOTE line without labels reads as one empty label
+APPLIED      caught and not-caught are swapped in the summary
+APPLIED      the child lines are never read
+APPLIED      the kill time is read from the wrong group
+APPLIED      the HUNG lines are never read
+APPLIED      a HUNG line always says its verdict was printed
+APPLIED      lines in a format that is not read are dropped
+APPLIED      HUNG lines in a format that is not read are dropped
+APPLIED      child lines in a format that is not read are dropped
+APPLIED      ERROR lines are never counted
+APPLIED      mutation lines that are not CAUGHT are never counted
+APPLIED      only NOT CAUGHT is a mutation line that is not CAUGHT
+APPLIED      a FAIL: line is never seen
+APPLIED      a harness that did not end is not a reason
+APPLIED      a signal is not a reason
+APPLIED      an exit code other than 0 is not a reason
+APPLIED      a missing NOTE line is not a reason
+APPLIED      a missing summary line is not a reason
+APPLIED      mutations that were not all caught are not a reason
+APPLIED      the baselines are not counted in the NOTE line
+APPLIED      a NOTE line that counts fewer runs than were made is not a reason
+APPLIED      k against the child lines is not compared
+APPLIED      k against the HUNG lines is not compared
+APPLIED      the labels are not compared
+APPLIED      a HUNG line that printed no verdict is not a reason
+APPLIED      lines in a format that is not read are not a reason
+APPLIED      ERROR lines are not a reason
+APPLIED      mutation lines that are not CAUGHT are not a reason
+APPLIED      a FAIL: line is not a reason
+APPLIED      a clean run with a child read by its verdict is "ended"
+APPLIED      a clean run with no such child is "hung"
+APPLIED      n and k are swapped in the judgement
+APPLIED      the account of a hung child is not capped
+APPLIED      the account of a hung child ends at its first line
+APPLIED      the hang timer fires at once
+APPLIED      a harness that did not end is read as one that closed
+APPLIED      the limit is still counted after the NOTE line
+APPLIED      the limit reads a harness as closed
+APPLIED      a hung or stuck harness is not killed
+APPLIED      the descendants of a hung or stuck harness are not killed
+APPLIED      no thread snapshot is taken
+APPLIED      no descendants are listed
+APPLIED      only a harness past its limit is killed
+APPLIED      the head of the output is not kept
+APPLIED      the exit code of a closed harness is dropped
+APPLIED      the signal of a closed harness is dropped
+APPLIED      the NOTE time is a clock, not a duration
+APPLIED      the exit time is measured from the start
+APPLIED      any output counts as the NOTE line
+APPLIED      a command that cannot be started is a run
+APPLIED      a spawn that throws is not caught
+APPLIED      the started processes are not registered
+APPLIED      the stuck harness has the wrong reason
+APPLIED      children are counted over every run that had a k
+APPLIED      only the first label of a run is counted
+APPLIED      children run are counted over every record
+APPLIED      a signal is not an exit code key
+APPLIED      the harness that did not end is not counted
+APPLIED      the hung samples are not bounded
+APPLIED      the not-clean samples are not bounded
+APPLIED      the first probe's per-child fields stay
+APPLIED      the maximum is the first value
+APPLIED      the baselines are 0
+APPLIED      the flag arm needs another flag
+APPLIED      the flag arm runs the default copy
+APPLIED      the default arm runs the committed harness
+APPLIED      the default copy is not written
+APPLIED      the cleanup does not remove the copy
+APPLIED      the copy is hashed as the harness
+APPLIED      the default copy is taken the old way round
+APPLIED      the default copy keeps the flag
+APPLIED      the anchor puts the flag after the report flag
+APPLIED      --check reads only the newest schema
+APPLIED      the newest schema is written as the old one
+APPLIED      the coverage of the new schema says what the old one said
+APPLIED      the reading of the new schema says what the old one said
+APPLIED      the coverage takes the rounds from the request
+APPLIED      the coverage forgets what is not covered
+APPLIED      the reading prints the lower bound as the upper
+APPLIED      the reading leaves out the children
+APPLIED      the labels are ordered by fewest first
+APPLIED      the runs that were not clean are not counted in the reading
+APPLIED      ON and OFF are swapped in the reading
+APPLIED      a run stopped early does not say so
+APPLIED      the rounds are not validated
+APPLIED      the hang time is not checked against the limit
+APPLIED      an old artifact is kept
+APPLIED      the arms are not cleaned up after a failure
+APPLIED      an arm whose preflight is not clean runs
+APPLIED      the arm order does not rotate
+APPLIED      the time budget is never checked
+APPLIED      the time budget is counted from zero
+APPLIED      the exit code is always 0
+APPLIED      the rounds completed are never counted
+APPLIED      the first position is never counted
+APPLIED      a flag the V8 does not list is run anyway
+APPLIED      the coverage line is not stored
+APPLIED      the reading is not stored
+APPLIED      the schema is not checked
+APPLIED      the subject of a v2 artifact is not checked
+APPLIED      the flag the default copy removed is not checked
+APPLIED      the anchor of the subject is not checked
+APPLIED      the hashes of the subject need not be hashes
+APPLIED      the two hashes of the subject may be equal
+APPLIED      the NOT-RUN reason does not say the committed harness cannot start
+APPLIED      an open stream is not a defect
+APPLIED      n against the rounds completed is not checked
+APPLIED      the stored interval is not checked
+APPLIED      byVerdict against byLabel is not checked
+APPLIED      fewer children than hung runs is not a defect
+APPLIED      the children run count is not checked
+APPLIED      more children than a hung run holds is not a defect
+APPLIED      the exit codes are not added up
+APPLIED      a harness that did not end more often than runs were unexpected is not a defect
+APPLIED      the stored analysis is not re-derived
+APPLIED      the stored coverage is not re-derived
+APPLIED      the stored reading is not re-derived
+APPLIED      the run id is not checked
+APPLIED      a defect still exits 0
+APPLIED      a HUNG line for an exited child is read as a live one
+APPLIED      every HUNG line is read as an exited child
+APPLIED      a HUNG line for an exited child is not a reason
+APPLIED      exit-open HUNG lines are still counted against k
+APPLIED      the harness account is kept only for clean hung runs
+APPLIED      the account of an unexpected run is not kept in its sample
+APPLIED      the children per run come from the first record
+APPLIED      the position is not recorded per run
+APPLIED      the k is not recorded per run
+APPLIED      the round of a per-run entry is always 1
+APPLIED      the position is not given to the records
+APPLIED      the logged count of the harness is 9 of 92
+APPLIED      the later logged count is 8 of 45
+APPLIED      the logged line compares with the later count twice
+APPLIED      the logged line is not printed
+APPLIED      the hung rounds are not listed
+APPLIED      the hung rounds are not capped
+APPLIED      the key line leaves out alpha
+APPLIED      the key forgets the labels of the arms
+APPLIED      the NOT-REPRODUCED line says no comparison is possible
+APPLIED      the other-way-round clause is dropped
+APPLIED      the coverage line gives the probe's wait as the child's grace
+APPLIED      the child grace is not stored
+APPLIED      the child grace is 0
+APPLIED      the budget is not stored
+APPLIED      the hang time is not stored
+APPLIED      the limit is not stored
+APPLIED      the subject is not stored
+APPLIED      a preflight run that is hung fails the arm
+APPLIED      arms that did not run are counted by --check
+APPLIED      the k of the per-run entries are not added up
+APPLIED      the rounds of the per-run entries are not checked
+APPLIED      firstPosition is not compared with the per-run entries
+APPLIED      the positions of a round are not checked
+APPLIED      the workflow places a failed check's artifact
+APPLIED      the workflow commits a failed check's artifact
+APPLIED      the workflow takes fewer than 3 rounds
+APPLIED      the workflow takes 10000 rounds
+APPLIED      the workflow takes only 300 rounds
+APPLIED      the workflow takes rounds that are not whole numbers
+APPLIED      the workflow defaults to 300 rounds
+APPLIED      the workflow writes the probe straight into outbox
+APPLIED      the workflow checks without this run's id
+APPLIED      the workflow does not run the self-test
+APPLIED      the workflow commits another file
+APPLIED      the workflow may only read
+APPLIED      the workflow is cut off after 120 minutes
+APPLIED      the workflow is cut off after 45 minutes, before its budget
+APPLIED      the workflow gives the probe no budget of its own
+APPLIED      the workflow gives the probe a budget longer than the job
+APPLIED      a budget that is not a number is accepted
+APPLIED      a budget of zero or less is accepted
+APPLIED      the workflow gives the probe a budget too short for 1000 rounds
+APPLIED      the workflow's budget is one second past what the job leaves room for
+APPLIED      the workflow's budget is one second short of 1000 rounds with a quarter to spare
+APPLIED      the workflow's budget carries a unit the probe cannot read
+APPLIED      the workflow's budget is in a comment
+APPLIED      the workflow lengthens the harness limit
+APPLIED      the workflow shortens the harness hang time
+APPLIED      the probe step has a timeout of its own
+APPLIED      the dispatch description says 3 to 300
+APPLIED      the workflow takes a round count of any number of digits
+APPLIED      the workflow's Result accepts any exit code
+APPLIED      the stored counts are not compared with the per-run record
+APPLIED      the clean runs of the record are the ended ones only
+APPLIED      the hung runs of the record are the ended ones
+APPLIED      the stuck runs of the record are the errors
+APPLIED      the unexpected runs of the record are the stuck ones
+APPLIED      the length of the record is not n
+APPLIED      the positions are checked over one round only
+APPLIED      the default number of rounds is 300
+APPLIED      the default hang time is 1 s
+APPLIED      the default limit is below the hang time
+APPLIED      the default budget leaves no room in the 75 minute job
+
+196 mutations: 196 anchors applied once, 0 not applied
+exit 0

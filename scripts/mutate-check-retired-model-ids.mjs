@@ -9,6 +9,12 @@
  * scripts/check-child-verdict.mjs (K8) and outbox/child-verdict-doubles-2026-12-30.out. One real hang of this harness's child has been read since, on the runner (Repo guards run 52615245413,
  * 2026-12-29 21:31Z, outbox/cc-session-2026-12-29-child-verdict.md section 10b): it printed its FAIL lines, did not end, and was read by them.
  * The copies live outside scripts/ and run from the repository root: their self-test reads src/index.js and runs the copy itself (argv[1]) as the command.
+ * EVERY CHILD RUNS WITH --no-concurrent-sparkplug, first in its argv (owner, 2026-12-31: "Yes to no concurrent sparkplug", to "Should I put --no-concurrent-sparkplug on the real harness's children in guards.yml and count hangs?").
+ * The hang this file reads (a child that printed its verdict and does not end, always the mutant 'a hit is never recorded' so far) was, locally, a V8 worker inside a concurrent Sparkplug compile (gdb, 4 of 4;
+ * that the runner's is the same is not established); Node 24.24.0 has the flag on and Node 22.24.0 off (scripts/runner-hang-probe.mjs, scripts/runner-harness-probe.mjs, outbox/cc-session-2026-12-29-child-verdict.md sections 12, 13, 15, 17). On the runner: 6 of 1,000 default-arm
+ * runs hung and 0 of 1,000 with the flag (Fisher p = 0.031, not the 0.01 that was set, so the probe did not show it); in the guards and deploy runs themselves 5 of 53 unflagged runs hung (outbox/harness-hang-count-control-2026-12-31.json, read by scripts/harness-hang-count.mjs).
+ * NODE_OPTIONS refuses the flag (exit 9), so the argv is the only place. The grandchildren the self-test starts run on default V8 flags. docs/CC-CMD-2026-12-31-retired-harness-child-flag.md holds the test that
+ * decides whether it worked: scripts/harness-hang-count.mjs counts the NOTE line of every guards and deploy run after this change against the runs before it.
  */
 import { readFileSync, writeFileSync, rmSync, mkdtempSync } from 'node:fs'
 import { runChild, retiredIdsVerdict, dumpProcess, procList } from './child-verdict.mjs'
@@ -50,7 +56,7 @@ const run = async (file, label) => {
   const folder = mkdtempSync(join(dir, 'report-'))
   const name = file.split('/').pop()
   ran++
-  const r = await runChild(process.execPath, ['--report-on-signal', '--report-signal=SIGUSR2', `--report-directory=${folder}`, file, '--self-test'], { timeoutMs: LIMIT_MS, verdictOf: retiredIdsVerdict, onTimeout: diagnose(folder, file, label) })
+  const r = await runChild(process.execPath, ['--no-concurrent-sparkplug', '--report-on-signal', '--report-signal=SIGUSR2', `--report-directory=${folder}`, file, '--self-test'], { timeoutMs: LIMIT_MS, verdictOf: retiredIdsVerdict, onTimeout: diagnose(folder, file, label) })
   const wrote = () => `    wrote ${r.stdout.length} bytes to stdout and ${r.stderr.length} to stderr; a FAIL line: ${/^FAIL /m.test(r.stderr) ? 'yes' : 'no'}\n    stderr starts: ${JSON.stringify(r.stderr.slice(0, 300))}`
   if (r.how === 'exit') {
     if (r.status === 0) return 'pass'

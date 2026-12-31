@@ -10,12 +10,12 @@
  *
  * WHAT IT DOES.
  *   1. Prints the facts: which node is on PATH, its version and V8, the default of --concurrent-sparkplug, cores, cgroup limit, kernel, glibc, image.
- *   2. Builds the SAME child as scripts/mutate-check-retired-model-ids.mjs ('a hit is never recorded': a copy of scripts/check-retired-model-ids.mjs outside scripts/, run from the repository root with
- *      --self-test and the harness's own --report-on-signal flags), plus one variant that ends with process.exitCode = 1 instead of process.exit(1).
+ *   2. Builds the child of scripts/mutate-check-retired-model-ids.mjs ('a hit is never recorded': a copy of scripts/check-retired-model-ids.mjs outside scripts/, run from the repository root with
+ *      --self-test and the harness's own --report-on-signal flags; the harness's child carries the V8 flag since 2026-12-31, and this probe's default arm is that child without it), plus one variant that ends with process.exitCode = 1 instead of process.exit(1).
  *   3. Runs three arms, ROUNDS times each, serially, in rotated order, so that every arm sees the same load and every position equally often (a baseline that drifts between batches, 2 to 10 percent
  *      measured locally on 2026-12-30, makes only same-round comparisons valid):
- *        default                   the child as the harness runs it
- *        no-concurrent-sparkplug   the same, with the V8 flag that removes the local hang
+ *        default                   the child as the harness ran it until 2026-12-31: the report flags, no V8 flag
+ *        no-concurrent-sparkplug   the same, with the V8 flag that removes the local hang: the child as the harness runs it since 2026-12-31
  *        exitCode                  the same file with process.exitCode = 1; return in place of process.exit(1)
  *   4. HUNG means what the harness means (scripts/child-verdict.mjs): the FAIL lines were printed and the process is still alive 10 s later. A child that printed nothing and does not end, one that
  *      ended with another code, a flag the V8 refuses (exit 9) and a spawn error are counted on their own lines and are never read as 'did not hang'.
@@ -584,7 +584,7 @@ const rows = async (dir) => {
   check('the real exitCode arm prints the same 582 bytes of FAIL lines, nothing on stdout (it did not run on to the "ok" line), and ends with code 1 (or hangs, which is what the probe counts)', ['ended', 'hung'].includes(real[1][1].how) && real[1][1].stderrBytes === 582 && real[1][1].stdoutBytes === 0)
   const harness = readFileSync('scripts/mutate-check-retired-model-ids.mjs', 'utf8')
   check('the mutant is the harness\'s own: its list holds the same anchor and replacement under the name "a hit is never recorded"', harness.includes(`['a hit is never recorded', ${JSON.stringify(ANCHOR_HIT[0])}, ${JSON.stringify(ANCHOR_HIT[1])}]`))
-  check('the argv is the harness\'s own: the same three report flags in the same order, then the file and --self-test', harness.includes("['--report-on-signal', '--report-signal=SIGUSR2', `--report-directory=${folder}`, file, '--self-test']") && REPORT_FLAGS('F').join(' ') === '--report-on-signal --report-signal=SIGUSR2 --report-directory=F')
+  check('the flag arm\'s argv is the harness\'s own since 2026-12-31: the flag, then the same three report flags in the same order, then the file and --self-test; the default arm\'s is that without the flag', harness.includes("['--no-concurrent-sparkplug', '--report-on-signal', '--report-signal=SIGUSR2', `--report-directory=${folder}`, file, '--self-test']") && REPORT_FLAGS('F').join(' ') === '--report-on-signal --report-signal=SIGUSR2 --report-directory=F')
 
   // the artifact
   // probe() itself: the control flow around the driver, on the real arms with three rounds

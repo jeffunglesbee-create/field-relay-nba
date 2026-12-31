@@ -1,0 +1,7 @@
+# node v22.24.0; node scripts/runner-harness-probe.mjs --check outbox/runner-harness-probe-1000-run-52907576009-2026-12-31.json
+outbox/runner-harness-probe-1000-run-52907576009-2026-12-31.json: counts add up and the analysis re-derives (2 arms)
+exit 0
+# node v22.24.0; node scripts/runner-harness-probe.mjs --check outbox/runner-harness-probe-local-node24-2026-12-31.json
+outbox/runner-harness-probe-local-node24-2026-12-31.json: counts add up and the analysis re-derives (2 arms)
+exit 0
+# outbox/runner-harness-probe-latest.json is a byte-identical copy of the 1,000-round artifact: yes

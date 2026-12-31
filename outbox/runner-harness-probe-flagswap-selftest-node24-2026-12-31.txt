@@ -1,0 +1,3 @@
+# node v24.24.0; node scripts/runner-harness-probe.mjs --self-test
+OK: 105 of 105 rows passed
+exit 0

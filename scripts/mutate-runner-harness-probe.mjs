@@ -1,21 +1,22 @@
 #!/usr/bin/env node
 /**
  * Rule 90 for scripts/runner-harness-probe.mjs: each mutation breaks ONE thing in a copy of the probe and the copy's own --self-test must go red, by a row that failed (a line starting FAIL). An anchor that is
- * missing or not unique applies nothing and is reported by name; a timeout, or a crash before any row ran, is an ERROR and never a catch (a self-test that did not run cannot have caught anything). A row that
- * throws is a FAIL line that says so, and counts: the mutation changed what the code does and the self-test saw it. The unmutated copy must pass first, and passes again at the end (a catch that came from a
+ * missing or not unique applies nothing and is reported by name; a timeout, or a crash before any row ran, is an ERROR and never a catch (a self-test that did not run cannot have caught anything). A row whose
+ * arguments throw ends the self-test with its error and no OK line, which is an ERROR here and never a catch. The unmutated copy must pass first, and passes again at the end (a catch that came from a
  * flake is reported). Every mutation below is declared CAUGHT before the first run. The self-test's own exit code is checked implicitly: a CAUGHT needs exit 1 together with a FAIL line, so a self-test
  * that printed its failures and exited 0 would show as ERROR on every entry. `--only <text>` runs the mutations whose name has the text; `--anchors` only checks that every anchor is unique and applies (no self-test is run).
  *
  * THE COPIES. The probe imports the first probe's statistics and classification from './runner-hang-probe.mjs'. A copy lives outside scripts/, so that import is rewritten, in EVERY copy and in the
  * unmutated baseline alike, to the absolute file URL of the real module (one anchor, asserted unique and applied before anything runs). The copies run from the repository root: the probe reads
- * scripts/mutate-check-retired-model-ids.mjs from there and writes its own flag copy of it into scripts/ under a name with its process id, so copies running one after the other cannot collide.
+ * scripts/mutate-check-retired-model-ids.mjs from there and writes its own default-arm copy of it (the flag taken out) into scripts/ under a name with its process id, so copies running one after the other cannot collide.
  *
  * THE OWNER'S WORDING. The owner's second arm was `NODE_OPTIONS=--no-concurrent-sparkplug`. Node refuses it ("--no-concurrent-sparkplug is not allowed in NODE_OPTIONS", exit 9, on 24.24.0 and 22.24.0, probed
- * 2026-12-31), so the probe puts the flag on the argv of the child the harness starts, in a copy of the harness with ONE inserted string. The mutants below on the arms' files and on the flag arm are the proof that it is there
+ * 2026-12-31), so the probe puts the flag on the argv of the child the harness starts. Since the flag commit of 2026-12-31 the committed harness carries it and the default arm is a copy with ONE removed string. The mutants below on the arms' files and on the flag arm are the proof that it is there
  * and only there; the probe's own header and the workflow say the same.
  *
- * EQUIVALENT, NOT MUTATED: where the flag sits in the child's argv (before or after the report flags): V8 reads both the same, and the self-test's /proc watch passes either way. What is checked is that the flag is on the
- * argv of a child that runs the self-test (the watch row) and that the copy differs from the harness by exactly the inserted text (the byte row).
+ * WHERE THE FLAG SITS in the child's argv (before or after the report flags): V8 reads both the same, so the self-test's /proc watch row passes either way and does not pin it. What pins it is the anchor:
+ * the committed harness must hold the flagged argv, flag first, exactly once, and the default copy must be that file with exactly that text taken out (the byte row; the mutants 'the anchor puts the flag
+ * after the report flag' and 'the default copy is taken the old way round'). The watch row pins that the flag is on the argv of a child that runs the self-test, in the flag arm and in no other.
  *
  * Also not mutated, and why: the single terms of a stored count against the record (each relabelled entry changes two counts, so a term is covered by its pair); the harness's refusal
  * when GRACE_MS is not found (a crash by another message); the order of the arms' hash fields.
@@ -129,11 +130,18 @@ const M = [
   ['the baselines are 0', "export const BASELINES = 2", "export const BASELINES = 0"],
   // the arms' files
   ['the flag arm needs another flag', "needs: 'concurrent-sparkplug' },\n]", "needs: 'sparkplug' },\n]"],
-  ['the flag arm runs the real harness', "flags: [FLAG], argv: [copy],", "flags: [FLAG], argv: [real],"],
-  ['the default arm runs the flag copy', "{ name: 'default', flags: [], argv: [real] },", "{ name: 'default', flags: [], argv: [copy] },"],
-  ['the flag copy is not written', "writeFileSync(copyPath, copy)", "void 0"],
+  ['the flag arm runs the default copy', "flags: [FLAG], argv: [real],", "flags: [FLAG], argv: [copy],"],
+  ['the default arm runs the committed harness', "{ name: 'default', flags: [], argv: [copy] },", "{ name: 'default', flags: [], argv: [real] },"],
+  ['the default copy is not written', "writeFileSync(copyPath, copy)", "void 0"],
   ['the cleanup does not remove the copy', "cleanup: () => rmSync(copyPath, { force: true }),", "cleanup: () => {},"],
-  ['the copy is hashed as the harness', "flagArmCopy: sha(copy),", "flagArmCopy: sha(src),"],
+  ['the copy is hashed as the harness', "defaultArmCopy: sha(copy),", "defaultArmCopy: sha(src),"],
+  ['the default copy is taken the old way round', "applyOnce(src, [ANCHOR_ARGV[1], ANCHOR_ARGV[0]], 'the harness child argv, flagged')", "applyOnce(src, ANCHOR_ARGV, 'the harness child argv, flagged')"],
+  ['the default copy keeps the flag', "applyOnce(src, [ANCHOR_ARGV[1], ANCHOR_ARGV[0]], 'the harness child argv, flagged')", "applyOnce(src, [ANCHOR_ARGV[1], ANCHOR_ARGV[1]], 'the harness child argv, flagged')"],
+  ['the anchor puts the flag after the report flag', "`runChild(process.execPath, ['${FLAG}', '--report-on-signal',`]", "`runChild(process.execPath, ['--report-on-signal', '${FLAG}',`]"],
+  ['--check reads only the newest schema', "if (art.schema !== SCHEMA && art.schema !== SCHEMA_V1) bad.push", "if (art.schema !== SCHEMA) bad.push"],
+  ['the newest schema is written as the old one', "export const SCHEMA = 'field.runner-harness-probe.v2'", "export const SCHEMA = 'field.runner-harness-probe.v1'"],
+  ['the coverage of the new schema says what the old one said', "${art.schema === SCHEMA_V1 ? \"the flag arm is a copy", "${art.schema !== SCHEMA_V1 ? \"the flag arm is a copy"],
+  ['the reading of the new schema says what the old one said', "${art.schema === SCHEMA_V1 ? 'the harness as it is'", "${art.schema !== SCHEMA_V1 ? 'the harness as it is'"],
   // the reading
   ['the coverage takes the rounds from the request', "${art.settings.roundsCompleted} of ${art.settings.roundsRequested} rounds each (", "${art.settings.roundsRequested} of ${art.settings.roundsRequested} rounds each ("],
   ['the coverage forgets what is not covered', "in both arms; NOT covered: earlier steps of a job", "in both arms; covered: earlier steps of a job"],
@@ -159,7 +167,13 @@ const M = [
   ['the coverage line is not stored', "art.coverage = coverageLine(art)", "art.coverage = ''"],
   ['the reading is not stored', "art.reading = readingLines(art)", "art.reading = []"],
   // the check
-  ['the schema is not checked', "if (art.schema !== SCHEMA) bad.push(", "if (false) bad.push("],
+  ['the schema is not checked', "if (art.schema !== SCHEMA && art.schema !== SCHEMA_V1) bad.push(", "if (false) bad.push("],
+  ['the subject of a v2 artifact is not checked', "if (art.schema === SCHEMA) {\n    const s = art.subject ?? {}", "if (false) {\n    const s = art.subject ?? {}"],
+  ['the flag the default copy removed is not checked', "if (s.removed !== FLAG) bad.push(", "if (false) bad.push("],
+  ['the anchor of the subject is not checked', "if (s.anchor !== ANCHOR_ARGV[1]) bad.push(", "if (false) bad.push("],
+  ['the hashes of the subject need not be hashes', "if (!/^[0-9a-f]{64}$/.test(s.sha256?.harness ?? '') ||", "if (false ||"],
+  ['the two hashes of the subject may be equal', "|| s.sha256.harness === s.sha256.defaultArmCopy) bad.push(", ") bad.push("],
+  ['the NOT-RUN reason does not say the committed harness cannot start', "so that harness cannot start its children on this node", "so nothing follows"],
   ['an open stream is not a defect', "if (a.streamOpen !== 0) bad.push(", "if (false) bad.push("],
   ['n against the rounds completed is not checked', "if (a.n !== art.settings.roundsCompleted) bad.push(", "if (false) bad.push("],
   ['the stored interval is not checked', "if (JSON.stringify(a.hungWilson95) !== JSON.stringify(wilson(a.hung, a.verdictRead))) bad.push(", "if (false) bad.push("],

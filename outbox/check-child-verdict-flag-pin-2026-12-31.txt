@@ -1,0 +1,72 @@
+# node v22.24.0; node scripts/check-child-verdict.mjs (the rows), then node scripts/check-child-verdict.mjs --mutate (the mutants), from the repository root
+check-child-verdict: 9 of 9 rows passed (K1 K2 K3 K4 K5 K6 K7 K8 K9)
+  covers: the helper on fake children (K1-K4); both readers on 4 real children (K5; 0 of 4 read by their verdict); both harnesses' text (K6) and on 6 doubles (A B C D E F; small size); both workflow steps (K7)
+  NOT COVERED: a real runner hang in this check (the doubles make children hang; the one real hang read so far is in the session doc, section 10); the cause of one; the full-size doubles (outbox/child-verdict-doubles-2026-12-30.out); children with descendants in the harnesses; K8 and K9 on a machine busier than six spinning processes on 4 cores; the other scripts that kill a child at a limit
+exit 0
+# --mutate
+  H1 the grace is never started: red in K2
+  H2 the verdict wins over the real exit code: red in K4
+  H3 a clean verdict is read as red: red in K2
+  H4 a child is not killed: red in K2
+  H5 a printed verdict is not remembered at the grace: red in K2
+  H6 a timeout has a status: red in K3
+  H7 the report is not awaited: red in K3
+  H8 stderr is not shown to the verdict reader: red in K2
+  H9 the grace is zero: red in K1
+  H10 a spawn error is not handled: red in K4
+  H11 a process that exited is reported as not exited: red in K4
+  H12 a read verdict is reported as an exit: red in K2
+  H13 the output is not decoded as text: red in K2
+  H14 a report that throws stops the harness: red in K3
+  H15 the exit of a process is not noticed: red in K4
+  H16 a timeout leaves the child alive: red in K3
+  H17 a verdict printed during the report counts: red in K3
+  H18 an exit during the report counts: red in K3
+  H19 the default grace is a race: red in K1
+  H20 the default grace is a stall: red in K1
+  H21 the environment does not reach the child: red in K1
+  H22 the working directory does not reach the child: red in K1
+  H23 the limit timer is not cleared: red in K1
+  H24 the grace timer is not cleared: red in K1
+  H25 a reader that throws crashes the harness: red in K4
+  H26 a reader's answer is not checked: red in K4
+  H27 a call without a limit is accepted: red in K4
+  H28 a signal-ended process takes the verdict as its status: red in K4
+  H29 the report names every node process: red in K4
+  H30 the report names the children and not their children: red in K4
+  H31 the report names a process by its command line: red in K4
+  H32 the reader sees only the last chunk of stderr: red in K2
+  V1 the score verdict looks for another marker: red in K5
+  V2 the clean score verdict looks for another line: red in K5
+  V3 the retired-id verdict looks for another marker: red in K5
+  V4 the clean retired-id verdict looks for another line: red in K5
+  V5 any progress line is a clean verdict: red in K5
+  W1 the score harness passes no reader: red in K6
+  W2 the retired-id harness passes no reader: red in K6
+  W3 the score harness does not say it read a child by its verdict: red in K6
+  W4 the retired-id harness does not say it read a child by its verdict: red in K6
+  W13 the score harness ends a red run with process.exit, which drops queued stderr: red in K6
+  W14 the retired-id harness's child carries no flag: red in K6
+  W15 the retired-id harness puts the flag after the report flag: red in K6
+  W5 the retired-id harness reads a hung ok as red: red in K8
+  W6 the retired-id harness does not count what it read by verdict: red in K8
+  W7 the retired-id harness passes no report hook: red in K8
+  W8 the retired-id harness counts a hang with no verdict as caught: red in K8
+  W9 the score harness does not report a survivor read by its verdict: red in K9
+  W10 the score harness does not fail a hang with no verdict: red in K9
+  W11 the score harness does not count what it read by verdict: red in K9
+  W12 the score harness passes no report hook: red in K9
+  Y1 deploy.yml does not run the check: red in K7
+  Y2 guards.yml does not run the mutants: red in K7
+  Y3 guards.yml runs the check without if: always(): red in K7
+  Y4 deploy.yml keeps the command only in a comment: red in K7
+  Y5 guards.yml renames the step: red in K7
+  Y6 guards.yml step does not fail the job: red in K7
+  Y7 deploy.yml step has a map after its run line: red in K7
+  Y8 guards.yml step runs under a shell that does nothing: red in K7
+  Y9 deploy.yml job does not fail on a red step: red in K7
+  Y10 guards.yml job is off: red in K7
+  Y11 deploy.yml step is text inside another step: red in K7
+  NOTE  0 of 63 children were read by their verdict and not by their exit
+check-child-verdict --mutate: 63 of 63 mutants caught
+exit 0

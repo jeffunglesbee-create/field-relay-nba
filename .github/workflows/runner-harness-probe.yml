@@ -7,8 +7,9 @@ name: Runner harness probe
 # ON, 4 cores): 0 hangs. In the 92 Repo guards and Deploy RELAY Worker runs of 2026-12-28 to 12-30 the same child hung in 8 of 92 runs of
 # scripts/mutate-check-retired-model-ids.mjs. So this job runs that harness, WHOLE (two baselines in parallel, ten mutants, twelve children, its own runChild helper), ROUNDS
 # times in each of two arms, serially, in rotated order:
-#   default                   node scripts/mutate-check-retired-model-ids.mjs, untouched
-#   no-concurrent-sparkplug   the same file with the flag on the argv of the child it starts (ONE inserted string; a copy written next to it for the run and removed)
+#   default                   the harness as guards ran it until 2026-12-31: the same file with the flag taken out of the argv of the child it starts (ONE removed string; a copy written next to it for the run and removed)
+#   no-concurrent-sparkplug   node scripts/mutate-check-retired-model-ids.mjs as committed (owner, 2026-12-31: "Yes to no concurrent sparkplug"): the flag is first in the child's argv
+# Until that commit the arms were the other way round (default the file, the flag arm a copy with the flag inserted); the artifacts of run 52891542294 and run 52907576009 are schema v1 and still pass --check.
 # The owner's wording was NODE_OPTIONS=--no-concurrent-sparkplug. Node refuses that ("--no-concurrent-sparkplug is not allowed in NODE_OPTIONS", exit 9, on 24.24.0 and 22.24.0,
 # probed 2026-12-31), so the flag goes where the first probe put it: on the child's own argv.
 #

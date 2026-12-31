@@ -305,6 +305,7 @@ await check('K6', 'both harnesses use the helper, pass their own reader and say 
   t(() => assert.ok(/^import \{[^}]*\brunChild\b[^}]*\bretiredIdsVerdict\b[^}]*\} from '\.\/child-verdict\.mjs'/m.test(retired), 'K6 mutate-check-retired-model-ids.mjs imports runChild and retiredIdsVerdict'));
   t(() => assert.ok(/runChild\(process\.execPath[^\n]*verdictOf: retiredIdsVerdict/.test(retired), 'K6 mutate-check-retired-model-ids.mjs reads a child with retiredIdsVerdict'));
   t(() => assert.ok(/\.how === 'verdict'/.test(retired) && /NOTE/.test(retired), 'K6 mutate-check-retired-model-ids.mjs says when it read a child by its verdict'));
+  t(() => assert.ok(/runChild\(process\.execPath, \['--no-concurrent-sparkplug', '--report-on-signal'[^\n]*verdictOf: retiredIdsVerdict/.test(retired), 'K6 mutate-check-retired-model-ids.mjs puts --no-concurrent-sparkplug first in its child argv (owner, 2026-12-31: "Yes to no concurrent sparkplug"; docs/CC-CMD-2026-12-31-retired-harness-child-flag.md counts the hang by it)'));
 });
 
 // ── K7: the block reader of scripts/check-score-claims.mjs S11, by this step's name ──
@@ -418,6 +419,8 @@ const M = [
   ['W3 the score harness does not say it read a child by its verdict', 'score', ".how === 'verdict'", ".how === 'never'", 'K6', 'K6 check-score-claims.mjs says when it read a child by its verdict'],
   ['W4 the retired-id harness does not say it read a child by its verdict', 'retired', ".how === 'verdict'", ".how === 'never'", 'K6', 'K6 mutate-check-retired-model-ids.mjs says when it read a child by its verdict'],
   ['W13 the score harness ends a red run with process.exit, which drops queued stderr', 'score', 'if (caught !== MUTATIONS.length) process.exitCode = 1;', 'if (caught !== MUTATIONS.length) process.exit(1);', 'K6', 'K6 check-score-claims.mjs ends a red --mutate run by setting the exit code'],
+  ["W14 the retired-id harness's child carries no flag", 'retired', "runChild(process.execPath, ['--no-concurrent-sparkplug', '--report-on-signal'", "runChild(process.execPath, ['--report-on-signal'", 'K6', 'K6 mutate-check-retired-model-ids.mjs puts --no-concurrent-sparkplug first'],
+  ['W15 the retired-id harness puts the flag after the report flag', 'retired', "['--no-concurrent-sparkplug', '--report-on-signal', ", "['--report-on-signal', '--no-concurrent-sparkplug', ", 'K6', 'K6 mutate-check-retired-model-ids.mjs puts --no-concurrent-sparkplug first'],
   ['W5 the retired-id harness reads a hung ok as red', 'retired', "return r.status === 0 ? 'pass' : 'red'", "return 'red'", 'K8', 'K8 scenario B', ['B']],
   ['W6 the retired-id harness does not count what it read by verdict', 'retired', '    byVerdict.push(label)\n', '', 'K8', 'K8 scenario A', ['A']],
   ['W7 the retired-id harness passes no report hook', 'retired', 'onTimeout: diagnose(folder, file, label)', 'onTimeout: undefined', 'K8', 'K8 scenario A', ['A']],

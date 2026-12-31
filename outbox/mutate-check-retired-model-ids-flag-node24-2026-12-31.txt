@@ -1,0 +1,17 @@
+# node v24.24.0; node scripts/mutate-check-retired-model-ids.mjs from the repository root
+baseline: the self-test passes on the source and on an unmutated copy
+
+CAUGHT       workers/ is not scanned
+CAUGHT       src/ is not scanned
+CAUGHT       a different id is looked for
+CAUGHT       a hit is never recorded
+CAUGHT       a prefix match counts
+CAUGHT       the line number is zero-based
+CAUGHT       the path is not made relative
+CAUGHT       the command always exits 0
+CAUGHT       the command always exits 1
+CAUGHT       the command does not print the sites
+
+10 mutations: 10 caught, 0 not caught, not applied or errored
+NOTE: 0 of 12 self-test runs were read by their verdict and not by their exit
+exit 0

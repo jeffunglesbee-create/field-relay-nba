@@ -154,6 +154,7 @@ const M = [
   ['no descendant is ever found', "for (let grew = true; grew;) {\n    grew = false\n    for (const x of all) if (!mine.has(x.pid) && mine.has(x.ppid))", "for (let grew = false; grew;) {\n    grew = false\n    for (const x of all) if (!mine.has(x.pid) && mine.has(x.ppid))"],
   ['the closure stops after one pass', "for (let grew = true; grew;) {\n    grew = false\n    for (const x of all) if (!mine.has(x.pid) && mine.has(x.ppid))", "for (let grew = true, once = 0; grew && once++ < 1;) {\n    grew = false\n    for (const x of all) if (!mine.has(x.pid) && mine.has(x.ppid))"],
   // the arms' files
+  ['the harness argv needle has no flag', "harness.includes(\"['--no-concurrent-sparkplug', '--report-on-signal'", "harness.includes(\"['--report-on-signal'"],
   ['the report flags are dropped', "export const REPORT_FLAGS = (folder) => ['--report-on-signal', '--report-signal=SIGUSR2', `--report-directory=${folder}`]", "export const REPORT_FLAGS = (folder) => []"],
   ['the exit variant does not return', "export const ANCHOR_EXIT = [\"process.exit(1) }\", \"process.exitCode = 1; return }\"]", "export const ANCHOR_EXIT = [\"process.exit(1) }\", \"process.exitCode = 1 }\"]"],
   ['the mutant is a different one', "export const ANCHOR_HIT = [\"if (line.includes(r.id)) hits.push(\", \"if (false) hits.push(\"]", "export const ANCHOR_HIT = [\"if (line.includes(r.id)) hits.push(\", \"if (true) hits.push(\"]"],

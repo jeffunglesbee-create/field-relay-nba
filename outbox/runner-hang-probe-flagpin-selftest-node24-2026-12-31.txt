@@ -1,0 +1,3 @@
+# node v24.24.0; node scripts/runner-hang-probe.mjs --self-test
+OK: 110 of 110 rows passed
+exit 0
