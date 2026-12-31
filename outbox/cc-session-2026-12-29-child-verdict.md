@@ -356,3 +356,49 @@ Order of the runs: the two probes' full mutation runs were made on the probe fil
 **A defect found at that read, and its fix.** The first command of task 5 refused the committed control: "does not re-derive: the stored summary is not the one the rows give". The control had been written before the counter gained the by-hour split (`hours` in the summary, one line in the reading), and nobody had run `--check` on the committed file after the last edit to the counter. Caught by reading the real runs, not by a row, which is the gap: the self-test now has a row that reads the committed control and requires that it re-derives (it failed on the stale file and passed on the re-derived one), and `outbox/harness-hang-count-control-2026-12-31.json` was rewritten with `buildArtifact(rows, settings)`: its 55 rows (53 PRE, 2 before the NOTE line) and its settings are byte-identical, the summary gained `hours` and the reading one line; `outbox/harness-hang-count-control-check-2026-12-31.txt` is the `--check`. 61 of 61 rows on Node 22 and 24; the counter's mutation run repeated on the final file: 157 of 157 caught. The figures the CC-CMD quotes (5 of 53, 78 runs) are the ones in the rows and did not move.
 
 **Next (task 5 of the CC-CMD).** The count at 78 read post runs, checked at about 24 and 60 hours (`send_later` reminders set at the push); the command is in the CC-CMD.
+
+## 19. The flag on the score harness's children (owner: "Yes, add the flag to the score harness"), the counter's second reading, and the review that found a defect in it
+
+**Asked.** Guards run `53025220932` on `829de011` printed two `HUNG` lines in step 107 (`check-score-claims --mutate`: `M-record-to` and `M-Y4`, each after its verdict) in the same job where the flagged retired-id harness printed none. I asked "Put `--no-concurrent-sparkplug` on the score harness's children too?"; the owner answered "Yes, add the flag to the score harness". Scope: that harness's children and nothing else. The flag goes on no other script without a word from the owner.
+
+**Built, two commits (`cf0365e4`, `979b0183`).**
+- `scripts/check-score-claims.mjs`: each child is `node --no-concurrent-sparkplug <script>`, the flag before the script path (after it, it is an argument of the script and does nothing).
+- `scripts/check-child-verdict.mjs` K6: the score harness's flagged argv is pinned (W16 no flag, W17 flag after the path). The review showed that a pin matching anywhere in the text is satisfied by a commented copy of the call; both flag pins, the retired-id one too, now match the code line itself, and W18 and W19 leave such a comment above a real call with no flag and go red in K6.
+- `scripts/harness-hang-count.mjs` (schema v2) reads the score step's block of every log with its own windows (`--score-flag-sha`, ancestry), its own pre-stated test and its own label with a `SCORE-` prefix. The control is v2: each of its 53 read rows was re-read from its cached log by `outbox/harness-hang-count-control-backfill-2026-12-31.mjs`; every stored field came out of the log unchanged, and every `HUNG` line outside the retired-id step is inside the score block in 53 of 53 rows.
+- Records: the CC-CMD (`docs/CC-CMD-2026-12-31-retired-harness-child-flag.md`, a new section and tasks 6 to 8, BUILD-ON-A: no second CC-CMD), the review record `outbox/score-flag-review-2026-12-31.md`, the real-log fixture `scripts/fixtures/harness-hang-count-score.log` (run `53025220932`, job `164187935793`).
+
+**The score harness's hang before its flag (read 2026-12-31, from the 53 control rows).**
+
+| measure | figure |
+|---|---|
+| runs with a `HUNG` line in the score block | 23 of 53 (Wilson 95%: 30.95 to 56.73 percent), 29 lines |
+| by the hour the run was created | 13 of 28 created 20:00Z to 06:00Z, 10 of 25 in the other hours (the retired-id hang was 5 of 28 against 0 of 25) |
+| by image | 22 of 51 on 20261214.36.1, 1 of 2 on 20261220.41.1 |
+| by workflow | Repo guards 20 of 44, Deploy RELAY Worker 3 of 9 |
+| runs that hung in both harnesses | 2 (of the 5 retired-id hung runs) |
+| after the retired-id flag, before this one | the 3 runs read so far: 3 of 3 hold a score `HUNG` line (5 lines) |
+
+**The test, stated before any run on the score flag commit was read.** alpha 0.01, Fisher exact two-sided on runs with a `HUNG` line in the score block, POST (the run's commit holds the score flag commit) against PRE (the frozen control, and the retired-id harness's POST runs that came before it, which are read fresh, so PRE can still grow). At the control's 23 of 53, 10 POST runs with none hung reach alpha (p = 0.00989 at 10; 9 give 0.0204); with the 3 later PRE runs (26 of 56) it is 9 (0.00863 at 9). A hung POST run at any count is SCORE-HUNG-WITH-FLAG and is reported at the check that sees it. No p from an early look.
+
+**The review (`wf_573aa909-f1c`).** Five reviewers (pin, log reading, honesty, control artifact, mutants), one skeptic per reviewer who re-ran each finding's command. 33 findings: 29 confirmed, 4 refuted. Each with its disposition in `outbox/score-flag-review-2026-12-31.md`.
+- **The defect:** a score block that was cut short, or whose first arm failed so that `--mutate` never ran, was read as a clean run in POST, which biases toward SCORE-LOWER-AFTER-FLAG. A block is now read as clean only when it reaches its final line (`check-score-claims --mutate: N of M mutants caught`, present once in 58 of 58 cached logs); a block with a `HUNG` line counts it either way; any other block is null and counted as left out, never 0.
+- **The evidence it changed:** my first proof that the flag reaches the children sampled `ps | grep no-concurrent-sparkplug` once a second. It could only ever list a flagged process and printed no denominator (Rule 91). It is replaced by a preload that logs every `child_process` call: 165 of 165 children flagged first on Node 22.24.0 and 165 of 165 on 24.24.0, and four logs written to be wrong make the summary exit 1.
+- **Wording that was false and is fixed:** "PRE grows only until the score flag commit is pushed" (the retired-id POST part is read fresh); "hour and image mixes are printed all the same" (the counter prints them for the retired-id windows only; the control's score split is recorded in the CC-CMD instead); a premise promising a counter line that the diff had removed; the HANDOFF line that said the score harness was unchanged.
+- **The mutation harness:** it now stops when the committed-control row's title is not in the counter exactly once (a guard whose regex matches nothing is switched off, silently), and a mutant declared control-targeting must have that row red. A false item in its EQUIVALENT list (`flagSha &&`) is gone and is a mutant.
+- **Found and not touched:** `isMain` in the counter (`import.meta.url.endsWith(basename(argv[1]))`, pre-existing, no importer is affected); the score reading needs the retired-id step read (the coverage line now says how many not-read runs it leaves out; 0 of the 58 logs).
+
+**Checks, with denominators (files as committed).**
+
+| check | result |
+|---|---|
+| the score harness, Node 22.24.0 and 24.24.0 | `165 of 165 mutants caught`, `NOTE  0 of 165 children were read by their verdict`, both (`outbox/check-score-claims-spawn-argv-2026-12-31.txt`) |
+| the flag on its children | 165 of 165 flagged first, both Nodes; 0 after the path, 0 without |
+| `check-child-verdict.mjs` | 9 of 9 rows on Node 22 and 24; 67 of 67 mutants caught (`outbox/check-child-verdict-score-flag-pin-2026-12-31.txt`) |
+| `harness-hang-count.mjs --self-test` | 82 of 82 rows, Node 22 and 24 (`outbox/harness-hang-count-selftest-2026-12-31.txt`) |
+| `mutate-harness-hang-count.mjs` | 215 of 215 mutants caught, 215 anchors applied once (`outbox/harness-hang-count-mutate-2026-12-31.txt`) |
+| the committed control | `--check` passes (`outbox/harness-hang-count-control-check-2026-12-31.txt`) |
+| gates on the staged tree | 22 of 22 (check-no-bdl, secrets, empty catches, workflow checks, doc and handoff checks, retired ids with its self-test, the counter) |
+
+**Not shown.** That the flag makes the score harness's hang rarer or absent: no run carries it yet. A cause; that the score harness's hang is the retired-id harness's, or the V8 worker one found locally; anything about the runner from this machine (the flag's argv was checked here, on Node 22 and 24, not on a runner).
+
+**Next (CC-CMD task 8).** The count, `send_later` at about 14 hours and about 30 hours after the push, with the stopping rule above. The first read after the push is the guards run on the commit that carries this section: its score step should print a `HUNG` line count of its own, and its `check-child-verdict` step 67 of 67.

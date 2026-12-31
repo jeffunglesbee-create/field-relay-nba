@@ -1,5 +1,17 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-31 (owner: "Yes, add the flag to the score harness") — the flag on the score harness's children, the counter's second reading, and the review that found a defect in it
+
+**HEAD:** `979b0183` → the commit carrying this entry · **Branch:** main
+
+**Session doc:** outbox/cc-session-2026-12-29-child-verdict.md
+
+- **Built:** `scripts/check-score-claims.mjs` starts each child as `node --no-concurrent-sparkplug <script>` (flag before the path); the flag is on no other script ("Wait for a hang" still stands for them). `scripts/check-child-verdict.mjs` K6 pins both harnesses' flagged argv on the code line itself (W16 to W19). `scripts/harness-hang-count.mjs` (schema v2) reads the score step's block with its own windows (`--score-flag-sha`), its own test and `SCORE-` labels; the frozen control is v2 (backfilled from the 53 cached logs, `outbox/harness-hang-count-control-backfill-2026-12-31.txt`). CC-CMD: the same one, `docs/CC-CMD-2026-12-31-retired-harness-child-flag.md`, new section and tasks 6 to 8 (BUILD-ON-A).
+- **Control for the score harness:** 23 of 53 runs held a `HUNG` line in its block before any flag (Wilson 30.95 to 56.73 percent; 13 of 28 created 20:00Z to 06:00Z against 10 of 25 in the other hours, so unlike the retired-id hang it does not follow the hour). Stopping rule: 10 POST runs with none hung reach alpha 0.01 (9 at the 26 of 56 the counter reads once the 3 later PRE runs are in); a hung POST run at any count is SCORE-HUNG-WITH-FLAG.
+- **Checked:** the flag is the first argument of 165 of 165 children on Node 22.24.0 and 165 of 165 on 24.24.0 (a preload logging every `child_process` call; four wrong logs make its summary fail); the harness `165 of 165 mutants caught`, `NOTE  0 of 165` on both; check-child-verdict 9 of 9 rows, 67 of 67 mutants; counter 82 of 82 rows, 215 of 215 mutants; gates 22 of 22 on the staged tree. Review `wf_573aa909-f1c`: 33 findings, 29 confirmed, 4 refuted, each with its disposition in `outbox/score-flag-review-2026-12-31.md`. The defect: a score block cut short, or whose first arm failed so that `--mutate` never ran, was read as a clean run (now null unless it reaches its final line or holds a `HUNG` line).
+- **STAGED (CC-CMD task 8):** the score count. Blocked by: no run carries the score flag yet. Unblocked when: the POST window holds the runs the counter prints as needed (checked with `send_later` at about 14 and 30 hours after the push; a hung POST run is reported at the check that sees it). Verify: the commands in the CC-CMD's task 8 (`--flag-sha`, `--score-flag-sha`, `--control outbox/harness-hang-count-control-2026-12-31.json`, then `--check`); the reading's `SCORE HARNESS` line ends SCORE-LOWER-AFTER-FLAG or SCORE-HUNG-WITH-FLAG. The retired-id count (task 5, 78 read post runs) is unchanged and runs from the same command.
+- **Not shown:** that the flag makes the score harness's hang rarer (no run carries it), any cause, that the two hangs are one phenomenon, anything about a runner (the argv was checked here). Found, not touched: `isMain` in the counter matches by a file-name suffix (pre-existing, no importer is affected).
+
 ## SESSION CLOSE-OUT — 2026-12-31 (owner: "Yes to no concurrent sparkplug") — the flag on the retired-id harness's children, the counter that reads whether it worked, and the review
 
 **HEAD:** `01092743` → the commit carrying this entry · **Branch:** main
