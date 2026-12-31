@@ -2,7 +2,9 @@
 
 Owner: "Build the player reader" (yes to: build it in the relay with its check in field-tonight, do not push,
 read the coverage at 11:05 UTC on 2026-12-31). Work order: `docs/CC-CMD-2026-12-27-bsd-lineups-capture.md`
-task 3 (rule 7) with the null-id rules of 6a. **Nothing is pushed or deployed.** HEAD before: `29bceea4c`.
+task 3 (rule 7) with the null-id rules of 6a. Built and held on 2026-12-30 (HEAD before: `29bceea4c`). **Pushed on
+2026-12-31 after the coverage reading passed** (section "The coverage reading" below; the owner's "Yes to all, for
+all" of 2026-12-30 to the pushes if that reading passed). The deploy and condition 3 are added when read.
 
 ## Built
 
@@ -44,13 +46,64 @@ suspension is now counted: the old match for "suspend" never matched the provide
 
 ## Not verified
 
-- The deployed route and notes: not pushed.
+- The deployed route and notes: read after the deploy of the 2026-12-31 push (condition 3 below).
 - Done condition 1 of the work order (lineups at least 95% of incidents per competition, 48 hours after the
-  deploy): formal reading from 2026-12-31 11:05 UTC (reminder set). The order puts this reader after it.
+  deploy): READ 2026-12-31, held (section "The coverage reading"). On 2026-12-30 this line said the formal
+  reading would be taken from 2026-12-31 11:05 UTC.
 - The route's response time with notes: up to 96 more stored-file reads for a game with two candidates, and a
   recap writer waits at most 8 seconds for the block. Measured only after a deploy (today, without notes:
   0.85 to 0.89 seconds).
 - What writers do with a note: no live generation was run.
+
+## The coverage reading, 2026-12-31 (before the push)
+
+Both commands are read-only and ask only the relay's own stored-file routes. The lane was deployed at
+2026-12-29T11:04:57Z, so the first was started 48 hours and 1 minute after it.
+
+Done condition 1, started 2026-12-31T11:06:10Z, exit 0:
+
+```
+$ node outbox/bsd-lineups-lane-live-probe-2026-12-29.mjs 2026-12-29T11:04:57Z
+listed 8972 keys in 12 pages (every page followed to truncated=false)
+  bundesliga   incidents  125  lineups  125  100.0%
+  conference   incidents   36  lineups   36  100.0%
+  eflchamp     incidents  288  lineups  288  100.0%
+  eflcup       incidents    4  lineups    4  100.0%
+  epl          incidents  179  lineups  179  100.0%
+  europa       incidents  180  lineups  180  100.0%
+  laliga       incidents  172  lineups  172  100.0%
+  ligue1       incidents  126  lineups  126  100.0%
+  mls          incidents  316  lineups  316  100.0%
+  seriea       incidents  160  lineups  160  100.0%
+  ucl          incidents  171  lineups  171  100.0%
+  wc26         incidents   49  lineups   49  100.0%
+checked 12 of 12 prefixes holding incidents.json; 0 below 95%
+matches with incidents.json and no lineups.json: 0 of 1806 (0 older than 2 hours)
+lineups.json written after 2026-12-29T11:04:57Z: 32 of 1806  e.g. bundesliga/213731@11:30:12 bundesliga/213734@11:30:10 eflchamp/214250@01:30:16 eflchamp/214251@01:30:17 eflchamp/214252@01:30:19
+RESULT PASS: coverage held on 12 prefixes; written-since-deploy 32; missing-and-old 0
+```
+
+Against the reading of 2026-12-29 (`outbox/bsd-lineups-lane-live-probe-2026-12-29.out`): 22 more matches hold
+`incidents.json` (1,806 against 1,784) and 22 more `lineups.json` were written after the deploy (32 against 10).
+Which writer wrote them was not read: the probe counts a sheet uploaded after the deploy as the lane's on its own
+stated premise, and the runner's schedule had not been retired (task 4).
+
+Done condition 2, started 2026-12-31T11:06:14Z, exit 0 (the same 40 matches as 2026-12-30, same result):
+
+```
+$ node outbox/gio-lineups-r2-vs-incidents-probe-2026-12-30.mjs
+checked 40 of 40 sampled matches (5 newest finalized per league, 8 leagues)
+stored sheets read: 40 of 40; lineup_status confirmed on 40; updated_at by day: {"2026-12-29":40}
+player lines unreadable: 9; matches where every conservation check holds exactly: 37 of 40; matches with a named BSD id gap: 3; unexplained: 0
+BSD id gaps:
+  eflchamp/214241: N. Boot is on the sheet with id null [cameOn 9/9, goals 3/3]
+  laliga/215680: substitution at 87': incoming  (id null) is not on the sheet by id [cameOn 10/11, goals 3/3]
+  laliga/215687: A. L. Molina is on the sheet with id null; substitution at 90': incoming A. L. Molina (id 244974) is not on the sheet by id [cameOn 9/10, goals 4/4]
+RESULT PASS: 40 of 40 stored lineups agree with their match's incidents (3 of them with a named id gap on BSD's side)
+```
+
+Coverage: condition 1 reads every key under `bsd/` (12 pages) and all 12 competitions that hold match events;
+condition 2 reads 40 sampled matches, not every stored sheet.
 
 ## What will be seen at first
 
@@ -73,7 +126,7 @@ curl -s "https://field-relay-nba.jeffunglesbee.workers.dev/v2/gio/journalism?spo
 - Relay contract: `CONTRACTS.md`, sections "GET /v2/gio/journalism" and "GET /v2/gio/player".
 - Consumer: field-tonight `src/DossierView.fs`, "Player archive notes"; four page rows added there
   (`outbox/cc-session-2026-12-30-player-notes.md`).
-- Status: STAGED until pushed. No client calls `/v2/gio/player` itself.
+- Status: STAGED until the deploy of the 2026-12-31 push is read (condition 3). No client calls `/v2/gio/player` itself.
 
 ## Seen on the way, not changed
 
