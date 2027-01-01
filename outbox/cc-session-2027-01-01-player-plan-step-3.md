@@ -16,6 +16,11 @@ not met yet and cannot be for about a day and a half. The section "Released 2027
 stop on new matches ten minutes into a run, and committed with this record. It is not yet pushed, deployed or seen to
 run. The last section, "The finishing pass at 100 matches a run", is the record.**
 
+**State at 2027-01-01 22:35 UTC: the plan's done condition is met. 1,765 of the 1,770 stored matches of the eleven
+competitions have player rows, every competition is at 98.8% or more of its stored matches, and the five matches without
+rows are listed with their states. The section "The done condition, read back" at the end is the record. The laboratory's
+daily check still exits 1 for one of the five, which that section explains.**
+
 ## Why
 
 Owner, 2027-01-01 UTC: "Read. Start step 3."
@@ -440,3 +445,104 @@ Nothing is known to be wrong with the 340. Whether every one of them finalizes i
    100 matches take 14 to 15 minutes. The first figure was also a run's span divided by its matches and not by the gaps
    between them (4.1 s where the gaps average 4.6 s). Found before any push. Fix: the ten-minute stop with its two
    cases and three breaks, the figures above, and the contract line. The 100 the owner approved is unchanged.
+
+### The STAGED row above, resolved
+
+Its command, run from this session's sandbox at 22:39 UTC, printed `2027-01-01T22:30:06.995Z 4 0 0` and no assertion
+message: 4 stored matches without the full-time mark, 0 refused, 0 failed.
+
+
+## The done condition, read back (2027-01-01 22:35 UTC)
+
+The plan: "Done when at least 95% of finished matches in each competition have player rows, read back, with the rest listed,
+and the daily check has been seen to fail on purpose." The owner ruled the same day that the 95% counts the matches the
+store holds: "Store".
+
+### The runs at 100 a run (all times UTC, 2027-01-01)
+
+Full-time copies, from the store's own write times:
+
+- 18:30, the first run at 100: 100 matches asked, 100 full-time copies stored, in 2.7 minutes.
+- 19:30: 100 asked in 345 s, 98 stored. `laliga/213523` and `laliga/213528`, played that day, came back without the
+  full-time mark.
+- 20:30: not read from the store's write times. The lane counted 116 stored matches without the mark at the start of this
+  run and 16 at the start of the next.
+- 21:30: 63 asked in 189.5 s (3.06 s a match), 60 stored: europa 6, mls 5, ucl 2, and 47 in the World Cup folder, which
+  this lane leaves outside. `eflchamp/214012`, `wc26/8359` and `wc26/8366` came back without the mark.
+- 22:30: none asked. The four waiting matches were inside their wait (an hour after a match's last write, six hours
+  after a try).
+
+Rows, from `GET /quality/player-rows`:
+
+| run | stored matches without the full-time mark, as the lane counted them | matches with rows after the run | player rows |
+|---|---|---|---|
+| 19:30 | not read | 1,200 | not read |
+| 20:30 | 116 | 1,400 | 58,917 |
+| 21:30 | 16 | 1,600 | 67,333 |
+| 22:30 | 4 | 1,765 | 74,357 |
+
+The 22:30 run's record (`2027-01-01T22:30:06.995Z`, no error): the files half counted 1,770 matches, 1,767 filed, asked
+one match and stored its two files; the rows half wrote 165 matches (7,024 player rows), 0 refused, 0 failed. The table then
+held 1,765 matches with rows and 0 refused.
+
+### Each competition (the laboratory's daily check with `--list`, read from this session's sandbox at 22:35:31)
+
+| competition | stored | counted by the check | with rows | share of the counted | share of all stored |
+|---|---|---|---|---|---|
+| bundesliga | 125 | 125 | 125 | 100.0% | 100.0% |
+| conference | 36 | 36 | 36 | 100.0% | 100.0% |
+| eflchamp | 300 | 299 | 298 | 99.7% | 99.3% |
+| eflcup | 4 | 4 | 4 | 100.0% | 100.0% |
+| epl | 180 | 179 | 179 | 100.0% | 99.4% |
+| europa | 180 | 180 | 180 | 100.0% | 100.0% |
+| laliga | 172 | 170 | 170 | 100.0% | 98.8% |
+| ligue1 | 126 | 126 | 126 | 100.0% | 100.0% |
+| mls | 316 | 316 | 316 | 100.0% | 100.0% |
+| seriea | 160 | 160 | 160 | 100.0% | 100.0% |
+| ucl | 171 | 171 | 171 | 100.0% | 100.0% |
+| all eleven | 1,770 | 1,766 | 1,765 | 99.9% | 99.7% |
+
+The check leaves a waiting match out of a competition's count for 24 hours after the store last wrote it, which is the
+difference between the two shares. Both are above 95% in every competition. Outside the count: 49 stored matches of the
+World Cup folder, and the matches the store never captured.
+
+### The rest, listed (the route's own list of stored matches without rows)
+
+| match | state | stored | what happens next |
+|---|---|---|---|
+| `eflchamp/214204` | waiting for its files; the provider's answer holds no player rows (`rows_empty`) | 2026-12-27 12:30 | asked again six hours after each refusal; after 3 refusals the lane records it as given up. The status route does not show how many it has, and the lane's own record of tries was not read |
+| `epl/209720` | waiting for a full-time copy | 2027-01-01 21:50 | the finishing pass asks an hour after the last write: the 23:30 run |
+| `eflchamp/214012` | waiting for a full-time copy; asked at 21:30 | 2027-01-01 21:33 | asked again six hours later: the 04:30 run |
+| `laliga/213523` | waiting for a full-time copy; asked at 19:30 | 2027-01-01 19:32 | the 02:30 run |
+| `laliga/213528` | waiting for a full-time copy; asked at 19:30 | 2027-01-01 19:33 | the 02:30 run |
+
+The "what happens next" column is read from the source's wait times, not seen to happen.
+
+### The daily check's verdict is a different thing
+
+The same read exits 1: "this season: FAIL", for one line: `eflchamp/214204` has no player rows and no recorded reason
+more than 24 hours after the store last wrote it. That is the check doing its job on a match the provider has nothing for,
+and it is not the done condition, which is the share and the list above. The line goes away when the lane records the
+match as given up, or if the provider starts answering for it. At the 21:35 read the same line named 14 matches; 13 of them
+got their full-time copy in the 21:30 run and their rows in the 22:30 run.
+
+### Seen to fail on purpose: what there is
+
+The check was red on a runner twice on live data (the laboratory's record has both): run 53146322251 at 13:40, before the
+lane's first record, and run 53176311078 at 17:53, started on the owner's "Yes, runner approved" while 9 of the 11
+competitions were under 95%, each named in its own FAIL line. Its self-test and on-purpose breaks ran in the same runs.
+The form an earlier section of this record named, a runner run before the fill with every competition under 95%, was never
+captured and cannot be now: `conference` and `eflcup` were already at 100% in every read with competition lines.
+
+### Early qualifying rounds
+
+The plan's open question on them does not change this count: every stored match of `ucl`, `europa` and `conference` has
+rows (171 of 171, 180 of 180, 36 of 36).
+
+### Not shown
+
+- The pass's CPU time.
+- A scheduled runner run of the daily check with competition lines. The first is 2027-01-02 13:20; since the laboratory's
+  push of 22:08 it judges last season too (step 4).
+- That the five matches above get their rows or their recorded reason.
+
