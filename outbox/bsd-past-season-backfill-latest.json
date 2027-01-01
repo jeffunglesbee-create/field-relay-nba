@@ -1,0 +1,311 @@
+{
+  "at": "2027-01-01T22:54:06.908Z",
+  "mode": "run",
+  "partial": false,
+  "maxCalls": 100,
+  "finished": "finished",
+  "seasons": {
+    "epl": 337,
+    "mls": 159,
+    "ucl": 268,
+    "europa": 280,
+    "conference": 1607,
+    "eflchamp": 243,
+    "eflcup": 1093,
+    "laliga": 294,
+    "seriea": 358,
+    "bundesliga": 228,
+    "ligue1": 317
+  },
+  "listing": {
+    "storeKeys": 10795,
+    "storePages": 14,
+    "pastKeys": 0,
+    "pastPages": 1
+  },
+  "lists": {
+    "calls": 44,
+    "events": 3916,
+    "pages": {
+      "epl": 4,
+      "mls": 6,
+      "ucl": 3,
+      "europa": 3,
+      "conference": 5,
+      "eflchamp": 6,
+      "eflcup": 1,
+      "laliga": 4,
+      "seriea": 4,
+      "bundesliga": 4,
+      "ligue1": 4
+    }
+  },
+  "counts": {
+    "listed": 3916,
+    "finished": 3908,
+    "stored": 0,
+    "inStore": 0,
+    "givenUp": 0,
+    "waiting": 0,
+    "todo": 3908,
+    "after": {
+      "listed": 3916,
+      "finished": 3908,
+      "stored": 25,
+      "inStore": 0,
+      "givenUp": 0,
+      "waiting": 0,
+      "todo": 3883
+    }
+  },
+  "byCompetition": {
+    "epl": {
+      "listed": 380,
+      "byStatus": {
+        "finished": 380
+      },
+      "finished": 380,
+      "stored": 0,
+      "inStore": 0,
+      "givenUp": 0,
+      "waiting": 0,
+      "toAsk": 380
+    },
+    "mls": {
+      "listed": 540,
+      "byStatus": {
+        "finished": 540
+      },
+      "finished": 540,
+      "stored": 0,
+      "inStore": 0,
+      "givenUp": 0,
+      "waiting": 0,
+      "toAsk": 540
+    },
+    "ucl": {
+      "listed": 281,
+      "byStatus": {
+        "finished": 281
+      },
+      "finished": 281,
+      "stored": 0,
+      "inStore": 0,
+      "givenUp": 0,
+      "waiting": 0,
+      "toAsk": 281
+    },
+    "europa": {
+      "listed": 271,
+      "byStatus": {
+        "finished": 271
+      },
+      "finished": 271,
+      "stored": 0,
+      "inStore": 0,
+      "givenUp": 0,
+      "waiting": 0,
+      "toAsk": 271
+    },
+    "conference": {
+      "listed": 409,
+      "byStatus": {
+        "finished": 409
+      },
+      "finished": 409,
+      "stored": 0,
+      "inStore": 0,
+      "givenUp": 0,
+      "waiting": 0,
+      "toAsk": 409
+    },
+    "eflchamp": {
+      "listed": 561,
+      "byStatus": {
+        "canceled": 4,
+        "finished": 557
+      },
+      "finished": 557,
+      "stored": 0,
+      "inStore": 0,
+      "givenUp": 0,
+      "waiting": 0,
+      "toAsk": 557
+    },
+    "eflcup": {
+      "listed": 93,
+      "byStatus": {
+        "finished": 93
+      },
+      "finished": 93,
+      "stored": 0,
+      "inStore": 0,
+      "givenUp": 0,
+      "waiting": 0,
+      "toAsk": 93
+    },
+    "laliga": {
+      "listed": 380,
+      "byStatus": {
+        "finished": 380
+      },
+      "finished": 380,
+      "stored": 0,
+      "inStore": 0,
+      "givenUp": 0,
+      "waiting": 0,
+      "toAsk": 380
+    },
+    "seriea": {
+      "listed": 382,
+      "byStatus": {
+        "finished": 380,
+        "cancelled": 1,
+        "postponed": 1
+      },
+      "finished": 380,
+      "stored": 0,
+      "inStore": 0,
+      "givenUp": 0,
+      "waiting": 0,
+      "toAsk": 380
+    },
+    "bundesliga": {
+      "listed": 308,
+      "byStatus": {
+        "finished": 308
+      },
+      "finished": 308,
+      "stored": 0,
+      "inStore": 0,
+      "givenUp": 0,
+      "waiting": 0,
+      "toAsk": 308
+    },
+    "ligue1": {
+      "listed": 311,
+      "byStatus": {
+        "finished": 309,
+        "canceled": 1,
+        "cancelled": 1
+      },
+      "finished": 309,
+      "stored": 0,
+      "inStore": 0,
+      "givenUp": 0,
+      "waiting": 0,
+      "toAsk": 309
+    }
+  },
+  "inStore": [],
+  "notStored": [],
+  "partialFolders": 0,
+  "shadowedFolders": 0,
+  "asked": 25,
+  "calls": 100,
+  "written": 25,
+  "filesWritten": 100,
+  "bytesWritten": 2391538,
+  "refused": 0,
+  "uncounted": 0,
+  "refusedByReason": {},
+  "refusals": [],
+  "transient": 0,
+  "transientReasons": {},
+  "stoppedBecause": null,
+  "ended": "call-cap",
+  "capReached": true,
+  "bsdLatencyMs": {
+    "median": 230,
+    "max": 1273
+  },
+  "putLatencyMs": {
+    "median": 520,
+    "max": 951
+  },
+  "statusCounts": {
+    "200": 144
+  },
+  "facts": {
+    "epl": {
+      "written": 3,
+      "fullTimeMark": 3,
+      "scoreRead": 3,
+      "goalsUnrecorded": 0
+    },
+    "mls": {
+      "written": 3,
+      "fullTimeMark": 3,
+      "scoreRead": 3,
+      "goalsUnrecorded": 0
+    },
+    "ucl": {
+      "written": 3,
+      "fullTimeMark": 3,
+      "scoreRead": 3,
+      "goalsUnrecorded": 0
+    },
+    "europa": {
+      "written": 2,
+      "fullTimeMark": 2,
+      "scoreRead": 2,
+      "goalsUnrecorded": 0
+    },
+    "conference": {
+      "written": 2,
+      "fullTimeMark": 2,
+      "scoreRead": 2,
+      "goalsUnrecorded": 0
+    },
+    "eflchamp": {
+      "written": 2,
+      "fullTimeMark": 2,
+      "scoreRead": 2,
+      "goalsUnrecorded": 0
+    },
+    "eflcup": {
+      "written": 2,
+      "fullTimeMark": 0,
+      "scoreRead": 2,
+      "goalsUnrecorded": 0
+    },
+    "laliga": {
+      "written": 2,
+      "fullTimeMark": 2,
+      "scoreRead": 2,
+      "goalsUnrecorded": 0
+    },
+    "seriea": {
+      "written": 2,
+      "fullTimeMark": 2,
+      "scoreRead": 2,
+      "goalsUnrecorded": 0
+    },
+    "bundesliga": {
+      "written": 2,
+      "fullTimeMark": 2,
+      "scoreRead": 2,
+      "goalsUnrecorded": 0
+    },
+    "ligue1": {
+      "written": 2,
+      "fullTimeMark": 2,
+      "scoreRead": 2,
+      "goalsUnrecorded": 0
+    }
+  },
+  "verified": {
+    "checked": 100,
+    "missing": [],
+    "sizeDiffers": [],
+    "unverified": false
+  },
+  "record": {
+    "key": "ledgers/bsd-past-season-fill.json",
+    "bytes": 1836,
+    "verified": true
+  },
+  "remainingToAsk": 3883,
+  "givenUp": {},
+  "coverageLine": "RUN: 44 requests for the season lists, 100 for 25 of 3908 matches to ask (cap 100); stored 25 matches (100 files); refused 0; no answer 0; verified 100 of 100 written keys; record stored; 3883 left to ask"
+}

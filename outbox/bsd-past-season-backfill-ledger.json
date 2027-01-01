@@ -1,0 +1,5 @@
+{
+  "about": "tries per past match: this runner asked the provider for its four files and did not get four answers it accepts; a match is given up at maxTries.",
+  "maxTries": 3,
+  "tries": {}
+}
