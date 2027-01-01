@@ -1,0 +1,5814 @@
+{
+ "ranAt": "2027-01-01T01:12:11.405Z",
+ "evidence": "outbox/bsd-player-numbers-20261231T224927Z.json",
+ "budget": 96,
+ "matchesListed": 22,
+ "matchesRead": 22,
+ "playerLines": 911,
+ "lab": {
+  "dir": "lab",
+  "sums": {
+   "player-measures.mjs": {
+    "relay": "48a4eb3a23d41abe3b302162ace426d56b9284274f8776f9fafd12c4270a2b45",
+    "lab": "48a4eb3a23d41abe3b302162ace426d56b9284274f8776f9fafd12c4270a2b45"
+   },
+   "check-player-measures.mjs": {
+    "relay": "9f87071c44769edda8f67987ef26f6a619e40d1089339d28cc50d122c418f6a1",
+    "lab": "9f87071c44769edda8f67987ef26f6a619e40d1089339d28cc50d122c418f6a1"
+   }
+  },
+  "sameBytes": true,
+  "matchesSame": 22
+ },
+ "negativeControl": {
+  "http": 404,
+  "rows": 0
+ },
+ "perMatch": {
+  "epl:this": {
+   "event": 209711,
+   "date": "2026-12-30",
+   "http": {
+    "playerStats": 200,
+    "stats": 200,
+    "lineups": 200,
+    "incidents": 200
+   },
+   "ok": true,
+   "players": 40,
+   "sides": {
+    "home": 20,
+    "away": 20,
+    "none": 0
+   },
+   "notes": {
+    "rows": 40,
+    "rowsWithoutId": 0,
+    "idsWithTwoRows": 0,
+    "safeguarded": [],
+    "unclaimed": {
+     "goals": 0,
+     "cards": 0,
+     "shots": 0
+    }
+   },
+   "sameAsLab": true,
+   "values": {
+    "minutes": {
+     "known": 40,
+     "unknown": {}
+    },
+    "start": {
+     "known": 40,
+     "unknown": {}
+    },
+    "position": {
+     "known": 32,
+     "unknown": {
+      "the position list does not carry their id": 8
+     }
+    },
+    "shot": {
+     "known": 40,
+     "unknown": {}
+    },
+    "onTarget": {
+     "known": 40,
+     "unknown": {}
+    },
+    "xg": {
+     "known": 40,
+     "unknown": {}
+    },
+    "goal": {
+     "known": 40,
+     "unknown": {}
+    },
+    "assist": {
+     "known": 40,
+     "unknown": {}
+    },
+    "pass": {
+     "known": 40,
+     "unknown": {}
+    },
+    "tackle": {
+     "known": 40,
+     "unknown": {}
+    },
+    "interception": {
+     "known": 40,
+     "unknown": {}
+    },
+    "duelWon": {
+     "known": 40,
+     "unknown": {}
+    },
+    "duelLost": {
+     "known": 40,
+     "unknown": {}
+    },
+    "yellow": {
+     "known": 40,
+     "unknown": {}
+    },
+    "red": {
+     "known": 40,
+     "unknown": {}
+    }
+   },
+   "startAsTheSheetGivesIt": {
+    "known": 40,
+    "unknown": {}
+   },
+   "reader": {
+    "asked": 40,
+    "answered": 40,
+    "refused": {},
+    "start": {
+     "same": 40,
+     "different": 0,
+     "definitionUnknown": 0,
+     "readerSaysAbsent": 0
+    },
+    "goals": {
+     "same": 40,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "booked": {
+     "same": 40,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "sentOff": {
+     "same": 40,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "minutes": {
+     "same": 38,
+     "within1": 0,
+     "within5": 2,
+     "further": 0,
+     "definitionUnknown": 0,
+     "maxGap": 5,
+     "rowMore": 2,
+     "readerMore": 0
+    }
+   },
+   "shots": {
+    "list": true,
+    "entries": 26,
+    "counted": 26,
+    "withPlayerId": 26,
+    "withSide": 26,
+    "withXg": 26,
+    "sides": {
+     "shots": [
+      4,
+      22
+     ],
+     "onTarget": [
+      1,
+      13
+     ]
+    },
+    "team": {
+     "shots": [
+      4,
+      22
+     ],
+     "onTarget": [
+      1,
+      13
+     ]
+    },
+    "sidesSameAsTeam": {
+     "shots": true,
+     "onTarget": true
+    },
+    "perPlayer": {
+     "shot": {
+      "same": 40,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "onTarget": {
+      "same": 40,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "xg": {
+      "within005": 12,
+      "within05": 1,
+      "further": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 27,
+      "maxGap": 0.024
+     }
+    }
+   },
+   "position": {
+    "same": 27,
+    "different": 5,
+    "definitionUnknown": 8,
+    "notOnSheetById": 0,
+    "pairs": {
+     "list M, sheet F": 3,
+     "list M, sheet D": 1,
+     "list F, sheet M": 1
+    }
+   },
+   "events": {
+    "decoded": true,
+    "entries": 22,
+    "goals": {
+     "n": 4,
+     "kinds": {
+      "regular": 4
+     },
+     "withoutPlayerId": 0,
+     "withoutSide": 0
+    },
+    "cards": {
+     "n": 4,
+     "kinds": {
+      "yellow": 4
+     },
+     "toManagers": 0,
+     "withoutPlayerId": 0
+    },
+    "substitutions": {
+     "n": 10,
+     "inWithoutId": 0,
+     "outWithoutId": 0
+    },
+    "fullTimeMark": true,
+    "shootoutPeriod": false
+   },
+   "rows": 40,
+   "minutes": {
+    "none": 0,
+    "zero": 8,
+    "above": 32,
+    "notWhole": 0
+   },
+   "maxMinutes": 90,
+   "sheet": {
+    "confirmed": true,
+    "entries": 40,
+    "withoutId": 0
+   }
+  },
+  "epl:last": {
+   "event": 237,
+   "date": "2026-01-31",
+   "http": {
+    "playerStats": 200,
+    "stats": 200,
+    "lineups": 200,
+    "incidents": 200
+   },
+   "ok": true,
+   "players": 40,
+   "sides": {
+    "home": 20,
+    "away": 20,
+    "none": 0
+   },
+   "notes": {
+    "rows": 40,
+    "rowsWithoutId": 0,
+    "idsWithTwoRows": 0,
+    "safeguarded": [],
+    "unclaimed": {
+     "goals": 0,
+     "cards": 0,
+     "shots": 0
+    }
+   },
+   "sameAsLab": true,
+   "values": {
+    "minutes": {
+     "known": 40,
+     "unknown": {}
+    },
+    "start": {
+     "known": 0,
+     "unknown": {
+      "last season's start is stored as unknown (owner, 2026-12-31)": 40
+     }
+    },
+    "position": {
+     "known": 31,
+     "unknown": {
+      "the position list does not carry their id": 9
+     }
+    },
+    "shot": {
+     "known": 40,
+     "unknown": {}
+    },
+    "onTarget": {
+     "known": 40,
+     "unknown": {}
+    },
+    "xg": {
+     "known": 40,
+     "unknown": {}
+    },
+    "goal": {
+     "known": 40,
+     "unknown": {}
+    },
+    "assist": {
+     "known": 40,
+     "unknown": {}
+    },
+    "pass": {
+     "known": 40,
+     "unknown": {}
+    },
+    "tackle": {
+     "known": 40,
+     "unknown": {}
+    },
+    "interception": {
+     "known": 40,
+     "unknown": {}
+    },
+    "duelWon": {
+     "known": 40,
+     "unknown": {}
+    },
+    "duelLost": {
+     "known": 40,
+     "unknown": {}
+    },
+    "yellow": {
+     "known": 40,
+     "unknown": {}
+    },
+    "red": {
+     "known": 40,
+     "unknown": {}
+    }
+   },
+   "startAsTheSheetGivesIt": {
+    "known": 0,
+    "unknown": {
+     "the team sheet does not carry their id": 40
+    }
+   },
+   "reader": {
+    "asked": 40,
+    "answered": 0,
+    "refused": {
+     "its record does not reach full time": 40
+    },
+    "start": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0,
+     "readerSaysAbsent": 0
+    },
+    "goals": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "booked": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "sentOff": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "minutes": {
+     "same": 0,
+     "within1": 0,
+     "within5": 0,
+     "further": 0,
+     "definitionUnknown": 0,
+     "maxGap": 0,
+     "rowMore": 0,
+     "readerMore": 0
+    }
+   },
+   "shots": {
+    "list": true,
+    "entries": 25,
+    "counted": 25,
+    "withPlayerId": 25,
+    "withSide": 25,
+    "withXg": 25,
+    "sides": {
+     "shots": [
+      14,
+      11
+     ],
+     "onTarget": [
+      6,
+      6
+     ]
+    },
+    "team": {
+     "shots": [
+      14,
+      11
+     ],
+     "onTarget": [
+      6,
+      6
+     ]
+    },
+    "sidesSameAsTeam": {
+     "shots": true,
+     "onTarget": true
+    },
+    "perPlayer": {
+     "shot": {
+      "same": 40,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "onTarget": {
+      "same": 40,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "xg": {
+      "within005": 6,
+      "within05": 2,
+      "further": 3,
+      "definitionUnknown": 0,
+      "rowUnknown": 29,
+      "maxGap": 0.446
+     }
+    }
+   },
+   "position": {
+    "same": 0,
+    "different": 0,
+    "definitionUnknown": 0,
+    "notOnSheetById": 40,
+    "pairs": {}
+   },
+   "events": {
+    "decoded": true,
+    "entries": 19,
+    "goals": {
+     "n": 5,
+     "kinds": {
+      "regular": 5
+     },
+     "withoutPlayerId": 0,
+     "withoutSide": 0
+    },
+    "cards": {
+     "n": 5,
+     "kinds": {
+      "yellow": 5
+     },
+     "toManagers": 0,
+     "withoutPlayerId": 0
+    },
+    "substitutions": {
+     "n": 9,
+     "inWithoutId": 9,
+     "outWithoutId": 9
+    },
+    "fullTimeMark": false,
+    "shootoutPeriod": false
+   },
+   "rows": 40,
+   "minutes": {
+    "none": 0,
+    "zero": 9,
+    "above": 31,
+    "notWhole": 0
+   },
+   "maxMinutes": 90,
+   "sheet": {
+    "confirmed": true,
+    "entries": 40,
+    "withoutId": 40
+   }
+  },
+  "mls:this": {
+   "event": 657222,
+   "date": "2026-12-19",
+   "http": {
+    "playerStats": 200,
+    "stats": 200,
+    "lineups": 200,
+    "incidents": 200
+   },
+   "ok": true,
+   "players": 40,
+   "sides": {
+    "home": 20,
+    "away": 20,
+    "none": 0
+   },
+   "notes": {
+    "rows": 40,
+    "rowsWithoutId": 0,
+    "idsWithTwoRows": 0,
+    "safeguarded": [],
+    "unclaimed": {
+     "goals": 0,
+     "cards": 0,
+     "shots": 0
+    }
+   },
+   "sameAsLab": true,
+   "values": {
+    "minutes": {
+     "known": 40,
+     "unknown": {}
+    },
+    "start": {
+     "known": 40,
+     "unknown": {}
+    },
+    "position": {
+     "known": 29,
+     "unknown": {
+      "the position list does not carry their id": 11
+     }
+    },
+    "shot": {
+     "known": 40,
+     "unknown": {}
+    },
+    "onTarget": {
+     "known": 40,
+     "unknown": {}
+    },
+    "xg": {
+     "known": 40,
+     "unknown": {}
+    },
+    "goal": {
+     "known": 40,
+     "unknown": {}
+    },
+    "assist": {
+     "known": 40,
+     "unknown": {}
+    },
+    "pass": {
+     "known": 40,
+     "unknown": {}
+    },
+    "tackle": {
+     "known": 40,
+     "unknown": {}
+    },
+    "interception": {
+     "known": 40,
+     "unknown": {}
+    },
+    "duelWon": {
+     "known": 40,
+     "unknown": {}
+    },
+    "duelLost": {
+     "known": 40,
+     "unknown": {}
+    },
+    "yellow": {
+     "known": 40,
+     "unknown": {}
+    },
+    "red": {
+     "known": 40,
+     "unknown": {}
+    }
+   },
+   "startAsTheSheetGivesIt": {
+    "known": 40,
+    "unknown": {}
+   },
+   "reader": {
+    "asked": 40,
+    "answered": 40,
+    "refused": {},
+    "start": {
+     "same": 40,
+     "different": 0,
+     "definitionUnknown": 0,
+     "readerSaysAbsent": 0
+    },
+    "goals": {
+     "same": 40,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "booked": {
+     "same": 40,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "sentOff": {
+     "same": 40,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "minutes": {
+     "same": 34,
+     "within1": 4,
+     "within5": 0,
+     "further": 2,
+     "definitionUnknown": 0,
+     "maxGap": 7,
+     "rowMore": 4,
+     "readerMore": 2
+    }
+   },
+   "shots": {
+    "list": true,
+    "entries": 27,
+    "counted": 27,
+    "withPlayerId": 27,
+    "withSide": 27,
+    "withXg": 27,
+    "sides": {
+     "shots": [
+      22,
+      5
+     ],
+     "onTarget": [
+      10,
+      3
+     ]
+    },
+    "team": {
+     "shots": [
+      22,
+      5
+     ],
+     "onTarget": [
+      10,
+      3
+     ]
+    },
+    "sidesSameAsTeam": {
+     "shots": true,
+     "onTarget": true
+    },
+    "perPlayer": {
+     "shot": {
+      "same": 38,
+      "different": 2,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "onTarget": {
+      "same": 40,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "xg": {
+      "within005": 9,
+      "within05": 3,
+      "further": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 28,
+      "maxGap": 0.016
+     }
+    }
+   },
+   "position": {
+    "same": 24,
+    "different": 5,
+    "definitionUnknown": 11,
+    "notOnSheetById": 0,
+    "pairs": {
+     "list M, sheet F": 2,
+     "list F, sheet M": 2,
+     "list D, sheet M": 1
+    }
+   },
+   "events": {
+    "decoded": true,
+    "entries": 14,
+    "goals": {
+     "n": 1,
+     "kinds": {
+      "regular": 1
+     },
+     "withoutPlayerId": 0,
+     "withoutSide": 0
+    },
+    "cards": {
+     "n": 2,
+     "kinds": {
+      "yellow": 2
+     },
+     "toManagers": 0,
+     "withoutPlayerId": 0
+    },
+    "substitutions": {
+     "n": 7,
+     "inWithoutId": 0,
+     "outWithoutId": 0
+    },
+    "fullTimeMark": true,
+    "shootoutPeriod": false
+   },
+   "rows": 40,
+   "minutes": {
+    "none": 0,
+    "zero": 11,
+    "above": 29,
+    "notWhole": 0
+   },
+   "maxMinutes": 90,
+   "sheet": {
+    "confirmed": true,
+    "entries": 40,
+    "withoutId": 0
+   }
+  },
+  "mls:last": {
+   "event": 5452,
+   "date": "2025-12-06",
+   "http": {
+    "playerStats": 200,
+    "stats": 200,
+    "lineups": 200,
+    "incidents": 200
+   },
+   "ok": true,
+   "players": 40,
+   "sides": {
+    "home": 20,
+    "away": 20,
+    "none": 0
+   },
+   "notes": {
+    "rows": 40,
+    "rowsWithoutId": 0,
+    "idsWithTwoRows": 0,
+    "safeguarded": [],
+    "unclaimed": {
+     "goals": 0,
+     "cards": 0,
+     "shots": 0
+    }
+   },
+   "sameAsLab": true,
+   "values": {
+    "minutes": {
+     "known": 40,
+     "unknown": {}
+    },
+    "start": {
+     "known": 0,
+     "unknown": {
+      "last season's start is stored as unknown (owner, 2026-12-31)": 40
+     }
+    },
+    "position": {
+     "known": 29,
+     "unknown": {
+      "the position list does not carry their id": 11
+     }
+    },
+    "shot": {
+     "known": 40,
+     "unknown": {}
+    },
+    "onTarget": {
+     "known": 40,
+     "unknown": {}
+    },
+    "xg": {
+     "known": 40,
+     "unknown": {}
+    },
+    "goal": {
+     "known": 40,
+     "unknown": {}
+    },
+    "assist": {
+     "known": 40,
+     "unknown": {}
+    },
+    "pass": {
+     "known": 40,
+     "unknown": {}
+    },
+    "tackle": {
+     "known": 40,
+     "unknown": {}
+    },
+    "interception": {
+     "known": 40,
+     "unknown": {}
+    },
+    "duelWon": {
+     "known": 40,
+     "unknown": {}
+    },
+    "duelLost": {
+     "known": 40,
+     "unknown": {}
+    },
+    "yellow": {
+     "known": 40,
+     "unknown": {}
+    },
+    "red": {
+     "known": 40,
+     "unknown": {}
+    }
+   },
+   "startAsTheSheetGivesIt": {
+    "known": 0,
+    "unknown": {
+     "the team sheet does not carry their id": 40
+    }
+   },
+   "reader": {
+    "asked": 40,
+    "answered": 0,
+    "refused": {
+     "its record does not reach full time": 40
+    },
+    "start": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0,
+     "readerSaysAbsent": 0
+    },
+    "goals": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "booked": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "sentOff": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "minutes": {
+     "same": 0,
+     "within1": 0,
+     "within5": 0,
+     "further": 0,
+     "definitionUnknown": 0,
+     "maxGap": 0,
+     "rowMore": 0,
+     "readerMore": 0
+    }
+   },
+   "shots": {
+    "list": true,
+    "entries": 19,
+    "counted": 18,
+    "withPlayerId": 18,
+    "withSide": 18,
+    "withXg": 18,
+    "sides": {
+     "shots": [
+      8,
+      10
+     ],
+     "onTarget": [
+      3,
+      4
+     ]
+    },
+    "team": {
+     "shots": [
+      8,
+      10
+     ],
+     "onTarget": [
+      3,
+      4
+     ]
+    },
+    "sidesSameAsTeam": {
+     "shots": true,
+     "onTarget": true
+    },
+    "perPlayer": {
+     "shot": {
+      "same": 40,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "onTarget": {
+      "same": 40,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "xg": {
+      "within005": 9,
+      "within05": 1,
+      "further": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 30,
+      "maxGap": 0.017
+     }
+    }
+   },
+   "position": {
+    "same": 0,
+    "different": 0,
+    "definitionUnknown": 0,
+    "notOnSheetById": 40,
+    "pairs": {}
+   },
+   "events": {
+    "decoded": true,
+    "entries": 21,
+    "goals": {
+     "n": 4,
+     "kinds": {
+      "regular": 3,
+      "ownGoal": 1
+     },
+     "withoutPlayerId": 0,
+     "withoutSide": 0
+    },
+    "cards": {
+     "n": 10,
+     "kinds": {
+      "yellow": 10
+     },
+     "toManagers": 0,
+     "withoutPlayerId": 0
+    },
+    "substitutions": {
+     "n": 7,
+     "inWithoutId": 7,
+     "outWithoutId": 7
+    },
+    "fullTimeMark": false,
+    "shootoutPeriod": false
+   },
+   "rows": 40,
+   "minutes": {
+    "none": 0,
+    "zero": 11,
+    "above": 29,
+    "notWhole": 0
+   },
+   "maxMinutes": 90,
+   "sheet": {
+    "confirmed": true,
+    "entries": 40,
+    "withoutId": 40
+   }
+  },
+  "ucl:this": {
+   "event": 601118,
+   "date": "2026-12-09",
+   "http": {
+    "playerStats": 200,
+    "stats": 200,
+    "lineups": 200,
+    "incidents": 200
+   },
+   "ok": true,
+   "players": 44,
+   "sides": {
+    "home": 23,
+    "away": 21,
+    "none": 0
+   },
+   "notes": {
+    "rows": 44,
+    "rowsWithoutId": 0,
+    "idsWithTwoRows": 0,
+    "safeguarded": [],
+    "unclaimed": {
+     "goals": 0,
+     "cards": 0,
+     "shots": 0
+    }
+   },
+   "sameAsLab": true,
+   "values": {
+    "minutes": {
+     "known": 44,
+     "unknown": {}
+    },
+    "start": {
+     "known": 44,
+     "unknown": {}
+    },
+    "position": {
+     "known": 32,
+     "unknown": {
+      "the position list does not carry their id": 12
+     }
+    },
+    "shot": {
+     "known": 44,
+     "unknown": {}
+    },
+    "onTarget": {
+     "known": 44,
+     "unknown": {}
+    },
+    "xg": {
+     "known": 44,
+     "unknown": {}
+    },
+    "goal": {
+     "known": 44,
+     "unknown": {}
+    },
+    "assist": {
+     "known": 44,
+     "unknown": {}
+    },
+    "pass": {
+     "known": 44,
+     "unknown": {}
+    },
+    "tackle": {
+     "known": 44,
+     "unknown": {}
+    },
+    "interception": {
+     "known": 44,
+     "unknown": {}
+    },
+    "duelWon": {
+     "known": 44,
+     "unknown": {}
+    },
+    "duelLost": {
+     "known": 44,
+     "unknown": {}
+    },
+    "yellow": {
+     "known": 44,
+     "unknown": {}
+    },
+    "red": {
+     "known": 44,
+     "unknown": {}
+    }
+   },
+   "startAsTheSheetGivesIt": {
+    "known": 44,
+    "unknown": {}
+   },
+   "reader": {
+    "asked": 44,
+    "answered": 44,
+    "refused": {},
+    "start": {
+     "same": 44,
+     "different": 0,
+     "definitionUnknown": 0,
+     "readerSaysAbsent": 0
+    },
+    "goals": {
+     "same": 44,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "booked": {
+     "same": 44,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "sentOff": {
+     "same": 44,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "minutes": {
+     "same": 44,
+     "within1": 0,
+     "within5": 0,
+     "further": 0,
+     "definitionUnknown": 0,
+     "maxGap": 0,
+     "rowMore": 0,
+     "readerMore": 0
+    }
+   },
+   "shots": {
+    "list": true,
+    "entries": 26,
+    "counted": 26,
+    "withPlayerId": 26,
+    "withSide": 26,
+    "withXg": 26,
+    "sides": {
+     "shots": [
+      14,
+      12
+     ],
+     "onTarget": [
+      7,
+      2
+     ]
+    },
+    "team": {
+     "shots": [
+      14,
+      12
+     ],
+     "onTarget": [
+      7,
+      2
+     ]
+    },
+    "sidesSameAsTeam": {
+     "shots": true,
+     "onTarget": true
+    },
+    "perPlayer": {
+     "shot": {
+      "same": 44,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "onTarget": {
+      "same": 44,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "xg": {
+      "within005": 12,
+      "within05": 2,
+      "further": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 30,
+      "maxGap": 0.038
+     }
+    }
+   },
+   "position": {
+    "same": 29,
+    "different": 3,
+    "definitionUnknown": 12,
+    "notOnSheetById": 0,
+    "pairs": {
+     "list M, sheet D": 1,
+     "list M, sheet F": 2
+    }
+   },
+   "events": {
+    "decoded": true,
+    "entries": 19,
+    "goals": {
+     "n": 4,
+     "kinds": {
+      "regular": 4
+     },
+     "withoutPlayerId": 0,
+     "withoutSide": 0
+    },
+    "cards": {
+     "n": 1,
+     "kinds": {
+      "yellow": 1
+     },
+     "toManagers": 0,
+     "withoutPlayerId": 0
+    },
+    "substitutions": {
+     "n": 10,
+     "inWithoutId": 0,
+     "outWithoutId": 0
+    },
+    "fullTimeMark": true,
+    "shootoutPeriod": false
+   },
+   "rows": 44,
+   "minutes": {
+    "none": 0,
+    "zero": 12,
+    "above": 32,
+    "notWhole": 0
+   },
+   "maxMinutes": 90,
+   "sheet": {
+    "confirmed": true,
+    "entries": 44,
+    "withoutId": 0
+   }
+  },
+  "ucl:last": {
+   "event": 2174,
+   "date": "2025-12-10",
+   "http": {
+    "playerStats": 200,
+    "stats": 200,
+    "lineups": 200,
+    "incidents": 200
+   },
+   "ok": true,
+   "players": 41,
+   "sides": {
+    "home": 23,
+    "away": 18,
+    "none": 0
+   },
+   "notes": {
+    "rows": 41,
+    "rowsWithoutId": 0,
+    "idsWithTwoRows": 0,
+    "safeguarded": [],
+    "unclaimed": {
+     "goals": 0,
+     "cards": 0,
+     "shots": 0
+    }
+   },
+   "sameAsLab": true,
+   "values": {
+    "minutes": {
+     "known": 41,
+     "unknown": {}
+    },
+    "start": {
+     "known": 0,
+     "unknown": {
+      "last season's start is stored as unknown (owner, 2026-12-31)": 41
+     }
+    },
+    "position": {
+     "known": 32,
+     "unknown": {
+      "the position list does not carry their id": 9
+     }
+    },
+    "shot": {
+     "known": 41,
+     "unknown": {}
+    },
+    "onTarget": {
+     "known": 41,
+     "unknown": {}
+    },
+    "xg": {
+     "known": 41,
+     "unknown": {}
+    },
+    "goal": {
+     "known": 41,
+     "unknown": {}
+    },
+    "assist": {
+     "known": 41,
+     "unknown": {}
+    },
+    "pass": {
+     "known": 41,
+     "unknown": {}
+    },
+    "tackle": {
+     "known": 41,
+     "unknown": {}
+    },
+    "interception": {
+     "known": 41,
+     "unknown": {}
+    },
+    "duelWon": {
+     "known": 41,
+     "unknown": {}
+    },
+    "duelLost": {
+     "known": 41,
+     "unknown": {}
+    },
+    "yellow": {
+     "known": 41,
+     "unknown": {}
+    },
+    "red": {
+     "known": 41,
+     "unknown": {}
+    }
+   },
+   "startAsTheSheetGivesIt": {
+    "known": 0,
+    "unknown": {
+     "the team sheet does not carry their id": 41
+    }
+   },
+   "reader": {
+    "asked": 41,
+    "answered": 0,
+    "refused": {
+     "its record does not reach full time": 41
+    },
+    "start": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0,
+     "readerSaysAbsent": 0
+    },
+    "goals": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "booked": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "sentOff": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "minutes": {
+     "same": 0,
+     "within1": 0,
+     "within5": 0,
+     "further": 0,
+     "definitionUnknown": 0,
+     "maxGap": 0,
+     "rowMore": 0,
+     "readerMore": 0
+    }
+   },
+   "shots": {
+    "list": true,
+    "entries": 29,
+    "counted": 29,
+    "withPlayerId": 29,
+    "withSide": 29,
+    "withXg": 29,
+    "sides": {
+     "shots": [
+      22,
+      7
+     ],
+     "onTarget": [
+      9,
+      3
+     ]
+    },
+    "team": {
+     "shots": [
+      22,
+      7
+     ],
+     "onTarget": [
+      9,
+      3
+     ]
+    },
+    "sidesSameAsTeam": {
+     "shots": true,
+     "onTarget": true
+    },
+    "perPlayer": {
+     "shot": {
+      "same": 41,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "onTarget": {
+      "same": 41,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "xg": {
+      "within005": 3,
+      "within05": 6,
+      "further": 4,
+      "definitionUnknown": 0,
+      "rowUnknown": 28,
+      "maxGap": 0.287
+     }
+    }
+   },
+   "position": {
+    "same": 0,
+    "different": 0,
+    "definitionUnknown": 0,
+    "notOnSheetById": 41,
+    "pairs": {}
+   },
+   "events": {
+    "decoded": true,
+    "entries": 15,
+    "goals": {
+     "n": 4,
+     "kinds": {
+      "regular": 4
+     },
+     "withoutPlayerId": 0,
+     "withoutSide": 0
+    },
+    "cards": {
+     "n": 1,
+     "kinds": {
+      "yellow": 1
+     },
+     "toManagers": 0,
+     "withoutPlayerId": 0
+    },
+    "substitutions": {
+     "n": 10,
+     "inWithoutId": 10,
+     "outWithoutId": 10
+    },
+    "fullTimeMark": false,
+    "shootoutPeriod": false
+   },
+   "rows": 41,
+   "minutes": {
+    "none": 0,
+    "zero": 9,
+    "above": 32,
+    "notWhole": 0
+   },
+   "maxMinutes": 90,
+   "sheet": {
+    "confirmed": true,
+    "entries": 41,
+    "withoutId": 41
+   }
+  },
+  "europa:this": {
+   "event": 601290,
+   "date": "2026-12-10",
+   "http": {
+    "playerStats": 200,
+    "stats": 200,
+    "lineups": 200,
+    "incidents": 200
+   },
+   "ok": true,
+   "players": 43,
+   "sides": {
+    "home": 20,
+    "away": 23,
+    "none": 0
+   },
+   "notes": {
+    "rows": 43,
+    "rowsWithoutId": 0,
+    "idsWithTwoRows": 0,
+    "safeguarded": [],
+    "unclaimed": {
+     "goals": 0,
+     "cards": 0,
+     "shots": 0
+    }
+   },
+   "sameAsLab": true,
+   "values": {
+    "minutes": {
+     "known": 43,
+     "unknown": {}
+    },
+    "start": {
+     "known": 43,
+     "unknown": {}
+    },
+    "position": {
+     "known": 31,
+     "unknown": {
+      "the position list does not carry their id": 12
+     }
+    },
+    "shot": {
+     "known": 43,
+     "unknown": {}
+    },
+    "onTarget": {
+     "known": 43,
+     "unknown": {}
+    },
+    "xg": {
+     "known": 43,
+     "unknown": {}
+    },
+    "goal": {
+     "known": 43,
+     "unknown": {}
+    },
+    "assist": {
+     "known": 43,
+     "unknown": {}
+    },
+    "pass": {
+     "known": 43,
+     "unknown": {}
+    },
+    "tackle": {
+     "known": 43,
+     "unknown": {}
+    },
+    "interception": {
+     "known": 43,
+     "unknown": {}
+    },
+    "duelWon": {
+     "known": 43,
+     "unknown": {}
+    },
+    "duelLost": {
+     "known": 43,
+     "unknown": {}
+    },
+    "yellow": {
+     "known": 43,
+     "unknown": {}
+    },
+    "red": {
+     "known": 43,
+     "unknown": {}
+    }
+   },
+   "startAsTheSheetGivesIt": {
+    "known": 43,
+    "unknown": {}
+   },
+   "reader": {
+    "asked": 43,
+    "answered": 43,
+    "refused": {},
+    "start": {
+     "same": 43,
+     "different": 0,
+     "definitionUnknown": 0,
+     "readerSaysAbsent": 0
+    },
+    "goals": {
+     "same": 43,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "booked": {
+     "same": 43,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "sentOff": {
+     "same": 43,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "minutes": {
+     "same": 39,
+     "within1": 2,
+     "within5": 2,
+     "further": 0,
+     "definitionUnknown": 0,
+     "maxGap": 5,
+     "rowMore": 3,
+     "readerMore": 1
+    }
+   },
+   "shots": {
+    "list": true,
+    "entries": 29,
+    "counted": 29,
+    "withPlayerId": 29,
+    "withSide": 29,
+    "withXg": 29,
+    "sides": {
+     "shots": [
+      15,
+      14
+     ],
+     "onTarget": [
+      10,
+      3
+     ]
+    },
+    "team": {
+     "shots": [
+      15,
+      14
+     ],
+     "onTarget": [
+      10,
+      3
+     ]
+    },
+    "sidesSameAsTeam": {
+     "shots": true,
+     "onTarget": true
+    },
+    "perPlayer": {
+     "shot": {
+      "same": 43,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "onTarget": {
+      "same": 43,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "xg": {
+      "within005": 13,
+      "within05": 3,
+      "further": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 27,
+      "maxGap": 0.048
+     }
+    }
+   },
+   "position": {
+    "same": 26,
+    "different": 5,
+    "definitionUnknown": 12,
+    "notOnSheetById": 0,
+    "pairs": {
+     "list M, sheet F": 3,
+     "list F, sheet M": 1,
+     "list D, sheet M": 1
+    }
+   },
+   "events": {
+    "decoded": true,
+    "entries": 18,
+    "goals": {
+     "n": 1,
+     "kinds": {
+      "regular": 1
+     },
+     "withoutPlayerId": 0,
+     "withoutSide": 0
+    },
+    "cards": {
+     "n": 4,
+     "kinds": {
+      "yellow": 4
+     },
+     "toManagers": 0,
+     "withoutPlayerId": 0
+    },
+    "substitutions": {
+     "n": 9,
+     "inWithoutId": 0,
+     "outWithoutId": 0
+    },
+    "fullTimeMark": true,
+    "shootoutPeriod": false
+   },
+   "rows": 43,
+   "minutes": {
+    "none": 0,
+    "zero": 12,
+    "above": 31,
+    "notWhole": 0
+   },
+   "maxMinutes": 90,
+   "sheet": {
+    "confirmed": true,
+    "entries": 43,
+    "withoutId": 0
+   }
+  },
+  "europa:last": {
+   "event": 2320,
+   "date": "2025-12-11",
+   "http": {
+    "playerStats": 200,
+    "stats": 200,
+    "lineups": 200,
+    "incidents": 200
+   },
+   "ok": true,
+   "players": 46,
+   "sides": {
+    "home": 23,
+    "away": 23,
+    "none": 0
+   },
+   "notes": {
+    "rows": 46,
+    "rowsWithoutId": 0,
+    "idsWithTwoRows": 0,
+    "safeguarded": [
+     "assist"
+    ],
+    "unclaimed": {
+     "goals": 0,
+     "cards": 0,
+     "shots": 0
+    }
+   },
+   "sameAsLab": true,
+   "values": {
+    "minutes": {
+     "known": 46,
+     "unknown": {}
+    },
+    "start": {
+     "known": 0,
+     "unknown": {
+      "last season's start is stored as unknown (owner, 2026-12-31)": 46
+     }
+    },
+    "position": {
+     "known": 32,
+     "unknown": {
+      "the position list does not carry their id": 14
+     }
+    },
+    "shot": {
+     "known": 46,
+     "unknown": {}
+    },
+    "onTarget": {
+     "known": 46,
+     "unknown": {}
+    },
+    "xg": {
+     "known": 46,
+     "unknown": {}
+    },
+    "goal": {
+     "known": 46,
+     "unknown": {}
+    },
+    "assist": {
+     "known": 0,
+     "unknown": {
+      "it is 0 for every player in this match": 46
+     }
+    },
+    "pass": {
+     "known": 46,
+     "unknown": {}
+    },
+    "tackle": {
+     "known": 46,
+     "unknown": {}
+    },
+    "interception": {
+     "known": 46,
+     "unknown": {}
+    },
+    "duelWon": {
+     "known": 46,
+     "unknown": {}
+    },
+    "duelLost": {
+     "known": 46,
+     "unknown": {}
+    },
+    "yellow": {
+     "known": 46,
+     "unknown": {}
+    },
+    "red": {
+     "known": 46,
+     "unknown": {}
+    }
+   },
+   "startAsTheSheetGivesIt": {
+    "known": 0,
+    "unknown": {
+     "the team sheet does not carry their id": 46
+    }
+   },
+   "reader": {
+    "asked": 46,
+    "answered": 0,
+    "refused": {
+     "its record does not reach full time": 46
+    },
+    "start": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0,
+     "readerSaysAbsent": 0
+    },
+    "goals": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "booked": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "sentOff": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "minutes": {
+     "same": 0,
+     "within1": 0,
+     "within5": 0,
+     "further": 0,
+     "definitionUnknown": 0,
+     "maxGap": 0,
+     "rowMore": 0,
+     "readerMore": 0
+    }
+   },
+   "shots": {
+    "list": true,
+    "entries": 34,
+    "counted": 34,
+    "withPlayerId": 34,
+    "withSide": 34,
+    "withXg": 34,
+    "sides": {
+     "shots": [
+      28,
+      6
+     ],
+     "onTarget": [
+      5,
+      3
+     ]
+    },
+    "team": {
+     "shots": [
+      28,
+      6
+     ],
+     "onTarget": [
+      5,
+      3
+     ]
+    },
+    "sidesSameAsTeam": {
+     "shots": true,
+     "onTarget": true
+    },
+    "perPlayer": {
+     "shot": {
+      "same": 46,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "onTarget": {
+      "same": 46,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "xg": {
+      "within005": 11,
+      "within05": 3,
+      "further": 1,
+      "definitionUnknown": 0,
+      "rowUnknown": 31,
+      "maxGap": 0.138
+     }
+    }
+   },
+   "position": {
+    "same": 0,
+    "different": 0,
+    "definitionUnknown": 0,
+    "notOnSheetById": 46,
+    "pairs": {}
+   },
+   "events": {
+    "decoded": true,
+    "entries": 15,
+    "goals": {
+     "n": 1,
+     "kinds": {
+      "regular": 1
+     },
+     "withoutPlayerId": 0,
+     "withoutSide": 0
+    },
+    "cards": {
+     "n": 4,
+     "kinds": {
+      "yellow": 3,
+      "red": 1
+     },
+     "toManagers": 0,
+     "withoutPlayerId": 0
+    },
+    "substitutions": {
+     "n": 10,
+     "inWithoutId": 10,
+     "outWithoutId": 10
+    },
+    "fullTimeMark": false,
+    "shootoutPeriod": false
+   },
+   "rows": 46,
+   "minutes": {
+    "none": 0,
+    "zero": 14,
+    "above": 32,
+    "notWhole": 0
+   },
+   "maxMinutes": 90,
+   "sheet": {
+    "confirmed": true,
+    "entries": 46,
+    "withoutId": 46
+   }
+  },
+  "conference:this": {
+   "event": 601419,
+   "date": "2026-12-17",
+   "http": {
+    "playerStats": 200,
+    "stats": 200,
+    "lineups": 200,
+    "incidents": 200
+   },
+   "ok": true,
+   "players": 42,
+   "sides": {
+    "home": 21,
+    "away": 21,
+    "none": 0
+   },
+   "notes": {
+    "rows": 42,
+    "rowsWithoutId": 0,
+    "idsWithTwoRows": 0,
+    "safeguarded": [],
+    "unclaimed": {
+     "goals": 0,
+     "cards": 0,
+     "shots": 0
+    }
+   },
+   "sameAsLab": true,
+   "values": {
+    "minutes": {
+     "known": 42,
+     "unknown": {}
+    },
+    "start": {
+     "known": 42,
+     "unknown": {}
+    },
+    "position": {
+     "known": 31,
+     "unknown": {
+      "the position list does not carry their id": 11
+     }
+    },
+    "shot": {
+     "known": 42,
+     "unknown": {}
+    },
+    "onTarget": {
+     "known": 42,
+     "unknown": {}
+    },
+    "xg": {
+     "known": 42,
+     "unknown": {}
+    },
+    "goal": {
+     "known": 42,
+     "unknown": {}
+    },
+    "assist": {
+     "known": 42,
+     "unknown": {}
+    },
+    "pass": {
+     "known": 42,
+     "unknown": {}
+    },
+    "tackle": {
+     "known": 42,
+     "unknown": {}
+    },
+    "interception": {
+     "known": 42,
+     "unknown": {}
+    },
+    "duelWon": {
+     "known": 42,
+     "unknown": {}
+    },
+    "duelLost": {
+     "known": 42,
+     "unknown": {}
+    },
+    "yellow": {
+     "known": 42,
+     "unknown": {}
+    },
+    "red": {
+     "known": 42,
+     "unknown": {}
+    }
+   },
+   "startAsTheSheetGivesIt": {
+    "known": 42,
+    "unknown": {}
+   },
+   "reader": {
+    "asked": 42,
+    "answered": 42,
+    "refused": {},
+    "start": {
+     "same": 42,
+     "different": 0,
+     "definitionUnknown": 0,
+     "readerSaysAbsent": 0
+    },
+    "goals": {
+     "same": 42,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "booked": {
+     "same": 42,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "sentOff": {
+     "same": 42,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "minutes": {
+     "same": 42,
+     "within1": 0,
+     "within5": 0,
+     "further": 0,
+     "definitionUnknown": 0,
+     "maxGap": 0,
+     "rowMore": 0,
+     "readerMore": 0
+    }
+   },
+   "shots": {
+    "list": true,
+    "entries": 22,
+    "counted": 22,
+    "withPlayerId": 22,
+    "withSide": 22,
+    "withXg": 22,
+    "sides": {
+     "shots": [
+      12,
+      10
+     ],
+     "onTarget": [
+      0,
+      5
+     ]
+    },
+    "team": {
+     "shots": [
+      12,
+      10
+     ],
+     "onTarget": [
+      0,
+      5
+     ]
+    },
+    "sidesSameAsTeam": {
+     "shots": true,
+     "onTarget": true
+    },
+    "perPlayer": {
+     "shot": {
+      "same": 42,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "onTarget": {
+      "same": 42,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "xg": {
+      "within005": 5,
+      "within05": 5,
+      "further": 6,
+      "definitionUnknown": 0,
+      "rowUnknown": 26,
+      "maxGap": 0.158
+     }
+    }
+   },
+   "position": {
+    "same": 27,
+    "different": 4,
+    "definitionUnknown": 11,
+    "notOnSheetById": 0,
+    "pairs": {
+     "list D, sheet M": 1,
+     "list M, sheet F": 2,
+     "list M, sheet D": 1
+    }
+   },
+   "events": {
+    "decoded": true,
+    "entries": 21,
+    "goals": {
+     "n": 3,
+     "kinds": {
+      "regular": 3
+     },
+     "withoutPlayerId": 0,
+     "withoutSide": 0
+    },
+    "cards": {
+     "n": 5,
+     "kinds": {
+      "yellow": 5
+     },
+     "toManagers": 0,
+     "withoutPlayerId": 0
+    },
+    "substitutions": {
+     "n": 9,
+     "inWithoutId": 0,
+     "outWithoutId": 0
+    },
+    "fullTimeMark": true,
+    "shootoutPeriod": false
+   },
+   "rows": 42,
+   "minutes": {
+    "none": 0,
+    "zero": 11,
+    "above": 31,
+    "notWhole": 0
+   },
+   "maxMinutes": 90,
+   "sheet": {
+    "confirmed": true,
+    "entries": 42,
+    "withoutId": 0
+   }
+  },
+  "conference:last": {
+   "event": 225618,
+   "date": "2025-12-18",
+   "http": {
+    "playerStats": 200,
+    "stats": 200,
+    "lineups": 200,
+    "incidents": 200
+   },
+   "ok": true,
+   "players": 42,
+   "sides": {
+    "home": 19,
+    "away": 23,
+    "none": 0
+   },
+   "notes": {
+    "rows": 42,
+    "rowsWithoutId": 0,
+    "idsWithTwoRows": 0,
+    "safeguarded": [],
+    "unclaimed": {
+     "goals": 0,
+     "cards": 0,
+     "shots": 0
+    }
+   },
+   "sameAsLab": true,
+   "values": {
+    "minutes": {
+     "known": 42,
+     "unknown": {}
+    },
+    "start": {
+     "known": 0,
+     "unknown": {
+      "last season's start is stored as unknown (owner, 2026-12-31)": 42
+     }
+    },
+    "position": {
+     "known": 31,
+     "unknown": {
+      "the position list does not carry their id": 11
+     }
+    },
+    "shot": {
+     "known": 42,
+     "unknown": {}
+    },
+    "onTarget": {
+     "known": 42,
+     "unknown": {}
+    },
+    "xg": {
+     "known": 42,
+     "unknown": {}
+    },
+    "goal": {
+     "known": 42,
+     "unknown": {}
+    },
+    "assist": {
+     "known": 42,
+     "unknown": {}
+    },
+    "pass": {
+     "known": 42,
+     "unknown": {}
+    },
+    "tackle": {
+     "known": 42,
+     "unknown": {}
+    },
+    "interception": {
+     "known": 42,
+     "unknown": {}
+    },
+    "duelWon": {
+     "known": 42,
+     "unknown": {}
+    },
+    "duelLost": {
+     "known": 42,
+     "unknown": {}
+    },
+    "yellow": {
+     "known": 42,
+     "unknown": {}
+    },
+    "red": {
+     "known": 42,
+     "unknown": {}
+    }
+   },
+   "startAsTheSheetGivesIt": {
+    "known": 42,
+    "unknown": {}
+   },
+   "reader": {
+    "asked": 42,
+    "answered": 42,
+    "refused": {},
+    "start": {
+     "same": 42,
+     "different": 0,
+     "definitionUnknown": 0,
+     "readerSaysAbsent": 0
+    },
+    "goals": {
+     "same": 42,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "booked": {
+     "same": 42,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "sentOff": {
+     "same": 42,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "minutes": {
+     "same": 36,
+     "within1": 3,
+     "within5": 0,
+     "further": 3,
+     "definitionUnknown": 0,
+     "maxGap": 15,
+     "rowMore": 3,
+     "readerMore": 3
+    }
+   },
+   "shots": {
+    "list": true,
+    "entries": 34,
+    "counted": 34,
+    "withPlayerId": 34,
+    "withSide": 34,
+    "withXg": 34,
+    "sides": {
+     "shots": [
+      19,
+      15
+     ],
+     "onTarget": [
+      5,
+      5
+     ]
+    },
+    "team": {
+     "shots": [
+      19,
+      15
+     ],
+     "onTarget": [
+      5,
+      5
+     ]
+    },
+    "sidesSameAsTeam": {
+     "shots": true,
+     "onTarget": true
+    },
+    "perPlayer": {
+     "shot": {
+      "same": 42,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "onTarget": {
+      "same": 42,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "xg": {
+      "within005": 15,
+      "within05": 0,
+      "further": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 27,
+      "maxGap": 0.001
+     }
+    }
+   },
+   "position": {
+    "same": 25,
+    "different": 6,
+    "definitionUnknown": 11,
+    "notOnSheetById": 0,
+    "pairs": {
+     "list M, sheet F": 2,
+     "list M, sheet D": 2,
+     "list F, sheet M": 2
+    }
+   },
+   "events": {
+    "decoded": true,
+    "entries": 29,
+    "goals": {
+     "n": 5,
+     "kinds": {
+      "penalty": 1,
+      "regular": 4
+     },
+     "withoutPlayerId": 0,
+     "withoutSide": 0
+    },
+    "cards": {
+     "n": 10,
+     "kinds": {
+      "red": 1,
+      "yellow": 9
+     },
+     "toManagers": 1,
+     "withoutPlayerId": 0
+    },
+    "substitutions": {
+     "n": 9,
+     "inWithoutId": 0,
+     "outWithoutId": 0
+    },
+    "fullTimeMark": true,
+    "shootoutPeriod": false
+   },
+   "rows": 42,
+   "minutes": {
+    "none": 0,
+    "zero": 11,
+    "above": 31,
+    "notWhole": 0
+   },
+   "maxMinutes": 90,
+   "sheet": {
+    "confirmed": true,
+    "entries": 42,
+    "withoutId": 0
+   }
+  },
+  "eflchamp:this": {
+   "event": 214257,
+   "date": "2026-12-29",
+   "http": {
+    "playerStats": 200,
+    "stats": 200,
+    "lineups": 200,
+    "incidents": 200
+   },
+   "ok": true,
+   "players": 40,
+   "sides": {
+    "home": 20,
+    "away": 20,
+    "none": 0
+   },
+   "notes": {
+    "rows": 40,
+    "rowsWithoutId": 0,
+    "idsWithTwoRows": 0,
+    "safeguarded": [],
+    "unclaimed": {
+     "goals": 0,
+     "cards": 0,
+     "shots": 0
+    }
+   },
+   "sameAsLab": true,
+   "values": {
+    "minutes": {
+     "known": 40,
+     "unknown": {}
+    },
+    "start": {
+     "known": 40,
+     "unknown": {}
+    },
+    "position": {
+     "known": 29,
+     "unknown": {
+      "the position list does not carry their id": 11
+     }
+    },
+    "shot": {
+     "known": 40,
+     "unknown": {}
+    },
+    "onTarget": {
+     "known": 40,
+     "unknown": {}
+    },
+    "xg": {
+     "known": 40,
+     "unknown": {}
+    },
+    "goal": {
+     "known": 40,
+     "unknown": {}
+    },
+    "assist": {
+     "known": 40,
+     "unknown": {}
+    },
+    "pass": {
+     "known": 40,
+     "unknown": {}
+    },
+    "tackle": {
+     "known": 40,
+     "unknown": {}
+    },
+    "interception": {
+     "known": 40,
+     "unknown": {}
+    },
+    "duelWon": {
+     "known": 40,
+     "unknown": {}
+    },
+    "duelLost": {
+     "known": 40,
+     "unknown": {}
+    },
+    "yellow": {
+     "known": 40,
+     "unknown": {}
+    },
+    "red": {
+     "known": 40,
+     "unknown": {}
+    }
+   },
+   "startAsTheSheetGivesIt": {
+    "known": 40,
+    "unknown": {}
+   },
+   "reader": {
+    "asked": 40,
+    "answered": 40,
+    "refused": {},
+    "start": {
+     "same": 40,
+     "different": 0,
+     "definitionUnknown": 0,
+     "readerSaysAbsent": 0
+    },
+    "goals": {
+     "same": 40,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "booked": {
+     "same": 40,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "sentOff": {
+     "same": 40,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "minutes": {
+     "same": 36,
+     "within1": 2,
+     "within5": 0,
+     "further": 2,
+     "definitionUnknown": 0,
+     "maxGap": 6,
+     "rowMore": 3,
+     "readerMore": 1
+    }
+   },
+   "shots": {
+    "list": true,
+    "entries": 21,
+    "counted": 21,
+    "withPlayerId": 21,
+    "withSide": 21,
+    "withXg": 21,
+    "sides": {
+     "shots": [
+      6,
+      15
+     ],
+     "onTarget": [
+      1,
+      8
+     ]
+    },
+    "team": {
+     "shots": [
+      6,
+      15
+     ],
+     "onTarget": [
+      1,
+      8
+     ]
+    },
+    "sidesSameAsTeam": {
+     "shots": true,
+     "onTarget": true
+    },
+    "perPlayer": {
+     "shot": {
+      "same": 40,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "onTarget": {
+      "same": 40,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "xg": {
+      "within005": 10,
+      "within05": 1,
+      "further": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 29,
+      "maxGap": 0.032
+     }
+    }
+   },
+   "position": {
+    "same": 27,
+    "different": 2,
+    "definitionUnknown": 11,
+    "notOnSheetById": 0,
+    "pairs": {
+     "list F, sheet M": 2
+    }
+   },
+   "events": {
+    "decoded": true,
+    "entries": 19,
+    "goals": {
+     "n": 3,
+     "kinds": {
+      "regular": 2,
+      "penalty": 1
+     },
+     "withoutPlayerId": 0,
+     "withoutSide": 0
+    },
+    "cards": {
+     "n": 5,
+     "kinds": {
+      "yellow": 5
+     },
+     "toManagers": 0,
+     "withoutPlayerId": 0
+    },
+    "substitutions": {
+     "n": 7,
+     "inWithoutId": 0,
+     "outWithoutId": 0
+    },
+    "fullTimeMark": true,
+    "shootoutPeriod": false
+   },
+   "rows": 40,
+   "minutes": {
+    "none": 0,
+    "zero": 11,
+    "above": 29,
+    "notWhole": 0
+   },
+   "maxMinutes": 90,
+   "sheet": {
+    "confirmed": true,
+    "entries": 40,
+    "withoutId": 0
+   }
+  },
+  "eflchamp:last": {
+   "event": 3727,
+   "date": "2026-01-31",
+   "http": {
+    "playerStats": 200,
+    "stats": 200,
+    "lineups": 200,
+    "incidents": 200
+   },
+   "ok": true,
+   "players": 40,
+   "sides": {
+    "home": 20,
+    "away": 20,
+    "none": 0
+   },
+   "notes": {
+    "rows": 40,
+    "rowsWithoutId": 0,
+    "idsWithTwoRows": 0,
+    "safeguarded": [],
+    "unclaimed": {
+     "goals": 0,
+     "cards": 0,
+     "shots": 0
+    }
+   },
+   "sameAsLab": true,
+   "values": {
+    "minutes": {
+     "known": 40,
+     "unknown": {}
+    },
+    "start": {
+     "known": 0,
+     "unknown": {
+      "last season's start is stored as unknown (owner, 2026-12-31)": 40
+     }
+    },
+    "position": {
+     "known": 30,
+     "unknown": {
+      "the position list does not carry their id": 10
+     }
+    },
+    "shot": {
+     "known": 40,
+     "unknown": {}
+    },
+    "onTarget": {
+     "known": 40,
+     "unknown": {}
+    },
+    "xg": {
+     "known": 40,
+     "unknown": {}
+    },
+    "goal": {
+     "known": 40,
+     "unknown": {}
+    },
+    "assist": {
+     "known": 40,
+     "unknown": {}
+    },
+    "pass": {
+     "known": 40,
+     "unknown": {}
+    },
+    "tackle": {
+     "known": 40,
+     "unknown": {}
+    },
+    "interception": {
+     "known": 40,
+     "unknown": {}
+    },
+    "duelWon": {
+     "known": 40,
+     "unknown": {}
+    },
+    "duelLost": {
+     "known": 40,
+     "unknown": {}
+    },
+    "yellow": {
+     "known": 40,
+     "unknown": {}
+    },
+    "red": {
+     "known": 40,
+     "unknown": {}
+    }
+   },
+   "startAsTheSheetGivesIt": {
+    "known": 0,
+    "unknown": {
+     "the team sheet does not carry their id": 40
+    }
+   },
+   "reader": {
+    "asked": 40,
+    "answered": 0,
+    "refused": {
+     "its record does not reach full time": 40
+    },
+    "start": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0,
+     "readerSaysAbsent": 0
+    },
+    "goals": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "booked": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "sentOff": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "minutes": {
+     "same": 0,
+     "within1": 0,
+     "within5": 0,
+     "further": 0,
+     "definitionUnknown": 0,
+     "maxGap": 0,
+     "rowMore": 0,
+     "readerMore": 0
+    }
+   },
+   "shots": {
+    "list": true,
+    "entries": 21,
+    "counted": 21,
+    "withPlayerId": 21,
+    "withSide": 21,
+    "withXg": 21,
+    "sides": {
+     "shots": [
+      10,
+      11
+     ],
+     "onTarget": [
+      3,
+      4
+     ]
+    },
+    "team": {
+     "shots": [
+      10,
+      11
+     ],
+     "onTarget": [
+      3,
+      4
+     ]
+    },
+    "sidesSameAsTeam": {
+     "shots": true,
+     "onTarget": true
+    },
+    "perPlayer": {
+     "shot": {
+      "same": 40,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "onTarget": {
+      "same": 40,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "xg": {
+      "within005": 1,
+      "within05": 5,
+      "further": 6,
+      "definitionUnknown": 0,
+      "rowUnknown": 28,
+      "maxGap": 0.177
+     }
+    }
+   },
+   "position": {
+    "same": 0,
+    "different": 0,
+    "definitionUnknown": 0,
+    "notOnSheetById": 40,
+    "pairs": {}
+   },
+   "events": {
+    "decoded": true,
+    "entries": 15,
+    "goals": {
+     "n": 2,
+     "kinds": {
+      "regular": 2
+     },
+     "withoutPlayerId": 0,
+     "withoutSide": 0
+    },
+    "cards": {
+     "n": 5,
+     "kinds": {
+      "yellow": 5
+     },
+     "toManagers": 0,
+     "withoutPlayerId": 0
+    },
+    "substitutions": {
+     "n": 8,
+     "inWithoutId": 8,
+     "outWithoutId": 8
+    },
+    "fullTimeMark": false,
+    "shootoutPeriod": false
+   },
+   "rows": 40,
+   "minutes": {
+    "none": 0,
+    "zero": 10,
+    "above": 30,
+    "notWhole": 0
+   },
+   "maxMinutes": 90,
+   "sheet": {
+    "confirmed": true,
+    "entries": 40,
+    "withoutId": 40
+   }
+  },
+  "eflcup:this": {
+   "event": 649360,
+   "date": "2026-12-16",
+   "http": {
+    "playerStats": 200,
+    "stats": 200,
+    "lineups": 200,
+    "incidents": 200
+   },
+   "ok": true,
+   "players": 40,
+   "sides": {
+    "home": 20,
+    "away": 20,
+    "none": 0
+   },
+   "notes": {
+    "rows": 40,
+    "rowsWithoutId": 0,
+    "idsWithTwoRows": 0,
+    "safeguarded": [],
+    "unclaimed": {
+     "goals": 0,
+     "cards": 0,
+     "shots": 0
+    }
+   },
+   "sameAsLab": true,
+   "values": {
+    "minutes": {
+     "known": 40,
+     "unknown": {}
+    },
+    "start": {
+     "known": 40,
+     "unknown": {}
+    },
+    "position": {
+     "known": 32,
+     "unknown": {
+      "the position list does not carry their id": 8
+     }
+    },
+    "shot": {
+     "known": 40,
+     "unknown": {}
+    },
+    "onTarget": {
+     "known": 40,
+     "unknown": {}
+    },
+    "xg": {
+     "known": 0,
+     "unknown": {
+      "the provider says the match has no expected goals": 40
+     }
+    },
+    "goal": {
+     "known": 40,
+     "unknown": {}
+    },
+    "assist": {
+     "known": 40,
+     "unknown": {}
+    },
+    "pass": {
+     "known": 40,
+     "unknown": {}
+    },
+    "tackle": {
+     "known": 40,
+     "unknown": {}
+    },
+    "interception": {
+     "known": 40,
+     "unknown": {}
+    },
+    "duelWon": {
+     "known": 40,
+     "unknown": {}
+    },
+    "duelLost": {
+     "known": 40,
+     "unknown": {}
+    },
+    "yellow": {
+     "known": 40,
+     "unknown": {}
+    },
+    "red": {
+     "known": 40,
+     "unknown": {}
+    }
+   },
+   "startAsTheSheetGivesIt": {
+    "known": 40,
+    "unknown": {}
+   },
+   "reader": {
+    "asked": 40,
+    "answered": 40,
+    "refused": {},
+    "start": {
+     "same": 40,
+     "different": 0,
+     "definitionUnknown": 0,
+     "readerSaysAbsent": 0
+    },
+    "goals": {
+     "same": 40,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "booked": {
+     "same": 40,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "sentOff": {
+     "same": 40,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "minutes": {
+     "same": 37,
+     "within1": 2,
+     "within5": 1,
+     "further": 0,
+     "definitionUnknown": 0,
+     "maxGap": 4,
+     "rowMore": 2,
+     "readerMore": 1
+    }
+   },
+   "shots": {
+    "list": true,
+    "entries": 17,
+    "counted": 17,
+    "withPlayerId": 17,
+    "withSide": 17,
+    "withXg": 17,
+    "sides": {
+     "shots": [
+      10,
+      7
+     ],
+     "onTarget": [
+      5,
+      3
+     ]
+    },
+    "team": {
+     "shots": [
+      10,
+      7
+     ],
+     "onTarget": [
+      5,
+      3
+     ]
+    },
+    "sidesSameAsTeam": {
+     "shots": true,
+     "onTarget": true
+    },
+    "perPlayer": {
+     "shot": {
+      "same": 40,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "onTarget": {
+      "same": 40,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "xg": {
+      "within005": 0,
+      "within05": 0,
+      "further": 0,
+      "definitionUnknown": 40,
+      "rowUnknown": 0,
+      "maxGap": 0
+     }
+    }
+   },
+   "position": {
+    "same": 26,
+    "different": 6,
+    "definitionUnknown": 8,
+    "notOnSheetById": 0,
+    "pairs": {
+     "list M, sheet F": 3,
+     "list D, sheet M": 1,
+     "list M, sheet D": 1,
+     "list F, sheet M": 1
+    }
+   },
+   "events": {
+    "decoded": true,
+    "entries": 20,
+    "goals": {
+     "n": 1,
+     "kinds": {
+      "regular": 1
+     },
+     "withoutPlayerId": 0,
+     "withoutSide": 0
+    },
+    "cards": {
+     "n": 5,
+     "kinds": {
+      "yellow": 5
+     },
+     "toManagers": 0,
+     "withoutPlayerId": 0
+    },
+    "substitutions": {
+     "n": 10,
+     "inWithoutId": 0,
+     "outWithoutId": 0
+    },
+    "fullTimeMark": true,
+    "shootoutPeriod": false
+   },
+   "rows": 40,
+   "minutes": {
+    "none": 0,
+    "zero": 8,
+    "above": 32,
+    "notWhole": 0
+   },
+   "maxMinutes": 90,
+   "sheet": {
+    "confirmed": true,
+    "entries": 40,
+    "withoutId": 0
+   }
+  },
+  "eflcup:last": {
+   "event": 203247,
+   "date": "2025-12-23",
+   "http": {
+    "playerStats": 200,
+    "stats": 200,
+    "lineups": 200,
+    "incidents": 200
+   },
+   "ok": true,
+   "players": 40,
+   "sides": {
+    "home": 20,
+    "away": 20,
+    "none": 0
+   },
+   "notes": {
+    "rows": 40,
+    "rowsWithoutId": 0,
+    "idsWithTwoRows": 0,
+    "safeguarded": [],
+    "unclaimed": {
+     "goals": 0,
+     "cards": 0,
+     "shots": 0
+    }
+   },
+   "sameAsLab": true,
+   "values": {
+    "minutes": {
+     "known": 40,
+     "unknown": {}
+    },
+    "start": {
+     "known": 0,
+     "unknown": {
+      "last season's start is stored as unknown (owner, 2026-12-31)": 40
+     }
+    },
+    "position": {
+     "known": 31,
+     "unknown": {
+      "the position list does not carry their id": 9
+     }
+    },
+    "shot": {
+     "known": 40,
+     "unknown": {}
+    },
+    "onTarget": {
+     "known": 40,
+     "unknown": {}
+    },
+    "xg": {
+     "known": 0,
+     "unknown": {
+      "the provider says the match has no expected goals": 40
+     }
+    },
+    "goal": {
+     "known": 40,
+     "unknown": {}
+    },
+    "assist": {
+     "known": 40,
+     "unknown": {}
+    },
+    "pass": {
+     "known": 40,
+     "unknown": {}
+    },
+    "tackle": {
+     "known": 40,
+     "unknown": {}
+    },
+    "interception": {
+     "known": 40,
+     "unknown": {}
+    },
+    "duelWon": {
+     "known": 40,
+     "unknown": {}
+    },
+    "duelLost": {
+     "known": 40,
+     "unknown": {}
+    },
+    "yellow": {
+     "known": 40,
+     "unknown": {}
+    },
+    "red": {
+     "known": 40,
+     "unknown": {}
+    }
+   },
+   "startAsTheSheetGivesIt": {
+    "known": 40,
+    "unknown": {}
+   },
+   "reader": {
+    "asked": 40,
+    "answered": 0,
+    "refused": {
+     "its record does not reach full time": 40
+    },
+    "start": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0,
+     "readerSaysAbsent": 0
+    },
+    "goals": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "booked": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "sentOff": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "minutes": {
+     "same": 0,
+     "within1": 0,
+     "within5": 0,
+     "further": 0,
+     "definitionUnknown": 0,
+     "maxGap": 0,
+     "rowMore": 0,
+     "readerMore": 0
+    }
+   },
+   "shots": {
+    "list": true,
+    "entries": 50,
+    "counted": 33,
+    "withPlayerId": 33,
+    "withSide": 33,
+    "withXg": 33,
+    "sides": {
+     "shots": [
+      25,
+      8
+     ],
+     "onTarget": [
+      7,
+      1
+     ]
+    },
+    "team": {
+     "shots": [
+      25,
+      8
+     ],
+     "onTarget": [
+      7,
+      1
+     ]
+    },
+    "sidesSameAsTeam": {
+     "shots": true,
+     "onTarget": true
+    },
+    "perPlayer": {
+     "shot": {
+      "same": 40,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "onTarget": {
+      "same": 40,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "xg": {
+      "within005": 0,
+      "within05": 0,
+      "further": 0,
+      "definitionUnknown": 40,
+      "rowUnknown": 0,
+      "maxGap": 0
+     }
+    }
+   },
+   "position": {
+    "same": 27,
+    "different": 4,
+    "definitionUnknown": 9,
+    "notOnSheetById": 0,
+    "pairs": {
+     "list D, sheet M": 1,
+     "list F, sheet M": 1,
+     "list M, sheet D": 1,
+     "list M, sheet F": 1
+    }
+   },
+   "events": {
+    "decoded": true,
+    "entries": 12,
+    "goals": {
+     "n": 2,
+     "kinds": {
+      "regular": 1,
+      "ownGoal": 1
+     },
+     "withoutPlayerId": 0,
+     "withoutSide": 0
+    },
+    "cards": {
+     "n": 1,
+     "kinds": {
+      "yellow": 1
+     },
+     "toManagers": 0,
+     "withoutPlayerId": 0
+    },
+    "substitutions": {
+     "n": 9,
+     "inWithoutId": 0,
+     "outWithoutId": 0
+    },
+    "fullTimeMark": false,
+    "shootoutPeriod": false
+   },
+   "rows": 40,
+   "minutes": {
+    "none": 0,
+    "zero": 9,
+    "above": 31,
+    "notWhole": 0
+   },
+   "maxMinutes": 90,
+   "sheet": {
+    "confirmed": true,
+    "entries": 40,
+    "withoutId": 0
+   }
+  },
+  "laliga:this": {
+   "event": 215680,
+   "date": "2026-12-21",
+   "http": {
+    "playerStats": 200,
+    "stats": 200,
+    "lineups": 200,
+    "incidents": 200
+   },
+   "ok": true,
+   "players": 45,
+   "sides": {
+    "home": 23,
+    "away": 22,
+    "none": 0
+   },
+   "notes": {
+    "rows": 45,
+    "rowsWithoutId": 0,
+    "idsWithTwoRows": 0,
+    "safeguarded": [],
+    "unclaimed": {
+     "goals": 0,
+     "cards": 0,
+     "shots": 0
+    }
+   },
+   "sameAsLab": true,
+   "values": {
+    "minutes": {
+     "known": 45,
+     "unknown": {}
+    },
+    "start": {
+     "known": 45,
+     "unknown": {}
+    },
+    "position": {
+     "known": 32,
+     "unknown": {
+      "the position list does not carry their id": 13
+     }
+    },
+    "shot": {
+     "known": 45,
+     "unknown": {}
+    },
+    "onTarget": {
+     "known": 45,
+     "unknown": {}
+    },
+    "xg": {
+     "known": 45,
+     "unknown": {}
+    },
+    "goal": {
+     "known": 45,
+     "unknown": {}
+    },
+    "assist": {
+     "known": 45,
+     "unknown": {}
+    },
+    "pass": {
+     "known": 45,
+     "unknown": {}
+    },
+    "tackle": {
+     "known": 45,
+     "unknown": {}
+    },
+    "interception": {
+     "known": 45,
+     "unknown": {}
+    },
+    "duelWon": {
+     "known": 45,
+     "unknown": {}
+    },
+    "duelLost": {
+     "known": 45,
+     "unknown": {}
+    },
+    "yellow": {
+     "known": 45,
+     "unknown": {}
+    },
+    "red": {
+     "known": 45,
+     "unknown": {}
+    }
+   },
+   "startAsTheSheetGivesIt": {
+    "known": 45,
+    "unknown": {}
+   },
+   "reader": {
+    "asked": 45,
+    "answered": 38,
+    "refused": {
+     "a substitution on their side does not say who came on": 7
+    },
+    "start": {
+     "same": 38,
+     "different": 0,
+     "definitionUnknown": 0,
+     "readerSaysAbsent": 0
+    },
+    "goals": {
+     "same": 38,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "booked": {
+     "same": 38,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "sentOff": {
+     "same": 38,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "minutes": {
+     "same": 38,
+     "within1": 0,
+     "within5": 0,
+     "further": 0,
+     "definitionUnknown": 0,
+     "maxGap": 0,
+     "rowMore": 0,
+     "readerMore": 0
+    }
+   },
+   "shots": {
+    "list": true,
+    "entries": 29,
+    "counted": 29,
+    "withPlayerId": 29,
+    "withSide": 29,
+    "withXg": 29,
+    "sides": {
+     "shots": [
+      18,
+      11
+     ],
+     "onTarget": [
+      4,
+      4
+     ]
+    },
+    "team": {
+     "shots": [
+      18,
+      11
+     ],
+     "onTarget": [
+      4,
+      4
+     ]
+    },
+    "sidesSameAsTeam": {
+     "shots": true,
+     "onTarget": true
+    },
+    "perPlayer": {
+     "shot": {
+      "same": 45,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "onTarget": {
+      "same": 45,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "xg": {
+      "within005": 14,
+      "within05": 2,
+      "further": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 29,
+      "maxGap": 0.025
+     }
+    }
+   },
+   "position": {
+    "same": 29,
+    "different": 3,
+    "definitionUnknown": 13,
+    "notOnSheetById": 0,
+    "pairs": {
+     "list M, sheet F": 2,
+     "list D, sheet M": 1
+    }
+   },
+   "events": {
+    "decoded": true,
+    "entries": 24,
+    "goals": {
+     "n": 3,
+     "kinds": {
+      "regular": 3
+     },
+     "withoutPlayerId": 0,
+     "withoutSide": 0
+    },
+    "cards": {
+     "n": 5,
+     "kinds": {
+      "yellow": 4,
+      "red": 1
+     },
+     "toManagers": 0,
+     "withoutPlayerId": 0
+    },
+    "substitutions": {
+     "n": 11,
+     "inWithoutId": 1,
+     "outWithoutId": 0
+    },
+    "fullTimeMark": true,
+    "shootoutPeriod": false
+   },
+   "rows": 45,
+   "minutes": {
+    "none": 0,
+    "zero": 13,
+    "above": 32,
+    "notWhole": 0
+   },
+   "maxMinutes": 90,
+   "sheet": {
+    "confirmed": true,
+    "entries": 45,
+    "withoutId": 0
+   }
+  },
+  "laliga:last": {
+   "event": 893,
+   "date": "2026-01-25",
+   "http": {
+    "playerStats": 200,
+    "stats": 200,
+    "lineups": 200,
+    "incidents": 200
+   },
+   "ok": true,
+   "players": 39,
+   "sides": {
+    "home": 20,
+    "away": 19,
+    "none": 0
+   },
+   "notes": {
+    "rows": 39,
+    "rowsWithoutId": 0,
+    "idsWithTwoRows": 0,
+    "safeguarded": [],
+    "unclaimed": {
+     "goals": 0,
+     "cards": 0,
+     "shots": 0
+    }
+   },
+   "sameAsLab": true,
+   "values": {
+    "minutes": {
+     "known": 39,
+     "unknown": {}
+    },
+    "start": {
+     "known": 0,
+     "unknown": {
+      "last season's start is stored as unknown (owner, 2026-12-31)": 39
+     }
+    },
+    "position": {
+     "known": 31,
+     "unknown": {
+      "the position list does not carry their id": 8
+     }
+    },
+    "shot": {
+     "known": 39,
+     "unknown": {}
+    },
+    "onTarget": {
+     "known": 39,
+     "unknown": {}
+    },
+    "xg": {
+     "known": 39,
+     "unknown": {}
+    },
+    "goal": {
+     "known": 39,
+     "unknown": {}
+    },
+    "assist": {
+     "known": 39,
+     "unknown": {}
+    },
+    "pass": {
+     "known": 39,
+     "unknown": {}
+    },
+    "tackle": {
+     "known": 39,
+     "unknown": {}
+    },
+    "interception": {
+     "known": 39,
+     "unknown": {}
+    },
+    "duelWon": {
+     "known": 39,
+     "unknown": {}
+    },
+    "duelLost": {
+     "known": 39,
+     "unknown": {}
+    },
+    "yellow": {
+     "known": 39,
+     "unknown": {}
+    },
+    "red": {
+     "known": 39,
+     "unknown": {}
+    }
+   },
+   "startAsTheSheetGivesIt": {
+    "known": 0,
+    "unknown": {
+     "the team sheet does not carry their id": 39
+    }
+   },
+   "reader": {
+    "asked": 39,
+    "answered": 0,
+    "refused": {
+     "its record does not reach full time": 39
+    },
+    "start": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0,
+     "readerSaysAbsent": 0
+    },
+    "goals": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "booked": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "sentOff": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "minutes": {
+     "same": 0,
+     "within1": 0,
+     "within5": 0,
+     "further": 0,
+     "definitionUnknown": 0,
+     "maxGap": 0,
+     "rowMore": 0,
+     "readerMore": 0
+    }
+   },
+   "shots": {
+    "list": true,
+    "entries": 35,
+    "counted": 35,
+    "withPlayerId": 35,
+    "withSide": 35,
+    "withXg": 35,
+    "sides": {
+     "shots": [
+      17,
+      18
+     ],
+     "onTarget": [
+      9,
+      4
+     ]
+    },
+    "team": {
+     "shots": [
+      17,
+      18
+     ],
+     "onTarget": [
+      9,
+      4
+     ]
+    },
+    "sidesSameAsTeam": {
+     "shots": true,
+     "onTarget": true
+    },
+    "perPlayer": {
+     "shot": {
+      "same": 39,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "onTarget": {
+      "same": 39,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "xg": {
+      "within005": 9,
+      "within05": 4,
+      "further": 3,
+      "definitionUnknown": 0,
+      "rowUnknown": 23,
+      "maxGap": 0.114
+     }
+    }
+   },
+   "position": {
+    "same": 0,
+    "different": 0,
+    "definitionUnknown": 0,
+    "notOnSheetById": 39,
+    "pairs": {}
+   },
+   "events": {
+    "decoded": true,
+    "entries": 14,
+    "goals": {
+     "n": 3,
+     "kinds": {
+      "regular": 3
+     },
+     "withoutPlayerId": 0,
+     "withoutSide": 0
+    },
+    "cards": {
+     "n": 2,
+     "kinds": {
+      "yellow": 2
+     },
+     "toManagers": 0,
+     "withoutPlayerId": 0
+    },
+    "substitutions": {
+     "n": 9,
+     "inWithoutId": 9,
+     "outWithoutId": 9
+    },
+    "fullTimeMark": false,
+    "shootoutPeriod": false
+   },
+   "rows": 39,
+   "minutes": {
+    "none": 0,
+    "zero": 8,
+    "above": 31,
+    "notWhole": 0
+   },
+   "maxMinutes": 90,
+   "sheet": {
+    "confirmed": true,
+    "entries": 39,
+    "withoutId": 39
+   }
+  },
+  "seriea:this": {
+   "event": 210209,
+   "date": "2026-12-20",
+   "http": {
+    "playerStats": 200,
+    "stats": 200,
+    "lineups": 200,
+    "incidents": 200
+   },
+   "ok": true,
+   "players": 43,
+   "sides": {
+    "home": 23,
+    "away": 20,
+    "none": 0
+   },
+   "notes": {
+    "rows": 43,
+    "rowsWithoutId": 0,
+    "idsWithTwoRows": 0,
+    "safeguarded": [],
+    "unclaimed": {
+     "goals": 0,
+     "cards": 0,
+     "shots": 0
+    }
+   },
+   "sameAsLab": true,
+   "values": {
+    "minutes": {
+     "known": 43,
+     "unknown": {}
+    },
+    "start": {
+     "known": 43,
+     "unknown": {}
+    },
+    "position": {
+     "known": 32,
+     "unknown": {
+      "the position list does not carry their id": 11
+     }
+    },
+    "shot": {
+     "known": 43,
+     "unknown": {}
+    },
+    "onTarget": {
+     "known": 43,
+     "unknown": {}
+    },
+    "xg": {
+     "known": 43,
+     "unknown": {}
+    },
+    "goal": {
+     "known": 43,
+     "unknown": {}
+    },
+    "assist": {
+     "known": 43,
+     "unknown": {}
+    },
+    "pass": {
+     "known": 43,
+     "unknown": {}
+    },
+    "tackle": {
+     "known": 43,
+     "unknown": {}
+    },
+    "interception": {
+     "known": 43,
+     "unknown": {}
+    },
+    "duelWon": {
+     "known": 43,
+     "unknown": {}
+    },
+    "duelLost": {
+     "known": 43,
+     "unknown": {}
+    },
+    "yellow": {
+     "known": 43,
+     "unknown": {}
+    },
+    "red": {
+     "known": 43,
+     "unknown": {}
+    }
+   },
+   "startAsTheSheetGivesIt": {
+    "known": 43,
+    "unknown": {}
+   },
+   "reader": {
+    "asked": 43,
+    "answered": 43,
+    "refused": {},
+    "start": {
+     "same": 43,
+     "different": 0,
+     "definitionUnknown": 0,
+     "readerSaysAbsent": 0
+    },
+    "goals": {
+     "same": 43,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "booked": {
+     "same": 43,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "sentOff": {
+     "same": 43,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "minutes": {
+     "same": 41,
+     "within1": 2,
+     "within5": 0,
+     "further": 0,
+     "definitionUnknown": 0,
+     "maxGap": 1,
+     "rowMore": 1,
+     "readerMore": 1
+    }
+   },
+   "shots": {
+    "list": true,
+    "entries": 29,
+    "counted": 29,
+    "withPlayerId": 29,
+    "withSide": 29,
+    "withXg": 29,
+    "sides": {
+     "shots": [
+      11,
+      18
+     ],
+     "onTarget": [
+      4,
+      5
+     ]
+    },
+    "team": {
+     "shots": [
+      11,
+      18
+     ],
+     "onTarget": [
+      4,
+      5
+     ]
+    },
+    "sidesSameAsTeam": {
+     "shots": true,
+     "onTarget": true
+    },
+    "perPlayer": {
+     "shot": {
+      "same": 43,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "onTarget": {
+      "same": 43,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "xg": {
+      "within005": 18,
+      "within05": 0,
+      "further": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 25,
+      "maxGap": 0.003
+     }
+    }
+   },
+   "position": {
+    "same": 27,
+    "different": 5,
+    "definitionUnknown": 11,
+    "notOnSheetById": 0,
+    "pairs": {
+     "list M, sheet F": 1,
+     "list D, sheet M": 1,
+     "list M, sheet D": 2,
+     "list F, sheet M": 1
+    }
+   },
+   "events": {
+    "decoded": true,
+    "entries": 21,
+    "goals": {
+     "n": 4,
+     "kinds": {
+      "regular": 3,
+      "penalty": 1
+     },
+     "withoutPlayerId": 0,
+     "withoutSide": 0
+    },
+    "cards": {
+     "n": 1,
+     "kinds": {
+      "yellow": 1
+     },
+     "toManagers": 0,
+     "withoutPlayerId": 0
+    },
+    "substitutions": {
+     "n": 10,
+     "inWithoutId": 0,
+     "outWithoutId": 0
+    },
+    "fullTimeMark": true,
+    "shootoutPeriod": false
+   },
+   "rows": 43,
+   "minutes": {
+    "none": 0,
+    "zero": 11,
+    "above": 32,
+    "notWhole": 0
+   },
+   "maxMinutes": 90,
+   "sheet": {
+    "confirmed": true,
+    "entries": 43,
+    "withoutId": 0
+   }
+  },
+  "seriea:last": {
+   "event": 1279,
+   "date": "2026-01-17",
+   "http": {
+    "playerStats": 200,
+    "stats": 200,
+    "lineups": 200,
+    "incidents": 200
+   },
+   "ok": true,
+   "players": 46,
+   "sides": {
+    "home": 22,
+    "away": 24,
+    "none": 0
+   },
+   "notes": {
+    "rows": 46,
+    "rowsWithoutId": 0,
+    "idsWithTwoRows": 0,
+    "safeguarded": [
+     "assist"
+    ],
+    "unclaimed": {
+     "goals": 0,
+     "cards": 0,
+     "shots": 0
+    }
+   },
+   "sameAsLab": true,
+   "values": {
+    "minutes": {
+     "known": 46,
+     "unknown": {}
+    },
+    "start": {
+     "known": 0,
+     "unknown": {
+      "last season's start is stored as unknown (owner, 2026-12-31)": 46
+     }
+    },
+    "position": {
+     "known": 31,
+     "unknown": {
+      "the position list does not carry their id": 15
+     }
+    },
+    "shot": {
+     "known": 46,
+     "unknown": {}
+    },
+    "onTarget": {
+     "known": 46,
+     "unknown": {}
+    },
+    "xg": {
+     "known": 46,
+     "unknown": {}
+    },
+    "goal": {
+     "known": 46,
+     "unknown": {}
+    },
+    "assist": {
+     "known": 0,
+     "unknown": {
+      "it is 0 for every player in this match": 46
+     }
+    },
+    "pass": {
+     "known": 46,
+     "unknown": {}
+    },
+    "tackle": {
+     "known": 46,
+     "unknown": {}
+    },
+    "interception": {
+     "known": 46,
+     "unknown": {}
+    },
+    "duelWon": {
+     "known": 46,
+     "unknown": {}
+    },
+    "duelLost": {
+     "known": 46,
+     "unknown": {}
+    },
+    "yellow": {
+     "known": 46,
+     "unknown": {}
+    },
+    "red": {
+     "known": 46,
+     "unknown": {}
+    }
+   },
+   "startAsTheSheetGivesIt": {
+    "known": 0,
+    "unknown": {
+     "the team sheet does not carry their id": 46
+    }
+   },
+   "reader": {
+    "asked": 46,
+    "answered": 0,
+    "refused": {
+     "the team sheet has an unnamed player, so their absence cannot be confirmed": 27,
+     "the match events name them but the team sheet does not": 19
+    },
+    "start": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0,
+     "readerSaysAbsent": 0
+    },
+    "goals": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "booked": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "sentOff": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "minutes": {
+     "same": 0,
+     "within1": 0,
+     "within5": 0,
+     "further": 0,
+     "definitionUnknown": 0,
+     "maxGap": 0,
+     "rowMore": 0,
+     "readerMore": 0
+    }
+   },
+   "shots": {
+    "list": true,
+    "entries": 32,
+    "counted": 32,
+    "withPlayerId": 32,
+    "withSide": 32,
+    "withXg": 32,
+    "sides": {
+     "shots": [
+      11,
+      21
+     ],
+     "onTarget": [
+      4,
+      4
+     ]
+    },
+    "team": {
+     "shots": [
+      11,
+      21
+     ],
+     "onTarget": [
+      4,
+      4
+     ]
+    },
+    "sidesSameAsTeam": {
+     "shots": true,
+     "onTarget": true
+    },
+    "perPlayer": {
+     "shot": {
+      "same": 46,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "onTarget": {
+      "same": 46,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "xg": {
+      "within005": 14,
+      "within05": 5,
+      "further": 1,
+      "definitionUnknown": 0,
+      "rowUnknown": 26,
+      "maxGap": 0.081
+     }
+    }
+   },
+   "position": {
+    "same": 0,
+    "different": 0,
+    "definitionUnknown": 0,
+    "notOnSheetById": 46,
+    "pairs": {}
+   },
+   "events": {
+    "decoded": true,
+    "entries": 17,
+    "goals": {
+     "n": 1,
+     "kinds": {
+      "regular": 1
+     },
+     "withoutPlayerId": 0,
+     "withoutSide": 0
+    },
+    "cards": {
+     "n": 3,
+     "kinds": {
+      "yellow": 3
+     },
+     "toManagers": 1,
+     "withoutPlayerId": 0
+    },
+    "substitutions": {
+     "n": 9,
+     "inWithoutId": 0,
+     "outWithoutId": 0
+    },
+    "fullTimeMark": true,
+    "shootoutPeriod": false
+   },
+   "rows": 46,
+   "minutes": {
+    "none": 0,
+    "zero": 15,
+    "above": 31,
+    "notWhole": 0
+   },
+   "maxMinutes": 90,
+   "sheet": {
+    "confirmed": true,
+    "entries": 46,
+    "withoutId": 46
+   }
+  },
+  "bundesliga:this": {
+   "event": 213790,
+   "date": "2026-12-20",
+   "http": {
+    "playerStats": 200,
+    "stats": 200,
+    "lineups": 200,
+    "incidents": 200
+   },
+   "ok": true,
+   "players": 40,
+   "sides": {
+    "home": 20,
+    "away": 20,
+    "none": 0
+   },
+   "notes": {
+    "rows": 40,
+    "rowsWithoutId": 0,
+    "idsWithTwoRows": 0,
+    "safeguarded": [],
+    "unclaimed": {
+     "goals": 0,
+     "cards": 0,
+     "shots": 0
+    }
+   },
+   "sameAsLab": true,
+   "values": {
+    "minutes": {
+     "known": 40,
+     "unknown": {}
+    },
+    "start": {
+     "known": 40,
+     "unknown": {}
+    },
+    "position": {
+     "known": 31,
+     "unknown": {
+      "the position list does not carry their id": 9
+     }
+    },
+    "shot": {
+     "known": 40,
+     "unknown": {}
+    },
+    "onTarget": {
+     "known": 40,
+     "unknown": {}
+    },
+    "xg": {
+     "known": 40,
+     "unknown": {}
+    },
+    "goal": {
+     "known": 40,
+     "unknown": {}
+    },
+    "assist": {
+     "known": 40,
+     "unknown": {}
+    },
+    "pass": {
+     "known": 40,
+     "unknown": {}
+    },
+    "tackle": {
+     "known": 40,
+     "unknown": {}
+    },
+    "interception": {
+     "known": 40,
+     "unknown": {}
+    },
+    "duelWon": {
+     "known": 40,
+     "unknown": {}
+    },
+    "duelLost": {
+     "known": 40,
+     "unknown": {}
+    },
+    "yellow": {
+     "known": 40,
+     "unknown": {}
+    },
+    "red": {
+     "known": 40,
+     "unknown": {}
+    }
+   },
+   "startAsTheSheetGivesIt": {
+    "known": 40,
+    "unknown": {}
+   },
+   "reader": {
+    "asked": 40,
+    "answered": 40,
+    "refused": {},
+    "start": {
+     "same": 40,
+     "different": 0,
+     "definitionUnknown": 0,
+     "readerSaysAbsent": 0
+    },
+    "goals": {
+     "same": 40,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "booked": {
+     "same": 40,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "sentOff": {
+     "same": 40,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "minutes": {
+     "same": 14,
+     "within1": 4,
+     "within5": 22,
+     "further": 0,
+     "definitionUnknown": 0,
+     "maxGap": 5,
+     "rowMore": 23,
+     "readerMore": 3
+    }
+   },
+   "shots": {
+    "list": true,
+    "entries": 34,
+    "counted": 34,
+    "withPlayerId": 34,
+    "withSide": 34,
+    "withXg": 34,
+    "sides": {
+     "shots": [
+      12,
+      22
+     ],
+     "onTarget": [
+      4,
+      6
+     ]
+    },
+    "team": {
+     "shots": [
+      12,
+      22
+     ],
+     "onTarget": [
+      4,
+      6
+     ]
+    },
+    "sidesSameAsTeam": {
+     "shots": true,
+     "onTarget": true
+    },
+    "perPlayer": {
+     "shot": {
+      "same": 40,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "onTarget": {
+      "same": 40,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "xg": {
+      "within005": 16,
+      "within05": 1,
+      "further": 1,
+      "definitionUnknown": 0,
+      "rowUnknown": 22,
+      "maxGap": 0.072
+     }
+    }
+   },
+   "position": {
+    "same": 28,
+    "different": 3,
+    "definitionUnknown": 9,
+    "notOnSheetById": 0,
+    "pairs": {
+     "list D, sheet M": 1,
+     "list M, sheet F": 2
+    }
+   },
+   "events": {
+    "decoded": true,
+    "entries": 21,
+    "goals": {
+     "n": 3,
+     "kinds": {
+      "regular": 3
+     },
+     "withoutPlayerId": 0,
+     "withoutSide": 0
+    },
+    "cards": {
+     "n": 4,
+     "kinds": {
+      "yellow": 4
+     },
+     "toManagers": 0,
+     "withoutPlayerId": 0
+    },
+    "substitutions": {
+     "n": 10,
+     "inWithoutId": 0,
+     "outWithoutId": 0
+    },
+    "fullTimeMark": true,
+    "shootoutPeriod": false
+   },
+   "rows": 40,
+   "minutes": {
+    "none": 0,
+    "zero": 8,
+    "above": 32,
+    "notWhole": 0
+   },
+   "maxMinutes": 94,
+   "sheet": {
+    "confirmed": true,
+    "entries": 40,
+    "withoutId": 0
+   }
+  },
+  "bundesliga:last": {
+   "event": 1613,
+   "date": "2026-01-17",
+   "http": {
+    "playerStats": 200,
+    "stats": 200,
+    "lineups": 200,
+    "incidents": 200
+   },
+   "ok": true,
+   "players": 40,
+   "sides": {
+    "home": 20,
+    "away": 20,
+    "none": 0
+   },
+   "notes": {
+    "rows": 40,
+    "rowsWithoutId": 0,
+    "idsWithTwoRows": 0,
+    "safeguarded": [
+     "assist"
+    ],
+    "unclaimed": {
+     "goals": 0,
+     "cards": 0,
+     "shots": 0
+    }
+   },
+   "sameAsLab": true,
+   "values": {
+    "minutes": {
+     "known": 40,
+     "unknown": {}
+    },
+    "start": {
+     "known": 0,
+     "unknown": {
+      "last season's start is stored as unknown (owner, 2026-12-31)": 40
+     }
+    },
+    "position": {
+     "known": 31,
+     "unknown": {
+      "the position list does not carry their id": 9
+     }
+    },
+    "shot": {
+     "known": 40,
+     "unknown": {}
+    },
+    "onTarget": {
+     "known": 40,
+     "unknown": {}
+    },
+    "xg": {
+     "known": 40,
+     "unknown": {}
+    },
+    "goal": {
+     "known": 40,
+     "unknown": {}
+    },
+    "assist": {
+     "known": 0,
+     "unknown": {
+      "it is 0 for every player in this match": 40
+     }
+    },
+    "pass": {
+     "known": 40,
+     "unknown": {}
+    },
+    "tackle": {
+     "known": 40,
+     "unknown": {}
+    },
+    "interception": {
+     "known": 40,
+     "unknown": {}
+    },
+    "duelWon": {
+     "known": 40,
+     "unknown": {}
+    },
+    "duelLost": {
+     "known": 40,
+     "unknown": {}
+    },
+    "yellow": {
+     "known": 40,
+     "unknown": {}
+    },
+    "red": {
+     "known": 40,
+     "unknown": {}
+    }
+   },
+   "startAsTheSheetGivesIt": {
+    "known": 0,
+    "unknown": {
+     "the team sheet does not carry their id": 40
+    }
+   },
+   "reader": {
+    "asked": 40,
+    "answered": 0,
+    "refused": {
+     "its record does not reach full time": 40
+    },
+    "start": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0,
+     "readerSaysAbsent": 0
+    },
+    "goals": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "booked": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "sentOff": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "minutes": {
+     "same": 0,
+     "within1": 0,
+     "within5": 0,
+     "further": 0,
+     "definitionUnknown": 0,
+     "maxGap": 0,
+     "rowMore": 0,
+     "readerMore": 0
+    }
+   },
+   "shots": {
+    "list": true,
+    "entries": 31,
+    "counted": 31,
+    "withPlayerId": 31,
+    "withSide": 31,
+    "withXg": 31,
+    "sides": {
+     "shots": [
+      25,
+      6
+     ],
+     "onTarget": [
+      12,
+      0
+     ]
+    },
+    "team": {
+     "shots": [
+      25,
+      6
+     ],
+     "onTarget": [
+      12,
+      0
+     ]
+    },
+    "sidesSameAsTeam": {
+     "shots": true,
+     "onTarget": true
+    },
+    "perPlayer": {
+     "shot": {
+      "same": 40,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "onTarget": {
+      "same": 40,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "xg": {
+      "within005": 8,
+      "within05": 3,
+      "further": 3,
+      "definitionUnknown": 0,
+      "rowUnknown": 26,
+      "maxGap": 0.18
+     }
+    }
+   },
+   "position": {
+    "same": 0,
+    "different": 0,
+    "definitionUnknown": 0,
+    "notOnSheetById": 40,
+    "pairs": {}
+   },
+   "events": {
+    "decoded": true,
+    "entries": 12,
+    "goals": {
+     "n": 0,
+     "kinds": {},
+     "withoutPlayerId": 0,
+     "withoutSide": 0
+    },
+    "cards": {
+     "n": 3,
+     "kinds": {
+      "yellow": 3
+     },
+     "toManagers": 0,
+     "withoutPlayerId": 0
+    },
+    "substitutions": {
+     "n": 9,
+     "inWithoutId": 9,
+     "outWithoutId": 9
+    },
+    "fullTimeMark": false,
+    "shootoutPeriod": false
+   },
+   "rows": 40,
+   "minutes": {
+    "none": 0,
+    "zero": 9,
+    "above": 31,
+    "notWhole": 0
+   },
+   "maxMinutes": 90,
+   "sheet": {
+    "confirmed": true,
+    "entries": 40,
+    "withoutId": 40
+   }
+  },
+  "ligue1:this": {
+   "event": 210559,
+   "date": "2026-12-13",
+   "http": {
+    "playerStats": 200,
+    "stats": 200,
+    "lineups": 200,
+    "incidents": 200
+   },
+   "ok": true,
+   "players": 40,
+   "sides": {
+    "home": 20,
+    "away": 20,
+    "none": 0
+   },
+   "notes": {
+    "rows": 40,
+    "rowsWithoutId": 0,
+    "idsWithTwoRows": 0,
+    "safeguarded": [],
+    "unclaimed": {
+     "goals": 0,
+     "cards": 0,
+     "shots": 0
+    }
+   },
+   "sameAsLab": true,
+   "values": {
+    "minutes": {
+     "known": 40,
+     "unknown": {}
+    },
+    "start": {
+     "known": 40,
+     "unknown": {}
+    },
+    "position": {
+     "known": 28,
+     "unknown": {
+      "the position list does not carry their id": 12
+     }
+    },
+    "shot": {
+     "known": 40,
+     "unknown": {}
+    },
+    "onTarget": {
+     "known": 40,
+     "unknown": {}
+    },
+    "xg": {
+     "known": 40,
+     "unknown": {}
+    },
+    "goal": {
+     "known": 40,
+     "unknown": {}
+    },
+    "assist": {
+     "known": 40,
+     "unknown": {}
+    },
+    "pass": {
+     "known": 40,
+     "unknown": {}
+    },
+    "tackle": {
+     "known": 40,
+     "unknown": {}
+    },
+    "interception": {
+     "known": 40,
+     "unknown": {}
+    },
+    "duelWon": {
+     "known": 40,
+     "unknown": {}
+    },
+    "duelLost": {
+     "known": 40,
+     "unknown": {}
+    },
+    "yellow": {
+     "known": 40,
+     "unknown": {}
+    },
+    "red": {
+     "known": 40,
+     "unknown": {}
+    }
+   },
+   "startAsTheSheetGivesIt": {
+    "known": 40,
+    "unknown": {}
+   },
+   "reader": {
+    "asked": 40,
+    "answered": 40,
+    "refused": {},
+    "start": {
+     "same": 40,
+     "different": 0,
+     "definitionUnknown": 0,
+     "readerSaysAbsent": 0
+    },
+    "goals": {
+     "same": 40,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "booked": {
+     "same": 40,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "sentOff": {
+     "same": 40,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "minutes": {
+     "same": 39,
+     "within1": 0,
+     "within5": 1,
+     "further": 0,
+     "definitionUnknown": 0,
+     "maxGap": 4,
+     "rowMore": 1,
+     "readerMore": 0
+    }
+   },
+   "shots": {
+    "list": true,
+    "entries": 33,
+    "counted": 33,
+    "withPlayerId": 33,
+    "withSide": 33,
+    "withXg": 33,
+    "sides": {
+     "shots": [
+      27,
+      6
+     ],
+     "onTarget": [
+      7,
+      3
+     ]
+    },
+    "team": {
+     "shots": [
+      27,
+      6
+     ],
+     "onTarget": [
+      7,
+      3
+     ]
+    },
+    "sidesSameAsTeam": {
+     "shots": true,
+     "onTarget": true
+    },
+    "perPlayer": {
+     "shot": {
+      "same": 40,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "onTarget": {
+      "same": 40,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "xg": {
+      "within005": 12,
+      "within05": 2,
+      "further": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 26,
+      "maxGap": 0.031
+     }
+    }
+   },
+   "position": {
+    "same": 23,
+    "different": 5,
+    "definitionUnknown": 12,
+    "notOnSheetById": 0,
+    "pairs": {
+     "list M, sheet D": 1,
+     "list D, sheet M": 2,
+     "list M, sheet F": 2
+    }
+   },
+   "events": {
+    "decoded": true,
+    "entries": 14,
+    "goals": {
+     "n": 3,
+     "kinds": {
+      "penalty": 1,
+      "regular": 2
+     },
+     "withoutPlayerId": 0,
+     "withoutSide": 0
+    },
+    "cards": {
+     "n": 1,
+     "kinds": {
+      "yellow": 1
+     },
+     "toManagers": 0,
+     "withoutPlayerId": 0
+    },
+    "substitutions": {
+     "n": 6,
+     "inWithoutId": 0,
+     "outWithoutId": 0
+    },
+    "fullTimeMark": true,
+    "shootoutPeriod": false
+   },
+   "rows": 40,
+   "minutes": {
+    "none": 0,
+    "zero": 12,
+    "above": 28,
+    "notWhole": 0
+   },
+   "maxMinutes": 90,
+   "sheet": {
+    "confirmed": true,
+    "entries": 40,
+    "withoutId": 0
+   }
+  },
+  "ligue1:last": {
+   "event": 1920,
+   "date": "2026-01-17",
+   "http": {
+    "playerStats": 200,
+    "stats": 200,
+    "lineups": 200,
+    "incidents": 200
+   },
+   "ok": true,
+   "players": 40,
+   "sides": {
+    "home": 20,
+    "away": 20,
+    "none": 0
+   },
+   "notes": {
+    "rows": 40,
+    "rowsWithoutId": 0,
+    "idsWithTwoRows": 0,
+    "safeguarded": [],
+    "unclaimed": {
+     "goals": 0,
+     "cards": 0,
+     "shots": 0
+    }
+   },
+   "sameAsLab": true,
+   "values": {
+    "minutes": {
+     "known": 40,
+     "unknown": {}
+    },
+    "start": {
+     "known": 0,
+     "unknown": {
+      "last season's start is stored as unknown (owner, 2026-12-31)": 40
+     }
+    },
+    "position": {
+     "known": 32,
+     "unknown": {
+      "the position list does not carry their id": 8
+     }
+    },
+    "shot": {
+     "known": 40,
+     "unknown": {}
+    },
+    "onTarget": {
+     "known": 40,
+     "unknown": {}
+    },
+    "xg": {
+     "known": 40,
+     "unknown": {}
+    },
+    "goal": {
+     "known": 40,
+     "unknown": {}
+    },
+    "assist": {
+     "known": 40,
+     "unknown": {}
+    },
+    "pass": {
+     "known": 40,
+     "unknown": {}
+    },
+    "tackle": {
+     "known": 40,
+     "unknown": {}
+    },
+    "interception": {
+     "known": 40,
+     "unknown": {}
+    },
+    "duelWon": {
+     "known": 40,
+     "unknown": {}
+    },
+    "duelLost": {
+     "known": 40,
+     "unknown": {}
+    },
+    "yellow": {
+     "known": 40,
+     "unknown": {}
+    },
+    "red": {
+     "known": 40,
+     "unknown": {}
+    }
+   },
+   "startAsTheSheetGivesIt": {
+    "known": 0,
+    "unknown": {
+     "the team sheet does not carry their id": 40
+    }
+   },
+   "reader": {
+    "asked": 40,
+    "answered": 0,
+    "refused": {
+     "its record does not reach full time": 40
+    },
+    "start": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0,
+     "readerSaysAbsent": 0
+    },
+    "goals": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "booked": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "sentOff": {
+     "same": 0,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "minutes": {
+     "same": 0,
+     "within1": 0,
+     "within5": 0,
+     "further": 0,
+     "definitionUnknown": 0,
+     "maxGap": 0,
+     "rowMore": 0,
+     "readerMore": 0
+    }
+   },
+   "shots": {
+    "list": true,
+    "entries": 30,
+    "counted": 30,
+    "withPlayerId": 30,
+    "withSide": 30,
+    "withXg": 30,
+    "sides": {
+     "shots": [
+      7,
+      23
+     ],
+     "onTarget": [
+      3,
+      11
+     ]
+    },
+    "team": {
+     "shots": [
+      7,
+      23
+     ],
+     "onTarget": [
+      3,
+      11
+     ]
+    },
+    "sidesSameAsTeam": {
+     "shots": true,
+     "onTarget": true
+    },
+    "perPlayer": {
+     "shot": {
+      "same": 40,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "onTarget": {
+      "same": 40,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "xg": {
+      "within005": 8,
+      "within05": 3,
+      "further": 4,
+      "definitionUnknown": 0,
+      "rowUnknown": 25,
+      "maxGap": 0.314
+     }
+    }
+   },
+   "position": {
+    "same": 0,
+    "different": 0,
+    "definitionUnknown": 0,
+    "notOnSheetById": 40,
+    "pairs": {}
+   },
+   "events": {
+    "decoded": true,
+    "entries": 19,
+    "goals": {
+     "n": 7,
+     "kinds": {
+      "regular": 7
+     },
+     "withoutPlayerId": 0,
+     "withoutSide": 0
+    },
+    "cards": {
+     "n": 2,
+     "kinds": {
+      "yellow": 2
+     },
+     "toManagers": 0,
+     "withoutPlayerId": 0
+    },
+    "substitutions": {
+     "n": 10,
+     "inWithoutId": 10,
+     "outWithoutId": 10
+    },
+    "fullTimeMark": false,
+    "shootoutPeriod": false
+   },
+   "rows": 40,
+   "minutes": {
+    "none": 0,
+    "zero": 8,
+    "above": 32,
+    "notWhole": 0
+   },
+   "maxMinutes": 90,
+   "sheet": {
+    "confirmed": true,
+    "entries": 40,
+    "withoutId": 40
+   }
+  }
+ },
+ "bySeason": {
+  "this": {
+   "matches": 11,
+   "players": 457,
+   "sides": {
+    "home": 230,
+    "away": 227,
+    "none": 0
+   },
+   "notes": {
+    "rows": 457,
+    "rowsWithoutId": 0,
+    "idsWithTwoRows": 0,
+    "unclaimed": {
+     "goals": 0,
+     "cards": 0,
+     "shots": 0
+    }
+   },
+   "sameAsLab": {
+    "yes": 11,
+    "no": 0
+   },
+   "values": {
+    "minutes": {
+     "known": 457,
+     "unknown": {}
+    },
+    "start": {
+     "known": 457,
+     "unknown": {}
+    },
+    "position": {
+     "known": 339,
+     "unknown": {
+      "the position list does not carry their id": 118
+     }
+    },
+    "shot": {
+     "known": 457,
+     "unknown": {}
+    },
+    "onTarget": {
+     "known": 457,
+     "unknown": {}
+    },
+    "xg": {
+     "known": 417,
+     "unknown": {
+      "the provider says the match has no expected goals": 40
+     }
+    },
+    "goal": {
+     "known": 457,
+     "unknown": {}
+    },
+    "assist": {
+     "known": 457,
+     "unknown": {}
+    },
+    "pass": {
+     "known": 457,
+     "unknown": {}
+    },
+    "tackle": {
+     "known": 457,
+     "unknown": {}
+    },
+    "interception": {
+     "known": 457,
+     "unknown": {}
+    },
+    "duelWon": {
+     "known": 457,
+     "unknown": {}
+    },
+    "duelLost": {
+     "known": 457,
+     "unknown": {}
+    },
+    "yellow": {
+     "known": 457,
+     "unknown": {}
+    },
+    "red": {
+     "known": 457,
+     "unknown": {}
+    }
+   },
+   "startAsTheSheetGivesIt": {
+    "known": 457,
+    "unknown": {}
+   },
+   "reader": {
+    "asked": 457,
+    "answered": 450,
+    "refused": {
+     "a substitution on their side does not say who came on": 7
+    },
+    "start": {
+     "same": 450,
+     "different": 0,
+     "definitionUnknown": 0,
+     "readerSaysAbsent": 0
+    },
+    "goals": {
+     "same": 450,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "booked": {
+     "same": 450,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "sentOff": {
+     "same": 450,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "minutes": {
+     "same": 402,
+     "within1": 16,
+     "within5": 28,
+     "further": 4,
+     "definitionUnknown": 0,
+     "maxGap": 7,
+     "rowMore": 39,
+     "readerMore": 9
+    }
+   },
+   "shots": {
+    "list": {
+     "yes": 11,
+     "no": 0
+    },
+    "entries": 293,
+    "counted": 293,
+    "withPlayerId": 293,
+    "withSide": 293,
+    "withXg": 293,
+    "sides": {},
+    "team": {},
+    "sidesSameAsTeam": {
+     "shots": {
+      "yes": 11,
+      "no": 0
+     },
+     "onTarget": {
+      "yes": 11,
+      "no": 0
+     }
+    },
+    "perPlayer": {
+     "shot": {
+      "same": 455,
+      "different": 2,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "onTarget": {
+      "same": 457,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "xg": {
+      "within005": 121,
+      "within05": 20,
+      "further": 7,
+      "definitionUnknown": 40,
+      "rowUnknown": 269,
+      "maxGap": 0.158
+     }
+    }
+   },
+   "position": {
+    "same": 293,
+    "different": 46,
+    "definitionUnknown": 118,
+    "notOnSheetById": 0,
+    "pairs": {
+     "list M, sheet F": 22,
+     "list M, sheet D": 7,
+     "list F, sheet M": 8,
+     "list D, sheet M": 9
+    }
+   },
+   "events": {
+    "decoded": {
+     "yes": 11,
+     "no": 0
+    },
+    "entries": 213,
+    "goals": {
+     "n": 30,
+     "kinds": {
+      "regular": 27,
+      "penalty": 3
+     },
+     "withoutPlayerId": 0,
+     "withoutSide": 0
+    },
+    "cards": {
+     "n": 37,
+     "kinds": {
+      "yellow": 36,
+      "red": 1
+     },
+     "toManagers": 0,
+     "withoutPlayerId": 0
+    },
+    "substitutions": {
+     "n": 99,
+     "inWithoutId": 1,
+     "outWithoutId": 0
+    },
+    "fullTimeMark": {
+     "yes": 11,
+     "no": 0
+    },
+    "shootoutPeriod": {
+     "yes": 0,
+     "no": 11
+    }
+   },
+   "rows": 457,
+   "minutes": {
+    "none": 0,
+    "zero": 117,
+    "above": 340,
+    "notWhole": 0
+   },
+   "maxMinutes": 94,
+   "sheet": {
+    "confirmed": {
+     "yes": 11,
+     "no": 0
+    },
+    "entries": 457,
+    "withoutId": 0
+   }
+  },
+  "last": {
+   "matches": 11,
+   "players": 454,
+   "sides": {
+    "home": 227,
+    "away": 227,
+    "none": 0
+   },
+   "notes": {
+    "rows": 454,
+    "rowsWithoutId": 0,
+    "idsWithTwoRows": 0,
+    "unclaimed": {
+     "goals": 0,
+     "cards": 0,
+     "shots": 0
+    }
+   },
+   "sameAsLab": {
+    "yes": 11,
+    "no": 0
+   },
+   "values": {
+    "minutes": {
+     "known": 454,
+     "unknown": {}
+    },
+    "start": {
+     "known": 0,
+     "unknown": {
+      "last season's start is stored as unknown (owner, 2026-12-31)": 454
+     }
+    },
+    "position": {
+     "known": 341,
+     "unknown": {
+      "the position list does not carry their id": 113
+     }
+    },
+    "shot": {
+     "known": 454,
+     "unknown": {}
+    },
+    "onTarget": {
+     "known": 454,
+     "unknown": {}
+    },
+    "xg": {
+     "known": 414,
+     "unknown": {
+      "the provider says the match has no expected goals": 40
+     }
+    },
+    "goal": {
+     "known": 454,
+     "unknown": {}
+    },
+    "assist": {
+     "known": 322,
+     "unknown": {
+      "it is 0 for every player in this match": 132
+     }
+    },
+    "pass": {
+     "known": 454,
+     "unknown": {}
+    },
+    "tackle": {
+     "known": 454,
+     "unknown": {}
+    },
+    "interception": {
+     "known": 454,
+     "unknown": {}
+    },
+    "duelWon": {
+     "known": 454,
+     "unknown": {}
+    },
+    "duelLost": {
+     "known": 454,
+     "unknown": {}
+    },
+    "yellow": {
+     "known": 454,
+     "unknown": {}
+    },
+    "red": {
+     "known": 454,
+     "unknown": {}
+    }
+   },
+   "startAsTheSheetGivesIt": {
+    "known": 82,
+    "unknown": {
+     "the team sheet does not carry their id": 372
+    }
+   },
+   "reader": {
+    "asked": 454,
+    "answered": 42,
+    "refused": {
+     "its record does not reach full time": 366,
+     "the team sheet has an unnamed player, so their absence cannot be confirmed": 27,
+     "the match events name them but the team sheet does not": 19
+    },
+    "start": {
+     "same": 42,
+     "different": 0,
+     "definitionUnknown": 0,
+     "readerSaysAbsent": 0
+    },
+    "goals": {
+     "same": 42,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "booked": {
+     "same": 42,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "sentOff": {
+     "same": 42,
+     "different": 0,
+     "definitionUnknown": 0
+    },
+    "minutes": {
+     "same": 36,
+     "within1": 3,
+     "within5": 0,
+     "further": 3,
+     "definitionUnknown": 0,
+     "maxGap": 15,
+     "rowMore": 3,
+     "readerMore": 3
+    }
+   },
+   "shots": {
+    "list": {
+     "yes": 11,
+     "no": 0
+    },
+    "entries": 340,
+    "counted": 322,
+    "withPlayerId": 322,
+    "withSide": 322,
+    "withXg": 322,
+    "sides": {},
+    "team": {},
+    "sidesSameAsTeam": {
+     "shots": {
+      "yes": 11,
+      "no": 0
+     },
+     "onTarget": {
+      "yes": 11,
+      "no": 0
+     }
+    },
+    "perPlayer": {
+     "shot": {
+      "same": 454,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "onTarget": {
+      "same": 454,
+      "different": 0,
+      "definitionUnknown": 0,
+      "rowUnknown": 0
+     },
+     "xg": {
+      "within005": 84,
+      "within05": 32,
+      "further": 25,
+      "definitionUnknown": 40,
+      "rowUnknown": 273,
+      "maxGap": 0.446
+     }
+    }
+   },
+   "position": {
+    "same": 52,
+    "different": 10,
+    "definitionUnknown": 20,
+    "notOnSheetById": 372,
+    "pairs": {
+     "list M, sheet F": 3,
+     "list M, sheet D": 3,
+     "list F, sheet M": 3,
+     "list D, sheet M": 1
+    }
+   },
+   "events": {
+    "decoded": {
+     "yes": 11,
+     "no": 0
+    },
+    "entries": 188,
+    "goals": {
+     "n": 34,
+     "kinds": {
+      "regular": 31,
+      "ownGoal": 2,
+      "penalty": 1
+     },
+     "withoutPlayerId": 0,
+     "withoutSide": 0
+    },
+    "cards": {
+     "n": 46,
+     "kinds": {
+      "yellow": 44,
+      "red": 2
+     },
+     "toManagers": 2,
+     "withoutPlayerId": 0
+    },
+    "substitutions": {
+     "n": 99,
+     "inWithoutId": 72,
+     "outWithoutId": 72
+    },
+    "fullTimeMark": {
+     "yes": 2,
+     "no": 9
+    },
+    "shootoutPeriod": {
+     "yes": 0,
+     "no": 11
+    }
+   },
+   "rows": 454,
+   "minutes": {
+    "none": 0,
+    "zero": 113,
+    "above": 341,
+    "notWhole": 0
+   },
+   "maxMinutes": 90,
+   "sheet": {
+    "confirmed": {
+     "yes": 11,
+     "no": 0
+    },
+    "entries": 454,
+    "withoutId": 372
+   }
+  }
+ },
+ "calls": 89,
+ "statuses": {
+  "200": 88,
+  "404": 1
+ },
+ "failures": []
+}

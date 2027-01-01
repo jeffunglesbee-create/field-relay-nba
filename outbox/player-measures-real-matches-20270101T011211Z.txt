@@ -1,0 +1,81 @@
+Player measures on real matches, 2027-01-01T01:12:11.405Z
+COVERAGE: read 22 of 22 matches (step 1's list), 911 player lines; 89 of 96 calls; statuses {"200":88,"404":1}
+  The list is a sample: one finished match of this season and one of last in each competition the relay has a provider id for. It is not every match the provider holds.
+  answers of 404 (the provider holds no such part): none
+negative control: HTTP 404, 0 rows
+the laboratory's copy: same bytes yes (sha256 48a4eb3a23d4); same numbers in 22 of 22 matches read
+
+THIS SEASON: 11 matches, 457 player lines (home 230, away 227, on neither team 0)
+  each value: players with it / without it (why)
+    minutes       457 /    0  none
+    start         457 /    0  none
+    position      339 /  118  118 the position list does not carry their id
+    shot          457 /    0  none
+    onTarget      457 /    0  none
+    xg            417 /   40  40 the provider says the match has no expected goals
+    goal          457 /    0  none
+    assist        457 /    0  none
+    pass          457 /    0  none
+    tackle        457 /    0  none
+    interception  457 /    0  none
+    duelWon       457 /    0  none
+    duelLost      457 /    0  none
+    yellow        457 /    0  none
+    red           457 /    0  none
+  beside the relay's reader: asked 457, answered 450; refused: 7 a substitution on their side does not say who came on
+    start    same 450, different 0, unknown here 0, reader says absent 0
+    goals    same 450, different 0, unknown here 0
+    booked   same 450, different 0, unknown here 0
+    sentOff  same 450, different 0, unknown here 0
+    minutes  same 402, 1 apart 16, 2 to 5 apart 28, further 4, unknown here 0; the row has more 39, the reader more 9; largest gap 7
+  shot lists: 11 of 11 matches have one; 293 entries, 293 counted by the shot module; of those 293 name a player, 293 a side, 293 an xG value
+    side totals beside the team's: shots same in 11 matches, not 0; on target same in 11, not 0
+    shot     beside the row: same 455, different 2, unknown here 0, row has none 0
+    onTarget beside the row: same 457, different 0, unknown here 0, row has none 0
+    xG       beside the row: within 0.005 121, within 0.05 20, further 7, unknown here 40, row has none 269; largest gap 0.158
+  position beside the sheet's: same 293, different 46 (22 list M, sheet F; 9 list D, sheet M; 8 list F, sheet M; 7 list M, sheet D), unknown here 118, not on the sheet by id 0
+  match events: decoded in 11 of 11; full-time mark in 11 of 11, a shootout period in 0; goals 30 (27 regular; 3 penalty), 0 name no scorer; cards 37 (36 yellow; 1 red), 0 to managers, 0 name no player; substitutions 99, 1 with no id coming on, 0 with none going off
+  rows: 457; minutes above 0 on 340, 0 on 117, none on 0, not whole on 0; the largest 94
+  team sheets: confirmed 11 of 11; 457 entries, 0 with no id
+
+LAST SEASON: 11 matches, 454 player lines (home 227, away 227, on neither team 0)
+  each value: players with it / without it (why)
+    minutes       454 /    0  none
+    start           0 /  454  454 last season's start is stored as unknown (owner, 2026-12-31)
+    position      341 /  113  113 the position list does not carry their id
+    shot          454 /    0  none
+    onTarget      454 /    0  none
+    xg            414 /   40  40 the provider says the match has no expected goals
+    goal          454 /    0  none
+    assist        322 /  132  132 it is 0 for every player in this match
+    pass          454 /    0  none
+    tackle        454 /    0  none
+    interception  454 /    0  none
+    duelWon       454 /    0  none
+    duelLost      454 /    0  none
+    yellow        454 /    0  none
+    red           454 /    0  none
+    start, as the sheet itself would give it: 82 / 372 the team sheet does not carry their id
+  beside the relay's reader: asked 454, answered 42; refused: 366 its record does not reach full time; 27 the team sheet has an unnamed player, so their absence cannot be confirmed; 19 the match events name them but the team sheet does not
+    start    same 42, different 0, unknown here 0, reader says absent 0
+    goals    same 42, different 0, unknown here 0
+    booked   same 42, different 0, unknown here 0
+    sentOff  same 42, different 0, unknown here 0
+    minutes  same 36, 1 apart 3, 2 to 5 apart 0, further 3, unknown here 0; the row has more 3, the reader more 3; largest gap 15
+  shot lists: 11 of 11 matches have one; 340 entries, 322 counted by the shot module; of those 322 name a player, 322 a side, 322 an xG value
+    side totals beside the team's: shots same in 11 matches, not 0; on target same in 11, not 0
+    shot     beside the row: same 454, different 0, unknown here 0, row has none 0
+    onTarget beside the row: same 454, different 0, unknown here 0, row has none 0
+    xG       beside the row: within 0.005 84, within 0.05 32, further 25, unknown here 40, row has none 273; largest gap 0.446
+  position beside the sheet's: same 52, different 10 (3 list M, sheet F; 3 list M, sheet D; 3 list F, sheet M; 1 list D, sheet M), unknown here 20, not on the sheet by id 372
+  match events: decoded in 11 of 11; full-time mark in 2 of 11, a shootout period in 0; goals 34 (31 regular; 2 ownGoal; 1 penalty), 0 name no scorer; cards 46 (44 yellow; 2 red), 2 to managers, 0 name no player; substitutions 99, 72 with no id coming on, 72 with none going off
+  rows: 454; minutes above 0 on 341, 0 on 113, none on 0, not whole on 0; the largest 90
+  team sheets: confirmed 11 of 11; 454 entries, 372 with no id
+
+the safeguard (0 for every player) turned a measure unknown in 3 of 22 matches:
+  europa:last (event 2320): assist
+  seriea:last (event 1279): assist
+  bundesliga:last (event 1613): assist
+matches with a goal, card or counted shot that names no player, a row with no id or two rows with one id: 0
+
+No failure: every match was read and the two copies agree.
