@@ -1,5 +1,12 @@
 {
   "about": "tries per match: this runner asked BSD for the event and the player rows and did not get two answers it accepts; a match is given up at maxTries. The hourly pass in the Worker keeps its own tries.",
   "maxTries": 3,
-  "tries": {}
+  "tries": {
+    "eflchamp/214204": {
+      "reason": "rows_empty",
+      "tries": 1,
+      "first": "2027-01-01T13:53:24.410Z",
+      "last": "2027-01-01T13:53:24.410Z"
+    }
+  }
 }

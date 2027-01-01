@@ -1,28 +1,28 @@
 {
-  "at": "2027-01-01T13:46:49.051Z",
+  "at": "2027-01-01T13:53:24.410Z",
   "mode": "run",
   "partial": false,
-  "maxCalls": 100,
+  "maxCalls": 1700,
   "listing": {
     "storeKeys": 9762,
     "storePages": 13,
-    "playerKeys": 0,
+    "playerKeys": 100,
     "playerPages": 1
   },
   "counts": {
     "matches": 1757,
-    "filed": 0,
+    "filed": 50,
     "givenUp": 0,
     "notFinal": 0,
     "tooFresh": 8,
-    "todo": 1749,
+    "todo": 1699,
     "after": {
       "matches": 1757,
-      "filed": 50,
+      "filed": 899,
       "givenUp": 0,
       "notFinal": 0,
       "tooFresh": 8,
-      "todo": 1699
+      "todo": 850
     }
   },
   "outside": 49,
@@ -35,18 +35,18 @@
     },
     "mls": {
       "stored": 316,
-      "filed": 0,
-      "toAsk": 310
+      "filed": 20,
+      "toAsk": 290
     },
     "ucl": {
       "stored": 171,
-      "filed": 0,
-      "toAsk": 171
+      "filed": 15,
+      "toAsk": 156
     },
     "europa": {
       "stored": 180,
-      "filed": 0,
-      "toAsk": 180
+      "filed": 15,
+      "toAsk": 165
     },
     "conference": {
       "stored": 36,
@@ -84,15 +84,22 @@
       "toAsk": 126
     }
   },
-  "asked": 50,
-  "calls": 100,
-  "written": 50,
-  "filesWritten": 100,
-  "bytesWritten": 4015660,
-  "refused": 0,
+  "asked": 850,
+  "calls": 1700,
+  "written": 849,
+  "filesWritten": 1698,
+  "bytesWritten": 70114232,
+  "refused": 1,
   "uncounted": 0,
-  "refusedByReason": {},
-  "refusals": [],
+  "refusedByReason": {
+    "rows_empty": 1
+  },
+  "refusals": [
+    {
+      "match": "eflchamp/214204",
+      "reason": "rows_empty"
+    }
+  ],
   "transient": 0,
   "transientReasons": {},
   "waiting": 0,
@@ -100,23 +107,23 @@
   "ended": "call-cap",
   "capReached": true,
   "bsdLatencyMs": {
-    "median": 256,
-    "max": 646
+    "median": 395,
+    "max": 5273
   },
   "putLatencyMs": {
-    "median": 480,
-    "max": 822
+    "median": 532,
+    "max": 3324
   },
   "statusCounts": {
-    "200": 100
+    "200": 1700
   },
   "verified": {
-    "checked": 100,
+    "checked": 1698,
     "missing": [],
     "sizeDiffers": [],
     "unverified": false
   },
-  "remainingToAsk": 1699,
+  "remainingToAsk": 850,
   "givenUp": {},
-  "coverageLine": "RUN: 100 requests for 50 of 1749 matches to ask (cap 100 requests); stored 50 matches (100 files); refused 0; no answer 0; verified 100 of 100 written keys; 1699 left to ask"
+  "coverageLine": "RUN: 1700 requests for 850 of 1699 matches to ask (cap 1700 requests); stored 849 matches (1698 files); refused 1; no answer 0; verified 1698 of 1698 written keys; 850 left to ask"
 }
