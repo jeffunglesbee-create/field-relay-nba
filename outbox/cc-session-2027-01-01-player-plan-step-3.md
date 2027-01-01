@@ -12,6 +12,10 @@ request has been made by this code, no table exists in production, and no file i
 filled and the hourly pass has written its first rows. The plan's done condition (95% of each competition, read back) is
 not met yet and cannot be for about a day and a half. The section "Released 2027-01-01" at the end is the record.**
 
+**State at 2027-01-01 16:48 UTC: the finishing pass is changed from 10 to 100 matches a run on the owner's order, with a
+stop on new matches ten minutes into a run, and committed with this record. It is not yet pushed, deployed or seen to
+run. The last section, "The finishing pass at 100 matches a run", is the record.**
+
 ## Why
 
 Owner, 2027-01-01 UTC: "Read. Start step 3."
@@ -341,3 +345,98 @@ from a run's own record.
    created them, 52 minutes before the first pass: the route's reader makes sure the tables exist, which its own comment
    says ("Read-only apart from creating the tables when they do not exist yet").
 
+
+## The finishing pass at 100 matches a run (2027-01-01)
+
+The owner, after the release report: "find the faster way to resolve the 342 matches". The 342 are the stored matches the
+lane counted without the finishing pass's full-time mark at 14:30. I recommended one change and asked for it by name: the
+finishing pass from 10 to 100 matches an hour, every deploy check run locally, a push to this repository's main branch,
+and the record lines pushed to the laboratory's main branch. The owner's answer: "yes to all, for all".
+
+### Why they wait (measured, read-only)
+
+| what | result | source and coverage |
+|---|---|---|
+| when the 342 copies were last written | July 2026: 87. August 2026: 253. January 2027: 2 | the laboratory's daily check `--list` of 14:33:29, all 342 |
+| by competition, July + August | europa 24 + 48, mls 34 + 60, ucl 29 + 34, eflchamp 36, laliga 24, epl 15, ligue1 15, seriea 14, bundesliga 7 | same |
+| what that date means | a counted try rewrites `incidents.json`, so a copy last written in July or August has never been asked: 340 of 342 | `countTry` in `src/bsd-finalize.js` |
+| why they are last | the pass takes never-asked matches newest first, 10 a run | `pendingMatches`; the record of 2026-12-26 allowed for it ("At that rate the roughly 1,700 copies already stored take about 7 days.") |
+| seconds a match, three runs | from one match's mark to the next: 4.4 s at 13:30 (8 matches, 30.56 s from first mark to last), 4.7 s at 14:30 (10, 42.28 s), 4.6 s at 15:30 (10, 41.30 s); single gaps 3.1 to 9.6 s | upload times in the store's listing of 15:31:42 to 15:31:48, 9,824 keys, all of `bsd/` |
+| seconds a match, a fourth run | 8.6 s at 16:30 (9 matches, 68.8 s; single gaps 6.1 to 10.2 s). In that run a match's five writes took 3.2 to 4.0 s and the wait before the next match's first write 2.8 to 7.0 s. Why it was slower is not known | the listing read at 16:39:15, 9,851 keys, all of `bsd/` |
+| seconds before a run's first mark | 24.3, 17.3, 18.6 and 37.4 s after the half hour: the cron's start, the listing of the store and the first match | both listings |
+| what those three runs did | 28 matches had their files rewritten; none had only `incidents.json` rewritten, which is what a counted try leaves | same listing |
+| does the provider still mark a July match finished | 4 of 4 answers carry the `FT` period | `GET /bsd/events/{id}/incidents` at 15:33 for europa/210785, mls/5133, ucl/210770 and ucl/210771: 4 of the 87 July matches |
+| would the shot rule refuse them | 0 of 4. The provider now serves 0, 22, 0 and 17 shots where the stored copies hold 0, 21, 0 and 17 | `GET /bsd/events/{id}/shotmap` and `/bsd/r2/read` at 15:55, the same 4 |
+
+Nothing is known to be wrong with the 340. Whether every one of them finalizes is not known: 4 were asked. Two of those 4
+(early qualifying rounds) hold no shots at the provider or in the store.
+
+### The limits the number was chosen against
+
+- **Time.** Cloudflare's Workers limits documentation (read 2027-01-01 through its documentation search) gives a
+  scheduled run 15 minutes of wall time. At the pace of the first three runs measured, 100 matches take 7 to 8 minutes;
+  at the pace of the fourth, 14 to 15. A count therefore does not bound a run by itself, so the pass also takes no new
+  match once ten minutes have passed since the run began, the listing of the store included, and its answer then reads
+  `stopped: 'time'`. On an hour like the fourth that is about 65 matches, and the rest wait an hour. A run cut off anyway
+  loses only the match in hand: `incidents.json` is written last and carries the mark.
+- **Requests inside the Worker.** A match is at most 2 provider requests and 9 store operations, so 100 matches are at
+  most 1,100 in a run, beside the rows half's 200 matches at five reads and one database batch each. `wrangler.toml`
+  sets `[limits] subrequests = 100000`. Not measured: the run's real count. The first run at 100 is the measurement.
+- **The provider.** `outbox/bsd-request-budget-latest.json` (2026-10-29) records what the provider's own pages claimed
+  then, 10 requests a second for one address and 7,500 a day on the free tier, and that no response header confirmed
+  either. The pass asks one match at a time, about one request every 2 to 4 seconds. The backlog costs the same number of
+  requests either way (about 330 matches, 2 each); the change moves them from about 33 hours into 4 to 6. The fill had
+  already made 3,498 requests on the same UTC day. Neither the fill nor the lane's recorded passes saw a refusal by
+  status.
+- **What a bad hour costs, read from the pass.** A 401, 402, 403 or 429 ends the run and counts nothing. A read that
+  times out (6 s) or throws counts no try, so that match is asked again the next run. An answer that is not OK, has no
+  `FT` period, or has no shots over a copy that has them costs that match one of its 8 tries and six hours.
+
+### What was changed
+
+- `src/bsd-finalize.js`: `PER_RUN = 100` beside the pass's other rules, used as the default of `finalizeBsdCaptures`,
+  and `RUN_MS`, ten minutes. Before each match the pass reads the clock (`clock`, a parameter so that a test can move
+  it) and takes no new match once `RUN_MS` has passed since the run began; `stopped` then reads `time`, where a refusal
+  puts the provider's status. The cron call in `src/index.js` is not touched. Not changed: the order (never asked
+  first, newest first), the settle hour, the six-hour wait, the 8 tries, the stop on a refusal, the lineups lane (10 a
+  run), this step's files half (10) and rows half (200).
+- `CONTRACTS.md`, the stored-copies section: "Up to 100 matches an hour (10 until 2027-01-01), and a run takes no new
+  match after its first ten minutes". The client's copy carries the same line (`cmp`: identical).
+- `src/player-rows.js`: the comment beside `FILES_PER_RUN` said the finishing pass ran at the same rate. It no longer
+  does, so the comment gives the lane's own reason.
+- Not raised: the rows half's 200 an hour. By my count it would not bring the last rows forward by more than an hour.
+
+### What was checked
+
+- Each new case first, on the source without its rule. The count: red with matches 11 to 101 left (the old 10 a run);
+  it drives the Worker's own `scheduled` handler on the `30 * * * *` cron with 101 waiting matches and expects only the
+  oldest left. The ten minutes, with a clock that moves one minute each time the pass reads it and 30 waiting matches:
+  red with all 30 stored, where 9 are expected and `stopped` reads `time`. The listing, with a clock that moves eleven
+  minutes while the store is listed: red with both matches stored, where none is expected.
+- `check-bsd-finalize`: 36 of 36 cases and 42 of 42 on-purpose breaks (33 and 36 before this work). Each of the six new
+  breaks was also applied by hand to see which cases fail: the count back at 10 (the count case), no limit a run (the
+  count case and the existing two-a-run case), the cron asking for 10 (the count case), no time limit (both time
+  cases), twenty minutes (both time cases), the ten minutes counted from after the listing (the listing case).
+- `check-player-rows`: 41 of 41 cases after the comment change.
+- Every run step of `deploy.yml` before the deploy and of `guards.yml`, locally, twice. On the tree with the count and
+  without the ten minutes: 251 of 252 pass; the one red is the archive dating guard, which stops at "RELAY_SHARED_SECRET
+  must be set" after its own self-test passes, and is green in CI. On the final tree (read at 17:27): 251 of 252 pass, with the same one red. The run leaves out 3 steps that deploy or write, and the 47 steps after the deploy.
+
+### STAGED (Rule 74)
+
+| what | blocked by | unblocked when | verify |
+|---|---|---|---|
+| the pass at 100 a run in production | the push (the owner's yes is given), then `deploy.yml` green | the second `30 * * * *` run after the deploy: the lane lists the store at the start of a run, so its record shows a run's full-time marks an hour later | `curl -s https://field-relay-nba.jeffunglesbee.workers.dev/quality/player-rows \| node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8"));const r=d.lane.rows;console.log(d.lane.at,r.notFinal,r.refused,r.failed);console.assert(r.notFinal<=250&&r.failed===0,"not yet")'` (342 at 14:30; about 300 expected just before the first run at 100) |
+
+### Errors of mine in this part
+
+1. Before the owner's answer I wrote that the provider would see the same pace, and did not say that the repository
+   records the provider's stated ceilings (10 requests a second, 7,500 a day on the free tier). I had not read
+   `outbox/bsd-request-budget-latest.json`. I read it while building and told the owner at about 15:56. The pace a second
+   is unchanged; what changes is that about 600 of the backlog's requests fall on this UTC day.
+2. I measured the pass's pace from three runs and wrote "about 4 s a match", so that 100 matches were "about 7 of the
+   15 minutes", into the source comment, this record, HANDOFF and my report to the owner before their answer. The
+   fourth run (16:30), read while the local run of the deploy checks was going, measured 8.6 s a match: at that pace
+   100 matches take 14 to 15 minutes. The first figure was also a run's span divided by its matches and not by the gaps
+   between them (4.1 s where the gaps average 4.6 s). Found before any push. Fix: the ten-minute stop with its two
+   cases and three breaks, the figures above, and the contract line. The 100 the owner approved is unchanged.
