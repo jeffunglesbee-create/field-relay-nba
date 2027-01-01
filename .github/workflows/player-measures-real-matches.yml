@@ -1,0 +1,67 @@
+name: Player measures on real matches
+
+# Player plan step 2 (field-laboratory docs/GIO-PLAYER-INTELLIGENCE-PLAN-2026-12-31.md; owner, 2026-12-31: "Start step 2, store last season's start as unknown").
+# The step is done "when laboratory and relay give the same numbers on real matches". This runs the one definition of each player measure
+# (scripts/player-measures.mjs, built in the laboratory and carried here byte for byte) on the 22 finished matches step 1 read, and sets beside it: the laboratory's
+# own copy (checked out below, same bytes and same numbers required), the relay's reader (src/gio-r2-depth.js), the relay's shot module (src/shot-figures.js) and the
+# provider's own per-player and per-team numbers. READS ONLY: nothing ships from this workflow and no stored row changes. CI because the sandbox cannot reach
+# sports.bzzoiro.com and BSD_API_TOKEN lives here as a secret (same reason as bsd-player-numbers-probe.yml). 96 calls declared (CALL_BUDGET; the run needs 89: four
+# answers for each of 22 matches and one control), the 97th throws. A nonexistent event that answers with rows, an unread match, a refusal (401, 402, 403, 429), a copy
+# that is not the laboratory's file or two copies that give different numbers fail the step. The committed files hold counts, per-side totals of one match and reason
+# words, and no player's row, id or name. DISPATCH ONLY, no schedule.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Checkout field-laboratory (where the definition is built)
+        uses: actions/checkout@v4
+        with:
+          repository: jeffunglesbee-create/field-laboratory
+          ref: main
+          path: lab
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+
+      - name: The definition's test passes, and the run can still fail (self-test and on-purpose breaks)
+        run: |
+          node scripts/check-player-measures.mjs --self-test
+          node scripts/player-measures-real-matches.mjs --self-test
+          node scripts/mutate-player-measures-real-matches.mjs
+
+      - name: Run the definition on step 1's 22 matches, beside the laboratory's copy, the relay's reader and its shot module
+        id: probe
+        continue-on-error: true
+        env:
+          BSD_API_TOKEN: ${{ secrets.BSD_API_TOKEN }}
+        run: |
+          stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+          node scripts/player-measures-real-matches.mjs --live --lab lab --out "outbox/player-measures-real-matches-${stamp}"
+          cat "outbox/player-measures-real-matches-${stamp}.txt" >> "$GITHUB_STEP_SUMMARY"
+
+      # The repo's one commit-with-retry loop (scripts/probe-commit-retry.sh, tested by scripts/check-probe-commit-retry.sh); success is the push itself.
+      - name: Commit the evidence
+        if: always()
+        env:
+          PROBE_AUTHOR_NAME: player-measures-real-matches
+          PROBE_AUTHOR_EMAIL: actions@github.com
+          PROBE_PATHS: outbox/player-measures-real-matches-*T*Z.json outbox/player-measures-real-matches-*T*Z.txt
+        run: |
+          bash scripts/probe-commit-retry.sh "probe: player measures on real matches, laboratory and relay"
+
+      - name: Fail when the run's step failed
+        if: steps.probe.outcome != 'success'
+        run: |
+          echo "player-measures-real-matches: the run step's outcome was ${{ steps.probe.outcome }}. The committed .txt, if any, says why."
+          exit 1
