@@ -1,0 +1,55 @@
+name: Browser Rendering read (read-only)
+
+# Inspects Cloudflare GraphQL Analytics datasets for Browser Rendering (and
+# Durable Objects per-namespace totals in the same run) plus active Browser
+# Rendering sessions via REST. Introspects the schema first so no field names
+# are guessed.
+#
+# DISPATCH ONLY. Read-only against Cloudflare; commits only its own outbox log.
+
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: 'UTC days to read, ending now (1-30)'
+        required: true
+        default: '30'
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: self-test
+        run: node scripts/browser-rendering-read.mjs --self-test
+
+      # pipefail: without it the step's exit code is tee's.
+      - name: Read Browser Rendering & DO usage from Cloudflare
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DAYS: ${{ inputs.days }}
+        run: |
+          set -o pipefail
+          STAMP=$(date -u +%Y-%m-%dT%H%M)
+          { echo "=== browser rendering read  utc=$(date -u +%FT%TZ)  days=$DAYS ==="
+            node scripts/browser-rendering-read.mjs
+          } 2>&1 | tee "outbox/browser-rendering-read-${STAMP}.log" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit the log
+        if: always()
+        run: |
+          PROBE_AUTHOR_NAME="browser-rendering-read" \
+          PROBE_AUTHOR_EMAIL="actions@github.com" \
+          bash scripts/probe-commit-retry.sh "chore: browser rendering read"
