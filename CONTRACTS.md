@@ -2893,7 +2893,7 @@ GET /quality/live-checks?date=YYYY-MM-DD&sport=NHL&outcome=refused&limit=50&offs
 
 ## GET /quality/player-rows — the state of the player rows (relay-owned, written 2027-01-01)
 
-**Added 2027-01-01**, player plan step 3 (`field-laboratory` `docs/GIO-PLAYER-INTELLIGENCE-PLAN-2026-12-31.md`, "Store this season."). Producers: `src/player-rows.js` (the rules and the tables) and `src/bsd-player-lane.js` (the hourly lane and this route's read). **The client does not read this route or these tables.** The route's consumer is the laboratory's daily check (`field-laboratory` `scripts/player-rows-daily-check.mjs`, workflow `player-rows-daily.yml`). No route serves a player's rows yet: `GET /v2/gio/player` still reads the stored match files, and moves to the table in the plan's step 6.
+**Added 2027-01-01**, player plan step 3 (`field-laboratory` `docs/GIO-PLAYER-INTELLIGENCE-PLAN-2026-12-31.md`, "Store this season."). Producers: `src/player-rows.js` (the rules and the tables) and `src/bsd-player-lane.js` (the hourly lane and this route's read). Step 4 of the plan (a past season, added the same day) adds `src/player-past.js`: the section "A past season" below. **The client does not read this route or these tables.** The route's consumer is the laboratory's daily check (`field-laboratory` `scripts/player-rows-daily-check.mjs`, workflow `player-rows-daily.yml`). No route serves a player's rows yet: `GET /v2/gio/player` still reads the stored match files, and moves to the table in the plan's step 6.
 
 **What it is for.** A finished soccer match's player numbers are kept twice: the provider's two answers as files, byte for byte, and one row per player per match in a table that holds the step 2 measures and nothing else (`scripts/player-measures.mjs` is the one definition; `src/player-measures.js` is its byte-identical copy for the Worker). This route says where every stored match stands, so a key that stops working or a stalled pass is seen the next day.
 
@@ -2902,7 +2902,8 @@ GET /quality/live-checks?date=YYYY-MM-DD&sport=NHL&outcome=refused&limit=50&offs
 A third pass of the hourly cron, beside the finishing pass and the lineups lane. It has two halves, run in this order. A failure in either is caught, logged as `[BSD-PLAYERS]` and written into the run record; it reaches no other pass.
 
 1. **Files.** For up to `FILES_PER_RUN` (10) stored matches of the 11 competitions that carry the finishing pass's full-time mark, whose stored copy is at least an hour old and that have no files yet, oldest first: `GET /api/v2/events/{id}/` and `GET /api/v2/events/{id}/player-stats/` (two provider requests a match). The two answers are kept only when both pass. The event must be the asked one, in the folder's competition, `status: "finished"`, kicked off at least an hour ago, with two teams and a season. The player answer must be for the asked event, with at least 11 rows for each of the event's two teams. A refusal is recorded with its reason, and the match is asked again after six hours, three times at most. A 401, 402, 403 or 429 ends the pass. A match the provider does not answer for (a 5xx, or no response) is not a try; three such matches in a row end the pass.
-2. **Rows.** For up to `ROWS_PER_RUN` (200) matches that have the mark and both files, and whose status row is missing or was made from other files or another definition: read the five stored files (`event`, `player-stats`, `stats`, `lineups`, `incidents`), run the definition, and write the match in ONE D1 batch (its earlier rows deleted, its rows inserted, its status row replaced), so a match is never half written. Then each competition season a match was written into has its season rows and its position figures worked out again.
+2. **Rows.** For up to `ROWS_PER_RUN` (1,000 a pass; 200 until step 4) matches that have the mark and both files, and whose status row is missing or was made from other files or another definition: read the five stored files (`event`, `player-stats`, `stats`, `lineups`, `incidents`), run the definition, and write the match in ONE D1 batch (its earlier rows deleted, its rows inserted, its status row replaced), so a match is never half written. Then each competition season a match was written into has its season rows and its position figures worked out again. The rows half takes no new match once the lane has run `ROWS_RUN_MS` (eight minutes): the cron's fifteen are shared with the finishing pass, and the matches left are the next pass's.
+3. **A past season's rows.** After this season's matches, with what is left of the pass's count and of its time: each past match (a folder of four files under `bsd-players/past/`, below) whose status row is missing or was made from other files or another definition is read and written the same way, in one batch. The Worker asks the provider nothing about a past match. A failure here is caught, logged as `[BSD-PLAYERS] past` and written into the past record; it does not reach this season's record.
 
 ### The stored files (R2 `FIELD_DATA`)
 
@@ -2913,6 +2914,16 @@ A third pass of the hourly cron, beside the finishing pass and the lineups lane.
 | `ledgers/bsd-player-lane-run.json` | the last pass's record (the `lane` object below) |
 
 `scripts/backfill-bsd-player-files.mjs` (workflow `bsd-player-files-backfill.yml`, run by hand) writes the same two files for the backlog through the same function. It writes no table, and keeps its own tries in `outbox/bsd-player-files-backfill-ledger.json`.
+
+### A past season (player plan step 4, added 2027-01-01)
+
+The plan, step 4: "Store last season the same way. ... Finality comes from the match status; the old match checked has no full-time mark. Write down which statuses count as finished before the fill starts. It stops and logs like step 3." Producer: `src/player-past.js`. It adds to step 3 and changes none of its rules.
+
+- **Which matches.** The events of each competition's past season that the provider's own season list calls **`finished`**. That is the one status that counts; every other status a list carries is counted by name in the fill's plan, and no match of it is asked for. The seasons are the provider's ids 337, 159, 268, 280, 1607, 243, 1093, 294, 358, 228 and 317, in the order of the 11 competitions (`PAST_SEASON`, which the check holds equal to `LAST_SEASON_IDS`). A match the store (`bsd/`) holds is the hourly passes' own: the fill does not ask for it and names it (`inStore`).
+- **The files.** `bsd-players/past/{competition}/{id}/event.json`, `player-stats.json`, `stats.json` and `incidents.json`: the provider's four answers, byte for byte, stored only when all four are accepted. The event must be the asked one, in the folder's competition, `finished`, and of the competition's past season; the player answer passes step 3's rule; the statistics are a JSON object; the match events carry their list. The team sheet is not asked for: a past match's `start` is unknown by the owner's ruling whatever a sheet says, and the definition reads a sheet for nothing else. They are under `bsd-players/`, so no route serves them.
+- **Who writes them.** `scripts/backfill-bsd-past-season.mjs` (workflow `bsd-past-season-backfill.yml`, run by hand; a dispatch defaults to a plan). It asks the provider for the eleven season lists (every page, every row held to the league and the season asked, the rows gathered held to the provider's own `count`), then four requests a match, 150 ms apart, the oldest of each competition first and the competitions in turn. The stops and the ledger rules are step 3's (a 401, 402, 403 or 429 ends the run; three asks with no answer or fifty refused matches in a row end it uncounted; a refusal is one try, a match is given up at three and waits six hours between them; `outbox/bsd-past-season-backfill-ledger.json`). A plan asks about no match, writes nothing to R2 and commits `outbox/bsd-past-season-backfill-plan.json`: every status by competition. It writes no table.
+- **The rows.** Written by the hourly lane (item 3 above) with the same definition, into the same four tables, under the past season's `season_id`. A past match needs no full-time mark: the provider's `finished` on its stored event is its finality, judged again when the rows are written. Two refusals are a past match's own: `the stored event is of season {n}, and this folder holds season {id}`, and `the match events name no goal and the score has {n}` (the event's score has goals and its match events name none, so a count read from them would be a false 0). A folder without its four files is never read (`waiting-files`), and neither is one whose match the store holds.
+- **Two records.** `ledgers/bsd-player-past-run.json` is the lane's last record of the past matches (`past` in the route's answer). `ledgers/bsd-past-season-fill.json` is the fill's record of the season lists (`fill`), written by the runner at the end of a run that asked about matches, as the store stood then.
 
 ### The tables (ARCHIVE_DB, created at runtime by `ensurePlayerTables`)
 
@@ -2929,16 +2940,28 @@ GET /quality/player-rows          (no parameter)
   definition: string,                              // '{first 12 hex of the definition file's sha256}/r{row revision}'
   coverage: string,                                // one sentence: the counts below and the time of the lane's record
   table: { matches, withRows, refused, playerRows, otherDefinition,       // bsd_player_match_status, read at the time of the request
-           competitions: { [competition]: { withRows: number[], refused, playerRows, seasons: number[] } },
+           competitions: { [competition]: { withRows: number[], refused, playerRows, seasons: number[],
+                                            bySeason: { [season id | 'unknown']: { withRows, refused, playerRows } } } },   // 'unknown': a refused match whose season was not read
            refusedMatches: [ { competition, id, reason } ] },
   lane: null                                       // no hourly pass has left a record yet
       | { lane: 'players', at: ISO, definition, outside, orphans, error: string|null,           // the last hourly pass's record: up to an hour old
           files: { matches, filed, givenUp, notFinal, tooFresh, todo, waiting, asked, calls, written, refused, uncounted, transient,
                    stopped: 401|402|403|429|null, ended: 'provider-stop'|'transient-streak'|'refused-streak'|'call-cap'|null,
                    ledger: 'ok'|'corrupt', error: string|null, refusals: [ { match, reason } ] } | null,
-          rows:  { matches, notFinal, notFiled, current, todo, written, refused, failed, playerRows, seasons, error: string|null } | null,
+          rows:  { matches, notFinal, notFiled, current, todo, written, refused, failed, playerRows, seasons, stopped: 'time'|null, error: string|null } | null,
           competitions: { [competition]: { stored, final, filed, rows, stale, refused, waitingRows, givenUp, waitingFiles, noFullTime, waitingFullTime } } | null,
-          withoutRows: [ { competition, id, state, reason: string|null, stored: ISO|null } ] } }
+          withoutRows: [ { competition, id, state, reason: string|null, stored: ISO|null } ] },
+  past: null                                       // no pass has left a past record yet (before step 4's deploy)
+      | { lane: 'players-past', at: ISO, definition, matches, partial, outside, shadowed, error: string|null,   // the last pass's record of the past matches
+          rows:  { matches, notFinal, notFiled, current, todo, written, refused, failed, playerRows, seasons, stopped: 'time'|null, error: string|null } | null,
+          competitions: { [competition]: { stored, rows, stale, refused, waitingRows, waitingFiles } } | null,
+          withoutRows: [ { competition, id, state: 'refused'|'waiting-rows'|'waiting-files', reason: string|null, stored: ISO|null } ] },
+  fill: null                                       // the fill has not asked about a match yet
+      | { lane: 'past-season-fill', at: ISO, finished: 'finished', seasons: { [competition]: season id },       // the fill's record, as the store stood at `at`
+          counts: { listed, finished, stored, inStore, givenUp, waiting, todo },
+          competitions: { [competition]: { listed, byStatus: { [status]: number }, finished, stored, inStore, givenUp, waiting, toAsk } },
+          notStored: [ { competition, id, state: 'given-up'|'waiting'|'to-ask', reason, tries, last: ISO } ],     // finished, not stored, and asked before
+          inStore: [ { competition, id } ] } }                                                                  // finished, and held by the store
 ```
 
 `503 { ok: false, error }` when a binding is missing or the D1 read fails (the section "A failed D1 read is a 503"). The first request creates the four tables if they are not there; it writes nothing else.
@@ -2957,6 +2980,8 @@ GET /quality/player-rows          (no parameter)
 - **The counts partition the stored matches.** In `lane.competitions[c]`, `stored` is `rows` plus the six states, and `withoutRows` lists exactly the matches of the six states. A match is finished when it carries the full-time mark (`final`). `stale` counts matches inside `rows` that wait to be written again.
 - **`table` and `lane` are read at different times.** `table` is D1 at the request. `lane` is what the last pass left, and `at` says when.
 - **What is in no count.** Stored matches outside the 11 competitions (`outside`: the World Cup folder) and matches the store never captured.
+- **A past season is counted apart.** `lane` is this season's store and nothing else: a past match is in none of its counts. For a past season, a competition's finished matches are `fill.competitions[c].finished` (the provider's own list, and `stored + inStore + givenUp + waiting + toAsk`), the ones with rows are `table.competitions[c].bySeason[{the past season's id}].withRows`, and the rest are named in `fill.notStored`, `fill.inStore` and `past.withoutRows`. `rows` in `past.competitions[c]` counts the stored past matches whose rows are written (`stored` is `rows` plus the three states). `fill` is as old as the fill's last run and `past` as the last pass: each carries its `at`.
+- **`stopped: 'time'`** on a `rows` object means that pass took no new match after eight minutes and left some of its count for the next one.
 - **Not a player route.** Nothing in this answer carries a player's number. ADR-002: the tables hold arithmetic a neutral vendor publishes, they are read on pull only, and nothing in them is a watch recommendation.
 
 ## `briefs.date` — the day a game brief's row is filed under (relay-owned, written 2026-12-20)
