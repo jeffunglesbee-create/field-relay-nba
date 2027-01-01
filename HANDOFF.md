@@ -1,5 +1,19 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2026-12-31 (owner: "Start step 2, store last season's start as unknown") — the carried player-measure definition, and the run that compares it on real matches
+
+**HEAD:** `ce45a680` → the commit carrying this entry · **Branch:** main
+
+**Session doc:** outbox/cc-session-2026-12-31-player-plan-step-2.md
+
+- **Built (relay side of step 2 of field-laboratory `docs/GIO-PLAYER-INTELLIGENCE-PLAN-2026-12-31.md`):** `scripts/player-measures.mjs` and `scripts/check-player-measures.mjs`, the laboratory's one definition of the 13 player measures and its 36-row test, carried byte for byte (the laboratory's copy is the source; never edit these two here). `scripts/player-measures-real-matches.mjs`, a read-only comparison over step 1's 22 matches: the definition beside `parsePlayerMatchLine`, `countShotmap` and the provider's own per-player and team figures. `scripts/mutate-player-measures-real-matches.mjs`, its 90 on-purpose breaks. `.github/workflows/player-measures-real-matches.yml`, dispatch only. One `guards.yml` step that runs the carried test.
+- **The ruling:** last season's start is stored unknown, for every match and all 11 competitions (the owner's words above; the reading that it covers the two competitions whose sampled sheets carried ids is mine). In the definition it is the caller's flag `startUnknownByRuling`.
+- **Checked:** both carried files equal the laboratory's by sha256; 36/36 here; the comparison's self-test 59 of 59; 90 of 90 breaks caught (88 on the first run, two gaps closed); the workflow guards exit 0. Four defects in my own work, found before any provider request, are listed in the session doc.
+- **Not in `guards.yml`, on purpose:** the comparison's self-test and breaks read `src/`, and `guards.yml` does not run on a src-only push (`docs/CC-CMD-2026-10-19-guards-only-src-readers.md`, PARTIAL). They run in the comparison's own workflow, so a later change to `src/shot-figures.js` or `src/gio-r2-depth.js` is not re-tested against it until that workflow is dispatched.
+- **The run:** not dispatched at this commit. It needs the laboratory's two files on the laboratory's main first (the run fails unless the bytes match). Its result is added to the session doc by a later commit.
+- **Not shown:** anything on a real match; that the definition's numbers are right (the run counts agreement with three other readings and picks no winner); the provider's terms, which are the owner's to read before step 3.
+- **Unchanged:** every route, binding, cron, secret and stored row, and everything under `src/`. No deploy. Steps 3 to 9 of the plan stay held.
+
 ## SESSION CLOSE-OUT — 2026-12-31 (owner: "Start step 1 of the player plan if step 0 is done") — the read-only probe that asks the provider what player numbers it holds
 
 **HEAD:** `2ab9dfe4` → the commit carrying this entry · **Branch:** main
