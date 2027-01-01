@@ -1,0 +1,54 @@
+name: Probe NBA CDN cadence (read-only)
+
+# Dispatch-only, NO schedule. Two premises of a runner mirror of cdn.nba.com, measured while games are in play:
+# does the CDN keep answering one runner address at a mirror's cadence, and which of the CDN and ESPN shows a
+# shot first. Stores no payload; commits counts and timings.
+# outbox/ADR-007-cdn-nba-com-play-by-play-mirror-2027-01-01.md
+
+on:
+  workflow_dispatch:
+    inputs:
+      duration_min:
+        description: 'Minutes to watch (1 to 15)'
+        required: false
+        default: '12'
+      pass_s:
+        description: 'Seconds between passes (5 to 60)'
+        required: false
+        default: '10'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: probe-nba-cdn-cadence
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Self-test the first-seen arithmetic
+        run: node scripts/probe-nba-cdn-cadence.mjs --self-test
+      - name: Watch the games in play
+        env:
+          DURATION_MIN: ${{ inputs.duration_min }}
+          PASS_S: ${{ inputs.pass_s }}
+        run: |
+          case "$DURATION_MIN" in ''|*[!0-9]*) echo "duration_min is not a whole number"; exit 1;; esac
+          case "$PASS_S" in ''|*[!0-9]*) echo "pass_s is not a whole number"; exit 1;; esac
+          [ "$DURATION_MIN" -ge 1 ] && [ "$DURATION_MIN" -le 15 ] || { echo "duration_min out of range"; exit 1; }
+          [ "$PASS_S" -ge 5 ] && [ "$PASS_S" -le 60 ] || { echo "pass_s out of range"; exit 1; }
+          node scripts/probe-nba-cdn-cadence.mjs
+      - name: Commit the artifact
+        if: always()
+        env:
+          PROBE_AUTHOR_NAME: probe-nba-cdn-cadence
+          PROBE_AUTHOR_EMAIL: actions@github.com
+          PROBE_PATHS: outbox/probe-nba-cdn-cadence-*.txt
+        run: |
+          bash scripts/probe-commit-retry.sh "probe: NBA CDN cadence and first-seen against ESPN"
