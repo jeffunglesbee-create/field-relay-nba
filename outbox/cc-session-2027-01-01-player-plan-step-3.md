@@ -8,6 +8,10 @@ commits, and the local copy was fast-forwarded to it.
 **State when this was written: built and committed locally. Nothing is pushed, deployed or run on a runner. No provider
 request has been made by this code, no table exists in production, and no file is written to the store.**
 
+**State at 2027-01-01 15:00 UTC: released. The relay is deployed, the four tables exist, the backlog of player files is
+filled and the hourly pass has written its first rows. The plan's done condition (95% of each competition, read back) is
+not met yet and cannot be for about a day and a half. The section "Released 2027-01-01" at the end is the record.**
+
 ## Why
 
 Owner, 2027-01-01 UTC: "Read. Start step 3."
@@ -177,6 +181,10 @@ check that runs every step, and the commits should have waited for it.
 
 ## Not shown
 
+Written before the release and kept as written. What the release showed is under "Released 2027-01-01": the lane has run in
+production once, the wall clock of a 200-match pass is measured once, and the provider answered for all but one of the 1,749
+matches asked, a timeout aside.
+
 - **Nothing here has run in production.** The D1 batch and the R2 list, get and put behaviours the lane relies on are read
   from Cloudflare's documentation and exercised against stand-ins, not against the real bindings.
 - **The rows half's cost in the Worker is not measured.** 200 matches a pass is up to 1,000 store reads and 200 database
@@ -193,6 +201,12 @@ check that runs every step, and the commits should have waited for it.
 |---|---|---|---|
 | the lane in production | the owner's yes to push `src/` (the plan's review before step 3's release) | `deploy.yml` green on the pushed commit, then the next `30 * * * *` tick | `curl -s https://field-relay-nba.jeffunglesbee.workers.dev/quality/player-rows \| node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8"));console.assert(d.ok===true&&d.lane&&d.lane.lane==="players"&&d.lane.error===null,JSON.stringify(d).slice(0,300))'` |
 | the daily check red on purpose | the deploy above | the laboratory's `player-rows-daily` workflow dispatched before the fill | the run is red, each competition is under 95%, and its first line says how many stored matches have rows |
+| 95% of each competition with player rows, read back, the rest listed (the plan's done condition) | the finishing pass: 342 stored matches had no full-time mark at 14:30 on 2027-01-01 and it marks about 10 an hour; then the rows half, 200 matches an hour | no competition line is under 95% of its counted matches | in field-laboratory, `node scripts/player-rows-daily-check.mjs --list` exits 0 and prints every stored match without rows; the scheduled `player-rows-daily` run (13:20 UTC) is green |
+
+State of the first two rows at 2027-01-01 15:03 UTC. Row 1 is unblocked and its command passes: exit 0, `ok true`, lane
+`players`, `error null`, record of 14:30:06. Row 2 is met in part: the runner run (53146322251) was red and its first line
+says how many stored matches have rows, but it printed no competition lines, because the lane had left no record yet. The
+competition lines under 95% were read from the sandbox at 14:33:29 ("Released 2027-01-01").
 | the fill | the owner's yes to run it | `bsd-player-files-backfill.yml` dispatched: a plan, then 100 requests, then the rest | `outbox/bsd-player-files-backfill-latest.json`: `stoppedBecause` null, `verified.missing` and `verified.sizeDiffers` empty |
 | the 95% read back | the fill, the finishing pass's backlog and the rows half | every competition's line in the daily check at 95% or more | the laboratory's `player-rows-daily` run green, with the rest listed by `--list` |
 
@@ -215,3 +229,115 @@ step was green in the guards run on `ad66d8b33` (127 of 127 steps), the last gua
 Not run by the sweep: the three steps of `deploy.yml` that create Cloudflare resources (the KV bootstrap steps), and the 47
 steps that come after the deploy. The record guards were run again by hand after this section was written, because the
 sweep's clones held this file without it.
+
+## Released 2027-01-01
+
+The owner's answer to the question that named each action: "Yes you all, for all". I read it as the yes to every action
+in that question, and that reading is mine: the pushes of the relay, laboratory and client commits, one run of the
+laboratory's daily check on a runner, and the fill (a plan, 100 requests, then the rest). Times are UTC, from `date -u` or
+from a run's own record.
+
+### What was done
+
+| what | when | result |
+|---|---|---|
+| client `CONTRACTS.md` pushed | 12:54 | `50504554`: the contract copy and a merge of four workflow record commits |
+| relay pushed | 12:56 | `3502bd8f5`: the five commits and a merge. Main had moved by five commits (four workflow records and another session's record commit). `HANDOFF.md` conflicted with that session's new top entry; both entries are kept whole and theirs is unchanged |
+| relay deploy | 12:56 to 13:38 | run 53141593701: success, job `deploy` 248 of 248 steps, job `verify` 19 of 19 |
+| relay guards, same commit | from 12:56 | run 53141593721: success, 128 of 128 steps, the date-keying step included (the one the local sweep could not run) |
+| contract identity check, same commit | from 12:56 | run 53141593620: success |
+| first read of `GET /quality/player-rows` | 13:38:32 | 200, `ok: true`, definition `48a4eb3a23d4/r1`, 0 matches, no lane record. A read of this route creates the four tables when they do not exist, and this is the first read I know of |
+| the four tables, by name | about 13:52 | `bsd_player_match`, `bsd_player_match_status`, `bsd_player_season`, `bsd_position_season` read from ARCHIVE_DB, 0 rows each |
+| laboratory pushed | 13:39 | `f41e9da5`; its verify run 53146296732 and guards run 53146296781: success |
+| the laboratory's daily check, once, on a runner | 13:40 | run 53146322251: exit 1 (below) |
+| fill: the plan | 13:40 to 13:43 | run 53146471663: 1,757 matches, 0 with both files, 8 too fresh, 1,749 to ask. The provider was asked 0 times |
+| fill: 100 requests | 13:44 to 13:48 | run 53146855691: 50 matches stored (100 files, 4,015,660 bytes), 0 refused, 100 of 100 written keys read back |
+| fill: 1,700 requests | 13:50 to 14:24 | run 53147553562: 849 matches stored (1,698 files, 70,114,232 bytes), 1 refused, 1,698 of 1,698 read back |
+| fill: the rest | 14:24 to 14:57 | run 53151472342: 1,698 requests, 848 matches stored (1,696 files, 70,303,247 bytes), 0 refused, 1 with no answer, 1,696 of 1,696 read back |
+| the lane's first hourly pass | 14:30:07 | 10 matches asked, 200 matches' rows written (below) |
+
+### What the provider answered
+
+- The runner made 3,498 requests in three runs. 3,497 answered 200 and one timed out. There was no 401, 402, 403 or 429, so
+  nothing stopped a run.
+- 1,749 matches were asked about and 1,747 are stored: 3,494 files, 144,433,139 bytes, every written key read back.
+- One match was refused: `eflchamp/214204`, `rows_empty` (a 200 with no player rows). The Worker's own pass asked again at
+  14:30 and got the same. One match got no answer: `eflchamp/214099`, a timeout, which is not counted as a try.
+- 10 matches were left to ask when the last run ended (those two and eight that had been too fresh). The hourly pass asks
+  10 an hour.
+- The last run asked 849 of the 850 matches on its list. The one it left was `eflchamp/214204`: the runner waits six hours
+  between tries on a match, and its ledger entry is unchanged (one try, 13:53:24).
+- "Not shown" asked whether the provider has player numbers for every stored match. For the 1,749 asked: all but one, the
+  timeout aside.
+
+### The lane's first pass on real matches (14:30:07)
+
+- Files half: 10 matches asked (20 requests), 9 stored, 1 refused (`eflchamp/214204` again).
+- Rows half: 637 matches were ready (full-time mark and both files). 200 were written, the pass's limit: 8,457 player rows,
+  0 refused, 0 failed, 11 seasons worked out again.
+- The pass left its record. The store's own listing (read 15:02) gives the timing: the files half's ledger was uploaded at
+  14:30:38 and the pass's record at 14:32:36, so a 200-match pass ended about two and a half minutes after the 14:30 tick.
+  "Not shown" called this cost unmeasured; the wall clock is now measured once, the CPU time is not.
+- The record counts 1,758 stored matches in the 11 competitions, 342 of them without the full-time mark. The fill's listing
+  counts 49 stored matches outside them.
+- `wrangler.toml` already allows 100,000 subrequests an invocation and 300,000 ms of CPU; a 200-match pass makes about
+  1,350 calls to R2, D1 and the provider (five reads and one batch a match, the listings, the season batches).
+
+### The rows, read back from ARCHIVE_DB (about 14:34, counts only)
+
+| competition | matches | player rows |
+|---|---|---|
+| bundesliga | 17 | 680 |
+| conference | 36 | 1,551 |
+| eflchamp | 40 | 1,597 |
+| eflcup | 4 | 160 |
+| epl | 26 | 1,039 |
+| europa | 18 | 801 |
+| laliga | 20 | 897 |
+| ligue1 | 9 | 360 |
+| mls | 3 | 120 |
+| seriea | 20 | 946 |
+| ucl | 7 | 306 |
+| all | 200 | 8,457 |
+
+- One definition mark and one season in every competition. Kickoffs from 2026-12-09 to 2026-12-26. 35 to 52 rows a match.
+- Minutes are known on every row. A side's minutes, over the 400 sides: lowest 905, mean 997.6, highest 1,111; 323 sides
+  between 900 and 1,000, 77 over 1,000, none under 900. Why a side passes 990 was not looked into.
+- Starters: 11 on 399 of the 400 sides and 10 on one. Start is unknown on 7 rows ("the team sheet does not carry their id").
+- No value unknown on 5,348 rows, and every one of them played (minutes above 0).
+- Position is unknown on 2,310 rows ("the position list does not carry their id"): 2,283 of them have 0 minutes, and 27
+  played.
+- Assist is unknown on 932 rows, in 22 matches ("it is 0 for every player in this match").
+- Expected goals is unknown on 160 rows, all the rows of the 4 EFL Cup matches ("the provider says the match has no
+  expected goals"), and on no other row.
+- The season table holds 4,914 rows in 11 competitions, and the position table 44 rows in 11 competitions.
+
+### The laboratory's daily check on live data
+
+- On a runner at 13:40:15 (run 53146322251): exit 1. Its first line says "0 of 0 stored matches have player rows" and its
+  reason is `FAIL the hourly pass has left no readable record`. The lane had not run yet, so there were no competition
+  lines. This is the red for a missing pass.
+- The same script read the live route from this session's sandbox at 14:33:29 (`--list`, no runner): exit 1, "200 of 1529
+  stored matches have player rows, in 11 competitions; not counted yet: 229 stored under 24 hours ago and still waiting".
+  9 of the 11 competitions are UNDER (1.1% to 16.8%); `conference` has 36 of 36 and `eflcup` 4 of 4. It lists the 1,558
+  stored matches without rows, each with its state. This is the red for matches without rows.
+- The laboratory's session doc named the proof as a runner run before the fill with every competition under 95%. That exact
+  artifact does not exist: the one runner run came before the lane's first record, and the read that shows competition
+  lines was made from the sandbox, after the fill had begun. The scheduled run of 2027-01-02 13:20 is the first runner run
+  that will show competition lines.
+
+### Not done
+
+- The done condition. At 14:30 the lane counted 342 stored matches without the full-time mark. The finishing pass marks
+  about 10 an hour and the rows half follows at 200 an hour, so the rows for every stored match are about a day and a half
+  away, and the daily check stays red until then for the reason it names.
+- The two rulings under "What the owner needs to rule on".
+
+### Errors of mine in the release
+
+1. The merge commit pushed to the client, `50504554`, does not carry the session trailers. The relay's and the laboratory's
+   merge commits do. It is published, so it stays.
+2. The report before the release said the first hourly pass creates the four tables. The first read of the status route
+   created them, 52 minutes before the first pass: the route's reader makes sure the tables exist, which its own comment
+   says ("Read-only apart from creating the tables when they do not exist yet").
+
