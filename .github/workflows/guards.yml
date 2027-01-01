@@ -1072,12 +1072,17 @@ jobs:
 
       # Player plan step 3 (field-laboratory docs/GIO-PLAYER-INTELLIGENCE-PLAN-2026-12-31.md): a finished match's two BSD answers are kept byte for byte under
       # bsd-players/ and its player rows are written to ARCHIVE_DB with the step 2 measures and nothing else (src/player-rows.js, src/bsd-player-lane.js). Offline:
-      # in-memory R2, node:sqlite for D1, a stand-in BSD, made-up matches.
-      - name: Finished matches get their player rows, and the check can fail
+      # in-memory R2, node:sqlite for D1, a stand-in BSD, made-up matches. Then the runner that fills the backlog, as a child process against three stand-in
+      # servers on this machine, and its workflow's wiring broken on purpose. The runner's own 31 breaks (about two minutes) run in
+      # bsd-player-files-backfill.yml on a dispatch, not here.
+      - name: Finished matches get their player rows, the backlog runner and its workflow's wiring, and the checks can fail
         if: always()
         run: |
           node scripts/check-player-rows.mjs
           node scripts/check-player-rows.mjs --mutate
+          node scripts/check-backfill-bsd-player-files.mjs
+          node scripts/check-bsd-player-files-backfill-workflow.mjs
+          node scripts/check-bsd-player-files-backfill-workflow.mjs --mutate
 
       # docs/CC-CMD-2026-12-14-v2-gio-route.md, section 5 (Rule 74): until this step nothing ran the route's unit test. scripts/check-gio-v1.mjs asks the /v2/gio guard every
       # sport, date and event combination (27 of 27: each absent, empty or present; 26 must answer 400 and ask the slate for nothing) and gives the one that passes the guard three

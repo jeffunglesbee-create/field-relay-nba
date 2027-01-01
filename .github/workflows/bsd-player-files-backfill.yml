@@ -1,0 +1,181 @@
+name: BSD player files backfill
+
+# event.json and player-stats.json for every stored BSD match that has not both, written from a runner into the relay's R2 bucket under bsd-players/.
+# Player plan step 3 (field-laboratory docs/GIO-PLAYER-INTELLIGENCE-PLAN-2026-12-31.md): "The fill stops on a refusal (401, 402, 403, 429) and keeps a log of what
+# was asked, as the lineup fill does." The rules and the flow for one match are the Worker's own (src/player-rows.js, capturePlayerFiles in src/bsd-player-lane.js,
+# checked by scripts/check-player-rows.mjs); the runner is scripts/backfill-bsd-player-files.mjs, run against stand-in servers by
+# scripts/check-backfill-bsd-player-files.mjs; this file's wiring is judged by scripts/check-bsd-player-files-backfill-workflow.mjs.
+#
+# BY HAND ONLY. There is no schedule: the Worker's hourly pass files each newly finished match, and this workflow exists for the backlog. A dispatch defaults to a
+# PLAN: it reads the relay's two listings and says what a run would ask; BSD is not asked and R2 is not written. dry_run=false writes.
+#
+# PACE. Two requests a match, 150 ms apart, oldest first. The default cap is 100 requests (a pilot of 50 matches); the most one run may make is 2000. The run's own
+# guard is the only one it has: the first 401, 402, 403 or 429 ends it, and so do three requests in a row with no answer or fifty refused matches in a row.
+#
+#   gate      main only.
+#   verify    NO secret. The three checks, then the on-purpose breaks of the runner and of this file's wiring; if a check is blind, nothing below runs.
+#   backfill  HAS the BSD token and the Cloudflare token (it must read one and write the other), contents: read; nothing but this repository's own scripts runs.
+#   commit    HAS the write credential, NO secret. Takes ONLY this run's artifact, accepts only files named like the script's, parsed as JSON, and never reads a file
+#             from an earlier run for its verdict; fails the run if the script stopped early or a write did not verify.
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'true (default): list and plan only, BSD is not asked, nothing is written. false: ask BSD and write the two files a match.'
+        required: false
+        default: 'true'
+        type: choice
+        options:
+          - 'true'
+          - 'false'
+      max_calls:
+        description: 'At most this many requests to BSD, 2 to 2000, two a match (default 100: a pilot of 50 matches)'
+        required: false
+        default: '100'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bsd-player-files-backfill
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Only on main
+        run: '[ "$GITHUB_REF" = "refs/heads/main" ] || { echo "run this workflow on main only (the commit job pushes to main); got $GITHUB_REF"; exit 1; }'
+
+  verify:
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate the inputs
+        env:
+          MAX_CALLS: ${{ inputs.max_calls }}
+        run: |
+          if [ -n "$MAX_CALLS" ]; then [[ "$MAX_CALLS" =~ ^[1-9][0-9]{0,3}$ ]] && [ "$MAX_CALLS" -ge 2 ] && [ "$MAX_CALLS" -le 2000 ] || { echo "max_calls must be a whole number from 2 to 2000"; exit 1; }; fi
+      # No secret in this job. If a check is blind, nothing below runs.
+      - name: The rules and the flow for one match can still fail
+        run: node scripts/check-player-rows.mjs
+      - name: The runner, against stand-in servers on this machine
+        run: node scripts/check-backfill-bsd-player-files.mjs
+      - name: This workflow's own wiring (secrets, dry-run, the cap, the artifact names)
+        run: node scripts/check-bsd-player-files-backfill-workflow.mjs
+      - name: The harnesses still catch every break
+        run: |
+          node scripts/check-bsd-player-files-backfill-workflow.mjs --mutate
+          node scripts/check-backfill-bsd-player-files.mjs --mutate
+
+  backfill:
+    needs: [gate, verify]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # The secrets are in the environment of this ONE step, which has its own limit so that a hang cannot use the job's. DRY_RUN is the dispatch's own choice and
+      # nothing else: the script refuses anything but 'true' or 'false', so a value that is missing is an error, never a run.
+      - name: List, ask, write and verify
+        timeout-minutes: 45
+        env:
+          BSD_API_TOKEN: ${{ secrets.BSD_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          MAX_CALLS: ${{ inputs.max_calls }}
+        run: node scripts/backfill-bsd-player-files.mjs
+      - name: Hand the artifacts to the commit job
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bsd-player-files-backfill
+          path: |
+            outbox/bsd-player-files-backfill-*.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  commit:
+    needs: backfill
+    if: ${{ always() && needs.backfill.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      # Into a directory of its own, so that nothing an earlier run committed is read as this run's. No continue-on-error: a missing artifact is a red job.
+      - name: Take this run's artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: bsd-player-files-backfill
+          path: artifact
+      # Only files named like the script's own are kept, and each must be JSON. Nothing else that came back is kept.
+      - name: Accept only the script's own files
+        id: accept
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          N=0
+          for f in artifact/bsd-player-files-backfill-*.json; do
+            b=$(basename "$f")
+            [[ "$b" =~ ^bsd-player-files-backfill-(latest|ledger|plan)\.json$ ]] || { echo "unexpected file name: $b"; exit 1; }
+            [ "$(stat -c %s "$f")" -lt 1000000 ] || { echo "$b is larger than 1 MB"; exit 1; }
+            node -e 'JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"))' "$f" || { echo "$b is not JSON"; exit 1; }
+            N=$((N+1))
+          done
+          echo "accepted $N file(s)"
+          [ "$N" -ge 1 ] || { echo "the backfill left no artifact"; exit 1; }
+          # A plan, or a run that asked nothing, commits nothing: the last run's report stays.
+          node -e '
+            const fs=require("fs");
+            const f=(n)=>{try{return JSON.parse(fs.readFileSync("artifact/bsd-player-files-backfill-"+n+".json","utf8"));}catch{return null;}};
+            const latest=f("latest"), plan=f("plan"), d=latest||plan;
+            if(!d){console.error("no report in the artifact");process.exit(1);}
+            console.log(d.coverageLine);
+            const skip=!latest||(latest.mode==="run"&&latest.calls===0&&!latest.stoppedBecause&&!latest.partial);
+            fs.appendFileSync(process.env.GITHUB_OUTPUT,"skip="+skip+"\n");
+          '
+      - name: Put this run's files in outbox
+        if: ${{ steps.accept.outputs.skip != 'true' }}
+        run: |
+          set -euo pipefail
+          for n in latest ledger; do
+            if [ -f "artifact/bsd-player-files-backfill-$n.json" ]; then cp "artifact/bsd-player-files-backfill-$n.json" "outbox/bsd-player-files-backfill-$n.json"; fi
+          done
+      # The evidence, and the ledger that keeps the next run from asking a match it has already given up on, is committed whatever the verdict.
+      - name: Commit the artifacts
+        if: ${{ steps.accept.outputs.skip != 'true' }}
+        run: |
+          PROBE_AUTHOR_NAME="FIELD CI" \
+          PROBE_AUTHOR_EMAIL="claude@field.dev" \
+          PROBE_PATHS='outbox/bsd-player-files-backfill-*.json' \
+          bash scripts/probe-commit-retry.sh "chore: BSD player files backfill"
+      - name: A run that stopped early is not a clean run
+        run: |
+          set -euo pipefail
+          node -e '
+            const fs=require("fs");
+            const f=(n)=>{try{return JSON.parse(fs.readFileSync("artifact/bsd-player-files-backfill-"+n+".json","utf8"));}catch{return null;}};
+            const d=f("latest")||f("plan");
+            console.log(d.coverageLine);
+            if(d.stoppedBecause){console.error("STOPPED: "+d.stoppedBecause);process.exit(1);}
+            if(d.partial){console.error("PARTIAL: the run did not finish");process.exit(1);}
+            if(d.verified && (d.verified.missing.length||d.verified.sizeDiffers.length||d.verified.unverified)){console.error("VERIFY FAILED");process.exit(1);}
+          '
