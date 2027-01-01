@@ -1,0 +1,64 @@
+name: NBA CDN shots mirror
+
+# outbox/ADR-007-cdn-nba-com-play-by-play-mirror-2027-01-01.md (the owner's recorded decision of 2027-01-01).
+# cdn.nba.com answers a runner that sends nba.com's Referer and Origin and refuses the relay Worker for long
+# stretches (docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md, addendum of 2027-01-01), so this reads the
+# play-by-play of NBA games IN PLAY and writes the compact shots shape to R2, one object per game, overwritten
+# in place (nba/live/shots/<gameId>.json, bucket field-relay-data). The relay serves it: GET /nba/cdn/shots.
+# Every other object under that prefix is removed on every pass: nothing is kept once a game has ended.
+#
+# TO TURN IT OFF (ADR-007, "TAKING IT OFF"): disable this workflow. Then run it once by hand with nothing in
+# play, or delete the objects under nba/live/shots/ in the bucket; the relay route then holds no game.
+#
+# NO schedule, deliberately: GitHub fires this repo's crons a median 377 minutes apart (measured 2026-11-19).
+# The relay's own */15 cron dispatches this (dispatchNbaCdnMirror, src/index.js), as it does espn-core-mirror.
+# A run with no game in play, and none due before it would end, reads the scoreboard once and stops.
+#
+# NO concurrency group, deliberately: a run watches for 905 seconds and the next is dispatched 900 seconds
+# after it, so two runs overlap for a few seconds rather than leaving a gap in a live game. Two writers put
+# the same object in the same place, so the overlap costs a few extra requests and nothing else. A queue
+# would start each run later than the last and drop the pending ones.
+#
+# Writes only R2 objects; commits nothing. The run's own log is the record of what it read and wrote.
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Read the CDN and list the prefix, write and remove nothing'
+        type: boolean
+        required: false
+        default: false
+      duration_s:
+        description: 'Seconds to watch (10 to 930)'
+        required: false
+        default: '905'
+      pass_s:
+        description: 'Seconds between passes (5 to 60)'
+        required: false
+        default: '10'
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Mirror
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+          DURATION_S: ${{ inputs.duration_s || '905' }}
+          PASS_S: ${{ inputs.pass_s || '10' }}
+        run: |
+          set -o pipefail
+          node scripts/nba-cdn-mirror.mjs | tee -a "$GITHUB_STEP_SUMMARY"

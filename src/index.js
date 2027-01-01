@@ -240,6 +240,7 @@ import { recapCandidatesFromArchive } from './yesterday-recap.js';
 import { nbaGameBriefRules } from './game-brief-rules.js';
 import { livePlaysFrom } from './nfl-live-plays.js';
 import { liveShotsFrom } from './nba-live-shots.js';
+import { cdnShotsPage, cdnGameLine, cdnShotsKey, CDN_SHOTS_PREFIX, CDN_GAME_ID, CDN_SHOTS_SOURCE } from './nba-cdn-shots.js';
 import { finalizeBsdCaptures, captureLineups } from './bsd-finalize.js';
 import { playerLane, readPlayerRowsStatus } from './bsd-player-lane.js';
 
@@ -4473,6 +4474,22 @@ async function dispatchEspnCoreMirror(env) {
         body: JSON.stringify({ ref: 'main' }),
     });
     if (r.status !== 204) console.error(`[CORE-MIRROR] dispatch HTTP ${r.status}: ${(await r.text()).slice(0, 200)}`);
+    return { ok: r.status === 204, status: r.status };
+}
+
+// ── NBA CDN shots mirror: the dispatch (nba-cdn-mirror.yml, scripts/nba-cdn-mirror.mjs) ──
+// The same call, for the same reason, as dispatchEspnCoreMirror above: the runner that reads cdn.nba.com is started from the
+// Worker's */15 tick because GitHub's schedule cannot keep a mirror fresh. Every tick, with no test of whether a game is on:
+// the runner reads the CDN's scoreboard, which this Worker is refused, and stops after one read when nothing is in play or
+// due. That same run removes what an ended game left in R2, which is why it is not skipped on a quiet tick (ADR-007).
+async function dispatchNbaCdnMirror(env) {
+    if (!env.GITHUB_PAT) { console.error('[NBA-CDN-MIRROR] GITHUB_PAT not configured'); return { ok: false, status: null }; }
+    const r = await fetch(`${repoApiFor('field-relay-nba')}/actions/workflows/nba-cdn-mirror.yml/dispatches`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${env.GITHUB_PAT}`, 'Accept': 'application/vnd.github+json', 'User-Agent': 'FIELD-relay', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ref: 'main' }),
+    });
+    if (r.status !== 204) console.error(`[NBA-CDN-MIRROR] dispatch HTTP ${r.status}: ${(await r.text()).slice(0, 200)}`);
     return { ok: r.status === 204, status: r.status };
 }
 
@@ -10735,6 +10752,9 @@ export default {
             // a failed dispatch never touches the journalism cycle.
             ctx.waitUntil(dispatchEspnCoreMirror(env).catch(e =>
                 console.error('[CORE-MIRROR] dispatch failed:', e.message)));
+            // The NBA CDN shots mirror's runner, the same way: its own waitUntil and its own catch.
+            ctx.waitUntil(dispatchNbaCdnMirror(env).catch(e =>
+                console.error('[NBA-CDN-MIRROR] dispatch failed:', e.message)));
         }
         // Per-tick KV → D1 brief sweep. Runs in parallel with the
         // journalism cycle so briefs the cycle just wrote to KV land in
@@ -21027,6 +21047,37 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
                 'Cache-Control': `public, max-age=${ESPN_SUMMARY_TTL}`, 'X-FIELD-Proxy': 'relay-nba-live-shots', ...CORS } });
         }
 
+        // GET /nba/cdn/shots -- the NBA games the runner mirror holds now, one line each (games in play; none when nothing is in play).
+        // GET /nba/cdn/shots?game={10-digit NBA game id}&from={0..9999, default 0} -- that game's field goal attempts, in the rows of
+        // /nba/live/shots above, paged the same way under the same byte budget.
+        // WHY: the second source for the same chart. Measured on a runner on 2027-01-01 (scripts/probe-nba-cdn-cadence.mjs), cdn.nba.com showed
+        // a field goal attempt before ESPN's summary did, and it refuses this Worker for long stretches, so a runner reads it and writes R2
+        // (nba-cdn-mirror.yml, scripts/nba-cdn-mirror.mjs) and this route only READS the bucket: no upstream is called from here. The source and
+        // its limits are the owner's recorded decision, outbox/ADR-007-cdn-nba-com-play-by-play-mirror-2027-01-01.md: games in play only, one
+        // object per game overwritten in place, nothing kept once a game has ended, and "NBA.com" named wherever the data is drawn, which is why
+        // every reply carries `attribution`. `mirroredAt` is when the runner read the CDN: the reader shows that age, and this route does not
+        // judge it. Play-by-play facts on pull only (Rule 47, Rule A). It sits above the /nba/* CDN passthrough at the end of this handler on
+        // purpose. Consumer: the claude.ai artifact "NBA live shot chart" (probe_relay_route on this route).
+        if (pathname === '/nba/cdn/shots' && request.method === 'GET') {
+            const headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-FIELD-Proxy': 'relay-nba-cdn-shots', ...CORS };
+            const answer = (body, status = 200) => new Response(JSON.stringify(body), { status, headers });
+            if (!env.FIELD_DATA) return answer({ error: 'no binding' }, 503);
+            const game = url.searchParams.get('game'), fromRaw = url.searchParams.get('from');
+            if (game === null) {
+                if (fromRaw !== null) return answer({ error: 'from needs game' }, 400);
+                const list = await env.FIELD_DATA.list({ prefix: CDN_SHOTS_PREFIX, limit: 100 });
+                const stored = await Promise.all(list.objects.map(async o => (await env.FIELD_DATA.get(o.key))?.json()));
+                return answer({ source: CDN_SHOTS_SOURCE, attribution: 'NBA.com', servedAt: new Date().toISOString(), games: stored.filter(Boolean).map(cdnGameLine) });
+            }
+            if (!CDN_GAME_ID.test(game)) return answer({ error: 'game must be a 10-digit NBA game id' }, 400);
+            // Written as a named test, not as the line /nba/live/shots uses: that line is a mutation anchor of scripts/check-nba-live-shots-route.mjs and must stay unique.
+            const fromReadable = fromRaw === null || /^[0-9]{1,4}$/.test(fromRaw);
+            if (!fromReadable) return answer({ error: 'from must be a whole number from 0 to 9999' }, 400);
+            const obj = await env.FIELD_DATA.get(cdnShotsKey(game));
+            if (!obj) return answer({ error: 'no mirror for this game', game, note: 'the mirror holds a game only while it is in play' }, 404);
+            return answer(cdnShotsPage(await obj.json(), fromRaw === null ? 0 : Number(fromRaw), Date.now()));
+        }
+
         // ── GET /nfl/projections & GET /nfl/scenarios (pull-only Monte Carlo) ─
         if ((pathname === '/nfl/projections' || pathname === '/nfl/scenarios') && request.method === 'GET') {
             const now = new Date();
@@ -23372,6 +23423,8 @@ Return {"s":[]} if no major sport games that day. CRITICAL: If you are not highl
                         '/nfl/live/plays',
                         // 2026-12-31, owner's authorization ("Yes" to the route and its allow-list entry): every shot of one NBA game, compact, for an artifact (12 KB body cut).
                         '/nba/live/shots',
+                        // 2027-01-01, the owner's recorded decision (outbox/ADR-007): the same chart from the runner mirror of cdn.nba.com, read from R2.
+                        '/nba/cdn/shots',
                         // P0 carry-forward (2026-06-05): first step to diagnose
                         // fetchNBAScoreboard()/_nbaGameIdMap path. NYK@SAS Finals
                         // G2 is the first live exposure tonight.

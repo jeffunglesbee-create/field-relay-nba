@@ -3111,6 +3111,81 @@ answers 400 `{ "error": ... }`. An upstream refusal is passed on with its status
 **Not served:** free throws, rebounds, fouls, substitutions, the play's sentence, win probability, odds, box score lines.
 The jubilant-bassoon copy of this contract must be synced if a client reads the route.
 
+## GET /nba/cdn/shots and GET /nba/cdn/shots?game={nbaGameId}&from={0..9999, default 0} (relay route, read from a runner mirror)
+
+The same chart as `GET /nba/live/shots` above, from a second source: cdn.nba.com's play-by-play, for NBA games IN PLAY only.
+Producer: the runner mirror (`.github/workflows/nba-cdn-mirror.yml`, `scripts/nba-cdn-mirror.mjs`, shape in `src/nba-cdn-shots.js`), which
+writes one R2 object per game in play (`nba/live/shots/<gameId>.json` in `field-relay-data`, overwritten in place, about every 10 s) and
+removes it on the pass that sees the game ended. The route in `src/index.js` only reads the bucket; it calls no upstream.
+Consumer: the claude.ai artifact "NBA live shot chart", through `probe_relay_route` (12 KB cut; the route is in that tool's allow-list).
+Pull only; no value judgement. The source and its limits are the owner's recorded decision,
+`outbox/ADR-007-cdn-nba-com-play-by-play-mirror-2027-01-01.md`: a consumer that draws this data shows the `attribution` text, and the
+decision covers this one consumer.
+
+Both examples show the shape; their values are made up, not a recorded reply.
+
+With no `game`, the games the mirror holds now (an empty `games` when no NBA game is in play):
+
+```json
+{
+  "source": "cdn.nba.com", "attribution": "NBA.com", "servedAt": "2027-01-02T00:10:05.000Z",
+  "games": [ { "game": "0022600486", "state": "in", "detail": "Q4 2:10", "period": 4, "clock": "2:10",
+               "away": { "id": "1610612759", "abbr": "SAS", "name": "Spurs", "score": 91 },
+               "home": { "id": "1610612764", "abbr": "WAS", "name": "Wizards", "score": 88 },
+               "mirroredAt": "2027-01-02T00:10:00.000Z", "shotsInFeed": 113 } ]
+}
+```
+
+With `game`, that game's field goal attempts:
+
+```json
+{
+  "source": "cdn.nba.com", "attribution": "NBA.com", "game": "0022600486",
+  "state": "in", "detail": "Q4 2:10", "period": 4, "clock": "2:10",
+  "away": { "id": "1610612759", "abbr": "SAS", "name": "Spurs", "score": 91 },
+  "home": { "id": "1610612764", "abbr": "WAS", "name": "Wizards", "score": 88 },
+  "mirroredAt": "2027-01-02T00:10:00.000Z", "servedAt": "2027-01-02T00:10:05.000Z",
+  "latest": { "period": 4, "clock": "2:10", "wallclock": "2027-01-02T00:09:30.0Z" },
+  "shotsInFeed": 113, "from": 0, "more": false,
+  "types": ["pullup Jump Shot", "driving Layup"],
+  "players": [ { "id": "1630001", "name": "A. Player" } ],
+  "fields": ["seq", "period", "clock", "home", "x", "y", "made", "points", "type", "shooter"],
+  "shots": [ [7, 1, "11:39", 0, 26.2, 2.1, 1, 2, 0, 0] ]
+}
+```
+
+`fields`, `shots`, `types`, `players`, `shotsInFeed`, `from` and `more` mean what they mean in `GET /nba/live/shots`, and a reply is cut
+under the same 11,000 bytes. What differs, field by field:
+
+| field | meaning |
+|-------|---------|
+| `game` | the NBA's ten-digit game id (`0022600486`), NOT ESPN's event id. The two routes do not share an id; the same game is found in both by its two teams. |
+| `mirroredAt` | when the runner read the CDN for this object. The age of the data is `servedAt` minus `mirroredAt` plus the age `latest` shows; the route does not judge it. An object that stops being rewritten (the runner failed, or the CDN refused it) keeps its last `mirroredAt`. |
+| `attribution` | `"NBA.com"`, on every reply. |
+| `seq` | the CDN's `actionNumber`: the action's name within the game, not an order. |
+| `clock` | the CDN's game clock (`PT05M53.00S`) written the way the other route writes ESPN's: `"5:53"`, and tenths under a minute (`"45.3"`). `null` when the CDN's text is not in that form. |
+| `home` | `1` when the action's team id is the scoreboard's home team, `0` when it is the away team, `null` when it is neither. |
+| `x`, `y` | feet, in the other route's frame (basket at x 25, y 0, both teams on one half court), computed from the CDN's `xLegacy` and `yLegacy` (tenths of a foot from the basket): x = 25 + xLegacy / 10, y = yLegacy / 10, rounded to a tenth. Measured 2027-01-01 on one game (SAS at WAS, run 53216885849): against ESPN's coordinate for the same attempt, both are within 1 ft on 111 of 111 pairs that carried all four numbers. `null` when the CDN gives no position. |
+| `made` | `1` for the CDN's `shotResult` "Made", `0` for "Missed", `null` for anything else. |
+| `points` | `3` for the CDN's `actionType` "3pt", `2` for "2pt", `null` otherwise: what the attempt was for. |
+| `type` | an index into `types`: the CDN's `descriptor` and `subType` joined (`"pullup Jump Shot"`). These are the CDN's words, not ESPN's, so the two routes' `types` do not match text for text. |
+| `shooter` | an index into `players`: the CDN's `personId` (the NBA's id, not ESPN's) and its short name (`playerNameI`). |
+| `latest` | the period, clock and the CDN's own time (`timeActual`) of the newest action of any kind. |
+| `state`, `detail`, `period`, `clock`, `away`, `home` | from the CDN's scoreboard at the same pass: `state` is `"in"` for a mirrored game; team `id` is the NBA's team id, `abbr` its tricode (`SAS`, `WAS`: not ESPN's `SA`, `WSH`) and `name` the CDN's `teamName` (`"Wizards"`), the text a reader matches to the other route's game: on 2027-01-01 the one game in play matched ESPN's event by both team names (1 of 1). There are no team colours. |
+
+**Which source is ahead.** Measured 2027-01-01 from one runner reading both every 10 s for 10 minutes on one game (run 53216885849): of 10
+attempts that first appeared during the watch, the CDN held all 10 before ESPN's summary did, by a median of 20 s (one pass is the resolution).
+One evening, one game, one runner: not a standing figure.
+
+**The two sources do not hold the same rows.** Same run, at the last read: 112 attempts were named alike (period, clock, made or missed) of
+113 in each feed; the CDN had one attempt ESPN did not, and ESPN had one missed `Heave Jump Shot` at the end of a period that the CDN did not.
+
+A game the mirror does not hold (not started, ended, or not an NBA game id of today) answers 404 `{ "error": "no mirror for this game", "game": ... }`.
+A `game` that is not ten digits, a `from` that is not 0 to 9999, or a `from` with no `game` answers 400 `{ "error": ... }`. Without the R2
+binding the route answers 503. **Not served:** finished games (use `GET /nba/live/shots`), free throws, any other action, box scores,
+standings, odds, anything else from the CDN.
+The jubilant-bassoon copy of this contract must be synced if a client reads the route.
+
 ---
 
 ## Shots: one definition (field-relay-nba `src/shot-figures.js`, 2026-12-27)

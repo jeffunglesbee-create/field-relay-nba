@@ -121,6 +121,16 @@ jobs:
           node scripts/check-nba-live-shots-route.mjs
           node scripts/check-nba-live-shots-route.mjs --mutate
 
+      - name: The NBA CDN shots mirror, its shape, its run and its route
+        if: always()
+        run: |
+          node scripts/check-nba-cdn-shots.mjs
+          node scripts/check-nba-cdn-shots.mjs --mutate
+          node scripts/check-nba-cdn-mirror.mjs
+          node scripts/check-nba-cdn-mirror.mjs --mutate
+          node scripts/check-nba-cdn-shots-route.mjs
+          node scripts/check-nba-cdn-shots-route.mjs --mutate
+
       # Static, pre-deploy, and deliberately BLOCKING (no continue-on-error).
       # The "Soccer league label contract check" further down is a live check
       # against /v2/games -- it verified V2_LEAGUES <-> SOCCER_LEAGUE_LABELS and
