@@ -1,0 +1,190 @@
+name: BSD past season backfill
+
+# A past season's four files (event, player rows, statistics, match events) for every match the provider calls finished, written from a runner into the relay's
+# R2 bucket under bsd-players/past/. Player plan step 4 (field-laboratory docs/GIO-PLAYER-INTELLIGENCE-PLAN-2026-12-31.md): "Store last season the same way. ...
+# Finality comes from the match status; the old match checked has no full-time mark. Write down which statuses count as finished before the fill starts. It stops
+# and logs like step 3." The rules and the flow for one match are src/player-past.js, checked by scripts/check-player-rows.mjs; the runner is
+# scripts/backfill-bsd-past-season.mjs, run against stand-in servers by scripts/check-backfill-bsd-past-season.mjs; this file's wiring is judged by
+# scripts/check-bsd-past-season-backfill-workflow.mjs.
+#
+# BY HAND ONLY. There is no schedule: a past season does not grow. A dispatch defaults to a PLAN: it asks the provider for the eleven season lists and about no
+# match, writes nothing to R2, and its report (every status the lists carry, counted by competition, and the one that counts as finished) IS committed: that is
+# the record the plan asks for before the fill starts. dry_run=false asks about matches and writes.
+#
+# PACE. Four requests a match, 150 ms apart, the oldest of each competition first and the competitions in turn. The default cap is 100 requests about matches (a
+# pilot of 25 matches); the most one run may make is 20000. The season lists are asked first in every run and are counted apart from the cap. The run's own guard
+# is the only one it has: the first 401, 402, 403 or 429 ends it, and so do three requests in a row with no answer or fifty refused matches in a row.
+#
+#   gate      main only.
+#   verify    NO secret. The three checks, then the on-purpose breaks of the runner and of this file's wiring; if a check is blind, nothing below runs.
+#   backfill  HAS the BSD token and the Cloudflare token (it must read one and write the other), contents: read; nothing but this repository's own scripts runs.
+#             The reports an earlier run committed are removed from its checkout first, so the artifact holds this run's report and no other.
+#   commit    HAS the write credential, NO secret. Takes ONLY this run's artifact, accepts only files named like the script's, parsed as JSON, and never reads a file
+#             from an earlier run for its verdict; fails the run if the script stopped early or a write did not verify.
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'true (default): the season lists and a plan only; no match is asked about and nothing is written to R2. false: ask four things a match and write its four files.'
+        required: false
+        default: 'true'
+        type: choice
+        options:
+          - 'true'
+          - 'false'
+      max_calls:
+        description: 'At most this many requests about matches, 4 to 20000, four a match (default 100: a pilot of 25 matches)'
+        required: false
+        default: '100'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bsd-past-season-backfill
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Only on main
+        run: '[ "$GITHUB_REF" = "refs/heads/main" ] || { echo "run this workflow on main only (the commit job pushes to main); got $GITHUB_REF"; exit 1; }'
+
+  verify:
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate the inputs
+        env:
+          MAX_CALLS: ${{ inputs.max_calls }}
+        run: |
+          if [ -n "$MAX_CALLS" ]; then [[ "$MAX_CALLS" =~ ^[1-9][0-9]{0,4}$ ]] && [ "$MAX_CALLS" -ge 4 ] && [ "$MAX_CALLS" -le 20000 ] || { echo "max_calls must be a whole number from 4 to 20000"; exit 1; }; fi
+      # No secret in this job. If a check is blind, nothing below runs.
+      - name: The rules and the flow for one match can still fail
+        run: node scripts/check-player-rows.mjs
+      - name: The runner, against stand-in servers on this machine
+        run: node scripts/check-backfill-bsd-past-season.mjs
+      - name: This workflow's own wiring (secrets, dry-run, the cap, the artifact names)
+        run: node scripts/check-bsd-past-season-backfill-workflow.mjs
+      - name: The harnesses still catch every break
+        run: |
+          node scripts/check-bsd-past-season-backfill-workflow.mjs --mutate
+          node scripts/check-backfill-bsd-past-season.mjs --mutate
+
+  backfill:
+    needs: [gate, verify]
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # The reports an earlier run committed are removed from this checkout, so that the artifact holds this run's report and no other: a run that dies before it
+      # writes one leaves none, and the commit job fails on that. The ledger stays: the runner reads it.
+      - name: Start without an earlier run's reports
+        run: rm -f outbox/bsd-past-season-backfill-latest.json outbox/bsd-past-season-backfill-plan.json
+      # The secrets are in the environment of this ONE step, which has its own limit so that a hang cannot use the job's. DRY_RUN is the dispatch's own choice and
+      # nothing else: the script refuses anything but 'true' or 'false', so a value that is missing is an error, never a run.
+      - name: List, ask, write and verify
+        timeout-minutes: 300
+        env:
+          BSD_API_TOKEN: ${{ secrets.BSD_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          MAX_CALLS: ${{ inputs.max_calls }}
+        run: node scripts/backfill-bsd-past-season.mjs
+      - name: Hand the artifacts to the commit job
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bsd-past-season-backfill
+          path: |
+            outbox/bsd-past-season-backfill-*.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  commit:
+    needs: backfill
+    if: ${{ always() && needs.backfill.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      # Into a directory of its own, so that nothing an earlier run committed is read as this run's. No continue-on-error: a missing artifact is a red job.
+      - name: Take this run's artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: bsd-past-season-backfill
+          path: artifact
+      # Only files named like the script's own are kept, and each must be JSON. Nothing else that came back is kept.
+      - name: Accept only the script's own files
+        id: accept
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          N=0
+          for f in artifact/bsd-past-season-backfill-*.json; do
+            b=$(basename "$f")
+            [[ "$b" =~ ^bsd-past-season-backfill-(latest|ledger|plan)\.json$ ]] || { echo "unexpected file name: $b"; exit 1; }
+            [ "$(stat -c %s "$f")" -lt 1000000 ] || { echo "$b is larger than 1 MB"; exit 1; }
+            node -e 'JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"))' "$f" || { echo "$b is not JSON"; exit 1; }
+            N=$((N+1))
+          done
+          echo "accepted $N file(s)"
+          [ "$N" -ge 1 ] || { echo "the backfill left no artifact"; exit 1; }
+          # A run that asked about no match commits nothing: the last run's report stays. A plan is committed: it is the record of the statuses the lists carry.
+          node -e '
+            const fs=require("fs");
+            const f=(n)=>{try{return JSON.parse(fs.readFileSync("artifact/bsd-past-season-backfill-"+n+".json","utf8"));}catch{return null;}};
+            const latest=f("latest"), plan=f("plan"), d=latest||plan;
+            if(!d){console.error("no report in the artifact");process.exit(1);}
+            if(latest&&plan){console.error("two reports in the artifact: one of them is not this run\u0027s");process.exit(1);}
+            console.log(d.coverageLine);
+            const skip=!!latest&&latest.mode==="run"&&latest.calls===0&&!latest.stoppedBecause&&!latest.partial;
+            fs.appendFileSync(process.env.GITHUB_OUTPUT,"skip="+skip+"\n");
+          '
+      - name: Put this run's files in outbox
+        if: ${{ steps.accept.outputs.skip != 'true' }}
+        run: |
+          set -euo pipefail
+          for n in latest ledger plan; do
+            if [ -f "artifact/bsd-past-season-backfill-$n.json" ]; then cp "artifact/bsd-past-season-backfill-$n.json" "outbox/bsd-past-season-backfill-$n.json"; fi
+          done
+      # The evidence, and the ledger that keeps the next run from asking a match it has already given up on, is committed whatever the verdict.
+      - name: Commit the artifacts
+        if: ${{ steps.accept.outputs.skip != 'true' }}
+        run: |
+          PROBE_AUTHOR_NAME="FIELD CI" \
+          PROBE_AUTHOR_EMAIL="claude@field.dev" \
+          PROBE_PATHS='outbox/bsd-past-season-backfill-*.json' \
+          bash scripts/probe-commit-retry.sh "chore: BSD past season backfill"
+      - name: A run that stopped early is not a clean run
+        run: |
+          set -euo pipefail
+          node -e '
+            const fs=require("fs");
+            const f=(n)=>{try{return JSON.parse(fs.readFileSync("artifact/bsd-past-season-backfill-"+n+".json","utf8"));}catch{return null;}};
+            const d=f("latest")||f("plan");
+            console.log(d.coverageLine);
+            if(d.stoppedBecause){console.error("STOPPED: "+d.stoppedBecause);process.exit(1);}
+            if(d.partial){console.error("PARTIAL: the run did not finish");process.exit(1);}
+            if(d.verified && (d.verified.missing.length||d.verified.sizeDiffers.length||d.verified.unverified)){console.error("VERIFY FAILED");process.exit(1);}
+          '

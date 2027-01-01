@@ -834,12 +834,15 @@ jobs:
       # bsd-players/ and its player rows are written to ARCHIVE_DB with the step 2 measures and nothing else (src/player-rows.js, src/bsd-player-lane.js). Offline:
       # in-memory R2, node:sqlite for D1, a stand-in BSD, made-up matches. The runner that fills the backlog (scripts/backfill-bsd-player-files.mjs) calls the same
       # function, so its cases run here too: a src-only push that changed that function would otherwise break the runner unseen.
+      # Step 4 adds a past season (src/player-past.js): the same check carries its cases and its breaks, and the runner that stores a past season's four files a
+      # match (scripts/backfill-bsd-past-season.mjs) calls that file's functions, so its cases run here for the same reason.
       - name: Finished matches get their player rows, and the check can fail
         if: always()
         run: |
           node scripts/check-player-rows.mjs
           node scripts/check-player-rows.mjs --mutate
           node scripts/check-backfill-bsd-player-files.mjs
+          node scripts/check-backfill-bsd-past-season.mjs
 
       # docs/CC-CMD-2026-12-14-v2-gio-route.md, section 5, and docs/CC-CMD-2026-10-19-guards-only-src-readers.md, TASK 1: the copy of
       # the guards.yml step of 8d98e568, added on the owner's "yes" of 2026-12-15. guards.yml ignores src/**, so a push that touches only

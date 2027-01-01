@@ -1074,7 +1074,8 @@ jobs:
       # bsd-players/ and its player rows are written to ARCHIVE_DB with the step 2 measures and nothing else (src/player-rows.js, src/bsd-player-lane.js). Offline:
       # in-memory R2, node:sqlite for D1, a stand-in BSD, made-up matches. Then the runner that fills the backlog, as a child process against three stand-in
       # servers on this machine, and its workflow's wiring broken on purpose. The runner's own 31 breaks (about two minutes) run in
-      # bsd-player-files-backfill.yml on a dispatch, not here.
+      # bsd-player-files-backfill.yml on a dispatch, not here. Step 4 adds a past season: its runner (scripts/backfill-bsd-past-season.mjs) and its workflow's
+      # wiring run here the same way, and that runner's own breaks (about eight minutes) run in bsd-past-season-backfill.yml on a dispatch.
       - name: Finished matches get their player rows, the backlog runner and its workflow's wiring, and the checks can fail
         if: always()
         run: |
@@ -1083,6 +1084,9 @@ jobs:
           node scripts/check-backfill-bsd-player-files.mjs
           node scripts/check-bsd-player-files-backfill-workflow.mjs
           node scripts/check-bsd-player-files-backfill-workflow.mjs --mutate
+          node scripts/check-backfill-bsd-past-season.mjs
+          node scripts/check-bsd-past-season-backfill-workflow.mjs
+          node scripts/check-bsd-past-season-backfill-workflow.mjs --mutate
 
       # docs/CC-CMD-2026-12-14-v2-gio-route.md, section 5 (Rule 74): until this step nothing ran the route's unit test. scripts/check-gio-v1.mjs asks the /v2/gio guard every
       # sport, date and event combination (27 of 27: each absent, empty or present; 26 must answer 400 and ask the slate for nothing) and gives the one that passes the guard three
