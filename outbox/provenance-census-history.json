@@ -1739,5 +1739,20 @@
     "age-only": 24,
     "eff_named": 197,
     "eff_stamped": 200
+  },
+  {
+    "date": "2027-01-01",
+    "dispatch_lines": 239,
+    "distinct_paths": 209,
+    "data_surfaces": 201,
+    "self_describing": 7,
+    "protocol": 8,
+    "none": 139,
+    "passthrough": 25,
+    "source-only": 6,
+    "both": 7,
+    "age-only": 24,
+    "eff_named": 198,
+    "eff_stamped": 201
   }
 ]
