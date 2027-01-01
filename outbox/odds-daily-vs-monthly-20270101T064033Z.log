@@ -1,0 +1,10 @@
+=== odds daily-vs-monthly  utc=2027-01-01T06:40:33.067Z ===
+series: outbox/odds-daily-vs-vendor-series.json
+readings on file: 90
+readings in the current month's segment: 1  (89 dropped at the reset of 2027-01-01T06:40:29.221Z)
+days fully inside the span: 0
+span: -  ->  -
+verdict: month-boundary
+
+  the monthly counter reset between the two newest readings — there is no span inside one month yet
+  Not a pass and not a failure — the comparison did not run (Rule 99).

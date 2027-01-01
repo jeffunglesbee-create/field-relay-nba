@@ -402,3 +402,23 @@ Order of the runs: the two probes' full mutation runs were made on the probe fil
 **Not shown.** That the flag makes the score harness's hang rarer or absent: no run carries it yet. A cause; that the score harness's hang is the retired-id harness's, or the V8 worker one found locally; anything about the runner from this machine (the flag's argv was checked here, on Node 22 and 24, not on a runner).
 
 **Next (CC-CMD task 8).** The count, `send_later` at about 14 hours and about 30 hours after the push, with the stopping rule above. The first read after the push is the guards run on the commit that carries this section: its score step should print a `HUNG` line count of its own, and its `check-child-verdict` step 67 of 67.
+
+## 20. The score harness's first count: SCORE-HUNG-WITH-FLAG (read 2027-01-01 12:46Z, artifact 12:49Z)
+
+**Asked.** No new order: this is CC-CMD task 8 under the owner's "Yes, add the flag to the score harness", read by the reminder set in section 19 (`trig_01MfoNreThcuqeVWVkPps4sB`). The guards run on the flag commit's push (`53050179124`, `6046438b`) had printed no `HUNG` line; the count then found hung runs after it.
+
+**Result.** `outbox/harness-hang-count-score-2027-01-01.json` (passes `--check`, exit 0): `SCORE HARNESS ... SCORE-HUNG-WITH-FLAG`. Score step, runs with a `HUNG` line: PRE 26 of 58 (34 lines; Wilson 95% 32.75 to 57.55 percent), POST 3 of 8 (6 lines; 13.68 to 69.43 percent), Fisher p = 1.00 (alpha 0.01). The counter's own words: a child did not end with the flag; the flag does not remove the score harness's hang. The same artifact's retired-id reading is UNDERPOWERED at 13 runs (0 hung, 0 of 156 children), which is not task 5's artifact.
+
+| hung POST run | job | commit | image | lines |
+|---|---|---|---|---|
+| Repo guards 53051168961 | 164273667747 | `e6c03a3a` | 20261220.41.1 | M-C-header |
+| Repo guards 53052328784 | 164277451118 | `d15e90f3` | 20261214.36.1 | M10b |
+| Repo guards 53074632594 | 164349949476 | `ad66d8b3` | 20261220.41.1 | M19, M-C5, M-C9, M-C-gap |
+
+**What was checked (Rule 77), each by one command; the CC-CMD's "Result of the score harness's count" has the full list.** The three jobs built the commits they name (full sha in each checkout, push event, attempt 1) and each holds `cf0365e4` (3 of 3); the flagged `runJob` is at line 804 of the script at each (3 of 3); all 6 lines sit inside the score step (6 of 6); the six dumps show MainThread, one V8Worker and SignalInspector, each waiting in `futex_do_wait`, the same three threads as 24 of 36 dumps in the cached unflagged logs; the flagged retired-id harness printed no `HUNG` line in those three jobs.
+
+**Not shown.** A cause. That the hung children carried the flag, by the runner's own process listing (the dump prints thread states, not the command line; the flag's presence rests on the code at each commit and on the local spawn log, 165 of 165 on Node 22 and 24). That the flag changes nothing (8 runs cannot separate a modest change from none). That this hang is the V8 worker one found locally, or the retired-id harness's hang.
+
+**Records.** CC-CMD Status and new section (task 8 DONE, its done condition met; task 9 staged, NOT started, waits for the owner); HANDOFF entry; the reminder for the score harness's second check is deleted (its answer is in), the two retired-id reminders stay and now pass `--score-flag-sha`. Task 5 (retired-id, 78 read runs) is unchanged.
+
+**Next.** The owner's call on two things, not made here: whether the flag stays on the score harness's children, and whether to build task 9 (what a hung score child waits on). Neither is built unasked.
