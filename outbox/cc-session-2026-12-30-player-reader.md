@@ -56,7 +56,8 @@ suspension is now counted: the old match for "suspend" never matched the provide
   recap writer waits at most 8 seconds for the block. Measured only after a deploy (today, without notes:
   0.85 to 0.89 seconds). MEASURED 2026-12-31 after the deploy, with two notes: 0.71 to 0.96 seconds over five
   requests from this sandbox (`/health` 0.03 to 0.14 the same minute), for the one event read.
-- What writers do with a note: no live generation was run. Still so on 2026-12-31: part D of the probe ran the
+- What writers do with a note: READ 2027-01-01, and no real recap prompt carries one (last section, "The first real recap
+  prompts after the deploy"). Before that read this line said: no live generation was run. Still so on 2026-12-31: part D of the probe ran the
   relay's own formatter and cap on the deployed answer (both notes are in the block, the block is under its cap),
   and no writer's real prompt was read, because none exists yet: `GET /quality/prompt-records?date=2026-12-31&brief_type=game_recap`
   at 12:36:40Z holds 14 rows, none for a soccer competition, the newest written 06:36:15Z (before the deploy). The
@@ -275,3 +276,58 @@ reading, under the limit for a note).
 
 - The served journalism body for Coventry v Chelsea (12-27) has `brief.perClauseNumeralOk: false`: its
   callback sentence quotes an earlier write-up with its date and minute, three numbers. It is not a player note.
+
+## The first real recap prompts after the deploy (read 2027-01-01, 22:55 to 23:01 UTC)
+
+"Not verified" asked what a writer's real prompt carries. Read today: no player note, in any prompt. The cause is the order of
+two jobs.
+
+**What was read.** `GET /quality/prompt-records?brief_type=game_recap&date=2027-01-01&limit=200`: 53 rows, 30 of them club
+soccer (12 EFL Championship, 9 League One, 8 League Two, 1 EPL), all from `cron-game`. Each of the 30 was read whole
+(`game_id=<id>&full=1`), and `GET /v2/gio/journalism` was read for the same 30 matches, one request at a time. Coverage: 30 of
+30 club-soccer recap prompts on record for that date. The date's 4 World Cup prompts were not part of this read (that
+competition has no player notes). 2026-12-31 holds no soccer recap prompt (49 rows: NBA, NHL, CFB).
+
+| | of 30 |
+|---|---|
+| prompts with the line "Archived player notes:" | 0 |
+| matches for which the route returned a note at 22:56 UTC | 12 (the 12 EFL Championship matches: 8 with two notes, 4 with one) |
+| both | 0 |
+
+**Cause: the note waits for the full-time copy, and the recap is written before that copy exists.** `loadSoccerR2Enrichment`
+attaches a note only when this match's stored incidents file carries `final` (its own comment: "It waits for this match's
+full-time copy"). The hourly finishing pass writes that copy, at the first half-hour mark an hour or more after the match is
+over. The recap is written within minutes of full time. Upload times of the day's 12 Championship incidents files (store
+listing of 22:37 UTC) beside the prompts' `recorded_at`:
+
+| kick-off group | prompts recorded (UTC) | incidents files last written (UTC) | the file came |
+|---|---|---|---|
+| 1 match, 12:30 | 14:32:21 | 15:30:18 | 58 minutes after the prompt |
+| 10 matches, 15:00 | 17:01:49 to 17:17:02 | 18:30:12 to 18:30:30 | 73 to 89 minutes after |
+| 1 match, 17:30 | 19:31:59 | 20:30:17 | 58 minutes after |
+
+An ESPN event is paired with a stored folder by group, not by id: the day's twelve stored folders (`eflchamp`, event ids
+214262 to 214273) and the twelve prompts fall into the same three groups of 1, 10 and 1.
+
+**The three suspects named beforehand (the 8-second wait, the size limit, the wiring) do not come into it.** When each of the
+12 prompts was built the route had no note to give. For the record: the editorial block is in 29 of the 30 prompts (one League
+One prompt has none), 821 to 1,168 characters long, and `formatEditorialPromptPacket` prints the heading whenever the document
+holds a note.
+
+**The other 18.** League One and League Two (17 prompts): no stored match files, so no note can exist. Leeds United v Everton
+(EPL, event `401879182`, prompt recorded 22:01:30): its incidents file was written at 21:50:33, before the prompt, but that is
+the in-play capture from about the 90th minute, and the route says so itself (`analyses.process`: "the stored copy is the
+in-play capture from about the 90th minute; the hourly finalize pass has not replaced it"). The finishing pass first asks for
+the full-time copy at 23:30 UTC.
+
+**What it means.** As built, a recap written at full time cannot carry a player note: the note's own condition is met about an
+hour later. The deployed answer read on 2026-12-31 (section "Read 2026-12-31, after the deploy") was for a match whose
+full-time copy was already stored, which is why it showed two notes. A recap written after a finishing pass would carry one;
+none exists to read.
+
+**Not changed, and for the owner.** Nothing is changed by this read. The choice is which job moves: the recap waits, the
+full-time copy comes sooner, or the note goes to a later text (the next preview, the page) and not the recap. Step 8 of the
+player plan (laboratory `docs/GIO-PLAYER-INTELLIGENCE-PLAN-2026-12-31.md`, "Writing") gives writers player sentences from the
+same stored files and meets the same order.
+
+**Not verified.** Any recap written after a finishing pass. The seven EPL matches of 2027-01-02.
