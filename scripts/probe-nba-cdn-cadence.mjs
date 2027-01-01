@@ -12,30 +12,51 @@ const CDN = 'https://cdn.nba.com/static/json/liveData';
 const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba';
 
 // ---------- pure parts (the self-test drives these) ----------
-// passes: [{ t, n }] in time order; n is the feed's field-goal count at that pass, or null when the read gave none.
-// Returns Map(k -> t) for each k the count first reached DURING the watch. Attempts already present at the first
-// readable pass are left out: when they first appeared is not known.
-export function firstSeen(passes) {
+// An attempt is named by period, game clock and made or missed, plus its ordinal among attempts sharing all three, so a feed
+// that holds one attempt the other lacks does not shift every later attempt (the first run, 2027-01-01 23:23Z: ESPN held 91
+// attempts to the CDN's 90 from the first pass to the last, and a count-based comparison read that offset as lateness).
+export const clockS = (c) => {
+  const str = String(c);
+  let m = /^PT(\d+)M(\d+(?:\.\d+)?)S$/.exec(str);
+  if (m) return Math.round((Number(m[1]) * 60 + Number(m[2])) * 10) / 10;
+  m = /^(\d+):(\d{2})$/.exec(str);
+  if (m) return Number(m[1]) * 60 + Number(m[2]);
+  m = /^(\d+(?:\.\d+)?)$/.exec(str);
+  return m ? Number(m[1]) : null;
+};
+// rows: [{ period, clock, made }] in feed order. Returns one key per row, or null where period or clock is unreadable.
+export function keysOf(rows) {
   const seen = new Map();
-  let base = null;
-  let high = null;
-  for (const p of passes) {
-    if (p.n === null) continue;
-    if (base === null) { base = p.n; high = p.n; continue; }
-    for (let k = high + 1; k <= p.n; k++) seen.set(k, p.t);
-    if (p.n > high) high = p.n;
-  }
-  return seen;
+  return rows.map((r) => {
+    const c = clockS(r.clock);
+    if (!Number.isInteger(r.period) || c === null) return null;
+    const base = `${r.period}|${c}|${r.made ? 1 : 0}`;
+    const n = seen.get(base) || 0;
+    seen.set(base, n + 1);
+    return `${base}#${n}`;
+  });
 }
-export function headToHead(cdnPasses, espnPasses) {
-  const a = firstSeen(cdnPasses);
-  const b = firstSeen(espnPasses);
+export const cdnRow = (a) => ({ period: a.period, clock: a.clock, made: a.shotResult === 'Made' });
+export const espnRow = (p) => ({ period: p.period?.number, clock: p.clock?.displayValue, made: p.scoringPlay === true });
+// seen: Map(key -> t, or 'pre' for a key already there at the first readable pass, whose first appearance is not known).
+export function track(seen, keys, t) {
+  const first = seen.size === 0 && !seen.started;
+  for (const k of keys) if (k !== null && !seen.has(k)) seen.set(k, first ? 'pre' : t);
+  seen.started = true;
+}
+export function compareSeen(cdn, espn) {
   const deltas = [];
-  let onlyCdn = 0;
-  let onlyEspn = 0;
-  for (const [k, t] of a) { if (b.has(k)) deltas.push(t - b.get(k)); else onlyCdn++; }
-  for (const k of b.keys()) if (!a.has(k)) onlyEspn++;
-  return { both: deltas.length, cdnFirst: deltas.filter((d) => d < 0).length, same: deltas.filter((d) => d === 0).length, espnFirst: deltas.filter((d) => d > 0).length, medianMs: median(deltas), onlyCdn, onlyEspn };
+  let preBoth = 0; let cdnOnly = 0; let espnOnly = 0; let espnHadCdnNew = 0; let cdnHadEspnNew = 0;
+  for (const [k, t] of cdn) {
+    if (!espn.has(k)) { cdnOnly++; continue; }
+    const u = espn.get(k);
+    if (t === 'pre' && u === 'pre') preBoth++;
+    else if (t === 'pre') cdnHadEspnNew++;
+    else if (u === 'pre') espnHadCdnNew++;
+    else deltas.push(t - u);
+  }
+  for (const k of espn.keys()) if (!cdn.has(k)) espnOnly++;
+  return { both: deltas.length, cdnFirst: deltas.filter((d) => d < 0).length, same: deltas.filter((d) => d === 0).length, espnFirst: deltas.filter((d) => d > 0).length, medianMs: median(deltas), preBoth, cdnHadEspnNew, espnHadCdnNew, cdnOnly, espnOnly };
 }
 export function median(xs) {
   const v = xs.filter(Number.isFinite).sort((x, y) => x - y);
@@ -47,22 +68,35 @@ export const espnShots = (j) => (Array.isArray(j?.plays) ? j.plays.filter((p) =>
 
 function selfTest() {
   const fails = [];
-  const eq = (name, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) fails.push(`${name}: got ${JSON.stringify(got)} want ${JSON.stringify(want)}`); };
-  const T = (ns) => ns.map((n, i) => ({ t: i * 10000, n }));
-  // k=6: CDN at 20 s, ESPN at 10 s (ESPN first by 10 s). k=7: CDN at 30 s, ESPN at 40 s (CDN first by 10 s).
-  eq('two attempts, one each way', headToHead(T([5, 5, 6, 7, 7]), T([5, 6, 6, 6, 7])), { both: 2, cdnFirst: 1, same: 0, espnFirst: 1, medianMs: 0, onlyCdn: 0, onlyEspn: 0 });
-  eq('feeds swapped flips the sign', headToHead(T([5, 6, 6, 6, 6]), T([5, 5, 5, 6, 6])), { both: 1, cdnFirst: 1, same: 0, espnFirst: 0, medianMs: -20000, onlyCdn: 0, onlyEspn: 0 });
-  eq('an unread pass is not a count of zero', [...firstSeen(T([5, null, 7]))], [[6, 20000], [7, 20000]]);
-  eq('attempts present at the first readable pass are left out', [...firstSeen(T([null, 5, 5, 6]))], [[6, 30000]]);
-  eq('a count that drops and returns is not seen twice', [...firstSeen(T([5, 6, 5, 6, 7]))], [[6, 10000], [7, 40000]]);
-  eq('seen in one feed only', headToHead(T([5, 6, 7]), T([5, 6, 6])), { both: 1, cdnFirst: 0, same: 1, espnFirst: 0, medianMs: 0, onlyCdn: 1, onlyEspn: 0 });
+  let rows = 0;
+  const eq = (name, got, want) => { rows++; if (JSON.stringify(got) !== JSON.stringify(want)) fails.push(`${name}: got ${JSON.stringify(got)} want ${JSON.stringify(want)}`); };
+  eq('clock, the CDN form', clockS('PT05M53.00S'), 353);
+  eq('clock, the CDN form under a minute', clockS('PT00M45.30S'), 45.3);
+  eq('clock, ESPN minutes and seconds', clockS('5:53'), 353);
+  eq('clock, ESPN under a minute', clockS('45.3'), 45.3);
+  eq('clock, unreadable is null and not zero', clockS('end'), null);
+  const R = (period, clock, made) => ({ period, clock, made });
+  eq('two attempts in the same second with the same result get their own keys', keysOf([R(1, '5:53', false), R(1, '5:53', false), R(1, '5:53', true)]), ['1|353|0#0', '1|353|0#1', '1|353|1#0']);
+  eq('a row with no period has no key', keysOf([R(undefined, '5:53', true), R(2, 'x', true)]), [null, null]);
+  eq('the two feeds name one attempt alike', [keysOf([cdnRow({ period: 3, clock: 'PT05M53.00S', shotResult: 'Made' })])[0], keysOf([espnRow({ period: { number: 3 }, clock: { displayValue: '5:53' }, scoringPlay: true })])[0]], ['3|353|1#0', '3|353|1#0']);
+  // ESPN holds an extra attempt (x) from the start. a is in both at the start. b: CDN at 10 s, ESPN at 20 s. c: ESPN at 20 s, CDN at 30 s.
+  const cdn = new Map(); const espn = new Map();
+  track(cdn, ['a'], 0); track(espn, ['x', 'a'], 0);
+  track(cdn, ['a', 'b'], 10000); track(espn, ['x', 'a'], 10000);
+  track(cdn, ['a', 'b'], 20000); track(espn, ['x', 'a', 'b', 'c'], 20000);
+  track(cdn, ['a', 'b', 'c', null], 30000); track(espn, ['x', 'a', 'b', 'c'], 30000);
+  eq('an extra attempt in one feed does not shift the rest', compareSeen(cdn, espn), { both: 2, cdnFirst: 1, same: 0, espnFirst: 1, medianMs: 0, preBoth: 1, cdnHadEspnNew: 0, espnHadCdnNew: 0, cdnOnly: 0, espnOnly: 1 });
+  eq('the sign says which feed was first', [compareSeen(new Map([['a', 10000]]), new Map([['a', 30000]])).cdnFirst, compareSeen(new Map([['a', 30000]]), new Map([['a', 10000]])).cdnFirst, compareSeen(new Map([['a', 10000]]), new Map([['a', 30000]])).medianMs], [1, 0, -20000]);
+  const e2 = new Map(); const c2 = new Map();
+  track(c2, [], 0); track(e2, ['p'], 0); track(c2, ['p', 'q'], 10000); track(e2, ['p'], 10000);
+  eq('an empty first pass still counts as the first pass', compareSeen(c2, e2), { both: 0, cdnFirst: 0, same: 0, espnFirst: 0, medianMs: null, preBoth: 0, cdnHadEspnNew: 0, espnHadCdnNew: 1, cdnOnly: 1, espnOnly: 0 });
   eq('median of nothing is null, not zero', median([]), null);
   eq('cdn field goals', cdnShots({ game: { actions: [{ isFieldGoal: 1 }, { isFieldGoal: 0 }, {}] } })?.length, 1);
   eq('cdn without actions is unread', cdnShots({ game: {} }), null);
   eq('espn field goals leave free throws out', espnShots({ plays: [{ shootingPlay: true, type: { text: 'Jump Shot' } }, { shootingPlay: true, type: { text: 'Free Throw - 1 of 2' } }, { shootingPlay: false }] })?.length, 1);
   eq('espn without plays is unread', espnShots({}), null);
-  if (fails.length) { console.log(`self-test FAILED, ${fails.length} of 11:\n  ${fails.join('\n  ')}`); process.exit(1); }
-  console.log('self-test passed, 11 of 11');
+  if (fails.length) { console.log(`self-test FAILED, ${fails.length} of ${rows}:\n  ${fails.join('\n  ')}`); process.exit(1); }
+  console.log(`self-test passed, ${rows} of ${rows}`);
 }
 
 // ---------- the measurement ----------
@@ -107,7 +141,7 @@ async function measure() {
       const names = (e.competitions?.[0]?.competitors || []).map((c) => c.team?.name);
       return names.includes(g.homeTeam?.teamName) && names.includes(g.awayTeam?.teamName);
     });
-    if (ev) games.push({ gid: g.gameId, event: ev.id, label: `${g.awayTeam?.teamTricode} @ ${g.homeTeam?.teamTricode}`, cdn: [], espn: [], cdnStatus: [], espnStatus: [], cdnMs: [], cdnAge: [], espnAge: [], etag: null, lastCdn: null, lastEspn: null, n304: 0 });
+    if (ev) games.push({ gid: g.gameId, event: ev.id, label: `${g.awayTeam?.teamTricode} @ ${g.homeTeam?.teamTricode}`, cdn: [], espn: [], cdnSeen: new Map(), espnSeen: new Map(), cdnUnkeyed: null, espnUnkeyed: null, cdnStatus: [], espnStatus: [], cdnMs: [], cdnAge: [], espnAge: [], etag: null, lastCdn: null, lastEspn: null, n304: 0 });
   }
   log(`games in play on the CDN scoreboard: ${inPlay.length}; joined to an ESPN event by both team names: ${games.length} of ${inPlay.length}; watched: ${Math.min(games.length, MAX_GAMES)} of ${games.length}`);
   games.length = Math.min(games.length, MAX_GAMES);
@@ -126,14 +160,14 @@ async function measure() {
       if (c.status === 304) { g.n304++; g.cdn.push({ t, n: g.lastCdn ? g.lastCdn.length : null }); }
       else {
         const shots = c.status === 200 ? cdnShots(c.json) : null;
-        if (shots) { g.lastCdn = shots; g.etag = c.etag; const acts = c.json.game.actions; g.cdnAge.push(ageS(acts[acts.length - 1]?.timeActual, now)); }
+        if (shots) { g.lastCdn = shots; g.etag = c.etag; const ks = keysOf(shots.map(cdnRow)); track(g.cdnSeen, ks, t); g.cdnUnkeyed = ks.filter((k) => k === null).length; const acts = c.json.game.actions; g.cdnAge.push(ageS(acts[acts.length - 1]?.timeActual, now)); }
         g.cdn.push({ t, n: shots ? shots.length : null });
       }
       const e = await get(`${ESPN}/summary?event=${g.event}`, {});
       const now2 = Date.now();
       g.espnStatus.push(e.status);
       const eshots = e.status === 200 ? espnShots(e.json) : null;
-      if (eshots) { g.lastEspn = eshots; const ps = e.json.plays; g.espnAge.push(ageS(ps[ps.length - 1]?.wallclock, now2)); }
+      if (eshots) { g.lastEspn = eshots; const ks = keysOf(eshots.map(espnRow)); track(g.espnSeen, ks, t); g.espnUnkeyed = ks.filter((k) => k === null).length; const ps = e.json.plays; g.espnAge.push(ageS(ps[ps.length - 1]?.wallclock, now2)); }
       g.espn.push({ t, n: eshots ? eshots.length : null });
     }));
     const wait = PASS_MS - (Date.now() - t);
@@ -151,30 +185,32 @@ async function measure() {
   log(`all games: ${all.length} CDN play-by-play reads, by status ${tally(all)}`);
 
   log('\n## 2. Which feed showed a field goal attempt first (both read from this runner in the same pass)');
-  log(`An attempt is "the k-th field goal attempt of the game"; first seen = the first pass whose count reached k. Resolution: one pass, ${PASS_MS / 1000} s.`);
+  log(`An attempt is named by period, game clock and made or missed. First seen = the first pass that held it. Resolution: one pass, ${PASS_MS / 1000} s.`);
   for (const g of games) {
     const both = g.cdn.map((p, i) => [p.n, g.espn[i].n]).filter(([a, b]) => a !== null && b !== null);
-    const h = headToHead(g.cdn, g.espn);
-    const first = both[0];
-    const last = both[both.length - 1];
-    log(`${g.label}: both feeds read at ${both.length} of ${passes} passes; counts (CDN, ESPN) at the first such pass ${JSON.stringify(first)} and the last ${JSON.stringify(last)}; equal at ${both.filter(([a, b]) => a === b).length} of ${both.length}; CDN ahead at ${both.filter(([a, b]) => a > b).length}; ESPN ahead at ${both.filter(([a, b]) => a < b).length}`);
-    log(`  attempts first seen during the watch in both feeds: ${h.both}; CDN first: ${h.cdnFirst}; same pass: ${h.same}; ESPN first: ${h.espnFirst}; median (CDN minus ESPN): ${h.medianMs === null ? 'none' : `${h.medianMs / 1000} s`}; seen in the CDN only: ${h.onlyCdn}; in ESPN only: ${h.onlyEspn}`);
-    log(`  age of the newest event when read, median: CDN ${fmt(median(g.cdnAge))} (${g.cdnAge.filter(Number.isFinite).length} of ${g.cdnAge.length} readable), ESPN ${fmt(median(g.espnAge))} (${g.espnAge.filter(Number.isFinite).length} of ${g.espnAge.length} readable). Each is the provider's own clock against this runner's.`);
-    // Does "the k-th attempt" name the same attempt in both feeds? Period and result, over the attempts both hold at the end.
+    const h = compareSeen(g.cdnSeen, g.espnSeen);
+    log(`${g.label}: both feeds read at ${both.length} of ${passes} passes; attempt counts (CDN, ESPN) at the first such pass ${JSON.stringify(both[0])} and the last ${JSON.stringify(both[both.length - 1])}`);
+    log(`  attempts with no readable period or clock at the last read: CDN ${g.cdnUnkeyed}, ESPN ${g.espnUnkeyed}`);
+    log(`  first seen during the watch in both feeds: ${h.both}; CDN first: ${h.cdnFirst}; same pass: ${h.same}; ESPN first: ${h.espnFirst}; median (CDN minus ESPN): ${h.medianMs === null ? 'none' : `${h.medianMs / 1000} s`}`);
+    log(`  in both at the first pass: ${h.preBoth}; in the CDN at the first pass and new in ESPN later: ${h.cdnHadEspnNew}; in ESPN at the first pass and new in the CDN later: ${h.espnHadCdnNew}; never in ESPN: ${h.cdnOnly}; never in the CDN: ${h.espnOnly}`);
+    log(`  age of the newest event when read, median: CDN ${fmt(median(g.cdnAge))} s (${g.cdnAge.filter(Number.isFinite).length} of ${g.cdnAge.length} readable), ESPN ${fmt(median(g.espnAge))} s (${g.espnAge.filter(Number.isFinite).length} of ${g.espnAge.length} readable). Each is the provider's own clock against this runner's.`);
     if (g.lastCdn && g.lastEspn) {
-      const n = Math.min(g.lastCdn.length, g.lastEspn.length);
-      let agree = 0;
+      const ck = keysOf(g.lastCdn.map(cdnRow)); const ek = keysOf(g.lastEspn.map(espnRow));
+      const eAt = new Map(ek.map((k, i) => [k, i]));
       const dx = []; const dxFlip = []; const dy = [];
-      for (let i = 0; i < n; i++) {
-        const a = g.lastCdn[i]; const b = g.lastEspn[i];
-        const same = a.period === b.period?.number && (a.shotResult === 'Made') === (b.scoringPlay === true);
-        if (!same) continue;
-        agree++;
+      let matched = 0;
+      ck.forEach((k, i) => {
+        if (k === null || !eAt.has(k)) return;
+        matched++;
+        const a = g.lastCdn[i]; const b = g.lastEspn[eAt.get(k)];
         const ex = b.coordinate?.x; const ey = b.coordinate?.y;
         if ([a.xLegacy, a.yLegacy, ex, ey].every(Number.isFinite)) { dx.push(Math.abs(ex - (25 + a.xLegacy / 10))); dxFlip.push(Math.abs(ex - (25 - a.xLegacy / 10))); dy.push(Math.abs(ey - a.yLegacy / 10)); }
-      }
-      log(`  k-th attempts agreeing on period and made or missed: ${agree} of ${n} (CDN holds ${g.lastCdn.length}, ESPN ${g.lastEspn.length})`);
-      log(`  position, over ${dx.length} of ${agree} agreeing pairs with all four numbers: median |ESPN x - (25 + xLegacy/10)| = ${fmt(median(dx))} ft; with the sign flipped = ${fmt(median(dxFlip))} ft; median |ESPN y - yLegacy/10| = ${fmt(median(dy))} ft`);
+      });
+      const cSet = new Set(ck);
+      log(`  at the last read: ${matched} attempts named alike, of ${g.lastCdn.length} in the CDN and ${g.lastEspn.length} in ESPN`);
+      log(`  in the CDN only: ${JSON.stringify(ck.map((k, i) => (k !== null && !eAt.has(k) ? `${k} ${g.lastCdn[i].subType}` : null)).filter(Boolean).slice(0, 12))}`);
+      log(`  in ESPN only: ${JSON.stringify(ek.map((k, i) => (k !== null && !cSet.has(k) ? `${k} ${g.lastEspn[i].type?.text}` : null)).filter(Boolean).slice(0, 12))}`);
+      log(`  position, over ${dx.length} of ${matched} matched pairs with all four numbers: median |ESPN x - (25 + xLegacy/10)| = ${fmt(median(dx))} ft, within 1 ft on ${dx.filter((d) => d <= 1).length}; with the sign flipped = ${fmt(median(dxFlip))} ft; median |ESPN y - yLegacy/10| = ${fmt(median(dy))} ft, within 1 ft on ${dy.filter((d) => d <= 1).length}`);
       log(`  keys of one CDN field goal action: ${Object.keys(g.lastCdn[g.lastCdn.length - 1] || {}).join(',')}`);
       // The shape a mirror's transform would read: types, the few enumerations, and the range of each position field. No row is printed.
       const one = g.lastCdn[g.lastCdn.length - 1] || {};
