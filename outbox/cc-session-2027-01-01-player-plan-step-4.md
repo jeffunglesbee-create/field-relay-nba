@@ -14,6 +14,9 @@ change waits for the owner's yes.**
 step 4 had been pushed, deployed or run on a runner; the push waits for the check run on the final tree and for the
 deploy of the repair below.**
 
+**Update, 22:06 UTC: the check run on the final tree passed and the repair's deploy finished green (both below). The
+pushes follow this commit: the client's contract lines, then this repository, then the laboratory.**
+
 ## Why
 
 Owner, 2027-01-01 (UTC), in reply to my list of open decisions, where A2 was this step: "A2, a misunderstanding of 'do not
@@ -105,7 +108,7 @@ match is four requests, not five. No route serves the stored files.
 | `node scripts/check-bsd-past-season-backfill-workflow.mjs --mutate` | 56 of 56 breaks caught |
 | `node scripts/workflow-yaml-check.mjs` | 318 workflow files, 0 failing |
 | every run step of `deploy.yml` before the deploy and of `guards.yml`, on the first chain (the same files, before the repair reached main) | 252 distinct steps run, 249 passed, 3 red: one mine (defect 8, fixed), the AmbientDO closing-line check (not from this work; its own section below), and one that needs `RELAY_SHARED_SECRET`, which this sandbox does not hold. Not run: 3 bootstrap steps the sweep's safety filter leaves out, and the 47 steps after the deploy |
-| the same, on the final tree (the chain re-made on `f84938378`) | started 21:24 UTC; not finished when this was committed; the result is the commit after this one |
+| the same, on the final tree (the chain re-made on `f84938378`) | 21:24 to 21:59 UTC: 252 distinct steps run, 251 passed, 1 red, the step that needs `RELAY_SHARED_SECRET`. Not run: the same 3 bootstrap steps and the 47 steps after the deploy. The record commits made after that run change `outbox/` and `HANDOFF.md` only, and the seven record guards were run again on them. Main then moved by one workflow log file, and the chain was moved onto it |
 
 Coverage of these checks: made-up matches and made-up provider answers only. No real past-season answer has been read by
 this code; the first one is the pilot's.
@@ -160,7 +163,9 @@ not run". The scenarios themselves passed.
 - **A statement of mine that was not yet true.** The repair's commit message says the deploy workflow "is started by
   hand at this commit". The commit touches no deploy path, so nothing started by itself, and my first start of the
   workflow was not allowed to run. The owner then allowed that one command. The run was started at 21:25:28 UTC
-  (53201995562, by hand, on `f84938378`). Its result is the commit after this one.
+  (53201995562, by hand, on `f84938378`). Result: green at 22:06 UTC. The deploy job ran 248 of 248 steps without a
+  failure (21:25 to 22:05 UTC), this step among them, and the job that checks the deployed Worker ran 19 of 19. With
+  that run `990d8c559` is deployed for the first time.
 - **Not built here.** The "write only what changed" logic that `990d8c559` added has no on-purpose break of its own: no
   file under `scripts/` names its state (`_lastPersisted`). That is the other session's to add or to rule out.
 
