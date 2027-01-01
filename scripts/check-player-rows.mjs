@@ -92,7 +92,7 @@ function bucket(clock = NOW) {
       const objects = keys.slice(from, from + 3).map((k) => wrap(k, held.get(k), withMeta));
       return { objects, truncated: from + 3 < keys.length, cursor: String(from + 3) };
     },
-    get: async (key) => (held.has(key) ? wrap(key, held.get(key)) : null),
+    get: async (key) => { if (typeof key !== 'string') throw new TypeError('the key is not a string'); return held.has(key) ? wrap(key, held.get(key)) : null; },
     put: async (key, value, opts = {}) => {
       if (failPut && failPut(key)) throw new Error('R2 down');
       puts.push(key);
@@ -711,7 +711,10 @@ async function cases() {
     expect('status', got.status, 200);
     expect('table', got.body.table, {
       matches: 3, withRows: 2, refused: 1, playerRows: 56, otherDefinition: 0,
-      competitions: { epl: { withRows: [1], refused: 1, playerRows: 28, seasons: [1058] }, mls: { withRows: [2], refused: 0, playerRows: 28, seasons: [158] } },
+      competitions: {
+        epl: { withRows: [1], refused: 1, playerRows: 28, seasons: [1058], bySeason: { 1058: { withRows: 1, refused: 0, playerRows: 28 }, unknown: { withRows: 0, refused: 1, playerRows: 0 } } },
+        mls: { withRows: [2], refused: 0, playerRows: 28, seasons: [158], bySeason: { 158: { withRows: 1, refused: 0, playerRows: 28 } } },
+      },
       refusedMatches: [{ competition: 'epl', id: '3', reason: 'the stored event is not one to read: not_finished:postponed' }],
     });
     expect('coverage line', got.body.coverage, `3 matches in the status table: 2 with rows (56 player rows), 1 refused; lane record of ${AT}`);
@@ -768,12 +771,301 @@ async function cases() {
       console.log = log;
     }
   });
+
+  // ── a past season (player plan step 4, src/player-past.js) ────────────────────────────────────────────────────────────────────────────────
+  // A made-up match of last season: the event carries last season's id and a score (1-0, the goal the match events name); no finishing pass has marked it.
+  const P = await import(pathToFileURL(join(SRC, 'player-past.js')).href);
+  const enc = (t) => new TextEncoder().encode(t);
+  const madePast = (id, o = {}) => made(id, { season: o.season ?? 337, league: o.league, kickoffHoursAgo: 24 * 200, patch: (x) => { x.event.home_score = 1; x.event.away_score = 0; if (o.patch) o.patch(x); } });
+  const PAST_FILE = { event: 'event', 'player-stats': 'playerStats', stats: 'stats', incidents: 'incidents' };
+  const seedPast = (b, m, { prefix = 'epl', hoursAgo = 3, parts = Object.keys(PAST_FILE) } = {}) => { for (const what of parts) b.seed(`bsd-players/past/${prefix}/${m.id}/${what}.json`, m[PAST_FILE[what]], hoursAgo); };
+  const playerKeys = async (b) => {
+    const keys = [];
+    let cursor;
+    do {
+      const page = await b.list({ prefix: 'bsd-players/', cursor });
+      for (const o of page.objects) keys.push({ key: o.key, etag: o.etag, uploaded: o.uploaded });
+      cursor = page.truncated ? page.cursor : undefined;
+    } while (cursor);
+    return keys;
+  };
+  // the fill's four hands: answers[id][what] is a body, { raw } (that text, 200), { http } (that status), 'throw' (a network error) or absent (404)
+  const pastIo = (answersById, o = {}) => {
+    const asked = [], puts = [], ledgerWrites = [];
+    return {
+      asked, puts, ledgerWrites,
+      fetch: async (id, what) => {
+        asked.push(`${id}/${what}`);
+        const spec = (answersById[id] || {})[what];
+        if (spec === 'throw') throw new Error('network');
+        if (spec === undefined) return { status: 404, buf: enc('{}') };
+        if (Number.isInteger(spec.http)) return { status: spec.http, buf: enc('{}') };
+        return { status: 200, buf: enc(typeof spec.raw === 'string' ? spec.raw : JSON.stringify(spec)) };
+      },
+      put: async (key, buf) => { if (o.failPut && o.failPut(key)) throw new Error('R2 down'); if (o.slowPut) await new Promise((r) => setTimeout(r, 5)); puts.push([key, new TextDecoder().decode(buf)]); },
+      readLedger: async () => (o.ledger === undefined ? {} : o.ledger),
+      writeLedger: async (next) => { ledgerWrites.push(next); },
+    };
+  };
+  const pastAnswers = (m, patch = {}) => ({ event: m.event, 'player-stats': m.playerStats, stats: m.stats, incidents: m.incidents, ...patch });
+  const todoOf = (...ms) => ms.map((m) => ({ key: `epl/${m.id}`, prefix: 'epl', id: m.id }));
+  const wholeOf = (...ms) => Object.fromEntries(ms.map((m) => [m.id, pastAnswers(m)]));
+  const folderOf = (put) => put[0].split('/')[3];
+
+  await row('last season: the ids are the ruling\'s, one status counts as finished, four things are asked, and the records sit outside the store', async () => {
+    expect('the competitions', Object.keys(P.PAST_SEASON), Object.keys(R.COMPETITIONS));
+    expect('the season ids are the ones whose start the owner ruled on', Object.values(P.PAST_SEASON), [...R.LAST_SEASON_IDS]);
+    expect('finished', P.FINISHED, 'finished');
+    expect('the four things', P.PAST_PARTS.map((p) => p.what), ['event', 'player-stats', 'stats', 'incidents']);
+    expect('the keys a past match is read from, in the order of the five inputs', P.pastInputKeys('epl', '7'),
+      ['bsd-players/past/epl/7/event.json', 'bsd-players/past/epl/7/player-stats.json', 'bsd-players/past/epl/7/stats.json', null, 'bsd-players/past/epl/7/incidents.json']);
+    expect('the two records are outside both prefixes', [P.PAST_RUN_KEY, P.PAST_FILL_KEY].map((k) => k.startsWith('ledgers/')), [true, true]);
+    expect('the rows pass: its count and its time', [R.ROWS_PER_RUN, R.ROWS_RUN_MS], [1000, 480000]);
+  });
+  await row('a past match is a folder of four files under bsd-players/past/; a partial folder, another competition\'s and one the store holds are counted and never read', async () => {
+    const b = bucket();
+    seed(b, made(1), { filed: true }); seed(b, made(2), { filed: true });
+    const before = await listingOf(b);
+    seedPast(b, madePast(501), { hoursAgo: 5 }); b.seed('bsd-players/past/epl/501/stats.json', madePast(501).stats, 3);
+    seedPast(b, madePast(502), { parts: ['event', 'player-stats', 'stats'] });
+    seedPast(b, madePast(503), { prefix: 'wc26' });
+    seedPast(b, madePast(1));
+    b.seed('bsd-players/past/epl/504/lineups.json', {}, 3);
+    const after = await listingOf(b);
+    expect('this season\'s reading does not see them', [[...after.matches.keys()], after.outside, after.orphans, JSON.stringify([...after.matches.values()])], [[...before.matches.keys()], before.outside, before.orphans, JSON.stringify([...before.matches.values()])]);
+    const past = P.pastMatchesFrom(await playerKeys(b), after.matches);
+    expect('past matches', [[...past.matches.keys()], past.partial.map((m) => m.key), past.outside, past.shadowed], [['epl/501'], ['epl/502'], 1, 1]);
+    const m = past.matches.get('epl/501');
+    expect('shaped as a match', [m.past, m.final, m.prefix, m.id, Object.keys(m.files).sort(), m.files.stats, new Date(m.uploaded).toISOString()],
+      [true, true, 'epl', '501', ['event', 'incidents', 'playerStats', 'stats'], b.etag('bsd-players/past/epl/501/stats.json'), new Date(NOW - 3 * HOUR).toISOString()]);
+    expect('with no store at all, the folder of match 1 is a past match', [...P.pastMatchesFrom(await playerKeys(b)).matches.keys()], ['epl/1', 'epl/501']);
+  });
+  await row('the fill\'s plan asks only the events the provider calls finished, oldest first in each competition and the competitions in turn; every listed event is counted once', async () => {
+    const day = (d) => `2026-05-${String(d).padStart(2, '0')}T14:00:00Z`;
+    const hoursAgo = (h) => new Date(NOW - h * HOUR).toISOString();
+    const listed = [
+      { prefix: 'epl', id: 1, status: 'finished', date: day(9) }, { prefix: 'epl', id: 2, status: 'finished', date: day(2) }, { prefix: 'epl', id: 3, status: 'postponed', date: day(3) },
+      { prefix: 'epl', id: 4, status: 'cancelled', date: day(4) }, { prefix: 'epl', id: 5, status: 'finished', date: day(5) }, { prefix: 'epl', id: 6, status: 'finished', date: day(6) },
+      { prefix: 'epl', id: 7, status: 'finished', date: day(7) }, { prefix: 'epl', id: 8, status: 'finished', date: day(1) }, { prefix: 'mls', id: 9, status: 'finished', date: day(2) },
+      { prefix: 'epl', id: 1, status: 'finished', date: day(9) }, { prefix: 'wc26', id: 10, status: 'finished', date: day(1) }, { prefix: 'epl', id: 11, status: null, date: day(1) },
+    ];
+    const have = new Map([['epl/5', {}]]);
+    const ledger = {
+      'epl/6': { reason: 'stats_http_404', tries: 3, first: hoursAgo(30), last: hoursAgo(1) }, 'epl/7': { reason: 'rows_empty', tries: 1, first: hoursAgo(1), last: hoursAgo(1) },
+      'epl/8': { reason: 'transient', tries: 0, first: hoursAgo(7), last: hoursAgo(7) }, 'epl/99': { reason: 'rows_empty', tries: 3, first: hoursAgo(9), last: hoursAgo(9) },
+    };
+    const plan = P.pastTodo(listed, have, { now: NOW, ledger });
+    expect('to ask: the oldest of each competition, then the next oldest', plan.todo.map((m) => [m.key, m.prefix, m.id]), [['epl/8', 'epl', '8'], ['mls/9', 'mls', '9'], ['epl/2', 'epl', '2'], ['epl/1', 'epl', '1']]);
+    expect('epl', plan.byCompetition.epl, { listed: 9, byStatus: { finished: 6, postponed: 1, cancelled: 1, 'status-absent': 1 }, finished: 6, stored: 1, inStore: 0, givenUp: 1, waiting: 1, toAsk: 3 });
+    expect('mls and the total', [plan.byCompetition.mls, plan.counts], [{ listed: 1, byStatus: { finished: 1 }, finished: 1, stored: 0, inStore: 0, givenUp: 0, waiting: 0, toAsk: 1 }, { listed: 10, finished: 7, stored: 1, inStore: 0, givenUp: 1, waiting: 1, todo: 4 }]);
+    const held = P.pastTodo(listed, have, { now: NOW, ledger, inStore: new Set(['epl/2', 'epl/5', 'epl/3']) });
+    expect('a finished match the store holds is the hourly passes\' own: not asked, not counted as stored, and named', [held.todo.map((m) => m.key), held.counts, held.inStore, held.byCompetition.epl.inStore, plan.inStore],
+      [['epl/8', 'mls/9', 'epl/1'], { listed: 10, finished: 7, stored: 0, inStore: 2, givenUp: 1, waiting: 1, todo: 3 }, [{ competition: 'epl', id: '2' }, { competition: 'epl', id: '5' }], 2, []]);
+    expect('every competition is there', Object.keys(plan.byCompetition), Object.keys(R.COMPETITIONS));
+    expect('each competition\'s finished matches are in one place each', [plan, held].flatMap((p) => Object.values(p.byCompetition)).filter((c) => c.finished !== c.stored + c.inStore + c.givenUp + c.waiting + c.toAsk).length, 0);
+    expect('the finished matches not stored that were asked before, by name', plan.notStored, [
+      { competition: 'epl', id: '6', state: 'given-up', reason: 'stats_http_404', tries: 3, last: hoursAgo(1) },
+      { competition: 'epl', id: '7', state: 'waiting', reason: 'rows_empty', tries: 1, last: hoursAgo(1) },
+      { competition: 'epl', id: '8', state: 'to-ask', reason: 'transient', tries: 0, last: hoursAgo(7) },
+    ]);
+    const record = P.fillRecord(plan, AT);
+    expect('the record a run leaves', [record.lane, record.at, record.finished, record.seasons, record.counts, record.competitions.epl.finished, record.notStored.length, P.fillRecord(held, AT).inStore.length], ['past-season-fill', AT, 'finished', { ...P.PAST_SEASON }, plan.counts, 6, 3, 2]);
+  });
+  await row('a past event is kept only when it is of the competition\'s past season; the statistics and the match events only when they are what they should be', async () => {
+    const ev = (o) => madePast(7, o).event;
+    expect('last season\'s', P.acceptPastEvent(ev(), '7', 'epl', NOW), { ok: true });
+    expect('this season\'s', P.acceptPastEvent(ev({ season: 1058 }), '7', 'epl', NOW), { ok: false, reason: 'season_mismatch:1058' });
+    expect('another competition\'s past season', P.acceptPastEvent(ev({ season: 159 }), '7', 'epl', NOW), { ok: false, reason: 'season_mismatch:159' });
+    expect('mls', [P.acceptPastEvent(ev({ season: 159, league: 18 }), '7', 'mls', NOW), P.acceptPastEvent(ev({ season: 159, league: 18 }), '7', 'epl', NOW)], [{ ok: true }, { ok: false, reason: 'league_mismatch:18' }]);
+    expect('not finished', P.acceptPastEvent({ ...ev(), status: 'postponed' }, '7', 'epl', NOW), { ok: false, reason: 'not_finished:postponed' });
+    expect('statistics', [{}, [], null, 'x'].map((v) => P.acceptPastStats(v).ok), [true, false, false, false]);
+    expect('match events', [{ incidents: [] }, {}, { incidents: 'none' }, null].map((v) => P.acceptPastIncidents(v)), [{ ok: true }, { ok: false, reason: 'incidents_absent' }, { ok: false, reason: 'incidents_absent' }, { ok: false, reason: 'not_json_object' }]);
+  });
+  await row('the fill asks four things a match, in order, and stores the four answers as the bytes the provider sent', async () => {
+    const a = madePast(501), c = madePast(502, { patch: (x) => { x.incidents.incidents = x.incidents.incidents.filter((i) => i.type !== 'period'); } });
+    const sent = { event: asSent(a.event), 'player-stats': asSent(a.playerStats), stats: asSent(a.stats), incidents: asSent(a.incidents) };
+    const hands = pastIo({ 501: Object.fromEntries(Object.entries(sent).map(([k, raw]) => [k, { raw }])), 502: pastAnswers(c) });
+    const done = await P.capturePastFiles({ todo: todoOf(a, c), io: hands, now: NOW });
+    expect('asked', hands.asked, ['501/event', '501/player-stats', '501/stats', '501/incidents', '502/event', '502/player-stats', '502/stats', '502/incidents']);
+    expect('stored', hands.puts.map((p) => p[0]).sort(), [501, 502].flatMap((id) => ['event', 'incidents', 'player-stats', 'stats'].map((w) => `bsd-players/past/epl/${id}/${w}.json`)));
+    expect('the bytes', Object.fromEntries(hands.puts.filter((p) => folderOf(p) === '501').map((p) => [p[0].split('/').pop().replace('.json', ''), p[1]])), sent);
+    expect('counts', [done.written, done.calls, done.asked, done.refused, done.ended, done.error, done.facts], [2, 8, 2, 0, null, null, { epl: { written: 2, fullTimeMark: 1, scoreRead: 2, goalsUnrecorded: 0 } }]);
+    expect('nothing to record', hands.ledgerWrites, []);
+  });
+  await row('a refused answer is one try and stores nothing of the match, whichever of the four it is; a 404 is named for the answer it was', async () => {
+    const ms = [501, 502, 503, 504, 505].map((id) => madePast(id));
+    const hands = pastIo({
+      501: pastAnswers(ms[0], { stats: { http: 404 } }), 502: pastAnswers(ms[1], { incidents: {} }), 503: pastAnswers(ms[2], { event: { ...ms[2].event, season_id: 1058 } }),
+      504: pastAnswers(ms[3], { 'player-stats': { event_id: 504, player_stats: [] } }), 505: pastAnswers(ms[4]),
+    });
+    const done = await P.capturePastFiles({ todo: todoOf(...ms), io: hands, now: NOW });
+    expect('asked', hands.asked, ['501/event', '501/player-stats', '501/stats', '502/event', '502/player-stats', '502/stats', '502/incidents', '503/event', '504/event', '504/player-stats', '505/event', '505/player-stats', '505/stats', '505/incidents']);
+    expect('refusals', done.refusals, [{ match: 'epl/501', reason: 'stats_http_404' }, { match: 'epl/502', reason: 'incidents_absent' }, { match: 'epl/503', reason: 'season_mismatch:1058' }, { match: 'epl/504', reason: 'rows_empty' }]);
+    expect('only the whole match is stored', [done.written, done.refused, done.error, [...new Set(hands.puts.map(folderOf))]], [1, 4, null, ['505']]);
+    expect('one try each', hands.ledgerWrites.map((l) => Object.fromEntries(Object.entries(l).map(([k, e]) => [k, [e.reason, e.tries, e.last]]))), [{ 'epl/501': ['stats_http_404', 1, AT], 'epl/502': ['incidents_absent', 1, AT], 'epl/503': ['season_mismatch:1058', 1, AT], 'epl/504': ['rows_empty', 1, AT] }]);
+  });
+  await row('a 401, 402, 403 or 429 ends the fill at once, on whichever of the four asks; nothing of that match is stored and no try is recorded', async () => {
+    for (const code of [401, 402, 403, 429]) {
+      for (const what of ['event', 'player-stats', 'stats', 'incidents']) {
+        const ms = [501, 502, 503].map((id) => madePast(id));
+        const hands = pastIo({ 501: pastAnswers(ms[0]), 502: pastAnswers(ms[1], { [what]: { http: code } }), 503: pastAnswers(ms[2]) });
+        const done = await P.capturePastFiles({ todo: todoOf(...ms), io: hands, now: NOW });
+        expect(`${code} on ${what}`, [done.ended, done.stopped, done.written, done.refused, hands.asked[hands.asked.length - 1], hands.asked.some((x) => x.startsWith('503/')), [...new Set(hands.puts.map(folderOf))], hands.ledgerWrites],
+          ['provider-stop', code, 1, 0, `502/${what}`, false, ['501'], []]);
+      }
+    }
+  });
+  await row('an ask with no answer is not a try: the match waits six hours; three in a row end the fill and record nothing about them', async () => {
+    const ms = [501, 502, 503, 504].map((id) => madePast(id));
+    const one = pastIo({ 501: pastAnswers(ms[0], { incidents: 'throw' }), 502: pastAnswers(ms[1]) });
+    const a = await P.capturePastFiles({ todo: todoOf(ms[0], ms[1]), io: one, now: NOW });
+    expect('one', [a.transient, a.written, a.refused, a.ended, one.puts.filter((p) => folderOf(p) === '501').length, one.ledgerWrites], [1, 1, 0, null, 0, [{ 'epl/501': { reason: 'transient', tries: 0, first: AT, last: AT } }]]);
+    const again = (hours) => P.pastTodo([{ prefix: 'epl', id: 501, status: 'finished', date: '' }], new Map(), { now: NOW + hours * HOUR, ledger: one.ledgerWrites[0] }).counts;
+    expect('and it is not asked again for six hours', [again(5).waiting, again(5).todo, again(7).waiting, again(7).todo], [1, 0, 0, 1]);
+    const three = pastIo({ 501: pastAnswers(ms[0], { event: { http: 500 } }), 502: pastAnswers(ms[1], { event: { http: 503 } }), 503: pastAnswers(ms[2], { event: 'throw' }), 504: pastAnswers(ms[3]) });
+    const c = await P.capturePastFiles({ todo: todoOf(...ms), io: three, now: NOW });
+    expect('three in a row', [c.ended, c.transient, c.written, c.refused, three.asked, three.ledgerWrites], ['transient-streak', 3, 0, 0, ['501/event', '502/event', '503/event'], []]);
+  });
+  await row('a match is never started with fewer than four requests left, and a run of refusals with none accepted between them ends the fill uncounted', async () => {
+    const ms = [501, 502, 503].map((id) => madePast(id));
+    const seven = pastIo(wholeOf(...ms)), eight = pastIo(wholeOf(...ms));
+    const a = await P.capturePastFiles({ todo: todoOf(...ms), io: seven, now: NOW, maxCalls: 7 });
+    const c = await P.capturePastFiles({ todo: todoOf(...ms), io: eight, now: NOW, maxCalls: 8 });
+    expect('seven requests', [a.asked, a.calls, a.written, a.ended, seven.asked.length], [1, 4, 1, 'call-cap', 4]);
+    expect('eight requests', [c.asked, c.calls, c.written, c.ended, eight.asked.length], [2, 8, 2, 'call-cap', 8]);
+    const bad = pastIo({ 501: pastAnswers(ms[0], { stats: { http: 404 } }), 502: pastAnswers(ms[1], { stats: { http: 404 } }), 503: pastAnswers(ms[2]) }, { ledger: { 'epl/501': { reason: 'rows_empty', tries: 1, first: 'x', last: 'x' } } });
+    const d = await P.capturePastFiles({ todo: todoOf(...ms), io: bad, now: NOW, refusedStreak: 2 });
+    expect('two refusals in a row', [d.ended, d.refused, d.uncounted, bad.asked.some((x) => x.startsWith('503/')), bad.ledgerWrites], ['refused-streak', 2, 2, false, []]);
+    const apart = pastIo({ 501: pastAnswers(ms[0], { stats: { http: 404 } }), 502: pastAnswers(ms[1]), 503: pastAnswers(ms[2], { stats: { http: 404 } }) });
+    const e = await P.capturePastFiles({ todo: todoOf(...ms), io: apart, now: NOW, refusedStreak: 2 });
+    expect('an accepted match between them starts the count again', [e.ended, e.refused, e.written, Object.keys(apart.ledgerWrites[0])], [null, 2, 1, ['epl/501', 'epl/503']]);
+  });
+  await row('a fill ledger that does not read is never replaced and nothing is asked; a failed write is an error of that run alone', async () => {
+    const ms = [501, 502].map((id) => madePast(id));
+    const corrupt = pastIo(wholeOf(...ms), { ledger: null });
+    const a = await P.capturePastFiles({ todo: todoOf(...ms), io: corrupt, now: NOW });
+    expect('corrupt', [a.ledger, a.asked, corrupt.asked.length, corrupt.puts.length, corrupt.ledgerWrites.length], ['corrupt', 0, 0, 0, 0]);
+    const down = pastIo(wholeOf(...ms), { failPut: (k) => k === 'bsd-players/past/epl/502/stats.json', slowPut: true });
+    const c = await P.capturePastFiles({ todo: todoOf(...ms), io: down, now: NOW });
+    expect('a failed write, and no other write is still in flight when the fill answers', [c.error, c.written, down.puts.filter((p) => folderOf(p) === '501').length, down.puts.filter((p) => folderOf(p) === '502').length], ['R2 down', 1, 4, 3]);
+  });
+  await row('a past match\'s rows: the fifteen values from its four files, start unknown by the ruling, and no full-time mark asked of it', async () => {
+    const m = madePast(501, { patch: (x) => { x.incidents.incidents = x.incidents.incidents.filter((i) => i.type !== 'period'); } });
+    const readPast = (x, over = {}) => P.rowsOfPastMatch({ prefix: 'epl', id: x.id, event: x.event, playerStats: x.playerStats, stats: x.stats, incidents: x.incidents, ...over }, AT);
+    const r = readPast(m);
+    expect('rows', [r.ok, r.rows.length, r.match.season_id, r.rows.filter((x) => x.start !== null).length, JSON.parse(r.rows[0].unknown).start], [true, 28, 337, 0, D.WHY.startRuling]);
+    const of = (p) => r.rows.find((x) => x.player_id === p);
+    expect('the same values as a match of this season', [of(9).goal, of(9).shot, of(9).on_target, of(9).xg, of(9).minutes, of(3).yellow, of(22).red, of(2).assist, of(9).position], [1, 2, 1, 0.5, 90, 1, 1, 1, 'F']);
+    expect('the same files without the past reading are not a finished match', R.rowsOfMatch({ prefix: 'epl', id: m.id, final: false, event: m.event, playerStats: m.playerStats, stats: m.stats, lineups: null, incidents: m.incidents }, AT).reason, 'the match is not finished');
+    const ofThisSeason = readPast(madePast(501, { season: 1058 }));
+    expect('an event of this season', [ofThisSeason.ok, ofThisSeason.reason, ofThisSeason.match.season_id], [false, 'the stored event is of season 1058, and this folder holds season 337', null]);
+    const noEvent = readPast(m, { event: [] });
+    expect('an event that is no object', [noEvent.ok, noEvent.reason], [false, 'the stored event is of season unknown, and this folder holds season 337']);
+    const silent = readPast(madePast(501, { patch: (x) => { x.event.home_score = 2; x.event.away_score = 1; x.incidents.incidents = x.incidents.incidents.filter((i) => i.type !== 'goal'); } }));
+    expect('a score with goals and match events that name none', [silent.ok, silent.reason, silent.match.season_id], [false, 'the match events name no goal and the score has 3', 337]);
+    const own = readPast(madePast(501, { patch: (x) => { x.incidents.incidents = [{ type: 'Goal', goal_type: 'ownGoal', player_id: 23, is_home: true, minute: 5 }]; } }));
+    expect('an own goal is a goal the events name, and nobody\'s', [own.ok, own.rows.filter((x) => x.goal !== 0).length], [true, 0]);
+    const goalless = readPast(madePast(501, { patch: (x) => { x.event.home_score = 0; x.event.away_score = 0; x.incidents.incidents = []; } }));
+    expect('a goalless match is read', [goalless.ok, goalless.rows.filter((x) => x.goal !== 0).length], [true, 0]);
+    const noScore = readPast(madePast(501, { patch: (x) => { delete x.event.home_score; x.event.away_score = '1'; x.incidents.incidents = []; } }));
+    expect('a score that is not two numbers decides nothing', [noScore.ok, P.goalsNamed(madePast(501).event, madePast(501).incidents), P.goalsNamed({ home_score: '1', away_score: 0 }, null)], [true, { inScore: 1, inEvents: 1 }, { inScore: null, inEvents: null }]);
+    const open = readPast(madePast(501, { patch: (x) => { x.event.status = 'postponed'; } }));
+    expect('an event that is not finished', [open.ok, open.reason], [false, 'the stored event is not one to read: not_finished:postponed']);
+  });
+  await row('the hourly pass writes a past match\'s rows from its four files, asks the provider nothing about it, and leaves this season\'s counts as they were', async () => {
+    const fill = (b) => { seed(b, made(1), { filed: true }); seed(b, made(2), { filed: true, final: false }); };
+    const plain = bucket(), b = bucket(), db = d1();
+    fill(plain); fill(b);
+    seedPast(b, madePast(501)); seedPast(b, madePast(502), { parts: ['event', 'player-stats', 'stats'] }); seedPast(b, madePast(503, { season: 1058 })); seedPast(b, madePast(1));
+    const p = bsd({});
+    const alone = await lane(plain, d1(), bsd({}));
+    const out = await lane(b, db, p);
+    const half = (o) => JSON.stringify([o.files, o.rows, o.competitions, o.withoutRows, o.outside, o.orphans, o.error]);
+    expect('this season\'s half is the one a store with no past files gets', [half(out), JSON.stringify(b.json(R.RUN_KEY))], [half(alone), JSON.stringify(plain.json(R.RUN_KEY))]);
+    expect('the provider was asked nothing', p.paths(), []);
+    expect('the past half', out.past, { matches: 2, partial: 1, written: 1, withoutRows: 2, error: null });
+    expect('the rows', [count(db, 'bsd_player_match', 'event_id = 501 AND season_id = 337'), count(db, 'bsd_player_match', 'event_id = 502'), count(db, 'bsd_player_match', 'event_id = 503'), count(db, 'bsd_player_match', 'event_id = 1 AND season_id = 1058'), count(db, 'bsd_player_match', 'event_id = 1')], [28, 0, 0, 28, 28]);
+    expect('start is unknown and the goal is read', [playerRow(db, 501, 9).start, playerRow(db, 501, 9).goal, playerRow(db, 1, 9).start], [null, 1, 1]);
+    expect('the status rows', db.all('SELECT event_id, season_id, outcome, reason, player_rows FROM bsd_player_match_status WHERE event_id > 500 ORDER BY event_id'), [
+      { event_id: 501, season_id: 337, outcome: 'rows', reason: null, player_rows: 28 },
+      { event_id: 503, season_id: null, outcome: 'refused', reason: 'the stored event is of season 1058, and this folder holds season 337', player_rows: 0 },
+    ]);
+    expect('the season sums have last season', [count(db, 'bsd_player_season', 'season_id = 337') > 0, count(db, 'bsd_player_season', 'season_id = 1058') > 0], [true, true]);
+    const record = b.json(P.PAST_RUN_KEY);
+    expect('the record', [record.lane, record.at, record.definition, record.matches, record.partial, record.outside, record.shadowed, record.error, record.rows.written, record.rows.refused, record.rows.failed], ['players-past', AT, R.ROWS_MARK, 2, 1, 0, 1, null, 1, 1, 0]);
+    expect('epl', record.competitions.epl, { stored: 3, rows: 1, stale: 0, refused: 1, waitingRows: 0, waitingFiles: 1 });
+    expect('the ones without rows, each with its reason', record.withoutRows, [
+      { competition: 'epl', id: '502', state: 'waiting-files', reason: 'the fill stored 3 of its four files', stored: new Date(NOW - 3 * HOUR).toISOString() },
+      { competition: 'epl', id: '503', state: 'refused', reason: 'the stored event is of season 1058, and this folder holds season 337', stored: new Date(NOW - 3 * HOUR).toISOString() },
+    ]);
+    expect('no player number is in the record', /minutes|"shot"|xg/.test(JSON.stringify(record)), false);
+  });
+  await row('a second pass writes nothing for a past match and a changed file writes it again; this season\'s matches come first, and the past ones get what is left of the count and of the time', async () => {
+    const b = bucket(), db = d1(), p = bsd({});
+    for (const id of [1, 2, 3]) seed(b, made(id), { filed: true });
+    seedPast(b, madePast(501), { hoursAgo: 9 }); seedPast(b, madePast(502), { hoursAgo: 8 });
+    const first = await lane(b, db, p, { rowsPerRun: 4 });
+    expect('four a pass: three of this season, then the older past match', [first.rows.written, first.past.written, count(db, 'bsd_player_match', 'event_id = 501'), count(db, 'bsd_player_match', 'event_id = 502'), b.json(P.PAST_RUN_KEY).withoutRows.map((w) => [w.id, w.state])], [3, 1, 28, 0, [['502', 'waiting-rows']]]);
+    const second = await lane(b, db, p, { rowsPerRun: 4 });
+    const third = await lane(b, db, p, { rowsPerRun: 4 });
+    expect('then the other, then nothing', [second.rows.written, second.past.written, third.past.written, b.json(P.PAST_RUN_KEY).rows.current, b.json(P.PAST_RUN_KEY).withoutRows], [0, 1, 0, 2, []]);
+    b.seed('bsd-players/past/epl/501/stats.json', { ...madePast(501).stats, shotmap: [] }, 1);
+    const fourth = await lane(b, db, p);
+    expect('a file that changed', [fourth.past.written, playerRow(db, 501, 9).shot], [1, null]);
+    const tick = (step) => { let n = 0; return () => NOW + step * ++n; };
+    const fresh = () => { const bb = bucket(), dd = d1(); for (const id of [1, 2, 3]) seed(bb, made(id), { filed: true }); seedPast(bb, madePast(501)); seedPast(bb, madePast(502)); return [bb, dd]; };
+    const [b1, db1] = fresh();
+    const inTime = await lane(b1, db1, p, { rowsRunMs: 1000, clock: tick(100) });
+    expect('in time', [inTime.rows.written, inTime.rows.stopped, inTime.past.written, b1.json(P.PAST_RUN_KEY).rows.stopped], [3, null, 2, null]);
+    const [b2, db2] = fresh();
+    const late = await lane(b2, db2, p, { rowsRunMs: 1000, clock: tick(400) });
+    expect('the time is up after this season\'s matches: no past match is taken', [late.rows.written, late.rows.stopped, late.past.written, b2.json(P.PAST_RUN_KEY).withoutRows.map((w) => w.state)], [3, null, 0, ['waiting-rows', 'waiting-rows']]);
+    const [b3, db3] = fresh();
+    const cut = await lane(b3, db3, p, { rowsRunMs: 1000, clock: tick(600) });
+    expect('the time is up inside this season\'s matches: the pass takes no new match', [cut.rows.written, cut.rows.stopped, cut.past.written, count(db3, 'bsd_player_match_status')], [2, 'time', 0, 2]);
+  });
+  await row('the past half failing does not reach this season\'s rows or its record, and says so; without this season\'s listing no past match is read', async () => {
+    const make = () => { const bb = bucket(); seed(bb, made(1), { filed: true }); seedPast(bb, madePast(501)); return bb; };
+    const b = make(), db = d1();
+    b.failPutOn((k) => k === P.PAST_RUN_KEY);
+    const out = await lane(b, db, bsd({}));
+    expect('the past record cannot be written', [out.error, out.rows.written, out.past.written, out.past.error, b.json(R.RUN_KEY).rows.written, b.json(P.PAST_RUN_KEY)], [null, 1, 1, 'past record: R2 down', 1, null]);
+    const b2 = make(), db2 = d1();
+    db2.failOn((sql, args) => args.includes(501));
+    const out2 = await lane(b2, db2, bsd({}));
+    expect('a past match whose batch fails', [out2.error, out2.rows.written, out2.past.written, out2.past.error, b2.json(P.PAST_RUN_KEY).rows.failed, count(db2, 'bsd_player_match', 'event_id = 1')], [null, 1, 0, null, 1, 28]);
+    const b3 = make();
+    const noStore = { ...b3, list: async (o) => { if (o.prefix === 'bsd/') throw new Error('R2 list down'); return b3.list(o); } };
+    const out3 = await lane(noStore, d1(), bsd({}));
+    const why = 'the listing of this season did not complete, so the past matches were not read';
+    expect('this season\'s listing failed', [typeof out3.error, out3.past.written, out3.past.error, b3.json(P.PAST_RUN_KEY).error], ['string', null, why, why]);
+    const out4 = await L.playerLane({ bucket: make(), token: 'tok', fetchImpl: bsd({}).fetchImpl, now: NOW });
+    expect('no database', out4.past.error, 'ARCHIVE_DB is not bound');
+  });
+  await row('the status answer tells the two seasons apart and carries the past record and the fill\'s record as they are stored', async () => {
+    const b = bucket(), db = d1();
+    seed(b, made(1), { filed: true }); seedPast(b, madePast(501)); seedPast(b, madePast(503, { season: 1058 }));
+    const env = { ARCHIVE_DB: db, FIELD_DATA: b };
+    const early = await L.readPlayerRowsStatus(env);
+    expect('before the first pass', [early.body.past, early.body.fill], [null, null]);
+    await lane(b, db, bsd({}));
+    const got = await L.readPlayerRowsStatus(env);
+    expect('by season', got.body.table.competitions.epl.bySeason, { 337: { withRows: 1, refused: 0, playerRows: 28 }, 1058: { withRows: 1, refused: 0, playerRows: 28 }, unknown: { withRows: 0, refused: 1, playerRows: 0 } });
+    expect('the past record', [got.body.past.lane, got.body.past.at, got.body.past.matches, got.body.past.withoutRows.length, got.body.fill], ['players-past', AT, 2, 1, null]);
+    const record = P.fillRecord(P.pastTodo([{ prefix: 'epl', id: 501, status: 'finished', date: '' }, { prefix: 'epl', id: 777, status: 'finished', date: '' }], new Map([['epl/501', {}]]), { now: NOW }), AT);
+    b.seed(P.PAST_FILL_KEY, record);
+    expect('the fill\'s record', (await L.readPlayerRowsStatus(env)).body.fill, JSON.parse(JSON.stringify(record)));
+    b.seed(P.PAST_FILL_KEY, '{ cut'); b.seed(P.PAST_RUN_KEY, '{ cut');
+    const broken = await L.readPlayerRowsStatus(env);
+    expect('records that do not decode say so', [broken.status, broken.body.past, broken.body.fill], [200, { error: 'the past record did not decode' }, { error: 'the fill record did not decode' }]);
+  });
   return results;
 }
 
 // Each break is one change; the anchor must be found exactly once or the mutation proves nothing.
 const R_ = 'player-rows.js';
 const L_ = 'bsd-player-lane.js';
+const P_ = 'player-past.js';
 const BREAKS = [
   // the pins
   ['the definition mark is another file\'s', R_, "export const DEFINITION_MARK = '48a4eb3a23d4';", "export const DEFINITION_MARK = '48a4eb3a23d5';"],
@@ -873,6 +1165,56 @@ const BREAKS = [
   ['the route is not there', 'index.js', "if (pathname === '/quality/player-rows' && request.method === 'GET') {", "if (pathname === '/quality/player-rows-off' && request.method === 'GET') {"],
   ['the cron never calls the lane', 'index.js', 'ctx.waitUntil(playerLane({', 'if (false) ctx.waitUntil(playerLane({'],
   ['the lane is given no database', 'index.js', 'playerLane({ bucket: env.FIELD_DATA, db: env.ARCHIVE_DB, token: env.BSD_API_TOKEN })', 'playerLane({ bucket: env.FIELD_DATA, token: env.BSD_API_TOKEN })'],
+  // a past season (src/player-past.js, and the lane's past half)
+  ['a past season id is another season', P_, 'epl: 337, mls: 159,', 'epl: 338, mls: 159,'],
+  ['another status counts as finished', P_, "export const FINISHED = 'finished';", "export const FINISHED = 'postponed';"],
+  ['a folder with three files is read as a past match', P_, 'if (PAST_PARTS.every((p) => Object.hasOwn(m.files, p.name))) matches.set(key, m);', 'if (true) matches.set(key, m);'],
+  ['a folder the store holds is read as a past match', P_, 'if (storeMatches.has(key)) { shadowed++; continue; }', 'if (false) { shadowed++; continue; }'],
+  ['another competition\'s past folder is read', P_, "if (!Object.hasOwn(COMPETITIONS, prefix)) { if (what === 'event') outside++; continue; }", "if (false) { if (what === 'event') outside++; continue; }"],
+  ['a past folder\'s time is its first write', P_, 'if (Number.isFinite(written) && !(m.uploaded >= written)) m.uploaded = written;', 'if (Number.isFinite(written) && !(m.uploaded <= written)) m.uploaded = written;'],
+  ['an event that is not finished is asked', P_, 'if (status !== FINISHED) continue;', 'if (false) continue;'],
+  ['a stored past match is asked again', P_, 'if (have.has(key)) { counts.stored++; c.stored++; continue; }', 'if (false) { counts.stored++; c.stored++; continue; }'],
+  ['a past match is given up one try late', P_, "held && held.tries >= maxTries ? 'given-up'", "held && held.tries > maxTries ? 'given-up'"],
+  ['a past match that must wait is asked at once', P_, "held && now - Date.parse(held.last) < retryMs ? 'waiting'", "held && false ? 'waiting'"],
+  ['the fill asks newest first', P_, 'for (const list of Object.values(ask)) list.sort(byDateThenKey);', 'for (const list of Object.values(ask)) list.sort((a, b) => byDateThenKey(b, a));'],
+  ['the fill takes one competition whole before the next', P_, 'for (let i = 0; todo.length < counts.todo; i++) for (const list of Object.values(ask)) if (i < list.length) todo.push(list[i]);', 'todo.push(...Object.values(ask).flat());'],
+  ['a match the store holds is asked for', P_, 'if (inStore.has(key)) { counts.inStore++;', 'if (false) { counts.inStore++;'],
+  ['the matches the store holds are not named', P_, 'heldByStore.push({ competition: e.prefix, id: String(e.id) }); continue; }', 'continue; }'],
+  ['an event of this season is stored as a past match', P_, "if (season !== PAST_SEASON[prefix]) return { ok: false, reason: `season_mismatch:${season}` };", ''],
+  ['match events without a list are stored', P_, "if (!Array.isArray(body.incidents)) return { ok: false, reason: 'incidents_absent' };", ''],
+  ['a past match is started with too few requests left', P_, 'if (done.calls + PAST_PARTS.length > maxCalls)', 'if (done.calls + 1 > maxCalls)'],
+  ['a 429 is a try of the fill, not its end', P_, "if (a.kind === 'stop') { done.stopped = a.status; done.ended = 'provider-stop'; outcome = 'stop'; break; }", ''],
+  ['no answer is a refusal in the fill', P_, "if (a.kind === 'transient') { done.transient++; streak++; heldBack.push(m.key); outcome = 'transient'; break; }", ''],
+  ['a run of no answers never ends the fill', P_, "if (outcome === 'transient') { if (streak >= TRANSIENT_STREAK) { done.ended = 'transient-streak'; break; } continue; }", "if (outcome === 'transient') { continue; }"],
+  ['a refused past match is stored anyway', P_, "outcome = 'refused';\n        break;", "outcome = 'ok';\n        break;"],
+  ['the fill\'s run of refusals keeps its tries', P_, 'for (const [key, before] of refusedBefore) { if (before === undefined) delete next[key]; else next[key] = before; }', ''],
+  ['the fill stores the answer decoded and encoded again', P_, 'io.put(pastKey(m.prefix, m.id, p.what), answers[p.name].buf)', 'io.put(pastKey(m.prefix, m.id, p.what), new TextEncoder().encode(JSON.stringify(answers[p.name].body)))'],
+  ['a failed write leaves the other writes in flight', P_, 'const puts = await Promise.allSettled(PAST_PARTS.map(', 'const puts = await Promise.all(PAST_PARTS.map('],
+  ['a failed write is not noticed by the fill', P_, 'if (failed) throw failed.reason;', ''],
+  ['a past match held back is a counted try', P_, 'tries: prev && Number.isInteger(prev.tries) ? prev.tries : 0, first:', 'tries: prev && Number.isInteger(prev.tries) ? prev.tries : 1, first:'],
+  ['the fill replaces a ledger that does not read', P_, "if (held === null) { done.ledger = 'corrupt'; return done; }", "if (held === null) { done.ledger = 'corrupt'; }"],
+  ['a past folder of this season is read', P_, 'if (season !== PAST_SEASON[prefix]) return { ok: false, reason: `the stored event is of season', 'if (false) return { ok: false, reason: `the stored event is of season'],
+  ['goals the match events do not name are stored as 0', P_, 'if (goalsUnrecorded(named)) return', 'if (false) return'],
+  ['a goalless past match is refused', P_, 'named.inScore > 0 && named.inEvents === 0', 'named.inScore >= 0 && named.inEvents === 0'],
+  ['a goal event is read by its exact spelling only', P_, "list.filter((i) => norm(i?.type) === 'goal').length", "list.filter((i) => i?.type === 'goal').length"],
+  ['a past match waits for the full-time mark', P_, 'return rowsOfMatch({ prefix, id, final: true, event, playerStats, stats, lineups: null, incidents }, at);', 'return rowsOfMatch({ prefix, id, final: false, event, playerStats, stats, lineups: null, incidents }, at);'],
+  ['a refused past match is reported as waiting for rows', P_, "    else if (s && s.outcome === 'refused' && isCurrent(s, m)) put(m, 'refused', 'refused', s.reason);\n", ''],
+  ['a partial past folder is not listed', P_, 'for (const m of partial) {', 'for (const m of []) {'],
+  ['the past half is never given a match', L_, 'perRun: Math.max(0, rowsPerRun - used), deadline, clock });', 'perRun: 0, deadline, clock });'],
+  ['the past half takes a full count of its own', L_, 'perRun: Math.max(0, rowsPerRun - used), deadline, clock });', 'perRun: rowsPerRun, deadline, clock });'],
+  ['a past match is read from the store\'s keys', L_, 'const keys = m.past ? pastInputKeys(m.prefix, m.id)', 'const keys = false ? pastInputKeys(m.prefix, m.id)'],
+  ['the team sheet a past match does not have is asked of the store', L_, 'keys.map((k) => (k === null ? null : readStored(bucket, k)))', 'keys.map((k) => readStored(bucket, k))'],
+  ['a past match is judged as one of this season', L_, ': (m.past ? rowsOfPastMatch : rowsOfMatch)({', ': (false ? rowsOfPastMatch : rowsOfMatch)({'],
+  ['the rows pass never stops on time', L_, "if (--left > 0 && clock() >= deadline) { done.stopped = 'time'; break; }", ''],
+  ['a past pass starts after the time is up', L_, 'perRun: clock() >= deadline ? 0 : perRun, deadline, clock });', 'perRun, deadline, clock });'],
+  ['the past record is not written', L_, 'await bucket.put(PAST_RUN_KEY, JSON.stringify({ ...past, withoutRows: list }), { httpMetadata: json });', ''],
+  ['past matches are read without this season\'s listing', L_, 'if (!playerListing || !storeMatches) throw new Error(', 'if (false) throw new Error('],
+  ['the past half\'s failure is thrown into the lane', L_, "    past.error = e.message;\n    console.error('[BSD-PLAYERS] past', e.message);", '    throw e;'],
+  ['the status answer forgets the season', L_, "const seasonKey = r.season_id === null || r.season_id === undefined ? 'unknown' : String(r.season_id);", "const seasonKey = 'unknown';"],
+  ['the status answer does not serve the fill\'s record', L_, '      past,\n      fill,\n    },', '      past,\n    },'],
+  ['the player listing loses each file\'s time', L_, 'listing.push({ key: o.key, etag: o.etag, uploaded: o.uploaded });', 'listing.push({ key: o.key, etag: o.etag });'],
+  ['the rows pass has no time limit to speak of', R_, 'export const ROWS_RUN_MS = 8 * 60 * 1000;', 'export const ROWS_RUN_MS = 80 * 60 * 1000;'],
+  ['the rows pass\'s count is another number', R_, 'export const ROWS_PER_RUN = 1000;', 'export const ROWS_PER_RUN = 100000;'],
 ];
 
 function mutate() {

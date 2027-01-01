@@ -14,13 +14,19 @@
 // Stops, as the lineups lane: a 401, 402, 403 or 429 ends the files pass and asks nothing more; an answer that is not an answer (a 5xx, a timeout) is not a
 // try, it only holds the match back six hours, and TRANSIENT_STREAK of them in a row end the pass; a refused answer is a try, and MAX_TRIES of them leave the
 // match alone with its reason on record. The tries are kept in LEDGER_KEY and the last run in RUN_KEY, both outside bsd/ and outside bsd-players/.
+//
+// A PAST SEASON (player plan step 4, src/player-past.js). Its matches are folders of four files under bsd-players/past/, stored whole by a runner
+// (scripts/backfill-bsd-past-season.mjs); this lane never asks the provider about one. After this season's rows, writePlayerRows runs a second time over the
+// past matches with what is left of the pass's count and time, and a record of where they stand is left at PAST_RUN_KEY. That second run has its own
+// try/catch: nothing in it reaches this season's files, rows or record.
 
 import { classifyStatus, addTry } from './bsd-lineups.js';
 import {
-  ROWS_MARK, PLAYER_PREFIX, LEDGER_KEY, RUN_KEY, FILES_PER_RUN, ROWS_PER_RUN, RETRY_MS, TRANSIENT_STREAK, TABLES, STALE_SEASONS_SQL, INPUT_FILES,
+  ROWS_MARK, PLAYER_PREFIX, LEDGER_KEY, RUN_KEY, FILES_PER_RUN, ROWS_PER_RUN, ROWS_RUN_MS, RETRY_MS, TRANSIENT_STREAK, TABLES, STALE_SEASONS_SQL, INPUT_FILES,
   matchesFrom, filesTodo, acceptEvent, acceptPlayerStats, eventKey, playerStatsKey, matchFileKey, rowsOfMatch, inputsMark, rowsTodo, matchStatements,
   seasonStatements, positionFigures, positionStatements, staleSeasons, laneReport,
 } from './player-rows.js';
+import { PAST_RUN_KEY, PAST_FILL_KEY, pastMatchesFrom, pastInputKeys, rowsOfPastMatch, pastReport } from './player-past.js';
 
 const BASE = 'https://sports.bzzoiro.com';
 const json = { contentType: 'application/json' };
@@ -170,7 +176,7 @@ async function listPlayerFiles(bucket) {
   let cursor;
   do {
     const page = await bucket.list({ prefix: PLAYER_PREFIX, cursor });
-    for (const o of page.objects) listing.push({ key: o.key, etag: o.etag });
+    for (const o of page.objects) listing.push({ key: o.key, etag: o.etag, uploaded: o.uploaded });
     cursor = page.truncated ? page.cursor : undefined;
   } while (cursor);
   return listing;
@@ -209,10 +215,13 @@ async function refreshSeason(db, { competition, seasonId }, at) {
  * the season and position figures out again for every season a match was written into. One match is one batch, so a match has all its rows or none.
  * A match the definition will not read gets a status row with the reason and no player rows. An error on one match is counted and the pass goes on: that match
  * is tried again by the next pass, and it shows as waiting until then.
+ * A past match (`past: true`, src/player-past.js) is read from its own four keys and judged by rowsOfPastMatch; everything after that is the same write.
+ * The pass takes no new match once `clock()` has reached `deadline` (`stopped: 'time'`, said only when a match of its count was left); the matches left are the
+ * next pass's.
  * @returns {Promise<{done: object, status: Map<string, object>}>} the counts, and the status rows as they stand after the pass
  */
-export async function writePlayerRows({ matches, bucket, db, now = Date.now(), perRun = ROWS_PER_RUN }) {
-  const done = { lane: 'player-rows', matches: 0, notFinal: 0, notFiled: 0, current: 0, todo: 0, written: 0, refused: 0, failed: 0, playerRows: 0, seasons: 0, error: null };
+export async function writePlayerRows({ matches, bucket, db, now = Date.now(), perRun = ROWS_PER_RUN, deadline = Infinity, clock = Date.now }) {
+  const done = { lane: 'player-rows', matches: 0, notFinal: 0, notFiled: 0, current: 0, todo: 0, written: 0, refused: 0, failed: 0, playerRows: 0, seasons: 0, stopped: null, error: null };
   const status = new Map();
   try {
     await ensurePlayerTables(db);
@@ -226,11 +235,13 @@ export async function writePlayerRows({ matches, bucket, db, now = Date.now(), p
     const touch = (competition, seasonId) => {
       if (seasonId !== null && seasonId !== undefined) touched.set(`${competition}/${seasonId}`, { competition, seasonId });
     };
+    let left = Math.min(todo.length, perRun);          // the matches of this pass's count still to take
     for (const m of todo.slice(0, perRun)) {
       try {
         const names = INPUT_FILES;
-        const keys = [eventKey(m.prefix, m.id), playerStatsKey(m.prefix, m.id), matchFileKey(m.prefix, m.id, 'stats'), matchFileKey(m.prefix, m.id, 'lineups'), matchFileKey(m.prefix, m.id, 'incidents')];
-        const files = await Promise.all(keys.map((k) => readStored(bucket, k)));
+        const keys = m.past ? pastInputKeys(m.prefix, m.id)
+          : [eventKey(m.prefix, m.id), playerStatsKey(m.prefix, m.id), matchFileKey(m.prefix, m.id, 'stats'), matchFileKey(m.prefix, m.id, 'lineups'), matchFileKey(m.prefix, m.id, 'incidents')];
+        const files = await Promise.all(keys.map((k) => (k === null ? null : readStored(bucket, k))));
         const by = Object.fromEntries(names.map((n, i) => [n, files[i]]));
         const etags = Object.fromEntries(names.filter((n) => by[n]).map((n) => [n, by[n].etag]));
         // the team sheet is the one file a match may lack (the definition then calls start unknown); a file that is stored and does not decode is a fault in the
@@ -238,7 +249,7 @@ export async function writePlayerRows({ matches, bucket, db, now = Date.now(), p
         const broken = names.find((n) => (by[n] ? by[n].body === undefined : n !== 'lineups'));
         const read = broken
           ? { ok: false, reason: `the stored ${FILE_WORDS[broken]} ${by[broken] ? 'did not decode' : 'file is gone'}`, match: { event_id: Number(m.id), competition: m.prefix, season_id: null, event_date: null, home_team_id: null, away_team_id: null } }
-          : rowsOfMatch({ prefix: m.prefix, id: m.id, final: by.incidents.final, event: by.event.body, playerStats: by.playerStats.body, stats: by.stats.body, lineups: by.lineups ? by.lineups.body : null, incidents: by.incidents.body }, at);
+          : (m.past ? rowsOfPastMatch : rowsOfMatch)({ prefix: m.prefix, id: m.id, final: by.incidents.final, event: by.event.body, playerStats: by.playerStats.body, stats: by.stats.body, lineups: by.lineups ? by.lineups.body : null, incidents: by.incidents.body }, at);
         const inputs = inputsMark(etags);
         const before = status.get(m.key);
         await db.batch(matchStatements(read, inputs, at).map(bound(db)));
@@ -250,6 +261,7 @@ export async function writePlayerRows({ matches, bucket, db, now = Date.now(), p
         done.failed++;
         console.error('[BSD-PLAYERS] rows', m.key, e.message);
       }
+      if (--left > 0 && clock() >= deadline) { done.stopped = 'time'; break; }
     }
     // and every season a pass that died before this point left behind: its figures are older than a match written into it
     for (const s of staleSeasons((await db.prepare(STALE_SEASONS_SQL).all()).results)) touch(s.competition, s.seasonId);
@@ -268,20 +280,25 @@ export async function writePlayerRows({ matches, bucket, db, now = Date.now(), p
  * The hourly lane: list the store once, file what the provider will give, write the rows the files allow, and leave a record of the run at RUN_KEY
  * (where every stored match stands, and each match without rows with its state and reason). GET /quality/player-rows serves that record beside the table's own counts.
  */
-export async function playerLane({ bucket, db, token, fetchImpl = fetch, now = Date.now(), filesPerRun = FILES_PER_RUN, rowsPerRun = ROWS_PER_RUN }) {
+export async function playerLane({ bucket, db, token, fetchImpl = fetch, now = Date.now(), filesPerRun = FILES_PER_RUN, rowsPerRun = ROWS_PER_RUN, rowsRunMs = ROWS_RUN_MS, clock = Date.now }) {
   const out = { lane: 'players', at: new Date(now).toISOString(), definition: ROWS_MARK, outside: 0, orphans: 0, files: null, rows: null, competitions: null, withoutRows: 0, error: null };
   let withoutRows = [];
+  const deadline = clock() + rowsRunMs;
+  let playerListing = null, storeMatches = null, used = 0;
   try {
-    const listed = matchesFrom(await listStore(bucket), await listPlayerFiles(bucket));
+    playerListing = await listPlayerFiles(bucket);
+    const listed = matchesFrom(await listStore(bucket), playerListing);
+    storeMatches = listed.matches;
     out.outside = listed.outside;
     out.orphans = listed.orphans;
     const io = workerIo({ bucket, token, fetchImpl });
     out.files = await capturePlayerFiles({ matches: listed.matches, io, now, perRun: filesPerRun, needFinal: true });
     let status = new Map();
     if (db) {
-      const wrote = await writePlayerRows({ matches: listed.matches, bucket, db, now, perRun: rowsPerRun });
+      const wrote = await writePlayerRows({ matches: listed.matches, bucket, db, now, perRun: rowsPerRun, deadline, clock });
       out.rows = wrote.done;
       status = wrote.status;
+      used = wrote.done.written + wrote.done.refused + wrote.done.failed;
     } else out.rows = { lane: 'player-rows', error: 'ARCHIVE_DB is not bound' };
     const report = laneReport(listed.matches, (await io.readLedger()) ?? {}, status);
     out.competitions = report.competitions;
@@ -297,12 +314,49 @@ export async function playerLane({ bucket, db, token, fetchImpl = fetch, now = D
     out.error = out.error ? `${out.error}; run record: ${e.message}` : `run record: ${e.message}`;
     console.error('[BSD-PLAYERS] run record', e.message);
   }
+  // this season's record is written before anything is done about a past season
+  const past = await pastRows({ bucket, db, playerListing, storeMatches, now, perRun: Math.max(0, rowsPerRun - used), deadline, clock });
+  out.past = { matches: past.matches, partial: past.partial, written: past.rows ? past.rows.written : null, withoutRows: past.withoutRows, error: past.error };
   return out;
+}
+
+/**
+ * The past seasons' half of the lane: write the rows of the past matches that have none, with what this season's rows left of the pass's count and time, and
+ * leave a record at PAST_RUN_KEY (where every stored past match stands, and each one without rows with its state and reason). The past matches are read only
+ * when this season's listing completed: a folder the store also holds is the store's, and that cannot be told without the store's listing.
+ */
+async function pastRows({ bucket, db, playerListing, storeMatches, now, perRun, deadline, clock }) {
+  const past = { lane: 'players-past', at: new Date(now).toISOString(), definition: ROWS_MARK, matches: 0, partial: 0, outside: 0, shadowed: 0, rows: null, competitions: null, withoutRows: 0, error: null };
+  let list = [];
+  try {
+    if (!db) throw new Error('ARCHIVE_DB is not bound');
+    if (!playerListing || !storeMatches) throw new Error('the listing of this season did not complete, so the past matches were not read');
+    const found = pastMatchesFrom(playerListing, storeMatches);
+    Object.assign(past, { matches: found.matches.size, partial: found.partial.length, outside: found.outside, shadowed: found.shadowed });
+    const wrote = await writePlayerRows({ matches: found.matches, bucket, db, now, perRun: clock() >= deadline ? 0 : perRun, deadline, clock });
+    past.rows = wrote.done;
+    const standing = pastReport(found.matches, found.partial, wrote.status);
+    past.competitions = standing.competitions;
+    list = standing.withoutRows;
+    past.withoutRows = list.length;
+  } catch (e) {
+    past.error = e.message;
+    console.error('[BSD-PLAYERS] past', e.message);
+  }
+  try {
+    await bucket.put(PAST_RUN_KEY, JSON.stringify({ ...past, withoutRows: list }), { httpMetadata: json });
+  } catch (e) {
+    past.error = past.error ? `${past.error}; past record: ${e.message}` : `past record: ${e.message}`;
+    console.error('[BSD-PLAYERS] past record', e.message);
+  }
+  return past;
 }
 
 /**
  * GET /quality/player-rows: what the table holds now, and the lane's last record. Read-only apart from creating the tables when they do not exist yet.
  * `table` is read from D1 at the time of the request; `lane` is the record the last hourly pass left, so it is up to an hour old and says when it was made.
+ * `past` is the same pass's record of the past season's matches (null before the first pass that wrote one) and `fill` is the record the last run of the fill
+ * left of the provider's season lists (null before the first run); `table` holds both seasons, told apart by season id (`bySeason`).
  * A failed read throws, and the route answers 503 (CONTRACTS.md, "A failed D1 read is a 503").
  */
 export async function readPlayerRowsStatus(env) {
@@ -312,7 +366,10 @@ export async function readPlayerRowsStatus(env) {
   const rows = (await env.ARCHIVE_DB.prepare(`${STATUS_SQL} ORDER BY competition, event_id`).all()).results;
   const table = { matches: rows.length, withRows: 0, refused: 0, playerRows: 0, otherDefinition: 0, competitions: {}, refusedMatches: [] };
   for (const r of rows) {
-    const c = table.competitions[r.competition] ?? (table.competitions[r.competition] = { withRows: [], refused: 0, playerRows: 0, seasons: [] });
+    const c = table.competitions[r.competition] ?? (table.competitions[r.competition] = { withRows: [], refused: 0, playerRows: 0, seasons: [], bySeason: {} });
+    const seasonKey = r.season_id === null || r.season_id === undefined ? 'unknown' : String(r.season_id);
+    const ofSeason = c.bySeason[seasonKey] ?? (c.bySeason[seasonKey] = { withRows: 0, refused: 0, playerRows: 0 });
+    if (r.outcome === 'rows') { ofSeason.withRows++; ofSeason.playerRows += r.player_rows; } else ofSeason.refused++;
     if (r.definition !== ROWS_MARK) table.otherDefinition++;
     if (r.season_id !== null && r.season_id !== undefined && !c.seasons.includes(r.season_id)) c.seasons.push(r.season_id);
     if (r.outcome === 'rows') {
@@ -328,6 +385,16 @@ export async function readPlayerRowsStatus(env) {
   if (held) {
     try { lane = JSON.parse(await held.text()); } catch { lane = { error: 'the lane record did not decode' }; }
   }
+  const heldPast = await env.FIELD_DATA.get(PAST_RUN_KEY);
+  let past = null;
+  if (heldPast) {
+    try { past = JSON.parse(await heldPast.text()); } catch { past = { error: 'the past record did not decode' }; }
+  }
+  const heldFill = await env.FIELD_DATA.get(PAST_FILL_KEY);
+  let fill = null;
+  if (heldFill) {
+    try { fill = JSON.parse(await heldFill.text()); } catch { fill = { error: 'the fill record did not decode' }; }
+  }
   return {
     status: 200,
     body: {
@@ -336,6 +403,8 @@ export async function readPlayerRowsStatus(env) {
       coverage: `${rows.length} matches in the status table: ${table.withRows} with rows (${table.playerRows} player rows), ${table.refused} refused; lane record ${lane && lane.at ? `of ${lane.at}` : 'absent'}`,
       table,
       lane,
+      past,
+      fill,
     },
   };
 }

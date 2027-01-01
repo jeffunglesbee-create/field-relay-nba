@@ -10670,7 +10670,8 @@ export default {
                     .then(r => console.log('[BSD-LINEUPS]', JSON.stringify(r)))
                     .catch(e => console.error('[BSD-LINEUPS]', e.message)));
                 // Each finished match's player rows (player plan step 3): BSD's event and player answers kept under bsd-players/, the step 2 measures written to
-                // ARCHIVE_DB, up to 10 matches asked and 200 written a pass; its own pass, its own failures (src/bsd-player-lane.js playerLane).
+                // ARCHIVE_DB, up to 10 matches asked and 1,000 written a pass (this season's first, then a past season's; no new match after eight minutes); its own
+                // pass, its own failures (src/bsd-player-lane.js playerLane).
                 ctx.waitUntil(playerLane({ bucket: env.FIELD_DATA, db: env.ARCHIVE_DB, token: env.BSD_API_TOKEN })
                     .then(r => console.log('[BSD-PLAYERS]', JSON.stringify(r)))
                     .catch(e => console.error('[BSD-PLAYERS]', e.message)));
