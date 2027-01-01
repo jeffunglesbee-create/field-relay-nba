@@ -3,11 +3,16 @@
 Date: 2027-01-01 (UTC). Scope: one new file under `src/`, edits to three files under `src/`, a runner with its workflow,
 two new checks with their on-purpose breaks, past-season cases in the existing rules check, a `CONTRACTS.md` section, and
 steps in `deploy.yml` and `guards.yml`. HEAD when the probe block was read: `7214dd92c`. Main moved to `236ecbd39` (two
-workflow log files) before the commits, and the local copy was fast-forwarded to it.
+workflow log files) before the commits, and the local copy was fast-forwarded to it. The commits were re-made on
+`f84938378` at 21:22 UTC, after the repair below reached main; the files are the same apart from defect 8.
 
 **State when this was written: built and committed locally. Nothing is pushed, deployed or run on a runner. No provider
 request has been made by this code and no file of a past season is in the store. Every push, runner run and database
 change waits for the owner's yes.**
+
+**Update, 21:25 UTC: the owner approved the release (section "Release"). When this update was committed nothing of
+step 4 had been pushed, deployed or run on a runner; the push waits for the check run on the final tree and for the
+deploy of the repair below.**
 
 ## Why
 
@@ -99,7 +104,8 @@ match is four requests, not five. No route serves the stored files.
 | `node scripts/check-bsd-past-season-backfill-workflow.mjs` | wired as designed |
 | `node scripts/check-bsd-past-season-backfill-workflow.mjs --mutate` | 56 of 56 breaks caught |
 | `node scripts/workflow-yaml-check.mjs` | 318 workflow files, 0 failing |
-| every run step of `deploy.yml` before the deploy and of `guards.yml`, on the final tree | not run on this tree when this was committed; the result is the commit after this one |
+| every run step of `deploy.yml` before the deploy and of `guards.yml`, on the first chain (the same files, before the repair reached main) | 252 distinct steps run, 249 passed, 3 red: one mine (defect 8, fixed), the AmbientDO closing-line check (not from this work; its own section below), and one that needs `RELAY_SHARED_SECRET`, which this sandbox does not hold. Not run: 3 bootstrap steps the sweep's safety filter leaves out, and the 47 steps after the deploy |
+| the same, on the final tree (the chain re-made on `f84938378`) | started 21:24 UTC; not finished when this was committed; the result is the commit after this one |
 
 Coverage of these checks: made-up matches and made-up provider answers only. No real past-season answer has been read by
 this code; the first one is the pilot's.
@@ -113,6 +119,10 @@ this code; the first one is the pilot's.
 3. The plan run's report is committed to `outbox/` by its workflow. It is the plan's "write down which statuses count as
    finished before the fill starts".
 4. The hourly pass takes up to 1,000 matches and no new match after eight minutes, this season's first.
+5. The done condition's count is over the matches the provider's season list called finished (the laboratory's daily
+   check judges it).
+
+The five were listed to the owner beside the release question. The reply overruled none.
 
 ## Defects in my own work, found before any commit
 
@@ -125,6 +135,34 @@ this code; the first one is the pilot's.
 5. Requests for the season lists counted against `max_calls`. They are counted apart.
 6. The first design asked five things a match. It asks four (told to the owner before the build went on).
 7. The contract's first draft added `stopped` to the past record's line only. This season's rows result carries it too.
+8. Found by the full check run, after the first local commits and before any push: the runner check's stand-in list
+   server read its page offset with `?? 0`, a new site beyond the absence-collapse baseline (the step "No
+   absence-collapse site appears beyond the baseline"). It now branches on the missing offset, as the same file's
+   cursor already did. The baseline was not raised. After the fix: ratchet OK, 18 of 18 cases, 54 of 54 breaks. The fix
+   is part of the runner commit of the re-made chain.
+
+## Found by the check run, not from this work: the AmbientDO closing-line check
+
+The step "AmbientDO buys one closing line per game, however often it restarts" was red in the full check run:
+`node scripts/check-ambient-capture-dedup.mjs --mutate` said 47 of 50 and reported three breaks as "ANCHOR ... (missing):
+not run". The scenarios themselves passed.
+
+- **Cause.** `990d8c559` (2027-01-01 18:31 UTC, another session's work) replaced the six end-of-poll puts in
+  `src/ambient-do.js` with a list of entries written only when they changed. Three breaks were anchored on two of the
+  old put lines. That commit's own deploy run (53181090645, 18:31 to 19:16 UTC) failed at this step and its 35 later
+  steps did not run, so it had not deployed. The last deploy that finished green before it started at 17:30 UTC
+  (`81213c972`).
+- **Owner, 2027-01-01:** "Repair immediately."
+- **Repair.** `f84938378`, pushed alone to main at 21:17 UTC from a clean clone. The three anchors name the two entries
+  of the new list. No source line changed. In that clone: the scenarios pass and 50 of 50 breaks are caught ("seen
+  record not persisted" by S7 and S8, "per-instance dedup" by S2 and S5, "record not written at the end of the poll" by
+  S5).
+- **A statement of mine that was not yet true.** The repair's commit message says the deploy workflow "is started by
+  hand at this commit". The commit touches no deploy path, so nothing started by itself, and my first start of the
+  workflow was not allowed to run. The owner then allowed that one command. The run was started at 21:25:28 UTC
+  (53201995562, by hand, on `f84938378`). Its result is the commit after this one.
+- **Not built here.** The "write only what changed" logic that `990d8c559` added has no on-purpose break of its own: no
+  file under `scripts/` names its state (`_lastPersisted`). That is the other session's to add or to rule out.
 
 ## STAGED (Rule 74)
 
@@ -165,8 +203,21 @@ The plan's "about 1 hour to build" was low. My estimate now: about 3 hours to bu
 a fill of about 2.3 hours (about 15,700 requests if nearly every listed match is finished); about 6 hourly passes for the
 rows, which overlap the fill.
 
+## Release
+
+Asked of the owner in one question: (1) the push of the step 4 commits to this repository's main, a production deploy,
+which also puts `990d8c559` live if no deploy has run before it; (2) the identical contract lines to the client's main;
+(3) the daily-check and record commits to the laboratory's main; (4) three runs of the fill workflow on a runner (the
+plan run of about 44 list requests, the pilot of 100 requests, the full fill of about 15,700 requests with a limit of
+20,000), which write about 15,700 files and two record files into the store; (5) the hourly pass writing last season's
+rows into the database, about 165,000 rows by my estimate, and the record commits of each result to the same three main
+branches. The question made the release wait for the check run on the final tree.
+
+Owner, 2027-01-01 21:25 UTC: "Yes to all, for all"
+
 ## Next
 
-The owner's yes for: the push to main (a production deploy), the identical contract lines to the client's main, the check
-and record lines to the laboratory's main, the three runner runs of the fill, and the hourly pass writing last season's
-rows. Then the three STAGED verifications above, in order, and the read-back recorded here.
+In order: the check run on the final tree and the repair's deploy, both green; the pushes (the client's contract lines,
+then this repository, then the laboratory); the plan run, and its report read before anything is stored; after this
+repository's deploy, the pilot; the next hourly pass; the three STAGED verifications above; the full fill; the read-back
+recorded here.
