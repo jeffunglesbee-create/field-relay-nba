@@ -1,0 +1,122 @@
+{
+  "at": "2027-01-01T13:46:49.051Z",
+  "mode": "run",
+  "partial": false,
+  "maxCalls": 100,
+  "listing": {
+    "storeKeys": 9762,
+    "storePages": 13,
+    "playerKeys": 0,
+    "playerPages": 1
+  },
+  "counts": {
+    "matches": 1757,
+    "filed": 0,
+    "givenUp": 0,
+    "notFinal": 0,
+    "tooFresh": 8,
+    "todo": 1749,
+    "after": {
+      "matches": 1757,
+      "filed": 50,
+      "givenUp": 0,
+      "notFinal": 0,
+      "tooFresh": 8,
+      "todo": 1699
+    }
+  },
+  "outside": 49,
+  "orphans": 0,
+  "byCompetition": {
+    "epl": {
+      "stored": 179,
+      "filed": 0,
+      "toAsk": 179
+    },
+    "mls": {
+      "stored": 316,
+      "filed": 0,
+      "toAsk": 310
+    },
+    "ucl": {
+      "stored": 171,
+      "filed": 0,
+      "toAsk": 171
+    },
+    "europa": {
+      "stored": 180,
+      "filed": 0,
+      "toAsk": 180
+    },
+    "conference": {
+      "stored": 36,
+      "filed": 0,
+      "toAsk": 36
+    },
+    "eflchamp": {
+      "stored": 288,
+      "filed": 0,
+      "toAsk": 288
+    },
+    "eflcup": {
+      "stored": 4,
+      "filed": 0,
+      "toAsk": 4
+    },
+    "laliga": {
+      "stored": 172,
+      "filed": 0,
+      "toAsk": 171
+    },
+    "seriea": {
+      "stored": 160,
+      "filed": 0,
+      "toAsk": 159
+    },
+    "bundesliga": {
+      "stored": 125,
+      "filed": 0,
+      "toAsk": 125
+    },
+    "ligue1": {
+      "stored": 126,
+      "filed": 0,
+      "toAsk": 126
+    }
+  },
+  "asked": 50,
+  "calls": 100,
+  "written": 50,
+  "filesWritten": 100,
+  "bytesWritten": 4015660,
+  "refused": 0,
+  "uncounted": 0,
+  "refusedByReason": {},
+  "refusals": [],
+  "transient": 0,
+  "transientReasons": {},
+  "waiting": 0,
+  "stoppedBecause": null,
+  "ended": "call-cap",
+  "capReached": true,
+  "bsdLatencyMs": {
+    "median": 256,
+    "max": 646
+  },
+  "putLatencyMs": {
+    "median": 480,
+    "max": 822
+  },
+  "statusCounts": {
+    "200": 100
+  },
+  "verified": {
+    "checked": 100,
+    "missing": [],
+    "sizeDiffers": [],
+    "unverified": false
+  },
+  "remainingToAsk": 1699,
+  "givenUp": {},
+  "coverageLine": "RUN: 100 requests for 50 of 1749 matches to ask (cap 100 requests); stored 50 matches (100 files); refused 0; no answer 0; verified 100 of 100 written keys; 1699 left to ask"
+}

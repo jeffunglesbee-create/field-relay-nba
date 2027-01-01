@@ -1,0 +1,5 @@
+{
+  "about": "tries per match: this runner asked BSD for the event and the player rows and did not get two answers it accepts; a match is given up at maxTries. The hourly pass in the Worker keeps its own tries.",
+  "maxTries": 3,
+  "tries": {}
+}
