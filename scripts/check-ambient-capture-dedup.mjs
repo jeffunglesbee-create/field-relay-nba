@@ -540,7 +540,7 @@ const MUTATIONS = [
   ['fresh by sport, not by game', [
     ['this._seenAt.set(gameId, now);', "this._seenAt.set(gameId, now); this._seenAt.set('sport:' + sport, now);"],
     ['if (this._seenAt.get(id) >= cutoff) continue;', "if (this._seenAt.get(id) >= cutoff || this._seenAt.get('sport:' + this._scores[id].sport) >= cutoff) continue;"]]],
-  ['seen record not persisted', [["this.ctx.storage.put('seen:today',   Object.fromEntries(this._seenAt)),", '']]],
+  ['seen record not persisted', [["['seen:today',    Object.fromEntries(this._seenAt)],", '']]],
   ['seen record not restored', [["this._seenAt = new Map(Object.entries(stored.get('seen:today') ?? {}));", 'this._seenAt = new Map();']]],
   ['keep window 5h', [['const SCORES_KEEP_MS  = 6 * 3600_000;', 'const SCORES_KEEP_MS  = 5 * 3600_000;']]],
   ['keep window 7h', [['const SCORES_KEEP_MS  = 6 * 3600_000;', 'const SCORES_KEEP_MS  = 7 * 3600_000;']]],
@@ -548,7 +548,7 @@ const MUTATIONS = [
   ['capture window 25h', [['const CAPTURE_KEEP_MS = 24 * 3600_000;', 'const CAPTURE_KEEP_MS = 25 * 3600_000;']]],
   ['per-instance dedup (record neither persisted nor restored)', [
     [EARLY, '                    Promise.resolve()\n                        .catch('],
-    ["this.ctx.storage.put('starts:today', Object.fromEntries(this._gameStarts)),", ''],
+    ["['starts:today',  Object.fromEntries(this._gameStarts)],", ''],
     ["this._gameStarts = new Map(Object.entries(stored.get('starts:today') ?? {}));", 'this._gameStarts = new Map();']]],
   ['captures not restored', [["this._gameStarts = new Map(Object.entries(stored.get('starts:today') ?? {}));", 'this._gameStarts = new Map();']]],
   ['record not written before the vendor call', [[EARLY, '                    Promise.resolve()\n                        .catch(']]],
@@ -556,7 +556,7 @@ const MUTATIONS = [
     "                    this.ctx.storage.put('starts:today', Object.fromEntries([...this._gameStarts].filter(([k]) => !due.slice(1).some(s => s.gameId === k))))\n                        .catch("]]],
   ['early record written outside the output gate', [[EARLY,
     "                    this.ctx.storage.put('starts:today', Object.fromEntries(this._gameStarts), { allowUnconfirmed: true })\n                        .catch("]]],
-  ['record not written at the end of the poll', [["this.ctx.storage.put('starts:today', Object.fromEntries(this._gameStarts)),", '']]],
+  ['record not written at the end of the poll', [["['starts:today',  Object.fromEntries(this._gameStarts)],", '']]],
   ['capture record never ages out', [['if (t < captureCutoff) this._gameStarts.delete(id);', '']]],
   ['leaders and live odds kept after their game', [['for (const id of Object.keys(byGame)) if (!(id in this._scores)) delete byGame[id];', '']]],
   ['live odds kept after their game', [['for (const byGame of [this._leaders, this._wpState, this._wpPeaks]) {', 'for (const byGame of [this._leaders, this._wpPeaks]) {']]],
