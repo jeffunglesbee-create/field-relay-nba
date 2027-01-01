@@ -1,5 +1,16 @@
 # FIELD Relay — HANDOFF
 
+## SESSION CLOSE-OUT — 2027-01-01 (CC-CMD task 8 under the owner's "Yes, add the flag to the score harness") — the score harness's count: SCORE-HUNG-WITH-FLAG, the flag does not remove its hang
+
+**HEAD:** the commit carrying this entry · **Branch:** main
+
+**Session doc:** outbox/cc-session-2026-12-29-child-verdict.md
+
+- **Result:** `outbox/harness-hang-count-score-2027-01-01.json` (`--check` passes): `SCORE HARNESS ... SCORE-HUNG-WITH-FLAG`. Runs with a `HUNG` line in the score step: PRE 26 of 58, POST 3 of 8 (6 lines), Fisher p = 1.00. Hung POST runs: 53051168961 (job 164273667747, `e6c03a3a`), 53052328784 (164277451118, `d15e90f3`), 53074632594 (164349949476, `ad66d8b3`), all Repo guards, on ubuntu-26.04 images 20261220.41.1 and 20261214.36.1. The first guards run on the flag commit (`53050179124`, `6046438b`) printed no `HUNG` line; one clean run is not a rate.
+- **Checked:** the jobs built those commits (each holds `cf0365e4`, 3 of 3), the flagged `runJob` is in the script at each (3 of 3), all 6 lines are inside the score step, the flagged retired-id harness printed none in the same jobs (0 of 13 runs, UNDERPOWERED, task 5 unchanged and open).
+- **Not shown:** a cause; that the hung children carried the flag by the runner's own listing (the dump prints no command line); that the flag changes nothing (8 runs); that this is the local V8 worker hang or the retired-id hang.
+- **STAGED (CC-CMD task 9, NOT started):** find what a hung score child waits on (a dispatch-only runner probe of the score harness recording each hung child's command line, wait channels and native stack, with and without the flag). Blocked by: the owner's decision (it costs runner minutes and the order covered the flag only). Unblocked when: the owner says yes. Verify when built: the probe's artifact holds at least one hung child's command line, and prints how many children it watched and how many hung (Rule 91). The owner also decides whether the flag stays on the score harness's children.
+
 ## SESSION CLOSE-OUT — 2026-12-31 (owner: "Start step 2, store last season's start as unknown") — the carried player-measure definition, and the run that compares it on real matches
 
 **HEAD:** `1a06d23fe` → the commit carrying this entry · **Branch:** main
