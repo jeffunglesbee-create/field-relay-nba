@@ -1,0 +1,231 @@
+{
+  "at": "2027-01-01T22:14:53.236Z",
+  "mode": "plan",
+  "partial": false,
+  "maxCalls": 100,
+  "finished": "finished",
+  "seasons": {
+    "epl": 337,
+    "mls": 159,
+    "ucl": 268,
+    "europa": 280,
+    "conference": 1607,
+    "eflchamp": 243,
+    "eflcup": 1093,
+    "laliga": 294,
+    "seriea": 358,
+    "bundesliga": 228,
+    "ligue1": 317
+  },
+  "listing": {
+    "storeKeys": 10794,
+    "storePages": 14,
+    "pastKeys": 0,
+    "pastPages": 1
+  },
+  "lists": {
+    "calls": 44,
+    "events": 3916,
+    "pages": {
+      "epl": 4,
+      "mls": 6,
+      "ucl": 3,
+      "europa": 3,
+      "conference": 5,
+      "eflchamp": 6,
+      "eflcup": 1,
+      "laliga": 4,
+      "seriea": 4,
+      "bundesliga": 4,
+      "ligue1": 4
+    }
+  },
+  "counts": {
+    "listed": 3916,
+    "finished": 3908,
+    "stored": 0,
+    "inStore": 0,
+    "givenUp": 0,
+    "waiting": 0,
+    "todo": 3908
+  },
+  "byCompetition": {
+    "epl": {
+      "listed": 380,
+      "byStatus": {
+        "finished": 380
+      },
+      "finished": 380,
+      "stored": 0,
+      "inStore": 0,
+      "givenUp": 0,
+      "waiting": 0,
+      "toAsk": 380
+    },
+    "mls": {
+      "listed": 540,
+      "byStatus": {
+        "finished": 540
+      },
+      "finished": 540,
+      "stored": 0,
+      "inStore": 0,
+      "givenUp": 0,
+      "waiting": 0,
+      "toAsk": 540
+    },
+    "ucl": {
+      "listed": 281,
+      "byStatus": {
+        "finished": 281
+      },
+      "finished": 281,
+      "stored": 0,
+      "inStore": 0,
+      "givenUp": 0,
+      "waiting": 0,
+      "toAsk": 281
+    },
+    "europa": {
+      "listed": 271,
+      "byStatus": {
+        "finished": 271
+      },
+      "finished": 271,
+      "stored": 0,
+      "inStore": 0,
+      "givenUp": 0,
+      "waiting": 0,
+      "toAsk": 271
+    },
+    "conference": {
+      "listed": 409,
+      "byStatus": {
+        "finished": 409
+      },
+      "finished": 409,
+      "stored": 0,
+      "inStore": 0,
+      "givenUp": 0,
+      "waiting": 0,
+      "toAsk": 409
+    },
+    "eflchamp": {
+      "listed": 561,
+      "byStatus": {
+        "canceled": 4,
+        "finished": 557
+      },
+      "finished": 557,
+      "stored": 0,
+      "inStore": 0,
+      "givenUp": 0,
+      "waiting": 0,
+      "toAsk": 557
+    },
+    "eflcup": {
+      "listed": 93,
+      "byStatus": {
+        "finished": 93
+      },
+      "finished": 93,
+      "stored": 0,
+      "inStore": 0,
+      "givenUp": 0,
+      "waiting": 0,
+      "toAsk": 93
+    },
+    "laliga": {
+      "listed": 380,
+      "byStatus": {
+        "finished": 380
+      },
+      "finished": 380,
+      "stored": 0,
+      "inStore": 0,
+      "givenUp": 0,
+      "waiting": 0,
+      "toAsk": 380
+    },
+    "seriea": {
+      "listed": 382,
+      "byStatus": {
+        "finished": 380,
+        "cancelled": 1,
+        "postponed": 1
+      },
+      "finished": 380,
+      "stored": 0,
+      "inStore": 0,
+      "givenUp": 0,
+      "waiting": 0,
+      "toAsk": 380
+    },
+    "bundesliga": {
+      "listed": 308,
+      "byStatus": {
+        "finished": 308
+      },
+      "finished": 308,
+      "stored": 0,
+      "inStore": 0,
+      "givenUp": 0,
+      "waiting": 0,
+      "toAsk": 308
+    },
+    "ligue1": {
+      "listed": 311,
+      "byStatus": {
+        "finished": 309,
+        "canceled": 1,
+        "cancelled": 1
+      },
+      "finished": 309,
+      "stored": 0,
+      "inStore": 0,
+      "givenUp": 0,
+      "waiting": 0,
+      "toAsk": 309
+    }
+  },
+  "inStore": [],
+  "notStored": [],
+  "partialFolders": 0,
+  "shadowedFolders": 0,
+  "asked": 0,
+  "calls": 0,
+  "written": 0,
+  "filesWritten": 0,
+  "bytesWritten": 0,
+  "refused": 0,
+  "uncounted": 0,
+  "refusedByReason": {},
+  "refusals": [],
+  "transient": 0,
+  "transientReasons": {},
+  "stoppedBecause": null,
+  "ended": null,
+  "capReached": false,
+  "bsdLatencyMs": {
+    "median": 467,
+    "max": 2314
+  },
+  "putLatencyMs": {
+    "median": null,
+    "max": null
+  },
+  "statusCounts": {
+    "200": 44
+  },
+  "facts": {},
+  "verified": {
+    "checked": 0,
+    "missing": [],
+    "sizeDiffers": [],
+    "unverified": false
+  },
+  "record": null,
+  "remainingToAsk": 3908,
+  "givenUp": {},
+  "coverageLine": "PLAN: 3916 events in the eleven season lists (44 requests); 3908 finished; 0 stored whole, 0 held by the store, 0 given up, 0 waiting; 3908 to ask (at most 25 this run, 100 requests); no match was asked about and R2 was not written"
+}
