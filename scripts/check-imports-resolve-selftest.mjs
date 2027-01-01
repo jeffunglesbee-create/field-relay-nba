@@ -15,6 +15,7 @@
  *  - template text outside ${...} is kept by scripts/lib/blank-comments.mjs, so `foo(` in template prose reads as a
  *    call (a false failure, never a hidden call);
  *  - an import is file-level: a name bound in one function counts for the whole module;
+ *  - a destructured local binding (`const { a } = rules`) is file-level too, like a `const a = ...`;
  *  - a static `import { a as b }` records `a`, the imported name, not the bound `b`;
  *  - whether a `/` opens a regex or divides is that module's heuristic (it was compared with acorn's tokenizer).
  */
@@ -44,6 +45,8 @@ const CASES = [
   ['14 a module calling its own export passes', { 'a.js': A + 'export function again() { return foo(); }\n' }, 0, '0 unresolved'],
   ['15 a call inside ${...} of a template is code', { 'a.js': A, 'b.js': 'export const u = `x ${foo()}`;\n' }, 1, 'b.js: calls foo()'],
   ['16 a module that defines its own foo and calls it passes', { 'a.js': A, 'b.js': 'function foo() { return 2; }\nexport function run() { return foo(); }\n' }, 0, '0 unresolved'],
+  ['17 a name bound by destructuring a local value is defined locally (the shape src/player-measures.js has)', { 'a.js': A, 'b.js': 'export function run(rules) {\n  const { other, foo } = rules ?? {};\n  return other() + foo();\n}\n' }, 0, '0 unresolved'],
+  ['18 a renamed local destructure binds the new name, not the old one', { 'a.js': A, 'b.js': 'export function run(rules) { const { foo: bar } = rules; return foo() + bar(); }\n' }, 1, 'b.js: calls foo()'],
 ];
 
 let bad = 0, ran = 0;

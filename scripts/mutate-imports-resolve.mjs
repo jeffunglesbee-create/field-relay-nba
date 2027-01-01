@@ -50,6 +50,8 @@ const DYN = "for (const m of code.matchAll(/\\b(?:const|let|var)\\s*\\{([^}]*)\\
 const BOUND = "const bound = part.split(':').pop().split('=')[0].trim().replace(/^\\.\\.\\./, '');";
 const STATIC = 'for (const m of code.matchAll(/import\\s*\\{([^}]*)\\}\\s*from/g)) {';
 const CALLED = 'const called = new RegExp(`\\\\b${name}\\\\s*\\\\(`).test(code);';
+const LOCAL_D = "for (const m of code.matchAll(/\\b(?:const|let|var)\\s*\\{([^}]*)\\}\\s*=(?!\\s*(?:await\\s+)?import\\s*\\()/g)) {";
+const LOCAL_B = "const local = part.split(':').pop().split('=')[0].trim().replace(/^\\.\\.\\./, '');";
 
 const MUTANTS = [
   ['M1 the old three-replace chain is restored (a slash-star in a comment or string eats code)', STRIP, OLD_CHAIN],
@@ -64,6 +66,8 @@ const MUTANTS = [
   ['M7 a local definition no longer resolves a name', 'if (imported.has(name) || localDefs.has(name)) continue;', 'if (imported.has(name)) continue;'],
   ['M8 the failure no longer names the call', 'calls ${name}() — exported by', 'calls ${name} — exported by'],
   ['M9 the exit code is always 0', 'process.exit(failures.length ? 1 : 0);', 'process.exit(0);'],
+  ['M10 a destructured local binding is not recognised', LOCAL_D, 'for (const m of []) {'],
+  ['M11 a renamed local destructure records the property, not the bound name', LOCAL_B, "const local = part.split(':')[0].split('=')[0].trim();"],
 ];
 
 let missed = 0, nothing = 0, errored = 0;
@@ -84,7 +88,7 @@ for (const [name, anchor, repl] of MUTANTS) {
 }
 const caughtN = MUTANTS.length - missed - nothing - errored;
 console.log(`\nmutations: ${caughtN} of ${MUTANTS.length} caught${missed ? `, ${missed} SURVIVED` : ''}${errored ? `, ${errored} harness error(s)` : ''}${nothing ? `, ${nothing} not applied` : ''}`);
-console.log('COVERAGE: the check\'s stripping, its two ways of recognising an import, the local-definition skip, the');
+console.log('COVERAGE: the check\'s stripping, its two ways of recognising an import, the destructured local binding, the local-definition skip, the');
 console.log('call match, the failure text and the exit code. NOT mutated: scripts/lib/blank-comments.mjs (its own cases are in the');
 console.log('self-test only through the behaviours above).');
 process.exit(missed || nothing || errored ? 1 : 0);

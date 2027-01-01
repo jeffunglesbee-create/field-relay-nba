@@ -69,6 +69,17 @@ for (const f of fs.readdirSync(SRC).filter((x) => x.endsWith('.js'))) {
   const localDefs = new Set();
   for (const m of code.matchAll(/(?:^|\s)(?:export\s+)?(?:async\s+)?function\s+(\w+)/g)) localDefs.add(m[1]);
   for (const m of code.matchAll(/(?:^|\s)(?:export\s+)?(?:const|let|var|class)\s+(\w+)/g)) localDefs.add(m[1]);
+  // `const { a, b: c } = rules` binds a and c here, whatever the right-hand side is (a parameter, an object). Without
+  // this, a module handed a function as an argument failed for calling it: src/player-measures.js takes the shot rules
+  // as `shotRules` and was flagged for both (2027-01-01). The BOUND name is recorded, so `{ foo: bar }` does not make a
+  // call to foo() look defined. File-level, like every other binding in this check. The dynamic-import form is left to
+  // the rule above, so each rule can be broken on its own.
+  for (const m of code.matchAll(/\b(?:const|let|var)\s*\{([^}]*)\}\s*=(?!\s*(?:await\s+)?import\s*\()/g)) {
+    for (const part of m[1].split(',')) {
+      const local = part.split(':').pop().split('=')[0].trim().replace(/^\.\.\./, '');
+      if (local) localDefs.add(local);
+    }
+  }
 
   for (const [name, owner] of exportsByName) {
     if (owner === f) continue;                       // it lives here
