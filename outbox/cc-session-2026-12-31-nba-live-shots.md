@@ -141,3 +141,20 @@ and how many dots were not stated. `guards` on `380b933`, the first commit after
 
 **Still STAGED, unchanged:** a game in play (first: SA at CHA, 18:00Z, event 401910226), and the 30 s refresh over many minutes.
 
+## A game in play (added 2027-01-01 22:40Z)
+
+**The owner's report:** "Shots appear without a reload", after watching the page during play. That closes the page following a game in
+play and the refresh inside claude.ai. It is the owner's words, not a capture; which game and for how long were not stated.
+
+**My own read of the deployed route, 2027-01-01 22:39Z, from this session's container:**
+
+- One game in play, SA at WSH (event 401910235, `state: "in"`, "10:26 - 2nd Quarter"): 49 rows of 49, one page, 2,933 bytes. Field goals and
+  three-pointers made and attempted counted from the rows equal ESPN's box score for both teams, read through `/espn-summary` in the same
+  few seconds. `latest.wallclock` was 31 s before `servedAt`. Coverage: one game, one read.
+- The 9 finished games of 2026-12-31 (events 401910226 to 401910234): 159 to 194 rows, every reply one page, 6,686 to 7,909 bytes.
+- Over those 10 games, 20 team lines: 15 equal the box score; the other 5 equal it once their missed heaves are removed (one line had 3,
+  four had 1). None differs otherwise. No made heave in any of the 16 games read over the two days.
+
+**Nothing of this route is STAGED now.** Not measured: an overtime game, a reply that needs a second page (the largest seen is 7,909 bytes
+of the 11,000 allowed), and which sideline ESPN's x axis puts on the left.
+

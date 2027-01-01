@@ -127,7 +127,7 @@
 - **Deployed:** run `52958621887` success, 11:44Z to 12:30Z (deploy 247 of 247 steps, post-deploy 19 of 19); the contract identity check passed in both repositories.
 - **Condition 3, read 12:28Z after the deploy: PASS.** 11 of 11 Chelsea starters answer `found` with at least 5 appearances (C. Palmer 14); `EPL_2026-12-12_e401878742` carries 2 player notes, both inside the writer's block under its cap; the journalism route took 0.71 to 0.96 s over five requests (`outbox/gio-player-reader-live-probe-2026-12-31.out`; the same script failed before the deploy). The work order's done conditions 1, 2, 3 and 5 are read and met (4 is the cron lane's mutation run, 36 of 36 caught, run again today); its task 4 (retire the runner's schedule) is not started.
 
-## SESSION CLOSE-OUT — 2026-12-31 (owner: "Yes" to "a new relay route `/nba/live/shots` and its allow-list entry") — the compact NBA shots route, deployed
+## SESSION CLOSE-OUT — 2026-12-31 (owner: "Yes" to "a new relay route `/nba/live/shots` and its allow-list entry") — the compact NBA shots route, deployed and seen live
 
 **HEAD:** `dc03c86` → `3f5a855` (the route), `2ba37aa` (probe fix), `7a4de8a` (merge) and the commit carrying this entry · **Branch:** main
 
@@ -139,7 +139,7 @@
 - **Fixed, mine:** `guards` was red on `main` from `fe8ce9d` (02:25Z) to this push, one step of 126, from my probe rewrite; `2ba37aa`.
 - **Measured 2026-12-31, three games:** the rows equal ESPN's box score for 56 of 59 shooters; the other 3 each carry one missed end-of-period heave the box score leaves out.
 - **Deployed:** run `52904752155` success, 04:55Z to 05:36Z. Probed 05:37Z: 200 with `x-field-proxy: relay-nba-live-shots`, 400 on a bad `event` or `from`, the connector serves it whole; on the 6 finished games of 2026-12-30 the rows equal the box score on 8 of 12 team lines and on the other 4 after one missed heave is removed.
-- **STAGED:** a game in play (none after the deploy; next is SA at CHA, 2026-12-31 18:00Z, event 401910226) and the 30 s refresh over many minutes. The page showing shots inside claude.ai is closed for a finished game by the owner's report at about 15:30Z ("Dots appear on the court"). `guards` is green again from `380b933`. Session doc, last two sections.
+- **Closed 2027-01-01:** a game in play. The owner reports "Shots appear without a reload"; my read at 22:39Z of SA at WSH in the 2nd quarter (event 401910235) gave 49 rows equal to the box score for both teams, newest play 31 s behind. Over that game and the 9 finals of 2026-12-31, 20 of 20 team lines equal the box score exactly (15) or after missed heaves are removed (5). `guards` green from `380b933`. Not measured: overtime, a two-page reply, which sideline is left. Session doc, last section.
 
 ## SESSION CLOSE-OUT — 2026-12-31 (owner: "Yes" to the real retired-id harness run about 100 times on a runner, in two arms) — the harness probe, built
 
