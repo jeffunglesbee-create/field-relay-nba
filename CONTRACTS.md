@@ -1060,7 +1060,7 @@ Producer: the endgame captures (in play), then `finalizeBsdCaptures` (`src/bsd-f
 - A copy is **final** when its `incidents.json` holds `{"type":"period","text":"FT"}`. BSD writes FT at 90' before extra time too. A copy not yet finalised can stop at about the 90th minute:
   shots, goals and totals can be missing. A reader showing a finished match must not present such a copy as the whole match.
 - Where the full-time answer differs, the capture made during play is kept at `incidents.first.json` and `stats.first.json`.
-- Up to 10 matches an hour; copies stored before this pass are taken newest first.
+- Up to 100 matches an hour (10 until 2027-01-01), and a run takes no new match after its first ten minutes; copies stored before this pass are taken newest first.
 
 ## FieldGame home/away curatedRank (NFL/CFB, ESPN adapter)
 

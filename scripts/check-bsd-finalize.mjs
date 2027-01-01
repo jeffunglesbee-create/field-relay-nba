@@ -206,6 +206,27 @@ async function cases() {
     expect('half-hour', await fire('30 * * * *'), 'true');
     expect('five-minute', await fire('*/5 * * * *'), 'not final');
   });
+  await row('one run of the half-hour cron stores the full-time copy of 100 matches, newest first, and leaves the next one', async () => {
+    const worker = (await import(pathToFileURL(join(SRC, 'index.js')).href)).default;
+    const b = bucket(Date.now());
+    const events = {};
+    for (let id = 1; id <= 101; id++) {
+      b.seed(`bsd/epl/${id}/incidents.json`, inPlay, 0); b.seed(`bsd/epl/${id}/stats.json`, stats(2), 0);
+      events[id] = done;
+    }
+    // every match was last written over three hours ago; match 1 is the newest and match 101 the oldest
+    for (const [key, o] of b.held) o.uploaded = new Date(Date.now() - 3 * HOUR - Number(key.split('/')[2]) * 1000);
+    const p = bsd(events);
+    globalThis.fetch = p.fetchImpl;
+    console.log = () => {};
+    const waiting = [];
+    await worker.scheduled({ cron: '30 * * * *', scheduledTime: Date.now() }, { FIELD_DATA: b, BSD_API_TOKEN: 't' }, { waitUntil: (w) => waiting.push(w) });
+    await Promise.allSettled(waiting);
+    console.log = log;
+    const left = [];
+    for (let id = 1; id <= 101; id++) if (b.meta(`bsd/epl/${id}/incidents.json`).final !== 'true') left.push(id);
+    expect('matches left as they were', left, [101]);
+  });
 
   // ── the lineups lane ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
   const final = (b, id, hoursAgo = 3, prefix = 'epl') => b.seed(`bsd/${prefix}/${id}/incidents.json`, fullTime, hoursAgo, { final: 'true' });
@@ -213,6 +234,25 @@ async function cases() {
   const idsAsked = (p) => p.asked.map((u) => /events\/(\d+)\//.exec(u)[1]);
   const ledgerOf = (b) => b.body(LANE_LEDGER_KEY);
 
+  await row('a run takes no new match after ten minutes, and says so', async () => {
+    const b = bucket(); const events = {};
+    for (let id = 1; id <= 30; id++) { match(b, String(id), 3); events[id] = done; }
+    const p = bsd(events);
+    let t = 0;   // a clock that moves one minute each time the pass reads it: once at the start, then once before each match
+    const answer = await run(b, p, { clock: () => (t += 60000) });
+    expect('answer', [answer.stopped, answer.finalized, answer.pending, p.asked.length], ['time', 9, 30, 18]);
+    const left = []; for (let id = 1; id <= 30; id++) if (b.meta(`bsd/epl/${id}/incidents.json`).final !== 'true') left.push(id);
+    expect('matches left for the next run', left.length, 21);
+  });
+  await row('the time spent listing the store is part of the ten minutes', async () => {
+    const b = bucket(); match(b, '1', 3); match(b, '2', 4);
+    const p = bsd({ 1: done, 2: done });
+    let t = 0;   // this clock moves only while the store is being listed: eleven minutes for the listing
+    const list = b.list; let first = true;
+    b.list = async (a) => { if (first) { t += 11 * 60000; first = false; } return list(a); };
+    const answer = await run(b, p, { clock: () => t });
+    expect('answer', [answer.stopped, answer.finalized, answer.pending, p.asked.length], ['time', 0, 2, 0]);
+  });
   await row('the lane stores BSD\'s sheet byte for byte, with the capture facts beside it, and touches nothing else', async () => {
     const b = bucket(); final(b, '1'); const text = asText(withName(sheet('1'))); const p = bsdLineups({ 1: { raw: text } });
     const answer = await lane(b, p);
@@ -365,6 +405,12 @@ const BREAKS = [
   ['the cap on asks is gone', F, ' || tries >= MAX_TRIES', ''],
   ['only the first page of the store is read', F, 'cursor = page.truncated ? page.cursor : undefined;\n    } while (cursor);\n    // never asked first', 'cursor = undefined;\n    } while (cursor);\n    // never asked first'],
   ['the cron never calls it', 'index.js', 'ctx.waitUntil(finalizeBsdCaptures({', 'if (false) ctx.waitUntil(finalizeBsdCaptures({'],
+  ['the pass goes back to 10 matches a run', F, 'const PER_RUN = 100;', 'const PER_RUN = 10;'],
+  ['the pass has no limit on matches a run', F, 'pending.slice(0, perRun)', 'pending'],
+  ['the cron asks for fewer matches than the pass takes', 'index.js', 'finalizeBsdCaptures({ bucket: env.FIELD_DATA, token: env.BSD_API_TOKEN })', 'finalizeBsdCaptures({ bucket: env.FIELD_DATA, token: env.BSD_API_TOKEN, perRun: 10 })'],
+  ['a run has no time limit', F, "if (clock() - started >= RUN_MS) { done.stopped = 'time'; break; }", ''],
+  ['a run may take new matches for twenty minutes, past the fifteen a cron run lasts', F, 'const RUN_MS = 10 * 60 * 1000;', 'const RUN_MS = 20 * 60 * 1000;'],
+  ['the ten minutes start after the store has been listed', F, 'const started = clock();\n    const pending = await pendingMatches(bucket, now);', 'const pending = await pendingMatches(bucket, now);\n    const started = clock();'],
   // the lineups lane (the rules it shares with the runner are broken one by one by scripts/mutate-backfill-bsd-lineups.mjs; these break the lane's own wiring and the shared rules as the Worker uses them)
   ['the cron never calls the lane', 'index.js', 'ctx.waitUntil(captureLineups({', 'if (false) ctx.waitUntil(captureLineups({'],
   ['the lane stores a predicted sheet', L, "body.lineup_status !== 'confirmed'", 'false'],

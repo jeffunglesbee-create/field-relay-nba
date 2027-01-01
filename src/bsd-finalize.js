@@ -19,6 +19,8 @@ export const isFullTime = (body) =>
 const SETTLE_MS = 60 * 60 * 1000;     // the last capture is around the 90th minute; an hour later the match is over
 const RETRY_MS = 6 * 60 * 60 * 1000;
 const MAX_TRIES = 8;                  // about two days of asking, then the copy is left as it is
+const PER_RUN = 100;                  // matches a run; it was 10 until 2027-01-01
+const RUN_MS = 10 * 60 * 1000;        // a run takes no new match after ten minutes. Measured 2027-01-01 over four runs: 4.4, 4.7, 4.6 and 8.6 s a match, so 100 matches take between 7 and 15 of the 15 minutes a cron run may last
 
 const json = { contentType: 'application/json' };
 const shots = (body) => (Array.isArray(body?.shotmap) ? body.shotmap.length : 0);
@@ -61,10 +63,12 @@ async function countTry(bucket, base, tries) {
 }
 
 /**
- * Re-read up to `perRun` finished matches from BSD and store the full-time copy.
+ * Re-read up to `perRun` finished matches from BSD and store the full-time copy. A run takes no new match once RUN_MS has
+ * passed since it began, the listing of the store included; `stopped` then reads 'time' (a refusal puts BSD's status there).
  * `incidents.json` is written last and marked `final`, so a pass that dies part way is taken up again.
  */
-export async function finalizeBsdCaptures({ bucket, token, fetchImpl = fetch, now = Date.now(), perRun = 10 }) {
+export async function finalizeBsdCaptures({ bucket, token, fetchImpl = fetch, now = Date.now(), perRun = PER_RUN, clock = Date.now }) {
+    const started = clock();
     const pending = await pendingMatches(bucket, now);
     const done = { pending: pending.length, finalized: 0, notYet: 0, failed: 0, stopped: null };
 
@@ -84,6 +88,7 @@ export async function finalizeBsdCaptures({ bucket, token, fetchImpl = fetch, no
     };
 
     for (const match of pending.slice(0, perRun)) {
+        if (clock() - started >= RUN_MS) { done.stopped = 'time'; break; }
         const { base, tries } = match;
         const id = base.slice(base.lastIndexOf('/') + 1);
         try {
